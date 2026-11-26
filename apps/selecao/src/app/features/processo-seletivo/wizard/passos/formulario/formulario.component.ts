@@ -33,7 +33,8 @@ import {
 import type { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { provePassoDoWizard } from '../../passo-do-wizard';
-import { abaPelaTecla, abasDoFormulario, type AbaDoFormulario } from './abas-do-formulario';
+import { abasDoFormulario, type AbaDoFormulario } from './abas-do-formulario';
+import { abaPelaTecla } from '../../../../../aba-pela-tecla';
 import { abaParaGravar } from './aba-para-gravar';
 import { mensagensDoFormulario } from './validacao-do-formulario';
 import { AplicacaoNoServidor } from './servicos/aplicacao-no-servidor.service';

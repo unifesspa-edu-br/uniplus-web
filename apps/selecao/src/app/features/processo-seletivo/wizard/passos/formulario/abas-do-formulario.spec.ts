@@ -1,7 +1,7 @@
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import { describe, expect, it } from 'vitest';
 
-import { abaPelaTecla, abasDoFormulario } from './abas-do-formulario';
+import { abasDoFormulario } from './abas-do-formulario';
 import {
   entradaDasAbas as entrada,
   inscricao,
@@ -103,13 +103,5 @@ describe('as abas do passo Formulários', () => {
     expect(aba.fase).toBe('');
     expect(aba.semFaseParaDocumentos).toBe(true);
     expect(aba.nomeDaFase).toBeNull();
-  });
-});
-
-describe('o teclado nas abas', () => {
-  it('as setas andam em círculo, Home e End vão às pontas, e outra tecla não troca de aba', () => {
-    expect([abaPelaTecla('ArrowRight', 2, 3), abaPelaTecla('ArrowLeft', 0, 3)]).toEqual([0, 2]);
-    expect([abaPelaTecla('Home', 2, 3), abaPelaTecla('End', 0, 3)]).toEqual([0, 2]);
-    expect(abaPelaTecla('Enter', 1, 3)).toBeNull();
   });
 });
