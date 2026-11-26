@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   entrarComoPersona,
   garantirConcessao,
@@ -30,6 +30,35 @@ async function nomeAcessivelDoProcesso(botao: Locator): Promise<string> {
   return nome;
 }
 
+async function verificarIdentificacaoEAbas(pagina: Page, nomeDoProcesso: string): Promise<void> {
+  await expect(pagina.getByRole('heading', { level: 1, name: nomeDoProcesso })).toBeVisible();
+  await expect(pagina.getByRole('tab', { name: 'Acompanhamento' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(pagina.getByText(AVISO)).toBeVisible();
+  await expect(pagina.getByRole('tab')).toHaveText([
+    'Acompanhamento',
+    'Inscrições',
+    'Homologação',
+    'Notas',
+    'Relatórios',
+  ]);
+  const trilha = pagina.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(trilha).toContainText('Painel de processos');
+  await expect(trilha).toContainText(nomeDoProcesso);
+}
+
+async function verificarNavegacaoAteRelatoriosEmTelaEstreita(pagina: Page): Promise<void> {
+  await pagina.getByRole('tab', { name: 'Acompanhamento' }).focus();
+  await pagina.keyboard.press('End');
+  await expect(pagina.getByRole('tab', { name: 'Relatórios' })).toBeFocused();
+  await expect(pagina.getByRole('tabpanel')).toHaveText(
+    'Não há informações de Relatórios disponíveis no momento',
+  );
+  await assertReflowContract(pagina);
+}
+
 test.describe('Acompanhamento do processo seletivo', () => {
   let cenario: { readonly processoId: string; readonly nomeDoProcesso: string };
   let url: string;
@@ -49,21 +78,13 @@ test.describe('Acompanhamento do processo seletivo', () => {
     }
   });
 
-  test('acesso direto e recarregamento identificam o processo, só com a seção Acompanhamento', async ({
+  test('acesso direto e recarregamento identificam o processo, com Acompanhamento selecionado', async ({
     browser,
   }) => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_SO_ACOMPANHA, url);
 
     for (let vez = 0; vez < 2; vez++) {
-      await expect(
-        pagina.getByRole('heading', { level: 1, name: cenario.nomeDoProcesso }),
-      ).toBeVisible();
-      await expect(pagina.getByRole('heading', { level: 2, name: 'Acompanhamento' })).toBeVisible();
-      await expect(pagina.getByText(AVISO)).toBeVisible();
-      await expect(pagina.getByRole('tab')).toHaveCount(0);
-      const trilha = pagina.getByRole('navigation', { name: 'Breadcrumb' });
-      await expect(trilha).toContainText('Painel de processos');
-      await expect(trilha).toContainText(cenario.nomeDoProcesso);
+      await verificarIdentificacaoEAbas(pagina, cenario.nomeDoProcesso);
       await pagina.reload();
     }
   });
@@ -158,6 +179,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
 
     await pagina.setViewportSize({ width: 320, height: 720 });
     await assertReflowContract(pagina);
+    await verificarNavegacaoAteRelatoriosEmTelaEstreita(pagina);
     await pagina.getByRole('link', { name: 'Voltar ao painel' }).focus();
     await expect(pagina.getByRole('link', { name: 'Voltar ao painel' })).toBeFocused();
   });
