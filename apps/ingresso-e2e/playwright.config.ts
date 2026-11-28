@@ -28,21 +28,27 @@ const AAA_VIEWPORTS = [
 const AAA_THEMES = ['light', 'dark', 'contrast'] as const;
 const AAA_FONT_MODES = ['default', 'legible'] as const;
 
+type Viewport = (typeof AAA_VIEWPORTS)[number];
+
+function projetoAaa(viewport: Viewport, theme: string, fontMode: string) {
+  return {
+    name: `aaa-${viewport.name}-${theme}-${fontMode}`,
+    testMatch: /.*\.aaa\.spec\.ts/,
+    dependencies: ['auth-setup'],
+    metadata: { theme, viewport: viewport.name, fontMode },
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: viewport.viewport,
+      isMobile: viewport.isMobile,
+      hasTouch: viewport.hasTouch,
+      storageState: storageStateAdmin,
+    },
+  };
+}
+
 const AAA_PROJECTS = AAA_VIEWPORTS.flatMap((viewport) =>
   AAA_THEMES.flatMap((theme) =>
-    AAA_FONT_MODES.map((fontMode) => ({
-      name: `aaa-${viewport.name}-${theme}-${fontMode}`,
-      testMatch: /.*\.aaa\.spec\.ts/,
-      dependencies: ['auth-setup'],
-      metadata: { theme, viewport: viewport.name, fontMode },
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: viewport.viewport,
-        isMobile: viewport.isMobile,
-        hasTouch: viewport.hasTouch,
-        storageState: storageStateAdmin,
-      },
-    })),
+    AAA_FONT_MODES.map((fontMode) => projetoAaa(viewport, theme, fontMode)),
   ),
 );
 
