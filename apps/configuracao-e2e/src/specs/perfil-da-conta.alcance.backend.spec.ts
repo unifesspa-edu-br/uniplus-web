@@ -31,6 +31,15 @@ async function perfisDaApi(): Promise<readonly PerfilDaApi[]> {
   return resposta.corpo.perfis;
 }
 
+function perfilDoEscopo(
+  perfis: readonly PerfilDaApi[],
+  escopo: 'UNIDADE' | 'INSTITUICAO',
+): PerfilDaApi {
+  const perfil = perfis.find((p) => p.escopoTipo.codigo === escopo);
+  if (!perfil) throw new Error('A persona precisa dos dois perfis.');
+  return perfil;
+}
+
 function alcanceEsperado(perfil: PerfilDaApi): string {
   return perfil.escopoTipo.codigo === 'INSTITUICAO'
     ? perfil.escopoTipo.rotulo
@@ -47,9 +56,8 @@ test.describe('Alcance do perfil na conta da pessoa', () => {
     browser,
   }) => {
     const perfis = await perfisDaApi();
-    const institucional = perfis.find((p) => p.escopoTipo.codigo === 'INSTITUICAO');
-    const daUnidade = perfis.find((p) => p.escopoTipo.codigo === 'UNIDADE');
-    if (!institucional || !daUnidade) throw new Error('A persona precisa dos dois perfis.');
+    const institucional = perfilDoEscopo(perfis, 'INSTITUICAO');
+    const daUnidade = perfilDoEscopo(perfis, 'UNIDADE');
     const esperados = [institucional, daUnidade].map((p) => `${p.nome} — ${alcanceEsperado(p)}`);
 
     const pagina = await entrarComoPersona(browser, APP, PERSONA);

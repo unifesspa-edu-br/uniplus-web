@@ -39,13 +39,13 @@ async function abrirFormularioDaHeteroidentificacao(page: Page): Promise<Locator
   return drawer;
 }
 
-async function semViolacoes(page: Page): Promise<void> {
+async function violacoesDe(page: Page) {
   const { violations } = await runAxeWcagAA(page);
-  expect(
-    violations.map((violacao) => violacao.id),
-    JSON.stringify(violations, null, 2),
-  ).toEqual([]);
+  return violations;
 }
+
+const identificadores = (violacoes: readonly { readonly id: string }[]): string[] =>
+  violacoes.map((violacao) => violacao.id);
 
 test.describe('Tipos de banca — marcas, acessibilidade e reflow', () => {
   test.beforeEach(async ({ page }, testInfo) => {
@@ -68,7 +68,8 @@ test.describe('Tipos de banca — marcas, acessibilidade e reflow', () => {
     await page.goto('/tipos-banca');
     await expect(page.locator('table tbody tr')).toHaveCount(2);
 
-    await semViolacoes(page);
+    const violacoes = await violacoesDe(page);
+    expect(identificadores(violacoes), JSON.stringify(violacoes, null, 2)).toEqual([]);
   });
 
   test('o formulário com as marcas não viola WCAG 2.1 A/AA e o Tab segue a ordem de leitura', async ({
@@ -76,7 +77,8 @@ test.describe('Tipos de banca — marcas, acessibilidade e reflow', () => {
   }) => {
     const drawer = await abrirFormularioDaHeteroidentificacao(page);
 
-    await semViolacoes(page);
+    const violacoes = await violacoesDe(page);
+    expect(identificadores(violacoes), JSON.stringify(violacoes, null, 2)).toEqual([]);
     await assertOrdemDeFocoSegueOLeiaute(drawer.locator('form'), page);
   });
 

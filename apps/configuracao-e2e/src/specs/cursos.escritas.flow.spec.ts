@@ -78,7 +78,8 @@ test.describe('Curso — escritas', () => {
       corpo: RECUSA_DO_NOME,
     });
     await iniciarCriacaoDeCurso(page, false);
-    await verificarEnvioPendente(page, envios);
+    await verificarEnvioPendente(page);
+    expect(envios).toEqual(['POST']);
 
     liberar();
     await verificarRecusaDoNome(page);
@@ -204,6 +205,7 @@ test.describe('Curso — escritas', () => {
     await dialogo.getByRole('button', { name: 'Remover', exact: true }).click();
     liberar();
 
+    await expect(dialogo.locator('.field__error')).toHaveText('Erro interno');
     await verificarFalhaRemocao(page);
   });
 
@@ -220,6 +222,7 @@ test.describe('Curso — escritas', () => {
     await dialogo.getByRole('button', { name: 'Remover', exact: true }).click();
     liberar();
 
+    await expect(dialogo).toBeHidden();
     await verificarOfertasBloqueadas(page);
   });
 
@@ -248,6 +251,7 @@ test.describe('Curso — escritas', () => {
     const tentar = ofertas.getByRole('button', { name: 'Tentar novamente' });
     await tentar.click();
 
+    await expect(tentar).toBeFocused();
     await verificarRecargaDasOfertas(page);
   });
 
