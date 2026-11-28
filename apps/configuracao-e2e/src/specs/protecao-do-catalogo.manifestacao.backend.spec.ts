@@ -13,7 +13,8 @@ import {
  * A manifestação técnica contra a API real, com os perfis de sistema 2 e 3: o Gestor de proteção de dados
  * se manifesta de forma desfavorável, o Representante do controlador só aprova com justificativa
  * diante dela, e quem administra os tipos de documento lê o histórico sem nenhuma ação. Cada
- * execução cria um tipo de documento novo.
+ * execução cria um tipo de documento novo; ao fim, passando ou falhando, o item não fica aguardando
+ * decisão na fila.
  */
 const APP = process.env['BASE_URL'] ?? 'http://localhost:4203';
 const GESTOR_DE_PROTECAO_DE_DADOS = 'isabella.figueiredo';
@@ -68,6 +69,48 @@ async function tipoSolicitado(nome: string, codigo: string): Promise<string> {
   return id;
 }
 
+interface ItemDaFila {
+  readonly tipo: string;
+  readonly id: string;
+  readonly classificacaoProtecao: string;
+  readonly hipoteseLegal: string;
+  readonly finalidadeTratamento: string;
+  readonly aprovacao: { readonly ciclo: number; readonly manifestacoesNoCiclo: number };
+}
+
+/**
+ * Tira da fila o item que o teste criou, quando a execução não chegou à aprovação: sem isso ele
+ * ficaria solicitado, com a manifestação desfavorável vigente, na base compartilhada. O que já foi
+ * decidido não está mais na fila e não é tocado.
+ */
+async function decidirSeAindaSolicitado(id: string): Promise<void> {
+  const fila = await chamarApi<ItemDaFila[]>(
+    REPRESENTANTE_DO_CONTROLADOR,
+    'GET',
+    `${ADMIN}/protecao-do-catalogo?situacao=SOLICITADA`,
+  );
+  const item = fila.corpo.find((solicitado) => solicitado.id === id);
+  if (item === undefined) return;
+  const { classificacaoProtecao, hipoteseLegal, finalidadeTratamento } = item;
+  const { ciclo, manifestacoesNoCiclo } = item.aprovacao;
+  const decisao = await chamarApi(
+    REPRESENTANTE_DO_CONTROLADOR,
+    'POST',
+    `${ADMIN}/protecao-do-catalogo`,
+    {
+      corpo: {
+        cadastro: item.tipo,
+        itemId: item.id,
+        decisao: 'APROVACAO' satisfies `${DecidirProtecaoDoCatalogoRequestDecisao}`,
+        justificativa: 'Limpeza do teste: o item criado por ele não fica aguardando decisão.',
+        ...{ classificacaoProtecao, hipoteseLegal, finalidadeTratamento },
+        ...{ ciclo, manifestacoesNoCiclo },
+      },
+    },
+  );
+  expect(decisao.status, `decidir o item ${id} na limpeza`).toBe(204);
+}
+
 async function atosDo(id: string): Promise<Ato[]> {
   const atos = await chamarApi<Ato[]>(
     GESTOR_DE_PROTECAO_DE_DADOS,
@@ -96,6 +139,10 @@ test.describe('Manifestação técnica na proteção de dados dos tipos de docum
     await garantirConcessao(GESTOR_DE_PROTECAO_DE_DADOS, PERFIL_DO_GESTOR_DE_PROTECAO_DE_DADOS, '');
     await garantirConcessao(REPRESENTANTE_DO_CONTROLADOR, PERFIL_DO_REPRESENTANTE, '');
     id = await tipoSolicitado(nome, `LAUDO_MANIFESTACAO_${sufixo}`);
+  });
+
+  test.afterAll(async () => {
+    if (id !== undefined) await decidirSeAindaSolicitado(id);
   });
 
   test('o Gestor de proteção de dados registra o parecer desfavorável e não vê as ações de decidir', async ({
