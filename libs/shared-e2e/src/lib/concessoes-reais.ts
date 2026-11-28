@@ -54,6 +54,12 @@ async function pedidoDaConcessao(
   perfilId: string,
   unidadeDaConcessao: string,
 ): Promise<PedidoDeConcessao> {
+  const unidadeId = (await temEscopoDeUnidade(perfilId)) ? unidadeDaConcessao : null;
+  const { sub: contaId, email } = identidadeDoToken(await tokenDaPersona(beneficiario));
+  return { beneficiario, email, contaId, perfilId, unidadeId };
+}
+
+async function temEscopoDeUnidade(perfilId: string): Promise<boolean> {
   const perfil = await acharNaListagem<{
     id: string;
     escopo: ValorDoContrato<`${TipoDeEscopoCodigo}`>;
@@ -62,9 +68,7 @@ async function pedidoDaConcessao(
     '/api/autorizacao/perfis-para-pedido?limit=100',
     (p) => p.id === perfilId,
   );
-  const unidadeId = perfil?.escopo.codigo === 'UNIDADE' ? unidadeDaConcessao : null;
-  const { sub: contaId, email } = identidadeDoToken(await tokenDaPersona(beneficiario));
-  return { beneficiario, email, contaId, perfilId, unidadeId };
+  return perfil?.escopo.codigo === 'UNIDADE';
 }
 
 const PERFIL_DO_REPRESENTANTE = '019a0000-0000-7000-8000-000000000002';

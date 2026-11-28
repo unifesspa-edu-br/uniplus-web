@@ -16,6 +16,7 @@ export interface SondaDoNavegador {
   selectorFor(element: HTMLElement): string;
   compactText(element: HTMLElement): string;
   hasOwnText(element: HTMLElement): boolean;
+  directText(element: HTMLElement): string;
   ownText(element: HTMLElement): string;
   round(value: number): number;
   parseFontWeight(fontWeight: string): number;
@@ -23,17 +24,25 @@ export interface SondaDoNavegador {
   parseLength(value: string): number;
   isLargeText(fontSize: number, fontWeight: number): boolean;
   minimumFontSize(element: HTMLElement): number;
+  canaisParaCor(partes: number[], escala: number): Cor | null;
   parseColor(value: string): Cor | null;
   blend(foreground: Cor, background: Cor): Cor;
-  effectiveBackground(element: HTMLElement): Cor | null;
+  pageCanvas(): Cor;
+  effectiveBackground(element: HTMLElement): Cor;
+  relativeLuminance(color: Cor): number;
   contrastRatio(foreground: Cor, background: Cor): number;
+  medidaDoTamanhoDaFonte(element: HTMLElement): MedidaDeTipografia | null;
+  medidaDaAlturaDeLinha(element: HTMLElement): MedidaDeTipografia | null;
+  medidaDoEspacamento(element: HTMLElement): MedidaDeTipografia | null;
   falhasDeTipografia(element: HTMLElement, text: string): FalhaTipografica[];
+  contrasteExigido(element: HTMLElement, contrastes: ContrastesExigidos): number;
   falhaDeContraste(
     element: HTMLElement,
     text: string,
     contrastes: ContrastesExigidos,
   ): FalhaTipografica[];
   falhasTipograficas(element: HTMLElement, contrastes: ContrastesExigidos): FalhaTipografica[];
+  falhaDeCorteNoEixo(element: HTMLElement, axis: FalhaDeCorte['axis']): FalhaDeCorte[];
   falhasDeCorte(element: HTMLElement): FalhaDeCorte[];
 }
 
@@ -49,12 +58,16 @@ export interface ContrastesExigidos {
   readonly largeTextContrast: number;
 }
 
-export interface FalhaTipografica {
+/** O que uma verificação mediu de errado num elemento, antes de ganhar seletor e texto. */
+export interface MedidaDeTipografia {
   kind: 'contrast' | 'font-size' | 'line-height' | 'letter-spacing';
-  selector: string;
-  text: string;
   actual: number;
   expected: number;
+}
+
+export interface FalhaTipografica extends MedidaDeTipografia {
+  selector: string;
+  text: string;
 }
 
 export interface FalhaDeCorte {
@@ -75,16 +88,18 @@ function instalarVisibilidade(nome: string): void {
   const sonda = ((window as unknown as Record<string, SondaDoNavegador>)[nome] ??=
     {} as SondaDoNavegador);
   sonda.isVisible = (element) => {
-    const style = getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
-    return (
-      style.display !== 'none' &&
-      style.visibility !== 'hidden' &&
-      Number(style.opacity) !== 0 &&
-      rect.width > 0 &&
-      rect.height > 0
-    );
+    const { display, visibility, opacity } = getComputedStyle(element);
+    const { width, height } = element.getBoundingClientRect();
+    const exibido = display !== 'none' && visibility !== 'hidden' && Number(opacity) !== 0;
+    return exibido && width > 0 && height > 0;
   };
+}
+
+// `.sr-only` recorta o próprio conteúdo em 1x1px de propósito — não é o clipping de conteúdo
+// visível que a verificação de corte procura. Texto `aria-hidden` mas visível a olho nu (a marca
+// "U+", as iniciais do avatar) continua sob checagem: quem enxerga vê esse texto.
+function instalarElementosDesconsiderados(nome: string): void {
+  const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
   sonda.isDisabled = (element) =>
     element.matches('[disabled], [aria-disabled="true"], :disabled') ||
     element.closest('[disabled], [aria-disabled="true"], :disabled') !== null;
@@ -92,9 +107,6 @@ function instalarVisibilidade(nome: string): void {
     element.matches(
       ['script', 'style', 'svg', 'path', '[aria-hidden="true"]', '[hidden]', '.sr-only'].join(','),
     );
-  // `.sr-only` recorta o próprio conteúdo em 1x1px de propósito — não é o clipping de conteúdo
-  // visível que a verificação de corte procura. Texto `aria-hidden` mas visível a olho nu (a marca
-  // "U+", as iniciais do avatar) continua sob checagem: quem enxerga vê esse texto.
   sonda.isScreenReaderOnly = (element) => element.matches('.sr-only');
 }
 
@@ -102,18 +114,7 @@ function instalarClassificacaoDosElementos(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
   sonda.isInteractive = (element) =>
     element.matches(
-      [
-        'a[href]',
-        'button',
-        'input',
-        'select',
-        'textarea',
-        'summary',
-        '[role="button"]',
-        '[role="link"]',
-        '[role="menuitem"]',
-        '[tabindex]:not([tabindex="-1"])',
-      ].join(','),
+      'a[href], button, input, select, textarea, summary, [role="button"], [role="link"], [role="menuitem"], [tabindex]:not([tabindex="-1"])',
     );
   sonda.isHeading = (element) =>
     /^H[1-6]$/.test(element.tagName) || element.getAttribute('role') === 'heading';
@@ -133,24 +134,30 @@ function instalarIdentificacaoDosElementos(nome: string): void {
   sonda.round = (value) => Math.round(value * 100) / 100;
 }
 
-function instalarTextoProprio(nome: string): void {
+function instalarTextoDireto(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
   sonda.hasOwnText = (element) =>
     Array.from(element.childNodes).some(
       (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length > 0,
     );
-  sonda.ownText = (element) => {
-    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-      const valor = element.value || element.placeholder || element.getAttribute('aria-label');
-      return (valor || '').trim();
-    }
-    const directText = Array.from(element.childNodes)
+  sonda.directText = (element) =>
+    Array.from(element.childNodes)
       .filter((node) => node.nodeType === Node.TEXT_NODE)
       .map((node) => node.textContent ?? '')
       .join(' ')
       .replace(/\s+/g, ' ')
       .trim();
-    if (directText) return directText.slice(0, 80);
+}
+
+function instalarTextoProprio(nome: string): void {
+  const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
+  sonda.ownText = (element) => {
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+      const valor = element.value || element.placeholder || element.getAttribute('aria-label');
+      return (valor || '').trim();
+    }
+    const direto = sonda.directText(element);
+    if (direto) return direto.slice(0, 80);
     return sonda.isInteractive(element) ? sonda.compactText(element) : '';
   };
 }
@@ -158,8 +165,10 @@ function instalarTextoProprio(nome: string): void {
 /** A ordem importa: cada instalador usa leituras dos anteriores. */
 export const INSTALADORES_DA_LEITURA_DE_ELEMENTOS: readonly InstaladorDaSonda[] = [
   instalarVisibilidade,
+  instalarElementosDesconsiderados,
   instalarClassificacaoDosElementos,
   instalarIdentificacaoDosElementos,
+  instalarTextoDireto,
   instalarTextoProprio,
 ];
 

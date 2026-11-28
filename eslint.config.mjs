@@ -289,6 +289,21 @@ export default [
     },
   },
   {
+    // libs/shared-e2e sem dívida de métricas: o CI barra.
+    files: ['libs/shared-e2e/**/*.ts'],
+    rules: {
+      'max-lines': ['error', { max: 400, skipBlankLines: false, skipComments: false }],
+      'max-lines-per-function': ['error', { max: 15, skipBlankLines: false, skipComments: false }],
+      complexity: ['error', 10],
+      'max-params': ['error', 4],
+      'sonarjs/cognitive-complexity': ['error', 15],
+    },
+  },
+  {
+    files: ['libs/shared-e2e/**/*.spec.ts', 'libs/shared-e2e/**/*.setup.ts'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
+  {
     // Templates: o parser de template do angular-eslint vem da configuração de cada projeto.
     files: ['**/*.html'],
     rules: {

@@ -94,28 +94,38 @@ export interface RunAxeOptions {
  * aqui antes da análise.
  */
 export async function runAxeWcagAA(page: Page, options: RunAxeOptions = {}): Promise<AxeResults> {
-  // Tags e regras num único `RunOptions`. Encadear `.withTags()` com
-  // `.options()` também funcionaria, mas só numa ordem: `.options()`
-  // substitui o objeto de opções do AxeBuilder, enquanto `.withTags()`
-  // escreve `runOnly` dentro dele.
-  let builder = new AxeBuilder({ page }).options({
+  const builder = construirAnalise(page, options);
+  await esperarAnimacoesFinitas(page);
+  return builder.analyze();
+}
+
+/**
+ * Tags e regras num único `RunOptions`. Encadear `.withTags()` com `.options()` também
+ * funcionaria, mas só numa ordem: `.options()` substitui o objeto de opções do AxeBuilder,
+ * enquanto `.withTags()` escreve `runOnly` dentro dele.
+ */
+function construirAnalise(page: Page, options: RunAxeOptions): AxeBuilder {
+  const builder = new AxeBuilder({ page }).options({
     runOnly: { type: 'tag', values: [...(options.tags ?? WCAG_A_AA_TAGS)] },
     rules: { ...REGRAS_EXPERIMENTAIS_HABILITADAS },
   });
+  return restringirEscopo(builder, options);
+}
 
+/**
+ * Encadeia `.exclude()` por seletor: a API do AxeBuilder interpreta arrays como navegação
+ * cross-frame (iframe → shadowDOM), não como múltiplos seletores irmãos. Cada chamada acumula
+ * na lista interna de exclusão.
+ */
+function restringirEscopo(builder: AxeBuilder, options: RunAxeOptions): AxeBuilder {
+  let analise = builder;
   if (options.include) {
-    builder = builder.include(options.include);
+    analise = analise.include(options.include);
   }
-
-  // Encadeia .exclude() por seletor — a API AxeBuilder interpreta arrays
-  // como navegação cross-frame (iframe → shadowDOM), NÃO como múltiplos
-  // seletores irmãos. Cada chamada acumula no exclude internal list.
   for (const selector of options.exclude ?? []) {
-    builder = builder.exclude(selector);
+    analise = analise.exclude(selector);
   }
-
-  await esperarAnimacoesFinitas(page);
-  return builder.analyze();
+  return analise;
 }
 
 /**
