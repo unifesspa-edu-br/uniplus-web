@@ -239,5 +239,6 @@ test('recusa a escolha em camelCase', async () => {
     `/api/selecao/processos-seletivos/${processoId}/documentos-exigidos`,
     { corpo },
   );
+  expect(resposta.status).toBe(422);
   conferirRecusaDoPrazo(resposta);
 });

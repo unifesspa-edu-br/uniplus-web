@@ -61,15 +61,23 @@ export async function combinarDocumentos(page: Page): Promise<void> {
 }
 
 export async function conferirAcessibilidade(page: Page): Promise<void> {
-  await conferirAxe(page);
+  expect(await violacoesDeAcessibilidade(page)).toEqual([]);
+  await conferirLeiaute(page);
+}
+
+export async function conferirLeiaute(page: Page): Promise<void> {
   const medida = await medirTransbordoHorizontal(page);
   expect(medida.documento).toBeLessThanOrEqual(1);
   expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
   expect(await elementosForaDoCartao(page)).toEqual([]);
 }
 
+export async function violacoesDeAcessibilidade(page: Page): Promise<string[]> {
+  return identificadoresDe(await runAxeWcagAA(page));
+}
+
 export async function conferirAxe(page: Page): Promise<void> {
-  expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+  expect(await violacoesDeAcessibilidade(page)).toEqual([]);
 }
 
 export async function tabularAte(page: Page, destino: Locator): Promise<void> {

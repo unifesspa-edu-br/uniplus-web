@@ -131,6 +131,7 @@ async function criarProcesso(
   info: TestInfo,
 ): Promise<Processo> {
   const page = await entrarComoPersona(browser, APP, PERSONA, '/processo-seletivo/novo');
+  await expect(page.getByRole('heading', { level: 1, name: /Tipo do processo/i })).toBeVisible();
   await escolherTipoDoProcesso(page);
   await preencherIdentificacaoDoProcesso(page, crypto.randomUUID(), unidadeId);
   const criacao = esperarCriacao(page);
@@ -160,7 +161,9 @@ async function detalhe(id: string): Promise<Detalhe> {
 }
 
 async function escolher(page: Page, nome: string): Promise<void> {
-  await page.getByRole('radio', { name: new RegExp(nome) }).check({ force: true });
+  const opcao = page.getByRole('radio', { name: new RegExp(nome) });
+  await page.locator('label.radio').filter({ has: opcao }).click();
+  await expect(opcao).toBeChecked();
 }
 
 function respostaDoPut(page: Page, id: string) {

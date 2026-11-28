@@ -1,4 +1,4 @@
-import type { Page, Response } from '@playwright/test';
+import { expect, type Page, type Response } from '@playwright/test';
 
 const ENDPOINT_DE_TOKEN = '/protocol/openid-connect/token';
 
@@ -52,4 +52,19 @@ async function guardarSessao(resposta: Response, sessoes: SessaoDoToken[]): Prom
 
 function payloadDe(token: string): Record<string, unknown> {
   return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+}
+
+/**
+ * Espera o relógio da máquina de teste chegar ao instante dado (em milissegundos). Serve para os
+ * testes de sessão, cujo prazo vem do instante da autenticação lido do token, não de um número
+ * solto: o instante já passado volta de imediato.
+ */
+export async function esperarAteOInstante(instanteEmMilissegundos: number): Promise<void> {
+  const folgaDaConferencia = 5_000;
+  await expect
+    .poll(() => Date.now() >= instanteEmMilissegundos, {
+      timeout: Math.max(0, instanteEmMilissegundos - Date.now()) + folgaDaConferencia,
+      intervals: [500],
+    })
+    .toBe(true);
 }

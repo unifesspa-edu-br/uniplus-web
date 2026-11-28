@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import {
   entrarComoPersona,
   garantirConcessao,
@@ -23,6 +23,12 @@ const PERFIS = [
   { persona: QUEM_CONFIGURA, permissoes: ['selecao:processos:configurar'] },
   { persona: QUEM_SO_ACOMPANHA, permissoes: ['selecao:processos:acompanhar'] },
 ] as const;
+
+async function nomeAcessivelDoProcesso(botao: Locator): Promise<string> {
+  const nome = (await botao.getAttribute('aria-label'))?.replace('Abrir acompanhamento de ', '');
+  if (nome === undefined) throw new Error('O processo apresentado não tem nome acessível.');
+  return nome;
+}
 
 test.describe('Acompanhamento do processo seletivo', () => {
   let cenario: { readonly processoId: string; readonly nomeDoProcesso: string };
@@ -127,10 +133,9 @@ test.describe('Acompanhamento do processo seletivo', () => {
 
     const botao = pagina.getByRole('button', { name: /^Abrir acompanhamento de / }).first();
     await expect(botao).toBeVisible();
-    const nome = (await botao.getAttribute('aria-label'))?.replace('Abrir acompanhamento de ', '');
+    const nome = await nomeAcessivelDoProcesso(botao);
     await botao.click();
     await expect(pagina).toHaveURL(/\/acompanhamento\/processos\//);
-    if (nome === undefined) throw new Error('O processo apresentado não tem nome acessível.');
     await expect(pagina.getByRole('heading', { level: 1, name: nome })).toBeVisible();
 
     await pagina.getByRole('link', { name: 'Voltar ao painel' }).click();

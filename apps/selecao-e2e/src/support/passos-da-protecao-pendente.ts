@@ -9,7 +9,7 @@ import type {
   RegraDeComprovacaoInformada,
   ItemDocumentoExigidoInput,
 } from '@uniplus/shared-data/selecao';
-import { expect, type Browser, type Page } from '@playwright/test';
+import { type Browser, type Locator, type Page } from '@playwright/test';
 import { chamarApi, entrarComoPersona, OPERADOR_DO_ROTEIRO } from '@uniplus/shared-e2e';
 
 const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
@@ -78,52 +78,41 @@ export async function exigirTipoPendente(
   tipoId: string,
   faseId: string,
   formularioCodigo: string,
-): Promise<void> {
-  const resposta = await chamarApi<{ code: string }>(
+): Promise<RespostaDaExigencia> {
+  return chamarApi<{ code: string }>(
     OPERADOR_DO_ROTEIRO,
     'PUT',
     `/api/selecao/processos-seletivos/${processoId}/documentos-exigidos`,
     { corpo: [regraPendente(tipoId, faseId, formularioCodigo)] },
   );
-  verificarRecusa(resposta);
 }
 
-function verificarRecusa(resposta: { status: number; corpo: { code: string } }): void {
-  expect(resposta.status).toBe(422);
-  expect(resposta.corpo.code).toBe(
-    'uniplus.selecao.documento_exigido.tipo_documento_com_protecao_pendente',
-  );
-}
+export type RespostaDaExigencia = { status: number; corpo: { code: string } };
 
-async function abrirHabilitacao(pagina: Page): Promise<void> {
-  await pagina.getByRole('button', { name: /^Cronograma/ }).click();
-  await expect(pagina.getByRole('heading', { name: /Passo 5/ })).toBeVisible();
-  await pagina.getByText('3. Habilitação', { exact: true }).click();
-}
+export const CODIGO_DA_RECUSA_POR_PROTECAO_PENDENTE =
+  'uniplus.selecao.documento_exigido.tipo_documento_com_protecao_pendente';
 
-export async function conferirTipoPendente(
+export async function abrirCronogramaDoProcesso(
   browser: Browser,
   processoId: string,
-  nome: string,
-): Promise<void> {
+): Promise<Page> {
   const pagina = await entrarComoPersona(
     browser,
     APP,
     OPERADOR_DO_ROTEIRO,
     `/processo-seletivo/${processoId}`,
   );
-  await abrirHabilitacao(pagina);
-  await verificarOpcaoPendente(pagina, nome);
+  await pagina.getByRole('button', { name: /^Cronograma/ }).click();
+  return pagina;
 }
 
-async function verificarOpcaoPendente(pagina: Page, nome: string): Promise<void> {
+export async function abrirHabilitacaoEBuscarTipo(pagina: Page, nome: string): Promise<Locator> {
+  await pagina.getByText('3. Habilitação', { exact: true }).click();
   const seletor = pagina.getByRole('combobox', { name: /Documento a exigir/ });
   await seletor.scrollIntoViewIfNeeded();
   await seletor.fill(nome);
 
-  const opcao = pagina.getByRole('option', {
+  return pagina.getByRole('option', {
     name: new RegExp(`${nome}.*aguarda a aprovação da proteção de dados`),
   });
-  await expect(opcao).toBeVisible();
-  await expect(opcao).toHaveAttribute('aria-disabled', 'true');
 }

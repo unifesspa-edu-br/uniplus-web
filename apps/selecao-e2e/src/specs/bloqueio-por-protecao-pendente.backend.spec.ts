@@ -1,7 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { chamarApi, prepararAcessosDaSimulacao } from '@uniplus/shared-e2e';
 import { formularioDeInscricao, gravarFormulario } from '../support/api-dos-documentos-exigidos';
-import { exigirTipoPendente, conferirTipoPendente } from '../support/passos-da-protecao-pendente';
+import {
+  abrirCronogramaDoProcesso,
+  abrirHabilitacaoEBuscarTipo,
+  CODIGO_DA_RECUSA_POR_PROTECAO_PENDENTE,
+  exigirTipoPendente,
+} from '../support/passos-da-protecao-pendente';
 import { rascunhoParaConfiguracao } from '../fixtures/cenario-da-projecao';
 
 const FORMULARIO_DA_FASE = 'HABILITACAO';
@@ -49,12 +54,21 @@ test.describe('Configuração do processo com item de catálogo pendente', () =>
   });
 
   test('a API recusa exigir o tipo pendente', async () => {
-    await exigirTipoPendente(processoId, tipoId, faseId, FORMULARIO_DA_FASE);
+    const resposta = await exigirTipoPendente(processoId, tipoId, faseId, FORMULARIO_DA_FASE);
+
+    expect(resposta.status).toBe(422);
+    expect(resposta.corpo.code).toBe(CODIGO_DA_RECUSA_POR_PROTECAO_PENDENTE);
   });
 
   test('a tela oferece o tipo pendente como indisponível, aguardando a proteção de dados', async ({
     browser,
   }) => {
-    await conferirTipoPendente(browser, processoId, nome);
+    const pagina = await abrirCronogramaDoProcesso(browser, processoId);
+    await expect(pagina.getByRole('heading', { name: /Passo 5/ })).toBeVisible();
+
+    const opcao = await abrirHabilitacaoEBuscarTipo(pagina, nome);
+
+    await expect(opcao).toBeVisible();
+    await expect(opcao).toHaveAttribute('aria-disabled', 'true');
   });
 });

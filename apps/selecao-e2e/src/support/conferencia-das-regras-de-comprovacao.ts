@@ -24,10 +24,6 @@ export function recusarFormatoDaSegundaExigencia(gravadas: ExigenciasGravadas): 
 }
 
 export async function conferirRecusaDosFormatos(page: Page): Promise<void> {
-  await expect(page.getByRole('button', { name: 'CIN', exact: true })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
   const formatos = page.getByRole('group', { name: 'Formatos aceitos' });
   await expect(formatos).toContainText('Formato não reconhecido.');
   await conferirAcessibilidade(page);

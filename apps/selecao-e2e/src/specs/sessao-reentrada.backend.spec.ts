@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   acompanharTokens,
   criarClienteDeSessaoCurta,
+  esperarAteOInstante,
   GESTOR_DE_ACESSOS,
   keycloakLogin,
   SENHA_DAS_PERSONAS,
@@ -74,7 +75,7 @@ test.describe('Entrar de novo no fim do período máximo, com o provedor de logi
     );
 
     const recarregarEm = (autenticadoEm + RECARGA_APOS_A_AUTENTICACAO_EM_SEGUNDOS) * 1000;
-    await page.waitForTimeout(Math.max(0, recarregarEm - Date.now()));
+    await esperarAteOInstante(recarregarEm);
     await page.reload();
     await expect(entrarDeNovo).toBeVisible({ timeout: 30_000 });
     await expect(continuar).toBeHidden();
