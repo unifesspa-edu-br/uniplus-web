@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /** Os vocabulários de configuração que as telas pedem à API, com os códigos do contrato. */
 const CODIGOS_POR_VOCABULARIO: Readonly<Record<string, readonly string[]>> = {
   'abrangencias-dia-nao-util': ['NACIONAL', 'ESTADUAL', 'MUNICIPAL', 'INSTITUCIONAL'],
-  'acoes-quando-indeferido': ['RECLASSIFICA_AC', 'RECLASSIFICA_CONFORME_EDITAL'],
+  'acoes-quando-indeferido': ['RETIRA_A_MODALIDADE'],
   'composicoes-vagas': [
     'RESTANTE_DAS_VAGAS_OFERTADAS',
     'DENTRO_DA_RESERVA_LEGAL',
