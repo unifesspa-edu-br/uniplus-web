@@ -11,7 +11,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { descreverVinculo, resolverVinculo } from '@uniplus/shared-core/http';
 import { map } from 'rxjs';
+import { codigoComNome } from '@uniplus/shared-utils';
 import { ModalidadeDto, VocabulariosDeConfiguracaoApi } from '@uniplus/shared-data/configuracao';
 import {
   deClausulasDoWire,
@@ -29,11 +31,25 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { RecusaDaLeituraComponent } from '../../shared/recusa-da-leitura';
+import { contarPorNatureza, filtrarModalidades } from './modalidades-filtro';
 import { ModalidadesFiltrosComponent } from './modalidades-filtros.component';
 import { ModalidadesListaComponent } from './modalidades-lista.component';
 import { ModalidadesTabelaComponent } from './modalidades-tabela.component';
 import { EdicaoDasModalidades } from './edicao-das-modalidades';
 import { ModalidadesStore } from './modalidades.store';
+
+const MENSAGEM_DO_CATALOGO =
+  'Sem todas as modalidades, a busca, o filtro de natureza e a coluna “Referenciada por” não funcionam.';
+
+/** O que a lista exibe, decidido num lugar só: a página lida ou o catálogo inteiro. */
+interface VisaoDaLista {
+  readonly linhas: readonly ModalidadeDto[];
+  /** `null` quando ainda não há como contar (catálogo pendente ou com falha). */
+  readonly total: number | null;
+  readonly loading: boolean;
+  readonly erro: string | null;
+  readonly aguardandoCatalogo: boolean;
+}
 
 @Component({
   selector: 'cfg-modalidades-list-page',
@@ -81,47 +97,61 @@ export class ModalidadesListPage {
   protected readonly modalidadeParaRemover = this.edicao.modalidadeParaRemover;
   /** Bloqueio autoritativo do servidor (409) além do pré-cheque client-side. */
   protected readonly bloqueioServidor = this.edicao.bloqueioServidor;
-  /** Mensagem do `ProblemDetails` do 409 — usada quando a referência viva não está na página carregada. */
+  /** Mensagem do `ProblemDetails` do 409 — usada quando a referência viva não está na lista carregada. */
   protected readonly mensagemBloqueioServidor = this.edicao.mensagemBloqueioServidor;
   protected readonly tituloDoBloqueio = this.edicao.tituloDoBloqueio;
-  /** Fallback quando o servidor bloqueia sem título e o mapa reverso local está vazio. */
+  /** Alternativa quando o servidor bloqueia sem título e o mapa reverso local está vazio. */
   protected readonly mensagemBloqueioPadrao =
-    'Esta modalidade não pode ser removida porque outra modalidade viva a referencia ' +
-    '(possivelmente fora desta página). Ajuste ou remova essas referências antes de removê-la.';
+    'Esta modalidade não pode ser removida porque outra modalidade viva a referencia. ' +
+    'Ajuste ou remova essas referências antes de removê-la.';
 
-  protected readonly loading = this.store.carregando;
-  protected readonly prevCursor = this.store.anterior;
-  protected readonly nextCursor = this.store.proximo;
-  protected readonly modalidades = this.store.modalidades;
+  private readonly todas = this.store.todasAsModalidades;
+  /** O catálogo inteiro chegou: sem isso, busca, filtro e referências não têm base completa. */
+  private readonly catalogoPronto = computed(() => !this.todas.pendente() && !this.todas.comErro());
+
+  protected readonly temFiltroAtivo = computed(
+    () => this.busca().trim().length > 0 || this.naturezaSelecionada() !== null,
+  );
+
+  /** O que a lista mostra: a página lida, ou o catálogo inteiro quando há busca ou filtro. */
+  protected readonly visao = computed<VisaoDaLista>(() => {
+    if (!this.temFiltroAtivo()) return this.visaoDaPagina();
+    return this.catalogoPronto() ? this.visaoDoCatalogo() : this.visaoSemCatalogo();
+  });
+  protected readonly paginaVisivel = computed(() => !this.temFiltroAtivo());
+  protected readonly temAnterior = computed(() => this.store.anterior() !== null);
+  protected readonly proximaPagina = this.store.proximaPagina.bind(this.store);
+  protected readonly paginaAnterior = this.store.paginaAnterior.bind(this.store);
+  protected readonly temProximo = computed(() => this.store.proximo() !== null);
 
   /**
    * Mapa reverso código → modalidades vivas que o referenciam (origem/destino/par/
-   * fallback). Calculado sobre a página carregada — é uma DICA de UX (coluna
-   * "Referenciada por" e pré-bloqueio de remoção); o backend é a fonte autoritativa
-   * do bloqueio (409). Domínio pequeno e fechado: uma página cobre as vivas na prática.
+   * alternativa), sobre o catálogo inteiro; `null` enquanto ele não chegou ou se a leitura
+   * falhou, para a tela nunca afirmar "Nenhuma". É uma DICA de UX; o servidor decide (409).
    */
-  protected readonly referenciasReversas = computed(() => referenciasReversas(this.modalidades()));
+  protected readonly referenciasReversas = computed(() =>
+    this.catalogoPronto() ? referenciasReversas(this.todas.opcoes()) : null,
+  );
+  protected readonly situacaoDasReferencias = computed(() =>
+    descreverVinculo(resolverVinculo(this.todas, undefined, () => '')),
+  );
 
+  protected readonly codigoComNome = codigoComNome;
+  protected readonly rotulos = computed<ReadonlyMap<string, string>>(
+    () => new Map(this.todas.opcoes().map((m) => [m.codigo, codigoComNome(m.codigo, m.nome)])),
+  );
+
+  /** Com busca ou filtro e o catálogo lido, cada natureza conta sobre o catálogo filtrado só pela busca. */
   protected readonly chipsNatureza = computed<readonly UiFilterChipOption[]>(() => {
-    const todas = this.modalidades();
+    const contagem =
+      this.temFiltroAtivo() && this.catalogoPronto()
+        ? contarPorNatureza(this.todas.opcoes(), this.busca())
+        : null;
     return this.naturezas().map((n) => ({
       value: n.codigo,
       label: n.rotulo,
-      count: todas.filter((m) => m.naturezaLegal.codigo === n.codigo).length,
+      ...(contagem === null ? {} : { count: contagem.get(n.codigo) ?? 0 }),
     }));
-  });
-
-  protected readonly modalidadesFiltradas = computed(() => {
-    const termo = this.busca().trim().toLocaleLowerCase('pt-BR');
-    const natureza = this.naturezaSelecionada();
-    return this.modalidades().filter((m) => {
-      const casaBusca =
-        termo.length === 0 ||
-        m.codigo.toLocaleLowerCase('pt-BR').includes(termo) ||
-        (m.descricao ?? '').toLocaleLowerCase('pt-BR').includes(termo);
-      const casaNatureza = natureza === null || m.naturezaLegal.codigo === natureza;
-      return casaBusca && casaNatureza;
-    });
   });
 
   /** A regra de aplicabilidade de cada modalidade numa linha. */
@@ -129,30 +159,34 @@ export class ModalidadesListPage {
     const catalogo = this.store.fatos();
     const fatos = catalogo === null ? null : fatosParaLeitura(catalogo);
     return new Map(
-      this.modalidadesFiltradas().map((m) => [
+      this.visao().linhas.map((m) => [
         m.id,
         resumoDaRegra(deClausulasDoWire(m.regraDeAplicabilidade), fatos),
       ]),
     );
   });
 
-  protected readonly temFiltroAtivo = computed(
-    () => this.busca().trim().length > 0 || this.naturezaSelecionada() !== null,
-  );
-
   protected readonly remocaoBloqueada = computed(() => {
     if (this.bloqueioServidor()) return true;
     const alvo = this.modalidadeParaRemover();
-    return alvo !== null && (this.referenciasReversas().get(alvo.codigo)?.length ?? 0) > 0;
+    return alvo !== null && (this.referenciasReversas()?.get(alvo.codigo)?.length ?? 0) > 0;
   });
 
-  protected readonly errorMessage = this.store.mensagemDeErro;
   protected readonly leitura = acompanharLeitura({
     assunto: 'modalidades',
-    falha: this.errorMessage,
-    pendente: this.loading,
+    falha: this.store.mensagemDeErro,
+    pendente: this.store.carregando,
     indisponivel: this.removendo,
     recarregar: () => this.store.tentarNovamente(),
+    destino: () => document.getElementById('cfg-modalidades-title'),
+  });
+
+  /** Sem o catálogo inteiro, a busca, o filtro e os nomes de outras páginas não funcionam. */
+  protected readonly leituraDoCatalogo = acompanharLeitura({
+    assunto: 'todas as modalidades',
+    falha: computed(() => (this.todas.comErro() ? MENSAGEM_DO_CATALOGO : null)),
+    pendente: this.todas.pendente,
+    recarregar: () => this.todas.recarregar(),
     destino: () => document.getElementById('cfg-modalidades-title'),
   });
 
@@ -180,16 +214,37 @@ export class ModalidadesListPage {
     });
   }
 
-  protected referenciadaPor(codigo: string): readonly ModalidadeDto[] {
-    return this.referenciasReversas().get(codigo) ?? [];
+  private visaoDaPagina(): VisaoDaLista {
+    const linhas = this.store.modalidades();
+    const { carregando, mensagemDeErro } = this.store;
+    return {
+      linhas,
+      total: linhas.length,
+      loading: carregando(),
+      erro: mensagemDeErro(),
+      aguardandoCatalogo: false,
+    };
   }
 
-  protected proximaPagina(): void {
-    this.store.proximaPagina();
+  private visaoDoCatalogo(): VisaoDaLista {
+    const linhas = filtrarModalidades(
+      this.todas.opcoes(),
+      this.busca(),
+      this.naturezaSelecionada(),
+    );
+    return { linhas, total: linhas.length, loading: false, erro: null, aguardandoCatalogo: false };
   }
-  protected paginaAnterior(): void {
-    this.store.paginaAnterior();
+
+  /** O catálogo ainda vem ou falhou: sem linhas e sem total, para não afirmar o que não se sabe. */
+  private visaoSemCatalogo(): VisaoDaLista {
+    const pendente = this.todas.pendente();
+    return { linhas: [], total: null, loading: pendente, erro: null, aguardandoCatalogo: pendente };
   }
+
+  protected referenciadaPor(codigo: string): readonly ModalidadeDto[] {
+    return this.referenciasReversas()?.get(codigo) ?? [];
+  }
+
   protected limparFiltros(): void {
     this.busca.set('');
     this.naturezaSelecionada.set(null);

@@ -183,9 +183,32 @@ export async function conferirRecusaDoCampo(
   await esperarOAvisoDeRecusa(page);
 }
 
-async function esperarOAvisoDeRecusa(page: Page): Promise<void> {
+export async function esperarOAvisoDeRecusa(page: Page): Promise<void> {
   const avisos = page.locator('[aria-live="polite"]', {
     hasText: 'Uma resposta foi recusada. Corrija e tente de novo.',
   });
   await expect(avisos).toHaveCount(1);
+}
+
+/** Texto do comprovante sem os itens da seção de modalidades; o resto fica intacto. */
+async function textoForaDasModalidades(page: Page): Promise<string> {
+  return comprovante(page).evaluate((raiz) => {
+    const copia = raiz.cloneNode(true) as HTMLElement;
+    const secoes = [...copia.querySelectorAll('ui-secao-de-documento')].filter((secao) =>
+      [...secao.querySelectorAll('h1,h2,h3,h4,h5,h6')].some(
+        (h) => h.textContent?.trim() === 'Modalidades de concorrência',
+      ),
+    );
+    secoes.forEach((secao) => secao.querySelectorAll('li').forEach((item) => item.remove()));
+    return copia.textContent ?? '';
+  });
+}
+
+/** Código interno (MAIUSCULAS_COM_SUBLINHADO) só pode aparecer no trecho "código — nome" das modalidades. */
+export async function esperarSemCodigoInternoForaDasModalidades(page: Page): Promise<void> {
+  const itens = await modalidadesDoComprovante(page).getByRole('listitem').allInnerTexts();
+  expect(await textoForaDasModalidades(page)).not.toMatch(/[A-Z]+_[A-Z_]+/);
+  for (const item of itens) {
+    expect(item.trim()).toMatch(/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)* — \S/);
+  }
 }

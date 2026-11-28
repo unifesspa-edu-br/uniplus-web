@@ -32,6 +32,7 @@ import {
   enviarPeloTeclado,
   gravarNomeSocialNaConta,
   inscricaoNaLista,
+  esperarSemCodigoInternoForaDasModalidades,
   modalidadesDoComprovante,
   nomeDivulgado,
   partirDaContaSemNomeSocial,
@@ -137,10 +138,10 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await expect(comprovante(page)).toContainText(MUNICIPIO_DO_FATOR);
       await expect(comprovante(page)).toContainText(ORGAO_EMISSOR);
       await expect(comprovante(page)).not.toContainText('Código IBGE');
-      await expect(comprovante(page)).not.toContainText(/[A-Z]+_[A-Z_]+/);
+      await esperarSemCodigoInternoForaDasModalidades(page);
       // As modalidades que o envio gravou, pelo nome congelado: escola privada concorre só na ampla.
       await expect(modalidadesDoComprovante(page).getByRole('listitem')).toHaveText([
-        /Ampla concorrência/i,
+        /^AC — Ampla concorrência$/i,
       ]);
     });
     await test.step('o comprovante sai inteiro na impressão, com o cabeçalho institucional e sem o do portal', () =>
@@ -161,7 +162,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         await expect(comprovante(page)).toBeVisible();
         // A seção das modalidades não se parte entre folhas: o título não fica sozinho no pé da página.
         await expect(modalidadesDoComprovante(page).getByRole('listitem')).toHaveText([
-          /Ampla concorrência/i,
+          /^AC — Ampla concorrência$/i,
         ]);
         await expect(modalidadesDoComprovante(page)).toHaveCSS('break-inside', 'avoid');
         await expect(
@@ -296,7 +297,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await abrirComprovanteNaLista(page, processo);
       await expect(comprovante(page)).toContainText('Residi na área no período do edital');
       await expect(comprovante(page)).toContainText(MUNICIPIO_DE_RESIDENCIA_DO_FATOR);
-      await expect(comprovante(page)).not.toContainText(/[A-Z]+_[A-Z_]+/);
+      await esperarSemCodigoInternoForaDasModalidades(page);
     });
   });
 

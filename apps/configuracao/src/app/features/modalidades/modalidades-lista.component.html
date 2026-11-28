@@ -1,10 +1,16 @@
-<section class="panel" aria-labelledby="cfg-modalidades-title">
+<section
+  class="panel"
+  aria-labelledby="cfg-modalidades-title"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
   <div class="panel-head">
     <div class="panel-head__title">
       <h2 id="cfg-modalidades-title" #titulo tabindex="-1">Modalidades</h2>
-      <span class="list-count" aria-label="Total de modalidades exibidas">
-        {{ total() }}
-      </span>
+      @if (total() !== null) {
+        <span class="list-count" aria-label="Total de modalidades exibidas">
+          {{ total() }}
+        </span>
+      }
       @if (loading()) {
         <span class="list-state__loading"><ui-spinner spinnerSize="sm" /> Carregando</span>
       }
@@ -14,6 +20,8 @@
       Nova modalidade
     </a>
   </div>
+
+  <span class="sr-only" role="status">{{ resumo() }}</span>
 
   <ng-content />
 
@@ -41,7 +49,6 @@
       </ui-empty-state>
     }
   }
-
   @if (temAnterior() || temProximo()) {
     <ui-pager
       statusText="Navegação por páginas"

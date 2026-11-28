@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PaginaDaListaDeModalidades, V } from './modalidades-list.page.testing';
-import { AC, URL, URL_CATALOGO } from './modalidades-de-teste.testing';
+import { AC, URL_CATALOGO } from './modalidades-de-teste.testing';
 import { CATALOGO } from './catalogo-de-fatos.fixture';
 import { NATUREZAS } from './modalidades-tabela.testing';
 
@@ -19,12 +19,12 @@ describe('ModalidadesListPage', () => {
     await pagina.flushLista([AC, V]);
     pagina.fixture.detectChanges();
     const texto = pagina.fixture.nativeElement.textContent as string;
-    expect(pagina.component['modalidadesFiltradas']()).toHaveLength(2);
+    expect(pagina.component['visao']().linhas).toHaveLength(2);
     expect(texto).toContain('AC');
     expect(texto).toContain(AC.naturezaLegal.rotulo);
   });
 
-  it('mostra a composição seguida do código da modalidade de origem', async () => {
+  it('mostra a composição seguida do código e do nome da modalidade de origem', async () => {
     await pagina.flushLista([AC, V]);
     pagina.fixture.detectChanges();
 
@@ -36,7 +36,7 @@ describe('ModalidadesListPage', () => {
       ).textContent
         ?.replace(/\s+/g, ' ')
         .trim();
-    expect(composicao('V')).toBe(`${V.composicaoVagas.rotulo} AC`);
+    expect(composicao('V')).toBe(`${V.composicaoVagas.rotulo} AC — Modalidade de teste Alfa`);
     expect(composicao('AC')).toBe(AC.composicaoVagas.rotulo);
   });
 
@@ -74,7 +74,8 @@ describe('ModalidadesListPage', () => {
       ] as const;
 
     async function listaComFatosRecusados(status: number): Promise<void> {
-      pagina.controller.expectOne((r) => r.url === URL).flush([AC, V]);
+      pagina.pedidoDaLista().flush([AC, V]);
+      pagina.pedidoDoCatalogo().flush([AC, V]);
       pagina.controller.expectOne(URL_CATALOGO).flush(...problemaDosFatos(status));
       await pagina.propagate();
     }
@@ -108,18 +109,33 @@ describe('ModalidadesListPage', () => {
 
   it('CA-01: chips de natureza contam por token e filtram client-side', async () => {
     await pagina.flushLista([AC, V]);
+    expect(pagina.component['chipsNatureza']().every((c) => c.count === undefined)).toBe(true);
+
+    pagina.component['naturezaSelecionada'].set(NATUREZAS.acao.codigo);
     const chips = pagina.component['chipsNatureza']();
     expect(chips.find((c) => c.value === NATUREZAS.ampla.codigo)?.count).toBe(1);
     expect(chips.find((c) => c.value === NATUREZAS.acao.codigo)?.count).toBe(1);
-
-    pagina.component['naturezaSelecionada'].set(NATUREZAS.acao.codigo);
-    expect(pagina.component['modalidadesFiltradas']().map((m) => m.codigo)).toEqual(['V']);
+    expect(pagina.component['visao']().linhas.map((m) => m.codigo)).toEqual(['V']);
   });
 
   it('CA-01: busca casa código e descrição', async () => {
     await pagina.flushLista([AC, V]);
     pagina.component['busca'].set('pcd');
-    expect(pagina.component['modalidadesFiltradas']().map((m) => m.codigo)).toEqual(['V']);
+    expect(pagina.component['visao']().linhas.map((m) => m.codigo)).toEqual(['V']);
+  });
+
+  it('busca casa o nome, sem diferenciar maiúsculas de minúsculas', async () => {
+    await pagina.flushLista([AC, V]);
+    pagina.component['busca'].set('TESTE ALFA');
+    expect(pagina.component['visao']().linhas.map((m) => m.codigo)).toEqual(['AC']);
+  });
+
+  it('a dica da busca fala em código, nome ou descrição', async () => {
+    await pagina.flushLista([AC, V]);
+    const busca = pagina.fixture.nativeElement.querySelector(
+      'input[type="search"], ui-filter-bar input',
+    );
+    expect(busca?.getAttribute('placeholder')).toBe('Buscar por código, nome ou descrição...');
   });
 
   it('CA-01: mapa reverso lista quem referencia a modalidade (AC referenciada por V)', async () => {
@@ -147,7 +163,7 @@ describe('ModalidadesListPage', () => {
       pagina.fixture.nativeElement.querySelectorAll('thead th') as NodeListOf<HTMLElement>,
     ).map((th) => th.textContent?.trim());
     expect(cabecalhos).toEqual([
-      'Código',
+      'Modalidade',
       'Quem concorre',
       'Natureza',
       'Composição de vagas',
