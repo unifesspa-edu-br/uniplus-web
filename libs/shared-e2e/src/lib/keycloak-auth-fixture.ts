@@ -43,34 +43,32 @@ export interface KeycloakAuthSetupOptions {
  * project pulam o login via UI — abrem direto na app autenticada.
  */
 export async function setupKeycloakAuth(options: KeycloakAuthSetupOptions): Promise<void> {
-  const protectedRoute = options.protectedRoute ?? '/dashboard';
-
   if (options.resetPasswordBeforeLogin !== false) {
     await resetPasswords([{ username: options.username, password: options.password }]);
   }
-
   fs.mkdirSync(path.dirname(options.storageStatePath), { recursive: true });
-
   const browser = await chromium.launch();
   const context = await browser.newContext();
-  const page = await context.newPage();
-
-  // A URL esperada pós-login deriva do appBaseUrl para permitir ambientes
-  // diferentes de localhost.
-  const baseUrlPattern = new RegExp(escapeRegex(options.appBaseUrl));
-
   try {
-    await options.preparePage?.(page);
-    await page.goto(`${options.appBaseUrl}${protectedRoute}`);
-    await keycloakLogin(page, options.username, options.password, {
-      expectRedirectTo: baseUrlPattern,
-    });
-    await expect(page).toHaveURL(baseUrlPattern, { timeout: 15_000 });
+    await entrarNoApp(await context.newPage(), options);
     await context.storageState({ path: options.storageStatePath });
   } finally {
     await context.close();
     await browser.close();
   }
+}
+
+async function entrarNoApp(page: Page, options: KeycloakAuthSetupOptions): Promise<void> {
+  // A URL esperada pós-login deriva do appBaseUrl para permitir ambientes
+  // diferentes de localhost.
+  const baseUrlPattern = new RegExp(escapeRegex(options.appBaseUrl));
+  const protectedRoute = options.protectedRoute ?? '/dashboard';
+  await options.preparePage?.(page);
+  await page.goto(`${options.appBaseUrl}${protectedRoute}`);
+  await keycloakLogin(page, options.username, options.password, {
+    expectRedirectTo: baseUrlPattern,
+  });
+  await expect(page).toHaveURL(baseUrlPattern, { timeout: 15_000 });
 }
 
 /**

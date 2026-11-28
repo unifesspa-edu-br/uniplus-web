@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 const CAMINHO = /\/api\/autorizacao\/permissoes\/efetivas(\?.*)?$/;
 
@@ -18,17 +18,19 @@ export async function mockPermissoesEfetivas(
   page: Page,
   codigos: readonly string[],
 ): Promise<void> {
-  await page.route(CAMINHO, async (route) => {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: CORS });
-      return;
-    }
-    await route.fulfill({
-      status: 200,
-      headers: CORS,
-      contentType: 'application/vnd.uniplus.permissao-efetiva.v1+json',
-      body: JSON.stringify(codigos.map((codigo) => ({ codigo, nome: codigo }))),
-    });
+  await page.route(CAMINHO, (route) => responderComPermissoes(route, codigos));
+}
+
+async function responderComPermissoes(route: Route, codigos: readonly string[]): Promise<void> {
+  if (route.request().method() === 'OPTIONS') {
+    await route.fulfill({ status: 204, headers: CORS });
+    return;
+  }
+  await route.fulfill({
+    status: 200,
+    headers: CORS,
+    contentType: 'application/vnd.uniplus.permissao-efetiva.v1+json',
+    body: JSON.stringify(codigos.map((codigo) => ({ codigo, nome: codigo }))),
   });
 }
 

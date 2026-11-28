@@ -21,10 +21,11 @@ export async function enviarPelaUrlAssinada(
     headers: { 'content-type': contentType },
     body: bytes,
   });
-  if (!subida.ok) {
-    throw new Error(
-      `Envio ao armazenamento: ${subida.status} ${(await subida.text()).slice(0, 300)}`,
-    );
-  }
+  if (!subida.ok) throw await erroDoEnvio(subida);
   return subida.headers.get('etag') ?? '';
+}
+
+async function erroDoEnvio(resposta: Response): Promise<Error> {
+  const detalhe = (await resposta.text()).slice(0, 300);
+  return new Error(`Envio ao armazenamento: ${resposta.status} ${detalhe}`);
 }

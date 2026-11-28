@@ -1,7 +1,7 @@
-import { open, stat, unlink } from 'node:fs/promises';
+import { type FileHandle, open, stat, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { Page, expect, request as playwrightRequest } from '@playwright/test';
+import { Locator, Page, expect, request as playwrightRequest } from '@playwright/test';
 
 export const KEYCLOAK_BASE = process.env['KEYCLOAK_URL'] || 'http://localhost:8080';
 export const KEYCLOAK_REALM = 'unifesspa';
@@ -20,19 +20,12 @@ const RESET_PASSWORD_MAX_ATTEMPTS = 8;
 export async function resetPasswords(
   users: Array<{ username: string; password: string }>,
 ): Promise<void> {
-  await withResetLock(async () => {
-    const api = await playwrightRequest.newContext({ baseURL: KEYCLOAK_BASE });
-
-    try {
-      const sessao: SessaoAdmin = { api, authHeader: await autenticarAdmin(api) };
+  await withResetLock(() =>
+    comSessaoAdmin(async (sessao) => {
       // Reset cada usuário sequencialmente (com retry para StaleStateException do Hibernate)
-      for (const usuario of users) {
-        await redefinirSenha(sessao, usuario);
-      }
-    } finally {
-      await api.dispose();
-    }
-  });
+      for (const usuario of users) await redefinirSenha(sessao, usuario);
+    }),
+  );
 }
 
 export type ContextoDaApi = Awaited<ReturnType<typeof playwrightRequest.newContext>>;
@@ -41,6 +34,25 @@ export type ContextoDaApi = Awaited<ReturnType<typeof playwrightRequest.newConte
 interface SessaoAdmin {
   readonly api: ContextoDaApi;
   readonly authHeader: { Authorization: string };
+}
+
+interface UsuarioDeTeste {
+  readonly username: string;
+  readonly password: string;
+}
+
+interface DadosDaNovaSenha extends UsuarioDeTeste {
+  readonly userId: string;
+}
+
+async function comSessaoAdmin(acao: (sessao: SessaoAdmin) => Promise<void>): Promise<void> {
+  const api = await playwrightRequest.newContext({ baseURL: KEYCLOAK_BASE });
+
+  try {
+    await acao({ api, authHeader: await autenticarAdmin(api) });
+  } finally {
+    await api.dispose();
+  }
 }
 
 export async function autenticarAdmin(api: ContextoDaApi): Promise<{ Authorization: string }> {
@@ -60,9 +72,23 @@ export async function autenticarAdmin(api: ContextoDaApi): Promise<{ Authorizati
 
 async function redefinirSenha(
   sessao: SessaoAdmin,
-  { username, password }: { username: string; password: string },
+  { username, password }: UsuarioDeTeste,
 ): Promise<void> {
-  const { api, authHeader } = sessao;
+  const userId = await buscarIdDoUsuario(sessao, username);
+  await clearBruteForceFailures(sessao, userId);
+  const lastStatus = await enviarNovaSenha(sessao, { userId, username, password });
+  if (lastStatus === 500) {
+    throw new Error(
+      `Falha ao resetar senha de '${username}' após ${RESET_PASSWORD_MAX_ATTEMPTS} tentativas (500 — provável StaleStateException no Keycloak)`,
+    );
+  }
+  await clearBruteForceFailures(sessao, userId);
+}
+
+async function buscarIdDoUsuario(
+  { api, authHeader }: SessaoAdmin,
+  username: string,
+): Promise<string> {
   const usersResp = await api.get(
     `/admin/realms/${KEYCLOAK_REALM}/users?username=${username}&exact=true`,
     { headers: authHeader },
@@ -70,43 +96,41 @@ async function redefinirSenha(
   const found = await usersResp.json();
   if (!found.length)
     throw new Error(`Usuário '${username}' não encontrado no realm ${KEYCLOAK_REALM}`);
-  const userId = found[0].id as string;
-
-  await clearBruteForceFailures(api, authHeader, userId);
-
-  const lastStatus = await enviarNovaSenha(sessao, { userId, username, password });
-  if (lastStatus === 500) {
-    throw new Error(
-      `Falha ao resetar senha de '${username}' após ${RESET_PASSWORD_MAX_ATTEMPTS} tentativas (500 — provável StaleStateException no Keycloak)`,
-    );
-  }
-  await clearBruteForceFailures(api, authHeader, userId);
+  return found[0].id as string;
 }
 
 /** Tenta de novo enquanto o Keycloak responde 500; devolve o último status. */
-async function enviarNovaSenha(
-  { api, authHeader }: SessaoAdmin,
-  { userId, username, password }: { userId: string; username: string; password: string },
-): Promise<number> {
+async function enviarNovaSenha(sessao: SessaoAdmin, dados: DadosDaNovaSenha): Promise<number> {
   let lastStatus = 0;
   for (let attempt = 0; attempt < RESET_PASSWORD_MAX_ATTEMPTS; attempt++) {
     if (attempt > 0) await delay(250 * attempt);
 
-    const resetResp = await api.put(
-      `/admin/realms/${KEYCLOAK_REALM}/users/${userId}/reset-password`,
-      {
-        headers: { ...authHeader, 'Content-Type': 'application/json' },
-        data: JSON.stringify({ type: 'password', value: password, temporary: false }),
-      },
-    );
-    lastStatus = resetResp.status();
-    if (resetResp.ok()) break;
-    if (lastStatus !== 500) {
-      const body = await resetResp.text();
-      throw new Error(`Falha ao resetar senha de '${username}': ${lastStatus} ${body}`);
-    }
+    lastStatus = await tentarEnviarSenha(sessao, dados);
+    if (lastStatus !== 500) break;
   }
   return lastStatus;
+}
+
+/** Falha para qualquer resposta que não seja sucesso nem 500 (o 500 é tentado de novo). */
+async function tentarEnviarSenha(sessao: SessaoAdmin, dados: DadosDaNovaSenha): Promise<number> {
+  const resetResp = await pedirRedefinicaoDeSenha(sessao, dados);
+  const status = resetResp.status();
+  if (!resetResp.ok() && status !== 500) {
+    throw new Error(
+      `Falha ao resetar senha de '${dados.username}': ${status} ${await resetResp.text()}`,
+    );
+  }
+  return status;
+}
+
+function pedirRedefinicaoDeSenha(
+  { api, authHeader }: SessaoAdmin,
+  { userId, password }: DadosDaNovaSenha,
+): ReturnType<ContextoDaApi['put']> {
+  return api.put(`/admin/realms/${KEYCLOAK_REALM}/users/${userId}/reset-password`, {
+    headers: { ...authHeader, 'Content-Type': 'application/json' },
+    data: JSON.stringify({ type: 'password', value: password, temporary: false }),
+  });
 }
 
 function keycloakAdminPassword(): string {
@@ -120,22 +144,16 @@ function keycloakAdminPassword(): string {
 }
 
 async function clearBruteForceFailures(
-  api: ContextoDaApi,
-  authHeader: { Authorization: string },
+  { api, authHeader }: SessaoAdmin,
   userId: string,
 ): Promise<void> {
   const response = await api.delete(
     `/admin/realms/${KEYCLOAK_REALM}/attack-detection/brute-force/users/${userId}`,
     { headers: authHeader },
   );
-
-  if (response.ok() || response.status() === 404) {
-    return;
-  }
-
-  const body = await response.text();
+  if (response.ok() || response.status() === 404) return;
   throw new Error(
-    `Falha ao limpar brute-force do usuário '${userId}': ${response.status()} ${body}`,
+    `Falha ao limpar brute-force do usuário '${userId}': ${response.status()} ${await response.text()}`,
   );
 }
 
@@ -164,29 +182,40 @@ export async function keycloakLogin(
 ): Promise<void> {
   const expectRedirectTo = options.expectRedirectTo ?? DEFAULT_REDIRECT_PATTERN;
 
-  // Aguardar o formulário de login do Keycloak
   await page.waitForSelector('#kc-login', { timeout: 10_000 });
+  await preencherCredenciais(page, username, password);
+  await trocarSenhaTemporaria(page, password);
+  await aguardarRetornoAoApp(page, expectRedirectTo);
+}
 
+async function preencherCredenciais(page: Page, username: string, password: string): Promise<void> {
   await page.fill('#username', username);
   await page.fill('#password', password);
   await page.click('#kc-login');
+}
 
-  // Se a senha era temporária, o Keycloak mostra formulário de troca.
+/** Se a senha era temporária, o Keycloak mostra formulário de troca. */
+async function trocarSenhaTemporaria(page: Page, password: string): Promise<void> {
   const updateForm = page.locator('#kc-passwd-update-form');
   if (await updateForm.isVisible({ timeout: 2_000 }).catch(() => false)) {
     await page.fill('#password-new', password);
     await page.fill('#password-confirm', password);
     await page.click('[type="submit"]');
   }
+}
 
-  // Aguardar redirect de volta à aplicação + carregamento completo
+/**
+ * Aguarda o redirect de volta à aplicação e o carregamento completo.
+ *
+ * networkidle é tolerado neste helper porque o fluxo OIDC tem múltiplas
+ * requisições paralelas (Keycloak + tokens + perfil do usuário). Esperas
+ * determinísticas alternativas (p.ex., aguardar elemento específico) ficam
+ * frágeis aqui porque o helper é genérico — quem chama pode estar testando
+ * qualquer rota da app. A regra `playwright/no-networkidle` não está
+ * habilitada no lint config de `shared-e2e` (lib), apenas nos apps E2E.
+ */
+async function aguardarRetornoAoApp(page: Page, expectRedirectTo: RegExp): Promise<void> {
   await page.waitForURL(expectRedirectTo, { timeout: 10_000 });
-  // networkidle é tolerado neste helper porque o fluxo OIDC tem múltiplas
-  // requisições paralelas (Keycloak + tokens + perfil do usuário). Esperas
-  // determinísticas alternativas (p.ex., aguardar elemento específico) ficam
-  // frágeis aqui porque o helper é genérico — quem chama pode estar testando
-  // qualquer rota da app. A regra `playwright/no-networkidle` não está
-  // habilitada no lint config de `shared-e2e` (lib), apenas nos apps E2E.
   await page.waitForLoadState('networkidle');
 }
 
@@ -210,7 +239,15 @@ export async function expectUserInHeader(
   // Verificar presença do componente de user info no DOM (sem scoping ao <header>,
   // porque Angular custom elements podem criar fronteiras inesperadas para locators)
   const userInfo = page.locator('auth-user-header-info');
-  // Chip do topbar: apenas primeiro nome + avatar.
+  const trigger = await verificarChipDoTopbar(userInfo, expectedName);
+  await trigger.click();
+  await verificarIdentidadeNoMenu(page, userInfo, expectedName, expectedUsername);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+}
+
+/** Chip do topbar: apenas primeiro nome + avatar. Devolve o botão que abre o menu. */
+async function verificarChipDoTopbar(userInfo: Locator, expectedName: string): Promise<Locator> {
   await expect(userInfo.getByTestId('auth-user-display-name')).toHaveText(
     firstNameFrom(expectedName),
     { timeout: 5_000 },
@@ -219,13 +256,19 @@ export async function expectUserInHeader(
     name: new RegExp(`^Abrir menu da conta de ${escapeRegExp(expectedName)}$`),
   });
   await expect(trigger).toBeVisible();
-  await trigger.click();
-  // Identidade completa (nome completo + @username) aparece só ao abrir o menu.
+  return trigger;
+}
+
+/** Identidade completa (nome completo + @username) aparece só ao abrir o menu. */
+async function verificarIdentidadeNoMenu(
+  page: Page,
+  userInfo: Locator,
+  expectedName: string,
+  expectedUsername: string,
+): Promise<void> {
   await expect(userInfo.getByTestId('auth-user-full-name')).toHaveText(expectedName);
   await expect(userInfo.getByTestId('auth-user-username')).toContainText(`@${expectedUsername}`);
   await expect(page.getByRole('menuitem', { name: 'Sair' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 }
 
 async function openAccountMenu(page: Page) {
@@ -247,24 +290,29 @@ async function withResetLock<T>(action: () => Promise<T>): Promise<T> {
   }
 }
 
-async function acquireResetLock() {
+async function acquireResetLock(): Promise<FileHandle> {
   const deadline = Date.now() + RESET_LOCK_TIMEOUT_MS;
 
   while (true) {
-    try {
-      return await open(RESET_LOCK_PATH, 'wx');
-    } catch (error) {
-      if (!isNodeError(error) || error.code !== 'EEXIST') {
-        throw error;
-      }
-      await removeStaleResetLock();
-      if (Date.now() >= deadline) {
-        throw new Error(
-          `Timeout aguardando lock de reset de senhas do Keycloak: ${RESET_LOCK_PATH}`,
-        );
-      }
-      await delay(250);
+    const handle = await tentarCriarLock();
+    if (handle) return handle;
+    if (Date.now() >= deadline) {
+      throw new Error(`Timeout aguardando lock de reset de senhas do Keycloak: ${RESET_LOCK_PATH}`);
     }
+    await delay(250);
+  }
+}
+
+/** Devolve `undefined` quando outro processo já tem o lock. */
+async function tentarCriarLock(): Promise<FileHandle | undefined> {
+  try {
+    return await open(RESET_LOCK_PATH, 'wx');
+  } catch (error) {
+    if (!isNodeError(error) || error.code !== 'EEXIST') {
+      throw error;
+    }
+    await removeStaleResetLock();
+    return undefined;
   }
 }
 

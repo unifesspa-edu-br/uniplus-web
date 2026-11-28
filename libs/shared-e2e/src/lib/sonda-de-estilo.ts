@@ -7,30 +7,31 @@ function instalarLeituraDeMedidas(nome: string): void {
     if (fontWeight === 'bold') return 700;
     return Number.parseInt(fontWeight, 10) || 400;
   };
+  sonda.parseLength = (value) => (value === 'normal' ? 0 : parseFloat(value) || 0);
+  sonda.isLargeText = (fontSize, fontWeight) =>
+    fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+}
+
+function instalarLeituraDaAlturaDeLinha(nome: string): void {
+  const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
   sonda.parseLineHeight = (lineHeight, fontSize) => {
     if (lineHeight === 'normal') return fontSize * 1.2;
     if (lineHeight.endsWith('px')) return parseFloat(lineHeight);
     const numeric = Number(lineHeight);
     return Number.isFinite(numeric) ? numeric * fontSize : fontSize * 1.2;
   };
-  sonda.parseLength = (value) => (value === 'normal' ? 0 : parseFloat(value) || 0);
-  sonda.isLargeText = (fontSize, fontWeight) =>
-    fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
 }
 
+// .tag/.filter-chip__count/.u-eyebrow: rótulos curtos e decorativos (status, contagem, legenda em
+// caixa alta), mesmo racional de .card__meta e .u-caption — não são texto de corpo.
 function instalarTamanhoMinimoDaFonte(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
+  const ehRotuloCurto = (element: HTMLElement): boolean =>
+    element.matches(
+      '.u-caption, .card__meta, .table-responsive__meta, .institutional-bar, .institutional-bar *, .tag, .filter-chip__count, .u-eyebrow',
+    );
   sonda.minimumFontSize = (element) => {
-    if (
-      element.matches(
-        // .tag/.filter-chip__count/.u-eyebrow: rótulos curtos e decorativos
-        // (status, contagem, legenda em caixa alta), mesmo racional de .card__meta
-        // e .u-caption — não são texto de corpo.
-        '.u-caption, .card__meta, .table-responsive__meta, .institutional-bar, .institutional-bar *, .tag, .filter-chip__count, .u-eyebrow',
-      )
-    ) {
-      return 12;
-    }
+    if (ehRotuloCurto(element)) return 12;
     if (sonda.isInteractive(element) || element.matches('th, .u-body-sm, .page-header__desc')) {
       return 14;
     }
@@ -38,9 +39,9 @@ function instalarTamanhoMinimoDaFonte(nome: string): void {
   };
 }
 
-function instalarLeituraDeCor(nome: string): void {
+function instalarCanaisParaCor(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
-  const comCanais = (partes: number[], escala: number) =>
+  sonda.canaisParaCor = (partes, escala) =>
     partes.length >= 3 && partes.every((parte) => Number.isFinite(parte))
       ? {
           r: partes[0] * escala,
@@ -49,21 +50,20 @@ function instalarLeituraDeCor(nome: string): void {
           a: partes.length >= 4 ? partes[3] : 1,
         }
       : null;
+}
+
+function instalarLeituraDeCor(nome: string): void {
+  const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
   sonda.parseColor = (value) => {
     const rgba = value.match(/^rgba?\(([^)]+)\)$/);
     if (rgba) {
-      return comCanais(
-        rgba[1].split(/,\s*/).map((parte) => Number(parte.trim().replace('%', ''))),
-        1,
-      );
+      const partes = rgba[1].split(/,\s*/).map((parte) => Number(parte.trim().replace('%', '')));
+      return sonda.canaisParaCor(partes, 1);
     }
     const srgb = value.match(/^color\(srgb\s+([^)]+)\)$/);
-    return srgb
-      ? comCanais(
-          srgb[1].split(/\s+/).map((parte) => Number(parte)),
-          255,
-        )
-      : null;
+    if (!srgb) return null;
+    const partes = srgb[1].split(/\s+/).map((parte) => Number(parte));
+    return sonda.canaisParaCor(partes, 255);
   };
 }
 
@@ -83,31 +83,33 @@ function instalarMisturaDeCores(nome: string): void {
   };
 }
 
-function instalarFundoEfetivo(nome: string): void {
+function instalarFundoDaPagina(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
-  const prefersDarkCanvas = (): boolean => {
-    const rootTheme = document.documentElement.dataset['theme'];
-    return rootTheme === 'dark' || rootTheme === 'contrast';
-  };
-  sonda.effectiveBackground = (element) => {
-    let color = prefersDarkCanvas() ? { r: 0, g: 0, b: 0, a: 1 } : { r: 255, g: 255, b: 255, a: 1 };
-    const chain: HTMLElement[] = [];
-    for (let current: HTMLElement | null = element; current; current = current.parentElement) {
-      chain.unshift(current);
-    }
-    for (const item of chain) {
-      const background = sonda.parseColor(getComputedStyle(item).backgroundColor);
-      if (background && background.a > 0) {
-        color = sonda.blend(background, color);
-      }
-    }
-    return color;
+  sonda.pageCanvas = () => {
+    const tema = document.documentElement.dataset['theme'];
+    const canal = tema === 'dark' || tema === 'contrast' ? 0 : 255;
+    return { r: canal, g: canal, b: canal, a: 1 };
   };
 }
 
-function instalarRazaoDeContraste(nome: string): void {
+/** Mistura o fundo de cada ancestral, da página até o elemento. */
+function instalarFundoEfetivo(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
-  const relativeLuminance = (color: { r: number; g: number; b: number }): number => {
+  sonda.effectiveBackground = (element) => {
+    const ancestrais: Element[] = [];
+    for (let atual: Element | null = element; atual; atual = atual.parentElement) {
+      ancestrais.unshift(atual);
+    }
+    return ancestrais.reduce((base, atual) => {
+      const fundo = sonda.parseColor(getComputedStyle(atual).backgroundColor);
+      return fundo && fundo.a > 0 ? sonda.blend(fundo, base) : base;
+    }, sonda.pageCanvas());
+  };
+}
+
+function instalarLuminanciaRelativa(nome: string): void {
+  const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
+  sonda.relativeLuminance = (color) => {
     const [r, g, b] = [color.r, color.g, color.b]
       .map((channel) => channel / 255)
       .map((channel) =>
@@ -115,9 +117,13 @@ function instalarRazaoDeContraste(nome: string): void {
       );
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+}
+
+function instalarRazaoDeContraste(nome: string): void {
+  const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
   sonda.contrastRatio = (foreground, background) => {
-    const fg = relativeLuminance(foreground);
-    const bg = relativeLuminance(background);
+    const fg = sonda.relativeLuminance(foreground);
+    const bg = sonda.relativeLuminance(background);
     return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
   };
 }
@@ -125,9 +131,13 @@ function instalarRazaoDeContraste(nome: string): void {
 /** Depois dos instaladores de leitura de elementos: estes usam `isInteractive`, `isHeading` e afins. */
 export const INSTALADORES_DA_LEITURA_DE_ESTILO: readonly InstaladorDaSonda[] = [
   instalarLeituraDeMedidas,
+  instalarLeituraDaAlturaDeLinha,
   instalarTamanhoMinimoDaFonte,
+  instalarCanaisParaCor,
   instalarLeituraDeCor,
   instalarMisturaDeCores,
+  instalarFundoDaPagina,
   instalarFundoEfetivo,
+  instalarLuminanciaRelativa,
   instalarRazaoDeContraste,
 ];

@@ -20,30 +20,36 @@ const ESTILO_DE_ESPACAMENTO = `
     `;
 
 export async function assertTextSpacingResilience(page: Page): Promise<void> {
+  await aplicarEspacamento(page);
+  try {
+    await assertLeiauteIntacto(page);
+  } finally {
+    await page.evaluate((id) => document.getElementById(id)?.remove(), ID_DO_ESTILO);
+  }
+}
+
+async function aplicarEspacamento(page: Page): Promise<void> {
   await page.addStyleTag({ content: ESTILO_DE_ESPACAMENTO });
   await page.evaluate((id) => {
     const lastStyle = Array.from(document.head.querySelectorAll('style')).at(-1);
     if (lastStyle) lastStyle.id = id;
   }, ID_DO_ESTILO);
+}
 
-  try {
-    await expect(page.getByRole('banner')).toBeVisible();
-    await expect(page.getByRole('main')).toBeVisible();
-    await assertNavigationUsable(page);
+async function assertLeiauteIntacto(page: Page): Promise<void> {
+  await expect(page.getByRole('banner')).toBeVisible();
+  await expect(page.getByRole('main')).toBeVisible();
+  await assertNavigationUsable(page);
+  expect(await horizontalOverflow(page)).toEqual([]);
+  await instalarSondaCompleta(page);
+  expect(await falhasDeCorte(page)).toEqual([]);
+}
 
-    const overflow = await horizontalOverflow(page);
-    expect(overflow).toEqual([]);
-
-    await instalarSondaCompleta(page);
-    const clipping = await page.evaluate((nome) => {
-      const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
-      return Array.from(document.body.querySelectorAll<HTMLElement>('*'))
-        .flatMap((element) => sonda.falhasDeCorte(element))
-        .slice(0, 20);
-    }, NOME_DA_SONDA);
-
-    expect(clipping).toEqual([]);
-  } finally {
-    await page.evaluate((id) => document.getElementById(id)?.remove(), ID_DO_ESTILO);
-  }
+function falhasDeCorte(page: Page) {
+  return page.evaluate((nome) => {
+    const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
+    return Array.from(document.body.querySelectorAll<HTMLElement>('*'))
+      .flatMap((element) => sonda.falhasDeCorte(element))
+      .slice(0, 20);
+  }, NOME_DA_SONDA);
 }
