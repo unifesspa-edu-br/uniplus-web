@@ -1,3 +1,4 @@
+import { rotuloSimuladoDoTipoDeCampo } from '@uniplus/shared-testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture } from '@angular/core/testing';
 import {
@@ -117,6 +118,20 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(tela.querySelector('option[value="GRADUACAO"]')).not.toBeNull();
   });
 
+  it('falha ao carregar os tipos de campo: avisa que os cartões mostram o código e a nova tentativa os lê de novo', async () => {
+    const tela = await carregar(modelo, [], FASES, ['tipos-campo']);
+
+    expect(tela.textContent).toContain('Tipos de campo não carregados');
+    expect(tela.textContent).toContain('mostram o código técnico no lugar do nome');
+    await tentarNovamenteComFoco(tela, 'Tipos de campo não carregados');
+    controller
+      .expectOne((r) => r.url === `${BASE}/api/configuracao/vocabularios/tipos-campo`)
+      .flush([{ codigo: 'SIM_OU_NAO', rotulo: 'Sim ou não' }]);
+    await concluirANovaTentativa();
+
+    expect(tela.textContent).not.toContain('Tipos de campo não carregados');
+  });
+
   it('falha ao carregar o vocabulário dos documentos: a nova tentativa lê fases, tipos e consequências de novo e o foco vai ao título', async () => {
     const tela = await carregar(modelo, [], FASES, ['fases', 'tipos-documento']);
 
@@ -165,5 +180,12 @@ describe('ModeloFormularioEdicaoPage', () => {
       lerCatalogo.flush([fato('NOME')]);
       await propagar();
     });
+  });
+
+  it('entrega ao editor os tipos de campo da API: o cartão mostra o rótulo do vocabulário', async () => {
+    const tela = await carregar();
+    const tags = Array.from(tela.querySelectorAll('ui-tag')).map((t) => t.textContent?.trim());
+
+    expect(tags).toContain(rotuloSimuladoDoTipoDeCampo('SIM_OU_NAO'));
   });
 });

@@ -17,7 +17,9 @@ import {
   TermosConsentimentoApi,
   TipoDocumentoDto,
   TipoProcessoDto,
+  VocabulariosDeConfiguracaoApi,
   comEscopoPeloCodigo,
+  criarVocabulario,
 } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH, type OpcaoDeComprovacaoDto } from '@uniplus/shared-data/selecao';
 import {
@@ -40,6 +42,8 @@ const SEM_OS_TERMOS =
 const SEM_O_CATALOGO = 'Sem o catálogo não é possível acrescentar campos nem declarar condições.';
 const SEM_OS_TIPOS =
   'Sem os tipos de processo o campo Tipo de processo não lista as opções nem mostra o tipo do modelo.';
+const SEM_OS_TIPOS_DE_CAMPO =
+  'Sem os tipos de campo, os cartões dos campos mostram o código técnico no lugar do nome.';
 const SEM_O_VOCABULARIO =
   'Sem as fases, os tipos de documento e as consequências do indeferimento não é possível acrescentar documentos exigidos.';
 
@@ -60,6 +64,7 @@ export class ModeloFormularioEdicaoStore {
   private readonly selecaoBasePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly termosApi = inject(TermosConsentimentoApi);
+  private readonly vocabulariosApi = inject(VocabulariosDeConfiguracaoApi);
   private readonly destroyRef = inject(DestroyRef);
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
@@ -92,6 +97,12 @@ export class ModeloFormularioEdicaoStore {
     params: new HttpParams().set('limit', '100'),
     context: withVendorMime('tipo-processo', 1),
   }));
+
+  /** Os tipos de campo da API: o cartão de cada item mostra o texto do código. */
+  readonly tiposDeCampo = criarVocabulario(
+    () => this.vocabulariosApi.listar('tipos-campo'),
+    'Não foi possível carregar os tipos de campo.',
+  );
 
   readonly modelo = this.detalhe.data;
   readonly carregando = this.detalhe.isLoading;
@@ -168,6 +179,12 @@ export class ModeloFormularioEdicaoStore {
     pendente: this.tipos.isLoading,
     recarregar: () => this.tipos.reload(),
   });
+  readonly leituraDosTiposDeCampo = leituraNoTitulo({
+    assunto: 'tipos de campo',
+    falha: computed(() => (this.tiposDeCampo.erro() ? SEM_OS_TIPOS_DE_CAMPO : null)),
+    pendente: this.tiposDeCampo.carregando,
+    recarregar: () => this.tiposDeCampo.recarregar(),
+  });
   readonly leituraDoVocabulario = leituraNoTitulo({
     assunto: 'vocabulário',
     falha: falhaCom(this.vocabularioDosDocumentosComErro, SEM_O_VOCABULARIO),
@@ -177,6 +194,7 @@ export class ModeloFormularioEdicaoStore {
 
   constructor() {
     this.carregarTermos();
+    this.tiposDeCampo.carregar();
   }
 
   carregarTermos(): void {
