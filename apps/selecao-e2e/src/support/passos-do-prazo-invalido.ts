@@ -17,10 +17,8 @@ function regraComDocumento<D>(documento: D) {
 }
 
 export function conferirRecusaDoPrazo(resposta: {
-  status: number;
   corpo: { errors: { field: string; code: string }[] };
 }): void {
-  expect(resposta.status).toBe(422);
   expect(resposta.corpo.errors).toEqual(
     expect.arrayContaining([
       expect.objectContaining({

@@ -3,8 +3,6 @@ import { PDF_MINIMO } from '@uniplus/shared-e2e';
 import { expect } from '../fixtures/auth.fixture';
 
 export async function escolherTipoDoProcesso(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: /Tipo do processo/i })).toBeVisible();
-
   // Passo 1 — o tipo vem do catálogo de Configuração; o rascunho guarda o UUID.
   const primeiroTipo = page.locator('.type-card').first();
   await expect(primeiroTipo).toBeVisible({ timeout: 15_000 });
@@ -97,22 +95,18 @@ async function verificarEnvioDoEdital(page: Page): Promise<void> {
   );
 }
 
-export async function verificarRecusaDeArquivoInvalido(page: Page): Promise<void> {
+export function registrarRequisicoesDeDocumento(page: Page): string[] {
   const requisicoesDeDocumento: string[] = [];
   page.on('request', (req) => {
     if (req.method() === 'POST' && req.url().includes('/documentos-a-publicar')) {
       requisicoesDeDocumento.push(req.url());
     }
   });
-  await avancarParaIdentificacao(page);
-  await enviarArquivoInvalido(page);
-  expect(requisicoesDeDocumento).toEqual([]);
+  return requisicoesDeDocumento;
 }
 
-async function avancarParaIdentificacao(page: Page): Promise<void> {
-  const primeiroTipo = page.locator('.type-card').first();
-  await expect(primeiroTipo).toBeVisible({ timeout: 15_000 });
-  await primeiroTipo.click();
+export async function avancarParaIdentificacao(page: Page): Promise<void> {
+  await page.locator('.type-card').first().click();
   await page.getByRole('button', { name: 'Próximo' }).click();
 
   // Todos os passos ficam montados no DOM, então sem esta âncora o teste
@@ -120,7 +114,7 @@ async function avancarParaIdentificacao(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: /Identificação/i })).toBeVisible();
 }
 
-async function enviarArquivoInvalido(page: Page): Promise<void> {
+export async function enviarArquivoInvalido(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Revisão e publicação/i }).click();
   await page.locator('#f-file').setInputFiles({
     name: 'edital.docx',

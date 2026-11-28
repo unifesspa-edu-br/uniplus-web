@@ -6,7 +6,7 @@ export {
 } from './lib/keycloak-login';
 export { criarClienteDeSessaoCurta } from './lib/cliente-de-sessao-curta';
 export type { ClienteDeSessaoCurta, PrazosDaSessaoCurta } from './lib/cliente-de-sessao-curta';
-export { acompanharTokens } from './lib/tokens-da-sessao';
+export { acompanharTokens, esperarAteOInstante } from './lib/tokens-da-sessao';
 export type { AcompanhamentoDosTokens, SessaoDoToken } from './lib/tokens-da-sessao';
 export { createGlobalSetup, setupKeycloakAuth } from './lib/keycloak-auth-fixture';
 export type { KeycloakAuthSetupOptions } from './lib/keycloak-auth-fixture';

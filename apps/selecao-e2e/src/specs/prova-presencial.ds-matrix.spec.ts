@@ -68,7 +68,12 @@ test.describe('Prova presencial — matriz DS @ds', () => {
       await escolher(page, 'Com prova presencial');
       await adicionar(page, MARABA.nome, 'Marabá (PA)');
       await gravar(page);
-      await conferirRecusa(page, codigo);
+      const campo = campoDaRecusa(page, codigo);
+      await expect(campo).toContainText(`ProvaPresencial.${codigo}`);
+      await expect(campo.getByRole('link', { name: /Entenda a recusa/ })).toHaveAttribute(
+        'href',
+        `https://exemplo.org/erros/ProvaPresencial.${codigo}`,
+      );
     });
   }
 
@@ -100,7 +105,9 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await expect(page.getByRole('radio', { name: /Com prova presencial/ })).toBeChecked();
     await adicionarPorTeclado(page);
     expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
-    await conferirTransbordo(page);
+    const medida = await medirTransbordoHorizontal(page);
+    expect(medida.documento).toBeLessThanOrEqual(1);
+    expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
     await tabAte(page, 'button', 'Remover Marabá (PA)');
     await page.keyboard.press('Enter');
     await expect(lista(page)).not.toContainText('Marabá (PA)');
@@ -114,7 +121,9 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await page.evaluate(() => {
       document.documentElement.style.zoom = '2';
     });
-    await conferirTransbordo(page);
+    const medida = await medirTransbordoHorizontal(page);
+    expect(medida.documento).toBeLessThanOrEqual(1);
+    expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
   });
 });
 
@@ -133,7 +142,9 @@ async function abrir(
 }
 
 async function escolher(page: Page, nome: string): Promise<void> {
-  await page.getByRole('radio', { name: new RegExp(nome) }).check({ force: true });
+  const opcao = page.getByRole('radio', { name: new RegExp(nome) });
+  await page.locator('label.radio').filter({ has: opcao }).click();
+  await expect(opcao).toBeChecked();
 }
 
 async function adicionar(page: Page, termo: string, nome: string): Promise<void> {
@@ -210,20 +221,8 @@ function recusar(api: ApiDaProvaPresencial, codigo: string): void {
   ];
 }
 
-async function conferirRecusa(page: Page, codigo: string): Promise<void> {
-  const campo =
-    codigo === 'MunicipioRepetido'
-      ? lista(page).getByRole('listitem')
-      : page.locator('sel-municipios-de-prova');
-  await expect(campo).toContainText(`ProvaPresencial.${codigo}`);
-  await expect(campo.getByRole('link', { name: /Entenda a recusa/ })).toHaveAttribute(
-    'href',
-    `https://exemplo.org/erros/ProvaPresencial.${codigo}`,
-  );
-}
-
-async function conferirTransbordo(page: Page): Promise<void> {
-  const medida = await medirTransbordoHorizontal(page);
-  expect(medida.documento).toBeLessThanOrEqual(1);
-  expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
+function campoDaRecusa(page: Page, codigo: string) {
+  return codigo === 'MunicipioRepetido'
+    ? lista(page).getByRole('listitem')
+    : page.locator('sel-municipios-de-prova');
 }

@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import {
   entrarComoPersona,
   garantirConcessao,
@@ -7,11 +7,13 @@ import {
 } from '@uniplus/shared-e2e';
 import {
   anexarEdital,
+  avancarParaIdentificacao,
+  enviarArquivoInvalido,
   escolherTipoDoProcesso,
   gravarProcesso,
   preencherIdentificacaoDoProcesso,
   verificarCamposAposGravacao,
-  verificarRecusaDeArquivoInvalido,
+  registrarRequisicoesDeDocumento,
 } from '../support/passos-do-cadastro-inicial';
 
 /**
@@ -83,6 +85,7 @@ test.describe('Cadastro inicial do processo seletivo', () => {
     const sufixo = `${Date.now()}`;
     const page = await entrarComoPersona(browser, APP, PERSONA, '/processo-seletivo/novo');
 
+    await expect(page.getByRole('heading', { level: 1, name: /Tipo do processo/i })).toBeVisible();
     await escolherTipoDoProcesso(page);
     await preencherIdentificacaoDoProcesso(page, sufixo, unidadeId);
     await gravarProcesso(page);
@@ -97,6 +100,10 @@ test.describe('Cadastro inicial do processo seletivo', () => {
    */
   test('recusa arquivo que não é PDF antes de qualquer requisição', async ({ browser }) => {
     const page = await entrarComoPersona(browser, APP, PERSONA, '/processo-seletivo/novo');
-    await verificarRecusaDeArquivoInvalido(page);
+    const requisicoesDeDocumento = registrarRequisicoesDeDocumento(page);
+    await expect(page.locator('.type-card').first()).toBeVisible({ timeout: 15_000 });
+    await avancarParaIdentificacao(page);
+    await enviarArquivoInvalido(page);
+    expect(requisicoesDeDocumento).toEqual([]);
   });
 });

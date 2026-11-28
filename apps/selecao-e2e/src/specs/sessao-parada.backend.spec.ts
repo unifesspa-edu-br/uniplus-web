@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   acompanharTokens,
   criarClienteDeSessaoCurta,
+  esperarAteOInstante,
   GESTOR_DE_ACESSOS,
   keycloakLogin,
   SENHA_DAS_PERSONAS,
@@ -20,6 +21,7 @@ const ACESSO_EM_SEGUNDOS = 20;
 const OCIOSIDADE_EM_SEGUNDOS = 45;
 const PERIODO_MAXIMO_EM_SEGUNDOS = 300;
 const MARGEM_DA_REGRA_EM_SEGUNDOS = 120;
+const CONFERENCIA_ANTES_DA_OCIOSIDADE_EM_SEGUNDOS = 25;
 const AVISO = 'Sua sessão está perto de acabar';
 const ENCERRADA = 'Sua sessão foi encerrada';
 
@@ -77,7 +79,7 @@ test.describe('Sessão parada, com o provedor de login real', () => {
       }
     });
 
-    await page.waitForTimeout(25_000);
+    await esperarAteOInstante(Date.now() + CONFERENCIA_ANTES_DA_OCIOSIDADE_EM_SEGUNDOS * 1000);
     await expect(page.getByRole('dialog', { name: ENCERRADA })).toBeHidden();
 
     await expect(page.getByRole('dialog', { name: ENCERRADA })).toBeVisible({ timeout: 40_000 });

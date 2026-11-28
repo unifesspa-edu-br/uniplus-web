@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import {
   combinarDocumentos,
   conferirAcessibilidade,
+  conferirLeiaute,
   prepararCenario,
+  violacoesDeAcessibilidade,
 } from '../support/cenario-das-regras-de-comprovacao';
 import {
   cancelarRemocao,
@@ -28,14 +30,16 @@ test.describe('Cronograma: regras de comprovação — matriz DS @ds', () => {
     await page
       .getByRole('textbox', { name: 'Norma que exige o grupo', exact: true })
       .fill('Edital nº 1/2027');
-    await conferirAcessibilidade(page);
+    expect(await violacoesDeAcessibilidade(page)).toEqual([]);
+    await conferirLeiaute(page);
     await gravarEConferirCombinacao(page, gravadas);
   });
 
   test('grava PDF e PNG com limite de cinco megabytes', async ({ page }, testInfo) => {
     const gravadas = await prepararCenario(page, testInfo);
     await escolherFormatos(page);
-    await conferirAcessibilidade(page);
+    expect(await violacoesDeAcessibilidade(page)).toEqual([]);
+    await conferirLeiaute(page);
     await gravarEConferirFormatos(page, gravadas);
   });
 
@@ -48,7 +52,8 @@ test.describe('Cronograma: regras de comprovação — matriz DS @ds', () => {
     await cancelarRemocao(page);
     await fecharRemocaoComEscape(page);
     await confirmarRemocao(page);
-    await conferirAcessibilidade(page);
+    expect(await violacoesDeAcessibilidade(page)).toEqual([]);
+    await conferirLeiaute(page);
   });
 
   test('mostra a recusa nos formatos da segunda exigência e a limpa ao editar', async ({
@@ -57,6 +62,10 @@ test.describe('Cronograma: regras de comprovação — matriz DS @ds', () => {
     const gravadas = await prepararCenario(page, testInfo);
     recusarFormatoDaSegundaExigencia(gravadas);
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
+    await expect(page.getByRole('button', { name: 'CIN', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
     await conferirRecusaDosFormatos(page);
   });
 
@@ -75,6 +84,7 @@ test.describe('Cronograma: regras de comprovação — matriz DS @ds', () => {
     await prepararCenario(page, testInfo);
     await marcarFormatoPeloTeclado(page);
     await removerPeloTeclado(page);
-    await conferirAcessibilidade(page);
+    expect(await violacoesDeAcessibilidade(page)).toEqual([]);
+    await conferirLeiaute(page);
   });
 });
