@@ -353,6 +353,7 @@ export default [
     files: ['**/*.html'],
     rules: {
       'max-lines': ['warn', { max: 400, skipBlankLines: false, skipComments: false }],
+      '@angular-eslint/template/no-duplicate-attributes': 'error',
     },
   },
   {
