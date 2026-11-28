@@ -1,5 +1,9 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -19,6 +23,7 @@ import { BASE, URL, URL_CATALOGO, modalidade } from './modalidades-de-teste.test
 export const V = modalidade({
   id: 'id-v',
   codigo: 'V',
+  nome: 'Modalidade de teste V',
   legalFixa: false,
   descricao: 'PcD ampla concorrência',
   naturezaLegal: NATUREZAS.acao,
@@ -74,11 +79,52 @@ export class PaginaDaListaDeModalidades {
     this.appRef.tick();
   }
 
-  async flushLista(itens: readonly ModalidadeDto[]): Promise<void> {
-    const req = this.controller.expectOne((r) => r.url === URL);
-    expect(req.request.params.get('limit')).toBe('100');
-    req.flush(itens);
-    for (const catalogo of this.controller.match(URL_CATALOGO)) catalogo.flush(CATALOGO);
+  /** O pedido da primeira página da lista (50 por vez). */
+  pedidoDaLista(): TestRequest {
+    const req = this.controller.expectOne(
+      (r) => r.url === URL && r.params.get('limit') === '50' && r.params.get('cursor') === null,
+    );
+    expect(req.request.params.get('limit')).toBe('50');
+    return req;
+  }
+
+  /** O pedido da primeira página do catálogo inteiro (100 por vez). */
+  pedidoDoCatalogo(): TestRequest {
+    return this.controller.expectOne(
+      (r) => r.url === URL && r.params.get('limit') === '100' && r.params.get('cursor') === null,
+    );
+  }
+
+  /** Responde a leitura dos fatos das regras, que a tela faz à parte. */
+  flushFatos(): void {
+    for (const fatos of this.controller.match(URL_CATALOGO)) fatos.flush(CATALOGO);
+  }
+
+  /** A lista traz a primeira página; o catálogo inteiro, por padrão, traz as mesmas modalidades. */
+  async flushLista(
+    itens: readonly ModalidadeDto[],
+    catalogo: readonly ModalidadeDto[] = itens,
+  ): Promise<void> {
+    this.pedidoDaLista().flush(itens);
+    this.pedidoDoCatalogo().flush(catalogo);
+    this.flushFatos();
+    await this.propagate();
+  }
+
+  /** A lista traz a primeira página; o catálogo vem em duas páginas, com o cursor no cabeçalho `Link`. */
+  async flushEmDuasPaginas(
+    primeira: readonly ModalidadeDto[],
+    segunda: readonly ModalidadeDto[],
+  ): Promise<void> {
+    this.pedidoDaLista().flush(primeira);
+    this.pedidoDoCatalogo().flush(primeira, {
+      headers: { Link: `<${URL}?cursor=c2&direction=next>; rel="next"` },
+    });
+    await this.propagate();
+    const pedidoDaSegunda = this.controller.expectOne((r) => r.params.get('cursor') === 'c2');
+    expect(pedidoDaSegunda.request.params.get('direction')).toBe('next');
+    pedidoDaSegunda.flush(segunda);
+    this.flushFatos();
     await this.propagate();
   }
 }

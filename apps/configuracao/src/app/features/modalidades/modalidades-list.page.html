@@ -9,9 +9,13 @@
   </div>
 </div>
 
-<ui-alert variant="info" heading="Configuração viva — congelamento por snapshot" [dynamic]="false">
+<ui-alert
+  variant="info"
+  heading="Configuração viva — cópia nos processos publicados"
+  [dynamic]="false"
+>
   Mudanças neste cadastro não afetam processos já publicados, que congelam os dados no momento da
-  criação. Origem, destino, par e fallback referenciam outra modalidade pelo seu código.
+  criação. Origem, destino, par e alternativa referenciam outra modalidade pelo seu código.
 </ui-alert>
 
 <span class="sr-only" role="status" [attr.aria-live]="dialogAberto() ? 'off' : 'polite'"
@@ -23,6 +27,11 @@
   titulo="Não foi possível carregar os fatos das regras"
   variante="warning"
   [leitura]="leituraDosFatos"
+/>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar todas as modalidades"
+  variante="warning"
+  [leitura]="leituraDoCatalogo"
 />
 <cfg-recusa-da-leitura naoEncontrado="Fatos das regras não encontrados" [recusa]="recusaDosFatos()">
   A coluna “Quem concorre” mostra “Quem atende às condições da regra”.
@@ -43,24 +52,30 @@
     (limpar)="limparFiltros()"
   />
   <cfg-modalidades-lista
-    [total]="modalidadesFiltradas().length"
-    [loading]="loading()"
-    [errorMessage]="errorMessage()"
+    [total]="visao().total"
+    [loading]="visao().loading"
+    [errorMessage]="visao().erro"
     [temFiltroAtivo]="temFiltroAtivo()"
-    [temAnterior]="prevCursor() !== null"
-    [temProximo]="nextCursor() !== null"
     [removendo]="removendo()"
     [emRemocao]="modalidadeParaRemover() !== null"
+    [temAnterior]="paginaVisivel() && temAnterior()"
+    [temProximo]="paginaVisivel() && temProximo()"
     (limpar)="limparFiltros()"
     (anterior)="paginaAnterior()"
     (proximo)="proximaPagina()"
   >
-    @if (modalidadesFiltradas().length > 0) {
+    @if (visao().aguardandoCatalogo) {
+    <p class="cfg-meta" role="status">
+      <ui-spinner spinnerSize="sm" /> Carregando todas as modalidades para a busca…
+    </p>
+    } @else if (visao().linhas.length > 0) {
     <cfg-modalidades-tabela
-      [modalidades]="modalidadesFiltradas()"
+      [modalidades]="visao().linhas"
       [quemConcorre]="quemConcorre()"
+      [rotulos]="rotulos()"
       [referencias]="referenciasReversas()"
-      [indisponivel]="loading() || removendo()"
+      [situacaoDasReferencias]="situacaoDasReferencias()"
+      [indisponivel]="visao().loading || removendo()"
       [removendoId]="removendoId()"
       (remover)="pedirRemocao($event)"
     />
@@ -90,12 +105,12 @@
     @if (mensagemBloqueioServidor()) {
     <p>{{ mensagemBloqueioServidor() }}</p>
     } @if (referenciadaPor(alvo.codigo).length > 0) { A modalidade
-    <code>{{ alvo.codigo }}</code> não pode ser removida porque é usada como origem, destino, par ou
-    fallback das seguintes modalidades vivas:
+    <code>{{ codigoComNome(alvo.codigo, alvo.nome) }}</code> não pode ser removida porque é usada
+    como origem, destino, par ou alternativa das seguintes modalidades vivas:
     <ul class="cfg-refs-lista u-list">
       @for (r of referenciadaPor(alvo.codigo); track r.id) {
       <li>
-        <code>{{ r.codigo }}</code>
+        <code>{{ codigoComNome(r.codigo, r.nome) }}</code>
         @if (r.descricao) { — {{ r.descricao }} }
       </li>
       }
@@ -105,8 +120,8 @@
   </ui-alert>
   } @else {
   <p id="cfg-modalidade-remocao-descricao">
-    A modalidade <code>{{ alvo.codigo }}</code> é removida (soft-delete) e mantida na trilha de
-    auditoria. Cópias congeladas por snapshot em processos publicados não são afetadas. Confirma?
+    A modalidade <code>{{ codigoComNome(alvo.codigo, alvo.nome) }}</code> deixa de estar disponível
+    e o histórico dela é preservado. As cópias dos processos publicados não mudam. Confirma?
   </p>
   } }
 

@@ -39,6 +39,21 @@ function montar(alteracoes: Partial<ComprovanteDaInscricaoDto['inscricao']> = {}
   return { fixture, tela: fixture.nativeElement as HTMLElement };
 }
 
+const MODALIDADES = [
+  { codigo: 'ZZ_TESTE', nome: 'Modalidade de teste Alfa', ordem: 0 },
+  { codigo: 'ZZ_SEM_NOME', nome: '', ordem: 1 },
+];
+
+function comprovanteComModalidades(
+  modalidades: readonly { codigo: string; nome: string; ordem: number }[],
+): ComprovanteDaInscricaoDto {
+  const opcao = { ordem: 1, nome: 'Direito', modalidades: [...modalidades] };
+  return {
+    ...comprovanteBase(),
+    escolhasDeCurso: { numeroDeOpcoesDeCurso: 1, opcoesDeCurso: [opcao] },
+  };
+}
+
 describe('ComprovanteDaInscricaoComponent', () => {
   it('mostra o processo, o número da inscrição e o instante do envio no fuso da API', () => {
     const { tela } = montar();
@@ -48,6 +63,19 @@ describe('ComprovanteDaInscricaoComponent', () => {
     expect(texto).toContain('Processo Edital 001/2026');
     expect(texto).toContain('2027-000042');
     expect(texto).toContain('horário de Belém (PA)');
+  });
+
+  it('lista as modalidades como "código — nome" e, sem nome, só o código', () => {
+    const { fixture, tela } = montar();
+    fixture.componentInstance.comprovante.set(comprovanteComModalidades(MODALIDADES));
+    fixture.detectChanges();
+
+    const todos = [...tela.querySelectorAll('ul.u-list li')];
+    expect(todos.map((li) => li.textContent?.trim())).toEqual([
+      'ZZ_TESTE — Modalidade de teste Alfa',
+      'ZZ_SEM_NOME',
+    ]);
+    expect(todos.every((li) => li.classList.contains('comprovante__modalidade'))).toBe(true);
   });
 
   it('o host contribui as seções ao corpo do documento', () => {
