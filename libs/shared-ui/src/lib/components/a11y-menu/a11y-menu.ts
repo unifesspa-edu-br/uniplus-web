@@ -55,7 +55,6 @@ type UiA11yState = {
       <button
         class="a11y-menu__backdrop"
         type="button"
-        hidden
         [hidden]="!open()"
         aria-hidden="true"
         tabindex="-1"
