@@ -7,6 +7,15 @@ import css from '@eslint/css';
 import { tailwind4 } from 'tailwind-csstree';
 import { fileURLToPath } from 'node:url';
 
+const IMPORTS_PESADOS_NA_ABERTURA = {
+  paths: ['@uniplus/shared-ui', '@uniplus/shared-ui/components'].map((name) => ({
+    name,
+    allowTypeImports: true,
+    message:
+      'A abertura do aplicativo importa só pontos de entrada pequenos (ex.: @uniplus/shared-ui/sessao).',
+  })),
+};
+
 const ARQUIVOS_DE_CODIGO = ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'];
 
 // O apoio de teste (`type:testing`) só chega a quem roda no Vitest; o resto é código de produção.
@@ -198,11 +207,17 @@ export default [
   },
   {
     basePath: fileURLToPath(new URL('.', import.meta.url)),
+    files: ['apps/*/src/app/app.ts', 'apps/*/src/app/app.routes.ts'],
+    rules: { 'no-restricted-imports': ['error', IMPORTS_PESADOS_NA_ABERTURA] },
+  },
+  {
+    basePath: fileURLToPath(new URL('.', import.meta.url)),
     files: ['apps/*/src/app/app.config.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
+          ...IMPORTS_PESADOS_NA_ABERTURA,
           patterns: [
             {
               group: ['**/environments/environment', '**/environments/environment.*'],

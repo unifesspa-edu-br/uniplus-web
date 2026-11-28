@@ -8,7 +8,7 @@ import { AvisoDeVencimentoDaSessao, SessaoEncerrada } from '@uniplus/shared-auth
 import {
   AvisoDeSessaoEncerradaComponent,
   AvisoDeSessaoPertoDeVencerComponent,
-} from '@uniplus/shared-ui/components';
+} from '@uniplus/shared-ui/sessao';
 import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
 
 @Component({
