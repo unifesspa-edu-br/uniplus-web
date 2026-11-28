@@ -51,6 +51,12 @@
 
 <ui-falha-de-leitura
   variante="warning"
+  titulo="Tipos de campo não carregados"
+  [leitura]="store.leituraDosTiposDeCampo"
+/>
+
+<ui-falha-de-leitura
+  variante="warning"
   titulo="Fases, tipos de documento ou consequências não carregados"
   [leitura]="store.leituraDoVocabulario"
 />
@@ -63,6 +69,7 @@
   [disabled]="edicao.somenteLeitura()"
   [recusas]="edicao.recusas()"
   [termosDisponiveis]="store.termosDisponiveis()"
+  [tiposDeCampo]="store.tiposDeCampo.itens()"
   (conteudoChange)="edicao.conteudo.set($event)"
 />
 
