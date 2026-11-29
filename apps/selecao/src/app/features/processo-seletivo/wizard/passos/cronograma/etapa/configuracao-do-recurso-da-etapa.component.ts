@@ -18,6 +18,7 @@ import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-camp
 import { CatalogoDeAtos } from '../catalogos/catalogo-de-atos.service';
 import { etapaDoFormulario, type EtapaForm } from '../cronograma-form';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
+import { faltaDaPublicacao } from '../problemas-dos-recursos-da-etapa';
 import { ProcedimentosDoRecursoComponent } from '../procedimentos-do-recurso/procedimentos-do-recurso.component';
 import { FormularioDoCronograma } from '../servicos/formulario-do-cronograma.service';
 import { RecusasDoServidorNasEtapas } from '../servicos/recusas-do-servidor-nas-etapas.service';
@@ -112,12 +113,8 @@ export class ConfiguracaoDoRecursoDaEtapaComponent {
     this.edicao.alterarRecursoDaEtapa(this.grupo(), this.indiceDoRecurso(), alteracao);
   }
 
-  protected escolherOrigemDoPrazo(valor: string): void {
-    this.edicao.alterarRecursoDaEtapa(this.grupo(), this.indiceDoRecurso(), {
-      campo: 'ancora',
-      valor,
-    });
-  }
+  /** O que falta na publicação de que o recurso corre, dito no campo antes de qualquer envio. */
+  protected readonly faltaDaPublicacao = faltaDaPublicacao;
 
   protected escolherPublicacao(valor: string): void {
     this.edicao.alterarRecursoDaEtapa(this.grupo(), this.indiceDoRecurso(), {

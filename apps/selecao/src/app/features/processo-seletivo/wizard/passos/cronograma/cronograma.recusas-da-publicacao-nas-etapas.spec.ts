@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
+import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
@@ -32,9 +32,8 @@ describe('CronogramaPassoComponent: recusas da publicação nas etapas', () => {
     tela.comEtapasEmFases(['AVALIACAO']);
     const etapa = tela.cronograma.etapas.at(0);
     etapa.controls.id.setValue(ETAPA);
-    etapa.controls.recursos.setValue([
-      umRecursoDaEtapa({ id: recursoId, ancora: 'CIENCIA_INDIVIDUAL', atoAncoraCodigo: '' }),
-    ]);
+    etapa.controls.produtos.setValue([PRELIMINAR_DO_RECURSO]);
+    etapa.controls.recursos.setValue([umRecursoDaEtapa({ id: recursoId })]);
     tela.expansao.abrirFases([0]);
     tela.expansao.abrirEtapas([0]);
     tela.expansao.abrirBloco(0, 'recursos');
@@ -178,9 +177,8 @@ describe('CronogramaPassoComponent: recusas da publicação nas etapas', () => {
       tela.comEtapasEmFases(['AVALIACAO']);
       const etapa = tela.cronograma.etapas.at(0);
       etapa.controls.id.setValue(ETAPA);
-      etapa.controls.recursos.setValue([
-        umRecursoDaEtapa({ id: RECURSO, ancora: 'CIENCIA_INDIVIDUAL', atoAncoraCodigo: '' }),
-      ]);
+      etapa.controls.produtos.setValue([PRELIMINAR_DO_RECURSO]);
+      etapa.controls.recursos.setValue([umRecursoDaEtapa({ id: RECURSO })]);
       recusarOPrazo();
 
       await ajudantes.irAoCampo(0);

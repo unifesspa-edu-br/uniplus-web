@@ -1,4 +1,4 @@
-import { OPERADOR_ALGUM_DE, PAPEL_PRELIMINAR, PUBLICACAO_DO_ATO } from './valor-do-enum';
+import { OPERADOR_ALGUM_DE, PAPEL_PRELIMINAR } from './valor-do-enum';
 import type {
   ConfiguracaoDoFadaDto,
   CriterioDesempateDto,
@@ -143,7 +143,6 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
         recursos: [
           {
             id: '01a0d640-0000-7000-8000-0000000000f3',
-            ancora: PUBLICACAO_DO_ATO,
             regra: referencia('RECURSO-PRAZO-ANCORADO-EM-ATO'),
             parametros: PARAMETROS_DO_RECURSO,
             produtoAncoraId: PRODUTO_ID,

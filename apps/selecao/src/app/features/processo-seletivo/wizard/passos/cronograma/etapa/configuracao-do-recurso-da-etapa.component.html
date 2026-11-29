@@ -2,7 +2,6 @@
 @let posicao = indiceDaEtapa();
 @let recurso = recursoDaEtapa();
 @let indice = indiceDoRecurso();
-@let notaDoEnem = edicao.etapaDeNotaDoEnem(etapa);
 
 <ng-template #recusasDoControle let-controle>
   @let doControle = recusasDe(controle);
@@ -18,60 +17,48 @@
 
 <ng-container *ngTemplateOutlet="recusasDoControle; context: { $implicit: 'recurso' }" />
 
+@let preliminares = edicao.preliminaresDaEtapa(etapa);
+@let dicaSemPreliminar = 'cr-rec-ato-dica-' + posicao + '-' + indice;
+@let faltaNaPublicacao = faltaDaPublicacao(recurso, etapa.controls.produtos.value);
+@let erroDaPublicacao = 'cr-rec-ato-erro-' + posicao + '-' + indice;
 <div class="form-field">
-  <label class="label" [attr.for]="'cr-rec-anc-' + posicao + '-' + indice">
-    O prazo corre de
+  <label class="label" [attr.for]="'cr-rec-ato-' + posicao + '-' + indice">
+    Contra qual publicação
   </label>
   <select
     class="select"
-    [attr.id]="'cr-rec-anc-' + posicao + '-' + indice"
-    [attr.aria-invalid]="invalido('origemDoPrazo')"
-    [attr.aria-describedby]="descritoPor('origemDoPrazo')"
+    [attr.id]="'cr-rec-ato-' + posicao + '-' + indice"
+    [attr.aria-invalid]="faltaNaPublicacao ? 'true' : invalido('ancora')"
+    [attr.aria-describedby]="
+      descritoPor(
+        'ancora',
+        preliminares.length === 0 ? dicaSemPreliminar : '',
+        faltaNaPublicacao ? erroDaPublicacao : ''
+      )
+    "
     [disabled]="!edicaoLiberada()"
-    (change)="escolherOrigemDoPrazo($any($event.target).value)"
+    (change)="escolherPublicacao($any($event.target).value)"
   >
-    @if (!notaDoEnem || recurso.ancora === 'PUBLICACAO_DO_ATO') {
-      <option value="PUBLICACAO_DO_ATO" [selected]="recurso.ancora === 'PUBLICACAO_DO_ATO'">
-        Publicação do ato — um prazo para todos
+    <option value="">Selecione…</option>
+    @for (preliminar of preliminares; track preliminar.atoCodigo) {
+      <option
+        [value]="preliminar.atoCodigo"
+        [selected]="preliminar.atoCodigo === recurso.atoAncoraCodigo"
+      >
+        {{ catalogoDeAtos.rotuloDoAto().get(preliminar.atoCodigo) ?? preliminar.atoCodigo }}
       </option>
     }
-    <option value="CIENCIA_INDIVIDUAL" [selected]="recurso.ancora === 'CIENCIA_INDIVIDUAL'">
-      Ciência do candidato — um prazo por candidato
-    </option>
   </select>
+  @if (preliminares.length === 0) {
+    <p class="field__hint" [attr.id]="dicaSemPreliminar">
+      Esta etapa ainda não publica resultado preliminar — o prazo de recurso começa com a publicação
+      dele.
+    </p>
+  }
+  @if (faltaNaPublicacao) {
+    <p class="field__erro" [attr.id]="erroDaPublicacao" role="alert">{{ faltaNaPublicacao }}</p>
+  }
 </div>
-<ng-container *ngTemplateOutlet="recusasDoControle; context: { $implicit: 'origemDoPrazo' }" />
-@if (recurso.ancora === 'PUBLICACAO_DO_ATO') {
-  <div class="form-field">
-    <label class="label" [attr.for]="'cr-rec-ato-' + posicao + '-' + indice">
-      Contra qual publicação
-    </label>
-    <select
-      class="select"
-      [attr.id]="'cr-rec-ato-' + posicao + '-' + indice"
-      [attr.aria-invalid]="invalido('ancora')"
-      [attr.aria-describedby]="descritoPor('ancora')"
-      [disabled]="!edicaoLiberada()"
-      (change)="escolherPublicacao($any($event.target).value)"
-    >
-      <option value="">Selecione…</option>
-      @for (preliminar of edicao.preliminaresDaEtapa(etapa); track preliminar.atoCodigo) {
-        <option
-          [value]="preliminar.atoCodigo"
-          [selected]="preliminar.atoCodigo === recurso.atoAncoraCodigo"
-        >
-          {{ catalogoDeAtos.rotuloDoAto().get(preliminar.atoCodigo) ?? preliminar.atoCodigo }}
-        </option>
-      }
-    </select>
-    @if (edicao.preliminaresDaEtapa(etapa).length === 0) {
-      <p class="field__hint">
-        Esta etapa ainda não publica resultado preliminar — o prazo de recurso começa com a
-        publicação dele.
-      </p>
-    }
-  </div>
-}
 <ng-container *ngTemplateOutlet="recusasDoControle; context: { $implicit: 'ancora' }" />
 @if (store.emConsulta()) {
   <sel-parametros-do-recurso-em-consulta

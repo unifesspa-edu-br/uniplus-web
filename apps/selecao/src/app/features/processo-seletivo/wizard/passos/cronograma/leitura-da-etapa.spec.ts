@@ -51,7 +51,6 @@ function lida(parcial: Partial<EtapaPontuada>) {
 }
 
 const recurso: RecursoDaEtapa = {
-  ancora: 'PUBLICACAO_DO_ATO',
   regraCodigo: 'PRAZO',
   regraVersao: '1',
   ...PARAMETROS_SEM_INSTANCIA_SUPERIOR,
@@ -234,7 +233,7 @@ describe('etapa lida na consulta', () => {
     expect(texto).not.toContain('não admite');
   });
 
-  it('lê o recurso sem prazo que corre da ciência do candidato', () => {
+  it('lê o recurso sem prazo, que corre da publicação do resultado preliminar', () => {
     const [texto] = lida({
       recursos: [
         {
@@ -242,13 +241,12 @@ describe('etapa lida na consulta', () => {
           ...PARAMETROS_EM_BRANCO,
           admiteInstanciaSuperior: false,
           leitura: umaLeituraDoRecurso(),
-          ancora: 'CIENCIA_INDIVIDUAL',
         },
       ],
     }).recursos;
 
     expect(texto).toBe(
-      'prazo corre da ciência do candidato; prazo não informado; não admite instância superior',
+      'prazo corre da publicação de Edital de abertura; prazo não informado; não admite instância superior',
     );
   });
 

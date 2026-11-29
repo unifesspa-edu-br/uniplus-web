@@ -3,14 +3,12 @@ import type { CampoDosParametros } from '../configuracao-do-recurso/parametros-d
 /**
  * Os controles da configuração do recurso que uma recusa da API pode apontar: um por campo da
  * API, porque valor e unidade são dois controles e a recusa de um não pode marcar o outro.
- * `origemDoPrazo` é a escolha entre contar da publicação ou da ciência, que só o recurso da etapa
- * tem; `ancora` é a publicação de que o prazo corre.
+ * `ancora` é a publicação de que o prazo corre.
  */
 export type ControleDoRecurso =
   | 'regra'
   | 'prazoValor'
   | 'prazoUnidade'
-  | 'origemDoPrazo'
   | 'ancora'
   | 'admiteInstanciaSuperior'
   | 'efeitoSuspensivo'
@@ -23,7 +21,6 @@ const CONTROLES: readonly (readonly [string, ControleDoRecurso])[] = [
   ['regraVersao', 'regra'],
   ['prazoValor', 'prazoValor'],
   ['prazoUnidade', 'prazoUnidade'],
-  ['ancora', 'origemDoPrazo'],
   ['atoAncoraCodigo', 'ancora'],
   ['admiteInstanciaSuperior', 'admiteInstanciaSuperior'],
   ['efeitoSuspensivo', 'efeitoSuspensivo'],

@@ -17,16 +17,11 @@ import {
 import type { EtapaForm } from './cronograma-form';
 
 /**
- * A regra de prazo que o catálogo oferece para cada âncora. São duas regras distintas
- * porque são dois relógios: um conta da publicação do ato, o outro da ciência de cada
- * candidato.
+ * A regra de prazo que o catálogo oferece ao recurso da etapa: o prazo corre sempre da
+ * publicação do resultado preliminar, igual para todos os candidatos.
  */
-export function regraDoCatalogo(
-  regras: readonly RegraCatalogoDto[],
-  ancora: RecursoDaEtapa['ancora'],
-): RegraCatalogoDto | undefined {
-  const alvo = ancora === 'PUBLICACAO_DO_ATO' ? 'PUBLICACAO_DO_ATO' : 'CIENCIA';
-  return regras.find((regra) => regra.codigo.includes(alvo)) ?? regras[0];
+export function regraDoCatalogo(regras: readonly RegraCatalogoDto[]): RegraCatalogoDto | undefined {
+  return regras.find((regra) => regra.codigo.includes('PUBLICACAO_DO_ATO')) ?? regras[0];
 }
 
 /** Os produtos preliminares da etapa — os únicos em que um recurso pode ancorar. */
@@ -44,7 +39,7 @@ export function acrescentarRecurso(
   regras: readonly RegraCatalogoDto[],
 ): void {
   const preliminar = grupo.controls.produtos.value.find((p) => p.papel === PAPEL_PRELIMINAR);
-  const regra = regraDoCatalogo(regras, 'PUBLICACAO_DO_ATO');
+  const regra = regraDoCatalogo(regras);
   escreverRecursos(grupo, [
     ...grupo.controls.recursos.value,
     recursoNovo(regra, preliminar?.atoCodigo ?? ''),
@@ -61,7 +56,6 @@ function recursoNovo(regra: RegraCatalogoDto | undefined, atoAncoraCodigo: strin
     ...PARAMETROS_EM_BRANCO,
     prazoUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
     leitura: LEITURA_EM_BRANCO,
-    ancora: 'PUBLICACAO_DO_ATO',
     regraCodigo: regra?.codigo ?? '',
     regraVersao: regra?.versao ?? '',
     atoAncoraCodigo,
@@ -76,9 +70,9 @@ export function removerRecurso(grupo: FormGroup<EtapaForm>, posicao: number): vo
   );
 }
 
-/** O que o recurso tem além dos parâmetros: de onde o prazo corre, a regra de contagem e a publicação. */
+/** O que o recurso tem além dos parâmetros: a regra de contagem e a publicação. */
 export type AlteracaoDoRecursoSemParametros = {
-  readonly campo: 'ancora' | 'regraCodigo' | 'atoAncoraCodigo';
+  readonly campo: 'regraCodigo' | 'atoAncoraCodigo';
   readonly valor: string;
 };
 
@@ -114,7 +108,7 @@ export function retirarPrazoDaSegundaInstancia(grupo: FormGroup<EtapaForm>, posi
 function ehAlteracaoDosParametros(
   alteracao: AlteracaoDeRecurso,
 ): alteracao is AlteracaoDosParametros {
-  return !['ancora', 'regraCodigo', 'atoAncoraCodigo'].includes(alteracao.campo);
+  return !['regraCodigo', 'atoAncoraCodigo'].includes(alteracao.campo);
 }
 
 function recursoAlterado(
@@ -132,8 +126,6 @@ function recursoComContagemAlterada(
   { campo, valor }: AlteracaoDoRecursoSemParametros,
   regras: readonly RegraCatalogoDto[],
 ): RecursoDaEtapa {
-  if (campo === 'ancora')
-    return recursoComAncora(recurso, valor as RecursoDaEtapa['ancora'], regras);
   if (campo === 'regraCodigo') return recursoComRegra(recurso, valor, regras);
   return { ...recurso, atoAncoraCodigo: valor };
 }
@@ -152,25 +144,6 @@ function recursoComRegra(
 ): RecursoDaEtapa {
   const regra = regras.find((r) => r.codigo === codigo);
   return { ...recurso, regraCodigo: codigo, regraVersao: regra?.versao ?? '' };
-}
-
-/**
- * A ciência não tem publicação a referenciar: o ato âncora sai junto, e a regra de prazo muda,
- * porque o relógio é outro.
- */
-function recursoComAncora(
-  recurso: RecursoDaEtapa,
-  ancora: RecursoDaEtapa['ancora'],
-  regras: readonly RegraCatalogoDto[],
-): RecursoDaEtapa {
-  const regra = regraDoCatalogo(regras, ancora);
-  return {
-    ...recurso,
-    ancora,
-    regraCodigo: regra?.codigo ?? recurso.regraCodigo,
-    regraVersao: regra?.versao ?? recurso.regraVersao,
-    atoAncoraCodigo: ancora === 'PUBLICACAO_DO_ATO' ? recurso.atoAncoraCodigo : '',
-  };
 }
 
 function escreverRecursos(grupo: FormGroup<EtapaForm>, recursos: readonly RecursoDaEtapa[]): void {

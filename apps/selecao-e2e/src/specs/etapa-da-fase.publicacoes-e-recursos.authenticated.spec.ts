@@ -173,17 +173,23 @@ test.describe('Etapa da fase — o que ela publica e que recurso admite', () => 
     await expect(prazo(recursos, 'Prazo para recorrer em 2ª instância').valor).toHaveValue('');
   });
 
-  /** A ciência não tem publicação a apontar: o campo do ato sai junto com ela. */
-  test('recurso por ciência individual não pede publicação-âncora', async ({ page }) => {
+  /** O prazo corre sempre da publicação do resultado preliminar, igual para todos. */
+  test('o recurso não pergunta de onde o prazo corre e aponta o resultado preliminar', async ({
+    page,
+  }) => {
     await acrescentarEtapa(page);
+    await abrirBloco(page, 'O que esta etapa publica');
+    const publica = blocoDaEtapa(page, 'O que esta etapa publica');
+    await publica.getByRole('button', { name: 'Acrescentar publicação' }).click();
+    await publica.getByLabel('Ato').selectOption('RESULTADO_PRELIMINAR');
+    await publica.getByLabel('Papel').selectOption('PRELIMINAR');
+
     await abrirBloco(page, 'Recursos que esta etapa admite');
     const recursos = blocoDaEtapa(page, 'Recursos que esta etapa admite');
     await recursos.getByRole('button', { name: 'Acrescentar recurso' }).click();
 
-    await expect(recursos.getByLabel('Contra qual publicação')).toBeVisible();
-
-    await recursos.getByLabel('O prazo corre de').selectOption('CIENCIA_INDIVIDUAL');
-
-    await expect(recursos.getByLabel('Contra qual publicação')).toHaveCount(0);
+    await expect(recursos.getByLabel('O prazo corre de')).toHaveCount(0);
+    await expect(recursos.getByText('Ciência do candidato')).toHaveCount(0);
+    await expect(recursos.getByLabel('Contra qual publicação')).toHaveValue('RESULTADO_PRELIMINAR');
   });
 });

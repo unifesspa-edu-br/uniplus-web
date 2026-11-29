@@ -4345,21 +4345,9 @@ export interface components {
         };
         /**
          * Recurso da etapa
-         * @description Recurso que a etapa admite: o evento que inicia o prazo e as mesmas propriedades de prazos, efeito suspensivo e guarda da vaga do recurso da fase. Quando o evento que inicia o prazo é PUBLICACAO_DO_ATO, o ato de referência é um ato preliminar da própria etapa.
+         * @description Recurso que a etapa admite, com as mesmas propriedades de prazos, efeito suspensivo e guarda da vaga do recurso da fase. O prazo corre da divulgação do resultado preliminar: o ato de referência é um resultado preliminar da própria etapa.
          */
-        readonly DocumentoDaConfiguracaoEtapasRecursoDaEtapa: {
-            /**
-             * Evento que inicia o prazo
-             * @description De onde o prazo corre: da publicação do ato (PUBLICACAO_DO_ATO) ou da ciência individual do candidato (CIENCIA_INDIVIDUAL).
-             * @enum {unknown}
-             */
-            readonly eventoInicialDoPrazo?: DocumentoDaConfiguracaoEtapasRecursoDaEtapaEventoInicialDoPrazo;
-            /**
-             * Rótulo do evento que inicia o prazo
-             * @description Rótulo do evento que inicia o prazo do recurso. Campo só de leitura: ignorado na importação; a referência é o código.
-             */
-            readonly eventoInicialDoPrazoRotulo?: string;
-        } & components["schemas"]["DocumentoDaConfiguracaoComunsPropriedadesDoRecurso"];
+        readonly DocumentoDaConfiguracaoEtapasRecursoDaEtapa: components["schemas"]["DocumentoDaConfiguracaoComunsPropriedadesDoRecurso"];
         /**
          * Documentos exigidos
          * @description As exigências de documentos do processo e as regras para comprová-las.
@@ -5855,16 +5843,6 @@ export interface components {
             readonly escalaDeAtendimento?: null | readonly components["schemas"]["NivelDeAtendimentoInput"][];
             readonly tiposDeDecisao?: null | readonly components["schemas"]["TipoMotivoDeDecisaoCodigo"][];
         };
-        readonly EventoInicialDoPrazo: {
-            readonly codigo: components["schemas"]["EventoInicialDoPrazoCodigo"];
-            readonly rotulo: string;
-        };
-        /**
-         * @description - `PUBLICACAO_DO_ATO`: Publicação do ato — O prazo conta da publicação do ato e vale igual para todos os candidatos (UNI-REQ-0115).
-         *     - `CIENCIA_INDIVIDUAL`: Ciência individual do candidato — O prazo conta da data em que cada candidato toma ciência da decisão que o alcança.
-         * @enum {string}
-         */
-        readonly EventoInicialDoPrazoCodigo: EventoInicialDoPrazoCodigo;
         readonly ExibicaoDoValorDoItem: {
             readonly codigo: components["schemas"]["ExibicaoDoValorDoItemCodigo"];
             readonly rotulo: string;
@@ -7625,7 +7603,6 @@ export interface components {
         readonly RecursoDaEtapaDto: {
             /** Format: uuid */
             readonly id: string;
-            readonly ancora: components["schemas"]["EventoInicialDoPrazo"];
             readonly regra: components["schemas"]["ReferenciaRegraDto"];
             readonly parametros: components["schemas"]["ParametrosRegraPrazoRecursoDto"];
             /** Format: uuid */
@@ -7634,8 +7611,6 @@ export interface components {
             readonly procedimentos: readonly components["schemas"]["ProcedimentoDeRecursoDto"][];
         };
         readonly RecursoDaEtapaInput: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly ancora: components["schemas"]["EventoInicialDoPrazoCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -7651,7 +7626,8 @@ export interface components {
             readonly admiteInstanciaSuperior: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivoCodigo"];
-            readonly atoAncoraCodigo?: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly atoAncoraCodigo: string;
             /** Format: double */
             readonly prazoSegundaInstanciaValor?: null | number;
             readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
@@ -18250,10 +18226,6 @@ export enum DocumentoDaConfiguracaoEtapasFormaDeAvaliacao {
     OBJETIVA = "OBJETIVA",
     HUMANA = "HUMANA"
 }
-export enum DocumentoDaConfiguracaoEtapasRecursoDaEtapaEventoInicialDoPrazo {
-    PUBLICACAO_DO_ATO = "PUBLICACAO_DO_ATO",
-    CIENCIA_INDIVIDUAL = "CIENCIA_INDIVIDUAL"
-}
 export enum DocumentoDaConfiguracaoExigenciasDataDeReferenciaDoDocumentoTipo {
     FIM_DAS_INSCRICOES = "FIM_DAS_INSCRICOES",
     INICIO_DA_FASE = "INICIO_DA_FASE",
@@ -18366,10 +18338,6 @@ export enum EscolhaDaValidadeCodigo {
 export enum EscolhaDoPrazoDeEmissaoCodigo {
     SEM_PRAZO = "SEM_PRAZO",
     COM_PRAZO = "COM_PRAZO"
-}
-export enum EventoInicialDoPrazoCodigo {
-    PUBLICACAO_DO_ATO = "PUBLICACAO_DO_ATO",
-    CIENCIA_INDIVIDUAL = "CIENCIA_INDIVIDUAL"
 }
 export enum ExibicaoDoValorDoItemCodigo {
     PADRAO = "PADRAO",

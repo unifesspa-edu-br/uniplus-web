@@ -227,7 +227,6 @@ export {
   SituacaoDaBaseLegal,
   FormaDeComprovacaoDaConfiguracao,
   UnidadeDoPrazoDeEmissao,
-  EventoInicialDoPrazoDoRecursoDaEtapa,
   AreaDoEnemDoProcedimento,
   CaraterDaEtapa,
   FormaDeAvaliacaoDaEtapa,

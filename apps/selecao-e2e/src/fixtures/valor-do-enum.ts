@@ -1,4 +1,4 @@
-import type { EtapaProcessoDto, FaseCronogramaDto } from '@uniplus/shared-data/selecao';
+import type { FaseCronogramaDto } from '@uniplus/shared-data/selecao';
 
 export function valorDoEnum<Codigo extends string>(codigo: Codigo, rotulo: string) {
   return { codigo, rotulo };
@@ -23,10 +23,6 @@ export const PAPEL_DEFINITIVO = valorDoEnum(
     FaseCronogramaDto['publicacoes']['produtos'][number]['papel']
   >['codigo'],
   'Definitivo',
-);
-export const PUBLICACAO_DO_ATO = valorDoEnum(
-  'PUBLICACAO_DO_ATO' as EtapaProcessoDto['publicacoes']['recursos'][number]['ancora']['codigo'],
-  'Publicação do ato',
 );
 
 /** Os operadores de condição como a leitura os devolve, com o rótulo do contrato. */

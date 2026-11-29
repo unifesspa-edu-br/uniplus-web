@@ -200,8 +200,8 @@ export interface TipoCongeladoDaEtapa {
 }
 
 /**
- * Um recurso da etapa. `ancora` diz de que instante o prazo corre: da publicação do ato (e
- * `atoAncoraCodigo` nomeia qual) ou da ciência do candidato, que não tem publicação a referenciar.
+ * Um recurso da etapa. O prazo corre sempre da publicação do resultado preliminar da etapa, e
+ * `atoAncoraCodigo` nomeia qual.
  * Os parâmetros são os mesmos da regra de recurso da fase.
  */
 export interface RecursoDaEtapa extends ParametrosDoRecurso {
@@ -212,7 +212,6 @@ export interface RecursoDaEtapa extends ParametrosDoRecurso {
    */
   readonly id?: string;
   readonly leitura: LeituraDoRecurso;
-  readonly ancora: 'PUBLICACAO_DO_ATO' | 'CIENCIA_INDIVIDUAL';
   readonly regraCodigo: string;
   readonly regraVersao: string;
   readonly atoAncoraCodigo: string;

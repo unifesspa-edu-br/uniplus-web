@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PARAMETROS_COM_INSTANCIA_SUPERIOR } from '../../shared/configuracao-do-recurso/parametros-do-recurso.testing';
-import { umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
+import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { prefixoDoRecursoDaFase } from '../fase/ids-da-fase';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
@@ -54,13 +54,9 @@ describe('CronogramaPassoComponent: recusa da instância superior pela publicaç
     tela.comEtapasEmFases(['AVALIACAO']);
     const etapa = tela.cronograma.etapas.at(0);
     etapa.controls.id.setValue(ETAPA);
+    etapa.controls.produtos.setValue([PRELIMINAR_DO_RECURSO]);
     etapa.controls.recursos.setValue([
-      umRecursoDaEtapa({
-        ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
-        id: RECURSO,
-        ancora: 'CIENCIA_INDIVIDUAL',
-        atoAncoraCodigo: '',
-      }),
+      umRecursoDaEtapa({ ...PARAMETROS_COM_INSTANCIA_SUPERIOR, id: RECURSO }),
     ]);
     tela.expansao.abrirFases([0]);
     tela.expansao.abrirEtapas([0]);

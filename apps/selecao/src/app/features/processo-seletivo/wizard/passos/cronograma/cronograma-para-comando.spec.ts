@@ -161,18 +161,24 @@ describe('recurso da etapa no ida-e-volta', () => {
    * Os parâmetros do recurso são guardados pelo servidor e devolvidos na leitura: bastava a pessoa
    * mexer numa data do cronograma para o que ela declarou desaparecer, se o envio não os levasse.
    */
-  it('preserva os parâmetros do recurso ao reler e regravar', () => {
+  it('regrava o recurso relido inteiro, contra a publicação do resultado preliminar', () => {
     const etapa = etapasDe(detalheComRecursoDaEtapa())[0];
 
-    expect(comoComandoDeEtapa(etapa).recursos?.[0]).toMatchObject({
-      prazoValor: 2,
-      prazoUnidade: 'DIAS_UTEIS',
-      admiteInstanciaSuperior: true,
-      prazoSegundaInstanciaValor: 3,
-      prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
-      efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
-      guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
-    });
+    expect(comoComandoDeEtapa(etapa).recursos).toEqual([
+      {
+        regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+        regraVersao: '1.0.0',
+        atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
+        prazoValor: 2,
+        prazoUnidade: 'DIAS_UTEIS',
+        admiteInstanciaSuperior: true,
+        prazoSegundaInstanciaValor: 3,
+        prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
+        efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
+        guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
+        procedimentos: [],
+      },
+    ]);
   });
 
   it('envia a declaração de instância superior que o servidor devolveu', () => {
@@ -226,7 +232,6 @@ describe('recurso da etapa no ida-e-volta', () => {
     const comando = comoComandoDeEtapa(etapa);
 
     expect(comando.recursos?.[0]).toMatchObject({
-      ancora: 'PUBLICACAO_DO_ATO',
       regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
       prazoValor: 5,
       prazoUnidade: 'DIAS_UTEIS',

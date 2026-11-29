@@ -1,3 +1,4 @@
+import axe from 'axe-core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
@@ -15,7 +16,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { RecursoDaEtapa } from '../../../processo-seletivo.models';
+import { PAPEL_PRELIMINAR, type RecursoDaEtapa } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { umaBancaDeclarada } from '../../../shared/bancas/banca-declarada.testing';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
@@ -45,8 +46,9 @@ import { UnidadesResponsaveisDasFases } from '../servicos/unidades-responsaveis-
 import { ConfiguracaoDoRecursoDaEtapaComponent } from './configuracao-do-recurso-da-etapa.component';
 import { SEM_RECUSAS_DA_PUBLICACAO } from '../servicos/recusas-da-publicacao-no-cronograma.testing';
 
+const PRELIMINAR = 'RESULTADO_PRELIMINAR';
+
 const RECURSO: RecursoDaEtapa = {
-  ancora: 'CIENCIA_INDIVIDUAL',
   regraCodigo: 'PRAZO',
   regraVersao: 'v1',
   ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
@@ -60,7 +62,12 @@ describe('ConfiguracaoDoRecursoDaEtapaComponent', () => {
   let grupo: ReturnType<typeof grupoDaEtapa>;
 
   beforeEach(async () => {
-    grupo = grupoDaEtapa(etapa({ recursos: [RECURSO] }));
+    grupo = grupoDaEtapa(
+      etapa({
+        recursos: [RECURSO],
+        produtos: [{ atoCodigo: PRELIMINAR, papel: PAPEL_PRELIMINAR }],
+      }),
+    );
     await TestBed.configureTestingModule({
       imports: [ConfiguracaoDoRecursoDaEtapaComponent],
       providers: [
@@ -302,19 +309,29 @@ describe('ConfiguracaoDoRecursoDaEtapaComponent', () => {
     });
   });
 
-  describe('recusas do servidor ao controle de onde o prazo corre', () => {
-    const ANCORA = 'cr-rec-anc-0-0';
-    const BLOCO = 'cr-rec-recusa-origemDoPrazo-0-0';
+  describe('o campo "Contra qual publicação"', () => {
+    const OBRIGATORIA: RecusaDoProblema = {
+      campo: '',
+      codigo: 'uniplus.validacao.obrigatorio',
+      mensagem: 'Escolha a publicação.',
+      pagina: null,
+      ordem: 0,
+      identificadores: [],
+    };
+    const PUBLICACAO = 'cr-rec-ato-0-0';
+    const BLOCO = 'cr-rec-recusa-ancora-0-0';
+    const FALTA = 'cr-rec-ato-erro-0-0';
+    const DICA = 'cr-rec-ato-dica-0-0';
+    const nativo = () => fixture.nativeElement as HTMLElement;
+    const atributo = (id: string, nome: string) => seletor(id)?.getAttribute(nome) ?? null;
+
+    const comPublicacao = (atoAncoraCodigo: string): void => {
+      fixture.componentRef.setInput('recursoDaEtapa', { ...RECURSO, atoAncoraCodigo });
+      fixture.detectChanges();
+    };
 
     const recusar = (campo: string): void => {
-      const recusa: RecusaDoProblema = {
-        campo,
-        codigo: 'uniplus.selecao.codigo_a',
-        mensagem: 'Origem do prazo recusada.',
-        pagina: null,
-        ordem: 0,
-        identificadores: [],
-      };
+      const recusa: RecusaDoProblema = { ...OBRIGATORIA, campo };
       TestBed.inject(FormularioDoCronograma).etapas.push(grupo);
       TestBed.inject(RecusasDoServidorNasEtapas).registrar(
         1,
@@ -325,52 +342,56 @@ describe('ConfiguracaoDoRecursoDaEtapaComponent', () => {
       fixture.detectChanges();
     };
 
-    const atributo = (id: string, nome: string) => seletor(id)?.getAttribute(nome) ?? null;
+    it('aparece sem nada escolhido, rotulado, com os preliminares e a falta junto ao campo', () => {
+      const texto = nativo().textContent ?? '';
+      const opcoes = Array.from(seletor(PUBLICACAO)?.options ?? []);
 
-    it('sem recusa, não marca o controle como inválido nem o liga a mensagem alguma', () => {
-      expect(atributo(ANCORA, 'aria-invalid')).toBeNull();
-      expect(atributo(ANCORA, 'aria-describedby')).toBeNull();
-    });
-
-    it('com recusa que ainda vale, marca o controle como inválido e o liga ao bloco dela', () => {
-      recusar('etapas[0].recursos[0].ancora');
-
-      expect(atributo(ANCORA, 'aria-invalid')).toBe('true');
-      expect(atributo(ANCORA, 'aria-describedby')).toBe(BLOCO);
-      expect(
-        (fixture.nativeElement as HTMLElement).querySelector(`#${BLOCO}`)?.textContent,
-      ).toContain('Origem do prazo recusada.');
-    });
-
-    it('com recusa a conferir de novo, mantém a mensagem ligada mas desmarca o controle', () => {
-      recusar('etapas[0].recursos[0].ancora');
-
-      const campo = seletor(ANCORA) as HTMLSelectElement;
-      campo.value = 'PUBLICACAO_DO_ATO';
-      campo.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
-
-      expect(atributo(ANCORA, 'aria-invalid')).toBeNull();
-      expect(atributo(ANCORA, 'aria-describedby')).toBe(BLOCO);
-    });
-
-    it('não marca o controle de onde o prazo corre pela recusa a outro controle do recurso', () => {
-      recusar('etapas[0].recursos[0].prazoValor');
-
-      expect(atributo(ANCORA, 'aria-invalid')).toBeNull();
-      expect(atributo(ANCORA, 'aria-describedby')).toBeNull();
-      expect(atributo(`${P}-prazo-interposicao-valor`, 'aria-invalid')).toBe('true');
-    });
-
-    it('mostra a recusa a um parâmetro no alto do recurso, com o botão para ir ao campo', () => {
-      recusar('etapas[0].recursos[0].efeitoSuspensivo');
-
-      const bloco = (fixture.nativeElement as HTMLElement).querySelector(
-        `#${P.replace('cr-rec-', 'cr-rec-recusas-')}`,
+      expect(texto).not.toContain('O prazo corre de');
+      expect(texto).not.toContain('Ciência do candidato');
+      expect(nativo().querySelector(`label[for="${PUBLICACAO}"]`)?.textContent?.trim()).toBe(
+        'Contra qual publicação',
       );
-      expect(bloco?.textContent).toContain('Origem do prazo recusada.');
-      expect(bloco?.textContent).toContain('Ir ao campo');
-      expect(atributo(`${P}-efeito-grupo`, 'aria-invalid')).toBe('true');
+      expect(opcoes.map((o) => [o.value, o.textContent?.trim()])).toEqual([
+        ['', 'Selecione…'],
+        [PRELIMINAR, PRELIMINAR],
+      ]);
+      expect(seletor(PUBLICACAO)?.value).toBe('');
+      expect(nativo().querySelector(`#${FALTA}`)?.textContent?.trim()).toBe(
+        'Escolha contra qual publicação o recurso corre.',
+      );
+      expect(atributo(PUBLICACAO, 'aria-invalid')).toBe('true');
+      expect(atributo(PUBLICACAO, 'aria-describedby')).toBe(FALTA);
+    });
+
+    it('com a publicação escolhida depois da recusa, mantém a mensagem ligada mas desmarca o campo', () => {
+      recusar('etapas[0].recursos[0].atoAncoraCodigo');
+
+      const campo = seletor(PUBLICACAO) as HTMLSelectElement;
+      campo.value = PRELIMINAR;
+      campo.dispatchEvent(new Event('change'));
+      comPublicacao(recursoNoRascunho()?.atoAncoraCodigo ?? '');
+
+      expect(recursoNoRascunho()?.atoAncoraCodigo).toBe(PRELIMINAR);
+      expect(atributo(PUBLICACAO, 'aria-invalid')).toBeNull();
+      expect(atributo(PUBLICACAO, 'aria-describedby')).toBe(BLOCO);
+    });
+
+    it('sem preliminar na etapa e com a recusa, liga ao campo a dica, a falta e a recusa', () => {
+      grupo.controls.produtos.setValue([]);
+      recusar('etapas[0].recursos[0].atoAncoraCodigo');
+      comPublicacao('');
+
+      expect(nativo().querySelector(`#${DICA}`)?.textContent).toContain('ainda não publica');
+      expect(atributo(PUBLICACAO, 'aria-describedby')).toBe(`${DICA} ${FALTA} ${BLOCO}`);
+    });
+
+    it('não tem violação de acessibilidade com a recusa à vista', async () => {
+      recusar('etapas[0].recursos[0].atoAncoraCodigo');
+
+      const resultado = await axe.run(nativo(), {
+        rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
+      });
+      expect(resultado.violations).toEqual([]);
     });
   });
 });

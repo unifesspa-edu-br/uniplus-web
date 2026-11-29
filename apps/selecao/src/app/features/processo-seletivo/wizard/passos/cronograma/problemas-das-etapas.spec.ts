@@ -367,21 +367,19 @@ describe('etapa de nota do ENEM', () => {
     expect(problemasDaEnem({ carater: CaraterEtapaCodigo.ELIMINATORIA, peso: '' })).toHaveLength(1);
   });
 
-  it('com publicação, janela própria ou recurso contado de publicação é recusada', () => {
-    const recurso = (ancora: RecursoDaEtapa['ancora']): RecursoDaEtapa => ({
-      ancora,
+  it('com publicação, janela própria ou recurso é recusada', () => {
+    const recurso: RecursoDaEtapa = {
       regraCodigo: 'R',
       regraVersao: 'v1',
       ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
       atoAncoraCodigo: '',
       leitura: umaLeituraDoRecurso(),
       procedimentos: [],
-    });
+    };
     expect(problemasDaEnem({ inicio: '2027-01-10T08:00' })).toHaveLength(1);
     expect(problemasDaEnem({ fim: '2027-01-10T18:00' })).toHaveLength(1);
     expect(problemasDaEnem({ produtos: [{ atoCodigo: 'ATO', papel: null }] })).toHaveLength(1);
-    expect(problemasDaEnem({ recursos: [recurso('PUBLICACAO_DO_ATO')] })).toHaveLength(1);
-    expect(problemasDaEnem({ recursos: [recurso('CIENCIA_INDIVIDUAL')] })).toHaveLength(1);
+    expect(problemasDaEnem({ recursos: [recurso] })).toHaveLength(1);
     expect(problemasDaEnem({ recursos: [] })).toEqual([]);
   });
 
