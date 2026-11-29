@@ -87,6 +87,7 @@ function parametrosLidos(recurso: RecursoDaEtapa): readonly string[] {
     lidos.prazo === null ? 'prazo não informado' : `prazo de interposição: ${lidos.prazo}`,
     ...(lidos.efeitoSuspensivo === null ? [] : [`efeito suspensivo: ${lidos.efeitoSuspensivo}`]),
     ...(lidos.quemPodeRecorrer === null ? [] : [`quem pode recorrer: ${lidos.quemPodeRecorrer}`]),
+    ...(recurso.formularioCodigo ? [`formulário do recurso: ${recurso.formularioCodigo}`] : []),
     ...(lidos.guardaDaVaga === null ? [] : [`guarda da vaga: ${lidos.guardaDaVaga}`]),
     instanciaSuperiorLida(lidos.admiteInstanciaSuperior),
     ...(lidos.prazoDaSegundaInstancia === null

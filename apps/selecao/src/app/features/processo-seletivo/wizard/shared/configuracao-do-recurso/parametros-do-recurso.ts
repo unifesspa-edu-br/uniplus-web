@@ -24,6 +24,7 @@ export interface ParametrosDoRecurso {
   readonly admiteInstanciaSuperior: boolean | null;
   readonly efeitoSuspensivo: EfeitoSuspensivoCodigo | '';
   readonly quemPodeRecorrer: QuemPodeRecorrerCodigo | '';
+  readonly formularioCodigo: string;
   readonly guardaDaVaga: GuardaDaVagaCodigo | '';
   readonly prazoSegundaInstanciaValor: string;
   readonly prazoSegundaInstanciaUnidade: UnidadePrazoCodigo | '';
@@ -63,6 +64,7 @@ export const PARAMETROS_EM_BRANCO: ParametrosDoRecurso = {
   admiteInstanciaSuperior: null,
   efeitoSuspensivo: '',
   quemPodeRecorrer: '',
+  formularioCodigo: '',
   guardaDaVaga: '',
   prazoSegundaInstanciaValor: '',
   prazoSegundaInstanciaUnidade: '',
@@ -180,12 +182,14 @@ function comOCampo(
   parametros: ParametrosDoRecurso,
   alteracao: AlteracaoDosParametros,
 ): ParametrosDoRecurso {
-  if (alteracao.campo === 'admiteInstanciaSuperior') {
+  if (alteracao.campo === 'admiteInstanciaSuperior')
     return { ...parametros, admiteInstanciaSuperior: alteracao.valor };
-  }
-  if (alteracao.campo === 'prazoValor' || alteracao.campo === 'prazoSegundaInstanciaValor') {
+  if (
+    alteracao.campo === 'prazoValor' ||
+    alteracao.campo === 'prazoSegundaInstanciaValor' ||
+    alteracao.campo === 'formularioCodigo'
+  )
     return { ...parametros, [alteracao.campo]: alteracao.valor };
-  }
   const codigo = RESOLVEDOR_DO_CAMPO[alteracao.campo](alteracao.valor);
   return { ...parametros, [alteracao.campo]: codigo };
 }

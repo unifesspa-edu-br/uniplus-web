@@ -112,7 +112,7 @@ function detalheDoProcesso(servidor: ServidorDaRegraDeHomologacao) {
   return {
     ...PROCESSO_PUBLICADO_COMPLETO,
     situacao: situacaoDoProcesso(servidor.publicado ? 'publicado' : 'rascunho'),
-    cronogramaFases: [servidor.fase],
+    cronogramaFases: [servidor.fase, ...PROCESSO_PUBLICADO_COMPLETO.cronogramaFases.slice(1)],
     formularios: formulariosNaFase(servidor.fase.id),
     opcoesDeclaradas: opcoesDasEdicoes(servidor),
     atendimentoEspecializado: null,

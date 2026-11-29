@@ -33,6 +33,7 @@ export type CampoDaFase =
   | 'recurso.prazoUnidade'
   | 'recurso.efeitoSuspensivo'
   | 'recurso.quemPodeRecorrer'
+  | 'recurso.formularioCodigo'
   | CampoDaHomologacaoDaFase;
 
 export interface ProblemaDaFase {

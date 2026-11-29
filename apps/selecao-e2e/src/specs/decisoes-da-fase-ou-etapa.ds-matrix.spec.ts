@@ -132,13 +132,20 @@ test.describe('Decisões da fase e da etapa — matriz DS @ds', () => {
     ]);
     await abrirOCronograma(page, testInfo, servidor);
 
-    await expect(page.getByText(GRUPO_DA_FASE, { exact: true })).toBeVisible();
-    const decisoesDaFase = page.locator('sel-decisoes-da-fase');
+    const decisoesDaFase = page.locator('sel-decisoes-da-fase').filter({
+      has: page.getByText('Classificação', { exact: true }),
+    });
+    await expect(decisoesDaFase.getByText(GRUPO_DA_FASE, { exact: true })).toBeVisible();
     await expect(decisoesDaFase.getByText('Classificação', { exact: true })).toBeVisible();
     await expect(
       decisoesDaFase.getByText('Tipo de decisão não identificado', { exact: true }),
     ).toBeVisible();
-    await expect(page.getByText('Nenhuma decisão declarada')).toBeVisible();
+    await expect(
+      page
+        .locator('ui-valor-em-consulta')
+        .filter({ hasText: 'Decisões que esta etapa toma' })
+        .getByText('Nenhuma decisão declarada'),
+    ).toBeVisible();
     await expect(grupoDaFase(page)).toHaveCount(0);
     await expect(grupoDaEtapa(page)).toHaveCount(0);
   });

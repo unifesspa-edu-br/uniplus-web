@@ -46,6 +46,11 @@ async function mockarDetalhe(page: Page): Promise<void> {
     ...PROCESSO_PUBLICADO_COMPLETO,
     situacao: { codigo: 'RASCUNHO', rotulo: 'Rascunho' },
     cronogramaFases: fasesDoCenario(),
+    formularios: PROCESSO_PUBLICADO_COMPLETO.formularios.map((formulario) =>
+      formulario.codigo === 'RECURSO_HOMOLOGACAO'
+        ? { ...formulario, faseId: '01a0d640-0000-7000-8000-0000000000e1' }
+        : formulario,
+    ),
     atendimentoEspecializado: null,
     regrasDeComprovacao: PROCESSO_PUBLICADO_COMPLETO.regrasDeComprovacao.slice(0, 1),
     classificacao: { ...PROCESSO_PUBLICADO_COMPLETO.classificacao, regrasEliminacao: [] },

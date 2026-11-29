@@ -26,6 +26,12 @@ const comParametros = (parcial: Partial<ParametrosDoRecurso>) =>
   parametrosParaComando({ ...PREENCHIDOS, ...parcial });
 
 describe('parametrosParaComando: prazo de interposição', () => {
+  it('envia o formulário indicado ou nulo quando não foi indicado', () => {
+    expect(comParametros({ formularioCodigo: 'RECURSO_NOTAS' }).formularioCodigo).toBe(
+      'RECURSO_NOTAS',
+    );
+    expect(comParametros({ formularioCodigo: '' }).formularioCodigo).toBe(null);
+  });
   it.each([
     ['zero', '0', U.HORAS, 0],
     ['fração em dias úteis', '1,5', U.DIAS_UTEIS, 1.5],
@@ -141,6 +147,7 @@ describe('parametrosParaComando: efeito suspensivo e guarda da vaga', () => {
       admiteInstanciaSuperior: false,
       efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
       quemPodeRecorrer: undefined,
+      formularioCodigo: null,
       prazoSegundaInstanciaValor: null,
       prazoSegundaInstanciaUnidade: null,
       guardaDaVaga: null,
@@ -156,6 +163,7 @@ describe('parametrosParaComando: efeito suspensivo e guarda da vaga', () => {
       admiteInstanciaSuperior: false,
       efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
       quemPodeRecorrer: 'SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL',
+      formularioCodigo: null,
       prazoSegundaInstanciaValor: null,
       prazoSegundaInstanciaUnidade: null,
       guardaDaVaga: null,

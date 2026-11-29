@@ -118,8 +118,8 @@ test.describe('Unidade responsável da fase no cronograma', () => {
     await irAoCronograma(page);
 
     for (const [indice, fase, esperada] of [
-      [1, 'Habilitação', UNIDADE_CGA.id],
-      [2, 'Matrícula', ID_DA_ADMINISTRADORA],
+      [2, 'Habilitação', UNIDADE_CGA.id],
+      [3, 'Matrícula', ID_DA_ADMINISTRADORA],
     ] as const) {
       await page.getByLabel('Fase do catálogo').selectOption({ label: fase });
       await page.getByRole('button', { name: 'Acrescentar à linha do tempo' }).click();

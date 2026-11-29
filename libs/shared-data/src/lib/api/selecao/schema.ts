@@ -3607,6 +3607,11 @@ export interface components {
              */
             readonly efeitoSuspensivoRotulo?: string;
             /**
+             * Formulário do recurso
+             * @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário.
+             */
+            readonly formularioCodigo?: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"];
+            /**
              * Quem pode recorrer
              * @description Quem pode apresentar o recurso, escolhido pelo edital entre três opções: todos os que participaram do ato (TODOS_OS_PARTICIPANTES_DO_ATO), cada candidato contra o próprio resultado (CADA_UM_CONTRA_O_PROPRIO_RESULTADO) ou só quem teve resultado desfavorável (SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL). A declaração é obrigatória para o cadastro e não tem valor padrão.
              * @enum {unknown}
@@ -7207,6 +7212,7 @@ export interface components {
             readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivo"];
             readonly quemPodeRecorrer: components["schemas"]["QuemPodeRecorrer"];
             readonly guardaDaVaga: components["schemas"]["GuardaDaVaga"];
+            readonly formularioCodigo?: null | string;
         };
         readonly ParteDescartadaDto: {
             readonly parte: string;
@@ -7675,6 +7681,8 @@ export interface components {
             readonly prazoSegundaInstanciaValor?: null | number;
             readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
             readonly guardaDaVaga?: null | components["schemas"]["GuardaDaVagaCodigo"];
+            /** @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário. */
+            readonly formularioCodigo?: null | string;
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
         };
         readonly RecursoOfertadoDto: {
@@ -7906,6 +7914,8 @@ export interface components {
             readonly prazoSegundaInstanciaValor?: null | number;
             readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
             readonly guardaDaVaga?: null | components["schemas"]["GuardaDaVagaCodigo"];
+            /** @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário. */
+            readonly formularioCodigo?: null | string;
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
         };
         readonly RegraRemanejamentoModalidade: {

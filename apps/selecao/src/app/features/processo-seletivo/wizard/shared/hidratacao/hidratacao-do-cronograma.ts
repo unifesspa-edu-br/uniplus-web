@@ -189,6 +189,7 @@ function parametrosDe(parametros: ParametrosDoDto): ParametrosDoRecurso {
     admiteInstanciaSuperior: parametros.admiteInstanciaSuperior,
     efeitoSuspensivo: parametros.efeitoSuspensivo.codigo,
     quemPodeRecorrer: parametros.quemPodeRecorrer.codigo,
+    formularioCodigo: parametros.formularioCodigo ?? '',
     guardaDaVaga: parametros.guardaDaVaga.codigo,
     prazoSegundaInstanciaValor: comoTexto(parametros.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: parametros.prazoSegundaInstanciaUnidade?.codigo ?? '',

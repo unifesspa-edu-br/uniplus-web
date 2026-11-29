@@ -25,6 +25,10 @@ import type { LeituraDoRecurso, ParametrosDoRecurso } from './parametros-do-recu
         [valor]="lido.efeitoSuspensivo"
       />
       <ui-valor-em-consulta rotulo="Quem pode recorrer" [valor]="lido.quemPodeRecorrer" />
+      <ui-valor-em-consulta
+        rotulo="Formulário que o candidato preenche para recorrer"
+        [valor]="parametros().formularioCodigo"
+      />
       <ui-valor-em-consulta rotulo="Guarda da vaga em disputa" [valor]="lido.guardaDaVaga" />
       @if (lido.prazoDaSegundaInstancia !== null) {
         <ui-valor-em-consulta

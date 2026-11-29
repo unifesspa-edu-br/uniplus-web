@@ -20,6 +20,7 @@ const VALORES_LIDOS_DO_RECURSO = [
   'Sim',
   'Sem efeito suspensivo',
   'Cada candidato, contra o próprio resultado',
+  'Não informado',
   'Guarda a vaga até o resultado definitivo',
   '3 — Dias úteis',
 ];

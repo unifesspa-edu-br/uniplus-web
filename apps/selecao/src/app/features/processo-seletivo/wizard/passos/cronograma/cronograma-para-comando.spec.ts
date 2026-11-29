@@ -168,6 +168,7 @@ const RECURSO_DA_ETAPA_ENVIADO = {
   prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
   efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
   quemPodeRecorrer: 'CADA_UM_CONTRA_O_PROPRIO_RESULTADO',
+  formularioCodigo: null,
   guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
   procedimentos: [],
 };

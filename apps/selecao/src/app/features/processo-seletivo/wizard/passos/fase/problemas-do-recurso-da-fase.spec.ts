@@ -69,6 +69,10 @@ describe('regra de recurso', () => {
     expect(conferir(comPreliminar({ quemPodeRecorrer: '' }))).toEqual([]);
   });
 
+  it.each(['', 'AINDA_NAO_CRIADO'])('não recusa localmente o formulário %s', (formularioCodigo) => {
+    expect(conferir(comPreliminar({ formularioCodigo }))).toEqual([]);
+  });
+
   it('cobra os três de uma vez, para a pessoa corrigir tudo numa volta', () => {
     const problemas = conferir(
       comPreliminar({ prazoValor: '', prazoUnidade: '', efeitoSuspensivo: '' }),

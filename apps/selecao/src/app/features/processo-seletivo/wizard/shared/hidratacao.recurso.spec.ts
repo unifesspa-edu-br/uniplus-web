@@ -31,6 +31,7 @@ const PARAMETROS_LIDOS = {
   prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
   efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
   quemPodeRecorrer: 'CADA_UM_CONTRA_O_PROPRIO_RESULTADO',
+  formularioCodigo: '',
   guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
 };
 
@@ -202,6 +203,16 @@ describe('hidratarDraft — recurso da fase', () => {
 });
 
 describe('hidratarDraft — recursos da etapa', () => {
+  it('lê o formulário indicado no recurso da etapa', () => {
+    const lido = recursoDaEtapaDoServidor();
+    const recurso = {
+      ...lido,
+      parametros: { ...lido.parametros, formularioCodigo: 'RECURSO_NOTAS' },
+    };
+    expect(recursosDaEtapaLidos(recurso)).toEqual([
+      { ...RECURSO_DA_ETAPA_LIDO, id: lido.id, formularioCodigo: 'RECURSO_NOTAS' },
+    ]);
+  });
   it('projeta os parâmetros do recurso da etapa do mesmo jeito que os da fase', () => {
     const lido = recursoDaEtapaDoServidor();
 

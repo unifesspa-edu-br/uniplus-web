@@ -33,6 +33,7 @@ export interface MockarProcessoOpcoes {
   readonly classificacao?: unknown;
   readonly status?: 'rascunho' | 'publicado';
   readonly cronogramaFases?: readonly unknown[];
+  readonly formularios?: readonly unknown[];
   readonly conformidadeItens?: readonly {
     codigo: string;
     dimensao: string;
@@ -85,7 +86,10 @@ function corpoDaLeitura(caminho: string, processo: ProcessoMockado): unknown {
   const leitura = LEITURAS_DO_PROCESSO.find(([sufixo]) => caminho.endsWith(sufixo));
   if (leitura !== undefined) return leitura[1](processo);
   // O detalhe é a própria rota `/processos-seletivos/{id}`, sem sufixo.
-  return processoDto(processo.cronogramaFases, processo.status, processo.classificacao);
+  return {
+    ...processoDto(processo.cronogramaFases, processo.status, processo.classificacao),
+    ...(processo.formularios === undefined ? {} : { formularios: processo.formularios }),
+  };
 }
 
 async function atenderOProcesso(route: Route, processo: ProcessoMockado): Promise<void> {

@@ -79,6 +79,7 @@ export class RegraDeRecursoDaFaseComponent {
   protected readonly recusasDoCampo = this.faseEmEdicao.recusasDoCampo;
   protected readonly recusasDoRecurso = this.faseEmEdicao.recusasDoRecurso;
   protected readonly ancorasPossiveis = this.faseEmEdicao.ancorasPossiveis;
+  protected readonly formulariosDaFase = this.faseEmEdicao.formulariosDaFaseAberta;
 
   protected readonly prefixoDosParametros = computed(() =>
     prefixoDoRecursoDaFase(this.faseEmEdicao.faseAberta()),
