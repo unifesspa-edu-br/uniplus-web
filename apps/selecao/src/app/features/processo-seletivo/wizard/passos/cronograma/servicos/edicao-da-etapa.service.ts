@@ -207,7 +207,6 @@ export class EdicaoDaEtapa {
       ...marcaDeContagem(publicacoes, 'publicação', 'publicações'),
       ...marcaDeContagem(this.bancasDaEtapa(grupo).length, 'banca', 'bancas'),
       ...marcaDeContagem(this.recursosDaEtapa(grupo).length, 'recurso', 'recursos'),
-      ...(grupo.controls.emiteParecerIndividual.value ? ['parecer individual'] : []),
     ];
   }
 

@@ -43,6 +43,7 @@ export function idsDosParametros(prefixo: string) {
     prazoDaSegundaInstancia: idsDoPrazoDaSegundaInstancia(prefixo),
     instanciaSuperior: idsDaInstanciaSuperior(prefixo),
     efeito: `${prefixo}-efeito`,
+    quemPodeRecorrer: `${prefixo}-quem-pode-recorrer`,
     guarda: `${prefixo}-guarda`,
     aviso: `${prefixo}-aviso`,
   };
@@ -68,6 +69,7 @@ function alvosDasEscolhas(ids: IdsDosParametros, admiteInstanciaSuperior: boolea
       superior.recusas,
     ],
     efeitoSuspensivo: [`${ids.efeito}-grupo`],
+    quemPodeRecorrer: [`${ids.quemPodeRecorrer}-grupo`],
     guardaDaVaga: [`${ids.guarda}-grupo`],
   };
 }

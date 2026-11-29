@@ -162,6 +162,18 @@ describe('parametrosAlterados', () => {
     expect(desconhecido.parametros.prazoUnidade).toBe('');
   });
 
+  it('guarda quem pode recorrer pelo código do vocabulário', () => {
+    const resultado = parametrosAlterados(PARAMETROS_EM_BRANCO, LEITURA_EM_BRANCO, {
+      campo: 'quemPodeRecorrer',
+      valor: 'TODOS_OS_PARTICIPANTES_DO_ATO',
+    });
+
+    expect(resultado.parametros).toEqual({
+      ...PARAMETROS_EM_BRANCO,
+      quemPodeRecorrer: 'TODOS_OS_PARTICIPANTES_DO_ATO',
+    });
+  });
+
   it('trocar um campo tira dele o nome que a leitura tinha dado', () => {
     const { leitura } = parametrosAlterados(comPrazoDaSegunda, leituraComRotulos, {
       campo: 'prazoUnidade',

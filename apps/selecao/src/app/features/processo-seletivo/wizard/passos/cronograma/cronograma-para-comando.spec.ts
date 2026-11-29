@@ -27,7 +27,7 @@ import { comoComandoDeEtapa, comoComandoDeFase, recursoResolvido } from './crono
 type ParametrosDoRecurso = EtapaProcessoDto['publicacoes']['recursos'][number]['parametros'];
 
 /**
- * O certame como o servidor o devolve, reduzido à etapa e à janela recursal — é o único
+ * O certame como o servidor o devolve, reduzido à etapa e ao período de recurso — é o único
  * trecho que estes testes leem, e montar o DTO inteiro só esconderia o que está em jogo.
  */
 function detalheComRecursoDaEtapa(
@@ -156,6 +156,22 @@ describe('avaliação da etapa no ida-e-volta', () => {
   });
 });
 
+/** O recurso de `detalheComRecursoDaEtapa` como o comando da etapa o envia. */
+const RECURSO_DA_ETAPA_ENVIADO = {
+  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+  regraVersao: '1.0.0',
+  atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
+  prazoValor: 2,
+  prazoUnidade: 'DIAS_UTEIS',
+  admiteInstanciaSuperior: true,
+  prazoSegundaInstanciaValor: 3,
+  prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
+  efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
+  quemPodeRecorrer: 'CADA_UM_CONTRA_O_PROPRIO_RESULTADO',
+  guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
+  procedimentos: [],
+};
+
 describe('recurso da etapa no ida-e-volta', () => {
   /**
    * Os parâmetros do recurso são guardados pelo servidor e devolvidos na leitura: bastava a pessoa
@@ -164,21 +180,7 @@ describe('recurso da etapa no ida-e-volta', () => {
   it('regrava o recurso relido inteiro, contra a publicação do resultado preliminar', () => {
     const etapa = etapasDe(detalheComRecursoDaEtapa())[0];
 
-    expect(comoComandoDeEtapa(etapa).recursos).toEqual([
-      {
-        regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-        regraVersao: '1.0.0',
-        atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
-        prazoValor: 2,
-        prazoUnidade: 'DIAS_UTEIS',
-        admiteInstanciaSuperior: true,
-        prazoSegundaInstanciaValor: 3,
-        prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
-        efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
-        guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
-        procedimentos: [],
-      },
-    ]);
+    expect(comoComandoDeEtapa(etapa).recursos).toEqual([RECURSO_DA_ETAPA_ENVIADO]);
   });
 
   it('envia a declaração de instância superior que o servidor devolveu', () => {
@@ -226,17 +228,12 @@ describe('recurso da etapa no ida-e-volta', () => {
     expect(comoComandoDeEtapa(etapa).recursos?.[0]?.efeitoSuspensivo).toBe('efeitoDoFuturo');
   });
 
-  /** O prazo e a âncora continuam onde estavam. */
-  it('não altera prazo nem âncora', () => {
+  /** O prazo e a publicação de que ele corre continuam onde estavam. */
+  it('não altera o prazo nem a publicação de que ele corre', () => {
     const etapa = etapasDe(detalheComRecursoDaEtapa({ prazoValor: 5 }))[0];
     const comando = comoComandoDeEtapa(etapa);
 
-    expect(comando.recursos?.[0]).toMatchObject({
-      regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-      prazoValor: 5,
-      prazoUnidade: 'DIAS_UTEIS',
-      atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
-    });
+    expect(comando.recursos).toEqual([{ ...RECURSO_DA_ETAPA_ENVIADO, prazoValor: 5 }]);
   });
 });
 
@@ -281,6 +278,14 @@ describe('instância superior em aberto no comando', () => {
   });
 });
 
+/** A regra de recurso da fase de `fase no comando` como o comando a envia. */
+const REGRA_DA_FASE_ENVIADA = {
+  ...RECURSO_DA_ETAPA_ENVIADO,
+  regraVersao: 'v1',
+  prazoSegundaInstanciaValor: 48,
+  prazoSegundaInstanciaUnidade: 'HORAS',
+};
+
 describe('fase no comando', () => {
   const regraRecurso: RecursoDaFase = {
     regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
@@ -305,20 +310,8 @@ describe('fase no comando', () => {
     expect(comoComandoDeFase(fase).unidadeResponsavelId).toBeNull();
   });
 
-  it('envia a regra de recurso com os parâmetros, a regra, a âncora e os procedimentos', () => {
-    expect(comoComandoDeFase(fase).regraRecurso).toEqual({
-      regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-      regraVersao: 'v1',
-      atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
-      prazoValor: 2,
-      prazoUnidade: 'DIAS_UTEIS',
-      admiteInstanciaSuperior: true,
-      prazoSegundaInstanciaValor: 48,
-      prazoSegundaInstanciaUnidade: 'HORAS',
-      efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
-      guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
-      procedimentos: [],
-    });
+  it('envia a regra de recurso com os parâmetros, a regra, a publicação de que o prazo corre e os procedimentos', () => {
+    expect(comoComandoDeFase(fase).regraRecurso).toEqual(REGRA_DA_FASE_ENVIADA);
   });
 
   it('a fase sem regra de recurso envia a regra nula', () => {

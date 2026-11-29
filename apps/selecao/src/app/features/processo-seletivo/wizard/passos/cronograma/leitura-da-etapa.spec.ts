@@ -60,10 +60,19 @@ const recurso: RecursoDaEtapa = {
       prazoUnidade: 'Dias úteis',
       prazoSegundaInstanciaUnidade: 'Dias úteis',
       efeitoSuspensivo: 'Sem efeito suspensivo',
+      quemPodeRecorrer: 'Cada candidato, contra o próprio resultado',
       guardaDaVaga: 'Guarda a vaga até o resultado definitivo',
     },
   }),
   procedimentos: [],
+};
+
+/** O recurso de teste com instância superior e prazo próprio para ela. */
+const RECURSO_COM_SEGUNDA_INSTANCIA: RecursoDaEtapa = {
+  ...recurso,
+  admiteInstanciaSuperior: true,
+  prazoSegundaInstanciaValor: '3',
+  prazoSegundaInstanciaUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
 };
 
 describe('papel da publicação', () => {
@@ -90,7 +99,7 @@ describe('etapa lida na consulta', () => {
     expect([eliminatoria.peso, eliminatoria.notaMinima]).toEqual([null, '5']);
   });
 
-  it('descreve a janela própria com travessão para a ponta que falta', () => {
+  it('descreve o período próprio com travessão para a ponta que falta', () => {
     expect(lida({}).janela).toBe('');
     expect(lida({ inicio: '2026-03-01T08:00' }).janela).toBe('01/03/2026 08:00 até —');
   });
@@ -146,7 +155,6 @@ describe('etapa lida na consulta', () => {
 
   it('nomeia o ato pelo catálogo e mostra o código que ele não conhece', () => {
     const lidaComRefs = lida({
-      emiteParecerIndividual: true,
       produtos: [
         { atoCodigo: ATO, papel: 'resultado_preliminar' },
         { atoCodigo: 'ATO_FORA_DO_CATALOGO', papel: null },
@@ -154,7 +162,6 @@ describe('etapa lida na consulta', () => {
       ],
     });
 
-    expect(lidaComRefs.parecerIndividual).toBe(true);
     expect(lidaComRefs.publicacoes).toEqual([
       'Edital de abertura — resultado_preliminar',
       'ATO_FORA_DO_CATALOGO — não é resultado',
@@ -170,20 +177,12 @@ describe('etapa lida na consulta', () => {
   });
 
   it('lê o recurso que corre da publicação do ato, com os parâmetros pelo nome que a API deu', () => {
-    const [texto] = lida({
-      recursos: [
-        {
-          ...recurso,
-          admiteInstanciaSuperior: true,
-          prazoSegundaInstanciaValor: '3',
-          prazoSegundaInstanciaUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
-        },
-      ],
-    }).recursos;
+    const [texto] = lida({ recursos: [RECURSO_COM_SEGUNDA_INSTANCIA] }).recursos;
 
     expect(texto).toBe(
       'prazo corre da publicação de Edital de abertura; prazo de interposição: 2 — Dias úteis; ' +
         'efeito suspensivo: Sem efeito suspensivo; ' +
+        'quem pode recorrer: Cada candidato, contra o próprio resultado; ' +
         'guarda da vaga: Guarda a vaga até o resultado definitivo; admite instância superior; ' +
         'prazo da 2ª instância: 3 — Dias úteis',
     );
@@ -213,15 +212,16 @@ describe('etapa lida na consulta', () => {
     expect(texto).toContain('não admite instância superior; prazo da 2ª instância: 3 — Dias úteis');
   });
 
-  it('não lê efeito nem guarda que o recurso não declara', () => {
+  it('não lê efeito, quem pode recorrer nem guarda que o recurso não declara', () => {
+    const emBranco = { efeitoSuspensivo: '', quemPodeRecorrer: '', guardaDaVaga: '' } as const;
     const [texto] = lida({
-      recursos: [
-        { ...recurso, efeitoSuspensivo: '', guardaDaVaga: '', leitura: umaLeituraDoRecurso() },
-      ],
+      recursos: [{ ...recurso, ...emBranco, leitura: umaLeituraDoRecurso() }],
     }).recursos;
 
-    expect(texto).not.toContain('efeito suspensivo');
-    expect(texto).not.toContain('guarda da vaga');
+    expect(texto).toBe(
+      'prazo corre da publicação de Edital de abertura; prazo de interposição: 2 — DIAS_UTEIS; ' +
+        'não admite instância superior',
+    );
   });
 
   it('lê a instância superior em aberto como ainda não respondida, nunca como não admite', () => {

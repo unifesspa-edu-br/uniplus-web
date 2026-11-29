@@ -29,6 +29,7 @@ export const PARAMETRO_DO_RECURSO: ReadonlyMap<string, CampoDosParametros> = new
   ['recurso.prazoUnidade', 'prazoUnidade'],
   ['recurso.admiteInstanciaSuperior', 'admiteInstanciaSuperior'],
   ['recurso.efeitoSuspensivo', 'efeitoSuspensivo'],
+  ['recurso.quemPodeRecorrer', 'quemPodeRecorrer'],
   ['recurso.guardaDaVaga', 'guardaDaVaga'],
   ['recurso.prazoSegundaInstanciaValor', 'prazoSegundaInstanciaValor'],
   ['recurso.prazoSegundaInstanciaUnidade', 'prazoSegundaInstanciaUnidade'],

@@ -45,6 +45,7 @@ export {
   OpcoesDoRecursoApi,
   type EfeitoSuspensivoDto,
   type GuardaDaVagaDto,
+  type QuemPodeRecorrerDto,
   type UnidadeDoPrazoDeRecursoDto,
 } from './opcoes-do-recurso.api';
 export { rotuloDoSentido, SENTIDOS_DE_DECISAO, type SentidoDeDecisao } from './sentidos-de-decisao';
@@ -275,6 +276,7 @@ export {
   ModoDeDeliberacaoCodigo as ModoDeDeliberacao,
   MotivoDasInscricoesFechadasCodigo,
   OrigemCandidatosCodigo,
+  QuemPodeRecorrerCodigo,
   SituacaoDasModalidadesCodigo,
   SituacaoDoDocumentoCodigo,
   SituacaoInscricaoCodigo,

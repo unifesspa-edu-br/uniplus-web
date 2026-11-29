@@ -31,7 +31,6 @@ const ETAPA_DOCUMENTAL_DA_FASE: EtapaPontuada = {
   produtos: [],
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],

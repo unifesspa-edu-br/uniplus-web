@@ -70,7 +70,7 @@ export function dtoCom(distribuicao: unknown): ProcessoSeletivoDto {
   } as unknown as ProcessoSeletivoDto;
 }
 
-/** O que o snapshot guarda da modalidade além do código, com a composição no token canônico. */
+/** O que o snapshot guarda da modalidade além do código, com a composição no código oficial. */
 export const gravada = (composicaoVagas: string) => ({
   descricao: null,
   composicaoVagas,
@@ -89,6 +89,17 @@ export const ETAPA = etapaDoServidor();
 export function dtoComCronograma(extra: Record<string, unknown>): ProcessoSeletivoDto {
   return { ...dtoCom([]), ...extra } as unknown as ProcessoSeletivoDto;
 }
+
+/** O processo com uma fase que admite recurso, uma etapa e a convenção de contagem declarada. */
+export const COM_CRONOGRAMA = dtoComCronograma({
+  cronogramaFases: [FASE_COM_RECURSO],
+  etapas: [ETAPA],
+  algoritmoContagemPrazo: {
+    codigo: 'CONTAGEM-PRAZO-EXCLUI-DIA-INICIAL',
+    versao: 'v1',
+    hash: 'def456',
+  },
+});
 
 /** Quadro fixado no edital em que a oferta declarou 25 e 15 e o ajuste do quadro reduziu AC para 20. */
 export const FIXADO_COM_AJUSTE = {

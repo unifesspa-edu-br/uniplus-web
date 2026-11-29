@@ -7,6 +7,7 @@ import { OpcoesDoRecursoApi } from '@uniplus/shared-data/selecao';
 import {
   EFEITOS_NA_API,
   GUARDAS_NA_API,
+  QUEM_PODE_RECORRER_NA_API,
   UNIDADES_DO_PRAZO_NA_API,
 } from '../../../shared/configuracao-do-recurso/parametros-do-recurso.testing';
 import { CatalogoDasOpcoesDoRecurso } from './catalogo-das-opcoes-do-recurso.service';
@@ -17,19 +18,32 @@ type Busca = () => Observable<ApiResult<readonly unknown[]>>;
 interface Buscas {
   readonly unidades?: Busca;
   readonly efeitos?: Busca;
+  readonly quemPodeRecorrer?: Busca;
   readonly guardas?: Busca;
 }
 
-function catalogoCom({ unidades, efeitos, guardas }: Buscas = {}) {
+function catalogoCom({ unidades, efeitos, quemPodeRecorrer, guardas }: Buscas = {}) {
   const api = {
     listarUnidadesDePrazo: vi.fn(unidades ?? (() => pagina(UNIDADES_DO_PRAZO_NA_API))),
     listarEfeitosSuspensivos: vi.fn(efeitos ?? (() => pagina(EFEITOS_NA_API))),
+    listarQuemPodeRecorrer: vi.fn(quemPodeRecorrer ?? (() => pagina(QUEM_PODE_RECORRER_NA_API))),
     listarGuardasDaVaga: vi.fn(guardas ?? (() => pagina(GUARDAS_NA_API))),
   };
   TestBed.configureTestingModule({
     providers: [CatalogoDasOpcoesDoRecurso, { provide: OpcoesDoRecursoApi, useValue: api }],
   });
   return { catalogo: TestBed.inject(CatalogoDasOpcoesDoRecurso), api };
+}
+
+/** Quantas vezes cada uma das quatro listas foi buscada, na ordem da tela. */
+function vezesDasBuscas(api: ReturnType<typeof catalogoCom>['api']): readonly number[] {
+  const buscas = [
+    api.listarUnidadesDePrazo,
+    api.listarEfeitosSuspensivos,
+    api.listarQuemPodeRecorrer,
+    api.listarGuardasDaVaga,
+  ];
+  return buscas.map((busca) => busca.mock.calls.length);
 }
 
 describe('CatalogoDasOpcoesDoRecurso', () => {
@@ -42,6 +56,7 @@ describe('CatalogoDasOpcoesDoRecurso', () => {
 
     expect(catalogo.unidadesDePrazo()).toEqual(UNIDADES_DO_PRAZO_NA_API);
     expect(catalogo.efeitosSuspensivos()).toEqual(EFEITOS_NA_API);
+    expect(catalogo.quemPodeRecorrer()).toEqual(QUEM_PODE_RECORRER_NA_API);
     expect(catalogo.guardasDaVaga()).toEqual(GUARDAS_NA_API);
     expect(catalogo.carregando()).toBe(false);
     expect(catalogo.erro()).toBeNull();
@@ -61,6 +76,7 @@ describe('CatalogoDasOpcoesDoRecurso', () => {
 
     expect(catalogo.situacaoDasUnidades()).toBe('pronta');
     expect(catalogo.situacaoDosEfeitos()).toBe('pronta');
+    expect(catalogo.situacaoDeQuemPodeRecorrer()).toBe('pronta');
     expect(catalogo.situacaoDasGuardas()).toBe('pronta');
   });
 
@@ -88,6 +104,16 @@ describe('CatalogoDasOpcoesDoRecurso', () => {
     expect(catalogo.carregando()).toBe(false);
   });
 
+  it('a lista de quem pode recorrer que falha mostra a mensagem da API', () => {
+    const { catalogo } = catalogoCom({ quemPodeRecorrer: () => falhaDoServidor() });
+
+    catalogo.carregar();
+
+    expect(catalogo.erro()).toBe('x');
+    expect(catalogo.situacaoDeQuemPodeRecorrer()).toBe('falhou');
+    expect(catalogo.quemPodeRecorrer()).toEqual([]);
+  });
+
   it('não repete a busca ao carregar duas vezes seguidas com sucesso', () => {
     const { catalogo, api } = catalogoCom();
 
@@ -96,10 +122,11 @@ describe('CatalogoDasOpcoesDoRecurso', () => {
 
     expect(api.listarUnidadesDePrazo).toHaveBeenCalledTimes(1);
     expect(api.listarEfeitosSuspensivos).toHaveBeenCalledTimes(1);
+    expect(api.listarQuemPodeRecorrer).toHaveBeenCalledTimes(1);
     expect(api.listarGuardasDaVaga).toHaveBeenCalledTimes(1);
   });
 
-  it('busca as três listas de novo na nova tentativa depois da falha e limpa a mensagem', () => {
+  it('busca as quatro listas de novo na nova tentativa depois da falha e limpa a mensagem', () => {
     let falhar = true;
     const { catalogo, api } = catalogoCom({
       efeitos: () => (falhar ? falhaDoServidor() : pagina(EFEITOS_NA_API)),
@@ -111,7 +138,6 @@ describe('CatalogoDasOpcoesDoRecurso', () => {
 
     expect(catalogo.erro()).toBeNull();
     expect(catalogo.efeitosSuspensivos()).toEqual(EFEITOS_NA_API);
-    expect(api.listarUnidadesDePrazo).toHaveBeenCalledTimes(2);
-    expect(api.listarGuardasDaVaga).toHaveBeenCalledTimes(2);
+    expect(vezesDasBuscas(api)).toEqual([2, 2, 2, 2]);
   });
 });

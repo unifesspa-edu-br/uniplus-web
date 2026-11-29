@@ -6,6 +6,7 @@ import {
   EfeitoSuspensivoCodigo,
   GuardaDaVagaCodigo,
   OpcoesDoRecursoApi,
+  QuemPodeRecorrerCodigo,
   UnidadePrazoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -24,6 +25,7 @@ export const PARAMETROS_SEM_INSTANCIA_SUPERIOR: ParametrosDoRecurso = {
   prazoUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
   admiteInstanciaSuperior: false,
   efeitoSuspensivo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
+  quemPodeRecorrer: QuemPodeRecorrerCodigo.CADA_UM_CONTRA_O_PROPRIO_RESULTADO,
   guardaDaVaga: GuardaDaVagaCodigo.ATE_O_RESULTADO_DEFINITIVO,
   prazoSegundaInstanciaValor: '',
   prazoSegundaInstanciaUnidade: '',
@@ -56,6 +58,28 @@ export const EFEITOS_NA_API = [
   },
 ];
 
+/** As opções de quem pode recorrer que a API oferece, cada uma com a explicação do que permite. */
+export const QUEM_PODE_RECORRER_NA_API = [
+  {
+    codigo: QuemPodeRecorrerCodigo.TODOS_OS_PARTICIPANTES_DO_ATO,
+    rotulo: 'Todos os que participaram do ato',
+    descricao:
+      'Qualquer pessoa que participou do ato recorrido pode recorrer, como no gabarito preliminar.',
+  },
+  {
+    codigo: QuemPodeRecorrerCodigo.CADA_UM_CONTRA_O_PROPRIO_RESULTADO,
+    rotulo: 'Cada candidato, contra o próprio resultado',
+    descricao:
+      'Cada candidato só pode recorrer do resultado que lhe diz respeito, como nas notas e na classificação.',
+  },
+  {
+    codigo: QuemPodeRecorrerCodigo.SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL,
+    rotulo: 'Só quem teve resultado desfavorável',
+    descricao:
+      'Só pode recorrer quem teve resultado desfavorável no ato, como na análise de banca e na homologação das inscrições.',
+  },
+];
+
 /** As guardas da vaga que a API oferece, cada uma com a explicação do que faz. */
 export const GUARDAS_NA_API = [
   {
@@ -74,6 +98,7 @@ export const GUARDAS_NA_API = [
 export function opcoesDoRecursoDaUrl(url: string): readonly unknown[] | null {
   if (url.endsWith('/unidades-do-prazo-de-recurso')) return UNIDADES_DO_PRAZO_NA_API;
   if (url.endsWith('/efeitos-suspensivos')) return EFEITOS_NA_API;
+  if (url.endsWith('/quem-pode-recorrer')) return QUEM_PODE_RECORRER_NA_API;
   return url.endsWith('/guardas-da-vaga') ? GUARDAS_NA_API : null;
 }
 
@@ -92,7 +117,7 @@ type EntradasDosParametros = Partial<{
   [campo in keyof ParametrosDoRecursoComponent]: unknown;
 }>;
 
-/** Como a API responde às três listas de opções no cenário. */
+/** Como a API responde às quatro listas de opções no cenário. */
 export type SituacaoDasOpcoesNoTeste = 'prontas' | 'vazias' | 'falham' | 'pendentes';
 
 export interface ParametrosMontados {
@@ -125,6 +150,7 @@ function provedoresDasOpcoes(situacao: SituacaoDasOpcoesNoTeste) {
       useValue: {
         listarUnidadesDePrazo: respostaDasOpcoes(situacao, UNIDADES_DO_PRAZO_NA_API),
         listarEfeitosSuspensivos: respostaDasOpcoes(situacao, EFEITOS_NA_API),
+        listarQuemPodeRecorrer: respostaDasOpcoes(situacao, QUEM_PODE_RECORRER_NA_API),
         listarGuardasDaVaga: respostaDasOpcoes(situacao, GUARDAS_NA_API),
       },
     },

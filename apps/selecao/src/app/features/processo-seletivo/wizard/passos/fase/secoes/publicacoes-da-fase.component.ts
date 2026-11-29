@@ -12,8 +12,7 @@ import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-camp
 import { FaseEmEdicao } from '../fase-em-edicao';
 
 /**
- * As publicações que a fase declara, cada uma um tipo de ato do catálogo, com o papel que ela tem,
- * e a promessa de parecer individual a cada candidato.
+ * As publicações que a fase declara, com o tipo de ato e seu papel.
  */
 @Component({
   selector: 'sel-publicacoes-da-fase',
@@ -48,11 +47,6 @@ export class PublicacoesDaFaseComponent {
   protected readonly temMensagem = this.faseEmEdicao.temMensagem;
   protected readonly papeis = PAPEIS_ESCOLHIVEIS;
   protected readonly publicaPreliminar = this.faseEmEdicao.publicaPreliminar;
-  protected readonly emiteParecerIndividual = computed(() => {
-    this.espelho.versao();
-    return this.espelho.formulario()?.controls.emiteParecerIndividual.value ?? false;
-  });
-
   /** As recusas da linha inteira ou do ato dela, que a "Publicação" anuncia. */
   protected recusasDaPublicacao(posicao: number): readonly RecusaOrdenada[] {
     return this.recusasDaLinha(posicao).filter((recusa) => !this.ehDoPapel(recusa, posicao));
@@ -120,7 +114,6 @@ export class PublicacoesDaFaseComponent {
       publicacoes: this.produtos.map(
         (produto) => `${nomeDoAto(produto.atoCodigo)} — ${papel(produto.papel)}`,
       ),
-      parecerIndividual: this.emiteParecerIndividual(),
     };
   }
 

@@ -24,7 +24,6 @@ export type CampoDaBancaRequerida = `bancasRequeridas.${number}.${CampoDaBanca}`
  */
 export type CampoDaFase =
   | 'produtos'
-  | 'emiteParecerIndividual'
   | 'bancasRequeridas'
   | CampoDaBancaRequerida
   | 'recurso.regra'
@@ -33,6 +32,7 @@ export type CampoDaFase =
   | 'recurso.prazoValor'
   | 'recurso.prazoUnidade'
   | 'recurso.efeitoSuspensivo'
+  | 'recurso.quemPodeRecorrer'
   | CampoDaHomologacaoDaFase;
 
 export interface ProblemaDaFase {
@@ -66,7 +66,6 @@ export function problemasDaFase(
 ): readonly ProblemaDaFase[] {
   return [
     ...problemasDosProdutos(fase, atoPorCodigo),
-    ...problemasDoParecer(fase),
     ...problemasDoRecurso(fase),
     ...problemasDaHomologacao(fase, edicoesDoEnem),
     ...problemaDeBancaEmBranco(fase),
@@ -130,21 +129,6 @@ function papelEmAtoQueNaoEResultado(ato: AtoDoCatalogo): ProblemaDaFase {
     campo: 'produtos',
     mensagem: `A publicação ${ato.nome} não é resultado no catálogo e não recebe papel preliminar nem definitivo.`,
   };
-}
-
-function problemasDoParecer(fase: FaseDoCronograma): readonly ProblemaDaFase[] {
-  if (!fase.emiteParecerIndividual) return [];
-  const publicaResultado = fase.produtos.some((produto) => produto.papel !== null);
-
-  return publicaResultado
-    ? []
-    : [
-        {
-          campo: 'emiteParecerIndividual',
-          mensagem:
-            'A fase promete parecer individual e não publica nenhum resultado. Declare a publicação, ou tire a promessa.',
-        },
-      ];
 }
 
 function problemaDeBancaEmBranco(fase: FaseDoCronograma): readonly ProblemaDaFase[] {

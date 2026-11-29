@@ -151,7 +151,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
   });
 
   /**
-   * A prova do apagamento silencioso: produtos e parecer individual não são
+   * A prova do apagamento silencioso: produtos não são
    * editados neste passo, e a gravação substitui o cronograma inteiro. Fora do
    * formulário, uma simples mudança de data os apagaria — junto com o que a
    * fase produz e com a âncora do recurso, que deles derivam. O momento da
@@ -181,7 +181,6 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         enviadas.request.body as {
           produtos: unknown;
           noMesmoMomentoDaAnterior: unknown;
-          emiteParecerIndividual: unknown;
         }[]
       )[0],
     ).toMatchObject({
@@ -190,7 +189,6 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         { atoCodigo: 'COMUNICADO', papel: null },
       ],
       noMesmoMomentoDaAnterior: true,
-      emiteParecerIndividual: true,
     });
 
     enviadas.flush(null, { status: 204, statusText: 'No Content' });

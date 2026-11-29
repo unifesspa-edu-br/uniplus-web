@@ -127,7 +127,6 @@ describe('FasePassoComponent: edição da fase no rascunho', () => {
           produtos: [],
           inicio: '',
           fim: '',
-          emiteParecerIndividual: false,
           bancas: [],
           recursos: [],
           tiposDeDecisao: [],
@@ -135,8 +134,7 @@ describe('FasePassoComponent: edição da fase no rascunho', () => {
       ],
     });
     detectar();
-
-    componente.formulario()?.controls.emiteParecerIndividual.setValue(true);
+    componente.formulario()?.controls.produtos.setValue([{ atoCodigo: 'COMUNICADO', papel: null }]);
     detectar();
 
     expect(store.draft().cronograma.etapas).toHaveLength(1);

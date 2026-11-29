@@ -55,7 +55,6 @@ export const FASE_INSCRICAO: FaseDoCronograma = {
   unidadeResponsavelId: null,
   produtos: [],
   noMesmoMomentoDaAnterior: false,
-  emiteParecerIndividual: false,
   bancasRequeridas: [],
   regraRecurso: null,
   regraDeHomologacao: null,

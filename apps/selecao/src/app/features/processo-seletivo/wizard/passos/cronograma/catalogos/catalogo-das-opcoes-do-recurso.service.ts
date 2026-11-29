@@ -4,6 +4,7 @@ import {
   OpcoesDoRecursoApi,
   type EfeitoSuspensivoDto,
   type GuardaDaVagaDto,
+  type QuemPodeRecorrerDto,
   type UnidadeDoPrazoDeRecursoDto,
 } from '@uniplus/shared-data/selecao';
 
@@ -19,7 +20,7 @@ function situacaoDe(leitura: {
 
 /**
  * As opções que a API aceita na configuração do recurso: as unidades do prazo, os efeitos
- * suspensivos e as guardas da vaga, com a explicação de cada efeito e de cada guarda. São lidas a
+ * suspensivos, quem pode recorrer e as guardas da vaga, com a explicação de cada opção. São lidas a
  * cada visita à edição, e nada fica guardado fora da página: o vocabulário é da API, e o processo
  * publicado mostra o nome que a própria leitura devolveu.
  */
@@ -29,6 +30,7 @@ export class CatalogoDasOpcoesDoRecurso {
 
   readonly unidadesDePrazo = signal<readonly UnidadeDoPrazoDeRecursoDto[]>([]);
   readonly efeitosSuspensivos = signal<readonly EfeitoSuspensivoDto[]>([]);
+  readonly quemPodeRecorrer = signal<readonly QuemPodeRecorrerDto[]>([]);
   readonly guardasDaVaga = signal<readonly GuardaDaVagaDto[]>([]);
 
   private readonly leituraDasUnidades = new LeituraDeCatalogo({
@@ -39,6 +41,10 @@ export class CatalogoDasOpcoesDoRecurso {
     buscar: () => this.api.listarEfeitosSuspensivos(),
     aplicar: (dados) => this.efeitosSuspensivos.set(dados),
   });
+  private readonly leituraDeQuemPodeRecorrer = new LeituraDeCatalogo({
+    buscar: () => this.api.listarQuemPodeRecorrer(),
+    aplicar: (dados) => this.quemPodeRecorrer.set(dados),
+  });
   private readonly leituraDasGuardas = new LeituraDeCatalogo({
     buscar: () => this.api.listarGuardasDaVaga(),
     aplicar: (dados) => this.guardasDaVaga.set(dados),
@@ -47,11 +53,13 @@ export class CatalogoDasOpcoesDoRecurso {
   private readonly leituras = [
     this.leituraDasUnidades,
     this.leituraDosEfeitos,
+    this.leituraDeQuemPodeRecorrer,
     this.leituraDasGuardas,
   ];
 
   readonly situacaoDasUnidades = computed(() => situacaoDe(this.leituraDasUnidades));
   readonly situacaoDosEfeitos = computed(() => situacaoDe(this.leituraDosEfeitos));
+  readonly situacaoDeQuemPodeRecorrer = computed(() => situacaoDe(this.leituraDeQuemPodeRecorrer));
   readonly situacaoDasGuardas = computed(() => situacaoDe(this.leituraDasGuardas));
 
   readonly carregando = computed(() => this.leituras.some((leitura) => leitura.carregando()));
@@ -63,7 +71,7 @@ export class CatalogoDasOpcoesDoRecurso {
     this.leituras.forEach((leitura) => leitura.carregar());
   }
 
-  /** Busca de novo as três listas, descartando a resposta de uma busca anterior ainda em voo. */
+  /** Busca de novo as quatro listas, descartando a resposta de uma busca anterior ainda em voo. */
   recarregar(): void {
     this.leituras.forEach((leitura) => leitura.recarregar());
   }

@@ -11,6 +11,34 @@ function comInstanciaSuperior(valor: boolean | null): FaseDoCronograma {
   return umaFaseDoCronograma({ codigo: 'AVALIACAO', regraRecurso: regra });
 }
 
+/** O bloco das recusas da regra de recurso, a reserva de todo controle dela. */
+const RESERVA_DO_RECURSO = 'fase-AVALIACAO-recurso-recusa';
+
+/** O começo dos ids do prazo de interposição da regra de recurso da fase. */
+const INTERPOSICAO = 'recurso-fase-id-1-prazo-interposicao';
+
+/** Os campos do prazo de interposição e os ids que recebem o foco, do preferido ao de reserva. */
+const PRAZO_DE_INTERPOSICAO_E_CONTROLES = [
+  ['recurso.prazoValor', [`${INTERPOSICAO}-valor`]],
+  ['recurso.prazoUnidade', [`${INTERPOSICAO}-unidade`, `${INTERPOSICAO}-situacao`]],
+] as const;
+
+/** Os campos do prazo da 2ª instância e os ids que recebem o foco, do preferido ao de reserva. */
+const PRAZO_DA_SEGUNDA_INSTANCIA_E_CONTROLES = [
+  ['recurso.prazoSegundaInstanciaValor', ['recurso-fase-id-1-prazo-segunda-valor']],
+  [
+    'recurso.prazoSegundaInstanciaUnidade',
+    ['recurso-fase-id-1-prazo-segunda-unidade', 'recurso-fase-id-1-prazo-segunda-situacao'],
+  ],
+] as const;
+
+/** As escolhas da regra de recurso e o grupo de opções que recebe o foco. */
+const ESCOLHAS_E_CONTROLES = [
+  ['recurso.efeitoSuspensivo', ['recurso-fase-id-1-efeito-grupo']],
+  ['recurso.quemPodeRecorrer', ['recurso-fase-id-1-quem-pode-recorrer-grupo']],
+  ['recurso.guardaDaVaga', ['recurso-fase-id-1-guarda-grupo']],
+] as const;
+
 describe('alvosDaRecusaDaFase', () => {
   it.each([
     ['unidadeResponsavelId', ['cr-unidade-2']],
@@ -94,12 +122,6 @@ describe('alvosDaRecusaDaFase', () => {
     },
   );
 
-  it('leva a recusa do parecer individual à caixa de marcar', () => {
-    expect(alvosDaRecusaDaFase('emiteParecerIndividual', FASE, 0)[0]).toBe(
-      'fase-AVALIACAO-parecer',
-    );
-  });
-
   it.each([
     ['recurso.regra', 'fase-AVALIACAO-regra'],
     ['recurso.ancora', 'fase-AVALIACAO-ancora'],
@@ -113,29 +135,24 @@ describe('alvosDaRecusaDaFase', () => {
     },
   );
 
-  it.each([
-    ['recurso.prazoValor', ['recurso-fase-id-1-prazo-interposicao-valor']],
-    [
-      'recurso.prazoUnidade',
-      [
-        'recurso-fase-id-1-prazo-interposicao-unidade',
-        'recurso-fase-id-1-prazo-interposicao-situacao',
-      ],
-    ],
-    ['recurso.efeitoSuspensivo', ['recurso-fase-id-1-efeito-grupo']],
-    ['recurso.guardaDaVaga', ['recurso-fase-id-1-guarda-grupo']],
-    ['recurso.prazoSegundaInstanciaValor', ['recurso-fase-id-1-prazo-segunda-valor']],
-    [
-      'recurso.prazoSegundaInstanciaUnidade',
-      ['recurso-fase-id-1-prazo-segunda-unidade', 'recurso-fase-id-1-prazo-segunda-situacao'],
-    ],
-  ])(
-    'leva a recusa de %s ao controle do componente comum, com o bloco das recusas de reserva',
+  it.each(PRAZO_DE_INTERPOSICAO_E_CONTROLES)(
+    'leva a recusa de %s ao controle do prazo de interposição, com o bloco de reserva',
     (campo, controles) => {
-      expect(alvosDaRecusaDaFase(campo, FASE, 0)).toEqual([
-        ...controles,
-        'fase-AVALIACAO-recurso-recusa',
-      ]);
+      expect(alvosDaRecusaDaFase(campo, FASE, 0)).toEqual([...controles, RESERVA_DO_RECURSO]);
+    },
+  );
+
+  it.each(PRAZO_DA_SEGUNDA_INSTANCIA_E_CONTROLES)(
+    'leva a recusa de %s ao controle do prazo da 2ª instância, com o bloco de reserva',
+    (campo, controles) => {
+      expect(alvosDaRecusaDaFase(campo, FASE, 0)).toEqual([...controles, RESERVA_DO_RECURSO]);
+    },
+  );
+
+  it.each(ESCOLHAS_E_CONTROLES)(
+    'leva a recusa de %s ao grupo de opções, com o bloco de reserva',
+    (campo, controles) => {
+      expect(alvosDaRecusaDaFase(campo, FASE, 0)).toEqual([...controles, RESERVA_DO_RECURSO]);
     },
   );
 

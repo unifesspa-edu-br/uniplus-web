@@ -9,24 +9,38 @@ export interface FaltaDoRecurso {
   readonly mensagem: string;
 }
 
-const PRAZO_SEM_NUMERO = 'Informe o prazo do recurso, em número maior ou igual a zero.';
-const SEM_UNIDADE = 'Escolha a unidade do prazo do recurso.';
-const SEM_EFEITO = 'Escolha o efeito suspensivo do recurso.';
+interface CampoExigido {
+  readonly campo: CampoExigidoDoRecurso;
+  readonly mensagem: string;
+  readonly falta: (parametros: ParametrosDoRecurso) => boolean;
+}
+
+const CAMPOS_EXIGIDOS: readonly CampoExigido[] = [
+  {
+    campo: 'prazoValor',
+    mensagem: 'Informe o prazo do recurso, em número maior ou igual a zero.',
+    falta: (parametros) => decimalDoCampo(parametros.prazoValor) === null,
+  },
+  {
+    campo: 'prazoUnidade',
+    mensagem: 'Escolha a unidade do prazo do recurso.',
+    falta: (parametros) => parametros.prazoUnidade === '',
+  },
+  {
+    campo: 'efeitoSuspensivo',
+    mensagem: 'Escolha o efeito suspensivo do recurso.',
+    falta: (parametros) => parametros.efeitoSuspensivo === '',
+  },
+];
 
 /**
- * O que falta preencher no recurso para o pedido poder seguir: o prazo, a unidade dele e o efeito
- * suspensivo. A API recusa esses três quando faltam, mas o pedido não admite nulo, então a tela os
- * confere antes e aponta o controle.
+ * O que falta preencher no recurso para o pedido poder seguir: o prazo, a unidade dele, o efeito
+ * suspensivo. A API recusa esses campos quando faltam, mas o pedido não
+ * admite nulo, então a tela os confere antes e aponta o controle.
  */
 export function faltasDosParametros(parametros: ParametrosDoRecurso): readonly FaltaDoRecurso[] {
-  const faltas: readonly (FaltaDoRecurso & { readonly falta: boolean })[] = [
-    {
-      campo: 'prazoValor',
-      mensagem: PRAZO_SEM_NUMERO,
-      falta: decimalDoCampo(parametros.prazoValor) === null,
-    },
-    { campo: 'prazoUnidade', mensagem: SEM_UNIDADE, falta: parametros.prazoUnidade === '' },
-    { campo: 'efeitoSuspensivo', mensagem: SEM_EFEITO, falta: parametros.efeitoSuspensivo === '' },
-  ];
-  return faltas.filter(({ falta }) => falta).map(({ campo, mensagem }) => ({ campo, mensagem }));
+  return CAMPOS_EXIGIDOS.filter(({ falta }) => falta(parametros)).map(({ campo, mensagem }) => ({
+    campo,
+    mensagem,
+  }));
 }

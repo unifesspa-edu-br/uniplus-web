@@ -153,7 +153,6 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
         unidadeResponsavelId: null,
         produtos: [],
         noMesmoMomentoDaAnterior: false,
-        emiteParecerIndividual: false,
         bancasRequeridas: [],
         regraRecurso: null,
         regraDeHomologacao: null,

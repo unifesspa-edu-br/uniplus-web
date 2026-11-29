@@ -55,7 +55,6 @@ const CRONOGRAMA_DA_FASE: FaseCronogramaDto['cronograma'] = {
 const PUBLICACOES_DA_FASE: FaseCronogramaDto['publicacoes'] = {
   produtos: [],
   produzResultado: false,
-  emiteParecerIndividual: false,
   regraRecurso: null,
   tiposDeDecisao: [],
   regraDeHomologacao: null,
@@ -104,12 +103,11 @@ const AVALIACAO_DA_ETAPA: EtapaProcessoDto['avaliacao'] = {
 
 const PUBLICACOES_DA_ETAPA: EtapaProcessoDto['publicacoes'] = {
   produtos: [],
-  emiteParecerIndividual: false,
   recursos: [],
   tiposDeDecisao: [],
 };
 
-/** Etapa classificatória de prova, sem janela, banca nem recurso. */
+/** Etapa classificatória de prova, sem período, banca nem recurso. */
 export function etapaDoServidor(parcial: EtapaDoServidorParcial = {}): EtapaProcessoDto {
   return {
     chave: 'etapa-1',
@@ -134,7 +132,14 @@ export const PARAMETROS_DO_RECURSO_DO_SERVIDOR: ParametrosDoRecursoDoServidor = 
   admiteInstanciaSuperior: false,
   prazoSegundaInstanciaValor: null,
   prazoSegundaInstanciaUnidade: null,
-  efeitoSuspensivo: { codigo: 'SEM_EFEITO_SUSPENSIVO', rotulo: 'Sem efeito suspensivo' },
+  efeitoSuspensivo: {
+    codigo: 'SEM_EFEITO_SUSPENSIVO',
+    rotulo: 'Sem efeito suspensivo',
+  },
+  quemPodeRecorrer: {
+    codigo: 'CADA_UM_CONTRA_O_PROPRIO_RESULTADO',
+    rotulo: 'Cada candidato, contra o próprio resultado',
+  },
   guardaDaVaga: {
     codigo: 'ATE_O_RESULTADO_DEFINITIVO',
     rotulo: 'Guarda a vaga até o resultado definitivo',

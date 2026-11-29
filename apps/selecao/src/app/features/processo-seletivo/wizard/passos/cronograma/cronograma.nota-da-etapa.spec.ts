@@ -88,7 +88,7 @@ describe('CronogramaPassoComponent: nota da etapa', () => {
       expect(nativo.querySelector('#cr-etapa-ini-0')).toBeNull();
       expect(nativo.querySelector('#cr-etapa-fim-0')).toBeNull();
       expect(nativo.textContent).not.toContain('O que esta etapa publica');
-      expect(nativo.querySelector('#cr-etapa-parecer-0')).not.toBeNull();
+      expect(nativo.querySelector('#cr-etapa-parecer-0')).toBeNull();
     });
 
     it('mostra a seção de bancas e não diz que a etapa não tem banca', () => {

@@ -19,6 +19,7 @@ export const REGRA: RecursoDaFase = {
       prazoUnidade: 'Dias úteis',
       prazoSegundaInstanciaUnidade: 'Dias úteis',
       efeitoSuspensivo: 'Sem efeito suspensivo',
+      quemPodeRecorrer: 'Cada candidato, contra o próprio resultado',
       guardaDaVaga: 'Guarda a vaga até o resultado definitivo',
     },
   }),

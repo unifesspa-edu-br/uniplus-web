@@ -51,11 +51,11 @@ export function recursoResolvido(recurso: {
 /**
  * A fase como o comando a recebe.
  *
- * Os produtos, o parecer individual, as bancas requeridas, a regra de recurso e a regra de
+ * Os produtos, as bancas requeridas, a regra de recurso e a regra de
  * homologação atravessam inalterados: quem os edita é a superfície da
  * fase, e a gravação do cronograma substitui a coleção inteira — deixá-los de
  * fora aqui apagaria, a cada mudança de data, o que a fase declara publicar, as
- * bancas que ela requer e o recurso ancorado no que ela publica.
+ * bancas que ela requer e o recurso com prazo que corre do que ela publica.
  */
 export function comoComandoDeFase(fase: FaseDoCronograma): FaseCronogramaInput {
   return { ...comoComandoDaAgendaDaFase(fase), ...comoComandoDoQueAFaseDeclara(fase) };
@@ -87,7 +87,6 @@ function comoComandoDaAgendaDaFase(fase: FaseDoCronograma): AgendaDaFaseInput {
 function comoComandoDoQueAFaseDeclara(fase: FaseDoCronograma): DeclaracoesDaFaseInput {
   return {
     produtos: fase.produtos.map(comoComandoDoProdutoDaFase),
-    emiteParecerIndividual: fase.emiteParecerIndividual,
     bancasRequeridas: fase.bancasRequeridas.map(comoComandoDeBancaRequerida),
     regraRecurso: fase.regraRecurso === null ? null : comoComandoDeRecursoDaFase(fase.regraRecurso),
     tiposDeDecisao: tiposDeDecisaoParaComando(fase.tiposDeDecisao),
@@ -136,14 +135,15 @@ type ParametrosDoRecursoInput = Pick<
   | 'prazoSegundaInstanciaValor'
   | 'prazoSegundaInstanciaUnidade'
   | 'efeitoSuspensivo'
+  | 'quemPodeRecorrer'
   | 'guardaDaVaga'
 >;
 
 /**
  * Os parâmetros do recurso como o comando os recebe, iguais na fase e na etapa. A guarda da vaga e
  * o prazo da 2ª instância em branco viajam como nulo e o valor lido viaja como veio: quem confere
- * a vigência e a combinação deles é o servidor; o prazo, a unidade dele, o efeito suspensivo e a
- * pergunta da instância superior, que o pedido exige sem nulo, interrompem a montagem quando
+ * a vigência e a combinação deles é o servidor; o prazo, a unidade dele, o efeito suspensivo
+ * e a pergunta da instância superior interrompem a montagem quando
  * faltam: a conferência do passo os recusa antes, e aqui nunca viram um valor inventado.
  */
 export function parametrosParaComando(parametros: ParametrosDoRecurso): ParametrosDoRecursoInput {
@@ -157,7 +157,11 @@ export function parametrosParaComando(parametros: ParametrosDoRecurso): Parametr
 
 type ParametrosExigidos = Pick<
   ParametrosDoRecursoInput,
-  'prazoValor' | 'prazoUnidade' | 'admiteInstanciaSuperior' | 'efeitoSuspensivo'
+  | 'prazoValor'
+  | 'prazoUnidade'
+  | 'admiteInstanciaSuperior'
+  | 'efeitoSuspensivo'
+  | 'quemPodeRecorrer'
 >;
 
 function parametrosExigidos(parametros: ParametrosDoRecurso): ParametrosExigidos {
@@ -170,6 +174,9 @@ function parametrosExigidos(parametros: ParametrosDoRecurso): ParametrosExigidos
       parametros.efeitoSuspensivo,
       'o efeito suspensivo do recurso',
     ),
+    // A ausência permite que o servidor devolva a recusa associada ao campo.
+    quemPodeRecorrer: (parametros.quemPodeRecorrer ||
+      undefined) as ParametrosExigidos['quemPodeRecorrer'],
   };
 }
 
@@ -220,13 +227,9 @@ export function comoComandoDeEtapa(etapa: EtapaPontuada): EtapaProcessoInput {
 
 function comoComandoDoQueAEtapaDeclara(
   etapa: EtapaPontuada,
-): Pick<
-  EtapaProcessoInput,
-  'produtos' | 'emiteParecerIndividual' | 'bancas' | 'recursos' | 'tiposDeDecisao'
-> {
+): Pick<EtapaProcessoInput, 'produtos' | 'bancas' | 'recursos' | 'tiposDeDecisao'> {
   return {
     produtos: etapa.produtos.map(comoComandoDoProdutoDaEtapa),
-    emiteParecerIndividual: etapa.emiteParecerIndividual,
     bancas: etapa.bancas.map(comoComandoDeBancaDaEtapa),
     recursos: comoComandoDosRecursosDaEtapa(etapa),
     tiposDeDecisao: tiposDeDecisaoParaComando(etapa.tiposDeDecisao),

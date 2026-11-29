@@ -63,7 +63,6 @@ function etapa(patch: Partial<EtapaPontuada>): EtapaPontuada {
     produtos: [],
     inicio: '',
     fim: '',
-    emiteParecerIndividual: false,
     bancas: [],
     recursos: [],
     ...patch,

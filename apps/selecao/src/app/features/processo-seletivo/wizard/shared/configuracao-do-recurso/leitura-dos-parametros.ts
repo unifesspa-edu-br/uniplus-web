@@ -5,6 +5,7 @@ export interface ParametrosEmTexto {
   readonly prazo: string | null;
   readonly admiteInstanciaSuperior: boolean | null;
   readonly efeitoSuspensivo: string | null;
+  readonly quemPodeRecorrer: string | null;
   readonly guardaDaVaga: string | null;
   readonly prazoDaSegundaInstancia: string | null;
 }
@@ -37,11 +38,12 @@ function prazosEmTexto(
 }
 
 function escolhasEmTexto(
-  { efeitoSuspensivo, guardaDaVaga }: ParametrosDoRecurso,
+  { efeitoSuspensivo, quemPodeRecorrer, guardaDaVaga }: ParametrosDoRecurso,
   { rotulos }: LeituraDoRecurso,
-): Pick<ParametrosEmTexto, 'efeitoSuspensivo' | 'guardaDaVaga'> {
+): Pick<ParametrosEmTexto, 'efeitoSuspensivo' | 'quemPodeRecorrer' | 'guardaDaVaga'> {
   return {
     efeitoSuspensivo: nomeDoCodigo(efeitoSuspensivo, rotulos.efeitoSuspensivo),
+    quemPodeRecorrer: nomeDoCodigo(quemPodeRecorrer, rotulos.quemPodeRecorrer),
     guardaDaVaga: nomeDoCodigo(guardaDaVaga, rotulos.guardaDaVaga),
   };
 }

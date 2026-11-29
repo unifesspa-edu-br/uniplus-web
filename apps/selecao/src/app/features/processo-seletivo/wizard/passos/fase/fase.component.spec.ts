@@ -54,14 +54,12 @@ describe('FasePassoComponent', () => {
     comCronograma(
       fase({
         produtos: [{ atoCodigo: 'RESULTADO_PRELIMINAR', papel: 'PRELIMINAR' }],
-        emiteParecerIndividual: true,
       }),
     );
 
     expect(publicacoes().produtos).toEqual([
       { atoCodigo: 'RESULTADO_PRELIMINAR', papel: 'PRELIMINAR' },
     ]);
-    expect(componente.formulario()?.controls.emiteParecerIndividual.value).toBe(true);
   });
   /**
    * O que a tela mostra é o que o operador acredita ter declarado. Um seletor em

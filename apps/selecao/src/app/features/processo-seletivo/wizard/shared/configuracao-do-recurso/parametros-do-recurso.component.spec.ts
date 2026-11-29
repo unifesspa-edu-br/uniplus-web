@@ -12,6 +12,7 @@ import {
   PARAMETROS_COM_INSTANCIA_SUPERIOR,
   PARAMETROS_SEM_INSTANCIA_SUPERIOR,
   PREFIXO_DOS_PARAMETROS as P,
+  QUEM_PODE_RECORRER_NA_API,
   UNIDADES_DO_PRAZO_NA_API,
   umaLeituraDoRecurso,
 } from './parametros-do-recurso.testing';
@@ -19,6 +20,16 @@ import {
 const por = (raiz: HTMLElement, id: string) => raiz.querySelector<HTMLElement>(`#${id}`);
 const radio = (raiz: HTMLElement, id: string) => raiz.querySelector<HTMLInputElement>(`#${id}`);
 const aviso = (raiz: HTMLElement) => (por(raiz, `${P}-aviso`)?.textContent ?? '').trim();
+
+/** As perguntas do recurso com instância superior, na ordem em que a pessoa as responde. */
+const LEGENDAS_EM_ORDEM = [
+  'Prazo de interposição (obrigatório)',
+  'Admite instância superior? (obrigatório)',
+  'Efeito suspensivo na 1ª instância (obrigatório)',
+  'Quem pode recorrer (obrigatório)',
+  'Guarda da vaga em disputa',
+  'Prazo para recorrer em 2ª instância (obrigatório)',
+];
 
 describe('ParametrosDoRecursoComponent', () => {
   beforeEach(() => TestBed.resetTestingModule());
@@ -32,13 +43,7 @@ describe('ParametrosDoRecursoComponent', () => {
       const legendas = Array.from(raiz.querySelectorAll('legend')).map((legenda) =>
         legenda.textContent?.trim(),
       );
-      expect(legendas).toEqual([
-        'Prazo de interposição (obrigatório)',
-        'Admite instância superior? (obrigatório)',
-        'Efeito suspensivo na 1ª instância (obrigatório)',
-        'Guarda da vaga em disputa',
-        'Prazo para recorrer em 2ª instância (obrigatório)',
-      ]);
+      expect(legendas).toEqual(LEGENDAS_EM_ORDEM);
     });
 
     it('marca o que está gravado e oferece as opções que a API devolveu', () => {
@@ -60,6 +65,20 @@ describe('ParametrosDoRecursoComponent', () => {
       expect(raiz.textContent).toContain(
         'A vaga fica guardada até a publicação do resultado definitivo.',
       );
+    });
+
+    it('em recurso novo, oferece as três opções de quem pode recorrer sem nenhuma marcada', () => {
+      const { raiz } = montarParametrosDoRecurso({
+        parametros: { ...PARAMETROS_SEM_INSTANCIA_SUPERIOR, quemPodeRecorrer: '' },
+      });
+
+      const opcoes = Array.from(
+        raiz.querySelectorAll<HTMLInputElement>(`#${P}-quem-pode-recorrer-grupo input`),
+      );
+      expect(opcoes.map((opcao) => opcao.value)).toEqual(
+        QUEM_PODE_RECORRER_NA_API.map((opcao) => opcao.codigo),
+      );
+      expect(opcoes.filter((opcao) => opcao.checked)).toEqual([]);
     });
 
     it('com a instância superior em aberto, marca a pergunta como inválida e pede a resposta', () => {
@@ -198,6 +217,16 @@ describe('ParametrosDoRecursoComponent', () => {
       expect(alteracoes).toEqual([
         { campo: 'efeitoSuspensivo', valor: 'SEM_EFEITO_SUSPENSIVO' },
         { campo: 'guardaDaVaga', valor: 'NAO_GUARDA' },
+      ]);
+    });
+
+    it('emite quem pode recorrer escolhido pelo código', () => {
+      const { raiz, alteracoes } = montarParametrosDoRecurso();
+
+      radio(raiz, `${P}-quem-pode-recorrer-opcao-TODOS_OS_PARTICIPANTES_DO_ATO`)?.click();
+
+      expect(alteracoes).toEqual([
+        { campo: 'quemPodeRecorrer', valor: 'TODOS_OS_PARTICIPANTES_DO_ATO' },
       ]);
     });
   });

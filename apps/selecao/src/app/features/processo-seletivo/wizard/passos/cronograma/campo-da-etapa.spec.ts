@@ -11,6 +11,27 @@ const campoDe = (field: string) => {
   return local === null ? null : campoDaRecusaDaEtapa(local);
 };
 
+/** Os campos do prazo de interposição e da publicação de que ele corre, com o controle da etapa. */
+const CAMPOS_DO_PRAZO_E_CONTROLES = [
+  ['etapas[1].recursos[0].prazoValor', 'recursos.0.prazoValor'],
+  ['etapas[1].recursos[2].prazoUnidade', 'recursos.2.prazoUnidade'],
+  ['etapas[1].recursos[0].atoAncoraCodigo', 'recursos.0.ancora'],
+] as const;
+
+/** Os campos do prazo da 2ª instância, valor e unidade, cada um com o seu controle. */
+const CAMPOS_DA_SEGUNDA_INSTANCIA_E_CONTROLES = [
+  ['etapas[1].recursos[3].prazoSegundaInstanciaValor', 'recursos.3.prazoSegundaInstanciaValor'],
+  ['etapas[1].recursos[3].prazoSegundaInstanciaUnidade', 'recursos.3.prazoSegundaInstanciaUnidade'],
+] as const;
+
+/** As escolhas do recurso, cada uma com o seu controle. */
+const CAMPOS_DAS_ESCOLHAS_E_CONTROLES = [
+  ['etapas[1].recursos[0].admiteInstanciaSuperior', 'recursos.0.admiteInstanciaSuperior'],
+  ['etapas[1].recursos[3].efeitoSuspensivo', 'recursos.3.efeitoSuspensivo'],
+  ['etapas[1].recursos[3].quemPodeRecorrer', 'recursos.3.quemPodeRecorrer'],
+  ['etapas[1].recursos[3].guardaDaVaga', 'recursos.3.guardaDaVaga'],
+] as const;
+
 describe('campoDaRecusaDaEtapa', () => {
   it.each([
     ['etapas[0].notaMinima', 'notaMinima'],
@@ -21,8 +42,8 @@ describe('campoDaRecusaDaEtapa', () => {
     ['etapas[0].regraConsolidacaoVersao', 'regraConsolidacao'],
     ['etapas[0].itensDeAvaliacao', 'itensDeAvaliacao'],
     ['etapas[0].escalaDeAtendimento', 'escalaDeAtendimento'],
-  ])('leva %s ao campo %s', (field, campo) => {
-    expect(campoDe(field)).toBe(campo);
+  ])('leva %s ao campo %s', (caminhoRecusado, campo) => {
+    expect(campoDe(caminhoRecusado)).toBe(campo);
   });
 
   it.each([
@@ -30,8 +51,8 @@ describe('campoDaRecusaDaEtapa', () => {
     ['etapas[0].itensDeAvaliacao[0].pontuacaoMaxima', 'itensDeAvaliacao.0.pontuacaoMaxima'],
     ['etapas[0].escalaDeAtendimento[1].fracao', 'escalaDeAtendimento.1.fracao'],
     ['etapas[0].escalaDeAtendimento[1].rotulo', 'escalaDeAtendimento.1.rotulo'],
-  ])('leva o item %s à chave %s', (field, campo) => {
-    expect(campoDe(field)).toBe(campo);
+  ])('leva o item %s à chave %s', (caminhoRecusado, campo) => {
+    expect(campoDe(caminhoRecusado)).toBe(campo);
   });
 
   it.each([
@@ -39,8 +60,8 @@ describe('campoDaRecusaDaEtapa', () => {
     ['etapas[0].recursos[1].regraVersao', 'recursos.1.recurso'],
     ['etapas[0].recursos[0].prazoValor', 'recursos.0.prazoValor'],
     ['etapas[0].recursos[0].efeitoSuspensivo', 'recursos.0.efeitoSuspensivo'],
-  ])('leva o texto obrigatório que faltou no recurso, %s, à chave %s', (field, campo) => {
-    expect(campoDe(field)).toBe(campo);
+  ])('leva o texto obrigatório que faltou no recurso, %s, à chave %s', (caminhoRecusado, campo) => {
+    expect(campoDe(caminhoRecusado)).toBe(campo);
   });
 
   it.each([
@@ -59,21 +80,26 @@ describe('campoDaRecusaDaEtapa', () => {
     expect(campoDe(field)).toBe('bancas');
   });
 
-  it.each([
-    ['etapas[1].recursos[0].prazoValor', 'recursos.0.prazoValor'],
-    ['etapas[1].recursos[2].prazoUnidade', 'recursos.2.prazoUnidade'],
-    ['etapas[1].recursos[0].atoAncoraCodigo', 'recursos.0.ancora'],
-    ['etapas[1].recursos[0].admiteInstanciaSuperior', 'recursos.0.admiteInstanciaSuperior'],
-    ['etapas[1].recursos[3].efeitoSuspensivo', 'recursos.3.efeitoSuspensivo'],
-    ['etapas[1].recursos[3].guardaDaVaga', 'recursos.3.guardaDaVaga'],
-    ['etapas[1].recursos[3].prazoSegundaInstanciaValor', 'recursos.3.prazoSegundaInstanciaValor'],
-    [
-      'etapas[1].recursos[3].prazoSegundaInstanciaUnidade',
-      'recursos.3.prazoSegundaInstanciaUnidade',
-    ],
-  ])('leva %s ao controle %s, sem juntar valor e unidade', (field, campo) => {
-    expect(campoDe(field)).toBe(campo);
-  });
+  it.each(CAMPOS_DO_PRAZO_E_CONTROLES)(
+    'leva %s do prazo ao controle %s',
+    (caminhoRecusado, campo) => {
+      expect(campoDe(caminhoRecusado)).toBe(campo);
+    },
+  );
+
+  it.each(CAMPOS_DA_SEGUNDA_INSTANCIA_E_CONTROLES)(
+    'leva %s ao controle %s, sem juntar valor e unidade',
+    (caminhoRecusado, campo) => {
+      expect(campoDe(caminhoRecusado)).toBe(campo);
+    },
+  );
+
+  it.each(CAMPOS_DAS_ESCOLHAS_E_CONTROLES)(
+    'leva a escolha %s ao controle %s',
+    (caminhoRecusado, campo) => {
+      expect(campoDe(caminhoRecusado)).toBe(campo);
+    },
+  );
 
   it.each([
     'etapas[0].recursos[0]',

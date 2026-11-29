@@ -116,7 +116,6 @@ const ETAPA_PADRAO: EtapaPontuada = {
   produtos: [],
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],

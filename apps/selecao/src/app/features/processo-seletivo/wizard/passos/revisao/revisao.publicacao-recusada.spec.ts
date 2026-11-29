@@ -167,7 +167,6 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
         unidadeResponsavelId,
         produtos: [],
         noMesmoMomentoDaAnterior: false,
-        emiteParecerIndividual: false,
         bancasRequeridas: [],
         regraRecurso: null,
         regraDeHomologacao: null,

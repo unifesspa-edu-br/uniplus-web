@@ -51,7 +51,7 @@ const AVISO_SEM_OPCAO = 'Nenhuma opção disponível.';
 /**
  * Os parâmetros do recurso que a regra de recurso da fase e cada recurso da etapa têm em comum, na
  * ordem em que a pessoa os responde: prazo de interposição, instância superior, efeito suspensivo
- * na 1ª instância, guarda da vaga e prazo da 2ª instância.
+ * na 1ª instância, quem pode recorrer, guarda da vaga e prazo da 2ª instância.
  *
  * O componente é controlado e não confere nada: mostra `parametros` e avisa cada mudança; quem
  * recusa é a API, e a recusa aparece junto do campo. As opções vêm da API, e o valor já gravado que
@@ -91,6 +91,7 @@ export class ParametrosDoRecursoComponent {
   protected readonly unidades = this.catalogo.unidadesDePrazo;
   protected readonly situacaoDasUnidades = this.catalogo.situacaoDasUnidades;
   protected readonly situacaoDosEfeitos = this.catalogo.situacaoDosEfeitos;
+  protected readonly situacaoDeQuemPodeRecorrer = this.catalogo.situacaoDeQuemPodeRecorrer;
   protected readonly situacaoDasGuardas = this.catalogo.situacaoDasGuardas;
   protected readonly mensagemDaInstanciaSuperior = MENSAGEM_DA_INSTANCIA_SUPERIOR_EM_ABERTO;
   protected readonly mensagemDoRecursoQueSeEncerra = MENSAGEM_DO_RECURSO_QUE_SE_ENCERRA;
@@ -117,6 +118,13 @@ export class ParametrosDoRecursoComponent {
       this.catalogo.efeitosSuspensivos(),
       this.parametros().efeitoSuspensivo,
       this.rotulos().efeitoSuspensivo,
+    ),
+  );
+  protected readonly opcoesDeQuemPodeRecorrer = computed(() =>
+    opcoesParaEscolha(
+      this.catalogo.quemPodeRecorrer(),
+      this.parametros().quemPodeRecorrer,
+      this.rotulos().quemPodeRecorrer,
     ),
   );
   protected readonly opcoesDaGuarda = computed(() =>
@@ -192,6 +200,7 @@ export class ParametrosDoRecursoComponent {
     return [
       this.unidades(),
       this.catalogo.efeitosSuspensivos(),
+      this.catalogo.quemPodeRecorrer(),
       this.catalogo.guardasDaVaga(),
     ].some((lista) => lista.length === 0);
   }

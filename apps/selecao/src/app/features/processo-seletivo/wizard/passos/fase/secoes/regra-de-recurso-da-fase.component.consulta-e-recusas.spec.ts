@@ -14,6 +14,16 @@ import { montarFase } from '../fase.testing';
 import { faseComRegra, PREFIXO } from './regra-de-recurso-da-fase.testing';
 import { conferirSemPendenciasDosMotivos } from '../motivos/motivos-nos-passos.testing';
 
+/** Os parâmetros de `REGRA` como a consulta os mostra, na ordem da tela. */
+const VALORES_LIDOS_DO_RECURSO = [
+  '2 — Dias úteis',
+  'Sim',
+  'Sem efeito suspensivo',
+  'Cada candidato, contra o próprio resultado',
+  'Guarda a vaga até o resultado definitivo',
+  '3 — Dias úteis',
+];
+
 describe('RegraDeRecursoDaFaseComponent: consulta e recusas', () => {
   let controller: HttpTestingController;
   let nativo: HTMLElement;
@@ -74,16 +84,15 @@ describe('RegraDeRecursoDaFaseComponent: consulta e recusas', () => {
   });
 
   describe('parâmetros do recurso, em consulta', () => {
-    const leitura = () => (nativo.textContent ?? '').replace(/\s+/g, ' ');
-
-    it('lê o prazo, o efeito suspensivo, a guarda da vaga e o prazo da 2ª instância com o nome da API', () => {
+    it('lê o prazo, o efeito suspensivo, quem pode recorrer, a guarda da vaga e o prazo da 2ª instância com o nome da API', () => {
       comCronograma(faseComRegra());
       emConsulta();
 
-      expect(leitura()).toContain('2 — Dias úteis');
-      expect(leitura()).toContain('Sem efeito suspensivo');
-      expect(leitura()).toContain('Guarda a vaga até o resultado definitivo');
-      expect(leitura()).toContain('3 — Dias úteis');
+      const valores = Array.from(
+        nativo.querySelectorAll('sel-parametros-do-recurso-em-consulta dd'),
+        (valor) => valor.textContent?.trim(),
+      );
+      expect(valores).toEqual(VALORES_LIDOS_DO_RECURSO);
     });
 
     it('não desenha os controles da configuração do recurso', () => {
@@ -134,6 +143,7 @@ describe('RegraDeRecursoDaFaseComponent: consulta e recusas', () => {
 
     it.each([
       ['efeitoSuspensivo', 'efeito'],
+      ['quemPodeRecorrer', 'quem-pode-recorrer'],
       ['guardaDaVaga', 'guarda'],
     ])('mostra a recusa a %s junto do grupo de opções', (campo, grupo) => {
       comCronograma(faseComRegra());
@@ -141,7 +151,8 @@ describe('RegraDeRecursoDaFaseComponent: consulta e recusas', () => {
       recusar(`fases[0].regraRecurso.${campo}`);
 
       const bloco = nativo.querySelector(`#${PREFIXO}-${grupo}-grupo`);
-      expect(bloco?.textContent).toContain('Prazo de recurso recusado.');
+      const recusaNoGrupo = bloco?.querySelector('ui-recusa-do-campo .field__error > span');
+      expect(recusaNoGrupo?.textContent?.trim()).toBe('Prazo de recurso recusado.');
       expect(bloco?.getAttribute('aria-invalid')).toBe('true');
     });
 

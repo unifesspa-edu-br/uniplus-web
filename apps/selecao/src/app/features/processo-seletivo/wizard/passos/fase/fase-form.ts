@@ -3,6 +3,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import type {
   EfeitoSuspensivoCodigo,
   GuardaDaVagaCodigo,
+  QuemPodeRecorrerCodigo,
   UnidadePrazoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -37,6 +38,7 @@ export interface RecursoForm {
   /** `null` é a pergunta ainda sem resposta; a conferência recusa a gravação nesse estado. */
   readonly admiteInstanciaSuperior: FormControl<boolean | null>;
   readonly efeitoSuspensivo: FormControl<EfeitoSuspensivoCodigo | ''>;
+  readonly quemPodeRecorrer: FormControl<QuemPodeRecorrerCodigo | ''>;
   readonly guardaDaVaga: FormControl<GuardaDaVagaCodigo | ''>;
   readonly prazoSegundaInstanciaValor: FormControl<string>;
   readonly prazoSegundaInstanciaUnidade: FormControl<UnidadePrazoCodigo | ''>;
@@ -49,7 +51,7 @@ export interface RecursoForm {
 /**
  * A configuração de uma fase como esta superfície a edita.
  *
- * A janela, a ordem e os atributos congelados viajam sem serem editados aqui:
+ * O período, a ordem e os atributos congelados viajam sem serem editados aqui:
  * quem os declara é o passo de cronograma, e a gravação substitui a coleção
  * inteira — deixá-los de fora apagaria a linha do tempo a cada mudança de
  * produto.
@@ -71,7 +73,6 @@ export interface FaseConfigForm {
   /** Não é editada aqui; viaja para a gravação do cronograma não a apagar. */
   readonly unidadeResponsavelId: FormControl<string | null>;
   readonly produtos: FormControl<readonly ProdutoDaFase[]>;
-  readonly emiteParecerIndividual: FormControl<boolean>;
   readonly bancasRequeridas: FormControl<readonly BancaRequeridaDaFase[]>;
   /** Os tipos de decisão que a fase toma, em ordem alfabética do código. */
   readonly tiposDeDecisao: FormControl<readonly string[]>;
@@ -92,7 +93,7 @@ const RECURSO_EM_BRANCO: RecursoDaFase = {
   procedimentos: [],
 };
 
-type IdentificacaoEJanelaDaFase = Pick<
+type IdentificacaoEPeriodoDaFase = Pick<
   FaseConfigForm,
   | 'faseCanonicaId'
   | 'codigo'
@@ -105,12 +106,12 @@ type IdentificacaoEJanelaDaFase = Pick<
 
 export function grupoDaConfiguracaoDaFase(fase: FaseDoCronograma): FormGroup<FaseConfigForm> {
   return new FormGroup<FaseConfigForm>({
-    ...controlesDeIdentificacaoEJanela(fase),
+    ...controlesDeIdentificacaoEPeriodo(fase),
     ...controlesDoQueAFaseDeclara(fase),
   });
 }
 
-function controlesDeIdentificacaoEJanela(fase: FaseDoCronograma): IdentificacaoEJanelaDaFase {
+function controlesDeIdentificacaoEPeriodo(fase: FaseDoCronograma): IdentificacaoEPeriodoDaFase {
   return {
     faseCanonicaId: controle(fase.faseCanonicaId),
     codigo: controle(fase.codigo),
@@ -124,10 +125,9 @@ function controlesDeIdentificacaoEJanela(fase: FaseDoCronograma): IdentificacaoE
 
 function controlesDoQueAFaseDeclara(
   fase: FaseDoCronograma,
-): Omit<FaseConfigForm, keyof IdentificacaoEJanelaDaFase> {
+): Omit<FaseConfigForm, keyof IdentificacaoEPeriodoDaFase> {
   return {
     produtos: controle<readonly ProdutoDaFase[]>(fase.produtos),
-    emiteParecerIndividual: controle(fase.emiteParecerIndividual),
     bancasRequeridas: controle<readonly BancaRequeridaDaFase[]>(fase.bancasRequeridas),
     tiposDeDecisao: controle<readonly string[]>(fase.tiposDeDecisao ?? []),
     regraDeHomologacao: controle<RegraDeHomologacao | null>(fase.regraDeHomologacao),
@@ -156,6 +156,7 @@ function controlesDosParametros(
     prazoUnidade: controle(recurso.prazoUnidade),
     admiteInstanciaSuperior: controle(recurso.admiteInstanciaSuperior),
     efeitoSuspensivo: controle(recurso.efeitoSuspensivo),
+    quemPodeRecorrer: controle(recurso.quemPodeRecorrer),
     guardaDaVaga: controle(recurso.guardaDaVaga),
     prazoSegundaInstanciaValor: controle(recurso.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: controle(recurso.prazoSegundaInstanciaUnidade),

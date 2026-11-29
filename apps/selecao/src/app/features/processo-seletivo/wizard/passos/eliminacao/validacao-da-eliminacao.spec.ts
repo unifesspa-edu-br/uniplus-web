@@ -19,7 +19,6 @@ const ETAPA: EtapaReferenciavel = {
   produtos: [],
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],

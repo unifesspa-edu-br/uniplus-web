@@ -86,6 +86,7 @@ function parametrosLidos(recurso: RecursoDaEtapa): readonly string[] {
   return [
     lidos.prazo === null ? 'prazo não informado' : `prazo de interposição: ${lidos.prazo}`,
     ...(lidos.efeitoSuspensivo === null ? [] : [`efeito suspensivo: ${lidos.efeitoSuspensivo}`]),
+    ...(lidos.quemPodeRecorrer === null ? [] : [`quem pode recorrer: ${lidos.quemPodeRecorrer}`]),
     ...(lidos.guardaDaVaga === null ? [] : [`guarda da vaga: ${lidos.guardaDaVaga}`]),
     instanciaSuperiorLida(lidos.admiteInstanciaSuperior),
     ...(lidos.prazoDaSegundaInstancia === null
@@ -100,7 +101,7 @@ function recursoLido(recurso: RecursoDaEtapa, nomeDoAto: (codigo: string) => str
 
 type TiposDeEtapa = ReturnType<CatalogosDaLeitura['tipoEtapaPorId']>;
 
-function janelaLida(controles: EtapaForm): string {
+function periodoLido(controles: EtapaForm): string {
   if (!controles.inicio.value && !controles.fim.value) return '';
   return `${dataHoraLida(controles.inicio.value) || '—'} até ${dataHoraLida(controles.fim.value) || '—'}`;
 }
@@ -120,7 +121,7 @@ function caraterLido(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa): string {
   return opcoes.find((opcao) => opcao.valor === atual)?.rotulo ?? '';
 }
 
-/** Quem é a etapa e como o caráter a pontua: tipo, caráter, peso, nota mínima e janela. */
+/** Quem é a etapa e como o caráter a pontua: tipo, caráter, peso, nota mínima e período. */
 function identificacaoLida(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa) {
   const controles = grupo.controls;
   const caraterAtual = controles.carater.value;
@@ -131,7 +132,7 @@ function identificacaoLida(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa) {
     carater: caraterLido(grupo, tipos),
     peso: pontuaPorCarater(caraterAtual) ? controles.peso.value : null,
     notaMinima: eliminaPorCarater(caraterAtual) ? controles.notaMinima.value : null,
-    janela: janelaLida(controles),
+    janela: periodoLido(controles),
   };
 }
 
@@ -202,7 +203,6 @@ function divulgacaoLida(grupo: FormGroup<EtapaForm>, catalogos: CatalogosDaLeitu
   const nomeDoAto = (codigo: string): string => rotulosDosAtos.get(codigo) ?? codigo;
 
   return {
-    parecerIndividual: controles.emiteParecerIndividual.value,
     bancas: bancasLidas(controles),
     publicacoes: publicacoesLidas(controles, nomeDoAto),
     tiposDeDecisao: controles.tiposDeDecisao.value.map(catalogos.rotuloDoTipoDeDecisao()),

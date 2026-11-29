@@ -43,15 +43,10 @@ export type CampoDaRecusaDaFase =
   | `bancasRequeridas.${string}`;
 
 const CAMPOS_DA_FASE: ReadonlyMap<string, CampoDaRecusaDaFase> = new Map(
-  (
-    [
-      'inicio',
-      'fim',
-      'noMesmoMomentoDaAnterior',
-      'unidadeResponsavelId',
-      'emiteParecerIndividual',
-    ] as const
-  ).map((campo) => [campo.toLowerCase(), campo]),
+  (['inicio', 'fim', 'noMesmoMomentoDaAnterior', 'unidadeResponsavelId'] as const).map((campo) => [
+    campo.toLowerCase(),
+    campo,
+  ]),
 );
 
 /**

@@ -14,7 +14,7 @@ function nomeParaMensagem(etapa: EtapaPontuada): string {
 /**
  * Os problemas dos recursos das etapas, na ordem em que quem preenche os resolve: a instância
  * superior ainda sem resposta, a publicação de que o prazo corre e, por fim, a regra que ainda
- * falta escolher. A combinação do prazo, do efeito suspensivo e da guarda da vaga é conferida pela API.
+ * falta escolher. A combinação do prazo, do efeito suspensivo, de quem pode recorrer e da guarda da vaga é conferida pela API.
  */
 export function problemasDosRecursosDasEtapas(etapas: readonly EtapaPontuada[]): readonly string[] {
   return [
@@ -25,7 +25,7 @@ export function problemasDosRecursosDasEtapas(etapas: readonly EtapaPontuada[]):
   ];
 }
 
-// O prazo, a unidade dele e o efeito suspensivo são exigidos no pedido: sem eles a etapa não segue,
+// O prazo, a unidade dele, o efeito suspensivo e quem pode recorrer são exigidos no pedido: sem eles a etapa não segue,
 // e a pessoa precisa saber qual recurso e o que preencher.
 function problemasDosParametrosEmAberto(etapas: readonly EtapaPontuada[]): readonly string[] {
   return etapas.flatMap((etapa) =>

@@ -109,6 +109,22 @@
 
   <ui-escolha-com-explicacao
     class="form-grid__full"
+    legenda="Quem pode recorrer"
+    instrucao="Escolha uma opção."
+    textoDeObrigatoriedade="(obrigatório)"
+    [prefixoDoId]="idsDaTela.quemPodeRecorrer"
+    [opcoes]="opcoesDeQuemPodeRecorrer()"
+    [valor]="parametrosAtuais.quemPodeRecorrer"
+    [situacao]="situacaoDeQuemPodeRecorrer()"
+    [desabilitado]="desabilitado()"
+    [recusas]="ativasDe('quemPodeRecorrer')"
+    [recusasAConferir]="aConferirDe('quemPodeRecorrer')"
+    [notaDasRecusasAConferir]="notaDeConferirDe('quemPodeRecorrer')"
+    (escolhido)="alterarTexto('quemPodeRecorrer', $event)"
+  />
+
+  <ui-escolha-com-explicacao
+    class="form-grid__full"
     legenda="Guarda da vaga em disputa"
     [instrucao]="instrucaoDaGuarda()"
     [prefixoDoId]="idsDaTela.guarda"

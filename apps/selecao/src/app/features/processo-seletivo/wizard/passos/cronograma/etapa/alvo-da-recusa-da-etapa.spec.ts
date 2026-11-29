@@ -14,6 +14,31 @@ const alvos = (
   regras: RegrasOferecidas = [],
 ) => alvosDaRecusaDaEtapa(campo, daEtapa, indice, regras);
 
+/** Os campos do prazo de interposição e os ids que recebem o foco, do preferido ao de reserva. */
+const PRAZO_DE_INTERPOSICAO_E_ALVOS = [
+  ['prazoValor', ['cr-rec-2-1-prazo-interposicao-valor']],
+  [
+    'prazoUnidade',
+    ['cr-rec-2-1-prazo-interposicao-unidade', 'cr-rec-2-1-prazo-interposicao-situacao'],
+  ],
+] as const;
+
+/** Os campos do prazo da 2ª instância e os ids que recebem o foco, do preferido ao de reserva. */
+const PRAZO_DA_SEGUNDA_INSTANCIA_E_ALVOS = [
+  ['prazoSegundaInstanciaValor', ['cr-rec-2-1-prazo-segunda-valor']],
+  [
+    'prazoSegundaInstanciaUnidade',
+    ['cr-rec-2-1-prazo-segunda-unidade', 'cr-rec-2-1-prazo-segunda-situacao'],
+  ],
+] as const;
+
+/** As escolhas do recurso e o grupo de opções que recebe o foco. */
+const ESCOLHAS_E_ALVOS = [
+  ['efeitoSuspensivo', ['cr-rec-2-1-efeito-grupo']],
+  ['quemPodeRecorrer', ['cr-rec-2-1-quem-pode-recorrer-grupo']],
+  ['guardaDaVaga', ['cr-rec-2-1-guarda-grupo']],
+] as const;
+
 describe('alvosDaRecusaDaEtapa', () => {
   it('leva ao bloco do topo a recusa que aponta a etapa inteira', () => {
     expect(alvos('', etapa, 2)).toEqual(['cr-etapa-recusas-2']);
@@ -84,21 +109,22 @@ describe('alvosDaRecusaDaEtapa', () => {
     },
   );
 
-  it.each([
-    ['prazoValor', ['cr-rec-2-1-prazo-interposicao-valor']],
-    [
-      'prazoUnidade',
-      ['cr-rec-2-1-prazo-interposicao-unidade', 'cr-rec-2-1-prazo-interposicao-situacao'],
-    ],
-    ['efeitoSuspensivo', ['cr-rec-2-1-efeito-grupo']],
-    ['guardaDaVaga', ['cr-rec-2-1-guarda-grupo']],
-    ['prazoSegundaInstanciaValor', ['cr-rec-2-1-prazo-segunda-valor']],
-    [
-      'prazoSegundaInstanciaUnidade',
-      ['cr-rec-2-1-prazo-segunda-unidade', 'cr-rec-2-1-prazo-segunda-situacao'],
-    ],
-  ])(
-    'leva o parâmetro %s ao controle do componente comum, com o bloco de reserva',
+  it.each(PRAZO_DE_INTERPOSICAO_E_ALVOS)(
+    'leva o campo %s do prazo de interposição ao controle, com o bloco de reserva',
+    (controle, ids) => {
+      expect(alvos(`recursos.1.${controle}`, etapa, 2)).toEqual([...ids, 'cr-rec-recusas-2-1']);
+    },
+  );
+
+  it.each(PRAZO_DA_SEGUNDA_INSTANCIA_E_ALVOS)(
+    'leva o campo %s do prazo da 2ª instância ao controle, com o bloco de reserva',
+    (controle, ids) => {
+      expect(alvos(`recursos.1.${controle}`, etapa, 2)).toEqual([...ids, 'cr-rec-recusas-2-1']);
+    },
+  );
+
+  it.each(ESCOLHAS_E_ALVOS)(
+    'leva a escolha %s ao grupo de opções, com o bloco de reserva',
     (controle, ids) => {
       expect(alvos(`recursos.1.${controle}`, etapa, 2)).toEqual([...ids, 'cr-rec-recusas-2-1']);
     },
