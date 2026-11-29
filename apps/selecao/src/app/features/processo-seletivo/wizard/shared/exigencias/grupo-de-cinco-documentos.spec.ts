@@ -76,7 +76,6 @@ function respostaDaApi(): RegraDeComprovacaoDto {
           observacao: null,
         },
       ],
-      abrePrazoParaReenvio: false,
     },
   };
 }

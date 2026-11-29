@@ -52,7 +52,6 @@ function indeferimentoDoDocumento(regra: DocumentoDaRegra): DocumentoDaExigencia
       ROTULOS_DAS_CONSEQUENCIAS[regra.consequenciaDoDescumprimento],
     ),
     basesLegais: [{ id: `${regra.id}-norma`, ...BASE_LEGAL_DO_EDITAL }],
-    abrePrazoParaReenvio: false,
   };
 }
 
@@ -94,7 +93,6 @@ export function regraDaExigencia(regra: DocumentoDaRegra): RegraDaExigencia {
     indeferimento: {
       consequenciaDoDescumprimento: null,
       basesLegais: [],
-      abrePrazoParaReenvio: false,
     },
     itens: [],
     grupoDoFormularioParaRepeticao: null,

@@ -158,7 +158,6 @@ describe('edição das exigências de documento', () => {
           formularioCodigo: 'HABILITACAO',
           fatosComprovados: [],
           aplicabilidade: 'CONDICIONAL',
-          abrePrazoParaReenvio: true,
           basesLegais: [
             {
               referencia: ' Lei 9 ',
@@ -182,7 +181,6 @@ describe('edição das exigências de documento', () => {
       etapaChave: 'etapa_analise',
       formularioCodigo: 'HABILITACAO',
       aplicabilidade: 'CONDICIONAL',
-      abrePrazoParaReenvio: true,
       formatosPermitidos: { qualquer: true },
       basesLegais: [{ referencia: 'Lei 9', abrangencia: 'FEDERAL', situacao: 'PENDENTE' }],
     });
@@ -263,7 +261,6 @@ describe('edição das exigências de documento', () => {
           faseChave: 'fase_inscricao',
           aplicabilidade: 'CONDICIONAL',
           obrigatorio: true,
-          abrePrazoParaReenvio: false,
           condicoes: [
             [
               { codigoDoDado: 'MODALIDADE', operador: 'ALGUM_DE', valor: ['LB_PPI'] },

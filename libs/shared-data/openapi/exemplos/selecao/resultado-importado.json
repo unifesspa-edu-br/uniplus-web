@@ -5,19 +5,19 @@
     "nome": "Resultado Importado de Exemplo 2027",
     "tipoProcessoCodigo": "REGULAR_UNIFICADO",
     "unidadeAdministradoraCodigo": "CEPS",
-    "origemCandidatos": "importacaoExterna",
+    "origemCandidatos": "IMPORTACAO_EXTERNA",
     "localidadeCodigoIbge": "1504208",
     "identificadorLegivel": "resultado-importado-2027"
   },
   "cronograma": {
     "fases": [
       {
-        "chave": "resultado-final",
-        "faseCanonicaCodigo": "RESULTADO_FINAL",
+        "chave": "fase_resultado_final",
+        "tipoFaseCodigo": "RESULTADO_FINAL",
         "inicio": "2027-03-01T03:00:00Z",
         "fim": "2027-03-01T14:00:00Z",
         "unidadeResponsavelCodigo": "CEPS",
-        "produtos": [
+        "publicacoesPrevistas": [
           {
             "atoCodigo": "RESULTADO_FINAL",
             "papel": "DEFINITIVO"
@@ -36,7 +36,7 @@
         "leiauteVersao": "v1"
       }
     ],
-    "primeiraFaseDepoisDaImportacaoChave": "resultado-final"
+    "primeiraFaseDepoisDaImportacaoChave": "fase_resultado_final"
   },
   "classificacao": {
     "baseadoEmEnem": true

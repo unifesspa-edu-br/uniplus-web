@@ -13,22 +13,15 @@ import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalo
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDasFormasDeComprovacao } from '../../cronograma/catalogos/catalogo-das-formas-de-comprovacao.service';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
-import { FaseEmEdicao } from '../fase-em-edicao';
 import { CriterioDeDistincaoComponent } from './criterio-de-distincao.component';
 import { ConsequenciaENormasComponent } from './consequencia-e-normas.component';
 import { GrupoDeDocumentosComponent, type DocumentoDoGrupo } from './grupo-de-documentos.component';
-import { PrazoParaReenvioComponent } from './prazo-para-reenvio.component';
 import { RecusasDasExigencias } from './recusas-das-exigencias.service';
 import { GruposDeDocumentosStore } from './grupos-de-documentos.store';
 
 @Component({
   selector: 'sel-edicao-de-grupos',
-  imports: [
-    GrupoDeDocumentosComponent,
-    ConsequenciaENormasComponent,
-    CriterioDeDistincaoComponent,
-    PrazoParaReenvioComponent,
-  ],
+  imports: [GrupoDeDocumentosComponent, ConsequenciaENormasComponent, CriterioDeDistincaoComponent],
   providers: [GruposDeDocumentosStore, CatalogoDasFormasDeComprovacao],
   templateUrl: './edicao-de-grupos.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +31,6 @@ export class EdicaoDeGruposComponent {
   protected readonly recusas = inject(RecusasDasExigencias, { optional: true });
   protected readonly catalogo = inject(CatalogoDasFormasDeComprovacao);
   protected readonly cronograma = inject(FormularioDoCronograma);
-  private readonly fase = inject(FaseEmEdicao);
   private readonly documentos = inject(CatalogoDeDocumentos);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly aberto = signal(false);
@@ -151,15 +143,5 @@ export class EdicaoDeGruposComponent {
     this.grupos.editar(grupo.identificadorNoRascunho, { basesLegais });
     this.recusas?.limparCampo(grupo.identificadorNoRascunho, 'indeferimento.basesLegais');
     this.aviso.set('Normas do grupo atualizadas.');
-  }
-
-  /** O prazo só se oferece onde a fase admite reenvio; o já gravado segue visível para ser desligado. */
-  protected oferecePrazoParaReenvio(grupo: RegraDeComprovacao): boolean {
-    return this.fase.admiteComplementacao() || grupo.abrePrazoParaReenvio;
-  }
-
-  protected escolherPrazoParaReenvio(grupo: RegraDeComprovacao, abre: boolean): void {
-    this.grupos.editar(grupo.identificadorNoRascunho, { abrePrazoParaReenvio: abre });
-    this.aviso.set('Prazo para reenvio do grupo atualizado.');
   }
 }

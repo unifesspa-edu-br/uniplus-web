@@ -83,13 +83,6 @@ export class FaseEmEdicao {
     return this.fasesDoCronograma().find((fase) => fase.faseCanonicaId === aberta) ?? null;
   });
 
-  /** Se a fase aberta admite reenvio de documento depois da análise. */
-  readonly admiteComplementacao = computed<boolean>(() => {
-    const fase = this.faseDoRascunho();
-    if (fase === null) return false;
-    return descreverFase(fase, this.catalogoDeFases.fasePorId()).permiteComplementacao;
-  });
-
   /**
    * Os formulários que se respondem na fase aberta — onde o documento pode ser apresentado. Vazio
    * na fase que não responde formulário nenhum, e aí não há o que escolher.

@@ -102,7 +102,6 @@ function congeladosDaFase(agrupaEtapas: boolean): FaseDoCronograma['congelados']
     origemData: 'NO_EDITAL',
     agrupaEtapas,
     coletaInscricao: false,
-    permiteComplementacao: false,
     coletaSolicitacaoIsencao: false,
   };
 }

@@ -83,7 +83,6 @@ function conteudoDoDocumentoParaComparacao(exigencia: ExigenciaDeDocumento): str
     aplicabilidade: exigencia.aplicabilidade,
     obrigatorio: exigencia.obrigatorio,
     consequenciaIndeferimento: exigencia.consequenciaIndeferimento,
-    abrePrazoParaReenvio: exigencia.abrePrazoParaReenvio,
     condicoes: exigencia.condicoes,
     basesLegais: exigencia.basesLegais,
     criterios: criteriosParaComparacao(exigencia),

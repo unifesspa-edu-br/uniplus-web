@@ -4,7 +4,7 @@ import { FormaDeComprovacaoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { exigencia, rascunho } from '../../../shared/exigencias/exigencias.testing';
+import { comando, exigencia, rascunho } from '../../../shared/exigencias/exigencias.testing';
 import { CatalogoDosCriteriosDeDistincaoDeApresentacoes } from '../../cronograma/catalogos/catalogo-dos-criterios-de-distincao-de-apresentacoes.service';
 import { CriterioDeDistincaoComponent } from './criterio-de-distincao.component';
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
@@ -40,20 +40,25 @@ function catalogoDasFormas() {
   };
 }
 
-function provedoresDaFase(admiteComplementacao: boolean, liberada: boolean) {
+function provedoresDaFase(liberada: boolean) {
   return [
     {
       provide: FaseEmEdicao,
       useValue: {
         faseDoRascunho: signal({ codigo: 'HABILITACAO', produtos: [], congelados: null }),
-        admiteComplementacao: signal(admiteComplementacao),
       },
     },
     { provide: FormularioDoCronograma, useValue: { edicaoLiberada: signal(liberada) } },
     { provide: CatalogoDeFases, useValue: { fasePorId: signal(new Map()) } },
     {
       provide: CatalogoDasConsequenciasDeIndeferimento,
-      useValue: { consequencias: signal([]), situacao: signal('pronto'), erro: signal(null) },
+      useValue: {
+        consequencias: signal([
+          { codigo: 'ELIMINA_DO_PROCESSO', rotulo: 'Eliminação do processo' },
+        ]),
+        situacao: signal('pronto'),
+        erro: signal(null),
+      },
     },
     {
       provide: CatalogoDeDocumentos,
@@ -62,13 +67,13 @@ function provedoresDaFase(admiteComplementacao: boolean, liberada: boolean) {
   ];
 }
 
-function montar(admiteComplementacao = false, liberada = true) {
+function montar(liberada = true) {
   const processo = processoComDocumentos();
   TestBed.configureTestingModule({
     providers: [
       { provide: ProcessoSeletivoStore, useValue: processo },
       RecusasDasExigencias,
-      ...provedoresDaFase(admiteComplementacao, liberada),
+      ...provedoresDaFase(liberada),
     ],
   });
   const providers = [
@@ -141,52 +146,74 @@ describe('Edição de grupos de documentos', () => {
     expect(draft().documentos.regrasDeComprovacao[0].criterioDeDistincao).toBeNull();
   });
 
-  describe('prazo para reenvio do grupo', () => {
-    const caixa = (tela: HTMLElement) =>
-      tela.querySelector<HTMLInputElement>('sel-prazo-para-reenvio input');
+  describe('indeferimento do grupo "um ou outro"', () => {
+    const NORMA = {
+      referencia: 'Lei 12.711/2012',
+      abrangencia: 'FEDERAL',
+      situacao: 'RESOLVIDO',
+      observacao: null,
+    } as const;
     const grupo = (draft: ReturnType<typeof montar>['draft']) =>
       draft().documentos.regrasDeComprovacao[0];
 
-    it('não oferece a caixa em fase que não admite complementação', () => {
-      const { fixture } = montar(false);
-      expect(caixa(combinarCinco(fixture))).toBeNull();
-    });
+    function campoPeloRotulo<T extends HTMLElement>(raiz: HTMLElement, rotulo: string): T {
+      const etiqueta = [...raiz.querySelectorAll('label')].find((label) =>
+        label.textContent?.trim().startsWith(rotulo),
+      ) as HTMLLabelElement;
+      return etiqueta.control as T;
+    }
 
-    it('marcar e desmarcar chega ao rascunho, com rótulo e aviso', () => {
-      const { fixture, draft } = montar(true);
-      const tela = combinarCinco(fixture);
-      const campo = caixa(tela) as HTMLInputElement;
-      expect(tela.querySelector(`label[for="${campo.id}"]`)?.textContent).toContain(
-        'reenviar os documentos',
-      );
-      campo.click();
-      fixture.detectChanges();
-      expect(grupo(draft).abrePrazoParaReenvio).toBe(true);
-      expect(tela.querySelector('[role=status]')?.textContent).toContain(
-        'Prazo para reenvio do grupo atualizado.',
-      );
-      caixa(tela)?.click();
-      expect(grupo(draft).abrePrazoParaReenvio).toBe(false);
-    });
+    function escolherNaTela(raiz: HTMLElement, rotulo: string, valor: string): void {
+      const selecao = campoPeloRotulo<HTMLSelectElement>(raiz, rotulo);
+      selecao.value = valor;
+      selecao.dispatchEvent(new Event('change'));
+    }
 
-    it('mantém visível o prazo já gravado e não o apaga ao trocar consequência ou norma', () => {
-      const { fixture, draft } = montar(false);
-      const tela = combinarCinco(fixture);
-      const identificador = grupo(draft).identificadorNoRascunho;
-      const componente = fixture.componentInstance as unknown as {
-        atualizarConsequencia(regra: unknown, valor: string): void;
-        atualizarNormas(regra: unknown, bases: unknown[]): void;
-        grupos: GruposDeDocumentosStore;
-      };
-      componente.grupos.editar(identificador, { abrePrazoParaReenvio: true });
-      fixture.detectChanges();
-      expect(caixa(tela)?.checked).toBe(true);
-      componente.atualizarConsequencia(grupo(draft), 'ELIMINA_DO_PROCESSO');
-      componente.atualizarNormas(grupo(draft), []);
-      expect(grupo(draft)).toMatchObject({
-        abrePrazoParaReenvio: true,
+    function comIndeferimento() {
+      const montagem = montar();
+      const tela = combinarCinco(montagem.fixture);
+      const antes = grupo(montagem.draft);
+      const edicao = tela.querySelector('sel-grupo-de-documentos') as HTMLElement;
+      escolherNaTela(edicao, 'Se não for entregue', 'ELIMINA_DO_PROCESSO');
+      montagem.fixture.detectChanges();
+      const normas = edicao.querySelector('[role=group][aria-label="Normas"]') as HTMLElement;
+      [...normas.querySelectorAll('button')]
+        .find((botao) => botao.textContent?.trim() === 'Acrescentar outra norma')
+        ?.click();
+      montagem.fixture.detectChanges();
+      const referencia = campoPeloRotulo<HTMLInputElement>(normas, 'Norma que exige o grupo');
+      referencia.value = NORMA.referencia;
+      referencia.dispatchEvent(new Event('input'));
+      escolherNaTela(normas, 'Alcance da norma', NORMA.abrangencia);
+      escolherNaTela(normas, 'Identificação da norma', NORMA.situacao);
+      montagem.fixture.detectChanges();
+      return { ...montagem, tela, antes };
+    }
+
+    it('a consequência e a norma escolhidas na tela chegam ao rascunho do grupo', () => {
+      const { draft, antes } = comIndeferimento();
+
+      expect(grupo(draft)).toEqual({
+        ...antes,
         consequencia: 'ELIMINA_DO_PROCESSO',
-        basesLegais: [],
+        basesLegais: [NORMA],
+      });
+    });
+
+    it('a edição do grupo não oferece opção de reenvio de documento', () => {
+      const { tela } = comIndeferimento();
+      const edicao = tela.querySelector('sel-grupo-de-documentos') as HTMLElement;
+
+      expect(edicao.querySelector('sel-consequencia-e-normas')).not.toBeNull();
+      expect(edicao.textContent).not.toMatch(/reenvi/iu);
+    });
+
+    it('grava o indeferimento do grupo só com a consequência e a norma', () => {
+      const { draft } = comIndeferimento();
+
+      expect(comando(draft().documentos)[0].indeferimento).toEqual({
+        consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO',
+        basesLegais: [NORMA],
       });
     });
   });
@@ -251,7 +278,7 @@ describe('Edição de grupos de documentos', () => {
     });
 
     it('com a edição bloqueada, não deixa combinar nem alterar', () => {
-      const { fixture } = montar(false, false);
+      const { fixture } = montar(false);
       const tela = fixture.nativeElement as HTMLElement;
       expect((botao(tela, 'Combinar') as HTMLButtonElement).disabled).toBe(true);
     });

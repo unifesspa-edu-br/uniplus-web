@@ -129,11 +129,7 @@ export class ModeloFormularioEdicaoStore {
     () => this.tipos.problem() !== null || this.tipos.error() !== undefined,
   );
   readonly fases = computed<readonly OpcaoDoDocumento[]>(() =>
-    (this.fasesCanonicas.data() ?? []).map(({ codigo, nome, permiteComplementacao }) => ({
-      codigo,
-      nome,
-      permiteComplementacao,
-    })),
+    (this.fasesCanonicas.data() ?? []).map(({ codigo, nome }) => ({ codigo, nome })),
   );
   readonly tiposDeDocumento = computed<readonly OpcaoDoDocumento[]>(() =>
     (this.tiposDocumento.data() ?? []).map(({ codigo, nome }) => ({ codigo, nome })),

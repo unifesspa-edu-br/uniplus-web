@@ -90,7 +90,6 @@ function camposDaRegra(regra: RegraDeComprovacaoDto) {
     identificadorNoRascunho: criarIdentificadorDaRegra(),
     quantidadeMinima: cardinalidade.quantidadeMinima ?? null,
     consequencia: indeferimento.consequenciaDoDescumprimento?.codigo ?? null,
-    abrePrazoParaReenvio: indeferimento.abrePrazoParaReenvio,
     basesLegais: indeferimento.basesLegais.length
       ? indeferimento.basesLegais.map(baseLegalDe)
       : null,
@@ -168,7 +167,6 @@ function regraDaExigenciaLida(
     aplicabilidade: aplicabilidade.tipo.codigo,
     obrigatorio: indeferimento.obrigatorio,
     consequenciaIndeferimento: indeferimento.consequenciaDoDescumprimento?.codigo ?? '',
-    abrePrazoParaReenvio: indeferimento.abrePrazoParaReenvio,
     condicoes: aplicabilidade.condicoes.map(condicaoDaExigencia),
     basesLegais: indeferimento.basesLegais.map(baseLegalDe),
   };

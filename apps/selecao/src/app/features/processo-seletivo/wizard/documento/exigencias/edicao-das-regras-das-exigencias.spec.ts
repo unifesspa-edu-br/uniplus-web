@@ -7,7 +7,6 @@ const EXIGENCIA = {
   tipoDocumentoCodigo: 'RG',
   faseChave: 'fase_inscricao',
   obrigatorio: true,
-  abrePrazoParaReenvio: false,
 };
 
 function documentoComGrupos() {
@@ -129,7 +128,6 @@ describe('edição das regras de comprovação das exigências', () => {
               ...regra,
               quantidadeMinima: 2,
               consequencia: 'ELIMINA_DO_PROCESSO',
-              abrePrazoParaReenvio: true,
               basesLegais: [
                 {
                   referencia: 'Portaria 3',
@@ -151,7 +149,6 @@ describe('edição das regras de comprovação das exigências', () => {
       forma: 'QUANTIDADE_MINIMA_DE_ITENS',
       quantidadeMinima: 2,
       consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO',
-      abrePrazoParaReenvio: true,
       basesLegais: [
         { referencia: 'Portaria 3', abrangencia: 'INTERNA_NORMA', situacao: 'RESOLVIDO' },
       ],

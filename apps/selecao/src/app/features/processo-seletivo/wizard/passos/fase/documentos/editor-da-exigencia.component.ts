@@ -13,7 +13,6 @@ import { ModeloDaExigenciaComponent } from '../modelo-da-exigencia/modelo-da-exi
 import { PrazoDeEmissaoComponent } from './prazo-de-emissao.component';
 import { ValidadeDoDocumentoComponent } from './validade-do-documento.component';
 import { ArquivoAceitoComponent } from './arquivo-aceito.component';
-import { PrazoParaReenvioComponent } from './prazo-para-reenvio.component';
 import { RecusasDasExigencias } from './recusas-das-exigencias.service';
 import { ConsequenciaENormasComponent } from './consequencia-e-normas.component';
 import type { ResumoDoDocumento } from '../tipos-da-conferencia';
@@ -30,7 +29,6 @@ import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
   imports: [
     ArquivoAceitoComponent,
     PrazoDeEmissaoComponent,
-    PrazoParaReenvioComponent,
     ValidadeDoDocumentoComponent,
     ComboboxComponent,
     EditorDeCondicoesComponent,
@@ -66,19 +64,6 @@ export class EditorDaExigenciaComponent {
       .consequencias()
       .map(({ codigo, rotulo }) => ({ valor: codigo, rotulo }));
     return [{ valor: '', rotulo: 'Não decide sozinha' }, ...opcoes];
-  }
-
-  /** O prazo só se oferece onde a fase admite reenvio; o já gravado segue visível para ser desligado. */
-  oferecePrazoParaReenvio(id: string): boolean {
-    return this.faseEmEdicao.admiteComplementacao() || this.abrePrazoParaReenvio(id);
-  }
-
-  abrePrazoParaReenvio(id: string): boolean {
-    return this.exigencias.exigenciaDoDocumento(id).abrePrazoParaReenvio;
-  }
-
-  escolherPrazoParaReenvio(id: string, abre: boolean): void {
-    this.exigencias.escreverExigencia(id, { abrePrazoParaReenvio: abre });
   }
 
   ehObrigatorio(id: string): boolean {

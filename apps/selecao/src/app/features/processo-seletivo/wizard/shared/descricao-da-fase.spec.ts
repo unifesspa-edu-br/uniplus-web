@@ -87,7 +87,6 @@ describe('exigências da fase', () => {
         origemData: 'NO_EDITAL',
         agrupaEtapas: false,
         coletaInscricao: false,
-        permiteComplementacao: false,
         coletaSolicitacaoIsencao: false,
       },
     });

@@ -67,9 +67,7 @@ export class GruposDeDocumentosStore {
 
   editar(
     identificador: string,
-    alteracao: Partial<
-      Pick<RegraDeComprovacao, 'consequencia' | 'basesLegais' | 'abrePrazoParaReenvio'>
-    >,
+    alteracao: Partial<Pick<RegraDeComprovacao, 'consequencia' | 'basesLegais'>>,
   ): void {
     this.atualizar((exigencias) => editarGrupo(exigencias, identificador, alteracao));
   }

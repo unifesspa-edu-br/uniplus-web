@@ -69,7 +69,6 @@ const REGRA_SEM_DADOS: Omit<RegraDeComprovacao, 'forma' | 'identificadorNoRascun
   documento: null,
   quantidadeMinima: null,
   consequencia: null,
-  abrePrazoParaReenvio: false,
   basesLegais: null,
   itens: null,
   criterioDeDistincao: null,
@@ -121,7 +120,6 @@ export function exigenciaDaApi(alteracoes: AlteracoesDoDocumentoDaApi = {}): Reg
     indeferimento: {
       consequenciaDoDescumprimento: null,
       basesLegais: [],
-      abrePrazoParaReenvio: false,
     },
     itens: [],
     grupoDoFormularioParaRepeticao: null,
@@ -154,7 +152,6 @@ const INDEFERIMENTO_PADRAO: DocumentoExigidoDto['indeferimento'] = {
   obrigatorio: true,
   consequenciaDoDescumprimento: null,
   basesLegais: [],
-  abrePrazoParaReenvio: false,
 };
 
 const REQUISITOS_PADRAO = {

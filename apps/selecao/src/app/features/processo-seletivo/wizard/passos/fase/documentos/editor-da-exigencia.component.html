@@ -164,14 +164,4 @@
       </p>
     }
   </sel-consequencia-e-normas>
-
-  @if (oferecePrazoParaReenvio(identificador)) {
-    <sel-prazo-para-reenvio
-      class="form-field"
-      [idBase]="idDaFase('doc-reenvio-' + identificador)"
-      [marcado]="abrePrazoParaReenvio(identificador)"
-      [desabilitado]="!cronograma.edicaoLiberada()"
-      (marcadoChange)="escolherPrazoParaReenvio(identificador, $event)"
-    />
-  }
 </div>

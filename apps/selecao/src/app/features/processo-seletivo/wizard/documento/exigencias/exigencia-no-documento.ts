@@ -75,10 +75,6 @@ const APLICACOES: readonly Aplicacoes[] = [
       ]),
   },
   {
-    campo: 'abrePrazoParaReenvio',
-    aplicar: (d, a) => comCampo(d, 'abrePrazoParaReenvio', a.abrePrazoParaReenvio),
-  },
-  {
     campo: 'condicoes',
     aplicar: (d, a) => comLista(d, 'condicoes', condicoesNoDocumento(d.condicoes, a.condicoes)),
   },
@@ -134,8 +130,7 @@ export function exigenciaNoDocumento(
 }
 
 function exigenciaNova(chave: string, atual: ExigenciaDeDocumento, fases: Fases): Exigencia {
-  const { obrigatorio, abrePrazoParaReenvio } = atual;
-  const base = { chave, obrigatorio, abrePrazoParaReenvio };
+  const base = { chave, obrigatorio: atual.obrigatorio };
   return comCamposAlterados(base, { atual, lido: {}, contexto: fases }, APLICACOES);
 }
 

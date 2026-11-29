@@ -54,7 +54,6 @@ function regraDaExigenciaNoEditor(exigencia: Exigencia) {
     aplicabilidade: exigencia.aplicabilidade ?? '',
     obrigatorio: exigencia.obrigatorio,
     consequenciaIndeferimento: exigencia.consequenciaDoDescumprimento ?? '',
-    abrePrazoParaReenvio: exigencia.abrePrazoParaReenvio,
     condicoes: condicoesNoEditor(exigencia.condicoes),
     basesLegais: (exigencia.basesLegais ?? []).map(baseLegalNoEditor),
   };
@@ -76,7 +75,6 @@ export function camposDaRegraNoEditor(regra: Regra): CamposDaRegraNoEditor {
     forma: regra.forma as RegraDeComprovacao['forma'],
     quantidadeMinima: regra.quantidadeMinima ?? null,
     consequencia: regra.consequenciaDoDescumprimento ?? null,
-    abrePrazoParaReenvio: regra.abrePrazoParaReenvio ?? false,
     basesLegais: regra.basesLegais?.length ? regra.basesLegais.map(baseLegalNoEditor) : null,
     criterioDeDistincao: regra.criterioDeDistincao ?? null,
     dataReferencia: regra.dataReferencia ?? null,

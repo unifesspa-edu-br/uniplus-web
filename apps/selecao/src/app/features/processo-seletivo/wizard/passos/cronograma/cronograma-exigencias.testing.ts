@@ -11,7 +11,6 @@ const DOCUMENTO_GERAL_E_OBRIGATORIO = {
   aplicabilidade: 'GERAL',
   obrigatorio: true,
   consequenciaIndeferimento: '',
-  abrePrazoParaReenvio: false,
   prazoDeEmissao: null,
   validade: null,
   formatosPermitidos: { tipo: 'qualquer' } as const,

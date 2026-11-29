@@ -69,7 +69,6 @@ function regraInicialDaExigencia(): RegraDaExigenciaDeDocumento {
     aplicabilidade: APLICABILIDADE_GERAL,
     obrigatorio: true,
     consequenciaIndeferimento: '',
-    abrePrazoParaReenvio: false,
     condicoes: [],
     basesLegais: [baseLegalNova()],
   };
@@ -111,7 +110,6 @@ export function regraDeDocumento(documento: ExigenciaDeDocumento): RegraDeCompro
 const REGRA_SEM_PARAMETROS = {
   quantidadeMinima: null,
   consequencia: null,
-  abrePrazoParaReenvio: false,
   basesLegais: null,
   itens: null,
   criterioDeDistincao: null,

@@ -60,8 +60,6 @@ export interface RegraDaExigenciaDeDocumento {
   readonly aplicabilidade: string;
   readonly obrigatorio: boolean;
   readonly consequenciaIndeferimento: string;
-  /** Se o indeferimento abre prazo para o candidato reenviar o documento. */
-  readonly abrePrazoParaReenvio: boolean;
   readonly condicoes: readonly CondicaoGatilhoConfig[];
   readonly basesLegais: readonly BaseLegalConfig[];
 }
@@ -144,7 +142,6 @@ export interface RegraDeComprovacao {
   readonly documento: ExigenciaDeDocumento | null;
   readonly quantidadeMinima: number | null;
   readonly consequencia: string | null;
-  readonly abrePrazoParaReenvio: boolean;
   readonly basesLegais: readonly BaseLegalConfig[] | null;
   readonly itens: readonly RegraDeComprovacao[] | null;
   readonly criterioDeDistincao: string | null;

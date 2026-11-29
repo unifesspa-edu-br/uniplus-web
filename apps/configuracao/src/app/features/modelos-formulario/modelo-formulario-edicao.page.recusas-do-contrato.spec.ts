@@ -214,20 +214,15 @@ describe('ModeloFormularioEdicaoPage: recusas pelos ponteiros do contrato', () =
     expect(blocosQueMostram(tela, 'condição do documento cita fato')).toEqual([DOCUMENTO_1]);
   });
 
-  it('liga a recusa de obrigatoriedade e a de prazo à caixa de cada uma pelo aria-describedby', async () => {
+  it('liga a recusa de obrigatoriedade à caixa pelo aria-describedby', async () => {
     const tela = await aoRecusarGravacao(
       recusa(
         'documentosExigidos[0].indeferimento.obrigatorio',
         'Informe se o documento é obrigatório.',
       ),
-      recusa('documentosExigidos[0].indeferimento.abrePrazoParaReenvio', 'Informe o prazo.'),
     );
 
     expect(descritoPor(tela, 'obrigatorio')).toEqual(['Informe se o documento é obrigatório.']);
-    expect(descritoPor(tela, 'prazo-reenvio')).toEqual([
-      'Não abre prazo para reenvio.',
-      'Informe o prazo.',
-    ]);
   });
 
   it('não referencia mensagem inexistente quando a caixa não foi recusada', async () => {
@@ -238,7 +233,6 @@ describe('ModeloFormularioEdicaoPage: recusas pelos ponteiros do contrato', () =
     expect(
       tela.querySelector('#cfg-modelo-docs-doc-0-obrigatorio')?.hasAttribute('aria-describedby'),
     ).toBe(false);
-    expect(descritoPor(tela, 'prazo-reenvio')).toEqual(['Não abre prazo para reenvio.']);
   });
 
   it('mostra a recusa de formato da fase junto do documento', async () => {

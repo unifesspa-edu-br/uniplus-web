@@ -15,7 +15,6 @@ function comReferencias(): DocumentoDaConfiguracao {
           faseChave: 'inscricao',
           etapaChave: 'prova',
           obrigatorio: true,
-          abrePrazoParaReenvio: false,
         },
       ],
     },

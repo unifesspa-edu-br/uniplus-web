@@ -9,8 +9,6 @@ export interface ExigenciaDeclarada {
   readonly faseViva: boolean;
   /** Se a exigência alcança ao menos uma modalidade que o quadro de vagas oferta. */
   readonly alcancaModalidade: boolean;
-  /** Se pede reenvio numa fase que não admite complementação. */
-  readonly reenvioSemComplementacao: boolean;
   /**
    * Se a fase responde mais de um formulário e a exigência ainda não diz em qual o candidato
    * apresenta o documento — o servidor a recusa sem ele.
@@ -30,8 +28,8 @@ export interface ExigenciaDeclarada {
 }
 
 /**
- * O que impede a exigência de ser gravada: a fase que a ancora saiu do cronograma, ela não
- * alcança modalidade nenhuma, ou pede reenvio onde a fase não admite complementação.
+ * O que impede a exigência de ser gravada: a fase em que ela foi declarada saiu do cronograma ou
+ * ela não alcança modalidade nenhuma.
  *
  * Mora aqui, e não na superfície da fase, porque é o passo do Cronograma que grava as
  * exigências e é o `validar()` dele que o wizard chama — a superfície da fase é embutida com
@@ -55,7 +53,6 @@ function problemasDasExigenciasNaFase(vivas: readonly ExigenciaDeclarada[]): rea
     ...problemasDoGatilhoIncompleto(vivas),
     ...problemaDeFormularioAusente(vivas),
     ...problemasDeFaseDoGatilho(vivas),
-    ...problemaDeReenvioSemComplementacao(vivas),
   ];
 }
 
@@ -85,16 +82,6 @@ function problemaDeFormularioAusente(vivas: readonly ExigenciaDeclarada[]): read
 function problemasDeFaseDoGatilho(vivas: readonly ExigenciaDeclarada[]): readonly string[] {
   return vivas.flatMap((e) =>
     e.problemasDeFase.map((problema) => `Na condição de "${e.nome}": ${problema}`),
-  );
-}
-
-function problemaDeReenvioSemComplementacao(
-  vivas: readonly ExigenciaDeclarada[],
-): readonly string[] {
-  return problemaDosDocumentos(
-    vivas.filter((e) => e.reenvioSemComplementacao),
-    (nomes) =>
-      `A consequência "abre pendência para reenvio" só vale em fase que admite complementação, e ${nomes} está em fase que não admite. Escolha outra consequência, ou declare o documento em outra fase.`,
   );
 }
 

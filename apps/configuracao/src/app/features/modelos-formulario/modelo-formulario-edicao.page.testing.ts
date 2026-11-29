@@ -185,7 +185,6 @@ export const modelo: ModeloFormularioView = {
           indeferimento: {
             obrigatorio: true,
             consequenciaDoDescumprimento: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
-            abrePrazoParaReenvio: false,
             basesLegais: [
               {
                 referencia: 'Lei 13.146/2015',
@@ -205,7 +204,6 @@ export const modelo: ModeloFormularioView = {
           indeferimento: {
             obrigatorio: false,
             consequenciaDoDescumprimento: null,
-            abrePrazoParaReenvio: true,
             basesLegais: [],
           },
           requisitos: { prazoDeEmissao: null, validade: null },

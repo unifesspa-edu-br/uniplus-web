@@ -11,6 +11,7 @@ import { ModeloFormularioEdicaoPage } from './modelo-formulario-edicao.page';
 import {
   AcoesDaTela,
   consequenciaGravada,
+  type DocumentoDoModelo,
   esperarIndeferimento,
   idDoDocumento,
   laudoComIndeferimento,
@@ -96,25 +97,6 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(tela.querySelector(`#${idDoDocumento(0, 'base-0-ref')}`)).toBe(antes);
   });
 
-  it('oferece o prazo para reenvio só em fase que admite complementação', async () => {
-    const tela = await carregar();
-    expect(tela.querySelector(`#${idDoDocumento(0, 'prazo-reenvio')}`)).not.toBeNull();
-
-    await acoes().escolher(idDoDocumento(0, 'fase'), 'HOMOLOGACAO_INSCRICOES');
-
-    expect(tela.querySelector(`#${idDoDocumento(0, 'prazo-reenvio')}`)).toBeNull();
-  });
-
-  it('desfaz o prazo para reenvio ao trocar para fase que não admite complementação', async () => {
-    await carregar();
-    await acoes().escolher(idDoDocumento(1, 'fase'), 'HOMOLOGACAO_INSCRICOES');
-
-    const { documentosExigidos } = await acoes().gravar();
-
-    expect(documentosExigidos[1]).toMatchObject({ faseCodigo: 'HOMOLOGACAO_INSCRICOES' });
-    esperarIndeferimento(documentosExigidos[1], { abrePrazoParaReenvio: false });
-  });
-
   it('oferece o fato de município que a condição do documento cita', async () => {
     const municipio = [
       [{ fato: 'MUNICIPIO', operador: valorDeTeste(OperadorCodigo.ALGUM_DE), valor: ['1500000'] }],
@@ -138,30 +120,25 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(opcoes).toEqual([SEM_CONSEQUENCIA, ...CONSEQUENCIAS_DO_DESCUMPRIMENTO]);
   });
 
-  it('mostra a consequência e a escolha de prazo que o modelo gravado traz', async () => {
-    const tela = await carregar();
+  it('mostra a consequência que o modelo gravado traz', async () => {
+    await carregar();
 
     expect(acoes().consequenciaMostrada(0)).toBe(`${ELIMINA_DO_PROCESSO}|Eliminação do processo`);
     expect(acoes().consequenciaMostrada(1)).toBe('|Sem consequência definida');
-    const prazos = tela.querySelectorAll<HTMLInputElement>('[id$="-prazo-reenvio"]');
-    expect(Array.from(prazos).map((campo) => campo.checked)).toEqual([false, true]);
   });
 
-  it('grava a consequência escolhida e o prazo para reenvio marcado na chave do contrato', async () => {
+  it('grava a consequência escolhida na chave do contrato', async () => {
     await carregar();
     await acoes().escolher(idDoDocumento(0, 'consequencia'), RETIRA_O_ACRESCIMO);
-    await acoes().marcar(idDoDocumento(0, 'prazo-reenvio'), true);
 
     const { documentosExigidos } = await acoes().gravar();
 
     esperarIndeferimento(documentosExigidos[0], {
       obrigatorio: true,
       consequenciaDoDescumprimento: RETIRA_O_ACRESCIMO,
-      abrePrazoParaReenvio: true,
     });
     expect(documentosExigidos[0].indeferimento).not.toHaveProperty('consequencia');
     expect(acoes().consequenciaMostrada(0)).toBe(`${RETIRA_O_ACRESCIMO}|Retirada do acréscimo`);
-    expect(acoes().campo<HTMLInputElement>(idDoDocumento(0, 'prazo-reenvio')).checked).toBe(true);
   });
 
   it('lê a consequência nula como "Sem consequência definida" e a grava nula', async () => {
@@ -182,26 +159,26 @@ describe('ModeloFormularioEdicaoPage', () => {
     esperarIndeferimento(documentosExigidos[0], { consequenciaDoDescumprimento: null });
   });
 
-  it('declara que o documento novo não abre prazo para reenvio e envia a escolha explícita', async () => {
+  it('não oferece opção de reenvio de documento e grava o indeferimento só com os campos do contrato', async () => {
     const tela = await carregar();
     await acoes().clicar(`${PREFIXO}-acrescentar`);
 
-    expect(acoes().campo<HTMLInputElement>(idDoDocumento(2, 'prazo-reenvio')).checked).toBe(false);
-    expect(tela.textContent).toContain('Não abre prazo para reenvio.');
+    expect(tela.textContent).not.toContain('reenvio');
     const { documentosExigidos } = await acoes().gravar();
 
-    esperarIndeferimento(documentosExigidos[2], {
+    expect((documentosExigidos[2] as DocumentoDoModelo).indeferimento).toEqual({
       obrigatorio: true,
       consequenciaDoDescumprimento: null,
-      abrePrazoParaReenvio: false,
+      basesLegais: [
+        { referencia: '', abrangencia: 'INTERNA_EDITAL', situacao: 'RESOLVIDO', observacao: null },
+      ],
     });
   });
 
-  it('leva ao grupo de documentos a consequência e o prazo para reenvio que ele trazia', async () => {
+  it('leva ao grupo de documentos a consequência que ele trazia', async () => {
     const indeferimento = {
       consequenciaDoDescumprimento: RETIRA_A_MODALIDADE,
       basesLegais: [],
-      abrePrazoParaReenvio: true,
     };
     await carregar(
       modeloComDocumentos([LAUDO], [{ quantidadeMinima: 1, indeferimento, documentos: [LAUDO] }]),

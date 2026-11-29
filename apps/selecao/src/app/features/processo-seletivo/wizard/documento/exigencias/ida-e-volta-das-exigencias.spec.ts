@@ -46,7 +46,6 @@ describe('ida e volta das exigências de documento', () => {
             tipoDocumentoCodigo: 'CONTRACHEQUE',
             faseChave: 'fase_inscricao',
             obrigatorio: true,
-            abrePrazoParaReenvio: false,
           },
         ],
         regrasDeComprovacao: [
@@ -71,7 +70,6 @@ describe('ida e volta das exigências de documento', () => {
           tipoDocumentoCodigo: 'COMPROVANTE_VINCULO',
           faseChave: 'fase_inscricao',
           obrigatorio: true,
-          abrePrazoParaReenvio: false,
         },
       ],
       regrasDeComprovacao: [
@@ -101,7 +99,6 @@ describe('ida e volta das exigências de documento', () => {
           tipoDocumentoCodigo: 'RG',
           faseChave: 'fase_inscricao',
           obrigatorio: true,
-          abrePrazoParaReenvio: false,
         },
       ],
       regrasDeComprovacao: [
@@ -122,7 +119,6 @@ describe('ida e volta das exigências de documento', () => {
       tipoDocumentoCodigo: 'RG',
       faseChave: 'fase_inscricao',
       obrigatorio: true,
-      abrePrazoParaReenvio: false,
     };
     semAlteracao(
       comDocumentosExigidos({
@@ -154,7 +150,6 @@ describe('ida e volta das exigências de documento', () => {
           tipoDocumentoCodigo: 'RG',
           faseChave: 'fase_inscricao',
           obrigatorio: true,
-          abrePrazoParaReenvio: false,
         },
       ],
       regrasDeComprovacao: [
@@ -188,7 +183,6 @@ describe('ida e volta das exigências de documento', () => {
       tipoDocumentoCodigo: 'RG',
       faseChave: 'fase_inscricao',
       obrigatorio: true,
-      abrePrazoParaReenvio: false,
     };
     semAlteracao(
       comDocumentosExigidos({
@@ -227,7 +221,7 @@ describe('ida e volta das exigências de documento', () => {
   });
 
   it('lê "vale em todas as fases" quando a mesma exigência está em cada fase', () => {
-    const exigencia = { tipoDocumentoCodigo: 'RG', obrigatorio: true, abrePrazoParaReenvio: false };
+    const exigencia = { tipoDocumentoCodigo: 'RG', obrigatorio: true };
     const documento = comDocumentosExigidos({
       exigencias: [
         { ...exigencia, chave: 'exigencia_rg', faseChave: 'fase_inscricao' },
@@ -245,7 +239,7 @@ describe('ida e volta das exigências de documento', () => {
 });
 
 describe('impedimentos da leitura das exigências', () => {
-  const exigencia = { tipoDocumentoCodigo: 'RG', obrigatorio: true, abrePrazoParaReenvio: false };
+  const exigencia = { tipoDocumentoCodigo: 'RG', obrigatorio: true };
 
   it('aponta, pela posição no documento, a fase que o cronograma não tem', () => {
     const documento = comDocumentosExigidos({

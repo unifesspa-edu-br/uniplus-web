@@ -77,11 +77,6 @@ export interface AtributosCongeladosDaFase {
   readonly origemData: string;
   readonly agrupaEtapas: boolean;
   readonly coletaInscricao: boolean;
-  /**
-   * Se a fase admite reenvio de documento depois da análise. É cópia da fase canônica, mas a tela
-   * a lê: "abre pendência para reenvio" só vale em fase que permite complementação.
-   */
-  readonly permiteComplementacao: boolean;
   /** Se é nela que o candidato pede isenção da taxa. */
   readonly coletaSolicitacaoIsencao: boolean;
 }

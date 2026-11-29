@@ -43,7 +43,6 @@ export const CONGELADOS_DA_INSCRICAO: AtributosCongeladosDaFase = {
   origemData: 'NO_EDITAL',
   agrupaEtapas: false,
   coletaInscricao: true,
-  permiteComplementacao: false,
   coletaSolicitacaoIsencao: false,
 };
 

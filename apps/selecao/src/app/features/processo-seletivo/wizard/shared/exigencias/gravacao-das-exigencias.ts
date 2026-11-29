@@ -176,7 +176,7 @@ function distincaoParaEnvio(regra: RegraDeComprovacao) {
 function indeferimentoDoGrupoParaEnvio(
   regra: RegraDeComprovacao,
 ): RegraDeComprovacaoInformada['indeferimento'] {
-  if (regra.consequencia === null && regra.basesLegais === null && !regra.abrePrazoParaReenvio) {
+  if (regra.consequencia === null && regra.basesLegais === null) {
     return null;
   }
   return {
@@ -185,7 +185,6 @@ function indeferimentoDoGrupoParaEnvio(
       regra.consequencia,
     ),
     basesLegais: regra.basesLegais === null ? null : regra.basesLegais.map(baseParaEnvio),
-    abrePrazoParaReenvio: regra.abrePrazoParaReenvio,
   };
 }
 
@@ -238,7 +237,6 @@ function indeferimentoDoDocumentoParaEnvio(
       documento.consequenciaIndeferimento || null,
     ),
     basesLegais: basesLegaisParaEnvio(documento.basesLegais).map(baseParaEnvio),
-    abrePrazoParaReenvio: documento.abrePrazoParaReenvio,
   };
 }
 

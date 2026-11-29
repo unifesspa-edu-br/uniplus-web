@@ -181,7 +181,6 @@ export function congeladosDaFase(
     origemData: 'NO_EDITAL',
     agrupaEtapas: false,
     coletaInscricao: false,
-    permiteComplementacao: false,
     coletaSolicitacaoIsencao: false,
     ...parcial,
   };

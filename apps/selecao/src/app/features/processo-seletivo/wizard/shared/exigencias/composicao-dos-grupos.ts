@@ -33,7 +33,6 @@ const DADOS_INICIAIS_DO_GRUPO = {
   documento: null,
   quantidadeMinima: 1,
   consequencia: null,
-  abrePrazoParaReenvio: false,
   basesLegais: null,
   criterioDeDistincao: null,
   dataReferencia: null,
@@ -99,9 +98,7 @@ function agruparDocumentos(
 export function editarGrupo(
   exigencias: ExigenciasDoRascunho,
   identificador: string,
-  alteracao: Partial<
-    Pick<RegraDeComprovacao, 'consequencia' | 'basesLegais' | 'abrePrazoParaReenvio'>
-  >,
+  alteracao: Partial<Pick<RegraDeComprovacao, 'consequencia' | 'basesLegais'>>,
 ): ExigenciasDoRascunho {
   return {
     ...exigencias,

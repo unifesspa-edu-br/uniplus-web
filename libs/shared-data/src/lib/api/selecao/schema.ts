@@ -4488,11 +4488,6 @@ export interface components {
              */
             readonly obrigatorio: boolean;
             /**
-             * Prazo para reenvio
-             * @description Indica se será aberto prazo para reenvio. É obrigatório informar: ausente, o documento é recusado, e não vale falso.
-             */
-            readonly abrePrazoParaReenvio: boolean;
-            /**
              * Consequência do descumprimento
              * @description O que acontece quando o documento não é cumprido.
              */
@@ -5446,11 +5441,6 @@ export interface components {
              */
             readonly quantidadeMinima?: number;
             /**
-             * Prazo para reenvio
-             * @description Indica se o indeferimento abre prazo para reenvio dos documentos. O grupo de itens declara a escolha; a regra de documento a deixa ausente, pois o reenvio é da exigência do documento.
-             */
-            readonly abrePrazoParaReenvio?: boolean;
-            /**
              * Consequência
              * @description Consequência quando a regra não é cumprida.
              */
@@ -6367,27 +6357,20 @@ export interface components {
             readonly obrigatorio: boolean;
             readonly consequenciaDoDescumprimento: null | components["schemas"]["ConsequenciaDoDescumprimento"];
             readonly basesLegais: readonly components["schemas"]["BaseLegalDto"][];
-            /** @default false */
-            readonly abrePrazoParaReenvio: boolean;
         };
         readonly IndeferimentoDoDocumentoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly obrigatorio: boolean;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly abrePrazoParaReenvio: boolean;
             readonly consequenciaDoDescumprimento?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
             readonly basesLegais?: null | readonly components["schemas"]["BaseLegalInput"][];
         };
         readonly IndeferimentoDoGrupoDto: {
             readonly consequenciaDoDescumprimento: null | components["schemas"]["ConsequenciaDoDescumprimento"];
             readonly basesLegais: readonly components["schemas"]["BaseLegalDto"][];
-            /** @default false */
-            readonly abrePrazoParaReenvio: boolean;
         };
         readonly IndeferimentoDoGrupoInput: {
             readonly consequenciaDoDescumprimento?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
             readonly basesLegais?: null | readonly components["schemas"]["BaseLegalInput"][];
-            readonly abrePrazoParaReenvio?: null | boolean;
         };
         readonly IndicadorDoProcessoDto: {
             readonly codigo: components["schemas"]["CodigoIndicadorDoProcessoCodigo"];
