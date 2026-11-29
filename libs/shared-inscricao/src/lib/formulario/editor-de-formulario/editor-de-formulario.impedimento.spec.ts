@@ -31,6 +31,35 @@ describe('EditorDeFormularioComponent: impedimento', () => {
     expect(ligado?.regras.obrigatoriedade.tipo).toBe('SEMPRE');
     expect(ligado?.regras.impedimento?.quando?.[0]?.[0]?.fato).toBe('A');
   });
+
+  it('impedimento sem mensagem e sem citar o próprio campo avisa com role="alert" e aria-invalid', () => {
+    const recusado: ConteudoDoFormulario = {
+      ...conteudo,
+      itens: [
+        item('A', 0, {
+          regras: {
+            impedimento: {
+              quando: [[{ fato: 'B', operador: 'IGUAL', valor: true }]],
+              mensagem: '',
+            },
+          },
+        }),
+      ],
+    };
+    cenario.entrada('conteudo', recusado);
+    cenario.detectar();
+
+    const bloco = cenario.tela.querySelector('[aria-label="Condição do impedimento"]');
+    const nota = bloco?.querySelector('[id$="-impedimento-condicao-nota"]');
+    expect(bloco?.getAttribute('aria-invalid')).toBe('true');
+    expect(nota?.getAttribute('role')).toBe('alert');
+    expect(bloco?.getAttribute('aria-describedby')).toBe(nota?.id);
+    const mensagem = cenario.tela.querySelector('textarea[aria-invalid="true"]');
+    const avisoDaMensagem = cenario.tela.querySelector(
+      `#${mensagem?.getAttribute('aria-describedby')}`,
+    );
+    expect(avisoDaMensagem?.getAttribute('role')).toBe('alert');
+  });
 });
 
 describe('EditorDeFormularioComponent: impedimento com a busca de municípios', () => {

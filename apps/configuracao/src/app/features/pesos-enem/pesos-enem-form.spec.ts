@@ -57,7 +57,7 @@ describe('formulário de pesos do ENEM', () => {
     expect(Object.keys(comando.areas?.[0] ?? {}).sort()).toEqual(['codigo', 'corte', 'peso']);
   });
 
-  it('texto em branco viaja como nulo e o comando de atualização leva o id da linha', () => {
+  it('texto obrigatório em branco viaja vazio, nunca nulo, e o comando de atualização leva o id da linha', () => {
     const editado = criarGrupoDeEdicao(
       linha({ id: 'l1', resolucao: 'R', grupoCurso: grupo('TECNOLOGICA'), baseLegal: '   ' }),
       AREAS,
@@ -66,11 +66,11 @@ describe('formulário de pesos do ENEM', () => {
     const comando = comandoDeAtualizacao(editado.getRawValue());
 
     expect(comando.id).toBe('l1');
-    expect(comando.baseLegal).toBeNull();
+    expect(comando.baseLegal).toBe('');
     expect(
       comandoDeCriacao(criarGrupoDeCriacao(grupo('TECNOLOGICA'), AREAS).getRawValue(), '  ')
         .resolucao,
-    ).toBeNull();
+    ).toBe('');
   });
 
   describe('tamanho máximo de cada campo de texto', () => {

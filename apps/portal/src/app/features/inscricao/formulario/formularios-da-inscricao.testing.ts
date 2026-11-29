@@ -9,6 +9,7 @@ import {
 import {
   FORMULARIO_DE_INSCRICAO_MOCK,
   campoColetado,
+  comoEnum,
   item,
 } from './inscricao-do-candidato.testing';
 import { type AjustesDaInscricao, RESPONDIDA } from './inscricao-do-candidato.page.testing';
@@ -31,7 +32,7 @@ export const FORMULARIO_ACADEMICO: FormularioApresentadoDoProcessoDto = {
         codigo: 'ESCOLARIDADE',
         codigoNasRegras: ESCOLARIDADE,
         ordem: 0,
-        tipo: TipoPaginaFormularioCodigo.SECAO,
+        tipo: comoEnum(TipoPaginaFormularioCodigo.SECAO),
         bloco: null,
         apresentacao: { titulo: 'Escolaridade', descricao: null, aviso: null },
       },
@@ -39,8 +40,8 @@ export const FORMULARIO_ACADEMICO: FormularioApresentadoDoProcessoDto = {
         codigo: 'REVISAO',
         codigoNasRegras: null,
         ordem: 1,
-        tipo: TipoPaginaFormularioCodigo.BLOCO,
-        bloco: BlocoSistemaCodigo.REVISAO_E_ACEITE,
+        tipo: comoEnum(TipoPaginaFormularioCodigo.BLOCO),
+        bloco: comoEnum(BlocoSistemaCodigo.REVISAO_E_ACEITE),
         apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
       },
     ],

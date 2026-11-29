@@ -6,7 +6,6 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import type { CriarCalendarioDiasUteisCommand } from '@uniplus/shared-data/configuracao';
-import { nullIfBlank } from '../../shared/formulario';
 import { type DiaNaoUtilFormGroup, textoNormalizado } from './calendario-dias-uteis.util';
 import { comandoDoDiaNaoUtil, type GrupoDoDia } from './dia-nao-util-form';
 
@@ -62,9 +61,12 @@ export function criarFormularioDeCalendario(): FormGroup<CalendarioForm> {
 
 export function comandoDeCriacaoDoCalendario(
   form: FormGroup<CalendarioForm>,
-): CriarCalendarioDiasUteisCommand {
+): CriarCalendarioDiasUteisCommand | null {
+  const diasNaoUteis = form.controls.diasNaoUteis.controls.map(comandoDoDiaNaoUtil);
+  const completos = diasNaoUteis.filter((dia) => dia !== null);
+  if (completos.length !== diasNaoUteis.length) return null;
   return {
-    versaoDoCalendario: nullIfBlank(form.controls.versaoDoCalendario.value),
-    diasNaoUteis: form.controls.diasNaoUteis.controls.map(comandoDoDiaNaoUtil),
+    versaoDoCalendario: form.controls.versaoDoCalendario.value.trim(),
+    diasNaoUteis: completos,
   };
 }

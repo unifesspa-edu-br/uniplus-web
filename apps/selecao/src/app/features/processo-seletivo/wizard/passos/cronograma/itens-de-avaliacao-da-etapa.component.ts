@@ -107,6 +107,32 @@ export class ItensDeAvaliacaoDaEtapaComponent {
     );
   }
 
+  /** O que falta no rótulo do item, dito no campo: o pedido o exige preenchido. */
+  faltaDoRotuloDoItem(item: ItemDeAvaliacaoDaEtapa, indice: number): string | null {
+    return item.rotulo.trim() === '' ? `Informe o rótulo do item ${indice + 1}.` : null;
+  }
+
+  faltaDoRotuloDoNivel(nivel: NivelDeAtendimentoDaEtapa, indice: number): string | null {
+    return nivel.rotulo.trim() === '' ? `Informe o rótulo do nível ${indice + 1}.` : null;
+  }
+
+  rotuloInvalido(recusas: readonly RecusaOrdenada[], falta: string | null): 'true' | null {
+    return haRecusaAtiva(recusas) || falta !== null ? 'true' : null;
+  }
+
+  /** Os elementos que explicam o campo: a falta local e a recusa do servidor, quando há. */
+  descritoPor(
+    idDoCampo: string,
+    recusas: readonly RecusaOrdenada[],
+    falta: string | null,
+  ): string | null {
+    const ids = [
+      ...(falta === null ? [] : [`${idDoCampo}-falta`]),
+      ...(recusas.length > 0 ? [`${idDoCampo}-erro`] : []),
+    ];
+    return ids.length === 0 ? null : ids.join(' ');
+  }
+
   /** O nome do item para quem não o vê: o rótulo, ou a posição enquanto ele não tem rótulo. */
   nomeDoItem(item: ItemDeAvaliacaoDaEtapa, indice: number): string {
     const rotulo = item.rotulo.trim();

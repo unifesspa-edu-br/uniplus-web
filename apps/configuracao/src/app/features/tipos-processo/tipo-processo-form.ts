@@ -10,6 +10,7 @@ import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export const LIMITE_DO_CODIGO_DO_TIPO_DE_PROCESSO = 80;
@@ -46,7 +47,7 @@ export function criarFormularioDeTipoProcesso(): FormGroup<TipoProcessoForm> {
     codigo: controleDoCodigo(),
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(NOME_TAMANHO_MAXIMO)],
+      validators: [obrigatorioNaoEmBranco, Validators.maxLength(NOME_TAMANHO_MAXIMO)],
     }),
     descricao: new FormControl('', {
       nonNullable: true,

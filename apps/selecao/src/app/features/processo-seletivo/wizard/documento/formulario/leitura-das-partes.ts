@@ -14,10 +14,11 @@ type Item = NonNullable<Formulario['itens']>[number];
 type Grupo = NonNullable<Formulario['grupos']>[number];
 type Pagina = NonNullable<Formulario['paginas']>[number];
 
-export function lerPagina(pagina: Pagina): PaginaDoFormulario {
+/** A página na tela; a ordem é a posição dela na lista do documento, que não a numera. */
+export function lerPagina(pagina: Pagina, ordem: number): PaginaDoFormulario {
   return {
     codigo: pagina.codigo,
-    ordem: pagina.ordem ?? 0,
+    ordem,
     tipo: pagina.tipo,
     bloco: pagina.bloco ?? null,
     apresentacao: {

@@ -72,6 +72,8 @@ export const aviso: AtoDoProcessoDto = {
   atoCorrigidoId: null,
   motivoDaCorrecao: null,
   politicaDeDivulgacaoConfirmada: false,
+  cicloDoItem: null,
+  publicacaoSubstituidaId: null,
   documentoPrincipal: {
     documentoAPublicarId: DOCUMENTO_PRINCIPAL,
     nomeArquivo: 'aviso.pdf',
@@ -90,6 +92,8 @@ const ITEM_PADRAO: Omit<ProdutoPrevistoDto, 'id'> = {
     rotulo: 'Preliminar',
   },
   situacao: { codigo: SituacaoDoProdutoPrevistoCodigo.ABERTO, rotulo: 'Aberto' },
+  ciclo: 1,
+  publicacoesAnteriores: [],
   ato: null,
   correcoes: [],
   podePublicar: true,

@@ -8,7 +8,7 @@ import {
   PesoAreaEnemDto,
   type GrupoAreaEnemDto,
 } from '@uniplus/shared-data/configuracao';
-import { nullIfBlank } from '../../shared/formulario';
+import { obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { maximoDeCasasDecimais } from './pesos-enem-campo-numerico';
 import { CASAS_CORTE, CASAS_PESO, CORTE_MAXIMO, PESO_MAXIMO } from './pesos-enem-limites';
 
@@ -47,7 +47,7 @@ export interface PesoEdicaoGrupoForm {
 export type FormularioDeEdicao = FormArray<FormGroup<PesoEdicaoGrupoForm>>;
 
 const validadoresDaResolucao = [
-  Validators.required,
+  obrigatorioNaoEmBranco,
   Validators.minLength(1),
   Validators.maxLength(RESOLUCAO_TAMANHO_MAXIMO),
 ];
@@ -66,7 +66,7 @@ const validadoresDoCorte = [
 ];
 
 const validadoresDaBaseLegal = [
-  Validators.required,
+  obrigatorioNaoEmBranco,
   Validators.minLength(1),
   Validators.maxLength(BASE_LEGAL_TAMANHO_MAXIMO),
 ];
@@ -104,7 +104,7 @@ export function criarGrupoDeCriacao(
 }
 
 function criarAreaDaEdicao(linha: PesoAreaEnemDto, area: AreaPesoAreaEnemDto): FormGroup<AreaForm> {
-  const valor = linha.areas.find((existente) => existente.codigo?.trim() === area.codigo);
+  const valor = linha.areas.find((existente) => existente.codigo === area.codigo);
   return criarAreaForm(area.codigo, valor === undefined ? 0 : valor.peso, valor?.corte ?? null);
 }
 
@@ -140,10 +140,10 @@ export function comandoDeCriacao(
   resolucao: string,
 ): CriarPesoAreaEnemCommand {
   return {
-    resolucao: nullIfBlank(resolucao),
+    resolucao: resolucao.trim(),
     grupoCurso: valores.grupoCurso.codigo as CriarPesoAreaEnemCommandGrupoCurso,
     areas: areasDoPayload(valores.areas),
-    baseLegal: nullIfBlank(valores.baseLegal),
+    baseLegal: valores.baseLegal.trim(),
   };
 }
 
@@ -153,6 +153,6 @@ export function comandoDeAtualizacao(
   return {
     id: valores.id,
     areas: areasDoPayload(valores.areas),
-    baseLegal: nullIfBlank(valores.baseLegal),
+    baseLegal: valores.baseLegal.trim(),
   };
 }

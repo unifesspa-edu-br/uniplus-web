@@ -183,7 +183,7 @@ describe('FasePassoComponent', () => {
         faseIdPorCodigo: new Map([['AVALIACAO', ID_AVALIACAO]]),
         modalidadesOfertadas: [],
         etapaIdPorChave: new Map<string, string>(),
-        formulariosPorFase: new Map(),
+        formulariosPorFase: new Map([['AVALIACAO', ['AVALIACAO']]]),
       }).regras;
 
       expect(regrasDeComprovacao[0].documento?.requisitos?.formatosPermitidos).toEqual([

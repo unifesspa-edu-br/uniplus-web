@@ -246,5 +246,104 @@ describe('CronogramaPassoComponent: itens de avaliação e escala', () => {
       expect(bloco('cr-etapa-0-item-0-pontuacao-erro')).toContain('conferida de novo');
       expect(campo?.getAttribute('aria-invalid')).not.toBe('true');
     });
+
+    it('mostra, cada uma sob o seu campo, as recusas do rótulo do item e do rótulo do nível somadas', async () => {
+      store.processoSeletivoId.set(PROCESSO_ID);
+      etapaComNota();
+      clicar('input[name="cr-etapa-forma-0"][value="HUMANA"]');
+      clicar('#cr-etapa-0-item-acrescentar');
+      digitar('#cr-etapa-0-item-0-rotulo', 'Clareza');
+      digitar('#cr-etapa-0-item-0-pontuacao', '10');
+      clicar('#cr-etapa-0-nivel-acrescentar + button');
+      const obrigatorio = 'uniplus.validacao.obrigatorio';
+
+      await recusarEtapas([
+        {
+          field: 'etapas[0].itensDeAvaliacao[0].rotulo',
+          code: obrigatorio,
+          message: 'O rótulo do item é obrigatório.',
+        },
+        {
+          field: 'etapas[0].escalaDeAtendimento[1].rotulo',
+          code: obrigatorio,
+          message: 'O rótulo do nível é obrigatório.',
+        },
+      ]);
+
+      const doItem = nativo.querySelector('#cr-etapa-0-item-0-rotulo');
+      const doNivel = nativo.querySelector('#cr-etapa-0-nivel-1-rotulo');
+      expect(bloco('cr-etapa-0-item-0-rotulo-erro')).toContain('O rótulo do item é obrigatório.');
+      expect(bloco('cr-etapa-0-nivel-1-rotulo-erro')).toContain('O rótulo do nível é obrigatório.');
+      expect(doItem?.getAttribute('aria-invalid')).toBe('true');
+      expect(doItem?.getAttribute('aria-describedby')).toBe('cr-etapa-0-item-0-rotulo-erro');
+      expect(doNivel?.getAttribute('aria-invalid')).toBe('true');
+      expect(doNivel?.getAttribute('aria-describedby')).toBe('cr-etapa-0-nivel-1-rotulo-erro');
+      expect(bloco('cr-etapa-0-nivel-0-rotulo-erro')).toBeNull();
+    });
+
+    it('diz no campo do rótulo em branco do item e do nível o que falta, sem esperar o servidor', () => {
+      etapaComNota();
+      clicar('input[name="cr-etapa-forma-0"][value="HUMANA"]');
+      clicar('#cr-etapa-0-item-acrescentar');
+      clicar('#cr-etapa-0-nivel-acrescentar');
+
+      const doItem = nativo.querySelector('#cr-etapa-0-item-0-rotulo');
+      const doNivel = nativo.querySelector('#cr-etapa-0-nivel-0-rotulo');
+      const faltaDoItem = nativo.querySelector('#cr-etapa-0-item-0-rotulo-falta');
+      expect(faltaDoItem?.textContent).toContain('Informe o rótulo do item 1.');
+      expect(faltaDoItem?.getAttribute('role')).toBe('alert');
+      expect(doItem?.getAttribute('aria-invalid')).toBe('true');
+      expect(doItem?.getAttribute('aria-describedby')).toBe('cr-etapa-0-item-0-rotulo-falta');
+      expect(nativo.querySelector('#cr-etapa-0-nivel-0-rotulo-falta')?.textContent).toContain(
+        'Informe o rótulo do nível 1.',
+      );
+      expect(doNivel?.getAttribute('aria-invalid')).toBe('true');
+      expect(doNivel?.getAttribute('aria-describedby')).toBe('cr-etapa-0-nivel-0-rotulo-falta');
+
+      digitar('#cr-etapa-0-item-0-rotulo', 'Clareza');
+      expect(nativo.querySelector('#cr-etapa-0-item-0-rotulo-falta')).toBeNull();
+      expect(
+        nativo.querySelector('#cr-etapa-0-item-0-rotulo')?.getAttribute('aria-invalid'),
+      ).toBeNull();
+    });
+
+    it('diz a falta atual do rótulo apagado depois da recusa, que segue à vista a conferir', async () => {
+      store.processoSeletivoId.set(PROCESSO_ID);
+      etapaComNota();
+      clicar('input[name="cr-etapa-forma-0"][value="HUMANA"]');
+      clicar('#cr-etapa-0-item-acrescentar');
+      digitar('#cr-etapa-0-item-0-rotulo', 'Clareza');
+      digitar('#cr-etapa-0-item-0-pontuacao', '10');
+      clicar('#cr-etapa-0-nivel-acrescentar + button');
+      await recusarEtapas([
+        {
+          field: 'etapas[0].itensDeAvaliacao[0].rotulo',
+          code: 'uniplus.validacao.obrigatorio',
+          message: 'O rótulo do item é obrigatório.',
+        },
+        {
+          field: 'etapas[0].escalaDeAtendimento[1].rotulo',
+          code: 'uniplus.validacao.obrigatorio',
+          message: 'O rótulo do nível é obrigatório.',
+        },
+      ]);
+      expect(nativo.querySelector('#cr-etapa-0-item-0-rotulo-falta')).toBeNull();
+
+      digitar('#cr-etapa-0-item-0-rotulo', '');
+      digitar('#cr-etapa-0-nivel-1-rotulo', '');
+
+      expect(bloco('cr-etapa-0-item-0-rotulo-erro')).toContain('conferida de novo');
+      expect(nativo.querySelector('#cr-etapa-0-item-0-rotulo-falta')?.textContent).toContain(
+        'Informe o rótulo do item 1.',
+      );
+      expect(nativo.querySelector('#cr-etapa-0-nivel-1-rotulo-falta')?.textContent).toContain(
+        'Informe o rótulo do nível 2.',
+      );
+      const doItem = nativo.querySelector('#cr-etapa-0-item-0-rotulo');
+      expect(doItem?.getAttribute('aria-invalid')).toBe('true');
+      expect(doItem?.getAttribute('aria-describedby')).toBe(
+        'cr-etapa-0-item-0-rotulo-falta cr-etapa-0-item-0-rotulo-erro',
+      );
+    });
   });
 });

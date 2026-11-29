@@ -1,3 +1,12 @@
+import type { FormularioApresentado } from '@uniplus/shared-data/configuracao';
+import type { JsonDaApi } from '@uniplus/shared-e2e';
+
+type Formulario = JsonDaApi<FormularioApresentado>;
+type Pagina = Formulario['paginas'][number];
+type Campo = Formulario['coleta']['itens'][number];
+type Grupo = Formulario['coleta']['grupos'][number];
+type TipoDeCampo = Campo['apresentacao']['tipoDeCampo'];
+
 const SEMPRE = { tipo: 'SEMPRE', predicado: null };
 
 const CONDICAO_DA_ALDEIA = { fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' };
@@ -6,49 +15,74 @@ const OCORRENCIAS_DA_COMPOSICAO = { minimo: 1, maximo: 3, incluiCandidato: false
 
 type Condicao = Record<string, unknown>;
 
-function apresentacaoDoCampo(rotulo: string, tipoDeCampo: string, ajuda: string | null = null) {
+const TIPOS_DE_CAMPO = {
+  ESCOLHA_UNICA: { codigo: 'ESCOLHA_UNICA', rotulo: 'Escolha única' },
+  TEXTO: { codigo: 'TEXTO', rotulo: 'Texto' },
+  NUMERO: { codigo: 'NUMERO', rotulo: 'Número' },
+} as const satisfies Record<string, TipoDeCampo>;
+
+const PAGINA_DO_TIPO_SECAO: Pagina['tipo'] = { codigo: 'SECAO', rotulo: 'Seção' };
+
+function apresentacaoDoCampo(
+  rotulo: string,
+  tipoDeCampo: TipoDeCampo,
+  ajuda: string | null = null,
+): Campo['apresentacao'] {
   return { rotulo, tipoDeCampo, ajuda, pedirConfirmacao: false };
 }
 
-function secao(codigo: string, ordem: number, titulo: string, descricao: string | null) {
+function secao(codigo: string, ordem: number, titulo: string, descricao: string | null): Pagina {
   return {
     codigo,
     codigoNasRegras: codigo,
     ordem,
-    tipo: 'SECAO',
+    tipo: PAGINA_DO_TIPO_SECAO,
     bloco: null,
     apresentacao: { titulo, descricao, aviso: null },
   };
 }
 
-const ITENS_DA_COLETA = [
+const ITENS_DA_COLETA: readonly Campo[] = [
   {
     fatoCodigo: 'TIPO_ENDERECO',
     ordem: 0,
-    apresentacao: apresentacaoDoCampo('Tipo de endereço', 'ESCOLHA_UNICA'),
+    paginaCodigo: 'ENDERECO',
+    apresentacao: apresentacaoDoCampo('Tipo de endereço', TIPOS_DE_CAMPO.ESCOLHA_UNICA),
     valoresSelecionaveis: [
       { codigo: 'URBANO', descricao: 'Urbano', ordem: 0 },
       { codigo: 'ALDEIA', descricao: 'Aldeia indígena', ordem: 1 },
     ],
+    formato: null,
   },
   {
     fatoCodigo: 'NOME_ALDEIA',
     ordem: 1,
-    apresentacao: apresentacaoDoCampo('Nome da aldeia', 'TEXTO', 'Como a comunidade é conhecida.'),
+    paginaCodigo: 'ENDERECO',
+    apresentacao: apresentacaoDoCampo(
+      'Nome da aldeia',
+      TIPOS_DE_CAMPO.TEXTO,
+      'Como a comunidade é conhecida.',
+    ),
+    formato: null,
+    valoresSelecionaveis: null,
   },
 ];
 
-const GRUPOS_DA_COLETA = [
+const GRUPOS_DA_COLETA: readonly Grupo[] = [
   {
     codigo: 'COMPOSICAO',
     ordem: 0,
+    paginaCodigo: 'FAMILIA',
     rotulo: 'Integrante',
     ocorrencias: OCORRENCIAS_DA_COMPOSICAO,
     subitens: [
       {
         fatoCodigo: 'RENDA',
         ordem: 0,
-        apresentacao: apresentacaoDoCampo('Renda mensal', 'NUMERO'),
+        paginaCodigo: 'FAMILIA',
+        apresentacao: apresentacaoDoCampo('Renda mensal', TIPOS_DE_CAMPO.NUMERO),
+        formato: null,
+        valoresSelecionaveis: null,
       },
     ],
   },
@@ -89,7 +123,7 @@ const PAGINA_DA_FAMILIA = {
   grupos: [GRUPO_DA_COMPOSICAO],
 };
 
-const SECOES = [
+const SECOES: readonly Pagina[] = [
   secao('ENDERECO', 0, 'Endereço', 'Onde você mora.'),
   secao('FAMILIA', 1, 'Composição familiar', null),
 ];

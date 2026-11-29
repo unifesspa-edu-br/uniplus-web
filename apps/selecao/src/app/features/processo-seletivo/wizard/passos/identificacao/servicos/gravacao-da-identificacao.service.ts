@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
+import { valorExigido } from '../../../shared/valor-exigido';
 import { type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
@@ -243,15 +244,16 @@ export class GravacaoDaIdentificacao {
 
   private comandoDeCriacao(identificador: string) {
     const identificacao = this.store.draft().identificacao;
+    const localidade = valorExigido(identificacao.localidade, 'o município que rege os prazos');
     return {
       nome: identificacao.nome.trim(),
       identificadorLegivel: identificador,
       tipoProcessoOrigemId: this.store.draft().tipoProcesso.selected,
       origemCandidatos: identificacao.origemCandidatos as OrigemCandidatosCodigo,
       unidadeAdministradoraOrigemId: identificacao.unidadeAdministradoraId,
-      localidadeCodigoIbge: identificacao.localidade?.codigoIbge ?? null,
-      localidadeNome: identificacao.localidade?.nome ?? null,
-      localidadeUf: identificacao.localidade?.uf ?? null,
+      localidadeCodigoIbge: localidade.codigoIbge,
+      localidadeNome: localidade.nome,
+      localidadeUf: localidade.uf,
     };
   }
 

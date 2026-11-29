@@ -249,11 +249,12 @@ describe('EdicaoDosPerfis', () => {
         expect.objectContaining({
           permissoes: [APROVAR, ESCREVER, LEITE].sort(),
           protocolo: 'P-2',
-          motivoDaRemocao: null,
-          categoriaDaRemocao: null,
         }),
         expect.anything(),
       );
+      const corpo = versoes.propor.mock.calls[0]?.[1];
+      expect(corpo).not.toHaveProperty('motivoDaRemocao');
+      expect(corpo).not.toHaveProperty('categoriaDaRemocao');
       expect(notificacoes.success).toHaveBeenCalledWith('Versão proposta');
     });
 

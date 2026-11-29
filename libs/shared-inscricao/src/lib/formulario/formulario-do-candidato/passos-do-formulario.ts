@@ -160,11 +160,11 @@ function passoDaSecao(secao: PaginaApresentada, conteudo: ConteudoVisivel): Pass
     titulo: secao.apresentacao.titulo,
     descricao: secao.apresentacao.descricao,
     aviso: secao.apresentacao.aviso,
-    bloco: secao.tipo === 'BLOCO' ? (secao.bloco ?? null) : null,
+    bloco: secao.tipo.codigo === 'BLOCO' ? (secao.bloco?.codigo ?? null) : null,
     paginasNasRegras: paginas,
     campos: naPagina(conteudo.campos, paginas),
     grupos: naPagina(conteudo.grupos, paginas),
-    termos: secao.bloco === BLOCO_REVISAO_E_ACEITE ? conteudo.termos : [],
+    termos: secao.bloco?.codigo === BLOCO_REVISAO_E_ACEITE ? conteudo.termos : [],
   };
 }
 

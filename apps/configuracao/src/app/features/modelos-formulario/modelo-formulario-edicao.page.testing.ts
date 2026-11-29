@@ -1,10 +1,4 @@
-import {
-  ClassificacaoDeProtecaoCodigo,
-  ConsequenciaDoDescumprimentoCodigo,
-  EscopoFatoCodigo,
-  HipoteseLegalTratamentoCodigo,
-} from '@uniplus/shared-data/configuracao';
-import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
+import { ConsequenciaDoDescumprimentoCodigo } from '@uniplus/shared-data/configuracao';
 import { TIPOS_DE_CAMPO_SIMULADOS } from '@uniplus/shared-testing';
 import { TipoRestricaoValorCodigo } from '@uniplus/shared-data/configuracao';
 import {
@@ -12,9 +6,6 @@ import {
   DECLARACAO_DE_INSCRICAO,
   FASES,
   TIPOS_DE_DOCUMENTO,
-  DADO_SIM_OU_NAO,
-  ORIGEM_DECLARADA,
-  VALOR_UNICO,
 } from './vocabulario-do-modelo.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -29,7 +20,6 @@ import {
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
   TipoDeCampoCodigo,
-  type FatoCandidatoView,
   type FatoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
@@ -37,8 +27,10 @@ import { GEO_BASE_PATH } from '@uniplus/shared-data/geo';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { REQUISITOS_DO_LAUDO } from './requisitos-do-modelo.testing';
 import { ModeloFormularioEdicaoPage } from './modelo-formulario-edicao.page';
+import { fato } from './fato-do-catalogo.testing';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
-export { FASES };
+export { FASES, fato };
 export const BASE = 'http://localhost:5000';
 export const ID = '01960000-0000-7000-0000-0000000000a1';
 export const MODELO = `${BASE}/api/configuracao/admin/modelos-formulario/${ID}`;
@@ -48,42 +40,10 @@ export const PROBLEMA = {
   headers: { 'content-type': 'application/problem+json' },
 };
 
-const FATO_BASE: Omit<FatoCandidatoView, 'id' | 'codigo' | 'nome' | 'binding'> = {
-  descricao: 'Dado do candidato.',
-  dominio: DADO_SIM_OU_NAO,
-  origem: ORIGEM_DECLARADA,
-  cardinalidade: VALOR_UNICO,
-  valoresDominio: null,
-  pontoResolucao: 'INSCRICAO',
-  valoresDominioDeclarados: null,
-  fonteValores: null,
-  ativo: true,
-  escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
-  classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.INTERNO, 'Interno'),
-  hipoteseLegal: codigoComRotulo(
-    HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
-    'Execução de políticas públicas',
-  ),
-  finalidadeTratamento: 'Aplicar a regra do certame.',
-  protecaoAprovada: true,
+export const SEMPRE_OBRIGATORIO = {
+  tipo: valorDeTeste(TipoObrigatoriedadeCodigo.SEMPRE),
+  predicado: null,
 };
-
-/** Um fato como a leitura pública do catálogo o devolve: no envelope, com os operadores declarados. */
-export const fato = (codigo: string): FatoDoCatalogoDto => ({
-  fato: {
-    ...FATO_BASE,
-    id: codigo,
-    codigo,
-    nome: codigo,
-    binding: `CAMPO_FORMULARIO:${codigo}`,
-  },
-  operadoresAdmitidos: [
-    { codigo: OperadorCodigo.IGUAL, rotulo: 'é' },
-    { codigo: OperadorCodigo.DIFERENTE, rotulo: 'não é' },
-  ],
-});
-
-export const SEMPRE_OBRIGATORIO = { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null };
 /** As regras de um campo sem exibição condicionada, restrição nem impedimento. */
 export const SEM_REGRAS_DO_CAMPO = {
   exibicao: null,
@@ -108,7 +68,7 @@ export const modelo: ModeloFormularioView = {
       {
         codigo: 'DADOS_BASICOS',
         ordem: 0,
-        tipo: TipoPaginaFormularioCodigo.SECAO,
+        tipo: valorDeTeste(TipoPaginaFormularioCodigo.SECAO),
         bloco: null,
         apresentacao: { titulo: 'Dados do candidato', descricao: null, aviso: null },
         exibicao: null,
@@ -116,7 +76,7 @@ export const modelo: ModeloFormularioView = {
       {
         codigo: 'SECAO_1',
         ordem: 1,
-        tipo: TipoPaginaFormularioCodigo.SECAO,
+        tipo: valorDeTeste(TipoPaginaFormularioCodigo.SECAO),
         bloco: null,
         apresentacao: { titulo: 'Escolaridade', descricao: null, aviso: null },
         exibicao: null,
@@ -124,8 +84,8 @@ export const modelo: ModeloFormularioView = {
       {
         codigo: 'REVISAO_E_ACEITE',
         ordem: 2,
-        tipo: TipoPaginaFormularioCodigo.BLOCO,
-        bloco: BlocoSistemaCodigo.REVISAO_E_ACEITE,
+        tipo: valorDeTeste(TipoPaginaFormularioCodigo.BLOCO),
+        bloco: valorDeTeste(BlocoSistemaCodigo.REVISAO_E_ACEITE),
         apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
         exibicao: null,
       },
@@ -136,7 +96,7 @@ export const modelo: ModeloFormularioView = {
         ordem: 0,
         apresentacao: {
           rotulo: 'Nome',
-          tipoDeCampo: TipoDeCampoCodigo.TEXTO,
+          tipoDeCampo: valorDeTeste(TipoDeCampoCodigo.TEXTO),
           ajuda: null,
           pedirConfirmacao: false,
         },
@@ -148,7 +108,7 @@ export const modelo: ModeloFormularioView = {
         ordem: 1,
         apresentacao: {
           rotulo: 'Estudou em escola pública?',
-          tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
+          tipoDeCampo: valorDeTeste(TipoDeCampoCodigo.SIM_OU_NAO),
           ajuda: null,
           pedirConfirmacao: false,
         },
@@ -157,7 +117,7 @@ export const modelo: ModeloFormularioView = {
           obrigatoriedade: SEMPRE_OBRIGATORIO,
           restricoes: [
             {
-              tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
+              tipo: valorDeTeste(TipoRestricaoValorCodigo.OPCOES_PERMITIDAS),
               minimo: null,
               maximo: null,
               entradas: [{ quando: null, valores: ['true'] }],
@@ -167,7 +127,15 @@ export const modelo: ModeloFormularioView = {
             },
           ],
           impedimento: {
-            quando: [[{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: false }]],
+            quando: [
+              [
+                {
+                  fato: 'ESCOLA_PUBLICA',
+                  operador: valorDeTeste(OperadorCodigo.IGUAL),
+                  valor: false,
+                },
+              ],
+            ],
             mensagem: 'Só para egressos.',
           },
         },
@@ -181,7 +149,10 @@ export const modelo: ModeloFormularioView = {
         termo: { termoId: 'T1', versaoId: 'V1' },
         regras: {
           exibicao: null,
-          obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+          obrigatoriedade: {
+            tipo: valorDeTeste(TipoObrigatoriedadeCodigo.SEMPRE),
+            predicado: null,
+          },
         },
       },
     ],
@@ -195,7 +166,10 @@ export const modelo: ModeloFormularioView = {
         ocorrencias: { minimo: 1, maximo: null, incluiCandidato: true },
         regras: {
           exibicao: null,
-          obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+          obrigatoriedade: {
+            tipo: valorDeTeste(TipoObrigatoriedadeCodigo.SEMPRE),
+            predicado: null,
+          },
         },
         subitens: [],
       },
@@ -205,7 +179,9 @@ export const modelo: ModeloFormularioView = {
         {
           faseCodigo: 'INSCRICAO',
           tipoDocumentoCodigo: 'LAUDO_MEDICO',
-          quando: [[{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: true }]],
+          quando: [
+            [{ fato: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+          ],
           indeferimento: {
             obrigatorio: true,
             consequenciaDoDescumprimento: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,

@@ -172,6 +172,17 @@ describe('SelectComponent', () => {
     });
   });
 
+  describe('texto de erro', () => {
+    it('é anunciado ao aparecer e continua ligado ao campo', () => {
+      mostrar({ errorMessage: 'Escolha uma situação.' });
+
+      const erro = fixture.nativeElement.querySelector('.field__error') as HTMLElement;
+      expect(erro.getAttribute('role')).toBe('alert');
+      expect(erro.hasAttribute('aria-live')).toBe(false);
+      expect(campo().getAttribute('aria-describedby')).toContain(erro.id);
+    });
+  });
+
   describe('seleção', () => {
     it('continua marcada quando as opções chegam depois do valor', () => {
       mostrar({ choices: [] });

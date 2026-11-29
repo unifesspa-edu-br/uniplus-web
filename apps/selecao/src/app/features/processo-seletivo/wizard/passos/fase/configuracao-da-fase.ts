@@ -30,6 +30,9 @@ export type CampoDaFase =
   | 'recurso.regra'
   | 'recurso.ancora'
   | 'recurso.admiteInstanciaSuperior'
+  | 'recurso.prazoValor'
+  | 'recurso.prazoUnidade'
+  | 'recurso.efeitoSuspensivo'
   | CampoDaHomologacaoDaFase;
 
 export interface ProblemaDaFase {

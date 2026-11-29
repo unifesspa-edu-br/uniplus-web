@@ -18,6 +18,9 @@ export {
 export {
   type ClausulasNoWire,
   type CondicaoNoWire,
+  type OperadorNaResposta,
+  clausulasDaResposta,
+  codigoDoOperador,
   deClausulasDoWire,
   paraClausulasDoWire,
   predicadoComOperadores,

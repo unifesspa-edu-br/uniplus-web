@@ -28,6 +28,7 @@ import {
   ID_AVALIACAO,
   ID_RESULTADO,
   PROCESSO_COM_ETAPA_GRAVADA,
+  FORMULARIO_NA_AVALIACAO,
 } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import { AjudantesDeExigencias } from './cronograma-exigencias.testing';
@@ -133,7 +134,11 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
       ]);
 
       const gravacao = exigencias.gravar(PROCESSO_ID, 'Gravado.', 'Cronograma');
-      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_ETAPA_GRAVADA);
+      controller.expectOne(ROTA_PROCESSO).flush({
+        ...PROCESSO_COM_ETAPA_GRAVADA,
+        cronogramaFases: [{ id: ID_AVALIACAO, codigo: 'AVALIACAO', faseCanonica: {} }],
+        formularios: [FORMULARIO_NA_AVALIACAO],
+      });
       await proximoPasso();
       controller.expectOne(ROTA_DOCUMENTOS).flush(
         {

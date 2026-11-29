@@ -69,18 +69,15 @@ describe('CatalogoGruposAreaEnem', () => {
     expect(catalogo.opcoes().length).toBe(1);
   });
 
-  it('apara o código na entrada: chave, opção e exibível usam o código aparado', () => {
+  it('mantém o código como a API o devolveu, sem aparar', () => {
     catalogo.garantirCarregado();
     controller.expectOne(URL).flush([{ codigo: '  TECNOLOGICA ', rotulo: 'Tecnológica' }, saude]);
 
     expect(catalogo.opcoes().map((grupo) => grupo.codigo)).toEqual([
-      'TECNOLOGICA',
+      '  TECNOLOGICA ',
       'SAUDE_E_BIOLOGICAS',
     ]);
-    expect(catalogo.porCodigo().get('TECNOLOGICA')?.rotulo).toBe('Tecnológica');
-    expect(catalogo.exibivel({ codigo: ' TECNOLOGICA', rotulo: 'Antigo' }).rotulo).toBe(
-      'Tecnológica',
-    );
+    expect(catalogo.porCodigo().get('  TECNOLOGICA ')?.rotulo).toBe('Tecnológica');
   });
 
   it('descarta grupo com código ausente, vazio ou só espaços', () => {

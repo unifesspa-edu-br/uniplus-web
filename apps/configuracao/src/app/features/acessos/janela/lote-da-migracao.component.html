@@ -93,7 +93,9 @@
         type="button"
         class="btn btn--primary"
         [disabled]="gravando() || faltam() > 0"
-        [attr.aria-describedby]="faltam() > 0 ? 'cfg-lote-faltam' : null"
+        [attr.aria-describedby]="
+          lote.erro() && !lote.confirmando() ? idDoErro : faltam() > 0 ? 'cfg-lote-faltam' : null
+        "
         (click)="enviar()"
       >
         @if (gravando()) {

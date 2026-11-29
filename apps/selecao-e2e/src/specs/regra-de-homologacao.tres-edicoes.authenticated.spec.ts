@@ -6,6 +6,7 @@ import {
   novoServidorDaMedicina,
   REGRA_DA_MEDICINA,
 } from '../support/cenario-da-medicina-por-edicao';
+import { regraNoPedido } from '../support/regra-de-homologacao-no-pedido';
 import { abrirAFase, entrarNoCronograma } from '../support/passo-das-decisoes';
 
 /**
@@ -34,6 +35,26 @@ async function declararARegraComOResultado(page: Page): Promise<void> {
     .selectOption({ index: 1 });
 }
 
+/** Inclui uma alternativa por edição da Medicina, na ordem em que o processo as declara. */
+async function incluirAsTresAlternativas(page: Page): Promise<void> {
+  for (const [indice, ano] of EDICOES_DA_MEDICINA.entries()) {
+    await incluirAAlternativaDaEdicao(page, indice + 1, ano);
+  }
+}
+
+/** A última regra enviada tem uma alternativa por edição, cada uma com o motivo do cenário. */
+function conferirUmaCondicaoPorEdicao(servidor: ReturnType<typeof novoServidorDaMedicina>): void {
+  const regra = servidor.cronogramasEnviados.at(-1)?.[0]?.regraDeHomologacao;
+  expect(regra?.alternativas?.map((a) => a.condicoes?.map((c) => c.edicaoDoExame))).toEqual([
+    [2024],
+    [2025],
+    [2026],
+  ]);
+  expect(
+    regra?.alternativas?.flatMap((a) => a.condicoes?.map((c) => c.motivoDesfavoravelCodigo)),
+  ).toEqual(['SEM_RESULTADO_INEP', 'SEM_RESULTADO_INEP', 'SEM_RESULTADO_INEP']);
+}
+
 test.describe('Regra de homologação das inscrições com uma alternativa por edição', () => {
   test('monta as três alternativas da Medicina e grava uma condição por edição', async ({
     page,
@@ -44,22 +65,11 @@ test.describe('Regra de homologação das inscrições com uma alternativa por e
     await abrirAFase(page);
     await declararARegraComOResultado(page);
 
-    for (const [indice, ano] of EDICOES_DA_MEDICINA.entries()) {
-      await incluirAAlternativaDaEdicao(page, indice + 1, ano);
-    }
+    await incluirAsTresAlternativas(page);
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
 
     await expect.poll(() => servidor.cronogramasEnviados.length).toBeGreaterThan(0);
-    const regra = servidor.cronogramasEnviados.at(-1)?.[0]
-      ?.regraDeHomologacao as typeof REGRA_DA_MEDICINA;
-    expect(regra.alternativas.map((a) => a.condicoes.map((c) => c.edicaoDoExame))).toEqual([
-      [2024],
-      [2025],
-      [2026],
-    ]);
-    expect(
-      regra.alternativas.flatMap((a) => a.condicoes.map((c) => c.motivoDesfavoravelCodigo)),
-    ).toEqual(['SEM_RESULTADO_INEP', 'SEM_RESULTADO_INEP', 'SEM_RESULTADO_INEP']);
+    conferirUmaCondicaoPorEdicao(servidor);
   });
 
   test('oferece só as edições que o processo declara e a regra em texto cita as três', async ({
@@ -85,6 +95,8 @@ test.describe('Regra de homologação das inscrições com uma alternativa por e
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
 
     await expect.poll(() => servidor.cronogramasEnviados.length).toBeGreaterThan(0);
-    expect(servidor.cronogramasEnviados.at(-1)?.[0]?.regraDeHomologacao).toEqual(REGRA_DA_MEDICINA);
+    expect(servidor.cronogramasEnviados.at(-1)?.[0]?.regraDeHomologacao).toEqual(
+      regraNoPedido(REGRA_DA_MEDICINA),
+    );
   });
 });

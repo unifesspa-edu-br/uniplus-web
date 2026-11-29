@@ -5,7 +5,6 @@ import {
   controlNameFromBackendField,
   marcarRecusaDoServidor,
   mensagemDeErroDoControle,
-  nullIfBlank,
 } from '../../shared/formulario';
 import {
   CODIGO_MUNICIPIO_PATTERN,
@@ -134,18 +133,25 @@ export function ufDaBuscaDe(grupo: GrupoDoDia): string {
 }
 
 /** Os campos regionais que não se aplicam à abrangência vão nulos: a API recusa o excesso. */
-export function comandoDoDiaNaoUtil(grupo: GrupoDoDia): DiaNaoUtilCommandItem {
-  const { abrangencia, data, uf, descricao } = grupo.controls;
-  const municipio =
-    abrangencia.value === AbrangenciaCodigo.MUNICIPAL ? municipioSelecionadoDe(grupo) : null;
+export function comandoDoDiaNaoUtil(grupo: GrupoDoDia): DiaNaoUtilCommandItem | null {
+  const { abrangencia, data, descricao } = grupo.controls;
+  const tipoDaAbrangencia = abrangencia.value;
+  if (tipoDaAbrangencia === null) return null;
   return {
-    abrangencia: abrangencia.value,
+    abrangencia: tipoDaAbrangencia,
     data: data.value,
-    uf: abrangencia.value === AbrangenciaCodigo.ESTADUAL ? uf.value || null : null,
+    ...camposRegionaisDoDia(grupo, tipoDaAbrangencia),
+    descricao: descricao.value.trim(),
+  };
+}
+
+function camposRegionaisDoDia(grupo: GrupoDoDia, tipo: AbrangenciaCodigo) {
+  const municipio = tipo === AbrangenciaCodigo.MUNICIPAL ? municipioSelecionadoDe(grupo) : null;
+  return {
+    uf: tipo === AbrangenciaCodigo.ESTADUAL ? grupo.controls.uf.value || null : null,
     municipioIbge: municipio?.codigoIbge ?? null,
     municipioNome: municipio?.nome ?? null,
     municipioUf: municipio?.uf ?? null,
-    descricao: nullIfBlank(descricao.value),
   };
 }
 

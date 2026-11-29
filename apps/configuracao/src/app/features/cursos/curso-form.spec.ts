@@ -48,16 +48,26 @@ describe('formulário de curso', () => {
     expect(comandoDeCriacao(form.getRawValue()).codigo).toBe(codigo);
   });
 
-  it('o grupo do ENEM é opcional e o valor do curso o traz sem espaços nas pontas', () => {
+  it('o grupo do ENEM é opcional e o valor do curso o traz como a API devolveu', () => {
     expect(criarFormularioDeCurso().controls.grupoAreaEnem.valid).toBe(true);
-    expect(valoresDoCurso(curso).grupoAreaEnem).toBe('TECNOLOGICA');
+    expect(valoresDoCurso(curso).grupoAreaEnem).toBe(' TECNOLOGICA ');
     expect(valoresDoCurso({ ...curso, grupoAreaEnem: null }).grupoAreaEnem).toBe('');
   });
 
-  it('o comando manda nulo no que está em branco e leva o id na atualização', () => {
+  it('o comando deixa de fora o grupo em branco e leva o id na atualização', () => {
     const valores = { ...valoresDoCurso(curso), grupoAreaEnem: '  ' };
-    expect(comandoDeCriacao(valores).grupoAreaEnem).toBeNull();
+    expect(comandoDeCriacao(valores)).not.toHaveProperty('grupoAreaEnem');
+    expect(comandoDeAtualizacao('c1', valores)).not.toHaveProperty('grupoAreaEnem');
     expect(comandoDeAtualizacao('c1', valores)).toMatchObject({ id: 'c1', codigo: 'ENG_CIV' });
+  });
+
+  it('o comando leva o grupo do contrato e recusa montar com código que o contrato não conhece', () => {
+    const valores = { ...valoresDoCurso(curso), grupoAreaEnem: 'TECNOLOGICA' };
+    expect(comandoDeCriacao(valores).grupoAreaEnem).toBe('TECNOLOGICA');
+    expect(comandoDeAtualizacao('c1', valores).grupoAreaEnem).toBe('TECNOLOGICA');
+    expect(() => comandoDeCriacao({ ...valores, grupoAreaEnem: 'OUTRO' })).toThrow(
+      'O valor informado para o grupo de área do Enem é inválido.',
+    );
   });
 
   it('o campo recusado pelo servidor vira o controle do formulário, e o desconhecido, nulo', () => {

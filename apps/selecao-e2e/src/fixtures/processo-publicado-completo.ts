@@ -1,4 +1,4 @@
-import { PAPEL_PRELIMINAR, PUBLICACAO_DO_ATO } from './valor-do-enum';
+import { OPERADOR_ALGUM_DE, PAPEL_PRELIMINAR, PUBLICACAO_DO_ATO } from './valor-do-enum';
 import type {
   ConfiguracaoDoFadaDto,
   CriterioDesempateDto,
@@ -231,7 +231,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
           id: '01a0d640-0000-7000-8000-000000000a13',
           clausula: 1,
           fato: 'MODALIDADE',
-          operador: 'ALGUM_DE',
+          operador: OPERADOR_ALGUM_DE,
           valor: '["LB_PPI"]',
         },
       ],

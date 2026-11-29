@@ -15,11 +15,7 @@ import { descreverVinculo, resolverVinculo } from '@uniplus/shared-core/http';
 import { map } from 'rxjs';
 import { codigoComNome } from '@uniplus/shared-utils';
 import { ModalidadeDto, VocabulariosDeConfiguracaoApi } from '@uniplus/shared-data/configuracao';
-import {
-  deClausulasDoWire,
-  fatosParaLeitura,
-  resumoDaRegra,
-} from '@uniplus/shared-inscricao/formulario';
+import { fatosParaLeitura, resumoDaRegra } from '@uniplus/shared-inscricao/formulario';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -30,6 +26,7 @@ import {
   type UiFiltroAtivo,
 } from '@uniplus/shared-ui/components';
 
+import { condicoesDaResposta } from '../../shared/contrato';
 import { RecusaDaLeituraComponent } from '../../shared/recusa-da-leitura';
 import { contarPorNatureza, filtrarModalidades } from './modalidades-filtro';
 import { ModalidadesFiltrosComponent } from './modalidades-filtros.component';
@@ -161,7 +158,7 @@ export class ModalidadesListPage {
     return new Map(
       this.visao().linhas.map((m) => [
         m.id,
-        resumoDaRegra(deClausulasDoWire(m.regraDeAplicabilidade), fatos),
+        resumoDaRegra(condicoesDaResposta(m.regraDeAplicabilidade), fatos),
       ]),
     );
   });

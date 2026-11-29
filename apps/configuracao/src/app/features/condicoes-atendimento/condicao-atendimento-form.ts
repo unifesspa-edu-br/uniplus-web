@@ -10,6 +10,7 @@ import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 /** Código reservado: a regra do atendimento especializado o referencia, então não é editável nem removível. */
@@ -45,7 +46,7 @@ export function criarFormularioDeCondicao(): FormGroup<CondicaoAtendimentoForm> 
     codigo: controleDoCodigo(),
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(200)],
+      validators: [obrigatorioNaoEmBranco, Validators.minLength(2), Validators.maxLength(200)],
     }),
     descricao: new FormControl('', {
       nonNullable: true,
@@ -68,8 +69,8 @@ export function controleDoCampoDoServidor(field: string): keyof CondicaoAtendime
 
 export function comandoDeCriacao(valores: ValoresDaCondicao): CriarCondicaoAtendimentoCommand {
   return {
-    codigo: valores.codigo || null,
-    nome: nullIfBlank(valores.nome),
+    codigo: valores.codigo,
+    nome: valores.nome.trim(),
     descricao: nullIfBlank(valores.descricao),
   };
 }

@@ -37,7 +37,9 @@
           [attr.aria-describedby]="invalido('nome') ? 'cfg-perfil-erro-nome' : null"
         />
         @if (invalido('nome')) {
-          <span class="field__error" id="cfg-perfil-erro-nome">{{ mensagemDoCampo('nome') }}</span>
+          <span class="field__error" role="alert" id="cfg-perfil-erro-nome">{{
+            mensagemDoCampo('nome')
+          }}</span>
         }
       </label>
       <label class="field" [class.is-error]="invalido('descricao')">
@@ -51,7 +53,7 @@
           [attr.aria-describedby]="invalido('descricao') ? 'cfg-perfil-erro-descricao' : null"
         ></textarea>
         @if (invalido('descricao')) {
-          <span class="field__error" id="cfg-perfil-erro-descricao">{{
+          <span class="field__error" role="alert" id="cfg-perfil-erro-descricao">{{
             mensagemDoCampo('descricao')
           }}</span>
         }
@@ -92,7 +94,7 @@
               "
             ></textarea>
             @if (invalido('motivoDaRemocao')) {
-              <span class="field__error" id="cfg-perfil-erro-motivo">{{
+              <span class="field__error" role="alert" id="cfg-perfil-erro-motivo">{{
                 mensagemDoCampo('motivoDaRemocao')
               }}</span>
             }
@@ -131,7 +133,7 @@
               [attr.aria-describedby]="invalido('protocolo') ? 'cfg-perfil-erro-protocolo' : null"
             />
             @if (invalido('protocolo')) {
-              <span class="field__error" id="cfg-perfil-erro-protocolo">{{
+              <span class="field__error" role="alert" id="cfg-perfil-erro-protocolo">{{
                 mensagemDoCampo('protocolo')
               }}</span>
             }

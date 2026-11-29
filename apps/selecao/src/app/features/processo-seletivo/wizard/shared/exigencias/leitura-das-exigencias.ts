@@ -180,7 +180,7 @@ function condicaoDaExigencia({
   operador,
   valor,
 }: DocumentoExigidoDto['aplicabilidade']['condicoes'][number]) {
-  return { clausula, fato, operador, valor };
+  return { clausula, fato, operador: operador.codigo, valor };
 }
 
 function criteriosDoComprovanteLidos(

@@ -10,6 +10,7 @@ export type {
   PassoPrefixado,
   RespostaFixa,
   PaginaApresentada,
+  ValorDeEnumDaResposta,
   TermoApresentado,
   ValorSelecionavel,
 } from './formulario-do-candidato.model';

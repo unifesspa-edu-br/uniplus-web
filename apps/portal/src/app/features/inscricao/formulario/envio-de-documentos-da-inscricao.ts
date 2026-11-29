@@ -6,6 +6,7 @@ import {
   type ResultadoEnvio,
   SignedUploadClient,
   baixarPeloAcesso,
+  distribuirCausas,
   enviarAoStorage,
   isApiOk,
 } from '@uniplus/shared-core/http';
@@ -69,6 +70,21 @@ export class EnvioDeDocumentosDaInscricao {
     const mensagem = this.problemas.resolve(problema);
     return mensagem.detail ?? mensagem.title;
   }
+}
+
+const CAMPO_DA_EXIGENCIA = 'exigenciaId';
+
+/**
+ * A causa que aponta a exigência é do documento e vem primeiro; as demais (outro campo, caminho
+ * indexado ou sem campo) seguem juntas no mesmo alerta, na ordem recebida. Sem causa alguma, vale a
+ * mensagem geral do problema.
+ */
+function mensagemDasRecusas(problema: ProblemDetails): string | null {
+  const { porCampo, gerais } = distribuirCausas(problema.errors, (campo) =>
+    campo === CAMPO_DA_EXIGENCIA ? CAMPO_DA_EXIGENCIA : null,
+  );
+  const causas = [...(porCampo.get(CAMPO_DA_EXIGENCIA) ?? []), ...gerais];
+  return causas.length === 0 ? null : causas.map((causa) => causa.message).join(' ');
 }
 
 /**
@@ -191,12 +207,21 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
     aoAndar: AoAndar,
   ): Promise<DesfechoDoEnvio> {
     const arquivoId = tentativa.arquivoId;
-    if (arquivoId === null) return FALHA_NO_ARMAZENAMENTO;
+    const pedido = tentativa.pedidoDeConfirmacao();
+    if (arquivoId === null || pedido === null) return FALHA_NO_ARMAZENAMENTO;
     aoAndar('confirmando', 100);
-    const { resultado, inconclusiva } = await this.comandos.confirmar(arquivoId, tentativa);
+    const { resultado, inconclusiva } = await this.comandos.confirmar(arquivoId, tentativa, pedido);
     if (!isApiOk(resultado)) return this.recusa(resultado.problem, inconclusiva);
+    return this.aceitarConfirmado(arquivo, tentativa, resultado.data);
+  }
+
+  private aceitarConfirmado(
+    arquivo: File,
+    tentativa: TentativaDeEnvio,
+    dados: Parameters<TentativaDeEnvio['arquivoConfirmado']>[0],
+  ): DesfechoDoEnvio {
     this.tentativas.delete(arquivo);
-    const confirmado = tentativa.arquivoConfirmado(resultado.data);
+    const confirmado = tentativa.arquivoConfirmado(dados);
     this.incluirConfirmado(confirmado);
     return { ok: true, arquivo: confirmado };
   }
@@ -247,7 +272,7 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
     if (inconclusiva) this.revisaoAvancou();
     return {
       ok: false,
-      mensagem: this.explicar(problema),
+      mensagem: mensagemDasRecusas(problema) ?? this.explicar(problema),
       podeTentarDeNovo: inconclusiva || problema.code === INSCRICAO_ALTERADA,
     };
   }

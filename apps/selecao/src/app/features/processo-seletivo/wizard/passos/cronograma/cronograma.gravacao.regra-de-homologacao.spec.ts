@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import {
   EDICOES_DA_REGRA_DO_SERVIDOR,
   REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
+  REGRA_DE_HOMOLOGACAO_ENVIADA,
 } from '../../shared/homologacao/regra-de-homologacao.testing';
 import { regraDoDto } from '../../shared/homologacao/regra-de-homologacao-contrato';
 import {
@@ -69,7 +70,7 @@ describe('CronogramaPassoComponent: a regra de homologação na gravação', () 
     const gravacao = componente.persistir();
 
     const pedido = controller.expectOne(ROTA_FASES);
-    expect(regrasDoCorpo(pedido.request.body)).toStrictEqual([REGRA_DE_HOMOLOGACAO_DO_SERVIDOR]);
+    expect(regrasDoCorpo(pedido.request.body)).toStrictEqual([REGRA_DE_HOMOLOGACAO_ENVIADA]);
     pedido.flush(null, SEM_CONTEUDO);
     await proximoPasso();
     await gravouEtapas();
@@ -90,10 +91,7 @@ describe('CronogramaPassoComponent: a regra de homologação na gravação', () 
     const gravacao = componente.persistir();
 
     const pedido = controller.expectOne(ROTA_FASES);
-    expect(regrasDoCorpo(pedido.request.body)).toStrictEqual([
-      REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
-      null,
-    ]);
+    expect(regrasDoCorpo(pedido.request.body)).toStrictEqual([REGRA_DE_HOMOLOGACAO_ENVIADA, null]);
     pedido.flush(null, SEM_CONTEUDO);
     await proximoPasso();
     await gravouEtapas();
@@ -105,7 +103,7 @@ describe('CronogramaPassoComponent: a regra de homologação na gravação', () 
     store.processoSeletivoId.set(PROCESSO_ID);
     comAsFasesComRegra(ID_AVALIACAO, ID_INSCRICAO);
     comUmaEtapa();
-    const regras = [REGRA_DE_HOMOLOGACAO_DO_SERVIDOR, REGRA_DE_HOMOLOGACAO_DO_SERVIDOR];
+    const regras = [REGRA_DE_HOMOLOGACAO_ENVIADA, REGRA_DE_HOMOLOGACAO_ENVIADA];
 
     const gravacao = componente.persistir();
 

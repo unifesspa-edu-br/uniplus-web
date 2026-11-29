@@ -6,6 +6,7 @@ import {
 import { cabecalhoParaEnvio, itensParaEnvio, termosParaEnvio } from './codigos-do-formulario';
 export { cabecalhoParaEnvio, itensParaEnvio, termosParaEnvio } from './codigos-do-formulario';
 import {
+  clausulasDaResposta,
   paginasEmOrdem,
   semDadosBasicos,
   todosOsCampos,
@@ -33,7 +34,7 @@ import type { FormularioDoProcessoNoRascunho } from '../../processo-seletivo.mod
 type CondicoesDoDto = FatoColetadoDto['regras']['exibicao'];
 
 function predicado(condicoes: CondicoesDoDto): PredicadoNoWire {
-  return condicoes === null || condicoes.length === 0 ? null : condicoes;
+  return condicoes === null || condicoes.length === 0 ? null : clausulasDaResposta(condicoes);
 }
 
 type RestricaoDoDto = FatoColetadoDto['regras']['restricoes'][number];
@@ -49,7 +50,7 @@ function entradasDoDto(entradas: RestricaoDoDto['entradas']): RestricaoDeValor['
 
 function restricaoDoDto(restricao: RestricaoDoDto): RestricaoDeValor {
   return {
-    tipo: restricao.tipo,
+    tipo: restricao.tipo.codigo,
     minimo: restricao.minimo,
     maximo: restricao.maximo,
     entradas: entradasDoDto(restricao.entradas),
@@ -68,7 +69,7 @@ function regrasDoDto(regras: RegrasDoGrupoOuTermoDto): ExibicaoEObrigatoriedade 
   return {
     exibicao: predicado(regras.exibicao),
     obrigatoriedade: {
-      tipo: regras.obrigatoriedade.tipo,
+      tipo: regras.obrigatoriedade.tipo.codigo,
       predicado: predicado(regras.obrigatoriedade.predicado),
     },
   };
@@ -90,7 +91,7 @@ function itemDoDto(fato: FatoColetadoDto): ItemDoFormulario {
     paginaCodigo: fato.paginaCodigo,
     apresentacao: {
       rotulo: apresentacao.rotulo,
-      tipoDeCampo: apresentacao.tipoDeCampo,
+      tipoDeCampo: apresentacao.tipoDeCampo.codigo,
       ajuda: apresentacao.ajuda,
       pedirConfirmacao: apresentacao.pedirConfirmacao,
     },
@@ -140,8 +141,8 @@ function paginaDoDto(pagina: PaginaDoFormularioDto): PaginaDoFormulario {
   return {
     codigo: pagina.codigo,
     ordem: pagina.ordem,
-    tipo: pagina.tipo,
-    bloco: pagina.bloco,
+    tipo: pagina.tipo.codigo,
+    bloco: pagina.bloco?.codigo ?? null,
     apresentacao: {
       titulo: apresentacao.titulo,
       descricao: apresentacao.descricao,

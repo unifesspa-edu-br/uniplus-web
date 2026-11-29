@@ -19,7 +19,7 @@ const ALDEIA_E_UMA_SECAO_DEPOIS: FormularioDoCandidato = {
       codigo: 'FINAL',
       codigoNasRegras: 'Inscricao:FINAL',
       ordem: 1,
-      tipo: 'SECAO',
+      tipo: { codigo: 'SECAO' },
       apresentacao: apresentacaoDaPagina('Final'),
     },
   ],

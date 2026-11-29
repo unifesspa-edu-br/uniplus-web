@@ -88,6 +88,8 @@ export class EscolhaComExplicacaoComponent {
   readonly opcoes = input<readonly OpcaoDeEscolhaComExplicacao[]>([]);
   /** O código da opção marcada; vazio quando nenhuma está. */
   readonly valor = input('');
+  /** O que falta escolher, dito pela tela antes do envio: marca o campo como inválido e descreve o grupo. */
+  readonly falta = input<string | null>(null);
   /** Recusas que ainda valem: marcam o campo como inválido. */
   readonly recusas = input<readonly RecusaDoCampo[]>([]);
   /** Recusas que a pessoa já tocou por baixo: seguem à vista, sem marcar o campo como inválido. */
@@ -111,12 +113,13 @@ export class EscolhaComExplicacaoComponent {
   protected readonly idDaInstrucao = this.idDa('instrucao');
   protected readonly idDaNota = this.idDa('nota-das-recusas-a-conferir');
   protected readonly idDaSituacao = this.idDa('situacao');
+  protected readonly idDaFalta = this.idDa('falta');
 
   protected readonly legendaCompleta = computed(() =>
     [this.legenda(), this.textoDeObrigatoriedade()].filter((texto) => texto).join(' '),
   );
   protected readonly obrigatorio = computed(() => !!this.textoDeObrigatoriedade());
-  protected readonly comErroVisivel = computed(() => this.recusas().length > 0);
+  protected readonly comErroVisivel = computed(() => this.recusas().length > 0 || !!this.falta());
   protected readonly recusasDesenhadas = computed(() =>
     recusasNaTela(this.recusas(), `${this.prefixoDoId()}-recusa`),
   );
@@ -132,13 +135,14 @@ export class EscolhaComExplicacaoComponent {
     textoDaSituacaoDasOpcoes(this.situacao(), this.textoSemOpcoes()),
   );
   protected readonly descritaPeloCampo = computed(() =>
-    idsJuntos(
-      idsDasRecusasDoCampo(
+    idsJuntos([
+      this.falta() ? this.idDaFalta() : null,
+      ...idsDasRecusasDoCampo(
         this.recusasDesenhadas(),
         this.recusasAConferirDesenhadas(),
         this.notaVisivel() ? this.idDaNota() : null,
       ),
-    ),
+    ]),
   );
   protected readonly opcoesNaTela = computed(() => this.opcoes().map((o) => this.naTela(o)));
 

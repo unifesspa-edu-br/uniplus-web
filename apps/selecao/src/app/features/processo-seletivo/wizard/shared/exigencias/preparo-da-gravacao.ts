@@ -38,12 +38,15 @@ export function formularioHerdadoDaRegra(
       );
 }
 
-/** O formulário que o documento leva: o que ele já gravou, se foi lido do servidor, ou o herdado. */
+/**
+ * O formulário que o documento leva: o que ele já gravou, se foi lido do servidor, ou o herdado.
+ * `null` quando nenhum existe — e então não há pedido a montar.
+ */
 export function formularioDoDocumento(
   documento: ExigenciaDeDocumento,
   herdado: string | null,
-): string {
-  return (documento.faseIdLido ? documento.formularioCodigo : herdado) ?? '';
+): string | null {
+  return documento.faseIdLido ? documento.formularioCodigo : herdado;
 }
 
 /**

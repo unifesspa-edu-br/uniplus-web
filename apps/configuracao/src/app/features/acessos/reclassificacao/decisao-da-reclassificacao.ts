@@ -8,7 +8,7 @@ import {
   type ReclassificacaoDto,
   type ResultadoDaReclassificacao,
 } from '@uniplus/shared-data/autorizacao';
-import { textoDaCausaGeral } from '../../../shared/formulario';
+import { causaDoCampo, textoDaCausaGeral } from '../../../shared/formulario';
 import { mensagemDaRecusa } from '../falha-de-servidor';
 import { ChavesPorComando } from '../versoes/chaves-por-comando';
 import { CampoDoMotivo } from '../versoes/campo-do-motivo';
@@ -20,6 +20,7 @@ const SUPERADA = `${RAIZ}superada`;
 const DOCUMENTO_NAO_LIDO = `${RAIZ}documento_nao_lido`;
 const SEM_CONCESSAO_MARCADA =
   'Marque ao menos uma concessão ou escolha decidir todas as pendentes da etapa.';
+const SEM_ETAPA = 'Escolha a etapa que você decide.';
 
 export type AlcanceDaDecisao = 'marcadas' | 'todas';
 
@@ -41,6 +42,8 @@ export class DecisaoDaReclassificacao {
   readonly pedindoMotivo = signal(false);
   /** A recusa da API, junto à ação; o motivo recusado aparece no campo do diálogo. */
   readonly erro = signal<string | null>(null);
+  /** A recusa das concessões da decisão, junto ao campo que as escolhe: a da tela ou a da API. */
+  readonly erroDasConcessoes = signal<string | null>(null);
   /** Cresce a cada erro para o qual a ação pede o foco. */
   readonly pedidoDeFocoNoErro = signal(0);
   /** Cresce quando a decisão exige a leitura do documento, que a tela mostra em seguida. */
@@ -48,7 +51,13 @@ export class DecisaoDaReclassificacao {
   readonly superada = signal(false);
   readonly desfecho = signal<DesfechoDaDecisao | null>(null);
 
+  escolherAlcance(alcance: AlcanceDaDecisao): void {
+    this.alcance.set(alcance);
+    this.erroDasConcessoes.set(null);
+  }
+
   alternar(concessaoId: string): void {
+    this.erroDasConcessoes.set(null);
     this.marcadas.update((atuais) => {
       const proximas = new Set(atuais);
       if (!proximas.delete(concessaoId)) proximas.add(concessaoId);
@@ -68,7 +77,7 @@ export class DecisaoDaReclassificacao {
   pedirManutencao(): void {
     if (this.escrita.gravando()) return;
     if (this.semAlvo()) {
-      this.falhar(SEM_CONCESSAO_MARCADA);
+      this.erroDasConcessoes.set(SEM_CONCESSAO_MARCADA);
       return;
     }
     this.erro.set(null);
@@ -89,11 +98,17 @@ export class DecisaoDaReclassificacao {
     motivo: string | null,
   ): Promise<void> {
     const etapa = this.etapa();
-    if (etapa === undefined || this.semAlvo()) {
-      this.falhar(SEM_CONCESSAO_MARCADA);
+    if (etapa === undefined) return this.recusarSemEtapa();
+    if (this.semAlvo()) {
+      this.erroDasConcessoes.set(SEM_CONCESSAO_MARCADA);
       return Promise.resolve();
     }
     return this.executar(reclassificacao, etapa, resultado, motivo);
+  }
+
+  private recusarSemEtapa(): Promise<void> {
+    this.falhar(SEM_ETAPA);
+    return Promise.resolve();
   }
 
   private executar(
@@ -116,7 +131,13 @@ export class DecisaoDaReclassificacao {
     motivo: string | null,
   ) {
     const todas = this.alcance() === 'todas';
-    return { etapa, resultado, concessoes: todas ? null : [...this.marcadas()], todas, motivo };
+    return {
+      etapa,
+      resultado,
+      todas,
+      ...(todas ? {} : { concessoes: [...this.marcadas()] }),
+      ...(motivo === null ? {} : { motivo }),
+    };
   }
 
   private semAlvo(): boolean {
@@ -127,8 +148,7 @@ export class DecisaoDaReclassificacao {
     reclassificacao: ReclassificacaoDto,
     corpo: Parameters<ReclassificacoesApi['decidir']>[1],
   ): Promise<void> {
-    this.erro.set(null);
-    this.desfecho.set(null);
+    this.limparRecusas();
     const { resultado } = await this.chaves.enviar(`decidir:${reclassificacao.id}`, corpo, (c) =>
       this.api.decidir(reclassificacao.id, corpo, c),
     );
@@ -137,6 +157,12 @@ export class DecisaoDaReclassificacao {
     } else {
       this.recusar(resultado.problem);
     }
+  }
+
+  private limparRecusas(): void {
+    this.erro.set(null);
+    this.erroDasConcessoes.set(null);
+    this.desfecho.set(null);
   }
 
   private concluir(desfecho: DesfechoDaDecisao): void {
@@ -148,6 +174,12 @@ export class DecisaoDaReclassificacao {
   }
 
   private recusar(problema: ProblemDetails): void {
+    const dasConcessoes = causaDoCampo(problema, 'concessoes');
+    if (dasConcessoes) {
+      this.pedindoMotivo.set(false);
+      this.erroDasConcessoes.set(dasConcessoes.message);
+      return;
+    }
     if (this.pedindoMotivo() && this.motivo.recusar(problema)) {
       this.mostrarCausaGeral(problema);
     } else {

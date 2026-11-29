@@ -7,11 +7,11 @@ import {
   type DefinirItensDoFormularioRequest,
   type DefinirTermosDoFormularioRequest,
 } from '@uniplus/shared-data/selecao';
-import { codigosDoContrato } from '@uniplus/shared-data/utils';
 import {
   conteudoComCodigos,
   conteudoParaEnvio,
   semDadosBasicos,
+  type TrocaDeCodigos,
   type ConteudoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import {
@@ -24,16 +24,22 @@ import type {
   PaginaDoFormulario,
   ExibicaoEObrigatoriedade,
   GrupoDoFormulario,
+  Impedimento,
   ItemDoFormulario,
   TermoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
+import { camposComImpedimentoIncompleto, impedimentoCompleto } from './impedimentos-do-formulario';
 
 function regras<O>(valor: ExibicaoEObrigatoriedade<O>) {
   return {
     ...valor,
     obrigatoriedade: {
       ...valor.obrigatoriedade,
-      tipo: codigoDoContrato(TipoObrigatoriedadeCodigo, valor.obrigatoriedade.tipo ?? ''),
+      tipo: codigoExigidoDoContrato(
+        TipoObrigatoriedadeCodigo,
+        valor.obrigatoriedade.tipo ?? '',
+        'tipo de obrigatoriedade',
+      ),
     },
   };
 }
@@ -56,6 +62,19 @@ function restricoesParaEnvio<N, O>(restricoes: ItemDoFormulario<N, O>['regras'][
       }));
 }
 
+/**
+ * O impedimento do pedido exige a condição e a mensagem. `itensParaEnvio` não monta o pedido
+ * enquanto algum impedimento estiver incompleto; aqui um incompleto interrompe a montagem.
+ */
+function impedimentoParaEnvio<O>(impedimento: Impedimento<O> | null | undefined) {
+  if (impedimento == null) return impedimento;
+  const completo = impedimentoCompleto(impedimento);
+  if (completo === null) {
+    throw new Error('O impedimento do campo precisa da condição e da mensagem para o envio.');
+  }
+  return completo;
+}
+
 export function itemParaEnvio<N, O, T>(item: ItemDoFormulario<N, O, T>) {
   return {
     ...item,
@@ -63,6 +82,7 @@ export function itemParaEnvio<N, O, T>(item: ItemDoFormulario<N, O, T>) {
       ...item.regras,
       ...regras(item.regras),
       restricoes: restricoesParaEnvio(item.regras.restricoes),
+      impedimento: impedimentoParaEnvio(item.regras.impedimento),
     },
   };
 }
@@ -82,7 +102,20 @@ function semSecaoSeNecessario<T extends { readonly paginaCodigo?: string | null 
   return semSecao ? { ...item, paginaCodigo: null } : item;
 }
 
-const CODIGOS_DA_SELECAO = codigosDoContrato(OperadorCodigo, TipoDeCampoCodigo);
+/**
+ * Do texto da tela para o enum do contrato. O pedido não aceita operador nem tipo de campo vazios;
+ * um código fora do contrato interrompe a montagem, como já acontece com o tipo da página.
+ */
+const CODIGOS_DA_SELECAO: TrocaDeCodigos<
+  string | null,
+  string | null,
+  OperadorCodigo,
+  TipoDeCampoCodigo
+> = {
+  operador: (codigo) => codigoExigidoDoContrato(OperadorCodigo, codigo ?? '', 'operador'),
+  tipoDeCampo: (codigo) =>
+    codigoExigidoDoContrato(TipoDeCampoCodigo, codigo ?? '', 'tipo de campo'),
+};
 
 /** O formulário com a fase resolvida para o id, como o cabeçalho o envia. */
 export interface CabecalhoDoFormulario {
@@ -120,12 +153,14 @@ function paginasParaEnvio(conteudo: ConteudoDoFormulario) {
  * Os itens e os grupos para o PUT, sem os dados básicos. `semSecao` tira a seção de todos — o
  * rascunho aceita item sem seção —, para gravar os itens antes de um cabeçalho que muda as seções.
  * `grupos` vai sempre como lista: nulo manteria os grupos gravados. Nulo quando algum limite digitado
- * não é número: a API recusa número em texto, então o corpo não se monta.
+ * não é número (a API recusa número em texto) ou algum impedimento está sem a condição ou sem a
+ * mensagem: o corpo não se monta.
  */
 export function itensParaEnvio(
   conteudo: ConteudoDoFormulario,
   semSecao = false,
 ): DefinirItensDoFormularioRequest | null {
+  if (camposComImpedimentoIncompleto(conteudo).length > 0) return null;
   const enviado = conteudoParaEnvio(semDadosBasicos(conteudo));
   if (enviado === null) return null;
   const { itens, grupos } = conteudoComCodigos(enviado, CODIGOS_DA_SELECAO);

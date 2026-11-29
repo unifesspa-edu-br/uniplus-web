@@ -5,7 +5,6 @@ import {
   ApiResult,
   ProblemDetails,
   ProblemI18nService,
-  STATUS_HTTP,
   recusasDoProblema,
   type RecusasDoProblema,
 } from '@uniplus/shared-core/http';
@@ -30,7 +29,7 @@ import {
 import { TiposAtoStore } from './tipos-ato.store';
 import { aplicarRecusasDoProblema, validarParaEnvio } from '../../shared/formulario';
 
-/** Vendor code do DomainError `TipoAtoPublicado.VigenciaSobreposta` (409 em POST e PUT, sem `errors[]`). */
+/** Vendor code do DomainError `TipoAtoPublicado.VigenciaSobreposta` (409 quando é a única recusa, com `errors[]` no campo `vigenciaInicio`; somada a outras, vem em 422). */
 const VIGENCIA_SOBREPOSTA = 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta';
 
 const ORIENTACAO_DA_SOBREPOSICAO =
@@ -219,12 +218,14 @@ export class EdicaoDosTiposAto {
   /**
    * A política de rotação da chave é do contrato: a API guarda a resposta de qualquer status
    * abaixo de 500 contra o hash do corpo, e `processing_conflict` é a exceção que pede retry do
-   * mesmo comando com a mesma chave. A sobreposição de vigência é um 409 único, sem `errors[]`:
-   * a orientação vai ao alerta, pois ela não pertence a um campo só.
+   * mesmo comando com a mesma chave. As recusas do tipo de ato vêm somadas em `errors[]`, em 422 ou,
+   * quando é uma só, no status próprio dela (409 da sobreposição, 422 do código alterado): cada uma
+   * vai ao controle do seu campo, qualquer que seja o status e a ordem. Sem `errors[]`, a
+   * sobreposição segue com a orientação no alerta.
    */
   private aplicarFalha(problem: ProblemDetails): void {
     if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
+    if (problem.errors?.length) {
       this.aplicarErrosDeValidacao(recusasDoProblema(problem));
       return;
     }

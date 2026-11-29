@@ -43,6 +43,7 @@
         class="select"
         [id]="idBase() + '-unidade'"
         [value]="prazo()?.unidade ?? ''"
+        [attr.aria-invalid]="recusasDoCampo('unidade').length ? 'true' : null"
         [attr.aria-describedby]="idBase() + '-unidade-recusas'"
         (change)="definirUnidade($event)"
       >
@@ -72,6 +73,7 @@
         class="select"
         [id]="idBase() + '-efeito'"
         [value]="prazo()?.efeitoForaDoPrazo ?? ''"
+        [attr.aria-invalid]="recusasDoCampo('efeitoForaDoPrazo').length ? 'true' : null"
         [attr.aria-describedby]="idBase() + '-efeito-recusas'"
         (change)="definirEfeito($event)"
       >

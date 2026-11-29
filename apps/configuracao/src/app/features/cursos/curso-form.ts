@@ -1,4 +1,10 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import {
   AtualizarCursoCommand,
   AtualizarCursoCommandGrupoAreaEnem,
@@ -6,7 +12,8 @@ import {
   CriarCursoCommandGrupoAreaEnem,
   CursoDto,
 } from '@uniplus/shared-data/configuracao';
-import { controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
+import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
+import { controlNameFromBackendField, obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
 
 export interface CursoForm {
@@ -38,8 +45,15 @@ const CONTROLES_DO_SERVIDOR: ReadonlySet<string> = new Set<keyof CursoForm>([
 function obrigatorio(maximo: number): FormControl<string> {
   return new FormControl('', {
     nonNullable: true,
-    validators: [Validators.required, Validators.maxLength(maximo)],
+    validators: [obrigatorioNaoEmBranco, Validators.maxLength(maximo)],
   });
+}
+
+/** O grupo em branco vale ("sem grupo"); o preenchido precisa ser um que o contrato conhece. */
+function grupoDoContrato(controle: AbstractControl<string>): ValidationErrors | null {
+  const grupo = controle.value;
+  const conhecido = Object.values<string>(CriarCursoCommandGrupoAreaEnem).includes(grupo);
+  return grupo.trim() === '' || conhecido ? null : { grupoForaDoContrato: true };
 }
 
 export function criarFormularioDeCurso(): FormGroup<CursoForm> {
@@ -51,7 +65,7 @@ export function criarFormularioDeCurso(): FormGroup<CursoForm> {
     nome: obrigatorio(200),
     grau: obrigatorio(60),
     nivelEnsino: obrigatorio(60),
-    grupoAreaEnem: new FormControl('', { nonNullable: true }),
+    grupoAreaEnem: new FormControl('', { nonNullable: true, validators: [grupoDoContrato] }),
   });
 }
 
@@ -61,7 +75,7 @@ export function valoresDoCurso(curso: CursoDto): ValoresDoCurso {
     nome: curso.nome,
     grau: curso.grau,
     nivelEnsino: curso.nivelEnsino,
-    grupoAreaEnem: curso.grupoAreaEnem?.codigo?.trim() ?? '',
+    grupoAreaEnem: curso.grupoAreaEnem?.codigo ?? '',
   };
 }
 
@@ -72,29 +86,50 @@ export function controleDoCampoDoServidor(field: string): keyof CursoForm | null
 
 /**
  * O grupo de área do ENEM vem do vocabulário que a própria API publica; o contrato o declara como
- * enumeração fechada. O grupo em branco continua indo como nulo, que a API aceita: o gerador
- * só deixou de listar o nulo no tipo.
+ * enumeração fechada e aceita nulo para "sem grupo". O grupo em branco é nulo; um código fora do
+ * contrato é defeito do código, não da pessoa, e interrompe a montagem.
  */
-function grupoAreaEnemDoComando<T extends string>(valor: string): T | undefined {
-  return nullIfBlank(valor) as T | undefined;
+function grupoAreaEnemDoComando<E extends Record<string, string>>(
+  contrato: E,
+  valor: string,
+): E[keyof E] | null {
+  return valor.trim() === ''
+    ? null
+    : codigoExigidoDoContrato(contrato, valor, 'o grupo de área do Enem');
+}
+
+/**
+ * O tipo gerado do pedido ainda não lista o nulo do grupo: sem grupo, o campo sai do pedido, que
+ * o contrato aceita como ausente.
+ */
+function semGrupoOuComEle<T>(grupo: T | null): { readonly grupoAreaEnem?: T } {
+  return grupo === null ? {} : { grupoAreaEnem: grupo };
+}
+
+function camposComuns(valores: ValoresDoCurso) {
+  return {
+    codigo: valores.codigo,
+    nome: valores.nome.trim(),
+    grau: valores.grau.trim(),
+    nivelEnsino: valores.nivelEnsino.trim(),
+  };
 }
 
 export function comandoDeCriacao(valores: ValoresDoCurso): CriarCursoCommand {
   return {
-    codigo: valores.codigo,
-    nome: nullIfBlank(valores.nome),
-    grau: nullIfBlank(valores.grau),
-    nivelEnsino: nullIfBlank(valores.nivelEnsino),
-    grupoAreaEnem: grupoAreaEnemDoComando<CriarCursoCommandGrupoAreaEnem>(valores.grupoAreaEnem),
+    ...camposComuns(valores),
+    ...semGrupoOuComEle(
+      grupoAreaEnemDoComando(CriarCursoCommandGrupoAreaEnem, valores.grupoAreaEnem),
+    ),
   };
 }
 
 export function comandoDeAtualizacao(id: string, valores: ValoresDoCurso): AtualizarCursoCommand {
   return {
-    ...comandoDeCriacao(valores),
+    ...camposComuns(valores),
     id,
-    grupoAreaEnem: grupoAreaEnemDoComando<AtualizarCursoCommandGrupoAreaEnem>(
-      valores.grupoAreaEnem,
+    ...semGrupoOuComEle(
+      grupoAreaEnemDoComando(AtualizarCursoCommandGrupoAreaEnem, valores.grupoAreaEnem),
     ),
   };
 }

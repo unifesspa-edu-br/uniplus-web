@@ -4,7 +4,10 @@ import type { ApresentacaoDoCampo } from '../editor-de-formulario/modelo/tipos';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import type { CampoNoPasso } from './passos-do-formulario';
-import type { PressupostoDoFormulario } from './formulario-do-candidato.model';
+import type {
+  PressupostoDoFormulario,
+  ValorDeEnumDaResposta,
+} from './formulario-do-candidato.model';
 import type { CampoAvaliado, ValorJson } from './interpretador/regras-do-formulario';
 
 /** A forma do valor de um pressuposto sem apresentação, que quem simula escolhe. */
@@ -18,10 +21,10 @@ const FORMAS: readonly { readonly tipo: string; readonly rotulo: string }[] = [
 function apresentacaoDoPressuposto(
   pressuposto: PressupostoDoFormulario,
   tipo: string,
-): ApresentacaoDoCampo {
+): ApresentacaoDoCampo<ValorDeEnumDaResposta> {
   return {
     rotulo: pressuposto.rotulo?.trim() || pressuposto.fatoCodigo,
-    tipoDeCampo: tipo,
+    tipoDeCampo: { codigo: tipo },
     ajuda: null,
     pedirConfirmacao: false,
   };
@@ -96,7 +99,7 @@ function avaliadoDoPressuposto(fatoCodigo: string): CampoAvaliado {
                   @for (forma of formas; track forma.tipo) {
                     <option
                       [value]="forma.tipo"
-                      [selected]="forma.tipo === item.campo.campo.apresentacao.tipoDeCampo"
+                      [selected]="forma.tipo === item.campo.campo.apresentacao.tipoDeCampo.codigo"
                     >
                       {{ forma.rotulo }}
                     </option>
@@ -137,7 +140,7 @@ export class PressupostosDaSimulacaoComponent {
     this.pressupostos().map((pressuposto) => {
       const semApresentacao = !pressuposto.tipoDeCampo;
       const tipo =
-        pressuposto.tipoDeCampo ?? this.formaEscolhida()[pressuposto.fatoCodigo] ?? 'TEXTO';
+        pressuposto.tipoDeCampo?.codigo ?? this.formaEscolhida()[pressuposto.fatoCodigo] ?? 'TEXTO';
       const campo = campoDoPressuposto(pressuposto, tipo);
       return { pressuposto, semApresentacao, campo };
     }),

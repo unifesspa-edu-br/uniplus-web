@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ExigenciasDoRascunho } from '../../processo-seletivo.models';
-import { exigenciaCopiadaParaFase } from './alcance-das-exigencias';
+import { exigenciaCopiadaParaFase, valendoEmTodasAsFases } from './alcance-das-exigencias';
 import {
   ID_HABILITACAO,
   ID_ISENCAO,
@@ -20,7 +20,9 @@ describe('alcance de todas as fases', () => {
    */
   it('exige o documento na fase acrescentada depois de declarada a intenção', () => {
     const declarado: ExigenciasDoRascunho = {
-      ...rascunho(exigencia({ faseCodigo: 'HABILITACAO', obrigatorio: false })),
+      ...rascunho(
+        exigencia({ faseCodigo: 'ISENCAO', formularioCodigo: 'INSCRICAO', obrigatorio: false }),
+      ),
       emTodasAsFases: [ID_RG],
     };
 
@@ -85,5 +87,29 @@ describe('exigenciaCopiadaParaFase', () => {
       formularioCodigo: null,
     });
     expect(lida.chave).toBe('exigencia_rg');
+  });
+
+  it('a cópia não leva a fase lida do modelo, que é de outra fase', () => {
+    const lida = exigencia({ faseCodigo: '', faseIdLido: 'fase-fora', formularioCodigo: 'X' });
+    expect(exigenciaCopiadaParaFase(lida, 'HABILITACAO').faseIdLido).toBeNull();
+  });
+});
+
+describe('valendoEmTodasAsFases', () => {
+  it('conserva a fase lida do documento de fase que saiu do cronograma', () => {
+    const modelo = exigencia({ formularioCodigo: 'HABILITACAO' });
+    const lido = exigencia({ faseCodigo: '', faseIdLido: 'fase-fora', formularioCodigo: 'X' });
+    const contexto = {
+      fases: ['ISENCAO', 'HABILITACAO'],
+      faseAberta: 'HABILITACAO',
+      modelo,
+      repeticao: null,
+      restricao: undefined,
+    };
+
+    const estendido = valendoEmTodasAsFases(rascunho(modelo, lido), ID_RG, contexto);
+
+    const fases = comando(estendido).map((regra) => regra.documento?.momento?.faseId);
+    expect(fases).toContain('fase-fora');
   });
 });

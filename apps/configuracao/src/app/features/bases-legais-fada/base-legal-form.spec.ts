@@ -58,11 +58,11 @@ describe('formulário de base legal', () => {
     });
   });
 
-  it('envia o tipo nulo quando nenhum tipo foi escolhido', () => {
+  it('não monta o pedido quando nenhum tipo foi escolhido', () => {
     const form = criarFormularioDeBaseLegal();
     form.reset(valoresEmBrancoDaBaseLegal());
 
-    expect(comandoDeCriacao(form, []).tipoInstrumento).toBeNull();
+    expect(comandoDeCriacao(form, [])).toBeNull();
   });
 
   it('apara os textos nos comandos e envia só código, nome e UF de cada município', () => {

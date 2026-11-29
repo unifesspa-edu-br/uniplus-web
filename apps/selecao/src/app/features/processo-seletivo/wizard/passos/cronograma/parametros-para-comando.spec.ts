@@ -11,65 +11,47 @@ import {
 } from '../../shared/configuracao-do-recurso/parametros-do-recurso';
 import { parametrosParaComando } from './cronograma-para-comando';
 
-const comParametros = (parcial: Partial<ParametrosDoRecurso>) =>
-  parametrosParaComando({ ...PARAMETROS_EM_BRANCO, admiteInstanciaSuperior: false, ...parcial });
+/** Os parâmetros que o pedido exige, já preenchidos; cada teste muda só o que quer provar. */
+const PREENCHIDOS: ParametrosDoRecurso = {
+  ...PARAMETROS_EM_BRANCO,
+  prazoValor: '2',
+  prazoUnidade: U.DIAS_UTEIS,
+  admiteInstanciaSuperior: false,
+  efeitoSuspensivo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
+};
 
-interface CasoDePrazo {
-  readonly nome: string;
-  readonly valor: string;
-  readonly unidade: ParametrosDoRecurso['prazoUnidade'];
-  readonly enviado: { readonly valor: number | null; readonly unidade: string | null };
-}
+const comParametros = (parcial: Partial<ParametrosDoRecurso>) =>
+  parametrosParaComando({ ...PREENCHIDOS, ...parcial });
 
 describe('parametrosParaComando: prazo de interposição', () => {
-  const casos: readonly CasoDePrazo[] = [
-    { nome: 'vazio', valor: '', unidade: '', enviado: { valor: null, unidade: null } },
-    { nome: 'zero', valor: '0', unidade: U.HORAS, enviado: { valor: 0, unidade: U.HORAS } },
-    {
-      nome: 'negativo, que não é número',
-      valor: '-1',
-      unidade: U.HORAS,
-      enviado: { valor: null, unidade: U.HORAS },
-    },
-    {
-      nome: 'texto que não é número',
-      valor: 'dois',
-      unidade: U.HORAS,
-      enviado: { valor: null, unidade: U.HORAS },
-    },
-    { nome: 'sem unidade', valor: '3', unidade: '', enviado: { valor: 3, unidade: null } },
-    {
-      nome: 'fração em dias úteis',
-      valor: '1,5',
-      unidade: U.DIAS_UTEIS,
-      enviado: { valor: 1.5, unidade: U.DIAS_UTEIS },
-    },
-    {
-      nome: 'em dias corridos lido',
-      valor: '2',
-      unidade: U.DIAS,
-      enviado: { valor: 2, unidade: U.DIAS },
-    },
-    {
-      nome: 'válido',
-      valor: '2',
-      unidade: U.DIAS_UTEIS,
-      enviado: { valor: 2, unidade: U.DIAS_UTEIS },
-    },
-  ];
+  it.each([
+    ['zero', '0', U.HORAS, 0],
+    ['fração em dias úteis', '1,5', U.DIAS_UTEIS, 1.5],
+    ['em dias corridos lido', '2', U.DIAS, 2],
+    ['válido', '2', U.DIAS_UTEIS, 2],
+  ] as const)('%s: envia o valor e a unidade como estão', (_nome, valor, unidade, enviado) => {
+    expect(comParametros({ prazoValor: valor, prazoUnidade: unidade })).toMatchObject({
+      prazoValor: enviado,
+      prazoUnidade: unidade,
+    });
+  });
 
-  it.each(casos)(
-    '$nome: envia o valor e a unidade como estão, e a API recusa o que não vale',
-    ({ valor, unidade, enviado }) => {
-      expect(comParametros({ prazoValor: valor, prazoUnidade: unidade })).toMatchObject({
-        prazoValor: enviado.valor,
-        prazoUnidade: enviado.unidade,
-      });
+  it.each([
+    ['vazio', '', U.HORAS],
+    ['negativo, que não é número', '-1', U.HORAS],
+    ['texto que não é número', 'dois', U.HORAS],
+    ['sem unidade', '3', ''],
+  ] as const)(
+    '%s: interrompe a montagem, porque o pedido exige prazo e unidade e a tela os cobra antes',
+    (_nome, valor, unidade) => {
+      expect(() => comParametros({ prazoValor: valor, prazoUnidade: unidade })).toThrow(
+        'O pedido só é montado depois de preencher',
+      );
     },
   );
 
   it('não troca o prazo em branco por zero', () => {
-    expect(comParametros({}).prazoValor).toBeNull();
+    expect(() => comParametros({ prazoValor: '' })).toThrow('o prazo do recurso');
   });
 
   it('envia com mais de quatro casas decimais como está, para a API dar o código do validador', () => {
@@ -124,8 +106,8 @@ describe('parametrosParaComando: instância superior e prazo da 2ª instância',
 });
 
 describe('parametrosParaComando: efeito suspensivo e guarda da vaga', () => {
-  it('efeito vazio vai nulo', () => {
-    expect(comParametros({ efeitoSuspensivo: '' }).efeitoSuspensivo).toBeNull();
+  it('efeito vazio interrompe a montagem: o pedido o exige e a tela o cobra antes', () => {
+    expect(() => comParametros({ efeitoSuspensivo: '' })).toThrow('o efeito suspensivo do recurso');
   });
 
   it('efeito e guarda do vocabulário vão pelo código', () => {

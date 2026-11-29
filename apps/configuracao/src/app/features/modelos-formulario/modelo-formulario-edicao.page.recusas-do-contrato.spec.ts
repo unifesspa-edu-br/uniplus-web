@@ -14,6 +14,7 @@ import {
   salvar,
   SEM_REGRAS_DO_CAMPO,
 } from './modelo-formulario-edicao.page.testing';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 type ConteudoDoModelo = ModeloFormularioView['conteudo'];
 type Campo = ConteudoDoModelo['itens'][number];
@@ -31,7 +32,7 @@ const umCampo = (fatoCodigo: string, ordem: number, paginaCodigo: string | null)
   ordem,
   apresentacao: {
     rotulo: `Campo ${fatoCodigo}`,
-    tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
+    tipoDeCampo: valorDeTeste(TipoDeCampoCodigo.SIM_OU_NAO),
     ajuda: null,
     pedirConfirmacao: false,
   },

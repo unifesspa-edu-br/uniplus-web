@@ -1,6 +1,7 @@
 import type { AnexoDoEditalRequest } from '@uniplus/shared-data/selecao';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
+import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 
 /** Quantos anexos um edital aceita. */
 export const LIMITE_DE_ANEXOS = 20;
@@ -120,4 +121,41 @@ export function mensagensDosAnexos(anexos: readonly AnexoDoEdital[]): string[] {
 function recusaDoNomeComoMensagem(anexo: AnexoDoEdital): string[] {
   const recusa = recusaDoNomeDoAnexo(anexo.nome, anexo.nomeArquivo);
   return recusa === null ? [] : [`Anexo ${anexo.nomeArquivo}: ${recusa}`];
+}
+
+/** O que a tela diz do nome de um anexo: as recusas do servidor a ele e a ligação com o campo. */
+export interface EstadoDoNomeDoAnexo {
+  /** Por que o nome não serviria, dito enquanto se digita, não só ao publicar; `null` quando serve. */
+  readonly erro: string | null;
+  readonly recusas: readonly RecusaOrdenada[];
+  readonly invalido: boolean;
+  readonly descritoPor: string;
+}
+
+/**
+ * As recusas de `anexos[posicao].nome` da publicação, somadas à recusa local do nome. A posição é a
+ * do anexo entre os confirmados, que é a ordem em que o pedido os envia.
+ */
+export function estadoDoNomeDoAnexo(
+  { id, nome, nomeArquivo }: AnexoDoEdital,
+  posicao: number,
+  recusasDaPublicacao: readonly RecusaOrdenada[],
+): EstadoDoNomeDoAnexo {
+  const erroLocal = recusaDoNomeDoAnexo(nome, nomeArquivo);
+  const campo = `anexos[${posicao}].nome`;
+  const recusas = recusasDaPublicacao.filter((recusa) => recusa.campo === campo);
+  return {
+    erro: erroLocal,
+    recusas,
+    invalido: erroLocal !== null || haRecusaAtiva(recusas),
+    descritoPor: idsDoNome(id, erroLocal !== null, recusas.length > 0),
+  };
+}
+
+function idsDoNome(id: string, comErro: boolean, comRecusa: boolean): string {
+  return [
+    `anexo-nome-dica-${id}`,
+    ...(comErro ? [`anexo-nome-erro-${id}`] : []),
+    ...(comRecusa ? [`anexo-nome-recusa-${id}`] : []),
+  ].join(' ');
 }

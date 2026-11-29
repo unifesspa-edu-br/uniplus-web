@@ -13,7 +13,7 @@ import {
   AtualizarBaseLegalDoFadaCommand,
   type TipoInstrumentoNormativoCodigo,
 } from '@uniplus/shared-data/configuracao';
-import { controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
+import { codigoEscolhido, controlNameFromBackendField } from '../../shared/formulario';
 
 export interface BaseLegalForm {
   tipoInstrumento: FormControl<TipoInstrumentoNormativoCodigo | ''>;
@@ -89,12 +89,14 @@ export function campoDoServidor(field: string): CampoDoServidor | null {
 export function comandoDeCriacao(
   form: FormGroup<BaseLegalForm>,
   municipios: readonly MunicipioDaBaseLegalDoFadaDto[],
-): CriarBaseLegalDoFadaCommand {
+): CriarBaseLegalDoFadaCommand | null {
   const valor = form.getRawValue();
+  const tipoInstrumento = codigoEscolhido(valor.tipoInstrumento);
+  if (tipoInstrumento === null) return null;
   return {
-    tipoInstrumento: valor.tipoInstrumento === '' ? null : valor.tipoInstrumento,
-    identificacao: nullIfBlank(valor.identificacao),
-    descricao: nullIfBlank(valor.descricao),
+    tipoInstrumento,
+    identificacao: valor.identificacao.trim(),
+    descricao: valor.descricao.trim(),
     municipios: municipios.map(({ codigoIbge, nome, uf }) => ({ codigoIbge, nome, uf })),
   };
 }
@@ -104,6 +106,7 @@ export function comandoDeAtualizacao(
   id: string,
   form: FormGroup<BaseLegalForm>,
   municipios: readonly MunicipioDaBaseLegalDoFadaDto[],
-): AtualizarBaseLegalDoFadaCommand {
-  return { id, ...comandoDeCriacao(form, municipios) };
+): AtualizarBaseLegalDoFadaCommand | null {
+  const criacao = comandoDeCriacao(form, municipios);
+  return criacao === null ? null : { id, ...criacao };
 }

@@ -47,7 +47,7 @@ import { recusaPorCodigo } from './recusas-da-modalidade';
 import {
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  textoDasCausasGerais,
 } from '../../shared/formulario';
 
 const CORPO_DIVERGENTE = 'uniplus.idempotency.body_mismatch';
@@ -246,6 +246,7 @@ export class EdicaoDaModalidade {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
+    if (this.modalidadeNaoEncontrada(problem)) return;
     if (this.recusarNoFormulario(problem)) {
       this.renovarChave();
       return;
@@ -255,10 +256,23 @@ export class EdicaoDaModalidade {
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
+  /** Na atualização, a modalidade que sumiu leva de volta à lista, antes de qualquer outra recusa. */
+  private modalidadeNaoEncontrada(problem: ProblemDetails): boolean {
+    if (!this.modoEdicao || problem.status !== STATUS_HTTP.NAO_ENCONTRADO) return false;
+    this.notifications.warning(
+      'Modalidade não encontrada',
+      'Ela foi removida por outra pessoa. A lista será mostrada de novo.',
+    );
+    void this.router.navigate(ROTA_DA_LISTA);
+    return true;
+  }
+
   /** Marca a recusa junto do campo ou da regra; diz se a recusa coube no formulário. */
   private recusarNoFormulario(problem: ProblemDetails): boolean {
     const errosDeCampo = problem.errors ?? [];
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && errosDeCampo.length > 0) {
+    const comRecusasSomadas =
+      problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO || problem.status === STATUS_HTTP.CONFLITO;
+    if (comRecusasSomadas && errosDeCampo.length > 0) {
       this.aplicarErrosDeValidacao(separarCausas(errosDeCampo), problem);
       return true;
     }
@@ -279,18 +293,17 @@ export class EdicaoDaModalidade {
   }
 
   private aplicarErrosDeValidacao(causas: CausasDoProblema, problem: ProblemDetails): void {
-    let aplicouAlgum = false;
     const recusasDaRegra: string[] = [];
+    const semControle: string[] = [];
     for (const erro of causas.deCampo) {
-      if (ehDaRegra(erro.field)) {
-        recusasDaRegra.push(erro.message);
-        aplicouAlgum = true;
-      } else {
-        aplicouAlgum = this.marcarControle(erro, problem) || aplicouAlgum;
-      }
+      if (ehDaRegra(erro.field)) recusasDaRegra.push(erro.message);
+      else if (!this.marcarControle(erro, problem))
+        semControle.push(`${erro.message} (${erro.code})`);
     }
     this.aplicabilidade.recusas.set(recusasDaRegra);
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
+    const gerais = textoDasCausasGerais(causas.gerais);
+    const textos = [...semControle, gerais].filter((texto) => texto !== null);
+    this.erro.set(textos.length === 0 ? null : textos.join(' '));
   }
 
   private marcarControle(erro: CausaDeCampo, problem: ProblemDetails): boolean {

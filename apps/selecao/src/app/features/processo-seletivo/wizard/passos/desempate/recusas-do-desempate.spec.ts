@@ -56,6 +56,42 @@ describe('recusaAoGravarODesempate', () => {
     ).toBe('Uma das áreas já é citada por outro critério de desempate.');
   });
 
+  it('leva ao critério a recusa do dado que o processo não coleta, pela mensagem da API', () => {
+    expect(
+      recusaAoGravarODesempate(
+        {
+          field: 'classificacao.criterios[1].parametros.fato',
+          code: 'uniplus.selecao.criterio_desempate.dado_nao_coletado',
+          message: 'O processo não coleta o dado do critério.',
+        },
+        criterios,
+        rotulo,
+      ),
+    ).toBe('Critério de desempate 2: O processo não coleta o dado do critério.');
+  });
+
+  it('soma a recusa do dado e a da área, cada uma no critério dela', () => {
+    const erros = [
+      { field: 'criterios[0].parametros.fato', code: 'x.y', message: 'Dado não coletado' },
+      { field: 'criterios[1].areas[0]', code: `${PREFIXO}desempate_area_enem_fora_do_quadro` },
+    ];
+
+    expect(erros.map((erro) => recusaAoGravarODesempate(erro, criterios, rotulo))).toEqual([
+      'Critério de desempate 1: Dado não coletado.',
+      'Critério de desempate 2: a área Matemática não é comum a todos os grupos da resolução de Peso por Área.',
+    ]);
+  });
+
+  it('sem mensagem, a recusa do dado cai no texto geral da tela', () => {
+    expect(
+      recusaAoGravarODesempate(
+        { field: 'criterios[0].parametros.fato', code: 'x.y', message: ' ' },
+        criterios,
+        rotulo,
+      ),
+    ).toBeNull();
+  });
+
   it('devolve null para o code que a tela não explica', () => {
     expect(
       recusaAoGravarODesempate({ field: 'criterios[0]', code: 'outro' }, criterios, rotulo),

@@ -1030,15 +1030,18 @@ export interface components {
             readonly expiraEm: string;
         };
         readonly AprovarEtapaDaVersaoRequest: {
-            readonly etapa: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etapa: string;
         };
         readonly AprovarPedidoDeConcessaoRequest: {
             /** Format: date-time */
             readonly validaAte?: null | string;
         };
         readonly AtenderProvidenciaRequest: {
-            readonly motivo: null | string;
-            readonly confirmacaoEmail: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly confirmacaoEmail: string;
         };
         readonly AtoDoDesfechoDto: {
             /** Format: date-time */
@@ -1071,7 +1074,8 @@ export interface components {
             readonly nome: null | string;
         };
         readonly CancelarVersaoDoPerfilRequest: {
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         readonly CausaDoEncerramento: {
             readonly codigo: components["schemas"]["CausaDoEncerramentoCodigo"];
@@ -1171,24 +1175,32 @@ export interface components {
             readonly ehDoLeitor: boolean;
         };
         readonly ConfirmarAnexoDoPedidoRequest: {
-            readonly etag: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etag: string;
         };
         readonly ConfirmarDocumentoDaInstalacaoRequest: {
-            readonly etag: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etag: string;
         };
         readonly ConfirmarDocumentoDaVersaoRequest: {
-            readonly etag: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etag: string;
         };
         readonly ConfirmarInstalacaoRequest: {
-            readonly codigo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
         };
         readonly CriarPedidoDeConcessaoRequest: {
-            readonly beneficiarioEmail: null | string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly perfilId: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly justificativa: string;
+            readonly beneficiarioEmail?: null | string;
             /** Format: uuid */
-            readonly unidadeId: null | string;
-            readonly justificativa: null | string;
+            readonly unidadeId?: null | string;
             /** Format: date-time */
             readonly validaAteSugerida?: null | string;
             /** @default false */
@@ -1197,32 +1209,47 @@ export interface components {
             readonly termoVersaoApresentadaId?: null | string;
         };
         readonly DadosDaVersaoRequest: {
-            readonly nome: null | string;
-            readonly descricao: null | string;
-            readonly permissoes: null | readonly string[];
-            readonly protocolo: null | string;
-            /** Format: int64 */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly descricao: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly permissoes: readonly string[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly protocolo: string;
+            /**
+             * Format: int64
+             * @description Obrigatório; ausente ou nulo é recusado (422). Tamanho do PDF, em bytes: de 1 byte a 10 MB.
+             */
             readonly tamanhoDoDocumento: number;
         };
         readonly DecidirEtapaDaProtecaoRequest: {
-            readonly decisoes: null | readonly components["schemas"]["DecisaoDaMigracaoRequest"][];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly decisoes: readonly components["schemas"]["DecisaoDaMigracaoRequest"][];
             readonly confirmacaoDeExclusao: boolean;
         };
         readonly DecidirReclassificacaoRequest: {
-            readonly etapa: null | string;
-            readonly resultado: null | string;
-            readonly concessoes: null | readonly string[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etapa: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly resultado: string;
             readonly todas: boolean;
-            readonly motivo: null | string;
+            readonly concessoes?: null | readonly string[];
+            readonly motivo?: null | string;
         };
         readonly DecidirRetidaRequest: {
-            readonly decisao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly decisao: string;
             readonly confirmacaoDeExclusao: boolean;
         };
         readonly DecisaoDaMigracaoRequest: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly concessaoId: string;
-            readonly decisao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly decisao: string;
         };
         readonly DecisaoDaReclassificacaoDto: {
             /** Format: uuid */
@@ -1301,19 +1328,26 @@ export interface components {
             readonly em: string;
         };
         readonly EncerrarRevisaoRequest: {
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
             readonly confirmacaoDeExclusao: boolean;
         };
         readonly EnviarAnexoDoPedidoRequest: {
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Obrigatório; ausente ou nulo é recusado (422). Tamanho do PDF, em bytes: de 1 byte a 10 MB.
+             */
             readonly tamanhoDoPdf: number;
         };
         readonly EnviarDecisoesDaRevisaoRequest: {
-            readonly decisoes: null | readonly components["schemas"]["DecisaoDaMigracaoRequest"][];
             readonly confirmacaoDeExclusao: boolean;
+            readonly decisoes?: null | readonly components["schemas"]["DecisaoDaMigracaoRequest"][];
         };
         readonly EnviarDocumentoDaVersaoRequest: {
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Obrigatório; ausente ou nulo é recusado (422). Tamanho do PDF, em bytes: de 1 byte a 10 MB.
+             */
             readonly tamanhoDoDocumento: number;
         };
         readonly EnvioDoDocumentoDto: {
@@ -1380,15 +1414,23 @@ export interface components {
             readonly nome?: null | string;
         };
         readonly IdentidadeInformadaDto: {
-            readonly emissor: null | string;
-            readonly contaId: null | string;
-            readonly email?: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly emissor: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly contaId: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly email: string;
             readonly nome?: null | string;
         };
         readonly IniciarInstalacaoRequest: {
-            readonly gestores: null | readonly components["schemas"]["IdentidadeInformadaDto"][];
-            readonly numeroDoDocumento: null | string;
-            /** Format: int64 */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). Informe exatamente dois gestores distintos. */
+            readonly gestores: readonly components["schemas"]["IdentidadeInformadaDto"][];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly numeroDoDocumento: string;
+            /**
+             * Format: int64
+             * @description Obrigatório; ausente ou nulo é recusado (422). Tamanho do PDF, em bytes: de 1 byte a 10 MB.
+             */
             readonly tamanhoDoPdf: number;
         };
         readonly InstalacaoDto: {
@@ -1480,7 +1522,8 @@ export interface components {
             readonly resources: readonly components["schemas"]["ResourceDoCatalogoResponse"][];
         };
         readonly MotivoDaContencaoRequest: {
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         readonly MudancaDaPermissaoDto: {
             readonly classificacaoAnterior: components["schemas"]["ClassificacaoDeProtecao"];
@@ -1658,14 +1701,21 @@ export interface components {
             }[];
         };
         readonly ProporVersaoRequest: {
-            readonly nome: null | string;
-            readonly descricao: null | string;
-            readonly permissoes: null | readonly string[];
-            readonly protocolo: null | string;
-            /** Format: int64 */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly descricao: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly permissoes: readonly string[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly protocolo: string;
+            /**
+             * Format: int64
+             * @description Obrigatório; ausente ou nulo é recusado (422). Tamanho do PDF, em bytes: de 1 byte a 10 MB.
+             */
             readonly tamanhoDoDocumento: number;
-            readonly motivoDaRemocao: null | string;
-            readonly categoriaDaRemocao: null | string;
+            readonly motivoDaRemocao?: null | string;
+            readonly categoriaDaRemocao?: null | string;
         };
         readonly ProvidenciaDto: {
             /** Format: uuid */
@@ -1695,8 +1745,10 @@ export interface components {
             readonly impedidoDeResponder: boolean;
         };
         readonly PublicarVersaoDoTermoRequest: {
-            readonly texto: null | string;
-            readonly ato: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly texto: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly ato: string;
             /** Format: uuid */
             readonly versaoVigenteEsperadaId: null | string;
         };
@@ -1715,11 +1767,14 @@ export interface components {
             readonly concessoes: readonly components["schemas"]["ConcessaoSuspensaDto"][];
         };
         readonly RecusarEtapaDaVersaoRequest: {
-            readonly etapa: null | string;
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etapa: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         readonly RecusarPedidoDeConcessaoRequest: {
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         readonly RegistroDaContencaoDto: {
             /** Format: uuid */
@@ -1740,16 +1795,19 @@ export interface components {
             readonly decisorTemConcessao: null | boolean;
         };
         readonly RemoverPermissoesRequest: {
-            readonly permissoes: null | readonly string[];
-            readonly motivo: null | string;
-            readonly categoria: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly permissoes: readonly string[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
+            readonly categoria?: null | string;
         };
         readonly ResourceDoCatalogoResponse: {
             readonly resource: string;
             readonly permissoes: readonly components["schemas"]["PermissaoDoCatalogoResponse"][];
         };
         readonly ResponderProvidenciaRequest: {
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         readonly ResultadoDaDecisao: {
             readonly codigo: components["schemas"]["ResultadoDaDecisaoCodigo"];
@@ -1783,8 +1841,10 @@ export interface components {
             readonly etapasPendentes: readonly components["schemas"]["EtapaDaVersao"][];
         };
         readonly RetomadaDaSuspensaoRequest: {
-            readonly etapa: null | string;
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etapa: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         readonly RevisaoDasConcessoesDto: {
             /** Format: uuid */
@@ -1839,11 +1899,14 @@ export interface components {
             readonly pendentes: number;
         };
         readonly RevogarConcessaoRequest: {
-            readonly motivo: null | string;
-            readonly confirmacaoEmail: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly confirmacaoEmail: string;
         };
         readonly RevogarItemDaRevisaoRequest: {
-            readonly motivo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly motivo: string;
         };
         /**
          * @description - `ATIVA`: Ativa
@@ -1984,10 +2047,15 @@ export interface components {
          */
         readonly SituacaoDoPedidoCodigo: SituacaoDoPedidoCodigo;
         readonly SolicitarProvidenciaRequest: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly concessaoId: string;
-            readonly tipo: null | string;
-            readonly fundamento: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly fundamento: string;
         };
         readonly SuspensaoDoPerfilDto: {
             /** Format: date-time */

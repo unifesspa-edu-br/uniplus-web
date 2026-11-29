@@ -25,7 +25,7 @@ const FORMULARIO: FormularioDoCandidato = {
       codigo: 'DADOS',
       codigoNasRegras: 'Inscricao:DADOS',
       ordem: 0,
-      tipo: 'SECAO',
+      tipo: { codigo: 'SECAO' },
       apresentacao: apresentacaoDaPagina('Dados'),
     },
   ],

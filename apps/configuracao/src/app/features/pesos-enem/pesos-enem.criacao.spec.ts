@@ -5,6 +5,7 @@ import {
   PROBLEMA_PESO_EXCEDE_MAXIMO,
   flushProblema,
   problem,
+  recusa422,
   responderCriacoes,
 } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste, areaDo } from './pesos-enem.testing';
@@ -72,35 +73,35 @@ describe('PesosEnemPage — cadastro de resolução', () => {
     await t.atualizarAplicacao();
   });
 
-  // `Validators.required` aceita espaços em branco: sem normalizar, o payload levaria '' e o
-  // backend responderia sobre formato, não sobre ausência.
-  it('PesosEnemPage_Criar_CamposDeTextoEmBrancoViajamComoNull', async () => {
+  // Texto só de espaços é texto em branco: o campo fica obrigatório antes do envio e nenhum
+  // pedido parte com valor vazio.
+  it('PesosEnemPage_Criar_ResolucaoEBaseLegalSoComEspacos_MarcamObrigatorioESemPedido', async () => {
     await t.carregarUmaPagina([]);
     t.criacao.abrir();
     t.criacao.form.patchValue({ resolucao: '   ', baseLegalGlobal: '  ' });
     const requests = await t.enviarCriacaoPeloModelo();
-    expect(requests).toHaveLength(4);
-    requests.forEach((req) => {
-      expect(req.request.body).toMatchObject({ resolucao: null, baseLegal: null });
-    });
-    responderCriacoes(requests);
-    await t.recarregarCom([]);
+    expect(requests).toHaveLength(0);
+    expect(t.erroDoCampoLote('resolucao')).toBe('Campo obrigatório.');
+    expect(t.erroDoCampoLote('baseLegalGlobal')).toBe('Campo obrigatório.');
   });
 
-  it('PesosEnemPage_Criar_CodigosComEspacosViajamAparadosNoPayload', async () => {
+  it('PesosEnemPage_Criar_CodigosComEspacosViajamComoDigitadosEARecusaDaApiAparece', async () => {
     const areas = AREAS.map((a, i) => (i === 0 ? { ...a, codigo: ` ${a.codigo} ` } : a));
     const grupos = GRUPOS.map((g, i) => (i === 0 ? { ...g, codigo: ` ${g.codigo} ` } : g));
     await t.carregarUmaPagina([], areas, grupos);
     await t.abrirCadastroPreenchido();
     const requests = await t.enviarCriacaoPeloModelo();
     expect(requests).toHaveLength(GRUPOS.length);
-    expect(requests.map((req) => req.request.body.grupoCurso)).toEqual(GRUPOS.map((g) => g.codigo));
-    const codigosDasAreas = requests.map((req) =>
-      req.request.body.areas.map((a: { codigo: string }) => a.codigo),
+    expect(requests.map((req) => req.request.body.grupoCurso)).toEqual(
+      GRUPOS.map((g, i) => (i === 0 ? ` ${g.codigo} ` : g.codigo)),
     );
-    expect(codigosDasAreas).toEqual(requests.map(() => AREAS.map((a) => a.codigo)));
-    responderCriacoes(requests);
-    await t.recarregarCom([]);
+    expect(requests[0]?.request.body.areas[0].codigo).toBe(` ${AREAS[0]?.codigo} `);
+    recusa422(requests[0], [
+      { field: 'grupoCurso', code: 'c1', message: 'O código não pode ter espaços.' },
+    ]);
+    responderCriacoes(requests.slice(1));
+    await t.atualizarAplicacao();
+    expect(t.criacao.erro()).toContain('O código não pode ter espaços.');
   });
 
   // Regressão: renovar a key numa falha transitória (rede/5xx) trocaria um retry idempotente

@@ -1,7 +1,17 @@
 import { CategoriaDaRemocao } from '@uniplus/shared-data/autorizacao';
-import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  Validators,
+  type ValidatorFn,
+} from '@angular/forms';
 import type { PerfilDto } from '@uniplus/shared-data/autorizacao';
-import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../shared/formulario';
+import {
+  controlNameFromBackendField,
+  mensagemDeErroDoControle,
+  obrigatorioNaoEmBranco,
+} from '../../shared/formulario';
 
 export type CampoDoPerfil =
   | 'nome'
@@ -80,20 +90,33 @@ export function exigirCamposDaProposta(
   exigencias: { readonly documento: boolean; readonly remocao: boolean },
 ): void {
   alternarObrigatorio(form.controls.protocolo, exigencias.documento);
-  alternarObrigatorio(form.controls.motivoDaRemocao, exigencias.remocao);
+  alternarObrigatorio(form.controls.motivoDaRemocao, exigencias.remocao, obrigatorioNaoEmBranco);
   alternarObrigatorio(form.controls.categoriaDaRemocao, exigencias.remocao);
 }
 
-function alternarObrigatorio(controle: AbstractControl, obrigatorio: boolean): void {
-  if (obrigatorio === controle.hasValidator(Validators.required)) return;
-  if (obrigatorio) controle.addValidators(Validators.required);
-  else controle.removeValidators(Validators.required);
+function alternarObrigatorio(
+  controle: AbstractControl,
+  obrigatorio: boolean,
+  validador: ValidatorFn = Validators.required,
+): void {
+  if (obrigatorio === controle.hasValidator(validador)) return;
+  if (obrigatorio) controle.addValidators(validador);
+  else controle.removeValidators(validador);
   controle.updateValueAndValidity({ emitEvent: false });
 }
 
+/** A remoção de permissões, que a API recebe como `motivo` e `categoria`, vive nestes campos da tela. */
+const CAMPOS_DA_REMOCAO: Readonly<Record<string, CampoDoPerfil>> = {
+  motivo: 'motivoDaRemocao',
+  categoria: 'categoriaDaRemocao',
+};
+
 /** O controle que o servidor aponta pelo nome do campo, ou `null` se o campo não é do formulário. */
 export function controleDoCampoDoServidor(campo: string): CampoDoPerfil | null {
-  return controlNameFromBackendField<CampoDoPerfil>(campo, CAMPOS);
+  return (
+    CAMPOS_DA_REMOCAO[campo.toLowerCase()] ??
+    controlNameFromBackendField<CampoDoPerfil>(campo, CAMPOS)
+  );
 }
 
 /** A mensagem do campo depois de tocado: a do servidor, a de obrigatório da tela ou a genérica. */

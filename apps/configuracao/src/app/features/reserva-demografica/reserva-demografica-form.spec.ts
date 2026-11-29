@@ -44,14 +44,14 @@ describe('formulário de reserva demográfica', () => {
       ppiPercentual: 78.5,
       quilombolaPercentual: 1.2,
       pcdPercentual: 8.4,
-      baseLegal: null,
+      baseLegal: '',
     });
     expect(comandoDeAtualizacao('r1', valores)).toMatchObject({
       id: 'r1',
       censoReferencia: '2022',
     });
     expect(comandoDeCriacao(RESERVA_EM_BRANCO)).toMatchObject({
-      censoReferencia: null,
+      censoReferencia: '',
       ppiPercentual: 0,
     });
   });

@@ -20,7 +20,7 @@
       </select>
       <span class="field__hint">{{ dica() }}</span>
       @if (erroDoCampo('regraRemanejamento')) {
-        <span id="cfg-mod-regraRemanejamento-erro" class="field__error">{{
+        <span id="cfg-mod-regraRemanejamento-erro" class="field__error" role="alert">{{
           erroDoCampo('regraRemanejamento')
         }}</span>
       }
@@ -44,7 +44,7 @@
           }
         </select>
         @if (erroDoCampo('remanejamentoDestino')) {
-          <span id="cfg-mod-remanejamentoDestino-erro" class="field__error">{{
+          <span id="cfg-mod-remanejamentoDestino-erro" class="field__error" role="alert">{{
             erroDoCampo('remanejamentoDestino')
           }}</span>
         }
@@ -69,7 +69,7 @@
             }
           </select>
           @if (erroDoCampo('remanejamentoPar')) {
-            <span id="cfg-mod-remanejamentoPar-erro" class="field__error">{{
+            <span id="cfg-mod-remanejamentoPar-erro" class="field__error" role="alert">{{
               erroDoCampo('remanejamentoPar')
             }}</span>
           }
@@ -91,7 +91,7 @@
             }
           </select>
           @if (erroDoCampo('remanejamentoFallback')) {
-            <span id="cfg-mod-remanejamentoFallback-erro" class="field__error">{{
+            <span id="cfg-mod-remanejamentoFallback-erro" class="field__error" role="alert">{{
               erroDoCampo('remanejamentoFallback')
             }}</span>
           }

@@ -8,6 +8,7 @@ import type {
 } from '../../processo-seletivo.models';
 import { fatosCitadosPelasExigencias } from './fatos-coletados-da-inscricao';
 import { FATO_DA_IDADE } from './apuracao-da-idade';
+import { camposComImpedimentoIncompleto } from './impedimentos-do-formulario';
 
 /**
  * O que impede gravar o formulário.
@@ -22,6 +23,7 @@ export function problemasDoFormulario(
 ): readonly string[] {
   return [
     ...problemasDosRotulos(formulario),
+    ...problemasDosImpedimentos(formulario),
     ...problemasDaApuracaoDaIdade(formulario.referenciaTemporal, exigencias, fasesVivas),
   ];
 }
@@ -35,6 +37,15 @@ function problemasDosRotulos(formulario: FormularioDeInscricao): string[] {
       ({ codigo }) =>
         `Todo campo do formulário ${codigo} precisa do rótulo que o candidato vai ler.`,
     );
+}
+
+function problemasDosImpedimentos(formulario: FormularioDeInscricao): string[] {
+  return formulario.formularios.flatMap(({ codigo, conteudo }) =>
+    camposComImpedimentoIncompleto(conteudo).map(
+      (campo) =>
+        `O campo ${campo.apresentacao.rotulo.trim() || campo.fatoCodigo} do formulário ${codigo} tem impedimento sem a condição ou sem a mensagem ao candidato. Preencha os dois ou desligue o impedimento.`,
+    ),
+  );
 }
 
 const SEM_INSTANTE_DA_IDADE =

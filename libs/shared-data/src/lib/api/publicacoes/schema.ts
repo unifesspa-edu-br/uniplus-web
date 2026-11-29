@@ -178,9 +178,12 @@ export interface components {
             readonly hash: string;
         };
         readonly AnexoDoAtoInput: {
-            readonly nome: null | string;
-            readonly tipoMidia: null | string;
-            readonly hash: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoMidia: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly hash: string;
         };
         readonly AtoNormativoDto: {
             /** Format: uuid */
@@ -216,8 +219,10 @@ export interface components {
         readonly AtualizarTipoAtoPublicadoCommand: {
             /** Format: uuid */
             readonly id: string;
-            readonly codigo: null | string;
-            readonly nome: null | string;
+            /** @description Código do tipo, em letras maiúsculas e sublinhado. Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Nome do tipo de ato. Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
             /** @description Se o ato deste tipo produz nova versão congelada da configuração. Obrigatório; ausente ou nulo é recusado (422). */
             readonly congelaConfiguracao: boolean;
             /** @description Se o objeto do ato admite um único ato vivo deste tipo. Obrigatório; ausente ou nulo é recusado (422). */
@@ -245,8 +250,10 @@ export interface components {
             readonly atosConflitantes: readonly string[];
         };
         readonly CriarTipoAtoPublicadoCommand: {
-            readonly codigo: null | string;
-            readonly nome: null | string;
+            /** @description Código do tipo, em letras maiúsculas e sublinhado. Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Nome do tipo de ato. Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
             /** @description Se o ato deste tipo produz nova versão congelada da configuração. Obrigatório; ausente ou nulo é recusado (422). */
             readonly congelaConfiguracao: boolean;
             /** @description Se o objeto do ato admite um único ato vivo deste tipo. Obrigatório; ausente ou nulo é recusado (422). */
@@ -313,19 +320,27 @@ export interface components {
             }[];
         };
         readonly RegistrarAtoNormativoCommand: {
-            readonly orgao: null | string;
-            readonly serie: null | string;
-            /** Format: int32 */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly orgao: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly serie: string;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422). Deve ser maior que zero.
+             */
             readonly ano: number;
-            readonly numero: null | string;
-            readonly tipoCodigo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoCodigo: string;
             /**
              * Format: date
              * @description Obrigatório; ausente ou nulo é recusado (422). É a data que o documento declara.
              */
             readonly dataDoAto: string;
-            readonly documentoHash: null | string;
-            readonly assinante: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly documentoHash: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly assinante: string;
+            readonly numero?: null | string;
             /** Format: uuid */
             readonly versaoDoObjetoId?: null | string;
             readonly versaoDoObjetoHash?: null | string;
@@ -388,7 +403,8 @@ export interface components {
             readonly timestamp: string;
         };
         readonly VinculoEntidadeInput: {
-            readonly entidadeTipo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly entidadeTipo: string;
             /** Format: uuid */
             readonly entidadeId: string;
         };

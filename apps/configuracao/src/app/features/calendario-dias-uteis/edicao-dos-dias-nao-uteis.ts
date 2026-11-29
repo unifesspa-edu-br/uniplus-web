@@ -105,10 +105,10 @@ export class EdicaoDosDiasNaoUteis {
       this.form.markAllAsTouched();
       return;
     }
+    const comando = comandoDoDiaNaoUtil(this.form);
+    if (comando === null) return;
     const contexto = withIdempotencyKey(this.chave());
-    this.gravar(
-      this.api.criaNovaData(this.store.calendarioId(), comandoDoDiaNaoUtil(this.form), contexto),
-    );
+    this.gravar(this.api.criaNovaData(this.store.calendarioId(), comando, contexto));
   }
 
   private gravar(operacao: Observable<ApiResult<CalendarioDiasUteisDto | void>>): void {

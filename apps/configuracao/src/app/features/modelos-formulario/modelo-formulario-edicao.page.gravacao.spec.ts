@@ -1,6 +1,9 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture } from '@angular/core/testing';
 import {
+  OperadorCodigo,
+  TipoObrigatoriedadeCodigo,
+  TipoRestricaoValorCodigo,
   type FatoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
@@ -41,6 +44,35 @@ describe('ModeloFormularioEdicaoPage', () => {
     return propagar();
   }
 
+  it('não envia o impedimento sem mensagem e diz no resumo qual item precisa dela', async () => {
+    const semMensagem: ModeloFormularioView = {
+      ...modelo,
+      conteudo: {
+        ...modelo.conteudo,
+        itens: modelo.conteudo.itens.map((item) =>
+          item.fatoCodigo !== 'ESCOLA_PUBLICA'
+            ? item
+            : {
+                ...item,
+                regras: {
+                  ...item.regras,
+                  impedimento: { quando: item.regras.impedimento?.quando ?? [], mensagem: '' },
+                },
+              },
+        ),
+      },
+    };
+    const tela = await carregar(semMensagem);
+
+    salvar(tela);
+    const resumo = await propagar();
+
+    controller.expectNone((r) => r.method === 'PUT' && r.url === MODELO);
+    expect(resumo.querySelector('#cfg-modelo-resumo')?.textContent).toContain(
+      'Item 1 da página Escolaridade: escreva a mensagem do impedimento.',
+    );
+  });
+
   it('salva o conteúdo sem os dados básicos, que a API repõe, e com termos, grupos, restrições e impedimento intactos', async () => {
     const tela = await carregar();
 
@@ -55,12 +87,39 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(conteudo.itens.map((i: { fatoCodigo: string }) => i.fatoCodigo)).toEqual([
       'ESCOLA_PUBLICA',
     ]);
-    expect(conteudo.itens[0].regras.restricoes).toEqual(modelo.conteudo.itens[1].regras.restricoes);
-    expect(conteudo.itens[0].regras.impedimento).toEqual(
-      modelo.conteudo.itens[1].regras.impedimento,
-    );
-    expect(conteudo.termos).toEqual(modelo.conteudo.termos);
-    expect(conteudo.grupos).toEqual(modelo.conteudo.grupos);
+    expect(conteudo.itens[0].regras.restricoes).toEqual([
+      {
+        tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
+        minimo: null,
+        maximo: null,
+        entradas: [{ quando: null, valores: ['true'] }],
+        fatos: null,
+        dataMinima: null,
+        dataMaxima: null,
+      },
+    ]);
+    expect(conteudo.itens[0].regras.impedimento).toEqual({
+      quando: [[{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: false }]],
+      mensagem: 'Só para egressos.',
+    });
+    const sempre = {
+      exibicao: null,
+      obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+    };
+    expect(conteudo.termos).toEqual([
+      { codigo: 'LGPD', ordem: 0, termo: { termoId: 'T1', versaoId: 'V1' }, regras: sempre },
+    ]);
+    expect(conteudo.grupos).toEqual([
+      {
+        codigo: 'FAMILIA',
+        ordem: 2,
+        rotulo: 'Composição familiar',
+        paginaCodigo: 'SECAO_1',
+        ocorrencias: { minimo: 1, maximo: null, incluiCandidato: true },
+        regras: sempre,
+        subitens: [],
+      },
+    ]);
     expect(req.request.headers.get('Idempotency-Key')).not.toBeNull();
     req.flush(null, { status: 204, statusText: 'No Content' });
     await propagar();

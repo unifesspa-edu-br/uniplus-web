@@ -117,12 +117,9 @@ describe('CampiPage', () => {
     expect(edicao.aberto()).toBe(false);
   });
 
-  it('envia null nos campos obrigatórios preenchidos só com espaços', async () => {
+  it('não envia quando a sigla e o nome têm só espaços: marca os dois como obrigatórios', async () => {
     await flushLista([]);
-
     edicao.abrirCadastro();
-    // `Validators.required` aceita espaços em branco: sem normalizar, o payload
-    // levaria '' e o backend responderia sobre formato, não sobre ausência.
     edicao.form.setValue({
       sigla: '   ',
       nome: '  ',
@@ -132,15 +129,9 @@ describe('CampiPage', () => {
 
     edicao.salvar();
 
-    const post = controller.expectOne(`${BASE}/api/configuracao/admin/campi`);
-    expect(post.request.body).toMatchObject({
-      sigla: null,
-      nome: null,
-      codigoEmec: null,
-    });
-    post.flush('new-id', { status: 201, statusText: 'Created' });
-    await propagate();
-    await flushLista([]);
+    controller.expectNone(`${BASE}/api/configuracao/admin/campi`);
+    expect(edicao.form.controls.sigla.errors).toEqual({ required: true });
+    expect(edicao.form.controls.nome.errors).toEqual({ required: true });
   });
 
   it('bloqueia salvar sem cidade e sinaliza erro no endereço', async () => {

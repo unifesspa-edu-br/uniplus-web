@@ -33,6 +33,7 @@ import {
   tipoOpcao,
   tipoSimOuNao,
 } from './fatos-candidato.fixtures';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 const categorico: FatoCandidatoDto = {
   ...comValoresDeclarados(
@@ -166,7 +167,9 @@ describe('FatosCandidatoPage — detalhe do fato', () => {
       regrasPadrao: [
         {
           contribui: 'MULHER_CIS',
-          quando: [[{ fato: 'RENDA', operador: OperadorCodigo.MAIOR_IGUAL, valor: 1000 }]],
+          quando: [
+            [{ fato: 'RENDA', operador: valorDeTeste(OperadorCodigo.MAIOR_IGUAL), valor: 1000 }],
+          ],
         },
       ],
     };
@@ -193,7 +196,9 @@ describe('FatosCandidatoPage — detalhe do fato', () => {
     });
 
     it('com o catálogo, cita os fatos pelo nome; o valor sem descrição aparece pelo código', async () => {
-      const regra = [{ fato: 'QUILOMBOLA', operador: OperadorCodigo.IGUAL, valor: true }];
+      const regra = [
+        { fato: 'QUILOMBOLA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true },
+      ];
       const categorica: FatoCandidatoDto = {
         ...comValoresDeclarados(comRegra, [
           { codigo: 'SEM_TEXTO', descricao: null, ordem: 0, ativo: true, orientacao: null },
@@ -259,7 +264,9 @@ describe('FatosCandidatoPage — detalhe do fato', () => {
         regrasPadrao: [
           {
             contribui: null,
-            quando: [[{ fato: 'RENDA', operador: OperadorCodigo.MAIOR_IGUAL, valor: 1000 }]],
+            quando: [
+              [{ fato: 'RENDA', operador: valorDeTeste(OperadorCodigo.MAIOR_IGUAL), valor: 1000 }],
+            ],
           },
         ],
       };

@@ -23,6 +23,7 @@ import { fracaoDoPercentual } from '../../shared/itens-de-avaliacao';
 import { instanteDoCampo } from '../../shared/fuso-institucional';
 import { emOrdemAlfabetica } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-declarados';
 import { decimalDoCampo } from '../../shared/numero-do-campo';
+import { codigoEscolhido, valorExigido } from '../../shared/valor-exigido';
 import { alvoParaComando } from '../../shared/procedimentos-do-recurso/alvo-do-procedimento';
 
 type RegraDeRecursoDaFaseInput = NonNullable<FaseCronogramaInput['regraRecurso']>;
@@ -139,23 +140,36 @@ type ParametrosDoRecursoInput = Pick<
 >;
 
 /**
- * Os parâmetros do recurso como o comando os recebe, iguais na fase e na etapa. O que a pessoa não
- * preencheu viaja como nulo e o valor lido viaja como veio: quem confere prazo, efeito e guarda é
- * o servidor. A pergunta da instância superior em aberto interrompe a montagem: a conferência do
- * passo a recusa antes, e aqui ela nunca vira "não".
+ * Os parâmetros do recurso como o comando os recebe, iguais na fase e na etapa. A guarda da vaga e
+ * o prazo da 2ª instância em branco viajam como nulo e o valor lido viaja como veio: quem confere
+ * a vigência e a combinação deles é o servidor; o prazo, a unidade dele, o efeito suspensivo e a
+ * pergunta da instância superior, que o pedido exige sem nulo, interrompem a montagem quando
+ * faltam: a conferência do passo os recusa antes, e aqui nunca viram um valor inventado.
  */
 export function parametrosParaComando(parametros: ParametrosDoRecurso): ParametrosDoRecursoInput {
   return {
-    prazoValor: decimalDoCampo(parametros.prazoValor),
-    prazoUnidade: codigoOuNulo(parametros.prazoUnidade),
-    admiteInstanciaSuperior: respostaExigida(
-      parametros.admiteInstanciaSuperior,
-      'se o recurso admite instância superior',
-    ),
+    ...parametrosExigidos(parametros),
     prazoSegundaInstanciaValor: decimalDoCampo(parametros.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: codigoOuNulo(parametros.prazoSegundaInstanciaUnidade),
-    efeitoSuspensivo: codigoOuNulo(parametros.efeitoSuspensivo),
     guardaDaVaga: codigoOuNulo(parametros.guardaDaVaga),
+  };
+}
+
+type ParametrosExigidos = Pick<
+  ParametrosDoRecursoInput,
+  'prazoValor' | 'prazoUnidade' | 'admiteInstanciaSuperior' | 'efeitoSuspensivo'
+>;
+
+function parametrosExigidos(parametros: ParametrosDoRecurso): ParametrosExigidos {
+  const { admiteInstanciaSuperior: instancia } = parametros;
+  return {
+    prazoValor: valorExigido(decimalDoCampo(parametros.prazoValor), 'o prazo do recurso'),
+    prazoUnidade: codigoEscolhido(parametros.prazoUnidade, 'a unidade do prazo do recurso'),
+    admiteInstanciaSuperior: respostaExigida(instancia, 'se o recurso admite instância superior'),
+    efeitoSuspensivo: codigoEscolhido(
+      parametros.efeitoSuspensivo,
+      'o efeito suspensivo do recurso',
+    ),
   };
 }
 

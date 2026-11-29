@@ -34,6 +34,7 @@ import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao
 import {
   FORMULARIO_DE_INSCRICAO_MOCK,
   campoColetado,
+  comoEnum,
   comCampoColetado,
   comFormulario,
 } from './inscricao-do-candidato.testing';
@@ -100,8 +101,8 @@ export const COM_MODALIDADES: FormularioApresentadoDoProcessoDto = {
         codigo: 'MODALIDADES',
         codigoNasRegras: null,
         ordem: 3,
-        tipo: TipoPaginaFormularioCodigo.BLOCO,
-        bloco: BlocoSistemaCodigo.MODALIDADES_CALCULADAS,
+        tipo: comoEnum(TipoPaginaFormularioCodigo.BLOCO),
+        bloco: comoEnum(BlocoSistemaCodigo.MODALIDADES_CALCULADAS),
         apresentacao: { titulo: 'Modalidades de concorrência', descricao: null, aviso: null },
       },
     ],

@@ -51,7 +51,35 @@ describe('CampiPage — escritas pela interface', () => {
     await pagina.propagar();
 
     const erro = pagina.elemento('ui-endereco-geo .field__error');
-    expect(erro.textContent?.trim()).toBe('A cidade não corresponde ao CEP informado.');
+    expect(erro.textContent?.trim()).toBe('Cidade: A cidade não corresponde ao CEP informado.');
+  });
+
+  it('soma no bloco do endereço todas as recusas de endereco.<campo> e mostra a do formulário no campo', async () => {
+    await pagina.preencherNovoCampus();
+    pagina.enviarFormulario();
+    pagina.recusar({
+      type: 'about:blank',
+      title: 'Dados inválidos',
+      status: 422,
+      code: 'uniplus.validacao',
+      traceId: 'test-trace',
+      errors: [
+        { field: 'endereco.cep', code: 'c1', message: 'CEP inválido.' },
+        { field: 'endereco.logradouro', code: 'c2', message: 'Logradouro longo demais.' },
+        {
+          field: 'Sigla',
+          code: 'uniplus.configuracao.campus.sigla_ja_existe',
+          message: 'Sigla já cadastrada.',
+        },
+      ],
+    });
+    await pagina.propagar();
+
+    const bloco = pagina.elemento('ui-endereco-geo .field__error').textContent ?? '';
+    expect(bloco).toContain('CEP: CEP inválido.');
+    expect(bloco).toContain('Logradouro: Logradouro longo demais.');
+    const sigla = pagina.elemento('input[formcontrolname="sigla"]').closest('label') as HTMLElement;
+    expect(sigla.querySelector('.field__error')?.textContent?.trim()).toBe('Sigla já cadastrada.');
   });
 
   describe('campo desabilitado por regra de negócio', () => {

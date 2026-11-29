@@ -26,6 +26,19 @@ const DECISAO = {
   puladasPorEscopo: [],
 };
 
+/** A recusa 422 da API com uma causa que aponta o campo dado. */
+const recusaDoCampo = (field: string, message: string) => ({
+  ...recusa('uniplus.validacao', 422),
+  problem: {
+    type: 'x',
+    title: 'Dados inválidos',
+    status: 422,
+    code: 'uniplus.validacao',
+    traceId: '',
+    errors: [{ field, code: 'uniplus.validacao.obrigatorio', message }],
+  },
+});
+
 describe('decisão da reclassificação', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -56,7 +69,6 @@ describe('decisão da reclassificação', () => {
         resultado: ResultadoDaLiberacao.LIBERADA,
         concessoes: ['c1'],
         todas: false,
-        motivo: null,
       },
       expect.anything(),
     );
@@ -68,16 +80,36 @@ describe('decisão da reclassificação', () => {
     );
   });
 
-  it('sem concessão marcada, não chama a API e leva o foco ao aviso junto à ação', async () => {
+  /** O grupo que escolhe as concessões: inválido, ligado ao alerta e com o texto esperado. */
+  const conferirErroDasConcessoes = (host: HTMLElement, texto: string): void => {
+    const grupo = presente(
+      host.querySelector<HTMLElement>('fieldset[aria-describedby="cfg-decisao-concessoes-erro"]'),
+    );
+    const alerta = presente(host.querySelector<HTMLElement>('#cfg-decisao-concessoes-erro'));
+    expect(grupo.getAttribute('aria-invalid')).toBe('true');
+    expect(alerta.getAttribute('role')).toBe('alert');
+    expect(alerta.textContent).toContain(texto);
+  };
+
+  it('sem concessão marcada, não chama a API e mostra a mensagem no campo das concessões', async () => {
     const pagina = await abrirReclassificacao();
 
     presente(botao(pagina.host, 'Liberar as concessões')).click();
     await pagina.assentar();
 
     expect(api.decidir).not.toHaveBeenCalled();
-    expect(pagina.host.textContent).toContain('Marque ao menos uma concessão');
-    expect(document.activeElement?.getAttribute('tabindex')).toBe('-1');
-    expect(document.activeElement?.contains(alertaDaAcao(pagina.host))).toBe(true);
+    conferirErroDasConcessoes(pagina.host, 'Marque ao menos uma concessão');
+  });
+
+  it('mostra no campo das concessões a recusa 422 da API para o campo concessoes', async () => {
+    api.decidir.mockReturnValue(of(recusaDoCampo('concessoes', 'Informe as concessões.')));
+    const pagina = await abrirReclassificacao();
+    await marcarBetina(pagina);
+
+    presente(botao(pagina.host, 'Liberar as concessões')).click();
+    await pagina.assentar();
+
+    conferirErroDasConcessoes(pagina.host, 'Informe as concessões.');
   });
 
   it('decide todas as pendentes da etapa e lista as que ficaram para outra pessoa ou foram puladas por escopo', async () => {
@@ -105,9 +137,7 @@ describe('decisão da reclassificação', () => {
     expect(api.decidir.mock.calls[0]?.[1]).toEqual({
       etapa: EtapaDaVersao.GESTAO_DE_ACESSOS,
       resultado: ResultadoDaLiberacao.LIBERADA,
-      concessoes: null,
       todas: true,
-      motivo: null,
     });
     expect(pagina.host.textContent).toContain('Ficaram para outra pessoa decidir');
     expect(pagina.host.textContent).toContain('Diogo Teste');
@@ -206,26 +236,8 @@ describe('decisão da reclassificação', () => {
     });
   });
 
-  it('o motivo recusado pela API fica no campo do diálogo', async () => {
-    api.decidir.mockReturnValue(
-      of({
-        ...recusa('uniplus.validacao', 422),
-        problem: {
-          type: 'x',
-          title: 'Dados inválidos',
-          status: 422,
-          code: 'uniplus.validacao',
-          traceId: '',
-          errors: [
-            {
-              field: 'Motivo',
-              code: 'uniplus.autorizacao.reclassificacao.motivo_invalido',
-              message: 'Motivo inválido.',
-            },
-          ],
-        },
-      }),
-    );
+  it('o motivo recusado pela API fica no campo do diálogo, ligado ao alerta com a mensagem', async () => {
+    api.decidir.mockReturnValue(of(recusaDoCampo('Motivo', 'Motivo inválido.')));
     const pagina = await abrirReclassificacao();
     await marcarBetina(pagina);
     presente(botao(pagina.host, 'Manter suspensas')).click();
@@ -240,8 +252,14 @@ describe('decisão da reclassificação', () => {
     ).click();
     await pagina.assentar();
 
-    expect(motivo(pagina.host).getAttribute('aria-invalid')).toBe('true');
-    expect(document.activeElement).toBe(motivo(pagina.host));
+    const descricao = campo.getAttribute('aria-describedby') ?? '';
+    const alerta = presente(
+      pagina.host.querySelector<HTMLElement>('cfg-motivo-dialog [role="alert"]'),
+    );
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(descricao.split(' ')).toContain(alerta.id);
+    expect(alerta.textContent).toContain('Motivo inválido.');
+    expect(document.activeElement).toBe(campo);
   });
 
   it('documento não lido mostra a orientação junto à ação e leva o foco à leitura das versões', async () => {

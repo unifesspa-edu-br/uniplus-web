@@ -151,9 +151,9 @@ test.describe('Acessos — detalhe e decisão da reclassificação', () => {
         resultado: 'LIBERADA',
         concessoes: ['c1'],
         todas: false,
-        motivo: null,
       },
     });
+    expect(envios[0]?.corpo).not.toHaveProperty('motivo');
     expect(envios[0]?.chave).toBeTruthy();
   });
 
@@ -188,11 +188,11 @@ test.describe('Acessos — detalhe e decisão da reclassificação', () => {
       corpo: {
         etapa: 'GESTAO_DE_ACESSOS',
         resultado: 'LIBERADA',
-        concessoes: null,
         todas: true,
-        motivo: null,
       },
     });
+    expect(envios[0]?.corpo).not.toHaveProperty('concessoes');
+    expect(envios[0]?.corpo).not.toHaveProperty('motivo');
   });
 
   test('manter suspensas pede o motivo e o envia no corpo', async ({ page }) => {

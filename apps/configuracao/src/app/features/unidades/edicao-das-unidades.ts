@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import {
   ApiResult,
+  type CausaDeCampo,
   type CausasDoProblema,
   ProblemDetails,
   ProblemI18nService,
@@ -17,7 +18,7 @@ import {
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { UnidadeDto, UnidadesApi } from '@uniplus/shared-data/organizacao';
 import type { CidadeRef } from '@uniplus/shared-ui/components';
-import { ehErroDeEndereco } from '../../shared/endereco';
+import { ehErroDeEndereco, textoDasRecusasDoEndereco } from '../../shared/endereco';
 import { aguardarRecarga } from '../../shared/foco';
 import { DetalheDaUnidade } from './detalhe-da-unidade';
 import { OpcoesDaUnidadeSuperior } from './opcoes-da-unidade-superior';
@@ -163,15 +164,19 @@ export class EdicaoDasUnidades {
     const id = this.emEdicaoId();
     const modo = this.modo();
     const operacao = this.operacaoDeSalvamento(id);
+    if (operacao === null) return;
     this.gravar('salvando', operacao, (result) => this.concluirSalvamento(result, modo));
   }
 
-  private operacaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
+  private operacaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> | null {
     const valor = this.form.getRawValue();
     const contexto = withIdempotencyKey(this.chave());
-    return id === null
-      ? this.api.criar(comandoDeCriacao(valor, this.cidade()), contexto)
-      : this.api.atualizar(id, comandoDeAtualizacao(id, valor, this.cidade()), contexto);
+    if (id === null) {
+      const criacao = comandoDeCriacao(valor, this.cidade());
+      return criacao === null ? null : this.api.criar(criacao, contexto);
+    }
+    const atualizacao = comandoDeAtualizacao(id, valor, this.cidade());
+    return atualizacao === null ? null : this.api.atualizar(id, atualizacao, contexto);
   }
 
   removerConfirmado(): void {
@@ -302,22 +307,27 @@ export class EdicaoDasUnidades {
   }
 
   private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    for (const recusa of causas.deCampo) {
-      if (ehErroDeEndereco(recusa.field) || ehErroDeEndereco(recusa.code)) {
-        this.erroDaCidade.update((atual) => atual ?? recusa.message);
-        aplicouAlgum = true;
-        continue;
-      }
-      const nome = controleDoCampoDoServidor(recusa.field);
-      if (nome === null) continue;
-      marcarRecusaDoServidor(this.form.controls[nome], recusa.code, recusa.message);
-      aplicouAlgum = true;
-    }
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
+    const doEndereco = causas.deCampo.filter(ehRecusaDoEndereco);
+    const aplicouNoFormulario = causas.deCampo
+      .filter((recusa) => !ehRecusaDoEndereco(recusa))
+      .map((recusa) => this.marcarControle(recusa))
+      .includes(true);
+    this.erroDaCidade.set(textoDasRecusasDoEndereco(doEndereco));
+    this.erro.set(textoDaAreaGeral(aplicouNoFormulario || doEndereco.length > 0, causas));
+  }
+
+  private marcarControle(recusa: CausaDeCampo): boolean {
+    const nome = controleDoCampoDoServidor(recusa.field);
+    if (nome === null) return false;
+    marcarRecusaDoServidor(this.form.controls[nome], recusa.code, recusa.message);
+    return true;
   }
 
   private renovarChave(): void {
     this.chave.set(idempotencyKey.create());
   }
+}
+
+function ehRecusaDoEndereco(recusa: CausaDeCampo): boolean {
+  return ehErroDeEndereco(recusa.field) || ehErroDeEndereco(recusa.code);
 }

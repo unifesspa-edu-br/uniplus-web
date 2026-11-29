@@ -211,16 +211,14 @@ describe('RecursosAcessibilidadeListPage', () => {
     await listar([ledor]);
   });
 
-  it('envia nome nulo quando o campo obrigatório tem só espaços, para a API responder sobre a ausência', async () => {
+  it('não envia quando o nome obrigatório tem só espaços: marca o campo como obrigatório', async () => {
     await listar([]);
     edicao.abrirCadastro();
     edicao.form.setValue({ nome: '   ', codigo: 'LEDOR', descricao: '' });
     edicao.salvar();
-    const post = controller.expectOne(ESCRITA);
-    expect(post.request.body).toMatchObject({ codigo: 'LEDOR', nome: null });
-    post.flush('novo-id', { status: 201, statusText: 'Created' });
-    await propagar();
-    await listar([ledor]);
+    controller.expectNone(ESCRITA);
+    expect(edicao.form.controls.nome.errors).toEqual({ required: true });
+    expect(edicao.form.controls.nome.touched).toBe(true);
   });
 
   it('atualiza pelo id do recurso, inclusive o código trocado', async () => {

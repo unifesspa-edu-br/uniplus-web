@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
 import { RevisaoPassoComponent } from './revisao.component';
 import { usarRevisao } from './revisao-publicacao.testing';
@@ -30,6 +31,37 @@ const TIPO_DO_ATO: Erro = {
   message: 'O tipo de ato escolhido não tem versão vigente.',
 };
 
+const ANEXOS_EM_EXCESSO: Erro = {
+  field: 'anexos',
+  code: 'uniplus.selecao.anexo_do_edital.quantidade_excedida',
+  message: 'O edital admite menos anexos.',
+};
+const ANEXO_SEM_ARQUIVO: Erro = {
+  field: 'anexos[1].documentoId',
+  code: 'uniplus.selecao.anexo_do_edital.nao_confirmado',
+  message: 'O arquivo do anexo não foi confirmado.',
+};
+const ANEXO_SEM_NOME: Erro = {
+  field: 'anexos[2].nome',
+  code: 'uniplus.selecao.anexo_do_edital.nome_invalido',
+  message: 'O nome do anexo não serve.',
+};
+const ANEXO_REPETIDO: Erro = {
+  field: 'anexos',
+  code: 'uniplus.selecao.anexo_do_edital.repetido',
+  message: 'Há anexos repetidos.',
+};
+const PERIODO_NO_PEDIDO: Erro = {
+  field: 'periodoInscricaoFim',
+  code: 'uniplus.selecao.processo_seletivo.periodo_invalido',
+  message: 'O fim do período antecede o início.',
+};
+const PERIODO_DA_FASE: Erro = {
+  field: '',
+  code: 'uniplus.selecao.processo_seletivo.fase_que_coleta_inscricao_sem_janela',
+  message: 'A fase de inscrição não tem período.',
+};
+
 describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato', () => {
   let cenario: CenarioDaRevisao;
   let fixture: ComponentFixture<RevisaoPassoComponent>;
@@ -42,6 +74,13 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
     ({ fixture, componente, controller } = montado);
     recusasDoServidor = TestBed.inject(RecusasDaPublicacao);
   });
+
+  const tela = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const noCampo = (idDoCampo: string) => {
+    const campo = tela().querySelector(`#${idDoCampo}`);
+    const recusa = tela().querySelector(`#${idDoCampo}-erro`);
+    return { campo, recusa };
+  };
 
   const bloco = (): HTMLElement | null =>
     (fixture.nativeElement as HTMLElement).querySelector('sel-recusas-da-publicacao');
@@ -118,5 +157,70 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
     expect(textoDoBloco()).not.toContain('Sem campo nesta tela.');
     expect(textosDosItens()[0]).toContain('passo Identificação');
     expect(textosDosItens()[1]).toContain('Tipo de ato');
+  });
+
+  it('soma as recusas de anexos e de período, cada uma no controle certo, sem depender da ordem', async () => {
+    const erros = [ANEXOS_EM_EXCESSO, ANEXO_SEM_ARQUIVO, ANEXO_SEM_NOME, ANEXO_REPETIDO];
+    await publicarERecusar([...erros, PERIODO_NO_PEDIDO, PERIODO_DA_FASE].reverse());
+
+    const itens = textosDosItens();
+    expect(itens).toHaveLength(6);
+    const de = (erro: Erro) => itens.find((item) => item?.includes(erro.message));
+    expect(de(ANEXO_SEM_ARQUIVO)).toContain('o arquivo do anexo 2');
+    expect(de(ANEXO_SEM_NOME)).toContain('o nome de exibição do anexo 3');
+    expect(de(ANEXOS_EM_EXCESSO)).toContain('lista de anexos do edital');
+    expect(de(ANEXO_REPETIDO)).toContain('lista de anexos do edital');
+    expect(de(PERIODO_NO_PEDIDO)).toContain('fim do período de inscrição');
+    expect(de(PERIODO_DA_FASE)).not.toContain('Sem campo nesta tela.');
+  });
+
+  const anexoConfirmado = (id: string, nome: string) => ({
+    id,
+    nomeArquivo: `${id}.pdf`,
+    nome,
+    progress: 100,
+    fase: 'confirmado' as const,
+    documentoAPublicarId: `d-${id}`,
+  });
+
+  it('põe a recusa do tipo do ato e as do período cada uma no seu campo, ligada por aria', async () => {
+    await publicarERecusar([
+      TIPO_DO_ATO,
+      PERIODO_NO_PEDIDO,
+      { ...PERIODO_NO_PEDIDO, field: 'periodoInscricaoInicio', message: 'O início não serve.' },
+      PERIODO_DA_FASE,
+    ]);
+
+    const esperado = [
+      ['rev-tipo-ato', TIPO_DO_ATO.message],
+      ['rev-periodo-fim', PERIODO_NO_PEDIDO.message],
+      ['rev-periodo-inicio', 'O início não serve.'],
+    ];
+    for (const [id, mensagem] of esperado) {
+      const { campo, recusa } = noCampo(id);
+      expect(recusa?.textContent).toContain(mensagem);
+      expect(recusa?.getAttribute('role')).toBe('alert');
+      expect(campo?.getAttribute('aria-invalid')).toBe('true');
+      expect(campo?.getAttribute('aria-describedby')).toContain(recusa?.id);
+    }
+    expect(textosDosItens()).toHaveLength(4);
+  });
+
+  it('põe a recusa do nome do anexo sob o nome certo, ligada por aria, e só nele', async () => {
+    prepararCamposLocais(cenario);
+    TestBed.inject(ProcessoSeletivoStore).patchObjectSection('publicacao', {
+      anexos: [anexoConfirmado('a1', 'Um'), anexoConfirmado('a2', 'Dois')],
+    });
+    await publicarERecusar([{ ...ANEXO_SEM_NOME, field: 'anexos[1].nome' }]);
+
+    const recusa = tela().querySelector('#anexo-nome-recusa-a2');
+    const doNome = tela().querySelector('#anexo-nome-a2');
+    expect(recusa?.textContent).toContain(ANEXO_SEM_NOME.message);
+    expect(recusa?.getAttribute('role')).toBe('alert');
+    expect(doNome?.getAttribute('aria-invalid')).toBe('true');
+    expect(doNome?.getAttribute('aria-describedby')).toContain('anexo-nome-recusa-a2');
+    expect(tela().querySelector('#anexo-nome-recusa-a1')).toBeNull();
+    expect(tela().querySelector('#anexo-nome-a1')?.getAttribute('aria-invalid')).toBeNull();
+    expect(textosDosItens()).toHaveLength(1);
   });
 });

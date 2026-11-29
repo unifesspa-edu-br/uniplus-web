@@ -9,7 +9,10 @@ import {
   tipoDeDecisaoDoServidor,
 } from '../../shared/cronograma-do-servidor.testing';
 import { hidratarDraft } from '../../shared/hidratacao';
-import { REGRA_DE_HOMOLOGACAO_DO_SERVIDOR } from '../../shared/homologacao/regra-de-homologacao.testing';
+import {
+  REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
+  REGRA_DE_HOMOLOGACAO_ENVIADA,
+} from '../../shared/homologacao/regra-de-homologacao.testing';
 import { DRAFT, dtoComCronograma } from '../../shared/hidratacao.testing';
 import { faseDaConfiguracao, grupoDaConfiguracaoDaFase } from '../fase/fase-form';
 import { etapaDoFormulario, faseDoFormulario, grupoDaEtapa, grupoDaFase } from './cronograma-form';
@@ -97,7 +100,7 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
   it('a fase devolve a regra de homologação com as condições e o enquadramento que o servidor deu', () => {
     const comando = comoComandoDeFase(preenchido.fases[0]);
 
-    expect(comando.regraDeHomologacao).toStrictEqual(REGRA_DE_HOMOLOGACAO_DO_SERVIDOR);
+    expect(comando.regraDeHomologacao).toStrictEqual(REGRA_DE_HOMOLOGACAO_ENVIADA);
   });
 
   it('a etapa devolve os tipos de decisão e os procedimentos do recurso', () => {
@@ -124,10 +127,10 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
     const pelaTelaDaFase = faseDaConfiguracao(grupoDaConfiguracaoDaFase(preenchido.fases[0]));
 
     expect(comoComandoDeFase(pelaTelaDoCronograma).regraDeHomologacao).toStrictEqual(
-      REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
+      REGRA_DE_HOMOLOGACAO_ENVIADA,
     );
     expect(comoComandoDeFase(pelaTelaDaFase).regraDeHomologacao).toStrictEqual(
-      REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
+      REGRA_DE_HOMOLOGACAO_ENVIADA,
     );
   });
 

@@ -130,9 +130,9 @@ export class EdicaoDasBasesLegais {
     this.descartarMensagensDoSalvamento();
     if (!this.formularioValido()) return;
     const modo = this.modo();
-    this.gravar('salvando', this.requisicaoDeSalvamento(), (result) =>
-      this.concluirSalvamento(result, modo),
-    );
+    const requisicao = this.requisicaoDeSalvamento();
+    if (requisicao === null) return;
+    this.gravar('salvando', requisicao, (result) => this.concluirSalvamento(result, modo));
   }
 
   removerConfirmado(): void {
@@ -183,13 +183,16 @@ export class EdicaoDasBasesLegais {
     return false;
   }
 
-  private requisicaoDeSalvamento(): Observable<ApiResult<string | void>> {
+  private requisicaoDeSalvamento(): Observable<ApiResult<string | void>> | null {
     const id = this.baseEmEdicaoId();
     const contexto = withIdempotencyKey(this.chave());
     const municipios = this.municipios.itens();
-    return id === null
-      ? this.api.criar(comandoDeCriacao(this.form, municipios), contexto)
-      : this.api.atualizar(id, comandoDeAtualizacao(id, this.form, municipios), contexto);
+    if (id === null) {
+      const criacao = comandoDeCriacao(this.form, municipios);
+      return criacao === null ? null : this.api.criar(criacao, contexto);
+    }
+    const atualizacao = comandoDeAtualizacao(id, this.form, municipios);
+    return atualizacao === null ? null : this.api.atualizar(id, atualizacao, contexto);
   }
 
   private gravar<T>(

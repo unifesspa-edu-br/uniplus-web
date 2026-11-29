@@ -15,23 +15,41 @@ type ItemDasRegras = Formulario['regras']['paginas'][number]['itens'][number];
 export const DADOS = 'Inscricao:DADOS_PESSOAIS';
 const ENDERECO = 'Inscricao:ENDERECO';
 
-type OutrosDoCampo = Partial<Pick<CampoColetado, 'ordem' | 'paginaCodigo' | 'formato'>>;
+interface OutrosDoCampo {
+  readonly ordem?: number;
+  readonly paginaCodigo?: string | null;
+  readonly formato?: FormatoTextoCodigo | null;
+}
+
+/** O enum como a API o devolve: o código e o rótulo (nos testes, o próprio código). */
+export function comoEnum<T extends string>(
+  codigo: T,
+): { readonly codigo: T; readonly rotulo: string } {
+  return { codigo, rotulo: codigo };
+}
 
 /** Um campo coletado da seção dos dados pessoais, sem opções fixas, sem formato, sem ajuda e sem confirmação. */
 export function campoColetado(
   fatoCodigo: string,
   rotulo: string,
-  tipoDeCampo: CampoColetado['apresentacao']['tipoDeCampo'],
+  tipoDeCampo: TipoDeCampoCodigo,
   { ordem = 0, paginaCodigo = DADOS, formato = null }: OutrosDoCampo = {},
 ): CampoColetado {
   return {
     fatoCodigo,
     ordem,
     paginaCodigo,
-    formato,
+    formato: formato === null ? null : comoEnum(formato),
     valoresSelecionaveis: null,
-    apresentacao: { rotulo, tipoDeCampo, ajuda: null, pedirConfirmacao: false },
+    apresentacao: apresentacaoDoCampo(rotulo, tipoDeCampo),
   };
+}
+
+function apresentacaoDoCampo(
+  rotulo: string,
+  tipoDeCampo: TipoDeCampoCodigo,
+): CampoColetado['apresentacao'] {
+  return { rotulo, tipoDeCampo: comoEnum(tipoDeCampo), ajuda: null, pedirConfirmacao: false };
 }
 
 /** Um formulário de inscrição no contrato atual, para os testes da tela. */
@@ -51,8 +69,8 @@ export const FORMULARIO_DE_INSCRICAO_MOCK: FormularioApresentadoDoProcessoDto = 
         codigo: 'REVISAO',
         codigoNasRegras: null,
         ordem: 2,
-        tipo: TipoPaginaFormularioCodigo.BLOCO,
-        bloco: BlocoSistemaCodigo.REVISAO_E_ACEITE,
+        tipo: comoEnum(TipoPaginaFormularioCodigo.BLOCO),
+        bloco: comoEnum(BlocoSistemaCodigo.REVISAO_E_ACEITE),
         apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
       },
     ],
@@ -79,9 +97,12 @@ export const FORMULARIO_DE_INSCRICAO_MOCK: FormularioApresentadoDoProcessoDto = 
     coleta: {
       itens: [
         campoColetado('NOME', 'Nome completo', TipoDeCampoCodigo.TEXTO, {
-          formato: 'NOME_PESSOA',
+          formato: FormatoTextoCodigo.NOME_PESSOA,
         }),
-        campoColetado('CPF', 'CPF', TipoDeCampoCodigo.TEXTO, { ordem: 1, formato: 'CPF' }),
+        campoColetado('CPF', 'CPF', TipoDeCampoCodigo.TEXTO, {
+          ordem: 1,
+          formato: FormatoTextoCodigo.CPF,
+        }),
         campoColetado('DATA_NASCIMENTO', 'Data de nascimento', TipoDeCampoCodigo.DATA, {
           ordem: 2,
         }),
@@ -99,7 +120,7 @@ export const FORMULARIO_DE_INSCRICAO_MOCK: FormularioApresentadoDoProcessoDto = 
         {
           fatoCodigo: 'FAIXA_ETARIA',
           rotulo: 'Idade na data de referência',
-          tipoDeCampo: TipoDeCampoCodigo.NUMERO,
+          tipoDeCampo: comoEnum(TipoDeCampoCodigo.NUMERO),
           formato: null,
           valoresSelecionaveis: null,
           calculadoDe: ['DATA_NASCIMENTO'],
@@ -140,7 +161,7 @@ function secao(codigo: string, ordem: number, titulo: string): PaginaDoFormulari
     codigo,
     codigoNasRegras: `Inscricao:${codigo}`,
     ordem,
-    tipo: TipoPaginaFormularioCodigo.SECAO,
+    tipo: comoEnum(TipoPaginaFormularioCodigo.SECAO),
     bloco: null,
     apresentacao: { titulo, descricao: null, aviso: null },
   };

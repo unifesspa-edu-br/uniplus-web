@@ -1,16 +1,21 @@
-import { BlocoSistemaCodigo, TipoPaginaFormularioCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
 import {
   type AvaliacaoDaInscricaoDto,
   type AvaliacaoDaInscricaoRequest,
   type InscricaoRequest,
+  BlocoSistemaCodigo,
   SituacaoDoArquivoDoCandidatoCodigo,
+  TipoPaginaFormularioCodigo,
 } from '@uniplus/shared-data/selecao';
 import { passarOTempo } from '@uniplus/shared-testing';
 import { esperaDaConsulta } from './acompanhamento-da-verificacao';
 import { ESPERA_DA_CONSULTA_MS } from './avaliacao-da-inscricao.estado';
-import { FORMULARIO_DE_INSCRICAO_MOCK, comFormulario } from './inscricao-do-candidato.testing';
+import {
+  FORMULARIO_DE_INSCRICAO_MOCK,
+  comFormulario,
+  comoEnum,
+} from './inscricao-do-candidato.testing';
 import {
   ok,
   problema,
@@ -22,6 +27,13 @@ import {
   indisponivel,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
+import {
+  CAUSA_DA_EXIGENCIA,
+  CAUSA_DO_TAMANHO,
+  alertaECampoDoDocumento,
+  escolherUmPdf,
+  recusarOInicioDoEnvio,
+} from './inscricao-do-candidato.page.documentos.testing';
 
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;
@@ -76,8 +88,8 @@ describe('InscricaoDoCandidatoPage', () => {
         codigo: 'DOCUMENTOS',
         codigoNasRegras: null,
         ordem: 3,
-        tipo: TipoPaginaFormularioCodigo.BLOCO,
-        bloco: BlocoSistemaCodigo.COMPROVACAO_DOCUMENTAL,
+        tipo: comoEnum(TipoPaginaFormularioCodigo.BLOCO),
+        bloco: comoEnum(BlocoSistemaCodigo.COMPROVACAO_DOCUMENTAL),
         apresentacao: { titulo: 'Documentos', descricao: null, aviso: null },
       },
     ],
@@ -316,5 +328,37 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.fixture.detectChanges();
 
     expect(indisponivel(botao(tela, 'Salvar rascunho'))).toBe(true);
+  });
+
+  /** A avaliação com o documento 'Histórico escolar' ainda sem arquivo. */
+  const comDocumentoPendente = (): AvaliacaoDaInscricaoDto => ({
+    ...SEM_DERIVACAO,
+    documentos: {
+      fases: [
+        {
+          faseId: FORMULARIO_DE_INSCRICAO_MOCK.faseId ?? '',
+          codigo: 'INSCRICAO',
+          ordem: 1,
+          documentos: [documento('Histórico escolar', 'INSCRICAO')],
+          pendencias: [],
+        },
+      ],
+    },
+  });
+
+  it('a recusa do envio aparece na tela junto ao documento, como alerta, e marca o campo como inválido', async () => {
+    recusarOInicioDoEnvio(CAUSA_DA_EXIGENCIA, CAUSA_DO_TAMANHO);
+    cenario.servico.formularios = [COM_DOCUMENTOS];
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, avaliacao: comDocumentoPendente() });
+    const secao = await irAosDocumentos(await cenario.abrir());
+
+    await escolherUmPdf(cenario.fixture);
+
+    const { alerta, campo } = alertaECampoDoDocumento(secao);
+    expect(alerta?.textContent).toContain(
+      `${CAUSA_DA_EXIGENCIA.message} ${CAUSA_DO_TAMANHO.message}`,
+    );
+    expect(campo?.getAttribute('aria-invalid')).toBe('true');
+    expect(campo?.getAttribute('aria-describedby')?.split(' ')).toContain(alerta?.id);
   });
 });

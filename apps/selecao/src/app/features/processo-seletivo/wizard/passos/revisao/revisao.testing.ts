@@ -139,6 +139,8 @@ export const ATO_DO_PROCESSO: AtoDoProcessoDto = {
   atoCorrigidoId: null,
   motivoDaCorrecao: null,
   politicaDeDivulgacaoConfirmada: false,
+  cicloDoItem: null,
+  publicacaoSubstituidaId: null,
   documentoPrincipal: {
     documentoAPublicarId: '01960000-0000-7000-0000-0000000009ee',
     nomeArquivo: 'edital.pdf',

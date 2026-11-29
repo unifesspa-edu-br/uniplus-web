@@ -1,6 +1,7 @@
 import { ChaveDeSubstituicao, type RespostaDoComando, comChave } from '@uniplus/shared-core/http';
 import {
   type ArquivoDaApresentacaoDto,
+  type ConfirmarEnvioDeDocumentoDaInscricaoRequest,
   type InscricoesApi,
   type IniciarEnvioDeDocumentoDaInscricaoDto,
 } from '@uniplus/shared-data/selecao';
@@ -32,8 +33,8 @@ export class ComandosDoEnvio {
   confirmar(
     arquivoId: string,
     tentativa: TentativaDeEnvio,
+    pedido: ConfirmarEnvioDeDocumentoDaInscricaoRequest,
   ): Promise<RespostaDoComando<ArquivoDaApresentacaoDto>> {
-    const pedido = tentativa.pedidoDeConfirmacao();
     return this.naFila(() =>
       comChave(tentativa.chaveDaConfirmacao, pedido, (contexto) =>
         this.api.confirmarEnvioDeDocumento(this.processoId, arquivoId, pedido, contexto),

@@ -182,7 +182,9 @@ describe('formulário de oferta de curso', () => {
     expect(controleDoCampoDoServidor('codigoEmec')).toBe('codigoEmec');
     expect(controleDoCampoDoServidor('Codigo')).toBe('codigo');
     expect(controleDoCampoDoServidor('Turnos')).toBe('turnos');
-    expect(controleDoCampoDoServidor('cursoId')).toBeNull();
+    expect(controleDoCampoDoServidor('CursoId')).toBe('cursoId');
+    expect(controleDoCampoDoServidor('localOfertaId')).toBe('localOfertaId');
+    expect(controleDoCampoDoServidor('unidadeOfertanteOrigemId')).toBe('unidadeOfertanteOrigemId');
     expect(controleDoCampoDoServidor('Outro')).toBeNull();
   });
 

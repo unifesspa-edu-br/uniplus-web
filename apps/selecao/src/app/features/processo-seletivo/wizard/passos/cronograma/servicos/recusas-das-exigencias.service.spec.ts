@@ -13,8 +13,8 @@ import { exigencia, rascunho } from '../../../shared/exigencias/exigencias.testi
 import { GravacaoDasExigenciasDocumentais } from '../../../shared/exigencias/gravacao-das-exigencias-documentais.service';
 
 const documentos = rascunho(
-  exigencia({ faseIdLido: 'fase' }),
-  exigencia({ faseIdLido: 'fase', tipoDocumentoId: 'outro' }),
+  exigencia({ faseIdLido: 'fase', formularioCodigo: 'INSCRICAO' }),
+  exigencia({ faseIdLido: 'fase', formularioCodigo: 'INSCRICAO', tipoDocumentoId: 'outro' }),
 );
 const definirDocumentosExigidos = vi.fn();
 const codigo = 'uniplus.selecao.regra_de_comprovacao.forma_invalida';
@@ -78,5 +78,29 @@ describe('recusas da gravação das exigências', () => {
     );
     expect(resultado.recusas?.[0].campo).toBe('documento.requisitos.formatosPermitidos');
     expect(resultado.recusas?.[0].mensagem).toContain('forma da regra');
+  });
+  it('liga ao documento a recusa da fase ausente, com a mensagem e o campo que a API apontou', async () => {
+    const errors = [
+      {
+        code: 'uniplus.validacao.obrigatorio',
+        message: 'A fase do documento é obrigatória.',
+        field: 'regrasDeComprovacao[1].documento.momento.faseId',
+      },
+    ];
+    definirDocumentosExigidos.mockResolvedValue({
+      ok: false,
+      problem: { code: 'uniplus.validacao', errors },
+    });
+    const resultado = await TestBed.inject(GravacaoDasExigenciasDocumentais).gravar(
+      'processo',
+      'Gravado.',
+      'Cronograma',
+    );
+    expect(resultado.recusas).toHaveLength(1);
+    expect(resultado.recusas?.[0].identificadorDaRegra).toBe(
+      documentos.regrasDeComprovacao[1].identificadorNoRascunho,
+    );
+    expect(resultado.recusas?.[0].campo).toBe('documento.momento.faseId');
+    expect(resultado.recusas?.[0].mensagem).toBe('A fase do documento é obrigatória.');
   });
 });

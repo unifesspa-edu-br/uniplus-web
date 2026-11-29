@@ -1,5 +1,4 @@
 export {
-  comCodigoAparado,
   comRotuloExibivel,
   temCodigoUtilizavel,
   textoExibivel,

@@ -9,6 +9,7 @@ import {
   type FormularioParaGravar,
   type PassoDaGravacao,
 } from '../passos/formulario/formulario-do-processo';
+import { camposComImpedimentoIncompleto } from '../passos/formulario/impedimentos-do-formulario';
 import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
 import type {
   ResultadoDaGravacaoDoFormulario,
@@ -21,6 +22,15 @@ const LIMITE_QUE_NAO_E_NUMERO: ProblemDetails = {
   title: 'Há limites ou deslocamentos do formulário que não são números.',
   status: STATUS_HTTP.RECUSA_DE_NEGOCIO,
   code: 'uniplus.client.numero_invalido',
+  traceId: '',
+};
+
+/** Impedimento sem a condição ou sem a mensagem: a gravação nem sai, para não inventar o que falta. */
+const IMPEDIMENTO_INCOMPLETO: ProblemDetails = {
+  type: 'about:blank',
+  title: 'Há impedimento de campo do formulário sem a condição ou sem a mensagem ao candidato.',
+  status: STATUS_HTTP.RECUSA_DE_NEGOCIO,
+  code: 'uniplus.client.impedimento_incompleto',
   traceId: '',
 };
 
@@ -53,7 +63,11 @@ export async function gravarFormulario(
   desejado: FormularioDesejado,
 ): Promise<ResultadoDaGravacaoDoFormulario> {
   if (itensParaEnvio(desejado.conteudo) === null) {
-    return { ok: false, problem: LIMITE_QUE_NAO_E_NUMERO, cabecalhoAceito: servidor !== null };
+    const problem =
+      camposComImpedimentoIncompleto(desejado.conteudo).length > 0
+        ? IMPEDIMENTO_INCOMPLETO
+        : LIMITE_QUE_NAO_E_NUMERO;
+    return { ok: false, problem, cabecalhoAceito: servidor !== null };
   }
   return gravarOsPassos(destino, alvo, servidor, desejado);
 }

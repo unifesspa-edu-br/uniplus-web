@@ -35,6 +35,15 @@ describe('campoDaRecusaDaEtapa', () => {
   });
 
   it.each([
+    ['etapas[0].recursos[1].regraCodigo', 'recursos.1.recurso'],
+    ['etapas[0].recursos[1].regraVersao', 'recursos.1.recurso'],
+    ['etapas[0].recursos[0].prazoValor', 'recursos.0.prazoValor'],
+    ['etapas[0].recursos[0].efeitoSuspensivo', 'recursos.0.efeitoSuspensivo'],
+  ])('leva o texto obrigatório que faltou no recurso, %s, à chave %s', (field, campo) => {
+    expect(campoDe(field)).toBe(campo);
+  });
+
+  it.each([
     'etapas[0].itensDeAvaliacao[2].id',
     'etapas[0].itensDeAvaliacao[2]',
     'etapas[0].escalaDeAtendimento[3]',

@@ -282,7 +282,8 @@ function problemasDeNenhumaEtapaCompoeANota(etapas: readonly EtapaPontuada[]): r
 
 /**
  * Só o que não vira número é recusado aqui: o texto que não converte não tem número a enviar
- * no comando. O resto (rótulo, soma, passo) quem diz é o servidor, sob o campo, ou a publicação.
+ * no comando, e o rótulo em branco, que o pedido exige preenchido. O resto (soma, passo) quem diz é o
+ * servidor, sob o campo, ou a publicação.
  */
 function problemasDosItensEDaEscala(etapa: EtapaPontuada, nome: string): readonly string[] {
   return [...problemasDosItens(etapa, nome), ...problemasDaEscalaDeAtendimento(etapa, nome)];
@@ -290,22 +291,33 @@ function problemasDosItensEDaEscala(etapa: EtapaPontuada, nome: string): readonl
 
 function problemasDosItens(etapa: EtapaPontuada, nome: string): readonly string[] {
   const itens = etapa.itensDeAvaliacao ?? [];
-  return itens.some(
-    (item) => item.pontuacaoMaxima.trim() === '' || naoConverte(item.pontuacaoMaxima),
-  )
-    ? [
-        `A pontuação máxima de cada item da ${nome} precisa ser um número, com ponto ou vírgula decimal.`,
-      ]
-    : [];
+  return [
+    ...(itens.some((item) => item.rotulo.trim() === '')
+      ? [`Informe o rótulo de cada item de avaliação da ${nome}.`]
+      : []),
+    ...(itens.some(
+      (item) => item.pontuacaoMaxima.trim() === '' || naoConverte(item.pontuacaoMaxima),
+    )
+      ? [
+          `A pontuação máxima de cada item da ${nome} precisa ser um número, com ponto ou vírgula decimal.`,
+        ]
+      : []),
+  ];
 }
 
 function problemasDaEscalaDeAtendimento(etapa: EtapaPontuada, nome: string): readonly string[] {
   const niveis = etapa.escalaDeAtendimento ?? [];
-  return escalaVale(etapa) && niveis.some((nivel) => fracaoDoPercentual(nivel.percentual) === null)
-    ? [
-        `O percentual de cada nível da escala da ${nome} precisa ser um número, com ponto ou vírgula decimal.`,
-      ]
-    : [];
+  if (!escalaVale(etapa)) return [];
+  return [
+    ...(niveis.some((nivel) => nivel.rotulo.trim() === '')
+      ? [`Informe o rótulo de cada nível da escala de atendimento da ${nome}.`]
+      : []),
+    ...(niveis.some((nivel) => fracaoDoPercentual(nivel.percentual) === null)
+      ? [
+          `O percentual de cada nível da escala da ${nome} precisa ser um número, com ponto ou vírgula decimal.`,
+        ]
+      : []),
+  ];
 }
 
 /** Peso escrito na etapa que não é maior que zero. */

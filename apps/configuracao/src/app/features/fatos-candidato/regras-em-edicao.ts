@@ -1,21 +1,17 @@
 import { signal } from '@angular/core';
 import { ProblemDetails, separarCausas } from '@uniplus/shared-core/http';
 import {
-  OperadorCodigo,
   TipoDoDadoCodigo,
-  TipoDeCampoCodigo,
   type FatoCandidatoDto,
   type RegrasPadraoInput,
 } from '@uniplus/shared-data/configuracao';
-import { codigosDoContrato } from '@uniplus/shared-data/utils';
 import {
-  deClausulasDoWire,
   paraClausulasDoWire,
-  predicadoComOperadores,
   problemaDaCondicao,
   type CondicaoEmClausula,
   type FatoEscolhivel,
 } from '@uniplus/shared-inscricao/formulario';
+import { condicoesDaResposta, predicadoDoPedido } from '../../shared/contrato';
 import { indiceDaRegra } from './fato-candidato.regras';
 
 /** Uma regra padrão em edição: o valor que contribui (nulo no booleano) e o predicado na forma do editor. */
@@ -45,7 +41,7 @@ export class RegrasEmEdicao {
     this.regras.set(
       fato.regrasPadrao.map((regra) => ({
         contribui: regra.contribui,
-        condicoes: deClausulasDoWire(regra.quando),
+        condicoes: condicoesDaResposta(regra.quando),
       })),
     );
     this.limparMarcas();
@@ -85,10 +81,7 @@ export class RegrasEmEdicao {
     return {
       regras: this.regras().map((regra) => ({
         contribui: regra.contribui,
-        quando: predicadoComOperadores(
-          paraClausulasDoWire(regra.condicoes),
-          codigosDoContrato(OperadorCodigo, TipoDeCampoCodigo).operador,
-        ),
+        quando: predicadoDoPedido(paraClausulasDoWire(regra.condicoes)),
       })),
     };
   }

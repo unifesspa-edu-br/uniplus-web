@@ -79,8 +79,8 @@
 
     @if (confirmados().length > 0) {
       <ul class="anexos-edital__lista" aria-label="Nomes dos anexos">
-        @for (anexo of confirmados(); track anexo.id) {
-          @let erroDoNome = recusaDoNome(anexo);
+        @for (anexo of confirmados(); track anexo.id; let posicao = $index) {
+          @let doNome = estadoDoNome(anexo, posicao);
           <li class="anexos-edital__item">
             <div class="form-field anexos-edital__campo">
               <label class="label" [for]="'anexo-nome-' + anexo.id">
@@ -93,21 +93,25 @@
                 [id]="'anexo-nome-' + anexo.id"
                 [value]="anexo.nome"
                 [disabled]="!store.aceitaEdicao()"
-                [attr.aria-invalid]="erroDoNome !== null ? 'true' : null"
-                [attr.aria-describedby]="
-                  'anexo-nome-dica-' +
-                  anexo.id +
-                  (erroDoNome !== null ? ' anexo-nome-erro-' + anexo.id : '')
-                "
+                [attr.aria-invalid]="doNome.invalido ? 'true' : null"
+                [attr.aria-describedby]="doNome.descritoPor"
                 (input)="renomear(anexo.id, $event)"
               />
               <span class="field__hint" [id]="'anexo-nome-dica-' + anexo.id">
                 Baixado como “{{ nomeBaixado(anexo) }}”.
               </span>
-              @if (erroDoNome !== null) {
+              @if (doNome.erro !== null) {
                 <small class="field__error" [id]="'anexo-nome-erro-' + anexo.id">{{
-                  erroDoNome
+                  doNome.erro
                 }}</small>
+              }
+              @if (doNome.recusas.length > 0) {
+                <sel-recusas-do-campo
+                  [id]="'anexo-nome-recusa-' + anexo.id"
+                  tabindex="-1"
+                  [attr.role]="doNome.invalido ? 'alert' : null"
+                  [recusas]="doNome.recusas"
+                />
               }
             </div>
             @if (anexo.documentoAPublicarId; as documentoId) {

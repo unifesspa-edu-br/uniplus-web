@@ -33,8 +33,11 @@ const FORMULARIO_DA_HABILITACAO: FormularioApresentadoDoProcessoDto = {
         codigo: 'DOCUMENTOS',
         codigoNasRegras: null,
         ordem: 0,
-        tipo: TipoPaginaFormularioCodigo.BLOCO,
-        bloco: BlocoSistemaCodigo.COMPROVACAO_DOCUMENTAL,
+        tipo: { codigo: TipoPaginaFormularioCodigo.BLOCO, rotulo: 'Bloco do sistema' },
+        bloco: {
+          codigo: BlocoSistemaCodigo.COMPROVACAO_DOCUMENTAL,
+          rotulo: 'Comprovação documental',
+        },
         apresentacao: { titulo: 'Documentos', descricao: null, aviso: null },
       },
     ],

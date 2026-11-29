@@ -130,7 +130,7 @@ describe('dia não útil — formulário', () => {
     const grupo = criarGrupoDeDiaNaoUtil();
     grupo.controls.data.setValue('2026-08-15');
 
-    expect(comandoDoDiaNaoUtil(grupo).uf).toBe('PA');
+    expect(comandoDoDiaNaoUtil(grupo)?.uf).toBe('PA');
   });
 });
 

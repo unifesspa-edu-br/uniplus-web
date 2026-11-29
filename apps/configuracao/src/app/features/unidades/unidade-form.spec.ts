@@ -69,12 +69,14 @@ describe('unidade-form', () => {
   it('o comando de atualização não leva o início da vigência; o de criação leva', () => {
     const valor = valoresDaUnidade(reitoria);
 
-    expect('vigenciaInicio' in comandoDeAtualizacao(reitoria.id, valor, null)).toBe(false);
-    expect(comandoDeCriacao(valor, null).vigenciaInicio).toBe('2020-01-01');
+    const atualizacao = comandoDeAtualizacao(reitoria.id, valor, null);
+    expect(atualizacao).not.toBeNull();
+    expect(atualizacao !== null && 'vigenciaInicio' in atualizacao).toBe(false);
+    expect(comandoDeCriacao(valor, null)?.vigenciaInicio).toBe('2020-01-01');
   });
   it('envia o código no cadastro e na alteração', () => {
     const valor = { ...valoresDaUnidade(reitoria), tipo: TipoUnidadeCodigo.PRO_REITORIA };
-    expect(comandoDeCriacao(valor, null).tipo).toBe('PRO_REITORIA');
-    expect(comandoDeAtualizacao(reitoria.id, valor, null).tipo).toBe('PRO_REITORIA');
+    expect(comandoDeCriacao(valor, null)?.tipo).toBe('PRO_REITORIA');
+    expect(comandoDeAtualizacao(reitoria.id, valor, null)?.tipo).toBe('PRO_REITORIA');
   });
 });

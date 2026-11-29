@@ -6,7 +6,12 @@ import {
 } from '@uniplus/shared-data/organizacao';
 import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
 import { enderecoEstruturadoDe, enderecoParaCommand } from '../../shared/endereco';
-import { controleDeTexto, controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
+import {
+  controleDeTexto,
+  controlNameFromBackendField,
+  nullIfBlank,
+  obrigatorioNaoEmBranco,
+} from '../../shared/formulario';
 
 /** Vendor code do 409 de segunda criação: a plataforma atende uma única instituição. */
 export const INSTITUICAO_JA_EXISTE_CODE = 'uniplus.organizacao.instituicao.ja_existe';
@@ -71,7 +76,7 @@ const CAMPOS_DO_SERVIDOR: ReadonlySet<string> = new Set<keyof InstituicaoForm>([
 ]);
 
 const obrigatorio = (maximo: number): FormControl<string> =>
-  controleDeTexto(Validators.required, Validators.maxLength(maximo));
+  controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(maximo));
 
 const opcional = (maximo: number): FormControl<string> =>
   controleDeTexto(Validators.maxLength(maximo));

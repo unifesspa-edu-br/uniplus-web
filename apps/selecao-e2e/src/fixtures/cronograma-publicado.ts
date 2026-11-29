@@ -1,3 +1,4 @@
+import { OPERADOR_ALGUM_DE } from './valor-do-enum';
 import { faseDoServidor } from './cronograma-do-servidor';
 import { regraDaExigencia } from './regra-de-comprovacao-do-servidor';
 import {
@@ -76,7 +77,7 @@ export const DETALHE_PUBLICADO = {
           id: '01960000-0000-7000-0000-000000000a13',
           clausula: 1,
           fato: 'MODALIDADE',
-          operador: 'ALGUM_DE',
+          operador: OPERADOR_ALGUM_DE,
           valor: '["LB_PPI"]',
         },
       ],

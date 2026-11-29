@@ -11,7 +11,7 @@ import {
 } from '@uniplus/shared-core/http';
 import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { CriarTipoBancaCommand, TipoBancaDto, TiposBancaApi } from './tipos-banca.api';
-import { PapelDaBancaCodigo, TipoDeBancaCodigo } from './schema';
+import { PapelDaBancaCodigo, TipoDeBancaCodigo, TipoMotivoDeDecisaoCodigo } from './schema';
 import { CONFIGURACAO_BASE_PATH } from './tokens';
 
 const BASE = 'http://localhost:5000';
@@ -37,6 +37,7 @@ const criarCommand: CriarTipoBancaCommand = {
   descricao: null,
   exigeDuasOuMaisBancas: false,
   encerraRecursoNaPrimeiraInstancia: false,
+  tiposDeDecisaoJulgados: [TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL],
 };
 
 describe('TiposBancaApi', () => {
@@ -99,6 +100,7 @@ describe('TiposBancaApi', () => {
           descricao: null,
           exigeDuasOuMaisBancas: false,
           encerraRecursoNaPrimeiraInstancia: false,
+          tiposDeDecisaoJulgados: [TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL],
         },
         withIdempotencyKey('k'),
       ),

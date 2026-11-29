@@ -96,7 +96,7 @@
         </div>
         <div class="uni-uploader__item-meta" aria-hidden="true">{{ textoDaFase(arquivo) }}</div>
         @if (arquivo.fase === 'erro') {
-        <small class="field__error" role="alert"
+        <small class="field__error" role="alert" [id]="idDoErroDoArquivo(arquivo.id)"
           ><span class="sr-only">{{ arquivo.nome }}: </span>{{ arquivo.mensagem || 'O envio não foi
           concluído.' }}</small
         >

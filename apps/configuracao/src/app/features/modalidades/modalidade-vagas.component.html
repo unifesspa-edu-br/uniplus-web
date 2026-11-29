@@ -18,7 +18,7 @@
       </select>
       <span class="field__hint">Governa as regras de remanejamento disponíveis.</span>
       @if (erroDoCampo('naturezaLegal')) {
-        <span id="cfg-mod-naturezaLegal-erro" class="field__error">{{
+        <span id="cfg-mod-naturezaLegal-erro" class="field__error" role="alert">{{
           erroDoCampo('naturezaLegal')
         }}</span>
       }
@@ -43,7 +43,7 @@
       </select>
       <span class="field__hint">Algumas composições exigem informar a modalidade de origem.</span>
       @if (erroDoCampo('composicaoVagas')) {
-        <span id="cfg-mod-composicaoVagas-erro" class="field__error">{{
+        <span id="cfg-mod-composicaoVagas-erro" class="field__error" role="alert">{{
           erroDoCampo('composicaoVagas')
         }}</span>
       }
@@ -68,7 +68,7 @@
         </select>
         <span class="field__hint">De qual modalidade viva estas vagas são retiradas.</span>
         @if (erroDoCampo('composicaoOrigem')) {
-          <span id="cfg-mod-composicaoOrigem-erro" class="field__error">{{
+          <span id="cfg-mod-composicaoOrigem-erro" class="field__error" role="alert">{{
             erroDoCampo('composicaoOrigem')
           }}</span>
         }

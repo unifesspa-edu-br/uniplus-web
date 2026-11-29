@@ -75,6 +75,46 @@ describe('ParametrosDoRecursoComponent', () => {
       );
     });
 
+    it('com prazo, unidade e efeito em branco, diz em cada campo o que falta e o marca como inválido', () => {
+      const { raiz } = montarParametrosDoRecurso({
+        parametros: {
+          ...PARAMETROS_SEM_INSTANCIA_SUPERIOR,
+          prazoValor: '',
+          prazoUnidade: '',
+          efeitoSuspensivo: '',
+        },
+      });
+
+      const valor = por(raiz, `${P}-prazo-interposicao-valor`);
+      const unidade = por(raiz, `${P}-prazo-interposicao-unidade`);
+      const faltaDoValor = por(raiz, `${P}-prazo-interposicao-valor-falta`);
+      const faltaDaUnidade = por(raiz, `${P}-prazo-interposicao-unidade-falta`);
+      const faltaDoEfeito = por(raiz, `${P}-efeito-falta`);
+      expect(faltaDoValor?.textContent).toContain(
+        'Informe o prazo do recurso, em número maior ou igual a zero.',
+      );
+      expect(faltaDaUnidade?.textContent).toContain('Escolha a unidade do prazo do recurso.');
+      expect(faltaDoEfeito?.textContent).toContain('Escolha o efeito suspensivo do recurso.');
+      for (const falta of [faltaDoValor, faltaDaUnidade, faltaDoEfeito]) {
+        expect(falta?.getAttribute('role')).toBe('alert');
+      }
+      expect(valor?.getAttribute('aria-invalid')).toBe('true');
+      expect(valor?.getAttribute('aria-describedby')).toContain(
+        `${P}-prazo-interposicao-valor-falta`,
+      );
+      expect(unidade?.getAttribute('aria-invalid')).toBe('true');
+      expect(unidade?.getAttribute('aria-describedby')).toContain(
+        `${P}-prazo-interposicao-unidade-falta`,
+      );
+    });
+
+    it('com prazo, unidade e efeito preenchidos, não mostra falta nenhuma', () => {
+      const { raiz } = montarParametrosDoRecurso();
+
+      expect(raiz.querySelectorAll('[id$="-falta"]')).toHaveLength(0);
+      expect(por(raiz, `${P}-prazo-interposicao-valor`)?.getAttribute('aria-invalid')).toBeNull();
+    });
+
     it('respondida a instância superior, a pergunta deixa de ser inválida', () => {
       const { raiz } = montarParametrosDoRecurso();
 

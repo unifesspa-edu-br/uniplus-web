@@ -220,15 +220,14 @@ describe('TiposDocumentoPage — formulário', () => {
       expect(marcadas).toEqual([true, true, false, false]);
     });
   });
-  it('o nome só com espaços viaja como null, para o servidor responder sobre a ausência', async () => {
+  it('o nome só com espaços não é enviado: o campo fica marcado como obrigatório', async () => {
     p = await montarPagina([]);
     await p.abrirCadastro();
     p.preencher('nome', '   ');
     p.preencher('codigo', 'DECL3');
-    const post = await p.enviar();
-    expect(post.request.body).toMatchObject({ codigo: 'DECL3', nome: null, categoria: 'RENDA' });
-    post.flush(...criado());
-    await p.recarregarCom([rg]);
+    await p.enviarSemRequisicao();
+    expect(p.campo('nome').getAttribute('aria-invalid')).toBe('true');
+    expect(mensagem('nome')).toBe('Campo obrigatório.');
   });
   describe('categoria', () => {
     it('oferece as categorias do cadastro com o nome do cadastro', async () => {

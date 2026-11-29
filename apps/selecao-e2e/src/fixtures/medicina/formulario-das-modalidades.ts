@@ -1,4 +1,11 @@
 import { campoColetado } from '../campo-coletado';
+import {
+  BLOCO_REVISAO_E_ACEITE,
+  OPERADOR_ALGUM_DE,
+  PAGINA_BLOCO,
+  PAGINA_SECAO,
+  RESTRICAO_OPCOES_PERMITIDAS,
+} from '../valor-do-enum';
 import type { FormularioDto } from '@uniplus/shared-data/selecao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 
@@ -23,7 +30,7 @@ export const CAMPOS_DAS_MODALIDADES_DA_MEDICINA = [
       'A resposta define se você pode concorrer às vagas para quem cursou o ensino médio em escola pública.',
     restricoes: [
       {
-        tipo: 'OPCOES_PERMITIDAS',
+        tipo: RESTRICAO_OPCOES_PERMITIDAS,
         minimo: null,
         maximo: null,
         entradas: [
@@ -48,7 +55,7 @@ export const CAMPOS_DAS_MODALIDADES_DA_MEDICINA = [
               [
                 {
                   fato: 'FORMA_CONCLUSAO_EM',
-                  operador: 'ALGUM_DE',
+                  operador: OPERADOR_ALGUM_DE,
                   valor: ['ENCCEJA', 'PROFICIENCIA', 'ENEM'],
                 },
               ],
@@ -131,7 +138,7 @@ export const FORMULARIO_DAS_MODALIDADES_DA_MEDICINA = {
     {
       codigo: 'SECAO_1',
       ordem: 0,
-      tipo: 'SECAO',
+      tipo: PAGINA_SECAO,
       bloco: null,
       apresentacao: { titulo: 'Reserva de vagas', descricao: null, aviso: null },
       exibicao: null,
@@ -139,8 +146,8 @@ export const FORMULARIO_DAS_MODALIDADES_DA_MEDICINA = {
     {
       codigo: 'REVISAO_E_ACEITE',
       ordem: 1,
-      tipo: 'BLOCO',
-      bloco: 'REVISAO_E_ACEITE',
+      tipo: PAGINA_BLOCO,
+      bloco: BLOCO_REVISAO_E_ACEITE,
       apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
       exibicao: null,
     },

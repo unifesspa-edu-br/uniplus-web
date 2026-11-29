@@ -36,6 +36,7 @@ export interface EntradasDaEscolha {
   instrucao: string;
   opcoes: readonly OpcaoDeEscolhaComExplicacao[];
   valor: string;
+  falta: string | null;
   recusas: readonly RecusaDoCampo[];
   recusasAConferir: readonly RecusaDoCampo[];
   notaDasRecusasAConferir: string | null;

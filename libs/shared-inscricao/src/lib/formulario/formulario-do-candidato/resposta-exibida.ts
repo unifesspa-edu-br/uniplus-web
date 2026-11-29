@@ -4,9 +4,9 @@ import { lerMunicipio, municipioParaExibir } from './valor-de-municipio-gravado'
 
 /** O que a exibição precisa saber do campo para mostrar a resposta. */
 export interface CampoExibido {
-  readonly apresentacao: { readonly tipoDeCampo: string };
+  readonly apresentacao: { readonly tipoDeCampo: { readonly codigo: string } };
   /** O formato de texto do catálogo, como TELEFONE. */
-  readonly formato?: string | null;
+  readonly formato?: { readonly codigo: string } | null;
   readonly valoresSelecionaveis?: readonly { codigo: string; descricao?: string | null }[] | null;
 }
 
@@ -40,14 +40,14 @@ const EXIBICAO_POR_TIPO: Readonly<Record<string, Exibicao>> = {
 };
 
 const textoExibido: Exibicao = (campo, valor) =>
-  campo.formato === 'TELEFONE' ? formatarTelefone(String(valor)) : String(valor);
+  campo.formato?.codigo === 'TELEFONE' ? formatarTelefone(String(valor)) : String(valor);
 
 /**
  * A resposta como texto, pelo tipo do campo; a opção aparece pelo nome quando o formulário o traz, e o
  * município pelo nome que ficou gravado no envio.
  */
 export function respostaExibida(campo: CampoExibido, valor: unknown): string {
-  return (EXIBICAO_POR_TIPO[campo.apresentacao.tipoDeCampo] ?? textoExibido)(campo, valor);
+  return (EXIBICAO_POR_TIPO[campo.apresentacao.tipoDeCampo.codigo] ?? textoExibido)(campo, valor);
 }
 
 function municipioExibido(valor: unknown): string {

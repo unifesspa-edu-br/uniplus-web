@@ -46,14 +46,21 @@
           }
         </fieldset>
       }
-      <fieldset class="field" [disabled]="gravando()">
+      <fieldset
+        class="field"
+        role="radiogroup"
+        [class.is-error]="decisao.erroDasConcessoes()"
+        [disabled]="gravando()"
+        [attr.aria-invalid]="decisao.erroDasConcessoes() ? 'true' : null"
+        [attr.aria-describedby]="decisao.erroDasConcessoes() ? 'cfg-decisao-concessoes-erro' : null"
+      >
         <legend>Concessões da decisão</legend>
         <label class="radio">
           <input
             type="radio"
             name="cfg-decisao-alcance"
             [checked]="decisao.alcance() === 'marcadas'"
-            (change)="decisao.alcance.set('marcadas')"
+            (change)="decisao.escolherAlcance('marcadas')"
           />
           <span class="radio__dot" aria-hidden="true"></span>
           As marcadas na tabela ({{ quantidade(decisao.marcadas().size) }})
@@ -63,11 +70,16 @@
             type="radio"
             name="cfg-decisao-alcance"
             [checked]="decisao.alcance() === 'todas'"
-            (change)="decisao.alcance.set('todas')"
+            (change)="decisao.escolherAlcance('todas')"
           />
           <span class="radio__dot" aria-hidden="true"></span>
           Todas as pendentes da etapa ({{ quantidade(pendentes()) }})
         </label>
+        @if (decisao.erroDasConcessoes(); as mensagem) {
+          <span class="field__error" role="alert" id="cfg-decisao-concessoes-erro">{{
+            mensagem
+          }}</span>
+        }
       </fieldset>
       <p class="cfg-muted">
         A sua própria concessão fica de fora quando você decide todas.

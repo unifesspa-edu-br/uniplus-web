@@ -242,7 +242,7 @@ describe('ReservaDemograficaListPage', () => {
       ppiPercentual: 78.5,
       quilombolaPercentual: 1.2,
       pcdPercentual: 8.4,
-      baseLegal: '   ',
+      baseLegal: 'Lei 12.711/2012',
     });
     edicao.salvar();
     const post = controller.expectOne(ESCRITA);
@@ -253,12 +253,27 @@ describe('ReservaDemograficaListPage', () => {
       ppiPercentual: 78.5,
       quilombolaPercentual: 1.2,
       pcdPercentual: 8.4,
-      baseLegal: null,
+      baseLegal: 'Lei 12.711/2012',
     });
     post.flush('novo-id', { status: 201, statusText: 'Created' });
     await propagar();
     expect(edicao.aberto()).toBe(false);
     await listar([censo2022]);
+  });
+
+  it('não envia quando a base legal tem só espaços: marca o campo como obrigatório', async () => {
+    await listar([]);
+    edicao.abrirCadastro();
+    edicao.form.setValue({
+      censoReferencia: '2022',
+      ppiPercentual: 78.5,
+      quilombolaPercentual: 1.2,
+      pcdPercentual: 8.4,
+      baseLegal: '   ',
+    });
+    edicao.salvar();
+    controller.expectNone(ESCRITA);
+    expect(edicao.form.controls.baseLegal.errors).toEqual({ required: true });
   });
 
   it('atualiza pelo id da referência, mantendo o censo travado', async () => {

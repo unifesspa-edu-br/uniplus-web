@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type ClausulasNoWire, predicadoComOperadores } from './condicoes-no-wire';
+import {
+  type ClausulasNoWire,
+  clausulasDaResposta,
+  deClausulasDoWire,
+  predicadoComOperadores,
+} from './condicoes-no-wire';
 
 const EM_MAIUSCULAS = (codigo: string): string => codigo.toUpperCase();
 const SOMENTE_IGUAL = (codigo: string): string | null => (codigo === 'igual' ? 'IGUAL' : null);
@@ -44,6 +49,35 @@ describe('predicadoComOperadores', () => {
         { fato: 'b', operador: 'Y', valor: ['AC'] },
       ],
       [{ fato: 'c', operador: 'Z', valor: 'PRETA' }],
+    ]);
+  });
+});
+
+describe('operador da resposta da API', () => {
+  const DA_RESPOSTA = [
+    [
+      {
+        fato: 'idade',
+        operador: { codigo: 'MAIOR_OU_IGUAL', rotulo: 'Maior ou igual a' },
+        valor: 18,
+      },
+    ],
+  ];
+
+  it('vira só o código quando o predicado vai ao pedido', () => {
+    expect(clausulasDaResposta(DA_RESPOSTA)).toEqual([
+      [{ fato: 'idade', operador: 'MAIOR_OU_IGUAL', valor: 18 }],
+    ]);
+  });
+
+  it('deixa ausente o predicado que a resposta não traz', () => {
+    expect(clausulasDaResposta(null)).toBeNull();
+    expect(clausulasDaResposta(undefined)).toBeNull();
+  });
+
+  it('é lido pelo código na lista que o editor edita', () => {
+    expect(deClausulasDoWire(DA_RESPOSTA)).toEqual([
+      { clausula: 1, fato: 'idade', operador: 'MAIOR_OU_IGUAL', valor: '18' },
     ]);
   });
 });

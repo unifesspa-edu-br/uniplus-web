@@ -25,7 +25,8 @@ const obter = vi.fn();
 const garantirCampos = vi.fn();
 const definirDocumentosExigidos = vi.fn();
 const aguardando = signal(false);
-const documentos = rascunho(exigencia({ faseCodigo: 'HABILITACAO' }));
+const DOCUMENTOS_PADRAO = rascunho(exigencia({ faseCodigo: 'HABILITACAO' }));
+let documentos = DOCUMENTOS_PADRAO;
 const FASE_ID = '01960000-0000-7000-0000-0000000000f2';
 
 function processoComFormularioNaFase(formularios: readonly string[]): ProcessoSeletivoDto {
@@ -36,6 +37,7 @@ function processoComFormularioNaFase(formularios: readonly string[]): ProcessoSe
 }
 
 beforeEach(() => {
+  documentos = DOCUMENTOS_PADRAO;
   aguardando.set(false);
   obter.mockReset();
   garantirCampos.mockReset();
@@ -77,7 +79,7 @@ describe('gravação das exigências documentais', () => {
   });
 
   it('pede fase de inscrição quando um dado necessário não é coletado', async () => {
-    obter.mockReturnValue(of(apiOk(detalhe(), 200, headers)));
+    obter.mockReturnValue(of(apiOk(processoComFormularioNaFase([]), 200, headers)));
     garantirCampos.mockResolvedValue({ tipo: 'semFaseDeInscricao' });
     const resultado = await TestBed.inject(GravacaoDasExigenciasDocumentais).gravar(
       'processo',
@@ -87,6 +89,54 @@ describe('gravação das exigências documentais', () => {
     expect(resultado.valid).toBe(false);
     expect(resultado.messages?.[0]).toContain('Acrescente a fase de inscrição');
     expect(resultado.referenciaAoSuporte).toBeUndefined();
+    expect(definirDocumentosExigidos).not.toHaveBeenCalled();
+  });
+
+  it('recusa a gravação e não envia nada quando um documento não tem fase no processo', async () => {
+    obter.mockReturnValue(of(apiOk(detalhe(), 200, headers)));
+    const resultado = await TestBed.inject(GravacaoDasExigenciasDocumentais).gravar(
+      'processo',
+      'Gravado.',
+      'Cronograma',
+    );
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages?.[0]).toContain('Escolha a fase em que o documento é exigido');
+    expect(garantirCampos).not.toHaveBeenCalled();
+    expect(definirDocumentosExigidos).not.toHaveBeenCalled();
+  });
+
+  it('recusa no campo as datas de referência sem tipo, juntas, e não envia nada', async () => {
+    const semTipo = { tipo: null, data: null, faseCodigo: null, faseIdLido: null };
+    documentos = rascunho(
+      exigencia({
+        faseCodigo: 'HABILITACAO',
+        prazoDeEmissao: {
+          escolha: 'COM_PRAZO',
+          valor: 3,
+          unidade: 'DIAS',
+          referencia: semTipo,
+          efeitoForaDoPrazo: null,
+        },
+        validade: {
+          escolha: 'EXIGE_DOCUMENTO_VALIDO',
+          referencia: semTipo,
+          efeitoDoVencimento: null,
+        },
+      }),
+    );
+    obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['F']), 200, headers)));
+    const resultado = await TestBed.inject(GravacaoDasExigenciasDocumentais).gravar(
+      'processo',
+      'Gravado.',
+      'Cronograma',
+    );
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages?.[0]).toContain('Escolha a data de referência');
+    expect(resultado.recusas?.map((recusa) => recusa.campo)).toEqual([
+      'documento.requisitos.prazoDeEmissao.referencia.tipo',
+      'documento.requisitos.validade.referencia.tipo',
+    ]);
+    expect(garantirCampos).not.toHaveBeenCalled();
     expect(definirDocumentosExigidos).not.toHaveBeenCalled();
   });
 

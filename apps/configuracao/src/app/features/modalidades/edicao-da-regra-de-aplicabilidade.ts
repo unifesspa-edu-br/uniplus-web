@@ -1,22 +1,16 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { OperadorCodigo, type ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import {
-  OperadorCodigo,
-  TipoDeCampoCodigo,
-  type ModalidadeDto,
-} from '@uniplus/shared-data/configuracao';
-import { codigosDoContrato } from '@uniplus/shared-data/utils';
-import {
-  deClausulasDoWire,
   descreverAlternativas,
   fatosParaLeitura,
   paraClausulasDoWire,
-  predicadoComOperadores,
   problemaDaCondicao,
   type ClausulasNoWire,
   type CondicaoEmClausula,
 } from '@uniplus/shared-inscricao/formulario';
 import { acompanharCatalogo } from '@uniplus/shared-ui/components';
 
+import { condicoesDaResposta, predicadoDoPedido } from '../../shared/contrato';
 import { ModalidadeFormStore } from './modalidade-form.store';
 import { fatosDaRegraDeAplicabilidade } from './regra-de-aplicabilidade';
 
@@ -58,7 +52,7 @@ export class EdicaoDaRegraDeAplicabilidade {
   readonly leitura = computed(() => descreverAlternativas(this.condicoes(), this.fatosPorCodigo()));
 
   carregar(dto: ModalidadeDto): void {
-    const condicoes = deClausulasDoWire(dto.regraDeAplicabilidade);
+    const condicoes = condicoesDaResposta(dto.regraDeAplicabilidade);
     this.condicoes.set(condicoes);
     this.fixadaEmLei.set(dto.legalFixa);
     this.fatosJaCitados.set(new Set(condicoes.map((condicao) => condicao.fato)));
@@ -70,11 +64,8 @@ export class EdicaoDaRegraDeAplicabilidade {
     this.recusas.set([]);
   }
 
-  paraOContrato(): ClausulasNoWire<OperadorCodigo | null> {
-    return predicadoComOperadores(
-      paraClausulasDoWire(this.condicoes()),
-      codigosDoContrato(OperadorCodigo, TipoDeCampoCodigo).operador,
-    );
+  paraOContrato(): ClausulasNoWire<OperadorCodigo> {
+    return predicadoDoPedido(paraClausulasDoWire(this.condicoes()));
   }
 
   /**

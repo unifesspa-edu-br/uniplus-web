@@ -22,7 +22,7 @@ export interface EnderecoGeoLeitura {
 
 /** Endereço estruturado enviado dentro dos commands (estrutura de `EnderecoGeoInput`). */
 export interface EnderecoGeoEnvio {
-  readonly cep: string | null;
+  readonly cep: string;
   readonly logradouro: string | null;
   readonly numero: string | null;
   readonly complemento: string | null;
@@ -40,6 +40,14 @@ export interface EnderecoCommandPart {
   readonly cidadeCodigoIbge: string | null;
   readonly cidadeNome: string | null;
   readonly cidadeUf: string | null;
+  readonly endereco: EnderecoGeoEnvio | null;
+}
+
+/** Parte do command quando a cidade é obrigatória: a ausência segue como texto vazio, que a API recusa no campo. */
+export interface EnderecoObrigatorioCommandPart {
+  readonly cidadeCodigoIbge: string;
+  readonly cidadeNome: string;
+  readonly cidadeUf: string;
   readonly endereco: EnderecoGeoEnvio | null;
 }
 
@@ -140,6 +148,19 @@ export function enderecoParaCommand(e: EnderecoEstruturado | null): EnderecoComm
     cidadeNome: cidade.nome,
     cidadeUf: cidade.uf,
     endereco: enderecoParaEnvio(e, cidade),
+  };
+}
+
+/** Como `enderecoParaCommand`, para os cadastros em que a cidade é obrigatória no contrato. */
+export function enderecoObrigatorioParaCommand(
+  e: EnderecoEstruturado | null,
+): EnderecoObrigatorioCommandPart {
+  const parte = enderecoParaCommand(e);
+  return {
+    cidadeCodigoIbge: parte.cidadeCodigoIbge ?? '',
+    cidadeNome: parte.cidadeNome ?? '',
+    cidadeUf: parte.cidadeUf ?? '',
+    endereco: parte.endereco,
   };
 }
 

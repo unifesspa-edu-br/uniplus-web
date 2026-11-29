@@ -304,6 +304,27 @@ describe('problemas das etapas', () => {
       expect(confere({})).not.toContainEqual(expect.stringContaining('de cada'));
     });
 
+    it('recusa, antes do pedido, o rótulo em branco do item e o do nível, cada um na sua mensagem', () => {
+      const confere = (parcial: Partial<EtapaPontuada>) =>
+        problemasDe(
+          [faseDeAvaliacao],
+          [etapa({ ...humanaComItens, ...parcial })],
+          catalogoDeFases,
+          [],
+        );
+      const doItem = expect.stringContaining('Informe o rótulo de cada item de avaliação da etapa');
+      const doNivel = expect.stringContaining('Informe o rótulo de cada nível da escala');
+      const semRotuloNoItem = confere({ itensDeAvaliacao: [item('  ', '4')] });
+      const semRotuloNoNivel = confere({
+        escalaDeAtendimento: [{ rotulo: '', percentual: '100' }],
+      });
+
+      expect(semRotuloNoItem).toContainEqual(doItem);
+      expect(semRotuloNoItem).not.toContainEqual(doNivel);
+      expect(semRotuloNoNivel).toContainEqual(doNivel);
+      expect(semRotuloNoNivel).not.toContainEqual(doItem);
+    });
+
     it('a soma dos itens usa as quatro casas do servidor e não acusa erro de ponto flutuante', () => {
       expect(somaDosItens([item('A', '0,1'), item('B', '0.2')])).toBe(0.3);
       expect(somaForaDaNotaMaxima([item('A', '0,1'), item('B', '0.2')], '0,3')).toBe(false);

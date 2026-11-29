@@ -9,7 +9,7 @@ import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
 import {
   cidadeObrigatoriaValidator,
   enderecoEstruturadoDe,
-  enderecoParaCommand,
+  enderecoObrigatorioParaCommand,
 } from '../../shared/endereco';
 import { controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
 
@@ -65,24 +65,21 @@ export function controleDoCampoDoServidor(field: string): keyof LocalOfertaForm 
   return controlNameFromBackendField<keyof LocalOfertaForm>(field, CONTROLES_DO_SERVIDOR);
 }
 
-export function comandoDeCriacao(valores: ValoresDoLocal): CriarLocalOfertaCommand {
-  const { cidadeCodigoIbge, cidadeNome, cidadeUf, endereco } = enderecoParaCommand(
-    valores.endereco,
-  );
+export function comandoDeCriacao(valores: ValoresDoLocal): CriarLocalOfertaCommand | null {
+  const tipo = valores.tipo;
+  if (tipo === null) return null;
   return {
-    tipo: valores.tipo,
+    tipo,
     codigoEmec: nullIfBlank(valores.codigoEmec),
     campusResponsavelId: nullIfBlank(valores.campusResponsavelId),
-    cidadeCodigoIbge,
-    cidadeNome,
-    cidadeUf,
-    endereco,
+    ...enderecoObrigatorioParaCommand(valores.endereco),
   };
 }
 
 export function comandoDeAtualizacao(
   id: string,
   valores: ValoresDoLocal,
-): AtualizarLocalOfertaCommand {
-  return { id, ...comandoDeCriacao(valores) };
+): AtualizarLocalOfertaCommand | null {
+  const criacao = comandoDeCriacao(valores);
+  return criacao === null ? null : { id, ...criacao };
 }

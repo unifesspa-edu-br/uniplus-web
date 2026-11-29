@@ -23,7 +23,7 @@ import type {
   ItemDeVocabulario,
 } from '@uniplus/shared-data/configuracao';
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
-import { mensagemDeErroDoCampoComFormato } from '../../shared/formulario';
+import { mensagemDeErroDoCampoComFormato, obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { esvaziarSeForaDas } from '../../shared/protecao-do-catalogo';
 import { Observable, map } from 'rxjs';
 import {
@@ -33,7 +33,6 @@ import {
   campoDaRecusa,
   classificacoesDoDominio,
   exigirSe,
-  obrigatorioNaoEmBranco,
   temFonteDeValores,
   temFormato,
 } from './fato-candidato.regras';

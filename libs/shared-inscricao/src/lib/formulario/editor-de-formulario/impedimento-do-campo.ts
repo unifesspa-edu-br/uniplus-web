@@ -71,21 +71,30 @@ const CAMPOS_DO_IMPEDIMENTO: CamposEditadosDoFormulario = [
       </label>
 
       @if (ligado()) {
-        <insc-editor-de-condicoes
-          legenda="Impede a inscrição quando"
-          [condicoes]="condicoes()"
-          [fatos]="fatos()"
-          [idBase]="idBase() + '-impedimento'"
-          [disabled]="disabled()"
-          [erros]="problemas()"
-          (condicoesChange)="trocarCondicoes($event)"
-        />
-        @if (semOProprioCampo()) {
-          <p class="field__error">
-            Cada alternativa cita a resposta deste campo: o bloqueio só por resposta anterior é da
-            exibição.
-          </p>
-        }
+        <div
+          role="group"
+          aria-label="Condição do impedimento"
+          [attr.aria-invalid]="condicaoRecusada() ? 'true' : null"
+          [attr.aria-describedby]="
+            semOProprioCampo() ? idBase() + '-impedimento-condicao-nota' : null
+          "
+        >
+          <insc-editor-de-condicoes
+            legenda="Impede a inscrição quando"
+            [condicoes]="condicoes()"
+            [fatos]="fatos()"
+            [idBase]="idBase() + '-impedimento'"
+            [disabled]="disabled()"
+            [erros]="problemas()"
+            (condicoesChange)="trocarCondicoes($event)"
+          />
+          @if (semOProprioCampo()) {
+            <p class="field__error" role="alert" [id]="idBase() + '-impedimento-condicao-nota'">
+              Cada alternativa cita a resposta deste campo: o bloqueio só por resposta anterior é da
+              exibição.
+            </p>
+          }
+        </div>
 
         <div class="field" [class.is-error]="mensagemVazia()">
           <label class="field__label is-required" [for]="idBase() + '-impedimento-mensagem'"
@@ -105,6 +114,7 @@ const CAMPOS_DO_IMPEDIMENTO: CamposEditadosDoFormulario = [
           <span
             [class]="mensagemVazia() ? 'field__error' : 'field__hint'"
             [id]="idBase() + '-impedimento-mensagem-nota'"
+            [attr.role]="mensagemVazia() ? 'alert' : null"
           >
             {{
               mensagemVazia()
@@ -143,6 +153,13 @@ export class ImpedimentoDoCampoComponent {
         this.item().regras.impedimento?.quando ?? null,
         this.item().fatoCodigo,
       ),
+  );
+
+  protected readonly condicaoRecusada = computed(
+    () =>
+      this.semOProprioCampo() ||
+      this.condicoes().length === 0 ||
+      Object.values(this.problemas()).some((problema) => problema !== undefined),
   );
 
   protected readonly condicoes = linkedSignal<PredicadoNoWire, readonly CondicaoEmClausula[]>({

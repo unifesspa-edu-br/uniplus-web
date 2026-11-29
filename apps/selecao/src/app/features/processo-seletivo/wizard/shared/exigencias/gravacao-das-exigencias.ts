@@ -9,7 +9,7 @@ import {
   type ItemDocumentoExigidoInput,
   type RegraDeComprovacaoInformada,
 } from '@uniplus/shared-data/selecao';
-import { codigoDoContrato, codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
+import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
 import { baseLegalParaEnvio, basesLegaisParaEnvio, type BaseLegal } from '@uniplus/shared-utils';
 
 import type {
@@ -23,6 +23,7 @@ import type {
 import { prazoEValidadeParaEnvio } from './prazo-e-validade';
 import { formatosParaEnvio } from './formatos-aceitos';
 import { comAlcanceDeTodasAsFases } from './alcance-das-exigencias';
+import { faseDoDocumento } from './documentos-sem-fase';
 import {
   condicoesDaExigencia,
   etapaDeColetaValida,
@@ -121,11 +122,12 @@ function documentoDaExigenciaParaEnvio(
   formularioCodigo: string | null,
 ): RegraPreparada[] {
   const documento = regra.documento;
-  if (documento === null) return [];
-  if (!documento.faseIdLido && !processo.faseIdPorCodigo.has(documento.faseCodigo)) return [];
-  return [
-    documentoPreparado(regra, prepararDocumentoParaEnvio(documento, processo, formularioCodigo)),
-  ];
+  const faseId = documento === null ? null : faseDoDocumento(documento, processo.faseIdPorCodigo);
+  if (documento === null || faseId === null) return [];
+  const formulario = formularioDoDocumento(documento, formularioCodigo);
+  if (formulario === null) return [];
+  const momento = momentoParaEnvio(documento, faseId, processo, formulario);
+  return [documentoPreparado(regra, prepararDocumentoParaEnvio(documento, momento, processo))];
 }
 
 function documentoPreparado(
@@ -141,7 +143,7 @@ function documentoPreparado(
 /** Os campos da regra que o rascunho carrega sem tocar, inclusive os que a tela não edita. */
 function dadosDaExigenciaParaEnvio(regra: RegraDeComprovacao): RegraDeComprovacaoInformada {
   return {
-    forma: codigoDoContrato(FormaDeComprovacaoCodigo, regra.forma),
+    forma: codigoExigidoDoContrato(FormaDeComprovacaoCodigo, regra.forma, 'forma de comprovação'),
     documento: null,
     cardinalidade: cardinalidadeParaEnvio(regra),
     indeferimento: indeferimentoDoGrupoParaEnvio(regra),
@@ -189,14 +191,14 @@ function indeferimentoDoGrupoParaEnvio(
 
 function prepararDocumentoParaEnvio(
   documento: ExigenciaDeDocumento,
+  momento: ItemDocumentoExigidoInput['momento'],
   processo: ProcessoVivoDasExigencias,
-  formularioCodigo: string | null,
 ): ItemDocumentoExigidoInput {
   return {
     ...(documento.chave === null ? {} : { chave: documento.chave }),
     tipoDocumento: { id: documento.tipoDocumentoId },
     fatosComprovados: documento.fatosComprovados ?? [],
-    momento: momentoParaEnvio(documento, processo, formularioCodigo),
+    momento,
     aplicabilidade: aplicabilidadeParaEnvio(documento, processo.modalidadesOfertadas),
     indeferimento: indeferimentoDoDocumentoParaEnvio(documento),
     requisitos: requisitosParaEnvio(documento, processo.faseIdPorCodigo),
@@ -208,20 +210,21 @@ function aplicabilidadeParaEnvio(
   modalidadesOfertadas: readonly string[],
 ): ItemDocumentoExigidoInput['aplicabilidade'] {
   return {
-    tipo: codigoDoContrato(AplicabilidadeCodigo, documento.aplicabilidade),
+    tipo: codigoExigidoDoContrato(AplicabilidadeCodigo, documento.aplicabilidade, 'aplicabilidade'),
     condicoes: condicoesParaEnvio(documento, modalidadesOfertadas),
   };
 }
 
 function momentoParaEnvio(
   documento: ExigenciaDeDocumento,
+  faseId: string,
   processo: ProcessoVivoDasExigencias,
-  formularioCodigo: string | null,
+  formularioCodigo: string,
 ): ItemDocumentoExigidoInput['momento'] {
   return {
-    faseId: processo.faseIdPorCodigo.get(documento.faseCodigo) ?? documento.faseIdLido ?? '',
+    faseId,
     etapaId: etapaDeColetaValida(documento, processo.etapaIdPorChave),
-    formularioCodigo: formularioDoDocumento(documento, formularioCodigo),
+    formularioCodigo,
   };
 }
 
@@ -251,7 +254,10 @@ type CondicoesDaAplicabilidade = NonNullable<
 >;
 
 function condicaoParaEnvio(condicao: CondicaoGatilhoConfig): CondicoesDaAplicabilidade[number] {
-  return { ...condicao, operador: codigoDoContrato(OperadorCodigo, condicao.operador) };
+  return {
+    ...condicao,
+    operador: codigoExigidoDoContrato(OperadorCodigo, condicao.operador, 'operador da condição'),
+  };
 }
 
 function requisitosParaEnvio(

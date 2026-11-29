@@ -1,3 +1,10 @@
+import {
+  BLOCO_REVISAO_E_ACEITE,
+  NUNCA_OBRIGATORIO,
+  PAGINA_BLOCO,
+  PAGINA_SECAO,
+  valorDoEnum,
+} from './valor-do-enum';
 import { campoColetado } from './campo-coletado';
 import { CAMPOS_DAS_MODALIDADES_DA_MEDICINA } from './medicina/formulario-das-modalidades';
 import { PROCESSO_DA_MEDICINA } from './vagas-da-medicina';
@@ -66,7 +73,7 @@ export const PROCESSO_PUBLICADO_DA_MEDICINA = {
         {
           codigo: 'SECAO_1',
           ordem: 0,
-          tipo: 'SECAO',
+          tipo: PAGINA_SECAO,
           bloco: null,
           apresentacao: { titulo: 'Dados do certame', descricao: null, aviso: null },
           exibicao: null,
@@ -74,8 +81,8 @@ export const PROCESSO_PUBLICADO_DA_MEDICINA = {
         {
           codigo: 'REVISAO_E_ACEITE',
           ordem: 1,
-          tipo: 'BLOCO',
-          bloco: 'REVISAO_E_ACEITE',
+          tipo: PAGINA_BLOCO,
+          bloco: BLOCO_REVISAO_E_ACEITE,
           apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
           exibicao: null,
         },
@@ -93,7 +100,7 @@ export const PROCESSO_PUBLICADO_DA_MEDICINA = {
             ordem: 1,
             rotulo: 'Renda familiar per capita igual ou inferior a um salário mínimo',
             tipoDeCampo: 'SIM_OU_NAO',
-            obrigatoriedade: { tipo: 'NUNCA', predicado: null },
+            obrigatoriedade: { tipo: NUNCA_OBRIGATORIO, predicado: null },
           }),
           // As perguntas que as regras das modalidades fazem, depois dos dois campos acima.
           ...CAMPOS_DAS_MODALIDADES_DA_MEDICINA.map((campo) => ({
@@ -106,7 +113,11 @@ export const PROCESSO_PUBLICADO_DA_MEDICINA = {
       termos: [],
     },
   ],
-  referenciaTemporalFatos: { tipo: 'DATA_ESPECIFICA', data: '2027-01-15', faseId: null },
+  referenciaTemporalFatos: {
+    tipo: valorDoEnum('DATA_ESPECIFICA', 'Data específica'),
+    data: '2027-01-15',
+    faseId: null,
+  },
 } as const;
 
 /** Os fundamentos de isenção do catálogo, pelos quais o passo nomeia os códigos gravados. */

@@ -90,11 +90,16 @@ export function aplicarModelo(
 }
 
 interface ParteOrdenada {
+  readonly codigo?: string;
   readonly ordem?: number;
 }
 
-/** Uma das listas do formulário cujas partes têm `ordem`, com o modo de ler e de gravar a lista. */
+/**
+ * Uma das listas do formulário, com o modo de ler e de gravar a lista. Itens e grupos carregam a
+ * `ordem`; páginas e termos não: a posição na lista é a ordem deles.
+ */
 export interface ListaDoFormulario<P extends ParteOrdenada> {
+  readonly numerada: boolean;
   readonly ler: (formulario: Formulario) => readonly P[] | undefined;
   readonly gravar: (formulario: Formulario, partes: readonly P[]) => Formulario;
 }
@@ -105,23 +110,31 @@ type Grupo = NonNullable<Formulario['grupos']>[number];
 type Termo = NonNullable<Formulario['termos']>[number];
 
 export const PAGINAS: ListaDoFormulario<Pagina> = {
+  numerada: false,
   ler: (formulario) => formulario.paginas,
   gravar: (formulario, partes) => comLista(formulario, 'paginas', partes),
 };
 export const ITENS: ListaDoFormulario<Item> = {
+  numerada: true,
   ler: (formulario) => formulario.itens,
   gravar: (formulario, partes) => comLista(formulario, 'itens', partes),
 };
 export const GRUPOS: ListaDoFormulario<Grupo> = {
+  numerada: true,
   ler: (formulario) => formulario.grupos,
   gravar: (formulario, partes) => comLista(formulario, 'grupos', partes),
 };
 export const TERMOS: ListaDoFormulario<Termo> = {
+  numerada: false,
   ler: (formulario) => formulario.termos,
   gravar: (formulario, partes) => comLista(formulario, 'termos', partes),
 };
 
-function comOrdem<P extends ParteOrdenada>(partes: readonly P[]): P[] {
+function comOrdem<P extends ParteOrdenada>(
+  lista: ListaDoFormulario<P>,
+  partes: readonly P[],
+): readonly P[] {
+  if (!lista.numerada) return partes;
   return partes.map((parte, posicao) =>
     parte.ordem === posicao ? parte : { ...parte, ordem: posicao },
   );
@@ -138,14 +151,14 @@ function naLista<P extends ParteOrdenada>(
   );
 }
 
-/** A parte nova vai ao fim, e a `ordem` da lista é renumerada a partir de 0. */
+/** A parte nova vai ao fim, e a `ordem` da lista, quando ela a tem, é renumerada a partir de 0. */
 export function acrescentarParte<P extends ParteOrdenada>(
   documento: DocumentoDaConfiguracao,
   codigo: string,
   lista: ListaDoFormulario<P>,
   parte: P,
 ): DocumentoDaConfiguracao {
-  return naLista(documento, codigo, lista, (partes) => comOrdem([...partes, parte]));
+  return naLista(documento, codigo, lista, (partes) => comOrdem(lista, [...partes, parte]));
 }
 
 /** Tira a parte da posição. As partes que ficam mantêm a `ordem` que tinham. */
@@ -167,7 +180,7 @@ function colocada<P>(partes: readonly P[], de: number, para: number): readonly P
   return [...restantes.slice(0, para), parte, ...restantes.slice(para)];
 }
 
-/** Move a parte de uma posição para outra e renumera a `ordem` da lista a partir de 0. */
+/** Move a parte de uma posição para outra e renumera a `ordem` da lista, quando ela a tem, a partir de 0. */
 export function moverParte<P extends ParteOrdenada>(
   documento: DocumentoDaConfiguracao,
   codigo: string,
@@ -177,6 +190,6 @@ export function moverParte<P extends ParteOrdenada>(
   return naLista(documento, codigo, lista, (partes) =>
     movimento.de === movimento.para || partes[movimento.de] === undefined
       ? partes
-      : comOrdem(colocada(partes, movimento.de, movimento.para)),
+      : comOrdem(lista, colocada(partes, movimento.de, movimento.para)),
   );
 }

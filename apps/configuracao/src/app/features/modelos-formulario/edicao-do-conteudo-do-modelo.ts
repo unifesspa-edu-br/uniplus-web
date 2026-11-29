@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import {
+  ApiResult,
   ProblemDetails,
   ProblemI18nService,
   separarCausas,
@@ -37,11 +38,21 @@ import {
   type RecusasDoDocumento,
   type RecusasDoConteudo,
 } from '@uniplus/shared-inscricao/formulario';
-import { conteudoDoModelo, conteudoParaOModelo } from './conteudo-do-modelo';
+import { conteudoDoModelo, montarConteudoParaOModelo } from './conteudo-do-modelo';
+import type { PendenciaDoConteudo } from './pendencias-do-conteudo';
 import { focoEstaLivre } from '../../shared/foco';
 import { validarParaEnvio, marcarRecusasDosCampos } from '../../shared/formulario';
 import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
 import { ModeloFormularioEdicaoStore } from './modelo-formulario-edicao.store';
+
+const SEM_RECUSAS: RecusasDoConteudo = {
+  porItem: new Map(),
+  porRestricao: new Map(),
+  porPagina: new Map(),
+  porTermo: new Map(),
+  porGrupo: new Map(),
+  gerais: [],
+};
 
 interface CabecalhoForm {
   nome: FormControl<string>;
@@ -141,29 +152,55 @@ export class EdicaoDoConteudoDoModelo {
 
   private enviar(enviado: NonNullable<ReturnType<typeof conteudoParaEnvio>>): void {
     const comando = this.comandoDeAtualizacao(enviado);
+    if (comando === null) return;
     this.salvando.set(true);
     this.api
       .atualizar(this.id, comando, withIdempotencyKey(this.chaveDaGravacao))
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => {
-        this.salvando.set(false);
-        if (resultado.ok) {
-          this.concluirGravacao();
-          return;
-        }
-        this.aplicarFalha(resultado.problem, enviado);
-      });
+      .subscribe((resultado) => this.concluirEnvio(resultado, enviado));
+  }
+
+  private concluirEnvio(
+    resultado: ApiResult<void>,
+    enviado: NonNullable<ReturnType<typeof conteudoParaEnvio>>,
+  ): void {
+    this.salvando.set(false);
+    if (resultado.ok) this.concluirGravacao();
+    else this.aplicarFalha(resultado.problem, enviado);
   }
 
   private comandoDeAtualizacao(enviado: NonNullable<ReturnType<typeof conteudoParaEnvio>>) {
+    const montado = montarConteudoParaOModelo(enviado);
+    if (!montado.completo) {
+      this.avisarPendencias(montado.pendencias, montado.faltando);
+      return null;
+    }
+    return { descritivo: this.descritivoDoFormulario(), conteudo: montado.conteudo };
+  }
+
+  /** Diz em cada item o que falta e junta tudo no resumo, que recebe o foco; nada é enviado. */
+  private avisarPendencias(pendencias: readonly PendenciaDoConteudo[], faltando: string): void {
+    if (pendencias.length === 0) {
+      this.notifications.warning('Falta uma escolha', `Falta escolher ${faltando}.`);
+      return;
+    }
+    const porItem = new Map<string, string[]>();
+    for (const { fatoCodigo, mensagem } of pendencias) {
+      porItem.set(fatoCodigo, [...(porItem.get(fatoCodigo) ?? []), mensagem]);
+    }
+    this.recusas.set({ ...SEM_RECUSAS, porItem });
+    const mensagens = pendencias.map((pendencia) => pendencia.mensagem);
+    this.recusasGerais.set(mensagens);
+    this.notifications.warning('Falta preencher campos', mensagens.join(' '));
+    this.focarResumo();
+  }
+
+  private descritivoDoFormulario() {
     const v = this.form.getRawValue();
     return {
-      descritivo: {
-        nome: v.nome.trim(),
-        descricao: v.descricao.trim() || null,
-        tipoProcessoCodigo: v.tipoProcessoCodigo || null,
-      },
-      conteudo: conteudoParaOModelo(enviado),
+      nome: v.nome.trim(),
+      descricao: v.descricao.trim() || null,
+      tipoProcessoCodigo: v.tipoProcessoCodigo || null,
     };
   }
 

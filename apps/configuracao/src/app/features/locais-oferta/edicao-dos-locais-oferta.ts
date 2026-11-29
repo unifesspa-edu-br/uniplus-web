@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ApiResult,
+  type CausaDeCampo,
   type CausasDoProblema,
   ProblemDetails,
   ProblemI18nService,
@@ -17,6 +18,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { LocaisOfertaApi, LocalOfertaDto } from '@uniplus/shared-data/configuracao';
 import {
   ehErroDeEndereco,
+  textoDasRecusasDoEndereco,
   limparPendenciaDaCidadeAoPreencher,
   pendenciaDaCidade,
 } from '../../shared/endereco';
@@ -210,22 +212,21 @@ export class EdicaoDosLocaisOferta {
   }
 
   private criar(): void {
+    const comando = comandoDeCriacao(this.form.getRawValue());
+    if (comando === null) return;
     this.api
-      .criar(
-        comandoDeCriacao(this.form.getRawValue()),
-        withIdempotencyKey(this.idempotencyKeyAtual()),
-      )
+      .criar(comando, withIdempotencyKey(this.idempotencyKeyAtual()))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => this.handleSalvarResult(result));
   }
 
   private atualizar(): void {
+    const id = this.localEmEdicaoId();
+    if (id === null) return;
+    const comando = comandoDeAtualizacao(id, this.form.getRawValue());
+    if (comando === null) return;
     this.api
-      .atualizar(
-        this.localEmEdicaoId() ?? '',
-        comandoDeAtualizacao(this.localEmEdicaoId() ?? '', this.form.getRawValue()),
-        withIdempotencyKey(this.idempotencyKeyAtual()),
-      )
+      .atualizar(id, comando, withIdempotencyKey(this.idempotencyKeyAtual()))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => this.handleSalvarResult(result));
   }
@@ -280,16 +281,16 @@ export class EdicaoDosLocaisOferta {
 
   private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
     let aplicouAlgum = false;
-    let erroEndereco: string | null = null;
+    const doEndereco: CausaDeCampo[] = [];
     for (const erro of causas.deCampo) {
       if (ehErroDeEndereco(erro.field) || ehErroDeEndereco(erro.code)) {
-        erroEndereco ??= erro.message;
+        doEndereco.push(erro);
         aplicouAlgum = true;
         continue;
       }
       aplicouAlgum = this.recusarCampo(erro) || aplicouAlgum;
     }
-    this.enderecoErro.set(erroEndereco);
+    this.enderecoErro.set(textoDasRecusasDoEndereco(doEndereco));
     this.formError.set(textoDaAreaGeral(aplicouAlgum, causas));
   }
 

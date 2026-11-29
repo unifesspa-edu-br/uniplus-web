@@ -20,6 +20,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CampiApi, CampusDto } from '@uniplus/shared-data/configuracao';
 import {
   ehErroDeEndereco,
+  textoDasRecusasDoEndereco,
   limparPendenciaDaCidadeAoPreencher,
   pendenciaDaCidade,
 } from '../../shared/endereco';
@@ -258,16 +259,16 @@ export class EdicaoDosCampi {
 
   private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
     let aplicouAlgum = false;
-    let erroEndereco: string | null = null;
+    const doEndereco: CausaDeCampo[] = [];
     for (const erro of causas.deCampo) {
       if (ehErroDeEndereco(erro.field) || ehErroDeEndereco(erro.code)) {
-        erroEndereco ??= erro.message;
+        doEndereco.push(erro);
         aplicouAlgum = true;
         continue;
       }
       aplicouAlgum = this.marcarControle(erro) || aplicouAlgum;
     }
-    this.erroDoEndereco.set(erroEndereco);
+    this.erroDoEndereco.set(textoDasRecusasDoEndereco(doEndereco));
     this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
   }
 

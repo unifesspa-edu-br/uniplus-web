@@ -23,9 +23,15 @@
         criação.</span
       >
       @if (recusasDoCampo('codigo').length > 0) {
-        <ui-recusa-do-campo id="cfg-mod-codigo-erro" [recusas]="recusasDoCampo('codigo')" />
+        <ui-recusa-do-campo
+          id="cfg-mod-codigo-erro"
+          role="alert"
+          [recusas]="recusasDoCampo('codigo')"
+        />
       } @else if (erroDoCampo('codigo')) {
-        <span id="cfg-mod-codigo-erro" class="field__error">{{ erroDoCampo('codigo') }}</span>
+        <span id="cfg-mod-codigo-erro" class="field__error" role="alert">{{
+          erroDoCampo('codigo')
+        }}</span>
       }
     </div>
 
@@ -47,9 +53,15 @@
         {{ nomeMax }} caracteres). Único entre as modalidades vivas.</span
       >
       @if (recusasDoCampo('nome').length > 0) {
-        <ui-recusa-do-campo id="cfg-mod-nome-erro" [recusas]="recusasDoCampo('nome')" />
+        <ui-recusa-do-campo
+          id="cfg-mod-nome-erro"
+          role="alert"
+          [recusas]="recusasDoCampo('nome')"
+        />
       } @else if (erroDoCampo('nome')) {
-        <span id="cfg-mod-nome-erro" class="field__error">{{ erroDoCampo('nome') }}</span>
+        <span id="cfg-mod-nome-erro" class="field__error" role="alert">{{
+          erroDoCampo('nome')
+        }}</span>
       }
     </div>
 
@@ -67,7 +79,9 @@
         >Texto opcional que detalha a modalidade (até {{ descricaoMax }} caracteres).</span
       >
       @if (erroDoCampo('descricao')) {
-        <span id="cfg-mod-descricao-erro" class="field__error">{{ erroDoCampo('descricao') }}</span>
+        <span id="cfg-mod-descricao-erro" class="field__error" role="alert">{{
+          erroDoCampo('descricao')
+        }}</span>
       }
     </label>
   </div>

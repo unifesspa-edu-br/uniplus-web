@@ -27,8 +27,8 @@ export interface ValorSelecionavel {
 export interface CampoApresentado {
   readonly fatoCodigo: string;
   readonly ordem: number;
-  readonly apresentacao: ApresentacaoDoCampo;
-  readonly formato?: string | null;
+  readonly apresentacao: ApresentacaoDoCampo<ValorDeEnumDaResposta>;
+  readonly formato?: ValorDeEnumDaResposta | null;
   readonly valoresSelecionaveis?: readonly ValorSelecionavel[] | null;
 }
 
@@ -40,14 +40,24 @@ export interface GrupoApresentado {
   readonly subitens: readonly CampoApresentado[];
 }
 
+/**
+ * Um valor de enum como a API o devolve na resposta: o código, que a lógica lê, e o rótulo, que a
+ * tela mostra. O rótulo falta nas seções que o formulário monta a partir das regras, sem resposta
+ * da API por trás.
+ */
+export interface ValorDeEnumDaResposta {
+  readonly codigo: string;
+  readonly rotulo?: string;
+}
+
 export interface PaginaApresentada {
   readonly codigo: string;
   /** O código com que a seção aparece nas regras; nulo nos blocos do sistema, que não têm regra. */
   readonly codigoNasRegras?: string | null;
   readonly ordem: number;
   /** `SECAO` ou `BLOCO`. */
-  readonly tipo: string;
-  readonly bloco?: string | null;
+  readonly tipo: ValorDeEnumDaResposta;
+  readonly bloco?: ValorDeEnumDaResposta | null;
   readonly apresentacao: ApresentacaoDaPagina;
 }
 
@@ -71,8 +81,8 @@ export interface TermoApresentado {
 export interface PressupostoDoFormulario {
   readonly fatoCodigo: string;
   readonly rotulo?: string | null;
-  readonly tipoDeCampo?: string | null;
-  readonly formato?: string | null;
+  readonly tipoDeCampo?: ValorDeEnumDaResposta | null;
+  readonly formato?: ValorDeEnumDaResposta | null;
   readonly valoresSelecionaveis?: readonly ValorSelecionavel[] | null;
   readonly calculadoDe?: readonly string[] | null;
 }

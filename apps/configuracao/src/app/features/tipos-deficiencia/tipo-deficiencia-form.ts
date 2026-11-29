@@ -9,6 +9,7 @@ import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export const LIMITE_DO_CODIGO_DO_TIPO_DE_DEFICIENCIA = 50;
@@ -51,7 +52,7 @@ export function criarFormularioDeTipoDeficiencia(): FormGroup<TipoDeficienciaFor
   return new FormGroup<TipoDeficienciaForm>({
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(200)],
+      validators: [obrigatorioNaoEmBranco, Validators.minLength(2), Validators.maxLength(200)],
     }),
     codigo: new FormControl('', {
       nonNullable: true,

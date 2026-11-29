@@ -24,8 +24,8 @@ const IDEMPOTENCY_KEY = '019f41cf-69fd-759a-ac6d-09acabc1b0ff';
 
 /**
  * Âncoras de contrato: os literais abaixo são tipados pelos aliases do
- * `schema.ts` gerado. Se o snapshot municipal (ADR-0090) sair do contrato ou
- * deixar de ser obrigatório, o `typecheck` quebra aqui — é o gate contra um DTO
+ * `schema.ts` gerado. Se o snapshot municipal (ADR-0090) sair da resposta do
+ * contrato ou deixar de ser obrigatório, o `typecheck` quebra aqui — é o gate contra um DTO
  * manual divergir do OpenAPI committed.
  */
 const itemMunicipal: DiaNaoUtilCommandItem = {
@@ -40,10 +40,13 @@ const itemMunicipal: DiaNaoUtilCommandItem = {
 
 const diaMunicipal: DiaNaoUtilDto = {
   id: '019f41cf-69fd-759a-ac6d-09acabc1b100',
-  ...itemMunicipal,
   abrangencia: valorDeTeste(AbrangenciaCodigo.MUNICIPAL),
-  descricao: 'Aniversário de Marabá',
+  municipioIbge: '1504208',
+  municipioNome: 'Marabá',
+  municipioUf: 'PA',
   uf: null,
+  data: '2026-04-05',
+  descricao: 'Aniversário de Marabá',
 };
 
 const comandoValido: CriarCalendarioDiasUteisCommand = {
@@ -83,7 +86,7 @@ describe('CalendarioDiasUteisApi', () => {
     expect(isApiOk(result)).toBe(true);
   });
 
-  it('deriva o item e o DTO do contrato que exige o snapshot municipal', () => {
+  it('exige no contrato o snapshot municipal só na resposta e a abrangência no pedido', () => {
     const baseline = JSON.parse(
       fs.readFileSync(
         path.resolve(__dirname, '../../../../openapi/configuracao.openapi.json'),
@@ -92,17 +95,10 @@ describe('CalendarioDiasUteisApi', () => {
     ) as {
       components: { schemas: Record<string, { required?: readonly string[] }> };
     };
+    const { DiaNaoUtilCommandItem: item, DiaNaoUtilDto: dto } = baseline.components.schemas;
 
-    // O `codegen-api-check` garante que o `schema.ts` bate com este baseline; o
-    // que falta é alguém cobrar que o contrato continue exigindo os três campos
-    // que a tela envia. Sem isso, uma regressão do backend viraria 422 em runtime.
-    for (const nome of ['DiaNaoUtilCommandItem', 'DiaNaoUtilDto'] as const) {
-      expect(baseline.components.schemas[nome].required).toEqual(
-        expect.arrayContaining(['municipioIbge', 'municipioNome', 'municipioUf']),
-      );
-    }
-
-    expect(Object.keys(itemMunicipal)).toEqual(
+    expect(item.required).toEqual(expect.arrayContaining(['abrangencia', 'data', 'descricao']));
+    expect(dto.required).toEqual(
       expect.arrayContaining(['municipioIbge', 'municipioNome', 'municipioUf']),
     );
   });

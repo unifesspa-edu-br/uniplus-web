@@ -58,15 +58,15 @@ const PAGINAS_DO_FATOR: FormularioDoCandidato['paginas'] = [
     codigo: 'FATOR',
     codigoNasRegras: PAGINA_DO_FATOR_NAS_REGRAS,
     ordem: 0,
-    tipo: 'SECAO',
+    tipo: { codigo: 'SECAO' },
     apresentacao: apresentacaoDaPagina('Fator de Atenuação'),
   },
   {
     codigo: 'REVISAO',
     codigoNasRegras: null,
     ordem: 1,
-    tipo: 'BLOCO',
-    bloco: 'REVISAO_E_ACEITE',
+    tipo: { codigo: 'BLOCO' },
+    bloco: { codigo: 'REVISAO_E_ACEITE' },
     apresentacao: apresentacaoDaPagina('Revisão e aceite'),
   },
 ];
@@ -166,7 +166,7 @@ const municipioPorBusca = (campo: CampoApresentado): CampoApresentado =>
     ? {
         ...campo,
         valoresSelecionaveis: undefined,
-        apresentacao: { ...campo.apresentacao, tipoDeCampo: 'MUNICIPIO' },
+        apresentacao: { ...campo.apresentacao, tipoDeCampo: { codigo: 'MUNICIPIO' } },
       }
     : campo;
 

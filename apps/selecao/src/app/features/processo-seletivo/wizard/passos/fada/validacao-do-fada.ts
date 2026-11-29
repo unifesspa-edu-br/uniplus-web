@@ -26,13 +26,16 @@ export function foraDaPrecisao(valor: string, rotulo: string): readonly string[]
   return problemas;
 }
 
+/** O que a regra em branco diz: no campo da regra e na lista do passo. */
+export const MENSAGEM_SEM_REGRA = 'Selecione a regra do Fator de Atenuação.';
+
 /** O que impede de gravar o FADA declarado, ou nada quando ele pode ser gravado. */
 export function validarFada(fada: WizardDraft['fada']): readonly string[] {
   if (fada.aplica === null) return ['Informe se o processo aplica o Fator de Atenuação.'];
   if (!fada.aplica) return [];
 
   const messages: string[] = [];
-  if (!fada.regraCodigo) messages.push('Selecione a regra do Fator de Atenuação.');
+  if (!fada.regraCodigo || !fada.regraVersao) messages.push(MENSAGEM_SEM_REGRA);
   messages.push(...validarFator(fada.fator), ...validarTeto(fada.teto));
   if (!fada.baseLegalDoFadaId) messages.push('Selecione a base legal do Fator de Atenuação.');
   return messages;

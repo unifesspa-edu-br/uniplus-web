@@ -46,9 +46,7 @@ const CRONOGRAMA_COMPLETO: DocumentoDaConfiguracao = {
   provaPresencial: { temProvaPresencial: false },
   divulgacao: { justificativa: 'Texto' },
   coleta: {
-    calculosDosDados: [
-      { codigoDoDado: 'FAIXA', regras: [{ ordem: 0, contribui: 'A', quando: null }] },
-    ],
+    calculosDosDados: [{ codigoDoDado: 'FAIXA', regras: [{ contribui: 'A', quando: null }] }],
   },
 };
 

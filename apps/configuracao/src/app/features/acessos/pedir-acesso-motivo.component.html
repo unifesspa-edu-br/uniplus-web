@@ -12,7 +12,7 @@
       >Explique por que o trabalho exige o acesso (de 10 a 2000 caracteres).</span
     >
     @if (invalidaJustificativa()) {
-      <span class="field__error" id="cfg-pedir-justificativa-erro">{{
+      <span class="field__error" role="alert" id="cfg-pedir-justificativa-erro">{{
         mensagemDaJustificativa()
       }}</span>
     }
@@ -37,7 +37,7 @@
         acesso não tem fim previsto.</span
       >
       @if (invalidoPrazo()) {
-        <span class="field__error" id="cfg-pedir-validaAteSugerida-erro">{{
+        <span class="field__error" role="alert" id="cfg-pedir-validaAteSugerida-erro">{{
           mensagemDoPrazoInvalido()
         }}</span>
       }

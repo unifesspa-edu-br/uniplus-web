@@ -23,7 +23,9 @@
         <span class="field__hint">{{ perfil.descricao }}</span>
       }
       @if (invalidoPerfil()) {
-        <span class="field__error" id="cfg-pedir-perfilId-erro">{{ mensagemDoPerfil() }}</span>
+        <span class="field__error" role="alert" id="cfg-pedir-perfilId-erro">{{
+          mensagemDoPerfil()
+        }}</span>
       }
     </label>
   }
@@ -43,7 +45,9 @@
         }
       </select>
       @if (invalidaUnidade()) {
-        <span class="field__error" id="cfg-pedir-unidadeId-erro">{{ mensagemDaUnidade() }}</span>
+        <span class="field__error" role="alert" id="cfg-pedir-unidadeId-erro">{{
+          mensagemDaUnidade()
+        }}</span>
       }
     </label>
   } @else {

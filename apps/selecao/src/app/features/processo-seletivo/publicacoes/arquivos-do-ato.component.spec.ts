@@ -29,6 +29,8 @@ function render(quantidadeDeAnexos: number, abrindo: string | null = null) {
     atoCorrigidoId: null,
     motivoDaCorrecao: null,
     politicaDeDivulgacaoConfirmada: true,
+    cicloDoItem: null,
+    publicacaoSubstituidaId: null,
     documentoPrincipal: documento('principal'),
     anexos: Array.from({ length: quantidadeDeAnexos }, (_, i) => documento(`anexo-${i + 1}`)),
   };

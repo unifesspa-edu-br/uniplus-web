@@ -61,6 +61,9 @@ export const OFERTA_EM_BRANCO: ValoresDaOferta = {
 const PREFIXO_DO_CODIGO = 'uniplus.configuracao.oferta_curso.';
 
 const CAMPOS: ReadonlySet<string> = new Set<keyof OfertaCursoForm>([
+  'cursoId',
+  'localOfertaId',
+  'unidadeOfertanteOrigemId',
   'codigo',
   'programaDeOferta',
   'formatoPedagogico',

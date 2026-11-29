@@ -130,6 +130,30 @@ describe('prazo de emissão e validade do documento', () => {
     });
   });
 
+  it('mantém em branco a unidade e os efeitos que a pessoa não escolheu', () => {
+    const resultado = enviar({
+      prazoDeEmissao: { ...prazo, unidade: null, efeitoForaDoPrazo: null },
+      validade: { ...validade, efeitoDoVencimento: null },
+    });
+    expect(resultado.prazoDeEmissao?.unidade).toBeNull();
+    expect(resultado.prazoDeEmissao?.efeitoForaDoPrazo).toBeNull();
+    expect(resultado.validade?.efeitoDoVencimento).toBeNull();
+  });
+
+  it('não monta o pedido da data de referência sem tipo nem inventa um', () => {
+    const criterios = {
+      ...exigencia(),
+      prazoDeEmissao: {
+        escolha: EscolhaDoPrazoDeEmissaoCodigo.COM_PRAZO,
+        valor: 3,
+        unidade: UnidadeDoPrazoDeEmissaoCodigo.DIAS,
+        referencia: { tipo: null, data: null, faseCodigo: null, faseIdLido: null },
+        efeitoForaDoPrazo: null,
+      },
+    };
+    expect(() => prazoEValidadeParaEnvio(criterios, FASES)).toThrow('sem tipo');
+  });
+
   it('envia escolhas ainda não declaradas como nulas', () => {
     expect(prazoEValidadeParaEnvio(exigencia(), FASES)).toEqual({
       prazoDeEmissao: null,

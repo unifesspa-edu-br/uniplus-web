@@ -43,7 +43,7 @@ const modalidadeSeed: ModalidadeDto = {
     [
       {
         fato: 'COR_RACA',
-        operador: OperadorCodigo.ALGUM_DE,
+        operador: valorDeTeste(OperadorCodigo.ALGUM_DE),
         valor: ['PRETA', 'PARDA', 'INDIGENA'],
       },
     ],

@@ -18,10 +18,6 @@ import {
 } from '../../shared/foco/situacao-da-nova-tentativa.testing';
 
 const PROCESSANDO = { code: 'uniplus.idempotency.processing_conflict', title: 'Em processamento' };
-const SOBREPOSTA = {
-  code: 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
-  title: 'Vigência sobreposta',
-};
 const NAO_ENCONTRADO = {
   code: 'uniplus.publicacoes.tipo_ato.nao_encontrado',
   title: 'Tipo de ato não encontrado',
@@ -145,29 +141,6 @@ describe('TiposAtoPage — recusas do servidor', () => {
 
       expect(p.edicao.aberto()).toBe(false);
       expect(document.activeElement).toBe(p.novo());
-    });
-
-    it('a sobreposição de vigência orienta a saída no alerta, renova a chave e mantém o formulário', async () => {
-      await p.abrirCadastro();
-      const primeira = await p.enviar();
-      const chave = chaveDe(primeira);
-      primeira.flush(...problema(409, SOBREPOSTA));
-      await p.propagar();
-
-      expect(alertaDoDrawer().textContent).toContain('Encerre a anterior ou escolha outro início');
-      expect(p.fixture.nativeElement.querySelector('.field.is-error')).toBeNull();
-      expect(p.erros).not.toHaveBeenCalled();
-      expect(p.edicao.aberto()).toBe(true);
-      expect(chaveDe(await p.enviar())).not.toBe(chave);
-    });
-
-    it('a sobreposição na edição também vai ao alerta', async () => {
-      await p.abrirEdicao(aviso);
-      (await p.enviar(`${ESCRITA}/${aviso.id}`)).flush(...problema(409, SOBREPOSTA));
-      await p.propagar();
-
-      expect(alertaDoDrawer().textContent).toContain('Encerre a anterior ou escolha outro início');
-      expect(p.erros).not.toHaveBeenCalled();
     });
 
     it('conflito de processamento mantém a chave e mostra a mensagem no alerta, sem marcar campo', async () => {
