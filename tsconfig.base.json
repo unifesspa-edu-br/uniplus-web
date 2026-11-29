@@ -49,6 +49,7 @@
       "@uniplus/shared-auth/bootstrap": ["libs/shared-auth/bootstrap/src/index.ts"],
       "@uniplus/shared-auth/guards": ["libs/shared-auth/guards/src/index.ts"],
       "@uniplus/shared-auth/components": ["libs/shared-auth/components/src/index.ts"],
+      "@uniplus/shared-auth/cabecalho": ["libs/shared-auth/cabecalho/src/index.ts"],
       "@uniplus/shared-auth/interceptors": ["libs/shared-auth/interceptors/src/index.ts"],
       "@uniplus/shared-data/config": ["libs/shared-data/config/src/index.ts"],
       "@uniplus/shared-data/openapi/*": ["libs/shared-data/openapi/*"],
