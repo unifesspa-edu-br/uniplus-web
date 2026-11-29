@@ -51,6 +51,9 @@ export { identificadorDoPedido, referenciaDaRecusa } from './referencia-ao-supor
 export type { ReferenciaAoSuporte } from './referencia-ao-suporte';
 
 export { separarCausas } from './causas-do-problema';
+export { distribuirCausas } from './causas-distribuidas';
+export type { CausasDistribuidas } from './causas-distribuidas';
+export { textoDaRecusaOuTitulo, textoDasCausas, textoDasCausasOuTitulo } from './texto-das-causas';
 export type { CausaDeCampo, CausaGeral, CausasDoProblema } from './causas-do-problema';
 
 export { paginaDoErro, paginaDoProblema } from './pagina-do-erro';

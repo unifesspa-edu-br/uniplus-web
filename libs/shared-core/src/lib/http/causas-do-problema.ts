@@ -1,4 +1,4 @@
-import { ProblemValidationError } from './problem-details';
+import type { ProblemValidationError } from './problem-details';
 
 export type CausaDeCampo = ProblemValidationError & { readonly field: string };
 
