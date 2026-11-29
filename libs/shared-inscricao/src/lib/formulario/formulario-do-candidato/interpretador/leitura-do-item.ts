@@ -1,3 +1,4 @@
+import type { CodigoDoFormato } from '../../codigos-do-contrato';
 import type { DefinicaoItem } from './definicao-do-formulario';
 import { ehFormatoConhecido } from './formatos';
 import { lerRestricao } from './leitura-da-restricao';
@@ -58,7 +59,7 @@ function fatosCitadosPeloItem(
   ];
 }
 
-function lerFormato(formato: string | null | undefined, caminho: string): string | null {
+function lerFormato(formato: string | null | undefined, caminho: string): CodigoDoFormato | null {
   if (formato === null || formato === undefined) return null;
   if (!ehFormatoConhecido(formato)) {
     throw new Recusa(caminho, `O formato de texto '${formato}' não é do vocabulário do catálogo.`);

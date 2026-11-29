@@ -1,8 +1,12 @@
 import { camposNaParte, type CamposEditadosDoFormulario } from './modelo/campos-editados';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-
 import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
 import { GrupoDeOpcoesComponent } from './grupo-de-opcoes';
+import {
+  fontesComAsGravadas,
+  ufsComAGravada,
+  type CampoCitavel,
+} from './modelo/campos-da-restricao';
 import { problemaDaRestricao } from './modelo/problemas-da-restricao';
 import {
   recusasDaRestricao,
@@ -16,7 +20,6 @@ import {
   RESTRICAO_OPCOES_DAS_RESPOSTAS,
   RESTRICAO_OPCOES_PERMITIDAS,
   RESTRICAO_TAMANHO_TEXTO,
-  RESTRICOES,
   entradaDeOpcoesNova,
   restricaoNova,
   restricoesParaAcrescentar,
@@ -26,14 +29,15 @@ import {
   type OpcoesCondicionadas,
   type RestricaoDeValor,
 } from './modelo/tipos';
+import {
+  rotuloDoTipoDeRestricao,
+  SEM_TIPOS_DE_RESTRICAO,
+  tiposOferecidosAoCampo,
+  type TiposDeRestricaoDoEditor,
+} from './modelo/tipos-de-restricao';
 import { ErrosDaRestricaoComponent } from './restricoes/erros-da-restricao';
 import { FaixaDeDatasComponent, type MudancaDeLimiteDeData } from './restricoes/faixa-de-datas';
 import { FaixaDeLimitesComponent, type MudancaDeLimite } from './restricoes/faixa-de-limites';
-
-interface CampoCitavel {
-  readonly codigo: string;
-  readonly nome: string;
-}
 
 /**
  * As restrições sobre a resposta de um campo: a faixa do número, a faixa de datas — cada limite uma
@@ -52,181 +56,7 @@ interface CampoCitavel {
     ErrosDaRestricaoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (restricoes().length > 0 || paraAcrescentar().length > 0) {
-      <fieldset class="editor-formulario__restricoes">
-        <legend class="field__label">Restrições da resposta</legend>
-
-        @for (restricao of restricoes(); track restricao.tipo; let indice = $index) {
-          <fieldset
-            class="editor-formulario__restricao"
-            [attr.aria-describedby]="descricaoDa(restricao)"
-          >
-            <legend class="field__label">{{ rotuloDoTipo(restricao.tipo) }}</legend>
-
-            @switch (restricao.tipo) {
-              @case (faixa) {
-                <insc-faixa-de-limites
-                  rotuloDoMinimo="Mínimo"
-                  rotuloDoMaximo="Máximo"
-                  modoDeEntrada="decimal"
-                  [restricao]="restricao"
-                  [idBase]="idDe(restricao)"
-                  [disabled]="disabled()"
-                  (limiteChange)="trocarLimite(indice, $event)"
-                />
-              }
-              @case (faixaDeData) {
-                <insc-faixa-de-datas
-                  [restricao]="restricao"
-                  [idBase]="idDe(restricao)"
-                  [recusas]="recusasDaRestricao(restricao)"
-                  [disabled]="disabled()"
-                  (limiteChange)="trocarLimiteDeData(indice, $event)"
-                />
-              }
-              @case (tamanho) {
-                <insc-faixa-de-limites
-                  rotuloDoMinimo="Mínimo de caracteres"
-                  rotuloDoMaximo="Máximo de caracteres"
-                  [restricao]="restricao"
-                  [idBase]="idDe(restricao)"
-                  [disabled]="disabled()"
-                  (limiteChange)="trocarLimite(indice, $event)"
-                />
-              }
-              @case (opcoes) {
-                <p class="field__hint">
-                  O candidato escolhe entre as opções de todos os grupos cuja condição vale. O grupo
-                  sem condição vale sempre.
-                </p>
-                @for (entrada of restricao.entradas ?? []; track $index; let grupo = $index) {
-                  <insc-grupo-de-opcoes
-                    [entrada]="entrada"
-                    [posicao]="grupo + 1"
-                    [valoresConhecidos]="valoresConhecidos()"
-                    [fatos]="fatos()"
-                    [nomeDoCampo]="nome()"
-                    [idBase]="idDe(restricao) + '-grupo-' + grupo"
-                    [disabled]="disabled()"
-                    [removivel]="(restricao.entradas ?? []).length > 1"
-                    [recusas]="recusasDoGrupo(entrada)"
-                    (entradaChange)="trocarEntrada(indice, grupo, $event)"
-                    (camposEditados)="registrarEntrada(indice, grupo, $event)"
-                    (remover)="removerEntrada(indice, grupo)"
-                  />
-                }
-                <button
-                  class="btn btn--secondary btn--sm"
-                  type="button"
-                  [disabled]="disabled()"
-                  (click)="acrescentarEntrada(indice)"
-                >
-                  Acrescentar grupo de opções
-                </button>
-              }
-              @case (dasRespostas) {
-                <div
-                  class="editor-formulario__opcoes"
-                  role="group"
-                  [attr.aria-label]="'Campos de onde vêm as opções de ' + nome()"
-                >
-                  @for (fonte of fontesDaRestricao(restricao); track fonte.codigo) {
-                    <label class="checkbox">
-                      <input
-                        type="checkbox"
-                        [checked]="(restricao.fatos ?? []).includes(fonte.codigo)"
-                        [disabled]="disabled()"
-                        (change)="alternarFonte(indice, fonte.codigo)"
-                      />
-                      <span class="checkbox__box" aria-hidden="true"></span>
-                      {{ fonte.nome }}
-                    </label>
-                  }
-                </div>
-                <p class="field__hint">
-                  O candidato escolhe entre as respostas que deu nos campos marcados.
-                </p>
-              }
-              @case (municipios) {
-                <div class="field">
-                  <label class="field__label" [for]="idDe(restricao) + '-uf'">Campo de UF</label>
-                  <select
-                    class="select"
-                    [id]="idDe(restricao) + '-uf'"
-                    [disabled]="disabled()"
-                    (change)="trocarUf(indice, $event)"
-                  >
-                    <option value="" [selected]="(restricao.fatos ?? []).length === 0">
-                      Escolha o campo de UF
-                    </option>
-                    @for (uf of ufsDaRestricao(restricao); track uf.codigo) {
-                      <option
-                        [value]="uf.codigo"
-                        [selected]="(restricao.fatos ?? [])[0] === uf.codigo"
-                      >
-                        {{ uf.nome }}
-                      </option>
-                    }
-                  </select>
-                </div>
-              }
-            }
-
-            @if (restricao.tipo !== faixaDeData) {
-              <insc-erros-da-restricao
-                [problema]="problema(restricao)"
-                [recusas]="recusasDaRestricao(restricao)"
-                [idBase]="idDe(restricao)"
-              />
-            }
-
-            @if (restricao.tipo !== municipios) {
-              <button
-                class="btn btn--tertiary btn--sm"
-                type="button"
-                [disabled]="disabled()"
-                (click)="remover(indice)"
-              >
-                Remover a restrição “{{ rotuloDoTipo(restricao.tipo) }}”
-              </button>
-            }
-          </fieldset>
-        }
-
-        @if (paraAcrescentar().length > 0) {
-          <div class="editor-formulario__acrescentar">
-            <div class="field">
-              <label class="field__label" [for]="idBase() + '-restricao'"
-                >Restrição a acrescentar</label
-              >
-              <select
-                class="select"
-                [id]="idBase() + '-restricao'"
-                [disabled]="disabled()"
-                (change)="escolhida.set(valorDe($event))"
-              >
-                <option value="" [selected]="escolha() === ''">Escolha a restrição</option>
-                @for (opcao of paraAcrescentar(); track opcao.valor) {
-                  <option [value]="opcao.valor" [selected]="escolha() === opcao.valor">
-                    {{ opcao.rotulo }}
-                  </option>
-                }
-              </select>
-            </div>
-            <button
-              class="btn btn--secondary btn--sm"
-              type="button"
-              [disabled]="disabled() || escolha() === ''"
-              (click)="acrescentar()"
-            >
-              Acrescentar restrição
-            </button>
-          </div>
-        }
-      </fieldset>
-    }
-  `,
+  templateUrl: './restricoes-do-campo.html',
 })
 export class RestricoesDoCampoComponent {
   readonly item = input.required<ItemDoFormulario>();
@@ -240,6 +70,8 @@ export class RestricoesDoCampoComponent {
   readonly recusas = input<readonly RecusaDaRestricao[]>([]);
   /** Os campos de UF anteriores, de onde o município pode tirar a lista. */
   readonly ufs = input<readonly CampoCitavel[]>([]);
+  /** Os tipos de restrição que a API oferece por tipo de campo: de onde saem a lista e os nomes. */
+  readonly tiposDeRestricao = input<TiposDeRestricaoDoEditor>(SEM_TIPOS_DE_RESTRICAO);
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
 
@@ -262,23 +94,52 @@ export class RestricoesDoCampoComponent {
   protected readonly paraAcrescentar = computed(() =>
     restricoesParaAcrescentar(
       this.item(),
-      this.valoresConhecidos().length > 0,
-      this.fontesDeOpcoes().length > 0,
+      tiposOferecidosAoCampo(this.tiposDeRestricao(), this.item().apresentacao.tipoDeCampo),
+      {
+        temValoresConhecidos: this.valoresConhecidos().length > 0,
+        temFontesDeOpcoes: this.fontesDeOpcoes().length > 0,
+      },
     ),
   );
-  protected readonly escolha = computed(() =>
-    this.paraAcrescentar().some((opcao) => opcao.valor === this.escolhida())
-      ? this.escolhida()
-      : '',
+  private readonly oferecida = computed(
+    () => this.paraAcrescentar().find((opcao) => opcao.codigo === this.escolhida()) ?? null,
   );
+  protected readonly escolha = computed(() => this.oferecida()?.codigo ?? '');
 
   /** O prefixo dos ids da restrição: um por tipo, já que o campo tem no máximo uma de cada. */
   protected idDe(restricao: RestricaoDeValor): string {
     return `${this.idBase()}-${restricao.tipo}`;
   }
 
-  protected rotuloDoTipo(tipo: string): string {
-    return RESTRICOES.find((restricao) => restricao.valor === tipo)?.rotulo ?? tipo;
+  private situacaoDoTipo(tipo: string) {
+    return rotuloDoTipoDeRestricao(
+      this.tiposDeRestricao(),
+      this.item().apresentacao.tipoDeCampo,
+      tipo,
+    );
+  }
+
+  protected rotuloDoTipo(tipo: string, indice: number): string {
+    const resultado = this.situacaoDoTipo(tipo);
+    if (resultado.estado === 'encontrado') return resultado.rotulo;
+    return resultado.estado === 'ausente'
+      ? 'Restrição fora da lista atual de tipos'
+      : `Restrição ${indice + 1}`;
+  }
+
+  protected foraDaLista(tipo: string): boolean {
+    return this.situacaoDoTipo(tipo).estado === 'ausente';
+  }
+
+  protected orientaRetirada(restricao: RestricaoDeValor): boolean {
+    return restricao.tipo !== this.municipios && this.foraDaLista(restricao.tipo);
+  }
+
+  protected textoDeRemocao(tipo: string, indice: number): string {
+    const resultado = this.situacaoDoTipo(tipo);
+    if (resultado.estado === 'carregando' || resultado.estado === 'falha')
+      return `Remover a restrição ${indice + 1}`;
+    return `Remover a restrição “${this.rotuloDoTipo(tipo, indice)}”`;
   }
 
   protected valorDe(evento: Event): string {
@@ -295,30 +156,20 @@ export class RestricoesDoCampoComponent {
 
   protected descricaoDa(restricao: RestricaoDeValor): string | null {
     const ids = [
+      this.orientaRetirada(restricao) ? `${this.idDe(restricao)}-fora-da-lista` : null,
       this.problema(restricao) === null ? null : `${this.idDe(restricao)}-erro`,
       this.recusasDaRestricao(restricao).length > 0 ? `${this.idDe(restricao)}-recusas` : null,
     ];
     return ids.filter((id) => id !== null).join(' ') || null;
   }
 
-  /** O campo gravado que não pode mais formar as opções aparece, para ser desmarcado com aviso. */
   protected fontesDaRestricao(restricao: RestricaoDeValor): readonly CampoCitavel[] {
-    const oferecidas = new Set(this.fontesDeOpcoes().map((fonte) => fonte.codigo));
-    const foraDaLista = (restricao.fatos ?? [])
-      .filter((codigo) => !oferecidas.has(codigo))
-      .map((codigo) => ({
-        codigo,
-        nome: `${this.fatos().find((fato) => fato.codigo === codigo)?.nome ?? codigo} (não vem antes deste campo ou tem opções que não cabem nele)`,
-      }));
-    return [...this.fontesDeOpcoes(), ...foraDaLista];
+    const nomeDe = (codigo: string) => this.fatos().find((fato) => fato.codigo === codigo)?.nome;
+    return fontesComAsGravadas(this.fontesDeOpcoes(), restricao.fatos ?? [], nomeDe);
   }
 
-  /** A UF gravada aparece mesmo que não esteja mais antes do município, para não ser trocada sem aviso. */
   protected ufsDaRestricao(restricao: RestricaoDeValor): readonly CampoCitavel[] {
-    const gravada = (restricao.fatos ?? [])[0];
-    return gravada === undefined || this.ufs().some((uf) => uf.codigo === gravada)
-      ? this.ufs()
-      : [{ codigo: gravada, nome: `${gravada} (não vem antes deste campo)` }, ...this.ufs()];
+    return ufsComAGravada(this.ufs(), (restricao.fatos ?? [])[0]);
   }
 
   protected trocarLimite(indice: number, mudanca: MudancaDeLimite): void {
@@ -369,10 +220,10 @@ export class RestricoesDoCampoComponent {
   }
 
   protected acrescentar(): void {
-    const tipo = this.escolha();
-    if (tipo === '') return;
+    const oferecida = this.oferecida();
+    if (oferecida === null) return;
     this.escolhida.set('');
-    this.restricoesChange.emit([...this.restricoes(), restricaoNova(tipo)]);
+    this.restricoesChange.emit([...this.restricoes(), restricaoNova(oferecida.codigo)]);
   }
 
   protected remover(indice: number): void {

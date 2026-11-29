@@ -22,6 +22,7 @@ import {
   ItemDoFormulario,
   MULTIVALORADO,
   ResultadoDaEdicao,
+  RestricaoDeValor,
 } from './tipos';
 
 /** O item novo do fato, no fim da seção: obrigatório e sem condição, com o nome do fato como rótulo. */
@@ -80,7 +81,9 @@ function comRestricaoAosMunicipiosDaUf(
   uf: string,
 ): ConteudoDoFormulario {
   const item = (conteudo.itens ?? []).find((i) => i.fatoCodigo === fatoCodigo) as ItemDoFormulario;
-  const restricoes = [{ tipo: RESTRICAO_MUNICIPIOS_DA_UF, fatos: [uf] }];
+  const restricoes: readonly RestricaoDeValor[] = [
+    { tipo: RESTRICAO_MUNICIPIOS_DA_UF, fatos: [uf] },
+  ];
   return comItem(conteudo, { ...item, regras: { ...item.regras, restricoes } });
 }
 

@@ -21,6 +21,7 @@ import {
   type ConferenciaComOServidor,
   type DocumentoExigido,
   type FormularioDoCandidato,
+  formularioDaResposta,
 } from '@uniplus/shared-inscricao/formulario';
 import {
   acompanharLeitura,
@@ -103,9 +104,10 @@ export class SimulacaoDoProcessoPage {
   /** O formulário com a comprovação documental, que só o processo tem. */
   protected readonly lido = signal<FormularioApresentadoDoProcessoDto | null>(null);
   /** O formulário apresentado do contrato é o formulário que o candidato vê: o compilador acusa se divergirem. */
-  protected readonly formulario = computed<FormularioDoCandidato | null>(
-    () => this.lido()?.formulario ?? null,
-  );
+  protected readonly formulario = computed<FormularioDoCandidato | null>(() => {
+    const formulario = this.lido()?.formulario;
+    return formulario === undefined ? null : formularioDaResposta(formulario);
+  });
   /** A lista do bloco de comprovação documental; o rascunho não a tem, porque ela sai da publicação. */
   protected readonly documentos = computed<readonly DocumentoExigido[] | null>(
     () =>

@@ -22,6 +22,7 @@ import {
   type ArquivoDoFormulario,
   type ConferenciaComOServidor,
   type FormularioDoCandidato,
+  formularioDaResposta,
   lerArquivoDoFormulario,
   SimulacaoDeFormularioComponent,
 } from '@uniplus/shared-inscricao/formulario';
@@ -279,7 +280,7 @@ export class SimuladorDeFormularioPage {
       return;
     }
     this.erroAoCarregar.set(null);
-    this.formulario.set(resultado.data);
+    this.formulario.set(formularioDaResposta(resultado.data));
   }
 
   /** A URL é a fonte da origem e do modelo: a escolha na tela navega, e a navegação carrega. */

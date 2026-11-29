@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import {
+  fornecerVocabularioDeTiposDeRestricao,
+  VOCABULARIO_DE_TIPOS_DE_RESTRICAO,
+} from '@uniplus/shared-data/configuracao';
 import { buscaDeMunicipiosNoGeo } from '@uniplus/shared-data/geo';
 import {
   EditorDeFormularioComponent,
@@ -38,6 +42,7 @@ const FORA_DA_INSCRICAO = 'FORA_DA_INSCRICAO';
   providers: [
     ModeloFormularioEdicaoStore,
     EdicaoDoConteudoDoModelo,
+    fornecerVocabularioDeTiposDeRestricao(),
     { provide: BUSCA_DE_MUNICIPIOS, useFactory: buscaDeMunicipiosNoGeo },
   ],
   templateUrl: './modelo-formulario-edicao.page.html',
@@ -48,8 +53,15 @@ export class ModeloFormularioEdicaoPage {
   protected readonly edicao = inject(EdicaoDoConteudoDoModelo);
   protected readonly comMunicipios = inject(BUSCA_DE_MUNICIPIOS, { optional: true }) !== null;
   private readonly editor = viewChild(EditorDeFormularioComponent);
+  private readonly vocabularioDeTiposDeRestricao = inject(VOCABULARIO_DE_TIPOS_DE_RESTRICAO);
+  protected readonly tiposDeRestricao = computed(() => ({
+    porTipoDeCampo: this.vocabularioDeTiposDeRestricao.listas(),
+    carregando: this.vocabularioDeTiposDeRestricao.carregando(),
+    erro: this.vocabularioDeTiposDeRestricao.erro(),
+  }));
 
   constructor() {
+    this.vocabularioDeTiposDeRestricao.carregar();
     acompanharFocoDoEnvio({
       salvando: this.edicao.somenteLeitura,
       aberto: computed(() => this.store.modelo() !== null),

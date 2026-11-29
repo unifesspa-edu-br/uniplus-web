@@ -1,4 +1,5 @@
 import { converterLista } from '@uniplus/shared-utils';
+import { codigoDaResposta, type ValorDaResposta } from '../../codigos-do-contrato';
 import { predicadoComOperadores } from '../../editor-de-condicoes/condicoes/condicoes-no-wire';
 import type {
   DocumentoExigidoDoFormulario,
@@ -28,12 +29,18 @@ export interface TrocaDeCodigos<O1, T1, O2, T2> {
 }
 
 /**
- * Do contrato para a tela: o código que o contrato não informa fica como texto vazio. A tela confere esse
- * texto, e a API continua a autoridade sobre o que é aceito.
+ * Do contrato para a tela: o tipo de campo chega como código ou como par de código e rótulo,
+ * do qual a tela guarda só o código. O que o contrato não informa fica como texto vazio. A tela
+ * confere esse texto, e a API continua a autoridade sobre o que é aceito.
  */
-export const CODIGOS_EM_TEXTO: TrocaDeCodigos<string | null, string | null, string, string> = {
+export const CODIGOS_EM_TEXTO: TrocaDeCodigos<
+  string | null,
+  ValorDaResposta | null,
+  string,
+  string
+> = {
   operador: (codigo) => codigo ?? '',
-  tipoDeCampo: (codigo) => codigo ?? '',
+  tipoDeCampo: (tipo) => (tipo === null ? '' : codigoDaResposta(tipo)),
 };
 
 function opcoesComCodigos<O1, T1, O2, T2>(

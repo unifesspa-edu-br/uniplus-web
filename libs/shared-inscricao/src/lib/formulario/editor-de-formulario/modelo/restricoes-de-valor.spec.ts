@@ -7,42 +7,72 @@ import {
   restricoesParaAcrescentar,
 } from './restricoes-de-valor';
 import type { FatoDoFormulario } from './tipos';
+import {
+  DAS_RESPOSTAS,
+  FAIXA,
+  PERMITIDAS,
+  TAMANHO,
+  TIPOS_DE_RESTRICAO_DA_API,
+} from './tipos-de-restricao.testing';
 
 describe('restricoesParaAcrescentar', () => {
-  it('oferece só a restrição que cabe no tipo do campo, uma por tipo', () => {
-    const numero = item('IDADE', 0, 'S1', { apresentacao: { tipoDeCampo: 'NUMERO' } });
-    const selecao = item('COR', 0, 'S1', { apresentacao: { tipoDeCampo: 'ESCOLHA_UNICA' } });
+  const { porTipoDeCampo } = TIPOS_DE_RESTRICAO_DA_API;
+  const nenhuma = { temValoresConhecidos: false, temFontesDeOpcoes: false };
+  const selecao = item('COR', 0, 'S1', { apresentacao: { tipoDeCampo: 'ESCOLHA_UNICA' } });
 
-    expect(restricoesParaAcrescentar(numero, false).map((r) => r.valor)).toEqual([
-      'FAIXA_NUMERICA',
-    ]);
-    expect(
-      restricoesParaAcrescentar(
-        {
-          ...numero,
-          regras: { ...numero.regras, restricoes: [{ tipo: 'FAIXA_NUMERICA', minimo: 0 }] },
-        },
-        false,
-      ),
-    ).toEqual([]);
-    expect(
-      restricoesParaAcrescentar(selecao, false),
-      'sem valores conhecidos não há o que marcar',
-    ).toEqual([]);
-    expect(restricoesParaAcrescentar(selecao, true).map((r) => r.valor)).toEqual([
-      'OPCOES_PERMITIDAS',
+  it('oferece o que a API oferece ao tipo do campo, na ordem dela', () => {
+    const numero = item('IDADE', 0, 'S1', { apresentacao: { tipoDeCampo: 'NUMERO' } });
+    const tudo = { temValoresConhecidos: true, temFontesDeOpcoes: true };
+
+    expect(restricoesParaAcrescentar(numero, porTipoDeCampo.NUMERO, tudo)).toEqual([FAIXA]);
+    expect(restricoesParaAcrescentar(selecao, porTipoDeCampo.ESCOLHA_UNICA, tudo)).toEqual([
+      PERMITIDAS,
+      DAS_RESPOSTAS,
     ]);
   });
 
-  it('oferece as opções das respostas anteriores na seleção só quando há campo anterior de onde elas venham', () => {
-    const selecao = item('LISTA_DE_ESPERA', 1, 'S1', {
-      apresentacao: { tipoDeCampo: 'ESCOLHA_UNICA' },
+  it('só retira da lista da API: o resultado está contido nela, na mesma ordem', () => {
+    const tudo = { temValoresConhecidos: true, temFontesDeOpcoes: true };
+    const lista = [...porTipoDeCampo.ESCOLHA_UNICA].reverse();
+
+    const oferecidas = restricoesParaAcrescentar(selecao, lista, tudo);
+
+    expect(oferecidas).toEqual([DAS_RESPOSTAS, PERMITIDAS]);
+    expect(restricoesParaAcrescentar(selecao, [], tudo)).toEqual([]);
+  });
+
+  it('retira o tipo que o item já tem, uma restrição por tipo', () => {
+    const numero = item('IDADE', 0, 'S1', {
+      apresentacao: { tipoDeCampo: 'NUMERO' },
+      regras: { restricoes: [{ tipo: 'FAIXA_NUMERICA', minimo: 0 }] },
     });
 
-    expect(restricoesParaAcrescentar(selecao, false, false)).toEqual([]);
-    expect(restricoesParaAcrescentar(selecao, false, true).map((r) => r.valor)).toEqual([
-      'OPCOES_DAS_RESPOSTAS',
-    ]);
+    expect(restricoesParaAcrescentar(numero, porTipoDeCampo.NUMERO, nenhuma)).toEqual([]);
+  });
+
+  it('retira as opções permitidas quando não há valores conhecidos para marcar', () => {
+    const lista = porTipoDeCampo.ESCOLHA_UNICA;
+
+    expect(restricoesParaAcrescentar(selecao, lista, nenhuma)).toEqual([]);
+    expect(
+      restricoesParaAcrescentar(selecao, lista, { ...nenhuma, temValoresConhecidos: true }),
+    ).toEqual([PERMITIDAS]);
+  });
+
+  it('retira as opções das respostas quando não há campo anterior de onde elas venham', () => {
+    const lista = porTipoDeCampo.ESCOLHA_UNICA;
+
+    expect(
+      restricoesParaAcrescentar(selecao, lista, { ...nenhuma, temFontesDeOpcoes: true }),
+    ).toEqual([DAS_RESPOSTAS]);
+  });
+
+  it('oferece só tamanho para texto e retira o município que a tela põe', () => {
+    const texto = item('NOME', 0, 'S1', { apresentacao: { tipoDeCampo: 'TEXTO' } });
+    const municipio = item('CIDADE', 0, 'S1', { apresentacao: { tipoDeCampo: 'MUNICIPIO' } });
+
+    expect(restricoesParaAcrescentar(texto, porTipoDeCampo.TEXTO, nenhuma)).toEqual([TAMANHO]);
+    expect(restricoesParaAcrescentar(municipio, porTipoDeCampo.MUNICIPIO, nenhuma)).toEqual([]);
   });
 });
 

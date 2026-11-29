@@ -1,5 +1,10 @@
 import { formatarDataBr } from '@uniplus/shared-utils';
 
+import {
+  valorPeloCodigo,
+  type CodigoDoFormato,
+  type CodigoDoTipoDeRestricao,
+} from '../codigos-do-contrato';
 import { lerLimiteDeData } from './interpretador/leitura-da-restricao';
 import type { ItemDasRegras, RestricaoDasRegras } from './interpretador/regras-do-formulario';
 import { diaDoLimite, FAIXA_DE_DATA } from './interpretador/restricoes';
@@ -54,7 +59,9 @@ interface ContextoDaMensagem {
   readonly diaDoEnvio: string | null;
 }
 
-const MENSAGEM_PELO_TIPO: Readonly<Record<string, (contexto: ContextoDaMensagem) => string>> = {
+const MENSAGEM_PELO_TIPO: Readonly<
+  Record<CodigoDoTipoDeRestricao, (contexto: ContextoDaMensagem) => string>
+> = {
   FAIXA_NUMERICA: ({ restricao }) =>
     mensagemDaFaixaNumerica(restricao?.minimo ?? null, restricao?.maximo ?? null),
   TAMANHO_TEXTO: ({ restricao }) =>
@@ -66,7 +73,8 @@ const MENSAGEM_PELO_TIPO: Readonly<Record<string, (contexto: ContextoDaMensagem)
     textoDosLimitesDeData(limitesDaFaixaDeData(regra, diaDoEnvio)) ??
     'A data não está dentro dos limites do campo.',
   FORMATO_TEXTO: ({ regra }) =>
-    MENSAGEM_DO_FORMATO[regra?.formato ?? ''] ?? 'A resposta não está no formato esperado.',
+    valorPeloCodigo(MENSAGEM_DO_FORMATO, regra?.formato) ??
+    'A resposta não está no formato esperado.',
 };
 
 function mensagemDaRestricao(
@@ -75,7 +83,7 @@ function mensagemDaRestricao(
   diaDoEnvio: string | null,
 ): string {
   const restricao = regra?.regras.restricoes?.find((r) => r.tipo === tipo);
-  const mensagem = Object.hasOwn(MENSAGEM_PELO_TIPO, tipo) ? MENSAGEM_PELO_TIPO[tipo] : null;
+  const mensagem = valorPeloCodigo(MENSAGEM_PELO_TIPO, tipo);
   return mensagem
     ? mensagem({ regra, restricao, diaDoEnvio })
     : 'A resposta não atende à regra do campo.';
@@ -94,7 +102,8 @@ function mensagemDoTamanhoDoTexto(minimo: number | null, maximo: number | null):
   return `Escreva no máximo ${maximo ?? 0} caracteres.`;
 }
 
-const MENSAGEM_DO_FORMATO: Readonly<Record<string, string>> = {
+/** O formato livre não tem mensagem: nenhuma resposta o viola. */
+const MENSAGEM_DO_FORMATO: Readonly<Record<Exclude<CodigoDoFormato, 'LIVRE'>, string>> = {
   CPF: 'Informe um CPF válido.',
   EMAIL: 'Informe um e-mail válido.',
   TELEFONE: 'Informe o telefone com DDD.',

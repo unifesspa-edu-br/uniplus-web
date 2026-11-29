@@ -5,6 +5,7 @@ import type {
 import { type ClausulasNoWire } from '../../editor-de-condicoes/condicoes/condicoes-no-wire';
 import { type FatoDoCatalogo } from '../../editor-de-condicoes/condicoes/fatos-escolhiveis';
 import { type CodigoComRotulo } from '@uniplus/shared-ui/components';
+import { type CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 
 /**
  * O conteúdo de um formulário — o do modelo, na Configuração, e o do processo, na Seleção — na
@@ -48,7 +49,8 @@ export interface LimiteDeDataNoWire<N = NumeroDigitado> {
 }
 
 export interface RestricaoDeValor<N = NumeroDigitado, O = string> {
-  readonly tipo: string;
+  /** Só o código: o nome vem do vocabulário da API, nunca do conteúdo. */
+  readonly tipo: CodigoDoTipoDeRestricao;
   readonly minimo?: null | N;
   readonly maximo?: null | N;
   readonly entradas?: null | readonly OpcoesCondicionadas<O>[];

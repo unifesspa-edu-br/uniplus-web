@@ -14,6 +14,7 @@ export type {
   TermoApresentado,
   ValorSelecionavel,
 } from './formulario-do-candidato.model';
+export { formularioDaResposta, type FormularioNaResposta } from './formulario-da-resposta';
 export { localizarCampo } from './formulario-do-candidato.model';
 export {
   CONCORRE,

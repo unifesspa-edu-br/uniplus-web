@@ -7,6 +7,7 @@ import {
   item,
   secao,
 } from './conteudos-de-exemplo.testing';
+import type { RestricaoDeValor } from './tipos';
 import {
   distribuirRecusas,
   recusasDaRestricao,
@@ -82,8 +83,14 @@ describe('recusa que aponta uma restrição', () => {
   const sempre = { quando: null, valores: ['MED'] };
   const quandoA = { quando: exibidoQuando('A'), valores: ['DIR'] };
   const quandoB = { quando: exibidoQuando('B'), valores: ['ENG'] };
-  const opcoes = { tipo: 'OPCOES_PERMITIDAS', entradas: [sempre, quandoA, quandoB] };
-  const dasRespostas = { tipo: 'OPCOES_DAS_RESPOSTAS', fatos: ['OPCOES'] };
+  const opcoes = {
+    tipo: 'OPCOES_PERMITIDAS',
+    entradas: [sempre, quandoA, quandoB],
+  } satisfies RestricaoDeValor;
+  const dasRespostas = {
+    tipo: 'OPCOES_DAS_RESPOSTAS',
+    fatos: ['OPCOES'],
+  } satisfies RestricaoDeValor;
   const enviado = conteudo({
     itens: [
       item('ESPERA', 0, 'S1', {
@@ -166,7 +173,7 @@ describe('recusa da API à restrição da faixa de datas', () => {
       tipo: 'FAIXA_DE_DATA',
       dataMinima: dataFixa('2030-01-02'),
       dataMaxima: dataFixa('2030-01-01'),
-    };
+    } satisfies RestricaoDeValor;
     const enviado = conteudo({
       paginas: [secao('S1', 0)],
       itens: [

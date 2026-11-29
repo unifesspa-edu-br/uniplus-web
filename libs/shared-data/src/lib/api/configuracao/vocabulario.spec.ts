@@ -17,6 +17,17 @@ function vocabularioDe(listar: () => Observable<ApiResult<readonly ItemDeVocabul
 }
 
 describe('criarVocabulario', () => {
+  it('só marca a leitura como recusada quando a busca falha, não quando a lista vem vazia', () => {
+    const vazia = vocabularioDe(() => of(ok([])));
+    const falha = vocabularioDe(() => throwError(() => new Error('falha')));
+
+    vazia.carregar();
+    falha.carregar();
+
+    expect([vazia.recusada(), vazia.erro()]).toEqual([false, MENSAGEM]);
+    expect([falha.recusada(), falha.erro()]).toEqual([true, MENSAGEM]);
+  });
+
   it('fica carregando desde a criação, sem erro, e não mostra nome nenhum', () => {
     const vocabulario = vocabularioDe(() => of(ok([NOTA])));
 

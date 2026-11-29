@@ -22,6 +22,7 @@ import { LIMITES_DO_FORMULARIO } from './modelo/constantes';
 import { contextoDoEditor } from './modelo/contexto-do-editor';
 import { paginasEmOrdem } from './modelo/ordem-das-entradas';
 import { type RecusasDoConteudo } from './modelo/recusas';
+import { type TiposDeRestricaoDoEditor } from './modelo/tipos-de-restricao';
 import {
   type ConteudoDoFormulario,
   type PaginaDoFormulario,
@@ -73,8 +74,16 @@ import {
       >
     </div>
 
+    @if (contexto().tiposDeRestricao.erro; as aviso) {
+      <p class="field__error" role="alert">{{ aviso }}</p>
+    }
+
     <p class="editor-formulario__anuncio" role="status" [class.is-vazio]="anuncio() === ''">
       {{ anuncio() }}
+    </p>
+
+    <p role="status">
+      {{ contexto().tiposDeRestricao.carregando ? 'Carregando os tipos de restrição.' : '' }}
     </p>
 
     <insc-pressupostos-do-formulario
@@ -141,6 +150,11 @@ export class EditorDeFormularioComponent {
   readonly fatosQueExigemRespostaPorFora = input<readonly string[]>([]);
   /** Os campos que não podem sair, com o motivo — uma exigência ou outra regra do processo os cita. */
   readonly remocoesTravadas = input<ReadonlyMap<string, string>>(new Map());
+  /**
+   * Os tipos de restrição que a API oferece, uma lista por tipo de campo, e o estado da leitura.
+   * A página hospedeira os lê do vocabulário e os passa: a biblioteca não busca dados.
+   */
+  readonly tiposDeRestricao = input.required<TiposDeRestricaoDoEditor>();
 
   /** Os tipos de campo do vocabulário da API: o cartão do item mostra o texto do código. */
   readonly tiposDeCampo = input<readonly TipoDeCampoDoVocabulario[]>([]);
@@ -173,6 +187,7 @@ export class EditorDeFormularioComponent {
       fatosQueExigemRespostaPorFora: this.fatosQueExigemRespostaPorFora(),
       remocoesTravadas: this.remocoesTravadas(),
       comMunicipios: this.comMunicipios,
+      tiposDeRestricao: this.tiposDeRestricao(),
     }),
   );
 

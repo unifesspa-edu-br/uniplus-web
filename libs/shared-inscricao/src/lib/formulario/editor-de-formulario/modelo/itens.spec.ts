@@ -10,6 +10,7 @@ import {
   secao,
 } from './conteudos-de-exemplo.testing';
 import { moverEntrada, moverItem, removerItem } from './itens';
+import type { RestricaoDeValor } from './tipos';
 
 describe('moverItem', () => {
   const base = conteudo({
@@ -66,7 +67,7 @@ describe('moverItem', () => {
     });
   });
 
-  it.each([
+  it.each<[string, RestricaoDeValor]>([
     [
       'a condição de um grupo das opções permitidas',
       { tipo: 'OPCOES_PERMITIDAS', entradas: [{ quando: exibidoQuando('A'), valores: ['X'] }] },

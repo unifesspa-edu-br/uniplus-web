@@ -1,3 +1,4 @@
+import { FORMATO_TELEFONE } from '../codigos-do-contrato';
 import { digitosDoTelefone } from '@uniplus/shared-utils';
 
 import {
@@ -37,7 +38,7 @@ export function respostaDoTextoLivre(
   texto: string,
 ): ValorJson | undefined {
   if (texto.trim() === '') return undefined;
-  return campo.formato?.codigo === 'TELEFONE' ? (digitosDoTelefone(texto) ?? texto) : texto;
+  return campo.formato?.codigo === FORMATO_TELEFONE ? (digitosDoTelefone(texto) ?? texto) : texto;
 }
 
 /**

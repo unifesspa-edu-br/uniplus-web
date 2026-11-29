@@ -19,6 +19,8 @@ export interface Vocabulario<T extends ItemDeVocabulario> {
   readonly carregando: Signal<boolean>;
   /** A mensagem da falha, da recusa ou da lista vazia; `null` quando a leitura deu certo. */
   readonly erro: Signal<string | null>;
+  /** Verdadeiro quando a busca falhou ou foi recusada; a lista vazia de uma resposta boa não conta. */
+  readonly recusada: Signal<boolean>;
   /** O nome do código; o código desconhecido volta como veio. */
   readonly rotulo: Signal<(codigo: string) => string>;
   /** Busca uma vez; depois de uma falha, busca de novo. */
@@ -33,12 +35,14 @@ class VocabularioLido<T extends ItemDeVocabulario> implements Vocabulario<T> {
   readonly itens: Signal<readonly T[]>;
   readonly carregando: Signal<boolean>;
   readonly erro: Signal<string | null>;
+  readonly recusada: Signal<boolean>;
   readonly rotulo: Signal<(codigo: string) => string>;
 
   constructor(listar: () => Observable<ApiResult<readonly T[]>>, mensagemDeErro: string) {
     this.leitura = lookupCompleto<T>(() => listar(), inject(DestroyRef));
     this.itens = this.leitura.opcoes;
     this.carregando = this.leitura.pendente;
+    this.recusada = this.leitura.comErro;
     this.erro = computed(() => (this.falhou() ? mensagemDeErro : null));
     this.rotulo = computed(() => rotuloDosCodigos(this.itens()));
   }

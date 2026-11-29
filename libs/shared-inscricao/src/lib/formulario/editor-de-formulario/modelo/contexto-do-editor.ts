@@ -19,6 +19,7 @@ import { quantidadeNoTeto } from './grupos';
 import { impedimentoCabe } from './impedimento';
 import { ufsAnteriores } from './itens';
 import { type RecusasDoConteudo } from './recusas';
+import { type TiposDeRestricaoDoEditor } from './tipos-de-restricao';
 import { fontesDasOpcoes } from './restricoes-de-valor';
 import {
   ESCOPO_CANDIDATO,
@@ -46,6 +47,8 @@ export interface EntradasDoEditor {
   readonly tiposDeCampo: readonly TipoDeCampoDoVocabulario[];
   /** As condições citam município só quando o hospedeiro provê a busca de onde sai o valor. */
   readonly comMunicipios: boolean;
+  /** Os tipos de restrição que a API oferece por tipo de campo; o editor só os reduz, nunca os acrescenta. */
+  readonly tiposDeRestricao: TiposDeRestricaoDoEditor;
 }
 
 /** O que o campo precisa para as regras sobre a própria resposta. */

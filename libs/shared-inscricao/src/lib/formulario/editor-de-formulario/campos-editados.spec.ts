@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { COM_LISTA } from '../editor-de-condicoes/operadores-de-exemplo.testing';
 import { EditorDeFormularioComponent } from './editor-de-formulario';
+import { SEM_TIPOS_DE_RESTRICAO } from './modelo/tipos-de-restricao';
 import type { EdicaoDoFormulario } from './modelo/campos-editados';
 import type { ConteudoDoFormulario } from './modelo/tipos';
 
@@ -37,6 +38,7 @@ function montar() {
   fixture.componentRef.setInput('conteudo', conteudo);
   fixture.componentRef.setInput('catalogo', []);
   fixture.componentRef.setInput('finalidade', 'INSCRICAO');
+  fixture.componentRef.setInput('tiposDeRestricao', SEM_TIPOS_DE_RESTRICAO);
   const edicoes: EdicaoDoFormulario[] = [];
   const completos: ConteudoDoFormulario[] = [];
   fixture.componentInstance.edicao.subscribe((edicao) => edicoes.push(edicao));

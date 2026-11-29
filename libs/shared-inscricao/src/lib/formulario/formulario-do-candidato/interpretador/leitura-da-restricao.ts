@@ -1,5 +1,6 @@
 import { diaDoCalendario } from '@uniplus/shared-utils';
 
+import { valorPeloCodigo, type CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 import { lerCondicaoQueValeSempreSeVazia } from './leitura-do-predicado';
 import { lista, numero, Recusa, textos } from './leitura-dos-valores';
 import type {
@@ -10,6 +11,7 @@ import type {
 import {
   FAIXA_DE_DATA,
   FAIXA_NUMERICA,
+  FORMATO_TEXTO,
   FaixaDeData,
   FaixaNumerica,
   type LimiteDeData,
@@ -47,23 +49,31 @@ type LeitorDaRestricao = (
   limites: Limites,
 ) => Restricao;
 
-const leitoresDaRestricao: ReadonlyMap<string, LeitorDaRestricao> = new Map([
-  [FAIXA_NUMERICA, (_restricao, caminho, limites) => lerFaixaNumerica(limites, caminho)],
-  [TAMANHO_TEXTO, (_restricao, caminho, limites) => lerTamanhoDeTexto(limites, caminho)],
-  [OPCOES_PERMITIDAS, lerOpcoesPermitidas],
-  [OPCOES_DAS_RESPOSTAS, lerOpcoesDasRespostas],
-  [MUNICIPIOS_DA_UF, lerMunicipiosDaUf],
-  [FAIXA_DE_DATA, lerFaixaDeData],
-]);
+/** Um mapa exaustivo: um tipo de restrição novo na API não compila até ganhar o leitor dele. */
+const leitoresDaRestricao: Readonly<Record<CodigoDoTipoDeRestricao, LeitorDaRestricao>> = {
+  [FAIXA_NUMERICA]: (_restricao, caminho, limites) => lerFaixaNumerica(limites, caminho),
+  [TAMANHO_TEXTO]: (_restricao, caminho, limites) => lerTamanhoDeTexto(limites, caminho),
+  [OPCOES_PERMITIDAS]: lerOpcoesPermitidas,
+  [OPCOES_DAS_RESPOSTAS]: lerOpcoesDasRespostas,
+  [MUNICIPIOS_DA_UF]: lerMunicipiosDaUf,
+  [FAIXA_DE_DATA]: lerFaixaDeData,
+  [FORMATO_TEXTO]: (_restricao, caminho) => {
+    throw recusaDoTipo(caminho);
+  },
+};
+
+/** O formato do campo vem no próprio item, e não como restrição declarada. */
+function recusaDoTipo(caminho: string): Recusa {
+  return new Recusa(
+    `${caminho}.tipo`,
+    'O tipo da restrição é FAIXA_NUMERICA, TAMANHO_TEXTO, OPCOES_PERMITIDAS, OPCOES_DAS_RESPOSTAS, MUNICIPIOS_DA_UF ou FAIXA_DE_DATA.',
+  );
+}
 
 export function lerRestricao(restricao: RestricaoDasRegras, caminho: string): Restricao {
   const limites = lerLimites(restricao, caminho);
-  const leitor = leitoresDaRestricao.get(restricao.tipo);
-  if (leitor === undefined)
-    throw new Recusa(
-      `${caminho}.tipo`,
-      'O tipo da restrição é FAIXA_NUMERICA, TAMANHO_TEXTO, OPCOES_PERMITIDAS, OPCOES_DAS_RESPOSTAS, MUNICIPIOS_DA_UF ou FAIXA_DE_DATA.',
-    );
+  const leitor = valorPeloCodigo(leitoresDaRestricao, restricao.tipo);
+  if (leitor === undefined) throw recusaDoTipo(caminho);
   return leitor(restricao, caminho, limites);
 }
 

@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import { type ApiResult, withVendorMime } from '@uniplus/shared-core/http';
-import type { components } from './schema';
+import type { components, TipoDeCampoCodigo, TipoRestricaoValorCodigo } from './schema';
 import { CONFIGURACAO_BASE_PATH } from './tokens';
 
 /** Ponto único a trocar por `components['schemas']['TipoDeCampo']` quando o cliente gerado trouxer o vocabulário (api#3166). */
@@ -18,6 +18,12 @@ export type FormatoTexto = components['schemas']['FormatoTexto'];
 export type EscopoFato = components['schemas']['EscopoFato'];
 export type ComponenteDeExibicao = components['schemas']['ComponenteDeExibicao'];
 export type HipoteseLegalTratamento = components['schemas']['HipoteseLegalTratamento'];
+
+/** Um tipo de restrição de valor que a API oferece a um tipo de campo, com o nome que a tela mostra. */
+export interface TipoDeRestricaoDeValor {
+  readonly codigo: TipoRestricaoValorCodigo;
+  readonly rotulo: string;
+}
 
 export interface VocabulariosDeConfiguracao {
   readonly 'tipos-do-dado': TipoDoDado;
@@ -80,6 +86,19 @@ export class VocabulariosDeConfiguracaoApi {
     return this.http.get<ApiResult<readonly VocabulariosDeConfiguracao[K][]>>(
       `${this.basePath}/api/configuracao/vocabularios/${vocabulario}`,
       { context: withVendorMime(MIME[vocabulario], 1) },
+    );
+  }
+
+  /** Os tipos de restrição que a API aceita no tipo de campo, já filtrados por ela e na ordem dela. */
+  listarTiposDeRestricaoValor(
+    tipoDeCampo: `${TipoDeCampoCodigo}`,
+  ): Observable<ApiResult<readonly TipoDeRestricaoDeValor[]>> {
+    return this.http.get<ApiResult<readonly TipoDeRestricaoDeValor[]>>(
+      `${this.basePath}/api/configuracao/vocabularios/tipos-restricao-valor`,
+      {
+        params: new HttpParams().set('tipoDeCampo', tipoDeCampo),
+        context: withVendorMime('tipo-restricao-valor', 1),
+      },
     );
   }
 }

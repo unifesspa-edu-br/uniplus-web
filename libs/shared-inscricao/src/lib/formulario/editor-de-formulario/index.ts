@@ -97,7 +97,7 @@ export {
   RESTRICAO_OPCOES_DAS_RESPOSTAS,
   RESTRICAO_OPCOES_PERMITIDAS,
   RESTRICAO_TAMANHO_TEXTO,
-  RESTRICOES,
+  type CondicoesDoAcrescimo,
   entradaDeOpcoesNova,
   fontesDasOpcoes,
   limiteDeDataNovo,
@@ -153,6 +153,13 @@ export {
   type TermoDoFormulario,
   type VersaoDoTermo,
 } from './modelo/tipos';
+export {
+  SEM_TIPOS_DE_RESTRICAO,
+  rotuloDoTipoDeRestricao,
+  tiposOferecidosAoCampo,
+  type TipoDeRestricaoOferecido,
+  type TiposDeRestricaoDoEditor,
+} from './modelo/tipos-de-restricao';
 export * from './termos-disponiveis';
 
 export type {

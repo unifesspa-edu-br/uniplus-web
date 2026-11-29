@@ -4,9 +4,8 @@ import {
   OPERADOR_ALGUM_DE,
   PAGINA_BLOCO,
   PAGINA_SECAO,
-  RESTRICAO_OPCOES_PERMITIDAS,
 } from '../valor-do-enum';
-import type { FormularioDto } from '@uniplus/shared-data/selecao';
+import type { TipoRestricaoValorCodigo, FormularioDto } from '@uniplus/shared-data/selecao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 
 /**
@@ -30,7 +29,10 @@ export const CAMPOS_DAS_MODALIDADES_DA_MEDICINA = [
       'A resposta define se você pode concorrer às vagas para quem cursou o ensino médio em escola pública.',
     restricoes: [
       {
-        tipo: RESTRICAO_OPCOES_PERMITIDAS,
+        tipo: {
+          codigo: 'OPCOES_PERMITIDAS' satisfies `${TipoRestricaoValorCodigo}`,
+          rotulo: 'Opções permitidas',
+        },
         minimo: null,
         maximo: null,
         entradas: [
