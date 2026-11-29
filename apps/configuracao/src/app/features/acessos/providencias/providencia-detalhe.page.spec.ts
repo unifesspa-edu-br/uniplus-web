@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildVendorMimeAccept } from '@uniplus/shared-core/http';
+import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import type { ProvidenciaDto } from '@uniplus/shared-data/autorizacao';
 import { ProvidenciaDetalhePage } from './providencia-detalhe.page';
 import {
@@ -54,6 +55,16 @@ describe('ProvidenciaDetalhePage', () => {
     document.querySelector(`cfg-motivo-dialog ${seletor}`) as T;
   const daRevogacao = <T extends HTMLElement>(seletor: string) =>
     document.querySelector(`cfg-revogar-concessao-dialog ${seletor}`) as T;
+
+  async function abrirAtendimento(emailDoBeneficiario?: string) {
+    botao('Atender e revogar a concessão')?.click();
+    await assentar();
+    tela.http.expectOne('http://api.test/api/autorizacao/concessoes/c1').flush({
+      ...providencia().concessao,
+      emailDoBeneficiario,
+    });
+    await assentar();
+  }
 
   it('mostra o tipo, a situação, o fundamento, quem solicitou e a concessão', async () => {
     await abrir();
@@ -111,6 +122,81 @@ describe('ProvidenciaDetalhePage', () => {
     await abrir(providencia(), [SOLICITAR]);
 
     expect(botao('Responder')).toBeUndefined();
+    tela.http.expectNone('http://api.test/api/autorizacao/concessoes/c1');
+  });
+
+  it('quem só consulta vê o nome sem o e-mail e não lê o detalhe da concessão', async () => {
+    await abrir(providencia(), [PERMISSAO.autorizacao.concessoesConsultar]);
+    const concessao = document.querySelector(
+      'section[aria-labelledby="cfg-providencia-concessao"]',
+    );
+    expect(concessao?.textContent).toContain('Leandro Viana');
+    expect(concessao?.textContent).not.toContain('E-mail do beneficiário');
+    expect(botao('Atender e revogar a concessão')).toBeUndefined();
+    tela.http.expectNone('http://api.test/api/autorizacao/concessoes/c1');
+  });
+
+  it('sem e-mail na concessão, o atendimento mostra o nome sem rótulo vazio', async () => {
+    await abrir();
+    await abrirAtendimento();
+    expect(daRevogacao('dl').textContent).toContain('Leandro Viana');
+    expect(daRevogacao('dl').textContent).not.toContain('E-mail do beneficiário');
+  });
+
+  it('durante a leitura da concessão, mostra o carregamento e impede a confirmação', async () => {
+    await abrir();
+    botao('Atender e revogar a concessão')?.click();
+    await assentar();
+    expect(document.body.textContent).toContain('Carregando a concessão');
+    digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'pessoa@exemplo.invalid');
+    await assentar();
+    expect(botao('Revogar concessão')?.disabled).toBe(true);
+    tela.http.expectNone(`${DETALHE}/atendimento`);
+    tela.http
+      .expectOne('http://api.test/api/autorizacao/concessoes/c1')
+      .flush(providencia().concessao);
+    await assentar();
+  });
+
+  it('mostra o título da falha, impede confirmação e permite tentar novamente', async () => {
+    await abrir();
+    botao('Atender e revogar a concessão')?.click();
+    await assentar();
+    const url = 'http://api.test/api/autorizacao/concessoes/c1';
+    tela.http.expectOne(url).flush(
+      ...problema(503, 'falha', {
+        title: 'Serviço indisponível.',
+        detail: 'pessoa@exemplo.invalid',
+      }),
+    );
+    await assentar();
+    expect(document.body.textContent).toContain('Serviço indisponível.');
+    expect(document.body.textContent).not.toContain('pessoa@exemplo.invalid');
+    digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'pessoa@exemplo.invalid');
+    await assentar();
+    expect(botao('Revogar concessão')?.disabled).toBe(true);
+    tela.http.expectNone(`${DETALHE}/atendimento`);
+    botao('Tentar novamente')?.click();
+    await assentar();
+    expect(botao('Revogar concessão')?.disabled).toBe(true);
+    tela.http
+      .expectOne(url)
+      .flush({ ...providencia().concessao, emailDoBeneficiario: 'pessoa@exemplo.invalid' });
+    await assentar();
+    expect(daRevogacao('dl').textContent).toContain('pessoa@exemplo.invalid');
+    expect(botao('Revogar concessão')?.disabled).toBe(false);
+  });
+
+  it('usa a mensagem padrão quando a leitura falha por rede', async () => {
+    await abrir();
+    botao('Atender e revogar a concessão')?.click();
+    await assentar();
+    tela.http
+      .expectOne('http://api.test/api/autorizacao/concessoes/c1')
+      .error(new ProgressEvent('error'));
+    await assentar();
+    expect(document.body.textContent).toContain('Não foi possível carregar a concessão');
+    expect(document.body.textContent).toContain('O servidor não está respondendo no momento.');
   });
 
   it('responde com o motivo aparado e relê a providência', async () => {
@@ -147,8 +233,7 @@ describe('ProvidenciaDetalhePage', () => {
 
   it('o atendimento sem motivo leva o foco ao campo do diálogo aberto, não ao da resposta', async () => {
     await abrir();
-    botao('Atender e revogar a concessão')?.click();
-    await assentar();
+    await abrirAtendimento();
     digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'leandro-viana84@agenciadbd.com');
     await assentar();
     botao('Revogar concessão')?.click();
@@ -224,10 +309,10 @@ describe('ProvidenciaDetalhePage', () => {
 
   it('o atendimento pede o e-mail do beneficiário e o leva com o motivo', async () => {
     await abrir();
-    botao('Atender e revogar a concessão')?.click();
-    await assentar();
+    await abrirAtendimento('maria.exemplo@exemplo.invalid');
+    expect(daRevogacao('dl').textContent).toContain('maria.exemplo@exemplo.invalid');
     digitar(daRevogacao<HTMLTextAreaElement>('textarea'), 'Deixou a banca.');
-    digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'leandro-viana84@agenciadbd.com');
+    digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'maria.exemplo@exemplo.invalid');
     await assentar();
     botao('Revogar concessão')?.click();
     await assentar();
@@ -235,7 +320,7 @@ describe('ProvidenciaDetalhePage', () => {
     const envio = tela.http.expectOne(`${DETALHE}/atendimento`);
     expect(envio.request.body).toEqual({
       motivo: 'Deixou a banca.',
-      confirmacaoEmail: 'leandro-viana84@agenciadbd.com',
+      confirmacaoEmail: 'maria.exemplo@exemplo.invalid',
     });
     envio.flush(providencia({ situacao: SITUACAO_DA_PROVIDENCIA.ATENDIDA }));
     await assentar();
@@ -246,8 +331,7 @@ describe('ProvidenciaDetalhePage', () => {
 
   it('o e-mail que não confere fica no campo do e-mail', async () => {
     await abrir();
-    botao('Atender e revogar a concessão')?.click();
-    await assentar();
+    await abrirAtendimento();
     digitar(daRevogacao<HTMLTextAreaElement>('textarea'), 'Deixou a banca.');
     digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'outra@agenciadbd.com');
     await assentar();

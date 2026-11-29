@@ -66,6 +66,7 @@ export const CONFLITO_RETENTAVEL = {
 /** A concessão completa, como a leitura do detalhe dela a devolve. */
 const CONCESSAO_LIDA: JsonDaApi<ConcessaoDto> = {
   ...CONCESSAO,
+  emailDoBeneficiario: 'maria.exemplo@exemplo.invalid',
   versao: 1,
   origem: { tipo: tipoDeOrigem('PEDIDO'), id: 'pd1' },
   concedidaEm: '2026-03-02T12:00:00Z',

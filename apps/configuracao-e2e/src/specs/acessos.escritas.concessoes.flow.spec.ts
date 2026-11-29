@@ -31,7 +31,8 @@ test.describe('Acessos — escritas', () => {
       await revogar(page).click();
       const caixa = dialogo(page);
       await expect(caixa).toBeVisible();
-      await caixa.getByLabel('E-mail do beneficiário').fill('betina.teste@unifesspa.edu.br');
+      await expect(caixa.locator('dl')).toContainText('maria.exemplo@exemplo.invalid');
+      await caixa.getByLabel('E-mail do beneficiário').fill('maria.exemplo@exemplo.invalid');
       await caixa.getByLabel('Motivo').fill('Deixou a função na unidade.');
       return caixa;
     }

@@ -131,6 +131,11 @@
 <cfg-revogar-concessao-dialog
   [visible]="visivel('atender')"
   (visibleChange)="mudarVisibilidade('atender', $event)"
+  [concessao]="store.dados()?.concessao ?? null"
+  [escopoDaConcessao]="store.dados() ? escopo.nome(store.dados()!.concessao.escopo) : ''"
+  [emailDoBeneficiario]="tramitacao.emailDoBeneficiario()"
+  [leituraDaConcessao]="tramitacao.leituraDaConcessao"
+  [concessaoPronta]="tramitacao.concessaoPronta()"
   [email]="tramitacao.email"
   [motivo]="tramitacao.motivo"
   [tentou]="tramitacao.tentou()"
