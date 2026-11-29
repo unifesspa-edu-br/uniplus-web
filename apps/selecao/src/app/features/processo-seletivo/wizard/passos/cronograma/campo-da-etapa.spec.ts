@@ -62,7 +62,6 @@ describe('campoDaRecusaDaEtapa', () => {
   it.each([
     ['etapas[1].recursos[0].prazoValor', 'recursos.0.prazoValor'],
     ['etapas[1].recursos[2].prazoUnidade', 'recursos.2.prazoUnidade'],
-    ['etapas[1].recursos[0].ancora', 'recursos.0.origemDoPrazo'],
     ['etapas[1].recursos[0].atoAncoraCodigo', 'recursos.0.ancora'],
     ['etapas[1].recursos[0].admiteInstanciaSuperior', 'recursos.0.admiteInstanciaSuperior'],
     ['etapas[1].recursos[3].efeitoSuspensivo', 'recursos.3.efeitoSuspensivo'],

@@ -7,6 +7,7 @@ import {
   faseDoServidor,
   recursoDaEtapaDoServidor,
 } from './cronograma-do-servidor.testing';
+import { umaLeituraDoRecurso } from './configuracao-do-recurso/parametros-do-recurso.testing';
 import { hidratarDraft } from './hidratacao';
 import { DRAFT, FASE_COM_RECURSO, ETAPA, dtoComCronograma } from './hidratacao.testing';
 
@@ -301,7 +302,7 @@ describe('hidratarDraft — cronograma e etapas', () => {
     expect(etapa.recursos[0]?.leitura.rotulos.efeitoSuspensivo).toBe('Sem efeito suspensivo');
   });
 
-  it('guarda o Id que o servidor deu ao recurso da etapa, que a recusa da publicação cita', () => {
+  it('lê o recurso da etapa inteiro, com o Id que a recusa da publicação cita', () => {
     const dto = dtoComCronograma({
       cronogramaFases: [],
       etapas: [
@@ -313,7 +314,30 @@ describe('hidratarDraft — cronograma e etapas', () => {
 
     const [etapa] = hidratarDraft(DRAFT, dto).cronograma.etapas;
 
-    expect(etapa.recursos[0]?.id).toBe('recurso-lido');
+    expect(etapa.recursos).toEqual([
+      {
+        id: 'recurso-lido',
+        regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+        regraVersao: '1.0.0',
+        atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
+        prazoValor: '2',
+        prazoUnidade: 'DIAS_UTEIS',
+        admiteInstanciaSuperior: true,
+        prazoSegundaInstanciaValor: '3',
+        prazoSegundaInstanciaUnidade: 'DIAS_UTEIS',
+        efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
+        guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
+        leitura: umaLeituraDoRecurso({
+          rotulos: {
+            prazoUnidade: 'Dias úteis',
+            prazoSegundaInstanciaUnidade: 'Dias úteis',
+            efeitoSuspensivo: 'Sem efeito suspensivo',
+            guardaDaVaga: 'Guarda a vaga até o resultado definitivo',
+          },
+        }),
+        procedimentos: [],
+      },
+    ]);
   });
 
   /**

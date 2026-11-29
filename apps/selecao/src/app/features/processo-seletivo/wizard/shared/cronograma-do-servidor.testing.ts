@@ -197,18 +197,12 @@ export function etapaDoServidor(parcial: EtapaDoServidorParcial = {}): EtapaProc
 
 type RecursoDaEtapaDoServidor = EtapaProcessoDto['publicacoes']['recursos'][number];
 
-const ATO_PUBLICADO = {
-  codigo: 'PUBLICACAO_DO_ATO' as RecursoDaEtapaDoServidor['ancora']['codigo'],
-  rotulo: 'Ato publicado',
-};
-
-/** Recurso da etapa ancorado na publicação de um ato, com os parâmetros do exemplo da fase. */
+/** Recurso da etapa contra o resultado preliminar, com os parâmetros do exemplo da fase. */
 export function recursoDaEtapaDoServidor(
   parcial: Partial<RecursoDaEtapaDoServidor> = {},
 ): RecursoDaEtapaDoServidor {
   return {
     id: 'recurso-da-etapa-1',
-    ancora: ATO_PUBLICADO,
     regra: { codigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO', versao: '1.0.0', hash: 'abc123' },
     parametros: PARAMETROS_DO_RECURSO,
     produtoAncoraId: 'produto-da-etapa-1',

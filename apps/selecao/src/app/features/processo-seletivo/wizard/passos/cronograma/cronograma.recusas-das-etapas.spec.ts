@@ -1,7 +1,7 @@
 import { UnidadePrazoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import { umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
+import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { PAGINAS_DE_ERRO } from './cronograma-recusas-das-fases.testing';
 import { RECUSA_MOSTRADA_NOS_CAMPOS } from '../../shared/recusas/texto-da-recusa-no-resumo';
 import { ID_AVALIACAO } from './cronograma.testing';
@@ -31,8 +31,8 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
   function etapaFechadaComRecurso(): void {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
-    const recurso = umRecursoDaEtapa({ ancora: 'CIENCIA_INDIVIDUAL', atoAncoraCodigo: '' });
-    cronograma.etapas.at(0).controls.recursos.setValue([recurso]);
+    cronograma.etapas.at(0).controls.produtos.setValue([PRELIMINAR_DO_RECURSO]);
+    cronograma.etapas.at(0).controls.recursos.setValue([umRecursoDaEtapa()]);
     expansao.alternarFase(0);
     detectar();
   }
@@ -153,8 +153,6 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     etapaFechadaComRecurso();
     cronograma.etapas.at(0).controls.recursos.setValue([
       umRecursoDaEtapa({
-        ancora: 'CIENCIA_INDIVIDUAL',
-        atoAncoraCodigo: '',
         admiteInstanciaSuperior: true,
         prazoSegundaInstanciaValor: '3',
         prazoSegundaInstanciaUnidade: UnidadePrazoCodigo.DIAS_UTEIS,

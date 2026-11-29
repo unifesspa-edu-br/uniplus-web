@@ -12,7 +12,6 @@ describe('controleDoRecurso', () => {
     ['regraVersao', 'regra'],
     ['prazoValor', 'prazoValor'],
     ['prazoUnidade', 'prazoUnidade'],
-    ['ancora', 'origemDoPrazo'],
     ['atoAncoraCodigo', 'ancora'],
     ['admiteInstanciaSuperior', 'admiteInstanciaSuperior'],
     ['efeitoSuspensivo', 'efeitoSuspensivo'],
@@ -53,7 +52,7 @@ describe('controleDoRecurso', () => {
     expect(ehParametroDoRecurso(controle)).toBe(true);
   });
 
-  it.each(['regra', 'origemDoPrazo', 'ancora'])(
+  it.each(['regra', 'ancora'])(
     'não trata %s como parâmetro: a fase e a etapa o desenham à parte',
     (controle) => {
       expect(ehParametroDoRecurso(controle)).toBe(false);

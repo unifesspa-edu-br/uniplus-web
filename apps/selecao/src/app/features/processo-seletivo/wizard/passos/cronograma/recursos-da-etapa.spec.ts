@@ -37,7 +37,7 @@ function regra(codigo: string, versao: string): RegraCatalogoDto {
 
 const REGRAS = [
   regra('RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO', 'v1'),
-  regra('RECURSO_PRAZO_CONTADO_DA_CIENCIA', 'v2'),
+  regra('RECURSO_PRAZO_DE_OUTRA_VERSAO', 'v2'),
 ];
 
 function grupoCom(produtos: { atoCodigo: string; papel: string | null }[] = []) {
@@ -45,11 +45,10 @@ function grupoCom(produtos: { atoCodigo: string; papel: string | null }[] = []) 
 }
 
 describe('recursos da etapa', () => {
-  it('escolhe no catálogo a regra do relógio de cada âncora', () => {
-    expect(regraDoCatalogo(REGRAS, 'PUBLICACAO_DO_ATO')?.versao).toBe('v1');
-    expect(regraDoCatalogo(REGRAS, 'CIENCIA_INDIVIDUAL')?.versao).toBe('v2');
-    expect(regraDoCatalogo([regra('OUTRA', 'v9')], 'PUBLICACAO_DO_ATO')?.codigo).toBe('OUTRA');
-    expect(regraDoCatalogo([], 'PUBLICACAO_DO_ATO')).toBeUndefined();
+  it('escolhe no catálogo a regra que conta da publicação do resultado preliminar', () => {
+    expect(regraDoCatalogo(REGRAS)?.versao).toBe('v1');
+    expect(regraDoCatalogo([regra('OUTRA', 'v9')])?.codigo).toBe('OUTRA');
+    expect(regraDoCatalogo([])).toBeUndefined();
   });
 
   it('lista só os produtos preliminares', () => {
@@ -68,7 +67,6 @@ describe('recursos da etapa', () => {
 
     expect(grupo.controls.recursos.value).toEqual([
       expect.objectContaining({
-        ancora: 'PUBLICACAO_DO_ATO',
         regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
         regraVersao: 'v1',
         atoAncoraCodigo: 'PRE',
@@ -112,40 +110,16 @@ describe('recursos da etapa', () => {
     alterarRecurso(
       grupo,
       0,
-      { campo: 'regraCodigo', valor: 'RECURSO_PRAZO_CONTADO_DA_CIENCIA' },
+      { campo: 'regraCodigo', valor: 'RECURSO_PRAZO_DE_OUTRA_VERSAO' },
       REGRAS,
     );
 
     expect(grupo.controls.recursos.value[0]).toEqual(
       expect.objectContaining({
-        regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_CIENCIA',
+        regraCodigo: 'RECURSO_PRAZO_DE_OUTRA_VERSAO',
         regraVersao: 'v2',
       }),
     );
-  });
-
-  it('muda a regra e solta o ato âncora ao ancorar na ciência', () => {
-    const grupo = grupoCom([{ atoCodigo: 'PRE', papel: PAPEL_PRELIMINAR }]);
-    acrescentarRecurso(grupo, REGRAS);
-
-    alterarRecurso(grupo, 0, { campo: 'ancora', valor: 'CIENCIA_INDIVIDUAL' }, REGRAS);
-
-    expect(grupo.controls.recursos.value[0]).toEqual(
-      expect.objectContaining({
-        ancora: 'CIENCIA_INDIVIDUAL',
-        regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_CIENCIA',
-        atoAncoraCodigo: '',
-      }),
-    );
-  });
-
-  it('mantém o ato âncora ao voltar a ancorar na publicação', () => {
-    const grupo = grupoCom([{ atoCodigo: 'PRE', papel: PAPEL_PRELIMINAR }]);
-    acrescentarRecurso(grupo, REGRAS);
-
-    alterarRecurso(grupo, 0, { campo: 'ancora', valor: 'PUBLICACAO_DO_ATO' }, REGRAS);
-
-    expect(grupo.controls.recursos.value[0].atoAncoraCodigo).toBe('PRE');
   });
 
   it('registra a resposta sobre a instância superior só no recurso indicado', () => {

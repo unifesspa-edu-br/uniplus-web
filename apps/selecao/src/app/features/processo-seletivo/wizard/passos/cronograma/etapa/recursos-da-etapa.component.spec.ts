@@ -32,7 +32,6 @@ import { RecursosDaEtapaComponent } from './recursos-da-etapa.component';
 import { SEM_RECUSAS_DA_PUBLICACAO } from '../servicos/recusas-da-publicacao-no-cronograma.testing';
 
 const RECURSO: RecursoDaEtapa = {
-  ancora: 'CIENCIA_INDIVIDUAL',
   regraCodigo: 'PRAZO',
   regraVersao: 'v1',
   ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
@@ -134,13 +133,13 @@ describe('RecursosDaEtapaComponent', () => {
   describe('etapa comum', () => {
     beforeEach(() => montar(false, []));
 
-    it('oferece acrescentar recurso, que nasce ancorado na publicação do ato', () => {
+    it('oferece acrescentar recurso, que nasce contra o resultado preliminar da etapa', () => {
       expect(botao('Acrescentar recurso')).toBeDefined();
 
       edicao.acrescentarRecursoNaEtapa(grupo);
 
       expect(grupo.controls.recursos.value).toHaveLength(1);
-      expect(grupo.controls.recursos.value[0]?.ancora).toBe('PUBLICACAO_DO_ATO');
+      expect(grupo.controls.recursos.value[0]?.atoAncoraCodigo).toBe('');
     });
   });
 

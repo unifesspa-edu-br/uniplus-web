@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
+import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { ID_AVALIACAO, ROTA_FASES } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
@@ -80,8 +80,8 @@ describe('CronogramaPassoComponent: ciclo de vida das recusas das etapas', () =>
 
   function doisRecursos(): void {
     etapasAbertas(1);
-    const recurso = (prazoValor: string) =>
-      umRecursoDaEtapa({ ancora: 'CIENCIA_INDIVIDUAL', atoAncoraCodigo: '', prazoValor });
+    const recurso = (prazoValor: string) => umRecursoDaEtapa({ prazoValor });
+    cronograma.etapas.at(0).controls.produtos.setValue([PRELIMINAR_DO_RECURSO]);
     cronograma.etapas.at(0).controls.recursos.setValue([recurso('1'), recurso('2')]);
     expansao.abrirBloco(0, 'recursos');
     detectar();

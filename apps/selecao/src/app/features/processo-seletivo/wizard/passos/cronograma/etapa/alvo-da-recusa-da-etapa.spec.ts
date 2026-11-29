@@ -74,15 +74,15 @@ describe('alvosDaRecusaDaEtapa', () => {
     expect(alvos('bancas', etapa, 0)).toEqual(['cr-etapa-bancas-erro-0']);
   });
 
-  it.each([
-    ['origemDoPrazo', 'cr-rec-anc-2-1'],
-    ['ancora', 'cr-rec-ato-2-1'],
-  ])('leva o controle %s ao id %s, e de reserva ao bloco das recusas dele', (controle, id) => {
-    expect(alvos(`recursos.1.${controle}`, etapa, 2)).toEqual([
-      id,
-      `cr-rec-recusa-${controle}-2-1`,
-    ]);
-  });
+  it.each([['ancora', 'cr-rec-ato-2-1']])(
+    'leva o controle %s ao id %s, e de reserva ao bloco das recusas dele',
+    (controle, id) => {
+      expect(alvos(`recursos.1.${controle}`, etapa, 2)).toEqual([
+        id,
+        `cr-rec-recusa-${controle}-2-1`,
+      ]);
+    },
+  );
 
   it.each([
     ['prazoValor', ['cr-rec-2-1-prazo-interposicao-valor']],

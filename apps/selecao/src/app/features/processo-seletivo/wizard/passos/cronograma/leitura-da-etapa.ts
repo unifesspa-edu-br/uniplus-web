@@ -73,9 +73,7 @@ function itensLidos(grupo: FormGroup<EtapaForm>): {
 }
 
 function origemDoPrazoLida(recurso: RecursoDaEtapa, nomeDoAto: (codigo: string) => string): string {
-  return recurso.ancora === 'PUBLICACAO_DO_ATO'
-    ? `prazo corre da publicação de ${nomeDoAto(recurso.atoAncoraCodigo)}`
-    : 'prazo corre da ciência do candidato';
+  return `prazo corre da publicação de ${nomeDoAto(recurso.atoAncoraCodigo)}`;
 }
 
 function instanciaSuperiorLida(admite: boolean | null): string {

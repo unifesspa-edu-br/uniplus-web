@@ -1,13 +1,17 @@
 import { CaraterEtapaCodigo } from '@uniplus/shared-data/selecao';
 
-import type { EtapaPontuada, RecursoDaEtapa } from '../processo-seletivo.models';
+import {
+  PAPEL_PRELIMINAR,
+  type EtapaPontuada,
+  type ProdutoDaFase,
+  type RecursoDaEtapa,
+} from '../processo-seletivo.models';
 import {
   PARAMETROS_SEM_INSTANCIA_SUPERIOR,
   umaLeituraDoRecurso,
 } from './configuracao-do-recurso/parametros-do-recurso.testing';
 
 const RECURSO_DA_ETAPA_PADRAO: RecursoDaEtapa = {
-  ancora: 'PUBLICACAO_DO_ATO',
   regraCodigo: 'REGRA_DO_RECURSO',
   regraVersao: '1',
   ...PARAMETROS_SEM_INSTANCIA_SUPERIOR,
@@ -41,6 +45,12 @@ const ETAPA_DO_CRONOGRAMA_PADRAO: EtapaPontuada = {
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],
+};
+
+/** O resultado preliminar contra o qual o recurso padrão corre; a etapa que tem recurso o publica. */
+export const PRELIMINAR_DO_RECURSO: ProdutoDaFase = {
+  atoCodigo: RECURSO_DA_ETAPA_PADRAO.atoAncoraCodigo,
+  papel: PAPEL_PRELIMINAR,
 };
 
 /** Um recurso de etapa completo; o teste sobrescreve só o que está medindo. */

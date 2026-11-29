@@ -125,7 +125,7 @@ describe('CronogramaPassoComponent: nota da etapa', () => {
       expect(leitura).not.toContain('O que esta etapa publica');
     });
 
-    it('escolher o tipo descarta publicação, janela e recurso contado de publicação e preserva a banca', () => {
+    it('escolher o tipo descarta publicação, janela e recursos e preserva a banca', () => {
       comFases(ID_AVALIACAO);
       comEtapasEmFases(['AVALIACAO']);
       const etapa = cronograma.etapas.at(0);
@@ -141,12 +141,8 @@ describe('CronogramaPassoComponent: nota da etapa', () => {
       etapa.controls.produtos.setValue([{ atoCodigo: 'ATO', papel: null }]);
       etapa.controls.inicio.setValue('2027-01-10T08:00');
       edicao.acrescentarRecursoNaEtapa(etapa);
-      edicao.alterarRecursoDaEtapa(etapa, 0, { campo: 'ancora', valor: 'CIENCIA_INDIVIDUAL' });
       edicao.acrescentarRecursoNaEtapa(etapa);
-      expect(etapa.controls.recursos.value.map((r) => r.ancora)).toEqual([
-        'CIENCIA_INDIVIDUAL',
-        'PUBLICACAO_DO_ATO',
-      ]);
+      expect(etapa.controls.recursos.value).toHaveLength(2);
 
       edicao.escolherTipoEtapa(etapa, TIPO_ETAPA_NOTA_ENEM);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
+import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
@@ -38,8 +38,8 @@ describe('CronogramaPassoComponent: recusas das etapas a conferir de novo', () =
   const recusarNotaEPrazo = async () => {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
-    const recurso = umRecursoDaEtapa({ ancora: 'CIENCIA_INDIVIDUAL', atoAncoraCodigo: '' });
-    etapa().controls.recursos.setValue([recurso]);
+    etapa().controls.produtos.setValue([PRELIMINAR_DO_RECURSO]);
+    etapa().controls.recursos.setValue([umRecursoDaEtapa()]);
     expansao.alternarFase(0);
     detectar();
     await recusarEtapas([

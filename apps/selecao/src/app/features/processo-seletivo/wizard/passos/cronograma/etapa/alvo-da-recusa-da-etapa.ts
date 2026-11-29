@@ -71,9 +71,8 @@ export function blocoDasRecusasDoRecursoDaEtapa(indiceDaEtapa: number, posicao: 
   return `cr-rec-recusas-${indiceDaEtapa}-${posicao}`;
 }
 
-/** Os `id` do controle do recurso que não é parâmetro: de onde o prazo corre e a publicação. */
+/** Os `id` do controle do recurso que não é parâmetro: a publicação de que o prazo corre. */
 const CONTROLE_FORA_DOS_PARAMETROS: ReadonlyMap<string, (sufixo: string) => string> = new Map([
-  ['origemDoPrazo', (sufixo) => `cr-rec-anc-${sufixo}`],
   ['ancora', (sufixo) => `cr-rec-ato-${sufixo}`],
 ]);
 

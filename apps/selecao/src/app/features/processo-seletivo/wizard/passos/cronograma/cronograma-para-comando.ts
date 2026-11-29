@@ -318,10 +318,9 @@ function comoComandoDosItensDaAvaliacao(
 
 function comoComandoDeRecursoDaEtapa(recurso: RecursoDaEtapa): RecursoDaEtapaInput {
   return {
-    ancora: recurso.ancora as RecursoDaEtapaInput['ancora'],
     regraCodigo: recurso.regraCodigo,
     regraVersao: recurso.regraVersao,
-    atoAncoraCodigo: recurso.atoAncoraCodigo === '' ? null : recurso.atoAncoraCodigo,
+    atoAncoraCodigo: recurso.atoAncoraCodigo,
     ...parametrosParaComando(recurso),
     procedimentos: recurso.procedimentos.map(comoComandoDoProcedimento),
   };

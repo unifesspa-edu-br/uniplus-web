@@ -1,4 +1,9 @@
-import { PAPEL_PRELIMINAR, type EtapaPontuada } from '../../processo-seletivo.models';
+import {
+  PAPEL_PRELIMINAR,
+  type EtapaPontuada,
+  type ProdutoDaFase,
+  type RecursoDaEtapa,
+} from '../../processo-seletivo.models';
 import { faltasDosParametros } from '../../shared/configuracao-do-recurso/faltas-dos-parametros';
 import { recursoResolvido } from './cronograma-para-comando';
 
@@ -15,7 +20,7 @@ export function problemasDosRecursosDasEtapas(etapas: readonly EtapaPontuada[]):
   return [
     ...problemasDosParametrosEmAberto(etapas),
     ...problemasDaInstanciaSuperiorEmAberto(etapas),
-    ...problemasDeAncoraOrfa(etapas),
+    ...problemasDaPublicacao(etapas),
     ...problemasDeRegraPendente(etapas),
   ];
 }
@@ -49,30 +54,52 @@ function problemasDaInstanciaSuperiorEmAberto(etapas: readonly EtapaPontuada[]):
   });
 }
 
-// O recurso ancorado em ato aponta para uma publicação preliminar DA PRÓPRIA etapa, e os
-// produtos mudam por outro caminho: retirar o preliminar, ou trocar-lhe o ato ou o papel,
-// deixava o recurso apontando para o que não existe mais. A gravação seguia, e o servidor
-// recusava a etapa inteira — sem dizer que o problema era a âncora, nem em qual etapa.
-function problemasDeAncoraOrfa(etapas: readonly EtapaPontuada[]): readonly string[] {
-  return etapas.flatMap((etapa) =>
-    temAncoraOrfa(etapa)
-      ? [
-          `O recurso da etapa ${nomeParaMensagem(etapa)} corre da publicação de um resultado preliminar que a etapa não declara mais. Escolha outra publicação, ou remova o recurso.`,
-        ]
-      : [],
+const PUBLICACAO_EM_FALTA = 'Escolha contra qual publicação o recurso corre.';
+const PUBLICACAO_ORFA =
+  'A etapa não declara mais esta publicação como resultado preliminar. Escolha outra, ou remova o recurso.';
+
+/**
+ * O que falta na publicação de que o recurso corre, dito no campo antes de qualquer envio: a
+ * publicação ainda não escolhida, ou a que deixou de estar entre os resultados preliminares da
+ * etapa — os produtos mudam por outro caminho, e retirar o preliminar, ou trocar-lhe o ato ou o
+ * papel, deixava o recurso apontando para o que não existe mais.
+ */
+export function faltaDaPublicacao(
+  recurso: Pick<RecursoDaEtapa, 'atoAncoraCodigo'>,
+  produtos: readonly ProdutoDaFase[],
+): string | null {
+  if (recurso.atoAncoraCodigo === '') return PUBLICACAO_EM_FALTA;
+  const preliminar = produtos.some(
+    (p) => p.papel === PAPEL_PRELIMINAR && p.atoCodigo === recurso.atoAncoraCodigo,
   );
+  return preliminar ? null : PUBLICACAO_ORFA;
 }
 
-function temAncoraOrfa(etapa: EtapaPontuada): boolean {
-  const preliminares = new Set(
-    etapa.produtos.filter((p) => p.papel === PAPEL_PRELIMINAR).map((p) => p.atoCodigo),
-  );
-  return etapa.recursos.some(
-    (recurso) =>
-      recurso.ancora === 'PUBLICACAO_DO_ATO' &&
-      recursoResolvido(recurso) &&
-      !preliminares.has(recurso.atoAncoraCodigo),
-  );
+const MENSAGENS_DO_RESUMO: readonly (readonly [string, (nome: string) => string])[] = [
+  [
+    PUBLICACAO_EM_FALTA,
+    (nome) => `Escolha contra qual publicação corre o recurso da etapa ${nome}.`,
+  ],
+  [
+    PUBLICACAO_ORFA,
+    (nome) =>
+      `O recurso da etapa ${nome} corre da publicação de um resultado preliminar que a etapa não declara mais. Escolha outra publicação, ou remova o recurso.`,
+  ],
+];
+
+// A mesma falta vai ao resumo, citando a etapa, e barra o envio: sem ela, o servidor recusava a
+// etapa inteira sem dizer que o problema era a publicação, nem em qual etapa.
+function problemasDaPublicacao(etapas: readonly EtapaPontuada[]): readonly string[] {
+  return etapas.flatMap((etapa) => {
+    const faltas = new Set(
+      etapa.recursos
+        .filter(recursoResolvido)
+        .map((recurso) => faltaDaPublicacao(recurso, etapa.produtos)),
+    );
+    return MENSAGENS_DO_RESUMO.filter(([falta]) => faltas.has(falta)).map(([, mensagem]) =>
+      mensagem(nomeParaMensagem(etapa)),
+    );
+  });
 }
 
 // O recurso sem regra resolvida é descartado pelo mapeador — o catálogo de regras ainda não
