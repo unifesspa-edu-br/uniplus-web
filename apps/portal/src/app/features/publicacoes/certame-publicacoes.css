@@ -133,7 +133,7 @@
   color: var(--text-on-primary);
 }
 
-[data-theme='contrast'] .publicacao-timeline__marker {
+[data-theme='contrast'] :host .publicacao-timeline__marker {
   color: var(--text-on-primary);
 }
 

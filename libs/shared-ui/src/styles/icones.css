@@ -1,0 +1,323 @@
+/* Ícones do primeicons que as telas usam. Um ícone novo entra aqui, com a regra copiada de primeicons.css. */
+
+@font-face {
+  font-family: 'primeicons';
+  font-display: block;
+  src:
+    url('../../../../node_modules/primeicons/fonts/primeicons.woff2') format('woff2'),
+    url('../../../../node_modules/primeicons/fonts/primeicons.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.pi {
+  font-family: 'primeicons', sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  display: inline-block;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pi:before {
+  --webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pi-fw {
+  width: 1.28571429em;
+  text-align: center;
+}
+
+.pi-spin {
+  -webkit-animation: fa-spin 2s infinite linear;
+  animation: fa-spin 2s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-spin {
+    -webkit-animation-delay: -1ms;
+    animation-delay: -1ms;
+    -webkit-animation-duration: 1ms;
+    animation-duration: 1ms;
+    -webkit-animation-iteration-count: 1;
+    animation-iteration-count: 1;
+    -webkit-transition-delay: 0s;
+    transition-delay: 0s;
+    -webkit-transition-duration: 0s;
+    transition-duration: 0s;
+  }
+}
+
+@-webkit-keyframes fa-spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(359deg);
+    transform: rotate(359deg);
+  }
+}
+
+@keyframes fa-spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(359deg);
+    transform: rotate(359deg);
+  }
+}
+
+.pi-pen-to-square:before {
+  content: '\ea0b';
+}
+
+.pi-warehouse:before {
+  content: '\ea11';
+}
+
+.pi-file-check:before {
+  content: '\ea1b';
+}
+
+.pi-list-check:before {
+  content: '\ea24';
+}
+
+.pi-verified:before {
+  content: '\ea02';
+}
+
+.pi-hourglass:before {
+  content: '\e9fe';
+}
+
+.pi-wrench:before {
+  content: '\e9ff';
+}
+
+.pi-megaphone:before {
+  content: '\e9fb';
+}
+
+.pi-file-edit:before {
+  content: '\e9f6';
+}
+
+.pi-file-import:before {
+  content: '\e9f9';
+}
+
+.pi-sync:before {
+  content: '\e9e6';
+}
+
+.pi-circle:before {
+  content: '\e9dc';
+}
+
+.pi-history:before {
+  content: '\e9da';
+}
+
+.pi-stop:before {
+  content: '\e9d1';
+}
+
+.pi-building:before {
+  content: '\e9cf';
+}
+
+.pi-flag:before {
+  content: '\e9c4';
+}
+
+.pi-map:before {
+  content: '\e9c2';
+}
+
+.pi-book:before {
+  content: '\e9ba';
+}
+
+.pi-shield:before {
+  content: '\e9b9';
+}
+
+.pi-play:before {
+  content: '\e9b3';
+}
+
+.pi-id-card:before {
+  content: '\e9aa';
+}
+
+.pi-sort-alt:before {
+  content: '\e99e';
+}
+
+.pi-sort-amount-up:before {
+  content: '\e99f';
+}
+
+.pi-sliders-h:before {
+  content: '\e992';
+}
+
+.pi-file-pdf:before {
+  content: '\e98d';
+}
+
+.pi-check-square:before {
+  content: '\e98c';
+}
+
+.pi-exclamation-circle:before {
+  content: '\e989';
+}
+
+.pi-heart:before {
+  content: '\e984';
+}
+
+.pi-key:before {
+  content: '\e981';
+}
+
+.pi-comments:before {
+  content: '\e97e';
+}
+
+.pi-briefcase:before {
+  content: '\e97d';
+}
+
+.pi-sitemap:before {
+  content: '\e96e';
+}
+
+.pi-chart-bar:before {
+  content: '\e96d';
+}
+
+.pi-table:before {
+  content: '\e969';
+}
+
+.pi-list:before {
+  content: '\e967';
+}
+
+.pi-eye:before {
+  content: '\e966';
+}
+
+.pi-folder-open:before {
+  content: '\e964';
+}
+
+.pi-inbox:before {
+  content: '\e961';
+}
+
+.pi-lock:before {
+  content: '\e95f';
+}
+
+.pi-power-off:before {
+  content: '\e95c';
+}
+
+.pi-file:before {
+  content: '\e958';
+}
+
+.pi-replay:before {
+  content: '\e94d';
+}
+
+.pi-pencil:before {
+  content: '\e942';
+}
+
+.pi-users:before {
+  content: '\e941';
+}
+
+.pi-clock:before {
+  content: '\e940';
+}
+
+.pi-trash:before {
+  content: '\e93d';
+}
+
+.pi-exclamation-triangle:before {
+  content: '\e922';
+}
+
+.pi-calendar:before {
+  content: '\e927';
+}
+
+.pi-download:before {
+  content: '\e956';
+}
+
+.pi-ban:before {
+  content: '\e935';
+}
+
+.pi-star:before {
+  content: '\e937';
+}
+
+.pi-chevron-left:before {
+  content: '\e900';
+}
+
+.pi-chevron-right:before {
+  content: '\e901';
+}
+
+.pi-chevron-down:before {
+  content: '\e902';
+}
+
+.pi-caret-down:before {
+  content: '\e906';
+}
+
+.pi-search:before {
+  content: '\e908';
+}
+
+.pi-check:before {
+  content: '\e909';
+}
+
+.pi-check-circle:before {
+  content: '\e90a';
+}
+
+.pi-plus:before {
+  content: '\e90d';
+}
+
+.pi-th-large:before {
+  content: '\e918';
+}
+
+.pi-bars:before {
+  content: '\e91d';
+}
+
+.pi-info-circle:before {
+  content: '\e924';
+}
