@@ -3,7 +3,7 @@
 @import '../../../libs/shared-ui/src/styles/components.css';
 @import '../../../libs/shared-inscricao/src/styles/components.css';
 @import '../../../libs/shared-auth/src/styles/components.css';
-@import 'primeicons/primeicons.css';
+@import '../../../libs/shared-ui/src/styles/icones.css';
 @import 'tailwindcss';
 @import '../../../libs/shared-ui/src/styles/ponte-tailwind.css';
 @import '../../../libs/shared-ui/src/styles/administrativo.css';

@@ -254,7 +254,7 @@
   font-weight: var(--weight-bold);
   font-size: var(--text-sm);
 }
-[data-theme='contrast'] .portal-footer__brand-mark {
+[data-theme='contrast'] :host .portal-footer__brand-mark {
   background: var(--color-primary);
   color: var(--text-on-primary);
 }

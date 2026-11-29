@@ -16,7 +16,7 @@ export {
   encerrarConferenciaDoContrato,
 } from './lib/interceptador-de-conferencia.testing';
 export * from './lib/folha-de-estilo.testing';
-export * from './lib/glifos-do-primeicons.testing';
+export * from './lib/glifos-dos-icones.testing';
 export { testarInicializacaoDoAplicativo } from './lib/inicializacao-do-aplicativo.testing';
 export {
   TIPOS_DE_CAMPO_SIMULADOS,
