@@ -89,12 +89,12 @@ export const appRoutes: Routes = [
           import('./features/modalidades/modalidades.routes').then((m) => m.MODALIDADES_ROUTES),
       },
       {
-        path: 'fases-canonicas',
-        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['fases-canonicas'])],
+        path: 'tipos-de-fase',
+        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['tipos-de-fase'])],
         data: { breadcrumb: 'Tipo de fase' },
         loadChildren: () =>
-          import('./features/fases-canonicas/fases-canonicas.routes').then(
-            (m) => m.FASES_CANONICAS_ROUTES,
+          import('./features/tipos-de-fase/tipos-de-fase.routes').then(
+            (m) => m.TIPOS_DE_FASE_ROUTES,
           ),
       },
       {

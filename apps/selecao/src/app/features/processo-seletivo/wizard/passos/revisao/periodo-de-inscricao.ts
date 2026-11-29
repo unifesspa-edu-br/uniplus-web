@@ -1,4 +1,4 @@
-import type { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 
 import { FaseDoCronograma, WizardDraft } from '../../processo-seletivo.models';
 import {
@@ -8,7 +8,7 @@ import {
 } from '../../shared/fuso-institucional';
 
 /** Sem catálogo à mão, só o que já foi hidratado do servidor decide — nunca `false` por omissão do parâmetro. */
-export const SEM_CATALOGO: ReadonlyMap<string, FaseCanonicaDto> = new Map();
+export const SEM_CATALOGO: ReadonlyMap<string, TipoFaseDto> = new Map();
 
 /**
  * Se a fase coleta inscrição: o que ela congelou tem precedência, e o catálogo institucional é o
@@ -18,10 +18,10 @@ export const SEM_CATALOGO: ReadonlyMap<string, FaseCanonicaDto> = new Map();
  */
 function coletaInscricao(
   fase: FaseDoCronograma,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): boolean {
   return (
-    fase.congelados?.coletaInscricao ?? fasePorId.get(fase.faseCanonicaId)?.coletaInscricao ?? false
+    fase.congelados?.coletaInscricao ?? fasePorId.get(fase.tipoFaseId)?.coletaInscricao ?? false
   );
 }
 
@@ -35,7 +35,7 @@ function coletaInscricao(
  */
 export function faseQueAncoraOPeriodoDeInscricao(
   draft: WizardDraft,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto> = SEM_CATALOGO,
+  fasePorId: ReadonlyMap<string, TipoFaseDto> = SEM_CATALOGO,
 ): FaseDoCronograma | null {
   const fasesDeColeta = draft.cronograma.fases
     .filter((fase) => coletaInscricao(fase, fasePorId))
@@ -54,7 +54,7 @@ export function faseQueAncoraOPeriodoDeInscricao(
  */
 export function temFaseDeColetaInscricao(
   draft: WizardDraft,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto> = SEM_CATALOGO,
+  fasePorId: ReadonlyMap<string, TipoFaseDto> = SEM_CATALOGO,
 ): boolean {
   return faseQueAncoraOPeriodoDeInscricao(draft, fasePorId) !== null;
 }
@@ -67,7 +67,7 @@ export function temFaseDeColetaInscricao(
  */
 export function dataReferenciaLegalDe(
   draft: WizardDraft,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto> = SEM_CATALOGO,
+  fasePorId: ReadonlyMap<string, TipoFaseDto> = SEM_CATALOGO,
 ): string | null {
   const ancora = faseQueAncoraOPeriodoDeInscricao(draft, fasePorId);
   if (ancora !== null) {
@@ -86,12 +86,12 @@ export interface JanelaDaInscricao {
 
 export function janelaDaInscricao(
   draft: WizardDraft,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): JanelaDaInscricao | null {
   const fase = faseQueAncoraOPeriodoDeInscricao(draft, fasePorId);
   if (fase === null) return null;
 
-  const nome = fasePorId.get(fase.faseCanonicaId)?.nome ?? 'de inscrição';
+  const nome = fasePorId.get(fase.tipoFaseId)?.nome ?? 'de inscrição';
   const janela =
     fase.inicio && fase.fim
       ? `${instanteLegivel(fase.inicio)} até ${instanteLegivel(fase.fim)}`

@@ -1,0 +1,129 @@
+<section class="panel" aria-labelledby="cfg-tipos-de-fase-list-title">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h2 id="cfg-tipos-de-fase-list-title" tabindex="-1">Tipos de fase</h2>
+      @if (carregando() || removendo()) {
+        <span class="list-state__loading"
+          ><ui-spinner spinnerSize="sm" /> {{ removendo() ? 'Removendo' : 'Carregando' }}</span
+        >
+      }
+    </div>
+  </div>
+
+  <ui-filter-bar
+    ariaLabel="Filtrar tipos de fase"
+    searchPlaceholder="Buscar por código ou nome…"
+    searchAriaLabel="Buscar tipo de fase"
+    [(searchValue)]="termoBusca"
+    [attr.inert]="gravando() ? '' : null"
+  />
+
+  @if (fases().length > 0) {
+    <div class="table-responsive">
+      <table>
+        <caption class="sr-only">
+          Tipos de fase, com unidade sugerida, agrupamento de etapas, permissão de pedir reenvio de
+          documento e organização em chamadas
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Unidade sugerida</th>
+            <th scope="col">Agrupa etapas</th>
+            <th scope="col">Permite pedir reenvio de documento</th>
+            <th scope="col">Em chamadas</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fase of fases(); track fase.id) {
+            <tr [attr.data-fase-id]="fase.id">
+              <td data-label="Código">
+                <code>{{ fase.codigo }}</code>
+                @if (fase.id === andamento()?.id) {
+                  <span aria-hidden="true">{{ andamento()?.rotulo }}</span>
+                }
+              </td>
+              <td data-label="Nome">{{ fase.nome }}</td>
+              <td data-label="Unidade sugerida">
+                @if (fase.unidadeSugerida; as unidade) {
+                  <span class="tag" [attr.title]="unidade.nome">{{ unidade.sigla }}</span>
+                  <span class="sr-only">, {{ unidade.nome }}</span>
+                } @else {
+                  <span aria-hidden="true">—</span>
+                  <span class="sr-only">Sem unidade sugerida</span>
+                }
+              </td>
+              <td data-label="Agrupa etapas">
+                @if (fase.agrupaEtapas) {
+                  <span class="tag tag--success">Sim</span>
+                } @else {
+                  <span aria-label="Não aplicável">—</span>
+                }
+              </td>
+              <td data-label="Permite pedir reenvio de documento">
+                <span class="tag" [class.tag--success]="fase.permitePedidoDeReenvio">{{
+                  fase.permitePedidoDeReenvio ? 'Sim' : 'Não'
+                }}</span>
+              </td>
+              <td data-label="Em chamadas">
+                <span class="tag" [class.tag--success]="fase.organizadaEmChamadas">{{
+                  fase.organizadaEmChamadas ? 'Sim' : 'Não'
+                }}</span>
+              </td>
+              <td class="table-responsive__actions" data-label="Ações">
+                <ui-icon-button
+                  icon="pi-pencil"
+                  [accessibleName]="nomeDaAcao('editar', fase.codigo)"
+                  tooltip="Editar tipo de fase"
+                  [isDisabled]="indisponivel()"
+                  (triggered)="acionar('editar', fase)"
+                />
+                <ui-icon-button
+                  icon="pi-trash"
+                  [accessibleName]="nomeDaAcao('remover', fase.codigo)"
+                  tooltip="Remover tipo de fase"
+                  [isDisabled]="indisponivel()"
+                  (triggered)="acionar('remover', fase)"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!carregando() && !erro()) {
+    @if (temFiltro()) {
+      <ui-empty-state
+        heading="Nenhuma fase encontrada"
+        description="Ajuste a busca para ver resultados."
+      >
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="indisponivel()"
+          (click)="termoBusca.set('')"
+        >
+          Limpar filtros
+        </button>
+      </ui-empty-state>
+    } @else {
+      <ui-empty-state
+        heading="Nenhum tipo de fase disponível"
+        description="O catálogo de fases é definido pela instituição. As fases aparecem aqui quando são cadastradas."
+      />
+    }
+  }
+  @if (temAnterior() || temProximo()) {
+    <ui-pager
+      statusText="Navegação por páginas"
+      navigationLabel="Paginação de tipos de fase"
+      [hasPrevious]="temAnterior()"
+      [hasNext]="temProximo()"
+      [isDisabled]="indisponivel()"
+      (previous)="anterior.emit()"
+      (next)="proximo.emit()"
+    />
+  }
+</section>

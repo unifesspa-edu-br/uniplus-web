@@ -119,7 +119,7 @@ export class PlanoDosCamposPressupostos {
 }
 
 function idDaFaseDeInscricao(fases: ProcessoSeletivoDto['cronogramaFases']): string | null {
-  return fases.find((fase) => fase.faseCanonica.coletaInscricao)?.id ?? null;
+  return fases.find((fase) => fase.tipoFase.coletaInscricao)?.id ?? null;
 }
 
 function fatosDosOutrosDoProcesso(

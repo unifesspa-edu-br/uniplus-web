@@ -59,7 +59,7 @@ export interface TurnoOfertaOption {
 }
 
 /**
- * Períodos do dia em que a oferta funciona, na ordem canônica que a API devolve
+ * Períodos do dia em que a oferta funciona, na ordem padrão que a API devolve
  * (UNI-REQ-0137). `INTEGRAL` não está aqui: deixou de ser turno e virou regime
  * — ver `REGIMES_DE_TURNO`.
  */
@@ -143,10 +143,10 @@ export function turnosExigidosPorRegime(regime: string): number | null {
 }
 
 /**
- * Ordena turnos na ordem canônica do dia — matutino, vespertino, noturno —
+ * Ordena turnos na ordem padrão do dia — matutino, vespertino, noturno —
  * a mesma que a API devolve, para a exibição não oscilar com a ordem de marcação.
  */
-export function ordenarTurnosCanonicamente(turnos: readonly string[]): readonly string[] {
+export function ordenarTurnosNaOrdemPadrao(turnos: readonly string[]): readonly string[] {
   const ordem = new Map(TURNOS_OFERTA.map((t, indice) => [t.value, indice]));
   return [...turnos].sort(
     (a, b) => (ordem.get(a) ?? Number.MAX_SAFE_INTEGER) - (ordem.get(b) ?? Number.MAX_SAFE_INTEGER),
@@ -176,7 +176,7 @@ export interface OfertasCursoQuery {
    * prioridade, `-` prefixa o decrescente (`cursoNome,-programaDeOferta`).
    * Campos aceitos: `cursoNome`, `cursoCodigo`, `unidadeOfertanteSigla`,
    * `programaDeOferta`, `formatoPedagogico`, `regimeDeFuncionamento`,
-   * `regimeDeTurno`, `criadoEm` (a lista canônica é a do OpenAPI da rota). Só é
+   * `regimeDeTurno`, `criadoEm` (a lista oficial é a do OpenAPI da rota). Só é
    * enviada na primeira página — o cursor carrega a ordenação assinada. Omitido
    * = ordem alfabética padrão pelo nome do curso, que não deve receber `sort`
    * explícito. Campo fora da lista ou `sort` mal formado → 422.

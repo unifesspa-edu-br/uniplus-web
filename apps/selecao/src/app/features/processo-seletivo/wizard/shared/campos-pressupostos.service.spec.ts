@@ -72,9 +72,7 @@ describe('a recusa por dado do candidato que falta no catálogo', () => {
 
 describe('a gravação dos campos que o processo pressupõe', () => {
   const servidor = {
-    cronogramaFases: [
-      { id: 'fase-1', codigo: 'INSCRICAO', faseCanonica: { coletaInscricao: true } },
-    ],
+    cronogramaFases: [{ id: 'fase-1', codigo: 'INSCRICAO', tipoFase: { coletaInscricao: true } }],
     formularios: [],
     regrasDerivacao: [],
   } as unknown as ProcessoSeletivoDto;

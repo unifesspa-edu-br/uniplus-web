@@ -16,9 +16,9 @@ export const TIPO_DA_HOMOLOGACAO = TipoMotivoDeDecisaoCodigo.HOMOLOGACAO_DAS_INS
 /** Os motivos que o processo escolheu e que são da fase, na ordem em que o servidor os devolve. */
 export function escolhidosDaFase(
   escolha: readonly MotivoDeDecisaoDoProcessoDto[],
-  faseCanonicaId: string,
+  tipoFaseId: string,
 ): readonly MotivoDeDecisaoDoProcessoDto[] {
-  return escolha.filter((motivo) => motivo.lugar.faseCanonicaOrigemId === faseCanonicaId);
+  return escolha.filter((motivo) => motivo.lugar.tipoFaseOrigemId === tipoFaseId);
 }
 
 /** O motivo escolhido como o componente de motivos o entende: a fase pela chave e a cópia lida. */

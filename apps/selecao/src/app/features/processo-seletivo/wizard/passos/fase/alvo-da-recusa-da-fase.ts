@@ -80,6 +80,6 @@ function alvosDoRecurso(campo: string, fase: FaseDoCronograma): readonly string[
   const parametro = PARAMETRO_DO_RECURSO.get(campo);
   if (parametro === undefined) return [bloco];
   const admite = fase.regraRecurso?.admiteInstanciaSuperior ?? null;
-  const prefixo = prefixoDoRecursoDaFase(fase.faseCanonicaId);
+  const prefixo = prefixoDoRecursoDaFase(fase.tipoFaseId);
   return [...alvosDoControleDosParametros(prefixo, parametro, admite), bloco];
 }

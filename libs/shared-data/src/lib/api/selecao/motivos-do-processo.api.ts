@@ -36,50 +36,50 @@ export class MotivosDoProcessoApi {
   }
 
   /**
-   * PUT `/api/selecao/processos-seletivos/{id}/fases/{faseCanonicaOrigemId}/motivos-de-decisao/{motivoId}`
+   * PUT `/api/selecao/processos-seletivos/{id}/fases/{tipoFaseOrigemId}/motivos-de-decisao/{motivoId}`
    * — inclui na fase o motivo do cadastro. Responde 204. Recusas: 409 quando a fase já o escolheu,
    * 404 quando a fase ainda não está gravada no processo, 422 para motivo desativado ou processo
    * fora de rascunho.
    */
   incluirNaFase(
     processoId: string,
-    faseCanonicaOrigemId: string,
+    tipoFaseOrigemId: string,
     motivoDeDecisaoId: string,
     context: HttpContext,
   ): Observable<ApiResult<void>> {
     return this.http.put<ApiResult<void>>(
-      this.rotaDaFase(processoId, faseCanonicaOrigemId, motivoDeDecisaoId),
+      this.rotaDaFase(processoId, tipoFaseOrigemId, motivoDeDecisaoId),
       null,
       { context },
     );
   }
 
   /**
-   * DELETE `/api/selecao/processos-seletivos/{id}/fases/{faseCanonicaOrigemId}/motivos-de-decisao/{motivoId}`
+   * DELETE `/api/selecao/processos-seletivos/{id}/fases/{tipoFaseOrigemId}/motivos-de-decisao/{motivoId}`
    * — retira da fase o motivo escolhido. Responde 204. A recusa por motivo que a fase não escolheu
    * chega como 404.
    */
   retirarDaFase(
     processoId: string,
-    faseCanonicaOrigemId: string,
+    tipoFaseOrigemId: string,
     motivoDeDecisaoId: string,
     context: HttpContext,
   ): Observable<ApiResult<void>> {
     return this.http.delete<ApiResult<void>>(
-      this.rotaDaFase(processoId, faseCanonicaOrigemId, motivoDeDecisaoId),
+      this.rotaDaFase(processoId, tipoFaseOrigemId, motivoDeDecisaoId),
       { context },
     );
   }
 
   private rotaDaFase(
     processoId: string,
-    faseCanonicaOrigemId: string,
+    tipoFaseOrigemId: string,
     motivoDeDecisaoId: string,
   ): string {
     return this.rotas.doProcesso(
       processoId,
       'fases',
-      faseCanonicaOrigemId,
+      tipoFaseOrigemId,
       'motivos-de-decisao',
       motivoDeDecisaoId,
     );

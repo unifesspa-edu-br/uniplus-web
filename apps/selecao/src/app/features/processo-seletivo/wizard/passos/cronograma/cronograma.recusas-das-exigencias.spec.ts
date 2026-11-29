@@ -20,8 +20,8 @@ import {
 const PROCESSO_COM_AVALIACAO = {
   ...PROCESSO_COM_ETAPA_GRAVADA,
   cronogramaFases: [
-    { id: ID_AVALIACAO, codigo: 'AVALIACAO', faseCanonica: {} },
-    { id: ID_RESULTADO, codigo: 'RESULTADO_FINAL', faseCanonica: {} },
+    { id: ID_AVALIACAO, codigo: 'AVALIACAO', tipoFase: {} },
+    { id: ID_RESULTADO, codigo: 'RESULTADO_FINAL', tipoFase: {} },
   ],
   formularios: [
     FORMULARIO_NA_AVALIACAO,

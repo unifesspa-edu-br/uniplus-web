@@ -100,9 +100,7 @@ class ApiDosFatos {
   ) {}
 
   async instalar(page: Page): Promise<void> {
-    await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (r) =>
-      responder(r, 200, FASES),
-    );
+    await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (r) => responder(r, 200, FASES));
     await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (r) => responder(r, 200, []));
     await page.route(/\/api\/configuracao\/admin\/protecao-do-catalogo(\?.*)?$/, (r) =>
       responder(r, 200, []),

@@ -33,7 +33,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao remover', () => {
     expect(p.confirmar().getAttribute('aria-disabled')).toBeNull();
     expect(document.activeElement).toBe(p.confirmar());
     expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-      'Não foi possível remover a aresta INSCRICAO → HOMOLOGACAO_INSCRICOES.',
+      'Não foi possível remover a precedência INSCRICAO → HOMOLOGACAO_INSCRICOES.',
     );
     expect(p.erros).not.toHaveBeenCalled();
     expect(p.sucessos).not.toHaveBeenCalled();
@@ -45,7 +45,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao remover', () => {
     expect(p.edicao.confirmando()).toBe(false);
   });
 
-  it('aresta já removida (404) mantém a mensagem no diálogo e recarrega a lista, sem toast', async () => {
+  it('precedência já removida (404) mantém a mensagem no diálogo e recarrega a lista, sem toast', async () => {
     (await p.confirmarRemocao(inscricaoHomologacao)).flush(...problema(404, NAO_ENCONTRADA));
     await p.propagar();
 

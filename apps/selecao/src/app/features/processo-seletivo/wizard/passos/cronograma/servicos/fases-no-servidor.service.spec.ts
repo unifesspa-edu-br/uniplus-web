@@ -8,12 +8,12 @@ import { umaFaseDoCronograma } from '../../../shared/fase-do-cronograma.testing'
 import { dtoComCronograma } from '../../../shared/hidratacao.testing';
 import { FasesNoServidor } from './fases-no-servidor.service';
 
-const FASE_LIDA = 'fase-canonica-lida';
-const FASE_GRAVADA = 'fase-canonica-gravada';
-const OUTRA_FASE_LIDA = 'fase-canonica-outra';
+const FASE_LIDA = 'tipo-fase-lida';
+const FASE_GRAVADA = 'tipo-fase-gravada';
+const OUTRA_FASE_LIDA = 'tipo-fase-outra';
 
 function retratoCom(...origens: readonly string[]): ProcessoSeletivoDto {
-  const fases = origens.map((origemId) => faseDoServidor({ faseCanonica: { origemId } }));
+  const fases = origens.map((origemId) => faseDoServidor({ tipoFase: { origemId } }));
   return dtoComCronograma({ cronogramaFases: fases, etapas: [] }) as unknown as ProcessoSeletivoDto;
 }
 
@@ -41,8 +41,8 @@ describe('FasesNoServidor', () => {
     store.remoteSnapshot.set(retratoCom(FASE_LIDA));
 
     fasesNoServidor.registrarGravadas([
-      umaFaseDoCronograma({ faseCanonicaId: FASE_LIDA }),
-      umaFaseDoCronograma({ faseCanonicaId: FASE_GRAVADA }),
+      umaFaseDoCronograma({ tipoFaseId: FASE_LIDA }),
+      umaFaseDoCronograma({ tipoFaseId: FASE_GRAVADA }),
     ]);
 
     expect([...fasesNoServidor.origens()]).toEqual([FASE_LIDA, FASE_GRAVADA]);
@@ -51,14 +51,14 @@ describe('FasesNoServidor', () => {
   it('deixa de ter a fase que a gravação não enviou mais', () => {
     store.remoteSnapshot.set(retratoCom(FASE_LIDA));
 
-    fasesNoServidor.registrarGravadas([umaFaseDoCronograma({ faseCanonicaId: FASE_GRAVADA })]);
+    fasesNoServidor.registrarGravadas([umaFaseDoCronograma({ tipoFaseId: FASE_GRAVADA })]);
 
     expect(fasesNoServidor.origens().has(FASE_LIDA)).toBe(false);
   });
 
   it('um retrato novo substitui o que a gravação registrou', () => {
     store.remoteSnapshot.set(retratoCom(FASE_LIDA));
-    fasesNoServidor.registrarGravadas([umaFaseDoCronograma({ faseCanonicaId: FASE_GRAVADA })]);
+    fasesNoServidor.registrarGravadas([umaFaseDoCronograma({ tipoFaseId: FASE_GRAVADA })]);
 
     store.remoteSnapshot.set(retratoCom(OUTRA_FASE_LIDA));
 

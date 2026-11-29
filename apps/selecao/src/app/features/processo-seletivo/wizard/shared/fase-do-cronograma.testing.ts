@@ -1,7 +1,7 @@
 import type { FaseDoCronograma } from '../processo-seletivo.models';
 
 const FASE_DO_CRONOGRAMA_PADRAO: FaseDoCronograma = {
-  faseCanonicaId: 'id-1',
+  tipoFaseId: 'id-1',
   codigo: 'AVALIACAO',
   ordem: 1,
   inicio: null,

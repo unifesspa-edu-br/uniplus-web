@@ -54,7 +54,7 @@ export const ID_BANCA_HETERO = '01960000-0000-7000-0000-0000000000b1';
 export const ID_CATEGORIA_RACA = '01960000-0000-7000-0000-0000000000d1';
 export const ID_CATEGORIA_RENDA = '01960000-0000-7000-0000-0000000000d2';
 
-export const FASES_CANONICAS = [
+export const TIPOS_DE_FASE = [
   {
     id: ID_AVALIACAO,
     codigo: 'AVALIACAO',
@@ -172,7 +172,7 @@ export const REGRAS = [
 
 /**
  * O que a fase congelou na gravação — tem precedência sobre o catálogo vivo, porque editar a
- * fase canônica depois não pode mudar o que um edital já congelou.
+ * tipo de fase depois não pode mudar o que um edital já congelou.
  */
 export function congeladosDaFase(
   parcial: Partial<AtributosCongeladosDaFase> = {},
@@ -189,7 +189,7 @@ export function congeladosDaFase(
 /** Uma fase do rascunho, com o que este passo não edita já preenchido. */
 export function fase(parcial: Partial<FaseDoCronograma>): FaseDoCronograma {
   return umaFaseDoCronograma({
-    faseCanonicaId: ID_AVALIACAO,
+    tipoFaseId: ID_AVALIACAO,
     inicio: '2026-03-01T08:00:00-03:00',
     fim: '2026-03-10T18:00:00-03:00',
     ...parcial,
@@ -212,7 +212,7 @@ export interface FaseMontada {
   readonly atenderCatalogos: () => void;
   readonly comCronograma: (...fases: readonly FaseDoCronograma[]) => void;
   readonly selecionado: (id: string) => string;
-  readonly abrirFase: (faseCanonicaId: string) => void;
+  readonly abrirFase: (tipoFaseId: string) => void;
 }
 
 const PROVEDORES_DA_FASE = [
@@ -251,7 +251,7 @@ function atenderOsCatalogos(controller: HttpTestingController): void {
     const { url } = requisicao.request;
     const opcoes = opcoesParaUrl(url);
     if (opcoes !== null) requisicao.flush(opcoes);
-    else if (url.includes('fases-canonicas')) requisicao.flush(FASES_CANONICAS);
+    else if (url.includes('tipos-de-fase')) requisicao.flush(TIPOS_DE_FASE);
     else if (url.includes('tipos-banca')) requisicao.flush(BANCAS);
     else if (url.includes('categorias-documento')) requisicao.flush(CATEGORIAS);
     else if (url.includes('tipos-documento')) requisicao.flush(TIPOS_DOCUMENTO);
@@ -275,8 +275,8 @@ function valorDoSeletor(nativo: HTMLElement, id: string): string {
 }
 
 /** O que o Cronograma faz ao embutir o passo: fixa a fase e relê o rascunho. */
-function fixarAFase(fixture: ComponentFixture<FasePassoComponent>, faseCanonicaId: string): void {
-  fixture.componentRef.setInput('faseFixada', faseCanonicaId);
+function fixarAFase(fixture: ComponentFixture<FasePassoComponent>, tipoFaseId: string): void {
+  fixture.componentRef.setInput('faseFixada', tipoFaseId);
   fixture.detectChanges();
 }
 
@@ -286,7 +286,7 @@ function comAsFases(
   fases: readonly FaseDoCronograma[],
 ): void {
   store.patchObjectSection('cronograma', { fases: [...fases] });
-  if (fases.length > 0) fixarAFase(fixture, fases[0].faseCanonicaId);
+  if (fases.length > 0) fixarAFase(fixture, fases[0].tipoFaseId);
   else fixture.detectChanges();
 }
 
@@ -324,7 +324,7 @@ function operacoesDoPasso(
       responderConsequenciasDeIndeferimento(controller);
     },
     selecionado: (id) => valorDoSeletor(fixture.nativeElement as HTMLElement, id),
-    abrirFase: (faseCanonicaId) => fixarAFase(fixture, faseCanonicaId),
+    abrirFase: (tipoFaseId) => fixarAFase(fixture, tipoFaseId),
   };
 }
 

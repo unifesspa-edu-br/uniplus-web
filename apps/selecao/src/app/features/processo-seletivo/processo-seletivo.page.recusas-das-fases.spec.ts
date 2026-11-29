@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { apiFailure, apiOk } from '@uniplus/shared-core/http';
-import { FasesCanonicasApi } from '@uniplus/shared-data/configuracao';
+import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { CronogramaDoProcessoApi } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -14,10 +14,10 @@ import type { PassoDoWizard } from './wizard/passo-do-wizard';
 import type { ProcessoSeletivoStore } from './wizard/processo-seletivo.store';
 import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
-import { FASES_CANONICAS, ID_RESULTADO } from './wizard/passos/cronograma/cronograma.testing';
+import { TIPOS_DE_FASE, ID_RESULTADO } from './wizard/passos/cronograma/cronograma.testing';
 import { umaFaseDoCronograma } from './wizard/shared/fase-do-cronograma.testing';
 
-const FASE_NO_CATALOGO = FASES_CANONICAS.find((fase) => fase.id === ID_RESULTADO);
+const FASE_NO_CATALOGO = TIPOS_DE_FASE.find((fase) => fase.id === ID_RESULTADO);
 const PASSO_DO_CRONOGRAMA = 4;
 const PASSO_SEGUINTE = 5;
 const RECUSA = {
@@ -44,7 +44,7 @@ async function abrirNoCronograma() {
       provideRouter([{ path: '**', children: [] }]),
       // A fase precisa estar no catálogo para a tela mostrar o que ela exige e abrir a configuração.
       {
-        provide: FasesCanonicasApi,
+        provide: TiposDeFaseApi,
         useValue: { listar: () => of(apiOk([FASE_NO_CATALOGO], 200, new HttpHeaders())) },
       },
       {
@@ -59,9 +59,7 @@ async function abrirNoCronograma() {
   const store = fixture.componentInstance.store;
   store.processoSeletivoId.set('processo-1');
   store.patchObjectSection('cronograma', {
-    fases: [
-      umaFaseDoCronograma({ faseCanonicaId: ID_RESULTADO, codigo: 'RESULTADO_FINAL', ordem: 1 }),
-    ],
+    fases: [umaFaseDoCronograma({ tipoFaseId: ID_RESULTADO, codigo: 'RESULTADO_FINAL', ordem: 1 })],
   });
   store.goTo(PASSO_DO_CRONOGRAMA);
   fixture.detectChanges();

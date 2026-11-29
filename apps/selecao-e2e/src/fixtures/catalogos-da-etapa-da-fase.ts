@@ -28,7 +28,7 @@ const TIPOS_PROCESSO = [
 ] as const;
 
 /** Habilitação: uma fase que o cadastro NÃO marca como agrupadora de etapas. */
-const FASES_CANONICAS = [
+const TIPOS_DE_FASE = [
   {
     id: '01960000-0000-7000-0000-0000000000d1',
     codigo: 'HABILITACAO',
@@ -168,7 +168,7 @@ const REGRAS_CONSOLIDACAO = [
 
 const CATALOGOS: readonly CatalogoMockado[] = [
   ['configuracao/tipos-processo', TIPOS_PROCESSO],
-  ['configuracao/fases-canonicas', FASES_CANONICAS],
+  ['configuracao/tipos-de-fase', TIPOS_DE_FASE],
   ['configuracao/precedencias-fase', []],
   ['organizacao/unidades', []],
   ['configuracao/tipos-banca', TIPOS_DE_BANCA],

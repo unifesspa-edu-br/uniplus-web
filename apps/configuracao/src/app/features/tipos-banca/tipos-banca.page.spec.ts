@@ -1,4 +1,4 @@
-import { ORIGENS_DE_DATA } from '../fases-canonicas/origens-de-data.testing';
+import { ORIGENS_DE_DATA } from '../tipos-de-fase/origens-de-data.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
@@ -7,7 +7,7 @@ import { provideRouter } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
-  FaseCanonicaDto,
+  TipoFaseDto,
   TipoBancaDto,
   TipoDeBancaCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -19,12 +19,12 @@ import { tipoDeBanca } from './tipos-banca.testing';
 
 const BASE = 'http://localhost:5000';
 const CRIAR_URL = `${BASE}/api/configuracao/admin/tipos-banca`;
-const FASES_URL = `${BASE}/api/configuracao/fases-canonicas`;
+const FASES_URL = `${BASE}/api/configuracao/tipos-de-fase`;
 const LIMITE_MAXIMO_API = 100;
 
 const bancaSeed = tipoDeBanca(TipoDeBancaCodigo.BANCA_ENTREVISTA);
 
-function faseCanonica(codigo: string, nome: string): FaseCanonicaDto {
+function tipoFase(codigo: string, nome: string): TipoFaseDto {
   return {
     id: `fase-${codigo}`,
     codigo,
@@ -93,7 +93,7 @@ describe('TiposBancaPage', () => {
   }
 
   // Abrir a edição dispara o carregamento lazy das sugestões de "Fase típica"
-  // (um GET por cursor a fases-canonicas). O `httpResource` só emite a request
+  // (um GET por cursor a tipos-de-fase). O `httpResource` só emite a request
   // após um tick.
   async function abrirEdicao(banca: TipoBancaDto): Promise<void> {
     edicao.abrirEdicao(banca);
@@ -186,7 +186,7 @@ describe('TiposBancaPage', () => {
     expect(submit.textContent?.trim()).toBe('Salvar tipo de banca');
   });
 
-  it('percorre todas as páginas de fases canônicas nas sugestões de fase típica', async () => {
+  it('percorre todas as páginas de tipos de fase nas sugestões de fase típica', async () => {
     await flushLista([bancaSeed]);
     edicao.abrirEdicao(bancaSeed);
     await propagate();
@@ -195,7 +195,7 @@ describe('TiposBancaPage', () => {
     // O teto pedido é o da API, não um número escolhido à toa: acima dele a
     // resposta é 422 e o `datalist` fica sem sugestão nenhuma.
     expect(pagina1.request.params.get('limit')).toBe(String(LIMITE_MAXIMO_API));
-    pagina1.flush([faseCanonica('INSCRICAO', 'Inscrição')], {
+    pagina1.flush([tipoFase('INSCRICAO', 'Inscrição')], {
       headers: { Link: `<${FASES_URL}?cursor=pagina-2&direction=next>; rel="next"` },
     });
     await propagate();
@@ -203,7 +203,7 @@ describe('TiposBancaPage', () => {
     const pagina2 = controller.expectOne(
       (r) => r.url === FASES_URL && r.params.get('cursor') === 'pagina-2',
     );
-    pagina2.flush([faseCanonica('HOMOLOGACAO_INSCRICOES', 'Homologação')]);
+    pagina2.flush([tipoFase('HOMOLOGACAO_INSCRICOES', 'Homologação')]);
     await propagate();
 
     expect(edicao.sugestoesFaseTipica()).toEqual(['Inscrição', 'Homologação']);

@@ -27,11 +27,11 @@ describe('FasePassoComponent', () => {
     function duasFases() {
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
-      const criar = (faseCanonicaId: string) => {
+      const criar = (tipoFaseId: string) => {
         const fixture = TestBed.createComponent(FasePassoComponent);
-        fixture.componentRef.setInput('faseFixada', faseCanonicaId);
+        fixture.componentRef.setInput('faseFixada', tipoFaseId);
         fixture.detectChanges();
         atenderCatalogos();
         fixture.detectChanges();

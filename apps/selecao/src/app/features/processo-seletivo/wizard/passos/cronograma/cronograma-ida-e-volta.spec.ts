@@ -93,7 +93,7 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
     const referencia = {
       tipo: ReferenciaTipoCodigo.DATA_ESPECIFICA,
       data: '2027-01-10',
-      faseCanonicaId: null,
+      tipoFaseId: null,
     };
     const fase = {
       ...faseDoServidor(),

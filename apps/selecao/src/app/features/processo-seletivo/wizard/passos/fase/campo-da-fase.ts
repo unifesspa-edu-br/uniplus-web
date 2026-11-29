@@ -55,7 +55,7 @@ const CAMPOS_DA_FASE: ReadonlyMap<string, CampoDaRecusaDaFase> = new Map(
  * fase, e a recusa vai ao resumo do passo.
  */
 const CAMPOS_NO_TOPO_DA_FASE: ReadonlySet<string> = new Set(
-  ['ordem', 'faseCanonicaId', 'tiposDeDecisao'].map((campo) => campo.toLowerCase()),
+  ['ordem', 'tipoFaseId', 'tiposDeDecisao'].map((campo) => campo.toLowerCase()),
 );
 
 /** Os campos de cada linha da lista de publicações que têm controle, pelo nome em minúsculas. */

@@ -11,7 +11,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   CONFIGURACAO_BASE_PATH,
   VOCABULARIO_DE_TIPOS_DO_DADO,
-  FaseCanonicaDto,
+  TipoFaseDto,
   fatoComOperadores,
   FatoCandidatoComOperadores,
   FatoDoCatalogoDto,
@@ -45,7 +45,7 @@ function comConsequencia(motivo: string, consequencia: string): string {
 
 interface Pedido {
   readonly caminho: string;
-  readonly recurso: 'fase-canonica' | 'fato-candidato';
+  readonly recurso: 'tipo-fase' | 'fato-candidato';
   readonly params?: HttpParams;
 }
 
@@ -123,17 +123,17 @@ const CONSEQUENCIA_DAS_FASES =
   'Sem a lista de fases não é possível dizer a partir de quando o fato é conhecido.';
 
 /**
- * As fases canônicas, de onde sai o ponto em que o fato passa a ser conhecido. O foco vai a
+ * Os tipos de fase, de onde sai o ponto em que o fato passa a ser conhecido. O foco vai a
  * `destino` quando a nova tentativa dá certo.
  */
-export function lerFasesCanonicas(
+export function lerTiposDeFase(
   ativo: () => boolean,
   destino: AvisoDaLeitura['destino'],
-): LeituraDeApoio<FaseCanonicaDto> {
+): LeituraDeApoio<TipoFaseDto> {
   return lerApoio(
     {
-      caminho: '/api/configuracao/fases-canonicas',
-      recurso: 'fase-canonica',
+      caminho: '/api/configuracao/tipos-de-fase',
+      recurso: 'tipo-fase',
       params: new HttpParams().set('limit', '100'),
     },
     ativo,

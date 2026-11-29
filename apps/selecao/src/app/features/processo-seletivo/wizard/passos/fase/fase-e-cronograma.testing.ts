@@ -57,7 +57,7 @@ export const ID_ETAPA_GRAVADA = '01960000-0000-7000-0000-0000000000ee';
 export const ID_BANCA_HETERO = '01960000-0000-7000-0000-0000000000b1';
 export const ID_CATEGORIA_RACA = '01960000-0000-7000-0000-0000000000d1';
 
-export const FASES_CANONICAS = [
+export const TIPOS_DE_FASE = [
   {
     id: ID_AVALIACAO,
     codigo: 'AVALIACAO',
@@ -194,13 +194,13 @@ const FASE_DO_CERTAME = {
 };
 
 const faseDoCertame = (
-  faseCanonicaId: string,
+  tipoFaseId: string,
   codigo: string,
   ordem: number,
   [inicio, fim]: readonly [string, string],
 ) => ({
   ...FASE_DO_CERTAME,
-  faseCanonicaId,
+  tipoFaseId,
   codigo,
   ordem,
   inicio: `${inicio}T08:00:00-03:00`,
@@ -254,7 +254,7 @@ function atenderCatalogos(controller: HttpTestingController): void {
   for (const requisicao of controller.match(() => true)) {
     const { url } = requisicao.request;
     if (url.includes('fatos-candidato')) requisicao.flush([]);
-    else if (url.includes('fases-canonicas')) requisicao.flush(FASES_CANONICAS);
+    else if (url.includes('tipos-de-fase')) requisicao.flush(TIPOS_DE_FASE);
     else if (url.includes('tipos-etapa')) requisicao.flush(TIPOS_ETAPA);
     else if (url.includes('tipos-banca')) requisicao.flush(BANCAS);
     else if (url.includes('categorias-documento')) requisicao.flush(CATEGORIAS);
@@ -291,8 +291,8 @@ export class ContextoDoCertame {
   };
 
   /** Abre a fase indicada na superfície, como o Cronograma a embute. */
-  readonly abrirFase = (faseCanonicaId: string): void => {
-    this.fixtureSuperficie.componentRef.setInput('faseFixada', faseCanonicaId);
+  readonly abrirFase = (tipoFaseId: string): void => {
+    this.fixtureSuperficie.componentRef.setInput('faseFixada', tipoFaseId);
     this.detectar();
   };
 
@@ -305,7 +305,7 @@ export class ContextoDoCertame {
 
   /** As fases do corpo, na ordem em que ele as declara. */
   readonly fasesDe = (corpo: unknown): string[] =>
-    (corpo as { faseCanonicaId: string }[]).map((fase) => fase.faseCanonicaId);
+    (corpo as { tipoFaseId: string }[]).map((fase) => fase.tipoFaseId);
 
   readonly comCertame = (): void => {
     this.store.patchObjectSection('cronograma', {

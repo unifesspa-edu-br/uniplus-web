@@ -34,7 +34,7 @@ async function abrirEdicaoDeUmaFase(pagina: Page): Promise<void> {
   const fases = await chamarApi<{ codigo: string }[]>(
     PERSONA_DA_CONFIGURACAO,
     'GET',
-    '/api/configuracao/fases-canonicas?limit=1',
+    '/api/configuracao/tipos-de-fase?limit=1',
   );
   expect(fases.status, 'Leitura dos tipos de fase').toBe(200);
   const [fase] = fases.corpo;
@@ -112,13 +112,13 @@ export const TELAS_COM_VOCABULARIO: readonly TelaComVocabulario[] = [
   },
   {
     nome: 'Tipo de fase',
-    rota: '/fases-canonicas',
+    rota: '/tipos-de-fase',
     abrirFormulario: abrirEdicaoDeUmaFase,
     campos: [
       {
         vocabulario: 'origens-data-fase',
         localizar: (p) =>
-          p.locator('#cfg-fase-canonica-form').getByRole('combobox', { name: /^Origem da data/ }),
+          p.locator('#cfg-tipo-fase-form').getByRole('combobox', { name: /^Origem da data/ }),
       },
     ],
   },

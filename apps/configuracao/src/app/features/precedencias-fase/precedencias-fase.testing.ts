@@ -1,4 +1,4 @@
-import { ORIGENS_DE_DATA } from '../fases-canonicas/origens-de-data.testing';
+import { ORIGENS_DE_DATA } from '../tipos-de-fase/origens-de-data.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -12,20 +12,20 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   CONFIGURACAO_BASE_PATH,
-  FaseCanonicaDto,
-  FaseCanonicaVocabularioDto,
+  TipoFaseDto,
+  TipoFaseVocabularioDto,
   PrecedenciaFaseDto,
 } from '@uniplus/shared-data/configuracao';
 import { MockInstance, expect, vi } from 'vitest';
 import { EdicaoDasPrecedencias } from './edicao-das-precedencias';
-import { FasesDoGrafoStore } from './fases-do-grafo.store';
+import { FasesDasPrecedenciasStore } from './fases-das-precedencias.store';
 import { PrecedenciasFasePage } from './precedencias-fase.page';
 import { PrecedenciasFaseStore } from './precedencias-fase.store';
 
 const BASE = 'http://localhost:5000';
 export const LISTA = `${BASE}/api/configuracao/precedencias-fase`;
-export const FASES = `${BASE}/api/configuracao/fases-canonicas`;
-export const CATALOGO = `${BASE}/api/configuracao/vocabularios/fases-canonicas`;
+export const FASES = `${BASE}/api/configuracao/tipos-de-fase`;
+export const CATALOGO = `${BASE}/api/configuracao/vocabularios/tipos-de-fase`;
 export const ESCRITA = `${BASE}/api/configuracao/admin/precedencias-fase`;
 export const TITULO_DA_LISTA = '#cfg-precedencias-fase-list-title';
 
@@ -45,7 +45,7 @@ export const avaliacaoClassificacao: PrecedenciaFaseDto = {
 };
 
 /** O catálogo da API, na ordem dela: as fases que os testes escolhem nos campos do formulário. */
-export const CATALOGO_PADRAO: readonly FaseCanonicaVocabularioDto[] = [
+export const CATALOGO_PADRAO: readonly TipoFaseVocabularioDto[] = [
   { codigo: 'INSCRICAO', nome: 'Inscrição' },
   { codigo: 'HOMOLOGACAO_INSCRICOES', nome: 'Homologação' },
   { codigo: 'AVALIACAO', nome: 'Avaliação' },
@@ -57,12 +57,12 @@ export const CATALOGO_PADRAO: readonly FaseCanonicaVocabularioDto[] = [
 export type RespostaDaLeitura<T> = readonly T[] | 'falha' | 'pendente';
 
 export interface LeiturasDaPagina {
-  readonly catalogo?: RespostaDaLeitura<FaseCanonicaVocabularioDto>;
-  readonly cadastro?: RespostaDaLeitura<FaseCanonicaDto>;
+  readonly catalogo?: RespostaDaLeitura<TipoFaseVocabularioDto>;
+  readonly cadastro?: RespostaDaLeitura<TipoFaseDto>;
   readonly linkDoCadastro?: string;
 }
 
-const FASE_CANONICA_PADRAO: Omit<FaseCanonicaDto, 'id' | 'codigo' | 'nome'> = {
+const TIPO_FASE_PADRAO: Omit<TipoFaseDto, 'id' | 'codigo' | 'nome'> = {
   descricao: null,
   unidadeSugerida: null,
   agrupaEtapas: false,
@@ -76,8 +76,8 @@ const FASE_CANONICA_PADRAO: Omit<FaseCanonicaDto, 'id' | 'codigo' | 'nome'> = {
   criadoEm: '2026-06-10T12:00:00Z',
 };
 
-export function faseCanonica(codigo: string, nome: string): FaseCanonicaDto {
-  return { ...FASE_CANONICA_PADRAO, id: `fase-${codigo}`, codigo, nome };
+export function tipoFase(codigo: string, nome: string): TipoFaseDto {
+  return { ...TIPO_FASE_PADRAO, id: `fase-${codigo}`, codigo, nome };
 }
 
 /** Um 409 de conflito de estado, recusa 4xx que chega à tela (o 403 vai à página de acesso negado). */
@@ -85,7 +85,7 @@ export const CONFLITO = {
   code: 'uniplus.configuracao.conflito',
   title: 'A aresta mudou desde a leitura.',
 } as const;
-/** O 404 de aresta que outra pessoa removeu depois da leitura. */
+/** O 404 de precedência que outra pessoa removeu depois da leitura. */
 export const NAO_ENCONTRADA = {
   code: 'uniplus.configuracao.precedencia_fase.nao_encontrada',
   title: 'Aresta de precedência não encontrada',
@@ -110,7 +110,8 @@ export const recusaDeCampo = (
 ) => problema(422, { code, title: message, errors: [{ field, code, message }] });
 
 export const sucesso = () => [null, { status: 204, statusText: 'No Content' }] as const;
-export const criado = () => ['nova-aresta-id', { status: 201, statusText: 'Created' }] as const;
+export const criado = () =>
+  ['nova-precedencia-id', { status: 201, statusText: 'Created' }] as const;
 
 function configurarModuloDaPagina(): void {
   TestBed.configureTestingModule({
@@ -130,7 +131,7 @@ export class PaginaDePrecedencias {
   readonly http: HttpTestingController;
   readonly edicao: EdicaoDasPrecedencias;
   readonly store: PrecedenciasFaseStore;
-  readonly fasesDoGrafo: FasesDoGrafoStore;
+  readonly fasesDoPrecedencias: FasesDasPrecedenciasStore;
   readonly sucessos: MockInstance<NotificationService['success']>;
   readonly erros: MockInstance<NotificationService['errorFromProblem']>;
   private readonly app = TestBed.inject(ApplicationRef);
@@ -143,7 +144,7 @@ export class PaginaDePrecedencias {
     const injetor = this.fixture.debugElement.injector;
     this.edicao = injetor.get(EdicaoDasPrecedencias);
     this.store = injetor.get(PrecedenciasFaseStore);
-    this.fasesDoGrafo = injetor.get(FasesDoGrafoStore);
+    this.fasesDoPrecedencias = injetor.get(FasesDasPrecedenciasStore);
     const notificacoes = TestBed.inject(NotificationService);
     this.sucessos = vi.spyOn(notificacoes, 'success');
     this.erros = vi.spyOn(notificacoes, 'errorFromProblem');
@@ -169,12 +170,12 @@ export class PaginaDePrecedencias {
     else pedido.flush(resposta, link ? { headers: { Link: link } } : {});
   }
 
-  async responderCatalogo(corpo: readonly FaseCanonicaVocabularioDto[]): Promise<void> {
+  async responderCatalogo(corpo: readonly TipoFaseVocabularioDto[]): Promise<void> {
     this.pedidoDoCatalogo.flush(corpo);
     await this.propagar();
   }
 
-  async responderCadastro(corpo: readonly FaseCanonicaDto[]): Promise<void> {
+  async responderCadastro(corpo: readonly TipoFaseDto[]): Promise<void> {
     this.pedidoDoCadastro.flush(corpo);
     await this.propagar();
   }
@@ -215,15 +216,15 @@ export class PaginaDePrecedencias {
   statusDaPagina = (): string =>
     this.elemento(':scope > span.sr-only[role="status"]').textContent ?? '';
 
-  editar(aresta: PrecedenciaFaseDto = inscricaoHomologacao): HTMLButtonElement {
-    return this.pelaEtiqueta(`Editar ${nomeDoPar(aresta)}`);
+  editar(precedencia: PrecedenciaFaseDto = inscricaoHomologacao): HTMLButtonElement {
+    return this.pelaEtiqueta(`Editar ${nomeDoPar(precedencia)}`);
   }
 
-  remover(aresta: PrecedenciaFaseDto = inscricaoHomologacao): HTMLButtonElement {
-    return this.pelaEtiqueta(`Remover ${nomeDoPar(aresta)}`);
+  remover(precedencia: PrecedenciaFaseDto = inscricaoHomologacao): HTMLButtonElement {
+    return this.pelaEtiqueta(`Remover ${nomeDoPar(precedencia)}`);
   }
 
-  /** Clica de verdade em "Nova aresta" e escolhe um par válido. */
+  /** Clica de verdade em "Nova precedência" e escolhe um par válido. */
   async abrirCadastro(antecessora = 'AVALIACAO', sucessora = 'CLASSIFICACAO'): Promise<void> {
     this.novo().focus();
     this.novo().click();
@@ -232,8 +233,8 @@ export class PaginaDePrecedencias {
     this.selecionar('sucessoraCodigo', sucessora);
   }
 
-  async abrirEdicao(aresta: PrecedenciaFaseDto = inscricaoHomologacao): Promise<void> {
-    await this.clicarComFoco(this.editar(aresta));
+  async abrirEdicao(precedencia: PrecedenciaFaseDto = inscricaoHomologacao): Promise<void> {
+    await this.clicarComFoco(this.editar(precedencia));
   }
 
   /** Envia o formulário aberto, com o foco no botão de salvar, e devolve a requisição de escrita. */
@@ -242,11 +243,13 @@ export class PaginaDePrecedencias {
     return this.http.expectOne(url);
   }
 
-  async confirmarRemocao(aresta: PrecedenciaFaseDto = inscricaoHomologacao): Promise<TestRequest> {
-    await this.clicarComFoco(this.remover(aresta));
+  async confirmarRemocao(
+    precedencia: PrecedenciaFaseDto = inscricaoHomologacao,
+  ): Promise<TestRequest> {
+    await this.clicarComFoco(this.remover(precedencia));
     this.confirmar().click();
     await this.propagar();
-    return this.http.expectOne(`${ESCRITA}/${aresta.id}`);
+    return this.http.expectOne(`${ESCRITA}/${precedencia.id}`);
   }
 
   private pelaEtiqueta(nome: string): HTMLButtonElement {

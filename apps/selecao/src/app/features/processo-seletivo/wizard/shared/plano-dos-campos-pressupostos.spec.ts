@@ -18,7 +18,7 @@ const formulario = formularioDoServidor({
 function plano(citados: string[], comFormulario = true, comFase = true, outras: string[] = []) {
   const servidor = dtoComCronograma({
     formularios: comFormulario ? [formulario] : [],
-    cronogramaFases: comFase ? [{ id: 'fase-1', faseCanonica: { coletaInscricao: true } }] : [],
+    cronogramaFases: comFase ? [{ id: 'fase-1', tipoFase: { coletaInscricao: true } }] : [],
   });
   return new PlanoDosCamposPressupostos(servidor, {
     citados: new Set(citados),

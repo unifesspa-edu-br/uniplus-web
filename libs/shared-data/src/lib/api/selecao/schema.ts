@@ -928,7 +928,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{id}/fases/{faseCanonicaOrigemId}/motivos-de-decisao/{motivoDeDecisaoId}": {
+    readonly "/api/selecao/processos-seletivos/{id}/fases/{tipoFaseOrigemId}/motivos-de-decisao/{motivoDeDecisaoId}": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -3813,7 +3813,7 @@ export interface components {
         };
         /**
          * Fase do cronograma
-         * @description Uma fase do processo. A chave local e a fase canônica são obrigatórias: as datas, a unidade e o resto podem faltar num rascunho.
+         * @description Uma fase do processo. A chave local e o tipo de fase são obrigatórios: as datas, a unidade e o resto podem faltar num rascunho.
          */
         readonly DocumentoDaConfiguracaoCronogramaFase: {
             /**
@@ -3828,8 +3828,8 @@ export interface components {
              */
             readonly chave: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
-             * Fase canônica
-             * @description Código da fase no catálogo de fases canônicas, por exemplo INSCRICAO ou RESULTADO_FINAL.
+             * Tipo de fase
+             * @description Código do tipo de fase no catálogo de tipos de fase, por exemplo INSCRICAO ou RESULTADO_FINAL.
              */
             readonly tipoFaseCodigo: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
             /**
@@ -5914,16 +5914,6 @@ export interface components {
             readonly validade: null | components["schemas"]["ValidadeDoDocumentoCertameDto"];
             readonly modelo: null | components["schemas"]["ModeloDocumentalCertameDto"];
         };
-        readonly FaseCanonicaCongeladaDto: {
-            /** Format: uuid */
-            readonly origemId: string;
-            readonly origemData: components["schemas"]["OrigemDataFase"];
-            readonly agrupaEtapas: boolean;
-            readonly permitePedidoDeReenvio: boolean;
-            readonly coletaInscricao: boolean;
-            readonly coletaSolicitacaoIsencao: boolean;
-            readonly organizadaEmChamadas: boolean;
-        };
         readonly FaseComProdutosPrevistosDto: {
             /** Format: uuid */
             readonly id: string;
@@ -5950,7 +5940,7 @@ export interface components {
             readonly id: string;
             readonly chave: string;
             readonly codigo: string;
-            readonly faseCanonica: components["schemas"]["FaseCanonicaCongeladaDto"];
+            readonly tipoFase: components["schemas"]["TipoFaseCongeladaDto"];
             readonly cronograma: components["schemas"]["CronogramaDaFaseDto"];
             readonly publicacoes: components["schemas"]["PublicacoesDaFaseDto"];
             readonly bancasRequeridas: readonly components["schemas"]["BancaRequeridaDto"][];
@@ -5966,7 +5956,7 @@ export interface components {
              * Format: uuid
              * @description Identificador da fase no cadastro de fases da Configuração. O sistema copia os dados vigentes da fase, e o cliente não os declara.
              */
-            readonly faseCanonicaId: string;
+            readonly tipoFaseId: string;
             /** @description Tudo o que a fase publica, com o papel de cada publicação. */
             readonly produtos: readonly components["schemas"]["ProdutoDaFaseInput"][];
             /** @description As bancas que a fase exige. */
@@ -6700,7 +6690,7 @@ export interface components {
         };
         readonly LugarDoMotivoDto: {
             /** Format: uuid */
-            readonly faseCanonicaOrigemId: null | string;
+            readonly tipoFaseOrigemId: null | string;
             /** Format: uuid */
             readonly etapaId: null | string;
         };
@@ -7761,14 +7751,14 @@ export interface components {
             /** Format: date */
             readonly data: null | string;
             /** Format: uuid */
-            readonly faseCanonicaId: null | string;
+            readonly tipoFaseId: null | string;
         };
         readonly ReferenciaTemporalDaFaseInput: {
             readonly tipo: null | string;
             /** Format: date */
             readonly data: null | string;
             /** Format: uuid */
-            readonly faseCanonicaId: null | string;
+            readonly tipoFaseId: null | string;
         };
         readonly ReferenciaTemporalFatosDto: {
             readonly tipo: components["schemas"]["ReferenciaTipo"];
@@ -8406,6 +8396,16 @@ export interface components {
             readonly nome: string;
             readonly notaDeOrigemNoEnem: boolean;
             readonly exigeCorrecaoIndependente: boolean;
+        };
+        readonly TipoFaseCongeladaDto: {
+            /** Format: uuid */
+            readonly origemId: string;
+            readonly origemData: components["schemas"]["OrigemDataFase"];
+            readonly agrupaEtapas: boolean;
+            readonly permitePedidoDeReenvio: boolean;
+            readonly coletaInscricao: boolean;
+            readonly coletaSolicitacaoIsencao: boolean;
+            readonly organizadaEmChamadas: boolean;
         };
         readonly TipoMotivoDeDecisao: {
             readonly codigo: components["schemas"]["TipoMotivoDeDecisaoCodigo"];
@@ -13995,7 +13995,7 @@ export interface operations {
             };
             readonly path: {
                 readonly id: string;
-                readonly faseCanonicaOrigemId: string;
+                readonly tipoFaseOrigemId: string;
                 readonly motivoDeDecisaoId: string;
             };
             readonly cookie?: never;
@@ -14081,7 +14081,7 @@ export interface operations {
             };
             readonly path: {
                 readonly id: string;
-                readonly faseCanonicaOrigemId: string;
+                readonly tipoFaseOrigemId: string;
                 readonly motivoDeDecisaoId: string;
             };
             readonly cookie?: never;

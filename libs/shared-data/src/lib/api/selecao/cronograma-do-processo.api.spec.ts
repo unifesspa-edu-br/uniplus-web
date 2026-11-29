@@ -24,7 +24,7 @@ const FASES_COM_PERIODO: readonly FaseCronogramaInput[] = [
   {
     ordem: 1,
     noMesmoMomentoDaAnterior: false,
-    faseCanonicaId: '01960000-0000-7000-0000-0000000006a1',
+    tipoFaseId: '01960000-0000-7000-0000-0000000006a1',
     inicio: '2026-03-01T08:00:00-03:00',
     fim: '2026-03-20T23:59:59-03:00',
     produtos: [],
@@ -34,7 +34,7 @@ const FASES_COM_PERIODO: readonly FaseCronogramaInput[] = [
   {
     ordem: 2,
     noMesmoMomentoDaAnterior: false,
-    faseCanonicaId: '01960000-0000-7000-0000-0000000006a2',
+    tipoFaseId: '01960000-0000-7000-0000-0000000006a2',
     inicio: '2026-03-25T08:00:00-03:00',
     fim: '2026-03-25T23:59:59-03:00',
     produtos: [
@@ -67,7 +67,7 @@ const FASES_SEM_PERIODO: readonly FaseCronogramaInput[] = [
   {
     ordem: 1,
     noMesmoMomentoDaAnterior: false,
-    faseCanonicaId: '01960000-0000-7000-0000-0000000006a3',
+    tipoFaseId: '01960000-0000-7000-0000-0000000006a3',
     inicio: null,
     fim: null,
     produtos: [],

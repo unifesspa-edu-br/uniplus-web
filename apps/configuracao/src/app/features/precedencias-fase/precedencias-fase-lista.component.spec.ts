@@ -4,7 +4,7 @@ import { PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PrecedenciasFaseListaComponent } from './precedencias-fase-lista.component';
 
-const aresta: PrecedenciaFaseDto = {
+const precedencia: PrecedenciaFaseDto = {
   id: 'a1',
   antecessoraCodigo: 'INSCRICAO',
   sucessoraCodigo: 'HOMOLOGACAO_INSCRICOES',
@@ -24,11 +24,11 @@ describe('PrecedenciasFaseListaComponent', () => {
   });
 
   function montar(
-    arestas: readonly PrecedenciaFaseDto[],
+    precedencias: readonly PrecedenciaFaseDto[],
     entradas: Record<string, unknown> = {},
   ): void {
     const padrao: Record<string, unknown> = {
-      arestas,
+      precedencias,
       nomesDasFases: new Map([['INSCRICAO', 'Inscrição']]),
       carregando: false,
       gravando: false,
@@ -66,7 +66,7 @@ describe('PrecedenciasFaseListaComponent', () => {
   };
 
   it('mostra o par com o nome da fase, quando conhecido, e a sobreposição', () => {
-    montar([aresta]);
+    montar([precedencia]);
     const antecessora = raiz().querySelector('td[data-label="Fase antecessora"]');
     expect(antecessora?.textContent).toContain('INSCRICAO');
     expect(antecessora?.textContent).toContain('Inscrição');
@@ -79,7 +79,7 @@ describe('PrecedenciasFaseListaComponent', () => {
   });
 
   it('com a remoção em curso, todo botão fica indisponível, a busca sai e o título anuncia', () => {
-    montar([aresta], { removendo: true, gravando: true });
+    montar([precedencia], { removendo: true, gravando: true });
 
     expect(botoes().length).toBeGreaterThanOrEqual(5);
     expect(botoes().filter((b) => !indisponivel(b))).toEqual([]);
@@ -87,25 +87,25 @@ describe('PrecedenciasFaseListaComponent', () => {
     expect(raiz().textContent).toContain('Removendo');
   });
 
-  it('no estado vazio, com a remoção em curso, "Limpar busca" e "Nova aresta" ficam indisponíveis', () => {
+  it('no estado vazio, com a remoção em curso, "Limpar busca" e "Nova precedência" ficam indisponíveis', () => {
     montar([], { removendo: true, gravando: true, temFiltro: true });
     const limpar = botoes().find((b) => b.textContent?.includes('Limpar busca'));
     expect(limpar?.matches(':disabled')).toBe(true);
 
     atualizar('temFiltro', false);
     expect(botoes().filter((b) => !indisponivel(b))).toEqual([]);
-    expect(raiz().textContent).toContain('Nenhuma aresta de precedência cadastrada');
+    expect(raiz().textContent).toContain('Nenhuma precedência cadastrada');
   });
 
   it('mantém a busca editável durante a carga e só a retira durante a gravação', () => {
-    montar([aresta], { carregando: true });
+    montar([precedencia], { carregando: true });
     expect(raiz().querySelector('ui-filter-bar')?.hasAttribute('inert')).toBe(false);
     atualizar('gravando', true);
     expect(raiz().querySelector('ui-filter-bar')?.hasAttribute('inert')).toBe(true);
   });
 
   it('desabilita as ações no DOM e recusa acionamentos durante a carga', () => {
-    montar([aresta], { carregando: true });
+    montar([precedencia], { carregando: true });
     const editadas: PrecedenciaFaseDto[] = [];
     const removidas: PrecedenciaFaseDto[] = [];
     let cadastros = 0;
@@ -125,13 +125,13 @@ describe('PrecedenciasFaseListaComponent', () => {
     editar().click();
     remover().click();
     novo()?.click();
-    expect(editadas).toEqual([aresta]);
-    expect(removidas).toEqual([aresta]);
+    expect(editadas).toEqual([precedencia]);
+    expect(removidas).toEqual([precedencia]);
     expect(cadastros).toBe(1);
   });
 
   it('o novo cadastro continua focável enquanto indisponível, para o foco não se perder', () => {
-    montar([aresta], { gravando: true });
+    montar([precedencia], { gravando: true });
     document.body.appendChild(raiz());
     novo()?.focus();
     expect(document.activeElement).toBe(novo());
@@ -139,7 +139,7 @@ describe('PrecedenciasFaseListaComponent', () => {
   });
 
   it('rotula só a linha da escrita em curso', () => {
-    montar([aresta], { gravando: true, andamento: { id: 'a1', rotulo: 'Removendo...' } });
+    montar([precedencia], { gravando: true, andamento: { id: 'a1', rotulo: 'Removendo...' } });
     const celula = (): string | null | undefined =>
       raiz().querySelector('td[data-label="Fase antecessora"]')?.textContent;
     expect(celula()).toContain('Removendo...');
@@ -148,14 +148,14 @@ describe('PrecedenciasFaseListaComponent', () => {
   });
 
   it('marca o título da lista como destino de foco programático', () => {
-    montar([aresta]);
+    montar([precedencia]);
     expect(
       raiz().querySelector('#cfg-precedencias-fase-list-title')?.getAttribute('tabindex'),
     ).toBe('-1');
   });
 
   it('oferece a paginação só quando há outra página', () => {
-    montar([aresta], { temAnterior: false, temProximo: false });
+    montar([precedencia], { temAnterior: false, temProximo: false });
     expect(raiz().querySelector('ui-pager')).toBeNull();
     atualizar('temProximo', true);
     expect(raiz().querySelector('ui-pager')).not.toBeNull();
@@ -176,7 +176,7 @@ describe('PrecedenciasFaseListaComponent', () => {
     afterEach(() => raiz().remove());
 
     it('devolve o foco ao botão de edição que iniciou a escrita', async () => {
-      montar([aresta]);
+      montar([precedencia]);
       acionar(editar());
       expect(document.activeElement).toBe(document.body);
       await concluirEscrita();
@@ -184,24 +184,24 @@ describe('PrecedenciasFaseListaComponent', () => {
     });
 
     it('devolve o foco ao botão de remover, pelo mesmo nome do template', async () => {
-      montar([aresta]);
+      montar([precedencia]);
       acionar(remover());
       await concluirEscrita();
       expect(document.activeElement).toBe(remover());
     });
 
     it('devolve o foco ao botão de cadastro quando a escrita partiu dele', async () => {
-      montar([aresta]);
+      montar([precedencia]);
       acionar(novo() as HTMLButtonElement);
       await concluirEscrita();
       expect(document.activeElement).toBe(novo());
     });
 
     it('leva o foco ao título quando a linha do acionador não existe mais', async () => {
-      montar([aresta]);
+      montar([precedencia]);
       acionar(remover());
       atualizar('gravando', true);
-      atualizar('arestas', []);
+      atualizar('precedencias', []);
       atualizar('gravando', false);
       await fixture.whenStable();
       expect(document.activeElement).toBe(
@@ -210,7 +210,7 @@ describe('PrecedenciasFaseListaComponent', () => {
     });
 
     it('não toma o foco de quem já o levou a outro controle', async () => {
-      montar([aresta]);
+      montar([precedencia]);
       acionar(editar());
       const outro = document.createElement('button');
       document.body.appendChild(outro);
@@ -221,7 +221,7 @@ describe('PrecedenciasFaseListaComponent', () => {
     });
 
     it('não move o foco numa carga sem escrita', async () => {
-      montar([aresta]);
+      montar([precedencia]);
       acionar(editar());
       atualizar('carregando', true);
       atualizar('carregando', false);

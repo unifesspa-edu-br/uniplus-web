@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { CatalogoDeFases } from './catalogos/catalogo-de-fases.service';
 import { CatalogoDeUnidadesDoCadastro } from './catalogos/catalogo-de-unidades-do-cadastro.service';
-import { ID_INSCRICAO, ID_AVALIACAO, ID_RESULTADO, FASES_CANONICAS } from './cronograma.testing';
+import { ID_INSCRICAO, ID_AVALIACAO, ID_RESULTADO, TIPOS_DE_FASE } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import { AjudantesDeUnidades, ID_CEPS, ID_CGA, ROTA_UNIDADES } from './cronograma-unidades.testing';
 
@@ -121,13 +121,13 @@ describe('CronogramaPassoComponent: unidade inicial da fase', () => {
       });
 
       function sugerindo(unidadeSugerida: { origemId: string } | null): void {
-        const doCatalogo = FASES_CANONICAS.map((fase) =>
+        const doCatalogo = TIPOS_DE_FASE.map((fase) =>
           fase.id === ID_AVALIACAO ? { ...fase, unidadeSugerida } : fase,
         );
         TestBed.inject(CatalogoDeFases).fases.set(doCatalogo as never);
       }
 
-      it('é a unidade que a fase canônica sugere, quando ela está entre as do cadastro', () => {
+      it('é a unidade que o tipo de fase sugere, quando ela está entre as do cadastro', () => {
         store.patchObjectSection('identificacao', { unidadeAdministradoraId: ID_CEPS });
         comUnidadesNoCadastro();
         sugerindo({ origemId: ID_CGA });
@@ -147,7 +147,7 @@ describe('CronogramaPassoComponent: unidade inicial da fase', () => {
         expect(cronograma.fases.at(0).controls.unidadeResponsavelId.value).toBe(ID_CEPS);
       });
 
-      it('é a administradora quando a fase canônica não sugere unidade', () => {
+      it('é a administradora quando o tipo de fase não sugere unidade', () => {
         store.patchObjectSection('identificacao', { unidadeAdministradoraId: ID_CEPS });
         comUnidadesNoCadastro();
         sugerindo(null);

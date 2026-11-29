@@ -20,7 +20,7 @@ import {
 
 /** Vendor codes dos DomainErrors de PrecedenciaFase (uniplus-api, todos 422, exceto a ausência, 404). */
 export const ERRO_SELF_LOOP = 'uniplus.configuracao.precedencia_fase.self_loop';
-export const ERRO_ARESTA_DUPLICADA = 'uniplus.configuracao.precedencia_fase.aresta_duplicada';
+export const ERRO_PRECEDENCIA_DUPLICADA = 'uniplus.configuracao.precedencia_fase.aresta_duplicada';
 export const ERRO_ANTECESSORA_FORA_CANONICO =
   'uniplus.configuracao.precedencia_fase.antecessora_fora_do_conjunto_canonico';
 export const ERRO_SUCESSORA_FORA_CANONICO =
@@ -46,7 +46,7 @@ const CAMPOS: ReadonlySet<string> = new Set<keyof PrecedenciaForm>([
 /**
  * Erros de um código isolado, que o servidor recusa e a tela mostra no campo correspondente. Os
  * que dependem do par têm tratamento próprio (`CODIGOS_ERRO_DO_PAR`), e `ciclo_detectado` fica
- * de fora dos dois: a aresta que fecha um ciclo é inválida pelo grafo inteiro, não por um campo, e
+ * de fora dos dois: a precedência que fecha um ciclo é inválida pelo conjunto inteiro, não por um campo, e
  * aparece no alerta do formulário.
  */
 export const CAMPO_DO_CODIGO_ISOLADO: ReadonlyMap<string, keyof PrecedenciaForm> = new Map([
@@ -60,7 +60,7 @@ export const CAMPO_DO_CODIGO_ISOLADO: ReadonlyMap<string, keyof PrecedenciaForm>
  */
 export const CODIGOS_ERRO_DO_PAR: ReadonlySet<string> = new Set([
   ERRO_SELF_LOOP,
-  ERRO_ARESTA_DUPLICADA,
+  ERRO_PRECEDENCIA_DUPLICADA,
 ]);
 
 /** Antecessora igual à sucessora: o servidor recusa com 422, e a tela barra antes. */
@@ -85,11 +85,11 @@ export function valoresEmBrancoDaPrecedencia(): ValoresDaPrecedencia {
   return { antecessoraCodigo: '', sucessoraCodigo: '', permiteSobreposicao: false };
 }
 
-export function valoresDaPrecedencia(aresta: PrecedenciaFaseDto): ValoresDaPrecedencia {
+export function valoresDaPrecedencia(precedencia: PrecedenciaFaseDto): ValoresDaPrecedencia {
   return {
-    antecessoraCodigo: aresta.antecessoraCodigo,
-    sucessoraCodigo: aresta.sucessoraCodigo,
-    permiteSobreposicao: aresta.permiteSobreposicao,
+    antecessoraCodigo: precedencia.antecessoraCodigo,
+    sucessoraCodigo: precedencia.sucessoraCodigo,
+    permiteSobreposicao: precedencia.permiteSobreposicao,
   };
 }
 

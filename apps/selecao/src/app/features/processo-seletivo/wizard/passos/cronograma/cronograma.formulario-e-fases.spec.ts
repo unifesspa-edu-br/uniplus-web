@@ -99,7 +99,7 @@ describe('CronogramaPassoComponent: formulário e fases', () => {
     comUmaEtapa();
 
     expect(cronograma.fases.length).toBe(2);
-    expect(cronograma.fases.at(0).controls.faseCanonicaId.value).toBe(ID_INSCRICAO);
+    expect(cronograma.fases.at(0).controls.tipoFaseId.value).toBe(ID_INSCRICAO);
     expect(cronograma.fases.at(0).controls.inicio.value).toBe('2026-03-01T08:00');
     expect(cronograma.etapas.length).toBe(1);
     expect(cronograma.etapas.at(0).controls.nome.value).toBe('Prova objetiva');
@@ -183,7 +183,7 @@ describe('CronogramaPassoComponent: formulário e fases', () => {
 
   /**
    * O que a fase congelou vale sobre o catálogo, não o contrário. Editar a fase
-   * canônica depois que um processo a congelou não pode mudar o que aquele
+   * de fase depois que um processo o congelou não pode mudar o que aquele
    * processo exige — ligar `agrupaEtapas` faria a conferência cobrar etapas de
    * um edital que nunca as teve.
    */
@@ -214,7 +214,7 @@ describe('CronogramaPassoComponent: formulário e fases', () => {
     );
   });
 
-  it('oferece cada fase canônica uma vez só', () => {
+  it('oferece cada tipo de fase uma vez só', () => {
     comFases(ID_INSCRICAO);
 
     const disponiveis = cronograma.fasesDisponiveis().map((fase) => fase.id);

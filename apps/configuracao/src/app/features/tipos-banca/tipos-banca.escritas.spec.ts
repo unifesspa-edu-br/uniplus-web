@@ -17,7 +17,7 @@ import { tipoDeBanca } from './tipos-banca.testing';
 
 const BASE = 'http://localhost:5000';
 const CRIAR_URL = `${BASE}/api/configuracao/admin/tipos-banca`;
-const FASES_URL = `${BASE}/api/configuracao/fases-canonicas`;
+const FASES_URL = `${BASE}/api/configuracao/tipos-de-fase`;
 
 const bancaSeed = tipoDeBanca(TipoDeBancaCodigo.BANCA_ENTREVISTA);
 
@@ -71,7 +71,7 @@ describe('TiposBancaPage — escritas', () => {
   }
 
   // Abrir a edição dispara o carregamento lazy das sugestões de "Fase típica"
-  // (um GET por cursor a fases-canonicas). O `httpResource` só emite a request
+  // (um GET por cursor a tipos-de-fase). O `httpResource` só emite a request
   // após um tick.
   async function abrirEdicao(banca: TipoBancaDto): Promise<void> {
     edicao.abrirEdicao(banca);

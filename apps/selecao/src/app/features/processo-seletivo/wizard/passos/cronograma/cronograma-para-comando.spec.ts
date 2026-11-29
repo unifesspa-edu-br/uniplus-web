@@ -300,7 +300,7 @@ describe('fase no comando', () => {
   };
 
   const fase: FaseDoCronograma = umaFaseDoCronograma({
-    faseCanonicaId: '01960000-0000-7000-0000-0000000000f1',
+    tipoFaseId: '01960000-0000-7000-0000-0000000000f1',
     regraRecurso,
   });
 
@@ -347,7 +347,7 @@ describe('momento da fase em relação à anterior, no ida-e-volta', () => {
 
   it('a fase acrescentada pela pessoa nasce sem a marca', () => {
     const nova = faseRecemAcrescentada({
-      faseCanonicaId: 'fase-nova',
+      tipoFaseId: 'fase-nova',
       codigo: 'NOVA',
       ordem: 3,
       unidadeResponsavelId: null,

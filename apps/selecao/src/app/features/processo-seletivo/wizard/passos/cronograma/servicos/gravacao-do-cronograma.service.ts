@@ -246,9 +246,9 @@ export class GravacaoDoCronograma {
     const exigencias = new Map(
       this.cronograma
         .linhaDoTempo()
-        .map((item) => [item.grupo.controls.faseCanonicaId.value, item.exigencias] as const),
+        .map((item) => [item.grupo.controls.tipoFaseId.value, item.exigencias] as const),
     );
-    return (faseCanonicaId, campo) => campoNaTela(campo, exigencias.get(faseCanonicaId) ?? null);
+    return (tipoFaseId, campo) => campoNaTela(campo, exigencias.get(tipoFaseId) ?? null);
   }
 
   /**
@@ -275,7 +275,7 @@ export class GravacaoDoCronograma {
     fasesComRecusa: readonly string[],
   ): void {
     const indices = conteudo.fases.flatMap((fase, indice) =>
-      fasesComRecusa.includes(fase.faseCanonicaId) ? [indice] : [],
+      fasesComRecusa.includes(fase.tipoFaseId) ? [indice] : [],
     );
     this.expansao.abrirFases(indices);
     if (recusas.some((recusa) => recusa.codigo === UNIDADE_RESPONSAVEL_NAO_ENCONTRADA)) {
@@ -286,9 +286,7 @@ export class GravacaoDoCronograma {
 
   private focarAPrimeiraRecusa(conteudo: ConteudoDaGravacao): void {
     const primeira = this.recusasDasFases.primeiraRecusaAtiva();
-    const indice = conteudo.fases.findIndex(
-      (fase) => fase.faseCanonicaId === primeira?.faseCanonicaId,
-    );
+    const indice = conteudo.fases.findIndex((fase) => fase.tipoFaseId === primeira?.tipoFaseId);
     if (primeira === null || indice < 0) return;
     const alvos = alvosDaRecusaDaFase(primeira.recusa.campo, conteudo.fases[indice], indice);
     focarAposRenderizar(this.injetor, ...alvos);

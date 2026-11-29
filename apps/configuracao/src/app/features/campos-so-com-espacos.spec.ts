@@ -4,7 +4,7 @@ import { criarFormularioDeCampus } from './campi/campus-form';
 import { criarFormularioDeCondicao } from './condicoes-atendimento/condicao-atendimento-form';
 import { criarFormularioDeCurso } from './cursos/curso-form';
 import { criarFormularioDoDescritivo } from './fatos-candidato/fato-candidato-edicao-form';
-import { criarFormularioDeFase } from './fases-canonicas/fase-canonica-form';
+import { criarFormularioDeFase } from './tipos-de-fase/tipo-fase-form';
 import { criarFormularioDeInstituicao } from './instituicao/instituicao-form';
 import { criarFormularioDeModalidade } from './modalidades/modalidade-form';
 import { criarFormularioDeModelo } from './modelos-formulario/modelo-formulario-form';
@@ -30,7 +30,7 @@ const CASOS: ReadonlyArray<readonly [string, () => Formulario, readonly string[]
   ['condição de atendimento', criarFormularioDeCondicao, ['nome']],
   ['curso', criarFormularioDeCurso, ['nome', 'grau', 'nivelEnsino']],
   ['descritivo do fato', criarFormularioDoDescritivo, ['nome', 'descricao']],
-  ['fase canônica', criarFormularioDeFase, ['nome']],
+  ['tipo de fase', criarFormularioDeFase, ['nome']],
   ['instituição', criarFormularioDeInstituicao, ['codigoEmec', 'nome', 'sigla']],
   ['modalidade', criarFormularioDeModalidade, ['nome']],
   ['modelo de formulário', criarFormularioDeModelo, ['nome']],

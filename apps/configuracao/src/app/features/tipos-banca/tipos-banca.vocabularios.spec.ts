@@ -13,7 +13,7 @@ import { TiposBancaPage } from './tipos-banca.page';
 const BASE = 'http://localhost:5000';
 const PAPEIS = `${BASE}/api/configuracao/vocabularios/papeis-de-banca`;
 const TIPOS = `${BASE}/api/configuracao/vocabularios/tipos-de-decisao`;
-const FASES = `${BASE}/api/configuracao/fases-canonicas`;
+const FASES = `${BASE}/api/configuracao/tipos-de-fase`;
 const PUT = (id: string) => `${BASE}/api/configuracao/admin/tipos-banca/${id}`;
 
 const banca: TipoBancaDto = {

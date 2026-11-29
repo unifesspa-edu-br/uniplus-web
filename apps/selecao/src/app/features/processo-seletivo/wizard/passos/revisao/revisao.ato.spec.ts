@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apiOk } from '@uniplus/shared-core/http';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
-import { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import { FaseDoCronograma } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { RevisaoPassoComponent } from './revisao.component';
@@ -157,7 +157,7 @@ describe('RevisaoPassoComponent — ato e período', () => {
   describe('período de inscrição', () => {
     it('nomeia a fase e mostra a janela em data e hora locais', async () => {
       const faseDeInscricao: FaseDoCronograma = {
-        faseCanonicaId: 'fase-inscricao-1',
+        tipoFaseId: 'fase-inscricao-1',
         codigo: 'INSCRICAO',
         ordem: 1,
         inicio: '2026-12-10T03:00:00+00:00',
@@ -180,7 +180,7 @@ describe('RevisaoPassoComponent — ato e período', () => {
               codigo: 'INSCRICAO',
               nome: 'Inscrição',
               coletaInscricao: true,
-            } as FaseCanonicaDto,
+            } as TipoFaseDto,
           ],
         ]),
       );

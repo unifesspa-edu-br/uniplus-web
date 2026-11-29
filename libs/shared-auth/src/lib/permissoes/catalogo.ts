@@ -26,7 +26,7 @@ export const PERMISSAO = {
     campiManter: 'configuracao:campi:manter',
     condicoesAtendimentoManter: 'configuracao:condicoes-atendimento:manter',
     cursosManter: 'configuracao:cursos:manter',
-    fasesCanonicasManter: 'configuracao:fases-canonicas:manter',
+    tiposDeFaseManter: 'configuracao:tipos-de-fase:manter',
     fatosCandidatoConsultar: 'configuracao:fatos-candidato:consultar',
     fatosCandidatoManter: 'configuracao:fatos-candidato:manter',
     locaisOfertaManter: 'configuracao:locais-oferta:manter',

@@ -16,9 +16,9 @@ import { CampiStore } from '../../features/campi/campi.store';
 import { CondicoesAtendimentoStore } from '../../features/condicoes-atendimento/condicoes-atendimento.store';
 import { OfertasDoCursoStore } from '../../features/cursos/ofertas-do-curso.store';
 import { engCiv } from '../../features/cursos/cursos.testing';
-import { FasesCanonicasStore } from '../../features/fases-canonicas/fases-canonicas.store';
+import { TiposDeFaseStore } from '../../features/tipos-de-fase/tipos-de-fase.store';
 import { LocaisOfertaStore } from '../../features/locais-oferta/locais-oferta.store';
-import { FasesDoGrafoStore } from '../../features/precedencias-fase/fases-do-grafo.store';
+import { FasesDasPrecedenciasStore } from '../../features/precedencias-fase/fases-das-precedencias.store';
 import { PrecedenciasFaseStore } from '../../features/precedencias-fase/precedencias-fase.store';
 import { DecisoesDaProtecaoStore } from '../../features/protecao-do-catalogo/decisoes-da-protecao.store';
 import { RecursosAcessibilidadeStore } from '../../features/recursos-acessibilidade/recursos-acessibilidade.store';
@@ -119,14 +119,14 @@ const LISTAS: readonly Lista[] = [
     nome: 'precedências de fase',
     loja: PrecedenciasFaseStore,
     url: '/api/configuracao/precedencias-fase',
-    apoio: [FasesDoGrafoStore],
+    apoio: [FasesDasPrecedenciasStore],
   },
   {
     nome: 'decisões da proteção',
     loja: DecisoesDaProtecaoStore,
     url: '/api/configuracao/admin/protecao-do-catalogo/decisoes',
   },
-  { nome: 'fases canônicas', loja: FasesCanonicasStore, url: '/api/configuracao/fases-canonicas' },
+  { nome: 'tipos de fase', loja: TiposDeFaseStore, url: '/api/configuracao/tipos-de-fase' },
   { nome: 'locais de oferta', loja: LocaisOfertaStore, url: '/api/configuracao/locais-oferta' },
 ];
 

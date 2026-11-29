@@ -55,7 +55,7 @@ async function mockApi(page: Page, releituraFalha = false) {
   let gravado = false;
   await mockarVocabularioDeTiposDeCampo(page);
   await page.route(
-    /\/api\/configuracao\/(tipos-processo|fatos-candidato|fases-canonicas|tipos-documento|termos-consentimento)(\?.*)?$/,
+    /\/api\/configuracao\/(tipos-processo|fatos-candidato|tipos-de-fase|tipos-documento|termos-consentimento)(\?.*)?$/,
     (route) => responder(route, 200, []),
   );
   await page.route(/\/api\/configuracao\/admin\/modelos-formulario\/[^/?]+$/, async (route) => {

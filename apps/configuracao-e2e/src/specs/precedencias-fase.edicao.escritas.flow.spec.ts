@@ -32,7 +32,7 @@ test.describe('Precedência de fase — edição', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(formulario.locator('.alert__msg')).toBeVisible();
-    await expect(formulario.getByRole('button', { name: 'Salvar aresta' })).toBeFocused();
+    await expect(formulario.getByRole('button', { name: 'Salvar precedência' })).toBeFocused();
     expect(envios).toEqual(['PUT']);
   });
 
@@ -52,7 +52,7 @@ test.describe('Precedência de fase — edição', () => {
   test('edição concluída devolve o foco ao acionador depois da recarga', async ({ page }) => {
     const { liberar } = await mockApi(page, [SALVO], 'com-o-item');
     const formulario = await abrirEdicao(page);
-    await formulario.getByRole('button', { name: 'Salvar aresta' }).click();
+    await formulario.getByRole('button', { name: 'Salvar precedência' }).click();
     liberar();
     await expect(formulario).toBeHidden();
     await expect(editar(page)).toBeDisabled();
@@ -74,19 +74,19 @@ test.describe('Precedência de fase — edição', () => {
     }) => {
       const { liberar } = await mockApi(page, [SALVO], recarga);
       const formulario = await abrirEdicao(page);
-      await formulario.getByRole('button', { name: 'Salvar aresta' }).click();
+      await formulario.getByRole('button', { name: 'Salvar precedência' }).click();
       liberar();
       await expect(formulario).toBeHidden();
       await expect(titulo(page)).toBeFocused();
     });
   }
 
-  test('aresta já removida por outra pessoa (404) ao salvar mantém o drawer, e cancelar leva o foco ao título', async ({
+  test('precedência já removida por outra pessoa (404) ao salvar mantém o drawer, e cancelar leva o foco ao título', async ({
     page,
   }) => {
     const { liberar } = await mockApi(page, [{ status: 404, corpo: PROBLEMA_404 }], 'sem-o-item');
     const formulario = await abrirEdicao(page);
-    await formulario.getByRole('button', { name: 'Salvar aresta' }).click();
+    await formulario.getByRole('button', { name: 'Salvar precedência' }).click();
     liberar();
     await expect(formulario.locator('ui-alert')).toContainText(PROBLEMA_404.title);
     await expect(novo(page)).not.toHaveAttribute('aria-disabled', 'true');

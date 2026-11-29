@@ -21,11 +21,11 @@ export interface TiposBancaQuery {
  * Cliente Angular standalone do recurso Tipo de banca (módulo Configuração).
  * Vocabulário fechado de cronograma — código imutável após a criação
  * (`Atualizar*Command` não aceita `codigo`). `faseTipica` é texto livre
- * orientativo, sem FK com Fase canônica (UNI-REQ-0064).
+ * orientativo, sem FK com Tipo de fase (UNI-REQ-0064).
  *
  * API thin (ADR-0013): tipos do `schema.ts` gerado; resposta envelopada em
  * `ApiResult<T>` (ADR-0011); versionamento por vendor MIME `tipo-banca v1`
- * (ADR-0016). Espelha `FasesCanonicasApi`/`CampiApi`.
+ * (ADR-0016). Espelha `TiposDeFaseApi`/`CampiApi`.
  */
 @Injectable({ providedIn: 'root' })
 export class TiposBancaApi {

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
 import {
   CategoriasDocumentoApi,
-  FasesCanonicasApi,
+  TiposDeFaseApi,
   FatosCandidatoApi,
   PrecedenciasFaseApi,
   TiposBancaApi,
@@ -78,7 +78,7 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
         { provide: ProcessoSeletivoStore, useValue: { emConsulta: signal(true) } },
         { provide: OpcoesDoRecursoApi, useValue: {} },
         { provide: AnuncioDaConclusao, useValue: { anunciar } },
-        { provide: FasesCanonicasApi, useValue: { listar: () => fases } },
+        { provide: TiposDeFaseApi, useValue: { listar: () => fases } },
         { provide: FatosCandidatoApi, useValue: { listar: () => fatos } },
         { provide: PrecedenciasFaseApi, useValue: vazio },
         { provide: TiposBancaApi, useValue: vazio },

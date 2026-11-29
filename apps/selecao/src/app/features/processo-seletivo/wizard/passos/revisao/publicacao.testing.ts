@@ -11,7 +11,7 @@ export function draftVazio(): WizardDraft {
 
 export function fase(parcial: Partial<FaseDoCronograma> & { ordem: number }): FaseDoCronograma {
   return umaFaseDoCronograma({
-    faseCanonicaId: `fase-${parcial.ordem}`,
+    tipoFaseId: `fase-${parcial.ordem}`,
     codigo: `FASE-${parcial.ordem}`,
     ...parcial,
   });

@@ -157,7 +157,7 @@
               @if (item.foraDoCatalogo) {
                 <p class="field__hint" role="status">
                   Esta fase saiu do catálogo institucional depois de entrar neste processo. Ela
-                  continua valendo aqui, com os atributos que congelou, e pode ser editada
+                  continua valendo aqui, com os dados que tinha ao entrar, e pode ser editada
                   normalmente — mas não é oferecida para outros processos.
                 </p>
               }
@@ -218,7 +218,7 @@
                 </button>
 
                 <!-- A configuração da fase mora dentro da própria fase, sem um segundo seletor de fase. -->
-                <sel-step-fase [faseFixada]="item.grupo.controls.faseCanonicaId.value" />
+                <sel-step-fase [faseFixada]="item.grupo.controls.tipoFaseId.value" />
               }
             </div>
           }

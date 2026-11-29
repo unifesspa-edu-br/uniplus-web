@@ -11,7 +11,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
   type AtoDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
-import { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import { AtoNormativoDto, AtosApi, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import { FaseUpload, UploadItem, WizardDraft } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -181,7 +181,7 @@ export interface CenarioDaRevisao {
   readonly store: ProcessoSeletivoStore;
   readonly controller: HttpTestingController;
   /** Mutável por teste: a fase de coleta pode não ter `congelados` ainda, e é o catálogo quem resolve. */
-  readonly fasePorId: WritableSignal<ReadonlyMap<string, FaseCanonicaDto>>;
+  readonly fasePorId: WritableSignal<ReadonlyMap<string, TipoFaseDto>>;
   readonly negadas: WritableSignal<readonly string[]>;
   /** As chamadas a `GET …/atos/{id}`, para provar quando a leitura acontece. */
   readonly atosLidos: string[];
@@ -196,7 +196,7 @@ type ApoioDoCenario = Pick<
 
 function apoioDoCenario(): ApoioDoCenario {
   return {
-    fasePorId: signal<ReadonlyMap<string, FaseCanonicaDto>>(new Map()),
+    fasePorId: signal<ReadonlyMap<string, TipoFaseDto>>(new Map()),
     negadas: signal<readonly string[]>([]),
     atosLidos: [],
     respostaDoAto: of(apiOk(ATO_PUBLICADO, 200, new HttpHeaders())),

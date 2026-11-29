@@ -1,5 +1,5 @@
 /**
- * Uma regra de eliminação no rascunho, no shape do `esquema_args` que
+ * Uma regra de eliminação no rascunho, no shape do `declaracaoDaRegra` que
  * `DefinirClassificacaoCommandHandler.MontarArgs` valida por código: `ELIMINACAO_NOTA_MINIMA_ETAPA`
  * usa `etapaRef` + `notaMinima`; `ELIMINACAO_CORTE_EM_AREA` usa `areaCodigo` + `minimo`;
  * `ELIMINACAO_ZERO_EM_AREA` não usa nenhuma. As colunas ficam sempre presentes, e o mapeador para o

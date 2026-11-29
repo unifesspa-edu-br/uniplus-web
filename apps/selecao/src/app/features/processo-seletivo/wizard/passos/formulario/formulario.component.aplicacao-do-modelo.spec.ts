@@ -203,7 +203,7 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
     it('o formulário que nasce da cópia recebe em seguida o cabeçalho com a fase da aba', async () => {
       const FASE_HABILITACAO: FaseDoCronograma = {
         ...FASE_INSCRICAO,
-        faseCanonicaId: 'fc-habilitacao',
+        tipoFaseId: 'fc-habilitacao',
         codigo: 'HABILITACAO',
         ordem: 1,
         congelados: { ...CONGELADOS_DA_INSCRICAO, coletaInscricao: false },

@@ -5,7 +5,7 @@ import type { FaseCronogramaDto } from '@uniplus/shared-data/selecao';
 import { comProdutoNaFase } from '../fixtures/cronograma-do-servidor';
 import { FUNDAMENTOS_DE_ISENCAO, TIPOS_DE_PROCESSO } from '../fixtures/consulta-da-medicina';
 import {
-  FASES_CANONICAS,
+  TIPOS_DE_FASE,
   ID_DO_PROCESSO_COMPLETO,
   PROCESSO_PUBLICADO_COMPLETO,
 } from '../fixtures/processo-publicado-completo';
@@ -123,8 +123,8 @@ async function mockarCatalogos(page: Page): Promise<void> {
   await servir(page, /\/api\/configuracao\/tipos-processo(\?.*)?$/, TIPOS_DE_PROCESSO);
   await servir(
     page,
-    /\/api\/configuracao\/fases-canonicas(\?.*)?$/,
-    comFaseDeInscricao(FASES_CANONICAS),
+    /\/api\/configuracao\/tipos-de-fase(\?.*)?$/,
+    comFaseDeInscricao(TIPOS_DE_FASE),
   );
   await servir(page, /\/api\/selecao\/fundamentos-isencao(\?.*)?$/, FUNDAMENTOS_DE_ISENCAO);
   await servir(page, /\/api\/configuracao\/fatos-candidato(\?.*)?$/, FATOS_DO_FORMULARIO);

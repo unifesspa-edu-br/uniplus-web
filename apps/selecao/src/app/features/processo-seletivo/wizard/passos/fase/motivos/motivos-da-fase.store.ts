@@ -197,11 +197,11 @@ export class MotivosDaFaseStore {
     processoId: string,
     { acao, motivoDeDecisaoId }: PedidoDeEscolha,
   ): Observable<ApiResult<void>> {
-    const faseCanonicaId = this.faseEmEdicao.faseAberta();
+    const tipoFaseId = this.faseEmEdicao.faseAberta();
     const contexto = withIdempotencyKey();
     return acao === 'incluir'
-      ? this.escolhaApi.incluirNaFase(processoId, faseCanonicaId, motivoDeDecisaoId, contexto)
-      : this.escolhaApi.retirarDaFase(processoId, faseCanonicaId, motivoDeDecisaoId, contexto);
+      ? this.escolhaApi.incluirNaFase(processoId, tipoFaseId, motivoDeDecisaoId, contexto)
+      : this.escolhaApi.retirarDaFase(processoId, tipoFaseId, motivoDeDecisaoId, contexto);
   }
 
   private registrarAResposta(resultado: ApiResult<void>, pedido: PedidoDeEscolha): void {

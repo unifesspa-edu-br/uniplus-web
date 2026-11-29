@@ -102,7 +102,7 @@ async function mockApi(
     responder(r, { status: 200, corpo: [] }),
   );
   await page.route(
-    /\/api\/configuracao\/(fatos-candidato|fases-canonicas|tipos-documento|termos-consentimento)(\?.*)?$/,
+    /\/api\/configuracao\/(fatos-candidato|tipos-de-fase|tipos-documento|termos-consentimento)(\?.*)?$/,
     (r) => responder(r, { status: 200, corpo: [] }),
   );
   const deveFalharPrimeiraConsulta = () => primeiraConsulta === 'falha' && consultas === 1;

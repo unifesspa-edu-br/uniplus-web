@@ -31,7 +31,7 @@ const TIPOS_PROCESSO = [
   },
 ] as const;
 
-const FASES_CANONICAS = [
+const TIPOS_DE_FASE = [
   {
     id: '01960000-0000-7000-0000-0000000000c2',
     codigo: 'HETEROIDENTIFICACAO',
@@ -276,12 +276,7 @@ async function mockarCatalogos(page: Page): Promise<void> {
     TIPOS_PROCESSO,
     CORS_HEADERS,
   );
-  await responder(
-    page,
-    /\/api\/configuracao\/fases-canonicas(\?.*)?$/,
-    FASES_CANONICAS,
-    CORS_HEADERS,
-  );
+  await responder(page, /\/api\/configuracao\/tipos-de-fase(\?.*)?$/, TIPOS_DE_FASE, CORS_HEADERS);
   await responder(page, /\/api\/configuracao\/precedencias-fase(\?.*)?$/, [], CORS_HEADERS);
   await responder(page, /\/api\/organizacao\/unidades(\?.*)?$/, [], CORS_HEADERS);
   await responder(page, /\/api\/configuracao\/tipos-banca(\?.*)?$/, TIPOS_DE_BANCA, CORS_HEADERS);

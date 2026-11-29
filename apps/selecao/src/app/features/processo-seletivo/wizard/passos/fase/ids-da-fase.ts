@@ -13,8 +13,8 @@ export function idDaFase(faseCodigo: string, sufixo: string): string {
 export const BLOCO_DAS_RECUSAS_DO_RECURSO = 'recurso-recusa';
 
 /** O prefixo dos `id` dos parâmetros da regra de recurso da fase, único por fase. */
-export function prefixoDoRecursoDaFase(faseCanonicaId: string): string {
-  return `recurso-fase-${faseCanonicaId}`;
+export function prefixoDoRecursoDaFase(tipoFaseId: string): string {
+  return `recurso-fase-${tipoFaseId}`;
 }
 
 /** O controle da regra de recurso, fora dos parâmetros, que cada campo recusado nomeia. */

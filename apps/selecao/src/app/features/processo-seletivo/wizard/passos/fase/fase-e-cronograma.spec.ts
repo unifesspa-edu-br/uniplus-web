@@ -120,13 +120,13 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
     const corpo = enviadas.request.body as Record<string, unknown>[];
 
     expect(corpo[0]).toMatchObject({
-      faseCanonicaId: ID_AVALIACAO,
+      tipoFaseId: ID_AVALIACAO,
       ordem: 1,
       inicio: '2026-03-01T08:00:00-03:00',
       fim: '2026-03-11T18:00:00-03:00',
     });
     expect(corpo[1]).toMatchObject({
-      faseCanonicaId: ID_RESULTADO,
+      tipoFaseId: ID_RESULTADO,
       ordem: 2,
       inicio: '2026-04-02T08:00:00-03:00',
       fim: '2026-04-05T18:00:00-03:00',
@@ -142,9 +142,9 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
     controller.expectOne(ROTA_PROCESSO).flush({
       ...PROCESSO_COM_ETAPA_GRAVADA,
       cronogramaFases: [
-        faseDoServidor({ faseCanonica: { origemId: ID_AVALIACAO }, bancasRequeridas: [] }),
+        faseDoServidor({ tipoFase: { origemId: ID_AVALIACAO }, bancasRequeridas: [] }),
         faseDoServidor({
-          faseCanonica: { origemId: ID_RESULTADO },
+          tipoFase: { origemId: ID_RESULTADO },
           bancasRequeridas: [
             {
               ...bancaLida,
@@ -167,7 +167,7 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_ETAPA_GRAVADA);
     await proximoPasso();
 
-    // A última gravação do passo: relê as fases para traduzir o código canônico que o
+    // A última gravação do passo: relê as fases para traduzir o código do tipo de fase que o
     // rascunho guarda no id que a exigência referencia, e substitui a árvore documental.
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_ETAPA_GRAVADA);
     await proximoPasso();

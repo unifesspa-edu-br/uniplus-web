@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
-import { mockCatalogoDeFases } from './api-de-fases-canonicas';
+import { mockCatalogoDeFases } from './api-de-tipos-de-fase';
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -7,7 +7,7 @@ const CORS_HEADERS = {
   'access-control-allow-headers': 'authorization, content-type, accept, idempotency-key',
 };
 
-const ARESTA = {
+const PRECEDENCIA = {
   id: '01960000-0000-7000-0000-0000000000a1',
   antecessoraCodigo: 'INSCRICAO',
   sucessoraCodigo: 'HOMOLOGACAO_INSCRICOES',
@@ -85,7 +85,7 @@ async function responderLista(route: Route, recarga: Recarga | 'inicial') {
     await problema(route, PROBLEMA_500, 500);
     return;
   }
-  const itens = { inicial: [ARESTA], 'com-o-item': [ARESTA], 'sem-o-item': [] };
+  const itens = { inicial: [PRECEDENCIA], 'com-o-item': [PRECEDENCIA], 'sem-o-item': [] };
   await route.fulfill({ status: 200, headers: CORS_HEADERS, json: itens[recarga] });
 }
 
@@ -112,7 +112,7 @@ async function mockLeituras(
   recarga: Recarga,
   primeiraConsulta: 'ok' | 'falha',
 ) {
-  await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (route) =>
+  await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, headers: CORS_HEADERS, json: [] }),
   );
   await page.route(/\/api\/configuracao\/precedencias-fase(\?.*)?$/, (route) =>
@@ -125,7 +125,7 @@ function corpoDaEscrita({ status, corpo }: Resposta) {
     return { contentType: 'application/problem+json', body: JSON.stringify(corpo) };
   }
   if (status === 201) {
-    return { contentType: 'application/json', body: JSON.stringify('nova-aresta-id') };
+    return { contentType: 'application/json', body: JSON.stringify('nova-precedencia-id') };
   }
   return {};
 }
@@ -183,18 +183,18 @@ export async function mockApi(
   return mockEscritas(page, respostas, estado);
 }
 
-const NOME_DO_PAR = `precedência entre ${ARESTA.antecessoraCodigo} e ${ARESTA.sucessoraCodigo}`;
+const NOME_DO_PAR = `precedência entre ${PRECEDENCIA.antecessoraCodigo} e ${PRECEDENCIA.sucessoraCodigo}`;
 export const titulo = (page: Page): Locator =>
-  page.getByRole('heading', { name: 'Arestas de precedência', level: 2 });
+  page.getByRole('heading', { name: 'Precedências', level: 2 });
 export const novo = (page: Page): Locator => page.locator('#cfg-precedencias-fase-nova');
 export const editar = (page: Page): Locator =>
   page.getByRole('button', { name: `Editar ${NOME_DO_PAR}` });
 export const lixeira = (page: Page): Locator =>
   page.getByRole('button', { name: `Remover ${NOME_DO_PAR}` });
 export const drawer = (page: Page): Locator =>
-  page.getByRole('dialog', { name: 'Formulário de aresta de precedência' });
+  page.getByRole('dialog', { name: /^(Nova|Editar) precedência$/ });
 const confirmacao = (page: Page): Locator =>
-  page.getByRole('dialog', { name: 'Remover aresta de precedência' });
+  page.getByRole('dialog', { name: 'Remover precedência' });
 
 export async function abrirCadastro(page: Page): Promise<Locator> {
   await page.goto('/precedencias-fase');

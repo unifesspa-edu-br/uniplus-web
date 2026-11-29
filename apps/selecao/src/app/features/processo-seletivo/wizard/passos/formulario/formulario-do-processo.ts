@@ -334,7 +334,7 @@ export interface ProcessoComFormularios {
   readonly cronogramaFases: readonly {
     readonly id: string;
     readonly codigo: string;
-    readonly faseCanonica: { readonly coletaInscricao: boolean };
+    readonly tipoFase: { readonly coletaInscricao: boolean };
   }[];
 }
 
@@ -361,7 +361,7 @@ export function formularioDoServidor(
  */
 export function formularioDaInscricaoDoServidor(dto: ProcessoComFormularios): FormularioDto | null {
   const fasesDaInscricao = new Set(
-    dto.cronogramaFases.filter((fase) => fase.faseCanonica.coletaInscricao).map((fase) => fase.id),
+    dto.cronogramaFases.filter((fase) => fase.tipoFase.coletaInscricao).map((fase) => fase.id),
   );
   return (
     dto.formularios.find(

@@ -1,0 +1,56 @@
+<div class="page-header">
+  <div class="page-header__content">
+    <h1 class="page-header__title">Tipo de fase</h1>
+    <p class="page-header__desc">
+      Vocabulário de cronograma — momentos do ciclo de vida do processo seletivo · UNI-REQ-0064.
+    </p>
+  </div>
+</div>
+
+<ui-alert variant="info" heading="Códigos definidos pelo catálogo institucional" [dynamic]="false">
+  Os tipos de fase e seus códigos são definidos pela instituição. Os cronogramas dos editais mantêm
+  os dados das fases incluídas, mesmo que o cadastro mude. Nesta tela, você pode editar os dados de
+  tipos de fase existentes ou removê-los, mas não pode criar tipos de fase nem alterar seus códigos.
+</ui-alert>
+
+<ui-falha-de-leitura titulo="Não foi possível carregar os tipos de fase" [leitura]="leitura" />
+
+<span class="sr-only" role="status">{{ edicao.anuncioDaPagina() }}</span>
+<cfg-tipos-de-fase-lista
+  [fases]="store.fasesFiltradas()"
+  [carregando]="store.carregando()"
+  [gravando]="edicao.gravando()"
+  [removendo]="edicao.removendo()"
+  [andamento]="edicao.andamento()"
+  [erro]="store.mensagemDeErro()"
+  [temFiltro]="store.temFiltro()"
+  [temAnterior]="store.anterior() !== null"
+  [temProximo]="store.proximo() !== null"
+  [(termoBusca)]="store.termoBusca"
+  (editar)="edicao.abrirEdicao($event)"
+  (remover)="edicao.pedirRemocao($event)"
+  (anterior)="store.paginaAnterior()"
+  (proximo)="store.proximaPagina()"
+/>
+<cfg-tipo-fase-formulario
+  [(aberto)]="edicao.aberto"
+  [form]="edicao.form"
+  [salvando]="edicao.salvando()"
+  [erro]="edicao.erro()"
+  [anuncio]="edicao.anuncioDoSalvamento()"
+  [leituraDasUnidades]="leituraDasUnidades"
+  [unidadesParaEscolha]="edicao.unidadesParaEscolha()"
+  [showGrupoAgrupa]="edicao.showGrupoAgrupa()"
+  [ehFaseDeIsencao]="edicao.ehFaseDeIsencao()"
+  (salvar)="edicao.salvar()"
+  (cancelar)="edicao.fechar()"
+/>
+<cfg-confirmacao-de-remocao
+  titulo="Remover tipo de fase"
+  [(aberto)]="edicao.confirmando"
+  [mensagem]="edicao.mensagemDaConfirmacao()"
+  [removendo]="edicao.removendo()"
+  [erro]="edicao.erroRemocao()"
+  [anuncio]="edicao.anuncioDaRemocao()"
+  (confirmar)="edicao.removerConfirmado()"
+/>

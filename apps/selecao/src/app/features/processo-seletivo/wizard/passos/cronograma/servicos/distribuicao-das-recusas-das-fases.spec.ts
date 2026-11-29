@@ -5,7 +5,7 @@ import { umaFaseDoCronograma } from '../../../shared/fase-do-cronograma.testing'
 import { distribuirRecusasDasFases } from './distribuicao-das-recusas-das-fases';
 
 const COM_UMA_BANCA = umaFaseDoCronograma({
-  faseCanonicaId: 'fase-1',
+  tipoFaseId: 'fase-1',
   produtos: [{ atoCodigo: 'EDITAL', papel: 'PRELIMINAR' }],
   bancasRequeridas: [
     {

@@ -2,16 +2,15 @@
   <div class="page-header__content">
     <h1 class="page-header__title">Precedência de Fase</h1>
     <p class="page-header__desc">
-      Grafo de dependência entre as fases canônicas do cronograma — cada aresta diz que uma fase
-      antecede outra · UNI-REQ-0064.
+      Defina quais tipos de fase do cronograma devem acontecer antes de outros · UNI-REQ-0064.
     </p>
   </div>
 </div>
 
 <ui-alert variant="info" heading="Dependência condicional" [dynamic]="false">
-  Uma aresta só vale onde as duas fases coexistem no cronograma de um processo seletivo — a ausência
-  de uma delas não é violação. O par de fases é a chave da aresta e não muda: para corrigi-lo,
-  remova a aresta e crie outra.
+  Uma precedência só vale quando os dois tipos de fase estão no cronograma de um processo seletivo —
+  a ausência de um deles não é violação. O par de tipos de fase identifica a precedência e não pode
+  ser alterado: para corrigi-lo, remova a precedência e crie outra.
 </ui-alert>
 
 <ui-falha-de-leitura titulo="Não foi possível carregar as precedências" [leitura]="leitura" />
@@ -29,7 +28,7 @@
 
 <span class="sr-only" role="status">{{ edicao.anuncioDaPagina() }}</span>
 <cfg-precedencias-fase-lista
-  [arestas]="store.arestasFiltradas()"
+  [precedencias]="store.precedenciasFiltradas()"
   [nomesDasFases]="fases.nomes()"
   [carregando]="store.carregando()"
   [gravando]="edicao.gravando()"
@@ -61,7 +60,7 @@
   (cancelar)="edicao.fechar()"
 />
 <cfg-confirmacao-de-remocao
-  titulo="Remover aresta de precedência"
+  titulo="Remover precedência"
   rotulo="Remover"
   [(aberto)]="edicao.confirmando"
   [mensagem]="edicao.mensagemDaConfirmacao()"

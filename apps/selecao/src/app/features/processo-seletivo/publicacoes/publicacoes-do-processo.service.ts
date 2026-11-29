@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ProblemI18nService, coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
-import { FasesCanonicasApi } from '@uniplus/shared-data/configuracao';
+import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { TiposAtoApi, type TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
   ProcessosSeletivosApi,
@@ -42,7 +42,7 @@ export class PublicacoesDoProcesso {
   private readonly api = inject(ProcessosSeletivosApi);
   private readonly documentosApi = inject(DocumentosEAtosDoProcessoApi);
   private readonly tiposApi = inject(TiposAtoApi);
-  private readonly fasesApi = inject(FasesCanonicasApi);
+  private readonly fasesApi = inject(TiposDeFaseApi);
   private readonly problemI18n = inject(ProblemI18nService);
 
   /** Distingue a leitura mais recente da que ficou para trás quando o processo muda. */

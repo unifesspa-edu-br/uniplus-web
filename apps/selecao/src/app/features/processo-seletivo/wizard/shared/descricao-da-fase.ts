@@ -1,4 +1,4 @@
-import { OrigemDataFaseCodigo, type FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import { OrigemDataFaseCodigo, type TipoFaseDto } from '@uniplus/shared-data/configuracao';
 
 import {
   PAPEL_PRELIMINAR,
@@ -13,7 +13,7 @@ import { publicaResultadoDefinitivo } from './publicacoes-da-fase';
  * porque publica um resultado preliminar.
  *
  * As duas origens são distintas, e é por isso que a derivação recebe duas
- * entradas. Janela e agrupamento de etapas descrevem a **fase canônica**, e vêm
+ * entradas. Janela e agrupamento de etapas descrevem o **tipo de fase**, e vêm
  * do catálogo (ou do que a fase congelou dele). O que a fase publica é
  * declaração da **fase do cronograma**, em `produtos`: o catálogo não sabe o que
  * este edital resolveu publicar nela.
@@ -33,8 +33,8 @@ export interface ExigenciasDaFase {
   readonly agrupaEtapas: boolean;
 }
 
-/** Os atributos da fase canônica que decidem exigência, venham do catálogo ou do congelado. */
-interface AtributosDaFaseCanonica {
+/** Os atributos do tipo de fase que decidem exigência, venham do catálogo ou do congelado. */
+interface AtributosDoTipoDeFase {
   readonly origemData: { readonly codigo: string };
   readonly agrupaEtapas: boolean;
   readonly coletaInscricao: boolean;
@@ -42,18 +42,18 @@ interface AtributosDaFaseCanonica {
 }
 
 export function exigenciasDe(
-  canonica: AtributosDaFaseCanonica,
+  tipoDeFase: AtributosDoTipoDeFase,
   produtos: readonly ProdutoDaFase[],
 ): ExigenciasDaFase {
   return {
     janelaObrigatoria:
-      canonica.origemData.codigo === OrigemDataFaseCodigo.NO_EDITAL ||
-      canonica.coletaInscricao ||
-      canonica.coletaSolicitacaoIsencao,
+      tipoDeFase.origemData.codigo === OrigemDataFaseCodigo.NO_EDITAL ||
+      tipoDeFase.coletaInscricao ||
+      tipoDeFase.coletaSolicitacaoIsencao,
     publicaProduto: produtos.length > 0,
     admiteRecurso: produtos.some((produto) => produto.papel === PAPEL_PRELIMINAR),
     fimObrigatorio: !publicaResultadoDefinitivo(produtos),
-    agrupaEtapas: canonica.agrupaEtapas,
+    agrupaEtapas: tipoDeFase.agrupaEtapas,
   };
 }
 
@@ -61,7 +61,7 @@ export function exigenciasDe(
  * A fase como o processo a conhece: rótulo, atributos e o que ela exige.
  *
  * **O que a fase congelou tem precedência sobre o catálogo**, e não o contrário.
- * O catálogo é vivo: editar a fase canônica depois que um processo a congelou
+ * O catálogo é vivo: editar o tipo de fase depois que um processo o congelou
  * não pode mudar o que aquele processo exige — ligar `agrupaEtapas` faria a
  * validação cobrar etapas de um edital que nunca as teve, e desligar esconderia
  * as que ele tem. O catálogo descreve a fase que acabou de ser acrescentada, que
@@ -72,14 +72,14 @@ export function exigenciasDe(
  */
 export function descreverFase(
   fase: FaseDoCronograma,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): DescricaoDaFase {
-  const canonica = fasePorId.get(fase.faseCanonicaId);
+  const tipoDeFase = fasePorId.get(fase.tipoFaseId);
   return {
-    nome: canonica?.nome ?? fase.codigo,
+    nome: tipoDeFase?.nome ?? fase.codigo,
     publicaResultadoDefinitivo: publicaResultadoDefinitivo(fase.produtos),
-    ...atributosDaFase(fase, canonica),
-    foraDoCatalogo: canonica === undefined,
+    ...atributosDaFase(fase, tipoDeFase),
+    foraDoCatalogo: tipoDeFase === undefined,
   };
 }
 
@@ -90,11 +90,11 @@ type AtributosDescritos = Pick<
 
 function atributosDaFase(
   fase: FaseDoCronograma,
-  canonica: FaseCanonicaDto | undefined,
+  tipoDeFase: TipoFaseDto | undefined,
 ): AtributosDescritos {
   const { congelados } = fase;
   return congelados === null
-    ? atributosDoCatalogo(fase, canonica)
+    ? atributosDoCatalogo(fase, tipoDeFase)
     : atributosCongelados(congelados, fase.produtos);
 }
 
@@ -114,12 +114,12 @@ function atributosCongelados(
 
 function atributosDoCatalogo(
   fase: FaseDoCronograma,
-  canonica: FaseCanonicaDto | undefined,
+  tipoDeFase: TipoFaseDto | undefined,
 ): AtributosDescritos {
   return {
-    coletaInscricao: canonica?.coletaInscricao ?? false,
-    coletaSolicitacaoIsencao: canonica?.coletaSolicitacaoIsencao ?? false,
-    exigencias: canonica === undefined ? null : exigenciasDe(canonica, fase.produtos),
+    coletaInscricao: tipoDeFase?.coletaInscricao ?? false,
+    coletaSolicitacaoIsencao: tipoDeFase?.coletaSolicitacaoIsencao ?? false,
+    exigencias: tipoDeFase === undefined ? null : exigenciasDe(tipoDeFase, fase.produtos),
   };
 }
 
@@ -146,7 +146,7 @@ export function renumerar(fases: readonly FaseDoCronograma[]): readonly FaseDoCr
  */
 export function fasesQueColetamInscricao(
   fases: readonly FaseDoCronograma[],
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): ReadonlySet<string> {
   return new Set(
     fases

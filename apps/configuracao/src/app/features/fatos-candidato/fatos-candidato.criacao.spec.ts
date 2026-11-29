@@ -48,7 +48,7 @@ describe('FatosCandidatoPage — criação do fato', () => {
   it('sem a lista de fases, avisa e oferece tentar de novo em vez de um campo vazio', async () => {
     p = await montarPagina([]);
     await p.acionar(p.novo());
-    for (const req of p.http.match((r) => r.url.endsWith('/fases-canonicas'))) {
+    for (const req of p.http.match((r) => r.url.endsWith('/tipos-de-fase'))) {
       req.flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
     }
     await p.propagar();

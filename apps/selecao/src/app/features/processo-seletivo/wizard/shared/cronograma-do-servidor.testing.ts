@@ -32,7 +32,7 @@ export function tipoDeBancaDoServidor(codigo: TipoDeBancaCodigo) {
 export interface FaseDoServidorParcial {
   readonly id?: string;
   readonly codigo?: string;
-  readonly faseCanonica?: Partial<FaseCronogramaDto['faseCanonica']>;
+  readonly tipoFase?: Partial<FaseCronogramaDto['tipoFase']>;
   readonly cronograma?: Partial<FaseCronogramaDto['cronograma']>;
   readonly publicacoes?: Partial<FaseCronogramaDto['publicacoes']>;
   readonly bancasRequeridas?: FaseCronogramaDto['bancasRequeridas'];
@@ -80,10 +80,10 @@ export const RECURSO_DA_FASE: RecursoDaFaseDoServidor = {
   procedimentos: [],
 };
 
-const FASE_CANONICA: FaseCronogramaDto['faseCanonica'] = {
-  origemId: 'fase-canonica-homologacao',
+const TIPO_FASE: FaseCronogramaDto['tipoFase'] = {
+  origemId: 'tipo-fase-homologacao',
   origemData: {
-    codigo: 'NO_EDITAL' as FaseCronogramaDto['faseCanonica']['origemData']['codigo'],
+    codigo: 'NO_EDITAL' as FaseCronogramaDto['tipoFase']['origemData']['codigo'],
     rotulo: 'No edital',
   },
   agrupaEtapas: false,
@@ -143,7 +143,7 @@ export function faseDoServidor(parcial: FaseDoServidorParcial = {}): FaseCronogr
     chave: 'fase-1',
     id: parcial.id ?? 'snapshot-fase-1',
     codigo: parcial.codigo ?? 'HOMOLOGACAO_INSCRICOES',
-    faseCanonica: { ...FASE_CANONICA, ...parcial.faseCanonica },
+    tipoFase: { ...TIPO_FASE, ...parcial.tipoFase },
     cronograma: { ...CRONOGRAMA_DA_FASE, ...parcial.cronograma },
     publicacoes: { ...PUBLICACOES_DA_FASE, ...parcial.publicacoes },
     bancasRequeridas: parcial.bancasRequeridas ?? [BANCA_REQUERIDA],

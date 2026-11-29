@@ -15,7 +15,7 @@ type Fase = DocumentoDaConfiguracaoCronogramaFase;
 export interface FaseDoFormulario {
   readonly origem?: number;
   readonly chave: string;
-  readonly faseCanonicaCodigo: string;
+  readonly tipoFaseCodigo: string;
   readonly inicio: string;
   readonly fim: string;
   readonly unidadeResponsavelCodigo: string;

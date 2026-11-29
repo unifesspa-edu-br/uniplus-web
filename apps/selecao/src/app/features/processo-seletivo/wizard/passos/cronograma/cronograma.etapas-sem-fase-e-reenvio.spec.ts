@@ -253,7 +253,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
     await proximoPasso();
     const bancaLida = faseDoServidor().bancasRequeridas[0];
     const faseLida = faseDoServidor({
-      faseCanonica: { origemId: ID_RESULTADO },
+      tipoFase: { origemId: ID_RESULTADO },
       bancasRequeridas: [
         {
           ...bancaLida,

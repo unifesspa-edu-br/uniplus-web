@@ -24,7 +24,7 @@ function faseAdicional(fase: { id: string; codigo: string }, indice: number) {
   return faseDoServidor({
     id: fase.id,
     codigo: fase.codigo,
-    faseCanonica: { origemId: fase.id, coletaInscricao: false },
+    tipoFase: { origemId: fase.id, coletaInscricao: false },
     cronograma: {
       ordem: indice + 2,
       noMesmoMomentoDaAnterior: indice === 0,

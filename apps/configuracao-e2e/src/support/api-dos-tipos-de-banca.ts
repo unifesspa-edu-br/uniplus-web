@@ -84,7 +84,7 @@ async function mockarListas(page: Page, tipos: readonly object[]): Promise<void>
   await page.route(/\/api\/configuracao\/tipos-banca(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, headers: CORS_HEADERS, json: tipos }),
   );
-  await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (route) =>
+  await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, headers: CORS_HEADERS, json: [] }),
   );
 }

@@ -55,7 +55,7 @@ export class ProcessoSeletivoStore {
   readonly documentosExigidosAguardandoFormulario = signal(false);
 
   /**
-   * Detalhe canônico como o servidor o devolveu, preservado **inteiro**
+   * Detalhe como o servidor o devolveu, preservado **inteiro**
    * O rascunho é buffer de edição e só carrega as
    * dimensões que já têm tela; as demais — etapas, distribuição de vagas,
    * cronograma, atendimento e as outras — vivem aqui até o adaptador
@@ -164,7 +164,7 @@ export class ProcessoSeletivoStore {
   readonly publicacaoNaoConfirmada = signal(false);
 
   /**
-   * Código canônico da fase que o passo Cronograma deve abrir ao ser mostrado — o destino de
+   * Código do tipo de fase da fase que o passo Cronograma deve abrir ao ser mostrado — o destino de
    * quem chega de uma recusa que cita a fase. O Cronograma o consome e o limpa.
    */
   readonly faseEmFoco = signal<string | null>(null);

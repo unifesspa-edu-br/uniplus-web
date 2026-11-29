@@ -8,7 +8,7 @@ describe('precedência entre fases', () => {
     const violacoes = violacoesDePrecedencia(
       [
         fase({ codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 1 }),
-        fase({ codigo: 'INSCRICAO', ordem: 2, faseCanonicaId: 'id-2' }),
+        fase({ codigo: 'INSCRICAO', ordem: 2, tipoFaseId: 'id-2' }),
       ],
       [aresta({})],
     );
@@ -23,7 +23,7 @@ describe('precedência entre fases', () => {
       fase({
         codigo: 'HOMOLOGACAO_INSCRICOES',
         ordem: 2,
-        faseCanonicaId: 'id-2',
+        tipoFaseId: 'id-2',
         noMesmoMomentoDaAnterior: marcada,
       });
 
@@ -47,7 +47,7 @@ describe('precedência entre fases', () => {
       const terceira = fase({
         codigo: 'RESULTADO',
         ordem: 3,
-        faseCanonicaId: 'id-3',
+        tipoFaseId: 'id-3',
         noMesmoMomentoDaAnterior: true,
       });
       const ligacao = aresta({ antecessoraCodigo: 'INSCRICAO', sucessoraCodigo: 'RESULTADO' });
@@ -58,7 +58,7 @@ describe('precedência entre fases', () => {
     });
 
     it('avança o momento quando a fase seguinte não está marcada', () => {
-      const terceira = fase({ codigo: 'RESULTADO', ordem: 3, faseCanonicaId: 'id-3' });
+      const terceira = fase({ codigo: 'RESULTADO', ordem: 3, tipoFaseId: 'id-3' });
       const ligacao = aresta({ antecessoraCodigo: 'INSCRICAO', sucessoraCodigo: 'RESULTADO' });
 
       expect(violacoesDePrecedencia([inscricao, homologacao(true), terceira], [ligacao])).toEqual(
@@ -70,7 +70,7 @@ describe('precedência entre fases', () => {
       const invertida = fase({
         codigo: 'INSCRICAO',
         ordem: 2,
-        faseCanonicaId: 'id-2',
+        tipoFaseId: 'id-2',
         noMesmoMomentoDaAnterior: true,
       });
       const primeira = fase({ codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 1 });
@@ -101,7 +101,7 @@ describe('precedência entre fases', () => {
         fase({
           codigo: 'HOMOLOGACAO_INSCRICOES',
           ordem: 2,
-          faseCanonicaId: 'id-2',
+          tipoFaseId: 'id-2',
           inicio: '2026-03-15T08:00:00-03:00',
         }),
       ],
@@ -119,7 +119,7 @@ describe('precedência entre fases', () => {
         fase({
           codigo: 'HOMOLOGACAO_INSCRICOES',
           ordem: 2,
-          faseCanonicaId: 'id-2',
+          tipoFaseId: 'id-2',
           inicio: '2026-03-15T08:00:00-03:00',
         }),
       ],
@@ -141,7 +141,7 @@ describe('precedência entre fases', () => {
         fase({
           codigo: 'HOMOLOGACAO_INSCRICOES',
           ordem: 2,
-          faseCanonicaId: 'id-2',
+          tipoFaseId: 'id-2',
           inicio: '2026-03-21T02:59:59Z',
         }),
       ],
@@ -153,8 +153,8 @@ describe('precedência entre fases', () => {
 });
 
 describe('permutação de ordem', () => {
-  const a = fase({ faseCanonicaId: 'a', codigo: 'INSCRICAO', ordem: 1 });
-  const b = fase({ faseCanonicaId: 'b', codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 });
+  const a = fase({ tipoFaseId: 'a', codigo: 'INSCRICAO', ordem: 1 });
+  const b = fase({ tipoFaseId: 'b', codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 });
 
   it('acusa a troca direta entre duas fases retidas', () => {
     const depois = [

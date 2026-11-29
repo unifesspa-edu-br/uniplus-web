@@ -90,7 +90,7 @@ export async function mockarCatalogos(page: Page): Promise<void> {
   await responder(page, /\/api\//, [], CORS);
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
   await responder(page, /\/api\/configuracao\/tipos-processo(\?.*)?$/, TIPOS_DE_PROCESSO, CORS);
-  await responder(page, /\/api\/configuracao\/fases-canonicas(\?.*)?$/, FASES_DO_CATALOGO, CORS);
+  await responder(page, /\/api\/configuracao\/tipos-de-fase(\?.*)?$/, FASES_DO_CATALOGO, CORS);
   await responder(page, /\/api\/configuracao\/fatos-candidato(\?.*)?$/, FATOS_DO_CANDIDATO, CORS);
   await responder(page, /\/api\/publicacoes\/tipos-ato(\?.*)?$/, TIPOS_DE_ATO, CORS);
   await responder(page, /\/api\/organizacao\/unidades(\?.*)?$/, unidades, CORS);

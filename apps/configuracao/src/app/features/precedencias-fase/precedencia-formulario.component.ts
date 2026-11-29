@@ -9,7 +9,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
-import type { OpcaoDeFase } from './fases-do-grafo.store';
+import type { OpcaoDeFase } from './fases-das-precedencias.store';
 import { PrecedenciaForm, mensagemDaSucessora } from './precedencia-form';
 
 @Component({

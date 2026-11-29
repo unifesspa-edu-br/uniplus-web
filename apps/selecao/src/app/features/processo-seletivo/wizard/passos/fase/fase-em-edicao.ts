@@ -35,7 +35,7 @@ function ficaNaListaDePublicacoes(recusa: RecusaOrdenada, quantidadeDeLinhas: nu
  * pelo catálogo, ou pelo código quando a fase saiu dele.
  */
 export interface FaseNoSeletor {
-  readonly faseCanonicaId: string;
+  readonly tipoFaseId: string;
   readonly codigo: string;
   readonly ordem: number;
   readonly nome: string;
@@ -54,7 +54,7 @@ export class FaseEmEdicao {
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly recusasDoServidor = inject(RecusasDoServidorNasFases);
 
-  /** Fase aberta, pelo id da fase canônica — o identificador sempre presente. */
+  /** Fase aberta, pelo id do tipo de fase — o identificador sempre presente. */
   readonly faseAberta = signal('');
 
   readonly espelho = new EspelhoDaFase(this.store, () =>
@@ -70,7 +70,7 @@ export class FaseEmEdicao {
   readonly fasesNoSeletor = computed<readonly FaseNoSeletor[]>(() => {
     const fasePorId = this.catalogoDeFases.fasePorId();
     return this.fasesDoCronograma().map((fase) => ({
-      faseCanonicaId: fase.faseCanonicaId,
+      tipoFaseId: fase.tipoFaseId,
       codigo: fase.codigo,
       ordem: fase.ordem,
       nome: descreverFase(fase, fasePorId).nome,
@@ -80,7 +80,7 @@ export class FaseEmEdicao {
   /** A fase aberta como o rascunho a guarda, ou `null` sem cronograma. */
   readonly faseDoRascunho = computed<FaseDoCronograma | null>(() => {
     const aberta = this.faseAberta();
-    return this.fasesDoCronograma().find((fase) => fase.faseCanonicaId === aberta) ?? null;
+    return this.fasesDoCronograma().find((fase) => fase.tipoFaseId === aberta) ?? null;
   });
 
   /**
@@ -108,7 +108,7 @@ export class FaseEmEdicao {
   /** Nome da fase aberta, para o cabeçalho e para as mensagens. */
   readonly nomeDaFaseAberta = computed(() => {
     const aberta = this.faseAberta();
-    return this.fasesNoSeletor().find((fase) => fase.faseCanonicaId === aberta)?.nome ?? '';
+    return this.fasesNoSeletor().find((fase) => fase.tipoFaseId === aberta)?.nome ?? '';
   });
 
   /** As publicações preliminares da fase — as únicas que podem ancorar o prazo. */

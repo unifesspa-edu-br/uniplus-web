@@ -40,7 +40,7 @@ describe('Cronograma: divergência na releitura', () => {
         ...PROCESSO_COM_ETAPA_GRAVADA,
         cronogramaFases: [
           faseDoServidor({
-            faseCanonica: { origemId: ID_AVALIACAO },
+            tipoFase: { origemId: ID_AVALIACAO },
             bancasRequeridas: [],
           }),
         ],

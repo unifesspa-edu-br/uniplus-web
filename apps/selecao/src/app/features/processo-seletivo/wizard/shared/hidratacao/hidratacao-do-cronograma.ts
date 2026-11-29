@@ -60,12 +60,12 @@ type ProcedimentoDoDto = RecursoDaFaseDoDto['procedimentos'][number];
 type RecursoDaEtapaDoDto = EtapaDoDto['publicacoes']['recursos'][number];
 
 function congeladosDe(fase: FaseDoDto): NonNullable<FaseDoCronograma['congelados']> {
-  const { faseCanonica } = fase;
+  const { tipoFase } = fase;
   return {
-    origemData: faseCanonica.origemData.codigo,
-    agrupaEtapas: faseCanonica.agrupaEtapas,
-    coletaInscricao: faseCanonica.coletaInscricao,
-    coletaSolicitacaoIsencao: faseCanonica.coletaSolicitacaoIsencao,
+    origemData: tipoFase.origemData.codigo,
+    agrupaEtapas: tipoFase.agrupaEtapas,
+    coletaInscricao: tipoFase.coletaInscricao,
+    coletaSolicitacaoIsencao: tipoFase.coletaSolicitacaoIsencao,
   };
 }
 
@@ -99,9 +99,9 @@ function faseDe(fase: FaseDoDto): FaseDoCronograma {
 
 function identificacaoDaFaseDe(
   fase: FaseDoDto,
-): Pick<FaseDoCronograma, 'faseCanonicaId' | 'codigo' | 'congelados'> {
+): Pick<FaseDoCronograma, 'tipoFaseId' | 'codigo' | 'congelados'> {
   return {
-    faseCanonicaId: fase.faseCanonica.origemId,
+    tipoFaseId: fase.tipoFase.origemId,
     codigo: fase.codigo,
     // O detalhe traz o que a fase congelou; o catálogo pode não ter mais esta
     // fase, e é isto que mantém a tela sabendo o que ela exige.

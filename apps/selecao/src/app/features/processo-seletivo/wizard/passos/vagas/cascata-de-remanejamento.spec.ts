@@ -20,7 +20,7 @@ const LB_Q = 'mod-lb-q';
 const AC = 'mod-ac';
 
 /** Molde reduzido do `declaracaoDaRegra` real de `REMANEJ-CASCATA-LEI-12711` — duas origens, não oito, porque o que o teste prova é o encaixe, não o catálogo inteiro. */
-const ESQUEMA_ARGS_REAL = {
+const DECLARACAO_DA_REGRA_REAL = {
   destinoFinalCodigo: 'AC',
   ordens: [
     { origem: 'LB_PPI', destinos: ['LB_Q', 'AC'] },
@@ -30,8 +30,9 @@ const ESQUEMA_ARGS_REAL = {
 
 /** A fixture já é provada válida em `describe('matrizDaRegra', …)`; aqui só evita `!` nos testes seguintes. */
 function matrizReal(): MatrizDaOrdemDeRemanejamento {
-  const matriz = matrizDaRegra(ESQUEMA_ARGS_REAL);
-  if (matriz === null) throw new Error('ESQUEMA_ARGS_REAL deveria produzir uma matriz válida.');
+  const matriz = matrizDaRegra(DECLARACAO_DA_REGRA_REAL);
+  if (matriz === null)
+    throw new Error('DECLARACAO_DA_REGRA_REAL deveria produzir uma matriz válida.');
   return matriz;
 }
 
@@ -54,7 +55,7 @@ function modalidade(
   };
 }
 
-// As duas origens que ESQUEMA_ARGS_REAL declara (LB_PPI e LB_Q) seguem a
+// As duas origens que DECLARACAO_DA_REGRA_REAL declara (LB_PPI e LB_Q) seguem a
 // cascata no catálogo — como no seed real, onde toda origem que a regra
 // ordena é também a modalidade marcada ordem de remanejamento. AC é só o fallback
 // terminal: nunca origem, por isso nunca marcado.
@@ -88,7 +89,7 @@ function ofertaFederal(
 
 describe('matrizDaRegra', () => {
   it('lê o declaracaoDaRegra real de REMANEJ-CASCATA-LEI-12711', () => {
-    expect(matrizDaRegra(ESQUEMA_ARGS_REAL)).toEqual({
+    expect(matrizDaRegra(DECLARACAO_DA_REGRA_REAL)).toEqual({
       fallbackCodigo: 'AC',
       ordens: [
         { origem: 'LB_PPI', destinos: ['LB_Q', 'AC'] },

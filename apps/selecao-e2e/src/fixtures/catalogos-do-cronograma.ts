@@ -22,7 +22,7 @@ export const TIPOS_PROCESSO = [
   },
 ] as const;
 
-export const FASES_CANONICAS = [
+export const TIPOS_DE_FASE = [
   {
     id: '01960000-0000-7000-0000-0000000000c1',
     codigo: 'COLETA_INSCRICAO',
@@ -116,7 +116,7 @@ export const ROTULO_CONVENCAO = 'CONTAGEM-PRAZO-EXCLUI-DIA-INICIAL (v1)';
 
 const CATALOGOS: readonly CatalogoMockado[] = [
   ['configuracao/tipos-processo', TIPOS_PROCESSO],
-  ['configuracao/fases-canonicas', FASES_CANONICAS],
+  ['configuracao/tipos-de-fase', TIPOS_DE_FASE],
   ['configuracao/precedencias-fase', []],
   ['organizacao/unidades', []],
   ['configuracao/tipos-banca', TIPOS_DE_BANCA],

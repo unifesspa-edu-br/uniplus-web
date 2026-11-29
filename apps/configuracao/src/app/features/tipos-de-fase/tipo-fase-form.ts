@@ -1,0 +1,144 @@
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+  AtualizarTipoFaseCommand,
+  TipoFaseDto,
+  OrigemDataFaseCodigo,
+} from '@uniplus/shared-data/configuracao';
+import { respostaExigida } from '@uniplus/shared-data/utils';
+import {
+  controlNameFromBackendField,
+  controleDeMarca,
+  controleDeTexto,
+  nullIfBlank,
+  obrigatorioNaoEmBranco,
+} from '../../shared/formulario';
+
+export const CODIGO_FASE_SOLICITACAO_ISENCAO = 'SOLICITACAO_ISENCAO';
+
+/** Quais sinalizadores de fase a tela oferece para edição. */
+export interface SinalizadoresAdmitidos {
+  readonly agrupaEtapas: boolean;
+}
+
+/**
+ * Único ponto que decide a visibilidade do campo "agrupa etapas": a fase informa por
+ * `admiteAgruparEtapas` se o admite. Sem fase em edição, o campo não é oferecido. O comando de
+ * atualização não depende dela: devolve o sinalizador como foi lido.
+ */
+export function sinalizadoresAdmitidos(fase: TipoFaseDto | null): SinalizadoresAdmitidos {
+  return {
+    agrupaEtapas: fase?.admiteAgruparEtapas ?? false,
+  };
+}
+
+export interface FaseForm {
+  codigo: FormControl<string>;
+  unidadeSugeridaId: FormControl<string>;
+  nome: FormControl<string>;
+  descricao: FormControl<string>;
+  baseLegal: FormControl<string>;
+  agrupaEtapas: FormControl<boolean>;
+  permitePedidoDeReenvio: FormControl<boolean>;
+  origemData: FormControl<OrigemDataFaseCodigo | null>;
+  coletaInscricao: FormControl<boolean>;
+  coletaSolicitacaoIsencao: FormControl<boolean>;
+  organizadaEmChamadas: FormControl<boolean | null>;
+}
+
+const CAMPOS: ReadonlySet<string> = new Set<keyof FaseForm>([
+  'codigo',
+  'unidadeSugeridaId',
+  'nome',
+  'descricao',
+  'baseLegal',
+  'agrupaEtapas',
+  'permitePedidoDeReenvio',
+  'origemData',
+  'coletaInscricao',
+  'coletaSolicitacaoIsencao',
+  'organizadaEmChamadas',
+]);
+
+export function criarFormularioDeFase(): FormGroup<FaseForm> {
+  return new FormGroup<FaseForm>({
+    codigo: controleDeTexto(Validators.required, Validators.maxLength(60)),
+    unidadeSugeridaId: controleDeTexto(),
+    nome: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
+    descricao: controleDeTexto(Validators.maxLength(300)),
+    baseLegal: controleDeTexto(Validators.maxLength(500)),
+    agrupaEtapas: controleDeMarca(false),
+    permitePedidoDeReenvio: controleDeMarca(false),
+    origemData: new FormControl<OrigemDataFaseCodigo | null>(null, Validators.required),
+    coletaInscricao: controleDeMarca(false),
+    coletaSolicitacaoIsencao: controleDeMarca(false),
+    organizadaEmChamadas: new FormControl<boolean | null>(null, Validators.required),
+  });
+}
+
+export function valoresDaFase(fase: TipoFaseDto) {
+  return {
+    codigo: fase.codigo,
+    unidadeSugeridaId: fase.unidadeSugerida?.origemId ?? '',
+    nome: fase.nome,
+    descricao: fase.descricao ?? '',
+    baseLegal: fase.baseLegal ?? '',
+    agrupaEtapas: fase.agrupaEtapas,
+    permitePedidoDeReenvio: fase.permitePedidoDeReenvio,
+    origemData: fase.origemData.codigo,
+    coletaInscricao: fase.coletaInscricao,
+    coletaSolicitacaoIsencao: fase.coletaSolicitacaoIsencao,
+    organizadaEmChamadas: fase.organizadaEmChamadas,
+  };
+}
+
+export function controleDoCampoDoServidor(field: string): keyof FaseForm | null {
+  return controlNameFromBackendField<keyof FaseForm>(field, CAMPOS);
+}
+
+/**
+ * A marca de isenção é derivada do código, e a fase de isenção não coleta inscrição: o agregado
+ * recusa as duas janelas na mesma fase.
+ */
+export function derivarMarcaDeIsencao(form: FormGroup<FaseForm>, codigo: string): void {
+  const ehIsencao = codigo === CODIGO_FASE_SOLICITACAO_ISENCAO;
+  const { coletaSolicitacaoIsencao, coletaInscricao } = form.controls;
+  if (coletaSolicitacaoIsencao.value !== ehIsencao) coletaSolicitacaoIsencao.setValue(ehIsencao);
+  if (ehIsencao && coletaInscricao.value) coletaInscricao.setValue(false);
+}
+
+type ValoresDaFase = ReturnType<FormGroup<FaseForm>['getRawValue']>;
+
+function textosAparados(valor: ValoresDaFase) {
+  return {
+    nome: valor.nome.trim(),
+    descricao: nullIfBlank(valor.descricao),
+    unidadeSugeridaId: nullIfBlank(valor.unidadeSugeridaId),
+    baseLegal: nullIfBlank(valor.baseLegal),
+  };
+}
+
+function marcasDaFase(valor: ValoresDaFase) {
+  return {
+    agrupaEtapas: valor.agrupaEtapas,
+    permitePedidoDeReenvio: valor.permitePedidoDeReenvio,
+    coletaInscricao: valor.coletaInscricao,
+    coletaSolicitacaoIsencao: valor.coletaSolicitacaoIsencao,
+    organizadaEmChamadas: respostaExigida(
+      valor.organizadaEmChamadas,
+      'se a fase é organizada em chamadas',
+    ),
+  };
+}
+
+export function comandoDeAtualizacao(
+  id: string,
+  form: FormGroup<FaseForm>,
+): AtualizarTipoFaseCommand {
+  const valor = form.getRawValue();
+  return {
+    id,
+    ...textosAparados(valor),
+    ...marcasDaFase(valor),
+    origemData: valor.origemData,
+  };
+}

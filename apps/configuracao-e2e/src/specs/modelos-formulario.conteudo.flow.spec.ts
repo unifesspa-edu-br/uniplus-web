@@ -171,7 +171,7 @@ async function mockarApi(page: Page, recusa: object | null = null): Promise<Grav
   const gravacoes: Gravacoes = { corpos: [] };
   await mockarVocabularioDeTiposDeCampo(page);
   await page.route(
-    /\/api\/configuracao\/(tipos-processo|fases-canonicas|tipos-documento|termos-consentimento)(\?.*)?$/,
+    /\/api\/configuracao\/(tipos-processo|tipos-de-fase|tipos-documento|termos-consentimento)(\?.*)?$/,
     (route) => responderJson(route, 200, []),
   );
   await page.route('**/api/configuracao/vocabularios/tipos-restricao-valor?*', (route) =>

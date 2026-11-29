@@ -13,7 +13,7 @@ import { SEM_RECUSAS_DA_PUBLICACAO } from './recusas-da-publicacao-no-cronograma
 const PRIMEIRA = umaBancaRequeridaDaFase({ id: 'id-1', identificadorLocal: 'banca-1' });
 const SEGUNDA = umaBancaRequeridaDaFase({ id: 'id-2', identificadorLocal: 'banca-2' });
 const FASE = umaFaseDoCronograma({
-  faseCanonicaId: 'fase-a',
+  tipoFaseId: 'fase-a',
   codigo: 'A',
   bancasRequeridas: [PRIMEIRA, SEGUNDA],
 });

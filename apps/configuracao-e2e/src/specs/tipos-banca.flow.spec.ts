@@ -48,7 +48,7 @@ async function mockApi(
   page: Page,
   capturado: Capturado,
   lista: readonly unknown[],
-  fasesCanonicas: readonly unknown[] = [],
+  tiposDeFase: readonly unknown[] = [],
 ): Promise<void> {
   await page.route(/\/api\/configuracao\/admin\/tipos-banca\/[^/?]+$/, async (route) => {
     if (route.request().method() === 'DELETE') {
@@ -88,8 +88,8 @@ async function mockApi(
     }),
   );
   await page.route(/\/api\/configuracao\/tipos-banca(\?.*)?$/, (route) => jsonRoute(route, lista));
-  await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (route) =>
-    jsonRoute(route, fasesCanonicas),
+  await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (route) =>
+    jsonRoute(route, tiposDeFase),
   );
 }
 
@@ -161,7 +161,7 @@ test.describe('Tipo de banca — sem criação pela interface (#713)', () => {
     expect(capturado.posts).toHaveLength(0);
   });
 
-  test('CA-14: "Fase típica" aceita texto livre sem corresponder a nenhuma fase canônica', async ({
+  test('CA-14: "Fase típica" aceita texto livre sem corresponder a nenhum tipo de fase', async ({
     page,
   }) => {
     const capturado = novoCapturado();
@@ -200,6 +200,9 @@ test.describe('Tipo de banca — sem criação pela interface (#713)', () => {
       })
       .click();
     const dialog = page.locator('dialog.uni-dialog[open]');
+    await expect(dialog).toContainText(
+      'Os editais existentes manterão os dados da banca que já tinham',
+    );
     await dialog.getByRole('button', { name: 'Remover', exact: true }).click();
 
     await expect.poll(() => capturado.deletedIds.length).toBe(1);

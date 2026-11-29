@@ -4,7 +4,7 @@ import { NEVER, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CategoriasDocumentoApi,
-  FasesCanonicasApi,
+  TiposDeFaseApi,
   FatosCandidatoApi,
   PrecedenciasFaseApi,
   TiposBancaApi,
@@ -74,7 +74,7 @@ function montar(falhas: Falhas = {}, buscas?: Buscas) {
         },
       },
       {
-        provide: FasesCanonicasApi,
+        provide: TiposDeFaseApi,
         useValue: {
           listar: () => {
             buscas?.fases();

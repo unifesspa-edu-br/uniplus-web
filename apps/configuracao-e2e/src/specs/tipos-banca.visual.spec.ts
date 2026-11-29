@@ -62,9 +62,7 @@ test.describe('Tipos de banca — geometria da página e do formulário', () => 
     await page.route(/\/api\/configuracao\/tipos-banca(\?.*)?$/, (route) =>
       responder(route, [BANCA]),
     );
-    await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (route) =>
-      responder(route, []),
-    );
+    await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (route) => responder(route, []));
   });
 
   test('drawer fechado não ocupa espaço entre os blocos', async ({ page }) => {

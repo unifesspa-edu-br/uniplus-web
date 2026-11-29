@@ -19,7 +19,7 @@ const PROBLEMA = { 'content-type': 'application/problem+json' };
 
 const escolhido: MotivoDeDecisaoDoProcessoDto = {
   motivoDeDecisaoId: MOTIVO,
-  lugar: { faseCanonicaOrigemId: FASE, etapaId: null },
+  lugar: { tipoFaseOrigemId: FASE, etapaId: null },
   tipo: {
     codigo: TipoMotivoDeDecisaoCodigo.HOMOLOGACAO_DAS_INSCRICOES,
     rotulo: 'Homologação das inscrições',

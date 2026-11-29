@@ -7,7 +7,7 @@ import {
   Pagina,
   avaliacaoClassificacao,
   criado,
-  faseCanonica,
+  tipoFase,
   inscricaoHomologacao,
   montarPagina,
   sucesso,
@@ -29,12 +29,18 @@ describe('PrecedenciasFasePage', () => {
   describe('com as fases cadastradas', () => {
     beforeEach(async () => {
       p = await montarPagina([inscricaoHomologacao, avaliacaoClassificacao], {
-        cadastro: [faseCanonica('AVALIACAO', 'Avaliação')],
+        cadastro: [tipoFase('AVALIACAO', 'Avaliação')],
       });
     });
     afterEach(() => p.http.verify());
 
-    it('lista as arestas com antecessora, sucessora, nome da fase e sobreposição', () => {
+    it('explica a precedência em linguagem direta', () => {
+      expect(p.fixture.nativeElement.querySelector('.page-header__desc').textContent.trim()).toBe(
+        'Defina quais tipos de fase do cronograma devem acontecer antes de outros · UNI-REQ-0064.',
+      );
+    });
+
+    it('lista as precedências com antecessora, sucessora, nome da fase e sobreposição', () => {
       expect(linhas()).toHaveLength(2);
       const texto = linhas()[0].textContent ?? '';
       expect(texto).toContain('INSCRICAO');
@@ -64,7 +70,7 @@ describe('PrecedenciasFasePage', () => {
       expect(linhas()[0].textContent).toContain('HOMOLOGACAO_INSCRICOES');
 
       await buscar('nada');
-      expect(p.fixture.nativeElement.textContent).toContain('Nenhuma aresta encontrada');
+      expect(p.fixture.nativeElement.textContent).toContain('Nenhuma precedência encontrada');
     });
 
     it('as opções vêm do catálogo, na ordem dele, e marcam as fases ainda não cadastradas', async () => {
@@ -93,7 +99,7 @@ describe('PrecedenciasFasePage', () => {
       expect(p.elemento('caption.sr-only').textContent).toContain('Precedências entre fases');
     });
 
-    it('cria a aresta, avisa o sucesso e anuncia o desfecho na página', async () => {
+    it('cria a precedencia, avisa o sucesso e anuncia o desfecho na página', async () => {
       await p.abrirCadastro();
       const post = await p.enviar();
       expect(post.request.method).toBe('POST');
@@ -107,8 +113,8 @@ describe('PrecedenciasFasePage', () => {
       await p.recarregarCom([inscricaoHomologacao]);
 
       expect(p.edicao.aberto()).toBe(false);
-      expect(p.sucessos).toHaveBeenCalledWith('Aresta criada');
-      expect(p.statusDaPagina()).toBe('Aresta criada.');
+      expect(p.sucessos).toHaveBeenCalledWith('Precedência criada');
+      expect(p.statusDaPagina()).toBe('Precedência criada.');
     });
 
     it('na edição o par é somente leitura e a atualização leva só a sobreposição', async () => {
@@ -125,11 +131,11 @@ describe('PrecedenciasFasePage', () => {
       put.flush(...sucesso());
       await p.recarregarCom([inscricaoHomologacao, avaliacaoClassificacao]);
 
-      expect(p.sucessos).toHaveBeenCalledWith('Aresta atualizada');
-      expect(p.statusDaPagina()).toBe('Aresta atualizada.');
+      expect(p.sucessos).toHaveBeenCalledWith('Precedência atualizada');
+      expect(p.statusDaPagina()).toBe('Precedência atualizada.');
     });
 
-    it('o cadastro aberto depois de uma edição não herda o par nem o id da aresta editada', async () => {
+    it('o cadastro aberto depois de uma edição não herda o par nem o id da precedência editada', async () => {
       await p.abrirEdicao(inscricaoHomologacao);
       p.elemento<HTMLButtonElement>('.form-drawer__footer button').click();
       await p.propagar();
@@ -152,9 +158,9 @@ describe('PrecedenciasFasePage', () => {
       await p.propagar();
 
       const dialogo = p.elemento('cfg-confirmacao-de-remocao');
-      expect(dialogo.textContent).toContain('Remover aresta de precedência');
+      expect(dialogo.textContent).toContain('Remover precedência');
       expect(dialogo.textContent).toContain(
-        'Deseja remover a aresta de INSCRICAO para HOMOLOGACAO_INSCRICOES?',
+        'Deseja remover a precedência de INSCRICAO para HOMOLOGACAO_INSCRICOES?',
       );
       expect(p.confirmar().textContent?.trim()).toBe('Remover');
       p.http.expectNone(`${ESCRITA}/${inscricaoHomologacao.id}`);
@@ -171,10 +177,10 @@ describe('PrecedenciasFasePage', () => {
 
       expect(p.edicao.confirmando()).toBe(false);
       expect(p.sucessos).toHaveBeenCalledWith(
-        'Aresta removida',
+        'Precedência removida',
         'INSCRICAO → HOMOLOGACAO_INSCRICOES',
       );
-      expect(p.statusDaPagina()).toBe('Aresta INSCRICAO → HOMOLOGACAO_INSCRICOES removida.');
+      expect(p.statusDaPagina()).toBe('Precedência INSCRICAO → HOMOLOGACAO_INSCRICOES removida.');
     });
 
     it('cada ação mostra seu ícone e sua dica', () => {
@@ -200,7 +206,7 @@ describe('PrecedenciasFasePage', () => {
       expect(proxima.request.params.get('direction')).toBe('next');
       proxima.flush([avaliacaoClassificacao]);
       await p.propagar();
-      expect(p.store.arestas()).toEqual([avaliacaoClassificacao]);
+      expect(p.store.precedencias()).toEqual([avaliacaoClassificacao]);
 
       p.store.recarregar();
       await p.propagar();
@@ -208,7 +214,7 @@ describe('PrecedenciasFasePage', () => {
       expect(primeira.request.params.has('cursor')).toBe(false);
       primeira.flush([inscricaoHomologacao]);
       await p.propagar();
-      expect(p.store.arestas()).toEqual([inscricaoHomologacao]);
+      expect(p.store.precedencias()).toEqual([inscricaoHomologacao]);
     });
   });
 
@@ -217,12 +223,12 @@ describe('PrecedenciasFasePage', () => {
 
     it('percorre todas as páginas do cadastro sem truncar, e só marca a fase que falta nele', async () => {
       p = await montarPagina([inscricaoHomologacao], {
-        cadastro: [faseCanonica('INSCRICAO', 'Inscrição')],
+        cadastro: [tipoFase('INSCRICAO', 'Inscrição')],
         linkDoCadastro: `<${FASES}?cursor=pagina-2&direction=next>; rel="next"`,
       });
       p.http
         .expectOne((r) => r.url === FASES && r.params.get('cursor') === 'pagina-2')
-        .flush([faseCanonica('HOMOLOGACAO_INSCRICOES', 'Homologação')]);
+        .flush([tipoFase('HOMOLOGACAO_INSCRICOES', 'Homologação')]);
       await p.propagar();
       p.novo().click();
       await p.propagar();
@@ -249,7 +255,7 @@ describe('PrecedenciasFasePage', () => {
       await p.propagar();
       expect(opcoesDe('antecessoraCodigo')).toContain('INSCRICAO — Inscrição');
 
-      await p.responderCadastro([faseCanonica('AVALIACAO', 'Avaliação')]);
+      await p.responderCadastro([tipoFase('AVALIACAO', 'Avaliação')]);
       expect(opcoesDe('antecessoraCodigo')).toContain('INSCRICAO — Inscrição (não cadastrada)');
       expect(opcoesDe('antecessoraCodigo')).toContain('AVALIACAO — Avaliação');
     });
@@ -333,7 +339,7 @@ describe('PrecedenciasFasePage', () => {
       await p.propagar();
 
       expect(aviso()).toBeNull();
-      expect(p.fasesDoGrafo.nomeDaFase('INSCRICAO')).toBe('Inscrição');
+      expect(p.fasesDoPrecedencias.nomeDaFase('INSCRICAO')).toBe('Inscrição');
       expect(document.activeElement).toBe(p.elemento('#cfg-precedencias-fase-list-title'));
     });
 

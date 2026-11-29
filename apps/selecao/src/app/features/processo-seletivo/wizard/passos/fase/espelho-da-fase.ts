@@ -87,9 +87,7 @@ export class EspelhoDaFase {
   private escreverNoRascunho(fase: FaseDoCronograma): void {
     const fases = this.store
       .draft()
-      .cronograma.fases.map((atual) =>
-        atual.faseCanonicaId === fase.faseCanonicaId ? fase : atual,
-      );
+      .cronograma.fases.map((atual) => (atual.tipoFaseId === fase.tipoFaseId ? fase : atual));
     this.store.patchObjectSection('cronograma', { fases });
     this.aoEscrever();
   }

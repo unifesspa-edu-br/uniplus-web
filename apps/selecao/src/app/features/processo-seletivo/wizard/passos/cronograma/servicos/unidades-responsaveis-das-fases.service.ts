@@ -69,12 +69,11 @@ export class UnidadesResponsaveisDasFases {
   }
 
   /**
-   * A unidade que a fase canônica sugere, quando está entre as unidades carregadas; senão a
+   * A unidade que o tipo de fase sugere, quando está entre as unidades carregadas; senão a
    * unidade administradora do processo.
    */
-  unidadeInicialDaFase(faseCanonicaId: string): string | null {
-    const sugerida = this.catalogoDeFases.fasePorId().get(faseCanonicaId)
-      ?.unidadeSugerida?.origemId;
+  unidadeInicialDaFase(tipoFaseId: string): string | null {
+    const sugerida = this.catalogoDeFases.fasePorId().get(tipoFaseId)?.unidadeSugerida?.origemId;
     if (
       sugerida !== undefined &&
       this.catalogoDeUnidades.opcoes().some((opcao) => opcao.id === sugerida)

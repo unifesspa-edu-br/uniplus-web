@@ -63,12 +63,7 @@ export function comoComandoDeFase(fase: FaseDoCronograma): FaseCronogramaInput {
 
 type AgendaDaFaseInput = Pick<
   FaseCronogramaInput,
-  | 'ordem'
-  | 'faseCanonicaId'
-  | 'inicio'
-  | 'fim'
-  | 'noMesmoMomentoDaAnterior'
-  | 'unidadeResponsavelId'
+  'ordem' | 'tipoFaseId' | 'inicio' | 'fim' | 'noMesmoMomentoDaAnterior' | 'unidadeResponsavelId'
 >;
 
 type DeclaracoesDaFaseInput = Omit<FaseCronogramaInput, keyof AgendaDaFaseInput>;
@@ -76,7 +71,7 @@ type DeclaracoesDaFaseInput = Omit<FaseCronogramaInput, keyof AgendaDaFaseInput>
 function comoComandoDaAgendaDaFase(fase: FaseDoCronograma): AgendaDaFaseInput {
   return {
     ordem: fase.ordem,
-    faseCanonicaId: fase.faseCanonicaId,
+    tipoFaseId: fase.tipoFaseId,
     inicio: fase.inicio,
     fim: fase.fim,
     noMesmoMomentoDaAnterior: fase.noMesmoMomentoDaAnterior,

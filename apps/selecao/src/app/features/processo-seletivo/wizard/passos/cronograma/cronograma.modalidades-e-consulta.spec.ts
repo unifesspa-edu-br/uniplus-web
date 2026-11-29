@@ -67,7 +67,7 @@ describe('CronogramaPassoComponent: modalidades ofertadas e consulta', () => {
     const FASE = faseDoServidor({
       id: 'F-INSCRICAO',
       codigo: 'INSCRICAO',
-      faseCanonica: { coletaInscricao: true },
+      tipoFase: { coletaInscricao: true },
     });
     const DISTRIBUICAO = [
       {

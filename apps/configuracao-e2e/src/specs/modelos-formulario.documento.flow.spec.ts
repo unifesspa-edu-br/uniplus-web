@@ -176,7 +176,7 @@ async function atenderModelo(route: Route, corpos: unknown[], recusar: boolean):
 
 const RECURSOS_VAZIOS = [
   'tipos-processo',
-  'fases-canonicas',
+  'tipos-de-fase',
   'tipos-documento',
   'termos-consentimento',
   'vocabularios/tipos-restricao-valor',

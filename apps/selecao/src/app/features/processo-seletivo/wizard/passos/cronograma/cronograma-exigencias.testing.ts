@@ -1,6 +1,6 @@
 import type { BaseLegalConfig, ExigenciaDeDocumento } from '../../processo-seletivo.models';
 import { regraDoRascunho } from '../../shared/exigencias/exigencias.testing';
-import { FASES_CANONICAS, ID_AVALIACAO } from './cronograma.testing';
+import { TIPOS_DE_FASE, ID_AVALIACAO } from './cronograma.testing';
 import type { ContextoDoCronograma } from './cronograma-passo.testing';
 
 const DOCUMENTO_GERAL_E_OBRIGATORIO = {
@@ -25,7 +25,7 @@ function documentoDaAvaliacao(
 ): ExigenciaDeDocumento {
   return {
     ...DOCUMENTO_GERAL_E_OBRIGATORIO,
-    faseCodigo: FASES_CANONICAS.find((f) => f.id === ID_AVALIACAO)?.codigo ?? '',
+    faseCodigo: TIPOS_DE_FASE.find((f) => f.id === ID_AVALIACAO)?.codigo ?? '',
     condicoes: [],
     basesLegais,
     ...patch,

@@ -10,7 +10,7 @@ import { TiposBancaPage } from './tipos-banca.page';
 
 const BASE = 'http://localhost:5000';
 const LISTA = `${BASE}/api/configuracao/tipos-banca`;
-const FASES = `${BASE}/api/configuracao/fases-canonicas`;
+const FASES = `${BASE}/api/configuracao/tipos-de-fase`;
 const ESCRITA = `${BASE}/api/configuracao/admin/tipos-banca/b2`;
 const banca: TipoBancaDto = {
   id: 'b2',

@@ -305,7 +305,7 @@ describe('OfertasCursoPage — regras do formulário', () => {
       expect(valoresDeTurno()).toEqual([valoresDaOferta.turnos[2].codigo]);
     });
 
-    it('envia os turnos em ordem canônica, qualquer que seja a ordem de marcação', async () => {
+    it('envia os turnos em ordem padrão, qualquer que seja a ordem de marcação', async () => {
       p = await montarPagina([]);
       await p.abrirCadastro();
       p.preencher('regimeDeTurno', valoresDaOferta.integral.codigo);

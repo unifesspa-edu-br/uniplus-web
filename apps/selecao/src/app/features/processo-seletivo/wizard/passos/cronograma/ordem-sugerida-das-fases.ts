@@ -1,4 +1,4 @@
-import type { FaseCanonicaDto, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
 
 /**
  * Fases em ordem cronológica sugerida, derivada das precedências cadastradas.
@@ -15,9 +15,9 @@ import type { FaseCanonicaDto, PrecedenciaFaseDto } from '@uniplus/shared-data/c
  * perder fase. Isto sugere; quem arbitra continua sendo o servidor.
  */
 export function ordemSugeridaDasFases(
-  fases: readonly FaseCanonicaDto[],
+  fases: readonly TipoFaseDto[],
   precedencias: readonly PrecedenciaFaseDto[],
-): readonly FaseCanonicaDto[] {
+): readonly TipoFaseDto[] {
   const porCodigo = new Map(fases.map((fase) => [fase.codigo, fase]));
   const codigos = ordenarPorPrecedencia(fases, grafoDePrecedencias(porCodigo, precedencias));
   const ordenado = codigos.flatMap((codigo) => porCodigo.get(codigo) ?? []);
@@ -29,9 +29,9 @@ export function ordemSugeridaDasFases(
  * sumir com elas do seletor.
  */
 function comFasesForaDaOrdem(
-  fases: readonly FaseCanonicaDto[],
-  ordenado: readonly FaseCanonicaDto[],
-): readonly FaseCanonicaDto[] {
+  fases: readonly TipoFaseDto[],
+  ordenado: readonly TipoFaseDto[],
+): readonly TipoFaseDto[] {
   const incluidos = new Set(ordenado.map((fase) => fase.codigo));
   return [...ordenado, ...fases.filter((fase) => !incluidos.has(fase.codigo))];
 }
@@ -47,7 +47,7 @@ interface GrafoDePrecedencias {
  * liberação.
  */
 function ordenarPorPrecedencia(
-  fases: readonly FaseCanonicaDto[],
+  fases: readonly TipoFaseDto[],
   { sucessores, grauDeEntrada }: GrafoDePrecedencias,
 ): string[] {
   const naOrdemDoCatalogo = comparadorPelaOrdemDoCatalogo(fases);
@@ -63,7 +63,7 @@ function ordenarPorPrecedencia(
 }
 
 function comparadorPelaOrdemDoCatalogo(
-  fases: readonly FaseCanonicaDto[],
+  fases: readonly TipoFaseDto[],
 ): (a: string, b: string) => number {
   const posicao = new Map(fases.map((fase, indice) => [fase.codigo, indice]));
   return (a, b) => (posicao.get(a) ?? 0) - (posicao.get(b) ?? 0);
@@ -71,7 +71,7 @@ function comparadorPelaOrdemDoCatalogo(
 
 /** Os sucessores de cada fase e quantas antecessoras cada uma ainda espera. */
 function grafoDePrecedencias(
-  porCodigo: ReadonlyMap<string, FaseCanonicaDto>,
+  porCodigo: ReadonlyMap<string, TipoFaseDto>,
   precedencias: readonly PrecedenciaFaseDto[],
 ): GrafoDePrecedencias {
   const grafo = {
