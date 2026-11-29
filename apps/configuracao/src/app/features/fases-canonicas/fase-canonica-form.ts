@@ -18,19 +18,16 @@ export const CODIGO_FASE_SOLICITACAO_ISENCAO = 'SOLICITACAO_ISENCAO';
 /** Quais sinalizadores de fase a tela oferece para edição. */
 export interface SinalizadoresAdmitidos {
   readonly agrupaEtapas: boolean;
-  readonly permiteComplementacao: boolean;
 }
 
 /**
- * Único ponto que decide a visibilidade dos campos "agrupa etapas" e "permite complementação":
- * a fase informa o que admite por `admiteAgruparEtapas` e `admiteComplementacao`. Sem fase em
- * edição, nenhum dos dois é oferecido. O comando de atualização não depende dela: devolve os
- * sinalizadores como foram lidos.
+ * Único ponto que decide a visibilidade do campo "agrupa etapas": a fase informa por
+ * `admiteAgruparEtapas` se o admite. Sem fase em edição, o campo não é oferecido. O comando de
+ * atualização não depende dela: devolve o sinalizador como foi lido.
  */
 export function sinalizadoresAdmitidos(fase: FaseCanonicaDto | null): SinalizadoresAdmitidos {
   return {
     agrupaEtapas: fase?.admiteAgruparEtapas ?? false,
-    permiteComplementacao: fase?.admiteComplementacao ?? false,
   };
 }
 
@@ -41,7 +38,7 @@ export interface FaseForm {
   descricao: FormControl<string>;
   baseLegal: FormControl<string>;
   agrupaEtapas: FormControl<boolean>;
-  permiteComplementacao: FormControl<boolean>;
+  permitePedidoDeReenvio: FormControl<boolean>;
   origemData: FormControl<OrigemDataFaseCodigo | null>;
   coletaInscricao: FormControl<boolean>;
   coletaSolicitacaoIsencao: FormControl<boolean>;
@@ -55,7 +52,7 @@ const CAMPOS: ReadonlySet<string> = new Set<keyof FaseForm>([
   'descricao',
   'baseLegal',
   'agrupaEtapas',
-  'permiteComplementacao',
+  'permitePedidoDeReenvio',
   'origemData',
   'coletaInscricao',
   'coletaSolicitacaoIsencao',
@@ -70,7 +67,7 @@ export function criarFormularioDeFase(): FormGroup<FaseForm> {
     descricao: controleDeTexto(Validators.maxLength(300)),
     baseLegal: controleDeTexto(Validators.maxLength(500)),
     agrupaEtapas: controleDeMarca(false),
-    permiteComplementacao: controleDeMarca(false),
+    permitePedidoDeReenvio: controleDeMarca(false),
     origemData: new FormControl<OrigemDataFaseCodigo | null>(null, Validators.required),
     coletaInscricao: controleDeMarca(false),
     coletaSolicitacaoIsencao: controleDeMarca(false),
@@ -86,7 +83,7 @@ export function valoresDaFase(fase: FaseCanonicaDto) {
     descricao: fase.descricao ?? '',
     baseLegal: fase.baseLegal ?? '',
     agrupaEtapas: fase.agrupaEtapas,
-    permiteComplementacao: fase.permiteComplementacao,
+    permitePedidoDeReenvio: fase.permitePedidoDeReenvio,
     origemData: fase.origemData.codigo,
     coletaInscricao: fase.coletaInscricao,
     coletaSolicitacaoIsencao: fase.coletaSolicitacaoIsencao,
@@ -123,7 +120,7 @@ function textosAparados(valor: ValoresDaFase) {
 function marcasDaFase(valor: ValoresDaFase) {
   return {
     agrupaEtapas: valor.agrupaEtapas,
-    permiteComplementacao: valor.permiteComplementacao,
+    permitePedidoDeReenvio: valor.permitePedidoDeReenvio,
     coletaInscricao: valor.coletaInscricao,
     coletaSolicitacaoIsencao: valor.coletaSolicitacaoIsencao,
     organizadaEmChamadas: respostaExigida(

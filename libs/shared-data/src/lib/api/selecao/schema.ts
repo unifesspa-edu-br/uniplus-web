@@ -5901,7 +5901,7 @@ export interface components {
             readonly origemId: string;
             readonly origemData: components["schemas"]["OrigemDataFase"];
             readonly agrupaEtapas: boolean;
-            readonly permiteComplementacao: boolean;
+            readonly permitePedidoDeReenvio: boolean;
             readonly coletaInscricao: boolean;
             readonly coletaSolicitacaoIsencao: boolean;
             readonly organizadaEmChamadas: boolean;
@@ -5925,7 +5925,7 @@ export interface components {
             readonly fim: null | string;
             readonly coletaInscricao: boolean;
             readonly coletaSolicitacaoIsencao: boolean;
-            readonly permiteComplementacao: boolean;
+            readonly permitePedidoDeReenvio: boolean;
         };
         readonly FaseCronogramaDto: {
             /** Format: uuid */

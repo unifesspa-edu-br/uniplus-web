@@ -37,7 +37,6 @@ it('recupera as origens e só permite enviar com a origem disponível', () => {
     leituraDasUnidades: leitura,
     unidadesParaEscolha: [],
     showGrupoAgrupa: true,
-    showGrupoCompl: false,
     ehFaseDeIsencao: false,
   }))
     fixture.componentRef.setInput(nome, valor);

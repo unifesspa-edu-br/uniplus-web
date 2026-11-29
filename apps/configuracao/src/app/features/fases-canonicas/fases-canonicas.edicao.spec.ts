@@ -98,17 +98,14 @@ describe('FasesCanonicasPage — edição pelo drawer', () => {
       codigo: 'HOMOLOGACAO_INSCRICOES',
       agrupaEtapas: false,
       admiteAgruparEtapas: false,
-      admiteComplementacao: true,
     };
     await responderLista(cena, [faseAvaliacaoSeed, faseHomologacao]);
 
     cena.edicao.abrirEdicao(faseAvaliacaoSeed);
     expect(cena.edicao.showGrupoAgrupa()).toBe(true);
-    expect(cena.edicao.showGrupoCompl()).toBe(false);
 
     cena.edicao.abrirEdicao(faseHomologacao);
     expect(cena.edicao.showGrupoAgrupa()).toBe(false);
-    expect(cena.edicao.showGrupoCompl()).toBe(true);
   });
 
   it('editar a fase de isenção deriva a marca de isenção e esconde a coleta de inscrição', async () => {

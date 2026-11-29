@@ -12,9 +12,8 @@ const fase: FaseCanonicaDto = {
   descricao: null,
   unidadeSugerida: null,
   agrupaEtapas: true,
-  permiteComplementacao: false,
+  permitePedidoDeReenvio: false,
   admiteAgruparEtapas: true,
-  admiteComplementacao: false,
   baseLegal: null,
   coletaInscricao: false,
   coletaSolicitacaoIsencao: false,
@@ -61,6 +60,29 @@ describe('FasesCanonicasListaComponent', () => {
     const celulas = [...raiz().querySelectorAll('td[data-label="Em chamadas"]')];
     expect(celulas.map((celula) => celula.textContent?.trim())).toEqual(['Sim', 'Não']);
     expect(raiz().querySelector('th')?.parentElement?.textContent).toContain('Em chamadas');
+  });
+
+  it('mostra Sim ou Não na coluna "Permite pedir reenvio de documento" pelo campo da API, para qualquer código', () => {
+    const ligada = { ...fase, id: 'f2', permitePedidoDeReenvio: true };
+    const habilitacao = { ...fase, id: 'f3', codigo: 'HABILITACAO' };
+    const codigoNovo = {
+      ...fase,
+      id: 'f4',
+      codigo: 'TIPO_AINDA_SEM_USO',
+      permitePedidoDeReenvio: true,
+    };
+    montar([ligada, habilitacao, fase, codigoNovo], {});
+
+    const rotulo = 'Permite pedir reenvio de documento';
+    const etiquetas = [...raiz().querySelectorAll(`td[data-label="${rotulo}"] .tag`)];
+    expect(etiquetas.map((tag) => [tag.textContent?.trim(), tag.getAttribute('title')])).toEqual([
+      ['Sim', null],
+      ['Não', null],
+      ['Não', null],
+      ['Sim', null],
+    ]);
+    const cabecalhos = [...raiz().querySelectorAll('th')].map((th) => th.textContent?.trim());
+    expect(cabecalhos).toContain(rotulo);
   });
 
   it('com remoção, deixa indisponíveis as ações das linhas e a paginação', () => {

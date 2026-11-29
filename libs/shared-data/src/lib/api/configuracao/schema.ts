@@ -2650,8 +2650,8 @@ export interface components {
             readonly origemData: null | components["schemas"]["OrigemDataFaseCodigo"];
             /** @description Se o tipo de fase agrupa as etapas pontuadas. Obrigatório: ausente ou nulo é recusado (422). */
             readonly agrupaEtapas: boolean;
-            /** @description Se o tipo de fase admite complementação documental. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly permiteComplementacao: boolean;
+            /** @description Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o reenvie. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly permitePedidoDeReenvio: boolean;
             /** @description Se o tipo de fase coleta inscrições. Obrigatório: ausente ou nulo é recusado (422). */
             readonly coletaInscricao: boolean;
             /** @description Se o tipo de fase coleta a solicitação de isenção da taxa. Obrigatório: ausente ou nulo é recusado (422). */
@@ -3178,8 +3178,8 @@ export interface components {
             readonly origemData: components["schemas"]["OrigemDataFaseCodigo"];
             /** @description Se o tipo de fase agrupa as etapas pontuadas. Obrigatório: ausente ou nulo é recusado (422). */
             readonly agrupaEtapas: boolean;
-            /** @description Se o tipo de fase admite complementação documental. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly permiteComplementacao: boolean;
+            /** @description Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o reenvie. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly permitePedidoDeReenvio: boolean;
             /** @description Se o tipo de fase coleta inscrições. Obrigatório: ausente ou nulo é recusado (422). */
             readonly coletaInscricao: boolean;
             /** @description Se o tipo de fase coleta a solicitação de isenção da taxa. Obrigatório: ausente ou nulo é recusado (422). */
@@ -3829,9 +3829,8 @@ export interface components {
             readonly nome: string;
             readonly descricao: null | string;
             readonly agrupaEtapas: boolean;
-            readonly permiteComplementacao: boolean;
+            readonly permitePedidoDeReenvio: boolean;
             readonly admiteAgruparEtapas: boolean;
-            readonly admiteComplementacao: boolean;
             readonly baseLegal: null | string;
             readonly coletaInscricao: boolean;
             readonly coletaSolicitacaoIsencao: boolean;
