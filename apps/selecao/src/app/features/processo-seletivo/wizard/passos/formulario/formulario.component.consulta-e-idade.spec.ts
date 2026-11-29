@@ -26,7 +26,7 @@ describe('FormularioPassoComponent: consulta e avisos de idade', () => {
 
     expect(host.querySelector('#form-idoso-sem-apuracao')).not.toBeNull();
     // A data de nascimento é dos dados básicos, que a inscrição sempre coleta.
-    expect(host.querySelector('#form-desempate-sem-nascimento')).toBeNull();
+    expect(host.querySelector('#form-0-desempate-sem-nascimento')).toBeNull();
     (host.querySelector('#form-ir-desempate-apuracao') as HTMLButtonElement).click();
     expect(store.passoAtual()).toBe(PASSO_DESEMPATE);
   });

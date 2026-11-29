@@ -102,7 +102,11 @@
         </p>
 
         @if (desempateSemDataDeNascimento()) {
-          <div class="alert alert--warning" role="status" id="form-desempate-sem-nascimento">
+          <div
+            class="alert alert--warning"
+            role="status"
+            [id]="aba.idBase + '-desempate-sem-nascimento'"
+          >
             <p>
               O desempate por maior idade ordena pela data de nascimento, e ela não está entre os
               campos do formulário. Acrescente "Data de nascimento" ao formulário, ou retire o
@@ -111,7 +115,7 @@
             <button
               type="button"
               class="btn btn--secondary btn--sm"
-              id="form-ir-desempate-nascimento"
+              [id]="aba.idBase + '-ir-desempate-nascimento'"
               (click)="irParaDesempate()"
             >
               Ir para Desempate
@@ -200,7 +204,7 @@
           campo que entrou por causa de um gatilho apagado depois, noutra sessão — a saída
           automática só alcança o que a sessão em curso acrescentou.
         -->
-        <p class="field__hint" id="form-campos-sem-uso">
+        <p class="field__hint" [id]="aba.idBase + '-campos-sem-uso'">
           Nada no certame usa {{ camposSemUso().join(', ') }}: nenhuma exigência documental, nenhuma
           regra de modalidade e nenhum outro campo depende desse dado. Confira se ainda há motivo
           para pedi-lo ao candidato.
