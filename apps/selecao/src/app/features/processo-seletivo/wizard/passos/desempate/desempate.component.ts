@@ -49,7 +49,7 @@ export class DesempatePassoComponent {
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   protected readonly areas = inject(AreasDoDesempate);
   protected readonly fatos = inject(FatosDoDesempate);
-  private readonly gravacao = inject(GravacaoDoDesempate);
+  protected readonly gravacao = inject(GravacaoDoDesempate);
 
   private readonly injector = inject(Injector);
 

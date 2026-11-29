@@ -190,6 +190,16 @@ describe('ProvaPresencialPassoComponent', () => {
     });
   });
 
+  it('mostra todo o resumo da recusa e o tira quando a pessoa edita a declaração', async () => {
+    const { fixture, componente, gravacao } = prepararComMarabaNoRascunho();
+    gravacao.gravar.mockResolvedValue({ valid: false, messages: ['Causa um.', 'Causa dois.'] });
+    await componente.persistir();
+    fixture.detectChanges();
+    expect(textoDaTela(fixture)).toContain('Causa um. Causa dois.');
+    escolher(fixture, 'sem');
+    expect(textoDaTela(fixture)).not.toContain('Causa um.');
+  });
+
   it('devolve os municípios ao escolher com prova depois de escolher sem prova', () => {
     const { fixture } = prepararComMarabaNoRascunho();
     escolher(fixture, 'sem');

@@ -126,6 +126,7 @@
       [fatos]="fatos.escolhiveis()"
       [fatosLidos]="fatos.lido()"
       [escolhaDeArea]="edicao.escolhaPendente(indice)"
+      [recusas]="gravacao.recusasDoCriterio(indice)"
       (alterar)="edicao.atualizar(indice, $event)"
       (regraEscolhida)="edicao.escolherRegra(indice, $event)"
       (mover)="edicao.mover(indice, $event)"

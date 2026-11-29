@@ -31,6 +31,8 @@ export interface DependenciasDosEnvios {
   readonly explicar: (problema: ProblemDetails) => string;
   /** O nome com que o arquivo começa na lista, antes de a pessoa editá-lo. */
   readonly nomeInicial: (nomeArquivo: string) => string;
+  /** A pessoa escolheu, retirou ou renomeou um arquivo: a lista mudou por edição dela. */
+  readonly aoEditar: () => void;
 }
 
 /**
@@ -85,6 +87,7 @@ export class EnviosDeArquivos {
     const novos = arquivos.map((arquivo) => this.registrar(arquivo));
     // A lista cresce de forma síncrona: o limite do ui-file-upload conta o que já está nela.
     this.arquivos.update((atuais) => [...atuais, ...novos]);
+    this.dependencias.aoEditar();
     const ids = novos.map((novo) => novo.id);
     this.fila = this.fila.then(async () => {
       for (const id of ids) await this.executar(processoId, id);
@@ -111,10 +114,12 @@ export class EnviosDeArquivos {
 
     this.memoria.delete(id);
     this.arquivos.update((atuais) => atuais.filter((item) => item.id !== id));
+    this.dependencias.aoEditar();
   }
 
   renomear(id: string, nome: string): void {
     this.alterar(id, (arquivo) => ({ ...arquivo, nome }));
+    this.dependencias.aoEditar();
   }
 
   /**

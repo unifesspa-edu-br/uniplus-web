@@ -34,6 +34,13 @@ export interface PassoDeVagasComCascata {
   readonly detectar: () => void;
   readonly simularEConferirDistribuicao: () => void;
   readonly escolherRegraCascataNaTela: (valor: string) => void;
+  /** A recusa que a tela mostra no seletor da regra, depois de atualizar a tela. */
+  readonly recusaDaRegraNaTela: () => RecusaNaTela;
+}
+
+export interface RecusaNaTela {
+  readonly texto: string | null;
+  readonly invalido: boolean;
 }
 
 /** O passo de vagas com os catálogos da cascata respondidos e o processo já gravado. */
@@ -65,6 +72,7 @@ function comCascata(passo: PassoDeVagas): PassoDeVagasComCascata {
     simularEConferirDistribuicao: () => simularDistribuicao(passo),
     escolherRegraCascataNaTela: (valor) =>
       escolherRegraNaTela(fixture.nativeElement as HTMLElement, detectar, valor),
+    recusaDaRegraNaTela: () => recusaDaRegra(fixture.nativeElement as HTMLElement, detectar),
   };
 }
 
@@ -89,4 +97,14 @@ function escolherRegraNaTela(raiz: HTMLElement, detectar: () => void, valor: str
   campo.value = valor;
   campo.dispatchEvent(new Event('change'));
   detectar();
+}
+
+function recusaDaRegra(raiz: HTMLElement, detectar: () => void): RecusaNaTela {
+  detectar();
+  const campo = raiz.querySelector('#c-regra-cascata');
+  if (campo === null) throw new Error('Campo #c-regra-cascata não encontrado no template.');
+  return {
+    texto: raiz.querySelector('#c-regra-cascata-erro')?.textContent?.trim() ?? null,
+    invalido: campo.getAttribute('aria-invalid') === 'true',
+  };
 }

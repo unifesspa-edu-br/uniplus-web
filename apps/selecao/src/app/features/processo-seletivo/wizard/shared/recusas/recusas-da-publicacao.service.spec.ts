@@ -85,6 +85,16 @@ describe('recusasDaResposta', () => {
     expect(recusas.map((recusa) => recusa.identificadores)).toEqual([[doItem], []]);
   });
 
+  it('leva uma vez só a causa repetida e mantém a de mesmo código com e sem campo', () => {
+    const geral = { code: CODIGO_A, message: 'Sobre /x.' };
+    const recusas = recusasDaResposta(problema(comCampo('/x'), geral, comCampo('/x'), geral), 1);
+
+    expect(recusas.map((recusa) => [recusa.campo, recusa.ordem])).toEqual([
+      ['/x', 0],
+      [SEM_CAMPO, 1],
+    ]);
+  });
+
   it('devolve nada quando a resposta não traz causas', () => {
     expect(recusasDaResposta(problema(), 1)).toEqual([]);
   });

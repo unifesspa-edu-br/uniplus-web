@@ -14,6 +14,10 @@ import {
   prepararClassificacaoLocal,
   store,
 } from './eliminacao.testing';
+import {
+  recusarGravacao,
+  type ErroDeCampoDaRecusa,
+} from '../classificacao/recusa-da-gravacao.testing';
 
 describe('recusas da API para cortes por área', () => {
   montarEliminacao();
@@ -92,42 +96,62 @@ describe('recusas da API para cortes por área', () => {
 
     digitar('elim-minimo-0', '410');
     fixture.detectChanges();
-    expect(raiz.querySelector('#elim-area-erro-0')).toBeNull();
+    expect(raiz.querySelector('#elim-area-erro-0')?.textContent?.trim()).toBe('');
   });
 
-  it('traduz a recusa do servidor ao corte fora do quadro, nomeando a regra', async () => {
-    comCadastroLido();
-    store.patchObjectSection('classificacao', {
-      regrasEliminacao: [{ ...CORTE, areaCodigo: 'REDACAO', minimo: '400' }],
-    });
-
+  /** Grava pela Eliminação e recebe do servidor a recusa com as causas dadas. */
+  async function gravarComRecusa(errors: readonly ErroDeCampoDaRecusa[]) {
     const gravacao = componente.persistir();
-    controller.expectOne(ROTA_CLASSIFICACAO).flush(
-      {
-        type: 'about:blank',
-        title: 'Recusada.',
-        status: 422,
-        code: 'uniplus.validacao',
-        traceId: 't',
-        errors: [
-          {
-            field: 'regrasEliminacao[0].areaCodigo',
-            code: 'uniplus.selecao.configuracao_classificacao.corte_em_area_fora_do_quadro',
-            message: 'esta área não consta no quadro dos pesos',
-          },
-        ],
-      },
-      {
-        status: 422,
-        statusText: 'Unprocessable Entity',
-        headers: { 'content-type': 'application/problem+json' },
-      },
-    );
-    const resultado = await gravacao;
+    recusarGravacao({ title: 'Recusada.', code: 'uniplus.validacao', errors });
+    return gravacao;
+  }
 
-    expect(resultado.valid).toBe(false);
-    expect(resultado.messages).toEqual([
-      'Regra de eliminação 1: esta área não consta no quadro dos pesos',
+  const FORA_DO_QUADRO = {
+    field: 'regrasEliminacao[0].areaCodigo',
+    code: 'uniplus.selecao.configuracao_classificacao.corte_em_area_fora_do_quadro',
+    message: 'esta área não consta no quadro dos pesos',
+  };
+
+  const CORRIJA_OS_CAMPOS =
+    'O servidor recusou as regras de eliminação. Corrija os campos marcados.';
+
+  it('anuncia a recusa da área pela região viva montada desde antes da gravação', async () => {
+    comCadastroLido();
+    const corte = { ...CORTE, areaCodigo: 'REDACAO', minimo: '400' };
+    store.patchObjectSection('classificacao', { regrasEliminacao: [corte] });
+    fixture.detectChanges();
+    const regiao = (fixture.nativeElement as HTMLElement).querySelector('#elim-area-erro-0');
+    expect(regiao?.getAttribute('aria-live')).toBe('polite');
+    expect(regiao?.textContent?.trim()).toBe('');
+
+    await gravarComRecusa([FORA_DO_QUADRO]);
+    fixture.detectChanges();
+
+    expect(regiao?.textContent?.trim()).toBe(FORA_DO_QUADRO.message);
+  });
+
+  it('leva a recusa do servidor ao corte fora do quadro ao campo da área, fora do resumo', async () => {
+    comCadastroLido();
+    const corte = { ...CORTE, areaCodigo: 'REDACAO', minimo: '400' };
+    store.patchObjectSection('classificacao', { regrasEliminacao: [corte] });
+
+    const resultado = await gravarComRecusa([FORA_DO_QUADRO]);
+
+    expect(resultado).toMatchObject({ valid: false, messages: [CORRIJA_OS_CAMPOS] });
+    const naArea = store.classificacao.recusasPorCampoDaEliminacao().get('0.area');
+    expect(naArea).toBe(FORA_DO_QUADRO.message);
+  });
+
+  it('leva ao resumo, com a posição da regra, a causa de um campo que a regra não mostra', async () => {
+    comCadastroLido();
+    const corte = { ...CORTE, areaCodigo: 'REDACAO', minimo: '400' };
+    store.patchObjectSection('classificacao', { regrasEliminacao: [corte] });
+
+    const resultado = await gravarComRecusa([
+      { field: 'regrasEliminacao[0].etapaRef', code: 'outro', message: 'Etapa recusada.' },
     ]);
+
+    expect(resultado.messages).toEqual(['Regra de eliminação 1: Etapa recusada.']);
+    expect(store.classificacao.recusasPorCampoDaEliminacao().size).toBe(0);
   });
 });

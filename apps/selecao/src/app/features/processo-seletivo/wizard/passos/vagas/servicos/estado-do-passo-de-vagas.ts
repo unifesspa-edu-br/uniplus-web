@@ -15,7 +15,7 @@ import {
   modalidadesGravadasPorId,
   nomeDaModalidade,
 } from '../modalidades-da-distribuicao';
-import { erroDasOpcoes, rotuloDasOpcoes, TEXTO_OPCOES_ACIMA_DAS_OFERTAS } from '../opcoes-de-curso';
+import { erroDasOpcoes, rotuloDasOpcoes } from '../opcoes-de-curso';
 import { PadraoDoEdital, padraoDaOferta, seguemOMesmoPadrao } from '../padrao-do-edital';
 
 const PADRAO_VAZIO: PadraoDoEdital = {
@@ -56,7 +56,9 @@ export class EstadoDoPassoDeVagas {
   /** O erro do número de opções só aparece depois de uma tentativa de avançar. */
   readonly opcoesConferidas = signal(false);
   /** O estado em que a API recusou: o erro vale enquanto o número e o quadro continuam os mesmos. */
-  readonly recusaDaApiNasOpcoes = signal<{ numero: string; ofertas: number } | null>(null);
+  readonly recusaDaApiNasOpcoes = signal<{ numero: string; ofertas: number; texto: string } | null>(
+    null,
+  );
 
   /** Quadro como a regra o calcula, por oferta. Vazio até simular. */
   readonly simulacao = signal<ReadonlyMap<string, ConfiguracaoDistribuicaoVagasDto>>(new Map());
@@ -211,7 +213,7 @@ export class EstadoDoPassoDeVagas {
     const numero = this.numeroDeOpcoes();
     const ofertas = this.distribuicoes().length;
     if (recusa !== null && recusa.numero === numero && recusa.ofertas === ofertas) {
-      return TEXTO_OPCOES_ACIMA_DAS_OFERTAS;
+      return recusa.texto;
     }
     return this.opcoesConferidas() ? erroDasOpcoes(numero, ofertas) : null;
   });
@@ -224,6 +226,20 @@ export class EstadoDoPassoDeVagas {
     effect(() => {
       this.store.geracao();
       untracked(() => this.descartarEstadoLocal());
+    });
+    this.observarRecusaDasOpcoes();
+  }
+
+  private observarRecusaDasOpcoes(): void {
+    effect(() => {
+      const numero = this.numeroDeOpcoes();
+      const ofertas = this.distribuicoes().length;
+      untracked(() => {
+        const recusa = this.recusaDaApiNasOpcoes();
+        if (recusa && (recusa.numero !== numero || recusa.ofertas !== ofertas)) {
+          this.recusaDaApiNasOpcoes.set(null);
+        }
+      });
     });
   }
 

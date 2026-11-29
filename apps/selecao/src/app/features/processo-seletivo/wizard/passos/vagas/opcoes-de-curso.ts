@@ -16,7 +16,7 @@ export const AJUDA_DAS_OPCOES =
 
 export const TEXTO_OPCOES_NAO_DECLARADAS = 'Informe o número de opções de curso.';
 
-const CODIGO_ACIMA_DAS_OFERTAS =
+export const CODIGO_ACIMA_DAS_OFERTAS =
   'uniplus.selecao.processo_seletivo.opcoes_de_curso_acima_das_ofertas';
 
 /** O rótulo do número escolhido, ou `null` enquanto não há escolha. */

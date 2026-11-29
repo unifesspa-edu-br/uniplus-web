@@ -41,18 +41,20 @@ export type ClassificacaoGravada =
  */
 export class ClassificacaoNoServidor {
   /**
-   * Recusa ao campo `resolucaoPesoAreaEnem` na última gravação. Só a resposta com causa nesse campo
-   * a muda — sem causa de resolução, ela fica, porque o servidor pode ter recusado antes de julgá-la —
-   * e some quando a resolução muda ou deixa de ser exigida e quando a gravação seguinte dá certo.
+   * Recusa ao campo `resolucaoPesoAreaEnem` na última gravação. Some quando a resolução muda ou
+   * deixa de ser exigida e quando a gravação seguinte é enviada.
    */
   readonly recusaDaResolucaoPesoAreaEnem = signal<string | null>(null);
 
-  /** Recusa ao campo `escalaNotaFinal` (a escala que não é maior que zero). Some quando a escala muda e quando a gravação seguinte dá certo. */
+  /** Recusa ao campo `escalaNotaFinal` (a escala que não é maior que zero). Some quando a escala muda e quando a gravação seguinte é enviada. */
   readonly recusaDaEscalaDaNotaFinal = signal<string | null>(null);
 
+  /** Recusa ao campo `casasArredondamento`. Some quando as casas mudam e quando a gravação seguinte é enviada. */
+  readonly recusaDasCasasArredondamento = signal<string | null>(null);
+
   /**
-   * As recusas à regra citada em cada controle do catálogo, na última gravação recusada. A resposta
-   * recusada seguinte as substitui e a gravação aceita as limpa.
+   * As recusas à regra citada em cada controle do catálogo, na última gravação recusada. Somem
+   * quando a gravação seguinte é enviada.
    */
   readonly recusasDoCatalogo = signal<ReadonlyMap<ControleDoCatalogo, readonly RecusaDoCampo[]>>(
     new Map(),
@@ -60,7 +62,7 @@ export class ClassificacaoNoServidor {
 
   /**
    * As recusas da API a um campo de uma regra de eliminação, por `índice.campo`, na última gravação
-   * recusada. Ficam junto do campo até a regra mudar ou a gravação seguinte responder.
+   * recusada. Ficam junto do campo até a regra mudar ou a gravação seguinte ser enviada.
    */
   readonly recusasPorCampoDaEliminacao = signal<ReadonlyMap<string, string>>(new Map());
 
@@ -152,14 +154,15 @@ export class ClassificacaoNoServidor {
    */
   readonly versaoLida = signal(0);
 
-  /** Cada recusa muda só com a resposta que a julgou; as que a resposta não traz ficam. */
+  /** As recusas que a resposta traz; as da gravação anterior saíram quando ela foi enviada. */
   registrarRecusasDaFormula(
-    { daResolucao, peloDesempate, daEscala }: RecusasDaFormula,
+    { daResolucao, peloDesempate, daEscala, daCasas }: RecusasDaFormula,
     leituraDoCadastro: number,
   ): void {
     if (daResolucao.julgada) this.recusaDaResolucaoPesoAreaEnem.set(daResolucao.recusa);
     if (peloDesempate !== null) this.recusarPeloDesempate(peloDesempate, leituraDoCadastro);
     if (daEscala !== null) this.recusaDaEscalaDaNotaFinal.set(daEscala);
+    if (daCasas !== null) this.recusaDasCasasArredondamento.set(daCasas);
   }
 
   /** A classificação do rascunho deixou de ser a que o servidor recusou pelo desempate. */
@@ -216,6 +219,7 @@ export class ClassificacaoNoServidor {
   reiniciar(): void {
     this.recusaDaResolucaoPesoAreaEnem.set(null);
     this.recusaDaEscalaDaNotaFinal.set(null);
+    this.recusaDasCasasArredondamento.set(null);
     this.recusasDoCatalogo.set(new Map());
     this.recusasPorCampoDaEliminacao.set(new Map());
     this.pendenciasDaConferencia.set([]);

@@ -73,3 +73,6 @@ function tituloDoPassoPeloRotulo(rotulo: RotuloDePasso): string {
 
 /** O nome do passo da fórmula nas mensagens que mandam a pessoa até ele. */
 export const NOME_DO_PASSO_DA_FORMULA = tituloDoPassoPeloRotulo('Fórmula e precisão');
+
+/** O nome do passo da eliminação nas mensagens que mandam a pessoa até ele. */
+export const NOME_DO_PASSO_DA_ELIMINACAO = tituloDoPassoPeloRotulo('Eliminação');

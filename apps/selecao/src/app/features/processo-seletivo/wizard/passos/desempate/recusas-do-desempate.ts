@@ -2,7 +2,16 @@ import type { CausaDeCampo } from '@uniplus/shared-core/http';
 
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
 import type { CriterioDesempateConfigurado } from '../../processo-seletivo.models';
-import { mensagemDaRecusaPeloDesempate } from '../classificacao/recusas-da-classificacao';
+import {
+  mensagemDaApiOu,
+  mensagemDaRecusaPeloDesempate,
+} from '../classificacao/recusas-da-classificacao';
+import {
+  desempateUsaAreas,
+  desempateUsaEtapa,
+  desempateUsaIdadeMinima,
+  desempateUsaPredicadoFato,
+} from './desempate-para-comando';
 
 const CRITERIO_GRAVADO_SEM_QUADRO = `compara a nota de área do ENEM, que só existe com a classificação baseada no ENEM pela média ponderada. Troque a regra do critério ou remova-o no passo Desempate e grave o passo, ou marque o ENEM e a média ponderada no passo ${NOME_DO_PASSO_DA_FORMULA}.`;
 
@@ -153,4 +162,145 @@ export function recusaAoGravarODesempate(
   const alvo = alvoDaRecusa(erro.field, criterios);
   const corpo = textoDaRecusa(texto, alvo, criterios, rotuloDaArea);
   return alvo === null ? comoFrase(corpo) : `Critério de desempate ${alvo.indice + 1}: ${corpo}.`;
+}
+
+/** O campo de um critério que mostra a recusa: a condição reúne o fato, a comparação e o valor. */
+export type CampoDoCriterio = 'regra' | 'etapa' | 'idade' | 'condicao' | 'areas';
+
+/** O campo da tela de cada nome que a API ou o rascunho dão a um dado do critério, em minúsculas. */
+const CAMPO_DO_NOME: Readonly<Partial<Record<string, CampoDoCriterio>>> = {
+  'regra.codigo': 'regra',
+  'regra.versao': 'regra',
+  regracodigo: 'regra',
+  regraversao: 'regra',
+  etaparef: 'etapa',
+  idademinima: 'idade',
+  fato: 'condicao',
+  operador: 'condicao',
+  valor: 'condicao',
+  areas: 'areas',
+};
+
+/** Se o campo aparece na tela com a regra que o critério tem. */
+const CAMPO_NA_TELA: Readonly<Record<CampoDoCriterio, (regraCodigo: string) => boolean>> = {
+  regra: () => true,
+  etapa: desempateUsaEtapa,
+  idade: desempateUsaIdadeMinima,
+  condicao: desempateUsaPredicadoFato,
+  areas: desempateUsaAreas,
+};
+
+/** Os campos da tela que uma alteração do critério muda. */
+export function camposAlterados(alteracao: object): CampoDoCriterio[] {
+  const campos = Object.keys(alteracao).map((nome) => campoDoNome(nome));
+  return [...new Set(campos.filter((campo) => campo !== undefined))];
+}
+
+function campoDoNome(nome: string): CampoDoCriterio | undefined {
+  return CAMPO_DO_NOME[nome.toLowerCase()];
+}
+
+/** O critério e o resto do caminho depois dele: `criterios[i]` seguido de `.nome` ou `[j]`. */
+const CAMINHO_NO_CRITERIO = /criterios\[(\d+)\]((?:\.\w+|\[\d+\])*)$/i;
+
+/**
+ * O critério e o campo da tela que a recusa aponta, pelo último nome do caminho; `null` quando esse
+ * nome não é de um campo da tela ou o campo não aparece com a regra do critério.
+ */
+export function campoDaRecusaNaTela(
+  caminho: string,
+  criterios: readonly CriterioDesempateConfigurado[],
+): { readonly indice: number; readonly campo: CampoDoCriterio } | null {
+  const [, posicao, resto] = CAMINHO_NO_CRITERIO.exec(caminho) ?? [];
+  const criterio = posicao === undefined ? undefined : criterios[Number(posicao)];
+  const nomes = (resto ?? '').split('.').map((nome) => nome.replace(/\[\d+\]/g, ''));
+  // Só o último nome do caminho diz o campo; `regra.codigo` e `regra.versao` vêm em dois.
+  const campo = campoDoNome(nomes.slice(-2).join('.')) ?? campoDoNome(nomes.at(-1) ?? '');
+  if (criterio === undefined || campo === undefined) return null;
+  return CAMPO_NA_TELA[campo](criterio.regraCodigo) ? { indice: Number(posicao), campo } : null;
+}
+
+const RECUSA_DO_CAMPO_SEM_MENSAGEM = 'O servidor recusou este campo. Confira o valor informado.';
+
+/** O texto junto do campo: a frase da tela para o código que ela conhece; senão, a mensagem da API. */
+function textoDaRecusaNoCampo(
+  erro: { readonly field: string; readonly code: string; readonly message: string },
+  criterios: readonly CriterioDesempateConfigurado[],
+  rotuloDaArea: (codigo: string) => string,
+): string {
+  const texto = RECUSA_AO_GRAVAR_O_DESEMPATE.get(erro.code);
+  if (texto === undefined) return mensagemDaApiOu(erro, RECUSA_DO_CAMPO_SEM_MENSAGEM);
+  const alvo = alvoDaRecusa(erro.field, criterios);
+  return comoFrase(textoDaRecusa(texto, alvo, criterios, rotuloDaArea));
+}
+
+/** As recusas que cada critério mostra, por campo, com todas as causas do mesmo campo juntas. */
+export type RecusasDoCriterio = ReadonlyMap<CampoDoCriterio, string>;
+
+type CausaDoCriterio = { readonly field: string; readonly code: string; readonly message: string };
+
+/**
+ * As recusas que a tela mostra junto dos campos dos critérios, pela posição do critério. A frase
+ * da tela vale para a causa que é a única do código no campo; com mais de uma, cada uma aparece com
+ * a mensagem da API, que as distingue. A causa que não chega a um campo na tela fica de fora, para
+ * o resumo do passo.
+ */
+export function recusasNosCampos(
+  erros: readonly CausaDoCriterio[],
+  criterios: readonly CriterioDesempateConfigurado[],
+  rotuloDaArea: (codigo: string) => string,
+): ReadonlyMap<number, RecusasDoCriterio> {
+  const naTela = causasNaTela(erros, criterios);
+  const textos = new Map<number, Map<CampoDoCriterio, string[]>>();
+  for (const { erro, alvo, chave } of naTela) {
+    const unica = naTela.filter((outra) => outra.chave === chave).length === 1;
+    const texto = textoDaRecusaNoCampo(erro, criterios, rotuloDaArea);
+    acrescentar(textos, alvo, unica ? texto : mensagemDaApiOu(erro, texto));
+  }
+  return new Map([...textos].map(([indice, campos]) => [indice, juntarPorCampo(campos)]));
+}
+
+/** As causas que chegam a um campo na tela, com o campo e a chave do código nesse campo. */
+function causasNaTela(
+  erros: readonly CausaDoCriterio[],
+  criterios: readonly CriterioDesempateConfigurado[],
+) {
+  return erros.flatMap((erro) => {
+    const alvo = campoDaRecusaNaTela(erro.field, criterios);
+    if (alvo === null) return [];
+    return [{ erro, alvo, chave: `${alvo.indice}.${alvo.campo}.${erro.code}` }];
+  });
+}
+
+function acrescentar(
+  textos: Map<number, Map<CampoDoCriterio, string[]>>,
+  { indice, campo }: { readonly indice: number; readonly campo: CampoDoCriterio },
+  texto: string,
+): void {
+  const doCriterio = textos.get(indice) ?? new Map<CampoDoCriterio, string[]>();
+  doCriterio.set(campo, [...(doCriterio.get(campo) ?? []), texto]);
+  textos.set(indice, doCriterio);
+}
+
+function juntarPorCampo(
+  campos: ReadonlyMap<CampoDoCriterio, readonly string[]>,
+): RecusasDoCriterio {
+  return new Map([...campos].map(([campo, textos]) => [campo, [...new Set(textos)].join(' ')]));
+}
+
+/**
+ * O texto no resumo da causa que a tela não mostra junto de um campo: a mensagem da API, com a
+ * posição do critério quando o caminho a aponta; sem mensagem, o texto que a tela tem para o
+ * código.
+ */
+export function recusaNoResumoDoDesempate(
+  erro: { readonly field: string; readonly code: string; readonly message: string },
+  criterios: readonly CriterioDesempateConfigurado[],
+  rotuloDaArea: (codigo: string) => string,
+): string | null {
+  if (!erro.message.trim()) return recusaAoGravarODesempate(erro, criterios, rotuloDaArea);
+  const [, posicao] = CAMINHO_NO_CRITERIO.exec(erro.field) ?? [];
+  return posicao === undefined
+    ? erro.message
+    : `Critério de desempate ${Number(posicao) + 1}: ${erro.message}`;
 }

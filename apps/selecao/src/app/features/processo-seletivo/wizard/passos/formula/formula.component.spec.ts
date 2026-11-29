@@ -155,6 +155,7 @@ describe('FormulaPassoComponent', () => {
       (fixture.nativeElement as HTMLElement)
         .querySelector('#f-escala-nota-final-erro')
         ?.textContent?.trim();
+    const tela = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
     function passoValidoComEscala(escala: string): void {
       componente.escolherRegraCalculo('FORMULA_MEDIA_PONDERADA|1.0');
@@ -217,6 +218,20 @@ describe('FormulaPassoComponent', () => {
       componente.alterarEscalaNotaFinal('10');
       fixture.detectChanges();
       expect(erro()).toBeUndefined();
+    });
+
+    it('a recusa das casas decimais aparece junto do campo e some quando o valor muda', () => {
+      passoValidoComEscala('10');
+      store.classificacao.recusaDasCasasArredondamento.set('Casas acima do permitido.');
+      fixture.detectChanges();
+      const casas = tela().querySelector('#f-casas');
+      expect(casas?.getAttribute('aria-invalid')).toBe('true');
+      expect(casas?.getAttribute('aria-describedby')).toBe('f-casas-erro');
+      expect(tela().querySelector('#f-casas-erro')?.textContent).toContain('Casas acima');
+
+      componente.alterarCasasArredondamento('3');
+      fixture.detectChanges();
+      expect(tela().querySelector('#f-casas-erro')).toBeNull();
     });
 
     it('a recusa da escala sobrevive a alternar o ENEM, que não a julgou', () => {

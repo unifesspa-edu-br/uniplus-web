@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import type { CriterioDesempateConfigurado } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AreasDoDesempate } from './areas-do-desempate.service';
+import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
 
 /** Troca de posição de uma área da ordem: `delta` é -1 para subir e 1 para descer. */
 export interface MovimentoDeArea {
@@ -20,6 +21,7 @@ export interface MovimentoDeArea {
  */
 @Component({
   selector: 'sel-ordem-das-areas',
+  imports: [RecusaAnunciadaComponent],
   templateUrl: './ordem-das-areas.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,6 +33,8 @@ export class OrdemDasAreasComponent {
   readonly criterio = input.required<CriterioDesempateConfigurado>();
   /** A área escolhida no seletor e ainda não incluída. */
   readonly escolha = input('');
+  /** A recusa da última gravação à ordem das áreas deste critério. */
+  readonly recusa = input<string | null>(null);
 
   readonly escolher = output<string>();
   readonly acrescentar = output();
@@ -41,6 +45,15 @@ export class OrdemDasAreasComponent {
   protected readonly lido = computed(() => this.areas.situacaoDoQuadro().tipo === 'lido');
   protected readonly areasOferecidas = this.areas.areasOferecidas;
   protected readonly dicaDaOrigem = this.areas.dicaDaOrigem;
+
+  /** Os textos que descrevem a lista e o seletor: a recusa, quando há, e a dica da origem. */
+  protected readonly descricao = computed(() => {
+    const ids = [
+      this.recusa() === null ? null : `desemp-areas-erro-${this.indice()}`,
+      this.dicaDaOrigem() === null ? null : `desemp-areas-dica-${this.indice()}`,
+    ].filter((id) => id !== null);
+    return ids.length === 0 ? null : ids.join(' ');
+  });
 
   protected rotuloDaArea(codigo: string): string {
     return this.areas.rotuloDaArea(codigo);

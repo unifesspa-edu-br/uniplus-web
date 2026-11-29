@@ -22,6 +22,31 @@ import {
 import { VagasPassoComponent } from './vagas.component';
 import { OFERTA, OUTRA_OFERTA, ROTA_DISTRIBUICAO, comReleitura } from './vagas.testing';
 
+const CAUSAS = [
+  {
+    code: 'uniplus.selecao.processo_seletivo.opcoes_de_curso_acima_das_ofertas',
+    message: 'Opções recusadas.',
+    field: 'numero',
+  },
+  { code: 'numero_invalido', message: 'Número recusado.', field: 'numero' },
+  { code: 'outro', message: 'Oferta recusada.', field: 'oferta' },
+  { code: 'geral', message: 'Recusa geral.' },
+  { code: 'geral', message: 'Recusa geral.' },
+];
+
+const CONFLITO = {
+  type: 'about:blank',
+  title: 'Em andamento.',
+  status: 409,
+  code: 'uniplus.idempotency.processing_conflict',
+  traceId: 'trace-1',
+};
+const OPCAO_CONFLITO = {
+  status: 409,
+  statusText: 'Conflict',
+  headers: { 'content-type': 'application/problem+json' },
+};
+
 describe('VagasPassoComponent — recusas e consulta do número de opções de curso', () => {
   const TEXTO = 'Com 2 opções de curso, cadastre pelo menos dois cursos.';
 
@@ -53,25 +78,72 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
 
   afterEach(() => encerrar());
 
-  it('mostra no campo, com o mesmo texto, a recusa da API ao gravar o número', async () => {
-    gravado(1);
-    ofertas(OFERTA, OUTRA_OFERTA);
-    escolherNumero('2');
-
-    const gravacao = componente.persistir();
+  async function recusarNumeroAposGravarDistribuicao(): Promise<void> {
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, SEM_CORPO);
     await proximoTick();
     const { body, opts } = recusa422(
       'uniplus.selecao.processo_seletivo.opcoes_de_curso_acima_das_ofertas',
     );
     controller.expectOne(ROTA_OPCOES).flush(body, opts);
+  }
 
+  it('distribui a recusa de opções e conserva as demais causas', async () => {
+    gravado(1);
+    ofertas(OFERTA, OUTRA_OFERTA);
+    escolherNumero('2');
+    const gravacao = componente.persistir();
+    const { body, opts } = recusa422('uniplus.validation');
+    controller.expectOne(ROTA_DISTRIBUICAO).flush({ ...body, errors: CAUSAS }, opts);
     const resultado = await gravacao;
     fixture.detectChanges();
+    expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(
+      'Opções recusadas. Número recusado.',
+    );
+    expect(resultado.messages).toEqual(['Oferta recusada. Recusa geral.']);
+  });
 
+  it('a causa sem campo com o texto de uma causa do número também vai ao resumo', async () => {
+    gravado(1);
+    ofertas(OFERTA, OUTRA_OFERTA);
+    escolherNumero('2');
+    const gravacao = componente.persistir();
+    const { body, opts } = recusa422('uniplus.validation');
+    const errors = [CAUSAS[1], { code: CAUSAS[1].code, message: CAUSAS[1].message }];
+    controller.expectOne(ROTA_DISTRIBUICAO).flush({ ...body, errors }, opts);
+    const resultado = await gravacao;
+    fixture.detectChanges();
+    expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain('Número recusado.');
+    expect(resultado.messages).toEqual(['Número recusado.']);
+  });
+
+  it('limpa a recusa de opções ao reenviar sem editar', async () => {
+    gravado(1);
+    ofertas(OFERTA, OUTRA_OFERTA);
+    escolherNumero('2');
+    const primeira = componente.persistir();
+    const { body, opts } = recusa422('uniplus.validation');
+    controller.expectOne(ROTA_DISTRIBUICAO).flush({ ...body, errors: CAUSAS }, opts);
+    await primeira;
+    fixture.detectChanges();
+    expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain('Opções recusadas.');
+    const segunda = componente.persistir();
+    fixture.detectChanges();
+    expect(tela.querySelector('#f-opcoes-curso-erro')).toBeNull();
+    controller.expectOne(ROTA_DISTRIBUICAO).flush(body, opts);
+    await segunda;
+  });
+
+  it('mostra no campo, com o mesmo texto, a recusa da API ao gravar o número', async () => {
+    gravado(1);
+    ofertas(OFERTA, OUTRA_OFERTA);
+    escolherNumero('2');
+    const gravacao = componente.persistir();
+    await recusarNumeroAposGravarDistribuicao();
+    const resultado = await gravacao;
+    fixture.detectChanges();
     expect(resultado).toMatchObject({
       valid: false,
-      messages: [`A distribuição de vagas foi gravada. ${TEXTO}`],
+      messages: ['A distribuição de vagas foi gravada.'],
     });
     expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(TEXTO);
   });
@@ -90,42 +162,39 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     expect((await gravacao).referenciaAoSuporte).toEqual(REFERENCIA_DA_RECUSA_DE_TESTE);
   });
 
-  it('mostra no mesmo campo a recusa da API sem campo, vinda da gravação da distribuição', async () => {
-    gravado(2);
-    ofertas(OFERTA);
-    escolherNumero('1');
-
-    const gravacao = componente.persistir();
+  async function recusarDistribuicaoAposGravarNumero(): Promise<void> {
     controller.expectOne(ROTA_OPCOES).flush(null, SEM_CORPO);
     await proximoTick();
     const { body, opts } = recusa422(
       'uniplus.selecao.processo_seletivo.opcoes_de_curso_acima_das_ofertas',
     );
     controller.expectOne(ROTA_DISTRIBUICAO).flush(body, opts);
+  }
+
+  it('mostra no mesmo campo a recusa da API sem campo, vinda da gravação da distribuição', async () => {
+    gravado(2);
+    ofertas(OFERTA);
+    escolherNumero('1');
+
+    const gravacao = componente.persistir();
+    await recusarDistribuicaoAposGravarNumero();
 
     const resultado = await gravacao;
     fixture.detectChanges();
 
-    expect(resultado.messages).toEqual([`O número de opções de curso foi gravado. ${TEXTO}`]);
+    expect(resultado.messages).toEqual(['O número de opções de curso foi gravado.']);
     expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(TEXTO);
   });
 
-  it('guarda o número gravado e relê o processo quando a releitura depois da gravação falha', async () => {
-    gravado(1);
-    ofertas(OFERTA, OUTRA_OFERTA);
-    escolherNumero('2');
-
-    const gravacao = componente.persistir();
+  async function falharReleituraAposGravacao(): Promise<void> {
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, SEM_CORPO);
     await proximoTick();
     controller.expectOne(ROTA_OPCOES).flush(null, SEM_CORPO);
     await proximoTick();
     controller.expectOne(ROTA_PROCESSO_RELIDO).flush(null, { status: 500, statusText: 'Erro' });
-    await gravacao;
+  }
 
-    expect(store.opcoesDeCursoGravadas()).toBe(2);
-    expect(store.vagasGravadasDefasadas()).toBe(true);
-
+  async function conferirReducaoAposReleitura(): Promise<void> {
     // Com o número 2 gravado, reduzir para 1 curso e 1 opção só passa baixando o número antes.
     ofertas(OFERTA);
     escolherNumero('1');
@@ -137,6 +206,20 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     await proximoTick();
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, SEM_CORPO);
     await expect(comReleitura(controller, segunda)).resolves.toEqual({ valid: true });
+  }
+
+  it('guarda o número gravado e relê o processo quando a releitura depois da gravação falha', async () => {
+    gravado(1);
+    ofertas(OFERTA, OUTRA_OFERTA);
+    escolherNumero('2');
+
+    const gravacao = componente.persistir();
+    await falharReleituraAposGravacao();
+    await gravacao;
+    expect(store.opcoesDeCursoGravadas()).toBe(2);
+    expect(store.vagasGravadasDefasadas()).toBe(true);
+
+    await conferirReducaoAposReleitura();
   });
 
   it('trata o conflito de idempotência em andamento como resposta inconclusiva', async () => {
@@ -145,20 +228,7 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     escolherNumero('1');
 
     const gravacao = componente.persistir();
-    controller.expectOne(ROTA_DISTRIBUICAO).flush(
-      {
-        type: 'about:blank',
-        title: 'Em andamento.',
-        status: 409,
-        code: 'uniplus.idempotency.processing_conflict',
-        traceId: 'trace-1',
-      },
-      {
-        status: 409,
-        statusText: 'Conflict',
-        headers: { 'content-type': 'application/problem+json' },
-      },
-    );
+    controller.expectOne(ROTA_DISTRIBUICAO).flush(CONFLITO, OPCAO_CONFLITO);
     await gravacao;
 
     expect(store.vagasGravadasDefasadas()).toBe(true);
@@ -189,8 +259,8 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     fixture.detectChanges();
 
     expect(campo()).toBeNull();
-    expect((tela.textContent ?? '').replace(/\s+/g, ' ')).toContain(
-      'Número de opções de curso 2 opções',
-    );
+    const valor = tela.querySelector('ui-valor-em-consulta')?.textContent;
+    expect(valor).toContain('Número de opções de curso');
+    expect(valor).toContain('2 opções');
   });
 });

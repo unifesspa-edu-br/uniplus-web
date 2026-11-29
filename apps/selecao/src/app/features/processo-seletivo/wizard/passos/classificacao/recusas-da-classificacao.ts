@@ -1,6 +1,4 @@
-import type { CausaDeCampo, ProblemValidationError } from '@uniplus/shared-core/http';
-
-import { ehCampoDasCasas, recusaNoPassoDaFormula } from './classificacao-para-comando';
+import type { ProblemValidationError } from '@uniplus/shared-core/http';
 
 export const PREFIXO_DA_RECUSA = 'uniplus.selecao.configuracao_classificacao.';
 
@@ -28,17 +26,11 @@ export function mensagemDaRecusaDaResolucao(erro: Pick<ProblemValidationError, '
   );
 }
 
-/** A recusa das casas de arredondamento, com o passo onde corrigi-las; `null` para outro campo. */
-export function recusaDasCasas(erro: Pick<CausaDeCampo, 'field' | 'message'>): string | null {
-  return ehCampoDasCasas(erro.field)
-    ? recusaNoPassoDaFormula(
-        'Casas de arredondamento',
-        mensagemDaApiOu(
-          erro,
-          'O servidor recusou as casas de arredondamento. Confira o valor informado.',
-        ),
-      )
-    : null;
+export function mensagemDaRecusaDasCasas(erro: Pick<ProblemValidationError, 'message'>): string {
+  return mensagemDaApiOu(
+    erro,
+    'O servidor recusou as casas de arredondamento. Confira o valor informado.',
+  );
 }
 
 export function mensagemDaRecusaPeloDesempate(

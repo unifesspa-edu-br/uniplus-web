@@ -3,7 +3,10 @@ import {
   primeiraRecusaAtiva,
   type RecusaOrdenada,
 } from '../../shared/recusas/ordem-das-recusas';
-import type { MunicipioDeProva } from './declaracao-da-prova-presencial';
+import type {
+  DeclaracaoDaProvaPresencial,
+  MunicipioDeProva,
+} from './declaracao-da-prova-presencial';
 
 export interface RecusasDaProvaPresencial {
   readonly escolha: readonly RecusaOrdenada[];
@@ -63,6 +66,48 @@ export function recusasDaProvaPresencial(
       municipiosEnviados,
     ),
   };
+}
+
+/**
+ * A recusa aponta um campo que o passo mostra: a escolha, a lista de municípios ou um município
+ * da lista. A causa sem campo e a de campo que o passo não tem vão ao resumo do passo.
+ */
+export function eRecusaDeCampoDaProvaPresencial(recusa: RecusaOrdenada): boolean {
+  return /^provaPresencial(\.municipios(\.\d+(\.(codigoIbge|uf))?)?)?$/i.test(
+    campoNormalizado(recusa.campo),
+  );
+}
+
+/**
+ * As recusas que ainda valem depois de a pessoa editar a declaração: mudar a escolha tira as
+ * recusas da escolha; mudar a lista declarada tira as da lista e as dos municípios que saíram dela; escolher "sem
+ * prova" retira a lista declarada inteira.
+ */
+export function recusasQueSobramDaEdicao(
+  recusas: RecusasDaProvaPresencial,
+  antes: DeclaracaoDaProvaPresencial,
+  depois: DeclaracaoDaProvaPresencial,
+): RecusasDaProvaPresencial {
+  const codigos = new Set(municipiosDeclarados(depois).map((municipio) => municipio.codigoIbge));
+  const listaMudou = codigosDaLista(antes) !== codigosDaLista(depois);
+  return {
+    escolha: antes.temProvaPresencial === depois.temProvaPresencial ? recusas.escolha : [],
+    lista: listaMudou ? [] : recusas.lista,
+    porMunicipio: new Map([...recusas.porMunicipio].filter(([codigo]) => codigos.has(codigo))),
+  };
+}
+
+function codigosDaLista(declaracao: DeclaracaoDaProvaPresencial): string {
+  return municipiosDeclarados(declaracao)
+    .map((municipio) => municipio.codigoIbge)
+    .join('\u0000');
+}
+
+/** Sem prova presencial, os municípios que ficam no rascunho não são declarados. */
+function municipiosDeclarados(
+  declaracao: DeclaracaoDaProvaPresencial,
+): readonly MunicipioDeProva[] {
+  return declaracao.temProvaPresencial ? declaracao.municipios : [];
 }
 
 export function unirRecusasDaProvaPresencial(

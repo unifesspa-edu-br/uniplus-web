@@ -93,6 +93,10 @@ const escolhaDoPrazo = (codigo: string) =>
   codigoExigidoDoContrato(EscolhaDoPrazoDeEmissaoCodigo, codigo, 'escolha do prazo de emissão');
 const escolhaDaValidade = (codigo: string) =>
   codigoExigidoDoContrato(EscolhaDaValidadeCodigo, codigo, 'escolha da validade');
+const unidadeDoPrazo = (codigo: string | null) =>
+  codigoOpcionalDoContrato(UnidadeDoPrazoDeEmissaoCodigo, codigo, 'unidade do prazo de emissão');
+const efeitoForaDoPrazo = (codigo: string | null) =>
+  codigoOpcionalDoContrato(EfeitoNaAnaliseDoDocumentoCodigo, codigo, 'efeito fora do prazo');
 
 function referenciaParaEnvio(
   referencia: ReferenciaDoDocumento | null,
@@ -117,16 +121,8 @@ function prazoParaEnvio(
   return {
     ...prazo,
     escolha: escolhaDoPrazo(prazo.escolha),
-    unidade: codigoOpcionalDoContrato(
-      UnidadeDoPrazoDeEmissaoCodigo,
-      prazo.unidade,
-      'unidade do prazo de emissão',
-    ),
-    efeitoForaDoPrazo: codigoOpcionalDoContrato(
-      EfeitoNaAnaliseDoDocumentoCodigo,
-      prazo.efeitoForaDoPrazo,
-      'efeito fora do prazo',
-    ),
+    unidade: unidadeDoPrazo(prazo.unidade),
+    efeitoForaDoPrazo: efeitoForaDoPrazo(prazo.efeitoForaDoPrazo),
     referencia: referenciaParaEnvio(prazo.referencia, fases),
   };
 }

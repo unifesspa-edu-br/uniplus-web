@@ -146,6 +146,10 @@ export function falhaIncerta(problem: ProblemDetails): boolean {
  * estático: o `detail` da API só entra nos erros de estrutura, em que a página do erro garante que
  * ele traz linha e coluna sem conteúdo do arquivo.
  *
+ * As causas de `errors[]` não aparecem na tela: o contrato da API não garante que a mensagem de
+ * cada causa venha sem conteúdo do arquivo do INEP, que traz dados pessoais dos candidatos, nem
+ * traz a linha do arquivo num campo próprio que a tela possa mostrar sozinho.
+ *
  * A ordem das decisões importa. Só a falta de resposta (rede fora, 5xx) deixa em aberto se a
  * operação aconteceu; qualquer recusa da API, mapeada ou não, é anterior a qualquer gravação.
  */

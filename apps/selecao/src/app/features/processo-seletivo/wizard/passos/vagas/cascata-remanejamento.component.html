@@ -54,7 +54,13 @@
         />
       } @else {
         <label class="label" for="c-regra-cascata">Regra de remanejamento</label>
-        <select class="input" id="c-regra-cascata" [formControl]="seletor.controle">
+        <select
+          class="input"
+          id="c-regra-cascata"
+          [formControl]="seletor.controle"
+          [attr.aria-invalid]="seletor.recusaDaApi() ? 'true' : null"
+          [attr.aria-describedby]="seletor.recusaDaApi() ? 'c-regra-cascata-erro' : null"
+        >
           <option value="|">Selecione a regra…</option>
           @for (regra of opcoesDoSeletor(); track regra.codigo + regra.versao) {
             <option [value]="regra.codigo + '|' + regra.versao">
@@ -62,6 +68,9 @@
             </option>
           }
         </select>
+        @if (seletor.recusaDaApi(); as recusa) {
+          <p class="field__erro" id="c-regra-cascata-erro" role="alert">{{ recusa }}</p>
+        }
         <p class="field__hint">
           O sistema não propõe uma cascata institucional por padrão: a ausência de escolha é estado
           válido enquanto rascunho.

@@ -20,6 +20,9 @@ describe('PublicarDocumentoComponent — recusas do servidor ao publicar', () =>
 
   afterEach(() => tela.controller.verify());
 
+  const textoDoCampo = (seletor: string) =>
+    tela.host.querySelector(seletor)?.closest('.field')?.textContent ?? '';
+
   it('mostra a recusa do servidor sem perder o que foi preenchido nem os arquivos enviados', async () => {
     tela.preencher({
       tipoAtoCodigo: 'ERRATA',
@@ -114,6 +117,68 @@ describe('PublicarDocumentoComponent — recusas do servidor ao publicar', () =>
     );
   });
 
+  it('mostra no campo as duas causas dele, a geral uma vez e sem o título da recusa', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino', numero: '1' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    await tela.publicarERecusar(recusaDoNumero());
+
+    const campo = tela.host.querySelector('#pub-numero')?.closest('.field')?.textContent;
+    expect(campo).toContain('O número já foi usado.');
+    expect(campo).toContain('Use o formato 00/0000.');
+    expect(tela.textoDoResumo().split('O processo não aceita novos atos.')).toHaveLength(2);
+    expect(tela.textoDoResumo()).not.toContain('Dados inválidos');
+  });
+
+  it('reenvia sem editar o campo que o servidor recusou', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino', numero: '1' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    await tela.publicarERecusar(recusaDoNumero());
+
+    tela.clicar('button[type="submit"]');
+    tela.clicar('[data-testid="confirm-dialog-confirm"]');
+
+    tela.controller
+      .expectOne(ROTA_ATOS)
+      .flush({ atoId: ATO_AVISO }, { status: 201, statusText: 'Created' });
+    await tick();
+    expect(tela.publicados).toBe(1);
+  });
+
+  it('tira a recusa do resumo quando a pessoa edita o formulário', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino', numero: '1' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    await tela.publicarERecusar(recusaDoNumero());
+    expect(tela.textoDoResumo()).toContain('O processo não aceita novos atos.');
+
+    tela.preencher({ assinante: 'Reitoria' });
+
+    expect(tela.textoDoResumo()).toBe('');
+  });
+
+  it('tira a recusa do resumo quando a pessoa retira o arquivo', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino', numero: '1' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    await tela.publicarERecusar(recusaDoNumero());
+    expect(tela.textoDoResumo()).toContain('O processo não aceita novos atos.');
+
+    tela.clicar(
+      '[aria-labelledby="pub-principal-titulo"] .uni-uploader__item-actions button:last-child',
+    );
+
+    expect(tela.textoDoResumo()).not.toContain('O processo não aceita novos atos.');
+  });
+
+  it('tira a recusa só do campo editado e mantém a dos outros', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino', numero: '1' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    await tela.publicarERecusar(recusaDoNumeroEDoAssinante());
+
+    tela.preencher({ numero: '2' });
+
+    expect(textoDoCampo('#pub-numero')).not.toContain('O número já foi usado.');
+    expect(textoDoCampo('#pub-assinante')).toContain('Assinante longo demais.');
+  });
+
   it('repete o mesmo pedido sob a mesma chave quando a resposta se perde', async () => {
     tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino' });
     await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
@@ -137,3 +202,24 @@ describe('PublicarDocumentoComponent — recusas do servidor ao publicar', () =>
     await tick();
   });
 });
+
+function recusaDoNumero(): ReturnType<typeof problema> {
+  const geral = { code: 'Ato.Bloqueado', message: 'O processo não aceita novos atos.' };
+  const recusa = problema(422, 'uniplus.validation.failed', 'Dados inválidos');
+  const errors = [
+    { field: 'Numero', code: 'Numero.EmUso', message: 'O número já foi usado.' },
+    { field: 'Numero', code: 'Numero.Formato', message: 'Use o formato 00/0000.' },
+    geral,
+    geral,
+  ];
+  return { ...recusa, body: { ...recusa.body, errors } } as ReturnType<typeof problema>;
+}
+
+function recusaDoNumeroEDoAssinante(): ReturnType<typeof problema> {
+  const recusa = problema(422, 'uniplus.validation.failed', 'Dados inválidos');
+  const errors = [
+    { field: 'Numero', code: 'Numero.EmUso', message: 'O número já foi usado.' },
+    { field: 'Assinante', code: 'maxlength', message: 'Assinante longo demais.' },
+  ];
+  return { ...recusa, body: { ...recusa.body, errors } } as ReturnType<typeof problema>;
+}

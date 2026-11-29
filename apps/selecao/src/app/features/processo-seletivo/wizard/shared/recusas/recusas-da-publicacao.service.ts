@@ -35,17 +35,27 @@ function dadosDaCausa(erro: ProblemValidationError) {
   };
 }
 
+/** As causas sem repetição: a igual (mesmo campo, código, mensagem e itens) a uma anterior sai. */
+function causasSemRepeticao(erros: readonly ProblemValidationError[]) {
+  const causas: ReturnType<typeof dadosDaCausa>[] = [];
+  for (const erro of erros) {
+    const causa = dadosDaCausa(erro);
+    if (!causas.some((anterior) => mesmoConteudo(anterior, causa))) causas.push(causa);
+  }
+  return causas;
+}
+
 /**
- * Todas as causas (`errors[]`) da resposta recusada, na ordem em que a API as deu, com o campo
- * que ela nomeou (ponteiro no documento) ou `SEM_CAMPO` quando é uma causa geral.
+ * Todas as causas (`errors[]`) da resposta recusada, cada uma uma vez, na ordem em que a API as
+ * deu, com o campo que ela nomeou (ponteiro no documento) ou `SEM_CAMPO` quando é uma causa geral.
  */
 export function recusasDaResposta(
   problema: ProblemDetails,
   resposta: number,
 ): RecusaDaPublicacao[] {
-  return (problema.errors ?? []).map((erro, ordem) => ({
-    ...dadosDaCausa(erro),
-    pagina: paginaDoErro(problema, erro.code),
+  return causasSemRepeticao(problema.errors ?? []).map((causa, ordem) => ({
+    ...causa,
+    pagina: paginaDoErro(problema, causa.codigo),
     ordem,
     resposta,
     origem: 'publicacao',

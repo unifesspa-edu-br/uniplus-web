@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import {
+  distribuirCausas,
   isApiOk,
   ProblemDetails,
   ProblemI18nService,
@@ -26,6 +27,7 @@ import { comandoDaCascata, comandoDeRemocaoDaCascata } from '../cascata-de-reman
 import type { CascataRemanejamentoComponent } from '../cascata-remanejamento.component';
 import { comoComando } from '../distribuicao-para-comando';
 import {
+  CODIGO_ACIMA_DAS_OFERTAS,
   numeroDeOpcoesPrimeiro,
   recusadoPorOpcoesAcimaDasOfertas,
   TEXTO_OPCOES_ACIMA_DAS_OFERTAS,
@@ -74,6 +76,7 @@ export class GravacaoDasVagas {
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
     this.estado.recusaDaApiNasOpcoes.set(null);
+    cascata?.seletor.limparRecusa();
     const recusa = await this.gravarOpcoesEDistribuicao(processoId, geracao);
     if (recusa !== null) return recusa;
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
@@ -131,7 +134,10 @@ export class GravacaoDasVagas {
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!isApiOk(detalhe)) {
       return recusaDoServidor(detalhe.problem, [
-        'Não foi possível reler o processo antes de gravar as vagas. Tente novamente.',
+        distribuirCausas(detalhe.problem.errors, () => null)
+          .gerais.map((c) => c.message)
+          .join(' ') ||
+          'Não foi possível reler o processo antes de gravar as vagas. Tente novamente.',
       ]);
     }
     this.store.registrarVagasGravadas(detalhe.data);
@@ -194,16 +200,37 @@ export class GravacaoDasVagas {
       jaGravada === null ? mensagem : `${jaGravada} ${mensagem}`;
 
     const mensagem = this.mensagemDaRecusa(falha.problem);
-    return recusaDoServidor(falha.problem, [dizendoOQueGravou(mensagem)]);
+    return recusaDoServidor(falha.problem, [dizendoOQueGravou(mensagem).trim()].filter(Boolean));
   }
 
   private mensagemDaRecusa(problem: ProblemDetails): string {
+    if (problem.errors?.length) return this.mensagensDasCausas(problem);
     if (!recusadoPorOpcoesAcimaDasOfertas(problem)) return this.problemI18n.resolve(problem).title;
     this.estado.recusaDaApiNasOpcoes.set({
       numero: this.estado.numeroDeOpcoes(),
       ofertas: this.estado.distribuicoes().length,
+      texto: TEXTO_OPCOES_ACIMA_DAS_OFERTAS,
     });
-    return TEXTO_OPCOES_ACIMA_DAS_OFERTAS;
+    return '';
+  }
+
+  private mensagensDasCausas(problem: ProblemDetails): string {
+    const erros = problem.errors?.map((c) => ({
+      ...c,
+      field: c.code === CODIGO_ACIMA_DAS_OFERTAS || c.field === 'numero' ? 'opcoes' : '',
+    }));
+    const { porCampo, gerais } = distribuirCausas(erros, (campo) => campo);
+    const campo = porCampo.get('opcoes') ?? [];
+    if (campo.length) this.marcarOpcoes(campo.map((c) => c.message).join(' '));
+    return gerais.map((c) => c.message).join(' ');
+  }
+
+  private marcarOpcoes(texto: string): void {
+    this.estado.recusaDaApiNasOpcoes.set({
+      numero: this.estado.numeroDeOpcoes(),
+      ofertas: this.estado.distribuicoes().length,
+      texto,
+    });
   }
 
   /**
@@ -311,7 +338,7 @@ export class GravacaoDasVagas {
     // Uma recusa inconclusiva não prova que o servidor não aplicou o comando: marcar como presente
     // garante que uma mudança futura que torne a cascata desnecessária dispare a remoção.
     if (resultado.ok || resultado.inconclusiva) secao.existeNoServidor.set(true);
-    return this.validacaoDa(resultado);
+    return this.validacaoDa(resultado, secao);
   }
 
   private async removerCascata(
@@ -323,14 +350,31 @@ export class GravacaoDasVagas {
       comandoDeRemocaoDaCascata(),
     );
     if (resultado.ok) secao.existeNoServidor.set(false);
-    return this.validacaoDa(resultado);
+    return this.validacaoDa(resultado, secao);
   }
 
   private validacaoDa(
     resultado: { ok: true } | { ok: false; problem: ProblemDetails },
+    secao: CascataRemanejamentoComponent,
   ): ValidacaoDoPasso {
-    return resultado.ok
-      ? { valid: true }
-      : recusaDoServidor(resultado.problem, [this.problemI18n.resolve(resultado.problem).title]);
+    if (resultado.ok) return { valid: true };
+    const texto = this.causasDaCascata(resultado.problem, secao);
+    return recusaDoServidor(
+      resultado.problem,
+      resultado.problem.errors?.length
+        ? [texto].filter(Boolean)
+        : [this.problemI18n.resolve(resultado.problem).title],
+    );
+  }
+
+  private causasDaCascata(problem: ProblemDetails, secao: CascataRemanejamentoComponent): string {
+    const { porCampo, gerais } = distribuirCausas(problem.errors, (campo) =>
+      secao.precisaExibir() && (campo === 'regraCodigo' || campo === 'regraVersao')
+        ? 'regra'
+        : null,
+    );
+    const campo = porCampo.get('regra') ?? [];
+    if (campo.length) secao.seletor.marcarRecusa(campo.map((c) => c.message).join(' '));
+    return gerais.map((c) => c.message).join(' ');
   }
 }

@@ -4,6 +4,12 @@ import { BASE_LEGAL_ID, ROTA_FADA, montarPasso } from './fada.component.testing'
 
 const CAUSA_DO_FATOR = { field: 'fator', code: 'fator_invalido', message: 'Fator inválido.' };
 const CAUSA_DO_TETO = { field: 'teto', code: 'teto_invalido', message: 'Teto inválido.' };
+const OUTRA_CAUSA_DO_FATOR = {
+  ...CAUSA_DO_FATOR,
+  code: 'fator_acima',
+  message: 'Fator acima do teto.',
+};
+const CAUSA_GERAL = { code: 'processo_publicado', message: 'O processo já foi publicado.' };
 
 function recusaCom(errors: readonly object[]) {
   return {
@@ -76,6 +82,26 @@ describe('FadaPassoComponent — recusa da gravação', () => {
       'Teto inválido.',
     );
     expect(passo.tela.querySelector('#f-fada-teto')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('põe as duas causas do campo junto dele e a geral no resumo, sem o título', async () => {
+    const { tela, mensagens } = await gravarComRecusa(
+      recusaCom([CAUSA_DO_FATOR, OUTRA_CAUSA_DO_FATOR, CAUSA_GERAL]),
+    );
+    const doFator = tela.querySelector('#f-fada-fator-recusa')?.textContent ?? '';
+    expect(doFator).toContain('Fator inválido.');
+    expect(doFator).toContain('Fator acima do teto.');
+    expect(mensagens.join(' ')).toContain('O processo já foi publicado.');
+    expect(mensagens.join(' ')).not.toContain('A configuração do Fator de Atenuação foi recusada.');
+  });
+
+  it('tira as recusas dos campos ao reenviar', async () => {
+    const passo = await gravarComRecusa(recusaCom([CAUSA_DO_FATOR]));
+    const reenvio = passo.componente.persistir();
+    passo.fixture.detectChanges();
+    expect(passo.tela.querySelector('#f-fada-fator-recusa')).toBeNull();
+    passo.controller.expectOne(ROTA_FADA).flush(null, { status: 204, statusText: 'No Content' });
+    await reenvio;
   });
 
   it('mostra uma só vez a mesma causa repetida', async () => {

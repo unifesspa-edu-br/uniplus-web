@@ -26,6 +26,8 @@ import {
   desempateUsaPredicadoFato,
 } from './desempate-para-comando';
 import { OrdemDasAreasComponent, type MovimentoDeArea } from './ordem-das-areas.component';
+import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
+import type { CampoDoCriterio, RecusasDoCriterio } from './recusas-do-desempate';
 
 /**
  * Um critério de desempate: a regra e os campos que ela usa — a etapa, a idade mínima, o fato do
@@ -36,7 +38,12 @@ import { OrdemDasAreasComponent, type MovimentoDeArea } from './ordem-das-areas.
  */
 @Component({
   selector: 'sel-criterio-de-desempate',
-  imports: [ValorEmConsultaComponent, CondicaoDeFatoComponent, OrdemDasAreasComponent],
+  imports: [
+    ValorEmConsultaComponent,
+    CondicaoDeFatoComponent,
+    OrdemDasAreasComponent,
+    RecusaAnunciadaComponent,
+  ],
   templateUrl: './criterio-de-desempate.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: block; }'],
@@ -57,6 +64,8 @@ export class CriterioDeDesempateComponent {
   readonly fatosLidos = input.required<boolean>();
   /** A área escolhida no seletor da ordem das áreas e ainda não incluída. */
   readonly escolhaDeArea = input('');
+  /** As recusas da última gravação junto dos campos deste critério. */
+  readonly recusas = input<RecusasDoCriterio>(new Map());
 
   readonly alterar = output<Partial<CriterioDesempateConfigurado>>();
   readonly regraEscolhida = output<string>();
@@ -143,6 +152,20 @@ export class CriterioDeDesempateComponent {
       return { rotuloDoValor: 'Resposta', valor: resposta?.rotulo ?? escalar };
     }
     return { rotuloDoValor: 'Valor', valor: escalar };
+  }
+
+  protected recusaDe(campo: CampoDoCriterio): string | null {
+    return this.recusas().get(campo) ?? null;
+  }
+
+  /** O id do texto da recusa do campo, para o `aria-describedby`, quando há recusa. */
+  protected idDaRecusa(campo: CampoDoCriterio): string | null {
+    return this.recusaDe(campo) === null ? null : this.idDoTexto(campo);
+  }
+
+  /** O id do texto da recusa do campo, que fica na tela mesmo sem recusa. */
+  protected idDoTexto(campo: CampoDoCriterio): string {
+    return `desemp-${campo}-erro-${this.indice()}`;
   }
 
   /** A condição que o componente devolve: só os três campos do predicado entram no critério. */

@@ -39,6 +39,9 @@
         ><select
           class="input"
           [id]="'desemp-regra-' + indice()"
+          [class.is-invalid]="recusaDe('regra') !== null"
+          [attr.aria-invalid]="recusaDe('regra') !== null ? 'true' : null"
+          [attr.aria-describedby]="idDaRecusa('regra')"
           [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
           (change)="regraEscolhida.emit($any($event.target).value)"
         >
@@ -49,6 +52,7 @@
             </option>
           }
         </select>
+        <sel-recusa-anunciada [id]="idDoTexto('regra')" [texto]="recusaDe('regra')" />
       </div>
 
       @if (usaEtapa()) {
@@ -57,6 +61,9 @@
           ><select
             class="input"
             [id]="'desemp-etapa-' + indice()"
+            [class.is-invalid]="recusaDe('etapa') !== null"
+            [attr.aria-invalid]="recusaDe('etapa') !== null ? 'true' : null"
+            [attr.aria-describedby]="idDaRecusa('etapa')"
             [disabled]="!store.aceitaEdicao()"
             (change)="alterar.emit({ etapaRef: $any($event.target).value })"
           >
@@ -67,6 +74,7 @@
               </option>
             }
           </select>
+          <sel-recusa-anunciada [id]="idDoTexto('etapa')" [texto]="recusaDe('etapa')" />
         </div>
       }
 
@@ -80,9 +88,13 @@
             min="1"
             step="1"
             [value]="criterio().idadeMinima"
+            [class.is-invalid]="recusaDe('idade') !== null"
+            [attr.aria-invalid]="recusaDe('idade') !== null ? 'true' : null"
+            [attr.aria-describedby]="idDaRecusa('idade')"
             [disabled]="!store.aceitaEdicao()"
             (input)="alterar.emit({ idadeMinima: $any($event.target).value })"
           />
+          <sel-recusa-anunciada [id]="idDoTexto('idade')" [texto]="recusaDe('idade')" />
         </div>
       }
 
@@ -98,6 +110,7 @@
           [idBase]="'desemp-' + indice()"
           [disabled]="!store.aceitaEdicao()"
           [permiteSemFato]="true"
+          [erro]="recusaDe('condicao') ?? ''"
           rotuloDosValores="Valores que satisfazem o critério"
           (condicaoChange)="alterarCondicao($event)"
         />
@@ -109,6 +122,7 @@
           [indice]="indice()"
           [criterio]="criterio()"
           [escolha]="escolhaDeArea()"
+          [recusa]="recusaDe('areas')"
           (escolher)="areaEscolhida.emit($event)"
           (acrescentar)="areaAcrescentada.emit()"
           (remover)="areaRemovida.emit($event)"

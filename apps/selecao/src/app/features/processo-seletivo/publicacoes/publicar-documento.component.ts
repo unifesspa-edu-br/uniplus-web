@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import type { Observable } from 'rxjs';
 import {
@@ -60,7 +60,9 @@ import { EnviosDeArquivos, type DependenciasDosEnvios } from './envios-de-arquiv
 import {
   ajustarObrigatoriedade,
   criarFormularioDaPublicacao,
+  descartarRecusasDoServidor,
   esvaziar,
+  marcarRecusasDoServidor,
 } from './formulario-da-publicacao';
 import {
   atoDaCorrecao,
@@ -73,10 +75,7 @@ import {
 import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
 import { pedidoDoAto, pedidoDoItem, type DadosDoItem } from './pedido-do-ato';
 import { rotuloDoPapel } from './previstos-do-edital';
-import {
-  MENSAGEM_DA_PUBLICACAO_INCONCLUSIVA,
-  distribuirRecusaDaPublicacao,
-} from './recusa-da-publicacao';
+import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 
 const TAMANHO_MAXIMO_DO_PRINCIPAL_MB = TAMANHO_MAXIMO_DO_ANEXO_MB;
 const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
@@ -198,6 +197,13 @@ export class PublicarDocumentoComponent {
     () => this.modo()?.tipo === 'correcao' && this.opcoesDeTipo().length === 0,
   );
 
+  private readonly exigencias = computed(() => ({
+    motivoDaCorrecao: this.corrige(),
+    atoCorrigido: this.escolheOAtoCorrigido(),
+    tipoDoAto: this.escolheOTipo(),
+    confirmacaoDaPolitica: this.politica() !== null,
+  }));
+
   protected readonly resumoVisivel = computed(
     () => this.recusa().length > 0 || this.impedimentos().length > 0,
   );
@@ -209,16 +215,12 @@ export class PublicarDocumentoComponent {
       untracked(() => this.iniciar(modo));
     });
     this.acompanharObrigatoriedadeDosCampos();
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.recusa.set([]));
   }
 
   private acompanharObrigatoriedadeDosCampos(): void {
     effect(() => {
-      const exigencias = {
-        motivoDaCorrecao: this.corrige(),
-        atoCorrigido: this.escolheOAtoCorrigido(),
-        tipoDoAto: this.escolheOTipo(),
-        confirmacaoDaPolitica: this.politica() !== null,
-      };
+      const exigencias = this.exigencias();
       untracked(() => ajustarObrigatoriedade(this.form, exigencias));
     });
   }
@@ -236,6 +238,7 @@ export class PublicarDocumentoComponent {
 
     this.tentouEnviar.set(true);
     this.recusa.set([]);
+    descartarRecusasDoServidor(this.form);
     this.form.markAllAsTouched();
 
     if (!this.podeConfirmar()) return;
@@ -248,7 +251,7 @@ export class PublicarDocumentoComponent {
       return false;
     }
     if (this.form.invalid) {
-      this.focarDepoisDeRenderizar(() => this.primeiroCampoInvalido());
+      this.focarDepoisDeRenderizar(() => this.primeiroInvalido());
       return false;
     }
     return true;
@@ -305,6 +308,7 @@ export class PublicarDocumentoComponent {
       abrirEnvio: () => this.envios.abrirEnvio(),
       explicar: (problema) => this.problemI18n.resolve(problema).title,
       nomeInicial: nomeInicialDoAnexo,
+      aoEditar: () => this.recusa.set([]),
     });
   }
 
@@ -370,20 +374,17 @@ export class PublicarDocumentoComponent {
   }
 
   private mostrarRecusa(problema: ProblemDetails, inconclusiva: boolean): void {
-    const titulo = this.problemI18n.resolve(problema).title;
-    const recusa = distribuirRecusaDaPublicacao(titulo, problema.errors);
-    for (const [campo, mensagem] of recusa.dosCampos) {
-      const controle = this.form.controls[campo];
-      controle.setErrors({ ...controle.errors, servidor: { mensagem } });
-      controle.markAsTouched();
-    }
-    this.recusa.set(
-      inconclusiva ? [...recusa.mensagens, MENSAGEM_DA_PUBLICACAO_INCONCLUSIVA] : recusa.mensagens,
-    );
-    this.focarDepoisDeRenderizar(() => this.resumo()?.nativeElement);
+    const recusa = distribuirRecusaDaPublicacao(problema, {
+      motivo: this.problemI18n.resolve(problema).title,
+      exigencias: this.exigencias(),
+      inconclusiva,
+    });
+    marcarRecusasDoServidor(this.form, recusa.dosCampos);
+    this.recusa.set(recusa.mensagens);
+    this.focarDepoisDeRenderizar(() => this.resumo()?.nativeElement ?? this.primeiroInvalido());
   }
 
-  private primeiroCampoInvalido(): HTMLElement | null {
+  private primeiroInvalido(): HTMLElement | null {
     return this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
   }
 

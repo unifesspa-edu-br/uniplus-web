@@ -12,8 +12,12 @@ const TODOS: ReadonlySet<CampoDoFada> = new Set([
   'fatoElegibilidade',
 ]);
 
+function problemaComStatus(status: number, errors: ProblemValidationError[]): ProblemDetails {
+  return { type: 'about:blank', title: TITULO, status, code: 'recusa', traceId: '', errors };
+}
+
 function problema(...errors: ProblemValidationError[]): ProblemDetails {
-  return { type: 'about:blank', title: TITULO, status: 422, code: 'recusa', traceId: '', errors };
+  return problemaComStatus(422, errors);
 }
 
 describe('recusaDoFada', () => {
@@ -29,7 +33,7 @@ describe('recusaDoFada', () => {
     expect(recusa.porCampo.get('regra')?.map((item) => item.mensagem)).toEqual([
       'Regra inexistente.',
     ]);
-    expect(recusa.mensagens).toEqual([TITULO, RECUSAS_NOS_CAMPOS]);
+    expect(recusa.mensagens).toEqual([RECUSAS_NOS_CAMPOS]);
   });
 
   it('leva à mensagem do passo a causa de campo que não está na tela', () => {
@@ -38,7 +42,8 @@ describe('recusaDoFada', () => {
     const recusa = recusaDoFada(problema(causa), TITULO, new Set());
 
     expect(recusa.porCampo.size).toBe(0);
-    expect(recusa.mensagens[1]).toContain('Teto inválido.');
+    expect(recusa.mensagens).toHaveLength(1);
+    expect(recusa.mensagens[0]).toContain('Teto inválido.');
   });
 
   it('não perde nenhuma causa: de campo, indexada de lista que o passo não tem e sem campo', () => {
@@ -53,8 +58,31 @@ describe('recusaDoFada', () => {
     );
 
     expect(recusa.porCampo.get('fator')?.[0].mensagem).toBe('Fator inválido.');
-    expect(recusa.mensagens).toHaveLength(4);
-    expect(recusa.mensagens[2]).toContain('Município repetido.');
-    expect(recusa.mensagens[3]).toContain('O processo já foi publicado.');
+    expect(recusa.mensagens).toHaveLength(3);
+    expect(recusa.mensagens[1]).toContain('Município repetido.');
+    expect(recusa.mensagens[2]).toContain('O processo já foi publicado.');
+  });
+
+  it('dá o título só à recusa sem causa nenhuma', () => {
+    expect(recusaDoFada(problema(), TITULO, TODOS).mensagens).toEqual([TITULO]);
+  });
+
+  it.each([[[]], [[{ field: 'teto', code: 'teto_invalido', message: 'Teto inválido.' }]]])(
+    'na falha do servidor (500), com ou sem causas (%j), mostra só o título',
+    (errors) => {
+      const recusa = recusaDoFada(problemaComStatus(500, errors), TITULO, TODOS);
+
+      expect(recusa.porCampo.size).toBe(0);
+      expect(recusa.mensagens).toEqual([TITULO]);
+    },
+  );
+
+  it('no 409 com causa de campo, põe a causa junto do campo', () => {
+    const causa = { field: 'teto', code: 'teto_invalido', message: 'Teto inválido.' };
+
+    const recusa = recusaDoFada(problemaComStatus(409, [causa]), TITULO, TODOS);
+
+    expect(recusa.porCampo.get('teto')?.map((item) => item.mensagem)).toEqual(['Teto inválido.']);
+    expect(recusa.mensagens).toEqual([RECUSAS_NOS_CAMPOS]);
   });
 });

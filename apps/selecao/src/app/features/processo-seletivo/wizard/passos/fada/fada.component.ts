@@ -284,6 +284,7 @@ export class FadaPassoComponent {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null) return { valid: false, messages: [MENSAGEM_SEM_CADASTRO] };
 
+    this.recusasPorCampo.set(new Map());
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
 

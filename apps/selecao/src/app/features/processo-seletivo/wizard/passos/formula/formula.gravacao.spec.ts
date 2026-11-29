@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 
+import { NOME_DO_PASSO_DA_ELIMINACAO } from '../../processo-seletivo.data';
 import { classificacaoDe } from '../../shared/hidratacao/hidratacao-da-classificacao';
 import {
   ROTA_CLASSIFICACAO,
@@ -21,6 +22,12 @@ import {
   detalheComoOServidorGravou,
   montarFormulaNoEditorDaEliminacao,
 } from './formula.gravacao.testing';
+
+const CAUSA_DA_ETAPA = {
+  field: 'regrasEliminacao[0]',
+  code: 'uniplus.selecao.configuracao_classificacao.ausencia_na_etapa_repetida',
+  message: 'Esta etapa aparece em duas regras de eliminação',
+};
 
 const NOTA_MINIMA_DA_ETAPA = {
   regraCodigo: 'ELIMINACAO_NOTA_MINIMA_ETAPA',
@@ -135,7 +142,7 @@ describe('Fórmula e precisão — gravar e avançar', () => {
     const FORA_DO_QUADRO = 'uniplus.selecao.processo_seletivo.desempate_area_enem_fora_do_quadro';
     const MENSAGEM_DA_API = 'Mensagem inventada sobre o critério de desempate na ordem 2.';
 
-    it('recusa da resolução por critério de desempate gravado: mensagem no passo, recusa sob o campo e valores mantidos', async () => {
+    it('recusa da resolução por critério de desempate gravado: recusa sob o campo, fora do resumo, e valores mantidos', async () => {
       prepararClassificacaoLocal();
       store.patchObjectSection('classificacao', {
         baseadoEmEnem: true,
@@ -153,7 +160,9 @@ describe('Fórmula e precisão — gravar e avançar', () => {
       const resultado = await gravacao;
 
       expect(resultado.valid).toBe(false);
-      expect(resultado.messages).toEqual([MENSAGEM_DA_API]);
+      expect(resultado.messages).toEqual([
+        'O servidor recusou a fórmula e a precisão. Corrija os campos marcados.',
+      ]);
       expect(store.classificacao.recusaPeloDesempatePorArea()).toBe(MENSAGEM_DA_API);
       expect(store.draft().classificacao.resolucaoPesoAreaEnem).toBe('R');
       expect(store.draft().classificacao.casasArredondamento).toBe('2');
@@ -198,6 +207,40 @@ describe('Fórmula e precisão — gravar e avançar', () => {
       expect(raiz.querySelector('#elim-etapa-erro-0')?.textContent?.trim()).toBe(
         'Esta etapa aparece em duas regras de eliminação',
       );
+    });
+
+    it('gravada pela Fórmula, a recusa de um campo da Eliminação entra no resumo com o nome do passo', async () => {
+      prepararClassificacaoLocal();
+      store.patchObjectSection('classificacao', { regrasEliminacao: [AUSENCIA_NA_ETAPA] });
+
+      const gravacao = formula.persistir();
+      recusarGravacao({ title: 'Recusada.', code: 'uniplus.validacao', errors: [CAUSA_DA_ETAPA] });
+
+      expect((await gravacao).messages).toEqual([
+        `Regra de eliminação 1, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: ${CAUSA_DA_ETAPA.message}`,
+      ]);
+    });
+
+    const SEM_QUADRO = 'uniplus.selecao.processo_seletivo.desempate_area_enem_sem_quadro';
+    const PELO_DESEMPATE = [
+      { field: 'regrasEliminacao[0].etapaRef', code: SEM_QUADRO, message: 'Na etapa da regra.' },
+      { field: 'campoDesconhecido', code: SEM_QUADRO, message: 'Em campo desconhecido.' },
+      { field: 'resolucaoPesoAreaEnem', code: SEM_QUADRO, message: 'Na resolução fora da tela.' },
+    ];
+
+    it('o código do desempate não tira do campo dela nem do resumo a causa de outro campo ou fora da tela', async () => {
+      prepararClassificacaoLocal();
+      store.patchObjectSection('classificacao', { regrasEliminacao: [AUSENCIA_NA_ETAPA] });
+
+      const gravacao = formula.persistir();
+      recusarGravacao({ title: 'Recusada.', code: SEM_QUADRO, errors: PELO_DESEMPATE });
+
+      expect((await gravacao).messages).toEqual([
+        `Regra de eliminação 1, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: Na etapa da regra.`,
+        'Em campo desconhecido.',
+        'Resolução de Peso por Área: Na resolução fora da tela.',
+      ]);
+      expect(store.classificacao.recusaPeloDesempatePorArea()).toBeNull();
     });
   });
 });

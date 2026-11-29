@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
+
 import {
   componente,
   montarEliminacao,
@@ -9,10 +10,24 @@ import {
 } from '../eliminacao/eliminacao.testing';
 import { aceitarGravacao, recusarGravacao } from './recusa-da-gravacao.testing';
 
+const CAUSAS = ['Primeira.', 'Segunda.', 'Outra.'].map((message, indice) => ({
+  field: indice < 2 ? 'escalaNotaFinal' : 'desconhecido',
+  code: message,
+  message,
+}));
+const CAUSA_DO_NOME = {
+  field: 'nomeDoProcesso',
+  code: 'uniplus.selecao.processo_seletivo.nome_invalido',
+  message: 'O nome do processo é inválido.',
+};
+
+const naFormula = (campo: string, recusa: string) =>
+  `${campo}, no passo ${NOME_DO_PASSO_DA_FORMULA}: ${recusa}`;
+
 describe('recusa da escala da nota final na gravação da classificação', () => {
   montarEliminacao();
 
-  it('a recusa da escala da nota final vai ao campo do passo Fórmula, e a gravação certa a apaga', async () => {
+  it('a recusa da escala da nota final vai ao campo do passo Fórmula e ao resumo da Eliminação com o nome do passo, e a gravação certa a apaga', async () => {
     prepararClassificacaoLocal();
     store.patchObjectSection('classificacao', { escalaNotaFinal: '0' });
     const codigo = 'uniplus.selecao.configuracao_classificacao.escala_nota_final_invalida';
@@ -28,9 +43,7 @@ describe('recusa da escala da nota final na gravação da classificação', () =
 
     const resultado = await recusada;
     const esperada = 'A escala deve ser maior que zero.';
-    expect(resultado.messages).toEqual([
-      `Escala da nota final, no passo ${NOME_DO_PASSO_DA_FORMULA}: ${esperada}`,
-    ]);
+    expect(resultado.messages).toEqual([naFormula('Escala da nota final', esperada)]);
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBe(esperada);
 
     store.patchObjectSection('classificacao', { escalaNotaFinal: '100' });
@@ -40,7 +53,7 @@ describe('recusa da escala da nota final na gravação da classificação', () =
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBeNull();
   });
 
-  it('uma recusa que não traz erro da escala mantém a recusa guardada dela', async () => {
+  it('o reenvio limpa a recusa anterior e mostra a causa desconhecida', async () => {
     prepararClassificacaoLocal();
     store.classificacao.recusaDaEscalaDaNotaFinal.set('Recusa anterior da escala.');
 
@@ -48,17 +61,24 @@ describe('recusa da escala da nota final na gravação da classificação', () =
     recusarGravacao({
       title: 'Campos inválidos.',
       code: 'uniplus.selecao.validacao',
-      errors: [
-        {
-          field: 'nomeDoProcesso',
-          code: 'uniplus.selecao.processo_seletivo.nome_invalido',
-          message: 'O nome do processo é inválido.',
-        },
-      ],
+      errors: [CAUSA_DO_NOME],
     });
 
     const resultado = await gravacao;
-    expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBe('Recusa anterior da escala.');
-    expect(resultado.messages).toEqual(['Campos inválidos.']);
+    expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBeNull();
+    expect(resultado.messages).toEqual([CAUSA_DO_NOME.message]);
+  });
+
+  it('guarda as duas causas da escala no campo e leva ao resumo da Eliminação as três, sem o título', async () => {
+    prepararClassificacaoLocal();
+    const gravacao = componente.persistir();
+    recusarGravacao({ title: 'Título.', code: 'validacao', errors: CAUSAS });
+    const resultado = await gravacao;
+    expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBe('Primeira. Segunda.');
+    expect(resultado.messages).toEqual([
+      naFormula('Escala da nota final', 'Primeira.'),
+      naFormula('Escala da nota final', 'Segunda.'),
+      'Outra.',
+    ]);
   });
 });

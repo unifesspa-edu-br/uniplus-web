@@ -1,13 +1,7 @@
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
 import { computed, inject, Injectable } from '@angular/core';
 import type { DefinirClassificacaoRequest } from '@uniplus/shared-data/selecao';
-import {
-  type CausaDeCampo,
-  type ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  separarCausas,
-} from '@uniplus/shared-core/http';
+import { type ProblemDetails, ProblemI18nService, separarCausas } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
 import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
@@ -22,25 +16,24 @@ import {
 import type { ResultadoGravacaoComInconclusiva } from '../../shared/gravacao/resultado-da-gravacao';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
-import { resumoDaRecusa } from '../../shared/resumo-da-recusa';
+import {
+  resumoDaFalhaDoServidor,
+  resumoDaRecusa,
+  resumoOuAvisoDosCampos,
+} from '../../shared/resumo-da-recusa';
 import {
   conferirDesempateGravado,
   type PendenciaDoCriterioGravado,
 } from '../desempate/conferencia-do-desempate-gravado';
 import {
-  recusaDaEliminacao,
   recusasDoCorte,
+  recusasDoCorteNaFalhaDoServidor,
   type CampoDaRegra,
 } from '../eliminacao/recusas-da-eliminacao';
 import { quadroDoCorte, rotuloDaArea } from '../eliminacao/regras-de-eliminacao';
 import { confirmacaoDaClassificacao } from './confirmacao-da-classificacao';
 import { LeituraDoCadastroDePesos } from './leitura-do-cadastro-de-pesos.service';
-import {
-  comoComandoDeClassificacao,
-  ehCampoDaEscala,
-  ehCampoDaResolucao,
-  recusaNoPassoDaFormula,
-} from './classificacao-para-comando';
+import { comoComandoDeClassificacao, recusaNoPassoDaFormula } from './classificacao-para-comando';
 import {
   FATO_DA_EDICAO_DO_ENEM,
   comoOpcoesDasEdicoes,
@@ -48,17 +41,28 @@ import {
 } from './edicoes-do-enem';
 import {
   type ControleDoCatalogo,
-  recusaDaRegraDaFormula,
   recusasDoCatalogo,
   semARegraDeEliminacao,
   semOsControles,
 } from './recusas-do-catalogo';
-import { mensagemDaRecusaDaResolucao, recusaDasCasas } from './recusas-da-classificacao';
-import { recusasDaFormula, type RecusasDaFormula } from './recusas-da-formula';
+import { recusasDaFormula } from './recusas-da-formula';
 import {
-  recusaDaClassificacaoPeloDesempate,
-  recusaPorCriterioGravadoSemQuadro,
-} from '../desempate/recusas-do-desempate';
+  recusasDaFormulaNaFalhaDoServidor,
+  textoNaFalhaDoServidor,
+} from './recusas-na-falha-do-servidor';
+import {
+  ficaNoCampoDoPasso,
+  julgaOCatalogo,
+  textoNoResumo,
+  type PassoDaClassificacao,
+} from './recusas-por-passo';
+import { recusaPorCriterioGravadoSemQuadro } from '../desempate/recusas-do-desempate';
+
+/** O resumo de cada passo quando todas as causas ficaram junto dos campos dele. */
+const CORRIJA_OS_CAMPOS_MARCADOS: Readonly<Record<PassoDaClassificacao, string>> = {
+  formula: 'O servidor recusou a fórmula e a precisão. Corrija os campos marcados.',
+  eliminacao: 'O servidor recusou as regras de eliminação. Corrija os campos marcados.',
+};
 
 const MENSAGEM_SEM_CADASTRO_DO_PROCESSO =
   'O cadastro do processo precisa estar concluído antes de configurar a classificação.';
@@ -192,18 +196,23 @@ export class GravacaoDaClassificacao {
       .map(({ posicao }) => recusaPorCriterioGravadoSemQuadro(posicao));
   }
 
-  /** Grava a classificação do rascunho e, dando certo, as edições do ENEM aceitas. */
-  gravar(): Promise<ValidacaoDoPasso | RespostaDescartada> {
+  /**
+   * Grava a classificação do rascunho e, dando certo, as edições do ENEM aceitas. `passo` é o que
+   * gravou: o resumo dele traz também as recusas dos campos do outro passo.
+   */
+  gravar(passo: PassoDaClassificacao): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null) return recusada([MENSAGEM_SEM_CADASTRO_DO_PROCESSO]);
 
     const certas = this.recusasCertasPeloDesempate();
     if (certas.length > 0) return recusada(certas);
-    return gravarNoPasso(this.store, () => this.enviarClassificacao(processoId));
+    this.esquecerRecusas();
+    return gravarNoPasso(this.store, () => this.enviarClassificacao(processoId, passo));
   }
 
   private async enviarClassificacao(
     processoId: string,
+    passo: PassoDaClassificacao,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
     const comando = comoComandoDeClassificacao(this.classificacao());
@@ -212,12 +221,9 @@ export class GravacaoDaClassificacao {
     );
 
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (!resultado.ok) return this.recusaDaClassificacao(resultado.problem);
+    if (!resultado.ok)
+      return recusaDoServidor(resultado.problem, this.resumo(resultado.problem, passo));
     return this.gravarEdicoesDoEnem(processoId, geracao);
-  }
-
-  private recusaDaClassificacao(problema: ProblemDetails): ValidacaoDoPasso {
-    return recusaDoServidor(problema, this.mensagensDaRecusa(problema));
   }
 
   /**
@@ -236,11 +242,17 @@ export class GravacaoDaClassificacao {
     return resposta;
   }
 
-  private registrarGravacaoConcluida(resolucaoGravada: string | null): void {
+  /** As recusas julgaram o envio anterior: o reenvio e a gravação aceita as tiram dos campos. */
+  private esquecerRecusas(): void {
     this.recusasPorCampo.set(new Map());
     this.recusasDoCatalogo.set(new Map());
     this.store.classificacao.descartarRecusas();
     this.store.classificacao.recusaDaEscalaDaNotaFinal.set(null);
+    this.store.classificacao.recusaDasCasasArredondamento.set(null);
+  }
+
+  private registrarGravacaoConcluida(resolucaoGravada: string | null): void {
+    this.esquecerRecusas();
     this.registrarQuadroCongelado(resolucaoGravada);
     this.retirarEdicoesSeSemEnem();
   }
@@ -292,30 +304,58 @@ export class GravacaoDaClassificacao {
   }
 
   /**
-   * O resumo da recusa: cada causa que a tela explica, com a mensagem do servidor e o passo onde
-   * corrigir, e o título da raiz, pelo `ProblemI18nService`, para o que ela não explica. As recusas
-   * que o passo Fórmula e precisão mostra são guardadas por `recusasDaFormula`, e cada uma só muda
-   * com a resposta que a julgou.
+   * O resumo da recusa no passo que gravou: as causas que os passos Fórmula e precisão e
+   * Eliminação mostram junto do campo ficam lá, guardadas por `guardarRecusas`, e as do outro passo
+   * também entram no resumo, com o nome dele; as demais vêm com o texto da tela, quando ela as
+   * explica, ou com a mensagem da API. Com todas no campo, o resumo traz o aviso que os aponta. Na
+   * falha do servidor (status 500 ou mais) o resumo explica todas as causas, nos dois passos.
    */
-  private mensagensDaRecusa(problema: ProblemDetails): string[] {
-    const recusas = this.guardarRecusas(problema);
-    return resumoDaRecusa(
+  private resumo(problema: ProblemDetails, passo: PassoDaClassificacao): string[] {
+    this.guardarRecusas(problema);
+    if (problema.status >= 500) return this.resumoDaFalha(problema);
+    const classificacao = this.classificacao();
+    const resumo = resumoDaRecusa(
       problema,
-      (erro) => textoDaRecusa(erro, recusas.daEscala),
+      (erro) => textoNoResumo(erro, problema, passo, classificacao),
+      (erro) => ficaNoCampoDoPasso(erro, problema, passo, classificacao),
+      () => this.problemI18n.resolve(problema).title,
+    );
+    return resumoOuAvisoDosCampos(resumo, CORRIJA_OS_CAMPOS_MARCADOS[passo]);
+  }
+
+  private resumoDaFalha(problema: ProblemDetails): string[] {
+    const explicar = textoNaFalhaDoServidor(separarCausas(problema.errors).deCampo);
+    return resumoDaFalhaDoServidor(
+      problema,
+      explicar,
       () => this.problemI18n.resolve(problema).title,
     );
   }
 
-  private guardarRecusas(problema: ProblemDetails): RecusasDaFormula {
-    const erros = separarCausas(problema.errors).deCampo;
-    this.recusasPorCampo.set(recusasDoCorte(erros));
-    // Só a recusa de validação com causas reavaliou o catálogo; as demais respostas nada apagam.
-    if (problema.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && erros.length)
-      this.recusasDoCatalogo.set(recusasDoCatalogo(problema));
-    const recusas = recusasDaFormula(erros);
+  private guardarRecusas(problema: ProblemDetails): void {
+    const { doCorte, daFormula } = this.recusasDosCampos(problema);
+    this.recusasPorCampo.set(doCorte);
+    if (julgaOCatalogo(problema)) this.recusasDoCatalogo.set(recusasDoCatalogo(problema));
     const { classificacao } = this.store;
-    classificacao.registrarRecusasDaFormula(recusas, this.cadastroDePesos.leitura().pedida);
-    return recusas;
+    classificacao.registrarRecusasDaFormula(daFormula, this.cadastroDePesos.leitura().pedida);
+  }
+
+  /**
+   * Abaixo de 500, as causas vão aos campos que a tela mostra; na falha do servidor, só as que a
+   * tela reconhece pelo código, sem conferir o que o rascunho mostra.
+   */
+  private recusasDosCampos(problema: ProblemDetails) {
+    const erros = separarCausas(problema.errors).deCampo;
+    if (problema.status >= 500)
+      return {
+        doCorte: recusasDoCorteNaFalhaDoServidor(erros),
+        daFormula: recusasDaFormulaNaFalhaDoServidor(erros),
+      };
+    const classificacao = this.classificacao();
+    return {
+      doCorte: recusasDoCorte(erros, classificacao.regrasEliminacao),
+      daFormula: recusasDaFormula(erros, classificacao),
+    };
   }
 
   /**
@@ -336,29 +376,6 @@ export class GravacaoDaClassificacao {
 
 function recusada(messages: string[]): Promise<ValidacaoDoPasso> {
   return Promise.resolve({ valid: false, messages });
-}
-
-/** O texto da tela para a recusa de um campo, ou `null` quando a tela não a explica. */
-function textoDaRecusa(
-  erro: Pick<CausaDeCampo, 'field' | 'code' | 'message'>,
-  recusaDaEscala: string | null,
-): string | null {
-  return (
-    recusaDaClassificacaoPeloDesempate(erro) ??
-    recusaDaEliminacao(erro) ??
-    recusaDaRegraDaFormula(erro) ??
-    textoDaEscala(erro.field, recusaDaEscala) ??
-    recusaDasCasas(erro) ??
-    (ehCampoDaResolucao(erro.field)
-      ? `Resolução de Peso por Área, no passo ${NOME_DO_PASSO_DA_FORMULA}: ${mensagemDaRecusaDaResolucao(erro)}`
-      : null)
-  );
-}
-
-function textoDaEscala(campo: string, recusaDaEscala: string | null): string | null {
-  return ehCampoDaEscala(campo) && recusaDaEscala !== null
-    ? recusaNoPassoDaFormula('Escala da nota final', recusaDaEscala)
-    : null;
 }
 
 function avisoDoCriterioSemArea(
