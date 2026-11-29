@@ -54,6 +54,14 @@ export async function tokenDaPersona(username: string): Promise<string> {
 }
 
 const ENDERECO_DO_TOKEN = `${KEYCLOAK_URL}/realms/${REALM}/protocol/openid-connect/token`;
+const ERROS_OAUTH = new Set([
+  'invalid_request',
+  'invalid_client',
+  'invalid_grant',
+  'unauthorized_client',
+  'unsupported_grant_type',
+  'invalid_scope',
+]);
 
 /** A senha da persona pelo `admin-cli`, no formulário que o endpoint de token espera. */
 const credenciaisDa = (username: string) =>
@@ -70,11 +78,35 @@ async function pedirToken(username: string): Promise<string> {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: credenciaisDa(username),
   });
-  const json = (await resposta.json()) as { access_token?: string };
-  if (json.access_token === undefined) {
+  const corpo = await corpoDaResposta(resposta);
+  if (!resposta.ok) throw erroAoPedirToken(username, resposta.status, corpo);
+  const json = corpo as { access_token?: string } | null;
+  if (json?.access_token === undefined) {
     throw new Error(`Sem token para a persona ${username}: ${resposta.status}`);
   }
   return json.access_token;
+}
+
+function erroAoPedirToken(username: string, status: number, corpo: unknown): Error {
+  const error =
+    typeof corpo === 'object' && corpo !== null && !Array.isArray(corpo)
+      ? (corpo as Record<string, unknown>)['error']
+      : undefined;
+  const codigoOAuth =
+    typeof error === 'string' && ERROS_OAUTH.has(error) ? ` error=${JSON.stringify(error)}` : '';
+  return new Error(
+    `Sem token para a persona ${username}: ${descricaoDoErroDaApi(status, corpo)}${codigoOAuth}`,
+  );
+}
+
+/** Apenas os campos do catálogo de erros, sem detail nem corpo bruto. */
+export function descricaoDoErroDaApi(status: number, corpo: unknown): string {
+  if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) return `HTTP ${status}`;
+  const campos = corpo as Record<string, unknown>;
+  const code = typeof campos['code'] === 'string' ? ` code=${JSON.stringify(campos['code'])}` : '';
+  const title =
+    typeof campos['title'] === 'string' ? ` title=${JSON.stringify(campos['title'])}` : '';
+  return `HTTP ${status}${code}${title}`;
 }
 
 function validadeDoToken(token: string): number {

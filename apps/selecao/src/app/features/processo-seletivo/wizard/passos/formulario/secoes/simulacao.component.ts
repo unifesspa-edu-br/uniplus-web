@@ -8,6 +8,7 @@ import {
   formulariosDoServidor,
   rotuloDoFormulario,
 } from '../formularios-do-rascunho';
+import { CatalogosDoFormulario } from '../servicos/catalogos-do-formulario.service';
 import { LeituraDoProcessoNoFormulario } from '../servicos/leitura-do-processo-no-formulario.service';
 
 /**
@@ -31,6 +32,7 @@ import { LeituraDoProcessoNoFormulario } from '../servicos/leitura-do-processo-n
 export class SimulacaoDoFormularioComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   private readonly leitura = inject(LeituraDoProcessoNoFormulario);
+  private readonly catalogo = inject(CatalogosDoFormulario);
 
   /** Os formulários que se pode simular: os gravados, porque a API monta a simulação deles. */
   protected readonly formulariosParaSimular = computed(() => {
@@ -49,6 +51,7 @@ export class SimulacaoDoFormularioComponent {
     rascunhoDifereDoGravado(
       this.leitura.processoLido()?.formularios ?? [],
       this.store.draft().formulario.formularios,
+      this.catalogo.valoresDoDocumento(),
     ),
   );
 }

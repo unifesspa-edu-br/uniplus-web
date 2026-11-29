@@ -99,7 +99,12 @@ describe('a gravação dos campos que o processo pressupõe', () => {
         { provide: ProblemI18nService, useValue: { resolve: () => ({ title: 'Recusa' }) } },
         {
           provide: CatalogoDeFatos,
-          useValue: { fatos: () => catalogo, carregando: () => false, erro: () => null },
+          useValue: {
+            fatos: () => catalogo,
+            carregando: () => false,
+            erro: () => null,
+            valoresDoDocumento: () => null,
+          },
         },
       ],
     });

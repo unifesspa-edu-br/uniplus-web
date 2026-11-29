@@ -1,4 +1,7 @@
-import type { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
+import type {
+  DecidirProtecaoDoCatalogoRequestDecisao,
+  ItemDaProtecaoDoCatalogoDto,
+} from '@uniplus/shared-data/configuracao';
 import { expect, test, type Page } from '@playwright/test';
 import {
   REPRESENTANTE_DO_CONTROLADOR,
@@ -69,46 +72,44 @@ async function tipoSolicitado(nome: string, codigo: string): Promise<string> {
   return id;
 }
 
-interface ItemDaFila {
-  readonly tipo: string;
-  readonly id: string;
-  readonly classificacaoProtecao: string;
-  readonly hipoteseLegal: string;
-  readonly finalidadeTratamento: string;
-  readonly aprovacao: { readonly ciclo: number; readonly manifestacoesNoCiclo: number };
-}
-
 /**
  * Tira da fila o item que o teste criou, quando a execução não chegou à aprovação: sem isso ele
  * ficaria solicitado, com a manifestação desfavorável vigente, na base compartilhada. O que já foi
  * decidido não está mais na fila e não é tocado.
  */
 async function decidirSeAindaSolicitado(id: string): Promise<void> {
-  const fila = await chamarApi<ItemDaFila[]>(
+  const fila = await chamarApi<ItemDaProtecaoDoCatalogoDto[]>(
     REPRESENTANTE_DO_CONTROLADOR,
     'GET',
     `${ADMIN}/protecao-do-catalogo?situacao=SOLICITADA`,
   );
   const item = fila.corpo.find((solicitado) => solicitado.id === id);
   if (item === undefined) return;
-  const { classificacaoProtecao, hipoteseLegal, finalidadeTratamento } = item;
-  const { ciclo, manifestacoesNoCiclo } = item.aprovacao;
+  await aprovarItemNaLimpeza(item);
+}
+
+async function aprovarItemNaLimpeza(item: ItemDaProtecaoDoCatalogoDto): Promise<void> {
   const decisao = await chamarApi(
     REPRESENTANTE_DO_CONTROLADOR,
     'POST',
     `${ADMIN}/protecao-do-catalogo`,
-    {
-      corpo: {
-        cadastro: item.tipo,
-        itemId: item.id,
-        decisao: 'APROVACAO' satisfies `${DecidirProtecaoDoCatalogoRequestDecisao}`,
-        justificativa: 'Limpeza do teste: o item criado por ele não fica aguardando decisão.',
-        ...{ classificacaoProtecao, hipoteseLegal, finalidadeTratamento },
-        ...{ ciclo, manifestacoesNoCiclo },
-      },
-    },
+    { corpo: dadosDaAprovacaoNaLimpeza(item) },
   );
-  expect(decisao.status, `decidir o item ${id} na limpeza`).toBe(204);
+  expect(decisao.status, `decidir o item ${item.id} na limpeza`).toBe(204);
+}
+
+function dadosDaAprovacaoNaLimpeza(item: ItemDaProtecaoDoCatalogoDto) {
+  const { ciclo, manifestacoesNoCiclo } = item.aprovacao;
+  return {
+    cadastro: item.tipo,
+    itemId: item.id,
+    decisao: 'APROVACAO' satisfies `${DecidirProtecaoDoCatalogoRequestDecisao}`,
+    justificativa: 'Limpeza do teste: o item criado por ele não fica aguardando decisão.',
+    classificacaoProtecao: item.classificacaoProtecao.codigo,
+    hipoteseLegal: item.hipoteseLegal.codigo,
+    finalidadeTratamento: item.finalidadeTratamento,
+    ...{ ciclo, manifestacoesNoCiclo },
+  };
 }
 
 async function atosDo(id: string): Promise<Ato[]> {

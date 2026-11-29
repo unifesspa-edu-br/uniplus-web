@@ -1,17 +1,7 @@
+import type { CorpoEnviado } from '../../../shared/gravacao/resultado-da-gravacao';
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
-import {
-  isApiOk,
-  type CausasDoProblema,
-  type ProblemDetails,
-  ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
-} from '@uniplus/shared-core/http';
-import {
-  distribuirRecusas,
-  semDadosBasicos,
-  type RecusasDoConteudo,
-} from '@uniplus/shared-inscricao/formulario';
+import { isApiOk, type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import { type RecusasDoConteudo } from '@uniplus/shared-inscricao/formulario';
 
 import type { FormularioDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import type { ValidacaoDoPasso } from '../../../processo-seletivo.models';
@@ -37,10 +27,13 @@ import {
 import { comOQueOServidorTem, comOsFormulariosGravados } from '../formularios-do-rascunho';
 import { ordemDeGravacao } from '../ordem-de-gravacao';
 import { LeituraDoProcessoNoFormulario } from './leitura-do-processo-no-formulario.service';
+import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
+import { distribuirRecusasDaGravacao } from './recusas-da-gravacao';
 import { semChave } from './sem-chave';
 
 /** O que a gravação de um formulário precisa: o código, a fase, a obrigatoriedade e o conteúdo desejado. */
-export interface FormularioParaEnviar extends Omit<CabecalhoParaGravar, 'faseId'> {
+export interface FormularioParaEnviar
+  extends Omit<CabecalhoParaGravar, 'faseId' | 'valoresDoDocumento'> {
   readonly codigo: string;
   /** Como as mensagens nomeiam o formulário, já entre aspas. */
   readonly nome: string;
@@ -62,6 +55,7 @@ export interface FormularioParaEnviar extends Omit<CabecalhoParaGravar, 'faseId'
 export class GravacaoDosFormularios {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
+  private readonly catalogo = inject(CatalogosDoFormulario);
   private readonly leitura = inject(LeituraDoProcessoNoFormulario);
   private readonly documentosExigidos = inject(GravacaoDasExigenciasDocumentais);
   private readonly problemI18n = inject(ProblemI18nService);
@@ -135,7 +129,7 @@ export class GravacaoDosFormularios {
       processoId,
       formulario.codigo,
       gravado === null ? null : paraGravarDoServidor(gravado),
-      formulario,
+      { ...formulario, valoresDoDocumento: this.catalogo.valoresDoDocumento() },
     );
   }
 
@@ -145,7 +139,7 @@ export class GravacaoDosFormularios {
     desfecho: DesfechoComRecusa,
     aoRecusar: (codigo: string) => void,
   ): Promise<ValidacaoDoPasso> {
-    const mensagens = this.aplicarRecusa(desfecho.recusada, desfecho.problem);
+    const mensagens = this.aplicarRecusa(desfecho);
     this.marcarComoGravados(desfecho);
     aoRecusar(desfecho.recusada.codigo);
     await this.reconciliarComOServidor(processoId, geracao, desfecho);
@@ -211,33 +205,13 @@ export class GravacaoDosFormularios {
    * A recusa que aponta um item, uma página, um grupo ou um termo vai para ele no editor da aba; o
    * resto — a do grafo, que só cita o fato na mensagem — volta como mensagem do passo.
    */
-  private aplicarRecusa(formulario: FormularioComFase, problem: ProblemDetails): readonly string[] {
-    const { deCampo, gerais } = separarCausas(
-      problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO ? problem.errors : undefined,
-    );
-    if (deCampo.length === 0 && gerais.length === 0)
-      return this.recusaSemCausaApontada(formulario, problem);
-    return this.mensagensDoPasso(formulario, { deCampo, gerais });
-  }
-
-  private recusaSemCausaApontada(
-    formulario: FormularioComFase,
-    problem: ProblemDetails,
-  ): readonly string[] {
-    this.recusas.set(new Map());
+  private aplicarRecusa(desfecho: DesfechoComRecusa): readonly string[] {
+    const { recusada: formulario, problem, corpoEnviado } = desfecho;
+    const resultado = distribuirRecusasDaGravacao(formulario.nome, problem, corpoEnviado);
+    this.recusas.set(resultado ? new Map([[formulario.codigo, resultado.recusas]]) : new Map());
+    if (resultado) return resultado.mensagens;
     const titulo = this.problemI18n.resolve(problem).title;
     return [`O formulário ${formulario.nome} não foi gravado. ${titulo}`];
-  }
-
-  private mensagensDoPasso(
-    formulario: FormularioComFase,
-    causas: CausasDoProblema,
-  ): readonly string[] {
-    const recusas = distribuirRecusas(causas.deCampo, semDadosBasicos(formulario.conteudo));
-    this.recusas.set(new Map([[formulario.codigo, recusas]]));
-    const mensagens = [...recusas.gerais, ...causas.gerais.map((causa) => causa.message)];
-    const marcadas = `O formulário ${formulario.nome} foi recusado: veja os campos marcados na aba dele.`;
-    return mensagens.length > 0 ? mensagens : [marcadas];
   }
 
   /**
@@ -293,7 +267,7 @@ const AINDA_FALTA_FORMULARIO: ValidacaoDoPasso = {
   ],
 };
 
-interface FormularioComFase extends CabecalhoParaGravar {
+interface FormularioComFase extends FormularioParaEnviar {
   readonly codigo: string;
   readonly nome: string;
   readonly daInscricao: boolean;
@@ -316,6 +290,7 @@ type DesfechoDaGravacaoEmOrdem =
       readonly recusada: FormularioComFase;
       readonly problem: ProblemDetails;
       readonly cabecalhoAceito: boolean;
+      readonly corpoEnviado?: CorpoEnviado;
     };
 
 type DesfechoComRecusa = Extract<DesfechoDaGravacaoEmOrdem, { recusada: FormularioComFase }>;

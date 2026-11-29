@@ -18,9 +18,11 @@ import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   BLOCO_MODALIDADES_CALCULADAS,
   BLOCO_REVISAO_E_ACEITE,
+  FATO_DOCUMENTO_IDENTIFICACAO,
   SECAO_DADOS_BASICOS,
   TIPO_SECAO,
 } from '../modelo/constantes';
+import { comItem } from '../modelo/itens';
 import { entradasDaSecao, paginasEmOrdem } from '../modelo/ordem-das-entradas';
 import {
   comPagina,
@@ -29,10 +31,15 @@ import {
   podeMoverPagina,
   removerPagina,
 } from '../modelo/secoes';
-import { type ConteudoDoFormulario, type PaginaDoFormulario } from '../modelo/tipos';
+import {
+  type ConteudoDoFormulario,
+  type PaginaDoFormulario,
+  type FatoDoFormulario,
+} from '../modelo/tipos';
 import { SecaoDoFormularioComponent } from '../secao-do-formulario';
 import { AcrescentarNaSecaoComponent } from './acrescentar-na-secao';
 import { EntradasDaSecaoComponent } from './entradas-da-secao';
+import { OpcoesDoDocumentoComponent } from './opcoes-do-documento';
 import { TermosExigidosComponent } from './termos-exigidos';
 
 const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
@@ -58,6 +65,7 @@ const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
     EntradasDaSecaoComponent,
     AcrescentarNaSecaoComponent,
     TermosExigidosComponent,
+    OpcoesDoDocumentoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../anfitriao.css',
@@ -138,12 +146,28 @@ const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
         @if (pagina().codigo === dadosBasicos) {
           <p class="field__hint">
             Os dados de identificação e contato que toda inscrição coleta. O sistema mantém esta
-            seção, que não pode ser alterada.
+            seção; nela, só as opções do documento de identificação podem ser escolhidas.
           </p>
           <ol class="editor-formulario__basicos">
             @for (entrada of entradas(); track $index) {
               @if (entrada.tipo === 'item') {
-                <li>{{ entrada.item.apresentacao.rotulo }}</li>
+                <li>
+                  {{ entrada.item.apresentacao.rotulo }}
+                  @if (entrada.item.fatoCodigo === documentoIdentificacao) {
+                    <insc-opcoes-do-documento
+                      [item]="entrada.item"
+                      [valores]="contexto().catalogo.find(fatoDoDocumento)?.valoresDominio ?? null"
+                      [rotulos]="
+                        contexto().regrasProprias.get(documentoIdentificacao)?.rotulos ??
+                        rotulosVazios
+                      "
+                      [recusas]="contexto().recusas"
+                      [idBase]="idDaSecao() + '-documento'"
+                      [disabled]="contexto().disabled"
+                      (itemChange)="conteudoChange.emit(comItem(contexto().conteudo, $event))"
+                    />
+                  }
+                </li>
               }
             }
           </ol>
@@ -203,6 +227,11 @@ export class PaginaDoFormularioComponent {
     this.camposEditados.emit(camposNaParte(['paginas', this.pagina().codigo], campos));
   }
 
+  protected readonly fatoDoDocumento = (fato: FatoDoFormulario) =>
+    fato.codigo === FATO_DOCUMENTO_IDENTIFICACAO;
+  protected readonly comItem = comItem;
+  protected readonly documentoIdentificacao = FATO_DOCUMENTO_IDENTIFICACAO;
+  protected readonly rotulosVazios = new Map<string, string>();
   protected readonly dadosBasicos = SECAO_DADOS_BASICOS;
   protected readonly revisaoEAceite = BLOCO_REVISAO_E_ACEITE;
   protected readonly comPagina = comPagina;

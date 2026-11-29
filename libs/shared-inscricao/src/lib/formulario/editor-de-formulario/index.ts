@@ -22,6 +22,7 @@ export {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   BLOCO_MODALIDADES_CALCULADAS,
   BLOCO_REVISAO_E_ACEITE,
+  FATO_DOCUMENTO_IDENTIFICACAO,
   FINALIDADES,
   FINALIDADE_INSCRICAO,
   LIMITES_DO_FORMULARIO,
@@ -39,7 +40,12 @@ export {
   blocosAdmitidos,
   conteudoInicial,
 } from './modelo/constantes';
-export { conteudoParaEnvio, numeroDigitadoInvalido, semDadosBasicos } from './modelo/envio';
+export {
+  conteudoParaEnvio,
+  numeroDigitadoInvalido,
+  semDadosBasicos,
+  semDadosBasicosInalterados,
+} from './modelo/envio';
 export {
   FATO_PARENTESCO,
   MAXIMO_DE_CAMPOS_DO_GRUPO,

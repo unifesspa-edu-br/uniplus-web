@@ -7,6 +7,7 @@ import { detalhe } from '../../../../processo-seletivo.retomada.testing';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import { GravacaoDasExigenciasDocumentais } from '../../../shared/exigencias/gravacao-das-exigencias-documentais.service';
+import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 import { GravacaoDosFormularios } from './gravacao-dos-formularios.service';
 import { LeituraDoProcessoNoFormulario } from './leitura-do-processo-no-formulario.service';
 
@@ -28,6 +29,7 @@ beforeEach(() => {
     providers: [
       ProcessoSeletivoStore,
       GravacaoDosFormularios,
+      { provide: CatalogosDoFormulario, useValue: { valoresDoDocumento: () => [] } },
       {
         provide: LeituraDoProcessoNoFormulario,
         useValue: {

@@ -1,3 +1,6 @@
+import { spawn } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   aprovarCatalogoInicial,
   chamarApi,
@@ -43,9 +46,10 @@ export interface CenarioDaProjecao {
 }
 
 async function acharProcesso(nome: string): Promise<string | undefined> {
-  return (await listarProcessos()).find(
-    (processo) => processo.nome === nome && processo.situacao.codigo === 'PUBLICADO',
-  )?.id;
+  return (await listarProcessos())
+    .filter((processo) => processo.nome === nome && processo.situacao.codigo === 'PUBLICADO')
+    .map((processo) => processo.id)
+    .sort()[0];
 }
 
 async function garantirProcesso(
@@ -58,9 +62,14 @@ async function garantirProcesso(
   return rodarRoteiroDeProcesso(
     caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO'),
     [],
-    ambienteDoProcesso(nome, identificador, modelo),
+    ambienteDoProcesso(nome, identificadorNovo(identificador), modelo),
     600_000,
   );
+}
+
+/** Não retoma um rascunho deixado pela falha de uma tentativa anterior. */
+function identificadorNovo(prefixo: string): string {
+  return `${prefixo}-${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`;
 }
 
 function ambienteDoProcesso(
@@ -83,12 +92,18 @@ function ambienteDoProcesso(
  * confirma que continua vazio; senão nasce outro, com identificador único.
  */
 async function processoSemInscricao(): Promise<string> {
-  const candidatos = await processosPublicadosComNome(NOME_SEM_INSCRICAO);
+  const candidatos = [...(await processosPublicadosComNome(NOME_SEM_INSCRICAO))].sort((a, b) =>
+    a.id.localeCompare(b.id),
+  );
   for (const candidato of candidatos) {
     if ((await inscricoesDoProcesso(candidato.id)) === 0) {
       return candidato.id;
     }
   }
+  return criarProcessoSemInscricao();
+}
+
+function criarProcessoSemInscricao(): Promise<string> {
   const identificador = `e2e-sem-inscricao-${Date.now()}`;
   return garantirProcesso(
     `${NOME_SEM_INSCRICAO} ${identificador}`,
@@ -101,8 +116,40 @@ let guardado: Promise<CenarioDaProjecao> | undefined;
 
 export function cenarioDaProjecao(): Promise<CenarioDaProjecao> {
   caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO');
-  guardado ??= prepararCenarioDaProjecao();
+  guardado ??= comTravaDePreparacao(prepararCenarioDaProjecao).catch((erro: unknown) => {
+    guardado = undefined;
+    throw erro;
+  });
   return guardado;
+}
+
+/** Serializa a preparação entre workers; o processo libera a trava também se o worker morrer. */
+async function comTravaDePreparacao<T>(preparar: () => Promise<T>): Promise<T> {
+  const trava = iniciarTravaDePreparacao();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      trava.once('error', reject);
+      trava.once('exit', (codigo) => reject(new Error(`Trava da preparação terminou: ${codigo}`)));
+      trava.stdout.once('data', () => resolve());
+    });
+    return await preparar();
+  } finally {
+    trava.stdin.end();
+  }
+}
+
+function iniciarTravaDePreparacao() {
+  return spawn(
+    'flock',
+    [
+      '-x',
+      join(tmpdir(), 'uniplus-e2e-cenario-projecao.lock'),
+      'sh',
+      '-c',
+      'printf "pronto\\n"; cat >/dev/null',
+    ],
+    { stdio: ['pipe', 'pipe', 'ignore'] },
+  );
 }
 
 async function prepararCenarioDaProjecao(): Promise<CenarioDaProjecao> {

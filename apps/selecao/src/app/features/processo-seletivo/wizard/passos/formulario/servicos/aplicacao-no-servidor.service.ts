@@ -1,3 +1,4 @@
+import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 import { inject, Injectable } from '@angular/core';
 import { isApiOk, ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
 import type {
@@ -40,7 +41,9 @@ export type DesfechoDaAplicacao =
     };
 
 /** O cabeçalho do formulário com a fase resolvida para o id, como a gravação o compara. */
-type CabecalhoParaGravar = FormularioParaGravar & { readonly faseId: string };
+type CabecalhoParaGravar = Omit<FormularioParaGravar, 'valoresDoDocumento'> & {
+  readonly faseId: string;
+};
 
 /** O que a nova declaração do cabeçalho fez: se mudou o servidor, e o aviso quando ele a recusou. */
 type DesfechoDoCabecalho = { readonly regravou: boolean; readonly aviso: string | null };
@@ -70,6 +73,7 @@ const SEM_RELEITURA_DEPOIS_DA_COPIA: Recusa = {
 @Injectable()
 export class AplicacaoNoServidor {
   private readonly cadastro = inject(CadastroInicial);
+  private readonly catalogo = inject(CatalogosDoFormulario);
   private readonly leitura = inject(LeituraDoProcessoNoFormulario);
   private readonly problemI18n = inject(ProblemI18nService);
 
@@ -143,7 +147,8 @@ export class AplicacaoNoServidor {
     gravado: FormularioDto | undefined,
   ): Promise<CabecalhoParaGravar | Recusa> {
     const servidor = gravado === undefined ? null : paraGravarDoServidor(gravado);
-    const resultado = await this.cadastro.gravarFormulario(processoId, codigo, servidor, desejado);
+    const completo = this.comCatalogo(desejado);
+    const resultado = await this.cadastro.gravarFormulario(processoId, codigo, servidor, completo);
     return resultado.ok
       ? desejado
       : recusaSemCopia(textoDaRecusa(resultado.problem, this.problemI18n));
@@ -161,12 +166,16 @@ export class AplicacaoNoServidor {
   ): Promise<DesfechoDoCabecalho> {
     if (copiado === undefined) return SEM_MUDANCA;
     const servidor = paraGravarDoServidor(copiado);
-    const novo = { ...desejado, conteudo: servidor.conteudo };
+    const novo = this.comCatalogo({ ...desejado, conteudo: servidor.conteudo });
     const mudou = planoDeGravacao(servidor, novo).length > 0;
     const resultado = await this.cadastro.gravarFormulario(processoId, codigo, servidor, novo);
     return resultado.ok
       ? { regravou: mudou, aviso: null }
       : { regravou: false, aviso: this.avisoDaRecusa(resultado.problem) };
+  }
+
+  private comCatalogo(desejado: CabecalhoParaGravar) {
+    return { ...desejado, valoresDoDocumento: this.catalogo.valoresDoDocumento() };
   }
 
   private avisoDaRecusa(problem: ProblemDetails): string {

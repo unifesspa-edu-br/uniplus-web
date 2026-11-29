@@ -123,7 +123,13 @@ const anuncioDoAcrescimo = (codigo: string, comModelo: boolean): string =>
 export class FormularioPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
   protected readonly dados = inject(CatalogosDoFormulario);
-  protected readonly fatosDoFormulario = computed(() => comEscopoPeloCodigo(this.dados.catalogo()));
+  protected readonly fatosDoFormulario = computed(() =>
+    comEscopoPeloCodigo(
+      this.dados.catalogoCarregando() || this.dados.catalogoErro() !== null
+        ? []
+        : this.dados.catalogo(),
+    ),
+  );
   protected readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly leituraDasConsequencias = acompanharLeitura({
     falha: this.consequencias.erro,

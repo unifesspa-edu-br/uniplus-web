@@ -56,7 +56,13 @@ describe('gravarFormulario', () => {
       { gravacao, api },
       { processoSeletivoId: 'p1', codigo: 'INSCRICAO' },
       null,
-      { faseId: 'F1', obrigatorio: true, consequenciaDaFaltaDeEnvio: null, conteudo },
+      {
+        valoresDoDocumento: [],
+        faseId: 'F1',
+        obrigatorio: true,
+        consequenciaDaFaltaDeEnvio: null,
+        conteudo,
+      },
     );
 
     expect(resultado.ok).toBe(false);
@@ -84,7 +90,13 @@ describe('gravarFormulario', () => {
       pressupostos: [],
       grupos: [],
     };
-    const gravado = { faseId: 'F1', obrigatorio: true, consequenciaDaFaltaDeEnvio: null, conteudo };
+    const gravado = {
+      valoresDoDocumento: [],
+      faseId: 'F1',
+      obrigatorio: true,
+      consequenciaDaFaltaDeEnvio: null,
+      conteudo,
+    };
 
     const resultado = gravarFormulario(
       destino,

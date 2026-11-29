@@ -1,7 +1,15 @@
-import type { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
+import type {
+  DecidirProtecaoDoCatalogoRequestDecisao,
+  ItemDaProtecaoDoCatalogoDto,
+} from '@uniplus/shared-data/configuracao';
 import { expect } from '@playwright/test';
 
-import { SEGUNDO_GESTOR_DE_ACESSOS, chamarApi } from './backend-real';
+import {
+  SEGUNDO_GESTOR_DE_ACESSOS,
+  chamarApi,
+  descricaoDoErroDaApi,
+  type RespostaDaApi,
+} from './backend-real';
 import { garantirPerfil } from './versoes-de-perfil-reais';
 import { garantirConcessao, garantirRepresentantes } from './concessoes-reais';
 
@@ -27,14 +35,25 @@ async function lerUnidadeDoCertame(): Promise<string> {
     'GET',
     '/api/organizacao/unidades?limit=100',
   );
-  const unidades = Array.isArray(resposta.corpo) ? resposta.corpo : [];
-  const unidade = unidades.find((u) => u.sigla === SIGLA_DO_CERTAME);
+  const unidade = unidadesDaResposta(resposta).find((u) => u.sigla === SIGLA_DO_CERTAME);
   if (unidade === undefined) {
     throw new Error(
       `A unidade ${SIGLA_DO_CERTAME} não existe nesta base. Rode scripts/roteiro-processo-teste-inscricao.sh da uniplus-api antes da spec, ou informe E2E_UNIDADE_ID.`,
     );
   }
   return unidade.id;
+}
+
+function unidadesDaResposta(
+  resposta: RespostaDaApi<{ id: string; sigla: string }[]>,
+): { id: string; sigla: string }[] {
+  if (resposta.status < 200 || resposta.status >= 300) {
+    throw new Error(mensagemDaResposta('Consultar unidades', resposta));
+  }
+  if (!Array.isArray(resposta.corpo)) {
+    throw new Error(`Consultar unidades. HTTP ${resposta.status}: resposta não é uma lista`);
+  }
+  return resposta.corpo;
 }
 
 const PROJECAO = 'E2E projeção — ';
@@ -112,15 +131,7 @@ export async function prepararAcessosDaSimulacao(): Promise<void> {
   }
 }
 
-interface ItemDaProtecao {
-  readonly tipo: string;
-  readonly id: string;
-  readonly codigo: string;
-  readonly classificacaoProtecao: string;
-  readonly hipoteseLegal: string;
-  readonly finalidadeTratamento: string;
-  readonly aprovacao: { readonly ciclo: number; readonly manifestacoesNoCiclo: number };
-}
+type ItemDaProtecao = ItemDaProtecaoDoCatalogoDto;
 
 const CRIADO_POR_SPEC = /_\d{10,}$/;
 
@@ -152,6 +163,8 @@ const PROTECAO_DO_CATALOGO = '/api/configuracao/admin/protecao-do-catalogo';
 const MANTEM_O_CATALOGO = 'isabella.figueiredo';
 const APROVA_O_CATALOGO = 'caroline.jesus';
 const doCatalogoInicial = (item: ItemDaProtecao): boolean => !CRIADO_POR_SPEC.test(item.codigo);
+const mensagemDaResposta = (descricao: string, resposta: RespostaDaApi): string =>
+  `${descricao}. ${descricaoDoErroDaApi(resposta.status, resposta.corpo)}`;
 
 async function solicitarAprovacaoDoCatalogoInicial(): Promise<void> {
   const pendentes = await chamarApi<ItemDaProtecao[]>(
@@ -164,7 +177,7 @@ async function solicitarAprovacaoDoCatalogoInicial(): Promise<void> {
   const itens = aSolicitar.map((item) => ({ cadastro: item.tipo, id: item.id }));
   const caminho = `${PROTECAO_DO_CATALOGO}/solicitacoes`;
   const solicitacao = await chamarApi(MANTEM_O_CATALOGO, 'POST', caminho, { corpo: { itens } });
-  expect(solicitacao.status, 'solicitar a aprovação do catálogo').toBe(200);
+  expect(solicitacao.status, 'Solicitar a aprovação do catálogo').toBe(200);
 }
 
 /**
@@ -172,18 +185,19 @@ async function solicitarAprovacaoDoCatalogoInicial(): Promise<void> {
  * contagem de manifestações lidos na fila, que a decisão sempre leva.
  */
 async function aprovarItem(item: ItemDaProtecao): Promise<void> {
-  const { classificacaoProtecao, hipoteseLegal, finalidadeTratamento } = item;
   const { ciclo, manifestacoesNoCiclo } = item.aprovacao;
   const decisao = await chamarApi(APROVA_O_CATALOGO, 'POST', PROTECAO_DO_CATALOGO, {
     corpo: {
       cadastro: item.tipo,
       itemId: item.id,
       decisao: 'APROVACAO' satisfies `${DecidirProtecaoDoCatalogoRequestDecisao}`,
-      ...{ classificacaoProtecao, hipoteseLegal, finalidadeTratamento },
+      classificacaoProtecao: item.classificacaoProtecao.codigo,
+      hipoteseLegal: item.hipoteseLegal.codigo,
+      finalidadeTratamento: item.finalidadeTratamento,
       ...{ ciclo, manifestacoesNoCiclo },
     },
   });
-  expect(decisao.status, `aprovar ${item.id}`).toBe(204);
+  expect(decisao.status, mensagemDaResposta(`Aprovar ${item.id}`, decisao)).toBe(204);
 }
 
 /**

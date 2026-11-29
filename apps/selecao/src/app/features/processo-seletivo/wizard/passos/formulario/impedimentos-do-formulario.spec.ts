@@ -40,7 +40,7 @@ describe('impedimento do campo sem condição ou sem mensagem', () => {
     const conteudo = conteudoCom(campoComImpedimento(quando, mensagem));
 
     expect(camposComImpedimentoIncompleto(conteudo)).toHaveLength(1);
-    expect(itensParaEnvio(conteudo)).toBeNull();
+    expect(itensParaEnvio(conteudo, conteudo, [])).toBeNull();
   });
 
   it('diz na lista do passo qual campo e qual formulário estão incompletos', () => {
@@ -57,7 +57,7 @@ describe('impedimento do campo sem condição ou sem mensagem', () => {
   it('envia o impedimento completo exatamente como foi escrito', () => {
     const conteudo = conteudoCom(campoComImpedimento(CONDICAO, 'Não é possível se inscrever.'));
 
-    const enviado = itensParaEnvio(conteudo);
+    const enviado = itensParaEnvio(conteudo, conteudo, []);
 
     expect(camposComImpedimentoIncompleto(conteudo)).toHaveLength(0);
     expect(enviado?.itens.find((campo) => campo.fatoCodigo === 'PCD')?.regras.impedimento).toEqual({

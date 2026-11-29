@@ -56,6 +56,7 @@ export interface RegrasProprias extends OpcoesProprias, ImpedimentoProprio {}
 
 interface OpcoesProprias {
   readonly valoresConhecidos: readonly string[];
+  readonly rotulos: ReadonlyMap<string, string>;
   readonly fontesDeOpcoes: readonly { readonly codigo: string; readonly nome: string }[];
   readonly ufs: readonly { readonly codigo: string; readonly nome: string }[];
 }
@@ -230,6 +231,7 @@ function opcoesPropriasDo(
   const citaveis = fatosCitaveisPeloItem(base.conteudoParaCitacoes, fatoCodigo);
   return {
     valoresConhecidos: proprio?.tipoDominio === 'CATEGORICO_ESTATICO' ? proprio.valores : [],
+    rotulos: proprio?.rotulos ?? new Map(),
     fontesDeOpcoes: fontesDasOpcoes(catalogo, citaveis, fatoCodigo).map(codigoENome),
     ufs: ufsAnteriores(base.conteudoParaCitacoes, catalogo, fatoCodigo).map(codigoENome),
   };
