@@ -13079,6 +13079,39 @@
         }
       }
     },
+    "/api/selecao/quem-pode-recorrer": {
+      "get": {
+        "tags": [
+          "Vocabularios"
+        ],
+        "operationId": "ListarQuemPodeRecorrer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.quem-pode-recorrer.v1\u002Bjson": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuemPodeRecorrerComDescricao"
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/selecao/guardas-da-vaga": {
       "get": {
         "tags": [
@@ -18678,6 +18711,26 @@
             "type": "string",
             "readOnly": true
           },
+          "formularioCodigo": {
+            "title": "Formul\u00E1rio do recurso",
+            "description": "C\u00F3digo do formul\u00E1rio do processo que o candidato preenche para recorrer. Na substitui\u00E7\u00E3o integral, omitir apaga o formul\u00E1rio j\u00E1 indicado; a publica\u00E7\u00E3o recusa recurso sem formul\u00E1rio.",
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+          },
+          "quemPodeRecorrer": {
+            "title": "Quem pode recorrer",
+            "description": "Quem pode apresentar o recurso, escolhido pelo edital entre tr\u00EAs op\u00E7\u00F5es: todos os que participaram do ato (TODOS_OS_PARTICIPANTES_DO_ATO), cada candidato contra o pr\u00F3prio resultado (CADA_UM_CONTRA_O_PROPRIO_RESULTADO) ou s\u00F3 quem teve resultado desfavor\u00E1vel (SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL). A declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria para o cadastro e n\u00E3o tem valor padr\u00E3o.",
+            "enum": [
+              "TODOS_OS_PARTICIPANTES_DO_ATO",
+              "CADA_UM_CONTRA_O_PROPRIO_RESULTADO",
+              "SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL"
+            ]
+          },
+          "quemPodeRecorrerRotulo": {
+            "title": "R\u00F3tulo de quem pode recorrer",
+            "description": "R\u00F3tulo da op\u00E7\u00E3o de quem pode recorrer. Campo s\u00F3 de leitura: ignorado na importa\u00E7\u00E3o; a refer\u00EAncia \u00E9 o c\u00F3digo.",
+            "type": "string",
+            "readOnly": true
+          },
           "guardaDaVaga": {
             "title": "Guarda da vaga",
             "description": "Se a vaga em disputa fica guardada enquanto o recurso corre: at\u00E9 o resultado definitivo (ATE_O_RESULTADO_DEFINITIVO) ou n\u00E3o guarda (NAO_GUARDA). Quando ausente, vale guardar at\u00E9 o resultado definitivo. Com inst\u00E2ncia superior, a vaga fica guardada at\u00E9 o resultado definitivo.",
@@ -19018,7 +19071,7 @@
       },
       "DocumentoDaConfiguracaoCronograma": {
         "title": "Cronograma",
-        "description": "As fases do processo, cada uma com a sua janela de datas, unidade respons\u00E1vel, atos que publica, bancas e regra de recurso.",
+        "description": "As fases do processo, cada uma com o seu per\u00EDodo, unidade respons\u00E1vel, atos que publica, bancas e regra de recurso.",
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -19108,11 +19161,6 @@
             "items": {
               "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsPublicacaoPrevista"
             }
-          },
-          "emiteParecerIndividual": {
-            "title": "Emite parecer individual",
-            "description": "Se a fase emite parecer individual ao candidato, quando ela publica resultado.",
-            "type": "boolean"
           },
           "bancasRequeridas": {
             "title": "Bancas requeridas",
@@ -20011,18 +20059,13 @@
           },
           "inicio": {
             "title": "In\u00EDcio da etapa",
-            "description": "Instante em que a etapa come\u00E7a, em UTC. Ausente quando ela segue a janela da fase.",
+            "description": "Instante em que a etapa come\u00E7a, em UTC. Ausente quando ela segue o per\u00EDodo da fase.",
             "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
           },
           "fim": {
             "title": "Fim da etapa",
-            "description": "Instante em que a etapa termina, em UTC. Ausente quando ela segue a janela da fase.",
+            "description": "Instante em que a etapa termina, em UTC. Ausente quando ela segue o per\u00EDodo da fase.",
             "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
-          },
-          "emiteParecerIndividual": {
-            "title": "Emite parecer individual",
-            "description": "Se a etapa emite parecer individual ao candidato, quando ela publica resultado.",
-            "type": "boolean"
           },
           "publicacoesPrevistas": {
             "title": "Atos que a etapa publica",
@@ -22607,8 +22650,7 @@
           "ordem",
           "faseCodigo",
           "inicio",
-          "fim",
-          "emiteParecerIndividual"
+          "fim"
         ],
         "type": "object",
         "properties": {
@@ -22659,9 +22701,6 @@
               "string"
             ],
             "format": "date-time"
-          },
-          "emiteParecerIndividual": {
-            "type": "boolean"
           }
         }
       },
@@ -22746,7 +22785,6 @@
           "tipoEtapaOrigemId",
           "ordem",
           "produtos",
-          "emiteParecerIndividual",
           "bancas",
           "recursos"
         ],
@@ -22816,10 +22854,6 @@
               "string"
             ],
             "format": "date-time"
-          },
-          "emiteParecerIndividual": {
-            "type": "boolean",
-            "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422)."
           },
           "bancas": {
             "type": "array",
@@ -23189,7 +23223,6 @@
           "ordem",
           "faseCanonicaId",
           "produtos",
-          "emiteParecerIndividual",
           "bancasRequeridas",
           "noMesmoMomentoDaAnterior"
         ],
@@ -23211,10 +23244,6 @@
               "$ref": "#/components/schemas/ProdutoDaFaseInput"
             },
             "description": "Tudo o que a fase publica, com o papel de cada publica\u00E7\u00E3o."
-          },
-          "emiteParecerIndividual": {
-            "type": "boolean",
-            "description": "Se a fase promete parecer individual por candidato. \u00C9 s\u00F3 a promessa: o parecer \u00E9 produzido na execu\u00E7\u00E3o da fase. Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422)."
           },
           "bancasRequeridas": {
             "type": "array",
@@ -27795,6 +27824,7 @@
           "prazoSegundaInstanciaValor",
           "prazoSegundaInstanciaUnidade",
           "efeitoSuspensivo",
+          "quemPodeRecorrer",
           "guardaDaVaga"
         ],
         "type": "object",
@@ -27829,8 +27859,17 @@
           "efeitoSuspensivo": {
             "$ref": "#/components/schemas/EfeitoSuspensivo"
           },
+          "quemPodeRecorrer": {
+            "$ref": "#/components/schemas/QuemPodeRecorrer"
+          },
           "guardaDaVaga": {
             "$ref": "#/components/schemas/GuardaDaVaga"
+          },
+          "formularioCodigo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -29199,7 +29238,6 @@
       "PublicacoesDaEtapaDto": {
         "required": [
           "produtos",
-          "emiteParecerIndividual",
           "recursos",
           "tiposDeDecisao"
         ],
@@ -29210,9 +29248,6 @@
             "items": {
               "$ref": "#/components/schemas/ProdutoDaEtapaDto"
             }
-          },
-          "emiteParecerIndividual": {
-            "type": "boolean"
           },
           "recursos": {
             "type": "array",
@@ -29232,7 +29267,6 @@
         "required": [
           "produtos",
           "produzResultado",
-          "emiteParecerIndividual",
           "regraRecurso",
           "tiposDeDecisao",
           "regraDeHomologacao"
@@ -29246,9 +29280,6 @@
             }
           },
           "produzResultado": {
-            "type": "boolean"
-          },
-          "emiteParecerIndividual": {
             "type": "boolean"
           },
           "regraRecurso": {
@@ -29481,6 +29512,49 @@
           }
         }
       },
+      "QuemPodeRecorrer": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/QuemPodeRecorrerCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "QuemPodeRecorrerCodigo": {
+        "enum": [
+          "TODOS_OS_PARTICIPANTES_DO_ATO",
+          "CADA_UM_CONTRA_O_PROPRIO_RESULTADO",
+          "SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL"
+        ],
+        "type": "string",
+        "description": "- \u0060TODOS_OS_PARTICIPANTES_DO_ATO\u0060: Todos os que participaram do ato \u2014 Qualquer pessoa que participou do ato recorrido pode recorrer, como no gabarito preliminar.\n- \u0060CADA_UM_CONTRA_O_PROPRIO_RESULTADO\u0060: Cada candidato, contra o pr\u00F3prio resultado \u2014 Cada candidato s\u00F3 pode recorrer do resultado que lhe diz respeito, como nas notas e na classifica\u00E7\u00E3o.\n- \u0060SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL\u0060: S\u00F3 quem teve resultado desfavor\u00E1vel \u2014 S\u00F3 pode recorrer quem teve resultado desfavor\u00E1vel no ato, como na an\u00E1lise de banca e na homologa\u00E7\u00E3o das inscri\u00E7\u00F5es."
+      },
+      "QuemPodeRecorrerComDescricao": {
+        "required": [
+          "codigo",
+          "rotulo",
+          "descricao"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/QuemPodeRecorrerCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          }
+        }
+      },
       "RascunhoCriadoResponse": {
         "required": [
           "id",
@@ -29609,7 +29683,8 @@
           "prazoUnidade",
           "admiteInstanciaSuperior",
           "efeitoSuspensivo",
-          "atoAncoraCodigo"
+          "atoAncoraCodigo",
+          "quemPodeRecorrer"
         ],
         "type": "object",
         "properties": {
@@ -29642,6 +29717,10 @@
             "type": "string",
             "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422)."
           },
+          "quemPodeRecorrer": {
+            "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422).",
+            "$ref": "#/components/schemas/QuemPodeRecorrerCodigo"
+          },
           "prazoSegundaInstanciaValor": {
             "type": [
               "null",
@@ -29668,6 +29747,13 @@
                 "$ref": "#/components/schemas/GuardaDaVagaCodigo"
               }
             ]
+          },
+          "formularioCodigo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "C\u00F3digo do formul\u00E1rio do processo que o candidato preenche para recorrer. Na substitui\u00E7\u00E3o integral, omitir apaga o formul\u00E1rio j\u00E1 indicado; a publica\u00E7\u00E3o recusa recurso sem formul\u00E1rio."
           },
           "procedimentos": {
             "type": [
@@ -30510,7 +30596,8 @@
           "prazoUnidade",
           "atoAncoraCodigo",
           "admiteInstanciaSuperior",
-          "efeitoSuspensivo"
+          "efeitoSuspensivo",
+          "quemPodeRecorrer"
         ],
         "type": "object",
         "properties": {
@@ -30543,6 +30630,10 @@
             "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422).",
             "$ref": "#/components/schemas/EfeitoSuspensivoCodigo"
           },
+          "quemPodeRecorrer": {
+            "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422).",
+            "$ref": "#/components/schemas/QuemPodeRecorrerCodigo"
+          },
           "prazoSegundaInstanciaValor": {
             "type": [
               "null",
@@ -30569,6 +30660,13 @@
                 "$ref": "#/components/schemas/GuardaDaVagaCodigo"
               }
             ]
+          },
+          "formularioCodigo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "C\u00F3digo do formul\u00E1rio do processo que o candidato preenche para recorrer. Na substitui\u00E7\u00E3o integral, omitir apaga o formul\u00E1rio j\u00E1 indicado; a publica\u00E7\u00E3o recusa recurso sem formul\u00E1rio."
           },
           "procedimentos": {
             "type": [
