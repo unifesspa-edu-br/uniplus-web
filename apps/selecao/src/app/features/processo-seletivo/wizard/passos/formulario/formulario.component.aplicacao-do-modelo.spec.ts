@@ -1,8 +1,9 @@
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ExigenciaDeDocumento, FaseDoCronograma } from '../../processo-seletivo.models';
+import { PASSO_DESEMPATE } from '../desempate/desempate-por-idade';
 import {
   comExigenciaSemGrupo,
   exigenciaNova,
@@ -54,6 +55,38 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       comHabilitacao,
       escolherEAplicar,
     } = contexto);
+  });
+
+  it('dá IDs distintos aos avisos nas abas de inscrição', () => {
+    vi.spyOn(fixture.componentInstance, 'desempateSemDataDeNascimento').mockReturnValue(true);
+    const inscricao = store.draft().formulario.formularios[0];
+    store.patchObjectSection('formulario', {
+      formularios: [inscricao, { ...inscricao, codigo: 'OUTRA_INSCRICAO' }],
+    });
+    fixture.detectChanges();
+
+    const avisos = host.querySelectorAll<HTMLParagraphElement>('p[id$="-campos-sem-uso"]');
+    expect(Array.from(avisos, (aviso) => aviso.id)).toEqual([
+      'form-0-campos-sem-uso',
+      'form-1-campos-sem-uso',
+    ]);
+    expect(Array.from(avisos, (aviso) => aviso.textContent)).toEqual([
+      expect.stringContaining('Nada no certame usa'),
+      expect.stringContaining('Nada no certame usa'),
+    ]);
+    for (const indice of [0, 1]) {
+      const painel = host.querySelector(`#form-painel-${indice}`);
+      const aviso = painel?.querySelector(`#form-${indice}-desempate-sem-nascimento`);
+      const botao = aviso?.querySelector<HTMLButtonElement>(
+        `#form-${indice}-ir-desempate-nascimento`,
+      );
+      expect(aviso?.getAttribute('role')).toBe('status');
+      expect(botao?.textContent).toContain('Ir para Desempate');
+      expect(host.querySelectorAll(`#form-${indice}-desempate-sem-nascimento`)).toHaveLength(1);
+      expect(host.querySelectorAll(`#form-${indice}-ir-desempate-nascimento`)).toHaveLength(1);
+    }
+    host.querySelector<HTMLButtonElement>('#form-1-ir-desempate-nascimento')?.click();
+    expect(store.passoAtual()).toBe(PASSO_DESEMPATE);
   });
 
   const pedirModelo = (codigo: string) =>
