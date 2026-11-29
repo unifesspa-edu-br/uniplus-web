@@ -1,12 +1,10 @@
 import type { ClausulasNoWire } from '../editor-de-condicoes/condicoes/condicoes-no-wire';
 import { type BaseLegal, baseLegalNova } from '@uniplus/shared-utils';
 
-/** Uma opção de vocabulário: fase canônica ou tipo de documento, pelo código. */
+/** Uma opção de vocabulário: tipo de fase ou tipo de documento, pelo código. */
 export interface OpcaoDoDocumento {
   readonly codigo: string;
   readonly nome: string;
-  /** Só da fase: se ela admite complementação, que o prazo para reenvio exige. */
-  readonly permiteComplementacao?: boolean;
 }
 
 /** Uma consequência do descumprimento, como a API a devolve: o código e o rótulo que a tela mostra. */
@@ -56,8 +54,6 @@ export interface DocumentoExigidoDoFormulario<O = string> {
   readonly quando: ClausulasNoWire<O> | null;
   /** Nula quando o documento não tem consequência declarada. */
   readonly consequenciaDoDescumprimento: null | string;
-  /** Só vale em fase que admite complementação: a API recusa nas demais. */
-  readonly abrePrazoParaReenvio: boolean;
   readonly basesLegais: null | readonly BaseLegalDoDocumento[];
   readonly requisitos?: null | RequisitosDoDocumento;
   readonly porOpcao?: null | { readonly fatoCodigo: string; readonly exceto: readonly string[] };
@@ -69,7 +65,6 @@ export interface GrupoDeDocumentosDoFormulario<O = string> {
   readonly indeferimento: null | {
     readonly consequenciaDoDescumprimento: null | string;
     readonly basesLegais: null | readonly BaseLegalDoDocumento[];
-    readonly abrePrazoParaReenvio: boolean;
   };
   readonly documentos: readonly DocumentoExigidoDoFormulario<O>[];
 }
@@ -85,19 +80,17 @@ export function documentoExigidoNovo(
     obrigatorio: true,
     quando: null,
     consequenciaDoDescumprimento: null,
-    abrePrazoParaReenvio: false,
     basesLegais: [baseLegalNova()],
   };
 }
 
 /**
- * As recusas da API a um documento: cada uma fica junto do campo a que se refere (condição,
- * obrigatoriedade, prazo para reenvio) e as demais no cabeçalho.
+ * As recusas da API a um documento: cada uma fica junto do campo a que se refere (condição ou
+ * obrigatoriedade) e as demais no cabeçalho.
  */
 export interface RecusasDoDocumento {
   readonly quando: readonly string[];
   readonly obrigatorio: readonly string[];
-  readonly prazoParaReenvio: readonly string[];
   readonly demais: readonly string[];
 }
 
@@ -141,7 +134,6 @@ type RecusasEmColeta = { -readonly [campo in keyof RecusasDoDocumento]: string[]
 const CAMPOS_RECUSADOS = [
   ['quando', /^\.quando\b/iu],
   ['obrigatorio', /^\.indeferimento\.obrigatorio$/iu],
-  ['prazoParaReenvio', /^\.indeferimento\.abrePrazoParaReenvio$/iu],
 ] as const;
 
 function campoDaRecusa(caminho: string): keyof RecusasDoDocumento {
@@ -157,7 +149,6 @@ function guardarRecusa(
   const recusas = porDocumento.get(documento) ?? {
     quando: [],
     obrigatorio: [],
-    prazoParaReenvio: [],
     demais: [],
   };
   recusas[campoDaRecusa(caminho)].push(mensagem);

@@ -34,7 +34,6 @@ const INDEFERIMENTO: DocumentoEnviado['indeferimento'] = {
       observacao: null,
     },
   ],
-  abrePrazoParaReenvio: false,
 };
 
 const REQUISITOS: DocumentoEnviado['requisitos'] = {

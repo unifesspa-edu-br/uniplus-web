@@ -65,7 +65,6 @@ function congeladosDe(fase: FaseDoDto): NonNullable<FaseDoCronograma['congelados
     origemData: faseCanonica.origemData.codigo,
     agrupaEtapas: faseCanonica.agrupaEtapas,
     coletaInscricao: faseCanonica.coletaInscricao,
-    permiteComplementacao: faseCanonica.permiteComplementacao,
     coletaSolicitacaoIsencao: faseCanonica.coletaSolicitacaoIsencao,
   };
 }

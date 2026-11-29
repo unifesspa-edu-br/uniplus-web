@@ -124,7 +124,6 @@ const EXIGENCIA_PADRAO: ExigenciaDeDocumento = {
   aplicabilidade: 'CONDICIONAL',
   obrigatorio: true,
   consequenciaIndeferimento: '',
-  abrePrazoParaReenvio: false,
   condicoes: [],
   basesLegais: [],
   prazoDeEmissao: null,

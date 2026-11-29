@@ -78,7 +78,6 @@ const conteudo: ConteudoDoFormulario<number> = {
       obrigatorio: true,
       quando: QUANDO,
       consequenciaDoDescumprimento: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
-      abrePrazoParaReenvio: false,
       basesLegais: null,
     },
   ],
@@ -87,7 +86,6 @@ const conteudo: ConteudoDoFormulario<number> = {
       quantidadeMinima: 1,
       indeferimento: {
         consequenciaDoDescumprimento: ConsequenciaDoDescumprimentoCodigo.RETIRA_A_MODALIDADE,
-        abrePrazoParaReenvio: true,
         basesLegais: [],
       },
       documentos: [
@@ -97,7 +95,6 @@ const conteudo: ConteudoDoFormulario<number> = {
           obrigatorio: false,
           quando: QUANDO,
           consequenciaDoDescumprimento: null,
-          abrePrazoParaReenvio: false,
           basesLegais: null,
         },
       ],
@@ -125,29 +122,24 @@ const { ELIMINA_DO_PROCESSO, RETIRA_A_MODALIDADE } = ConsequenciaDoDescumpriment
 const INDEFERIMENTO_DO_LAUDO = {
   obrigatorio: true,
   consequenciaDoDescumprimento: ELIMINA_DO_PROCESSO,
-  abrePrazoParaReenvio: false,
   basesLegais: null,
 };
 const INDEFERIMENTO_DO_GRUPO = {
   consequenciaDoDescumprimento: RETIRA_A_MODALIDADE,
-  abrePrazoParaReenvio: true,
   basesLegais: [],
 };
 const SEM_CONSEQUENCIA = {
   obrigatorio: false,
   consequenciaDoDescumprimento: null,
-  abrePrazoParaReenvio: false,
   basesLegais: null,
 };
 const CAMPOS_DO_LAUDO = {
   obrigatorio: true,
   consequenciaDoDescumprimento: ELIMINA_DO_PROCESSO,
-  abrePrazoParaReenvio: false,
 };
 const CAMPOS_DA_CERTIDAO = {
   obrigatorio: false,
   consequenciaDoDescumprimento: null,
-  abrePrazoParaReenvio: true,
 };
 
 describe('conteudoParaOModelo', () => {

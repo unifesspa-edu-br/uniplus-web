@@ -27,7 +27,6 @@ import { NormasDoDocumentoComponent } from './normas-do-documento';
 export const SEM_RECUSAS: RecusasDoDocumento = {
   quando: [],
   obrigatorio: [],
-  prazoParaReenvio: [],
   demais: [],
 };
 
@@ -64,9 +63,9 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
         </div>
       </div>
 
-      @if (recusasDoCabecalho().length > 0) {
+      @if (recusas().demais.length > 0) {
         <ul class="editor-formulario__erros u-list" role="alert">
-          @for (erro of recusasDoCabecalho(); track $index) {
+          @for (erro of recusas().demais; track $index) {
             <li class="field__error">{{ erro }}</li>
           }
         </ul>
@@ -79,7 +78,7 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
             class="select"
             [id]="idDe('fase')"
             [disabled]="disabled()"
-            (change)="trocarFase(valorDe($event))"
+            (change)="trocar({ faseCodigo: valorDe($event) })"
           >
             @for (fase of fasesComAGravada(); track fase.codigo) {
               <option [value]="fase.codigo" [selected]="fase.codigo === documento().faseCodigo">
@@ -156,38 +155,6 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
             </div>
           }
         </div>
-
-        @if (admiteReenvio()) {
-          <div class="field">
-            <label class="checkbox">
-              <input
-                type="checkbox"
-                [id]="idDe('prazo-reenvio')"
-                [attr.aria-invalid]="recusas().prazoParaReenvio.length > 0 || null"
-                [attr.aria-describedby]="descricaoDoPrazo()"
-                [checked]="documento().abrePrazoParaReenvio"
-                [disabled]="disabled()"
-                (change)="trocarReenvio($event)"
-              />
-              <span class="checkbox__box" aria-hidden="true"></span>
-              O indeferimento abre prazo para reenvio
-            </label>
-            <p class="field__hint" [id]="idDe('prazo-reenvio-estado')">
-              {{
-                documento().abrePrazoParaReenvio
-                  ? 'Abre prazo para reenvio.'
-                  : 'Não abre prazo para reenvio.'
-              }}
-            </p>
-            @if (recusas().prazoParaReenvio.length > 0) {
-              <div [id]="idDe('prazo-reenvio-recusa')" role="alert">
-                @for (erro of recusas().prazoParaReenvio; track $index) {
-                  <p class="field__error">{{ erro }}</p>
-                }
-              </div>
-            }
-          </div>
-        }
       </div>
 
       <insc-editor-de-condicoes
@@ -260,11 +227,6 @@ export class DocumentoExigidoComponent {
   protected readonly tiposComOGravado = computed(() =>
     comOGravado(this.tipos(), this.documento().tipoDocumentoCodigo),
   );
-  /** O prazo para reenvio só vale em fase que admite complementação; o gravado aparece para poder ser desfeito. */
-  protected readonly admiteReenvio = computed(() => {
-    const fase = this.fases().find((opcao) => opcao.codigo === this.documento().faseCodigo);
-    return fase?.permiteComplementacao === true || this.documento().abrePrazoParaReenvio;
-  });
   protected readonly consequencias = computed(() => {
     const gravada = this.documento().consequenciaDoDescumprimento;
     const oferecidas = this.consequenciasOferecidas().map(({ codigo, rotulo }) => ({
@@ -276,12 +238,6 @@ export class DocumentoExigidoComponent {
       : [{ valor: gravada, rotulo: gravada }, ...oferecidas];
   });
 
-  /** O prazo para reenvio recusado sem a caixa à vista (fase que não o admite) vai ao cabeçalho. */
-  protected readonly recusasDoCabecalho = computed(() => {
-    const { demais, prazoParaReenvio } = this.recusas();
-    return this.admiteReenvio() ? demais : [...demais, ...prazoParaReenvio];
-  });
-
   protected readonly nomeDoTipo = computed(() =>
     nomeDe(this.tipos(), this.documento().tipoDocumentoCodigo),
   );
@@ -289,11 +245,6 @@ export class DocumentoExigidoComponent {
 
   protected descricaoDaRecusa(parte: string, recusas: readonly string[]): string | null {
     return recusas.length > 0 ? this.idDe(parte) : null;
-  }
-
-  protected descricaoDoPrazo(): string {
-    const recusa = this.descricaoDaRecusa('prazo-reenvio-recusa', this.recusas().prazoParaReenvio);
-    return [this.idDe('prazo-reenvio-estado'), recusa].filter(Boolean).join(' ');
   }
 
   protected idDe(parte: string): string {
@@ -308,23 +259,9 @@ export class DocumentoExigidoComponent {
     this.documentoChange.emit({ ...this.documento(), ...mudanca });
   }
 
-  /** Em fase que não admite complementação o prazo para reenvio sai. */
-  protected trocarFase(faseCodigo: string): void {
-    const fase = this.fases().find((opcao) => opcao.codigo === faseCodigo);
-    this.trocar(
-      fase?.permiteComplementacao === true
-        ? { faseCodigo }
-        : { faseCodigo, abrePrazoParaReenvio: false },
-    );
-  }
-
   protected trocarConsequencia(evento: Event): void {
     const codigo = this.valorDe(evento);
     this.trocar({ consequenciaDoDescumprimento: codigo === '' ? null : codigo });
-  }
-
-  protected trocarReenvio(evento: Event): void {
-    this.trocar({ abrePrazoParaReenvio: (evento.target as HTMLInputElement).checked });
   }
 
   protected trocarObrigatorio(evento: Event): void {

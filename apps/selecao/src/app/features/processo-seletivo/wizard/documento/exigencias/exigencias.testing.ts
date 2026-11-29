@@ -34,7 +34,6 @@ const EXIGENCIA_DO_DOCUMENTO_DE_IDENTIDADE = {
   aplicabilidade: 'GERAL',
   aplicabilidadeRotulo: 'Geral',
   obrigatorio: true,
-  abrePrazoParaReenvio: false,
   consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO',
   consequenciaDoDescumprimentoRotulo: 'Elimina do processo',
   basesLegais: [
@@ -77,7 +76,6 @@ const EXIGENCIA_DE_RENDA = {
   etapaChave: 'etapa_analise',
   aplicabilidade: 'CONDICIONAL',
   obrigatorio: true,
-  abrePrazoParaReenvio: true,
   condicoes: [
     [
       {
@@ -101,7 +99,6 @@ const EXIGENCIA_DE_LAUDO = {
   tipoDocumentoCodigo: 'LAUDO_MEDICO',
   faseChave: 'fase_habilitacao',
   obrigatorio: false,
-  abrePrazoParaReenvio: false,
 };
 
 const EXIGENCIA_SEM_REGRA = {
@@ -109,7 +106,6 @@ const EXIGENCIA_SEM_REGRA = {
   tipoDocumentoCodigo: 'CERTIDAO_NASCIMENTO',
   faseChave: 'fase_inscricao',
   obrigatorio: true,
-  abrePrazoParaReenvio: false,
 };
 
 const REGRAS = [
@@ -117,7 +113,6 @@ const REGRAS = [
   {
     forma: 'QUANTIDADE_MINIMA_DE_ITENS',
     quantidadeMinima: 1,
-    abrePrazoParaReenvio: true,
     consequenciaDoDescumprimento: 'RETIRA_A_MODALIDADE',
     consequenciaDoDescumprimentoRotulo: 'Retira a modalidade',
     basesLegais: [

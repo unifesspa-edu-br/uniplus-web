@@ -119,7 +119,6 @@ function documento(prazo: PrazoNoTransporte, validade: ValidadeNoTransporte | nu
       consequenciaDoDescumprimento:
         'ELIMINA_DO_PROCESSO' satisfies `${ConsequenciaDoDescumprimentoCodigo}` as ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
       basesLegais: BASES_LEGAIS,
-      abrePrazoParaReenvio: false,
     },
     requisitos: requisitos(prazo, validade),
   };

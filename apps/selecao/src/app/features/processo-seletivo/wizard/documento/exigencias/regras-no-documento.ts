@@ -54,10 +54,6 @@ const APLICACOES: readonly AplicacaoDaRegra[] = [
         'consequenciaDoDescumprimentoRotulo',
       ]),
   },
-  {
-    campo: 'abrePrazoParaReenvio',
-    aplicar: (d, a) => comCampo(d, 'abrePrazoParaReenvio', a.abrePrazoParaReenvio),
-  },
   { campo: 'basesLegais', aplicar: comBasesLegais },
   {
     campo: 'criterioDeDistincao',

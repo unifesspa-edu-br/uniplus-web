@@ -3,6 +3,7 @@ import { problemasDoCronograma } from './cronograma-do-certame';
 import { avisosDosGrupos } from './conferencia-das-exigencias-declaradas';
 import {
   exigenciaDeclarada,
+  etapaValida,
   faseDeAvaliacao,
   catalogosDeTeste,
 } from './cronograma-do-certame.testing';
@@ -106,18 +107,6 @@ describe('conferência da ancoragem das exigências declaradas', () => {
     );
   });
 
-  it('acusa o reenvio declarado em fase que não admite complementação', () => {
-    const problemas = problemasDoCronograma({
-      fases: [faseDeAvaliacao],
-      etapas: [],
-      exigencias: [exigenciaDeclarada({ nome: 'Contracheque', reenvioSemComplementacao: true })],
-      catalogos: catalogosDeTeste(),
-    });
-
-    expect(problemas).toContainEqual(expect.stringContaining('complementação'));
-    expect(problemas).toContainEqual(expect.stringContaining('Contracheque'));
-  });
-
   it('acusa a condição que cita dado ainda não conhecido na fase, com o que fazer', () => {
     const orientacao =
       '“Laudo” só é conhecido na fase Habilitação. Como resolver: exija o documento na fase Habilitação.';
@@ -131,18 +120,16 @@ describe('conferência da ancoragem das exigências declaradas', () => {
     expect(problemas).toContain(`Na condição de "Laudo médico": ${orientacao}`);
   });
 
-  /** Controle negativo: exigência conforme não produz nenhuma das três queixas. */
-  it('exigência ancorada, com modalidade e sem reenvio indevido não é acusada', () => {
+  /** Controle negativo: cronograma válido com exigência conforme não produz problema nenhum. */
+  it('exigência declarada em fase do cronograma e com modalidade não produz problema', () => {
     const problemas = problemasDoCronograma({
       fases: [faseDeAvaliacao],
-      etapas: [],
+      etapas: [etapaValida],
       exigencias: [exigenciaDeclarada({ normaResolvida: true })],
       catalogos: catalogosDeTeste(),
     });
 
-    expect(problemas).not.toContainEqual(expect.stringContaining('saiu do cronograma'));
-    expect(problemas).not.toContainEqual(expect.stringContaining('modalidade'));
-    expect(problemas).not.toContainEqual(expect.stringContaining('complementação'));
+    expect(problemas).toEqual([]);
   });
 
   it('exigência que não decide o resultado segue sem norma', () => {

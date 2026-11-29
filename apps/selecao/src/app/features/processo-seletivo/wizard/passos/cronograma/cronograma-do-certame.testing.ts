@@ -139,7 +139,6 @@ export function exigenciaDeclarada(parcial: Partial<ExigenciaDeclarada>): Exigen
     faseCodigo: 'AVALIACAO',
     faseViva: true,
     alcancaModalidade: true,
-    reenvioSemComplementacao: false,
     semFormulario: false,
     problemasDeGatilho: [],
     problemasDeFase: [],

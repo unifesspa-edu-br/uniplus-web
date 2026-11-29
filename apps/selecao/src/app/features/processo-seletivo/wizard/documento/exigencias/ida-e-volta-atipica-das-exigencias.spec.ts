@@ -8,7 +8,6 @@ const BASE = {
   tipoDocumentoCodigo: 'RG',
   faseChave: 'fase_inscricao',
   obrigatorio: true,
-  abrePrazoParaReenvio: false,
 };
 
 function comExigencia(campos: Record<string, unknown>): DocumentoDaConfiguracao {

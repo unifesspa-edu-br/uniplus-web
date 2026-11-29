@@ -109,7 +109,6 @@ describe('Alcance da exigência de documento entre fases', () => {
           indeferimento: {
             consequenciaDoDescumprimento: null,
             basesLegais: [],
-            abrePrazoParaReenvio: false,
           },
           grupoDoFormularioParaRepeticao: null,
           documento: null,

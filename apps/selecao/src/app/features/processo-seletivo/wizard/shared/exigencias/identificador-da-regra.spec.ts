@@ -25,7 +25,6 @@ const CORPO_ESPERADO = [
         obrigatorio: true,
         consequenciaDoDescumprimento: null,
         basesLegais: [],
-        abrePrazoParaReenvio: false,
       },
       requisitos: {
         formatosPermitidos: ['PDF', 'JPEG', 'PNG'].map((formato) => ({

@@ -149,12 +149,7 @@ interface ComIndeferimento {
 type DesdobradoParaOEditor<D extends ComIndeferimento> = Omit<D, keyof ComIndeferimento> &
   Pick<
     DocumentoExigidoDoFormulario,
-    | 'obrigatorio'
-    | 'consequenciaDoDescumprimento'
-    | 'abrePrazoParaReenvio'
-    | 'basesLegais'
-    | 'requisitos'
-    | 'quando'
+    'obrigatorio' | 'consequenciaDoDescumprimento' | 'basesLegais' | 'requisitos' | 'quando'
   >;
 
 /** O documento como o editor o edita: o bloco do indeferimento desdobrado em campos. */
@@ -167,7 +162,6 @@ export function documentoDoModelo<D extends ComIndeferimento>(
     quando: predicadoComOperadores(quando, codigoDaResposta),
     obrigatorio: indeferimento.obrigatorio,
     consequenciaDoDescumprimento: indeferimento.consequenciaDoDescumprimento,
-    abrePrazoParaReenvio: indeferimento.abrePrazoParaReenvio,
     basesLegais: indeferimento.basesLegais,
     requisitos: requisitosDoModelo(requisitos),
   };
@@ -175,11 +169,7 @@ export function documentoDoModelo<D extends ComIndeferimento>(
 
 type AgrupadoParaOModelo<O> = Omit<
   DocumentoExigidoDoFormulario<O>,
-  | 'obrigatorio'
-  | 'consequenciaDoDescumprimento'
-  | 'abrePrazoParaReenvio'
-  | 'basesLegais'
-  | 'requisitos'
+  'obrigatorio' | 'consequenciaDoDescumprimento' | 'basesLegais' | 'requisitos'
 > &
   Pick<DocumentoParaOConteudo, 'indeferimento' | 'requisitos'>;
 
@@ -188,8 +178,8 @@ export function documentoParaOModelo<O>(
   documento: DocumentoExigidoDoFormulario<O>,
 ): AgrupadoParaOModelo<O> {
   const { obrigatorio, requisitos, ...demais } = documento;
-  const { consequenciaDoDescumprimento, abrePrazoParaReenvio, basesLegais, ...restante } = demais;
-  const indeferimento = { consequenciaDoDescumprimento, abrePrazoParaReenvio, basesLegais };
+  const { consequenciaDoDescumprimento, basesLegais, ...restante } = demais;
+  const indeferimento = { consequenciaDoDescumprimento, basesLegais };
   return {
     ...restante,
     indeferimento: { obrigatorio, ...indeferimentoParaOModelo(indeferimento) },
@@ -206,16 +196,13 @@ function consequenciaParaOModelo(consequencia: string | null) {
 export function indeferimentoParaOModelo({
   consequenciaDoDescumprimento,
   basesLegais,
-  abrePrazoParaReenvio,
 }: {
   readonly consequenciaDoDescumprimento: string | null;
   readonly basesLegais: readonly BaseLegalDoDocumento[] | null;
-  readonly abrePrazoParaReenvio: boolean;
 }) {
   return {
     consequenciaDoDescumprimento: consequenciaParaOModelo(consequenciaDoDescumprimento),
     basesLegais: basesLegais?.map(baseLegalParaOModelo) ?? null,
-    abrePrazoParaReenvio,
   };
 }
 

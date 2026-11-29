@@ -94,13 +94,6 @@ export class AcoesDaTela {
     await this.propagar();
   }
 
-  async marcar(id: string, marcado: boolean): Promise<void> {
-    const caixa = this.campo<HTMLInputElement>(id);
-    caixa.checked = marcado;
-    caixa.dispatchEvent(new Event('change'));
-    await this.propagar();
-  }
-
   async clicar(id: string): Promise<void> {
     this.campo<HTMLButtonElement>(id).click();
     await this.propagar();

@@ -4125,27 +4125,20 @@ export interface components {
             readonly obrigatorio: boolean;
             readonly consequenciaDoDescumprimento: null | string;
             readonly basesLegais: readonly components["schemas"]["BaseLegalDoModeloDto"][];
-            /** @default false */
-            readonly abrePrazoParaReenvio: boolean;
         };
         readonly IndeferimentoDoDocumentoDoModeloInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly obrigatorio: boolean;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly abrePrazoParaReenvio: boolean;
             readonly consequenciaDoDescumprimento?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
             readonly basesLegais?: null | readonly components["schemas"]["BaseLegalDoModeloInput"][];
         };
         readonly IndeferimentoDoGrupoDeDocumentosDoModeloDto: {
             readonly consequenciaDoDescumprimento: null | string;
             readonly basesLegais: readonly components["schemas"]["BaseLegalDoModeloDto"][];
-            /** @default false */
-            readonly abrePrazoParaReenvio: boolean;
         };
         readonly IndeferimentoDoGrupoDeDocumentosDoModeloInput: {
             readonly consequenciaDoDescumprimento?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
             readonly basesLegais?: null | readonly components["schemas"]["BaseLegalDoModeloInput"][];
-            readonly abrePrazoParaReenvio?: null | boolean;
         };
         readonly ItemDaProtecaoDoCatalogoDto: {
             readonly tipo: string;

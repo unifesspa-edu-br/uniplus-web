@@ -150,7 +150,6 @@ describe('removerItem', () => {
           obrigatorio: true,
           quando: exibidoQuando('A'),
           consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO',
-          abrePrazoParaReenvio: false,
           basesLegais: [],
         },
       ],

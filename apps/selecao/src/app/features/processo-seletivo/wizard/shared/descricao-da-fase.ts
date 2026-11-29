@@ -85,7 +85,7 @@ export function descreverFase(
 
 type AtributosDescritos = Pick<
   DescricaoDaFase,
-  'coletaInscricao' | 'coletaSolicitacaoIsencao' | 'permiteComplementacao' | 'exigencias'
+  'coletaInscricao' | 'coletaSolicitacaoIsencao' | 'exigencias'
 >;
 
 function atributosDaFase(
@@ -105,7 +105,6 @@ function atributosCongelados(
   return {
     coletaInscricao: congelados.coletaInscricao,
     coletaSolicitacaoIsencao: congelados.coletaSolicitacaoIsencao,
-    permiteComplementacao: congelados.permiteComplementacao,
     exigencias: exigenciasDe(
       { ...congelados, origemData: { codigo: congelados.origemData } },
       produtos,
@@ -120,7 +119,6 @@ function atributosDoCatalogo(
   return {
     coletaInscricao: canonica?.coletaInscricao ?? false,
     coletaSolicitacaoIsencao: canonica?.coletaSolicitacaoIsencao ?? false,
-    permiteComplementacao: canonica?.permiteComplementacao ?? false,
     exigencias: canonica === undefined ? null : exigenciasDe(canonica, fase.produtos),
   };
 }
@@ -132,12 +130,6 @@ export interface DescricaoDaFase {
   readonly coletaInscricao: boolean;
   /** Se é nela que o candidato pede isenção da taxa — a fase do formulário de isenção. */
   readonly coletaSolicitacaoIsencao: boolean;
-  /**
-   * Se a fase admite reenvio depois da análise. O que a fase congelou tem precedência sobre o
-   * catálogo, pela mesma razão dos demais atributos: editar a fase canônica depois não pode
-   * mudar o que um edital já congelou.
-   */
-  readonly permiteComplementacao: boolean;
   /** `null` quando nem o catálogo nem o congelado descrevem a fase. */
   readonly exigencias: ExigenciasDaFase | null;
   readonly foraDoCatalogo: boolean;

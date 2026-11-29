@@ -13,10 +13,11 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
   let store: ContextoDoCronograma['store'];
   let detectar: ContextoDoCronograma['detectar'];
   let comFases: ContextoDoCronograma['comFases'];
+  let comEtapasEmFases: ContextoDoCronograma['comEtapasEmFases'];
   let comExigenciaDeclarada: AjudantesDeExigencias['comExigenciaDeclarada'];
 
   usarCronograma((tela) => {
-    ({ expansao, conferencia, cronograma, store, detectar, comFases } = tela);
+    ({ expansao, conferencia, cronograma, store, detectar, comFases, comEtapasEmFases } = tela);
     ({ comExigenciaDeclarada } = new AjudantesDeExigencias(tela));
   });
 
@@ -142,35 +143,22 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
         expect(acusaOrfa()).toBe(true);
       });
 
+      it('confere sem aviso de reenvio a exigência numa fase cujo tipo não permite pedir reenvio', () => {
+        const tipoDaFase = FASES_CANONICAS.find((fase) => fase.id === ID_AVALIACAO);
+        expect(tipoDaFase?.permiteComplementacao).toBe(false);
+        ofertando('LB_Q');
+        comExigenciaDeclarada(NORMA_RESOLVIDA);
+        comEtapasEmFases(['AVALIACAO']);
+
+        expect(conferencia.validar().messages ?? []).toEqual([]);
+      });
+
       it('não acusa o gatilho NAO_EM que deixa passar alguma modalidade ofertada', () => {
         ofertando('LB_Q', 'LB_PPI');
         comExigenciaDeclarada(NORMA_RESOLVIDA, gatilhoDeModalidade('NENHUM_DE', '["LB_Q"]'));
 
         expect(acusaOrfa()).toBe(false);
       });
-    });
-
-    /**
-     * A recusa de complementação é do passo do CRONOGRAMA, não da superfície da fase: aquela
-     * é embutida com `faseFixada` e o `validar()` dela nunca é chamado pela página. Escrita
-     * lá, a conferência existia e não rodava.
-     */
-    it('acusa o reenvio declarado em fase que não admite complementação', () => {
-      comExigenciaDeclarada(
-        [
-          {
-            referencia: 'Lei 12.711/2012',
-            abrangencia: 'FEDERAL',
-            situacao: 'RESOLVIDO',
-            observacao: '',
-          },
-        ],
-        { abrePrazoParaReenvio: true },
-      );
-
-      const resultado = conferencia.validar();
-      expect(resultado.valid).toBe(false);
-      expect(resultado.messages?.join(' ')).toContain('complementação');
     });
 
     /**
@@ -236,7 +224,6 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
               origemData: 'NO_EDITAL',
               agrupaEtapas: false,
               coletaInscricao: true,
-              permiteComplementacao: false,
               coletaSolicitacaoIsencao: true,
             },
           },

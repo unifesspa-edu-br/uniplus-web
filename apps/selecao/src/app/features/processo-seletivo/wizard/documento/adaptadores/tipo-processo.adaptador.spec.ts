@@ -15,7 +15,7 @@ describe('adaptador do passo Tipo do processo', () => {
 
     expect(valores).toEqual({
       codigo: 'REGULAR_UNIFICADO',
-      nomeGravado: 'Processo Seletivo Regular Unificado',
+      nomeGravado: 'Processo Seletivo Regular',
     });
   });
 

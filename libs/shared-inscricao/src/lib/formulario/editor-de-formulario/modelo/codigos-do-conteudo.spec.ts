@@ -67,7 +67,6 @@ const conteudo: ConteudoDoFormulario<number> = {
       obrigatorio: true,
       quando: QUANDO,
       consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO',
-      abrePrazoParaReenvio: false,
       basesLegais: null,
     },
   ],

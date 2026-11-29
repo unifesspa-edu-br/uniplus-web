@@ -2,7 +2,6 @@ import { comEscopoPeloCodigo } from '@uniplus/shared-data/configuracao';
 import { rotulosDasModalidades } from '../../../modalidades-do-processo';
 import type { ExigenciaDeDocumento, FaseDoCronograma } from '../../../processo-seletivo.models';
 import type { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { descreverFase } from '../../../shared/descricao-da-fase';
 import { comAlcanceDeTodasAsFases } from '../../../shared/exigencias/alcance-das-exigencias';
 import {
   exigenciasLocalizadas,
@@ -50,7 +49,6 @@ export type CatalogosDasExigencias = Pick<CatalogoDeDocumentos, 'tiposDocumento'
 interface ContextoDasExigencias {
   readonly nomePorId: ReadonlyMap<string, string>;
   readonly fasePorCodigo: ReadonlyMap<string, FaseDoCronograma>;
-  readonly fasePorId: ReturnType<CatalogosDasExigencias['fasePorId']>;
   readonly ofertadas: readonly string[];
   readonly fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>;
   readonly nomePorCodigo: ReadonlyMap<string, string>;
@@ -104,7 +102,6 @@ function nomesEFases(fases: readonly FaseDoCronograma[], catalogos: CatalogosDas
   return {
     nomePorId: new Map(catalogos.tiposDocumento().map((tipo) => [tipo.id, tipo.nome])),
     fasePorCodigo: new Map(fases.map((fase) => [fase.codigo, fase])),
-    fasePorId: catalogos.fasePorId(),
   };
 }
 
@@ -161,15 +158,14 @@ export function exigenciasDeclaradas(
   );
 }
 
-/** O que a fase em que a exigência cai diz dela: se existe, se aceita reenvio e se tem o formulário. */
+/** O que a fase em que a exigência cai diz dela: se existe e se tem o formulário. */
 function situacaoNaFase(exigencia: ExigenciaDeDocumento, contexto: ContextoDasExigencias) {
   const fase = contexto.fasePorCodigo.get(exigencia.faseCodigo);
   if (fase === undefined) {
-    return { faseViva: false, admiteComplementacao: false, semFormulario: false };
+    return { faseViva: false, semFormulario: false };
   }
   return {
     faseViva: true,
-    admiteComplementacao: descreverFase(fase, contexto.fasePorId).permiteComplementacao,
     semFormulario:
       faltaOFormulario(
         exigencia.formularioCodigo,
@@ -197,13 +193,12 @@ function caracteristicasDaExigencia(
   exigencia: ExigenciaDeDocumento,
   contexto: ContextoDasExigencias,
 ) {
-  const { faseViva, admiteComplementacao, semFormulario } = situacaoNaFase(exigencia, contexto);
+  const { faseViva, semFormulario } = situacaoNaFase(exigencia, contexto);
   return {
     faseViva,
     alcancaModalidade: contexto.ofertadas.some((codigo) =>
       podeAlcancarModalidade(exigencia, codigo),
     ),
-    reenvioSemComplementacao: exigencia.abrePrazoParaReenvio && !admiteComplementacao,
     semFormulario,
   };
 }

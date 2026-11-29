@@ -45,7 +45,6 @@ function indeferimentoPendente() {
     consequenciaDoDescumprimento:
       'ELIMINA_DO_PROCESSO' satisfies `${ConsequenciaDoDescumprimentoCodigo}` as ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
     basesLegais: BASES_LEGAIS,
-    abrePrazoParaReenvio: false,
   };
 }
 
