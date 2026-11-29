@@ -17,6 +17,7 @@ import {
   conteudoDoFormulario,
   fatosAcrescentados,
   itensParaEnvio,
+  itensParaEnvioSemSecao,
   planoDeGravacao,
 } from './formulario-do-processo';
 import { rotulado } from '../../shared/enum-da-resposta.testing';
@@ -125,7 +126,11 @@ describe('formulário do processo no editor', () => {
   });
 
   it('o envio dos itens vai sem os dados básicos, que a API repõe, e sempre com a lista de grupos', () => {
-    const enviado = itensParaEnvio(conteudoDoFormulario(inscricao));
+    const enviado = itensParaEnvio(
+      conteudoDoFormulario(inscricao),
+      conteudoDoFormulario(inscricao),
+      [],
+    );
     if (enviado === null) throw new Error('Esperava o corpo dos itens.');
 
     expect(enviado.itens.map((i) => i.fatoCodigo)).toEqual(['A', 'B']);
@@ -135,6 +140,7 @@ describe('formulário do processo no editor', () => {
 
 describe('planoDeGravacao', () => {
   const servidor = {
+    valoresDoDocumento: [],
     faseId: 'F1',
     obrigatorio: true,
     consequenciaDaFaltaDeEnvio: null,
@@ -214,7 +220,7 @@ describe('planoDeGravacao', () => {
   });
 
   it('os itens sem seção vão sem seção também nos grupos', () => {
-    const enviado = itensParaEnvio(servidor.conteudo, true);
+    const enviado = itensParaEnvioSemSecao(servidor.conteudo);
     if (enviado === null) throw new Error('Esperava o corpo dos itens.');
     expect(
       [...enviado.itens, ...(enviado.grupos ?? [])].every(
@@ -312,7 +318,11 @@ describe('planoDeGravacao', () => {
       },
     };
 
-    const enviado = itensParaEnvio(conteudoDoFormulario(comFaixa));
+    const enviado = itensParaEnvio(
+      conteudoDoFormulario(comFaixa),
+      conteudoDoFormulario(comFaixa),
+      [],
+    );
     if (enviado === null) throw new Error('Esperava o corpo dos itens.');
 
     expect(enviado.itens[0].regras?.restricoes).toEqual([faixa]);
@@ -331,7 +341,7 @@ describe('planoDeGravacao', () => {
       })),
     };
 
-    expect(itensParaEnvio(comTexto)).toBeNull();
+    expect(itensParaEnvio(comTexto, comTexto, [])).toBeNull();
   });
 });
 

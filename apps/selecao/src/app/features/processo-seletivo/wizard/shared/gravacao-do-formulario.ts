@@ -4,9 +4,11 @@ import { FormulariosDoProcessoApi } from '@uniplus/shared-data/selecao';
 import {
   cabecalhoParaEnvio,
   itensParaEnvio,
+  itensParaEnvioSemSecao,
   planoDeGravacao,
   termosParaEnvio,
   type FormularioParaGravar,
+  type FormularioLido,
   type PassoDaGravacao,
 } from '../passos/formulario/formulario-do-processo';
 import { camposComImpedimentoIncompleto } from '../passos/formulario/impedimentos-do-formulario';
@@ -59,39 +61,51 @@ interface AlvoDoFormulario {
 export async function gravarFormulario(
   destino: DestinoDaGravacaoDoFormulario,
   alvo: AlvoDoFormulario,
-  servidor: FormularioParaGravar | null,
+  servidor: FormularioLido | null,
   desejado: FormularioDesejado,
 ): Promise<ResultadoDaGravacaoDoFormulario> {
-  if (itensParaEnvio(desejado.conteudo) === null) {
-    const problem =
-      camposComImpedimentoIncompleto(desejado.conteudo).length > 0
-        ? IMPEDIMENTO_INCOMPLETO
-        : LIMITE_QUE_NAO_E_NUMERO;
-    return { ok: false, problem, cabecalhoAceito: servidor !== null };
-  }
+  const problem = problemaDosItens(servidor, desejado);
+  if (problem !== null) return { ok: false, problem, cabecalhoAceito: servidor !== null };
   return gravarOsPassos(destino, alvo, servidor, desejado);
+}
+
+function problemaDosItens(
+  servidor: FormularioLido | null,
+  desejado: FormularioDesejado,
+): ProblemDetails | null {
+  const { conteudo, valoresDoDocumento } = desejado;
+  const lido = servidor?.conteudo ?? conteudo;
+  if (itensParaEnvio(conteudo, lido, valoresDoDocumento) !== null) return null;
+  return camposComImpedimentoIncompleto(conteudo).length > 0
+    ? IMPEDIMENTO_INCOMPLETO
+    : LIMITE_QUE_NAO_E_NUMERO;
 }
 
 async function gravarOsPassos(
   destino: DestinoDaGravacaoDoFormulario,
   alvo: AlvoDoFormulario,
-  servidor: FormularioParaGravar | null,
+  servidor: FormularioLido | null,
   desejado: FormularioDesejado,
 ): Promise<ResultadoDaGravacaoDoFormulario> {
   let cabecalhoAceito = servidor !== null;
+  const contexto = { ...desejado, lido: servidor?.conteudo ?? desejado.conteudo };
   for (const passo of planoDeGravacao(servidor, desejado)) {
-    const resultado = await gravarPasso(destino, alvo, passo, desejado);
+    const resultado = await gravarPasso(destino, alvo, passo, contexto);
     if (passo === 'cabecalho' && resultado.ok) cabecalhoAceito = true;
     if (!resultado.ok) return { ...resultado, cabecalhoAceito };
   }
   return { ok: true, cabecalhoAceito };
 }
 
+type FormularioNaGravacao = FormularioDesejado & { readonly lido: FormularioDesejado['conteudo'] };
+
 type Gravador = (
   destino: DestinoDaGravacaoDoFormulario,
   alvo: AlvoDoFormulario,
-  desejado: FormularioDesejado,
-) => Promise<ResultadoGravacao>;
+  desejado: FormularioNaGravacao,
+) => Promise<ResultadoDoPasso>;
+
+type ResultadoDoPasso = ResultadoGravacao & Pick<ResultadoDaGravacaoDoFormulario, 'corpoEnviado'>;
 
 const GRAVADORES: Readonly<Record<PassoDaGravacao, Gravador>> = {
   cabecalho: gravarCabecalho,
@@ -104,42 +118,52 @@ function gravarPasso(
   destino: DestinoDaGravacaoDoFormulario,
   alvo: AlvoDoFormulario,
   passo: PassoDaGravacao,
-  desejado: FormularioDesejado,
-): Promise<ResultadoGravacao> {
+  desejado: FormularioNaGravacao,
+): Promise<ResultadoDoPasso> {
   return GRAVADORES[passo](destino, alvo, desejado);
 }
 
-function gravarCabecalho(
+async function gravarCabecalho(
   { gravacao, api }: DestinoDaGravacaoDoFormulario,
   { processoSeletivoId, codigo }: AlvoDoFormulario,
-  desejado: FormularioDesejado,
-): Promise<ResultadoGravacao> {
+  desejado: FormularioNaGravacao,
+): Promise<ResultadoDoPasso> {
   const corpo = cabecalhoParaEnvio(desejado);
-  return gravacao.gravar('cabecalhoDoFormulario', { codigo, corpo }, (contexto) =>
+  const resultado = await gravacao.gravar('cabecalhoDoFormulario', { codigo, corpo }, (contexto) =>
     api.definirCabecalhoDoFormulario(processoSeletivoId, codigo, corpo, contexto),
   );
+  return { ...resultado, corpoEnviado: corpo };
 }
 
-function gravarItens(
+async function gravarItens(
   { gravacao, api }: DestinoDaGravacaoDoFormulario,
   { processoSeletivoId, codigo }: AlvoDoFormulario,
-  desejado: FormularioDesejado,
+  desejado: FormularioNaGravacao,
   semSecao: boolean,
-): Promise<ResultadoGravacao> {
-  const corpo = itensParaEnvio(desejado.conteudo, semSecao);
-  if (corpo === null) return Promise.resolve({ ok: false, problem: LIMITE_QUE_NAO_E_NUMERO });
-  return gravacao.gravar('itensDoFormulario', { codigo, corpo }, (contexto) =>
+): Promise<ResultadoDoPasso> {
+  const corpo = corpoDosItens(desejado, semSecao);
+  if (corpo === null) return { ok: false, problem: LIMITE_QUE_NAO_E_NUMERO };
+  const resultado = await gravacao.gravar('itensDoFormulario', { codigo, corpo }, (contexto) =>
     api.definirItensDoFormulario(processoSeletivoId, codigo, corpo, contexto),
   );
+  return { ...resultado, corpoEnviado: corpo };
 }
 
-function gravarTermos(
+function corpoDosItens(desejado: FormularioNaGravacao, semSecao: boolean) {
+  const { conteudo, lido, valoresDoDocumento } = desejado;
+  return semSecao
+    ? itensParaEnvioSemSecao(conteudo)
+    : itensParaEnvio(conteudo, lido, valoresDoDocumento);
+}
+
+async function gravarTermos(
   { gravacao, api }: DestinoDaGravacaoDoFormulario,
   { processoSeletivoId, codigo }: AlvoDoFormulario,
-  desejado: FormularioDesejado,
-): Promise<ResultadoGravacao> {
+  desejado: FormularioNaGravacao,
+): Promise<ResultadoDoPasso> {
   const corpo = termosParaEnvio(desejado.conteudo);
-  return gravacao.gravar('termosDoFormulario', { codigo, corpo }, (contexto) =>
+  const resultado = await gravacao.gravar('termosDoFormulario', { codigo, corpo }, (contexto) =>
     api.definirTermosDoFormulario(processoSeletivoId, codigo, corpo, contexto),
   );
+  return { ...resultado, corpoEnviado: corpo };
 }

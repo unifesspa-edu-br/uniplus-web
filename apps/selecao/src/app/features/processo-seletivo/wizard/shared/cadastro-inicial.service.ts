@@ -27,7 +27,10 @@ import {
   DefinirReferenciaTemporalFatosRequest,
 } from '@uniplus/shared-data/selecao';
 
-import type { FormularioParaGravar } from '../passos/formulario/formulario-do-processo';
+import type {
+  FormularioLido,
+  FormularioParaGravar,
+} from '../passos/formulario/formulario-do-processo';
 import { gravarFormulario } from './gravacao-do-formulario';
 import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
 import type {
@@ -238,7 +241,7 @@ export class CadastroInicial {
   gravarFormulario(
     processoSeletivoId: string,
     codigo: string,
-    servidor: FormularioParaGravar | null,
+    servidor: FormularioLido | null,
     desejado: FormularioParaGravar & { readonly faseId: string },
   ): Promise<ResultadoDaGravacaoDoFormulario> {
     return gravarFormulario(

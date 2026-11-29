@@ -1,5 +1,10 @@
 import { ProblemDetails, STATUS_HTTP } from '@uniplus/shared-core/http';
 import type {
+  DefinirFormularioRequest,
+  DefinirItensDoFormularioRequest,
+  DefinirTermosDoFormularioRequest,
+} from '@uniplus/shared-data/selecao';
+import type {
   AplicacaoDeModeloDto,
   IniciarEnvioDoDocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
@@ -17,6 +22,11 @@ export type ResultadoCriacao =
 /** As gravações de configuração respondem 204: não há corpo a devolver. */
 export type ResultadoGravacao = { readonly ok: true } | FalhaOperacao;
 
+export type CorpoEnviado =
+  | DefinirFormularioRequest
+  | DefinirItensDoFormularioRequest
+  | DefinirTermosDoFormularioRequest;
+
 /**
  * O resultado da gravação de um formulário, com a informação de o cabeçalho dele estar no servidor:
  * aceito agora, ou já gravado antes. Numa recusa dos itens ou dos termos, é o que diz que o formulário
@@ -24,6 +34,7 @@ export type ResultadoGravacao = { readonly ok: true } | FalhaOperacao;
  */
 export type ResultadoDaGravacaoDoFormulario = ResultadoGravacao & {
   readonly cabecalhoAceito: boolean;
+  readonly corpoEnviado?: CorpoEnviado;
 };
 
 /**

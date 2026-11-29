@@ -100,6 +100,7 @@ function identificacao(p: Pessoa): Record<string, unknown> {
 function documentos(p: Pessoa, geo: Localidade): Record<string, unknown> {
   const ano = p.data_nasc.split('/')[2];
   return {
+    DOCUMENTO_IDENTIFICACAO: 'RG',
     RG_NUMERO: p.rg,
     RG_ORGAO_EMISSOR: 'SSP',
     RG_UF: geo.uf,

@@ -5,6 +5,8 @@ import {
   FatosCandidatoApi,
 } from '@uniplus/shared-data/configuracao';
 
+import { FATO_DOCUMENTO_IDENTIFICACAO } from '@uniplus/shared-inscricao/formulario';
+
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
@@ -26,6 +28,14 @@ export class CatalogoDeFatos {
 
   readonly carregando = this.leitura.carregando;
   readonly erro = this.leitura.erro;
+
+  valoresDoDocumento(): readonly string[] | null {
+    if (this.carregando() || this.erro() !== null) return null;
+    return (
+      this.fatos().find((fato) => fato.codigo === FATO_DOCUMENTO_IDENTIFICACAO)?.valoresDominio ??
+      null
+    );
+  }
 
   carregar(): void {
     this.leitura.carregar();

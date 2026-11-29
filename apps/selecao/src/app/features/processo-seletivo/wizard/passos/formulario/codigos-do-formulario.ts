@@ -11,6 +11,7 @@ import {
   conteudoComCodigos,
   conteudoParaEnvio,
   semDadosBasicos,
+  semDadosBasicosInalterados,
   type TrocaDeCodigos,
   type ConteudoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
@@ -149,20 +150,37 @@ function paginasParaEnvio(conteudo: ConteudoDoFormulario) {
   return (comCodigos.paginas ?? []).map(paginaParaEnvio);
 }
 
-/**
- * Os itens e os grupos para o PUT, sem os dados básicos. `semSecao` tira a seção de todos — o
- * rascunho aceita item sem seção —, para gravar os itens antes de um cabeçalho que muda as seções.
- * `grupos` vai sempre como lista: nulo manteria os grupos gravados. Nulo quando algum limite digitado
- * não é número (a API recusa número em texto) ou algum impedimento está sem a condição ou sem a
- * mensagem: o corpo não se monta.
- */
+/** Os itens e grupos para o PUT, incluindo o documento quando as opções mudaram. */
 export function itensParaEnvio(
   conteudo: ConteudoDoFormulario,
-  semSecao = false,
+  lido: ConteudoDoFormulario,
+  valoresDoDocumento: readonly string[] | null,
 ): DefinirItensDoFormularioRequest | null {
   if (camposComImpedimentoIncompleto(conteudo).length > 0) return null;
-  const enviado = conteudoParaEnvio(semDadosBasicos(conteudo));
-  if (enviado === null) return null;
+  const selecionado = semDadosBasicosInalterados(conteudo, lido, valoresDoDocumento);
+  return prepararItensParaEnvio(selecionado, false);
+}
+
+/** Retira as seções para gravar os itens antes de reorganizá-las. */
+export function itensParaEnvioSemSecao(
+  conteudo: ConteudoDoFormulario,
+): DefinirItensDoFormularioRequest | null {
+  if (camposComImpedimentoIncompleto(conteudo).length > 0) return null;
+  return prepararItensParaEnvio(semDadosBasicos(conteudo), true);
+}
+
+function prepararItensParaEnvio(
+  conteudo: ConteudoDoFormulario,
+  semSecao: boolean,
+): DefinirItensDoFormularioRequest | null {
+  const enviado = conteudoParaEnvio(conteudo);
+  return enviado === null ? null : montarItensParaEnvio(enviado, semSecao);
+}
+
+function montarItensParaEnvio(
+  enviado: ConteudoDoFormulario<number>,
+  semSecao: boolean,
+): DefinirItensDoFormularioRequest {
   const { itens, grupos } = conteudoComCodigos(enviado, CODIGOS_DA_SELECAO);
   return {
     itens: (itens ?? []).map((item) => semSecaoSeNecessario(itemParaEnvio(item), semSecao)),

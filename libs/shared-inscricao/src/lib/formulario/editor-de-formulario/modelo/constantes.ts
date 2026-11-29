@@ -16,6 +16,7 @@ export const OBRIGATORIEDADE_QUANDO = 'QUANDO';
 
 /** A seção dos dados básicos da inscrição: a API a acrescenta e não deixa alterá-la. */
 export const SECAO_DADOS_BASICOS = 'DADOS_BASICOS';
+export const FATO_DOCUMENTO_IDENTIFICACAO = 'DOCUMENTO_IDENTIFICACAO';
 export const BLOCO_REVISAO_E_ACEITE = 'REVISAO_E_ACEITE';
 export const BLOCO_COMPROVACAO_DOCUMENTAL = 'COMPROVACAO_DOCUMENTAL';
 export const BLOCO_MODALIDADES_CALCULADAS = 'MODALIDADES_CALCULADAS';

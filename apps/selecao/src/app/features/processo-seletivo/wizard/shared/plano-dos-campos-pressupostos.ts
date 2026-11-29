@@ -12,6 +12,7 @@ import {
   formularioDaInscricaoDoServidor,
   paraGravarDoServidor,
   type FormularioParaGravar,
+  type FormularioLido,
 } from '../passos/formulario/formulario-do-processo';
 import { CamposPostosPelasExigencias } from './campos-postos-pelas-exigencias';
 import type { CamposPressupostos } from './campos-pressupostos.service';
@@ -20,6 +21,7 @@ import type { CamposPressupostos } from './campos-pressupostos.service';
 export interface EntradasDoPlano {
   readonly citados: ReadonlySet<string>;
   readonly catalogo: readonly FatoDoFormulario[];
+  readonly valoresDoDocumento: readonly string[] | null;
   /** Os fatos que os outros formulários do rascunho coletam. */
   readonly fatosDosOutrosFormularios: readonly string[];
   /** O código do formulário de inscrição declarado no rascunho e ainda não gravado; nulo sem ele. */
@@ -35,10 +37,12 @@ export class PlanoDosCamposPressupostos {
   private readonly fatosDosOutros: readonly string[];
   private readonly citados: ReadonlySet<string>;
   private readonly catalogo: readonly FatoDoFormulario[];
+  private readonly valoresDoDocumento: readonly string[] | null;
 
   constructor(servidor: ProcessoSeletivoDto, entradas: EntradasDoPlano) {
     this.citados = entradas.citados;
     this.catalogo = entradas.catalogo;
+    this.valoresDoDocumento = entradas.valoresDoDocumento;
     this.codigoParaCriar = entradas.codigoParaCriar;
     this.gravado = formularioDaInscricaoDoServidor(servidor);
     this.fatosDosOutros = fatosDosOutrosDoProcesso(servidor, this.gravado, entradas);
@@ -85,6 +89,7 @@ export class PlanoDosCamposPressupostos {
     if (this.faseDaInscricao === null) throw new Error('Fase de inscrição ausente');
     return {
       faseId: this.faseDaInscricao,
+      valoresDoDocumento: this.valoresDoDocumento,
       obrigatorio: true,
       consequenciaDaFaltaDeEnvio: null,
       conteudo: { ...this.desejado, itens: [], grupos: [], termos: [] },
@@ -92,18 +97,23 @@ export class PlanoDosCamposPressupostos {
   }
 
   gravacaoSobre(formulario: FormularioDto): {
-    servidor: FormularioParaGravar;
+    servidor: FormularioLido;
     desejado: FormularioParaGravar & { readonly faseId: string };
   } {
     if (this.faseDaInscricao === null) throw new Error('Fase de inscrição ausente');
     const servidor = paraGravarDoServidor(formulario);
+    return { servidor, desejado: this.formularioDesejado(servidor, this.faseDaInscricao) };
+  }
+
+  private formularioDesejado(
+    servidor: FormularioLido,
+    faseId: string,
+  ): FormularioParaGravar & { readonly faseId: string } {
     return {
-      servidor,
-      desejado: {
-        ...servidor,
-        faseId: this.faseDaInscricao,
-        conteudo: this.comOsCamposQueFaltam(servidor.conteudo),
-      },
+      ...servidor,
+      valoresDoDocumento: this.valoresDoDocumento,
+      faseId,
+      conteudo: this.comOsCamposQueFaltam(servidor.conteudo),
     };
   }
 }

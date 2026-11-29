@@ -120,7 +120,9 @@ export class ModeloFormularioEdicaoStore {
   );
   readonly fatos = computed(() => this.catalogo.data()?.map(fatoComOperadores) ?? []);
   /** O catálogo como o editor de formulário o lê: o escopo é o código. */
-  readonly fatosDoEditor = computed(() => comEscopoPeloCodigo(this.fatos()));
+  readonly fatosDoEditor = computed(() =>
+    comEscopoPeloCodigo(this.catalogo.isLoading() || this.catalogoComErro() ? [] : this.fatos()),
+  );
   readonly catalogoComErro = computed(
     () => this.catalogo.problem() !== null || this.catalogo.error() !== undefined,
   );

@@ -1,4 +1,5 @@
-import { SECAO_DADOS_BASICOS } from './constantes';
+import { FATO_DOCUMENTO_IDENTIFICACAO, SECAO_DADOS_BASICOS } from './constantes';
+import { RESTRICAO_OPCOES_PERMITIDAS } from './restricoes-de-valor';
 import {
   ConteudoDoFormulario,
   GrupoDoFormulario,
@@ -14,6 +15,78 @@ export function semDadosBasicos(conteudo: ConteudoDoFormulario): ConteudoDoFormu
     paginas: (conteudo.paginas ?? []).filter((pagina) => pagina.codigo !== SECAO_DADOS_BASICOS),
     itens: (conteudo.itens ?? []).filter((item) => item.paginaCodigo !== SECAO_DADOS_BASICOS),
   };
+}
+
+/** Preserva somente o documento básico quando suas opções efetivas foram alteradas. */
+export function semDadosBasicosInalterados(
+  conteudo: ConteudoDoFormulario,
+  lido: ConteudoDoFormulario,
+  valoresDoDocumento: readonly string[] | null,
+): ConteudoDoFormulario {
+  const atual = documentoBasico(conteudo);
+  const original = documentoBasico(lido);
+  const semBasicos = semDadosBasicos(conteudo);
+  if (!atual || !original || opcoesIguais(atual, original, valoresDoDocumento)) return semBasicos;
+  const pagina = lido.paginas?.find((entrada) => entrada.codigo === SECAO_DADOS_BASICOS);
+  if (!pagina) return semBasicos;
+  return incluirDocumento(semBasicos, pagina, { ...atual, ordem: original.ordem });
+}
+
+function incluirDocumento(
+  conteudo: ConteudoDoFormulario,
+  pagina: NonNullable<ConteudoDoFormulario['paginas']>[number],
+  documento: ItemDoFormulario,
+): ConteudoDoFormulario {
+  return {
+    ...conteudo,
+    paginas: [...(conteudo.paginas ?? []), pagina],
+    itens: [...(conteudo.itens ?? []), documento],
+  };
+}
+
+function documentoBasico(conteudo: ConteudoDoFormulario): ItemDoFormulario | undefined {
+  return conteudo.itens?.find(
+    (item) =>
+      item.paginaCodigo === SECAO_DADOS_BASICOS && item.fatoCodigo === FATO_DOCUMENTO_IDENTIFICACAO,
+  );
+}
+
+function opcoesEfetivas(
+  item: ItemDoFormulario,
+  valoresDoDocumento: readonly string[],
+): Set<string> {
+  const restricao = item.regras.restricoes?.find(
+    (entrada) => entrada.tipo === RESTRICAO_OPCOES_PERMITIDAS,
+  );
+  return new Set(
+    restricao
+      ? (restricao.entradas ?? []).flatMap((entrada) => entrada.valores)
+      : valoresDoDocumento,
+  );
+}
+
+function opcoesIguais(
+  atual: ItemDoFormulario,
+  original: ItemDoFormulario,
+  valoresDoDocumento: readonly string[] | null,
+): boolean {
+  if (valoresDoDocumento === null) return opcoesIguaisSemCatalogo(atual, original);
+  const atuais = opcoesEfetivas(atual, valoresDoDocumento);
+  const lidas = opcoesEfetivas(original, valoresDoDocumento);
+  return atuais.size === lidas.size && [...atuais].every((valor) => lidas.has(valor));
+}
+
+function opcoesIguaisSemCatalogo(atual: ItemDoFormulario, original: ItemDoFormulario): boolean {
+  const restricaoAtual = atual.regras.restricoes?.find(
+    (r) => r.tipo === RESTRICAO_OPCOES_PERMITIDAS,
+  );
+  const restricaoOriginal = original.regras.restricoes?.find(
+    (r) => r.tipo === RESTRICAO_OPCOES_PERMITIDAS,
+  );
+  if (!restricaoAtual || !restricaoOriginal) return restricaoAtual === restricaoOriginal;
+  const atuais = new Set((restricaoAtual.entradas ?? []).flatMap((entrada) => entrada.valores));
+  const lidas = new Set((restricaoOriginal.entradas ?? []).flatMap((entrada) => entrada.valores));
+  return atuais.size === lidas.size && [...atuais].every((valor) => lidas.has(valor));
 }
 
 class NaoENumero extends Error {}
