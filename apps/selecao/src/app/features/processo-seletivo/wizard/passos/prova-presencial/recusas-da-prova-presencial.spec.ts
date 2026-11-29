@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
-import { recusasDaProvaPresencial } from './recusas-da-prova-presencial';
+import {
+  eRecusaDeCampoDaProvaPresencial,
+  recusasDaProvaPresencial,
+  recusasQueSobramDaEdicao,
+} from './recusas-da-prova-presencial';
 
 const municipios = [
   { codigoIbge: '1', uf: 'PA', nome: null },
@@ -72,5 +76,39 @@ describe('recusas da prova presencial', () => {
       recente,
       primeira,
     ]);
+  });
+  it.each(['/provaPresencial', 'provaPresencial.municipios', 'provaPresencial.municipios[3].uf'])(
+    'reconhece o campo %s como campo do passo',
+    (campo) => expect(eRecusaDeCampoDaProvaPresencial(recusa(campo))).toBe(true),
+  );
+  it.each(['', 'provaPresencial.outro', 'periodoDeInscricao'])(
+    'leva ao resumo a recusa do campo "%s", que o passo não mostra',
+    (campo) => expect(eRecusaDeCampoDaProvaPresencial(recusa(campo))).toBe(false),
+  );
+  it('ao escolher sem prova, tira as recusas da lista e dos municípios', () => {
+    const itens = [recusa('provaPresencial.municipios'), recusa('provaPresencial.municipios[0]')];
+    const antes = { temProvaPresencial: true, municipios };
+    const depois = { temProvaPresencial: false, municipios };
+    const sobram = recusasQueSobramDaEdicao(
+      recusasDaProvaPresencial(itens, municipios),
+      antes,
+      depois,
+    );
+    expect(sobram).toEqual({ escolha: [], lista: [], porMunicipio: new Map() });
+  });
+  it('ao mudar a lista, tira as recusas da lista e as do município retirado', () => {
+    const itens = [
+      recusa('provaPresencial'),
+      recusa('provaPresencial.municipios'),
+      recusa('provaPresencial.municipios[1]'),
+    ];
+    const antes = { temProvaPresencial: true, municipios };
+    const depois = { temProvaPresencial: true, municipios: [municipios[0]] };
+    const sobram = recusasQueSobramDaEdicao(
+      recusasDaProvaPresencial(itens, municipios),
+      antes,
+      depois,
+    );
+    expect(sobram).toEqual({ escolha: [itens[0]], lista: [], porMunicipio: new Map() });
   });
 });

@@ -1,6 +1,7 @@
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 
 import { hojeNoFusoInstitucional } from '../wizard/shared/fuso-institucional';
+import type { CampoDoFormulario } from './campos-da-publicacao';
 
 const NUMERO_TAMANHO_MAXIMO = 60;
 const ASSINANTE_TAMANHO_MAXIMO = 200;
@@ -52,6 +53,23 @@ export function esvaziar(formulario: FormularioDaPublicacao): void {
   });
 }
 
+/** O campo que só aparece na tela quando a exigência dele vale; os demais aparecem sempre. */
+const EXIGENCIA_DO_CAMPO: Partial<Record<CampoDoFormulario, keyof ExigenciasDoFormulario>> = {
+  motivoDaCorrecao: 'motivoDaCorrecao',
+  atoCorrigidoId: 'atoCorrigido',
+  tipoAtoCodigo: 'tipoDoAto',
+  politicaDeDivulgacaoConfirmada: 'confirmacaoDaPolitica',
+};
+
+/** Se o campo aparece na tela com as exigências do modo e do tipo escolhido. */
+export function campoVisivel(
+  exigencias: ExigenciasDoFormulario,
+  campo: CampoDoFormulario,
+): boolean {
+  const exigencia = EXIGENCIA_DO_CAMPO[campo];
+  return exigencia === undefined || exigencias[exigencia];
+}
+
 /** Liga ou desliga a obrigatoriedade dos campos que dependem do modo e do tipo escolhido. */
 export function ajustarObrigatoriedade(
   formulario: FormularioDaPublicacao,
@@ -79,4 +97,26 @@ function trocarObrigatoriedade<T extends string | boolean>(
     controle.removeValidators(validador);
   }
   controle.updateValueAndValidity({ emitEvent: false });
+}
+
+/**
+ * A recusa do servidor vale para o envio que a causou: ao reenviar, só a validação da tela barra e
+ * quem confere de novo é a API. Sem `emitEvent`, o descarte não conta como edição.
+ */
+export function descartarRecusasDoServidor(formulario: FormularioDaPublicacao): void {
+  for (const controle of Object.values(formulario.controls)) {
+    if (controle.hasError('servidor')) controle.updateValueAndValidity({ emitEvent: false });
+  }
+}
+
+/** Prende a cada campo recusado todas as mensagens do servidor e o toca para elas aparecerem. */
+export function marcarRecusasDoServidor(
+  formulario: FormularioDaPublicacao,
+  dosCampos: ReadonlyMap<CampoDoFormulario, readonly string[]>,
+): void {
+  for (const [campo, mensagens] of dosCampos) {
+    const controle = formulario.controls[campo];
+    controle.setErrors({ ...controle.errors, servidor: { mensagem: mensagens.join(' ') } });
+    controle.markAsTouched();
+  }
 }

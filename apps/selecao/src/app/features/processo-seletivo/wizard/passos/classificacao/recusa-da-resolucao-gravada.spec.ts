@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
@@ -11,6 +10,7 @@ import {
   RESOLUCAO,
   ROTA_DETALHE,
   aguardarReleitura,
+  comRegrasDeEliminacao,
   componente,
   controller,
   montarEliminacao,
@@ -31,15 +31,21 @@ const RECUSA_DE_OUTRO_CAMPO = {
   code: 'uniplus.selecao.processo_seletivo.nome_invalido',
   message: 'O nome do processo é inválido.',
 };
+const naResolucao = (recusa: string) =>
+  `Resolução de Peso por Área, no passo ${NOME_DO_PASSO_DA_FORMULA}: ${recusa}`;
 const MENSAGEM_DA_API = 'Falta o grupo Saúde e Biológicas na resolução escolhida';
-const ROTULO_DO_PASSO = `Resolução de Peso por Área, no passo ${NOME_DO_PASSO_DA_FORMULA}`;
+const CAUSA_DA_RESOLUCAO = {
+  field: 'resolucaoPesoAreaEnem',
+  code: CODIGO_INCOMPLETA,
+  message: MENSAGEM_DA_API,
+};
 const TEXTO_GENERICO =
   'O servidor recusou a resolução de Peso por Área escolhida. Confira o cadastro de Peso por Área ou escolha outra.';
 
 describe('recusa da resolução de Peso por Área na gravação da classificação', () => {
   montarEliminacao();
 
-  it('guarda a recusa do servidor à resolução para o passo Fórmula e a nomeia no resumo', async () => {
+  it('guarda a recusa do servidor à resolução para o passo Fórmula e a nomeia no resumo da Eliminação', async () => {
     prepararClassificacaoLocalComResolucao();
 
     const gravacao = componente.persistir();
@@ -54,9 +60,8 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
 
     const resultado = await gravacao;
     expect(resultado.valid).toBe(false);
-    // O texto é o `message` do servidor, como veio — e a falha aparece uma vez só, sem o título da
-    // raiz, que diria o mesmo.
-    expect(resultado.messages).toEqual([`${ROTULO_DO_PASSO}: ${MENSAGEM_DA_API}`]);
+    // O texto é o `message` do servidor, como veio, sob o campo e no resumo do outro passo.
+    expect(resultado.messages).toEqual([naResolucao(MENSAGEM_DA_API)]);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(MENSAGEM_DA_API);
   });
 
@@ -64,7 +69,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     'a redação nova, sem letra maiúscula nem ponto final',
     'Outra redação, com ponto final.',
   ])(
-    'mostra a redação da API sem alterar a letra inicial nem a pontuação: %s',
+    'guarda a redação da API sem alterar a letra inicial nem a pontuação: %s',
     async (mensagem) => {
       prepararClassificacaoLocalComResolucao();
 
@@ -75,36 +80,35 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
         errors: [{ field: 'resolucaoPesoAreaEnem', code: CODIGO_INCOMPLETA, message: mensagem }],
       });
 
-      expect((await gravacao).messages).toEqual([`${ROTULO_DO_PASSO}: ${mensagem}`]);
+      await gravacao;
       expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(mensagem);
     },
   );
 
-  it('uma recusa da resolução e outra da eliminação na mesma gravação mostram cada mensagem', async () => {
+  const DA_RESOLUCAO_E_DO_CORTE = [
+    { ...CAUSA_DA_RESOLUCAO, message: 'Mensagem inventada da resolução' },
+    {
+      field: 'regrasEliminacao[0].areaCodigo',
+      code: 'uniplus.selecao.configuracao_classificacao.corte_em_area_repetido',
+      message: 'Mensagem inventada do corte',
+    },
+  ];
+
+  it('uma recusa da resolução e outra da eliminação vão cada uma ao seu campo, e só a da resolução ao resumo da Eliminação', async () => {
     prepararClassificacaoLocalComResolucao();
+    comRegrasDeEliminacao('ELIMINACAO_CORTE_EM_AREA');
 
     const gravacao = componente.persistir();
     recusarGravacao({
       title: 'Recusada.',
       code: 'uniplus.selecao.validacao',
-      errors: [
-        {
-          field: 'resolucaoPesoAreaEnem',
-          code: CODIGO_INCOMPLETA,
-          message: 'Mensagem inventada da resolução',
-        },
-        {
-          field: 'regrasEliminacao[0].areaCodigo',
-          code: 'uniplus.selecao.configuracao_classificacao.corte_em_area_repetido',
-          message: 'Mensagem inventada do corte',
-        },
-      ],
+      errors: DA_RESOLUCAO_E_DO_CORTE,
     });
 
-    expect((await gravacao).messages).toEqual([
-      `${ROTULO_DO_PASSO}: Mensagem inventada da resolução`,
-      'Regra de eliminação 1: Mensagem inventada do corte',
-    ]);
+    expect((await gravacao).messages).toEqual([naResolucao('Mensagem inventada da resolução')]);
+    const naTela = store.classificacao;
+    expect(naTela.recusaDaResolucaoPesoAreaEnem()).toBe('Mensagem inventada da resolução');
+    expect(naTela.recusasPorCampoDaEliminacao().get('0.area')).toBe('Mensagem inventada do corte');
   });
 
   it('a recusa da resolução sem mensagem da API usa o texto genérico, sem valor digitado', async () => {
@@ -117,11 +121,12 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
       errors: [{ field: 'resolucaoPesoAreaEnem', code: CODIGO_INCOMPLETA, message: '  ' }],
     });
 
-    expect((await gravacao).messages).toEqual([`${ROTULO_DO_PASSO}: ${TEXTO_GENERICO}`]);
+    expect((await gravacao).messages).toEqual([naResolucao(TEXTO_GENERICO)]);
+    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(TEXTO_GENERICO);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).not.toContain(RESOLUCAO);
   });
 
-  it('recusas iguais da resolução aparecem uma vez só no resumo', async () => {
+  it('recusas iguais da resolução aparecem uma vez só sob o campo e no resumo', async () => {
     prepararClassificacaoLocalComResolucao();
     const recusa = {
       field: 'resolucaoPesoAreaEnem',
@@ -136,11 +141,11 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
       errors: [recusa, { ...recusa, field: '$.resolucaoPesoAreaEnem' }],
     });
 
-    const resultado = await gravacao;
-    expect(resultado.messages).toHaveLength(1);
+    expect((await gravacao).messages).toEqual([naResolucao('x')]);
+    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe('x');
   });
 
-  it('uma recusa que não traz erro da resolução mantém a recusa guardada dela', async () => {
+  it('o reenvio limpa a recusa da resolução e mostra a causa desconhecida', async () => {
     prepararClassificacaoLocal();
     store.classificacao.recusaDaResolucaoPesoAreaEnem.set('Recusa anterior.');
 
@@ -152,31 +157,24 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     });
 
     const resultado = await gravacao;
-    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe('Recusa anterior.');
-    expect(resultado.messages).toEqual(['Campos inválidos.']);
+    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBeNull();
+    expect(resultado.messages).toEqual([RECUSA_DE_OUTRO_CAMPO.message]);
   });
 
-  it('com a recusa da resolução, avisa também da recusa em outro campo pelo título traduzido', async () => {
+  it('com a recusa da resolução, o resumo da Eliminação traz as duas', async () => {
     prepararClassificacaoLocalComResolucao();
-    TestBed.inject(ProblemI18nService).register('uniplus.selecao.validacao', {
-      title: 'A classificação tem campos a corrigir.',
-    });
-
     const gravacao = componente.persistir();
     recusarGravacao({
       title: 'Campos inválidos.',
       code: 'uniplus.selecao.validacao',
-      errors: [
-        { field: 'resolucaoPesoAreaEnem', code: CODIGO_INCOMPLETA, message: MENSAGEM_DA_API },
-        RECUSA_DE_OUTRO_CAMPO,
-      ],
+      errors: [CAUSA_DA_RESOLUCAO, RECUSA_DE_OUTRO_CAMPO],
     });
 
-    const resultado = await gravacao;
-    expect(resultado.messages).toEqual([
-      `${ROTULO_DO_PASSO}: ${MENSAGEM_DA_API}`,
-      'A classificação tem campos a corrigir.',
+    expect((await gravacao).messages).toEqual([
+      naResolucao(MENSAGEM_DA_API),
+      RECUSA_DE_OUTRO_CAMPO.message,
     ]);
+    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(MENSAGEM_DA_API);
   });
 
   it('mostra a mensagem da API também para um código que a tela não conhece', async () => {
@@ -212,7 +210,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     controller.expectNone(ROTA_CLASSIFICACAO);
   });
 
-  it('mantém a recusa guardada quando a falha seguinte não julgou a resolução', async () => {
+  it('limpa a recusa anterior ao reenviar, mesmo com falha de rede', async () => {
     prepararClassificacaoLocal();
     store.classificacao.recusaDaResolucaoPesoAreaEnem.set('Recusa anterior.');
 
@@ -223,7 +221,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
 
     const resultado = await gravacao;
     expect(resultado.valid).toBe(false);
-    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe('Recusa anterior.');
+    expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBeNull();
   });
 
   it('não grava a resolução que o cadastro lido já não tem', async () => {

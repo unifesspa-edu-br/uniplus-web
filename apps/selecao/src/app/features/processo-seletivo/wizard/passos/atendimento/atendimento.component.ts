@@ -8,7 +8,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  type ProblemDetails,
+  distribuirCausas,
+  ProblemI18nService,
+} from '@uniplus/shared-core/http';
 import {
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
@@ -85,6 +89,15 @@ export class AtendimentoPassoComponent {
   private readonly problemI18n = inject(ProblemI18nService);
 
   readonly erroDeGravacao = signal<string | null>(null);
+  readonly recusas = signal(new Map<string, readonly string[]>());
+
+  limparRecusa(campo: string): void {
+    this.recusas.update((atuais) => {
+      const proximas = new Map(atuais);
+      proximas.delete(campo);
+      return proximas;
+    });
+  }
 
   constructor() {
     this.catalogos.carregar();
@@ -93,7 +106,10 @@ export class AtendimentoPassoComponent {
     // gravação do processo anterior continuaria na tela de um processo que nunca tentou gravar.
     effect(() => {
       this.store.geracao();
-      untracked(() => this.erroDeGravacao.set(null));
+      untracked(() => {
+        this.erroDeGravacao.set(null);
+        this.recusas.set(new Map());
+      });
     });
   }
 
@@ -113,27 +129,14 @@ export class AtendimentoPassoComponent {
 
   readonly nomesDosRecursos = computed(() => this.atendimento().recursos.map((item) => item.nome));
 
-  /**
-   * A condição PcD está entre as selecionadas: é o que libera tipos de deficiência (ADR-0067).
-   * Deriva do **rascunho**, não do catálogo ativo: depender de `catalogos.condicaoPcd()` faria a
-   * seção de tipos sumir, e `validar()` recusar sem saída, assim que a condição fosse removida
-   * ou o carregamento falhasse, mesmo com ela marcada e visível na tela.
-   */
   readonly pcdSelecionada = computed(() =>
     this.atendimento().condicoes.some((item) => ehPcd(item.codigo)),
   );
 
-  /**
-   * O catálogo confirmou sucesso: só então a tela sabe distinguir "saiu do cadastro" de "ainda não
-   * sei". Enquanto carregando ou depois de uma falha, as listas de removidas capturam tudo que está
-   * selecionado, e qualquer controle que as mutasse nesse estado apagaria parte de uma oferta
-   * gravada sem possibilidade de desfazer.
-   */
   readonly catalogoConfirmado = computed(
     () => !this.catalogos.carregando() && this.catalogos.erro() === null,
   );
 
-  /** Referências que o rascunho guarda mas o cadastro ativo já não tem: seguem visíveis, sem opção de escolher de novo. */
   readonly condicoesRemovidas = computed(() =>
     referenciasRemovidas(this.atendimento().condicoes, this.catalogos.condicoes()),
   );
@@ -146,7 +149,6 @@ export class AtendimentoPassoComponent {
     referenciasRemovidas(this.atendimento().tiposDeficiencia, this.catalogos.tiposDeficiencia()),
   );
 
-  /** "Marcar todas" só olha para as condições ativas: referências removidas não entram na conta. */
   readonly todasAsCondicoesSelecionadas = computed(() => {
     const ativas = this.catalogos.condicoes();
     return ativas.length > 0 && ativas.every((item) => this.condicaoMarcada(item.id));
@@ -182,6 +184,8 @@ export class AtendimentoPassoComponent {
   }
 
   toggleCondicao(condicao: CondicaoAtendimentoDto, marcada: boolean): void {
+    this.limparRecusa('condicaoids');
+    if (!marcada && ehPcd(condicao.codigo)) this.limparRecusa('tipodeficienciaids');
     this.store.patchObjectSection(
       'atendimento',
       aposMarcarCondicao(this.atendimento().condicoes, comoCondicaoSelecionada(condicao), marcada),
@@ -189,6 +193,7 @@ export class AtendimentoPassoComponent {
   }
 
   toggleRecurso(recurso: RecursoAcessibilidadeDto, marcado: boolean): void {
+    this.limparRecusa('recursoids');
     const atual = this.atendimento().recursos;
     const proximo = marcado
       ? [...atual, { id: recurso.id, nome: recurso.nome }]
@@ -196,26 +201,19 @@ export class AtendimentoPassoComponent {
     this.store.patchObjectSection('atendimento', { recursos: proximo });
   }
 
-  /**
-   * Marca ou desmarca de uma vez só as condições ativas do catálogo. Referências removidas
-   * preservadas no rascunho não são tocadas: seguem removíveis apenas individualmente.
-   */
   marcarTodasAsCondicoes(marcar: boolean): void {
-    this.store.patchObjectSection(
-      'atendimento',
-      aposMarcarTodas(
-        this.condicoesRemovidas(),
-        this.catalogos.condicoes().map(comoCondicaoSelecionada),
-        marcar,
-      ),
+    this.limparRecusa('condicaoids');
+    const alteracao = aposMarcarTodas(
+      this.condicoesRemovidas(),
+      this.catalogos.condicoes().map(comoCondicaoSelecionada),
+      marcar,
     );
+    if (alteracao.tiposDeficiencia) this.limparRecusa('tipodeficienciaids');
+    this.store.patchObjectSection('atendimento', alteracao);
   }
 
-  /**
-   * Marca ou desmarca de uma vez só os recursos ativos do catálogo. Referências removidas
-   * preservadas no rascunho não são tocadas.
-   */
   marcarTodosOsRecursos(marcar: boolean): void {
+    this.limparRecusa('recursoids');
     const removidos = this.recursosRemovidos();
     const proximo = marcar
       ? [
@@ -227,6 +225,7 @@ export class AtendimentoPassoComponent {
   }
 
   toggleTipoDeficiencia(tipo: TipoDeficienciaDto, marcado: boolean): void {
+    this.limparRecusa('tipodeficienciaids');
     const atual = this.atendimento().tiposDeficiencia;
     const proximo = marcado
       ? [...atual, { id: tipo.id, nome: tipo.nome }]
@@ -234,7 +233,6 @@ export class AtendimentoPassoComponent {
     this.store.patchObjectSection('atendimento', { tiposDeficiencia: proximo });
   }
 
-  /** O que mudou, para quem não vê a tela: a linha retirada da oferta some do DOM sem aviso próprio. */
   readonly anuncio = signal('');
 
   private readonly injector = inject(Injector);
@@ -248,6 +246,7 @@ export class AtendimentoPassoComponent {
   }
 
   retirarCondicaoDaOferta(id: string): void {
+    this.limparRecusa('condicaoids');
     const atual = this.atendimento().condicoes;
     this.anunciar(this.condicoesRemovidas(), {
       id,
@@ -255,10 +254,13 @@ export class AtendimentoPassoComponent {
       prefixoDoId: 'atend-cond-removida',
       tituloDaSecao: 'atend-secao-condicoes',
     });
-    this.store.patchObjectSection('atendimento', aposRemover(atual, id));
+    const alteracao = aposRemover(atual, id);
+    if (alteracao.tiposDeficiencia) this.limparRecusa('tipodeficienciaids');
+    this.store.patchObjectSection('atendimento', alteracao);
   }
 
   retirarRecursoDaOferta(id: string): void {
+    this.limparRecusa('recursoids');
     const atual = this.atendimento().recursos;
     this.anunciar(this.recursosRemovidos(), {
       id,
@@ -272,6 +274,7 @@ export class AtendimentoPassoComponent {
   }
 
   retirarTipoDeficienciaDaOferta(id: string): void {
+    this.limparRecusa('tipodeficienciaids');
     const atual = this.atendimento().tiposDeficiencia;
     this.anunciar(this.tiposDeficienciaRemovidos(), {
       id,
@@ -284,11 +287,6 @@ export class AtendimentoPassoComponent {
     });
   }
 
-  /**
-   * "Removido do cadastro" só se sustenta quando o catálogo carregou com sucesso: carregando ou em
-   * falha, o catálogo comparado está vazio, e não é porque os itens saíram dele. "Ainda não sei"
-   * não é "não existe mais", nem no rótulo.
-   */
   rotuloDeSituacaoRemovida(): string {
     if (this.catalogos.carregando()) return 'Carregando catálogo…';
     return this.catalogos.erro() !== null ? 'Catálogo indisponível' : 'Removido do cadastro';
@@ -298,29 +296,14 @@ export class AtendimentoPassoComponent {
     return 'Gravar e avançar';
   }
 
-  /**
-   * Os fatos que o formulário de inscrição pergunta ao candidato e cujo domínio sai DESTA
-   * tela — a condição de atendimento e o recurso de acessibilidade. O tipo de deficiência perguntado no formulário oferece os
-   * tipos do cadastro, com ou sem oferta (UNI-REQ-0012).
-   *
-   * O acoplamento é real e a publicação o cobra: um campo de seleção sobre um desses fatos com a
-   * lista correspondente da oferta vazia é pendência estrutural. Sem dizê-lo aqui, o operador grava a oferta vazia
-   * sem nada indicando o problema, descobre na revisão, e o botão "Ir para Atend. especial" o
-   * traz de volta a uma tela que não menciona por que ele veio.
-   */
   readonly fatosQueDependemDaOferta = computed<readonly string[]>(() =>
     camposSemValoresOfertados(this.store.draft().formulario, this.atendimento()),
   );
 
-  /**
-   * O cadastro de condições, já confirmado, não tem a condição PCD e o rascunho também não a
-   * guarda — sem ela não há como declarar tipos de deficiência por esta tela.
-   */
   readonly pcdAusenteDoCadastro = computed(
     () => this.catalogoConfirmado() && !this.catalogos.condicaoPcd() && !this.pcdSelecionada(),
   );
 
-  /** Validação declarativa — acionada pela page ao clicar em "Próximo". */
   validar(): ValidacaoDoPasso {
     const mensagens = [
       ...mensagensDeFatosSemOferta(this.fatosQueDependemDaOferta()),
@@ -330,12 +313,6 @@ export class AtendimentoPassoComponent {
     return mensagens.length > 0 ? { valid: false, messages: mensagens } : { valid: true };
   }
 
-  /**
-   * A checagem de referência removida só é confiável depois que os três catálogos carregaram:
-   * antes disso eles estão vazios, e "não sei ainda" seria confundido com "não existe mais",
-   * mandando o operador apagar uma oferta válida por causa de uma indisponibilidade temporária.
-   * O erro de carga já está no banner do template.
-   */
   private mensagensDeRemovidosQuandoConfiavel(): string[] {
     return this.catalogoConfirmado() ? this.mensagensDeRemovidos() : [];
   }
@@ -357,6 +334,7 @@ export class AtendimentoPassoComponent {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null) return CADASTRO_DO_PROCESSO_PENDENTE;
 
+    this.recusas.set(new Map());
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
 
@@ -375,8 +353,31 @@ export class AtendimentoPassoComponent {
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (resultado.ok) return { valid: true };
 
-    const mensagem = this.problemI18n.resolve(resultado.problem).title;
-    this.erroDeGravacao.set(mensagem);
-    return recusaDoServidor(resultado.problem, [mensagem]);
+    return this.apresentarRecusa(resultado.problem);
+  }
+
+  private campoDaRecusa(campo: string): string | null {
+    const nome = campo.toLowerCase();
+    return (
+      ['condicaoids', 'recursoids', 'tipodeficienciaids'].find(
+        (chave) => nome === chave || nome.startsWith(chave + '['),
+      ) ?? null
+    );
+  }
+
+  private apresentarRecusa(problema: ProblemDetails): ValidacaoDoPasso {
+    // Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu.
+    const causas = problema.status >= 500 ? [] : (problema.errors ?? []);
+    const { porCampo, gerais } = distribuirCausas(causas, (c) => this.campoDaRecusa(c));
+    this.recusas.set(
+      new Map(
+        [...porCampo].map(([campo, causas]) => [campo, [...new Set(causas.map((c) => c.message))]]),
+      ),
+    );
+    const mensagens = [...new Set(gerais.map((c) => c.message))];
+    if (!causas.length) mensagens.push(this.problemI18n.resolve(problema).title);
+    this.erroDeGravacao.set(mensagens.join(' ') || null);
+    if (!mensagens.length) mensagens.push('Confira os campos indicados.');
+    return recusaDoServidor(problema, mensagens);
   }
 }

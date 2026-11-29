@@ -25,15 +25,33 @@
           />
         }
       } @else {
-        <fieldset class="form-field form-grid__full">
+        <fieldset
+          class="form-field form-grid__full"
+          [attr.aria-describedby]="recusas().has('cobra') ? 'recusa-cobra' : null"
+        >
           <legend class="label">Cobrança da taxa de inscrição</legend>
+          <div id="recusa-cobra">
+            @for (mensagem of recusas().get('cobra') ?? []; track $index) {
+              <p class="field__erro">{{ mensagem }}</p>
+            }
+          </div>
           <div class="checkbox-grid">
             <label class="check-item">
-              <input type="radio" [value]="true" formControlName="cobra" />
+              <input
+                type="radio"
+                [value]="true"
+                formControlName="cobra"
+                [attr.aria-invalid]="recusas().has('cobra') || null"
+              />
               <span>{{ rotulosDeCobranca.cobra }}</span>
             </label>
             <label class="check-item">
-              <input type="radio" [value]="false" formControlName="cobra" />
+              <input
+                type="radio"
+                [value]="false"
+                formControlName="cobra"
+                [attr.aria-invalid]="recusas().has('cobra') || null"
+              />
               <span>{{ rotulosDeCobranca.gratuito }}</span>
             </label>
           </div>
@@ -48,9 +66,17 @@
             id="f-valor-taxa"
             inputmode="decimal"
             placeholder="0,00"
-            aria-describedby="f-valor-taxa-hint"
+            [attr.aria-describedby]="
+              recusas().has('valor') ? 'f-valor-taxa-hint recusa-valor' : 'f-valor-taxa-hint'
+            "
+            [attr.aria-invalid]="recusas().has('valor') || null"
             formControlName="valor"
           />
+          <div id="recusa-valor">
+            @for (mensagem of recusas().get('valor') ?? []; track $index) {
+              <p class="field__erro">{{ mensagem }}</p>
+            }
+          </div>
           <p class="field__hint" id="f-valor-taxa-hint">
             {{ formatoEsperado }} O servidor recusa a publicação de processo que declara cobrança
             sem valor positivo.
@@ -99,13 +125,20 @@
           </p>
         }
 
+        <div id="recusa-fundamentos">
+          @for (mensagem of recusas().get('fundamentos') ?? []; track $index) {
+            <p class="field__erro">{{ mensagem }}</p>
+          }
+        </div>
         <ul
           class="pagamento-fundamentos"
           role="group"
           aria-label="Fundamentos de isenção reconhecidos"
-          [attr.aria-invalid]="fundamentosInvalidos() || null"
+          [attr.aria-invalid]="fundamentosInvalidos() || recusas().has('fundamentos') || null"
           [attr.aria-describedby]="
-            fundamentosInvalidos() ? 'f-fundamentos-hint f-fundamentos-erro' : 'f-fundamentos-hint'
+            (fundamentosInvalidos()
+              ? 'f-fundamentos-hint f-fundamentos-erro'
+              : 'f-fundamentos-hint') + ' recusa-fundamentos'
           "
         >
           @for (fundamento of fundamentos(); track fundamento.codigo) {
@@ -115,7 +148,8 @@
                   type="checkbox"
                   [checked]="estaSelecionado(fundamento.codigo)"
                   [disabled]="!store.aceitaEdicao()"
-                  [attr.aria-describedby]="'f-desc-' + fundamento.codigo"
+                  [attr.aria-describedby]="'f-desc-' + fundamento.codigo + ' recusa-fundamentos'"
+                  [attr.aria-invalid]="recusas().has('fundamentos') || null"
                   (change)="alternarFundamento(fundamento.codigo)"
                 />
                 <span class="pagamento-fundamentos__nome">{{ fundamento.nome }}</span>
@@ -130,7 +164,3 @@
     </div>
   }
 </form>
-
-@if (erroDeGravacao(); as erro) {
-  <p class="field__erro" role="alert">{{ erro }}</p>
-}

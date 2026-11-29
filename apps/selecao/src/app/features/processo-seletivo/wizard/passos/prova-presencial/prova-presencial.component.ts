@@ -133,6 +133,10 @@ export class ProvaPresencialPassoComponent {
       this.nomesDeMunicipios.carregar(this.gravada().municipios);
     });
     effect(() => this.irAoCampoDaRecusa(this.respostaDaPublicacao.destino()));
+    effect(() => {
+      this.declaracao();
+      untracked(() => this.erroDeGravacao.set(null));
+    });
   }
 
   private irAoCampoDaRecusa(destino: RecusaDaPublicacao | null): void {
@@ -210,7 +214,7 @@ export class ProvaPresencialPassoComponent {
       };
     this.erroDeGravacao.set(null);
     const resultado = await this.gravacao.gravar(id, this.declaracao());
-    if (!resultado.valid) this.erroDeGravacao.set(resultado.messages?.[0] ?? null);
+    if (!resultado.valid) this.erroDeGravacao.set(resultado.messages?.join(' ') || null);
     return resultado;
   }
 

@@ -37,6 +37,11 @@
 
 <div class="step-card">
   <h2 class="form-section__title" id="atend-secao-condicoes" tabindex="-1">Condições aceitas</h2>
+  <div id="recusa-condicaoids">
+    @for (mensagem of recusas().get('condicaoids') ?? []; track $index) {
+      <p class="field__erro">{{ mensagem }}</p>
+    }
+  </div>
 
   @if (store.emConsulta()) {
     <ui-valor-em-consulta
@@ -51,6 +56,8 @@
           <input
             type="checkbox"
             [checked]="todasAsCondicoesSelecionadas()"
+            [attr.aria-describedby]="recusas().has('condicaoids') ? 'recusa-condicaoids' : null"
+            [attr.aria-invalid]="recusas().has('condicaoids') || null"
             [indeterminate]="condicoesParcialmenteSelecionadas()"
             [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
             (change)="marcarTodasAsCondicoes($any($event.target).checked)"
@@ -65,6 +72,8 @@
           <input
             type="checkbox"
             [checked]="condicaoMarcada(condicao.id)"
+            [attr.aria-describedby]="recusas().has('condicaoids') ? 'recusa-condicaoids' : null"
+            [attr.aria-invalid]="recusas().has('condicaoids') || null"
             [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
             (change)="toggleCondicao(condicao, $any($event.target).checked)"
           />
@@ -92,6 +101,11 @@
     <h2 class="form-section__title" id="atend-secao-tipos" tabindex="-1">
       Tipos de deficiência reconhecidos
     </h2>
+    <div id="recusa-tipodeficienciaids">
+      @for (mensagem of recusas().get('tipodeficienciaids') ?? []; track $index) {
+        <p class="field__erro">{{ mensagem }}</p>
+      }
+    </div>
 
     @if (store.emConsulta()) {
       <ui-valor-em-consulta
@@ -126,6 +140,10 @@
               <input
                 type="checkbox"
                 [checked]="tipoDeficienciaMarcado(tipo.id)"
+                [attr.aria-describedby]="
+                  recusas().has('tipodeficienciaids') ? 'recusa-tipodeficienciaids' : null
+                "
+                [attr.aria-invalid]="recusas().has('tipodeficienciaids') || null"
                 [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
                 (change)="toggleTipoDeficiencia(tipo, $any($event.target).checked)"
               />
@@ -154,6 +172,11 @@
   <h2 class="form-section__title" id="atend-secao-recursos" tabindex="-1">
     Recursos de acessibilidade oferecidos
   </h2>
+  <div id="recusa-recursoids">
+    @for (mensagem of recusas().get('recursoids') ?? []; track $index) {
+      <p class="field__erro">{{ mensagem }}</p>
+    }
+  </div>
 
   @if (store.emConsulta()) {
     <ui-valor-em-consulta
@@ -168,6 +191,8 @@
           <input
             type="checkbox"
             [checked]="todosOsRecursosSelecionados()"
+            [attr.aria-describedby]="recusas().has('recursoids') ? 'recusa-recursoids' : null"
+            [attr.aria-invalid]="recusas().has('recursoids') || null"
             [indeterminate]="recursosParcialmenteSelecionados()"
             [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
             (change)="marcarTodosOsRecursos($any($event.target).checked)"
@@ -182,6 +207,8 @@
           <input
             type="checkbox"
             [checked]="recursoMarcado(recurso.id)"
+            [attr.aria-describedby]="recusas().has('recursoids') ? 'recusa-recursoids' : null"
+            [attr.aria-invalid]="recusas().has('recursoids') || null"
             [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
             (change)="toggleRecurso(recurso, $any($event.target).checked)"
           />
@@ -203,9 +230,3 @@
     </p>
   }
 </div>
-
-@if (erroDeGravacao(); as erro) {
-  <div class="field__erro" role="alert">
-    <p>{{ erro }}</p>
-  </div>
-}

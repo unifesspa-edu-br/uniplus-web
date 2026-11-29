@@ -53,7 +53,11 @@ function envioControlado() {
   return { envio, liberar, chamadas };
 }
 
-function lista(envio: EnvioDoAnexo, processoId: string | null = PROCESSO_ID): EnviosDeArquivos {
+function lista(
+  envio: EnvioDoAnexo,
+  processoId: string | null = PROCESSO_ID,
+  aoEditar: () => void = () => undefined,
+): EnviosDeArquivos {
   return new EnviosDeArquivos({
     finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
     processoId: () => processoId,
@@ -62,6 +66,7 @@ function lista(envio: EnvioDoAnexo, processoId: string | null = PROCESSO_ID): En
     recusaDoFormato: 'Formato não aceito.',
     explicar: (problema: ProblemDetails) => problema.title,
     nomeInicial: (nome) => nome.replace(/\.pdf$/u, ''),
+    aoEditar,
   });
 }
 
@@ -118,6 +123,21 @@ describe('EnviosDeArquivos', () => {
 
     expect(arquivos.arquivos()).toEqual([]);
     expect(chamadas.iniciar).toBe(0);
+  });
+
+  it('avisa a edição ao escolher, renomear e retirar o arquivo', async () => {
+    const { envio, liberar } = envioControlado();
+    const edicoes: string[] = [];
+    const arquivos = lista(envio, PROCESSO_ID, () => edicoes.push('editou'));
+
+    arquivos.escolher([new File(['x'], 'aviso.pdf')]);
+    liberar();
+    await tick();
+    const [selado] = arquivos.arquivos();
+    arquivos.renomear(selado.id, 'Aviso');
+    arquivos.retirar(selado.id);
+
+    expect(edicoes).toHaveLength(3);
   });
 
   it('não deixa retirar o arquivo em envio', () => {

@@ -2,12 +2,17 @@
 @if (dicaDaOrigem(); as dica) {
   <p class="field__hint" [id]="'desemp-areas-dica-' + indice()">{{ dica }}</p>
 }
+<!--
+  Antes da lista e do seletor, na ordem de leitura: o seletor desabilitado não recebe foco, e a
+  recusa precisa ser alcançável sem ele; a região viva a anuncia quando entra.
+-->
+<sel-recusa-anunciada [id]="'desemp-areas-erro-' + indice()" [texto]="recusa()" />
 
 @if (criterio().areas.length > 0) {
   <ol
     class="desempate-areas"
     [attr.aria-labelledby]="'desemp-areas-rotulo-' + indice()"
-    [attr.aria-describedby]="dicaDaOrigem() === null ? null : 'desemp-areas-dica-' + indice()"
+    [attr.aria-describedby]="descricao()"
   >
     @for (
       codigo of criterio().areas;
@@ -97,7 +102,9 @@
       #seletorDeArea
       class="select"
       [id]="'desemp-area-nova-' + indice()"
-      [attr.aria-describedby]="dicaDaOrigem() === null ? null : 'desemp-areas-dica-' + indice()"
+      [class.is-invalid]="recusa() !== null"
+      [attr.aria-invalid]="recusa() !== null ? 'true' : null"
+      [attr.aria-describedby]="descricao()"
       [disabled]="!store.aceitaEdicao() || areasOferecidas().length === 0"
       (change)="escolher.emit(seletorDeArea.value)"
     >

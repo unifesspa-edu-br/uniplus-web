@@ -5,11 +5,12 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { isApiOk } from '@uniplus/shared-core/http';
+import { type ProblemDetails, distribuirCausas, isApiOk } from '@uniplus/shared-core/http';
 import {
   FundamentoIsencao,
   FundamentoIsencaoCodigo,
@@ -77,6 +78,15 @@ export class PagamentoPassoComponent {
 
   /** Recusa da gravação, exibida no passo sem apagar o que foi preenchido. */
   readonly erroDeGravacao = signal<string | null>(null);
+  readonly recusas = signal(new Map<string, readonly string[]>());
+
+  limparRecusa(campo: string): void {
+    this.recusas.update((atuais) => {
+      const proximas = new Map(atuais);
+      proximas.delete(campo);
+      return proximas;
+    });
+  }
 
   readonly fundamentos = signal<readonly FundamentoOferecivel[]>([]);
   readonly fundamentosErro = signal<string | null>(null);
@@ -145,9 +155,31 @@ export class PagamentoPassoComponent {
 
   constructor() {
     this.carregarFundamentos();
+    this.acompanharRecusas();
     this.acompanharFormulario();
+    effect(() => this.limparRecusasAoTrocarProcesso());
     effect(() => this.aplicarPermissaoDeEdicao());
     effect(() => this.reconciliarComORascunho());
+  }
+
+  private acompanharRecusas(): void {
+    this.form.controls.cobra.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((cobra) => {
+        this.limparRecusa('cobra');
+        if (cobra !== true) {
+          this.limparRecusa('valor');
+          this.limparRecusa('fundamentos');
+        }
+      });
+    this.form.controls.valor.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.limparRecusa('valor'));
+  }
+
+  private limparRecusasAoTrocarProcesso(): void {
+    this.store.geracao();
+    untracked(() => this.recusas.set(new Map()));
   }
 
   private acompanharFormulario(): void {
@@ -221,6 +253,7 @@ export class PagamentoPassoComponent {
    */
   alternarFundamento(codigo: FundamentoIsencaoCodigo): void {
     if (!this.store.aceitaEdicao()) return;
+    this.limparRecusa('fundamentos');
     const proximos = alternarFundamentoEscolhido(this.selecionados(), codigo);
     this.store.patchObjectSection('pagamento', { fundamentos: proximos });
     if (proximos.length > 0) this.fundamentosInvalidos.set(false);
@@ -249,6 +282,7 @@ export class PagamentoPassoComponent {
         messages: ['O cadastro do processo precisa estar concluído antes de declarar a taxa.'],
       };
     }
+    this.recusas.set(new Map());
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
     return this.gravarDeclaracao(processoId);
@@ -262,9 +296,33 @@ export class PagamentoPassoComponent {
     );
     if (respostaFoiDescartada(resultado)) return resultado;
     if (resultado.ok) return { valid: true };
-    const mensagem = this.problemI18n.resolve(resultado.problem).title;
-    this.erroDeGravacao.set(mensagem);
-    return recusaDoServidor(resultado.problem, [mensagem]);
+    return this.apresentarRecusa(resultado.problem);
+  }
+
+  private apresentarRecusa(problema: ProblemDetails): ValidacaoDoPasso {
+    // Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu.
+    const causas = problema.status >= 500 ? [] : (problema.errors ?? []);
+    const { porCampo, gerais } = distribuirCausas(causas, (c) => this.campoDaRecusa(c));
+    this.recusas.set(
+      new Map(
+        [...porCampo].map(([campo, causas]) => [campo, [...new Set(causas.map((c) => c.message))]]),
+      ),
+    );
+    const mensagens = [...new Set(gerais.map((c) => c.message))];
+    if (!causas.length) mensagens.push(this.problemI18n.resolve(problema).title);
+    this.erroDeGravacao.set(mensagens.join(' ') || null);
+    if (!mensagens.length) mensagens.push('Confira os campos indicados.');
+    return recusaDoServidor(problema, mensagens);
+  }
+
+  private campoDaRecusa(campo: string): string | null {
+    const nome = campo.toLowerCase().startsWith('fundamentos[')
+      ? 'fundamentos'
+      : campo.toLowerCase();
+    return nome === 'cobra' ||
+      (this.store.draft().pagamento.cobra && ['valor', 'fundamentos'].includes(nome))
+      ? nome
+      : null;
   }
 
   validar(): ValidacaoDoPasso {

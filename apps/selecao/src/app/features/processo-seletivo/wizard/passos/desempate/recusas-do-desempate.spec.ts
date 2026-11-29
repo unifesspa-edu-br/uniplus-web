@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { recusaAoGravarODesempate } from './recusas-do-desempate';
+import {
+  campoDaRecusaNaTela,
+  camposAlterados,
+  recusaAoGravarODesempate,
+  recusasNosCampos,
+} from './recusas-do-desempate';
 import { CANONICAS, criterio } from './quadro-do-desempate.testing';
 
 describe('recusaAoGravarODesempate', () => {
@@ -96,5 +101,70 @@ describe('recusaAoGravarODesempate', () => {
     expect(
       recusaAoGravarODesempate({ field: 'criterios[0]', code: 'outro' }, criterios, rotulo),
     ).toBeNull();
+  });
+});
+
+describe('recusas junto dos campos dos critérios', () => {
+  const criterios = [criterio(['REDACAO'])];
+  const rotulo = (codigo: string) => codigo;
+
+  it('reconhece o campo pelo último nome conhecido do caminho, com ou sem prefixo', () => {
+    expect(campoDaRecusaNaTela('$.criterios[0].regra.codigo', criterios)).toEqual({
+      indice: 0,
+      campo: 'regra',
+    });
+    expect(campoDaRecusaNaTela('criterios[0].parametros.areas[1]', criterios)?.campo).toBe('areas');
+  });
+
+  it('não leva ao campo a recusa de um campo que a regra do critério não mostra', () => {
+    expect(campoDaRecusaNaTela('criterios[0].parametros.etapaRef', criterios)).toBeNull();
+    expect(campoDaRecusaNaTela('criterios[0]', criterios)).toBeNull();
+    expect(campoDaRecusaNaTela('criterios[3].areas', criterios)).toBeNull();
+    expect(campoDaRecusaNaTela('criterios[0].areas[0].desconhecido', criterios)).toBeNull();
+  });
+
+  it('junta as causas do mesmo campo e usa a mensagem da API para o código desconhecido', () => {
+    const recusas = recusasNosCampos(
+      [
+        { field: 'criterios[0].areas', code: 'a', message: 'Primeira.' },
+        { field: 'criterios[0].areas[0]', code: 'b', message: 'Segunda.' },
+      ],
+      criterios,
+      rotulo,
+    );
+
+    expect(recusas.get(0)?.get('areas')).toBe('Primeira. Segunda.');
+  });
+
+  const REPETIDA = 'uniplus.selecao.criterio_desempate.area_repetida';
+
+  it('com uma causa só do código no campo, usa a frase da tela', () => {
+    const erros = [{ field: 'criterios[0].areas[0]', code: REPETIDA, message: 'Da API.' }];
+
+    const texto = recusasNosCampos(erros, criterios, rotulo).get(0)?.get('areas');
+
+    expect(texto).toBe('A área REDACAO aparece mais de uma vez na ordem de desempate.');
+  });
+
+  it('com duas causas do mesmo código no campo, mostra a mensagem da API de cada uma', () => {
+    const erros = [
+      { field: 'criterios[0].areas[0]', code: REPETIDA, message: 'Primeira da API.' },
+      { field: 'criterios[0].areas[1]', code: REPETIDA, message: 'Segunda da API.' },
+    ];
+
+    const texto = recusasNosCampos(erros, criterios, rotulo).get(0)?.get('areas');
+
+    expect(texto).toBe('Primeira da API. Segunda da API.');
+  });
+
+  it('não devolve campo para um nome que a tela não mostra', () => {
+    expect(camposAlterados({ ordem: 1, areas: [] })).toEqual(['areas']);
+  });
+
+  it('diz que campos uma alteração do critério muda', () => {
+    expect(camposAlterados({ fato: 'X', operador: 'IGUAL', areas: [] })).toEqual([
+      'condicao',
+      'areas',
+    ]);
   });
 });

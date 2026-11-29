@@ -134,6 +134,24 @@ export function prepararClassificacaoLocal(): void {
   });
 }
 
+const AREAS_DOS_CORTES = ['REDACAO', 'MATEMATICA', 'LINGUAGENS', 'HUMANAS'];
+
+/**
+ * Põe no rascunho uma regra de eliminação por código, com parâmetros que a tela aceita: a etapa
+ * persistida e uma área diferente em cada posição. O corte por área pede a classificação do ENEM.
+ */
+export function comRegrasDeEliminacao(...codigos: readonly string[]): void {
+  const regrasEliminacao = codigos.map((regraCodigo, posicao) => ({
+    regraCodigo,
+    regraVersao: '1.0',
+    etapaRef: ETAPA_PERSISTIDA.id ?? '',
+    notaMinima: '5',
+    minimo: '400',
+    areaCodigo: AREAS_DOS_CORTES[posicao],
+  }));
+  store.patchObjectSection('classificacao', { regrasEliminacao });
+}
+
 export let componente: EliminacaoPassoComponent;
 export let fixture: ComponentFixture<EliminacaoPassoComponent>;
 export let store: ProcessoSeletivoStore;

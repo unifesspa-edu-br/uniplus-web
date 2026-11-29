@@ -145,6 +145,8 @@ export class FormulaPassoComponent {
       : null;
   });
 
+  readonly recusaDasCasas = this.store.classificacao.recusaDasCasasArredondamento.asReadonly();
+
   readonly descricaoDaEscala = computed(() => {
     const ids = [`${ID_DO_CAMPO_ESCALA}-dica`];
     if (this.erroDaEscala() !== null) ids.unshift(`${ID_DO_CAMPO_ESCALA}-erro`);
@@ -263,6 +265,8 @@ export class FormulaPassoComponent {
 
   alterarCasasArredondamento(valor: string): void {
     this.store.patchObjectSection('classificacao', { casasArredondamento: valor });
+    // A recusa julgou o valor de antes; o novo ainda não foi ao servidor.
+    this.store.classificacao.recusaDasCasasArredondamento.set(null);
   }
 
   alterarEscalaNotaFinal(valor: string): void {
@@ -319,7 +323,7 @@ export class FormulaPassoComponent {
   /** Grava a classificação inteira, depois de conferir o passo. */
   persistir(): Promise<ValidacaoDoPasso> {
     const conferencia = this.validar();
-    return conferencia.valid ? this.gravacao.gravar() : Promise.resolve(conferencia);
+    return conferencia.valid ? this.gravacao.gravar('formula') : Promise.resolve(conferencia);
   }
 
   /**

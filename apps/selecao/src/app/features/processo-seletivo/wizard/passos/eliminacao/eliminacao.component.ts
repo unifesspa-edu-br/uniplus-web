@@ -222,6 +222,6 @@ export class EliminacaoPassoComponent {
    */
   persistir(): Promise<ValidacaoDoPasso> {
     const conferencia = this.validar();
-    return conferencia.valid ? this.gravacao.gravar() : Promise.resolve(conferencia);
+    return conferencia.valid ? this.gravacao.gravar('eliminacao') : Promise.resolve(conferencia);
   }
 }

@@ -6,6 +6,8 @@ import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import { lerChaveDaRegra } from '../classificacao/regra-escolhivel';
 import { comAreaAcrescentada, comAreasTrocadas, semAreaNaPosicao } from './areas-do-criterio';
 import { AreasDoDesempate } from './areas-do-desempate.service';
+import { GravacaoDoDesempate } from './gravacao-do-desempate.service';
+import { camposAlterados } from './recusas-do-desempate';
 
 const CRITERIO_VAZIO: CriterioDesempateConfigurado = {
   regraCodigo: '',
@@ -35,6 +37,7 @@ function posicaoAposATroca(anterior: number, indice: number, destino: number): n
 export class EdicaoDosCriterios {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly areas = inject(AreasDoDesempate);
+  private readonly gravacao = inject(GravacaoDoDesempate);
   private readonly injector = inject(Injector);
 
   readonly criterios = computed(() => this.store.draft().desempate);
@@ -88,7 +91,7 @@ export class EdicaoDosCriterios {
 
   remover(indice: number): void {
     this.gravarNoRascunho(this.criterios().filter((_, item) => item !== indice));
-    this.remapearEscolhas((anterior) =>
+    this.remapearPosicoes((anterior) =>
       anterior === indice ? null : anterior > indice ? anterior - 1 : anterior,
     );
     this.anunciar(`Critério ${indice + 1} removido.`);
@@ -116,7 +119,7 @@ export class EdicaoDosCriterios {
 
     [ordem[indice], ordem[destino]] = [ordem[destino], ordem[indice]];
     this.gravarNoRascunho(ordem);
-    this.remapearEscolhas((anterior) => posicaoAposATroca(anterior, indice, destino));
+    this.remapearPosicoes((anterior) => posicaoAposATroca(anterior, indice, destino));
     this.anunciar(`Critério movido para a posição ${destino + 1} de ${ordem.length}.`);
     this.focarSetaDoMovido(delta, `desemp-subir-${destino}`, `desemp-descer-${destino}`);
   }
@@ -172,6 +175,12 @@ export class EdicaoDosCriterios {
    */
   escolherArea(indice: number, codigo: string): void {
     this.escolhasPendentes.set(new Map([...this.escolhasPendentes(), [indice, codigo]]));
+  }
+
+  /** A escolha pendente e a recusa de cada critério acompanham a posição nova dele. */
+  private remapearPosicoes(posicaoNova: (anterior: number) => number | null): void {
+    this.remapearEscolhas(posicaoNova);
+    this.gravacao.remapearRecusas(posicaoNova);
   }
 
   /** Leva as escolhas pendentes para as posições novas dos critérios; a de um removido cai. */
@@ -267,7 +276,9 @@ export class EdicaoDosCriterios {
     this.focarSetaDoMovido(delta, subir, `desemp-area-descer-${indice}-${destino}`);
   }
 
+  /** Grava a alteração do critério; a recusa de cada campo alterado julgava o valor de antes e sai. */
   atualizar(indice: number, patch: Partial<CriterioDesempateConfigurado>): void {
+    this.gravacao.esquecerRecusas(indice, camposAlterados(patch));
     this.gravarNoRascunho(
       this.criterios().map((criterio, item) =>
         item === indice ? { ...criterio, ...patch } : criterio,

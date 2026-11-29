@@ -43,9 +43,7 @@
           </option>
         }
       </select>
-      @if (recusaDaEtapa) {
-        <p class="field__error" [id]="'elim-etapa-erro-' + indice()">{{ recusaDaEtapa }}</p>
-      }
+      <sel-recusa-anunciada [id]="'elim-etapa-erro-' + indice()" [texto]="recusaDaEtapa" />
     </div>
   }
   @if (usaEtapaENotaMinima()) {
@@ -86,9 +84,7 @@
           </option>
         }
       </select>
-      @if (recusaDaArea) {
-        <p class="field__error" [id]="'elim-area-erro-' + indice()">{{ recusaDaArea }}</p>
-      }
+      <sel-recusa-anunciada [id]="'elim-area-erro-' + indice()" [texto]="recusaDaArea" />
       @if (semAreas) {
         <p class="field__hint" [id]="'elim-area-dica-' + indice()">
           As áreas vêm do quadro de Peso por Área da resolução escolhida no passo
@@ -114,11 +110,7 @@
         "
         (input)="alterarMinimo($any($event.target).value)"
       />
-      @if (recusaDoMinimo) {
-        <p class="field__error" [id]="'elim-minimo-erro-' + indice()">
-          {{ recusaDoMinimo }}
-        </p>
-      }
+      <sel-recusa-anunciada [id]="'elim-minimo-erro-' + indice()" [texto]="recusaDoMinimo" />
       @if (corte !== null) {
         <p class="field__hint" [id]="'elim-minimo-dica-' + indice()">
           A resolução de Peso por Área dá o corte {{ corte }} para esta área; o valor pode ser

@@ -1,6 +1,9 @@
 import { DefinirClassificacaoRequest, RegraEliminacaoInput } from '@uniplus/shared-data/selecao';
 
-import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
+import {
+  NOME_DO_PASSO_DA_ELIMINACAO,
+  NOME_DO_PASSO_DA_FORMULA,
+} from '../../processo-seletivo.data';
 import {
   EtapaPontuada,
   RegraEliminacaoConfigurada,
@@ -293,6 +296,11 @@ function casasDecimaisInvalidas(valor: string): boolean {
 /** A recusa de um campo do passo da fórmula, com o nome do passo onde corrigi-la. */
 export function recusaNoPassoDaFormula(campo: string, recusa: string): string {
   return `${campo}, no passo ${NOME_DO_PASSO_DA_FORMULA}: ${recusa}`;
+}
+
+/** A recusa de um campo do passo da eliminação, com o nome do passo onde corrigi-la. */
+export function recusaNoPassoDaEliminacao(campo: string, recusa: string): string {
+  return `${campo}, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: ${recusa}`;
 }
 
 function pendenciaDaEscala(): PendenciaDaClassificacaoBase {

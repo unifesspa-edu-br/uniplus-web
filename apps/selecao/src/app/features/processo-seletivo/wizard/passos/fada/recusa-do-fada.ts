@@ -35,22 +35,29 @@ function campoNaTela(campo: string, camposNaTela: ReadonlySet<CampoDoFada>): Cam
 
 /**
  * A recusa da gravação repartida: a causa de um campo que está na tela fica junto dele; as demais
- * (sem campo, de campo que o passo não tem ou que não está à vista) vão para a mensagem do passo,
- * depois do título. Nenhuma causa se perde.
+ * (sem campo, de campo que o passo não tem ou que não está à vista) vão para a mensagem do passo.
+ * Nenhuma causa se perde. O título só aparece quando a resposta não traz causa nenhuma. Na falha
+ * do servidor (5xx) as causas não descrevem o que a pessoa preencheu: fica só o título.
  */
 export function recusaDoFada(
   problema: ProblemDetails,
   titulo: string,
   camposNaTela: ReadonlySet<CampoDoFada>,
 ) {
-  const { porCampo, gerais } = distribuirCausas(problema.errors, (campo) =>
+  const { porCampo, gerais } = distribuirCausas(causasDoPasso(problema), (campo) =>
     campoNaTela(campo, camposNaTela),
   );
   const aviso = porCampo.size > 0 ? [RECUSAS_NOS_CAMPOS] : [];
+  const mensagens = [...aviso, ...gerais.map((causa) => textoDaCausa(problema, causa))];
   return {
     porCampo: recusasPorCampo(problema, porCampo),
-    mensagens: [titulo, ...aviso, ...gerais.map((causa) => textoDaCausa(problema, causa))],
+    mensagens: mensagens.length > 0 ? mensagens : [titulo],
   };
+}
+
+/** Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu. */
+function causasDoPasso(problema: ProblemDetails): ProblemDetails['errors'] {
+  return problema.status >= 500 ? [] : problema.errors;
 }
 
 function recusaDaCausa(problema: ProblemDetails, causa: ProblemValidationError): RecusaDoCampo {

@@ -2,10 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
+
 import {
   ROTA_CLASSIFICACAO,
   ROTA_DETALHE,
   aguardarReleitura,
+  comRegrasDeEliminacao,
   componente,
   controller,
   montarEliminacao,
@@ -14,10 +16,18 @@ import {
 } from '../eliminacao/eliminacao.testing';
 import { recusasDoCorte } from '../eliminacao/recusas-da-eliminacao';
 import { GravacaoDaClassificacao } from './gravacao-da-classificacao.service';
-import { aceitarGravacao, falharPorRede, recusarGravacao } from './recusa-da-gravacao.testing';
+import {
+  aceitarGravacao,
+  falharPorRede,
+  prepararClassificacaoLocalComResolucao,
+  recusarGravacao,
+} from './recusa-da-gravacao.testing';
 
 const NAO_ENCONTRADA = 'uniplus.selecao.configuracao_classificacao.regra_nao_encontrada';
 const ELIM = 'uniplus.selecao.regra_eliminacao';
+const CORTE = 'ELIMINACAO_CORTE_EM_AREA';
+const AUSENCIA_NA_ETAPA = 'ELIMINACAO_AUSENCIA_NA_ETAPA';
+const NOTA_MINIMA = 'ELIMINACAO_NOTA_MINIMA_ETAPA';
 
 interface Erro {
   readonly field: string;
@@ -46,19 +56,24 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     message,
   });
 
+  /** A resposta com `status` e uma lista de causas com campo, no formato da API. */
+  function responderFalha(status: number, errors: readonly Erro[]): void {
+    const corpo = { type: 'about:blank', status, title: 'Falha.', code: 'uniplus.falha', errors };
+    controller
+      .expectOne(ROTA_CLASSIFICACAO)
+      .flush(
+        { ...corpo, traceId: 'trace-falha' },
+        { status, statusText: 'Falha', headers: { 'content-type': 'application/problem+json' } },
+      );
+  }
+
   /** O servidor responde com `status` e uma lista de causas com campo; no 5xx a tela relê o processo. */
-  async function falharComCausas(status: number): Promise<void> {
+  async function falharComCausas(
+    status: number,
+    errors: readonly Erro[] = [daRegra(0, 'De uma resposta que não é recusa de validação.')],
+  ): Promise<void> {
     const resposta = componente.persistir();
-    controller.expectOne(ROTA_CLASSIFICACAO).flush(
-      {
-        type: 'about:blank',
-        status,
-        title: 'Falha.',
-        code: 'uniplus.falha',
-        errors: [daRegra(0, 'De uma resposta que não é recusa de validação.')],
-      },
-      { status, statusText: 'Falha', headers: { 'content-type': 'application/problem+json' } },
-    );
+    responderFalha(status, errors);
     if (status >= 500) {
       await aguardarReleitura();
       falharPorRede(ROTA_DETALHE);
@@ -128,32 +143,47 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     expect(servico().recusasDoControle('regraEliminacao.2')).toEqual([]);
   });
 
-  it('a falha que não é recusa de validação não apaga a recusa, mesmo com causas; a recusa de validação nova a substitui', async () => {
+  it.each([409, 422])(
+    'a recusa %i com causa em regraCalculoCodigo marca o campo Regra de cálculo',
+    async (status) => {
+      prepararClassificacaoLocal();
+
+      await falharComCausas(status, [daFormula('Regra recusada.')]);
+
+      const mensagens = servico()
+        .recusasDoControle('regraCalculo')
+        .map((r) => r.mensagem);
+      expect(mensagens).toEqual(['Regra recusada.']);
+    },
+  );
+
+  it('o reenvio tira a recusa, a falha do servidor não põe outra e a recusa de validação seguinte põe a dela', async () => {
     prepararClassificacaoLocal();
     await recusar([daFormula('Da fórmula.')]);
-
-    await falharComCausas(403);
     expect(servico().recusasDoControle('regraCalculo')).toHaveLength(1);
+
+    await falharComCausas(503);
+    expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
     expect(servico().recusasDoControle('regraEliminacao.0')).toEqual([]);
 
-    await recusar([daRegra(0, 'Nova.')]);
-    expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
+    // A releitura depois do 503 falhou: o que o servidor gravou segue por reler, e a gravação
+    // seguinte relê o processo depois da resposta.
+    const seguinte = componente.persistir();
+    recusarGravacao({
+      title: 'Campos inválidos.',
+      code: 'uniplus.selecao.validacao',
+      errors: [daRegra(0, 'Nova.')],
+    });
+    await aguardarReleitura();
+    falharPorRede(ROTA_DETALHE);
+    await seguinte;
     expect(servico().recusasDoControle('regraEliminacao.0')).toHaveLength(1);
   });
 
-  it('o erro 500 com causas não apaga a recusa', async () => {
+  it('o reenvio tira a recusa mesmo quando a falha de rede deixa a gravação sem resposta', async () => {
     prepararClassificacaoLocal();
     await recusar([daFormula('Da fórmula.')]);
-
-    await falharComCausas(500);
-
     expect(servico().recusasDoControle('regraCalculo')).toHaveLength(1);
-    expect(servico().recusasDoControle('regraEliminacao.0')).toEqual([]);
-  });
-
-  it('a falha de rede, sem resposta do servidor, não apaga a recusa', async () => {
-    prepararClassificacaoLocal();
-    await recusar([daFormula('Da fórmula.')]);
 
     const pelaRede = componente.persistir();
     falharPorRede(ROTA_CLASSIFICACAO);
@@ -161,11 +191,12 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     falharPorRede(ROTA_DETALHE);
     await pelaRede;
 
-    expect(servico().recusasDoControle('regraCalculo')).toHaveLength(1);
+    expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
   });
 
-  it('o campo com caminho prefixado vai ao controle e ao resumo com a posição da regra', async () => {
+  it('o campo com caminho prefixado vai ao controle da regra, fora do resumo', async () => {
     prepararClassificacaoLocal();
+    comRegrasDeEliminacao(NOTA_MINIMA, NOTA_MINIMA, NOTA_MINIMA, NOTA_MINIMA);
     const prefixada = {
       ...daRegra(3, 'Mensagem inventada.'),
       field: '$.regrasEliminacao[3].regraCodigo',
@@ -176,7 +207,9 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     expect(servico().recusasDoControle('regraEliminacao.3')[0].mensagem).toBe(
       'Mensagem inventada.',
     );
-    expect(resultado.messages).toEqual(['Regra de eliminação 4: Mensagem inventada.']);
+    expect(resultado.messages).toEqual([
+      'O servidor recusou as regras de eliminação. Corrija os campos marcados.',
+    ]);
   });
 
   it('a troca de processo esquece as recusas do catálogo', async () => {
@@ -190,7 +223,8 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
   });
 
   it('a troca de processo esquece a recusa do corte junto do campo', async () => {
-    prepararClassificacaoLocal();
+    prepararClassificacaoLocalComResolucao();
+    comRegrasDeEliminacao(CORTE);
     await recusar([
       {
         field: 'regrasEliminacao[0].areaCodigo',
@@ -206,7 +240,8 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
   });
 
   it('cada recusa do corte mostra a mensagem da API; sem mensagem, o texto genérico', async () => {
-    prepararClassificacaoLocal();
+    prepararClassificacaoLocalComResolucao();
+    comRegrasDeEliminacao(CORTE, AUSENCIA_NA_ETAPA);
     const prefixo = 'uniplus.selecao.configuracao_classificacao.';
 
     await recusar([
@@ -228,18 +263,47 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     );
   });
 
+  const CORTE_EM_AREA = { regraCodigo: CORTE };
+  const AUSENCIA = { regraCodigo: AUSENCIA_NA_ETAPA };
+
+  it('junta no campo da regra todas as causas dele, com código conhecido ou não', () => {
+    const recusas = recusasDoCorte(
+      [
+        { field: 'regrasEliminacao[0].minimo', code: 'desconhecido', message: 'Primeira.' },
+        { field: 'regrasEliminacao[0].minimo', code: 'outro', message: 'Segunda.' },
+      ],
+      [CORTE_EM_AREA],
+    );
+
+    expect([...recusas]).toEqual([['0.minimo', 'Primeira. Segunda.']]);
+  });
+
   it('o campo do corte com o sufixo em maiúsculas chega ao controle da área', () => {
     const corte = 'uniplus.selecao.configuracao_classificacao.corte_em_area_fora_do_quadro';
 
-    const recusas = recusasDoCorte([
-      { field: '$.RegrasEliminacao[2].AreaCodigo', code: corte, message: 'Mensagem inventada.' },
-    ]);
+    const recusas = recusasDoCorte(
+      [{ field: '$.RegrasEliminacao[2].AreaCodigo', code: corte, message: 'Mensagem inventada.' }],
+      [AUSENCIA, AUSENCIA, CORTE_EM_AREA],
+    );
 
     expect([...recusas.keys()]).toEqual(['2.area']);
   });
 
-  it('a recusa com controle continua no resumo, com a mensagem da API e o rótulo do passo', async () => {
+  it('a causa de um campo que a regra não mostra, ou de uma regra que não existe, não fica em campo', () => {
+    const recusas = recusasDoCorte(
+      [
+        { field: 'regrasEliminacao[0].areaCodigo', code: 'outro', message: 'Sem área.' },
+        { field: 'regrasEliminacao[1].minimo', code: 'outro', message: 'Sem regra.' },
+      ],
+      [AUSENCIA],
+    );
+
+    expect(recusas.size).toBe(0);
+  });
+
+  it('a recusa com controle fica no controle; no resumo da Eliminação, só a do outro passo, com o nome dele', async () => {
     prepararClassificacaoLocal();
+    comRegrasDeEliminacao(NOTA_MINIMA, NOTA_MINIMA);
 
     const resultado = await recusar([
       daFormula('Mensagem inventada da regra.'),
@@ -248,8 +312,13 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
 
     expect(resultado.messages).toEqual([
       `Regra de cálculo, no passo ${NOME_DO_PASSO_DA_FORMULA}: Mensagem inventada da regra.`,
-      'Regra de eliminação 2: Mensagem inventada da eliminação.',
     ]);
+    expect(servico().recusasDoControle('regraCalculo')[0].mensagem).toBe(
+      'Mensagem inventada da regra.',
+    );
+    expect(servico().recusasDoControle('regraEliminacao.1')[0].mensagem).toBe(
+      'Mensagem inventada da eliminação.',
+    );
   });
 
   it.each([

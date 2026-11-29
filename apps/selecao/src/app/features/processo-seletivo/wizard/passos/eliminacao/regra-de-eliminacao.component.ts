@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 
 import { RecusaDoCampoComponent, type RecusaDoCampo } from '@uniplus/shared-ui/components';
 
+import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
 import type { RegraEliminacaoConfigurada } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -32,7 +33,7 @@ import {
  */
 @Component({
   selector: 'sel-regra-de-eliminacao',
-  imports: [RecusaDoCampoComponent],
+  imports: [RecusaDoCampoComponent, RecusaAnunciadaComponent],
   templateUrl: './regra-de-eliminacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: block; }'],

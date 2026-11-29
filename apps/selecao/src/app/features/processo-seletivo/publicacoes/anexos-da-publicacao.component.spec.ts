@@ -23,6 +23,7 @@ describe('AnexosDaPublicacaoComponent', () => {
       recusaDoFormato: 'Formato não aceito.',
       explicar: (problema) => problema.title,
       nomeInicial: (nomeArquivo) => nomeArquivo.replace(/\.[^.]+$/u, ''),
+      aoEditar: () => undefined,
     });
     envios.arquivos.set([
       {
