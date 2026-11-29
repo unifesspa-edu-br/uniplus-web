@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { UserHeaderInfoComponent } from '@uniplus/shared-auth/components';
+import { UserHeaderInfoComponent } from '@uniplus/shared-auth/cabecalho';
 import { AppShellComponent, type UiShellNavGroup } from '@uniplus/shared-ui/shell';
 
 @Component({

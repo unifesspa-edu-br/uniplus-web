@@ -4,7 +4,7 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { PerfisDaBarraComponent, UserHeaderInfoComponent } from '@uniplus/shared-auth/components';
+import { PerfisDaBarraComponent, UserHeaderInfoComponent } from '@uniplus/shared-auth/cabecalho';
 import { PERMISSOES_DAS_TELAS } from '../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../trilha-contextual';
 import {

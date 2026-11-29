@@ -3,7 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { UserHeaderInfoComponent } from '@uniplus/shared-auth/components';
+import { UserHeaderInfoComponent } from '@uniplus/shared-auth/cabecalho';
 import {
   A11yMenuComponent,
   BackToTopComponent,
