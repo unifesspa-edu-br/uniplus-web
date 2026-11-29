@@ -24,6 +24,23 @@ describe('ModelosFormularioPage — recusas e troca de situação', () => {
       );
   }
 
+  it.each([
+    [422, 'Os dados do modelo foram recusados'],
+    [500, 'Falha ao gravar o modelo'],
+  ])('mostra no alerta o título da API para status %i sem causas', async (status, titulo) => {
+    await pagina.carregar();
+    await pagina.preencher();
+    pagina.enviar();
+    pagina.controller.expectOne(URL).flush(problema(status, 'uniplus.teste', titulo), {
+      status,
+      statusText: 'Erro',
+      headers: PROBLEMA,
+    });
+    await pagina.propagar();
+    const alerta = pagina.elemento('ui-alert[variant="danger"]');
+    expect(alerta.querySelector('[role="alert"]')?.textContent?.trim()).toBe(titulo);
+  });
+
   it('Enter num campo leva o foco ao botão de salvar e, na falha 500, os dados travam e o envio segue disponível', async () => {
     await pagina.carregar();
     await pagina.preencher();

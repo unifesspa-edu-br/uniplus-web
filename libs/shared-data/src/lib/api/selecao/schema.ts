@@ -6528,6 +6528,7 @@ export interface components {
             readonly code: string;
             readonly message: string;
             readonly identificadores?: null | readonly components["schemas"]["IdentificadorDoItemNoFio"][];
+            readonly posicaoNoArquivo?: components["schemas"]["PosicaoNoArquivoNoFio"];
         };
         readonly ItemDeRespostaDto: {
             readonly fatoCodigo: string;
@@ -7240,6 +7241,12 @@ export interface components {
             /** Format: date-time */
             readonly fim: string;
         };
+        readonly PosicaoNoArquivoNoFio: {
+            /** Format: int32 */
+            readonly linha: number;
+            /** Format: int32 */
+            readonly coluna?: number;
+        };
         readonly PrazoDaCorrecaoDto: {
             /** Format: date-time */
             readonly fim: string;
@@ -7354,6 +7361,13 @@ export interface components {
                     /** @description O identificador estável do item: um código de catálogo ou um identificador opaco, nunca dado pessoal. */
                     readonly identificador: string;
                 }[];
+                /** @description Posição da causa no arquivo enviado, sem o conteúdo da célula; ausente quando não há posição. */
+                readonly posicaoNoArquivo?: {
+                    /** @description Linha do arquivo, começando em 1. */
+                    readonly linha: number;
+                    /** @description Coluna, começando em 1; ausente para causa da linha inteira. */
+                    readonly coluna?: number;
+                };
             }[];
         };
         readonly ProcedimentoDeRecursoDto: {

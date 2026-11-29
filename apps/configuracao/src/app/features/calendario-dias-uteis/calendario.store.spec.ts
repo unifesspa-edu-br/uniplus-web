@@ -92,8 +92,8 @@ describe('CalendarioStore', () => {
       expect((await falhar(500, { errors: causa })).mensagemDeErro()).toBe('Título da falha.');
     });
 
-    it('422 com causa mostra a causa', async () => {
-      expect((await falhar(422, { errors: causa })).mensagemDeErro()).toBe('Causa da API.');
+    it('422 com causa mostra o título', async () => {
+      expect((await falhar(422, { errors: causa })).mensagemDeErro()).toBe('Título da falha.');
     });
 
     it('409 sem causa mostra o título', async () => {

@@ -8,7 +8,7 @@ import { mockarFormularioDoProcesso } from '../support/api-do-formulario-do-proc
  * de acesso negado nem perder o que já está preenchido.
  */
 const CAMPO_DA_PCD = /Você é pessoa com deficiência/;
-const AVISO = /Não foi possível carregar os modelos de formulário\./;
+const AVISO = /Acesso negado/;
 
 async function recusarOsModelosPorFaltaDePermissao(page: Page): Promise<void> {
   await page.route(/\/api\/configuracao\/admin\/modelos-formulario(\?.*)?$/, async (route) => {

@@ -66,7 +66,7 @@ export { STATUS_HTTP, ehRecusaDefinitiva } from './status-http';
 export type { StatusHttp } from './status-http';
 
 export { ProblemI18nService } from './problem-i18n.service';
-export type { ProblemAction, ProblemMessage, ProblemOverride } from './problem-i18n.service';
+export type { ProblemMessage } from './problem-i18n.service';
 
 export { useApiResource } from './use-api-resource';
 export type { UseApiResourceRef } from './use-api-resource';

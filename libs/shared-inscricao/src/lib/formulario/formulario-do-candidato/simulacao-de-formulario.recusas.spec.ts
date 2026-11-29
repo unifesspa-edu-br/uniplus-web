@@ -102,12 +102,21 @@ describe('SimulacaoDeFormularioComponent: recusas do servidor', () => {
     expect(itens(tela)[0].textContent).not.toContain('Onde');
   });
 
-  it('sem lista de recusas mostra o detalhe do problema, e o título quando não há detalhe', async () => {
+  it('sem lista de recusas mostra o título do problema, com ou sem detalhe', async () => {
     const comDetalhe = montar(() =>
-      of(errorResult(mockProblemDetails({ status: 422, detail: 'As regras têm erro.' }))),
+      of(
+        errorResult(
+          mockProblemDetails({
+            status: 422,
+            title: 'Regras inválidas',
+            detail: 'As regras têm erro.',
+          }),
+        ),
+      ),
     );
     await conferir(comDetalhe);
-    expect(comDetalhe.textContent).toContain('As regras têm erro.');
+    expect(comDetalhe.textContent).toContain('Regras inválidas');
+    expect(comDetalhe.textContent).not.toContain('As regras têm erro.');
     expect(itens(comDetalhe)).toHaveLength(0);
 
     const semDetalhe = montar(() =>

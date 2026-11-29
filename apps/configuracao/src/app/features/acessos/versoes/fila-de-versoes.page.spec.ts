@@ -52,7 +52,15 @@ async function recusarComMotivo({ fixture, host }: Aberta): Promise<HTMLDialogEl
 }
 
 async function recusarExpirada(aberta: Aberta): Promise<HTMLDialogElement> {
-  versoes.recusar.mockReturnValue(of(recusa('uniplus.autorizacao.perfil.versao_expirada', 422)));
+  versoes.recusar.mockReturnValue(
+    of(
+      recusa(
+        'uniplus.autorizacao.perfil.versao_expirada',
+        422,
+        'A versão expirou sem entrar em vigor.',
+      ),
+    ),
+  );
   leitura.mockReturnValue(of(ok([OUTRO])));
   return recusarComMotivo(aberta);
 }
@@ -189,7 +197,9 @@ describe('FilaDeVersoesPage', () => {
 
   it('mostra a recusa da API junto à versão', async () => {
     const { fixture, host } = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
-    versoes.aprovar.mockReturnValue(of(recusa('uniplus.autorizacao.perfil.decisor_e_autor', 422)));
+    versoes.aprovar.mockReturnValue(
+      of(recusa('uniplus.autorizacao.perfil.decisor_e_autor', 422, SEM_AUTORIA)),
+    );
 
     await clicar(fixture, host, OPERADOR, 'Aprovar');
 
@@ -199,7 +209,9 @@ describe('FilaDeVersoesPage', () => {
 
   it('mostra a recusa da API sem afetar as outras versões', async () => {
     const { fixture, host } = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
-    versoes.aprovar.mockReturnValue(of(recusa('uniplus.autorizacao.perfil.decisor_e_autor', 422)));
+    versoes.aprovar.mockReturnValue(
+      of(recusa('uniplus.autorizacao.perfil.decisor_e_autor', 422, SEM_AUTORIA)),
+    );
 
     await clicar(fixture, host, OPERADOR, 'Aprovar');
 
@@ -240,7 +252,11 @@ describe('FilaDeVersoesPage', () => {
 
     it('mostra a recusa da API no diálogo e o mantém aberto', async () => {
       const aberta = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
-      const erro = recusa('uniplus.autorizacao.perfil.etapa_ja_decidida', 409);
+      const erro = recusa(
+        'uniplus.autorizacao.perfil.etapa_ja_decidida',
+        409,
+        'A etapa já tem decisão para esta versão',
+      );
       versoes.recusar.mockReturnValue(of(erro));
 
       const dialogo = await recusarComMotivo(aberta);
@@ -265,7 +281,11 @@ describe('FilaDeVersoesPage', () => {
 
   it('relê a fila e mantém a explicação depois da aprovação recusada com aprovações descartadas', async () => {
     const { fixture, host } = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
-    const erro = recusa('uniplus.autorizacao.perfil.aprovacoes_descartadas', 409);
+    const erro = recusa(
+      'uniplus.autorizacao.perfil.aprovacoes_descartadas',
+      409,
+      'As permissões mudaram e as aprovações já dadas foram descartadas.',
+    );
     versoes.aprovar.mockReturnValue(of(erro));
     const leiturasAntes = leitura.mock.calls.length;
 

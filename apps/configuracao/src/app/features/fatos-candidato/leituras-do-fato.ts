@@ -2,7 +2,6 @@ import { HttpParams } from '@angular/common/http';
 import { Signal, computed, effect, inject, untracked } from '@angular/core';
 import {
   ProblemI18nService,
-  textoDaRecusaOuTitulo,
   type ProblemDetails,
   type UseApiResourceRef,
   useApiResource,
@@ -40,8 +39,6 @@ export interface AvisoDaLeitura {
   readonly destino: () => HTMLElement | null | undefined;
 }
 
-const MOTIVO_SEM_RESPOSTA = 'Erro inesperado.';
-
 function comConsequencia(motivo: string, consequencia: string): string {
   return /[.!?]$/.test(motivo) ? `${motivo} ${consequencia}` : `${motivo}. ${consequencia}`;
 }
@@ -61,10 +58,10 @@ function avisarFalhaDoServidor(recurso: UseApiResourceRef<unknown>): void {
   });
 }
 
-/** As causas que a API deu abaixo de 500 ou, sem elas, o título da recusa. */
+/** O título da recusa ou a mensagem para uma falha sem resposta. */
 function motivoDaRecusa(problem: ProblemDetails | null, problemI18n: ProblemI18nService): string {
-  if (problem === null) return MOTIVO_SEM_RESPOSTA;
-  return textoDaRecusaOuTitulo(problem, problemI18n.resolve(problem).title);
+  if (problem === null) return problemI18n.semResposta().title;
+  return problemI18n.resolve(problem).title;
 }
 
 /** O motivo da recusa e, depois dele, o que a tela deixa de poder fazer. */

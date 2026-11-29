@@ -14,7 +14,6 @@ import {
   CAUSAS_SEM_LUGAR_NA_TELA,
   duasCausasDoCampo,
 } from '../../../shared/formulario/recusas.testing';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { DocumentoDaVersaoService } from './documento-da-versao.service';
 import { EnvioDaVersao } from './envio-da-versao';
 import { EscritaDoPerfil } from './escrita-do-perfil';
@@ -25,7 +24,7 @@ import { RemocaoDePermissoes } from './remocao-de-permissoes';
 function falhaDoServidor(errors: ProblemDetails['errors']) {
   const problema = {
     type: 'x',
-    title: 'Falha',
+    title: 'Não foi possível remover as permissões.',
     status: 503,
     code: 'uniplus.concorrencia.espera_esgotada',
     traceId: 't',
@@ -45,7 +44,6 @@ describe('RemocaoDePermissoes', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideMensagensDeAcesso(),
         RemocaoDePermissoes,
         EnvioDaVersao,
         EscritaDoPerfil,
@@ -62,13 +60,13 @@ describe('RemocaoDePermissoes', () => {
     remocao.form.setValue({ motivo: 'Excesso.', categoria: CategoriaDaRemocao.ERRO_DE_COMPOSICAO });
   });
 
-  it('na falha do servidor que gira a chave, mostra as causas das permissões e só a causa sem campo no aviso', async () => {
+  it('na falha do servidor que gira a chave, mostra as causas das permissões e o título da API no aviso', async () => {
     const causas = [...duasCausasDoCampo('permissoes'), ...CAUSAS_SEM_LUGAR_NA_TELA];
     perfis.remover.mockReturnValue(of(falhaDoServidor(causas)));
 
     await remocao.confirmar('p1');
 
-    expect(remocao.erro()).toBe('A operação está bloqueada. Esta operação não foi gravada.');
+    expect(remocao.erro()).toBe('Não foi possível remover as permissões.');
     expect(remocao.erroDasPermissoes()).toBe('Primeira recusa do campo. Segunda recusa do campo.');
     expect(notificacoes.errorFromProblem).toHaveBeenCalledTimes(1);
   });

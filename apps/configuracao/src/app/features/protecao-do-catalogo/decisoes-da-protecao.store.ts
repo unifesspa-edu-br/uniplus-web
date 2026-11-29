@@ -75,7 +75,7 @@ export class DecisoesDaProtecaoStore {
     return problema
       ? this.problemI18n.resolve(problema).title
       : this.lista()?.error()
-        ? 'Erro inesperado ao carregar as decisões.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
   /** A lista recusada em definitivo (sem permissão): repetir a leitura não muda a resposta. */

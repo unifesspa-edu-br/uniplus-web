@@ -14,7 +14,6 @@ import {
   type JanelaDeMigracaoDto,
 } from '@uniplus/shared-data/autorizacao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok } from '../testes';
 import { JanelaDaMigracaoPage } from './janela-da-migracao.page';
 import { PERFIL } from './janela.testing';
@@ -64,7 +63,7 @@ function provedoresDaJanela(concedidas: Concedidas) {
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     provideRouter([]),
-    provideMensagensDeAcesso(),
+
     { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
     { provide: JanelaDeMigracaoApi, useValue: api },
     { provide: NotificationService, useValue: notificacoes },
@@ -95,7 +94,7 @@ function respostasDaLeitura(http: HttpTestingController) {
 }
 
 const PROBLEMA = (status: number, code: string) => ({
-  title: 'Falhou',
+  title: 'Falha ao consultar a revisão',
   status,
   code,
   type: 'about:blank',

@@ -64,7 +64,7 @@ describe('revisão encerrada por outra pessoa durante a ação', () => {
     ['concessao_ja_decidida', 409, 'A concessão já foi decidida'],
   ])('a recusa %s relê a revisão e mantém o aviso', async (codigo, status, titulo) => {
     api.enviarLote.mockReturnValue(
-      of(recusa(`uniplus.autorizacao.revisao_das_concessoes.${codigo}`, status)),
+      of(recusa(`uniplus.autorizacao.revisao_das_concessoes.${codigo}`, status, titulo)),
     );
     const aberta = janelaDeMigracao({
       itens: [itemDaJanela({ concessaoId: 'c1', ehDoLeitor: true })],

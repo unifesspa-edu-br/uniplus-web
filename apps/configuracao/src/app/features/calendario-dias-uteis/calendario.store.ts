@@ -5,7 +5,6 @@ import { map } from 'rxjs';
 import {
   ProblemI18nService,
   STATUS_HTTP,
-  textoDaRecusaOuTitulo,
   useApiResource,
   withVendorMime,
 } from '@uniplus/shared-core/http';
@@ -51,9 +50,9 @@ export class CalendarioStore {
     }
     const problem = this.recurso.problem();
     if (problem) {
-      return textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title);
+      return this.problemI18n.resolve(problem).title;
     }
-    return this.recurso.error() ? 'Erro inesperado ao carregar o calendário.' : null;
+    return this.recurso.error() ? this.problemI18n.semResposta().title : null;
   });
 
   /**

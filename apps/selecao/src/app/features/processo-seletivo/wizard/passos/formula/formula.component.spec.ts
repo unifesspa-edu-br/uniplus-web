@@ -1,6 +1,7 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
@@ -67,7 +68,10 @@ describe('FormulaPassoComponent', () => {
         { provide: SELECAO_BASE_PATH, useValue: BASE },
         { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
         // O passo relê o processo só pelo botão do aviso de quadro velho; esta suíte não o aciona.
-        { provide: ReleituraDoSnapshot, useValue: { reler: async () => true } },
+        {
+          provide: ReleituraDoSnapshot,
+          useValue: { reler: async () => true, mensagemDaFalha: signal(null) },
+        },
       ],
     }).compileComponents();
 

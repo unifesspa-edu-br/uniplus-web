@@ -108,7 +108,9 @@ export class GravacaoDosFormularios {
   ): Promise<PlanoDeEnvio | ValidacaoDoPasso | RespostaDescartada> {
     const detalhe = await this.leitura.ler(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    return isApiOk(detalhe) ? planoDeEnvio(formularios, detalhe.data) : falhaNaReleitura();
+    return isApiOk(detalhe)
+      ? planoDeEnvio(formularios, detalhe.data)
+      : falhaNaReleitura(this.problemI18n.resolve(detalhe.problem).title);
   }
 
   /** A primeira recusa interrompe a sequência de gravação. */
@@ -318,12 +320,10 @@ type DesfechoDaGravacaoEmOrdem =
 
 type DesfechoComRecusa = Extract<DesfechoDaGravacaoEmOrdem, { recusada: FormularioComFase }>;
 
-function falhaNaReleitura(): ValidacaoDoPasso {
+function falhaNaReleitura(mensagem: string): ValidacaoDoPasso {
   return {
     valid: false,
-    messages: [
-      'Não foi possível reler o processo para gravar os formulários. Tente gravar de novo.',
-    ],
+    messages: [mensagem],
   };
 }
 

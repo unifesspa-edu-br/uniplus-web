@@ -1,10 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { UnidadeDto, UnidadesApi } from '@uniplus/shared-data/organizacao';
 
 import { comoOpcaoDeUnidade } from '../../../shared/unidades-do-cadastro';
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
  * As unidades do cadastro, a mesma lista que a unidade administradora do processo oferece. A falta
@@ -19,10 +18,8 @@ export class CatalogoDeUnidadesDoCadastro {
   readonly opcoes = computed(() => this.unidades().map(comoOpcaoDeUnidade));
 
   private readonly leitura = new LeituraDeCatalogo({
-    buscar: () =>
-      coletarPaginas((cursor) => this.unidadesApi.listar({ cursor })).pipe(map(dadosOuNulo)),
+    buscar: () => coletarPaginas((cursor) => this.unidadesApi.listar({ cursor })),
     aplicar: (dados) => this.unidades.set(dados),
-    mensagemDeErro: 'Não foi possível carregar as unidades.',
   });
 
   readonly carregando = this.leitura.carregando;

@@ -27,8 +27,9 @@ type TextoDoProblema = (problema: ProblemDetails) => string;
 export function desfechoDaLeitura(
   consultas: readonly Consulta[],
   problemas: ProblemI18nService,
+  textoDaFalha?: TextoDoProblema,
 ): DesfechoDaLeitura {
-  const textoDe: TextoDoProblema = (problema) => textoDoProblema(problemas, problema);
+  const textoDe = textoDaConsulta(problemas, textoDaFalha);
   const problemasDas = (): ProblemDetails[] =>
     consultas.flatMap((consulta) => consulta.problem() ?? []);
 
@@ -69,4 +70,14 @@ function textoDoProblema(problemas: ProblemI18nService, problema: ProblemDetails
   const mensagem = problemas.resolve(problema);
   const causas = falhaDeServidor(problema) ? null : textoDasCausas(problema.errors);
   return textoDaRecusa(causas === null ? mensagem : { ...mensagem, title: causas });
+}
+
+function textoDaConsulta(
+  problemas: ProblemI18nService,
+  textoDaFalha?: TextoDoProblema,
+): TextoDoProblema {
+  return (problema) =>
+    textoDaFalha && falhaDeServidor(problema)
+      ? textoDaFalha(problema)
+      : textoDoProblema(problemas, problema);
 }

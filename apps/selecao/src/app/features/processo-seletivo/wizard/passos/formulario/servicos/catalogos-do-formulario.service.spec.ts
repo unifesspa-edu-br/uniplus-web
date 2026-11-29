@@ -6,7 +6,12 @@ import {
   TermosConsentimentoApi,
   VocabulariosDeConfiguracaoApi,
 } from '@uniplus/shared-data/configuracao';
-import { TIPOS_DE_CAMPO_SIMULADOS, rotuloSimuladoDoTipoDeCampo } from '@uniplus/shared-testing';
+import {
+  TIPOS_DE_CAMPO_SIMULADOS,
+  errorResult,
+  mockProblemDetails,
+  rotuloSimuladoDoTipoDeCampo,
+} from '@uniplus/shared-testing';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -23,7 +28,7 @@ describe('CatalogosDoFormulario', () => {
     TestBed.configureTestingModule({
       providers: [
         CatalogosDoFormulario,
-        { provide: ProblemI18nService, useValue: { resolve: () => ({ title: 'Erro' }) } },
+        ProblemI18nService,
         { provide: FatosCandidatoApi, useValue: { listar: () => new Subject() } },
         { provide: TermosConsentimentoApi, useValue: { listarComVersoes: () => termos } },
         { provide: VocabulariosDeConfiguracaoApi, useValue: { listar: () => tiposDeCampo } },
@@ -37,15 +42,17 @@ describe('CatalogosDoFormulario', () => {
     expect(servico.termosCarregando()).toBe(true);
     expect(servico.termosErro()).toBeNull();
 
-    termos.next({ ok: false });
+    termos.next(errorResult(mockProblemDetails({ title: 'Termos indisponíveis', status: 500 })));
 
     expect(servico.termosCarregando()).toBe(false);
-    expect(servico.termosErro()).toContain('termos de consentimento');
+    expect(servico.termosErro()).toBe(
+      'Termos indisponíveis Sem eles não é possível exigir um termo novo nem trocar a versão.',
+    );
   });
 
   it('apaga a falha dos termos ao tentar de novo', () => {
     servico.carregarTermos();
-    termos.next({ ok: false });
+    termos.next(errorResult(mockProblemDetails()));
 
     servico.carregarTermos();
 
@@ -90,6 +97,8 @@ describe('CatalogosDoFormulario', () => {
     tiposDeCampo.next({ ok: false, problem: { detail: 'corpo da resposta' } });
 
     expect(servico.tiposDeCampo.itens()).toEqual([]);
-    expect(servico.tiposDeCampo.erro()).toBe('Não foi possível carregar os tipos de campo.');
+    expect(servico.tiposDeCampo.erro()).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 });

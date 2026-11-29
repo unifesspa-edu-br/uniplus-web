@@ -1,6 +1,11 @@
-import { DestroyRef, Signal, computed, inject, untracked } from '@angular/core';
-import type { Observable } from 'rxjs';
-import { lookupCompleto, type ApiResult, type LookupCompleto } from '@uniplus/shared-core/http';
+import { DestroyRef, Signal, computed, inject, signal, untracked } from '@angular/core';
+import { tap, type Observable } from 'rxjs';
+import {
+  lookupCompleto,
+  ProblemI18nService,
+  type ApiResult,
+  type LookupCompleto,
+} from '@uniplus/shared-core/http';
 
 /** Um item de vocabulário da API: o código do contrato e o nome que a tela mostra. */
 export interface ItemDeVocabulario {
@@ -31,6 +36,8 @@ export interface Vocabulario<T extends ItemDeVocabulario> {
 
 class VocabularioLido<T extends ItemDeVocabulario> implements Vocabulario<T> {
   private iniciado = false;
+  private readonly problemas = inject(ProblemI18nService);
+  private readonly mensagemDaRecusa = signal<string | null>(null);
   private readonly leitura: LookupCompleto<T>;
   readonly itens: Signal<readonly T[]>;
   readonly carregando: Signal<boolean>;
@@ -38,13 +45,37 @@ class VocabularioLido<T extends ItemDeVocabulario> implements Vocabulario<T> {
   readonly recusada: Signal<boolean>;
   readonly rotulo: Signal<(codigo: string) => string>;
 
-  constructor(listar: () => Observable<ApiResult<readonly T[]>>, mensagemDeErro: string) {
-    this.leitura = lookupCompleto<T>(() => listar(), inject(DestroyRef));
+  constructor(listar: () => Observable<ApiResult<readonly T[]>>, mensagemDaListaVazia: string) {
+    this.leitura = lookupCompleto<T>(() => this.observar(listar()), inject(DestroyRef));
     this.itens = this.leitura.opcoes;
     this.carregando = this.leitura.pendente;
     this.recusada = this.leitura.comErro;
-    this.erro = computed(() => (this.falhou() ? mensagemDeErro : null));
+    this.erro = computed(() => this.erroDaLeitura(mensagemDaListaVazia));
     this.rotulo = computed(() => rotuloDosCodigos(this.itens()));
+  }
+
+  private erroDaLeitura(mensagemDaListaVazia: string): string | null {
+    return (
+      this.mensagemDaRecusa() ??
+      (this.leitura.comErro()
+        ? this.problemas.semResposta().title
+        : this.listaVazia()
+          ? mensagemDaListaVazia
+          : null)
+    );
+  }
+
+  private observar(
+    fonte: Observable<ApiResult<readonly T[]>>,
+  ): Observable<ApiResult<readonly T[]>> {
+    return fonte.pipe(
+      tap({
+        next: (resultado) => {
+          if (!resultado.ok) this.mensagemDaRecusa.set(this.problemas.mensagemDaFalha(resultado));
+        },
+        error: (erro: unknown) => this.mensagemDaRecusa.set(this.problemas.mensagemDaFalha(erro)),
+      }),
+    );
   }
 
   carregar(): void {
@@ -53,11 +84,12 @@ class VocabularioLido<T extends ItemDeVocabulario> implements Vocabulario<T> {
 
   recarregar(): void {
     this.iniciado = true;
+    this.mensagemDaRecusa.set(null);
     this.leitura.recarregar();
   }
 
-  private falhou(): boolean {
-    return this.leitura.comErro() || (!this.carregando() && this.itens().length === 0);
+  private listaVazia(): boolean {
+    return !this.carregando() && this.itens().length === 0;
   }
 }
 
@@ -71,13 +103,13 @@ function rotuloDosCodigos(itens: readonly ItemDeVocabulario[]): (codigo: string)
  * andamento termina junto com o dono.
  *
  * @param listar a consulta, sem paginação: o vocabulário vem inteiro.
- * @param mensagemDeErro o que a tela diz quando a leitura falha ou volta vazia.
+ * @param mensagemDaListaVazia o que a tela diz quando a leitura volta vazia.
  */
 export function criarVocabulario<T extends ItemDeVocabulario>(
   listar: () => Observable<ApiResult<readonly T[]>>,
-  mensagemDeErro: string,
+  mensagemDaListaVazia: string,
 ): Vocabulario<T> {
-  return new VocabularioLido(listar, mensagemDeErro);
+  return new VocabularioLido(listar, mensagemDaListaVazia);
 }
 
 /**

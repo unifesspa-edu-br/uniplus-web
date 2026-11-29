@@ -142,7 +142,7 @@ export class HistoricoDasManifestacoesComponent {
   private textoDaFalha(): string | null {
     const problema = this.consulta.problem();
     if (problema !== null) return this.problemas.resolve(problema).title;
-    return this.consulta.error() ? 'Erro inesperado ao carregar as manifestações.' : null;
+    return this.consulta.error() ? this.problemas.semResposta().title : null;
   }
 
   private url(item: ItemDoHistorico): string {

@@ -110,7 +110,7 @@ describe('InstituicaoPage — leitura', () => {
       expect(p.elemento('cfg-instituicao-painel')).toBeTruthy();
     });
 
-    it('a recusa da leitura com causas mostra o texto delas, sem o título', async () => {
+    it('a recusa da leitura com causas mostra o título da API', async () => {
       p = await montarPagina();
       p.store.recarregar();
       await p.propagar();
@@ -119,7 +119,7 @@ describe('InstituicaoPage — leitura', () => {
         .flush(...problema(422, COM_CAUSAS));
       await p.propagar();
 
-      expect(p.store.mensagemDeErro()).toBe('O pedido de leitura é inválido.');
+      expect(p.store.mensagemDeErro()).toBe('Falha da leitura');
     });
 
     it('a recusa 4xx da leitura aparece no alerta, sem toast', async () => {
@@ -191,7 +191,9 @@ describe('InstituicaoPage — campos do formulário', () => {
       p = await montarPagina(null, 'falha');
       await p.abrirFormulario();
 
-      expect(aviso()).toContain('Não foi possível carregar as unidades para seleção.');
+      expect(aviso()).toContain(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
       expect(p.erros).toHaveBeenCalledTimes(1);
       tentar().focus();
       tentar().click();
@@ -205,7 +207,7 @@ describe('InstituicaoPage — campos do formulário', () => {
       expect(document.activeElement).toBe(select());
     });
 
-    it('a recusa das reitorias com causas mostra o texto delas, sem o título', async () => {
+    it('a recusa das reitorias com causas mostra o título da API', async () => {
       p = await montarPagina(null, 'falha');
       await p.abrirFormulario();
 
@@ -214,7 +216,7 @@ describe('InstituicaoPage — campos do formulário', () => {
       p.reitoriasRecarregadas().flush(...problema(422, COM_CAUSAS));
       await p.propagar();
 
-      expect(p.reitoriasStore.mensagemDeErro()).toBe('O pedido de leitura é inválido.');
+      expect(p.reitoriasStore.mensagemDeErro()).toBe('Falha da leitura');
     });
 
     it('a falha de servidor repetida na nova tentativa avisa por toast de novo', async () => {
@@ -234,7 +236,7 @@ describe('InstituicaoPage — campos do formulário', () => {
       p = await montarPagina(unifesspa, 'falha');
 
       expect(p.elemento('.cfg-instituicao__ficha').textContent).toContain(
-        'Não carregada — Resposta inesperada do servidor',
+        'Não carregada — O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
     });
   });

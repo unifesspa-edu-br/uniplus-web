@@ -73,7 +73,9 @@ describe('tipos de decisão da fase ou etapa: leitura do vocabulário', () => {
     const fixture = montar(throwError(() => new Error('sem rede')));
 
     const aviso = grupo(fixture).querySelector('[role="alert"]');
-    expect(aviso?.textContent).toContain('Não foi possível carregar os tipos de decisão.');
+    expect(aviso?.textContent).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
     expect(grupo(fixture).querySelector('button')?.textContent).toContain('Tentar novamente');
     expect(await violacoes(fixture)).toEqual([]);
   });

@@ -228,9 +228,11 @@ describe('Solicitar providência a partir da concessão', () => {
     confirmar();
     await assentar();
 
-    tela.http
-      .expectOne(ROTA)
-      .flush(...problema(409, 'uniplus.autorizacao.providencia.ja_ha_aberta'));
+    tela.http.expectOne(ROTA).flush(
+      ...problema(409, 'uniplus.autorizacao.providencia.ja_ha_aberta', {
+        title: 'Já existe providência aberta para a concessão.',
+      }),
+    );
     await assentar();
 
     expect(dialogo().textContent).toContain('Já existe providência aberta para a concessão.');

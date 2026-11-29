@@ -41,11 +41,6 @@ type Leitura =
   | { readonly tipo: 'recusa'; readonly recusa: RecusaDoComprovante }
   | { readonly tipo: 'falha'; readonly mensagem: string };
 
-const FALHA_DE_LEITURA: Leitura = {
-  tipo: 'falha',
-  mensagem: 'Não foi possível carregar o comprovante. Tente novamente.',
-};
-
 type Estado = 'carregando' | 'erro' | 'recusado' | 'pronto';
 
 /**
@@ -142,19 +137,25 @@ export class ComprovanteDoEnvioComponent {
     return Number.isInteger(numero) && numero >= 1
       ? defer(() => fonte(numero)).pipe(
           map((resultado) => this.leituraDe(resultado)),
-          catchError(() => of(FALHA_DE_LEITURA)),
+          catchError(() => of(this.falhaDeLeitura())),
         )
       : of<Leitura>({ tipo: 'recusa', recusa: this.recusas().naoEncontrado });
   }
 
   private leituraDe(resultado: ApiResult<ComprovanteDaInscricaoDto>): Leitura {
     if (resultado.ok) {
-      return resultado.data ? { tipo: 'pronto', comprovante: resultado.data } : FALHA_DE_LEITURA;
+      return resultado.data
+        ? { tipo: 'pronto', comprovante: resultado.data }
+        : this.falhaDeLeitura();
     }
     const recusa = this.recusas().explicar(resultado.problem);
     return recusa
       ? { tipo: 'recusa', recusa }
       : { tipo: 'falha', mensagem: this.problemas.resolve(resultado.problem).title };
+  }
+
+  private falhaDeLeitura(): Leitura {
+    return { tipo: 'falha', mensagem: this.problemas.semResposta().title };
   }
 
   private mostrar(leitura: Leitura): void {

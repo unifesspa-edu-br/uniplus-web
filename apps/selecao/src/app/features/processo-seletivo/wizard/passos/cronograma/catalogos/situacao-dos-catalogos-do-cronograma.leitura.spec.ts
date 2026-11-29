@@ -40,7 +40,13 @@ type Resposta = Subject<ApiResult<readonly never[]>>;
 const sucesso = (): ApiResult<readonly never[]> => apiOk([], 200, new HttpHeaders());
 const recusa = (): ApiResult<readonly never[]> =>
   apiFailure(
-    { type: 'about:blank', title: 'x', status: 500, code: 'uniplus.erro', traceId: '' },
+    {
+      type: 'about:blank',
+      title: 'Não foi possível carregar o catálogo.',
+      status: 500,
+      code: 'uniplus.erro',
+      traceId: '',
+    },
     500,
     new HttpHeaders(),
   );
@@ -129,7 +135,7 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
     expect(situacao.erro()).toBeNull();
     expect(leitura.visivel()).toBe(true);
     expect(leitura.fase()).toBe('tentando');
-    expect(leitura.mensagem()).toContain('Não foi possível carregar os catálogos');
+    expect(leitura.mensagem()).toContain('Não foi possível carregar o catálogo.');
   });
 
   it('um catálogo que responde antes do outro não encerra a tentativa nem a dá por boa', async () => {

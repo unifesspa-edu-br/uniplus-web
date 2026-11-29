@@ -70,7 +70,7 @@ export class TiposProcessoStore {
     if (problem) {
       return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar tipos de processo.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

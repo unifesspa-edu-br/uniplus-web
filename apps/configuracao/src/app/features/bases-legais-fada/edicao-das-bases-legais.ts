@@ -7,7 +7,6 @@ import {
   ProblemDetails,
   ProblemI18nService,
   distribuirCausas,
-  textoDasCausas,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -272,7 +271,7 @@ export class EdicaoDasBasesLegais {
   private aplicarErrosDeValidacao(problem: ProblemDetails): void {
     const { porCampo, gerais } = distribuirCausas(problem.errors, campoDoServidor);
     porCampo.forEach((causas, campo) => this.marcarCampo(campo, causas));
-    this.erro.set(textoDasCausas(gerais));
+    this.erro.set(gerais.length > 0 ? this.problemI18n.resolve(problem).title : null);
   }
 
   /** A lista dos municípios não é controle do formulário: mostra as recusas dela num só texto. */

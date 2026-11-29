@@ -40,9 +40,7 @@ export class TermoConsentimentoDetalheComponent {
   protected readonly formasAceite = carregarVocabulario('formas-aceite');
   protected readonly leituraDasFormas = acompanharLeitura({
     assunto: 'formas de aceite',
-    falha: computed(() =>
-      this.formasAceite.falhou() ? 'Não foi possível carregar as opções.' : null,
-    ),
+    falha: this.formasAceite.erro,
     pendente: this.formasAceite.carregando,
     recarregar: () => this.formasAceite.recarregar(),
     destino: () => document.getElementById('termo-rascunho-formaAceite'),

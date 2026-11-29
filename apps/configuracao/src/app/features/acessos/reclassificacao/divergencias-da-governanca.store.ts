@@ -6,6 +6,7 @@ import {
   type DivergenciaDaGovernancaDto,
 } from '@uniplus/shared-data/autorizacao';
 import { desfechoDaLeitura } from '../desfecho-da-leitura';
+import { textoDaFalhaDeLeitura, tituloDaFalhaDeLeitura } from './falha-da-leitura';
 import { notificarFalhasDeLeitura } from '../falha-de-servidor';
 
 /** As diferenças entre o catálogo de permissões e o que os perfis de governança têm. */
@@ -16,7 +17,11 @@ export class DivergenciasDaGovernancaStore {
   private readonly recurso = useApiResource<readonly DivergenciaDaGovernancaDto[]>(() => ({
     url: `${this.basePath}/api/autorizacao/governanca/divergencias`,
   }));
-  private readonly desfecho = desfechoDaLeitura([this.recurso], this.problemas);
+  private readonly desfecho = desfechoDaLeitura(
+    [this.recurso],
+    this.problemas,
+    textoDaFalhaDeLeitura,
+  );
   readonly itens = computed(() => this.recurso.data() ?? []);
   readonly carregando = this.recurso.isLoading;
   readonly falha = this.desfecho.falha;
@@ -24,7 +29,12 @@ export class DivergenciasDaGovernancaStore {
   readonly mensagemDeErro = this.desfecho.mensagem;
 
   constructor() {
-    notificarFalhasDeLeitura(this.problemas, inject(NotificationService), [this.recurso.problem]);
+    notificarFalhasDeLeitura(
+      this.problemas,
+      inject(NotificationService),
+      [this.recurso.problem],
+      tituloDaFalhaDeLeitura,
+    );
   }
 
   /** Repete a leitura que falhou; devolve `false` se nenhuma leitura começou. */

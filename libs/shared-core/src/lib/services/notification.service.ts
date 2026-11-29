@@ -1,7 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { incluirNaFila } from './agrupamento-de-avisos';
 import {
   referenciaDaRecusa,
+  ProblemI18nService,
   type ProblemDetails,
   type ReferenciaAoSuporte,
 } from '@uniplus/shared-core/http';
@@ -45,18 +46,8 @@ export interface NotificationOptions {
   readonly persistent?: boolean;
 }
 
-/**
- * Override opcional ao despachar a partir de `ProblemDetails`. Quando ausentes,
- * `title`/`detail` vêm do próprio `problem` — o backend já garante PII-safe.
- *
- * **LGPD:** quem registrar override é responsável por garantir que o texto
- * não interpole `errors[].message`/`detail` raw. Use `errors[].code` (com
- * `errors[].field`, quando a causa aponta um campo) como chave para mensagens
- * estáticas pt-BR.
- */
 export interface NotificationFromProblemOptions extends NotificationOptions {
   readonly title?: string;
-  readonly detail?: string;
 }
 
 const DEFAULT_TIMEOUT_MS = 5000;
@@ -77,6 +68,7 @@ const AVISO_NOVO = { ocorrencias: 1, identificadoresAnteriores: [] } as const;
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private readonly problemas = inject(ProblemI18nService);
   private counter = 0;
   private readonly _notifications = signal<readonly Notification[]>([]);
   readonly notifications = this._notifications.asReadonly();
@@ -105,15 +97,19 @@ export class NotificationService {
   /**
    * Dispara toast de erro a partir de `ProblemDetails` (`ApiFailure.problem`).
    *
-   * - `title`/`detail` vêm de `overrides` quando providos; senão de
-   *   `problem.title`/`problem.detail`.
+   * - O título vem do problema ou da mensagem padrão.
    * - `referencia` só existe quando a resposta traz código do erro ou
    *   identificador do pedido no formato da API.
    * - `persistent` é sempre `true` com `referencia`; sem ela, é `true` por
    *   default em status `>= 500` e pode ser sobrescrito via `overrides.persistent`.
    */
   errorFromProblem(problem: ProblemDetails, overrides?: NotificationFromProblemOptions): number {
-    const notification = notificacaoDoProblema(++this.counter, problem, overrides);
+    const notification = notificacaoDoProblema(
+      ++this.counter,
+      problem,
+      this.problemas.resolve(problem).title,
+      overrides,
+    );
     return this.publish(notification, overrides?.timeoutMs);
   }
 
@@ -180,25 +176,22 @@ function ficaAteFechar(
   return overrides?.persistent ?? problem.status >= SERVER_ERROR_THRESHOLD;
 }
 
-function textosDoProblema(
-  problem: ProblemDetails,
-  overrides: NotificationFromProblemOptions | undefined,
-): Pick<Notification, 'title' | 'detail'> {
-  return { title: overrides?.title ?? problem.title, detail: overrides?.detail ?? problem.detail };
-}
-
 function notificacaoDoProblema(
   id: number,
   problem: ProblemDetails,
+  title: string,
   overrides: NotificationFromProblemOptions | undefined,
 ): Notification {
   const referencia = referenciaDaRecusa(problem) ?? undefined;
-  return {
-    ...AVISO_NOVO,
-    id,
-    type: 'error',
-    ...textosDoProblema(problem, overrides),
-    referencia,
-    persistent: ficaAteFechar(problem, referencia, overrides),
-  };
+  const persistent = ficaAteFechar(problem, referencia, overrides);
+  return avisoDeErro(id, title, referencia, persistent);
+}
+
+function avisoDeErro(
+  id: number,
+  title: string,
+  referencia: ReferenciaAoSuporte | undefined,
+  persistent: boolean,
+): Notification {
+  return { ...AVISO_NOVO, id, type: 'error', title, referencia, persistent };
 }

@@ -28,12 +28,6 @@ import {
   travarEnquantoAguardaReenvio,
 } from '../../shared/escrita';
 
-/** Vendor code do DomainError `TipoAtoPublicado.VigenciaSobreposta` (409 quando é a única recusa, com `errors[]` no campo `vigenciaInicio`; somada a outras, vem em 422). */
-const VIGENCIA_SOBREPOSTA = 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta';
-
-const ORIENTACAO_DA_SOBREPOSICAO =
-  'Já existe uma vigência deste código cobrindo parte deste período. Encerre a anterior ou escolha outro início.';
-
 type Escrita = 'salvando' | 'removendo';
 type ModoFormulario = 'criar' | 'editar';
 
@@ -218,19 +212,14 @@ export class EdicaoDosTiposAto {
   /**
    * As recusas do tipo de ato vêm somadas em `errors[]`, em 422 ou,
    * quando é uma só, no status próprio dela (409 da sobreposição, 422 do código alterado): cada uma
-   * vai ao controle do seu campo, em qualquer status abaixo de 500 e em qualquer ordem. Sem `errors[]`, a
-   * sobreposição segue com a orientação no alerta.
+   * vai ao controle do seu campo, em qualquer status abaixo de 500 e em qualquer ordem.
    */
   private aplicarFalha(problem: ProblemDetails): void {
     if (temCausasDeRecusa(problem)) {
       this.aplicarErrosDeValidacao(problem);
       return;
     }
-    this.erro.set(
-      problem.code === VIGENCIA_SOBREPOSTA
-        ? ORIENTACAO_DA_SOBREPOSICAO
-        : this.problemI18n.resolve(problem).title,
-    );
+    this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 

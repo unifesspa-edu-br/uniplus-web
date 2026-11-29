@@ -16,6 +16,7 @@ import {
   prazoDoPerfil,
   type RespostaDoPerfil,
 } from '@uniplus/shared-auth/bootstrap';
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { cpfRevelavel, type TrechoMascarado } from '@uniplus/shared-utils';
 
 type Estado =
@@ -60,7 +61,7 @@ type Estado =
               }
               @case ('erro') {
                 <p role="alert" data-testid="auth-profile-error">
-                  Não foi possível carregar o seu perfil. Tente novamente em instantes.
+                  {{ perfis.mensagemDaFalha() ?? mensagemSemResposta }}
                 </p>
               }
             }
@@ -155,7 +156,7 @@ type Estado =
                     }
                     @default {
                       <span role="alert" data-testid="auth-profile-perfis-erro">
-                        Não foi possível carregar os perfis de acesso
+                        {{ perfis.mensagemDaFalha() ?? mensagemSemResposta }}
                       </span>
                     }
                   }
@@ -208,6 +209,7 @@ type Estado =
   `,
 })
 export class UserProfileDialogComponent {
+  protected readonly mensagemSemResposta = inject(ProblemI18nService).semResposta().title;
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
   protected readonly perfis = inject(PerfisDeAcessoService);

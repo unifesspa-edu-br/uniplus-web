@@ -1,6 +1,12 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { type ApiResult, isApiOk, STATUS_HTTP } from '@uniplus/shared-core/http';
+import {
+  type ApiResult,
+  type ProblemDetails,
+  isApiOk,
+  ProblemI18nService,
+  STATUS_HTTP,
+} from '@uniplus/shared-core/http';
 import { RegraCatalogoDto, RegrasCatalogoApi } from '@uniplus/shared-data/selecao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { Subscription } from 'rxjs';
@@ -24,10 +30,12 @@ type BuscaDaVersao =
       readonly regra: RegraCatalogoDto;
     }
   | { readonly estado: 'nao_encontrada'; readonly codigo: string; readonly versao: string }
-  | { readonly estado: 'falha'; readonly codigo: string; readonly versao: string };
-
-const regraDaFalha = (emConsulta: boolean): string =>
-  `Não foi possível confirmar a regra ${emConsulta ? 'gravada' : 'selecionada'} — a consulta falhou, não a regra.`;
+  | {
+      readonly estado: 'falha';
+      readonly codigo: string;
+      readonly versao: string;
+      readonly mensagem: string;
+    };
 
 /**
  * A regra de remanejamento escolhida, inclusive quando a listagem ativa já não a traz.
@@ -43,6 +51,7 @@ export class LeituraDaVersaoForaDaListagem {
   private readonly catalogos = inject(CatalogosDeDistribuicao);
   private readonly regrasCatalogoApi = inject(RegrasCatalogoApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly problemI18n = inject(ProblemI18nService);
 
   private readonly cascata = computed(() => this.store.draft().vagas.cascata);
 
@@ -70,12 +79,14 @@ export class LeituraDaVersaoForaDaListagem {
    * resposta que confirme isso.
    */
   readonly falhaAoConsultarRegra = computed(() => this.terminouEm('falha'));
+  readonly mensagemDaFalha = computed(() => {
+    const busca = this.busca();
+    return this.falhaAoConsultarRegra() && busca?.estado === 'falha' ? busca.mensagem : null;
+  });
 
   /** A consulta direta da versão, com a mesma origem para a espera e para a falha. */
   readonly leitura = acompanharLeitura({
-    falha: computed(() =>
-      this.falhaAoConsultarRegra() ? regraDaFalha(this.store.emConsulta()) : null,
-    ),
+    falha: this.mensagemDaFalha,
     pendente: computed(() => this.busca()?.estado === 'buscando'),
     recarregar: () => this.tentarNovamente(),
     destino: tituloDoPasso,
@@ -192,7 +203,19 @@ export class LeituraDaVersaoForaDaListagem {
       return;
     }
 
-    const confirmadaAusente = resultado.problem.status === STATUS_HTTP.NAO_ENCONTRADO;
-    this.busca.set({ estado: confirmadaAusente ? 'nao_encontrada' : 'falha', codigo, versao });
+    this.registrarFalhaDaBusca(codigo, versao, resultado.problem);
+  }
+
+  private registrarFalhaDaBusca(codigo: string, versao: string, problema: ProblemDetails): void {
+    if (problema.status === STATUS_HTTP.NAO_ENCONTRADO) {
+      this.busca.set({ estado: 'nao_encontrada', codigo, versao });
+      return;
+    }
+    this.busca.set({
+      estado: 'falha',
+      codigo,
+      versao,
+      mensagem: this.problemI18n.resolve(problema).title,
+    });
   }
 }

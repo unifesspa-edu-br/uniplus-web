@@ -6,7 +6,6 @@ import {
   type ResultadoEnvio,
   SignedUploadClient,
   baixarPeloAcesso,
-  distribuirCausas,
   enviarAoStorage,
   isApiOk,
 } from '@uniplus/shared-core/http';
@@ -30,11 +29,6 @@ const FORMATO_RECUSADO: RecusaDoEnvio = {
   ok: false,
   mensagem: 'O formato do arquivo não é aceito.',
   podeTentarDeNovo: false,
-};
-const FALHA_NO_ARMAZENAMENTO: RecusaDoEnvio = {
-  ok: false,
-  mensagem: 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.',
-  podeTentarDeNovo: true,
 };
 const ENDERECO_VENCIDO: RecusaDoEnvio = {
   ok: false,
@@ -66,39 +60,26 @@ export class EnvioDeDocumentosDaInscricao {
     );
   }
 
-  private mensagemDe(problema: ProblemDetails): string {
-    const mensagem = this.problemas.resolve(problema);
-    return mensagem.detail ?? mensagem.title;
+  private mensagemDe(problema?: ProblemDetails): string {
+    return problema ? this.problemas.resolve(problema).title : this.problemas.semResposta().title;
   }
-}
-
-const CAMPO_DA_EXIGENCIA = 'exigenciaId';
-
-/**
- * A causa que aponta a exigência é do documento e vem primeiro; as demais (outro campo, caminho
- * indexado ou sem campo) seguem juntas no mesmo alerta, na ordem recebida. Sem causa alguma, ou fora
- * da recusa da API (400 a 499), vale a mensagem geral do problema.
- */
-function mensagemDasRecusas(problema: ProblemDetails): string | null {
-  if (problema.status < 400 || problema.status >= 500) return null;
-  const { porCampo, gerais } = distribuirCausas(problema.errors, (campo) =>
-    campo === CAMPO_DA_EXIGENCIA ? CAMPO_DA_EXIGENCIA : null,
-  );
-  const causas = [...(porCampo.get(CAMPO_DA_EXIGENCIA) ?? []), ...gerais];
-  return causas.length === 0 ? null : causas.map((causa) => causa.message).join(' ');
 }
 
 /**
  * Repetir só adianta quando a recusa do armazenamento não é do arquivo: o armazenamento que recusa o
  * conteúdo (400, 413) recusará de novo; falha de rede e de servidor passam. Nulo quando os bytes chegaram.
  */
-function recusaDoArmazenamento(armazenado: ResultadoEnvio): DesfechoDoEnvio | null {
+function recusaDoArmazenamento(
+  armazenado: ResultadoEnvio,
+  mensagem: string,
+): DesfechoDoEnvio | null {
+  const falha = { ok: false as const, mensagem, podeTentarDeNovo: true };
   // Sem o ETag a API não tem como fixar a versão do objeto que o verificador confere.
-  if (armazenado.ok) return armazenado.etag === null ? FALHA_NO_ARMAZENAMENTO : null;
+  if (armazenado.ok) return armazenado.etag === null ? falha : null;
   if (armazenado.expirada) return ENDERECO_VENCIDO;
   const semRespostaOuDoServidor =
     armazenado.status === SEM_RESPOSTA || armazenado.status >= STATUS_DE_SERVIDOR;
-  return { ...FALHA_NO_ARMAZENAMENTO, podeTentarDeNovo: semRespostaOuDoServidor };
+  return { ...falha, podeTentarDeNovo: semRespostaOuDoServidor };
 }
 
 class EnvioNoProcesso implements EnvioDeDocumentos {
@@ -116,7 +97,7 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
     private readonly processoId: string,
     private readonly api: InscricoesApi,
     private readonly upload: SignedUploadClient,
-    private readonly explicar: (problema: ProblemDetails) => string,
+    private readonly explicar: (problema?: ProblemDetails) => string,
   ) {
     this.comandos = new ComandosDoEnvio(processoId, api);
   }
@@ -178,7 +159,7 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
       aoAndar('enviando', progresso),
     );
     tentativa.registrarArmazenamento(armazenado);
-    return recusaDoArmazenamento(armazenado);
+    return recusaDoArmazenamento(armazenado, this.explicar());
   }
 
   /**
@@ -209,7 +190,9 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
   ): Promise<DesfechoDoEnvio> {
     const arquivoId = tentativa.arquivoId;
     const pedido = tentativa.pedidoDeConfirmacao();
-    if (arquivoId === null || pedido === null) return FALHA_NO_ARMAZENAMENTO;
+    if (arquivoId === null || pedido === null) {
+      return { ok: false, mensagem: this.explicar(), podeTentarDeNovo: true };
+    }
     aoAndar('confirmando', 100);
     const { resultado, inconclusiva } = await this.comandos.confirmar(arquivoId, tentativa, pedido);
     if (!isApiOk(resultado)) return this.recusa(resultado.problem, inconclusiva);
@@ -273,7 +256,7 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
     if (inconclusiva) this.revisaoAvancou();
     return {
       ok: false,
-      mensagem: mensagemDasRecusas(problema) ?? this.explicar(problema),
+      mensagem: this.explicar(problema),
       podeTentarDeNovo: inconclusiva || problema.code === INSCRICAO_ALTERADA,
     };
   }

@@ -251,7 +251,7 @@ export class ModeloDaExigenciaComponent {
     this.falhar(
       expirada
         ? 'O endereço de envio não é mais válido. Tente novamente para obter um novo.'
-        : 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.',
+        : this.problemI18n.semResposta().title,
       true,
     );
   }
@@ -358,15 +358,8 @@ export class ModeloDaExigenciaComponent {
     }
   }
 
-  /**
-   * A recusa do servidor como o operador a lê: os erros de campo, quando há, e senão a explicação
-   * da recusa — é ali que vêm o formato que não é texto, a macro e o tamanho.
-   */
   private mensagemDaRecusa(problema: ProblemDetails): string {
-    const erros = problema.errors ?? [];
-    if (erros.length > 0) return [...new Set(erros.map((erro) => erro.message))].join(' ');
-    const { title, detail } = this.problemI18n.resolve(problema);
-    return detail ?? title;
+    return this.problemI18n.resolve(problema).title;
   }
 
   /** Funil de toda escrita do envio, com a guarda do processo e da tela. */

@@ -98,14 +98,15 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: releitura do pro
       const releitura = m.componente.relerProcesso();
       m.controller
         .expectOne((r) => r.url.endsWith(ROTA_DETALHE))
-        .flush(ERRO_500.corpo, ERRO_500.opcoes);
+        .flush(ERRO_500.corpo, {
+          ...ERRO_500.opcoes,
+          headers: { 'Content-Type': 'application/problem+json' },
+        });
       await releitura;
       m.fixture.detectChanges();
 
       expect(m.el.querySelector('#desemp-reler-processo')).not.toBeNull();
-      expect(edicaoDosCriterios(m).anuncio()).toBe(
-        'Não foi possível reler o processo. Tente novamente.',
-      );
+      expect(edicaoDosCriterios(m).anuncio()).toBe('Erro interno.');
     });
   });
 
@@ -148,13 +149,16 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: releitura do pro
       const releitura = m.componente.relerProcesso();
       m.controller
         .expectOne((r) => r.url.endsWith(ROTA_DETALHE))
-        .flush(ERRO_500.corpo, ERRO_500.opcoes);
+        .flush(ERRO_500.corpo, {
+          ...ERRO_500.opcoes,
+          headers: { 'Content-Type': 'application/problem+json' },
+        });
       await releitura;
       m.fixture.detectChanges();
 
       expect(m.el.querySelector('#desemp-reler-processo')).not.toBeNull();
       expect(areasDoDesempate(m).avisoDaReleitura()).toBe(
-        'Não foi possível reler o processo agora. Use "Reler o processo" para tentar de novo. O quadro de Peso por Área que a última gravação da classificação congelou no processo ainda não foi confirmado por uma releitura. Não é preciso reler antes de publicar: o sistema relê o processo ao publicar. Se essa leitura falhar e houver critério de desempate por área, a publicação para. Enquanto o processo não for relido, não é possível confirmar, no passo Desempate, um critério de desempate por área. Use "Reler o processo" para conferir agora; este aviso some quando a releitura confirmar o que foi gravado.',
+        'Erro interno. O quadro de Peso por Área que a última gravação da classificação congelou no processo ainda não foi confirmado por uma releitura. Não é preciso reler antes de publicar: o sistema relê o processo ao publicar. Se essa leitura falhar e houver critério de desempate por área, a publicação para. Enquanto o processo não for relido, não é possível confirmar, no passo Desempate, um critério de desempate por área. Use "Reler o processo" para conferir agora; este aviso some quando a releitura confirmar o que foi gravado.',
       );
     });
 
@@ -163,14 +167,17 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: releitura do pro
       const releitura = m.componente.relerProcesso();
       m.controller
         .expectOne((r) => r.url.endsWith(ROTA_DETALHE))
-        .flush(ERRO_500.corpo, ERRO_500.opcoes);
+        .flush(ERRO_500.corpo, {
+          ...ERRO_500.opcoes,
+          headers: { 'Content-Type': 'application/problem+json' },
+        });
       await releitura;
 
       m.store.classificacao.marcarDesconhecida();
       m.fixture.detectChanges();
 
       expect(areasDoDesempate(m).avisoDaReleitura()).toContain('Não se sabe o que a classificação');
-      expect(areasDoDesempate(m).avisoDaReleitura()).not.toContain('Não foi possível reler');
+      expect(areasDoDesempate(m).avisoDaReleitura()).not.toContain('Erro interno.');
     });
 
     it('se a releitura falha, a cópia continua por confirmar e a falha é anunciada', async () => {
@@ -179,7 +186,10 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: releitura do pro
       const releitura = m.componente.relerProcesso();
       m.controller
         .expectOne((r) => r.url.endsWith(ROTA_DETALHE))
-        .flush(ERRO_500.corpo, ERRO_500.opcoes);
+        .flush(ERRO_500.corpo, {
+          ...ERRO_500.opcoes,
+          headers: { 'Content-Type': 'application/problem+json' },
+        });
       await releitura;
       m.fixture.detectChanges();
 
@@ -187,9 +197,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: releitura do pro
         tipo: 'por-reler',
         motivo: 'por-confirmar',
       });
-      expect(edicaoDosCriterios(m).anuncio()).toBe(
-        'Não foi possível reler o processo. Tente novamente.',
-      );
+      expect(edicaoDosCriterios(m).anuncio()).toBe('Erro interno.');
     });
   });
 });

@@ -144,7 +144,7 @@ leituraDoProcesso.visivel()) {
            novo — durante uma janela em que um novo clique só seria
            descartado em silêncio por `nextOrPublish()`. -->
       @if (regraIndisponivel()) {
-      <p role="alert">Não foi possível carregar as opções da regra. Tente de novo.</p>
+      <p role="alert">{{ vocabulariosDaRegra.mensagem() }}</p>
       <button
         type="button"
         class="btn btn--secondary"

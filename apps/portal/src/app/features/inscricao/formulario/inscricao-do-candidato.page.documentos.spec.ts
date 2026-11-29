@@ -355,9 +355,7 @@ describe('InscricaoDoCandidatoPage', () => {
     await escolherUmPdf(cenario.fixture);
 
     const { alerta, campo } = alertaECampoDoDocumento(secao);
-    expect(alerta?.textContent).toContain(
-      `${CAUSA_DA_EXIGENCIA.message} ${CAUSA_DO_TAMANHO.message}`,
-    );
+    expect(alerta?.textContent).toContain('Dados inválidos');
     expect(campo?.getAttribute('aria-invalid')).toBe('true');
     expect(campo?.getAttribute('aria-describedby')?.split(' ')).toContain(alerta?.id);
   });

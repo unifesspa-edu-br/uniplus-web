@@ -148,7 +148,7 @@ describe('TiposBancaPage: vocabulários do formulário', () => {
 
     const campo = raiz().querySelector('#cfg-papel')?.closest('label') as HTMLElement;
     expect(campo.querySelector('[role="alert"]')?.textContent).toContain(
-      'Não foi possível carregar os papéis de banca.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(campo.querySelector('button')?.textContent).toContain('Tentar novamente');
     expect((raiz().querySelector('#cfg-papel') as HTMLSelectElement).value).toContain(

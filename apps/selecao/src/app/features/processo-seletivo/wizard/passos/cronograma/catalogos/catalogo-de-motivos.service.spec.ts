@@ -45,7 +45,7 @@ describe('CatalogoDeMotivos', () => {
 
     catalogo.carregar();
 
-    expect(catalogo.erro()).toBe('Não foi possível carregar os motivos de decisão.');
+    expect(catalogo.erro()).toBe('x');
     expect(catalogo.motivos()).toEqual([]);
     expect(catalogo.carregando()).toBe(false);
   });

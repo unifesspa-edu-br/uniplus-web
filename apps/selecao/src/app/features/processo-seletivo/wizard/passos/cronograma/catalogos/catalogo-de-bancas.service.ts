@@ -1,9 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { TipoBancaDto, TiposBancaApi } from '@uniplus/shared-data/configuracao';
 
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /** Os tipos de banca do cadastro de Configuração, carregados por cursor até o fim. */
 @Injectable()
@@ -18,10 +17,8 @@ export class CatalogoDeBancas {
   );
 
   private readonly leitura = new LeituraDeCatalogo({
-    buscar: () =>
-      coletarPaginas((cursor) => this.bancasApi.listar({ cursor })).pipe(map(dadosOuNulo)),
+    buscar: () => coletarPaginas((cursor) => this.bancasApi.listar({ cursor })),
     aplicar: (dados) => this.bancas.set(dados),
-    mensagemDeErro: 'Não foi possível carregar as bancas.',
   });
 
   readonly carregando = this.leitura.carregando;

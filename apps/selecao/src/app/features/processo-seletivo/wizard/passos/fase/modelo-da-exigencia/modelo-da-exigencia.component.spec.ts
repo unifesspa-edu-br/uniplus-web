@@ -225,9 +225,7 @@ describe('ModeloDaExigenciaComponent', () => {
     await tick();
 
     expect(emitidos).toEqual([]);
-    expect(componente.envio()?.erro).toBe(
-      'O modelo não pode conter macro: ele é distribuído ao candidato.',
-    );
+    expect(componente.envio()?.erro).toBe('O modelo não pode conter macro');
     expect(componente.envio()?.retomavel).toBe(false);
   });
 

@@ -29,7 +29,7 @@ describe('PagamentoPassoComponent', () => {
     controller.expectOne(ROTA_FUNDAMENTOS).flush(falha.body, falha.opts);
 
     expect(componente.fundamentosCarregando()).toBe(false);
-    expect(componente.fundamentosErro()).not.toBeNull();
+    expect(componente.fundamentosErro()).toBe('Indisponível');
   });
 
   /** Ausência de declaração não é "não cobra" — a publicação recusa quem não declarou. */

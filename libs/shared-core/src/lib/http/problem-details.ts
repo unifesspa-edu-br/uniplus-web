@@ -37,6 +37,7 @@ export interface ProblemValidationError {
   readonly field?: string;
   readonly code: string;
   readonly message: string;
+  readonly posicaoNoArquivo?: { readonly linha: number; readonly coluna?: number };
   /**
    * O identificador estável de cada item de lista que o campo atravessa, na ordem do caminho.
    * Ausente quando a causa não aponta item com identificador.
@@ -73,8 +74,3 @@ export type ClientProblemCode = (typeof CLIENT_PROBLEM_CODES)[keyof typeof CLIEN
 
 /** Catálogo de permissões em atualização: a chamada vale tentar de novo em instantes. */
 export const CODIGO_CATALOGO_DESATUALIZADO = 'uniplus.autorizacao.catalogo.desatualizado';
-
-export const MENSAGEM_CATALOGO_DESATUALIZADO = {
-  title: 'O sistema está sendo atualizado. Tente novamente em instantes.',
-  detail: undefined,
-} as const;

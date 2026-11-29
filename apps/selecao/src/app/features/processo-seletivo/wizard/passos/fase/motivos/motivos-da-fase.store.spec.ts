@@ -132,9 +132,23 @@ describe('MotivosDaFaseStore: leitura', () => {
     await esperar();
 
     expect(montagem.store.falhaDeLeitura()).toBe(
-      'Não foi possível carregar os motivos desta fase.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(montagem.store.escolhidos()).toHaveLength(1);
+  });
+
+  it('mostra o título da API quando a releitura é recusada', async () => {
+    montagem = montarOStoreDosMotivos();
+    await carregarComOServidor(montagem, CADASTRO, [SEM_RESULTADO_ESCOLHIDO]);
+    void montagem.store.reler();
+    const corpo = { ...corpoDoProblema(500, 'falha'), title: 'Falha informada pela API' };
+    montagem.controller.expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO).flush(corpo, {
+      status: 500,
+      statusText: 'Erro',
+      headers: PROBLEMA_JSON,
+    });
+    await esperar();
+    expect(montagem.store.falhaDeLeitura()).toBe('Falha informada pela API');
   });
 
   it('bloqueia a escolha enquanto a lista lida não for confirmada pela releitura', async () => {

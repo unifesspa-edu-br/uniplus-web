@@ -21,7 +21,7 @@ export function lerVocabularioDoFato<K extends keyof VocabulariosDeConfiguracao>
   const api = inject(VocabulariosDeConfiguracaoApi);
   const vocabulario = criarVocabulario(
     () => api.listar(nome),
-    `Não foi possível carregar ${assunto}.`,
+    `Nenhuma opção disponível para ${assunto}.`,
   );
   const leitura = acompanharVocabulario(vocabulario, assunto, id);
   vocabulario.carregar();

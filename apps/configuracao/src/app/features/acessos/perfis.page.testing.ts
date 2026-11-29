@@ -18,7 +18,6 @@ import {
   digitar,
   escolherArquivoNoCampo,
 } from '../../shared/interacao-com-a-tela/interacao-com-a-tela.testing';
-import { provideMensagensDeAcesso } from './mensagens-de-acesso';
 import { PerfisPage } from './perfis.page';
 import { CLASSIFICACAO_DE_PROTECAO, TIPO_DE_GOVERNANCA, ok } from './testes';
 import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
@@ -208,12 +207,7 @@ export function configurar(perfis: unknown, concedidas?: readonly string[]): voi
   leituras.perfis.mockReturnValue(of(perfis));
   concedidasAgora.set(concedidas);
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      provideMensagensDeAcesso(),
-      ...provedoresDeHttp(),
-      ...provedoresDeDuplas(),
-    ],
+    providers: [provideRouter([]), ...provedoresDeHttp(), ...provedoresDeDuplas()],
   });
 }
 

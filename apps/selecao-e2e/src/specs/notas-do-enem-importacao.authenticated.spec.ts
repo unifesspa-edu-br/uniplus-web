@@ -125,16 +125,29 @@ test.describe('Notas do ENEM do processo', () => {
     await expect(page.getByText('Este arquivo já é o do lote vigente. Nada mudou.')).toBeVisible();
   });
 
-  test('arquivo fora do leiaute: nenhuma nota gravada e orientação de conferir o leiaute', async ({
-    page,
-  }) => {
+  test('arquivo fora do leiaute: nenhuma nota gravada e posição da recusa', async ({ page }) => {
     await simularApi(page, {
-      importar: problema(
-        422,
-        'arquivo_fora_do_leiaute',
-        'Arquivo fora do leiaute',
-        'Linha 1, coluna 21.',
-      ),
+      importar: {
+        ...problema(
+          422,
+          'arquivo_fora_do_leiaute',
+          'O arquivo não confere com o leiaute escolhido',
+        ),
+        body: JSON.stringify({
+          type: 'about:blank',
+          status: 422,
+          title: 'O arquivo não confere com o leiaute escolhido',
+          code: 'uniplus.selecao.notas_do_enem.arquivo_fora_do_leiaute',
+          errors: [
+            {
+              field: 'arquivo',
+              code: 'uniplus.selecao.notas_do_enem.arquivo_fora_do_leiaute',
+              message: 'Linha 1: o arquivo tem 23 campos e o leiaute escolhido espera 20.',
+              posicaoNoArquivo: { linha: 1 },
+            },
+          ],
+        }),
+      },
     });
     await abrir(page);
     await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
@@ -146,8 +159,11 @@ test.describe('Notas do ENEM do processo', () => {
     const alerta = page.getByRole('alert').filter({ hasText: 'Arquivo recusado' });
     await expect(alerta).toBeFocused();
     await expect(alerta).toContainText('nenhuma nota foi gravada');
-    await expect(alerta).toContainText('Confira se o leiaute selecionado é o do arquivo');
-    await expect(alerta).toContainText('Linha 1, coluna 21.');
+    await expect(alerta).toContainText('O arquivo não confere com o leiaute escolhido');
+    await expect(alerta).toContainText(
+      'Linha 1: o arquivo tem 23 campos e o leiaute escolhido espera 20.',
+    );
+    await expect(alerta).toContainText('Linha 1.');
     await expect(page.locator('.uni-uploader__item')).toHaveCount(1);
   });
 
@@ -176,11 +192,11 @@ test.describe('Notas do ENEM do processo', () => {
   });
 
   for (const [status, codigo, trecho] of [
-    [413, 'arquivo_grande_demais', 'passa de 10 MB'],
-    [415, 'tipo_de_arquivo_nao_aceito', 'não é de texto'],
+    [413, 'arquivo_grande_demais', 'O arquivo passa do tamanho aceito'],
+    [415, 'tipo_de_arquivo_nao_aceito', 'O tipo do arquivo não é aceito'],
   ] as const) {
     test(`a recusa ${status} da API chega com a explicação`, async ({ page }) => {
-      await simularApi(page, { importar: problema(status, codigo, 'Recusa') });
+      await simularApi(page, { importar: problema(status, codigo, trecho) });
       await abrir(page);
       await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
       await escolherLeiauteDeRetorno(page);

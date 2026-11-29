@@ -2,13 +2,11 @@ import { HttpParams } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   API_MAX_PAGE_SIZE,
-  lookupCompleto,
   resolverVinculo,
   CursorPagina,
   ProblemI18nService,
   cursorToString,
   useApiResource,
-  textoDaRecusaOuTitulo,
   withVendorMime,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -18,6 +16,7 @@ import {
   CampusDto,
   LocalOfertaDto,
 } from '@uniplus/shared-data/configuracao';
+import { lookupComMensagem } from '../../shared/lookup-com-mensagem';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 
 const PAGE_SIZE = 50;
@@ -28,7 +27,7 @@ export class LocaisOfertaStore {
   private readonly campiApi = inject(CampiApi);
   private readonly destroyRef = inject(DestroyRef);
   private campiIniciado = false;
-  readonly campi = lookupCompleto(
+  readonly campi = lookupComMensagem(
     (cursor) => this.campiApi.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     this.destroyRef,
   );
@@ -91,9 +90,9 @@ export class LocaisOfertaStore {
     }
     const problem = this.lista.problem();
     if (problem) {
-      return textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title);
+      return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar locais de oferta.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

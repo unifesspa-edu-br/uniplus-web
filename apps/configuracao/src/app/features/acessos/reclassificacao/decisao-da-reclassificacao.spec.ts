@@ -272,7 +272,13 @@ describe('decisão da reclassificação', () => {
 
   it('documento não lido mostra a orientação junto à ação e leva o foco à leitura das versões', async () => {
     api.decidir.mockReturnValue(
-      of(recusa('uniplus.autorizacao.reclassificacao.documento_nao_lido', 422)),
+      of(
+        recusa(
+          'uniplus.autorizacao.reclassificacao.documento_nao_lido',
+          422,
+          'O documento instituidor ainda não foi lido.',
+        ),
+      ),
     );
     const pagina = await abrirReclassificacao();
     await marcarBetina(pagina);
@@ -318,7 +324,9 @@ describe('decisão da reclassificação', () => {
     ['sem_permissao_na_etapa', 'Falta a permissão da etapa para esta decisão.'],
     ['decisor_e_beneficiario', 'Ninguém decide a própria concessão.'],
   ])('a recusa %s tem o texto da reclassificação junto à ação', async (codigo, texto) => {
-    api.decidir.mockReturnValue(of(recusa(`uniplus.autorizacao.reclassificacao.${codigo}`, 422)));
+    api.decidir.mockReturnValue(
+      of(recusa(`uniplus.autorizacao.reclassificacao.${codigo}`, 422, texto)),
+    );
     const pagina = await abrirReclassificacao();
     await marcarBetina(pagina);
 
@@ -331,7 +339,7 @@ describe('decisão da reclassificação', () => {
   /** Libera a concessão de Betina Teste com a API respondendo o catálogo desatualizado. */
   const liberarComCatalogoDesatualizado = async (): Promise<PaginaDaReclassificacao> => {
     const codigo = 'uniplus.autorizacao.catalogo.desatualizado';
-    api.decidir.mockReturnValue(of(recusaPeloInterceptor(codigo, 503, 'Catalog out of date')));
+    api.decidir.mockReturnValue(of(recusaPeloInterceptor(codigo, 503, 'Sistema em atualização')));
     const pagina = await abrirReclassificacao();
     await marcarBetina(pagina);
     presente(botao(pagina.host, 'Liberar as concessões')).click();
@@ -339,12 +347,12 @@ describe('decisão da reclassificação', () => {
     return pagina;
   };
 
-  it('o catálogo desatualizado na decisão diz que o sistema está sendo atualizado', async () => {
+  it('o catálogo desatualizado mantém a mensagem da falha de servidor', async () => {
     const pagina = await liberarComCatalogoDesatualizado();
 
     const texto = alertaDaAcao(pagina.host)?.textContent ?? '';
-    expect(texto).toContain('O sistema está sendo atualizado. Tente novamente em instantes.');
-    expect(texto.split('Tente novamente').length - 1).toBe(1);
+    expect(texto).toContain('Sistema em atualização');
+    expect(texto.split('Sistema em atualização').length - 1).toBe(1);
     expect(texto).not.toContain('undefined');
     expect(presente(botao(pagina.host, 'Liberar as concessões')).disabled).toBe(false);
   });

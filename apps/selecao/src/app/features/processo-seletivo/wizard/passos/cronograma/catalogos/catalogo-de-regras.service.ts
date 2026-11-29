@@ -1,10 +1,10 @@
 import { TipoRegraCodigo } from '@uniplus/shared-data/selecao';
 import { Injectable, inject, signal } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { coletarPaginas } from '@uniplus/shared-core/http';
+import { coletarPaginas, type ApiResult } from '@uniplus/shared-core/http';
 import { RegraCatalogoDto, RegrasCatalogoApi } from '@uniplus/shared-data/selecao';
 
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 const TIPO_REGRA_CONTAGEM = TipoRegraCodigo.CONVENCAO_CONTAGEM_PRAZO;
 const TIPO_REGRA_CONSOLIDACAO = TipoRegraCodigo.REGRA_APURACAO_AVALIACAO;
@@ -32,20 +32,13 @@ export class CatalogoDeRegras {
         procedimento: this.regrasDoTipo(TIPO_REGRA_PROCEDIMENTO),
         contagem: this.regrasDoTipo(TIPO_REGRA_CONTAGEM),
         consolidacao: this.regrasDoTipo(TIPO_REGRA_CONSOLIDACAO),
-      }).pipe(
-        map(({ recurso, procedimento, contagem, consolidacao }) =>
-          recurso && procedimento && contagem && consolidacao
-            ? { recurso, procedimento, contagem, consolidacao }
-            : null,
-        ),
-      ),
+      }).pipe(map(combinarRegras)),
     aplicar: (dados) => {
       this.regrasRecurso.set(dados.recurso);
       this.regrasProcedimento.set(dados.procedimento);
       this.regrasContagem.set(dados.contagem);
       this.regrasConsolidacao.set(dados.consolidacao);
     },
-    mensagemDeErro: 'Não foi possível carregar as regras.',
   });
 
   readonly carregando = this.leitura.carregando;
@@ -61,8 +54,27 @@ export class CatalogoDeRegras {
   }
 
   private regrasDoTipo(tipo: string) {
-    return coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor })).pipe(
-      map(dadosOuNulo),
-    );
+    return coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor }));
   }
+}
+
+type ResultadoDasRegras = Record<
+  'recurso' | 'procedimento' | 'contagem' | 'consolidacao',
+  ApiResult<readonly RegraCatalogoDto[]>
+>;
+
+function combinarRegras({ recurso, procedimento, contagem, consolidacao }: ResultadoDasRegras) {
+  if (!recurso.ok) return recurso;
+  if (!procedimento.ok) return procedimento;
+  if (!contagem.ok) return contagem;
+  if (!consolidacao.ok) return consolidacao;
+  return {
+    ...recurso,
+    data: {
+      recurso: recurso.data,
+      procedimento: procedimento.data,
+      contagem: contagem.data,
+      consolidacao: consolidacao.data,
+    },
+  };
 }

@@ -1,5 +1,10 @@
 import { DestroyRef } from '@angular/core';
-import type { ApiResult, Cursor, CursorPagina } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  type ApiResult,
+  type Cursor,
+  type CursorPagina,
+} from '@uniplus/shared-core/http';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PaginaPorCursor } from '../../shared/pagina-por-cursor';
@@ -68,7 +73,7 @@ describe('PaginaPorCursor', () => {
     pagina.carregar();
 
     expect(pagina.carregando()).toBe(false);
-    expect(pagina.problema()?.title).toBe('Não foi possível carregar a lista. Tente novamente.');
+    expect(pagina.problema()?.title).toBe(new ProblemI18nService().semResposta().title);
     expect(pagina.itens()).toEqual([]);
   });
 

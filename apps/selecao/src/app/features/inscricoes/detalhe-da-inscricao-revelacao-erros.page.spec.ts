@@ -187,7 +187,9 @@ describe('DetalheDaInscricaoPage', () => {
 
       expect(dado('CPF')).toContain('***.598.363-**');
       expect(dado('CPF')).not.toContain('Dado não disponível');
-      expect(avisoDe('CPF')).toBe('Resposta inesperada do servidor');
+      expect(avisoDe('CPF')).toBe(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
       expect(dd('CPF')?.querySelector('.resposta__aviso .alert--danger')).not.toBeNull();
       expect(host().querySelector('button[aria-label="Revelar CPF"]')).not.toBeNull();
     });
@@ -233,7 +235,9 @@ describe('DetalheDaInscricaoPage', () => {
           .expectOne(revelacao('CPF'))
           .flush({ title: 'Erro', status: 500 }, { status: 500, statusText: 'Server Error' });
         await propagar();
-        expect(avisoDe('CPF')).toBe('Resposta inesperada do servidor');
+        expect(avisoDe('CPF')).toBe(
+          'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+        );
       }
     });
 

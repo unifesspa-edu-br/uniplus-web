@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { carregarVocabulario } from '../../shared/vocabulario-de-configuracao';
 import {
@@ -25,9 +25,7 @@ export class TermoConsentimentoFormularioComponent {
   protected readonly formasAceite = carregarVocabulario('formas-aceite');
   protected readonly leituraDasFormas = acompanharLeitura({
     assunto: 'formas de aceite',
-    falha: computed(() =>
-      this.formasAceite.falhou() ? 'Não foi possível carregar as opções.' : null,
-    ),
+    falha: this.formasAceite.erro,
     pendente: this.formasAceite.carregando,
     recarregar: () => this.formasAceite.recarregar(),
     destino: () => document.getElementById('termo-novo-formaAceite'),

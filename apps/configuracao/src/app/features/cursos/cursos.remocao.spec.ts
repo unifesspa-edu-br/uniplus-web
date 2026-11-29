@@ -92,6 +92,7 @@ describe('CursosPage — remoção, foco e leituras', () => {
 
       expect(p.edicao.confirmando()).toBe(false);
       expect(p.ofertas.aberto()).toBe(true);
+      expect(p.edicao.anuncioDaPagina()).toBe(BLOQUEIO);
       expect(drawerDeOfertas().textContent).toContain(BLOQUEIO);
       expect(drawerDeOfertas().textContent).toContain('Remova as ofertas abaixo');
       expect(p.erros).not.toHaveBeenCalled();

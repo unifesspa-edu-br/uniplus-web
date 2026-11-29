@@ -24,7 +24,6 @@ import {
   escolherNaLista,
   listaPorRotulo,
 } from '../../../shared/interacao-com-a-tela/interacao-com-a-tela.testing';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok, recusa } from '../testes';
 import { DocumentoDaVersaoService } from './documento-da-versao.service';
 import { PerfilDetalhePage } from './perfil-detalhe.page';
@@ -103,12 +102,7 @@ function provedoresDeDuplas(concedidas?: readonly string[]): Provider[] {
 function configurarOTestBed(resposta: unknown, concedidas?: readonly string[]): void {
   leitura.mockReturnValue(of(resposta));
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      provideMensagensDeAcesso(),
-      ...provedoresDeHttp(),
-      ...provedoresDeDuplas(concedidas),
-    ],
+    providers: [provideRouter([]), ...provedoresDeHttp(), ...provedoresDeDuplas(concedidas)],
   });
 }
 

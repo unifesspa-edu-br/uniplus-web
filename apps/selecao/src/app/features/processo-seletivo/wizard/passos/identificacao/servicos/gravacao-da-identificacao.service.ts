@@ -193,9 +193,7 @@ export class GravacaoDaIdentificacao {
 
   private resumoDaFalhaDaCriacao(): readonly string[] {
     const erros = this.errosDaCriacao();
-    return erros.length > 0
-      ? erros
-      : ['Não foi possível criar o cadastro inicial. Tente novamente.'];
+    return erros.length > 0 ? erros : [this.problemI18n.semResposta().title];
   }
 
   /**

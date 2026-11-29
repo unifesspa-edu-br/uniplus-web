@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, type Observable } from 'rxjs';
-import { coletarPaginas, isApiOk, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  coletarPaginas,
+  isApiOk,
+  ProblemI18nService,
+  type ApiResult,
+} from '@uniplus/shared-core/http';
 import {
   CondicaoAtendimentoDto,
   CondicoesAtendimentoApi,
@@ -46,6 +51,7 @@ export class CatalogosDeAtendimento {
   private readonly recursosApi = inject(RecursoAcessibilidadeApi);
   private readonly tiposApi = inject(TipoDeficienciaApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly problemI18n = inject(ProblemI18nService);
 
   readonly condicoes = signal<readonly CondicaoAtendimentoDto[]>([]);
   readonly recursos = signal<readonly RecursoAcessibilidadeDto[]>([]);
@@ -82,7 +88,7 @@ export class CatalogosDeAtendimento {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultados) => this.receber(resultados),
-        error: () => this.anunciarErro(),
+        error: (erro: unknown) => this.anunciarErro(erro),
       });
   }
 
@@ -101,7 +107,7 @@ export class CatalogosDeAtendimento {
   private receber(resultados: ResultadosDosCatalogos): void {
     const { condicoes, recursos, tiposDeficiencia } = resultados;
     if (!isApiOk(condicoes) || !isApiOk(recursos) || !isApiOk(tiposDeficiencia)) {
-      this.anunciarErro();
+      this.anunciarErro([condicoes, recursos, tiposDeficiencia].find((item) => !item.ok));
       return;
     }
 
@@ -111,11 +117,9 @@ export class CatalogosDeAtendimento {
     this.carregando.set(false);
   }
 
-  private anunciarErro(): void {
+  private anunciarErro(erro: unknown): void {
     this.buscaIniciada = false;
-    this.erro.set(
-      'Não foi possível carregar os cadastros de condições, recursos e tipos de deficiência.',
-    );
+    this.erro.set(this.problemI18n.mensagemDaFalha(erro));
     this.carregando.set(false);
   }
 }

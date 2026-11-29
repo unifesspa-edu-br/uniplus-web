@@ -13,7 +13,7 @@ function i18nCom(title: string, detail?: string): ProblemI18nService {
 function problemaCom(...mensagens: readonly string[]): ProblemDetails {
   return {
     type: 'about:blank',
-    title: 'x',
+    title: 'Não foi possível gravar o formulário.',
     status: 422,
     code: 'uniplus.erro',
     traceId: '',
@@ -22,21 +22,21 @@ function problemaCom(...mensagens: readonly string[]): ProblemDetails {
 }
 
 describe('textoDaRecusa', () => {
-  it('mostra uma só vez a causa única que a API repete no detalhe', () => {
+  it('mostra o título quando a causa se repete no detalhe', () => {
     const texto = textoDaRecusa(
       problemaCom(CAUSA),
       i18nCom('O modelo não pôde ser aplicado.', CAUSA),
     );
 
-    expect(texto).toBe(`O modelo não pôde ser aplicado. ${CAUSA}`);
+    expect(texto).toBe('O modelo não pôde ser aplicado.');
   });
 
-  it('mostra cada causa diferente uma vez, e o detalhe não repete a primeira delas', () => {
+  it('mostra o título quando há causas diferentes e detalhe', () => {
     const outra = 'Outra causa, diferente da primeira.';
 
     const texto = textoDaRecusa(problemaCom(CAUSA, outra), i18nCom('Recusado.', CAUSA));
 
-    expect(texto).toBe(`Recusado. ${CAUSA} ${outra}`);
+    expect(texto).toBe('Recusado.');
   });
 
   it('mostra uma vez só o título igual ao detalhe', () => {
@@ -48,11 +48,11 @@ describe('textoDaRecusa', () => {
     expect(texto).toBe('Recusado pelo servidor.');
   });
 
-  it('sem lista de erros, junta o título e o detalhe', () => {
+  it('sem lista de erros, mostra o título sem o detalhe', () => {
     const problema = { ...problemaCom(), errors: undefined } as ProblemDetails;
 
     expect(textoDaRecusa(problema, i18nCom('Recusado.', 'Explicação do servidor.'))).toBe(
-      'Recusado. Explicação do servidor.',
+      'Recusado.',
     );
   });
 

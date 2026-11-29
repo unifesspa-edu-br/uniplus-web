@@ -133,12 +133,7 @@ export class GravacaoDasVagas {
     const detalhe = await firstValueFrom(this.api.obter(processoId));
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!isApiOk(detalhe)) {
-      return recusaDoServidor(detalhe.problem, [
-        distribuirCausas(detalhe.problem.errors, () => null)
-          .gerais.map((c) => c.message)
-          .join(' ') ||
-          'Não foi possível reler o processo antes de gravar as vagas. Tente novamente.',
-      ]);
+      return recusaDoServidor(detalhe.problem, [this.problemI18n.resolve(detalhe.problem).title]);
     }
     this.store.registrarVagasGravadas(detalhe.data);
     return null;
@@ -257,10 +252,7 @@ export class GravacaoDasVagas {
   private falhaAoRelerModalidades(problema: ProblemDetails): ValidacaoDoPasso {
     this.store.vagasGravadasDefasadas.set(true);
     return this.derivaAModalidade()
-      ? this.gravadaMas(
-          'Não foi possível reler o processo para pôr no formulário de inscrição as perguntas que as modalidades fazem. Grave as vagas de novo.',
-          referenciaDaRecusa(problema),
-        )
+      ? this.gravadaMas(this.problemI18n.resolve(problema).title, referenciaDaRecusa(problema))
       : { valid: true };
   }
 

@@ -63,7 +63,9 @@ describe('suspender o perfil', () => {
   });
 
   it('mostra no diálogo a recusa de perfil já suspenso', async () => {
-    api.suspender.mockReturnValue(of(recusa('uniplus.autorizacao.perfil.ja_suspenso')));
+    api.suspender.mockReturnValue(
+      of(recusa('uniplus.autorizacao.perfil.ja_suspenso', 422, 'O perfil já está suspenso.')),
+    );
     const { fixture, host } = await abrirPerfil();
 
     await suspender(fixture, host, 'Incidente de segurança.');

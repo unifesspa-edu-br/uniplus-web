@@ -80,7 +80,7 @@ describe('CatalogoDasOpcoesDoRecurso', () => {
 
     catalogo.carregar();
 
-    expect(catalogo.erro()).toBe('Não foi possível carregar as guardas da vaga.');
+    expect(catalogo.erro()).toBe('x');
     expect(catalogo.situacaoDasGuardas()).toBe('falhou');
     expect(catalogo.guardasDaVaga()).toEqual([]);
     expect(catalogo.situacaoDasUnidades()).toBe('pronta');

@@ -20,8 +20,6 @@ import { UnidadeSuperiorCampoComponent } from './unidade-superior-campo.componen
 import { UnidadesListaComponent } from './unidades-lista.component';
 import { UnidadesStore } from './unidades.store';
 
-const MENSAGEM_DA_SUPERIOR = 'Não foi possível carregar as unidades para seleção.';
-
 /** Estrutura organizacional: compõe a árvore, o detalhe, o formulário e a confirmação de remoção. */
 @Component({
   selector: 'cfg-unidades-page',
@@ -69,7 +67,7 @@ export class UnidadesPage {
 
   protected readonly leituraDaSuperior = acompanharLeitura({
     assunto: 'unidades superiores',
-    falha: computed(() => (this.superior.comErro() ? MENSAGEM_DA_SUPERIOR : null)),
+    falha: this.superior.mensagemDaFalha,
     pendente: this.superior.carregando,
     recarregar: () => this.superior.recarregar(),
     destino: () => this.raiz.querySelector<HTMLElement>('#cfg-unidade-superior'),

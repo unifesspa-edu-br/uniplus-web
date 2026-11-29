@@ -131,7 +131,11 @@ describe('VagasPassoComponent — recusas da cascata de remanejamento', () => {
     const resultado = await comReleitura(controller, componente.persistir());
 
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.some((m) => m.includes('a consulta falhou'))).toBe(true);
+    expect(
+      resultado.messages?.some((m) =>
+        m.includes('O servidor não está respondendo no momento. Tente de novo em alguns minutos.'),
+      ),
+    ).toBe(true);
     expect(resultado.messages?.some((m) => m.includes('não foi encontrada no catálogo'))).toBe(
       false,
     );

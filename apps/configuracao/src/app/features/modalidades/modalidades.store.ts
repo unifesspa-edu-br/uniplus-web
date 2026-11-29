@@ -20,8 +20,6 @@ import {
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 import { recusaDe } from '../../shared/recusa-da-leitura';
 
-const MENSAGEM_DOS_FATOS =
-  'A coluna “Quem concorre” mostra “Quem atende às condições da regra” até os fatos serem lidos de novo.';
 const PAGE_SIZE = 50;
 
 @Injectable()
@@ -59,7 +57,12 @@ export class ModalidadesStore {
   /** A falha dos fatos que uma nova tentativa pode resolver; a coluna "Quem concorre" depende deles. */
   readonly falhaDosFatos = computed(() => {
     if (this.recusaDosFatos() !== null) return null;
-    return this.catalogo.problem() || this.catalogo.error() ? MENSAGEM_DOS_FATOS : null;
+    const problem = this.catalogo.problem();
+    return problem
+      ? this.problemI18n.resolve(problem).title
+      : this.catalogo.error()
+        ? this.problemI18n.semResposta().title
+        : null;
   });
   readonly modalidades = this.navegacao.itens;
   private readonly recuperandoDeCursorObsoleto = recuperarDeCursorObsoleto({
@@ -79,7 +82,7 @@ export class ModalidadesStore {
     return problem
       ? this.problemI18n.resolve(problem).title
       : this.lista.error()
-        ? 'Erro inesperado ao carregar modalidades.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
 

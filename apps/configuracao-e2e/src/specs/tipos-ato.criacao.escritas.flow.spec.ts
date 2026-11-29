@@ -52,7 +52,7 @@ test.describe('Tipo de ato — escritas', () => {
     await expect(formulario.getByText('Nome fora do padrão.')).toBeVisible();
   });
 
-  test('a sobreposição de vigência orienta no alerta, sem marcar campo, e deixa o envio disponível', async ({
+  test('a sobreposição de vigência marca o campo e permite reenviar após correção', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(
@@ -64,11 +64,17 @@ test.describe('Tipo de ato — escritas', () => {
     const enviar = salvarTipo(formulario);
     await enviar.click();
     liberar();
-    await expect(formulario.locator('.alert__msg')).toContainText(
-      'Encerre a anterior ou escolha outro início',
+    await expect(
+      formulario.getByText(
+        'Já existe uma versão viva do tipo de ato vigente em parte do período informado.',
+      ),
+    ).toBeVisible();
+    await expect(formulario.locator('input[formcontrolname="vigenciaInicio"]')).toHaveAttribute(
+      'aria-invalid',
+      'true',
     );
-    await expect(formulario.locator('.field.is-error')).toHaveCount(0);
     await expect(enviar).not.toHaveAttribute('aria-disabled', 'true');
+    await formulario.locator('input[formcontrolname="vigenciaInicio"]').fill('2027-01-01');
     await enviar.click();
     await expect(formulario).toBeHidden();
     expect(envios).toEqual(['POST', 'POST']);

@@ -108,8 +108,12 @@ describe('CascataRemanejamentoComponent — busca da versão da regra', () => {
     controller
       .expectOne(`${BASE}/api/selecao/regras-catalogo/REMANEJ-CASCATA-LEI-12711/versoes/v0`)
       .flush(
-        { type: 'about:blank', title: 'Erro interno.', status: 503, traceId: 't' },
-        { status: 503, statusText: 'Service Unavailable' },
+        { type: 'about:blank', title: 'Erro interno.', status: 503, code: 'erro', traceId: 't' },
+        {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
       );
     detectar();
 
@@ -117,7 +121,7 @@ describe('CascataRemanejamentoComponent — busca da versão da regra', () => {
     expect(componente.regraNaoEncontrada()).toBe(false);
     expect(componente.esquemaNaoReconhecido()).toBe(false);
     expect(componente.matriz()).toBeNull();
-    expect(elemento.textContent).toContain('a consulta falhou, não a regra');
+    expect(elemento.textContent).toContain('Erro interno.');
 
     componente.leituraDaRegra.tentar();
     detectar();

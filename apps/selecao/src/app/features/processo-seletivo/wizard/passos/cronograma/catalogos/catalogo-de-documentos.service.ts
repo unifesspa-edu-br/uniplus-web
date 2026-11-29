@@ -10,7 +10,7 @@ import {
 
 import type { DocumentoGrupo } from '../../../processo-seletivo.models';
 import { documentosPorCategoria } from '../documentos-por-categoria';
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
  * Os tipos de documento e as categorias que os agrupam, cadastro de Configuração. A categoria é a
@@ -62,18 +62,18 @@ export class CatalogoDeDocumentos {
         tiposDocumento: coletarPaginas((cursor) => this.tiposDocumentoApi.listar({ cursor })),
       }).pipe(
         map(({ categorias, tiposDocumento }) => {
-          const categoriasLidas = dadosOuNulo(categorias);
-          const tiposLidos = dadosOuNulo(tiposDocumento);
-          return categoriasLidas && tiposLidos
-            ? { categorias: categoriasLidas, tiposDocumento: tiposLidos }
-            : null;
+          if (!categorias.ok) return categorias;
+          if (!tiposDocumento.ok) return tiposDocumento;
+          return {
+            ...categorias,
+            data: { categorias: categorias.data, tiposDocumento: tiposDocumento.data },
+          };
         }),
       ),
     aplicar: (dados) => {
       this.categorias.set(dados.categorias);
       this.tiposDocumento.set(dados.tiposDocumento);
     },
-    mensagemDeErro: 'Não foi possível carregar os tipos de documento.',
   });
 
   readonly carregando = this.leitura.carregando;

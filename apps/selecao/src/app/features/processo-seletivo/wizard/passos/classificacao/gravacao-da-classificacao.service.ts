@@ -297,8 +297,8 @@ export class GravacaoDaClassificacao {
   /** Sem resposta conclusiva o servidor pode ter aceitado a lista: o que ele tem fica desconhecido. */
   private edicoesRecusadas(problema: ProblemDetails, inconclusiva: boolean): ValidacaoDoPasso {
     if (inconclusiva) this.store.classificacao.edicoesGravadas.set(null);
-    const { title, detail } = this.problemI18n.resolve(problema);
-    const recusa = detail ?? title;
+    const titulo = this.problemI18n.resolve(problema).title;
+    const recusa = problema.status >= 500 ? (problema.detail ?? titulo) : titulo;
     this.store.classificacao.recusaDasEdicoesDoEnem.set(recusa);
     return recusaDoServidor(problema, [recusaNoPassoDaFormula('Edições do ENEM', recusa)]);
   }

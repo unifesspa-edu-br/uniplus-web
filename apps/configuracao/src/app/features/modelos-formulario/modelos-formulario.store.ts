@@ -23,9 +23,6 @@ import {
 } from '@uniplus/shared-data/configuracao';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 
-const SEM_OS_TIPOS =
-  'Sem os tipos de processo, o filtro por tipo e o campo Tipo de processo não listam as opções.';
-
 @Injectable()
 export class ModelosFormularioStore {
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
@@ -65,9 +62,14 @@ export class ModelosFormularioStore {
 
   readonly tiposDeProcesso = computed(() => this.tipos.data() ?? []);
   /** Sem os tipos o filtro e o campo "Tipo de processo" ficam sem opções. */
-  readonly falhaDosTipos = computed(() =>
-    this.tipos.problem() !== null || this.tipos.error() !== undefined ? SEM_OS_TIPOS : null,
-  );
+  readonly falhaDosTipos = computed(() => {
+    const problem = this.tipos.problem();
+    return problem
+      ? this.problemI18n.resolve(problem).title
+      : this.tipos.error()
+        ? this.problemI18n.semResposta().title
+        : null;
+  });
   readonly carregandoOsTipos = this.tipos.isLoading;
   recarregarTipos(): boolean {
     return this.tipos.reload();
@@ -88,7 +90,7 @@ export class ModelosFormularioStore {
     const problem = this.lista.problem();
     if (problem && this.recuperandoDeCursorObsoleto()) return null;
     if (problem) return this.problemI18n.resolve(problem).title;
-    return this.lista.error() ? 'Erro inesperado ao carregar os modelos.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

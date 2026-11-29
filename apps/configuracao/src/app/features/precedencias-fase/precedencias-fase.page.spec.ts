@@ -290,10 +290,13 @@ describe('PrecedenciasFasePage', () => {
       expect(linhas()[0].textContent).toContain('INSCRICAO');
     });
 
-    it('um catálogo sem fases conta como falha', async () => {
+    it('distingue um catálogo sem fases de uma falha da consulta', async () => {
       p = await montarPagina([inscricaoHomologacao], { catalogo: [] });
 
-      expect(aviso()).not.toBeNull();
+      expect(p.fixture.nativeElement.textContent).toContain(
+        'Nenhuma fase disponível para seleção.',
+      );
+      expect(p.fixture.nativeElement.textContent).not.toContain('O servidor não está respondendo');
     });
 
     it('enquanto o catálogo carrega não há opções, e elas chegam na ordem da resposta', async () => {
@@ -314,7 +317,10 @@ describe('PrecedenciasFasePage', () => {
 
     it('a falha tem um só aviso, na página, e "Tentar novamente" recarrega e devolve o foco ao título', async () => {
       p = await montarPagina([inscricaoHomologacao], { catalogo: 'falha' });
-      expect(aviso()?.textContent).toContain('a lista e a busca mostram só os códigos');
+      expect(aviso()?.textContent).toContain('O servidor não está respondendo no momento.');
+      expect(p.fixture.nativeElement.textContent).toContain(
+        'a lista e a busca mostram só os códigos',
+      );
 
       const tentar = aviso()?.querySelector('button') as HTMLButtonElement;
       tentar.focus();

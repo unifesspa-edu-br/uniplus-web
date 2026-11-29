@@ -114,7 +114,9 @@ describe('vocabulários publicados para fatos', () => {
     pagina.atenderApoios();
     await pagina.propagar();
     const campo = pagina.elemento('#cfg-fato-componente').closest('label');
-    expect(campo?.textContent).toContain('Não foi possível carregar');
+    expect(campo?.textContent).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
     const botao = campo?.querySelector('button');
     expect(botao).not.toBeNull();
     if (botao) await pagina.acionar(botao);

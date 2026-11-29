@@ -71,13 +71,13 @@ describe('NotificationService', () => {
   });
 
   describe('errorFromProblem', () => {
-    it('extrai title/detail e a referência ao suporte do ProblemDetails', () => {
+    it('extrai o título e a referência ao suporte do ProblemDetails', () => {
       const problem = montarProblem();
       service.errorFromProblem(problem);
       const [n] = service.notifications();
       expect(n.type).toBe('error');
       expect(n.title).toBe(problem.title);
-      expect(n.detail).toBe(problem.detail);
+      expect(n.detail).toBeUndefined();
       expect(n.referencia).toEqual({
         origem: 'servidor',
         codigoDoErro: problem.code,
@@ -108,13 +108,12 @@ describe('NotificationService', () => {
       expect(service.notifications()).toHaveLength(0);
     });
 
-    it('overrides.title/detail substituem os do problem (LGPD: PII-safe)', () => {
-      service.errorFromProblem(montarProblem({ detail: 'CPF 163.287.930-14 não encontrado' }), {
-        detail: 'Documento não encontrado.',
-      });
+    it('ignora detalhes e títulos alternativos', () => {
+      const problem = montarProblem({ detail: 'Detalhe da recusa' });
+      service.errorFromProblem(problem, { title: 'Outro título' });
       const [n] = service.notifications();
-      expect(n.detail).toBe('Documento não encontrado.');
-      expect(n.detail).not.toContain('CPF');
+      expect(n.title).toBe(problem.title);
+      expect(n.detail).toBeUndefined();
     });
 
     it('overrides.persistent prevalece sobre o default por status sem referência', () => {

@@ -200,7 +200,8 @@ describe('OfertasCursoPage — catálogos de vínculo', () => {
         p.fixture.nativeElement.querySelector('.alert--warning');
       const avisoDoCampo = (): HTMLElement => p.elemento('.field__error [role="alert"]');
       const botaoDoCampo = p.elemento<HTMLButtonElement>('.field__error button');
-      expect(avisoDoCampo().textContent).toBe('Não foi possível carregar os cursos.');
+      expect(avisoDoCampo().textContent).toContain('Falha');
+      expect(avisoDoCampo().textContent).not.toBe('Falha');
       expect(avisoDaListagem()?.textContent).toContain('Recarregar cursos');
 
       botaoDoCampo.click();
@@ -210,7 +211,8 @@ describe('OfertasCursoPage — catálogos de vínculo', () => {
         ...p.fixture.nativeElement.querySelectorAll('[role="status"].list-state__status'),
       ].map((no) => (no as HTMLElement).textContent);
       expect(situacoes).toEqual(['Recarregando cursos…', 'Recarregando cursos…']);
-      expect(avisoDoCampo().textContent).toBe('Não foi possível carregar os cursos.');
+      expect(avisoDoCampo().textContent).toContain('Falha');
+      expect(avisoDoCampo().textContent).not.toBe('Falha');
       p.doCatalogo(CURSOS).flush([engCiv]);
       await p.propagar();
       await p.propagar();

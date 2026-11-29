@@ -345,7 +345,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
 
     expect(store.emConsulta()).toBe(false);
     expect(tela.querySelector('[role="alert"]')?.textContent).toContain(
-      'Não foi possível carregar',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(tela.querySelector('button')?.textContent).toContain('Tentar novamente');
   });

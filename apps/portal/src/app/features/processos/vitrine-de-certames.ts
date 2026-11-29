@@ -26,9 +26,6 @@ import { SITUACOES_EXIBIDAS, recebeInscricao } from './situacao-do-certame';
 /** Debounce da busca textual — uma request por rajada de digitação, não por tecla. */
 export const ESPERA_DA_BUSCA_MS = 300;
 
-/** A falha sem resposta da API e o problema cujo título resolvido vem vazio. */
-const FALHA_DA_LEITURA = 'Erro inesperado ao carregar os certames.';
-
 type ListaDeCertames = ApiResult<readonly CertameNaVitrineDto[]> | undefined;
 
 /**
@@ -184,11 +181,11 @@ export class VitrineDeCertames {
     }
     const problem = this.lista.problem();
     if (problem) {
-      const titulo = this.problemI18n.resolve(problem).title || FALHA_DA_LEITURA;
+      const titulo = this.problemI18n.resolve(problem).title;
       const recusaDaApi = problem.status >= 400 && problem.status < 500;
       return recusaDaApi ? textoDasCausasOuTitulo(problem, titulo) : titulo;
     }
-    return this.lista.error() ? FALHA_DA_LEITURA : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   /** Sem filtro aplicado não há o que limpar: o texto ainda no debounce não é apagado por engano. */

@@ -33,7 +33,7 @@ export interface ProcessoDoAcompanhamento {
 /** O que a apresentação mostra; só `lido` carrega o processo, os demais nunca herdam um nome. */
 export type SituacaoApresentada =
   | { readonly estado: 'lendo' }
-  | { readonly estado: 'falha' }
+  | { readonly estado: 'falha'; readonly mensagem: string }
   | { readonly estado: 'nao-encontrado' }
   | { readonly estado: 'acesso-negado' }
   | { readonly estado: 'lido'; readonly processo: ProcessoDoAcompanhamento };
@@ -122,7 +122,10 @@ export class AcompanhamentoDoProcessoComponent {
   protected readonly titulo = computed(() => this.nome() ?? TITULO_GENERICO);
 
   protected readonly leitura = acompanharLeitura({
-    falha: computed(() => (this.situacao().estado === 'falha' ? 'Tente novamente.' : null)),
+    falha: computed(() => {
+      const situacao = this.situacao();
+      return situacao.estado === 'falha' ? situacao.mensagem : null;
+    }),
     pendente: computed(() => this.situacao().estado === 'lendo'),
     recarregar: () => this.tentarNovamente.emit(),
     destino: () => this.host.nativeElement.querySelector('h1'),

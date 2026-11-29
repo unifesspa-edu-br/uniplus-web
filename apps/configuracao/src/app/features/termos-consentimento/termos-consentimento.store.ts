@@ -64,7 +64,7 @@ export class TermosConsentimentoStore {
     return problem
       ? this.problemI18n.resolve(problem).title
       : this.lista.error()
-        ? 'Erro inesperado ao carregar os termos.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
   constructor() {

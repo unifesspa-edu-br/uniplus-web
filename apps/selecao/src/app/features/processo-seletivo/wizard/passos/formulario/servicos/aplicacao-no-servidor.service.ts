@@ -128,7 +128,7 @@ export class AplicacaoNoServidor {
     formulario: FormularioDoProcessoNoRascunho,
   ): Promise<CabecalhoParaGravar | Recusa> {
     const antes = await this.leitura.ler(processoId);
-    if (!isApiOk(antes)) return recusaSemCopia(NAO_RELEU_O_PROCESSO);
+    if (!isApiOk(antes)) return recusaSemCopia(this.problemI18n.resolve(antes.problem).title);
     const fase = antes.data.cronogramaFases.find((item) => item.codigo === formulario.faseCodigo);
     if (fase === undefined) return recusaSemCopia(textoDaFaseForaDoCronograma(formulario.codigo));
     const gravado = antes.data.formularios.find((item) => item.codigo === formulario.codigo);
@@ -193,9 +193,6 @@ function cabecalhoDesejado(
         : paraGravarDoServidor(gravado).conteudo,
   };
 }
-
-const NAO_RELEU_O_PROCESSO =
-  'Não foi possível reler o processo para aplicar o modelo. Tente de novo.';
 
 const avisoDoCabecalho = (recusa: string): string =>
   `O cabeçalho do formulário não foi gravado: ${recusa} Grave o passo para declará-lo.`;

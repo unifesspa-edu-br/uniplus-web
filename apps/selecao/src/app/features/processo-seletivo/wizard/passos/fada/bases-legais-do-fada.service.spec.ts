@@ -105,7 +105,25 @@ describe('BasesLegaisDoFada', () => {
     responderTipos([]);
 
     expect(bases.carregando()).toBe(false);
-    expect(bases.erro()).toBe('Não foi possível carregar as bases legais do Fator de Atenuação.');
+    expect(bases.erro()).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+  });
+
+  it('mostra o título recebido da API em uma falha 500', () => {
+    controller
+      .expectOne((req) => req.url === ROTA_DAS_BASES)
+      .flush(
+        { ...PROBLEMA, code: 'uniplus.erro', title: 'Bases indisponíveis' },
+        {
+          status: 500,
+          statusText: 'Server Error',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    responderTipos([]);
+
+    expect(bases.erro()).toBe('Bases indisponíveis');
   });
 
   it('mostra o rótulo do tipo que veio na base do cadastro', () => {
@@ -152,7 +170,7 @@ describe('BasesLegaisDoFada', () => {
     falharTipos();
 
     expect(bases.tiposInstrumentoErro()).toBe(
-      'Não foi possível carregar como se lê o tipo de cada norma.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(bases.escolhiveis().map((base) => base.tipo)).toEqual(['']);
   });

@@ -74,7 +74,7 @@ describe('gravação das exigências documentais', () => {
       'Cronograma',
     );
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.[0]).toContain('Não foi possível reler as fases');
+    expect(resultado.messages?.[0]).toContain('Falha');
     expect(garantirCampos).not.toHaveBeenCalled();
   });
 

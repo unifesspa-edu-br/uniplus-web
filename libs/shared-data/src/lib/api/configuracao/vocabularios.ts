@@ -35,7 +35,7 @@ export function fornecerVocabularioDeTiposDeDecisao(): Provider {
     provide: VOCABULARIO_DE_TIPOS_DE_DECISAO,
     useFactory: () => {
       const api = inject(TiposDeDecisaoApi);
-      return criarVocabulario(() => api.listar(), 'Não foi possível carregar os tipos de decisão.');
+      return criarVocabulario(() => api.listar(), 'Nenhum tipo de decisão disponível.');
     },
   };
 }
@@ -46,10 +46,7 @@ export function fornecerVocabularioDePapeisDeBanca(): Provider {
     provide: VOCABULARIO_DE_PAPEIS_DE_BANCA,
     useFactory: () => {
       const api = inject(TiposBancaApi);
-      return criarVocabulario(
-        () => api.listarPapeis(),
-        'Não foi possível carregar os papéis de banca.',
-      );
+      return criarVocabulario(() => api.listarPapeis(), 'Nenhum papel de banca disponível.');
     },
   };
 }
@@ -63,10 +60,7 @@ export function fornecerVocabularioDeTiposDoDado(): Provider {
     provide: VOCABULARIO_DE_TIPOS_DO_DADO,
     useFactory: () => {
       const api = inject(VocabulariosDeConfiguracaoApi);
-      return criarVocabulario(
-        () => api.listar('tipos-do-dado'),
-        'Não foi possível carregar os tipos de dado.',
-      );
+      return criarVocabulario(() => api.listar('tipos-do-dado'), 'Nenhum tipo de dado disponível.');
     },
   };
 }
@@ -93,7 +87,7 @@ export const VOCABULARIO_DE_TIPOS_DE_RESTRICAO = new InjectionToken<Vocabularios
   'VOCABULARIO_DE_TIPOS_DE_RESTRICAO',
 );
 
-const MENSAGEM_DE_TIPOS_DE_RESTRICAO = 'Não foi possível carregar os tipos de restrição.';
+const MENSAGEM_DE_TIPOS_DE_RESTRICAO = 'Nenhum tipo de restrição disponível.';
 
 /**
  * Um valor para cada tipo de campo do contrato. A lista é exaustiva pelo tipo: um tipo de campo
@@ -145,9 +139,7 @@ function reunir(
     porTipoDeCampo: vocabularios,
     listas: computed(() => porTipoDeCampo((tipo) => vocabularios[tipo].itens())),
     carregando: computed(() => todos.some((vocabulario) => vocabulario.carregando())),
-    erro: computed(() =>
-      todos.some((vocabulario) => vocabulario.recusada()) ? MENSAGEM_DE_TIPOS_DE_RESTRICAO : null,
-    ),
+    erro: computed(() => todos.find((vocabulario) => vocabulario.recusada())?.erro() ?? null),
     carregar: carregarSoOQueFalta(todos),
   };
 }

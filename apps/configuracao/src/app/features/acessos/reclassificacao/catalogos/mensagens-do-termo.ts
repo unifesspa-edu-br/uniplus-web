@@ -1,4 +1,4 @@
-import type { MensagemDaRecusa } from '../mensagens-de-versao';
+import type { MensagemDaRecusa } from './mensagens-de-versao';
 
 /**
  * As recusas do termo de responsabilidade e da apresentação dele no pedido (UNI-REQ-0377 e

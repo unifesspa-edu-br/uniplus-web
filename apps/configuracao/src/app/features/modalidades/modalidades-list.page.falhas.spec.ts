@@ -60,7 +60,9 @@ describe('ModalidadesListPage', () => {
       pagina.pedidoDoCatalogo().flush([AC]);
       pagina.flushFatos();
       await pagina.propagate();
-      expect(store.mensagemDeErro()).toBe('Não foi possível conectar ao servidor');
+      expect(store.mensagemDeErro()).toBe(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
     });
 
     it('libera a remoção e informa quando o servidor falha sem ser conflito', async () => {

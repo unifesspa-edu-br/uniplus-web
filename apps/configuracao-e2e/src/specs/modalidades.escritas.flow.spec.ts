@@ -140,6 +140,10 @@ async function mockListaComFalhaNaPrimeira(page: Page): Promise<() => number> {
   let consultas = 0;
   await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (r) => responder(r, 200, []));
   await page.route(/\/api\/configuracao\/modalidades(\?.*)?$/, async (route) => {
+    if (new URL(route.request().url()).searchParams.get('limit') === '100') {
+      await responder(route, 200, [MODALIDADE]);
+      return;
+    }
     consultas += 1;
     if (consultas === 1) await responder(route, 500, PROBLEMA_INTERNO);
     else await responder(route, 200, [MODALIDADE]);

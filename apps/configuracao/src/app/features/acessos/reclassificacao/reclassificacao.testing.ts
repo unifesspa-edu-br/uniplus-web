@@ -19,7 +19,6 @@ import {
   type ReclassificacaoDto,
 } from '@uniplus/shared-data/autorizacao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import type { CodigoComRotulo } from '@uniplus/shared-ui/components';
 import { TIPO_DE_ESCOPO, ok } from '../testes';
 import { etapaDaVersao, sensibilidade, situacaoDaVersao } from '../versoes/enums-da-api.testing';
@@ -148,7 +147,7 @@ const unidades = {
 function provedoresReclassificacao(concedidas: readonly string[]) {
   return [
     provideRouter([]),
-    provideMensagensDeAcesso(),
+
     { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
     cliente,
     { provide: ReclassificacoesApi, useValue: api },

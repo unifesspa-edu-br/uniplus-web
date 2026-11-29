@@ -112,10 +112,24 @@ describe('PerfisDeAcessoService', () => {
     expect(service.perfis()).toEqual([]);
 
     const recarga = service.recarregar();
-    http.expectOne(URL).flush(null, { status: 403, statusText: 'Forbidden' });
+    http.expectOne(URL).flush(
+      {
+        type: 'about:blank',
+        title: 'Perfil recusado',
+        status: 403,
+        code: 'api.recusa',
+        traceId: '',
+      },
+      {
+        status: 403,
+        statusText: 'Forbidden',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
     await recarga;
 
     expect(service.estado()).toBe('indisponivel');
+    expect(service.mensagemDaFalha()).toBe('Perfil recusado');
     expect(service.perfis()).toEqual([]);
   });
 

@@ -4,7 +4,6 @@ import {
   CursorPagina,
   ProblemI18nService,
   cursorToString,
-  textoDaRecusaOuTitulo,
   useApiResource,
   withVendorMime,
 } from '@uniplus/shared-core/http';
@@ -56,9 +55,9 @@ export class CalendariosStore {
     }
     const problem = this.lista.problem();
     if (problem) {
-      return textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title);
+      return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar os calendários.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

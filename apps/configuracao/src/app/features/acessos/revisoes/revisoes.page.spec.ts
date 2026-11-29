@@ -146,7 +146,13 @@ describe('RevisoesPage', () => {
 
   it('com revisão já em andamento, explica e não sai da lista', async () => {
     api.abrir.mockReturnValue(
-      of(recusaPeloInterceptor('uniplus.autorizacao.revisao.ja_ha_em_andamento', 409, 'x')),
+      of(
+        recusaPeloInterceptor(
+          'uniplus.autorizacao.revisao.ja_ha_em_andamento',
+          409,
+          'Já existe revisão de acessos em andamento.',
+        ),
+      ),
     );
     const { host } = await abrirLista([CONDUZIR]);
 

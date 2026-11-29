@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 import {
   acompanharCatalogo,
@@ -55,6 +56,9 @@ export class TiposDocumentoPage {
   protected readonly edicao = inject(EdicaoDosTiposDocumento);
   protected readonly aprovacao = inject(AprovacaoDoCatalogo);
   private readonly injector = inject(Injector);
+  private readonly problemI18n = inject(ProblemI18nService);
+  private readonly motivoDasCategorias = motivoDaFalha(this.store.categorias);
+  private readonly motivoDaSituacao = motivoDaFalha(this.aprovacao);
   protected readonly solicitacaoAberta = signal(false);
   protected readonly pendente = computed(() => this.store.carregando() || this.edicao.gravando());
   protected readonly leitura = acompanharLeitura({
@@ -77,7 +81,9 @@ export class TiposDocumentoPage {
   protected readonly leituraDasCategorias = acompanharCatalogo({
     assunto: 'categorias',
     falha: computed(() =>
-      this.store.categorias.comErro() ? 'Não foi possível carregar as categorias.' : null,
+      this.store.categorias.comErro()
+        ? (this.motivoDasCategorias() ?? this.problemI18n.semResposta().title)
+        : null,
     ),
     pendente: this.store.categorias.pendente,
     indisponivel: this.edicao.salvando,
@@ -93,7 +99,7 @@ export class TiposDocumentoPage {
     assunto: 'situação da proteção de dados',
     falha: computed(() =>
       this.aprovacao.comErro()
-        ? 'A coluna de proteção de dados mostra “Não foi possível ler a situação” até a leitura ser refeita.'
+        ? (this.motivoDaSituacao() ?? this.problemI18n.semResposta().title)
         : null,
     ),
     pendente: this.aprovacao.pendente,
@@ -106,8 +112,6 @@ export class TiposDocumentoPage {
 
   constructor() {
     // A falha de servidor dos dois catálogos que rotulam a lista avisa por toast, uma vez por falha.
-    motivoDaFalha(this.store.categorias);
-    motivoDaFalha(this.aprovacao);
     this.focarTituloAoFecharAceite();
   }
 

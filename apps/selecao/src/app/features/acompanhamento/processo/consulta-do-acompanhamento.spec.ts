@@ -74,13 +74,36 @@ describe('ConsultaDoAcompanhamento', () => {
     await abrir(ID_A);
     consulta.tentarNovamente();
     await recusar(ID_A, 500);
-    expect(consulta.situacao().estado).toBe('falha');
+    expect(consulta.situacao()).toEqual({
+      estado: 'falha',
+      mensagem: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    });
     await abrir(ID_B);
     await recusar(ID_B, 500);
     consulta.tentarNovamente();
     await atualizar();
     await responder(ID_B, 'Processo B');
     expect(consulta.situacao().estado).toBe('lido');
+  });
+
+  it('apresenta o título da resposta da API', async () => {
+    await abrir(ID_A);
+    http.expectOne(rota(ID_A)).flush(
+      {
+        type: 'about:blank',
+        title: 'Processo indisponível',
+        status: 503,
+        code: 'api.erro',
+        traceId: '',
+      },
+      {
+        status: 503,
+        statusText: 'Erro',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    await atualizar();
+    expect(consulta.situacao()).toEqual({ estado: 'falha', mensagem: 'Processo indisponível' });
   });
 
   it('recusa identificador malformado sem consulta', async () => {

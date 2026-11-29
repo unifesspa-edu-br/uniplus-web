@@ -9,7 +9,6 @@ import {
   AUTORIZACAO_BASE_PATH,
   type ItemDaFilaDeJanelasDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok, recusa } from '../testes';
 import { FilaDeJanelasPage } from './fila-de-janelas.page';
 
@@ -46,7 +45,7 @@ describe('FilaDeJanelasPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideMensagensDeAcesso(),
+
         { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
         provideHttpClient(
           withInterceptors([

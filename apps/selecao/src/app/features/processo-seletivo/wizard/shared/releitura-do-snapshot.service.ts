@@ -1,5 +1,5 @@
-import { Injectable, inject, type WritableSignal } from '@angular/core';
-import { isApiOk } from '@uniplus/shared-core/http';
+import { Injectable, inject, signal, type WritableSignal } from '@angular/core';
+import { isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
@@ -18,6 +18,8 @@ import { CadastroInicial } from './cadastro-inicial.service';
  */
 @Injectable()
 export class ReleituraDoSnapshot {
+  private readonly i18n = inject(ProblemI18nService);
+  readonly mensagemDaFalha = signal<string | null>(null);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private ultimaLeitura = 0;
@@ -33,17 +35,22 @@ export class ReleituraDoSnapshot {
       leitura !== this.ultimaLeitura || geracao !== this.store.geracao();
     const lido = await this.lerDetalhe(processoId);
     if (superada()) return false;
-    if (lido !== null) this.store.registrarGravadoLido(lido);
+    this.mensagemDaFalha.set(lido.mensagem);
+    if (lido.detalhe !== null) this.store.registrarGravadoLido(lido.detalhe);
     return true;
   }
 
   /** O detalhe gravado, ou `null` quando a leitura recusa ou lança: o que se sabia continua sabido. */
-  private async lerDetalhe(processoId: string): Promise<ProcessoSeletivoDto | null> {
+  private async lerDetalhe(
+    processoId: string,
+  ): Promise<{ detalhe: ProcessoSeletivoDto | null; mensagem: string | null }> {
     try {
       const detalhe = await this.cadastro.obterDetalhe(processoId);
-      return isApiOk(detalhe) ? detalhe.data : null;
-    } catch {
-      return null;
+      return isApiOk(detalhe)
+        ? { detalhe: detalhe.data, mensagem: null }
+        : { detalhe: null, mensagem: this.i18n.mensagemDaFalha(detalhe) };
+    } catch (erro: unknown) {
+      return { detalhe: null, mensagem: this.i18n.mensagemDaFalha(erro) };
     }
   }
 

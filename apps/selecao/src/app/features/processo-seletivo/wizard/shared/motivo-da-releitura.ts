@@ -20,19 +20,19 @@ const O_QUE_FICA_IMPEDIDO =
 const O_QUE_FAZER =
   'Use "Reler o processo" para conferir agora; este aviso some quando a releitura confirmar o que foi gravado.';
 
-const RELEITURA_QUE_FALHOU =
-  'Não foi possível reler o processo agora. Use "Reler o processo" para tentar de novo.';
-
 /**
  * O aviso do quadro ainda não relido, o mesmo na Fórmula e no Desempate: o motivo, o que não fica
  * impedido, o que fica e o que fazer. Com a última releitura falha, ela vem à frente.
  */
-export function avisoDaReleitura(motivo: MotivoDaReleitura, releituraFalhou: boolean): string {
+export function avisoDaReleitura(
+  motivo: MotivoDaReleitura,
+  mensagemDaFalha: string | null,
+): string {
   const aviso = [
     `${MOTIVO_DA_RELEITURA[motivo]}.`,
     RELEITURA_NA_PUBLICACAO,
     O_QUE_FICA_IMPEDIDO,
     O_QUE_FAZER,
   ].join(' ');
-  return releituraFalhou ? `${RELEITURA_QUE_FALHOU} ${aviso}` : aviso;
+  return mensagemDaFalha ? `${mensagemDaFalha} ${aviso}` : aviso;
 }

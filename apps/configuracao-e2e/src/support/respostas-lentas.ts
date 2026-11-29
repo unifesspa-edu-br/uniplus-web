@@ -8,7 +8,7 @@ const CORS_HEADERS = {
 
 const ERRO_INTERNO = {
   type: 'about:blank',
-  title: 'Erro interno',
+  title: 'Erro interno do servidor',
   status: 500,
   code: 'uniplus.internal.unexpected',
 };

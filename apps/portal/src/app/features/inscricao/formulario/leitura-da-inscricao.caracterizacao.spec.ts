@@ -122,7 +122,7 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
     expect(carga?.formularios[0].termosAceitos).toEqual(['VERACIDADE']);
   });
 
-  it('o início recusado com duas causas mostra as duas, sem o título', () => {
+  it('o início recusado com duas causas mostra o título', () => {
     const corpo = { type: 'about:blank', title: 'Inscrição recusada', status: 422 };
     const causas = [
       { code: 'fora_do_periodo', message: 'As inscrições deste processo estão encerradas.' },
@@ -132,9 +132,7 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
     iniciar.mockReturnValue(of(apiFailure(problema, 422, new HttpHeaders())));
     leitura.carregar(PROCESSO);
 
-    expect(leitura.erroAoCarregar()).toBe(
-      'As inscrições deste processo estão encerradas. Você já tem inscrição neste processo.',
-    );
+    expect(leitura.erroAoCarregar()).toBe('Inscrição recusada');
   });
 
   it('o início que falha no servidor (500) com causas mostra só o título', () => {
@@ -231,7 +229,7 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
 
       expect(leitura.estado()).toBe('erro');
       expect(leitura.erroAoCarregar()).toBe(
-        'Não foi possível abrir a inscrição. Tente novamente ou recarregue a página.',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
       expect(leitura.carregada()).toBeNull();
     });
@@ -240,14 +238,18 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
       await carregarCom(inscricao(), null);
 
       expect(leitura.estado()).toBe('erro');
-      expect(leitura.erroAoCarregar()).toContain('Não foi possível abrir a inscrição');
+      expect(leitura.erroAoCarregar()).toBe(
+        'Nenhum formulário foi disponibilizado para esta inscrição.',
+      );
     });
 
     it('uma lista sem formulário vira o erro da leitura, não um carregamento sem fim', async () => {
       await carregarCom(inscricao(), []);
 
       expect(leitura.estado()).toBe('erro');
-      expect(leitura.erroAoCarregar()).toContain('Não foi possível abrir a inscrição');
+      expect(leitura.erroAoCarregar()).toBe(
+        'Nenhum formulário foi disponibilizado para esta inscrição.',
+      );
     });
 
     it('informa a falha quando o início termina com erro fora da resposta HTTP', () => {
@@ -255,7 +257,9 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
       leitura.carregar(PROCESSO);
 
       expect(leitura.estado()).toBe('erro');
-      expect(leitura.erroAoCarregar()).toContain('Não foi possível abrir a inscrição');
+      expect(leitura.erroAoCarregar()).toBe(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
     });
 
     it('registra a falha de montagem sem incluir os dados da inscrição', async () => {

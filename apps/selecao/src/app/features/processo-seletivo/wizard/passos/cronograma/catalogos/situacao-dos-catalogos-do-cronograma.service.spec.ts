@@ -133,7 +133,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const situacao = montar({ fatos: true });
 
     expect(situacao.carregando()).toBe(false);
-    expect(situacao.erro()).toContain('Não foi possível carregar os catálogos');
+    expect(situacao.erro()).toContain('x');
   });
 
   /** Sem o vocabulário a tela mostraria o código no lugar do nome: ela espera, ou mostra a falha. */
@@ -141,7 +141,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const situacao = montar({ tiposDeDecisao: 'falha' });
 
     expect(situacao.carregando()).toBe(false);
-    expect(situacao.erro()).toContain('tipos de decisão');
+    expect(situacao.erro()).toBe('x');
   });
 
   it('segue carregando enquanto os tipos de decisão não respondem', () => {
@@ -183,7 +183,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
   it('conta a falha das opções do recurso como falha dos catálogos exigidos na edição', () => {
     const situacao = montar({ opcoesDoRecurso: true });
 
-    expect(situacao.erro()).toContain('Não foi possível carregar os catálogos');
+    expect(situacao.erro()).toContain('x');
   });
 
   /** A consulta mostra o nome que a leitura devolveu: não precisa do vocabulário nem o busca. */

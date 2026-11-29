@@ -71,7 +71,16 @@ describe('AlertaDeRecusaComponent: referência ao suporte', () => {
   it('o código de situação desconhecido mantém a linha e a coluna e traz o bloco', () => {
     const raiz = renderizar(
       explicarRecusa(
-        problema(422, `${NS}codigo_de_situacao_desconhecido`, { detail: 'Linha 3, coluna 21.' }),
+        problema(422, `${NS}codigo_de_situacao_desconhecido`, {
+          errors: [
+            {
+              field: 'arquivo',
+              code: `${NS}codigo_de_situacao_desconhecido`,
+              message: 'Situação desconhecida.',
+              posicaoNoArquivo: { linha: 3, coluna: 21 },
+            },
+          ],
+        }),
         'importacao',
       ),
     );
@@ -79,6 +88,43 @@ describe('AlertaDeRecusaComponent: referência ao suporte', () => {
     expect(raiz.textContent).toContain('Linha 3, coluna 21.');
     expect(bloco(raiz)?.textContent).toContain(ID);
   });
+
+  it.each(['arquivo_fora_do_leiaute', 'codigo_de_situacao_desconhecido'])(
+    'exibe a causa %s com posição opcional',
+    (codigo) => {
+      for (const [posicao, detalhe] of [
+        [{ linha: 12, coluna: 7 }, 'Linha 12, coluna 7.'],
+        [{ linha: 12 }, 'Linha 12.'],
+        [undefined, null],
+      ] as const) {
+        const raiz = renderizar(
+          explicarRecusa(
+            problema(422, `${NS}outro`, {
+              detail: 'Linha 99, coluna 99.',
+              errors: [
+                {
+                  field: 'arquivo',
+                  code: `${NS}${codigo}`,
+                  message: 'Mensagem original da API.',
+                  ...(posicao && { posicaoNoArquivo: posicao }),
+                },
+              ],
+            }),
+            'importacao',
+          ),
+        );
+        const mensagens = Array.from(raiz.querySelectorAll('.alert__msg')).map((p) =>
+          p.textContent?.trim(),
+        );
+        expect(mensagens).toContain('Recusa');
+        expect(mensagens).toContain('Mensagem original da API.');
+        expect(raiz.textContent).not.toContain('Linha 99');
+        if (detalhe) expect(raiz.textContent).toContain(detalhe);
+        else expect(raiz.textContent).not.toContain('Linha 12');
+        expect(bloco(raiz)?.textContent).toContain(`${NS}${codigo}`);
+      }
+    },
+  );
 
   it('a recusa sem código nem identificador no formato da API não mostra o bloco', () => {
     const raiz = renderizar(

@@ -40,6 +40,7 @@ export interface ListaDeReferencia<T> extends LookupCompleto<T> {
    *  permissão) e a tela avisar o erro de servidor com o traceId; `null` quando a
    *  última tentativa deu certo ou falhou sem resposta da API. */
   readonly ultimoProblema: Signal<ProblemDetails | null>;
+  readonly erroDeConsulta: Signal<boolean>;
   /** Busca na primeira vez e reaproveita o que já está em memória; depois de uma
    *  falha, tenta outra vez. */
   garantirCarregado(): void;
@@ -58,6 +59,7 @@ interface EstadoDaLista<T> {
   /** A última lista completa com itens: continua valendo se a recarga voltar vazia. */
   readonly ultimaUtil: WritableSignal<readonly T[]>;
   readonly ultimoProblema: WritableSignal<ProblemDetails | null>;
+  readonly erroDeConsulta: WritableSignal<boolean>;
   /** A tentativa em curso foi pedida pelo operador em "Tentar novamente". */
   readonly doOperador: WritableSignal<boolean>;
   /** O alerta que estava na tela quando o operador pediu a tentativa em curso. */
@@ -70,6 +72,7 @@ function estadoDaLista<T>(): EstadoDaLista<T> {
   return {
     ultimaUtil: signal<readonly T[]>([]),
     ultimoProblema: signal<ProblemDetails | null>(null),
+    erroDeConsulta: signal(false),
     doOperador,
     falhaAntesDaTentativa,
   };
@@ -89,13 +92,17 @@ class ColetaDaLista<T> {
     if (cursor === undefined) {
       this.itens = [];
     }
-    const aoFalhar = (): void => this.estado.ultimoProblema.set(null);
+    const aoFalhar = (): void => {
+      this.estado.ultimoProblema.set(null);
+      this.estado.erroDeConsulta.set(true);
+    };
     return this.fonte
       .listar(cursor)
       .pipe(tap({ next: (resultado) => this.registrarPagina(resultado), error: aoFalhar }));
   }
 
   private registrarPagina(resultado: ApiResult<readonly T[]>): void {
+    this.estado.erroDeConsulta.set(!resultado.ok);
     if (!resultado.ok) {
       this.estado.ultimoProblema.set(resultado.problem);
       return;
@@ -123,7 +130,7 @@ function lookupColetor<T>(
 
 type SinaisDaLista<T> = Pick<
   ListaDeReferencia<T>,
-  'opcoes' | 'comErro' | 'falhou' | 'pendente' | 'ultimoProblema'
+  'opcoes' | 'comErro' | 'falhou' | 'pendente' | 'ultimoProblema' | 'erroDeConsulta'
 >;
 
 /** Os itens e o estado de falha que a tela enxerga, derivados da consulta e do estado. */
@@ -138,6 +145,7 @@ function sinaisDaLista<T>(
     falhou: falhaParaMostrar(lookup, estado, itens),
     pendente: lookup.pendente,
     ultimoProblema: estado.ultimoProblema.asReadonly(),
+    erroDeConsulta: estado.erroDeConsulta.asReadonly(),
   };
 }
 

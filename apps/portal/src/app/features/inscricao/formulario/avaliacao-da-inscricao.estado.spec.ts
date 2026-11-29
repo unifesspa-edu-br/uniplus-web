@@ -223,14 +223,30 @@ describe('AvaliacaoDaInscricaoEstado', () => {
     );
   });
 
-  it('a falha do servidor (500) com causas mostra o texto genérico, sem as causas', () => {
+  it('a falha do servidor (500) mostra o título, sem as causas', () => {
     mudar({ respostas: { CONCORRER_EP: true } });
     vi.advanceTimersByTime(ESPERA_DA_CONSULTA_MS);
     const problema = { type: 'about:blank', title: 'Falha interna', status: 500 };
     const corpo = { ...problema, code: 'uniplus.teste', traceId: 't', errors: DUAS_CAUSAS };
     servico.responder(0, apiFailure(corpo, 500, new HttpHeaders()));
 
-    expect(estado.naTela()?.erro).toBe('Não foi possível atualizar agora.');
+    expect(estado.naTela()?.erro).toBe('Falha interna');
+  });
+
+  it('o tempo esgotado sem resposta mostra a mensagem padrão', () => {
+    mudar({ respostas: { CONCORRER_EP: true } });
+    vi.advanceTimersByTime(ESPERA_DA_CONSULTA_MS);
+    const corpo = {
+      type: 'about:blank',
+      title: '',
+      status: 0,
+      code: 'uniplus.client.network_error',
+      traceId: '',
+    };
+    servico.responder(0, apiFailure(corpo, 0, new HttpHeaders()));
+    expect(estado.naTela()?.erro).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 
   it('o período fechado mostra o título traduzido também fora da recusa, como antes', () => {
@@ -262,7 +278,7 @@ describe('AvaliacaoDaInscricaoEstado', () => {
     );
 
     expect(nomes()).toEqual(['Ampla concorrência']);
-    expect(estado.naTela()?.erro).toBe('Não foi possível atualizar agora.');
+    expect(estado.naTela()?.erro).toBe('Indisponível');
     // Quem acompanha a verificação dos arquivos reage ao fim da consulta, mesmo falha.
     expect(estado.respondidas()).toBe(1);
 

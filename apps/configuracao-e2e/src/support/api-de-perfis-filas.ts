@@ -18,10 +18,9 @@ export const ERRO_INTERNO = problema(500, 'uniplus.internal.unexpected', 'Erro i
 export const CATALOGO_DESATUALIZADO = problema(
   503,
   'uniplus.autorizacao.catalogo.desatualizado',
-  'Catalog out of date',
+  'Sistema em atualização',
 );
-export const MENSAGEM_DO_CATALOGO_DESATUALIZADO =
-  'O sistema está sendo atualizado. Tente novamente em instantes.';
+export const MENSAGEM_DO_CATALOGO_DESATUALIZADO = 'Sistema em atualização';
 
 export interface Resposta {
   readonly status: number;

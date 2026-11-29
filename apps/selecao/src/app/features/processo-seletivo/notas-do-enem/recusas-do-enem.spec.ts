@@ -1,4 +1,8 @@
-import { CLIENT_PROBLEM_CODES, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  CLIENT_PROBLEM_CODES,
+  ProblemI18nService,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
 import { explicarRecusa } from './recusas-do-enem';
@@ -24,16 +28,76 @@ function problema(
 describe('explicarRecusa na importação', () => {
   it('arquivo fora do leiaute diz que nada foi gravado e manda conferir o leiaute', () => {
     const recusa = explicarRecusa(
-      problema(422, `${NS}arquivo_fora_do_leiaute`, { detail: 'Linha 3, coluna 21.' }),
+      problema(422, `${NS}arquivo_fora_do_leiaute`, {
+        errors: [
+          {
+            field: 'arquivo',
+            code: `${NS}arquivo_fora_do_leiaute`,
+            message: 'Causa da API.',
+            posicaoNoArquivo: { linha: 3, coluna: 21 },
+          },
+        ],
+      }),
       'importacao',
     );
 
     expect(recusa.titulo).toContain('nenhuma nota foi gravada');
     expect(recusa.orientacao).toContain('Confira se o leiaute selecionado');
     expect(recusa.detalhe).toBe('Linha 3, coluna 21.');
+    expect(recusa.explicacao).toBe('Título do servidor');
+    expect(recusa.causa).toBe('Causa da API.');
   });
 
-  it('só os erros de estrutura expõem o detail da API', () => {
+  it('extrai apenas a posição do arquivo, sem expor o restante do detail', () => {
+    const recusa = explicarRecusa(
+      problema(422, `${NS}arquivo_fora_do_leiaute`, {
+        detail: 'Conteúdo reservado.',
+        errors: [
+          {
+            field: 'arquivo',
+            code: `${NS}arquivo_fora_do_leiaute`,
+            message: 'Causa da API.',
+            posicaoNoArquivo: { linha: 3, coluna: 21 },
+          },
+        ],
+      }),
+      'importacao',
+    );
+
+    expect(recusa.detalhe).toBe('Linha 3, coluna 21.');
+  });
+
+  it.each(['arquivo_fora_do_leiaute', 'codigo_de_situacao_desconhecido'])(
+    'usa a causa %s e sua posição opcional',
+    (codigo) => {
+      for (const [posicao, detalhe] of [
+        [{ linha: 12, coluna: 7 }, 'Linha 12, coluna 7.'],
+        [{ linha: 12 }, 'Linha 12.'],
+        [undefined, null],
+      ] as const) {
+        const recusa = explicarRecusa(
+          problema(422, `${NS}outro`, {
+            detail: 'Linha 99, coluna 99.',
+            errors: [
+              {
+                field: 'arquivo',
+                code: `${NS}${codigo}`,
+                message: 'Mensagem original da API.',
+                ...(posicao && { posicaoNoArquivo: posicao }),
+              },
+            ],
+          }),
+          'importacao',
+        );
+        expect(recusa.explicacao).toBe('Título do servidor');
+        expect(recusa.causa).toBe('Mensagem original da API.');
+        expect(recusa.detalhe).toBe(detalhe);
+        expect(recusa.referencia).toMatchObject({ codigoDoErro: `${NS}${codigo}` });
+      }
+    },
+  );
+
+  it('a recusa não expõe o detail da API', () => {
     const recusa = explicarRecusa(
       problema(422, `${NS}arquivo_vazio`, { detail: 'algo que pode ter conteúdo' }),
       'importacao',
@@ -43,9 +107,9 @@ describe('explicarRecusa na importação', () => {
   });
 
   it.each([
-    [413, 'Arquivo recusado: nenhuma nota foi gravada.', 'passa de 10 MB'],
-    [415, 'Arquivo recusado: nenhuma nota foi gravada.', 'não é de texto'],
-    [400, 'Arquivo recusado: nenhuma nota foi gravada.', 'formulário não pôde ser lido'],
+    [413, 'Arquivo recusado: nenhuma nota foi gravada.', 'retorno do INEP'],
+    [415, 'Arquivo recusado: nenhuma nota foi gravada.', 'arquivo de texto'],
+    [400, 'Arquivo recusado: nenhuma nota foi gravada.', 'Escolha o arquivo'],
   ])('status %i sem código mapeado é recusa sem gravação', (status, titulo, trecho) => {
     const recusa = explicarRecusa(
       problema(status, CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE),
@@ -72,7 +136,8 @@ describe('explicarRecusa na importação', () => {
       'importacao',
     );
 
-    expect(recusa.explicacao).toBe('O processo ainda não tem edital divulgado.');
+    expect(recusa.explicacao).toBe('Título do servidor');
+    expect(recusa.orientacao).toContain('depois da divulgação');
   });
 
   it('4xx com código sem mapeamento mostra o título do servidor e que nada foi gravado', () => {
@@ -87,13 +152,16 @@ describe('explicarRecusa na importação', () => {
     });
   });
 
-  it('4xx sintetizado pelo cliente não repete o título genérico dele', () => {
+  it('4xx sintetizado pelo cliente usa o título resolvido', () => {
     const recusa = explicarRecusa(
       problema(404, CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE),
       'importacao',
     );
 
-    expect(recusa.explicacao).toBe('A requisição foi recusada.');
+    expect(recusa.explicacao).toBe(
+      new ProblemI18nService().resolve(problema(404, CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE))
+        .title,
+    );
   });
 
   it('rede fora e 5xx não afirmam que nada foi gravado e mandam conferir o histórico', () => {
@@ -103,6 +171,7 @@ describe('explicarRecusa na importação', () => {
         'importacao',
       );
 
+      expect(recusa.explicacao).toBe(new ProblemI18nService().semResposta().title);
       expect(recusa.titulo).not.toContain('nenhuma nota foi gravada');
       expect(recusa.orientacao).toContain('Confira o histórico de lotes');
     }
@@ -126,19 +195,31 @@ describe('explicarRecusa no envio', () => {
     const recusa = explicarRecusa(problema(502, 'x'), 'envio');
 
     expect(recusa.orientacao).toContain('histórico de envios');
+    expect(recusa.explicacao).toBe('Título do servidor');
+  });
+
+  it('falha incerta ao abrir lote mostra a causa sem orientação genérica', () => {
+    const recusa = explicarRecusa(problema(500, 'uniplus.erro.interno'), 'lote');
+
+    expect(recusa.titulo).toBe('Não foi possível concluir a operação.');
+    expect(recusa.explicacao).toBe('Título do servidor');
+    expect(recusa.orientacao).toBe('');
   });
 
   it('403 chega como falta de permissão', () => {
     const recusa = explicarRecusa(problema(403, 'uniplus.auth.forbidden'), 'envio');
 
-    expect(recusa.explicacao).toBe('Você não tem permissão para esta operação.');
+    expect(recusa.explicacao).toBe('Título do servidor');
   });
 
   it('não aplica à geração os limites de arquivo da importação', () => {
     const recusa = explicarRecusa(problema(413, CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE), 'envio');
 
     expect(recusa.titulo).toBe('Não foi possível gerar o arquivo de envio.');
-    expect(recusa.explicacao).toBe('A requisição foi recusada.');
+    expect(recusa.explicacao).toBe(
+      new ProblemI18nService().resolve(problema(413, CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE))
+        .title,
+    );
   });
 });
 

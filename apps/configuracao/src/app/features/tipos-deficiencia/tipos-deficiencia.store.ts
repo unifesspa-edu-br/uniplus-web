@@ -61,7 +61,7 @@ export class TiposDeficienciaStore {
     if (problem) {
       return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar tipos de deficiência.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

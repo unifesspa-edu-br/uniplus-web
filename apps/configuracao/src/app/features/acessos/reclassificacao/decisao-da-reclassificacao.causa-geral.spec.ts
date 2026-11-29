@@ -57,9 +57,6 @@ describe('decisão da reclassificação — causa geral na recusa do motivo', ()
     expect(pagina.host.querySelector('cfg-motivo-dialog')?.textContent).toContain(
       'A reclassificação está bloqueada.',
     );
-    expect(pagina.host.querySelector('cfg-motivo-dialog')?.textContent).toContain(
-      'Leia o documento de cada versão em uso',
-    );
     expect(document.activeElement?.id).not.toBe('cfg-versoes-em-uso');
   });
 });

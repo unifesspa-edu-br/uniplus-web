@@ -1,12 +1,6 @@
 import { computed, DestroyRef, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  type ApiResult,
-  distribuirCausas,
-  isApiOk,
-  type ProblemDetails,
-  ProblemI18nService,
-} from '@uniplus/shared-core/http';
+import { type ApiResult, isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { ConfiguracaoDistribuicaoVagasDto, VagasDoProcessoApi } from '@uniplus/shared-data/selecao';
 
 import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
@@ -114,7 +108,7 @@ export class SimulacaoDoQuadro {
     this.estado.simulacaoEmVoo.set(null);
 
     if (!isApiOk(resultado)) {
-      this.estado.erroDaSimulacao.set(this.mensagemDaRecusa(resultado.problem));
+      this.estado.erroDaSimulacao.set(this.problemI18n.resolve(resultado.problem).title);
       return;
     }
     this.estado.simulacao.set(
@@ -122,15 +116,10 @@ export class SimulacaoDoQuadro {
     );
   }
 
-  private mensagemDaRecusa(problem: ProblemDetails): string {
-    const causas = distribuirCausas(problem.errors, () => null).gerais;
-    return causas.map((c) => c.message).join(' ') || this.problemI18n.resolve(problem).title;
-  }
-
   private falhar(pedido: PedidoDeSimulacao): void {
     if (this.respostaVencida(pedido)) return;
     this.estado.simulacaoEmVoo.set(null);
-    this.estado.erroDaSimulacao.set('Não foi possível simular o quadro. Tente novamente.');
+    this.estado.erroDaSimulacao.set(this.problemI18n.semResposta().title);
   }
 
   /**

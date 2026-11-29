@@ -1,4 +1,12 @@
-import { DestroyRef, Injectable, Signal, computed, inject } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  Signal,
+  WritableSignal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   acompanharCatalogo,
   destinoAcessivel,
@@ -10,6 +18,7 @@ import {
   ApiResult,
   Cursor,
   LookupCompleto,
+  ProblemI18nService,
   ResolucaoDeVinculo,
   descreverVinculo,
   lookupCompleto,
@@ -80,6 +89,7 @@ export class VinculosDaOferta {
   private readonly locaisApi = inject(LocaisOfertaApi);
   private readonly unidadesApi = inject(UnidadesApi);
   private readonly notifications = inject(NotificationService);
+  private readonly problemI18n = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
   private unidadesPedidas = false;
 
@@ -87,19 +97,16 @@ export class VinculosDaOferta {
     (cursor) => this.cursosApi.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     'cfg-oferta-curso-id',
     'cursos',
-    'Não foi possível carregar os cursos.',
   );
   readonly locais = this.ler(
     (cursor) => this.locaisApi.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     'cfg-oferta-local-id',
     'locais de oferta',
-    'Não foi possível carregar os locais de oferta.',
   );
   readonly unidades = this.ler(
     (cursor) => this.unidadesApi.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     'cfg-oferta-unidade-id',
     'unidades',
-    'Não foi possível carregar as unidades.',
   );
 
   private readonly cursosPorId = computed(
@@ -216,25 +223,38 @@ export class VinculosDaOferta {
     pagina: (cursor?: Cursor) => Observable<ApiResult<readonly T[]>>,
     idDoCampo: string,
     assunto: string,
-    mensagemDaFalha: string,
   ): LeituraDoVinculo<T> {
+    const mensagemDaFalha = signal(this.problemI18n.semResposta().title);
     const lookup = lookupCompleto<T>(
-      (cursor) => pagina(cursor).pipe(tap((resultado) => this.avisarFalhaDoServidor(resultado))),
+      (cursor) => this.observarPagina(pagina(cursor), mensagemDaFalha),
       this.destroyRef,
     );
-    const leitura = this.acompanhar(lookup, idDoCampo, assunto, mensagemDaFalha);
+    const mensagem = computed(() => mensagemDoCatalogo(assunto, mensagemDaFalha()));
+    const leitura = this.acompanhar(lookup, idDoCampo, assunto, mensagem);
     return { ...lookup, leitura };
+  }
+
+  private observarPagina<T>(pagina: Observable<ApiResult<T>>, mensagem: WritableSignal<string>) {
+    return pagina.pipe(
+      tap({
+        next: (resultado) => {
+          if (!resultado.ok) mensagem.set(this.problemI18n.resolve(resultado.problem).title);
+          this.avisarFalhaDoServidor(resultado);
+        },
+        error: () => mensagem.set(this.problemI18n.semResposta().title),
+      }),
+    );
   }
 
   private acompanhar<T>(
     lookup: LookupCompleto<T>,
     idDoCampo: string,
     assunto: string,
-    mensagemDaFalha: string,
+    mensagemDaFalha: Signal<string>,
   ): CatalogoAcompanhado {
     return acompanharCatalogo({
       assunto,
-      falha: computed(() => (lookup.comErro() ? mensagemDaFalha : null)),
+      falha: computed(() => (lookup.comErro() ? mensagemDaFalha() : null)),
       pendente: lookup.pendente,
       recarregar: () => lookup.recarregar(),
       destino: () => this.destinoDoCampo(idDoCampo),
@@ -253,4 +273,8 @@ export class VinculosDaOferta {
       this.notifications.errorFromProblem(resultado.problem);
     }
   }
+}
+
+function mensagemDoCatalogo(assunto: string, titulo: string): string {
+  return `Não foi possível carregar os ${assunto}. ${titulo}`;
 }

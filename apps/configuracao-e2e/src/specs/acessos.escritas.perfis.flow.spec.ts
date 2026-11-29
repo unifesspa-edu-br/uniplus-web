@@ -139,7 +139,7 @@ test.describe('Acessos — escritas', () => {
 
       await expect(nome).toHaveAttribute('aria-invalid', 'true');
       await expect(nome).toBeFocused();
-      await expect(formulario.getByText('Já existe um perfil com esse nome.')).toBeVisible();
+      await expect(formulario.getByText('Já existe perfil com este nome')).toBeVisible();
       await expect(formulario.getByText('Não foi possível salvar')).toHaveCount(0);
 
       await nome.fill('Consulta 2');

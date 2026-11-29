@@ -3,7 +3,6 @@ import { ProblemI18nService, type ApiResult, type ProblemDetails } from '@uniplu
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { RevisoesApi, type ItemDaRevisaoDto } from '@uniplus/shared-data/autorizacao';
 import { textoDasDemaisCausas } from '../../../shared/formulario';
-import { mensagemDaRecusa } from '../falha-de-servidor';
 import { CampoDoMotivo } from '../versoes/campo-do-motivo';
 import { ChavesPorComando } from '../versoes/chaves-por-comando';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
@@ -151,11 +150,16 @@ export class DecisaoDoItem {
       return;
     }
     const demais = this.campo.recusar(problema);
-    const texto = demais === null ? this.texto(problema) : textoDasDemaisCausas(problema, demais);
+    const texto =
+      demais === null || textoDasDemaisCausas(problema, demais) !== null
+        ? this.texto(problema)
+        : null;
     if (texto !== null) this.erroDaRevogacao.set(texto);
   }
 
   private texto(problema: ProblemDetails): string {
-    return mensagemDaRecusa(this.problemas, this.notificacoes, problema);
+    const title = this.problemas.resolve(problema).title;
+    if (problema.status >= 500) this.notificacoes.errorFromProblem(problema, { title });
+    return title;
   }
 }

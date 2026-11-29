@@ -1,96 +1,61 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { CODIGO_ESPERA_ESGOTADA } from './idempotency';
-import { ProblemDetails } from './problem-details';
+import { isApiFailure, type ApiResult } from './api-result';
+import { synthesizeOrParseProblem } from './leitura-do-problema';
+import { MENSAGEM_SEM_RESPOSTA } from './mensagem-sem-resposta';
+import { CLIENT_PROBLEM_CODES, ProblemDetails } from './problem-details';
 
 export interface ProblemMessage {
   readonly title: string;
-  readonly detail?: string;
-  readonly action?: ProblemAction;
 }
 
-export interface ProblemAction {
-  readonly route: string;
-  readonly label: string;
-}
-
-/**
- * Override registrado para um `problem.code`.
- *
- * As funções recebem o `ProblemDetails` original — incluindo `detail`,
- * `errors[].message` e demais campos que podem conter PII residual. **Quem
- * registrar um override nunca deve interpolar `detail` ou `errors[].message`
- * diretamente em UI que possa ser logada, persistida ou compartilhada por
- * humanos.** Use `errors[].code` (com `errors[].field`, quando a causa aponta
- * um campo) para mapear causas a mensagens estáticas pt-BR; reserve `detail` para mensagens curtas que o
- * backend já garantiu serem PII-safe.
- */
-export interface ProblemOverride {
-  readonly title?: string | ((problem: ProblemDetails) => string);
-  readonly detail?: string | ((problem: ProblemDetails) => string);
-  readonly action?: ProblemAction;
-}
-
-/**
- * Traduções de códigos genéricos, que valem em qualquer tela. Um override registrado para o mesmo
- * código prevalece.
- */
-const TRADUCOES_PADRAO: ReadonlyMap<string, ProblemOverride> = new Map([
-  [
-    CODIGO_ESPERA_ESGOTADA,
-    {
-      // O título vai sozinho em várias telas: leva a orientação junto.
-      title:
-        'O processo está ocupado com outra operação. Atualize a tela e tente de novo em instantes.',
-      detail: 'Esta operação não foi gravada.',
-    },
-  ],
-]);
-
-/**
- * Hook de internacionalização por `problem.code` (ADR-0011/0012).
- *
- * Comportamento padrão (sem override): renderiza `title`/`detail` que vêm do
- * backend — já em pt-BR. Overrides registrados por código permitem customizar
- * a mensagem para um contexto específico de UI ou anexar uma call-to-action.
- *
- * **LGPD:** ver `ProblemOverride` para a regra de manuseio de `detail`/`errors[]`.
- */
 @Injectable({ providedIn: 'root' })
 export class ProblemI18nService {
-  private readonly overrides = new Map<string, ProblemOverride>();
-
-  /**
-   * Registra um override para um `problem.code`. Veja `ProblemOverride` para
-   * as restrições de PII no callback.
-   */
-  register(code: string, override: ProblemOverride): void {
-    this.overrides.set(code, override);
+  mensagemDaFalha(erro: unknown): string {
+    if (erro instanceof HttpErrorResponse)
+      return this.resolve(synthesizeOrParseProblem(erro)).title;
+    if (ehApiFailure(erro)) return this.resolve(erro.problem).title;
+    return this.semResposta().title;
   }
 
-  unregister(code: string): void {
-    this.overrides.delete(code);
+  semResposta(): ProblemMessage {
+    return { title: MENSAGEM_SEM_RESPOSTA };
   }
 
   resolve(problem: ProblemDetails): ProblemMessage {
-    const override = this.overrides.get(problem.code) ?? TRADUCOES_PADRAO.get(problem.code);
-    if (!override) {
-      return { title: problem.title, detail: problem.detail };
-    }
-
-    return {
-      title: resolveValue(override.title, problem) ?? problem.title,
-      detail: resolveValue(override.detail, problem) ?? problem.detail,
-      action: override.action,
-    };
+    if (ehFalhaDoCliente(problem)) return this.semResposta();
+    return { title: problem.title };
   }
 }
 
-function resolveValue(
-  value: string | ((problem: ProblemDetails) => string) | undefined,
-  problem: ProblemDetails,
-): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  return typeof value === 'function' ? value(problem) : value;
+function ehFalhaDoCliente(problem: ProblemDetails): boolean {
+  return (
+    problem.status === 0 ||
+    Object.values(CLIENT_PROBLEM_CODES).some((code) => code === problem.code)
+  );
+}
+
+function ehApiFailure(erro: unknown): erro is import('./api-result').ApiFailure {
+  return (
+    typeof erro === 'object' &&
+    erro !== null &&
+    'ok' in erro &&
+    erro.ok === false &&
+    'problem' in erro &&
+    ehProblemDetails(erro.problem) &&
+    isApiFailure(erro as ApiResult<unknown>)
+  );
+}
+
+function ehProblemDetails(valor: unknown): valor is ProblemDetails {
+  return (
+    typeof valor === 'object' &&
+    valor !== null &&
+    'title' in valor &&
+    typeof valor.title === 'string' &&
+    'status' in valor &&
+    typeof valor.status === 'number' &&
+    'code' in valor &&
+    typeof valor.code === 'string'
+  );
 }

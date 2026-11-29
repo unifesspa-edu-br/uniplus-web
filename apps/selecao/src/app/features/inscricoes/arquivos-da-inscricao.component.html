@@ -22,8 +22,8 @@
       </div>
       @if (recusa(); as recusada) {
         @if (recusada.arquivoId === arquivo.id) {
-          <ui-alert variant="danger" [heading]="recusada.mensagem">
-            Não foi possível abrir {{ arquivo.nome }}.
+          <ui-alert variant="danger" [heading]="'Não foi possível abrir ' + arquivo.nome">
+            {{ recusada.mensagem }}
           </ui-alert>
         }
       }

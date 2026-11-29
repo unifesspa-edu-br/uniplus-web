@@ -6,7 +6,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { apiResultInterceptor, ProblemI18nService } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH, type InscricaoAdministrativaDto } from '@uniplus/shared-data/selecao';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -114,7 +114,10 @@ describe('DetalheDaInscricaoPage', () => {
     const recusar = (arquivoId: string, status: number): void =>
       controller
         .expectOne(acesso(arquivoId))
-        .flush({ title: 'Recusado', status }, { status, statusText: 'Recusado' });
+        .flush(
+          { title: 'Não foi possível acessar o arquivo.', status },
+          { status, statusText: 'Recusado' },
+        );
 
     it('abre o arquivo numa aba nova pelo acesso auditado', async () => {
       await abrir(FERNANDA);
@@ -245,7 +248,9 @@ describe('DetalheDaInscricaoPage', () => {
       controller.expectOne(acesso(LAUDO_ID)).error(new ProgressEvent('error'));
       await propagar();
 
-      expect(host().querySelector('ui-alert')?.textContent).toContain('Não foi possível abrir');
+      expect(host().querySelector('ui-alert')?.textContent).toContain(
+        TestBed.inject(ProblemI18nService).semResposta().title,
+      );
       expect(abas[0].close).toHaveBeenCalled();
       expect(botoesAbrir().every((b) => !indisponivel(b))).toBe(true);
     });

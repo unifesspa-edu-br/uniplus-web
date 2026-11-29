@@ -288,7 +288,7 @@ describe('GravacaoDaProvaPresencialService', () => {
     expect(store.draft().provaPresencial).toEqual(anterior);
     expect(servico.gravadaNoServidor()).toEqual({ processoId: 'processo', declaracao });
     expect(servico.aviso()).toBe(
-      'Declaração salva. Não foi possível reler o processo agora; recarregue a página para ver os nomes dos municípios.',
+      'Declaração salva. Recusa Recarregue a página para ver os nomes dos municípios.',
     );
   });
 

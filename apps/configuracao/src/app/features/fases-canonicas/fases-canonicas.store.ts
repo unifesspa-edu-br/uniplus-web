@@ -5,13 +5,13 @@ import {
   CursorPagina,
   ProblemI18nService,
   cursorToString,
-  lookupCompleto,
   useApiResource,
   withVendorMime,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CONFIGURACAO_BASE_PATH, FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
+import { lookupComMensagem } from '../../shared/lookup-com-mensagem';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 
 /** Tamanho da janela de cada página (cursor pagination, ADR-0026). */
@@ -29,7 +29,7 @@ export class FasesCanonicasStore {
   private readonly destroyRef = inject(DestroyRef);
   private readonly unidadesApi = inject(UnidadesApi);
 
-  readonly unidades = lookupCompleto(
+  readonly unidades = lookupComMensagem(
     (cursor) => this.unidadesApi.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     this.destroyRef,
   );
@@ -79,7 +79,7 @@ export class FasesCanonicasStore {
     if (problem) {
       return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar tipos de fase.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

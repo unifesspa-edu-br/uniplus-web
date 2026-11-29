@@ -176,14 +176,14 @@ describe('OfertasCursoPage — remoção, foco e leituras', () => {
       expect(document.activeElement).toBe(p.elemento(TITULO_DA_LISTA));
     });
 
-    it('a leitura recusada com causas mostra as causas, sem o título', async () => {
+    it('a leitura recusada com causas mostra o título da API', async () => {
       p.store.recarregar();
       await p.propagar();
       const errors = [{ field: 'q', code: 'uniplus.q', message: 'A busca é longa demais.' }];
       const corpo = { code: 'uniplus.validacao', traceId: 't-1', errors };
       p.http.expectOne((r) => r.url === LISTA).flush(...problema(422, corpo));
       await p.propagar();
-      expect(p.store.mensagemDeErro()).toBe('A busca é longa demais.');
+      expect(p.store.mensagemDeErro()).toBe('Falha');
     });
 
     it('4xx mostra o alerta sem toast', async () => {

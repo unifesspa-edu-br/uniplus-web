@@ -1,7 +1,7 @@
 <div class="form-grid" #editor tabindex="-1">
   @if (vocabularios.indisponivel()) {
     <p class="form-grid__full" role="alert">
-      Não foi possível carregar as opções da regra. Tente de novo.
+      {{ vocabularios.mensagem() }}
     </p>
     <button
       type="button"

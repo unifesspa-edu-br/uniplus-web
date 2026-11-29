@@ -13,7 +13,6 @@ import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import {
   CursorPagina,
   ProblemI18nService,
-  STATUS_HTTP,
   cursorToString,
   useApiResource,
   withVendorMime,
@@ -119,11 +118,9 @@ export class CursosStore {
     }
     const problem = this.lista.problem();
     if (problem) {
-      const { title, detail } = this.problemI18n.resolve(problem);
-      // 422 de `q`: a API nomeia o motivo no `detail` — é o texto que o operador precisa para corrigir.
-      return problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && detail ? detail : title;
+      return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar cursos.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

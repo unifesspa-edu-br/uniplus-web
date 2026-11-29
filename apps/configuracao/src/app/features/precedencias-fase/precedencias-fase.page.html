@@ -17,6 +17,16 @@
 <ui-falha-de-leitura titulo="Não foi possível carregar as precedências" [leitura]="leitura" />
 <ui-falha-de-leitura titulo="Fases indisponíveis" variante="warning" [leitura]="leituraDasFases" />
 
+@if (fases.semFases()) {
+<ui-alert variant="warning" heading="Fases indisponíveis"
+  >Nenhuma fase disponível para seleção.</ui-alert
+>
+} @if (fases.falhou()) {
+<p>
+  O formulário fica sem fases para escolher, e a lista e a busca mostram só os códigos das fases.
+</p>
+}
+
 <span class="sr-only" role="status">{{ edicao.anuncioDaPagina() }}</span>
 <cfg-precedencias-fase-lista
   [arestas]="store.arestasFiltradas()"

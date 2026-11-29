@@ -270,7 +270,7 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       fixture.detectChanges();
 
       expect(host.querySelector('#form-0-recusa-modelo')?.textContent).toContain(
-        "O modelo cita 'RENDA', que a inscrição do processo não coleta.",
+        'O modelo não serve a este processo.',
       );
       expect(store.draft().formulario).toBe(antes);
       expect(

@@ -17,7 +17,6 @@ import {
   type EnvioDoDocumentoDto,
   type VersaoPendenteDto,
 } from '@uniplus/shared-data/autorizacao';
-import { mensagemDaRecusa } from '../falha-de-servidor';
 
 export type FaseDoEnvio = 'registrando' | 'enviando' | 'confirmando';
 
@@ -33,7 +32,7 @@ export type DesfechoDaAbertura =
 
 export type AoAndar = (fase: FaseDoEnvio, percentual: number) => void;
 
-const FALHA_NO_ARMAZENAMENTO = 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.';
+const FALHA_NO_ARMAZENAMENTO = new ProblemI18nService().semResposta().title;
 const ENDERECO_VENCIDO = 'O endereço de envio venceu. Tente novamente para obter um novo.';
 const SEM_DOCUMENTO_A_ENVIAR = 'A versão não aguarda um documento.';
 
@@ -127,6 +126,8 @@ export class DocumentoDaVersaoService {
   }
 
   private texto(problema: ProblemDetails): string {
-    return mensagemDaRecusa(this.problemas, this.notificacoes, problema);
+    const title = this.problemas.resolve(problema).title;
+    if (problema.status >= 500) this.notificacoes.errorFromProblem(problema, { title });
+    return title;
   }
 }

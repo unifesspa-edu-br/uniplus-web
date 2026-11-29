@@ -24,7 +24,6 @@ import {
 } from '@uniplus/shared-data/autorizacao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import type { CodigoComRotulo } from '@uniplus/shared-ui/components';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { TIPO_DE_ESCOPO, ok } from '../testes';
 import { tipoDeGovernanca } from '../versoes/enums-da-api.testing';
 import { RevisaoDetalhePage } from './revisao-detalhe.page';
@@ -166,7 +165,7 @@ const leituraPeloInterceptor = withInterceptors([
 export function provedores(concedidas: readonly string[]) {
   return [
     provideRouter([]),
-    provideMensagensDeAcesso(),
+
     { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
     provideHttpClient(leituraPeloInterceptor),
     { provide: RevisoesApi, useValue: api },

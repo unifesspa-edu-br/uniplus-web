@@ -3,7 +3,6 @@ import {
   ProblemI18nService,
   STATUS_HTTP,
   useApiResource,
-  textoDaRecusaOuTitulo,
   withVendorMime,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -35,9 +34,9 @@ export class InstituicaoStore {
   readonly mensagemDeErro = computed<string | null>(() => {
     const problem = this.leitura.problem();
     if (problem && !this.naoCadastrada()) {
-      return textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title);
+      return this.problemI18n.resolve(problem).title;
     }
-    return this.leitura.error() ? 'Erro inesperado ao carregar a instituição.' : null;
+    return this.leitura.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

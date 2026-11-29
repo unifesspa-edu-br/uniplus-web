@@ -129,7 +129,13 @@ describe('etapa da proteção de dados da revisão', () => {
 
   it('mostra a recusa de a mesma pessoa decidir as duas etapas junto ao envio, com o foco nela', async () => {
     api.decidirProtecaoDeDados.mockReturnValue(
-      of(recusa('uniplus.autorizacao.revisao_das_concessoes.mesma_pessoa_nas_duas_etapas', 422)),
+      of(
+        recusa(
+          'uniplus.autorizacao.revisao_das_concessoes.mesma_pessoa_nas_duas_etapas',
+          422,
+          'A mesma pessoa não decide as duas etapas.',
+        ),
+      ),
     );
     const { host, assentar } = await abrirJanela(REVISAO);
     escolher(linhaDe(host, 'c1'), 'Aprovar');
@@ -153,7 +159,7 @@ describe('etapa da proteção de dados da revisão', () => {
     await assentar();
 
     expect(host.querySelector('#cfg-protecao-erro')?.textContent).toContain(
-      'Não foi possível concluir a operação.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
   });
 

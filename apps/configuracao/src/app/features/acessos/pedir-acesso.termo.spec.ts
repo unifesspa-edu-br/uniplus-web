@@ -11,7 +11,7 @@ import {
   versaoDoTermo,
 } from './pedir-acesso.page.testing';
 
-/** O title do contrato; a mensagem registrada no lugar dele é conferida em mensagens-do-termo.spec. */
+/** O título devolvido pela API. */
 const SEM_TERMO = 'Não há termo de responsabilidade publicado';
 const TERMO_DIVERGENTE = 'uniplus.autorizacao.pedido.termo_divergente';
 

@@ -12,9 +12,7 @@ import {
   ApiResult,
   CursorPagina,
   ProblemI18nService,
-  STATUS_HTTP,
   cursorToString,
-  textoDaRecusaOuTitulo,
   useApiResource,
   withVendorMime,
 } from '@uniplus/shared-core/http';
@@ -93,13 +91,8 @@ export class OfertasCursoStore {
       return null;
     }
     const problem = this.lista.problem();
-    if (problem) {
-      const { title, detail } = this.problemI18n.resolve(problem);
-      // 422 de `q`/`sort`: a API nomeia o campo recusado e lista os aceitos no `detail`.
-      const titulo = problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && detail ? detail : title;
-      return textoDaRecusaOuTitulo(problem, titulo);
-    }
-    return this.lista.error() ? 'Erro inesperado ao carregar ofertas de curso.' : null;
+    if (problem) return this.problemI18n.resolve(problem).title;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

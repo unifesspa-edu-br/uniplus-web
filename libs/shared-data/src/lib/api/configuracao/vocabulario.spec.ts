@@ -2,10 +2,11 @@ import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Subject, of, throwError, type Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { apiOk, type ApiResult } from '@uniplus/shared-core/http';
+import { apiOk, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 import { criarVocabulario, opcoesDoVocabulario, type ItemDeVocabulario } from './vocabulario';
 
-const MENSAGEM = 'Não foi possível carregar o vocabulário.';
+const MENSAGEM = 'Nenhuma opção disponível.';
+const SEM_RESPOSTA = new ProblemI18nService().semResposta().title;
 const NOTA = { codigo: 'NOTA_DA_ETAPA', rotulo: 'Nota da etapa' };
 const GABARITO = { codigo: 'GABARITO_DA_PROVA', rotulo: 'Gabarito da prova' };
 
@@ -25,7 +26,7 @@ describe('criarVocabulario', () => {
     falha.carregar();
 
     expect([vazia.recusada(), vazia.erro()]).toEqual([false, MENSAGEM]);
-    expect([falha.recusada(), falha.erro()]).toEqual([true, MENSAGEM]);
+    expect([falha.recusada(), falha.erro()]).toEqual([true, SEM_RESPOSTA]);
   });
 
   it('fica carregando desde a criação, sem erro, e não mostra nome nenhum', () => {
@@ -79,7 +80,7 @@ describe('criarVocabulario', () => {
     const vocabulario = vocabularioDe(listar);
 
     vocabulario.carregar();
-    expect(vocabulario.erro()).toBe(MENSAGEM);
+    expect(vocabulario.erro()).toBe(SEM_RESPOSTA);
     expect(vocabulario.carregando()).toBe(false);
 
     vocabulario.carregar();
@@ -89,17 +90,18 @@ describe('criarVocabulario', () => {
   });
 
   it('dá a mensagem na recusa da API', () => {
-    const recusa = { ok: false, problem: { status: 403 } } as unknown as ApiResult<
-      readonly ItemDeVocabulario[]
-    >;
+    const recusa = {
+      ok: false,
+      problem: { status: 403, code: 'recusa', title: 'Título da API' },
+    } as unknown as ApiResult<readonly ItemDeVocabulario[]>;
     const vocabulario = vocabularioDe(() => of(recusa));
 
     vocabulario.carregar();
 
-    expect(vocabulario.erro()).toBe(MENSAGEM);
+    expect(vocabulario.erro()).toBe('Título da API');
   });
 
-  it('trata a lista vazia como falha, para a tela não oferecer escolha nenhuma', () => {
+  it('informa a lista vazia, para a tela não oferecer escolha nenhuma', () => {
     const vocabulario = vocabularioDe(() => of(ok([])));
 
     vocabulario.carregar();

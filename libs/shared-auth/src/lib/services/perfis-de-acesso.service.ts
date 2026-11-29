@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { catchError, firstValueFrom, map, of } from 'rxjs';
-import type { ApiResult } from '@uniplus/shared-core/http';
+import { ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 import {
   rotuloDoPerfil,
   type PerfilConcedido,
@@ -14,10 +14,8 @@ import { pessoaDaSessao } from './pessoa-da-sessao';
 
 export type EstadoDosPerfis = 'pendente' | 'carregando' | 'carregada' | 'indisponivel';
 
-/** A consulta não chegou à API ou o servidor caiu: vale tentar de novo. */
-const QUEDA = Symbol('queda');
-
-type ResultadoDaConsulta = RespostaDoPerfil | typeof QUEDA | null;
+type FalhaDaConsulta = { readonly falha: string; readonly passageira: boolean };
+type ResultadoDaConsulta = RespostaDoPerfil | FalhaDaConsulta | null;
 
 /** Maior atraso que `setTimeout` aceita; acima disso ele dispara na hora. */
 const ATRASO_MAXIMO_MS = 2_147_483_647;
@@ -37,11 +35,14 @@ const ATRASO_MAXIMO_MS = 2_147_483_647;
  */
 @Injectable({ providedIn: 'root' })
 export class PerfisDeAcessoService {
+  private readonly i18n = inject(ProblemI18nService);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly basePath = inject(PROFILE_BASE_PATH);
 
   private readonly _concedidos = signal<readonly PerfilConcedido[]>([]);
+  private readonly _mensagemDaFalha = signal<string | null>(null);
+  readonly mensagemDaFalha = this._mensagemDaFalha.asReadonly();
   private readonly _estado = signal<EstadoDosPerfis>('pendente');
   private readonly agora = signal(Date.now());
 
@@ -98,7 +99,9 @@ export class PerfisDeAcessoService {
     // A resposta só chega a quem pediu se ainda for da mesma pessoa; nunca os dados de quem saiu.
     const atual = untracked(() => this.auth.sessao());
     if (geracao !== this.geracao || sessao !== atual) {
-      return pessoaDaSessao(sessao) === pessoaDaSessao(atual) && resposta !== QUEDA
+      return pessoaDaSessao(sessao) === pessoaDaSessao(atual) &&
+        resposta !== null &&
+        !('falha' in resposta)
         ? resposta
         : null;
     }
@@ -108,22 +111,31 @@ export class PerfisDeAcessoService {
   private consultar(): Promise<ResultadoDaConsulta> {
     return firstValueFrom(
       this.http.get<ApiResult<RespostaDoPerfil>>(`${this.basePath}/api/profile/me`).pipe(
-        map((resultado): ResultadoDaConsulta => {
-          if (resultado.ok) return resultado.data;
-          return ehFalhaPassageira(resultado) ? QUEDA : null;
+        map((resultado) => this.interpretarResposta(resultado)),
+        catchError((erro: unknown) => {
+          return of({ falha: this.i18n.mensagemDaFalha(erro), passageira: false });
         }),
-        catchError(() => of(null)),
       ),
       { defaultValue: null },
     );
   }
 
+  private interpretarResposta(resultado: ApiResult<RespostaDoPerfil>): ResultadoDaConsulta {
+    if (resultado.ok) return resultado.data;
+    return {
+      falha: this.i18n.mensagemDaFalha(resultado),
+      passageira: ehFalhaPassageira(resultado),
+    };
+  }
+
   private aplicar(resposta: ResultadoDaConsulta): RespostaDoPerfil | null {
-    if (resposta === QUEDA && this._estado() === 'carregada') return null;
-    if (resposta === null || resposta === QUEDA) {
+    if (resposta === null || 'falha' in resposta) {
+      this._mensagemDaFalha.set(resposta?.falha ?? this.i18n.semResposta().title);
+      if (resposta?.passageira && this._estado() === 'carregada') return null;
       this.limpar('indisponivel');
       return null;
     }
+    this._mensagemDaFalha.set(null);
     this.agora.set(Date.now());
     // A API sempre envia a lista; a ausência é tratada como "sem perfil" para não quebrar a tela.
     this._concedidos.set(resposta.perfis ?? []);
@@ -155,6 +167,7 @@ export class PerfisDeAcessoService {
 
   private limpar(estado: EstadoDosPerfis): void {
     this.cancelarTemporizador();
+    if (estado !== 'indisponivel') this._mensagemDaFalha.set(null);
     this._concedidos.set([]);
     this._estado.set(estado);
   }

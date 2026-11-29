@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   acompanharLeitura,
@@ -43,9 +43,7 @@ export class FaseCanonicaFormularioComponent {
   protected readonly origensData = carregarVocabulario('origens-data-fase');
   protected readonly leituraDasOrigens = acompanharLeitura({
     assunto: 'origens da data',
-    falha: computed(() =>
-      this.origensData.falhou() ? 'Não foi possível carregar as origens da data.' : null,
-    ),
+    falha: this.origensData.erro,
     pendente: this.origensData.carregando,
     recarregar: this.origensData.recarregar,
     destino: () => document.getElementById('cfg-fase-origem-data'),

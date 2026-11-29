@@ -239,7 +239,13 @@ describe('RevisaoDetalhePage', () => {
 
     it('com decisão concorrente (409), avisa e mostra a decisão já gravada', async () => {
       api.confirmar.mockReturnValue(
-        of(recusaPeloInterceptor('uniplus.autorizacao.revisao.item_ja_decidido', 409, 'x')),
+        of(
+          recusaPeloInterceptor(
+            'uniplus.autorizacao.revisao.item_ja_decidido',
+            409,
+            'Item já decidido.',
+          ),
+        ),
       );
       const relida = revisao({
         itens: [itemDecidido({ id: 'i1', situacao: SITUACAO_DO_ITEM.REVOGADA })],
@@ -250,7 +256,7 @@ describe('RevisaoDetalhePage', () => {
       await assentar();
 
       expect(host.textContent).toContain('Decisão concorrente');
-      expect(host.textContent).toContain('O item da revisão já foi decidido.');
+      expect(host.textContent).toContain('Item já decidido.');
       expect(linha(host, 'i1').textContent).toContain('Revogada');
     });
 
@@ -268,7 +274,7 @@ describe('RevisaoDetalhePage', () => {
       expect(botoes(linha(host, 'i1'))).toEqual(['Confirmar', 'Revogar']);
     });
 
-    it('ao confirmar, a causa do motivo e a geral vão juntas ao aviso, uma vez cada', async () => {
+    it('ao confirmar, o título da API aparece no aviso', async () => {
       api.confirmar.mockReturnValue(of(recusaDoMotivoEGeral()));
       const { host } = await abrirRevisao();
 
@@ -277,8 +283,9 @@ describe('RevisaoDetalhePage', () => {
 
       const aviso = host.querySelector('ui-alert')?.textContent ?? '';
       expect(aviso).toContain('Não foi possível decidir o item');
-      for (const mensagem of ['Motivo vago.', 'A revisão está bloqueada.'])
-        expect(aviso.split(mensagem)).toHaveLength(2);
+      expect(aviso).toContain('Dados inválidos');
+      expect(aviso).not.toContain('Motivo vago.');
+      expect(aviso).not.toContain('A revisão está bloqueada.');
     });
   });
 

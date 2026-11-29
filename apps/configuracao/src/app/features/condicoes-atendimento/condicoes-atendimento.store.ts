@@ -57,7 +57,7 @@ export class CondicoesAtendimentoStore {
     }
     const problem = this.lista.problem();
     if (problem) return this.problemI18n.resolve(problem).title;
-    return this.lista.error() ? 'Erro inesperado ao carregar condições de atendimento.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   constructor() {

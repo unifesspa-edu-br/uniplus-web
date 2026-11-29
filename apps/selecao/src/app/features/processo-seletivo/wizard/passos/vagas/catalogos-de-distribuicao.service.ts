@@ -2,7 +2,7 @@ import { TipoRegraCodigo } from '@uniplus/shared-data/selecao';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, forkJoin } from 'rxjs';
-import { ApiResult, coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
+import { ApiResult, coletarPaginas, isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   CursoDto,
   FormatoPedagogicoCodigo,
@@ -56,6 +56,7 @@ export class CatalogosDeDistribuicao {
   private readonly reservaApi = inject(ReservaDemograficaApi);
   private readonly regrasApi = inject(RegrasCatalogoApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly textos = inject(ProblemI18nService);
 
   readonly ofertas = signal<readonly OfertaCursoDto[]>([]);
   readonly cursos = signal<readonly CursoDto[]>([]);
@@ -219,7 +220,7 @@ export class CatalogosDeDistribuicao {
 
   private guardarCatalogos(resultados: CatalogosLidos): void {
     if (!catalogosValidos(resultados)) {
-      this.anunciarErro();
+      this.anunciarFalhaDosCatalogos(resultados);
       return;
     }
     const { ofertas, cursos, modalidades, referencias, distribuicao, ajuste, cascata } = resultados;
@@ -233,8 +234,15 @@ export class CatalogosDeDistribuicao {
     this.carregando.set(false);
   }
 
-  private anunciarErro(): void {
-    this.erro.set('Não foi possível carregar os catálogos de ofertas, modalidades e regras.');
+  private anunciarFalhaDosCatalogos(resultados: CatalogosLidos): void {
+    const falha = Object.values(resultados).find((resultado) => !isApiOk(resultado));
+    this.anunciarErro(
+      falha && !isApiOk(falha) ? this.textos.resolve(falha.problem).title : undefined,
+    );
+  }
+
+  private anunciarErro(mensagem = this.textos.semResposta().title): void {
+    this.erro.set(mensagem);
     this.carregando.set(false);
   }
 }

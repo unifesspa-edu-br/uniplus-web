@@ -30,6 +30,7 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
   it('bloqueia com aviso visível somente quando há regra e uma lista falhou', () => {
     const vocabularios = TestBed.inject(VocabulariosDaRegra);
     (vocabularios.indisponivel as ReturnType<typeof signal<boolean>>).set(true);
+    vi.spyOn(vocabularios, 'mensagem').mockReturnValue('Falha do vocabulário');
     const fixture = abrirNoCronograma();
     const host = fixture.nativeElement as HTMLElement;
     const avancar = () => host.querySelector<HTMLButtonElement>('.wiz-footer .btn--primary');
@@ -62,7 +63,7 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
     fixture.componentInstance.store.patchObjectSection('cronograma', { fases: [fase] });
     fixture.detectChanges();
     expect(avancar()?.disabled).toBe(true);
-    expect(avancar()?.parentElement?.textContent).toContain('Não foi possível carregar');
+    expect(avancar()?.parentElement?.textContent).toContain('Falha do vocabulário');
     const recarregar = vi.spyOn(vocabularios, 'recarregarIndisponiveis');
     const botao = Array.from(host.querySelectorAll('button')).find((item) =>
       item.textContent?.includes('Tentar de novo'),

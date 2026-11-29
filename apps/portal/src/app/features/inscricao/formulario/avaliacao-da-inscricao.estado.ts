@@ -25,9 +25,6 @@ import { apresentarDocumentos } from './documentos-da-avaliacao';
 /** O tempo sem nova mudança antes de consultar: quem digita não dispara uma consulta por tecla. */
 export const ESPERA_DA_CONSULTA_MS = 400;
 
-const FORA_DO_PERIODO = 'uniplus.selecao.inscricao.fora_do_periodo';
-const FALHA_GENERICA = 'Não foi possível atualizar agora.';
-
 interface Consulta {
   readonly revisao: number;
   readonly corpo: AvaliacaoDaInscricaoRequest;
@@ -197,18 +194,9 @@ export class AvaliacaoDaInscricaoEstado {
     else this.erro.set(this.mensagemDaFalha(resultado.problem));
   }
 
-  /**
-   * As causas que a API deu; sem elas, o título da recusa (4xx), e o do período fechado tem
-   * orientação própria na tradução do problema. Fora da recusa (5xx e rede), só o período fechado
-   * mostra o título; o resto, e a recusa sem título, fica com o texto genérico.
-   */
   private mensagemDaFalha(problem: ProblemDetails): string {
-    if (!ehRecusaDaApi(problem)) {
-      return problem.code === FORA_DO_PERIODO
-        ? this.problemas.resolve(problem).title
-        : FALHA_GENERICA;
-    }
-    return textoDasCausasOuTitulo(problem, this.problemas.resolve(problem).title || FALHA_GENERICA);
+    const titulo = this.problemas.resolve(problem).title;
+    return ehRecusaDaApi(problem) ? textoDasCausasOuTitulo(problem, titulo) : titulo;
   }
 
   // As modalidades de uma opção cujo curso mudou não valem para o curso novo, e com duas opções elas

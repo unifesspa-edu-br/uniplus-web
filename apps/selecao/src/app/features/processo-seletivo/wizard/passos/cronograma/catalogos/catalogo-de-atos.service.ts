@@ -1,11 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { TipoAtoPublicadoDto, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 
 import { hojeNoFusoInstitucional } from '../../../shared/fuso-institucional';
 import { vigenteNoDia } from '../../../shared/vigencia';
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
  * Os tipos de ato publicado, do módulo Publicações, com a série completa de vigências: o servidor
@@ -54,15 +53,11 @@ export class CatalogoDeAtos {
   );
 
   private readonly leitura = new LeituraDeCatalogo({
-    buscar: () =>
-      coletarPaginas((cursor) => this.atosApi.listar({ cursor, vigentes: false })).pipe(
-        map(dadosOuNulo),
-      ),
+    buscar: () => coletarPaginas((cursor) => this.atosApi.listar({ cursor, vigentes: false })),
     aplicar: (dados) => {
       this.diaDeReferencia.set(hojeNoFusoInstitucional());
       this.atos.set(dados);
     },
-    mensagemDeErro: 'Não foi possível carregar os atos publicados.',
   });
 
   readonly carregando = this.leitura.carregando;

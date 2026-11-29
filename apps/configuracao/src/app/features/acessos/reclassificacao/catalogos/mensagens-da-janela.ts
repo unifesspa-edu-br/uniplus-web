@@ -1,4 +1,4 @@
-import type { MensagemDaRecusa } from '../mensagens-de-versao';
+import type { MensagemDaRecusa } from './mensagens-de-versao';
 
 export const MENSAGENS_DA_JANELA: Readonly<Record<string, MensagemDaRecusa>> = {
   'pedido.perfil_em_revisao_das_concessoes': {

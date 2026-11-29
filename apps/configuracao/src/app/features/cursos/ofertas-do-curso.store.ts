@@ -72,7 +72,7 @@ export class OfertasDoCursoStore {
     if (problem) {
       return this.problemI18n.resolve(problem).title;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar as ofertas do curso.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   /** O curso cujas ofertas o drawer mostra; `null` com o drawer fechado. */

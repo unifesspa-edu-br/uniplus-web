@@ -25,7 +25,7 @@ describe('apiResultInterceptor', () => {
   });
 
   describe('catálogo desatualizado', () => {
-    const MENSAGEM = 'O sistema está sendo atualizado. Tente novamente em instantes.';
+    const MENSAGEM = 'Catalog out of date';
     const desatualizado: ProblemDetails = {
       type: 'x',
       title: 'Catalog out of date',
@@ -34,10 +34,6 @@ describe('apiResultInterceptor', () => {
       code: 'uniplus.autorizacao.catalogo.desatualizado',
       traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
     };
-
-    function textoDaMensagem(m: { title: string; detail?: string }): string {
-      return m.detail ? `${m.title} ${m.detail}` : m.title;
-    }
 
     function falhar(): ApiFailure {
       const simulada = problemJson(503, 'Service Unavailable', desatualizado);
@@ -48,7 +44,7 @@ describe('apiResultInterceptor', () => {
       const { problem } = falhar();
 
       expect(problem.title).toBe(MENSAGEM);
-      expect(problem.detail).toBeUndefined();
+      expect(problem.detail).toBe(desatualizado.detail);
       expect(problem.code).toBe(desatualizado.code);
     });
 
@@ -72,8 +68,8 @@ describe('apiResultInterceptor', () => {
       const mensagem = TestBed.inject(ProblemI18nService).resolve(falhar().problem);
 
       expect(mensagem.title).toBe(MENSAGEM);
-      expect(mensagem.detail).toBeUndefined();
-      expect(textoDaMensagem(mensagem)).toBe(MENSAGEM);
+      expect(mensagem).toEqual({ title: desatualizado.title });
+      expect(mensagem.title).toBe(MENSAGEM);
     });
 
     it('não altera o texto de outros problemas', () => {

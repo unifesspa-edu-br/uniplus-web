@@ -1,12 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
 import {
   fatoComOperadores,
   type FatoCandidatoComOperadores,
   FatosCandidatoApi,
 } from '@uniplus/shared-data/configuracao';
 
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
  * O catálogo de fatos do candidato, conjunto fechado, semeado e governado por código — o servidor
@@ -21,9 +20,8 @@ export class CatalogoDeFatos {
   readonly fatos = signal<readonly FatoCandidatoComOperadores[]>([]);
 
   private readonly leitura = new LeituraDeCatalogo({
-    buscar: () => this.fatosApi.listar().pipe(map(dadosOuNulo)),
+    buscar: () => this.fatosApi.listar(),
     aplicar: (dados) => this.fatos.set(dados.map(fatoComOperadores)),
-    mensagemDeErro: 'Não foi possível carregar os fatos do candidato.',
   });
 
   readonly carregando = this.leitura.carregando;

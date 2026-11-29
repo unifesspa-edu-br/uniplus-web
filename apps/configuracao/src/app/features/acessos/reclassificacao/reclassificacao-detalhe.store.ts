@@ -3,6 +3,7 @@ import { ProblemI18nService, useApiResource } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { AUTORIZACAO_BASE_PATH, type ReclassificacaoDto } from '@uniplus/shared-data/autorizacao';
 import { desfechoDaLeitura } from '../desfecho-da-leitura';
+import { textoDaFalhaDeLeitura, tituloDaFalhaDeLeitura } from './falha-da-leitura';
 import { notificarFalhasDeLeitura } from '../falha-de-servidor';
 import { LeituraDosPerfis } from '../versoes/leitura-dos-perfis';
 
@@ -18,7 +19,11 @@ export class ReclassificacaoDetalheStore implements LeituraDosPerfis {
       ? undefined
       : { url: `${this.basePath}/api/autorizacao/reclassificacoes/${encodeURIComponent(id)}` };
   });
-  private readonly desfecho = desfechoDaLeitura([this.recurso], this.problemas);
+  private readonly desfecho = desfechoDaLeitura(
+    [this.recurso],
+    this.problemas,
+    textoDaFalhaDeLeitura,
+  );
   readonly reclassificacao = this.recurso.data;
   readonly carregando = this.recurso.isLoading;
   readonly falha = this.desfecho.falha;
@@ -26,7 +31,12 @@ export class ReclassificacaoDetalheStore implements LeituraDosPerfis {
   readonly mensagemDeErro = this.desfecho.mensagem;
 
   constructor() {
-    notificarFalhasDeLeitura(this.problemas, inject(NotificationService), [this.recurso.problem]);
+    notificarFalhasDeLeitura(
+      this.problemas,
+      inject(NotificationService),
+      [this.recurso.problem],
+      tituloDaFalhaDeLeitura,
+    );
   }
 
   recarregar(): void {

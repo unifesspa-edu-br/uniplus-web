@@ -92,6 +92,21 @@ describe('EtapasDoEnvioDoEdital', () => {
     expect(etapas.anexo()?.documentoAPublicarId).toBeUndefined();
   });
 
+  it('mostra a mensagem padrão quando o envio ao storage falha sem resposta', async () => {
+    void etapas.anexar(pdf());
+    await tick();
+    controller.expectOne(ROTA_DOCUMENTOS).flush(iniciacao(), {
+      status: 201,
+      statusText: 'Created',
+    });
+    await tick();
+    controller.expectOne(URL_ASSINADA).error(new ProgressEvent('error'));
+    await tick();
+    expect(etapas.anexo()?.mensagemErro).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+  });
+
   /**
    * Uma segunda escolha durante o envio trocaria o arquivo sob os pés do fluxo:
    * o anexo exibiria o nome do primeiro e o storage receberia os bytes do

@@ -12,7 +12,6 @@ import {
 import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi, type AnexoParaEnvioDto } from '@uniplus/shared-data/autorizacao';
-import { mensagemDaRecusa } from './falha-de-servidor';
 
 export type FaseDoEnvio = 'registrando' | 'enviando' | 'confirmando';
 
@@ -28,7 +27,7 @@ export type DesfechoDaAbertura =
   | 'abandonada'
   | { readonly recusa: string };
 
-const FALHA_NO_ARMAZENAMENTO = 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.';
+const FALHA_NO_ARMAZENAMENTO = new ProblemI18nService().semResposta().title;
 const ENDERECO_VENCIDO = 'O endereço de envio venceu. Tente novamente para obter um novo.';
 
 /**
@@ -114,6 +113,8 @@ export class AnexoDoPedidoService {
   }
 
   private texto(problema: ProblemDetails): string {
-    return mensagemDaRecusa(this.problemas, this.notificacoes, problema);
+    const title = this.problemas.resolve(problema).title;
+    if (problema.status >= 500) this.notificacoes.errorFromProblem(problema, { title });
+    return title;
   }
 }

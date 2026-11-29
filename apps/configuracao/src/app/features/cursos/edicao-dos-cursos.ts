@@ -218,7 +218,7 @@ export class EdicaoDosCursos {
     // Só a oferta viva bloqueia a remoção com 409: em vez de reexibir o texto, abre o drawer de
     // ofertas com as que a impedem. Qualquer outra recusa mantém a confirmação aberta.
     if (problem.code === REMOCAO_BLOQUEADA_POR_OFERTA_CODE) {
-      this.resultadoDaRemocao.set(`Não foi possível remover o curso ${curso.codigo}.`);
+      this.resultadoDaRemocao.set(titulo);
       this.fecharConfirmacaoDaRemocao();
       this.ofertas.abrirPorBloqueio(curso, titulo);
       return;
