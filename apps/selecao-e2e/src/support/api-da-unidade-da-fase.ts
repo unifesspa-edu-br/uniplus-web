@@ -104,7 +104,7 @@ function detalheDoProcesso(capturado: Capturado) {
     situacao: capturado.publicado
       ? { codigo: 'PUBLICADO', rotulo: 'Publicado' }
       : { codigo: 'RASCUNHO', rotulo: 'Rascunho' },
-    cronogramaFases: [capturado.fase],
+    cronogramaFases: [capturado.fase, ...PROCESSO_PUBLICADO_COMPLETO.cronogramaFases.slice(1)],
     formularios: formulariosNaFase(capturado.fase.id),
     atendimentoEspecializado: null,
     regrasDeComprovacao: PROCESSO_PUBLICADO_COMPLETO.regrasDeComprovacao.slice(0, 1),

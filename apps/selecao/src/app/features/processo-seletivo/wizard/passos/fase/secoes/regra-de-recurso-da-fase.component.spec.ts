@@ -1,4 +1,5 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
+import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import {
   EfeitoSuspensivoCodigo,
   GuardaDaVagaCodigo,
@@ -12,6 +13,7 @@ import { umaLeituraDoRecurso } from '../../../shared/configuracao-do-recurso/par
 import { fase, montarFase } from '../fase.testing';
 import { faseComRegra, PREFIXO, REGRA } from './regra-de-recurso-da-fase.testing';
 import { conferirSemPendenciasDosMotivos } from '../motivos/motivos-nos-passos.testing';
+import { formularioDoRascunho } from '../../formulario/formulario-de-inscricao.testing';
 
 describe('RegraDeRecursoDaFaseComponent', () => {
   let controller: HttpTestingController;
@@ -45,6 +47,20 @@ describe('RegraDeRecursoDaFaseComponent', () => {
     comCronograma(faseComRegra(regra));
     detectar();
   };
+
+  it('oferece apenas formulários da fase aberta', () => {
+    const formulario = formularioDoRascunho(conteudoInicial(), {
+      codigo: 'RECURSO',
+      faseCodigo: 'AVALIACAO',
+    });
+    store.projetarSecao('formulario', {
+      formularios: [formulario, { ...formulario, codigo: 'OUTRO', faseCodigo: 'OUTRA' }],
+    });
+    detectar();
+    expect(
+      Array.from(campo<HTMLSelectElement>('formulario').options).map((opcao) => opcao.value),
+    ).toEqual(['', 'RECURSO']);
+  });
 
   it('desenha o prazo de interposição e o da 2ª instância, cada um ligado ao rótulo e à ajuda', () => {
     for (const par of ['prazo-interposicao', 'prazo-segunda']) {

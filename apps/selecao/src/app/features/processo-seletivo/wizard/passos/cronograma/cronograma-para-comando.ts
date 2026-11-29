@@ -136,6 +136,7 @@ type ParametrosDoRecursoInput = Pick<
   | 'prazoSegundaInstanciaUnidade'
   | 'efeitoSuspensivo'
   | 'quemPodeRecorrer'
+  | 'formularioCodigo'
   | 'guardaDaVaga'
 >;
 
@@ -149,6 +150,7 @@ type ParametrosDoRecursoInput = Pick<
 export function parametrosParaComando(parametros: ParametrosDoRecurso): ParametrosDoRecursoInput {
   return {
     ...parametrosExigidos(parametros),
+    formularioCodigo: codigoOuNulo(parametros.formularioCodigo),
     prazoSegundaInstanciaValor: decimalDoCampo(parametros.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: codigoOuNulo(parametros.prazoSegundaInstanciaUnidade),
     guardaDaVaga: codigoOuNulo(parametros.guardaDaVaga),

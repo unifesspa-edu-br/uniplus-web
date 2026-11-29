@@ -46,6 +46,7 @@ const PROCEDIMENTO_SEM_SUGESTAO = {
 
 function faseComRecurso(procedimentos: readonly unknown[]) {
   return faseDoServidor({
+    faseCanonica: { coletaInscricao: false },
     publicacoes: {
       produtos: [PRODUTO],
       produzResultado: true,
@@ -53,7 +54,10 @@ function faseComRecurso(procedimentos: readonly unknown[]) {
         id: '01960000-0000-7000-0000-0000000009c5',
         produtoAncoraId: PRODUTO.id,
         regra: REGRA_DO_RECURSO,
-        parametros: PARAMETROS_DO_RECURSO_DO_SERVIDOR,
+        parametros: {
+          ...PARAMETROS_DO_RECURSO_DO_SERVIDOR,
+          formularioCodigo: 'RECURSO_HOMOLOGACAO',
+        },
         procedimentos,
       },
     },
@@ -72,6 +76,19 @@ async function abrirCronograma(
   await mockarCatalogos(page);
   await mockarProcesso(page, {
     status: 'publicado',
+    formularios: [
+      {
+        codigo: 'RECURSO_HOMOLOGACAO',
+        faseId: '01960000-0000-7000-0000-000000000a01',
+        obrigatorio: false,
+        consequenciaDaFaltaDeEnvio: null,
+        titulo: 'Recurso da homologação',
+        modeloOrigem: null,
+        paginas: [],
+        coleta: { itens: [], grupos: [] },
+        termos: [],
+      },
+    ],
     cronogramaFases: [faseComRecurso(procedimentos)],
   });
   await page.goto(`/processo-seletivo/${PROCESSO_ID}`);

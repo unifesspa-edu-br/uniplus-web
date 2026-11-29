@@ -61,7 +61,7 @@ const SELETOR_DE_CONTROLES = [
   'input',
   'select',
   'textarea',
-  'button',
+  'button:not([role="tab"])',
   '[contenteditable="true"]',
   '[role="button"]',
   '[role="combobox"]',
@@ -73,8 +73,8 @@ const SELETOR_DE_CONTROLES = [
 ].join(', ');
 
 /**
- * Ações de leitura que são botão: abrir o edital e os anexos já publicados não edita nada. Qualquer outro
- * botão em consulta é ação de edição.
+ * Além das abas de navegação, abrir o edital e os anexos já publicados são ações de leitura.
+ * Os demais botões em consulta são detectados como possíveis ações de edição.
  */
 const BOTOES_DE_LEITURA = ['Abrir o edital', 'Abrir'];
 
@@ -137,7 +137,8 @@ test.describe('Varredura da consulta — todos os passos, matriz DS @ds', () => 
     await page.locator('.wiz-content').evaluate((raiz) => {
       raiz.insertAdjacentHTML(
         'beforeend',
-        '<input id="sabotagem-campo" aria-label="Valor" />' +
+        '<button id="aba-leitura" role="tab" type="button">Outra aba</button>' +
+          '<input id="sabotagem-campo" aria-label="Valor" />' +
           '<button id="sabotagem-acao" type="button">Remover</button>' +
           '<div id="sabotagem-papel" role="button" tabindex="0">Acrescentar</div>',
       );
@@ -147,6 +148,7 @@ test.describe('Varredura da consulta — todos os passos, matriz DS @ds', () => 
     expect(achados).toEqual(
       expect.arrayContaining(['sabotagem-campo', 'sabotagem-acao', 'sabotagem-papel']),
     );
+    expect(achados).not.toContain('aba-leitura');
     await expect(page.getByRole('button', { name: ACOES_DE_EDICAO })).toHaveCount(2);
   });
 });

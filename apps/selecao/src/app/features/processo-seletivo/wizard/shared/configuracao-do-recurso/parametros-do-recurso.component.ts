@@ -71,6 +71,7 @@ export class ParametrosDoRecursoComponent {
 
   readonly parametros = input.required<ParametrosDoRecurso>();
   readonly leitura = input.required<LeituraDoRecurso>();
+  readonly formularios = input<readonly { codigo: string; rotulo: string }[]>([]);
   /** As recusas da configuração, ativas e a conferir, cada uma no campo dos parâmetros a que se refere. */
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   /** Base dos `id`: a fase dá um por regra de recurso, e a etapa um por recurso. */
@@ -127,6 +128,13 @@ export class ParametrosDoRecursoComponent {
       this.rotulos().quemPodeRecorrer,
     ),
   );
+  protected readonly opcoesDeFormulario = computed(() =>
+    opcoesParaEscolha(this.formularios(), this.parametros().formularioCodigo),
+  );
+
+  protected escolherFormulario(evento: Event): void {
+    this.alterarTexto('formularioCodigo', (evento.target as HTMLSelectElement).value);
+  }
   protected readonly opcoesDaGuarda = computed(() =>
     opcoesDaGuarda(
       this.catalogo.guardasDaVaga(),

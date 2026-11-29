@@ -270,7 +270,7 @@ function detalheDoProcesso(servidor: ServidorDasBancas) {
     ...PROCESSO_PUBLICADO_COMPLETO,
     formularios: formulariosNaFase(servidor.fase.id),
     situacao: situacaoDoProcesso(servidor.situacao),
-    cronogramaFases: [servidor.fase],
+    cronogramaFases: [servidor.fase, ...PROCESSO_PUBLICADO_COMPLETO.cronogramaFases.slice(1)],
     etapas: [servidor.etapa],
     atendimentoEspecializado: null,
     regrasDeComprovacao: PROCESSO_PUBLICADO_COMPLETO.regrasDeComprovacao.slice(0, 1),

@@ -71,6 +71,24 @@ describe('ParametrosDoRecursoEmConsultaComponent', () => {
     expect(conteudo).toContain('3 — DIAS_UTEIS');
   });
 
+  it.each([
+    ['RECURSO_NOTAS', 'RECURSO_NOTAS'],
+    ['', 'Não informado'],
+  ])('mostra o formulário indicado %s', (codigo, valor) => {
+    const raiz = montar(
+      { ...PARAMETROS_SEM_INSTANCIA_SUPERIOR, formularioCodigo: codigo },
+      umaLeituraDoRecurso(),
+    );
+    const campos = Array.from(raiz.querySelectorAll('ui-valor-em-consulta'));
+    const campo = campos.find((item) =>
+      item.textContent?.includes('Formulário que o candidato preenche para recorrer'),
+    );
+
+    expect(
+      campo?.textContent?.replace('Formulário que o candidato preenche para recorrer', '').trim(),
+    ).toBe(valor);
+  });
+
   it('não oferece controle algum: é só leitura', () => {
     const raiz = montar(PARAMETROS_COM_INSTANCIA_SUPERIOR, umaLeituraDoRecurso({ rotulos }));
 

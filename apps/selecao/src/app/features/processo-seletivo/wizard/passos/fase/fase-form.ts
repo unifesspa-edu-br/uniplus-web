@@ -39,6 +39,7 @@ export interface RecursoForm {
   readonly admiteInstanciaSuperior: FormControl<boolean | null>;
   readonly efeitoSuspensivo: FormControl<EfeitoSuspensivoCodigo | ''>;
   readonly quemPodeRecorrer: FormControl<QuemPodeRecorrerCodigo | ''>;
+  readonly formularioCodigo: FormControl<string>;
   readonly guardaDaVaga: FormControl<GuardaDaVagaCodigo | ''>;
   readonly prazoSegundaInstanciaValor: FormControl<string>;
   readonly prazoSegundaInstanciaUnidade: FormControl<UnidadePrazoCodigo | ''>;
@@ -157,6 +158,7 @@ function controlesDosParametros(
     admiteInstanciaSuperior: controle(recurso.admiteInstanciaSuperior),
     efeitoSuspensivo: controle(recurso.efeitoSuspensivo),
     quemPodeRecorrer: controle(recurso.quemPodeRecorrer),
+    formularioCodigo: controle(recurso.formularioCodigo),
     guardaDaVaga: controle(recurso.guardaDaVaga),
     prazoSegundaInstanciaValor: controle(recurso.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: controle(recurso.prazoSegundaInstanciaUnidade),

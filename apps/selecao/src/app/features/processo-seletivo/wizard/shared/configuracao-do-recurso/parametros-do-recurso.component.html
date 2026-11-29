@@ -90,6 +90,45 @@
     }
   </fieldset>
 
+  <div class="field form-grid__full">
+    <label class="field__label" [attr.for]="idsDaTela.formularioCodigo">
+      Formulário que o candidato preenche para recorrer
+    </label>
+    <select
+      class="field__control"
+      [attr.id]="idsDaTela.formularioCodigo"
+      [value]="parametrosAtuais.formularioCodigo"
+      [disabled]="desabilitado()"
+      [attr.aria-invalid]="ativasDe('formularioCodigo').length ? 'true' : null"
+      [attr.aria-describedby]="
+        idsDaTela.formularioCodigo +
+        '-ajuda' +
+        (recusasDe('formularioCodigo').length ? ' ' + idsDaTela.formularioCodigo + '-recusas' : '')
+      "
+      (change)="escolherFormulario($event)"
+    >
+      <option value="" [selected]="parametrosAtuais.formularioCodigo === ''">Não indicado</option>
+      @for (opcao of opcoesDeFormulario(); track opcao.codigo) {
+        <option
+          [value]="opcao.codigo"
+          [selected]="opcao.codigo === parametrosAtuais.formularioCodigo"
+        >
+          {{ opcao.rotulo }}{{ opcao.foraDoVocabulario ? ' (não encontrado)' : '' }}
+        </option>
+      }
+    </select>
+    <span class="field__hint" [attr.id]="idsDaTela.formularioCodigo + '-ajuda'"
+      >Crie o formulário no passo Formulários; a publicação confere</span
+    >
+    @if (recusasDe('formularioCodigo').length > 0) {
+      <sel-recusas-do-campo
+        [attr.id]="idsDaTela.formularioCodigo + '-recusas'"
+        tabindex="-1"
+        [recusas]="recusasDe('formularioCodigo')"
+      />
+    }
+  </div>
+
   <ui-escolha-com-explicacao
     class="form-grid__full"
     legenda="Efeito suspensivo na 1ª instância"

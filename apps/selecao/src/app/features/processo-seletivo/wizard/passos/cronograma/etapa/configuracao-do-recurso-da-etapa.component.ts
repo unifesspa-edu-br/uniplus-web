@@ -57,6 +57,15 @@ export class ConfiguracaoDoRecursoDaEtapaComponent {
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   private readonly recusas = inject(RecusasDoServidorNasEtapas);
 
+  protected readonly formulariosDaFase = computed(() => {
+    this.cronograma.versao();
+    const fase = this.grupo().controls.faseCodigo.value;
+    return this.store
+      .draft()
+      .formulario.formularios.filter((formulario) => fase !== '' && formulario.faseCodigo === fase)
+      .map((formulario) => ({ codigo: formulario.codigo, rotulo: formulario.codigo }));
+  });
+
   protected readonly prefixoDosParametros = computed(() =>
     prefixoDoRecursoDaEtapa(this.indiceDaEtapa(), this.indiceDoRecurso()),
   );

@@ -26,6 +26,7 @@ export const PARAMETROS_SEM_INSTANCIA_SUPERIOR: ParametrosDoRecurso = {
   admiteInstanciaSuperior: false,
   efeitoSuspensivo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
   quemPodeRecorrer: QuemPodeRecorrerCodigo.CADA_UM_CONTRA_O_PROPRIO_RESULTADO,
+  formularioCodigo: '',
   guardaDaVaga: GuardaDaVagaCodigo.ATE_O_RESULTADO_DEFINITIVO,
   prazoSegundaInstanciaValor: '',
   prazoSegundaInstanciaUnidade: '',

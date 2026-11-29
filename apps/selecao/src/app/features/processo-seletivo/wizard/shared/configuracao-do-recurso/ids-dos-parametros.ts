@@ -44,6 +44,7 @@ export function idsDosParametros(prefixo: string) {
     instanciaSuperior: idsDaInstanciaSuperior(prefixo),
     efeito: `${prefixo}-efeito`,
     quemPodeRecorrer: `${prefixo}-quem-pode-recorrer`,
+    formularioCodigo: `${prefixo}-formulario`,
     guarda: `${prefixo}-guarda`,
     aviso: `${prefixo}-aviso`,
   };
@@ -70,6 +71,7 @@ function alvosDasEscolhas(ids: IdsDosParametros, admiteInstanciaSuperior: boolea
     ],
     efeitoSuspensivo: [`${ids.efeito}-grupo`],
     quemPodeRecorrer: [`${ids.quemPodeRecorrer}-grupo`],
+    formularioCodigo: [ids.formularioCodigo],
     guardaDaVaga: [`${ids.guarda}-grupo`],
   };
 }

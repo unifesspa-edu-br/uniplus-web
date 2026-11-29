@@ -49,6 +49,8 @@ const TIPO_DA_BANCA = {
 export const ID_DO_PROCESSO_COMPLETO = PROCESSO_PUBLICADO_DA_MEDICINA.id;
 
 const FASE_ID = '01a0d640-0000-7000-8000-0000000000a1';
+const FASE_RECURSO_ID = '01a0d640-0000-7000-8000-0000000000a6';
+const FASE_RECURSO_CANONICA_ID = '01a0d640-0000-7000-8000-0000000000a7';
 const FASE_CANONICA_ID = '01a0d640-0000-7000-8000-0000000000a2';
 const CODIGO_DA_FASE = 'COLETA_INSCRICAO';
 const TIPO_ETAPA_ID = '01a0d640-0000-7000-8000-0000000000b1';
@@ -66,6 +68,7 @@ export const UNIDADE_RESPONSAVEL_DA_FASE = {
 
 const PARAMETROS_DO_RECURSO: RecursoDaEtapa['parametros'] = {
   ...PARAMETROS_DO_RECURSO_DO_SERVIDOR,
+  formularioCodigo: 'RECURSO_HOMOLOGACAO',
   admiteInstanciaSuperior: true,
   prazoSegundaInstanciaValor: 3,
   prazoSegundaInstanciaUnidade: { codigo: 'DIAS_UTEIS', rotulo: 'Dias úteis' },
@@ -89,10 +92,23 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
       municipios: [{ codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' }],
     },
   } satisfies JsonDaApi<ConfiguracaoDoFadaDto>,
-  formularios: PROCESSO_PUBLICADO_DA_MEDICINA.formularios.map((formulario) => ({
-    ...formulario,
-    faseId: FASE_ID,
-  })),
+  formularios: [
+    ...PROCESSO_PUBLICADO_DA_MEDICINA.formularios.map((formulario) => ({
+      ...formulario,
+      faseId: FASE_ID,
+    })),
+    {
+      codigo: 'RECURSO_HOMOLOGACAO',
+      faseId: FASE_RECURSO_ID,
+      obrigatorio: false,
+      consequenciaDaFaltaDeEnvio: null,
+      titulo: 'Recurso da homologação',
+      modeloOrigem: null,
+      paginas: [],
+      coleta: { itens: [], grupos: [] },
+      termos: [],
+    },
+  ],
   criteriosDesempate: [
     {
       id: '01a0d640-0000-7000-8000-0000000000e2',
@@ -201,6 +217,20 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
         },
       ],
     }),
+    {
+      ...faseDoServidor({
+        id: FASE_RECURSO_ID,
+        codigo: 'RECURSO_HOMOLOGACAO',
+        faseCanonica: { origemId: FASE_RECURSO_CANONICA_ID, coletaInscricao: false },
+        cronograma: {
+          ordem: 2,
+          inicio: '2027-02-01T00:00:00Z',
+          fim: '2027-02-10T23:59:59Z',
+          unidadeResponsavel: UNIDADE_RESPONSAVEL_DA_FASE,
+        },
+      }),
+      chave: 'fase-2',
+    },
   ],
   regrasDeComprovacao: [
     regraDaExigencia({
@@ -328,6 +358,20 @@ export const FASES_CANONICAS = [
     admiteAgruparEtapas: true,
     baseLegal: null,
     coletaInscricao: true,
+    origemData: 'NO_EDITAL',
+    criadoEm: '2026-08-30T12:00:00Z',
+  },
+  {
+    id: FASE_RECURSO_CANONICA_ID,
+    codigo: 'RECURSO_HOMOLOGACAO',
+    nome: 'Recurso da homologação',
+    descricao: null,
+    unidadeSugerida: null,
+    agrupaEtapas: false,
+    permitePedidoDeReenvio: false,
+    admiteAgruparEtapas: false,
+    baseLegal: null,
+    coletaInscricao: false,
     origemData: 'NO_EDITAL',
     criadoEm: '2026-08-30T12:00:00Z',
   },

@@ -188,6 +188,18 @@ describe('etapa lida na consulta', () => {
     );
   });
 
+  it('inclui o formulário do recurso no resumo da etapa', () => {
+    const resultado = lida({ recursos: [{ ...recurso, formularioCodigo: 'RECURSO_NOTAS' }] });
+
+    expect(resultado.recursos).toEqual([
+      'prazo corre da publicação de Edital de abertura; prazo de interposição: 2 — Dias úteis; ' +
+        'efeito suspensivo: Sem efeito suspensivo; ' +
+        'quem pode recorrer: Cada candidato, contra o próprio resultado; ' +
+        'formulário do recurso: RECURSO_NOTAS; ' +
+        'guarda da vaga: Guarda a vaga até o resultado definitivo; não admite instância superior',
+    ]);
+  });
+
   it('mostra o código quando a leitura não trouxe o nome da unidade', () => {
     const [texto] = lida({
       recursos: [

@@ -32,6 +32,7 @@ const IDS_ESPERADOS = {
   },
   efeito: 'recurso-x-efeito',
   quemPodeRecorrer: 'recurso-x-quem-pode-recorrer',
+  formularioCodigo: 'recurso-x-formulario',
   guarda: 'recurso-x-guarda',
   aviso: 'recurso-x-aviso',
 };
