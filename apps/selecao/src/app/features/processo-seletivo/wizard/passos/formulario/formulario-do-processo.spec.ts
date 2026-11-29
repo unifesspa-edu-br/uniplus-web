@@ -9,19 +9,23 @@ import {
   OperadorCodigo,
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/selecao';
-import type { ConteudoDoFormulario } from '@uniplus/shared-inscricao/formulario';
+import type {
+  ConteudoDoFormulario,
+  PaginaDoFormulario,
+} from '@uniplus/shared-inscricao/formulario';
 import {
   conteudoDoFormulario,
   fatosAcrescentados,
   itensParaEnvio,
   planoDeGravacao,
 } from './formulario-do-processo';
+import { rotulado } from '../../shared/enum-da-resposta.testing';
 
 type RegrasDoFato = FatoColetadoDto['regras'];
 
 const regras = (extra: Partial<RegrasDoFato> = {}): RegrasDoFato => ({
   exibicao: null,
-  obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+  obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
   restricoes: [],
   impedimento: null,
   ...extra,
@@ -38,7 +42,7 @@ const fato = (
   paginaCodigo,
   apresentacao: {
     rotulo: fatoCodigo,
-    tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
+    tipoDeCampo: rotulado(TipoDeCampoCodigo.SIM_OU_NAO),
     ajuda: null,
     pedirConfirmacao: false,
   },
@@ -49,6 +53,16 @@ const fato = (
 });
 
 const pagina = (codigo: string, ordem: number): FormularioDto['paginas'][number] => ({
+  codigo,
+  ordem,
+  tipo: rotulado(TipoPaginaFormularioCodigo.SECAO),
+  bloco: null,
+  apresentacao: { titulo: codigo, descricao: null, aviso: null },
+  exibicao: null,
+});
+
+/** A seção como o editor a guarda: o tipo pelo código, sem o rótulo da API. */
+const paginaNoEditor = (codigo: string, ordem: number): PaginaDoFormulario => ({
   codigo,
   ordem,
   tipo: TipoPaginaFormularioCodigo.SECAO,
@@ -70,8 +84,8 @@ const inscricao: FormularioDto = {
       fato('A', 1, 'S1', {
         regras: regras({
           obrigatoriedade: {
-            tipo: TipoObrigatoriedadeCodigo.QUANDO,
-            predicado: [[{ fato: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'X' }]],
+            tipo: rotulado(TipoObrigatoriedadeCodigo.QUANDO),
+            predicado: [[{ fato: 'NOME', operador: rotulado(OperadorCodigo.IGUAL), valor: 'X' }]],
           },
         }),
       }),
@@ -86,7 +100,7 @@ const inscricao: FormularioDto = {
         ocorrencias: { minimo: 1, maximo: null, incluiCandidato: true },
         regras: {
           exibicao: null,
-          obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+          obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
         },
         subitens: [fato('PARENTESCO', 0, '')],
       },
@@ -184,7 +198,7 @@ describe('planoDeGravacao', () => {
   it('só uma seção acrescentada, com um item nela: cabeçalho, depois itens', () => {
     const comSecao = com((c) => ({
       ...c,
-      paginas: [...(c.paginas ?? []), pagina('S3', 3)],
+      paginas: [...(c.paginas ?? []), paginaNoEditor('S3', 3)],
       itens: [
         ...(c.itens ?? []),
         {
@@ -235,7 +249,7 @@ describe('planoDeGravacao', () => {
           },
           regras: {
             exibicao: [],
-            obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+            obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
           },
         },
       ],
@@ -287,11 +301,11 @@ describe('planoDeGravacao', () => {
           fato('NASCIMENTO', 0, 'S1', {
             apresentacao: {
               rotulo: 'NASCIMENTO',
-              tipoDeCampo: TipoDeCampoCodigo.DATA,
+              tipoDeCampo: rotulado(TipoDeCampoCodigo.DATA),
               ajuda: null,
               pedirConfirmacao: false,
             },
-            regras: regras({ restricoes: [faixa] }),
+            regras: regras({ restricoes: [{ ...faixa, tipo: rotulado(faixa.tipo) }] }),
           }),
         ],
         grupos: [],

@@ -214,10 +214,10 @@ describe('GravacaoDoProcesso', () => {
         tipoProcessoOrigemId: '01960000-0000-7000-0000-000000000001',
         origemCandidatos: OrigemCandidatosCodigo.INSCRICAO_PROPRIA,
         unidadeAdministradoraOrigemId: '01960000-0000-7000-0000-000000000002',
-        localidadeCodigoIbge: null,
-        localidadeNome: null,
-        localidadeUf: null,
-        identificadorLegivel: null,
+        localidadeCodigoIbge: '1504208',
+        localidadeNome: 'Marabá',
+        localidadeUf: 'PA',
+        identificadorLegivel: 'processo-seletivo-a',
       } as const;
       const criar = () =>
         gravacao.gravarRetida('criacao', (contexto) => api.criar(comando, contexto));

@@ -117,9 +117,32 @@ describe('InstituicaoPage — recusas do servidor ao salvar', () => {
       await p.propagar();
 
       expect(p.elemento('ui-endereco-geo').textContent).toContain(
-        'A cidade não corresponde ao CEP informado.',
+        'Cidade: A cidade não corresponde ao CEP informado.',
       );
       expect(p.edicao.erro()).toBeNull();
+    });
+
+    it('soma no bloco do endereço as recusas de endereco.<campo> e mostra a do CNPJ no campo', async () => {
+      (await p.enviar(`${ESCRITA}/${ID}`)).flush(
+        ...problema(422, {
+          code: 'uniplus.validacao',
+          errors: [
+            { field: 'endereco.cep', code: 'c1', message: 'CEP inválido.' },
+            { field: 'endereco.bairro', code: 'c2', message: 'Bairro longo demais.' },
+            {
+              field: 'Cnpj',
+              code: 'uniplus.organizacao.instituicao.campo_opcional_tamanho',
+              message: 'CNPJ inválido.',
+            },
+          ],
+        }),
+      );
+      await p.propagar();
+
+      const bloco = p.elemento('ui-endereco-geo').textContent ?? '';
+      expect(bloco).toContain('CEP: CEP inválido.');
+      expect(bloco).toContain('Bairro: Bairro longo demais.');
+      expect(p.elemento('#cfg-instituicao-cnpj-erro').textContent?.trim()).toBe('CNPJ inválido.');
     });
 
     it('a recusa de campo que o formulário não tem vai ao alerta com a orientação de revisar', async () => {

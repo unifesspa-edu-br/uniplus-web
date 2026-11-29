@@ -20,6 +20,7 @@ import { regraDoDto } from './wizard/shared/homologacao/regra-de-homologacao-con
 import {
   EDICOES_DA_REGRA_DO_SERVIDOR,
   REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
+  REGRA_DE_HOMOLOGACAO_ENVIADA,
 } from './wizard/shared/homologacao/regra-de-homologacao.testing';
 
 const FASE_NO_CATALOGO = FASES_CANONICAS.find((fase) => fase.id === ID_RESULTADO);
@@ -97,7 +98,7 @@ describe('ProcessoSeletivoPage: a publicação regrava o Cronograma sem mudar a 
       readonly FaseCronogramaInput[],
     ];
     expect(fases.map((fase) => fase.regraDeHomologacao)).toStrictEqual([
-      REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
+      REGRA_DE_HOMOLOGACAO_ENVIADA,
     ]);
     expect(publicacao).toHaveBeenCalledOnce();
     expect(definirCronogramaFases.mock.invocationCallOrder[0]).toBeLessThan(

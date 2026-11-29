@@ -83,6 +83,10 @@ export class PrazoDoRecursoComponent {
   readonly ids = input.required<IdsDoPrazo>();
   readonly recusasDoValor = input<readonly RecusaOrdenada[]>([]);
   readonly recusasDaUnidade = input<readonly RecusaOrdenada[]>([]);
+  /** O que a conferência da tela diz do valor em branco, antes de qualquer pedido ao servidor. */
+  readonly faltaDoValor = input<string | null>(null);
+  /** O que a conferência da tela diz da unidade em branco. */
+  readonly faltaDaUnidade = input<string | null>(null);
 
   readonly valorAlterado = output<string>();
   readonly unidadeAlterada = output<string>();
@@ -105,15 +109,26 @@ export class PrazoDoRecursoComponent {
   protected readonly unidadeDesabilitada = computed(
     () => this.desabilitado() || this.semUnidadeParaEscolher(),
   );
-  protected readonly valorInvalido = computed(() => this.invalido(this.recusasDoValor()));
-  protected readonly unidadeInvalida = computed(() => this.invalido(this.recusasDaUnidade()));
+  protected readonly idDaFaltaDoValor = computed(() => `${this.ids().valor}-falta`);
+  protected readonly idDaFaltaDaUnidade = computed(() => `${this.ids().unidade}-falta`);
+  protected readonly valorInvalido = computed(() =>
+    this.invalido(this.recusasDoValor(), this.faltaDoValor()),
+  );
+  protected readonly unidadeInvalida = computed(() =>
+    this.invalido(this.recusasDaUnidade(), this.faltaDaUnidade()),
+  );
   protected readonly descritoPeloValor = computed(() =>
-    this.descritoPor(this.recusasDoValor(), this.ids().recusasDoValor, undefined),
+    this.descritoPor(
+      this.recusasDoValor(),
+      this.ids().recusasDoValor,
+      this.faltaDoValor() === null ? undefined : this.idDaFaltaDoValor(),
+    ),
   );
   protected readonly descritaPelaUnidade = computed(() =>
     this.descritoPor(
       this.recusasDaUnidade(),
       this.ids().recusasDaUnidade,
+      this.faltaDaUnidade() === null ? undefined : this.idDaFaltaDaUnidade(),
       this.semUnidadeParaEscolher() ? this.ids().situacao : undefined,
     ),
   );
@@ -140,18 +155,20 @@ export class PrazoDoRecursoComponent {
     migrarFocoAposRenderizar(this.injetor, situacao, unidade);
   }
 
-  private invalido(recusas: readonly RecusaOrdenada[]): 'true' | null {
-    return haRecusaAtiva(recusas) ? 'true' : null;
+  private invalido(recusas: readonly RecusaOrdenada[], falta: string | null): 'true' | null {
+    return haRecusaAtiva(recusas) || falta !== null ? 'true' : null;
   }
 
   private descritoPor(
     recusas: readonly RecusaOrdenada[],
     idDasRecusas: string,
-    idDaSituacao: string | undefined,
+    idDaFalta: string | undefined,
+    idDaSituacao?: string,
   ): string | null {
     return idsPresentes([
       this.ids().ajuda,
       idDaSituacao,
+      idDaFalta,
       recusas.length > 0 ? idDasRecusas : undefined,
     ]);
   }

@@ -22,7 +22,10 @@ import {
 describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
   it('manda uma regra de documento por exigência declarada', () => {
     const regrasDeComprovacao = comando(
-      rascunho(exigencia({ faseCodigo: 'ISENCAO' }), exigencia({ faseCodigo: 'HABILITACAO' })),
+      rascunho(
+        exigencia({ faseCodigo: 'ISENCAO', formularioCodigo: 'INSCRICAO' }),
+        exigencia({ faseCodigo: 'HABILITACAO' }),
+      ),
     );
 
     expect(regrasDeComprovacao).toHaveLength(2);
@@ -34,8 +37,26 @@ describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
     ).toBe(true);
   });
 
+  it('não monta o pedido do documento lido que ficou sem formulário', () => {
+    const lido = exigencia({ faseCodigo: '', faseIdLido: 'fase-fora', formularioCodigo: null });
+    expect(comando(rascunho(lido))).toEqual([]);
+  });
+
+  it('envia a exigência nova do documento lido estendido a todas as fases', () => {
+    const lido = exigencia({ faseCodigo: '', faseIdLido: 'fase-fora', formularioCodigo: 'X' });
+    const estendido = { ...rascunho(lido), emTodasAsFases: [ID_RG] };
+
+    const habilitacao = comando(estendido).find(
+      (regra) => regra.documento?.momento?.faseId === ID_HABILITACAO,
+    );
+
+    expect(habilitacao?.documento?.momento?.formularioCodigo).toBe('HABILITACAO');
+  });
+
   it('resolve a fase pelo código, que é o que sobrevive à reconciliação do servidor', () => {
-    const regrasDeComprovacao = comando(rascunho(exigencia({ faseCodigo: 'ISENCAO' })));
+    const regrasDeComprovacao = comando(
+      rascunho(exigencia({ faseCodigo: 'ISENCAO', formularioCodigo: 'INSCRICAO' })),
+    );
     expect(regrasDeComprovacao[0].documento?.momento?.faseId).toBe(ID_ISENCAO);
   });
 

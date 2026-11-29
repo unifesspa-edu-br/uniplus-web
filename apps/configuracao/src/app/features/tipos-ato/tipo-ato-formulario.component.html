@@ -31,6 +31,7 @@
               aria-required="true"
               [readonly]="modo() === 'editar'"
               [attr.aria-invalid]="erroDoCampo('codigo') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('codigo') ? 'codigo-erro' : null"
             />
             <span class="field__hint">
               @if (modo() === 'editar') {
@@ -40,7 +41,9 @@
               }
             </span>
             @if (erroDoCampo('codigo')) {
-              <span class="field__error">{{ erroDoCampo('codigo') }}</span>
+              <span class="field__error" id="codigo-erro" role="alert">{{
+                erroDoCampo('codigo')
+              }}</span>
             }
           </label>
           <label class="field" [class.is-error]="erroDoCampo('nome')">
@@ -51,9 +54,12 @@
               formControlName="nome"
               aria-required="true"
               [attr.aria-invalid]="erroDoCampo('nome') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('nome') ? 'nome-erro' : null"
             />
             @if (erroDoCampo('nome')) {
-              <span class="field__error">{{ erroDoCampo('nome') }}</span>
+              <span class="field__error" id="nome-erro" role="alert">{{
+                erroDoCampo('nome')
+              }}</span>
             }
           </label>
         </div>
@@ -70,9 +76,12 @@
               formControlName="vigenciaInicio"
               aria-required="true"
               [attr.aria-invalid]="erroDoCampo('vigenciaInicio') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('vigenciaInicio') ? 'vigenciaInicio-erro' : null"
             />
             @if (erroDoCampo('vigenciaInicio')) {
-              <span class="field__error">{{ erroDoCampo('vigenciaInicio') }}</span>
+              <span class="field__error" id="vigenciaInicio-erro" role="alert">{{
+                erroDoCampo('vigenciaInicio')
+              }}</span>
             }
           </label>
           <label class="field" [class.is-error]="erroDoCampo('vigenciaFim')">
@@ -82,13 +91,16 @@
               type="date"
               formControlName="vigenciaFim"
               [attr.aria-invalid]="erroDoCampo('vigenciaFim') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('vigenciaFim') ? 'vigenciaFim-erro' : null"
             />
             <span class="field__hint">
               Primeiro dia em que o tipo deixa de valer — a data informada já fica fora da vigência.
               Em branco, não tem fim previsto.
             </span>
             @if (erroDoCampo('vigenciaFim')) {
-              <span class="field__error">{{ erroDoCampo('vigenciaFim') }}</span>
+              <span class="field__error" id="vigenciaFim-erro" role="alert">{{
+                erroDoCampo('vigenciaFim')
+              }}</span>
             }
           </label>
         </div>
@@ -171,9 +183,12 @@
               class="textarea"
               formControlName="baseLegal"
               [attr.aria-invalid]="erroDoCampo('baseLegal') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('baseLegal') ? 'baseLegal-erro' : null"
             ></textarea>
             @if (erroDoCampo('baseLegal')) {
-              <span class="field__error">{{ erroDoCampo('baseLegal') }}</span>
+              <span class="field__error" id="baseLegal-erro" role="alert">{{
+                erroDoCampo('baseLegal')
+              }}</span>
             }
           </label>
         </div>

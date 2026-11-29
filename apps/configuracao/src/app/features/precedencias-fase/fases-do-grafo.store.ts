@@ -4,7 +4,7 @@ import {
   FasesCanonicasApi,
   type FaseCanonicaVocabularioDto,
 } from '@uniplus/shared-data/configuracao';
-import { comCodigoAparado, temCodigoUtilizavel } from '../../shared/codigo-e-rotulo';
+import { temCodigoUtilizavel } from '../../shared/codigo-e-rotulo';
 import { listaDeReferencia } from '../../shared/lista-de-referencia';
 
 export interface OpcaoDeFase {
@@ -26,7 +26,6 @@ export class FasesDoGrafoStore {
     () => this.api.listarVocabulario(),
     this.destroyRef,
     temCodigoUtilizavel,
-    comCodigoAparado,
   );
   private readonly cadastro = lookupCompleto(
     (cursor) => this.api.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),

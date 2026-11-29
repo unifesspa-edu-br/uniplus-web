@@ -71,12 +71,26 @@
 
     <div class="form-field">
       <label class="label" for="rev-tipo-ato">Tipo de ato</label>
-      <select class="input" id="rev-tipo-ato" formControlName="tipoAtoCodigo">
+      <select
+        class="input"
+        id="rev-tipo-ato"
+        formControlName="tipoAtoCodigo"
+        [attr.aria-invalid]="tipoDeAto().invalido ? 'true' : null"
+        [attr.aria-describedby]="tipoDeAto().descritoPor"
+      >
         <option value="">— escolher —</option>
         @for (tipo of prontidao.tiposAto(); track tipo.codigo) {
           <option [value]="tipo.codigo">{{ tipo.nome }} ({{ tipo.codigo }})</option>
         }
       </select>
+      @if (tipoDeAto().recusas.length > 0) {
+        <sel-recusas-do-campo
+          id="rev-tipo-ato-erro"
+          tabindex="-1"
+          [attr.role]="tipoDeAto().invalido ? 'alert' : null"
+          [recusas]="tipoDeAto().recusas"
+        />
+      }
     </div>
 
     <div class="form-field">
@@ -99,7 +113,20 @@
         inputmode="numeric"
         autocomplete="off"
         formControlName="ano"
+        [attr.aria-invalid]="ano().invalido ? 'true' : null"
+        [attr.aria-describedby]="ano().descritoPor"
       />
+      @if (ano().falta; as falta) {
+        <p class="field__erro" role="alert" id="rev-ano-falta">{{ falta }}</p>
+      }
+      @if (ano().recusas.length > 0) {
+        <sel-recusas-do-campo
+          id="rev-ano-erro"
+          tabindex="-1"
+          [attr.role]="ano().invalido ? 'alert' : null"
+          [recusas]="ano().recusas"
+        />
+      }
     </div>
 
     <div class="form-field">
@@ -147,7 +174,17 @@
         id="rev-periodo-inicio"
         type="datetime-local"
         formControlName="periodoInscricaoInicio"
+        [attr.aria-invalid]="inicioDoPeriodo().invalido ? 'true' : null"
+        [attr.aria-describedby]="inicioDoPeriodo().descritoPor"
       />
+      @if (inicioDoPeriodo().recusas.length > 0) {
+        <sel-recusas-do-campo
+          id="rev-periodo-inicio-erro"
+          tabindex="-1"
+          [attr.role]="inicioDoPeriodo().invalido ? 'alert' : null"
+          [recusas]="inicioDoPeriodo().recusas"
+        />
+      }
     </div>
     <div class="form-field">
       <label class="label" for="rev-periodo-fim">Fim do período de inscrição</label>
@@ -156,7 +193,17 @@
         id="rev-periodo-fim"
         type="datetime-local"
         formControlName="periodoInscricaoFim"
+        [attr.aria-invalid]="fimDoPeriodo().invalido ? 'true' : null"
+        [attr.aria-describedby]="fimDoPeriodo().descritoPor"
       />
+      @if (fimDoPeriodo().recusas.length > 0) {
+        <sel-recusas-do-campo
+          id="rev-periodo-fim-erro"
+          tabindex="-1"
+          [attr.role]="fimDoPeriodo().invalido ? 'alert' : null"
+          [recusas]="fimDoPeriodo().recusas"
+        />
+      }
     </div>
   </div>
   <p class="step-hint">

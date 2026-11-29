@@ -1,4 +1,5 @@
 import type { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import { valorExigido } from '../../shared/valor-exigido';
 import { DadosDoAtoRequest, PublicarProcessoSeletivoRequest } from '@uniplus/shared-data/selecao';
 
 import { WizardDraft } from '../../processo-seletivo.models';
@@ -10,9 +11,10 @@ import { instanteDoCampo } from '../../shared/fuso-institucional';
 import { SEM_CATALOGO, temFaseDeColetaInscricao } from './periodo-de-inscricao';
 
 /** Texto vazio vira `null` — nulo é o que os dois campos de período recebem quando não se aplicam. */
-function naoVazio(texto: string): string | null {
+/** O número do edital só viaja quando há texto; sem ele o campo é omitido, nunca vazio nem nulo. */
+function numeroDoPedido(texto: string): { readonly numero?: string } {
   const limpo = texto.trim();
-  return limpo === '' ? null : limpo;
+  return limpo === '' ? {} : { numero: limpo };
 }
 
 function inteiro(texto: string): number | null {
@@ -62,16 +64,22 @@ function mensagensDoPeriodoDeInscricao(publicacao: WizardDraft['publicacao']): s
   return mensagens;
 }
 
+const MENSAGEM_DO_ANO_EM_BRANCO = 'Informe o ano do ato de publicação.';
+
+/** O que falta no ano do ato, dito no campo; `null` quando o ano serve ao pedido. */
+export function faltaDoAnoDoAto(ano: string): string | null {
+  // `0` atravessa `inteiro()` como número válido e só o servidor o recusaria, depois da confirmação.
+  const valor = inteiro(ano);
+  return valor === null || valor <= 0 ? MENSAGEM_DO_ANO_EM_BRANCO : null;
+}
+
 /** Os campos do ato em branco, na ordem em que o formulário os apresenta. */
 function mensagensDosCamposDoAto(ato: WizardDraft['publicacao']['ato']): string[] {
   const mensagens: string[] = [];
   if (!ato.orgao.trim()) mensagens.push('Informe o órgão do ato de publicação.');
   if (!ato.serie.trim()) mensagens.push('Informe a série do ato de publicação.');
-
-  // `0` atravessa `inteiro()` como número válido e só o servidor o recusaria, depois da confirmação.
-  const ano = inteiro(ato.ano);
-  if (ano === null || ano <= 0) mensagens.push('Informe o ano do ato de publicação.');
-
+  const faltaDoAno = faltaDoAnoDoAto(ato.ano);
+  if (faltaDoAno !== null) mensagens.push(faltaDoAno);
   if (!ato.dataDoAto.trim()) mensagens.push('Informe a data do ato.');
   if (!ato.assinante.trim()) mensagens.push('Informe quem assina o ato.');
   if (!ato.tipoAtoCodigo.trim()) mensagens.push('Selecione o tipo do ato.');
@@ -110,7 +118,7 @@ function comoDadosDoAto(ato: WizardDraft['publicacao']['ato']): DadosDoAtoReques
   return {
     orgao: ato.orgao.trim(),
     serie: ato.serie.trim(),
-    ano: inteiro(ato.ano) ?? 0,
+    ano: valorExigido(inteiro(ato.ano), 'o ano do ato de publicação'),
     dataDoAto: ato.dataDoAto.trim(),
     assinante: ato.assinante.trim(),
     tipoAtoCodigo: ato.tipoAtoCodigo.trim(),
@@ -144,7 +152,7 @@ export function comoComandoDePublicacao(
 ): PublicarProcessoSeletivoRequest {
   const { publicacao } = draft;
   return {
-    numero: naoVazio(publicacao.numero),
+    ...numeroDoPedido(publicacao.numero),
     ...periodoDeInscricaoDoPedido(draft, fasePorId),
     documentoEditalId,
     ato: comoDadosDoAto(publicacao.ato),

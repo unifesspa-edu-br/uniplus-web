@@ -30,11 +30,14 @@ import {
   DADO_OPCAO,
   FONTE_MUNICIPIOS,
 } from './vocabulario-do-modelo.testing';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 const { ELIMINA_DO_PROCESSO, RETIRA_A_MODALIDADE, RETIRA_O_ACRESCIMO } =
   ConsequenciaDoDescumprimentoCodigo;
 const SEM_CONSEQUENCIA = { codigo: '', rotulo: 'Sem consequência definida' };
-const GESTANTE = [[{ fato: 'GESTANTE', operador: OperadorCodigo.IGUAL, valor: true }]];
+const GESTANTE = [
+  [{ fato: 'GESTANTE', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+];
 
 describe('ModeloFormularioEdicaoPage', () => {
   let fixture: ComponentFixture<ModeloFormularioEdicaoPage>;
@@ -68,7 +71,10 @@ describe('ModeloFormularioEdicaoPage', () => {
 
     expect(documentosExigidos).toHaveLength(2);
     const [atestado, novo] = documentosExigidos;
-    expect(atestado).toMatchObject({ tipoDocumentoCodigo: 'ATESTADO', quando: LAUDO.quando });
+    expect(atestado).toMatchObject({
+      tipoDocumentoCodigo: 'ATESTADO',
+      quando: [[{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: true }]],
+    });
     expect(novo).toMatchObject({ faseCodigo: 'INSCRICAO', quando: null });
   });
 
@@ -111,7 +117,7 @@ describe('ModeloFormularioEdicaoPage', () => {
 
   it('oferece o fato de município que a condição do documento cita', async () => {
     const municipio = [
-      [{ fato: 'MUNICIPIO', operador: OperadorCodigo.ALGUM_DE, valor: ['1500000'] }],
+      [{ fato: 'MUNICIPIO', operador: valorDeTeste(OperadorCodigo.ALGUM_DE), valor: ['1500000'] }],
     ];
     const extra = {
       fato: { ...fato('MUNICIPIO').fato, dominio: DADO_OPCAO, fonteValores: FONTE_MUNICIPIOS },

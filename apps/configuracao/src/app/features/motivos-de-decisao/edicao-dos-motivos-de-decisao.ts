@@ -202,9 +202,9 @@ export class EdicaoDosMotivosDeDecisao {
       return;
     }
     const id = this.motivoEmEdicaoId();
-    this.gravar('salvando', id, this.operacaoDeSalvamento(id), (result) =>
-      this.concluirSalvamento(result),
-    );
+    const operacao = this.operacaoDeSalvamento(id);
+    if (operacao === null) return;
+    this.gravar('salvando', id, operacao, (result) => this.concluirSalvamento(result));
   }
 
   confirmarMudanca(): void {
@@ -222,12 +222,12 @@ export class EdicaoDosMotivosDeDecisao {
     );
   }
 
-  private operacaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
+  private operacaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> | null {
     const valores = this.form.getRawValue();
     const chave = withIdempotencyKey(this.chave());
-    return id === null
-      ? this.api.criar(comandoDeCriacao(this.store.tipo(), valores), chave)
-      : this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
+    if (id !== null) return this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
+    const criacao = comandoDeCriacao(this.store.tipo(), valores);
+    return criacao === null ? null : this.api.criar(criacao, chave);
   }
 
   private preparar(modo: ModoDoMotivo, id: string | null, valores: ValoresDoMotivo): void {

@@ -52,6 +52,31 @@ describe('AnexoDoPedidoService', () => {
     expect(fases).toEqual(expect.arrayContaining(['registrando', 'confirmando']));
   });
 
+  it('informa o tamanho do arquivo ao registrar o anexo', async () => {
+    api.iniciarAnexo.mockReturnValue(of(recusa('uniplus.autorizacao.pedido.anexo_invalido')));
+
+    await TestBed.inject(AnexoDoPedidoService).anexar('p1', arquivo, () => undefined);
+
+    expect(api.iniciarAnexo.mock.calls[0]?.slice(0, 2)).toEqual(['p1', arquivo.size]);
+  });
+
+  it('resposta do armazenamento sem ETag é falha do envio e não chega à confirmação', async () => {
+    api.iniciarAnexo.mockReturnValue(of(ok(PARA_ENVIO)));
+    armazenamento.enviar.mockReturnValue(of(new HttpResponse({ status: 200 })));
+
+    const desfecho = await TestBed.inject(AnexoDoPedidoService).anexar(
+      'p1',
+      arquivo,
+      () => undefined,
+    );
+
+    expect(desfecho).toEqual({
+      ok: false,
+      mensagem: 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.',
+    });
+    expect(api.confirmarAnexo).not.toHaveBeenCalled();
+  });
+
   it('devolve a mensagem da API quando o registro é recusado', async () => {
     api.iniciarAnexo.mockReturnValue(of(recusa('uniplus.autorizacao.pedido.anexo_invalido')));
 
@@ -100,7 +125,9 @@ describe('AnexoDoPedidoService', () => {
 
   it('devolve a recusa da confirmação', async () => {
     api.iniciarAnexo.mockReturnValue(of(ok(PARA_ENVIO)));
-    armazenamento.enviar.mockReturnValue(of(new HttpResponse({ status: 200 })));
+    armazenamento.enviar.mockReturnValue(
+      of(new HttpResponse({ status: 200, headers: new HttpHeaders({ ETag: '"abc"' }) })),
+    );
     api.confirmarAnexo.mockReturnValue(of(recusa('uniplus.x', 409, 'Conflito')));
 
     const desfecho = await TestBed.inject(AnexoDoPedidoService).anexar(

@@ -81,6 +81,7 @@ export class EdicaoDoCalendario {
       return;
     }
     const comando = comandoDeCriacaoDoCalendario(this.form);
+    if (comando === null) return;
     this.gravar(this.api.criar(comando, withIdempotencyKey(this.chave())));
   }
 

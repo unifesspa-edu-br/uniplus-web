@@ -3,6 +3,7 @@ import { respostaExigida } from '@uniplus/shared-data/utils';
 
 import { WizardDraft } from '../../processo-seletivo.models';
 import { decimalNaForma } from '../../shared/numero-do-campo';
+import { valorExigido } from '../../shared/valor-exigido';
 
 /** Texto vazio vira `null` — a forma de "não informado" no comando. */
 function naoVazio(texto: string): string | null {
@@ -41,7 +42,10 @@ const FADA_NAO_APLICADO: DefinirFadaRequest = {
 function fadaAplicado(fada: WizardDraft['fada']): DefinirFadaRequest {
   return {
     aplica: true,
-    regra: { codigo: naoVazio(fada.regraCodigo), versao: naoVazio(fada.regraVersao) },
+    regra: {
+      codigo: valorExigido(naoVazio(fada.regraCodigo), 'a regra do Fator de Atenuação'),
+      versao: valorExigido(naoVazio(fada.regraVersao), 'a versão da regra do Fator de Atenuação'),
+    },
     fator: decimalNaForma(fada.fator),
     teto: naoVazio(fada.teto) === null ? null : decimalNaForma(fada.teto),
     baseLegal: baseLegalDe(fada.baseLegalDoFadaId),

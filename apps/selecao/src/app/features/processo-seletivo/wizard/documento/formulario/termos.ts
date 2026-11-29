@@ -14,7 +14,6 @@ import {
 type Termo = NonNullable<Formulario['termos']>[number];
 const CAMPOS: readonly (keyof Termo)[] = [
   'codigo',
-  'ordem',
   'termoCodigo',
   'versaoNumero',
   'exibicao',
@@ -33,11 +32,17 @@ function referenciaNaLeitura(termo: Termo, contexto: Contexto, caminho: Caminho)
   return contexto.recusar(temTermo ? 'versao' : 'termo', caminho, SEM_CORRESPONDENCIA);
 }
 
-export function lerTermo(termo: Termo, contexto: Contexto, caminho: Caminho): TermoDoFormulario {
+/** O termo na tela; a ordem é a posição dele na lista do documento, que não a numera. */
+export function lerTermo(
+  termo: Termo,
+  contexto: Contexto,
+  caminho: Caminho,
+  ordem: number,
+): TermoDoFormulario {
   const referencia = referenciaNaLeitura(termo, contexto, caminho);
   return {
     codigo: termo.codigo,
-    ordem: termo.ordem ?? 0,
+    ordem,
     termo: { termoId: referencia?.termoId ?? '', versaoId: referencia?.versaoId ?? '' },
     regras: lerExibicaoEObrigatoriedade(termo.exibicao, termo.obrigatoriedade),
   };
@@ -59,7 +64,6 @@ function referenciaNaEdicao(termo: TermoDoFormulario, contexto: Contexto, caminh
 function identidadeDoTermo(termo: TermoDoFormulario, referencia: ReferenciaDaVersaoDoTermo) {
   return {
     codigo: termo.codigo,
-    ordem: termo.ordem,
     termoCodigo: referencia.termoCodigo,
     versaoNumero: referencia.versaoNumero,
   };

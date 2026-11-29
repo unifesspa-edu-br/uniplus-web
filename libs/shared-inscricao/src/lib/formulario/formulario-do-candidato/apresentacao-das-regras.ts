@@ -126,7 +126,7 @@ function secaoDaPagina(pagina: PaginaDasRegras, ordem: number): PaginaApresentad
     codigo: pagina.codigo,
     codigoNasRegras: pagina.codigo,
     ordem,
-    tipo: 'SECAO',
+    tipo: { codigo: 'SECAO' },
     apresentacao: { titulo: pagina.codigo, descricao: null, aviso: null },
   };
 }
@@ -136,8 +136,8 @@ function secaoDeRevisaoEAceite(ordem: number): PaginaApresentada {
     codigo: BLOCO_REVISAO_E_ACEITE,
     codigoNasRegras: null,
     ordem,
-    tipo: 'BLOCO',
-    bloco: BLOCO_REVISAO_E_ACEITE,
+    tipo: { codigo: 'BLOCO' },
+    bloco: { codigo: BLOCO_REVISAO_E_ACEITE },
     apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
   };
 }
@@ -149,12 +149,12 @@ function campoDoItem(item: ItemDasRegras, ordem: number, indicios: Indicios): Ca
     ordem,
     apresentacao: {
       rotulo: item.fatoCodigo,
-      tipoDeCampo: tipoDoCampo(item, valores.length > 0, indicios),
+      tipoDeCampo: { codigo: tipoDoCampo(item, valores.length > 0, indicios) },
       ajuda: null,
       pedirConfirmacao: false,
     },
     valoresSelecionaveis: valores.length > 0 ? valoresSelecionaveis(valores) : null,
-    formato: item.formato ?? null,
+    formato: item.formato ? { codigo: item.formato } : null,
   };
 }
 

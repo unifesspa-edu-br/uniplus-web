@@ -1,3 +1,4 @@
+import { OperadorCodigo } from '@uniplus/shared-data/configuracao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGO } from './catalogo-de-fatos.fixture';
@@ -74,7 +75,15 @@ describe('ModalidadeFormPage', () => {
 
       pagina.edicao.salvar();
       const put = pagina.controller.expectOne(`${URL_ADMIN}/${LB_PPI.id}`);
-      expect(put.request.body.regraDeAplicabilidade).toEqual(LB_PPI.regraDeAplicabilidade);
+      expect(put.request.body.regraDeAplicabilidade).toEqual([
+        [
+          {
+            fato: 'COR_RACA',
+            operador: OperadorCodigo.ALGUM_DE,
+            valor: ['PRETA', 'PARDA', 'INDIGENA'],
+          },
+        ],
+      ]);
       put.flush(null, { status: 204, statusText: 'No Content' });
     });
 

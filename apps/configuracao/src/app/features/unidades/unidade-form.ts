@@ -8,9 +8,11 @@ import {
 import { OPCOES_DE_TIPO } from './tipos-de-unidade';
 import type { CidadeRef } from '@uniplus/shared-ui/components';
 import {
+  codigoEscolhido,
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export interface UnidadeForm {
@@ -69,7 +71,7 @@ function campoDeTexto(...validators: ValidatorFn[]): FormControl<string> {
 
 function campoDoNome(): FormControl<string> {
   return campoDeTexto(
-    Validators.required,
+    obrigatorioNaoEmBranco,
     Validators.minLength(NOME_TAMANHO_MINIMO),
     Validators.maxLength(NOME_TAMANHO_MAXIMO),
   );
@@ -86,9 +88,9 @@ function controlesDeIdentificacao(): Pick<
   return {
     nome: campoDoNome(),
     alias: campoDeTexto(Validators.maxLength(ALIAS_TAMANHO_MAXIMO)),
-    slug: campoDeTexto(Validators.required),
-    sigla: campoDeTexto(Validators.required, Validators.maxLength(SIGLA_TAMANHO_MAXIMO)),
-    codigo: campoDeTexto(Validators.required, Validators.maxLength(CODIGO_TAMANHO_MAXIMO)),
+    slug: campoDeTexto(obrigatorioNaoEmBranco),
+    sigla: campoDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(SIGLA_TAMANHO_MAXIMO)),
+    codigo: campoDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(CODIGO_TAMANHO_MAXIMO)),
     unidadeSuperiorId: campoDeTexto(),
   };
 }
@@ -171,16 +173,24 @@ function trioDaCidade(cidade: CidadeRef | null) {
   };
 }
 
-/** O que o pedido de criar e o de atualizar levam igual. */
-function camposDoPedido(valor: ValoresDaUnidade, cidade: CidadeRef | null) {
+function identificacaoDaUnidade(valor: ValoresDaUnidade) {
   return {
     nome: valor.nome.trim(),
     alias: nullIfBlank(valor.alias),
     slug: valor.slug.trim(),
     sigla: valor.sigla.trim(),
     codigo: valor.codigo.trim(),
+  };
+}
+
+/** O que o pedido de criar e o de atualizar levam igual. */
+function camposDoPedido(valor: ValoresDaUnidade, cidade: CidadeRef | null) {
+  const tipo = codigoEscolhido(valor.tipo);
+  if (tipo === null) return null;
+  return {
+    ...identificacaoDaUnidade(valor),
     unidadeSuperiorId: nullIfBlank(valor.unidadeSuperiorId),
-    tipo: valor.tipo || null,
+    tipo,
     unidadeAcademica: valor.unidadeAcademica,
     vigenciaFim: nullIfBlank(valor.vigenciaFim),
     ...trioDaCidade(cidade),
@@ -190,8 +200,9 @@ function camposDoPedido(valor: ValoresDaUnidade, cidade: CidadeRef | null) {
 export function comandoDeCriacao(
   valor: ValoresDaUnidade,
   cidade: CidadeRef | null,
-): CriarUnidadeCommand {
-  return { ...camposDoPedido(valor, cidade), vigenciaInicio: valor.vigenciaInicio };
+): CriarUnidadeCommand | null {
+  const campos = camposDoPedido(valor, cidade);
+  return campos === null ? null : { ...campos, vigenciaInicio: valor.vigenciaInicio };
 }
 
 /** A atualização não leva o início da vigência: o campo é somente leitura na edição. */
@@ -199,10 +210,12 @@ export function comandoDeAtualizacao(
   id: string,
   valor: ValoresDaUnidade,
   cidade: CidadeRef | null,
-): AtualizarUnidadeCommand {
+): AtualizarUnidadeCommand | null {
+  const campos = camposDoPedido(valor, cidade);
+  if (campos === null) return null;
   return {
     id,
-    ...camposDoPedido(valor, cidade),
+    ...campos,
     motivoMudancaIdentificador: nullIfBlank(valor.motivoMudancaIdentificador),
   };
 }

@@ -6,17 +6,18 @@ import {
   TipoObrigatoriedadeCodigo,
   type TipoDeCampoCodigo,
 } from '@uniplus/shared-data/configuracao';
-import { codigoDoContrato, codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
+import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
+import { EscolhaFaltando, escolhaExigida } from '../../shared/contrato';
 import type { ConteudoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
-type Conteudo = ConteudoDoFormulario<number, OperadorCodigo | null, TipoDeCampoCodigo | null>;
+type Conteudo = ConteudoDoFormulario<number, OperadorCodigo, TipoDeCampoCodigo>;
 type Item = NonNullable<Conteudo['itens']>[number];
 type Grupo = NonNullable<Conteudo['grupos']>[number];
 type Termo = NonNullable<Conteudo['termos']>[number];
 type Regras = Item['regras'] | Grupo['regras'] | Termo['regras'];
 
-function tipoDeObrigatoriedade(tipo: string | null): TipoObrigatoriedadeCodigo | null {
-  return tipo === null ? null : codigoDoContrato(TipoObrigatoriedadeCodigo, tipo);
+function tipoDeObrigatoriedade(tipo: string | null): TipoObrigatoriedadeCodigo {
+  return escolhaExigida(TipoObrigatoriedadeCodigo, tipo, 'a obrigatoriedade');
 }
 
 /** As regras com o tipo de obrigatoriedade no membro do enum do contrato. */
@@ -41,11 +42,24 @@ function restricoesParaOModelo(restricoes: Item['regras']['restricoes']) {
       }));
 }
 
+/** O impedimento sem condição ou sem mensagem não vira pedido: falta a pessoa preencher. */
+function impedimentoParaOModelo(impedimento: Item['regras']['impedimento']) {
+  if (!impedimento) return impedimento;
+  const { quando, mensagem } = impedimento;
+  if (quando === null || quando === undefined)
+    throw new EscolhaFaltando('a condição do impedimento');
+  if (mensagem === null || mensagem === undefined || mensagem.trim() === '') {
+    throw new EscolhaFaltando('a mensagem do impedimento');
+  }
+  return { quando, mensagem };
+}
+
 function itemParaOModelo(item: Item) {
   return {
     ...item,
     regras: {
       ...regrasParaOModelo(item.regras),
+      impedimento: impedimentoParaOModelo(item.regras.impedimento),
       restricoes: restricoesParaOModelo(item.regras.restricoes),
     },
   };
@@ -53,7 +67,7 @@ function itemParaOModelo(item: Item) {
 
 /** Os itens, com a obrigatoriedade no código do contrato. */
 export function itensParaOModelo(itens: Conteudo['itens']) {
-  return itens?.map(itemParaOModelo) ?? null;
+  return itens?.map(itemParaOModelo) ?? [];
 }
 
 /** Os grupos, com a obrigatoriedade deles e a dos subitens no código do contrato. */
@@ -63,13 +77,13 @@ export function gruposParaOModelo(grupos: Conteudo['grupos']) {
       ...grupo,
       regras: regrasParaOModelo(grupo.regras),
       subitens: grupo.subitens.map(itemParaOModelo),
-    })) ?? null
+    })) ?? []
   );
 }
 
 /** Os termos, com a obrigatoriedade no código do contrato. */
 export function termosParaOModelo(termos: Conteudo['termos']) {
-  return termos?.map((termo) => ({ ...termo, regras: regrasParaOModelo(termo.regras) })) ?? null;
+  return termos?.map((termo) => ({ ...termo, regras: regrasParaOModelo(termo.regras) })) ?? [];
 }
 
 /**
@@ -89,6 +103,6 @@ export function paginasParaOModelo<
         pagina.bloco === null
           ? null
           : codigoExigidoDoContrato(BlocoSistemaCodigo, pagina.bloco, 'bloco da página'),
-    })) ?? null
+    })) ?? []
   );
 }

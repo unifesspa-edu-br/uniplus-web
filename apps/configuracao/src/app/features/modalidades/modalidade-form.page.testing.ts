@@ -14,6 +14,7 @@ import { CATALOGO } from './catalogo-de-fatos.fixture';
 import { EdicaoDaModalidade } from './edicao-da-modalidade';
 import { ModalidadeFormPage } from './modalidade-form.page';
 import { AC, BASE, URL, URL_CATALOGO, modalidade } from './modalidades-de-teste.testing';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 export const LB_PPI = modalidade({
   id: 'id-lb',
@@ -27,7 +28,7 @@ export const LB_PPI = modalidade({
     [
       {
         fato: 'COR_RACA',
-        operador: OperadorCodigo.ALGUM_DE,
+        operador: valorDeTeste(OperadorCodigo.ALGUM_DE),
         valor: ['PRETA', 'PARDA', 'INDIGENA'],
       },
     ],
@@ -44,8 +45,8 @@ export const MODALIDADE_REGIONAL = modalidade({
   composicaoVagas: COMPOSICOES.suplementar,
   remanejamento: { regra: REGRAS.destino, destino: 'AC', par: null, fallback: null },
   regraDeAplicabilidade: [
-    [{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: true }],
-    [{ fato: 'COR_RACA', operador: OperadorCodigo.IGUAL, valor: 'INDIGENA' }],
+    [{ fato: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+    [{ fato: 'COR_RACA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: 'INDIGENA' }],
   ],
 });
 

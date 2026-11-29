@@ -1401,6 +1401,57 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/rascunhos-de-processos-seletivos/{id}/publicacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /** Publica o rascunho e cria o processo seletivo */
+        readonly post: operations["PublicarRascunhoDeProcessoSeletivo"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/rascunhos-de-processos-seletivos/{id}/conformidade": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Painel de conformidade do rascunho */
+        readonly get: operations["VerificarConformidadeDoRascunho"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/rascunhos-de-processos-seletivos/{id}/conformidade-legal": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Conformidade legal do rascunho */
+        readonly get: operations["VerificarConformidadeLegalDoRascunho"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/regras-catalogo": {
         readonly parameters: {
             readonly query?: never;
@@ -1774,10 +1825,16 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         readonly AceiteDeTermoInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly formularioCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly codigo: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly versaoId: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly hashVersao: string;
         };
         readonly AcessoArquivoDoCandidatoDto: {
@@ -1834,8 +1891,8 @@ export interface components {
         };
         readonly AlvoDoProcedimentoDeRecursoInput: {
             /** Format: uuid */
-            readonly itemDeAvaliacaoId: null | string;
-            readonly areaDoEnem: null | string;
+            readonly itemDeAvaliacaoId?: null | string;
+            readonly areaDoEnem?: null | string;
         };
         readonly AnexoDoAtoRequest: {
             /**
@@ -1843,7 +1900,8 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly documentoId: string;
-            readonly nome: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
         };
         readonly AnexoDoEditalRequest: {
             /**
@@ -1851,7 +1909,8 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly documentoId: string;
-            readonly nome: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
         };
         readonly Aplicabilidade: {
             readonly codigo: components["schemas"]["AplicabilidadeCodigo"];
@@ -1868,8 +1927,9 @@ export interface components {
             readonly condicoes: readonly components["schemas"]["CondicaoGatilhoDto"][];
         };
         readonly AplicabilidadeDaExigenciaInput: {
-            readonly tipo: null | components["schemas"]["AplicabilidadeCodigo"];
-            readonly condicoes: null | readonly components["schemas"]["CondicaoGatilhoInput"][];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: components["schemas"]["AplicabilidadeCodigo"];
+            readonly condicoes?: null | readonly components["schemas"]["CondicaoGatilhoInput"][];
         };
         readonly AplicacaoDeModeloDto: {
             readonly formularioCodigo: string;
@@ -1880,7 +1940,10 @@ export interface components {
             readonly derivacoesMantidas: readonly string[];
         };
         readonly AplicacaoDeModeloInput: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly modeloId: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly formularioCodigo: string;
@@ -1891,19 +1954,22 @@ export interface components {
             readonly aviso: null | string;
         };
         readonly ApresentacaoDaPaginaInput: {
-            readonly titulo: null | string;
-            readonly descricao: null | string;
-            readonly aviso: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly titulo: string;
+            readonly descricao?: null | string;
+            readonly aviso?: null | string;
         };
         readonly ApresentacaoDoCampoDto: {
             readonly rotulo: string;
-            readonly tipoDeCampo: components["schemas"]["TipoDeCampoCodigo"];
+            readonly tipoDeCampo: components["schemas"]["TipoDeCampo"];
             readonly ajuda: null | string;
             readonly pedirConfirmacao: boolean;
         };
         readonly ApresentacaoDoCampoInput: {
-            readonly rotulo: null | string;
-            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly rotulo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoDeCampo: components["schemas"]["TipoDeCampoCodigo"];
             readonly ajuda?: null | string;
             /** @default false */
             readonly pedirConfirmacao: boolean;
@@ -1984,6 +2050,10 @@ export interface components {
             /** Format: uuid */
             readonly atoCorrigidoId: null | string;
             readonly motivoDaCorrecao: null | string;
+            /** Format: int32 */
+            readonly cicloDoItem: null | number;
+            /** Format: uuid */
+            readonly publicacaoSubstituidaId: null | string;
             readonly politicaDeDivulgacaoConfirmada: boolean;
             readonly documentoPrincipal: components["schemas"]["DocumentoDoAtoDto"];
             readonly anexos: readonly components["schemas"]["DocumentoDoAtoDto"][];
@@ -1995,23 +2065,33 @@ export interface components {
         readonly AtualizarMotivoDeDecisaoCommand: {
             /** Format: uuid */
             readonly id: string;
-            readonly descricao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly descricao: string;
         };
         readonly AtualizarObrigatoriedadeLegalCommand: {
             /** Format: uuid */
             readonly id: string;
-            readonly tipoProcessoCodigo: null | string;
-            readonly categoria: null | components["schemas"]["CategoriaObrigatoriedadeCodigo"];
-            readonly regraCodigo: null | string;
-            readonly predicado: null | components["schemas"]["PredicadoObrigatoriedade"];
-            readonly descricaoHumana: null | string;
-            readonly baseLegal: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoProcessoCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly categoria: components["schemas"]["CategoriaObrigatoriedadeCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly predicado: components["schemas"]["PredicadoObrigatoriedade"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly descricaoHumana: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly baseLegal: string;
+            /**
+             * Format: date
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly vigenciaInicio: string;
             /** Format: date */
-            readonly vigenciaInicio: null | string;
-            /** Format: date */
-            readonly vigenciaFim: null | string;
-            readonly atoNormativoUrl: null | string;
-            readonly portariaInternaCodigo: null | string;
+            readonly vigenciaFim?: null | string;
+            readonly atoNormativoUrl?: null | string;
+            readonly portariaInternaCodigo?: null | string;
         };
         readonly AusenteDoLoteDto: {
             /** Format: uuid */
@@ -2034,8 +2114,8 @@ export interface components {
             readonly modalidadesSegundaOpcao?: null | components["schemas"]["ModalidadesDaInscricaoDto"];
         };
         readonly AvaliacaoDaInscricaoRequest: {
-            readonly respostas: null | Record<string, never>;
-            readonly grupos: null | {
+            readonly respostas?: null | Record<string, never>;
+            readonly grupos?: null | {
                 readonly [key: string]: readonly components["schemas"]["OcorrenciaDeGrupoInscricaoInput"][];
             };
             /** Format: uuid */
@@ -2121,10 +2201,17 @@ export interface components {
             readonly observacao: null | string;
         };
         readonly BaseLegalInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly referencia: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly abrangencia: components["schemas"]["TipoAbrangenciaCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly situacao: components["schemas"]["StatusBaseLegalCodigo"];
-            readonly observacao: null | string;
+            readonly observacao?: null | string;
+        };
+        readonly BlocoSistema: {
+            readonly codigo: components["schemas"]["BlocoSistemaCodigo"];
+            readonly rotulo: string;
         };
         /**
          * @description Os blocos que o sistema monta no formulário a partir da configuração do processo seletivo.
@@ -2143,11 +2230,17 @@ export interface components {
             readonly participacaoDaReserva: null | components["schemas"]["ParticipacaoDaReserva"];
         };
         readonly CadastroDeReservaInformado: {
-            /** Format: int32 */
-            readonly numeroDaChamada: null | number;
-            /** Format: int32 */
-            readonly pessoasDaReservaPorVaga: null | number;
-            readonly participacaoDaReserva: null | components["schemas"]["ParticipacaoDaReservaCodigo"];
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly numeroDaChamada: number;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly pessoasDaReservaPorVaga: number;
+            readonly participacaoDaReserva?: null | components["schemas"]["ParticipacaoDaReservaCodigo"];
         };
         readonly CampoApresentado: {
             readonly fatoCodigo: string;
@@ -2155,7 +2248,7 @@ export interface components {
             readonly ordem: number;
             readonly paginaCodigo: null | string;
             readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
-            readonly formato: null | string;
+            readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
         };
         readonly CampoDivulgacaoDto: {
@@ -2169,7 +2262,7 @@ export interface components {
             readonly valor: string;
         };
         readonly CancelamentoDaInscricaoRequest: {
-            readonly motivo: null | string;
+            readonly motivo?: null | string;
         };
         readonly CancelamentoNoComprovanteDto: {
             /** Format: date-time */
@@ -2271,6 +2364,14 @@ export interface components {
             readonly situacao?: null | components["schemas"]["SituacaoDoCertame"];
             readonly editaisPublicados?: null | readonly components["schemas"]["EditalPublicadoCertameDto"][];
         };
+        readonly CicloNovoDeclaradoRequest: {
+            readonly faseChave?: null | string;
+            readonly etapaChave?: null | string;
+            /** @description Obrigatório; ausente ou vazio é recusado (422). */
+            readonly atoCodigo: string;
+            /** @description Obrigatório; ausente ou desconhecido é recusado (422). */
+            readonly papel: components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
+        };
         /**
          * @description - `INSCRICOES`: Inscrições — Enviadas e não canceladas
          *     - `INSCRITOS`: Inscritos — Pessoas distintas com inscrição enviada e não cancelada
@@ -2325,7 +2426,7 @@ export interface components {
         };
         readonly CondicaoDerivacaoDto: {
             readonly fato: string;
-            readonly operador: components["schemas"]["OperadorCodigo"];
+            readonly operador: components["schemas"]["Operador"];
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly CondicaoGatilhoDto: {
@@ -2334,14 +2435,20 @@ export interface components {
             /** Format: int32 */
             readonly clausula: number;
             readonly fato: string;
-            readonly operador: components["schemas"]["OperadorCodigo"];
+            readonly operador: components["schemas"]["Operador"];
             readonly valor: string;
         };
         readonly CondicaoGatilhoInput: {
-            /** Format: int32 */
-            readonly clausula: null | number;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly clausula: number;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly fato: string;
-            readonly operador: null | components["schemas"]["OperadorCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly operador: components["schemas"]["OperadorCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly valor: string;
         };
         readonly CondicaoOfertadaDto: {
@@ -2354,12 +2461,13 @@ export interface components {
         };
         readonly CondicaoPrecondicaoDto: {
             readonly fato: string;
-            readonly operador: components["schemas"]["OperadorCodigo"];
+            readonly operador: components["schemas"]["Operador"];
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly CondicaoPrecondicaoInput: {
             readonly fato: string;
-            readonly operador: null | components["schemas"]["OperadorCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly operador: components["schemas"]["OperadorCodigo"];
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly ConferenciaDaReservaLegalDto: {
@@ -2432,20 +2540,20 @@ export interface components {
             readonly ofertaCursoId: string;
             /** Format: int32 */
             readonly vagasOfertadasBase: number;
-            /** Format: double */
-            readonly percentualDaReservaLegal: null | number;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraDistribuicaoCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraDistribuicaoVersao: string;
-            readonly regraAjusteCodigo: null | string;
-            readonly regraAjusteVersao: null | string;
-            /** Format: uuid */
-            readonly referenciaReservaDemograficaId: null | string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly modalidadeIds: readonly string[];
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver quantidade a fixar. */
             readonly quadro: readonly components["schemas"]["QuantidadeVagaInput"][];
+            /** Format: double */
+            readonly percentualDaReservaLegal?: null | number;
+            readonly regraAjusteCodigo?: null | string;
+            readonly regraAjusteVersao?: null | string;
+            /** Format: uuid */
+            readonly referenciaReservaDemograficaId?: null | string;
             readonly ajusteDoQuadro?: null | components["schemas"]["ParametrosRegraAjusteDistribuicao"];
         };
         readonly ConfiguracaoDivulgacaoDto: {
@@ -2470,7 +2578,8 @@ export interface components {
             readonly fundamentos: readonly components["schemas"]["FundamentoIsencao"][];
         };
         readonly ConfirmarEnvioDeDocumentoDaInscricaoRequest: {
-            readonly etag: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etag: string;
         };
         readonly ConformidadeLegalProcessoSeletivoDto: {
             /** Format: uuid */
@@ -2516,38 +2625,62 @@ export interface components {
             readonly podeRevelar: boolean;
         };
         readonly CriarMotivoDeDecisaoCommand: {
-            readonly tipo: null | components["schemas"]["TipoMotivoDeDecisaoCodigo"];
-            readonly codigo: null | string;
-            readonly descricao: null | string;
-            readonly subclassificacao: null | components["schemas"]["FundamentoIsencaoCodigo"];
-            readonly sentido: null | components["schemas"]["SentidoDoMotivoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: components["schemas"]["TipoMotivoDeDecisaoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly descricao: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly sentido: components["schemas"]["SentidoDoMotivoCodigo"];
+            readonly subclassificacao?: null | components["schemas"]["FundamentoIsencaoCodigo"];
         };
         readonly CriarObrigatoriedadeLegalCommand: {
-            readonly tipoProcessoCodigo: null | string;
-            readonly categoria: null | components["schemas"]["CategoriaObrigatoriedadeCodigo"];
-            readonly regraCodigo: null | string;
-            readonly predicado: null | components["schemas"]["PredicadoObrigatoriedade"];
-            readonly descricaoHumana: null | string;
-            readonly baseLegal: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoProcessoCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly categoria: components["schemas"]["CategoriaObrigatoriedadeCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly predicado: components["schemas"]["PredicadoObrigatoriedade"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly descricaoHumana: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly baseLegal: string;
+            /**
+             * Format: date
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly vigenciaInicio: string;
             /** Format: date */
-            readonly vigenciaInicio: null | string;
-            /** Format: date */
-            readonly vigenciaFim: null | string;
-            readonly atoNormativoUrl: null | string;
-            readonly portariaInternaCodigo: null | string;
+            readonly vigenciaFim?: null | string;
+            readonly atoNormativoUrl?: null | string;
+            readonly portariaInternaCodigo?: null | string;
         };
         readonly CriarProcessoSeletivoCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly nome: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly tipoProcessoOrigemId: string;
-            readonly origemCandidatos: null | components["schemas"]["OrigemCandidatosCodigo"];
-            /** Format: uuid */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly origemCandidatos: components["schemas"]["OrigemCandidatosCodigo"];
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly unidadeAdministradoraOrigemId: string;
-            readonly localidadeCodigoIbge: null | string;
-            readonly localidadeNome: null | string;
-            readonly localidadeUf: null | string;
-            readonly identificadorLegivel: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly localidadeCodigoIbge: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly localidadeNome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly localidadeUf: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly identificadorLegivel: string;
         };
         readonly CriterioDeDistincaoDasApresentacoes: {
             readonly codigo: components["schemas"]["CriterioDeDistincaoDasApresentacoesCodigo"];
@@ -2571,8 +2704,9 @@ export interface components {
         readonly CriterioDesempateInput: {
             /** Format: int32 */
             readonly ordem: number;
-            readonly regra: null | components["schemas"]["ReferenciaRegraInput"];
-            readonly parametros: null | components["schemas"]["ParametrosDoCriterioDesempateInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regra: components["schemas"]["ReferenciaRegraInput"];
+            readonly parametros?: null | components["schemas"]["ParametrosDoCriterioDesempateInput"];
         };
         readonly CriterioDeVotacao: {
             readonly codigo: components["schemas"]["CriterioDeVotacaoCodigo"];
@@ -2623,11 +2757,12 @@ export interface components {
             readonly faseId: null | string;
         };
         readonly DataDeReferenciaDoDocumentoInput: {
-            readonly tipo: null | components["schemas"]["TipoDaDataDeReferenciaCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: components["schemas"]["TipoDaDataDeReferenciaCodigo"];
             /** Format: date */
-            readonly data: null | string;
+            readonly data?: null | string;
             /** Format: uuid */
-            readonly faseId: null | string;
+            readonly faseId?: null | string;
         };
         readonly DeficienciaAtendidaDto: {
             /** Format: uuid */
@@ -2637,8 +2772,10 @@ export interface components {
             readonly tipoDeficienciaNome: string;
         };
         readonly DefinirAlgoritmoContagemPrazoRequest: {
-            readonly codigo: null | string;
-            readonly versao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly versao: string;
         };
         readonly DefinirAtendimentoEspecializadoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhuma. */
@@ -2663,10 +2800,6 @@ export interface components {
             readonly regraCalculoCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraCalculoVersao: string;
-            readonly regraArredondamentoCodigo: null | string;
-            readonly regraArredondamentoVersao: null | string;
-            /** Format: int32 */
-            readonly casasArredondamento: null | number;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraOrdemAlocacaoCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -2675,37 +2808,42 @@ export interface components {
             readonly regrasEliminacao: readonly components["schemas"]["RegraEliminacaoInput"][];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly baseadoEmEnem: boolean;
+            readonly regraArredondamentoCodigo?: null | string;
+            readonly regraArredondamentoVersao?: null | string;
+            /** Format: int32 */
+            readonly casasArredondamento?: null | number;
             readonly resolucaoPesoAreaEnem?: null | string;
             /** Format: double */
             readonly escalaNotaFinal?: null | number;
         };
         readonly DefinirConfiguracaoDivulgacaoRequest: {
             readonly camposPublicos: null | readonly DefinirConfiguracaoDivulgacaoRequestCamposPublicos[];
-            readonly justificativa: null | string;
+            readonly justificativa?: null | string;
         };
         readonly DefinirFadaRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly aplica: boolean;
-            readonly regra: null | components["schemas"]["ReferenciaRegraInput"];
+            readonly regra?: null | components["schemas"]["ReferenciaRegraInput"];
             /** Format: double */
-            readonly fator: null | number;
+            readonly fator?: null | number;
             /** Format: double */
-            readonly teto: null | number;
-            readonly fatoElegibilidadeCodigo: null | string;
-            readonly baseLegal: null | components["schemas"]["BaseLegalDoFadaInput"];
+            readonly teto?: null | number;
+            readonly fatoElegibilidadeCodigo?: null | string;
+            readonly baseLegal?: null | components["schemas"]["BaseLegalDoFadaInput"];
         };
         readonly DefinirFormularioRequest: {
-            /** Format: uuid */
-            readonly faseId: null | string;
-            readonly titulo: null | string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly obrigatorio: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422). Envie [] quando não houver nenhuma. */
             readonly paginas: readonly components["schemas"]["PaginaDoFormularioInput"][];
+            /** Format: uuid */
+            readonly faseId?: null | string;
+            readonly titulo?: null | string;
             readonly consequenciaDaFaltaDeEnvio?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
         };
         readonly DefinirIdentificadorLegivelRequest: {
-            readonly identificadorLegivel: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly identificadorLegivel: string;
         };
         readonly DefinirImportacaoDoResultadoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
@@ -2719,9 +2857,12 @@ export interface components {
             readonly grupos?: null | readonly components["schemas"]["GrupoColetadoInput"][];
         };
         readonly DefinirLocalidadeRequest: {
-            readonly codigoIbge: null | string;
-            readonly nome: null | string;
-            readonly uf: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigoIbge: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly uf: string;
         };
         readonly DefinirManifestacaoDeInteresseRequest: {
             readonly manifestacaoDeInteresse: null | components["schemas"]["ManifestacaoDeInteresseCodigo"];
@@ -2746,16 +2887,16 @@ export interface components {
         readonly DefinirReferenciaTemporalFatosRequest: {
             readonly tipo: null | components["schemas"]["ReferenciaTipoCodigo"];
             /** Format: date */
-            readonly data: null | string;
+            readonly data?: null | string;
             /** Format: uuid */
-            readonly faseId: null | string;
+            readonly faseId?: null | string;
         };
         readonly DefinirTaxaInscricaoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). Nulo não remove mais a declaração. */
             readonly cobra: boolean;
             /** Format: double */
-            readonly valor: null | number;
-            readonly fundamentos: null | readonly components["schemas"]["FundamentoIsencaoCodigo"][];
+            readonly valor?: null | number;
+            readonly fundamentos?: null | readonly components["schemas"]["FundamentoIsencaoCodigo"][];
         };
         readonly DefinirTermosDoFormularioRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). Envie [] quando não houver nenhum. */
@@ -2789,10 +2930,12 @@ export interface components {
             readonly modalidadeDestinoCodigo: string;
         };
         readonly DestinoRemanejamentoInput: {
-            readonly modalidadeOrigemCodigo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly modalidadeOrigemCodigo: string;
             /** Format: int32 */
             readonly ordem: number;
-            readonly modalidadeDestinoCodigo: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly modalidadeDestinoCodigo: string;
         };
         readonly DistincaoDasApresentacoesDto: {
             readonly criterioDeDistincao: null | components["schemas"]["CriterioDeDistincaoDasApresentacoes"];
@@ -2801,10 +2944,10 @@ export interface components {
             readonly ocorrenciasEsperadas: null | readonly string[];
         };
         readonly DistincaoDasApresentacoesInput: {
-            readonly criterioDeDistincao: null | components["schemas"]["CriterioDeDistincaoDasApresentacoesCodigo"];
+            readonly criterioDeDistincao?: null | components["schemas"]["CriterioDeDistincaoDasApresentacoesCodigo"];
             /** Format: date */
-            readonly dataReferencia: null | string;
-            readonly ocorrenciasEsperadas: null | readonly string[];
+            readonly dataReferencia?: null | string;
+            readonly ocorrenciasEsperadas?: null | readonly string[];
         };
         readonly DocumentoAPublicarDto: {
             /** Format: uuid */
@@ -3288,14 +3431,9 @@ export interface components {
                 readonly codigoDoDado: string;
                 /**
                  * Regras
-                 * @description Regras da derivação, cada uma com a condição em que contribui. A regra sem condição é a âncora e contribui sempre, junto com as demais que valerem.
+                 * @description Regras da derivação, cada uma com a condição em que contribui. A posição na lista é a ordem de avaliação. A regra sem condição é a âncora e contribui sempre, junto com as demais que valerem.
                  */
                 readonly regras?: readonly {
-                    /**
-                     * Ordem
-                     * @description Posição da regra na avaliação, a partir de 0.
-                     */
-                    readonly ordem?: number;
                     /**
                      * Valor contribuído
                      * @description Valor que a regra atribui ao fato quando vale, de até 60 caracteres.
@@ -4284,7 +4422,7 @@ export interface components {
             readonly chave: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Tipo de documento
-             * @description Código do tipo de documento no catálogo, de 1 a 60 caracteres.
+             * @description Código do tipo de documento no catálogo, de 1 a 60 caracteres. A falta não impede salvar o rascunho: o documento é válido na forma, e a regra de negócio vale quando a configuração é conferida.
              */
             readonly tipoDocumentoCodigo?: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
             /**
@@ -4320,7 +4458,7 @@ export interface components {
             readonly dadosComprovados?: readonly string[];
             /**
              * Fase em que é exigido
-             * @description Chave local da fase do cronograma em que o documento é exigido.
+             * @description Chave local da fase do cronograma em que o documento é exigido. A falta não impede salvar o rascunho: o documento é válido na forma, e a regra de negócio vale quando a configuração é conferida.
              */
             readonly faseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
@@ -4330,7 +4468,7 @@ export interface components {
             readonly etapaChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Formulário da exigência
-             * @description Código do formulário do processo em que o candidato apresenta o documento. Toda exigência o informa: o formulário precisa existir no processo e ser o da fase da exigência.
+             * @description Código do formulário do processo em que o candidato apresenta o documento. Para valer, a exigência o informa: o formulário precisa existir no processo e ser o da fase da exigência. A falta não impede salvar o rascunho: o documento é válido na forma, e a regra de negócio vale quando a configuração é conferida.
              */
             readonly formularioCodigo?: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"];
             /**
@@ -4666,7 +4804,7 @@ export interface components {
             readonly modeloOrigemNome?: string;
             /**
              * Páginas
-             * @description Seções e blocos do formulário, na ordem de apresentação.
+             * @description Seções e blocos do formulário; a posição na lista é a ordem de apresentação.
              */
             readonly paginas?: readonly components["schemas"]["DocumentoDaConfiguracaoFormularioPagina"][];
             /**
@@ -4681,7 +4819,7 @@ export interface components {
             readonly grupos?: readonly components["schemas"]["DocumentoDaConfiguracaoFormularioGrupo"][];
             /**
              * Termos de consentimento
-             * @description Termos que o candidato deve aceitar, cada um citando o termo e o número da versão no catálogo.
+             * @description Termos que o candidato deve aceitar, cada um citando o termo e o número da versão no catálogo. A posição na lista é a ordem de apresentação.
              */
             readonly termos?: readonly components["schemas"]["DocumentoDaConfiguracaoFormularioTermoExigido"][];
         };
@@ -4752,11 +4890,6 @@ export interface components {
              */
             readonly codigo: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"];
             /**
-             * Ordem
-             * @description Posição de apresentação, a partir de 0.
-             */
-            readonly ordem?: number;
-            /**
              * Tipo
              * @description SECAO reúne campos; BLOCO é um bloco de sistema.
              * @enum {unknown}
@@ -4809,11 +4942,6 @@ export interface components {
              * @description Código do termo neste formulário, de até 60 caracteres, único no formulário.
              */
             readonly codigo: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"];
-            /**
-             * Ordem
-             * @description Posição de apresentação, a partir de 0.
-             */
-            readonly ordem?: number;
             /**
              * Termo
              * @description Código estável do termo no catálogo de termos de consentimento, de até 80 caracteres.
@@ -5698,15 +5826,19 @@ export interface components {
         readonly EtapaProcessoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly nome: string;
-            readonly carater: null | components["schemas"]["CaraterEtapaCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly carater: components["schemas"]["CaraterEtapaCodigo"];
             /** Format: uuid */
             readonly tipoEtapaOrigemId: string;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly ordem: number;
             /** Format: double */
-            readonly peso: null | number;
+            readonly peso?: null | number;
             /** Format: double */
-            readonly notaMinima: null | number;
-            /** Format: int32 */
-            readonly ordem: null | number;
+            readonly notaMinima?: null | number;
             /** Format: uuid */
             readonly id?: null | string;
             readonly faseCodigo?: null | string;
@@ -5716,7 +5848,7 @@ export interface components {
             readonly inicio?: null | string;
             /** Format: date-time */
             readonly fim?: null | string;
-            /** @default false */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly emiteParecerIndividual: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly bancas: readonly components["schemas"]["BancaDaEtapaInput"][];
@@ -5761,8 +5893,9 @@ export interface components {
             readonly obrigatoriedade: components["schemas"]["ObrigatoriedadeDto"];
         };
         readonly ExibicaoEObrigatoriedadeInput: {
-            readonly exibicao: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
-            readonly obrigatoriedade: null | components["schemas"]["ObrigatoriedadeInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly obrigatoriedade: components["schemas"]["ObrigatoriedadeInput"];
+            readonly exibicao?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly ExigenciaDocumentalCertameDto: {
             readonly rotulo: string;
@@ -5825,23 +5958,17 @@ export interface components {
              * @description Identificador da fase no cadastro de fases da Configuração. O sistema copia os dados vigentes da fase, e o cliente não os declara.
              */
             readonly faseCanonicaId: string;
-            /**
-             * Format: date-time
-             * @description Início do período da fase.
-             */
-            readonly inicio: null | string;
-            /**
-             * Format: date-time
-             * @description Fim do período da fase.
-             */
-            readonly fim: null | string;
             /** @description Tudo o que a fase publica, com o papel de cada publicação. */
             readonly produtos: readonly components["schemas"]["ProdutoDaFaseInput"][];
             /** @description Se a fase promete parecer individual por candidato. É só a promessa: o parecer é produzido na execução da fase. Obrigatório; ausente ou nulo é recusado (422). */
             readonly emiteParecerIndividual: boolean;
             /** @description As bancas que a fase exige. */
             readonly bancasRequeridas: readonly components["schemas"]["BancaRequeridaInput"][];
-            readonly regraRecurso: null | components["schemas"]["RegraRecursoFaseInput"];
+            /** Format: date-time */
+            readonly inicio?: null | string;
+            /** Format: date-time */
+            readonly fim?: null | string;
+            readonly regraRecurso?: null | components["schemas"]["RegraRecursoFaseInput"];
             /**
              * Format: uuid
              * @description Identificador da unidade da Unifesspa que responde pela fase. Opcional no rascunho; a publicação e a retificação o exigem.
@@ -5850,8 +5977,8 @@ export interface components {
             /** @description Os tipos de decisão que a fase declara produzir. Ausente ou vazio: nenhum. A ordem não importa, e a leitura os devolve em ordem canônica. Tirar um tipo mantém os motivos escolhidos daquele tipo, e o congelamento da versão recusa até que sejam retirados ou o tipo volte a ser declarado. */
             readonly tiposDeDecisao?: null | readonly components["schemas"]["TipoMotivoDeDecisaoCodigo"][];
             readonly regraDeHomologacao?: null | components["schemas"]["RegraDeHomologacaoInput"];
-            /** @description A fase acontece no mesmo momento da fase de ordem imediatamente anterior, e não depois dela. Vale a partir da segunda fase. A gravação substitui a fase inteira: omitida, a marca vale falso, e quem quer conservá-la a devolve. */
-            readonly noMesmoMomentoDaAnterior?: boolean;
+            /** @description A fase acontece no mesmo momento da fase de ordem imediatamente anterior, e não depois dela. Vale a partir da segunda fase. A gravação substitui a fase inteira. Obrigatório; ausente ou nulo é recusado (422), e falso informado é aceito. */
+            readonly noMesmoMomentoDaAnterior: boolean;
         };
         readonly FaseDosDocumentosDto: {
             /** Format: uuid */
@@ -5879,15 +6006,17 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly ordem: number;
-            readonly apresentacao: null | components["schemas"]["ApresentacaoDoCampoInput"];
-            readonly regras: null | components["schemas"]["RegrasDoCampoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["RegrasDoCampoInput"];
             readonly paginaCodigo?: null | string;
         };
         readonly FatoPressuposto: {
             readonly fatoCodigo: string;
             readonly rotulo: null | string;
-            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampoCodigo"];
-            readonly formato: null | string;
+            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampo"];
+            readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
             readonly calculadoDe: null | readonly string[];
         };
@@ -5976,6 +6105,10 @@ export interface components {
         readonly FormatosAceitosCertameDto: {
             readonly qualquer: boolean;
             readonly lista: null | readonly components["schemas"]["FormatoPermitido"][];
+        };
+        readonly FormatoTexto: {
+            readonly codigo: components["schemas"]["FormatoTextoCodigo"];
+            readonly rotulo: string;
         };
         /**
          * @description O formato que o texto de um dado do candidato precisa ter.
@@ -6088,8 +6221,10 @@ export interface components {
             readonly totalDeCpfs: number;
         };
         readonly GerarEnvioAoInepRequest: {
-            readonly leiauteCodigo: null | string;
-            readonly leiauteVersao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly leiauteCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly leiauteVersao: string;
         };
         readonly GrupoApresentado: {
             readonly codigo: string;
@@ -6122,8 +6257,10 @@ export interface components {
              */
             readonly ordem: number;
             readonly rotulo: string;
-            readonly ocorrencias: null | components["schemas"]["OcorrenciasDoGrupoInput"];
-            readonly regras: null | components["schemas"]["ExibicaoEObrigatoriedadeInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly ocorrencias: components["schemas"]["OcorrenciasDoGrupoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeInput"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly subitens: readonly components["schemas"]["FatoColetadoInput"][];
             readonly paginaCodigo?: null | string;
@@ -6153,8 +6290,11 @@ export interface components {
         };
         readonly GrupoPortavel: {
             readonly codigo: string;
-            readonly ocorrencias: components["schemas"]["OcorrenciasDoGrupoDto"];
-            readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeDto"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly ocorrencias: components["schemas"]["OcorrenciasDoGrupoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly subitens: readonly components["schemas"]["ItemPortavel"][];
         };
         readonly GrupoSimuladoDto: {
@@ -6213,8 +6353,10 @@ export interface components {
             readonly mensagem: string;
         };
         readonly ImpedimentoInput: {
-            readonly quando: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
-            readonly mensagem: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly quando: readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly mensagem: string;
         };
         readonly ImportacaoDoResultadoDto: {
             readonly relatorios: readonly components["schemas"]["RelatorioDaImportacaoDto"][];
@@ -6229,10 +6371,12 @@ export interface components {
             readonly abrePrazoParaReenvio: boolean;
         };
         readonly IndeferimentoDoDocumentoInput: {
-            readonly obrigatorio: null | boolean;
-            readonly consequenciaDoDescumprimento: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
-            readonly basesLegais: null | readonly components["schemas"]["BaseLegalInput"][];
-            readonly abrePrazoParaReenvio: null | boolean;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly obrigatorio: boolean;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly abrePrazoParaReenvio: boolean;
+            readonly consequenciaDoDescumprimento?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
+            readonly basesLegais?: null | readonly components["schemas"]["BaseLegalInput"][];
         };
         readonly IndeferimentoDoGrupoDto: {
             readonly consequenciaDoDescumprimento: null | components["schemas"]["ConsequenciaDoDescumprimento"];
@@ -6276,14 +6420,21 @@ export interface components {
             readonly expiraEm: string;
         };
         readonly IniciarEnvioDeDocumentoDaInscricaoRequest: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly exigenciaId: string;
-            readonly ocorrenciaId: null | string;
-            /** Format: uuid */
-            readonly apresentacaoId: null | string;
-            readonly tipoDeMidia: null | string;
-            /** Format: int64 */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoDeMidia: string;
+            /**
+             * Format: int64
+             * @description Obrigatório; ausente ou nulo é recusado (422). Zero ou acima do limite da exigência é recusado pela faixa.
+             */
             readonly tamanhoBytes: number;
+            readonly ocorrenciaId?: null | string;
+            /** Format: uuid */
+            readonly apresentacaoId?: null | string;
         };
         readonly IniciarEnvioDoDocumentoAPublicarDto: {
             /** Format: uuid */
@@ -6295,9 +6446,12 @@ export interface components {
             readonly expiraEm: string;
         };
         readonly IniciarEnvioDoDocumentoAPublicarRequest: {
-            readonly finalidade: null | components["schemas"]["FinalidadeDoDocumentoCodigo"];
-            readonly nomeArquivo: null | string;
-            readonly tipoDeMidia: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly finalidade: components["schemas"]["FinalidadeDoDocumentoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nomeArquivo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoDeMidia: string;
         };
         readonly IniciarEnvioDoModeloDeDocumentoDto: {
             /** Format: uuid */
@@ -6309,8 +6463,10 @@ export interface components {
             readonly expiraEm: string;
         };
         readonly IniciarEnvioDoModeloDeDocumentoRequest: {
-            readonly nomeArquivo: null | string;
-            readonly formato: null | components["schemas"]["FormatoDeDocumentoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nomeArquivo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly formato: components["schemas"]["FormatoDeDocumentoCodigo"];
         };
         readonly InscricaoAdministrativaDto: {
             /** Format: uuid */
@@ -6373,12 +6529,12 @@ export interface components {
         };
         readonly InscricaoRequest: {
             /** Format: uuid */
-            readonly ofertaCursoId: null | string;
-            readonly respostas: null | Record<string, never>;
-            readonly grupos: null | {
+            readonly ofertaCursoId?: null | string;
+            readonly respostas?: null | Record<string, never>;
+            readonly grupos?: null | {
                 readonly [key: string]: readonly components["schemas"]["OcorrenciaDeGrupoInscricaoInput"][];
             };
-            readonly aceites: null | readonly components["schemas"]["AceiteDeTermoInput"][];
+            readonly aceites?: null | readonly components["schemas"]["AceiteDeTermoInput"][];
             /** Format: uuid */
             readonly ofertaCursoSegundaOpcaoId?: null | string;
         };
@@ -6399,11 +6555,12 @@ export interface components {
             readonly chave: string;
         };
         readonly ItemDeAvaliacaoInput: {
-            /** Format: uuid */
-            readonly id: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly rotulo: string;
             /** Format: double */
             readonly pontuacaoMaxima: number;
+            /** Format: uuid */
+            readonly id?: null | string;
         };
         readonly ItemDeErroDeCampo: {
             readonly field?: null | string;
@@ -6428,19 +6585,25 @@ export interface components {
             readonly valor?: null | components["schemas"]["JsonElement"];
         };
         readonly ItemDocumentoExigidoInput: {
-            readonly tipoDocumento: null | components["schemas"]["TipoDocumentoDaExigenciaInput"];
-            readonly momento: null | components["schemas"]["MomentoDaExigenciaInput"];
-            readonly aplicabilidade: null | components["schemas"]["AplicabilidadeDaExigenciaInput"];
-            readonly indeferimento: null | components["schemas"]["IndeferimentoDoDocumentoInput"];
-            readonly requisitos: null | components["schemas"]["RequisitosDoDocumentoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoDocumento: components["schemas"]["TipoDocumentoDaExigenciaInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly momento: components["schemas"]["MomentoDaExigenciaInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly aplicabilidade: components["schemas"]["AplicabilidadeDaExigenciaInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly indeferimento: components["schemas"]["IndeferimentoDoDocumentoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly requisitos: components["schemas"]["RequisitosDoDocumentoInput"];
             readonly fatosComprovados?: null | readonly string[];
             readonly chave?: null | string;
         };
         readonly ItemPortavel: {
             readonly fatoCodigo: string;
-            readonly regras: components["schemas"]["RegrasDoCampoDto"];
-            readonly oferta: null | readonly string[];
-            readonly formato: null | components["schemas"]["FormatoTextoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["RegrasDoCampoInput"];
+            readonly oferta?: null | readonly string[];
+            readonly formato?: null | components["schemas"]["FormatoTextoCodigo"];
         };
         readonly ItemSimuladoDto: {
             readonly fatoCodigo: string;
@@ -6607,7 +6770,10 @@ export interface components {
             readonly hashSha256: string;
         };
         readonly ModeloDaExigenciaInput: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly modeloId: string;
         };
         readonly ModeloDeDocumentoDto: {
@@ -6658,7 +6824,10 @@ export interface components {
             readonly formularioCodigo: string;
         };
         readonly MomentoDaExigenciaInput: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly faseId: string;
             /** Format: uuid */
             readonly etapaId?: null | string;
@@ -6712,8 +6881,10 @@ export interface components {
             readonly nome: null | string;
         };
         readonly MunicipioDeProvaInformado: {
-            readonly codigoIbge: null | string;
-            readonly uf: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigoIbge: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly uf: string;
         };
         readonly MunicipioDoFadaDto: {
             readonly codigoIbge: string;
@@ -6740,9 +6911,13 @@ export interface components {
             readonly chave: string;
         };
         readonly NivelDeAtendimentoInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly rotulo: string;
-            /** Format: double */
-            readonly fracao: null | number;
+            /**
+             * Format: double
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly fracao: number;
             readonly chave?: null | string;
         };
         readonly NomeClassificadoDto: {
@@ -6759,11 +6934,12 @@ export interface components {
             readonly passoDoLancamento: null | number;
         };
         readonly ObrigatoriedadeDto: {
-            readonly tipo: components["schemas"]["TipoObrigatoriedadeCodigo"];
+            readonly tipo: components["schemas"]["TipoObrigatoriedade"];
             readonly predicado: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoDto"][])[];
         };
         readonly ObrigatoriedadeInput: {
-            readonly tipo: null | components["schemas"]["TipoObrigatoriedadeCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: components["schemas"]["TipoObrigatoriedadeCodigo"];
             readonly predicado?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly ObrigatoriedadeLegalDto: {
@@ -6792,6 +6968,7 @@ export interface components {
             readonly itens: readonly components["schemas"]["ItemDeRespostaDto"][];
         };
         readonly OcorrenciaDeGrupoInscricaoInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly id: string;
             readonly respostas: null | Record<string, never>;
         };
@@ -6814,14 +6991,18 @@ export interface components {
         readonly OcorrenciasDoGrupoDto: {
             /** Format: int32 */
             readonly minimo: number;
+            readonly incluiCandidato: boolean;
             /** Format: int32 */
             readonly maximo: null | number;
-            readonly incluiCandidato: boolean;
         };
         readonly OcorrenciasDoGrupoInput: {
-            /** Format: int32 */
-            readonly minimo: null | number;
-            readonly incluiCandidato: null | boolean;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly minimo: number;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly incluiCandidato: boolean;
             /** Format: int32 */
             readonly maximo?: null | number;
         };
@@ -6830,8 +7011,9 @@ export interface components {
             readonly itens: readonly components["schemas"]["ItemSimuladoDto"][];
         };
         readonly OcorrenciaSimuladaInput: {
-            readonly id: null | string;
-            readonly respostas: null | Record<string, never>;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly id: string;
+            readonly respostas?: null | Record<string, never>;
         };
         readonly OfertaDeCursoCertameDto: {
             /** Format: uuid */
@@ -6877,8 +7059,9 @@ export interface components {
             readonly valores: readonly string[];
         };
         readonly OpcoesCondicionadasInput: {
-            readonly quando: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly valores: readonly string[];
+            readonly quando?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly OpcoesDeclaradasDoFatoDto: {
             readonly fatoCodigo: string;
@@ -6904,6 +7087,10 @@ export interface components {
          * @enum {string}
          */
         readonly OperacaoAgregadoCodigo: OperacaoAgregadoCodigo;
+        readonly Operador: {
+            readonly codigo: components["schemas"]["OperadorCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description Operador que compara o dado do candidato com o valor da condição. Sobre dado com vários valores, igual a significa pertencer ao conjunto do candidato (ADR-0111, Emenda 1.2).
          *
@@ -6941,8 +7128,8 @@ export interface components {
             readonly codigoNasRegras: null | string;
             /** Format: int32 */
             readonly ordem: number;
-            readonly tipo: components["schemas"]["TipoPaginaFormularioCodigo"];
-            readonly bloco: null | components["schemas"]["BlocoSistemaCodigo"];
+            readonly tipo: components["schemas"]["TipoPaginaFormulario"];
+            readonly bloco: null | components["schemas"]["BlocoSistema"];
             readonly apresentacao: components["schemas"]["ApresentacaoDaPaginaDto"];
         };
         readonly PaginaConcluidaInput: {
@@ -6953,8 +7140,8 @@ export interface components {
             readonly codigo: string;
             /** Format: int32 */
             readonly ordem: number;
-            readonly tipo: components["schemas"]["TipoPaginaFormularioCodigo"];
-            readonly bloco: null | components["schemas"]["BlocoSistemaCodigo"];
+            readonly tipo: components["schemas"]["TipoPaginaFormulario"];
+            readonly bloco: null | components["schemas"]["BlocoSistema"];
             readonly apresentacao: components["schemas"]["ApresentacaoDaPaginaDto"];
             readonly exibicao: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoDto"][])[];
         };
@@ -6966,15 +7153,18 @@ export interface components {
              */
             readonly ordem: number;
             readonly tipo: components["schemas"]["TipoPaginaFormularioCodigo"];
-            readonly bloco: null | components["schemas"]["BlocoSistemaCodigo"];
-            readonly apresentacao: null | components["schemas"]["ApresentacaoDaPaginaInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly apresentacao: components["schemas"]["ApresentacaoDaPaginaInput"];
+            readonly bloco?: null | components["schemas"]["BlocoSistemaCodigo"];
             readonly exibicao?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly PaginaPortavel: {
             readonly codigo: string;
-            readonly exibicao: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoDto"][])[];
+            /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly itens: readonly components["schemas"]["ItemPortavel"][];
+            /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly grupos: readonly components["schemas"]["GrupoPortavel"][];
+            readonly exibicao?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly PapelDaBanca: {
             readonly codigo: components["schemas"]["PapelDaBancaCodigo"];
@@ -7007,18 +7197,18 @@ export interface components {
             /** Format: int32 */
             readonly idadeMinima: null | number;
             readonly fato: null | string;
-            readonly operador: null | components["schemas"]["OperadorCodigo"];
+            readonly operador?: null | components["schemas"]["Operador"];
             readonly valor: null | string;
             readonly areas: null | readonly string[];
         };
         readonly ParametrosDoCriterioDesempateInput: {
             /** Format: uuid */
-            readonly etapaRef: null | string;
+            readonly etapaRef?: null | string;
             /** Format: int32 */
-            readonly idadeMinima: null | number;
-            readonly fato: null | string;
-            readonly operador: null | components["schemas"]["OperadorCodigo"];
-            readonly valor: null | string;
+            readonly idadeMinima?: null | number;
+            readonly fato?: null | string;
+            readonly operador?: null | components["schemas"]["OperadorCodigo"];
+            readonly valor?: null | string;
             readonly areas?: null | readonly string[];
         };
         readonly ParametrosRegraAjusteDistribuicao: components["schemas"]["ParametrosRegraAjusteDistribuicaoParametrosReduzirDe"] | components["schemas"]["ParametrosRegraAjusteDistribuicaoParametrosReduzirProporcionalEm"];
@@ -7113,12 +7303,13 @@ export interface components {
             readonly efeitoForaDoPrazo: null | components["schemas"]["EfeitoNaAnaliseDoDocumento"];
         };
         readonly PrazoDeEmissaoInput: {
-            readonly escolha: null | components["schemas"]["EscolhaDoPrazoDeEmissaoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly escolha: components["schemas"]["EscolhaDoPrazoDeEmissaoCodigo"];
             /** Format: int32 */
-            readonly valor: null | number;
-            readonly unidade: null | components["schemas"]["UnidadeDoPrazoDeEmissaoCodigo"];
-            readonly referencia: null | components["schemas"]["DataDeReferenciaDoDocumentoInput"];
-            readonly efeitoForaDoPrazo: null | components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
+            readonly valor?: null | number;
+            readonly unidade?: null | components["schemas"]["UnidadeDoPrazoDeEmissaoCodigo"];
+            readonly referencia?: null | components["schemas"]["DataDeReferenciaDoDocumentoInput"];
+            readonly efeitoForaDoPrazo?: null | components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
         };
         readonly PredicadoObrigatoriedade: components["schemas"]["PredicadoObrigatoriedadeEtapaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeModalidadesMinimas"] | components["schemas"]["PredicadoObrigatoriedadeDesempateDeveIncluir"] | components["schemas"]["PredicadoObrigatoriedadeDocumentoObrigatorioParaModalidade"] | components["schemas"]["PredicadoObrigatoriedadeAtendimentoDisponivel"] | components["schemas"]["PredicadoObrigatoriedadeConcorrenciaDuplaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeCustomizado"];
         readonly PredicadoObrigatoriedadeAtendimentoDisponivel: {
@@ -7167,12 +7358,12 @@ export interface components {
             readonly documentos: readonly components["schemas"]["DocumentoSimuladoDto"][];
         };
         readonly PreVisualizacaoDoProcessoInput: {
-            readonly respostas: null | Record<string, never>;
-            readonly grupos: null | {
+            readonly respostas?: null | Record<string, never>;
+            readonly grupos?: null | {
                 readonly [key: string]: readonly components["schemas"]["OcorrenciaSimuladaInput"][];
             };
-            readonly paginasConcluidas: null | readonly components["schemas"]["PaginaConcluidaInput"][];
-            readonly pressupostos: null | Record<string, never>;
+            readonly paginasConcluidas?: null | readonly components["schemas"]["PaginaConcluidaInput"][];
+            readonly pressupostos?: null | Record<string, never>;
         };
         readonly ProblemDetails: {
             readonly type?: null | string;
@@ -7211,10 +7402,13 @@ export interface components {
             readonly sugestao: null | string;
         };
         readonly ProcedimentoDeRecursoInput: {
-            readonly tipoDeDecisao: null | components["schemas"]["TipoMotivoDeDecisaoCodigo"];
-            readonly alvo: null | components["schemas"]["AlvoDoProcedimentoDeRecursoInput"];
-            readonly regraCodigo: null | string;
-            readonly regraVersao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipoDeDecisao: components["schemas"]["TipoMotivoDeDecisaoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regraVersao: string;
+            readonly alvo?: null | components["schemas"]["AlvoDoProcedimentoDeRecursoInput"];
         };
         readonly ProcessoDaInscricaoDto: {
             /** Format: uuid */
@@ -7283,8 +7477,9 @@ export interface components {
             readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevista"];
         };
         readonly ProdutoDaEtapaInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly atoCodigo: string;
-            readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
+            readonly papel?: null | components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
         };
         readonly ProdutoDaFaseDto: {
             /** Format: uuid */
@@ -7293,8 +7488,9 @@ export interface components {
             readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevista"];
         };
         readonly ProdutoDaFaseInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly atoCodigo: string;
-            readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
+            readonly papel?: null | components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
         };
         readonly ProdutoPrevistoDto: {
             /** Format: uuid */
@@ -7303,7 +7499,10 @@ export interface components {
             readonly tipoNome: null | string;
             readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevista"];
             readonly situacao: components["schemas"]["SituacaoDoProdutoPrevisto"];
+            /** Format: int32 */
+            readonly ciclo: number;
             readonly ato: null | components["schemas"]["AtoDoProcessoDto"];
+            readonly publicacoesAnteriores: readonly components["schemas"]["AtoDoProcessoDto"][];
             readonly correcoes: readonly components["schemas"]["AtoDoProcessoDto"][];
             readonly podePublicar: boolean;
             readonly impedimento: null | components["schemas"]["ImpedimentoDoProdutoDto"];
@@ -7345,7 +7544,6 @@ export interface components {
         readonly PublicarAtoAvulsoDoProcessoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly tipoAtoCodigo: string;
-            readonly numero: null | string;
             /**
              * Format: date
              * @description Obrigatório; ausente ou nulo é recusado (422).
@@ -7358,19 +7556,21 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly documentoPrincipalId: string;
+            readonly numero?: null | string;
             readonly anexos?: null | readonly components["schemas"]["AnexoDoAtoRequest"][];
             /** Format: uuid */
             readonly atoCorrigidoId?: null | string;
             readonly motivoDaCorrecao?: null | string;
         };
         readonly PublicarProcessoSeletivoRequest: {
-            readonly numero: null | string;
             /**
              * Format: uuid
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly documentoEditalId: string;
-            readonly ato: null | components["schemas"]["DadosDoAtoRequest"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly ato: components["schemas"]["DadosDoAtoRequest"];
+            readonly numero?: null | string;
             readonly anexos?: null | readonly components["schemas"]["AnexoDoEditalRequest"][];
             /** Format: date-time */
             readonly periodoInscricaoInicio?: null | string;
@@ -7378,7 +7578,6 @@ export interface components {
             readonly periodoInscricaoFim?: null | string;
         };
         readonly PublicarProdutoDoEditalRequest: {
-            readonly numero: null | string;
             /**
              * Format: date
              * @description Obrigatório; ausente ou nulo é recusado (422).
@@ -7391,6 +7590,7 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly documentoPrincipalId: string;
+            readonly numero?: null | string;
             readonly anexos?: null | readonly components["schemas"]["AnexoDoAtoRequest"][];
             /** @default false */
             readonly politicaDeDivulgacaoConfirmada: boolean;
@@ -7421,6 +7621,10 @@ export interface components {
             readonly revisao: number;
             readonly diagnosticos: readonly components["schemas"]["ItemDeErroDeCampo"][];
         };
+        readonly RascunhoPublicadoResponse: {
+            /** Format: uuid */
+            readonly id: string;
+        };
         readonly RascunhoSubstituidoResponse: {
             /** Format: int32 */
             readonly revisao: number;
@@ -7447,20 +7651,28 @@ export interface components {
             readonly procedimentos: readonly components["schemas"]["ProcedimentoDeRecursoDto"][];
         };
         readonly RecursoDaEtapaInput: {
-            readonly ancora: null | components["schemas"]["EventoInicialDoPrazoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly ancora: components["schemas"]["EventoInicialDoPrazoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraVersao: string;
-            /** Format: double */
-            readonly prazoValor: null | number;
-            readonly prazoUnidade: null | components["schemas"]["UnidadePrazoCodigo"];
-            readonly atoAncoraCodigo: null | string;
+            /**
+             * Format: double
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly prazoValor: number;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly prazoUnidade: components["schemas"]["UnidadePrazoCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly admiteInstanciaSuperior: boolean;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivoCodigo"];
+            readonly atoAncoraCodigo?: null | string;
             /** Format: double */
-            readonly prazoSegundaInstanciaValor: null | number;
-            readonly prazoSegundaInstanciaUnidade: null | components["schemas"]["UnidadePrazoCodigo"];
-            readonly efeitoSuspensivo: null | components["schemas"]["EfeitoSuspensivoCodigo"];
-            readonly guardaDaVaga: null | components["schemas"]["GuardaDaVagaCodigo"];
+            readonly prazoSegundaInstanciaValor?: null | number;
+            readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
+            readonly guardaDaVaga?: null | components["schemas"]["GuardaDaVagaCodigo"];
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
         };
         readonly RecursoOfertadoDto: {
@@ -7484,8 +7696,10 @@ export interface components {
             readonly hash: string;
         };
         readonly ReferenciaRegraInput: {
-            readonly codigo: null | string;
-            readonly versao: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly versao: string;
         };
         readonly ReferenciaReservaDemograficaSnapshotDto: {
             /** Format: uuid */
@@ -7563,7 +7777,8 @@ export interface components {
             readonly grupoDoFormularioParaRepeticao: null | string;
         };
         readonly RegraDeComprovacaoInformada: {
-            readonly forma: null | components["schemas"]["FormaDeComprovacaoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly forma: components["schemas"]["FormaDeComprovacaoCodigo"];
             readonly documento?: null | components["schemas"]["ItemDocumentoExigidoInput"];
             readonly cardinalidade?: null | components["schemas"]["CardinalidadeQualificadaInput"];
             readonly indeferimento?: null | components["schemas"]["IndeferimentoDoGrupoInput"];
@@ -7584,7 +7799,8 @@ export interface components {
             readonly semUnanimidade: null | components["schemas"]["ResultadoSemUnanimidade"];
         };
         readonly RegraDeDeliberacaoInput: {
-            readonly modo: null | components["schemas"]["ModoDeDeliberacaoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly modo: components["schemas"]["ModoDeDeliberacaoCodigo"];
             /**
              * Format: int32
              * @description Obrigatório; ausente ou nulo é recusado (422).
@@ -7622,12 +7838,13 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly ordem: number;
-            readonly contribui: null | string;
             readonly quando: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+            readonly contribui?: null | string;
         };
         readonly RegraDerivacaoPortavel: {
-            readonly quando: readonly (readonly components["schemas"]["CondicaoPrecondicaoDto"][])[];
-            readonly contribui: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] para a regra sempre ativa. */
+            readonly quando: readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+            readonly contribui?: null | string;
         };
         readonly RegraEliminacaoDto: {
             /** Format: uuid */
@@ -7642,15 +7859,17 @@ export interface components {
             readonly areaCodigo: null | string;
         };
         readonly RegraEliminacaoInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraVersao: string;
             /** Format: uuid */
-            readonly etapaRef: null | string;
+            readonly etapaRef?: null | string;
             /** Format: double */
-            readonly notaMinima: null | number;
+            readonly notaMinima?: null | number;
             /** Format: double */
-            readonly minimo: null | number;
-            readonly areaCodigo: null | string;
+            readonly minimo?: null | number;
+            readonly areaCodigo?: null | string;
         };
         readonly RegraRecursoFaseDto: {
             /** Format: uuid */
@@ -7662,19 +7881,27 @@ export interface components {
             readonly procedimentos: readonly components["schemas"]["ProcedimentoDeRecursoDto"][];
         };
         readonly RegraRecursoFaseInput: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraVersao: string;
-            /** Format: double */
-            readonly prazoValor: null | number;
-            readonly prazoUnidade: null | components["schemas"]["UnidadePrazoCodigo"];
+            /**
+             * Format: double
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly prazoValor: number;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly prazoUnidade: components["schemas"]["UnidadePrazoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly atoAncoraCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly admiteInstanciaSuperior: boolean;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivoCodigo"];
             /** Format: double */
-            readonly prazoSegundaInstanciaValor: null | number;
-            readonly prazoSegundaInstanciaUnidade: null | components["schemas"]["UnidadePrazoCodigo"];
-            readonly efeitoSuspensivo: null | components["schemas"]["EfeitoSuspensivoCodigo"];
-            readonly guardaDaVaga: null | components["schemas"]["GuardaDaVagaCodigo"];
+            readonly prazoSegundaInstanciaValor?: null | number;
+            readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
+            readonly guardaDaVaga?: null | components["schemas"]["GuardaDaVagaCodigo"];
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
         };
         readonly RegraRemanejamentoModalidade: {
@@ -7695,8 +7922,9 @@ export interface components {
             readonly impedimento: null | components["schemas"]["ImpedimentoDto"];
         };
         readonly RegrasDoCampoInput: {
-            readonly exibicao: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
-            readonly obrigatoriedade: null | components["schemas"]["ObrigatoriedadeInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly obrigatoriedade: components["schemas"]["ObrigatoriedadeInput"];
+            readonly exibicao?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
             readonly restricoes?: null | readonly components["schemas"]["RestricaoValorInput"][];
             readonly impedimento?: null | components["schemas"]["ImpedimentoInput"];
         };
@@ -7717,15 +7945,16 @@ export interface components {
             readonly modelo: null | components["schemas"]["ModeloDaExigenciaDto"];
         };
         readonly RequisitosDoDocumentoInput: {
-            readonly formatosPermitidos: null | components["schemas"]["JsonElement"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). Código do formato permitido; devolva só o código de cada formato lido no GET. Informe QUALQUER ou uma lista de códigos ou objetos com formato e tamanhoMaximoBytesMax. */
+            readonly formatosPermitidos: components["schemas"]["JsonElement"];
             /** Format: int32 */
-            readonly tamanhoMaximoBytes: null | number;
-            readonly prazoDeEmissao: null | components["schemas"]["PrazoDeEmissaoInput"];
-            readonly validade: null | components["schemas"]["ValidadeDoDocumentoInput"];
-            readonly modelo: null | components["schemas"]["ModeloDaExigenciaInput"];
+            readonly tamanhoMaximoBytes?: null | number;
+            readonly prazoDeEmissao?: null | components["schemas"]["PrazoDeEmissaoInput"];
+            readonly validade?: null | components["schemas"]["ValidadeDoDocumentoInput"];
+            readonly modelo?: null | components["schemas"]["ModeloDaExigenciaInput"];
         };
         readonly RestricaoValorDto: {
-            readonly tipo: components["schemas"]["TipoRestricaoValorCodigo"];
+            readonly tipo: components["schemas"]["TipoRestricaoValor"];
             /** Format: double */
             readonly minimo: null | number;
             /** Format: double */
@@ -7765,18 +7994,23 @@ export interface components {
         readonly RetificarProcessoSeletivoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly motivo: string;
-            readonly numero: null | string;
             /**
              * Format: uuid
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly documentoEditalId: string;
-            readonly ato: null | components["schemas"]["DadosDoAtoRequest"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly ato: components["schemas"]["DadosDoAtoRequest"];
+            readonly numero?: null | string;
             readonly anexos?: null | readonly components["schemas"]["AnexoDoEditalRequest"][];
             /** Format: date-time */
             readonly periodoInscricaoInicio?: null | string;
             /** Format: date-time */
             readonly periodoInscricaoFim?: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). O documento da exportação da versão vigente, com as alterações. */
+            readonly configuracao: components["schemas"]["JsonElement"];
+            /** @description Opcional; ausente é o mesmo que vazio. Os ciclos abertos por esta retificação, até 100; cada item informa exatamente uma chave de lugar, a da fase ou a da etapa. Recusas (422): uniplus.selecao.retificacao.ciclo_novo_nao_declarado e uniplus.selecao.retificacao.ciclo_novo_de_item_sem_preliminar_aberto. */
+            readonly ciclosNovos?: null | readonly components["schemas"]["CicloNovoDeclaradoRequest"][];
         };
         readonly SecaoDaInscricaoDto: {
             readonly codigo: string;
@@ -7870,8 +8104,8 @@ export interface components {
             readonly rotulo: string;
         };
         /**
-         * @description - `ABERTO`: Aberta — A publicação prevista ainda não foi realizada.
-         *     - `PUBLICADO`: Publicada — A publicação prevista foi realizada.
+         * @description - `ABERTO`: Aberta — A publicação prevista ainda não foi realizada no ciclo vigente.
+         *     - `PUBLICADO`: Publicada — A publicação prevista foi realizada no ciclo vigente.
          * @enum {string}
          */
         readonly SituacaoDoProdutoPrevistoCodigo: SituacaoDoProdutoPrevistoCodigo;
@@ -7955,12 +8189,15 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly ordem: number;
-            readonly termo: null | components["schemas"]["VersaoDoTermoInput"];
-            readonly regras: null | components["schemas"]["ExibicaoEObrigatoriedadeInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly termo: components["schemas"]["VersaoDoTermoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeInput"];
         };
         readonly TermoPortavel: {
             readonly codigo: string;
-            readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeDto"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeInput"];
         };
         readonly TermoSimuladoDto: {
             readonly codigo: string;
@@ -8032,6 +8269,10 @@ export interface components {
          * @enum {string}
          */
         readonly TipoDeBancaCodigo: TipoDeBancaCodigo;
+        readonly TipoDeCampo: {
+            readonly codigo: components["schemas"]["TipoDeCampoCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description Como o campo do formulário é apresentado e respondido pelo candidato.
          *
@@ -8091,7 +8332,10 @@ export interface components {
             readonly protecao: components["schemas"]["ProtecaoDeDadosDto"];
         };
         readonly TipoDocumentoDaExigenciaInput: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly id: string;
         };
         readonly TipoEtapaSnapshotDto: {
@@ -8120,6 +8364,10 @@ export interface components {
          * @enum {string}
          */
         readonly TipoMotivoDeDecisaoCodigo: TipoMotivoDeDecisaoCodigo;
+        readonly TipoObrigatoriedade: {
+            readonly codigo: components["schemas"]["TipoObrigatoriedadeCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description Quando o item ou o termo do formulário é de resposta obrigatória.
          *
@@ -8129,6 +8377,10 @@ export interface components {
          * @enum {string}
          */
         readonly TipoObrigatoriedadeCodigo: TipoObrigatoriedadeCodigo;
+        readonly TipoPaginaFormulario: {
+            readonly codigo: components["schemas"]["TipoPaginaFormularioCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description O que a página do formulário é: uma seção com itens de resposta ou um bloco que o sistema monta.
          *
@@ -8169,6 +8421,10 @@ export interface components {
          * @enum {string}
          */
         readonly TipoRegraCodigo: TipoRegraCodigo;
+        readonly TipoRestricaoValor: {
+            readonly codigo: components["schemas"]["TipoRestricaoValorCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description O que a restrição limita na resposta do candidato a um item do formulário.
          *
@@ -8271,9 +8527,10 @@ export interface components {
             readonly efeitoDoVencimento: null | components["schemas"]["EfeitoNaAnaliseDoDocumento"];
         };
         readonly ValidadeDoDocumentoInput: {
-            readonly escolha: null | components["schemas"]["EscolhaDaValidadeCodigo"];
-            readonly referencia: null | components["schemas"]["DataDeReferenciaDoDocumentoInput"];
-            readonly efeitoDoVencimento: null | components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly escolha: components["schemas"]["EscolhaDaValidadeCodigo"];
+            readonly referencia?: null | components["schemas"]["DataDeReferenciaDoDocumentoInput"];
+            readonly efeitoDoVencimento?: null | components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
         };
         readonly ValorSelecionavel: {
             readonly codigo: string;
@@ -8293,9 +8550,15 @@ export interface components {
             readonly conteudo: components["schemas"]["ConteudoDoTermoExigidoDto"];
         };
         readonly VersaoDoTermoInput: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly termoId: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
             readonly versaoId: string;
         };
         readonly VigenciaDoMotivoDto: {
@@ -10731,6 +10994,15 @@ export interface operations {
             };
             /** @description Precondition Required */
             readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -15819,6 +16091,8 @@ export interface operations {
         readonly parameters: {
             readonly query?: never;
             readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
                 /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
                 readonly "Idempotency-Key": string;
             };
@@ -15860,7 +16134,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            /** @description Forbidden */
             readonly 403: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -15887,7 +16161,16 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo passa de 2 MiB (uniplus.requisicao.corpo_acima_do_limite), ou o documento passa do limite de profundidade ou de nós do formato (uniplus.selecao.documento_da_configuracao.acima_do_limite). */
             readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -15896,8 +16179,17 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Todas as causas conferíveis voltam juntas em errors[]. Sobre os ciclos novos: a retificação que exige novo ciclo do resultado preliminar e não o declara em ciclosNovos (uniplus.selecao.retificacao.ciclo_novo_nao_declarado, sem campo) e o item declarado sem preliminar publicado e com o ciclo aberto, declarado como definitivo ou inexistente na versão publicada, apontado em ciclosNovos[i] (uniplus.selecao.retificacao.ciclo_novo_de_item_sem_preliminar_aberto). */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -16713,6 +17005,291 @@ export interface operations {
                 };
             };
             /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado: releia o estado do processo e envie de novo. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly PublicarRascunhoDeProcessoSeletivo: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PublicarProcessoSeletivoRequest"];
+                readonly "text/json": components["schemas"]["PublicarProcessoSeletivoRequest"];
+                readonly "application/*+json": components["schemas"]["PublicarProcessoSeletivoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    /** @description Endereço do processo criado. */
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["RascunhoPublicadoResponse"];
+                    readonly "application/json": components["schemas"]["RascunhoPublicadoResponse"];
+                    readonly "text/json": components["schemas"]["RascunhoPublicadoResponse"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O rascunho já virou processo (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado), o identificador legível já é de outro certame (uniplus.selecao.processo_seletivo.identificador_legivel_em_uso), o objeto já tem ato vivo do tipo ou outra requisição com a mesma Idempotency-Key ainda está em processamento. */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly VerificarConformidadeDoRascunho: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A revisão do rascunho em que a resposta foi calculada, a mesma que o ETag da exportação do documento informa. Não há ETag: o resultado muda também quando um cadastro citado muda, e por isso a resposta nunca é guardada (Cache-Control: no-store). */
+                    readonly "X-Revisao-Do-Rascunho"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.conformidade-processo-seletivo.v1+json": components["schemas"]["ConformidadeProcessoSeletivoDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O rascunho não existe, já virou processo ou a pessoa não configura processos na unidade dele; a resposta é a mesma nos três casos. */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O Geo não respondeu e a localidade ou os municípios de prova não puderam ser conferidos. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly VerificarConformidadeLegalDoRascunho: {
+        readonly parameters: {
+            readonly query?: {
+                readonly dataReferencia?: string;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A revisão do rascunho em que a resposta foi calculada, a mesma que o ETag da exportação do documento informa. Não há ETag: o resultado muda também quando um cadastro citado muda, e por isso a resposta nunca é guardada (Cache-Control: no-store). */
+                    readonly "X-Revisao-Do-Rascunho"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.conformidade-legal-processo-seletivo.v1+json": components["schemas"]["ConformidadeLegalProcessoSeletivoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O rascunho não existe, já virou processo ou a pessoa não configura processos na unidade dele; a resposta é a mesma nos três casos. */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O Geo não respondeu e a localidade ou os municípios de prova não puderam ser conferidos. */
             readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;

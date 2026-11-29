@@ -1,4 +1,5 @@
 import { PAPEL_PRELIMINAR, type EtapaPontuada } from '../../processo-seletivo.models';
+import { faltasDosParametros } from '../../shared/configuracao-do-recurso/faltas-dos-parametros';
 import { recursoResolvido } from './cronograma-para-comando';
 
 function nomeParaMensagem(etapa: EtapaPontuada): string {
@@ -8,14 +9,29 @@ function nomeParaMensagem(etapa: EtapaPontuada): string {
 /**
  * Os problemas dos recursos das etapas, na ordem em que quem preenche os resolve: a instância
  * superior ainda sem resposta, a publicação de que o prazo corre e, por fim, a regra que ainda
- * falta escolher. Prazo, efeito suspensivo e guarda da vaga são conferidos pela API.
+ * falta escolher. A combinação do prazo, do efeito suspensivo e da guarda da vaga é conferida pela API.
  */
 export function problemasDosRecursosDasEtapas(etapas: readonly EtapaPontuada[]): readonly string[] {
   return [
+    ...problemasDosParametrosEmAberto(etapas),
     ...problemasDaInstanciaSuperiorEmAberto(etapas),
     ...problemasDeAncoraOrfa(etapas),
     ...problemasDeRegraPendente(etapas),
   ];
+}
+
+// O prazo, a unidade dele e o efeito suspensivo são exigidos no pedido: sem eles a etapa não segue,
+// e a pessoa precisa saber qual recurso e o que preencher.
+function problemasDosParametrosEmAberto(etapas: readonly EtapaPontuada[]): readonly string[] {
+  return etapas.flatMap((etapa) =>
+    etapa.recursos
+      .filter(recursoResolvido)
+      .flatMap((recurso) => faltasDosParametros(recurso))
+      .map(
+        ({ mensagem }) =>
+          `${mensagem.replace(/\.$/, '')}, no recurso da etapa ${nomeParaMensagem(etapa)}.`,
+      ),
+  );
 }
 
 // A pergunta em aberto não tem padrão na API: gravar com `Não` sem a pessoa ter dito seria decidir

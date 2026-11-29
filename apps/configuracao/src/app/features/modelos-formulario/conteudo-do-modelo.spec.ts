@@ -194,14 +194,13 @@ describe('conteudoParaOModelo', () => {
     expect(gravado.itens?.[0].apresentacao?.tipoDeCampo).toBe(TipoDeCampoCodigo.SIM_OU_NAO);
   });
 
-  it('deixa nulo o código que o contrato não conhece, para a API recusar', () => {
-    const [desconhecido] = conteudoParaOModelo(comCodigosDesconhecidos).itens ?? [];
-
-    expect(desconhecido.apresentacao?.tipoDeCampo).toBeNull();
-    expect(desconhecido.regras?.exibicao?.[0][0].operador).toBeNull();
+  it('recusa montar o pedido com código que o contrato não conhece', () => {
+    expect(() => conteudoParaOModelo(comCodigosDesconhecidos)).toThrow(
+      'O valor informado para o tipo de um campo é inválido.',
+    );
   });
 
-  it('mantém sem predicado o que veio sem predicado', () => {
+  it('mantém sem predicado o que veio sem predicado e envia lista vazia no que é obrigatório', () => {
     const sem = conteudoParaOModelo({
       ...conteudo,
       itens: [{ ...item, regras: semPredicado }],
@@ -214,7 +213,8 @@ describe('conteudoParaOModelo', () => {
 
     expect(sem.itens?.[0].regras?.exibicao).toBeNull();
     expect(sem.itens?.[0].regras?.impedimento).toBeUndefined();
-    expect(sem.paginas).toBeNull();
+    expect(sem.paginas).toEqual([]);
+    expect(sem.termos).toEqual([]);
   });
 
   it('põe o tipo e o bloco da página e a obrigatoriedade nos códigos do contrato', () => {

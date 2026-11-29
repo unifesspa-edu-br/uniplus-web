@@ -1,6 +1,8 @@
 export { ateCaracteres } from './ate-caracteres';
 export { controlNameFromBackendField, nullIfBlank } from './campo-do-backend';
+export { codigoEscolhido } from './codigo-escolhido';
 export { controleDeMarca, controleDeTexto } from './controles-nao-nulos';
+export { obrigatorioNaoEmBranco } from './obrigatorio-nao-em-branco';
 export {
   mensagemDasRecusasDoServidor,
   mensagemDeErroDoCampoComFormato,

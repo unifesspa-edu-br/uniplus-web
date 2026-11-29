@@ -63,6 +63,23 @@ describe('FadaPassoComponent', () => {
     expect(componente.validar().valid).toBe(false);
   });
 
+  it('diz no campo da regra que falta escolher a regra, e deixa de dizer ao escolher', () => {
+    componente.escolherAplicacao(true);
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('#f-fada-regra') as HTMLSelectElement;
+    const aviso = fixture.nativeElement.querySelector('#f-fada-regra-falta') as HTMLElement;
+    expect(aviso.textContent).toContain('Selecione a regra do Fator de Atenuação.');
+    expect(aviso.getAttribute('role')).toBe('alert');
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+    expect(select.getAttribute('aria-describedby')).toBe('f-fada-regra-falta');
+
+    componente.escolherRegra('BONUS-MULTIPLICATIVO|1.0');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#f-fada-regra-falta')).toBeNull();
+    expect(select.getAttribute('aria-invalid')).toBeNull();
+  });
+
   it('recusa fator zero ou negativo', () => {
     componente.escolherAplicacao(true);
     componente.escolherRegra('BONUS-MULTIPLICATIVO|1.0');
@@ -325,7 +342,9 @@ describe('FadaPassoComponent', () => {
       fixture.detectChanges();
 
       expect(seletor()?.getAttribute('aria-invalid')).toBe('true');
-      const aviso = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement | null;
+      const aviso = fixture.nativeElement.querySelector(
+        '#f-fada-elegibilidade-erro',
+      ) as HTMLElement | null;
       expect(aviso?.textContent).toContain('O fato FATO_QUE_SAIU não está mais no formulário');
     });
 

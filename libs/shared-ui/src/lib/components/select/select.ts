@@ -66,7 +66,7 @@ let selectIdSeed = 0;
         <p class="field__hint" [id]="descriptionId()">{{ description }}</p>
       }
       @if (errorMessage()) {
-        <p class="field__error" [id]="errorId()" aria-live="polite">{{ errorMessage() }}</p>
+        <p class="field__error" [id]="errorId()" role="alert">{{ errorMessage() }}</p>
       }
     </div>
   `,

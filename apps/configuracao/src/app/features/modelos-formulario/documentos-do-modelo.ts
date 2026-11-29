@@ -13,8 +13,11 @@ import {
   UnidadeDoPrazoDeEmissaoCodigo,
 } from '@uniplus/shared-data/configuracao';
 import { codigoDoContrato, codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
-import type {
-  BaseLegalDoDocumento,
+import { codigoDaResposta, escolhaExigida, type CodigoERotulo } from '../../shared/contrato';
+import {
+  predicadoComOperadores,
+  type ClausulasNoWire,
+  type BaseLegalDoDocumento,
   DataDeReferenciaDoDocumento,
   DocumentoExigidoDoFormulario,
   PrazoDeEmissaoDoDocumento,
@@ -87,7 +90,11 @@ function referenciaParaOModelo(
 ): ReferenciaParaOModelo | null {
   return (
     referencia && {
-      tipo: codigoDoContrato(TipoDaDataDeReferenciaCodigo, referencia.tipo ?? ''),
+      tipo: escolhaExigida(
+        TipoDaDataDeReferenciaCodigo,
+        referencia.tipo,
+        'o tipo da data de referência',
+      ),
       data: referencia.data,
       faseCodigo: referencia.faseCodigo,
     }
@@ -99,7 +106,7 @@ type ValidadeParaOModelo = NonNullable<RequisitosParaOModelo['validade']>;
 
 function prazoParaOModelo(prazo: PrazoDeEmissaoDoDocumento): PrazoParaOModelo {
   return {
-    escolha: codigoDoContrato(EscolhaDoPrazoDeEmissaoCodigo, prazo.escolha ?? ''),
+    escolha: escolhaExigida(EscolhaDoPrazoDeEmissaoCodigo, prazo.escolha, 'o prazo de emissão'),
     valor: prazo.valor,
     unidade: codigoDoContrato(UnidadeDoPrazoDeEmissaoCodigo, prazo.unidade ?? ''),
     referencia: referenciaParaOModelo(prazo.referencia),
@@ -112,7 +119,7 @@ function prazoParaOModelo(prazo: PrazoDeEmissaoDoDocumento): PrazoParaOModelo {
 
 function validadeParaOModelo(validade: ValidadeDoDocumento): ValidadeParaOModelo {
   return {
-    escolha: codigoDoContrato(EscolhaDaValidadeCodigo, validade.escolha ?? ''),
+    escolha: escolhaExigida(EscolhaDaValidadeCodigo, validade.escolha, 'a validade'),
     referencia: referenciaParaOModelo(validade.referencia),
     efeitoDoVencimento: codigoDoContrato(
       EfeitoNaAnaliseDoDocumentoCodigo,
@@ -134,6 +141,7 @@ function requisitosParaOModelo(
 }
 
 interface ComIndeferimento {
+  readonly quando: ClausulasNoWire<CodigoERotulo> | null;
   readonly indeferimento: IndeferimentoDoModelo;
   readonly requisitos: RequisitosDoModelo;
 }
@@ -146,15 +154,17 @@ type DesdobradoParaOEditor<D extends ComIndeferimento> = Omit<D, keyof ComIndefe
     | 'abrePrazoParaReenvio'
     | 'basesLegais'
     | 'requisitos'
+    | 'quando'
   >;
 
 /** O documento como o editor o edita: o bloco do indeferimento desdobrado em campos. */
 export function documentoDoModelo<D extends ComIndeferimento>(
   documento: D,
 ): DesdobradoParaOEditor<D> {
-  const { indeferimento, requisitos, ...demais } = documento;
+  const { indeferimento, requisitos, quando, ...demais } = documento;
   return {
     ...demais,
+    quando: predicadoComOperadores(quando, codigoDaResposta),
     obrigatorio: indeferimento.obrigatorio,
     consequenciaDoDescumprimento: indeferimento.consequenciaDoDescumprimento,
     abrePrazoParaReenvio: indeferimento.abrePrazoParaReenvio,

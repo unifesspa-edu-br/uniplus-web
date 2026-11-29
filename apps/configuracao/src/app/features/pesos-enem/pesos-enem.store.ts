@@ -25,11 +25,7 @@ import {
   PesosEnemApi,
   type GrupoAreaEnemDto,
 } from '@uniplus/shared-data/configuracao';
-import {
-  comCodigoAparado,
-  comRotuloExibivel,
-  temCodigoUtilizavel,
-} from '../../shared/codigo-e-rotulo';
+import { comRotuloExibivel, temCodigoUtilizavel } from '../../shared/codigo-e-rotulo';
 import { nullIfBlank } from '../../shared/formulario';
 import { CatalogoGruposAreaEnem } from '../../shared/grupos-area-enem';
 import { listaDeReferencia, motivoDaFalha } from '../../shared/lista-de-referencia';
@@ -62,7 +58,6 @@ export class PesosEnemStore {
     () => this.api.listarAreas(),
     this.destroyRef,
     temCodigoUtilizavel,
-    comCodigoAparado,
   );
   readonly areas: Signal<readonly AreaPesoAreaEnemDto[]> = computed(() =>
     this.listaAreas.opcoes().map(comRotuloExibivel),

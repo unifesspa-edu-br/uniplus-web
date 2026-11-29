@@ -9,12 +9,7 @@ import {
   quantidadeEscolhida,
   tipoDoDadoEscolhido,
 } from './codigos-do-fato';
-import {
-  Validators,
-  type AbstractControl,
-  type FormControl,
-  type ValidationErrors,
-} from '@angular/forms';
+import { Validators, type FormControl } from '@angular/forms';
 import type {
   DefinicaoDoFatoInput,
   FatoCandidatoDto,
@@ -48,13 +43,6 @@ export function aceitoNoDerivado(codigo: string): boolean {
 
 export function tiposDoDadoDoDerivado(itens: readonly TipoDoDado[]): readonly TipoDoDado[] {
   return itens.filter((item) => aceitoNoDerivado(item.codigo));
-}
-
-/** Texto só de espaços é texto em branco: a API o recusa, e a tela já o marca como obrigatório. */
-export function obrigatorioNaoEmBranco(
-  controle: AbstractControl<string | null>,
-): ValidationErrors | null {
-  return (controle.value ?? '').trim() === '' ? { required: true } : null;
 }
 
 export const ROTULO_DO_COMPONENTE_PADRAO = 'Padrão (pelo tipo do dado)';

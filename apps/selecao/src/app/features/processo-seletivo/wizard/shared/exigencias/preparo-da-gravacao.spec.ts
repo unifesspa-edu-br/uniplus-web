@@ -39,8 +39,13 @@ describe('formularioDoDocumento', () => {
     expect(formularioDoDocumento(lido, 'ISENCAO_TAXA')).toBe('INSCRICAO');
   });
 
-  it('não leva código quando nenhum formulário está definido', () => {
-    expect(formularioDoDocumento(exigencia(), null)).toBe('');
+  it('não inventa código quando nenhum formulário está definido', () => {
+    expect(formularioDoDocumento(exigencia(), null)).toBeNull();
+  });
+
+  it('não inventa código para o documento lido que não trouxe formulário', () => {
+    const lido = exigencia({ faseIdLido: 'fase-fora', formularioCodigo: null });
+    expect(formularioDoDocumento(lido, 'ISENCAO_TAXA')).toBeNull();
   });
 });
 

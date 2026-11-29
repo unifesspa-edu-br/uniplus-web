@@ -116,7 +116,7 @@ export function desempateDe(dto: ProcessoSeletivoDto): readonly CriterioDesempat
       etapaRef: criterio.parametros.etapaRef ?? '',
       idadeMinima: comoTexto(criterio.parametros.idadeMinima),
       fato: criterio.parametros.fato ?? '',
-      operador: criterio.parametros.operador ?? '',
+      operador: criterio.parametros.operador?.codigo ?? '',
       valor: criterio.parametros.valor ?? '',
       areas: [...(criterio.parametros.areas ?? [])],
     }));

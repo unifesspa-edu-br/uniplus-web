@@ -160,6 +160,9 @@ export class FileUploadComponent {
     const ids = [
       this.descritoPor(),
       ...this.messages().map((_, indice) => this.idDaMensagem(indice)),
+      ...(this.itens() ?? [])
+        .filter((arquivo) => arquivo.fase === 'erro')
+        .map((arquivo) => this.idDoErroDoArquivo(arquivo.id)),
     ].filter((id): id is string => !!id);
     return ids.length > 0 ? ids.join(' ') : null;
   });
@@ -218,6 +221,11 @@ export class FileUploadComponent {
   }
 
   /** A primeira mensagem mantém o id estável da instância; as demais levam o índice. */
+  /** O alerta da falha do arquivo da lista; o campo o aponta por `aria-describedby`. */
+  protected idDoErroDoArquivo(arquivoId: string): string {
+    return `${this.errorId}-arquivo-${arquivoId}`;
+  }
+
   protected idDaMensagem(indice: number): string {
     return indice === 0 ? this.errorId : `${this.errorId}-${indice}`;
   }

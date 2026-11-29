@@ -15,18 +15,41 @@ export interface CondicaoNoWire<O = string> {
 export type ClausulasNoWire<O = string> = readonly (readonly CondicaoNoWire<O>[])[];
 
 /**
+ * O operador como a API o devolve na resposta (`{ codigo, rotulo }`) ou como o recebe no pedido
+ * (só o código).
+ */
+export type OperadorNaResposta = string | { readonly codigo: string };
+
+/** O código do operador, venha ele da resposta ou do pedido. */
+export function codigoDoOperador(operador: OperadorNaResposta): string {
+  return typeof operador === 'string' ? operador : operador.codigo;
+}
+
+/**
+ * O predicado que a API devolveu, na forma do pedido: cada operador vira só o código. O que não
+ * existe segue não existindo.
+ */
+export function clausulasDaResposta(
+  clausulas: ClausulasNoWire<OperadorNaResposta> | null | undefined,
+): ClausulasNoWire | null {
+  return clausulas === null || clausulas === undefined
+    ? null
+    : predicadoComOperadores(clausulas, codigoDoOperador);
+}
+
+/**
  * O predicado na forma aninhada da API — cláusulas combinadas por OU, cada uma com as condições
  * combinadas por E — para a lista que o editor edita, com o número da cláusula em cada condição.
- * Nulo ou vazio é predicado sem condição.
+ * Nulo ou vazio é predicado sem condição. Aceita o operador da resposta, só o código ou o objeto.
  */
 export function deClausulasDoWire(
-  clausulas: ClausulasNoWire | null | undefined,
+  clausulas: ClausulasNoWire<OperadorNaResposta> | null | undefined,
 ): readonly CondicaoEmClausula[] {
   return (clausulas ?? []).flatMap((condicoes, indice) =>
     condicoes.map((condicao) => ({
       clausula: indice + 1,
       fato: condicao.fato,
-      operador: condicao.operador,
+      operador: codigoDoOperador(condicao.operador),
       valor: JSON.stringify(condicao.valor),
     })),
   );

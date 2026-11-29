@@ -44,6 +44,8 @@
   >
     {{ textoDaSituacao() }}
   </p>
+  } @if (falta(); as mensagemDaFalta) {
+  <p class="field__error" role="alert" [attr.id]="idDaFalta()">{{ mensagemDaFalta }}</p>
   } @for (recusa of recusasDesenhadas(); track recusa.id) {
   <ui-recusa-do-campo [attr.id]="recusa.id" [recusas]="recusa.lista" />
   } @for (recusa of recusasAConferirDesenhadas(); track recusa.id) {

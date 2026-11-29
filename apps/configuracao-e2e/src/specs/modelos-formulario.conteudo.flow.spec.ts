@@ -14,7 +14,10 @@ const ID_DO_MODELO = '01960000-0000-7000-0000-0000000000a1';
 const ROTULO_DA_ESCOLA = 'Estudou em escola pública?';
 const TITULO_DO_CAMPO = /Estudou em escola pública/;
 const AJUDA_DA_ESCOLA = 'Marque se todo o ensino médio foi cursado em escola pública.';
-const OBRIGATORIEDADE_SEMPRE = { tipo: 'SEMPRE', predicado: null } as const;
+const OBRIGATORIEDADE_SEMPRE = {
+  tipo: { codigo: 'SEMPRE', rotulo: 'Sempre obrigatório' },
+  predicado: null,
+} as const;
 const REGRAS_DO_CAMPO = {
   exibicao: null,
   obrigatoriedade: OBRIGATORIEDADE_SEMPRE,
@@ -35,7 +38,7 @@ const MODELO: JsonDaApi<ModeloFormularioView> = {
       {
         codigo: 'SECAO_1',
         ordem: 0,
-        tipo: 'SECAO',
+        tipo: { codigo: 'SECAO', rotulo: 'Seção' },
         bloco: null,
         apresentacao: { titulo: 'Escolaridade', descricao: null, aviso: null },
         exibicao: null,
@@ -48,7 +51,7 @@ const MODELO: JsonDaApi<ModeloFormularioView> = {
         paginaCodigo: 'SECAO_1',
         apresentacao: {
           rotulo: 'Nome',
-          tipoDeCampo: 'TEXTO',
+          tipoDeCampo: { codigo: 'TEXTO', rotulo: 'Texto' },
           ajuda: null,
           pedirConfirmacao: false,
         },
@@ -60,7 +63,7 @@ const MODELO: JsonDaApi<ModeloFormularioView> = {
         paginaCodigo: 'SECAO_1',
         apresentacao: {
           rotulo: ROTULO_DA_ESCOLA,
-          tipoDeCampo: 'SIM_OU_NAO',
+          tipoDeCampo: { codigo: 'SIM_OU_NAO', rotulo: 'Sim ou não' },
           ajuda: AJUDA_DA_ESCOLA,
           pedirConfirmacao: false,
         },
@@ -190,6 +193,24 @@ async function salvarModelo(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Salvar modelo' }).click();
 }
 
+/** O conteúdo enviado vem agrupado na forma do contrato: apresentação, regras e ocorrências. */
+function conferirConteudoAgrupado(corpo: unknown): void {
+  const { conteudo } = corpo as { conteudo: JsonDaApi<ModeloFormularioView>['conteudo'] };
+  expect(conteudo.itens?.[1]).toMatchObject({
+    fatoCodigo: 'ESCOLA_PUBLICA',
+    apresentacao: { rotulo: ROTULO_DA_ESCOLA, ajuda: AJUDA_DA_ESCOLA },
+    regras: { obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
+  });
+  expect(conteudo.itens?.[1]).not.toHaveProperty('rotulo');
+  expect(conteudo.itens?.[1]).not.toHaveProperty('obrigatoriedade');
+  expect(conteudo.grupos?.[0]?.ocorrencias).toMatchObject({
+    minimo: 1,
+    maximo: 4,
+    incluiCandidato: true,
+  });
+  expect(conteudo.paginas?.[0]?.apresentacao).toMatchObject({ titulo: 'Escolaridade' });
+}
+
 test.describe('Modelo de formulário — conteúdo na forma do contrato', () => {
   test.beforeEach(async ({ page }) => {
     await mockConfiguracaoRuntimeConfig(page);
@@ -214,22 +235,7 @@ test.describe('Modelo de formulário — conteúdo na forma do contrato', () => 
     await salvarModelo(page);
 
     await expect.poll(() => gravacoes.corpos.length).toBe(1);
-    const { conteudo } = gravacoes.corpos[0] as {
-      conteudo: JsonDaApi<ModeloFormularioView>['conteudo'];
-    };
-    expect(conteudo.itens?.[1]).toMatchObject({
-      fatoCodigo: 'ESCOLA_PUBLICA',
-      apresentacao: { rotulo: ROTULO_DA_ESCOLA, ajuda: AJUDA_DA_ESCOLA },
-      regras: { obrigatoriedade: OBRIGATORIEDADE_SEMPRE },
-    });
-    expect(conteudo.itens?.[1]).not.toHaveProperty('rotulo');
-    expect(conteudo.itens?.[1]).not.toHaveProperty('obrigatoriedade');
-    expect(conteudo.grupos?.[0]?.ocorrencias).toMatchObject({
-      minimo: 1,
-      maximo: 4,
-      incluiCandidato: true,
-    });
-    expect(conteudo.paginas?.[0]?.apresentacao).toMatchObject({ titulo: 'Escolaridade' });
+    conferirConteudoAgrupado(gravacoes.corpos[0]);
   });
 
   test('a recusa do rótulo aninhado aparece junto do campo e não no resumo', async ({ page }) => {

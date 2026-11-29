@@ -29,11 +29,13 @@ import {
   anexoConfirmado,
   extensaoDoArquivo,
   nomeInicialDoAnexo,
+  estadoDoNomeDoAnexo,
   nomeNoDownload,
-  recusaDoNomeDoAnexo,
   tipoDeMidiaDoAnexo,
 } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
+import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
+import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 
 /** Os anexos que o ato da versão vigente publicou, lidos do servidor. */
 type AnexosPublicados =
@@ -63,7 +65,12 @@ interface AnexoEmConsulta {
 @Component({
   selector: 'sel-anexos-do-edital',
   standalone: true,
-  imports: [FileUploadComponent, FalhaDeLeituraComponent, IndicadorDaLeituraDirective],
+  imports: [
+    FileUploadComponent,
+    FalhaDeLeituraComponent,
+    IndicadorDaLeituraDirective,
+    RecusasDoCampoComponent,
+  ],
   templateUrl: './anexos-do-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [AnexosDoEdital],
@@ -77,6 +84,8 @@ export class AnexosDoEditalComponent {
   readonly publicado = input(false);
   /** O ato da versão vigente, quando já foi lido. */
   readonly atoId = input<string | null>(null);
+  /** As recusas da última publicação; as de `anexos[n].nome` aparecem sob o nome do anexo. */
+  readonly recusas = input<readonly RecusaOrdenada[]>([]);
 
   readonly extensoes = EXTENSOES_DO_ANEXO;
   readonly limite = LIMITE_DE_ANEXOS;
@@ -304,9 +313,9 @@ export class AnexosDoEditalComponent {
     this.alterarAnexo(id, (anexo) => ({ ...anexo, nome }));
   }
 
-  /** Por que o nome não serviria, ou `null`; dito enquanto se digita, não só ao publicar. */
-  recusaDoNome(anexo: AnexoDoEdital): string | null {
-    return recusaDoNomeDoAnexo(anexo.nome, anexo.nomeArquivo);
+  /** As recusas do servidor ao nome do anexo e a ligação delas com o campo. */
+  estadoDoNome(anexo: AnexoDoEdital, posicao: number) {
+    return estadoDoNomeDoAnexo(anexo, posicao, this.recusas());
   }
 
   /** Como o anexo será baixado, para a dica mostrar o que o servidor entrega. */

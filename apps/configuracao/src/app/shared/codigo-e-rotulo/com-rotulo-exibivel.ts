@@ -14,18 +14,12 @@ type CodigoERotuloDaApi = { readonly codigo?: string | null; readonly rotulo?: s
  * vazio, e cabe à tela mostrar o traço de "não informado".
  */
 export function comRotuloExibivel<T extends CodigoERotuloDaApi>(item: T): T & CodigoERotulo {
-  const codigo = item.codigo?.trim() ?? '';
+  const codigo = item.codigo ?? '';
   const rotulo = nullIfBlank(item.rotulo) ?? codigo;
   return { ...item, codigo, rotulo };
 }
 
-/** O item com o código aparado: o ponto de entrada do vocabulário, para chave, opção,
- *  comparação e payload usarem todos o mesmo valor. */
-export function comCodigoAparado<T extends CodigoERotuloDaApi>(item: T): T {
-  return item.codigo == null ? item : { ...item, codigo: item.codigo.trim() };
-}
-
-/** Item com código que se pode gravar (já aparado, ver `comCodigoAparado`). */
+/** Item com código que se pode gravar: o código vai como veio, e a API recusa o que não vale. */
 export function temCodigoUtilizavel(item: CodigoERotuloDaApi): boolean {
   return nullIfBlank(item.codigo) !== null;
 }

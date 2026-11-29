@@ -25,7 +25,8 @@ import {
   valoresDoDescritivo,
 } from './fato-candidato-edicao-form';
 import type { GrupoDeCitacoes } from './citacoes-do-fato';
-import { corpoDaDefinicao, obrigatorioNaoEmBranco } from './fato-candidato.regras';
+import { corpoDaDefinicao } from './fato-candidato.regras';
+import { obrigatorioNaoEmBranco } from '../../shared/formulario';
 import type { AcaoComChave } from './chaves-do-fato';
 import { EscritorDeFato, type Escrita } from './escritor-do-fato';
 import {

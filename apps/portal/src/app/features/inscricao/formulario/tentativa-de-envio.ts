@@ -63,8 +63,8 @@ export class TentativaDeEnvio {
   }
 
   /** A confirmação devolve à API o ETag do PUT, para fixar a versão do objeto que o verificador confere. */
-  pedidoDeConfirmacao(): ConfirmarEnvioDeDocumentoDaInscricaoRequest {
-    return { etag: this.etag };
+  pedidoDeConfirmacao(): ConfirmarEnvioDeDocumentoDaInscricaoRequest | null {
+    return this.etag === null ? null : { etag: this.etag };
   }
 
   registrarArmazenamento(armazenado: ResultadoEnvio): void {

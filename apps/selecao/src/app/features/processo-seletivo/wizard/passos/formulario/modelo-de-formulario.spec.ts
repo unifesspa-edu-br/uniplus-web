@@ -25,6 +25,7 @@ import {
   modelosQueServem,
   resumoDaAplicacao,
 } from './modelo-de-formulario';
+import { rotulado } from '../../shared/enum-da-resposta.testing';
 
 const item = (fatoCodigo: string): ItemDoFormulario => ({
   fatoCodigo,
@@ -58,13 +59,13 @@ const doServidor = (
       paginaCodigo: null,
       apresentacao: {
         rotulo: fatoCodigo,
-        tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
+        tipoDeCampo: rotulado(TipoDeCampoCodigo.SIM_OU_NAO),
         ajuda: null,
         pedirConfirmacao: false,
       },
       regras: {
         exibicao: null,
-        obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+        obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
         restricoes: [],
         impedimento: null,
       },

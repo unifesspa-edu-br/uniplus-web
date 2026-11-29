@@ -122,17 +122,34 @@ function comoFrase(texto: string): string {
   return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}.`;
 }
 
+/** O campo do dado que o critério compara: `classificacao.criterios[i].parametros.fato`. */
+const DADO_DO_CRITERIO = /criterios\[(\d+)\]\.parametros\.fato$/;
+
+/**
+ * A recusa de um critério que compara um dado que o processo não coleta: a mensagem do servidor,
+ * que diz qual dado, com a posição do critério. Vale para qualquer `code` que aponte esse campo.
+ */
+function recusaDoDadoDoCriterio(erro: {
+  readonly field: string;
+  readonly message?: string;
+}): string | null {
+  const partes = DADO_DO_CRITERIO.exec(erro.field);
+  const mensagem = erro.message?.trim();
+  if (partes === null || !mensagem) return null;
+  return `Critério de desempate ${Number(partes[1]) + 1}: ${mensagem.replace(/\.$/, '')}.`;
+}
+
 /**
  * A recusa do servidor à gravação do desempate, com o critério e a área que o campo aponta, ou
  * `null` quando a tela não tem texto para o `code`.
  */
 export function recusaAoGravarODesempate(
-  erro: { readonly field: string; readonly code: string },
+  erro: { readonly field: string; readonly code: string; readonly message?: string },
   criterios: readonly CriterioDesempateConfigurado[],
   rotuloDaArea: (codigo: string) => string,
 ): string | null {
   const texto = RECUSA_AO_GRAVAR_O_DESEMPATE.get(erro.code);
-  if (texto === undefined) return null;
+  if (texto === undefined) return recusaDoDadoDoCriterio(erro);
   const alvo = alvoDaRecusa(erro.field, criterios);
   const corpo = textoDaRecusa(texto, alvo, criterios, rotuloDaArea);
   return alvo === null ? comoFrase(corpo) : `Critério de desempate ${alvo.indice + 1}: ${corpo}.`;

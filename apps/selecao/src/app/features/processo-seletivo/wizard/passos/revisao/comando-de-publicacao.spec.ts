@@ -47,7 +47,20 @@ describe('comoComandoDePublicacao — ARMADILHA do período (#486)', () => {
     expect(comando.periodoInscricaoFim).toMatch(/^2027-05-10T18:00:00[+-]\d{2}:\d{2}$/);
   });
 
-  it('número vazio vira null; documentoEditalId e ato viajam como informados', () => {
+  it('número informado viaja sem espaços nas pontas', () => {
+    const draft = draftVazio();
+    draft.publicacao = {
+      numero: '  001/2027 ',
+      periodoInscricaoInicio: '',
+      periodoInscricaoFim: '',
+      ato: atoCompleto(),
+      anexos: [],
+    };
+
+    expect(comoComandoDePublicacao(draft, DOCUMENTO_ID).numero).toBe('001/2027');
+  });
+
+  it('número só com espaços é omitido do corpo; documentoEditalId e ato viajam como informados', () => {
     const draft = draftVazio();
     draft.publicacao = {
       numero: '   ',
@@ -59,7 +72,8 @@ describe('comoComandoDePublicacao — ARMADILHA do período (#486)', () => {
 
     const comando = comoComandoDePublicacao(draft, DOCUMENTO_ID);
 
-    expect(comando.numero).toBeNull();
+    expect('numero' in comando).toBe(false);
+    expect(JSON.stringify(comando)).not.toContain('"numero"');
     expect(comando.documentoEditalId).toBe(DOCUMENTO_ID);
     expect(comando.ato).toEqual({
       orgao: 'Reitoria',
@@ -183,9 +197,18 @@ describe('mensagensDePublicacao', () => {
   });
 });
 
+describe('comoComandoDePublicacao — ano do ato', () => {
+  it('não monta o pedido sem o ano do ato: a conferência da tela o cobra antes', () => {
+    expect(() => comoComandoDePublicacao(draftVazio(), DOCUMENTO_ID)).toThrow(
+      'o ano do ato de publicação',
+    );
+  });
+});
+
 describe('comoComandoDePublicacao — anexos', () => {
   it('leva os anexos confirmados com documento e nome de exibição', () => {
     const draft = draftVazio();
+    draft.publicacao.ato.ano = '2027';
     draft.publicacao.anexos = [
       {
         id: 'a',

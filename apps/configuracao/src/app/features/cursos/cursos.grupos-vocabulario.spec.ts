@@ -151,7 +151,7 @@ describe('CursosPage — vocabulário de grupos', () => {
       expect(opcoes()).toEqual(['', ...GRUPOS.map((g) => g.codigo)]);
     });
 
-    it('código com espaços é aparado: a opção, a seleção e o payload usam o código aparado', async () => {
+    it('código com espaços, que o contrato não conhece, fica marcado no campo e nada é enviado', async () => {
       const comEspacos = {
         ...cursoSeed,
         grupoAreaEnem: { codigo: ' TECNOLOGICA ', rotulo: 'Tecnológica' },
@@ -163,18 +163,18 @@ describe('CursosPage — vocabulário de grupos', () => {
         .flush([{ codigo: ' TECNOLOGICA ', rotulo: 'Tecnológica' }, ...GRUPOS.slice(1)]);
       fixture.detectChanges();
 
-      expect(opcoes()).toEqual(['', ...GRUPOS.map((g) => g.codigo)]);
-      expect(
-        fixture.debugElement.injector.get(GruposDoCurso).formulario().foraDasOpcoes,
-      ).toBeNull();
-      expect(edicao.form.controls.grupoAreaEnem.value).toBe('TECNOLOGICA');
+      expect(opcoes()).toEqual(['', ' TECNOLOGICA ', ...GRUPOS.slice(1).map((g) => g.codigo)]);
+      expect(edicao.form.controls.grupoAreaEnem.value).toBe(' TECNOLOGICA ');
 
       edicao.salvar();
-      const put = controller.expectOne((r) => r.method === 'PUT');
-      expect(put.request.body.grupoAreaEnem).toBe('TECNOLOGICA');
-      put.flush(null, { status: 204, statusText: 'No Content' });
-      await propagate();
-      await flushLista([]);
+      fixture.detectChanges();
+      controller.expectNone((r) => r.method === 'PUT');
+      expect(edicao.form.controls.grupoAreaEnem.errors).toEqual({ grupoForaDoContrato: true });
+      expect(
+        fixture.nativeElement
+          .querySelector('select[formcontrolname="grupoAreaEnem"]')
+          ?.getAttribute('aria-invalid'),
+      ).toBe('true');
     });
   });
 });

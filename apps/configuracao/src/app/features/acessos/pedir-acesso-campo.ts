@@ -16,3 +16,8 @@ export function campoInvalido(controle: AbstractControl): boolean {
 export function mensagemDoCampo(controle: AbstractControl, padrao: string): string {
   return mensagemDasRecusasDoServidor(controle) ?? padrao;
 }
+
+/** A API recusa a combinação de perfil e unidade no campo `escopo`; a tela mostra no seletor de unidade. */
+export function campoDoControle(campoDaApi: string): string {
+  return campoDaApi.toLowerCase() === 'escopo' ? 'unidadeId' : campoDaApi;
+}

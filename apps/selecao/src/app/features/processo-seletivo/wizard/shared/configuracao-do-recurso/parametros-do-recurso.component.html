@@ -15,6 +15,8 @@
     [ids]="idsDaTela.prazoDeInterposicao"
     [recusasDoValor]="recusasDe('prazoValor')"
     [recusasDaUnidade]="recusasDe('prazoUnidade')"
+    [faltaDoValor]="faltaDoPrazoValor()"
+    [faltaDaUnidade]="faltaDaUnidadeDoPrazo()"
     (valorAlterado)="alterarTexto('prazoValor', $event)"
     (unidadeAlterada)="alterarTexto('prazoUnidade', $event)"
   />
@@ -98,6 +100,7 @@
     [valor]="parametrosAtuais.efeitoSuspensivo"
     [situacao]="situacaoDosEfeitos()"
     [desabilitado]="desabilitado()"
+    [falta]="faltaDoEfeito()"
     [recusas]="ativasDe('efeitoSuspensivo')"
     [recusasAConferir]="aConferirDe('efeitoSuspensivo')"
     [notaDasRecusasAConferir]="notaDeConferirDe('efeitoSuspensivo')"

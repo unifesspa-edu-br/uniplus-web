@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mockPermissoesEfetivas, runAxeWcagAA } from '@uniplus/shared-e2e';
+import { PAGINA_BLOCO, valorDoEnum } from '../fixtures/valor-do-enum';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
@@ -18,8 +19,8 @@ const FORMULARIO = {
         codigo: 'DOCUMENTOS',
         codigoNasRegras: null,
         ordem: 0,
-        tipo: 'BLOCO',
-        bloco: 'COMPROVACAO_DOCUMENTAL',
+        tipo: PAGINA_BLOCO,
+        bloco: valorDoEnum('COMPROVACAO_DOCUMENTAL', 'Comprovação documental'),
         apresentacao: { titulo: 'Documentos', descricao: null, aviso: null },
       },
     ],

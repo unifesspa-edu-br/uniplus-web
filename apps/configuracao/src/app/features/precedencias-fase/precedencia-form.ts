@@ -16,7 +16,6 @@ import {
   controlNameFromBackendField,
   descartarRecusasDoServidorPorCodigo,
   mensagemDeErroDoControle,
-  nullIfBlank,
 } from '../../shared/formulario';
 
 /** Vendor codes dos DomainErrors de PrecedenciaFase (uniplus-api, todos 422, exceto a ausência, 404). */
@@ -120,8 +119,8 @@ export function descartarErroDoPar(form: FormGroup<PrecedenciaForm>): void {
 export function comandoDeCriacao(form: FormGroup<PrecedenciaForm>): CriarPrecedenciaFaseCommand {
   const valor = form.getRawValue();
   return {
-    antecessoraCodigo: nullIfBlank(valor.antecessoraCodigo),
-    sucessoraCodigo: nullIfBlank(valor.sucessoraCodigo),
+    antecessoraCodigo: valor.antecessoraCodigo.trim(),
+    sucessoraCodigo: valor.sucessoraCodigo.trim(),
     permiteSobreposicao: valor.permiteSobreposicao,
   };
 }

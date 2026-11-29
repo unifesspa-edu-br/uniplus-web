@@ -1,5 +1,6 @@
 import type { FatoColetadoDto } from '@uniplus/shared-data/selecao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
+import { SEMPRE_OBRIGATORIO, tipoDeCampo } from './valor-do-enum';
 
 export type CampoColetado = JsonDaApi<FatoColetadoDto>;
 
@@ -8,7 +9,7 @@ export interface DadosDoCampo {
   readonly fatoCodigo: string;
   readonly ordem: number;
   readonly rotulo: string;
-  readonly tipoDeCampo: CampoColetado['apresentacao']['tipoDeCampo'];
+  readonly tipoDeCampo: Parameters<typeof tipoDeCampo>[0];
   readonly paginaCodigo?: string;
   readonly obrigatoriedade?: CampoColetado['regras']['obrigatoriedade'];
   readonly ajuda?: string;
@@ -16,14 +17,14 @@ export interface DadosDoCampo {
 }
 
 function apresentacaoDoCampo(dados: DadosDoCampo): CampoColetado['apresentacao'] {
-  const { rotulo, tipoDeCampo, ajuda = null } = dados;
-  return { rotulo, tipoDeCampo, ajuda, pedirConfirmacao: false };
+  const { rotulo, ajuda = null } = dados;
+  return { rotulo, tipoDeCampo: tipoDeCampo(dados.tipoDeCampo), ajuda, pedirConfirmacao: false };
 }
 
 function regrasDoCampo(dados: DadosDoCampo): CampoColetado['regras'] {
   return {
     exibicao: null,
-    obrigatoriedade: dados.obrigatoriedade ?? { tipo: 'SEMPRE', predicado: null },
+    obrigatoriedade: dados.obrigatoriedade ?? { tipo: SEMPRE_OBRIGATORIO, predicado: null },
     restricoes: dados.restricoes ?? [],
     impedimento: null,
   };

@@ -37,6 +37,7 @@ describe('EscolhaComExplicacaoComponent: acessibilidade', () => {
     ['opções, nenhuma marcada', COM_OPCOES],
     ['uma opção marcada', { ...COM_OPCOES, valor: 'NENHUM' }],
     ['recusa ativa', { ...COM_OPCOES, recusas: [RECUSA] }],
+    ['falta dita pela tela', { ...COM_OPCOES, falta: 'Escolha o efeito do recurso.' }],
     [
       'recusa a conferir com nota',
       { ...COM_OPCOES, recusasAConferir: [RECUSA], notaDasRecusasAConferir: 'A conferir.' },
@@ -49,6 +50,27 @@ describe('EscolhaComExplicacaoComponent: acessibilidade', () => {
     aplicar(fixture, entradas);
 
     expect(await violacoes()).toEqual([]);
+  });
+
+  it('a falta dita pela tela marca o grupo e cada opção como inválidos e descreve o grupo', () => {
+    aplicar(fixture, { ...COM_OPCOES, falta: 'Escolha o efeito do recurso.' });
+
+    const grupo = fixture.nativeElement.querySelector('#grupo-grupo') as HTMLElement;
+    const mensagem = document.getElementById('grupo-falta');
+    expect(grupo.getAttribute('aria-invalid')).toBe('true');
+    expect(grupo.getAttribute('aria-describedby')).toBe('grupo-falta');
+    expect(mensagem?.getAttribute('role')).toBe('alert');
+    expect(mensagem?.textContent?.trim()).toBe('Escolha o efeito do recurso.');
+    const opcao = fixture.nativeElement.querySelector('#grupo-opcao-TODOS') as HTMLInputElement;
+    expect(opcao.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('sem falta nem recusa, o grupo não é marcado como inválido', () => {
+    aplicar(fixture, COM_OPCOES);
+
+    const grupo = fixture.nativeElement.querySelector('#grupo-grupo') as HTMLElement;
+    expect(grupo.hasAttribute('aria-invalid')).toBe(false);
+    expect(document.getElementById('grupo-falta')).toBeNull();
   });
 
   it('cada opção tem nome acessível e a explicação como descrição', () => {

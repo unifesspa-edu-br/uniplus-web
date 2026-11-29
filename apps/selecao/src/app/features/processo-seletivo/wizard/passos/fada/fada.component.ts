@@ -5,16 +5,19 @@ import {
   computed,
   effect,
   inject,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ProblemI18nService } from '@uniplus/shared-core/http';
+import { ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   FalhaDeLeituraComponent,
   FalhaDeLeituraDoCampoComponent,
+  RecusaDoCampoComponent,
   RolagemFocavelDirective,
   ValorEmConsultaComponent,
   ValorLegivelDirective,
+  type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
 
 import { PASSO_FORMULARIO } from '../../processo-seletivo.data';
@@ -39,7 +42,8 @@ import {
 import { BasesLegaisDoFada } from './bases-legais-do-fada.service';
 import { confirmacaoDoFada } from './confirmacao-do-fada';
 import { comoComandoDoFada } from './fada-para-comando';
-import { validarFada } from './validacao-do-fada';
+import { type CampoDoFada, recusaDoFada } from './recusa-do-fada';
+import { MENSAGEM_SEM_REGRA, validarFada } from './validacao-do-fada';
 import {
   type NomeDoFato,
   citaFatoDeElegibilidade,
@@ -62,6 +66,7 @@ const MENSAGEM_SEM_CADASTRO =
   imports: [
     FalhaDeLeituraComponent,
     FalhaDeLeituraDoCampoComponent,
+    RecusaDoCampoComponent,
     ValorLegivelDirective,
     ReactiveFormsModule,
     RolagemFocavelDirective,
@@ -107,6 +112,35 @@ export class FadaPassoComponent {
     const fada = this.store.draft().fada;
     return regrasEscolhiveis(this.catalogos.regrasFada(), fada.regraCodigo, fada.regraVersao);
   });
+
+  protected readonly mensagemDaRegraSemEscolha = MENSAGEM_SEM_REGRA;
+  protected readonly regraSemEscolha = computed(() => {
+    const { aplica, regraCodigo, regraVersao } = this.store.draft().fada;
+    return aplica === true && (regraCodigo === '' || regraVersao === '');
+  });
+
+  /** As recusas da última gravação que ficam junto de cada campo do passo. */
+  private readonly recusasPorCampo = signal<ReadonlyMap<CampoDoFada, readonly RecusaDoCampo[]>>(
+    new Map(),
+  );
+
+  protected recusasDoCampo(campo: CampoDoFada): readonly RecusaDoCampo[] {
+    return this.recusasPorCampo().get(campo) ?? [];
+  }
+
+  /** O `aria-describedby` do campo: a recusa do servidor, quando há, e os outros textos dele. */
+  protected descritoPor(campo: CampoDoFada, ...outros: readonly (string | null)[]): string | null {
+    const recusa = this.recusasDoCampo(campo).length > 0 ? `f-fada-${campo}-recusa` : null;
+    const ids = [...outros, recusa].filter((id): id is string => id !== null);
+    return ids.length > 0 ? ids.join(' ') : null;
+  }
+
+  /** Os campos à vista, que podem mostrar a recusa junto de si; os outros a deixam na mensagem do passo. */
+  private camposNaTela(): ReadonlySet<CampoDoFada> {
+    if (this.store.draft().fada.aplica !== true) return new Set();
+    const campos: CampoDoFada[] = ['regra', 'fator', 'teto', 'baseLegal'];
+    return new Set(this.citaElegibilidade() ? [...campos, 'fatoElegibilidade'] : campos);
+  }
 
   /** Leva ao passo em que o formulário de inscrição é montado, de onde saem as opções da escolha. */
   irParaFormularios(): void {
@@ -179,6 +213,7 @@ export class FadaPassoComponent {
   escolherRegra(valor: string): void {
     const { codigo, versao } = lerChaveDaRegra(valor);
     this.store.patchObjectSection('fada', { regraCodigo: codigo, regraVersao: versao });
+    this.tirarRecusa('regra');
   }
 
   private leituraDoFatoDeElegibilidade(codigo: string): string | null {
@@ -189,10 +224,12 @@ export class FadaPassoComponent {
 
   escolherFatoDeElegibilidade(codigo: string): void {
     this.store.patchObjectSection('fada', { fatoElegibilidadeCodigo: codigo });
+    this.tirarRecusa('fatoElegibilidade');
   }
 
   escolherBaseLegal(id: string): void {
     this.store.patchObjectSection('fada', { baseLegalDoFadaId: id });
+    this.tirarRecusa('baseLegal');
   }
 
   escolherAplicacao(aplica: boolean): void {
@@ -201,10 +238,20 @@ export class FadaPassoComponent {
 
   alterarFator(fator: string): void {
     this.store.patchObjectSection('fada', { fator });
+    this.tirarRecusa('fator');
   }
 
   alterarTeto(teto: string): void {
     this.store.patchObjectSection('fada', { teto });
+    this.tirarRecusa('teto');
+  }
+
+  /** Editar um campo tira as recusas do servidor só dele; as dos outros campos ficam. */
+  private tirarRecusa(campo: CampoDoFada): void {
+    if (!this.recusasPorCampo().has(campo)) return;
+    const restantes = new Map(this.recusasPorCampo());
+    restantes.delete(campo);
+    this.recusasPorCampo.set(restantes);
   }
 
   rotuloDeAvanco(): string {
@@ -251,9 +298,18 @@ export class FadaPassoComponent {
     );
 
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    return resultado.ok
-      ? { valid: true }
-      : recusaDoServidor(resultado.problem, [this.problemI18n.resolve(resultado.problem).title]);
+    if (resultado.ok) {
+      this.recusasPorCampo.set(new Map());
+      return { valid: true };
+    }
+    return this.recusar(resultado.problem);
+  }
+
+  private recusar(problema: ProblemDetails): ValidacaoDoPasso {
+    const titulo = this.problemI18n.resolve(problema).title;
+    const recusa = recusaDoFada(problema, titulo, this.camposNaTela());
+    this.recusasPorCampo.set(recusa.porCampo);
+    return recusaDoServidor(problema, recusa.mensagens);
   }
 }
 

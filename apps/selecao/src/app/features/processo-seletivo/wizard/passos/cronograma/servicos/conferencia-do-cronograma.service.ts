@@ -67,6 +67,15 @@ export class ConferenciaDoCronograma {
     ),
   );
 
+  /** Os documentos exigidos cuja fase não está no cronograma, cada nome uma vez. */
+  readonly documentosSemFase = computed(() => [
+    ...new Set(
+      this.exigenciasDeclaradas()
+        .filter((exigencia) => !exigencia.faseViva)
+        .map((exigencia) => exigencia.nome),
+    ),
+  ]);
+
   /** O que impede a gravação, como a validação do passo o relata. */
   readonly problemas = computed(() => {
     this.cronograma.versao();

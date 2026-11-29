@@ -203,9 +203,12 @@ export class EdicaoDosPerfis {
     return { motivo: motivoDaRemocao.trim(), categoria: categoriaDaRemocao as CategoriaDaRemocao };
   }
 
-  /** A proposta que retira permissão leva o motivo e a categoria; as demais, nenhum dos dois. */
-  private remocaoDaProposta() {
-    if (!this.exigeRemocao()) return { motivoDaRemocao: null, categoriaDaRemocao: null };
+  /** A proposta que retira permissão leva o motivo e a categoria; nas demais os campos não vão. */
+  private remocaoDaProposta(): {
+    motivoDaRemocao?: string;
+    categoriaDaRemocao?: CategoriaDaRemocao;
+  } {
+    if (!this.exigeRemocao()) return {};
     const { motivo, categoria } = this.motivoDaRemocao();
     return { motivoDaRemocao: motivo, categoriaDaRemocao: categoria };
   }

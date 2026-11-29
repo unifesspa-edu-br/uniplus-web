@@ -17,6 +17,7 @@
     <fieldset class="field form-grid" [attr.data-teste]="'item-de-avaliacao'">
       <legend class="field__label">Item {{ $index + 1 }}</legend>
       @let doRotulo = recusasDoItem($index, 'rotulo');
+      @let faltaDoRotulo = haRecusaAtiva(doRotulo) ? null : faltaDoRotuloDoItem(item, $index);
       <div class="form-field">
         <label class="label" [attr.for]="sufixo() + '-item-' + $index + '-rotulo'"
           >Rótulo<span class="sr-only"> do item {{ $index + 1 }}</span></label
@@ -28,12 +29,21 @@
           [attr.id]="sufixo() + '-item-' + $index + '-rotulo'"
           [value]="item.rotulo"
           [disabled]="!habilitado()"
-          [attr.aria-invalid]="haRecusaAtiva(doRotulo) ? 'true' : null"
+          [attr.aria-invalid]="rotuloInvalido(doRotulo, faltaDoRotulo)"
           [attr.aria-describedby]="
-            doRotulo.length > 0 ? sufixo() + '-item-' + $index + '-rotulo-erro' : null
+            descritoPor(sufixo() + '-item-' + $index + '-rotulo', doRotulo, faltaDoRotulo)
           "
           (input)="editarItem($index, { rotulo: textoDe($event) })"
         />
+        @if (faltaDoRotulo; as falta) {
+          <p
+            class="field__erro"
+            role="alert"
+            [attr.id]="sufixo() + '-item-' + $index + '-rotulo-falta'"
+          >
+            {{ falta }}
+          </p>
+        }
         @if (doRotulo.length > 0) {
           <sel-recusas-do-campo
             [attr.id]="sufixo() + '-item-' + $index + '-rotulo-erro'"
@@ -124,6 +134,8 @@
       <fieldset class="field form-grid">
         <legend class="field__label">Nível {{ $index + 1 }}</legend>
         @let doRotuloDoNivel = recusasDoNivel($index, 'rotulo');
+        @let faltaNivel =
+          haRecusaAtiva(doRotuloDoNivel) ? null : faltaDoRotuloDoNivel(nivel, $index);
         <div class="form-field">
           <label class="label" [attr.for]="sufixo() + '-nivel-' + $index + '-rotulo'"
             >Rótulo<span class="sr-only"> do nível {{ $index + 1 }}</span></label
@@ -135,12 +147,21 @@
             [attr.id]="sufixo() + '-nivel-' + $index + '-rotulo'"
             [value]="nivel.rotulo"
             [disabled]="!habilitado()"
-            [attr.aria-invalid]="haRecusaAtiva(doRotuloDoNivel) ? 'true' : null"
+            [attr.aria-invalid]="rotuloInvalido(doRotuloDoNivel, faltaNivel)"
             [attr.aria-describedby]="
-              doRotuloDoNivel.length > 0 ? sufixo() + '-nivel-' + $index + '-rotulo-erro' : null
+              descritoPor(sufixo() + '-nivel-' + $index + '-rotulo', doRotuloDoNivel, faltaNivel)
             "
             (input)="editarNivel($index, { rotulo: textoDe($event) })"
           />
+          @if (faltaNivel; as falta) {
+            <p
+              class="field__erro"
+              role="alert"
+              [attr.id]="sufixo() + '-nivel-' + $index + '-rotulo-falta'"
+            >
+              {{ falta }}
+            </p>
+          }
           @if (doRotuloDoNivel.length > 0) {
             <sel-recusas-do-campo
               [attr.id]="sufixo() + '-nivel-' + $index + '-rotulo-erro'"

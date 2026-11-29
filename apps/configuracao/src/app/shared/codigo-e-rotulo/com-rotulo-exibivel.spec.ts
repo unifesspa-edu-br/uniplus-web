@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  comCodigoAparado,
-  comRotuloExibivel,
-  temCodigoUtilizavel,
-  textoExibivel,
-} from './com-rotulo-exibivel';
+import { comRotuloExibivel, temCodigoUtilizavel, textoExibivel } from './com-rotulo-exibivel';
 
 describe('comRotuloExibivel', () => {
   it('mantém o rótulo quando ele existe', () => {
@@ -20,22 +15,11 @@ describe('comRotuloExibivel', () => {
   });
 });
 
-describe('código aparado', () => {
-  it('comRotuloExibivel apara o código e usa o aparado como rótulo de reserva', () => {
+describe('código como veio', () => {
+  it('comRotuloExibivel mantém o código sem aparar e o usa como rótulo de reserva', () => {
     expect(comRotuloExibivel({ codigo: '  A ', rotulo: ' ' })).toEqual({
-      codigo: 'A',
-      rotulo: 'A',
-    });
-  });
-
-  it('comCodigoAparado apara o código e preserva o resto do item', () => {
-    expect(comCodigoAparado({ codigo: ' A ', rotulo: 'Área' })).toEqual({
-      codigo: 'A',
-      rotulo: 'Área',
-    });
-    expect(comCodigoAparado({ codigo: null, rotulo: 'Área' })).toEqual({
-      codigo: null,
-      rotulo: 'Área',
+      codigo: '  A ',
+      rotulo: '  A ',
     });
   });
 

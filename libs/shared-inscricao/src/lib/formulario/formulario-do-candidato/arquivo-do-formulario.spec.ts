@@ -17,7 +17,7 @@ const BASE = {
 };
 const APRESENTACAO = {
   rotulo: 'Parentesco',
-  tipoDeCampo: 'ESCOLHA_UNICA',
+  tipoDeCampo: { codigo: 'ESCOLHA_UNICA', rotulo: 'Escolha única' },
   pedirConfirmacao: false,
 };
 const OCORRENCIAS = { minimo: 0, incluiCandidato: false };
@@ -51,6 +51,20 @@ describe('arquivo importado no simulador', () => {
     expect(lerArquivoDoFormulario(JSON.stringify(arquivo))).toMatchObject({
       valido: false,
       caminho: 'coleta.itens[0]',
+    });
+  });
+
+  it('o tipo do campo em texto, sem o código e o rótulo da resposta da API, é recusado com o caminho dele', () => {
+    const subitem = {
+      fatoCodigo: 'PARENTESCO',
+      ordem: 0,
+      apresentacao: { ...APRESENTACAO, tipoDeCampo: 'ESCOLHA_UNICA' },
+    };
+    const arquivo = { ...BASE, coleta: { itens: [subitem], grupos: [] } };
+
+    expect(lerArquivoDoFormulario(JSON.stringify(arquivo))).toMatchObject({
+      valido: false,
+      caminho: 'coleta.itens[0].apresentacao.tipoDeCampo',
     });
   });
 
@@ -128,7 +142,7 @@ describe('arquivo importado no simulador', () => {
     };
     const lido = lerArquivoDoFormulario(JSON.stringify(caso));
 
-    expect(lido.valido && lido.formulario.paginas.map((e) => e.bloco ?? null)).toEqual([
+    expect(lido.valido && lido.formulario.paginas.map((e) => e.bloco?.codigo ?? null)).toEqual([
       'REVISAO_E_ACEITE',
     ]);
   });
@@ -141,7 +155,7 @@ describe('arquivo importado no simulador', () => {
     if (!lido.valido) return;
     expect(
       lido.formulario.coleta.itens.find((c) => c.fatoCodigo === 'TIPO_ENDERECO')?.apresentacao
-        .tipoDeCampo,
+        .tipoDeCampo.codigo,
     ).toBe('ESCOLHA_UNICA');
     expect(lido.simulacao?.respostas).toEqual({ TIPO_ENDERECO: 'URBANO' });
   });
@@ -175,7 +189,7 @@ describe('arquivo importado no simulador', () => {
     expect(
       lido.valido &&
         lido.formulario.coleta.itens.find((c) => c.fatoCodigo === 'ESPERA')?.apresentacao
-          .tipoDeCampo,
+          .tipoDeCampo.codigo,
     ).toBe('ESCOLHA_UNICA');
   });
 
@@ -215,6 +229,7 @@ describe('arquivo importado no simulador', () => {
     const tipo = (fato: string): string | undefined =>
       lido.valido
         ? lido.formulario.coleta.itens.find((c) => c.fatoCodigo === fato)?.apresentacao.tipoDeCampo
+            .codigo
         : undefined;
 
     expect([tipo('TEM_DEPENDENTES'), tipo('IDADE')]).toEqual(['SIM_OU_NAO', 'NUMERO']);
@@ -227,7 +242,7 @@ describe('arquivo importado no simulador', () => {
           codigo: 'DADOS',
           codigoNasRegras: 'DADOS',
           ordem: 0,
-          tipo: 'SECAO',
+          tipo: { codigo: 'SECAO' },
           apresentacao: apresentacaoDaPagina('Dados'),
         },
       ],

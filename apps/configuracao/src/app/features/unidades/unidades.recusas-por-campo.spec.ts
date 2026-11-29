@@ -5,6 +5,7 @@ import {
   ESCRITA,
   codigoDaUnidade,
   criado,
+  problema,
   recusaDeCampo,
   reitoria,
   sucesso,
@@ -164,6 +165,37 @@ describe('UnidadesPage — recusas do servidor', () => {
       await p.propagar();
 
       expect(p.elemento('#cfg-unidade-sigla-erro').textContent).toContain('Sigla recusada.');
+    });
+
+    it('soma as recusas de endereco.<campo> na cidade e mostra a do formulário no campo', async () => {
+      await p.abrirCadastro();
+      (await p.enviar()).flush(
+        ...problema(422, {
+          code: 'uniplus.validacao',
+          errors: [
+            { field: 'endereco.cep', code: 'c1', message: 'CEP inválido.' },
+            { field: 'endereco.cidade.uf', code: 'c2', message: 'UF recusada.' },
+            { field: 'sigla', code: codigoDaUnidade('sigla_tamanho'), message: 'Sigla recusada.' },
+          ],
+        }),
+      );
+      await p.propagar();
+
+      expect(p.edicao.erroDaCidade()).toBe('CEP: CEP inválido. Cidade: UF recusada.');
+      expect(p.elemento('#cfg-unidade-sigla-erro').textContent).toContain('Sigla recusada.');
+    });
+
+    it('uma recusa só de endereco.<campo> também leva o nome do campo na cidade', async () => {
+      await p.abrirCadastro();
+      (await p.enviar()).flush(
+        ...problema(422, {
+          code: 'uniplus.validacao',
+          errors: [{ field: 'endereco.numero', code: 'c1', message: 'Número longo demais.' }],
+        }),
+      );
+      await p.propagar();
+
+      expect(p.edicao.erroDaCidade()).toBe('Número: Número longo demais.');
     });
 
     it('campo desconhecido vai ao alerta do drawer', async () => {

@@ -11,6 +11,7 @@ import type {
   PressupostoDoFormulario,
   PressupostosDoFormulario,
   PaginaApresentada,
+  ValorDeEnumDaResposta,
   TermoApresentado,
   ValorSelecionavel,
 } from './formulario-do-candidato.model';
@@ -88,9 +89,11 @@ const VALOR = objeto<ValorSelecionavel>({
   orientacao: opcional(texto),
 });
 const VALORES = opcional(lista(VALOR));
+/** O valor de enum como a API o devolve: o código e, quando há, o rótulo. */
+const VALOR_DE_ENUM = objeto<ValorDeEnumDaResposta>({ codigo: texto, rotulo: opcional(texto) });
 const APRESENTACAO_DO_CAMPO = objeto<ApresentacaoDoCampo>({
   rotulo: texto,
-  tipoDeCampo: texto,
+  tipoDeCampo: VALOR_DE_ENUM,
   pedirConfirmacao: booleano,
   ajuda: opcional(texto),
 });
@@ -99,7 +102,7 @@ const CAMPO = objeto<CampoApresentado>({
   ordem: numero,
   apresentacao: APRESENTACAO_DO_CAMPO,
   valoresSelecionaveis: VALORES,
-  formato: opcional(texto),
+  formato: opcional(VALOR_DE_ENUM),
 });
 const OCORRENCIAS = objeto<OcorrenciasDoGrupoDasRegras>({
   minimo: numero,
@@ -121,10 +124,10 @@ const APRESENTACAO_DA_PAGINA = objeto<ApresentacaoDaPagina>({
 const SECAO = objeto<PaginaApresentada>({
   codigo: texto,
   ordem: numero,
-  tipo: texto,
+  tipo: VALOR_DE_ENUM,
   apresentacao: APRESENTACAO_DA_PAGINA,
   codigoNasRegras: opcional(texto),
-  bloco: opcional(texto),
+  bloco: opcional(VALOR_DE_ENUM),
 });
 const CONTEUDO_DO_TERMO = objeto<ConteudoDoTermo>({
   nome: texto,
@@ -140,8 +143,8 @@ const TERMO = objeto<TermoApresentado>({
 const PRESSUPOSTO = objeto<PressupostoDoFormulario>({
   fatoCodigo: texto,
   rotulo: opcional(texto),
-  tipoDeCampo: opcional(texto),
-  formato: opcional(texto),
+  tipoDeCampo: opcional(VALOR_DE_ENUM),
+  formato: opcional(VALOR_DE_ENUM),
   calculadoDe: opcional(lista(texto)),
   valoresSelecionaveis: VALORES,
 });

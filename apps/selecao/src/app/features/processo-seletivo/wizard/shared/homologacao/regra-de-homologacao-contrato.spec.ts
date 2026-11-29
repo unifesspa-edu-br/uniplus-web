@@ -37,10 +37,18 @@ describe('regraComoInput', () => {
     expect(regraComoInput(null)).toBeNull();
   });
 
-  it('devolve à API a regra que dela recebeu, inclusive o enquadramento', () => {
-    expect(regraComoInput(regraDoDto(REGRA_DE_HOMOLOGACAO_DO_SERVIDOR))).toStrictEqual(
-      REGRA_DE_HOMOLOGACAO_DO_SERVIDOR,
-    );
+  it('devolve à API a regra que dela recebeu, com o operador de cada condição só pelo código', () => {
+    const enviada = regraComoInput(regraDoDto(REGRA_DE_HOMOLOGACAO_DO_SERVIDOR));
+
+    expect(enviada?.resultadoAtoCodigo).toBe('RESULTADO_HOMOLOGACAO');
+    expect(enviada?.alternativas).toHaveLength(2);
+    expect(enviada?.alternativas?.[0].condicoes?.[0].enquadramento).toStrictEqual([
+      [
+        { fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: true },
+        { fato: 'MODALIDADE_CONVOCACAO', operador: 'ALGUM_DE', valor: ['AC', 'LB_PPI'] },
+      ],
+      [{ fato: 'PERFIL', operador: 'IGUAL', valor: 'EGRESSO' }],
+    ]);
   });
 
   it('leva a condição sem enquadramento com o enquadramento nulo', () => {

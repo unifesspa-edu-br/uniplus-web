@@ -7,6 +7,7 @@ import { TIPOS_DOCUMENTO } from '../fase/fase.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
   ID_AVALIACAO,
+  ID_RESULTADO,
   PROCESSO_ID,
   ROTA_FASES,
   FORMULARIO_NA_AVALIACAO,
@@ -18,8 +19,14 @@ import {
 
 const PROCESSO_COM_AVALIACAO = {
   ...PROCESSO_COM_ETAPA_GRAVADA,
-  cronogramaFases: [{ id: ID_AVALIACAO, codigo: 'AVALIACAO', faseCanonica: {} }],
-  formularios: [FORMULARIO_NA_AVALIACAO],
+  cronogramaFases: [
+    { id: ID_AVALIACAO, codigo: 'AVALIACAO', faseCanonica: {} },
+    { id: ID_RESULTADO, codigo: 'RESULTADO_FINAL', faseCanonica: {} },
+  ],
+  formularios: [
+    FORMULARIO_NA_AVALIACAO,
+    { ...FORMULARIO_NA_AVALIACAO, codigo: 'RESULTADO_FINAL', faseId: ID_RESULTADO },
+  ],
 };
 
 const CAMPO = 'documento.requisitos.formatosPermitidos';
@@ -94,13 +101,14 @@ describe('Recusas dos documentos exigidos no cronograma', () => {
 
   it('mostra na fase acrescentada a recusa da exigência herdada', async () => {
     const [modelo] = preparar();
-    const documento = exigencia({ faseCodigo: 'ISENCAO', tipoDocumentoId: TIPOS[0].id });
+    tela.comFases(ID_AVALIACAO, ID_RESULTADO);
+    const documento = exigencia({ faseCodigo: 'AVALIACAO', tipoDocumentoId: TIPOS[0].id });
     tela.store.patchSection('documentos', {
       emTodasAsFases: [TIPOS[0].id],
       regrasDeComprovacao: [{ ...modelo, documento }],
     });
     tela.detectar();
-    await gravar(`regrasDeComprovacao[0].${CAMPO}`);
+    await gravar(`regrasDeComprovacao[1].${CAMPO}`);
     const campo = tela.nativo.querySelector(`[id$="doc-arquivo-${TIPOS[0].id}-qualquer"]`);
     expect(campo?.closest('fieldset')?.textContent).toContain(MENSAGEM);
   });

@@ -25,6 +25,7 @@ import {
 } from './fatos-candidato.fixtures';
 import { OperadorCodigo, type FatoCandidatoDto } from '@uniplus/shared-data/configuracao';
 import { campo, derivadoBooleano, ConducaoDaDefinicao } from './fatos-candidato.definicao.testing';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 describe('FatosCandidatoPage — proteção de dados e tipo de dado na definição do fato', () => {
   beforeAll(compilarPaginaUmaVez);
@@ -124,7 +125,9 @@ describe('FatosCandidatoPage — proteção de dados e tipo de dado na definiç�
       regrasPadrao: [
         {
           contribui: 'A',
-          quando: [[{ fato: 'QUILOMBOLA', operador: OperadorCodigo.IGUAL, valor: true }]],
+          quando: [
+            [{ fato: 'QUILOMBOLA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+          ],
         },
       ],
     };

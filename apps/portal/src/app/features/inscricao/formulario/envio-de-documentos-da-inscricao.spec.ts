@@ -20,6 +20,36 @@ const DESTINO = {
   expiraEm: '2999-01-01T00:00:00Z',
 };
 
+const DA_EXIGENCIA = {
+  field: 'exigenciaId',
+  code: 'uniplus.validacao.inexistente',
+  message: 'A exigência informada não existe.',
+};
+const DO_TAMANHO = {
+  field: 'tamanhoBytes',
+  code: 'uniplus.validacao.fora_do_limite',
+  message: 'O arquivo excede o tamanho permitido.',
+};
+const DE_CAMINHO_INDEXADO = {
+  field: 'arquivos[0].nome',
+  code: 'uniplus.validacao.obrigatorio',
+  message: 'Informe o nome do arquivo.',
+};
+const SEM_CAMPO = {
+  code: 'uniplus.selecao.documento_da_inscricao.prazo_encerrado',
+  message: 'O prazo de envio de documentos terminou.',
+};
+
+/** A recusa 422 da API com as causas dadas em `errors[]`. */
+const recusaCom = (...errors: { field?: string; code: string; message: string }[]) =>
+  errorResult(mockProblemDetails({ status: 422, title: 'Dados inválidos', errors }));
+
+const recusaSemNovaTentativa = (mensagem: string) => ({
+  ok: false,
+  mensagem,
+  podeTentarDeNovo: false,
+});
+
 describe('Envio dos documentos da inscrição', () => {
   const api = {
     iniciarEnvioDeDocumento: vi.fn(),
@@ -172,6 +202,65 @@ describe('Envio dos documentos da inscrição', () => {
 
     expect(desfecho).toMatchObject({ ok: false, podeTentarDeNovo: false });
     expect(upload.enviar).not.toHaveBeenCalled();
+  });
+
+  it('mostra a mensagem da recusa que aponta a exigência inexistente', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(of(recusaCom(DA_EXIGENCIA)));
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toEqual(recusaSemNovaTentativa(DA_EXIGENCIA.message));
+    expect(upload.enviar).not.toHaveBeenCalled();
+  });
+
+  it('ao iniciar, soma a recusa da exigência e a do tamanho, sem perder nenhuma', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(of(recusaCom(DA_EXIGENCIA, DO_TAMANHO)));
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toEqual(
+      recusaSemNovaTentativa(`${DA_EXIGENCIA.message} ${DO_TAMANHO.message}`),
+    );
+  });
+
+  it('ao confirmar, a recusa da exigência vem primeiro e as demais a seguem, sem perder nenhuma', async () => {
+    api.confirmarEnvioDeDocumento.mockReturnValue(
+      of(recusaCom(DO_TAMANHO, SEM_CAMPO, DA_EXIGENCIA)),
+    );
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toEqual(
+      recusaSemNovaTentativa(`${DA_EXIGENCIA.message} ${DO_TAMANHO.message} ${SEM_CAMPO.message}`),
+    );
+  });
+
+  it('ao iniciar, sem causa da exigência, mostra as do tamanho, do caminho indexado e sem campo', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(
+      of(recusaCom(DO_TAMANHO, DE_CAMINHO_INDEXADO, SEM_CAMPO)),
+    );
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toEqual(
+      recusaSemNovaTentativa(
+        `${DO_TAMANHO.message} ${DE_CAMINHO_INDEXADO.message} ${SEM_CAMPO.message}`,
+      ),
+    );
+  });
+
+  it('ao confirmar, sem causa da exigência, mostra todas as causas na ordem recebida', async () => {
+    api.confirmarEnvioDeDocumento.mockReturnValue(
+      of(recusaCom(SEM_CAMPO, DO_TAMANHO, DE_CAMINHO_INDEXADO)),
+    );
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toEqual(
+      recusaSemNovaTentativa(
+        `${SEM_CAMPO.message} ${DO_TAMANHO.message} ${DE_CAMINHO_INDEXADO.message}`,
+      ),
+    );
   });
 
   it('armazenamento que recusa o conteúdo não oferece nova tentativa', async () => {

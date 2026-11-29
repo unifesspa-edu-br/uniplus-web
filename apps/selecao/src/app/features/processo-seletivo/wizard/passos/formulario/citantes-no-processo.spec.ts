@@ -20,6 +20,7 @@ import {
   NENHUMA_EXIGENCIA,
   MAIOR_IDADE,
 } from './formulario-de-inscricao.testing';
+import { rotulado } from '../../shared/enum-da-resposta.testing';
 
 describe('quem cita cada fato no processo', () => {
   const nomes = {
@@ -67,7 +68,9 @@ describe('quem cita cada fato no processo', () => {
           codigo: 'AC_PCD',
           nome: 'Modalidade de teste Alfa',
           descricao: null,
-          regra: [[{ fato: 'CONCORRER_PCD', operador: OperadorCodigo.IGUAL, valor: true }]],
+          regra: [
+            [{ fato: 'CONCORRER_PCD', operador: rotulado(OperadorCodigo.IGUAL), valor: true }],
+          ],
         },
       ],
     });

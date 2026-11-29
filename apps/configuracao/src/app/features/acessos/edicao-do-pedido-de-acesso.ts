@@ -32,6 +32,7 @@ import {
 import { mensagemDaRecusa } from './falha-de-servidor';
 import { FALHA_INESPERADA } from './mensagens-de-acesso';
 import { nomesDeEscopo } from './nomes-de-escopo';
+import { campoDoControle } from './pedir-acesso-campo';
 import { PedirAcessoStore } from './pedir-acesso.store';
 import { PRAZO_NO_PASSADO, fimDoDia, hojeNoFuso, prazoNoPassado } from './prazo-de-vigencia';
 import { marcarRecusaDoServidor, mensagemDasRecusasDoServidor } from '../../shared/formulario';
@@ -51,9 +52,11 @@ const TERMO_DIVERGENTE = 'uniplus.autorizacao.pedido.termo_divergente';
 const CONFLITO_DE_CONCORRENCIA = 'uniplus.concorrencia.conflito';
 
 interface CorpoDoPedido {
-  readonly beneficiarioEmail: string | null;
+  /** Só no pedido para outra pessoa; no pedido próprio o campo não vai. */
+  readonly beneficiarioEmail?: string;
   readonly perfilId: string;
-  readonly unidadeId: string | null;
+  /** Só no perfil de escopo de unidade; o institucional não envia o campo. */
+  readonly unidadeId?: string;
   readonly justificativa: string;
   readonly validaAteSugerida?: string;
   /** O pedido declara, na criação, se anexará documento. */
@@ -246,9 +249,9 @@ export class EdicaoDoPedidoDeAcesso {
   private corpoDoFormulario(): CorpoDoPedido {
     const valor = this.form.getRawValue();
     return {
-      beneficiarioEmail: valor.paraQuem === 'outra' ? valor.beneficiarioEmail.trim() : null,
+      ...(valor.paraQuem === 'outra' ? { beneficiarioEmail: valor.beneficiarioEmail.trim() } : {}),
       perfilId: valor.perfilId,
-      unidadeId: this.exigeUnidade() && valor.unidadeId !== '' ? valor.unidadeId : null,
+      ...(this.exigeUnidade() ? { unidadeId: valor.unidadeId } : {}),
       justificativa: valor.justificativa.trim(),
       ...(this.exigeDocumento() || valor.validaAteSugerida === ''
         ? {}
@@ -302,7 +305,7 @@ export class EdicaoDoPedidoDeAcesso {
     let aplicado = false;
     for (const erro of separarCausas(problema.errors).deCampo) {
       const nome = (Object.keys(this.form.controls) as (keyof typeof this.form.controls)[]).find(
-        (campo) => campo.toLowerCase() === erro.field.toLowerCase(),
+        (campo) => campo.toLowerCase() === campoDoControle(erro.field).toLowerCase(),
       );
       if (!nome) continue;
       const controle = this.form.controls[nome];

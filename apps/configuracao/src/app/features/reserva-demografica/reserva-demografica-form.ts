@@ -7,7 +7,7 @@ import {
 import {
   controlNameFromBackendField,
   mensagemDeErroDoControle,
-  nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export const BASE_LEGAL_PADRAO = 'Lei 12.711/2012, art. 10, III';
@@ -50,14 +50,14 @@ export function criarFormularioDeReserva(): FormGroup<ReservaForm> {
   return new FormGroup<ReservaForm>({
     censoReferencia: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(20)],
+      validators: [obrigatorioNaoEmBranco, Validators.maxLength(20)],
     }),
     ppiPercentual: percentual(),
     quilombolaPercentual: percentual(),
     pcdPercentual: percentual(),
     baseLegal: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
+      validators: [obrigatorioNaoEmBranco, Validators.maxLength(500)],
     }),
   });
 }
@@ -80,11 +80,11 @@ export function comandoDeCriacao(
   valores: ValoresDaReserva,
 ): CriarReferenciaReservaDemograficaCommand {
   return {
-    censoReferencia: nullIfBlank(valores.censoReferencia),
+    censoReferencia: valores.censoReferencia.trim(),
     ppiPercentual: valores.ppiPercentual ?? 0,
     quilombolaPercentual: valores.quilombolaPercentual ?? 0,
     pcdPercentual: valores.pcdPercentual ?? 0,
-    baseLegal: nullIfBlank(valores.baseLegal),
+    baseLegal: valores.baseLegal.trim(),
   };
 }
 

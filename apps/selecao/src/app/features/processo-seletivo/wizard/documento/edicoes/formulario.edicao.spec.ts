@@ -144,7 +144,8 @@ describe('partes do formulário', () => {
     });
     const semPrimeiroItem = retirarParte(comTermo, INSCRICAO, ITENS, 0);
 
-    expect(formulario(comTermo).termos?.at(-1)).toMatchObject({ codigo: 'termo-novo', ordem: 1 });
+    expect(formulario(comTermo).termos?.at(-1)).toMatchObject({ codigo: 'termo-novo' });
+    expect(formulario(comTermo).termos?.at(-1)).not.toHaveProperty('ordem');
     expect(formulario(semPrimeiroItem).itens?.map((item) => item.ordem)).toEqual([1]);
   });
 });
@@ -174,7 +175,7 @@ describe('coleta', () => {
 
     const trocada = definirRegrasDeDerivacao(documento, 'FAIXA_DE_RENDA', []);
     const nova = definirRegrasDeDerivacao(documento, 'OUTRO_FATO', [
-      { ordem: 0, contribui: 'A', quando: null },
+      { contribui: 'A', quando: null },
     ]);
 
     expect(trocada.coleta?.calculosDosDados).toEqual([
@@ -211,19 +212,12 @@ describe('movimentos atípicos', () => {
       ...umDocumento(),
       coleta: { calculosDosDados: entradas },
     };
-    const resultado = definirRegrasDeDerivacao(documento, 'A', [
-      { ordem: 0, contribui: 'B', quando: null },
-    ]);
+    const resultado = definirRegrasDeDerivacao(documento, 'A', [{ contribui: 'B', quando: null }]);
     expect(resultado.coleta?.calculosDosDados?.[1]).toBe(entradas[1]);
-    const segunda = definirRegrasDeDerivacao(
-      documento,
-      'A',
-      [{ ordem: 0, contribui: 'B', quando: null }],
-      1,
-    );
+    const segunda = definirRegrasDeDerivacao(documento, 'A', [{ contribui: 'B', quando: null }], 1);
     expect(segunda.coleta?.calculosDosDados?.[0]).toBe(entradas[0]);
     expect(segunda.coleta?.calculosDosDados?.[1].regras).toEqual([
-      { ordem: 0, contribui: 'B', quando: null },
+      { contribui: 'B', quando: null },
     ]);
   });
 });

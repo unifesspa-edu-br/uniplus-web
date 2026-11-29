@@ -53,7 +53,9 @@ type DocumentoEnviado = Omit<DocumentoDoModelo, 'indeferimento' | 'requisitos'> 
 function documentoLido(enviado: DocumentoEnviado, molde: DocumentoDoModelo): DocumentoDoModelo {
   const { basesLegais } = molde.indeferimento;
   const indeferimento = { ...enviado.indeferimento, basesLegais };
-  return { ...molde, ...enviado, indeferimento, requisitos: molde.requisitos };
+  // O operador enviado é só o código; a releitura o devolve com rótulo, como o do molde.
+  const quando = enviado.quando === null ? null : molde.quando;
+  return { ...molde, ...enviado, quando, indeferimento, requisitos: molde.requisitos };
 }
 
 function releituraDe(enviado: Conjunto): ModeloFormularioView {

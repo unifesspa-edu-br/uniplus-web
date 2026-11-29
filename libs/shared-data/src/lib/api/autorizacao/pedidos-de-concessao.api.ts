@@ -138,7 +138,7 @@ export class PedidosDeConcessaoApi {
   confirmarAnexo(
     id: string,
     anexoId: string,
-    etag: string | null,
+    etag: string,
     context: HttpContext,
   ): Observable<ApiResult<AnexoDoPedidoDto>> {
     return this.http.post<ApiResult<AnexoDoPedidoDto>>(

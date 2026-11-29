@@ -48,13 +48,23 @@ export class AnexoDoPedidoService {
       this.api.iniciarAnexo(pedidoId, arquivo.size, withIdempotencyKey()),
     );
     if (!isApiOk(registro)) return this.recusa(registro.problem);
+    return this.enviarEConfirmar(pedidoId, registro.data, arquivo, aoAndar);
+  }
 
-    const envio = await this.enviar(registro.data, arquivo, aoAndar);
+  private async enviarEConfirmar(
+    pedidoId: string,
+    registro: AnexoParaEnvioDto,
+    arquivo: File,
+    aoAndar: AoAndar,
+  ): Promise<DesfechoDoAnexo> {
+    const envio = await this.enviar(registro, arquivo, aoAndar);
     if (!envio.ok) {
       return { ok: false, mensagem: envio.expirada ? ENDERECO_VENCIDO : FALHA_NO_ARMAZENAMENTO };
     }
+    // Sem o ETag a API não tem como fixar a versão do objeto que a verificação confere.
+    if (envio.etag === null) return { ok: false, mensagem: FALHA_NO_ARMAZENAMENTO };
     aoAndar('confirmando', 100);
-    return this.confirmar(pedidoId, registro.data.id, envio.etag);
+    return this.confirmar(pedidoId, registro.id, envio.etag);
   }
 
   /** Abre o anexo verificado numa aba nova, pedindo a URL assinada no clique. */
@@ -91,7 +101,7 @@ export class AnexoDoPedidoService {
   private async confirmar(
     pedidoId: string,
     anexoId: string,
-    etag: string | null,
+    etag: string,
   ): Promise<DesfechoDoAnexo> {
     const confirmacao = await firstValueFrom(
       this.api.confirmarAnexo(pedidoId, anexoId, etag, withIdempotencyKey()),

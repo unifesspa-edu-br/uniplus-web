@@ -25,6 +25,7 @@ import {
   origemCalculada,
   tipoSimOuNao,
 } from './fatos-candidato.fixtures';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 const perfil: FatoCandidatoDto = {
   ...comResolucao(
@@ -135,7 +136,9 @@ describe('FatosCandidatoPage — regras padrão do derivado', () => {
       regrasPadrao: [
         {
           contribui: null,
-          quando: [[{ fato: 'QUILOMBOLA', operador: OperadorCodigo.IGUAL, valor: true }]],
+          quando: [
+            [{ fato: 'QUILOMBOLA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+          ],
         },
       ],
     };
@@ -189,7 +192,9 @@ describe('FatosCandidatoPage — regras padrão do derivado', () => {
       regrasPadrao: [
         {
           contribui: 'B',
-          quando: [[{ fato: 'QUILOMBOLA', operador: OperadorCodigo.IGUAL, valor: true }]],
+          quando: [
+            [{ fato: 'QUILOMBOLA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+          ],
         },
       ],
     };
@@ -238,7 +243,9 @@ describe('FatosCandidatoPage — regras padrão do derivado', () => {
       regrasPadrao: [
         {
           contribui: null,
-          quando: [[{ fato: 'DO_PROCESSO', operador: OperadorCodigo.IGUAL, valor: true }]],
+          quando: [
+            [{ fato: 'DO_PROCESSO', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+          ],
         },
       ],
     };

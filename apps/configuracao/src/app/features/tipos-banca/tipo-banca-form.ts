@@ -1,6 +1,10 @@
 import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AtualizarTipoBancaCommand, TipoBancaDto } from '@uniplus/shared-data/configuracao';
-import { controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
+import {
+  controlNameFromBackendField,
+  nullIfBlank,
+  obrigatorioNaoEmBranco,
+} from '../../shared/formulario';
 
 type Papel = TipoBancaDto['papel']['codigo'];
 type TipoDeDecisao = TipoBancaDto['tiposDeDecisaoJulgados'][number]['codigo'];
@@ -40,7 +44,7 @@ function controlesDasMarcas() {
 export function criarFormularioDeBanca(): FormGroup<BancaForm> {
   return new FormGroup<BancaForm>({
     codigo: campoDeTexto(Validators.required, Validators.maxLength(60)),
-    nome: campoDeTexto(Validators.required, Validators.maxLength(200)),
+    nome: campoDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
     faseTipica: campoDeTexto(Validators.maxLength(60)),
     descricao: campoDeTexto(Validators.maxLength(300)),
     ...controlesDasMarcas(),

@@ -143,42 +143,52 @@ export interface components {
         readonly AtualizarInstituicaoCommand: {
             /** Format: uuid */
             readonly id: string;
-            readonly codigoEmec: null | string;
-            readonly nome: null | string;
-            readonly sigla: null | string;
-            readonly organizacaoAcademica: null | string;
-            readonly categoriaAdministrativa: null | string;
-            readonly cnpj: null | string;
-            readonly mantenedora: null | string;
-            readonly codigoMantenedoraEmec: null | string;
-            readonly situacao: null | string;
-            readonly atoCredenciamento: null | string;
-            readonly atoRecredenciamento: null | string;
-            readonly conceitoInstitucional: null | string;
-            readonly igc: null | string;
-            readonly website: null | string;
-            readonly endereco: null | components["schemas"]["EnderecoGeoInput"];
-            readonly cidadeCodigoIbge: null | string;
-            readonly cidadeNome: null | string;
-            readonly cidadeUf: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigoEmec: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly sigla: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly organizacaoAcademica: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly categoriaAdministrativa: string;
+            readonly cnpj?: null | string;
+            readonly mantenedora?: null | string;
+            readonly codigoMantenedoraEmec?: null | string;
+            readonly situacao?: null | string;
+            readonly atoCredenciamento?: null | string;
+            readonly atoRecredenciamento?: null | string;
+            readonly conceitoInstitucional?: null | string;
+            readonly igc?: null | string;
+            readonly website?: null | string;
+            readonly endereco?: null | components["schemas"]["EnderecoGeoInput"];
+            readonly cidadeCodigoIbge?: null | string;
+            readonly cidadeNome?: null | string;
+            readonly cidadeUf?: null | string;
             /** Format: uuid */
-            readonly unidadeRaizId: null | string;
+            readonly unidadeRaizId?: null | string;
         };
         readonly AtualizarUnidadeCommand: {
             /** Format: uuid */
             readonly id: string;
-            readonly nome: null | string;
-            readonly alias: null | string;
-            readonly slug: null | string;
-            readonly sigla: null | string;
-            readonly codigo: null | string;
-            /** Format: uuid */
-            readonly unidadeSuperiorId: null | string;
-            readonly tipo: null | components["schemas"]["TipoUnidadeCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly slug: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly sigla: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: components["schemas"]["TipoUnidadeCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly unidadeAcademica: boolean;
+            readonly alias?: null | string;
+            /** Format: uuid */
+            readonly unidadeSuperiorId?: null | string;
             /** Format: date */
-            readonly vigenciaFim: null | string;
+            readonly vigenciaFim?: null | string;
             readonly motivoMudancaIdentificador?: null | string;
             readonly cidadeCodigoIbge?: null | string;
             readonly cidadeNome?: null | string;
@@ -193,41 +203,51 @@ export interface components {
             readonly displayAtualizadoEm?: null | string;
         };
         readonly CidadeReferenciaInput: {
-            readonly codigoIbge: null | string;
-            readonly nome: null | string;
-            readonly uf: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigoIbge: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly uf: string;
         };
         readonly CriarInstituicaoCommand: {
-            readonly codigoEmec: null | string;
-            readonly nome: null | string;
-            readonly sigla: null | string;
-            readonly organizacaoAcademica: null | string;
-            readonly categoriaAdministrativa: null | string;
-            readonly cnpj: null | string;
-            readonly mantenedora: null | string;
-            readonly codigoMantenedoraEmec: null | string;
-            readonly situacao: null | string;
-            readonly atoCredenciamento: null | string;
-            readonly atoRecredenciamento: null | string;
-            readonly conceitoInstitucional: null | string;
-            readonly igc: null | string;
-            readonly website: null | string;
-            readonly endereco: null | components["schemas"]["EnderecoGeoInput"];
-            readonly cidadeCodigoIbge: null | string;
-            readonly cidadeNome: null | string;
-            readonly cidadeUf: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigoEmec: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly sigla: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly organizacaoAcademica: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly categoriaAdministrativa: string;
+            readonly cnpj?: null | string;
+            readonly mantenedora?: null | string;
+            readonly codigoMantenedoraEmec?: null | string;
+            readonly situacao?: null | string;
+            readonly atoCredenciamento?: null | string;
+            readonly atoRecredenciamento?: null | string;
+            readonly conceitoInstitucional?: null | string;
+            readonly igc?: null | string;
+            readonly website?: null | string;
+            readonly endereco?: null | components["schemas"]["EnderecoGeoInput"];
+            readonly cidadeCodigoIbge?: null | string;
+            readonly cidadeNome?: null | string;
+            readonly cidadeUf?: null | string;
             /** Format: uuid */
-            readonly unidadeRaizId: null | string;
+            readonly unidadeRaizId?: null | string;
         };
         readonly CriarUnidadeCommand: {
-            readonly nome: null | string;
-            readonly alias: null | string;
-            readonly slug: null | string;
-            readonly sigla: null | string;
-            readonly codigo: null | string;
-            /** Format: uuid */
-            readonly unidadeSuperiorId: null | string;
-            readonly tipo: null | components["schemas"]["TipoUnidadeCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly slug: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly sigla: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly tipo: components["schemas"]["TipoUnidadeCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly unidadeAcademica: boolean;
             /**
@@ -235,8 +255,11 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly vigenciaInicio: string;
+            readonly alias?: null | string;
+            /** Format: uuid */
+            readonly unidadeSuperiorId?: null | string;
             /** Format: date */
-            readonly vigenciaFim: null | string;
+            readonly vigenciaFim?: null | string;
             readonly cidadeCodigoIbge?: null | string;
             readonly cidadeNome?: null | string;
             readonly cidadeUf?: null | string;
@@ -259,19 +282,23 @@ export interface components {
             readonly displayAtualizadoEm: null | string;
         };
         readonly EnderecoGeoInput: {
-            readonly cep: null | string;
-            readonly logradouro: null | string;
-            readonly numero: null | string;
-            readonly complemento: null | string;
-            readonly bairro: null | string;
-            readonly distrito: null | string;
-            readonly cidade: null | components["schemas"]["CidadeReferenciaInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly cep: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly cidade: components["schemas"]["CidadeReferenciaInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nivelResolucao: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly origem: string;
+            readonly logradouro?: null | string;
+            readonly numero?: null | string;
+            readonly complemento?: null | string;
+            readonly bairro?: null | string;
+            readonly distrito?: null | string;
             /** Format: double */
-            readonly latitude: null | number;
+            readonly latitude?: null | number;
             /** Format: double */
-            readonly longitude: null | number;
-            readonly nivelResolucao: null | string;
-            readonly origem: null | string;
+            readonly longitude?: null | number;
         };
         readonly InstituicaoDto: {
             /** Format: uuid */

@@ -18,4 +18,13 @@ describe('Documento com fase não encontrada', () => {
       avisos.some((aviso) => aviso.textContent?.includes('Há documentos exigidos ligados')),
     ).toBe(true);
   });
+
+  it('diz, na linha do documento, que falta escolher a fase em que ele é exigido', () => {
+    const documentos = exigenciasDe(detalheDaApi([exigenciaDaApi({ faseId: 'fase-ausente' })]));
+    tela.store.patchObjectSection('documentos', documentos);
+    tela.detectar();
+    const falta = tela.nativo.querySelector('ul[aria-label="Documentos exigidos sem fase"] li');
+    expect(falta?.textContent).toContain('Escolha a fase em que o documento é exigido.');
+    expect(falta?.querySelector('[role="alert"]')).not.toBeNull();
+  });
 });

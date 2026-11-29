@@ -31,7 +31,7 @@ describe('formulário de recurso de acessibilidade', () => {
     expect(form.controls.codigo.errors).toHaveProperty('pattern');
   });
 
-  it('prepara os comandos sem os brancos, com o id só na atualização', () => {
+  it('prepara os comandos sem os brancos (obrigatório vazio, opcional nulo), com o id só na atualização', () => {
     const valores = { nome: '  Ledor ', codigo: 'LEDOR', descricao: '   ' };
     expect(comandoDeCriacao(valores)).toEqual({ codigo: 'LEDOR', nome: 'Ledor', descricao: null });
     expect(comandoDeAtualizacao('r1', valores)).toEqual({
@@ -41,8 +41,8 @@ describe('formulário de recurso de acessibilidade', () => {
       descricao: null,
     });
     expect(comandoDeCriacao(RECURSO_EM_BRANCO)).toEqual({
-      codigo: null,
-      nome: null,
+      codigo: '',
+      nome: '',
       descricao: null,
     });
   });

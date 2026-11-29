@@ -25,6 +25,15 @@ import { recusaDoServidor } from '../gravacao/recusa-do-servidor';
 import { recusaDaExigenciaDoServidor } from '../orientacao-da-recusa-do-fato';
 import { identificarRecusaDaExigencia } from './caminho-da-recusa-das-exigencias';
 import { todasAsExigencias } from './consulta-das-exigencias';
+import { algumDocumentoSemFase, MENSAGEM_DOCUMENTO_SEM_FASE } from './documentos-sem-fase';
+import {
+  algumDocumentoSemFormulario,
+  MENSAGEM_DOCUMENTO_SEM_FORMULARIO,
+} from './documentos-sem-formulario';
+import {
+  MENSAGEM_REFERENCIA_SEM_TIPO,
+  recusasDaReferenciaSemTipo,
+} from './documentos-sem-tipo-de-referencia';
 import { algumDocumentoAguardaFormulario } from './documentos-aguardando-formulario';
 import { regrasDeComprovacaoParaEnvio, type OrigemDaRegraEnviada } from './gravacao-das-exigencias';
 import type { ProcessoVivoDasExigencias } from './preparo-da-gravacao';
@@ -159,7 +168,36 @@ export class GravacaoDasExigenciasDocumentais {
     if (geracao !== this.store.geracao()) return { valid: true };
     if (!isApiOk(detalhe)) return recusaDaReleitura(detalhe.problem);
 
-    return this.gravarComOsCampos(processoId, detalhe.data, geracao, passo);
+    return this.gravarComAFaseDeCadaDocumento(processoId, detalhe.data, geracao, passo);
+  }
+
+  /** Documento sem fase no processo gravado não vira pedido: nada é enviado e a tela diz o que falta. */
+  private async gravarComAFaseDeCadaDocumento(
+    processoId: string,
+    processo: ProcessoSeletivoDto,
+    geracao: number,
+    passo: RotuloDePasso,
+  ): Promise<ResultadoDaGravacaoDasExigencias> {
+    const recusa = this.recusaDoRascunho(processo);
+    if (recusa !== null) return recusa;
+    return this.gravarComOsCampos(processoId, processo, geracao, passo);
+  }
+
+  /** Confere o rascunho contra as fases gravadas; devolve a recusa ou null quando pode gravar. */
+  private recusaDoRascunho(processo: ProcessoSeletivoDto): ResultadoDaGravacaoDasExigencias | null {
+    const { faseIdPorCodigo } = this.processoGravado(processo);
+    const documentos = this.store.draft().documentos;
+    if (algumDocumentoSemFase(documentos, faseIdPorCodigo)) {
+      return { valid: false, messages: [MENSAGEM_DOCUMENTO_SEM_FASE] };
+    }
+    if (algumDocumentoSemFormulario(documentos, faseIdPorCodigo)) {
+      return { valid: false, messages: [MENSAGEM_DOCUMENTO_SEM_FORMULARIO] };
+    }
+    const semTipo = recusasDaReferenciaSemTipo(documentos);
+    if (semTipo.length > 0) {
+      return { valid: false, messages: [MENSAGEM_REFERENCIA_SEM_TIPO], recusas: semTipo };
+    }
+    return null;
   }
 
   private async gravarComOsCampos(

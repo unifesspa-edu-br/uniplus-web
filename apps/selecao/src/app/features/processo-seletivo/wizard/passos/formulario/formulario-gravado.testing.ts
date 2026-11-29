@@ -24,6 +24,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import type { AtributosCongeladosDaFase, FaseDoCronograma } from '../../processo-seletivo.models';
+import { rotulado } from '../../shared/enum-da-resposta.testing';
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000007aa';
@@ -71,14 +72,14 @@ export const FASE_HABILITACAO: FaseDoCronograma = {
 };
 
 const APRESENTACAO_BOOLEANA: Omit<ItemDoFormulario['apresentacao'], 'rotulo'> = {
-  tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
+  tipoDeCampo: rotulado(TipoDeCampoCodigo.SIM_OU_NAO),
   ajuda: null,
   pedirConfirmacao: false,
 };
 
 const REGRAS_SEMPRE_OBRIGATORIO: ItemDoFormulario['regras'] = {
   exibicao: null,
-  obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+  obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
   restricoes: [],
   impedimento: null,
 };
@@ -107,8 +108,10 @@ export const pagina = (
 ): PaginaDoFormulario => ({
   codigo,
   ordem,
-  tipo: bloco === null ? TipoPaginaFormularioCodigo.SECAO : TipoPaginaFormularioCodigo.BLOCO,
-  bloco,
+  tipo: rotulado(
+    bloco === null ? TipoPaginaFormularioCodigo.SECAO : TipoPaginaFormularioCodigo.BLOCO,
+  ),
+  bloco: bloco === null ? null : rotulado(bloco),
   apresentacao: { titulo: tituloDaPagina(codigo), descricao: null, aviso: null },
   exibicao: null,
 });
@@ -133,8 +136,8 @@ export const GRAVADO: FormularioDto = {
         regras: {
           ...REGRAS_SEMPRE_OBRIGATORIO,
           obrigatoriedade: {
-            tipo: TipoObrigatoriedadeCodigo.QUANDO,
-            predicado: [[{ fato: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'x' }]],
+            tipo: rotulado(TipoObrigatoriedadeCodigo.QUANDO),
+            predicado: [[{ fato: 'NOME', operador: rotulado(OperadorCodigo.IGUAL), valor: 'x' }]],
           },
         },
       },
@@ -148,7 +151,7 @@ export const GRAVADO: FormularioDto = {
         ocorrencias: { minimo: 0, maximo: null, incluiCandidato: false },
         regras: {
           exibicao: null,
-          obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+          obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
         },
         subitens: [],
       },

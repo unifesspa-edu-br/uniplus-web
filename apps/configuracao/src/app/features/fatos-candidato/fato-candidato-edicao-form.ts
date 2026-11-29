@@ -12,7 +12,7 @@ import type {
 } from '@uniplus/shared-data/configuracao';
 import { opcoesDoVocabulario } from '@uniplus/shared-data/configuracao';
 import { componenteEscolhido, controleDaQuantidade } from './codigos-do-fato';
-import { nullIfBlank } from '../../shared/formulario';
+import { nullIfBlank, obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
 import { esvaziarSeForaDas, protecaoMudou } from '../../shared/protecao-do-catalogo';
 import { LIMITES_DO_FATO } from './fato-candidato-form';
@@ -24,7 +24,6 @@ import {
   eixosEditaveis,
   exigirSe,
   protecaoDoFato,
-  obrigatorioNaoEmBranco,
   type DefinicaoEmEdicao,
   type TipoDoFato,
 } from './fato-candidato.regras';
@@ -38,7 +37,7 @@ export function criarFormularioDoDescritivo() {
   return new FormGroup({
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(LIMITES_DO_FATO.nome)],
+      validators: [obrigatorioNaoEmBranco, Validators.maxLength(LIMITES_DO_FATO.nome)],
     }),
     descricao: new FormControl('', {
       nonNullable: true,

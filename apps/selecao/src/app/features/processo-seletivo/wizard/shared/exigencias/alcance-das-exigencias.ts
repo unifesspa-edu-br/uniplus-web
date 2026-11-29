@@ -55,12 +55,39 @@ function materializarNaFase(
   return { ...exigencias, regrasDeComprovacao: [...exigencias.regrasDeComprovacao, regra] };
 }
 
-/** A exigência do modelo numa fase: parte nova, sem chave, etapa nem formulário, que cada fase declara por si. */
+/**
+ * O que cada fase declara por si na exigência do documento. A fase lida faz parte: é ela que liga ao
+ * pedido o documento de fase que saiu do cronograma, e só vale na declaração que a trouxe.
+ */
+type DeclaracaoDaFase = Required<
+  Pick<
+    ExigenciaDeDocumento,
+    'chave' | 'faseCodigo' | 'faseIdLido' | 'etapaChave' | 'formularioCodigo'
+  >
+>;
+
+function exigenciaNaFase(
+  modelo: ExigenciaDeDocumento,
+  declaracao: DeclaracaoDaFase,
+): ExigenciaDeDocumento {
+  return { ...modelo, ...declaracao };
+}
+
+/**
+ * A exigência do modelo numa fase: parte nova, que nunca foi gravada ali, sem nada do que cada fase
+ * declara por si; passa pelas conferências de formulário como qualquer exigência nova.
+ */
 export function exigenciaCopiadaParaFase(
   modelo: ExigenciaDeDocumento,
   faseCodigo: string,
 ): ExigenciaDeDocumento {
-  return { ...modelo, chave: null, faseCodigo, etapaChave: null, formularioCodigo: null };
+  return exigenciaNaFase(modelo, {
+    chave: null,
+    faseCodigo,
+    faseIdLido: null,
+    etapaChave: null,
+    formularioCodigo: null,
+  });
 }
 
 /** A regra da cópia do modelo na fase. */
@@ -119,8 +146,9 @@ export function valendoEmTodasAsFases(
  * declarações que já divergiam deixava a tela anunciando uma coisa e a gravação enviando
  * outra, e a releitura ao reabrir o processo perdia a marca porque as declarações não batem.
  *
- * Fase, etapa e formulário ficam como estão: são próprios de cada declaração — cada fase responde
- * os seus formulários —, e é por isso que a comparação que relê a intenção também os ignora.
+ * Fase (inclusive a lida), etapa e formulário ficam como estão: são próprios de cada declaração
+ * — cada fase responde os seus formulários —, e é por isso que a comparação que relê a intenção
+ * também os ignora.
  */
 function alinhadoAFaseAberta(
   exigencias: ExigenciasDoRascunho,
@@ -148,13 +176,13 @@ function modeloNaFase(
   modelo: ExigenciaDeDocumento,
   atual: ExigenciaDeDocumento,
 ): ExigenciaDeDocumento {
-  return {
-    ...modelo,
+  return exigenciaNaFase(modelo, {
     chave: atual.chave,
     faseCodigo: atual.faseCodigo,
+    faseIdLido: atual.faseIdLido ?? null,
     etapaChave: atual.etapaChave,
     formularioCodigo: atual.formularioCodigo,
-  };
+  });
 }
 
 /**

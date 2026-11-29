@@ -106,6 +106,7 @@ describe('FadaPassoComponent — quem recebe o acréscimo sem formulário montad
     aplicarOAcrescimo();
     store.patchObjectSection('fada', {
       regraCodigo: 'REGRA_DE_TESTE',
+      regraVersao: '1.0',
       fator: '10',
       baseLegalDoFadaId: 'ba5e0000-0000-7000-8000-000000000001',
       fatoElegibilidadeCodigo: '',

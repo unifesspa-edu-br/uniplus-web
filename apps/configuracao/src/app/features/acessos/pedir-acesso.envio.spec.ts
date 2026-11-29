@@ -126,7 +126,6 @@ describe('PedirAcessoPage — prazo, governança e envio', () => {
     await enviar();
 
     expect(api.criar.mock.calls[0]?.[0]).toEqual({
-      beneficiarioEmail: null,
       perfilId: 'perfil-1',
       unidadeId: 'unidade-1',
       justificativa: 'Atendo a comissão do processo seletivo.',
@@ -147,10 +146,9 @@ describe('PedirAcessoPage — prazo, governança e envio', () => {
     await enviar();
 
     expect(host.querySelector('select[formcontrolname="unidadeId"]')).toBeNull();
-    expect(api.criar.mock.calls[0]?.[0]).toMatchObject({
-      beneficiarioEmail: 'betina.teste@unifesspa.edu.br',
-      unidadeId: null,
-    });
+    const corpo = api.criar.mock.calls[0]?.[0];
+    expect(corpo).toMatchObject({ beneficiarioEmail: 'betina.teste@unifesspa.edu.br' });
+    expect(corpo).not.toHaveProperty('unidadeId');
   });
 
   it('rejeita o e-mail inválido do beneficiário', async () => {

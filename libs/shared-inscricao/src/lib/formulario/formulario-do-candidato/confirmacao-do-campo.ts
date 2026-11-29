@@ -27,7 +27,7 @@ export function pedeConfirmacao(campo: CampoApresentado, fixa: boolean): boolean
   return (
     campo.apresentacao.pedirConfirmacao &&
     !fixa &&
-    controleDoTipo(campo.apresentacao.tipoDeCampo) === 'texto'
+    controleDoTipo(campo.apresentacao.tipoDeCampo.codigo) === 'texto'
   );
 }
 
@@ -37,7 +37,7 @@ export function respostaDoTextoLivre(
   texto: string,
 ): ValorJson | undefined {
   if (texto.trim() === '') return undefined;
-  return campo.formato === 'TELEFONE' ? (digitosDoTelefone(texto) ?? texto) : texto;
+  return campo.formato?.codigo === 'TELEFONE' ? (digitosDoTelefone(texto) ?? texto) : texto;
 }
 
 /**

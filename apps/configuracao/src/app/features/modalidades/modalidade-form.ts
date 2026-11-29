@@ -1,6 +1,5 @@
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
-import { obrigatorioNaoEmBranco } from '../fatos-candidato/fato-candidato.regras';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import {
   AcaoQuandoIndeferidoCodigo,
@@ -15,6 +14,7 @@ import {
   controlNameFromBackendField,
   mensagemDeErroDoControle,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 const CODIGO_TAMANHO_MAX = 60;
@@ -221,7 +221,7 @@ export function comandoDeCriacao(
   regraDeAplicabilidade: CriarModalidadeCommand['regraDeAplicabilidade'],
 ): CriarModalidadeCommand {
   return {
-    codigo: valores.codigo || null,
+    codigo: valores.codigo,
     ...camposComuns(valores, regraDeAplicabilidade),
   };
 }

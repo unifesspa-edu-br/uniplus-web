@@ -7,7 +7,7 @@ import {
   type DocumentoExigidoDto,
   type ItemDocumentoExigidoInput,
 } from '@uniplus/shared-data/selecao';
-import { codigoDoContrato } from '@uniplus/shared-data/utils';
+import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
 type RequisitosDto = DocumentoExigidoDto['requisitos'];
 type RequisitosInput = NonNullable<ItemDocumentoExigidoInput['requisitos']>;
 type PrazoDeEmissaoDto = RequisitosDto['prazoDeEmissao'];
@@ -68,6 +68,32 @@ export function lerPrazoEValidade(
   };
 }
 
+/**
+ * O tipo é obrigatório no pedido. A gravação confere antes (`referenciaSemTipo`) e não monta o
+ * pedido de quem o deixou em branco; chegar aqui sem ele é erro de quem chamou, nunca valor a inventar.
+ */
+function tipoDaReferencia(codigo: string | null) {
+  if (codigo === null) throw new Error('A data de referência sem tipo não vira pedido.');
+  return codigoExigidoDoContrato(
+    TipoDaDataDeReferenciaCodigo,
+    codigo,
+    'tipo da data de referência',
+  );
+}
+
+/** Campo opcional do contrato: em branco segue em branco (nulo); preenchido tem de ser código conhecido. */
+function codigoOpcionalDoContrato<E extends Record<string, string>>(
+  contrato: E,
+  codigo: string | null,
+  oQue: string,
+) {
+  return codigo === null ? null : codigoExigidoDoContrato(contrato, codigo, oQue);
+}
+const escolhaDoPrazo = (codigo: string) =>
+  codigoExigidoDoContrato(EscolhaDoPrazoDeEmissaoCodigo, codigo, 'escolha do prazo de emissão');
+const escolhaDaValidade = (codigo: string) =>
+  codigoExigidoDoContrato(EscolhaDaValidadeCodigo, codigo, 'escolha da validade');
+
 function referenciaParaEnvio(
   referencia: ReferenciaDoDocumento | null,
   fases: ReadonlyMap<string, string>,
@@ -78,7 +104,7 @@ function referenciaParaEnvio(
       ? (referencia.faseIdLido ?? null)
       : (fases.get(referencia.faseCodigo) ?? null);
   return {
-    tipo: codigoDoContrato(TipoDaDataDeReferenciaCodigo, referencia.tipo ?? ''),
+    tipo: tipoDaReferencia(referencia.tipo),
     data: referencia.data,
     faseId,
   };
@@ -90,11 +116,16 @@ function prazoParaEnvio(
 ) {
   return {
     ...prazo,
-    escolha: codigoDoContrato(EscolhaDoPrazoDeEmissaoCodigo, prazo.escolha),
-    unidade: codigoDoContrato(UnidadeDoPrazoDeEmissaoCodigo, prazo.unidade ?? ''),
-    efeitoForaDoPrazo: codigoDoContrato(
+    escolha: escolhaDoPrazo(prazo.escolha),
+    unidade: codigoOpcionalDoContrato(
+      UnidadeDoPrazoDeEmissaoCodigo,
+      prazo.unidade,
+      'unidade do prazo de emissão',
+    ),
+    efeitoForaDoPrazo: codigoOpcionalDoContrato(
       EfeitoNaAnaliseDoDocumentoCodigo,
-      prazo.efeitoForaDoPrazo ?? '',
+      prazo.efeitoForaDoPrazo,
+      'efeito fora do prazo',
     ),
     referencia: referenciaParaEnvio(prazo.referencia, fases),
   };
@@ -106,10 +137,11 @@ function validadeParaEnvio(
 ) {
   return {
     ...validade,
-    escolha: codigoDoContrato(EscolhaDaValidadeCodigo, validade.escolha),
-    efeitoDoVencimento: codigoDoContrato(
+    escolha: escolhaDaValidade(validade.escolha),
+    efeitoDoVencimento: codigoOpcionalDoContrato(
       EfeitoNaAnaliseDoDocumentoCodigo,
-      validade.efeitoDoVencimento ?? '',
+      validade.efeitoDoVencimento,
+      'efeito do vencimento',
     ),
     referencia: referenciaParaEnvio(validade.referencia, fases),
   };

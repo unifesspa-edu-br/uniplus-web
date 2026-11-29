@@ -14,8 +14,9 @@ import {
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
 
-type RestricaoDoItem =
-  FormularioApresentadoDoProcessoDto['formulario']['regras']['paginas'][number]['itens'][number]['regras']['restricoes'][number];
+type RegrasDoItem =
+  FormularioApresentadoDoProcessoDto['formulario']['regras']['paginas'][number]['itens'][number]['regras'];
+type RestricaoDoItem = NonNullable<RegrasDoItem['restricoes']>[number];
 
 /** De 23h50 à meia-noite no fuso do envio. */
 const ATE_O_ENVIO: RestricaoDoItem = {

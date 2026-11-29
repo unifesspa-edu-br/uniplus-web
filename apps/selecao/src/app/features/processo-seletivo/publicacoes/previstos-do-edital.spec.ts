@@ -24,6 +24,8 @@ function ato(id: string, sobrescritas: Partial<AtoDoProcessoDto> = {}): AtoDoPro
     atoCorrigidoId: null,
     motivoDaCorrecao: null,
     politicaDeDivulgacaoConfirmada: true,
+    cicloDoItem: null,
+    publicacaoSubstituidaId: null,
     documentoPrincipal: {
       documentoAPublicarId: `doc-${id}`,
       nomeArquivo: `${id}.pdf`,
@@ -46,6 +48,8 @@ function item(id: string, sobrescritas: Partial<ProdutoPrevistoDto> = {}): Produ
       rotulo: 'Preliminar',
     },
     situacao: { codigo: SituacaoDoProdutoPrevistoCodigo.ABERTO, rotulo: 'Aberto' },
+    ciclo: 1,
+    publicacoesAnteriores: [],
     ato: null,
     correcoes: [],
     podePublicar: true,

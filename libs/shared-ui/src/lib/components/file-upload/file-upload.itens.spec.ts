@@ -125,6 +125,29 @@ describe('FileUploadComponent com a lista de itens', () => {
     expect(repetidos).toEqual(['a1']);
   });
 
+  it('a falha do arquivo tem id e o campo de envio a aponta, inválido, por aria-describedby', () => {
+    const { host } = montarModoControlado({
+      itens: [item({ id: 'a1', fase: 'erro', mensagem: 'Falha ao enviar o arquivo.' })],
+    });
+
+    const alerta = host.querySelector<HTMLElement>('[role="alert"]');
+    const campo = host.querySelector('input[type="file"]');
+    expect(alerta?.id).not.toBe('');
+    expect(campo?.getAttribute('aria-describedby')?.split(' ')).toContain(alerta?.id);
+    expect(host.querySelector('.uni-uploader__drop')?.getAttribute('aria-describedby')).toContain(
+      alerta?.id,
+    );
+    expect(campo?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('o arquivo sem falha não entra no aria-describedby do campo', () => {
+    const { host } = montarModoControlado({
+      itens: [item({ fase: 'confirmado', progresso: 100 })],
+    });
+
+    expect(host.querySelector('input[type="file"]')?.hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('oculta a nova tentativa quando repetir não adianta e a remoção quando o arquivo é definitivo', () => {
     const { host } = montarModoControlado({
       itens: [

@@ -83,13 +83,13 @@ export class CampoDoCandidatoComponent {
     opcoesDoCampo(this.campo(), this.noPasso().avaliado, codigosDa(this.resposta()) ?? []),
   );
   protected readonly multipla = computed(
-    () => this.apresentacao().tipoDeCampo === 'ESCOLHA_MULTIPLA',
+    () => this.apresentacao().tipoDeCampo.codigo === 'ESCOLHA_MULTIPLA',
   );
   protected readonly vazia = computed(() => estaVazia(this.resposta()));
   /** O telefone vai à API só com os dígitos e aparece com a máscara (formato do catálogo). */
-  private readonly deTelefone = computed(() => this.campo().formato === 'TELEFONE');
+  private readonly deTelefone = computed(() => this.campo().formato?.codigo === 'TELEFONE');
   protected readonly entrada = computed(() =>
-    entradaDoCampo(this.campo().formato, this.controle()),
+    entradaDoCampo(this.campo().formato?.codigo, this.controle()),
   );
 
   /**
@@ -106,7 +106,7 @@ export class CampoDoCandidatoComponent {
   protected readonly controle = computed<ControleDoCampo>(() =>
     this.fixa()
       ? 'fixa'
-      : controleDoTipo(this.apresentacao().tipoDeCampo, {
+      : controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
           semValoresConhecidos: this.semValoresConhecidos(),
           opcoes: this.opcoes().length,
         }),

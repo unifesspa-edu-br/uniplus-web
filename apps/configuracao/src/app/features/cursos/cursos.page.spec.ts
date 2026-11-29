@@ -73,8 +73,8 @@ describe('CursosPage', () => {
       nome: 'Administração',
       grau: 'Bacharelado',
       nivelEnsino: 'Graduação',
-      grupoAreaEnem: null,
     });
+    expect(post.request.body).not.toHaveProperty('grupoAreaEnem');
     post.flush('new-id', { status: 201, statusText: 'Created' });
     await propagate();
 
@@ -96,7 +96,7 @@ describe('CursosPage', () => {
     edicao.salvar();
 
     const post = controller.expectOne(`${BASE}/api/configuracao/admin/cursos`);
-    expect(post.request.body.grupoAreaEnem).toBeNull();
+    expect(post.request.body).not.toHaveProperty('grupoAreaEnem');
     post.flush('new-id', { status: 201, statusText: 'Created' });
     await propagate();
     await flushLista([]);

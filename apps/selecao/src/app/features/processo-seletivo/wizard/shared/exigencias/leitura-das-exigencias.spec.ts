@@ -18,6 +18,7 @@ import {
   detalheDaApi,
   exigenciaDaApi,
 } from './exigencias.testing';
+import { rotulado } from '../enum-da-resposta.testing';
 
 describe('Leitura e regravação das exigências de documentos', () => {
   /**
@@ -139,7 +140,7 @@ describe('Leitura e regravação das exigências de documentos', () => {
                 id: 'c1',
                 clausula: 1,
                 fato: 'MODALIDADE',
-                operador: OperadorCodigo.ALGUM_DE,
+                operador: rotulado(OperadorCodigo.ALGUM_DE),
                 valor: '["LB_PPI"]',
               },
             ],

@@ -147,7 +147,7 @@ describe('PesosEnemPage — leitura', () => {
     }
   });
 
-  it('PesosEnemPage_AreaEGrupoComEspacosNoCodigo_UsamOCodigoAparadoNoFormulario', async () => {
+  it('PesosEnemPage_AreaEGrupoComEspacosNoCodigo_MantemOCodigoComoVeio', async () => {
     const areas = AREAS.map((a, i) => (i === 0 ? { ...a, codigo: ` ${a.codigo} ` } : a));
     const grupos = GRUPOS.map((g, i) => (i === 0 ? { ...g, codigo: ` ${g.codigo} ` } : g));
     await t.carregarUmaPagina([...linhas805], areas, grupos);
@@ -155,9 +155,9 @@ describe('PesosEnemPage — leitura', () => {
     t.criacao.abrir();
     await t.atualizarAplicacao();
     const [primeiro] = t.criacao.form.controls.grupos.controls;
-    expect(primeiro?.controls.grupoCurso.value.codigo).toBe(GRUPOS[0]?.codigo);
+    expect(primeiro?.controls.grupoCurso.value.codigo).toBe(` ${GRUPOS[0]?.codigo} `);
     expect(primeiro?.controls.areas.controls.map((a) => a.controls.codigo.value)).toEqual(
-      AREAS.map((a) => a.codigo),
+      AREAS.map((a, i) => (i === 0 ? ` ${a.codigo} ` : a.codigo)),
     );
   });
 

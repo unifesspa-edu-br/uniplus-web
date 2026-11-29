@@ -10,6 +10,7 @@ import {
   controleDeMarca,
   controleDeTexto,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export const CODIGO_FASE_SOLICITACAO_ISENCAO = 'SOLICITACAO_ISENCAO';
@@ -65,7 +66,7 @@ export function criarFormularioDeFase(): FormGroup<FaseForm> {
   return new FormGroup<FaseForm>({
     codigo: controleDeTexto(Validators.required, Validators.maxLength(60)),
     unidadeSugeridaId: controleDeTexto(),
-    nome: controleDeTexto(Validators.required, Validators.maxLength(200)),
+    nome: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
     descricao: controleDeTexto(Validators.maxLength(300)),
     baseLegal: controleDeTexto(Validators.maxLength(500)),
     agrupaEtapas: controleDeMarca(false),

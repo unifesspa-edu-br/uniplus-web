@@ -3,7 +3,7 @@ import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
 import type { CriarModeloFormularioCommand } from '@uniplus/shared-data/configuracao';
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
-import { mensagemDeErroDoControle } from '../../shared/formulario';
+import { mensagemDeErroDoControle, obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { conteudoParaOModelo } from './conteudo-do-modelo';
 
 export const LIMITE_DO_CODIGO_DO_MODELO_DE_FORMULARIO = 60;
@@ -42,7 +42,7 @@ export function criarFormularioDeModelo(): FormGroup<CriacaoForm> {
       Validators.required,
       ...validadoresDoCodigo(LIMITE_DO_CODIGO_DO_MODELO_DE_FORMULARIO),
     ),
-    nome: campoDeTexto(Validators.required, Validators.maxLength(200)),
+    nome: campoDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
     descricao: campoDeTexto(Validators.maxLength(1000)),
     serveAFaseDeInscricao: new FormControl(false, { nonNullable: true }),
     obrigatorio: new FormControl(false, { nonNullable: true }),

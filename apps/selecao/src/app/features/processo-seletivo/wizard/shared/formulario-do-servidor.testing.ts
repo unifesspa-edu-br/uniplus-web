@@ -6,8 +6,12 @@ import {
   type FormularioDto,
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/selecao';
+import { rotulado } from '../shared/enum-da-resposta.testing';
 
 type PaginaDoServidor = FormularioDto['paginas'][number];
+
+const tipoDaPagina = (bloco: BlocoSistemaCodigo | null) =>
+  bloco === null ? TipoPaginaFormularioCodigo.SECAO : TipoPaginaFormularioCodigo.BLOCO;
 
 /** A seção ou o bloco como o servidor devolve a página de um formulário. */
 export function paginaDoServidor(
@@ -19,8 +23,8 @@ export function paginaDoServidor(
   return {
     codigo,
     ordem,
-    tipo: bloco === null ? TipoPaginaFormularioCodigo.SECAO : TipoPaginaFormularioCodigo.BLOCO,
-    bloco,
+    tipo: rotulado(tipoDaPagina(bloco)),
+    bloco: bloco === null ? null : rotulado(bloco),
     apresentacao: { titulo, descricao: null, aviso: null },
     exibicao: null,
   };
@@ -29,7 +33,7 @@ export function paginaDoServidor(
 const SEM_FORMATO_NEM_OPCOES: Pick<FatoColetadoDto, 'regras' | 'formato' | 'opcoes'> = {
   regras: {
     exibicao: null,
-    obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
+    obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
     restricoes: [],
     impedimento: null,
   },
@@ -41,7 +45,7 @@ function apresentacaoDoCampo(
   rotulo: string,
   tipoDeCampo: TipoDeCampoCodigo,
 ): FatoColetadoDto['apresentacao'] {
-  return { rotulo, tipoDeCampo, ajuda: null, pedirConfirmacao: false };
+  return { rotulo, tipoDeCampo: rotulado(tipoDeCampo), ajuda: null, pedirConfirmacao: false };
 }
 
 /** O campo obrigatório de um fato como o servidor o devolve, sem restrição nem impedimento. */

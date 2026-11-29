@@ -18,7 +18,7 @@ import {
 } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { InstituicaoApi, InstituicaoDto } from '@uniplus/shared-data/organizacao';
-import { ehErroDeEndereco } from '../../shared/endereco';
+import { ehErroDeEndereco, textoDasRecusasDoEndereco } from '../../shared/endereco';
 import { aguardarRecarga } from '../../shared/foco';
 import {
   INSTITUICAO_JA_EXISTE_CODE,
@@ -300,16 +300,16 @@ export class EdicaoDaInstituicao {
 
   private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
     let aplicouAlgum = false;
-    let erroEndereco: string | null = null;
+    const doEndereco: CausaDeCampo[] = [];
     for (const recusa of causas.deCampo) {
       if (ehErroDeEndereco(recusa.field) || ehErroDeEndereco(recusa.code)) {
-        erroEndereco ??= recusa.message;
+        doEndereco.push(recusa);
         aplicouAlgum = true;
         continue;
       }
       aplicouAlgum = this.marcarControle(recusa) || aplicouAlgum;
     }
-    this.erroDoEndereco.set(erroEndereco);
+    this.erroDoEndereco.set(textoDasRecusasDoEndereco(doEndereco));
     this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
   }
 

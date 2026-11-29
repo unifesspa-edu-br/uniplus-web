@@ -57,13 +57,13 @@ test.describe('Configuração — administração de acesso @flow', () => {
     await expect(page).toHaveURL(/\/acessos\/pedidos\/[0-9a-f-]+$/);
     expect(estado.criacoes).toEqual([
       {
-        beneficiarioEmail: null,
         perfilId: PERFIL_SENSIVEL_ID,
         unidadeId: UNIDADE_ID,
         justificativa: 'Analiso os documentos do processo seletivo.',
         anexaraDocumento: false,
       },
     ]);
+    expect(estado.criacoes[0]).not.toHaveProperty('beneficiarioEmail');
     await expect(page.getByText('Aguardando gestor').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Aprovar' })).toHaveCount(0);
 

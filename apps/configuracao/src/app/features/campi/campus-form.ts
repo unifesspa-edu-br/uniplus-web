@@ -8,9 +8,14 @@ import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
 import {
   cidadeObrigatoriaValidator,
   enderecoEstruturadoDe,
-  enderecoParaCommand,
+  enderecoObrigatorioParaCommand,
 } from '../../shared/endereco';
-import { controleDeTexto, controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
+import {
+  controleDeTexto,
+  controlNameFromBackendField,
+  nullIfBlank,
+  obrigatorioNaoEmBranco,
+} from '../../shared/formulario';
 
 /** Código de wire do 409 de sigla duplicada. */
 export const CAMPUS_SIGLA_JA_EXISTE_CODE = 'uniplus.configuracao.campus.sigla_ja_existe';
@@ -39,8 +44,8 @@ const CONTROLES_DO_SERVIDOR: ReadonlySet<string> = new Set<keyof CampusForm>([
 
 export function criarFormularioDeCampus(): FormGroup<CampusForm> {
   return new FormGroup<CampusForm>({
-    sigla: controleDeTexto(Validators.required, Validators.maxLength(20)),
-    nome: controleDeTexto(Validators.required, Validators.maxLength(200)),
+    sigla: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(20)),
+    nome: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
     codigoEmec: controleDeTexto(Validators.maxLength(20)),
     endereco: new FormControl<EnderecoEstruturado | null>(null, {
       validators: [cidadeObrigatoriaValidator],
@@ -63,14 +68,13 @@ export function controleDoCampoDoServidor(field: string): keyof CampusForm | nul
 }
 
 export function comandoDeCriacao(valores: ValoresDoCampus): CriarCampusCommand {
-  // A cidade é obrigatória (validator cidadeObrigatoria) e o submit está bloqueado sem ela. Os
-  // três campos seguem como vêm de enderecoParaCommand: o contrato os aceita nulos, então a
-  // ausência chega à validação de domínio em vez de ser mascarada por uma string vazia.
+  // A cidade é obrigatória (validator cidadeObrigatoria) e o envio fica bloqueado sem ela; se
+  // mesmo assim faltar, os campos vão vazios e a API recusa cada um no seu controle.
   return {
-    sigla: nullIfBlank(valores.sigla),
-    nome: nullIfBlank(valores.nome),
+    sigla: valores.sigla.trim(),
+    nome: valores.nome.trim(),
     codigoEmec: nullIfBlank(valores.codigoEmec),
-    ...enderecoParaCommand(valores.endereco),
+    ...enderecoObrigatorioParaCommand(valores.endereco),
   };
 }
 

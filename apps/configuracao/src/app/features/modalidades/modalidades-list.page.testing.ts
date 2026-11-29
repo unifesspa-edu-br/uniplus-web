@@ -18,6 +18,7 @@ import { CATALOGO } from './catalogo-de-fatos.fixture';
 import { COMPOSICOES, NATUREZAS, REGRAS } from './modalidades-tabela.testing';
 import { ModalidadesListPage } from './modalidades-list.page';
 import { BASE, URL, URL_CATALOGO, modalidade } from './modalidades-de-teste.testing';
+import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
 /** V retira suas vagas de AC e remaneja para AC (referencia AC como origem e destino). */
 export const V = modalidade({
@@ -32,10 +33,14 @@ export const V = modalidade({
   remanejamento: { regra: REGRAS.destino, destino: 'AC', par: null, fallback: null },
   regraDeAplicabilidade: [
     [
-      { fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: true },
-      { fato: 'COR_RACA', operador: OperadorCodigo.ALGUM_DE, valor: ['PRETA', 'INDIGENA'] },
+      { fato: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true },
+      {
+        fato: 'COR_RACA',
+        operador: valorDeTeste(OperadorCodigo.ALGUM_DE),
+        valor: ['PRETA', 'INDIGENA'],
+      },
     ],
-    [{ fato: 'COR_RACA', operador: OperadorCodigo.IGUAL, valor: 'PARDA' }],
+    [{ fato: 'COR_RACA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: 'PARDA' }],
   ],
 });
 

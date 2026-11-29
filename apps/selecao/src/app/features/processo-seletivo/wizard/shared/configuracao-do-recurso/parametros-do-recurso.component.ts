@@ -15,6 +15,7 @@ import { CatalogoDasOpcoesDoRecurso } from '../../passos/cronograma/catalogos/ca
 import { focarAposRenderizar } from '../foco-apos-renderizar';
 import { emOrdem, haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { notaDaConferencia, RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
+import { faltasDosParametros, type CampoExigidoDoRecurso } from './faltas-dos-parametros';
 import { idsDosParametros } from './ids-dos-parametros';
 import {
   MENSAGEM_DA_GUARDA_FIXA,
@@ -106,6 +107,11 @@ export class ParametrosDoRecursoComponent {
       ? 'true'
       : null,
   );
+  /** O que falta responder entre o que o pedido exige, dito no campo antes de qualquer envio. */
+  private readonly faltas = computed(() => faltasDosParametros(this.parametros()));
+  protected readonly faltaDoPrazoValor = computed(() => this.faltaDe('prazoValor'));
+  protected readonly faltaDaUnidadeDoPrazo = computed(() => this.faltaDe('prazoUnidade'));
+  protected readonly faltaDoEfeito = computed(() => this.faltaDe('efeitoSuspensivo'));
   protected readonly opcoesDoEfeito = computed(() =>
     opcoesParaEscolha(
       this.catalogo.efeitosSuspensivos(),
@@ -141,6 +147,10 @@ export class ParametrosDoRecursoComponent {
   protected notaDeConferirDe(campo: CampoDosParametros): string | null {
     const origem = this.aConferirDe(campo)[0]?.origem;
     return origem === undefined ? null : notaDaConferencia(origem);
+  }
+
+  private faltaDe(campo: CampoExigidoDoRecurso): string | null {
+    return this.faltas().find((falta) => falta.campo === campo)?.mensagem ?? null;
   }
 
   protected alterarTexto(campo: CampoDeTexto, valor: string): void {

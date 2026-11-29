@@ -2,17 +2,20 @@ import type { Page, Route } from '@playwright/test';
 import type {
   CondicaoDeHomologacaoDto,
   FaseCronogramaDto,
+  OperadorCodigo,
   RegraDeHomologacaoDto,
+  RegraDeHomologacaoInput,
 } from '@uniplus/shared-data/selecao';
 import { comProdutoNaFase, comRegraDeHomologacaoNaFase } from '../fixtures/cronograma-do-servidor';
 import {
   ID_DO_PROCESSO_COMPLETO,
   PROCESSO_PUBLICADO_COMPLETO,
 } from '../fixtures/processo-publicado-completo';
-import { situacaoDoProcesso } from '../fixtures/valor-do-enum';
+import { OPERADOR_IGUAL, situacaoDoProcesso } from '../fixtures/valor-do-enum';
 import { CORS, mockarCatalogos, PRODUTO_DEFINITIVO, SEM_CONTEUDO } from './api-da-unidade-da-fase';
 import { formulariosNaFase } from './formularios-na-fase';
 import { leituraDoProcessoCompleto } from './leituras-do-processo-completo';
+import { regraNaResposta } from './regra-de-homologacao-no-pedido';
 import { responder, responderCom } from './responder';
 
 const ROTA_DO_CADASTRO_DE_MOTIVOS = /\/api\/selecao\/motivos-de-decisao(\?.*)?$/;
@@ -22,7 +25,10 @@ type Enquadramento = NonNullable<CondicaoDeHomologacaoDto['enquadramento']>;
 type CondicaoDoEnquadramento = Enquadramento[number][number];
 
 /** O operador de igualdade como a API o devolve na leitura. */
-export const IGUAL = 'IGUAL' as CondicaoDoEnquadramento['operador'];
+export const IGUAL: CondicaoDoEnquadramento['operador'] = {
+  codigo: OPERADOR_IGUAL.codigo as OperadorCodigo.IGUAL,
+  rotulo: OPERADOR_IGUAL.rotulo,
+};
 
 /**
  * A regra que a fase declara: duas alternativas, a primeira com duas condições que valem juntas e
@@ -73,7 +79,7 @@ export interface ServidorDaRegraDeHomologacao {
   edicoesDoEnem: readonly string[];
   /** O cadastro de motivos de homologação e os que o processo escolheu, como a API os devolve. */
   readonly motivos: { cadastro: readonly unknown[]; escolhidos: readonly unknown[] };
-  readonly cronogramasEnviados: { regraDeHomologacao: unknown }[][];
+  readonly cronogramasEnviados: { regraDeHomologacao: RegraDeHomologacaoInput | null }[][];
   readonly publicacoesEnviadas: unknown[];
   publicado: boolean;
 }
@@ -133,11 +139,11 @@ async function ler(route: Route, servidor: ServidorDaRegraDeHomologacao, caminho
 async function gravarCronograma(
   route: Route,
   servidor: ServidorDaRegraDeHomologacao,
-  corpo: { regraDeHomologacao: unknown }[],
+  corpo: { regraDeHomologacao: RegraDeHomologacaoInput | null }[],
 ): Promise<void> {
   servidor.cronogramasEnviados.push(corpo);
-  const regra = corpo[0]?.regraDeHomologacao as RegraDeHomologacaoDto | null | undefined;
-  servidor.fase = comRegraDeHomologacaoNaFase(servidor.fase, regra ?? null);
+  const regra = corpo[0]?.regraDeHomologacao;
+  servidor.fase = comRegraDeHomologacaoNaFase(servidor.fase, regra ? regraNaResposta(regra) : null);
   await route.fulfill(SEM_CONTEUDO);
 }
 

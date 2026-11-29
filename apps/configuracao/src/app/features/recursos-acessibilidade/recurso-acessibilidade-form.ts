@@ -10,6 +10,7 @@ import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export const LIMITE_DO_CODIGO_DO_RECURSO_DE_ACESSIBILIDADE = 50;
@@ -46,7 +47,7 @@ export function criarFormularioDeRecurso(): FormGroup<RecursoAcessibilidadeForm>
   return new FormGroup<RecursoAcessibilidadeForm>({
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(200)],
+      validators: [obrigatorioNaoEmBranco, Validators.minLength(2), Validators.maxLength(200)],
     }),
     codigo: controleDoCodigo(),
     descricao: new FormControl('', {
@@ -70,8 +71,8 @@ export function controleDoCampoDoServidor(field: string): keyof RecursoAcessibil
 
 export function comandoDeCriacao(valores: ValoresDoRecurso): CriarRecursoAcessibilidadeCommand {
   return {
-    codigo: valores.codigo || null,
-    nome: nullIfBlank(valores.nome),
+    codigo: valores.codigo,
+    nome: valores.nome.trim(),
     descricao: nullIfBlank(valores.descricao),
   };
 }

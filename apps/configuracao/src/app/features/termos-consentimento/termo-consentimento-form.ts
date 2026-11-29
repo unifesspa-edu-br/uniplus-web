@@ -5,7 +5,11 @@ import {
   TermoConsentimentoDto,
   FormaAceiteCodigo,
 } from '@uniplus/shared-data/configuracao';
-import { controlNameFromBackendField, nullIfBlank } from '../../shared/formulario';
+import {
+  controlNameFromBackendField,
+  nullIfBlank,
+  obrigatorioNaoEmBranco,
+} from '../../shared/formulario';
 
 export const NOME_MAX = 200;
 export const TEXTO_MAX = 20000;
@@ -51,7 +55,7 @@ export function criarFormulario(): FormGroup<CriarForm> {
   return new FormGroup<CriarForm>({
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(NOME_MAX)],
+      validators: [obrigatorioNaoEmBranco, Validators.maxLength(NOME_MAX)],
     }),
     texto: controleDeTexto(TEXTO_MAX),
     baseLegal: controleDeTexto(BASE_LEGAL_MAX),
@@ -82,7 +86,7 @@ export function valoresDoRascunho(termo: TermoConsentimentoDto): {
 export function comandoDeCriacao(form: FormGroup<CriarForm>): CriarTermoConsentimentoCommand {
   const valores = form.getRawValue();
   return {
-    nome: nullIfBlank(valores.nome),
+    nome: valores.nome.trim(),
     textoRascunho: nullIfBlank(valores.texto),
     baseLegalRascunho: nullIfBlank(valores.baseLegal),
     formaAceiteRascunho: valores.formaAceite,

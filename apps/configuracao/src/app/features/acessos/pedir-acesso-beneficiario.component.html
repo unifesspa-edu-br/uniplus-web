@@ -29,7 +29,9 @@
         >O pedido espera o aceite da pessoa antes de seguir para aprovação.</span
       >
       @if (invalido()) {
-        <span class="field__error" id="cfg-pedir-beneficiarioEmail-erro">{{ mensagem() }}</span>
+        <span class="field__error" role="alert" id="cfg-pedir-beneficiarioEmail-erro">{{
+          mensagem()
+        }}</span>
       }
     </label>
   }

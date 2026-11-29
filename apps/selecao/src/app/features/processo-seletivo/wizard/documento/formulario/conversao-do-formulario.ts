@@ -1,7 +1,8 @@
 import type { DocumentoDaConfiguracaoFormulario } from '@uniplus/shared-data/selecao';
-import type {
-  ConteudoDoFormulario,
-  EdicaoDoFormulario,
+import {
+  paginasEmOrdem,
+  type ConteudoDoFormulario,
+  type EdicaoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import { CamposEmEdicao, camposAlterados } from './campos-em-edicao';
 import { ContextoDaConversao as Contexto } from './contexto-da-conversao';
@@ -25,7 +26,7 @@ const DOCUMENTOS_EM_OUTRA_SECAO = 'Edite os documentos exigidos na seção próp
 function lerTermos(formulario: Formulario, contexto: Contexto) {
   return (
     formulario.termos?.map((termo, indice) =>
-      lerTermo(termo, contexto, ['termos', String(indice)]),
+      lerTermo(termo, contexto, ['termos', String(indice)], indice),
     ) ?? null
   );
 }
@@ -34,7 +35,7 @@ function lerConteudo(formulario: Formulario, contexto: Contexto): ConteudoDoForm
   return {
     titulo: formulario.titulo ?? null,
     pressupostos: [],
-    paginas: formulario.paginas?.map(lerPagina) ?? null,
+    paginas: formulario.paginas?.map((pagina, indice) => lerPagina(pagina, indice)) ?? null,
     itens:
       formulario.itens?.map((item, indice) => lerItem(item, contexto, ['itens', String(indice)])) ??
       null,
@@ -65,19 +66,24 @@ export function conteudoDoDocumento(
   return resultado(formulario, conteudo, contexto);
 }
 
+/** Os termos na ordem da tela: o documento não os numera, vale a posição na lista. */
+function termosEmOrdem(conteudo: ConteudoDoFormulario) {
+  return [...(conteudo.termos ?? [])].sort((a, b) => a.ordem - b.ordem);
+}
+
+function comoLista<T>(valor: T | undefined): T[] {
+  return valor === undefined ? [] : [valor];
+}
+
 function paginasDoConteudo(
   conteudo: ConteudoDoFormulario,
   original: Formulario,
   contexto: Contexto,
 ): Formulario['paginas'] {
-  return conteudo.paginas?.flatMap((pagina) => {
-    const convertida = gravarPagina(
-      pagina,
-      original.paginas?.find((atual) => atual.codigo === pagina.codigo),
-      contexto,
-      ['paginas', pagina.codigo],
-    );
-    return convertida === undefined ? [] : [convertida];
+  if (conteudo.paginas == null) return undefined;
+  return paginasEmOrdem(conteudo).flatMap((pagina) => {
+    const anterior = original.paginas?.find((atual) => atual.codigo === pagina.codigo);
+    return comoLista(gravarPagina(pagina, anterior, contexto, ['paginas', pagina.codigo]));
   });
 }
 
@@ -86,14 +92,10 @@ function termosDoConteudo(
   original: Formulario,
   contexto: Contexto,
 ): Formulario['termos'] {
-  return conteudo.termos?.flatMap((termo) => {
-    const convertido = gravarTermo(
-      termo,
-      original.termos?.find((atual) => atual.codigo === termo.codigo),
-      contexto,
-      ['termos', termo.codigo],
-    );
-    return convertido === undefined ? [] : [convertido];
+  if (conteudo.termos == null) return undefined;
+  return termosEmOrdem(conteudo).flatMap((termo) => {
+    const anterior = original.termos?.find((atual) => atual.codigo === termo.codigo);
+    return comoLista(gravarTermo(termo, anterior, contexto, ['termos', termo.codigo]));
   });
 }
 

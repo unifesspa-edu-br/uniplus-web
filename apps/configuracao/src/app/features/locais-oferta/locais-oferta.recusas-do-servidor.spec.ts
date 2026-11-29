@@ -103,10 +103,27 @@ describe('Recusas do servidor ao enviar o formulário de locais de oferta', () =
       errors: [{ field: 'Endereco.Cep', code: 'cep', message: 'CEP inválido.' }],
     });
     await pagina.propagar();
-    expect(mensagemDoEndereco(pagina).textContent?.trim()).toBe('CEP inválido.');
+    expect(mensagemDoEndereco(pagina).textContent?.trim()).toBe('CEP: CEP inválido.');
     expect(document.activeElement).toBe(mensagemDoEndereco(pagina));
     expect(raizDa(pagina).querySelector('dialog ui-alert')).toBeNull();
     expect(pagina.edicao.idempotencyKeyAtual()).not.toBe(chave);
+  });
+
+  it('soma no bloco do endereço todas as recusas de endereco.<campo>', async () => {
+    await enviarRecusado(422, {
+      code: 'uniplus.validacao',
+      errors: [
+        { field: 'endereco.cep', code: 'c1', message: 'CEP inválido.' },
+        { field: 'endereco.numero', code: 'c2', message: 'Número longo demais.' },
+        { field: 'CodigoEmec', code: 'c3', message: 'Código e-MEC recusado.' },
+      ],
+    });
+    await pagina.propagar();
+
+    const bloco = mensagemDoEndereco(pagina).textContent ?? '';
+    expect(bloco).toContain('CEP: CEP inválido.');
+    expect(bloco).toContain('Número: Número longo demais.');
+    expect(pagina.edicao.form.controls.codigoEmec.errors).not.toBeNull();
   });
 
   it('apresenta a falha de endereço informada só pelo código do problema e leva o foco a ela', async () => {

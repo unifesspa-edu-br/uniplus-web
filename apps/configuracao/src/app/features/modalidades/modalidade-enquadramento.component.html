@@ -20,7 +20,7 @@
         >Destino do candidato indeferido nesta modalidade (aplicável a cotas).</span
       >
       @if (erroDoCampo('acaoQuandoIndeferido')) {
-        <span id="cfg-mod-acaoQuandoIndeferido-erro" class="field__error">{{
+        <span id="cfg-mod-acaoQuandoIndeferido-erro" class="field__error" role="alert">{{
           erroDoCampo('acaoQuandoIndeferido')
         }}</span>
       }
@@ -37,7 +37,9 @@
         [attr.aria-invalid]="erroDoCampo('baseLegal') ? 'true' : null"
       />
       @if (erroDoCampo('baseLegal')) {
-        <span id="cfg-mod-baseLegal-erro" class="field__error">{{ erroDoCampo('baseLegal') }}</span>
+        <span id="cfg-mod-baseLegal-erro" class="field__error" role="alert">{{
+          erroDoCampo('baseLegal')
+        }}</span>
       }
     </label>
   </div>

@@ -36,6 +36,7 @@ import { RecusasDoServidorNasEtapas } from './servicos/recusas-do-servidor-nas-e
 import { RecusasDoServidorNasFases } from './servicos/recusas-do-servidor-nas-fases.service';
 import { ReleituraDosIdentificadores } from './servicos/releitura-dos-identificadores.service';
 import { UnidadesResponsaveisDasFases } from './servicos/unidades-responsaveis-das-fases.service';
+import { MENSAGEM_DOCUMENTO_SEM_FASE } from '../../shared/exigencias/documentos-sem-fase';
 import { convencaoLida } from './convencao-de-contagem';
 import { EtapasDaFaseComponent } from './fase/etapas-da-fase.component';
 
@@ -84,6 +85,7 @@ export class CronogramaPassoComponent {
   protected readonly releituraDosIdentificadores = inject(ReleituraDosIdentificadores);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly conferencia = inject(ConferenciaDoCronograma);
+  protected readonly mensagemDoDocumentoSemFase = MENSAGEM_DOCUMENTO_SEM_FASE;
   protected readonly gravacao = inject(GravacaoDoCronograma);
   protected readonly leitura = inject(LeituraDaLinhaDoTempo);
   protected readonly expansao = inject(ExpansaoDoCronograma);

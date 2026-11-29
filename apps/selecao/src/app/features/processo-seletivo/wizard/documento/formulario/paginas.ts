@@ -12,7 +12,6 @@ type Pagina = NonNullable<DocumentoDaConfiguracaoFormulario['paginas']>[number];
 
 const CAMPOS: readonly (keyof Pagina)[] = [
   'codigo',
-  'ordem',
   'tipo',
   'bloco',
   'titulo',
@@ -24,7 +23,6 @@ const CAMPOS: readonly (keyof Pagina)[] = [
 function apresentacaoDaPagina(pagina: PaginaDoFormulario) {
   return {
     codigo: pagina.codigo,
-    ordem: pagina.ordem,
     titulo: pagina.apresentacao.titulo || undefined,
     descricao: pagina.apresentacao.descricao ?? undefined,
     aviso: pagina.apresentacao.aviso ?? undefined,

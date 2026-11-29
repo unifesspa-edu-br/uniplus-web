@@ -6,18 +6,19 @@ import {
   MotivoDeDecisaoDto,
   TipoMotivoDeDecisaoCodigo,
   FundamentoIsencao,
+  SentidoDoMotivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
-  nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export interface MotivoForm {
   codigo: FormControl<string>;
-  sentido: FormControl<CriarMotivoDeDecisaoCommand['sentido']>;
+  sentido: FormControl<SentidoDoMotivoCodigo | null>;
   subclassificacao: FormControl<string>;
   descricao: FormControl<string>;
 }
@@ -45,7 +46,7 @@ const CONTROLES_DO_SERVIDOR: ReadonlySet<string> = new Set<keyof MotivoForm>([
 const VALIDADORES_DO_CODIGO = [Validators.required, ...validadoresDoCodigo(50)];
 
 const VALIDADORES_DA_DESCRICAO = [
-  Validators.required,
+  obrigatorioNaoEmBranco,
   Validators.minLength(3),
   Validators.maxLength(DESCRICAO_TAMANHO_MAXIMO),
 ];
@@ -57,7 +58,7 @@ function controleDeTexto(validators: ValidatorFn[] = []): FormControl<string> {
 export function criarFormularioDeMotivo(): FormGroup<MotivoForm> {
   return new FormGroup<MotivoForm>({
     codigo: controleDeTexto(VALIDADORES_DO_CODIGO),
-    sentido: new FormControl<CriarMotivoDeDecisaoCommand['sentido']>(null, Validators.required),
+    sentido: new FormControl<SentidoDoMotivoCodigo | null>(null, Validators.required),
     subclassificacao: controleDeTexto(),
     descricao: controleDeTexto(VALIDADORES_DA_DESCRICAO),
   });
@@ -106,18 +107,23 @@ export function controleDoCampoDoServidor(field: string): keyof MotivoForm | nul
   return controlNameFromBackendField<keyof MotivoForm>(field, CONTROLES_DO_SERVIDOR);
 }
 
+function fundamentoEscolhido(subclassificacao: string) {
+  const texto = subclassificacao.trim();
+  return texto ? codigoExigidoDoContrato(FundamentoIsencao, texto, 'fundamento') : null;
+}
+
 export function comandoDeCriacao(
   tipo: string,
   valores: ValoresDoMotivo,
-): CriarMotivoDeDecisaoCommand {
+): CriarMotivoDeDecisaoCommand | null {
+  const sentido = valores.sentido;
+  if (sentido === null) return null;
   return {
     tipo: codigoExigidoDoContrato(TipoMotivoDeDecisaoCodigo, tipo, 'tipo de motivo'),
-    codigo: valores.codigo || null,
-    descricao: nullIfBlank(valores.descricao),
-    subclassificacao: valores.subclassificacao.trim()
-      ? codigoExigidoDoContrato(FundamentoIsencao, valores.subclassificacao.trim(), 'fundamento')
-      : null,
-    sentido: valores.sentido,
+    codigo: valores.codigo,
+    descricao: valores.descricao.trim(),
+    subclassificacao: fundamentoEscolhido(valores.subclassificacao),
+    sentido,
   };
 }
 
@@ -126,7 +132,7 @@ export function comandoDeAtualizacao(
   id: string,
   valores: ValoresDoMotivo,
 ): AtualizarMotivoDeDecisaoCommand {
-  return { id, descricao: nullIfBlank(valores.descricao) };
+  return { id, descricao: valores.descricao.trim() };
 }
 
 /** A mensagem do campo: a do servidor ou a obrigatoriedade; no mais, a regra de tamanho ou formato violada. */

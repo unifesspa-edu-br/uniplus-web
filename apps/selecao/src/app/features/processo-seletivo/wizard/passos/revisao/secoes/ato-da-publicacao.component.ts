@@ -17,11 +17,16 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import type { WizardDraft } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { RecusasDaPublicacao } from '../../../shared/recusas/recusas-da-publicacao.service';
+import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
+import type { RecusaOrdenada } from '../../../shared/recusas/ordem-das-recusas';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
+import { faltaDoAnoDoAto } from '../comando-de-publicacao';
 import { itensDoAto, rotuloDoTipoDeAto } from '../itens-do-ato';
 import { janelaDaInscricao, temFaseDeColetaInscricao } from '../periodo-de-inscricao';
 import { ProntidaoDaPublicacao } from '../prontidao-da-publicacao.service';
 import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.service';
+import { estadoDoCampo, recusasNoCampo } from '../recusas-no-campo';
 import { PublicacaoDoProcesso } from '../servicos/publicacao-do-processo.service';
 
 /**
@@ -38,6 +43,7 @@ import { PublicacaoDoProcesso } from '../servicos/publicacao-do-processo.service
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     ValorEmConsultaComponent,
+    RecusasDoCampoComponent,
   ],
   templateUrl: './ato-da-publicacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +59,7 @@ export class AtoDaPublicacaoComponent {
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly publicacao = inject(PublicacaoDoProcesso);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
+  private readonly recusasDaPublicacao = inject(RecusasDaPublicacao);
   private readonly dataBr = new DateBrPipe();
 
   protected readonly form = new FormGroup({
@@ -72,6 +79,31 @@ export class AtoDaPublicacaoComponent {
       this.store.draft().publicacao;
     return { numero, ...ato, periodoInscricaoInicio, periodoInscricaoFim };
   });
+
+  private readonly recusasDaTela = computed(() => this.recusasDaPublicacao.recusas());
+  private readonly rascunhoAlterado = computed(() => this.recusasDaPublicacao.rascunhoAlterado());
+
+  private recusasDe(campo: string): readonly RecusaOrdenada[] {
+    return recusasNoCampo(this.recusasDaTela(), campo, this.rascunhoAlterado());
+  }
+
+  /** O ano em branco, dito no campo; só uma recusa que ainda vale do servidor fala no lugar dele. */
+  protected readonly ano = computed(() =>
+    estadoDoCampo(
+      'rev-ano',
+      this.recusasDe('ato.ano'),
+      faltaDoAnoDoAto(this.store.draft().publicacao.ato.ano),
+    ),
+  );
+  protected readonly tipoDeAto = computed(() =>
+    estadoDoCampo('rev-tipo-ato', this.recusasDe('ato.tipoAtoCodigo'), null),
+  );
+  protected readonly inicioDoPeriodo = computed(() =>
+    estadoDoCampo('rev-periodo-inicio', this.recusasDe('periodoInscricaoInicio'), null),
+  );
+  protected readonly fimDoPeriodo = computed(() =>
+    estadoDoCampo('rev-periodo-fim', this.recusasDe('periodoInscricaoFim'), null),
+  );
 
   protected readonly temFaseDeColeta = computed(() =>
     temFaseDeColetaInscricao(this.store.draft(), this.catalogoDeFases.fasePorId()),

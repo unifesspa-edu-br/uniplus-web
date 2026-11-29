@@ -20,6 +20,7 @@ import { FileUploadComponent, type ArquivoEmEnvio } from '@uniplus/shared-ui/com
 import type { IniciarEnvioDoModeloDeDocumentoDto } from '@uniplus/shared-data/selecao';
 
 import type { ModeloDaExigencia } from '../../../processo-seletivo.models';
+import { valorExigido } from '../../../shared/valor-exigido';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { EnvioDoModelo } from './envio-do-modelo.service';
 
@@ -162,15 +163,24 @@ export class ModeloDaExigenciaComponent {
   private async enviar(arquivo: File): Promise<void> {
     if (this.operacaoEmCurso) return;
 
-    if (this.store.processoSeletivoId() === null) {
-      this.recusa.set(
-        'O cadastro do processo precisa estar concluído antes de enviar o modelo. Volte à identificação e avance.',
-      );
+    const impedimento = this.impedimentoDoEnvio(arquivo);
+    if (impedimento !== null) {
+      this.recusa.set(impedimento);
       return;
     }
 
     this.prepararEnvio(arquivo);
     await this.executar();
+  }
+
+  /** Por que o arquivo não pode ser enviado agora, ou `null` quando pode. */
+  private impedimentoDoEnvio(arquivo: File): string | null {
+    if (this.store.processoSeletivoId() === null) {
+      return 'O cadastro do processo precisa estar concluído antes de enviar o modelo. Volte à identificação e avance.';
+    }
+    return formatoDoArquivo(arquivo.name) === null
+      ? 'O modelo precisa ser um arquivo DOCX ou ODT.'
+      : null;
   }
 
   private prepararEnvio(arquivo: File): void {
@@ -266,7 +276,7 @@ export class ModeloDaExigenciaComponent {
   private iniciarEnvio(processoId: string, arquivo: File) {
     return this.envioDoModelo.iniciar(processoId, {
       nomeArquivo: arquivo.name,
-      formato: formatoDoArquivo(arquivo.name),
+      formato: valorExigido(formatoDoArquivo(arquivo.name), 'o formato do modelo'),
     });
   }
 

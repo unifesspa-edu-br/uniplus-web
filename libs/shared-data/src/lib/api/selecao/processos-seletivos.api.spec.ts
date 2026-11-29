@@ -58,10 +58,10 @@ const criarCommand: CriarProcessoSeletivoCommand = {
   tipoProcessoOrigemId: TIPO_ID,
   origemCandidatos: OrigemCandidatosCodigo.INSCRICAO_PROPRIA,
   unidadeAdministradoraOrigemId: '01960000-0000-7000-000000000517',
-  localidadeCodigoIbge: null,
-  localidadeNome: null,
-  localidadeUf: null,
-  identificadorLegivel: null,
+  localidadeCodigoIbge: '1504208',
+  localidadeNome: 'Marabá',
+  localidadeUf: 'PA',
+  identificadorLegivel: 'processo-seletivo-2027',
 };
 
 const URL_DO_IDENTIFICADOR = `${BASE}/api/selecao/processos-seletivos/${ID}/identificador-legivel`;

@@ -20,6 +20,7 @@ import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export const LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO = 50;
@@ -127,7 +128,7 @@ function controleDoNome(): FormControl<string> {
   return new FormControl('', {
     nonNullable: true,
     validators: [
-      Validators.required,
+      obrigatorioNaoEmBranco,
       Validators.minLength(NOME_TAMANHO_MINIMO),
       Validators.maxLength(NOME_TAMANHO_MAXIMO),
     ],
@@ -165,7 +166,7 @@ function controlesDaProtecao() {
     hipoteseLegal: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     finalidadeTratamento: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(FINALIDADE_TAMANHO_MAXIMO)],
+      validators: [obrigatorioNaoEmBranco, Validators.maxLength(FINALIDADE_TAMANHO_MAXIMO)],
     }),
   };
 }
@@ -207,9 +208,9 @@ export function controleDoCampoDoServidor(field: string): keyof TipoDocumentoFor
 export function comandoDeCriacao(form: FormGroup<TipoDocumentoForm>): CriarTipoDocumentoCommand {
   const valor = form.getRawValue();
   return {
-    codigo: valor.codigo || null,
-    nome: nullIfBlank(valor.nome),
-    categoria: nullIfBlank(valor.categoria),
+    codigo: valor.codigo,
+    nome: valor.nome.trim(),
+    categoria: valor.categoria.trim(),
     descricao: nullIfBlank(valor.descricao),
     formatosAceitos: serializarFormatosAceitos(valor),
     tamanhoMaximoMb: valor.tamanhoMaximoMb,

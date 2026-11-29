@@ -11,6 +11,7 @@ import {
   controleDeMarca,
   controleDeTexto,
   nullIfBlank,
+  obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
 
 export interface EtapaForm {
@@ -39,7 +40,7 @@ const CAMPOS: ReadonlySet<string> = new Set<keyof EtapaForm>([
 export function criarFormularioDeEtapa(): FormGroup<EtapaForm> {
   return new FormGroup<EtapaForm>({
     codigo: controleDeTexto(Validators.required, ...validadoresDoCodigo(80)),
-    nome: controleDeTexto(Validators.required, Validators.maxLength(200)),
+    nome: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
     admitePontuacao: controleDeMarca(true),
     admiteEliminacao: controleDeMarca(true),
     exigeCorrecaoIndependente: controleDeMarca(false),

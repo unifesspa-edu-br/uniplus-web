@@ -94,7 +94,7 @@ describe('formulário de calendário', () => {
 
     const comando = comandoDeCriacaoDoCalendario(form);
 
-    expect(comando.versaoDoCalendario).toBe('2026.1');
-    expect(comando.diasNaoUteis?.map((dia) => dia.data)).toEqual(['2026-09-07', '2026-10-01']);
+    expect(comando?.versaoDoCalendario).toBe('2026.1');
+    expect(comando?.diasNaoUteis.map((dia) => dia.data)).toEqual(['2026-09-07', '2026-10-01']);
   });
 });

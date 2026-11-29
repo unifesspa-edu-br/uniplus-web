@@ -62,7 +62,7 @@ export function valorDaArea(
   linha: PesoAreaEnemDto,
   codigo: string,
 ): PesoAreaEnemAreaDto | undefined {
-  return linha.areas.find((area) => area.codigo?.trim() === codigo);
+  return linha.areas.find((area) => area.codigo === codigo);
 }
 
 /** O corte da área como texto em pt-BR, ou `null` quando a área não tem corte (o zero é corte

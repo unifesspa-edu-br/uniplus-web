@@ -60,6 +60,8 @@ const ATO_PADRAO: Omit<AtoDoProcessoDto, 'id' | 'documentoPrincipal' | 'anexos'>
   atoCorrigidoId: null,
   motivoDaCorrecao: null,
   politicaDeDivulgacaoConfirmada: false,
+  cicloDoItem: null,
+  publicacaoSubstituidaId: null,
 };
 
 function documentoPrincipalDe(id: string): AtoDoProcessoDto['documentoPrincipal'] {
@@ -90,6 +92,8 @@ const ITEM_PADRAO: Omit<ProdutoPrevistoDto, 'id' | 'correcoes'> = {
     rotulo: 'Preliminar',
   },
   situacao: { codigo: SituacaoDoProdutoPrevistoCodigo.ABERTO, rotulo: 'Aberto' },
+  ciclo: 1,
+  publicacoesAnteriores: [],
   ato: null,
   podePublicar: true,
   impedimento: null,

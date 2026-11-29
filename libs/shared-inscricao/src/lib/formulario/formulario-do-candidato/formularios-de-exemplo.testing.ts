@@ -41,18 +41,20 @@ export const grupoDasRegras = (
   ...outros,
 });
 
-type OutrosDoCampo = Partial<Omit<CampoApresentado, 'apresentacao'>> &
-  Partial<Pick<ApresentacaoDoCampo, 'ajuda' | 'pedirConfirmacao'>>;
+/** O que o campo de exemplo aceita além do rótulo e do tipo; o formato vai só pelo código. */
+type OutrosDoCampo = Partial<Omit<CampoApresentado, 'apresentacao' | 'formato'>> &
+  Partial<Pick<ApresentacaoDoCampo, 'ajuda' | 'pedirConfirmacao'>> & { readonly formato?: string };
 
 export const campoApresentado = (
   fatoCodigo: string,
   rotulo: string,
   tipoDeCampo: string,
-  { ajuda, pedirConfirmacao = false, ...outros }: OutrosDoCampo = {},
+  { ajuda, pedirConfirmacao = false, formato, ...outros }: OutrosDoCampo = {},
 ): CampoApresentado => ({
   fatoCodigo,
   ordem: 0,
-  apresentacao: { rotulo, tipoDeCampo, ajuda, pedirConfirmacao },
+  apresentacao: { rotulo, tipoDeCampo: { codigo: tipoDeCampo }, ajuda, pedirConfirmacao },
+  ...(formato === undefined ? {} : { formato: { codigo: formato } }),
   ...outros,
 });
 
@@ -68,7 +70,7 @@ export const FORMULARIO_DE_ENDERECO_COM_ALDEIA: FormularioDoCandidato = {
       codigo: 'DADOS',
       codigoNasRegras: CODIGO_DA_SECAO_DE_DADOS,
       ordem: 0,
-      tipo: 'SECAO',
+      tipo: { codigo: 'SECAO' },
       apresentacao: apresentacaoDaPagina('Dados'),
     },
   ],
@@ -136,8 +138,8 @@ export const FORMULARIO_COM_TERMO_DE_VERACIDADE: FormularioDoCandidato = {
       codigo: 'REVISAO',
       codigoNasRegras: null,
       ordem: 0,
-      tipo: 'BLOCO',
-      bloco: 'REVISAO_E_ACEITE',
+      tipo: { codigo: 'BLOCO' },
+      bloco: { codigo: 'REVISAO_E_ACEITE' },
       apresentacao: apresentacaoDaPagina('Revisão e aceite'),
     },
   ],
@@ -161,14 +163,14 @@ export const FORMULARIO_DE_DUAS_SECOES: FormularioDoCandidato = {
       codigo: 'CONTATO',
       codigoNasRegras: 'Inscricao:CONTATO',
       ordem: 0,
-      tipo: 'SECAO',
+      tipo: { codigo: 'SECAO' },
       apresentacao: apresentacaoDaPagina('Contato'),
     },
     {
       codigo: 'NOME',
       codigoNasRegras: 'Inscricao:NOME',
       ordem: 1,
-      tipo: 'SECAO',
+      tipo: { codigo: 'SECAO' },
       apresentacao: apresentacaoDaPagina('Nome'),
     },
   ],

@@ -5,6 +5,8 @@ import {
 } from '../../processo-seletivo.models';
 import { MENSAGEM_DA_INSTANCIA_SUPERIOR_EM_ABERTO } from '../../shared/configuracao-do-recurso/parametros-do-recurso';
 
+import { faltasDosParametros } from '../../shared/configuracao-do-recurso/faltas-dos-parametros';
+
 import type { CampoDaFase, ProblemaDaFase } from './configuracao-da-fase';
 
 /** Os produtos preliminares da fase — os únicos que podem ancorar o prazo. */
@@ -31,6 +33,10 @@ export function problemasDoRecurso(fase: FaseDoCronograma): readonly ProblemaDaF
 
   return [
     ...problemasDaRegraDeContagem(regra),
+    ...faltasDosParametros(regra).map(({ campo, mensagem }) => ({
+      campo: `recurso.${campo}` as const,
+      mensagem,
+    })),
     ...problemasDaAncoraDeclarada(fase),
     ...problemasDaInstanciaSuperior(regra),
   ];

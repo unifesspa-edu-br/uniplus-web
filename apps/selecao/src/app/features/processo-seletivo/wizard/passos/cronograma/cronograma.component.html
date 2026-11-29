@@ -4,6 +4,18 @@
     até a fase ser corrigida.
   </p>
 }
+@if (conferencia.documentosSemFase(); as nomes) {
+  @if (nomes.length > 0) {
+    <ul class="u-list" aria-label="Documentos exigidos sem fase">
+      @for (nome of nomes; track nome) {
+        <li>
+          {{ nome }}:
+          <span class="field__erro" role="alert">{{ mensagemDoDocumentoSemFase }}</span>
+        </li>
+      }
+    </ul>
+  }
+}
 @if (store.documentosExigidosAguardandoFormulario()) {
   <p class="alert alert--info" role="status">
     Os documentos exigidos ainda não foram gravados: uma das fases não tem formulário. Eles serão
