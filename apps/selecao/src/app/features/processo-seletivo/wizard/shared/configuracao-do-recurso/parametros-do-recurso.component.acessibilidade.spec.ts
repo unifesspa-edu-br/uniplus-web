@@ -7,6 +7,7 @@ import {
   montarParametrosDoRecurso,
   PARAMETROS_COM_INSTANCIA_SUPERIOR,
   PARAMETROS_SEM_INSTANCIA_SUPERIOR,
+  PREFIXO_DOS_PARAMETROS,
   umaLeituraDoRecurso,
 } from './parametros-do-recurso.testing';
 import { umaRecusa } from './prazo-do-recurso.testing';
@@ -14,54 +15,95 @@ import { umaRecusa } from './prazo-do-recurso.testing';
 const violacoes = async (raiz: HTMLElement) =>
   (await axe.run(raiz, { rules: { region: { enabled: false } } })).violations;
 
+type EntradasDoCenario = Parameters<typeof montarParametrosDoRecurso>[0];
+
+/** As violações que o axe acha nos parâmetros montados com as entradas e as opções dadas. */
+async function violacoesDosParametros(
+  entradas: EntradasDoCenario = {},
+  opcoes: Parameters<typeof montarParametrosDoRecurso>[1] = 'prontas',
+) {
+  const { raiz } = montarParametrosDoRecurso(entradas, opcoes);
+  document.body.append(raiz);
+  const achadas = await violacoes(raiz);
+  raiz.remove();
+  return achadas;
+}
+
+/** Um recurso com recusas ativas e a conferir em cada um dos parâmetros. */
+const COM_RECUSAS: EntradasDoCenario = {
+  parametros: PARAMETROS_COM_INSTANCIA_SUPERIOR,
+  leitura: LEITURA_EM_BRANCO,
+  recusas: [
+    umaRecusa('prazoValor'),
+    umaRecusa('efeitoSuspensivo'),
+    umaRecusa('quemPodeRecorrer'),
+    umaRecusa('guardaDaVaga', true),
+    umaRecusa('admiteInstanciaSuperior'),
+    umaRecusa('prazoSegundaInstanciaUnidade'),
+  ],
+};
+
 describe('ParametrosDoRecursoComponent: acessibilidade', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
-  it.each([
-    ['sem instância superior', { parametros: PARAMETROS_SEM_INSTANCIA_SUPERIOR }],
-    [
-      'com instância superior e prazo da 2ª instância',
-      { parametros: PARAMETROS_COM_INSTANCIA_SUPERIOR },
-    ],
-    [
-      'com a instância superior em aberto',
-      { parametros: { ...PARAMETROS_SEM_INSTANCIA_SUPERIOR, admiteInstanciaSuperior: null } },
-    ],
-    [
-      'com o prazo da 2ª instância lido sem instância superior',
-      {
-        parametros: { ...PARAMETROS_COM_INSTANCIA_SUPERIOR, admiteInstanciaSuperior: false },
-        leitura: umaLeituraDoRecurso({ prazoDaSegundaInstanciaSemInstanciaSuperior: true }),
-      },
-    ],
-    [
-      'com valor fora do vocabulário',
-      {
-        parametros: { ...PARAMETROS_SEM_INSTANCIA_SUPERIOR, efeitoSuspensivo: 'antigo' },
-        leitura: umaLeituraDoRecurso({ rotulos: { efeitoSuspensivo: 'Efeito antigo' } }),
-      },
-    ],
-    [
-      'com recusas ativas e a conferir',
-      {
-        parametros: PARAMETROS_COM_INSTANCIA_SUPERIOR,
-        leitura: LEITURA_EM_BRANCO,
-        recusas: [
-          umaRecusa('prazoValor'),
-          umaRecusa('efeitoSuspensivo'),
-          umaRecusa('guardaDaVaga', true),
-          umaRecusa('admiteInstanciaSuperior'),
-          umaRecusa('prazoSegundaInstanciaUnidade'),
-        ],
-      },
-    ],
-    ['desabilitado', { desabilitado: true }],
-  ])('não tem violações %s', async (_nome, entradas) => {
-    const { raiz } = montarParametrosDoRecurso(entradas);
-    document.body.append(raiz);
+  it('não tem violações sem instância superior', async () => {
+    expect(await violacoesDosParametros({ parametros: PARAMETROS_SEM_INSTANCIA_SUPERIOR })).toEqual(
+      [],
+    );
+  });
 
-    expect(await violacoes(raiz)).toEqual([]);
-    raiz.remove();
+  it('não tem violações com instância superior e prazo da 2ª instância', async () => {
+    expect(await violacoesDosParametros({ parametros: PARAMETROS_COM_INSTANCIA_SUPERIOR })).toEqual(
+      [],
+    );
+  });
+
+  it('não tem violações com a instância superior em aberto', async () => {
+    const parametros = { ...PARAMETROS_SEM_INSTANCIA_SUPERIOR, admiteInstanciaSuperior: null };
+
+    expect(await violacoesDosParametros({ parametros })).toEqual([]);
+  });
+
+  it('não tem violações com o prazo da 2ª instância lido sem instância superior', async () => {
+    const parametros = { ...PARAMETROS_COM_INSTANCIA_SUPERIOR, admiteInstanciaSuperior: false };
+    const leitura = umaLeituraDoRecurso({ prazoDaSegundaInstanciaSemInstanciaSuperior: true });
+
+    expect(await violacoesDosParametros({ parametros, leitura })).toEqual([]);
+  });
+
+  it('não tem violações com valor fora do vocabulário', async () => {
+    const parametros = { ...PARAMETROS_SEM_INSTANCIA_SUPERIOR, efeitoSuspensivo: 'antigo' };
+    const leitura = umaLeituraDoRecurso({ rotulos: { efeitoSuspensivo: 'Efeito antigo' } });
+
+    expect(await violacoesDosParametros({ parametros, leitura })).toEqual([]);
+  });
+
+  it('não tem violações com recusas ativas e a conferir', async () => {
+    expect(await violacoesDosParametros(COM_RECUSAS)).toEqual([]);
+  });
+
+  it('não tem violações desabilitado', async () => {
+    expect(await violacoesDosParametros({ desabilitado: true })).toEqual([]);
+  });
+
+  it('agrupa quem pode recorrer num fieldset com a legenda própria', () => {
+    const { raiz } = montarParametrosDoRecurso();
+
+    const grupo = raiz.querySelector(`#${PREFIXO_DOS_PARAMETROS}-quem-pode-recorrer-grupo`);
+    expect(grupo?.tagName).toBe('FIELDSET');
+    expect(grupo?.querySelector('legend')?.textContent?.trim()).toBe(
+      'Quem pode recorrer (obrigatório)',
+    );
+  });
+
+  it('liga a recusa de quem pode recorrer ao grupo pela descrição', () => {
+    const { raiz } = montarParametrosDoRecurso({ recusas: [umaRecusa('quemPodeRecorrer')] });
+
+    const base = `${PREFIXO_DOS_PARAMETROS}-quem-pode-recorrer`;
+    const grupo = raiz.querySelector(`#${base}-grupo`);
+    expect(grupo?.getAttribute('aria-describedby')).toBe(
+      `${base}-recusa-uniplus.selecao.recurso.prazo_nao_positivo`,
+    );
   });
 
   it.each(['pendentes', 'falham', 'vazias'] as const)(

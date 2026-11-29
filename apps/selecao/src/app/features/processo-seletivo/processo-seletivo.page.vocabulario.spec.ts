@@ -44,7 +44,6 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
       unidadeResponsavelId: null,
       produtos: [],
       noMesmoMomentoDaAnterior: false,
-      emiteParecerIndividual: false,
       regraRecurso: null,
       regraDeHomologacao: null,
       tiposDeDecisao: [],

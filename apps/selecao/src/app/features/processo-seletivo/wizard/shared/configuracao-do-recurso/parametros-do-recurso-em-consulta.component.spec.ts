@@ -23,6 +23,7 @@ describe('ParametrosDoRecursoEmConsultaComponent', () => {
   const rotulos = {
     prazoUnidade: 'Dias úteis',
     efeitoSuspensivo: 'Sem efeito suspensivo',
+    quemPodeRecorrer: 'Cada candidato, contra o próprio resultado',
     guardaDaVaga: 'Guarda a vaga até o resultado definitivo',
   };
 
@@ -37,6 +38,16 @@ describe('ParametrosDoRecursoEmConsultaComponent', () => {
     expect(conteudo).toContain('Sem efeito suspensivo');
     expect(conteudo).toContain('Guarda da vaga em disputa');
     expect(conteudo).toContain('Guarda a vaga até o resultado definitivo');
+  });
+
+  it('mostra quem pode recorrer com o nome que a leitura devolveu', () => {
+    const raiz = montar(PARAMETROS_SEM_INSTANCIA_SUPERIOR, umaLeituraDoRecurso({ rotulos }));
+
+    const valores = Array.from(raiz.querySelectorAll('ui-valor-em-consulta'));
+    const campo = valores.find((valor) => valor.textContent?.includes('Quem pode recorrer'));
+    expect(campo?.textContent?.replace('Quem pode recorrer', '').trim()).toBe(
+      'Cada candidato, contra o próprio resultado',
+    );
   });
 
   it('não mostra o prazo da 2ª instância quando não há prazo gravado', () => {

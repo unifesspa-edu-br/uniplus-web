@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 import {
@@ -28,6 +28,30 @@ function prazo(recursos: Locator, legenda: string, posicao = 0) {
     valor: grupo.getByLabel('Valor', { exact: true }),
     unidade: grupo.getByLabel('Unidade', { exact: true }),
   };
+}
+
+/** As escolhas do recurso, cada uma pela legenda do grupo e pelo nome da opção. */
+const ESCOLHAS_DO_RECURSO = [
+  ['Efeito suspensivo na 1ª instância', 'Sem efeito suspensivo'],
+  ['Quem pode recorrer', 'Todos os que participaram do ato'],
+  ['Guarda da vaga em disputa', 'Guarda a vaga até o resultado definitivo'],
+] as const;
+
+/** Acrescenta uma etapa com um recurso novo e devolve o bloco dos recursos dela. */
+async function acrescentarRecurso(page: Page): Promise<Locator> {
+  await acrescentarEtapa(page);
+  await abrirBloco(page, 'Recursos que esta etapa admite');
+  const recursos = blocoDaEtapa(page, 'Recursos que esta etapa admite');
+  await recursos.getByRole('button', { name: 'Acrescentar recurso' }).click();
+  return recursos;
+}
+
+/** Marca que o recurso admite instância superior e preenche o prazo da 2ª: 48 horas. */
+async function declararASegundaInstancia(recursos: Locator): Promise<void> {
+  await escolher(recursos, 'Admite instância superior?', 'Sim');
+  const segunda = prazo(recursos, 'Prazo para recorrer em 2ª instância');
+  await segunda.valor.fill('48');
+  await segunda.unidade.selectOption('HORAS');
 }
 
 /**
@@ -106,35 +130,30 @@ test.describe('Etapa da fase — o que ela publica e que recurso admite', () => 
    * numa data do cronograma para o que estivesse gravado desaparecer. O prazo da 2ª instância só
    * existe quando o recurso admite instância superior.
    */
-  test('o recurso da etapa declara efeito suspensivo, guarda da vaga e prazo da 2ª instância', async ({
+  test('as escolhas do recurso continuam marcadas depois de declarar a instância superior', async ({
     page,
   }) => {
-    await acrescentarEtapa(page);
+    const recursos = await acrescentarRecurso(page);
+    for (const [legenda, opcao] of ESCOLHAS_DO_RECURSO) await escolher(recursos, legenda, opcao);
 
-    await abrirBloco(page, 'Recursos que esta etapa admite');
-    const recursos = blocoDaEtapa(page, 'Recursos que esta etapa admite');
-    await recursos.getByRole('button', { name: 'Acrescentar recurso' }).click();
+    await declararASegundaInstancia(recursos);
 
-    await escolher(recursos, 'Efeito suspensivo na 1ª instância', 'Sem efeito suspensivo');
-    await escolher(
-      recursos,
-      'Guarda da vaga em disputa',
-      'Guarda a vaga até o resultado definitivo',
-    );
-    await expect(prazo(recursos, 'Prazo para recorrer em 2ª instância').valor).toHaveCount(0);
+    for (const [, opcao] of ESCOLHAS_DO_RECURSO) {
+      await expect(recursos.getByRole('radio', { name: opcao })).toBeChecked();
+    }
+  });
 
-    await escolher(recursos, 'Admite instância superior?', 'Sim');
-    await prazo(recursos, 'Prazo para recorrer em 2ª instância').valor.fill('48');
-    await prazo(recursos, 'Prazo para recorrer em 2ª instância').unidade.selectOption('HORAS');
+  test('o prazo da 2ª instância só aparece quando o recurso admite instância superior', async ({
+    page,
+  }) => {
+    const recursos = await acrescentarRecurso(page);
+    const segunda = prazo(recursos, 'Prazo para recorrer em 2ª instância');
+    await expect(segunda.valor).toHaveCount(0);
 
-    await expect(recursos.getByRole('radio', { name: 'Sem efeito suspensivo' })).toBeChecked();
-    await expect(
-      recursos.getByRole('radio', { name: 'Guarda a vaga até o resultado definitivo' }),
-    ).toBeChecked();
-    await expect(prazo(recursos, 'Prazo para recorrer em 2ª instância').valor).toHaveValue('48');
-    await expect(prazo(recursos, 'Prazo para recorrer em 2ª instância').unidade).toHaveValue(
-      'HORAS',
-    );
+    await declararASegundaInstancia(recursos);
+
+    await expect(segunda.valor).toHaveValue('48');
+    await expect(segunda.unidade).toHaveValue('HORAS');
   });
 
   /** Com instância superior a vaga fica sempre guardada: "não guarda" deixa de ser oferecida. */

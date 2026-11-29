@@ -25,8 +25,8 @@ import { bancaDaEtapaDe, bancaRequeridaDe } from './hidratacao-das-bancas';
 /**
  * Projeta o cronograma, as etapas pontuadas e a convenção de contagem.
  *
- * Guarda os identificadores **de origem**, que é o que a gravação recebe: a fase pelo id da fase
- * canônica, a banca pelo id do tipo de banca. O `id` do detalhe identifica o snapshot, não a entidade
+ * Guarda os identificadores **de origem**, que é o que a gravação recebe: a fase pelo id do tipo de
+ * fase, a banca pelo id do tipo de banca. O `id` do detalhe identifica o snapshot, não a entidade
  * do catálogo, e reenviá-lo produziria referência que o servidor não resolve. A etapa é a exceção:
  * seu `id` é reenviado, porque desempate e eliminação o referenciam.
  *
@@ -121,13 +121,9 @@ function agendaDaFaseDe(
 /** O que a fase publica, o recurso que admite, os tipos de decisão e a regra de homologação que declara. */
 function publicacoesDaFaseDe(
   publicacoes: FaseDoDto['publicacoes'],
-): Pick<
-  FaseDoCronograma,
-  'produtos' | 'emiteParecerIndividual' | 'regraRecurso' | 'tiposDeDecisao' | 'regraDeHomologacao'
-> {
+): Pick<FaseDoCronograma, 'produtos' | 'regraRecurso' | 'tiposDeDecisao' | 'regraDeHomologacao'> {
   return {
     produtos: produtosDe(publicacoes.produtos),
-    emiteParecerIndividual: publicacoes.emiteParecerIndividual,
     regraRecurso: recursoDe(publicacoes.regraRecurso, publicacoes.produtos),
     tiposDeDecisao: publicacoes.tiposDeDecisao.map((tipo) => tipo.codigo),
     regraDeHomologacao: regraDoDto(publicacoes.regraDeHomologacao),
@@ -138,9 +134,9 @@ function publicacoesDaFaseDe(
  * A presença da regra é o que faz a fase admitir recurso. O hash da referência não volta ao
  * rascunho: o servidor o recompõe do catálogo, e guardá-lo criaria uma cópia que envelhece sozinha.
  *
- * A âncora chega como identidade da publicação e é gravada como código do tipo de ato; a ponte são
+ * A publicação de que o prazo corre chega como identidade dela e é gravada como código do tipo de ato; a ponte são
  * os produtos da própria fase, que trazem `id` e `atoCodigo` juntos, sem perda porque o ato entra
- * uma vez só em cada fase. Sem o cruzamento, uma mudança de data reenviaria a âncora em branco, e o
+ * uma vez só em cada fase. Sem o cruzamento, uma mudança de data reenviaria essa publicação em branco, e o
  * prazo de recurso passaria a contar de outra publicação em silêncio.
  */
 function recursoDe(
@@ -149,11 +145,11 @@ function recursoDe(
 ): RecursoDaFase | null {
   if (regra === null || regra === undefined) return null;
 
-  const ancora = produtos.find((produto) => produto.id === regra.produtoAncoraId);
+  const publicacaoDoPrazo = produtos.find((produto) => produto.id === regra.produtoAncoraId);
   return {
     regraCodigo: regra.regra.codigo,
     regraVersao: regra.regra.versao,
-    atoAncoraCodigo: ancora?.atoCodigo ?? '',
+    atoAncoraCodigo: publicacaoDoPrazo?.atoCodigo ?? '',
     ...parametrosELeituraDe(regra.parametros),
     procedimentos: procedimentosDe(regra.procedimentos),
   };
@@ -192,6 +188,7 @@ function parametrosDe(parametros: ParametrosDoDto): ParametrosDoRecurso {
     prazoUnidade: parametros.prazoUnidade.codigo,
     admiteInstanciaSuperior: parametros.admiteInstanciaSuperior,
     efeitoSuspensivo: parametros.efeitoSuspensivo.codigo,
+    quemPodeRecorrer: parametros.quemPodeRecorrer.codigo,
     guardaDaVaga: parametros.guardaDaVaga.codigo,
     prazoSegundaInstanciaValor: comoTexto(parametros.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: parametros.prazoSegundaInstanciaUnidade?.codigo ?? '',
@@ -206,6 +203,7 @@ function leituraDe(parametros: ParametrosDoDto): LeituraDoRecurso {
       prazoUnidade: parametros.prazoUnidade.rotulo,
       prazoSegundaInstanciaUnidade: segunda?.rotulo,
       efeitoSuspensivo: parametros.efeitoSuspensivo.rotulo,
+      quemPodeRecorrer: parametros.quemPodeRecorrer.rotulo,
       guardaDaVaga: parametros.guardaDaVaga.rotulo,
     },
     prazoDaSegundaInstanciaSemInstanciaSuperior:
@@ -298,15 +296,7 @@ function nivelDeAtendimentoDe(
 
 type AgendaDaEtapa = Pick<
   EtapaPontuada,
-  | 'ordem'
-  | 'faseCodigo'
-  | 'produtos'
-  | 'inicio'
-  | 'fim'
-  | 'emiteParecerIndividual'
-  | 'bancas'
-  | 'recursos'
-  | 'tiposDeDecisao'
+  'ordem' | 'faseCodigo' | 'produtos' | 'inicio' | 'fim' | 'bancas' | 'recursos' | 'tiposDeDecisao'
 >;
 
 /** Onde a etapa acontece: a posição, a fase e o período, mais as bancas, os recursos e as decisões. */
@@ -324,10 +314,9 @@ function agendaDaEtapaDe(etapa: EtapaDoDto): AgendaDaEtapa {
 
 function publicacoesDaEtapaDe(
   publicacoes: EtapaDoDto['publicacoes'],
-): Pick<EtapaPontuada, 'produtos' | 'emiteParecerIndividual' | 'recursos' | 'tiposDeDecisao'> {
+): Pick<EtapaPontuada, 'produtos' | 'recursos' | 'tiposDeDecisao'> {
   return {
     produtos: produtosDe(publicacoes.produtos),
-    emiteParecerIndividual: publicacoes.emiteParecerIndividual,
     recursos: publicacoes.recursos.map(recursoDaEtapaDe),
     tiposDeDecisao: publicacoes.tiposDeDecisao.map((tipo) => tipo.codigo),
   };

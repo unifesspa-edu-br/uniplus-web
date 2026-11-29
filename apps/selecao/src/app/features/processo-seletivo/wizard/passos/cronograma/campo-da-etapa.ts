@@ -108,7 +108,6 @@ const CAMPOS_NO_TOPO_DA_ETAPA: ReadonlySet<string> = new Set(
     'produtos',
     'inicio',
     'fim',
-    'emiteParecerIndividual',
     'tiposDeDecisao',
     'recursos',
   ].map((campo) => campo.toLowerCase()),

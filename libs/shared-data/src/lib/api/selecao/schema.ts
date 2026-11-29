@@ -1548,6 +1548,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/quem-pode-recorrer": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarQuemPodeRecorrer"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/guardas-da-vaga": {
         readonly parameters: {
             readonly query?: never;
@@ -3591,6 +3607,17 @@ export interface components {
              */
             readonly efeitoSuspensivoRotulo?: string;
             /**
+             * Quem pode recorrer
+             * @description Quem pode apresentar o recurso, escolhido pelo edital entre três opções: todos os que participaram do ato (TODOS_OS_PARTICIPANTES_DO_ATO), cada candidato contra o próprio resultado (CADA_UM_CONTRA_O_PROPRIO_RESULTADO) ou só quem teve resultado desfavorável (SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL). A declaração é obrigatória para o cadastro e não tem valor padrão.
+             * @enum {unknown}
+             */
+            readonly quemPodeRecorrer?: DocumentoDaConfiguracaoComunsPropriedadesDoRecursoQuemPodeRecorrer;
+            /**
+             * Rótulo de quem pode recorrer
+             * @description Rótulo da opção de quem pode recorrer. Campo só de leitura: ignorado na importação; a referência é o código.
+             */
+            readonly quemPodeRecorrerRotulo?: string;
+            /**
              * Guarda da vaga
              * @description Se a vaga em disputa fica guardada enquanto o recurso corre: até o resultado definitivo (ATE_O_RESULTADO_DEFINITIVO) ou não guarda (NAO_GUARDA). Quando ausente, vale guardar até o resultado definitivo. Com instância superior, a vaga fica guardada até o resultado definitivo.
              * @enum {unknown}
@@ -3760,7 +3787,7 @@ export interface components {
         };
         /**
          * Cronograma
-         * @description As fases do processo, cada uma com a sua janela de datas, unidade responsável, atos que publica, bancas e regra de recurso.
+         * @description As fases do processo, cada uma com o seu período, unidade responsável, atos que publica, bancas e regra de recurso.
          */
         readonly DocumentoDaConfiguracaoCronograma: {
             /**
@@ -3831,11 +3858,6 @@ export interface components {
              * @description Tipos de ato publicados pela fase, como o resultado preliminar. O par tipo de ato e papel não se repete na fase. A fase que publica o resultado preliminar de um tipo de ato publica nela mesma o definitivo do mesmo tipo.
              */
             readonly publicacoesPrevistas?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsPublicacaoPrevista"][];
-            /**
-             * Emite parecer individual
-             * @description Se a fase emite parecer individual ao candidato, quando ela publica resultado.
-             */
-            readonly emiteParecerIndividual?: boolean;
             /**
              * Bancas requeridas
              * @description Bancas que a fase exige. Cada uma tem uma chave local, porque o mesmo tipo de banca pode aparecer mais de uma vez com candidatos atendidos diferentes.
@@ -4245,19 +4267,14 @@ export interface components {
             readonly faseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Início da etapa
-             * @description Instante em que a etapa começa, em UTC. Ausente quando ela segue a janela da fase.
+             * @description Instante em que a etapa começa, em UTC. Ausente quando ela segue o período da fase.
              */
             readonly inicio?: components["schemas"]["DocumentoDaConfiguracaoComunsInstante"];
             /**
              * Fim da etapa
-             * @description Instante em que a etapa termina, em UTC. Ausente quando ela segue a janela da fase.
+             * @description Instante em que a etapa termina, em UTC. Ausente quando ela segue o período da fase.
              */
             readonly fim?: components["schemas"]["DocumentoDaConfiguracaoComunsInstante"];
-            /**
-             * Emite parecer individual
-             * @description Se a etapa emite parecer individual ao candidato, quando ela publica resultado.
-             */
-            readonly emiteParecerIndividual?: boolean;
             /**
              * Atos que a etapa publica
              * @description Tipos de ato publicados pela etapa. O par tipo de ato e papel não se repete na etapa.
@@ -5780,7 +5797,6 @@ export interface components {
             readonly inicio: null | string;
             /** Format: date-time */
             readonly fim: null | string;
-            readonly emiteParecerIndividual: boolean;
         };
         readonly EtapaComProdutosPrevistosDto: {
             /** Format: uuid */
@@ -5826,8 +5842,6 @@ export interface components {
             readonly inicio?: null | string;
             /** Format: date-time */
             readonly fim?: null | string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly emiteParecerIndividual: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly bancas: readonly components["schemas"]["BancaDaEtapaInput"][];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -5928,8 +5942,6 @@ export interface components {
             readonly faseCanonicaId: string;
             /** @description Tudo o que a fase publica, com o papel de cada publicação. */
             readonly produtos: readonly components["schemas"]["ProdutoDaFaseInput"][];
-            /** @description Se a fase promete parecer individual por candidato. É só a promessa: o parecer é produzido na execução da fase. Obrigatório; ausente ou nulo é recusado (422). */
-            readonly emiteParecerIndividual: boolean;
             /** @description As bancas que a fase exige. */
             readonly bancasRequeridas: readonly components["schemas"]["BancaRequeridaInput"][];
             /** Format: date-time */
@@ -7193,6 +7205,7 @@ export interface components {
             readonly prazoSegundaInstanciaValor: null | number;
             readonly prazoSegundaInstanciaUnidade: null | components["schemas"]["UnidadePrazo"];
             readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivo"];
+            readonly quemPodeRecorrer: components["schemas"]["QuemPodeRecorrer"];
             readonly guardaDaVaga: components["schemas"]["GuardaDaVaga"];
         };
         readonly ParteDescartadaDto: {
@@ -7504,14 +7517,12 @@ export interface components {
         };
         readonly PublicacoesDaEtapaDto: {
             readonly produtos: readonly components["schemas"]["ProdutoDaEtapaDto"][];
-            readonly emiteParecerIndividual: boolean;
             readonly recursos: readonly components["schemas"]["RecursoDaEtapaDto"][];
             readonly tiposDeDecisao: readonly components["schemas"]["TipoMotivoDeDecisao"][];
         };
         readonly PublicacoesDaFaseDto: {
             readonly produtos: readonly components["schemas"]["ProdutoDaFaseDto"][];
             readonly produzResultado: boolean;
-            readonly emiteParecerIndividual: boolean;
             readonly regraRecurso: null | components["schemas"]["RegraRecursoFaseDto"];
             readonly tiposDeDecisao: readonly components["schemas"]["TipoMotivoDeDecisao"][];
             readonly regraDeHomologacao: null | components["schemas"]["RegraDeHomologacaoDto"];
@@ -7589,6 +7600,22 @@ export interface components {
              */
             readonly quantidade: number;
         };
+        readonly QuemPodeRecorrer: {
+            readonly codigo: components["schemas"]["QuemPodeRecorrerCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `TODOS_OS_PARTICIPANTES_DO_ATO`: Todos os que participaram do ato — Qualquer pessoa que participou do ato recorrido pode recorrer, como no gabarito preliminar.
+         *     - `CADA_UM_CONTRA_O_PROPRIO_RESULTADO`: Cada candidato, contra o próprio resultado — Cada candidato só pode recorrer do resultado que lhe diz respeito, como nas notas e na classificação.
+         *     - `SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL`: Só quem teve resultado desfavorável — Só pode recorrer quem teve resultado desfavorável no ato, como na análise de banca e na homologação das inscrições.
+         * @enum {string}
+         */
+        readonly QuemPodeRecorrerCodigo: QuemPodeRecorrerCodigo;
+        readonly QuemPodeRecorrerComDescricao: {
+            readonly codigo: components["schemas"]["QuemPodeRecorrerCodigo"];
+            readonly rotulo: string;
+            readonly descricao: string;
+        };
         readonly RascunhoCriadoResponse: {
             /** Format: uuid */
             readonly id: string;
@@ -7642,6 +7669,8 @@ export interface components {
             readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivoCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly atoAncoraCodigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly quemPodeRecorrer: components["schemas"]["QuemPodeRecorrerCodigo"];
             /** Format: double */
             readonly prazoSegundaInstanciaValor?: null | number;
             readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
@@ -7871,6 +7900,8 @@ export interface components {
             readonly admiteInstanciaSuperior: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly efeitoSuspensivo: components["schemas"]["EfeitoSuspensivoCodigo"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly quemPodeRecorrer: components["schemas"]["QuemPodeRecorrerCodigo"];
             /** Format: double */
             readonly prazoSegundaInstanciaValor?: null | number;
             readonly prazoSegundaInstanciaUnidade?: null | components["schemas"]["UnidadePrazoCodigo"];
@@ -17534,6 +17565,35 @@ export interface operations {
             };
         };
     };
+    readonly ListarQuemPodeRecorrer: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.quem-pode-recorrer.v1+json": readonly components["schemas"]["QuemPodeRecorrerComDescricao"][];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarGuardasDaVaga: {
         readonly parameters: {
             readonly query?: never;
@@ -18180,6 +18240,11 @@ export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoEfeitoSuspensivo {
     SEM_EFEITO_SUSPENSIVO = "SEM_EFEITO_SUSPENSIVO",
     UNIDADE_DECIDE_EM_CADA_RECURSO = "UNIDADE_DECIDE_EM_CADA_RECURSO"
 }
+export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoQuemPodeRecorrer {
+    TODOS_OS_PARTICIPANTES_DO_ATO = "TODOS_OS_PARTICIPANTES_DO_ATO",
+    CADA_UM_CONTRA_O_PROPRIO_RESULTADO = "CADA_UM_CONTRA_O_PROPRIO_RESULTADO",
+    SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL = "SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL"
+}
 export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoGuardaDaVaga {
     ATE_O_RESULTADO_DEFINITIVO = "ATE_O_RESULTADO_DEFINITIVO",
     NAO_GUARDA = "NAO_GUARDA"
@@ -18500,6 +18565,11 @@ export enum PredicadoObrigatoriedadeEtapaObrigatoria$tipo {
 }
 export enum PredicadoObrigatoriedadeModalidadesMinimas$tipo {
     modalidadesMinimas = "modalidadesMinimas"
+}
+export enum QuemPodeRecorrerCodigo {
+    TODOS_OS_PARTICIPANTES_DO_ATO = "TODOS_OS_PARTICIPANTES_DO_ATO",
+    CADA_UM_CONTRA_O_PROPRIO_RESULTADO = "CADA_UM_CONTRA_O_PROPRIO_RESULTADO",
+    SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL = "SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL"
 }
 export enum ReferenciaTipoCodigo {
     FIM_INSCRICAO = "FIM_INSCRICAO",

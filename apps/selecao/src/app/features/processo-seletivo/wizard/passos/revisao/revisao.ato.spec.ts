@@ -165,7 +165,6 @@ describe('RevisaoPassoComponent — ato e período', () => {
         unidadeResponsavelId: null,
         produtos: [],
         noMesmoMomentoDaAnterior: false,
-        emiteParecerIndividual: false,
         bancasRequeridas: [],
         regraRecurso: null,
         regraDeHomologacao: null,

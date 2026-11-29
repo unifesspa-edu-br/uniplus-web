@@ -5,6 +5,7 @@ import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
   AjudantesDeRecusasDasFases,
+  REGRA_DO_RECURSO,
   type ErroDaFase,
 } from './cronograma-recusas-das-fases.testing';
 
@@ -19,6 +20,25 @@ const ID_PRAZO = `${PARAMETROS}-prazo-interposicao-valor`;
 const ID_UNIDADE = `${PARAMETROS}-prazo-interposicao-unidade`;
 const RECUSAS_DO_PRAZO = `${PARAMETROS}-prazo-interposicao-recusas-valor`;
 const RECUSAS_DA_UNIDADE = `${PARAMETROS}-prazo-interposicao-recusas-unidade`;
+const CODIGO = 'uniplus.selecao.regra_recurso_fase.recusa_de_teste';
+const ID_RECUSA = `${PARAMETROS}-quem-pode-recorrer-recusa-${CODIGO}`;
+
+function descricaoDoGrupo(grupo: Element | null) {
+  const mensagem = grupo?.querySelector('ui-recusa-do-campo');
+  return {
+    invalido: grupo?.getAttribute('aria-invalid'),
+    descricao: grupo?.getAttribute('aria-describedby'),
+    texto: mensagem?.querySelector('span')?.textContent,
+    link: mensagem?.querySelector('a')?.getAttribute('href'),
+  };
+}
+
+const RECUSA_ESPERADA = {
+  invalido: 'true',
+  descricao: ID_RECUSA,
+  texto: 'Escolha quem pode recorrer.',
+  link: `https://erros.exemplo.unifesspa.edu.br/erros/${CODIGO}`,
+};
 
 describe('CronogramaPassoComponent: descrição de cada controle da regra de recurso recusado', () => {
   let nativo: ContextoDoCronograma['nativo'];
@@ -95,6 +115,15 @@ describe('CronogramaPassoComponent: descrição de cada controle da regra de rec
 
   const invalido = (id: string) => nativo.querySelector(`#${id}`)?.getAttribute('aria-invalid');
 
+  it('mostra a recusa da API junto de quem pode recorrer vazio', async () => {
+    comFases(ID_AVALIACAO);
+    comUmaEtapa();
+    declararRegraDeRecurso({ ...REGRA_DO_RECURSO, quemPodeRecorrer: '' });
+    await recusarFases([recusa('.quemPodeRecorrer', 'Escolha quem pode recorrer.')]);
+    const grupo = nativo.querySelector(`#${PARAMETROS}-quem-pode-recorrer-grupo`);
+    expect(descricaoDoGrupo(grupo)).toEqual(RECUSA_ESPERADA);
+  });
+
   it('marca e descreve só a unidade do prazo quando só a unidade é recusada', async () => {
     await recusarNaRegra(recusa('.prazoUnidade', 'Unidade recusada.'));
 
@@ -114,14 +143,16 @@ describe('CronogramaPassoComponent: descrição de cada controle da regra de rec
 
   it.each([
     ['efeitoSuspensivo', 'efeito'],
+    ['quemPodeRecorrer', 'quem-pode-recorrer'],
     ['guardaDaVaga', 'guarda'],
   ])('marca o grupo de opções quando a recusa é de %s', async (campo, grupo) => {
     await recusarNaRegra(recusa(`.${campo}`, 'Opção recusada.'));
 
     expect(invalido(`${PARAMETROS}-${grupo}-grupo`)).toBe('true');
-    expect(nativo.querySelector(`#${PARAMETROS}-${grupo}-grupo`)?.textContent).toContain(
-      'Opção recusada.',
+    const recusaNoGrupo = nativo.querySelector(
+      `#${PARAMETROS}-${grupo}-grupo ui-recusa-do-campo .field__error > span`,
     );
+    expect(recusaNoGrupo?.textContent?.trim()).toBe('Opção recusada.');
   });
 
   it('marca a pergunta da instância superior quando ela é recusada', async () => {

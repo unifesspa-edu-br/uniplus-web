@@ -49,8 +49,6 @@ export interface FaseForm {
    * o que a fase produz e com a âncora do recurso, que deles derivam.
    */
   readonly produtos: FormControl<readonly ProdutoDaFase[]>;
-  /** Também não editado aqui, e carregado pela mesma razão de `produtos`. */
-  readonly emiteParecerIndividual: FormControl<boolean>;
   /**
    * Também não editado aqui, e carregado pela mesma razão de `produtos`: quem
    * declara a banca e a competência que ela julga é a superfície da fase.
@@ -102,7 +100,6 @@ export interface EtapaForm {
   readonly produtos: FormControl<readonly ProdutoDaFase[]>;
   readonly inicio: FormControl<string>;
   readonly fim: FormControl<string>;
-  readonly emiteParecerIndividual: FormControl<boolean>;
   readonly bancas: FormControl<readonly BancaDaEtapa[]>;
   readonly recursos: FormControl<readonly RecursoDaEtapa[]>;
   /** Os tipos de decisão que a etapa toma, em ordem alfabética do código. */
@@ -170,7 +167,6 @@ function controlesEditadosDaFase(fase: FaseDoCronograma): ControlesEditadosDaFas
 function controlesCarregadosDaFase(fase: FaseDoCronograma): ControlesCarregadosDaFase {
   return {
     produtos: controle<readonly ProdutoDaFase[]>(fase.produtos),
-    emiteParecerIndividual: controle(fase.emiteParecerIndividual),
     bancasRequeridas: controle<readonly BancaRequeridaDaFase[]>(fase.bancasRequeridas),
     regraRecurso: controle<RecursoDaFase | null>(fase.regraRecurso),
     tiposDeDecisao: controle<readonly string[]>(fase.tiposDeDecisao ?? []),
@@ -194,7 +190,6 @@ const DECLARACOES_AINDA_NAO_FEITAS_DA_FASE: Omit<FaseDoCronograma, keyof Identif
   fim: null,
   produtos: [],
   noMesmoMomentoDaAnterior: false,
-  emiteParecerIndividual: false,
   bancasRequeridas: [],
   regraRecurso: null,
   tiposDeDecisao: [],
@@ -222,7 +217,6 @@ const ETAPA_AINDA_NAO_DECLARADA: Omit<EtapaPontuada, keyof PosicaoDaEtapa> = {
   produtos: [],
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],
@@ -304,13 +298,7 @@ function controlesDaFormaDeAvaliacao(
 
 type ControlesDoQueAEtapaDeclara = Pick<
   EtapaForm,
-  | 'produtos'
-  | 'inicio'
-  | 'fim'
-  | 'emiteParecerIndividual'
-  | 'bancas'
-  | 'recursos'
-  | 'tiposDeDecisao'
+  'produtos' | 'inicio' | 'fim' | 'bancas' | 'recursos' | 'tiposDeDecisao'
 >;
 
 /** O que a etapa publica, quando acontece, quem a julga e como se recorre dela. */
@@ -319,7 +307,6 @@ function controlesDoQueAEtapaDeclara(etapa: EtapaPontuada): ControlesDoQueAEtapa
     produtos: controle<readonly ProdutoDaFase[]>(etapa.produtos ?? []),
     inicio: controle(etapa.inicio ?? ''),
     fim: controle(etapa.fim ?? ''),
-    emiteParecerIndividual: controle(etapa.emiteParecerIndividual ?? false),
     bancas: controle<readonly BancaDaEtapa[]>(etapa.bancas ?? []),
     recursos: controle<readonly RecursoDaEtapa[]>(etapa.recursos ?? []),
     tiposDeDecisao: controle<readonly string[]>(etapa.tiposDeDecisao ?? []),

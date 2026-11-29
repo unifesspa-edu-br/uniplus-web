@@ -139,7 +139,6 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
       janela: { inicio: '2027-01-20T08:00:00Z', fim: '2027-01-20T12:00:00Z' },
       publicacoes: {
         produtos: [{ id: PRODUTO_ID, atoCodigo: 'RESULTADO_PRELIMINAR', papel: PAPEL_PRELIMINAR }],
-        emiteParecerIndividual: true,
         recursos: [
           {
             id: '01a0d640-0000-7000-8000-0000000000f3',

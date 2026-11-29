@@ -69,6 +69,7 @@ function montar(falhas: Falhas = {}, buscas?: Buscas) {
         useValue: {
           listarUnidadesDePrazo: opcoes,
           listarEfeitosSuspensivos: opcoes,
+          listarQuemPodeRecorrer: opcoes,
           listarGuardasDaVaga: opcoes,
         },
       },
@@ -217,6 +218,6 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
 
     situacao.recarregar();
 
-    expect(opcoesDoRecurso).toHaveBeenCalledTimes(6);
+    expect(opcoesDoRecurso).toHaveBeenCalledTimes(8);
   });
 });

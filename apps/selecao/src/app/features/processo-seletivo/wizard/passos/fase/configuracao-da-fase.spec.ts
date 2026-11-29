@@ -96,27 +96,6 @@ describe('publicação preliminar e definitiva', () => {
   });
 });
 
-describe('parecer individual', () => {
-  it('recusa a promessa de parecer em fase que não publica resultado', () => {
-    const problemas = conferir(
-      fase({ produtos: [{ atoCodigo: 'COMUNICADO', papel: null }], emiteParecerIndividual: true }),
-    );
-
-    expect(problemas[0].campo).toBe<CampoDaFase>('emiteParecerIndividual');
-  });
-
-  it('aceita a promessa quando a fase publica resultado definitivo', () => {
-    expect(
-      conferir(
-        fase({
-          produtos: [{ atoCodigo: 'RESULTADO_FINAL', papel: 'DEFINITIVO' }],
-          emiteParecerIndividual: true,
-        }),
-      ),
-    ).toEqual([]);
-  });
-});
-
 describe('bancas requeridas e o recorte de competência', () => {
   it('banca única sem recorte é estado válido — ela julga tudo o que a fase exige', () => {
     expect(

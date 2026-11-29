@@ -67,6 +67,7 @@ const vocabulariosDaComprovacaoStub = {
 };
 
 export const opcoesDoRecursoApiStub = {
+  listarQuemPodeRecorrer: catalogoVazioStub.listar,
   listarUnidadesDePrazo: catalogoVazioStub.listar,
   listarEfeitosSuspensivos: catalogoVazioStub.listar,
   listarGuardasDaVaga: catalogoVazioStub.listar,

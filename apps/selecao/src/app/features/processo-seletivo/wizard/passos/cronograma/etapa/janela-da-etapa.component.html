@@ -42,23 +42,3 @@
     e a entrevista não caem no mesmo dia.
   </p>
 }
-<label class="checkbox">
-  <input
-    type="checkbox"
-    [attr.id]="'cr-etapa-parecer-' + posicao"
-    formControlName="emiteParecerIndividual"
-  />
-  <span class="checkbox__box" aria-hidden="true"></span>
-  Esta etapa emite parecer individual
-</label>
-@if (notaDoEnem) {
-  <p class="field__hint">
-    Opcional. Aqui o parecer é o espelho do cálculo, gerado pelo sistema. É dele que corre o prazo
-    do recurso.
-  </p>
-} @else {
-  <p class="field__hint">
-    O edital promete devolutiva a cada candidato. É dela que corre o prazo do recurso contra decisão
-    individual.
-  </p>
-}

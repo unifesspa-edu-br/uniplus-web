@@ -32,7 +32,6 @@ export interface FaseDoCronograma {
   readonly produtos: readonly ProdutoDaFase[];
   /** Unidade que responde pela fase; `null` é aceito no rascunho e recusado na publicação. */
   readonly unidadeResponsavelId: string | null;
-  readonly emiteParecerIndividual: boolean;
   readonly bancasRequeridas: readonly BancaRequeridaDaFase[];
   readonly regraRecurso: RecursoDaFase | null;
   /**
@@ -180,7 +179,6 @@ export interface EtapaPontuada {
   /** Janela própria da etapa, em hora de parede; vazio quando ela herda a da fase. */
   readonly inicio: string;
   readonly fim: string;
-  readonly emiteParecerIndividual: boolean;
   readonly bancas: readonly BancaDaEtapa[];
   readonly recursos: readonly RecursoDaEtapa[];
   /** Tipos de decisão que a etapa declara, devolvidos como lidos: o cronograma se grava por substituição. */

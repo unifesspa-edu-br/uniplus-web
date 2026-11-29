@@ -4,6 +4,7 @@ import { apiFailure, apiOk } from '@uniplus/shared-core/http';
 import {
   EfeitoSuspensivoCodigo,
   GuardaDaVagaCodigo,
+  QuemPodeRecorrerCodigo,
   UnidadePrazoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -37,6 +38,14 @@ export const EFEITOS_SUSPENSIVOS_DE_TESTE = [
   },
 ] as const;
 
+export const QUEM_PODE_RECORRER_DE_TESTE = [
+  {
+    codigo: QuemPodeRecorrerCodigo.TODOS_OS_PARTICIPANTES_DO_ATO,
+    rotulo: 'Todos os que participaram do ato',
+    descricao: 'Qualquer pessoa que participou do ato recorrido pode recorrer.',
+  },
+] as const;
+
 export const GUARDAS_DA_VAGA_DE_TESTE = [
   {
     codigo: GuardaDaVagaCodigo.ATE_O_RESULTADO_DEFINITIVO,
@@ -52,13 +61,14 @@ export const GUARDAS_DA_VAGA_DE_TESTE = [
 
 /** O cliente das opções do recurso, respondendo com as listas de teste; `falhar` derruba uma delas. */
 export function opcoesDoRecursoApiDeTeste(
-  falhar: 'unidades' | 'efeitos' | 'guardas' | null = null,
+  falhar: 'unidades' | 'efeitos' | 'quemPodeRecorrer' | 'guardas' | null = null,
 ) {
   const resposta = <T>(nome: string, dados: readonly T[]) =>
     nome === falhar ? falhaDoServidor() : pagina(dados);
   return {
     listarUnidadesDoPrazo: () => resposta('unidades', UNIDADES_DO_PRAZO_DE_TESTE),
     listarEfeitosSuspensivos: () => resposta('efeitos', EFEITOS_SUSPENSIVOS_DE_TESTE),
+    listarQuemPodeRecorrer: () => resposta('quemPodeRecorrer', QUEM_PODE_RECORRER_DE_TESTE),
     listarGuardasDaVaga: () => resposta('guardas', GUARDAS_DA_VAGA_DE_TESTE),
   };
 }

@@ -5,16 +5,40 @@ import type { CampoDosParametros } from './parametros-do-recurso';
 
 const PREFIXO = 'recurso-x';
 
+const IDS_ESPERADOS = {
+  prazoDeInterposicao: {
+    valor: 'recurso-x-prazo-interposicao-valor',
+    unidade: 'recurso-x-prazo-interposicao-unidade',
+    recusasDoValor: 'recurso-x-prazo-interposicao-recusas-valor',
+    recusasDaUnidade: 'recurso-x-prazo-interposicao-recusas-unidade',
+    situacao: 'recurso-x-prazo-interposicao-situacao',
+    ajuda: 'recurso-x-prazo-interposicao-ajuda',
+  },
+  prazoDaSegundaInstancia: {
+    valor: 'recurso-x-prazo-segunda-valor',
+    unidade: 'recurso-x-prazo-segunda-unidade',
+    recusasDoValor: 'recurso-x-prazo-segunda-recusas-valor',
+    recusasDaUnidade: 'recurso-x-prazo-segunda-recusas-unidade',
+    situacao: 'recurso-x-prazo-segunda-situacao',
+    retirar: 'recurso-x-prazo-segunda-retirar',
+  },
+  instanciaSuperior: {
+    sim: 'recurso-x-superior-sim',
+    nao: 'recurso-x-superior-nao',
+    ajuda: 'recurso-x-superior-ajuda',
+    encerra: 'recurso-x-superior-encerra',
+    erro: 'recurso-x-superior-erro',
+    recusas: 'recurso-x-superior-recusas',
+  },
+  efeito: 'recurso-x-efeito',
+  quemPodeRecorrer: 'recurso-x-quem-pode-recorrer',
+  guarda: 'recurso-x-guarda',
+  aviso: 'recurso-x-aviso',
+};
+
 describe('idsDosParametros', () => {
   it('deriva todos os ids do prefixo da tela, para a fase e a etapa não colidirem', () => {
-    const ids = idsDosParametros(PREFIXO);
-
-    expect(ids.prazoDeInterposicao.valor).toBe('recurso-x-prazo-interposicao-valor');
-    expect(ids.prazoDaSegundaInstancia.unidade).toBe('recurso-x-prazo-segunda-unidade');
-    expect(ids.instanciaSuperior.sim).toBe('recurso-x-superior-sim');
-    expect(ids.efeito).toBe('recurso-x-efeito');
-    expect(ids.guarda).toBe('recurso-x-guarda');
-    expect(ids.aviso).toBe('recurso-x-aviso');
+    expect(idsDosParametros(PREFIXO)).toEqual(IDS_ESPERADOS);
   });
 
   it('não repete id entre as partes', () => {
@@ -38,14 +62,20 @@ describe('alvosDoControleDosParametros', () => {
       'prazoUnidade',
       ['recurso-x-prazo-interposicao-unidade', 'recurso-x-prazo-interposicao-situacao'],
     ],
-    ['efeitoSuspensivo', ['recurso-x-efeito-grupo']],
-    ['guardaDaVaga', ['recurso-x-guarda-grupo']],
     ['prazoSegundaInstanciaValor', ['recurso-x-prazo-segunda-valor']],
     [
       'prazoSegundaInstanciaUnidade',
       ['recurso-x-prazo-segunda-unidade', 'recurso-x-prazo-segunda-situacao'],
     ],
   ])('leva %s aos controles dele, do preferido ao de reserva', (controle, esperados) => {
+    expect(alvosDoControleDosParametros(PREFIXO, controle, null)).toEqual(esperados);
+  });
+
+  it.each<[CampoDosParametros, readonly string[]]>([
+    ['efeitoSuspensivo', ['recurso-x-efeito-grupo']],
+    ['quemPodeRecorrer', ['recurso-x-quem-pode-recorrer-grupo']],
+    ['guardaDaVaga', ['recurso-x-guarda-grupo']],
+  ])('leva a escolha %s aos controles dela', (controle, esperados) => {
     expect(alvosDoControleDosParametros(PREFIXO, controle, null)).toEqual(esperados);
   });
 

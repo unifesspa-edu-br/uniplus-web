@@ -9,7 +9,6 @@ const FASE_DO_CRONOGRAMA_PADRAO: FaseDoCronograma = {
   unidadeResponsavelId: null,
   produtos: [],
   noMesmoMomentoDaAnterior: false,
-  emiteParecerIndividual: false,
   bancasRequeridas: [],
   regraRecurso: null,
   tiposDeDecisao: [],

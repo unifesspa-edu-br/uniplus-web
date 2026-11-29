@@ -30,7 +30,6 @@ export function alvosDaRecusaDaFase(
   if (alvos.length > 0) return alvos;
   if (campo.startsWith('produtos')) return alvosDaPublicacao(campo, fase);
   if (campo.startsWith('bancasRequeridas')) return alvosDasBancas(campo, fase);
-  if (campo === 'emiteParecerIndividual') return [id('parecer'), id('parecer-erro')];
   if (campo.startsWith('recurso')) return alvosDoRecurso(campo, fase);
   if (campo.startsWith(PREFIXO_DA_HOMOLOGACAO)) return alvosDaRecusaDaHomologacao(campo, id);
   return campo === NO_TOPO_DA_FASE ? [id('recusas')] : [];

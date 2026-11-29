@@ -97,7 +97,7 @@ describe('CronogramaPassoComponent: etapas', () => {
     expect(edicao.resumoDasPublicacoes(etapa)).toBe('2 publicações');
   });
 
-  it('a etapa fechada conta publicações, bancas, recursos e o parecer individual', () => {
+  it('a etapa fechada conta publicações, bancas e recursos', () => {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
     const etapa = cronograma.etapas.at(0);
@@ -108,14 +108,12 @@ describe('CronogramaPassoComponent: etapas', () => {
     acrescentarBancaNaEtapa(edicao, etapa, ID_BANCA_HETERO);
     edicao.acrescentarRecursoNaEtapa(etapa);
     edicao.acrescentarRecursoNaEtapa(etapa);
-    etapa.controls.emiteParecerIndividual.setValue(true);
 
     expect(edicao.marcasDaEtapa(etapa)).toEqual([
       'Prova objetiva',
       '2 publicações',
       '1 banca',
       '2 recursos',
-      'parecer individual',
     ]);
   });
 

@@ -1,6 +1,7 @@
 import {
   EfeitoSuspensivoCodigo,
   GuardaDaVagaCodigo,
+  QuemPodeRecorrerCodigo,
   UnidadePrazoCodigo as U,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
@@ -18,6 +19,7 @@ const PREENCHIDOS: ParametrosDoRecurso = {
   prazoUnidade: U.DIAS_UTEIS,
   admiteInstanciaSuperior: false,
   efeitoSuspensivo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
+  quemPodeRecorrer: QuemPodeRecorrerCodigo.TODOS_OS_PARTICIPANTES_DO_ATO,
 };
 
 const comParametros = (parcial: Partial<ParametrosDoRecurso>) =>
@@ -130,6 +132,34 @@ describe('parametrosParaComando: efeito suspensivo e guarda da vaga', () => {
     expect(
       comParametros({ admiteInstanciaSuperior: true, guardaDaVaga: GuardaDaVagaCodigo.NAO_GUARDA }),
     ).toMatchObject({ admiteInstanciaSuperior: true, guardaDaVaga: 'NAO_GUARDA' });
+  });
+
+  it('quem pode recorrer vazio segue ausente para a API conferir', () => {
+    expect(comParametros({ quemPodeRecorrer: '' })).toEqual({
+      prazoValor: 2,
+      prazoUnidade: 'DIAS_UTEIS',
+      admiteInstanciaSuperior: false,
+      efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
+      quemPodeRecorrer: undefined,
+      prazoSegundaInstanciaValor: null,
+      prazoSegundaInstanciaUnidade: null,
+      guardaDaVaga: null,
+    });
+  });
+
+  it('quem pode recorrer vai pelo código do vocabulário', () => {
+    const escolhido = QuemPodeRecorrerCodigo.SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL;
+
+    expect(comParametros({ quemPodeRecorrer: escolhido })).toEqual({
+      prazoValor: 2,
+      prazoUnidade: 'DIAS_UTEIS',
+      admiteInstanciaSuperior: false,
+      efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
+      quemPodeRecorrer: 'SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL',
+      prazoSegundaInstanciaValor: null,
+      prazoSegundaInstanciaUnidade: null,
+      guardaDaVaga: null,
+    });
   });
 
   it('a unidade do prazo vai pelo código do vocabulário', () => {

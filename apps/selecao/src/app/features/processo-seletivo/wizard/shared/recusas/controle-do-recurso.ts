@@ -12,6 +12,7 @@ export type ControleDoRecurso =
   | 'ancora'
   | 'admiteInstanciaSuperior'
   | 'efeitoSuspensivo'
+  | 'quemPodeRecorrer'
   | 'guardaDaVaga'
   | 'prazoSegundaInstanciaValor'
   | 'prazoSegundaInstanciaUnidade';
@@ -24,6 +25,7 @@ const CONTROLES: readonly (readonly [string, ControleDoRecurso])[] = [
   ['atoAncoraCodigo', 'ancora'],
   ['admiteInstanciaSuperior', 'admiteInstanciaSuperior'],
   ['efeitoSuspensivo', 'efeitoSuspensivo'],
+  ['quemPodeRecorrer', 'quemPodeRecorrer'],
   ['guardaDaVaga', 'guardaDaVaga'],
   ['prazoSegundaInstanciaValor', 'prazoSegundaInstanciaValor'],
   ['prazoSegundaInstanciaUnidade', 'prazoSegundaInstanciaUnidade'],
@@ -47,6 +49,7 @@ const PARAMETROS: ReadonlySet<string> = new Set([
   'prazoUnidade',
   'admiteInstanciaSuperior',
   'efeitoSuspensivo',
+  'quemPodeRecorrer',
   'guardaDaVaga',
   'prazoSegundaInstanciaValor',
   'prazoSegundaInstanciaUnidade',

@@ -5,6 +5,7 @@ import {
   type FaseCronogramaDto,
   GuardaDaVagaCodigo,
   PapelDaBancaCodigo,
+  QuemPodeRecorrerCodigo,
   TipoDeBancaCodigo,
   type TipoMotivoDeDecisaoCodigo,
   UnidadePrazoCodigo,
@@ -61,6 +62,10 @@ export const PARAMETROS_DO_RECURSO: RecursoDaFaseDoServidor['parametros'] = {
     codigo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
     rotulo: 'Sem efeito suspensivo',
   },
+  quemPodeRecorrer: {
+    codigo: QuemPodeRecorrerCodigo.CADA_UM_CONTRA_O_PROPRIO_RESULTADO,
+    rotulo: 'Cada candidato, contra o próprio resultado',
+  },
   guardaDaVaga: {
     codigo: GuardaDaVagaCodigo.ATE_O_RESULTADO_DEFINITIVO,
     rotulo: 'Guarda a vaga até o resultado definitivo',
@@ -111,7 +116,6 @@ const PUBLICACOES_DA_FASE: FaseCronogramaDto['publicacoes'] = {
     { id: 'produto-aviso', atoCodigo: 'COMUNICADO_HOMOLOGACAO', papel: null },
   ],
   produzResultado: true,
-  emiteParecerIndividual: true,
   regraRecurso: RECURSO_DA_FASE,
   tiposDeDecisao: [],
   regraDeHomologacao: null,
@@ -130,7 +134,7 @@ const BANCA_REQUERIDA: FaseCronogramaDto['bancasRequeridas'][number] = {
 };
 
 /**
- * Fase que produz resultado e admite recurso — o caso completo. A janela vem com
+ * Fase que produz resultado e admite recurso — o caso completo. O período vem com
  * deslocamento, e é assim que precisa voltar: truncar para data perderia a hora
  * que separa o fim de um dia do começo do seguinte.
  */
@@ -176,12 +180,11 @@ const AVALIACAO_DA_ETAPA: EtapaProcessoDto['avaliacao'] = {
 
 const PUBLICACOES_DA_ETAPA: EtapaProcessoDto['publicacoes'] = {
   produtos: [],
-  emiteParecerIndividual: false,
   recursos: [],
   tiposDeDecisao: [],
 };
 
-/** Etapa classificatória de prova, sem janela, banca nem recurso. */
+/** Etapa classificatória de prova, sem período, banca nem recurso. */
 export function etapaDoServidor(parcial: EtapaDoServidorParcial = {}): EtapaProcessoDto {
   return {
     chave: parcial.chave ?? 'etapa_1',

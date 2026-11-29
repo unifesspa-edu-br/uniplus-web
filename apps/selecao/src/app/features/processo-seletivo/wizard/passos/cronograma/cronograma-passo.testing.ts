@@ -115,7 +115,6 @@ const ETAPA_SEM_DECLARACAO = {
   notaMinima: '',
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
 };
 
 /** Uma etapa classificatória do rascunho, ainda sem identificador, sem produto nem período. */
@@ -140,7 +139,6 @@ function faseQuePublica(
     codigo: 'RESULTADO_FINAL',
     ordem: 1,
     produtos,
-    emiteParecerIndividual: true,
     bancasRequeridas,
   });
 }

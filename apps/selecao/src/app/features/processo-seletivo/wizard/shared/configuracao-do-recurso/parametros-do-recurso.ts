@@ -1,6 +1,7 @@
 import {
   EfeitoSuspensivoCodigo,
   GuardaDaVagaCodigo,
+  QuemPodeRecorrerCodigo,
   UnidadePrazoCodigo,
   type EtapaProcessoInput,
   type FaseCronogramaInput,
@@ -22,6 +23,7 @@ export interface ParametrosDoRecurso {
   readonly prazoUnidade: UnidadePrazoCodigo | '';
   readonly admiteInstanciaSuperior: boolean | null;
   readonly efeitoSuspensivo: EfeitoSuspensivoCodigo | '';
+  readonly quemPodeRecorrer: QuemPodeRecorrerCodigo | '';
   readonly guardaDaVaga: GuardaDaVagaCodigo | '';
   readonly prazoSegundaInstanciaValor: string;
   readonly prazoSegundaInstanciaUnidade: UnidadePrazoCodigo | '';
@@ -37,6 +39,7 @@ type CampoComRotulo =
   | 'prazoUnidade'
   | 'prazoSegundaInstanciaUnidade'
   | 'efeitoSuspensivo'
+  | 'quemPodeRecorrer'
   | 'guardaDaVaga';
 
 /**
@@ -59,6 +62,7 @@ export const PARAMETROS_EM_BRANCO: ParametrosDoRecurso = {
   prazoUnidade: '',
   admiteInstanciaSuperior: null,
   efeitoSuspensivo: '',
+  quemPodeRecorrer: '',
   guardaDaVaga: '',
   prazoSegundaInstanciaValor: '',
   prazoSegundaInstanciaUnidade: '',
@@ -168,6 +172,7 @@ const RESOLVEDOR_DO_CAMPO = {
   prazoUnidade: resolvedorDe(UnidadePrazoCodigo),
   prazoSegundaInstanciaUnidade: resolvedorDe(UnidadePrazoCodigo),
   efeitoSuspensivo: resolvedorDe(EfeitoSuspensivoCodigo),
+  quemPodeRecorrer: resolvedorDe(QuemPodeRecorrerCodigo),
   guardaDaVaga: resolvedorDe(GuardaDaVagaCodigo),
 } as const;
 

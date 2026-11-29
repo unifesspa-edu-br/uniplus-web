@@ -6,13 +6,75 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apiResultInterceptor, isApiOk } from '@uniplus/shared-core/http';
 import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
-import { CaraterEtapaCodigo, EfeitoSuspensivoCodigo, UnidadePrazoCodigo } from './index';
+import {
+  CaraterEtapaCodigo,
+  EfeitoSuspensivoCodigo,
+  QuemPodeRecorrerCodigo,
+  UnidadePrazoCodigo,
+} from './index';
 import { EtapaProcessoInput, FaseCronogramaInput } from './processos-seletivos.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 import { CronogramaDoProcessoApi } from './cronograma-do-processo.api';
 
 const BASE = 'http://localhost:5000';
 const ID = '01960000-0000-7000-0000-000000000515';
+
+/** Duas fases com período em instante de Belém; a segunda com banca, publicação e recurso. */
+const FASES_COM_PERIODO: readonly FaseCronogramaInput[] = [
+  {
+    ordem: 1,
+    noMesmoMomentoDaAnterior: false,
+    faseCanonicaId: '01960000-0000-7000-0000-0000000006a1',
+    inicio: '2026-03-01T08:00:00-03:00',
+    fim: '2026-03-20T23:59:59-03:00',
+    produtos: [],
+    bancasRequeridas: [],
+    regraRecurso: null,
+  },
+  {
+    ordem: 2,
+    noMesmoMomentoDaAnterior: false,
+    faseCanonicaId: '01960000-0000-7000-0000-0000000006a2',
+    inicio: '2026-03-25T08:00:00-03:00',
+    fim: '2026-03-25T23:59:59-03:00',
+    produtos: [
+      { atoCodigo: 'RESULTADO_HOMOLOGACAO', papel: PapelDaPublicacaoPrevistaCodigo.PRELIMINAR },
+    ],
+    bancasRequeridas: [
+      {
+        tipoBancaId: '01960000-0000-7000-0000-0000000006b1',
+        categoriasDocumentoIds: ['01960000-0000-7000-0000-0000000006c1'],
+      },
+    ],
+    regraRecurso: {
+      regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+      regraVersao: 'v1',
+      prazoValor: 2,
+      prazoUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
+      atoAncoraCodigo: 'RESULTADO_HOMOLOGACAO',
+      admiteInstanciaSuperior: true,
+      prazoSegundaInstanciaValor: 3,
+      prazoSegundaInstanciaUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
+      efeitoSuspensivo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
+      quemPodeRecorrer: QuemPodeRecorrerCodigo.CADA_UM_CONTRA_O_PROPRIO_RESULTADO,
+      guardaDaVaga: null,
+    },
+  },
+];
+
+/** Uma fase de data delegada, sem período e sem recurso. */
+const FASES_SEM_PERIODO: readonly FaseCronogramaInput[] = [
+  {
+    ordem: 1,
+    noMesmoMomentoDaAnterior: false,
+    faseCanonicaId: '01960000-0000-7000-0000-0000000006a3',
+    inicio: null,
+    fim: null,
+    produtos: [],
+    bancasRequeridas: [],
+    regraRecurso: null,
+  },
+];
 
 describe('CronogramaDoProcessoApi', () => {
   let api: CronogramaDoProcessoApi;
@@ -31,6 +93,17 @@ describe('CronogramaDoProcessoApi', () => {
   });
 
   afterEach(() => controller.verify());
+
+  /** Pede a gravação das fases e devolve a resposta esperada e o pedido que saiu. */
+  function definirFases(fases: readonly FaseCronogramaInput[], chave: string) {
+    const resposta = firstValueFrom(
+      api.definirCronogramaFases(ID, fases, withIdempotencyKey(chave)),
+    );
+    const requisicao = controller.expectOne(
+      `${BASE}/api/selecao/processos-seletivos/${ID}/cronograma-fases`,
+    );
+    return { resposta, requisicao };
+  }
   /**
    * A coleção é substituída por inteiro, e o `id` de cada item é o que critério
    * de desempate e regra de eliminação referenciam. Omiti-lo faria o servidor
@@ -48,7 +121,6 @@ describe('CronogramaDoProcessoApi', () => {
         notaMinima: null,
         ordem: 1,
         produtos: [],
-        emiteParecerIndividual: false,
         bancas: [],
         recursos: [],
       },
@@ -60,7 +132,6 @@ describe('CronogramaDoProcessoApi', () => {
         notaMinima: 5,
         ordem: 2,
         produtos: [],
-        emiteParecerIndividual: false,
         bancas: [],
         recursos: [],
       },
@@ -117,101 +188,31 @@ describe('CronogramaDoProcessoApi', () => {
     if (!result.ok) expect(result.problem.status).toBe(422);
   });
   /**
-   * A janela é instante, não data — o contrato declara `date-time`, e o servidor
+   * O período é instante, não data — o contrato declara `date-time`, e o servidor
    * normaliza para UTC preservando o momento. O teste envia deslocamento de
    * Belém de propósito: um cliente que truncasse para data perderia a hora que
    * separa o fim do dia do começo dele.
    */
-  it('definirCronogramaFases() envia a coleção com a janela em instante', async () => {
-    const fases: readonly FaseCronogramaInput[] = [
-      {
-        ordem: 1,
-        noMesmoMomentoDaAnterior: false,
-        faseCanonicaId: '01960000-0000-7000-0000-0000000006a1',
-        inicio: '2026-03-01T08:00:00-03:00',
-        fim: '2026-03-20T23:59:59-03:00',
-        produtos: [],
-        emiteParecerIndividual: false,
-        bancasRequeridas: [],
-        regraRecurso: null,
-      },
-      {
-        ordem: 2,
-        noMesmoMomentoDaAnterior: false,
-        faseCanonicaId: '01960000-0000-7000-0000-0000000006a2',
-        inicio: '2026-03-25T08:00:00-03:00',
-        fim: '2026-03-25T23:59:59-03:00',
-        produtos: [
-          { atoCodigo: 'RESULTADO_HOMOLOGACAO', papel: PapelDaPublicacaoPrevistaCodigo.PRELIMINAR },
-        ],
-        emiteParecerIndividual: false,
-        bancasRequeridas: [
-          {
-            tipoBancaId: '01960000-0000-7000-0000-0000000006b1',
-            categoriasDocumentoIds: ['01960000-0000-7000-0000-0000000006c1'],
-          },
-        ],
-        regraRecurso: {
-          regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-          regraVersao: 'v1',
-          prazoValor: 2,
-          prazoUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
-          atoAncoraCodigo: 'RESULTADO_HOMOLOGACAO',
-          admiteInstanciaSuperior: true,
-          prazoSegundaInstanciaValor: 3,
-          prazoSegundaInstanciaUnidade: UnidadePrazoCodigo.DIAS_UTEIS,
-          efeitoSuspensivo: EfeitoSuspensivoCodigo.SEM_EFEITO_SUSPENSIVO,
-          guardaDaVaga: null,
-        },
-      },
-    ];
+  it('definirCronogramaFases() envia a coleção com o período em instante', async () => {
+    const { resposta, requisicao } = definirFases(FASES_COM_PERIODO, 'chave-cronograma');
 
-    const promise = firstValueFrom(
-      api.definirCronogramaFases(ID, fases, withIdempotencyKey('chave-cronograma')),
-    );
-    const req = controller.expectOne(
-      `${BASE}/api/selecao/processos-seletivos/${ID}/cronograma-fases`,
-    );
+    expect(requisicao.request.method).toBe('PUT');
+    expect(requisicao.request.headers.get('Idempotency-Key')).toBe('chave-cronograma');
+    expect(requisicao.request.body).toEqual(FASES_COM_PERIODO);
+    requisicao.flush(null, { status: 204, statusText: 'No Content' });
 
-    expect(req.request.method).toBe('PUT');
-    expect(req.request.headers.get('Idempotency-Key')).toBe('chave-cronograma');
-    expect(req.request.body).toEqual(fases);
-    expect(req.request.body[0].inicio).toBe('2026-03-01T08:00:00-03:00');
-    req.flush(null, { status: 204, statusText: 'No Content' });
-
-    expect(isApiOk(await promise)).toBe(true);
+    expect(isApiOk(await resposta)).toBe(true);
   });
   /**
-   * Fase de data delegada grava sem janela, e a ausência de recurso é `null`
+   * Fase de data delegada grava sem período, e a ausência de recurso é `null`
    * explícito — não campo omitido, que o servidor leria de outro modo.
    */
-  it('definirCronogramaFases() preserva janela e recurso ausentes como nulos', async () => {
-    const fases: readonly FaseCronogramaInput[] = [
-      {
-        ordem: 1,
-        noMesmoMomentoDaAnterior: false,
-        faseCanonicaId: '01960000-0000-7000-0000-0000000006a3',
-        inicio: null,
-        fim: null,
-        produtos: [],
-        emiteParecerIndividual: false,
-        bancasRequeridas: [],
-        regraRecurso: null,
-      },
-    ];
+  it('definirCronogramaFases() preserva período e recurso ausentes como nulos', async () => {
+    const { resposta, requisicao } = definirFases(FASES_SEM_PERIODO, 'chave-sem-periodo');
 
-    const promise = firstValueFrom(
-      api.definirCronogramaFases(ID, fases, withIdempotencyKey('chave-sem-janela')),
-    );
-    const req = controller.expectOne(
-      `${BASE}/api/selecao/processos-seletivos/${ID}/cronograma-fases`,
-    );
-
-    expect(req.request.body[0].inicio).toBeNull();
-    expect(req.request.body[0].fim).toBeNull();
-    expect(req.request.body[0].regraRecurso).toBeNull();
-    req.flush(null, { status: 204, statusText: 'No Content' });
-    await promise;
+    expect(requisicao.request.body).toEqual(FASES_SEM_PERIODO);
+    requisicao.flush(null, { status: 204, statusText: 'No Content' });
+    expect(isApiOk(await resposta)).toBe(true);
   });
   it('definirAlgoritmoContagemPrazo() envia código e versão da regra', async () => {
     const promise = firstValueFrom(

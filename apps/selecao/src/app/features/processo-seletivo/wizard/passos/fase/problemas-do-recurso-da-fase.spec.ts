@@ -2,8 +2,24 @@ import { UnidadePrazoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import type { FaseDoCronograma, RecursoDaFase } from '../../processo-seletivo.models';
-import type { CampoDaFase } from './configuracao-da-fase';
 import { conferir, fase, recurso } from './configuracao-da-fase.testing';
+
+const PROBLEMAS_DOS_TRES_PARAMETROS = [
+  {
+    campo: 'recurso.prazoValor',
+    mensagem: 'Informe o prazo do recurso, em número maior ou igual a zero.',
+  },
+  { campo: 'recurso.prazoUnidade', mensagem: 'Escolha a unidade do prazo do recurso.' },
+  { campo: 'recurso.efeitoSuspensivo', mensagem: 'Escolha o efeito suspensivo do recurso.' },
+];
+
+const FASE_COM_DOIS_PRELIMINARES = fase({
+  produtos: [
+    { atoCodigo: 'GABARITO_PRELIMINAR', papel: 'PRELIMINAR' },
+    { atoCodigo: 'RESULTADO_PRELIMINAR', papel: 'PRELIMINAR' },
+  ],
+  regraRecurso: recurso({ atoAncoraCodigo: '' }),
+});
 
 describe('regra de recurso', () => {
   const comPreliminar = (parcial: Partial<RecursoDaFase> = {}): FaseDoCronograma =>
@@ -33,35 +49,40 @@ describe('regra de recurso', () => {
     expect(conferir(comPreliminar(parcial))).toEqual([]);
   });
 
-  /** O pedido exige prazo, unidade e efeito suspensivo sem nulo: a tela os cobra, cada um no seu controle. */
-  it.each([
-    ['prazo em branco', { prazoValor: '' }, 'recurso.prazoValor'],
-    ['prazo que não é número', { prazoValor: 'dois' }, 'recurso.prazoValor'],
-    ['unidade em branco', { prazoUnidade: '' as const }, 'recurso.prazoUnidade'],
-    ['efeito suspensivo em branco', { efeitoSuspensivo: '' as const }, 'recurso.efeitoSuspensivo'],
-  ] as const)('cobra o que o pedido exige: %s', (_nome, parcial, campo) => {
-    const problemas = conferir(comPreliminar(parcial));
+  it.each(['', 'dois'])('cobra o prazo ausente ou inválido: %s', (prazoValor) => {
+    expect(conferir(comPreliminar({ prazoValor }))).toEqual([PROBLEMAS_DOS_TRES_PARAMETROS[0]]);
+  });
 
-    expect(problemas.map((problema) => problema.campo)).toEqual([campo]);
-    expect(problemas[0].mensagem).not.toBe('');
+  it('cobra a unidade do prazo', () => {
+    expect(conferir(comPreliminar({ prazoUnidade: '' }))).toEqual([
+      PROBLEMAS_DOS_TRES_PARAMETROS[1],
+    ]);
+  });
+
+  it('cobra o efeito suspensivo', () => {
+    expect(conferir(comPreliminar({ efeitoSuspensivo: '' }))).toEqual([
+      PROBLEMAS_DOS_TRES_PARAMETROS[2],
+    ]);
+  });
+
+  it('deixa a API conferir quem pode recorrer', () => {
+    expect(conferir(comPreliminar({ quemPodeRecorrer: '' }))).toEqual([]);
   });
 
   it('cobra os três de uma vez, para a pessoa corrigir tudo numa volta', () => {
     const problemas = conferir(
       comPreliminar({ prazoValor: '', prazoUnidade: '', efeitoSuspensivo: '' }),
     );
-
-    expect(problemas.map((problema) => problema.campo)).toEqual([
-      'recurso.prazoValor',
-      'recurso.prazoUnidade',
-      'recurso.efeitoSuspensivo',
-    ]);
+    expect(problemas).toEqual(PROBLEMAS_DOS_TRES_PARAMETROS);
   });
 
   it('cobra a regra de contagem escolhida no catálogo', () => {
-    const problemas = conferir(comPreliminar({ regraCodigo: '' }));
-
-    expect(problemas[0].campo).toBe<CampoDaFase>('recurso.regra');
+    expect(conferir(comPreliminar({ regraCodigo: '' }))).toEqual([
+      {
+        campo: 'recurso.regra',
+        mensagem: 'Escolha a regra que rege a contagem do prazo de recurso.',
+      },
+    ]);
   });
 
   it('cobra a resposta sobre a instância superior', () => {
@@ -84,28 +105,36 @@ describe('regra de recurso', () => {
   it('cobra a publicação preliminar de que cabe recurso quando a fase não publica nenhuma', () => {
     const problemas = conferir(fase({ regraRecurso: recurso() }));
 
-    expect(problemas[0].campo).toBe<CampoDaFase>('produtos');
+    expect(problemas).toEqual([
+      {
+        campo: 'produtos',
+        mensagem:
+          'A fase admite recurso e não publica nenhum resultado preliminar. Declare a publicação preliminar de que cabe recurso.',
+      },
+    ]);
   });
 
-  it('cobra a âncora quando a fase publica dois preliminares e nenhum foi escolhido', () => {
-    const problemas = conferir(
-      fase({
-        produtos: [
-          { atoCodigo: 'GABARITO_PRELIMINAR', papel: 'PRELIMINAR' },
-          { atoCodigo: 'RESULTADO_PRELIMINAR', papel: 'PRELIMINAR' },
-        ],
-        regraRecurso: recurso({ atoAncoraCodigo: '' }),
-      }),
-    );
+  it('cobra a publicação de que o prazo corre quando a fase publica dois preliminares e nenhum foi escolhido', () => {
+    const problemas = conferir(FASE_COM_DOIS_PRELIMINARES);
 
-    expect(problemas[0].campo).toBe<CampoDaFase>('recurso.ancora');
+    expect(problemas).toEqual([
+      {
+        campo: 'recurso.ancora',
+        mensagem: 'Escolha a publicação preliminar de cuja divulgação corre o prazo de recurso.',
+      },
+    ]);
   });
 
-  it('recusa a âncora que não é um resultado preliminar da própria fase', () => {
+  it('recusa a publicação de que o prazo corre quando ela não é um resultado preliminar da própria fase', () => {
     const problemas = conferir(comPreliminar({ atoAncoraCodigo: 'COMUNICADO' }));
 
-    expect(problemas[0].campo).toBe<CampoDaFase>('recurso.ancora');
-    expect(problemas[0].mensagem).toContain('publicado por esta própria fase');
+    expect(problemas).toEqual([
+      {
+        campo: 'recurso.ancora',
+        mensagem:
+          'O prazo de recurso precisa contar de um resultado preliminar publicado por esta própria fase.',
+      },
+    ]);
   });
 
   it('fase sem regra de recurso não relata problema do recurso', () => {

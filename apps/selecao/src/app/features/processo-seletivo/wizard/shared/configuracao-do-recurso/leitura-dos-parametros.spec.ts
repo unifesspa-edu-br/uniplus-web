@@ -12,6 +12,7 @@ const ROTULOS = {
   prazoUnidade: 'Dias úteis',
   prazoSegundaInstanciaUnidade: 'Horas',
   efeitoSuspensivo: 'Sem efeito suspensivo',
+  quemPodeRecorrer: 'Cada candidato, contra o próprio resultado',
   guardaDaVaga: 'Guarda a vaga até o resultado definitivo',
 };
 
@@ -22,17 +23,27 @@ describe('parametrosEmTexto', () => {
       umaLeituraDoRecurso({ rotulos: ROTULOS }),
     );
 
-    expect(texto.prazo).toBe('2 — Dias úteis');
-    expect(texto.efeitoSuspensivo).toBe('Sem efeito suspensivo');
-    expect(texto.guardaDaVaga).toBe('Guarda a vaga até o resultado definitivo');
-    expect(texto.admiteInstanciaSuperior).toBe(false);
+    expect(texto).toEqual({
+      prazo: '2 — Dias úteis',
+      admiteInstanciaSuperior: false,
+      efeitoSuspensivo: 'Sem efeito suspensivo',
+      quemPodeRecorrer: 'Cada candidato, contra o próprio resultado',
+      guardaDaVaga: 'Guarda a vaga até o resultado definitivo',
+      prazoDaSegundaInstancia: null,
+    });
   });
 
   it('sem o nome lido, cai no próprio código gravado', () => {
     const texto = parametrosEmTexto(PARAMETROS_SEM_INSTANCIA_SUPERIOR, umaLeituraDoRecurso());
 
-    expect(texto.prazo).toBe('2 — DIAS_UTEIS');
-    expect(texto.efeitoSuspensivo).toBe('SEM_EFEITO_SUSPENSIVO');
+    expect(texto).toEqual({
+      prazo: '2 — DIAS_UTEIS',
+      admiteInstanciaSuperior: false,
+      efeitoSuspensivo: 'SEM_EFEITO_SUSPENSIVO',
+      quemPodeRecorrer: 'CADA_UM_CONTRA_O_PROPRIO_RESULTADO',
+      guardaDaVaga: 'ATE_O_RESULTADO_DEFINITIVO',
+      prazoDaSegundaInstancia: null,
+    });
   });
 
   it('mostra o prazo da 2ª instância quando há valor e unidade', () => {
@@ -51,6 +62,7 @@ describe('parametrosEmTexto', () => {
       prazo: null,
       admiteInstanciaSuperior: null,
       efeitoSuspensivo: null,
+      quemPodeRecorrer: null,
       guardaDaVaga: null,
       prazoDaSegundaInstancia: null,
     });

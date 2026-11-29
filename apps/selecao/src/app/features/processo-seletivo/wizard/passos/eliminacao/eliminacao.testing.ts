@@ -65,7 +65,6 @@ export const ETAPA_PERSISTIDA: EtapaPontuada = {
   produtos: [],
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],

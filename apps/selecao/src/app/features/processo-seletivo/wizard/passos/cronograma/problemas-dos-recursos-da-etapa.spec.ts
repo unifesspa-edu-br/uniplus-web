@@ -22,6 +22,24 @@ const RECURSO: RecursoDaEtapa = {
   procedimentos: [],
 };
 
+const FALTA_DO_PRAZO = 'Informe o prazo do recurso, em número maior ou igual a zero';
+
+/** O prazo de interposição em branco ou fora de número, e o que a tela diz que falta. */
+const FALTAS_DO_PRAZO = [
+  ['prazo em branco', { prazoValor: '' }, FALTA_DO_PRAZO],
+  ['prazo que não é número', { prazoValor: 'dois' }, FALTA_DO_PRAZO],
+  ['unidade em branco', { prazoUnidade: '' as const }, 'Escolha a unidade do prazo do recurso'],
+] as const;
+
+/** As escolhas que o pedido exige, deixadas em branco, e o que a tela diz que falta. */
+const FALTAS_DAS_ESCOLHAS = [
+  [
+    'efeito suspensivo',
+    { efeitoSuspensivo: '' as const },
+    'Escolha o efeito suspensivo do recurso',
+  ],
+] as const;
+
 describe('recurso da etapa', () => {
   function comRecurso(
     patch: Partial<RecursoDaEtapa>,
@@ -43,10 +61,10 @@ describe('recurso da etapa', () => {
   }
 
   /**
-   * O recurso ancorado em ato corre da publicação preliminar DA PRÓPRIA etapa, e os produtos
-   * mudam por outro caminho: retirar o preliminar deixava o recurso apontando para o que não
-   * existe mais. A gravação seguia, e o servidor recusava a etapa inteira sem dizer que o
-   * problema era a âncora, nem em qual etapa.
+   * O prazo do recurso corre da publicação preliminar DA PRÓPRIA etapa, e os produtos mudam por
+   * outro caminho: retirar o preliminar deixava o recurso apontando para o que não existe mais.
+   * A gravação seguia, e o servidor recusava a etapa inteira sem dizer que o problema era a
+   * publicação de que o prazo corre, nem em qual etapa.
    */
   it('acusa o recurso que corre de uma publicação que a etapa não declara mais', () => {
     expect(comRecurso({})).toContainEqual(
@@ -85,22 +103,17 @@ describe('recurso da etapa', () => {
     expect(comRecurso(patch, [PRELIMINAR])).toEqual([]);
   });
 
-  /** O pedido exige prazo, unidade e efeito suspensivo sem nulo: a tela diz qual recurso e o que falta. */
-  it.each([
-    ['prazo em branco', { prazoValor: '' }, 'Informe o prazo do recurso'],
-    ['prazo que não é número', { prazoValor: 'dois' }, 'Informe o prazo do recurso'],
-    ['unidade em branco', { prazoUnidade: '' as const }, 'Escolha a unidade do prazo'],
-    [
-      'efeito suspensivo em branco',
-      { efeitoSuspensivo: '' as const },
-      'Escolha o efeito suspensivo',
-    ],
-  ])('cobra o que o pedido exige: %s', (_nome, patch, inicio) => {
-    const problemas = comRecurso(patch, [PRELIMINAR]);
+  /** O pedido exige prazo, unidade, efeito suspensivo e quem pode recorrer sem nulo: a tela diz qual recurso e o que falta. */
+  it.each(FALTAS_DO_PRAZO)('cobra o prazo que o pedido exige: %s', (_nome, patch, falta) => {
+    expect(comRecurso(patch, [PRELIMINAR])).toEqual([
+      `${falta}, no recurso da etapa "Prova Objetiva".`,
+    ]);
+  });
 
-    expect(problemas).toHaveLength(1);
-    expect(problemas[0]).toContain(inicio);
-    expect(problemas[0]).toContain('"Prova Objetiva"');
+  it.each(FALTAS_DAS_ESCOLHAS)('cobra a escolha de %s em branco', (_nome, patch, falta) => {
+    expect(comRecurso(patch, [PRELIMINAR])).toEqual([
+      `${falta}, no recurso da etapa "Prova Objetiva".`,
+    ]);
   });
 
   /** Recurso sem regra resolvida é descartado na gravação, e isso precisa ser dito. */

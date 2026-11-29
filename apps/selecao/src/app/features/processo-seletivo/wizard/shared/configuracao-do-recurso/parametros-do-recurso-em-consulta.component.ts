@@ -24,6 +24,7 @@ import type { LeituraDoRecurso, ParametrosDoRecurso } from './parametros-do-recu
         rotulo="Efeito suspensivo na 1ª instância"
         [valor]="lido.efeitoSuspensivo"
       />
+      <ui-valor-em-consulta rotulo="Quem pode recorrer" [valor]="lido.quemPodeRecorrer" />
       <ui-valor-em-consulta rotulo="Guarda da vaga em disputa" [valor]="lido.guardaDaVaga" />
       @if (lido.prazoDaSegundaInstancia !== null) {
         <ui-valor-em-consulta

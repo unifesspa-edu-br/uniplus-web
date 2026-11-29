@@ -106,7 +106,7 @@ describe('RecusasDoServidorNasFases: bancas da fase', () => {
   it('mantém a nota quando a fase muda e a recusa passa a conferir de novo', () => {
     registrar(recusa('fases[0].bancasRequeridas[7]'));
 
-    noRascunho({ ...FASE, emiteParecerIndividual: true });
+    noRascunho({ ...FASE, produtos: [{ atoCodigo: 'COMUNICADO', papel: null }] });
     const [achada] = recusasNasFases.recusasDoCampo('fase-a', 'bancasRequeridas');
 
     expect(achada.aConferir).toBe(true);

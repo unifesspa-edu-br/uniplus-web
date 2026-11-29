@@ -83,6 +83,7 @@ describe('CronogramaPassoComponent: foco na primeira recusa da regra de recurso'
   it.each([
     ['.prazoUnidade', 'prazo-interposicao-unidade'],
     ['.efeitoSuspensivo', 'efeito-opcao-SEM_EFEITO_SUSPENSIVO'],
+    ['.quemPodeRecorrer', 'quem-pode-recorrer-opcao-CADA_UM_CONTRA_O_PROPRIO_RESULTADO'],
     ['.guardaDaVaga', 'guarda-opcao-ATE_O_RESULTADO_DEFINITIVO'],
   ])(
     'leva o foco ao controle de %s dos parâmetros, na opção marcada quando é uma escolha',

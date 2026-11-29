@@ -41,7 +41,6 @@ const ETAPA_DO_CRONOGRAMA_PADRAO: EtapaPontuada = {
   produtos: [],
   inicio: '',
   fim: '',
-  emiteParecerIndividual: false,
   bancas: [],
   recursos: [],
   tiposDeDecisao: [],

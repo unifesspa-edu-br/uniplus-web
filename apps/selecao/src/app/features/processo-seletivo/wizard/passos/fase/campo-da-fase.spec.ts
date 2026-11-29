@@ -20,7 +20,6 @@ const campoDe = (field: string) => {
 describe('campoDaRecusaDaFase', () => {
   it.each([
     ['fases[0].produtos', 'produtos'],
-    ['fases[0].emiteParecerIndividual', 'emiteParecerIndividual'],
     ['fases[0].inicio', 'inicio'],
     ['fases[0].fim', 'fim'],
     ['fases[0].noMesmoMomentoDaAnterior', 'noMesmoMomentoDaAnterior'],
@@ -90,6 +89,7 @@ describe('campoDaRecusaDaFase', () => {
     ['fases[0].regraRecurso.atoAncoraCodigo', 'recurso.ancora'],
     ['fases[0].regraRecurso.admiteInstanciaSuperior', 'recurso.admiteInstanciaSuperior'],
     ['fases[0].regraRecurso.efeitoSuspensivo', 'recurso.efeitoSuspensivo'],
+    ['fases[0].regraRecurso.quemPodeRecorrer', 'recurso.quemPodeRecorrer'],
     ['fases[0].regraRecurso.guardaDaVaga', 'recurso.guardaDaVaga'],
     ['fases[0].regraRecurso.prazoSegundaInstanciaValor', 'recurso.prazoSegundaInstanciaValor'],
     ['fases[0].regraRecurso.prazoSegundaInstanciaUnidade', 'recurso.prazoSegundaInstanciaUnidade'],
