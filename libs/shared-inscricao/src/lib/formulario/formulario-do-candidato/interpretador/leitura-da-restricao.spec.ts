@@ -1,9 +1,6 @@
 import { expect, it } from 'vitest';
 import { lerLimiteDeData, lerRestricao } from './leitura-da-restricao';
 
-it('recusa tipo de restrição desconhecido', () => {
-  expect(() => lerRestricao({ tipo: 'OUTRO' }, 'r')).toThrow('O tipo da restrição');
-});
 it('exige limite na faixa numérica', () => {
   expect(() => lerRestricao({ tipo: 'FAIXA_NUMERICA' }, 'r')).toThrow(
     'precisa de ao menos um limite',

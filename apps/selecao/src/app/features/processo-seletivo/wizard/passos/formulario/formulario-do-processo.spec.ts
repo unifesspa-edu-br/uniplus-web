@@ -324,7 +324,10 @@ describe('planoDeGravacao', () => {
       ...conteudo,
       itens: (conteudo.itens ?? []).map((item) => ({
         ...item,
-        regras: { ...item.regras, restricoes: [{ tipo: 'FAIXA_NUMERICA', minimo: 'abc' }] },
+        regras: {
+          ...item.regras,
+          restricoes: [{ tipo: TipoRestricaoValorCodigo.FAIXA_NUMERICA, minimo: 'abc' }],
+        },
       })),
     };
 

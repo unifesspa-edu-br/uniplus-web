@@ -1,12 +1,13 @@
 import { formatarDataBr, formatarTelefone } from '@uniplus/shared-utils';
 
+import { FORMATO_TELEFONE, type CodigoDoFormato } from '../codigos-do-contrato';
 import { lerMunicipio, municipioParaExibir } from './valor-de-municipio-gravado';
 
 /** O que a exibição precisa saber do campo para mostrar a resposta. */
 export interface CampoExibido {
   readonly apresentacao: { readonly tipoDeCampo: { readonly codigo: string } };
   /** O formato de texto do catálogo, como TELEFONE. */
-  readonly formato?: { readonly codigo: string } | null;
+  readonly formato?: { readonly codigo: CodigoDoFormato } | null;
   readonly valoresSelecionaveis?: readonly { codigo: string; descricao?: string | null }[] | null;
 }
 
@@ -40,7 +41,7 @@ const EXIBICAO_POR_TIPO: Readonly<Record<string, Exibicao>> = {
 };
 
 const textoExibido: Exibicao = (campo, valor) =>
-  campo.formato?.codigo === 'TELEFONE' ? formatarTelefone(String(valor)) : String(valor);
+  campo.formato?.codigo === FORMATO_TELEFONE ? formatarTelefone(String(valor)) : String(valor);
 
 /**
  * A resposta como texto, pelo tipo do campo; a opção aparece pelo nome quando o formulário o traz, e o

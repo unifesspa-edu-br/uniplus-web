@@ -24,6 +24,29 @@ const OCORRENCIAS = { minimo: 0, incluiCandidato: false };
 const SEMPRE = { obrigatoriedade: { tipo: 'SEMPRE' } };
 
 describe('arquivo importado no simulador', () => {
+  it('recusa tipo de restrição desconhecido nas regras importadas', () => {
+    const item = { fatoCodigo: 'CAMPO', regras: { ...SEMPRE, restricoes: [{ tipo: 'OUTRO' }] } };
+    const regras = { paginas: [{ codigo: 'DADOS', itens: [item] }] };
+
+    expect(lerArquivoDoFormulario(JSON.stringify({ regras }))).toEqual({
+      valido: false,
+      caminho: 'regras.paginas[0].itens[0].regras.restricoes[0].tipo',
+      mensagem:
+        'O tipo da restrição é FAIXA_NUMERICA, TAMANHO_TEXTO, OPCOES_PERMITIDAS, OPCOES_DAS_RESPOSTAS, MUNICIPIOS_DA_UF ou FAIXA_DE_DATA.',
+    });
+  });
+
+  it('recusa formato desconhecido nas regras importadas', () => {
+    const item = { fatoCodigo: 'CAMPO', regras: SEMPRE, formato: 'INVENTADO' };
+    const regras = { paginas: [{ codigo: 'DADOS', itens: [item] }] };
+
+    expect(lerArquivoDoFormulario(JSON.stringify({ regras }))).toEqual({
+      valido: false,
+      caminho: 'regras.paginas[0].itens[0].formato',
+      mensagem: "O formato de texto 'INVENTADO' não é do vocabulário do catálogo.",
+    });
+  });
+
   it('o arquivo fora da forma é recusado com o caminho do problema, antes de qualquer interpretação', () => {
     expect(
       lerArquivoDoFormulario(

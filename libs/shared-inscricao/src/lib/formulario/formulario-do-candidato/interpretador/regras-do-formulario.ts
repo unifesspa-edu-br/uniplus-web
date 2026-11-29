@@ -7,6 +7,8 @@
  * acusa a divergência quando o contrato muda.
  */
 
+import type { CodigoDoFormato, CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
+
 /** Um valor JSON qualquer: a resposta de um campo, o valor de uma condição. */
 export type ValorJson =
   | string
@@ -50,7 +52,7 @@ export interface LimiteDeDataDasRegras {
 }
 
 export interface RestricaoDasRegras {
-  readonly tipo: string;
+  readonly tipo: CodigoDoTipoDeRestricao;
   readonly minimo?: number | null;
   readonly maximo?: number | null;
   readonly entradas?: readonly OpcoesCondicionadasDasRegras[] | null;
@@ -85,7 +87,7 @@ export interface ItemDasRegras {
   readonly fatoCodigo: string;
   readonly regras: RegrasDoItemDasRegras;
   readonly oferta?: readonly string[] | null;
-  readonly formato?: string | null;
+  readonly formato?: CodigoDoFormato | null;
 }
 
 /** A contagem de ocorrências de um grupo repetível. */

@@ -1,3 +1,4 @@
+import { FORMATO_TELEFONE } from '../codigos-do-contrato';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,7 +88,7 @@ export class CampoDoCandidatoComponent {
   );
   protected readonly vazia = computed(() => estaVazia(this.resposta()));
   /** O telefone vai à API só com os dígitos e aparece com a máscara (formato do catálogo). */
-  private readonly deTelefone = computed(() => this.campo().formato?.codigo === 'TELEFONE');
+  private readonly deTelefone = computed(() => this.campo().formato?.codigo === FORMATO_TELEFONE);
   protected readonly entrada = computed(() =>
     entradaDoCampo(this.campo().formato?.codigo, this.controle()),
   );

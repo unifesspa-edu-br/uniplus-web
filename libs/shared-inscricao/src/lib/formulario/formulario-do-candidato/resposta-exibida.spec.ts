@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { respostaExibida } from './resposta-exibida';
+import { respostaExibida, type CampoExibido } from './resposta-exibida';
 
 describe('respostaExibida', () => {
   it('mostra a opção escolhida pelo nome que o formulário dá, e o código quando não o dá', () => {
@@ -40,7 +40,7 @@ describe('respostaExibida', () => {
 
 describe('respostaExibida de telefone', () => {
   it('mostra o telefone com a máscara, e o que não é telefone como foi gravado', () => {
-    const campo = {
+    const campo: CampoExibido = {
       apresentacao: { tipoDeCampo: { codigo: 'TEXTO' } },
       formato: { codigo: 'TELEFONE' },
     };

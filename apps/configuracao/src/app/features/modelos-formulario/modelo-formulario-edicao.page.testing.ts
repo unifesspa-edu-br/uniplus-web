@@ -1,5 +1,6 @@
 import { ConsequenciaDoDescumprimentoCodigo } from '@uniplus/shared-data/configuracao';
 import { TIPOS_DE_CAMPO_SIMULADOS } from '@uniplus/shared-testing';
+import { responderTiposDeRestricao } from './tipos-de-restricao-simulados.testing';
 import { TipoRestricaoValorCodigo } from '@uniplus/shared-data/configuracao';
 import {
   CONSEQUENCIAS_DO_DESCUMPRIMENTO,
@@ -343,13 +344,14 @@ function responderRecurso(
   if (falha === null) pedido.flush(recurso.dados);
   else pedido.flush(falha.corpo, falha.resposta);
 }
-/** Responde as sete leituras que a tela faz ao abrir. */
+/** Responde as leituras que a tela faz ao abrir, inclusive os tipos de restrição. */
 export function responderCarga(
   controller: HttpTestingController,
   cenario: CenarioDaCarga = {},
 ): void {
   const falhando = cenario.falhando ?? [];
   for (const recurso of recursosDaCarga(cenario)) responderRecurso(controller, recurso, falhando);
+  responderTiposDeRestricao(controller, { falhando: falhando.includes('tipos-de-restricao') });
 }
 export function salvar(tela: HTMLElement): void {
   const botao = Array.from(

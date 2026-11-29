@@ -22,7 +22,7 @@ const item: ItemDoFormulario<number> = {
   regras: {
     exibicao: QUANDO,
     obrigatoriedade: { tipo: 'QUANDO', predicado: QUANDO },
-    restricoes: [{ tipo: 'SUBCONJUNTO', entradas: [{ quando: QUANDO, valores: ['true'] }] }],
+    restricoes: [{ tipo: 'OPCOES_PERMITIDAS', entradas: [{ quando: QUANDO, valores: ['true'] }] }],
     impedimento: { quando: QUANDO, mensagem: 'Só para egressos.' },
   },
 };
@@ -177,7 +177,7 @@ describe('conteudoComCodigos', () => {
 describe('CODIGOS_EM_TEXTO', () => {
   it('mantém o texto que o contrato informa', () => {
     expect(CODIGOS_EM_TEXTO.operador('IGUAL')).toBe('IGUAL');
-    expect(CODIGOS_EM_TEXTO.tipoDeCampo('TEXTO')).toBe('TEXTO');
+    expect(CODIGOS_EM_TEXTO.tipoDeCampo({ codigo: 'TEXTO' })).toBe('TEXTO');
   });
 
   it('troca o código que o contrato não informa por texto vazio', () => {

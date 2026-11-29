@@ -62,6 +62,7 @@ const SEM_RECUSAS = new Map<string, never[]>();
                 [valoresConhecidos]="regras(entrada.item)?.valoresConhecidos ?? []"
                 [ufs]="regras(entrada.item)?.ufs ?? []"
                 [fontesDeOpcoes]="regras(entrada.item)?.fontesDeOpcoes ?? []"
+                [tiposDeRestricao]="contexto().tiposDeRestricao"
                 [recusasDasRestricoes]="
                   contexto().recusas?.porRestricao?.get(entrada.item.fatoCodigo) ?? []
                 "
@@ -89,6 +90,7 @@ const SEM_RECUSAS = new Map<string, never[]>();
                 [erros]="contexto().recusas?.porGrupo?.get(entrada.grupo.codigo) ?? []"
                 [errosPorCampo]="contexto().recusas?.porItem ?? semRecusas"
                 [recusasDasRestricoes]="contexto().recusas?.porRestricao ?? semRecusas"
+                [tiposDeRestricao]="contexto().tiposDeRestricao"
                 (camposEditados)="registrarParte('grupos', entrada.grupo.codigo, $event)"
                 (grupoChange)="conteudoChange.emit(comGrupo(contexto().conteudo, $event))"
                 (anuncio)="anuncio.emit($event)"

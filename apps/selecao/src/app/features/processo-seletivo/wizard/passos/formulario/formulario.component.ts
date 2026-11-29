@@ -1,4 +1,8 @@
-import { comEscopoPeloCodigo } from '@uniplus/shared-data/configuracao';
+import {
+  comEscopoPeloCodigo,
+  fornecerVocabularioDeTiposDeRestricao,
+  VOCABULARIO_DE_TIPOS_DE_RESTRICAO,
+} from '@uniplus/shared-data/configuracao';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -30,13 +34,11 @@ import type { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { abaPelaTecla, abasDoFormulario, type AbaDoFormulario } from './abas-do-formulario';
+import { abaParaGravar } from './aba-para-gravar';
 import { mensagensDoFormulario } from './validacao-do-formulario';
 import { AplicacaoNoServidor } from './servicos/aplicacao-no-servidor.service';
 import { AplicacaoDeModelo } from './servicos/aplicacao-de-modelo.service';
-import {
-  GravacaoDosFormularios,
-  type FormularioParaEnviar,
-} from './servicos/gravacao-dos-formularios.service';
+import { GravacaoDosFormularios } from './servicos/gravacao-dos-formularios.service';
 import { RemocaoDoFormulario } from './servicos/remocao-do-formulario.service';
 import { CamposPressupostosDoFormulario } from './servicos/campos-pressupostos-do-formulario.service';
 import { EdicaoDosFormularios } from './servicos/edicao-dos-formularios.service';
@@ -65,22 +67,6 @@ import { conteudoDaInscricao } from './formularios-do-rascunho';
 
 const SEM_CADASTRO_DO_PROCESSO =
   'O cadastro do processo precisa estar concluído antes de declarar os formulários.';
-
-const paraGravar = ({
-  codigo,
-  nome,
-  fase,
-  ehInscricao,
-  formulario,
-}: AbaDoFormulario): FormularioParaEnviar => ({
-  codigo,
-  nome,
-  fase,
-  daInscricao: ehInscricao,
-  obrigatorio: formulario.obrigatorio,
-  consequenciaDaFaltaDeEnvio: formulario.consequenciaDaFaltaDeEnvio,
-  conteudo: formulario.conteudo,
-});
 
 const anuncioDoAcrescimo = (codigo: string, comModelo: boolean): string =>
   comModelo
@@ -127,6 +113,7 @@ const anuncioDoAcrescimo = (codigo: string, comModelo: boolean): string =>
     EdicaoDosFormularios,
     FasesDosFormularios,
     LeituraDoProcessoNoFormulario,
+    fornecerVocabularioDeTiposDeRestricao(),
     provePassoDoWizard(FormularioPassoComponent),
     // A condição sobre município — o impedimento do campo de município, inclusive — escolhe o
     // valor pela busca no Geo.
@@ -154,6 +141,12 @@ export class FormularioPassoComponent {
   protected readonly campos = inject(CamposPressupostosDoFormulario);
   private readonly injector = inject(Injector);
   private readonly editores = viewChildren(EditorDeFormularioComponent);
+  private readonly vocabularioDeTiposDeRestricao = inject(VOCABULARIO_DE_TIPOS_DE_RESTRICAO);
+  protected readonly tiposDeRestricao = computed(() => ({
+    porTipoDeCampo: this.vocabularioDeTiposDeRestricao.listas(),
+    carregando: this.vocabularioDeTiposDeRestricao.carregando(),
+    erro: this.vocabularioDeTiposDeRestricao.erro(),
+  }));
 
   /** O código da aba escolhida; a primeira quando a escolhida deixou de existir. */
   private readonly abaEscolhida = signal('');
@@ -162,6 +155,7 @@ export class FormularioPassoComponent {
     this.dados.carregarCatalogo();
     this.dados.carregarTermos();
     this.dados.tiposDeCampo.carregar();
+    this.vocabularioDeTiposDeRestricao.carregar();
   }
 
   /** Os formulários do rascunho, na ordem em que o rascunho os guarda. */
@@ -393,7 +387,7 @@ export class FormularioPassoComponent {
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
 
-    return this.gravacao.gravar(processoId, this.abas().map(paraGravar), (codigo) =>
+    return this.gravacao.gravar(processoId, this.abas().map(abaParaGravar), (codigo) =>
       this.selecionarAba(codigo),
     );
   }

@@ -1,66 +1,64 @@
+import type { CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 import {
   FatoDoFormulario,
   ItemDoFormulario,
   LimiteDeDataNoWire,
-  OpcaoDoFormulario,
   OpcoesCondicionadas,
   RestricaoDeValor,
 } from './tipos';
+import type { TipoDeRestricaoOferecido } from './tipos-de-restricao';
 
-export const RESTRICAO_FAIXA_NUMERICA = 'FAIXA_NUMERICA';
-export const RESTRICAO_TAMANHO_TEXTO = 'TAMANHO_TEXTO';
-export const RESTRICAO_OPCOES_PERMITIDAS = 'OPCOES_PERMITIDAS';
-export const RESTRICAO_OPCOES_DAS_RESPOSTAS = 'OPCOES_DAS_RESPOSTAS';
-export const RESTRICAO_MUNICIPIOS_DA_UF = 'MUNICIPIOS_DA_UF';
-export const RESTRICAO_FAIXA_DE_DATA = 'FAIXA_DE_DATA';
+export const RESTRICAO_FAIXA_NUMERICA = 'FAIXA_NUMERICA' satisfies CodigoDoTipoDeRestricao;
+export const RESTRICAO_TAMANHO_TEXTO = 'TAMANHO_TEXTO' satisfies CodigoDoTipoDeRestricao;
+export const RESTRICAO_OPCOES_PERMITIDAS = 'OPCOES_PERMITIDAS' satisfies CodigoDoTipoDeRestricao;
+export const RESTRICAO_OPCOES_DAS_RESPOSTAS =
+  'OPCOES_DAS_RESPOSTAS' satisfies CodigoDoTipoDeRestricao;
+export const RESTRICAO_MUNICIPIOS_DA_UF = 'MUNICIPIOS_DA_UF' satisfies CodigoDoTipoDeRestricao;
+export const RESTRICAO_FAIXA_DE_DATA = 'FAIXA_DE_DATA' satisfies CodigoDoTipoDeRestricao;
 
 export const LIMITE_EM_DATA_FIXA = 'DATA_FIXA';
 export const LIMITE_CONTADO_DO_ENVIO = 'ENVIO';
 
-export const RESTRICOES: readonly OpcaoDoFormulario[] = [
-  { valor: RESTRICAO_FAIXA_NUMERICA, rotulo: 'Faixa de valores' },
-  { valor: RESTRICAO_TAMANHO_TEXTO, rotulo: 'Tamanho do texto' },
-  { valor: RESTRICAO_OPCOES_PERMITIDAS, rotulo: 'Opções permitidas' },
-  { valor: RESTRICAO_OPCOES_DAS_RESPOSTAS, rotulo: 'Opções das respostas anteriores' },
-  { valor: RESTRICAO_MUNICIPIOS_DA_UF, rotulo: 'Municípios da UF respondida' },
-  { valor: RESTRICAO_FAIXA_DE_DATA, rotulo: 'Faixa de datas' },
-];
-
 /** As casas decimais que a faixa admite: as do edital (`FormaDoItem.CasasDecimaisDaFaixa`). */
 export const CASAS_DECIMAIS_DA_FAIXA = 4;
-const TIPOS_DE_SELECAO = new Set(['ESCOLHA_UNICA', 'ESCOLHA_MULTIPLA']);
 
-/** O tipo de campo a que cada restrição de limite se aplica. */
-const CAMPO_DA_RESTRICAO: ReadonlyMap<string, string> = new Map([
-  [RESTRICAO_FAIXA_NUMERICA, 'NUMERO'],
-  [RESTRICAO_TAMANHO_TEXTO, 'TEXTO'],
-  [RESTRICAO_FAIXA_DE_DATA, 'DATA'],
-]);
+/** Sobre quais condições do campo uma restrição de opções faz sentido. */
+export interface CondicoesDoAcrescimo {
+  /** O domínio do fato enumera valores, para as opções permitidas os marcarem. */
+  readonly temValoresConhecidos: boolean;
+  /** Há campo anterior de onde as opções venham. */
+  readonly temFontesDeOpcoes: boolean;
+}
 
 /**
- * As restrições que o administrador pode acrescentar ao campo: a faixa no numérico, o tamanho no de
- * texto e, na seleção, as opções permitidas — quando os valores do domínio são conhecidos, para
- * serem marcados — e as opções das respostas anteriores — quando há campo anterior de onde elas
- * venham. A faixa de datas só no campo de data, como a API confere. Uma por tipo. A do município é posta pela própria tela.
+ * As restrições que o administrador pode acrescentar ao campo: as que a API oferece ao tipo de campo
+ * — ela filtra —, na ordem dela, menos as que o campo já tem (uma por tipo), as opções permitidas
+ * sem valores conhecidos para marcar, as opções das respostas sem campo anterior de onde venham e
+ * as que a tela põe sozinha. O editor só retira da lista: nunca acrescenta o que a API não ofereceu.
+ * A API não oferece o formato do texto; ele vem do dado no catálogo.
  */
 export function restricoesParaAcrescentar(
   item: ItemDoFormulario,
-  temValoresConhecidos: boolean,
-  temFontesDeOpcoes = false,
-): readonly OpcaoDoFormulario[] {
+  oferecidas: readonly TipoDeRestricaoOferecido[],
+  condicoes: CondicoesDoAcrescimo,
+): readonly TipoDeRestricaoOferecido[] {
   const presentes = new Set((item.regras.restricoes ?? []).map((restricao) => restricao.tipo));
-  const selecao = TIPOS_DE_SELECAO.has(item.apresentacao.tipoDeCampo);
-  const cabe = (tipo: string): boolean => {
-    const campo = CAMPO_DA_RESTRICAO.get(tipo);
-    if (campo !== undefined) return item.apresentacao.tipoDeCampo === campo;
-    if (tipo === RESTRICAO_OPCOES_PERMITIDAS) return selecao && temValoresConhecidos;
-    return tipo === RESTRICAO_OPCOES_DAS_RESPOSTAS && selecao && temFontesDeOpcoes;
-  };
-  return RESTRICOES.filter((restricao) => cabe(restricao.valor) && !presentes.has(restricao.valor));
+  return oferecidas.filter(
+    ({ codigo }) => !presentes.has(codigo) && cabeNoCampo(codigo, condicoes),
+  );
 }
 
-/** A restrição recém-acrescentada, ainda sem limite nem valor: o problema dela orienta o preenchimento. */
-export function restricaoNova(tipo: string): RestricaoDeValor {
+function cabeNoCampo(codigo: CodigoDoTipoDeRestricao, condicoes: CondicoesDoAcrescimo): boolean {
+  if (codigo === RESTRICAO_OPCOES_PERMITIDAS) return condicoes.temValoresConhecidos;
+  if (codigo === RESTRICAO_OPCOES_DAS_RESPOSTAS) return condicoes.temFontesDeOpcoes;
+  return codigo !== RESTRICAO_MUNICIPIOS_DA_UF;
+}
+
+/**
+ * A restrição recém-acrescentada, ainda sem limite nem valor: o problema dela orienta o preenchimento.
+ * A API não oferece o formato do texto; ele vem do dado no catálogo.
+ */
+export function restricaoNova(tipo: CodigoDoTipoDeRestricao): RestricaoDeValor {
   switch (tipo) {
     case RESTRICAO_OPCOES_PERMITIDAS:
       return { tipo, entradas: [entradaDeOpcoesNova()] };

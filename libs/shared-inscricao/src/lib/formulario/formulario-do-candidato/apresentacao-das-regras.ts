@@ -8,6 +8,7 @@ import {
   type GrupoApresentado,
   type ValorSelecionavel,
 } from './formulario-do-candidato.model';
+import type { CodigoDoFormato } from '../codigos-do-contrato';
 import type {
   PaginaDasRegras,
   ExibicaoEObrigatoriedadeDasRegras,
@@ -154,8 +155,13 @@ function campoDoItem(item: ItemDasRegras, ordem: number, indicios: Indicios): Ca
       pedirConfirmacao: false,
     },
     valoresSelecionaveis: valores.length > 0 ? valoresSelecionaveis(valores) : null,
-    formato: item.formato ? { codigo: item.formato } : null,
+    formato: formatoDoCampo(item.formato),
   };
+}
+
+/** O formato que o interpretador conhece; o que ele não conhece o leitor das regras já recusou. */
+function formatoDoCampo(formato: CodigoDoFormato | null | undefined): CampoApresentado['formato'] {
+  return formato != null ? { codigo: formato } : null;
 }
 
 function valoresSelecionaveis(codigos: readonly string[]): ValorSelecionavel[] {

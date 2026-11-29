@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { exibidoQuando } from './conteudos-de-exemplo.testing';
 import { problemaDaRestricao, problemaDoGrupoDeOpcoes } from './problemas-da-restricao';
+import type { RestricaoDeValor } from './tipos';
 
 describe('problemaDaRestricao', () => {
-  it.each([
+  it.each<[RestricaoDeValor, string]>([
     [{ tipo: 'FAIXA_NUMERICA', minimo: null, maximo: null }, 'Informe ao menos um limite.'],
     [{ tipo: 'FAIXA_NUMERICA', minimo: 10, maximo: 5 }, 'O mínimo é maior que o máximo.'],
     [{ tipo: 'FAIXA_NUMERICA', minimo: 0.12345, maximo: null }, 'Use no máximo 4 casas decimais.'],

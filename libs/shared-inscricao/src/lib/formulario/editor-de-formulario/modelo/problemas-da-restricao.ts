@@ -14,11 +14,13 @@ import {
   RESTRICAO_OPCOES_PERMITIDAS,
   RESTRICAO_TAMANHO_TEXTO,
 } from './restricoes-de-valor';
+import type { CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 import { LimiteDeDataNoWire, OpcoesCondicionadas, RestricaoDeValor } from './tipos';
 
 /** O que impede a restrição de ser gravada, nos termos da API (`RestricaoValor.Violacao`); nulo quando nada. */
 export function problemaDaRestricao(restricao: RestricaoDeValor): string | null {
-  return PROBLEMA_POR_TIPO.get(restricao.tipo)?.(restricao) ?? null;
+  const problema = Object.entries(PROBLEMA_POR_TIPO).find(([tipo]) => tipo === restricao.tipo);
+  return problema?.[1](restricao) ?? null;
 }
 
 const SEM_LIMITE = 'Informe ao menos um limite.';
@@ -55,32 +57,28 @@ function problemaDoTamanhoDoTexto(restricao: RestricaoDeValor): string | null {
   return minimoDepoisDoMaximo(limites) ? MINIMO_MAIOR : null;
 }
 
-const PROBLEMA_POR_TIPO: ReadonlyMap<string, (restricao: RestricaoDeValor) => string | null> =
-  new Map([
-    [RESTRICAO_FAIXA_NUMERICA, problemaDaFaixaNumerica],
-    [RESTRICAO_TAMANHO_TEXTO, problemaDoTamanhoDoTexto],
-    // O grupo sem valor tem o problema dele, mostrado no próprio grupo (`problemaDoGrupoDeOpcoes`).
-    [
-      RESTRICAO_OPCOES_PERMITIDAS,
-      (restricao) =>
-        (restricao.entradas ?? []).length === 0 ? 'Declare ao menos um grupo de opções.' : null,
-    ],
-    [
-      RESTRICAO_OPCOES_DAS_RESPOSTAS,
-      (restricao) =>
-        (restricao.fatos ?? []).length === 0
-          ? 'Escolha ao menos um campo de onde vêm as opções.'
-          : null,
-    ],
-    [
-      RESTRICAO_MUNICIPIOS_DA_UF,
-      (restricao) =>
-        (restricao.fatos ?? []).length === 1
-          ? null
-          : 'Escolha o campo de UF de onde vêm os municípios.',
-    ],
-    [RESTRICAO_FAIXA_DE_DATA, problemaDaFaixaDeData],
-  ]);
+/** O formato do texto vem do fato, não de uma restrição editada aqui: não tem problema a apontar. */
+type TipoComProblema = Exclude<CodigoDoTipoDeRestricao, 'FORMATO_TEXTO'>;
+
+/** Um mapa exaustivo: um tipo de restrição novo na API não compila até ganhar o problema dele. */
+const PROBLEMA_POR_TIPO: Readonly<
+  Record<TipoComProblema, (restricao: RestricaoDeValor) => string | null>
+> = {
+  [RESTRICAO_FAIXA_NUMERICA]: problemaDaFaixaNumerica,
+  [RESTRICAO_TAMANHO_TEXTO]: problemaDoTamanhoDoTexto,
+  // O grupo sem valor tem o problema dele, mostrado no próprio grupo (`problemaDoGrupoDeOpcoes`).
+  [RESTRICAO_OPCOES_PERMITIDAS]: (restricao) =>
+    (restricao.entradas ?? []).length === 0 ? 'Declare ao menos um grupo de opções.' : null,
+  [RESTRICAO_OPCOES_DAS_RESPOSTAS]: (restricao) =>
+    (restricao.fatos ?? []).length === 0
+      ? 'Escolha ao menos um campo de onde vêm as opções.'
+      : null,
+  [RESTRICAO_MUNICIPIOS_DA_UF]: (restricao) =>
+    (restricao.fatos ?? []).length === 1
+      ? null
+      : 'Escolha o campo de UF de onde vêm os municípios.',
+  [RESTRICAO_FAIXA_DE_DATA]: problemaDaFaixaDeData,
+};
 
 /** Deslocamento ausente ou zero: não precisa ser conferido como número inteiro. */
 const ZERO_OU_AUSENTE = (valor: null | number | string | undefined): boolean =>

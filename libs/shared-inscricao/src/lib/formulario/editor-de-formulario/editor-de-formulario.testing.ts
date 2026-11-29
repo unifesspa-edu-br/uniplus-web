@@ -3,6 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { SO_IGUALDADE } from '../editor-de-condicoes/operadores-de-exemplo.testing';
 import { EditorDeFormularioComponent } from './editor-de-formulario';
+import { TIPOS_DE_RESTRICAO_DA_API } from './modelo/tipos-de-restricao.testing';
 import type {
   ApresentacaoDoCampo,
   ConteudoDoFormulario,
@@ -107,6 +108,7 @@ export class CenarioDoEditorDeFormulario {
     this.entrada('catalogo', [fato('A'), fato('B'), fato('C')]);
     this.entrada('finalidade', 'INSCRICAO');
     this.entrada('idBase', 'f');
+    this.entrada('tiposDeRestricao', TIPOS_DE_RESTRICAO_DA_API);
     this.fixture.componentInstance.conteudoChange.subscribe((novo) => this.receber(novo));
     this.detectar();
   }

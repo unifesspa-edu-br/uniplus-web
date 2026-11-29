@@ -166,13 +166,16 @@ async function atenderModelo(route: Route, gravacoes: Gravacoes, recusa: object 
   }
 }
 
-/** Os catálogos que o editor lê ao abrir, o modelo e o que o PUT recebeu; `recusa` faz o PUT falhar. */
+/** Os catálogos e os tipos de restrição que o editor lê ao abrir, o modelo e o que o PUT recebeu; `recusa` faz o PUT falhar. */
 async function mockarApi(page: Page, recusa: object | null = null): Promise<Gravacoes> {
   const gravacoes: Gravacoes = { corpos: [] };
   await mockarVocabularioDeTiposDeCampo(page);
   await page.route(
     /\/api\/configuracao\/(tipos-processo|fases-canonicas|tipos-documento|termos-consentimento)(\?.*)?$/,
     (route) => responderJson(route, 200, []),
+  );
+  await page.route('**/api/configuracao/vocabularios/tipos-restricao-valor?*', (route) =>
+    responderJson(route, 200, []),
   );
   await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (route) =>
     responderJson(route, 200, ['NOME', 'ESCOLA_PUBLICA'].map(fatoDoCatalogo)),

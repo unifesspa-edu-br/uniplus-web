@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { item } from './conteudos-de-exemplo.testing';
 import { problemaDaRestricao, problemaDoLimiteDeData } from './problemas-da-restricao';
 import { limiteDeDataNovo, restricaoNova, restricoesParaAcrescentar } from './restricoes-de-valor';
+import type { RestricaoDeValor } from './tipos';
+import { TIPOS_DE_RESTRICAO_DA_API } from './tipos-de-restricao.testing';
 
 describe('faixa de datas', () => {
   const dataFixa = (data: string | null) => ({ ancora: 'DATA_FIXA', data });
@@ -12,25 +14,19 @@ describe('faixa de datas', () => {
     dias,
   });
 
-  it('é oferecida só no campo de data, uma por tipo', () => {
+  it('a faixa é oferecida ao campo de data, uma por tipo', () => {
     const data = item('NASCIMENTO', 0, 'S1', { apresentacao: { tipoDeCampo: 'DATA' } });
+    const daApi = TIPOS_DE_RESTRICAO_DA_API.porTipoDeCampo.DATA;
+    const todas = { temValoresConhecidos: true, temFontesDeOpcoes: true };
 
-    expect(restricoesParaAcrescentar(data, false).map((r) => r.valor)).toEqual(['FAIXA_DE_DATA']);
-    expect(
-      restricoesParaAcrescentar(
-        { ...data, regras: { ...data.regras, restricoes: [restricaoNova('FAIXA_DE_DATA')] } },
-        false,
-      ),
-    ).toEqual([]);
-    for (const tipo of ['NUMERO', 'TEXTO', 'SIM_OU_NAO', 'ESCOLHA_UNICA']) {
-      expect(
-        restricoesParaAcrescentar(
-          item('X', 0, 'S1', { apresentacao: { tipoDeCampo: tipo } }),
-          true,
-          true,
-        ).map((r) => r.valor),
-      ).not.toContain('FAIXA_DE_DATA');
-    }
+    expect(restricoesParaAcrescentar(data, daApi, todas).map((r) => r.codigo)).toEqual([
+      'FAIXA_DE_DATA',
+    ]);
+    const comFaixa = {
+      ...data,
+      regras: { ...data.regras, restricoes: [restricaoNova('FAIXA_DE_DATA')] },
+    };
+    expect(restricoesParaAcrescentar(comFaixa, daApi, todas)).toEqual([]);
   });
 
   it('nasce sem limite, e o limite novo nasce na referência escolhida', () => {
@@ -43,7 +39,7 @@ describe('faixa de datas', () => {
     expect(limiteDeDataNovo('ENVIO')).toEqual({ ancora: 'ENVIO', anos: 0, dias: 0 });
   });
 
-  it.each([
+  it.each<[RestricaoDeValor, string]>([
     [{ tipo: 'FAIXA_DE_DATA', dataMinima: null, dataMaxima: null }, 'Informe ao menos um limite.'],
     [
       {

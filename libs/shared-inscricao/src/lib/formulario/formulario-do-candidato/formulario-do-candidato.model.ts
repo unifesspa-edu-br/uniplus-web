@@ -1,5 +1,6 @@
 import type { DadoRevelavel } from '@uniplus/shared-utils';
 
+import type { CodigoDoFormato } from '../codigos-do-contrato';
 import type {
   ApresentacaoDaPagina,
   ApresentacaoDoCampo,
@@ -28,7 +29,7 @@ export interface CampoApresentado {
   readonly fatoCodigo: string;
   readonly ordem: number;
   readonly apresentacao: ApresentacaoDoCampo<ValorDeEnumDaResposta>;
-  readonly formato?: ValorDeEnumDaResposta | null;
+  readonly formato?: ValorDeEnumDaResposta<CodigoDoFormato> | null;
   readonly valoresSelecionaveis?: readonly ValorSelecionavel[] | null;
 }
 
@@ -45,8 +46,8 @@ export interface GrupoApresentado {
  * tela mostra. O rótulo falta nas seções que o formulário monta a partir das regras, sem resposta
  * da API por trás.
  */
-export interface ValorDeEnumDaResposta {
-  readonly codigo: string;
+export interface ValorDeEnumDaResposta<C extends string = string> {
+  readonly codigo: C;
   readonly rotulo?: string;
 }
 
@@ -82,7 +83,7 @@ export interface PressupostoDoFormulario {
   readonly fatoCodigo: string;
   readonly rotulo?: string | null;
   readonly tipoDeCampo?: ValorDeEnumDaResposta | null;
-  readonly formato?: ValorDeEnumDaResposta | null;
+  readonly formato?: ValorDeEnumDaResposta<CodigoDoFormato> | null;
   readonly valoresSelecionaveis?: readonly ValorSelecionavel[] | null;
   readonly calculadoDe?: readonly string[] | null;
 }
@@ -174,14 +175,26 @@ export function erroEm(erro: ErroDoServidor, codigo: string): boolean {
   return campoEm(erro.campo, codigo);
 }
 
+/** O que a localização lê do formulário: só os nomes, que não dependem de como o contrato traz os enums. */
+export interface FormularioComRotulos {
+  readonly coleta: {
+    readonly itens: readonly {
+      readonly fatoCodigo: string;
+      readonly apresentacao: { readonly rotulo: string };
+    }[];
+    readonly grupos: readonly { readonly codigo: string; readonly rotulo: string }[];
+  };
+  readonly termos: readonly {
+    readonly codigoNasRegras: string;
+    readonly conteudo: { readonly nome: string };
+  }[];
+}
+
 /**
  * O rótulo com que a tela chama o campo da recusa, ou `null` quando o formulário não o tem: o dado, o
  * grupo — ele ou algo de dentro dele — ou o termo, que a recusa cita pelo código nas regras.
  */
-export function localizarCampo(
-  formulario: Pick<FormularioDoCandidato, 'coleta' | 'termos'>,
-  campo: string,
-): string | null {
+export function localizarCampo(formulario: FormularioComRotulos, campo: string): string | null {
   const { itens, grupos } = formulario.coleta;
   return (
     itens.find((item) => item.fatoCodigo === campo)?.apresentacao.rotulo ??

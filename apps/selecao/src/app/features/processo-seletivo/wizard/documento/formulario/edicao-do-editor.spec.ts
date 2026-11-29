@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import {
   EditorDeFormularioComponent,
+  SEM_TIPOS_DE_RESTRICAO,
   type FatoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import { TipoDaObrigatoriedadeDoFormulario as Obrigatoriedade } from '@uniplus/shared-data/selecao';
@@ -53,6 +54,7 @@ describe('edição do documento pelo editor', () => {
     fixture.componentRef.setInput('conteudo', atual.conteudo);
     fixture.componentRef.setInput('catalogo', FATOS);
     fixture.componentRef.setInput('finalidade', 'INSCRICAO');
+    fixture.componentRef.setInput('tiposDeRestricao', SEM_TIPOS_DE_RESTRICAO);
     fixture.componentInstance.edicao.subscribe((edicao) => {
       atual = aceita(documentoDoConteudo(atual, edicao, CATALOGOS));
       fixture.componentRef.setInput('conteudo', atual.conteudo);

@@ -1,0 +1,152 @@
+@if (restricoes().length > 0 || paraAcrescentar().length > 0) {
+<fieldset class="editor-formulario__restricoes">
+  <legend class="field__label">Restrições da resposta</legend>
+
+  @for (restricao of restricoes(); track restricao.tipo; let indice = $index) {
+  <fieldset class="editor-formulario__restricao" [attr.aria-describedby]="descricaoDa(restricao)">
+    <legend class="field__label">{{ rotuloDoTipo(restricao.tipo, indice) }}</legend>
+
+    @if (orientaRetirada(restricao)) {
+    <p class="field__hint" [id]="idDe(restricao) + '-fora-da-lista'">Retire esta restrição.</p>
+    } @switch (restricao.tipo) { @case (faixa) {
+    <insc-faixa-de-limites
+      rotuloDoMinimo="Mínimo"
+      rotuloDoMaximo="Máximo"
+      modoDeEntrada="decimal"
+      [restricao]="restricao"
+      [idBase]="idDe(restricao)"
+      [disabled]="disabled()"
+      (limiteChange)="trocarLimite(indice, $event)"
+    />
+    } @case (faixaDeData) {
+    <insc-faixa-de-datas
+      [restricao]="restricao"
+      [idBase]="idDe(restricao)"
+      [recusas]="recusasDaRestricao(restricao)"
+      [disabled]="disabled()"
+      (limiteChange)="trocarLimiteDeData(indice, $event)"
+    />
+    } @case (tamanho) {
+    <insc-faixa-de-limites
+      rotuloDoMinimo="Mínimo de caracteres"
+      rotuloDoMaximo="Máximo de caracteres"
+      [restricao]="restricao"
+      [idBase]="idDe(restricao)"
+      [disabled]="disabled()"
+      (limiteChange)="trocarLimite(indice, $event)"
+    />
+    } @case (opcoes) {
+    <p class="field__hint">
+      O candidato escolhe entre as opções de todos os grupos cuja condição vale. O grupo sem
+      condição vale sempre.
+    </p>
+    @for (entrada of restricao.entradas ?? []; track $index; let grupo = $index) {
+    <insc-grupo-de-opcoes
+      [entrada]="entrada"
+      [posicao]="grupo + 1"
+      [valoresConhecidos]="valoresConhecidos()"
+      [fatos]="fatos()"
+      [nomeDoCampo]="nome()"
+      [idBase]="idDe(restricao) + '-grupo-' + grupo"
+      [disabled]="disabled()"
+      [removivel]="(restricao.entradas ?? []).length > 1"
+      [recusas]="recusasDoGrupo(entrada)"
+      (entradaChange)="trocarEntrada(indice, grupo, $event)"
+      (camposEditados)="registrarEntrada(indice, grupo, $event)"
+      (remover)="removerEntrada(indice, grupo)"
+    />
+    }
+    <button
+      class="btn btn--secondary btn--sm"
+      type="button"
+      [disabled]="disabled()"
+      (click)="acrescentarEntrada(indice)"
+    >
+      Acrescentar grupo de opções
+    </button>
+    } @case (dasRespostas) {
+    <div
+      class="editor-formulario__opcoes"
+      role="group"
+      [attr.aria-label]="'Campos de onde vêm as opções de ' + nome()"
+    >
+      @for (fonte of fontesDaRestricao(restricao); track fonte.codigo) {
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="(restricao.fatos ?? []).includes(fonte.codigo)"
+          [disabled]="disabled()"
+          (change)="alternarFonte(indice, fonte.codigo)"
+        />
+        <span class="checkbox__box" aria-hidden="true"></span>
+        {{ fonte.nome }}
+      </label>
+      }
+    </div>
+    <p class="field__hint">O candidato escolhe entre as respostas que deu nos campos marcados.</p>
+    } @case (municipios) {
+    <div class="field">
+      <label class="field__label" [for]="idDe(restricao) + '-uf'">Campo de UF</label>
+      <select
+        class="select"
+        [id]="idDe(restricao) + '-uf'"
+        [disabled]="disabled()"
+        (change)="trocarUf(indice, $event)"
+      >
+        <option value="" [selected]="(restricao.fatos ?? []).length === 0">
+          Escolha o campo de UF
+        </option>
+        @for (uf of ufsDaRestricao(restricao); track uf.codigo) {
+        <option [value]="uf.codigo" [selected]="(restricao.fatos ?? [])[0] === uf.codigo">
+          {{ uf.nome }}
+        </option>
+        }
+      </select>
+    </div>
+    } } @if (restricao.tipo !== faixaDeData) {
+    <insc-erros-da-restricao
+      [problema]="problema(restricao)"
+      [recusas]="recusasDaRestricao(restricao)"
+      [idBase]="idDe(restricao)"
+    />
+    } @if (restricao.tipo !== municipios) {
+    <button
+      class="btn btn--tertiary btn--sm"
+      type="button"
+      [disabled]="disabled()"
+      (click)="remover(indice)"
+    >
+      {{ textoDeRemocao(restricao.tipo, indice) }}
+    </button>
+    }
+  </fieldset>
+  } @if (paraAcrescentar().length > 0) {
+  <div class="editor-formulario__acrescentar">
+    <div class="field">
+      <label class="field__label" [for]="idBase() + '-restricao'">Restrição a acrescentar</label>
+      <select
+        class="select"
+        [id]="idBase() + '-restricao'"
+        [disabled]="disabled()"
+        (change)="escolhida.set(valorDe($event))"
+      >
+        <option value="" [selected]="escolha() === ''">Escolha a restrição</option>
+        @for (opcao of paraAcrescentar(); track opcao.codigo) {
+        <option [value]="opcao.codigo" [selected]="escolha() === opcao.codigo">
+          {{ opcao.rotulo }}
+        </option>
+        }
+      </select>
+    </div>
+    <button
+      class="btn btn--secondary btn--sm"
+      type="button"
+      [disabled]="disabled() || escolha() === ''"
+      (click)="acrescentar()"
+    >
+      Acrescentar restrição
+    </button>
+  </div>
+  }
+</fieldset>
+}

@@ -306,6 +306,9 @@ export {
 } from './vocabulario';
 export {
   fornecerVocabularioDeTiposDoDado,
+  fornecerVocabularioDeTiposDeRestricao,
+  VOCABULARIO_DE_TIPOS_DE_RESTRICAO,
+  type VocabulariosDeTiposDeRestricao,
   VOCABULARIO_DE_TIPOS_DO_DADO,
   fornecerVocabularioDePapeisDeBanca,
   fornecerVocabularioDeTiposDeDecisao,
@@ -318,6 +321,7 @@ export {
   type VocabulariosDeConfiguracao,
   type TipoDeCampo,
   type TipoDoDado,
+  type TipoDeRestricaoDeValor,
   type QuantidadeDeValores,
   type OrigemFato,
   type FonteValoresFato,

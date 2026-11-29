@@ -1,4 +1,7 @@
-import type { FormularioApresentado } from '@uniplus/shared-data/configuracao';
+import type {
+  FormularioApresentado,
+  TipoRestricaoValorCodigo,
+} from '@uniplus/shared-data/configuracao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 
 type Formulario = JsonDaApi<FormularioApresentado>;
@@ -106,7 +109,10 @@ function paginaDoEndereco(condicaoDaAldeia: Condicao) {
 
 const RENDA_DA_COMPOSICAO = {
   fatoCodigo: 'RENDA',
-  regras: { obrigatoriedade: SEMPRE, restricoes: [{ tipo: 'FAIXA_NUMERICA', minimo: 0 }] },
+  regras: {
+    obrigatoriedade: SEMPRE,
+    restricoes: [{ tipo: 'FAIXA_NUMERICA' satisfies `${TipoRestricaoValorCodigo}`, minimo: 0 }],
+  },
 };
 
 const GRUPO_DA_COMPOSICAO = {

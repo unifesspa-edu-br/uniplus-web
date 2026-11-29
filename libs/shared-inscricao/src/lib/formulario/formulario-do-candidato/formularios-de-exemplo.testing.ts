@@ -1,5 +1,6 @@
 import type { CepEncontrado } from '@uniplus/shared-ui/components';
 
+import type { CodigoDoFormato } from '../codigos-do-contrato';
 import type {
   ApresentacaoDaPagina,
   ApresentacaoDoCampo,
@@ -43,7 +44,9 @@ export const grupoDasRegras = (
 
 /** O que o campo de exemplo aceita além do rótulo e do tipo; o formato vai só pelo código. */
 type OutrosDoCampo = Partial<Omit<CampoApresentado, 'apresentacao' | 'formato'>> &
-  Partial<Pick<ApresentacaoDoCampo, 'ajuda' | 'pedirConfirmacao'>> & { readonly formato?: string };
+  Partial<Pick<ApresentacaoDoCampo, 'ajuda' | 'pedirConfirmacao'>> & {
+    readonly formato?: CodigoDoFormato;
+  };
 
 export const campoApresentado = (
   fatoCodigo: string,

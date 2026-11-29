@@ -1,5 +1,6 @@
 import { deslocarDia, diaDoCalendario } from '@uniplus/shared-utils';
 
+import type { CodigoDoFormato, CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 import { atendeAoFormato, ufDoCodigoIbge } from './formatos';
 import {
   codigosDa,
@@ -21,14 +22,14 @@ export interface OpcoesDaRestricao {
 }
 
 /** Os tipos de restrição sobre a resposta, pelo token do contrato. */
-export const FAIXA_NUMERICA = 'FAIXA_NUMERICA';
-export const TAMANHO_TEXTO = 'TAMANHO_TEXTO';
-export const OPCOES_PERMITIDAS = 'OPCOES_PERMITIDAS';
-export const OPCOES_DAS_RESPOSTAS = 'OPCOES_DAS_RESPOSTAS';
-export const MUNICIPIOS_DA_UF = 'MUNICIPIOS_DA_UF';
+export const FAIXA_NUMERICA = 'FAIXA_NUMERICA' satisfies CodigoDoTipoDeRestricao;
+export const TAMANHO_TEXTO = 'TAMANHO_TEXTO' satisfies CodigoDoTipoDeRestricao;
+export const OPCOES_PERMITIDAS = 'OPCOES_PERMITIDAS' satisfies CodigoDoTipoDeRestricao;
+export const OPCOES_DAS_RESPOSTAS = 'OPCOES_DAS_RESPOSTAS' satisfies CodigoDoTipoDeRestricao;
+export const MUNICIPIOS_DA_UF = 'MUNICIPIOS_DA_UF' satisfies CodigoDoTipoDeRestricao;
 /** O formato do campo de texto, que a avaliação confere junto das restrições declaradas. */
-export const FORMATO_TEXTO = 'FORMATO_TEXTO';
-export const FAIXA_DE_DATA = 'FAIXA_DE_DATA';
+export const FORMATO_TEXTO = 'FORMATO_TEXTO' satisfies CodigoDoTipoDeRestricao;
+export const FAIXA_DE_DATA = 'FAIXA_DE_DATA' satisfies CodigoDoTipoDeRestricao;
 
 /**
  * O que a restrição consulta além da resposta: os fatos já resolvidos e o dia do envio, `AAAA-MM-DD` no
@@ -45,7 +46,7 @@ export interface ContextoDaResposta {
  * deixa escolher, quando limita a escolha a um conjunto.
  */
 export interface Restricao {
-  readonly tipo: string;
+  readonly tipo: CodigoDoTipoDeRestricao;
   readonly fatosCitados: readonly string[];
   avaliar(resposta: ValorJson, contexto: ContextoDaResposta): Ternario;
   opcoes(fatos: Fatos): OpcoesDaRestricao | null;
@@ -102,7 +103,7 @@ export class FormatoDeTexto implements Restricao {
   readonly tipo = FORMATO_TEXTO;
   readonly fatosCitados: readonly string[] = [];
 
-  constructor(private readonly formato: string) {}
+  constructor(private readonly formato: CodigoDoFormato) {}
 
   avaliar(resposta: ValorJson): Ternario {
     return comoTernario(typeof resposta === 'string' && atendeAoFormato(this.formato, resposta));

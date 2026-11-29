@@ -1,10 +1,12 @@
 import { digitosDoTelefone } from '@uniplus/shared-utils';
 
+import type { CodigoDoFormato } from '../../codigos-do-contrato';
+
 /**
  * Os formatos de texto do catálogo de fatos e a conferência de cada um, idêntica à dos tipos de valor
  * da API: o interpretador não pode ser mais rígido nem mais frouxo que o servidor.
  */
-const CONFERENCIAS: Readonly<Record<string, (texto: string) => boolean>> = {
+const CONFERENCIAS: Readonly<Record<CodigoDoFormato, (texto: string) => boolean>> = {
   LIVRE: () => true,
   CPF: ehCpf,
   EMAIL: ehEmail,
@@ -13,12 +15,12 @@ const CONFERENCIAS: Readonly<Record<string, (texto: string) => boolean>> = {
   NOME_PESSOA: ehNomeDePessoa,
 };
 
-export function ehFormatoConhecido(formato: string): boolean {
+export function ehFormatoConhecido(formato: string): formato is CodigoDoFormato {
   return Object.hasOwn(CONFERENCIAS, formato);
 }
 
 /** A resposta atende ao formato; o formato tem de ser conhecido. */
-export function atendeAoFormato(formato: string, texto: string): boolean {
+export function atendeAoFormato(formato: CodigoDoFormato, texto: string): boolean {
   return CONFERENCIAS[formato](texto);
 }
 

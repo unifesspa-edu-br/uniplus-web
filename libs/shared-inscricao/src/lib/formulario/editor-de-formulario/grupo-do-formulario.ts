@@ -34,6 +34,7 @@ import {
 } from './modelo/constantes';
 import { fatosCitaveisPeloGrupo, motivoDaRemocaoTravadaDoGrupo } from './modelo/grupos';
 import { type RecusaDaRestricao } from './modelo/recusas';
+import { SEM_TIPOS_DE_RESTRICAO, type TiposDeRestricaoDoEditor } from './modelo/tipos-de-restricao';
 import {
   type ConteudoDoFormulario,
   type FatoDoFormulario,
@@ -208,6 +209,7 @@ const ANUNCIO_DO_CANDIDATO_INCLUIDO =
         [remocoesTravadas]="remocoesTravadas()"
         [tiposDeCampo]="tiposDeCampo()"
         [fatosIndisponiveis]="fatosIndisponiveis()"
+        [tiposDeRestricao]="tiposDeRestricao()"
         (grupoChange)="emitir($event)"
         (camposEditados)="camposEditados.emit($event)"
         (anuncio)="anuncio.emit($event)"
@@ -244,6 +246,7 @@ export class GrupoDoFormularioComponent {
   /** Os fatos de outra finalidade, que não podem entrar neste formulário. */
   readonly fatosIndisponiveis = input<readonly string[]>([]);
   readonly tiposDeCampo = input<readonly TipoDeCampoDoVocabulario[]>([]);
+  readonly tiposDeRestricao = input<TiposDeRestricaoDoEditor>(SEM_TIPOS_DE_RESTRICAO);
 
   readonly camposEditados = output<CamposEditadosDoFormulario>();
   readonly grupoChange = output<GrupoDoFormulario>();

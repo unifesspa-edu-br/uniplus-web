@@ -33,6 +33,10 @@ import {
 import { type RecusaDaRestricao } from '../modelo/recusas';
 import { fontesDasOpcoes } from '../modelo/restricoes-de-valor';
 import {
+  SEM_TIPOS_DE_RESTRICAO,
+  type TiposDeRestricaoDoEditor,
+} from '../modelo/tipos-de-restricao';
+import {
   type ConteudoDoFormulario,
   type FatoDoFormulario,
   type GrupoDoFormulario,
@@ -72,6 +76,7 @@ import {
             [erros]="errosPorCampo().get(campo.fatoCodigo) ?? []"
             [valoresConhecidos]="valoresConhecidos().get(campo.fatoCodigo) ?? []"
             [fontesDeOpcoes]="fontesDeOpcoes().get(campo.fatoCodigo) ?? []"
+            [tiposDeRestricao]="tiposDeRestricao()"
             [recusasDasRestricoes]="recusasDasRestricoes().get(campo.fatoCodigo) ?? []"
             [travadoPor]="travaDo(campo)"
             [remocaoTravadaPor]="remocoesTravadas().get(campo.fatoCodigo) ?? null"
@@ -135,6 +140,7 @@ export class CamposDoGrupoComponent {
   /** Os fatos de outra finalidade, que não podem entrar neste formulário. */
   readonly fatosIndisponiveis = input<readonly string[]>([]);
   readonly tiposDeCampo = input<readonly TipoDeCampoDoVocabulario[]>([]);
+  readonly tiposDeRestricao = input<TiposDeRestricaoDoEditor>(SEM_TIPOS_DE_RESTRICAO);
 
   readonly grupoChange = output<GrupoDoFormulario>();
   /** O que anunciar na região de status do editor: o acréscimo, o movimento ou a recusa. */

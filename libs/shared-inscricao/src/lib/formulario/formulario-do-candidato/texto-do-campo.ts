@@ -1,3 +1,4 @@
+import { valorPeloCodigo, type CodigoDoFormato } from '../codigos-do-contrato';
 import type { CampoApresentado } from './formulario-do-candidato.model';
 import { respostaDoTextoLivre } from './confirmacao-do-campo';
 import type { ControleDoCampo } from './controle-do-campo';
@@ -17,7 +18,8 @@ export interface EntradaDoControle {
   readonly tipo: string;
 }
 
-const ENTRADA_DO_FORMATO: Readonly<Record<string, EntradaDoControle>> = {
+/** O formato livre não tem teclado próprio: cai no que o controle manda. */
+const ENTRADA_DO_FORMATO: Readonly<Record<Exclude<CodigoDoFormato, 'LIVRE'>, EntradaDoControle>> = {
   CPF: { inputmode: 'numeric', autocomplete: 'off', tipo: 'text' },
   TELEFONE: { inputmode: 'tel', autocomplete: 'tel', tipo: 'tel' },
   CEP: { inputmode: 'numeric', autocomplete: 'postal-code', tipo: 'text' },
@@ -27,11 +29,11 @@ const ENTRADA_DO_FORMATO: Readonly<Record<string, EntradaDoControle>> = {
 
 /** O teclado, o preenchimento automático e o tipo do `input`: pelo formato do campo, ou pelo controle. */
 export function entradaDoCampo(
-  formato: string | null | undefined,
+  formato: CodigoDoFormato | null | undefined,
   controle: ControleDoCampo,
 ): EntradaDoControle {
   return (
-    ENTRADA_DO_FORMATO[formato ?? ''] ?? {
+    valorPeloCodigo(ENTRADA_DO_FORMATO, formato) ?? {
       inputmode: controle === 'numero' ? 'decimal' : 'text',
       autocomplete: 'off',
       tipo: controle === 'data' ? 'date' : 'text',

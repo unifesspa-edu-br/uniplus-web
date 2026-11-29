@@ -1,3 +1,4 @@
+import type { CodigoDoFormato } from '../../codigos-do-contrato';
 import { atendeAoFormato, ufDoCodigoIbge } from './formatos';
 
 /**
@@ -5,7 +6,7 @@ import { atendeAoFormato, ufDoCodigoIbge } from './formatos';
  * para o interpretador não aceitar o que o servidor recusa, nem recusar o que ele aceita.
  */
 describe('formatos de texto', () => {
-  it.each([
+  it.each<[CodigoDoFormato, string, boolean]>([
     ['CPF', '163.287.930-14', true],
     ['CPF', '163287930-14', true],
     ['CPF', '111.222.333-44', false],
