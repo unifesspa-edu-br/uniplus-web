@@ -6,6 +6,10 @@
   padding-block-end: var(--space-4);
 }
 
+.cfg-email {
+  overflow-wrap: anywhere;
+}
+
 /* O cabeçalho pertence ao ui-dialog, fora da visão deste componente: só o ::ng-deep o alcança. */
 :host ::ng-deep .uni-dialog__header {
   align-items: center;

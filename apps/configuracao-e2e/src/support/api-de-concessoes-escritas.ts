@@ -31,6 +31,7 @@ export const CONCESSAO: JsonDaApi<ConcessaoDto> = {
   revogadaPelaRevisaoId: null,
   motivoRevogacao: null,
   ativa: true,
+  emailDoBeneficiario: 'maria.exemplo@exemplo.invalid',
 };
 
 /**

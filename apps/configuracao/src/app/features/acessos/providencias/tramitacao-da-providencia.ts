@@ -5,6 +5,7 @@ import {
   Injectable,
   Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   signal,
@@ -18,9 +19,17 @@ import {
   ProblemI18nService,
   distribuirCausas,
   type CausasDistribuidas,
+  useApiResource,
+  withVendorMime,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { ProvidenciasApi, type ProvidenciaDto } from '@uniplus/shared-data/autorizacao';
+import { acompanharLeitura } from '@uniplus/shared-ui/components';
+import {
+  AUTORIZACAO_BASE_PATH,
+  ProvidenciasApi,
+  type ConcessaoDto,
+  type ProvidenciaDto,
+} from '@uniplus/shared-data/autorizacao';
 import { descartarRecusasDoServidor, marcarCausasNoControle } from '../../../shared/formulario';
 import { mensagemDaRecusa, mensagemDasDemaisCausas } from '../falha-de-servidor';
 import { type CampoDaRevogacao, campoDaRevogacao } from '../revogacao-de-concessoes';
@@ -68,6 +77,32 @@ export class TramitacaoDaProvidencia {
   });
   readonly email = new FormControl('', { nonNullable: true });
   readonly aberto = signal<AtoSobreAProvidencia | null>(null);
+  private readonly basePath = inject(AUTORIZACAO_BASE_PATH);
+  private readonly concessao = useApiResource<ConcessaoDto>(() => {
+    const id = this.aberto() === 'atender' ? this.store.dados()?.concessao.id : undefined;
+    if (!id) return undefined;
+    return {
+      url: `${this.basePath}/api/autorizacao/concessoes/${encodeURIComponent(id)}`,
+      context: withVendorMime('concessao', 1),
+    };
+  });
+  readonly emailDoBeneficiario = () => this.concessao.data()?.emailDoBeneficiario;
+  readonly concessaoPronta = computed(
+    () => this.concessao.value()?.ok === true && !this.concessao.isLoading(),
+  );
+  private readonly falhaDaConcessao = computed(() => {
+    const problema = this.concessao.problem();
+    if (problema) return this.problemas.resolve(problema).title || FALHA_INESPERADA;
+    return this.concessao.error() ? FALHA_INESPERADA : null;
+  });
+  readonly leituraDaConcessao = acompanharLeitura({
+    assunto: 'concessão',
+    falha: this.falhaDaConcessao,
+    pendente: this.concessao.isLoading,
+    recarregar: () => this.concessao.reload(),
+    destino: () =>
+      this.host.nativeElement.querySelector<HTMLElement>('dialog[open] input[type="email"]'),
+  });
   readonly tentou = signal(false);
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -102,6 +137,7 @@ export class TramitacaoDaProvidencia {
     const ato = this.aberto();
     const providencia = this.store.dados();
     if (ato === null || providencia === null || this.enviando()) return;
+    if (ato === 'atender' && !this.concessaoPronta()) return;
     if (!this.aindaElegivel(providencia)) this.aberto.set(null);
     else if (this.conferirCampos(ato)) void this.enviar(ato, providencia.id);
   }

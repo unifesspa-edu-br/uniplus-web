@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { ConcessaoDto } from '@uniplus/shared-data/autorizacao';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  FalhaDeLeituraComponent,
+  SpinnerComponent,
+  type LeituraAcompanhada,
+} from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { LIMITE_DO_MOTIVO } from './motivo-dialog.component';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
@@ -13,6 +19,9 @@ export interface ConfirmacaoDaRevogacao {
   readonly confirmacaoEmail: string;
 }
 
+type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'validaAte'> &
+  Partial<Pick<ConcessaoDto, 'concedidaEm' | 'emailDoBeneficiario'>>;
+
 /**
  * Diálogo da revogação: mostra a concessão que será retirada e pede o e-mail do beneficiário e o motivo.
  * O botão só se habilita com o e-mail preenchido; a API confere se ele é o do beneficiário.
@@ -20,7 +29,14 @@ export interface ConfirmacaoDaRevogacao {
 @Component({
   selector: 'cfg-revogar-concessao-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, DialogComponent, SpinnerComponent, DateBrPipe],
+  imports: [
+    ReactiveFormsModule,
+    AlertComponent,
+    DialogComponent,
+    FalhaDeLeituraComponent,
+    SpinnerComponent,
+    DateBrPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: [
     '../../shared/sobreposicao/sobreposicao.css',
@@ -32,12 +48,24 @@ export interface ConfirmacaoDaRevogacao {
         @if (erro()) {
           <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
         }
+        @if (leituraDaConcessao(); as leitura) {
+          <ui-falha-de-leitura titulo="Não foi possível carregar a concessão" [leitura]="leitura" />
+          @if (leitura.pendente() && !leitura.visivel()) {
+            <p role="status"><ui-spinner spinnerSize="sm" /> Carregando a concessão…</p>
+          }
+        }
         @if (concessao(); as c) {
           <dl class="cfg-detail-list" aria-label="Concessão a revogar">
             <div>
               <dt>Beneficiário</dt>
               <dd>{{ pessoa(c) }}</dd>
             </div>
+            @if (emailDoBeneficiario() || c.emailDoBeneficiario; as emailExibido) {
+              <div>
+                <dt>E-mail do beneficiário</dt>
+                <dd class="cfg-email">{{ emailExibido }}</dd>
+              </div>
+            }
             <div>
               <dt>Perfil</dt>
               <dd>{{ c.perfil.nome }}</dd>
@@ -46,10 +74,12 @@ export interface ConfirmacaoDaRevogacao {
               <dt>Escopo</dt>
               <dd>{{ escopoDaConcessao() }}</dd>
             </div>
-            <div>
-              <dt>Concedida em</dt>
-              <dd>{{ c.concedidaEm | dateBr: 'datetime' }}</dd>
-            </div>
+            @if (c.concedidaEm) {
+              <div>
+                <dt>Concedida em</dt>
+                <dd>{{ c.concedidaEm | dateBr: 'datetime' }}</dd>
+              </div>
+            }
             <div>
               <dt>Válida até</dt>
               <dd>{{ c.validaAte ? (c.validaAte | dateBr: 'datetime') : 'Sem prazo' }}</dd>
@@ -113,7 +143,7 @@ export interface ConfirmacaoDaRevogacao {
         <button
           type="button"
           class="btn btn--danger"
-          [disabled]="!enviando() && !email().value.trim()"
+          [disabled]="!concessaoPronta() || (!enviando() && !email().value.trim())"
           [attr.aria-disabled]="enviando() ? 'true' : null"
           [attr.aria-busy]="enviando()"
           (click)="confirmar($event)"
@@ -129,7 +159,10 @@ export interface ConfirmacaoDaRevogacao {
 })
 export class RevogarConcessaoDialogComponent {
   readonly visible = model(false);
-  readonly concessao = input<ConcessaoDto | null>(null);
+  readonly concessao = input<ConcessaoParaRevogacao | null>(null);
+  readonly emailDoBeneficiario = input<string | null | undefined>(null);
+  readonly leituraDaConcessao = input<LeituraAcompanhada | null>(null);
+  readonly concessaoPronta = input(true);
   /** Nome do escopo (sigla da unidade ou Instituição), que quem hospeda sabe resolver. */
   readonly escopoDaConcessao = input('');
   readonly erro = input<string | null>(null);
@@ -141,12 +174,12 @@ export class RevogarConcessaoDialogComponent {
 
   protected readonly limite = LIMITE_DO_MOTIVO;
   protected readonly mensagem = mensagemDeErroDoControle;
-  protected pessoa(concessao: ConcessaoDto): string {
+  protected pessoa(concessao: ConcessaoParaRevogacao): string {
     return autorDoEvento(concessao.beneficiario);
   }
 
   protected confirmar(evento: Event): void {
-    if (this.enviando() || !this.email().value.trim()) {
+    if (this.enviando() || !this.concessaoPronta() || !this.email().value.trim()) {
       evento.preventDefault();
       return;
     }

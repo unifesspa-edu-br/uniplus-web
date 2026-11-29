@@ -29,6 +29,7 @@ const concessao: ConcessaoDto = {
   revogadaPelaRevisaoId: null,
   motivoRevogacao: null,
   ativa: true,
+  emailDoBeneficiario: 'maria.exemplo@exemplo.invalid',
 };
 
 @Component({
@@ -36,7 +37,7 @@ const concessao: ConcessaoDto = {
   imports: [RevogarConcessaoDialogComponent],
   template: `<cfg-revogar-concessao-dialog
     [(visible)]="aberto"
-    [concessao]="concessao"
+    [concessao]="concessao()"
     escopoDaConcessao="CEPS"
     [email]="email"
     [motivo]="motivo"
@@ -46,7 +47,7 @@ const concessao: ConcessaoDto = {
 })
 class HospedeComponent {
   readonly aberto = signal(false);
-  readonly concessao = concessao;
+  readonly concessao = signal<ConcessaoDto>(concessao);
   readonly enviados: ConfirmacaoDaRevogacao[] = [];
   readonly email = new FormControl('', { nonNullable: true });
   readonly motivo = new FormControl('', { nonNullable: true, validators: [Validators.required] });
@@ -87,6 +88,7 @@ describe('RevogarConcessaoDialogComponent', () => {
     expect(host.querySelector('textarea')?.getAttribute('aria-required')).toBe('true');
 
     expect(host.textContent).toContain('Betina Marina das Neves');
+    expect(host.querySelector('dl')?.textContent).toContain('maria.exemplo@exemplo.invalid');
     expect(host.textContent).toContain('Operador de inscrições');
     expect(host.textContent).toContain('CEPS');
     expect(host.textContent).toContain('Sem prazo');
@@ -97,15 +99,23 @@ describe('RevogarConcessaoDialogComponent', () => {
     expect(botao().disabled).toBe(false);
   });
 
+  it('sem e-mail mostra o nome sem rótulo vazio nos dados da concessão', () => {
+    const { fixture, host } = montar();
+    fixture.componentInstance.concessao.set({ ...concessao, emailDoBeneficiario: undefined });
+    fixture.detectChanges();
+    expect(host.querySelector('dl')?.textContent).toContain('Betina Marina das Neves');
+    expect(host.querySelector('dl')?.textContent).not.toContain('E-mail do beneficiário');
+  });
+
   it('emite o e-mail e o motivo sem espaços nas pontas', () => {
     const { fixture, digitar, botao } = montar();
 
-    digitar('input[type="email"]', ' betina@uniplus-test.local ');
+    digitar('input[type="email"]', ' maria.exemplo@exemplo.invalid ');
     digitar('textarea', ' Saiu da função. ');
     botao().click();
 
     expect(fixture.componentInstance.enviados).toEqual([
-      { motivo: 'Saiu da função.', confirmacaoEmail: 'betina@uniplus-test.local' },
+      { motivo: 'Saiu da função.', confirmacaoEmail: 'maria.exemplo@exemplo.invalid' },
     ]);
   });
 

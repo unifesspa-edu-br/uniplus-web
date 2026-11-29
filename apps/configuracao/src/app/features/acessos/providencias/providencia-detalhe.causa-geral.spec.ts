@@ -55,6 +55,10 @@ describe('ProvidenciaDetalhePage — causa geral na recusa do atendimento', () =
     await assentar();
     botao('Atender e revogar a concessão')?.click();
     await assentar();
+    tela.http
+      .expectOne('http://api.test/api/autorizacao/concessoes/c1')
+      .flush(providencia().concessao);
+    await assentar();
     digitar(daRevogacao<HTMLTextAreaElement>('textarea'), 'Deixou a banca.');
     digitar(daRevogacao<HTMLInputElement>('input[type="email"]'), 'outra@agenciadbd.com');
     await assentar();

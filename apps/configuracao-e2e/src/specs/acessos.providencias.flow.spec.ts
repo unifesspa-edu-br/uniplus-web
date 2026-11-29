@@ -111,17 +111,18 @@ test.describe('Acessos — providências sobre concessões', () => {
     });
     await page.getByRole('button', { name: 'Atender e revogar a concessão' }).click();
     const dialogo = page.getByRole('dialog', { name: 'Revogar a concessão' });
+    await expect(dialogo.locator('dl')).toContainText('maria.exemplo@exemplo.invalid');
     await dialogo.getByRole('textbox', { name: 'Motivo' }).fill('Deixou a banca.');
     await dialogo
       .getByRole('textbox', { name: 'E-mail do beneficiário' })
-      .fill('leandro-viana84@agenciadbd.com');
+      .fill('maria.exemplo@exemplo.invalid');
     await dialogo.getByRole('button', { name: 'Revogar concessão' }).click();
 
     await expect.poll(() => escritas.length).toBe(1);
     expect(escritas[0]?.caminho).toMatch(/\/atendimento$/);
     expect(escritas[0]?.corpo).toEqual({
       motivo: 'Deixou a banca.',
-      confirmacaoEmail: 'leandro-viana84@agenciadbd.com',
+      confirmacaoEmail: 'maria.exemplo@exemplo.invalid',
     });
   });
 

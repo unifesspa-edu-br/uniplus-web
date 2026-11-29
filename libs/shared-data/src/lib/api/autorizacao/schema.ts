@@ -1160,6 +1160,8 @@ export interface components {
             readonly revogadaPelaRevisaoId: null | string;
             readonly motivoRevogacao: null | string;
             readonly ativa: boolean;
+            /** @description E-mail do beneficiário, o mesmo que a revogação confere; só vem para quem pode revogar a concessão (permissão de administrar concessões) */
+            readonly emailDoBeneficiario?: null | string;
         };
         readonly ConcessaoSuspensaDto: {
             /** Format: uuid */
