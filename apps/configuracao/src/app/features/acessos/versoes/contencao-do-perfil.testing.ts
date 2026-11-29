@@ -10,7 +10,6 @@ import {
   ContencaoDoPerfilApi,
   type PerfilDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok } from '../testes';
 import { PerfilDetalhePage } from './perfil-detalhe.page';
 import { perfilDoDetalhe } from './perfis.testing';
@@ -61,7 +60,7 @@ function respostaDaLeitura(url: string): Observable<unknown> {
 function provedoresDoPerfil(concedidas: readonly string[]) {
   return [
     provideRouter([]),
-    provideMensagensDeAcesso(),
+
     { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
     provideHttpClient(
       withInterceptors([

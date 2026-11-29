@@ -223,3 +223,7 @@ Em response, a ordem real (mais interna → mais externa → consumer) é
 ### Emenda (26/11/2026): recusa de permissão tratada pela própria chamada
 
 O 401 leva sempre ao login. O 403 leva a `/acesso-negado`, salvo quando a própria chamada marca, pelo `HttpContext` (`RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA`, em `shared-core/http`), que trata a recusa na tela. A marca é da chamada, nunca do cliente da API nem de uma lista de rotas, e só se usa em consulta de apoio cuja falha a tela já avisa.
+
+## Emenda 1 (29/11/2026, UNI-REQ-0574)
+
+Com ProblemDetails, o alerta mostra o `title` da API, em qualquer status. Sem ProblemDetails (status 0, rede, tempo esgotado ou resposta sem o corpo de erro da API), o alerta mostra uma única mensagem fixa, definida no shared-core.

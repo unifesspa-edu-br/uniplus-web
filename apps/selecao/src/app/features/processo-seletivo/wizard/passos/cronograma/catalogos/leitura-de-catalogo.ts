@@ -1,17 +1,11 @@
 import { DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Observable, Subscription } from 'rxjs';
-import { isApiOk, type ApiResult } from '@uniplus/shared-core/http';
-
-/** O conteúdo de uma resposta da API, ou `null` quando ela falhou. */
-export function dadosOuNulo<T>(resultado: ApiResult<T>): T | null {
-  return isApiOk(resultado) ? resultado.data : null;
-}
+import { isApiOk, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 
 interface OrigemDoCatalogo<T> {
-  readonly buscar: () => Observable<T | null>;
+  readonly buscar: () => Observable<ApiResult<T>>;
   readonly aplicar: (dados: T) => void;
-  readonly mensagemDeErro: string;
 }
 
 /**
@@ -25,6 +19,7 @@ export class LeituraDeCatalogo<T> {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
+  private readonly problemas = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
   private iniciada = false;
   private busca?: Subscription;
@@ -47,9 +42,14 @@ export class LeituraDeCatalogo<T> {
       .buscar()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (dados) => (dados === null ? this.falhar() : this.concluir(dados)),
-        error: () => this.falhar(),
+        next: (resultado) => this.receber(resultado),
+        error: (erro: unknown) => this.falhar(this.problemas.mensagemDaFalha(erro)),
       });
+  }
+
+  private receber(resultado: ApiResult<T>): void {
+    if (isApiOk(resultado)) this.concluir(resultado.data);
+    else this.falhar(this.problemas.mensagemDaFalha(resultado));
   }
 
   private concluir(dados: T): void {
@@ -57,9 +57,9 @@ export class LeituraDeCatalogo<T> {
     this.carregando.set(false);
   }
 
-  private falhar(): void {
+  private falhar(mensagem: string): void {
     this.iniciada = false;
-    this.erro.set(this.origem.mensagemDeErro);
+    this.erro.set(mensagem);
     this.carregando.set(false);
   }
 }

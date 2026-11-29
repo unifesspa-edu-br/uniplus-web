@@ -6,6 +6,7 @@ import {
   Cursor,
   CursorPagina,
   ProblemDetails,
+  ProblemI18nService,
   extractNextCursor,
   extractPrevCursor,
 } from '@uniplus/shared-core/http';
@@ -68,7 +69,7 @@ export class PaginaPorCursor<T> {
     this.carregando.set(false);
     this.recusar({
       type: 'about:blank',
-      title: 'Não foi possível carregar a lista. Tente novamente.',
+      title: new ProblemI18nService().semResposta().title,
       status: 0,
       code: CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE,
       traceId: '',

@@ -15,7 +15,7 @@ describe('leitura de apoio do fato — recusa da API', () => {
     p.http.verify();
   });
 
-  it('a recusa com causas mostra o texto das causas, e não o título', async () => {
+  it('a recusa com causas mostra o título da API', async () => {
     p = await montarPagina([]);
     await p.acionar(p.novo());
     for (const req of p.http.match((r) => r.url.endsWith('/fases-canonicas'))) {
@@ -25,6 +25,6 @@ describe('leitura de apoio do fato — recusa da API', () => {
     }
     await p.propagar();
 
-    expect(p.texto()).toContain('Limite acima do permitido. Ordenação desconhecida.');
+    expect(p.texto()).toContain('Falha');
   });
 });

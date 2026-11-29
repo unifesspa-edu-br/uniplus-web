@@ -3,7 +3,7 @@ import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { apiOk } from '@uniplus/shared-core/http';
+import { apiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { VocabulariosDeConfiguracaoApi } from './vocabularios-de-configuracao.api';
 import { TipoDoDadoCodigo } from './schema';
 import { TiposBancaApi } from './tipos-banca.api';
@@ -48,7 +48,7 @@ describe('vocabulários da Configuração', () => {
     expect(vocabulario.rotulo()('NOTA_DA_ETAPA')).toBe('Nota da etapa');
   });
 
-  it('lê os papéis de banca da API e diz a falha com texto próprio', () => {
+  it('lê os papéis de banca da API e informa a lista vazia', () => {
     const listarPapeis = vi.fn(() => of(apiOk([], 200, new HttpHeaders())));
     const tela = abrirTela(aplicacaoComApi(() => of(), listarPapeis));
     const vocabulario = tela.get(VOCABULARIO_DE_PAPEIS_DE_BANCA);
@@ -56,13 +56,13 @@ describe('vocabulários da Configuração', () => {
     vocabulario.carregar();
 
     expect(listarPapeis).toHaveBeenCalledTimes(1);
-    expect(vocabulario.erro()).toBe('Não foi possível carregar os papéis de banca.');
+    expect(vocabulario.erro()).toBe('Nenhum papel de banca disponível.');
   });
 
   it.each([
     [[{ codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Rótulo da API' }], null],
-    [[], 'Não foi possível carregar os tipos de dado.'],
-  ])('lê os tipos de dado e informa falha para lista vazia', (itens, erro) => {
+    [[], 'Nenhum tipo de dado disponível.'],
+  ])('lê os tipos de dado e informa lista vazia', (itens, erro) => {
     const listar = vi.fn(() => of(apiOk(itens, 200, new HttpHeaders())));
     TestBed.configureTestingModule({
       providers: [{ provide: VocabulariosDeConfiguracaoApi, useValue: { listar } }],
@@ -90,7 +90,7 @@ describe('vocabulários da Configuração', () => {
     const vocabulario = tela.get(VOCABULARIO_DE_TIPOS_DO_DADO);
     vocabulario.carregar();
     expect(vocabulario.itens()).toEqual([]);
-    expect(vocabulario.erro()).toBe('Não foi possível carregar os tipos de dado.');
+    expect(vocabulario.erro()).toBe(new ProblemI18nService().semResposta().title);
   });
 
   it('não guarda cópia na aplicação: quem esquece de fornecer falha na injeção', () => {

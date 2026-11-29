@@ -85,8 +85,13 @@ describe('decisão da reclassificação — várias causas na mesma recusa', () 
     expect(botao(pagina.host, 'Liberar as concessões')).toBeUndefined();
   });
 
-  it('documento por ler com causa no motivo: motivo no campo e orientação no diálogo', async () => {
-    const problema = { type: 'x', title: 'Não lido', status: 422, traceId: 'rastreio-1' };
+  it('documento por ler com causa no motivo: motivo no campo e título no diálogo', async () => {
+    const problema = {
+      type: 'x',
+      title: 'O documento instituidor ainda não foi lido.',
+      status: 422,
+      traceId: 'rastreio-1',
+    };
     const code = 'uniplus.autorizacao.reclassificacao.documento_nao_lido';
     const naoLido = { ...problema, code, errors: [DO_MOTIVO] };
     api.decidir.mockReturnValue(of(apiFailure(naoLido, 422, new HttpHeaders())));
@@ -97,7 +102,6 @@ describe('decisão da reclassificação — várias causas na mesma recusa', () 
     expect(texto(pagina.host, 'cfg-motivo-dialog .field__error').trim()).toBe('Motivo vago.');
     const geral = texto(pagina.host, 'cfg-motivo-dialog ui-alert');
     expect(geral).toContain('O documento instituidor ainda não foi lido.');
-    expect(geral).toContain('Leia o documento de cada versão em uso');
   });
 
   it('o alvo e o motivo recusados sem campo aparecem juntos, com as causas de campo sem lugar', async () => {

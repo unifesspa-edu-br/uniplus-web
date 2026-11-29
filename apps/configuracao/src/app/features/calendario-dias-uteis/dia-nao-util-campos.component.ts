@@ -67,9 +67,7 @@ export class DiaNaoUtilCamposComponent {
   });
   protected readonly leituraDasAbrangencias = acompanharLeitura({
     assunto: 'abrangências',
-    falha: computed(() =>
-      this.abrangencias.falhou() ? 'Não foi possível carregar as abrangências.' : null,
-    ),
+    falha: this.abrangencias.erro,
     pendente: this.abrangencias.carregando,
     recarregar: this.abrangencias.recarregar,
     destino: () => document.getElementById(`abrangencia-${this.sufixoDeId()}`),

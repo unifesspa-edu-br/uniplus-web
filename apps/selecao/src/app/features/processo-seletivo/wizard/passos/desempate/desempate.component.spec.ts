@@ -173,7 +173,9 @@ describe('DesempatePassoComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('RENDA_PER_CAPITA');
     expect(host.textContent).not.toContain('fora do catálogo');
-    expect(host.textContent).toContain('Não foi possível carregar os dados do candidato');
+    expect(host.textContent).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
     expect(host.textContent).toContain(
       'Os critérios que citam um fato aparecem pelo código gravado',
     );

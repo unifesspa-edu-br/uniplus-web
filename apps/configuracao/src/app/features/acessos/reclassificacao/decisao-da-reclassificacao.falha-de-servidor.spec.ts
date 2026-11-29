@@ -95,15 +95,43 @@ describe('decisão da reclassificação — falha de servidor', () => {
     expect(notificacoes.errorFromProblem).toHaveBeenCalledWith(problema, { title: 'Falha' });
   });
 
-  it('o documento por ler na falha de servidor mostra a orientação e leva às versões', async () => {
-    responderCom(falhaDoServidor(DOCUMENTO_NAO_LIDO));
+  it('mantém a mensagem de outro catálogo de acesso na falha 5xx', async () => {
+    const problema = falhaDoServidor('uniplus.autorizacao.pedido.anexo_invalido');
+    responderCom(problema);
     const pagina = await abrirReclassificacao();
 
     await liberarBetina(pagina);
 
-    expect(texto(pagina.host, ALERTA_DA_ACAO)).toBe(
-      'O documento instituidor ainda não foi lido. Leia o documento de cada versão em uso, na seção das versões, e envie a decisão de novo.',
-    );
+    expect(texto(pagina.host, ALERTA_DA_ACAO)).toBe(problema.title);
+    expect(notificacoes.errorFromProblem).toHaveBeenCalledWith(problema, {
+      title: problema.title,
+    });
+  });
+
+  it('não exibe o detalhe da API depois da causa geral para código desconhecido', async () => {
+    const problema = {
+      ...falhaDoServidor('uniplus.erro_interno', [GERAL]),
+      detail: 'Tente mais tarde.',
+    };
+    responderCom(problema);
+    const pagina = await abrirReclassificacao();
+
+    await liberarBetina(pagina);
+
+    expect(texto(pagina.host, ALERTA_DA_ACAO)).toBe(GERAL.message);
+    expect(texto(pagina.host, ALERTA_DA_ACAO)).not.toContain(problema.detail);
+  });
+
+  it('o documento por ler na falha de servidor mostra o título da API e leva às versões', async () => {
+    responderCom({
+      ...falhaDoServidor(DOCUMENTO_NAO_LIDO),
+      title: 'O documento instituidor ainda não foi lido.',
+    });
+    const pagina = await abrirReclassificacao();
+
+    await liberarBetina(pagina);
+
+    expect(texto(pagina.host, ALERTA_DA_ACAO)).toBe('O documento instituidor ainda não foi lido.');
     expect(document.activeElement?.id).toBe('cfg-versoes-em-uso');
   });
 

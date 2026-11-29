@@ -177,9 +177,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
 
     const painel = drawer(tela);
     expect(painel?.textContent).toContain('Item não encontrado');
-    expect(painel?.textContent).toContain(
-      'O tipo de documento ou o fato do candidato não existe mais.',
-    );
+    expect(painel?.textContent?.match(/Item não encontrado/gu)).toHaveLength(2);
     expect(painel?.textContent).not.toContain('Tentar novamente');
     expect(botaoDoRodape(tela, 'Aprovar')).toBeUndefined();
     expect(botaoDoRodape(tela, 'Fechar')).toBeDefined();

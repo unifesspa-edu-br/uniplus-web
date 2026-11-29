@@ -227,9 +227,16 @@ export class EdicaoDosParametros {
       return;
     }
     this.erro.set(mensagemDasFalhas(falhas, envios.length, semCampo));
-    this.gravacao.anunciar(`Não foi possível salvar todos os grupos da resolução ${resolucao}.`);
-    if (ultimoProblema !== null && ultimoProblema.status >= 500) {
-      this.notifications.errorFromProblem(ultimoProblema);
+    this.anunciarFalha(ultimoProblema);
+  }
+
+  private anunciarFalha(problema: ProblemDetails | null): void {
+    const mensagem = problema
+      ? this.problemI18n.resolve(problema).title
+      : this.problemI18n.semResposta().title;
+    this.gravacao.anunciar(mensagem);
+    if (problema !== null && problema.status >= 500) {
+      this.notifications.errorFromProblem(problema);
     }
   }
 

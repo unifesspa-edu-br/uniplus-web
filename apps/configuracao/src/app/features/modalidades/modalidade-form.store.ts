@@ -59,7 +59,7 @@ export class ModalidadeFormStore {
     return problem
       ? this.problemI18n.resolve(problem).title
       : this.detalhe.error()
-        ? 'Erro inesperado ao carregar a modalidade.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
   /** A leitura disse que a modalidade não existe mais: não há o que repetir, só voltar à lista. */

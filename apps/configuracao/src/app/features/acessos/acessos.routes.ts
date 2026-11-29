@@ -10,13 +10,11 @@ import {
   PERMISSOES_DAS_TELAS,
 } from '../../acesso/permissoes-das-telas';
 import { aguardarPermissoes } from './guardas-de-acesso';
-import { provideMensagensDeAcesso } from './mensagens-de-acesso';
 
 export const ACESSOS_ROUTES: Routes = [
   {
     path: '',
     canActivate: [aguardarPermissoes],
-    providers: [provideMensagensDeAcesso()],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'pedidos' },
       {

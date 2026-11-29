@@ -116,14 +116,14 @@ describe('LocaisOfertaPage — listagem', () => {
     );
   });
 
-  it('a recusa da listagem com causas mostra o texto delas, sem o título', async () => {
+  it('a recusa da listagem com causas mostra o título da API', async () => {
     pedidoDaLista().flush(JSON.stringify(LEITURA_COM_CAUSAS), {
       status: 422,
       statusText: 'Unprocessable',
       headers: { 'content-type': 'application/problem+json' },
     });
     await pagina.propagar();
-    expect(pagina.store.mensagemDeErro()).toBe('O filtro da lista é inválido.');
+    expect(pagina.store.mensagemDeErro()).toBe('Falha da leitura');
   });
 
   it('"Tentar novamente" que dá certo leva o foco, que estava no botão, ao título da lista', async () => {

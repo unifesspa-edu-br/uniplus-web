@@ -1,3 +1,4 @@
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import type { ErroDoPasso, ValidacaoDoPasso } from '../wizard/processo-seletivo.models';
 
 /** Normaliza `message` (forma simples) e `messages` (lista) para `string[]`. */
@@ -7,10 +8,10 @@ export function mensagensDe(resultado: ValidacaoDoPasso): string[] {
 }
 
 /** O resultado de um `persistir()` que lançou em vez de responder. */
-export function falhaAoConcluir(): ValidacaoDoPasso {
+export function falhaAoConcluir(erro: unknown): ValidacaoDoPasso {
   return {
     valid: false,
-    messages: ['Não foi possível concluir a operação. Tente novamente.'],
+    messages: [new ProblemI18nService().mensagemDaFalha(erro)],
   };
 }
 

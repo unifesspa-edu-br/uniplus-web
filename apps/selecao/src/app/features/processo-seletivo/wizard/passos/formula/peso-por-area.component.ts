@@ -143,7 +143,10 @@ export class PesoPorAreaComponent {
   protected readonly avisoDeQuadroPorReler = computed(() => {
     const motivo = this.store.classificacao.motivoDaReleitura();
     return motivo !== null
-      ? avisoDaReleitura(motivo, this.store.classificacao.releituraFalhou())
+      ? avisoDaReleitura(
+          motivo,
+          this.store.classificacao.releituraFalhou() ? this.releitura.mensagemDaFalha() : null,
+        )
       : null;
   });
 

@@ -118,7 +118,10 @@ export class AreasDoDesempate {
   readonly avisoDaReleitura = computed(() => {
     const situacao = this.situacaoDoQuadro();
     return situacao.tipo === 'por-reler' && this.temCriterioPorArea()
-      ? avisoDaReleitura(situacao.motivo, this.store.classificacao.releituraFalhou())
+      ? avisoDaReleitura(
+          situacao.motivo,
+          this.store.classificacao.releituraFalhou() ? this.releitura.mensagemDaFalha() : null,
+        )
       : null;
   });
 
@@ -140,6 +143,8 @@ export class AreasDoDesempate {
    * corre. Uma leitura superada por outra, ou por uma troca de processo, não falhou: quem decide é
    * a mais nova.
    */
+  readonly mensagemDaFalha = this.releitura.mensagemDaFalha;
+
   async relerProcesso(): Promise<ResultadoDaReleitura> {
     if (!(await relerProcessoAPedido(this.releitura, this.relendoProcesso))) return 'superada';
     if (this.situacaoDoQuadro().tipo !== 'por-reler') return 'lida';

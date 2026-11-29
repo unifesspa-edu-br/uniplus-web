@@ -45,8 +45,6 @@ import {
   validarDeclaracaoDaTaxa,
 } from './declaracao-da-taxa';
 
-const MENSAGEM_DOS_FUNDAMENTOS = 'Não foi possível carregar os fundamentos de isenção.';
-
 /**
  * Declaração de taxa de inscrição e dos fundamentos de isenção que o processo
  * reconhece — o que o comando de configuração recebe, nada além.
@@ -221,7 +219,7 @@ export class PagamentoPassoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => {
         if (isApiOk(resultado)) this.guardarFundamentos(resultado.data);
-        else this.fundamentosErro.set(MENSAGEM_DOS_FUNDAMENTOS);
+        else this.fundamentosErro.set(this.problemI18n.resolve(resultado.problem).title);
         this.fundamentosCarregando.set(false);
       });
   }

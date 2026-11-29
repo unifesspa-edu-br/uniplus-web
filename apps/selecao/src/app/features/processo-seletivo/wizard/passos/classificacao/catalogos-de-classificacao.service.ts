@@ -2,7 +2,7 @@ import { TipoRegraCodigo } from '@uniplus/shared-data/selecao';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ObservedValueOf, Subscription, catchError, finalize, forkJoin, of } from 'rxjs';
-import { ApiResult, coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
+import { ApiResult, coletarPaginas, isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import {
   AreaPesoAreaEnemDto,
@@ -80,6 +80,7 @@ function catalogosValidos(catalogos: CatalogosLidos): catalogos is CatalogosVali
 export class CatalogosDeClassificacao {
   private readonly regrasApi = inject(RegrasCatalogoApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly problemI18n = inject(ProblemI18nService);
 
   readonly regrasCalculo = signal<readonly RegraCatalogoDto[]>([]);
   readonly regrasArredondamento = signal<readonly RegraCatalogoDto[]>([]);
@@ -112,12 +113,8 @@ export class CatalogosDeClassificacao {
    */
   readonly pesosLeituraPedida = signal(0);
   readonly pesosLidosNaLeitura = signal(0);
-  private readonly pesosFalhou = signal(false);
-
   /** O aviso da falha de leitura do cadastro; a nova tentativa que falha de novo é dita por quem a pede. */
-  readonly pesosErro = computed(() =>
-    this.pesosFalhou() ? 'Não foi possível carregar o cadastro de Peso por Área.' : null,
-  );
+  readonly pesosErro = signal<string | null>(null);
 
   /**
    * As resoluções do cadastro, cada uma uma vez — o que o processo escolhe é a resolução inteira.
@@ -151,7 +148,7 @@ export class CatalogosDeClassificacao {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultados) => this.guardarCatalogos(resultados),
-        error: () => this.anunciarErro(),
+        error: (erro: unknown) => this.anunciarErro(erro),
       });
   }
 
@@ -161,7 +158,7 @@ export class CatalogosDeClassificacao {
 
   private guardarCatalogos(resultados: CatalogosLidos): void {
     if (!catalogosValidos(resultados)) {
-      this.anunciarErro();
+      this.anunciarErro(Object.values(resultados).find((item) => !item.ok));
       return;
     }
     const { calculo, arredondamento, ordemAlocacao, eliminacao, fada, desempate } = resultados;
@@ -191,7 +188,7 @@ export class CatalogosDeClassificacao {
     this.aoLerPendentes.length = 0;
     this.pesosAreaEnem.set([]);
     this.pesosLidosNaMarca.set(-1);
-    this.pesosFalhou.set(false);
+    this.pesosErro.set(null);
     this.pesosCarregando.set(false);
   }
 
@@ -253,7 +250,7 @@ export class CatalogosDeClassificacao {
         next: (leitura) => {
           leuAsLinhas = this.guardarPesosLidos(leitura, marca, numero);
         },
-        error: () => this.anunciarFalhaDosPesos(),
+        error: (erro: unknown) => this.anunciarFalhaDosPesos(erro),
       });
   }
 
@@ -278,7 +275,7 @@ export class CatalogosDeClassificacao {
     // A lista das áreas vale por si: a falha das linhas não a descarta.
     if (areas !== null && isApiOk(areas)) this.guardarAreas(areas.data);
     if (!isApiOk(linhas)) {
-      this.anunciarFalhaDosPesos();
+      this.anunciarFalhaDosPesos(linhas);
       return false;
     }
     this.registrarPesosLidos(linhas.data, marca, numero);
@@ -293,7 +290,7 @@ export class CatalogosDeClassificacao {
     this.pesosAreaEnem.set(linhas);
     this.pesosLidosNaMarca.set(marca);
     this.pesosLidosNaLeitura.set(numero);
-    this.pesosFalhou.set(false);
+    this.pesosErro.set(null);
     this.pesosCarregando.set(false);
     this.executarAcoesAposLeitura();
   }
@@ -308,19 +305,17 @@ export class CatalogosDeClassificacao {
     this.areasLidas = true;
   }
 
-  private anunciarFalhaDosPesos(): void {
+  private anunciarFalhaDosPesos(erro: unknown): void {
     this.aoLerPendentes.length = 0;
-    this.pesosFalhou.set(true);
+    this.pesosErro.set(this.problemI18n.mensagemDaFalha(erro));
     this.pesosCarregando.set(false);
   }
 
-  private anunciarErro(): void {
+  private anunciarErro(erro: unknown): void {
     // Libera a guarda: o que impediu a rodada anterior pode ter passado, e a
     // tela precisa de um caminho de volta que não seja recarregar a página.
     this.buscaIniciada = false;
-    this.erro.set(
-      'Não foi possível carregar os catálogos de regras de classificação, Fator de Atenuação e desempate.',
-    );
+    this.erro.set(this.problemI18n.mensagemDaFalha(erro));
     this.carregando.set(false);
   }
 }

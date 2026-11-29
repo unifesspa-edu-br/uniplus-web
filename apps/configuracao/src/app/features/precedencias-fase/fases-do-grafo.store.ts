@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
-import { API_MAX_PAGE_SIZE, lookupCompleto } from '@uniplus/shared-core/http';
+import { API_MAX_PAGE_SIZE, lookupCompleto, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   FasesCanonicasApi,
   type FaseCanonicaVocabularioDto,
@@ -20,6 +20,7 @@ const MARCA_SEM_CADASTRO = '(não cadastrada)';
  */
 @Injectable()
 export class FasesDoGrafoStore {
+  private readonly i18n = inject(ProblemI18nService);
   private readonly api = inject(FasesCanonicasApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly catalogo = listaDeReferencia<FaseCanonicaVocabularioDto>(
@@ -38,6 +39,12 @@ export class FasesDoGrafoStore {
 
   /** Sem o catálogo não há opção a oferecer; o aviso da página traz a nova tentativa. */
   readonly falhou = this.catalogo.falhou;
+  readonly mensagemDaFalha = computed(() => {
+    if (!this.catalogo.falhou() || !this.catalogo.erroDeConsulta()) return null;
+    const problema = this.catalogo.ultimoProblema();
+    return problema ? this.i18n.resolve(problema).title : this.i18n.semResposta().title;
+  });
+  readonly semFases = computed(() => this.catalogo.falhou() && !this.catalogo.erroDeConsulta());
   readonly pendente = this.catalogo.pendente;
 
   /**

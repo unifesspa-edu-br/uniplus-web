@@ -171,7 +171,7 @@ describe('TipoProcessoPassoComponent', () => {
     montar();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[role="alert"]')?.textContent).toContain(
-      'Não foi possível carregar',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
 
     const retry = host.querySelector<HTMLButtonElement>('button');
@@ -210,9 +210,7 @@ describe('TipoProcessoPassoComponent', () => {
 
     montar();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
-      'Não foi possível carregar',
-    );
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Erro interno do servidor');
 
     const retry = host.querySelector<HTMLButtonElement>('button');
     if (retry === null) throw new Error('Ação de nova tentativa ausente.');

@@ -49,6 +49,12 @@ export class OpcoesDaUnidadeSuperior {
     () => this.lista.problem() !== null || this.lista.error() !== undefined,
   );
 
+  readonly mensagemDaFalha = computed(() => {
+    const problema = this.lista.problem();
+    if (problema) return this.problemI18n.resolve(problema).title;
+    return this.lista.error() !== undefined ? this.problemI18n.semResposta().title : null;
+  });
+
   constructor() {
     effect(() => this.notificarFalhaDaCarga());
     this.aplicarTermoDigitado();

@@ -85,16 +85,38 @@ describe('gravação da classificação', () => {
 
       await expect(gravacao).resolves.toEqual({
         valid: false,
-        messages: [
-          `Edições do ENEM, no passo ${NOME_DO_PASSO_DA_FORMULA}: A edição informada não é aceita.`,
-        ],
+        messages: [`Edições do ENEM, no passo ${NOME_DO_PASSO_DA_FORMULA}: Edição recusada.`],
         referenciaAoSuporte: {
           origem: 'servidor',
           codigoDoErro: 'uniplus.selecao.opcao_declarada_fato.edicao_enem_fora_de_processo_enem',
           identificadorDoPedido: null,
         },
       });
-      expect(store.classificacao.recusaDasEdicoesDoEnem()).toBe('A edição informada não é aceita.');
+      expect(store.classificacao.recusaDasEdicoesDoEnem()).toBe('Edição recusada.');
+    });
+
+    it('preserva o detalhe da falha de servidor ao gravar as edições', async () => {
+      prepararImportadaComEnem(OrigemCandidatosCodigo.INSCRICAO_PROPRIA);
+      const gravacao = componente.persistir();
+      await aceitarClassificacao();
+      controller.expectOne(ROTA_EDICOES).flush(
+        {
+          title: 'Falha ao gravar edições.',
+          detail: 'Gravação interrompida.',
+          status: 500,
+          code: 'uniplus.erro_interno',
+          type: 'about:blank',
+          traceId: 't',
+        },
+        {
+          status: 500,
+          statusText: 'Internal Server Error',
+          headers: { 'content-type': 'application/problem+json' },
+        },
+      );
+      const resultado = await gravacao;
+      expect(resultado.valid).toBe(false);
+      expect(store.classificacao.recusaDasEdicoesDoEnem()).toBe('Gravação interrompida.');
     });
 
     const recusa = { title: 'Classificação recusada.', code: 'uniplus.selecao.recusa' };

@@ -29,11 +29,11 @@ describe('ModelosFormularioPage — escritas pela interface', () => {
       await pagina.propagar();
     }
 
-    it('a lista avisa que o filtro fica sem opções e a nova tentativa lê os tipos de novo', async () => {
+    it('a lista mostra o título da API e a nova tentativa lê os tipos de novo', async () => {
       await carregarComTiposEmFalha();
       const texto = (pagina.fixture.nativeElement as HTMLElement).textContent;
       expect(texto).toContain('Tipos de processo não carregados');
-      expect(texto).toContain('o filtro por tipo e o campo Tipo de processo não listam as opções');
+      expect(texto).toContain('Erro interno');
 
       pagina.elemento<HTMLButtonElement>('ui-falha-de-leitura button').click();
       await pagina.propagar();

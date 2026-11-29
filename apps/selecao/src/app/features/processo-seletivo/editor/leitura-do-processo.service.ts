@@ -161,7 +161,7 @@ export class LeituraDoProcesso {
     if (superada()) return;
     if (!isApiOk(resultado)) {
       this.store.avisoDocumentos.set(
-        'Não foi possível verificar se este processo já tem edital anexado. Confira antes de enviar outro.',
+        `${this.problemI18n.resolve(resultado.problem).title} Confira antes de enviar outro.`,
       );
       return;
     }

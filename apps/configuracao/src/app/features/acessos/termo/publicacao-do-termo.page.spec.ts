@@ -15,7 +15,6 @@ import {
   AUTORIZACAO_BASE_PATH,
   TermosDeResponsabilidadeApi,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import {
   CAUSAS_SEM_LUGAR_NA_TELA,
   MENSAGENS_DO_CAMPO,
@@ -60,7 +59,7 @@ async function abrir(): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      provideMensagensDeAcesso(),
+
       { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
       provideHttpClient(
         withInterceptors([
@@ -172,7 +171,13 @@ describe('PublicacaoDoTermoPage', () => {
   it('com outra versão publicada antes (409), relê e avisa', async () => {
     responderLeituras(ok(V2));
     api.publicar.mockReturnValue(
-      of(recusa('uniplus.autorizacao.termo.vigente_alterado', 409, 'x')),
+      of(
+        recusa(
+          'uniplus.autorizacao.termo.vigente_alterado',
+          409,
+          'Confira a versão vigente antes de publicar outra.',
+        ),
+      ),
     );
     const host = await abrir();
     const leiturasAntes = leituras.mock.calls.length;
@@ -189,7 +194,13 @@ describe('PublicacaoDoTermoPage', () => {
   it('a recusa de um campo (422) fica no campo', async () => {
     responderLeituras(ok(V2));
     api.publicar.mockReturnValue(
-      of(recusa('uniplus.autorizacao.termo.texto_igual_ao_vigente', 422, 'x')),
+      of(
+        recusa(
+          'uniplus.autorizacao.termo.texto_igual_ao_vigente',
+          422,
+          'O texto é igual ao da versão vigente.',
+        ),
+      ),
     );
     const host = await abrir();
 
@@ -292,7 +303,13 @@ describe('PublicacaoDoTermoPage', () => {
       return vez++ === 0 ? of(ok(V2)) : releitura;
     });
     api.publicar.mockReturnValueOnce(
-      of(recusa('uniplus.autorizacao.termo.vigente_alterado', 409, 'x')),
+      of(
+        recusa(
+          'uniplus.autorizacao.termo.vigente_alterado',
+          409,
+          'Confira a versão vigente antes de publicar outra.',
+        ),
+      ),
     );
     const host = await abrir();
     preencher(host, TEXTO_NOVO, 'Portaria 20/2026');
@@ -321,7 +338,13 @@ describe('PublicacaoDoTermoPage', () => {
       return vez === 2 ? throwError(() => falhaDoServidor()) : of(ok(V2));
     });
     api.publicar.mockReturnValueOnce(
-      of(recusa('uniplus.autorizacao.termo.vigente_alterado', 409, 'x')),
+      of(
+        recusa(
+          'uniplus.autorizacao.termo.vigente_alterado',
+          409,
+          'Confira a versão vigente antes de publicar outra.',
+        ),
+      ),
     );
     const host = await abrir();
     preencher(host, TEXTO_NOVO, 'Portaria 20/2026');

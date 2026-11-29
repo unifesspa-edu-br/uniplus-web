@@ -10,8 +10,7 @@ import {
   AUTORIZACAO_BASE_PATH,
   type DivergenciaDaGovernancaDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
-import { CLASSIFICACAO_DE_PROTECAO, ok, recusa } from '../testes';
+import { CLASSIFICACAO_DE_PROTECAO, ok, recusa, recusaPeloInterceptor } from '../testes';
 import { DivergenciasDaGovernancaPage } from './divergencias-da-governanca.page';
 import { TIPO_DE_DIVERGENCIA } from './reclassificacao.testing';
 
@@ -75,7 +74,7 @@ describe('DivergenciasDaGovernancaPage', () => {
     leitura.mockReturnValue(of(corpo));
     concedidasAgora.set(concedidas);
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideMensagensDeAcesso(), ...provedores()],
+      providers: [provideRouter([]), ...provedores()],
     });
     const fixture = TestBed.createComponent(DivergenciasDaGovernancaPage);
     await assentar(fixture);
@@ -167,6 +166,18 @@ describe('DivergenciasDaGovernancaPage', () => {
         (b) => b.textContent?.trim() === 'Tentar novamente',
       ),
     ).toBe(true);
+  });
+
+  it('mantém a mensagem de catálogo desatualizado na falha 5xx da leitura', async () => {
+    const { host } = await abrir(
+      recusaPeloInterceptor(
+        'uniplus.autorizacao.catalogo.desatualizado',
+        503,
+        'Sistema em atualização',
+      ),
+    );
+
+    expect(host.textContent).toContain('Sistema em atualização');
   });
 
   it('sem permissão, mostra a recusa sem nova tentativa', async () => {

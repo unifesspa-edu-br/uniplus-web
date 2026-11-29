@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { type ArquivoEmEnvio, FileUploadComponent } from '@uniplus/shared-ui/components';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
@@ -20,8 +21,6 @@ import {
   regrasDoArquivo,
 } from './envio-de-documentos';
 
-const FALHA_AO_REMOVER = 'Não foi possível remover o arquivo. Tente novamente.';
-const FALHA_AO_BAIXAR = 'Não foi possível baixar o arquivo. Tente novamente.';
 /** O arquivo ainda em envio não tem posição: a API a dá ao registrá-lo. */
 const NOME_DO_ARQUIVO_EM_ENVIO = 'Arquivo em envio';
 
@@ -132,6 +131,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
   `,
 })
 export class EnvioDoDocumentoComponent {
+  private readonly problemas = inject(ProblemI18nService);
   private destruido = false;
   protected readonly idDaDica = `envio-do-documento-dica-${++proximoId}`;
 
@@ -237,9 +237,9 @@ export class EnvioDoDocumentoComponent {
     try {
       const desfecho = await this.envio().baixar(id);
       if (!this.destruido && !desfecho.ok)
-        this.falhaAoBaixar.set(desfecho.mensagem || FALHA_AO_BAIXAR);
+        this.falhaAoBaixar.set(desfecho.mensagem || this.problemas.semResposta().title);
     } catch {
-      if (!this.destruido) this.falhaAoBaixar.set(FALHA_AO_BAIXAR);
+      if (!this.destruido) this.falhaAoBaixar.set(this.problemas.semResposta().title);
     } finally {
       this.baixando.delete(id);
     }
@@ -262,7 +262,7 @@ export class EnvioDoDocumentoComponent {
     if (this.destruido) return;
     this.removendo.update((atual) => semId(atual, id));
     if (!desfecho.ok) {
-      this.falhaAoRemover.set(desfecho.mensagem || FALHA_AO_REMOVER);
+      this.falhaAoRemover.set(desfecho.mensagem || this.problemas.semResposta().title);
       return;
     }
     this.removidos.update((atual) => new Set(atual).add(id));
@@ -301,7 +301,7 @@ export class EnvioDoDocumentoComponent {
   private async descartar(arquivoId: string): Promise<void> {
     const desfecho = await this.envio().remover(arquivoId);
     if (!this.destruido && !desfecho.ok)
-      this.falhaAoRemover.set(desfecho.mensagem || FALHA_AO_REMOVER);
+      this.falhaAoRemover.set(desfecho.mensagem || this.problemas.semResposta().title);
   }
 
   private atualizar(id: string, alteracao: Partial<ArquivoEmEnvio>): void {

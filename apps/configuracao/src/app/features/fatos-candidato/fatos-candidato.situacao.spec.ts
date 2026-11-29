@@ -170,7 +170,12 @@ describe('FatosCandidatoPage — desativar e reativar', () => {
       await confirmar();
       p.http
         .expectOne((r) => r.method === 'DELETE')
-        .flush(...problema(409, { code: 'uniplus.concorrencia.conflito', title: 'x' }));
+        .flush(
+          ...problema(409, {
+            code: 'uniplus.concorrencia.conflito',
+            title: 'Não foi possível alterar a situação do fato.',
+          }),
+        );
       await p.propagar();
       const recusa = p.texto('dialog[open] .field__error');
       expect(recusa).toContain('Outra pessoa alterou este fato enquanto você decidia');
@@ -194,7 +199,12 @@ describe('FatosCandidatoPage — desativar e reativar', () => {
       await confirmar();
       p.http
         .expectOne((r) => r.method === 'DELETE')
-        .flush(...problema(409, { code: 'uniplus.concorrencia.conflito', title: 'x' }));
+        .flush(
+          ...problema(409, {
+            code: 'uniplus.concorrencia.conflito',
+            title: 'Não foi possível alterar a situação do fato.',
+          }),
+        );
       await p.propagar();
       expect(p.elemento(CANCELAR).matches(':disabled')).toBe(true);
 
@@ -212,7 +222,12 @@ describe('FatosCandidatoPage — desativar e reativar', () => {
       await confirmar();
       p.http
         .expectOne((r) => r.method === 'DELETE')
-        .flush(...problema(409, { code: 'uniplus.concorrencia.conflito', title: 'x' }));
+        .flush(
+          ...problema(409, {
+            code: 'uniplus.concorrencia.conflito',
+            title: 'Não foi possível alterar a situação do fato.',
+          }),
+        );
       await p.recarregarCom([corRaca]);
 
       await p.acionar(p.elemento(CANCELAR));
@@ -232,7 +247,7 @@ describe('FatosCandidatoPage — desativar e reativar', () => {
       p.http.expectOne(`${urlDoFato(trabalha)}/aceite-da-recomendacao`).flush(
         ...problema(409, {
           code: 'uniplus.configuracao.protecao_do_catalogo.conflito_de_concorrencia',
-          title: 'x',
+          title: 'Não foi possível alterar a situação do fato.',
         }),
       );
       await p.propagar();
@@ -292,7 +307,10 @@ describe('FatosCandidatoPage — desativar e reativar', () => {
       const primeira = p.http.expectOne(`${urlDoFato(inativo)}/ativacao`);
       const chave = primeira.request.headers.get('Idempotency-Key');
       primeira.flush(
-        ...problema(422, { code: 'uniplus.configuracao.fato_candidato.ja_ativo', title: 'x' }),
+        ...problema(422, {
+          code: 'uniplus.configuracao.fato_candidato.ja_ativo',
+          title: 'Não foi possível alterar a situação do fato.',
+        }),
       );
       await p.propagar();
 

@@ -25,7 +25,6 @@ const RECUSAS_QUE_RELEEM_O_ITEM: ReadonlySet<string> = new Set([
   `${RAIZ}ciclo_mudou`,
   `${RAIZ}decisao_ja_tomada`,
 ]);
-const FALHA_INESPERADA = 'Não foi possível registrar a manifestação. Tente de novo.';
 
 /** O texto só de espaços conta como vazio: o parecer desfavorável não passa sem texto de verdade. */
 function textoPreenchido(controle: AbstractControl<string>) {
@@ -102,7 +101,7 @@ export class ManifestacaoDoItem {
     if (resultado) this.chaveDo(detalhe.id).aposResposta(resultado);
     if (this.itemDoFormulario() !== detalhe.id) return;
     if (resultado) this.desfecho(resultado);
-    else this.erro.set(FALHA_INESPERADA);
+    else this.erro.set(this.problemas.semResposta().title);
   }
 
   /**

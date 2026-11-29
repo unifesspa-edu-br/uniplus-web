@@ -184,7 +184,7 @@ describe('PedidoDetalhePage — aceite, cancelamento e anexo', () => {
     expect(documentos.textContent).not.toContain('Enviando o documento');
     expect(edicaoDe(fixture).anexando()).toBe(false);
     expect(documentos.querySelector('[role="alert"]')?.textContent).toContain(
-      'Não foi possível concluir a operação',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
   });
 
@@ -212,8 +212,12 @@ describe('PedidoDetalhePage — aceite, cancelamento e anexo', () => {
     await confirmarNoDialogo(fixture, host);
 
     expect(botaoDeConfirmacao(host).getAttribute('aria-busy')).toBeNull();
-    expect(edicaoDe(fixture).erro()).toContain('Não foi possível concluir a operação');
-    expect(textoDoAlerta(host)).toContain('Não foi possível concluir a operação');
+    expect(edicaoDe(fixture).erro()).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+    expect(textoDoAlerta(host)).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 
   it('mostra a falha do anexo no próprio campo', async () => {

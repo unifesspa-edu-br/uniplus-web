@@ -45,9 +45,7 @@ export class LocaisOfertaPage {
   /** Os campi rotulam a lista e alimentam o campo do formulário (um drawer): uma só leitura. */
   protected readonly leituraDosCampi = acompanharCatalogo({
     assunto: 'campi',
-    falha: computed(() =>
-      this.store.campi.comErro() ? 'Não foi possível carregar os campi.' : null,
-    ),
+    falha: this.store.campi.mensagem,
     pendente: this.store.campi.pendente,
     indisponivel: computed(() => this.store.carregando() || this.edicao.gravando()),
     recarregar: () => this.store.campi.recarregar(),

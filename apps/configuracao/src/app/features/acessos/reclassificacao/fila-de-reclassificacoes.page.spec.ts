@@ -9,7 +9,6 @@ import {
   AUTORIZACAO_BASE_PATH,
   type ItemDaFilaDeReclassificacoesDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok, recusa, recusaPeloInterceptor } from '../testes';
 import { sensibilidade } from '../versoes/enums-da-api.testing';
 import { FilaDeReclassificacoesPage } from './fila-de-reclassificacoes.page';
@@ -59,7 +58,7 @@ describe('FilaDeReclassificacoesPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideMensagensDeAcesso(),
+
         { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
         provideHttpClient(
           withInterceptors([
@@ -170,18 +169,16 @@ describe('FilaDeReclassificacoesPage', () => {
     expect(host.querySelectorAll('section.panel')).toHaveLength(0);
   });
 
-  it('o catálogo desatualizado diz que o sistema está sendo atualizado', async () => {
+  it('o catálogo desatualizado mantém a mensagem da leitura', async () => {
     const { host } = await abrir(
       EtapaDaVersao.GESTAO_DE_ACESSOS,
       recusaPeloInterceptor(
         'uniplus.autorizacao.catalogo.desatualizado',
         503,
-        'Catalog out of date',
+        'Sistema em atualização',
       ),
     );
 
-    expect(host.textContent).toContain(
-      'O sistema está sendo atualizado. Tente novamente em instantes.',
-    );
+    expect(host.textContent).toContain('Sistema em atualização');
   });
 });

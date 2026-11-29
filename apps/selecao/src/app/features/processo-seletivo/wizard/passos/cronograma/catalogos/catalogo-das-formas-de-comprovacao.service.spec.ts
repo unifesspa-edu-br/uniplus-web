@@ -44,7 +44,7 @@ describe('CatalogoDasFormasDeComprovacao', () => {
     http.expectOne(ENDERECO).flush(null, { status: 500, statusText: 'Erro' });
     expect(catalogo.situacao()).toBe('falhou');
     expect(catalogo.erro()).toBe(
-      'Não foi possível carregar as formas de comprovação. Tente novamente.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     catalogo.repetir();
     expect(catalogo.situacao()).toBe('carregando');

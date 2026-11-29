@@ -7,9 +7,9 @@ import { PERFIL } from '../support/api-de-perfis-escritas';
 import { ERRO_INTERNO, OK, problema } from '../support/escritas-retidas';
 
 const JA_REVOGADA = problema(
-  409,
+  422,
   'uniplus.autorizacao.concessao.ja_revogada',
-  'Concessão já revogada',
+  'Concessão de acesso já revogada',
 );
 
 test.describe('Acessos — escritas', () => {
@@ -127,14 +127,14 @@ test.describe('Acessos — escritas', () => {
     }) => {
       const { liberar } = await mockConcessoes(
         page,
-        [{ status: 409, corpo: JA_REVOGADA, listaMudou: true }],
+        [{ status: 422, corpo: JA_REVOGADA, listaMudou: true }],
         'sem-o-item',
       );
       const caixa = await abrirRevogacao(page);
       await caixa.getByRole('button', { name: 'Revogar concessão' }).click();
       liberar();
 
-      await expect(caixa.getByText('A concessão já foi revogada.')).toBeVisible();
+      await expect(caixa.getByText('Concessão de acesso já revogada')).toBeVisible();
       await expect(revogar(page)).toHaveCount(0);
       await expect(caixa).toBeVisible();
       await expect(tituloDeConcessoes(page)).not.toBeFocused();

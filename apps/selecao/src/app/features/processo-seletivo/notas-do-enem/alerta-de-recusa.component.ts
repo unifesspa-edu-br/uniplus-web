@@ -23,6 +23,9 @@ import type { RecusaExplicada } from './recusas-do-enem';
       <div class="alert__body">
         <p class="alert__title">{{ r.titulo }}</p>
         <p class="alert__msg">{{ r.explicacao }}</p>
+        @if (r.causa; as causa) {
+          <p class="alert__msg">{{ causa }}</p>
+        }
         @if (r.detalhe; as detalhe) {
           <p class="alert__msg">{{ detalhe }}</p>
         }

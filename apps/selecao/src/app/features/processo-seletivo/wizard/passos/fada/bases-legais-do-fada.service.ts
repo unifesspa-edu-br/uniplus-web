@@ -1,6 +1,6 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
+import { coletarPaginas, isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   BaseLegalDoFadaApi,
   BaseLegalDoFadaDto,
@@ -10,10 +10,6 @@ import {
 import { acompanharCatalogo } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-
-const MENSAGEM_DAS_BASES_LEGAIS =
-  'Não foi possível carregar as bases legais do Fator de Atenuação.';
-const MENSAGEM_DOS_TIPOS_DE_NORMA = 'Não foi possível carregar como se lê o tipo de cada norma.';
 
 /** O que o `<select>` de base legal exibe — o mesmo par que `RegraEscolhivel` usa. */
 export interface BaseLegalEscolhivel {
@@ -57,6 +53,7 @@ export class BasesLegaisDoFada {
   private readonly baseLegalApi = inject(BaseLegalDoFadaApi);
   private readonly tiposInstrumentoApi = inject(TiposInstrumentoNormativoApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly problemI18n = inject(ProblemI18nService);
 
   private readonly basesLegais = signal<readonly BaseLegalDoFadaDto[]>([]);
   readonly carregando = signal(true);
@@ -137,7 +134,7 @@ export class BasesLegaisDoFada {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => {
         if (isApiOk(resultado)) this.basesLegais.set(resultado.data);
-        else this.erro.set(MENSAGEM_DAS_BASES_LEGAIS);
+        else this.erro.set(this.problemI18n.resolve(resultado.problem).title);
         this.carregando.set(false);
       });
   }
@@ -153,7 +150,7 @@ export class BasesLegaisDoFada {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => {
         if (isApiOk(resultado)) this.tiposDeInstrumento.set(resultado.data);
-        else this.tiposInstrumentoErro.set(MENSAGEM_DOS_TIPOS_DE_NORMA);
+        else this.tiposInstrumentoErro.set(this.problemI18n.resolve(resultado.problem).title);
         this.tiposInstrumentoCarregando.set(false);
       });
   }

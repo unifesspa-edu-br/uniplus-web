@@ -1,6 +1,6 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isApiOk, type ApiResult } from '@uniplus/shared-core/http';
+import { isApiOk, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 import {
   fatoComOperadores,
   type FatoCandidatoComOperadores,
@@ -13,8 +13,6 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { fatosParaGatilho } from '../../shared/gatilho-de-exigencia';
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
 
-const MENSAGEM_DE_FALHA =
-  'Não foi possível carregar os dados do candidato que um critério pode citar.';
 const EFEITO_DA_FALHA =
   'Sem esses dados, um critério que cita um fato do candidato aparece como desconhecido e a gravação do passo é recusada.';
 const EFEITO_DA_FALHA_EM_CONSULTA = 'Os critérios que citam um fato aparecem pelo código gravado.';
@@ -30,6 +28,7 @@ const EFEITO_DA_FALHA_EM_CONSULTA = 'Os critérios que citam um fato aparecem pe
 @Injectable()
 export class FatosDoDesempate {
   private readonly api = inject(FatosCandidatoApi);
+  private readonly textos = inject(ProblemI18nService);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -88,7 +87,11 @@ export class FatosDoDesempate {
       this.catalogo.set(resultado.data.map(fatoComOperadores));
       this.lido.set(true);
     } else {
-      this.falha.set(MENSAGEM_DE_FALHA);
+      this.falha.set(
+        resultado === null
+          ? this.textos.semResposta().title
+          : this.textos.resolve(resultado.problem).title,
+      );
     }
     this.pendente.set(false);
   }

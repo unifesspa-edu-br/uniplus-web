@@ -55,6 +55,13 @@ describe('TiposAtoPage — recusas somadas e sobreposição de vigência', () =>
     expect(chaveDe(await p.enviar())).not.toBe(chave);
   });
 
+  it('a sobreposição sem erros de campo mostra o título da API', async () => {
+    await p.abrirCadastro();
+    (await p.enviar()).flush(...problema(409, SOBREPOSTA));
+    await p.propagar();
+    expect(p.edicao.erro()).toBe(SOBREPOSTA.title);
+  });
+
   it('a sobreposição na edição também vai ao início da vigência', async () => {
     await p.abrirEdicao(aviso);
     (await p.enviar(`${ESCRITA}/${aviso.id}`)).flush(...sobreposicao());

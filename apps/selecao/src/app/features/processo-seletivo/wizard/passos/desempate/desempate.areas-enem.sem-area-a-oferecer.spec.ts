@@ -90,7 +90,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: sem área a ofer
 
       expect(seletor(m, 0)).toBeNull();
       expect(m.el.querySelector('[role="alert"]')?.textContent).toContain(
-        'Não foi possível carregar o cadastro de Peso por Área',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
 
       m.store.classificacao.recusaDaResolucaoPesoAreaEnem.set('Recusa do cadastro anterior.');

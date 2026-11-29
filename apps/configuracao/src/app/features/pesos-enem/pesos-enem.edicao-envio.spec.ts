@@ -125,6 +125,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     await t.atualizarAplicacao();
 
     expect(t.edicao.erro()).toContain('1 de 4');
+    expect(t.elemento('span.sr-only[role="status"]').textContent).toContain('Erro interno');
 
     // Retry sem alterar nada — mesmo corpo, mesma key.
     t.edicao.salvar();

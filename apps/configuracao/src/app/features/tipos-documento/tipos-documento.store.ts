@@ -179,7 +179,7 @@ export class TiposDocumentoStore {
     }
     const problem = this.lista.problem();
     if (problem) return this.problemI18n.resolve(problem).title;
-    return this.lista.error() ? 'Erro inesperado ao carregar tipos de documento.' : null;
+    return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });
 
   readonly detalheAberto = signal(false);

@@ -11,12 +11,7 @@ import {
 } from '@angular/core';
 import type { Subscription } from 'rxjs';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
-import {
-  ProblemI18nService,
-  textoDasCausasOuTitulo,
-  useApiResource,
-  type ProblemDetails,
-} from '@uniplus/shared-core/http';
+import { ProblemI18nService, useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   type FormularioApresentadoDoProcessoDto,
   type InscricaoDto,
@@ -56,10 +51,6 @@ export interface InscricaoCarregada {
 
 /** Por que a página precisa ser recarregada, quando precisa. */
 export type MotivoDoRecarregar = 'envio' | 'incerta';
-
-/** Quando a inscrição e o formulário chegam, mas a tela não consegue montá-los. */
-const FALHA_AO_MONTAR_A_INSCRICAO =
-  'Não foi possível abrir a inscrição. Tente novamente ou recarregue a página.';
 
 type EstadoDaLeitura = 'carregando' | 'erro' | 'pronto';
 
@@ -119,8 +110,9 @@ export class LeituraDaInscricao {
     const problema = this.formularioLido.problem();
     if (problema) return this.textoDaFalha(problema);
     const formulario = this.formularioLido;
-    if (formulario.error() || (formulario.value()?.ok && !formulario.data()?.length)) {
-      return FALHA_AO_MONTAR_A_INSCRICAO;
+    if (formulario.error()) return this.problemas.semResposta().title;
+    if (formulario.value()?.ok && !formulario.data()?.length) {
+      return 'Nenhum formulário foi disponibilizado para esta inscrição.';
     }
     return null;
   });
@@ -157,18 +149,12 @@ export class LeituraDaInscricao {
         if (resultado.ok) this.iniciada.set({ processoId, inscricao: resultado.data });
         else this.falhaDaLeitura.set(this.textoDaFalha(resultado.problem));
       },
-      error: () => this.falhaDaLeitura.set(FALHA_AO_MONTAR_A_INSCRICAO),
+      error: () => this.falhaDaLeitura.set(this.problemas.semResposta().title),
     });
   }
 
-  /**
-   * Na recusa da API (400 a 499), as causas que ela deu, ou o título quando não deu causas; fora dessa
-   * faixa, só o título.
-   */
   private textoDaFalha(problema: ProblemDetails): string {
-    const titulo = this.problemas.resolve(problema).title;
-    const recusaDaApi = problema.status >= 400 && problema.status < 500;
-    return recusaDaApi ? textoDasCausasOuTitulo(problema, titulo) : titulo;
+    return this.problemas.resolve(problema).title;
   }
 
   /** Lê de novo a inscrição do mesmo processo, trocando tudo o que a tela tem dela. */
@@ -195,7 +181,7 @@ export class LeituraDaInscricao {
     try {
       this.adotarCarga(iniciada, formularios);
     } catch {
-      this.falhaDaLeitura.set(FALHA_AO_MONTAR_A_INSCRICAO);
+      this.falhaDaLeitura.set(this.problemas.semResposta().title);
       this.erros.handleError(new Error('Não foi possível montar a inscrição.'));
     }
   }

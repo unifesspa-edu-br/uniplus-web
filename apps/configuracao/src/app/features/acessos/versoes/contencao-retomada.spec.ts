@@ -96,7 +96,7 @@ describe('retomar o perfil suspenso', () => {
     ['etapa_da_retomada_ja_decidida', 'A etapa da retomada já foi decidida.', 409],
     ['nao_suspenso', 'O perfil não está suspenso.', 422],
   ])('mostra junto à ação a recusa %s vinda da API', async (codigo, texto, status) => {
-    api.retomar.mockReturnValue(of(recusa(`uniplus.autorizacao.perfil.${codigo}`, status)));
+    api.retomar.mockReturnValue(of(recusa(`uniplus.autorizacao.perfil.${codigo}`, status, texto)));
     const { fixture, host } = await abrirPerfil(SUSPENSO, [GESTAO]);
 
     await decidir(fixture, host, 'Retomar: gestão de acessos');
@@ -109,8 +109,8 @@ describe('retomar o perfil suspenso', () => {
     ['etapa_invalida', 'O perfil não exige essa etapa da retomada agora.', 422],
     ['mesmo_decisor_nas_duas_etapas', 'Você já decidiu a outra etapa da retomada.', 422],
     ['sem_permissao_na_etapa', 'Falta a permissão da etapa da retomada.', 403],
-  ])('na retomada, %s fala da etapa da retomada e não da versão', async (codigo, texto, status) => {
-    api.retomar.mockReturnValue(of(recusa(`uniplus.autorizacao.perfil.${codigo}`, status)));
+  ])('na retomada, %s mostra o título da API', async (codigo, texto, status) => {
+    api.retomar.mockReturnValue(of(recusa(`uniplus.autorizacao.perfil.${codigo}`, status, texto)));
     const { fixture, host } = await abrirPerfil(SUSPENSO, [GESTAO]);
 
     await decidir(fixture, host, 'Retomar: gestão de acessos');

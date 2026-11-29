@@ -14,7 +14,6 @@ import { CampoDoMotivo } from './campo-do-motivo';
 import { ChavesPorComando } from './chaves-por-comando';
 import { EscritaDoPerfil } from './escrita-do-perfil';
 import { decisaoDaEtapa } from './rotulos-da-versao';
-import { MENSAGENS_DA_RETOMADA } from './mensagens-da-contencao';
 import { TEXTOS_DA_CONTENCAO, type AcaoDaContencao } from './textos-da-contencao';
 
 type Chamada = (
@@ -84,7 +83,7 @@ export class ContencaoDoPerfil {
       CHAMADAS[acao](this.api, perfilId, corpo, contexto),
     );
     if (resultado.ok) this.concluir(acao, resultado.data);
-    else this.mostrarRecusa(acao, resultado.problem);
+    else this.mostrarRecusa(resultado.problem);
   }
 
   private concluir(acao: AcaoDaContencao, dados: unknown): void {
@@ -94,16 +93,13 @@ export class ContencaoDoPerfil {
   }
 
   /** O motivo recusado vai ao campo, e as demais causas à área geral; a recusa de outro assunto vai toda a ela. */
-  private mostrarRecusa(acao: AcaoDaContencao, problema: ProblemDetails): void {
+  private mostrarRecusa(problema: ProblemDetails): void {
     const demais = this.campo.recusar(problema);
     this.erro.set(
-      demais === null ? this.textoDaRecusa(acao, problema) : textoDasDemaisCausas(problema, demais),
+      demais === null
+        ? mensagemDaRecusa(this.problemas, this.notificacoes, problema)
+        : textoDasDemaisCausas(problema, demais),
     );
-  }
-
-  private textoDaRecusa(acao: AcaoDaContencao, problema: ProblemDetails): string {
-    const doContexto = acao.startsWith('retomar_') ? MENSAGENS_DA_RETOMADA : undefined;
-    return mensagemDaRecusa(this.problemas, this.notificacoes, problema, doContexto);
   }
 
   private textoDoSucesso(acao: AcaoDaContencao, dados: unknown): string {

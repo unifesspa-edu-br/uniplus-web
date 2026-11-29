@@ -17,9 +17,6 @@ import { CatalogoDeRegras } from './catalogo-de-regras.service';
 import { CatalogoDeTiposDeEtapa } from './catalogo-de-tipos-de-etapa.service';
 import { CatalogoDeUnidadesDoCadastro } from './catalogo-de-unidades-do-cadastro.service';
 
-const MENSAGEM_DE_FALHA =
-  'Não foi possível carregar os catálogos de fases, bancas, categorias de documento, atos, regras, opções do recurso e tipos de decisão.';
-
 /**
  * O estado conjunto dos catálogos que o cronograma e a configuração de cada fase exigem para
  * oferecer qualquer escolha: uma tela com um catálogo faltando ofereceria menos do que existe, e
@@ -57,10 +54,11 @@ export class SituacaoDosCatalogosDoCronograma {
   readonly carregando = computed(() =>
     this.exigidosNestaTela().some((catalogo) => catalogo.carregando()),
   );
-  readonly erro = computed(() =>
-    this.exigidosNestaTela().some((catalogo) => catalogo.erro() !== null)
-      ? MENSAGEM_DE_FALHA
-      : null,
+  readonly erro = computed(
+    () =>
+      this.exigidosNestaTela()
+        .find((catalogo) => catalogo.erro() !== null)
+        ?.erro() ?? null,
   );
 
   /**

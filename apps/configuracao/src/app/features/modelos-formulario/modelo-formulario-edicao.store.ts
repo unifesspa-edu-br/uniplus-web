@@ -101,7 +101,7 @@ export class ModeloFormularioEdicaoStore {
   /** Os tipos de campo da API: o cartão de cada item mostra o texto do código. */
   readonly tiposDeCampo = criarVocabulario(
     () => this.vocabulariosApi.listar('tipos-campo'),
-    'Não foi possível carregar os tipos de campo.',
+    'Nenhum tipo de campo disponível.',
   );
 
   readonly modelo = this.detalhe.data;
@@ -111,7 +111,7 @@ export class ModeloFormularioEdicaoStore {
     return problem
       ? this.problemI18n.resolve(problem).title
       : this.detalhe.error()
-        ? 'Erro inesperado ao carregar o modelo.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
   /** O modelo não existe: não há o que tentar de novo, e a saída é a volta à lista. */

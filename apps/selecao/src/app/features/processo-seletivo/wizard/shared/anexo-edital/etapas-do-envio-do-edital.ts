@@ -16,7 +16,6 @@ const SEM_PROCESSO =
   'O cadastro do processo precisa estar concluído antes de anexar o edital. Volte à identificação e avance.';
 const URL_DE_ENVIO_EXPIRADA =
   'O endereço de envio não é mais válido. Tente novamente para obter um novo.';
-const FALHA_NO_ENVIO = 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.';
 
 const CONFIRMACAO_INDEFINIDA =
   'Não é possível saber se o edital foi registrado; use "Tentar novamente" para repetir a mesma confirmação.';
@@ -246,7 +245,7 @@ export class EtapasDoEnvioDoEdital {
   /** A assinatura recusada não volta a valer, então o caminho é pedir outra URL. */
   private falharNoEnvio(expirada: boolean): void {
     if (!expirada) {
-      this.falharAnexo(FALHA_NO_ENVIO);
+      this.falharAnexo(this.problemI18n.semResposta().title);
       return;
     }
     this.iniciacaoAtual = null;

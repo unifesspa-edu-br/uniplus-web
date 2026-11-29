@@ -26,9 +26,7 @@ const limitesDosCampos = [
 ] as const;
 
 function verificarRecusaDoCatalogo(campo: HTMLElement, dica: HTMLElement): void {
-  expect(campo.querySelector('[role="alert"]')?.textContent).toContain(
-    'Não foi possível carregar as categorias.',
-  );
+  expect(campo.querySelector('[role="alert"]')?.textContent).toContain('Falha');
   expect(dica.textContent).not.toContain('não está mais');
 }
 

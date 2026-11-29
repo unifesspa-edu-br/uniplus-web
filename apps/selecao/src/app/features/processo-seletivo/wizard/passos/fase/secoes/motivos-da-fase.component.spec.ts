@@ -242,7 +242,9 @@ describe('MotivosDaFaseComponent: acessibilidade', () => {
       .flush(null, { status: 500, statusText: 'Erro' });
     await assentar();
 
-    expect(elemento().textContent).toContain('Não foi possível carregar os motivos desta fase.');
+    expect(elemento().textContent).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
     expect(await violacoes()).toEqual([]);
   });
 });

@@ -29,7 +29,14 @@ const IDENTIFICACAO = `${TIPO.codigo}, vigência iniciada em 01/01/2026`;
 export const PROBLEMA_409_SOBREPOSICAO = problema(
   409,
   'uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
-  'Vigência sobreposta',
+  'Já existe uma versão viva deste tipo de ato vigente em parte do período informado',
+  [
+    {
+      field: 'vigenciaInicio',
+      code: 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
+      message: 'Já existe uma versão viva do tipo de ato vigente em parte do período informado.',
+    },
+  ],
 );
 export const PROBLEMA_404 = problema(
   404,

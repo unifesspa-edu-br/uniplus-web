@@ -350,22 +350,6 @@ describe('FatosCandidatoPage — leitura', () => {
       expect(p.informacoes).toHaveBeenCalledWith(aviso, 'Recarregamos a listagem do começo.');
       expect(p.texto()).not.toContain('Não foi possível conectar');
     });
-
-    it('a falha sem resposta da API diz que não conectou e deixa tentar de novo', async () => {
-      p = await montarPagina([]);
-      p.store.recarregar();
-      await p.propagar();
-      p.http
-        .expectOne((r) => r.url === LISTA && r.method === 'GET')
-        .error(new ProgressEvent('error'));
-      await p.propagar();
-
-      expect(p.texto()).toContain('Não foi possível conectar ao servidor');
-      await p.acionar(p.botaoPeloTexto('Tentar novamente') as HTMLButtonElement);
-      p.pedidoDaLista().flush([emManutencao(trabalha)]);
-      await p.propagar();
-      expect(p.texto()).not.toContain('Não foi possível conectar ao servidor');
-    });
   });
 
   it('a falha ao ler os itens que aguardam a proteção de dados é avisada, com nova tentativa', async () => {

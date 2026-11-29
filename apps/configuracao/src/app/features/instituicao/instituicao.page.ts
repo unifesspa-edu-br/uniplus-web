@@ -64,9 +64,7 @@ export class InstituicaoPage {
   });
   protected readonly leituraDasReitorias = acompanharCatalogo({
     assunto: 'unidades',
-    falha: computed(() =>
-      this.reitorias.comErro() ? 'Não foi possível carregar as unidades para seleção.' : null,
-    ),
+    falha: this.reitorias.mensagemDeErro,
     pendente: this.reitorias.carregando,
     recarregar: () => this.reitorias.tentarNovamente(),
     destino: () =>

@@ -100,9 +100,11 @@ describe('ProvidenciaDetalhePage — o diálogo preso à providência em que abr
     botao('Registrar resposta')?.click();
     await assentar();
 
-    tela.http
-      .expectOne(`${DETALHE_A}/resposta`)
-      .flush(...problema(409, 'uniplus.autorizacao.providencia.ja_respondida'));
+    tela.http.expectOne(`${DETALHE_A}/resposta`).flush(
+      ...problema(409, 'uniplus.autorizacao.providencia.ja_respondida', {
+        title: 'A providência já foi respondida.',
+      }),
+    );
     await assentar();
     tela.http
       .expectOne(DETALHE_A)

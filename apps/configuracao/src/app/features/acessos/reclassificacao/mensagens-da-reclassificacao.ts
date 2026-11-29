@@ -1,4 +1,7 @@
-import type { MensagemDaRecusa } from '../mensagens-de-versao';
+interface MensagemDaRecusa {
+  readonly titulo: string;
+  readonly resolver: string;
+}
 
 /** As recusas da reclassificação de permissão, com o que fazer a seguir, como nas páginas de erro do portal. */
 export const MENSAGENS_DA_RECLASSIFICACAO: Readonly<Record<string, MensagemDaRecusa>> = {

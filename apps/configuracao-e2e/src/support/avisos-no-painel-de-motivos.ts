@@ -151,6 +151,7 @@ const recuosDoRodape = (c: CaixasDoPainel): GeometriaDoPainel['rodape'] => ({
 
 /** As distâncias, em pixels, entre o título, os avisos, as bordas do painel e o primeiro campo. */
 export async function medirOPainel(painel: Locator): Promise<GeometriaDoPainel> {
+  await painel.locator('.uni-drawer__body').evaluate((corpo) => (corpo.scrollTop = 0));
   const c = await caixasDoPainel(painel);
   return {
     recuo: await recuoDoFormulario(painel),

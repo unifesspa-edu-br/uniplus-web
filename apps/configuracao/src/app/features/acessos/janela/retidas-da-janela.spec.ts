@@ -109,7 +109,13 @@ describe('concessões retidas da revisão', () => {
 
   it('mostra a recusa da API junto à concessão decidida', async () => {
     api.decidirRetida.mockReturnValue(
-      of(recusa('uniplus.autorizacao.revisao_das_concessoes.decisao_da_propria_concessao', 422)),
+      of(
+        recusa(
+          'uniplus.autorizacao.revisao_das_concessoes.decisao_da_propria_concessao',
+          422,
+          'Ninguém decide a própria concessão.',
+        ),
+      ),
     );
     const { host, assentar } = await abrirJanela(DEPOIS_DO_ENVIO);
 
@@ -130,14 +136,20 @@ describe('concessões retidas da revisão', () => {
     await assentar();
 
     expect(linhaDe(host, 'c1').querySelector('ui-alert')?.textContent).toContain(
-      'Não foi possível concluir a operação.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(botao(linhaDe(host, 'c1'), 'Aprovar')?.disabled).toBe(false);
   });
 
   it('prazo encerrado relê a revisão e mantém a explicação no aviso da página', async () => {
     api.decidirRetida.mockReturnValue(
-      of(recusa('uniplus.autorizacao.revisao_das_concessoes.prazo_encerrado', 422)),
+      of(
+        recusa(
+          'uniplus.autorizacao.revisao_das_concessoes.prazo_encerrado',
+          422,
+          'O prazo da revisão das concessões terminou.',
+        ),
+      ),
     );
     const { host, responder } = await abrirJanela(DEPOIS_DO_ENVIO);
 

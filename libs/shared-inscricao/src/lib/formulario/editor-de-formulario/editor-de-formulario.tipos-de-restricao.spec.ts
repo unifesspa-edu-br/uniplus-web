@@ -5,7 +5,7 @@ import type { ItemDoFormulario } from './modelo/tipos';
 import { SEM_TIPOS_DE_RESTRICAO, type TiposDeRestricaoDoEditor } from './modelo/tipos-de-restricao';
 import { FAIXA, TIPOS_DE_RESTRICAO_DA_API } from './modelo/tipos-de-restricao.testing';
 
-const AVISO = 'Não foi possível carregar os tipos de restrição.';
+const AVISO = 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.';
 
 const idade = (restricoes?: ItemDoFormulario['regras']['restricoes']): ItemDoFormulario =>
   item('IDADE', 0, { apresentacao: { tipoDeCampo: 'NUMERO' }, regras: { restricoes } });

@@ -68,7 +68,9 @@ export class DesempatePassoComponent {
   async relerProcesso(): Promise<void> {
     const resultado = await this.areas.relerProcesso();
     if (resultado === 'ainda-por-reler') {
-      this.edicao.anunciar('Não foi possível reler o processo. Tente novamente.');
+      this.edicao.anunciar(
+        this.areas.mensagemDaFalha() ?? 'O quadro ainda não foi confirmado pela releitura.',
+      );
     } else if (resultado === 'lida') {
       this.focarNoPrimeiroCriterioPorArea();
     }

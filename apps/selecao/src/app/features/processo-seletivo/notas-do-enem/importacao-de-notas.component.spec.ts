@@ -75,14 +75,20 @@ describe('ImportacaoDeNotasComponent', () => {
     tela.fixture.detectChanges();
   }
 
-  function problema(status: number, code: string, detail?: string): [string, object] {
+  function problema(
+    status: number,
+    code: string,
+    posicaoNoArquivo?: { linha: number; coluna?: number },
+  ): [string, object] {
     return [
       JSON.stringify({
         type: 'about:blank',
         title: 'Recusa',
         status,
         code,
-        detail,
+        errors: posicaoNoArquivo
+          ? [{ field: 'arquivo', code, message: 'Causa original da API.', posicaoNoArquivo }]
+          : undefined,
         traceId: ID_DO_PEDIDO,
       }),
       {
@@ -208,11 +214,10 @@ describe('ImportacaoDeNotasComponent', () => {
     await prepararPedido();
 
     botao().click();
-    const [corpo, opcoes] = problema(
-      422,
-      'uniplus.selecao.notas_do_enem.arquivo_fora_do_leiaute',
-      'Linha 3, coluna 21.',
-    );
+    const [corpo, opcoes] = problema(422, 'uniplus.selecao.notas_do_enem.arquivo_fora_do_leiaute', {
+      linha: 3,
+      coluna: 21,
+    });
     controller.expectOne(ROTA_LOTES).flush(corpo, opcoes);
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
@@ -222,6 +227,7 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(alerta?.textContent).toContain('nenhuma nota foi gravada');
     expect(alerta?.textContent).toContain('Confira se o leiaute selecionado');
     expect(alerta?.textContent).toContain('Linha 3, coluna 21.');
+    expect(alerta?.textContent).toContain('Causa original da API.');
     expect(document.activeElement).toBe(alerta);
     expect(secao().querySelector('.uni-uploader__item')).not.toBeNull();
   });

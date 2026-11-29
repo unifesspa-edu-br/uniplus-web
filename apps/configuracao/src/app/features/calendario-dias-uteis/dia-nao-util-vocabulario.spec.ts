@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { VocabulariosDeConfiguracaoApi } from '@uniplus/shared-data/configuracao';
 import { Subject, throwError } from 'rxjs';
 import { expect, it, vi } from 'vitest';
@@ -24,7 +25,10 @@ it('bloqueia o dia até recuperar a abrangência escolhida', () => {
   fixture.detectChanges();
   const raiz = fixture.nativeElement as HTMLElement;
   expect(grupo.invalid).toBe(true);
-  expect(raiz.querySelector('[role="alert"]')?.textContent).toContain('abrangências');
+  expect(raiz.querySelector('label')?.textContent).toContain('Abrangência');
+  expect(raiz.querySelector('[role="alert"]')?.textContent).toContain(
+    TestBed.inject(ProblemI18nService).semResposta().title,
+  );
   const tentar = raiz.querySelector<HTMLButtonElement>('button');
   if (!tentar) throw new Error('Ação de nova tentativa ausente.');
   tentar.click();

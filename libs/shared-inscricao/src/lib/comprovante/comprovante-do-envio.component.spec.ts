@@ -278,7 +278,9 @@ describe('ComprovanteDoEnvioComponent', () => {
       const fonte = vi.fn(de(ok())).mockReturnValueOnce(throwError(() => new Error('Transporte')));
       await abrir(fonte);
 
-      expect(texto()).toContain('Não foi possível carregar o comprovante');
+      expect(texto()).toContain(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
       await apertarTentarDeNovo();
 
       expect(texto()).toContain('Imprimir comprovante');

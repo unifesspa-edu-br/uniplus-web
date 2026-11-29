@@ -45,7 +45,7 @@ describe('FormularioPassoComponent: consulta de apoio recusada', () => {
     recusarModelosPorFaltaDePermissao();
 
     expect(navegar).not.toHaveBeenCalled();
-    expect(host.textContent).toContain('Não foi possível carregar os modelos de formulário.');
+    expect(host.textContent).toContain('Acesso negado');
   });
 
   it('mantém o que a pessoa já preencheu no processo', () => {

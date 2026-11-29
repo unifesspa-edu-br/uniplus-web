@@ -326,7 +326,7 @@ export class GravacaoDaInscricao {
       return;
     }
     const mensagem = this.problemas.resolve(falha.problem);
-    this.recusaGeral.set({ titulo: TITULO_DA_RECUSA, texto: mensagem.detail ?? mensagem.title });
+    this.recusaGeral.set({ titulo: TITULO_DA_RECUSA, texto: mensagem.title });
   }
 
   private mostrarRecusasDasOfertas(

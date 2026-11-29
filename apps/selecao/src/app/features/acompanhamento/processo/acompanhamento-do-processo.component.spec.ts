@@ -90,7 +90,7 @@ describe('AcompanhamentoDoProcessoComponent', () => {
   });
 
   it('falha: oferece nova tentativa e não mostra o aviso de ausência', () => {
-    mostrar({ estado: 'falha' });
+    mostrar({ estado: 'falha', mensagem: 'Falha da consulta' });
     expect(texto()).toContain('Não foi possível carregar o processo seletivo');
     expect(texto()).not.toContain(AVISO);
     botao('Tentar novamente')?.click();
@@ -126,7 +126,7 @@ describe('AcompanhamentoDoProcessoComponent', () => {
 
   it.each([
     ['lendo', { estado: 'lendo' }],
-    ['falha', { estado: 'falha' }],
+    ['falha', { estado: 'falha', mensagem: 'Falha da consulta' }],
     ['nao-encontrado', { estado: 'nao-encontrado' }],
     ['acesso-negado', { estado: 'acesso-negado' }],
     ['lido', lido(PROCESSO_A)],
@@ -162,7 +162,7 @@ describe('AcompanhamentoDoProcessoComponent — pontos de integração', () => {
 
   it.each([
     ['lendo', { estado: 'lendo' }],
-    ['falha', { estado: 'falha' }],
+    ['falha', { estado: 'falha', mensagem: 'Falha da consulta' }],
     ['nao-encontrado', { estado: 'nao-encontrado' }],
     ['acesso-negado', { estado: 'acesso-negado' }],
   ] as const)(

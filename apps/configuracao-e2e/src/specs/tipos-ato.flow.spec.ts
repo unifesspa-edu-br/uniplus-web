@@ -75,7 +75,14 @@ const VIGENCIA_SOBREPOSTA: RespostaDeCriacao = {
   contentType: 'application/problem+json',
   body: JSON.stringify({
     type: 'https://unifesspa-edu-br.github.io/uniplus-developers/erros/uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
-    title: 'Vigência sobreposta',
+    title: 'Já existe uma versão viva deste tipo de ato vigente em parte do período informado',
+    errors: [
+      {
+        field: 'vigenciaInicio',
+        code: 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
+        message: 'Já existe uma versão viva do tipo de ato vigente em parte do período informado.',
+      },
+    ],
     status: 409,
     code: 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
     traceId: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
@@ -250,8 +257,14 @@ test.describe('Tipo de ato — cadastro pela interface', () => {
     await page.getByRole('button', { name: 'Salvar tipo de ato' }).click();
 
     await expect(
-      page.getByText('Encerre a anterior ou escolha outro início', { exact: false }),
+      page.getByText(
+        'Já existe uma versão viva do tipo de ato vigente em parte do período informado.',
+      ),
     ).toBeVisible();
+    await expect(page.locator('[formControlName="vigenciaInicio"]')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
     await expect(page.locator('[formControlName="codigo"]')).toBeVisible();
   });
 

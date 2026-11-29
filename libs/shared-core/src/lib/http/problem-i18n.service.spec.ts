@@ -1,3 +1,5 @@
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { apiFailure } from './api-result';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockProblemDetails } from './api-result.testing';
@@ -11,118 +13,57 @@ describe('ProblemI18nService', () => {
     service = TestBed.inject(ProblemI18nService);
   });
 
-  it('sem override registrado, repete title e detail emitidos pelo backend', () => {
+  it.each([400, 422, 500, 503])('mostra apenas o título da API no status %s', (status) => {
     const problem = mockProblemDetails({
-      title: 'Edital não encontrado',
-      detail: 'Nenhum edital ativo com o id informado',
-      code: 'uniplus.selecao.edital.nao_encontrado',
-    });
-
-    expect(service.resolve(problem)).toEqual({
-      title: 'Edital não encontrado',
-      detail: 'Nenhum edital ativo com o id informado',
-    });
-  });
-
-  it('aplica override com strings literais para title e detail', () => {
-    service.register('uniplus.selecao.edital.nao_encontrado', {
-      title: 'Esse edital não está mais disponível',
-      detail: 'Confira a listagem pública para ver os processos abertos.',
-    });
-
-    const message = service.resolve(
-      mockProblemDetails({ code: 'uniplus.selecao.edital.nao_encontrado' }),
-    );
-
-    expect(message.title).toBe('Esse edital não está mais disponível');
-    expect(message.detail).toBe('Confira a listagem pública para ver os processos abertos.');
-  });
-
-  it('aplica override com função recebendo o ProblemDetails original', () => {
-    service.register('uniplus.contract.versao_nao_suportada', {
-      title: (problem) =>
-        `Versão ${problem.available_versions?.join(',') ?? '?'} é a única suportada`,
-    });
-
-    const message = service.resolve(
-      mockProblemDetails({
-        code: 'uniplus.contract.versao_nao_suportada',
-        status: 406,
-        available_versions: [1],
-      }),
-    );
-
-    expect(message.title).toBe('Versão 1 é a única suportada');
-  });
-
-  it('mostra o título e o detalhe da API na recusa de vínculo a dado que aguarda a proteção de dados', () => {
-    const message = service.resolve(
-      mockProblemDetails({
-        code: 'uniplus.vinculo_catalogo.fato_com_protecao_pendente',
-        status: 422,
-        title:
-          'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
-        detail: "O dado do candidato 'Renda familiar per capita' aguarda a aprovação.",
-      }),
-    );
-
-    expect(message.title).toBe(
-      'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
-    );
-    expect(message.detail).toBe(
-      "O dado do candidato 'Renda familiar per capita' aguarda a aprovação.",
-    );
-  });
-
-  it('o override registrado prevalece sobre a tradução padrão', () => {
-    service.register('uniplus.vinculo_catalogo.fato_com_protecao_pendente', {
-      title: 'Texto da tela',
-    });
-
-    expect(
-      service.resolve(
-        mockProblemDetails({ code: 'uniplus.vinculo_catalogo.fato_com_protecao_pendente' }),
-      ).title,
-    ).toBe('Texto da tela');
-  });
-
-  it('encaixa action quando override declarado', () => {
-    service.register('uniplus.idempotency.body_mismatch', {
-      title: 'A requisição mudou, gere uma nova chave',
-      action: { route: '/editais', label: 'Voltar para a lista' },
-    });
-
-    const message = service.resolve(
-      mockProblemDetails({ code: 'uniplus.idempotency.body_mismatch' }),
-    );
-
-    expect(message.action).toEqual({ route: '/editais', label: 'Voltar para a lista' });
-  });
-
-  it('unregister remove override previamente registrado', () => {
-    service.register('uniplus.test.fake', { title: 'Override antigo' });
-    service.unregister('uniplus.test.fake');
-
-    const message = service.resolve(
-      mockProblemDetails({ code: 'uniplus.test.fake', title: 'Original do backend' }),
-    );
-
-    expect(message.title).toBe('Original do backend');
-  });
-
-  it('traduz o 503 de espera esgotada sem expor a orientação técnica de chave da API', () => {
-    const problem = mockProblemDetails({
-      status: 503,
-      title: 'Processo ocupado por outra operação',
-      detail: 'Releia o estado do processo e envie com uma nova chave de idempotência.',
+      status,
       code: 'uniplus.concorrencia.espera_esgotada',
+      title: 'Falha ao gravar',
+      detail: 'Detalhe da API',
     });
+    expect(service.resolve(problem)).toEqual({ title: 'Falha ao gravar' });
+  });
 
-    expect(service.resolve(problem)).toEqual({
-      title:
-        'O processo está ocupado com outra operação. Atualize a tela e tente de novo em instantes.',
-      detail: 'Esta operação não foi gravada.',
-      action: undefined,
+  it.each([
+    [0, 'uniplus.client.network_error'],
+    [502, 'uniplus.client.unexpected_response'],
+    [503, 'uniplus.client.unexpected_response'],
+    [504, 'uniplus.client.unexpected_response'],
+  ])('usa a mensagem padrão sem ProblemDetails no status %s', (status, code) => {
+    const problem = mockProblemDetails({ status, code });
+    expect(service.resolve(problem)).toEqual(service.semResposta());
+    expect(service.semResposta().title).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+  });
+  it.each([400, 422, 500, 503])('lê somente o título do ApiFailure %s', (status) => {
+    const problem = mockProblemDetails({
+      status,
+      title: 'Título da API',
+      detail: 'Detalhe privado',
+      errors: [{ code: 'recusa', message: 'Causa privada' }],
     });
+    expect(service.mensagemDaFalha(apiFailure(problem, status, new HttpHeaders()))).toBe(
+      'Título da API',
+    );
+  });
+
+  it('lê somente o título da resposta HTTP com ProblemDetails', () => {
+    const error = new HttpErrorResponse({
+      status: 422,
+      headers: new HttpHeaders({ 'Content-Type': 'application/problem+json' }),
+      error: mockProblemDetails({ title: 'Recusa da API', detail: 'Detalhe privado' }),
+    });
+    expect(service.mensagemDaFalha(error)).toBe('Recusa da API');
+  });
+
+  it.each([0, 502, 503, 504])('usa mensagem padrão para HTTP %s sem ProblemDetails', (status) => {
+    expect(service.mensagemDaFalha(new HttpErrorResponse({ status }))).toBe(
+      service.semResposta().title,
+    );
+  });
+
+  it('usa mensagem padrão para erro não HTTP', () => {
+    expect(service.mensagemDaFalha(new Error('Detalhe privado'))).toBe(service.semResposta().title);
+    expect(service.mensagemDaFalha({ ok: false, problem: {} })).toBe(service.semResposta().title);
   });
 });

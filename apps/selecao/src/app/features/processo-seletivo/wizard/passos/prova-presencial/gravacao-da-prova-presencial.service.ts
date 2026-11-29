@@ -31,8 +31,6 @@ import {
 } from './recusas-da-prova-presencial';
 import type { DefinirProvaPresencialRequest } from '@uniplus/shared-data/selecao';
 
-const AVISO_RELEITURA =
-  'Declaração salva. Não foi possível reler o processo agora; recarregue a página para ver os nomes dos municípios.';
 const AVISO_CONFLITO =
   'O processo foi alterado por outra pessoa enquanto você editava. O que você preencheu foi mantido; confira e salve de novo.';
 const AVISO_CONFLITO_SEM_RELEITURA =
@@ -123,9 +121,12 @@ export class GravacaoDaProvaPresencialService {
 
   private async confirmarGravacao(processoId: string, geracao: number): Promise<ValidacaoDoPasso> {
     this.recusasDaGravacao.set(recusasDaProvaPresencial([], []));
-    const lido = await this.reler(processoId, geracao);
+    const falha = await this.reler(processoId, geracao);
     if (!this.mesmoProcesso(processoId, geracao)) return RESPOSTA_DESCARTADA;
-    if (!lido) this.aviso.set(AVISO_RELEITURA);
+    if (falha !== null)
+      this.aviso.set(
+        `Declaração salva. ${falha} Recarregue a página para ver os nomes dos municípios.`,
+      );
     return { valid: true };
   }
 
@@ -172,22 +173,34 @@ export class GravacaoDaProvaPresencialService {
 
   /** O conflito mostra o que o servidor tem, sem trocar pelo que a pessoa preencheu. */
   private async registrarConflito(processoId: string, geracao: number): Promise<void> {
-    const lido = await this.reler(processoId, geracao, false);
+    const falha = await this.reler(processoId, geracao, false);
     if (this.mesmoProcesso(processoId, geracao)) {
-      this.aviso.set(lido ? AVISO_CONFLITO : AVISO_CONFLITO_SEM_RELEITURA);
+      this.aviso.set(falha === null ? AVISO_CONFLITO : AVISO_CONFLITO_SEM_RELEITURA);
     }
   }
 
-  private async reler(processoId: string, geracao: number, projetar = true): Promise<boolean> {
+  private registrarDeclaracao(
+    processoId: string,
+    declaracao: ReturnType<typeof provaPresencialDe>,
+    projetar: boolean,
+  ): void {
+    this.gravadaNoServidor.set({ processoId, declaracao });
+    if (projetar) this.store.projetarSecao('provaPresencial', declaracao);
+  }
+
+  private async reler(
+    processoId: string,
+    geracao: number,
+    projetar = true,
+  ): Promise<string | null> {
     try {
       const detalhe = await this.cadastro.obterDetalhe(processoId);
-      if (!isApiOk(detalhe) || !this.mesmoProcesso(processoId, geracao)) return false;
-      const declaracao = provaPresencialDe(detalhe.data);
-      this.gravadaNoServidor.set({ processoId, declaracao });
-      if (projetar) this.store.projetarSecao('provaPresencial', declaracao);
-      return true;
-    } catch {
-      return false;
+      if (!isApiOk(detalhe)) return this.problemI18n.resolve(detalhe.problem).title;
+      if (!this.mesmoProcesso(processoId, geracao)) return null;
+      this.registrarDeclaracao(processoId, provaPresencialDe(detalhe.data), projetar);
+      return null;
+    } catch (erro: unknown) {
+      return this.problemI18n.mensagemDaFalha(erro);
     }
   }
 }

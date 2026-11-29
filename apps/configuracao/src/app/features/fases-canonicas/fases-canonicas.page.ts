@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   acompanharCatalogo,
   acompanharLeitura,
@@ -43,9 +43,7 @@ export class FasesCanonicasPage {
 
   protected readonly leituraDasUnidades = acompanharCatalogo({
     assunto: 'unidades',
-    falha: computed(() =>
-      this.store.unidades.comErro() ? 'Não foi possível carregar as unidades.' : null,
-    ),
+    falha: this.store.unidades.mensagem,
     pendente: this.store.unidades.pendente,
     recarregar: () => this.store.unidades.recarregar(),
     destino: () =>

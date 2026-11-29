@@ -34,8 +34,6 @@ import {
 } from './motivos-escolhidos-da-fase';
 import { desfechoDaRecusa, recusaDaEscolha } from './recusa-da-escolha-do-motivo';
 
-const MENSAGEM_DE_FALHA = 'Não foi possível carregar os motivos desta fase.';
-
 /** A escolha que a pessoa pediu: incluir o motivo na fase ou retirá-lo dela. */
 interface PedidoDeEscolha {
   readonly acao: 'incluir' | 'retirar';
@@ -60,8 +58,8 @@ export class MotivosDaFaseStore {
 
   private readonly escolhaDoProcesso = signal<readonly MotivoDeDecisaoDoProcessoDto[]>([]);
   private readonly pedidoSemResposta = signal<PedidoDeEscolha | null>(null);
-  private readonly cadastroFalhou = signal(false);
-  private readonly escolhaFalhou = signal(false);
+  private readonly cadastroFalhou = signal<string | null>(null);
+  private readonly escolhaFalhou = signal<string | null>(null);
   private ultimaLeitura = 0;
   private iniciada = false;
 
@@ -75,9 +73,7 @@ export class MotivosDaFaseStore {
   /** A recusa da última gravação, com a mensagem, o código e a página dele. */
   readonly recusa = signal<RecusaDoCampo | null>(null);
 
-  readonly falhaDeLeitura = computed(() =>
-    this.cadastroFalhou() || this.escolhaFalhou() ? MENSAGEM_DE_FALHA : null,
-  );
+  readonly falhaDeLeitura = computed(() => this.cadastroFalhou() ?? this.escolhaFalhou());
 
   /** A fase aberta já existe no servidor: só então a escolha de motivo tem onde gravar. */
   readonly faseGravada = computed(() => {
@@ -152,7 +148,9 @@ export class MotivosDaFaseStore {
     const resultado = await firstValueFrom(this.escolhaApi.listar(processoId));
     if (leitura !== this.ultimaLeitura || geracao !== this.processo.geracao()) return;
     if (isApiOk(resultado)) this.escolhaDoProcesso.set(resultado.data);
-    this.escolhaFalhou.set(!isApiOk(resultado));
+    this.escolhaFalhou.set(
+      isApiOk(resultado) ? null : this.textos.resolve(resultado.problem).title,
+    );
   }
 
   private escolhaDaFase(): readonly MotivoDeDecisaoDoProcessoDto[] {
@@ -169,7 +167,9 @@ export class MotivosDaFaseStore {
     if (geracao !== this.processo.geracao()) return;
     if (isApiOk(resultado)) this.cadastro.set(resultado.data);
     this.cadastroCarregado.set(isApiOk(resultado));
-    this.cadastroFalhou.set(!isApiOk(resultado));
+    this.cadastroFalhou.set(
+      isApiOk(resultado) ? null : this.textos.resolve(resultado.problem).title,
+    );
   }
 
   private async gravar(pedido: PedidoDeEscolha): Promise<void> {

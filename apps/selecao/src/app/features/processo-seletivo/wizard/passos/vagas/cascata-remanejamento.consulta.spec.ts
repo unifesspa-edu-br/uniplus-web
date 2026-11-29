@@ -157,7 +157,9 @@ describe('CascataRemanejamentoComponent — em consulta', () => {
 
       expect(store.emConsulta()).toBe(true);
       expect(leitura()).toContain('REMANEJ-CASCATA-LEI-12711 · versão v0');
-      expect(leitura()).toContain('Não foi possível confirmar a regra gravada');
+      expect(leitura()).toContain(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
       expect(elemento.querySelector('[role="alert"]')).not.toBeNull();
       expect(leitura()).toContain('Tentar novamente');
     });

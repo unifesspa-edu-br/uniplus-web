@@ -53,9 +53,14 @@ describe('VocabulariosDaRegra', () => {
     for (const rota of ROTAS) {
       http
         .expectOne(`/api/selecao/vocabularios/${rota}`)
-        .flush(rota === ROTAS[1] ? { ok: false } : { ok: true, data: [] });
+        .flush(
+          rota === ROTAS[1]
+            ? { ok: false, problem: { title: 'Título da API', status: 503, code: 'falha' } }
+            : { ok: true, data: [] },
+        );
     }
     expect(vocabularios.indisponivel()).toBe(true);
+    expect(vocabularios.mensagem()).toBe('Título da API');
     expect(vocabularios.criterios().situacao).toBe('indisponivel');
     expect(vocabularios.modos().situacao).toBe('pronta');
     expect(vocabularios.pronta()).toBe(false);

@@ -202,7 +202,7 @@ describe('TiposDocumentoPage — leitura', () => {
     p = await montarPagina([diploma], { categorias: 'falha' });
 
     expect(textoDaPagina()).toContain('Rótulos não carregados');
-    expect(textoDaPagina()).not.toContain('A coluna de proteção de dados mostra');
+    expect(textoDaPagina()).not.toContain('Não foi possível ler a situação da proteção de dados');
     const recarregar = [...p.fixture.nativeElement.querySelectorAll('.link-button')].find((b) =>
       (b as HTMLElement).textContent?.includes('categorias'),
     ) as HTMLButtonElement;
@@ -224,7 +224,8 @@ describe('TiposDocumentoPage — leitura', () => {
     p.store.aprovacao.carregar();
     for (const req of p.http.match((r) => r.url === PROTECAO_URL)) req.flush(...problema(403));
     await p.propagar();
-    expect(textoDaPagina()).toContain('A coluna de proteção de dados mostra');
+    expect(textoDaPagina()).toContain('Não foi possível ler a situação da proteção de dados');
+    expect(textoDaPagina()).toContain('Falha');
     expect(textoDaPagina()).not.toContain('Rótulos não carregados');
     const botao = [...p.fixture.nativeElement.querySelectorAll('ui-alerta-nova-tentativa')]
       .find((aviso) => aviso.textContent?.includes('ler a situação da proteção de dados'))
@@ -235,7 +236,7 @@ describe('TiposDocumentoPage — leitura', () => {
     for (const req of p.http.match((r) => r.url === PROTECAO_URL)) req.flush([]);
     await p.propagar();
 
-    expect(textoDaPagina()).not.toContain('A coluna de proteção de dados mostra');
+    expect(textoDaPagina()).not.toContain('Não foi possível ler a situação da proteção de dados');
     expect(document.activeElement).toBe(p.elemento('#cfg-tipos-documento-list-title'));
   });
 

@@ -149,7 +149,7 @@ describe('PesoPorAreaComponent — cadastro de Peso por Área', () => {
 
       const tentar = botao(m, 'Tentar novamente');
       expect(texto(m.el.querySelector('[role="alert"]'))).toContain(
-        'Não foi possível carregar o cadastro de Peso por Área',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
       tentar?.focus();
       tentar?.click();

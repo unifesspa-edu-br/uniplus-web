@@ -73,7 +73,13 @@ describe('desativar e reativar o perfil', () => {
 
   it('reativar mostra no diálogo a recusa de quem desativou, sem fechá-lo', async () => {
     api.reativar.mockReturnValue(
-      of(recusa('uniplus.autorizacao.perfil.reativacao_por_quem_desativou')),
+      of(
+        recusa(
+          'uniplus.autorizacao.perfil.reativacao_por_quem_desativou',
+          422,
+          'Quem desativou o perfil não o reativa.',
+        ),
+      ),
     );
     const { fixture, host } = await abrirPerfil(DESATIVADO);
 

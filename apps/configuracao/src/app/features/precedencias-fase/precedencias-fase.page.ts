@@ -3,7 +3,6 @@ import {
   Component,
   Injector,
   afterNextRender,
-  computed,
   effect,
   inject,
   untracked,
@@ -24,8 +23,6 @@ import { PrecedenciasFaseListaComponent } from './precedencias-fase-lista.compon
 import { PrecedenciasFaseStore } from './precedencias-fase.store';
 
 const ID_DO_TITULO = 'cfg-precedencias-fase-list-title';
-const MENSAGEM_DAS_FASES =
-  'Não foi possível consultar as fases do processo seletivo. O formulário fica sem fases para escolher, e a lista e a busca mostram só os códigos das fases.';
 
 @Component({
   selector: 'cfg-precedencias-fase-page',
@@ -61,7 +58,7 @@ export class PrecedenciasFasePage {
    */
   protected readonly leituraDasFases = acompanharCatalogo({
     assunto: 'fases',
-    falha: computed(() => (this.fases.falhou() ? MENSAGEM_DAS_FASES : null)),
+    falha: this.fases.mensagemDaFalha,
     pendente: this.fases.pendente,
     recarregar: () => this.fases.tentarDeNovo(),
     destino: () =>

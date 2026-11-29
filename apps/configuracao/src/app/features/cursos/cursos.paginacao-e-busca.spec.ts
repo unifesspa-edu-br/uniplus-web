@@ -206,7 +206,7 @@ describe('CursosPage — paginação e busca', () => {
     );
     await propagate();
 
-    expect(store.mensagemDeErro()).toBe('O texto pesquisado excede 200 caracteres.');
+    expect(store.mensagemDeErro()).toBe('Busca inválida');
   });
 
   it('busca server-side: digitação em rajada dispara um único GET com q após o debounce, na primeira página', async () => {

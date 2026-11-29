@@ -1,11 +1,6 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
-import {
-  ProblemI18nService,
-  textoDaRecusaOuTitulo,
-  useApiResource,
-  withVendorMime,
-} from '@uniplus/shared-core/http';
+import { ProblemI18nService, useApiResource, withVendorMime } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ORGANIZACAO_BASE_PATH, UnidadeDto } from '@uniplus/shared-data/organizacao';
 
@@ -43,9 +38,7 @@ export class ReitoriasStore {
       return null;
     }
     const problem = this.leitura.problem();
-    return problem
-      ? textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title)
-      : 'Erro inesperado ao carregar as unidades.';
+    return problem ? this.problemI18n.resolve(problem).title : this.problemI18n.semResposta().title;
   });
   private readonly porId = computed(
     () => new Map(this.reitorias().map((reitoria) => [reitoria.id, reitoria] as const)),

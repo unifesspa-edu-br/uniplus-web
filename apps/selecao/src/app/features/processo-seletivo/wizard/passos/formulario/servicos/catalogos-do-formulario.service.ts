@@ -22,8 +22,7 @@ import { tituloDoPasso } from '../../../shared/titulo-do-passo';
 
 const CONSEQUENCIA_DO_CATALOGO =
   'Sem esses dados não é possível acrescentar campos nem declarar condições.';
-const MENSAGEM_DOS_TERMOS =
-  'Não foi possível carregar os termos de consentimento. Sem eles não é possível exigir um termo novo nem trocar a versão.';
+const CONSEQUENCIA_DOS_TERMOS = 'Sem eles não é possível exigir um termo novo nem trocar a versão.';
 
 /** O vocabulário de fatos do candidato, os tipos de campo e os termos de consentimento que o formulário pode exigir. */
 @Injectable()
@@ -41,7 +40,7 @@ export class CatalogosDoFormulario {
   /** Os tipos de campo da API: o cartão de cada item mostra o texto do código. */
   readonly tiposDeCampo = criarVocabulario(
     () => this.vocabulariosApi.listar('tipos-campo'),
-    'Não foi possível carregar os tipos de campo.',
+    'Nenhum tipo de campo disponível.',
   );
 
   readonly termosDisponiveis = signal<readonly TermoDisponivel[]>([]);
@@ -101,7 +100,9 @@ export class CatalogosDoFormulario {
   private receberTermos(termos: ApiResult<readonly TermoConsentimentoDto[]>): void {
     this.termosCarregando.set(false);
     if (!termos.ok) {
-      this.termosErro.set(MENSAGEM_DOS_TERMOS);
+      this.termosErro.set(
+        `${this.problemI18n.resolve(termos.problem).title} ${CONSEQUENCIA_DOS_TERMOS}`,
+      );
       return;
     }
     this.referenciasDosTermos.set(referenciasDosTermos(termos.data));

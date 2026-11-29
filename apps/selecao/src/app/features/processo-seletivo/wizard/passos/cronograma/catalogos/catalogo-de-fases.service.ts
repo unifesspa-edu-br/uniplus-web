@@ -9,7 +9,7 @@ import {
 } from '@uniplus/shared-data/configuracao';
 
 import { ordemSugeridaDasFases } from '../ordem-sugerida-das-fases';
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
  * As fases canônicas e as precedências entre elas, cadastro de Configuração. Carrega tudo por
@@ -50,18 +50,15 @@ export class CatalogoDeFases {
         precedencias: coletarPaginas((cursor) => this.precedenciasApi.listar({ cursor })),
       }).pipe(
         map(({ fases, precedencias }) => {
-          const fasesLidas = dadosOuNulo(fases);
-          const precedenciasLidas = dadosOuNulo(precedencias);
-          return fasesLidas && precedenciasLidas
-            ? { fases: fasesLidas, precedencias: precedenciasLidas }
-            : null;
+          if (!fases.ok) return fases;
+          if (!precedencias.ok) return precedencias;
+          return { ...fases, data: { fases: fases.data, precedencias: precedencias.data } };
         }),
       ),
     aplicar: (dados) => {
       this.fases.set(dados.fases);
       this.precedencias.set(dados.precedencias);
     },
-    mensagemDeErro: 'Não foi possível carregar as fases.',
   });
 
   readonly carregando = this.leitura.carregando;

@@ -325,7 +325,7 @@ describe('Envio do arquivo de um documento exigido', () => {
       fixture.detectChanges();
 
       expect(tela.querySelector('[role="alert"]')?.textContent).toContain(
-        'Não foi possível baixar',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
     });
 

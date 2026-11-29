@@ -23,6 +23,7 @@ import {
 import { ChavesPorComando } from '../versoes/chaves-por-comando';
 import { CampoDoMotivo, campoDoMotivo } from '../versoes/campo-do-motivo';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
+import { mensagemDaFalha } from './falha-da-leitura';
 import { desfechoDaDecisao, type DesfechoDaDecisao } from './concessoes-da-etapa';
 
 const RAIZ = 'uniplus.autorizacao.reclassificacao.';
@@ -277,7 +278,8 @@ export class DecisaoDaReclassificacao {
   }
 
   private recusarDaAcaoPeloCodigo(problema: ProblemDetails): void {
-    const texto = mensagemDaRecusa(this.problemas, this.notificacoes, problema);
+    const { titulo, texto } = textoDaFalha(problema);
+    this.notificacoes.errorFromProblem(problema, { title: titulo });
     if (problema.code === DOCUMENTO_NAO_LIDO) {
       this.pedindoMotivo.set(false);
       this.erro.set(texto);
@@ -318,4 +320,10 @@ function ehDoMotivo(campo: string | undefined): boolean {
 function ehDasConcessoes(campo: string | undefined): boolean {
   const raiz = campo?.toLowerCase() ?? '';
   return raiz === 'concessoes' || raiz.startsWith('concessoes[');
+}
+
+function textoDaFalha(problema: ProblemDetails): { titulo: string; texto: string } {
+  const { title } = mensagemDaFalha(problema);
+  const causa = textoDasCausasGeraisDoServidor(problema);
+  return { titulo: title, texto: causa ?? title };
 }

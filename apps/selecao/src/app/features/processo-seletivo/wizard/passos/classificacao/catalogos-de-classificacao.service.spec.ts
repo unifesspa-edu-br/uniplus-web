@@ -307,7 +307,7 @@ describe('CatalogosDeClassificacao', () => {
 
       expect(servico.pesosLidosNaMarca()).toBe(-1);
       expect(servico.pesosErro()).toContain(
-        'Não foi possível carregar o cadastro de Peso por Área',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
     });
   });

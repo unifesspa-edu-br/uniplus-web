@@ -204,63 +204,51 @@ describe('Envio dos documentos da inscrição', () => {
     expect(upload.enviar).not.toHaveBeenCalled();
   });
 
-  it('mostra a mensagem da recusa que aponta a exigência inexistente', async () => {
+  it('mostra o título da recusa que aponta a exigência inexistente', async () => {
     api.iniciarEnvioDeDocumento.mockReturnValue(of(recusaCom(DA_EXIGENCIA)));
 
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 
-    expect(desfecho).toEqual(recusaSemNovaTentativa(DA_EXIGENCIA.message));
+    expect(desfecho).toEqual(recusaSemNovaTentativa('Dados inválidos'));
     expect(upload.enviar).not.toHaveBeenCalled();
   });
 
-  it('ao iniciar, soma a recusa da exigência e a do tamanho, sem perder nenhuma', async () => {
+  it('ao iniciar, mostra o título com causas da exigência e do tamanho', async () => {
     api.iniciarEnvioDeDocumento.mockReturnValue(of(recusaCom(DA_EXIGENCIA, DO_TAMANHO)));
 
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 
-    expect(desfecho).toEqual(
-      recusaSemNovaTentativa(`${DA_EXIGENCIA.message} ${DO_TAMANHO.message}`),
-    );
+    expect(desfecho).toEqual(recusaSemNovaTentativa('Dados inválidos'));
   });
 
-  it('ao confirmar, a recusa da exigência vem primeiro e as demais a seguem, sem perder nenhuma', async () => {
+  it('ao confirmar, mostra o título com causas de vários campos', async () => {
     api.confirmarEnvioDeDocumento.mockReturnValue(
       of(recusaCom(DO_TAMANHO, SEM_CAMPO, DA_EXIGENCIA)),
     );
 
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 
-    expect(desfecho).toEqual(
-      recusaSemNovaTentativa(`${DA_EXIGENCIA.message} ${DO_TAMANHO.message} ${SEM_CAMPO.message}`),
-    );
+    expect(desfecho).toEqual(recusaSemNovaTentativa('Dados inválidos'));
   });
 
-  it('ao iniciar, sem causa da exigência, mostra as do tamanho, do caminho indexado e sem campo', async () => {
+  it('ao iniciar, mostra o título sem causa da exigência', async () => {
     api.iniciarEnvioDeDocumento.mockReturnValue(
       of(recusaCom(DO_TAMANHO, DE_CAMINHO_INDEXADO, SEM_CAMPO)),
     );
 
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 
-    expect(desfecho).toEqual(
-      recusaSemNovaTentativa(
-        `${DO_TAMANHO.message} ${DE_CAMINHO_INDEXADO.message} ${SEM_CAMPO.message}`,
-      ),
-    );
+    expect(desfecho).toEqual(recusaSemNovaTentativa('Dados inválidos'));
   });
 
-  it('ao confirmar, sem causa da exigência, mostra todas as causas na ordem recebida', async () => {
+  it('ao confirmar, mostra o título sem causa da exigência', async () => {
     api.confirmarEnvioDeDocumento.mockReturnValue(
       of(recusaCom(SEM_CAMPO, DO_TAMANHO, DE_CAMINHO_INDEXADO)),
     );
 
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 
-    expect(desfecho).toEqual(
-      recusaSemNovaTentativa(
-        `${SEM_CAMPO.message} ${DO_TAMANHO.message} ${DE_CAMINHO_INDEXADO.message}`,
-      ),
-    );
+    expect(desfecho).toEqual(recusaSemNovaTentativa('Dados inválidos'));
   });
 
   it('ao iniciar, a falha do servidor (500) com causas mostra só a mensagem do problema', async () => {

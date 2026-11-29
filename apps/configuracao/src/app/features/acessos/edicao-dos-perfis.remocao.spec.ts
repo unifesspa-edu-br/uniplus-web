@@ -7,7 +7,6 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PerfisApi, VersoesDoPerfilApi, type PerfilDto } from '@uniplus/shared-data/autorizacao';
 import { EdicaoDosPerfis } from './edicao-dos-perfis';
 import { PerfilFormularioComponent } from './perfil-formulario.component';
-import { provideMensagensDeAcesso } from './mensagens-de-acesso';
 import { CLASSIFICACAO_DE_PROTECAO, recusa } from './testes';
 import { CatalogoDePermissoesStore } from './versoes/catalogo-de-permissoes.store';
 import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
@@ -78,7 +77,6 @@ describe('EdicaoDosPerfis — motivo e categoria da remoção', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideMensagensDeAcesso(),
         EdicaoDosPerfis,
         EnvioDaVersao,
         EscritaDoPerfil,

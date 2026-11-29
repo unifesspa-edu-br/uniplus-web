@@ -3,7 +3,7 @@ import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { apiOk } from '@uniplus/shared-core/http';
+import { apiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { TipoDeCampoCodigo, TipoRestricaoValorCodigo } from './schema';
 import { VocabulariosDeConfiguracaoApi } from './vocabularios-de-configuracao.api';
 import {
@@ -91,7 +91,7 @@ describe('vocabulário dos tipos de restrição', () => {
 
     vocabulario.carregar();
 
-    expect(vocabulario.erro()).toBe('Não foi possível carregar os tipos de restrição.');
+    expect(vocabulario.erro()).toBe(new ProblemI18nService().semResposta().title);
     expect(vocabulario.listas()).toEqual(listas((tipo) => (tipo === 'TEXTO' ? [] : [FAIXA])));
   });
 

@@ -32,16 +32,26 @@ describe('FatosDoDesempate', () => {
     expect(fatos.pendente()).toBe(true);
     expect(fatos.falha()).toBeNull();
 
-    resposta.next({ ok: false, problem: { status: 500 } });
+    resposta.next({ ok: false, problem: { status: 500, title: 'Falha informada pela API' } });
     expect(fatos.pendente()).toBe(false);
-    expect(fatos.falha()).not.toBeNull();
+    expect(fatos.falha()).toBe('Falha informada pela API');
     expect(fatos.lido()).toBe(false);
+  });
+
+  it('mostra a mensagem padrão quando a leitura não responde', () => {
+    const fatos = TestBed.inject(FatosDoDesempate);
+    fatos.carregar();
+    resposta.error(new Error('rede'));
+
+    expect(fatos.falha()).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 
   it('apaga a falha ao tentar de novo e marca o catálogo como lido quando chega', () => {
     const fatos = TestBed.inject(FatosDoDesempate);
     fatos.carregar();
-    resposta.next({ ok: false, problem: { status: 500 } });
+    resposta.next({ ok: false, problem: { status: 500, title: 'Falha informada pela API' } });
 
     fatos.carregar();
     expect(fatos.falha()).toBeNull();

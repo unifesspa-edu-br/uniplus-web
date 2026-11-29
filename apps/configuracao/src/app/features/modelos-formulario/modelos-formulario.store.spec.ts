@@ -172,7 +172,9 @@ describe('ModelosFormularioStore', () => {
     lista().error(new ProgressEvent('error'));
     await propagar();
 
-    expect(store.mensagemDeErro()).toBe('Não foi possível conectar ao servidor');
+    expect(store.mensagemDeErro()).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 
   it('o cursor expirado reinicia a paginação e avisa, sem exibir erro', async () => {

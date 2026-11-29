@@ -227,7 +227,7 @@ describe('UserHeaderInfoComponent — Meu perfil', () => {
     fixture.detectChanges();
 
     expect(perfisDoModal(fixture).textContent).toContain(
-      'Não foi possível carregar os perfis de acesso',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(perfisDoModal(fixture).textContent).not.toContain('Nenhum perfil de acesso');
   });
@@ -235,7 +235,9 @@ describe('UserHeaderInfoComponent — Meu perfil', () => {
   it('mostra mensagem de erro quando a API falha', async () => {
     const { fixture, responder } = abrirPerfil();
     await responder(null);
-    expect(fixture.nativeElement.querySelector('[data-testid="auth-profile-error"]')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="auth-profile-error"]').textContent,
+    ).toContain('O servidor não está respondendo no momento. Tente de novo em alguns minutos.');
   });
 
   it('desmonta o modal e devolve o foco ao chip quando ele fecha', async () => {

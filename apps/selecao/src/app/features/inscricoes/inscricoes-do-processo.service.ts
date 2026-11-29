@@ -107,7 +107,7 @@ export class InscricoesDoProcesso {
         : { estado: 'falha', mensagem: this.problemI18n.resolve(problema).title };
     }
     if (this.lista.error() !== undefined) {
-      return { estado: 'falha', mensagem: 'Não foi possível carregar as inscrições.' };
+      return { estado: 'falha', mensagem: this.problemI18n.semResposta().title };
     }
     return this.lista.value() === undefined ? { estado: 'lendo' } : { estado: 'lido' };
   });

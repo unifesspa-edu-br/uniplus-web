@@ -1,4 +1,9 @@
-import { isApiOk, type ProblemDetails, destinoExpirado } from '@uniplus/shared-core/http';
+import {
+  isApiOk,
+  type ProblemDetails,
+  destinoExpirado,
+  ProblemI18nService,
+} from '@uniplus/shared-core/http';
 import type {
   FinalidadeDoDocumentoCodigo,
   IniciarEnvioDoDocumentoAPublicarDto,
@@ -183,7 +188,7 @@ export class EnvioDeArquivo {
         'O endereço de envio não é mais válido. Tente novamente para obter um novo.',
       );
     } else {
-      this.falhar(alvo, 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.');
+      this.falhar(alvo, new ProblemI18nService().mensagemDaFalha(null));
     }
   }
 

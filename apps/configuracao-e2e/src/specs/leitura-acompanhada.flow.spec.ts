@@ -235,10 +235,12 @@ test.describe('Aviso de falha de leitura — árvore de acessibilidade', () => {
 
     await page.getByRole('button', { name: 'Nova oferta de curso' }).first().click();
     const campo = page.locator('ui-falha-de-leitura-do-campo').first();
-    await expect(campo.getByRole('alert')).toHaveText('Não foi possível carregar os cursos.');
+    await expect(campo.getByRole('alert')).toHaveText(
+      'Não foi possível carregar os cursos. Erro interno do servidor',
+    );
     expect(await campo.evaluate((no) => getComputedStyle(no).display)).toBe('contents');
     await expect(campo).toMatchAriaSnapshot(`
-      - alert: Não foi possível carregar os cursos.
+      - alert: Não foi possível carregar os cursos. Erro interno do servidor
       - button "Tentar novamente"
       - status
     `);

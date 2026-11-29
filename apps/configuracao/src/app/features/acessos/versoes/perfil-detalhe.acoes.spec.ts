@@ -144,7 +144,11 @@ describe('PerfilDetalhePage: ações', () => {
 
     it('mostra a recusa da API dentro do diálogo e o mantém aberto', async () => {
       const { fixture, host } = await abrir(pendente());
-      const erro = recusa('uniplus.autorizacao.perfil.versao_nao_pendente', 409);
+      const erro = recusa(
+        'uniplus.autorizacao.perfil.versao_nao_pendente',
+        409,
+        'A versão já foi decidida, cancelada ou substituída',
+      );
       versoes.cancelar.mockReturnValue(of(erro));
 
       const dialogo = await cancelarComMotivo(fixture, host, 'Engano.');

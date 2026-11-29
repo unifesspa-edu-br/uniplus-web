@@ -1,7 +1,11 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import { coletarPaginas, isApiOk, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  coletarPaginas,
+  isApiOk,
+  ProblemI18nService,
+  type ApiResult,
+} from '@uniplus/shared-core/http';
 import { UnidadesApi, type UnidadeDto } from '@uniplus/shared-data/organizacao';
 import { acompanharCatalogo } from '@uniplus/shared-ui/components';
 
@@ -12,18 +16,13 @@ import {
   type OpcaoDeUnidade,
 } from '../../../shared/unidades-do-cadastro';
 
-function opcoesOuNulo(
-  resultado: ApiResult<readonly UnidadeDto[]>,
-): readonly OpcaoDeUnidade[] | null {
-  return isApiOk(resultado) ? resultado.data.map(comoOpcaoDeUnidade) : null;
-}
-
 /** As unidades administradoras que o operador pode escolher, com a leitura do catálogo e sua falha. */
 @Injectable()
 export class CatalogoDeUnidades {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly unidadesApi = inject(UnidadesApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly problemI18n = inject(ProblemI18nService);
 
   private readonly catalogo = signal<readonly OpcaoDeUnidade[]>([]);
   readonly carregando = signal(true);
@@ -60,11 +59,16 @@ export class CatalogoDeUnidades {
     this.erro.set(null);
 
     coletarPaginas((cursor) => this.unidadesApi.listar({ cursor }))
-      .pipe(map(opcoesOuNulo), takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (opcoes) => (opcoes === null ? this.exibirErro() : this.receber(opcoes)),
-        error: () => this.exibirErro(),
+        next: (resultado) => this.receberResultado(resultado),
+        error: () => this.exibirErro(this.problemI18n.semResposta().title),
       });
+  }
+
+  private receberResultado(resultado: ApiResult<readonly UnidadeDto[]>): void {
+    if (isApiOk(resultado)) this.receber(resultado.data.map(comoOpcaoDeUnidade));
+    else this.exibirErro(this.problemI18n.resolve(resultado.problem).title);
   }
 
   private receber(opcoes: readonly OpcaoDeUnidade[]): void {
@@ -72,8 +76,8 @@ export class CatalogoDeUnidades {
     this.carregando.set(false);
   }
 
-  private exibirErro(): void {
-    this.erro.set('Não foi possível carregar as unidades administradoras.');
+  private exibirErro(mensagem: string): void {
+    this.erro.set(mensagem);
     this.carregando.set(false);
   }
 }

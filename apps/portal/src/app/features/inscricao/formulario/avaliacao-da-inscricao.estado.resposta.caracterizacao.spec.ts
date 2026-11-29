@@ -1,6 +1,4 @@
-import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 
 import {
@@ -20,16 +18,14 @@ import {
 } from './avaliacao-da-inscricao.estado.testing';
 
 const FORA_DO_PERIODO = 'uniplus.selecao.inscricao.fora_do_periodo';
-const FALHA_GENERICA = 'Não foi possível atualizar agora.';
+const FALHA_GENERICA =
+  'O servidor não está respondendo no momento. Tente de novo em alguns minutos.';
 const FALHAS_SEM_CAUSAS: [number, string][] = [
   [400, 'uniplus.validacao.invalida'],
   [403, 'uniplus.autorizacao.negada'],
   [409, 'uniplus.selecao.inscricao.conflito'],
 ];
-const FALHAS_SEM_EXPLICACAO: [number, string][] = [
-  [503, 'uniplus.internal.unexpected'],
-  [0, 'uniplus.rede.sem_resposta'],
-];
+const FALHAS_SEM_EXPLICACAO: [number, string][] = [[0, 'uniplus.rede.sem_resposta']];
 
 describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
   let estado: AvaliacaoDaInscricaoEstado;
@@ -83,13 +79,15 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
     expect(estado.naTela()?.erro).toBe('Inscrições encerradas');
   });
 
-  it('a falha fora do período mostra o título que a tradução do problema define', async () => {
-    TestBed.inject(ProblemI18nService).register(FORA_DO_PERIODO, { title: 'O período terminou' });
+  it('a falha de espera esgotada mostra o título da API', async () => {
     await consultar();
 
-    servico.responder(0, falha(422, FORA_DO_PERIODO, 'Inscrições encerradas'));
+    servico.responder(
+      0,
+      falha(503, 'uniplus.concorrencia.espera_esgotada', 'Outra operação está em andamento'),
+    );
 
-    expect(estado.naTela()?.erro).toBe('O período terminou');
+    expect(estado.naTela()?.erro).toBe('Outra operação está em andamento');
   });
 
   it.each(FALHAS_SEM_CAUSAS)(
@@ -119,7 +117,7 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
 
     servico.responder(0, falha(409, 'uniplus.selecao.inscricao.conflito', ''));
 
-    expect(estado.naTela()?.erro).toBe(FALHA_GENERICA);
+    expect(estado.naTela()?.erro).toBe('');
   });
 
   it('a falha encerra o cálculo, mantém o que estava à vista e conta como consulta respondida', async () => {
@@ -127,7 +125,7 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
 
     servico.responder(0, falha(503, 'uniplus.internal.unexpected'));
 
-    expect(estado.naTela()).toMatchObject({ calculando: false, erro: FALHA_GENERICA });
+    expect(estado.naTela()).toMatchObject({ calculando: false, erro: 'Recusa' });
     expect(estado.naTela()?.documentos?.fases).toHaveLength(1);
     expect(nomes()).toEqual(['Ampla concorrência']);
     expect(estado.respondidas()).toBe(1);

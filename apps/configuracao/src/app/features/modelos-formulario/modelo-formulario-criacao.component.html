@@ -21,9 +21,7 @@
         lista.
       </ui-alert>
       @if (erroDaCriacao()) {
-        <ui-alert variant="danger" heading="Não foi possível criar o modelo">{{
-          erroDaCriacao()
-        }}</ui-alert>
+        <ui-alert variant="danger">{{ erroDaCriacao() }}</ui-alert>
       }
 
       <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">

@@ -18,7 +18,6 @@ import {
   type ProblemDetails,
   ProblemI18nService,
   distribuirCausas,
-  textoDasCausas,
 } from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
@@ -284,11 +283,9 @@ export class SolicitacaoDaProtecaoDialogComponent {
     if (deveRotacionarIdempotencyKey(problem)) this.chave = idempotencyKey.create();
     const titulo = this.problemI18n.resolve(problem).title;
     const causas = temCausasDeRecusa(problem) ? problem.errors : [];
-    const { porCampo, gerais } = distribuirCausas(causas, (campo) =>
-      chaveDoItemRecusado(campo, enviados),
-    );
+    const { porCampo } = distribuirCausas(causas, (campo) => chaveDoItemRecusado(campo, enviados));
     this.marcarRecusados(porCampo);
-    this.erro.set(textoDasCausas(gerais) ?? titulo);
+    this.erro.set(titulo);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem, { title: titulo });
   }
 

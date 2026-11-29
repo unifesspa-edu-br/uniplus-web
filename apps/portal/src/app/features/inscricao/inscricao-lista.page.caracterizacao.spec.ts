@@ -49,7 +49,7 @@ describe('InscricaoListaPage — ações e confirmação', () => {
     const recusa = apiFailure(
       {
         type: 'about:blank',
-        title: 'Recusado',
+        title: 'Não foi possível cancelar a inscrição.',
         detail: 'Tente mais tarde.',
         status: 422,
         code: 'x',
@@ -68,7 +68,9 @@ describe('InscricaoListaPage — ações e confirmação', () => {
     cenario.abrirDialogoDoItem(1, 'Cancelar inscrição');
     cenario.clicarNoDialogo('Cancelar inscrição');
     await cenario.assentar();
-    expect(cenario.dialogo()?.querySelector('.alert')?.textContent).toContain('Tente mais tarde.');
+    expect(cenario.dialogo()?.querySelector('.alert')?.textContent).toContain(
+      'Não foi possível cancelar a inscrição.',
+    );
 
     cenario.clicarNoDialogo('Cancelar inscrição');
     await cenario.assentar();

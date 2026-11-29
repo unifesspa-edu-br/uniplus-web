@@ -67,7 +67,7 @@ export class FatoEmEdicaoStore {
   readonly erroDeCarga = computed(() => {
     const problem = this.recurso.problem();
     if (problem) return this.problemI18n.resolve(problem).title;
-    return this.recurso.error() ? 'Erro inesperado ao carregar o fato.' : null;
+    return this.recurso.error() ? this.problemI18n.semResposta().title : null;
   });
   /** O fato não existe mais: não há o que tentar de novo, e a edição só pode ser fechada. */
   readonly naoEncontrado = computed(

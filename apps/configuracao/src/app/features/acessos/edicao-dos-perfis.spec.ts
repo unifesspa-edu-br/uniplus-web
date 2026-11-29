@@ -1,3 +1,4 @@
+import { CAUSAS_DO_NOME_DUPLICADO } from './edicao-dos-perfis.dados.testing';
 import { CategoriaDaRemocao } from '@uniplus/shared-data/autorizacao';
 import { signal } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
@@ -14,7 +15,6 @@ import {
 } from '@uniplus/shared-data/autorizacao';
 import { EdicaoDosPerfis } from './edicao-dos-perfis';
 import { CODIGO_NOME_DUPLICADO } from './perfil-form';
-import { provideMensagensDeAcesso } from './mensagens-de-acesso';
 import {
   CAUSAS_SEM_LUGAR_NA_TELA,
   MENSAGENS_DO_CAMPO,
@@ -61,14 +61,9 @@ function perfil(permissoes: readonly string[]): PerfilDto {
   } as unknown as PerfilDto;
 }
 
-const CAUSAS_DO_NOME_DUPLICADO = [
-  { field: 'nome', code: CODIGO_NOME_DUPLICADO, message: 'Já existe esse nome.' },
-  { code: 'uniplus.autorizacao.perfil.revisar', message: 'Confira o pedido.' },
-];
-
 /** A recusa da API com o código, o status e as causas dados. */
 function recusaDaApi(code: string, status: number, errors: ProblemDetails['errors']) {
-  const problema = { type: 'x', title: 'Recusado', status, code, traceId: 'rastreio-1', errors };
+  const problema = { type: 'x', title: 'Perfil recusado.', status, code, traceId: 't', errors };
   return apiFailure(problema, status, new HttpHeaders());
 }
 
@@ -100,7 +95,6 @@ describe('EdicaoDosPerfis', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideMensagensDeAcesso(),
         EdicaoDosPerfis,
         EnvioDaVersao,
         EscritaDoPerfil,
@@ -388,7 +382,13 @@ describe('EdicaoDosPerfis', () => {
       preencher({ protocolo: 'P-2' });
       edicao.documento.set(PDF);
       versoes.propor.mockReturnValue(
-        of(recusa('uniplus.autorizacao.perfil.versao_pendente_existente', 409)),
+        of(
+          recusa(
+            'uniplus.autorizacao.perfil.versao_pendente_existente',
+            409,
+            'O perfil já tem uma versão aguardando aprovação.',
+          ),
+        ),
       );
 
       await edicao.salvar();

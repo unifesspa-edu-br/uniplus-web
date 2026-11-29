@@ -1,6 +1,8 @@
 import { ClassificacaoDeProtecaoCodigo } from '@uniplus/shared-data/autorizacao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { HttpHeaders } from '@angular/common/http';
+import { apiFailure } from '@uniplus/shared-core/http';
 import { ok, recusa, recusaPeloInterceptor, TIPO_DE_ESCOPO } from '../testes';
 import { sensibilidade } from '../versoes/enums-da-api.testing';
 import {
@@ -12,6 +14,7 @@ import {
   concessao,
   ETAPA,
   documentos,
+  notificacoes,
   presente,
   reclassificacao,
 } from './reclassificacao.testing';
@@ -155,6 +158,40 @@ describe('ReclassificacaoDetalhePage', () => {
     expect(host.textContent).not.toContain('Concessões suspensas');
   });
 
+  it('mantém o título e o detalhe da resposta 5xx na leitura e notifica o título', async () => {
+    const problema = {
+      type: 'about:blank',
+      title: 'Não foi possível carregar a reclassificação.',
+      detail: 'Tente consultar novamente.',
+      status: 500,
+      code: 'uniplus.erro_interno',
+      traceId: '',
+      errors: [{ code: 'causa', message: 'Causa geral que não entra na leitura.' }],
+    };
+    const { host } = await abrirReclassificacao(apiFailure(problema, 500, new HttpHeaders()));
+
+    expect(host.textContent).toContain(problema.title);
+    expect(host.textContent).not.toContain(problema.detail);
+    expect(host.textContent).not.toContain('Causa geral que não entra na leitura.');
+    expect(notificacoes.errorFromProblem).toHaveBeenCalledWith(problema, { title: problema.title });
+  });
+
+  it('mantém a mensagem de outro catálogo de acesso na leitura 5xx', async () => {
+    const problema = {
+      type: 'about:blank',
+      title: 'Não foi possível carregar a reclassificação.',
+      status: 500,
+      code: 'uniplus.autorizacao.pedido.anexo_invalido',
+      traceId: '',
+    };
+    const { host } = await abrirReclassificacao(apiFailure(problema, 500, new HttpHeaders()));
+
+    expect(host.textContent).toContain(problema.title);
+    expect(notificacoes.errorFromProblem).toHaveBeenCalledWith(problema, {
+      title: problema.title,
+    });
+  });
+
   it('sem permissão ou sem a reclassificação, mostra a recusa sem nova tentativa e volta à fila da etapa', async () => {
     const { host } = await abrirReclassificacao(
       recusa('uniplus.autorizacao.reclassificacao.nao_encontrada', 404),
@@ -168,18 +205,16 @@ describe('ReclassificacaoDetalhePage', () => {
     expect(volta?.getAttribute('href')).toBe('/acessos/reclassificacoes/protecao-de-dados');
   });
 
-  it('traduz o catálogo desatualizado na leitura', async () => {
+  it('mantém a mensagem da leitura para o catálogo desatualizado', async () => {
     const { host } = await abrirReclassificacao(
       recusaPeloInterceptor(
         'uniplus.autorizacao.catalogo.desatualizado',
         503,
-        'Catalog out of date',
+        'Sistema em atualização',
       ),
     );
 
-    expect(host.textContent).toContain(
-      'O sistema está sendo atualizado. Tente novamente em instantes.',
-    );
+    expect(host.textContent).toContain('Sistema em atualização');
   });
 
   it('com as duas permissões, volta à fila da gestão de acessos', async () => {

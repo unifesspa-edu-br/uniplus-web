@@ -182,12 +182,14 @@ describe('TiposDocumentoPage — solicitação e aceite da proteção de dados',
       expect(enviar().textContent?.trim()).toBe('Enviar 1 item');
     });
 
-    it('cada item recusado mostra todas as suas causas, e as de outro campo vão ao alerta', async () => {
+    it('cada item recusado mostra suas causas e o alerta mostra o título da API', async () => {
       await abrirComDois();
       enviar().click();
       const [doItem0, ...semItem] = CAUSAS_SEM_LUGAR_NA_TELA;
       const errors = [...duasCausasDoCampo('itens[1].id'), doItem0, ...semItem];
-      p.http.expectOne(SOLICITACOES).flush(...recusa422({ code: 'x', title: 'x', errors }));
+      p.http
+        .expectOne(SOLICITACOES)
+        .flush(...recusa422({ code: 'x', title: 'Solicitação recusada', errors }));
       await p.propagar();
       await p.propagar();
 
@@ -196,7 +198,21 @@ describe('TiposDocumentoPage — solicitação e aceite da proteção de dados',
       for (const mensagem of MENSAGENS_DO_CAMPO) expect(descricao(caixas()[1])).toContain(mensagem);
       expect(descricao(caixas()[0])).toContain(doItem0?.message);
       const alerta = dialogo().querySelector('ui-alert')?.textContent;
-      for (const causa of semItem) expect(alerta).toContain(causa.message);
+      expect(alerta).toContain('Solicitação recusada');
+      for (const causa of semItem) expect(alerta).not.toContain(causa.message);
+    });
+
+    it.each([0, 502])('sem ProblemDetails (%i), mostra a mensagem padrão', async (status) => {
+      await abrirComDois();
+      enviar().click();
+      const requisicao = p.http.expectOne(SOLICITACOES);
+      if (status === 0) requisicao.error(new ProgressEvent('error'));
+      else requisicao.flush('Indisponível', { status, statusText: 'Bad Gateway' });
+      await p.propagar();
+
+      expect(dialogo().querySelector('ui-alert')?.textContent).toContain(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
     });
 
     it('a falha 503 com causa de item não sinaliza a linha e mostra o texto geral', async () => {

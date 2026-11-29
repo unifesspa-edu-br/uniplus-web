@@ -110,8 +110,7 @@ export class RemocaoDoFormulario {
    */
   private async removerDoServidor(processoId: string, codigo: string): Promise<string | null> {
     const detalhe = await this.leitura.ler(processoId);
-    if (!isApiOk(detalhe))
-      return 'Não foi possível reler o processo para remover o formulário. Tente de novo.';
+    if (!isApiOk(detalhe)) return this.problemI18n.resolve(detalhe.problem).title;
     if (!detalhe.data.formularios.some((formulario) => formulario.codigo === codigo)) return null;
 
     const remocao = await this.cadastro.removerFormulario(processoId, codigo);

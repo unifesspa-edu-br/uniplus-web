@@ -78,6 +78,9 @@ function provedoresDoCabecalho(
 function perfisDeTeste(): PerfisDeAcessoService {
   return {
     estado: estadoDosPerfis.asReadonly(),
+    mensagemDaFalha: signal(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    ).asReadonly(),
     perfis: concedidos.asReadonly(),
     rotulos: computed(() => concedidos().map(rotuloDoPerfil)),
     recarregar,

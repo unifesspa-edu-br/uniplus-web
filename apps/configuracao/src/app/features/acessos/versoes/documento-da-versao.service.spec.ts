@@ -10,7 +10,6 @@ import {
   type EnvioDoDocumentoDto,
   type VersaoPendenteDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok, recusa } from '../testes';
 import { DocumentoDaVersaoService } from './documento-da-versao.service';
 import { situacaoDoAnexo } from './enums-da-api.testing';
@@ -47,7 +46,6 @@ describe('DocumentoDaVersaoService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideMensagensDeAcesso(),
         { provide: VersoesDoPerfilApi, useValue: api },
         { provide: SignedUploadClient, useValue: armazenamento },
         { provide: NotificationService, useValue: notificacoes },
@@ -76,7 +74,7 @@ describe('DocumentoDaVersaoService', () => {
 
     expect(desfecho).toEqual({
       ok: false,
-      mensagem: 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.',
+      mensagem: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     });
     expect(api.confirmarDocumento).not.toHaveBeenCalled();
   });
@@ -89,9 +87,7 @@ describe('DocumentoDaVersaoService', () => {
     const desfecho = await servico.enviar(ENVIO, PDF, aoAndar);
 
     expect(desfecho.ok).toBe(false);
-    expect((desfecho as { mensagem: string }).mensagem).toContain(
-      'O tamanho declarado do documento ou o identificador de envio (ETag) não é válido.',
-    );
+    expect((desfecho as { mensagem: string }).mensagem).toBe('Recusado');
   });
 
   it('reemite o envio do documento que aguarda o arquivo', async () => {
@@ -159,7 +155,7 @@ describe('DocumentoDaVersaoService', () => {
     const desfecho = await servico.abrir('p1', 'v1', () => true);
 
     expect(desfecho).toEqual({
-      recusa: expect.stringContaining('O documento da versão ainda não passou pela verificação.'),
+      recusa: 'Recusado',
     });
     expect(aba.close).toHaveBeenCalled();
   });

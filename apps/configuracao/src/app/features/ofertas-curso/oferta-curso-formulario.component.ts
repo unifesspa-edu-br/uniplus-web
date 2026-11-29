@@ -100,8 +100,11 @@ export class OfertaCursoFormularioComponent {
     Object.values(this.vocabularios).some((vocabulario) => vocabulario.falhou()),
   );
   protected readonly leituraDosVocabularios = acompanharLeitura({
-    falha: computed(() =>
-      this.falhaNosVocabularios() ? 'Não foi possível carregar todas as opções.' : null,
+    falha: computed(
+      () =>
+        Object.values(this.vocabularios)
+          .find((vocabulario) => vocabulario.falhou())
+          ?.erro() ?? null,
     ),
     pendente: computed(() =>
       Object.values(this.vocabularios).some((vocabulario) => vocabulario.carregando()),

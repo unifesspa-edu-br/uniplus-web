@@ -80,12 +80,10 @@ describe('ModalidadesListPage', () => {
       await pagina.propagate();
     }
 
-    it('a falha dos fatos explica a coluna e a nova tentativa devolve os nomes das condições', async () => {
+    it('a falha dos fatos mostra o título da API e a nova tentativa devolve os nomes das condições', async () => {
       await listaComFatosRecusados(500);
       expect(quemConcorreDeV()).toBe('Quem atende às condições da regra');
-      expect(pagina.fixture.nativeElement.textContent).toContain(
-        'A coluna “Quem concorre” mostra “Quem atende às condições da regra”',
-      );
+      expect(pagina.fixture.nativeElement.textContent).toContain('Erro');
 
       pagina.fixture.nativeElement.querySelector('ui-falha-de-leitura button').click();
       await pagina.propagate();

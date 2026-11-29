@@ -168,13 +168,21 @@ describe('ProcessoSeletivoPage — edital na retomada', MONTAGEM_LENTA, () => {
    */
   it('mostra na tela o aviso de que o anexo não pôde ser verificado', async () => {
     const cenario = montar({
-      listarDocumentos: vi.fn(() => of(errorResult(mockProblemDetails({ status: 503 })))),
+      listarDocumentos: vi.fn(() =>
+        of(
+          errorResult(mockProblemDetails({ status: 503, title: 'Falha ao consultar documentos.' })),
+        ),
+      ),
     });
     await propagar();
     cenario.fixture.detectChanges();
 
-    expect(cenario.store.avisoDocumentos()).not.toBeNull();
-    expect(cenario.host.textContent).toContain('já tem edital anexado');
+    expect(cenario.store.avisoDocumentos()).toBe(
+      'Falha ao consultar documentos. Confira antes de enviar outro.',
+    );
+    expect(cenario.host.textContent).toContain(
+      'Falha ao consultar documentos. Confira antes de enviar outro.',
+    );
   });
 
   /**

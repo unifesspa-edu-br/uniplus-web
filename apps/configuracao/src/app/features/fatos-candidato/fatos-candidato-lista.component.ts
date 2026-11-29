@@ -90,7 +90,7 @@ export class FatosCandidatoListaComponent {
   protected readonly origens = carregarVocabulario('origens-fato');
   protected readonly leituraDasOrigens = acompanharLeitura({
     assunto: 'origens dos fatos',
-    falha: computed(() => (this.origens.falhou() ? 'Não foi possível carregar as opções.' : null)),
+    falha: this.origens.erro,
     pendente: this.origens.carregando,
     recarregar: this.origens.recarregar,
     destino: () => document.getElementById(ID_DO_TITULO_DA_LISTA),

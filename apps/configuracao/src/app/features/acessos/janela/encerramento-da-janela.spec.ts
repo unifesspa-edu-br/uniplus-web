@@ -160,7 +160,13 @@ describe('encerramento manual da revisão', () => {
 
   it('mostra a recusa que não é de campo no aviso do formulário, com o foco nele', async () => {
     api.encerrar.mockReturnValue(
-      of(recusa('uniplus.autorizacao.revisao_das_concessoes.sem_permissao_na_etapa', 403)),
+      of(
+        recusa(
+          'uniplus.autorizacao.revisao_das_concessoes.sem_permissao_na_etapa',
+          403,
+          'Acesso negado: a operação exige a permissão da etapa.',
+        ),
+      ),
     );
     const { host, assentar } = await abrirJanela(REVISAO);
     await preencher(host, assentar, 'Versão anterior substituída por engano.');
@@ -186,13 +192,19 @@ describe('encerramento manual da revisão', () => {
     await assentar();
 
     expect(host.querySelector('#cfg-encerramento-erro')?.textContent).toContain(
-      'Não foi possível concluir a operação.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
   });
 
   it('revisão que já terminou relê a tela e mantém a explicação à vista', async () => {
     api.encerrar.mockReturnValue(
-      of(recusa('uniplus.autorizacao.revisao_das_concessoes.revisao_encerrada', 422)),
+      of(
+        recusa(
+          'uniplus.autorizacao.revisao_das_concessoes.revisao_encerrada',
+          422,
+          'A revisão das concessões já terminou.',
+        ),
+      ),
     );
     const { host, assentar, responder } = await abrirJanela(REVISAO);
     await preencher(host, assentar, 'Versão anterior substituída por engano.');

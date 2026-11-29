@@ -29,7 +29,7 @@ const modeloComEscolha = {
   },
 };
 
-const AVISO = 'Não foi possível carregar os tipos de restrição.';
+const AVISO = 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.';
 
 describe('ModeloFormularioEdicaoPage — tipos de restrição', () => {
   let fixture: ComponentFixture<ModeloFormularioEdicaoPage>;

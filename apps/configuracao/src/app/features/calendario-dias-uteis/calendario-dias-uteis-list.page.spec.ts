@@ -147,7 +147,7 @@ describe('CalendarioDiasUteisListPage', () => {
       expect(document.querySelector('ui-alert')).toBeNull();
     });
 
-    it('a recusa de leitura com causas mostra as causas da API no lugar do título', async () => {
+    it('a recusa de leitura com causas mostra o título da API', async () => {
       p = await montarLista([]);
       p.store.recarregar();
       await p.propagar();
@@ -156,8 +156,8 @@ describe('CalendarioDiasUteisListPage', () => {
         .flush(...problema(403, LEITURA_RECUSADA_COM_CAUSA));
       await p.propagar();
 
-      expect(p.elemento('ui-alert').textContent).toContain('Sem acesso aos calendários.');
-      expect(p.elemento('ui-alert').textContent).not.toContain('Acesso negado');
+      expect(p.elemento('ui-alert').textContent).toContain('Acesso negado');
+      expect(p.elemento('ui-alert').textContent).not.toContain('Sem acesso aos calendários.');
     });
 
     it('a recusa 4xx de leitura aparece no alerta, sem toast', async () => {

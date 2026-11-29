@@ -153,9 +153,7 @@ export class AplicacaoDeModelo {
   private receberModelos(resultado: ApiResult<readonly ModeloFormularioView[]>): void {
     this.modelosCarregando.set(false);
     if (!isApiOk(resultado)) {
-      this.modelosErro.set(
-        `Não foi possível carregar os modelos de formulário. ${this.problemI18n.resolve(resultado.problem).title}`,
-      );
+      this.modelosErro.set(this.problemI18n.resolve(resultado.problem).title);
       return;
     }
     this.modelos.set(modelosOferecidos(resultado.data));

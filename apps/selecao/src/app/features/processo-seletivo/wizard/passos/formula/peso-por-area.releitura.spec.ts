@@ -52,7 +52,7 @@ describe('PesoPorAreaComponent — aviso do quadro ainda não relido', () => {
     m.fixture.detectChanges();
 
     expect(texto(botao(m, 'Reler o processo')?.closest('div')?.querySelector('p') ?? null)).toBe(
-      'Não foi possível reler o processo agora. Use "Reler o processo" para tentar de novo. O quadro de Peso por Área que a última gravação da classificação congelou no processo ainda não foi confirmado por uma releitura. Não é preciso reler antes de publicar: o sistema relê o processo ao publicar. Se essa leitura falhar e houver critério de desempate por área, a publicação para. Enquanto o processo não for relido, não é possível confirmar, no passo Desempate, um critério de desempate por área. Use "Reler o processo" para conferir agora; este aviso some quando a releitura confirmar o que foi gravado.',
+      'Erro interno. O quadro de Peso por Área que a última gravação da classificação congelou no processo ainda não foi confirmado por uma releitura. Não é preciso reler antes de publicar: o sistema relê o processo ao publicar. Se essa leitura falhar e houver critério de desempate por área, a publicação para. Enquanto o processo não for relido, não é possível confirmar, no passo Desempate, um critério de desempate por área. Use "Reler o processo" para conferir agora; este aviso some quando a releitura confirmar o que foi gravado.',
     );
   });
 
@@ -67,6 +67,6 @@ describe('PesoPorAreaComponent — aviso do quadro ainda não relido', () => {
 
     expect(botao(m, 'Reler o processo')).toBeDefined();
     expect(texto(m.el)).toContain('Não se sabe o que a classificação gravada tem agora');
-    expect(texto(m.el)).not.toContain('Não foi possível reler');
+    expect(texto(m.el)).not.toContain('Erro interno.');
   });
 });

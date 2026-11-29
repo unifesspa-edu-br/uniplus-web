@@ -353,7 +353,9 @@ describe('CronogramaPassoComponent: gravação', () => {
     detectar();
 
     expect(releituraDosIdentificadores.pendente()).toBe('etapas');
-    expect(alerta()).toContain('Não foi possível reler os dados agora');
+    expect(alerta()).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 
   /**

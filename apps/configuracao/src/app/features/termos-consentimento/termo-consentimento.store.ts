@@ -37,7 +37,7 @@ export class TermoConsentimentoStore {
     return problem
       ? this.problemI18n.resolve(problem).title
       : this.consulta.error()
-        ? 'Erro inesperado ao carregar o termo.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
   readonly silencioso = signal(false);

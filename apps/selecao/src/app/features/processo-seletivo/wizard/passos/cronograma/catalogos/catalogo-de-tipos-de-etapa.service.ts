@@ -1,9 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { TipoEtapaDto, TiposEtapaApi } from '@uniplus/shared-data/configuracao';
 
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /** Os tipos de etapa do cadastro de Configuração, carregados até o fim. A API só devolve os que ainda existem no cadastro. */
 @Injectable()
@@ -21,10 +20,8 @@ export class CatalogoDeTiposDeEtapa {
   );
 
   private readonly leitura = new LeituraDeCatalogo({
-    buscar: () =>
-      coletarPaginas((cursor) => this.tiposEtapaApi.listar({ cursor })).pipe(map(dadosOuNulo)),
+    buscar: () => coletarPaginas((cursor) => this.tiposEtapaApi.listar({ cursor })),
     aplicar: (dados) => this.tiposEtapa.set(dados),
-    mensagemDeErro: 'Não foi possível carregar os tipos de etapa.',
   });
 
   readonly carregando = this.leitura.carregando;

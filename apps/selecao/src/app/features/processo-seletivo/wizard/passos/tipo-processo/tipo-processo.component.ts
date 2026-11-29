@@ -7,7 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ApiResult, extractNextCursor, isApiOk } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  extractNextCursor,
+  isApiOk,
+  ProblemI18nService,
+} from '@uniplus/shared-core/http';
 import { TipoProcessoDto, TiposProcessoApi } from '@uniplus/shared-data/configuracao';
 import {
   acompanharLeitura,
@@ -41,6 +46,7 @@ export class TipoProcessoPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tiposProcessoApi = inject(TiposProcessoApi);
+  private readonly problemI18n = inject(ProblemI18nService);
 
   /** Tipos ativos retornados pelo catálogo de Configuração (ADR-0122). */
   private readonly catalogo = signal<readonly TipoProcessoOption[]>([]);
@@ -91,7 +97,7 @@ export class TipoProcessoPassoComponent {
 
     consulta.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => this.receberPagina(result, acumulados),
-      error: () => this.exibirErro(),
+      error: () => this.exibirErro(this.problemI18n.semResposta().title),
     });
   }
 
@@ -100,7 +106,7 @@ export class TipoProcessoPassoComponent {
     acumulados: readonly TipoProcessoOption[],
   ): void {
     if (!isApiOk(result)) {
-      this.exibirErro();
+      this.exibirErro(this.problemI18n.resolve(result.problem).title);
       return;
     }
     const tipos = [...acumulados, ...result.data.map((tipo) => this.toOption(tipo))];
@@ -146,8 +152,8 @@ export class TipoProcessoPassoComponent {
     };
   }
 
-  private exibirErro(): void {
-    this.errorMessage.set('Não foi possível carregar os tipos de processo.');
+  private exibirErro(mensagem: string): void {
+    this.errorMessage.set(mensagem);
     this.loading.set(false);
   }
 }

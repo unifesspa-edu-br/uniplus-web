@@ -342,7 +342,7 @@ export class SimulacaoDeFormularioComponent {
     const mensagem = this.problemas.resolve(problema);
     return {
       estado: 'falha',
-      mensagem: mensagem.detail ?? mensagem.title,
+      mensagem: mensagem.title,
       recusas: recusasDaConferencia(problema.errors),
     };
   }

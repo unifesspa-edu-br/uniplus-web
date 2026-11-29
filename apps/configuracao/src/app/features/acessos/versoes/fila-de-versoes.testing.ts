@@ -13,7 +13,6 @@ import {
   type EtapaDaVersao,
   type ItemDaFilaDeVersoesDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok } from '../testes';
 import {
   botaoComTexto,
@@ -92,12 +91,7 @@ function provedoresDeDuplas(concedidas: readonly string[]): Provider[] {
 function configurar(fila: unknown, concedidas: readonly string[]): void {
   leitura.mockReturnValue(of(fila));
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      provideMensagensDeAcesso(),
-      ...provedoresDeHttp(),
-      ...provedoresDeDuplas(concedidas),
-    ],
+    providers: [provideRouter([]), ...provedoresDeHttp(), ...provedoresDeDuplas(concedidas)],
   });
 }
 

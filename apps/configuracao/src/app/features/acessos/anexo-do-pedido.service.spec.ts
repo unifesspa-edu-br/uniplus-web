@@ -72,7 +72,7 @@ describe('AnexoDoPedidoService', () => {
 
     expect(desfecho).toEqual({
       ok: false,
-      mensagem: 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.',
+      mensagem: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     });
     expect(api.confirmarAnexo).not.toHaveBeenCalled();
   });
@@ -113,7 +113,7 @@ describe('AnexoDoPedidoService', () => {
     armazenamento.enviar.mockReturnValue(throwError(() => ({ status: 0 })));
     expect(await servico.anexar('p1', arquivo, () => undefined)).toEqual({
       ok: false,
-      mensagem: 'Falha ao enviar o arquivo. Verifique a conexão e tente novamente.',
+      mensagem: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     });
 
     armazenamento.enviar.mockReturnValue(throwError(() => ({ status: 403 })));

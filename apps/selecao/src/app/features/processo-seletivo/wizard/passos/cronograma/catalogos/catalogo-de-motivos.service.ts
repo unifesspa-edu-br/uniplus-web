@@ -1,9 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { MotivoDeDecisaoDto, MotivosDeDecisaoApi } from '@uniplus/shared-data/selecao';
 
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
  * Os motivos de decisão do cadastro único, de todos os tipos, lidos por cursor até o fim. Os
@@ -19,11 +18,8 @@ export class CatalogoDeMotivos {
 
   private readonly leitura = new LeituraDeCatalogo({
     buscar: () =>
-      coletarPaginas((cursor) => this.motivosApi.listar({ apenasAtivos: false, cursor })).pipe(
-        map(dadosOuNulo),
-      ),
+      coletarPaginas((cursor) => this.motivosApi.listar({ apenasAtivos: false, cursor })),
     aplicar: (dados) => this.motivos.set(dados),
-    mensagemDeErro: 'Não foi possível carregar os motivos de decisão.',
   });
 
   readonly carregando = this.leitura.carregando;

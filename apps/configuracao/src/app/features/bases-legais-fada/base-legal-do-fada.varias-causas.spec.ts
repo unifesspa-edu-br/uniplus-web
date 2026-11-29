@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CAUSAS_SEM_LUGAR_NA_TELA,
   MENSAGENS_DO_CAMPO,
-  TEXTO_DAS_CAUSAS_SEM_LUGAR,
   TITULO_DA_RECUSA_COM_CAUSAS,
   duasCausasDoCampo,
   mensagensDoControle,
@@ -26,12 +25,13 @@ describe('BaseLegalDoFadaPage — várias causas na mesma recusa ao salvar', () 
     await p.propagar();
   }
 
-  it('marca todas as recusas do campo e leva ao alerta as que a tela não tem onde marcar', async () => {
+  it('marca as recusas do campo e mostra o título da API no alerta', async () => {
     await recusarCom([...duasCausasDoCampo('descricao'), ...CAUSAS_SEM_LUGAR_NA_TELA]);
 
     expect(mensagensDoControle(p.edicao.form.controls.descricao)).toEqual(MENSAGENS_DO_CAMPO);
     const alerta = p.elemento('ui-drawer ui-alert').textContent;
-    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
+    expect(alerta).toContain('Falha');
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).not.toContain(causa.message);
   });
 
   it('as recusas da lista e de cada município aparecem juntas na busca de município, sem repetir', async () => {
@@ -42,13 +42,12 @@ describe('BaseLegalDoFadaPage — várias causas na mesma recusa ao salvar', () 
     );
   });
 
-  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+  it('no 409 com causas, marca o campo e mostra o título no alerta', async () => {
     await p.abrirCadastro();
     (await p.enviar()).flush(...problema(409, CONFLITO_COM_CAUSAS));
     await p.propagar();
 
     expect(mensagensDoControle(p.edicao.form.controls.descricao)).toEqual(MENSAGENS_DO_CAMPO);
-    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
-    expect(p.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
+    expect(p.edicao.erro()).toBe(TITULO_DA_RECUSA_COM_CAUSAS);
   });
 });

@@ -30,9 +30,6 @@ export const ARQUIVO_NAO_DISPONIVEL = 'Arquivo não disponível';
 export const ABERTURA_BLOQUEADA =
   'O navegador bloqueou a abertura do arquivo. Permita pop-ups para este endereço e tente de novo.';
 
-/** Texto de quando o pedido de acesso falha sem resposta da API. */
-export const FALHA_AO_ABRIR = 'Não foi possível abrir o arquivo. Tente novamente.';
-
 /**
  * Como terminou o pedido para abrir um arquivo. `abandonado` é o pedido que a tela deixou de
  * esperar, porque a inscrição mudou ou a tela saiu: nada abriu e nada há a dizer.
@@ -44,9 +41,6 @@ export type DesfechoDoAcessoAoArquivo =
 
 /** Texto do campo que a API recusa revelar. Não sugere causa: a API responde 404 justamente para não dizer se o dado existe. */
 export const DADO_NAO_DISPONIVEL = 'Dado não disponível.';
-
-/** Texto de quando a revelação falha sem resposta da API. */
-export const FALHA_AO_REVELAR = 'Não foi possível revelar o dado. Tente novamente.';
 
 /**
  * Onde a revelação de um campo está. O campo que ninguém pediu para revelar não tem entrada: a tela
@@ -72,10 +66,8 @@ type ResultadoDaRevelacao = ObservedValueOf<ReturnType<CamposDaInscricaoDoProces
 
 type ProblemaDaRecusa = Extract<DesfechoDaAbertura, { situacao: 'recusada' }>['problem'];
 
-function desfechoDaFalhaAoAbrir(aindaVale: boolean): DesfechoDoAcessoAoArquivo {
-  return aindaVale
-    ? { situacao: 'recusado', mensagem: FALHA_AO_ABRIR }
-    : { situacao: 'abandonado' };
+function desfechoDaFalhaAoAbrir(aindaVale: boolean, mensagem: string): DesfechoDoAcessoAoArquivo {
+  return aindaVale ? { situacao: 'recusado', mensagem } : { situacao: 'abandonado' };
 }
 
 const SEM_REVELACOES: ReadonlyMap<string, RevelacaoDoCampo> = new Map();
@@ -129,7 +121,7 @@ export class DetalheDaInscricao {
         : { estado: 'falha', mensagem: this.problemI18n.resolve(problema).title };
     }
     if (this.detalhe.error() !== undefined) {
-      return { estado: 'falha', mensagem: 'Não foi possível carregar a inscrição.' };
+      return { estado: 'falha', mensagem: this.problemI18n.semResposta().title };
     }
     if (this.detalhe.status() === 'idle') return { estado: 'ocioso' };
     return this.detalhe.data() === null ? { estado: 'lendo' } : { estado: 'lida' };
@@ -188,8 +180,8 @@ export class DetalheDaInscricao {
         this.camposApi.revelar(processo, inscricao, fatoCodigo, ocorrenciaId),
       );
       return this.revelacaoDoResultado(resultado);
-    } catch {
-      return { estado: 'falha', mensagem: FALHA_AO_REVELAR };
+    } catch (erro: unknown) {
+      return { estado: 'falha', mensagem: this.problemI18n.mensagemDaFalha(erro) };
     }
   }
 
@@ -233,8 +225,8 @@ export class DetalheDaInscricao {
       const acesso = () =>
         firstValueFrom(this.arquivosApi.obterAcesso(processo, inscricao, arquivoId));
       return this.desfechoDoAcesso(await abrirAcessoEmNovaAba(acesso, aindaVale));
-    } catch {
-      return desfechoDaFalhaAoAbrir(aindaVale());
+    } catch (erro: unknown) {
+      return desfechoDaFalhaAoAbrir(aindaVale(), this.problemI18n.mensagemDaFalha(erro));
     }
   }
 

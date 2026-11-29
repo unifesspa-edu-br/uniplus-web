@@ -82,7 +82,7 @@ describe('InscricaoListaPage', () => {
         apiFailure(
           {
             type: 'about:blank',
-            title: 'Recusado',
+            title: 'Não foi possível cancelar a inscrição.',
             detail: 'O motivo do cancelamento aceita até 500 caracteres.',
             status: 422,
             code: 'x',
@@ -99,7 +99,9 @@ describe('InscricaoListaPage', () => {
     await cenario.assentar();
 
     expect(cenario.dialogo()?.hasAttribute('open')).toBe(true);
-    expect(cenario.dialogo()?.querySelector('.alert')?.textContent).toContain('até 500 caracteres');
+    expect(cenario.dialogo()?.querySelector('.alert')?.textContent).toContain(
+      'Não foi possível cancelar a inscrição.',
+    );
     expect(cenario.tela().querySelector('[role="status"] .alert')).toBeNull();
   });
 });

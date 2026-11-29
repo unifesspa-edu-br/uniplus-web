@@ -19,7 +19,7 @@ export interface VocabulariosDaDeliberacao {
 }
 
 function dados<T>(resultado: ApiResult<T>): T {
-  if (!resultado.ok) throw new Error('Falha ao carregar vocabulário');
+  if (!resultado.ok) throw resultado;
   return resultado.data;
 }
 

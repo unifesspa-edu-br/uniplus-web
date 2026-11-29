@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { isApiOk } from '@uniplus/shared-core/http';
+import { isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { ProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { firstValueFrom } from 'rxjs';
@@ -57,6 +57,7 @@ function conferirFases(
 export class ReleituraDosIdentificadores {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly api = inject(ProcessosSeletivosApi);
+  private readonly problemI18n = inject(ProblemI18nService);
   readonly pendente = signal<Escopo | null>(null);
   readonly aviso = signal<string | null>(null);
   readonly relendo = signal(false);
@@ -86,10 +87,23 @@ export class ReleituraDosIdentificadores {
 
   async recolher(processoId: string, escopo: Escopo): Promise<Resultado> {
     const geracao = this.store.geracao();
-    const detalhe = await firstValueFrom(this.api.obter(processoId)).catch(() => null);
-    if (detalhe === null || !isApiOk(detalhe) || geracao !== this.store.geracao()) return 'falha';
+    const detalhe = await this.obterDetalhe(processoId, geracao);
+    if (geracao !== this.store.geracao()) return 'falha';
+    if (detalhe === null) return 'falha';
+    if (!isApiOk(detalhe)) {
+      this.erroDeReleitura.set(this.problemI18n.mensagemDaFalha(detalhe));
+      return 'falha';
+    }
     if (escopo === 'fases') return this.mostrarFases(cronogramaDe(detalhe.data).fases);
     return this.mostrarEtapas(etapasDe(detalhe.data));
+  }
+
+  private obterDetalhe(processoId: string, geracao: number) {
+    return firstValueFrom(this.api.obter(processoId)).catch((erro: unknown) => {
+      if (geracao === this.store.geracao())
+        this.erroDeReleitura.set(this.problemI18n.mensagemDaFalha(erro));
+      return null;
+    });
   }
 
   private mostrarFases(lidas: Cronograma['fases']): Resultado {
@@ -127,11 +141,7 @@ export class ReleituraDosIdentificadores {
   }
 
   private registrarResultadoDaReleitura(resultado: Resultado): void {
-    if (resultado === 'falha') {
-      this.erroDeReleitura.set(
-        'Não foi possível reler os dados agora. Se continuar assim, recarregue o processo.',
-      );
-    } else {
+    if (resultado !== 'falha') {
       this.pendente.set(null);
     }
   }

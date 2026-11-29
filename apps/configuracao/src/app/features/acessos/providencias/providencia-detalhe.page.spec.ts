@@ -193,7 +193,7 @@ describe('ProvidenciaDetalhePage', () => {
 
     tela.http
       .expectOne(`${DETALHE}/resposta`)
-      .flush(...problema(422, `uniplus.autorizacao.providencia.${codigo}`));
+      .flush(...problema(422, `uniplus.autorizacao.providencia.${codigo}`, { title: titulo }));
     await assentar();
 
     expect(document.querySelector('cfg-motivo-dialog')?.textContent).toContain(titulo);
@@ -208,9 +208,11 @@ describe('ProvidenciaDetalhePage', () => {
     botao('Registrar resposta')?.click();
     await assentar();
 
-    tela.http
-      .expectOne(`${DETALHE}/resposta`)
-      .flush(...problema(409, 'uniplus.autorizacao.providencia.ja_respondida'));
+    tela.http.expectOne(`${DETALHE}/resposta`).flush(
+      ...problema(409, 'uniplus.autorizacao.providencia.ja_respondida', {
+        title: 'A providência já foi respondida.',
+      }),
+    );
     await assentar();
 
     expect(document.body.textContent).toContain('A providência já foi respondida.');

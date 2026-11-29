@@ -16,7 +16,6 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { AUTORIZACAO_BASE_PATH, type ProvidenciaDto } from '@uniplus/shared-data/autorizacao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import type { CodigoComRotulo } from '@uniplus/shared-ui/components';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { TIPO_DE_ESCOPO, ok } from '../testes';
 
 export const ADMINISTRAR = PERMISSAO.autorizacao.concessoesAdministrar;
@@ -104,7 +103,7 @@ export interface Montagem<T> {
 function provedores(concedidas: readonly string[]) {
   return [
     provideRouter([]),
-    provideMensagensDeAcesso(),
+
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },

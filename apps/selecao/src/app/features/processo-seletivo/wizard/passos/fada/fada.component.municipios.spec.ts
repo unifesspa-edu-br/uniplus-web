@@ -60,7 +60,7 @@ describe('FadaPassoComponent — base legal escolhida', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain(
-        'Não foi possível carregar como se lê o tipo de cada norma.',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
     });
   });

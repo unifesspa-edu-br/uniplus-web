@@ -96,7 +96,7 @@ test.describe('Acessos — fila da reclassificação', () => {
     await page.goto('/acessos/reclassificacoes/gestao-de-acessos');
 
     await expect(page.getByText(MENSAGEM_DO_CATALOGO_DESATUALIZADO).first()).toBeVisible();
-    await expect(page.getByText('Catalog out of date')).toHaveCount(0);
+    await expect(page.getByText('Não foi possível carregar a fila')).toBeVisible();
   });
 
   test('o menu oferece só a fila da etapa de quem só aprova por ela', async ({ page }) => {
@@ -265,7 +265,7 @@ test.describe('Acessos — detalhe e decisão da reclassificação', () => {
           corpo: problema(
             422,
             'uniplus.autorizacao.reclassificacao.documento_nao_lido',
-            'Document not read',
+            'O documento instituidor ainda não foi lido',
           ),
         },
         { status: 200, corpo: DECISAO_OK },
@@ -275,7 +275,7 @@ test.describe('Acessos — detalhe e decisão da reclassificação', () => {
     await marcar(page, 'Betina Teste');
     await liberar(page).click();
 
-    await expect(page.getByText('O documento instituidor ainda não foi lido.')).toBeVisible();
+    await expect(page.getByText('O documento instituidor ainda não foi lido')).toBeVisible();
     await expect(tituloDasVersoes(page)).toBeFocused();
     const abertura = page.waitForEvent('popup');
     await page.getByRole('button', { name: 'Abrir o documento da versão 2' }).click();
@@ -323,7 +323,7 @@ test.describe('Acessos — detalhe e decisão da reclassificação', () => {
 
     const aviso = page.getByText(MENSAGEM_DO_CATALOGO_DESATUALIZADO).first();
     await expect(aviso).toBeVisible();
-    expect(await page.getByText('Tente novamente em instantes.').count()).toBeGreaterThan(0);
+    await expect(aviso).toContainText(MENSAGEM_DO_CATALOGO_DESATUALIZADO);
     await expect(liberar(page)).toBeEnabled();
     await liberar(page).click();
 

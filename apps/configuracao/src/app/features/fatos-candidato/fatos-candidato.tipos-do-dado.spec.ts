@@ -49,7 +49,7 @@ describe('tipos de dado dos fatos', () => {
     await p.propagar();
     const campo = p.elemento<HTMLSelectElement>('#cfg-fato-dominio');
     expect(campo.closest('label')?.textContent).toContain(
-      'Não foi possível carregar os tipos de dado.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     const botao = campo.closest('label')?.querySelector('button');
     expect(botao).not.toBeNull();

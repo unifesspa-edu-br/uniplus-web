@@ -193,7 +193,7 @@ export class InscricaoListaPage {
   protected readonly loading = this.inscricoesResource.isLoading;
   protected readonly leitura = acompanharLeitura({
     falha: computed(() =>
-      this.inscricoesResource.error() ? 'Tente novamente em alguns instantes.' : null,
+      this.inscricoesResource.error() ? this.problemas.semResposta().title : null,
     ),
     pendente: this.inscricoesResource.isLoading,
     recarregar: () => this.inscricoesResource.reload(),
@@ -314,8 +314,7 @@ export class InscricaoListaPage {
   }
 
   private mensagemDaFalha(falha: ApiFailure): string {
-    const { title, detail } = this.problemas.resolve(falha.problem);
-    return detail ?? title;
+    return this.problemas.resolve(falha.problem).title;
   }
 
   protected limparFiltros(): void {

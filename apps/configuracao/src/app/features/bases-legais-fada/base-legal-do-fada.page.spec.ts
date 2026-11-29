@@ -222,7 +222,9 @@ describe('BaseLegalDoFadaPage — leitura', () => {
         .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
       await p.propagar();
 
-      expect(p.store.mensagemDeErro()).toBe('Não foi possível conectar ao servidor');
+      expect(p.store.mensagemDeErro()).toBe(
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+      );
       expect(p.fixture.nativeElement.textContent).not.toContain('Nenhuma base legal cadastrada');
     });
   });

@@ -226,7 +226,7 @@ export class CascataRemanejamentoComponent {
       return `A regra escolhida não foi encontrada no catálogo. Escolha outra regra. ${paraOSuporte}`;
     }
     if (this.falhaAoConsultarRegra()) {
-      return 'Não foi possível confirmar a regra escolhida — a consulta falhou. Tente novamente antes de gravar.';
+      return this.versaoDaRegra.mensagemDaFalha() ?? '';
     }
     return `A regra de remanejamento escolhida não pode ser usada: o sistema não consegue ler como ela remaneja as vagas entre as modalidades. Escolha outra regra de remanejamento. Se o problema continuar, o suporte precisa saber onde ocorreu. ${paraOSuporte}`;
   }

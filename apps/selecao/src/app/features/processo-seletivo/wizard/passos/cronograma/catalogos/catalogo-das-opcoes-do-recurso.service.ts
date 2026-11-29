@@ -6,9 +6,8 @@ import {
   type GuardaDaVagaDto,
   type UnidadeDoPrazoDeRecursoDto,
 } from '@uniplus/shared-data/selecao';
-import { map } from 'rxjs';
 
-import { dadosOuNulo, LeituraDeCatalogo } from './leitura-de-catalogo';
+import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 function situacaoDe(leitura: {
   readonly carregando: () => boolean;
@@ -33,19 +32,16 @@ export class CatalogoDasOpcoesDoRecurso {
   readonly guardasDaVaga = signal<readonly GuardaDaVagaDto[]>([]);
 
   private readonly leituraDasUnidades = new LeituraDeCatalogo({
-    buscar: () => this.api.listarUnidadesDePrazo().pipe(map(dadosOuNulo)),
+    buscar: () => this.api.listarUnidadesDePrazo(),
     aplicar: (dados) => this.unidadesDePrazo.set(dados),
-    mensagemDeErro: 'Não foi possível carregar as unidades do prazo.',
   });
   private readonly leituraDosEfeitos = new LeituraDeCatalogo({
-    buscar: () => this.api.listarEfeitosSuspensivos().pipe(map(dadosOuNulo)),
+    buscar: () => this.api.listarEfeitosSuspensivos(),
     aplicar: (dados) => this.efeitosSuspensivos.set(dados),
-    mensagemDeErro: 'Não foi possível carregar os efeitos suspensivos.',
   });
   private readonly leituraDasGuardas = new LeituraDeCatalogo({
-    buscar: () => this.api.listarGuardasDaVaga().pipe(map(dadosOuNulo)),
+    buscar: () => this.api.listarGuardasDaVaga(),
     aplicar: (dados) => this.guardasDaVaga.set(dados),
-    mensagemDeErro: 'Não foi possível carregar as guardas da vaga.',
   });
 
   private readonly leituras = [

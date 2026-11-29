@@ -65,10 +65,8 @@ function traduzirRecusa(
   };
 }
 
-function recusaDaReleitura(problema: ProblemDetails): ValidacaoDoPasso {
-  return recusaDoServidor(problema, [
-    'Não foi possível reler as fases para gravar os documentos exigidos. Tente gravar de novo.',
-  ]);
+function recusaDaReleitura(problema: ProblemDetails, mensagem: string): ValidacaoDoPasso {
+  return recusaDoServidor(problema, [mensagem]);
 }
 
 function recusaSemFaseDeInscricao(): ValidacaoDoPasso {
@@ -166,7 +164,8 @@ export class GravacaoDasExigenciasDocumentais {
     const geracao = this.store.geracao();
     const detalhe = await firstValueFrom(this.api.obter(processoId));
     if (geracao !== this.store.geracao()) return { valid: true };
-    if (!isApiOk(detalhe)) return recusaDaReleitura(detalhe.problem);
+    if (!isApiOk(detalhe))
+      return recusaDaReleitura(detalhe.problem, this.problemI18n.resolve(detalhe.problem).title);
 
     return this.gravarComAFaseDeCadaDocumento(processoId, detalhe.data, geracao, passo);
   }

@@ -121,7 +121,9 @@ describe('ProcessosComponent — nova tentativa e página que falha', () => {
       .error(new ProgressEvent('error'));
     await cenario.propagar();
 
-    expect(cenario.vitrine().erro()).toBe('Não foi possível conectar ao servidor');
+    expect(cenario.vitrine().erro()).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 
   it('"Tentar novamente" com a consulta em curso mantém o foco e não parte outra requisição', async () => {

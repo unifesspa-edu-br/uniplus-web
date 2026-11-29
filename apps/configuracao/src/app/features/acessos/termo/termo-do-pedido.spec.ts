@@ -7,7 +7,6 @@ import {
   TermosDeResponsabilidadeApi,
   type VersaoDoTermoDto,
 } from '@uniplus/shared-data/autorizacao';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { ok, recusa, versaoDoTermo } from '../testes';
 import { TermoDoPedido } from './termo-do-pedido';
 
@@ -23,7 +22,7 @@ describe('TermoDoPedido', () => {
     TestBed.configureTestingModule({
       providers: [
         TermoDoPedido,
-        provideMensagensDeAcesso(),
+
         { provide: TermosDeResponsabilidadeApi, useValue: api },
         { provide: NotificationService, useValue: { errorFromProblem: vi.fn() } },
       ],

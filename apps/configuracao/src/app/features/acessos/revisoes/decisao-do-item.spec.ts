@@ -10,15 +10,12 @@ import {
   CAUSAS_SEM_LUGAR_NA_TELA,
   duasCausasDoCampo,
 } from '../../../shared/formulario/recusas.testing';
-import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
 import { LeituraDosPerfis } from '../versoes/leitura-dos-perfis';
 import { DecisaoDoItem } from './decisao-do-item';
 
 const CAUSAS = [...duasCausasDoCampo('motivo'), ...CAUSAS_SEM_LUGAR_NA_TELA];
 const PROBLEMA = { type: 'x', title: 'Falha', code: 'uniplus.erro', traceId: 't', errors: CAUSAS };
-const TODAS_AS_CAUSAS =
-  'Primeira recusa do campo. Segunda recusa do campo. Item inválido. Campo desconhecido inválido. A operação está bloqueada.';
 const ITEM = { id: 'i1' } as ItemDaRevisaoDto;
 
 /** A recusa da API com o status dado e todas as causas. */
@@ -36,7 +33,6 @@ describe('DecisaoDoItem', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideMensagensDeAcesso(),
         DecisaoDoItem,
         EscritaDoPerfil,
         { provide: LeituraDosPerfis, useValue: leitura },
@@ -47,26 +43,37 @@ describe('DecisaoDoItem', () => {
     decisao = TestBed.inject(DecisaoDoItem);
   });
 
-  it('na recusa abaixo de 500 com o diálogo fechado, mostra todas as causas no aviso, sem notificar', async () => {
+  it('na recusa abaixo de 500 com o diálogo fechado, mostra o título no aviso, sem notificar', async () => {
     api.confirmar.mockReturnValue(recusaCom(422));
 
     await decisao.confirmar('r1', ITEM);
 
     expect(decisao.aviso()).toEqual({
       titulo: 'Não foi possível decidir o item',
-      texto: TODAS_AS_CAUSAS,
+      texto: 'Falha',
     });
     expect(notificacoes.errorFromProblem).not.toHaveBeenCalled();
   });
 
-  it('na falha do servidor, tira a revisão da tela com o texto de antes e notifica', async () => {
+  it('no diálogo, mantém a recusa no campo e mostra o título da API no alerta', async () => {
+    api.revogar.mockReturnValue(recusaCom(422));
+    decisao.abrirRevogacao(ITEM);
+    decisao.motivo.setValue('Motivo da revogação');
+
+    await decisao.revogar('r1');
+
+    expect(decisao.motivo.hasError('backend')).toBe(true);
+    expect(decisao.erroDaRevogacao()).toBe('Falha');
+  });
+
+  it('na falha do servidor, tira a revisão da tela com o título e notifica', async () => {
     api.confirmar.mockReturnValue(recusaCom(503));
 
     await decisao.confirmar('r1', ITEM);
 
     expect(decisao.falha()).toEqual({
       titulo: 'Não foi possível concluir a decisão',
-      texto: 'A operação está bloqueada.',
+      texto: 'Falha',
     });
     expect(notificacoes.errorFromProblem).toHaveBeenCalledTimes(1);
   });

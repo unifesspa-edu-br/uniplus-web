@@ -39,7 +39,7 @@ export class ProtecaoDoCatalogoStore {
     return problem
       ? this.problemI18n.resolve(problem).title
       : this.lista.error()
-        ? 'Erro inesperado ao carregar os itens.'
+        ? this.problemI18n.semResposta().title
         : null;
   });
   /** A fila recusada em definitivo (sem permissão): repetir a leitura não muda a resposta. */

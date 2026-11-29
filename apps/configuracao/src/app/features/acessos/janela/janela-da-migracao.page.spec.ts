@@ -1,9 +1,9 @@
+import { TODAS_APROVADAS, UMA_RECUSADA } from './decisoes-da-janela.testing';
 import {
   SituacaoDaConcessaoNaRevisaoCodigo,
   SituacaoDaRevisaoDasConcessoesCodigo,
   FormaDoEncerramentoCodigo,
 } from '@uniplus/shared-data/autorizacao';
-import { ResultadoDaMigracao } from '@uniplus/shared-data/autorizacao';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { NEVER, of, throwError } from 'rxjs';
@@ -50,20 +50,6 @@ const ENCERRADA = janelaDeMigracao({
   ],
 });
 const CONJUNTO_ENVIADO = janelaDeMigracao({ ...CONJUNTO_DE_CONCESSOES, decisoesEnviadas: true });
-const TODAS_APROVADAS = {
-  decisoes: [
-    { concessaoId: 'c1', decisao: ResultadoDaMigracao.MIGRAR },
-    { concessaoId: 'c2', decisao: ResultadoDaMigracao.MIGRAR },
-  ],
-  confirmacaoDeExclusao: false,
-};
-const UMA_RECUSADA = {
-  decisoes: [
-    { concessaoId: 'c1', decisao: ResultadoDaMigracao.MIGRAR },
-    { concessaoId: 'c2', decisao: ResultadoDaMigracao.RECUSAR },
-  ],
-  confirmacaoDeExclusao: true,
-};
 
 type Revisao = Awaited<ReturnType<typeof abrirJanela>>;
 
@@ -149,7 +135,7 @@ describe('página de revisão das concessões', () => {
       const { host, falhar } = montarJanela();
       await falhar(404, 'uniplus.autorizacao.revisao_das_concessoes.revisao_nao_encontrada');
 
-      expect(host.textContent).toContain('Revisão das concessões não encontrada');
+      expect(host.textContent).toContain('Falha ao consultar a revisão');
       expect(botao(host, 'Tentar novamente')).toBeUndefined();
     });
 
@@ -304,7 +290,11 @@ describe('página de revisão das concessões', () => {
 
     describe('com o envio incompleto na API', () => {
       beforeEach(() => {
-        const erro = recusa('uniplus.autorizacao.revisao_das_concessoes.decisoes_incompletas', 422);
+        const erro = recusa(
+          'uniplus.autorizacao.revisao_das_concessoes.decisoes_incompletas',
+          422,
+          'O envio não decide todas as concessões',
+        );
         api.enviarLote.mockReturnValue(of(erro));
       });
 
@@ -331,7 +321,13 @@ describe('página de revisão das concessões', () => {
 
     it('decisões já enviadas por outra pessoa relê a revisão e mantém a explicação à vista', async () => {
       api.enviarLote.mockReturnValue(
-        of(recusa('uniplus.autorizacao.revisao_das_concessoes.decisoes_ja_enviadas', 409)),
+        of(
+          recusa(
+            'uniplus.autorizacao.revisao_das_concessoes.decisoes_ja_enviadas',
+            409,
+            'As decisões já foram enviadas para esta revisão.',
+          ),
+        ),
       );
       const { host, assentar, responder } = await abrirJanela(CONJUNTO_DE_CONCESSOES);
       presente(botao(host, 'Aprovar todas')).click();
@@ -355,7 +351,7 @@ describe('página de revisão das concessões', () => {
       await assentar();
 
       expect(host.querySelector('#cfg-lote-erro')?.textContent).toContain(
-        'Não foi possível concluir a operação.',
+        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
       expect(presente(botao(host, 'Enviar as decisões')).disabled).toBe(false);
     });

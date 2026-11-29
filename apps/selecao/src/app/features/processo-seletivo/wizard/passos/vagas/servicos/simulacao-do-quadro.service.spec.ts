@@ -42,10 +42,7 @@ function montar(ofertas: readonly DistribuicaoDeVagas[], processoId: string | nu
         useValue: { processoSeletivoId: () => processoId, geracao },
       },
       { provide: VagasDoProcessoApi, useValue: { simularDistribuicaoVagas } },
-      {
-        provide: ProblemI18nService,
-        useValue: { resolve: (problema: { title: string }) => problema },
-      },
+      ProblemI18nService,
     ],
   });
   const servico = TestBed.inject(SimulacaoDoQuadro);
@@ -90,13 +87,32 @@ describe('SimulacaoDoQuadro', () => {
     expect(servico.simulando()).toBe(false);
   });
 
+  it('usa o título da API em falha 500 mesmo com causas', () => {
+    const { servico, estado, resposta } = montar([ofertaUm]);
+    servico.simular();
+
+    resposta.next(
+      errorResult(
+        mockProblemDetails({
+          title: 'Falha na simulação',
+          status: 500,
+          errors: [{ code: 'falha', message: 'Outra mensagem' }],
+        }),
+      ),
+    );
+
+    expect(estado.erroDaSimulacao()).toBe('Falha na simulação');
+  });
+
   it('informa falha genérica quando a requisição dá erro', () => {
     const { servico, estado, resposta } = montar([ofertaUm]);
     servico.simular();
 
     resposta.error(new Error('rede'));
 
-    expect(estado.erroDaSimulacao()).toBe('Não foi possível simular o quadro. Tente novamente.');
+    expect(estado.erroDaSimulacao()).toBe(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
     expect(servico.simulando()).toBe(false);
   });
 

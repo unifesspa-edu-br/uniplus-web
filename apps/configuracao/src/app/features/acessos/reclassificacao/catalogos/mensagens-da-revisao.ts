@@ -1,4 +1,4 @@
-import type { MensagemDaRecusa } from '../mensagens-de-versao';
+import type { MensagemDaRecusa } from './mensagens-de-versao';
 
 /** As recusas da revisão periódica de acessos, pelo código depois de `uniplus.autorizacao.`. */
 export const MENSAGENS_DA_REVISAO: Readonly<Record<string, MensagemDaRecusa>> = {

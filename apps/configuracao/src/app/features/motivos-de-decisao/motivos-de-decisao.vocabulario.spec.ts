@@ -87,7 +87,7 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
     expect(novoMotivo().disabled).toBe(true);
     const campo = seletor().closest('label') as HTMLElement;
     expect(campo.querySelector('[role="alert"]')?.textContent).toContain(
-      'Não foi possível carregar os tipos de decisão.',
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(
       await axe.run(campo, { rules: { region: { enabled: false } } }).then((r) => r.violations),
@@ -105,7 +105,7 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
     http.expectOne(TIPOS).flush([]);
     await propagar();
     expect(novoMotivo().disabled).toBe(true);
-    expect(tela().textContent).toContain('Não foi possível carregar os tipos de decisão.');
+    expect(tela().textContent).toContain('Nenhum tipo de decisão disponível.');
   });
 
   it('não guarda cópia ao sair: voltar à página pede o vocabulário de novo', async () => {
