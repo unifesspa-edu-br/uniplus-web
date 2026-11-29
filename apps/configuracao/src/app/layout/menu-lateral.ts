@@ -69,7 +69,7 @@ export const MENU_LATERAL: readonly GrupoDoMenu[] = [
       {
         label: 'Tipo de fase',
         icon: 'pi-star',
-        routerLink: '/fases-canonicas',
+        routerLink: '/tipos-de-fase',
         exact: true,
       },
       { label: 'Tipo de Banca', icon: 'pi-shield', routerLink: '/tipos-banca', exact: true },

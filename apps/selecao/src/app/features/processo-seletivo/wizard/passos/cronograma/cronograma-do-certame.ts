@@ -1,4 +1,4 @@
-import type { FaseCanonicaDto, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
 
 import type { EtapaPontuada, FaseDoCronograma } from '../../processo-seletivo.models';
 import { descreverFase, type ExigenciasDaFase } from '../../shared/descricao-da-fase';
@@ -18,7 +18,7 @@ import type { TipoDeEtapaDoCatalogo } from './regras-da-etapa';
 
 /** Os catálogos e as edições do exame declaradas pelo processo que a conferência do cronograma consulta. */
 export interface CatalogosDaConferencia {
-  readonly fasePorId: ReadonlyMap<string, FaseCanonicaDto>;
+  readonly fasePorId: ReadonlyMap<string, TipoFaseDto>;
   readonly precedencias: readonly PrecedenciaFaseDto[];
   readonly atoPorCodigo: ReadonlyMap<string, AtoDoCatalogo>;
   /** As edições do ENEM que o processo declara, em texto, como a Fórmula as guarda. */
@@ -68,8 +68,8 @@ function conferirCronograma(cronograma: CronogramaConferido): readonly string[] 
 
 function problemasDePosicaoDasFases(fases: readonly FaseDoCronograma[]): readonly string[] {
   const problemas: string[] = [];
-  if (repetidos(fases.map((fase) => fase.faseCanonicaId)).length > 0) {
-    problemas.push('Cada fase canônica entra uma vez só no cronograma.');
+  if (repetidos(fases.map((fase) => fase.tipoFaseId)).length > 0) {
+    problemas.push('Cada tipo de fase entra uma vez só no cronograma.');
   }
   if (repetidos(fases.map((fase) => fase.ordem)).length > 0) {
     problemas.push('Duas fases não podem ocupar a mesma posição na linha do tempo.');
@@ -159,7 +159,7 @@ function textoDaViolacao(violacao: ViolacaoDePrecedencia): string {
 function problemasDasJanelasDasEtapas(
   fases: readonly FaseDoCronograma[],
   etapas: readonly EtapaPontuada[],
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): readonly string[] {
   const faseDoCodigo = new Map(fases.map((fase) => [fase.codigo, fase]));
 
@@ -184,7 +184,7 @@ function emInstantes(inicio: string | null, fim: string | null): JanelaEmInstant
 function problemasDaJanelaDaEtapa(
   etapa: EtapaPontuada,
   fase: FaseDoCronograma | undefined,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): readonly string[] {
   const janela = emInstantes(etapa.inicio, etapa.fim);
   if (janela.inicio === null && janela.fim === null) return [];
@@ -200,7 +200,7 @@ function problemasDeJanelaForaDaFase(
   nomeDaEtapa: string,
   etapa: JanelaEmInstantes,
   faseDoCronograma: FaseDoCronograma,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): readonly string[] {
   const fase = emInstantes(faseDoCronograma.inicio, faseDoCronograma.fim);
   const nomeDaFase = descreverFase(faseDoCronograma, fasePorId).nome;

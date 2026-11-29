@@ -24,8 +24,8 @@ import { MotivosDaFaseStore } from './motivos-da-fase.store';
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000007aa';
-export const FASE_ID = 'fase-canonica-homologacao';
-export const OUTRA_FASE_ID = 'fase-canonica-avaliacao';
+export const FASE_ID = 'tipo-fase-homologacao';
+export const OUTRA_FASE_ID = 'tipo-fase-avaliacao';
 export const MOTIVO_SEM_RESULTADO = '01960000-0000-7000-0000-0000000000a1';
 export const MOTIVO_FORA_DO_PRAZO = '01960000-0000-7000-0000-0000000000a2';
 export const PERMISSAO_DE_CONFIGURAR = 'selecao:processos:configurar';
@@ -80,7 +80,7 @@ export function escolhidoPeloProcesso(
   return {
     ...CAMPOS_LIDOS_EM_COMUM,
     motivoDeDecisaoId: motivo.id,
-    lugar: { faseCanonicaOrigemId: faseId, etapaId: faseId === null ? 'etapa-1' : null },
+    lugar: { tipoFaseOrigemId: faseId, etapaId: faseId === null ? 'etapa-1' : null },
     codigo: motivo.codigo,
     descricao: motivo.descricao,
   };
@@ -96,7 +96,7 @@ export interface OpcoesDaMontagem {
 
 function processoLido(opcoes: OpcoesDaMontagem): ProcessoSeletivoDto {
   const fases =
-    opcoes.faseGravada === false ? [] : [faseDoServidor({ faseCanonica: { origemId: FASE_ID } })];
+    opcoes.faseGravada === false ? [] : [faseDoServidor({ tipoFase: { origemId: FASE_ID } })];
   return {
     ...dtoComCronograma({ cronogramaFases: fases, etapas: [] }),
     situacao: {

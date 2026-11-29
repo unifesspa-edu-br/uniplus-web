@@ -47,7 +47,7 @@ export const CONGELADOS_DA_INSCRICAO: AtributosCongeladosDaFase = {
 };
 
 export const FASE_INSCRICAO: FaseDoCronograma = {
-  faseCanonicaId: 'fc-inscricao',
+  tipoFaseId: 'fc-inscricao',
   codigo: 'INSCRICAO',
   ordem: 0,
   inicio: null,
@@ -63,7 +63,7 @@ export const FASE_INSCRICAO: FaseDoCronograma = {
 
 export const FASE_HABILITACAO: FaseDoCronograma = {
   ...FASE_INSCRICAO,
-  faseCanonicaId: 'fc-habilitacao',
+  tipoFaseId: 'fc-habilitacao',
   codigo: 'HABILITACAO',
   ordem: 1,
   congelados: { ...CONGELADOS_DA_INSCRICAO, coletaInscricao: false },

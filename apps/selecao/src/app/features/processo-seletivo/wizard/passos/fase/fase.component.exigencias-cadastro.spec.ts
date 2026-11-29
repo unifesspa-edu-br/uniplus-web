@@ -162,7 +162,7 @@ describe('FasePassoComponent', () => {
     it('recorta por fase partindo das fases que o edital tem hoje', () => {
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
 
       exigencias().valerEmTodasAsFases(ID_CPF);

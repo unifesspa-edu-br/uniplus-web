@@ -23,11 +23,21 @@ describe('PrecedenciasFasePage — escritas pela interface', () => {
   });
   afterEach(() => p.http.verify());
 
-  const drawer = (): HTMLDialogElement =>
-    p.elemento('dialog[aria-label="Formulário de aresta de precedência"]');
+  const drawer = (): HTMLDialogElement => p.elemento('ui-drawer dialog');
   const submeter = (): void => {
     p.formulario().dispatchEvent(new Event('submit', { cancelable: true }));
   };
+
+  it('nomeia o diálogo pelo título visível nos modos de criação e edição', async () => {
+    await p.abrirCadastro();
+    expect(drawer().getAttribute('aria-label')).toBe('Nova precedência');
+    expect(drawer().querySelector('h2')?.textContent?.trim()).toBe('Nova precedência');
+    p.edicao.fechar();
+    await p.propagar();
+    await p.abrirEdicao();
+    expect(drawer().getAttribute('aria-label')).toBe('Editar precedência');
+    expect(drawer().querySelector('h2')?.textContent?.trim()).toBe('Editar precedência');
+  });
 
   describe('gravação pendente', () => {
     it('deixa o formulário somente leitura, com foco no botão, sem fechar por Cancelar, X nem Esc', async () => {
@@ -169,7 +179,7 @@ describe('PrecedenciasFasePage — escritas pela interface', () => {
       expect(p.edicao.salvando()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Removendo...');
       expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo a aresta INSCRICAO → HOMOLOGACAO_INSCRICOES.',
+        'Removendo a precedência INSCRICAO → HOMOLOGACAO_INSCRICOES.',
       );
       for (const botao of [p.novo(), p.editar(), p.remover(), p.editar(avaliacaoClassificacao)]) {
         expect(botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true').toBe(

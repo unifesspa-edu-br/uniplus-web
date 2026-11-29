@@ -15,8 +15,8 @@ import { faseComoNoFormulario } from '../cronograma-form';
 import { RecusasDoServidorNasFases } from './recusas-do-servidor-nas-fases.service';
 import { SEM_RECUSAS_DA_PUBLICACAO } from './recusas-da-publicacao-no-cronograma.testing';
 
-const PRIMEIRA = umaFaseDoCronograma({ faseCanonicaId: 'fase-a', codigo: 'A', ordem: 1 });
-const SEGUNDA = umaFaseDoCronograma({ faseCanonicaId: 'fase-b', codigo: 'B', ordem: 2 });
+const PRIMEIRA = umaFaseDoCronograma({ tipoFaseId: 'fase-a', codigo: 'A', ordem: 1 });
+const SEGUNDA = umaFaseDoCronograma({ tipoFaseId: 'fase-b', codigo: 'B', ordem: 2 });
 
 const COM_DUAS_PUBLICACOES = umaFaseDoCronograma({
   ...PRIMEIRA,
@@ -294,7 +294,7 @@ describe('RecusasDoServidorNasFases: a conferir de novo', () => {
     const referencia = {
       tipo: ReferenciaTipoCodigo.DATA_ESPECIFICA,
       data: '2027-01-10',
-      faseCanonicaId: null,
+      tipoFaseId: null,
     };
     const fase = { ...COM_REGRA, referenciaTemporalDosDados: referencia };
     alterar(fase);

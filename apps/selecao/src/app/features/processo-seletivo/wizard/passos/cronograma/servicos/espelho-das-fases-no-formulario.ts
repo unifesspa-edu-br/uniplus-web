@@ -31,8 +31,7 @@ function mesmasFasesNaMesmaOrdem(
   return (
     formulario.length === fases.length &&
     fases.every(
-      (fase, posicao) =>
-        formulario.at(posicao).controls.faseCanonicaId.value === fase.faseCanonicaId,
+      (fase, posicao) => formulario.at(posicao).controls.tipoFaseId.value === fase.tipoFaseId,
     )
   );
 }

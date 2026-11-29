@@ -24,7 +24,7 @@ export const TIPO_ATO_DTO = {
 
 /** Fase com `coletaInscricao: true` — o período de inscrição some da tela e vem da janela dela. */
 export const FASE_DE_COLETA = faseDoServidor({
-  faseCanonica: { origemData: ORIGEM_NO_EDITAL },
+  tipoFase: { origemData: ORIGEM_NO_EDITAL },
 });
 
 export const ATO_DTO = {

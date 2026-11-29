@@ -34,7 +34,7 @@ export type CaraterEscolhido = CaraterEtapaCodigo | '';
  * rascunho, não do controle.
  */
 export interface FaseForm {
-  readonly faseCanonicaId: FormControl<string>;
+  readonly tipoFaseId: FormControl<string>;
   readonly codigo: FormControl<string>;
   readonly ordem: FormControl<number>;
   readonly inicio: FormControl<string>;
@@ -91,7 +91,7 @@ export interface EtapaForm {
   readonly itensDeAvaliacao: FormControl<readonly ItemDeAvaliacaoDaEtapa[]>;
   readonly escalaDeAtendimento: FormControl<readonly NivelDeAtendimentoDaEtapa[]>;
   readonly ordem: FormControl<number>;
-  /** Código canônico da fase a que a etapa pertence; vazio enquanto não declarada. */
+  /** Código do tipo de fase da fase a que a etapa pertence; vazio enquanto não declarada. */
   readonly faseCodigo: FormControl<string>;
   /**
    * Os produtos viajam no formulário sem serem editados campo a campo: a gravação
@@ -135,7 +135,7 @@ export function novoFormularioDoCronograma(): FormGroup<CronogramaForm> {
 
 type ControlesEditadosDaFase = Pick<
   FaseForm,
-  | 'faseCanonicaId'
+  | 'tipoFaseId'
   | 'codigo'
   | 'ordem'
   | 'inicio'
@@ -154,7 +154,7 @@ export function grupoDaFase(fase: FaseDoCronograma): FormGroup<FaseForm> {
 
 function controlesEditadosDaFase(fase: FaseDoCronograma): ControlesEditadosDaFase {
   return {
-    faseCanonicaId: controle(fase.faseCanonicaId),
+    tipoFaseId: controle(fase.tipoFaseId),
     codigo: controle(fase.codigo),
     ordem: controle(fase.ordem),
     inicio: controle(fase.inicio === null ? '' : campoDoInstante(fase.inicio)),
@@ -179,7 +179,7 @@ function controlesCarregadosDaFase(fase: FaseDoCronograma): ControlesCarregadosD
 
 type IdentificacaoDaFase = Pick<
   FaseDoCronograma,
-  'faseCanonicaId' | 'codigo' | 'ordem' | 'unidadeResponsavelId'
+  'tipoFaseId' | 'codigo' | 'ordem' | 'unidadeResponsavelId'
 >;
 
 /** A fase que o operador acabou de acrescentar: só a identificação, o resto ele ainda declara. */

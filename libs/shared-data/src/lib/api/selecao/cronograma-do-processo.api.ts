@@ -55,7 +55,7 @@ export class CronogramaDoProcessoApi {
    * "encerra 20/03 às 23:59:59".
    *
    * Não há campo de `id` na entrada — a reconciliação do servidor é por
-   * `faseCanonicaId`, que é a identidade estável de uma fase no cronograma.
+   * `tipoFaseId`, que é a identidade estável de uma fase no cronograma.
    *
    * Responde 204 sem corpo.
    */

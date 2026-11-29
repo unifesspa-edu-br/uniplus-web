@@ -12,7 +12,7 @@ import {
 } from './cronograma-do-certame';
 import { type ExigenciaDeclarada } from './conferencia-das-exigencias-declaradas';
 import { type TipoDeEtapaDoCatalogo } from './regras-da-etapa';
-import { type FaseCanonicaDto, type PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
+import { type TipoFaseDto, type PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
 import { type AtoDoCatalogo } from '../fase/configuracao-da-fase';
 import { umaFaseDoCronograma } from '../../shared/fase-do-cronograma.testing';
 
@@ -64,7 +64,7 @@ export const ORIGEM_NA_EXECUCAO = {
   rotulo: 'Origem na execução',
 };
 
-const FASE_CANONICA_PADRAO = {
+const TIPO_FASE_PADRAO = {
   id: 'fase-1',
   codigo: 'INSCRICAO',
   nome: 'Inscrição',
@@ -79,8 +79,8 @@ const FASE_CANONICA_PADRAO = {
   criadoEm: '2026-08-30T12:00:00Z',
 };
 
-export function faseCanonica(parcial: Partial<FaseCanonicaDto>): FaseCanonicaDto {
-  return { ...FASE_CANONICA_PADRAO, ...parcial } as FaseCanonicaDto;
+export function tipoFase(parcial: Partial<TipoFaseDto>): TipoFaseDto {
+  return { ...TIPO_FASE_PADRAO, ...parcial } as TipoFaseDto;
 }
 
 export function fase(parcial: Partial<FaseDoCronograma>): FaseDoCronograma {
@@ -154,14 +154,14 @@ export const tipoDoEnem = (): TipoDeEtapaDoCatalogo => ({
   avaliacao: { admitePontuacao: true, admiteEliminacao: true, notaDeOrigemNoEnem: true },
 });
 
-export const AVALIACAO = faseCanonica({
+export const AVALIACAO = tipoFase({
   id: 'id-avaliacao',
   codigo: 'AVALIACAO',
   nome: 'Avaliação',
   agrupaEtapas: true,
   origemData: ORIGEM_NO_EDITAL,
 });
-export const RESULTADO = faseCanonica({
+export const RESULTADO = tipoFase({
   id: 'id-resultado',
   codigo: 'RESULTADO_PRELIMINAR',
   nome: 'Resultado preliminar',
@@ -179,7 +179,7 @@ export const etapaValida = etapa({
   peso: '1',
 });
 export const faseDeAvaliacao = fase({
-  faseCanonicaId: AVALIACAO.id,
+  tipoFaseId: AVALIACAO.id,
   codigo: 'AVALIACAO',
   inicio: '2026-03-01T08:00:00-03:00',
   fim: '2026-03-02T18:00:00-03:00',

@@ -44,7 +44,7 @@ function conferirFases(
   if (enviadas.length !== lidas.length) return null;
   const resultado: Cronograma['fases'] = [];
   for (const fase of enviadas) {
-    const lida = lidas.find((item) => item.faseCanonicaId === fase.faseCanonicaId);
+    const lida = lidas.find((item) => item.tipoFaseId === fase.tipoFaseId);
     if (!lida) return null;
     const bancas = comOsIdentificadoresLidos(fase.bancasRequeridas, lida.bancasRequeridas);
     if (!bancas.confere) return null;

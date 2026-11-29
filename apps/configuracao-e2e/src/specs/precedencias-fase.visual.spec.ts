@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Route, type TestInfo } from '@playwright/test';
-import { mockCatalogoDeFases } from '../support/api-de-fases-canonicas';
+import { mockCatalogoDeFases } from '../support/api-de-tipos-de-fase';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 type VisualTheme = 'light' | 'dark' | 'contrast';
@@ -9,7 +9,7 @@ const CORS_HEADERS = {
   'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'access-control-allow-headers': 'authorization, content-type, accept, idempotency-key',
 };
-const ARESTA = {
+const PRECEDENCIA = {
   id: '01960000-0000-7000-0000-0000000000a1',
   antecessoraCodigo: 'INSCRICAO',
   sucessoraCodigo: 'HOMOLOGACAO_INSCRICOES',
@@ -53,11 +53,11 @@ test.describe('Precedência de fase — geometria da página e do formulário', 
         status: 200,
         contentType: 'application/json',
         headers: CORS_HEADERS,
-        body: JSON.stringify([ARESTA]),
+        body: JSON.stringify([PRECEDENCIA]),
       }),
     );
     await mockCatalogoDeFases(page);
-    await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (route: Route) =>
+    await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (route: Route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -87,10 +87,10 @@ test.describe('Precedência de fase — geometria da página e do formulário', 
     await page.goto('/precedencias-fase');
     await page
       .getByRole('button', {
-        name: `Editar precedência entre ${ARESTA.antecessoraCodigo} e ${ARESTA.sucessoraCodigo}`,
+        name: `Editar precedência entre ${PRECEDENCIA.antecessoraCodigo} e ${PRECEDENCIA.sucessoraCodigo}`,
       })
       .click();
-    const drawer = page.getByRole('dialog', { name: 'Formulário de aresta de precedência' });
+    const drawer = page.getByRole('dialog', { name: /^(Nova|Editar) precedência$/ });
     await expect(drawer).toBeVisible();
     await drawer.evaluate((el) =>
       Promise.all(el.getAnimations({ subtree: true }).map((animacao) => animacao.finished)),

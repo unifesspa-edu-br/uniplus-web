@@ -24,7 +24,7 @@ import type { AndamentoDaEscrita } from '../../shared/escrita';
   templateUrl: './precedencias-fase-lista.component.html',
 })
 export class PrecedenciasFaseListaComponent {
-  readonly arestas = input.required<readonly PrecedenciaFaseDto[]>();
+  readonly precedencias = input.required<readonly PrecedenciaFaseDto[]>();
   /** O nome de cada fase pelo código; vazio quando o catálogo de fases não está disponível. */
   readonly nomesDasFases = input.required<ReadonlyMap<string, string>>();
   readonly carregando = input.required<boolean>();
@@ -47,7 +47,7 @@ export class PrecedenciasFaseListaComponent {
   private readonly foco = devolverFocoDaLista({
     gravando: this.gravando,
     carregando: this.carregando,
-    atributoDaLinha: 'data-aresta-id',
+    atributoDaLinha: 'data-precedencia-id',
     idDoTitulo: 'cfg-precedencias-fase-list-title',
     idDoCadastro: 'cfg-precedencias-fase-nova',
   });
@@ -58,15 +58,15 @@ export class PrecedenciasFaseListaComponent {
     this.cadastrar.emit();
   }
 
-  protected acionarEditar(aresta: PrecedenciaFaseDto): void {
-    this.foco.registrar({ acao: 'editar', id: aresta.id });
-    this.editar.emit(aresta);
+  protected acionarEditar(precedencia: PrecedenciaFaseDto): void {
+    this.foco.registrar({ acao: 'editar', id: precedencia.id });
+    this.editar.emit(precedencia);
   }
 
   /** O nome começa por "Remover ": é o prefixo que a devolução de foco procura na linha. */
-  protected acionarRemover(aresta: PrecedenciaFaseDto): void {
-    this.foco.registrar({ acao: 'remover', id: aresta.id });
-    this.remover.emit(aresta);
+  protected acionarRemover(precedencia: PrecedenciaFaseDto): void {
+    this.foco.registrar({ acao: 'remover', id: precedencia.id });
+    this.remover.emit(precedencia);
   }
 
   protected nomeDaFase(codigo: string): string {

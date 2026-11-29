@@ -72,7 +72,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
     ['sucessora', `${CODIGO}.sucessora_fora_do_conjunto_canonico`, 'sucessoraCodigo'],
     ['antecessora', `${CODIGO}.antecessora_fora_do_conjunto_canonico`, 'antecessoraCodigo'],
   ] as const)(
-    'fase %s fora do conjunto canônico marca o campo dela e o foca',
+    'fase %s fora do conjunto oficial marca o campo dela e o foca',
     async (_lado, code, nome) => {
       await p.abrirCadastro();
       (await p.enviar()).flush(...recusaDeCampo(nome, 'Fase fora do conjunto', code));
@@ -87,7 +87,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
   );
 
   it.each([
-    ['aresta duplicada', DUPLICADA],
+    ['precedência duplicada', DUPLICADA],
     [
       'autorreferência recusada pelo servidor',
       { code: `${CODIGO}.self_loop`, title: 'Uma fase não pode preceder a si mesma' },
@@ -209,7 +209,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
     expect(chaveDe(await p.enviar())).not.toBe(chave);
   });
 
-  it('aresta removida por outra pessoa vai ao alerta, recarrega a lista e não avisa por toast', async () => {
+  it('precedência removida por outra pessoa vai ao alerta, recarrega a lista e não avisa por toast', async () => {
     await p.abrirEdicao(inscricaoHomologacao);
     (await p.enviar(`${ESCRITA}/${inscricaoHomologacao.id}`)).flush(
       ...problema(404, NAO_ENCONTRADA),
@@ -220,7 +220,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
     expect(p.edicao.aberto()).toBe(true);
     expect(p.erros).not.toHaveBeenCalled();
     await p.recarregarCom([]);
-    expect(p.fixture.nativeElement.textContent).toContain('Nenhuma aresta de precedência');
+    expect(p.fixture.nativeElement.textContent).toContain('Nenhuma precedência');
   });
 
   it('cancelar depois que a recarga tirou a linha leva o foco ao título da lista', async () => {
@@ -340,7 +340,7 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
     expect(chaveDe(await p.enviar())).toBe(chave);
   });
 
-  it('a aresta ausente com causas mostra as causas, recarrega a lista e devolve o foco ao título', async () => {
+  it('a precedência ausente com causas mostra as causas, recarrega a lista e devolve o foco ao título', async () => {
     await p.abrirEdicao(inscricaoHomologacao);
     const ausenteComCausas = recusaComCausas('sucessoraCodigo', NAO_ENCONTRADA.code);
     const url = `${ESCRITA}/${inscricaoHomologacao.id}`;

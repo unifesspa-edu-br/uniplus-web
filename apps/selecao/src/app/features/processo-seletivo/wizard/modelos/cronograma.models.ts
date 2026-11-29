@@ -9,7 +9,7 @@ import type { RegraDeHomologacao } from './homologacao.models';
 export type { BancaRequeridaDaFase } from './banca.models';
 
 /**
- * Uma fase do cronograma. É referenciada pelo id da fase canônica: código, dono, origem da data e
+ * Uma fase do cronograma. É referenciada pelo id do tipo de fase: código, dono, origem da data e
  * os sinalizadores que decidem o que ela exige são projeção do catálogo, congelados pelo servidor
  * na gravação. O `codigo` acompanha o id porque pendências e precedências falam em `INSCRICAO`,
  * não em uuid.
@@ -18,7 +18,7 @@ export type { BancaRequeridaDaFase } from './banca.models';
  * do seguinte.
  */
 export interface FaseDoCronograma {
-  readonly faseCanonicaId: string;
+  readonly tipoFaseId: string;
   readonly codigo: string;
   readonly ordem: number;
   /** `null` só é válido em fase cuja data é definida na execução. */
@@ -171,7 +171,7 @@ export interface EtapaPontuada {
   readonly escalaDeAtendimento?: readonly NivelDeAtendimentoDaEtapa[];
   readonly ordem: number;
   /**
-   * Código canônico da fase a que a etapa pertence, o que permite a qualquer fase subdividir-se
+   * Código do tipo de fase da fase a que a etapa pertence, o que permite a qualquer fase subdividir-se
    * (a habilitação com oito etapas, por exemplo). Vazio enquanto a etapa não declara fase.
    */
   readonly faseCodigo: string;

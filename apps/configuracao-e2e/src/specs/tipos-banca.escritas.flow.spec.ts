@@ -49,7 +49,7 @@ async function mockApi(page: Page, respostas: readonly Resposta[], recarga: Reca
   const retida = new Promise<void>((resolve) => (liberar = resolve));
   const envios: string[] = [];
   let gravou = false;
-  await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (route) =>
+  await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, headers: CORS_HEADERS, json: [] }),
   );
   await mockarVocabularioDeTiposDeDecisao(page);

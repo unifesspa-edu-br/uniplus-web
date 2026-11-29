@@ -1,4 +1,4 @@
-import { FASES_CANONICAS, UNIDADE_RESPONSAVEL_DA_FASE } from './processo-publicado-completo';
+import { TIPOS_DE_FASE, UNIDADE_RESPONSAVEL_DA_FASE } from './processo-publicado-completo';
 
 export const UNIDADE_CEPS = {
   id: UNIDADE_RESPONSAVEL_DA_FASE.origemId,
@@ -90,7 +90,7 @@ export const FATOS_DO_CANDIDATO = [
 ].map(fatoDoCandidato);
 
 export const FASES_DO_CATALOGO = [
-  ...FASES_CANONICAS,
+  ...TIPOS_DE_FASE,
   ...[
     [
       'HABILITACAO',
@@ -99,7 +99,7 @@ export const FASES_DO_CATALOGO = [
     ],
     ['MATRICULA', 'Matrícula', null],
   ].map(([codigo, nome, unidadeSugerida], i) => ({
-    ...FASES_CANONICAS[0],
+    ...TIPOS_DE_FASE[0],
     id: `01a0d640-0000-7000-8000-0000000000e${i + 1}`,
     codigo,
     nome,

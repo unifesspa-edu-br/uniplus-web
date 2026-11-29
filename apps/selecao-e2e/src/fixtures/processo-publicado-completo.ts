@@ -50,8 +50,8 @@ export const ID_DO_PROCESSO_COMPLETO = PROCESSO_PUBLICADO_DA_MEDICINA.id;
 
 const FASE_ID = '01a0d640-0000-7000-8000-0000000000a1';
 const FASE_RECURSO_ID = '01a0d640-0000-7000-8000-0000000000a6';
-const FASE_RECURSO_CANONICA_ID = '01a0d640-0000-7000-8000-0000000000a7';
-const FASE_CANONICA_ID = '01a0d640-0000-7000-8000-0000000000a2';
+const TIPO_FASE_RECURSO_ID = '01a0d640-0000-7000-8000-0000000000a7';
+const TIPO_FASE_ID = '01a0d640-0000-7000-8000-0000000000a2';
 const CODIGO_DA_FASE = 'COLETA_INSCRICAO';
 const TIPO_ETAPA_ID = '01a0d640-0000-7000-8000-0000000000b1';
 const CATEGORIA_ID = '01a0d640-0000-7000-8000-0000000000c2';
@@ -182,8 +182,8 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
     faseDoServidor({
       id: FASE_ID,
       codigo: CODIGO_DA_FASE,
-      faseCanonica: {
-        origemId: FASE_CANONICA_ID,
+      tipoFase: {
+        origemId: TIPO_FASE_ID,
         agrupaEtapas: true,
         coletaInscricao: true,
       },
@@ -221,7 +221,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
       ...faseDoServidor({
         id: FASE_RECURSO_ID,
         codigo: 'RECURSO_HOMOLOGACAO',
-        faseCanonica: { origemId: FASE_RECURSO_CANONICA_ID, coletaInscricao: false },
+        tipoFase: { origemId: TIPO_FASE_RECURSO_ID, coletaInscricao: false },
         cronograma: {
           ordem: 2,
           inicio: '2027-02-01T00:00:00Z',
@@ -346,9 +346,9 @@ export const DOCUMENTO_DO_EDITAL = {
 } as const;
 
 /** A fase do catálogo institucional que o cronograma do processo referencia. */
-export const FASES_CANONICAS = [
+export const TIPOS_DE_FASE = [
   {
-    id: FASE_CANONICA_ID,
+    id: TIPO_FASE_ID,
     codigo: CODIGO_DA_FASE,
     nome: 'Inscrição',
     descricao: null,
@@ -362,7 +362,7 @@ export const FASES_CANONICAS = [
     criadoEm: '2026-08-30T12:00:00Z',
   },
   {
-    id: FASE_RECURSO_CANONICA_ID,
+    id: TIPO_FASE_RECURSO_ID,
     codigo: 'RECURSO_HOMOLOGACAO',
     nome: 'Recurso da homologação',
     descricao: null,

@@ -156,7 +156,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
   const FASE_DE_INSCRICAO = faseDoServidor({
     id: 'F-INSCRICAO',
     codigo: 'INSCRICAO',
-    faseCanonica: { coletaInscricao: true },
+    tipoFase: { coletaInscricao: true },
   });
   const ROTA_INSCRICAO = `${BASE}/api/selecao/admin/processos-seletivos/${PROCESSO_ID}/formularios/INSCRICAO`;
 

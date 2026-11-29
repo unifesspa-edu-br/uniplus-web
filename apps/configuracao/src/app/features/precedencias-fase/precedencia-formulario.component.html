@@ -3,7 +3,7 @@
   [(visible)]="aberto"
   [closable]="!salvando()"
   [heading]="titulo()"
-  ariaLabel="Formulário de aresta de precedência"
+  [ariaLabel]="titulo()"
   position="right"
 >
   <span class="sr-only" role="status">{{ anuncio() }}</span>
@@ -81,7 +81,7 @@
                 aria-describedby="cfg-precedencia-antecessora-hint"
               />
               <span id="cfg-precedencia-antecessora-hint" class="field__hint">
-                O par de fases é a chave da aresta e não muda.
+                As duas fases identificam a precedência e não podem ser alteradas.
               </span>
             </label>
             <label class="field">
@@ -96,7 +96,7 @@
                 aria-describedby="cfg-precedencia-sucessora-hint"
               />
               <span id="cfg-precedencia-sucessora-hint" class="field__hint">
-                O par de fases é a chave da aresta e não muda.
+                As duas fases identificam a precedência e não podem ser alteradas.
               </span>
             </label>
           }
@@ -144,7 +144,9 @@
       @if (salvando()) {
         <ui-spinner spinnerSize="sm" />
       }
-      {{ salvando() ? 'Salvando...' : modo() === 'criar' ? 'Criar aresta' : 'Salvar aresta' }}
+      {{
+        salvando() ? 'Salvando...' : modo() === 'criar' ? 'Criar precedência' : 'Salvar precedência'
+      }}
     </button>
   </div>
 </ui-drawer>

@@ -311,7 +311,7 @@ function recursosDaCarga(cenario: CenarioDaCarga): readonly RecursoDaCarga[] {
     { recurso: 'fatos', url: `${API}/fatos-candidato`, dados: fatos },
     { recurso: 'tipos-processo', url: `${API}/tipos-processo`, dados: [] },
     { recurso: 'termos', url: `${API}/termos-consentimento`, dados: [] },
-    { recurso: 'fases', url: `${API}/fases-canonicas`, dados: cenario.fases ?? FASES },
+    { recurso: 'fases', url: `${API}/tipos-de-fase`, dados: cenario.fases ?? FASES },
     { recurso: 'tipos-documento', url: `${API}/tipos-documento`, dados: TIPOS_DE_DOCUMENTO },
     RECURSO_DAS_CONSEQUENCIAS,
     RECURSO_DOS_TIPOS_DE_CAMPO,

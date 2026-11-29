@@ -27,7 +27,7 @@ export const ROTA_ATOS = `${ROTA_PROCESSO}/atos`;
 export const ROTA_TIPOS = `${BASE}/api/publicacoes/tipos-ato`;
 export const ROTA_PREVISTOS = `${ROTA_PROCESSO}/produtos-previstos`;
 export const ROTA_CAMPOS = `${BASE}/api/selecao/campos-divulgacao`;
-export const ROTA_FASES = `${BASE}/api/configuracao/fases-canonicas`;
+export const ROTA_FASES = `${BASE}/api/configuracao/tipos-de-fase`;
 export const ERRO_503 = { status: 503, statusText: 'Service Unavailable' };
 
 const TIPO_PADRAO: Omit<TipoAtoPublicadoDto, 'id' | 'codigo' | 'nome'> = {

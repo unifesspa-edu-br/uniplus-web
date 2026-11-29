@@ -64,7 +64,7 @@ export const PERMISSOES_DAS_TELAS = {
   cursos: [configuracao.cursosManter],
   'ofertas-curso': [configuracao.ofertasCursoManter],
   modalidades: [configuracao.modalidadesManter],
-  'fases-canonicas': [configuracao.fasesCanonicasManter],
+  'tipos-de-fase': [configuracao.tiposDeFaseManter],
   'precedencias-fase': [configuracao.precedenciasFaseManter],
   'tipos-banca': [configuracao.tiposBancaManter],
   'motivos-de-decisao': [selecao.motivosDeDecisaoManter],

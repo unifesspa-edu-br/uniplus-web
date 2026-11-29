@@ -2,7 +2,7 @@ import { OPERADOR_ALGUM_DE } from './valor-do-enum';
 import { faseDoServidor } from './cronograma-do-servidor';
 import { regraDaExigencia } from './regra-de-comprovacao-do-servidor';
 import {
-  FASES_CANONICAS,
+  TIPOS_DE_FASE,
   NOME_DOCUMENTO,
   TIPOS_DOCUMENTO,
   TIPOS_PROCESSO,
@@ -45,8 +45,8 @@ export const DETALHE_PUBLICADO = {
   cronogramaFases: [
     faseDoServidor({
       id: FASE_PUBLICADA_ID,
-      codigo: FASES_CANONICAS[0].codigo,
-      faseCanonica: { origemId: FASES_CANONICAS[0].id },
+      codigo: TIPOS_DE_FASE[0].codigo,
+      tipoFase: { origemId: TIPOS_DE_FASE[0].id },
     }),
   ],
   documentosExigidos: [],
@@ -104,8 +104,8 @@ export const DETALHE_DUAS_FASES = {
     ...DETALHE_PUBLICADO.cronogramaFases,
     faseDoServidor({
       id: FASE_PUBLICADA_2_ID,
-      codigo: FASES_CANONICAS[1].codigo,
-      faseCanonica: { origemId: FASES_CANONICAS[1].id, coletaInscricao: false },
+      codigo: TIPOS_DE_FASE[1].codigo,
+      tipoFase: { origemId: TIPOS_DE_FASE[1].id, coletaInscricao: false },
       cronograma: { ordem: 2 },
     }),
   ],

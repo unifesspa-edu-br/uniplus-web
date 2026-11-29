@@ -50,7 +50,7 @@ async function mockCadastros(page: Page): Promise<void> {
     ),
   );
   await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (r) => json(r, []));
-  await page.route(/\/api\/configuracao\/fases-canonicas(\?.*)?$/, (r) => json(r, []));
+  await page.route(/\/api\/configuracao\/tipos-de-fase(\?.*)?$/, (r) => json(r, []));
   await mockHistoricosDosCadastros(page);
 }
 

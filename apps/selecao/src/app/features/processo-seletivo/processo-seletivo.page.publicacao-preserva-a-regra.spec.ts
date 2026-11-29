@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { apiOk } from '@uniplus/shared-core/http';
-import { FasesCanonicasApi } from '@uniplus/shared-data/configuracao';
+import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { CronogramaDoProcessoApi, type FaseCronogramaInput } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
-import { FASES_CANONICAS, ID_RESULTADO } from './wizard/passos/cronograma/cronograma.testing';
+import { TIPOS_DE_FASE, ID_RESULTADO } from './wizard/passos/cronograma/cronograma.testing';
 import { GravacaoDasExigenciasDocumentais } from './wizard/shared/exigencias/gravacao-das-exigencias-documentais.service';
 import { ReleituraDosIdentificadores } from './wizard/passos/cronograma/servicos/releitura-dos-identificadores.service';
 import { umaFaseDoCronograma } from './wizard/shared/fase-do-cronograma.testing';
@@ -23,7 +23,7 @@ import {
   REGRA_DE_HOMOLOGACAO_ENVIADA,
 } from './wizard/shared/homologacao/regra-de-homologacao.testing';
 
-const FASE_NO_CATALOGO = FASES_CANONICAS.find((fase) => fase.id === ID_RESULTADO);
+const FASE_NO_CATALOGO = TIPOS_DE_FASE.find((fase) => fase.id === ID_RESULTADO);
 const PASSO_DO_CRONOGRAMA = 4;
 const SEM_CONTEUDO = apiOk(null, 204, new HttpHeaders());
 
@@ -35,7 +35,7 @@ async function abrirNoCronogramaComARegra() {
       ...PAGE_PROVIDERS,
       provideRouter([{ path: '**', children: [] }]),
       {
-        provide: FasesCanonicasApi,
+        provide: TiposDeFaseApi,
         useValue: { listar: () => of(apiOk([FASE_NO_CATALOGO], 200, new HttpHeaders())) },
       },
       {
@@ -51,7 +51,7 @@ async function abrirNoCronogramaComARegra() {
   store.patchObjectSection('cronograma', {
     fases: [
       umaFaseDoCronograma({
-        faseCanonicaId: ID_RESULTADO,
+        tipoFaseId: ID_RESULTADO,
         codigo: 'HOMOLOGACAO_INSCRICOES',
         ordem: 1,
         regraDeHomologacao: regraDoDto(REGRA_DE_HOMOLOGACAO_DO_SERVIDOR),

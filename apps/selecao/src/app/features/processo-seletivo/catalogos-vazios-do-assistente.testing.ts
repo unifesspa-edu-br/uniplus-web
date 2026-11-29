@@ -17,7 +17,7 @@ import {
   ModelosFormularioApi,
   TermosConsentimentoApi,
   TipoDeficienciaApi,
-  FasesCanonicasApi,
+  TiposDeFaseApi,
   PrecedenciasFaseApi,
   TiposBancaApi,
   TiposDocumentoApi,
@@ -93,7 +93,7 @@ export const PROVEDORES_DE_CATALOGO_VAZIO: readonly Provider[] = [
   },
   // O passo do cronograma carrega os sete catálogos ao montar; estas suítes não
   // exercitam a linha do tempo.
-  { provide: FasesCanonicasApi, useValue: catalogoVazioStub },
+  { provide: TiposDeFaseApi, useValue: catalogoVazioStub },
   { provide: PrecedenciasFaseApi, useValue: catalogoVazioStub },
   { provide: TiposBancaApi, useValue: catalogoVazioStub },
   { provide: CategoriasDocumentoApi, useValue: catalogoVazioStub },

@@ -18,7 +18,7 @@ import {
   ID_DO_INICIO_DA_EDICAO,
   ID_DO_PONTO_DE_RESOLUCAO_DA_DEFINICAO,
 } from './ids-do-fato';
-import { lerCatalogoDeFatos, lerFasesCanonicas } from './leituras-do-fato';
+import { lerCatalogoDeFatos, lerTiposDeFase } from './leituras-do-fato';
 import {
   fatoDeMembroDoBinding,
   fatosCitaveisPelaRegra,
@@ -118,7 +118,7 @@ export class FatoEmEdicaoStore {
   });
 
   /** As fases do ponto de resolução: só pedidas quando o formulário da definição está na tela. */
-  readonly fases = lerFasesCanonicas(
+  readonly fases = lerTiposDeFase(
     () => this.definicaoEditavel(),
     () => document.getElementById(ID_DO_PONTO_DE_RESOLUCAO_DA_DEFINICAO),
   );

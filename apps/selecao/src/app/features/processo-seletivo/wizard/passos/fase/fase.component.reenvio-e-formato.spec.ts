@@ -213,7 +213,7 @@ describe('FasePassoComponent', () => {
     it('semeia o modelo na fase ABERTA, não na primeira do cronograma', () => {
       comCronograma(
         fase({ ordem: 1 }),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
       abrirFase(ID_HOMOLOGACAO);
 
@@ -244,7 +244,7 @@ describe('FasePassoComponent', () => {
 
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
       expect(exigenciasDaFase(store.draft().documentos, 'HOMOLOGACAO_INSCRICOES')).toEqual([]);
 
@@ -260,7 +260,7 @@ describe('FasePassoComponent', () => {
     it('ligar o alcance de todas as fases preserva o formulário que cada fase declara', () => {
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
       store.patchSection(
         'documentos',
@@ -297,7 +297,7 @@ describe('FasePassoComponent', () => {
 
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
       abrirFase(ID_HOMOLOGACAO);
       detectar();
@@ -310,7 +310,7 @@ describe('FasePassoComponent', () => {
     it('mostra na fase herdada o que o modelo declara, não um formulário em branco', () => {
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
       documentos().escolherDocumento(ID_CPF);
       documentos().acrescentarDocumento();

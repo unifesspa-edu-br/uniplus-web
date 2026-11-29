@@ -103,7 +103,7 @@ describe('campoDaRecusaDaFase', () => {
     expect(campoDe('fases[0].regraRecurso')).toBe('recurso');
   });
 
-  it.each(['fases[0]', 'fases[0].ordem', 'fases[0].faseCanonicaId', 'fases[0].tiposDeDecisao[0]'])(
+  it.each(['fases[0]', 'fases[0].ordem', 'fases[0].tipoFaseId', 'fases[0].tiposDeDecisao[0]'])(
     'deixa no topo da fase o caminho %s, que a fase conhece sem controle de recusa',
     (field) => {
       expect(campoDe(field)).toBe(NO_TOPO_DA_FASE);

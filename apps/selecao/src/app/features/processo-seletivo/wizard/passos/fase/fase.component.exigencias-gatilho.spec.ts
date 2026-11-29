@@ -35,7 +35,7 @@ describe('FasePassoComponent', () => {
     it('exige o documento na fase aberta, e só nela', () => {
       comCronograma(
         fase({}),
-        fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+        fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
       );
 
       exigencias().alternarExigencia(ID_CPF, true);
@@ -81,7 +81,7 @@ describe('FasePassoComponent', () => {
         TestBed.inject(CatalogoDeFatos).fatos.set([LAUDO]);
         comCronograma(
           fase({}),
-          fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+          fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
         );
         store.patchObjectSection('formulario', {
           formularios: [

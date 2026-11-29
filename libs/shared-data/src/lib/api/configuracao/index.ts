@@ -55,7 +55,7 @@ export {
   REGIME_DE_FUNCIONAMENTO_EXTENSIVO,
   REGIME_DE_FUNCIONAMENTO_INTENSIVO,
   REGIMES_DE_FUNCIONAMENTO,
-  ordenarTurnosCanonicamente,
+  ordenarTurnosNaOrdemPadrao,
   turnosExigidosPorRegime,
   type AtualizarOfertaCursoCommand,
   type CriarOfertaCursoCommand,
@@ -68,15 +68,15 @@ export {
   type UnidadeOfertanteDto,
 } from './ofertas-curso.api';
 export {
-  FasesCanonicasApi,
+  TiposDeFaseApi,
   ORIGENS_DATA_FASE,
   ROTULO_ORIGEM_DATA_FASE,
-  type AtualizarFaseCanonicaCommand,
-  type FaseCanonicaDto,
-  type FaseCanonicaVocabularioDto,
-  type FasesCanonicasQuery,
+  type AtualizarTipoFaseCommand,
+  type TipoFaseDto,
+  type TipoFaseVocabularioDto,
+  type TiposDeFaseQuery,
   type OrigemDataFase,
-} from './fases-canonicas.api';
+} from './tipos-de-fase.api';
 export {
   PrecedenciasFaseApi,
   type AtualizarPrecedenciaFaseCommand,

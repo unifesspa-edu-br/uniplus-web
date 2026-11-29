@@ -15,7 +15,7 @@ const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
 const FASES = [
   {
     ordem: 1,
-    faseCanonicaId: ID_AVALIACAO,
+    tipoFaseId: ID_AVALIACAO,
     inicio: '2026-03-01T08:00:00-03:00',
     fim: '2026-03-10T18:00:00-03:00',
     noMesmoMomentoDaAnterior: false,

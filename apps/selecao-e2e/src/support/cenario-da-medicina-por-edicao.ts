@@ -27,10 +27,10 @@ const DADOS_DO_MOTIVO = {
 const MOTIVO_NO_CADASTRO = { id: ID_DO_MOTIVO, ...DADOS_DO_MOTIVO, ativo: true };
 
 /** O motivo que a fase escolheu, como a leitura dos motivos do processo o devolve. */
-function motivoEscolhidoPelaFase(faseCanonicaOrigemId: string) {
+function motivoEscolhidoPelaFase(tipoFaseOrigemId: string) {
   return {
     motivoDeDecisaoId: ID_DO_MOTIVO,
-    lugar: { faseCanonicaOrigemId, etapaId: null },
+    lugar: { tipoFaseOrigemId, etapaId: null },
     ...DADOS_DO_MOTIVO,
     vigencia: { versaoDoEditalDeEntrada: 1, versaoDoEditalDeSaida: null },
     justificativaDaInclusao: null,
@@ -72,6 +72,6 @@ export function novoServidorDaMedicina(
   };
   servidor.edicoesDoEnem = EDICOES_DA_MEDICINA;
   servidor.motivos.cadastro = [MOTIVO_NO_CADASTRO];
-  servidor.motivos.escolhidos = [motivoEscolhidoPelaFase(fase.faseCanonica.origemId)];
+  servidor.motivos.escolhidos = [motivoEscolhidoPelaFase(fase.tipoFase.origemId)];
   return servidor;
 }

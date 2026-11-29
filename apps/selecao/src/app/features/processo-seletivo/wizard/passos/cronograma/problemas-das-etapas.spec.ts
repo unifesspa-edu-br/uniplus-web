@@ -13,7 +13,7 @@ import { etapaComOQueDeclara } from './regras-da-etapa';
 import {
   tipoDoEnem,
   problemasDe,
-  faseCanonica,
+  tipoFase,
   fase,
   etapa,
   PRELIMINAR,
@@ -37,7 +37,7 @@ describe('problemas das etapas', () => {
 
   it('etapa que não diz a que fase pertence é recusada', () => {
     const semAvaliacao = fase({
-      faseCanonicaId: RESULTADO.id,
+      tipoFaseId: RESULTADO.id,
       codigo: 'RESULTADO_PRELIMINAR',
       produtos: [PRELIMINAR],
     });
@@ -105,7 +105,7 @@ describe('problemas das etapas', () => {
 
   it('mesma posição em duas fases é recusada', () => {
     const outra = fase({
-      faseCanonicaId: RESULTADO.id,
+      tipoFaseId: RESULTADO.id,
       codigo: 'RESULTADO_PRELIMINAR',
       ordem: 1,
       produtos: [PRELIMINAR],
@@ -345,7 +345,7 @@ describe('problemas das etapas', () => {
 });
 
 describe('etapa de nota do ENEM', () => {
-  const faseDaEtapaDoEnem = fase({ faseCanonicaId: 'fase-1', codigo: 'AVALIACAO' });
+  const faseDaEtapaDoEnem = fase({ tipoFaseId: 'fase-1', codigo: 'AVALIACAO' });
 
   function problemasDaEnem(parcial: Partial<EtapaPontuada>): readonly string[] {
     return problemasDoCronograma({
@@ -353,7 +353,7 @@ describe('etapa de nota do ENEM', () => {
       etapas: [etapa({ nome: 'Nota do ENEM', ...parcial })],
       exigencias: [],
       catalogos: catalogosDeTeste({
-        fasePorId: new Map([['fase-1', faseCanonica({ id: 'fase-1', codigo: 'AVALIACAO' })]]),
+        fasePorId: new Map([['fase-1', tipoFase({ id: 'fase-1', codigo: 'AVALIACAO' })]]),
         tipoDaEtapa: tipoDoEnem,
       }),
     }).filter((problema) => problema.includes('nota do ENEM'));

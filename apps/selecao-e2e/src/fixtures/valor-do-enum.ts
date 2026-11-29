@@ -9,7 +9,7 @@ export function situacaoDoProcesso(status: string) {
 }
 
 export const ORIGEM_NO_EDITAL = valorDoEnum(
-  'NO_EDITAL' as FaseCronogramaDto['faseCanonica']['origemData']['codigo'],
+  'NO_EDITAL' as FaseCronogramaDto['tipoFase']['origemData']['codigo'],
   'No edital',
 );
 export const PAPEL_PRELIMINAR = valorDoEnum(

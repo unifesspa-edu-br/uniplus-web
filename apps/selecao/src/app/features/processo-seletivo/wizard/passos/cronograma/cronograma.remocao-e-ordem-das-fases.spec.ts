@@ -163,7 +163,7 @@ describe('CronogramaPassoComponent: remoção e ordem das fases', () => {
     cronograma.sequencia.mover(0, 1);
 
     const depois = store.draft().cronograma.fases;
-    expect(depois.map((fase) => fase.faseCanonicaId)).toEqual([ID_AVALIACAO, ID_INSCRICAO]);
+    expect(depois.map((fase) => fase.tipoFaseId)).toEqual([ID_AVALIACAO, ID_INSCRICAO]);
     expect(depois.map((fase) => fase.ordem)).toEqual([1, 2]);
   });
 

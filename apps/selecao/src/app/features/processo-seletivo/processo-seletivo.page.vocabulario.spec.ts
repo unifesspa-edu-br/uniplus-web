@@ -36,7 +36,7 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
     const avancar = () => host.querySelector<HTMLButtonElement>('.wiz-footer .btn--primary');
     expect(avancar()?.disabled).toBe(false);
     const fase = {
-      faseCanonicaId: 'fase',
+      tipoFaseId: 'fase',
       codigo: 'AVALIACAO',
       ordem: 1,
       inicio: '',

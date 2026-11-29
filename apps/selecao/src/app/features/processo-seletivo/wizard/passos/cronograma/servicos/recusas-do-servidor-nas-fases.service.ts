@@ -24,13 +24,13 @@ import { RecusasDaPublicacaoNoCronograma } from './recusas-da-publicacao-no-cron
 
 /** A recusa que a pessoa ainda precisa tratar, e a fase a que ela pertence. */
 export interface RecusaAtivaNaFase {
-  readonly faseCanonicaId: string;
+  readonly tipoFaseId: string;
   readonly recusa: RecusaOrdenada;
 }
 
 /** A parte de uma fase, como chave do que já foi alterado. */
-function chaveDaParte(faseCanonicaId: string, parte: ParteDaFase): string {
-  return `${faseCanonicaId}|${parte}`;
+function chaveDaParte(tipoFaseId: string, parte: ParteDaFase): string {
+  return `${tipoFaseId}|${parte}`;
 }
 
 /**
@@ -39,7 +39,7 @@ function chaveDaParte(faseCanonicaId: string, parte: ParteDaFase): string {
  * faria toda recusa nascer "a conferir de novo", sem que ninguém tivesse alterado a fase.
  */
 function comoMapaPorId(fases: readonly FaseDoCronograma[]): ReadonlyMap<string, FaseDoCronograma> {
-  return new Map(fases.map((fase) => [fase.faseCanonicaId, faseComoNoFormulario(fase)] as const));
+  return new Map(fases.map((fase) => [fase.tipoFaseId, faseComoNoFormulario(fase)] as const));
 }
 
 /** As partes das fases recusadas que hoje diferem do que a gravação enviou. */
@@ -136,22 +136,22 @@ export class RecusasDoServidorNasFases {
   }
 
   /** Todas as recusas da fase, da gravação e da última publicação, ativas e a conferir, sem ordem. */
-  recusasDaFase(faseCanonicaId: string): readonly RecusaOrdenada[] {
+  recusasDaFase(tipoFaseId: string): readonly RecusaOrdenada[] {
     return [
-      ...(this.vigentes().get(faseCanonicaId) ?? []),
-      ...this.daPublicacao.recusasDaFase(faseCanonicaId),
+      ...(this.vigentes().get(tipoFaseId) ?? []),
+      ...this.daPublicacao.recusasDaFase(tipoFaseId),
     ];
   }
 
   /** As recusas da fase a um campo, na ordem em que se leem. */
-  recusasDoCampo(faseCanonicaId: string, campo: CampoDaRecusaDaFase): readonly RecusaOrdenada[] {
-    return emOrdem(this.recusasDaFase(faseCanonicaId).filter((recusa) => recusa.campo === campo));
+  recusasDoCampo(tipoFaseId: string, campo: CampoDaRecusaDaFase): readonly RecusaOrdenada[] {
+    return emOrdem(this.recusasDaFase(tipoFaseId).filter((recusa) => recusa.campo === campo));
   }
 
   /** A primeira recusa ativa do passo: a da resposta mais recente, na ordem em que a API a deu. */
   primeiraRecusaAtiva(): RecusaAtivaNaFase | null {
-    const candidatas = [...this.vigentes()].flatMap(([faseCanonicaId, recusas]) =>
-      recusas.map((recusa) => ({ faseCanonicaId, recusa })),
+    const candidatas = [...this.vigentes()].flatMap(([tipoFaseId, recusas]) =>
+      recusas.map((recusa) => ({ tipoFaseId, recusa })),
     );
     return primeiraRecusaAtiva(candidatas);
   }

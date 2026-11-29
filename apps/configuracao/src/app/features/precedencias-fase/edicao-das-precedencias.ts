@@ -42,8 +42,8 @@ import {
 type Escrita = 'salvando' | 'removendo';
 type ModoFormulario = 'criar' | 'editar';
 
-const descreverAresta = (aresta: PrecedenciaFaseDto): string =>
-  `${aresta.antecessoraCodigo} → ${aresta.sucessoraCodigo}`;
+const descreverPrecedencia = (precedencia: PrecedenciaFaseDto): string =>
+  `${precedencia.antecessoraCodigo} → ${precedencia.sucessoraCodigo}`;
 
 /**
  * Todas as escritas da tela de precedência de fase: o formulário, o salvamento e a remoção com
@@ -74,11 +74,11 @@ export class EdicaoDasPrecedencias {
   readonly erro = signal<string | null>(null);
   readonly confirmando = signal(false);
   readonly erroRemocao = signal<string | null>(null);
-  private readonly arestaEmEdicaoId = signal<string | null>(null);
+  private readonly precedenciaEmEdicaoId = signal<string | null>(null);
   readonly modo = computed<ModoFormulario>(() =>
-    this.arestaEmEdicaoId() === null ? 'criar' : 'editar',
+    this.precedenciaEmEdicaoId() === null ? 'criar' : 'editar',
   );
-  private readonly arestaParaRemover = signal<PrecedenciaFaseDto | null>(null);
+  private readonly precedenciaParaRemover = signal<PrecedenciaFaseDto | null>(null);
   private readonly recusaDoSalvamento = signal('');
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
@@ -86,7 +86,7 @@ export class EdicaoDasPrecedencias {
   private readonly linhaPerdida = signal(false);
 
   /**
-   * A aresta que a pessoa acionou deixou a lista com a sobreposição ainda aberta: ao fechá-la, o
+   * A precedência que a pessoa acionou deixou a lista com a sobreposição ainda aberta: ao fechá-la, o
    * foco do navegador volta a um botão que já não existe e iria ao `body`. `true` quando a
    * sobreposição já fechou e a lista terminou de recarregar, momento de levar o foco ao título.
    */
@@ -95,19 +95,21 @@ export class EdicaoDasPrecedencias {
   );
 
   readonly tituloDoFormulario = computed(() =>
-    this.modo() === 'criar' ? 'Nova aresta de precedência' : 'Editar aresta',
+    this.modo() === 'criar' ? 'Nova precedência' : 'Editar precedência',
   );
   /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
-    const aresta = this.arestaParaRemover();
-    if (!aresta) return '';
-    if (this.removendo()) return `Removendo a aresta ${descreverAresta(aresta)}.`;
+    const precedencia = this.precedenciaParaRemover();
+    if (!precedencia) return '';
+    if (this.removendo()) return `Removendo a precedência ${descreverPrecedencia(precedencia)}.`;
     const motivo = this.erroRemocao();
-    return motivo ? `Não foi possível remover a aresta ${descreverAresta(aresta)}. ${motivo}` : '';
+    return motivo
+      ? `Não foi possível remover a precedência ${descreverPrecedencia(precedencia)}. ${motivo}`
+      : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>
-    this.salvando() ? 'Salvando aresta de precedência.' : this.recusaDoSalvamento(),
+    this.salvando() ? 'Salvando precedência.' : this.recusaDoSalvamento(),
   );
   /** Na página: o desfecho, anunciado quando nenhuma sobreposição está aberta para dizê-lo. */
   readonly anuncioDaPagina = computed(() =>
@@ -116,10 +118,10 @@ export class EdicaoDasPrecedencias {
       : this.resultadoDaRemocao() || this.resultadoDoSalvamento(),
   );
   readonly mensagemDaConfirmacao = computed(() => {
-    const aresta = this.arestaParaRemover();
-    return aresta
-      ? `Deseja remover a aresta de ${aresta.antecessoraCodigo} para ${aresta.sucessoraCodigo}? Cronogramas já publicados não são afetados — a ordem vigente neles foi congelada por snapshot no momento da publicação.`
-      : 'Deseja remover esta aresta de precedência?';
+    const precedencia = this.precedenciaParaRemover();
+    return precedencia
+      ? `Deseja remover a precedência de ${precedencia.antecessoraCodigo} para ${precedencia.sucessoraCodigo}? Cronogramas já publicados mantêm a ordem que tinham no momento da publicação.`
+      : 'Deseja remover esta precedência?';
   });
 
   constructor() {
@@ -135,20 +137,20 @@ export class EdicaoDasPrecedencias {
     this.abrirFormulario(null, valoresEmBrancoDaPrecedencia());
   }
 
-  abrirEdicao(aresta: PrecedenciaFaseDto): void {
-    this.abrirFormulario(aresta.id, valoresDaPrecedencia(aresta));
+  abrirEdicao(precedencia: PrecedenciaFaseDto): void {
+    this.abrirFormulario(precedencia.id, valoresDaPrecedencia(precedencia));
   }
 
   fechar(): void {
     if (!this.salvando()) this.aberto.set(false);
   }
 
-  pedirRemocao(aresta: PrecedenciaFaseDto): void {
+  pedirRemocao(precedencia: PrecedenciaFaseDto): void {
     if (this.gravando()) return;
     this.linhaPerdida.set(false);
     this.limparResultados();
     this.erroRemocao.set(null);
-    this.arestaParaRemover.set(aresta);
+    this.precedenciaParaRemover.set(precedencia);
     this.confirmando.set(true);
   }
 
@@ -160,7 +162,7 @@ export class EdicaoDasPrecedencias {
     if (this.gravando()) return;
     this.limparRecusasDoEnvio();
     if (!validarParaEnvio(this.form)) return;
-    const id = this.arestaEmEdicaoId();
+    const id = this.precedenciaEmEdicaoId();
     const modo = this.modo();
     this.gravar('salvando', id, this.requisicaoDeSalvamento(id), (result) =>
       this.concluirSalvamento(result, modo),
@@ -175,11 +177,11 @@ export class EdicaoDasPrecedencias {
   }
 
   removerConfirmado(): void {
-    const aresta = this.arestaParaRemover();
-    if (!aresta || this.gravando()) return;
+    const precedencia = this.precedenciaParaRemover();
+    if (!precedencia || this.gravando()) return;
     this.erroRemocao.set(null);
-    this.gravar('removendo', aresta.id, this.api.remover(aresta.id), (result) =>
-      this.concluirRemocao(aresta, result),
+    this.gravar('removendo', precedencia.id, this.api.remover(precedencia.id), (result) =>
+      this.concluirRemocao(precedencia, result),
     );
   }
 
@@ -195,7 +197,7 @@ export class EdicaoDasPrecedencias {
     if (this.gravando()) return;
     this.linhaPerdida.set(false);
     this.limparResultados();
-    this.arestaEmEdicaoId.set(id);
+    this.precedenciaEmEdicaoId.set(id);
     const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
     this.limparRecusasDoEnvio();
     if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
@@ -226,25 +228,25 @@ export class EdicaoDasPrecedencias {
       return;
     }
     const criado = modo === 'criar';
-    this.resultadoDoSalvamento.set(criado ? 'Aresta criada.' : 'Aresta atualizada.');
-    this.notifications.success(criado ? 'Aresta criada' : 'Aresta atualizada');
+    this.resultadoDoSalvamento.set(criado ? 'Precedência criada.' : 'Precedência atualizada.');
+    this.notifications.success(criado ? 'Precedência criada' : 'Precedência atualizada');
     this.aberto.set(false);
     this.recarregar();
   }
 
-  private concluirRemocao(aresta: PrecedenciaFaseDto, result: ApiResult<void>): void {
+  private concluirRemocao(precedencia: PrecedenciaFaseDto, result: ApiResult<void>): void {
     if (!result.ok) {
       this.recusarRemocao(result.problem);
       return;
     }
-    this.resultadoDaRemocao.set(`Aresta ${descreverAresta(aresta)} removida.`);
-    this.notifications.success('Aresta removida', descreverAresta(aresta));
+    this.resultadoDaRemocao.set(`Precedência ${descreverPrecedencia(precedencia)} removida.`);
+    this.notifications.success('Precedência removida', descreverPrecedencia(precedencia));
     this.confirmando.set(false);
-    this.arestaParaRemover.set(null);
+    this.precedenciaParaRemover.set(null);
     this.recarregar();
   }
 
-  /** A aresta removida por outra pessoa já não existe: a lista recarrega para refletir isso. */
+  /** A precedência removida por outra pessoa já não existe: a lista recarrega para refletir isso. */
   private recusarRemocao(problem: ProblemDetails): void {
     const titulo = this.problemI18n.resolve(problem).title;
     this.erroRemocao.set(titulo);
@@ -252,7 +254,7 @@ export class EdicaoDasPrecedencias {
     if (problem.status >= 500) this.notifications.errorFromProblem(problem, { title: titulo });
   }
 
-  /** A aresta já não existe: a recarga a tira da lista, com a sobreposição ainda aberta. */
+  /** A precedência já não existe: a recarga a tira da lista, com a sobreposição ainda aberta. */
   private recarregarSemALinha(): void {
     this.linhaPerdida.set(true);
     this.recarregar();
@@ -269,7 +271,7 @@ export class EdicaoDasPrecedencias {
   }
 
   /**
-   * A aresta ausente sai da lista em qualquer caso. Com causas abaixo de 500, elas decidem o lugar de cada
+   * A precedência ausente sai da lista em qualquer caso. Com causas abaixo de 500, elas decidem o lugar de cada
    * mensagem; sem causas, o código liga a recusa ao campo, e o resto vai ao alerta.
    */
   private aplicarFalha(problem: ProblemDetails): void {

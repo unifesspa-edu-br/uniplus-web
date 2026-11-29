@@ -1,4 +1,4 @@
-import type { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import { valorExigido } from '../../shared/valor-exigido';
 import { DadosDoAtoRequest, PublicarProcessoSeletivoRequest } from '@uniplus/shared-data/selecao';
 
@@ -29,7 +29,7 @@ function inteiro(texto: string): number | null {
 export function mensagensDePublicacao(
   draft: WizardDraft,
   documentoEditalId: string | null,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto> = SEM_CATALOGO,
+  fasePorId: ReadonlyMap<string, TipoFaseDto> = SEM_CATALOGO,
 ): string[] {
   return [
     ...mensagensDoDocumentoDoEdital(documentoEditalId),
@@ -131,7 +131,7 @@ function comoDadosDoAto(ato: WizardDraft['publicacao']['ato']): DadosDoAtoReques
  */
 function periodoDeInscricaoDoPedido(
   draft: WizardDraft,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ) {
   const { periodoInscricaoInicio, periodoInscricaoFim } = draft.publicacao;
   const temFase = temFaseDeColetaInscricao(draft, fasePorId);
@@ -148,7 +148,7 @@ function periodoDeInscricaoDoPedido(
 export function comoComandoDePublicacao(
   draft: WizardDraft,
   documentoEditalId: string,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto> = SEM_CATALOGO,
+  fasePorId: ReadonlyMap<string, TipoFaseDto> = SEM_CATALOGO,
 ): PublicarProcessoSeletivoRequest {
   const { publicacao } = draft;
   return {

@@ -26,7 +26,7 @@ test.describe('Precedência de fase — criação', () => {
     );
     const formulario = await abrirCadastro(page);
     const sucessora = formulario.locator('select[formcontrolname="sucessoraCodigo"]');
-    await formulario.getByRole('button', { name: 'Criar aresta' }).click();
+    await formulario.getByRole('button', { name: 'Criar precedência' }).click();
     const salvar = formulario.getByRole('button', { name: 'Salvando...' });
     await expect(sucessora).toBeDisabled();
     await expect(sucessora).toHaveValue('CLASSIFICACAO');
@@ -50,14 +50,14 @@ test.describe('Precedência de fase — criação', () => {
     await expect(formulario.getByText('Sucessora fora do padrão.')).toBeVisible();
   });
 
-  test('aresta duplicada marca a sucessora e a foca', async ({ page }) => {
+  test('precedência duplicada marca a sucessora e a foca', async ({ page }) => {
     const { liberar } = await mockApi(
       page,
       [{ status: 422, corpo: PROBLEMA_422_DUPLICADA }],
       'com-o-item',
     );
     const formulario = await abrirCadastro(page);
-    await formulario.getByRole('button', { name: 'Criar aresta' }).click();
+    await formulario.getByRole('button', { name: 'Criar precedência' }).click();
     liberar();
     const sucessora = formulario.locator('select[formcontrolname="sucessoraCodigo"]');
     await expect(sucessora).toBeFocused();
@@ -74,7 +74,7 @@ test.describe('Precedência de fase — criação', () => {
       'com-o-item',
     );
     const formulario = await abrirCadastro(page);
-    const enviar = formulario.getByRole('button', { name: 'Criar aresta' });
+    const enviar = formulario.getByRole('button', { name: 'Criar precedência' });
     await enviar.click();
     liberar();
     await expect(formulario.locator('.alert__msg')).toBeVisible();
@@ -90,7 +90,7 @@ test.describe('Precedência de fase — criação', () => {
     await page.goto('/precedencias-fase');
     await novo(page).click();
     const formulario = drawer(page);
-    await formulario.getByRole('button', { name: 'Criar aresta' }).focus();
+    await formulario.getByRole('button', { name: 'Criar precedência' }).focus();
     await page.keyboard.press('Enter');
     const antecessora = formulario.locator('select[formcontrolname="antecessoraCodigo"]');
     await expect(antecessora).toBeFocused();
@@ -101,7 +101,7 @@ test.describe('Precedência de fase — criação', () => {
   test('criação concluída devolve o foco ao botão de cadastro', async ({ page }) => {
     const { liberar } = await mockApi(page, [CRIADO], 'com-o-item');
     const formulario = await abrirCadastro(page);
-    await formulario.getByRole('button', { name: 'Criar aresta' }).click();
+    await formulario.getByRole('button', { name: 'Criar precedência' }).click();
     liberar();
     await expect(formulario).toBeHidden();
     await expect(novo(page)).not.toHaveAttribute('aria-disabled', 'true');

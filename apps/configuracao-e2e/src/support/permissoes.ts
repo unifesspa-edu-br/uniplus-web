@@ -12,7 +12,7 @@ export const TODAS_AS_PERMISSOES_DA_CONFIGURACAO = [
   'configuracao:cursos:manter',
   'configuracao:ofertas-curso:manter',
   'configuracao:modalidades:manter',
-  'configuracao:fases-canonicas:manter',
+  'configuracao:tipos-de-fase:manter',
   'configuracao:precedencias-fase:manter',
   'configuracao:tipos-banca:manter',
   'configuracao:tipos-etapa:manter',

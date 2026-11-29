@@ -23,7 +23,7 @@ describe('MotivosDaFaseStore: quando a escolha é liberada', () => {
     expect(montagem.store.modo()).toBe('bloqueado');
 
     TestBed.inject(FasesNoServidor).registrarGravadas([
-      umaFaseDoCronograma({ faseCanonicaId: FASE_ID }),
+      umaFaseDoCronograma({ tipoFaseId: FASE_ID }),
     ]);
 
     expect(montagem.store.faseGravada()).toBe(true);

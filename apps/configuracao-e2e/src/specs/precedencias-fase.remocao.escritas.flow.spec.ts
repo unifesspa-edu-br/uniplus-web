@@ -88,7 +88,7 @@ test.describe('Precedência de fase — remoção', () => {
     expect(envios).toEqual(['DELETE', 'DELETE']);
   });
 
-  test('aresta já removida por outra pessoa (404) mantém a mensagem no diálogo, que ainda pode ser cancelado', async ({
+  test('precedência já removida por outra pessoa (404) mantém a mensagem no diálogo, que ainda pode ser cancelado', async ({
     page,
   }) => {
     const { liberar } = await mockApi(page, [{ status: 404, corpo: PROBLEMA_404 }], 'sem-o-item');

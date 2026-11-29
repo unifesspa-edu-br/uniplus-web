@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { FaseCanonicaDto, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
 
 import { ordemSugeridaDasFases } from './ordem-sugerida-das-fases';
 
-function fase(codigo: string): FaseCanonicaDto {
-  return { id: `id-${codigo}`, codigo, nome: codigo } as FaseCanonicaDto;
+function fase(codigo: string): TipoFaseDto {
+  return { id: `id-${codigo}`, codigo, nome: codigo } as TipoFaseDto;
 }
 
 function aresta(antecessora: string, sucessora: string): PrecedenciaFaseDto {

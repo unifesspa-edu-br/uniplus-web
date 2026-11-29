@@ -40,7 +40,7 @@ describe('Cronograma: a regra de homologação na releitura que diverge', () => 
     ...PROCESSO_COM_ETAPA_GRAVADA,
     cronogramaFases: [
       faseDoServidor({
-        faseCanonica: { origemId: ID_AVALIACAO, agrupaEtapas: true },
+        tipoFase: { origemId: ID_AVALIACAO, agrupaEtapas: true },
         bancasRequeridas: [],
         publicacoes: { regraDeHomologacao: regraLida },
       }),

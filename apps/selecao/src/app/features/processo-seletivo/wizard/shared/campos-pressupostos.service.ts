@@ -42,7 +42,7 @@ import { regrasDasModalidadesOfertadas } from './regras-das-modalidades';
 function fasesDaInscricaoDe(servidor: ProcessoSeletivoDto): ReadonlySet<string> {
   return new Set(
     servidor.cronogramaFases
-      .filter((fase) => fase.faseCanonica.coletaInscricao)
+      .filter((fase) => fase.tipoFase.coletaInscricao)
       .map((fase) => fase.codigo),
   );
 }

@@ -1,4 +1,4 @@
-import type { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import {
   ESCOPO_MEMBRO,
   ehColetavel,
@@ -34,7 +34,7 @@ const VINCULO_AGREGACAO = 'AGREGACAO_GRUPO:';
 const VINCULO_REGRA_DERIVACAO = 'REGRA_DERIVACAO:';
 const VINCULO_INTEGRACAO = 'INTEGRACAO:';
 
-/** Um fato do catálogo com a fase canônica em que ele fica conhecido. */
+/** Um fato do catálogo com o tipo de fase em que ele fica conhecido. */
 export interface FatoComFase extends FatoDoFormulario {
   readonly pontoResolucao: string;
 }
@@ -47,7 +47,7 @@ export interface FaseNoCronograma extends FaseQueRespondeFormulario {
 /** As fases do cronograma na posição de cada uma, com as marcas que dizem o que cada uma coleta. */
 export function fasesNoCronograma(
   fases: readonly FaseDoCronograma[],
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): readonly FaseNoCronograma[] {
   return fases.map((fase) => {
     const { coletaInscricao, coletaSolicitacaoIsencao } = descreverFase(fase, fasePorId);

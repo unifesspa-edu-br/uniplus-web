@@ -46,7 +46,7 @@ const PROCEDIMENTO_SEM_SUGESTAO = {
 
 function faseComRecurso(procedimentos: readonly unknown[]) {
   return faseDoServidor({
-    faseCanonica: { coletaInscricao: false },
+    tipoFase: { coletaInscricao: false },
     publicacoes: {
       produtos: [PRODUTO],
       produzResultado: true,

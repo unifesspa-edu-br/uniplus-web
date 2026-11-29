@@ -33,7 +33,7 @@ import { UnidadesResponsaveisDasFases } from './unidades-responsaveis-das-fases.
 /**
  * A fase na tela: o formulário que o operador edita, junto do que o catálogo
  * congela sobre ela. O componente monta este par uma vez e o template lê os dois
- * lados sem procurar a fase canônica a cada célula.
+ * lados sem procurar o tipo de fase a cada célula.
  */
 export interface FaseNaLinhaDoTempo extends DescricaoDaFase {
   readonly grupo: FormGroup<FaseForm>;
@@ -101,11 +101,11 @@ export class FormularioDoCronograma {
 
   /**
    * Fases que ainda cabem no cronograma, na ordem que as precedências sugerem —
-   * uma fase canônica entra uma vez só.
+   * um tipo de fase entra uma vez só.
    */
   readonly fasesDisponiveis = computed(() => {
     this.versao();
-    const usadas = new Set(this.fases.controls.map((grupo) => grupo.controls.faseCanonicaId.value));
+    const usadas = new Set(this.fases.controls.map((grupo) => grupo.controls.tipoFaseId.value));
     return this.catalogoDeFases.fasesEmOrdemSugerida().filter((fase) => !usadas.has(fase.id));
   });
 
@@ -128,7 +128,7 @@ export class FormularioDoCronograma {
     if (escolhida === '') return;
 
     const fase = faseRecemAcrescentada({
-      faseCanonicaId: escolhida,
+      tipoFaseId: escolhida,
       codigo: this.catalogoDeFases.fasePorId().get(escolhida)?.codigo ?? '',
       ordem: this.fases.length + 1,
       unidadeResponsavelId: this.unidades.unidadeInicialDaFase(escolhida),

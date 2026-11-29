@@ -72,10 +72,10 @@ export function compatibilidadeComRegimeDeTurno(control: AbstractControl): Valid
 }
 
 /**
- * Marca ou desmarca um turno. O controle guarda a ordem de marcação, não a canônica: quando a
+ * Marca ou desmarca um turno. O controle guarda a ordem de marcação, não a padrão: quando a
  * marcação nova excede o que o regime exige, o turno mais antigo sai. Sob REGULAR marcar outro
  * turno substitui o anterior, e sob INTEGRAL um terceiro clique descarta o primeiro em vez de zerar
- * a seleção. A ordem canônica é aplicada na exibição e no envio.
+ * a seleção. A ordem padrão é aplicada na exibição e no envio.
  */
 export function alternarTurno(
   control: FormControl<readonly TurnoOfertaCodigo[]>,

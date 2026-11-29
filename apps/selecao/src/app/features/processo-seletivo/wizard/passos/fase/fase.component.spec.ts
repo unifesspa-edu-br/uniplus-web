@@ -40,7 +40,7 @@ describe('FasePassoComponent', () => {
   it('abre a fase que o Cronograma fixa, mesmo quando não é a primeira', () => {
     comCronograma(
       fase({}),
-      fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+      fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
     );
     abrirFase(ID_HOMOLOGACAO);
 

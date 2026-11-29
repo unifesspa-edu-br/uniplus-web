@@ -17,7 +17,7 @@ import {
 import { ConfirmacaoDeRemocaoComponent } from '../../shared/confirmacao-de-remocao';
 import { focoEstaLivre } from '../../shared/foco';
 import { EdicaoDasPrecedencias } from './edicao-das-precedencias';
-import { FasesDoGrafoStore } from './fases-do-grafo.store';
+import { FasesDasPrecedenciasStore } from './fases-das-precedencias.store';
 import { PrecedenciaFormularioComponent } from './precedencia-formulario.component';
 import { PrecedenciasFaseListaComponent } from './precedencias-fase-lista.component';
 import { PrecedenciasFaseStore } from './precedencias-fase.store';
@@ -34,13 +34,13 @@ const ID_DO_TITULO = 'cfg-precedencias-fase-list-title';
     ConfirmacaoDeRemocaoComponent,
     FalhaDeLeituraComponent,
   ],
-  providers: [FasesDoGrafoStore, PrecedenciasFaseStore, EdicaoDasPrecedencias],
+  providers: [FasesDasPrecedenciasStore, PrecedenciasFaseStore, EdicaoDasPrecedencias],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './precedencias-fase.page.html',
   host: { class: 'cfg-page' },
 })
 export class PrecedenciasFasePage {
-  protected readonly fases = inject(FasesDoGrafoStore);
+  protected readonly fases = inject(FasesDasPrecedenciasStore);
   protected readonly store = inject(PrecedenciasFaseStore);
   protected readonly edicao = inject(EdicaoDasPrecedencias);
   protected readonly leitura = acompanharLeitura({

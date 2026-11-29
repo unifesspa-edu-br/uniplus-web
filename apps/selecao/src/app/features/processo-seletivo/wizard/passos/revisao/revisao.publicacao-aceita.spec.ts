@@ -2,7 +2,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { describe, expect, it } from 'vitest';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
-import { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import { FaseDoCronograma } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { RevisaoPassoComponent } from './revisao.component';
@@ -145,7 +145,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
      */
     it('reconhece fase de coleta sem congelados ainda, pelo catálogo (fase recém-acrescentada nesta sessão)', async () => {
       const faseSemCongelados: FaseDoCronograma = {
-        faseCanonicaId: 'fase-inscricao-1',
+        tipoFaseId: 'fase-inscricao-1',
         codigo: 'INSCRICAO',
         ordem: 1,
         inicio: null,
@@ -166,7 +166,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
               id: 'fase-inscricao-1',
               codigo: 'INSCRICAO',
               coletaInscricao: true,
-            } as FaseCanonicaDto,
+            } as TipoFaseDto,
           ],
         ]),
       );

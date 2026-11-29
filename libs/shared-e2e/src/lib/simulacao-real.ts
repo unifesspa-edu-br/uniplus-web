@@ -221,7 +221,7 @@ const CADASTROS_MANTIDOS_PELO_ROTEIRO = [
   'categorias-documento',
   'condicoes-atendimento',
   'recursos-acessibilidade',
-  'fases-canonicas',
+  'tipos-de-fase',
   'precedencias-fase',
   'calendarios-dias-uteis',
   'pesos-area-enem',

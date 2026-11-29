@@ -14,7 +14,7 @@ const PRIMEIRA = faseDoServidor({ id: 'fase-1', codigo: 'INSCRICAO' });
 const SEGUNDA = faseDoServidor({
   id: 'fase-2',
   codigo: 'HABILITACAO',
-  faseCanonica: { origemId: '01960000-0000-7000-0000-000000000905' },
+  tipoFase: { origemId: '01960000-0000-7000-0000-000000000905' },
 });
 
 function formularioCom(fases: ReturnType<typeof fasesDe>) {

@@ -22,7 +22,7 @@ describe('CronogramaPassoComponent: as fases que o servidor tem depois de uma gr
 
   function comOServidorTendo(...ids: readonly string[]): void {
     const fases = ids.map((id, indice) =>
-      umaFaseDoCronograma({ faseCanonicaId: id, ordem: indice + 1 }),
+      umaFaseDoCronograma({ tipoFaseId: id, ordem: indice + 1 }),
     );
     tela.fasesNoServidor.registrarGravadas(fases);
   }

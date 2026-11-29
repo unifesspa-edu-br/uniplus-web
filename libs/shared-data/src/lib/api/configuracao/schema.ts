@@ -440,70 +440,6 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/fases-canonicas": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get: operations["ListarTiposDeFase"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/configuracao/fases-canonicas/{id}": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get: operations["ObterTipoDeFase"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/configuracao/admin/fases-canonicas": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get?: never;
-        readonly put?: never;
-        readonly post: operations["CadastrarTipoDeFase"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/configuracao/admin/fases-canonicas/{id}": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get?: never;
-        readonly put: operations["AlterarTipoDeFase"];
-        readonly post?: never;
-        readonly delete: operations["ExcluirTipoDeFase"];
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
     readonly "/api/configuracao/fatos-candidato": {
         readonly parameters: {
             readonly query?: never;
@@ -1656,6 +1592,70 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/configuracao/tipos-de-fase": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarTiposDeFase"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/tipos-de-fase/{id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterTipoDeFase"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/admin/tipos-de-fase": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["CadastrarTipoDeFase"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/admin/tipos-de-fase/{id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put: operations["AlterarTipoDeFase"];
+        readonly post?: never;
+        readonly delete: operations["ExcluirTipoDeFase"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/configuracao/tipos-deficiencia": {
         readonly parameters: {
             readonly query?: never;
@@ -2072,38 +2072,6 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/vocabularios/fases-canonicas": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get: operations["ListarCodigosDeTipoDeFase"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/configuracao/vocabularios/origens-data-fase": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get: operations["ListarOrigensDaDataDaFase"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
     readonly "/api/configuracao/vocabularios/naturezas-legais": {
         readonly parameters: {
             readonly query?: never;
@@ -2488,6 +2456,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/configuracao/vocabularios/tipos-de-fase": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarCodigosDeTipoDeFase"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/vocabularios/origens-data-fase": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarOrigensDaDataDaFase"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2643,26 +2643,6 @@ export interface components {
             /** @enum {null|string} */
             readonly grupoAreaEnem?: AtualizarCursoCommandGrupoAreaEnem;
         };
-        readonly AtualizarFaseCanonicaCommand: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly nome: null | string;
-            readonly origemData: null | components["schemas"]["OrigemDataFaseCodigo"];
-            /** @description Se o tipo de fase agrupa as etapas pontuadas. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly agrupaEtapas: boolean;
-            /** @description Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o reenvie. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly permitePedidoDeReenvio: boolean;
-            /** @description Se o tipo de fase coleta inscrições. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly coletaInscricao: boolean;
-            /** @description Se o tipo de fase coleta a solicitação de isenção da taxa. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly coletaSolicitacaoIsencao: boolean;
-            /** @description Se o tipo de fase é organizada em chamadas. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly organizadaEmChamadas: boolean;
-            readonly descricao?: null | string;
-            readonly baseLegal?: null | string;
-            /** Format: uuid */
-            readonly unidadeSugeridaId?: null | string;
-        };
         readonly AtualizarLocalOfertaCommand: {
             /** Format: uuid */
             readonly id: string;
@@ -2816,6 +2796,26 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly avaliacao: components["schemas"]["AvaliacaoDasEtapasInput"];
             readonly descricao?: null | string;
+        };
+        readonly AtualizarTipoFaseCommand: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: null | string;
+            readonly origemData: null | components["schemas"]["OrigemDataFaseCodigo"];
+            /** @description Se o tipo de fase agrupa as etapas pontuadas. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly agrupaEtapas: boolean;
+            /** @description Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o reenvie. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly permitePedidoDeReenvio: boolean;
+            /** @description Se o tipo de fase coleta inscrições. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly coletaInscricao: boolean;
+            /** @description Se o tipo de fase coleta a solicitação de isenção da taxa. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly coletaSolicitacaoIsencao: boolean;
+            /** @description Se o tipo de fase é organizada em chamadas. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly organizadaEmChamadas: boolean;
+            readonly descricao?: null | string;
+            readonly baseLegal?: null | string;
+            /** Format: uuid */
+            readonly unidadeSugeridaId?: null | string;
         };
         readonly AtualizarTipoProcessoCommand: {
             /** Format: uuid */
@@ -3169,28 +3169,6 @@ export interface components {
             /** @enum {null|string} */
             readonly grupoAreaEnem?: CriarCursoCommandGrupoAreaEnem;
         };
-        readonly CriarFaseCanonicaCommand: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly codigo: string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly nome: string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly origemData: components["schemas"]["OrigemDataFaseCodigo"];
-            /** @description Se o tipo de fase agrupa as etapas pontuadas. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly agrupaEtapas: boolean;
-            /** @description Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o reenvie. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly permitePedidoDeReenvio: boolean;
-            /** @description Se o tipo de fase coleta inscrições. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly coletaInscricao: boolean;
-            /** @description Se o tipo de fase coleta a solicitação de isenção da taxa. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly coletaSolicitacaoIsencao: boolean;
-            /** @description Se o tipo de fase é organizada em chamadas. Obrigatório: ausente ou nulo é recusado (422). */
-            readonly organizadaEmChamadas: boolean;
-            readonly descricao?: null | string;
-            readonly baseLegal?: null | string;
-            /** Format: uuid */
-            readonly unidadeSugeridaId?: null | string;
-        };
         readonly CriarFatoAgregadoCommand: {
             readonly codigo: string;
             readonly nome: string;
@@ -3420,6 +3398,28 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly avaliacao: components["schemas"]["AvaliacaoDasEtapasInput"];
             readonly descricao?: null | string;
+        };
+        readonly CriarTipoFaseCommand: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly origemData: components["schemas"]["OrigemDataFaseCodigo"];
+            /** @description Se o tipo de fase agrupa as etapas pontuadas. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly agrupaEtapas: boolean;
+            /** @description Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o reenvie. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly permitePedidoDeReenvio: boolean;
+            /** @description Se o tipo de fase coleta inscrições. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly coletaInscricao: boolean;
+            /** @description Se o tipo de fase coleta a solicitação de isenção da taxa. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly coletaSolicitacaoIsencao: boolean;
+            /** @description Se o tipo de fase é organizada em chamadas. Obrigatório: ausente ou nulo é recusado (422). */
+            readonly organizadaEmChamadas: boolean;
+            readonly descricao?: null | string;
+            readonly baseLegal?: null | string;
+            /** Format: uuid */
+            readonly unidadeSugeridaId?: null | string;
         };
         readonly CriarTipoProcessoCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3826,31 +3826,6 @@ export interface components {
         readonly ExigenciaPorOpcaoInput: {
             readonly fatoCodigo: string;
             readonly exceto?: null | readonly string[];
-        };
-        readonly FaseCanonicaDto: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly codigo: string;
-            readonly nome: string;
-            readonly descricao: null | string;
-            readonly agrupaEtapas: boolean;
-            readonly permitePedidoDeReenvio: boolean;
-            readonly admiteAgruparEtapas: boolean;
-            readonly baseLegal: null | string;
-            readonly coletaInscricao: boolean;
-            readonly coletaSolicitacaoIsencao: boolean;
-            readonly organizadaEmChamadas: boolean;
-            readonly origemData: components["schemas"]["OrigemDataFase"];
-            readonly unidadeSugerida: null | components["schemas"]["UnidadeSugeridaDto"];
-            /** Format: date-time */
-            readonly criadoEm: string;
-            readonly _links?: null | {
-                readonly [key: string]: string;
-            };
-        };
-        readonly FaseCanonicaVocabularioDto: {
-            readonly codigo: string;
-            readonly nome: string;
         };
         readonly FatoCandidatoDto: {
             /** Format: uuid */
@@ -5097,6 +5072,31 @@ export interface components {
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
+        };
+        readonly TipoFaseDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly descricao: null | string;
+            readonly agrupaEtapas: boolean;
+            readonly permitePedidoDeReenvio: boolean;
+            readonly admiteAgruparEtapas: boolean;
+            readonly baseLegal: null | string;
+            readonly coletaInscricao: boolean;
+            readonly coletaSolicitacaoIsencao: boolean;
+            readonly organizadaEmChamadas: boolean;
+            readonly origemData: components["schemas"]["OrigemDataFase"];
+            readonly unidadeSugerida: null | components["schemas"]["UnidadeSugeridaDto"];
+            /** Format: date-time */
+            readonly criadoEm: string;
+            readonly _links?: null | {
+                readonly [key: string]: string;
+            };
+        };
+        readonly TipoFaseVocabularioDto: {
+            readonly codigo: string;
+            readonly nome: string;
         };
         readonly TipoInstrumentoNormativo: {
             readonly codigo: components["schemas"]["TipoInstrumentoNormativoCodigo"];
@@ -7412,337 +7412,6 @@ export interface operations {
             };
             /** @description Conflict */
             readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ListarTiposDeFase: {
-        readonly parameters: {
-            readonly query?: {
-                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
-                readonly cursor?: string;
-                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
-                readonly limit?: number;
-                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
-                readonly direction?: PathsApiConfiguracaoFasesCanonicasGetParametersQueryDirection;
-            };
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
-                    readonly Link?: string;
-                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
-                    readonly "X-Page-Size"?: number;
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.fase-canonica.v1+json": readonly components["schemas"]["FaseCanonicaDto"][];
-                };
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Gone */
-            readonly 410: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ObterTipoDeFase: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly id: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.fase-canonica.v1+json": components["schemas"]["FaseCanonicaDto"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly CadastrarTipoDeFase: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header: {
-                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
-                readonly "Idempotency-Key": string;
-            };
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["CriarFaseCanonicaCommand"];
-                readonly "text/json": components["schemas"]["CriarFaseCanonicaCommand"];
-                readonly "application/*+json": components["schemas"]["CriarFaseCanonicaCommand"];
-            };
-        };
-        readonly responses: {
-            /** @description Created */
-            readonly 201: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "text/plain": string;
-                    readonly "application/json": string;
-                    readonly "text/json": string;
-                };
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
-            readonly 413: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly AlterarTipoDeFase: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header: {
-                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
-                readonly "Idempotency-Key": string;
-            };
-            readonly path: {
-                readonly id: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["AtualizarFaseCanonicaCommand"];
-                readonly "text/json": components["schemas"]["AtualizarFaseCanonicaCommand"];
-                readonly "application/*+json": components["schemas"]["AtualizarFaseCanonicaCommand"];
-            };
-        };
-        readonly responses: {
-            /** @description No Content */
-            readonly 204: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
-            readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
-            readonly 413: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ExcluirTipoDeFase: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly id: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description No Content */
-            readonly 204: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -14049,6 +13718,337 @@ export interface operations {
             };
         };
     };
+    readonly ListarTiposDeFase: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiConfiguracaoTiposDeFaseGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.tipo-fase.v1+json": readonly components["schemas"]["TipoFaseDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterTipoDeFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.tipo-fase.v1+json": components["schemas"]["TipoFaseDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly CadastrarTipoDeFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CriarTipoFaseCommand"];
+                readonly "text/json": components["schemas"]["CriarTipoFaseCommand"];
+                readonly "application/*+json": components["schemas"]["CriarTipoFaseCommand"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": string;
+                    readonly "application/json": string;
+                    readonly "text/json": string;
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AlterarTipoDeFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AtualizarTipoFaseCommand"];
+                readonly "text/json": components["schemas"]["AtualizarTipoFaseCommand"];
+                readonly "application/*+json": components["schemas"]["AtualizarTipoFaseCommand"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ExcluirTipoDeFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarTiposDeDeficiencia: {
         readonly parameters: {
             readonly query?: {
@@ -16002,64 +16002,6 @@ export interface operations {
             };
         };
     };
-    readonly ListarCodigosDeTipoDeFase: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.codigo-fase-canonica.v1+json": readonly components["schemas"]["FaseCanonicaVocabularioDto"][];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ListarOrigensDaDataDaFase: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.codigo-origem-data-fase.v1+json": readonly components["schemas"]["OrigemDataFase"][];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     readonly ListarNaturezasLegais: {
         readonly parameters: {
             readonly query?: never;
@@ -16767,6 +16709,64 @@ export interface operations {
             };
         };
     };
+    readonly ListarCodigosDeTipoDeFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.codigo-tipo-fase.v1+json": readonly components["schemas"]["TipoFaseVocabularioDto"][];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarOrigensDaDataDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.codigo-origem-data-fase.v1+json": readonly components["schemas"]["OrigemDataFase"][];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
 }
 export enum PathsApiConfiguracaoBasesLegaisFadaGetParametersQueryDirection {
     next = "next",
@@ -16785,10 +16785,6 @@ export enum PathsApiConfiguracaoCondicoesAtendimentoGetParametersQueryDirection 
     prev = "prev"
 }
 export enum PathsApiConfiguracaoCursosGetParametersQueryDirection {
-    next = "next",
-    prev = "prev"
-}
-export enum PathsApiConfiguracaoFasesCanonicasGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }
@@ -16841,6 +16837,10 @@ export enum PathsApiConfiguracaoTiposBancaGetParametersQueryDirection {
     prev = "prev"
 }
 export enum PathsApiConfiguracaoTiposConceitoGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
+export enum PathsApiConfiguracaoTiposDeFaseGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }

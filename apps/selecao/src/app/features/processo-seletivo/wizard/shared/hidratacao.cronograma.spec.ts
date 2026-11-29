@@ -7,7 +7,7 @@ describe('hidratarDraft — cronograma e etapas', () => {
   it('projeta a fase pelo id de origem, não pelo id do snapshot', () => {
     const [fase] = hidratarDraft(DRAFT, COM_CRONOGRAMA).cronograma.fases;
 
-    expect(fase.faseCanonicaId).toBe('fase-canonica-homologacao');
+    expect(fase.tipoFaseId).toBe('tipo-fase-homologacao');
     expect(fase.bancasRequeridas).toEqual([
       {
         id: 'snapshot-banca',
@@ -47,7 +47,7 @@ describe('hidratarDraft — cronograma e etapas', () => {
     expect(fase.unidadeResponsavelId).toBeNull();
   });
 
-  it('guarda o código oficial ao lado do identificador da fase', () => {
+  it('guarda o código do tipo de fase ao lado do identificador da fase', () => {
     const [fase] = hidratarDraft(DRAFT, COM_CRONOGRAMA).cronograma.fases;
 
     expect(fase.codigo).toBe('HOMOLOGACAO_INSCRICOES');

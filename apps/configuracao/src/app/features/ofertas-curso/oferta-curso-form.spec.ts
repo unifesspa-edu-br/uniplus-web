@@ -142,7 +142,7 @@ describe('formulário de oferta de curso', () => {
     expect(mensagemDeErroDaOferta(preenchido().controls.codigoNoSistemaAcademico)).toBeNull();
   });
 
-  it('os valores da oferta trazem a origem da unidade e ordenam os turnos canonicamente', () => {
+  it('os valores da oferta trazem a origem da unidade e ordenam os turnos na ordem padrão', () => {
     const valores = valoresDaOferta({
       ...oferta,
       turnos: [dadosDaOferta.turnos[2], dadosDaOferta.turnos[0]],

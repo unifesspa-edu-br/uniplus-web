@@ -18,7 +18,7 @@ import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '../support/vocabulario-de-tipos
 export interface FaseDoServidorParcial {
   readonly id?: string;
   readonly codigo?: string;
-  readonly faseCanonica?: Partial<FaseCronogramaDto['faseCanonica']>;
+  readonly tipoFase?: Partial<FaseCronogramaDto['tipoFase']>;
   readonly cronograma?: Partial<FaseCronogramaDto['cronograma']>;
   readonly publicacoes?: Partial<FaseCronogramaDto['publicacoes']>;
   readonly bancasRequeridas?: FaseCronogramaDto['bancasRequeridas'];
@@ -34,7 +34,7 @@ export interface EtapaDoServidorParcial {
   readonly bancas?: EtapaProcessoDto['bancas'];
 }
 
-const FASE_CANONICA: FaseCronogramaDto['faseCanonica'] = {
+const TIPO_FASE: FaseCronogramaDto['tipoFase'] = {
   origemId: '01960000-0000-7000-0000-000000000904',
   origemData: ORIGEM_NO_EDITAL,
   agrupaEtapas: false,
@@ -66,7 +66,7 @@ export function faseDoServidor(parcial: FaseDoServidorParcial = {}): FaseCronogr
     chave: 'fase-1',
     id: parcial.id ?? '01960000-0000-7000-0000-000000000a01',
     codigo: parcial.codigo ?? 'INSCRICAO',
-    faseCanonica: { ...FASE_CANONICA, ...parcial.faseCanonica },
+    tipoFase: { ...TIPO_FASE, ...parcial.tipoFase },
     cronograma: { ...CRONOGRAMA_DA_FASE, ...parcial.cronograma },
     publicacoes: { ...PUBLICACOES_DA_FASE, ...parcial.publicacoes },
     bancasRequeridas: parcial.bancasRequeridas ?? [],

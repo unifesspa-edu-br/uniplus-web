@@ -49,7 +49,7 @@ describe('FasePassoComponent', () => {
       it('volta o filtro a todos e apaga o aviso ao trocar de fase', () => {
         comCronograma(
           fase({}),
-          fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+          fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
         );
         exigencias().alternarExigencia(ID_CPF, true);
         documentos().filtroDoPublico.set('condicao:Cor ou raça é INDIGENA');
@@ -75,7 +75,7 @@ describe('FasePassoComponent', () => {
       it('abre os campos só na fase em que o documento foi aberto', () => {
         comCronograma(
           fase({}),
-          fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+          fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
         );
         documentos().escolherDocumento(ID_CPF);
         documentos().acrescentarDocumento();
@@ -100,7 +100,7 @@ describe('FasePassoComponent', () => {
       it('dá à conferência de cada fase embutida ids próprios', () => {
         comCronograma(
           fase({}),
-          fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+          fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
         );
         const segunda = TestBed.createComponent(FasePassoComponent);
         segunda.componentRef.setInput('faseFixada', ID_HOMOLOGACAO);

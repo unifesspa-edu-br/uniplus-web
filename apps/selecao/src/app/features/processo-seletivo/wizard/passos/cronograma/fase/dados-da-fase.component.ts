@@ -45,7 +45,7 @@ export class DadosDaFaseComponent {
 
   /** As recusas do servidor ao campo da fase, ativas e a conferir, na ordem em que se leem. */
   protected recusasDoCampo(item: FaseNaLinhaDoTempo, campo: CampoDaRecusaDaFase) {
-    return this.recusas.recusasDoCampo(item.grupo.controls.faseCanonicaId.value, campo);
+    return this.recusas.recusasDoCampo(item.grupo.controls.tipoFaseId.value, campo);
   }
 
   private readonly haFimOuRecusa = computed(() => {

@@ -175,7 +175,7 @@ describe('FatosCandidatoPage — definição do fato', () => {
         .expectOne(urlDoFato(derivadoBooleano))
         .flush(emManutencao(structuredClone(derivadoBooleano)));
       await p.propagar();
-      for (const req of p.http.match((r) => r.url.endsWith('/fases-canonicas'))) {
+      for (const req of p.http.match((r) => r.url.endsWith('/tipos-de-fase'))) {
         req.flush(...problema(500, { code: 'uniplus.internal.unexpected' }));
       }
       p.atenderApoios();

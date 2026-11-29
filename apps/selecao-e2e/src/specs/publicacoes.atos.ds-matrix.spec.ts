@@ -20,7 +20,7 @@ async function abrirPublicacoes(page: Page, nomeDoProject: string): Promise<void
     page,
     [
       ['selecao/campos-divulgacao', []],
-      ['configuracao/fases-canonicas', []],
+      ['configuracao/tipos-de-fase', []],
     ],
     CORS_HEADERS,
   );

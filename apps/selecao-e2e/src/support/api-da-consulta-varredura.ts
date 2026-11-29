@@ -5,7 +5,7 @@ import {
   ATO_DO_PROCESSO,
   ATO_PUBLICADO,
   DOCUMENTO_DO_EDITAL,
-  FASES_CANONICAS,
+  TIPOS_DE_FASE,
   ID_DO_PROCESSO_COMPLETO,
   PROCESSO_PUBLICADO_COMPLETO,
   SNAPSHOT_VIGENTE,
@@ -52,7 +52,7 @@ async function atenderProcesso(route: Route, status: string): Promise<void> {
 
 async function mockarCatalogosDaConsulta(page: Page): Promise<void> {
   await responder(page, /\/api\/configuracao\/tipos-processo(\?.*)?$/, TIPOS_DE_PROCESSO, CORS);
-  await responder(page, /\/api\/configuracao\/fases-canonicas(\?.*)?$/, FASES_CANONICAS, CORS);
+  await responder(page, /\/api\/configuracao\/tipos-de-fase(\?.*)?$/, TIPOS_DE_FASE, CORS);
   await responder(
     page,
     /\/api\/selecao\/fundamentos-isencao(\?.*)?$/,

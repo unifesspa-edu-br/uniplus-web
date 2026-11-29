@@ -17,8 +17,8 @@ const doRecurso = (identificador: string) => ({ lista: 'recursos', identificador
 
 const CRONOGRAMA: CronogramaConferido = {
   fases: [
-    umaFaseDoCronograma({ codigo: 'INSCRICAO', faseCanonicaId: 'f1' }),
-    umaFaseDoCronograma({ codigo: 'CLASSIFICACAO', faseCanonicaId: 'f2' }),
+    umaFaseDoCronograma({ codigo: 'INSCRICAO', tipoFaseId: 'f1' }),
+    umaFaseDoCronograma({ codigo: 'CLASSIFICACAO', tipoFaseId: 'f2' }),
   ],
   etapas: [
     umaEtapaDoCronograma({
@@ -35,7 +35,7 @@ const DUAS_PUBLICACOES = [
 const COM_PUBLICACOES: CronogramaConferido = {
   ...CRONOGRAMA,
   fases: [
-    umaFaseDoCronograma({ codigo: 'INSCRICAO', faseCanonicaId: 'f1', produtos: DUAS_PUBLICACOES }),
+    umaFaseDoCronograma({ codigo: 'INSCRICAO', tipoFaseId: 'f1', produtos: DUAS_PUBLICACOES }),
   ],
 };
 

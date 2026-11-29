@@ -64,7 +64,7 @@ export interface RecursoForm {
  * um desligamento acidental não custar o que já foi preenchido.
  */
 export interface FaseConfigForm {
-  readonly faseCanonicaId: FormControl<string>;
+  readonly tipoFaseId: FormControl<string>;
   readonly codigo: FormControl<string>;
   readonly ordem: FormControl<number>;
   readonly inicio: FormControl<string | null>;
@@ -97,7 +97,7 @@ const RECURSO_EM_BRANCO: RecursoDaFase = {
 
 type IdentificacaoEPeriodoDaFase = Pick<
   FaseConfigForm,
-  | 'faseCanonicaId'
+  | 'tipoFaseId'
   | 'codigo'
   | 'ordem'
   | 'inicio'
@@ -115,7 +115,7 @@ export function grupoDaConfiguracaoDaFase(fase: FaseDoCronograma): FormGroup<Fas
 
 function controlesDeIdentificacaoEPeriodo(fase: FaseDoCronograma): IdentificacaoEPeriodoDaFase {
   return {
-    faseCanonicaId: controle(fase.faseCanonicaId),
+    tipoFaseId: controle(fase.tipoFaseId),
     codigo: controle(fase.codigo),
     ordem: controle(fase.ordem),
     inicio: controle<string | null>(fase.inicio),

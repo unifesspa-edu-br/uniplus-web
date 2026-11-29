@@ -66,11 +66,11 @@ describe('CronogramaPassoComponent: edição da fase pelo rascunho', () => {
   it('mantém os grupos quando o rascunho hidratado do servidor tem a fase editada', () => {
     const dto = dtoComCronograma({
       cronogramaFases: [
-        faseDoServidor({ faseCanonica: { origemId: ID_INSCRICAO } }),
+        faseDoServidor({ tipoFase: { origemId: ID_INSCRICAO } }),
         faseDoServidor({
           id: 'fase-2',
           codigo: 'HOMOLOGACAO_INSCRICOES',
-          faseCanonica: { origemId: ID_AVALIACAO },
+          tipoFase: { origemId: ID_AVALIACAO },
         }),
       ],
       etapas: [etapaDoServidor()],

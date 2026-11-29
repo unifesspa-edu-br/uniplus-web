@@ -159,7 +159,7 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
 
     it('na recusa por fase sem unidade, lista só as fases sem unidade e leva ao Cronograma na fase escolhida', async () => {
       const fase = (codigo: string, unidadeResponsavelId: string | null): FaseDoCronograma => ({
-        faseCanonicaId: `id-${codigo}`,
+        tipoFaseId: `id-${codigo}`,
         codigo,
         ordem: 1,
         inicio: null,

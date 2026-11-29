@@ -10,11 +10,11 @@ import {
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CONFIGURACAO_BASE_PATH, PrecedenciaFaseDto } from '@uniplus/shared-data/configuracao';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
-import { FasesDoGrafoStore } from './fases-do-grafo.store';
+import { FasesDasPrecedenciasStore } from './fases-das-precedencias.store';
 
 /**
- * Janela da listagem. Um grafo acíclico sobre as dezesseis fases canônicas comporta até 120
- * arestas (16 × 15 ÷ 2), acima desta janela: o pager navega por cursor entre as páginas, e a busca
+ * Janela da listagem. Um conjunto acíclico sobre os dezesseis tipos de fase comporta até 120
+ * precedências (16 × 15 ÷ 2), acima desta janela: o pager navega por cursor entre as páginas, e a busca
  * no navegador vale apenas para a página carregada.
  */
 const PAGE_SIZE = 100;
@@ -24,7 +24,7 @@ export class PrecedenciasFaseStore {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
-  private readonly fases = inject(FasesDoGrafoStore);
+  private readonly fases = inject(FasesDasPrecedenciasStore);
 
   private readonly pagina = signal<CursorPagina | undefined>(undefined);
 
@@ -36,20 +36,20 @@ export class PrecedenciasFaseStore {
 
   private readonly navegacao = navegacaoPorCursor(this.lista, this.pagina);
 
-  readonly arestas = this.navegacao.itens;
+  readonly precedencias = this.navegacao.itens;
   readonly termoBusca = signal('');
   /** O endpoint só aceita cursor e limite, sem filtro de texto: a busca casa código e nome na página carregada. */
-  readonly arestasFiltradas = computed(() => {
+  readonly precedenciasFiltradas = computed(() => {
     const termo = this.termoBusca().trim().toLocaleLowerCase('pt-BR');
     if (termo.length === 0) {
-      return this.arestas();
+      return this.precedencias();
     }
-    return this.arestas().filter((aresta) =>
+    return this.precedencias().filter((precedencia) =>
       [
-        aresta.antecessoraCodigo,
-        aresta.sucessoraCodigo,
-        this.fases.nomeDaFase(aresta.antecessoraCodigo),
-        this.fases.nomeDaFase(aresta.sucessoraCodigo),
+        precedencia.antecessoraCodigo,
+        precedencia.sucessoraCodigo,
+        this.fases.nomeDaFase(precedencia.antecessoraCodigo),
+        this.fases.nomeDaFase(precedencia.sucessoraCodigo),
       ].some((alvo) => alvo.toLocaleLowerCase('pt-BR').includes(termo)),
     );
   });

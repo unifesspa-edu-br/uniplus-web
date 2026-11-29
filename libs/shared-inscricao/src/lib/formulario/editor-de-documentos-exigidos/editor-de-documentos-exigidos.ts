@@ -126,7 +126,7 @@ export class EditorDeDocumentosExigidosComponent {
   private readonly injector = inject(Injector);
 
   readonly documentos = input.required<readonly DocumentoExigidoDoFormulario[]>();
-  /** As fases canônicas, pelo código. */
+  /** Os tipos de fase, pelo código. */
   readonly fases = input.required<readonly OpcaoDoDocumento[]>();
   /** Os tipos de documento do cadastro, pelo código. */
   readonly tipos = input.required<readonly OpcaoDoDocumento[]>();

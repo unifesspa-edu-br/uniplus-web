@@ -12,7 +12,7 @@ import {
   CONFIGURACAO_BASE_PATH,
   fatoComOperadores,
   FatoDoCatalogoDto,
-  FaseCanonicaDto,
+  TipoFaseDto,
   ModeloFormularioView,
   TermosConsentimentoApi,
   TipoDocumentoDto,
@@ -76,10 +76,10 @@ export class ModeloFormularioEdicaoStore {
     url: `${this.basePath}/api/configuracao/fatos-candidato`,
     context: withVendorMime('fato-candidato', 1),
   }));
-  private readonly fasesCanonicas = useApiResource<readonly FaseCanonicaDto[]>(() => ({
-    url: `${this.basePath}/api/configuracao/fases-canonicas`,
+  private readonly tiposDeFase = useApiResource<readonly TipoFaseDto[]>(() => ({
+    url: `${this.basePath}/api/configuracao/tipos-de-fase`,
     params: new HttpParams().set('limit', '100'),
-    context: withVendorMime('fase-canonica', 1),
+    context: withVendorMime('tipo-fase', 1),
   }));
   private readonly tiposDocumento = useApiResource<readonly TipoDocumentoDto[]>(() => ({
     url: `${this.basePath}/api/configuracao/tipos-documento`,
@@ -131,14 +131,14 @@ export class ModeloFormularioEdicaoStore {
     () => this.tipos.problem() !== null || this.tipos.error() !== undefined,
   );
   readonly fases = computed<readonly OpcaoDoDocumento[]>(() =>
-    (this.fasesCanonicas.data() ?? []).map(({ codigo, nome }) => ({ codigo, nome })),
+    (this.tiposDeFase.data() ?? []).map(({ codigo, nome }) => ({ codigo, nome })),
   );
   readonly tiposDeDocumento = computed<readonly OpcaoDoDocumento[]>(() =>
     (this.tiposDocumento.data() ?? []).map(({ codigo, nome }) => ({ codigo, nome })),
   );
   readonly consequencias = computed(() => this.consequenciasDoDescumprimento.data() ?? []);
   readonly vocabularioDosDocumentosComErro = computed(() =>
-    [this.fasesCanonicas, this.tiposDocumento, this.consequenciasDoDescumprimento].some(
+    [this.tiposDeFase, this.tiposDocumento, this.consequenciasDoDescumprimento].some(
       (recurso) => recurso.problem() !== null || recurso.error() !== undefined,
     ),
   );
@@ -147,7 +147,7 @@ export class ModeloFormularioEdicaoStore {
   readonly termosCarregando = signal(false);
   readonly vocabularioDosDocumentosCarregando = computed(
     () =>
-      this.fasesCanonicas.isLoading() ||
+      this.tiposDeFase.isLoading() ||
       this.tiposDocumento.isLoading() ||
       this.consequenciasDoDescumprimento.isLoading(),
   );
@@ -208,7 +208,7 @@ export class ModeloFormularioEdicaoStore {
   }
 
   recarregarVocabularioDosDocumentos(): void {
-    this.fasesCanonicas.reload();
+    this.tiposDeFase.reload();
     this.tiposDocumento.reload();
     this.consequenciasDoDescumprimento.reload();
   }

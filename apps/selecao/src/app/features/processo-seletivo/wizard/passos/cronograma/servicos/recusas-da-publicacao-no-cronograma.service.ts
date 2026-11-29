@@ -94,8 +94,8 @@ export class RecusasDaPublicacaoNoCronograma {
   }
 
   /** Todas as recusas da fase, ativas e a conferir, sem ordem. */
-  recusasDaFase(faseCanonicaId: string): readonly RecusaOrdenada[] {
-    const fase = this.cronograma().fases.find((f) => f.faseCanonicaId === faseCanonicaId);
+  recusasDaFase(tipoFaseId: string): readonly RecusaOrdenada[] {
+    const fase = this.cronograma().fases.find((f) => f.tipoFaseId === tipoFaseId);
     return fase === undefined ? [] : (this.distribuicao().porFase.get(fase.codigo) ?? []);
   }
 

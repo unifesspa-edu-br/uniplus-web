@@ -115,8 +115,8 @@ describe('FasePassoComponent', () => {
         });
       }
 
-      function exigirCpfNaFase(faseCanonicaId: string): void {
-        abrirFase(faseCanonicaId);
+      function exigirCpfNaFase(tipoFaseId: string): void {
+        abrirFase(tipoFaseId);
         documentos().escolherDocumento(ID_CPF);
         documentos().acrescentarDocumento();
         gatilho().escolherExigidoDe(ID_CPF, 'quem');
@@ -137,7 +137,7 @@ describe('FasePassoComponent', () => {
         TestBed.inject(CatalogoDeFatos).fatos.set([PARENTESCO]);
         comCronograma(
           fase({}),
-          fase({ faseCanonicaId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
+          fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
         );
       });
 

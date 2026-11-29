@@ -217,7 +217,7 @@ describe('HomologacaoDaFaseComponent: edição do exame e motivo desfavorável',
         cadastro: [SEM_RESULTADO_NO_CADASTRO, OUTRO_MOTIVO],
         escolhidos: [
           escolhidoPeloProcesso(SEM_RESULTADO_NO_CADASTRO, ID_AVALIACAO),
-          escolhidoPeloProcesso(OUTRO_MOTIVO, 'fase-canonica-de-outra'),
+          escolhidoPeloProcesso(OUTRO_MOTIVO, 'tipo-fase-de-outra'),
         ],
       });
 

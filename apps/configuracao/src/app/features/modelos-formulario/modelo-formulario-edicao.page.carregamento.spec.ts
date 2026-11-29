@@ -136,7 +136,7 @@ describe('ModeloFormularioEdicaoPage', () => {
     const tela = await carregar(modelo, [], FASES, ['fases', 'tipos-documento']);
 
     await tentarNovamenteComFoco(tela, 'Fases, tipos de documento ou consequências não carregados');
-    controller.expectOne((r) => r.url === `${BASE}/api/configuracao/fases-canonicas`).flush(FASES);
+    controller.expectOne((r) => r.url === `${BASE}/api/configuracao/tipos-de-fase`).flush(FASES);
     controller.expectOne((r) => r.url === `${BASE}/api/configuracao/tipos-documento`).flush([]);
     controller.expectOne((r) => r.url === URL_DAS_CONSEQUENCIAS).flush([]);
     await concluirANovaTentativa();

@@ -95,7 +95,7 @@ async function avancarGravacao(tela: ContextoDoCronograma): Promise<void> {
   await tela.gravouEtapas();
   tela.controller.expectOne(ROTA_PROCESSO).flush({
     ...PROCESSO_COM_ETAPA_GRAVADA,
-    cronogramaFases: [{ id: ID_AVALIACAO, codigo: 'AVALIACAO', faseCanonica: {} }],
+    cronogramaFases: [{ id: ID_AVALIACAO, codigo: 'AVALIACAO', tipoFase: {} }],
     formularios: [FORMULARIO_NA_AVALIACAO],
   });
   await tela.proximoPasso();

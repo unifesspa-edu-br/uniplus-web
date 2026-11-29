@@ -1,0 +1,324 @@
+<ui-drawer
+  class="form-drawer"
+  [(visible)]="aberto"
+  heading="Editar tipo de fase"
+  ariaLabel="Editar tipo de fase"
+  position="right"
+  [closable]="!salvando()"
+>
+  <span class="sr-only" role="status">{{ anuncio() }}</span>
+  @if (erro()) {
+    <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
+  }
+
+  <form
+    [formGroup]="form()"
+    id="cfg-tipo-fase-form"
+    (ngSubmit)="aoEnviar()"
+    novalidate
+    class="form-drawer__form"
+  >
+    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
+      <section aria-labelledby="cfg-fase-identificacao">
+        <h3 id="cfg-fase-identificacao" class="form-section__title">Identificação</h3>
+        <div class="form-grid form-grid--1col">
+          <label class="field" [class.is-error]="erroDoCampo('codigo')">
+            <span class="field__label is-required">Código</span>
+            <input
+              class="input"
+              type="text"
+              formControlName="codigo"
+              readonly
+              [attr.aria-invalid]="erroDoCampo('codigo') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('codigo') ? 'cfg-fase-erro-codigo' : null"
+              aria-required="true"
+            />
+            <span class="field__hint">Imutável após criação.</span>
+            @if (erroDoCampo('codigo')) {
+              <span class="field__error" id="cfg-fase-erro-codigo">
+                {{ erroDoCampo('codigo') }}</span
+              >
+            }
+          </label>
+          <label class="field" [class.is-error]="erroDoCampo('unidadeSugeridaId')">
+            <span class="field__label">Unidade sugerida</span>
+            <select
+              class="select"
+              formControlName="unidadeSugeridaId"
+              [attr.aria-invalid]="erroDoCampo('unidadeSugeridaId') ? 'true' : null"
+              [attr.aria-describedby]="
+                erroDoCampo('unidadeSugeridaId') ? 'cfg-fase-erro-unidadeSugeridaId' : null
+              "
+            >
+              <option value="">Nenhuma</option>
+              @for (unidade of unidadesParaEscolha(); track unidade.id) {
+                <option [value]="unidade.id">
+                  {{ unidade.rotulo }}{{ unidade.removida ? ' (removida do cadastro)' : '' }}
+                </option>
+              }
+            </select>
+            <span class="field__hint">
+              Opcional. Vira a unidade responsável inicial desta fase quando ela é acrescentada ao
+              cronograma de um processo; o cronograma continua permitindo trocá-la.
+            </span>
+            <ui-falha-de-leitura-do-campo [leitura]="leituraDasUnidades()" />
+            @if (erroDoCampo('unidadeSugeridaId')) {
+              <span class="field__error" id="cfg-fase-erro-unidadeSugeridaId">{{
+                erroDoCampo('unidadeSugeridaId')
+              }}</span>
+            }
+          </label>
+          <label class="field" [class.is-error]="erroDoCampo('nome')">
+            <span class="field__label is-required">Nome</span>
+            <input
+              class="input"
+              type="text"
+              formControlName="nome"
+              [attr.aria-invalid]="erroDoCampo('nome') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('nome') ? 'cfg-fase-erro-nome' : null"
+              aria-required="true"
+            />
+            @if (erroDoCampo('nome')) {
+              <span class="field__error" id="cfg-fase-erro-nome">{{ erroDoCampo('nome') }}</span>
+            }
+          </label>
+          <label class="field" [class.is-error]="erroDoCampo('descricao')">
+            <span class="field__label">Descrição</span>
+            <textarea
+              class="textarea"
+              formControlName="descricao"
+              [attr.aria-invalid]="erroDoCampo('descricao') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('descricao') ? 'cfg-fase-erro-descricao' : null"
+            ></textarea>
+            @if (erroDoCampo('descricao')) {
+              <span class="field__error" id="cfg-fase-erro-descricao">{{
+                erroDoCampo('descricao')
+              }}</span>
+            }
+          </label>
+          <label class="field" [class.is-error]="erroDoCampo('origemData')">
+            <span class="field__label is-required">Origem da data</span>
+            <select
+              class="select"
+              id="cfg-fase-origem-data"
+              formControlName="origemData"
+              [attr.aria-invalid]="erroDoCampo('origemData') ? 'true' : null"
+              [attr.aria-describedby]="
+                leituraDasOrigens.visivel()
+                  ? 'cfg-fase-falha-origem'
+                  : erroDoCampo('origemData')
+                    ? 'cfg-fase-erro-origemData'
+                    : null
+              "
+              aria-required="true"
+            >
+              <option [ngValue]="null" disabled>Selecione a origem da data</option>
+              @for (origem of origensData.opcoes(); track origem.codigo) {
+                <option [value]="origem.codigo">{{ origem.rotulo }}</option>
+              }
+            </select>
+            @if (origensData.carregando() && !leituraDasOrigens.visivel()) {
+              <span role="status">Carregando origens da data…</span>
+            }
+            <span class="field__hint"> A escolha determina quando a data será definida. </span>
+            @if (erroDoCampo('origemData')) {
+              <span class="field__error" id="cfg-fase-erro-origemData">{{
+                erroDoCampo('origemData')
+              }}</span>
+            }
+          </label>
+          <ui-falha-de-leitura-do-campo id="cfg-fase-falha-origem" [leitura]="leituraDasOrigens" />
+          <label class="field" [class.is-error]="erroDoCampo('baseLegal')">
+            <span class="field__label">Base legal</span>
+            <input
+              class="input"
+              type="text"
+              formControlName="baseLegal"
+              [attr.aria-invalid]="erroDoCampo('baseLegal') ? 'true' : null"
+              placeholder="Ex.: Lei 9.784/1999, art. 56"
+              [attr.aria-describedby]="erroDoCampo('baseLegal') ? 'cfg-fase-erro-baseLegal' : null"
+            />
+            <span class="field__hint">Dispositivo legal aplicável. Opcional.</span>
+            @if (erroDoCampo('baseLegal')) {
+              <span class="field__error" id="cfg-fase-erro-baseLegal">{{
+                erroDoCampo('baseLegal')
+              }}</span>
+            }
+          </label>
+        </div>
+      </section>
+
+      <fieldset class="form-section">
+        <legend class="form-section__title">Inscrição</legend>
+        <div class="form-grid form-grid--1col">
+          <div
+            id="cfg-fase-grupo-coleta-inscricao"
+            [hidden]="ehFaseDeIsencao() && !erroDoCampo('coletaInscricao')"
+          >
+            <label class="field" [class.is-error]="erroDoCampo('coletaInscricao')">
+              <span class="field__label">Coleta inscrição</span>
+              <select
+                class="select"
+                formControlName="coletaInscricao"
+                [attr.aria-invalid]="erroDoCampo('coletaInscricao') ? 'true' : null"
+                [attr.aria-describedby]="
+                  erroDoCampo('coletaInscricao') ? 'cfg-fase-erro-coletaInscricao' : null
+                "
+              >
+                <option [ngValue]="true">Sim</option>
+                <option [ngValue]="false">Não</option>
+              </select>
+              <span class="field__hint">A fase recebe inscrições de candidatos.</span>
+              <span class="field__live" aria-live="polite">
+                @if (erroDoCampo('coletaInscricao')) {
+                  <span class="field__error" id="cfg-fase-erro-coletaInscricao">{{
+                    erroDoCampo('coletaInscricao')
+                  }}</span>
+                }
+              </span>
+            </label>
+          </div>
+          <label class="field" [class.is-error]="erroDoCampo('coletaSolicitacaoIsencao')">
+            <span class="field__label">Coleta solicitação de isenção</span>
+            <input
+              class="input"
+              type="text"
+              data-testid="cfg-fase-coleta-isencao"
+              [attr.aria-invalid]="erroDoCampo('coletaSolicitacaoIsencao') ? 'true' : null"
+              [attr.aria-describedby]="
+                erroDoCampo('coletaSolicitacaoIsencao')
+                  ? 'cfg-fase-erro-coletaSolicitacaoIsencao'
+                  : null
+              "
+              [value]="ehFaseDeIsencao() ? 'Sim' : 'Não'"
+              readonly
+            />
+            <span class="field__live" aria-live="polite">
+              @if (erroDoCampo('coletaSolicitacaoIsencao')) {
+                <span class="field__error" id="cfg-fase-erro-coletaSolicitacaoIsencao">{{
+                  erroDoCampo('coletaSolicitacaoIsencao')
+                }}</span>
+              }
+            </span>
+            <span class="field__hint">
+              Só a fase de solicitação de isenção recebe pedidos de isenção da taxa. Ela não recebe
+              inscrições, pois os dois períodos têm prazos distintos.
+            </span>
+          </label>
+          <label class="field" [class.is-error]="erroDoCampo('organizadaEmChamadas')">
+            <span class="field__label is-required">Organizada em chamadas</span>
+            <select
+              class="select"
+              formControlName="organizadaEmChamadas"
+              [attr.aria-invalid]="erroDoCampo('organizadaEmChamadas') ? 'true' : null"
+              [attr.aria-describedby]="
+                erroDoCampo('organizadaEmChamadas')
+                  ? 'cfg-fase-erro-organizadaEmChamadas cfg-fase-ajuda-organizadaEmChamadas'
+                  : 'cfg-fase-ajuda-organizadaEmChamadas'
+              "
+              aria-required="true"
+            >
+              <option [ngValue]="null" disabled>Selecione sim ou não</option>
+              <option [ngValue]="true">Sim</option>
+              <option [ngValue]="false">Não</option>
+            </select>
+            <span class="field__hint" id="cfg-fase-ajuda-organizadaEmChamadas">
+              A fase é conduzida por chamadas, como a habilitação: cada chamada tem os seus
+              convocados. O edital que usar esta fase passa a exigir nela ao menos um formulário
+              obrigatório, que vale para todos os convocados.
+            </span>
+            @if (erroDoCampo('organizadaEmChamadas')) {
+              <span class="field__error" id="cfg-fase-erro-organizadaEmChamadas">{{
+                erroDoCampo('organizadaEmChamadas')
+              }}</span>
+            }
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset
+        id="cfg-fase-grupo-agrupa"
+        [hidden]="!showGrupoAgrupa() && !erroDoCampo('agrupaEtapas')"
+        class="form-section"
+      >
+        <legend class="form-section__title">Agrupamento de etapas</legend>
+        <label class="field" [class.is-error]="erroDoCampo('agrupaEtapas')">
+          <span class="field__label">Agrupa etapas</span>
+          <select
+            class="select"
+            formControlName="agrupaEtapas"
+            [attr.aria-invalid]="erroDoCampo('agrupaEtapas') ? 'true' : null"
+            [attr.aria-describedby]="
+              erroDoCampo('agrupaEtapas') ? 'cfg-fase-erro-agrupaEtapas' : null
+            "
+          >
+            <option [ngValue]="true">Sim</option>
+            <option [ngValue]="false">Não</option>
+          </select>
+          <span class="field__hint">Aplicável apenas às fases que admitem agrupar etapas.</span>
+          <span class="field__live" aria-live="polite">
+            @if (erroDoCampo('agrupaEtapas')) {
+              <span class="field__error" id="cfg-fase-erro-agrupaEtapas">{{
+                erroDoCampo('agrupaEtapas')
+              }}</span>
+            }
+          </span>
+        </label>
+      </fieldset>
+      <fieldset id="cfg-fase-grupo-reenvio" class="form-section">
+        <legend class="form-section__title">Reenvio de documento</legend>
+        <label class="field" [class.is-error]="erroDoCampo('permitePedidoDeReenvio')">
+          <span class="field__label">Permite pedir reenvio de documento</span>
+          <select
+            class="select"
+            formControlName="permitePedidoDeReenvio"
+            [attr.aria-invalid]="erroDoCampo('permitePedidoDeReenvio') ? 'true' : null"
+            [attr.aria-describedby]="
+              erroDoCampo('permitePedidoDeReenvio')
+                ? 'cfg-fase-ajuda-permitePedidoDeReenvio cfg-fase-erro-permitePedidoDeReenvio'
+                : 'cfg-fase-ajuda-permitePedidoDeReenvio'
+            "
+          >
+            <option [ngValue]="true">Sim</option>
+            <option [ngValue]="false">Não</option>
+          </select>
+          <span class="field__hint" id="cfg-fase-ajuda-permitePedidoDeReenvio"
+            >Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o
+            reenvie.</span
+          >
+          <span class="field__live" aria-live="polite">
+            @if (erroDoCampo('permitePedidoDeReenvio')) {
+              <span class="field__error" id="cfg-fase-erro-permitePedidoDeReenvio">{{
+                erroDoCampo('permitePedidoDeReenvio')
+              }}</span>
+            }
+          </span>
+        </label>
+      </fieldset>
+    </fieldset>
+  </form>
+
+  <div class="form-drawer__footer">
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [disabled]="salvando()"
+      (click)="cancelar.emit()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      form="cfg-tipo-fase-form"
+      class="btn btn--primary"
+      [attr.aria-disabled]="salvando() || !origemDisponivel() ? 'true' : null"
+      [attr.aria-busy]="salvando() ? 'true' : null"
+      (click)="salvando() || !origemDisponivel() ? $event.preventDefault() : null"
+    >
+      @if (salvando()) {
+        <ui-spinner spinnerSize="sm" />
+      }
+      {{ salvando() ? 'Salvando...' : 'Salvar tipo de fase' }}
+    </button>
+  </div>
+</ui-drawer>

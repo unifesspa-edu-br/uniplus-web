@@ -3,7 +3,7 @@ import { recurso } from '../fase/configuracao-da-fase.testing';
 import { type EtapaPontuada, type FaseDoCronograma } from '../../processo-seletivo.models';
 import {
   problemasDe,
-  faseCanonica,
+  tipoFase,
   fase,
   etapa,
   PRELIMINAR,
@@ -34,17 +34,17 @@ describe('o que impede gravar o cronograma', () => {
    */
 
   it('fase de data definida na execução que coleta inscrição exige a janela', () => {
-    const inscricao = faseCanonica({
+    const inscricao = tipoFase({
       id: 'id-inscricao',
       codigo: 'COLETA_INSCRICAO',
       nome: 'Inscrição',
       origemData: {
-        codigo: 'NA_EXECUCAO' as ReturnType<typeof faseCanonica>['origemData']['codigo'],
+        codigo: 'NA_EXECUCAO' as ReturnType<typeof tipoFase>['origemData']['codigo'],
         rotulo: 'Na execução',
       },
       coletaInscricao: true,
     });
-    const semJanela = fase({ faseCanonicaId: inscricao.id, codigo: 'COLETA_INSCRICAO' });
+    const semJanela = fase({ tipoFaseId: inscricao.id, codigo: 'COLETA_INSCRICAO' });
 
     const problemas = problemasDe([semJanela], [], new Map([[inscricao.id, inscricao]]), []);
 
@@ -52,7 +52,7 @@ describe('o que impede gravar o cronograma', () => {
   });
 
   it('fase com janela própria e sem definitivo exige o início, e o Fim só na publicação', () => {
-    const semJanela = fase({ faseCanonicaId: AVALIACAO.id, codigo: 'AVALIACAO' });
+    const semJanela = fase({ tipoFaseId: AVALIACAO.id, codigo: 'AVALIACAO' });
 
     const problemas = problemasDe([semJanela], [etapaValida], catalogoDeFases, []);
 
@@ -67,7 +67,7 @@ describe('o que impede gravar o cronograma', () => {
 
   it('fase com janela própria e definitivo exige data e hora de início e de fim', () => {
     const semJanela = fase({
-      faseCanonicaId: AVALIACAO.id,
+      tipoFaseId: AVALIACAO.id,
       codigo: 'AVALIACAO',
       produtos: [DEFINITIVO],
     });
@@ -79,7 +79,7 @@ describe('o que impede gravar o cronograma', () => {
 
   it('fim antes do início é recusado', () => {
     const invertida = fase({
-      faseCanonicaId: AVALIACAO.id,
+      tipoFaseId: AVALIACAO.id,
       codigo: 'AVALIACAO',
       inicio: '2026-03-10T08:00:00-03:00',
       fim: '2026-03-01T08:00:00-03:00',
@@ -123,13 +123,19 @@ describe('o que impede gravar o cronograma', () => {
    * causa da que ficou zerada.
    */
 
+  it('recusa tipo de fase repetido com a mensagem exata', () => {
+    expect(
+      problemasDe([faseDeAvaliacao, faseDeAvaliacao], [etapaValida], catalogoDeFases, []),
+    ).toContain('Cada tipo de fase entra uma vez só no cronograma.');
+  });
+
   it('cronograma coerente não relata problema', () => {
     expect(problemasDe([faseDeAvaliacao], [etapaValida], catalogoDeFases, [])).toEqual([]);
   });
 
   it('cobra a pergunta da instância superior em aberto de fase fora do catálogo', () => {
     const foraDoCatalogo = fase({
-      faseCanonicaId: 'id-fora-do-catalogo',
+      tipoFaseId: 'id-fora-do-catalogo',
       codigo: 'FASE_DO_FUTURO',
       regraRecurso: recurso({ admiteInstanciaSuperior: null }),
     });
@@ -148,7 +154,7 @@ describe('o que impede gravar o cronograma', () => {
    */
   it('cobra a publicação que ancora o prazo antes de deixar gravar', () => {
     const semAncora = fase({
-      faseCanonicaId: RESULTADO.id,
+      tipoFaseId: RESULTADO.id,
       codigo: 'RESULTADO_PRELIMINAR',
       produtos: [PRELIMINAR],
       regraRecurso: recurso({ atoAncoraCodigo: '' }),
@@ -171,13 +177,13 @@ describe('a janela própria da etapa', () => {
   const CATALOGO = new Map([
     [
       'id-aval',
-      faseCanonica({ id: 'id-aval', codigo: 'AVALIACAO', nome: 'Avaliação', agrupaEtapas: true }),
+      tipoFase({ id: 'id-aval', codigo: 'AVALIACAO', nome: 'Avaliação', agrupaEtapas: true }),
     ],
   ]);
 
   /** Fase de 10 a 20 de março, a janela contra a qual a etapa é conferida. */
   const avaliacao = fase({
-    faseCanonicaId: 'id-aval',
+    tipoFaseId: 'id-aval',
     codigo: 'AVALIACAO',
     inicio: '2027-03-10T08:00',
     fim: '2027-03-20T18:00',
@@ -259,7 +265,7 @@ describe('a janela própria da etapa', () => {
    */
   it('tolera a etapa com janela própria quando a fase não declara a dela', () => {
     const semJanela = fase({
-      faseCanonicaId: 'id-aval',
+      tipoFaseId: 'id-aval',
       codigo: 'AVALIACAO',
       inicio: null,
       fim: null,

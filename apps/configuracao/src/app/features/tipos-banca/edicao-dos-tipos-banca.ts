@@ -10,7 +10,7 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
-  FasesCanonicasApi,
+  TiposDeFaseApi,
   PapelDaBanca,
   TipoBancaDto,
   TiposBancaApi,
@@ -39,7 +39,7 @@ type Escrita = 'salvando' | 'removendo';
 @Injectable()
 export class EdicaoDosTiposBanca {
   private readonly api = inject(TiposBancaApi);
-  private readonly fasesApi = inject(FasesCanonicasApi);
+  private readonly fasesApi = inject(TiposDeFaseApi);
   private readonly store = inject(TiposBancaStore);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
@@ -97,7 +97,7 @@ export class EdicaoDosTiposBanca {
   readonly mensagemDaConfirmacao = computed(() => {
     const banca = this.bancaParaRemover();
     return banca
-      ? `Deseja remover o tipo de banca ${banca.codigo.codigo}? A remoção impede novos editais de requerer esta banca, mas não altera bancas já congeladas — a cópia por valor permanece íntegra.`
+      ? `Deseja remover o tipo de banca ${banca.codigo.codigo}? Após a remoção, novos editais não poderão exigir esta banca. Os editais existentes manterão os dados da banca que já tinham.`
       : 'Deseja remover este tipo de banca?';
   });
   abrirEdicao(banca: TipoBancaDto): void {

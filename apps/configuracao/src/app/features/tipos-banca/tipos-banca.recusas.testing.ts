@@ -16,7 +16,7 @@ import { tipoDeBanca } from './tipos-banca.testing';
 
 const BASE = 'http://localhost:5000';
 export const LISTA = `${BASE}/api/configuracao/tipos-banca`;
-const FASES = `${BASE}/api/configuracao/fases-canonicas`;
+const FASES = `${BASE}/api/configuracao/tipos-de-fase`;
 export const ESCRITA = `${BASE}/api/configuracao/admin/tipos-banca/b2`;
 export const TITULO_DA_LISTA = '#cfg-tipos-banca-list-title';
 export const banca = tipoDeBanca(TipoDeBancaCodigo.BANCA_ENTREVISTA, {

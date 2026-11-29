@@ -1,6 +1,6 @@
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import { describe, expect, it } from 'vitest';
-import { ID_INSCRICAO, ID_AVALIACAO, FASES_CANONICAS } from './cronograma.testing';
+import { ID_INSCRICAO, ID_AVALIACAO, TIPOS_DE_FASE } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import { AjudantesDeExigencias } from './cronograma-exigencias.testing';
 import { formularioDoRascunho } from '../formulario/formulario-de-inscricao.testing';
@@ -40,8 +40,7 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
 
       const indice = cronograma.fases.controls.findIndex(
         (grupo) =>
-          grupo.controls.codigo.value ===
-          FASES_CANONICAS.find((f) => f.id === ID_AVALIACAO)?.codigo,
+          grupo.controls.codigo.value === TIPOS_DE_FASE.find((f) => f.id === ID_AVALIACAO)?.codigo,
       );
       expect(indice).toBeGreaterThanOrEqual(0);
 
@@ -144,7 +143,7 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
       });
 
       it('confere sem aviso de reenvio a exigência numa fase cujo tipo não permite pedir reenvio', () => {
-        const tipoDaFase = FASES_CANONICAS.find((fase) => fase.id === ID_AVALIACAO);
+        const tipoDaFase = TIPOS_DE_FASE.find((fase) => fase.id === ID_AVALIACAO);
         expect(tipoDaFase?.permitePedidoDeReenvio).toBe(false);
         ofertando('LB_Q');
         comExigenciaDeclarada(NORMA_RESOLVIDA);
@@ -217,7 +216,7 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
           inscricao,
           {
             ...inscricao,
-            faseCanonicaId: ID_AVALIACAO,
+            tipoFaseId: ID_AVALIACAO,
             codigo: 'DIVIDIDA',
             ordem: 2,
             congelados: {

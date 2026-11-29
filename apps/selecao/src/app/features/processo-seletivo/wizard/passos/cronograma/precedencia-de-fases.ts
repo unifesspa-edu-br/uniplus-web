@@ -110,8 +110,8 @@ function trocaDeOrdens(
   antes: readonly FaseDoCronograma[],
   depois: readonly FaseDoCronograma[],
 ): TrocaDeOrdens {
-  const anteriores = new Map(antes.map((fase) => [fase.faseCanonicaId, fase]));
-  const novas = new Map(depois.map((fase) => [fase.faseCanonicaId, fase]));
+  const anteriores = new Map(antes.map((fase) => [fase.tipoFaseId, fase]));
+  const novas = new Map(depois.map((fase) => [fase.tipoFaseId, fase]));
   return { anteriores, novas, retidaNaOrdem: ordensRetidas(anteriores, novas) };
 }
 

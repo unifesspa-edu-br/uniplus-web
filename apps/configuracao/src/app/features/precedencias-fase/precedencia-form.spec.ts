@@ -13,7 +13,7 @@ import {
 } from './precedencia-form';
 import { marcarRecusaDoServidor, recusasDoControle } from '../../shared/formulario';
 
-const aresta: PrecedenciaFaseDto = {
+const precedencia: PrecedenciaFaseDto = {
   id: 'a1',
   antecessoraCodigo: 'INSCRICAO',
   sucessoraCodigo: 'HOMOLOGACAO_INSCRICOES',
@@ -53,9 +53,9 @@ describe('formulário de precedência de fase', () => {
     expect(mensagemDaSucessora(form)).toBe('Campo obrigatório.');
   });
 
-  it('carrega a aresta no formulário e monta os comandos sem vazar campo', () => {
+  it('carrega a precedência no formulário e monta os comandos sem vazar campo', () => {
     const form = criarFormularioDePrecedencia();
-    form.reset(valoresDaPrecedencia(aresta));
+    form.reset(valoresDaPrecedencia(precedencia));
     expect(form.getRawValue()).toEqual({
       antecessoraCodigo: 'INSCRICAO',
       sucessoraCodigo: 'HOMOLOGACAO_INSCRICOES',

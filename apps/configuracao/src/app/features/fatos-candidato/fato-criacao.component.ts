@@ -23,7 +23,7 @@ import {
   resumoDoAgregado,
 } from './fato-candidato.regras';
 import { ID_DO_FATO_DE_MEMBRO, ID_DO_PONTO_DE_RESOLUCAO_DA_CRIACAO } from './ids-do-fato';
-import { lerCatalogoDeFatos, lerFasesCanonicas } from './leituras-do-fato';
+import { lerCatalogoDeFatos, lerTiposDeFase } from './leituras-do-fato';
 
 /**
  * O formulário de criação do fato, com o rodapé do drawer. Existe só com o drawer aberto em
@@ -60,7 +60,7 @@ export class FatoCriacaoComponent {
   protected readonly form = this.edicao.form;
   protected readonly dep = this.edicao.dependencias;
   protected readonly salvando = this.edicao.criando;
-  protected readonly fases = lerFasesCanonicas(
+  protected readonly fases = lerTiposDeFase(
     () => true,
     () => document.getElementById(ID_DO_PONTO_DE_RESOLUCAO_DA_CRIACAO),
   );

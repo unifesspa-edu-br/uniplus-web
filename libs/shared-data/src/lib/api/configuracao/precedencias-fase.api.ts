@@ -20,7 +20,7 @@ export interface PrecedenciasFaseQuery {
 /**
  * Cliente Angular standalone do recurso Precedência de fase (módulo
  * Configuração). Cada registro é uma aresta do grafo de dependência entre as
- * fases canônicas do cronograma (UNI-REQ-0064): a antecessora precede a
+ * tipos de fase do cronograma (UNI-REQ-0064): a antecessora precede a
  * sucessora, e `permiteSobreposicao` diz se as duas podem coexistir no tempo.
  *
  * O par (antecessora, sucessora) é a chave natural e é imutável — o
@@ -29,7 +29,7 @@ export interface PrecedenciasFaseQuery {
  *
  * API thin (ADR-0013): tipos do `schema.ts` gerado; resposta envelopada em
  * `ApiResult<T>` (ADR-0011); versionamento por vendor MIME `precedencia-fase v1`
- * (ADR-0016). Espelha `FasesCanonicasApi`.
+ * (ADR-0016). Espelha `TiposDeFaseApi`.
  */
 @Injectable({ providedIn: 'root' })
 export class PrecedenciasFaseApi {

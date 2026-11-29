@@ -136,7 +136,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
       const gravacao = exigencias.gravar(PROCESSO_ID, 'Gravado.', 'Cronograma');
       controller.expectOne(ROTA_PROCESSO).flush({
         ...PROCESSO_COM_ETAPA_GRAVADA,
-        cronogramaFases: [{ id: ID_AVALIACAO, codigo: 'AVALIACAO', faseCanonica: {} }],
+        cronogramaFases: [{ id: ID_AVALIACAO, codigo: 'AVALIACAO', tipoFase: {} }],
         formularios: [FORMULARIO_NA_AVALIACAO],
       });
       await proximoPasso();
@@ -247,7 +247,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
       const FASE = faseDoServidor({
         id: 'F-INSCRICAO',
         codigo: 'INSCRICAO',
-        faseCanonica: { coletaInscricao: true },
+        tipoFase: { coletaInscricao: true },
       });
       const criado = formularioDoServidor({
         faseId: FASE.id,

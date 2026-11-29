@@ -1,4 +1,4 @@
-import type { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 
 import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
@@ -8,7 +8,7 @@ import { janelaDaInscricao, temFaseDeColetaInscricao } from './periodo-de-inscri
 
 function periodoDeInscricao(
   draft: WizardDraft,
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): string {
   if (temFaseDeColetaInscricao(draft, fasePorId)) {
     return `janela da fase ${janelaDaInscricao(draft, fasePorId)?.nome ?? ''} do cronograma`;
@@ -28,7 +28,7 @@ const CABECALHO_DA_CONFIRMACAO = {
 export function confirmacaoDaPublicacao(
   draft: WizardDraft,
   tiposDeAto: readonly Pick<TipoAtoPublicadoDto, 'codigo' | 'nome'>[],
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): ConfirmacaoDeGravacao {
   return {
     ...CABECALHO_DA_CONFIRMACAO,

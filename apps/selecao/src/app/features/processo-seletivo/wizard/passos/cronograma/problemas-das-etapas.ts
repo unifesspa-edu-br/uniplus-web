@@ -1,5 +1,5 @@
 import { CaraterEtapaCodigo } from '@uniplus/shared-data/selecao';
-import type { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
+import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 
 import type { EtapaPontuada, FaseDoCronograma } from '../../processo-seletivo.models';
 import { descreverFase } from '../../shared/descricao-da-fase';
@@ -65,7 +65,7 @@ function declaraOQueANotaDoEnemNaoTem(etapa: EtapaPontuada): boolean {
 export function problemasDasEtapas(
   fases: readonly FaseDoCronograma[],
   etapas: readonly EtapaPontuada[],
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
   tipoDaEtapa: TipoDaEtapaNoCadastro,
 ): readonly string[] {
   const doPar = problemasDoParDeFaseEEtapas(fases, etapas, fasePorId);
@@ -138,7 +138,7 @@ function problemasDasBancasDasEtapas(etapas: readonly EtapaPontuada[]): readonly
 function problemasDoParDeFaseEEtapas(
   fases: readonly FaseDoCronograma[],
   etapas: readonly EtapaPontuada[],
-  fasePorId: ReadonlyMap<string, FaseCanonicaDto>,
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): readonly string[] {
   const agrupa = fases.some(
     (fase) => descreverFase(fase, fasePorId).exigencias?.agrupaEtapas === true,

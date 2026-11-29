@@ -32,7 +32,7 @@ import { CATALOGOS_DO_CRONOGRAMA } from './catalogos/catalogos-do-cronograma';
 import { ConvencaoDeContagemComponent } from './convencao-de-contagem.component';
 import { CronogramaPassoComponent } from './cronograma.component';
 import {
-  FASES_CANONICAS,
+  TIPOS_DE_FASE,
   ID_RESULTADO,
   PROCESSO_COM_ETAPA_GRAVADA,
   REGRAS_CONSOLIDACAO,
@@ -87,7 +87,7 @@ const PROVEDORES = [
   { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
 ];
 
-type CamposDaFase = Pick<FaseDoCronograma, 'faseCanonicaId' | 'codigo' | 'ordem'> &
+type CamposDaFase = Pick<FaseDoCronograma, 'tipoFaseId' | 'codigo' | 'ordem'> &
   Partial<FaseDoCronograma>;
 type CamposDaEtapa = Pick<EtapaPontuada, 'nome' | 'ordem' | 'faseCodigo'>;
 
@@ -135,7 +135,7 @@ function faseQuePublica(
   bancasRequeridas: readonly BancaRequeridaDaFase[],
 ): FaseDoCronograma {
   return faseDoRascunho({
-    faseCanonicaId: ID_RESULTADO,
+    tipoFaseId: ID_RESULTADO,
     codigo: 'RESULTADO_FINAL',
     ordem: 1,
     produtos,
@@ -148,7 +148,7 @@ function respostaDaLeitura(requisicao: TestRequest): object {
   const tipo = requisicao.request.params.get('tipo');
   const opcoes = opcoesDoRecursoDaUrl(url);
   if (opcoes !== null) return [...opcoes];
-  if (url.includes('fases-canonicas')) return FASES_CANONICAS;
+  if (url.includes('tipos-de-fase')) return TIPOS_DE_FASE;
   if (url.includes('tipos-etapa')) return TIPOS_ETAPA;
   if (tipo === 'CONVENCAO_CONTAGEM_PRAZO') return REGRAS_CONTAGEM;
   if (tipo === 'REGRA_APURACAO_AVALIACAO') return REGRAS_CONSOLIDACAO;
@@ -203,7 +203,7 @@ export class ContextoDoCronograma {
   readonly proximoPasso = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 0));
 
   /**
-   * A última gravação do passo: relê as fases para traduzir o código canônico que o
+   * A última gravação do passo: relê as fases para traduzir o código do tipo de fase que o
    * rascunho guarda no id que a exigência referencia, e substitui as regras documentais.
    */
   readonly gravouExigencias = async (): Promise<void> => {
@@ -232,10 +232,10 @@ export class ContextoDoCronograma {
     (corpo as { ordem: number }[]).map((fase) => fase.ordem);
 
   readonly comFases = (...ids: readonly string[]): void => {
-    const fases = ids.map((faseCanonicaId, indice) =>
+    const fases = ids.map((tipoFaseId, indice) =>
       faseDoRascunho({
-        faseCanonicaId,
-        codigo: FASES_CANONICAS.find((f) => f.id === faseCanonicaId)?.codigo ?? '',
+        tipoFaseId,
+        codigo: TIPOS_DE_FASE.find((f) => f.id === tipoFaseId)?.codigo ?? '',
         ordem: indice + 1,
       }),
     );
@@ -244,10 +244,10 @@ export class ContextoDoCronograma {
   };
 
   /** Uma fase da linha do tempo com o que o cenário declara dela, além do período. */
-  readonly comFaseAjustada = (faseCanonicaId: string, ajuste: Partial<FaseDoCronograma>): void => {
+  readonly comFaseAjustada = (tipoFaseId: string, ajuste: Partial<FaseDoCronograma>): void => {
     const fase = faseDoRascunho({
-      faseCanonicaId,
-      codigo: FASES_CANONICAS.find((f) => f.id === faseCanonicaId)?.codigo ?? '',
+      tipoFaseId,
+      codigo: TIPOS_DE_FASE.find((f) => f.id === tipoFaseId)?.codigo ?? '',
       ordem: 1,
       ...ajuste,
     });
@@ -271,7 +271,7 @@ export class ContextoDoCronograma {
   ): void => {
     const fases = declaradas.map((fase, indice) =>
       faseDoRascunho({
-        faseCanonicaId: fase.id,
+        tipoFaseId: fase.id,
         codigo: 'FASE_CONGELADA',
         ordem: indice + 1,
         congelados: congeladosDaFase(fase.agrupaEtapas),

@@ -20,14 +20,14 @@ export interface RecusaDaFaseGuardada extends Omit<RecusaOrdenada, 'aConferir'> 
 }
 
 export interface DistribuicaoDasRecusas {
-  /** As recusas que acharam lugar, pelo identificador da fase canônica enviada. */
+  /** As recusas que acharam lugar, pelo identificador do tipo de fase enviado. */
   readonly porFase: ReadonlyMap<string, readonly RecusaDaFaseGuardada[]>;
   /** As que não nomeiam fase, nomeiam uma posição que a gravação não enviou ou um campo sem controle na tela. */
   readonly semLugar: readonly RecusaDoProblema[];
 }
 
 /** A fase tem, na tela, controle para o campo: o que não tem a recusa não pode apontar. */
-export type ControleNaTela = (faseCanonicaId: string, campo: string) => boolean;
+export type ControleNaTela = (tipoFaseId: string, campo: string) => boolean;
 
 interface LugarNaFase {
   readonly fase: FaseDoCronograma;
@@ -65,7 +65,7 @@ function naFaseEnviada(
   const campo = campoDaRecusaDaFase(daBanca.local);
   if (campo === null) return null;
   const doLugar = campoComLinhaNaLista(campo, fase.produtos.length);
-  if (!controleNaTela(fase.faseCanonicaId, doLugar)) return null;
+  if (!controleNaTela(fase.tipoFaseId, doLugar)) return null;
   const nota = notaDaBanca(daBanca.bancaAusente);
   return { fase, campo: doLugar, parte: parteDaFase(local), nota };
 }
@@ -106,7 +106,7 @@ function acrescentar(
   fase: FaseDoCronograma,
   guardada: RecusaDaFaseGuardada,
 ): void {
-  const id = fase.faseCanonicaId;
+  const id = fase.tipoFaseId;
   porFase.set(id, [...(porFase.get(id) ?? []), guardada]);
 }
 

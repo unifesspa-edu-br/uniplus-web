@@ -88,8 +88,8 @@ const relato = (extra: Partial<AplicacaoDeModeloDto> = {}): AplicacaoDeModeloDto
 });
 
 const FASES = [
-  { id: 'F-INSCRICAO', codigo: 'INSCRICAO', faseCanonica: { coletaInscricao: true } },
-  { id: 'F-HABILITACAO', codigo: 'HABILITACAO', faseCanonica: { coletaInscricao: false } },
+  { id: 'F-INSCRICAO', codigo: 'INSCRICAO', tipoFase: { coletaInscricao: true } },
+  { id: 'F-HABILITACAO', codigo: 'HABILITACAO', tipoFase: { coletaInscricao: false } },
 ];
 
 const rascunho = (

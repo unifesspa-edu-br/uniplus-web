@@ -18,7 +18,7 @@ describe('leitura de apoio do fato — recusa da API', () => {
   it('a recusa com causas mostra o título da API', async () => {
     p = await montarPagina([]);
     await p.acionar(p.novo());
-    for (const req of p.http.match((r) => r.url.endsWith('/fases-canonicas'))) {
+    for (const req of p.http.match((r) => r.url.endsWith('/tipos-de-fase'))) {
       req.flush(
         ...problema(422, { code: 'uniplus.validation_failed', traceId: 't', errors: causas }),
       );
