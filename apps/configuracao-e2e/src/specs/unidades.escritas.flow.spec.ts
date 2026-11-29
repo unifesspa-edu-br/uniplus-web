@@ -98,7 +98,7 @@ test.describe('Unidade — escritas', () => {
     expect(envios).toEqual(['POST', 'POST']);
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(
@@ -114,8 +114,9 @@ test.describe('Unidade — escritas', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(formulario.locator('.alert__msg', { hasText: 'Erro interno' })).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     await expect(formulario.getByRole('button', { name: 'Salvar unidade' })).toBeFocused();
+    await expect(formulario.getByRole('button', { name: 'Salvar unidade' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });
 

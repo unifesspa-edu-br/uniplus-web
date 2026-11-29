@@ -7,6 +7,11 @@ import {
   recusaComCausas,
 } from './pedir-acesso.campos.testing';
 import { dublesDoPedirAcesso, montarPedirAcesso } from './pedir-acesso.page.testing';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../shared/formulario/recusas.testing';
 
 describe('PedirAcessoPage — recusas por campo', () => {
   const dubles = dublesDoPedirAcesso();
@@ -75,5 +80,28 @@ describe('PedirAcessoPage — recusas por campo', () => {
     );
 
     conferirRecusaDoCampo(host, 'unidadeId', 'A unidade não combina.');
+  });
+
+  it('mostra no campo todas as recusas dele e no alerta as causas sem lugar na tela', async () => {
+    const causas = [...duasCausasDoCampo('Justificativa'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    const host = await pedirComRecusa(422, causas);
+
+    for (const mensagem of MENSAGENS_DO_CAMPO) {
+      conferirRecusaDoCampo(host, 'justificativa', mensagem);
+    }
+    const alerta = host.querySelector('cfg-pedir-acesso-formulario ui-alert')?.textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
+  });
+
+  it('mostra no alerta, uma vez cada, as causas de campo que a tela não mostra', async () => {
+    const causas = [
+      { field: 'paraQuem', code: 'pedido.para_quem', message: 'Escolha para quem é o acesso.' },
+      { field: 'escopo', code: 'pedido.escopo_invalido', message: 'A unidade não combina.' },
+      { code: 'pedido.bloqueado', message: 'Os pedidos estão bloqueados.' },
+    ];
+    const host = await pedirComRecusa(422, causas);
+
+    const alerta = host.querySelector('cfg-pedir-acesso-formulario ui-alert')?.textContent ?? '';
+    for (const { message } of causas) expect(alerta.split(message)).toHaveLength(2);
   });
 });

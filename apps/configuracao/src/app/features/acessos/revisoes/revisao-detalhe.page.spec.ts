@@ -1,7 +1,9 @@
+import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
+import { apiFailure, type ProblemDetails } from '@uniplus/shared-core/http';
 import { ok, recusaPeloInterceptor } from '../testes';
 import {
   CONDUZIR,
@@ -24,6 +26,22 @@ import {
 } from './revisao.testing';
 
 const DECISOR_MUDOU = 'uniplus.autorizacao.revisao.decisor_nao_decide_o_item';
+
+/** A recusa 422 com uma causa no motivo e outra sem campo. */
+function recusaDoMotivoEGeral() {
+  const problema: ProblemDetails = {
+    type: 'x',
+    title: 'Dados inválidos',
+    status: 422,
+    code: 'uniplus.validacao',
+    traceId: 'rastreio-1',
+    errors: [
+      { field: 'motivo', code: 'uniplus.motivo_vago', message: 'Motivo vago.' },
+      { code: 'uniplus.revisao_bloqueada', message: 'A revisão está bloqueada.' },
+    ],
+  };
+  return apiFailure(problema, 422, new HttpHeaders());
+}
 
 /** Abre o diálogo do item, escreve o motivo e envia a revogação. */
 async function revogarComMotivo(host: HTMLElement, id: string): Promise<void> {
@@ -248,6 +266,19 @@ describe('RevisaoDetalhePage', () => {
       expect(host.textContent).toContain('Não foi possível decidir o item');
       expect(host.textContent).toContain('Ninguém decide o item da própria concessão.');
       expect(botoes(linha(host, 'i1'))).toEqual(['Confirmar', 'Revogar']);
+    });
+
+    it('ao confirmar, a causa do motivo e a geral vão juntas ao aviso, uma vez cada', async () => {
+      api.confirmar.mockReturnValue(of(recusaDoMotivoEGeral()));
+      const { host } = await abrirRevisao();
+
+      botao(linha(host, 'i1'), 'Confirmar').click();
+      await assentar();
+
+      const aviso = host.querySelector('ui-alert')?.textContent ?? '';
+      expect(aviso).toContain('Não foi possível decidir o item');
+      for (const mensagem of ['Motivo vago.', 'A revisão está bloqueada.'])
+        expect(aviso.split(mensagem)).toHaveLength(2);
     });
   });
 

@@ -2,6 +2,11 @@ import { RegistrarManifestacaoDaProtecaoRequestParecer } from '@uniplus/shared-d
 import { TestBed } from '@angular/core/testing';
 import { buildVendorMimeAccept } from '@uniplus/shared-core/http';
 import { afterEach, beforeEach, describe, expect, it, beforeAll } from 'vitest';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../shared/formulario/recusas.testing';
 import { PARECERES } from '../../shared/protecao-do-catalogo/manifestacoes';
 import {
   CONSULTAR,
@@ -142,6 +147,20 @@ describe('ProtecaoDoCatalogoPage — manifestação técnica do Gestor de prote�
 
     expect(texto().getAttribute('aria-invalid')).toBe('true');
     expect(pagina.tela.textContent).toContain('O texto passa de 2.000 caracteres.');
+  });
+
+  it('marca no texto todas as causas dele e leva as demais à área geral', async () => {
+    await escolher(RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_AJUSTE, 'Recomendo.');
+    await enviar();
+
+    const errors = [...duasCausasDoCampo('Texto'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    const recusa = { status: 422, code: 'uniplus.validacao', title: 'x', errors };
+    await responder([JSON.stringify(recusa), problema(422, recusa.code, 'x')[1]]);
+
+    const doCampo = texto().closest('.field')?.textContent;
+    for (const mensagem of MENSAGENS_DO_CAMPO) expect(doCampo).toContain(mensagem);
+    const alerta = pagina.tela.querySelector('cfg-manifestacao-do-item ui-alert')?.textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 
   it.each(['ciclo_mudou', 'decisao_ja_tomada'])(

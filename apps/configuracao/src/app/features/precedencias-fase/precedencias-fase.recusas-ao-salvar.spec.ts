@@ -1,3 +1,12 @@
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  duasCausasDoCampo,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ERRO_INTERNO,
@@ -18,6 +27,8 @@ const DUPLICADA = {
   code: `${CODIGO}.aresta_duplicada`,
   title: 'Já existe uma aresta de precedência viva com este par de fases',
 };
+
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('sucessoraCodigo', PEDIDO_EM_PROCESSAMENTO);
 
 describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
   let p: Pagina;
@@ -261,17 +272,23 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
     expect(chaveDe(await p.enviar())).toBe(chave);
   });
 
-  it('erro de validação sem campo conhecido vai ao alerta', async () => {
+  it('marca todas as recusas do campo e leva ao alerta as que a tela não tem onde marcar', async () => {
     await p.abrirCadastro();
-    (await p.enviar()).flush(...recusaDeCampo('outro', 'Recusa sem campo.'));
+    const errors = [...duasCausasDoCampo('sucessoraCodigo'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    (await p.enviar()).flush(...problema(422, { code: 'uniplus.validacao', errors }));
     await p.propagar();
 
-    expect(alertaDoDrawer().textContent).toContain('Não foi possível mapear os erros');
+    const sucessora = p.edicao.form.controls.sucessoraCodigo;
+    expect(mensagensDoControle(sucessora)).toEqual(MENSAGENS_DO_CAMPO);
+    const alerta = alertaDoDrawer().textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 
   it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
     await p.abrirCadastro();
-    (await p.enviar()).flush(...problema(500, ERRO_INTERNO));
+    (await p.enviar()).flush(
+      ...problema(422, { code: 'uniplus.validacao', title: 'Dados recusados.' }),
+    );
     await p.propagar();
     expect(alertaDoDrawer()).toBeTruthy();
 
@@ -309,5 +326,32 @@ describe('PrecedenciasFasePage — recusas do servidor ao salvar', () => {
     expect(document.activeElement).toBe(p.campo('antecessoraCodigo'));
     expect(p.campo('antecessoraCodigo').getAttribute('aria-invalid')).toBe('true');
     expect(erroDaSucessora()).toBe('Campo obrigatório.');
+  });
+
+  it('o 409 de processamento com causas mostra cada causa no seu lugar, sem o título, e mantém a chave', async () => {
+    await p.abrirCadastro();
+    const primeira = await p.enviar();
+    const chave = chaveDe(primeira);
+    primeira.flush(...problema(409, PROCESSANDO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.sucessoraCodigo)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(chaveDe(await p.enviar())).toBe(chave);
+  });
+
+  it('a aresta ausente com causas mostra as causas, recarrega a lista e devolve o foco ao título', async () => {
+    await p.abrirEdicao(inscricaoHomologacao);
+    const ausenteComCausas = recusaComCausas('sucessoraCodigo', NAO_ENCONTRADA.code);
+    const url = `${ESCRITA}/${inscricaoHomologacao.id}`;
+    (await p.enviar(url)).flush(...problema(404, ausenteComCausas));
+    await p.recarregarCom([]);
+
+    expect(mensagensDoControle(p.edicao.form.controls.sucessoraCodigo)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    p.elemento<HTMLButtonElement>('ui-drawer .form-drawer__footer .btn--tertiary').click();
+    await p.propagar();
+    await p.propagar();
+    expect(document.activeElement).toBe(p.elemento(TITULO_DA_LISTA));
   });
 });

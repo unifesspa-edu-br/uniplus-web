@@ -15,7 +15,20 @@ import {
   problema,
   type RespostaDaApi,
 } from '../../shared/cadastro-em-teste/pagina-de-cadastro.testing';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  duasCausasDoCampo,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
+const { code, title, errors } = CONFLITO_COM_CAUSAS;
+const RECUSA_COM_CAUSAS = problema(409, code, title, errors);
 
 describe('Recursos de acessibilidade — escritas pela interface', () => {
   let pagina: PaginaDeRecursos;
@@ -119,7 +132,7 @@ describe('Recursos de acessibilidade — escritas pela interface', () => {
       await pagina.aguardarFoco();
     });
 
-    it('com Enter num campo e falha 500, leva o foco ao botão, notifica e mantém a chave para o reenvio', async () => {
+    it('com Enter num campo e falha 500, leva o foco ao botão, notifica, trava os dados e mantém a chave para o reenvio', async () => {
       await pagina.preencher();
       pagina.campo('nome').focus();
       pagina
@@ -140,7 +153,7 @@ describe('Recursos de acessibilidade — escritas pela interface', () => {
       });
       expect(pagina.sucesso).not.toHaveBeenCalled();
       expect(pagina.elemento('dialog ui-alert').textContent).toContain('Erro interno');
-      expect(pagina.indisponivel('[formcontrolname="nome"]')).toBe(false);
+      expect(pagina.indisponivel('[formcontrolname="nome"]')).toBe(true);
       expect(pagina.salvar().getAttribute('aria-disabled')).toBeNull();
       await pagina.enviar();
       const reenvio = pagina.controller.expectOne(ESCRITA);
@@ -229,18 +242,32 @@ describe('Recursos de acessibilidade — escritas pela interface', () => {
       await pagina.concluirRecarga();
     });
 
-    it('a recusa sem campo reconhecido vira mensagem geral', async () => {
+    it('marca todas as recusas do campo e leva à mensagem geral as que a tela não tem onde marcar', async () => {
       await pagina.preencher();
       await pagina.enviar();
       pagina.controller
         .expectOne(ESCRITA)
         .flush(
           ...problema(422, 'uniplus.validacao', 'Dados inválidos', [
-            { field: 'Outro', code: 'x', message: 'Recusado.' },
+            ...duasCausasDoCampo('Nome'),
+            ...CAUSAS_SEM_LUGAR_NA_TELA,
           ]),
         );
       await pagina.aguardarFoco();
-      expect(pagina.edicao.erro()).toContain('Não foi possível mapear');
+      expect(mensagensDoControle(pagina.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+      for (const causa of CAUSAS_SEM_LUGAR_NA_TELA)
+        expect(pagina.edicao.erro()).toContain(causa.message);
     });
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+    await pagina.preencher();
+    await pagina.enviar();
+    pagina.controller.expectOne(ESCRITA).flush(...RECUSA_COM_CAUSAS);
+    await pagina.aguardarFoco();
+
+    expect(mensagensDoControle(pagina.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(pagina.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(pagina.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
   });
 });

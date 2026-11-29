@@ -13,7 +13,7 @@ const problema = (status: number, title: string): ProblemDetails => ({
   title,
   status,
   code: 'uniplus.x',
-  traceId: '',
+  traceId: 'rastreio-1',
 });
 
 function consulta(problem: ProblemDetails | null = null, error?: Error) {
@@ -54,9 +54,56 @@ describe('desfechoDaLeitura', () => {
     expect(desfecho.falha()).toBeNull();
   });
 
+  it('a falha com causas mostra as mensagens das causas no lugar do título', () => {
+    const comCausas: ProblemDetails = {
+      ...problema(422, 'Dados inválidos'),
+      errors: [
+        { field: 'pagina', code: 'uniplus.pagina', message: 'A página não existe.' },
+        { code: 'uniplus.filtro', message: 'O filtro é inválido.' },
+      ],
+    };
+    const desfecho = desfechoDaLeitura([consulta(comCausas)], problemas);
+
+    expect(desfecho.falha()).toBe('A página não existe. O filtro é inválido.');
+  });
+
+  it('mostra a falha de cada leitura, sem repetir a mesma', () => {
+    const desfecho = desfechoDaLeitura(
+      [
+        consulta(problema(503, 'Indisponível')),
+        consulta(problema(502, 'Sem resposta')),
+        consulta(problema(503, 'Indisponível')),
+      ],
+      problemas,
+    );
+
+    expect(desfecho.falha()).toBe('Indisponível Sem resposta');
+  });
+
   it('sem problema nem erro não há mensagem', () => {
     const desfecho = desfechoDaLeitura([consulta()], problemas);
 
     expect(desfecho.mensagem()).toBeNull();
+  });
+
+  describe('o texto por status', () => {
+    const causas: ProblemDetails['errors'] = [
+      { field: 'pagina', code: 'uniplus.pagina', message: 'A página não existe.' },
+      { code: 'uniplus.filtro', message: 'O filtro é inválido.' },
+    ];
+    const falhaDe = (status: number, errors?: ProblemDetails['errors']) =>
+      desfechoDaLeitura([consulta({ ...problema(status, 'Título'), errors })], problemas).falha();
+
+    it.each([409, 422, 500, 503])('a falha %s sem causas dá o título', (status) => {
+      expect(falhaDe(status)).toBe('Título');
+    });
+
+    it.each([409, 422])('a falha %s com causas dá todas, sem o título', (status) => {
+      expect(falhaDe(status, causas)).toBe('A página não existe. O filtro é inválido.');
+    });
+
+    it.each([500, 503])('a falha %s com causas dá só o título, como sempre deu', (status) => {
+      expect(falhaDe(status, causas)).toBe('Título');
+    });
   });
 });

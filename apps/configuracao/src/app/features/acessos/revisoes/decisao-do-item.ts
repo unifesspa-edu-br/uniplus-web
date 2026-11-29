@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { ProblemI18nService, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { RevisoesApi, type ItemDaRevisaoDto } from '@uniplus/shared-data/autorizacao';
-import { textoDaCausaGeral } from '../../../shared/formulario';
+import { textoDasDemaisCausas } from '../../../shared/formulario';
 import { mensagemDaRecusa } from '../falha-de-servidor';
 import { CampoDoMotivo } from '../versoes/campo-do-motivo';
 import { ChavesPorComando } from '../versoes/chaves-por-comando';
@@ -140,12 +140,19 @@ export class DecisaoDoItem {
     this.escrita.recarregar();
   }
 
-  /** O motivo recusado vai ao campo, e só a causa geral vai à área geral; a recusa de outro assunto vai toda a ela. */
+  /**
+   * Com o diálogo fechado (confirmar), o motivo não tem campo na tela: todas as causas vão ao aviso.
+   * Com ele aberto, o motivo recusado vai ao campo e as demais causas à área geral do diálogo; a
+   * recusa de outro assunto vai toda a ela.
+   */
   private recusar(problema: ProblemDetails): void {
-    const texto = this.campo.recusar(problema) ? textoDaCausaGeral(problema) : this.texto(problema);
-    if (texto === null) return;
-    if (this.aberto()) this.erroDaRevogacao.set(texto);
-    else this.aviso.set({ titulo: 'Não foi possível decidir o item', texto });
+    if (!this.aberto()) {
+      this.aviso.set({ titulo: 'Não foi possível decidir o item', texto: this.texto(problema) });
+      return;
+    }
+    const demais = this.campo.recusar(problema);
+    const texto = demais === null ? this.texto(problema) : textoDasDemaisCausas(problema, demais);
+    if (texto !== null) this.erroDaRevogacao.set(texto);
   }
 
   private texto(problema: ProblemDetails): string {

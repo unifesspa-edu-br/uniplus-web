@@ -156,4 +156,19 @@ describe('Base legal — municípios', () => {
     await p.propagar();
     expect(opcoes().some((o) => o.textContent?.includes('Marabá'))).toBe(true);
   });
+
+  it('com o envio pendente, a nova tentativa da busca que falhou fica desabilitada', async () => {
+    await digitar('Mar');
+    await passarOTempo(ESPERA_DA_DIGITACAO_MS);
+    p.http.expectOne((r) => r.url === CIDADES_URL).flush(...problema(503));
+    await p.propagar();
+    p.preencherCadastroValido();
+    await p.propagar();
+
+    (await p.enviar()).flush(...problema(503));
+    await p.propagar();
+
+    const novaTentativa = p.elemento<HTMLButtonElement>('ui-falha-de-leitura-do-campo button');
+    expect(novaTentativa.matches(':disabled')).toBe(true);
+  });
 });

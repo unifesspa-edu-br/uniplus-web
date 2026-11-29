@@ -16,6 +16,17 @@ import { corRaca, emManutencao } from './fatos-candidato.fixtures';
 import type { FatoCandidatoDto } from '@uniplus/shared-data/configuracao';
 import { campo, DESCRITIVO, ConducaoDoDescritivo } from './fatos-candidato.edicao.testing';
 
+const TITULO_DA_RECUSA = 'Título da recusa do descritivo';
+const CAUSA_DO_NOME = { field: 'nome', code: 'nome_usado', message: 'Nome já usado.' };
+const CAUSA_DESCONHECIDA = { field: 'outro', code: 'outro', message: 'Campo que a tela não tem.' };
+const recusaComCausas = (errors: object[]) =>
+  problema(422, {
+    code: 'uniplus.validation_failed',
+    title: TITULO_DA_RECUSA,
+    traceId: 't',
+    errors,
+  });
+
 describe('FatosCandidatoPage — edição do fato: nome, descrição e componente', () => {
   beforeAll(compilarPaginaUmaVez);
   let p: Pagina;
@@ -137,6 +148,44 @@ describe('FatosCandidatoPage — edição do fato: nome, descrição e component
     );
     expect(document.activeElement).toBe(p.elemento(`${DESCRITIVO} ${campo('nome')}`));
     expect(p.erros).not.toHaveBeenCalled();
+  });
+
+  it('a causa de campo conhecido fica no campo e a de campo desconhecido vai ao alerta', async () => {
+    p = await montarPagina([corRaca]);
+    await p.abrirEdicao(corRaca);
+    await salvarDescritivo();
+
+    putDoFato().flush(...recusaComCausas([CAUSA_DO_NOME, CAUSA_DESCONHECIDA]));
+    await p.propagar();
+
+    expect(p.texto('#cfg-fato-ed-nome-erro')).toBe('Nome já usado.');
+    expect(p.texto()).toContain('Campo que a tela não tem.');
+  });
+
+  it('só a causa de campo desconhecido: vai ao alerta, sem o título da recusa', async () => {
+    p = await montarPagina([corRaca]);
+    await p.abrirEdicao(corRaca);
+    await salvarDescritivo();
+
+    putDoFato().flush(...recusaComCausas([CAUSA_DESCONHECIDA]));
+    await p.propagar();
+
+    expect(p.texto()).toContain('Campo que a tela não tem.');
+    expect(p.texto()).not.toContain(TITULO_DA_RECUSA);
+  });
+
+  it('editar o nome tira a recusa geral anterior', async () => {
+    p = await montarPagina([corRaca]);
+    await p.abrirEdicao(corRaca);
+    await salvarDescritivo();
+    putDoFato().flush(...recusaComCausas([CAUSA_DESCONHECIDA]));
+    await p.propagar();
+    expect(p.texto()).toContain('Não foi possível salvar');
+
+    p.digitar(`${DESCRITIVO} ${campo('nome')}`, 'Cor ou raça declarada');
+    await p.propagar();
+
+    expect(p.texto()).not.toContain('Não foi possível salvar');
   });
 
   it('a falha do servidor (5xx) avisa por toast e mantém a edição', async () => {

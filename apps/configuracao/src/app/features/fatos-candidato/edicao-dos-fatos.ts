@@ -2,13 +2,7 @@ import { LIMITE_DO_CODIGO_DO_FATO } from './fato-candidato-form';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-} from '@uniplus/shared-core/http';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
   idempotencyKey,
@@ -32,12 +26,18 @@ import {
 } from './fato-candidato-form';
 import type { AcaoDeAtivacao } from './fato-candidato.regras';
 import { FatosCandidatoStore } from './fatos-candidato.store';
-import type { AndamentoDaEscrita } from '../../shared/escrita';
 import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+  type AndamentoDaEscrita,
+} from '../../shared/escrita';
+import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  marcarRecusasDosCampos,
-  textoDaCausaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 type Escrita = 'criando' | 'ativando' | 'aceitando';
@@ -108,7 +108,9 @@ export class EdicaoDosFatos {
   readonly pedido = signal<PedidoDeAtivacao | null>(null);
   private readonly fatoParaAceitar = signal<FatoCandidatoDto | null>(null);
   private readonly resultado = signal('');
-  private readonly chaveDaCriacao = signal(idempotencyKey.create());
+  private readonly envioDaCriacao = new EnvioPendente<
+    ReturnType<EdicaoDosFatos['form']['getRawValue']>
+  >();
   private readonly chaveDaAtivacao = signal(idempotencyKey.create());
   private readonly chaveDoAceite = signal(idempotencyKey.create());
 
@@ -178,9 +180,9 @@ export class EdicaoDosFatos {
     this.focoNoFatoCriado.set(false);
     this.modo.set('criar');
     this.ligacaoDoCodigo.reiniciar();
-    this.form.reset();
-    this.erro.set(null);
-    this.chaveDaCriacao.set(idempotencyKey.create());
+    const emBranco = criarFormularioDeFato().getRawValue();
+    const pendente = abrirNoFormulario(this.form, this.envioDaCriacao, 'novo', emBranco);
+    this.erro.set(pendente ? AVISO_DO_ENVIO_PENDENTE : null);
     this.aberto.set(true);
   }
 
@@ -206,11 +208,17 @@ export class EdicaoDosFatos {
       return;
     }
     const valores = this.form.getRawValue();
-    const contexto = withIdempotencyKey(this.chaveDaCriacao());
-    this.gravar('criando', null, criarNaApi(this.api, valores, contexto), (resultado) => {
-      if (resultado.ok) this.concluirCriacao(resultado.data, valores.codigo);
-      else this.recusarCriacao(resultado.problem);
-    });
+    const contexto = this.envioDaCriacao.contexto(valores);
+    this.gravar('criando', null, criarNaApi(this.api, valores, contexto), (resultado) =>
+      this.aoCriar(resultado, valores.codigo),
+    );
+  }
+
+  private aoCriar(resultado: ApiResult<string>, codigo: string): void {
+    this.envioDaCriacao.concluir(resultado);
+    travarEnquantoAguardaReenvio(this.form, this.envioDaCriacao);
+    if (resultado.ok) this.concluirCriacao(resultado.data, codigo);
+    else this.recusarCriacao(resultado.problem);
   }
 
   pedirAtivacao(fato: FatoCandidatoDto, acao: AcaoDeAtivacao): void {
@@ -324,7 +332,6 @@ export class EdicaoDosFatos {
 
   /** O fato criado continua no drawer, agora em edição: o derivado categórico precisa dos valores antes das regras. */
   private concluirCriacao(id: string, codigo: string): void {
-    this.chaveDaCriacao.set(idempotencyKey.create());
     this.notifications.success('Fato criado', codigo);
     this.resultado.set(`Fato ${codigo} criado.`);
     this.modo.set('editar');
@@ -334,29 +341,25 @@ export class EdicaoDosFatos {
   }
 
   private recusarCriacao(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.chaveDaCriacao.set(idempotencyKey.create());
-    const geral = textoDaCausaGeral(problem);
-    if (this.marcouCampoDaCriacao(problem)) {
-      if (geral !== null) this.erro.set(geral);
-      return;
-    }
-    this.erro.set(geral ?? this.problemI18n.resolve(problem).title);
+    this.erro.set(this.textoDaRecusaDaCriacao(problem));
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  /** Marca o campo que a recusa aponta, pelo código do fato ou pelas causas; diz se algum foi marcado. */
-  private marcouCampoDaCriacao(problem: ProblemDetails): boolean {
-    if (problem.code === CODIGO_JA_EXISTE) {
-      marcarRecusaDoServidor(
-        this.form.controls.codigo,
-        problem.code,
-        this.problemI18n.resolve(problem).title,
-      );
-      return true;
+  /**
+   * Marca os campos que a recusa aponta, pelas causas abaixo de 500 ou, sem elas, pelo código do
+   * fato, e devolve o texto da área geral: as causas que a tela não tem onde marcar, e o título
+   * quando a recusa não traz causa que a tela mostre nem aponta campo.
+   */
+  private textoDaRecusaDaCriacao(problem: ProblemDetails): string | null {
+    const titulo = this.problemI18n.resolve(problem).title;
+    if (temCausasDeRecusa(problem)) {
+      return aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor);
     }
-    if (problem.status !== STATUS_HTTP.RECUSA_DE_NEGOCIO) return false;
-    const recusas = recusasDoProblema(problem).deCampo;
-    return marcarRecusasDosCampos(recusas, this.form, controleDoCampoDoServidor);
+    if (problem.code === CODIGO_JA_EXISTE) {
+      marcarRecusaDoServidor(this.form.controls.codigo, problem.code, titulo);
+      return null;
+    }
+    return titulo;
   }
 
   /** A mensagem da recusa para o diálogo; só a falha do servidor (5xx) avisa também por toast. */

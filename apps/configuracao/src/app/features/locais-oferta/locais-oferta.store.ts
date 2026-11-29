@@ -8,6 +8,7 @@ import {
   ProblemI18nService,
   cursorToString,
   useApiResource,
+  textoDaRecusaOuTitulo,
   withVendorMime,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -90,7 +91,7 @@ export class LocaisOfertaStore {
     }
     const problem = this.lista.problem();
     if (problem) {
-      return this.problemI18n.resolve(problem).title;
+      return textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title);
     }
     return this.lista.error() ? 'Erro inesperado ao carregar locais de oferta.' : null;
   });

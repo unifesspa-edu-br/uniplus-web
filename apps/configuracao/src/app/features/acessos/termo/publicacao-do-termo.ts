@@ -1,6 +1,10 @@
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { type ProblemDetails, ProblemI18nService, separarCausas } from '@uniplus/shared-core/http';
+import {
+  type ProblemDetails,
+  ProblemI18nService,
+  distribuirCausas,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   TermosDeResponsabilidadeApi,
@@ -9,10 +13,10 @@ import {
 } from '@uniplus/shared-data/autorizacao';
 import {
   descartarRecusasDoServidor,
+  marcarCausasNoControle,
   marcarRecusaDoServidor,
-  temCausaGeral,
 } from '../../../shared/formulario';
-import { mensagemDaRecusa } from '../falha-de-servidor';
+import { mensagemDaRecusa, mensagemDasDemaisCausas } from '../falha-de-servidor';
 import { FALHA_INESPERADA } from '../mensagens-de-acesso';
 import { ChavesPorComando } from '../versoes/chaves-por-comando';
 import { PublicacaoDoTermoStore } from './publicacao-do-termo.store';
@@ -119,29 +123,39 @@ export class PublicacaoDoTermo {
       this.aviso.set(null);
       this.store.recarregar();
       this.avisoPendente.set(this.texto(problema));
-    } else if (!this.marcarCampos(problema) || temCausaGeral(problema)) {
-      this.erro.set(this.texto(problema));
+    } else {
+      this.recusarNosCampos(problema);
     }
   }
 
-  /** Marca no campo a recusa por campo, ou a do código que só cabe a um campo. */
-  private marcarCampos(problema: ProblemDetails): boolean {
-    const campos = separarCausas(problema.errors).deCampo.filter(
-      (e) => e.field.toLowerCase() in this.form.controls,
+  /**
+   * Cada causa do texto e do ato vai ao campo dela; sem elas, o código que só cabe a um campo vai a
+   * ele. As demais causas ficam no alerta.
+   */
+  private recusarNosCampos(problema: ProblemDetails): void {
+    const { porCampo, gerais } = distribuirCausas(problema.errors, campoDaPublicacao);
+    porCampo.forEach((causas, campo) =>
+      marcarCausasNoControle(this.form.controls[campo], causas, problema),
     );
-    for (const erro of campos)
-      this.marcar(erro.field.toLowerCase() as CampoDaPublicacao, erro.code, erro.message);
-    const doCodigo = CAMPO_DA_RECUSA[problema.code];
-    if (campos.length === 0 && doCodigo !== undefined)
-      this.marcar(doCodigo, problema.code, this.texto(problema));
-    return campos.length > 0 || doCodigo !== undefined;
+    const marcouPeloCodigo = porCampo.size === 0 && this.marcarPeloCodigo(problema);
+    const geral = mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, gerais);
+    this.erro.set(marcouPeloCodigo && gerais.length === 0 ? null : geral);
   }
 
-  private marcar(campo: CampoDaPublicacao, codigo: string, mensagem: string): void {
-    marcarRecusaDoServidor(this.form.controls[campo], codigo, mensagem);
+  private marcarPeloCodigo(problema: ProblemDetails): boolean {
+    const campo = CAMPO_DA_RECUSA[problema.code];
+    if (campo === undefined) return false;
+    marcarRecusaDoServidor(this.form.controls[campo], problema.code, this.texto(problema));
+    return true;
   }
 
   private texto(problema: ProblemDetails): string {
     return mensagemDaRecusa(this.problemas, this.notificacoes, problema);
   }
+}
+
+/** O campo da publicação que a causa aponta, sem diferenciar maiúsculas de minúsculas. */
+function campoDaPublicacao(campo: string): CampoDaPublicacao | null {
+  const nome = campo.toLowerCase();
+  return nome === 'texto' || nome === 'ato' ? nome : null;
 }

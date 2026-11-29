@@ -1,3 +1,9 @@
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+  mensagensDoControle,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -30,6 +36,17 @@ const RAIZ_NAO_ENCONTRADA = {
 const RAIZ_DE_OUTRO_AGREGADO = {
   code: 'uniplus.organizacao.unidade.unidade_raiz_orfa',
   title: 'Unidade raiz órfã em outro agregado',
+};
+
+const CONFLITO_COM_CAUSAS = {
+  code: 'uniplus.organizacao.instituicao.conflito',
+  title: 'Conflito ao salvar',
+  traceId: 'trace-1',
+  errors: [
+    { field: 'Sigla', code: 'sigla_em_uso', message: 'A sigla já está em uso.' },
+    { code: 'geral', message: 'A instituição mudou desde a leitura.' },
+    { field: 'endereco.cep', code: 'cep_invalido', message: 'CEP inválido.' },
+  ],
 };
 
 describe('InstituicaoPage — recusas do servidor ao salvar', () => {
@@ -145,13 +162,39 @@ describe('InstituicaoPage — recusas do servidor ao salvar', () => {
       expect(p.elemento('#cfg-instituicao-cnpj-erro').textContent?.trim()).toBe('CNPJ inválido.');
     });
 
-    it('a recusa de campo que o formulário não tem vai ao alerta com a orientação de revisar', async () => {
-      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...recusaDeCampo('Inexistente', 'Recusado.'));
+    it('no 409 com causas, leva a de sigla ao campo, a geral ao alerta e a de endereço ao bloco, sem título', async () => {
+      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(409, CONFLITO_COM_CAUSAS));
       await p.propagar();
 
-      expect(alertaDoDrawer().textContent).toContain(
-        'Não foi possível mapear os erros de validação.',
+      expect(p.elemento('#cfg-instituicao-sigla-erro').textContent).toContain(
+        'A sigla já está em uso.',
       );
+      expect(alertaDoDrawer().textContent).toContain('A instituição mudou desde a leitura.');
+      expect(p.elemento('ui-endereco-geo').textContent).toContain('CEP: CEP inválido.');
+      expect(p.fixture.nativeElement.textContent).not.toContain('Conflito ao salvar');
+    });
+
+    it('a recusa do endereço sai do bloco quando a pessoa edita o endereço', async () => {
+      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(409, CONFLITO_COM_CAUSAS));
+      await p.propagar();
+      expect(p.edicao.erroDoEndereco()).toBe('CEP: CEP inválido.');
+
+      const endereco = p.edicao.form.controls.endereco;
+      endereco.setValue(endereco.value && { ...endereco.value, complemento: 'Sala 2' });
+
+      expect(p.edicao.erroDoEndereco()).toBeNull();
+    });
+
+    it('marca todas as recusas do campo e leva ao alerta as que o formulário não tem onde marcar', async () => {
+      const errors = [...duasCausasDoCampo('Cnpj'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+      (await p.enviar(`${ESCRITA}/${ID}`)).flush(
+        ...problema(422, { code: 'uniplus.validacao', errors }),
+      );
+      await p.propagar();
+
+      expect(mensagensDoControle(p.edicao.form.controls.cnpj)).toEqual(MENSAGENS_DO_CAMPO);
+      const alerta = alertaDoDrawer().textContent;
+      for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
     });
 
     it('conflito de processamento mantém a chave e mostra a mensagem no alerta, sem marcar campo', async () => {
@@ -253,7 +296,7 @@ describe('InstituicaoPage — recusas do servidor ao salvar', () => {
 
     it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
       (await p.enviar(`${ESCRITA}/${ID}`)).flush(
-        ...problema(500, { code: 'uniplus.internal.unexpected' }),
+        ...problema(422, { code: 'uniplus.validacao', title: 'Dados recusados.' }),
       );
       await p.propagar();
       expect(alertaDoDrawer()).toBeTruthy();

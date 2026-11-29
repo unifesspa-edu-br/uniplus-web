@@ -1,3 +1,9 @@
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+  mensagensDoControle,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -172,12 +178,15 @@ describe('TiposAtoPage — recusas do servidor', () => {
       expect(chaveDe(await p.enviar())).not.toBe(chave);
     });
 
-    it('422 sem campo mapeável vai ao alerta com a orientação de revisar', async () => {
+    it('marca todas as recusas do campo e leva ao alerta as que a tela não tem onde marcar', async () => {
       await p.abrirCadastro();
-      (await p.enviar()).flush(...recusaDeCampo('Desconhecido', 'Sem campo.'));
+      const errors = [...duasCausasDoCampo('Nome'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+      (await p.enviar()).flush(...problema(422, { code: 'uniplus.validacao', errors }));
       await p.propagar();
 
-      expect(alertaDoDrawer().textContent).toContain('Não foi possível mapear os erros');
+      expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+      const alerta = alertaDoDrawer().textContent;
+      for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
     });
 
     it('tipo não encontrado na edição vai ao alerta, sem toast', async () => {
@@ -203,7 +212,9 @@ describe('TiposAtoPage — recusas do servidor', () => {
 
     it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
       await p.abrirCadastro();
-      (await p.enviar()).flush(...problema(500, { code: 'uniplus.internal.unexpected' }));
+      (await p.enviar()).flush(
+        ...problema(422, { code: 'uniplus.validacao', title: 'Dados recusados.' }),
+      );
       await p.propagar();
       expect(alertaDoDrawer()).toBeTruthy();
 

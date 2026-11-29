@@ -58,6 +58,7 @@
   [erro]="edicao.erro()"
   [anuncio]="edicao.anuncioDoSalvamento()"
   [salvando]="edicao.salvando()"
+  [travado]="edicao.aguardandoReenvio()"
   [tipoNaoReconhecido]="edicao.tipoNaoReconhecido()"
   (salvar)="edicao.salvar()"
   (cancelar)="edicao.fechar()"
@@ -79,6 +80,7 @@
     class="form-grid__full"
     [selecionada]="edicao.cidade()"
     [erroDoSalvamento]="edicao.erroDaCidade()"
+    [desabilitado]="edicao.aguardandoReenvio()"
     (escolher)="edicao.selecionarCidade($event)"
     (trocar)="edicao.trocarCidade()"
   />

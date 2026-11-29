@@ -2,7 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { recusa } from '../testes';
+import { CAUSAS_SEM_LUGAR_NA_TELA } from '../../../shared/formulario/recusas.testing';
+import { recusa, recusaComCausas } from '../testes';
 import { itemDaJanela, janelaDeMigracao } from './janela.testing';
 import { abrirJanela, api, botao, presente } from './pagina-da-janela.testing';
 
@@ -49,6 +50,24 @@ describe('lote da revisão das concessões — recusa do campo decisoes', () => 
     const alerta = presente(host.querySelector<HTMLElement>('[role="alert"]'));
     expect(alerta.textContent).toContain('Informe as decisões de todas as concessões.');
     expect(envio.getAttribute('aria-describedby')).toBe(alerta.closest('[id]')?.id);
+  });
+
+  it('mostra no alerta do envio todas as causas da recusa, de campo, de item e sem campo', async () => {
+    const causas = [
+      { field: 'decisoes', code: 'obrigatorio', message: 'Informe as decisões.' },
+      { field: 'decisoes[0].concessaoId', code: 'inexistente', message: 'Concessão inexistente.' },
+      ...CAUSAS_SEM_LUGAR_NA_TELA,
+    ];
+    api.enviarLote.mockReturnValue(of(recusaComCausas(causas)));
+    const { host, assentar } = await abrirJanela(janelaDeMigracao({ itens: [itemDaJanela()] }));
+    presente(botao(host, 'Aprovar todas')).click();
+    await assentar();
+
+    presente(botao(host, 'Enviar as decisões')).click();
+    await assentar();
+
+    const alerta = presente(host.querySelector<HTMLElement>('[role="alert"]')).textContent;
+    for (const causa of causas) expect(alerta).toContain(causa.message);
   });
 
   it('envia a lista de decisões, nunca nula, mesmo sem concessão a decidir', async () => {

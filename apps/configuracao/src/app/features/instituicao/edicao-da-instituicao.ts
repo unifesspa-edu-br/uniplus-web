@@ -1,24 +1,21 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   ApiResult,
-  type CausaDeCampo,
-  type CausasDoProblema,
   ProblemDetails,
   ProblemI18nService,
-  separarCausas,
   STATUS_HTTP,
+  textoDaRecusaOuTitulo,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { InstituicaoApi, InstituicaoDto } from '@uniplus/shared-data/organizacao';
-import { ehErroDeEndereco, textoDasRecusasDoEndereco } from '../../shared/endereco';
+import {
+  ehErroDeEndereco,
+  recusasDoEndereco,
+  semAsRecusasDoEndereco,
+  textoDasRecusasDoEndereco,
+} from '../../shared/endereco';
 import { aguardarRecarga } from '../../shared/foco';
 import {
   INSTITUICAO_JA_EXISTE_CODE,
@@ -33,10 +30,17 @@ import {
 } from './instituicao-form';
 import { InstituicaoStore } from './instituicao.store';
 import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 /**
  * Mensagem do alerta quando o backend recusa uma segunda criação (409 singleton).
@@ -88,7 +92,7 @@ export class EdicaoDaInstituicao {
   private readonly instituicaoEmEdicao = signal<InstituicaoDto | null>(null);
   private readonly recusaDoSalvamento = signal('');
   private readonly resultado = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresDaInstituicao>>();
 
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>
@@ -110,6 +114,12 @@ export class EdicaoDaInstituicao {
   readonly anuncioDaPagina = computed(() =>
     this.confirmando() || this.aberto() ? '' : this.resultado(),
   );
+
+  constructor() {
+    this.form.controls.endereco.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.erroDoEndereco.set(null));
+  }
 
   abrirCadastro(): void {
     this.abrirFormulario('criar', null);
@@ -145,8 +155,7 @@ export class EdicaoDaInstituicao {
       return;
     }
     const modo = this.modo();
-    const contexto = withIdempotencyKey(this.chave());
-    this.gravar('salvando', this.operacaoDeGravacao(contexto), (result) =>
+    this.gravar('salvando', this.operacaoDeGravacao(), (result) =>
       this.concluirSalvamento(result, modo),
     );
   }
@@ -169,11 +178,11 @@ export class EdicaoDaInstituicao {
     this.resultado.set('');
     this.modo.set(modo);
     this.instituicaoEmEdicao.set(instituicao);
-    this.form.reset(
-      instituicao === null ? valoresEmBrancoDaInstituicao() : valoresDaInstituicao(instituicao),
-    );
+    const valores =
+      instituicao === null ? valoresEmBrancoDaInstituicao() : valoresDaInstituicao(instituicao);
+    const pendente = abrirNoFormulario(this.form, this.envio, instituicao?.id ?? 'novo', valores);
     this.limparRecusasDoFormulario();
-    this.renovarChave();
+    if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
@@ -183,8 +192,9 @@ export class EdicaoDaInstituicao {
     this.recusaDoSalvamento.set('');
   }
 
-  private operacaoDeGravacao(contexto: HttpContext): Observable<ApiResult<string | void>> {
+  private operacaoDeGravacao(): Observable<ApiResult<string | void>> {
     const existente = this.instituicaoEmEdicao();
+    const contexto = this.envio.contexto(this.form.getRawValue());
     return existente === null
       ? this.api.criar(comandoDeCriacao(this.form), contexto)
       : this.api.atualizar(existente.id, comandoDeAtualizacao(existente.id, this.form), contexto);
@@ -206,6 +216,8 @@ export class EdicaoDaInstituicao {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -215,7 +227,6 @@ export class EdicaoDaInstituicao {
     this.resultado.set(criada ? 'Instituição criada.' : 'Instituição atualizada.');
     this.notifications.success(criada ? 'Instituição criada' : 'Instituição atualizada');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -231,16 +242,24 @@ export class EdicaoDaInstituicao {
 
   private recusarRemocao(instituicao: InstituicaoDto, problem: ProblemDetails): void {
     if (problem.status === STATUS_HTTP.NAO_ENCONTRADO) {
-      this.resultado.set(`Instituição ${instituicao.sigla} já havia sido removida.`);
-      this.notifications.info('Instituição já removida', instituicao.sigla);
-      this.encerrarRemocao();
+      this.tratarComoJaRemovida(instituicao, problem);
       return;
     }
     const titulo = this.problemI18n.resolve(problem).title;
-    this.erroDaRemocao.set(titulo);
+    this.erroDaRemocao.set(textoDaRecusaOuTitulo(problem, titulo));
     if (problem.status >= 500) {
       this.notifications.errorFromProblem(problem, { title: titulo });
     }
+  }
+
+  /** O 404 diz que a instituição já saiu: fecha tudo e o aviso leva as causas que a API deu. */
+  private tratarComoJaRemovida(instituicao: InstituicaoDto, problem: ProblemDetails): void {
+    this.resultado.set(`Instituição ${instituicao.sigla} já havia sido removida.`);
+    this.notifications.info(
+      'Instituição já removida',
+      textoDaRecusaOuTitulo(problem, instituicao.sigla),
+    );
+    this.encerrarRemocao();
   }
 
   /** Fecha o diálogo e o formulário e lê de novo, para a tela refletir que não há instituição. */
@@ -257,16 +276,14 @@ export class EdicaoDaInstituicao {
   }
 
   /**
-   * Cada recusa vai ao lugar a que pertence: o campo (validação ou unidade raiz), o bloco do
+   * Cada recusa vai ao lugar a que pertence: o campo (causas da API ou unidade raiz), o bloco do
    * endereço, ou o alerta do formulário (segunda criação e as demais falhas, entre elas o 409 de
-   * processamento da chave, que não diz nada de campo).
+   * processamento da chave, que não diz nada de campo). Com causas abaixo de 500, elas
+   * decidem o lugar e o título não aparece.
    */
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) {
-      this.renovarChave();
-    }
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.aplicarErrosDeValidacao(separarCausas(problem.errors));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
     } else if (UNIDADE_RAIZ_INVALIDA_CODES.has(problem.code)) {
       this.marcarUnidadeRaizInvalida(problem);
     } else if (ehErroDeEndereco(problem.code)) {
@@ -274,6 +291,7 @@ export class EdicaoDaInstituicao {
     } else {
       this.recusarNoAlerta(problem);
     }
+    this.acompanharAFalha(problem);
   }
 
   private marcarUnidadeRaizInvalida(problem: ProblemDetails): void {
@@ -290,6 +308,10 @@ export class EdicaoDaInstituicao {
         ? SINGLETON_CONFLITO_MSG
         : this.problemI18n.resolve(problem).title,
     );
+  }
+
+  /** A falha do servidor também vai à notificação; a que diz que a tela está defasada relê. */
+  private acompanharAFalha(problem: ProblemDetails): void {
     if (problem.status >= 500) {
       this.notifications.errorFromProblem(problem);
     }
@@ -298,31 +320,9 @@ export class EdicaoDaInstituicao {
     }
   }
 
-  private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    const doEndereco: CausaDeCampo[] = [];
-    for (const recusa of causas.deCampo) {
-      if (ehErroDeEndereco(recusa.field) || ehErroDeEndereco(recusa.code)) {
-        doEndereco.push(recusa);
-        aplicouAlgum = true;
-        continue;
-      }
-      aplicouAlgum = this.marcarControle(recusa) || aplicouAlgum;
-    }
-    this.erroDoEndereco.set(textoDasRecusasDoEndereco(doEndereco));
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
-  }
-
-  private marcarControle(recusa: CausaDeCampo): boolean {
-    const nome = controleDoCampoDoServidor(recusa.field);
-    if (nome === null) {
-      return false;
-    }
-    marcarRecusaDoServidor(this.form.controls[nome], recusa.code, recusa.message);
-    return true;
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erroDoEndereco.set(textoDasRecusasDoEndereco(recusasDoEndereco(problem)));
+    const semEndereco = semAsRecusasDoEndereco(problem);
+    this.erro.set(aplicarRecusasDoProblema(semEndereco, this.form, controleDoCampoDoServidor));
   }
 }

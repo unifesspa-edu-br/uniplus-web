@@ -1,59 +1,54 @@
-import { WritableSignal } from '@angular/core';
-import { ProblemDetails, STATUS_HTTP } from '@uniplus/shared-core/http';
-import { deveRotacionarIdempotencyKey, idempotencyKey } from '@uniplus/shared-core/idempotency';
+import { AbstractControl } from '@angular/forms';
+import { ProblemDetails, distribuirCausas, textoDasCausas } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
+import { marcarCausasNoControle, temCausasDeRecusa } from '../../shared/formulario';
 import { DATA_DUPLICADA_DATASET_CODE } from './calendario-dias-uteis.util';
 
-/**
- * Como a tela trata uma recusa da API ao gravar:
- * - `dataDuplicada`: a data repete outra do dataset, com ou sem campo apontado;
- * - `campos`: o servidor apontou os campos recusados (`errors[]`), inclusive a referência de cidade;
- * - `geral`: o resto, que aparece no alerta do formulário.
- */
-export type TipoDeFalha = 'campos' | 'dataDuplicada' | 'geral';
-
 export interface FalhaDoCalendario {
-  readonly tipo: TipoDeFalha;
-  /** A recusa fica gravada contra o corpo enviado, então o reenvio corrigido precisa de chave nova. */
-  readonly rotacionarChave: boolean;
+  /** A data repete outra do calendário, com ou sem campo apontado. */
+  readonly dataDuplicada: boolean;
   /** Falha do servidor: o único caso em que o aviso em toast acompanha o alerta. */
   readonly doServidor: boolean;
 }
 
-function tipoDaFalha(problem: ProblemDetails): TipoDeFalha {
-  if (problem.status !== STATUS_HTTP.RECUSA_DE_NEGOCIO) {
-    return 'geral';
-  }
-  if (problem.code === DATA_DUPLICADA_DATASET_CODE) {
-    return 'dataDuplicada';
-  }
-  return problem.errors?.length ? 'campos' : 'geral';
-}
-
 export function classificarFalha(problem: ProblemDetails): FalhaDoCalendario {
   return {
-    tipo: tipoDaFalha(problem),
-    rotacionarChave: deveRotacionarIdempotencyKey(problem),
+    dataDuplicada: problem.code === DATA_DUPLICADA_DATASET_CODE,
     doServidor: problem.status >= 500,
   };
 }
 
 /**
- * A parte da política que as duas escritas do calendário repetiam: renova a chave de
- * idempotência quando a recusa a gastou e avisa por toast só a falha do servidor. Devolve a
- * classificação, para quem chama decidir onde a mensagem aparece.
+ * A parte da política que as duas escritas do calendário repetiam: avisa por toast só a falha do
+ * servidor. Devolve a classificação, para quem chama decidir onde a mensagem aparece.
  */
 export function aplicarPoliticaDaFalha(
   problem: ProblemDetails,
-  chave: WritableSignal<string>,
   notifications: NotificationService,
 ): FalhaDoCalendario {
   const falha = classificarFalha(problem);
-  if (falha.rotacionarChave) {
-    chave.set(idempotencyKey.create());
-  }
   if (falha.doServidor) {
     notifications.errorFromProblem(problem);
   }
   return falha;
+}
+
+/**
+ * Marca cada causa no controle que `destino` indica, todas as do mesmo campo, e devolve o texto
+ * das demais (as sem campo e as de campo que a tela não mostra), sem repetir; `null` se não há.
+ * A falha do servidor não aponta campo: as causas dela não valem.
+ */
+export function marcarCausasDoCalendario(
+  problem: ProblemDetails,
+  destino: (campo: string) => AbstractControl | null,
+): string | null {
+  if (!temCausasDeRecusa(problem)) return null;
+  const { porCampo, gerais } = distribuirCausas(problem.errors, destino);
+  porCampo.forEach((causas, controle) => marcarCausasNoControle(controle, causas, problem));
+  return textoDasCausas(gerais);
+}
+
+/** O título do código só entra quando a recusa não traz causa que a tela mostre. */
+export function semCausas(problem: ProblemDetails): boolean {
+  return !temCausasDeRecusa(problem);
 }

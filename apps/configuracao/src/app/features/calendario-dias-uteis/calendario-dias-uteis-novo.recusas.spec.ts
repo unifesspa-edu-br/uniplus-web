@@ -16,10 +16,20 @@ const DESCRICAO_TAMANHO = `${CODIGOS}.descricao_tamanho`;
 const VERSAO_TAMANHO = `${CODIGOS}.versao_dataset_tamanho`;
 const DATA_AUSENTE = `${CODIGOS}.data_ausente`;
 const SEM_DIA_NAO_UTIL = `${CODIGOS}.sem_dia_nao_util`;
+const UF_EM_EXCESSO = `${CODIGOS}.uf_nao_se_aplica`;
+
+const CAUSA_GERAL = { code: DUPLICADA, message: 'Data já cadastrada.' };
+/** Um dia que o comando não tem, a versão e a mesma causa geral duas vezes. */
+const CAUSAS_DO_CONFLITO = [
+  { field: 'diasNaoUteis[5].data', code: DUPLICADA, message: 'Dia repetido.' },
+  { field: 'versaoDoCalendario', code: VERSAO_TAMANHO, message: 'Versão recusada.' },
+  CAUSA_GERAL,
+  CAUSA_GERAL,
+];
 
 /** Como a API recusa campos: a primeira violação dá o código da raiz, e cada uma vai em `errors[]`. */
 const recusaDeCampo = (field: string, code: string, message: string) =>
-  problema(422, { code, errors: [{ field, code, message }] });
+  problema(422, { code, traceId: 'a1b2', errors: [{ field, code, message }] });
 
 describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
   let p: PaginaNova;
@@ -110,7 +120,46 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
       post.flush(...recusaDeCampo('diasNaoUteis', SEM_DIA_NAO_UTIL, 'Ao menos um dia.'));
       await p.propagar();
 
-      expect(p.elemento('ui-alert').textContent).toContain('Falha');
+      expect(p.elemento('ui-alert').textContent).toContain('Ao menos um dia.');
+      expect(p.elemento('ui-alert').textContent).not.toContain('Falha');
+    });
+
+    it('a causa da UF de um dia nacional, campo fora da tela, vai ao alerta', async () => {
+      await diaNacional();
+      const post = await p.enviar();
+
+      post.flush(...recusaDeCampo('diasNaoUteis[0].uf', UF_EM_EXCESSO, 'UF não se aplica.'));
+      await p.propagar();
+
+      expect(p.elemento('ui-alert').textContent).toContain('UF não se aplica.');
+    });
+
+    it('o alerta da recusa sai quando a pessoa edita o formulário', async () => {
+      await diaNacional();
+      (await p.enviar()).flush(
+        ...recusaDeCampo('diasNaoUteis', SEM_DIA_NAO_UTIL, 'Ao menos um dia.'),
+      );
+      await p.propagar();
+      expect(p.elemento('ui-alert').textContent).toContain('Ao menos um dia.');
+
+      p.escrever(p.versao(), '2026.2');
+      await p.propagar();
+
+      expect(p.fixture.nativeElement.querySelector('ui-alert')).toBeNull();
+    });
+
+    it('409 com dia inexistente, versão e geral repetida: versão no campo, o resto uma vez', async () => {
+      await diaNacional();
+      const errors = CAUSAS_DO_CONFLITO;
+      (await p.enviar()).flush(...problema(409, { code: DUPLICADA, traceId: 'a1b2', errors }));
+      await p.propagar();
+
+      const alerta = p.elemento('ui-alert').textContent ?? '';
+      expect(p.versao().getAttribute('aria-invalid')).toBe('true');
+      expect(alerta).toContain('Dia repetido. Data já cadastrada.');
+      expect(alerta.split('Data já cadastrada.')).toHaveLength(2);
+      expect(alerta).not.toContain('Versão recusada.');
+      expect(alerta).not.toContain('Falha');
     });
   });
 

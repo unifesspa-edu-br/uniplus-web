@@ -1,6 +1,6 @@
 import { FormaDoConceitoCodigo, type TipoConceitoDto } from '@uniplus/shared-data/configuracao';
 import { describe, expect, it } from 'vitest';
-import type { RecusaDoServidor } from '../../shared/formulario';
+import type { ProblemValidationError } from '@uniplus/shared-core/http';
 import { alternarConceito, opcoesDeConceito } from './conceitos-admitidos';
 import { recusasComMensagemDosConceitos } from './mensagens-dos-conceitos';
 
@@ -49,11 +49,10 @@ describe('alternarConceito', () => {
 });
 
 describe('recusasComMensagemDosConceitos', () => {
-  const recusa = (codigo: string, campo = 'conceitosAdmitidos'): RecusaDoServidor => ({
-    campo,
-    codigo,
-    mensagem: 'da API',
-    pagina: null,
+  const recusa = (code: string, field = 'conceitosAdmitidos'): ProblemValidationError => ({
+    field,
+    code,
+    message: 'da API',
   });
 
   it('troca a mensagem pela do código e mantém uma recusa por código', () => {
@@ -63,8 +62,8 @@ describe('recusasComMensagemDosConceitos', () => {
     ]);
 
     expect(resultado).toHaveLength(2);
-    expect(resultado[0].mensagem).toContain('não existe mais no catálogo');
-    expect(resultado[1].mensagem).toContain('está desativado');
+    expect(resultado[0].message).toContain('não existe mais no catálogo');
+    expect(resultado[1].message).toContain('está desativado');
   });
 
   it('deixa como veio a recusa de código desconhecido e a de outro campo', () => {
@@ -72,7 +71,7 @@ describe('recusasComMensagemDosConceitos', () => {
     const resultado = recusasComMensagemDosConceitos([outra, recusa('codigo.novo')]);
 
     expect(resultado).toContainEqual(outra);
-    expect(resultado.find((item) => item.campo === 'conceitosAdmitidos')?.mensagem).toBe('da API');
+    expect(resultado.find((item) => item.field === 'conceitosAdmitidos')?.message).toBe('da API');
   });
 
   it('não mexe em recusas sem o campo dos conceitos', () => {

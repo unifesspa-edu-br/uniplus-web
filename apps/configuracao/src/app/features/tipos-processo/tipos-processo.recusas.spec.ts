@@ -169,7 +169,7 @@ describe('TiposProcessoPage — recusas do servidor', () => {
     });
     it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
       await p.abrirCadastro();
-      (await p.enviar()).flush(...problema(500, { code: 'uniplus.internal.unexpected' }));
+      (await p.enviar()).flush(...problema(422, { code: 'uniplus.idempotency.body_mismatch' }));
       await p.propagar();
       expect(alertaDoDrawer()).toBeTruthy();
       p.preencher('nome', '');

@@ -1,8 +1,10 @@
 import { CategoriaDaRemocao } from '@uniplus/shared-data/autorizacao';
 import { signal } from '@angular/core';
+import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiFailure, type ProblemDetails } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   PerfisApi,
@@ -11,8 +13,15 @@ import {
   type PerfilDto,
 } from '@uniplus/shared-data/autorizacao';
 import { EdicaoDosPerfis } from './edicao-dos-perfis';
+import { CODIGO_NOME_DUPLICADO } from './perfil-form';
 import { provideMensagensDeAcesso } from './mensagens-de-acesso';
-import { CLASSIFICACAO_DE_PROTECAO, ok, recusa } from './testes';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+  mensagensDoControle,
+} from '../../shared/formulario/recusas.testing';
+import { CLASSIFICACAO_DE_PROTECAO, ok, recusa, recusaComCausas } from './testes';
 import { CatalogoDePermissoesStore } from './versoes/catalogo-de-permissoes.store';
 import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
 import { EnvioDaVersao } from './versoes/envio-da-versao';
@@ -52,6 +61,17 @@ function perfil(permissoes: readonly string[]): PerfilDto {
   } as unknown as PerfilDto;
 }
 
+const CAUSAS_DO_NOME_DUPLICADO = [
+  { field: 'nome', code: CODIGO_NOME_DUPLICADO, message: 'Já existe esse nome.' },
+  { code: 'uniplus.autorizacao.perfil.revisar', message: 'Confira o pedido.' },
+];
+
+/** A recusa da API com o código, o status e as causas dados. */
+function recusaDaApi(code: string, status: number, errors: ProblemDetails['errors']) {
+  const problema = { type: 'x', title: 'Recusado', status, code, traceId: 'rastreio-1', errors };
+  return apiFailure(problema, status, new HttpHeaders());
+}
+
 describe('EdicaoDosPerfis', () => {
   const perfis = { criar: vi.fn(), remover: vi.fn() };
   const versoes = { propor: vi.fn() };
@@ -65,6 +85,13 @@ describe('EdicaoDosPerfis', () => {
   function preencher(parcial: Partial<Record<keyof typeof edicao.form.controls, string>>): void {
     edicao.form.patchValue(parcial);
     TestBed.tick();
+  }
+
+  /** O perfil novo com nome, descrição, protocolo, uma permissão e o PDF. */
+  function prepararPerfilNovo(): void {
+    preencher({ nome: 'Operador', descricao: 'Opera.', protocolo: 'P-1' });
+    edicao.alternar(ESCREVER);
+    edicao.documento.set(PDF);
   }
 
   beforeEach(() => {
@@ -137,9 +164,7 @@ describe('EdicaoDosPerfis', () => {
     });
 
     it('marca o nome já existente no campo e mantém o formulário aberto', async () => {
-      preencher({ nome: 'Operador', descricao: 'Opera.', protocolo: 'P-1' });
-      edicao.alternar(ESCREVER);
-      edicao.documento.set(PDF);
+      prepararPerfilNovo();
       perfis.criar.mockReturnValue(of(recusa('uniplus.autorizacao.perfil.nome_duplicado', 409)));
 
       await edicao.salvar();
@@ -149,10 +174,31 @@ describe('EdicaoDosPerfis', () => {
       expect(edicao.erroDoForm()).toBeNull();
     });
 
+    it('com causas no nome já existente, cada causa vai ao seu lugar uma vez', async () => {
+      prepararPerfilNovo();
+      perfis.criar.mockReturnValue(
+        of(recusaDaApi(CODIGO_NOME_DUPLICADO, 409, CAUSAS_DO_NOME_DUPLICADO)),
+      );
+
+      await edicao.salvar();
+
+      expect(mensagensDoControle(edicao.form.controls.nome)).toEqual(['Já existe esse nome.']);
+      expect(edicao.erroDoForm()).toBe('Confira o pedido.');
+    });
+
+    it('a causa da remoção, que o perfil novo não mostra, vai ao resumo', async () => {
+      prepararPerfilNovo();
+      const causa = { field: 'motivo', code: 'uniplus.motivo', message: 'Motivo recusado.' };
+      perfis.criar.mockReturnValue(of(recusaDaApi('uniplus.validacao', 422, [causa])));
+
+      await edicao.salvar();
+
+      expect(mensagensDoControle(edicao.form.controls.motivoDaRemocao)).toEqual([]);
+      expect(edicao.erroDoForm()).toBe('Motivo recusado.');
+    });
+
     it('registra a versão mesmo quando o PDF não sobe, e manda enviar o documento depois', async () => {
-      preencher({ nome: 'Operador', descricao: 'Opera.', protocolo: 'P-1' });
-      edicao.alternar(ESCREVER);
-      edicao.documento.set(PDF);
+      prepararPerfilNovo();
       perfis.criar.mockReturnValue(of(ok(ENVIO)));
       documento.enviar.mockResolvedValue({ ok: false, mensagem: 'Falha ao enviar o arquivo.' });
 
@@ -164,9 +210,7 @@ describe('EdicaoDosPerfis', () => {
     });
 
     it('depois de falha sem desfecho conhecido, repete o mesmo envio', async () => {
-      preencher({ nome: 'Operador', descricao: 'Opera.', protocolo: 'P-1' });
-      edicao.alternar(ESCREVER);
-      edicao.documento.set(PDF);
+      prepararPerfilNovo();
       perfis.criar.mockReturnValueOnce(of(recusa('uniplus.erro', 503)));
       perfis.criar.mockReturnValueOnce(of(ok(ENVIO)));
 
@@ -321,31 +365,21 @@ describe('EdicaoDosPerfis', () => {
       expect(edicao.erroDoDocumento()).toBe('Anexe o PDF do documento instituidor.');
     });
 
-    it('leva ao resumo o erro de campo desconhecido sem perder o que foi para o campo', async () => {
+    it('marca todas as causas de cada campo e leva ao resumo as que o formulário não tem', async () => {
       edicao.alternar(APROVAR);
       preencher({ protocolo: 'P-2' });
       edicao.documento.set(PDF);
-      versoes.propor.mockReturnValue(
-        of({
-          ...recusa('validacao', 422),
-          problem: {
-            type: 'x',
-            title: 'Recusado',
-            status: 422,
-            code: 'validacao',
-            traceId: '',
-            errors: [
-              { field: 'Protocolo', code: 'protocolo_invalido', message: 'Protocolo recusado.' },
-              { field: 'CampoNovo', code: 'x', message: 'Campo novo recusado.' },
-            ],
-          },
-        }),
-      );
+      const permissoes = { field: 'permissoes', code: 'p', message: 'Permissão recusada.' };
+      const errors = [...duasCausasDoCampo('Protocolo'), permissoes, ...CAUSAS_SEM_LUGAR_NA_TELA];
+      versoes.propor.mockReturnValue(of(recusaComCausas(errors)));
 
       await edicao.salvar();
 
-      expect(edicao.form.controls.protocolo.errors).not.toBeNull();
-      expect(edicao.erroDoForm()).toBe('Campo novo recusado.');
+      expect(mensagensDoControle(edicao.form.controls.protocolo)).toEqual(MENSAGENS_DO_CAMPO);
+      expect(edicao.erroDasPermissoes()).toBe('Permissão recusada.');
+      for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) {
+        expect(edicao.erroDoForm()).toContain(causa.message);
+      }
       expect(edicao.formAberto()).toBe(true);
     });
 

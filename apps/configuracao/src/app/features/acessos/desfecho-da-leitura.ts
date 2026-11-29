@@ -4,8 +4,10 @@ import {
   type ProblemDetails,
   type ProblemI18nService,
   type UseApiResourceRef,
+  textoDasCausas,
 } from '@uniplus/shared-core/http';
 import { recusaDe, type RecusaDaLeitura } from '../../shared/recusa-da-leitura';
+import { falhaDeServidor } from './falha-de-servidor';
 import { FALHA_INESPERADA_DE_LEITURA, textoDaRecusa } from './mensagens-de-acesso';
 
 type Consulta = Pick<UseApiResourceRef<unknown>, 'problem' | 'error'>;
@@ -26,7 +28,7 @@ export function desfechoDaLeitura(
   consultas: readonly Consulta[],
   problemas: ProblemI18nService,
 ): DesfechoDaLeitura {
-  const textoDe: TextoDoProblema = (problema) => textoDaRecusa(problemas.resolve(problema));
+  const textoDe: TextoDoProblema = (problema) => textoDoProblema(problemas, problema);
   const problemasDas = (): ProblemDetails[] =>
     consultas.flatMap((consulta) => consulta.problem() ?? []);
 
@@ -45,13 +47,26 @@ function recusaDefinitiva(
   return problema ? recusaDe(problema, textoDe(problema)) : null;
 }
 
-/** O problema da primeira consulta que falhou ou, sem problema, a falha inesperada de qualquer uma. */
+/**
+ * O texto de cada consulta que falhou, sem repetir o mesmo texto, ou, sem problema, a falha
+ * inesperada de qualquer uma.
+ */
 function falhaRecuperavel(
   consultas: readonly Consulta[],
   problemas: readonly ProblemDetails[],
   textoDe: TextoDoProblema,
 ): string | null {
-  const problema = problemas[0];
-  if (problema) return textoDe(problema);
+  if (problemas.length > 0) return [...new Set(problemas.map(textoDe))].join(' ');
   return consultas.some((consulta) => consulta.error()) ? FALHA_INESPERADA_DE_LEITURA : null;
+}
+
+/**
+ * As mensagens das causas do problema no lugar do título do código, quando há, com a orientação do
+ * código depois; na falha de servidor, só o texto do código, sem as causas. Sem notificar: a falha de
+ * servidor das leituras é notificada pelo store.
+ */
+function textoDoProblema(problemas: ProblemI18nService, problema: ProblemDetails): string {
+  const mensagem = problemas.resolve(problema);
+  const causas = falhaDeServidor(problema) ? null : textoDasCausas(problema.errors);
+  return textoDaRecusa(causas === null ? mensagem : { ...mensagem, title: causas });
 }

@@ -132,7 +132,7 @@ test.describe('Tipo de fase — escritas', () => {
     await expect(drawer.getByText('Nome fora do padrão.')).toBeVisible();
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, { status: 500, corpo: ERRO_INTERNO });
@@ -146,8 +146,9 @@ test.describe('Tipo de fase — escritas', () => {
     await expect(drawer.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(drawer.getByText('Erro interno')).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     await expect(drawer.getByRole('button', { name: 'Salvar tipo de fase' })).toBeFocused();
+    await expect(drawer.getByRole('button', { name: 'Salvar tipo de fase' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });
 

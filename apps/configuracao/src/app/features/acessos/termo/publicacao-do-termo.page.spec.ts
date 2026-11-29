@@ -16,7 +16,12 @@ import {
   TermosDeResponsabilidadeApi,
 } from '@uniplus/shared-data/autorizacao';
 import { provideMensagensDeAcesso } from '../mensagens-de-acesso';
-import { ok, recusa, recusaPeloInterceptor, versaoDoTermo } from '../testes';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../../shared/formulario/recusas.testing';
+import { ok, recusa, recusaComCausas, recusaPeloInterceptor, versaoDoTermo } from '../testes';
 import { PublicacaoDoTermoPage } from './publicacao-do-termo.page';
 
 const V1 = versaoDoTermo({ id: 'termo-v1', numero: 1, vigente: false, ato: 'Portaria 3/2026' });
@@ -196,6 +201,23 @@ describe('PublicacaoDoTermoPage', () => {
     expect(host.querySelector('#cfg-termo-texto-erro')?.textContent).toContain(
       'O texto é igual ao da versão vigente.',
     );
+  });
+
+  it('marca nos campos todas as causas do texto e do ato e mostra as demais no alerta', async () => {
+    responderLeituras(ok(V2));
+    const doAto = { field: 'Ato', code: 'ato', message: 'Ato inválido.' };
+    const causas = [...duasCausasDoCampo('Texto'), doAto, ...CAUSAS_SEM_LUGAR_NA_TELA];
+    api.publicar.mockReturnValue(of(recusaComCausas(causas)));
+    const host = await abrir();
+
+    preencher(host, TEXTO_NOVO, 'Portaria 20/2026');
+    await publicar(host);
+
+    const doTexto = host.querySelector('#cfg-termo-texto-erro')?.textContent;
+    for (const mensagem of MENSAGENS_DO_CAMPO) expect(doTexto).toContain(mensagem);
+    expect(host.querySelector('#cfg-termo-ato-erro')?.textContent).toContain('Ato inválido.');
+    const alerta = host.querySelector('ui-alert[variant="danger"]')?.textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 
   it('com o registro de acesso fora do ar (503), mostra a falha sem termo e lê de novo', async () => {

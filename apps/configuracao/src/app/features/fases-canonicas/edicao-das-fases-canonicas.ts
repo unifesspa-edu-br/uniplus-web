@@ -1,19 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { FaseCanonicaDto, FasesCanonicasApi } from '@uniplus/shared-data/configuracao';
 import { rotuloDaUnidade } from '@uniplus/shared-data/organizacao';
@@ -28,8 +16,19 @@ import {
 } from './fase-canonica-form';
 import { aguardarRecarga } from '../../shared/foco';
 import { FasesCanonicasStore } from './fases-canonicas.store';
-import { type AndamentoDaEscrita, ROTULOS_PADRAO_DA_ESCRITA } from '../../shared/escrita';
-import { aplicarRecusasDoProblema, descartarRecusasDoServidor } from '../../shared/formulario';
+import {
+  type AndamentoDaEscrita,
+  ROTULOS_PADRAO_DA_ESCRITA,
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
+import {
+  aplicarRecusasDoProblema,
+  descartarRecusasDoServidor,
+  temCausasDeRecusa,
+} from '../../shared/formulario';
 
 type Escrita = 'salvando' | 'removendo';
 
@@ -68,7 +67,9 @@ export class EdicaoDasFasesCanonicas {
   private readonly recusaDoSalvamento = signal('');
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<
+    ReturnType<EdicaoDasFasesCanonicas['form']['getRawValue']>
+  >();
 
   /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
@@ -134,10 +135,9 @@ export class EdicaoDasFasesCanonicas {
     if (this.gravando()) return;
     this.limparResultados();
     this.faseEmEdicao.set(fase);
-    this.form.reset(valoresDaFase(fase));
-    this.erro.set(null);
+    const pendente = abrirNoFormulario(this.form, this.envio, fase.id, valoresDaFase(fase));
+    this.erro.set(pendente ? AVISO_DO_ENVIO_PENDENTE : null);
     this.recusaDoSalvamento.set('');
-    this.renovarChave();
     this.aberto.set(true);
   }
 
@@ -160,12 +160,14 @@ export class EdicaoDasFasesCanonicas {
       return;
     }
     const id = this.faseEmEdicaoId() ?? '';
-    this.gravar(
-      'salvando',
-      id,
-      this.api.atualizar(id, comandoDeAtualizacao(id, this.form), withIdempotencyKey(this.chave())),
-      (result) => this.concluirSalvamento(result),
+    this.gravar('salvando', id, this.requisicaoDeSalvamento(id), (result) =>
+      this.concluirSalvamento(result),
     );
+  }
+
+  private requisicaoDeSalvamento(id: string): Observable<ApiResult<void>> {
+    const contexto = this.envio.contexto(this.form.getRawValue());
+    return this.api.atualizar(id, comandoDeAtualizacao(id, this.form), contexto);
   }
 
   removerConfirmado(): void {
@@ -200,6 +202,8 @@ export class EdicaoDasFasesCanonicas {
   }
 
   private concluirSalvamento(result: ApiResult<void>): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -208,7 +212,6 @@ export class EdicaoDasFasesCanonicas {
     this.resultadoDoSalvamento.set('Tipo de fase atualizado.');
     this.notifications.success('Tipo de fase atualizado');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -239,21 +242,15 @@ export class EdicaoDasFasesCanonicas {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.renovarChave();
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 }

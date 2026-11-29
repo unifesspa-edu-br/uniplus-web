@@ -1,11 +1,6 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import type { CausaDeCampo } from '@uniplus/shared-core/http';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AbrangenciaCodigo, type DiaNaoUtilCommandItem } from '@uniplus/shared-data/configuracao';
-import {
-  controlNameFromBackendField,
-  marcarRecusaDoServidor,
-  mensagemDeErroDoControle,
-} from '../../shared/formulario';
+import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../shared/formulario';
 import {
   CODIGO_MUNICIPIO_PATTERN,
   DATA_DUPLICADA_MESSAGE,
@@ -197,16 +192,21 @@ export function indiceDoDiaNoServidor(field: string): number | null {
   return indice === undefined ? null : Number(indice);
 }
 
-/** Marca o campo que o servidor recusou. Devolve se o erro tem campo na tela. */
-export function aplicarErroNoDia(grupo: GrupoDoDia, erro: CausaDeCampo): boolean {
-  const nome = controlNameFromBackendField<string>(erro.field, CAMPOS_DO_SERVIDOR);
-  if (nome === null) {
-    return false;
+/** Se o campo está na tela: a UF só nas abrangências estadual e municipal, o município só na municipal. */
+export function campoDoDiaVisivel(grupo: GrupoDoDia, campo: CampoDoDia): boolean {
+  const tipo = grupo.controls.abrangencia.value;
+  if (campo === 'uf') {
+    return tipo === AbrangenciaCodigo.ESTADUAL || tipo === AbrangenciaCodigo.MUNICIPAL;
   }
-  marcarRecusaDoServidor(
-    grupo.controls[CONTROLE_DO_CAMPO_NO_SERVIDOR[nome]],
-    erro.code,
-    erro.message,
-  );
-  return true;
+  return campo !== 'codigoMunicipio' || tipo === AbrangenciaCodigo.MUNICIPAL;
+}
+
+/**
+ * O controle do dia que o campo do servidor aponta, ou `null` quando a tela não tem esse campo ou
+ * não o mostra na abrangência escolhida.
+ */
+export function controleDoDiaNoServidor(grupo: GrupoDoDia, campo: string): AbstractControl | null {
+  const nome = controlNameFromBackendField<string>(campo, CAMPOS_DO_SERVIDOR);
+  const campoDoDia = nome === null ? null : CONTROLE_DO_CAMPO_NO_SERVIDOR[nome];
+  return campoDoDia && campoDoDiaVisivel(grupo, campoDoDia) ? grupo.controls[campoDoDia] : null;
 }

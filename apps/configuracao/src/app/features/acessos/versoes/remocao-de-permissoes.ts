@@ -1,10 +1,16 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { type ProblemDetails, ProblemI18nService, separarCausas } from '@uniplus/shared-core/http';
+import {
+  type CausaDeCampo,
+  type ProblemDetails,
+  ProblemI18nService,
+  distribuirCausas,
+  textoDasCausas,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { CategoriaDaRemocao } from '@uniplus/shared-data/autorizacao';
-import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../../shared/formulario';
-import { mensagemDaRecusa } from '../falha-de-servidor';
+import { descartarRecusasDoServidor, marcarCausasNoControle } from '../../../shared/formulario';
+import { mensagemDasDemaisCausas } from '../falha-de-servidor';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
 import { EnvioDaVersao } from './envio-da-versao';
 import { EscritaDoPerfil } from './escrita-do-perfil';
@@ -99,20 +105,28 @@ export class RemocaoDePermissoes {
     };
   }
 
+  /** Todas as causas de cada campo vão a ele, e as demais ao alerta do diálogo. */
   private recusar(problema: ProblemDetails): void {
-    const { deCampo, gerais } = separarCausas(problema.errors);
-    for (const erro of deCampo) this.aplicar(erro.field, erro.code, erro.message);
-    if (deCampo.length === 0 || gerais.length > 0) {
-      this.erro.set(mensagemDaRecusa(this.problemas, this.notificacoes, problema));
-    }
+    const { porCampo, gerais } = distribuirCausas(problema.errors, campoDaRemocao);
+    porCampo.forEach((causas, campo) => this.aplicar(campo, causas, problema));
+    this.erro.set(mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, gerais));
   }
 
-  private aplicar(campo: string, code: string, message: string): void {
-    const nome = campo.toLowerCase();
-    if (nome === 'permissoes') this.erroDasPermissoes.set(message);
-    else if (nome === 'motivo') marcarRecusaDoServidor(this.form.controls.motivo, code, message);
-    else if (nome === 'categoria')
-      marcarRecusaDoServidor(this.form.controls.categoria, code, message);
-    else this.erro.set(message);
+  /** A lista de permissões não é controle do formulário: mostra as recusas dela num só texto. */
+  private aplicar(
+    campo: CampoDaRemocao,
+    causas: readonly CausaDeCampo[],
+    problema: ProblemDetails,
+  ): void {
+    if (campo === 'permissoes') this.erroDasPermissoes.set(textoDasCausas(causas));
+    else marcarCausasNoControle(this.form.controls[campo], causas, problema);
   }
+}
+
+type CampoDaRemocao = 'permissoes' | 'motivo' | 'categoria';
+
+/** O campo da remoção que a causa aponta, sem diferenciar maiúsculas de minúsculas. */
+function campoDaRemocao(campo: string): CampoDaRemocao | null {
+  const nome = campo.toLowerCase();
+  return nome === 'permissoes' || nome === 'motivo' || nome === 'categoria' ? nome : null;
 }

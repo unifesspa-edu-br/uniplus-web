@@ -1,25 +1,13 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  type CausaDeCampo,
-  type CausasDoProblema,
-  ProblemDetails,
-  ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CampiApi, CampusDto } from '@uniplus/shared-data/configuracao';
 import {
   ehErroDeEndereco,
+  recusasDoEndereco,
+  semAsRecusasDoEndereco,
   textoDasRecusasDoEndereco,
   limparPendenciaDaCidadeAoPreencher,
   pendenciaDaCidade,
@@ -35,10 +23,17 @@ import {
   valoresDoCampus,
 } from './campus-form';
 import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 type ModoFormulario = 'criar' | 'editar';
 
@@ -97,7 +92,7 @@ export class EdicaoDosCampi {
   });
 
   private readonly campusEmEdicaoId = signal<string | null>(null);
-  private readonly chaveDeIdempotencia = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresDoCampus>>();
 
   constructor() {
     limparPendenciaDaCidadeAoPreencher(
@@ -110,15 +105,13 @@ export class EdicaoDosCampi {
   abrirCadastro(): void {
     this.modo.set('criar');
     this.campusEmEdicaoId.set(null);
-    this.form.reset(CAMPUS_EM_BRANCO);
-    this.abrir();
+    this.abrir('novo', CAMPUS_EM_BRANCO);
   }
 
   abrirEdicao(campus: CampusDto): void {
     this.modo.set('editar');
     this.campusEmEdicaoId.set(campus.id);
-    this.form.reset(valoresDoCampus(campus));
-    this.abrir();
+    this.abrir(campus.id, valoresDoCampus(campus));
   }
 
   fechar(): void {
@@ -132,10 +125,7 @@ export class EdicaoDosCampi {
       this.recusarFormularioInvalido();
       return;
     }
-    const chave = withIdempotencyKey(this.chaveDeIdempotencia());
-    this.gravar('salvando', this.operacaoDeGravacao(chave), (result) =>
-      this.concluirGravacao(result),
-    );
+    this.gravar('salvando', this.operacaoDeGravacao(), (result) => this.concluirGravacao(result));
   }
 
   pedirRemocao(campus: CampusDto): void {
@@ -187,9 +177,11 @@ export class EdicaoDosCampi {
     });
   }
 
-  private abrir(): void {
+  private abrir(alvo: string, valores: ReturnType<typeof valoresDoCampus>): void {
     this.limparMensagensDeErro();
-    this.renovarChaveDeIdempotencia();
+    if (abrirNoFormulario(this.form, this.envio, alvo, valores)) {
+      this.erro.set(AVISO_DO_ENVIO_PENDENTE);
+    }
     this.aberto.set(true);
   }
 
@@ -198,8 +190,9 @@ export class EdicaoDosCampi {
     this.erroDoEndereco.set(null);
   }
 
-  private operacaoDeGravacao(chave: HttpContext): Observable<ApiResult<string | void>> {
+  private operacaoDeGravacao(): Observable<ApiResult<string | void>> {
     const valores = this.form.getRawValue();
+    const chave = this.envio.contexto(valores);
     const id = this.campusEmEdicaoId();
     return this.modo() === 'criar'
       ? this.api.criar(comandoDeCriacao(valores), chave)
@@ -212,6 +205,8 @@ export class EdicaoDosCampi {
   }
 
   private concluirGravacao(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       return;
@@ -219,17 +214,12 @@ export class EdicaoDosCampi {
     this.notifications.success(this.modo() === 'criar' ? 'Campus criado' : 'Campus atualizado');
     this.aberto.set(false);
     this.erroDoEndereco.set(null);
-    this.renovarChaveDeIdempotencia();
     this.store.recarregar();
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) {
-      this.renovarChaveDeIdempotencia();
-    }
-    const errosDeCampo = problem.errors ?? [];
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && errosDeCampo.length > 0) {
-      this.aplicarErrosDeValidacao(separarCausas(errosDeCampo));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     this.aplicarFalhaSemErroDeCampo(problem);
@@ -251,38 +241,15 @@ export class EdicaoDosCampi {
     }
   }
 
-  /** A duplicidade vem como um erro de domínio único (409, sem `errors[]`): vai ao campo da sigla. */
+  /** A duplicidade sem `errors[]` (409) vai ao campo da sigla pelo código. */
   private marcarSiglaJaExistente(problem: ProblemDetails): void {
     const sigla = this.form.controls.sigla;
     marcarRecusaDoServidor(sigla, problem.code, this.problemI18n.resolve(problem).title);
   }
 
-  private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    const doEndereco: CausaDeCampo[] = [];
-    for (const erro of causas.deCampo) {
-      if (ehErroDeEndereco(erro.field) || ehErroDeEndereco(erro.code)) {
-        doEndereco.push(erro);
-        aplicouAlgum = true;
-        continue;
-      }
-      aplicouAlgum = this.marcarControle(erro) || aplicouAlgum;
-    }
-    this.erroDoEndereco.set(textoDasRecusasDoEndereco(doEndereco));
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
-  }
-
-  private marcarControle(erro: CausaDeCampo): boolean {
-    const nome = controleDoCampoDoServidor(erro.field);
-    if (nome === null) {
-      return false;
-    }
-    const control = this.form.controls[nome];
-    marcarRecusaDoServidor(control, erro.code, erro.message);
-    return true;
-  }
-
-  private renovarChaveDeIdempotencia(): void {
-    this.chaveDeIdempotencia.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erroDoEndereco.set(textoDasRecusasDoEndereco(recusasDoEndereco(problem)));
+    const semEndereco = semAsRecusasDoEndereco(problem);
+    this.erro.set(aplicarRecusasDoProblema(semEndereco, this.form, controleDoCampoDoServidor));
   }
 }

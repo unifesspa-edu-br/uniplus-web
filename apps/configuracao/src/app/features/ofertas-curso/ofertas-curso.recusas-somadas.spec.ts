@@ -104,4 +104,20 @@ describe('OfertasCursoPage — recusas somadas por campo', () => {
     expect(erroDe('#cfg-oferta-unidade-id')).toBe('Informe a unidade ofertante.');
     expect(p.edicao.erro()).toBeNull();
   });
+
+  it('o 422 que aponta o curso pelo código e traz causa de outro campo não põe o título no curso', async () => {
+    await p.abrirCadastro();
+    (await p.enviar()).flush(
+      ...problema(422, {
+        code: `${CODIGO}curso_inexistente_ou_removido`,
+        title: 'Curso removido',
+        errors: [{ field: 'codigoEmec', code: 'tamanho', message: 'Código e-MEC longo.' }],
+      }),
+    );
+    await p.propagar();
+
+    expect(erroDe('[formcontrolname="codigoEmec"]')).toBe('Código e-MEC longo.');
+    expect(erroDe('#cfg-oferta-curso-id')).toBeUndefined();
+    expect(p.elemento('#cfg-oferta-curso-id').getAttribute('aria-invalid')).not.toBe('true');
+  });
 });

@@ -1,3 +1,10 @@
+import {
+  MENSAGENS_DO_CAMPO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   LISTA,
@@ -10,6 +17,8 @@ import {
   sucesso,
   vestibular,
 } from './tipos-processo.testing';
+
+const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
 
 describe('TiposProcessoPage', () => {
   let p: Pagina;
@@ -197,5 +206,16 @@ describe('TiposProcessoPage', () => {
       await p.propagar();
       expect(p.statusDaPagina()).toBe('');
     });
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+    p = await montarPagina();
+    await p.abrirCadastro();
+    (await p.enviar()).flush(...problema(409, CONFLITO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(p.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
   });
 });

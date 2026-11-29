@@ -17,14 +17,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   separarCausas,
-  STATUS_HTTP,
-  recusasDoProblema,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ModeloFormularioView, ModelosFormularioApi } from '@uniplus/shared-data/configuracao';
 import {
@@ -41,7 +34,12 @@ import {
 import { conteudoDoModelo, montarConteudoParaOModelo } from './conteudo-do-modelo';
 import type { PendenciaDoConteudo } from './pendencias-do-conteudo';
 import { focoEstaLivre } from '../../shared/foco';
-import { validarParaEnvio, marcarRecusasDosCampos } from '../../shared/formulario';
+import {
+  aplicarRecusasDoProblema,
+  temCausasDeRecusa,
+  validarParaEnvio,
+} from '../../shared/formulario';
+import { AVISO_DO_ENVIO_PENDENTE, EnvioPendente } from '../../shared/escrita';
 import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
 import { ModeloFormularioEdicaoStore } from './modelo-formulario-edicao.store';
 
@@ -53,6 +51,8 @@ const SEM_RECUSAS: RecusasDoConteudo = {
   porGrupo: new Map(),
   gerais: [],
 };
+
+type ComandoDoModelo = Parameters<ModelosFormularioApi['atualizar']>[1];
 
 interface CabecalhoForm {
   nome: FormControl<string>;
@@ -76,13 +76,15 @@ export class EdicaoDoConteudoDoModelo {
   private readonly aguardandoRecarga = signal(false);
   /** Inclui a espera pela recarga: o formulário só volta a aceitar edição quando reflete o que foi gravado. */
   readonly somenteLeitura = computed(() => this.salvando() || this.aguardandoRecarga());
+  private readonly envio = new EnvioPendente<ComandoDoModelo>();
+  /** Além da gravação, o envio sem desfecho: até o reenvio, os dados não podem mudar. */
+  readonly edicaoTravada = computed(() => this.somenteLeitura() || this.envio.aguardandoReenvio());
   readonly recusas = signal<RecusasDoConteudo | null>(null);
   readonly recusasGerais = signal<readonly string[]>([]);
   readonly recusasDosDocumentos = signal<{
     readonly porDocumento: ReadonlyMap<DocumentoExigidoDoFormulario, RecusasDoDocumento>;
     readonly gerais: readonly string[];
   }>({ porDocumento: new Map(), gerais: [] });
-  private chaveDaGravacao = idempotencyKey.create();
   readonly form = new FormGroup<CabecalhoForm>({
     nome: new FormControl('', {
       nonNullable: true,
@@ -96,9 +98,12 @@ export class EdicaoDoConteudoDoModelo {
   });
 
   constructor() {
+    this.envio.abrir(this.id);
     effect(() => {
       const modelo = this.modelo();
       const esperavaARecarga = untracked(this.aguardandoRecarga);
+      // Com envio sem desfecho, o modelo fica como foi enviado até o reenvio.
+      if (untracked(this.envio.aguardandoReenvio)) return;
       if (modelo !== null) this.preencher(modelo);
       else if (esperavaARecarga) this.focarTituloSeLivre();
       this.aguardandoRecarga.set(false);
@@ -151,11 +156,11 @@ export class EdicaoDoConteudoDoModelo {
   }
 
   private enviar(enviado: NonNullable<ReturnType<typeof conteudoParaEnvio>>): void {
-    const comando = this.comandoDeAtualizacao(enviado);
+    const comando = this.envio.valoresDoReenvio() ?? this.comandoDeAtualizacao(enviado);
     if (comando === null) return;
     this.salvando.set(true);
     this.api
-      .atualizar(this.id, comando, withIdempotencyKey(this.chaveDaGravacao))
+      .atualizar(this.id, comando, this.envio.contexto(comando))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => this.concluirEnvio(resultado, enviado));
   }
@@ -165,6 +170,7 @@ export class EdicaoDoConteudoDoModelo {
     enviado: NonNullable<ReturnType<typeof conteudoParaEnvio>>,
   ): void {
     this.salvando.set(false);
+    this.envio.concluir(resultado);
     if (resultado.ok) this.concluirGravacao();
     else this.aplicarFalha(resultado.problem, enviado);
   }
@@ -205,7 +211,6 @@ export class EdicaoDoConteudoDoModelo {
   }
 
   private concluirGravacao(): void {
-    this.chaveDaGravacao = idempotencyKey.create();
     this.notifications.success('Modelo salvo', this.modelo()?.codigo ?? '');
     // Relê o que a API gravou: ela repõe os dados básicos e pode deslocar a ordem.
     this.aguardandoRecarga.set(true);
@@ -229,15 +234,10 @@ export class EdicaoDoConteudoDoModelo {
    * a do grafo, que só cita o fato na mensagem — para o resumo, que recebe o foco.
    */
   private aplicarFalha(problem: ProblemDetails, enviado: ConteudoDoFormulario): void {
-    if (deveRotacionarIdempotencyKey(problem)) {
-      this.chaveDaGravacao = idempotencyKey.create();
-    }
-    const { deCampo, gerais } = separarCausas(
-      problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO ? problem.errors : undefined,
-    );
+    const { deCampo, gerais } = separarCausas(temCausasDeRecusa(problem) ? problem.errors : []);
     const marcouCampo = this.marcarCamposDoCabecalho(problem);
     const recusas = this.distribuirNoConteudo(deCampo, enviado);
-    const resumo = [...recusas.gerais, ...gerais.map((causa) => causa.message)];
+    const resumo = [...new Set([...recusas.gerais, ...gerais.map((causa) => causa.message)])];
     this.recusasGerais.set(this.resumoDaRecusa(problem, deCampo.length, resumo));
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
     if (!marcouCampo) this.focarResumo();
@@ -275,12 +275,19 @@ export class EdicaoDoConteudoDoModelo {
   ): readonly string[] {
     if (gerais.length > 0) return gerais;
     if (comCampo > 0) return ['Há recusas nos campos marcados abaixo.'];
-    return [this.problemI18n.resolve(problem).title];
+    const motivo = this.problemI18n.resolve(problem).title;
+    return this.envio.aguardandoReenvio() ? [motivo, AVISO_DO_ENVIO_PENDENTE] : [motivo];
   }
 
+  /**
+   * Marca as recusas do cabeçalho e diz se marcou alguma. O texto das demais não serve aqui: elas
+   * seguem para os itens, os documentos e o resumo. O envio só parte com o cabeçalho válido, então
+   * inválido agora é campo marcado pela recusa.
+   */
   private marcarCamposDoCabecalho(problem: ProblemDetails): boolean {
-    if (problem.status !== STATUS_HTTP.RECUSA_DE_NEGOCIO) return false;
-    return marcarRecusasDosCampos(recusasDoProblema(problem).deCampo, this.form, campoDoCabecalho);
+    if (!temCausasDeRecusa(problem)) return false;
+    aplicarRecusasDoProblema(problem, this.form, campoDoCabecalho);
+    return this.form.invalid;
   }
 }
 

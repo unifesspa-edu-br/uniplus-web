@@ -114,8 +114,9 @@ export async function verificarEnvioComErroInterno(page: Page, envios: string[])
   const drawer = formulario(page);
   const nome = page.locator('input[formcontrolname="nome"]');
   await expect(drawer.locator('ui-alert').first()).toContainText('Erro interno');
-  await expect(nome).toBeEnabled();
+  await expect(nome).toBeDisabled();
   await expect(drawer.getByRole('button', { name: 'Criar curso' })).toBeFocused();
+  await expect(drawer.getByRole('button', { name: 'Criar curso' })).toBeEnabled();
   expect(envios).toEqual(['POST']);
 }
 

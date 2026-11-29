@@ -12,7 +12,10 @@ const TITULOS_DE_CITACAO: readonly (readonly [string, string])[] = [
   ['modalidades', 'Regras de aplicabilidade de modalidades'],
 ];
 
-/** Agrupa as recusas de `citacoes.<tipo>.<código>`; as demais recusas não são citações. */
+/**
+ * Agrupa as recusas de `citacoes.<tipo>.<código>`, sem repetir a mesma citação; as demais recusas
+ * não são citações. A citação sem o código (`citacoes.<algo>`) vai a "Outras citações".
+ */
 export function citacoesDaRecusa(
   erros: readonly { field: string; message: string }[],
 ): readonly GrupoDeCitacoes[] {
@@ -27,21 +30,37 @@ export function citacoesDaRecusa(
   return [...conhecidos, ...desconhecidos];
 }
 
+type ItemDeCitacao = GrupoDeCitacoes['itens'][number];
+
+const PREFIXO_DE_CITACAO = 'citacoes.';
+
+/** O tipo citado fica vazio quando a API não informa o código: a citação vai a "Outras citações". */
+const SEM_TIPO = '';
+
 function citacoesPorTipo(
   erros: readonly { field: string; message: string }[],
-): Map<string, { codigo: string; mensagem: string }[]> {
-  const porTipo = new Map<string, { codigo: string; mensagem: string }[]>();
-  for (const erro of erros) {
-    const encontrado = /^citacoes\.([^.]+)\.(.+)$/u.exec(erro.field);
-    if (encontrado === null) continue;
-    const itens = porTipo.get(encontrado[1]) ?? [];
-    itens.push({ codigo: encontrado[2], mensagem: erro.message });
-    porTipo.set(encontrado[1], itens);
+): Map<string, ItemDeCitacao[]> {
+  const porTipo = new Map<string, ItemDeCitacao[]>();
+  for (const erro of erros.filter((e) => ehCitacao(e.field))) {
+    const [tipo, item] = citacaoDoCampo(erro.field, erro.message);
+    const itens = porTipo.get(tipo) ?? [];
+    if (!itens.some((i) => i.codigo === item.codigo && i.mensagem === item.mensagem))
+      itens.push(item);
+    porTipo.set(tipo, itens);
   }
   return porTipo;
 }
 
+function citacaoDoCampo(campo: string, mensagem: string): readonly [string, ItemDeCitacao] {
+  const citado = campo.slice(PREFIXO_DE_CITACAO.length);
+  const separador = citado.indexOf('.');
+  if (separador <= 0 || separador === citado.length - 1) {
+    return [SEM_TIPO, { codigo: citado, mensagem }];
+  }
+  return [citado.slice(0, separador), { codigo: citado.slice(separador + 1), mensagem }];
+}
+
 /** Se a recusa é de uma citação, e não de um campo do formulário. */
 export function ehCitacao(campo: string): boolean {
-  return campo.startsWith('citacoes.');
+  return campo.startsWith(PREFIXO_DE_CITACAO);
 }

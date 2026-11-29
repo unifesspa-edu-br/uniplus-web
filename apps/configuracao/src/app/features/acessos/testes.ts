@@ -36,6 +36,19 @@ export function recusa(code: string, status = 422, title = 'Recusado'): ApiResul
   return apiFailure(problem, status, new HttpHeaders());
 }
 
+/** A recusa 422 de validação com as causas dadas em `errors[]`. */
+export function recusaComCausas(errors: ProblemDetails['errors']): ApiResult<never> {
+  const problem: ProblemDetails = {
+    type: 'x',
+    title: 'Dados inválidos',
+    status: 422,
+    code: 'uniplus.validacao',
+    traceId: '',
+    errors,
+  };
+  return apiFailure(problem, 422, new HttpHeaders());
+}
+
 /** A resposta de erro do servidor com o problema no corpo, como o `HttpClient` a entrega. */
 function respostaComProblema(problema: ProblemDetails): HttpErrorResponse {
   return new HttpErrorResponse({

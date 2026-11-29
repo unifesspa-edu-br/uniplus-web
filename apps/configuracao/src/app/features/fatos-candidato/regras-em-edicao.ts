@@ -1,5 +1,11 @@
 import { signal } from '@angular/core';
-import { ProblemDetails, separarCausas } from '@uniplus/shared-core/http';
+import { Subject } from 'rxjs';
+import {
+  ProblemDetails,
+  distribuirCausas,
+  textoDasCausas,
+  type ProblemValidationError,
+} from '@uniplus/shared-core/http';
 import {
   TipoDoDadoCodigo,
   type FatoCandidatoDto,
@@ -35,6 +41,9 @@ export class RegrasEmEdicao {
   readonly contribuicoesFaltando = signal<ReadonlySet<number>>(new Set());
   /** O problema de cada condição, por regra, para o editor marcar a condição certa. */
   readonly errosDasCondicoes = signal<ErrosDasCondicoes>({});
+  private readonly edicoes = new Subject<void>();
+  /** Avisa cada mudança que a pessoa faz nas regras; a cópia do servidor não avisa. */
+  readonly editada = this.edicoes.asObservable();
 
   /** Copia as regras do servidor e apaga as marcas: elas valiam para a lista anterior. */
   copiarDe(fato: FatoCandidatoDto): void {
@@ -50,11 +59,13 @@ export class RegrasEmEdicao {
   acrescentar(dominio: string): void {
     const contribui = dominio === TipoDoDadoCodigo.OPCAO ? '' : null;
     this.regras.update((regras) => [...regras, { contribui, condicoes: [] }]);
+    this.edicoes.next();
   }
 
   remover(indice: number): void {
     this.regras.update((regras) => regras.filter((_, posicao) => posicao !== indice));
     this.limparMarcas();
+    this.edicoes.next();
   }
 
   trocarContribuicao(indice: number, contribui: string): void {
@@ -86,15 +97,23 @@ export class RegrasEmEdicao {
     };
   }
 
-  /** Põe cada recusa de regra junto da regra; diz se alguma coube. */
-  aplicarRecusa(problem: ProblemDetails): boolean {
-    const porRegra: Record<number, string> = {};
-    for (const erro of separarCausas(problem.errors).deCampo) {
-      const indice = indiceDaRegra(erro.field);
-      if (indice !== null) porRegra[indice] = erro.message;
-    }
-    this.errosDasRegras.set(porRegra);
-    return Object.keys(porRegra).length > 0;
+  /**
+   * Põe todas as recusas de cada regra na tela junto da regra, sem repetir; devolve as que não
+   * couberam (sem campo ou de regra que não está na tela).
+   */
+  aplicarRecusa(problem: ProblemDetails): readonly ProblemValidationError[] {
+    const { porCampo, gerais } = distribuirCausas(problem.errors, (campo) =>
+      this.regraNaTela(campo),
+    );
+    const porRegra = [...porCampo].flatMap(([indice, causas]) => textoDaRegra(indice, causas));
+    this.errosDasRegras.set(Object.fromEntries(porRegra));
+    return gerais;
+  }
+
+  /** A posição da regra a que a causa se refere, se essa regra está na tela. */
+  private regraNaTela(campo: string): number | null {
+    const indice = indiceDaRegra(campo);
+    return indice !== null && indice < this.regras().length ? indice : null;
   }
 
   private limparMarcas(): void {
@@ -108,6 +127,7 @@ export class RegrasEmEdicao {
       regras.map((regra, posicao) => (posicao === indice ? { ...regra, ...mudanca } : regra)),
     );
     this.esquecerErrosDaRegra(indice);
+    this.edicoes.next();
   }
 
   /**
@@ -122,6 +142,14 @@ export class RegrasEmEdicao {
       (faltando) => new Set([...faltando].filter((posicao) => posicao !== indice)),
     );
   }
+}
+
+function textoDaRegra(
+  indice: number,
+  causas: readonly ProblemValidationError[],
+): (readonly [number, string])[] {
+  const texto = textoDasCausas(causas);
+  return texto === null ? [] : [[indice, texto]];
 }
 
 interface ProblemaDaRegra {

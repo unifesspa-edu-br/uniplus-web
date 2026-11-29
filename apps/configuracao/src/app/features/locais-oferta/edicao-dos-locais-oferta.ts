@@ -2,22 +2,16 @@ import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ApiResult,
-  type CausaDeCampo,
-  type CausasDoProblema,
   ProblemDetails,
   ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
+  textoDaRecusaOuTitulo,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { LocaisOfertaApi, LocalOfertaDto } from '@uniplus/shared-data/configuracao';
 import {
   ehErroDeEndereco,
+  recusasDoEndereco,
+  semAsRecusasDoEndereco,
   textoDasRecusasDoEndereco,
   limparPendenciaDaCidadeAoPreencher,
   pendenciaDaCidade,
@@ -32,10 +26,16 @@ import {
 } from './local-oferta-form';
 import { LocaisOfertaStore } from './locais-oferta.store';
 import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 type ModoFormulario = 'criar' | 'editar';
 
@@ -81,7 +81,7 @@ export class EdicaoDosLocaisOferta {
   readonly localEmEdicaoId = signal<string | null>(null);
   readonly erroDaRemocao = signal<string | null>(null);
   readonly localParaRemover = signal<LocalOfertaDto | null>(null);
-  readonly idempotencyKeyAtual = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresDoLocal>>();
 
   readonly formHeading = computed(() =>
     this.modo() === 'criar' ? 'Novo local de oferta' : 'Editar local de oferta',
@@ -102,7 +102,17 @@ export class EdicaoDosLocaisOferta {
       this.enderecoErro,
       this.destroyRef,
     );
+    this.limparRecusaDoEnderecoAoEditar();
     effect(() => this.acompanharRecarga());
+  }
+
+  /** A recusa da API sai do bloco do endereço quando a pessoa o edita; a pendência local da cidade fica. */
+  private limparRecusaDoEnderecoAoEditar(): void {
+    const endereco = this.form.controls.endereco;
+    endereco.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.enderecoErro() !== pendenciaDaCidade(endereco, 'o local'))
+        this.enderecoErro.set(null);
+    });
   }
 
   private acompanharRecarga(): void {
@@ -128,21 +138,20 @@ export class EdicaoDosLocaisOferta {
     if (this.gravando()) return;
     this.modo.set('criar');
     this.localEmEdicaoId.set(null);
-    this.form.reset(LOCAL_EM_BRANCO);
-    this.formError.set(null);
-    this.enderecoErro.set(null);
-    this.idempotencyKeyAtual.set(idempotencyKey.create());
-    this.formOpen.set(true);
+    this.abrirFormulario('novo', LOCAL_EM_BRANCO);
   }
 
   abrirEdicao(local: LocalOfertaDto): void {
     if (this.gravando()) return;
     this.modo.set('editar');
     this.localEmEdicaoId.set(local.id);
-    this.form.reset(valoresDoLocal(local));
-    this.formError.set(null);
+    this.abrirFormulario(local.id, valoresDoLocal(local));
+  }
+
+  private abrirFormulario(alvo: string, valores: ReturnType<typeof valoresDoLocal>): void {
+    const pendente = abrirNoFormulario(this.form, this.envio, alvo, valores);
+    this.formError.set(pendente ? AVISO_DO_ENVIO_PENDENTE : null);
     this.enderecoErro.set(null);
-    this.idempotencyKeyAtual.set(idempotencyKey.create());
     this.formOpen.set(true);
   }
 
@@ -184,7 +193,7 @@ export class EdicaoDosLocaisOferta {
   private recusarRemocao(problem: ProblemDetails): void {
     const titulo = this.problemI18n.resolve(problem).title;
     this.localAfetadoId.set(null);
-    this.erroDaRemocao.set(titulo);
+    this.erroDaRemocao.set(textoDaRecusaOuTitulo(problem, titulo));
     if (problem.status >= 500) this.notifications.errorFromProblem(problem, { title: titulo });
   }
 
@@ -212,10 +221,11 @@ export class EdicaoDosLocaisOferta {
   }
 
   private criar(): void {
-    const comando = comandoDeCriacao(this.form.getRawValue());
+    const valores = this.form.getRawValue();
+    const comando = comandoDeCriacao(valores);
     if (comando === null) return;
     this.api
-      .criar(comando, withIdempotencyKey(this.idempotencyKeyAtual()))
+      .criar(comando, this.envio.contexto(valores))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => this.handleSalvarResult(result));
   }
@@ -223,81 +233,62 @@ export class EdicaoDosLocaisOferta {
   private atualizar(): void {
     const id = this.localEmEdicaoId();
     if (id === null) return;
-    const comando = comandoDeAtualizacao(id, this.form.getRawValue());
+    const valores = this.form.getRawValue();
+    const comando = comandoDeAtualizacao(id, valores);
     if (comando === null) return;
     this.api
-      .atualizar(id, comando, withIdempotencyKey(this.idempotencyKeyAtual()))
+      .atualizar(id, comando, this.envio.contexto(valores))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => this.handleSalvarResult(result));
   }
 
   private handleSalvarResult(result: ApiResult<string | void>): void {
     this.escrita.set(null);
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (result.ok) {
-      this.notifications.success(
-        this.modo() === 'criar' ? 'Local de oferta criado' : 'Local de oferta atualizado',
-      );
-      this.formOpen.set(false);
-      this.enderecoErro.set(null);
-      this.idempotencyKeyAtual.set(idempotencyKey.create());
-      this.recarregar();
+      this.concluirGravacao();
       return;
     }
     this.localAfetadoId.set(null);
     this.aplicarFalha(result.problem);
   }
 
+  private concluirGravacao(): void {
+    this.notifications.success(
+      this.modo() === 'criar' ? 'Local de oferta criado' : 'Local de oferta atualizado',
+    );
+    this.formOpen.set(false);
+    this.enderecoErro.set(null);
+    this.recarregar();
+  }
+
+  /**
+   * Com causas abaixo de 500, elas decidem o lugar (campo, bloco do endereço ou área geral) e
+   * o título não aparece. Sem causas, o código do endereço vai ao bloco e o resto à área geral.
+   */
   private aplicarFalha(problem: ProblemDetails): void {
-    if (this.recusarValidacao(problem)) return;
-    if (ehErroDeEndereco(problem.code)) {
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
+    } else if (ehErroDeEndereco(problem.code)) {
       this.recusarEndereco(problem);
-      return;
+    } else {
+      this.formError.set(this.problemI18n.resolve(problem).title);
     }
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarIdempotencyKey();
-    this.formError.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) {
       this.notifications.errorFromProblem(problem);
     }
   }
 
-  private recusarValidacao(problem: ProblemDetails): boolean {
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.renovarIdempotencyKey();
-      this.aplicarErrosDeValidacao(separarCausas(problem.errors));
-      return true;
-    }
-    return false;
-  }
-
   private recusarEndereco(problem: ProblemDetails): void {
-    this.renovarIdempotencyKey();
     this.enderecoErro.set(this.problemI18n.resolve(problem).title);
     this.formError.set(null);
   }
 
-  private renovarIdempotencyKey(): void {
-    this.idempotencyKeyAtual.set(idempotencyKey.create());
-  }
-
-  private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    const doEndereco: CausaDeCampo[] = [];
-    for (const erro of causas.deCampo) {
-      if (ehErroDeEndereco(erro.field) || ehErroDeEndereco(erro.code)) {
-        doEndereco.push(erro);
-        aplicouAlgum = true;
-        continue;
-      }
-      aplicouAlgum = this.recusarCampo(erro) || aplicouAlgum;
-    }
-    this.enderecoErro.set(textoDasRecusasDoEndereco(doEndereco));
-    this.formError.set(textoDaAreaGeral(aplicouAlgum, causas));
-  }
-
-  private recusarCampo(erro: CausasDoProblema['deCampo'][number]): boolean {
-    const controlName = controleDoCampoDoServidor(erro.field);
-    if (controlName === null) return false;
-    marcarRecusaDoServidor(this.form.controls[controlName], erro.code, erro.message);
-    return true;
+  /** As recusas do endereço vão ao bloco dele, as dos campos aos controles e as demais à área geral. */
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.enderecoErro.set(textoDasRecusasDoEndereco(recusasDoEndereco(problem)));
+    const semEndereco = semAsRecusasDoEndereco(problem);
+    this.formError.set(aplicarRecusasDoProblema(semEndereco, this.form, controleDoCampoDoServidor));
   }
 }

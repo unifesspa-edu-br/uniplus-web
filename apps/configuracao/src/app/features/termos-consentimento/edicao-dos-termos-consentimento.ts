@@ -1,41 +1,40 @@
-import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl } from '@angular/forms';
+import { HttpContext } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import {
   ApiResult,
-  type CausasDoProblema,
   ProblemDetails,
   ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
+  textoDaRecusaOuTitulo,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TermosConsentimentoApi } from '@uniplus/shared-data/configuracao';
 import { TermoConsentimentoStore } from './termo-consentimento.store';
 import {
   AcaoTermo,
-  CriarForm,
   comandoDeCriacao,
   comandoDeRascunho,
   controleDoCampoDoServidor,
+  controleDoRascunhoDoServidor,
   criarFormulario,
   criarFormularioRascunho,
   valoresDoRascunho,
 } from './termo-consentimento-form';
 import {
-  marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  aplicarRecusasDoProblema,
+  temCausasDeRecusa,
   validarParaEnvio,
 } from '../../shared/formulario';
+import {
+  EnvioPendente,
+  comAvisoDoEnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 type Escrita = AcaoTermo | 'criar';
+type ValoresDoRascunho = ReturnType<typeof valoresDoRascunho>;
 
 const ANUNCIO_DO_ANDAMENTO: Readonly<Record<Exclude<Escrita, 'remover'>, string>> = {
   criar: 'Criando o termo.',
@@ -76,7 +75,10 @@ export class EdicaoDosTermosConsentimento {
   readonly leituraDefasada = signal(false);
 
   private readonly escrita = signal<Escrita | null>(null);
-  private readonly chave = signal(idempotencyKey.create());
+  /** Cada escrita sobre o termo é um alvo: o envio sem desfecho de uma não muda a chave de outra. */
+  private readonly envio = new EnvioPendente<object>();
+  /** O rascunho à parte: o reenvio dele repete os dados guardados, mesmo depois de uma releitura. */
+  private readonly envioDoRascunho = new EnvioPendente<ValoresDoRascunho>();
 
   readonly criando = computed(() => this.escrita() === 'criar');
   readonly removendo = computed(() => this.escrita() === 'remover');
@@ -123,6 +125,8 @@ export class EdicaoDosTermosConsentimento {
       const termo = this.store.leituraParaFormulario();
       if (!termo) return;
       this.leituraDefasada.set(false);
+      // O rascunho com envio sem desfecho fica como foi enviado até o reenvio.
+      if (untracked(this.envioDoRascunho.aguardandoReenvio)) return;
       this.rascunhoForm.patchValue(valoresDoRascunho(termo), { emitEvent: false });
       this.rascunhoForm.markAsPristine();
     });
@@ -133,7 +137,8 @@ export class EdicaoDosTermosConsentimento {
     this.formError.set(null);
     if (!validarParaEnvio(this.criarForm)) return;
     const comando = comandoDeCriacao(this.criarForm);
-    this.gravar('criar', this.api.criar(comando, withIdempotencyKey(this.chave())), (id) =>
+    const contexto = this.contextoDoEnvio('criar', this.criarForm.getRawValue());
+    this.gravar('criar', this.api.criar(comando, contexto), (id) =>
       this.concluirCriacao(id, comando.nome ?? ''),
     );
   }
@@ -142,19 +147,22 @@ export class EdicaoDosTermosConsentimento {
     const id = this.id();
     if (id === null || this.termo() === null) return;
     this.acaoErro.set(null);
+    this.envioDoRascunho.abrir(`rascunho|${id}`);
+    const pendente = this.envioDoRascunho.valoresDoReenvio();
+    if (pendente !== null) this.rascunhoForm.reset(pendente, { emitEvent: false });
     if (!validarParaEnvio(this.rascunhoForm)) return;
     const comando = comandoDeRascunho(id, this.rascunhoForm);
-    this.gravar(
-      'rascunho',
-      this.api.editarRascunho(id, comando, withIdempotencyKey(this.chave())),
-      () => this.concluirMutacao('rascunho', 'Rascunho salvo'),
+    const contexto = this.envioDoRascunho.contexto(this.rascunhoForm.getRawValue());
+    this.gravar('rascunho', this.api.editarRascunho(id, comando, contexto), () =>
+      this.concluirMutacao('rascunho', 'Rascunho salvo'),
     );
   }
 
   marcarRevisado(): void {
     const id = this.id();
     if (id === null || !this.podeRevisar()) return;
-    this.gravar('revisar', this.api.revisar(id, withIdempotencyKey(this.chave())), () =>
+    const contexto = this.contextoDoEnvio(`revisar|${id}`, { id });
+    this.gravar('revisar', this.api.revisar(id, contexto), () =>
       this.concluirMutacao('revisar', 'Termo marcado como revisado'),
     );
   }
@@ -162,7 +170,8 @@ export class EdicaoDosTermosConsentimento {
   promoverVersao(): void {
     const id = this.id();
     if (id === null || !this.podePromover()) return;
-    this.gravar('promover', this.api.promover(id, withIdempotencyKey(this.chave())), () =>
+    const contexto = this.contextoDoEnvio(`promover|${id}`, { id });
+    this.gravar('promover', this.api.promover(id, contexto), () =>
       this.concluirMutacao('promover', 'Nova versão promovida'),
     );
   }
@@ -219,6 +228,24 @@ export class EdicaoDosTermosConsentimento {
     });
   }
 
+  /** A chave da escrita: a do envio dela que ficou sem desfecho, ou uma nova. */
+  private contextoDoEnvio(alvo: string, valores: object): HttpContext {
+    this.envio.abrir(alvo);
+    return this.envio.contexto(valores);
+  }
+
+  /** Guarda o envio sem desfecho; o formulário da escrita fica travado até o reenvio. */
+  private concluirEnvio(escrita: Escrita, result: ApiResult<unknown>): void {
+    this.envioDa(escrita).concluir(result);
+    if (escrita === 'criar') travarEnquantoAguardaReenvio(this.criarForm, this.envio);
+    if (escrita === 'rascunho')
+      travarEnquantoAguardaReenvio(this.rascunhoForm, this.envioDoRascunho);
+  }
+
+  private envioDa(escrita: Escrita): EnvioPendente<unknown> {
+    return escrita === 'rascunho' ? this.envioDoRascunho : this.envio;
+  }
+
   private recarregar(): boolean {
     this.acaoErro.set(null);
     this.store.recarregar();
@@ -243,6 +270,7 @@ export class EdicaoDosTermosConsentimento {
     this.escrita.set(escrita);
     if (escrita !== 'criar') this.store.invalidar();
     operacao.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
+      this.concluirEnvio(escrita, result);
       if (result.ok) concluir(result.data);
       else this.aplicarFalha(escrita, result.problem);
       this.escrita.set(null);
@@ -251,14 +279,12 @@ export class EdicaoDosTermosConsentimento {
 
   private concluirCriacao(id: string, nome: string): void {
     this.notifications.success('Termo criado', nome);
-    this.renovarChave();
     void this.router.navigate(['/termos-consentimento', id]);
   }
 
   private concluirMutacao(acao: AcaoTermo, sucesso: string): void {
     this.store.atualizar();
     this.notifications.success(sucesso);
-    this.renovarChave();
     if (acao === 'rascunho') this.rascunhoForm.markAsPristine();
   }
 
@@ -269,35 +295,29 @@ export class EdicaoDosTermosConsentimento {
   }
 
   private aplicarFalha(escrita: Escrita, problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
     if (problem.code === CODIGO_DE_CONFLITO_DE_CONCORRENCIA) this.leituraDefasada.set(true);
-    const erros = problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO ? problem.errors : undefined;
-    if (erros?.length && (escrita === 'criar' || escrita === 'rascunho')) {
-      this.aplicarRecusaDosCampos(escrita, separarCausas(erros));
+    const comCausas = temCausasDeRecusa(problem);
+    if (comCausas && (escrita === 'criar' || escrita === 'rascunho')) {
+      this.aplicarRecusaDosCampos(escrita, problem);
       return;
     }
+    // Nas outras ações não há campo: as causas abaixo de 500 ocupam o lugar do título.
     const erro = escrita === 'criar' ? this.formError : this.acaoErro;
-    erro.set(this.problemI18n.resolve(problem).title);
+    const titulo = this.problemI18n.resolve(problem).title;
+    const texto = comCausas ? textoDaRecusaOuTitulo(problem, titulo) : titulo;
+    erro.set(comAvisoDoEnvioPendente(texto, this.envioDa(escrita)));
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarRecusaDosCampos(escrita: 'criar' | 'rascunho', causas: CausasDoProblema): void {
-    const form = escrita === 'criar' ? this.criarForm : this.rascunhoForm;
-    const controles: Partial<Record<keyof CriarForm, FormControl<string>>> = form.controls;
-    let aplicouAlgum = false;
-    for (const erro of causas.deCampo) {
-      const nome = controleDoCampoDoServidor(erro.field);
-      const controle = nome === null ? undefined : controles[nome];
-      if (controle === undefined) continue;
-      marcarRecusaDoServidor(controle, erro.code, erro.message);
-      aplicouAlgum = true;
+  private aplicarRecusaDosCampos(escrita: 'criar' | 'rascunho', problem: ProblemDetails): void {
+    if (escrita === 'criar') {
+      this.formError.set(
+        aplicarRecusasDoProblema(problem, this.criarForm, controleDoCampoDoServidor),
+      );
+    } else {
+      this.acaoErro.set(
+        aplicarRecusasDoProblema(problem, this.rascunhoForm, controleDoRascunhoDoServidor),
+      );
     }
-    (escrita === 'criar' ? this.formError : this.acaoErro).set(
-      textoDaAreaGeral(aplicouAlgum, causas),
-    );
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
   }
 }

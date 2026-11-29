@@ -100,7 +100,7 @@ describe('UnidadesPage — escritas pela interface', () => {
       await p.responderAConsultaDasUnidades([reitoria]);
     });
 
-    it('Enter num campo leva o foco ao botão e, na falha 500, o envio segue disponível', async () => {
+    it('Enter num campo leva o foco ao botão e, na falha 500, trava os dados e o envio segue disponível', async () => {
       await p.abrirCadastro();
       p.campo('nome').focus();
       p.submeterOFormulario();
@@ -113,7 +113,7 @@ describe('UnidadesPage — escritas pela interface', () => {
       await p.propagar();
       await p.propagar();
 
-      expect(p.campo('nome').matches(':disabled')).toBe(false);
+      expect(p.campo('nome').matches(':disabled')).toBe(true);
       expect(p.alertaDoDrawer().textContent).toContain('Falha');
       expect(document.activeElement).toBe(p.salvar());
       expect(p.salvar().getAttribute('aria-disabled')).toBeNull();

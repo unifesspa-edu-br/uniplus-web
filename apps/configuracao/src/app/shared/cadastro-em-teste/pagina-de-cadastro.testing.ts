@@ -1,5 +1,9 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -8,6 +12,10 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { MockInstance, expect, vi } from 'vitest';
 import { InteracaoComATela } from '../interacao-com-a-tela/interacao-com-a-tela.testing';
+import {
+  CORPO_DO_PEDIDO_EM_PROCESSAMENTO,
+  type PassosDoReenvio,
+} from '../formulario/recusas.testing';
 
 export const BASE_DA_API = 'http://localhost:5000';
 
@@ -26,6 +34,7 @@ export function problema(status: number, code: string, title: string, errors?: u
 
 interface EdicaoComFormulario<Valores> {
   readonly form: { setValue(valores: Valores): void };
+  fechar(): void;
 }
 
 /** O que muda de um cadastro simples para outro; o restante da condução da página é comum. */
@@ -174,6 +183,38 @@ export class PaginaDeCadastro<
     await this.propagar();
     await this.listar(itens);
     await this.aguardarFoco();
+  }
+
+  /** Os passos do reenvio do cadastro novo depois de um pedido ainda em processamento. */
+  passosDoReenvio(escrita: string): PassosDoReenvio {
+    return {
+      abrir: () => this.preencher(),
+      reabrir: () => this.reabrirCadastro(),
+      enviar: () => this.enviarPara(escrita),
+      responderEmProcessamento: (requisicao) => this.responderEmProcessamento(requisicao),
+      fechar: () => this.fecharFormulario(),
+    };
+  }
+
+  async reabrirCadastro(): Promise<void> {
+    this.novo().click();
+    await this.propagar();
+  }
+
+  async enviarPara(escrita: string): Promise<TestRequest> {
+    await this.enviar();
+    return this.controller.expectOne(escrita);
+  }
+
+  async responderEmProcessamento(requisicao: TestRequest): Promise<void> {
+    const { code, title } = CORPO_DO_PEDIDO_EM_PROCESSAMENTO;
+    requisicao.flush(...problema(409, code, title));
+    await this.propagar();
+  }
+
+  async fecharFormulario(): Promise<void> {
+    this.edicao.fechar();
+    await this.propagar();
   }
 
   async pedirRemocao(): Promise<void> {

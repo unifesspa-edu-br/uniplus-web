@@ -41,12 +41,13 @@
   [erro]="edicao.erro()"
   [anuncio]="edicao.anuncioDoSalvamento()"
   [salvando]="edicao.salvando()"
+  [travado]="edicao.aguardandoReenvio()"
   [tipos]="tipos.formulario()"
   [municipios]="municipios.campo()"
   (salvar)="edicao.salvar()"
   (cancelar)="edicao.fechar()"
-  (escolherMunicipios)="municipios.escolher($event)"
-  (removerMunicipio)="municipios.remover($event)"
+  (escolherMunicipios)="edicao.escolherMunicipios($event)"
+  (removerMunicipio)="edicao.removerMunicipio($event)"
 />
 <cfg-confirmacao-de-remocao
   titulo="Remover base legal"

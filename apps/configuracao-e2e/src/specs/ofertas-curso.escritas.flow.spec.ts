@@ -194,7 +194,7 @@ test.describe('Oferta de curso — escritas', () => {
     );
   });
 
-  test('Enter num campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter num campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, { status: 500, corpo: ERRO_INTERNO });
@@ -210,8 +210,9 @@ test.describe('Oferta de curso — escritas', () => {
     await expect(drawer.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(drawer.locator('ui-alert').first()).toContainText('Erro interno');
-    await expect(eMec).toBeEnabled();
+    await expect(eMec).toBeDisabled();
     await expect(drawer.getByRole('button', { name: 'Criar oferta' })).toBeFocused();
+    await expect(drawer.getByRole('button', { name: 'Criar oferta' })).toBeEnabled();
     expect(envios).toEqual(['POST']);
   });
 

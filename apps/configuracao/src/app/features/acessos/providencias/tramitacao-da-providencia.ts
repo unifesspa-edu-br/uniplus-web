@@ -16,16 +16,14 @@ import {
   ChaveDeSubstituicao,
   type ProblemDetails,
   ProblemI18nService,
-  separarCausas,
+  distribuirCausas,
+  type CausasDistribuidas,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ProvidenciasApi, type ProvidenciaDto } from '@uniplus/shared-data/autorizacao';
-import {
-  descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-  temCausaGeral,
-} from '../../../shared/formulario';
-import { mensagemDaRecusa } from '../falha-de-servidor';
+import { descartarRecusasDoServidor, marcarCausasNoControle } from '../../../shared/formulario';
+import { mensagemDaRecusa, mensagemDasDemaisCausas } from '../falha-de-servidor';
+import { type CampoDaRevogacao, campoDaRevogacao } from '../revogacao-de-concessoes';
 import { FALHA_INESPERADA } from '../mensagens-de-acesso';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
 import { enviarComRetentativa } from './envio-com-retentativa';
@@ -184,12 +182,14 @@ export class TramitacaoDaProvidencia {
     this.store.tentarNovamente();
   }
 
+  /** As causas do motivo e do e-mail vão aos campos, e as demais ao alerta do diálogo. */
   private recusar(problema: ProblemDetails): void {
-    const texto = mensagemDaRecusa(this.problemas, this.notificacoes, problema);
-    if (this.marcarCampos(problema)) {
-      if (temCausaGeral(problema)) this.erro.set(texto);
+    const causas = distribuirCausas(problema.errors, campoDaRevogacao);
+    if (causas.porCampo.size > 0) {
+      this.marcarCampos(causas, problema);
       return;
     }
+    const texto = mensagemDaRecusa(this.problemas, this.notificacoes, problema);
     if (!RECUSAS_QUE_RELEEM.has(problema.code)) {
       this.erro.set(texto);
       return;
@@ -199,22 +199,18 @@ export class TramitacaoDaProvidencia {
     this.store.tentarNovamente();
   }
 
-  private marcarCampos(problema: ProblemDetails): boolean {
-    let marcado = false;
-    for (const erro of separarCausas(problema.errors).deCampo) {
-      const controle = this.controleDoCampo(erro.field);
-      if (controle === null) continue;
-      marcarRecusaDoServidor(controle, erro.code, erro.message);
-      marcado = true;
-    }
-    if (marcado) this.focarErro();
-    return marcado;
-  }
-
-  private controleDoCampo(campo: string): FormControl<string> | null {
-    const nome = campo.toLowerCase();
-    if (nome === 'motivo') return this.motivo;
-    return nome === 'confirmacaoemail' ? this.email : null;
+  private marcarCampos(
+    causas: CausasDistribuidas<CampoDaRevogacao>,
+    problema: ProblemDetails,
+  ): void {
+    causas.porCampo.forEach((doCampo, nome) => {
+      const controle = nome === 'motivo' ? this.motivo : this.email;
+      marcarCausasNoControle(controle, doCampo, problema);
+    });
+    this.focarErro();
+    this.erro.set(
+      mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, causas.gerais),
+    );
   }
 
   /**

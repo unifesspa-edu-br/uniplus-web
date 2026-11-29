@@ -8,15 +8,7 @@ import {
   paginaDoProblema,
   ProblemDetails,
   ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TipoEtapaDto, TiposConceitoApi, TiposEtapaApi } from '@uniplus/shared-data/configuracao';
 import { aguardarRecarga } from '../../shared/foco';
@@ -30,11 +22,19 @@ import {
 } from './tipo-etapa-form';
 import { recusasComMensagemDosConceitos } from './mensagens-dos-conceitos';
 import { TiposEtapaStore } from './tipos-etapa.store';
-import { type AndamentoDaEscrita, ROTULOS_PADRAO_DA_ESCRITA } from '../../shared/escrita';
+import {
+  type AndamentoDaEscrita,
+  ROTULOS_PADRAO_DA_ESCRITA,
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import {
   aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 /** Vendor code do DomainError `TipoEtapa.CodigoJaExiste` (409 Conflict). */
@@ -87,7 +87,7 @@ export class EdicaoDosTiposEtapa {
   private readonly recusaDoSalvamento = signal('');
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresEmBrancoDaEtapa>>();
 
   readonly tituloDoFormulario = computed(() =>
     this.modo() === 'criar' ? 'Novo tipo de etapa' : 'Editar tipo de etapa',
@@ -152,7 +152,7 @@ export class EdicaoDosTiposEtapa {
   }
 
   private requisicaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
-    const contexto = withIdempotencyKey(this.chave());
+    const contexto = this.envio.contexto(this.form.getRawValue());
     return id === null
       ? this.api.criar(comandoDeCriacao(this.form), contexto)
       : this.api.atualizar(id, comandoDeAtualizacao(id, this.form), contexto);
@@ -186,9 +186,9 @@ export class EdicaoDosTiposEtapa {
     if (this.gravando()) return;
     this.limparResultados();
     this.tipoEmEdicaoId.set(id);
-    this.form.reset(valores);
+    const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
     this.limparRecusasDoEnvio();
-    this.renovarChave();
+    if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.conceitos.recarregar();
     this.aberto.set(true);
   }
@@ -209,6 +209,8 @@ export class EdicaoDosTiposEtapa {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -218,7 +220,6 @@ export class EdicaoDosTiposEtapa {
     this.resultadoDoSalvamento.set(criado ? 'Tipo de etapa criado.' : 'Tipo de etapa atualizado.');
     this.notifications.success(criado ? 'Tipo de etapa criado' : 'Tipo de etapa atualizado');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -249,39 +250,32 @@ export class EdicaoDosTiposEtapa {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.renovarChave();
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     if (problem.code === CODIGO_JA_EXISTE) {
-      this.renovarChave();
       this.marcarCodigoJaExistente(problem);
       return;
     }
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  /** O código reservado é um DomainError único (409, sem `errors[]`): o vínculo com o campo é feito aqui. */
+  /** O código reservado sem `errors[]` (409): o vínculo com o campo é feito pelo código. */
   private marcarCodigoJaExistente(problem: ProblemDetails): void {
     const codigo = this.form.controls.codigo;
     const mensagem = this.problemI18n.resolve(problem).title;
     marcarRecusaDoServidor(codigo, problem.code, mensagem, paginaDoProblema(problem));
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
     const comMensagemDosConceitos = {
-      ...recusas,
-      deCampo: recusasComMensagemDosConceitos(recusas.deCampo),
+      ...problem,
+      errors: recusasComMensagemDosConceitos(problem.errors ?? []),
     };
     this.erro.set(
       aplicarRecusasDoProblema(comMensagemDosConceitos, this.form, controleDoCampoDoServidor),
     );
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
   }
 }

@@ -44,6 +44,8 @@ export class BaseLegalDoFadaFormularioComponent {
   readonly erro = input.required<string | null>();
   readonly anuncio = input.required<string>();
   readonly salvando = input.required<boolean>();
+  /** O envio anterior ficou sem desfecho: nada no formulário muda até o reenvio. */
+  readonly travado = input(false);
   /** Tipos de instrumento vindos da API: o select oferece os rótulos e grava o código. */
   readonly tipos = input.required<TiposDoFormulario>();
   readonly municipios = input.required<CampoDeMunicipios>();

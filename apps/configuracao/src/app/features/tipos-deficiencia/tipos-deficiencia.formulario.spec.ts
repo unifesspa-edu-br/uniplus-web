@@ -17,7 +17,18 @@ import {
   problema,
   type RespostaDaApi,
 } from '../../shared/cadastro-em-teste/pagina-de-cadastro.testing';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  duasCausasDoCampo,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('Nome', PEDIDO_EM_PROCESSAMENTO);
 
 describe('Tipos de deficiência — escritas pela interface', () => {
   let pagina: PaginaDeTiposDeficiencia;
@@ -121,7 +132,7 @@ describe('Tipos de deficiência — escritas pela interface', () => {
       await pagina.aguardarFoco();
     });
 
-    it('com Enter num campo e falha 500, leva o foco ao botão, notifica e mantém a chave para o reenvio', async () => {
+    it('com Enter num campo e falha 500, leva o foco ao botão, notifica, trava os dados e mantém a chave para o reenvio', async () => {
       await pagina.preencher();
       pagina.campo('nome').focus();
       pagina
@@ -142,7 +153,7 @@ describe('Tipos de deficiência — escritas pela interface', () => {
       });
       expect(pagina.sucesso).not.toHaveBeenCalled();
       expect(pagina.elemento('dialog ui-alert').textContent).toContain('Erro interno');
-      expect(pagina.indisponivel('[formcontrolname="nome"]')).toBe(false);
+      expect(pagina.indisponivel('[formcontrolname="nome"]')).toBe(true);
       expect(pagina.salvar().getAttribute('aria-disabled')).toBeNull();
       await pagina.enviar();
       const reenvio = pagina.controller.expectOne(ESCRITA);
@@ -231,18 +242,21 @@ describe('Tipos de deficiência — escritas pela interface', () => {
       await pagina.concluirRecarga();
     });
 
-    it('a recusa sem campo reconhecido vira mensagem geral', async () => {
+    it('marca todas as recusas do campo e leva à mensagem geral as que a tela não tem onde marcar', async () => {
       await pagina.preencher();
       await pagina.enviar();
       pagina.controller
         .expectOne(ESCRITA)
         .flush(
           ...problema(422, 'uniplus.validacao', 'Dados inválidos', [
-            { field: 'Outro', code: 'x', message: 'Recusado.' },
+            ...duasCausasDoCampo('Nome'),
+            ...CAUSAS_SEM_LUGAR_NA_TELA,
           ]),
         );
       await pagina.aguardarFoco();
-      expect(pagina.edicao.erro()).toContain('Não foi possível mapear');
+      expect(mensagensDoControle(pagina.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+      for (const causa of CAUSAS_SEM_LUGAR_NA_TELA)
+        expect(pagina.edicao.erro()).toContain(causa.message);
     });
   });
 
@@ -288,5 +302,20 @@ describe('Tipos de deficiência — escritas pela interface', () => {
         await pagina.concluirRecarga();
       },
     );
+  });
+
+  it('o 409 de processamento com causas mostra cada causa no seu lugar, sem o título, e mantém a chave', async () => {
+    const { code, title, errors } = PROCESSANDO_COM_CAUSAS;
+    await pagina.preencher();
+    await pagina.enviar();
+    const primeira = pagina.controller.expectOne(ESCRITA);
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    primeira.flush(...problema(409, code, title, errors));
+    await pagina.aguardarFoco();
+
+    expect(mensagensDoControle(pagina.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(pagina.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    await pagina.enviar();
+    expect(pagina.controller.expectOne(ESCRITA).request.headers.get('Idempotency-Key')).toBe(chave);
   });
 });

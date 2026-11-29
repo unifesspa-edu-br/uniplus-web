@@ -17,7 +17,8 @@ import {
   type CausaDeCampo,
   type ProblemDetails,
   ProblemI18nService,
-  separarCausas,
+  distribuirCausas,
+  textoDasCausas,
 } from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
@@ -31,8 +32,8 @@ import {
   type SolicitacaoDaProtecaoDto,
 } from '@uniplus/shared-data/configuracao';
 import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { temCausasDeRecusa } from '../formulario';
 import { nomeDoCadastro } from './protecao-de-dados';
-import { textoDasCausasGerais } from '../formulario';
 
 const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${item.id}`;
 
@@ -282,9 +283,12 @@ export class SolicitacaoDaProtecaoDialogComponent {
   ): void {
     if (deveRotacionarIdempotencyKey(problem)) this.chave = idempotencyKey.create();
     const titulo = this.problemI18n.resolve(problem).title;
-    const { deCampo, gerais } = separarCausas(problem.errors);
-    this.marcarRecusados(deCampo, enviados);
-    this.erro.set(textoDasCausasGerais(gerais) ?? titulo);
+    const causas = temCausasDeRecusa(problem) ? problem.errors : [];
+    const { porCampo, gerais } = distribuirCausas(causas, (campo) =>
+      chaveDoItemRecusado(campo, enviados),
+    );
+    this.marcarRecusados(porCampo);
+    this.erro.set(textoDasCausas(gerais) ?? titulo);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem, { title: titulo });
   }
 
@@ -302,12 +306,12 @@ export class SolicitacaoDaProtecaoDialogComponent {
    * A API aponta o item recusado por `itens[i].id`, com `i` a posição dele na solicitação enviada. O item
    * recusado fica sinalizado na linha e sai da marcação, para a pessoa reenviar os demais.
    */
-  private marcarRecusados(
-    erros: readonly CausaDeCampo[],
-    enviados: readonly ItemDaProtecaoDoCatalogoDto[],
-  ): void {
-    const recusas = this.identificarRecusados(erros, enviados);
-    if (recusas.size === 0) return;
+  /** Cada item recusado mostra todas as suas causas; a causa de outro campo vai à área geral. */
+  private marcarRecusados(porItem: ReadonlyMap<string, readonly CausaDeCampo[]>): void {
+    if (porItem.size === 0) return;
+    const recusas = new Map(
+      [...porItem].map(([chave, causas]) => [chave, causas.map((c) => c.message).join(' ')]),
+    );
     this.recusas.set(recusas);
     this.chave = idempotencyKey.create();
     this.chavesMarcadas.update(
@@ -315,17 +319,14 @@ export class SolicitacaoDaProtecaoDialogComponent {
     );
     this.desatualizada.emit();
   }
+}
 
-  private identificarRecusados(
-    erros: readonly CausaDeCampo[],
-    enviados: readonly ItemDaProtecaoDoCatalogoDto[],
-  ): Map<string, string> {
-    const recusas = new Map<string, string>();
-    for (const erro of erros) {
-      const indice = /^itens\[(\d+)\]\.id$/u.exec(erro.field)?.[1];
-      const item = indice === undefined ? undefined : enviados[Number(indice)];
-      if (item !== undefined) recusas.set(chaveDe(item), erro.message);
-    }
-    return recusas;
-  }
+/** A chave do item enviado que a causa aponta em `itens[n].id`; `null` para qualquer outro campo. */
+function chaveDoItemRecusado(
+  campo: string,
+  enviados: readonly ItemDaProtecaoDoCatalogoDto[],
+): string | null {
+  const indice = /^itens\[(\d+)\]\.id$/u.exec(campo)?.[1];
+  const item = indice === undefined ? undefined : enviados[Number(indice)];
+  return item === undefined ? null : chaveDe(item);
 }

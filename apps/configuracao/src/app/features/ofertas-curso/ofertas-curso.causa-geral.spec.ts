@@ -44,14 +44,15 @@ describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
     await p.recarregarCom([oferta]);
   });
 
-  it('a falha 5xx com causa geral mostra a causa, avisa por toast e mantém a chave', async () => {
+  it('a falha 5xx com causa geral mostra só o texto geral, avisa por toast e mantém a chave', async () => {
     await p.abrirCadastro();
     const primeira = await p.enviar();
     const chave = chaveDe(primeira);
     primeira.flush(...problema(500, { code: ERRO_INTERNO, errors: [CAUSA_GERAL] }));
     await p.propagar();
 
-    expect(alertaDoDrawer().textContent).toContain('A oferta está bloqueada.');
+    expect(alertaDoDrawer().textContent).toContain('Falha');
+    expect(alertaDoDrawer().textContent).not.toContain('A oferta está bloqueada.');
     expect(p.erros).toHaveBeenCalledTimes(1);
     expect(chaveDe(await p.enviar())).toBe(chave);
   });
@@ -78,19 +79,16 @@ describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
     expect(chaveDe(await p.enviar())).not.toBe(chave);
   });
 
-  it('a recusa do vínculo, que o código aponta ao campo, também mostra a causa geral', async () => {
+  it('com causas, o código ligado ao curso não marca o campo: as causas vão ao alerta', async () => {
     await p.abrirCadastro();
     const primeira = await p.enviar();
-    primeira.flush(
-      ...problema(422, {
-        code: 'uniplus.configuracao.oferta_curso.curso_inexistente_ou_removido',
-        title: 'Curso removido.',
-        errors: [CAUSA_GERAL],
-      }),
-    );
+    const code = 'uniplus.configuracao.oferta_curso.curso_inexistente_ou_removido';
+    const errors = [CAUSA_GERAL, { code: `${code}.outra`, message: 'Curso indisponível.' }];
+    primeira.flush(...problema(422, { code, title: 'Curso removido.', traceId: 't-1', errors }));
     await p.propagar();
 
-    expect(p.elemento('#cfg-oferta-curso-id').getAttribute('aria-invalid')).toBe('true');
-    expect(alertaDoDrawer().textContent).toContain('A oferta está bloqueada.');
+    expect(p.elemento('#cfg-oferta-curso-id').getAttribute('aria-invalid')).toBeNull();
+    expect(alertaDoDrawer().textContent).toContain('A oferta está bloqueada. Curso indisponível.');
+    expect(alertaDoDrawer().textContent).not.toContain('Curso removido.');
   });
 });

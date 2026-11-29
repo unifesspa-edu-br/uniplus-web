@@ -6,6 +6,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   STATUS_HTTP,
+  textoDaRecusaOuTitulo,
 } from '@uniplus/shared-core/http';
 import {
   IDEMPOTENCY_PROBLEM_CODES,
@@ -235,8 +236,9 @@ export class EdicaoDosCalendarios {
   }
 
   /**
-   * A mensagem da recusa para o diálogo; só a falha do servidor (5xx) avisa também por toast. A
-   * recusa por lista desatualizada pede a leitura nova, e o diálogo segue aberto com a mensagem.
+   * A mensagem da recusa para o diálogo: as causas da API abaixo de 500, ou o título; só a falha
+   * do servidor (5xx) avisa também por toast. A recusa por lista desatualizada pede a leitura
+   * nova, e o diálogo segue aberto com a mensagem.
    */
   private recusar(problem: ProblemDetails, acionador: AcionadorDaConfirmacao): string {
     const titulo = this.problemI18n.resolve(problem).title;
@@ -247,7 +249,7 @@ export class EdicaoDosCalendarios {
       this.acionadorAposRecusa = acionador;
       this.recarregar();
     }
-    return titulo;
+    return textoDaRecusaOuTitulo(problem, titulo);
   }
 
   private recarregar(): void {

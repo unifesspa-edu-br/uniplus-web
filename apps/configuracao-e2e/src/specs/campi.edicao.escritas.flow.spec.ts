@@ -82,7 +82,7 @@ test.describe('Campus — escritas', () => {
     expect(chaves[2]).not.toBe(chaves[1]);
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, [{ status: 500, corpo: ERRO_INTERNO }]);
@@ -94,8 +94,9 @@ test.describe('Campus — escritas', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(formulario.getByText('Falha ao gravar o campus')).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     await expect(formulario.getByRole('button', { name: 'Salvar campus' })).toBeFocused();
+    await expect(formulario.getByRole('button', { name: 'Salvar campus' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });
 

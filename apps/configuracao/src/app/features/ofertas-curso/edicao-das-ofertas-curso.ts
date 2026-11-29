@@ -5,13 +5,10 @@ import {
   ApiResult,
   ProblemDetails,
   ProblemI18nService,
-  recusasDoProblema,
+  distribuirCausas,
+  textoDasCausas,
+  textoDaRecusaOuTitulo,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { OfertaCursoDto, OfertasCursoApi } from '@uniplus/shared-data/configuracao';
 import { aguardarRecarga } from '../../shared/foco';
@@ -29,10 +26,16 @@ import { acompanharRegrasDaOferta } from './regras-do-formulario-da-oferta';
 import { VinculosDaOferta } from './vinculos-da-oferta';
 import {
   validarParaEnvio,
+  marcarCausasNoControle,
   marcarRecusaDoServidor,
-  marcarRecusasDosCampos,
-  textoDaCausaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 type ModoFormulario = 'criar' | 'editar';
 
@@ -85,7 +88,7 @@ export class EdicaoDasOfertasCurso {
   private readonly recusaDoSalvamento = signal('');
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
-  private readonly chaveDeIdempotencia = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresDaOferta>>();
 
   /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
@@ -124,10 +127,8 @@ export class EdicaoDasOfertasCurso {
     }
     this.modo.set('criar');
     this.ofertaEmEdicao.set(null);
-    this.form.reset(OFERTA_EM_BRANCO);
-    this.alternarVinculos(true);
     this.vinculos.carregarUnidades();
-    this.abrir();
+    this.abrir('novo', OFERTA_EM_BRANCO);
   }
 
   abrirEdicao(oferta: OfertaCursoDto): void {
@@ -136,9 +137,7 @@ export class EdicaoDasOfertasCurso {
     }
     this.modo.set('editar');
     this.ofertaEmEdicao.set(oferta);
-    this.form.reset(valoresDaOferta(oferta));
-    this.alternarVinculos(false);
-    this.abrir();
+    this.abrir(oferta.id, valoresDaOferta(oferta));
   }
 
   fechar(): void {
@@ -157,8 +156,8 @@ export class EdicaoDasOfertasCurso {
   }
 
   private requisicaoDeSalvamento(): Observable<ApiResult<string | void>> {
-    const chave = withIdempotencyKey(this.chaveDeIdempotencia());
     const valores = this.form.getRawValue();
+    const chave = this.envio.contexto(valores);
     const oferta = this.ofertaEmEdicao();
     return oferta === null
       ? this.api.criar(comandoDeCriacao(valores), chave)
@@ -228,7 +227,7 @@ export class EdicaoDasOfertasCurso {
 
   private recusarRemocao(problem: ProblemDetails): void {
     const titulo = this.problemI18n.resolve(problem).title;
-    this.erroDaRemocao.set(titulo);
+    this.erroDaRemocao.set(textoDaRecusaOuTitulo(problem, titulo));
     if (problem.status >= 500) {
       this.notifications.errorFromProblem(problem, { title: titulo });
     }
@@ -239,26 +238,34 @@ export class EdicaoDasOfertasCurso {
     this.recusaDoSalvamento.set('');
   }
 
-  private abrir(): void {
+  private abrir(alvo: string, valores: ReturnType<typeof valoresDaOferta>): void {
     this.limparResultados();
     this.limparRecusasDoEnvio();
-    this.renovarChaveDeIdempotencia();
+    if (abrirNoFormulario(this.form, this.envio, alvo, valores)) {
+      this.erro.set(AVISO_DO_ENVIO_PENDENTE);
+    }
+    this.travarOsCampos();
     this.aberto.set(true);
   }
 
+  /** O envio pendente trava o formulário; fora dele, os vínculos são editáveis só na criação. */
+  private travarOsCampos(): void {
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    if (!this.envio.aguardandoReenvio()) this.alternarVinculos(this.modo() === 'criar');
+  }
+
   private concluirGravacao(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    this.travarOsCampos();
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
       return;
     }
-    const criada = modo === 'criar';
-    this.resultadoDoSalvamento.set(
-      criada ? 'Oferta de curso criada.' : 'Oferta de curso atualizada.',
-    );
-    this.notifications.success(criada ? 'Oferta de curso criada' : 'Oferta de curso atualizada');
+    const desfecho = modo === 'criar' ? 'Oferta de curso criada' : 'Oferta de curso atualizada';
+    this.resultadoDoSalvamento.set(`${desfecho}.`);
+    this.notifications.success(desfecho);
     this.aberto.set(false);
-    this.renovarChaveDeIdempotencia();
     this.recarregar();
   }
 
@@ -272,31 +279,37 @@ export class EdicaoDasOfertasCurso {
     this.resultadoDoSalvamento.set('');
   }
 
+  /**
+   * As causas abaixo de 500 marcam os campos delas; as da falha do servidor não aparecem. Só a recusa sem causas pode ser ligada a
+   * um campo pelo código. A área geral fica com as causas que a tela não tem onde marcar. Sem campo
+   * marcado, a recusa vai inteira à área geral.
+   */
   private aplicarFalha(problem: ProblemDetails): void {
-    const geral = textoDaCausaGeral(problem);
-    if (this.marcouCampo(problem)) {
-      this.renovarChaveDeIdempotencia();
-      if (geral !== null) this.erro.set(geral);
-      return;
+    const causas = temCausasDeRecusa(problem) ? problem.errors : undefined;
+    const { porCampo, gerais } = distribuirCausas(causas, controleDoCampoDoServidor);
+    porCampo.forEach((causas, nome) =>
+      marcarCausasNoControle(this.form.controls[nome], causas, problem),
+    );
+    const geral = textoDasCausas(gerais);
+    if (porCampo.size > 0 || (causas === undefined && this.marcouCampoDoCodigo(problem))) {
+      this.erro.set(geral);
+    } else {
+      this.recusarSemCampo(problem, geral);
     }
-    this.recusarSemCampo(problem, geral);
   }
 
   private recusarSemCampo(problem: ProblemDetails, geral: string | null): void {
-    // O 409 do envio é `processing_conflict`: pede repetir o mesmo comando com a mesma chave.
-    if (deveRotacionarIdempotencyKey(problem)) {
-      this.renovarChaveDeIdempotencia();
-    }
     this.erro.set(geral ?? this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) {
       this.notifications.errorFromProblem(problem);
     }
   }
 
-  /** Marca no formulário o campo que a recusa aponta, pelas causas ou pelo código; diz se algum foi marcado. */
-  private marcouCampo(problem: ProblemDetails): boolean {
-    const recusas = recusasDoProblema(problem).deCampo;
-    if (marcarRecusasDosCampos(recusas, this.form, controleDoCampoDoServidor)) return true;
+  /**
+   * Marca o campo que o código da recusa sem causas aponta; diz se o código liga a recusa a algum
+   * campo. Com causas, quem diz o campo são elas.
+   */
+  private marcouCampoDoCodigo(problem: ProblemDetails): boolean {
     const campo = controleDoCodigoDoServidor(problem.code);
     if (campo === null) return false;
     marcarRecusaDoServidor(
@@ -305,9 +318,5 @@ export class EdicaoDasOfertasCurso {
       this.problemI18n.resolve(problem).title,
     );
     return true;
-  }
-
-  private renovarChaveDeIdempotencia(): void {
-    this.chaveDeIdempotencia.set(idempotencyKey.create());
   }
 }

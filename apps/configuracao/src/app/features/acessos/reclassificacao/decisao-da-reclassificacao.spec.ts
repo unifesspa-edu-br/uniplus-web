@@ -80,15 +80,20 @@ describe('decisão da reclassificação', () => {
     );
   });
 
-  /** O grupo que escolhe as concessões: inválido, ligado ao alerta e com o texto esperado. */
+  /**
+   * O grupo que escolhe as concessões: inválido, com o foco, ligado ao alerta que anuncia o erro e
+   * com o texto esperado.
+   */
   const conferirErroDasConcessoes = (host: HTMLElement, texto: string): void => {
     const grupo = presente(
       host.querySelector<HTMLElement>('fieldset[aria-describedby="cfg-decisao-concessoes-erro"]'),
     );
     const alerta = presente(host.querySelector<HTMLElement>('#cfg-decisao-concessoes-erro'));
     expect(grupo.getAttribute('aria-invalid')).toBe('true');
+    expect(grupo.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(grupo);
     expect(alerta.getAttribute('role')).toBe('alert');
-    expect(alerta.textContent).toContain(texto);
+    expect(alerta.textContent?.trim()).toBe(texto);
   };
 
   it('sem concessão marcada, não chama a API e mostra a mensagem no campo das concessões', async () => {
@@ -98,7 +103,10 @@ describe('decisão da reclassificação', () => {
     await pagina.assentar();
 
     expect(api.decidir).not.toHaveBeenCalled();
-    conferirErroDasConcessoes(pagina.host, 'Marque ao menos uma concessão');
+    conferirErroDasConcessoes(
+      pagina.host,
+      'Marque ao menos uma concessão ou escolha decidir todas as pendentes da etapa.',
+    );
   });
 
   it('mostra no campo das concessões a recusa 422 da API para o campo concessoes', async () => {
@@ -320,21 +328,19 @@ describe('decisão da reclassificação', () => {
     expect(alertaDaAcao(pagina.host)?.textContent).toContain(texto);
   });
 
-  it('o catálogo desatualizado na decisão diz que o sistema está sendo atualizado', async () => {
-    api.decidir.mockReturnValue(
-      of(
-        recusaPeloInterceptor(
-          'uniplus.autorizacao.catalogo.desatualizado',
-          503,
-          'Catalog out of date',
-        ),
-      ),
-    );
+  /** Libera a concessão de Betina Teste com a API respondendo o catálogo desatualizado. */
+  const liberarComCatalogoDesatualizado = async (): Promise<PaginaDaReclassificacao> => {
+    const codigo = 'uniplus.autorizacao.catalogo.desatualizado';
+    api.decidir.mockReturnValue(of(recusaPeloInterceptor(codigo, 503, 'Catalog out of date')));
     const pagina = await abrirReclassificacao();
     await marcarBetina(pagina);
-
     presente(botao(pagina.host, 'Liberar as concessões')).click();
     await pagina.assentar();
+    return pagina;
+  };
+
+  it('o catálogo desatualizado na decisão diz que o sistema está sendo atualizado', async () => {
+    const pagina = await liberarComCatalogoDesatualizado();
 
     const texto = alertaDaAcao(pagina.host)?.textContent ?? '';
     expect(texto).toContain('O sistema está sendo atualizado. Tente novamente em instantes.');

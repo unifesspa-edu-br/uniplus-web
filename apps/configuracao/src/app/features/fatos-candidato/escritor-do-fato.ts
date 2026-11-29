@@ -6,7 +6,8 @@ import {
   ApiResult,
   ProblemDetails,
   ProblemI18nService,
-  separarCausas,
+  textoDasCausas,
+  type ProblemValidationError,
 } from '@uniplus/shared-core/http';
 import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -16,7 +17,7 @@ import { ehConflitoDeConcorrencia } from './conflitos-do-fato';
 import { FatoEmEdicaoStore } from './fato-em-edicao.store';
 import { FatosCandidatoStore } from './fatos-candidato.store';
 import { idDoValor } from './ids-do-fato';
-import { descartarRecusasDoServidor, textoDasCausasGerais } from '../../shared/formulario';
+import { descartarRecusasDoServidor, temCausasDeRecusa } from '../../shared/formulario';
 
 const MENSAGEM_DE_CONCORRENCIA =
   'Outra pessoa alterou este fato enquanto você editava. A versão atual foi carregada: refaça a alteração.';
@@ -26,8 +27,8 @@ export interface Escrita {
   readonly operacao: Observable<ApiResult<void>>;
   readonly sucesso: string;
   readonly aoSalvar?: () => void;
-  /** Põe a recusa onde a pessoa a vê; devolve `false` se não coube em lugar nenhum. */
-  readonly aoRecusar?: (problem: ProblemDetails) => boolean;
+  /** Põe a recusa onde a pessoa a vê; devolve as causas que não mostrou, para a área geral. */
+  readonly aoRecusar?: (problem: ProblemDetails) => readonly ProblemValidationError[];
   readonly aoPerderParaOutra?: () => void;
 }
 
@@ -94,22 +95,32 @@ export abstract class EscritorDeFato {
   private recusar(escrita: Escrita, problem: ProblemDetails): void {
     if (deveRotacionarIdempotencyKey(problem)) this.chaves.rotacionarTodas();
     const perdeu = ehConflitoDeConcorrencia(problem);
-    if (perdeu) this.recarregarAposPerder(escrita);
+    if (perdeu) this.recarregarAposPerder(escrita, problem);
     else this.mostrarRecusa(escrita, problem);
     this.anuncio.set(this.erro() ?? 'Revise os campos indicados.');
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  /** O que o servidor recusou vai onde a escrita pede; a causa geral e o que não coube vão à área geral. */
+  /**
+   * O que o servidor recusou vai onde a escrita pede; as causas que ela não mostrou vão à área
+   * geral. O título só aparece quando a recusa não traz causa nenhuma. As causas de uma falha do
+   * servidor (5xx) não chegam à escrita: ela recebe a falha sem causas e fica o título.
+   */
   private mostrarRecusa(escrita: Escrita, problem: ProblemDetails): void {
-    const mostrou = escrita.aoRecusar?.(problem) ?? false;
-    const geral = textoDasCausasGerais(separarCausas(problem.errors).gerais);
-    if (geral !== null) this.erro.set(geral);
-    else if (!mostrou) this.erro.set(this.problemI18n.resolve(problem).title);
+    const recusa = temCausasDeRecusa(problem) ? problem : { ...problem, errors: [] };
+    const sobra = escrita.aoRecusar?.(recusa) ?? recusa.errors ?? [];
+    const semCausas = (recusa.errors ?? []).length === 0;
+    this.erro.set(
+      textoDasCausas(sobra) ?? (semCausas ? this.problemI18n.resolve(problem).title : null),
+    );
   }
 
-  /** A escrita perdeu para outra: relê o fato e fecha a edição em linha, para refazer sobre a versão atual. */
-  private recarregarAposPerder(escrita: Escrita): void {
+  /**
+   * A escrita perdeu para outra: relê o fato e fecha a edição em linha, para refazer sobre a versão
+   * atual. As causas não vão aos campos, que são da versão substituída: o aviso as cita antes da
+   * orientação.
+   */
+  private recarregarAposPerder(escrita: Escrita, problem: ProblemDetails): void {
     // Fechar a edição tira do DOM o botão que tinha o foco: ele volta ao Editar da mesma linha.
     const emEdicao = this.editando();
     if (emEdicao !== null) this.focoAposRecarga = idDoValor(emEdicao, 'editar');
@@ -117,7 +128,10 @@ export abstract class EscritorDeFato {
     this.editando.set(null);
     this.aguardandoRecarga.set(true);
     this.leitura.recarregar();
-    this.erro.set(MENSAGEM_DE_CONCORRENCIA);
+    const causas = textoDasCausas(problem.errors);
+    this.erro.set(
+      causas === null ? MENSAGEM_DE_CONCORRENCIA : `${causas} ${MENSAGEM_DE_CONCORRENCIA}`,
+    );
   }
 
   /** Envio barrado na tela: marca os campos e leva o foco ao primeiro inválido. */

@@ -2,29 +2,25 @@ import { LIMITE_DO_CODIGO_DO_MODELO_DE_FORMULARIO } from './modelo-formulario-fo
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ModeloFormularioView, ModelosFormularioApi } from '@uniplus/shared-data/configuracao';
 import { ligarCodigoDeCadastro } from '../../shared/codigo-de-cadastro';
 import { campoDaRecusa, comandoDeCriacao, criarFormularioDeModelo } from './modelo-formulario-form';
 import { ModelosFormularioStore } from './modelos-formulario.store';
 import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  marcarRecusasDosCampos,
-  textoDaCausaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 /** O código do modelo já existe — código de modelo nunca se reutiliza. */
 const CODIGO_JA_EXISTE = 'uniplus.configuracao.modelo_formulario.codigo_ja_existe';
@@ -52,7 +48,9 @@ export class EdicaoDosModelosFormulario {
   );
   readonly emAndamento = signal<string | null>(null);
   readonly anuncioDaSituacao = signal('');
-  private chaveDaCriacao = idempotencyKey.create();
+  private readonly envio = new EnvioPendente<
+    ReturnType<EdicaoDosModelosFormulario['form']['getRawValue']>
+  >();
   readonly form = criarFormularioDeModelo();
   readonly ligacaoDoCodigo = ligarCodigoDeCadastro(
     this.form.controls,
@@ -67,10 +65,10 @@ export class EdicaoDosModelosFormulario {
   abrirCriacao(): void {
     if (this.gravando()) return;
     this.ligacaoDoCodigo.reiniciar();
-    this.form.reset();
-    this.erroDaCriacao.set(null);
+    const emBranco = criarFormularioDeModelo().getRawValue();
+    const pendente = abrirNoFormulario(this.form, this.envio, 'novo', emBranco);
+    this.erroDaCriacao.set(pendente ? AVISO_DO_ENVIO_PENDENTE : null);
     this.recusaDaCriacao.set('');
-    this.chaveDaCriacao = idempotencyKey.create();
     this.drawerAberto.set(true);
   }
 
@@ -94,13 +92,17 @@ export class EdicaoDosModelosFormulario {
     this.recusaDaCriacao.set('');
     const codigo = this.form.controls.codigo.value;
     this.api
-      .criar(comandoDeCriacao(this.form), withIdempotencyKey(this.chaveDaCriacao))
+      .criar(comandoDeCriacao(this.form), this.envio.contexto(this.form.getRawValue()))
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => {
-        this.escrita.set(null);
-        if (resultado.ok) this.abrirModeloCriado(resultado.data, codigo);
-        else this.aplicarFalha(resultado.problem);
-      });
+      .subscribe((resultado) => this.concluirCriacao(resultado, codigo));
+  }
+
+  private concluirCriacao(resultado: ApiResult<string>, codigo: string): void {
+    this.escrita.set(null);
+    this.envio.concluir(resultado);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    if (resultado.ok) this.abrirModeloCriado(resultado.data, codigo);
+    else this.aplicarFalha(resultado.problem);
   }
 
   private abrirModeloCriado(id: string, codigo: string): void {
@@ -160,31 +162,27 @@ export class EdicaoDosModelosFormulario {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) {
-      this.chaveDaCriacao = idempotencyKey.create();
-    }
-    const geral = textoDaCausaGeral(problem);
-    if (this.marcouCampo(problem)) {
-      this.recusaDaCriacao.set(REVISE_OS_CAMPOS);
-      if (geral !== null) this.erroDaCriacao.set(geral);
-      return;
-    }
-    this.erroDaCriacao.set(geral ?? this.problemI18n.resolve(problem).title);
+    this.erroDaCriacao.set(this.textoDaRecusa(problem));
+    // O envio só parte com o formulário válido: inválido agora é campo marcado pela recusa.
+    if (this.form.invalid) this.recusaDaCriacao.set(REVISE_OS_CAMPOS);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  /** Marca o campo que a recusa aponta, pelo código do modelo ou pelas causas; diz se algum foi marcado. */
-  private marcouCampo(problem: ProblemDetails): boolean {
-    if (problem.code === CODIGO_JA_EXISTE) {
-      marcarRecusaDoServidor(
-        this.form.controls.codigo,
-        problem.code,
-        this.problemI18n.resolve(problem).title,
-      );
-      return true;
+  /**
+   * Marca os campos que a recusa aponta, pelas causas abaixo de 500 ou, sem elas, pelo código do
+   * modelo, e devolve o texto da área geral: as causas que a tela não tem onde marcar, e o título
+   * quando a recusa não traz causa que a tela mostre nem aponta campo.
+   */
+  private textoDaRecusa(problem: ProblemDetails): string | null {
+    const titulo = this.problemI18n.resolve(problem).title;
+    if (temCausasDeRecusa(problem)) {
+      return aplicarRecusasDoProblema(problem, this.form, campoDaRecusa);
     }
-    if (problem.status !== STATUS_HTTP.RECUSA_DE_NEGOCIO) return false;
-    return marcarRecusasDosCampos(recusasDoProblema(problem).deCampo, this.form, campoDaRecusa);
+    if (problem.code === CODIGO_JA_EXISTE) {
+      marcarRecusaDoServidor(this.form.controls.codigo, problem.code, titulo);
+      return null;
+    }
+    return titulo;
   }
 
   /** A linha mantém o andamento até a lista recarregada chegar, ou falhar. */

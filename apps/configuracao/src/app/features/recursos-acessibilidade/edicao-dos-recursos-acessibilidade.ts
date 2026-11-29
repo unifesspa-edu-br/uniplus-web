@@ -2,19 +2,7 @@ import { LIMITE_DO_CODIGO_DO_RECURSO_DE_ACESSIBILIDADE } from './recurso-acessib
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   RecursoAcessibilidadeApi,
@@ -34,19 +22,27 @@ import {
   valoresDoRecurso,
 } from './recurso-acessibilidade-form';
 import { RecursosAcessibilidadeStore } from './recursos-acessibilidade.store';
-import { type AndamentoDaEscrita, ROTULOS_PADRAO_DA_ESCRITA } from '../../shared/escrita';
+import {
+  type AndamentoDaEscrita,
+  ROTULOS_PADRAO_DA_ESCRITA,
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import {
   aplicarRecusasDoProblema,
   validarParaEnvio,
   marcarConflitoNoCampo,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 type ModoFormulario = 'criar' | 'editar';
 type Escrita = 'salvando' | 'removendo';
 
 /**
- * Conflitos de unicidade (409) que pertencem a um campo do formulário: o corpo não traz
- * `errors[]`, então só o código de wire diz a qual campo o conflito se refere.
+ * Conflitos de unicidade (409) que pertencem a um campo do formulário: quando vêm sem
+ * `errors[]`, só o código de wire diz a qual campo o conflito se refere.
  */
 const CAMPO_POR_CONFLITO: ReadonlyMap<string, keyof RecursoAcessibilidadeForm> = new Map([
   ['uniplus.configuracao.recurso_acessibilidade.codigo_ja_existe', 'codigo' as const],
@@ -87,7 +83,7 @@ export class EdicaoDosRecursosAcessibilidade {
   private readonly recursoEmEdicaoId = signal<string | null>(null);
   private readonly recursoParaRemover = signal<RecursoAcessibilidadeDto | null>(null);
   private readonly resultadoDaRemocao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ValoresDoRecurso>();
   readonly ligacaoDoCodigo = ligarCodigoDeCadastro(
     this.form.controls,
     () => this.modo() === 'criar',
@@ -158,7 +154,7 @@ export class EdicaoDosRecursosAcessibilidade {
 
   private requisicaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
     const valores = this.form.getRawValue();
-    const chave = withIdempotencyKey(this.chave());
+    const chave = this.envio.contexto(valores);
     return id === null
       ? this.api.criar(comandoDeCriacao(valores), chave)
       : this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
@@ -177,9 +173,8 @@ export class EdicaoDosRecursosAcessibilidade {
     this.modo.set(modo);
     this.recursoEmEdicaoId.set(id);
     this.ligacaoDoCodigo.reiniciar();
-    this.form.reset(valores);
-    this.erro.set(null);
-    this.renovarChave();
+    const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
+    this.erro.set(pendente ? AVISO_DO_ENVIO_PENDENTE : null);
     this.aberto.set(true);
   }
 
@@ -199,6 +194,8 @@ export class EdicaoDosRecursosAcessibilidade {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       return;
@@ -209,7 +206,6 @@ export class EdicaoDosRecursosAcessibilidade {
         : 'Recurso de acessibilidade atualizado',
     );
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -235,9 +231,8 @@ export class EdicaoDosRecursosAcessibilidade {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     const mensagem = this.problemI18n.resolve(problem).title;
@@ -246,11 +241,7 @@ export class EdicaoDosRecursosAcessibilidade {
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 }

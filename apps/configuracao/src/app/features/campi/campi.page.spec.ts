@@ -96,13 +96,11 @@ describe('CampiPage', () => {
       codigoEmec: '67890',
       endereco: enderecoResolvido,
     });
-    const key = edicao['chaveDeIdempotencia']();
-
     edicao.salvar();
 
     const post = controller.expectOne(`${BASE}/api/configuracao/admin/campi`);
     expect(post.request.method).toBe('POST');
-    expect(post.request.headers.get('Idempotency-Key')).toBe(key);
+    expect(post.request.headers.get('Idempotency-Key')).toBeTruthy();
     expect(post.request.body).toMatchObject({
       sigla: 'PARAUAPEBAS',
       nome: 'Campus de Parauapebas',

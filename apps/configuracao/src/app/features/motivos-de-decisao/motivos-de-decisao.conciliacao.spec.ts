@@ -109,7 +109,7 @@ describe('MotivosDeDecisaoPage: conciliação ao dispensar uma falha sem respost
         },
       );
 
-      it('a mudança descartada não deixa a chave para a próxima confirmação', async () => {
+      it('a mesma mudança, pedida de novo depois de dispensada, leva a mesma chave', async () => {
         p = await montarPagina([isencao]);
         const chave = await confirmarComFalha('Desativar');
 
@@ -119,7 +119,7 @@ describe('MotivosDeDecisaoPage: conciliação ao dispensar uma falha sem respost
         const nova = await confirmarComFalha('Desativar');
 
         expect(chave).toBeTruthy();
-        expect(nova).not.toBe(chave);
+        expect(nova).toBe(chave);
       });
 
       it('recusa definitiva não pede releitura ao ser dispensada', async () => {
@@ -176,7 +176,7 @@ describe('MotivosDeDecisaoPage: conciliação ao dispensar uma falha sem respost
       seletor.dispatchEvent(new Event('change'));
     };
 
-    it('o tipo escolhido com a mudança sem resposta a descarta e lê a lista do novo tipo', async () => {
+    it('o tipo escolhido com a mudança sem resposta fecha a confirmação e lê a lista do novo tipo', async () => {
       p = await montarPagina([isencao]);
       const chave = await confirmarComFalha('Desativar');
 
@@ -188,7 +188,7 @@ describe('MotivosDeDecisaoPage: conciliação ao dispensar uma falha sem respost
       expect(leitura.request.params.get('tipo')).toBe('HETEROIDENTIFICACAO');
       leitura.flush([isencao]);
       await p.propagar();
-      expect(await confirmarComFalha('Desativar')).not.toBe(chave);
+      expect(await confirmarComFalha('Desativar')).toBe(chave);
     });
 
     it('o tipo escolhido com o envio sem resposta fecha o formulário e o libera', async () => {

@@ -15,6 +15,14 @@ import {
   situacaoDoBotao,
 } from '../../shared/foco/situacao-da-nova-tentativa.testing';
 
+const CAUSA_DA_LEITURA = { code: 'uniplus.acesso_negado', message: 'Sem acesso aos calendários.' };
+const LEITURA_RECUSADA_COM_CAUSA = {
+  code: CAUSA_DA_LEITURA.code,
+  title: 'Acesso negado',
+  traceId: 'a1b2',
+  errors: [CAUSA_DA_LEITURA],
+};
+
 describe('CalendarioDiasUteisListPage', () => {
   let p: PaginaDaLista;
   afterEach(() => p.http.verify());
@@ -137,6 +145,19 @@ describe('CalendarioDiasUteisListPage', () => {
       await p.recarregarCom([CALENDARIO_ANTERIOR]);
       expect(p.store.mensagemDeErro()).toBeNull();
       expect(document.querySelector('ui-alert')).toBeNull();
+    });
+
+    it('a recusa de leitura com causas mostra as causas da API no lugar do título', async () => {
+      p = await montarLista([]);
+      p.store.recarregar();
+      await p.propagar();
+      p.http
+        .expectOne((r) => r.url === LISTA && r.method === 'GET')
+        .flush(...problema(403, LEITURA_RECUSADA_COM_CAUSA));
+      await p.propagar();
+
+      expect(p.elemento('ui-alert').textContent).toContain('Sem acesso aos calendários.');
+      expect(p.elemento('ui-alert').textContent).not.toContain('Acesso negado');
     });
 
     it('a recusa 4xx de leitura aparece no alerta, sem toast', async () => {

@@ -1,4 +1,4 @@
-import type { RecusaDoServidor } from '../../shared/formulario';
+import type { ProblemValidationError } from '@uniplus/shared-core/http';
 
 const CAMPO = 'conceitosAdmitidos';
 
@@ -22,16 +22,16 @@ const MENSAGENS_POR_CODIGO: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
- * As recusas do campo dos conceitos admitidos, em mensagem estática pt-BR por código; cada
- * recusa segue com o seu código e a sua página. As recusas dos demais campos, e as de código
- * desconhecido, seguem como vieram.
+ * As causas do campo dos conceitos admitidos, em mensagem estática pt-BR por código; cada causa
+ * segue com o seu código. As causas dos demais campos, as sem campo e as de código desconhecido
+ * seguem como vieram.
  */
 export function recusasComMensagemDosConceitos(
-  recusas: readonly RecusaDoServidor[],
-): readonly RecusaDoServidor[] {
-  return recusas.map((recusa) =>
-    recusa.campo === CAMPO
-      ? { ...recusa, mensagem: MENSAGENS_POR_CODIGO.get(recusa.codigo) ?? recusa.mensagem }
-      : recusa,
+  causas: readonly ProblemValidationError[],
+): ProblemValidationError[] {
+  return causas.map((causa) =>
+    causa.field === CAMPO
+      ? { ...causa, message: MENSAGENS_POR_CODIGO.get(causa.code) ?? causa.message }
+      : causa,
   );
 }

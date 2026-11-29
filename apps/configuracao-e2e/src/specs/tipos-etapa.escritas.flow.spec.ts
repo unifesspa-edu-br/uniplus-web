@@ -236,7 +236,7 @@ test.describe('Tipo de etapa — escritas', () => {
     expect(envios).toEqual(['POST', 'POST']);
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(
@@ -252,8 +252,9 @@ test.describe('Tipo de etapa — escritas', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(formulario.locator('.alert__msg')).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     await expect(formulario.getByRole('button', { name: 'Salvar tipo de etapa' })).toBeFocused();
+    await expect(formulario.getByRole('button', { name: 'Salvar tipo de etapa' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });
 

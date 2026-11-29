@@ -13,7 +13,7 @@
   <fieldset
     class="form-drawer__campos cfg-calendario-form__campos"
     role="none"
-    [disabled]="salvando()"
+    [disabled]="salvando() || travado()"
   >
     <section
       class="form-section cfg-calendario-form__identificacao"

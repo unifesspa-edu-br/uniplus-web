@@ -58,8 +58,8 @@ export class FatoDefinicaoComponent {
   protected readonly form = this.edicao.definicao;
   protected readonly dep = this.edicao.dependencias;
   protected readonly bloqueado = this.edicao.bloqueado;
-  protected readonly citacoes = this.edicao.citacoes;
-  protected readonly recusa = this.edicao.recusaDaDefinicao;
+  protected readonly citacoes = this.edicao.recusaDaDefinicao.citacoes;
+  protected readonly recusa = this.edicao.recusaDaDefinicao.semControle;
   protected readonly fases = this.leitura.fases;
   protected readonly eixosSomenteLeitura = computed(() =>
     eixosSomenteLeitura(this.fato(), this.leitura.tipo()),

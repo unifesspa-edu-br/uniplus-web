@@ -198,12 +198,29 @@ describe('UnidadesPage — recusas do servidor', () => {
       expect(p.edicao.erroDaCidade()).toBe('Número: Número longo demais.');
     });
 
-    it('campo desconhecido vai ao alerta do drawer', async () => {
+    it('marca todas as recusas do campo e leva ao alerta as de campo desconhecido e as sem campo', async () => {
+      const semLugar = [
+        { field: 'inexistente', code: CODIGO_DE_REGRA, message: 'Algo recusado.' },
+        { field: 'itens[0].id', code: CODIGO_DE_REGRA, message: 'Item recusado.' },
+        { code: 'uniplus.organizacao.bloqueada', message: 'Edição bloqueada.' },
+      ];
       await p.abrirCadastro();
-      (await p.enviar()).flush(...recusaDeCampo('inexistente', 'Algo recusado.', CODIGO_DE_REGRA));
+      (await p.enviar()).flush(
+        ...problema(422, {
+          code: 'uniplus.validacao',
+          errors: [
+            { field: 'sigla', code: 'c1', message: 'Sigla curta.' },
+            { field: 'Comando.Itens[0].Sigla', code: 'c2', message: 'Sigla repetida.' },
+            ...semLugar,
+          ],
+        }),
+      );
       await p.propagar();
 
-      expect(p.alertaDoDrawer().textContent).toContain('Não foi possível mapear');
+      const daSigla = p.elemento('#cfg-unidade-sigla-erro').textContent;
+      for (const texto of ['Sigla curta.', 'Sigla repetida.']) expect(daSigla).toContain(texto);
+      const alerta = p.alertaDoDrawer().textContent;
+      for (const causa of semLugar) expect(alerta).toContain(causa.message);
     });
 
     it('recusa corrigida em outro campo: o reenvio descarta a recusa antiga sem emitir valores', async () => {

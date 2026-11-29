@@ -9,19 +9,15 @@ export {
   mensagemDeErroDoControle,
 } from './mensagem-de-erro';
 export {
-  MENSAGEM_SEM_MAPEAMENTO,
   aplicarRecusasDoProblema,
-  causaDoCampo,
   descartarRecusasDoServidor,
   descartarRecusasDoServidorPorCodigo,
+  marcarCausasNoControle,
   marcarConflitoNoCampo,
   marcarRecusaDoServidor,
-  marcarRecusasDosCampos,
   recusasDoControle,
-  temCausaGeral,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
   textoDaCausaGeral,
-  textoDasCausasGerais,
+  textoDasDemaisCausas,
   validarParaEnvio,
-  type RecusaDoServidor,
 } from './recusa-do-servidor';

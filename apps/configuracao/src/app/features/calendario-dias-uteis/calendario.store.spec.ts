@@ -8,7 +8,13 @@ import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CalendarioStore } from './calendario.store';
-import { BASE, CALENDARIO_ID, DIA_ESTADUAL, calendarioCom } from './calendario-dias-uteis.testing';
+import {
+  BASE,
+  CALENDARIO_ID,
+  DIA_ESTADUAL,
+  calendarioCom,
+  problema,
+} from './calendario-dias-uteis.testing';
 
 describe('CalendarioStore', () => {
   let http: HttpTestingController;
@@ -68,6 +74,30 @@ describe('CalendarioStore', () => {
       await tick();
       expect(store.calendarioId()).toBe('outro');
       http.expectOne(`${BASE}/api/configuracao/calendarios-dias-uteis/outro`);
+    });
+  });
+
+  describe('na falha da leitura', () => {
+    const URL = `${BASE}/api/configuracao/calendarios-dias-uteis/${CALENDARIO_ID}`;
+    const causa = [{ code: 'uniplus.x', message: 'Causa da API.' }];
+    const falhar = async (status: number, corpo: object): Promise<CalendarioStore> => {
+      const store = montar({ id: CALENDARIO_ID });
+      await tick();
+      http.expectOne(URL).flush(...problema(status, { title: 'Título da falha.', ...corpo }));
+      await tick();
+      return store;
+    };
+
+    it('500 com causa mostra o título', async () => {
+      expect((await falhar(500, { errors: causa })).mensagemDeErro()).toBe('Título da falha.');
+    });
+
+    it('422 com causa mostra a causa', async () => {
+      expect((await falhar(422, { errors: causa })).mensagemDeErro()).toBe('Causa da API.');
+    });
+
+    it('409 sem causa mostra o título', async () => {
+      expect((await falhar(409, {})).mensagemDeErro()).toBe('Título da falha.');
     });
   });
 

@@ -2,7 +2,11 @@ import { CategoriaDaRemocao } from '@uniplus/shared-data/autorizacao';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LEITURA, perfilDoDetalhe, versaoPendente } from './perfis.testing';
-import { ok, recusa } from '../testes';
+import { ok, recusa, recusaComCausas } from '../testes';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  duasCausasDoCampo,
+} from '../../../shared/formulario/recusas.testing';
 import {
   REMOCAO_DA_TELA,
   abrir,
@@ -101,6 +105,19 @@ describe('PerfilDetalhePage: remoção de permissões', () => {
 
       expect(dialogo.textContent).toContain('Permissão fora da versão.');
       expect(dialogo.open).toBe(true);
+    });
+
+    it('mostra todas as recusas de cada campo e no aviso as causas sem lugar na tela', async () => {
+      const { fixture, host } = await abrir();
+      const dialogo = await prepararARemocao(fixture, host);
+      const causas = [...duasCausasDoCampo('Motivo'), ERRO_DE_PERMISSAO];
+      perfis.remover.mockReturnValue(of(recusaComCausas([...causas, ...CAUSAS_SEM_LUGAR_NA_TELA])));
+
+      await confirmarARemocao(fixture, host);
+
+      for (const { message } of [...causas, ...CAUSAS_SEM_LUGAR_NA_TELA]) {
+        expect(dialogo.textContent).toContain(message);
+      }
     });
   });
 

@@ -1,11 +1,12 @@
 import { signal } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
-import { ProblemDetails } from '@uniplus/shared-core/http';
 import {
-  causaDoCampo,
-  descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-} from '../../../shared/formulario';
+  type CausaDeCampo,
+  type ProblemDetails,
+  type ProblemValidationError,
+  distribuirCausas,
+} from '@uniplus/shared-core/http';
+import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../../shared/formulario';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
 
 /**
@@ -39,16 +40,30 @@ export class CampoDoMotivo {
     return motivo;
   }
 
-  /** Marca no campo a recusa da API que fala do motivo; devolve `false` quando a recusa é de outro assunto. */
-  recusar(problema: ProblemDetails): boolean {
-    const doMotivo = causaDoCampo(problema, 'motivo');
-    if (!doMotivo) return false;
-    marcarRecusaDoServidor(this.controle, doMotivo.code, doMotivo.message);
+  /**
+   * Marca no campo todas as recusas da API sobre o motivo e devolve as demais causas, que a tela
+   * mostra na área geral; `null` quando nenhuma fala do motivo, ou seja, a recusa é de outro assunto.
+   */
+  recusar(problema: ProblemDetails): readonly ProblemValidationError[] | null {
+    const { porCampo, gerais } = distribuirCausas(problema.errors, campoDoMotivo);
+    const doMotivo = porCampo.get('motivo');
+    if (doMotivo === undefined) return null;
+    this.marcar(doMotivo);
+    return gerais;
+  }
+
+  /** Marca no campo as recusas da API sobre o motivo e pede o foco a ele. */
+  marcar(causas: readonly CausaDeCampo[]): void {
+    for (const causa of causas) marcarRecusaDoServidor(this.controle, causa.code, causa.message);
     this.focar();
-    return true;
   }
 
   private focar(): void {
     this.pedidoDeFoco.update((n) => n + 1);
   }
+}
+
+/** O campo da API que fala do motivo, sem diferenciar maiúsculas de minúsculas. */
+export function campoDoMotivo(campo: string): 'motivo' | null {
+  return campo.toLowerCase() === 'motivo' ? 'motivo' : null;
 }

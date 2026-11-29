@@ -1,23 +1,15 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  type CausaDeCampo,
-  type CausasDoProblema,
-  ProblemDetails,
-  ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CursoDto, CursosApi } from '@uniplus/shared-data/configuracao';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import { aguardarRecarga } from '../../shared/foco';
 import {
   CURSO_EM_BRANCO,
@@ -31,9 +23,10 @@ import { CursosStore } from './cursos.store';
 import { GruposDoCurso } from './grupos-do-curso';
 import { OfertasDoCursoStore } from './ofertas-do-curso.store';
 import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 type ModoFormulario = 'criar' | 'editar';
@@ -118,7 +111,7 @@ export class EdicaoDosCursos {
   });
 
   private readonly cursoEmEdicaoId = signal<string | null>(null);
-  private readonly chaveDeIdempotencia = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresDoCurso>>();
 
   abrirCadastro(): void {
     if (this.gravando()) {
@@ -126,9 +119,8 @@ export class EdicaoDosCursos {
     }
     this.modo.set('criar');
     this.cursoEmEdicaoId.set(null);
-    this.form.reset(CURSO_EM_BRANCO);
     this.grupos.preparar(null);
-    this.abrir();
+    this.abrir('novo', CURSO_EM_BRANCO);
   }
 
   abrirEdicao(curso: CursoDto): void {
@@ -137,9 +129,8 @@ export class EdicaoDosCursos {
     }
     this.modo.set('editar');
     this.cursoEmEdicaoId.set(curso.id);
-    this.form.reset(valoresDoCurso(curso));
     this.grupos.preparar(curso.grupoAreaEnem);
-    this.abrir();
+    this.abrir(curso.id, valoresDoCurso(curso));
   }
 
   fechar(): void {
@@ -155,9 +146,8 @@ export class EdicaoDosCursos {
       this.form.markAllAsTouched();
       return;
     }
-    const chave = withIdempotencyKey(this.chaveDeIdempotencia());
     const modo = this.modo();
-    this.gravar('salvando', this.operacaoDeGravacao(chave, modo), (result) =>
+    this.gravar('salvando', this.operacaoDeGravacao(modo), (result) =>
       this.concluirGravacao(result, modo),
     );
   }
@@ -202,11 +192,9 @@ export class EdicaoDosCursos {
     });
   }
 
-  private operacaoDeGravacao(
-    chave: HttpContext,
-    modo: ModoFormulario,
-  ): Observable<ApiResult<string | void>> {
+  private operacaoDeGravacao(modo: ModoFormulario): Observable<ApiResult<string | void>> {
     const valores = this.form.getRawValue();
+    const chave = this.envio.contexto(valores);
     const id = this.cursoEmEdicaoId();
     return modo === 'criar'
       ? this.api.criar(comandoDeCriacao(valores), chave)
@@ -241,14 +229,18 @@ export class EdicaoDosCursos {
     }
   }
 
-  private abrir(): void {
+  private abrir(alvo: string, valores: ReturnType<typeof valoresDoCurso>): void {
     this.limparResultados();
     this.limparRecusasDoSalvamento();
-    this.renovarChaveDeIdempotencia();
+    if (abrirNoFormulario(this.form, this.envio, alvo, valores)) {
+      this.erro.set(AVISO_DO_ENVIO_PENDENTE);
+    }
     this.aberto.set(true);
   }
 
   private concluirGravacao(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -258,7 +250,6 @@ export class EdicaoDosCursos {
     this.resultadoDoSalvamento.set(criado ? 'Curso criado.' : 'Curso atualizado.');
     this.notifications.success(criado ? 'Curso criado' : 'Curso atualizado');
     this.aberto.set(false);
-    this.renovarChaveDeIdempotencia();
     this.recarregar();
   }
 
@@ -278,14 +269,11 @@ export class EdicaoDosCursos {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    const errosDeCampo = problem.errors ?? [];
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && errosDeCampo.length > 0) {
-      this.renovarChaveDeIdempotencia();
-      this.aplicarErrosDeValidacao(separarCausas(errosDeCampo));
+    if (temCausasDeRecusa(problem)) {
+      this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
       return;
     }
     if (problem.code === CURSO_CODIGO_JA_EXISTE_CODE) {
-      this.renovarChaveDeIdempotencia();
       this.marcarCodigoJaExistente(problem);
       return;
     }
@@ -293,10 +281,6 @@ export class EdicaoDosCursos {
   }
 
   private aplicarFalhaGeral(problem: ProblemDetails): void {
-    // O outro 409 do envio é `processing_conflict`: pede repetir o mesmo comando com a mesma chave.
-    if (deveRotacionarIdempotencyKey(problem)) {
-      this.renovarChaveDeIdempotencia();
-    }
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) {
       this.notifications.errorFromProblem(problem);
@@ -304,8 +288,8 @@ export class EdicaoDosCursos {
   }
 
   /**
-   * Curso.CodigoJaExiste é um DomainError único (409, sem `errors[]` — esse array só existe no
-   * pipeline FluentValidation/422); mapeado ao campo manualmente para exibir o erro inline.
+   * Curso.CodigoJaExiste sem `errors[]` (409) é ligado ao campo pelo código, para exibir o erro
+   * junto dele; com causas, são elas que decidem o lugar.
    */
   private marcarCodigoJaExistente(problem: ProblemDetails): void {
     marcarRecusaDoServidor(
@@ -313,27 +297,5 @@ export class EdicaoDosCursos {
       problem.code,
       this.problemI18n.resolve(problem).title,
     );
-  }
-
-  private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    for (const erro of causas.deCampo) {
-      aplicouAlgum = this.marcarControle(erro) || aplicouAlgum;
-    }
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
-  }
-
-  private marcarControle(erro: CausaDeCampo): boolean {
-    const nome = controleDoCampoDoServidor(erro.field);
-    if (nome === null) {
-      return false;
-    }
-    const control = this.form.controls[nome];
-    marcarRecusaDoServidor(control, erro.code, erro.message);
-    return true;
-  }
-
-  private renovarChaveDeIdempotencia(): void {
-    this.chaveDeIdempotencia.set(idempotencyKey.create());
   }
 }

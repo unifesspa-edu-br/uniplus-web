@@ -1,19 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CondicaoAtendimentoDto, CondicoesAtendimentoApi } from '@uniplus/shared-data/configuracao';
 import {
@@ -28,11 +16,18 @@ import {
 } from './condicao-atendimento-form';
 import { ItemDaConfirmacao } from '../../shared/confirmacao-de-remocao';
 import { CondicoesAtendimentoStore } from './condicoes-atendimento.store';
-import { type AndamentoDaEscrita, ROTULOS_PADRAO_DA_ESCRITA } from '../../shared/escrita';
+import {
+  type AndamentoDaEscrita,
+  ROTULOS_PADRAO_DA_ESCRITA,
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import {
   aplicarRecusasDoProblema,
   marcarConflitoNoCampo,
   validarParaEnvio,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 type ModoFormulario = 'criar' | 'editar';
@@ -71,7 +66,7 @@ export class EdicaoDasCondicoesAtendimento {
   private readonly condicaoEmEdicaoId = signal<string | null>(null);
   private readonly condicaoParaRemover = signal<CondicaoAtendimentoDto | null>(null);
   private readonly resultadoDaRemocao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ValoresDaCondicao>();
 
   readonly titulo = computed(() =>
     this.modo() === 'criar' ? 'Nova condição de atendimento' : 'Editar condição de atendimento',
@@ -145,7 +140,7 @@ export class EdicaoDasCondicoesAtendimento {
 
   private requisicaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
     const valores = this.form.getRawValue();
-    const chave = withIdempotencyKey(this.chave());
+    const chave = this.envio.contexto(valores);
     return id === null
       ? this.api.criar(comandoDeCriacao(valores), chave)
       : this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
@@ -163,11 +158,10 @@ export class EdicaoDasCondicoesAtendimento {
   private preparar(modo: ModoFormulario, id: string | null, valores: ValoresDaCondicao): void {
     this.modo.set(modo);
     this.condicaoEmEdicaoId.set(id);
-    this.form.controls.codigo.enable();
-    this.form.reset(valores);
-    if (valores.codigo === CODIGO_RESERVADO) this.form.controls.codigo.disable();
-    this.erro.set(null);
-    this.renovarChave();
+    const pendente = this.envio.abrir(id ?? 'novo');
+    this.form.reset(pendente ?? valores);
+    this.travarOsCampos();
+    this.erro.set(pendente === null ? null : AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
@@ -188,6 +182,8 @@ export class EdicaoDasCondicoesAtendimento {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    this.travarOsCampos();
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       return;
@@ -198,7 +194,6 @@ export class EdicaoDasCondicoesAtendimento {
         : 'Condição de atendimento atualizada',
     );
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -224,9 +219,8 @@ export class EdicaoDasCondicoesAtendimento {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     const mensagem = this.problemI18n.resolve(problem).title;
@@ -235,12 +229,17 @@ export class EdicaoDasCondicoesAtendimento {
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  /** O envio sem desfecho trava o formulário; o código reservado nunca é editável. */
+  private travarOsCampos(): void {
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    if (this.envio.aguardandoReenvio()) return;
+    const codigo = this.form.controls.codigo;
+    if (codigo.value === CODIGO_RESERVADO) codigo.disable();
+    else codigo.enable();
   }
 
   private liberarAoFimDaRecarga(): void {

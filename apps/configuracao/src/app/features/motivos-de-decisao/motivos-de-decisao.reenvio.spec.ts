@@ -9,6 +9,13 @@ import {
   montarPagina,
   problema,
 } from './motivos-de-decisao.testing';
+import {
+  CORPO_DO_PEDIDO_EM_PROCESSAMENTO,
+  TITULO_DA_FALHA_DO_SERVIDOR,
+  falhaDoServidorComCausa,
+  mensagensDoControle,
+  reenviarDepoisDoProcessamento,
+} from '../../shared/formulario/recusas.testing';
 
 const FALHA_AMBIGUA = problema(503, { code: 'uniplus.internal.unexpected' });
 const SEM_CORPO = [null, { status: 204, statusText: 'No Content' }] as const;
@@ -105,25 +112,44 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
     await p.lerLista([isencao]);
   });
 
-  it('descartar o envio pendente libera um formulário novo, com chave nova', async () => {
-    const chave = await criarComFalhaAmbigua();
+  it('pedido em processamento: reabrir a criação trava os dados e reenvia com a mesma chave', async () => {
+    const reenvio = await reenviarDepoisDoProcessamento({
+      abrir: async () => {
+        await abrirCadastro();
+        p.edicao.form.setValue(valido);
+      },
+      reabrir: async () => {
+        p.edicao.abrirCadastro();
+        await p.propagar();
+      },
+      enviar,
+      responderEmProcessamento: async (req) => {
+        req.flush(...problema(409, CORPO_DO_PEDIDO_EM_PROCESSAMENTO));
+        await p.propagar();
+      },
+      fechar: async () => {
+        p.edicao.fechar();
+        await p.propagar();
+        await p.lerLista([]);
+      },
+    });
 
-    p.edicao.fechar();
+    expect(reenvio.segundaChave).toBe(reenvio.primeiraChave);
+    expect(reenvio.reenvio.request.body).toEqual(reenvio.primeiroCorpo);
+    expect(p.edicao.aguardandoReenvio()).toBe(true);
+    reenvio.reenvio.flush(...CRIADO);
     await p.propagar();
     await p.lerLista([isencao]);
-    p.edicao.abrirCadastro();
+  });
+
+  it('falha 503 com causa de campo não marca o campo e mostra o texto geral', async () => {
+    await abrirCadastro();
+    p.edicao.form.setValue(valido);
+    (await enviar()).flush(...problema(503, falhaDoServidorComCausa('Descricao')));
     await p.propagar();
 
-    expect(chave).toBeTruthy();
-    expect(p.edicao.aguardandoReenvio()).toBe(false);
-    expect(p.elemento<HTMLInputElement>('[formcontrolname="codigo"]').disabled).toBe(false);
-    expect(p.elemento<HTMLTextAreaElement>('[formcontrolname="descricao"]').disabled).toBe(false);
-    p.edicao.form.setValue({ ...valido, descricao: 'Descrição diferente da anterior.' });
-    const nova = await enviar();
-    expect(nova.request.headers.get('Idempotency-Key')).not.toBe(chave);
-    nova.flush(...CRIADO);
-    await p.propagar();
-    await p.lerLista([isencao]);
+    expect(mensagensDoControle(p.edicao.form.controls.descricao)).toEqual([]);
+    expect(p.edicao.erro()).toBe(TITULO_DA_FALHA_DO_SERVIDOR);
   });
 
   it('recusa definitiva do reenvio libera os campos, e a edição válida sai com chave nova', async () => {
@@ -258,7 +284,7 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
           .dispatchEvent(new Event('cancel', { cancelable: true })),
     },
   ])('descartar o envio pendente por $como', ({ fechar }) => {
-    it('relê a lista, libera o formulário e o reabre com a descrição atual', async () => {
+    it('relê a lista e, ao reabrir o motivo, devolve os dados do envio pendente, travados', async () => {
       p = await montarPagina([isencao]);
       p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
       await p.propagar();
@@ -278,8 +304,8 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
       expect(p.edicao.aguardandoReenvio()).toBe(false);
       p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
       await p.propagar();
-      expect(p.edicao.form.controls.descricao.value).toBe('Descrição já gravada no servidor.');
-      expect(p.edicao.form.controls.descricao.enabled).toBe(true);
+      expect(p.edicao.form.controls.descricao.value).toBe('Descrição enviada sem resposta.');
+      expect(p.edicao.form.controls.descricao.disabled).toBe(true);
     });
   });
 });

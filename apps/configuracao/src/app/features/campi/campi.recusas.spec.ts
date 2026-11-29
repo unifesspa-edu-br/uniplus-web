@@ -1,4 +1,11 @@
 import {
+  MENSAGENS_DO_CAMPO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
+import {
   LISTA_URL,
   ESCRITA_URL,
   campusSeed,
@@ -10,6 +17,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 /** Escritas de campi atravessando os componentes da página: cliques e digitação, como o operador. */
+const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
+
 describe('CampiPage — escritas pela interface', () => {
   let pagina: PaginaDeCampi;
 
@@ -111,5 +120,16 @@ describe('CampiPage — escritas pela interface', () => {
       expect(pagina.edicao.form.controls.codigoEmec.disabled).toBe(true);
       expect(pagina.edicao.form.controls.sigla.errors?.['backend']).toBeDefined();
     });
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+    await pagina.preencherNovoCampus();
+    pagina.enviarFormulario();
+    pagina.recusar({ type: 'about:blank', status: 409, ...CONFLITO_COM_CAUSAS });
+    await pagina.propagar();
+
+    expect(mensagensDoControle(pagina.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(pagina.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(pagina.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
   });
 });

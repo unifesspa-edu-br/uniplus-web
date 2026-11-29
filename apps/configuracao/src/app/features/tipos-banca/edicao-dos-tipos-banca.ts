@@ -6,12 +6,8 @@ import {
   ApiResult,
   ProblemDetails,
   ProblemI18nService,
-  STATUS_HTTP,
   lookupCompleto,
-  recusasDoProblema,
-  type RecusasDoProblema,
 } from '@uniplus/shared-core/http';
-import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   FasesCanonicasApi,
@@ -27,10 +23,18 @@ import {
   criarFormularioDeBanca,
   valoresDaBanca,
 } from './tipo-banca-form';
-import { aplicarRecusasDoProblema, descartarRecusasDoServidor } from '../../shared/formulario';
+import {
+  aplicarRecusasDoProblema,
+  descartarRecusasDoServidor,
+  temCausasDeRecusa,
+} from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 type Escrita = 'salvando' | 'removendo';
-
-const CORPO_DIVERGENTE = 'uniplus.idempotency.body_mismatch';
 
 @Injectable()
 export class EdicaoDosTiposBanca {
@@ -67,7 +71,9 @@ export class EdicaoDosTiposBanca {
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
   private readonly bancaEmEdicao = signal<TipoBancaDto | null>(null);
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<
+    ReturnType<EdicaoDosTiposBanca['form']['getRawValue']>
+  >();
   /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const banca = this.bancaParaRemover();
@@ -98,12 +104,11 @@ export class EdicaoDosTiposBanca {
     if (this.gravando()) return;
     this.limparResultados();
     this.bancaEmEdicao.set(banca);
-    this.form.reset(valoresDaBanca(banca));
+    const pendente = abrirNoFormulario(this.form, this.envio, banca.id, valoresDaBanca(banca));
     this.papelLido.set(banca.papel);
     this.tiposLidos.set(banca.tiposDeDecisaoJulgados);
-    this.erro.set(null);
+    this.erro.set(pendente ? AVISO_DO_ENVIO_PENDENTE : null);
     this.recusaDoSalvamento.set('');
-    this.renovarChave();
     this.fases.recarregar();
     this.aberto.set(true);
   }
@@ -131,7 +136,7 @@ export class EdicaoDosTiposBanca {
     const comando = comandoDeAtualizacao(banca, this.form);
     this.gravar(
       'salvando',
-      this.api.atualizar(banca.id, comando, withIdempotencyKey(this.chave())),
+      this.api.atualizar(banca.id, comando, this.envio.contexto(this.form.getRawValue())),
       (result) => this.concluirSalvamento(result),
     );
   }
@@ -157,6 +162,8 @@ export class EdicaoDosTiposBanca {
     });
   }
   private concluirSalvamento(result: ApiResult<void>): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -165,7 +172,6 @@ export class EdicaoDosTiposBanca {
     this.resultadoDoSalvamento.set('Tipo de banca atualizado.');
     this.notifications.success('Tipo de banca atualizado');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -195,30 +201,24 @@ export class EdicaoDosTiposBanca {
     this.resultadoDoSalvamento.set('');
   }
   private aplicarFalha(problem: ProblemDetails): void {
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.renovarChave();
+    if (temCausasDeRecusa(problem)) {
       this.aplicarErros(recusasComDetalhe(problem));
       return;
     }
-    if (problem.code === CORPO_DIVERGENTE) this.renovarChave();
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
-  private aplicarErros(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
-  }
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErros(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 }
 
-function recusasComDetalhe(problem: ProblemDetails): RecusasDoProblema {
-  const recusas = recusasDoProblema(problem);
-  return {
-    ...recusas,
-    deCampo: recusas.deCampo.map((recusa) => ({
-      ...recusa,
-      mensagem: recusa.mensagem || problem.detail || '',
-    })),
-  };
+/** A causa de campo que vem sem mensagem leva o detalhe do problema, para o campo não ficar mudo. */
+function recusasComDetalhe(problem: ProblemDetails): ProblemDetails {
+  const errors = (problem.errors ?? []).map((causa) =>
+    causa.field === undefined
+      ? causa
+      : { ...causa, message: causa.message || problem.detail || '' },
+  );
+  return { ...problem, errors };
 }

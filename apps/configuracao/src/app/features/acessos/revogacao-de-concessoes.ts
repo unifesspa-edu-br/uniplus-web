@@ -13,17 +13,17 @@ import {
   comChave,
   type ProblemDetails,
   ProblemI18nService,
-  separarCausas,
+  distribuirCausas,
+  type CausasDistribuidas,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ConcessoesApi, type ConcessaoDto } from '@uniplus/shared-data/autorizacao';
 import { aguardarRecarga } from '../../shared/foco';
-import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../shared/formulario';
-import { mensagemDaRecusa } from './falha-de-servidor';
+import { descartarRecusasDoServidor, marcarCausasNoControle } from '../../shared/formulario';
+import { mensagemDasDemaisCausas } from './falha-de-servidor';
 import { FALHA_INESPERADA } from './mensagens-de-acesso';
 import { LIMITE_DO_MOTIVO } from './motivo-dialog.component';
 import { ConcessoesStore } from './concessoes.store';
-import { temCausaGeral } from '../../shared/formulario';
 
 /** Recusas que mostram que a lista está desatualizada: a concessão já não está como a tela a exibe. */
 const CODIGOS_DE_LISTA_DESATUALIZADA: ReadonlySet<string> = new Set([
@@ -114,11 +114,14 @@ export class RevogacaoDeConcessoes {
     this.recarregarLista();
   }
 
+  /** As causas do motivo e do e-mail vão aos campos, e as demais ao alerta do diálogo. */
   private mostrarRecusa(problema: ProblemDetails): void {
-    const texto = mensagemDaRecusa(this.problemas, this.notificacoes, problema);
-    const marcou = this.aplicarErrosDeCampo(problema);
-    if (!marcou || temCausaGeral(problema)) this.erroDaRevogacao.set(texto);
-    if (!marcou && CODIGOS_DE_LISTA_DESATUALIZADA.has(problema.code)) this.recarregarLista();
+    const causas = distribuirCausas(problema.errors, campoDaRevogacao);
+    this.erroDaRevogacao.set(
+      mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, causas.gerais),
+    );
+    if (causas.porCampo.size > 0) this.marcarCampos(causas, problema);
+    else if (CODIGOS_DE_LISTA_DESATUALIZADA.has(problema.code)) this.recarregarLista();
   }
 
   private recarregarLista(): void {
@@ -126,26 +129,15 @@ export class RevogacaoDeConcessoes {
     this.store.recarregar();
   }
 
-  private aplicarErrosDeCampo(problema: ProblemDetails): boolean {
-    let aplicado = false;
-    for (const erro of separarCausas(problema.errors).deCampo) {
-      const controle = this.controleDoCampo(erro.field);
-      if (!controle) continue;
-      marcarRecusaDoServidor(controle, erro.code, erro.message);
-      aplicado = true;
-    }
-    if (aplicado) {
-      this.tentou.set(true);
-      this.focarErro();
-    }
-    return aplicado;
-  }
-
-  /** O campo do diálogo a que a API se refere no erro; os demais não têm onde aparecer. */
-  private controleDoCampo(campo: string): FormControl<string> | null {
-    const nome = campo.toLowerCase();
-    if (nome === 'motivo') return this.motivo;
-    return nome === 'confirmacaoemail' ? this.email : null;
+  private marcarCampos(
+    causas: CausasDistribuidas<CampoDaRevogacao>,
+    problema: ProblemDetails,
+  ): void {
+    causas.porCampo.forEach((doCampo, nome) => {
+      marcarCausasNoControle(nome === 'motivo' ? this.motivo : this.email, doCampo, problema);
+    });
+    this.tentou.set(true);
+    this.focarErro();
   }
 
   private focarErro(): void {
@@ -154,4 +146,14 @@ export class RevogacaoDeConcessoes {
       { injector: this.injector },
     );
   }
+}
+
+/** Os campos do diálogo de revogação, que a revogação e o atendimento da providência usam. */
+export type CampoDaRevogacao = 'motivo' | 'confirmacaoEmail';
+
+/** O campo do diálogo de revogação que a causa aponta, sem diferenciar maiúsculas de minúsculas. */
+export function campoDaRevogacao(campo: string): CampoDaRevogacao | null {
+  const nome = campo.toLowerCase();
+  if (nome === 'motivo') return 'motivo';
+  return nome === 'confirmacaoemail' ? 'confirmacaoEmail' : null;
 }

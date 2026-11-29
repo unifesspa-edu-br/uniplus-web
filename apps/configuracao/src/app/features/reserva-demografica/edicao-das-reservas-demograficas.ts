@@ -1,20 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  type CausasDoProblema,
-  ProblemDetails,
-  ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   ReferenciaReservaDemograficaDto,
@@ -32,11 +19,18 @@ import {
   valoresDaReserva,
 } from './reserva-demografica-form';
 import { ReservaDemograficaStore } from './reserva-demografica.store';
-import { type AndamentoDaEscrita, ROTULOS_PADRAO_DA_ESCRITA } from '../../shared/escrita';
 import {
+  type AndamentoDaEscrita,
+  ROTULOS_PADRAO_DA_ESCRITA,
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
+import {
+  aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 type ModoFormulario = 'criar' | 'editar';
@@ -78,7 +72,7 @@ export class EdicaoDasReservasDemograficas {
   private readonly idEmEdicao = signal<string | null>(null);
   private readonly referenciaParaRemover = signal<ReferenciaReservaDemograficaDto | null>(null);
   private readonly resultadoDaRemocao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ValoresDaReserva>();
 
   readonly titulo = computed(() =>
     this.modo() === 'criar' ? 'Novo censo' : 'Editar referência demográfica',
@@ -147,8 +141,7 @@ export class EdicaoDasReservasDemograficas {
       return;
     }
     const id = this.idEmEdicao();
-    const chave = withIdempotencyKey(this.chave());
-    this.gravar('salvando', id, this.operacaoDeGravacao(id, chave), (result) =>
+    this.gravar('salvando', id, this.operacaoDeGravacao(id), (result) =>
       this.concluirSalvamento(result),
     );
   }
@@ -174,19 +167,16 @@ export class EdicaoDasReservasDemograficas {
   private preparar(modo: ModoFormulario, id: string | null, valores: ValoresDaReserva): void {
     this.modo.set(modo);
     this.idEmEdicao.set(id);
-    this.form.controls.censoReferencia.enable();
-    this.form.reset(valores);
-    if (modo === 'editar') this.form.controls.censoReferencia.disable();
-    this.erro.set(null);
-    this.renovarChave();
+    const pendente = this.envio.abrir(id ?? 'novo');
+    this.form.reset(pendente ?? valores);
+    this.travarOsCampos();
+    this.erro.set(pendente === null ? null : AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
-  private operacaoDeGravacao(
-    id: string | null,
-    chave: HttpContext,
-  ): Observable<ApiResult<string | void>> {
+  private operacaoDeGravacao(id: string | null): Observable<ApiResult<string | void>> {
     const valores = this.form.getRawValue();
+    const chave = this.envio.contexto(valores);
     return id === null
       ? this.api.criar(comandoDeCriacao(valores), chave)
       : this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
@@ -208,6 +198,8 @@ export class EdicaoDasReservasDemograficas {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    this.travarOsCampos();
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       return;
@@ -216,7 +208,6 @@ export class EdicaoDasReservasDemograficas {
       this.modo() === 'criar' ? 'Referência criada' : 'Referência atualizada',
     );
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -250,13 +241,11 @@ export class EdicaoDasReservasDemograficas {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.renovarChave();
-      this.aplicarErrosDeValidacao(separarCausas(problem.errors));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     if (problem.code === CODIGO_CENSO_JA_EXISTE) {
-      this.renovarChave();
       this.marcarCampo('censoReferencia', problem.code, this.problemI18n.resolve(problem).title);
       return;
     }
@@ -264,20 +253,17 @@ export class EdicaoDasReservasDemograficas {
   }
 
   private aplicarFalhaGeral(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    for (const recusa of causas.deCampo) {
-      const nome = controleDoCampoDoServidor(recusa.field);
-      if (nome === null) continue;
-      this.marcarCampo(nome, recusa.code, recusa.message);
-      aplicouAlgum = true;
-    }
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
+  /** Um campo desabilitado não pode ser corrigido nem fica inválido: a recusa dele vai à área geral. */
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    const campoHabilitado = (campo: string): keyof ReservaForm | null => {
+      const nome = controleDoCampoDoServidor(campo);
+      return nome !== null && this.form.controls[nome].enabled ? nome : null;
+    };
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, campoHabilitado));
   }
 
   /** Um campo desabilitado não pode ser corrigido nem fica inválido: a recusa vira mensagem geral. */
@@ -290,7 +276,11 @@ export class EdicaoDasReservasDemograficas {
     marcarRecusaDoServidor(controle, code, message);
   }
 
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  /** O envio sem desfecho trava o formulário; o censo de uma referência existente não muda. */
+  private travarOsCampos(): void {
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    if (this.envio.aguardandoReenvio()) return;
+    if (this.modo() === 'editar') this.form.controls.censoReferencia.disable();
+    else this.form.controls.censoReferencia.enable();
   }
 }

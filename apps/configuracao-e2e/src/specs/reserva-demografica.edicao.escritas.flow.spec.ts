@@ -52,7 +52,7 @@ test.describe('Reserva demográfica — escritas', () => {
     await expect(drawer.getByText('Percentual recusado.')).toBeVisible();
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível com a mesma chave', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível com a mesma chave', async ({
     page,
   }) => {
     const { liberar, envios, chaves } = await mockApi(
@@ -68,9 +68,10 @@ test.describe('Reserva demográfica — escritas', () => {
     await expect(drawer.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar(0);
     await expect(drawer.getByText('Erro interno')).toBeVisible();
-    await expect(base).toBeEnabled();
+    await expect(base).toBeDisabled();
     const salvar = salvarReferencia(drawer);
     await expect(salvar).toBeFocused();
+    await expect(salvar).toBeEnabled();
     await salvar.click();
     liberar(1);
     await expect(drawer).toBeHidden();

@@ -7,7 +7,8 @@ import {
   type ApiResult,
   ProblemDetails,
   ProblemI18nService,
-  separarCausas,
+  distribuirCausas,
+  type CausaDeCampo,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -19,7 +20,7 @@ import {
 } from '@uniplus/shared-data/configuracao';
 import { contarCaracteres } from '@uniplus/shared-utils';
 import { aguardarRecarga } from '../../shared/foco';
-import { marcarRecusaDoServidor, textoDasCausasGerais } from '../../shared/formulario';
+import { marcarCausasNoControle, textoDasDemaisCausas } from '../../shared/formulario';
 import { ProtecaoDoCatalogoStore } from './protecao-do-catalogo.store';
 import {
   JUSTIFICATIVA_MAXIMA,
@@ -245,8 +246,10 @@ export class EdicaoDaProtecaoDoCatalogo {
    * releitura continuam relendo a fila ou o item, e a recusa de campo continua marcando o campo.
    */
   private recusar(problem: ProblemDetails): void {
-    const geral = textoDasCausasGerais(separarCausas(problem.errors).gerais);
-    if (this.marcarCampos(problem)) {
+    const { porCampo, gerais } = distribuirCausas(problem.errors, campoDaDecisao);
+    const geral = textoDasDemaisCausas(problem, gerais);
+    if (porCampo.size > 0) {
+      this.marcarCampos(porCampo, problem);
       if (geral !== null) this.mostrarRecusa(geral, problem);
       return;
     }
@@ -270,19 +273,17 @@ export class EdicaoDaProtecaoDoCatalogo {
 
   /**
    * A API devolve num lote só a justificativa exigida pela manifestação e a recusa da classificação
-   * recomendada: cada erro vai ao seu campo de uma vez. Devolve se algum campo foi marcado.
+   * recomendada: todas as causas de cada campo vão a ele de uma vez.
    */
-  private marcarCampos(problem: ProblemDetails): boolean {
-    const erros = separarCausas(problem.errors).deCampo;
-    const daJustificativa = erros.find((erro) => erro.field.toLowerCase() === 'justificativa');
-    const daRecomendada = erros.find(
-      (erro) => erro.field.toLowerCase() === 'classificacaorecomendada',
-    );
-    if (daJustificativa) this.pedirJustificativa(daJustificativa.message);
-    if (daRecomendada) {
-      marcarRecusaDoServidor(this.recomendada, daRecomendada.code, daRecomendada.message);
-    }
-    return daJustificativa !== undefined || daRecomendada !== undefined;
+  private marcarCampos(
+    porCampo: ReadonlyMap<CampoDaDecisao, readonly CausaDeCampo[]>,
+    problem: ProblemDetails,
+  ): void {
+    const daJustificativa = porCampo.get('justificativa');
+    const daRecomendada = porCampo.get('classificacaoRecomendada');
+    if (daJustificativa)
+      this.pedirJustificativa(daJustificativa.map((causa) => causa.message).join(' '));
+    if (daRecomendada) marcarCausasNoControle(this.recomendada, daRecomendada, problem);
   }
 
   /** A justificativa exigida pela manifestação fica no campo do diálogo da decisão. */
@@ -310,8 +311,9 @@ export class EdicaoDaProtecaoDoCatalogo {
       problem.code !== MANIFESTACAO_NAO_LIDA && temManifestacaoNaoLida(problem)
         ? ' Também entrou manifestação técnica depois da leitura; leia-a antes de decidir.'
         : '';
+    const frase = mensagem.endsWith('.') ? mensagem : `${mensagem}.`;
     this.erroDaDecisao.set(
-      `${mensagem}. A lista foi atualizada; confira o item e decida de novo.${manifestacaoNova}`,
+      `${frase} A lista foi atualizada; confira o item e decida de novo.${manifestacaoNova}`,
     );
     this.relerAFila();
   }
@@ -326,4 +328,13 @@ export class EdicaoDaProtecaoDoCatalogo {
     else this.erroDaDecisaoNoDrawer.set(mensagem);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem, { title: mensagem });
   }
+}
+
+type CampoDaDecisao = 'justificativa' | 'classificacaoRecomendada';
+
+/** O campo do diálogo da decisão que a causa aponta, sem diferenciar maiúsculas de minúsculas. */
+function campoDaDecisao(campo: string): CampoDaDecisao | null {
+  const nome = campo.toLowerCase();
+  if (nome === 'justificativa') return 'justificativa';
+  return nome === 'classificacaorecomendada' ? 'classificacaoRecomendada' : null;
 }

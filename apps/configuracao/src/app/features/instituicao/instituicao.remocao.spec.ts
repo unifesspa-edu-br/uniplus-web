@@ -9,7 +9,9 @@ import {
   sucesso,
   unifesspa,
 } from './instituicao.testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { NotificationService } from '@uniplus/shared-core/notifications';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('InstituicaoPage — escritas pela interface', () => {
   let p: Pagina;
@@ -120,6 +122,22 @@ describe('InstituicaoPage — escritas pela interface', () => {
       await p.responderLeitura(null);
     });
 
+    it('a recusa da remoção com causas mostra o texto delas, sem o título', async () => {
+      (await p.confirmarRemocaoPeloFormulario()).flush(
+        ...problema(409, {
+          code: 'uniplus.organizacao.instituicao.remocao_recusada',
+          title: 'Remoção recusada',
+          traceId: 'trace-1',
+          errors: [{ code: 'em_uso', message: 'A instituição tem unidades vinculadas.' }],
+        }),
+      );
+      await p.propagar();
+
+      const erro = p.confirmacao().querySelector('.field__error')?.textContent ?? '';
+      expect(erro).toContain('A instituição tem unidades vinculadas.');
+      expect(erro).not.toContain('Remoção recusada');
+    });
+
     it('o 404 da remoção trata a instituição como já removida: fecha tudo, relê e devolve o foco', async () => {
       (await p.confirmarRemocaoPeloFormulario()).flush(
         ...problema(404, { code: 'uniplus.organizacao.instituicao.nao_encontrada' }),
@@ -137,6 +155,25 @@ describe('InstituicaoPage — escritas pela interface', () => {
       expect(p.statusDaPagina()).toBe('Instituição Unifesspa já havia sido removida.');
       expect(p.acao().textContent).toContain('Cadastrar instituição');
       expect(document.activeElement).toBe(p.acao());
+    });
+
+    it('o 404 da remoção com causas mostra o texto delas no aviso, depois de fechar', async () => {
+      const informar = vi.spyOn(TestBed.inject(NotificationService), 'info');
+      (await p.confirmarRemocaoPeloFormulario()).flush(
+        ...problema(404, {
+          code: 'uniplus.organizacao.instituicao.nao_encontrada',
+          traceId: 'trace-1',
+          errors: [{ code: 'removida', message: 'Outra pessoa removeu a instituição.' }],
+        }),
+      );
+      await p.propagar();
+      await p.responderLeitura(null);
+
+      expect(p.edicao.confirmando()).toBe(false);
+      expect(informar).toHaveBeenCalledWith(
+        'Instituição já removida',
+        'Outra pessoa removeu a instituição.',
+      );
     });
 
     it('a falha 5xx da remoção avisa também por toast', async () => {
