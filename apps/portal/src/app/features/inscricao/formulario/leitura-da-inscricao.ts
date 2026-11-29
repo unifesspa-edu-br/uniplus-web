@@ -11,7 +11,12 @@ import {
 } from '@angular/core';
 import type { Subscription } from 'rxjs';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { ProblemI18nService, useApiResource } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  textoDasCausasOuTitulo,
+  useApiResource,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
 import {
   type FormularioApresentadoDoProcessoDto,
   type InscricaoDto,
@@ -112,7 +117,7 @@ export class LeituraDaInscricao {
     const falha = this.falhaDaLeitura();
     if (falha !== null) return falha;
     const problema = this.formularioLido.problem();
-    if (problema) return this.problemas.resolve(problema).title;
+    if (problema) return this.textoDaFalha(problema);
     const formulario = this.formularioLido;
     if (formulario.error() || (formulario.value()?.ok && !formulario.data()?.length)) {
       return FALHA_AO_MONTAR_A_INSCRICAO;
@@ -150,10 +155,20 @@ export class LeituraDaInscricao {
     this.inicioEmCurso = this.servico.iniciar(processoId).subscribe({
       next: (resultado) => {
         if (resultado.ok) this.iniciada.set({ processoId, inscricao: resultado.data });
-        else this.falhaDaLeitura.set(this.problemas.resolve(resultado.problem).title);
+        else this.falhaDaLeitura.set(this.textoDaFalha(resultado.problem));
       },
       error: () => this.falhaDaLeitura.set(FALHA_AO_MONTAR_A_INSCRICAO),
     });
+  }
+
+  /**
+   * Na recusa da API (400 a 499), as causas que ela deu, ou o título quando não deu causas; fora dessa
+   * faixa, só o título.
+   */
+  private textoDaFalha(problema: ProblemDetails): string {
+    const titulo = this.problemas.resolve(problema).title;
+    const recusaDaApi = problema.status >= 400 && problema.status < 500;
+    return recusaDaApi ? textoDasCausasOuTitulo(problema, titulo) : titulo;
   }
 
   /** Lê de novo a inscrição do mesmo processo, trocando tudo o que a tela tem dela. */

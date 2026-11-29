@@ -1,12 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, type Observable, defer, filter, map, tap } from 'rxjs';
-import {
-  type ApiFailure,
-  type ApiResult,
-  ProblemI18nService,
-  separarCausas,
-} from '@uniplus/shared-core/http';
+import { type ApiFailure, type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   type ReciboDaInscricaoDto,
   type InscricaoDto,
@@ -27,7 +22,12 @@ import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao
 import { EscolhaDoCurso, type RecusasMostradas } from './escolha-do-curso';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
-import { CONFLITOS, type RecusaDaSegundaOpcao, separarRecusas } from './recusas-da-inscricao';
+import {
+  CONFLITOS,
+  type RecusaDaSegundaOpcao,
+  juntarTextos,
+  separarRecusas,
+} from './recusas-da-inscricao';
 
 /**
  * O que a gravação lê dos formulários no clique: a emissão das mudanças só chega no ciclo seguinte. A
@@ -306,11 +306,10 @@ export class GravacaoDaInscricao {
    * gerais da API vão para a recusa geral, junto do que não tem campo na tela.
    */
   private exibirRecusa(falha: ApiFailure, ambigua: boolean): void {
-    const { deCampo, gerais } = separarCausas(falha.problem.errors);
-    const recusas = separarRecusas(deCampo);
+    const recusas = separarRecusas(falha.problem.errors);
     const dasOfertas = this.mostrarRecusasDasOfertas(recusas.daOferta, recusas.daSegunda);
     if (recusas.porCampo.length > 0) this.errosDoServidor.set(recusas.porCampo);
-    const textoGeral = juntarTextos([dasOfertas.textoGeral, ...gerais.map((g) => g.message)]);
+    const textoGeral = juntarTextos([dasOfertas.textoGeral, ...recusas.gerais]);
     if (textoGeral !== null) this.recusaGeral.set(recusaGeralComCausa(textoGeral, ambigua));
     const total = recusas.porCampo.length + dasOfertas.mostradas;
     if (total > 0 || textoGeral !== null)
@@ -337,11 +336,6 @@ export class GravacaoDaInscricao {
     if (daOferta === null && daSegunda === null) return { textoGeral: null, mostradas: 0 };
     return this.escolha.mostrarRecusas(daOferta, daSegunda);
   }
-}
-
-function juntarTextos(textos: readonly (string | null)[]): string | null {
-  const presentes = textos.filter((texto) => texto !== null);
-  return presentes.length === 0 ? null : presentes.join(' ');
 }
 
 /** Na falha ambígua a causa não diz se algo foi gravado: a orientação de gravação incerta acompanha-a. */

@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, map, switchMap } from 'rxjs';
-import { type ApiResult, type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  type ApiResult,
+  type ProblemDetails,
+  ProblemI18nService,
+  textoDasCausasOuTitulo,
+} from '@uniplus/shared-core/http';
 import type {
   AvaliacaoDaInscricaoDto,
   AvaliacaoDaInscricaoRequest,
@@ -192,10 +197,18 @@ export class AvaliacaoDaInscricaoEstado {
     else this.erro.set(this.mensagemDaFalha(resultado.problem));
   }
 
+  /**
+   * As causas que a API deu; sem elas, o título da recusa (4xx), e o do período fechado tem
+   * orientação própria na tradução do problema. Fora da recusa (5xx e rede), só o período fechado
+   * mostra o título; o resto, e a recusa sem título, fica com o texto genérico.
+   */
   private mensagemDaFalha(problem: ProblemDetails): string {
-    return problem.code === FORA_DO_PERIODO
-      ? this.problemas.resolve(problem).title
-      : FALHA_GENERICA;
+    if (!ehRecusaDaApi(problem)) {
+      return problem.code === FORA_DO_PERIODO
+        ? this.problemas.resolve(problem).title
+        : FALHA_GENERICA;
+    }
+    return textoDasCausasOuTitulo(problem, this.problemas.resolve(problem).title || FALHA_GENERICA);
   }
 
   // As modalidades de uma opção cujo curso mudou não valem para o curso novo, e com duas opções elas
@@ -249,4 +262,9 @@ function respostaDoFato(simulacao: SimulacaoDoFormulario, fato: string): unknown
   const [grupo, subitem] = fato.split('.');
   if (subitem === undefined) return (simulacao.respostas ?? {})[fato] ?? null;
   return ((simulacao.grupos ?? {})[grupo] ?? []).map((o) => [o.id, o.respostas?.[subitem] ?? null]);
+}
+
+/** A recusa da API (4xx), que explica o motivo; a falha do servidor e a de rede não explicam. */
+function ehRecusaDaApi(problem: ProblemDetails): boolean {
+  return problem.status >= 400 && problem.status < 500;
 }

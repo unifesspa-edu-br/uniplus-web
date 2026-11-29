@@ -21,10 +21,12 @@ import {
 
 const FORA_DO_PERIODO = 'uniplus.selecao.inscricao.fora_do_periodo';
 const FALHA_GENERICA = 'Não foi possível atualizar agora.';
-const FALHAS_GENERICAS: [number, string][] = [
+const FALHAS_SEM_CAUSAS: [number, string][] = [
   [400, 'uniplus.validacao.invalida'],
   [403, 'uniplus.autorizacao.negada'],
   [409, 'uniplus.selecao.inscricao.conflito'],
+];
+const FALHAS_SEM_EXPLICACAO: [number, string][] = [
   [503, 'uniplus.internal.unexpected'],
   [0, 'uniplus.rede.sem_resposta'],
 ];
@@ -90,8 +92,19 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
     expect(estado.naTela()?.erro).toBe('O período terminou');
   });
 
-  it.each(FALHAS_GENERICAS)(
-    'a falha %i (%s) mostra a mensagem genérica, sem o título do problema',
+  it.each(FALHAS_SEM_CAUSAS)(
+    'a falha %i (%s) sem causas mostra o título do problema',
+    async (status, codigo) => {
+      await consultar();
+
+      servico.responder(0, falha(status, codigo, 'Título do problema'));
+
+      expect(estado.naTela()?.erro).toBe('Título do problema');
+    },
+  );
+
+  it.each(FALHAS_SEM_EXPLICACAO)(
+    'a falha %i (%s), do servidor ou da rede, mostra a mensagem genérica',
     async (status, codigo) => {
       await consultar();
 
@@ -100,6 +113,14 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
       expect(estado.naTela()?.erro).toBe(FALHA_GENERICA);
     },
   );
+
+  it('a falha que chega sem título mostra a mensagem genérica', async () => {
+    await consultar();
+
+    servico.responder(0, falha(409, 'uniplus.selecao.inscricao.conflito', ''));
+
+    expect(estado.naTela()?.erro).toBe(FALHA_GENERICA);
+  });
 
   it('a falha encerra o cálculo, mantém o que estava à vista e conta como consulta respondida', async () => {
     await consultar();

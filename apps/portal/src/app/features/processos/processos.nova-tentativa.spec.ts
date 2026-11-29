@@ -14,6 +14,11 @@ import {
 
 const ERRO_INTERNO = 'uniplus.infra.erro_interno';
 const CURSOR_EXPIRADO = 'uniplus.cursor.expirado';
+const PROBLEMA_422 = {
+  status: 422,
+  statusText: 'Unprocessable',
+  headers: { 'content-type': 'application/problem+json' },
+};
 
 describe('ProcessosComponent — nova tentativa e página que falha', () => {
   let cenario: CenarioDaVitrine;
@@ -68,6 +73,55 @@ describe('ProcessosComponent — nova tentativa e página que falha', () => {
 
     await cenario.responderLista([sisu], contadoresHeaders);
     expect(cenario.vitrine().erro()).toBeNull();
+  });
+
+  it('a consulta recusada com duas causas mostra as duas, sem o título', async () => {
+    const errors = [
+      { code: 'filtro', message: 'A situação escolhida não existe.' },
+      { code: 'busca', message: 'A busca passa do tamanho permitido.' },
+    ];
+    const corpo = { type: 'about:blank', title: 'Consulta inválida', status: 422, code: 'x' };
+    cenario.controller
+      .expectOne((requisicao) => requisicao.url === CERTAMES_URL)
+      .flush({ ...corpo, traceId: 't', errors }, PROBLEMA_422);
+    await cenario.propagar();
+
+    expect(cenario.vitrine().erro()).toBe(
+      'A situação escolhida não existe. A busca passa do tamanho permitido.',
+    );
+  });
+
+  it('a consulta recusada sem causas mostra o título, mesmo com detalhe no 422', async () => {
+    const corpo = { type: 'about:blank', title: 'Consulta inválida', status: 422, code: 'x' };
+    cenario.controller
+      .expectOne((requisicao) => requisicao.url === CERTAMES_URL)
+      .flush({ ...corpo, traceId: 't', detail: 'Detalhe técnico da consulta.' }, PROBLEMA_422);
+    await cenario.propagar();
+
+    expect(cenario.vitrine().erro()).toBe('Consulta inválida');
+  });
+
+  it('a falha do servidor (500) com causas mostra o título, sem as causas', async () => {
+    const errors = [{ code: 'interno', message: 'Causa que não vai à tela.' }];
+    const corpo = { type: 'about:blank', title: 'Falha ao consultar', status: 500, code: 'x' };
+    cenario.controller
+      .expectOne((requisicao) => requisicao.url === CERTAMES_URL)
+      .flush(
+        { ...corpo, traceId: 't', errors },
+        { ...PROBLEMA_422, status: 500, statusText: 'Internal Server Error' },
+      );
+    await cenario.propagar();
+
+    expect(cenario.vitrine().erro()).toBe('Falha ao consultar');
+  });
+
+  it('a falha de rede (status 0) mostra o título da falha de conexão', async () => {
+    cenario.controller
+      .expectOne((requisicao) => requisicao.url === CERTAMES_URL)
+      .error(new ProgressEvent('error'));
+    await cenario.propagar();
+
+    expect(cenario.vitrine().erro()).toBe('Não foi possível conectar ao servidor');
   });
 
   it('"Tentar novamente" com a consulta em curso mantém o foco e não parte outra requisição', async () => {

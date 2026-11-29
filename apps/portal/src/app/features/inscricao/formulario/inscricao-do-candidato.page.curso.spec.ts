@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HttpHeaders } from '@angular/common/http';
-import { apiFailure } from '@uniplus/shared-core/http';
+import { type ProblemValidationError, apiFailure } from '@uniplus/shared-core/http';
 import { passarOTempo } from '@uniplus/shared-testing';
 import {
   MEDICINA,
@@ -13,6 +13,14 @@ import {
   passos,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
+import {
+  DAS_DUAS_OPCOES_E_SEM_CAMPO,
+  DA_PRIMEIRA,
+  DA_SEGUNDA,
+  SEM_CAMPO,
+  mensagensDe,
+  textoDe,
+} from './inscricao-do-candidato.page.curso.testing';
 
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;
@@ -57,21 +65,33 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(tela.querySelector('#inscricao-oferta')?.getAttribute('aria-required')).toBe('true');
   });
 
-  const recusaDaOferta = (codigo: string, mensagem: string) =>
+  /** O texto do elemento com quebras de linha e espaços repetidos juntados num espaço só. */
+  const normalizado = (tela: HTMLElement, seletor: string): string =>
+    textoDe(tela, seletor)
+      .split('\n')
+      .join(' ')
+      .split(' ')
+      .filter((parte) => parte !== '')
+      .join(' ');
+
+  const recusaCom = (...errors: ProblemValidationError[]) =>
     apiFailure(
       {
         type: 'about:blank',
         title: 'Recusada',
         status: 422,
-        code: codigo,
+        code: errors[0].code,
         traceId: '',
-        errors: [{ field: 'ofertaCursoId', code: codigo, message: mensagem }],
+        errors,
       },
       422,
       new HttpHeaders(),
     );
+  const recusaDaOferta = (codigo: string, mensagem: string) =>
+    recusaCom({ field: 'ofertaCursoId', code: codigo, message: mensagem });
 
-  it('a recusa da oferta pela API marca o passo Curso, mostra a mensagem no campo e leva o foco até ele', async () => {
+  /** Escolhe Direito, avança aos dados pessoais e envia; a API recusa a oferta. */
+  async function enviarComOfertaRecusada(): Promise<HTMLElement> {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     cenario.servico.recusaDoEnvio = recusaDaOferta(
       'uniplus.selecao.inscricao.oferta_fora_do_processo',
@@ -81,16 +101,46 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
     await cenario.escolherCurso(tela, DIREITO.id);
     await cenario.irAoPasso(tela, 'Dados pessoais');
-
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    return tela;
+  }
+
+  it('a recusa da oferta pela API marca o passo Curso, mostra a mensagem no campo e leva o foco até ele', async () => {
+    const tela = await enviarComOfertaRecusada();
 
     const select = tela.querySelector('#inscricao-oferta') as HTMLSelectElement;
-    expect(tela.querySelector('#inscricao-oferta-erro')?.textContent).toContain(
+    expect(normalizado(tela, '#inscricao-oferta-erro')).toBe(
       'Este curso não é oferecido neste processo.',
     );
     expect(select.getAttribute('aria-describedby')).toBe('inscricao-oferta-erro');
     expect(document.activeElement).toBe(select);
     expect(passos(tela)[0].textContent).toContain('(com resposta recusada)');
+  });
+
+  it('com o passo Curso, as recusas da 1ª opção saem todas no campo e as demais na mensagem geral', async () => {
+    cenario.servico.ofertas = [MEDICINA, DIREITO];
+    cenario.servico.recusaDoEnvio = recusaCom(...DAS_DUAS_OPCOES_E_SEM_CAMPO);
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    await cenario.escolherCurso(tela, DIREITO.id);
+    await cenario.irAoPasso(tela, 'Dados pessoais');
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(normalizado(tela, '#inscricao-oferta-erro')).toBe(mensagensDe(...DA_PRIMEIRA));
+    expect(normalizado(tela, 'ui-alert .alert__msg')).toBe(mensagensDe(...DA_SEGUNDA, SEM_CAMPO));
+  });
+
+  it('sem o passo Curso, as recusas das duas opções e a sem campo saem todas na mensagem geral', async () => {
+    cenario.servico.recusaDoEnvio = recusaCom(...DAS_DUAS_OPCOES_E_SEM_CAMPO);
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(normalizado(tela, 'ui-alert .alert__msg')).toBe(
+      mensagensDe(...DA_PRIMEIRA, ...DA_SEGUNDA, SEM_CAMPO),
+    );
   });
 
   it('enviar sem escolher o curso não envia e aponta o passo Curso', async () => {

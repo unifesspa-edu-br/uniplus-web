@@ -8,6 +8,7 @@ import { LeituraDaInscricao } from './leitura-da-inscricao';
 import {
   RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA,
   type RecusaDaSegundaOpcao,
+  juntarTextos,
 } from './recusas-da-inscricao';
 
 /** A chave do passo em que o candidato escolhe o curso, quando o processo oferece mais de um. */
@@ -68,9 +69,9 @@ interface LugarDasRecusas {
 }
 
 /**
- * Onde cada recusa de oferta aparece. Sem o passo Curso na tela, só uma recusa de oferta pode aparecer,
- * como recusa geral. Com ele, uma por opção recusada; a da 2ª num processo que não a oferece não tem
- * campo, e o texto dela vai como recusa geral.
+ * Onde cada recusa de oferta aparece. Sem o passo Curso na tela, as das duas opções vão juntas como
+ * recusa geral. Com ele, cada uma no campo da sua opção; a da 2ª num processo que não a oferece não
+ * tem campo, e o texto dela vai como recusa geral.
  */
 function lugarDasRecusas(
   semPasso: boolean,
@@ -78,11 +79,10 @@ function lugarDasRecusas(
   [daPrimeira, daSegunda]: readonly [string | null, string | null],
 ): LugarDasRecusas {
   const semCampoDaSegunda = !semPasso && !comSegundaOpcao;
-  const textoGeral = semPasso ? (daPrimeira ?? daSegunda) : semCampoDaSegunda ? daSegunda : null;
-  const recusadas = Number(daPrimeira !== null) + Number(daSegunda !== null);
+  const semCampo = semPasso ? [daPrimeira, daSegunda] : semCampoDaSegunda ? [daSegunda] : [];
   return {
-    textoGeral,
-    mostradas: semPasso ? 1 : recusadas,
+    textoGeral: juntarTextos(semCampo),
+    mostradas: Number(daPrimeira !== null) + Number(daSegunda !== null),
     noCampo: !(semPasso || (daPrimeira === null && semCampoDaSegunda)),
     segundaNoCampo: !semCampoDaSegunda,
   };
