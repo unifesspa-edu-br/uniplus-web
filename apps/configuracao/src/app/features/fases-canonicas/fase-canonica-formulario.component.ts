@@ -37,7 +37,6 @@ export class FaseCanonicaFormularioComponent {
   readonly unidadesParaEscolha =
     input.required<readonly { id: string; rotulo: string; removida: boolean }[]>();
   readonly showGrupoAgrupa = input.required<boolean>();
-  readonly showGrupoCompl = input.required<boolean>();
   readonly ehFaseDeIsencao = input.required<boolean>();
   readonly salvar = output<void>();
   readonly cancelar = output<void>();

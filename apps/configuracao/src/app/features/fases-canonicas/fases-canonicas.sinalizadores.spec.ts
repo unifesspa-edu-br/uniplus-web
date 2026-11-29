@@ -26,15 +26,29 @@ const fase: FaseCanonicaDto = {
   descricao: null,
   unidadeSugerida: null,
   agrupaEtapas: false,
-  permiteComplementacao: true,
+  permitePedidoDeReenvio: true,
   admiteAgruparEtapas: false,
-  admiteComplementacao: true,
   baseLegal: null,
   coletaInscricao: false,
   coletaSolicitacaoIsencao: false,
   organizadaEmChamadas: false,
   origemData: ORIGENS_DE_DATA.NO_EDITAL,
   criadoEm: '2026-06-10T12:00:00Z',
+};
+
+/** O corpo do PUT que `fase` produz, sem alteração no formulário. */
+const COMANDO_DA_FASE = {
+  id: fase.id,
+  nome: 'Homologação das inscrições',
+  descricao: null,
+  unidadeSugeridaId: null,
+  baseLegal: null,
+  agrupaEtapas: false,
+  permitePedidoDeReenvio: true,
+  coletaInscricao: false,
+  coletaSolicitacaoIsencao: false,
+  organizadaEmChamadas: false,
+  origemData: ORIGENS_DE_DATA.NO_EDITAL.codigo,
 };
 
 describe('FasesCanonicasPage — sinalizadores da fase', () => {
@@ -87,18 +101,22 @@ describe('FasesCanonicasPage — sinalizadores da fase', () => {
     return put;
   }
 
-  it('o PUT da fase de homologação devolve a complementação como foi lida', async () => {
+  it('o PUT da fase de homologação devolve o pedido de reenvio como foi lida', async () => {
     const put = salvarEdicaoDe(fase);
 
-    expect(put.request.body).toMatchObject({ agrupaEtapas: false, permiteComplementacao: true });
+    expect(put.request.body).toEqual(COMANDO_DA_FASE);
     await concluir(put, fase);
   });
 
   it('o PUT devolve o agrupamento lido mesmo numa fase que não é a de avaliação', async () => {
-    const lida = { ...fase, agrupaEtapas: true, permiteComplementacao: false };
+    const lida = { ...fase, agrupaEtapas: true, permitePedidoDeReenvio: false };
     const put = salvarEdicaoDe(lida);
 
-    expect(put.request.body).toMatchObject({ agrupaEtapas: true, permiteComplementacao: false });
+    expect(put.request.body).toEqual({
+      ...COMANDO_DA_FASE,
+      agrupaEtapas: true,
+      permitePedidoDeReenvio: false,
+    });
     await concluir(put, lida);
   });
 });

@@ -15,14 +15,14 @@ import {
   verificarRequisicoesDaPagina,
 } from './fases-canonicas.testing';
 
-const FASE: FaseCanonicaDto = { ...faseAvaliacaoSeed, admiteComplementacao: true };
+const FASE: FaseCanonicaDto = faseAvaliacaoSeed;
 
 interface CampoComRegiaoViva {
   readonly nome:
     | 'coletaInscricao'
     | 'coletaSolicitacaoIsencao'
     | 'agrupaEtapas'
-    | 'permiteComplementacao';
+    | 'permitePedidoDeReenvio';
   readonly controle: string;
   readonly grupo: string | null;
 }
@@ -40,9 +40,9 @@ const CAMPOS: readonly CampoComRegiaoViva[] = [
     grupo: '#cfg-fase-grupo-agrupa',
   },
   {
-    nome: 'permiteComplementacao',
-    controle: '[formcontrolname="permiteComplementacao"]',
-    grupo: '#cfg-fase-grupo-compl',
+    nome: 'permitePedidoDeReenvio',
+    controle: '[formcontrolname="permitePedidoDeReenvio"]',
+    grupo: '#cfg-fase-grupo-reenvio',
   },
 ];
 
@@ -113,7 +113,7 @@ describe('FasesCanonicasPage — regiões vivas do formulário do tipo de fase',
       expect(erro.textContent).toContain('Valor recusado.');
       const controle = buscar(tela(), campo.controle);
       expect(controle.getAttribute('aria-invalid')).toBe('true');
-      expect(controle.getAttribute('aria-describedby')).toBe(erro.id);
+      expect(controle.getAttribute('aria-describedby')?.split(' ')).toContain(erro.id);
     });
   });
 

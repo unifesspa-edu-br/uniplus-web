@@ -145,7 +145,7 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
 
       it('confere sem aviso de reenvio a exigência numa fase cujo tipo não permite pedir reenvio', () => {
         const tipoDaFase = FASES_CANONICAS.find((fase) => fase.id === ID_AVALIACAO);
-        expect(tipoDaFase?.permiteComplementacao).toBe(false);
+        expect(tipoDaFase?.permitePedidoDeReenvio).toBe(false);
         ofertando('LB_Q');
         comExigenciaDeclarada(NORMA_RESOLVIDA);
         comEtapasEmFases(['AVALIACAO']);

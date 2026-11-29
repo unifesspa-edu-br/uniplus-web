@@ -122,7 +122,6 @@ export class EdicaoDasFasesCanonicas {
   });
   private readonly admitidos = computed(() => sinalizadoresAdmitidos(this.faseEmEdicao()));
   readonly showGrupoAgrupa = computed(() => this.admitidos().agrupaEtapas);
-  readonly showGrupoCompl = computed(() => this.admitidos().permiteComplementacao);
   readonly ehFaseDeIsencao = computed(() => this.codigoAtual() === CODIGO_FASE_SOLICITACAO_ISENCAO);
 
   constructor() {

@@ -17,9 +17,8 @@ const fase: FaseCanonicaDto = {
   descricao: null,
   unidadeSugerida: null,
   agrupaEtapas: true,
-  permiteComplementacao: true,
+  permitePedidoDeReenvio: true,
   admiteAgruparEtapas: true,
-  admiteComplementacao: false,
   baseLegal: null,
   coletaInscricao: false,
   coletaSolicitacaoIsencao: false,
@@ -28,22 +27,47 @@ const fase: FaseCanonicaDto = {
   criadoEm: '',
 };
 
+/** O comando de atualização que `fase` produz, sem alteração no formulário. */
+const COMANDO_DA_FASE = {
+  id: 'f1',
+  nome: 'Avaliação',
+  descricao: null,
+  unidadeSugeridaId: null,
+  baseLegal: null,
+  agrupaEtapas: true,
+  permitePedidoDeReenvio: true,
+  coletaInscricao: false,
+  coletaSolicitacaoIsencao: false,
+  organizadaEmChamadas: false,
+  origemData: ORIGENS_DE_DATA.NO_EDITAL.codigo,
+};
+
 describe('formulário de tipo de fase', () => {
   it('preenche os opcionais em branco, valida e prepara a atualização sem o código', () => {
     const form = criarFormularioDeFase();
     expect(form.invalid).toBe(true);
     form.reset(valoresDaFase(fase));
     expect(form.valid).toBe(true);
-    expect(form.getRawValue()).toMatchObject({
+    expect(form.getRawValue()).toEqual({
+      codigo: 'AVALIACAO',
+      unidadeSugeridaId: '',
+      nome: 'Avaliação',
       descricao: '',
       baseLegal: '',
-      unidadeSugeridaId: '',
+      agrupaEtapas: true,
+      permitePedidoDeReenvio: true,
+      origemData: ORIGENS_DE_DATA.NO_EDITAL.codigo,
+      coletaInscricao: false,
+      coletaSolicitacaoIsencao: false,
+      organizadaEmChamadas: false,
     });
     form.controls.nome.setValue(' Nome ');
     form.controls.baseLegal.setValue(' Lei ');
-    const comando = comandoDeAtualizacao('f1', form);
-    expect(comando).toMatchObject({ id: 'f1', nome: 'Nome', baseLegal: 'Lei', descricao: null });
-    expect(comando).not.toHaveProperty('codigo');
+    expect(comandoDeAtualizacao('f1', form)).toEqual({
+      ...COMANDO_DA_FASE,
+      nome: 'Nome',
+      baseLegal: 'Lei',
+    });
   });
 
   it('começa sem valor marcado em "organizada em chamadas" e só vale depois de escolher', () => {
@@ -69,14 +93,19 @@ describe('formulário de tipo de fase', () => {
   it('devolve no comando os sinalizadores como foram lidos, sem consultar o código da fase', () => {
     const homologacao = { ...fase, codigo: 'HOMOLOGACAO_INSCRICOES', agrupaEtapas: false };
     const form = criarFormularioDeFase();
-    form.reset(valoresDaFase({ ...homologacao, permiteComplementacao: true }));
-    expect(comandoDeAtualizacao('f1', form)).toMatchObject({
+    form.reset(valoresDaFase({ ...homologacao, permitePedidoDeReenvio: true }));
+    expect(comandoDeAtualizacao('f1', form)).toEqual({
+      ...COMANDO_DA_FASE,
       agrupaEtapas: false,
-      permiteComplementacao: true,
+      permitePedidoDeReenvio: true,
     });
 
-    form.reset(valoresDaFase({ ...homologacao, permiteComplementacao: false }));
-    expect(comandoDeAtualizacao('f1', form)).toMatchObject({ permiteComplementacao: false });
+    form.reset(valoresDaFase({ ...homologacao, permitePedidoDeReenvio: false }));
+    expect(comandoDeAtualizacao('f1', form)).toEqual({
+      ...COMANDO_DA_FASE,
+      agrupaEtapas: false,
+      permitePedidoDeReenvio: false,
+    });
   });
 
   it.each([
@@ -84,40 +113,33 @@ describe('formulário de tipo de fase', () => {
     ['MATRICULA', true, true],
     ['HOMOLOGACAO_INSCRICOES', false, true],
   ])(
-    'a fase %s lida com agrupa=%s e complementação=%s volta igual no comando',
-    (codigo, agrupaEtapas, permiteComplementacao) => {
+    'a fase %s lida com agrupa=%s e pedido de reenvio=%s volta igual no comando',
+    (codigo, agrupaEtapas, permitePedidoDeReenvio) => {
       const form = criarFormularioDeFase();
-      form.reset(valoresDaFase({ ...fase, codigo, agrupaEtapas, permiteComplementacao }));
-      expect(comandoDeAtualizacao('f1', form)).toMatchObject({
+      form.reset(valoresDaFase({ ...fase, codigo, agrupaEtapas, permitePedidoDeReenvio }));
+      expect(comandoDeAtualizacao('f1', form)).toEqual({
+        ...COMANDO_DA_FASE,
         agrupaEtapas,
-        permiteComplementacao,
+        permitePedidoDeReenvio,
       });
     },
   );
 
-  it.each([
-    [true, false],
-    [false, true],
-    [false, false],
-  ])(
-    'oferece agrupar etapas=%s e complementação=%s conforme o que a fase admite, qualquer que seja o código',
-    (admiteAgruparEtapas, admiteComplementacao) => {
-      expect(
-        sinalizadoresAdmitidos({
-          ...fase,
-          codigo: 'QUALQUER',
-          admiteAgruparEtapas,
-          admiteComplementacao,
-        }),
-      ).toEqual({ agrupaEtapas: admiteAgruparEtapas, permiteComplementacao: admiteComplementacao });
+  it.each([true, false])(
+    'oferece agrupar etapas=%s conforme o que a fase admite, qualquer que seja o código',
+    (admiteAgruparEtapas) => {
+      expect(sinalizadoresAdmitidos({ ...fase, codigo: 'QUALQUER', admiteAgruparEtapas })).toEqual({
+        agrupaEtapas: admiteAgruparEtapas,
+      });
     },
   );
 
+  it('liga a recusa do servidor ao campo "permite pedir reenvio de documento"', () => {
+    expect(controleDoCampoDoServidor('permitePedidoDeReenvio')).toBe('permitePedidoDeReenvio');
+  });
+
   it('não oferece nenhum sinalizador sem fase em edição', () => {
-    expect(sinalizadoresAdmitidos(null)).toEqual({
-      agrupaEtapas: false,
-      permiteComplementacao: false,
-    });
+    expect(sinalizadoresAdmitidos(null)).toEqual({ agrupaEtapas: false });
   });
 
   it('deriva a marca de isenção do código e retira a coleta de inscrição da fase de isenção', () => {

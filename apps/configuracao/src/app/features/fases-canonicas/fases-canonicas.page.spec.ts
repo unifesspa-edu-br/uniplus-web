@@ -109,7 +109,7 @@ describe('FasesCanonicasPage — lista', () => {
     expect(caption).not.toBeNull();
     expect(caption?.classList.contains('sr-only')).toBe(true);
     expect(caption?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Tipos de fase, com unidade sugerida, agrupamento de etapas, permissão de complementação documental e organização em chamadas',
+      'Tipos de fase, com unidade sugerida, agrupamento de etapas, permissão de pedir reenvio de documento e organização em chamadas',
     );
   });
 });

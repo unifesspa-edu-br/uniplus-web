@@ -82,7 +82,7 @@ const FASE_CANONICA: FaseCronogramaDto['faseCanonica'] = {
     rotulo: 'No edital',
   },
   agrupaEtapas: false,
-  permiteComplementacao: true,
+  permitePedidoDeReenvio: true,
   coletaInscricao: false,
   coletaSolicitacaoIsencao: false,
   organizadaEmChamadas: false,

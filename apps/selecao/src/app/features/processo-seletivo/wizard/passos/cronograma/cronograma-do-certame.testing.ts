@@ -71,7 +71,7 @@ const FASE_CANONICA_PADRAO = {
   descricao: null,
   unidadeSugerida: null,
   agrupaEtapas: false,
-  permiteComplementacao: false,
+  permitePedidoDeReenvio: false,
   baseLegal: null,
   coletaInscricao: false,
   coletaSolicitacaoIsencao: false,

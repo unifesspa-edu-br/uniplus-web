@@ -31,11 +31,6 @@ const ISENCAO: FaseCanonicaDto = {
 
 const CAMPOS_OCULTOS = [
   { api: 'AgrupaEtapas', controle: 'agrupaEtapas', grupo: 'cfg-fase-grupo-agrupa' },
-  {
-    api: 'PermiteComplementacao',
-    controle: 'permiteComplementacao',
-    grupo: 'cfg-fase-grupo-compl',
-  },
   { api: 'ColetaInscricao', controle: 'coletaInscricao', grupo: 'cfg-fase-grupo-coleta-inscricao' },
 ] as const;
 

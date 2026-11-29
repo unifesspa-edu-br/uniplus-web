@@ -38,7 +38,7 @@ const FASE_CANONICA: FaseCronogramaDto['faseCanonica'] = {
   origemId: '01960000-0000-7000-0000-000000000904',
   origemData: ORIGEM_NO_EDITAL,
   agrupaEtapas: false,
-  permiteComplementacao: false,
+  permitePedidoDeReenvio: false,
   coletaInscricao: true,
   coletaSolicitacaoIsencao: false,
   organizadaEmChamadas: false,

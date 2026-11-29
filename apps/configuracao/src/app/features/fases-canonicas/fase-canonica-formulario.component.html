@@ -265,32 +265,31 @@
           </span>
         </label>
       </fieldset>
-      <fieldset
-        id="cfg-fase-grupo-compl"
-        [hidden]="!showGrupoCompl() && !erroDoCampo('permiteComplementacao')"
-        class="form-section"
-      >
-        <legend class="form-section__title">Complementação de documentos</legend>
-        <label class="field" [class.is-error]="erroDoCampo('permiteComplementacao')">
-          <span class="field__label">Permite complementação</span>
+      <fieldset id="cfg-fase-grupo-reenvio" class="form-section">
+        <legend class="form-section__title">Reenvio de documento</legend>
+        <label class="field" [class.is-error]="erroDoCampo('permitePedidoDeReenvio')">
+          <span class="field__label">Permite pedir reenvio de documento</span>
           <select
             class="select"
-            formControlName="permiteComplementacao"
-            [attr.aria-invalid]="erroDoCampo('permiteComplementacao') ? 'true' : null"
+            formControlName="permitePedidoDeReenvio"
+            [attr.aria-invalid]="erroDoCampo('permitePedidoDeReenvio') ? 'true' : null"
             [attr.aria-describedby]="
-              erroDoCampo('permiteComplementacao') ? 'cfg-fase-erro-permiteComplementacao' : null
+              erroDoCampo('permitePedidoDeReenvio')
+                ? 'cfg-fase-ajuda-permitePedidoDeReenvio cfg-fase-erro-permitePedidoDeReenvio'
+                : 'cfg-fase-ajuda-permitePedidoDeReenvio'
             "
           >
             <option [ngValue]="true">Sim</option>
             <option [ngValue]="false">Não</option>
           </select>
-          <span class="field__hint"
-            >Aplicável apenas às fases que admitem complementação de documentos.</span
+          <span class="field__hint" id="cfg-fase-ajuda-permitePedidoDeReenvio"
+            >Se, nas fases deste tipo, quem analisa um documento pode pedir que a pessoa candidata o
+            reenvie.</span
           >
           <span class="field__live" aria-live="polite">
-            @if (erroDoCampo('permiteComplementacao')) {
-              <span class="field__error" id="cfg-fase-erro-permiteComplementacao">{{
-                erroDoCampo('permiteComplementacao')
+            @if (erroDoCampo('permitePedidoDeReenvio')) {
+              <span class="field__error" id="cfg-fase-erro-permitePedidoDeReenvio">{{
+                erroDoCampo('permitePedidoDeReenvio')
               }}</span>
             }
           </span>

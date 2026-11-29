@@ -32,7 +32,7 @@ export const congeladosBase = {
   origemData: '',
   agrupaEtapas: false,
   coletaInscricao: false,
-  permiteComplementacao: false,
+  permitePedidoDeReenvio: false,
   coletaSolicitacaoIsencao: false,
   bancas: [],
 };
