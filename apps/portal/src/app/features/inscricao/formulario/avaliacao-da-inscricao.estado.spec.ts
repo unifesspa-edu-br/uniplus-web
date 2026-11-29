@@ -14,6 +14,11 @@ import {
 } from './avaliacao-da-inscricao.estado.testing';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 
+const DUAS_CAUSAS = [
+  { code: 'resposta_invalida', message: 'A resposta sobre a escola não vale para este curso.' },
+  { code: 'oferta_encerrada', message: 'A oferta escolhida não aceita inscrições.' },
+];
+
 describe('AvaliacaoDaInscricaoEstado', () => {
   let estado: AvaliacaoDaInscricaoEstado;
   let servico: ServicoDublê;
@@ -204,6 +209,38 @@ describe('AvaliacaoDaInscricaoEstado', () => {
     estado.aplicarDaGravacao(avaliacao('Escola pública'), revisaoDoSalvar);
 
     expect(nomes()).toEqual(['Ampla concorrência']);
+  });
+
+  it('a avaliação recusada com duas causas mostra as duas, sem o texto genérico', () => {
+    mudar({ respostas: { CONCORRER_EP: true } });
+    vi.advanceTimersByTime(ESPERA_DA_CONSULTA_MS);
+    const problema = { type: 'about:blank', title: 'Dados inválidos', status: 422 };
+    const corpo = { ...problema, code: 'uniplus.validacao', traceId: 't', errors: DUAS_CAUSAS };
+    servico.responder(0, apiFailure(corpo, 422, new HttpHeaders()));
+
+    expect(estado.naTela()?.erro).toBe(
+      'A resposta sobre a escola não vale para este curso. A oferta escolhida não aceita inscrições.',
+    );
+  });
+
+  it('a falha do servidor (500) com causas mostra o texto genérico, sem as causas', () => {
+    mudar({ respostas: { CONCORRER_EP: true } });
+    vi.advanceTimersByTime(ESPERA_DA_CONSULTA_MS);
+    const problema = { type: 'about:blank', title: 'Falha interna', status: 500 };
+    const corpo = { ...problema, code: 'uniplus.teste', traceId: 't', errors: DUAS_CAUSAS };
+    servico.responder(0, apiFailure(corpo, 500, new HttpHeaders()));
+
+    expect(estado.naTela()?.erro).toBe('Não foi possível atualizar agora.');
+  });
+
+  it('o período fechado mostra o título traduzido também fora da recusa, como antes', () => {
+    mudar({ respostas: { CONCORRER_EP: true } });
+    vi.advanceTimersByTime(ESPERA_DA_CONSULTA_MS);
+    const problema = { type: 'about:blank', title: 'Fora do período', status: 503 };
+    const corpo = { ...problema, code: 'uniplus.selecao.inscricao.fora_do_periodo', traceId: 't' };
+    servico.responder(0, apiFailure(corpo, 503, new HttpHeaders()));
+
+    expect(estado.naTela()?.erro).toBe('Fora do período');
   });
 
   it('a falha mantém a última lista, diz que não atualizou e tentar de novo repete a consulta', () => {

@@ -9,6 +9,7 @@ import {
   extractNextCursor,
   extractPrevCursor,
   useApiResource,
+  textoDasCausasOuTitulo,
   useCursorObsoletoRecovery,
 } from '@uniplus/shared-core/http';
 import {
@@ -24,6 +25,9 @@ import { SITUACOES_EXIBIDAS, recebeInscricao } from './situacao-do-certame';
 
 /** Debounce da busca textual — uma request por rajada de digitação, não por tecla. */
 export const ESPERA_DA_BUSCA_MS = 300;
+
+/** A falha sem resposta da API e o problema cujo título resolvido vem vazio. */
+const FALHA_DA_LEITURA = 'Erro inesperado ao carregar os certames.';
 
 type ListaDeCertames = ApiResult<readonly CertameNaVitrineDto[]> | undefined;
 
@@ -180,10 +184,11 @@ export class VitrineDeCertames {
     }
     const problem = this.lista.problem();
     if (problem) {
-      const { title, detail } = this.problemI18n.resolve(problem);
-      return problem.status === 422 && detail ? detail : title;
+      const titulo = this.problemI18n.resolve(problem).title || FALHA_DA_LEITURA;
+      const recusaDaApi = problem.status >= 400 && problem.status < 500;
+      return recusaDaApi ? textoDasCausasOuTitulo(problem, titulo) : titulo;
     }
-    return this.lista.error() ? 'Erro inesperado ao carregar os certames.' : null;
+    return this.lista.error() ? FALHA_DA_LEITURA : null;
   });
 
   /** Sem filtro aplicado não há o que limpar: o texto ainda no debounce não é apagado por engano. */

@@ -76,10 +76,11 @@ const CAMPO_DA_EXIGENCIA = 'exigenciaId';
 
 /**
  * A causa que aponta a exigência é do documento e vem primeiro; as demais (outro campo, caminho
- * indexado ou sem campo) seguem juntas no mesmo alerta, na ordem recebida. Sem causa alguma, vale a
- * mensagem geral do problema.
+ * indexado ou sem campo) seguem juntas no mesmo alerta, na ordem recebida. Sem causa alguma, ou fora
+ * da recusa da API (400 a 499), vale a mensagem geral do problema.
  */
 function mensagemDasRecusas(problema: ProblemDetails): string | null {
+  if (problema.status < 400 || problema.status >= 500) return null;
   const { porCampo, gerais } = distribuirCausas(problema.errors, (campo) =>
     campo === CAMPO_DA_EXIGENCIA ? CAMPO_DA_EXIGENCIA : null,
   );

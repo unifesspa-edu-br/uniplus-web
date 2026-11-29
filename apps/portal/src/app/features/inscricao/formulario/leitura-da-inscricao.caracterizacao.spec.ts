@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
+import { apiFailure, apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   type FormularioApresentadoDoProcessoDto,
   type InscricaoDto,
@@ -120,6 +120,31 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
     expect(carga?.ofertas.map((o) => o.id)).toEqual(['oferta-1', 'oferta-2']);
     expect(carga?.numeroDeOpcoes).toBe(2);
     expect(carga?.formularios[0].termosAceitos).toEqual(['VERACIDADE']);
+  });
+
+  it('o início recusado com duas causas mostra as duas, sem o título', () => {
+    const corpo = { type: 'about:blank', title: 'Inscrição recusada', status: 422 };
+    const causas = [
+      { code: 'fora_do_periodo', message: 'As inscrições deste processo estão encerradas.' },
+      { code: 'ja_inscrito', message: 'Você já tem inscrição neste processo.' },
+    ];
+    const problema = { ...corpo, code: 'uniplus.validacao', traceId: 't', errors: causas };
+    iniciar.mockReturnValue(of(apiFailure(problema, 422, new HttpHeaders())));
+    leitura.carregar(PROCESSO);
+
+    expect(leitura.erroAoCarregar()).toBe(
+      'As inscrições deste processo estão encerradas. Você já tem inscrição neste processo.',
+    );
+  });
+
+  it('o início que falha no servidor (500) com causas mostra só o título', () => {
+    const corpo = { type: 'about:blank', title: 'Falha ao iniciar a inscrição', status: 500 };
+    const causas = [{ code: 'interno', message: 'Causa que não vai à tela.' }];
+    const problema = { ...corpo, code: 'uniplus.teste', traceId: 't', errors: causas };
+    iniciar.mockReturnValue(of(apiFailure(problema, 500, new HttpHeaders())));
+    leitura.carregar(PROCESSO);
+
+    expect(leitura.erroAoCarregar()).toBe('Falha ao iniciar a inscrição');
   });
 
   it('o número de opções de curso nunca passa de duas nem cai abaixo de uma', async () => {

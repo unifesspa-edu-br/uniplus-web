@@ -1,4 +1,8 @@
-import type { CausaDeCampo } from '@uniplus/shared-core/http';
+import {
+  type CausaDeCampo,
+  type ProblemValidationError,
+  distribuirCausas,
+} from '@uniplus/shared-core/http';
 import type { ErroDoServidor } from '@uniplus/shared-inscricao/formulario';
 
 /**
@@ -26,27 +30,57 @@ export const RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA: ReadonlySet<string> = new S
 export interface RecusasSeparadas {
   /** As que apontam um campo do formulário. */
   readonly porCampo: readonly ErroDoServidor[];
-  /** A mensagem da recusa da 1ª opção de curso, se houve. */
+  /** As mensagens das recusas da 1ª opção de curso, juntas, se houve. */
   readonly daOferta: string | null;
-  /** A recusa da 2ª opção de curso, se houve. */
+  /** As recusas da 2ª opção de curso, se houve. */
   readonly daSegunda: RecusaDaSegundaOpcao | null;
+  /** As que não apontam campo algum: vão à mensagem geral. */
+  readonly gerais: readonly string[];
 }
 
-/** A mensagem da recusa da 2ª opção de curso e o código dela, que decide quando ela se desfaz. */
+/** As mensagens das recusas da 2ª opção de curso e o código que decide quando elas se desfazem. */
 export interface RecusaDaSegundaOpcao {
   readonly mensagem: string;
   readonly codigo: string;
 }
 
-/** Separa as recusas do servidor entre as de campo e as das opções de curso; o texto é o da API. */
-export function separarRecusas(recusas: readonly CausaDeCampo[]): RecusasSeparadas {
-  const daOferta = recusas.find((e) => e.field === CAMPO_DA_OFERTA);
-  const daSegunda = recusas.find((e) => e.field === CAMPO_DA_SEGUNDA_OPCAO);
+/** Junta os textos presentes numa mensagem só; nulo quando não há nenhum. */
+export function juntarTextos(textos: readonly (string | null)[]): string | null {
+  const presentes = textos.filter((texto) => texto !== null);
+  return presentes.length === 0 ? null : presentes.join(' ');
+}
+
+/**
+ * Separa as recusas do servidor entre as de campo, as das opções de curso e as gerais, sem perder
+ * nenhuma; o texto é o da API. Várias causas da mesma opção de curso saem juntas.
+ */
+export function separarRecusas(
+  erros: readonly ProblemValidationError[] | undefined,
+): RecusasSeparadas {
+  const { porCampo, gerais } = distribuirCausas(erros, (campo) => campo);
+  const daOferta = porCampo.get(CAMPO_DA_OFERTA) ?? [];
+  const daSegunda = porCampo.get(CAMPO_DA_SEGUNDA_OPCAO) ?? [];
   return {
-    porCampo: recusas
-      .filter((e) => e.field !== CAMPO_DA_OFERTA && e.field !== CAMPO_DA_SEGUNDA_OPCAO)
-      .map((e) => ({ campo: e.field, mensagem: e.message })),
-    daOferta: daOferta?.message ?? null,
-    daSegunda: daSegunda ? { mensagem: daSegunda.message, codigo: daSegunda.code } : null,
+    porCampo: [...porCampo]
+      .filter(([campo]) => campo !== CAMPO_DA_OFERTA && campo !== CAMPO_DA_SEGUNDA_OPCAO)
+      .flatMap(([campo, causas]) => causas.map((c) => ({ campo, mensagem: c.message }))),
+    daOferta: mensagensJuntas(daOferta),
+    daSegunda: recusaDaSegunda(daSegunda),
+    gerais: gerais.map((c) => c.message),
   };
+}
+
+function mensagensJuntas(causas: readonly CausaDeCampo[]): string | null {
+  return juntarTextos(causas.map((c) => c.message));
+}
+
+/**
+ * Basta uma causa que não nasce da 1ª opção para a recusa da 2ª ficar até a 2ª mudar: o código
+ * dela é o que decide; sem nenhuma assim, vale o da primeira causa.
+ */
+function recusaDaSegunda(causas: readonly CausaDeCampo[]): RecusaDaSegundaOpcao | null {
+  const mensagem = mensagensJuntas(causas);
+  if (mensagem === null) return null;
+  const queFica = causas.find((c) => !RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA.has(c.code));
+  return { mensagem, codigo: (queFica ?? causas[0]).code };
 }

@@ -129,12 +129,15 @@ describe('EscolhaDoCurso', () => {
   });
 
   describe('onde cada recusa de oferta aparece', () => {
-    it('sem o passo Curso, a recusa da 1ª sai como recusa geral e nenhum campo é tocado', () => {
+    it('sem o passo Curso, as recusas das duas opções saem juntas como recusa geral e nenhum campo é tocado', () => {
       const curso = escolha(carga([DIREITO], 2));
 
       const mostradas = curso.mostrarRecusas('Escolha o curso.', RECUSA_DA_2A);
 
-      expect(mostradas).toEqual({ textoGeral: 'Escolha o curso.', mostradas: 1 });
+      expect(mostradas).toEqual({
+        textoGeral: `Escolha o curso. ${RECUSA_DA_2A.mensagem}`,
+        mostradas: 2,
+      });
       expect(curso.erroDaOferta()).toBeNull();
       expect(curso.erroDaSegundaOferta()).toBeNull();
       expect(curso.pedidoDeFoco()).toBeNull();

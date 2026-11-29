@@ -263,6 +263,25 @@ describe('Envio dos documentos da inscrição', () => {
     );
   });
 
+  it('ao iniciar, a falha do servidor (500) com causas mostra só a mensagem do problema', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(
+      of(
+        errorResult(
+          mockProblemDetails({
+            status: 500,
+            title: 'Falha ao iniciar o envio',
+            code: 'uniplus.teste',
+            errors: [DA_EXIGENCIA],
+          }),
+        ),
+      ),
+    );
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toMatchObject({ ok: false, mensagem: 'Falha ao iniciar o envio' });
+  });
+
   it('armazenamento que recusa o conteúdo não oferece nova tentativa', async () => {
     upload.enviar.mockReturnValueOnce(throwError(() => ({ status: 413 })));
 
