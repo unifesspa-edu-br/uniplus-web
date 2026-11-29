@@ -3,6 +3,7 @@ import { FormControl, Validators } from '@angular/forms';
 import {
   ChaveDeSubstituicao,
   comChave,
+  distribuirCausas,
   type ProblemDetails,
   ProblemI18nService,
 } from '@uniplus/shared-core/http';
@@ -12,14 +13,10 @@ import {
   type EtapaDaVersao,
   type ItemDaFilaDeVersoesDto,
 } from '@uniplus/shared-data/autorizacao';
-import {
-  causaDoCampo,
-  descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-  temCausaGeral,
-} from '../../../shared/formulario';
-import { mensagemDaRecusa } from '../falha-de-servidor';
+import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../../shared/formulario';
+import { mensagemDaRecusa, mensagemDasDemaisCausas } from '../falha-de-servidor';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
+import { campoDoMotivo } from './campo-do-motivo';
 import { EscritaDoPerfil } from './escrita-do-perfil';
 
 const RECUSAS_QUE_GRAVAM_ESTADO: readonly string[] = [
@@ -144,13 +141,15 @@ export class DecisaoDaVersao {
     this.escrita.recarregar();
   }
 
+  /** As recusas do motivo vão ao campo; as demais causas, ao alerta da recusa. */
   private recusaDoMotivo(problema: ProblemDetails): void {
-    const doMotivo = causaDoCampo(problema, 'motivo');
-    if (doMotivo) {
-      marcarRecusaDoServidor(this.motivo, doMotivo.code, doMotivo.message);
-      this.focarMotivo();
-    }
-    if (!doMotivo || temCausaGeral(problema)) this.erroDaRecusa.set(this.texto(problema));
+    const { porCampo, gerais } = distribuirCausas(problema.errors, campoDoMotivo);
+    const doMotivo = porCampo.get('motivo') ?? [];
+    for (const { code, message } of doMotivo) marcarRecusaDoServidor(this.motivo, code, message);
+    if (doMotivo.length > 0) this.focarMotivo();
+    this.erroDaRecusa.set(
+      mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, gerais),
+    );
   }
 
   registrarErro(versaoId: string, mensagem: string): void {

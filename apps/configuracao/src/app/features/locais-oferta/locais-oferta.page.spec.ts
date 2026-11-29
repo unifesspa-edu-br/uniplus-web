@@ -12,6 +12,15 @@ import {
   raizDa,
 } from './locais-oferta.pagina.testing';
 
+const LEITURA_COM_CAUSAS = {
+  type: 'about:blank',
+  title: 'Falha da leitura',
+  status: 422,
+  code: 'uniplus.validacao',
+  traceId: 'trace-1',
+  errors: [{ code: 'filtro', message: 'O filtro da lista é inválido.' }],
+};
+
 describe('LocaisOfertaPage — listagem', () => {
   let pagina: PaginaDeLocais;
 
@@ -105,6 +114,16 @@ describe('LocaisOfertaPage — listagem', () => {
     expect(pagina.fixture.nativeElement.querySelector('ui-alert')?.textContent).toContain(
       pagina.store.mensagemDeErro(),
     );
+  });
+
+  it('a recusa da listagem com causas mostra o texto delas, sem o título', async () => {
+    pedidoDaLista().flush(JSON.stringify(LEITURA_COM_CAUSAS), {
+      status: 422,
+      statusText: 'Unprocessable',
+      headers: { 'content-type': 'application/problem+json' },
+    });
+    await pagina.propagar();
+    expect(pagina.store.mensagemDeErro()).toBe('O filtro da lista é inválido.');
   });
 
   it('"Tentar novamente" que dá certo leva o foco, que estava no botão, ao título da lista', async () => {

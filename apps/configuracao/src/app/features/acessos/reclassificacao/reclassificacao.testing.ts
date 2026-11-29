@@ -213,3 +213,18 @@ export function caixaDe(host: HTMLElement, pessoa: string): HTMLInputElement | n
   );
   return rotulo?.querySelector('input') ?? null;
 }
+
+/** Marca a concessão de Betina Teste, abre o diálogo do motivo, escreve o motivo e o envia. */
+export async function manterComMotivo(pagina: PaginaDaReclassificacao): Promise<void> {
+  presente(caixaDe(pagina.host, 'Betina Teste')).click();
+  await pagina.assentar();
+  presente(botao(pagina.host, 'Manter suspensas')).click();
+  await pagina.assentar();
+  const campo = presente(pagina.host.querySelector('cfg-motivo-dialog textarea'));
+  (campo as HTMLTextAreaElement).value = 'Motivo da manutenção.';
+  campo.dispatchEvent(new Event('input'));
+  await pagina.assentar();
+  const dialogo = presente(pagina.host.querySelector('cfg-motivo-dialog'));
+  presente(botao(dialogo, 'Manter suspensas')).click();
+  await pagina.assentar();
+}

@@ -40,6 +40,7 @@ export class DecisaoDaReclassificacaoComponent {
   protected readonly gravando = inject(EscritaDoPerfil).gravando;
   private readonly leitura = inject(LeituraDosPerfis);
   private readonly erroDaAcao = viewChild<ElementRef<HTMLElement>>('erroDaAcao');
+  private readonly grupoDasConcessoes = viewChild<ElementRef<HTMLElement>>('grupoDasConcessoes');
   protected readonly opcoesDeEtapa = computed(() =>
     etapasDaDecisao(this.reclassificacao().concessoes, this.etapas()),
   );
@@ -65,6 +66,7 @@ export class DecisaoDaReclassificacaoComponent {
       }
     });
     focarQuandoPedir(this.decisao.pedidoDeFocoNoErro, this.erroDaAcao);
+    focarQuandoPedir(this.decisao.pedidoDeFocoNasConcessoes, this.grupoDasConcessoes);
   }
 
   protected descricao(concessao: ConcessaoSuspensaDto): string {

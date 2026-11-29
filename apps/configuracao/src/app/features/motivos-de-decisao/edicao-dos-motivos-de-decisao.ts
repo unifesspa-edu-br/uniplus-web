@@ -1,29 +1,18 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { MotivoDeDecisaoDto, MotivosDeDecisaoApi } from '@uniplus/shared-data/selecao';
 import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configuracao';
 import { ItemDaConfirmacao } from '../../shared/confirmacao-de-remocao';
 import { aguardarRecarga } from '../../shared/foco';
-import type { AndamentoDaEscrita } from '../../shared/escrita';
+import { EnvioPendente, type AndamentoDaEscrita } from '../../shared/escrita';
 import {
   aplicarRecusasDoProblema,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 import {
   MOTIVO_EM_BRANCO,
@@ -83,19 +72,18 @@ export class EdicaoDosMotivosDeDecisao {
   readonly aberto = signal(false);
   readonly modo = signal<ModoDoMotivo>('criar');
   readonly erro = signal<string | null>(null);
+  /** Os dados de cada motivo (ou da criação em cada tipo) cujo envio ficou sem desfecho. */
+  private readonly envio = new EnvioPendente<ValoresDoMotivo>();
+  /** Cada mudança de situação de cada motivo: pedi-la de novo retoma o envio sem desfecho. */
+  private readonly envioDaSituacao = new EnvioPendente<boolean>();
   /** Falha sem resposta conclusiva: o formulário só admite reenviar os mesmos dados, com a mesma chave. */
-  readonly aguardandoReenvio = signal(false);
+  readonly aguardandoReenvio = computed(() => this.aberto() && this.envio.aguardandoReenvio());
   readonly confirmando = signal(false);
   readonly erroDaConfirmacao = signal<string | null>(null);
   private readonly motivoEmEdicaoId = signal<string | null>(null);
   private readonly subclassificacaoEmEdicao = signal('');
-  /** A mudança a que a chave atual pertence: reaberta após falha ambígua, ela é a mesma operação. */
-  private chaveDaMudanca: { readonly id: string; readonly ativar: boolean } | null = null;
   private readonly mudanca = signal<MudancaDeSituacao | null>(null);
-  /** A mudança foi enviada e a resposta não chegou: só a releitura da lista diz se ela valeu. */
-  private mudancaSemResposta = false;
   private readonly resultadoDaSituacao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
 
   /** Os fundamentos do catálogo; na edição, o do motivo aparece mesmo que o catálogo não o traga. */
   readonly fundamentos = computed<readonly FundamentoOferecido[]>(() => {
@@ -155,10 +143,9 @@ export class EdicaoDosMotivosDeDecisao {
   /** Descartar um envio sem resposta conclusiva relê a lista: ela mostra se ele chegou a valer. */
   fechar(): void {
     if (this.salvando()) return;
+    const pendente = this.aguardandoReenvio();
     this.aberto.set(false);
-    if (!this.aguardandoReenvio()) return;
-    this.renovarChave();
-    this.recarregar();
+    if (pendente) this.recarregar();
   }
 
   /** O X e o Esc do diálogo de confirmação cancelam como o botão Cancelar. */
@@ -170,9 +157,8 @@ export class EdicaoDosMotivosDeDecisao {
   cancelarMudanca(): void {
     if (this.mudandoSituacao()) return;
     this.confirmando.set(false);
-    if (!this.mudancaSemResposta) return;
+    if (!this.envioDaSituacao.aguardandoReenvio()) return;
     this.mudanca.set(null);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -182,7 +168,6 @@ export class EdicaoDosMotivosDeDecisao {
     this.aberto.set(false);
     this.confirmando.set(false);
     this.mudanca.set(null);
-    this.renovarChave();
   }
 
   pedirMudancaDeSituacao(motivo: MotivoDeDecisaoDto, ativar: boolean): void {
@@ -190,7 +175,7 @@ export class EdicaoDosMotivosDeDecisao {
     this.resultadoDaSituacao.set('');
     this.erroDaConfirmacao.set(null);
     this.mudanca.set({ motivo, ativar });
-    this.prepararChaveDaMudanca(motivo.id, ativar);
+    this.envioDaSituacao.abrir(`${motivo.id}|${ativar}`);
     this.confirmando.set(true);
   }
 
@@ -211,9 +196,8 @@ export class EdicaoDosMotivosDeDecisao {
     const pendente = this.mudanca();
     if (pendente === null) return;
     this.erroDaConfirmacao.set(null);
-    this.mudancaSemResposta = false;
-    const chave = withIdempotencyKey(this.chave());
     const { motivo, ativar } = pendente;
+    const chave = this.envioDaSituacao.contexto(ativar);
     const operacao = ativar
       ? this.api.reativar(motivo.id, chave)
       : this.api.desativar(motivo.id, chave);
@@ -224,20 +208,21 @@ export class EdicaoDosMotivosDeDecisao {
 
   private operacaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> | null {
     const valores = this.form.getRawValue();
-    const chave = withIdempotencyKey(this.chave());
+    const chave = this.envio.contexto(valores);
     if (id !== null) return this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
     const criacao = comandoDeCriacao(this.store.tipo(), valores);
     return criacao === null ? null : this.api.criar(criacao, chave);
   }
 
+  /** Com envio sem desfecho do mesmo motivo, volta com os dados dele, travados até o reenvio. */
   private preparar(modo: ModoDoMotivo, id: string | null, valores: ValoresDoMotivo): void {
     this.modo.set(modo);
-    this.renovarChave();
     this.motivoEmEdicaoId.set(id);
-    this.form.reset(valores);
-    ajustarAoModo(this.form, modo, this.pedeSubclassificacao());
+    const abertos = this.envio.abrir(id ?? `novo|${this.store.tipo()}`) ?? valores;
+    this.form.reset(abertos);
+    this.travarOsCampos();
     this.erro.set(null);
-    this.subclassificacaoEmEdicao.set(valores.subclassificacao);
+    this.subclassificacaoEmEdicao.set(abertos.subclassificacao);
     if (this.pedeSubclassificacao()) this.oferecidos.garantir();
     this.aberto.set(true);
   }
@@ -258,6 +243,8 @@ export class EdicaoDosMotivosDeDecisao {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    this.travarOsCampos();
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       return;
@@ -266,11 +253,11 @@ export class EdicaoDosMotivosDeDecisao {
       this.modo() === 'criar' ? 'Motivo de decisão criado' : 'Motivo de decisão atualizado',
     );
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
   private concluirMudanca(pendente: MudancaDeSituacao, result: ApiResult<void>): void {
+    this.envioDaSituacao.concluir(result);
     if (!result.ok) {
       this.recusarMudanca(result.problem);
       return;
@@ -282,15 +269,12 @@ export class EdicaoDosMotivosDeDecisao {
     this.notifications.success(pendente.ativar ? 'Motivo reativado' : 'Motivo desativado', codigo);
     this.confirmando.set(false);
     this.mudanca.set(null);
-    this.renovarChave();
     this.recarregar();
   }
 
   private recusarMudanca(problem: ProblemDetails): void {
     const titulo = this.problemI18n.resolve(problem).title;
     this.erroDaConfirmacao.set(titulo);
-    this.mudancaSemResposta = !deveRotacionarIdempotencyKey(problem);
-    if (!this.mudancaSemResposta) this.renovarChave();
     if (problem.status >= 500) this.notifications.errorFromProblem(problem, { title: titulo });
   }
 
@@ -300,11 +284,9 @@ export class EdicaoDosMotivosDeDecisao {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.renovarChave();
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
     } else if (problem.code === CODIGO_JA_EXISTE) {
-      this.renovarChave();
       const titulo = this.problemI18n.resolve(problem).title;
       marcarRecusaDoServidor(this.form.controls.codigo, problem.code, titulo);
     } else {
@@ -313,39 +295,24 @@ export class EdicaoDosMotivosDeDecisao {
   }
 
   private recusarSalvamento(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    else this.travarParaReenvio();
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 
-  private prepararChaveDaMudanca(id: string, ativar: boolean): void {
-    const mesma = this.chaveDaMudanca?.id === id && this.chaveDaMudanca.ativar === ativar;
-    if (!mesma) this.renovarChave();
-    this.chaveDaMudanca = { id, ativar };
-  }
-
-  /** A chave pertence ao comando enviado: até o reenvio dele, nenhum outro comando pode sair. */
-  private travarParaReenvio(): void {
-    this.form.disable({ emitEvent: false });
-    this.aguardandoReenvio.set(true);
-  }
-
-  private liberarFormulario(): void {
-    if (!this.aguardandoReenvio()) return;
-    this.aguardandoReenvio.set(false);
+  /**
+   * Com envio sem desfecho, nenhum campo muda até o reenvio; sem, vale o que o modo permite: na
+   * edição, só a descrição.
+   */
+  private travarOsCampos(): void {
+    if (this.envio.aguardandoReenvio()) {
+      this.form.disable({ emitEvent: false });
+      return;
+    }
     this.form.controls.descricao.enable({ emitEvent: false });
     ajustarAoModo(this.form, this.modo(), this.pedeSubclassificacao());
-  }
-
-  private renovarChave(): void {
-    this.chaveDaMudanca = null;
-    this.mudancaSemResposta = false;
-    this.chave.set(idempotencyKey.create());
-    this.liberarFormulario();
   }
 }

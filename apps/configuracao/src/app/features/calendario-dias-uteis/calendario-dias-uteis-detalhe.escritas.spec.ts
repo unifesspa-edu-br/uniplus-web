@@ -125,7 +125,7 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
       await recarregarCom([DIA_ESTADUAL]);
     });
 
-    it('Enter num campo leva o foco ao botão e, na falha 500, o envio segue disponível com a mesma chave', async () => {
+    it('Enter num campo leva o foco ao botão e, na falha 500, os dados travam e o envio segue com a mesma chave', async () => {
       p.campo('descricao').focus();
       submeter();
       await p.propagar();
@@ -138,7 +138,7 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
       await p.propagar();
       await p.propagar();
 
-      expect(p.campo('descricao').matches(':disabled')).toBe(false);
+      expect(p.campo('descricao').matches(':disabled')).toBe(true);
       expect(p.elemento('cfg-dia-nao-util-dialogo ui-alert').textContent).toContain('Falha');
       expect(p.erros).toHaveBeenCalledTimes(1);
       expect(document.activeElement).toBe(p.salvar());

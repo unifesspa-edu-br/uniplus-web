@@ -13,8 +13,8 @@ import {
   ProblemI18nService,
   separarCausas,
   STATUS_HTTP,
+  textoDasCausas,
 } from '@uniplus/shared-core/http';
-import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   ComposicaoVagasCodigo,
@@ -44,13 +44,13 @@ import {
 import { ModalidadeFormStore } from './modalidade-form.store';
 import type { OpcaoDeReferencia } from './opcao-de-referencia';
 import { recusaPorCodigo } from './recusas-da-modalidade';
+import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../shared/formulario';
 import {
-  descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-  textoDasCausasGerais,
-} from '../../shared/formulario';
+  EnvioPendente,
+  comAvisoDoEnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
-const CORPO_DIVERGENTE = 'uniplus.idempotency.body_mismatch';
 const ROTA_DA_LISTA = ['/modalidades'];
 
 /**
@@ -58,6 +58,12 @@ const ROTA_DA_LISTA = ['/modalidades'];
  * a gravação e as recusas do servidor. É a única dona do indicador `salvando`: enquanto uma
  * gravação corre, outra não parte.
  */
+/** O que o envio da modalidade leva: os campos do formulário e a regra de aplicabilidade. */
+interface DadosDaModalidade {
+  readonly valores: ReturnType<ReturnType<typeof criarFormularioDeModalidade>['getRawValue']>;
+  readonly regra: ReturnType<EdicaoDaRegraDeAplicabilidade['paraOContrato']>;
+}
+
 @Injectable()
 export class EdicaoDaModalidade {
   private readonly api = inject(ModalidadesApi);
@@ -76,7 +82,8 @@ export class EdicaoDaModalidade {
   readonly erro = signal<string | null>(null);
   /** Sobe a cada envio e a cada recusa: é quando as seções reavaliam os erros e o foco procura o campo recusado. */
   readonly conferencias = signal(0);
-  private chaveDeIdempotencia = idempotencyKey.create();
+  /** A página edita um só registro: o envio dele é o único alvo. */
+  private readonly envio = new EnvioPendente<DadosDaModalidade>();
 
   readonly natureza = signal<NaturezaLegalCodigo | ''>('');
   private readonly composicao = signal<ComposicaoVagasCodigo | ''>('');
@@ -128,9 +135,13 @@ export class EdicaoDaModalidade {
     effect(() => {
       const modalidade = this.store.modalidade();
       // Só a chegada da modalidade preenche: ler as escolhas dentro do preenchimento refaria o efeito a cada troca.
-      if (modalidade !== null) untracked(() => this.preencher(modalidade));
+      // Com envio sem desfecho, a página fica como foi enviada até o reenvio.
+      if (modalidade !== null && !untracked(this.envio.aguardandoReenvio)) {
+        untracked(() => this.preencher(modalidade));
+      }
     });
     this.inicializarEscolhas();
+    this.envio.abrir(this.id ?? 'novo');
   }
 
   private inicializarEscolhas(): void {
@@ -214,9 +225,11 @@ export class EdicaoDaModalidade {
   }
 
   private operacaoDeGravacao(): Observable<ApiResult<string | void>> {
-    const valores = this.form.getRawValue();
-    const regra = this.aplicabilidade.paraOContrato();
-    const contexto = withIdempotencyKey(this.chaveDeIdempotencia);
+    const { valores, regra } = this.envio.valoresDoReenvio() ?? {
+      valores: this.form.getRawValue(),
+      regra: this.aplicabilidade.paraOContrato(),
+    };
+    const contexto = this.envio.contexto({ valores, regra });
     return this.id === null
       ? this.api.criar(comandoDeCriacao(valores, regra), contexto)
       : this.api.atualizar(this.id, comandoDeAtualizacao(this.id, valores, regra), contexto);
@@ -232,6 +245,8 @@ export class EdicaoDaModalidade {
   }
 
   private concluirGravacao(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    this.travarOsCampos();
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.conferencias.update((n) => n + 1);
@@ -241,18 +256,13 @@ export class EdicaoDaModalidade {
       this.modoEdicao ? 'Modalidade atualizada' : 'Modalidade criada',
       codigoComNome(this.form.getRawValue().codigo, this.form.getRawValue().nome),
     );
-    this.renovarChave();
     void this.router.navigate(ROTA_DA_LISTA);
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
     if (this.modalidadeNaoEncontrada(problem)) return;
-    if (this.recusarNoFormulario(problem)) {
-      this.renovarChave();
-      return;
-    }
-    if (problem.code === CORPO_DIVERGENTE) this.renovarChave();
-    this.erro.set(this.problemI18n.resolve(problem).title);
+    if (this.recusarNoFormulario(problem)) return;
+    this.erro.set(comAvisoDoEnvioPendente(this.problemI18n.resolve(problem).title, this.envio));
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
@@ -301,7 +311,7 @@ export class EdicaoDaModalidade {
         semControle.push(`${erro.message} (${erro.code})`);
     }
     this.aplicabilidade.recusas.set(recusasDaRegra);
-    const gerais = textoDasCausasGerais(causas.gerais);
+    const gerais = textoDasCausas(causas.gerais);
     const textos = [...semControle, gerais].filter((texto) => texto !== null);
     this.erro.set(textos.length === 0 ? null : textos.join(' '));
   }
@@ -319,8 +329,12 @@ export class EdicaoDaModalidade {
     return true;
   }
 
-  private renovarChave(): void {
-    this.chaveDeIdempotencia = idempotencyKey.create();
+  /** O envio sem desfecho trava a página; fora dele, o código de uma modalidade existente não muda. */
+  private travarOsCampos(): void {
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    if (!this.envio.aguardandoReenvio() && this.modoEdicao) {
+      this.form.controls.codigo.disable({ emitEvent: false });
+    }
   }
 
   private aplicarNatureza(nova: NaturezaLegalCodigo | ''): void {

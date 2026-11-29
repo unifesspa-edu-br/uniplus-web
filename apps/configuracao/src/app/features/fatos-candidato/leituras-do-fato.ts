@@ -2,6 +2,8 @@ import { HttpParams } from '@angular/common/http';
 import { Signal, computed, effect, inject, untracked } from '@angular/core';
 import {
   ProblemI18nService,
+  textoDaRecusaOuTitulo,
+  type ProblemDetails,
   type UseApiResourceRef,
   useApiResource,
   withVendorMime,
@@ -59,6 +61,12 @@ function avisarFalhaDoServidor(recurso: UseApiResourceRef<unknown>): void {
   });
 }
 
+/** As causas que a API deu abaixo de 500 ou, sem elas, o título da recusa. */
+function motivoDaRecusa(problem: ProblemDetails | null, problemI18n: ProblemI18nService): string {
+  if (problem === null) return MOTIVO_SEM_RESPOSTA;
+  return textoDaRecusaOuTitulo(problem, problemI18n.resolve(problem).title);
+}
+
 /** O motivo da recusa e, depois dele, o que a tela deixa de poder fazer. */
 function falhaDoApoio(
   recurso: UseApiResourceRef<unknown>,
@@ -66,12 +74,9 @@ function falhaDoApoio(
   consequencia: string,
 ): Signal<string | null> {
   const problemI18n = inject(ProblemI18nService);
-  return computed(() => {
-    if (!falhou()) return null;
-    const problem = recurso.problem();
-    const motivo = problem === null ? MOTIVO_SEM_RESPOSTA : problemI18n.resolve(problem).title;
-    return comConsequencia(motivo, consequencia);
-  });
+  return computed(() =>
+    falhou() ? comConsequencia(motivoDaRecusa(recurso.problem(), problemI18n), consequencia) : null,
+  );
 }
 
 function recursoDoPedido<T>(pedido: Pedido, ativo: () => boolean): UseApiResourceRef<readonly T[]> {

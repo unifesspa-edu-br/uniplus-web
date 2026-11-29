@@ -89,7 +89,7 @@ test.describe('Base legal do Fator de Atenuação — escritas', () => {
     expect(envios).toEqual(['POST', 'POST']);
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, [{ status: 500, corpo: PROBLEMA_500 }], {
@@ -103,8 +103,9 @@ test.describe('Base legal do Fator de Atenuação — escritas', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(formulario.locator('.alert__msg')).toBeVisible();
-    await expect(identificacao).toBeEnabled();
+    await expect(identificacao).toBeDisabled();
     await expect(formulario.getByRole('button', { name: 'Salvar base legal' })).toBeFocused();
+    await expect(formulario.getByRole('button', { name: 'Salvar base legal' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });
 

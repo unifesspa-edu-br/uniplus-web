@@ -96,7 +96,7 @@ describe('CalendarioDiasUteisNovoPage — escritas pela interface', () => {
       await p.fixture.whenStable();
     });
 
-    it('Enter num campo leva o foco ao botão e, na falha 500, o envio segue disponível', async () => {
+    it('Enter num campo leva o foco ao botão e, na falha 500, os dados travam e o envio segue disponível', async () => {
       p.versao().focus();
       submeter();
       await p.propagar();
@@ -109,7 +109,8 @@ describe('CalendarioDiasUteisNovoPage — escritas pela interface', () => {
       await p.propagar();
       await p.propagar();
 
-      expect(p.versao().matches(':disabled')).toBe(false);
+      expect(p.versao().matches(':disabled')).toBe(true);
+      expect(p.elemento('#cfg-calendario-adicionar-dia').matches(':disabled')).toBe(true);
       expect(p.elemento('ui-alert').textContent).toContain('Falha');
       expect(p.erros).toHaveBeenCalledTimes(1);
       expect(document.activeElement).toBe(p.salvar());

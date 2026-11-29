@@ -41,6 +41,8 @@ export class CalendarioFormularioComponent {
   readonly erro = input.required<string | null>();
   readonly anuncio = input.required<string>();
   readonly salvando = input.required<boolean>();
+  /** O envio anterior ficou sem desfecho: até o reenvio, os dados não podem mudar. */
+  readonly travado = input(false);
   readonly salvar = output<void>();
   readonly adicionarDia = output<void>();
   readonly removerDia = output<GrupoDoDia>();

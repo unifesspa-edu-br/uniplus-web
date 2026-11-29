@@ -8,7 +8,7 @@ import {
   type RetomadaDaSuspensaoDto,
 } from '@uniplus/shared-data/autorizacao';
 import type { Observable } from 'rxjs';
-import { textoDaCausaGeral } from '../../../shared/formulario';
+import { textoDasDemaisCausas } from '../../../shared/formulario';
 import { mensagemDaRecusa } from '../falha-de-servidor';
 import { CampoDoMotivo } from './campo-do-motivo';
 import { ChavesPorComando } from './chaves-por-comando';
@@ -93,12 +93,11 @@ export class ContencaoDoPerfil {
     this.escrita.recarregar();
   }
 
-  /** O motivo recusado vai ao campo, e só a causa geral vai à área geral; a recusa de outro assunto vai toda a ela. */
+  /** O motivo recusado vai ao campo, e as demais causas à área geral; a recusa de outro assunto vai toda a ela. */
   private mostrarRecusa(acao: AcaoDaContencao, problema: ProblemDetails): void {
+    const demais = this.campo.recusar(problema);
     this.erro.set(
-      this.campo.recusar(problema)
-        ? textoDaCausaGeral(problema)
-        : this.textoDaRecusa(acao, problema),
+      demais === null ? this.textoDaRecusa(acao, problema) : textoDasDemaisCausas(problema, demais),
     );
   }
 

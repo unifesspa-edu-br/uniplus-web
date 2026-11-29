@@ -14,6 +14,13 @@ import {
   problema,
   sucesso,
 } from './tipos-documento.testing';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  TITULO_DA_FALHA_DO_SERVIDOR,
+  duasCausasDoCampo,
+  falhaDoServidorComCausa,
+} from '../../shared/formulario/recusas.testing';
 import { apoioDaProtecao } from './tipos-documento.protecao.testing';
 
 const SOLICITACOES = `${PROTECAO_URL}/solicitacoes`;
@@ -173,6 +180,39 @@ describe('TiposDocumentoPage — solicitação e aceite da proteção de dados',
       ).toContain('não existe ou não está pendente');
       expect(caixas()[0].checked).toBe(true);
       expect(enviar().textContent?.trim()).toBe('Enviar 1 item');
+    });
+
+    it('cada item recusado mostra todas as suas causas, e as de outro campo vão ao alerta', async () => {
+      await abrirComDois();
+      enviar().click();
+      const [doItem0, ...semItem] = CAUSAS_SEM_LUGAR_NA_TELA;
+      const errors = [...duasCausasDoCampo('itens[1].id'), doItem0, ...semItem];
+      p.http.expectOne(SOLICITACOES).flush(...recusa422({ code: 'x', title: 'x', errors }));
+      await p.propagar();
+      await p.propagar();
+
+      const descricao = (caixa: HTMLInputElement | undefined) =>
+        dialogo().querySelector(`[id="${caixa?.getAttribute('aria-describedby')}"]`)?.textContent;
+      for (const mensagem of MENSAGENS_DO_CAMPO) expect(descricao(caixas()[1])).toContain(mensagem);
+      expect(descricao(caixas()[0])).toContain(doItem0?.message);
+      const alerta = dialogo().querySelector('ui-alert')?.textContent;
+      for (const causa of semItem) expect(alerta).toContain(causa.message);
+    });
+
+    it('a falha 503 com causa de item não sinaliza a linha e mostra o texto geral', async () => {
+      await abrirComDois();
+      enviar().click();
+      p.http
+        .expectOne(SOLICITACOES)
+        .flush(...problema(503, falhaDoServidorComCausa('itens[1].id')));
+      await p.propagar();
+      await p.propagar();
+
+      expect(caixas()[1].getAttribute('aria-invalid')).not.toBe('true');
+      expect(caixas()[1].checked).toBe(true);
+      expect(dialogo().querySelector('ui-alert')?.textContent).toContain(
+        TITULO_DA_FALHA_DO_SERVIDOR,
+      );
     });
 
     it('troca a Idempotency-Key quando a seleção muda depois de uma falha', async () => {

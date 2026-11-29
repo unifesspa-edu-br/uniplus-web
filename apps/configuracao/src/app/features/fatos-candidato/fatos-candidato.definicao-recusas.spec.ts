@@ -27,6 +27,15 @@ import {
   ConducaoDaDefinicao,
 } from './fatos-candidato.definicao.testing';
 
+const CITACAO = {
+  field: 'citacoes.modelos.MODELO_MEDICINA',
+  code: 'x',
+  message: 'O campo deixaria de aceitar a lista de valores.',
+};
+const CAUSA_GERAL = { code: 'bloqueado', message: 'O catálogo está bloqueado.' };
+const recusaComCausas = (errors: object[]) =>
+  recusa(422, { code: 'uniplus.validation_failed', traceId: 't', errors });
+
 describe('FatosCandidatoPage — recusas e concorrência da definição do fato', () => {
   beforeAll(compilarPaginaUmaVez);
   let p: Pagina;
@@ -153,6 +162,48 @@ describe('FatosCandidatoPage — recusas e concorrência da definição do fato'
       expect(document.activeElement).toBe(lista);
     });
 
+    it('a mesma causa de campo desconhecido, repetida, aparece uma vez no alerta', async () => {
+      await abrir(corRaca);
+      await enviar();
+      const causa = {
+        field: 'campoDesconhecido',
+        code: 'x',
+        message: 'Algo que a tela não mostra.',
+      };
+
+      definir(corRaca).flush(...recusaComCausas([causa, causa]));
+      await p.propagar();
+
+      const alerta = p.texto('#cfg-fato-def-recusa');
+      expect(alerta.split('Algo que a tela não mostra.')).toHaveLength(2);
+    });
+
+    it('as citações recusadas saem no reenvio, antes da nova resposta', async () => {
+      await abrir(corRaca);
+      await enviar();
+      definir(corRaca).flush(...recusaComCausas([CITACAO]));
+      await p.propagar();
+
+      await enviar();
+
+      expect(p.existe('#cfg-fato-def-citacoes')).toBe(false);
+      definir(corRaca).flush(...sucesso());
+      await p.recarregarOFato(corRaca);
+    });
+
+    it('editar a definição tira a causa geral da recusa anterior', async () => {
+      await abrir(corRaca);
+      await enviar();
+      definir(corRaca).flush(...recusaComCausas([CAUSA_GERAL]));
+      await p.propagar();
+      expect(p.texto()).toContain('Não foi possível salvar');
+
+      p.digitar(campo('finalidadeTratamento'), 'Classificar a reserva de vagas.');
+      await p.propagar();
+
+      expect(p.texto()).not.toContain('Não foi possível salvar');
+    });
+
     it('a falha do servidor (5xx) avisa por toast e a 403 não', async () => {
       await abrir(corRaca);
       await enviar();
@@ -164,6 +215,20 @@ describe('FatosCandidatoPage — recusas e concorrência da definição do fato'
       definir(corRaca).flush(...recusa(403, { code: 'uniplus.auth.forbidden' }));
       await p.propagar();
       expect(p.erros).toHaveBeenCalledTimes(1);
+    });
+
+    it('a falha do servidor (5xx) com causa de campo não marca o eixo e mantém o texto genérico', async () => {
+      await abrir(corRaca);
+      await enviar();
+      const causa = { field: 'classificacaoProtecao', code: 'x', message: 'Causa do 503.' };
+      definir(corRaca).flush(
+        ...recusa(503, { code: 'uniplus.indisponivel', traceId: 't-503', errors: [causa] }),
+      );
+      await p.propagar();
+
+      expect(p.existe('#cfg-fato-def-classificacaoProtecao-erro')).toBe(false);
+      expect(p.texto()).not.toContain('Causa do 503.');
+      expect(p.texto()).toContain('Problema');
     });
 
     it('a recusa do servidor num controle não some quando outro campo muda', async () => {
@@ -227,6 +292,30 @@ describe('FatosCandidatoPage — recusas e concorrência da definição do fato'
 
       expect(p.texto()).toContain('Outra pessoa alterou');
       expect(document.activeElement?.id).toBe('cfg-fato-def-salvar');
+    });
+
+    it('a definição editada e recopiada do servidor mantém o aviso de que outra pessoa alterou', async () => {
+      await abrir(corRaca);
+      p.digitar(campo('finalidadeTratamento'), 'Classificar a reserva de vagas.');
+      await enviar();
+
+      definir(corRaca).flush(...recusa(409, { code: 'uniplus.concorrencia.conflito' }));
+      await p.recarregarOFato(corRaca, false);
+
+      expect(p.texto()).toContain('Outra pessoa alterou');
+    });
+
+    it('a perda para outra escrita com causas mostra as causas antes da orientação', async () => {
+      await abrir(corRaca);
+      await enviar();
+      const causa = { code: 'versao', message: 'A versão enviada é antiga.' };
+
+      definir(corRaca).flush(
+        ...recusa(409, { code: 'uniplus.concorrencia.conflito', traceId: 't', errors: [causa] }),
+      );
+      await p.recarregarOFato(corRaca, false);
+
+      expect(p.texto()).toContain('A versão enviada é antiga. Outra pessoa alterou');
     });
 
     it('o mesmo corpo noutro fato, depois de um 5xx, vai com outra chave de idempotência', async () => {

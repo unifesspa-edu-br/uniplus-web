@@ -4,6 +4,11 @@ import {
 } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it, beforeAll } from 'vitest';
 import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  duasCausasDoCampo,
+} from '../../shared/formulario/recusas.testing';
+
+import {
   APROVAR,
   SEM_CONTEUDO,
   URL_DA_FILA,
@@ -146,6 +151,34 @@ describe('ProtecaoDoCatalogoPage — decisão diante de manifestação técnica'
     expect(select.getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('na decisão, todas as causas de cada campo vão a ele e as demais ao alerta', async () => {
+    await abrirItem(pagina, laudo, comManifestacao(true));
+    clicar(botaoDoRodape(pagina.tela, 'Recomendar ajuste'), 'Recomendar ajuste');
+    await pagina.assentar();
+    const select = dialogo().querySelector('select') as HTMLSelectElement;
+    select.value = select.options[1]?.value ?? '';
+    select.dispatchEvent(new Event('change'));
+    digitar(campoDaJustificativa(pagina.tela), 'Recomendo outra.');
+    clicar(botaoPorTexto(dialogo(), 'Recomendar ajuste'));
+    await pagina.assentar();
+
+    const daRecomendada = { field: 'ClassificacaoRecomendada', code: 'b', message: 'Não cabe.' };
+    const errors = [...duasCausasDoCampo('Justificativa'), daRecomendada];
+    const lote = {
+      status: 422,
+      code: 'x',
+      title: 'x',
+      errors: [...errors, ...CAUSAS_SEM_LUGAR_NA_TELA],
+    };
+    decisoes()[0]?.flush(JSON.stringify(lote), problema(422, lote.code, 'x')[1]);
+    await pagina.assentar();
+
+    for (const { message } of [...errors, ...CAUSAS_SEM_LUGAR_NA_TELA]) {
+      expect(dialogo().textContent).toContain(message);
+    }
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('o conflito retentável na decisão se repete uma vez, com a mesma chave', async () => {
     await abrirItem(pagina, laudo, detalheDoLaudo);
     await aprovarPeloDialogo();
@@ -252,8 +285,9 @@ describe('ProtecaoDoCatalogoPage — decisão diante de manifestação técnica'
 
     const avisos = [...pagina.tela.querySelectorAll('ui-alert')]
       .map((a) => a.textContent ?? '')
-      .filter((texto) => texto.includes('A proteção do item mudou'));
+      .filter((texto) => texto.includes('A lista foi atualizada'));
     expect(avisos).toHaveLength(1);
+    for (const { message } of lote.errors) expect(avisos[0]).toContain(message);
     expect(avisos[0]).toContain('Também entrou manifestação técnica depois da leitura');
     expect(drawerDoItem(pagina.tela)?.hasAttribute('open')).toBe(false);
     pagina.controller.expectNone(URL_DO_DETALHE);

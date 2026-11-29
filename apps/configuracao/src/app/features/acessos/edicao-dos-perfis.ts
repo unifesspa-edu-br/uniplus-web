@@ -1,12 +1,23 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { type ProblemDetails, ProblemI18nService, separarCausas } from '@uniplus/shared-core/http';
+import {
+  type CausaDeCampo,
+  type ProblemDetails,
+  ProblemI18nService,
+  distribuirCausas,
+  textoDasCausas,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { CategoriaDaRemocao, PerfilDto } from '@uniplus/shared-data/autorizacao';
-import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../shared/formulario';
+import {
+  descartarRecusasDoServidor,
+  marcarCausasNoControle,
+  marcarRecusaDoServidor,
+} from '../../shared/formulario';
 import { mensagemDaRecusa } from './falha-de-servidor';
 import {
   CODIGO_NOME_DUPLICADO,
+  type CampoDoPerfil,
   controleDoCampoDoServidor,
   criarFormularioDePerfil,
   exigirCamposDaProposta,
@@ -251,41 +262,55 @@ export class EdicaoDosPerfis {
   }
 
   /**
-   * Marca o campo recusado: o que o servidor aponta em `errors` e o nome já existente (409). O erro
-   * de campo que o formulário não tem vai ao resumo, sem perder os que foram aos campos.
+   * Marca o campo recusado: cada causa que o servidor aponta em `errors`, todas as de um campo
+   * juntas, ou, sem `errors`, o nome já existente (409) pelo código. A causa sem campo, ou de campo
+   * que o formulário não tem, vai ao resumo, sem perder as que foram aos campos.
    */
   private aplicarErrosDeCampo(problema: ProblemDetails): boolean {
-    let aplicado = problema.code === CODIGO_NOME_DUPLICADO;
-    if (aplicado) this.marcar('nome', problema.code, this.texto(problema));
-    const { deCampo, gerais } = separarCausas(problema.errors);
-    const semCampo: string[] = gerais.map((causa) => causa.message);
-    for (const erro of deCampo) {
-      const marcado = this.aplicarErro(erro.field, erro.code, erro.message);
-      if (!marcado) semCampo.push(erro.message);
-      aplicado = marcado || aplicado;
+    const semCausas = (problema.errors?.length ?? 0) === 0;
+    const nomeDuplicado = semCausas && problema.code === CODIGO_NOME_DUPLICADO;
+    if (nomeDuplicado) {
+      marcarRecusaDoServidor(this.form.controls.nome, problema.code, this.texto(problema));
     }
-    if (semCampo.length > 0) this.erroDoForm.set(semCampo.join(' '));
-    return aplicado || semCampo.length > 0;
+    const { porCampo, gerais } = distribuirCausas(problema.errors, (campo) =>
+      this.campoNaTela(campo),
+    );
+    porCampo.forEach((causas, campo) => this.aplicarCausas(campo, causas, problema));
+    if (gerais.length > 0) this.erroDoForm.set(textoDasCausas(gerais));
+    return nomeDuplicado || porCampo.size > 0 || gerais.length > 0;
   }
 
-  private aplicarErro(campo: string, code: string, message: string): boolean {
-    if (campo.toLowerCase() === 'permissoes') {
-      this.erroDasPermissoes.set(message);
-      return true;
-    }
-    const nome = controleDoCampoDoServidor(campo);
-    if (nome === null) return false;
-    this.marcar(nome, code, message);
-    return true;
+  /** O campo da recusa, só se a tela o mostra agora; senão a causa vai ao resumo. */
+  private campoNaTela(campo: string): CampoDaRecusaDoPerfil | null {
+    const destino = campoDaRecusaDoPerfil(campo);
+    return destino !== null && this.mostraOCampo[destino]() ? destino : null;
   }
 
-  private marcar(
-    nome: keyof ReturnType<typeof criarFormularioDePerfil>['controls'],
-    code: string,
-    message: string,
+  /** A remoção só aparece quando a proposta retira permissão; o protocolo, fora do perfil novo sem documento. */
+  private readonly mostraOCampo: Readonly<Record<CampoDaRecusaDoPerfil, () => boolean>> = {
+    nome: () => true,
+    descricao: () => true,
+    permissoes: () => true,
+    protocolo: () => this.base() !== null || this.exigeDocumento(),
+    motivoDaRemocao: () => this.exigeRemocao(),
+    categoriaDaRemocao: () => this.exigeRemocao(),
+  };
+
+  /** A lista de permissões não é controle do formulário: mostra as recusas dela num só texto. */
+  private aplicarCausas(
+    campo: CampoDaRecusaDoPerfil,
+    causas: readonly CausaDeCampo[],
+    problema: ProblemDetails,
   ): void {
-    marcarRecusaDoServidor(this.form.controls[nome], code, message);
+    if (campo === 'permissoes') this.erroDasPermissoes.set(textoDasCausas(causas));
+    else marcarCausasNoControle(this.form.controls[campo], causas, problema);
   }
+}
+
+type CampoDaRecusaDoPerfil = CampoDoPerfil | 'permissoes';
+
+function campoDaRecusaDoPerfil(campo: string): CampoDaRecusaDoPerfil | null {
+  return campo.toLowerCase() === 'permissoes' ? 'permissoes' : controleDoCampoDoServidor(campo);
 }
 
 const INCONCLUSIVO: Readonly<Record<PlanoDeEnvio['tipo'], string>> = {

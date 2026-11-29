@@ -17,31 +17,46 @@ function problema(errors: ProblemDetails['errors']): ProblemDetails {
 }
 
 describe('CampoDoMotivo.recusar', () => {
-  it('marca o motivo recusado e devolve verdadeiro, com ou sem causa geral na resposta', () => {
+  it('marca no campo todas as recusas do motivo e devolve as demais causas, sem perder nenhuma', () => {
     const campo = new CampoDoMotivo();
+    const indexada = { field: 'itens[0].id', code: 'item', message: 'Item inválido.' };
+    const desconhecida = { field: 'Outro', code: 'outro', message: 'Outro inválido.' };
 
-    const semGeral = campo.recusar(
-      problema([{ field: 'Motivo', code: 'motivo_invalido', message: 'Motivo longo.' }]),
-    );
-    const comGeral = campo.recusar(
+    const demais = campo.recusar(
       problema([
-        { field: 'motivo', code: 'motivo_invalido', message: 'Motivo longo.' },
+        { field: 'Motivo', code: 'motivo_longo', message: 'Motivo longo.' },
+        indexada,
+        { field: 'motivo', code: 'motivo_vago', message: 'Motivo vago.' },
+        desconhecida,
         CAUSA_GERAL,
       ]),
     );
 
-    expect([semGeral, comGeral]).toEqual([true, true]);
-    expect(recusasDoControle(campo.controle)).toHaveLength(1);
-    expect(campo.pedidoDeFoco()).toBe(2);
+    expect(recusasDoControle(campo.controle).map((r) => r.mensagem)).toEqual([
+      'Motivo longo.',
+      'Motivo vago.',
+    ]);
+    expect(demais).toEqual([indexada, desconhecida, CAUSA_GERAL]);
+    expect(campo.pedidoDeFoco()).toBe(1);
   });
 
-  it('devolve falso, sem marcar o campo, quando a recusa é só de causa geral ou de outro campo', () => {
+  it('só com o motivo recusado, não sobra causa para a área geral', () => {
+    const campo = new CampoDoMotivo();
+
+    const demais = campo.recusar(
+      problema([{ field: 'motivo', code: 'motivo_invalido', message: 'Motivo longo.' }]),
+    );
+
+    expect(demais).toEqual([]);
+  });
+
+  it('devolve nulo, sem marcar o campo, quando a recusa é só de causa geral ou de outro campo', () => {
     const campo = new CampoDoMotivo();
 
     const soGeral = campo.recusar(problema([CAUSA_GERAL]));
     const outroCampo = campo.recusar(problema([{ field: 'Outro', code: 'x', message: 'Outro.' }]));
 
-    expect([soGeral, outroCampo]).toEqual([false, false]);
+    expect([soGeral, outroCampo]).toEqual([null, null]);
     expect(recusasDoControle(campo.controle)).toHaveLength(0);
     expect(campo.pedidoDeFoco()).toBe(0);
   });

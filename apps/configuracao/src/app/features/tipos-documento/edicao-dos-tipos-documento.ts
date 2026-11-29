@@ -2,14 +2,7 @@ import { LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO } from './tipo-documento-form';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, map } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
-} from '@uniplus/shared-core/http';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
   idempotencyKey,
@@ -41,9 +34,16 @@ import {
   aplicarRecusasDoProblema,
   validarParaEnvio,
   marcarConflitoNoCampo,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
-/** Vendor code do DomainError `TipoDocumento.CodigoJaExiste` (409, sem `errors[]`). */
+/** Vendor code do DomainError `TipoDocumento.CodigoJaExiste` (409). */
 const CODIGO_JA_EXISTE = 'uniplus.configuracao.tipo_documento.codigo_ja_existe';
 const CAMPO_POR_CONFLITO: ReadonlyMap<string, 'codigo'> = new Map([[CODIGO_JA_EXISTE, 'codigo']]);
 
@@ -91,7 +91,7 @@ export class EdicaoDosTiposDocumento {
   private readonly protecaoOriginal = signal<ProtecaoDoItem | null>(null);
   private readonly recusaDoSalvamento = signal('');
   private readonly resultado = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ValoresDoTipoDocumento>();
   private readonly chaveDoAceite = signal(idempotencyKey.create());
   readonly ligacaoDoCodigo = ligarCodigoDeCadastro(
     this.form.controls,
@@ -199,7 +199,7 @@ export class EdicaoDosTiposDocumento {
   }
 
   private requisicaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
-    const contexto = withIdempotencyKey(this.chave());
+    const contexto = this.envio.contexto(this.form.getRawValue());
     return id === null
       ? this.api.criar(comandoDeCriacao(this.form), contexto)
       : this.api.atualizar(id, comandoDeAtualizacao(id, this.form), contexto);
@@ -243,9 +243,9 @@ export class EdicaoDosTiposDocumento {
     this.tipoEmEdicaoId.set(id);
     this.protecaoOriginal.set(protecao);
     this.ligacaoDoCodigo.reiniciar();
-    this.form.reset(valores);
+    const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
     this.limparRecusasDoEnvio();
-    this.renovarChave();
+    if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
@@ -266,18 +266,17 @@ export class EdicaoDosTiposDocumento {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
       return;
     }
-    const criado = modo === 'criar';
-    this.resultado.set(criado ? 'Tipo de documento criado.' : 'Tipo de documento atualizado.');
-    this.notifications.success(
-      criado ? 'Tipo de documento criado' : 'Tipo de documento atualizado',
-    );
+    const desfecho = modo === 'criar' ? 'Tipo de documento criado' : 'Tipo de documento atualizado';
+    this.resultado.set(`${desfecho}.`);
+    this.notifications.success(desfecho);
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -323,14 +322,13 @@ export class EdicaoDosTiposDocumento {
   }
 
   /**
-   * Só o 409 de duplicidade pertence a um campo (o corpo não traz `errors[]`, então o código de
-   * wire é o vínculo). Os demais conflitos (processamento da chave, concorrência) e o 404 não
+   * Com causas abaixo de 500, elas decidem o lugar de cada mensagem. Sem causas, só o 409
+   * de duplicidade pertence a um campo, pelo código. Os demais conflitos (processamento da chave, concorrência) e o 404 não
    * dizem nada de um campo: a mensagem vai ao alerta.
    */
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     const mensagem = this.problemI18n.resolve(problem).title;
@@ -339,11 +337,7 @@ export class EdicaoDosTiposDocumento {
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 }

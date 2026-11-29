@@ -1,13 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { JanelaDeMigracaoApi } from '@uniplus/shared-data/autorizacao';
-import { ProblemDetails } from '@uniplus/shared-core/http';
+import { ProblemDetails, distribuirCausas } from '@uniplus/shared-core/http';
 import {
-  causaDoCampo,
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaCausaGeral,
+  textoDasDemaisCausas,
 } from '../../../shared/formulario';
+import { campoDoMotivo } from '../versoes/campo-do-motivo';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
 import { EnvioNaJanela } from './envio-na-janela';
@@ -67,15 +67,18 @@ export class EncerramentoDaJanela {
     }
   }
 
+  /** O motivo recusado vai ao campo, e as demais causas ao alerta; a recusa de outro assunto vai toda a ele. */
   private recusar(problema: ProblemDetails): void {
-    const doMotivo = causaDoCampo(problema, 'motivo');
-    if (doMotivo) {
-      marcarRecusaDoServidor(this.form.controls.motivo, doMotivo.code, doMotivo.message);
-      this.tentativas.update((n) => n + 1);
-      this.erro.set(textoDaCausaGeral(problema));
+    const { porCampo, gerais } = distribuirCausas(problema.errors, campoDoMotivo);
+    const doMotivo = porCampo.get('motivo');
+    if (doMotivo === undefined) {
+      this.falhar(this.envio.tratar(problema));
       return;
     }
-    this.falhar(this.envio.tratar(problema));
+    const motivo = this.form.controls.motivo;
+    for (const { code, message } of doMotivo) marcarRecusaDoServidor(motivo, code, message);
+    this.tentativas.update((n) => n + 1);
+    this.erro.set(textoDasDemaisCausas(problema, gerais));
   }
 
   private falhar(mensagem: string | null): void {

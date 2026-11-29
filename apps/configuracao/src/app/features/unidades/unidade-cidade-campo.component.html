@@ -10,17 +10,26 @@
         id="cfg-unidade-cidade-busca"
         class="input"
         readonly
+        [disabled]="desabilitado()"
         [attr.aria-invalid]="erroDoSalvamento() !== null || null"
         [attr.aria-describedby]="descricao()"
         [value]="cidade.nome + ' — ' + cidade.uf"
       />
-      <button type="button" class="btn btn--tertiary" (click)="trocar.emit()">Trocar cidade</button>
+      <button
+        type="button"
+        class="btn btn--tertiary"
+        [disabled]="desabilitado()"
+        (click)="trocar.emit()"
+      >
+        Trocar cidade
+      </button>
     </div>
   } @else {
     <ui-valor-de-municipio
       rotulo="Cidade"
       [values]="[]"
       [invalido]="erroDoSalvamento() !== null"
+      [disabled]="desabilitado()"
       [descritoPor]="descricao()"
       (valuesChange)="escolherCodigo($event)"
     />

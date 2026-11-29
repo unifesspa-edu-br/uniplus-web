@@ -65,12 +65,37 @@ describe('OfertasCursoPage — remoção, foco e leituras', () => {
       expect(document.activeElement).toBe(p.remover());
     });
 
+    it('falha 5xx com causa mostra o título no diálogo, não a causa', async () => {
+      const errors = [{ code: 'uniplus.oferta_em_uso', message: 'A oferta está em uso.' }];
+      const corpo = { code: ERRO_INTERNO, traceId: 't-1', errors };
+      (await p.confirmarRemocao()).flush(...problema(500, corpo));
+      await p.propagar();
+
+      expect(mensagemDoDialogo()).toBe('Falha');
+    });
+
+    it('recusa 409 sem causa mostra o título no diálogo', async () => {
+      (await p.confirmarRemocao()).flush(...problema(409, { code: 'uniplus.conflito' }));
+      await p.propagar();
+
+      expect(mensagemDoDialogo()).toBe('Falha');
+    });
+
     it('oferta já removida (404) mantém o diálogo, sem toast', async () => {
       (await p.confirmarRemocao()).flush(...problema(404, { code: NAO_ENCONTRADA }));
       await p.propagar();
 
       expect(mensagemDoDialogo()).toBe('Falha');
       expect(p.erros).not.toHaveBeenCalled();
+    });
+
+    it('a recusa com causas mostra as causas no diálogo, sem o título', async () => {
+      const errors = [{ code: 'uniplus.oferta_em_uso', message: 'A oferta está em uso.' }];
+      const corpo = { code: 'uniplus.validacao', traceId: 't-1', errors };
+      (await p.confirmarRemocao()).flush(...problema(422, corpo));
+      await p.propagar();
+
+      expect(mensagemDoDialogo()).toBe('A oferta está em uso.');
     });
 
     it('a recusa anterior some ao pedir a remoção de novo', async () => {
@@ -149,6 +174,16 @@ describe('OfertasCursoPage — remoção, foco e leituras', () => {
       expect(tentar.getAttribute('aria-busy')).toBe('true');
       await p.recarregarCom([oferta]);
       expect(document.activeElement).toBe(p.elemento(TITULO_DA_LISTA));
+    });
+
+    it('a leitura recusada com causas mostra as causas, sem o título', async () => {
+      p.store.recarregar();
+      await p.propagar();
+      const errors = [{ field: 'q', code: 'uniplus.q', message: 'A busca é longa demais.' }];
+      const corpo = { code: 'uniplus.validacao', traceId: 't-1', errors };
+      p.http.expectOne((r) => r.url === LISTA).flush(...problema(422, corpo));
+      await p.propagar();
+      expect(p.store.mensagemDeErro()).toBe('A busca é longa demais.');
     });
 
     it('4xx mostra o alerta sem toast', async () => {

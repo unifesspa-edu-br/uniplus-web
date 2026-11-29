@@ -1,3 +1,9 @@
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+  mensagensDoControle,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CORPO_DIVERGENTE,
@@ -211,7 +217,9 @@ describe('OfertasCursoPage — recusas ao salvar', () => {
 
   it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
     await p.abrirCadastro();
-    (await p.enviar()).flush(...problema(500, { code: ERRO_INTERNO }));
+    (await p.enviar()).flush(
+      ...problema(422, { code: CORPO_DIVERGENTE, title: 'Corpo divergente' }),
+    );
     await p.propagar();
     expect(p.elemento('ui-drawer').textContent).toContain('Não foi possível salvar');
 
@@ -330,18 +338,14 @@ describe('OfertasCursoPage — recusas ao salvar', () => {
     expect(p.erros).not.toHaveBeenCalled();
   });
 
-  it('erro de validação de campo que a tela desconhece vai ao alerta', async () => {
+  it('marca todas as recusas do campo e leva ao alerta as que a tela não tem onde marcar', async () => {
     await p.abrirCadastro();
-    (await p.enviar()).flush(
-      ...recusaDeCampos({
-        field: 'campoNovo',
-        code: 'campo_novo',
-        message: 'Campo novo recusado.',
-      }),
-    );
+    const errors = [...duasCausasDoCampo('codigoEmec'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    (await p.enviar()).flush(...problema(422, { code: `${CODIGO}validacao`, errors }));
     await p.propagar();
 
-    expect(alertaDoDrawer().textContent).toContain('Campo novo recusado.');
-    expect(p.fixture.nativeElement.querySelector('.field.is-error')).toBeNull();
+    expect(mensagensDoControle(p.edicao.form.controls.codigoEmec)).toEqual(MENSAGENS_DO_CAMPO);
+    const alerta = alertaDoDrawer().textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 });

@@ -1,36 +1,29 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormGroup } from '@angular/forms';
+import { AbstractControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  type CausaDeCampo,
-  ProblemDetails,
-  ProblemI18nService,
-  separarCausas,
-} from '@uniplus/shared-core/http';
-import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CalendarioDiasUteisApi } from '@uniplus/shared-data/configuracao';
-import {
-  controlNameFromBackendField,
-  descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-  textoDasCausasGerais,
-} from '../../shared/formulario';
+import { controlNameFromBackendField, descartarRecusasDoServidor } from '../../shared/formulario';
 import {
   CalendarioForm,
   comandoDeCriacaoDoCalendario,
   criarFormularioDeCalendario,
 } from './calendario-form';
 import {
-  aplicarErroNoDia,
+  controleDoDiaNoServidor,
   criarGrupoDeDiaNaoUtil,
   GrupoDoDia,
   indiceDoDiaNoServidor,
 } from './dia-nao-util-form';
-import { aplicarPoliticaDaFalha } from './falha-do-calendario';
+import { aplicarPoliticaDaFalha, marcarCausasDoCalendario, semCausas } from './falha-do-calendario';
+import {
+  EnvioPendente,
+  comAvisoDoEnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 export const SEM_DIA_NAO_UTIL = 'Ao menos um dia não útil é obrigatório';
 const ROTA_DA_LISTA = '/calendario-dias-uteis';
@@ -53,18 +46,31 @@ export class EdicaoDoCalendario {
   readonly salvando = this.escrita.asReadonly();
   readonly erro = signal<string | null>(null);
   private readonly recusa = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  /** A tela abre sempre um calendário novo: o envio sem desfecho fica preso a ela. */
+  private readonly envio = new EnvioPendente<
+    ReturnType<EdicaoDoCalendario['form']['getRawValue']>
+  >();
+  readonly aguardandoReenvio = this.envio.aguardandoReenvio;
 
   /** Dentro do formulário: o andamento e a recusa, que só fazem sentido enquanto ele está na tela. */
   readonly anuncio = computed(() => (this.salvando() ? 'Criando o calendário.' : this.recusa()));
 
+  constructor() {
+    this.envio.abrir('novo');
+    // A recusa vale para o que foi enviado: editar o formulário a tira da tela.
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.erro.set(null));
+  }
+
   adicionarDia(): void {
+    if (this.aguardandoReenvio()) return;
     this.form.controls.diasNaoUteis.push(criarGrupoDeDiaNaoUtil());
   }
 
   removerDia(grupo: GrupoDoDia): void {
     const indice = this.form.controls.diasNaoUteis.controls.indexOf(grupo);
-    if (indice < 0 || this.salvando()) {
+    if (indice < 0 || this.salvando() || this.aguardandoReenvio()) {
       return;
     }
     this.form.controls.diasNaoUteis.removeAt(indice);
@@ -82,7 +88,7 @@ export class EdicaoDoCalendario {
     }
     const comando = comandoDeCriacaoDoCalendario(this.form);
     if (comando === null) return;
-    this.gravar(this.api.criar(comando, withIdempotencyKey(this.chave())));
+    this.gravar(this.api.criar(comando, this.envio.contexto(this.form.getRawValue())));
   }
 
   private prepararValidacao(): void {
@@ -104,6 +110,8 @@ export class EdicaoDoCalendario {
   }
 
   private concluir(result: ApiResult<string | void>): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (result.ok) {
       this.notifications.success('Calendário criado');
       void this.router.navigateByUrl(ROTA_DA_LISTA);
@@ -114,35 +122,20 @@ export class EdicaoDoCalendario {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    const falha = aplicarPoliticaDaFalha(problem, this.chave, this.notifications);
-    const causas = separarCausas(problem.errors);
-    const apontou = falha.tipo === 'campos' && this.aplicarErrosDeValidacao(causas.deCampo);
-    const geral = textoDasCausasGerais(causas.gerais);
-    this.erro.set(geral ?? (apontou ? null : this.problemI18n.resolve(problem).title));
+    aplicarPoliticaDaFalha(problem, this.notifications);
+    const geral = marcarCausasDoCalendario(problem, (campo) => this.controleNoServidor(campo));
+    const texto = geral ?? (semCausas(problem) ? this.problemI18n.resolve(problem).title : null);
+    this.erro.set(comAvisoDoEnvioPendente(texto, this.envio));
   }
 
-  private aplicarErrosDeValidacao(errors: readonly CausaDeCampo[]): boolean {
-    let aplicouAlgum = false;
-    for (const erro of errors) {
-      aplicouAlgum = this.aplicarErro(erro) || aplicouAlgum;
-    }
-    return aplicouAlgum;
-  }
-
-  private aplicarErro(erro: CausaDeCampo): boolean {
-    const indice = indiceDoDiaNoServidor(erro.field);
+  /** O controle que o campo do servidor aponta; `null` para campo fora da tela ou dia que não existe. */
+  private controleNoServidor(campo: string): AbstractControl | null {
+    const indice = indiceDoDiaNoServidor(campo);
     if (indice === null) {
-      return this.aplicarNaVersao(erro);
+      const naVersao = controlNameFromBackendField(campo, CAMPO_DA_VERSAO) !== null;
+      return naVersao ? this.form.controls.versaoDoCalendario : null;
     }
     const grupo = this.form.controls.diasNaoUteis.controls.at(indice);
-    return grupo !== undefined && aplicarErroNoDia(grupo, erro);
-  }
-
-  private aplicarNaVersao(erro: CausaDeCampo): boolean {
-    if (controlNameFromBackendField(erro.field, CAMPO_DA_VERSAO) === null) {
-      return false;
-    }
-    marcarRecusaDoServidor(this.form.controls.versaoDoCalendario, erro.code, erro.message);
-    return true;
+    return grupo === undefined ? null : controleDoDiaNoServidor(grupo, campo);
   }
 }

@@ -4,17 +4,11 @@ import { Observable } from 'rxjs';
 import {
   ApiResult,
   type CausaDeCampo,
-  type CausasDoProblema,
   ProblemDetails,
   ProblemI18nService,
-  separarCausas,
-  STATUS_HTTP,
+  distribuirCausas,
+  textoDasCausas,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   BaseLegalDoFadaApi,
@@ -25,9 +19,20 @@ import { aguardarRecarga } from '../../shared/foco';
 import {
   descartarRecusasDoServidor,
   marcarRecusaDoServidor,
-  textoDaAreaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import { BaseLegalDoFadaStore } from './base-legal-do-fada.store';
+
+/** O que o envio da base legal leva: os campos do formulário e os municípios escolhidos. */
+interface DadosDaBaseLegal {
+  readonly valores: ValoresDaBaseLegal;
+  readonly municipios: readonly MunicipioDaBaseLegalDoFadaDto[];
+}
 import {
   CampoDoServidor,
   ValoresDaBaseLegal,
@@ -78,7 +83,9 @@ export class EdicaoDasBasesLegais {
   private readonly baseParaRemover = signal<BaseLegalDoFadaDto | null>(null);
   private readonly recusaDoSalvamento = signal('');
   private readonly resultado = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<DadosDaBaseLegal>();
+  /** Envio sem desfecho: até o reenvio, nenhum dado muda, os municípios inclusive. */
+  readonly aguardandoReenvio = this.envio.aguardandoReenvio;
 
   readonly tituloDoFormulario = computed(() =>
     this.modo() === 'criar' ? 'Nova base legal' : 'Editar base legal',
@@ -107,11 +114,21 @@ export class EdicaoDasBasesLegais {
   );
 
   abrirCadastro(): void {
-    this.abrirFormulario('criar', null, valoresEmBrancoDaBaseLegal(), []);
+    this.abrirFormulario('criar', null, { valores: valoresEmBrancoDaBaseLegal(), municipios: [] });
   }
 
   abrirEdicao(base: BaseLegalDoFadaDto): void {
-    this.abrirFormulario('editar', base.id, valoresDaBaseLegal(base), base.municipios);
+    const dados = { valores: valoresDaBaseLegal(base), municipios: base.municipios };
+    this.abrirFormulario('editar', base.id, dados);
+  }
+
+  /** Os municípios são parte dos dados enviados: com envio pendente, não mudam. */
+  escolherMunicipios(codigos: readonly string[]): void {
+    if (!this.envio.aguardandoReenvio()) this.municipios.escolher(codigos);
+  }
+
+  removerMunicipio(codigoIbge: string): void {
+    if (!this.envio.aguardandoReenvio()) this.municipios.remover(codigoIbge);
   }
 
   fechar(): void {
@@ -144,28 +161,22 @@ export class EdicaoDasBasesLegais {
     );
   }
 
-  private abrirFormulario(
-    modo: ModoFormulario,
-    id: string | null,
-    valores: ValoresDaBaseLegal,
-    municipios: readonly MunicipioDaBaseLegalDoFadaDto[],
-  ): void {
+  private abrirFormulario(modo: ModoFormulario, id: string | null, dados: DadosDaBaseLegal): void {
     if (this.gravando()) return;
     this.resultado.set('');
     this.modo.set(modo);
     this.baseEmEdicaoId.set(id);
-    this.carregarFormulario(valores, municipios);
+    const pendente = this.envio.abrir(id ?? 'novo');
+    this.carregarFormulario(pendente ?? dados);
     this.descartarMensagensDoSalvamento();
-    this.renovarChave();
+    if (pendente !== null) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
-  private carregarFormulario(
-    valores: ValoresDaBaseLegal,
-    municipios: readonly MunicipioDaBaseLegalDoFadaDto[],
-  ): void {
-    this.form.reset(valores);
-    this.municipios.carregar(municipios);
+  private carregarFormulario(dados: DadosDaBaseLegal): void {
+    this.form.reset(dados.valores);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    this.municipios.carregar(dados.municipios);
     this.tipos.preparar();
   }
 
@@ -178,15 +189,15 @@ export class EdicaoDasBasesLegais {
     descartarRecusasDoServidor(this.form);
     this.municipios.descartarRecusa();
     this.municipios.exigir();
-    if (this.form.valid && !this.municipios.vazia()) return true;
+    if (!this.form.invalid && !this.municipios.vazia()) return true;
     this.form.markAllAsTouched();
     return false;
   }
 
   private requisicaoDeSalvamento(): Observable<ApiResult<string | void>> | null {
     const id = this.baseEmEdicaoId();
-    const contexto = withIdempotencyKey(this.chave());
     const municipios = this.municipios.itens();
+    const contexto = this.envio.contexto({ valores: this.form.getRawValue(), municipios });
     if (id === null) {
       const criacao = comandoDeCriacao(this.form, municipios);
       return criacao === null ? null : this.api.criar(criacao, contexto);
@@ -209,6 +220,8 @@ export class EdicaoDasBasesLegais {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -218,7 +231,6 @@ export class EdicaoDasBasesLegais {
     this.resultado.set(criada ? 'Base legal criada.' : 'Base legal atualizada.');
     this.notifications.success(criada ? 'Base legal criada' : 'Base legal atualizada');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -244,42 +256,32 @@ export class EdicaoDasBasesLegais {
   }
 
   /**
-   * A política de rotação da chave é do contrato: a API guarda a resposta de qualquer status
-   * abaixo de 500 contra o hash do corpo, e `processing_conflict` é a exceção que pede retry do
-   * mesmo comando com a mesma chave. A base legal não tem 409 de duplicidade: o conflito de
-   * processamento e as demais recusas sem campo vão ao alerta.
+   * As causas abaixo de 500 vão aos campos; a falha do servidor mostra só o texto geral. A base
+   * legal não tem 409 de duplicidade: o conflito de processamento e as demais recusas sem campo
+   * vão ao alerta.
    */
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.aplicarErrosDeValidacao(separarCausas(problem.errors));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(causas: CausasDoProblema): void {
-    let aplicouAlgum = false;
-    for (const recusa of causas.deCampo) {
-      const campo = campoDoServidor(recusa.field);
-      if (campo === null) continue;
-      this.marcarCampo(campo, recusa);
-      aplicouAlgum = true;
-    }
-    this.erro.set(textoDaAreaGeral(aplicouAlgum, causas));
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    const { porCampo, gerais } = distribuirCausas(problem.errors, campoDoServidor);
+    porCampo.forEach((causas, campo) => this.marcarCampo(campo, causas));
+    this.erro.set(textoDasCausas(gerais));
   }
 
-  private marcarCampo(campo: CampoDoServidor, recusa: CausaDeCampo): void {
+  /** A lista dos municípios não é controle do formulário: mostra as recusas dela num só texto. */
+  private marcarCampo(campo: CampoDoServidor, causas: readonly CausaDeCampo[]): void {
     if (campo === 'municipios') {
-      this.municipios.recusar(recusa.message);
+      this.municipios.recusar(causas.map((causa) => causa.message).join(' '));
       return;
     }
     const controle = this.form.controls[campo];
-    marcarRecusaDoServidor(controle, recusa.code, recusa.message);
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+    for (const { code, message } of causas) marcarRecusaDoServidor(controle, code, message);
   }
 }

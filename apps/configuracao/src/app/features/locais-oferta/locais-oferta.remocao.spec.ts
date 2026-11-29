@@ -132,6 +132,21 @@ describe('Remoção de locais de oferta', () => {
       await conferirDialogoComARecusa('Erro interno');
     });
 
+    it('com causas, mostra o texto delas no diálogo, sem o título', async () => {
+      await pedirRemocao();
+      const corpo = { type: 'about:blank', title: 'Remoção recusada', status: 409, code: 'x' };
+      const errors = [{ code: 'em_uso', message: 'O local tem ofertas de curso ativas.' }];
+      pagina.controller
+        .expectOne(remocao)
+        .flush(JSON.stringify({ ...corpo, traceId: 'trace-1', errors }), {
+          status: 409,
+          statusText: 'Erro',
+          headers: { 'content-type': 'application/problem+json' },
+        });
+      await pagina.propagar();
+      await conferirDialogoComARecusa('O local tem ofertas de curso ativas.');
+    });
+
     it('a recusa não aparece ao abrir a confirmação de novo', async () => {
       const { edicao, propagar } = pagina;
       await recusarRemocao(409, 'uniplus.configuracao.conflito', 'Em uso');

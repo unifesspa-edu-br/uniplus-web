@@ -4,6 +4,11 @@ import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import type { ConcessaoDto } from '@uniplus/shared-data/autorizacao';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../../shared/formulario/recusas.testing';
 import { ConcessaoDetalhePage } from '../concessao-detalhe.page';
 import { TIPO_DE_ESCOPO, TIPO_DE_ORIGEM } from '../testes';
 import {
@@ -163,6 +168,22 @@ describe('Solicitar providência a partir da concessão', () => {
 
     expect(dialogo().textContent).toContain('Fundamento inválido.');
     expect(fundamento().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('marca no campo todas as recusas do fundamento e mostra no diálogo as demais causas', async () => {
+    await abrir([CONSULTAR, SOLICITAR]);
+    await preencher('Revisão do acesso', FUNDAMENTO);
+    confirmar();
+    await assentar();
+
+    const errors = [...duasCausasDoCampo('Fundamento'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    tela.http.expectOne(ROTA).flush(...problema(422, 'uniplus.validacao', { errors }));
+    await assentar();
+
+    const doCampo = fundamento().closest('.field')?.textContent;
+    for (const mensagem of MENSAGENS_DO_CAMPO) expect(doCampo).toContain(mensagem);
+    const alerta = dialogo().querySelector('ui-alert')?.textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 
   it('escolher o tipo depois do erro tira o erro e o aria-invalid', async () => {

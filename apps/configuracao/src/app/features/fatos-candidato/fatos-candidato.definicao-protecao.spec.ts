@@ -24,8 +24,30 @@ import {
   fonteCatalogo,
 } from './fatos-candidato.fixtures';
 import { OperadorCodigo, type FatoCandidatoDto } from '@uniplus/shared-data/configuracao';
-import { campo, derivadoBooleano, ConducaoDaDefinicao } from './fatos-candidato.definicao.testing';
+import {
+  campo,
+  derivadoBooleano,
+  recusa,
+  ConducaoDaDefinicao,
+} from './fatos-candidato.definicao.testing';
 import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
+
+const SISTEMA_COM_PROTECAO = comProtecao(
+  comDefinicao({ ...corRaca, semeadoPeloSistema: true }, { dominio: tipoTexto }),
+  {
+    classificacao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.INTERNO, 'Interno'),
+    hipoteseLegal: codigoComRotulo(
+      HipoteseLegalTratamentoCodigo.INTERESSE_LEGITIMO,
+      'Interesse legítimo',
+    ),
+  },
+);
+const CAUSA_DA_FASE = { field: 'pontoResolucao', code: 'fase', message: 'Fase não aceita.' };
+const RECUSA_DA_FASE = recusa(422, {
+  code: 'uniplus.validation_failed',
+  traceId: 't',
+  errors: [CAUSA_DA_FASE],
+});
 
 describe('FatosCandidatoPage — proteção de dados e tipo de dado na definição do fato', () => {
   beforeAll(compilarPaginaUmaVez);
@@ -58,6 +80,17 @@ describe('FatosCandidatoPage — proteção de dados e tipo de dado na definiç�
 
       expect(p.editor.definicao.controls.classificacaoProtecao.value).toBe('INTERNO');
       expect(p.editor.definicao.controls.hipoteseLegal.value).toBe('INTERESSE_LEGITIMO');
+    });
+
+    it('no fato de sistema, a recusa da fase, que não está na tela, vai ao alerta', async () => {
+      await abrir(SISTEMA_COM_PROTECAO);
+      await enviar();
+
+      definir(SISTEMA_COM_PROTECAO).flush(...RECUSA_DA_FASE);
+      await p.propagar();
+
+      expect(p.texto('#cfg-fato-def-recusa')).toContain(CAUSA_DA_FASE.message);
+      expect(p.texto('#cfg-fato-def-recusa')).not.toContain('pontoResolucao');
     });
 
     it('esvazia a hipótese que a pessoa tornou incompatível ao trocar a classificação', async () => {

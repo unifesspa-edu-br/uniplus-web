@@ -1,3 +1,11 @@
+import {
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -41,6 +49,9 @@ function conferirAcessibilidade(raiz: HTMLElement): Promise<axe.AxeResults> {
     rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
   });
 }
+
+const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('Nome', PEDIDO_EM_PROCESSAMENTO);
 
 describe('TiposEtapaPage — recusa do servidor junto ao campo', () => {
   let p: Pagina;
@@ -190,5 +201,26 @@ describe('TiposEtapaPage — recusa do servidor junto ao campo', () => {
 
     expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
     expect(resultado.passes.map((regra) => regra.id)).toContain('label');
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+    await p.abrirCadastro();
+    await recusar(problema(409, CONFLITO_COM_CAUSAS));
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(p.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
+  });
+
+  it('o 409 de processamento com causas mostra cada causa no seu lugar, sem o título, e mantém a chave', async () => {
+    await p.abrirCadastro();
+    const primeira = await p.enviar();
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    primeira.flush(...problema(409, PROCESSANDO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect((await p.enviar()).request.headers.get('Idempotency-Key')).toBe(chave);
   });
 });

@@ -1,7 +1,8 @@
-import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormControl, FormGroup } from '@angular/forms';
-import { ProblemDetails, separarCausas } from '@uniplus/shared-core/http';
+import { ProblemDetails, ProblemValidationError } from '@uniplus/shared-core/http';
+import { filter, merge } from 'rxjs';
 import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import {
   FatoCandidatoDto,
@@ -24,14 +25,11 @@ import {
   valoresDaDefinicao,
   valoresDoDescritivo,
 } from './fato-candidato-edicao-form';
-import type { GrupoDeCitacoes } from './citacoes-do-fato';
 import { corpoDaDefinicao } from './fato-candidato.regras';
 import { obrigatorioNaoEmBranco } from '../../shared/formulario';
 import type { AcaoComChave } from './chaves-do-fato';
 import { EscritorDeFato, type Escrita } from './escritor-do-fato';
 import {
-  ID_DAS_CITACOES,
-  ID_DA_RECUSA_DA_DEFINICAO,
   ID_DO_FORMULARIO_DA_DEFINICAO,
   ID_DO_NOVO_VALOR,
   ID_DO_SALVAR_DA_DEFINICAO,
@@ -39,7 +37,11 @@ import {
   idDoValor,
 } from './ids-do-fato';
 import { trocarDeLugar, type TrocaDeLugar } from './ordem-dos-valores';
-import { aplicarErrosNoFormulario, distribuirRecusaDaDefinicao } from './recusas-do-fato';
+import {
+  RecusaDaDefinicaoEmEdicao,
+  camposDaDefinicaoNaTela,
+} from './recusa-da-definicao-em-edicao';
+import { aplicarErrosNoFormulario } from './recusas-do-fato';
 import { RegrasEmEdicao } from './regras-em-edicao';
 
 /** As seções que se copiam do servidor só quando o fato carregado é outro ou a própria seção salvou. */
@@ -74,10 +76,12 @@ export class EdicaoDoFato extends EscritorDeFato {
     inject(VOCABULARIO_DE_TIPOS_DO_DADO).itens,
   );
 
-  /** A recusa da definição que não cabe num campo da tela: fica junto do botão que salva. */
-  readonly recusaDaDefinicao = signal<string | null>(null);
-  /** O que cita o fato e deixaria de valer com a definição enviada. */
-  readonly citacoes = signal<readonly GrupoDeCitacoes[]>([]);
+  /** As citações e o alerta da definição recusada, junto do botão que salva. */
+  readonly recusaDaDefinicao = new RecusaDaDefinicaoEmEdicao(
+    this.definicao,
+    camposDaDefinicaoNaTela(this.leitura.definicaoEditavel, this.dependencias.eixos),
+    this.injector,
+  );
 
   private fatoCopiado: string | null = null;
   private aRecopiar: SecoesARecopiar = { ...NADA_A_RECOPIAR };
@@ -85,7 +89,7 @@ export class EdicaoDoFato extends EscritorDeFato {
   constructor() {
     super();
     this.copiarQuandoOFatoChega();
-    this.desfazerCitacoesAoMexerNaDefinicao();
+    this.descartarRecusasAoEditar();
   }
 
   private copiarQuandoOFatoChega(): void {
@@ -99,12 +103,15 @@ export class EdicaoDoFato extends EscritorDeFato {
     });
   }
 
-  /** Mexer na definição desfaz a lista de citações: ela descreve o corpo que foi recusado. */
-  private desfazerCitacoesAoMexerNaDefinicao(): void {
-    this.definicao.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.citacoes.set([]);
-      this.recusaDaDefinicao.set(null);
-    });
+  /** Só a edição da pessoa tira a recusa: a cópia do servidor manteria o aviso de concorrência. */
+  private descartarRecusasAoEditar(): void {
+    const daPessoa = (form: FormGroup) => form.valueChanges.pipe(filter(() => form.dirty));
+    const definicao = daPessoa(this.definicao).pipe(takeUntilDestroyed());
+    definicao.subscribe(() => this.recusaDaDefinicao.descartar());
+    const formularios = [this.descritivo, this.novoValor, this.correcao].map(daPessoa);
+    merge(definicao, ...formularios, this.regras.editada)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.erro.set(null));
   }
 
   abrir(id: string): void {
@@ -149,7 +156,7 @@ export class EdicaoDoFato extends EscritorDeFato {
     if (!this.leitura.protecaoEditavel()) return;
     const exigirFinalidade = (): void => exigirTextoNaFinalidade(this.definicao);
     if (!this.conferido(this.definicao, ID_DO_FORMULARIO_DA_DEFINICAO, exigirFinalidade)) return;
-    this.recusaDaDefinicao.set(null);
+    this.recusaDaDefinicao.descartar();
     const corpo = corpoDaDefinicao(this.leitura.tipo(), this.definicao.getRawValue());
     this.executar(this.escritaDaDefinicao(corpo));
   }
@@ -164,7 +171,7 @@ export class EdicaoDoFato extends EscritorDeFato {
       ),
       sucesso: 'Definição salva',
       aoSalvar: () => this.aoSalvarDefinicao(corpo),
-      aoRecusar: (problem) => this.recusarDefinicao(problem),
+      aoRecusar: (problem) => this.recusaDaDefinicao.aplicar(problem),
       aoPerderParaOutra: () => this.recopiarDefinicao(),
     };
   }
@@ -332,25 +339,15 @@ export class EdicaoDoFato extends EscritorDeFato {
     };
   }
 
-  /** A recusa da definição: no campo, na lista do que deixaria de valer ou no alerta junto do botão. */
-  private recusarDefinicao(problem: ProblemDetails): boolean {
-    const recusa = distribuirRecusaDaDefinicao(problem, this.definicao, this.dependencias.eixos());
-    this.citacoes.set(recusa.citacoes);
-    this.recusaDaDefinicao.set(recusa.semControle);
-    if (recusa.citacoes.length > 0) this.focarQuandoRenderizar(ID_DAS_CITACOES);
-    else if (recusa.semControle !== null) this.focarQuandoRenderizar(ID_DA_RECUSA_DA_DEFINICAO);
-    else if (recusa.noCampo) this.focarPrimeiroInvalidoEm(ID_DO_FORMULARIO_DA_DEFINICAO);
-    return recusa.noCampo || recusa.citacoes.length > 0 || recusa.semControle !== null;
-  }
-
   private recusarEmCampo(
     formulario: FormGroup,
     problem: ProblemDetails,
     idDoFormulario: string,
-  ): boolean {
-    const coube = aplicarErrosNoFormulario(formulario, separarCausas(problem.errors).deCampo);
-    if (coube) this.focarPrimeiroInvalidoEm(idDoFormulario);
-    return coube;
+  ): readonly ProblemValidationError[] {
+    const causas = problem.errors ?? [];
+    const sobra = aplicarErrosNoFormulario(formulario, causas, problem);
+    if (sobra.length < causas.length) this.focarPrimeiroInvalidoEm(idDoFormulario);
+    return sobra;
   }
 
   /** Descrição só com espaços não é descrição: no fato declarado vale como vazia. */
@@ -389,7 +386,7 @@ export class EdicaoDoFato extends EscritorDeFato {
 
   private copiarDefinicao(fato: FatoCandidatoDto): void {
     this.definicao.reset(valoresDaDefinicao(fato));
-    this.citacoes.set([]);
+    this.recusaDaDefinicao.descartar();
   }
 
   private idDoFato(): string {

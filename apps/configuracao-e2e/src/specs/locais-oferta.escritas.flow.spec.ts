@@ -162,7 +162,7 @@ test.describe('Local de oferta — escritas', () => {
     await expect(drawer.getByText('Código e-MEC fora do padrão.')).toBeVisible();
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(
@@ -178,7 +178,7 @@ test.describe('Local de oferta — escritas', () => {
     await expect(drawer.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(drawer.getByText('Erro interno')).toBeVisible();
-    await expect(codigo).toBeEnabled();
+    await expect(codigo).toBeDisabled();
     await expect(drawer.getByRole('button', { name: 'Salvar local' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });

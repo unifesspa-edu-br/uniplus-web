@@ -82,7 +82,7 @@ test.describe('Termo de consentimento — rascunho e ações', () => {
     await expect(page.getByText('Texto fora do tamanho permitido.')).toBeVisible();
   });
 
-  test('Enter num campo leva o foco ao botão e, na falha 500, o envio segue disponível', async ({
+  test('Enter num campo leva o foco ao botão e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await abrirTermo(page, {
@@ -95,8 +95,9 @@ test.describe('Termo de consentimento — rascunho e ações', () => {
     await expect(page.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(page.getByText('Erro interno').first()).toBeVisible();
-    await expect(base).toBeEnabled();
+    await expect(base).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Salvar rascunho' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Salvar rascunho' })).toBeEnabled();
     expect(envios).toEqual(['PUT :id/rascunho']);
   });
 
@@ -270,7 +271,7 @@ test.describe('Termo de consentimento — criação', () => {
     await expect(page.getByText('Nome fora do tamanho permitido.')).toBeVisible();
   });
 
-  test('Enter no nome leva o foco ao botão e, na falha 500, o envio segue disponível', async ({
+  test('Enter no nome leva o foco ao botão e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockTermosConsentimento(page, {
@@ -284,8 +285,9 @@ test.describe('Termo de consentimento — criação', () => {
     await expect(page.getByRole('button', { name: 'Criando...' })).toBeFocused();
     liberar();
     await expect(page.getByText('Erro interno').first()).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Criar termo' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Criar termo' })).toBeEnabled();
     expect(envios).toEqual(['POST']);
   });
 

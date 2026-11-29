@@ -18,8 +18,8 @@ import {
   type ApiFailure,
   type ProblemDetails,
   ProblemI18nService,
+  distribuirCausas,
   proximaChave,
-  separarCausas,
 } from '@uniplus/shared-core/http';
 import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -29,17 +29,17 @@ import {
   type DesfechoDoAnexo,
   type FaseDoEnvio,
 } from './anexo-do-pedido.service';
-import { mensagemDaRecusa } from './falha-de-servidor';
+import { mensagemDaRecusa, mensagemDasDemaisCausas } from './falha-de-servidor';
 import { FALHA_INESPERADA } from './mensagens-de-acesso';
 import { nomesDeEscopo } from './nomes-de-escopo';
 import { campoDoControle } from './pedir-acesso-campo';
 import { PedirAcessoStore } from './pedir-acesso.store';
 import { PRAZO_NO_PASSADO, fimDoDia, hojeNoFuso, prazoNoPassado } from './prazo-de-vigencia';
-import { marcarRecusaDoServidor, mensagemDasRecusasDoServidor } from '../../shared/formulario';
+import { marcarCausasNoControle } from '../../shared/formulario';
 import { TermoNaCriacao } from './termo/termo-na-criacao';
-import { temCausaGeral } from '../../shared/formulario';
 
 type ParaQuem = 'mim' | 'outra';
+type NomeDoControle = keyof EdicaoDoPedidoDeAcesso['form']['controls'];
 
 const DOCUMENTO_OBRIGATORIO =
   'O documento de designação é obrigatório para este perfil. Anexe o PDF.';
@@ -184,11 +184,6 @@ export class EdicaoDoPedidoDeAcesso {
     this.chaveDaCriacao = idempotencyKey.create();
   }
 
-  invalido(nome: keyof typeof this.form.controls): boolean {
-    const controle = this.form.controls[nome];
-    return controle.invalid && (controle.touched || controle.dirty);
-  }
-
   async enviar(): Promise<void> {
     if (this.enviando()) return;
     this.erro.set(null);
@@ -274,18 +269,14 @@ export class EdicaoDoPedidoDeAcesso {
       void this.termo.trocarPelaVigente(this.aceiteNoEnvio());
     this.corpoPendente = mesmaChave ? corpo : null;
     this.aguardandoConfirmacao.set(inconclusiva);
-    const marcou = !inconclusiva && this.aplicarErrosDeCampo(resultado.problem);
-    if (!marcou || temCausaGeral(resultado.problem)) {
-      this.mostrarErro(resultado.problem, inconclusiva);
-    }
+    if (inconclusiva) this.mostrarErroInconclusivo(resultado.problem);
+    else this.recusarNosCampos(resultado.problem);
   }
 
-  private mostrarErro(problema: ProblemDetails, inconclusiva: boolean): void {
+  private mostrarErroInconclusivo(problema: ProblemDetails): void {
     const motivo = mensagemDaRecusa(this.problemas, this.notificacoes, problema);
     this.erro.set(
-      inconclusiva
-        ? `${motivo} Não foi possível saber se o pedido foi registrado. Confira a lista de pedidos; se ele não aparecer, envie de novo: o pedido é o mesmo e não se repete.`
-        : motivo,
+      `${motivo} Não foi possível saber se o pedido foi registrado. Confira a lista de pedidos; se ele não aparecer, envie de novo: o pedido é o mesmo e não se repete.`,
     );
   }
 
@@ -301,24 +292,35 @@ export class EdicaoDoPedidoDeAcesso {
     return this.chaveDaCriacao === anterior;
   }
 
-  private aplicarErrosDeCampo(problema: ProblemDetails): boolean {
-    let aplicado = false;
-    for (const erro of separarCausas(problema.errors).deCampo) {
-      const nome = (Object.keys(this.form.controls) as (keyof typeof this.form.controls)[]).find(
-        (campo) => campo.toLowerCase() === campoDoControle(erro.field).toLowerCase(),
-      );
-      if (!nome) continue;
-      const controle = this.form.controls[nome];
-      marcarRecusaDoServidor(controle, erro.code, erro.message);
-      aplicado = true;
-    }
-    if (aplicado) this.focarPrimeiroInvalido();
-    return aplicado;
+  /** Cada causa vai ao campo dela; as demais ficam no alerta do formulário. */
+  private recusarNosCampos(problema: ProblemDetails): void {
+    const { porCampo, gerais } = distribuirCausas(problema.errors, (campo) =>
+      this.nomeDoControle(campo),
+    );
+    porCampo.forEach((causas, nome) =>
+      marcarCausasNoControle(this.form.controls[nome], causas, problema),
+    );
+    if (porCampo.size > 0) this.focarPrimeiroInvalido();
+    this.erro.set(mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, gerais));
   }
 
-  mensagemDoCampo(nome: keyof typeof this.form.controls, padrao: string): string {
-    return mensagemDasRecusasDoServidor(this.form.controls[nome]) ?? padrao;
+  /** O controle do campo, só se a tela o mostra agora com o erro; senão a causa vai ao alerta. */
+  private nomeDoControle(campo: string): NomeDoControle | null {
+    const procurado = campoDoControle(campo).toLowerCase();
+    const nomes = Object.keys(this.form.controls) as NomeDoControle[];
+    const nome = nomes.find((candidato) => candidato.toLowerCase() === procurado);
+    return nome !== undefined && this.mostraOErro[nome]() ? nome : null;
   }
+
+  /** Se o controle está na tela e mostra erro: o grupo "para quem" não mostra erro. */
+  private readonly mostraOErro: Readonly<Record<NomeDoControle, () => boolean>> = {
+    paraQuem: () => false,
+    beneficiarioEmail: () => this.paraQuem() === 'outra',
+    perfilId: () => true,
+    unidadeId: () => this.exigeUnidade(),
+    justificativa: () => true,
+    validaAteSugerida: () => !this.exigeDocumento(),
+  };
 
   /** Leva o foco ao primeiro campo com erro depois que a tela o marca, para o leitor de tela anunciá-lo. */
   private focarPrimeiroInvalido(): void {

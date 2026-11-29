@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  ESCRITA,
   FUNDAMENTOS,
   FUNDAMENTOS_DA_API,
   Pagina,
+  isencao,
   montarPagina,
+  problema,
 } from './motivos-de-decisao.testing';
 
 const TITULO_DA_FALHA = 'Não foi possível salvar';
@@ -13,18 +16,27 @@ describe('MotivoDeDecisaoFormulario — avisos no corpo do painel', () => {
   let p: Pagina;
   afterEach(() => p.http.verify());
 
-  async function abrirCadastro(): Promise<void> {
-    p = await montarPagina([]);
-    p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
+  async function abrirEdicao(): Promise<void> {
+    p = await montarPagina([isencao]);
+    p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
   }
 
+  /** O envio sem desfecho é o que deixa o formulário aguardando o reenvio. */
+  async function enviarSemDesfecho(): Promise<void> {
+    p.edicao.salvar();
+    p.http
+      .expectOne(`${ESCRITA}/${isencao.id}`)
+      .flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
+    await p.propagar();
+  }
+
   async function mostrar(falha: boolean, reenvio: boolean): Promise<void> {
-    await abrirCadastro();
+    await abrirEdicao();
+    if (reenvio) await enviarSemDesfecho();
     p.edicao.erro.set(falha ? 'Falha fictícia ao gravar.' : null);
-    p.edicao.aguardandoReenvio.set(reenvio);
     await p.propagar();
   }
 

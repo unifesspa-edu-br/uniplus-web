@@ -3,7 +3,12 @@ import { Subject, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import type { ItemDaFilaDeVersoesDto } from '@uniplus/shared-data/autorizacao';
-import { ok, recusa } from '../testes';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../../shared/formulario/recusas.testing';
+import { ok, recusa, recusaComCausas } from '../testes';
 import { versaoPendente } from './perfis.testing';
 import {
   ITEM,
@@ -242,6 +247,19 @@ describe('FilaDeVersoesPage', () => {
 
       expect(dialogo.textContent).toContain('A etapa já tem decisão para esta versão');
       expect(dialogo.open).toBe(true);
+    });
+
+    it('marca no campo todas as recusas do motivo e mostra no diálogo as demais causas', async () => {
+      const aberta = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
+      const causas = [...duasCausasDoCampo('Motivo'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+      versoes.recusar.mockReturnValue(of(recusaComCausas(causas)));
+
+      const dialogo = await recusarComMotivo(aberta);
+
+      const doCampo = dialogo.querySelector('.field__error')?.textContent;
+      for (const mensagem of MENSAGENS_DO_CAMPO) expect(doCampo).toContain(mensagem);
+      const alerta = dialogo.querySelector('ui-alert')?.textContent;
+      for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
     });
   });
 

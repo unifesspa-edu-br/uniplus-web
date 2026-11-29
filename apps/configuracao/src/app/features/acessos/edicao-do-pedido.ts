@@ -5,14 +5,16 @@ import { firstValueFrom } from 'rxjs';
 import {
   ChaveDeSubstituicao,
   comChave,
+  distribuirCausas,
   isApiOk,
+  type CausaDeCampo,
   type ProblemDetails,
   ProblemI18nService,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi, type PedidoDeConcessaoDto } from '@uniplus/shared-data/autorizacao';
 import { AnexoDoPedidoService, type DesfechoDoAnexo } from './anexo-do-pedido.service';
-import { mensagemDaRecusa } from './falha-de-servidor';
+import { mensagemDaRecusa, mensagemDasDemaisCausas } from './falha-de-servidor';
 import { FALHA_INESPERADA } from './mensagens-de-acesso';
 import { PedidoDetalheStore } from './pedido-detalhe.store';
 import { TermoDoPedido } from './termo/termo-do-pedido';
@@ -20,7 +22,7 @@ import { type Acao } from './confirmacoes-do-pedido';
 import { LIMITE_DO_MOTIVO } from './motivo-dialog.component';
 import { fimDoDia, prazoNoPassado } from './prazo-de-vigencia';
 import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../shared/formulario';
-import { causaDoCampo, temCausaGeral } from '../../shared/formulario';
+import { campoDoMotivo } from './versoes/campo-do-motivo';
 
 type EnvioDaDecisao = ReturnType<typeof comChave<PedidoDeConcessaoDto>>;
 
@@ -219,8 +221,15 @@ export class EdicaoDoPedido {
     problema: ProblemDetails,
     destino: WritableSignal<string | null>,
   ): void {
-    const marcou = destino === this.erroDaRecusa && this.aplicarErroDoMotivo(problema);
-    if (!marcou || temCausaGeral(problema)) destino.set(this.texto(problema));
+    const noDialogoDeRecusa = destino === this.erroDaRecusa;
+    const causas = distribuirCausas(problema.errors, (campo) =>
+      noDialogoDeRecusa ? campoDoMotivo(campo) : null,
+    );
+    const doMotivo = causas.porCampo.get('motivo');
+    if (doMotivo !== undefined) this.marcarErrosDoMotivo(doMotivo);
+    destino.set(
+      mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, causas.gerais),
+    );
     this.store.recarregar();
   }
 
@@ -228,13 +237,10 @@ export class EdicaoDoPedido {
     return this.enviando() || this.store.carregando() || this.store.erro() !== null;
   }
 
-  private aplicarErroDoMotivo(problema: ProblemDetails): boolean {
-    const erro = causaDoCampo(problema, 'motivo');
-    if (!erro) return false;
-    marcarRecusaDoServidor(this.motivo, erro.code, erro.message);
+  private marcarErrosDoMotivo(causas: readonly CausaDeCampo[]): void {
+    for (const { code, message } of causas) marcarRecusaDoServidor(this.motivo, code, message);
     this.tentouRecusar.set(true);
     this.focarErroDoMotivo();
-    return true;
   }
 
   private texto(problema: ProblemDetails): string {

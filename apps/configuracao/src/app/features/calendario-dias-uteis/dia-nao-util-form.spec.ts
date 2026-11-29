@@ -2,8 +2,8 @@ import { AbrangenciaCodigo } from '@uniplus/shared-data/configuracao';
 import { describe, expect, it } from 'vitest';
 import {
   aplicarAbrangencia,
-  aplicarErroNoDia,
   comandoDoDiaNaoUtil,
+  controleDoDiaNoServidor,
   criarGrupoDeDiaNaoUtil,
   errosDoDia,
   gravarMunicipioEscolhido,
@@ -11,7 +11,6 @@ import {
   municipioSelecionadoDe,
   type GrupoDoDia,
 } from './dia-nao-util-form';
-import { recusasDoControle } from '../../shared/formulario';
 
 const MARABA = { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' };
 
@@ -134,35 +133,44 @@ describe('dia não útil — formulário', () => {
   });
 });
 
-describe('dia não útil — recusas do servidor', () => {
-  const recusa = (field: string) => ({
-    field,
-    code: 'uniplus.configuracao.calendario_dias_uteis.descricao_obrigatoria',
-    message: 'Recusado.',
-  });
-
-  it('aponta o campo que o servidor recusou, qualquer que seja a posição do dia no comando', () => {
+describe('dia não útil — campo apontado pelo servidor', () => {
+  it('acha o controle do campo, qualquer que seja a posição do dia no comando', () => {
     const grupo = criarGrupoDeDiaNaoUtil();
 
-    expect(aplicarErroNoDia(grupo, recusa('DiasNaoUteis[2].Descricao'))).toBe(true);
-
-    expect(recusasDoControle(grupo.controls.descricao)).toMatchObject([{ mensagem: 'Recusado.' }]);
-    expect(grupo.controls.descricao.touched).toBe(true);
+    expect(controleDoDiaNoServidor(grupo, 'DiasNaoUteis[2].Descricao')).toBe(
+      grupo.controls.descricao,
+    );
   });
 
   it.each(['municipioIbge', 'municipioNome', 'municipioUf'])(
-    'a recusa de %s cai no campo Município, o único que a pessoa corrige',
+    'na abrangência municipal, o campo %s aponta o campo Município, o único que a pessoa corrige',
     (campo) => {
-      const grupo = criarGrupoDeDiaNaoUtil();
+      const grupo = diaMunicipalEscolhido();
 
-      expect(aplicarErroNoDia(grupo, recusa(`diasNaoUteis[0].${campo}`))).toBe(true);
-
-      expect(grupo.controls.codigoMunicipio.errors?.['backend']).toBeDefined();
+      expect(controleDoDiaNoServidor(grupo, `diasNaoUteis[0].${campo}`)).toBe(
+        grupo.controls.codigoMunicipio,
+      );
     },
   );
 
+  it('na abrangência nacional, UF e município não estão na tela e não recebem a causa', () => {
+    const grupo = criarGrupoDeDiaNaoUtil();
+    grupo.controls.abrangencia.setValue(AbrangenciaCodigo.NACIONAL);
+    aplicarAbrangencia(grupo);
+
+    expect(controleDoDiaNoServidor(grupo, 'diasNaoUteis[0].uf')).toBeNull();
+    expect(controleDoDiaNoServidor(grupo, 'diasNaoUteis[0].municipioIbge')).toBeNull();
+  });
+
+  it('na abrangência estadual, a UF recebe a causa e o município, escondido, não', () => {
+    const grupo = criarGrupoDeDiaNaoUtil();
+
+    expect(controleDoDiaNoServidor(grupo, 'uf')).toBe(grupo.controls.uf);
+    expect(controleDoDiaNoServidor(grupo, 'municipioIbge')).toBeNull();
+  });
+
   it('não aponta nada quando o campo não existe na tela', () => {
-    expect(aplicarErroNoDia(criarGrupoDeDiaNaoUtil(), recusa('diasNaoUteis'))).toBe(false);
+    expect(controleDoDiaNoServidor(criarGrupoDeDiaNaoUtil(), 'diasNaoUteis')).toBeNull();
   });
 
   it('lê a posição do dia no nome do campo', () => {

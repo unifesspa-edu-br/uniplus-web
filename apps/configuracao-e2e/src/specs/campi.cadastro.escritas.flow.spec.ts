@@ -64,7 +64,7 @@ test.describe('Campus — escritas', () => {
     await formulario.getByRole('button', { name: 'Criar campus' }).click();
     liberar();
     const mensagem = formulario.locator('ui-endereco-geo .field__error');
-    await expect(mensagem).toHaveText('A cidade não corresponde ao CEP informado.');
+    await expect(mensagem).toHaveText('Cidade: A cidade não corresponde ao CEP informado.');
     await expect(mensagem).toBeFocused();
     await expect(formulario.locator('ui-endereco-geo fieldset')).toHaveAttribute(
       'aria-describedby',

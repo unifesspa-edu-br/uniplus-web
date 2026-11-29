@@ -7,6 +7,7 @@
     [values]="codigos()"
     [rotulosGravados]="rotulos()"
     [invalido]="dados().erro !== null"
+    [disabled]="desabilitado()"
     [descritoPor]="dados().erro ? 'cfg-blbr-municipios-erro' : null"
     (valuesChange)="escolher.emit($event)"
   />
@@ -20,6 +21,7 @@
             type="button"
             class="btn btn--tertiary btn--sm btn--rect"
             [attr.aria-label]="'Remover ' + municipio.nome"
+            [disabled]="desabilitado()"
             (click)="aoRemover(municipio.codigoIbge, $event)"
           >
             Remover

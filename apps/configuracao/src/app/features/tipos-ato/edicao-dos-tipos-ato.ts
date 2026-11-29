@@ -1,18 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  ProblemDetails,
-  ProblemI18nService,
-  recusasDoProblema,
-  type RecusasDoProblema,
-} from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TipoAtoPublicadoDto, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import { formatIsoDateBr } from '@uniplus/shared-data/utils';
@@ -27,7 +16,17 @@ import {
   valoresEmBrancoDoAto,
 } from './tipo-ato-form';
 import { TiposAtoStore } from './tipos-ato.store';
-import { aplicarRecusasDoProblema, validarParaEnvio } from '../../shared/formulario';
+import {
+  aplicarRecusasDoProblema,
+  validarParaEnvio,
+  temCausasDeRecusa,
+} from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 
 /** Vendor code do DomainError `TipoAtoPublicado.VigenciaSobreposta` (409 quando é a única recusa, com `errors[]` no campo `vigenciaInicio`; somada a outras, vem em 422). */
 const VIGENCIA_SOBREPOSTA = 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta';
@@ -75,7 +74,7 @@ export class EdicaoDosTiposAto {
   private readonly atoParaRemover = signal<TipoAtoPublicadoDto | null>(null);
   private readonly recusaDoSalvamento = signal('');
   private readonly resultado = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ValoresDoAto>();
 
   readonly tituloDoFormulario = computed(() =>
     this.modo() === 'criar' ? 'Novo tipo de ato' : 'Editar tipo de ato',
@@ -138,7 +137,7 @@ export class EdicaoDosTiposAto {
   /** A ADR-0027 dispensa a chave no PUT, cuja rota não declara o header. */
   private requisicaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
     return id === null
-      ? this.api.criar(comandoDeCriacao(this.form), withIdempotencyKey(this.chave()))
+      ? this.api.criar(comandoDeCriacao(this.form), this.envio.contexto(this.form.getRawValue()))
       : this.api.atualizar(id, comandoDeAtualizacao(id, this.form));
   }
 
@@ -161,9 +160,9 @@ export class EdicaoDosTiposAto {
     this.resultado.set('');
     this.modo.set(modo);
     this.atoEmEdicaoId.set(id);
-    this.form.reset(valores);
+    const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
     this.limparRecusasDoEnvio();
-    this.renovarChave();
+    if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
@@ -181,6 +180,8 @@ export class EdicaoDosTiposAto {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -190,7 +191,6 @@ export class EdicaoDosTiposAto {
     this.resultado.set(criado ? 'Tipo de ato cadastrado.' : 'Tipo de ato atualizado.');
     this.notifications.success(criado ? 'Tipo de ato cadastrado' : 'Tipo de ato atualizado');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -216,17 +216,14 @@ export class EdicaoDosTiposAto {
   }
 
   /**
-   * A política de rotação da chave é do contrato: a API guarda a resposta de qualquer status
-   * abaixo de 500 contra o hash do corpo, e `processing_conflict` é a exceção que pede retry do
-   * mesmo comando com a mesma chave. As recusas do tipo de ato vêm somadas em `errors[]`, em 422 ou,
+   * As recusas do tipo de ato vêm somadas em `errors[]`, em 422 ou,
    * quando é uma só, no status próprio dela (409 da sobreposição, 422 do código alterado): cada uma
-   * vai ao controle do seu campo, qualquer que seja o status e a ordem. Sem `errors[]`, a
+   * vai ao controle do seu campo, em qualquer status abaixo de 500 e em qualquer ordem. Sem `errors[]`, a
    * sobreposição segue com a orientação no alerta.
    */
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (problem.errors?.length) {
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
+    if (temCausasDeRecusa(problem)) {
+      this.aplicarErrosDeValidacao(problem);
       return;
     }
     this.erro.set(
@@ -237,11 +234,7 @@ export class EdicaoDosTiposAto {
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 }

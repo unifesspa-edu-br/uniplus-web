@@ -5,7 +5,6 @@ import {
   type EnviarLoteDaMigracaoRequest,
   type ItemDaJanelaDto,
 } from '@uniplus/shared-data/autorizacao';
-import { causaDoCampo } from '../../../shared/formulario';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
 import { EnvioNaJanela } from './envio-na-janela';
 import {
@@ -68,7 +67,7 @@ export class LoteDaMigracao {
       this.api.enviarLote(perfilId, corpo, contexto),
     );
     if (recusa === null) this.concluir();
-    else this.recusar(causaDoCampo(recusa, 'decisoes')?.message ?? this.envio.tratar(recusa));
+    else this.recusar(this.envio.tratar(recusa));
   }
 
   private concluir(): void {

@@ -1,7 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Pagina, montarPagina, problema, reitoria, unifesspa } from './instituicao.testing';
+import {
+  LEITURA,
+  Pagina,
+  montarPagina,
+  problema,
+  reitoria,
+  unifesspa,
+} from './instituicao.testing';
+
+const COM_CAUSAS = {
+  code: 'uniplus.validacao',
+  title: 'Falha da leitura',
+  traceId: 'trace-1',
+  errors: [{ code: 'filtro', message: 'O pedido de leitura é inválido.' }],
+};
 
 describe('InstituicaoPage — leitura', () => {
   let p: Pagina;
@@ -96,6 +110,18 @@ describe('InstituicaoPage — leitura', () => {
       expect(p.elemento('cfg-instituicao-painel')).toBeTruthy();
     });
 
+    it('a recusa da leitura com causas mostra o texto delas, sem o título', async () => {
+      p = await montarPagina();
+      p.store.recarregar();
+      await p.propagar();
+      p.http
+        .expectOne((r) => r.url === LEITURA && r.method === 'GET')
+        .flush(...problema(422, COM_CAUSAS));
+      await p.propagar();
+
+      expect(p.store.mensagemDeErro()).toBe('O pedido de leitura é inválido.');
+    });
+
     it('a recusa 4xx da leitura aparece no alerta, sem toast', async () => {
       p = await montarPagina();
       p.store.recarregar();
@@ -177,6 +203,18 @@ describe('InstituicaoPage — campos do formulário', () => {
       expect(p.fixture.nativeElement.querySelector('.field__error .link-button')).toBeNull();
       expect(p.fixture.nativeElement.querySelectorAll('select option')).toHaveLength(2);
       expect(document.activeElement).toBe(select());
+    });
+
+    it('a recusa das reitorias com causas mostra o texto delas, sem o título', async () => {
+      p = await montarPagina(null, 'falha');
+      await p.abrirFormulario();
+
+      tentar().click();
+      await p.propagar();
+      p.reitoriasRecarregadas().flush(...problema(422, COM_CAUSAS));
+      await p.propagar();
+
+      expect(p.reitoriasStore.mensagemDeErro()).toBe('O pedido de leitura é inválido.');
     });
 
     it('a falha de servidor repetida na nova tentativa avisa por toast de novo', async () => {

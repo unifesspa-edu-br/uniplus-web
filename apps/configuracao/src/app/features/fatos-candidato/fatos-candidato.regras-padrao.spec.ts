@@ -226,6 +226,30 @@ describe('FatosCandidatoPage — regras padrão do derivado', () => {
       expect(p.texto()).not.toContain('Não foi possível salvar');
     });
 
+    it('acrescentar uma regra tira a causa geral da recusa anterior', async () => {
+      await salvarComRecusa({
+        traceId: 't',
+        errors: [{ code: 'bloqueado', message: 'O catálogo está bloqueado.' }],
+      });
+      expect(p.texto()).toContain('Não foi possível salvar');
+
+      await acao('Acrescentar regra');
+
+      expect(p.texto()).not.toContain('Não foi possível salvar');
+    });
+
+    it('a recusa de regra que não está na tela vai ao alerta geral, sem o título', async () => {
+      await salvarComRecusa({
+        title: 'Título da recusa das regras',
+        traceId: 't',
+        errors: [{ field: 'regras[9].contribui', code: 'x', message: 'Regra inexistente.' }],
+      });
+
+      expect(p.existe('#cfg-fato-regra-0-erro')).toBe(false);
+      expect(p.texto()).toContain('Regra inexistente.');
+      expect(p.texto()).not.toContain('Título da recusa das regras');
+    });
+
     it.each([
       ['de um campo que não é de regra', { errors: [{ field: 'outro', code: 'x', message: 'x' }] }],
       ['sem lista de erros', {}],

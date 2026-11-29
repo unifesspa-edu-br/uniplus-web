@@ -1,3 +1,10 @@
+import {
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -9,6 +16,8 @@ import {
   sucesso,
   type PaginaDeRecusas,
 } from './tipos-banca.recusas.testing';
+
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('Nome', PEDIDO_EM_PROCESSAMENTO);
 
 describe('TiposBancaPage — recusas e foco', () => {
   let p: PaginaDeRecusas;
@@ -257,5 +266,17 @@ describe('TiposBancaPage — recusas e foco', () => {
       await p.propagar();
       expect(document.activeElement).toBe(p.elemento(TITULO_DA_LISTA));
     });
+  });
+
+  it('o 409 de processamento com causas mostra cada causa no seu lugar, sem o título, e mantém a chave', async () => {
+    await p.abrirEdicao();
+    const primeira = await p.enviar();
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    primeira.flush(...problema(409, PROCESSANDO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect((await p.enviar()).request.headers.get('Idempotency-Key')).toBe(chave);
   });
 });

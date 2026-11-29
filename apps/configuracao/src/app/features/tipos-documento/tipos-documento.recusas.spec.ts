@@ -1,3 +1,12 @@
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  duasCausasDoCampo,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -29,6 +38,8 @@ const NAO_ENCONTRADO = {
   code: 'uniplus.configuracao.tipo_documento.nao_encontrado',
   title: 'Tipo de documento não encontrado',
 };
+
+const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
 
 describe('TiposDocumentoPage — recusas do servidor ao salvar', () => {
   let p: Pagina;
@@ -204,14 +215,16 @@ describe('TiposDocumentoPage — recusas do servidor ao salvar', () => {
     await p.recarregarCom([rg]);
   });
 
-  it('o 422 sem campo mapeável vai ao alerta com a orientação de revisar', async () => {
+  it('marca todas as recusas do campo e leva ao alerta as que a tela não tem onde marcar', async () => {
     p = await montarPagina([]);
     await p.abrirCadastro();
-    (await p.enviar()).flush(...recusaDeCampo('desconhecido', 'Sem campo.'));
+    const errors = [...duasCausasDoCampo('nome'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    (await p.enviar()).flush(...problema(422, { code: 'uniplus.validacao', errors }));
     await p.propagar();
 
-    expect(alerta().textContent).toContain('Não foi possível mapear os erros de validação');
-    expect(p.fixture.nativeElement.querySelector('.field.is-error')).toBeNull();
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    const texto = alerta().textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(texto).toContain(causa.message);
   });
 
   it('o 5xx mostra o alerta, avisa por toast e a nova tentativa repete a mesma chave', async () => {
@@ -306,5 +319,16 @@ describe('TiposDocumentoPage — recusas do servidor ao salvar', () => {
     expect(chaveDe(segunda)).not.toBe(chave);
     segunda.flush(...sucesso());
     await p.recarregarCom([rg]);
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+    p = await montarPagina([]);
+    await p.abrirCadastro();
+    (await p.enviar()).flush(...problema(409, CONFLITO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(p.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
   });
 });

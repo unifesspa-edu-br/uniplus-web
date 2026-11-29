@@ -4,10 +4,9 @@ import { paginaDoProblema, type ProblemDetails } from '@uniplus/shared-core/http
 import {
   descartarRecusasDoServidor,
   descartarRecusasDoServidorPorCodigo,
+  aplicarRecusasDoProblema,
   marcarRecusaDoServidor,
-  marcarRecusasDosCampos,
   recusasDoControle,
-  type RecusaDoServidor,
 } from './recusa-do-servidor';
 
 const BASE_DAS_PAGINAS = 'https://developers.example.test/erros/';
@@ -172,53 +171,43 @@ describe('descartarRecusasDoServidorPorCodigo', () => {
   });
 });
 
-describe('marcarRecusasDosCampos', () => {
-  const recusa = (campo: string, codigo: string, mensagem: string): RecusaDoServidor => ({
-    campo,
-    codigo,
-    mensagem,
-    pagina: null,
-  });
+describe('aplicarRecusasDoProblema', () => {
   const campos = (campo: string): 'a' | 'b' | null =>
-    campo === 'A' ? 'a' : campo === 'B' ? 'b' : null;
+    campo === 'A' || campo === 'itens[0].A' ? 'a' : campo === 'B' ? 'b' : null;
+  const formulario = () => new FormGroup({ a: new FormControl(''), b: new FormControl('') });
 
-  it('marca só os campos que a tela mapeia e diz se aplicou algum', () => {
-    const form = new FormGroup({ a: new FormControl(''), b: new FormControl('') });
+  it('marca todas as recusas de cada campo, com a página do código, e não perde nenhuma causa', () => {
+    const form = formulario();
 
-    const aplicou = marcarRecusasDosCampos(
-      [recusa('A', 'x', 'Recusado.'), recusa('Desconhecido', 'y', 'Ignorado.')],
-      form,
-      campos,
-    );
-
-    expect(aplicou).toBe(true);
-    expect(form.controls.a.hasError('backend')).toBe(true);
-    expect(form.controls.b.hasError('backend')).toBe(false);
-  });
-
-  it('acumula no campo as recusas que o servidor devolveu para ele, com a página de cada uma', () => {
-    const form = new FormGroup({ a: new FormControl(''), b: new FormControl('') });
-
-    marcarRecusasDosCampos(
-      [
-        { ...recusa('A', 'x', 'Primeira.'), pagina: `${BASE_DAS_PAGINAS}x` },
-        recusa('A', 'y', 'Segunda.'),
-        recusa('B', 'z', 'Do outro campo.'),
-      ],
+    const texto = aplicarRecusasDoProblema(
+      problema({
+        errors: [
+          { field: 'A', code: 'x', message: 'Primeira.' },
+          { field: 'itens[0].A', code: 'y', message: 'Do item.' },
+          { field: 'B', code: 'z', message: 'Do outro campo.' },
+          { field: 'Desconhecido', code: 'w', message: 'Sem controle.' },
+          { code: 'geral', message: 'Edição bloqueada.' },
+        ],
+      }),
       form,
       campos,
     );
 
     expect(recusasDoControle(form.controls.a)).toEqual([
       { codigo: 'x', mensagem: 'Primeira.', pagina: `${BASE_DAS_PAGINAS}x` },
-      { codigo: 'y', mensagem: 'Segunda.', pagina: null },
+      { codigo: 'y', mensagem: 'Do item.', pagina: `${BASE_DAS_PAGINAS}y` },
     ]);
     expect(recusasDoControle(form.controls.b)).toHaveLength(1);
+    expect(texto).toBe('Sem controle. Edição bloqueada.');
   });
 
-  it('devolve falso quando nenhuma recusa tem campo no formulário', () => {
-    const form = new FormGroup({ a: new FormControl(''), b: new FormControl('') });
+  it('sem causa fora dos campos, não há texto para a área geral', () => {
+    const texto = aplicarRecusasDoProblema(
+      problema({ errors: [{ field: 'A', code: 'x', message: 'Recusado.' }] }),
+      formulario(),
+      campos,
+    );
 
-    expect(marcarRecusasDosCampos([recusa('Z', 'x', 'm')], form, campos)).toBe(false);
+    expect(texto).toBeNull();
   });
 });

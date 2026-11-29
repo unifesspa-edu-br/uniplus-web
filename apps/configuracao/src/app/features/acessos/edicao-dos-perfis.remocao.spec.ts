@@ -15,7 +15,12 @@ import { EnvioDaVersao } from './versoes/envio-da-versao';
 import { EscritaDoPerfil } from './versoes/escrita-do-perfil';
 import { LeituraDosPerfis } from './versoes/leitura-dos-perfis';
 import { ACESSO_EM_VIGOR } from './versoes/situacao-do-acesso.testing';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  duasCausasDoCampo,
+} from '../../shared/formulario/recusas.testing';
 
+const ESPERA_ESGOTADA = 'uniplus.concorrencia.espera_esgotada';
 const LEITURA = 'selecao:processos:consultar';
 const ESCRITA = 'selecao:processos:configurar';
 const PDF = new File(['%PDF'], 'portaria.pdf', { type: 'application/pdf' });
@@ -108,6 +113,26 @@ describe('EdicaoDosPerfis — motivo e categoria da remoção', () => {
 
     expect(perfis.remover).not.toHaveBeenCalled();
     expect(edicao.form.controls.motivoDaRemocao.hasError('required')).toBe(true);
+  });
+
+  it('na falha do servidor com várias causas, mostra todas, inclusive as das permissões', async () => {
+    preencher({ motivoDaRemocao: 'Excesso.', categoriaDaRemocao: CategoriaDaRemocao.INCIDENTE });
+    const causas = [...duasCausasDoCampo('permissoes'), ...CAUSAS_SEM_LUGAR_NA_TELA];
+    const falha = recusaDosCampos({});
+    perfis.remover.mockReturnValue(
+      of({
+        ...falha,
+        status: 503,
+        problem: { ...falha.problem, status: 503, code: ESPERA_ESGOTADA, errors: causas },
+      }),
+    );
+
+    await edicao.salvar();
+
+    expect(edicao.erroDoForm()).toBe(
+      'Item inválido. Campo desconhecido inválido. A operação está bloqueada.',
+    );
+    expect(edicao.erroDasPermissoes()).toBe('Primeira recusa do campo. Segunda recusa do campo.');
   });
 
   it('a recusa de motivo e categoria na remoção cai nos campos da tela', async () => {

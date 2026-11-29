@@ -45,7 +45,7 @@
 <cfg-modelo-formulario-identificacao
   [form]="edicao.form"
   [tiposDeProcesso]="store.tiposDeProcesso()"
-  [somenteLeitura]="edicao.somenteLeitura()"
+  [somenteLeitura]="edicao.edicaoTravada()"
   (salvar)="salvar()"
 />
 
@@ -66,7 +66,7 @@
   [conteudo]="c"
   [catalogo]="store.fatosDoEditor()"
   [finalidade]="finalidadeDoEditor(m)"
-  [disabled]="edicao.somenteLeitura()"
+  [disabled]="edicao.edicaoTravada()"
   [recusas]="edicao.recusas()"
   [termosDisponiveis]="store.termosDisponiveis()"
   [tiposDeCampo]="store.tiposDeCampo.itens()"
@@ -80,7 +80,7 @@
   [tiposDeDocumento]="store.tiposDeDocumento()"
   [consequencias]="store.consequencias()"
   [recusas]="edicao.recusasDosDocumentos()"
-  [somenteLeitura]="edicao.somenteLeitura()"
+  [somenteLeitura]="edicao.edicaoTravada()"
   [comMunicipios]="comMunicipios"
   (documentosChange)="edicao.trocarDocumentos($event)"
 />

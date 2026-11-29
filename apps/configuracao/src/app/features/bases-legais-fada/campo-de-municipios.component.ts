@@ -20,6 +20,7 @@ import { type CampoDeMunicipios } from './municipios-da-base-legal';
 })
 export class CampoDeMunicipiosComponent {
   readonly dados = input.required<CampoDeMunicipios>();
+  readonly desabilitado = input(false);
   readonly escolher = output<readonly string[]>();
   readonly remover = output<string>();
   protected readonly campo = viewChild(ValorDeMunicipioComponent);

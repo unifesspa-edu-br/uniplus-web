@@ -242,4 +242,35 @@ describe('cidade da unidade', () => {
     p.http.expectNone(ESCRITA);
     verificarRecusaLimpa();
   });
+
+  const enviarSemDesfecho = async (): Promise<void> => {
+    (await p.enviar()).flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
+    await p.propagar();
+  };
+
+  it('com o envio pendente, a nova tentativa da busca que falhou fica desabilitada', async () => {
+    p.geo.listarCidades.mockReturnValue(of(errorResult(mockProblemDetails({ status: 500 }))));
+    await p.digitarEAguardarBusca(campo(), 'Mar');
+
+    await enviarSemDesfecho();
+
+    const novaTentativa = p.elemento('ui-falha-de-leitura-do-campo button');
+    expect(novaTentativa.matches(':disabled')).toBe(true);
+  });
+
+  it('com a cidade escolhida e o envio pendente, o campo e "Trocar cidade" ficam desabilitados', async () => {
+    p.geo.listarCidades.mockReturnValue(of(okResult([marabaGeo])));
+    await p.digitarEAguardarBusca(campo(), 'Mar');
+    campo().focus();
+    tecla('ArrowDown');
+    tecla('Enter');
+    await p.propagar();
+
+    await enviarSemDesfecho();
+
+    expect(p.elemento<HTMLInputElement>('#cfg-unidade-cidade-busca').disabled).toBe(true);
+    const trocar = p.elemento<HTMLButtonElement>('cfg-unidade-cidade-campo button');
+    expect(trocar.textContent?.trim()).toBe('Trocar cidade');
+    expect(trocar.disabled).toBe(true);
+  });
 });

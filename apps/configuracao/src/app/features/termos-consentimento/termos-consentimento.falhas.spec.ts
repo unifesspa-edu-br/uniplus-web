@@ -1,3 +1,13 @@
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  duasCausasDoCampo,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   CenaDoDetalhe,
@@ -14,11 +24,14 @@ import {
   montarDetalhe,
   recusar,
   recusarCampos,
+  responderComProblema,
   revisarRecusando,
 } from './termos-consentimento.testing';
 
 let cena: CenaDoDetalhe;
 afterEach(() => cena.controller.verify());
+
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('Nome', PEDIDO_EM_PROCESSAMENTO);
 
 describe('falhas das ações sobre o termo — chave de idempotência e avisos', () => {
   it('422: mostra a mensagem, renova a chave e não avisa por toast', async () => {
@@ -93,6 +106,18 @@ describe('falhas das ações sobre o termo — chave de idempotência e avisos',
     cena.botao('Promover a versão').click();
     expect(chaveDe(cena, PROMOVER)).not.toBe(chave);
   });
+
+  it('409 com causas na revisão: mostra só as causas, cada uma uma vez, sem o título', async () => {
+    cena = await montarDetalhe(ID);
+    cena.botao('Marcar como revisado').click();
+    const recusa = { type: 'about:blank', status: 409, ...recusaComCausas('Nome') };
+    responderComProblema(cena.controller.expectOne(REVISAR), recusa);
+    await cena.propagar();
+
+    const esperado = `${MENSAGENS_DO_CAMPO.join(' ')} ${TEXTO_DAS_CAUSAS_SEM_LUGAR}`;
+    expect(cena.edicao.acaoErro()).toBe(esperado);
+    expect(cena.fixture.nativeElement.textContent).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
+  });
 });
 
 describe('falhas da remoção', () => {
@@ -165,16 +190,17 @@ describe('falhas da criação', () => {
     expect(chaveDe(cena, ADMIN)).not.toBe(chave);
   });
 
-  it('422 sem campo conhecido pede para revisar os campos', async () => {
+  it('422 marca todas as recusas do campo e mostra as que a tela não tem onde marcar', async () => {
     cena = await montarDetalhe(null);
     await criarComNome();
     recusarCampos(cena.controller.expectOne(ADMIN), [
-      { field: 'Outro', code: CODIGOS.textoTamanho, message: 'Recusado.' },
+      ...duasCausasDoCampo('Nome'),
+      ...CAUSAS_SEM_LUGAR_NA_TELA,
     ]);
     await cena.propagar();
-    expect(cena.fixture.nativeElement.textContent).toContain(
-      'Não foi possível mapear os erros de validação. Revise os campos.',
-    );
+    expect(mensagensDoControle(cena.edicao.criarForm.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    const texto = cena.fixture.nativeElement.textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(texto).toContain(causa.message);
   });
 
   it('409 de processamento em curso mantém a chave; 5xx avisa por toast', async () => {
@@ -192,6 +218,19 @@ describe('falhas da criação', () => {
     recusar(segunda, 500, CODIGOS.erroInterno, 'Erro interno');
     await cena.propagar();
     expect(cena.avisos()).toEqual(['Erro interno']);
+  });
+  it('o 409 de processamento com causas mostra cada causa no seu lugar, sem o título, e mantém a chave', async () => {
+    cena = await montarDetalhe(null);
+    await criarComNome();
+    const primeira = cena.controller.expectOne(ADMIN);
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    responderComProblema(primeira, { type: 'about:blank', status: 409, ...PROCESSANDO_COM_CAUSAS });
+    await cena.propagar();
+
+    expect(mensagensDoControle(cena.edicao.criarForm.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(cena.edicao.formError()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    cena.botao('Criar termo').click();
+    expect(chaveDe(cena, ADMIN)).toBe(chave);
   });
 });
 

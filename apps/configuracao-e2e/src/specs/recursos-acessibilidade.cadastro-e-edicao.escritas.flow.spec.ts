@@ -62,7 +62,7 @@ test.describe('Recurso de acessibilidade — escritas', () => {
     await expect(drawer.getByText('Nome fora do padrão.')).toBeVisible();
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível com a mesma chave', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível com a mesma chave', async ({
     page,
   }) => {
     const { liberar, envios, chaves } = await mockApi(
@@ -78,7 +78,7 @@ test.describe('Recurso de acessibilidade — escritas', () => {
     await expect(drawer.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar(0);
     await expect(drawer.getByText('Erro interno')).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     const salvar = drawer.getByRole('button', { name: 'Salvar recurso' });
     await expect(salvar).toBeEnabled();
     await salvar.click();

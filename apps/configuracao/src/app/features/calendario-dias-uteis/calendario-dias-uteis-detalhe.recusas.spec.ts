@@ -80,6 +80,18 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
     expect(p.edicao.aberto()).toBe(true);
   });
 
+  it('a causa de data duplicada apontada na data vai ao alerta, antes da orientação', async () => {
+    const causa = { field: 'item.data', code: DUPLICADA, message: 'Data já cadastrada.' };
+    (await p.enviar()).flush(
+      ...problema(409, { code: DUPLICADA, traceId: 'a1b2', errors: [causa] }),
+    );
+    await p.propagar();
+
+    expect(alerta()).toContain('Data já cadastrada. Escolha outra abrangência ou região');
+    expect(alerta()).not.toContain('Esta data está duplicada');
+    expect(p.campo('data').getAttribute('aria-invalid')).not.toBe('true');
+  });
+
   it('a recusa apontada em campo marca o campo, leva o foco a ele e renova a chave, sem toast', async () => {
     const post = await p.enviar();
     const chave = post.request.headers.get('Idempotency-Key');

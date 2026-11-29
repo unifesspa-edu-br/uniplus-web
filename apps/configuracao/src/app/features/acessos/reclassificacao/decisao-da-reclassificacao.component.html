@@ -47,8 +47,10 @@
         </fieldset>
       }
       <fieldset
+        #grupoDasConcessoes
         class="field"
         role="radiogroup"
+        tabindex="-1"
         [class.is-error]="decisao.erroDasConcessoes()"
         [disabled]="gravando()"
         [attr.aria-invalid]="decisao.erroDasConcessoes() ? 'true' : null"

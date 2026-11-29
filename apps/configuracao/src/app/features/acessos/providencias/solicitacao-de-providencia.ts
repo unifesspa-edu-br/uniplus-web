@@ -16,7 +16,7 @@ import {
   ChaveDeSubstituicao,
   type ProblemDetails,
   ProblemI18nService,
-  separarCausas,
+  distribuirCausas,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -25,13 +25,9 @@ import {
   type SolicitarProvidenciaRequest,
   type TipoDaProvidencia,
 } from '@uniplus/shared-data/autorizacao';
-import {
-  descartarRecusasDoServidor,
-  marcarRecusaDoServidor,
-  temCausaGeral,
-} from '../../../shared/formulario';
+import { descartarRecusasDoServidor, marcarCausasNoControle } from '../../../shared/formulario';
 import { ConcessaoDetalheStore } from '../concessao-detalhe.store';
-import { mensagemDaRecusa } from '../falha-de-servidor';
+import { mensagemDasDemaisCausas } from '../falha-de-servidor';
 import { FALHA_INESPERADA } from '../mensagens-de-acesso';
 import { enviarComRetentativa } from './envio-com-retentativa';
 
@@ -155,18 +151,14 @@ export class SolicitacaoDeProvidencia {
     void this.router.navigate(['/acessos/providencias', id]);
   }
 
-  /** O lote de 422 vai a cada campo de uma vez; o resto fica no alerta do diálogo. */
+  /** Cada causa do tipo e do fundamento vai ao campo dela; as demais ficam no alerta do diálogo. */
   private recusar(problema: ProblemDetails): void {
-    const texto = mensagemDaRecusa(this.problemas, this.notificacoes, problema);
-    let marcado = false;
-    for (const erro of separarCausas(problema.errors).deCampo) {
-      const nome = erro.field.toLowerCase();
-      if (nome !== 'tipo' && nome !== 'fundamento') continue;
-      marcarRecusaDoServidor(this.form.controls[nome], erro.code, erro.message);
-      marcado = true;
-    }
-    if (marcado) this.focarErro();
-    if (!marcado || temCausaGeral(problema)) this.erro.set(texto);
+    const { porCampo, gerais } = distribuirCausas(problema.errors, campoDaSolicitacao);
+    porCampo.forEach((causas, nome) =>
+      marcarCausasNoControle(this.form.controls[nome], causas, problema),
+    );
+    if (porCampo.size > 0) this.focarErro();
+    this.erro.set(mensagemDasDemaisCausas(this.problemas, this.notificacoes, problema, gerais));
   }
 
   private focarErro(): void {
@@ -175,4 +167,10 @@ export class SolicitacaoDeProvidencia {
       { injector: this.injector },
     );
   }
+}
+
+/** O campo do diálogo que a causa aponta, sem diferenciar maiúsculas de minúsculas. */
+function campoDaSolicitacao(campo: string): 'tipo' | 'fundamento' | null {
+  const nome = campo.toLowerCase();
+  return nome === 'tipo' || nome === 'fundamento' ? nome : null;
 }

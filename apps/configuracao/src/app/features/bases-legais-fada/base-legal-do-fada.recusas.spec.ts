@@ -343,14 +343,6 @@ describe('BaseLegalDoFadaPage — recusas e validação', () => {
       expect(chaveDe(await p.enviar())).not.toBe(chave);
     });
 
-    it('422 sem campo mapeável vai ao alerta com a orientação de revisar', async () => {
-      await p.abrirCadastro();
-      (await p.enviar()).flush(...recusaDeCampo('desconhecido', 'Sem campo.'));
-      await p.propagar();
-
-      expect(alertaDoDrawer().textContent).toContain('Não foi possível mapear os erros');
-    });
-
     it('base legal não encontrada na edição vai ao alerta, sem toast', async () => {
       await p.abrirEdicao(portaria);
       (await p.enviar(`${ESCRITA}/${portaria.id}`)).flush(...problema(404, NAO_ENCONTRADA));
@@ -383,7 +375,7 @@ describe('BaseLegalDoFadaPage — recusas e validação', () => {
 
     it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
       await p.abrirCadastro();
-      (await p.enviar()).flush(...problema(500, corpoDaFalha(500)));
+      (await p.enviar()).flush(...problema(422, CORPO_DIVERGENTE));
       await p.propagar();
       expect(alertaDoDrawer()).toBeTruthy();
 

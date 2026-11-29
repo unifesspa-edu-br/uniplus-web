@@ -24,7 +24,7 @@ describe('ModelosFormularioPage — recusas e troca de situação', () => {
       );
   }
 
-  it('Enter num campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async () => {
+  it('Enter num campo leva o foco ao botão de salvar e, na falha 500, os dados travam e o envio segue disponível', async () => {
     await pagina.carregar();
     await pagina.preencher();
     pagina.nomeDoCampo().focus();
@@ -42,7 +42,7 @@ describe('ModelosFormularioPage — recusas e troca de situação', () => {
     await pagina.propagar();
 
     expect(pagina.elemento('ui-alert[variant="danger"]').textContent).toContain('Erro interno');
-    expect(pagina.nomeDoCampo().matches(':disabled')).toBe(false);
+    expect(pagina.nomeDoCampo().matches(':disabled')).toBe(true);
     expect(document.activeElement).toBe(pagina.salvar());
     pagina.enviar();
     pagina.controller.expectOne(URL);
@@ -153,7 +153,7 @@ describe('ModelosFormularioPage — recusas e troca de situação', () => {
       );
     await pagina.propagar();
 
-    expect(pagina.elemento('ui-alert[variant="danger"]').textContent).toContain('Dados inválidos');
+    expect(pagina.elemento('ui-alert[variant="danger"]').textContent).toContain('Item recusado.');
   });
 
   it('o campo desabilitado por regra de negócio segue assim depois do sucesso e da recusa', async () => {

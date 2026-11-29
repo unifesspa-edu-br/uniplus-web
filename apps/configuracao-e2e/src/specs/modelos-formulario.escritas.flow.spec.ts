@@ -226,7 +226,7 @@ test.describe('Modelo de formulário — escritas', () => {
     await expect(anuncioDoFormulario(formulario)).toContainText('Revise os campos indicados');
   });
 
-  test('Enter no campo leva o foco ao botão de criar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de criar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, [{ status: 500, corpo: ERRO_INTERNO }]);
@@ -239,10 +239,10 @@ test.describe('Modelo de formulário — escritas', () => {
     await expect(formulario.getByRole('button', { name: 'Criando...' })).toBeFocused();
     liberar();
     await expect(formulario.getByText('Falha ao gravar o modelo')).toBeVisible();
-    await expect(nome).toBeEnabled();
-    await expect(
-      formulario.getByRole('button', { name: 'Criar e montar o formulário' }),
-    ).toBeFocused();
+    await expect(nome).toBeDisabled();
+    const criar = formulario.getByRole('button', { name: 'Criar e montar o formulário' });
+    await expect(criar).toBeFocused();
+    await expect(criar).toBeEnabled();
     expect(envios).toEqual(['POST']);
   });
 

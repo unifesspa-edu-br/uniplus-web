@@ -12,7 +12,7 @@ describe('PrecedenciasFasePage — causa geral na recusa ao salvar', () => {
   });
   afterEach(() => p.http.verify());
 
-  it('a recusa que o código aponta a um campo mostra também a causa geral no alerta', async () => {
+  it('com causas, a recusa que o código aponta a um campo não marca o campo e mostra a causa geral no alerta', async () => {
     await p.abrirCadastro('RESULTADO_FINAL', 'INSCRICAO');
     (await p.enviar()).flush(
       ...problema(409, {
@@ -23,7 +23,7 @@ describe('PrecedenciasFasePage — causa geral na recusa ao salvar', () => {
     );
     await p.propagar();
 
-    expect(p.campo('sucessoraCodigo').getAttribute('aria-invalid')).toBe('true');
+    expect(p.campo('sucessoraCodigo').getAttribute('aria-invalid')).toBeNull();
     expect(p.elemento('ui-drawer ui-alert').textContent).toContain('O grafo está bloqueado.');
   });
 });

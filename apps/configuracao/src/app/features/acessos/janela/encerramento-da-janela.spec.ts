@@ -9,6 +9,11 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFailure } from '@uniplus/shared-core/http';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../../shared/formulario/recusas.testing';
 import { ok, recusa } from '../testes';
 import { itemDaJanela, janelaDeMigracao, PERFIL } from './janela.testing';
 import {
@@ -210,7 +215,7 @@ describe('encerramento manual da revisão', () => {
     expect(host.textContent).toContain('A revisão das concessões já terminou.');
   });
 
-  it('o motivo recusado com causa geral marca o campo e mostra a causa no aviso, sem reler a revisão', async () => {
+  it('marca no campo todas as recusas do motivo e mostra no aviso as demais causas, sem reler a revisão', async () => {
     api.encerrar.mockReturnValue(
       of(
         apiFailure(
@@ -220,10 +225,7 @@ describe('encerramento manual da revisão', () => {
             status: 422,
             code: 'uniplus.autorizacao.revisao_das_concessoes.revisao_encerrada',
             traceId: '',
-            errors: [
-              { field: 'Motivo', code: 'motivo_invalido', message: 'Motivo longo demais.' },
-              { code: 'bloqueada', message: 'A janela está bloqueada.' },
-            ],
+            errors: [...duasCausasDoCampo('Motivo'), ...CAUSAS_SEM_LUGAR_NA_TELA],
           },
           422,
           new HttpHeaders(),
@@ -238,11 +240,31 @@ describe('encerramento manual da revisão', () => {
     presente(botao(host, 'Encerrar a revisão das concessões')).click();
     await assentar();
 
-    expect(host.textContent).toContain('Motivo longo demais.');
-    expect(host.querySelector('#cfg-encerramento-erro')?.textContent).toContain(
-      'A janela está bloqueada.',
-    );
+    const doMotivo = host.querySelector('#cfg-encerramento-motivo-erro')?.textContent;
+    for (const mensagem of MENSAGENS_DO_CAMPO) expect(doMotivo).toContain(mensagem);
+    const aviso = host.querySelector('#cfg-encerramento-erro')?.textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(aviso).toContain(causa.message);
     expect(host.textContent).not.toContain('A revisão das concessões mudou');
+  });
+
+  it('na falha do servidor, o aviso mostra só as causas sem campo, como sempre mostrou', async () => {
+    const errors = [
+      { field: 'Motivo', code: 'motivo_invalido', message: 'Motivo longo demais.' },
+      { code: 'geral', message: 'Causa geral.' },
+      { code: 'geral', message: 'Causa geral.' },
+      { field: 'Outro', code: 'outro', message: 'Campo que a tela não tem.' },
+    ];
+    const problema = { type: 'x', title: 'Falha', status: 500, code: 'x', traceId: '', errors };
+    api.encerrar.mockReturnValue(of(apiFailure(problema, 500, new HttpHeaders())));
+    const { host, assentar } = await abrirJanela(REVISAO);
+    await preencher(host, assentar, 'Versão anterior substituída por engano.');
+    caixa(host).click();
+    await assentar();
+    presente(botao(host, 'Encerrar a revisão das concessões')).click();
+    await assentar();
+
+    const aviso = host.querySelector('#cfg-encerramento-erro .alert__msg')?.textContent?.trim();
+    expect(aviso).toBe('Causa geral. Causa geral.');
   });
 
   it('quem só tem a permissão da proteção de dados não vê o encerramento', async () => {

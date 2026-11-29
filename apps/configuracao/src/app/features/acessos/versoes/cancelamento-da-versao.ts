@@ -7,7 +7,7 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { VersoesDoPerfilApi } from '@uniplus/shared-data/autorizacao';
-import { textoDaCausaGeral } from '../../../shared/formulario';
+import { textoDasDemaisCausas } from '../../../shared/formulario';
 import { mensagemDaRecusa } from '../falha-de-servidor';
 import { CampoDoMotivo } from './campo-do-motivo';
 import { EscritaDoPerfil } from './escrita-do-perfil';
@@ -57,12 +57,13 @@ export class CancelamentoDaVersao {
     this.notificacoes.success('Versão pendente cancelada');
     this.escrita.recarregar();
   }
-  /** O motivo recusado vai ao campo, e só a causa geral vai à área geral; a recusa de outro assunto vai toda a ela. */
+  /** O motivo recusado vai ao campo, e as demais causas à área geral; a recusa de outro assunto vai toda a ela. */
   private mostrarRecusa(problema: ProblemDetails): void {
+    const demais = this.campo.recusar(problema);
     this.erro.set(
-      this.campo.recusar(problema)
-        ? textoDaCausaGeral(problema)
-        : mensagemDaRecusa(this.problemas, this.notificacoes, problema),
+      demais === null
+        ? mensagemDaRecusa(this.problemas, this.notificacoes, problema)
+        : textoDasDemaisCausas(problema, demais),
     );
   }
 }

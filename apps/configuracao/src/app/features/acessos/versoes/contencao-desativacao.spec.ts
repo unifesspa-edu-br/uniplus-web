@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ok, recusa } from '../testes';
+import { CAUSAS_SEM_LUGAR_NA_TELA } from '../../../shared/formulario/recusas.testing';
+import { ok, recusa, recusaComCausas } from '../testes';
 import {
   abrirPerfil,
   api,
@@ -86,6 +87,30 @@ describe('desativar e reativar o perfil', () => {
     expect(dialogo.textContent).toContain('Quem desativou o perfil não o reativa.');
     expect(notificacoes.success).not.toHaveBeenCalled();
     expect(motivo(host).value).toBe('Voltou a ser usado.');
+  });
+
+  it('marca o motivo recusado no campo e mostra no diálogo todas as demais causas da recusa', async () => {
+    api.desativar.mockReturnValue(
+      of(
+        recusaComCausas([
+          { field: 'Motivo', code: 'motivo_vago', message: 'Motivo vago.' },
+          ...CAUSAS_SEM_LUGAR_NA_TELA,
+        ]),
+      ),
+    );
+    const { fixture, host } = await abrirPerfil();
+
+    presente(botao(host, 'Desativar')).click();
+    await assentar(fixture);
+    await digitar(fixture, host, 'Perfil sem uso.');
+    presente(botao(host, 'Desativar perfil')).click();
+    await assentar(fixture);
+
+    const geral = presente(host.querySelector('cfg-motivo-dialog ui-alert')).textContent ?? '';
+    const doCampo = host.querySelector('cfg-motivo-dialog .field__error')?.textContent;
+    expect(doCampo?.trim()).toBe('Motivo vago.');
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(geral).toContain(causa.message);
+    expect(geral).not.toContain('Motivo vago.');
   });
 
   it('repete o mesmo comando sob a mesma chave depois de falha de rede', async () => {

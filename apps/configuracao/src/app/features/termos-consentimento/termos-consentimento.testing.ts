@@ -8,7 +8,7 @@ import {
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { apiResultInterceptor, type ProblemValidationError } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   CONFIGURACAO_BASE_PATH,
@@ -89,7 +89,7 @@ export function recusar(
 /** Responde com a recusa 422 de campos que a API devolve para dados inválidos. */
 export function recusarCampos(
   requisicao: TestRequest,
-  errors: readonly { field: string; code: string; message: string }[],
+  errors: readonly ProblemValidationError[],
 ): void {
   responderComProblema(requisicao, {
     type: 'about:blank',
@@ -100,7 +100,7 @@ export function recusarCampos(
   });
 }
 
-function responderComProblema(
+export function responderComProblema(
   requisicao: TestRequest,
   problema: { status: number } & Record<string, unknown>,
 ): void {

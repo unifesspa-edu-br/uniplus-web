@@ -1,10 +1,24 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CampusDto, CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  CORPO_DO_PEDIDO_EM_PROCESSAMENTO,
+  MENSAGENS_DO_CAMPO,
+  TITULO_DA_FALHA_DO_SERVIDOR,
+  falhaDoServidorComCausa,
+  reenviarDepoisDoProcessamento,
+  duasCausasDoCampo,
+  mensagensDoControle,
+} from '../../shared/formulario/recusas.testing';
 import { CampiStore } from './campi.store';
 import { EdicaoDosCampi } from './edicao-dos-campi';
 
@@ -46,12 +60,18 @@ describe('EdicaoDosCampi', () => {
 
   afterEach(() => controller.verify());
 
-  const recusar = (url: string, status: number, corpo: object): void => {
-    controller.expectOne(url).flush(JSON.stringify({ type: 'about:blank', status, ...corpo }), {
+  const responder = (requisicao: TestRequest, status: number, corpo: object): void => {
+    requisicao.flush(JSON.stringify({ type: 'about:blank', status, ...corpo }), {
       status,
       statusText: 'Erro',
       headers: { 'content-type': 'application/problem+json' },
     });
+  };
+  const recusar = (url: string, status: number, corpo: object): void =>
+    responder(controller.expectOne(url), status, corpo);
+  const salvarEm = async (url: string): Promise<TestRequest> => {
+    edicao.salvar();
+    return controller.expectOne(url);
   };
 
   it('a edição abre com os valores do campus e salva por PUT no id dele', () => {
@@ -87,16 +107,17 @@ describe('EdicaoDosCampi', () => {
     expect(edicao.erro()).toBeNull();
   });
 
-  it('uma recusa de campo que o formulário não tem avisa que não pôde ser mapeada', () => {
+  it('marca todas as recusas do campo e leva à mensagem geral as que o formulário não tem onde marcar', () => {
     edicao.abrirEdicao(campus);
     edicao.salvar();
     recusar(`${ESCRITA_URL}/${campus.id}`, 422, {
       title: 'Dados inválidos',
       code: 'uniplus.validacao',
-      errors: [{ field: 'Desconhecido', code: 'uniplus.x', message: 'Recusado.' }],
+      errors: [...duasCausasDoCampo('Sigla'), ...CAUSAS_SEM_LUGAR_NA_TELA],
     });
 
-    expect(edicao.erro()).toBe('Não foi possível mapear os erros de validação. Revise os campos.');
+    expect(mensagensDoControle(edicao.form.controls.sigla)).toEqual(MENSAGENS_DO_CAMPO);
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(edicao.erro()).toContain(causa.message);
   });
 
   it('a falha 5xx no salvamento mostra o título e mantém o formulário aberto', () => {
@@ -109,5 +130,31 @@ describe('EdicaoDosCampi', () => {
 
     expect(edicao.erro()).toBe('Falha ao gravar');
     expect(edicao.aberto()).toBe(true);
+  });
+
+  it('pedido em processamento: reabrir o campus trava os dados e reenvia com a mesma chave', async () => {
+    const url = `${ESCRITA_URL}/${campus.id}`;
+    const reenvio = await reenviarDepoisDoProcessamento({
+      abrir: async () => edicao.abrirEdicao(campus),
+      reabrir: async () => edicao.abrirEdicao(campus),
+      enviar: () => salvarEm(url),
+      responderEmProcessamento: async (req) =>
+        responder(req, 409, CORPO_DO_PEDIDO_EM_PROCESSAMENTO),
+      fechar: async () => edicao.fechar(),
+    });
+
+    expect(reenvio.segundaChave).toBe(reenvio.primeiraChave);
+    expect(reenvio.reenvio.request.body).toEqual(reenvio.primeiroCorpo);
+    expect(edicao.form.disabled).toBe(true);
+    reenvio.reenvio.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('falha 503 com causa de campo não marca o campo e mostra o texto geral', () => {
+    edicao.abrirEdicao(campus);
+    edicao.salvar();
+    recusar(`${ESCRITA_URL}/${campus.id}`, 503, falhaDoServidorComCausa('Sigla'));
+
+    expect(mensagensDoControle(edicao.form.controls.sigla)).toEqual([]);
+    expect(edicao.erro()).toBe(TITULO_DA_FALHA_DO_SERVIDOR);
   });
 });

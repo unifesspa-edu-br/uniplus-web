@@ -25,6 +25,7 @@ export class UnidadeCidadeCampoComponent {
   protected readonly campo = viewChild(ValorDeMunicipioComponent);
   readonly selecionada = input.required<CidadeRef | null>();
   readonly erroDoSalvamento = input.required<string | null>();
+  readonly desabilitado = input(false);
   readonly escolher = output<CidadeRef>();
   readonly trocar = output<void>();
   protected readonly descricao = computed(() =>

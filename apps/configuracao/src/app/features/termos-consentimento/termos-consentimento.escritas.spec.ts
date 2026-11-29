@@ -114,7 +114,7 @@ describe('rascunho — escritas pela interface', () => {
     expect(document.activeElement).toBe(cena.botao('Salvar rascunho'));
   });
 
-  it('Enter num campo leva o foco ao botão e, no 500, o envio segue disponível', async () => {
+  it('Enter num campo leva o foco ao botão e, no 500, trava os dados e o envio segue disponível', async () => {
     cena = await montarDetalhe(ID);
     const texto = cena.elemento<HTMLTextAreaElement>('textarea');
     texto.focus();
@@ -125,7 +125,7 @@ describe('rascunho — escritas pela interface', () => {
     recusar(cena.controller.expectOne(RASCUNHO), 500, CODIGOS.erroInterno, 'Erro interno');
     await cena.propagar();
     await cena.propagar();
-    expect(desabilitado('textarea')).toBe(false);
+    expect(desabilitado('textarea')).toBe(true);
     expect(cena.avisos()).toEqual(['Erro interno']);
     expect(document.activeElement).toBe(cena.botao('Salvar rascunho'));
   });
@@ -326,7 +326,7 @@ describe('criação — escritas pela interface', () => {
     cena.controller.expectNone(ADMIN);
   });
 
-  it('Enter no nome leva o foco ao botão e, no 500, o envio segue disponível', async () => {
+  it('Enter no nome leva o foco ao botão e, no 500, trava os dados e o envio segue disponível', async () => {
     cena = await montarDetalhe(null);
     cena.edicao.criarForm.controls.nome.setValue('Termo novo');
     nome().focus();
@@ -337,7 +337,7 @@ describe('criação — escritas pela interface', () => {
     recusar(cena.controller.expectOne(ADMIN), 500, CODIGOS.erroInterno, 'Erro interno');
     await cena.propagar();
     await cena.propagar();
-    expect(desabilitado('input[formcontrolname="nome"]')).toBe(false);
+    expect(desabilitado('input[formcontrolname="nome"]')).toBe(true);
     expect(document.activeElement).toBe(cena.botao('Criar termo'));
     expect(cena.avisos()).toEqual(['Erro interno']);
   });

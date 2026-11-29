@@ -34,6 +34,8 @@ export class UnidadeFormularioComponent {
   readonly erro = input.required<string | null>();
   readonly anuncio = input.required<string>();
   readonly salvando = input.required<boolean>();
+  /** O envio anterior ficou sem desfecho: nada no formulário muda até o reenvio. */
+  readonly travado = input(false);
   readonly tipoNaoReconhecido = input.required<boolean>();
   readonly salvar = output<void>();
   readonly cancelar = output<void>();

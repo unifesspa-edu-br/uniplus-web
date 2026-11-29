@@ -85,7 +85,7 @@ test.describe('Curso — escritas', () => {
     await verificarRecusaDoNome(page);
   });
 
-  test('Enter num campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter num campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, { status: 500, corpo: ERRO_INTERNO });

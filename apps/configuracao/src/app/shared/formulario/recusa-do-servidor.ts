@@ -1,16 +1,14 @@
 import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import {
   type CausaDeCampo,
-  type CausaGeral,
   type ProblemDetails,
+  type ProblemValidationError,
+  distribuirCausas,
+  paginaDoErro,
   separarCausas,
+  textoDasCausas,
 } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
-
-/** A recusa que a API fez a um campo, com o nome do campo no servidor para achar o controle. */
-export interface RecusaDoServidor extends RecusaDoCampo {
-  readonly campo: string;
-}
 
 /** As recusas da API presas ao controle; vazia quando o controle não tem recusa do servidor. */
 export function recusasDoControle(controle: AbstractControl): readonly RecusaDoCampo[] {
@@ -90,78 +88,57 @@ export function descartarRecusasDoServidorPorCodigo(
   }
 }
 
-export const MENSAGEM_SEM_MAPEAMENTO =
-  'Não foi possível mapear os erros de validação. Revise os campos.';
-
-/** A recusa de campo do problema que aponta o campo dado, sem diferenciar maiúsculas de minúsculas. */
-export function causaDoCampo(problema: ProblemDetails, campo: string): CausaDeCampo | undefined {
-  return separarCausas(problema.errors).deCampo.find(
-    (causa) => causa.field.toLowerCase() === campo.toLowerCase(),
-  );
+/** As mensagens das causas gerais do problema em um só texto; `null` quando não há causa geral. */
+export function textoDaCausaGeral(problema: ProblemDetails): string | null {
+  return textoDasCausas(separarCausas(problema.errors).gerais);
 }
 
-/** O problema traz causa geral, que a tela mostra na área geral mesmo quando marcou campos. */
-export function temCausaGeral(problema: ProblemDetails): boolean {
-  return separarCausas(problema.errors).gerais.length > 0;
-}
-
-/** As mensagens das causas gerais em um só texto; `null` quando não há causa geral. */
-export function textoDasCausasGerais(gerais: readonly CausaGeral[]): string | null {
+/**
+ * O texto das causas que a tela não marcou em campo. Na falha do servidor (5xx) fica o texto que a
+ * tela sempre mostrou nesse caso: as causas sem campo, na ordem e sem tirar repetição.
+ */
+export function textoDasDemaisCausas(
+  problema: ProblemDetails,
+  demais: ReadonlyArray<Pick<ProblemValidationError, 'message'>>,
+): string | null {
+  if (problema.status < 500) return textoDasCausas(demais);
+  const gerais = separarCausas(problema.errors).gerais;
   return gerais.length === 0 ? null : gerais.map((causa) => causa.message).join(' ');
 }
 
-/** As mensagens das causas gerais do problema em um só texto; `null` quando não há causa geral. */
-export function textoDaCausaGeral(problema: ProblemDetails): string | null {
-  return textoDasCausasGerais(separarCausas(problema.errors).gerais);
-}
-
 /**
- * O texto da área geral da tela depois de marcar os campos: as mensagens das causas gerais e, quando
- * há recusa de campo e nenhuma foi aplicada, `MENSAGEM_SEM_MAPEAMENTO`. A causa geral não é recusa
- * de campo sem mapa, então sozinha não aciona essa mensagem. Sem nada a dizer, devolve `null`.
+ * A resposta traz causas que a tela pode mostrar: recusa abaixo de 500 com `errors` não vazio. As
+ * causas de uma falha do servidor (5xx) não marcam campo nem ocupam o resumo; fica o texto genérico.
  */
-export function textoDaAreaGeral(
-  aplicouAlgum: boolean,
-  causas: { readonly deCampo: readonly unknown[]; readonly gerais: readonly CausaGeral[] },
-): string | null {
-  const semMapa = causas.deCampo.length > 0 && !aplicouAlgum ? MENSAGEM_SEM_MAPEAMENTO : null;
-  const textos = [semMapa, textoDasCausasGerais(causas.gerais)].filter((texto) => texto !== null);
-  return textos.length === 0 ? null : textos.join(' ');
+export function temCausasDeRecusa(problema: Pick<ProblemDetails, 'status' | 'errors'>): boolean {
+  return problema.status < 500 && (problema.errors?.length ?? 0) > 0;
 }
 
 /**
- * Marca no formulário cada recusa de campo que a tela sabe mapear a um controle.
- * Devolve se alguma foi aplicada; sem nenhuma, quem chama mostra `MENSAGEM_SEM_MAPEAMENTO` em
- * vez de deixar o envio recusado sem explicação.
- */
-export function marcarRecusasDosCampos<TNome extends string>(
-  recusas: readonly RecusaDoServidor[],
-  formulario: { readonly controls: Record<TNome, AbstractControl> },
-  controleDoCampo: (campoDoServidor: string) => TNome | null,
-): boolean {
-  let aplicouAlgum = false;
-  for (const recusa of recusas) {
-    const nome = controleDoCampo(recusa.campo);
-    if (nome === null) continue;
-    const { codigo, mensagem, pagina } = recusa;
-    marcarRecusaDoServidor(formulario.controls[nome], codigo, mensagem, pagina);
-    aplicouAlgum = true;
-  }
-  return aplicouAlgum;
-}
-
-/**
- * Marca os campos que a tela mapeia e devolve o que dizer na área geral: as causas gerais e, se
- * nenhuma recusa de campo achou controle, `MENSAGEM_SEM_MAPEAMENTO`; `null` quando não há o que dizer.
+ * Marca no formulário todas as recusas de cada campo que a tela conhece, com a página que explica
+ * o código, e devolve o texto da área geral: as causas sem campo e as de campo sem controle, com o
+ * texto da API. Devolve `null` quando todas as causas foram aos campos.
  */
 export function aplicarRecusasDoProblema<TNome extends string>(
-  recusas: {
-    readonly deCampo: readonly RecusaDoServidor[];
-    readonly gerais: readonly CausaGeral[];
-  },
+  problema: ProblemDetails,
   formulario: { readonly controls: Record<TNome, AbstractControl> },
   controleDoCampo: (campoDoServidor: string) => TNome | null,
 ): string | null {
-  const aplicou = marcarRecusasDosCampos(recusas.deCampo, formulario, controleDoCampo);
-  return textoDaAreaGeral(aplicou, recusas);
+  if (!temCausasDeRecusa(problema)) return null;
+  const { porCampo, gerais } = distribuirCausas(problema.errors, controleDoCampo);
+  porCampo.forEach((causas, nome) =>
+    marcarCausasNoControle(formulario.controls[nome], causas, problema),
+  );
+  return textoDasCausas(gerais);
+}
+
+/** Marca no controle todas as causas do campo dele, cada uma com a página que explica o código. */
+export function marcarCausasNoControle(
+  controle: AbstractControl,
+  causas: readonly CausaDeCampo[],
+  problema: ProblemDetails,
+): void {
+  for (const { code, message } of causas) {
+    marcarRecusaDoServidor(controle, code, message, paginaDoErro(problema, code));
+  }
 }

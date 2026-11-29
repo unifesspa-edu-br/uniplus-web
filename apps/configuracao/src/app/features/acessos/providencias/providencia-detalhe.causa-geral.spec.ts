@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProblemValidationError } from '@uniplus/shared-core/http';
+import {
+  CAUSAS_SEM_LUGAR_NA_TELA,
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+} from '../../../shared/formulario/recusas.testing';
 import { ProvidenciaDetalhePage } from './providencia-detalhe.page';
 import {
   ADMINISTRAR,
@@ -33,7 +39,15 @@ describe('ProvidenciaDetalhePage — causa geral na recusa do atendimento', () =
   const daRevogacao = <T extends HTMLElement>(seletor: string) =>
     document.querySelector(`cfg-revogar-concessao-dialog ${seletor}`) as T;
 
-  async function recusarAtendimento(code: string): Promise<void> {
+  const EMAIL_E_CAUSA_GERAL = [
+    { field: 'confirmacaoEmail', code: CODIGO_DO_EMAIL, message: 'O e-mail não confere.' },
+    { code: 'bloqueada', message: 'A providência está bloqueada.' },
+  ];
+
+  async function recusarAtendimento(
+    code: string,
+    errors: readonly ProblemValidationError[] = EMAIL_E_CAUSA_GERAL,
+  ): Promise<void> {
     tela = montar(ProvidenciaDetalhePage, [ADMINISTRAR]);
     tela.fixture.componentRef.setInput('id', ID);
     tela.fixture.detectChanges();
@@ -46,14 +60,7 @@ describe('ProvidenciaDetalhePage — causa geral na recusa do atendimento', () =
     await assentar();
     botao('Revogar concessão')?.click();
     await assentar();
-    tela.http.expectOne(`${DETALHE}/atendimento`).flush(
-      ...problema(422, code, {
-        errors: [
-          { field: 'confirmacaoEmail', code: CODIGO_DO_EMAIL, message: 'O e-mail não confere.' },
-          { code: 'bloqueada', message: 'A providência está bloqueada.' },
-        ],
-      }),
-    );
+    tela.http.expectOne(`${DETALHE}/atendimento`).flush(...problema(422, code, { errors }));
     await assentar();
   }
 
@@ -70,5 +77,17 @@ describe('ProvidenciaDetalhePage — causa geral na recusa do atendimento', () =
 
     expect(daRevogacao('input[type="email"]').getAttribute('aria-invalid')).toBe('true');
     expect(document.body.textContent).toContain('A providência está bloqueada.');
+  });
+
+  it('marca nos campos todas as causas do e-mail e do motivo e mostra no diálogo as demais', async () => {
+    const doEmail = duasCausasDoCampo('confirmacaoEmail');
+    const doMotivo = { field: 'Motivo', code: 'motivo_vago', message: 'Motivo vago.' };
+    await recusarAtendimento(CODIGO_DO_EMAIL, [...doEmail, doMotivo, ...CAUSAS_SEM_LUGAR_NA_TELA]);
+
+    const erroDoEmail = daRevogacao('input[type="email"]').closest('.field');
+    for (const mensagem of MENSAGENS_DO_CAMPO) expect(erroDoEmail?.textContent).toContain(mensagem);
+    expect(daRevogacao('textarea').getAttribute('aria-invalid')).toBe('true');
+    const alerta = daRevogacao('ui-alert').textContent;
+    for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 });

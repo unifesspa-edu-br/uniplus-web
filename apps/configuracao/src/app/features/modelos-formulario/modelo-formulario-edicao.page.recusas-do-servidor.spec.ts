@@ -4,6 +4,12 @@ import {
   type FatoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
+import {
+  MENSAGENS_DO_CAMPO,
+  duasCausasDoCampo,
+  mensagensDoControle,
+} from '../../shared/formulario/recusas.testing';
+import { EdicaoDoConteudoDoModelo } from './edicao-do-conteudo-do-modelo';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ModeloFormularioEdicaoPage } from './modelo-formulario-edicao.page';
 import {
@@ -16,6 +22,13 @@ import {
   responderCarga,
   salvar,
 } from './modelo-formulario-edicao.page.testing';
+
+/** Causas que a tela não tem onde marcar, com a sem campo repetida. */
+const SEM_LUGAR_E_REPETIDA = [
+  { field: 'Desconhecido', code: 'y', message: 'Campo desconhecido recusado.' },
+  { code: 'z', message: 'O modelo está bloqueado.' },
+  { code: 'z', message: 'O modelo está bloqueado.' },
+];
 
 describe('ModeloFormularioEdicaoPage', () => {
   let fixture: ComponentFixture<ModeloFormularioEdicaoPage>;
@@ -130,18 +143,23 @@ describe('ModeloFormularioEdicaoPage', () => {
     );
   });
 
-  async function recusar(tela: HTMLElement, errors: readonly object[]): Promise<HTMLElement> {
+  async function recusar(
+    tela: HTMLElement,
+    errors: readonly object[],
+    status = 422,
+  ): Promise<HTMLElement> {
     salvar(tela);
     const gravacao = controller.expectOne((r) => r.method === 'PUT');
     await propagar();
     gravacao.flush(
       JSON.stringify({
-        status: 422,
+        status,
         title: 'Requisição inválida',
         code: 'uniplus.validacao',
+        traceId: 'trace',
         errors,
       }),
-      PROBLEMA,
+      { ...PROBLEMA, status },
     );
     await propagar();
     return propagar();
@@ -161,6 +179,21 @@ describe('ModeloFormularioEdicaoPage', () => {
     const depois = await recusar(tela, [{ field: 'Nome', code: 'x', message: 'Nome já usado.' }]);
 
     expect(document.activeElement).toBe(depois.querySelector('input[formcontrolname="nome"]'));
+  });
+
+  it('marca todas as recusas do nome e resume as que a tela não tem onde marcar', async () => {
+    const tela = await carregar();
+    const semLugar = [
+      { field: 'Desconhecido', code: 'y', message: 'Campo desconhecido recusado.' },
+      { code: 'z', message: 'O modelo está bloqueado.' },
+    ];
+
+    const depois = await recusar(tela, [...duasCausasDoCampo('Nome'), ...semLugar]);
+
+    const doNome = depois.querySelector('#cfg-modelo-ed-nome-erro')?.textContent;
+    for (const mensagem of MENSAGENS_DO_CAMPO) expect(doNome).toContain(mensagem);
+    const resumo = depois.querySelector('.cfg-modelo-resumo')?.textContent;
+    for (const causa of semLugar) expect(resumo).toContain(causa.message);
   });
 
   it('a recusa que não aponta campo leva o foco ao resumo', async () => {
@@ -183,7 +216,7 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(document.activeElement).toBe(depois.querySelector('#cfg-modelo-resumo'));
   });
 
-  it('numa falha 500, resume o motivo e mantém a gravação disponível', async () => {
+  it('numa falha 500, resume o motivo, trava os dados e mantém a gravação disponível', async () => {
     const tela = await carregar();
     salvar(tela);
 
@@ -193,6 +226,24 @@ describe('ModeloFormularioEdicaoPage', () => {
     const depois = await propagar();
 
     expect(depois.querySelector('.cfg-modelo-resumo')?.textContent).toContain('Erro interno');
-    expect(depois.querySelector<HTMLFieldSetElement>('fieldset.form-grid')?.disabled).toBe(false);
+    expect(depois.querySelector<HTMLFieldSetElement>('fieldset.form-grid')?.disabled).toBe(true);
+    const botao = depois.querySelector('button[form="cfg-modelo-edicao"]');
+    expect(botao?.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar, sem repetir e sem o título', async () => {
+    const tela = await carregar();
+    const depois = await recusar(
+      tela,
+      [...duasCausasDoCampo('Nome'), ...SEM_LUGAR_E_REPETIDA],
+      409,
+    );
+
+    const edicao = fixture.debugElement.injector.get(EdicaoDoConteudoDoModelo);
+    expect(mensagensDoControle(edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    const resumo = [...depois.querySelectorAll('.cfg-modelo-resumo li')].map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(resumo).toEqual(['Campo desconhecido recusado.', 'O modelo está bloqueado.']);
   });
 });

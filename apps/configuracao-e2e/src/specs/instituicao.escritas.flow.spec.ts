@@ -93,7 +93,7 @@ test.describe('Instituição — escritas', () => {
     expect(chaves[2]).not.toBe(chaves[1]);
   });
 
-  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
+  test('Enter no campo leva o foco ao botão de salvar e, na falha 500, trava os campos e deixa só o envio disponível', async ({
     page,
   }) => {
     const { liberar, envios } = await mockApi(page, [{ status: 500, corpo: ERRO_INTERNO }]);
@@ -105,8 +105,9 @@ test.describe('Instituição — escritas', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     liberar();
     await expect(formulario.getByText('Falha ao gravar a instituição')).toBeVisible();
-    await expect(nome).toBeEnabled();
+    await expect(nome).toBeDisabled();
     await expect(formulario.getByRole('button', { name: 'Salvar instituição' })).toBeFocused();
+    await expect(formulario.getByRole('button', { name: 'Salvar instituição' })).toBeEnabled();
     expect(envios).toEqual(['PUT']);
   });
 
@@ -131,7 +132,7 @@ test.describe('Instituição — escritas', () => {
     await formulario.getByRole('button', { name: 'Salvar instituição' }).click();
     liberar();
     const mensagem = formulario.locator('ui-endereco-geo .field__error');
-    await expect(mensagem).toHaveText('A cidade não corresponde ao CEP informado.');
+    await expect(mensagem).toHaveText('Cidade: A cidade não corresponde ao CEP informado.');
     await expect(mensagem).toBeFocused();
     await expect(formulario.locator('ui-endereco-geo fieldset')).toHaveAttribute(
       'aria-describedby',

@@ -29,7 +29,7 @@
     novalidate
     class="form-drawer__form"
   >
-    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
+    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando() || travado()">
       <div class="form-grid">
         <ui-select
           idDoCampo="cfg-blbr-tipo"
@@ -86,6 +86,7 @@
           <cfg-campo-de-municipios
             class="form-grid__full"
             [dados]="municipios()"
+            [desabilitado]="travado()"
             (escolher)="escolherMunicipios.emit($event)"
             (remover)="removerMunicipio.emit($event)"
           />

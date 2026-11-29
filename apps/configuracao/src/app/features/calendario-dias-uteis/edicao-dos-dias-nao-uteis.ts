@@ -1,15 +1,9 @@
 import { AbrangenciaCodigo } from '@uniplus/shared-data/configuracao';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl } from '@angular/forms';
 import { Observable } from 'rxjs';
-import {
-  ApiResult,
-  type CausaDeCampo,
-  ProblemDetails,
-  ProblemI18nService,
-  separarCausas,
-} from '@uniplus/shared-core/http';
-import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CalendarioDiasUteisApi, CalendarioDiasUteisDto } from '@uniplus/shared-data/configuracao';
 import { aguardarRecarga } from '../../shared/foco';
@@ -17,13 +11,21 @@ import { PARA_SIGLA, DATA_DUPLICADA_MESSAGE } from './calendario-dias-uteis.util
 import { CalendarioStore } from './calendario.store';
 import {
   aplicarAbrangencia,
-  aplicarErroNoDia,
   comandoDoDiaNaoUtil,
+  controleDoDiaNoServidor,
   criarGrupoDeDiaNaoUtil,
+  type GrupoDoDia,
 } from './dia-nao-util-form';
-import { aplicarPoliticaDaFalha, TipoDeFalha } from './falha-do-calendario';
+import { aplicarPoliticaDaFalha, marcarCausasDoCalendario, semCausas } from './falha-do-calendario';
 import { SelecaoDoDia } from './selecao-do-dia';
-import { descartarRecusasDoServidor, textoDasCausasGerais } from '../../shared/formulario';
+import { descartarRecusasDoServidor } from '../../shared/formulario';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
+
+type DadosDoDia = ReturnType<GrupoDoDia['getRawValue']>;
 
 const ORIENTACAO_DA_DUPLICIDADE =
   'Escolha outra abrangência ou região, ou cancele para manter o que já está cadastrado.';
@@ -54,23 +56,47 @@ export class EdicaoDosDiasNaoUteis {
   /** A recusa que vale para o formulário inteiro, sem campo próprio onde caber. */
   readonly erro = signal<string | null>(null);
   private readonly recusa = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  /** Um envio por dia do calendário aberto: reabrir o mesmo dia retoma o envio sem desfecho. */
+  private readonly envio = new EnvioPendente<DadosDoDia>();
 
   /** Dentro do diálogo: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncio = computed(() =>
     this.salvando() ? 'Adicionando o dia não útil.' : this.recusa(),
   );
 
+  constructor() {
+    // A recusa vale para o que foi enviado: editar o formulário a tira da tela.
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.erro.set(null));
+  }
+
   /** A data vem do dia clicado na grade e não se edita: o campo fica à vista como contexto. */
   abrirCadastro(): void {
     if (this.salvando()) {
       return;
     }
-    this.chave.set(idempotencyKey.create());
+    const data = this.selecao.dia()?.data ?? '';
+    const pendente = this.envio.abrir(`${this.store.calendarioId()}|${data}`);
     this.reiniciar();
-    this.form.controls.data.setValue(this.selecao.dia()?.data ?? '');
-    this.form.controls.data.disable();
+    this.form.controls.data.setValue(data);
+    if (pendente !== null) this.retomarEnvio(pendente);
+    this.travarOsCampos();
     this.aberto.set(true);
+  }
+
+  /** Os dados do envio sem desfecho voltam como foram: a abrangência primeiro, que ajusta as regras. */
+  private retomarEnvio(pendente: DadosDoDia): void {
+    this.form.controls.abrangencia.setValue(pendente.abrangencia);
+    aplicarAbrangencia(this.form);
+    this.form.reset(pendente);
+    this.erro.set(AVISO_DO_ENVIO_PENDENTE);
+  }
+
+  /** Com envio sem desfecho, o formulário inteiro; sem, só a data, que vem do dia clicado. */
+  private travarOsCampos(): void {
+    travarEnquantoAguardaReenvio(this.form, this.envio);
+    this.form.controls.data.disable({ emitEvent: false });
   }
 
   fechar(): void {
@@ -107,7 +133,7 @@ export class EdicaoDosDiasNaoUteis {
     }
     const comando = comandoDoDiaNaoUtil(this.form);
     if (comando === null) return;
-    const contexto = withIdempotencyKey(this.chave());
+    const contexto = this.envio.contexto(this.form.getRawValue());
     this.gravar(this.api.criaNovaData(this.store.calendarioId(), comando, contexto));
   }
 
@@ -123,14 +149,14 @@ export class EdicaoDosDiasNaoUteis {
   }
 
   private concluir(result: ApiResult<CalendarioDiasUteisDto | void>): void {
+    this.envio.concluir(result);
+    this.travarOsCampos();
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusa.set(this.erro() ? '' : 'Revise os campos indicados.');
       return;
     }
     this.notifications.success('Dia não útil adicionado');
-    // A chave gasta fica associada ao corpo já aceito: reutilizá-la devolveria `body_mismatch`.
-    this.chave.set(idempotencyKey.create());
     this.aberto.set(false);
     this.selecao.fecharPainel();
     this.recarga.iniciar();
@@ -138,35 +164,29 @@ export class EdicaoDosDiasNaoUteis {
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
-    const falha = aplicarPoliticaDaFalha(problem, this.chave, this.notifications);
-    const causas = separarCausas(problem.errors);
-    const apontou = falha.tipo === 'campos' && this.aplicarErrosDeValidacao(causas.deCampo);
-    const geral = textoDasCausasGerais(causas.gerais);
-    this.erro.set(this.textoDaRecusa(problem, falha.tipo, geral, apontou));
+    const falha = aplicarPoliticaDaFalha(problem, this.notifications);
+    const geral = marcarCausasDoCalendario(problem, (campo) => this.controleNoServidor(campo));
+    this.erro.set(this.textoDaRecusa(problem, falha.dataDuplicada, geral));
+  }
+
+  /** A data vem do dia clicado e não se edita aqui: a causa dela vai ao alerta. */
+  private controleNoServidor(campo: string): AbstractControl | null {
+    const controle = controleDoDiaNoServidor(this.form, campo);
+    return controle === this.form.controls.data ? null : controle;
   }
 
   /**
-   * A data vem do dia clicado e não se edita aqui, então a duplicidade não tem campo onde ser
-   * corrigida: o alerta diz o que ainda dá para mudar, para a tentativa seguinte ser diferente. A
-   * causa geral, quando a API envia, dá o motivo no lugar do texto padrão e a orientação continua.
+   * Na duplicidade, a data não tem campo onde ser corrigida: o alerta traz a causa e diz o que ainda
+   * dá para mudar, para a tentativa seguinte ser diferente. O título só entra sem causa nenhuma.
    */
   private textoDaRecusa(
     problem: ProblemDetails,
-    tipo: TipoDeFalha,
+    dataDuplicada: boolean,
     geral: string | null,
-    apontou: boolean,
   ): string | null {
-    if (tipo === 'dataDuplicada') {
+    if (dataDuplicada) {
       return `${geral ?? DATA_DUPLICADA_MESSAGE} ${ORIENTACAO_DA_DUPLICIDADE}`;
     }
-    return geral ?? (apontou ? null : this.problemI18n.resolve(problem).title);
-  }
-
-  private aplicarErrosDeValidacao(errors: readonly CausaDeCampo[]): boolean {
-    let aplicouAlgum = false;
-    for (const erro of errors) {
-      aplicouAlgum = aplicarErroNoDia(this.form, erro) || aplicouAlgum;
-    }
-    return aplicouAlgum;
+    return geral ?? (semCausas(problem) ? this.problemI18n.resolve(problem).title : null);
   }
 }

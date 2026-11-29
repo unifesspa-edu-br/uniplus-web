@@ -18,7 +18,7 @@
     novalidate
     class="form-drawer__form"
   >
-    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
+    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando() || travado()">
       <section aria-labelledby="cfg-form-identificadores">
         <h3 id="cfg-form-identificadores" class="form-section__title">Identificadores</h3>
         <ui-alert variant="info" [dynamic]="false">

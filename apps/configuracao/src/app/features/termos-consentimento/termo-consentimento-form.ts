@@ -47,6 +47,12 @@ export function controleDoCampoDoServidor(field: string): keyof CriarForm | null
   return campo === null ? null : CONTROLE_DO_CAMPO[campo];
 }
 
+/** O controle do rascunho que recebe o campo do servidor; o nome não se edita no rascunho. */
+export function controleDoRascunhoDoServidor(field: string): keyof RascunhoForm | null {
+  const nome = controleDoCampoDoServidor(field);
+  return nome === null || nome === 'nome' ? null : nome;
+}
+
 function controleDeTexto(maximo: number): FormControl<string> {
   return new FormControl('', { nonNullable: true, validators: [Validators.maxLength(maximo)] });
 }

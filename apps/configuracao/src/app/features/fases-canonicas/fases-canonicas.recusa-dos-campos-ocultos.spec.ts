@@ -1,3 +1,10 @@
+import {
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import axe from 'axe-core';
 import { FaseCanonicaDto } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -50,6 +57,8 @@ const recusaDe = (campo: string, mensagem: string) =>
       { field: campo, code: 'uniplus.configuracao.fase_canonica.invalido', message: mensagem },
     ],
   });
+
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('Nome', PEDIDO_EM_PROCESSAMENTO);
 
 describe('FasesCanonicasPage — recusa da API em campo normalmente oculto', () => {
   let cena: CenaDaPagina;
@@ -172,5 +181,20 @@ describe('FasesCanonicasPage — recusa da API em campo normalmente oculto', () 
 
     expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
     expect(resultado.passes.map((regra) => regra.id)).toContain('label');
+  });
+
+  it('o 409 de processamento com causas mostra cada causa no seu lugar, sem o título, e mantém a chave', async () => {
+    await abrir(ISENCAO);
+    cena.edicao.salvar();
+    const put = cena.controller.expectOne((r) => r.method === 'PUT');
+    const chave = put.request.headers.get('Idempotency-Key');
+    put.flush(...problema(409, PROCESSANDO_COM_CAUSAS));
+    await atualizar();
+
+    expect(mensagensDoControle(cena.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(cena.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    cena.edicao.salvar();
+    const segunda = cena.controller.expectOne((r) => r.method === 'PUT');
+    expect(segunda.request.headers.get('Idempotency-Key')).toBe(chave);
   });
 });

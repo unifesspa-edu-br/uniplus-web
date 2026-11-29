@@ -1,3 +1,14 @@
+import {
+  CORPO_DO_PEDIDO_EM_PROCESSAMENTO,
+  MENSAGENS_DO_CAMPO,
+  TITULO_DA_FALHA_DO_SERVIDOR,
+  falhaDoServidorComCausa,
+  reenviarDepoisDoProcessamento,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  TITULO_DA_RECUSA_COM_CAUSAS,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CenarioDaPaginaDeUnidades,
@@ -16,6 +27,8 @@ import {
   reitoria,
   sucesso,
 } from './unidades.testing';
+
+const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
 
 describe('UnidadesPage — recusas do servidor', () => {
   let p: CenarioDaPaginaDeUnidades;
@@ -120,7 +133,9 @@ describe('UnidadesPage — recusas do servidor', () => {
 
     it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
       await p.abrirCadastro();
-      (await p.enviar()).flush(...problema(500, { code: ERRO_INTERNO }));
+      (await p.enviar()).flush(
+        ...problema(422, { code: 'uniplus.validacao', title: 'Dados recusados.' }),
+      );
       await p.propagar();
       expect(p.alertaDoDrawer()).toBeTruthy();
 
@@ -173,5 +188,70 @@ describe('UnidadesPage — recusas do servidor', () => {
       expect(p.sucessos).toHaveBeenCalledWith('Unidade removida', 'REIT');
       expect(p.statusDaPagina()).toBe('Unidade REIT removida.');
     });
+  });
+
+  it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {
+    await p.abrirCadastro();
+    (await p.enviar()).flush(...problema(409, CONFLITO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(p.edicao.erro()).not.toContain(TITULO_DA_RECUSA_COM_CAUSAS);
+  });
+
+  it('o 409 de processamento com causas mantém a chave e mostra as causas', async () => {
+    await p.abrirCadastro();
+    const primeira = await p.enviar();
+    const chave = chaveDeIdempotencia(primeira);
+    primeira.flush(...problema(409, { ...CONFLITO_COM_CAUSAS, code: PROCESSANDO }));
+    await p.propagar();
+
+    expect(mensagensDoControle(p.edicao.form.controls.nome)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
+    expect(chaveDeIdempotencia(await p.enviar())).toBe(chave);
+  });
+
+  it('pedido em processamento: reabrir o cadastro trava os dados e reenvia com a mesma chave', async () => {
+    const reenvio = await reenviarDepoisDoProcessamento({
+      abrir: () => p.abrirCadastro(),
+      reabrir: async () => {
+        p.novo().click();
+        await p.responderAConsultaDasUnidades();
+      },
+      enviar: () => p.enviar(),
+      responderEmProcessamento: async (req) => {
+        req.flush(...problema(409, CORPO_DO_PEDIDO_EM_PROCESSAMENTO));
+        await p.propagar();
+      },
+      fechar: async () => {
+        p.edicao.fechar();
+        await p.propagar();
+      },
+    });
+
+    expect(reenvio.segundaChave).toBe(reenvio.primeiraChave);
+    expect(reenvio.reenvio.request.body).toEqual(reenvio.primeiroCorpo);
+    expect(p.edicao.form.disabled).toBe(true);
+    reenvio.reenvio.flush(...criado());
+    await p.responderAConsultaDasUnidades([reitoria]);
+  });
+
+  it('falha 503 com causa de campo não marca o campo e mostra o texto geral', async () => {
+    await p.abrirCadastro();
+    (await p.enviar()).flush(...problema(503, falhaDoServidorComCausa('Nome')));
+    await p.propagar();
+
+    expect(p.campo('nome').getAttribute('aria-invalid')).not.toBe('true');
+    expect(p.alertaDoDrawer().textContent).toContain(TITULO_DA_FALHA_DO_SERVIDOR);
+  });
+
+  it('com o envio pendente, a busca da cidade fica desabilitada', async () => {
+    await p.abrirCadastro();
+    (await p.enviar()).flush(...problema(503, falhaDoServidorComCausa('Nome')));
+    await p.propagar();
+
+    const campo = p.elemento<HTMLInputElement>('cfg-unidade-cidade-campo input[role="combobox"]');
+    expect(campo.disabled).toBe(true);
   });
 });

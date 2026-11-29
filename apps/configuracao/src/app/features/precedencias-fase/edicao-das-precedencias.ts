@@ -7,14 +7,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   STATUS_HTTP,
-  recusasDoProblema,
-  type RecusasDoProblema,
 } from '@uniplus/shared-core/http';
-import {
-  deveRotacionarIdempotencyKey,
-  idempotencyKey,
-  withIdempotencyKey,
-} from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PrecedenciaFaseDto, PrecedenciasFaseApi } from '@uniplus/shared-data/configuracao';
 import { aguardarRecarga } from '../../shared/foco';
@@ -31,12 +24,19 @@ import {
   valoresEmBrancoDaPrecedencia,
 } from './precedencia-form';
 import { PrecedenciasFaseStore } from './precedencias-fase.store';
-import { type AndamentoDaEscrita, ROTULOS_PADRAO_DA_ESCRITA } from '../../shared/escrita';
+import {
+  type AndamentoDaEscrita,
+  ROTULOS_PADRAO_DA_ESCRITA,
+  AVISO_DO_ENVIO_PENDENTE,
+  EnvioPendente,
+  abrirNoFormulario,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import {
   aplicarRecusasDoProblema,
   validarParaEnvio,
   marcarRecusaDoServidor,
-  textoDaCausaGeral,
+  temCausasDeRecusa,
 } from '../../shared/formulario';
 
 type Escrita = 'salvando' | 'removendo';
@@ -82,7 +82,7 @@ export class EdicaoDasPrecedencias {
   private readonly recusaDoSalvamento = signal('');
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
-  private readonly chave = signal(idempotencyKey.create());
+  private readonly envio = new EnvioPendente<ReturnType<typeof valoresEmBrancoDaPrecedencia>>();
   private readonly linhaPerdida = signal(false);
 
   /**
@@ -168,7 +168,7 @@ export class EdicaoDasPrecedencias {
   }
 
   private requisicaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> {
-    const contexto = withIdempotencyKey(this.chave());
+    const contexto = this.envio.contexto(this.form.getRawValue());
     return id === null
       ? this.api.criar(comandoDeCriacao(this.form), contexto)
       : this.api.atualizar(id, comandoDeAtualizacao(id, this.form), contexto);
@@ -196,9 +196,9 @@ export class EdicaoDasPrecedencias {
     this.linhaPerdida.set(false);
     this.limparResultados();
     this.arestaEmEdicaoId.set(id);
-    this.form.reset(valores);
+    const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
     this.limparRecusasDoEnvio();
-    this.renovarChave();
+    if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
   }
 
@@ -218,6 +218,8 @@ export class EdicaoDasPrecedencias {
   }
 
   private concluirSalvamento(result: ApiResult<string | void>, modo: ModoFormulario): void {
+    this.envio.concluir(result);
+    travarEnquantoAguardaReenvio(this.form, this.envio);
     if (!result.ok) {
       this.aplicarFalha(result.problem);
       this.recusaDoSalvamento.set(this.erro() ? '' : 'Revise os campos indicados.');
@@ -227,7 +229,6 @@ export class EdicaoDasPrecedencias {
     this.resultadoDoSalvamento.set(criado ? 'Aresta criada.' : 'Aresta atualizada.');
     this.notifications.success(criado ? 'Aresta criada' : 'Aresta atualizada');
     this.aberto.set(false);
-    this.renovarChave();
     this.recarregar();
   }
 
@@ -267,31 +268,23 @@ export class EdicaoDasPrecedencias {
     this.resultadoDoSalvamento.set('');
   }
 
+  /**
+   * A aresta ausente sai da lista em qualquer caso. Com causas abaixo de 500, elas decidem o lugar de cada
+   * mensagem; sem causas, o código liga a recusa ao campo, e o resto vai ao alerta.
+   */
   private aplicarFalha(problem: ProblemDetails): void {
-    if (deveRotacionarIdempotencyKey(problem)) this.renovarChave();
-    if (this.aplicarRecusaDoGrafo(problem)) {
-      const geral = textoDaCausaGeral(problem);
-      if (geral !== null) this.erro.set(geral);
-      return;
-    }
-    if (problem.status === STATUS_HTTP.RECUSA_DE_NEGOCIO && problem.errors?.length) {
-      this.aplicarErrosDeValidacao(recusasDoProblema(problem));
-      return;
-    }
+    if (ausente(problem)) this.recarregarSemALinha();
+    if (temCausasDeRecusa(problem)) this.aplicarErrosDeValidacao(problem);
+    else if (ausente(problem) || !this.marcarPeloCodigo(problem)) this.recusarSemCampo(problem);
+  }
+
+  private recusarSemCampo(problem: ProblemDetails): void {
     this.erro.set(this.problemI18n.resolve(problem).title);
     if (problem.status >= 500) this.notifications.errorFromProblem(problem);
   }
 
-  /**
-   * DomainError não traz `errors[]` (só o pipeline de validação traz): as recusas do grafo são
-   * reconhecidas pelo `code`. Devolve se tratou a recusa.
-   */
-  private aplicarRecusaDoGrafo(problem: ProblemDetails): boolean {
-    if (ausente(problem)) {
-      this.recarregarSemALinha();
-      this.erro.set(this.problemI18n.resolve(problem).title);
-      return true;
-    }
+  /** Marca o campo que o código da recusa aponta e diz se havia um. */
+  private marcarPeloCodigo(problem: ProblemDetails): boolean {
     const controle = this.controleDaRecusa(problem.code);
     if (controle === null) return false;
     marcarRecusaDoServidor(controle, problem.code, this.problemI18n.resolve(problem).title);
@@ -304,12 +297,8 @@ export class EdicaoDasPrecedencias {
     return campo === undefined ? null : this.form.controls[campo];
   }
 
-  private aplicarErrosDeValidacao(recusas: RecusasDoProblema): void {
-    this.erro.set(aplicarRecusasDoProblema(recusas, this.form, controleDoCampoDoServidor));
-  }
-
-  private renovarChave(): void {
-    this.chave.set(idempotencyKey.create());
+  private aplicarErrosDeValidacao(problem: ProblemDetails): void {
+    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
   }
 }
 

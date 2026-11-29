@@ -1,3 +1,10 @@
+import {
+  MENSAGENS_DO_CAMPO,
+  PEDIDO_EM_PROCESSAMENTO,
+  TEXTO_DAS_CAUSAS_SEM_LUGAR,
+  mensagensDoControle,
+  recusaComCausas,
+} from '../../shared/formulario/recusas.testing';
 import { SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -17,6 +24,8 @@ const valido = {
   subclassificacao: 'CARENCIA_SOCIOECONOMICA',
   descricao: 'A renda supera o limite.',
 };
+
+const PROCESSANDO_COM_CAUSAS = recusaComCausas('Descricao', PEDIDO_EM_PROCESSAMENTO);
 
 describe('MotivosDeDecisaoPage — recusas', () => {
   let p: Pagina;
@@ -233,5 +242,16 @@ describe('MotivosDeDecisaoPage — recusas', () => {
     await p.propagar();
     p.edicao.fechar();
     expect(p.edicao.aberto()).toBe(false);
+  });
+
+  it('o 409 de processamento com causas trava o formulário para o reenvio e mostra cada causa no seu lugar', async () => {
+    await abrirCadastro();
+    (await enviarCriacao()).flush(...problema(409, PROCESSANDO_COM_CAUSAS));
+    await p.propagar();
+
+    expect(p.edicao.aguardandoReenvio()).toBe(true);
+    expect(p.elemento<HTMLInputElement>('[formcontrolname="codigo"]').disabled).toBe(true);
+    expect(mensagensDoControle(p.edicao.form.controls.descricao)).toEqual(MENSAGENS_DO_CAMPO);
+    expect(p.edicao.erro()).toBe(TEXTO_DAS_CAUSAS_SEM_LUGAR);
   });
 });

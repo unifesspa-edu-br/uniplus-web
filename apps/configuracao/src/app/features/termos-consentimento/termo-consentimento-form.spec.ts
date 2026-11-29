@@ -8,6 +8,7 @@ import {
   comandoDeCriacao,
   comandoDeRascunho,
   controleDoCampoDoServidor,
+  controleDoRascunhoDoServidor,
   criarFormulario,
   criarFormularioRascunho,
   valoresDoRascunho,
@@ -85,5 +86,13 @@ describe('controleDoCampoDoServidor', () => {
 
   it('devolve null para campo que o formulário não tem', () => {
     expect(controleDoCampoDoServidor('Inexistente')).toBeNull();
+  });
+});
+
+describe('controleDoRascunhoDoServidor', () => {
+  it('leva ao controle do rascunho os campos que ele tem e devolve null para o nome', () => {
+    expect(controleDoRascunhoDoServidor('TextoRascunho')).toBe('texto');
+    expect(controleDoRascunhoDoServidor('Nome')).toBeNull();
+    expect(controleDoRascunhoDoServidor('Inexistente')).toBeNull();
   });
 });
