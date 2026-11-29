@@ -61,7 +61,12 @@ test.describe('Termo de consentimento — remoção e lista', () => {
     await confirmar.click();
     liberar();
     await expect(page).toHaveURL(/\/termos-consentimento$/);
-    await expect(page.getByText('Termo removido')).toBeVisible();
+    await expect(
+      page.getByTestId('notification-host-title').filter({ hasText: 'Termo removido' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('notification-host-anuncio-polido')).toContainText(
+      'Termo removido',
+    );
     await expect(tituloDaLista(page)).toBeFocused();
     await expect(page.getByText('Nenhum termo de consentimento cadastrado')).toBeVisible({
       timeout: 10_000,

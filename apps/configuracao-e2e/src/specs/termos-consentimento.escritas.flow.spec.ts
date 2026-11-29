@@ -61,7 +61,12 @@ test.describe('Termo de consentimento — rascunho e ações', () => {
     await page.keyboard.press('Escape');
     expect(envios).toEqual(['PUT :id/rascunho']);
     liberar();
-    await expect(page.getByText('Rascunho salvo')).toBeVisible();
+    await expect(
+      page.getByTestId('notification-host-title').filter({ hasText: 'Rascunho salvo' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('notification-host-anuncio-polido')).toContainText(
+      'Rascunho salvo',
+    );
     await expect(salvar).toHaveAttribute('aria-disabled', 'true');
     await expect(texto).toBeEnabled({ timeout: 10_000 });
     await expect(salvar).toHaveText('Salvar rascunho');
@@ -139,7 +144,12 @@ test.describe('Termo de consentimento — rascunho e ações', () => {
     });
     await page.getByRole('button', { name: 'Promover a versão' }).click();
     liberar();
-    await expect(page.getByText('Nova versão promovida')).toBeVisible();
+    await expect(
+      page.getByTestId('notification-host-title').filter({ hasText: 'Nova versão promovida' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('notification-host-anuncio-polido')).toContainText(
+      'Nova versão promovida',
+    );
     await expect(page.getByRole('button', { name: 'Promover a versão' })).toBeDisabled({
       timeout: 10_000,
     });
