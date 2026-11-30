@@ -1,3 +1,5 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import type { CorpoEnviado } from '../../../shared/gravacao/resultado-da-gravacao';
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { isApiOk, type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
@@ -63,7 +65,18 @@ export class GravacaoDosFormularios {
   /** As recusas da última gravação, por código, distribuídas contra o conteúdo ENVIADO — sem os dados básicos. */
   readonly recusas = signal<ReadonlyMap<string, RecusasDoConteudo>>(new Map());
 
+  private limparRecusas(): void {
+    this.recusas.set(new Map());
+  }
+
   constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.passo === 'Formulários' && aviso.recurso !== 'documentosExigidos')
+          this.limparRecusas();
+      });
+
     // O que o passo guarda de um processo não pode valer para o seguinte.
     effect(() => {
       this.store.geracao();
@@ -151,7 +164,7 @@ export class GravacaoDosFormularios {
     geracao: number,
     faseIdPorCodigo: ReadonlyMap<string, string>,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    this.recusas.set(new Map());
+    this.limparRecusas();
     const temporal = await this.gravarPoliticaDaIdade(processoId, faseIdPorCodigo);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (temporal !== null) return temporal;

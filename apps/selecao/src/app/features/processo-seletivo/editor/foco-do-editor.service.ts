@@ -44,6 +44,12 @@ function acompanharReservas(
 export class FocoDoEditor {
   private readonly elementoDoEditor = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
+  focarResultadoDaGravacao(): void {
+    setTimeout(() =>
+      this.elementoDoEditor.querySelector<HTMLElement>('#resultado-da-gravacao')?.focus(),
+    );
+  }
+
   /** Título do passo — o destino de foco a cada troca. */
   focarTituloDoPasso(): void {
     // O passo novo abre no topo: com a rolagem do passo anterior mantida, ele aparecia rolado até

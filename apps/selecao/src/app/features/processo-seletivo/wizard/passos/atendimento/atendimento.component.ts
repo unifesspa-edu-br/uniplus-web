@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   type ProblemDetails,
   distribuirCausas,
@@ -29,6 +30,7 @@ import { provePassoDoWizard } from '../../passo-do-wizard';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, RESPOSTA_DESCARTADA } from '../../shared/gravacao/gravacao-no-passo';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import { camposSemValoresOfertados } from '../formulario/problemas-do-formulario';
 import { anunciarRemocao, type RemocaoAnunciada } from './anuncio-de-remocao';
@@ -101,6 +103,7 @@ export class AtendimentoPassoComponent {
 
   constructor() {
     this.catalogos.carregar();
+    this.assinarConfirmacoes();
 
     // As rotas do editor reusam a mesma instância ao trocar de processo: sem isto, a recusa de
     // gravação do processo anterior continuaria na tela de um processo que nunca tentou gravar.
@@ -111,6 +114,20 @@ export class AtendimentoPassoComponent {
         this.recusas.set(new Map());
       });
     });
+  }
+
+  private assinarConfirmacoes(): void {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'atendimento') this.concluirGravacao();
+      });
+  }
+
+  private concluirGravacao(): ValidacaoDoPasso {
+    this.recusas.set(new Map());
+    this.erroDeGravacao.set(null);
+    return { valid: true };
   }
 
   readonly atendimento = computed(() => this.store.draft().atendimento);
@@ -351,7 +368,7 @@ export class AtendimentoPassoComponent {
 
     // O editor pode ter passado a outro processo enquanto o comando corria.
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (resultado.ok) return { valid: true };
+    if (resultado.ok) return this.concluirGravacao();
 
     return this.apresentarRecusa(resultado.problem);
   }

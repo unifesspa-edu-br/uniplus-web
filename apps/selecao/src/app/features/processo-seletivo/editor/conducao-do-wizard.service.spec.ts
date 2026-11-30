@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PassoDoWizard } from '../wizard/passo-do-wizard';
 import type { ValidacaoDoPasso } from '../wizard/processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
+import { GravacaoDoProcesso } from '../wizard/shared/gravacao/gravacao-do-processo';
 import { ReleituraDoSnapshot } from '../wizard/shared/releitura-do-snapshot.service';
 import { ConducaoDoWizard } from './conducao-do-wizard.service';
 import { FocoDoEditor } from './foco-do-editor.service';
@@ -33,7 +34,8 @@ describe('ConducaoDoWizard', () => {
       providers: [
         ProcessoSeletivoStore,
         ConducaoDoWizard,
-        { provide: ReleituraDoSnapshot, useValue: { reler: vi.fn(async () => true) } },
+        GravacaoDoProcesso,
+        { provide: ReleituraDoSnapshot, useValue: { reler: vi.fn(async () => 'lida' as const) } },
         { provide: FocoDoEditor, useValue: { revelarErro: vi.fn() } },
         { provide: PermissoesService, useValue: { tem: () => true } },
       ],

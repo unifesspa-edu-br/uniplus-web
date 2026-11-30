@@ -69,7 +69,7 @@ describe('FormulaPassoComponent', () => {
         // O passo relê o processo só pelo botão do aviso de quadro velho; esta suíte não o aciona.
         {
           provide: ReleituraDoSnapshot,
-          useValue: { reler: async () => true, mensagemDaFalha: signal(null) },
+          useValue: { reler: async () => 'lida' as const, mensagemDaFalha: signal(null) },
         },
       ],
     }).compileComponents();

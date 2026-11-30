@@ -6,7 +6,7 @@ import { apiOk } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { CronogramaDoProcessoApi, type FaseCronogramaInput } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
@@ -66,7 +66,13 @@ async function abrirNoCronogramaComARegra() {
 }
 
 describe('ProcessoSeletivoPage: a publicação regrava o Cronograma sem mudar a regra de homologação', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  beforeEach(() =>
+    vi.stubGlobal('structuredClone', (valor: unknown) => JSON.parse(JSON.stringify(valor))),
+  );
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    TestBed.resetTestingModule();
+  });
 
   it('envia a mesma regra ao regravar o passo e depois chama a publicação', async () => {
     const { fixture, store, definirCronogramaFases } = await abrirNoCronogramaComARegra();

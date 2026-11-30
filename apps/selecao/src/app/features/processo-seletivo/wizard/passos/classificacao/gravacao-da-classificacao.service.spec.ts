@@ -277,7 +277,7 @@ describe('gravação da classificação', () => {
       await gravacao;
       leituraAntiga.flush(detalheCom('Resolução antiga', 1));
 
-      await expect(antiga).resolves.toBe(false);
+      await expect(antiga).resolves.toBe('superada');
       expect(store.classificacao.gravada()).toEqual({ estado: 'nunca-gravada' });
     });
 
@@ -297,7 +297,7 @@ describe('gravação da classificação', () => {
       leituraNova.flush(detalheCom(RESOLUCAO, 3));
 
       await expect(gravacao).rejects.toThrow('falha fora do envelope');
-      await expect(antiga).resolves.toBe(false);
+      await expect(antiga).resolves.toBe('superada');
       expect(store.classificacao.copiaCongeladaEmVigor()?.resolucao).toBe(RESOLUCAO);
     });
 
@@ -318,7 +318,7 @@ describe('gravação da classificação', () => {
       await gravacao;
       leituraAntiga.flush(detalheCom('Resolução antiga', 1));
 
-      await expect(antiga).resolves.toBe(false);
+      await expect(antiga).resolves.toBe('superada');
       expect(store.classificacao.gravada()).toEqual({ estado: 'desconhecida' });
     });
 

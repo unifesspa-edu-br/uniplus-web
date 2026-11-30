@@ -14,6 +14,7 @@ import type {
   ReferenciaDoPasso,
   ValidacaoDoPasso,
 } from '../wizard/processo-seletivo.models';
+import { GravacaoDoProcesso } from '../wizard/shared/gravacao/gravacao-do-processo';
 import { ReleituraDoSnapshot } from '../wizard/shared/releitura-do-snapshot.service';
 import { rotuloDoPassoNaTela } from '../wizard/shared/referencia-da-tela';
 import { FocoDoEditor } from './foco-do-editor.service';
@@ -39,6 +40,7 @@ export class ConducaoDoWizard {
   readonly store = inject(ProcessoSeletivoStore);
   private readonly releitura = inject(ReleituraDoSnapshot);
   private readonly foco = inject(FocoDoEditor);
+  private readonly gravacaoDoProcesso = inject(GravacaoDoProcesso);
   private readonly permissoes = inject(PermissoesService);
 
   /**
@@ -72,8 +74,8 @@ export class ConducaoDoWizard {
     return this.passos().findIndex((passo) => passo.gravarAposAClassificacao !== undefined);
   }
 
-  reler(): Promise<boolean> {
-    return this.releitura.reler();
+  async reler(): Promise<boolean> {
+    return (await this.releitura.reler()) !== 'superada';
   }
 
   pedirConfirmacao(confirmacao: ConfirmacaoDeGravacao): void {
@@ -197,11 +199,35 @@ export class ConducaoDoWizard {
     passoEmTela: PassoDoWizard | undefined,
     gravacao: GravacaoDoPasso,
   ): Promise<boolean> {
-    if (!passoEmTela?.persistir) return true;
-    const resultadoDaGravacao = await passoEmTela.persistir(gravacao).catch(falhaAoConcluir);
-    if (resultadoDaGravacao.valid) return this.desempateGravado();
-    this.mostrarRecusaDoPasso(resultadoDaGravacao);
-    return false;
+    const persistir = passoEmTela?.persistir?.bind(passoEmTela);
+    if (!persistir) return true;
+    const origem = this.store.labels[this.store.passoAtual()];
+    return this.executarEmSequencia(origem, async () => {
+      const resultado = await persistir(gravacao).catch(falhaAoConcluir);
+      if (resultado.valid) return this.desempateGravado();
+      this.mostrarRecusaDoPasso(resultado);
+      return false;
+    });
+  }
+
+  async persistirEmSequencia(
+    passo: PassoDoWizard,
+    gravacao: GravacaoDoPasso,
+    origem: string,
+  ): Promise<ValidacaoDoPasso> {
+    const persistir = passo.persistir?.bind(passo);
+    if (!persistir) return { valid: true };
+    return this.executarEmSequencia(origem, () => persistir(gravacao).catch(falhaAoConcluir));
+  }
+
+  private async executarEmSequencia<T>(origem: string, executar: () => Promise<T>): Promise<T> {
+    const geracao = this.store.geracao();
+    this.gravacaoDoProcesso.iniciarSequencia(origem);
+    try {
+      return await executar();
+    } finally {
+      if (geracao === this.store.geracao()) this.gravacaoDoProcesso.encerrarSequencia();
+    }
   }
 
   /**

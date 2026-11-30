@@ -89,7 +89,7 @@ export const concedidas = signal<readonly string[]>(['configuracao:pesos-area-en
 
 /** A releitura do detalhe que o botão do aviso aciona; cada teste decide o que ela faz. */
 export const releitura = {
-  reler: vi.fn(async () => true),
+  reler: vi.fn(async (): Promise<'lida' | 'falhou' | 'superada'> => 'lida'),
   mensagemDaFalha: signal<string | null>('Erro interno.'),
   reset: () => releitura.reler.mockReset(),
 };

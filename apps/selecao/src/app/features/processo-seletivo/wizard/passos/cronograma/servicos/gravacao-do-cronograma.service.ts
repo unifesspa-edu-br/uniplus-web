@@ -1,5 +1,7 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import { RecusasDasExigencias } from '../../fase/documentos/recusas-das-exigencias.service';
-import { computed, effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
+import { inject, Injectable, Injector } from '@angular/core';
 import {
   ProblemI18nService,
   recusasDoProblema,
@@ -63,6 +65,16 @@ const SEM_PROCESSO: ValidacaoDoPasso = {
 /** A sequência de gravação do passo: fases, etapas, releitura, exigências documentais e convenção de contagem. */
 @Injectable()
 export class GravacaoDoCronograma {
+  constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'cronograma') this.limparRecusasDasFases();
+        if (aviso.recurso === 'etapas') this.recusas.limpar();
+        if (aviso.recurso === 'documentosExigidos') this.recusasDasExigencias.limpar();
+      });
+  }
+
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly vocabularios = inject(VocabulariosDaRegra);
   private readonly catalogoDeUnidades = inject(CatalogoDeUnidadesDoCadastro);
@@ -82,29 +94,7 @@ export class GravacaoDoCronograma {
   private readonly expansao = inject(ExpansaoDoCronograma);
   private readonly fasesNoServidor = inject(FasesNoServidor);
 
-  /**
-   * A convenção foi gravada com sucesso nesta sessão. Só `persistir()`
-   * escreve aqui, no sucesso da terceira chamada — nunca a mirror genérica de
-   * `espelharRascunho`, que roda por causa de qualquer uma das três dimensões
-   * (inclusive uma releitura de etapas que nada tem a ver com o
-   * algoritmo) e daria falso positivo se lida como confirmação do servidor.
-   */
-  private readonly algoritmoConfirmadoNestaSessao = signal(false);
-
-  /**
-   * A convenção já foi declarada no servidor — pela última leitura completa
-   * (`remoteSnapshot`) ou por uma gravação desta sessão. Enquanto for
-   * `false`, "nenhuma convenção" é opção legítima; depois, deixa de
-   * ser: o endpoint não tem operação de remoção —
-   * `DefinirAlgoritmoContagemPrazoRequest` exige `codigo` e `versao` — e
-   * oferecer a opção de novo convidaria a uma gravação que a tela pularia em
-   * silêncio, relatando sucesso sem o servidor ter mudado nada.
-   */
-  readonly algoritmoDeclaradoNoServidor = computed(
-    () =>
-      this.store.remoteSnapshot()?.algoritmoContagemPrazo != null ||
-      this.algoritmoConfirmadoNestaSessao(),
-  );
+  readonly algoritmoDeclaradoNoServidor = this.store.algoritmoGravado;
 
   /**
    * Grava o cronograma na ordem fases, etapas, releitura dos identificadores, exigências
@@ -203,9 +193,13 @@ export class GravacaoDoCronograma {
     if (this.superada(conteudo)) return GRAVACAO_SUPERADA;
     if (!cronograma.ok) return this.tratarAFalhaDasFases(conteudo, cronograma.problem);
 
+    this.limparRecusasDasFases();
+    return null;
+  }
+
+  private limparRecusasDasFases(): void {
     this.recusasDasFases.limpar();
     this.recusas.limpar();
-    return null;
   }
 
   /** A gravação que a troca de processo superou não diz nada do processo que a tela mostra agora. */
@@ -353,7 +347,7 @@ export class GravacaoDoCronograma {
     if (this.superada(conteudo)) return GRAVACAO_SUPERADA;
     if (!algoritmo.ok) return this.recusarAConvencao(algoritmo.problem);
 
-    this.algoritmoConfirmadoNestaSessao.set(true);
+    this.store.algoritmoGravado.set(true);
     return null;
   }
 
@@ -368,12 +362,5 @@ export class GravacaoDoCronograma {
     return recusaDoServidor(problema, [
       `As etapas e o cronograma de fases foram gravados. ${titulo}`,
     ]);
-  }
-
-  constructor() {
-    effect(() => {
-      this.store.geracao();
-      untracked(() => this.algoritmoConfirmadoNestaSessao.set(false));
-    });
   }
 }

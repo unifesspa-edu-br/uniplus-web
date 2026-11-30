@@ -43,6 +43,30 @@ leituraDoProcesso.visivel()) {
   />
   <div class="wiz-body">
     <div class="wiz-content">
+      @if (gravacao.gravacaoSemResposta() && !gravacao.enviando()) {
+      <p role="alert">
+        Não foi possível confirmar se a gravação foi registrada. Os campos ficam bloqueados até a
+        resposta final. Use Repetir a gravação para reenviar o mesmo pedido.
+      </p>
+      }
+      <p
+        id="resultado-da-gravacao"
+        tabindex="-1"
+        [attr.role]="recusaDaGravacao() ? 'alert' : 'status'"
+        aria-live="polite"
+      >
+        @if (mensagemDaGravacao(); as mensagem) { {{ mensagem }} }
+      </p>
+      @if (store.releituraPendente()) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="store.operacaoEmAndamento()"
+        (click)="tentarReleitura()"
+      >
+        Tentar leitura novamente
+      </button>
+      }
       <sel-entrada-da-retificacao
         [processoId]="store.remoteSnapshot()?.id ?? null"
         [situacao]="store.remoteSnapshot()?.situacao?.codigo ?? null"
@@ -135,7 +159,16 @@ leituraDoProcesso.visivel()) {
       >
         {{ andamentoDaPublicacao() }}
       </p>
-      @if (ofereceAvanco()) {
+      @if (gravacao.gravacaoSemResposta() && !store.operacaoEmAndamento()) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="store.operacaoEmAndamento() || gravacao.enviando()"
+        (click)="repetirGravacao()"
+      >
+        Repetir a gravação
+      </button>
+      } @else if ((ofereceAvanco() && !store.releituraPendente()) || store.operacaoEmAndamento()) {
       <!-- `operacaoEmAndamento()`, não só `salvando()`: publicar() grava
            vários passos em sequência e recarrega o checklist entre eles — a
            orquestração inteira ainda está em curso mesmo nos instantes em

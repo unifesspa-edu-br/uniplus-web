@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
   EDICOES_DA_REGRA_DO_SERVIDOR,
@@ -20,6 +20,10 @@ const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
 const REGRA = regraDoDto(REGRA_DE_HOMOLOGACAO_DO_SERVIDOR);
 
 describe('CronogramaPassoComponent: a regra de homologação na gravação', () => {
+  beforeEach(() =>
+    vi.stubGlobal('structuredClone', (valor: unknown) => JSON.parse(JSON.stringify(valor))),
+  );
+  afterEach(() => vi.unstubAllGlobals());
   let componente: ContextoDoCronograma['componente'];
   let cronograma: ContextoDoCronograma['cronograma'];
   let store: ContextoDoCronograma['store'];

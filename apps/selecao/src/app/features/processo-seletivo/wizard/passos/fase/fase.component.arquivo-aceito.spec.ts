@@ -126,6 +126,7 @@ describe('Formatos aceitos na fase', () => {
     const gravacao = TestBed.inject(CadastroInicial).definirDocumentosExigidos(
       PROCESSO_ID,
       regrasParaEnvio(),
+      'Cronograma',
     );
     const pedido = tela.controller.expectOne(
       `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-exigidos`,

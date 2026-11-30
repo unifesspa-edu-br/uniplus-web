@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { soPeloDesempate } from '../classificacao/recusas-da-formula.testing';
@@ -58,7 +59,7 @@ describe('conferirDesempateGravado', () => {
 
 describe('reavaliarRecusaPeloDesempate', () => {
   function comRecusa(criterios: CriterioDesempateConfigurado[], leituraNaRecusa = 1) {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     store.patchObjectSection('classificacao', classificacao(ESCOLHIDA));
     store.classificacao.criteriosDesempateGravados.set(criterios);
     store.classificacao.registrarRecusasDaFormula(

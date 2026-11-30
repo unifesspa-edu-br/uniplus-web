@@ -57,10 +57,10 @@ describe('ProcessoSeletivoPage — publicação: varredura dos passos', () => {
     const releiturasPendentes: (() => void)[] = [];
     vi.spyOn(releitura, 'reler').mockImplementation(
       () =>
-        new Promise<boolean>((resolve) => {
+        new Promise<'lida'>((resolve) => {
           releiturasPendentes.push(() => {
             store.classificacao.registrarGravadaSemQuadro();
-            resolve(true);
+            resolve('lida');
           });
         }),
     );

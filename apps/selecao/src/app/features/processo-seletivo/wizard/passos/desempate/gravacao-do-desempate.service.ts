@@ -1,3 +1,5 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { inject, Injectable, linkedSignal } from '@angular/core';
 import { ProblemI18nService, separarCausas, type ProblemDetails } from '@uniplus/shared-core/http';
 
@@ -47,10 +49,33 @@ const RECUSA_SEM_CADASTRO_CONCLUIDO: ValidacaoDoPasso = {
  */
 @Injectable()
 export class GravacaoDoDesempate {
+  private limparRecusas(): void {
+    this.recusas.set(new Map());
+  }
+
+  constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'desempate') {
+          this.limparRecusas();
+          const criterios =
+            this.criteriosPendentes() ??
+            this.store.classificacao.criteriosDesempateGravados() ??
+            [];
+          this.registrarResposta(criterios, { ok: true });
+        }
+      });
+  }
+
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private readonly releitura = inject(ReleituraDoSnapshot);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly criteriosPendentes = linkedSignal({
+    source: this.store.geracao,
+    computation: (): readonly CriterioDesempateConfigurado[] | null => null,
+  });
 
   /**
    * As recusas da última gravação junto dos campos, pela posição do critério. Saem ao editar o
@@ -87,7 +112,7 @@ export class GravacaoDoDesempate {
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null) return Promise.resolve(RECUSA_SEM_CADASTRO_CONCLUIDO);
-    this.recusas.set(new Map());
+    this.limparRecusas();
     return gravarNoPasso(this.store, () =>
       this.gravarEResponder(processoId, criterios, rotuloDaArea),
     );
@@ -129,7 +154,9 @@ export class GravacaoDoDesempate {
     if (resposta.ok) {
       this.store.classificacao.criteriosDesempateGravados.set(criterios);
       this.store.classificacao.desempatePendenteDeGravacao.set(false);
+      this.criteriosPendentes.set(null);
     } else if (resposta.inconclusiva) {
+      this.criteriosPendentes.set(structuredClone(criterios));
       // O servidor pode ter gravado: o que ele tem deixa de ser sabido até a releitura.
       this.store.classificacao.criteriosDesempateGravados.set(null);
     }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { FormsModule } from '@angular/forms';
 import { codigoComNome } from '@uniplus/shared-utils';
@@ -14,6 +15,7 @@ import type { ConfirmacaoDeGravacao, ItemDeConfirmacao } from '../../passo-do-wi
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidades.component';
 import { CascataRemanejamentoComponent } from './cascata-remanejamento.component';
 import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
@@ -156,6 +158,13 @@ export class VagasPassoComponent {
 
   constructor() {
     this.catalogos.carregar();
+    inject(GravacaoDoProcesso)
+      .gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (['distribuicao', 'opcoesDeCurso', 'cascata'].includes(aviso.recurso)) {
+          this.gravacao.limparRecusas(this.cascataSecao());
+        }
+      });
   }
 
   validar(): ValidacaoDoPasso {

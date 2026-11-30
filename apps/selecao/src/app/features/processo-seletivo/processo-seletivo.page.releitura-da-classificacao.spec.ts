@@ -21,7 +21,7 @@ describe('ProcessoSeletivoPage — publicação: releitura da classificação', 
   it('relê o processo uma vez no fim da varredura quando uma gravação deixou o quadro congelado velho', async () => {
     const { fixture, page, store } = montarPagina();
     const releitura = fixture.debugElement.injector.get(ReleituraDoSnapshot);
-    const reler = vi.spyOn(releitura, 'reler').mockResolvedValue(true);
+    const reler = vi.spyOn(releitura, 'reler').mockResolvedValue('lida');
     const stubQueMarca = {
       validar: () => ({ valid: true }),
       persistir: vi.fn(async () => {
@@ -112,7 +112,7 @@ describe('ProcessoSeletivoPage — publicação: releitura da classificação', 
     vi.spyOn(releitura, 'reler').mockImplementation(async () => {
       ordem.push('releu');
       store.classificacao.registrarGravadaSemQuadro();
-      return true;
+      return 'lida';
     });
     // O Desempate recusa enquanto não se sabe o que a classificação gravada tem.
     const stubQueDependeDaClassificacao = {

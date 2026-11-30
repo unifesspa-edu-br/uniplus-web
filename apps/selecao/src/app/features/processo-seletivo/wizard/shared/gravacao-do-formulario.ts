@@ -1,4 +1,6 @@
-import { ProblemDetails, STATUS_HTTP } from '@uniplus/shared-core/http';
+import { HttpContext } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApiResult, ProblemDetails, STATUS_HTTP } from '@uniplus/shared-core/http';
 import { FormulariosDoProcessoApi } from '@uniplus/shared-data/selecao';
 
 import {
@@ -12,7 +14,7 @@ import {
   type PassoDaGravacao,
 } from '../passos/formulario/formulario-do-processo';
 import { camposComImpedimentoIncompleto } from '../passos/formulario/impedimentos-do-formulario';
-import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
+import { GravacaoDoProcesso, RecursoDoProcesso } from './gravacao/gravacao-do-processo';
 import type {
   ResultadoDaGravacaoDoFormulario,
   ResultadoGravacao,
@@ -42,6 +44,7 @@ type FormularioDesejado = FormularioParaGravar & { readonly faseId: string };
 export interface DestinoDaGravacaoDoFormulario {
   readonly gravacao: GravacaoDoProcesso;
   readonly api: FormulariosDoProcessoApi;
+  readonly aplicacaoDeModelo?: boolean;
 }
 
 interface AlvoDoFormulario {
@@ -124,27 +127,43 @@ function gravarPasso(
 }
 
 async function gravarCabecalho(
-  { gravacao, api }: DestinoDaGravacaoDoFormulario,
+  { gravacao, api, aplicacaoDeModelo }: DestinoDaGravacaoDoFormulario,
   { processoSeletivoId, codigo }: AlvoDoFormulario,
   desejado: FormularioNaGravacao,
 ): Promise<ResultadoDoPasso> {
   const corpo = cabecalhoParaEnvio(desejado);
-  const resultado = await gravacao.gravar('cabecalhoDoFormulario', { codigo, corpo }, (contexto) =>
-    api.definirCabecalhoDoFormulario(processoSeletivoId, codigo, corpo, contexto),
+  const resultado = await gravarParte(
+    { gravacao, api, aplicacaoDeModelo },
+    'cabecalhoDoFormulario',
+    { codigo, corpo },
+    (pedido, contexto) =>
+      api.definirCabecalhoDoFormulario(processoSeletivoId, pedido.codigo, pedido.corpo, contexto),
   );
   return { ...resultado, corpoEnviado: corpo };
 }
 
 async function gravarItens(
-  { gravacao, api }: DestinoDaGravacaoDoFormulario,
+  { gravacao, api, aplicacaoDeModelo }: DestinoDaGravacaoDoFormulario,
   { processoSeletivoId, codigo }: AlvoDoFormulario,
   desejado: FormularioNaGravacao,
   semSecao: boolean,
 ): Promise<ResultadoDoPasso> {
   const corpo = corpoDosItens(desejado, semSecao);
   if (corpo === null) return { ok: false, problem: LIMITE_QUE_NAO_E_NUMERO };
-  const resultado = await gravacao.gravar('itensDoFormulario', { codigo, corpo }, (contexto) =>
-    api.definirItensDoFormulario(processoSeletivoId, codigo, corpo, contexto),
+  return enviarItens({ gravacao, api, aplicacaoDeModelo }, { processoSeletivoId, codigo }, corpo);
+}
+
+async function enviarItens(
+  destino: DestinoDaGravacaoDoFormulario,
+  alvo: AlvoDoFormulario,
+  corpo: NonNullable<ReturnType<typeof corpoDosItens>>,
+): Promise<ResultadoDoPasso> {
+  const enviar = destino.api.definirItensDoFormulario.bind(destino.api, alvo.processoSeletivoId);
+  const resultado = await gravarParte(
+    destino,
+    'itensDoFormulario',
+    { codigo: alvo.codigo, corpo },
+    (pedido, contexto) => enviar(pedido.codigo, pedido.corpo, contexto),
   );
   return { ...resultado, corpoEnviado: corpo };
 }
@@ -157,13 +176,28 @@ function corpoDosItens(desejado: FormularioNaGravacao, semSecao: boolean) {
 }
 
 async function gravarTermos(
-  { gravacao, api }: DestinoDaGravacaoDoFormulario,
+  { gravacao, api, aplicacaoDeModelo }: DestinoDaGravacaoDoFormulario,
   { processoSeletivoId, codigo }: AlvoDoFormulario,
   desejado: FormularioNaGravacao,
 ): Promise<ResultadoDoPasso> {
   const corpo = termosParaEnvio(desejado.conteudo);
-  const resultado = await gravacao.gravar('termosDoFormulario', { codigo, corpo }, (contexto) =>
-    api.definirTermosDoFormulario(processoSeletivoId, codigo, corpo, contexto),
+  const resultado = await gravarParte(
+    { gravacao, api, aplicacaoDeModelo },
+    'termosDoFormulario',
+    { codigo, corpo },
+    (pedido, contexto) =>
+      api.definirTermosDoFormulario(processoSeletivoId, pedido.codigo, pedido.corpo, contexto),
   );
   return { ...resultado, corpoEnviado: corpo };
+}
+
+function gravarParte<C>(
+  destino: DestinoDaGravacaoDoFormulario,
+  recurso: RecursoDoProcesso,
+  corpo: C,
+  enviar: (corpo: C, contexto: HttpContext) => Observable<ApiResult<void>>,
+) {
+  return destino.aplicacaoDeModelo
+    ? destino.gravacao.gravar(recurso, corpo, (contexto) => enviar(corpo, contexto))
+    : destino.gravacao.gravarPasso(recurso, corpo, enviar, 'Formulário');
 }

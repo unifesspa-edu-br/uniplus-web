@@ -1,0 +1,26 @@
+import { RecursoDoProcesso } from './gravacao-do-processo';
+
+export const NOMES_DAS_GRAVACOES: Record<RecursoDoProcesso, { oQue: string }> = {
+  taxa: { oQue: 'A taxa de inscrição' },
+  provaPresencial: { oQue: 'A prova presencial' },
+  distribuicao: { oQue: 'A distribuição de vagas' },
+  opcoesDeCurso: { oQue: 'As opções de curso' },
+  cascata: { oQue: 'O remanejamento' },
+  etapas: { oQue: 'As etapas' },
+  documentosExigidos: { oQue: 'Os documentos exigidos' },
+  cronograma: { oQue: 'O cronograma' },
+  algoritmoContagem: { oQue: 'A contagem de prazo' },
+  classificacao: { oQue: 'A classificação' },
+  opcoesDeclaradas: { oQue: 'As opções declaradas' },
+  fada: { oQue: 'O fator de atenuação' },
+  desempate: { oQue: 'Os critérios de desempate' },
+  atendimento: { oQue: 'O atendimento especializado' },
+  cabecalhoDoFormulario: { oQue: 'O cabeçalho do formulário' },
+  itensDoFormulario: { oQue: 'Os itens do formulário' },
+  termosDoFormulario: { oQue: 'Os termos do formulário' },
+  referenciaTemporal: { oQue: 'A referência temporal' },
+  identificadorLegivel: { oQue: 'O identificador' },
+  publicacao: { oQue: 'A publicação' },
+  aplicacaoDeModelo: { oQue: 'O modelo' },
+  iniciacaoDoEdital: { oQue: 'O envio do edital' },
+};

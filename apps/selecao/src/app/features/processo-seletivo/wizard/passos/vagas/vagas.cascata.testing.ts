@@ -1,3 +1,4 @@
+import { ComponentFixture } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -28,6 +29,7 @@ export const ROTA_SIMULACAO_TESTE = `${ROTA_DISTRIBUICAO_TESTE}/simulacao`;
 
 export interface PassoDeVagasComCascata {
   readonly componente: VagasPassoComponent;
+  readonly fixture: ComponentFixture<VagasPassoComponent>;
   readonly store: ProcessoSeletivoStore;
   readonly controller: HttpTestingController;
   readonly servicos: ServicosDasVagas;

@@ -16,6 +16,8 @@ import { CadastroInicial } from './cadastro-inicial.service';
  * aviso —, e só a mais recente decide: a resposta de uma leitura superada, por outra leitura ou
  * por uma gravação que muda o que ela traz, é descartada.
  */
+export type ResultadoDaLeituraDoSnapshot = 'lida' | 'superada' | 'falhou';
+
 @Injectable()
 export class ReleituraDoSnapshot {
   private readonly i18n = inject(ProblemI18nService);
@@ -24,20 +26,20 @@ export class ReleituraDoSnapshot {
   private readonly cadastro = inject(CadastroInicial);
   private ultimaLeitura = 0;
 
-  /** `true` quando esta leitura foi a que decidiu; `false` quando uma mais nova a superou. */
-  async reler(): Promise<boolean> {
+  /** Distingue a leitura concluída, a superada e a que falhou. */
+  async reler(): Promise<ResultadoDaLeituraDoSnapshot> {
     const processoId = this.store.processoSeletivoId();
-    if (processoId === null) return false;
+    if (processoId === null) return 'superada';
 
     const leitura = ++this.ultimaLeitura;
     const geracao = this.store.geracao();
     const superada = (): boolean =>
       leitura !== this.ultimaLeitura || geracao !== this.store.geracao();
     const lido = await this.lerDetalhe(processoId);
-    if (superada()) return false;
+    if (superada()) return 'superada';
     this.mensagemDaFalha.set(lido.mensagem);
     if (lido.detalhe !== null) this.store.registrarGravadoLido(lido.detalhe);
-    return true;
+    return lido.detalhe !== null ? 'lida' : 'falhou';
   }
 
   /** O detalhe gravado, ou `null` quando a leitura recusa ou lança: o que se sabia continua sabido. */
@@ -98,7 +100,7 @@ export async function relerProcessoAPedido(
   if (relendo()) return false;
   relendo.set(true);
   try {
-    return await releitura.reler();
+    return (await releitura.reler()) !== 'superada';
   } finally {
     relendo.set(false);
   }

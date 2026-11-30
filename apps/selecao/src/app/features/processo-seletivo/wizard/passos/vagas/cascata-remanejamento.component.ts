@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RegraCatalogoDto } from '@uniplus/shared-data/selecao';
 import type { ReferenciaAoSuporte } from '@uniplus/shared-core/http';
@@ -209,7 +209,7 @@ export class CascataRemanejamentoComponent {
    * (`true` numa gravação normal, `false` numa remoção) — por isso é
    * `WritableSignal`, não só leitura.
    */
-  readonly existeNoServidor = linkedSignal(() => this.store.remoteSnapshot()?.cascata != null);
+  readonly existeNoServidor = this.store.cascataNoServidor;
 
   /** A cascata está pronta para gravar quando a regra tem matriz reconhecida e sem pendências. */
   readonly pronta = computed(
