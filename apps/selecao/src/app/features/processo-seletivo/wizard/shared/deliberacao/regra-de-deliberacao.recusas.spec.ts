@@ -16,7 +16,14 @@ const ID = 'banca';
 function recusa(campo: string, mensagem: string, aConferir = false): RecusaOrdenada {
   return {
     campo: `bancas.banca-1.${campo}`,
-    codigo: `uniplus.selecao.banca.recusa_${campo}`,
+    codigo:
+      {
+        quorum: 'uniplus.selecao.banca.quorum_fora_do_intervalo',
+        criterio: 'uniplus.selecao.banca.criterio_obrigatorio',
+        desempate: 'uniplus.selecao.banca.desempate_nao_se_aplica',
+        regra: 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria',
+        semUnanimidade: 'uniplus.selecao.banca.sem_unanimidade_nao_se_aplica',
+      }[campo] ?? 'uniplus.validacao',
     mensagem,
     pagina: null,
     ordem: 0,
@@ -55,7 +62,7 @@ describe('RegraDeDeliberacaoComponent: recusas do servidor', () => {
 
     const bloco = elemento('quorum-recusas');
     expect(bloco?.textContent).toContain('Quórum fora do intervalo.');
-    expect(bloco?.textContent).toContain('uniplus.selecao.banca.recusa_quorum');
+    expect(bloco?.textContent).toContain('uniplus.selecao.banca.quorum_fora_do_intervalo');
     expect(bloco?.getAttribute('tabindex')).toBe('-1');
     expect(elemento('quorum')?.getAttribute('aria-invalid')).toBe('true');
     expect(elemento('quorum')?.getAttribute('aria-describedby')).toBe(`${ID}-quorum-recusas`);

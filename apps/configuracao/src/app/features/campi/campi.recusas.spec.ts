@@ -60,7 +60,9 @@ describe('CampiPage — escritas pela interface', () => {
     await pagina.propagar();
 
     const erro = pagina.elemento('ui-endereco-geo .field__error');
-    expect(erro.textContent?.trim()).toBe('Cidade: A cidade não corresponde ao CEP informado.');
+    expect(erro.textContent?.trim()).toBe(
+      'Cidade: A cidade do endereço diverge da cidade do campus.',
+    );
   });
 
   it('soma no bloco do endereço todas as recusas de endereco.<campo> e mostra a do formulário no campo', async () => {
@@ -113,7 +115,11 @@ describe('CampiPage — escritas pela interface', () => {
       pagina.edicao.salvar();
 
       pagina.recusar(
-        recusaDeValidacao('Sigla', 'uniplus.configuracao.campus.invalido', 'Recusado.'),
+        recusaDeValidacao(
+          'Sigla',
+          'uniplus.configuracao.campus.sigla_tamanho',
+          'Sigla fora do tamanho permitido.',
+        ),
       );
       await pagina.propagar();
 

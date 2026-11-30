@@ -11,11 +11,11 @@ import {
 } from './ofertas-curso.testing';
 
 const CAUSA_GERAL = {
-  code: 'uniplus.configuracao.oferta_curso.bloqueada',
-  message: 'A oferta está bloqueada.',
+  code: 'uniplus.configuracao.oferta_curso.turno_repetido',
+  message: 'O turno foi informado mais de uma vez.',
 };
 
-describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
+describe('OfertasCursoPage — causa geral sem tratamento próprio na recusa ao salvar', () => {
   let p: Pagina;
 
   beforeEach(async () => {
@@ -36,7 +36,7 @@ describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
     );
     await p.propagar();
 
-    expect(alertaDoDrawer().textContent).toContain('A oferta está bloqueada.');
+    expect(alertaDoDrawer().textContent).toContain('O turno foi informado mais de uma vez.');
     expect(p.fixture.nativeElement.querySelector('.field.is-error')).toBeNull();
     const segunda = await p.enviar();
     expect(chaveDe(segunda)).toBe(chave);
@@ -52,7 +52,7 @@ describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
     await p.propagar();
 
     expect(alertaDoDrawer().textContent).toContain('Falha');
-    expect(alertaDoDrawer().textContent).not.toContain('A oferta está bloqueada.');
+    expect(alertaDoDrawer().textContent).not.toContain('O turno foi informado mais de uma vez.');
     expect(p.erros).toHaveBeenCalledTimes(1);
     expect(chaveDe(await p.enviar())).toBe(chave);
   });
@@ -74,7 +74,7 @@ describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
     await p.propagar();
 
     expect(p.campo('codigoEmec').getAttribute('aria-invalid')).toBe('true');
-    expect(alertaDoDrawer().textContent).toContain('A oferta está bloqueada.');
+    expect(alertaDoDrawer().textContent).toContain('O turno foi informado mais de uma vez.');
     expect(p.erros).not.toHaveBeenCalled();
     expect(chaveDe(await p.enviar())).not.toBe(chave);
   });
@@ -88,7 +88,9 @@ describe('OfertasCursoPage — causa geral na recusa ao salvar', () => {
     await p.propagar();
 
     expect(p.elemento('#cfg-oferta-curso-id').getAttribute('aria-invalid')).toBeNull();
-    expect(alertaDoDrawer().textContent).toContain('A oferta está bloqueada. Curso indisponível.');
+    expect(alertaDoDrawer().textContent).toContain(
+      'O turno foi informado mais de uma vez. Curso indisponível.',
+    );
     expect(alertaDoDrawer().textContent).not.toContain('Curso removido.');
   });
 });

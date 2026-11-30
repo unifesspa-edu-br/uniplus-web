@@ -21,14 +21,14 @@ class AnfitriaoComponent {
 }
 
 const COM_PAGINA: RecusaDoCampo = {
-  codigo: 'uniplus.selecao.edital.vigencia_invalida',
-  mensagem: 'A vigência termina antes de começar.',
-  pagina: 'https://exemplo.unifesspa.edu.br/erros/uniplus.selecao.edital.vigencia_invalida',
+  codigo: 'uniplus.selecao.fase_cronograma.janela_invertida',
+  mensagem: 'A data de término da fase é anterior à data de início.',
+  pagina: 'https://exemplo.unifesspa.edu.br/erros/uniplus.selecao.fase_cronograma.janela_invertida',
 };
 
 const SEM_PAGINA: RecusaDoCampo = {
-  codigo: 'uniplus.selecao.edital.titulo_repetido',
-  mensagem: 'Já existe um edital com este título.',
+  codigo: 'uniplus.selecao.processo_seletivo.identificador_legivel_em_uso',
+  mensagem: 'O identificador legível já é usado por outro processo seletivo.',
   pagina: null,
 };
 

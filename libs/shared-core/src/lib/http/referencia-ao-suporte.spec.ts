@@ -20,9 +20,13 @@ describe('referenciaDaRecusa', () => {
   });
 
   it('aceita código com sublinhado e vários níveis', () => {
-    const referencia = referenciaDaRecusa(problema('uniplus.selecao.fase_invalida.x', ''));
+    const referencia = referenciaDaRecusa(
+      problema('uniplus.selecao.fase_cronograma.janela_invertida', ''),
+    );
 
-    expect(referencia).toMatchObject({ codigoDoErro: 'uniplus.selecao.fase_invalida.x' });
+    expect(referencia).toMatchObject({
+      codigoDoErro: 'uniplus.selecao.fase_cronograma.janela_invertida',
+    });
   });
 
   it.each([

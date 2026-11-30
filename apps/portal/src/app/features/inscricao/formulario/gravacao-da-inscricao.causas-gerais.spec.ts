@@ -22,14 +22,14 @@ function recusa(errors: readonly ProblemValidationError[], status = 422): ApiFai
       type: 'about:blank',
       title: 'Recusa de negócio',
       status,
-      code: 'uniplus.selecao.inscricao.recusada',
+      code: 'uniplus.selecao.inscricao.fora_do_periodo',
       traceId: '',
       errors,
     },
   };
 }
 
-describe('GravacaoDaInscricao: recusa só com causa geral', () => {
+describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', () => {
   const salvar = vi.fn();
   const obter = vi.fn();
   const formulario: FormularioParaGravar = {

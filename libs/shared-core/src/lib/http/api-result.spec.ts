@@ -16,13 +16,13 @@ describe('ApiResult — construtores e narrowing', () => {
 
   it('apiFailure monta envelope com problem detalhado e flag ok=false', () => {
     const problem = mockProblemDetails({
-      code: 'uniplus.selecao.edital.nao_encontrado',
+      code: 'uniplus.selecao.processo_seletivo.nao_encontrado',
       status: 404,
     });
     const result = apiFailure(problem, 404, new HttpHeaders());
 
     expect(result.ok).toBe(false);
-    expect(result.problem.code).toBe('uniplus.selecao.edital.nao_encontrado');
+    expect(result.problem.code).toBe('uniplus.selecao.processo_seletivo.nao_encontrado');
     expect(result.status).toBe(404);
   });
 

@@ -222,7 +222,7 @@ describe('ProntidaoDaPublicacao', () => {
     expect(servico.tiposAto()).toEqual(TIPOS_ATO);
   });
 
-  it('#742 — 422 de OUTRO código na conformidade legal continua sendo falha de carga', async () => {
+  it('#742 — 422 sem tratamento próprio na conformidade legal continua sendo falha de carga', async () => {
     // O terceiro desfecho vale só para as pendências que o servidor nomeia como
     // "ainda não dá para avaliar". Qualquer outra recusa é falha, e a tela tem
     // de continuar oferecendo "Tentar novamente".
@@ -233,7 +233,7 @@ describe('ProntidaoDaPublicacao', () => {
             type: 'about:blank',
             title: 'Outro',
             status: 422,
-            code: 'uniplus.selecao.processo_seletivo.qualquer_outra_coisa',
+            code: 'uniplus.selecao.processo_seletivo.conformidade_legal_insuficiente',
             traceId: 't',
           },
           422,

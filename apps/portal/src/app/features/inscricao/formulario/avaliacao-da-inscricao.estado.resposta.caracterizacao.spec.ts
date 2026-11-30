@@ -23,7 +23,7 @@ const FALHA_GENERICA =
 const FALHAS_SEM_CAUSAS: [number, string][] = [
   [400, 'uniplus.validacao.invalida'],
   [403, 'uniplus.autorizacao.negada'],
-  [409, 'uniplus.selecao.inscricao.conflito'],
+  [409, 'uniplus.selecao.inscricao.conflito_de_concorrencia'],
 ];
 const FALHAS_SEM_EXPLICACAO: [number, string][] = [[0, 'uniplus.rede.sem_resposta']];
 
@@ -115,7 +115,7 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
   it('a falha que chega sem título mostra a mensagem genérica', async () => {
     await consultar();
 
-    servico.responder(0, falha(409, 'uniplus.selecao.inscricao.conflito', ''));
+    servico.responder(0, falha(409, 'uniplus.selecao.inscricao.conflito_de_concorrencia', ''));
 
     expect(estado.naTela()?.erro).toBe('');
   });

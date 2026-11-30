@@ -60,7 +60,7 @@ const PROBLEMA_DESCRICAO = {
   errors: [
     {
       field: 'Descricao',
-      code: 'uniplus.configuracao.modalidade.descricao_invalida',
+      code: 'uniplus.configuracao.modalidade.descricao_tamanho',
       message: 'Descrição fora do padrão.',
     },
   ],

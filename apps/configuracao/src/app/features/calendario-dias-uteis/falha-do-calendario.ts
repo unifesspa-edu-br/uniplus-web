@@ -2,7 +2,7 @@ import { AbstractControl } from '@angular/forms';
 import { ProblemDetails, distribuirCausas, textoDasCausas } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { marcarCausasNoControle, temCausasDeRecusa } from '../../shared/formulario';
-import { DATA_DUPLICADA_DATASET_CODE } from './calendario-dias-uteis.util';
+import { DATA_DUPLICADA_NO_CALENDARIO_CODE } from './calendario-dias-uteis.util';
 
 export interface FalhaDoCalendario {
   /** A data repete outra do calendário, com ou sem campo apontado. */
@@ -13,7 +13,7 @@ export interface FalhaDoCalendario {
 
 export function classificarFalha(problem: ProblemDetails): FalhaDoCalendario {
   return {
-    dataDuplicada: problem.code === DATA_DUPLICADA_DATASET_CODE,
+    dataDuplicada: problem.code === DATA_DUPLICADA_NO_CALENDARIO_CODE,
     doServidor: problem.status >= 500,
   };
 }

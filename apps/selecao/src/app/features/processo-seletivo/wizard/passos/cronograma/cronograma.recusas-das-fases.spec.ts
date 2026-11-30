@@ -12,11 +12,11 @@ const FASE_FORA_DO_CATALOGO = '01960000-0000-7000-0000-0000000000aa';
 const RECUSADA_NOS_CAMPOS =
   'A gravação do cronograma foi recusada. A mensagem de cada recusa está no campo a que ela se refere.';
 const QUORUM = 'uniplus.selecao.banca.quorum_fora_do_intervalo';
-const RECORTE = 'uniplus.selecao.banca.recorte_em_banca_de_recursos';
+const RECORTE = 'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada';
 const TIPO_INVALIDO = 'uniplus.selecao.motivo_de_decisao.tipo_invalido';
 const PROCEDIMENTO = 'uniplus.selecao.regra_recurso_fase.procedimento_para_decisao_nao_declarada';
 const SEM_PRODUTO = 'uniplus.selecao.produto_da_fase.ato_nao_encontrado_no_catalogo';
-const GERAL = 'uniplus.selecao.fase_cronograma.cronograma_incompleto';
+const GERAL = 'uniplus.selecao.processo_seletivo.cronograma_fases_vazio';
 
 function textoNoResumo(mensagem: string, codigo: string): string {
   return `${mensagem} (código ${codigo}; entenda a recusa em ${PAGINAS_DE_ERRO}${codigo})`;
@@ -50,7 +50,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     expect(document.querySelector(`a[href="${PAGINAS_DE_ERRO}${QUORUM}"]`)).not.toBeNull();
   });
 
-  it('mostra a recusa recorte_em_banca_de_recursos pela mensagem da API', async () => {
+  it('mostra a recusa sem tratamento próprio de categoria não encontrada pela mensagem da API', async () => {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
 
@@ -58,12 +58,12 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
       {
         field: 'fases[0].bancasRequeridas[0]',
         code: RECORTE,
-        message: 'A banca de recursos não declara a categoria de documento.',
+        message: 'A categoria de documento da banca não foi encontrada.',
       },
     ]);
 
     expect(bloco('fase-AVALIACAO-bancas-erro')).toContain(
-      'A banca de recursos não declara a categoria',
+      'A categoria de documento da banca não foi encontrada',
     );
   });
 
@@ -160,7 +160,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     comEtapasEmFases(['AVALIACAO']);
 
     const resultado = await recusarFases([
-      { code: GERAL, message: 'O cronograma está incompleto.' },
+      { code: GERAL, message: 'O processo deve ter ao menos uma fase no cronograma.' },
     ]);
 
     expect(resultado.referenciaAoSuporte).toEqual({
@@ -170,15 +170,17 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     });
   });
 
-  it('resume a causa geral com mensagem, código e página', async () => {
+  it('resume a causa geral sem tratamento próprio com mensagem, código e página', async () => {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
 
     const resultado = await recusarFases([
-      { code: GERAL, message: 'O cronograma está incompleto.' },
+      { code: GERAL, message: 'O processo deve ter ao menos uma fase no cronograma.' },
     ]);
 
-    expect(resultado.messages).toEqual([textoNoResumo('O cronograma está incompleto.', GERAL)]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('O processo deve ter ao menos uma fase no cronograma.', GERAL),
+    ]);
   });
 
   it('resume só a recusa sem lugar e a causa geral quando a resposta traz também recusa de campo', async () => {
@@ -188,13 +190,13 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     const resultado = await recusarFases([
       { field: 'fases[0].produtos[0]', code: SEM_PRODUTO, message: 'Sem ato.' },
       { field: 'fases[5].produtos[0]', code: SEM_PRODUTO, message: 'Fase que o envio não tinha.' },
-      { code: GERAL, message: 'O cronograma está incompleto.' },
+      { code: GERAL, message: 'O processo deve ter ao menos uma fase no cronograma.' },
     ]);
 
     expect(bloco('fase-AVALIACAO-produtos-erro')).toContain('Sem ato.');
     expect(resultado.messages).toEqual([
       textoNoResumo('Publicação 1: Fase que o envio não tinha.', SEM_PRODUTO),
-      textoNoResumo('O cronograma está incompleto.', GERAL),
+      textoNoResumo('O processo deve ter ao menos uma fase no cronograma.', GERAL),
     ]);
   });
 

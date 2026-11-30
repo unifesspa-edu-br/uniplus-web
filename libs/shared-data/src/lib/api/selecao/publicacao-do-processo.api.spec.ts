@@ -188,10 +188,10 @@ describe('PublicacaoDoProcessoApi', () => {
 
     req.flush(
       {
-        type: 'https://unifesspa-edu-br.github.io/uniplus-developers/erros/uniplus.selecao.processo_seletivo.conformidade_estrutural_insuficiente',
+        type: 'https://unifesspa-edu-br.github.io/uniplus-developers/erros/uniplus.selecao.processo_seletivo.conformidade_insuficiente',
         title: 'O processo tem pendências estruturais',
         status: 422,
-        code: 'uniplus.selecao.processo_seletivo.conformidade_estrutural_insuficiente',
+        code: 'uniplus.selecao.processo_seletivo.conformidade_insuficiente',
         traceId: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
         pendencias: ['classificacao_ausente'],
       },
@@ -207,7 +207,7 @@ describe('PublicacaoDoProcessoApi', () => {
     if (!result.ok) {
       expect(result.problem.status).toBe(422);
       expect(result.problem.code).toBe(
-        'uniplus.selecao.processo_seletivo.conformidade_estrutural_insuficiente',
+        'uniplus.selecao.processo_seletivo.conformidade_insuficiente',
       );
     }
   });

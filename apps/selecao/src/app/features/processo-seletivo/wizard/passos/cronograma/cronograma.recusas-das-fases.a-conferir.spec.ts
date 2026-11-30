@@ -19,7 +19,7 @@ const DO_PRODUTO: ErroDaFase = {
 };
 const DO_PRAZO: ErroDaFase = {
   field: 'fases[0].regraRecurso.prazoValor',
-  code: 'uniplus.selecao.regra_recurso_fase.prazo_nao_positivo',
+  code: 'uniplus.selecao.configuracao_do_recurso_da_fase.prazo_nao_positivo',
   message: 'O prazo precisa ser maior que zero.',
 };
 

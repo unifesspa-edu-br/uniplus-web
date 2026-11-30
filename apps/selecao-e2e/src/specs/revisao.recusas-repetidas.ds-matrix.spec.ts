@@ -13,8 +13,8 @@ import {
 import { publicarPelaRevisao, simularOQuadroDeVagas } from '../support/publicacao-do-processo';
 
 const HETEROIDENTIFICACAO = tipoDoCatalogo(ID_DO_TIPO_HETEROIDENTIFICACAO);
-const CODIGO = 'uniplus.selecao.banca.tipo_exige_duas_ou_mais_bancas';
-const MENSAGEM = 'O tipo Banca de heteroidentificação exige duas ou mais bancas.';
+const CODIGO = 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria';
+const MENSAGEM = 'A banca não declara a regra de deliberação.';
 
 test.describe('Recusas repetidas da publicação na Revisão — matriz DS @ds', () => {
   test('duas recusas do mesmo código têm botões de nomes diferentes, sem violação de acessibilidade, e o segundo leva à sua banca', async ({

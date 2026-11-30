@@ -137,7 +137,7 @@ function recusa422(erros: readonly { field: string; message: string }[]) {
     type: 'about:blank',
     title: 'Requisição inválida',
     status: 422,
-    code: 'uniplus.configuracao.modelo_formulario.conteudo_invalido',
+    code: 'uniplus.validacao',
     errors: erros.map((erro) => ({ ...erro, code: 'uniplus.validacao' })),
   };
 }

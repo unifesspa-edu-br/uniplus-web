@@ -49,7 +49,7 @@ export const RECUSA_DA_SIGLA = problema(422, 'uniplus.validacao', 'Dados inváli
 export const RECUSA_DO_ENDERECO = problema(422, 'uniplus.validacao', 'Dados inválidos', [
   {
     field: 'CidadeCodigoIbge',
-    code: 'uniplus.configuracao.campus.cidade_divergente',
+    code: 'uniplus.endereco_referencia.cidade_incoerente',
     message: 'A cidade não corresponde ao CEP informado.',
   },
 ]);

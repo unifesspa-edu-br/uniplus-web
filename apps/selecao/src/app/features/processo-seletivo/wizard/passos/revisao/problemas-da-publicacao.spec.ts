@@ -17,7 +17,7 @@ describe('eErroDeDocumentoOuAto', () => {
       eErroDeDocumentoOuAto('uniplus.selecao.processo_seletivo.documento_nao_confirmado'),
     ).toBe(true);
     expect(
-      eErroDeDocumentoOuAto('uniplus.selecao.processo_seletivo.documento_do_edital_nao_e_pdf'),
+      eErroDeDocumentoOuAto('uniplus.selecao.ato_do_processo.documento_principal_nao_eh_pdf'),
     ).toBe(true);
     expect(
       eErroDeDocumentoOuAto('uniplus.selecao.processo_seletivo.tipo_de_ato_sem_versao_vigente'),

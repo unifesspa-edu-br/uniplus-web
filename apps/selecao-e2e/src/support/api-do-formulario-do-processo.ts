@@ -41,7 +41,7 @@ async function gravarOsItens(route: Route, gravacoes: GravacoesDosItens): Promis
   const corpo: CorpoDosItens = requisicao.postDataJSON();
   gravacoes.corpos.push(corpo);
   if (gravacoes.recusa === null) return route.fulfill({ status: 204, headers: CORS });
-  const erro = { ...gravacoes.recusa, code: 'uniplus.selecao.formulario.item_invalido' };
+  const erro = { ...gravacoes.recusa, code: 'uniplus.item_formulario.rotulo_tamanho' };
   return recusar(route, problema(422, 'uniplus.validacao', 'Validação', [erro]));
 }
 

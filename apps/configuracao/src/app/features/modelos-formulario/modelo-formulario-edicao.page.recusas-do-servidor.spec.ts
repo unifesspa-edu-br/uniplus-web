@@ -62,7 +62,7 @@ describe('ModeloFormularioEdicaoPage', () => {
         JSON.stringify({
           status: 422,
           title: 'Requisição inválida',
-          code: 'uniplus.configuracao.modelo_formulario.conteudo_invalido',
+          code: 'uniplus.validacao',
           errors: [
             {
               field: 'conteudo.itens[0].rotulo',
@@ -93,7 +93,7 @@ describe('ModeloFormularioEdicaoPage', () => {
         JSON.stringify({
           status: 422,
           title: 'Requisição inválida',
-          code: 'uniplus.configuracao.modelo_formulario.conteudo_invalido',
+          code: 'uniplus.validacao',
           errors: [
             {
               field: 'conteudo.documentosExigidos[0].quando',

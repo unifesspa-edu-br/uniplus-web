@@ -30,7 +30,12 @@ describe('errosDaBancaPorCampo', () => {
 function recusa(campo: string, ordem: number): RecusaOrdenada {
   return {
     campo,
-    codigo: `uniplus.selecao.banca.recusa_${ordem}`,
+    codigo: [
+      'uniplus.selecao.banca.modo_de_deliberacao_invalido',
+      'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria',
+      'uniplus.selecao.banca.quorum_fora_do_intervalo',
+      'uniplus.selecao.banca.desempate_obrigatorio',
+    ][ordem % 4],
     mensagem: `Mensagem ${ordem}.`,
     pagina: null,
     ordem,

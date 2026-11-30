@@ -91,8 +91,8 @@ describe('Recusas do servidor ao enviar o formulário de locais de oferta', () =
       errors: [
         {
           field: 'CodigoEmec',
-          code: 'uniplus.configuracao.local.codigo_invalido',
-          message: 'Código inválido.',
+          code: 'uniplus.configuracao.local_oferta.codigo_emec_tamanho',
+          message: 'Código fora do tamanho permitido.',
         },
       ],
     };

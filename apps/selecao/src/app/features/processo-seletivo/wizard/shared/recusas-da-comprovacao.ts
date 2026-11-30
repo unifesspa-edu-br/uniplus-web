@@ -84,8 +84,8 @@ export const RECUSAS_DA_COMPROVACAO: ReadonlyMap<string, string> = new Map([
     'A quantidade mínima alcança datas anteriores ao calendário. Reduza a quantidade ou escolha outra data.',
   ],
   [
-    'uniplus.selecao.regra_de_comprovacao.remove_vantagem_sem_vantagem_configurada',
-    'O grupo remove uma vantagem que não foi configurada. Configure o Fator de Atenuação ou escolha outra consequência.',
+    'uniplus.selecao.consequencias_do_descumprimento.acrescimo_nao_oferecido',
+    'Uma consequência retira o acréscimo, mas o processo não oferece o Fator de Atenuação das Desigualdades de Acesso. Configure o Fator de Atenuação ou escolha outra consequência.',
   ],
   [
     'uniplus.selecao.regra_de_comprovacao.consequencia_incoerente_com_acao_da_vaga',

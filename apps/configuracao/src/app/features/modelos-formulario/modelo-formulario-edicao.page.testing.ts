@@ -367,7 +367,7 @@ export function recusarGravacao(
   const corpo = JSON.stringify({
     status: 422,
     title: 'Requisição inválida',
-    code: 'uniplus.configuracao.modelo_formulario.conteudo_invalido',
+    code: 'uniplus.validacao',
     errors: erros,
   });
   controller.expectOne((req) => req.method === 'PUT').flush(corpo, PROBLEMA);

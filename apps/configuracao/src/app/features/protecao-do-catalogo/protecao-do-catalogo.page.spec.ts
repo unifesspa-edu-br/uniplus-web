@@ -167,11 +167,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     controller
       .expectOne(`${URL}/tipos-documento/${laudo.id}`)
       .flush(
-        ...recusa(
-          404,
-          'uniplus.configuracao.protecao_do_catalogo.item_nao_encontrado',
-          'Item não encontrado',
-        ),
+        ...recusa(404, 'uniplus.configuracao.tipo_documento.nao_encontrado', 'Item não encontrado'),
       );
     await assentar();
 
@@ -318,7 +314,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     expect(botaoDoRodape(tela, 'Aprovar')).toBeUndefined();
   });
 
-  it('a recusa de uma aprovação fica no diálogo, sem fechar o drawer', async () => {
+  it('a recusa sem tratamento próprio de uma aprovação fica no diálogo, sem fechar o drawer', async () => {
     const tela = await carregar([laudo]);
     await abrir(tela, laudo, detalheDoLaudo);
     await aprovarPeloDialogo(tela);
@@ -328,8 +324,8 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
       .flush(
         ...recusa(
           422,
-          'uniplus.configuracao.protecao_do_catalogo.hipotese_incompativel',
-          'A hipótese legal não cabe na classificação',
+          'uniplus.configuracao.protecao_do_catalogo.protecao_conferida_invalida',
+          'A decisão exige a proteção conferida',
         ),
       );
     await assentar();
@@ -337,9 +333,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     expect(fixture.debugElement.injector.get(EdicaoDaProtecaoDoCatalogo).detalheAberto()).toBe(
       true,
     );
-    expect(dialogoDaDecisao(tela)?.textContent).toContain(
-      'A hipótese legal não cabe na classificação',
-    );
+    expect(dialogoDaDecisao(tela)?.textContent).toContain('A decisão exige a proteção conferida');
   });
 
   it('a mesma decisão repetida depois de erro do servidor reusa a chave; a recusa 4xx troca a chave', async () => {

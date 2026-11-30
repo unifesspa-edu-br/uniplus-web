@@ -53,7 +53,7 @@ const ANEXO_REPETIDO: Erro = {
 };
 const PERIODO_NO_PEDIDO: Erro = {
   field: 'periodoInscricaoFim',
-  code: 'uniplus.selecao.processo_seletivo.periodo_invalido',
+  code: 'uniplus.selecao.dados_edital.periodo_inscricao_invalido',
   message: 'O fim do período antecede o início.',
 };
 const PERIODO_DA_FASE: Erro = {

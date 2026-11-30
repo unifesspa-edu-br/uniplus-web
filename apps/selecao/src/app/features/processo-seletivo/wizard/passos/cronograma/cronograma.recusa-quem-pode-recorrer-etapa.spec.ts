@@ -8,7 +8,7 @@ import {
   recusaDaEtapa,
 } from './cronograma-recusas-das-etapas.testing';
 
-const CODIGO = 'uniplus.selecao.etapa_processo.recusa_de_teste';
+const CODIGO = 'uniplus.selecao.configuracao_do_recurso_da_etapa.quem_pode_recorrer_nao_declarado';
 const PREFIXO = 'cr-rec-0-0-quem-pode-recorrer';
 
 function descricaoDoGrupo(grupo: Element | null) {
@@ -41,7 +41,11 @@ describe('recusa de quem pode recorrer na etapa', () => {
   it('mostra a recusa da API junto ao grupo vazio', async () => {
     prepararEtapa();
     await new AjudantesDeRecusasDasEtapas(tela).recusarEtapas([
-      recusaDaEtapa('etapas[0].recursos[0].quemPodeRecorrer', 'Escolha quem pode recorrer.'),
+      recusaDaEtapa(
+        'etapas[0].recursos[0].quemPodeRecorrer',
+        'Escolha quem pode recorrer.',
+        CODIGO,
+      ),
     ]);
     expect(descricaoDoGrupo(tela.nativo.querySelector(`#${PREFIXO}-grupo`))).toEqual({
       invalido: 'true',

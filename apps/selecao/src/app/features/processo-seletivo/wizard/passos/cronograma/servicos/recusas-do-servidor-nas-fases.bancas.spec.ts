@@ -18,10 +18,32 @@ const FASE = umaFaseDoCronograma({
   bancasRequeridas: [PRIMEIRA, SEGUNDA],
 });
 
+const CODIGOS_POR_CAMPO: Record<string, string> = {
+  modo: 'uniplus.selecao.banca.modo_de_deliberacao_invalido',
+  quorum: 'uniplus.selecao.banca.quorum_fora_do_intervalo',
+  criterio: 'uniplus.selecao.banca.criterio_obrigatorio',
+  categoriasDocumentoIds:
+    'uniplus.selecao.banca_requerida.categoria_repetida_nos_candidatos_atendidos',
+  tipoBancaId: 'uniplus.selecao.fase_cronograma.tipo_banca_nao_encontrado',
+};
+
+function codigoDoCampo(campo: string): string {
+  const ultimo = campo.split('.').at(-1) ?? '';
+  if (ultimo === 'bancas' || ultimo === 'bancasRequeridas') {
+    return 'uniplus.selecao.banca.fase_sem_banca_da_segunda_instancia';
+  }
+  if (/^(banca-\d+|bancas(?:Requeridas)?\[\d+\])$/.test(ultimo)) {
+    return 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria';
+  }
+  const codigo = CODIGOS_POR_CAMPO[ultimo];
+  if (codigo === undefined) throw new Error(`Campo sem código: ${campo}`);
+  return codigo;
+}
+
 function recusa(campo: string, ordem = 0): RecusaDoProblema {
   return {
     campo,
-    codigo: `uniplus.selecao.banca.recusa_${ordem}`,
+    codigo: codigoDoCampo(campo),
     mensagem: `Mensagem ${ordem}.`,
     pagina: null,
     ordem,

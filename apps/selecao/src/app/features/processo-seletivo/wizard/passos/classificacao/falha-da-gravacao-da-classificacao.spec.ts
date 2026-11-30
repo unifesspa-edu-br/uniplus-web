@@ -77,7 +77,7 @@ describe('falha na gravação da classificação', () => {
         type: 'about:blank',
         title: 'Regra não encontrada.',
         status: 422,
-        code: 'uniplus.selecao.classificacao.regra_nao_encontrada',
+        code: 'uniplus.selecao.configuracao_classificacao.regra_nao_encontrada',
         traceId: '0af7651916cd43dd8448eb211c80319c',
       },
       { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
@@ -85,7 +85,7 @@ describe('falha na gravação da classificação', () => {
 
     expect((await gravacao).referenciaAoSuporte).toEqual({
       origem: 'servidor',
-      codigoDoErro: 'uniplus.selecao.classificacao.regra_nao_encontrada',
+      codigoDoErro: 'uniplus.selecao.configuracao_classificacao.regra_nao_encontrada',
       identificadorDoPedido: '0af7651916cd43dd8448eb211c80319c',
     });
   });

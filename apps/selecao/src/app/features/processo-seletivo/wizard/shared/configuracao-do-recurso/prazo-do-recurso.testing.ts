@@ -43,11 +43,21 @@ export function montarPrazo(entradas: Entradas = {}): FixtureDoPrazo {
   return fixture;
 }
 
+const RECUSAS = {
+  valor: {
+    codigo: 'uniplus.selecao.configuracao_do_recurso_da_etapa.prazo_nao_positivo',
+    mensagem: 'O prazo precisa ser maior que zero.',
+  },
+  unidade: {
+    codigo: 'uniplus.selecao.configuracao_do_recurso_da_etapa.prazo_sem_unidade_declaravel',
+    mensagem: 'O prazo precisa declarar dias úteis ou horas.',
+  },
+};
+
 export function umaRecusa(campo: string, aConferir = false): RecusaOrdenada {
   return {
     campo,
-    codigo: 'uniplus.selecao.recurso.prazo_nao_positivo',
-    mensagem: 'O prazo precisa ser maior que zero.',
+    ...RECUSAS[campo.toLowerCase().includes('unidade') ? 'unidade' : 'valor'],
     pagina: 'https://developers.unifesspa.edu.br/erros/prazo_nao_positivo',
     ordem: 0,
     resposta: 1,

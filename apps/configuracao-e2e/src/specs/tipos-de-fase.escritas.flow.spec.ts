@@ -97,7 +97,7 @@ test.describe('Tipo de fase — escritas', () => {
         errors: [
           {
             field: 'Nome',
-            code: 'uniplus.configuracao.fase.nome_invalido',
+            code: 'uniplus.configuracao.tipo_fase.nome_tamanho',
             message: 'Nome fora do padrão.',
           },
         ],
@@ -239,14 +239,16 @@ test.describe('Tipo de fase — escritas', () => {
     await expect(page.getByRole('heading', { name: 'Tipos de fase', level: 2 })).toBeFocused();
   });
 
-  test('remoção recusada mantém o diálogo aberto e o foco dentro dele', async ({ page }) => {
+  test('remoção recusada sem tratamento próprio mantém o diálogo aberto e o foco dentro dele', async ({
+    page,
+  }) => {
     const { liberar } = await mockApi(page, {
-      status: 422,
+      status: 404,
       corpo: {
         type: 'about:blank',
-        title: 'Fase em uso',
-        status: 422,
-        code: 'uniplus.configuracao.fase.em_uso',
+        title: 'Fase não encontrada',
+        status: 404,
+        code: 'uniplus.configuracao.tipo_fase.nao_encontrado',
       },
     });
     await page.goto('/tipos-de-fase');

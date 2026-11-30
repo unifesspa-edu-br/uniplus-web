@@ -271,8 +271,8 @@ describe('TiposBancaPage — escritas', () => {
         errors: [
           {
             field: 'Nome',
-            code: 'uniplus.configuracao.tipo_banca.invalido',
-            message: 'Nome recusado.',
+            code: 'uniplus.configuracao.tipo_banca.nome_tamanho',
+            message: 'Nome acima do tamanho permitido.',
           },
         ],
       }),
@@ -289,7 +289,7 @@ describe('TiposBancaPage — escritas', () => {
       '[formcontrolname="nome"]',
     ) as HTMLInputElement;
     expect(nome.getAttribute('aria-invalid')).toBe('true');
-    expect(fixture.nativeElement.textContent).toContain('Nome recusado.');
+    expect(fixture.nativeElement.textContent).toContain('Nome acima do tamanho permitido.');
     expect(document.activeElement).toBe(nome);
     expect(
       (

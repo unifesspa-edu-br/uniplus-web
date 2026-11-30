@@ -11,7 +11,7 @@ function montarProblem(overrides: Partial<ProblemDetails> = {}): ProblemDetails 
     title: 'Recurso não encontrado',
     status: 404,
     detail: 'Edital com id 42 não existe.',
-    code: 'uniplus.selecao.edital.nao_encontrado',
+    code: 'uniplus.selecao.processo_seletivo.nao_encontrado',
     traceId: '0123456789abcdef0123456789abcdef',
     ...overrides,
   };
@@ -113,7 +113,7 @@ describe('NotificationHostComponent', () => {
       service.errorFromProblem(montarProblem({ traceId: IDENTIFICADOR }));
       fixture.detectChanges();
       expect(textoDoBloco()).toContain('Código do erro');
-      expect(textoDoBloco()).toContain('uniplus.selecao.edital.nao_encontrado');
+      expect(textoDoBloco()).toContain('uniplus.selecao.processo_seletivo.nao_encontrado');
       expect(textoDoBloco()).toContain('Identificador do pedido');
       expect(textoDoBloco()).toContain(IDENTIFICADOR);
       expect(fixture.nativeElement.textContent).not.toContain('ID de rastreamento');

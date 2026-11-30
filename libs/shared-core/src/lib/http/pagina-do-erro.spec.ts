@@ -4,14 +4,14 @@ import { paginaDoErro, paginaDoProblema } from './pagina-do-erro';
 
 const BASE = 'https://exemplo.unifesspa.edu.br/uniplus/erros/';
 const problema = {
-  type: `${BASE}uniplus.selecao.edital.conflito`,
-  code: 'uniplus.selecao.edital.conflito',
+  type: `${BASE}uniplus.selecao.processo_seletivo.identificador_legivel_em_uso`,
+  code: 'uniplus.selecao.processo_seletivo.identificador_legivel_em_uso',
 };
 
 describe('paginaDoErro', () => {
   it('resolve o código do campo ao lado da página do problema', () => {
-    expect(paginaDoErro(problema, 'uniplus.selecao.edital.vigencia_invalida')).toBe(
-      `${BASE}uniplus.selecao.edital.vigencia_invalida`,
+    expect(paginaDoErro(problema, 'uniplus.selecao.fase_cronograma.janela_invertida')).toBe(
+      `${BASE}uniplus.selecao.fase_cronograma.janela_invertida`,
     );
   });
 

@@ -36,8 +36,8 @@ const DE_CAMINHO_INDEXADO = {
   message: 'Informe o nome do arquivo.',
 };
 const SEM_CAMPO = {
-  code: 'uniplus.selecao.documento_da_inscricao.prazo_encerrado',
-  message: 'O prazo de envio de documentos terminou.',
+  code: 'uniplus.selecao.documento_da_inscricao.formato_nao_aceito_pela_exigencia',
+  message: 'O formato do arquivo não é aceito pela exigência.',
 };
 
 /** A recusa 422 da API com as causas dadas em `errors[]`. */
@@ -241,7 +241,7 @@ describe('Envio dos documentos da inscrição', () => {
     expect(desfecho).toEqual(recusaSemNovaTentativa('Dados inválidos'));
   });
 
-  it('ao confirmar, mostra o título sem causa da exigência', async () => {
+  it('ao confirmar, mostra o título de recusa sem tratamento próprio e sem causa da exigência', async () => {
     api.confirmarEnvioDeDocumento.mockReturnValue(
       of(recusaCom(SEM_CAMPO, DO_TAMANHO, DE_CAMINHO_INDEXADO)),
     );

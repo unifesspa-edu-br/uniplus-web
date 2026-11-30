@@ -102,7 +102,7 @@ describe('ParametrosDoRecursoComponent: acessibilidade', () => {
     const base = `${PREFIXO_DOS_PARAMETROS}-quem-pode-recorrer`;
     const grupo = raiz.querySelector(`#${base}-grupo`);
     expect(grupo?.getAttribute('aria-describedby')).toBe(
-      `${base}-recusa-uniplus.selecao.recurso.prazo_nao_positivo`,
+      `${base}-recusa-uniplus.selecao.configuracao_do_recurso_da_etapa.prazo_nao_positivo`,
     );
   });
 

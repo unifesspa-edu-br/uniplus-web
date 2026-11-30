@@ -195,7 +195,7 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     const resultado = await recusarEtapas([recusaDaEtapa('etapas[0].id')]);
 
     expect(resultado.messages).toEqual([
-      `Recusa de etapas[0].id. (código uniplus.selecao.etapa_processo.recusa_de_teste; entenda a recusa em ${PAGINAS_DE_ERRO}uniplus.selecao.etapa_processo.recusa_de_teste)`,
+      `Recusa de etapas[0].id. (código uniplus.selecao.etapa_processo.carater_obrigatorio; entenda a recusa em ${PAGINAS_DE_ERRO}uniplus.selecao.etapa_processo.carater_obrigatorio)`,
     ]);
     expect(nativo.querySelector('#cr-etapa-recusas-0')).toBeNull();
   });
@@ -234,7 +234,7 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     const resultado = await recusarEtapas([recusaDaEtapa('etapas[0].recursos[5].prazoValor')]);
 
     expect(resultado.messages).toEqual([
-      `Recusa de etapas[0].recursos[5].prazoValor. (código uniplus.selecao.etapa_processo.recusa_de_teste; entenda a recusa em ${PAGINAS_DE_ERRO}uniplus.selecao.etapa_processo.recusa_de_teste)`,
+      `Recusa de etapas[0].recursos[5].prazoValor. (código uniplus.selecao.etapa_processo.carater_obrigatorio; entenda a recusa em ${PAGINAS_DE_ERRO}uniplus.selecao.etapa_processo.carater_obrigatorio)`,
     ]);
   });
 
@@ -244,7 +244,7 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     const resultado = await recusarEtapas([recusaDaEtapa('etapas[3].notaMaxima')]);
 
     expect(resultado.messages).toHaveLength(1);
-    expect(resultado.messages?.[0]).toContain('etapa_processo.recusa_de_teste');
+    expect(resultado.messages?.[0]).toContain('etapa_processo.carater_obrigatorio');
   });
 
   it('leva ao resumo a recusa do campo que a etapa não mostra mais', async () => {

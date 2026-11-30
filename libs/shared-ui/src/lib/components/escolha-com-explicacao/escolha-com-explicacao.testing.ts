@@ -26,9 +26,10 @@ export const OPCOES: readonly OpcaoDeEscolhaComExplicacao[] = [
 ];
 
 export const RECUSA: RecusaDoCampo = {
-  codigo: 'uniplus.selecao.exemplo.escolha_obrigatoria',
+  codigo: 'uniplus.selecao.configuracao_do_recurso_da_etapa.efeito_suspensivo_nao_declarado',
   mensagem: 'Escolha o efeito do recurso.',
-  pagina: 'https://exemplo.unifesspa.edu.br/erros/uniplus.selecao.exemplo.escolha_obrigatoria',
+  pagina:
+    'https://exemplo.unifesspa.edu.br/erros/uniplus.selecao.configuracao_do_recurso_da_etapa.efeito_suspensivo_nao_declarado',
 };
 
 export interface EntradasDaEscolha {

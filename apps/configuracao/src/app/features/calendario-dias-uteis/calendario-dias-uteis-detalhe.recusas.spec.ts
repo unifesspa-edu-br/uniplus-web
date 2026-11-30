@@ -10,7 +10,7 @@ import {
   problema,
 } from './calendario-dias-uteis.testing';
 
-const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_dataset';
+const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_calendario';
 const PROCESSANDO = 'uniplus.idempotency.processing_conflict';
 const CIDADE_INCOERENTE = 'uniplus.cidade_referencia.uf_incoerente';
 const DESCRICAO_TAMANHO = 'uniplus.configuracao.calendario_dias_uteis.descricao_tamanho';
@@ -44,16 +44,32 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
     await p.propagar();
   };
 
+  const duplicadaSemCampo = problema(422, { code: DUPLICADA, title: 'Data duplicada' });
+  const duplicadaComCausa = problema(422, {
+    code: DUPLICADA,
+    errors: [{ code: DUPLICADA, message: 'Já existe feriado estadual nesta data.' }],
+  });
+  const recusaDescricao = (message: string) =>
+    problema(422, {
+      code: DESCRICAO_TAMANHO,
+      errors: [{ field: 'item.descricao', code: DESCRICAO_TAMANHO, message }],
+    });
+  const recusaCidade = problema(422, {
+    code: CIDADE_INCOERENTE,
+    title: 'UF incoerente',
+    errors: [
+      {
+        field: 'item.municipioUf',
+        code: CIDADE_INCOERENTE,
+        message: "O prefixo do código IBGE ('15') corresponde à UF 'PA'.",
+      },
+    ],
+  });
+
   it('a data duplicada aparece no próprio formulário e diz o que ainda dá para mudar', async () => {
     const post = await p.enviar();
 
-    post.flush(
-      ...problema(422, {
-        code: DUPLICADA,
-        title: 'Data duplicada',
-        detail: 'Data duplicada no dataset (mesma abrangência, município e UF).',
-      }),
-    );
+    post.flush(...duplicadaSemCampo);
     await p.propagar();
 
     expect(alerta()).toContain('Esta data está duplicada para a mesma abrangência e região.');
@@ -65,13 +81,7 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
   it('a causa geral da data duplicada dá o motivo e a orientação de escolher outra abrangência segue', async () => {
     const post = await p.enviar();
 
-    post.flush(
-      ...problema(422, {
-        code: DUPLICADA,
-        title: 'Data duplicada',
-        errors: [{ code: DUPLICADA, message: 'Já existe feriado estadual nesta data.' }],
-      }),
-    );
+    post.flush(...duplicadaComCausa);
     await p.propagar();
 
     expect(alerta()).toContain('Já existe feriado estadual nesta data.');
@@ -92,25 +102,7 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
     expect(p.campo('data').getAttribute('aria-invalid')).not.toBe('true');
   });
 
-  it('a recusa apontada em campo marca o campo, leva o foco a ele e renova a chave, sem toast', async () => {
-    const post = await p.enviar();
-    const chave = post.request.headers.get('Idempotency-Key');
-
-    post.flush(
-      ...problema(422, {
-        code: DESCRICAO_TAMANHO,
-        errors: [
-          {
-            field: 'item.descricao',
-            code: DESCRICAO_TAMANHO,
-            message: 'Descrição fora do padrão.',
-          },
-        ],
-      }),
-    );
-    await p.propagar();
-    await p.propagar();
-
+  const conferirDescricao = () => {
     expect(p.campo('descricao').getAttribute('aria-invalid')).toBe('true');
     expect(p.dialogo().textContent).toContain('Descrição fora do padrão.');
     expect(document.activeElement).toBe(p.campo('descricao'));
@@ -118,6 +110,17 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
     expect(p.dialogo().querySelector('[role="status"]')?.textContent).toContain(
       'Revise os campos indicados.',
     );
+  };
+
+  it('a recusa apontada em campo marca o campo, leva o foco a ele e renova a chave, sem toast', async () => {
+    const post = await p.enviar();
+    const chave = post.request.headers.get('Idempotency-Key');
+
+    post.flush(...recusaDescricao('Descrição fora do padrão.'));
+    await p.propagar();
+    await p.propagar();
+
+    conferirDescricao();
     const repeticao = await reenviar();
     expect(repeticao.request.headers.get('Idempotency-Key')).not.toBe(chave);
     await terminar(repeticao);
@@ -129,19 +132,7 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
     await p.municipioDoDialogo();
     const post = await p.enviar();
 
-    post.flush(
-      ...problema(422, {
-        code: CIDADE_INCOERENTE,
-        title: 'UF incoerente',
-        errors: [
-          {
-            field: 'item.municipioUf',
-            code: CIDADE_INCOERENTE,
-            message: "O prefixo do código IBGE ('15') corresponde à UF 'PA'.",
-          },
-        ],
-      }),
-    );
+    post.flush(...recusaCidade);
     await p.propagar();
     await p.propagar();
 
@@ -198,21 +189,14 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
 
   it('a recusa de um campo some da tela quando o reenvio falha por outro motivo', async () => {
     const primeira = await p.enviar();
-    primeira.flush(
-      ...problema(422, {
-        code: DESCRICAO_TAMANHO,
-        errors: [{ field: 'descricao', code: DESCRICAO_TAMANHO, message: 'Descrição recusada.' }],
-      }),
-    );
+    primeira.flush(...recusaDescricao('Descrição recusada.'));
     await p.propagar();
     await p.propagar();
     expect(p.campo('descricao').getAttribute('aria-invalid')).toBe('true');
 
-    p.salvar().click();
-    await p.propagar();
-    p.http
-      .expectOne(ESCRITA_DO_DIA)
-      .flush(...problema(503, { code: 'uniplus.internal.unexpected', title: 'Indisponível' }));
+    (await reenviar()).flush(
+      ...problema(503, { code: 'uniplus.internal.unexpected', title: 'Indisponível' }),
+    );
     await p.propagar();
 
     expect(p.campo('descricao').getAttribute('aria-invalid')).not.toBe('true');
@@ -220,8 +204,7 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
   });
 
   it('a recusa antiga some no início do envio seguinte', async () => {
-    const primeira = await p.enviar();
-    primeira.flush(
+    (await p.enviar()).flush(
       ...problema(422, {
         code: 'uniplus.configuracao.calendario_dias_uteis.descricao_obrigatoria',
         title: 'Recusa antiga',
@@ -229,7 +212,6 @@ describe('CalendarioDiasUteisDetalhePage — recusas do servidor', () => {
     );
     await p.propagar();
     expect(alerta()).toContain('Recusa antiga');
-
     p.salvar().click();
     await p.propagar();
 

@@ -286,7 +286,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
   });
 
   /** Etapa recusada interrompe o passo: as exigências documentais dependem dela e não vão. */
-  it('não tenta gravar as exigências quando as etapas são recusadas', async () => {
+  it('não tenta gravar as exigências quando as etapas têm recusa sem tratamento próprio', async () => {
     store.processoSeletivoId.set(PROCESSO_ID);
     comFases(ID_AVALIACAO);
     comUmaEtapa();
@@ -298,9 +298,9 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
     controller.expectOne(ROTA_ETAPAS).flush(
       {
         type: 'about:blank',
-        title: 'Etapa recusada',
+        title: 'O tipo de banca não existe ou está desativado',
         status: 422,
-        code: 'uniplus.selecao.etapa_processo.invalida',
+        code: 'uniplus.selecao.etapa_processo.tipo_banca_nao_encontrado_ou_inativo',
         traceId: '00000000000000000000000000000001',
       },
       { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },

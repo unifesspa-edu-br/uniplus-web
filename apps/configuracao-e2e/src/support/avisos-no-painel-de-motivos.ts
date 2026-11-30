@@ -22,10 +22,10 @@ export const ENVIO_SEM_CONFIRMACAO: Resposta = {
   corpo: problema(503, 'uniplus.internal.unexpected', 'Erro interno'),
 };
 
-/** Recusa definitiva, sem bloqueio dos campos: a tela mostra só o aviso de erro. */
+/** Recusa sem tratamento próprio, sem bloqueio dos campos: a tela mostra só o aviso de erro. */
 export const RECUSA_DO_SERVIDOR: Resposta = {
   status: 409,
-  corpo: problema(409, 'uniplus.selecao.motivo_de_decisao.conflito', 'Conflito'),
+  corpo: problema(409, 'uniplus.selecao.motivo_de_decisao.codigo_ja_existe', 'Conflito'),
 };
 
 export interface CaixaNaTela {

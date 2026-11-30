@@ -144,7 +144,7 @@ describe('useApiResource', () => {
 
     expect(resource.data()).toBeNull();
     expect(resource.problem()).toMatchObject({
-      code: 'uniplus.selecao.edital.nao_encontrado',
+      code: 'uniplus.selecao.processo_seletivo.nao_encontrado',
       status: 404,
     });
     expect(resource.value()?.ok).toBe(false);

@@ -12,7 +12,7 @@ const SOBREPOSTA = {
   code: 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta',
   title: 'Vigência sobreposta',
 };
-const CODIGO_ALTERADO = 'uniplus.publicacoes.tipo_ato.codigo_alterado';
+const CODIGO_ALTERADO = 'uniplus.publicacoes.tipo_ato.codigo_imutavel';
 const MENSAGEM_SOBREPOSICAO = 'Já existe vigência deste código cobrindo o período.';
 const sobreposicao = () =>
   problema(409, {

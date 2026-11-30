@@ -34,18 +34,25 @@ const RAIZ_NAO_ENCONTRADA = {
   title: 'A unidade informada como raiz não foi encontrada ou foi removida',
 };
 const RAIZ_DE_OUTRO_AGREGADO = {
-  code: 'uniplus.organizacao.unidade.unidade_raiz_orfa',
+  code: 'uniplus.organizacao.unidade.codigo_desconhecido.unidade_raiz_orfa',
   title: 'Unidade raiz órfã em outro agregado',
 };
 
-const CONFLITO_COM_CAUSAS = {
-  code: 'uniplus.organizacao.instituicao.conflito',
-  title: 'Conflito ao salvar',
+const VALIDACAO_COM_CAUSAS = {
+  code: 'uniplus.organizacao.instituicao.sigla_obrigatoria',
+  title: 'Sigla obrigatória',
   traceId: 'trace-1',
   errors: [
-    { field: 'Sigla', code: 'sigla_em_uso', message: 'A sigla já está em uso.' },
-    { code: 'geral', message: 'A instituição mudou desde a leitura.' },
-    { field: 'endereco.cep', code: 'cep_invalido', message: 'CEP inválido.' },
+    {
+      field: 'sigla',
+      code: 'uniplus.organizacao.instituicao.sigla_obrigatoria',
+      message: 'Sigla da Instituição é obrigatória.',
+    },
+    {
+      field: 'endereco',
+      code: 'uniplus.endereco_referencia.cidade_incoerente',
+      message: 'Cidade do endereço diverge da sede.',
+    },
   ],
 };
 
@@ -97,7 +104,7 @@ describe('InstituicaoPage — recusas do servidor ao salvar', () => {
       },
     );
 
-    it('o código de unidade raiz de outro agregado não ancora no select: vai ao alerta', async () => {
+    it('o código desconhecido de unidade raiz de outro agregado não ancora no select: vai ao alerta', async () => {
       (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(422, RAIZ_DE_OUTRO_AGREGADO));
       await p.propagar();
 
@@ -162,22 +169,24 @@ describe('InstituicaoPage — recusas do servidor ao salvar', () => {
       expect(p.elemento('#cfg-instituicao-cnpj-erro').textContent?.trim()).toBe('CNPJ inválido.');
     });
 
-    it('no 409 com causas, leva a de sigla ao campo, a geral ao alerta e a de endereço ao bloco, sem título', async () => {
-      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(409, CONFLITO_COM_CAUSAS));
+    it('na validação, leva a sigla ao campo e a incoerência ao endereço, sem título', async () => {
+      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(422, VALIDACAO_COM_CAUSAS));
       await p.propagar();
 
       expect(p.elemento('#cfg-instituicao-sigla-erro').textContent).toContain(
-        'A sigla já está em uso.',
+        'Sigla da Instituição é obrigatória.',
       );
-      expect(alertaDoDrawer().textContent).toContain('A instituição mudou desde a leitura.');
-      expect(p.elemento('ui-endereco-geo').textContent).toContain('CEP: CEP inválido.');
-      expect(p.fixture.nativeElement.textContent).not.toContain('Conflito ao salvar');
+      expect(p.edicao.erro()).toBeNull();
+      expect(p.elemento('ui-endereco-geo').textContent).toContain(
+        'Cidade do endereço diverge da sede.',
+      );
+      expect(p.fixture.nativeElement.textContent).not.toContain('Sigla obrigatória');
     });
 
     it('a recusa do endereço sai do bloco quando a pessoa edita o endereço', async () => {
-      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(409, CONFLITO_COM_CAUSAS));
+      (await p.enviar(`${ESCRITA}/${ID}`)).flush(...problema(422, VALIDACAO_COM_CAUSAS));
       await p.propagar();
-      expect(p.edicao.erroDoEndereco()).toBe('CEP: CEP inválido.');
+      expect(p.edicao.erroDoEndereco()).toBe('Cidade do endereço diverge da sede.');
 
       const endereco = p.edicao.form.controls.endereco;
       endereco.setValue(endereco.value && { ...endereco.value, complemento: 'Sala 2' });

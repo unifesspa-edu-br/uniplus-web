@@ -17,7 +17,7 @@ const doProduto = (fase: number): ErroDaFase => ({
 });
 const daBanca = (fase: number): ErroDaFase => ({
   field: `fases[${fase}].bancasRequeridas[0]`,
-  code: 'uniplus.selecao.banca.recorte_em_banca_de_recursos',
+  code: 'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada',
   message: 'Falta a categoria de documento da banca.',
 });
 

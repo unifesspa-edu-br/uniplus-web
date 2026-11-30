@@ -293,8 +293,8 @@ const RECUSA_DA_EXIGENCIA_DO_SERVIDOR: ReadonlyMap<string, string> = new Map([
     'Uma condição de documento exigido cita dado que só é conhecido depois da fase em que o documento é exigido. Exija o documento numa fase em que o dado já seja conhecido, ou colete o dado num formulário respondido até a fase da exigência.',
   ],
   [
-    'uniplus.selecao.documento_exigido.fato_da_isencao_em_outra_finalidade',
-    `Uma condição de documento exigido cita dado do formulário de isenção, e o documento é apresentado em outro formulário. Escolha o formulário de isenção ${CAMPO_DO_FORMULARIO} da isenção, ou colete o dado no formulário de inscrição.`,
+    'uniplus.selecao.documento_exigido.fato_de_formulario_nao_alcancado',
+    'Uma condição de documento exigido cita dado que ainda não é conhecido no formulário em que o documento é apresentado. Ajuste a condição ou escolha um formulário em que o dado já seja conhecido.',
   ],
   [
     'uniplus.selecao.documento_exigido.ponto_resolucao_fora_do_cronograma',
@@ -305,15 +305,15 @@ const RECUSA_DA_EXIGENCIA_DO_SERVIDOR: ReadonlyMap<string, string> = new Map([
     'Um documento exigido é de um tipo que aguarda a aprovação da proteção de dados e não aceita vínculo novo. Retire o documento da lista, ou espere a proteção de dados aprovar o tipo ou o administrador do catálogo aceitar a recomendação dela.',
   ],
   [
-    'uniplus.selecao.documento_exigido.finalidade_obrigatoria',
-    `Um documento exigido em fase que responde formulário está sem o formulário em que o candidato o apresenta. Escolha-o ${CAMPO_DO_FORMULARIO} em que ele é exigido.`,
+    'uniplus.selecao.formulario_processo.codigo_obrigatorio',
+    `Falta o código de um formulário ou a escolha do formulário de um documento. Revise os formulários do processo e escolha o formulário ${CAMPO_DO_FORMULARIO} em que ele é exigido.`,
   ],
   [
-    'uniplus.selecao.documento_exigido.fase_incoerente_com_finalidade',
+    'uniplus.selecao.formulario_processo.exigencia_em_formulario_de_outra_fase',
     `Um documento exigido declara um formulário que a fase dele não responde. Escolha ${CAMPO_DO_FORMULARIO} em que ele é exigido, um dos formulários que ela responde.`,
   ],
   [
-    'uniplus.estrutura_formulario.finalidade_invalida',
+    'uniplus.selecao.formulario_processo.exigencia_em_formulario_inexistente',
     `Um documento exigido declara um formulário que não existe. Escolha ${CAMPO_DO_FORMULARIO} em que ele é exigido, um dos formulários que ela responde.`,
   ],
   [

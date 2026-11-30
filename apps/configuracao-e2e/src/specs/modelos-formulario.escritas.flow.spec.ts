@@ -43,7 +43,7 @@ const problema = (status: number, code: string, title: string, errors?: unknown[
 const RECUSA_DO_NOME = problema(422, 'uniplus.validacao', 'Dados inválidos', [
   {
     field: 'Nome',
-    code: 'uniplus.configuracao.modelo_formulario.nome_invalido',
+    code: 'uniplus.configuracao.modelo_formulario.nome_tamanho',
     message: 'Nome fora do padrão.',
   },
 ]);
@@ -59,8 +59,8 @@ const PROCESSAMENTO_EM_CURSO = problema(
 );
 const TROCA_RECUSADA = problema(
   409,
-  'uniplus.configuracao.modelo_formulario.troca_recusada',
-  'O modelo não pode mudar de situação agora',
+  'uniplus.configuracao.modelo_formulario.conflito_de_concorrencia',
+  'O modelo foi alterado por outra operação',
 );
 const ERRO_INTERNO = problema(500, 'uniplus.internal.unexpected', 'Falha ao gravar o modelo');
 

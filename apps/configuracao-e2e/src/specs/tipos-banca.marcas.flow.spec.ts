@@ -116,7 +116,7 @@ test.describe('Tipos de banca — marcas do tipo', () => {
   test('a recusa da API à marca aparece junto da caixa, com o texto devolvido', async ({
     page,
   }) => {
-    const mensagem = 'A marca não é aceita para o papel deste tipo de banca.';
+    const mensagem = 'Informe se o tipo de banca só vale com duas ou mais bancas no mesmo lugar.';
     escritas.recusa = {
       type: 'about:blank',
       title: 'Dados inválidos',
@@ -125,7 +125,7 @@ test.describe('Tipos de banca — marcas do tipo', () => {
       errors: [
         {
           field: 'ExigeDuasOuMaisBancas',
-          code: 'uniplus.configuracao.tipo_banca.marca_incompativel_com_o_papel',
+          code: 'uniplus.validacao.obrigatorio',
           message: mensagem,
         },
       ],

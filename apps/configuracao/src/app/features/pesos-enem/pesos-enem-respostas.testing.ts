@@ -36,14 +36,11 @@ export function recusa422(
   req: TestRequest | undefined,
   errors: readonly { field: string; code: string; message: string }[],
 ): void {
-  req?.flush(
-    problem(422, errors[0]?.code ?? 'uniplus.configuracao.peso_area_enem.regra', 'Recusa', errors),
-    {
-      status: 422,
-      statusText: 'Unprocessable Entity',
-      headers: { 'content-type': 'application/problem+json' },
-    },
-  );
+  req?.flush(problem(422, errors[0]?.code ?? 'uniplus.validacao', 'Recusa', errors), {
+    status: 422,
+    statusText: 'Unprocessable Entity',
+    headers: { 'content-type': 'application/problem+json' },
+  });
 }
 
 export const NAO_PROCESSAVEL = { status: 422, statusText: 'Unprocessable Entity' } as const;

@@ -120,9 +120,15 @@ describe('FormularioPassoComponent: gravação', () => {
         type: 'about:blank',
         title: 'Recusado.',
         status: 422,
-        code: 'uniplus.selecao.formulario.item_invalido',
+        code: 'uniplus.validacao',
         traceId: '00000000000000000000000000000003',
-        errors: [{ field: 'itens[0].rotulo', code: 'x', message: 'Rótulo recusado.' }],
+        errors: [
+          {
+            field: 'itens[0].rotulo',
+            code: 'uniplus.item_formulario.rotulo_tamanho',
+            message: 'Rótulo excede o tamanho máximo.',
+          },
+        ],
       },
       { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
     );
@@ -134,7 +140,7 @@ describe('FormularioPassoComponent: gravação', () => {
     expect(resultado.valid).toBe(false);
     expect(resultado.referenciaAoSuporte).toEqual({
       origem: 'servidor',
-      codigoDoErro: 'uniplus.selecao.formulario.item_invalido',
+      codigoDoErro: 'uniplus.validacao',
       identificadorDoPedido: '00000000000000000000000000000003',
     });
     expect(
@@ -143,7 +149,7 @@ describe('FormularioPassoComponent: gravação', () => {
         .recusas()
         .get('INSCRICAO')
         ?.porItem.get('PCD'),
-    ).toEqual(['Rótulo recusado.']);
+    ).toEqual(['Rótulo excede o tamanho máximo.']);
   });
 
   describe('formulário novo da fase', () => {
@@ -164,9 +170,15 @@ describe('FormularioPassoComponent: gravação', () => {
       type: 'about:blank',
       title: 'Recusado.',
       status: 422,
-      code: 'uniplus.selecao.formulario.item_invalido',
+      code: 'uniplus.validacao',
       traceId: '00000000000000000000000000000004',
-      errors: [{ field: 'itens[0].rotulo', code: 'x', message: 'Rótulo recusado.' }],
+      errors: [
+        {
+          field: 'itens[0].rotulo',
+          code: 'uniplus.item_formulario.rotulo_tamanho',
+          message: 'Rótulo excede o tamanho máximo.',
+        },
+      ],
     };
     const RECUSA = { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON };
 

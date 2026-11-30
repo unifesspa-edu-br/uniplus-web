@@ -5,8 +5,8 @@ import { recusa } from '../testes';
 import { abrirReclassificacao, api, botao, caixaDe, presente } from './reclassificacao.testing';
 
 const CAUSA_GERAL = {
-  code: 'uniplus.autorizacao.reclassificacao.bloqueada',
-  message: 'A reclassificação está bloqueada.',
+  code: 'uniplus.autorizacao.reclassificacao.escopo_nao_comporta',
+  message: 'O escopo da concessão não comporta o novo alcance.',
 };
 
 describe('decisão da reclassificação — causa geral na recusa do motivo', () => {
@@ -15,7 +15,7 @@ describe('decisão da reclassificação — causa geral na recusa do motivo', ()
     TestBed.resetTestingModule();
   });
 
-  it('o motivo recusado fica no campo e a causa geral aparece no diálogo, sem seguir o fluxo do código', async () => {
+  it('o motivo fica no campo e a recusa sem tratamento próprio aparece no diálogo, sem seguir o fluxo do código', async () => {
     api.decidir.mockReturnValue(
       of({
         ...recusa('x', 422),
@@ -55,7 +55,7 @@ describe('decisão da reclassificação — causa geral na recusa do motivo', ()
 
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     expect(pagina.host.querySelector('cfg-motivo-dialog')?.textContent).toContain(
-      'A reclassificação está bloqueada.',
+      'O escopo da concessão não comporta o novo alcance.',
     );
     expect(document.activeElement?.id).not.toBe('cfg-versoes-em-uso');
   });

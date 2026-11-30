@@ -27,9 +27,9 @@ import {
 const CODIGO_INCOMPLETA =
   'uniplus.selecao.configuracao_classificacao.resolucao_peso_area_enem_incompleta';
 const RECUSA_DE_OUTRO_CAMPO = {
-  field: 'nomeDoProcesso',
-  code: 'uniplus.selecao.processo_seletivo.nome_invalido',
-  message: 'O nome do processo é inválido.',
+  field: 'regrasEliminacao[0].areaCodigo',
+  code: 'uniplus.selecao.configuracao_classificacao.corte_em_area_repetido',
+  message: 'A mesma área tem mais de um corte.',
 };
 const naResolucao = (recusa: string) =>
   `Resolução de Peso por Área, no passo ${NOME_DO_PASSO_DA_FORMULA}: ${recusa}`;
@@ -145,7 +145,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe('x');
   });
 
-  it('o reenvio limpa a recusa da resolução e mostra a causa desconhecida', async () => {
+  it('o reenvio limpa a recusa da resolução e mostra a causa do corte', async () => {
     prepararClassificacaoLocal();
     store.classificacao.recusaDaResolucaoPesoAreaEnem.set('Recusa anterior.');
 
@@ -158,7 +158,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
 
     const resultado = await gravacao;
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBeNull();
-    expect(resultado.messages).toEqual([RECUSA_DE_OUTRO_CAMPO.message]);
+    expect(resultado.messages).toEqual([`Regra de eliminação 1: ${RECUSA_DE_OUTRO_CAMPO.message}`]);
   });
 
   it('com a recusa da resolução, o resumo da Eliminação traz as duas', async () => {
@@ -172,7 +172,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
 
     expect((await gravacao).messages).toEqual([
       naResolucao(MENSAGEM_DA_API),
-      RECUSA_DE_OUTRO_CAMPO.message,
+      `Regra de eliminação 1: ${RECUSA_DE_OUTRO_CAMPO.message}`,
     ]);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(MENSAGEM_DA_API);
   });

@@ -15,10 +15,22 @@ const PERMISSAO_DE_MANTER_MOTIVOS = 'selecao:motivos-de-decisao:manter';
 
 /** Quatro códigos de erro distintos: avisos de códigos diferentes não se agrupam. */
 const CODIGOS_DE_ERRO = [
-  'uniplus.selecao.motivo_de_decisao.indisponivel',
-  'uniplus.selecao.motivo_de_decisao.sobrecarregado',
-  'uniplus.selecao.motivo_de_decisao.em_manutencao',
-  'uniplus.selecao.motivo_de_decisao.sem_resposta',
+  {
+    code: 'uniplus.autorizacao.catalogo.desatualizado',
+    status: 503,
+    title: 'Sistema em atualização',
+  },
+  {
+    code: 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar',
+    status: 503,
+    title: 'Registro de acesso indisponível',
+  },
+  {
+    code: 'uniplus.concorrencia.espera_esgotada',
+    status: 503,
+    title: 'Processo ocupado por outra operação',
+  },
+  { code: 'uniplus.internal.unexpected', status: 500, title: 'Erro interno do servidor' },
 ] as const;
 
 export const TOTAL_DE_DISPAROS = 20;
@@ -41,13 +53,14 @@ function identificadorDoPedido(numero: number): string {
   return (0xabc000 + numero * 7919).toString(16).padStart(32, 'e');
 }
 
-function erroDaLeitura(numero: number): unknown {
+function erroDaLeitura(numero: number) {
+  const erro = CODIGOS_DE_ERRO[numero % CODIGOS_DE_ERRO.length];
   return {
     type: 'about:blank',
-    title: 'Erro interno',
+    title: erro.title,
     detail: 'O serviço de motivos não respondeu a esta leitura. Tente de novo em alguns instantes.',
-    status: 503,
-    code: CODIGOS_DE_ERRO[numero % CODIGOS_DE_ERRO.length],
+    status: erro.status,
+    code: erro.code,
     traceId: identificadorDoPedido(numero),
   };
 }
@@ -62,7 +75,8 @@ async function simularALista(page: Page): Promise<ListaQueFalha> {
   await page.route(/\/api\/selecao\/motivos-de-decisao(\?.*)?$/, (route) => {
     if (route.request().method() === 'OPTIONS') return responderPreflight(route);
     pedidos += 1;
-    return responder(route, { status: 503, corpo: erroDaLeitura(pedidos) });
+    const corpo = erroDaLeitura(pedidos);
+    return responder(route, { status: corpo.status, corpo });
   });
   return { pedidos: () => pedidos };
 }

@@ -1,4 +1,4 @@
-export const CODIGO_DA_RECUSA_DE_TESTE = 'uniplus.selecao.recusa_de_teste';
+export const CODIGO_DA_RECUSA_DE_TESTE = 'uniplus.validacao';
 export const IDENTIFICADOR_DO_PEDIDO_DE_TESTE = '0af7651916cd43dd8448eb211c80319c';
 
 /** A referência que a tela leva ao suporte quando a recusa traz o código e o identificador acima. */

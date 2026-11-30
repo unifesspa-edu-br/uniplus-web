@@ -29,7 +29,7 @@ export const URL_PCD = `${ESCRITA}/${pcd.id}`;
 export const recusaDoCodigo = problema(422, 'uniplus.validacao', 'Dados inválidos', [
   {
     field: 'Codigo',
-    code: 'uniplus.configuracao.condicao_atendimento.x',
+    code: 'uniplus.configuracao.condicao_atendimento.codigo_formato_invalido',
     message: 'Código recusado.',
   },
 ]);

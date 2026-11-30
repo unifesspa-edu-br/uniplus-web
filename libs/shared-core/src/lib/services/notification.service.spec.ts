@@ -10,7 +10,7 @@ function montarProblem(overrides: Partial<ProblemDetails> = {}): ProblemDetails 
     title: 'Recurso não encontrado',
     status: 404,
     detail: 'Edital com id 42 não existe.',
-    code: 'uniplus.selecao.edital.nao_encontrado',
+    code: 'uniplus.selecao.processo_seletivo.nao_encontrado',
     traceId: '0123456789abcdef0123456789abcdef',
     ...overrides,
   };
@@ -131,14 +131,20 @@ describe('NotificationService', () => {
       expect(semNada.referencia).toBeUndefined();
       expect(soCodigo.referencia).toEqual({
         origem: 'servidor',
-        codigoDoErro: 'uniplus.selecao.edital.nao_encontrado',
+        codigoDoErro: 'uniplus.selecao.processo_seletivo.nao_encontrado',
         identificadorDoPedido: null,
       });
     });
 
     it('retorna id sequencial para chamadas paralelas', () => {
       const id1 = service.errorFromProblem(montarProblem());
-      const id2 = service.errorFromProblem(montarProblem({ code: 'uniplus.selecao.edital.outro' }));
+      const id2 = service.errorFromProblem(
+        montarProblem({
+          code: 'uniplus.selecao.processo_seletivo.identificador_legivel_em_uso',
+          status: 409,
+          detail: 'O identificador legível já é usado por outro processo seletivo.',
+        }),
+      );
       expect(id2).toBeGreaterThan(id1);
       expect(service.notifications()).toHaveLength(2);
     });

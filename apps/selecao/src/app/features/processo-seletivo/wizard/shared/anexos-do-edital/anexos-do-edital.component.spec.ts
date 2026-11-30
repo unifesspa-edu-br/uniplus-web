@@ -178,7 +178,7 @@ describe('AnexosDoEditalComponent', () => {
 
     const recusa = problema(
       422,
-      'uniplus.selecao.documento_a_publicar.formato_recusado',
+      'uniplus.selecao.documento_a_publicar.formato_nao_aceito_para_a_finalidade',
       'O formato do arquivo não é aceito para este documento.',
     );
     controller.expectOne(ROTA_DOCUMENTOS).flush(recusa.body, recusa.opts);

@@ -23,8 +23,8 @@ import {
 import { recusaComCausas } from './testes';
 
 const CAUSA_GERAL = {
-  code: 'uniplus.autorizacao.concessao.bloqueada',
-  message: 'A concessão está bloqueada.',
+  code: 'uniplus.autorizacao.concessao.minimo_de_gestores',
+  message: 'A revogação deixaria menos de dois gestores de acessos.',
 };
 
 function recusaComCausaGeral(code: string) {
@@ -32,7 +32,7 @@ function recusaComCausaGeral(code: string) {
     {
       type: 'x',
       title: 'Recusado',
-      status: 409,
+      status: 422,
       code,
       traceId: '',
       errors: [
@@ -44,7 +44,7 @@ function recusaComCausaGeral(code: string) {
         CAUSA_GERAL,
       ],
     },
-    409,
+    422,
     new HttpHeaders(),
   );
 }
@@ -58,7 +58,7 @@ describe('ConcessoesPage — causa geral na recusa da revogação', () => {
   });
   afterEach(() => http.verify());
 
-  it('o motivo recusado fica no campo, a causa geral vai ao alerta e a lista não é relida', async () => {
+  it('o motivo recusado fica no campo e a recusa sem tratamento próprio vai ao alerta, sem reler a lista', async () => {
     dubles.api.revogar.mockReturnValue(
       of(recusaComCausaGeral('uniplus.autorizacao.concessao.ja_revogada')),
     );
@@ -74,7 +74,9 @@ describe('ConcessoesPage — causa geral na recusa da revogação', () => {
     await atualizar();
 
     expect(recusasDoControle(pagina.motivo)).toHaveLength(1);
-    expect(pagina.erroDaRevogacao()).toBe('A concessão está bloqueada.');
+    expect(pagina.erroDaRevogacao()).toBe(
+      'A revogação deixaria menos de dois gestores de acessos.',
+    );
     http.expectNone((r) => r.url === URL);
   });
 
