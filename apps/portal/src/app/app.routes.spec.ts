@@ -1,10 +1,64 @@
 import { describe, expect, it } from 'vitest';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import {
+  AuthService,
+  PerfisDeAcessoService,
+  UserContextService,
+} from '@uniplus/shared-auth/bootstrap';
 import { appRoutes } from './app.routes';
 
 describe('appRoutes do Portal', () => {
   it('leva uma URL desconhecida para /processos', () => {
     const curinga = appRoutes.find((rota) => rota.path === '**');
     expect(curinga?.redirectTo).toBe('processos');
+  });
+
+  it('oferece acessibilidade sem guarda no shell público, carregada sob demanda', async () => {
+    const shell = appRoutes.find((rota) =>
+      rota.children?.some((filha) => filha.path === 'processos'),
+    );
+    const pagina = shell?.children?.find((rota) => rota.path === 'acessibilidade');
+    expect(shell?.canActivate).toBeUndefined();
+    expect(pagina?.canActivate).toBeUndefined();
+    expect(pagina?.title).toBe('Acessibilidade');
+    expect(await shell?.loadComponent?.()).toBe(
+      (await import('./layout/portal-shell')).PortalShellComponent,
+    );
+    expect(await pagina?.loadComponent?.()).toBe(
+      (await import('./features/acessibilidade/declaracao-de-acessibilidade.page'))
+        .DeclaracaoDeAcessibilidadePage,
+    );
+  });
+
+  it('abre a página no shell público para quem não entrou', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(appRoutes),
+        { provide: AuthService, useValue: { login: () => undefined, logout: () => undefined } },
+        {
+          provide: UserContextService,
+          useValue: {
+            user: signal(null),
+            displayName: signal(''),
+            firstDisplayName: signal(''),
+            isAuthenticated: signal(false),
+          },
+        },
+        {
+          provide: PerfisDeAcessoService,
+          useValue: { estado: signal('carregada'), rotulos: signal([]), perfis: signal([]) },
+        },
+      ],
+    });
+    const navegador = await RouterTestingHarness.create();
+    await navegador.navigateByUrl('/acessibilidade');
+    expect(navegador.routeNativeElement?.querySelector('main h1')?.textContent).toBe(
+      'Acessibilidade',
+    );
+    expect(navegador.routeNativeElement?.querySelector('footer')).toBeTruthy();
   });
 
   it('não registra mais a rota /perfil — o perfil é o modal do menu do avatar', () => {

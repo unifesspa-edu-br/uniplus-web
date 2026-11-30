@@ -1,0 +1,20 @@
+.declaracao {
+  overflow-wrap: anywhere;
+}
+
+.declaracao section {
+  margin-block-start: var(--space-6);
+}
+
+.declaracao h2 {
+  margin-block-end: var(--space-2);
+}
+
+.declaracao ul {
+  list-style: disc;
+  padding-inline-start: var(--space-6);
+}
+
+.declaracao li + li {
+  margin-block-start: var(--space-2);
+}

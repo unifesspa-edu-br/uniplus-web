@@ -98,13 +98,27 @@ describe('PortalShellComponent — navegação por autenticação', () => {
     expect(footer?.textContent).toContain('Minhas inscrições');
   });
 
-  it('mantém no rodapé, ainda indisponíveis, as entradas de acessibilidade e privacidade', () => {
+  it('liga a declaração no rodapé e mantém mapa e privacidade indisponíveis', () => {
     const fixture = TestBed.createComponent(PortalShellComponent);
     fixture.detectChanges();
     const rodape = (fixture.nativeElement as HTMLElement).querySelector('footer');
 
-    expect(rodape?.textContent).toContain('Política de privacidade');
-    expect(rodape?.textContent).toContain('Acessibilidade');
+    const links = Array.from(rodape?.querySelectorAll('a') ?? []);
+    const item = links.find((link) => link.textContent?.trim() === 'Acessibilidade');
+    const faixa = links.find((link) => link.textContent?.includes('WCAG 2.1 AA'));
+    expect(item?.getAttribute('href')).toBe('/acessibilidade');
+    expect(faixa?.getAttribute('href')).toBe('/acessibilidade');
+    expect(faixa?.getAttribute('aria-label')).toBe(
+      'WCAG 2.1 AA · e-MAG 3.1: declaração de acessibilidade',
+    );
+    expect(faixa?.textContent).not.toContain('Gov.br DS');
+    for (const rotulo of ['Mapa do site', 'Política de privacidade']) {
+      expect(
+        Array.from(rodape?.querySelectorAll('span.is-disabled') ?? []).some(
+          (span) => span.textContent?.trim() === rotulo,
+        ),
+      ).toBe(true);
+    }
   });
 
   it('não apresenta Ajuda na navegação principal', () => {

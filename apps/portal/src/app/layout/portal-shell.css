@@ -314,6 +314,10 @@
   color: color-mix(in srgb, var(--text-on-inverse) 75%, transparent);
 }
 
+.portal-footer__badges a {
+  color: var(--text-on-inverse);
+}
+
 @media (min-width: 768px) {
   .portal-footer__bottom {
     padding-inline: var(--space-7);
