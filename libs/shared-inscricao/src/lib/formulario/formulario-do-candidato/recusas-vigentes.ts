@@ -9,10 +9,11 @@ import { contemOCampo } from './recusas-do-servidor';
 
 /** De onde vêm as recusas, e para onde levar o candidato quando chegam novas. */
 export interface FontesDasRecusas {
-  /** As recusas que quem hospeda entregou: uma lista nova leva à seção da primeira. */
+  /** As recusas que quem hospeda entregou. */
   readonly doServidor: Signal<readonly ErroDoServidor[]>;
   /** As que ainda não foram descartadas por uma resposta mudada. */
   readonly recebidas: Signal<readonly ErroDoServidor[]>;
+  readonly identidade: Signal<unknown>;
   readonly decisoes: DecisoesDaAvaliacao;
   /** A chave do passo em que quem hospeda já apontou a recusa que lhe cabe. */
   readonly passoDaRecusa: Signal<string | null>;
@@ -25,30 +26,32 @@ export interface FontesDasRecusas {
  */
 export class RecusasVigentes {
   readonly erros: Signal<readonly ErroDoServidor[]>;
-  private ultimaListaDeErros: readonly ErroDoServidor[] = [];
+  private ultimaEntrega: unknown;
 
   constructor(fontes: FontesDasRecusas) {
     this.erros = computed(() => recusasQueValem(fontes.recebidas(), fontes.decisoes));
     effect(() => {
       const erros = fontes.doServidor();
+      const identidade = fontes.identidade();
       const aposDoHost = fontes.passoDaRecusa() !== null;
-      untracked(() => this.levarAoPrimeiroCampo(erros, aposDoHost, fontes.irAoCampo));
+      untracked(() => this.levarAoPrimeiroCampo(erros, identidade, aposDoHost, fontes.irAoCampo));
     });
   }
 
   /**
-   * Só a lista nova leva a algum lugar: a mudança de `passoDaRecusa` sozinha não move ninguém. A recusa
+   * Só uma nova entrega leva a algum lugar: a mudança de `passoDaRecusa` sozinha não move ninguém. A recusa
    * que quem hospeda já apontou no passo dele prevalece: as demais seguem marcadas nas seções, mas o
    * candidato não é levado para longe do passo que o hospedeiro mostrou.
    */
   private levarAoPrimeiroCampo(
     erros: readonly ErroDoServidor[],
+    identidade: unknown,
     aposDoHost: boolean,
     irAoCampo: (campo: string) => void,
   ): void {
-    if (erros === this.ultimaListaDeErros) return;
-    this.ultimaListaDeErros = erros;
     const [primeiro] = erros;
+    if (!primeiro || identidade === this.ultimaEntrega) return;
+    this.ultimaEntrega = identidade;
     if (primeiro && !aposDoHost) irAoCampo(primeiro.campo);
   }
 

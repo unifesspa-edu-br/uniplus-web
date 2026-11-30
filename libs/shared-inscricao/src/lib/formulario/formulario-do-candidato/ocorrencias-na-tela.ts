@@ -1,3 +1,6 @@
+import { indiceDaOcorrenciaDoCandidato } from './interpretador/ocorrencia-do-candidato';
+import type { SimulacaoDoFormulario } from './interpretador/regras-do-formulario';
+import type { DestinoDaRecusa, ErroDoServidor } from './formulario-do-candidato.model';
 import type { CampoApresentado } from './formulario-do-candidato.model';
 import {
   FATO_PARENTESCO,
@@ -11,7 +14,7 @@ import type {
   OcorrenciaSimulada,
   ValorJson,
 } from './interpretador/regras-do-formulario';
-import type { CampoNoPasso, GrupoNoPasso } from './passos-do-formulario';
+import type { CampoNoPasso, GrupoNoPasso, PassoDoFormulario } from './passos-do-formulario';
 
 /** Uma ocorrência do grupo como a tela a mostra: o título, os campos que aparecem e as respostas dela. */
 export interface OcorrenciaNaTela {
@@ -105,4 +108,59 @@ function semOProprioCandidatoNasOpcoes(avaliado: CampoAvaliado): CampoAvaliado {
     ...avaliado,
     opcoes: { ...opcoes, codigos: opcoes.codigos?.filter((c) => c !== PROPRIO_CANDIDATO) },
   };
+}
+
+export function camposVisiveisDaOcorrencia(
+  passos: readonly PassoDoFormulario[],
+  simulacao: SimulacaoDoFormulario,
+  codigo: string,
+  posicao: number,
+): readonly CampoNoPasso[] {
+  const grupo = passos
+    .flatMap((passo) => passo.grupos)
+    .find((item) => item.grupo.codigo === codigo);
+  if (!grupo) return [];
+  return camposDoGrupoNaTela(grupo, simulacao.grupos?.[codigo] ?? [], posicao);
+}
+
+function camposDoGrupoNaTela(
+  grupo: GrupoNoPasso,
+  lista: readonly OcorrenciaSimulada[],
+  posicao: number,
+): readonly CampoNoPasso[] {
+  const candidato = indiceDaOcorrenciaDoCandidato(
+    grupo.grupo.ocorrencias.incluiCandidato,
+    lista.map((ocorrencia) => ocorrencia.respostas),
+  );
+  return ocorrenciasNaTela(grupo, lista, candidato)[posicao]?.campos ?? [];
+}
+
+/** Resolve o destino atual sem alterar a classificação da recusa. */
+export function campoVisivelDaRecusa(
+  destino: DestinoDaRecusa,
+  campos: readonly CampoNoPasso[],
+): string | null {
+  if (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia') return null;
+  const dados = campos.map(({ campo }) => campo.fatoCodigo);
+  const dado =
+    destino.tipo === 'campo-da-ocorrencia' && dados.includes(destino.dado)
+      ? destino.dado
+      : dados[0];
+  return `${destino.grupo}.${destino.identificador}${dado ? `.${dado}` : ''}`;
+}
+
+export function destinoAtualDaRecusa(
+  campo: string,
+  erros: readonly ErroDoServidor[],
+  passos: readonly PassoDoFormulario[],
+  simulacao: SimulacaoDoFormulario,
+): string {
+  const destino = erros.find((erro) => erro.campo === campo)?.destino;
+  if (!destino || (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia'))
+    return destino?.tipo === 'grupo' ? destino.grupo : campo;
+  const posicao = (simulacao.grupos?.[destino.grupo] ?? []).findIndex(
+    (ocorrencia) => ocorrencia.id === destino.identificador,
+  );
+  const campos = camposVisiveisDaOcorrencia(passos, simulacao, destino.grupo, posicao);
+  return campoVisivelDaRecusa(destino, campos) ?? campo;
 }

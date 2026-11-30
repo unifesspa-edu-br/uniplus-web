@@ -101,7 +101,7 @@ export class GravacaoDaInscricao {
       this.leitura.precisaRecarregar(),
   );
 
-  readonly errosDoServidor = signal<readonly ErroDoServidor[]>([]);
+  readonly errosDoServidor = signal<readonly Pick<ErroDoServidor, 'campo' | 'mensagem'>[]>([]);
   readonly recusaGeral = signal<RecusaGeral | null>(null);
   readonly conflito = signal<string | null>(null);
   readonly recibo = signal<ReciboDaInscricaoDto | null>(null);

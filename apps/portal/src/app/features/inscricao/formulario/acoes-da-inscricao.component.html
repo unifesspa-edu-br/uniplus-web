@@ -45,13 +45,21 @@
     <ul class="inscricao-motivo__lista inscricao-motivo__lista--coluna">
       @for (recusa of recusas(); track $index) {
         <li>
-          <button type="button" class="btn btn--tertiary btn--sm" (click)="irARecusa.emit(recusa)">
-            @if (comVariosFormularios()) {
-              {{ recusa.formularioTitulo }}<span class="sr-only">:</span> —
-            }
-            {{ recusa.rotulo ?? 'Resposta recusada' }}<span class="sr-only">:</span>
-            {{ recusa.mensagem }}
-          </button>
+          @if (recusa.destino.tipo === 'sem-localizacao') {
+            Resposta recusada: {{ recusa.mensagem }}
+          } @else {
+            <button
+              type="button"
+              class="btn btn--tertiary btn--sm"
+              (click)="irARecusa.emit(recusa)"
+            >
+              @if (comVariosFormularios()) {
+                {{ recusa.formularioTitulo }}<span class="sr-only">:</span> —
+              }
+              {{ recusa.rotulo }}<span class="sr-only">:</span>
+              {{ recusa.mensagem }}
+            </button>
+          }
         </li>
       }
     </ul>

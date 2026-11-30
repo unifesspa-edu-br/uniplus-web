@@ -20,21 +20,21 @@ export function erroSobrevive(
 ): boolean {
   if (!antes || !depois) return false;
   const anterioresPresentes = antes.filter((anterior) => depois.some((o) => o.id === anterior.id));
-  const ponto = pontoDaRecusa(erro.campo, grupo, anterioresPresentes);
+  const ponto = pontoDaRecusa(erro, grupo, anterioresPresentes);
   if (!ponto) return false;
   const atual = depois.find((ocorrencia) => ocorrencia.id === ponto.ocorrencia.id);
   const anterior = respostaRecusada(ponto.ocorrencia, ponto.fato);
   return atual !== undefined && mesmoValor(anterior, respostaRecusada(atual, ponto.fato));
 }
 
-function pontoDaRecusa(campo: string, grupo: string, antes: readonly OcorrenciaSimulada[]) {
-  for (const ocorrencia of antes) {
-    const caminho = `${grupo}.${ocorrencia.id}`;
-    if (campo === caminho) return { ocorrencia, fato: null };
-    if (campo.startsWith(`${caminho}.`))
-      return { ocorrencia, fato: campo.slice(caminho.length + 1) };
-  }
-  return null;
+function pontoDaRecusa(erro: ErroDoServidor, grupo: string, antes: readonly OcorrenciaSimulada[]) {
+  const destino = erro.destino;
+  if (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia') return null;
+  if (destino.grupo !== grupo) return null;
+  const ocorrencia = antes.find((item) => item.id === destino.identificador);
+  return ocorrencia
+    ? { ocorrencia, fato: destino.tipo === 'ocorrencia' ? null : destino.dado }
+    : null;
 }
 
 function respostaRecusada(ocorrencia: OcorrenciaSimulada, fato: string | null) {

@@ -29,7 +29,7 @@ export const RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA: ReadonlySet<string> = new S
 /** As recusas do servidor separadas pelo lugar onde a tela as mostra. */
 export interface RecusasSeparadas {
   /** As que apontam um campo do formulário. */
-  readonly porCampo: readonly ErroDoServidor[];
+  readonly porCampo: readonly Pick<ErroDoServidor, 'campo' | 'mensagem'>[];
   /** As mensagens das recusas da 1ª opção de curso, juntas, se houve. */
   readonly daOferta: string | null;
   /** As recusas da 2ª opção de curso, se houve. */

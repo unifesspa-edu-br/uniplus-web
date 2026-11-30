@@ -1,16 +1,15 @@
+import { destinoAtualDaRecusa } from './ocorrencias-na-tela';
+import { emitirAoMudar } from './emitir-ao-mudar';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   ElementRef,
   Injector,
   inject,
   input,
   linkedSignal,
   output,
-  type OutputEmitterRef,
-  untracked,
   viewChild,
 } from '@angular/core';
 
@@ -140,9 +139,14 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly respostasFixas = input<Readonly<Partial<Record<string, RespostaFixa>>>>({});
   /**
    * As recusas do servidor. Cada uma aparece ao lado do que recusou e some quando o candidato o muda;
-   * uma lista nova leva à seção da primeira e põe o foco nela.
+   * uma nova resposta leva à seção da primeira e põe o foco nela.
    */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
+  /** Identifica a resposta do servidor quando a lista é redistribuída localmente. */
+  readonly identidadeDasRecusas = input<unknown>(undefined);
+  private readonly entregaDasRecusas = computed(
+    () => this.identidadeDasRecusas() ?? this.errosDoServidor(),
+  );
   /**
    * A chave do passo prefixado em que quem hospeda já apontou a recusa que lhe cabe. Com ela, uma lista
    * nova de recusas não leva o candidato ao primeiro campo recusado: quem hospeda o levou ao passo.
@@ -176,7 +180,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
    * tela estreita vira a barra da seção atual e o diálogo com a lista.
    */
   readonly apresentacaoDosPassos = input<'chips' | 'lateral'>('chips');
-
   /** A simulação a cada mudança: as respostas, as ocorrências, as seções concluídas e os pressupostos. */
   readonly simulacaoChange = output<SimulacaoDoFormulario>();
   /** O avanço que o passo prefixado, ainda não concluído, barrou: quem hospeda o leva ao que falta. */
@@ -210,6 +213,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     inicial: this.inicial,
     termosAceitosIniciais: this.termosAceitosIniciais,
     errosDoServidor: this.errosDoServidor,
+    identidadeDasRecusas: this.entregaDasRecusas,
     respostasFixas: this.respostasFixas,
   });
   private readonly interpretacao = new InterpretacaoDasRespostas({
@@ -220,7 +224,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     semDerivacao: () => this.avaliacao()?.modalidades?.derivada === false,
   });
   protected readonly recusa = this.interpretacao.recusa;
-  protected readonly passos = this.interpretacao.passos;
+  readonly passos = this.interpretacao.passos;
   readonly navegacao: NavegacaoDosPassos = new NavegacaoDosPassos({
     partida: this.partida,
     inicial: this.inicial,
@@ -244,7 +248,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     passosComPaginasConcluidas: (paginas) => this.interpretacao.passosComPaginasConcluidas(paginas),
     avisos: this,
   });
-
   /** O que falta responder na seção atual, depois de o candidato tentar avançar; some com a resposta. */
   protected readonly perguntasQueFaltam = computed(() => {
     const passo = this.navegacao.passoAtual();
@@ -278,7 +281,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     aceitos: () => this.dados.aceitos(),
     mostraPendencia: (passo) => this.navegacao.mostraPendencia(passo),
   });
-
   /** Os termos aceitos agora, pelo código — o que se lê para gravar, sem esperar a próxima emissão. */
   readonly termosAceitos = computed<readonly string[]>(() => [...this.dados.aceitos()]);
   readonly pendenciasPorSecao = this.conferencia.pendenciasPorSecao;
@@ -306,14 +308,22 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
 
   protected readonly recusas = new RecusasVigentes({
     doServidor: this.errosDoServidor,
+    identidade: this.entregaDasRecusas,
     recebidas: this.dados.errosRecebidos,
     decisoes: this.decisoes,
     passoDaRecusa: this.passoDaRecusa,
-    irAoCampo: (campo) => this.navegacao.irAoCampo(campo),
+    irAoCampo: (campo) => this.irAoCampoDaRecusa(campo, true),
   });
   protected readonly erros = this.recusas.erros;
   /** As recusas do servidor que ainda valem: a resposta corrigida leva a recusa dela. */
   readonly errosVigentes = this.erros;
+  irAoCampoDaRecusa(campo: string, depoisDeRenderizar = false): void {
+    const { errosVigentes, passos, simulacao } = this;
+    this.navegacao.irAoCampo(
+      destinoAtualDaRecusa(campo, errosVigentes(), passos(), simulacao()),
+      depoisDeRenderizar,
+    );
+  }
 
   readonly simulacao = computed<SimulacaoDoFormulario>(() => ({
     respostas: this.dados.respostasComAsFixas(),
@@ -327,12 +337,10 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     const dia = lerEnvio(this.envio());
     return typeof dia === 'string' ? dia : null;
   });
-
   /** As confirmações que faltam ou não conferem, pelo código da tela. */
   protected readonly problemasDaConfirmacao = computed(() =>
     avaliarConfirmacoes(this.passos(), this.entradaDasConfirmacoes()),
   );
-
   /** A chave do passo prefixado em que o candidato está, ou `null` numa seção do formulário. */
   readonly passoPrefixadoAtual = computed(() => this.navegacao.prefixadoAtual()?.chave ?? null);
 
@@ -342,16 +350,9 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   });
 
   constructor() {
-    this.emitirAoMudar(this.pendenciasPorSecao, this.pendenciasChange);
-    this.emitirAoMudar(this.simulacao, this.simulacaoChange);
-    this.emitirAoMudar(this.termosAceitos, this.termosAceitosChange);
-  }
-
-  private emitirAoMudar<T>(fonte: () => T, saida: OutputEmitterRef<T>): void {
-    effect(() => {
-      const valor = fonte();
-      untracked(() => saida.emit(valor));
-    });
+    emitirAoMudar(this.pendenciasPorSecao, this.pendenciasChange);
+    emitirAoMudar(this.simulacao, this.simulacaoChange);
+    emitirAoMudar(this.termosAceitos, this.termosAceitosChange);
   }
 
   private entradaDasConfirmacoes(): Parameters<typeof avaliarConfirmacoes>[1] {

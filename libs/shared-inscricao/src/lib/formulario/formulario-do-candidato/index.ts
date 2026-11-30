@@ -76,3 +76,9 @@ export {
   type SituacaoDoArquivo,
 } from './envio-de-documentos';
 export { comparaComLista, ehNegacao } from './interpretador/predicado';
+
+export {
+  localizarRecusaDaOcorrencia,
+  atualizarRecusaDaOcorrencia,
+  classificarRecusaDoGrupo,
+} from './caminho-da-recusa-do-grupo';

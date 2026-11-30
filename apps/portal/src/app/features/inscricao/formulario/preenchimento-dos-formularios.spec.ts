@@ -11,28 +11,51 @@ import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { PreenchimentoDosFormularios } from './preenchimento-dos-formularios';
 
 const FORMULARIOS = [...DOIS_FORMULARIOS, { ...DOIS_FORMULARIOS[0], codigo: 'EXTRA' }];
-const RECUSA_DO_NOME: ErroDoServidor = { campo: 'NOME', mensagem: 'Informe o nome completo.' };
+const RECUSA_DO_NOME: Pick<ErroDoServidor, 'campo' | 'mensagem'> = {
+  campo: 'NOME',
+  mensagem: 'Informe o nome completo.',
+};
 
 function montar() {
-  const errosDoServidor = signal<readonly ErroDoServidor[]>([]);
+  const errosDoServidor = signal<readonly Pick<ErroDoServidor, 'campo' | 'mensagem'>[]>([]);
   const naTela = signal<unknown>(null);
-  TestBed.configureTestingModule({
-    providers: [
-      PreenchimentoDosFormularios,
-      {
-        provide: LeituraDaInscricao,
-        useValue: { formularios: signal(FORMULARIOS.map((formulario) => ({ formulario }))) },
-      },
-      { provide: GravacaoDaInscricao, useValue: { errosDoServidor } },
-      { provide: AvaliacaoDaInscricaoEstado, useValue: { naTela } },
-      {
-        provide: EscolhaDoCurso,
-        useValue: { erroDaOferta: signal(null), erroDaSegundaOferta: signal(null) },
-      },
-    ],
-  });
-  const preenchimento = TestBed.inject(PreenchimentoDosFormularios);
-  return { preenchimento, errosDoServidor, naTela };
+  TestBed.configureTestingModule({ providers: provedores(errosDoServidor, naTela) });
+  return { preenchimento: TestBed.inject(PreenchimentoDosFormularios), errosDoServidor, naTela };
+}
+
+function provedores(
+  errosDoServidor: ReturnType<typeof signal<readonly Pick<ErroDoServidor, 'campo' | 'mensagem'>[]>>,
+  naTela: ReturnType<typeof signal<unknown>>,
+) {
+  return [
+    PreenchimentoDosFormularios,
+    provedorDeLeitura(),
+    { provide: GravacaoDaInscricao, useValue: { errosDoServidor } },
+    { provide: AvaliacaoDaInscricaoEstado, useValue: { naTela } },
+    provedorDeCurso(),
+  ];
+}
+
+function provedorDeLeitura() {
+  return {
+    provide: LeituraDaInscricao,
+    useValue: { formularios: signal(FORMULARIOS.map((formulario) => ({ formulario }))) },
+  };
+}
+
+function provedorDeCurso() {
+  return {
+    provide: EscolhaDoCurso,
+    useValue: { erroDaOferta: signal(null), erroDaSegundaOferta: signal(null) },
+  };
+}
+
+function avaliacaoComDocumento(nome: string, formularioCodigo: string) {
+  return {
+    documentos: {
+      fases: [{ documentos: [{ exigenciaId: 'exigencia-1', nome, formularioCodigo }] }],
+    },
+  };
 }
 
 describe('PreenchimentoDosFormularios — recusas do envio', () => {
@@ -50,48 +73,34 @@ describe('PreenchimentoDosFormularios — recusas do envio', () => {
     cenario.naTela.set({ documentos: { fases: [] }, calculando: false });
     cenario.naTela.set({ documentos: { fases: [] }, calculando: true });
 
-    expect(antes).toEqual([RECUSA_DO_NOME]);
+    expect(antes).toEqual([{ ...RECUSA_DO_NOME, destino: { tipo: 'campo' } }]);
     expect(cenario.preenchimento.recusasDe('INSCRICAO')).toBe(antes);
   });
 
   it('mantém a lista quando a avaliação só muda o nome do documento recusado', () => {
-    const documentos = (nome: string) => ({
-      documentos: {
-        fases: [
-          { documentos: [{ exigenciaId: 'exigencia-1', nome, formularioCodigo: 'INSCRICAO' }] },
-        ],
-      },
-    });
     cenario.errosDoServidor.set([
       { campo: 'documentos.exigencia-1.ocorrencia-1', mensagem: 'Envie.' },
     ]);
-    cenario.naTela.set(documentos('Histórico escolar'));
+    cenario.naTela.set(avaliacaoComDocumento('Histórico escolar', 'INSCRICAO'));
     TestBed.tick();
     const antes = cenario.preenchimento.recusasDe('INSCRICAO');
 
-    cenario.naTela.set(documentos('Histórico escolar completo'));
+    cenario.naTela.set(avaliacaoComDocumento('Histórico escolar completo', 'INSCRICAO'));
 
     expect(antes).toHaveLength(1);
     expect(cenario.preenchimento.recusasDe('INSCRICAO')).toBe(antes);
   });
 
   it('mantém a lista de um formulário quando a recusa de outro muda de lugar', () => {
-    const documento = (formularioCodigo: string) => ({
-      documentos: {
-        fases: [
-          { documentos: [{ exigenciaId: 'exigencia-1', nome: 'Histórico', formularioCodigo }] },
-        ],
-      },
-    });
     cenario.errosDoServidor.set([
       RECUSA_DO_NOME,
       { campo: 'documentos.exigencia-1.ocorrencia-1', mensagem: 'Envie.' },
     ]);
-    cenario.naTela.set(documento('DADOS_ACADEMICOS'));
+    cenario.naTela.set(avaliacaoComDocumento('Histórico', 'DADOS_ACADEMICOS'));
     TestBed.tick();
     const doNome = cenario.preenchimento.recusasDe('INSCRICAO');
 
-    cenario.naTela.set(documento('EXTRA'));
+    cenario.naTela.set(avaliacaoComDocumento('Histórico', 'EXTRA'));
 
     expect(cenario.preenchimento.recusasDe('INSCRICAO')).toBe(doNome);
   });
@@ -103,6 +112,8 @@ describe('PreenchimentoDosFormularios — recusas do envio', () => {
     TestBed.tick();
 
     expect(cenario.preenchimento.recusasDe('INSCRICAO')).not.toBe(antes);
-    expect(cenario.preenchimento.recusasDe('INSCRICAO')).toEqual([RECUSA_DO_NOME]);
+    expect(cenario.preenchimento.recusasDe('INSCRICAO')).toEqual([
+      { ...RECUSA_DO_NOME, destino: { tipo: 'campo' } },
+    ]);
   });
 });
