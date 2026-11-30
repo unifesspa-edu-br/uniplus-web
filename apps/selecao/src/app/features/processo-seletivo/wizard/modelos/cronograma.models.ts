@@ -1,4 +1,4 @@
-import type { CaraterEtapaCodigo } from '@uniplus/shared-data/selecao';
+import type { CaraterEtapaCodigo, FaseCronogramaInput } from '@uniplus/shared-data/selecao';
 
 import type {
   LeituraDoRecurso,
@@ -34,6 +34,7 @@ export interface FaseDoCronograma {
   readonly unidadeResponsavelId: string | null;
   readonly bancasRequeridas: readonly BancaRequeridaDaFase[];
   readonly regraRecurso: RecursoDaFase | null;
+  readonly referenciaTemporalDosDados?: FaseCronogramaInput['referenciaTemporalDosDados'];
   /**
    * Os tipos de decisão que a fase declara. O cronograma é gravado por substituição: lista ausente
    * apaga a declaração, e por isso a tela a devolve como a leu.

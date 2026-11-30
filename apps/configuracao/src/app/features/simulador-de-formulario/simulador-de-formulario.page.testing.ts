@@ -1,5 +1,11 @@
+import {
+  TipoPaginaFormularioCodigo,
+  TipoDeCampoCodigo,
+  TipoObrigatoriedadeCodigo,
+  type FormularioApresentado,
+} from '@uniplus/shared-data/configuracao';
+
 const SEMPRE = { tipo: 'SEMPRE', predicado: null };
-const NUNCA = { tipo: 'NUNCA', predicado: null };
 const regrasDoCampo = (obrigatoriedade: object, exibicao: unknown = null): object => ({
   exibicao,
   obrigatoriedade,
@@ -15,7 +21,7 @@ export const APRESENTACAO = {
       codigo: 'DADOS',
       codigoNasRegras: 'DADOS',
       ordem: 0,
-      tipo: 'SECAO',
+      tipo: { codigo: TipoPaginaFormularioCodigo.SECAO, rotulo: 'Seção' },
       bloco: null,
       apresentacao: { titulo: 'Dados', descricao: null, aviso: null },
     },
@@ -29,7 +35,7 @@ export const APRESENTACAO = {
         paginaCodigo: 'DADOS',
         apresentacao: {
           rotulo: 'Nome social',
-          tipoDeCampo: 'TEXTO',
+          tipoDeCampo: { codigo: TipoDeCampoCodigo.TEXTO, rotulo: 'Texto' },
           ajuda: null,
           pedirConfirmacao: false,
         },
@@ -47,7 +53,12 @@ export const APRESENTACAO = {
         itens: [
           {
             fatoCodigo: 'NOME_SOCIAL',
-            regras: regrasDoCampo(NUNCA),
+            regras: {
+              obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.NUNCA, predicado: null },
+              exibicao: null,
+              restricoes: [],
+              impedimento: null,
+            },
             oferta: null,
             formato: null,
           },
@@ -59,8 +70,8 @@ export const APRESENTACAO = {
     derivacoes: [],
     agregados: [],
   },
-  pressupostos: { fatos: [], dataReferenciaFatos: null, fusoDoEnvio: null },
-};
+  pressupostos: { fatos: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
+} satisfies FormularioApresentado;
 
 /** Um caso do corpus: regras e respostas, sem apresentação. */
 export const CASO = {

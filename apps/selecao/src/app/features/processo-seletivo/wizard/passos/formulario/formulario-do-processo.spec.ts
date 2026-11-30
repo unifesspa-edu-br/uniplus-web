@@ -14,6 +14,8 @@ import type {
   PaginaDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import {
+  cabecalhoParaEnvio,
+  formularioDoServidor,
   conteudoDoFormulario,
   fatosAcrescentados,
   itensParaEnvio,
@@ -111,6 +113,15 @@ const inscricao: FormularioDto = {
 };
 
 describe('formulário do processo no editor', () => {
+  it('preserva o prazo de envio lido ao gravar o cabeçalho', () => {
+    const prazo = { inicioDoEnvio: '2027-01-01T12:00:00Z', fimDoEnvio: '2027-01-10T12:00:00Z' };
+    const lido = { ...inscricao, ...prazo };
+    const formulario = formularioDoServidor({ formularios: [lido], cronogramaFases: [] }, lido);
+    const comando = cabecalhoParaEnvio({ ...formulario, faseId: 'F1' });
+
+    expect(comando).toMatchObject(prazo);
+  });
+
   it('traz a obrigatoriedade em token e predicado, também nos campos de grupo, e sem pressuposto', () => {
     const conteudo = conteudoDoFormulario(inscricao);
 

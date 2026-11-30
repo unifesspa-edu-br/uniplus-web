@@ -114,7 +114,7 @@ export const FORMULARIO_DE_INSCRICAO_MOCK: FormularioApresentadoDoProcessoDto = 
       grupos: [],
     },
     pressupostos: {
-      dataReferenciaFatos: '2026-12-10',
+      datasDeReferenciaDosDados: [{ dado: 'FAIXA_ETARIA', data: '2026-12-10' }],
       fusoDoEnvio: 'America/Belem',
       fatos: [
         {

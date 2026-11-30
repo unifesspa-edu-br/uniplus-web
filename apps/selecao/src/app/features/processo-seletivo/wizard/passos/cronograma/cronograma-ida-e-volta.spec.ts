@@ -1,4 +1,4 @@
-import { TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
+import { ReferenciaTipoCodigo, TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -89,6 +89,27 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
     etapaDoServidor(),
   );
 
+  it('preserva a referência temporal da leitura até a gravação pelo cronograma', () => {
+    const referencia = {
+      tipo: ReferenciaTipoCodigo.DATA_ESPECIFICA,
+      data: '2027-01-10',
+      faseCanonicaId: null,
+    };
+    const fase = {
+      ...faseDoServidor(),
+      referenciaTemporalDosDados: {
+        ...referencia,
+        tipo: { codigo: referencia.tipo, rotulo: 'Data específica' },
+      },
+    };
+    const [lida] = rascunhoDe(fase, etapaDoServidor()).fases;
+    const comando = comoComandoDeFase(faseDoFormulario(grupoDaFase(lida)));
+
+    expect(comando.referenciaTemporalDosDados).toStrictEqual(referencia);
+    const configurada = faseDaConfiguracao(grupoDaConfiguracaoDaFase(lida));
+    expect(comoComandoDeFase(configurada).referenciaTemporalDosDados).toStrictEqual(referencia);
+  });
+
   it('a fase devolve a unidade, os tipos de decisão e os procedimentos do recurso', () => {
     const comando = comoComandoDeFase(preenchido.fases[0]);
 
@@ -144,6 +165,7 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
     const fase = comoComandoDeFase(vazio.fases[0]);
     const etapa = comoComandoDeEtapa(vazio.etapas[0]);
 
+    expect(fase).not.toHaveProperty('referenciaTemporalDosDados');
     expect(fase.unidadeResponsavelId).toBeNull();
     expect(fase.tiposDeDecisao).toStrictEqual([]);
     expect(fase.regraRecurso).toBeNull();

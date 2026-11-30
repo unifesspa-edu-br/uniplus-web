@@ -123,6 +123,8 @@ export interface CabecalhoDoFormulario {
   readonly faseId: string;
   readonly obrigatorio: boolean;
   readonly consequenciaDaFaltaDeEnvio: ConsequenciaDoDescumprimentoCodigo | null;
+  readonly inicioDoEnvio?: string | null;
+  readonly fimDoEnvio?: string | null;
   readonly conteudo: ConteudoDoFormulario;
 }
 
@@ -130,17 +132,16 @@ export interface CabecalhoDoFormulario {
  * O cabeçalho para o PUT: fase, título, obrigatoriedade, consequência da falta de envio e páginas,
  * sem a seção dos dados básicos, que a API repõe.
  */
-export function cabecalhoParaEnvio({
-  faseId,
-  obrigatorio,
-  consequenciaDaFaltaDeEnvio,
-  conteudo,
-}: CabecalhoDoFormulario): DefinirFormularioRequest {
+export function cabecalhoParaEnvio(cabecalho: CabecalhoDoFormulario): DefinirFormularioRequest {
+  const { faseId, obrigatorio, consequenciaDaFaltaDeEnvio, inicioDoEnvio, fimDoEnvio, conteudo } =
+    cabecalho;
   return {
     faseId,
     titulo: conteudo.titulo,
     obrigatorio,
     consequenciaDaFaltaDeEnvio,
+    ...(inicioDoEnvio == null ? {} : { inicioDoEnvio }),
+    ...(fimDoEnvio == null ? {} : { fimDoEnvio }),
     paginas: paginasParaEnvio(conteudo),
   };
 }

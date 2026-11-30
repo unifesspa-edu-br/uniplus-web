@@ -37,6 +37,8 @@ export interface FormularioDoProcessoNoRascunho {
   readonly obrigatorio: boolean;
   /** A consequência de o candidato não enviar o formulário; `null` é "sem consequência própria". */
   readonly consequenciaDaFaltaDeEnvio: ConsequenciaDoDescumprimentoCodigo | null;
+  readonly inicioDoEnvio?: string | null;
+  readonly fimDoEnvio?: string | null;
   readonly conteudo: ConteudoDoFormulario;
   /**
    * O código do modelo de que o formulário partiu; nulo quando foi composto no processo. Só o

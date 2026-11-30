@@ -2765,6 +2765,11 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly tipoAtoCodigo: string;
         };
+        readonly DataDeReferenciaDoDado: {
+            readonly dado: string;
+            /** Format: date */
+            readonly data: string;
+        };
         readonly DataDeReferenciaDoDocumentoDto: {
             readonly tipo: components["schemas"]["TipoDaDataDeReferencia"];
             /** Format: date */
@@ -2856,6 +2861,10 @@ export interface components {
             readonly faseId?: null | string;
             readonly titulo?: null | string;
             readonly consequenciaDaFaltaDeEnvio?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
+            /** Format: date-time */
+            readonly inicioDoEnvio?: null | string;
+            /** Format: date-time */
+            readonly fimDoEnvio?: null | string;
         };
         readonly DefinirIdentificadorLegivelRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3407,34 +3416,7 @@ export interface components {
          * @description Regras de coleta dos fatos do candidato: a referência temporal e as regras que derivam fatos das respostas.
          */
         readonly DocumentoDaConfiguracaoColeta: {
-            /**
-             * Referência temporal dos fatos
-             * @description Instante a partir do qual se avaliam os fatos que dependem de data, como a idade do candidato. A fase citada é a do cronograma deste documento.
-             */
-            readonly referenciaTemporalDosDados?: {
-                /**
-                 * Tipo de referência
-                 * @description Âncora da referência: fim da inscrição, início ou fim de uma fase, ou uma data específica.
-                 * @enum {unknown}
-                 */
-                readonly tipo?: DocumentoDaConfiguracaoColetaReferenciaTemporalDosDadosTipo;
-                /**
-                 * Rótulo do tipo de referência
-                 * @description Rótulo do tipo de referência temporal dos dados. Campo só de leitura: ignorado na importação; a referência é o código.
-                 */
-                readonly tipoRotulo?: string;
-                /**
-                 * Data específica
-                 * Format: date
-                 * @description Data da referência, no formato AAAA-MM-DD. Usada quando o tipo é DATA_ESPECIFICA.
-                 */
-                readonly data?: string;
-                /**
-                 * Fase de referência
-                 * @description Chave local da fase do cronograma que ancora a referência. Usada quando o tipo é INICIO_FASE ou FIM_FASE.
-                 */
-                readonly faseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
-            };
+            readonly referenciaTemporalDosDados?: components["schemas"]["DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados"];
             /**
              * Regras de derivação
              * @description Regras que derivam o valor de um fato do catálogo a partir de outros fatos. Cada fato derivado aparece uma vez. A derivação da modalidade não entra aqui: vem da oferta.
@@ -3462,6 +3444,34 @@ export interface components {
                     readonly quando?: null | components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"];
                 }[];
             }[];
+        };
+        /**
+         * Referência temporal dos fatos
+         * @description Instante a partir do qual se avaliam os fatos que dependem de data, como a idade do candidato. A fase citada é a do cronograma deste documento.
+         */
+        readonly DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados: {
+            /**
+             * Tipo de referência
+             * @description Âncora da referência: fim da inscrição, início ou fim de uma fase, ou uma data específica.
+             * @enum {unknown}
+             */
+            readonly tipo?: DocumentoDaConfiguracaoColetaReferenciaTemporalDosDadosTipo;
+            /**
+             * Rótulo do tipo de referência
+             * @description Rótulo do tipo de referência temporal dos dados. Campo só de leitura: ignorado na importação; a referência é o código.
+             */
+            readonly tipoRotulo?: string;
+            /**
+             * Data específica
+             * Format: date
+             * @description Data da referência, no formato AAAA-MM-DD. Usada quando o tipo é DATA_ESPECIFICA.
+             */
+            readonly data?: string;
+            /**
+             * Fase de referência
+             * @description Chave local da fase do cronograma que ancora a referência. Usada quando o tipo é INICIO_FASE ou FIM_FASE.
+             */
+            readonly faseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
         };
         /**
          * Alvo do procedimento de recurso
@@ -3843,6 +3853,7 @@ export interface components {
              * @description Instante em que a fase termina, em UTC. Ausente enquanto não definido.
              */
             readonly fim?: components["schemas"]["DocumentoDaConfiguracaoComunsInstante"];
+            readonly referenciaTemporalDosDados?: components["schemas"]["DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados"];
             /**
              * Unidade responsável pela fase
              * @description Código estável da unidade responsável por conduzir a fase.
@@ -4787,6 +4798,16 @@ export interface components {
              * @description Título do formulário, de até 300 caracteres.
              */
             readonly titulo?: string;
+            /**
+             * Início do envio
+             * @description Início do envio. Instante em UTC. Ausente: o envio começa com a fase.
+             */
+            readonly inicioDoEnvio?: components["schemas"]["DocumentoDaConfiguracaoComunsInstante"];
+            /**
+             * Fim do envio
+             * @description Fim do envio. Instante em UTC. Ausente: o envio termina com a fase. O prazo fica dentro do período da fase.
+             */
+            readonly fimDoEnvio?: components["schemas"]["DocumentoDaConfiguracaoComunsInstante"];
             /**
              * Consequência da falta de envio
              * @description Consequência para quem não envia o formulário. Ausente: a falta de envio não tem consequência própria. Só o formulário obrigatório que não coleta a inscrição a declara.
@@ -5933,6 +5954,7 @@ export interface components {
             readonly cronograma: components["schemas"]["CronogramaDaFaseDto"];
             readonly publicacoes: components["schemas"]["PublicacoesDaFaseDto"];
             readonly bancasRequeridas: readonly components["schemas"]["BancaRequeridaDto"][];
+            readonly referenciaTemporalDosDados?: null | components["schemas"]["ReferenciaTemporalDaFaseDto"];
         };
         readonly FaseCronogramaInput: {
             /**
@@ -5964,6 +5986,7 @@ export interface components {
             readonly regraDeHomologacao?: null | components["schemas"]["RegraDeHomologacaoInput"];
             /** @description A fase acontece no mesmo momento da fase de ordem imediatamente anterior, e não depois dela. Vale a partir da segunda fase. A gravação substitui a fase inteira. Obrigatório; ausente ou nulo é recusado (422), e falso informado é aceito. */
             readonly noMesmoMomentoDaAnterior: boolean;
+            readonly referenciaTemporalDosDados?: null | components["schemas"]["ReferenciaTemporalDaFaseInput"];
         };
         readonly FaseDosDocumentosDto: {
             /** Format: uuid */
@@ -6124,6 +6147,7 @@ export interface components {
             readonly comprovacaoDocumental: null | readonly components["schemas"]["ExigenciaDocumentalCertameDto"][];
             readonly dependenciasDaAvaliacao: null | components["schemas"]["DependenciasDaAvaliacaoDto"];
             readonly dependenciasDoFator: null | components["schemas"]["DependenciasDaAvaliacaoDto"];
+            readonly prazoDeEnvio?: components["schemas"]["PrazoDeEnvioDoFormularioDto"];
         };
         readonly FormularioDaInscricaoDto: {
             /** Format: uuid */
@@ -6148,6 +6172,10 @@ export interface components {
             readonly coleta: components["schemas"]["ColetaDoFormularioDto"];
             readonly termos: readonly components["schemas"]["TermoExigidoDto"][];
             readonly consequenciaDaFaltaDeEnvio?: null | components["schemas"]["ConsequenciaDoDescumprimento"];
+            /** Format: date-time */
+            readonly inicioDoEnvio?: null | string;
+            /** Format: date-time */
+            readonly fimDoEnvio?: null | string;
         };
         readonly FormularioNoComprovanteDto: {
             readonly secoes: readonly components["schemas"]["SecaoDoComprovanteDto"][];
@@ -7298,6 +7326,12 @@ export interface components {
             readonly referencia?: null | components["schemas"]["DataDeReferenciaDoDocumentoInput"];
             readonly efeitoForaDoPrazo?: null | components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
         };
+        readonly PrazoDeEnvioDoFormularioDto: {
+            /** Format: date-time */
+            readonly inicio: null | string;
+            /** Format: date-time */
+            readonly fim: null | string;
+        };
         readonly PredicadoObrigatoriedade: components["schemas"]["PredicadoObrigatoriedadeEtapaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeModalidadesMinimas"] | components["schemas"]["PredicadoObrigatoriedadeDesempateDeveIncluir"] | components["schemas"]["PredicadoObrigatoriedadeDocumentoObrigatorioParaModalidade"] | components["schemas"]["PredicadoObrigatoriedadeAtendimentoDisponivel"] | components["schemas"]["PredicadoObrigatoriedadeConcorrenciaDuplaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeCustomizado"];
         readonly PredicadoObrigatoriedadeAtendimentoDisponivel: {
             /** @enum {string} */
@@ -7336,8 +7370,7 @@ export interface components {
         };
         readonly PressupostosDoFormulario: {
             readonly fatos: readonly components["schemas"]["FatoPressuposto"][];
-            /** Format: date */
-            readonly dataReferenciaFatos: null | string;
+            readonly datasDeReferenciaDosDados: readonly components["schemas"]["DataDeReferenciaDoDado"][];
             readonly fusoDoEnvio: null | string;
         };
         readonly PreVisualizacaoDoProcessoDto: {
@@ -7722,6 +7755,20 @@ export interface components {
             /** Format: double */
             readonly pcdPercentual: number;
             readonly baseLegal: string;
+        };
+        readonly ReferenciaTemporalDaFaseDto: {
+            readonly tipo: components["schemas"]["ReferenciaTipo"];
+            /** Format: date */
+            readonly data: null | string;
+            /** Format: uuid */
+            readonly faseCanonicaId: null | string;
+        };
+        readonly ReferenciaTemporalDaFaseInput: {
+            readonly tipo: null | string;
+            /** Format: date */
+            readonly data: null | string;
+            /** Format: uuid */
+            readonly faseCanonicaId: null | string;
         };
         readonly ReferenciaTemporalFatosDto: {
             readonly tipo: components["schemas"]["ReferenciaTipo"];

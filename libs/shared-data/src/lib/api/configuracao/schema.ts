@@ -3442,6 +3442,11 @@ export interface components {
                 readonly [key: string]: string;
             };
         };
+        readonly DataDeReferenciaDoDado: {
+            readonly dado: string;
+            /** Format: date */
+            readonly data: string;
+        };
         readonly DataDeReferenciaDoDocumentoDoModeloDto: {
             readonly tipo: components["schemas"]["TipoDaDataDeReferencia"];
             readonly faseCodigo: null | string;
@@ -4555,8 +4560,7 @@ export interface components {
         };
         readonly PressupostosDoFormulario: {
             readonly fatos: readonly components["schemas"]["FatoPressuposto"][];
-            /** Format: date */
-            readonly dataReferenciaFatos: null | string;
+            readonly datasDeReferenciaDosDados: readonly components["schemas"]["DataDeReferenciaDoDado"][];
             readonly fusoDoEnvio: null | string;
         };
         readonly PreVisualizacaoDoModeloDto: {

@@ -1,3 +1,4 @@
+import { prazoDeEnvio } from '../prazo-de-envio';
 import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 import { inject, Injectable } from '@angular/core';
 import { isApiOk, ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
@@ -196,10 +197,10 @@ function cabecalhoDesejado(
     faseId,
     obrigatorio: formulario.obrigatorio,
     consequenciaDaFaltaDeEnvio: formulario.consequenciaDaFaltaDeEnvio,
-    conteudo:
-      gravado === undefined
-        ? { ...formulario.conteudo, itens: [], grupos: [], termos: [] }
-        : paraGravarDoServidor(gravado).conteudo,
+    ...prazoDeEnvio(formulario),
+    conteudo: gravado
+      ? paraGravarDoServidor(gravado).conteudo
+      : { ...formulario.conteudo, itens: [], grupos: [], termos: [] },
   };
 }
 

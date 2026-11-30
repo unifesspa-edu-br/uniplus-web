@@ -79,6 +79,7 @@ export interface FaseConfigForm {
   readonly tiposDeDecisao: FormControl<readonly string[]>;
   /** Como a fase decide a homologação; `null` é a fase sem a capacidade. */
   readonly regraDeHomologacao: FormControl<RegraDeHomologacao | null>;
+  readonly referenciaTemporalDosDados: FormControl<FaseDoCronograma['referenciaTemporalDosDados']>;
   readonly admiteRecurso: FormControl<boolean>;
   readonly recurso: FormGroup<RecursoForm>;
   readonly congelados: FormControl<AtributosCongeladosDaFase | null>;
@@ -132,6 +133,7 @@ function controlesDoQueAFaseDeclara(
     bancasRequeridas: controle<readonly BancaRequeridaDaFase[]>(fase.bancasRequeridas),
     tiposDeDecisao: controle<readonly string[]>(fase.tiposDeDecisao ?? []),
     regraDeHomologacao: controle<RegraDeHomologacao | null>(fase.regraDeHomologacao),
+    referenciaTemporalDosDados: controle(fase.referenciaTemporalDosDados),
     admiteRecurso: controle(fase.regraRecurso !== null),
     recurso: grupoDoRecurso(fase.regraRecurso ?? RECURSO_EM_BRANCO),
     congelados: controle<AtributosCongeladosDaFase | null>(fase.congelados),

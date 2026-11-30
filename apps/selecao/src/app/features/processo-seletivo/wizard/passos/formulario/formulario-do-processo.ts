@@ -1,3 +1,4 @@
+import { prazoDoServidor } from './prazo-de-envio';
 import {
   type ConsequenciaDoDescumprimentoCodigo,
   type FatoColetadoDto,
@@ -28,7 +29,6 @@ import {
 } from '@uniplus/shared-inscricao/formulario';
 
 import type { FormularioDoProcessoNoRascunho } from '../../processo-seletivo.models';
-
 /**
  * Um formulário do processo entre a forma em que a API o devolve (`FormularioDto`,
  * dentro do processo) e a do editor (`ConteudoDoFormulario`, a das entradas da API). A leitura traz
@@ -180,6 +180,8 @@ export interface FormularioParaGravar {
   readonly faseId: string | null;
   readonly obrigatorio: boolean;
   readonly consequenciaDaFaltaDeEnvio: ConsequenciaDoDescumprimentoCodigo | null;
+  readonly inicioDoEnvio?: string | null;
+  readonly fimDoEnvio?: string | null;
   readonly conteudo: ConteudoDoFormulario;
   readonly valoresDoDocumento: readonly string[] | null;
 }
@@ -192,6 +194,7 @@ export function paraGravarDoServidor(formulario: FormularioDto): FormularioLido 
     faseId: formulario.faseId,
     obrigatorio: formulario.obrigatorio,
     consequenciaDaFaltaDeEnvio: formulario.consequenciaDaFaltaDeEnvio?.codigo ?? null,
+    ...prazoDoServidor(formulario),
     conteudo: conteudoDoFormulario(formulario),
   };
 }
@@ -340,13 +343,13 @@ export function formularioDoServidor(
   dto: ProcessoComFormularios,
   formulario: FormularioDto,
 ): FormularioDoProcessoNoRascunho {
-  const fase = dto.cronogramaFases.find((f) => f.id === formulario.faseId);
   return {
     codigo: formulario.codigo,
     gravado: true,
-    faseCodigo: fase?.codigo ?? '',
+    faseCodigo: dto.cronogramaFases.find((f) => f.id === formulario.faseId)?.codigo ?? '',
     obrigatorio: formulario.obrigatorio,
     consequenciaDaFaltaDeEnvio: formulario.consequenciaDaFaltaDeEnvio?.codigo ?? null,
+    ...prazoDoServidor(formulario),
     conteudo: conteudoDoFormulario(formulario),
     modeloOrigemCodigo: formulario.modeloOrigem?.codigo ?? null,
   };
