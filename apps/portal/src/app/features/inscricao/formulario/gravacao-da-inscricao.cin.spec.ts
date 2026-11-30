@@ -157,9 +157,7 @@ describe('GravacaoDaInscricao: número da CIN da conta', () => {
     fixture.detectChanges();
     const tela = fixture.componentInstance;
     c.leiturasDoFormulario.simulacao.mockImplementation(() => tela.simulacao());
-    c.leiturasDoFormulario.concluirTodas.mockImplementation(() =>
-      tela.conferencia.concluirTodasENavegar(),
-    );
+    c.leiturasDoFormulario.concluirTodas.mockImplementation(() => tela.conferencia.concluirTodas());
     c.servico.salvar.mockReturnValue(ok(inscricao()));
     c.servico.submeter.mockReturnValue(ok(RECIBO));
     c.servico.obter.mockReturnValue(new Subject<ApiResult<InscricaoDto>>());

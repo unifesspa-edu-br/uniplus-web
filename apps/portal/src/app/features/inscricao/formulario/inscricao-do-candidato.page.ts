@@ -47,11 +47,7 @@ import { tituloDoFormulario } from './formularios-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { exibirCamposDoGrupo, exibirValorDoAviso } from './valores-do-aviso-de-edicao';
 import { codigoDoCampoDoAviso, orientacaoDoAviso } from './orientacao-do-aviso-de-edicao';
-import {
-  PreenchimentoDosFormularios,
-  type PendenciaDoFormulario,
-  type RecusaDoResumo,
-} from './preenchimento-dos-formularios';
+import { PreenchimentoDosFormularios, type RecusaDoResumo } from './preenchimento-dos-formularios';
 import { ReavaliacaoDaInscricao } from './reavaliacao-da-inscricao';
 import type { AvisoDeEdicao } from './tipos-das-edicoes-nao-salvas';
 import { respostasFixasDaConta } from './respostas-da-conta';
@@ -262,13 +258,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
   /** O candidato vai ao curso que falta escolher, com o foco no campo e sem mostrar recusa. */
   protected irAoCurso(): void {
     this.irAoPassoDoCurso(() => this.cursoDaTela()?.campoDaPrimeira() ?? null);
-  }
-
-  /** O candidato vai à seção pendente, com o foco no primeiro campo que falta e nada concluído. */
-  protected irAPendencia(pendencia: PendenciaDoFormulario): void {
-    this.preenchimento.irAoFormulario(pendencia.formularioCodigo, (formulario) =>
-      formulario.conferencia.irAPendenciaDe(pendencia.chave),
-    );
   }
 
   /** O candidato vai ao campo que o servidor recusou, no formulário dele. */

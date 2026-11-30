@@ -218,18 +218,15 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     ]);
   });
 
-  it('com o segundo formulário incompleto o envio é impedido e o resumo diz qual formulário falta', async () => {
+  it('com o segundo formulário incompleto o envio é impedido', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
 
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
     const motivo = tela.querySelector('#inscricao-motivo-envio');
-    expect(motivo?.textContent).toContain('Dados acadêmicos');
-    expect(motivo?.textContent).not.toContain('Inscrição —');
+    expect(motivo?.textContent).toContain('Faltam corrigir 2 itens.');
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
-    await cenario.clicar(motivo?.querySelector('li button') as HTMLElement);
-
-    expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(cenario.servico.enviados).toEqual([]);
   });
 

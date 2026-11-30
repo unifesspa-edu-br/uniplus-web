@@ -26,7 +26,6 @@ import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import { avaliarConfirmacoes } from './confirmacao-do-campo';
 import {
   ConferenciaDasSecoes,
-  type PendenciaDaSecao,
   type AvisosDaTela,
   tituloDasPerguntasQueFaltam,
 } from './conferencia-das-secoes';
@@ -184,8 +183,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly simulacaoChange = output<SimulacaoDoFormulario>();
   /** O avanço que o passo prefixado, ainda não concluído, barrou: quem hospeda o leva ao que falta. */
   readonly avancoBarrado = output<string>();
-  /** As pendências por seção a cada mudança, para quem hospeda dizer por que o envio ainda não segue. */
-  readonly pendenciasChange = output<readonly PendenciaDaSecao[]>();
   /** Os termos aceitos, pelo código, a cada mudança. */
   readonly termosAceitosChange = output<readonly string[]>();
   /**
@@ -350,7 +347,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   });
 
   constructor() {
-    emitirAoMudar(this.pendenciasPorSecao, this.pendenciasChange);
     emitirAoMudar(this.simulacao, this.simulacaoChange);
     emitirAoMudar(this.termosAceitos, this.termosAceitosChange);
   }

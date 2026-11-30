@@ -221,6 +221,15 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(cenario.servico.salvos[0].ofertaCursoId).toBeNull();
   });
 
+  it('sem curso o motivo contém a lista com o botão de escolha', async () => {
+    cenario.servico.ofertas = [MEDICINA, DIREITO];
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+
+    const botaoDoMotivo = tela.querySelector('#inscricao-motivo-envio ul button');
+    expect(botaoDoMotivo?.textContent).toContain('Escolher o curso');
+  });
+
   it('sem curso o envio fica inativo e o link do motivo leva o foco ao seletor do curso', async () => {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     cenario.servico.inscricao = inscricao(RESPONDIDA);

@@ -20,6 +20,25 @@ describe('FormularioDoCandidatoComponent', () => {
       confirmacao: tela.querySelector('input[id$="-confirmacao"]') as HTMLInputElement,
     });
 
+    function mensagemDaConfirmacao(
+      tela: HTMLElement,
+      confirmacao: HTMLInputElement,
+    ): string | null | undefined {
+      return tela.querySelector(`#${confirmacao.getAttribute('aria-describedby')}`)?.textContent;
+    }
+
+    function preencherEmailDaFamilia(): HTMLElement {
+      const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_CONFIRMACAO, {
+        exigirSecaoValida: true,
+        inicial: { grupos: { FAMILIA: [{ id: 'membro-1', respostas: {} }] } },
+      });
+      cenario.digitar(
+        tela.querySelector('[data-campo="FAMILIA.membro-1.EMAIL"] input') as HTMLInputElement,
+        EMAIL,
+      );
+      return tela;
+    }
+
     it('a confirmação ainda não digitada abre vazia, sem o texto "undefined"', () => {
       const tela = cenario.montar(FORMULARIO_COM_CONFIRMACAO_DO_EMAIL);
 
@@ -38,39 +57,39 @@ describe('FormularioDoCandidatoComponent', () => {
     });
 
     it('a confirmação que não confere com a resposta bloqueia o envio e leva o foco a ela', async () => {
-      const tela = cenario.montar(FORMULARIO_COM_CONFIRMACAO_DO_EMAIL);
+      const tela = cenario.montar(FORMULARIO_COM_CONFIRMACAO_DO_EMAIL, { exigirSecaoValida: true });
       const { resposta, confirmacao } = entradas(tela);
       cenario.digitar(resposta, EMAIL);
       cenario.digitar(confirmacao, 'outro_valor@lhp.com.br');
-
-      expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(1);
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
+      cenario.clicar(cenario.botao('Próxima seção'));
       cenario.fixture.detectChanges();
       await cenario.fixture.whenStable();
-
       expect(document.activeElement).toBe(confirmacao);
       expect(confirmacao.getAttribute('aria-invalid')).toBe('true');
-      expect(
-        tela.querySelector(`#${confirmacao.getAttribute('aria-describedby')}`)?.textContent,
-      ).toContain('A confirmação não confere com a resposta.');
+      expect(mensagemDaConfirmacao(tela, confirmacao)).toContain(
+        'A confirmação não confere com a resposta.',
+      );
     });
 
     it('a confirmação em branco depois de digitar a resposta bloqueia o envio e pede para confirmar', async () => {
-      const tela = cenario.montar(FORMULARIO_COM_CONFIRMACAO_DO_EMAIL);
+      const tela = cenario.montar(FORMULARIO_COM_CONFIRMACAO_DO_EMAIL, { exigirSecaoValida: true });
       const { resposta, confirmacao } = entradas(tela);
       cenario.digitar(resposta, EMAIL);
 
-      expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(1);
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
+      expect(cenario.simulacoes.at(-1)?.paginasConcluidas ?? []).toEqual([]);
+      cenario.clicar(cenario.botao('Próxima seção'));
       cenario.fixture.detectChanges();
       await cenario.fixture.whenStable();
 
       expect(document.activeElement).toBe(confirmacao);
-      expect(cenario.simulacoes.at(-1)?.paginasConcluidas ?? []).toEqual([]);
     });
 
     it('a resposta gravada sem confirmação também bloqueia o envio, como a digitada', () => {
       cenario.montar(FORMULARIO_COM_CONFIRMACAO_DO_EMAIL, { inicial: { respostas: { EMAIL } } });
 
-      expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(1);
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
     });
 
     it('a resposta gravada deixa enviar quando a confirmação confere', () => {
@@ -79,7 +98,7 @@ describe('FormularioDoCandidatoComponent', () => {
       });
       cenario.digitar(entradas(tela).confirmacao, EMAIL);
 
-      expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(0);
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
     });
 
     it('a confirmação que confere deixa enviar, e vale depois de trocar de seção', () => {
@@ -89,19 +108,13 @@ describe('FormularioDoCandidatoComponent', () => {
       cenario.digitar(confirmacao, EMAIL);
       cenario.clicar(cenario.botao('Próxima seção'));
 
-      expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(0);
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
     });
 
     it('a confirmação do campo de uma ocorrência do grupo também bloqueia o envio', async () => {
-      const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_CONFIRMACAO, {
-        inicial: { grupos: { FAMILIA: [{ id: 'membro-1', respostas: {} }] } },
-      });
-      cenario.digitar(
-        tela.querySelector('[data-campo="FAMILIA.membro-1.EMAIL"] input') as HTMLInputElement,
-        EMAIL,
-      );
-
-      expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(1);
+      const tela = preencherEmailDaFamilia();
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
+      cenario.clicar(cenario.botao('Concluir'));
       cenario.fixture.detectChanges();
       await cenario.fixture.whenStable();
 

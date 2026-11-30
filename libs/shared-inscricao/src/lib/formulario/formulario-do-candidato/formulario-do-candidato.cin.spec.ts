@@ -87,7 +87,7 @@ describe('Número da CIN no formulário', () => {
     expect(input.value).toBe('699.598.363-71');
     cenario.clicar(botao);
     expect(input.value).toBe('***.598.363-**');
-    expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(0);
+    expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
   });
 
   it('mostra e oculta o número ao trocar o documento', () => {
@@ -113,7 +113,7 @@ describe('Número da CIN no formulário', () => {
     expect(input.value).toBe('');
     expect(cenario.respostasDaUltimaSimulacao()['CIN_NUMERO']).toBeNull();
     cenario.clicar(cenario.botao('Concluir a seção'));
-    expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(0);
+    expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
   });
 
   it('avança com CIN sem CPF da conta', () => {
@@ -210,7 +210,7 @@ describe('Número da CIN no formulário', () => {
     );
     cenario.clicar(cenario.botao('Próxima seção'));
     expect(tela.querySelector('h3')?.textContent).toContain('Outra seção');
-    expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(0);
+    expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
 
     const telaSemCpf = cenario.montar(formularioDaApi, {
       inicial: { respostas: { DOCUMENTO_IDENTIFICACAO: 'CIN' } },
@@ -222,6 +222,6 @@ describe('Número da CIN no formulário', () => {
     ).toBe('');
     cenario.clicar(cenario.botao('Próxima seção'));
     expect(telaSemCpf.querySelector('h3')?.textContent).toContain('Outra seção');
-    expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(0);
+    expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
   });
 });

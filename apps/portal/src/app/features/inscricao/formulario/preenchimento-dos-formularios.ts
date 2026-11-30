@@ -14,7 +14,6 @@ import type { StepItem } from '@uniplus/shared-ui/components';
 import type {
   ErroDoServidor,
   FormularioDoCandidatoComponent,
-  PendenciaDaSecao,
   SimulacaoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 
@@ -29,9 +28,9 @@ import type { FormularioParaReavaliar } from './reavaliacao-da-inscricao';
 type Instancia = FormularioDoCandidatoComponent;
 
 /** Uma pendência de seção, com o formulário a que a seção pertence. */
-export interface PendenciaDoFormulario extends PendenciaDaSecao {
+interface PendenciaDoFormulario {
   readonly formularioCodigo: string;
-  readonly formularioTitulo: string;
+  readonly quantidade: number;
 }
 
 /** Uma recusa do envio com o formulário dela, para o resumo de erros. */
@@ -96,7 +95,9 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
 
   readonly pendencias = computed<readonly PendenciaDoFormulario[]>(() =>
     this.instancias().flatMap((i) =>
-      i.pendenciasPorSecao().map((p) => ({ ...p, ...this.identificacaoDe(i) })),
+      i
+        .pendenciasPorSecao()
+        .map((p) => ({ quantidade: p.quantidade, formularioCodigo: codigoDe(i) })),
     ),
   );
 
@@ -290,16 +291,6 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
       return this.leitura.formularios()[0]?.formulario.codigo ?? null;
     }
     return this.recusas().primeiro;
-  }
-
-  private identificacaoDe(
-    instancia: Instancia,
-  ): Pick<PendenciaDoFormulario, 'formularioCodigo' | 'formularioTitulo'> {
-    const formularioCodigo = codigoDe(instancia);
-    return {
-      formularioCodigo,
-      formularioTitulo: this.titulosDosFormularios().get(formularioCodigo) ?? '',
-    };
   }
 
   /**
