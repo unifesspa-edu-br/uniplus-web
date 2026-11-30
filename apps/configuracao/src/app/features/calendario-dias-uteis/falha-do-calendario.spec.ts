@@ -16,7 +16,7 @@ const problema = (
 });
 
 describe('classificação da falha ao gravar o calendário', () => {
-  const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_dataset';
+  const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_calendario';
 
   it('a duplicidade da data vale em qualquer status, com ou sem campo', () => {
     const comCampo = problema(409, DUPLICADA, {
@@ -27,8 +27,10 @@ describe('classificação da falha ao gravar o calendário', () => {
     expect(classificarFalha(comCampo).dataDuplicada).toBe(true);
   });
 
-  it('a recusa de outro código não é duplicidade da data', () => {
-    const falha = classificarFalha(problema(422, 'uniplus.configuracao.calendario_dias_uteis.x'));
+  it('uma recusa sem tratamento próprio não é duplicidade da data', () => {
+    const falha = classificarFalha(
+      problema(422, 'uniplus.configuracao.calendario_dias_uteis.descricao_obrigatoria'),
+    );
 
     expect(falha).toEqual({ dataDuplicada: false, doServidor: false });
   });

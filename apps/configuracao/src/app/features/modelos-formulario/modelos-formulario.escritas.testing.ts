@@ -57,7 +57,7 @@ const RECUSA_DO_NOME = {
   errors: [
     {
       field: 'Nome',
-      code: 'uniplus.configuracao.modelo_formulario.invalido',
+      code: 'uniplus.configuracao.modelo_formulario.nome_tamanho',
       message: 'Nome recusado.',
     },
   ],

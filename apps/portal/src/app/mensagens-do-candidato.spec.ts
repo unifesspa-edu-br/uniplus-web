@@ -26,8 +26,8 @@ describe('mensagens do candidato', () => {
     expect(problemas.resolve(recusa).title).toBe(recusa.title);
   });
 
-  it('mantém o texto da API nas demais recusas', () => {
-    const recusa = problema('uniplus.selecao.inscricao.periodo_encerrado');
+  it('mantém o texto da API em recusa sem tratamento próprio', () => {
+    const recusa = problema('uniplus.selecao.inscricao.fora_do_periodo');
     expect(problemas.resolve(recusa)).toEqual({ title: recusa.title });
   });
 });

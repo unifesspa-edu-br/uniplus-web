@@ -12,7 +12,7 @@ import {
 const ETAPA = '01960000-0000-7000-0000-0000000000e1';
 const RECURSO = '01960000-0000-7000-0000-0000000000f1';
 const RECURSO_GRAVADO_DE_NOVO = '01960000-0000-7000-0000-0000000000f2';
-const CODIGO = 'uniplus.selecao.recurso.prazo_nao_positivo';
+const CODIGO = 'uniplus.selecao.configuracao_do_recurso_da_etapa.prazo_nao_positivo';
 const PRAZO = 'cr-rec-0-0-prazo-interposicao-valor';
 const NOTA_DO_RECURSO_REGRAVADO =
   'Sobre um recurso que foi gravado de novo depois desta tentativa de publicação.';
@@ -47,7 +47,7 @@ describe('CronogramaPassoComponent: recusas da publicação nas etapas', () => {
 
       ajudantes.recusar({
         field: 'etapas[7].notaMaxima',
-        code: CODIGO,
+        code: 'uniplus.selecao.etapa_processo.nota_maxima_invalida',
         message: 'A nota máxima não serve.',
         identificadores: [daEtapa(ETAPA)],
       });
@@ -61,7 +61,7 @@ describe('CronogramaPassoComponent: recusas da publicação nas etapas', () => {
 
       ajudantes.recusar({
         field: 'etapas[0].itensDeAvaliacao[3].pontuacaoMaxima',
-        code: CODIGO,
+        code: 'uniplus.selecao.item_de_avaliacao.pontuacao_maxima_invalida',
         message: 'A pontuação do item não serve.',
         identificadores: [daEtapa(ETAPA)],
       });
@@ -74,7 +74,7 @@ describe('CronogramaPassoComponent: recusas da publicação nas etapas', () => {
 
       ajudantes.recusar({
         field: 'etapas[0].notaMaxima',
-        code: CODIGO,
+        code: 'uniplus.selecao.etapa_processo.nota_maxima_invalida',
         message: 'Recusa da etapa removida.',
         identificadores: [daEtapa('01960000-0000-7000-0000-00000000ffff')],
       });

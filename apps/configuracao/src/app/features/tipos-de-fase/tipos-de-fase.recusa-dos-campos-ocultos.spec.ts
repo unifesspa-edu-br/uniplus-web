@@ -51,7 +51,10 @@ const recusaDe = (campo: string, mensagem: string) =>
     errors: [
       {
         field: campo,
-        code: 'uniplus.configuracao.tipo_fase.codigo_formato_invalido',
+        code:
+          campo === 'Nome'
+            ? 'uniplus.configuracao.tipo_fase.nome_obrigatorio'
+            : 'uniplus.validacao.obrigatorio',
         message: mensagem,
       },
     ],

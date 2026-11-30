@@ -21,7 +21,7 @@ const COM_UMA_BANCA = umaFaseDoCronograma({
 
 const recusa = (campo: string): RecusaDoProblema => ({
   campo,
-  codigo: 'uniplus.selecao.exemplo.recusa',
+  codigo: 'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada',
   mensagem: 'Recusa.',
   pagina: null,
   ordem: 0,
@@ -33,7 +33,7 @@ const camposDistribuidos = (...campos: string[]): string[] => {
   return (porFase.get('fase-1') ?? []).map((guardada) => guardada.campo);
 };
 
-describe('distribuirRecusasDasFases: linhas das listas da fase', () => {
+describe('distribuirRecusasDasFases: recusa sem tratamento próprio nas linhas das listas da fase', () => {
   it('deixa a recusa à regra de uma banca na banca que a fase enviada tinha', () => {
     expect(camposDistribuidos('fases[0].bancasRequeridas[0].regraDeDeliberacao.quorum')).toEqual([
       'bancasRequeridas.banca.quorum',

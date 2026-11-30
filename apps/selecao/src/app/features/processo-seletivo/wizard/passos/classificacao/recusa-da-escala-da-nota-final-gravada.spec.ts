@@ -15,10 +15,10 @@ const CAUSAS = ['Primeira.', 'Segunda.', 'Outra.'].map((message, indice) => ({
   code: message,
   message,
 }));
-const CAUSA_DO_NOME = {
-  field: 'nomeDoProcesso',
-  code: 'uniplus.selecao.processo_seletivo.nome_invalido',
-  message: 'O nome do processo é inválido.',
+const CAUSA_DO_CORTE = {
+  field: 'regrasEliminacao[0].areaCodigo',
+  code: 'uniplus.selecao.configuracao_classificacao.corte_em_area_repetido',
+  message: 'A mesma área tem mais de um corte.',
 };
 
 const naFormula = (campo: string, recusa: string) =>
@@ -53,7 +53,7 @@ describe('recusa da escala da nota final na gravação da classificação', () =
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBeNull();
   });
 
-  it('o reenvio limpa a recusa anterior e mostra a causa desconhecida', async () => {
+  it('o reenvio limpa a recusa anterior e mostra a causa do corte', async () => {
     prepararClassificacaoLocal();
     store.classificacao.recusaDaEscalaDaNotaFinal.set('Recusa anterior da escala.');
 
@@ -61,12 +61,12 @@ describe('recusa da escala da nota final na gravação da classificação', () =
     recusarGravacao({
       title: 'Campos inválidos.',
       code: 'uniplus.selecao.validacao',
-      errors: [CAUSA_DO_NOME],
+      errors: [CAUSA_DO_CORTE],
     });
 
     const resultado = await gravacao;
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBeNull();
-    expect(resultado.messages).toEqual([CAUSA_DO_NOME.message]);
+    expect(resultado.messages).toEqual([`Regra de eliminação 1: ${CAUSA_DO_CORTE.message}`]);
   });
 
   it('guarda as duas causas da escala no campo e leva ao resumo da Eliminação as três, sem o título', async () => {

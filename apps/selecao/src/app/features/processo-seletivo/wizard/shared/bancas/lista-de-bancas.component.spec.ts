@@ -166,10 +166,10 @@ describe('ListaDeBancasComponent', () => {
     ).not.toBeNull();
   });
 
-  describe('recusas', () => {
+  describe('recusas sem tratamento próprio', () => {
     const recusa = (campo: string, mensagem: string, nota?: string): RecusaOrdenada => ({
       campo,
-      codigo: 'uniplus.selecao.banca.recusa',
+      codigo: 'uniplus.selecao.banca.id_duplicado',
       mensagem,
       pagina: null,
       ordem: 0,

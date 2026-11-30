@@ -69,9 +69,12 @@ describe('VotacaoDaBancaComponent', () => {
   });
 
   describe('recusas do servidor', () => {
-    const recusa = (campo: string, aConferir = false): RecusaOrdenada => ({
+    const recusa = (campo: 'criterio' | 'desempate', aConferir = false): RecusaOrdenada => ({
       campo: `bancas.banca-1.${campo}`,
-      codigo: `uniplus.selecao.banca.recusa_${campo}`,
+      codigo:
+        campo === 'criterio'
+          ? 'uniplus.selecao.banca.criterio_obrigatorio'
+          : 'uniplus.selecao.banca.desempate_nao_se_aplica',
       mensagem: `Recusa de ${campo}.`,
       pagina: null,
       ordem: 0,

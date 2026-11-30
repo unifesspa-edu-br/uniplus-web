@@ -47,8 +47,12 @@ export class AjudantesDeRecusasDasEtapas {
 }
 
 /** O que os cenários de recusa precisam do código e da mensagem de uma recusa de teste. */
-export const recusaDaEtapa = (field: string, message = `Recusa de ${field}.`): ErroDaEtapa => ({
+export const recusaDaEtapa = (
+  field: string,
+  message = `Recusa de ${field}.`,
+  code = 'uniplus.selecao.etapa_processo.carater_obrigatorio',
+): ErroDaEtapa => ({
   field,
-  code: 'uniplus.selecao.etapa_processo.recusa_de_teste',
+  code,
   message,
 });

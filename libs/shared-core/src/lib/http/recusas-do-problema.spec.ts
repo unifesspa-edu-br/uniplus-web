@@ -72,7 +72,7 @@ describe('recusasDoProblema', () => {
         errors: [
           {
             field: 'etapas[1].recursos[0].prazoValor',
-            code: 'uniplus.selecao.recurso.prazo_nao_positivo',
+            code: 'uniplus.selecao.configuracao_do_recurso_da_etapa.prazo_nao_positivo',
             message: 'Informe o prazo.',
             identificadores: [
               { lista: 'etapas', identificador: 'a1' },

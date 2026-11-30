@@ -67,7 +67,7 @@ describe('recusasComMensagemDosConceitos', () => {
   });
 
   it('deixa como veio a recusa de código desconhecido e a de outro campo', () => {
-    const outra = recusa('uniplus.configuracao.tipo_etapa.codigo_invalido', 'nome');
+    const outra = recusa('uniplus.configuracao.tipo_etapa.nome_tamanho', 'nome');
     const resultado = recusasComMensagemDosConceitos([outra, recusa('codigo.novo')]);
 
     expect(resultado).toContainEqual(outra);

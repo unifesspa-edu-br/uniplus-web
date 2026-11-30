@@ -51,9 +51,11 @@ describe('EscolhaComExplicacaoComponent: recusas do campo', () => {
     it('a recusa descreve o grupo e nenhuma opção', () => {
       aplicar(fixture, { opcoes: OPCOES, recusas: [RECUSA] });
 
-      expect(texto('grupo-recusa-uniplus.selecao.exemplo.escolha_obrigatoria')).toContain(
-        RECUSA.mensagem,
-      );
+      expect(
+        texto(
+          'grupo-recusa-uniplus.selecao.configuracao_do_recurso_da_etapa.efeito_suspensivo_nao_declarado',
+        ),
+      ).toContain(RECUSA.mensagem);
       expect(recusasDe(grupo())).toHaveLength(1);
       expect(campos().flatMap(recusasDe)).toEqual([]);
     });
@@ -62,7 +64,7 @@ describe('EscolhaComExplicacaoComponent: recusas do campo', () => {
       aplicar(fixture, { opcoes: OPCOES, recusas: [RECUSA] });
 
       const recusa = host.querySelector(
-        '[id="grupo-recusa-uniplus.selecao.exemplo.escolha_obrigatoria"]',
+        '[id="grupo-recusa-uniplus.selecao.configuracao_do_recurso_da_etapa.efeito_suspensivo_nao_declarado"]',
       );
       expect(grupo().contains(recusa)).toBe(true);
       const ultimaOpcao = campo('DECIDE');
@@ -152,9 +154,11 @@ describe('EscolhaComExplicacaoComponent: recusas do campo', () => {
         notaDasRecusasAConferir: NOTA,
       });
 
-      expect(texto('grupo-a-conferir-uniplus.selecao.exemplo.escolha_obrigatoria')).toContain(
-        RECUSA.mensagem,
-      );
+      expect(
+        texto(
+          'grupo-a-conferir-uniplus.selecao.configuracao_do_recurso_da_etapa.efeito_suspensivo_nao_declarado',
+        ),
+      ).toContain(RECUSA.mensagem);
       expect(texto('grupo-nota-das-recusas-a-conferir')).toBe(NOTA);
       expect([grupo(), ...campos()].some((e) => e.hasAttribute('aria-invalid'))).toBe(false);
     });
@@ -167,7 +171,7 @@ describe('EscolhaComExplicacaoComponent: recusas do campo', () => {
       });
 
       expect(descritoPor(grupo())).toEqual([
-        'grupo-a-conferir-uniplus.selecao.exemplo.escolha_obrigatoria',
+        'grupo-a-conferir-uniplus.selecao.configuracao_do_recurso_da_etapa.efeito_suspensivo_nao_declarado',
         'grupo-nota-das-recusas-a-conferir',
       ]);
     });

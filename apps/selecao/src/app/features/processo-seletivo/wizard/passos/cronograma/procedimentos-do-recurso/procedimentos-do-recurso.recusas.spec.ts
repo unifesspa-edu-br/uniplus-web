@@ -24,7 +24,7 @@ const CONFLITANTE = {
 };
 const SEM_PAGINA = {
   ...CONFLITANTE,
-  codigo: 'uniplus.selecao.recurso_da_etapa.duplicado',
+  codigo: 'uniplus.selecao.recurso_da_etapa.procedimento_de_recurso_duplicado',
   pagina: null,
 };
 

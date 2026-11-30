@@ -28,8 +28,8 @@ export interface DiaNaoUtilFormGroup {
   descricao: FormControl<string>;
 }
 
-export const DATA_DUPLICADA_DATASET_CODE =
-  'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_dataset';
+export const DATA_DUPLICADA_NO_CALENDARIO_CODE =
+  'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_calendario';
 
 export const DATA_DUPLICADA_MESSAGE = 'Esta data está duplicada para a mesma abrangência e região.';
 export const MUNICIPIO_OBRIGATORIO_MESSAGE = 'Selecione um município na busca.';

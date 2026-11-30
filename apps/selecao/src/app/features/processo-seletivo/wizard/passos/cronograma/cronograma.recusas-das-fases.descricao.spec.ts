@@ -9,9 +9,13 @@ import {
   type ErroDaFase,
 } from './cronograma-recusas-das-fases.testing';
 
-const recusa = (campo: string, mensagem: string): ErroDaFase => ({
+const recusa = (
+  campo: string,
+  mensagem: string,
+  code = 'uniplus.selecao.configuracao_do_recurso_da_fase.prazo_nao_positivo',
+): ErroDaFase => ({
   field: `fases[0].regraRecurso${campo}`,
-  code: 'uniplus.selecao.regra_recurso_fase.recusa_de_teste',
+  code,
   message: mensagem,
 });
 
@@ -20,7 +24,7 @@ const ID_PRAZO = `${PARAMETROS}-prazo-interposicao-valor`;
 const ID_UNIDADE = `${PARAMETROS}-prazo-interposicao-unidade`;
 const RECUSAS_DO_PRAZO = `${PARAMETROS}-prazo-interposicao-recusas-valor`;
 const RECUSAS_DA_UNIDADE = `${PARAMETROS}-prazo-interposicao-recusas-unidade`;
-const CODIGO = 'uniplus.selecao.regra_recurso_fase.recusa_de_teste';
+const CODIGO = 'uniplus.selecao.configuracao_do_recurso_da_fase.quem_pode_recorrer_nao_declarado';
 const ID_RECUSA = `${PARAMETROS}-quem-pode-recorrer-recusa-${CODIGO}`;
 
 function descricaoDoGrupo(grupo: Element | null) {
@@ -119,13 +123,19 @@ describe('CronogramaPassoComponent: descrição de cada controle da regra de rec
     comFases(ID_AVALIACAO);
     comUmaEtapa();
     declararRegraDeRecurso({ ...REGRA_DO_RECURSO, quemPodeRecorrer: '' });
-    await recusarFases([recusa('.quemPodeRecorrer', 'Escolha quem pode recorrer.')]);
+    await recusarFases([recusa('.quemPodeRecorrer', 'Escolha quem pode recorrer.', CODIGO)]);
     const grupo = nativo.querySelector(`#${PARAMETROS}-quem-pode-recorrer-grupo`);
     expect(descricaoDoGrupo(grupo)).toEqual(RECUSA_ESPERADA);
   });
 
   it('marca e descreve só a unidade do prazo quando só a unidade é recusada', async () => {
-    await recusarNaRegra(recusa('.prazoUnidade', 'Unidade recusada.'));
+    await recusarNaRegra(
+      recusa(
+        '.prazoUnidade',
+        'Unidade recusada.',
+        'uniplus.selecao.configuracao_do_recurso_da_fase.prazo_sem_unidade_declaravel',
+      ),
+    );
 
     expect(invalido(ID_UNIDADE)).toBe('true');
     expect(descricaoDe(ID_UNIDADE)).toContain(RECUSAS_DA_UNIDADE);

@@ -59,9 +59,9 @@ const PROBLEMA_409_PROCESSANDO = problema(
   'Escrita em processamento',
 );
 const PROBLEMA_500 = problema(500, 'uniplus.internal.unexpected', 'Erro interno');
-const VERSAO_TAMANHO = 'uniplus.configuracao.calendario_dias_uteis.versao_dataset_tamanho';
+const VERSAO_TAMANHO = 'uniplus.configuracao.calendario_dias_uteis.versao_do_calendario_tamanho';
 const DESCRICAO_TAMANHO = 'uniplus.configuracao.calendario_dias_uteis.descricao_tamanho';
-const RECUSA_DE_VERSAO = problema(422, VERSAO_TAMANHO, 'Tamanho da versão do dataset inválido', [
+const RECUSA_DE_VERSAO = problema(422, VERSAO_TAMANHO, 'Tamanho da versão do calendário inválido', [
   { field: 'versaoDoCalendario', code: VERSAO_TAMANHO, message: 'Versão fora do padrão.' },
 ]);
 const RECUSA_DE_DESCRICAO = problema(422, DESCRICAO_TAMANHO, 'Tamanho da descrição inválido', [
@@ -363,7 +363,7 @@ test.describe('Calendário de dias úteis — escritas', () => {
         404,
         problema(
           404,
-          'uniplus.configuracao.calendario.nao_encontrado',
+          'uniplus.configuracao.calendario_dias_uteis.nao_encontrado',
           'Calendário não encontrado',
         ),
       );

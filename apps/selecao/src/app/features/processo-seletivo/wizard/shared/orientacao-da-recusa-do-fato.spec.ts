@@ -56,17 +56,17 @@ describe('a recusa do servidor sobre onde o documento é cobrado', () => {
     );
   });
 
-  it('diz o que fazer para cada recusa de fase, e nada para as outras', () => {
+  it('diz o que fazer para cada recusa de fase, e nada para uma recusa sem orientação própria', () => {
     expect(recusa('uniplus.selecao.documento_exigido.fato_resolvido_em_fase_posterior')).toContain(
       'Exija o documento numa fase em que o dado já seja conhecido',
     );
-    expect(
-      recusa('uniplus.selecao.documento_exigido.fato_da_isencao_em_outra_finalidade'),
-    ).toContain('Escolha o formulário de isenção no campo “Formulário” do documento');
+    expect(recusa('uniplus.selecao.documento_exigido.fato_de_formulario_nao_alcancado')).toContain(
+      'dado que ainda não é conhecido no formulário',
+    );
     expect(
       recusa('uniplus.selecao.documento_exigido.ponto_resolucao_fora_do_cronograma'),
     ).toContain('Acrescente essa fase ao cronograma');
-    expect(recusa('uniplus.selecao.documento_exigido.outra')).toBeNull();
+    expect(recusa('uniplus.selecao.documento_exigido.aplicabilidade_obrigatoria')).toBeNull();
   });
 
   it('diz que o tipo de documento que aguarda a proteção de dados não aceita vínculo', () => {
@@ -75,12 +75,15 @@ describe('a recusa do servidor sobre onde o documento é cobrado', () => {
     ).toContain('aguarda a aprovação da proteção de dados');
   });
 
+  it.each([
+    'uniplus.selecao.formulario_processo.codigo_obrigatorio',
+    'uniplus.selecao.formulario_processo.exigencia_em_formulario_de_outra_fase',
+  ])('orienta a recusa %s', (code) => {
+    expect(recusa(code)).toContain('no campo “Formulário” do documento');
+  });
+
   it('as recusas do formulário do documento apontam o campo “Formulário”, venham no problema ou num erro dele', () => {
     const CAMPO = 'no campo “Formulário” do documento';
-    expect(recusa('uniplus.selecao.documento_exigido.finalidade_obrigatoria')).toContain(CAMPO);
-    expect(recusa('uniplus.selecao.documento_exigido.fase_incoerente_com_finalidade')).toContain(
-      CAMPO,
-    );
     expect(
       recusa('uniplus.selecao.regra_de_comprovacao.grupo_com_formularios_diferentes'),
     ).toContain(CAMPO);
@@ -88,7 +91,7 @@ describe('a recusa do servidor sobre onde o documento é cobrado', () => {
       recusa('uniplus.validacao', [
         {
           field: 'regrasDeComprovacao[0].documento.formularioCodigo',
-          code: 'uniplus.estrutura_formulario.finalidade_invalida',
+          code: 'uniplus.selecao.formulario_processo.exigencia_em_formulario_inexistente',
           message: '',
         },
       ]),

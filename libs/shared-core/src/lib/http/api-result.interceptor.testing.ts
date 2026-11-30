@@ -27,10 +27,10 @@ export const PROBLEM_HEADERS = { 'Content-Type': 'application/problem+json' };
 const URL_DOS_ERROS = 'https://unifesspa-edu-br.github.io/uniplus-developers/erros';
 
 export const baseProblem: ProblemDetails = {
-  type: `${URL_DOS_ERROS}/uniplus.selecao.edital.nao_encontrado`,
+  type: `${URL_DOS_ERROS}/uniplus.selecao.processo_seletivo.nao_encontrado`,
   title: 'Edital não encontrado',
   status: 404,
-  code: 'uniplus.selecao.edital.nao_encontrado',
+  code: 'uniplus.selecao.processo_seletivo.nao_encontrado',
   traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
 };
 

@@ -65,8 +65,8 @@ export const recusaDaSigla = recusaDeValidacao(
 
 export const recusaDaCidadeDoEndereco = recusaDeValidacao(
   'CidadeCodigoIbge',
-  'uniplus.configuracao.campus.cidade_divergente',
-  'A cidade não corresponde ao CEP informado.',
+  'uniplus.endereco_referencia.cidade_incoerente',
+  'A cidade do endereço diverge da cidade do campus.',
 );
 
 function prepararModulo(): void {

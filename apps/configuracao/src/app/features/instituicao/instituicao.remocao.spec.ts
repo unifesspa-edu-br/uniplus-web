@@ -98,10 +98,10 @@ describe('InstituicaoPage — escritas pela interface', () => {
       await p.responderLeitura(null);
     });
 
-    it('a recusa mantém o diálogo, anuncia o motivo e aceita nova tentativa', async () => {
+    it('a recusa sem tratamento próprio mantém o diálogo, anuncia o motivo e aceita nova tentativa', async () => {
       (await p.confirmarRemocaoPeloFormulario()).flush(
-        ...problema(409, {
-          code: 'uniplus.organizacao.instituicao.remocao_recusada',
+        ...problema(403, {
+          code: 'uniplus.auth.forbidden',
           title: 'Remoção recusada',
         }),
       );
@@ -122,19 +122,19 @@ describe('InstituicaoPage — escritas pela interface', () => {
       await p.responderLeitura(null);
     });
 
-    it('a recusa da remoção com causas mostra o texto delas, sem o título', async () => {
+    it('a recusa sem tratamento próprio da remoção com causas mostra o texto delas, sem o título', async () => {
       (await p.confirmarRemocaoPeloFormulario()).flush(
-        ...problema(409, {
-          code: 'uniplus.organizacao.instituicao.remocao_recusada',
+        ...problema(403, {
+          code: 'uniplus.auth.forbidden',
           title: 'Remoção recusada',
           traceId: 'trace-1',
-          errors: [{ code: 'em_uso', message: 'A instituição tem unidades vinculadas.' }],
+          errors: [{ code: 'uniplus.auth.forbidden', message: 'Acesso negado.' }],
         }),
       );
       await p.propagar();
 
       const erro = p.confirmacao().querySelector('.field__error')?.textContent ?? '';
-      expect(erro).toContain('A instituição tem unidades vinculadas.');
+      expect(erro).toContain('Acesso negado.');
       expect(erro).not.toContain('Remoção recusada');
     });
 

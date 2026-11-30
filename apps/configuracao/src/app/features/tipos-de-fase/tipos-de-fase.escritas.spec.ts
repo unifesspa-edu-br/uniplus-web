@@ -94,7 +94,7 @@ describe('TiposDeFasePage — escritas pela interface', () => {
         errors: [
           {
             field: 'Nome',
-            code: 'uniplus.configuracao.tipo_fase.codigo_formato_invalido',
+            code: 'uniplus.configuracao.tipo_fase.nome_tamanho',
             message: 'Nome recusado.',
           },
         ],

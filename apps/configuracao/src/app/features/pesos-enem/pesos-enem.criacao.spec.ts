@@ -10,7 +10,7 @@ import {
 } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste, areaDo } from './pesos-enem.testing';
 
-const CODIGO_DA_RECUSA = 'uniplus.configuracao.peso_area_enem.regra_qualquer';
+const CODIGO_DA_RECUSA = 'uniplus.configuracao.peso_area_enem.pesos_somam_zero';
 
 const CORPO_DO_PRIMEIRO_GRUPO = {
   resolucao: 'Res. 900/2026',
@@ -184,7 +184,7 @@ describe('PesosEnemPage — cadastro de resolução', () => {
     await t.recarregarCom([]);
   });
 
-  it('PesosEnemPage_Criacao_RecusaDefinitivaSemErrors_ReenvioIgualSaiComChaveNova', async () => {
+  it('PesosEnemPage_Criacao_RecusaSemTratamentoProprioSemErrors_ReenvioIgualSaiComChaveNova', async () => {
     await t.carregarUmaPagina([]);
     await t.abrirCadastroPreenchido();
     const [primeira, ...demais] = await t.enviarCriacaoPeloModelo();

@@ -8,15 +8,15 @@ import {
   problema,
 } from './calendario-dias-uteis.testing';
 
-const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_dataset';
+const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_calendario';
 const PROCESSANDO = 'uniplus.idempotency.processing_conflict';
 const CIDADE_INCOERENTE = 'uniplus.cidade_referencia.uf_incoerente';
 const CODIGOS = 'uniplus.configuracao.calendario_dias_uteis';
 const DESCRICAO_TAMANHO = `${CODIGOS}.descricao_tamanho`;
-const VERSAO_TAMANHO = `${CODIGOS}.versao_dataset_tamanho`;
+const VERSAO_TAMANHO = `${CODIGOS}.versao_do_calendario_tamanho`;
 const DATA_AUSENTE = `${CODIGOS}.data_ausente`;
 const SEM_DIA_NAO_UTIL = `${CODIGOS}.sem_dia_nao_util`;
-const UF_EM_EXCESSO = `${CODIGOS}.uf_nao_se_aplica`;
+const UF_EM_EXCESSO = `${CODIGOS}.uf_apenas_para_estadual`;
 
 const CAUSA_GERAL = { code: DUPLICADA, message: 'Data já cadastrada.' };
 /** Um dia que o comando não tem, a versão e a mesma causa geral duas vezes. */
@@ -57,29 +57,49 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
     return p.http.expectOne(ESCRITA_DO_CALENDARIO);
   };
 
+  const enviarDescricaoRecusada = async () => {
+    await diaNacional();
+    const post = await p.enviar();
+    post.flush(
+      ...recusaDeCampo('diasNaoUteis[0].descricao', DESCRICAO_TAMANHO, 'Descrição fora do padrão.'),
+    );
+    await p.propagar();
+    await p.propagar();
+    return post;
+  };
+  const conferirDescricao = () => {
+    const descricao = p.dia(0, 'descricao');
+    expect(descricao.getAttribute('aria-invalid')).toBe('true');
+    expect(p.fixture.nativeElement.textContent).toContain('Descrição fora do padrão.');
+    expect(document.activeElement).toBe(descricao);
+    expect(p.erros).not.toHaveBeenCalled();
+    expect(p.elemento('[role="status"]').textContent).toContain('Revise os campos indicados.');
+  };
+  const diasMunicipais = async () => {
+    for (const data of ['2026-04-05', '2026-06-12']) {
+      const indice = await p.adicionarDia();
+      await p.preencherDia(indice, 'MUNICIPAL', data);
+      await p.municipioDoDia(indice);
+    }
+  };
+  const recusaDaCidade = problema(422, {
+    code: CIDADE_INCOERENTE,
+    title: 'UF incoerente',
+    errors: [
+      {
+        field: 'diasNaoUteis[1].municipioIbge',
+        code: CIDADE_INCOERENTE,
+        message: "O prefixo do código IBGE ('15') corresponde à UF 'PA'.",
+      },
+    ],
+  });
+  const duplicadaSemCampo = problema(422, { code: DUPLICADA, title: 'Data duplicada' });
+
   describe('recusa apontada em campo', () => {
     it('marca o campo recusado, leva o foco a ele e renova a chave, sem toast', async () => {
-      await diaNacional();
-      const post = await p.enviar();
+      const post = await enviarDescricaoRecusada();
       const chave = chaveDe(post);
-
-      post.flush(
-        ...recusaDeCampo(
-          'diasNaoUteis[0].descricao',
-          DESCRICAO_TAMANHO,
-          'Descrição fora do padrão.',
-        ),
-      );
-      await p.propagar();
-      await p.propagar();
-
-      const descricao = p.dia(0, 'descricao');
-      expect(descricao.getAttribute('aria-invalid')).toBe('true');
-      expect(p.fixture.nativeElement.textContent).toContain('Descrição fora do padrão.');
-      expect(document.activeElement).toBe(descricao);
-      expect(p.erros).not.toHaveBeenCalled();
-      expect(p.elemento('[role="status"]').textContent).toContain('Revise os campos indicados.');
-
+      conferirDescricao();
       const repeticao = await reenviar();
       expect(chaveDe(repeticao)).not.toBe(chave);
       repeticao.flush(...criado());
@@ -113,6 +133,38 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
       expect(document.activeElement).toBe(p.dia(1, 'data'));
     });
 
+    it('mostra na data a duplicidade apontada pela API na linha', async () => {
+      await diaNacional('2026-09-07');
+      await diaNacional('2026-09-08');
+      (await p.enviar()).flush(
+        ...recusaDeCampo('diasNaoUteis[1]', DUPLICADA, 'Data duplicada no calendário.'),
+      );
+      await p.propagar();
+      await p.propagar();
+      expect(p.dia(1, 'data').getAttribute('aria-invalid')).toBe('true');
+      expect(p.fixture.nativeElement.textContent).toContain('Data duplicada no calendário.');
+      expect(document.activeElement).toBe(p.dia(1, 'data'));
+    });
+
+    it.each(['abrangencia', 'codigoMunicipio', 'uf'] as const)(
+      'retira a duplicidade da data ao mudar %s na mesma linha',
+      async (campo) => {
+        await diaNacional();
+        (await p.enviar()).flush(
+          ...recusaDeCampo('diasNaoUteis[0]', DUPLICADA, 'Data duplicada no calendário.'),
+        );
+        await p.propagar();
+        const dia = p.edicao.form.controls.diasNaoUteis.at(0);
+        expect(dia.controls.data.hasError('backend')).toBe(true);
+
+        if (campo === 'abrangencia') dia.controls.abrangencia.setValue(null);
+        if (campo === 'codigoMunicipio') dia.controls.codigoMunicipio.setValue('1504208');
+        if (campo === 'uf') dia.controls.uf.setValue('SP');
+
+        expect(dia.controls.data.hasError('backend')).toBe(false);
+      },
+    );
+
     it('uma recusa sem campo na tela vai ao alerta', async () => {
       await diaNacional();
       const post = await p.enviar();
@@ -132,6 +184,34 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
       await p.propagar();
 
       expect(p.elemento('ui-alert').textContent).toContain('UF não se aplica.');
+    });
+
+    it('compõe as causas de município e UF indevidos na criação, sem o título', async () => {
+      await diaNacional();
+      (await p.enviar()).flush(
+        ...problema(422, {
+          code: `${CODIGOS}.snapshot_municipal_apenas_para_municipal`,
+          title: 'Referência indevida',
+          errors: [
+            {
+              field: 'diasNaoUteis[0]',
+              code: `${CODIGOS}.snapshot_municipal_apenas_para_municipal`,
+              message: 'Município só se aplica à abrangência municipal.',
+            },
+            {
+              field: 'diasNaoUteis[0].uf',
+              code: UF_EM_EXCESSO,
+              message: 'UF só se aplica à abrangência estadual.',
+            },
+          ],
+        }),
+      );
+      await p.propagar();
+
+      const alerta = p.elemento('ui-alert').textContent ?? '';
+      expect(alerta).toContain('Município só se aplica à abrangência municipal.');
+      expect(alerta).toContain('UF só se aplica à abrangência estadual.');
+      expect(alerta).not.toContain('Referência indevida');
     });
 
     it('o alerta da recusa sai quando a pessoa edita o formulário', async () => {
@@ -225,12 +305,10 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
       await p.propagar();
       await p.propagar();
       expect(p.dia(0, 'descricao').getAttribute('aria-invalid')).toBe('true');
-
       (await reenviar()).flush(
         ...problema(503, { code: 'uniplus.internal.unexpected', title: 'Indisponível' }),
       );
       await p.propagar();
-
       expect(p.dia(0, 'descricao').getAttribute('aria-invalid')).not.toBe('true');
       expect(p.fixture.nativeElement.textContent).not.toContain('Descrição recusada.');
     });
@@ -238,35 +316,15 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
 
   describe('recusa da referência de cidade', () => {
     it('cai no campo Município da linha que o servidor aponta, não na outra municipal', async () => {
-      const linhas: number[] = [];
-      for (const data of ['2026-04-05', '2026-06-12']) {
-        const indice = await p.adicionarDia();
-        await p.preencherDia(indice, 'MUNICIPAL', data);
-        await p.municipioDoDia(indice);
-        linhas.push(indice);
-      }
-      const post = await p.enviar();
-
-      post.flush(
-        ...problema(422, {
-          code: CIDADE_INCOERENTE,
-          title: 'UF incoerente',
-          errors: [
-            {
-              field: 'diasNaoUteis[1].municipioIbge',
-              code: CIDADE_INCOERENTE,
-              message: "O prefixo do código IBGE ('15') corresponde à UF 'PA'.",
-            },
-          ],
-        }),
-      );
+      await diasMunicipais();
+      (await p.enviar()).flush(...recusaDaCidade);
       await p.propagar();
       await p.propagar();
 
-      expect(p.dia(linhas[0], 'codigo-municipio').getAttribute('aria-invalid')).toBeNull();
-      expect(p.dia(linhas[1], 'codigo-municipio').getAttribute('aria-invalid')).toBe('true');
+      expect(p.dia(0, 'codigo-municipio').getAttribute('aria-invalid')).toBeNull();
+      expect(p.dia(1, 'codigo-municipio').getAttribute('aria-invalid')).toBe('true');
       expect(p.fixture.nativeElement.textContent).toContain("O prefixo do código IBGE ('15')");
-      expect(document.activeElement).toBe(p.dia(linhas[1], 'codigo-municipio'));
+      expect(document.activeElement).toBe(p.dia(1, 'codigo-municipio'));
     });
   });
 
@@ -276,13 +334,7 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
       await diaNacional('2026-09-08');
       const post = await p.enviar();
 
-      post.flush(
-        ...problema(422, {
-          code: DUPLICADA,
-          title: 'Data duplicada',
-          detail: 'Data duplicada no dataset: 2026-09-08.',
-        }),
-      );
+      post.flush(...duplicadaSemCampo);
       await p.propagar();
 
       expect(p.elemento('ui-alert').textContent).toContain('Data duplicada');

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { recusaDaEtapaDeNotaDoEnem } from './recusas-do-servidor-da-etapa';
 
 describe('recusas do servidor à etapa de nota do ENEM', () => {
-  it('a recusa do servidor à etapa de nota do ENEM ganha texto próprio', () => {
+  it('recusas da etapa de nota do ENEM têm texto próprio ou usam mensagem sem tratamento próprio', () => {
     expect(
       recusaDaEtapaDeNotaDoEnem(
         'uniplus.selecao.processo_seletivo.etapa_nota_enem_nao_compoe_nota',
@@ -15,7 +15,9 @@ describe('recusas do servidor à etapa de nota do ENEM', () => {
       ),
     ).toContain('recurso da fase que a divulga');
     expect(
-      recusaDaEtapaDeNotaDoEnem('uniplus.selecao.processo_seletivo.etapa_nota_enem_com_lancamento'),
+      recusaDaEtapaDeNotaDoEnem(
+        'uniplus.selecao.processo_seletivo.etapa_nota_enem_sem_classificacao_enem',
+      ),
     ).toBeNull();
   });
 

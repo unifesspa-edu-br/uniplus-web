@@ -122,11 +122,11 @@ describe('LocaisOfertaPage — gravação', () => {
     recusarCampoDoFormulario(
       pagina,
       'codigoEmec',
-      'uniplus.configuracao.local.codigo_invalido',
-      'Código inválido.',
+      'uniplus.configuracao.local_oferta.codigo_emec_tamanho',
+      'Código fora do tamanho permitido.',
     );
     await pagina.propagar();
-    expect(campo.closest('label')?.textContent).toContain('Código inválido.');
+    expect(campo.closest('label')?.textContent).toContain('Código fora do tamanho permitido.');
     expect(foco).toHaveBeenCalled();
   });
 

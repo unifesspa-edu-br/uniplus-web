@@ -14,10 +14,32 @@ function banca(identificadorLocal: string): BancaDeclarada {
   };
 }
 
+const CODIGOS_POR_CAMPO: Record<string, string> = {
+  modo: 'uniplus.selecao.banca.modo_de_deliberacao_invalido',
+  quorum: 'uniplus.selecao.banca.quorum_fora_do_intervalo',
+  criterio: 'uniplus.selecao.banca.criterio_obrigatorio',
+  categoriasDocumentoIds:
+    'uniplus.selecao.banca_requerida.categoria_repetida_nos_candidatos_atendidos',
+  tipoBancaId: 'uniplus.selecao.fase_cronograma.tipo_banca_nao_encontrado',
+};
+
+function codigoDoCampo(campo: string): string {
+  const ultimo = campo.split('.').at(-1) ?? '';
+  if (ultimo === 'bancas') return 'uniplus.selecao.banca.etapa_sem_banca_da_segunda_instancia';
+  if (ultimo === 'bancasRequeridas')
+    return 'uniplus.selecao.banca.fase_sem_banca_da_segunda_instancia';
+  if (/^(banca-\d+|bancas(?:Requeridas)?\[\d+\])$/.test(ultimo)) {
+    return 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria';
+  }
+  const codigo = CODIGOS_POR_CAMPO[ultimo];
+  if (codigo === undefined) throw new Error(`Campo sem código: ${campo}`);
+  return codigo;
+}
+
 function recusa(campo: string, ordem: number, parcial: Partial<RecusaOrdenada> = {}) {
   return {
     campo,
-    codigo: `uniplus.selecao.banca.recusa_${ordem}`,
+    codigo: codigoDoCampo(campo),
     mensagem: `Mensagem ${ordem}.`,
     pagina: null,
     ordem,
@@ -56,14 +78,17 @@ describe('recusasDasBancas', () => {
     expect(secao).toEqual([]);
   });
 
-  it('trata a regra inteira e as categorias como controles da banca', () => {
+  it('trata o modo e as categorias como controles da banca', () => {
     const { daBanca, porControle } = recusasDasBancas(
-      [recusa('bancas.banca-1.regra', 0), recusa('bancas.banca-1.categoriasDocumentoIds', 1)],
-      'bancas',
+      [
+        recusa('bancasRequeridas.banca-1.modo', 0),
+        recusa('bancasRequeridas.banca-1.categoriasDocumentoIds', 1),
+      ],
+      'bancasRequeridas',
       NA_TELA,
     );
 
-    expect(porControle.get('banca-1')?.regra?.map((r) => r.ordem)).toEqual([0]);
+    expect(porControle.get('banca-1')?.modo?.map((r) => r.ordem)).toEqual([0]);
     expect(porControle.get('banca-1')?.categoriasDocumentoIds?.map((r) => r.ordem)).toEqual([1]);
     expect(daBanca.size).toBe(0);
   });
@@ -71,7 +96,10 @@ describe('recusasDasBancas', () => {
   it('guarda a recusa a conferir junto da ativa do mesmo controle, a ativa primeiro', () => {
     const { porControle } = recusasDasBancas(
       [
-        recusa('bancas.banca-1.quorum', 0, { aConferir: true, codigo: 'uniplus.antiga' }),
+        recusa('bancas.banca-1.quorum', 0, {
+          aConferir: true,
+          codigo: 'uniplus.selecao.banca.quorum_incoerente',
+        }),
         recusa('bancas.banca-1.quorum', 1),
       ],
       'bancas',
@@ -83,8 +111,8 @@ describe('recusasDasBancas', () => {
 
   it('põe na banca inteira a recusa a um controle que a tela não conhece', () => {
     const { daBanca, porControle } = recusasDasBancas(
-      [recusa('bancas.banca-1.outroControle', 0)],
-      'bancas',
+      [recusa('bancasRequeridas.banca-1.tipoBancaId', 0)],
+      'bancasRequeridas',
       NA_TELA,
     );
 

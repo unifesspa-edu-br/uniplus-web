@@ -224,7 +224,7 @@ describe('TiposDeFasePage — edição pelo drawer', () => {
           errors: [
             {
               field: 'OrganizadaEmChamadas',
-              code: 'uniplus.configuracao.tipo_fase.codigo_formato_invalido',
+              code: 'uniplus.validacao.obrigatorio',
               message: 'Informe se a fase é organizada em chamadas.',
             },
           ],
@@ -297,7 +297,7 @@ describe('TiposDeFasePage — edição pelo drawer', () => {
         errors: [
           {
             field: 'Nome',
-            code: 'uniplus.configuracao.tipo_fase.codigo_formato_invalido',
+            code: 'uniplus.configuracao.tipo_fase.nome_obrigatorio',
             message: 'Nome recusado.',
           },
         ],

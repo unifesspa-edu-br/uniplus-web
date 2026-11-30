@@ -39,7 +39,9 @@ describe('PrazoDoRecursoComponent: recusas', () => {
     const bloco = elemento(fixture, IDS.recusasDoValor);
 
     expect(bloco.textContent).toContain('O prazo precisa ser maior que zero.');
-    expect(bloco.textContent).toContain('uniplus.selecao.recurso.prazo_nao_positivo');
+    expect(bloco.textContent).toContain(
+      'uniplus.selecao.configuracao_do_recurso_da_etapa.prazo_nao_positivo',
+    );
     expect(bloco.querySelector('a')?.getAttribute('href')).toContain('prazo_nao_positivo');
     expect(bloco.getAttribute('tabindex')).toBe('-1');
   });

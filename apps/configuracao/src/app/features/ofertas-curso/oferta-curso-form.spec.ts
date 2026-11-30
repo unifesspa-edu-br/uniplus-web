@@ -199,7 +199,9 @@ describe('formulário de oferta de curso', () => {
     }
     expect(controleDoCodigoDoServidor(`${prefixo}e_mec_codigo_tamanho`)).toBeNull();
     expect(controleDoCodigoDoServidor(`${prefixo}outra`)).toBeNull();
-    expect(controleDoCodigoDoServidor('uniplus.configuracao.curso.turno_repetido')).toBeNull();
+    expect(
+      controleDoCodigoDoServidor('uniplus.configuracao.curso.codigo_formato_invalido'),
+    ).toBeNull();
     expect(controleDoCodigoDoServidor(undefined)).toBeNull();
   });
 });

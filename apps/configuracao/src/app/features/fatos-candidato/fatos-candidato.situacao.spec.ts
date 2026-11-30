@@ -118,7 +118,7 @@ describe('FatosCandidatoPage — desativar e reativar', () => {
         .expectOne((r) => r.method === 'DELETE')
         .flush(
           ...problema(422, {
-            code: 'uniplus.configuracao.fato_candidato.sistema',
+            code: 'uniplus.configuracao.fato_candidato.definicao_do_fato_de_sistema_travada',
             title: 'Fato de sistema não se desativa.',
           }),
         );

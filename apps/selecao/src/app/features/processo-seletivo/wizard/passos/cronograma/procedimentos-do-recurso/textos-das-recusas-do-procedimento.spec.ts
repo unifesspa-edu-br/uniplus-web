@@ -44,10 +44,13 @@ describe('textoDaRecusaDoProcedimento', () => {
   it.each([
     'uniplus.selecao.motivo_de_decisao.tipo_invalido',
     `${DA_FASE}outra_recusa`,
-    'uniplus.selecao.outra.procedimento_de_recurso_duplicado',
-  ])('deixa a recusa %s a quem a explica', (codigo) => {
-    expect(textoDaRecusaDoProcedimento(codigo)).toBeNull();
-  });
+    'uniplus.selecao.codigo_desconhecido.procedimento_de_recurso_duplicado',
+  ])(
+    'deixa a recusa sem tratamento próprio ou de código desconhecido %s a quem a explica',
+    (codigo) => {
+      expect(textoDaRecusaDoProcedimento(codigo)).toBeNull();
+    },
+  );
 });
 
 const EXPLICACOES = [

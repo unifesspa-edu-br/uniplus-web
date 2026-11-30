@@ -1,12 +1,17 @@
+import { DATA_DUPLICADA_NO_CALENDARIO_CODE } from './calendario-dias-uteis.util';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, distinctUntilChanged, merge, skip, startWith } from 'rxjs';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CalendarioDiasUteisApi } from '@uniplus/shared-data/configuracao';
-import { controlNameFromBackendField, descartarRecusasDoServidor } from '../../shared/formulario';
+import {
+  controlNameFromBackendField,
+  descartarRecusasDoServidor,
+  descartarRecusasDoServidorPorCodigo,
+} from '../../shared/formulario';
 import {
   CalendarioForm,
   comandoDeCriacaoDoCalendario,
@@ -28,6 +33,7 @@ import {
 export const SEM_DIA_NAO_UTIL = 'Ao menos um dia não útil é obrigatório';
 const ROTA_DA_LISTA = '/calendario-dias-uteis';
 const CAMPO_DA_VERSAO: ReadonlySet<string> = new Set(['versaoDoCalendario']);
+const DUPLICIDADE: ReadonlySet<string> = new Set([DATA_DUPLICADA_NO_CALENDARIO_CODE]);
 
 /**
  * A escrita da tela de novo calendário: o formulário com os dias, a criação e o estado dela.
@@ -65,7 +71,19 @@ export class EdicaoDoCalendario {
 
   adicionarDia(): void {
     if (this.aguardandoReenvio()) return;
-    this.form.controls.diasNaoUteis.push(criarGrupoDeDiaNaoUtil());
+    const dia = criarGrupoDeDiaNaoUtil();
+    this.observarChaveDoDia(dia);
+    this.form.controls.diasNaoUteis.push(dia);
+  }
+
+  private observarChaveDoDia(dia: GrupoDoDia): void {
+    const { abrangencia, codigoMunicipio, uf } = dia.controls;
+    const mudancas = [abrangencia, codigoMunicipio, uf].map((controle) =>
+      controle.valueChanges.pipe(startWith(controle.value), distinctUntilChanged(), skip(1)),
+    );
+    merge(...mudancas)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => descartarRecusasDoServidorPorCodigo(dia.controls.data, DUPLICIDADE));
   }
 
   removerDia(grupo: GrupoDoDia): void {
@@ -123,7 +141,9 @@ export class EdicaoDoCalendario {
 
   private aplicarFalha(problem: ProblemDetails): void {
     aplicarPoliticaDaFalha(problem, this.notifications);
-    const geral = marcarCausasDoCalendario(problem, (campo) => this.controleNoServidor(campo));
+    const geral = marcarCausasDoCalendario(problemaComDataDaDuplicidade(problem), (campo) =>
+      this.controleNoServidor(campo),
+    );
     const texto = geral ?? (semCausas(problem) ? this.problemI18n.resolve(problem).title : null);
     this.erro.set(comAvisoDoEnvioPendente(texto, this.envio));
   }
@@ -138,4 +158,14 @@ export class EdicaoDoCalendario {
     const grupo = this.form.controls.diasNaoUteis.controls.at(indice);
     return grupo === undefined ? null : controleDoDiaNoServidor(grupo, campo);
   }
+}
+
+function problemaComDataDaDuplicidade(problem: ProblemDetails): ProblemDetails {
+  const errors = problem.errors?.map((causa) => {
+    const linha = causa.field && /^diasNaoUteis\[\d+\]$/i.test(causa.field);
+    return causa.code === DATA_DUPLICADA_NO_CALENDARIO_CODE && linha
+      ? { ...causa, field: `${causa.field}.data` }
+      : causa;
+  });
+  return { ...problem, errors };
 }

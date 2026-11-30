@@ -105,9 +105,7 @@ describe('ehErroDeEndereco (casamento por segmento, não substring)', () => {
   it('reconhece campos/códigos do endereço e cidade', () => {
     expect(ehErroDeEndereco('Endereco.Cep')).toBe(true);
     expect(ehErroDeEndereco('CidadeCodigoIbge')).toBe(true);
-    expect(ehErroDeEndereco('uniplus.configuracao.endereco_referencia.cep_formato_invalido')).toBe(
-      true,
-    );
+    expect(ehErroDeEndereco('uniplus.endereco_referencia.cep_formato_invalido')).toBe(true);
   });
 
   it('não classifica errado chaves que apenas contêm o trecho', () => {

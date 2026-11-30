@@ -119,9 +119,9 @@ describe('CronogramaPassoComponent: convenção de contagem', () => {
     controller.expectOne(ROTA_ALGORITMO).flush(
       {
         type: 'about:blank',
-        title: 'Convenção de contagem recusada',
+        title: 'Algoritmo de contagem não encontrado no catálogo de regras',
         status: 422,
-        code: 'uniplus.selecao.algoritmo_contagem_prazo.invalido',
+        code: 'uniplus.selecao.processo_seletivo.algoritmo_contagem_prazo_nao_encontrado',
         traceId: '00000000000000000000000000000006',
       },
       { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },
@@ -278,9 +278,9 @@ describe('CronogramaPassoComponent: convenção de contagem', () => {
     controller.expectOne(ROTA_ALGORITMO).flush(
       {
         type: 'about:blank',
-        title: 'Convenção de contagem recusada',
+        title: 'Algoritmo de contagem não encontrado no catálogo de regras',
         status: 422,
-        code: 'uniplus.selecao.algoritmo_contagem_prazo.invalido',
+        code: 'uniplus.selecao.processo_seletivo.algoritmo_contagem_prazo_nao_encontrado',
         traceId: '00000000000000000000000000000005',
       },
       { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },
@@ -290,10 +290,12 @@ describe('CronogramaPassoComponent: convenção de contagem', () => {
     const resultado = await gravacao;
     expect(resultado.valid).toBe(false);
     expect(resultado.messages?.[0]).toContain('etapas e o cronograma de fases foram gravados');
-    expect(resultado.messages?.[0]).toContain('Convenção de contagem recusada');
+    expect(resultado.messages?.[0]).toContain(
+      'Algoritmo de contagem não encontrado no catálogo de regras',
+    );
     expect(resultado.referenciaAoSuporte).toEqual({
       origem: 'servidor',
-      codigoDoErro: 'uniplus.selecao.algoritmo_contagem_prazo.invalido',
+      codigoDoErro: 'uniplus.selecao.processo_seletivo.algoritmo_contagem_prazo_nao_encontrado',
       identificadorDoPedido: '00000000000000000000000000000005',
     });
   });

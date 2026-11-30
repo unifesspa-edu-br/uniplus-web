@@ -81,7 +81,7 @@ describe('apiResultInterceptor', () => {
 
       expect(isApiFailure(recebido as ApiResult<Edital>)).toBe(true);
       const fail = recebido as ApiFailure;
-      expect(fail.problem.code).toBe('uniplus.selecao.edital.nao_encontrado');
+      expect(fail.problem.code).toBe('uniplus.selecao.processo_seletivo.nao_encontrado');
       expect(fail.problem.traceId).toBe('4bf92f3577b34da6a3ce929d0e0e4736');
       expect(fail.problem.status).toBe(404);
     });
@@ -153,7 +153,7 @@ describe('apiResultInterceptor', () => {
 
       const fail = falhaDe(ambiente, chamadaGet('/api/selecao/editais/x'), simulada);
 
-      expect(fail.problem.code).toBe('uniplus.selecao.edital.nao_encontrado');
+      expect(fail.problem.code).toBe('uniplus.selecao.processo_seletivo.nao_encontrado');
     });
   });
 

@@ -18,16 +18,6 @@ import {
 
 const REMOCAO = `${ESCRITA}/${CALENDARIO_ANTERIOR.id}`;
 const VIGENCIA = `${REMOCAO}/vigente`;
-const CODIGO_DA_RECUSA = 'uniplus.configuracao.calendario_dias_uteis.vigencia_recusada';
-const RECUSA_COM_DUAS_CAUSAS = {
-  code: CODIGO_DA_RECUSA,
-  title: 'Recusado pelo servidor',
-  traceId: 'a1b2',
-  errors: [
-    { code: CODIGO_DA_RECUSA, message: 'Calendário sem dias.' },
-    { code: CODIGO_DA_RECUSA, message: 'Versão em revisão.' },
-  ],
-};
 
 describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
   let p: PaginaDaLista;
@@ -229,14 +219,27 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
   });
 
   describe('recusa da vigência e chave de idempotência', () => {
-    it('a recusa com duas causas mostra as duas no diálogo, sem o título', async () => {
+    it('a operação devolve uma causa de concorrência, exibida no diálogo sem o título', async () => {
       const post = await p.confirmarVigencia();
 
-      post.flush(...problema(422, RECUSA_COM_DUAS_CAUSAS));
+      post.flush(
+        ...problema(409, {
+          code: CONFLITO_DE_CONCORRENCIA,
+          title: 'Outra alteração concorrente modificou o mesmo calendário ou o calendário vigente',
+          detail:
+            'Outra alteração concorrente já marcou um calendário como vigente. Tente novamente.',
+          retryable: true,
+        }),
+      );
       await p.propagar();
 
-      expect(textoDoDialogo('vigencia')).toContain('Calendário sem dias. Versão em revisão.');
-      expect(textoDoDialogo('vigencia')).not.toContain('Recusado pelo servidor');
+      expect(textoDoDialogo('vigencia')).toContain(
+        'Outra alteração concorrente já marcou um calendário como vigente. Tente novamente.',
+      );
+      expect(textoDoDialogo('vigencia')).not.toContain(
+        'Outra alteração concorrente modificou o mesmo calendário ou o calendário vigente',
+      );
+      await p.recarregarCom([CALENDARIO_VIGENTE, CALENDARIO_ANTERIOR]);
     });
 
     it('o 409 de execução em curso mantém a chave e mostra a mensagem no diálogo', async () => {

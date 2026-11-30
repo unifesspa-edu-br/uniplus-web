@@ -24,7 +24,6 @@ const casos = [
   ['quantidade_minima_diferente_das_ocorrencias', 'Ajuste a quantidade ou a lista'],
   ['criterio_de_distincao_invalido', 'Escolha um critério válido'],
   ['quantidade_minima_excede_calendario', 'Reduza a quantidade'],
-  ['remove_vantagem_sem_vantagem_configurada', 'Configure o Fator de Atenuação'],
   ['consequencia_incoerente_com_acao_da_vaga', 'Alinhe a consequência'],
   ['documento_proibido_em_grupo', 'item separado'],
   ['itens_proibidos_em_regra_de_documento', 'Retire os itens'],
@@ -33,6 +32,20 @@ const casos = [
   ['grupo_com_formularios_diferentes', 'mesmo formulário'],
 ] as const;
 
+const RECUSAS_ORDENADAS = [
+  { field: 'regrasDeComprovacao[0]', code: 'desconhecido', message: '' },
+  {
+    field: 'regrasDeComprovacao[1]',
+    code: 'uniplus.selecao.regra_de_comprovacao.grupo_sem_itens',
+    message: '',
+  },
+  {
+    field: 'regrasDeComprovacao[2]',
+    code: 'uniplus.selecao.regra_de_comprovacao.documento_obrigatorio',
+    message: '',
+  },
+];
+
 describe('orientação das recusas da comprovação', () => {
   it.each(casos)('orienta a recusa %s', (sufixo, orientacao) => {
     const code = `uniplus.selecao.regra_de_comprovacao.${sufixo}`;
@@ -40,26 +53,14 @@ describe('orientação das recusas da comprovação', () => {
   });
 
   it('usa a primeira recusa reconhecida na ordem recebida', () => {
-    const errors = [
-      { field: 'regrasDeComprovacao[0]', code: 'desconhecido', message: '' },
-      {
-        field: 'regrasDeComprovacao[1]',
-        code: 'uniplus.selecao.regra_de_comprovacao.grupo_sem_itens',
-        message: '',
-      },
-      {
-        field: 'regrasDeComprovacao[2]',
-        code: 'uniplus.selecao.regra_de_comprovacao.documento_obrigatorio',
-        message: '',
-      },
-    ];
-    expect(recusaDaExigenciaDoServidor({ code: 'uniplus.validacao', errors })).toContain(
-      'Acrescente ao menos um item',
-    );
+    expect(
+      recusaDaExigenciaDoServidor({ code: 'uniplus.validacao', errors: RECUSAS_ORDENADAS }),
+    ).toContain('Acrescente ao menos um item');
   });
 });
 
 const outrasRecusas = [
+  ['consequencias_do_descumprimento.acrescimo_nao_oferecido', 'Configure o Fator de Atenuação'],
   ['base_legal_da_comprovacao.referencia_obrigatoria', 'referência da norma'],
   ['base_legal_da_comprovacao.abrangencia_obrigatoria', 'abrangência da base legal'],
   ['base_legal_da_comprovacao.situacao_obrigatoria', 'situação da base legal'],

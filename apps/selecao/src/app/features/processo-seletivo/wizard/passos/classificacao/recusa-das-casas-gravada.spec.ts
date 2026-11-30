@@ -11,7 +11,7 @@ import {
 import { recusarGravacao } from './recusa-da-gravacao.testing';
 
 const CODIGO_DAS_CASAS =
-  'uniplus.selecao.configuracao_classificacao.casas_arredondamento_invalidas';
+  'uniplus.selecao.configuracao_classificacao.casas_arredondamento_obrigatorio';
 const TEXTO_GENERICO = 'O servidor recusou as casas de arredondamento. Confira o valor informado.';
 
 const naFormula = (campo: string, recusa: string) =>

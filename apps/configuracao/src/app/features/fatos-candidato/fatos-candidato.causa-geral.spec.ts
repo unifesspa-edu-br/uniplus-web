@@ -17,8 +17,8 @@ import {
 } from './fatos-candidato.testing';
 
 const CAUSA_GERAL = {
-  code: 'uniplus.configuracao.fato_candidato.bloqueado',
-  message: 'O catálogo está bloqueado.',
+  code: 'uniplus.configuracao.fato_candidato.ciclo_entre_derivados',
+  message: 'As regras fecham ciclo entre derivados.',
 };
 const CODIGO_JA_EXISTE = 'uniplus.configuracao.fato_candidato.codigo_ja_existe';
 /** O código repetido que traz também uma causa geral: as causas decidem, e o código não marca. */
@@ -44,7 +44,7 @@ const PREENCHIMENTO_DO_DERIVADO: Record<string, string> = {
 
 const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
 
-describe('FatosCandidatoPage — causa geral na recusa da criação', () => {
+describe('FatosCandidatoPage — causa geral sem tratamento próprio na recusa da criação', () => {
   beforeAll(compilarPaginaUmaVez);
   let p: Pagina;
   afterEach(() => {
@@ -75,7 +75,7 @@ describe('FatosCandidatoPage — causa geral na recusa da criação', () => {
     await p.propagar();
 
     expect(p.elemento(campo('codigo')).getAttribute('aria-invalid')).toBeNull();
-    expect(p.edicao.erro()).toBe('O catálogo está bloqueado.');
+    expect(p.edicao.erro()).toBe('As regras fecham ciclo entre derivados.');
     expect(p.erros).not.toHaveBeenCalled();
   });
 
@@ -91,7 +91,7 @@ describe('FatosCandidatoPage — causa geral na recusa da criação', () => {
     );
     await p.propagar();
 
-    expect(p.texto()).toContain('O catálogo está bloqueado.');
+    expect(p.texto()).toContain('As regras fecham ciclo entre derivados.');
     expect(p.raiz().querySelector('.field.is-error')).toBeNull();
   });
 
@@ -101,7 +101,7 @@ describe('FatosCandidatoPage — causa geral na recusa da criação', () => {
     pedido.flush(...problema(500, { code: 'uniplus.internal.unexpected', errors: [CAUSA_GERAL] }));
     await p.propagar();
 
-    expect(p.texto()).not.toContain('O catálogo está bloqueado.');
+    expect(p.texto()).not.toContain('As regras fecham ciclo entre derivados.');
     expect(p.edicao.erro()).toBe('Falha');
     expect(p.erros).toHaveBeenCalledTimes(1);
   });

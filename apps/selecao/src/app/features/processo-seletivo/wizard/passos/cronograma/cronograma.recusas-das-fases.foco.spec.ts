@@ -13,11 +13,11 @@ const PREFIXO = 'fases[0].regraRecurso';
 const PARAMETROS = prefixoDoRecursoDaFase(ID_AVALIACAO);
 const recusaDoRecurso = (campo: string): ErroDaFase => ({
   field: `${PREFIXO}${campo}`,
-  code: 'uniplus.selecao.regra_recurso_fase.recusa_de_teste',
+  code: 'uniplus.selecao.configuracao_do_recurso_da_fase.prazo_nao_positivo',
   message: `Recusa de ${campo || 'regra'}.`,
 });
 
-describe('CronogramaPassoComponent: foco na primeira recusa da regra de recurso', () => {
+describe('CronogramaPassoComponent: foco na primeira recusa sem tratamento próprio da regra de recurso', () => {
   let detectar: ContextoDoCronograma['detectar'];
   let comFases: ContextoDoCronograma['comFases'];
   let comUmaEtapa: ContextoDoCronograma['comUmaEtapa'];

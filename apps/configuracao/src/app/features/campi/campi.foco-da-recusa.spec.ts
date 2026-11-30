@@ -117,7 +117,11 @@ describe('CampiPage — escritas pela interface', () => {
       salvar.click();
       await pagina.propagar();
       pagina.recusar(
-        recusaDeValidacao('Sigla', 'uniplus.configuracao.campus.invalido', 'Sigla já cadastrada.'),
+        recusaDeValidacao(
+          'Sigla',
+          'uniplus.configuracao.campus.sigla_tamanho',
+          'Sigla fora do tamanho permitido.',
+        ),
       );
       await pagina.propagar();
       await pagina.propagar();

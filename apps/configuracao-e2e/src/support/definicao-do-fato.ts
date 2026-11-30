@@ -11,13 +11,13 @@ export const RECUSA_COM_CITACAO_E_CAMPO_SEM_CONTROLE = {
   errors: [
     {
       field: 'citacoes.regrasPadrao.REGRA_DE_EXEMPLO',
-      code: 'uniplus.configuracao.fato_candidato.citado',
+      code: 'uniplus.configuracao.fato_candidato.alteracao_quebra_regra_padrao_de_outro_fato',
       message: 'A regra padrão de outro fato usa este fato.',
     },
     {
-      field: 'campoSemControleNaTela',
-      code: 'uniplus.configuracao.fato_candidato.campo_recusado',
-      message: 'Valor não admitido.',
+      field: 'fonteValores',
+      code: 'uniplus.configuracao.fato_candidato.fonte_valores_fora_de_categorico',
+      message: 'Só fato categórico declara a fonte dos seus valores.',
     },
   ],
 };

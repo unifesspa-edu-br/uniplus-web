@@ -61,18 +61,18 @@ describe('recusaAoGravarODesempate', () => {
     ).toBe('Uma das áreas já é citada por outro critério de desempate.');
   });
 
-  it('leva ao critério a recusa do dado que o processo não coleta, pela mensagem da API', () => {
+  it('leva ao critério a recusa sem tratamento próprio de predicado incompleto, pela mensagem da API', () => {
     expect(
       recusaAoGravarODesempate(
         {
           field: 'classificacao.criterios[1].parametros.fato',
-          code: 'uniplus.selecao.criterio_desempate.dado_nao_coletado',
-          message: 'O processo não coleta o dado do critério.',
+          code: 'uniplus.selecao.criterio_desempate.predicado_fato_incompleto',
+          message: 'Fato, operador e valor são obrigatórios para o critério.',
         },
         criterios,
         rotulo,
       ),
-    ).toBe('Critério de desempate 2: O processo não coleta o dado do critério.');
+    ).toBe('Critério de desempate 2: Fato, operador e valor são obrigatórios para o critério.');
   });
 
   it('soma a recusa do dado e a da área, cada uma no critério dela', () => {

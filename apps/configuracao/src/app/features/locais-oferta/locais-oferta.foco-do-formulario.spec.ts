@@ -36,14 +36,14 @@ describe('Foco e mensagens do formulário de locais de oferta', () => {
     recusarCampoDoFormulario(
       pagina,
       'CodigoEmec',
-      'uniplus.configuracao.local.codigo_invalido',
-      'Código inválido.',
+      'uniplus.configuracao.local_oferta.codigo_emec_tamanho',
+      'Código fora do tamanho permitido.',
     );
     await propagar();
     await propagar();
     const campo = elemento<HTMLInputElement>('input[formcontrolname="codigoEmec"]');
     expect(campo.getAttribute('aria-invalid')).toBe('true');
-    expect(campo.closest('label')?.textContent).toContain('Código inválido.');
+    expect(campo.closest('label')?.textContent).toContain('Código fora do tamanho permitido.');
     expect(document.activeElement).toBe(campo);
     expect(indisponivel(pagina, 'select[formcontrolname="campusResponsavelId"]')).toBe(true);
     expect(indisponivel(pagina, 'input[formcontrolname="codigoEmec"]')).toBe(false);
@@ -58,15 +58,15 @@ describe('Foco e mensagens do formulário de locais de oferta', () => {
     recusarCampoDoFormulario(
       pagina,
       'CampusResponsavelId',
-      'uniplus.configuracao.local.campus_invalido',
-      'Campus inválido.',
+      'uniplus.configuracao.local_oferta.campus_responsavel_nao_encontrado',
+      'Campus não encontrado.',
     );
     await propagar();
     await propagar();
     const campo = elemento<HTMLSelectElement>('select[formcontrolname="campusResponsavelId"]');
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     const mensagem = elemento<HTMLElement>('#' + campo.getAttribute('aria-describedby'));
-    expect(mensagem.textContent).toContain('Campus inválido.');
+    expect(mensagem.textContent).toContain('Campus não encontrado.');
     expect(document.activeElement).toBe(campo);
   });
 

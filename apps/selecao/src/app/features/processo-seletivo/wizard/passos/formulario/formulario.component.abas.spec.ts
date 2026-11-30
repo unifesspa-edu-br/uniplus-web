@@ -118,7 +118,7 @@ describe('FormularioPassoComponent: um formulário por código', () => {
             type: 'about:blank',
             title: 'A remoção foi recusada.',
             status: 422,
-            code: 'uniplus.selecao.formulario.remocao_so_em_rascunho',
+            code: 'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
             traceId: '00000000000000000000000000000004',
           },
           { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },

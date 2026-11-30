@@ -10,8 +10,8 @@ import { NumeracaoDasRespostasRecusadas } from './numeracao-das-respostas-recusa
 import { RecusasDaPublicacao, recusasDaResposta, SEM_CAMPO } from './recusas-da-publicacao.service';
 
 const PAGINAS = 'https://erros.exemplo.unifesspa.edu.br/erros/';
-const CODIGO_A = 'uniplus.selecao.processo_seletivo.codigo_a';
-const CODIGO_B = 'uniplus.selecao.processo_seletivo.codigo_b';
+const CODIGO_A = 'uniplus.selecao.processo_seletivo.fase_sem_unidade_responsavel';
+const CODIGO_B = 'uniplus.selecao.processo_seletivo.fase_que_coleta_inscricao_sem_janela';
 const TITULO = 'A configuração não pode ser publicada.';
 
 function problema(...erros: ProblemValidationError[]): ProblemDetails {
@@ -37,7 +37,7 @@ function resumoDasRecusas(recusas: ReturnType<typeof recusasDaResposta>) {
   ]);
 }
 
-describe('recusasDaResposta', () => {
+describe('recusasDaResposta com recusas sem tratamento próprio', () => {
   it('leva todas as causas, na ordem da API, com a página de cada código', () => {
     const recusas = recusasDaResposta(
       problema(

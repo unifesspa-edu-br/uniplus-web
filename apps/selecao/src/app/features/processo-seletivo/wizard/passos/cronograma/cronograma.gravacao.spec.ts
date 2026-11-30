@@ -95,7 +95,7 @@ describe('CronogramaPassoComponent: gravação', () => {
     await expect(gravacao).resolves.toEqual({ valid: true });
   });
 
-  it('não registra a fase como gravada quando o servidor recusa o cronograma', async () => {
+  it('não registra a fase como gravada diante de recusa sem tratamento próprio', async () => {
     store.processoSeletivoId.set(PROCESSO_ID);
     comFases(ID_AVALIACAO);
     comUmaEtapa();
@@ -107,7 +107,7 @@ describe('CronogramaPassoComponent: gravação', () => {
         type: 'about:blank',
         title: 'Cronograma recusado',
         status: 422,
-        code: 'uniplus.selecao.fase_cronograma.recusada',
+        code: 'uniplus.selecao.fase_cronograma.janela_invertida',
         traceId: '00000000000000000000000000000007',
       },
       { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },
@@ -206,7 +206,7 @@ describe('CronogramaPassoComponent: gravação', () => {
    * evita deixar no servidor etapas apontando para uma fase que a recusa impediu de existir —
    * e é por isso que o rascunho segue sem os identificadores que só a gravação atribui.
    */
-  it('não envia as etapas quando o cronograma é recusado', async () => {
+  it('não envia as etapas diante de recusa sem tratamento próprio', async () => {
     store.processoSeletivoId.set(PROCESSO_ID);
     comFases(ID_AVALIACAO);
     comUmaEtapa();
@@ -218,7 +218,7 @@ describe('CronogramaPassoComponent: gravação', () => {
         type: 'about:blank',
         title: 'Cronograma recusado',
         status: 422,
-        code: 'uniplus.selecao.fase_cronograma.invalida',
+        code: 'uniplus.selecao.fase_cronograma.janela_invertida',
         traceId: '00000000000000000000000000000004',
       },
       { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },

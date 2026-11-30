@@ -170,15 +170,15 @@ describe('ModeloDaExigenciaComponent', () => {
     expect(componente.envio()).not.toBeNull();
   });
 
-  it('trata o reenvio de um arquivo de mesmo nome como outro item da lista', async () => {
+  it('trata o reenvio após recusa sem tratamento próprio do nome como outro item da lista', async () => {
     const falhar = async () => {
       escolher(docx());
       await tick();
       const { body, opts } = problema(
         422,
-        'uniplus.selecao.modelo_de_documento.invalido',
-        'Inválido',
-        'Inválido.',
+        'uniplus.selecao.modelo_de_documento.nome_arquivo_invalido',
+        'Nome do arquivo inválido',
+        'Nome do arquivo do modelo inválido.',
       );
       controller.expectOne(ROTA_MODELOS).flush(body, opts);
       await tick();

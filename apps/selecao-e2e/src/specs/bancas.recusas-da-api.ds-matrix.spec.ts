@@ -83,7 +83,7 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     servidor.recusaDaGravacao.etapas = [
       {
         field: 'etapas[0].bancas[1].regraDeDeliberacao.quorum',
-        code: 'uniplus.selecao.banca.quorum_invalido',
+        code: 'uniplus.selecao.banca.quorum_fora_do_intervalo',
         message: mensagem,
       },
     ];
@@ -124,7 +124,7 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     servidor.recusaDaGravacao.fases = [
       {
         field: 'fases[0].bancasRequeridas[1].categoriasDocumentoIds',
-        code: 'uniplus.selecao.banca.candidatos_atendidos_definicao_parcial',
+        code: 'uniplus.selecao.banca_requerida.candidatos_atendidos_obrigatorios',
         message: mensagem,
       },
     ];
@@ -152,12 +152,13 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
   test('a recusa da gravação a uma banca que saiu da tela vai ao bloco da seção, com a nota', async ({
     page,
   }, testInfo) => {
-    const mensagem = 'A banca não pode ser alterada porque já tem inscrições atribuídas.';
+    const mensagem =
+      'A categoria de documento dos candidatos atendidos não existe ou está desativada.';
     const servidor = novoServidorDasBancas({ bancasDaFase: analisesDaFase() });
     servidor.recusaDaGravacao.fases = [
       {
-        field: 'fases[0].bancasRequeridas[7]',
-        code: 'uniplus.selecao.banca.com_atribuicao',
+        field: 'fases[0].bancasRequeridas[7].categoriasDocumentoIds',
+        code: 'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada',
         message: mensagem,
       },
     ];
@@ -176,7 +177,7 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
   test('a recusa da publicação a uma banca da fase leva à banca, que recebe o foco', async ({
     page,
   }, testInfo) => {
-    const codigo = 'uniplus.selecao.banca.tipo_exige_duas_ou_mais_bancas';
+    const codigo = 'uniplus.selecao.banca.tipo_exige_mais_de_uma_banca';
     const mensagem = 'O tipo Banca de heteroidentificação exige duas ou mais bancas.';
     const unica = bancaDaFaseDoServidor(HETEROIDENTIFICACAO, { id: idDaBancaGravada(1) });
     const servidor = novoServidorDasBancas({ bancasDaFase: [unica] });
@@ -205,7 +206,7 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
   test('a recusa da publicação a uma banca que saiu da tela vai ao bloco da seção, com a nota', async ({
     page,
   }, testInfo) => {
-    const codigo = 'uniplus.selecao.banca.tipo_exige_duas_ou_mais_bancas';
+    const codigo = 'uniplus.selecao.banca.tipo_exige_mais_de_uma_banca';
     const mensagem = 'O tipo Banca de heteroidentificação exige duas ou mais bancas.';
     const unica = bancaDaFaseDoServidor(HETEROIDENTIFICACAO, { id: idDaBancaGravada(1) });
     const servidor = novoServidorDasBancas({ bancasDaFase: [unica] });
@@ -233,7 +234,7 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
   test('a recusa da publicação à seção de bancas da etapa leva o foco ao bloco dela', async ({
     page,
   }, testInfo) => {
-    const codigo = 'uniplus.selecao.banca.recurso_sem_banca_que_o_julgue';
+    const codigo = 'uniplus.selecao.cronograma.recurso_sem_banca';
     const mensagem = 'O recurso contra o gabarito precisa de uma banca de análise de recursos.';
     const servidor = novoServidorDasBancas({ bancasDaEtapa: [entrevistasDaEtapa()[0]] });
     servidor.recusaDaPublicacao = () => [

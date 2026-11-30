@@ -25,7 +25,7 @@ import {
 const PAGINAS = 'https://erros.exemplo.unifesspa.edu.br/erros/';
 const SEM_FIM = 'uniplus.selecao.processo_seletivo.fase_sem_definitivo_sem_data_final';
 const PRELIMINAR = 'uniplus.selecao.processo_seletivo.fase_com_preliminar_sem_definitivo';
-const GERAL = 'uniplus.selecao.processo_seletivo.cronograma_incompleto';
+const GERAL = 'uniplus.selecao.processo_seletivo.cronograma_fases_vazio';
 
 interface Erro {
   readonly field?: string;
@@ -45,7 +45,10 @@ const PRODUTOS_DA_FASE: Erro = {
   message: 'A fase Resultado publica o preliminar sem o definitivo.',
 };
 
-const CAUSA_GERAL: Erro = { code: GERAL, message: 'O cronograma está incompleto.' };
+const CAUSA_GERAL: Erro = {
+  code: GERAL,
+  message: 'O processo deve ter ao menos uma fase no cronograma.',
+};
 
 describe('RevisaoPassoComponent: recusas da publicação', () => {
   let cenario: CenarioDaRevisao;
@@ -172,7 +175,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     const itens = textosDosItens();
     expect(itens).toHaveLength(3);
     expect(itens[0]).toContain(PRODUTOS_DA_FASE.message);
-    expect(itens[1]).toContain('O cronograma está incompleto.');
+    expect(itens[1]).toContain('O processo deve ter ao menos uma fase no cronograma.');
     expect(itens[1]).not.toContain('Sem campo nesta tela.');
     expect(itens[2]).toContain(FIM_DA_FASE.message);
   });

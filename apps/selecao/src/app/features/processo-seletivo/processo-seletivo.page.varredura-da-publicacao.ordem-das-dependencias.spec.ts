@@ -25,10 +25,11 @@ const RECUSA_PELO_CRITERIO_ANTIGO = {
   ok: false as const,
   inconclusiva: false,
   problem: {
-    type: 'https://uniplus.unifesspa.edu.br/errors/uniplus.selecao.classificacao.criterio_gravado_sem_area',
-    title: 'A classificação deixa sem nota de área um critério de desempate já gravado.',
+    type: 'https://uniplus.unifesspa.edu.br/errors/uniplus.selecao.processo_seletivo.desempate_area_enem_sem_quadro',
+    title:
+      'Desempate por área do ENEM exige classificação baseada em ENEM com quadro de pesos por área.',
     status: 422,
-    code: 'uniplus.selecao.classificacao.criterio_gravado_sem_area',
+    code: 'uniplus.selecao.processo_seletivo.desempate_area_enem_sem_quadro',
     traceId: '',
   },
 };
