@@ -229,7 +229,7 @@ describe('PesoPorAreaComponent — quadro de pesos', () => {
       m.fixture.detectChanges();
       releitura.reler.mockImplementation(async () => {
         m.store.classificacao.gravada.set(gravada);
-        return true;
+        return 'lida';
       });
 
       const reler = botao(m, 'Reler o processo');
@@ -255,7 +255,7 @@ describe('PesoPorAreaComponent — quadro de pesos', () => {
       m.fixture.detectChanges();
       releitura.reler.mockImplementation(async () => {
         m.store.classificacao.gravada.set(gravada);
-        return false;
+        return 'superada';
       });
 
       const reler = botao(m, 'Reler o processo');

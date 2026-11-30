@@ -66,7 +66,7 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
           ordem.push('releitura');
           if (trocaDeProcesso) store.geracao.update((valor) => valor + 1);
           else if (!releituraFalha) store.registrarGravadoLido(DETALHE_COM_QUADRO);
-          return true;
+          return releituraFalha ? 'falhou' : 'lida';
         },
       );
       const passos = (page as unknown as { passos: () => readonly unknown[] }).passos();

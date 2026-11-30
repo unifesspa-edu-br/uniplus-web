@@ -20,7 +20,7 @@ function gravarComQuadroPorConfirmar(m: Awaited<ReturnType<typeof montarSecao>>)
 }
 
 async function relerSemConfirmar(m: Awaited<ReturnType<typeof montarSecao>>): Promise<void> {
-  releitura.reler.mockImplementation(async () => true);
+  releitura.reler.mockImplementation(async () => 'falhou');
   botao(m, 'Reler o processo')?.click();
   await m.fixture.whenStable();
   m.fixture.detectChanges();
@@ -45,7 +45,7 @@ describe('PesoPorAreaComponent — aviso do quadro ainda não relido', () => {
     responderPesos(m);
     m.store.classificacao.registrarGravadaComQuadro(RESOLUCAO, quadroCongelado(QUADRO_CONGELADO));
     m.fixture.detectChanges();
-    releitura.reler.mockImplementation(async () => true);
+    releitura.reler.mockImplementation(async () => 'falhou');
 
     botao(m, 'Reler o processo')?.click();
     await m.fixture.whenStable();

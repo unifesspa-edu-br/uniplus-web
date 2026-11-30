@@ -15,6 +15,7 @@ import {
   prepararClassificacaoLocal,
 } from '../eliminacao/eliminacao.testing';
 import { recusasDoCorte } from '../eliminacao/recusas-da-eliminacao';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { GravacaoDaClassificacao } from './gravacao-da-classificacao.service';
 import {
   aceitarGravacao,
@@ -37,6 +38,16 @@ interface Erro {
 
 describe('recusas do catálogo guardadas pela gravação da classificação', () => {
   montarEliminacao();
+
+  it('limpa a recusa das edições quando a repetição é confirmada', () => {
+    TestBed.inject(GravacaoDaClassificacao);
+    store.classificacao.recusaDasEdicoesDoEnem.set('Falha anterior.');
+    TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
+      recurso: 'opcoesDeclaradas',
+      passo: NOME_DO_PASSO_DA_FORMULA,
+    });
+    expect(store.classificacao.recusaDasEdicoesDoEnem()).toBeNull();
+  });
 
   async function recusar(errors: readonly Erro[]) {
     const gravacao = componente.persistir();
@@ -157,17 +168,38 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     },
   );
 
-  it('o reenvio tira a recusa, a falha do servidor não põe outra e a recusa de validação seguinte põe a dela', async () => {
-    prepararClassificacaoLocal();
-    await recusar([daFormula('Da fórmula.')]);
-    expect(servico().recusasDoControle('regraCalculo')).toHaveLength(1);
+  async function gravarSemResposta() {
+    const primeira = componente.persistir();
+    const pedido = controller.expectOne(ROTA_CLASSIFICACAO);
+    const original = {
+      corpo: structuredClone(pedido.request.body),
+      chave: pedido.request.headers.get('Idempotency-Key'),
+    };
+    pedido.flush({ title: 'Falha.', status: 503 }, { status: 503, statusText: 'Falha' });
+    await aguardarReleitura();
+    falharPorRede(ROTA_DETALHE);
+    await primeira;
+    return original;
+  }
 
-    await falharComCausas(503);
-    expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
-    expect(servico().recusasDoControle('regraEliminacao.0')).toEqual([]);
+  async function verificarBloqueio(): Promise<void> {
+    const bloqueada = componente.persistir();
+    controller.expectNone(ROTA_CLASSIFICACAO);
+    await aguardarReleitura();
+    falharPorRede(ROTA_DETALHE);
+    await bloqueada;
+  }
 
-    // A releitura depois do 503 falhou: o que o servidor gravou segue por reler, e a gravação
-    // seguinte relê o processo depois da resposta.
+  async function repetirPedido(original: { corpo: unknown; chave: string | null }): Promise<void> {
+    const repeticao = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
+    const repetido = controller.expectOne(ROTA_CLASSIFICACAO);
+    expect(repetido.request.body).toEqual(original.corpo);
+    expect(repetido.request.headers.get('Idempotency-Key')).toBe(original.chave);
+    repetido.flush(null, { status: 204, statusText: 'No Content' });
+    await repeticao;
+  }
+
+  async function recusarDepoisDaRepeticao(): Promise<void> {
     const seguinte = componente.persistir();
     recusarGravacao({
       title: 'Campos inválidos.',
@@ -177,6 +209,18 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     await aguardarReleitura();
     falharPorRede(ROTA_DETALHE);
     await seguinte;
+  }
+
+  it('bloqueia nova gravação após falha e repete o pedido antes da recusa no campo', async () => {
+    prepararClassificacaoLocal();
+    await recusar([daFormula('Da fórmula.')]);
+    expect(servico().recusasDoControle('regraCalculo')).toHaveLength(1);
+    const original = await gravarSemResposta();
+    expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
+    expect(servico().recusasDoControle('regraEliminacao.0')).toEqual([]);
+    await verificarBloqueio();
+    await repetirPedido(original);
+    await recusarDepoisDaRepeticao();
     expect(servico().recusasDoControle('regraEliminacao.0')).toHaveLength(1);
   });
 

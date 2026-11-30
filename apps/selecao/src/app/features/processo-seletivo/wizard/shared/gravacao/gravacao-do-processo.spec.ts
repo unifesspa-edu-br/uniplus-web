@@ -84,6 +84,85 @@ describe('GravacaoDoProcesso', () => {
     expect(cronograma).not.toBe(etapas);
   });
 
+  function enviarEtapas(
+    corpo: never[],
+    contexto: Parameters<typeof cronogramaApi.definirEtapas>[2],
+  ) {
+    return cronogramaApi.definirEtapas(PROCESSO_ID, corpo, contexto);
+  }
+
+  it('impede outro envio enquanto o primeiro aguarda resposta', async () => {
+    const primeira = gravacao.gravarPasso('etapas', [], enviarEtapas, 'Cronograma');
+    const requisicao = http.expectOne(`${ROTA}/etapas`);
+    await expect(gravacao.repetirGravacaoPendente()).resolves.toBeNull();
+    await expect(
+      gravacao.gravarPasso('etapas', [], enviarEtapas, 'Cronograma'),
+    ).resolves.toMatchObject({
+      ok: false,
+      problem: { code: 'uniplus.client.gravacao_sem_resposta' },
+    });
+    http.expectNone(`${ROTA}/etapas`);
+    erroDeRede(requisicao);
+    await primeira;
+  });
+
+  function conferirMesmoPedido(
+    requisicao: import('@angular/common/http/testing').TestRequest,
+    chave: string | null,
+    corpo: unknown,
+  ): void {
+    expect(requisicao.request.headers.get('Idempotency-Key')).toBe(chave);
+    expect(requisicao.request.body).toEqual(corpo);
+  }
+
+  it('repete o corpo e a chave após falhas de rede', async () => {
+    const corpo = [{ ordem: 1 }] as never[];
+    const primeira = gravacao.gravarPasso('etapas', corpo, enviarEtapas, 'Cronograma');
+    const requisicao = http.expectOne(`${ROTA}/etapas`);
+    const chave = requisicao.request.headers.get('Idempotency-Key');
+    const original = structuredClone(requisicao.request.body);
+    erroDeRede(requisicao);
+    await primeira;
+    corpo.push({ ordem: 2 } as never);
+    const repetida = gravacao.repetirGravacaoPendente();
+    const nova = http.expectOne(`${ROTA}/etapas`);
+    conferirMesmoPedido(nova, chave, original);
+    erroDeRede(nova);
+    await expect(repetida).resolves.toMatchObject({ ok: false, inconclusiva: true });
+  });
+
+  it('libera a pendência após repetição bem-sucedida', async () => {
+    const primeira = gravacao.gravarPasso('etapas', [], enviarEtapas, 'Cronograma');
+    erroDeRede(http.expectOne(`${ROTA}/etapas`));
+    await primeira;
+    const repeticao = gravacao.repetirGravacaoPendente();
+    http.expectOne(`${ROTA}/etapas`).flush(null, { status: 204, statusText: 'No Content' });
+    await expect(repeticao).resolves.toMatchObject({ ok: true });
+    expect(gravacao.gravacaoSemResposta()).toBeNull();
+  });
+
+  function responderErro(status: number): void {
+    http
+      .expectOne(`${ROTA}/etapas`)
+      .flush({ title: 'Erro', status }, { status, statusText: 'Erro' });
+  }
+
+  it('bloqueia outro recurso após 503 e libera após recusa final', async () => {
+    const enviar = (corpo: never[], contexto: Parameters<typeof cronogramaApi.definirEtapas>[2]) =>
+      cronogramaApi.definirEtapas(PROCESSO_ID, corpo, contexto);
+    const primeira = gravacao.gravarPasso('etapas', [], enviar, 'Cronograma');
+    responderErro(503);
+    await primeira;
+    await expect(
+      gravacao.gravarPasso('cronograma', [], enviar, 'Cronograma'),
+    ).resolves.toMatchObject({ ok: false });
+    http.expectNone(`${ROTA}/etapas`);
+    const repeticao = gravacao.repetirGravacaoPendente();
+    responderErro(422);
+    await expect(repeticao).resolves.toMatchObject({ ok: false, inconclusiva: false });
+    expect(gravacao.gravacaoSemResposta()).toBeNull();
+  });
+
   it('renova a chave depois do aceite', async () => {
     const primeira = await chaveDaGravacao(gravarEtapas, 'etapas');
     const segunda = await chaveDaGravacao(gravarEtapas, 'etapas');

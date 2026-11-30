@@ -11,9 +11,12 @@ describe('ChaveRetida', () => {
     const chave = new ChaveRetida();
     const usada = chave.contexto().get(IDEMPOTENCY_KEY_TOKEN);
 
-    chave.concluir(falha(500, 'uniplus.internal'));
+    const corpo = { nome: 'Original' };
+    chave.concluir(falha(500, 'uniplus.internal'), corpo);
+    corpo.nome = 'Alterado';
 
     expect(chave.pendente).toBe(true);
+    expect(chave.corpoPendente).toEqual({ nome: 'Original' });
     expect(chave.contexto().get(IDEMPOTENCY_KEY_TOKEN)).toBe(usada);
   });
 
@@ -24,6 +27,25 @@ describe('ChaveRetida', () => {
     chave.concluir(falha(503, 'uniplus.concorrencia.espera_esgotada'));
 
     expect(chave.pendente).toBe(false);
+    expect(chave.contexto().get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(usada);
+  });
+
+  it('esquece o corpo quando recebe uma recusa final', () => {
+    const chave = new ChaveRetida();
+    chave.concluir(falha(500, 'uniplus.internal'), { valor: 1 });
+
+    chave.concluir(falha(503, 'uniplus.concorrencia.espera_esgotada'));
+
+    expect(chave.pendente).toBe(false);
+    expect(chave.corpoPendente).toBeUndefined();
+  });
+  it('descarta o corpo pendente e troca a chave', () => {
+    const chave = new ChaveRetida();
+    const usada = chave.contexto().get(IDEMPOTENCY_KEY_TOKEN);
+    chave.concluir(falha(500, 'uniplus.internal'), { valor: 1 });
+    chave.descartar({ esquecerPendente: true });
+    expect(chave.pendente).toBe(false);
+    expect(chave.corpoPendente).toBeUndefined();
     expect(chave.contexto().get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(usada);
   });
 });

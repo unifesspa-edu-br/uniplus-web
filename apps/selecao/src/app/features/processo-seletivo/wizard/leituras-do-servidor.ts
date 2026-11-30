@@ -1,6 +1,8 @@
+import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-presencial';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import type { ProcessoSeletivoStore } from './processo-seletivo.store';
+import { comOsFormulariosGravados } from './passos/formulario/formularios-do-rascunho';
 import { edicoesDoEnemDe } from './passos/classificacao/edicoes-do-enem';
 import { desempateDe, hidratarDraft } from './shared/hidratacao';
 import { regrasDasModalidadesOfertadas } from './shared/regras-das-modalidades';
@@ -34,8 +36,48 @@ export function registrarGravadoLido(store: ProcessoSeletivoStore, dto: Processo
   store.classificacao.registrarLida(dto.classificacao);
   store.classificacao.edicoesGravadas.set(edicoesDoEnemDe(dto));
   store.classificacao.criteriosDesempateGravados.set(desempateDe(dto));
+  registrarCronogramaEFormularios(store, dto);
   registrarRegrasDasModalidades(store, dto);
   registrarVagasGravadas(store, dto);
+  store.cascataNoServidor.set(dto.cascata != null);
+  store.identificadorGravado.set(dto.identificadorLegivel ?? null);
+  registrarProvaPresencial(store, dto);
+}
+
+function registrarProvaPresencial(store: ProcessoSeletivoStore, dto: ProcessoSeletivoDto): void {
+  const prova = provaPresencialDe(dto);
+  store.provaPresencialGravada.set(prova);
+  const atual = store.draft().provaPresencial;
+  store.projetarSecao('provaPresencial', {
+    ...atual,
+    municipios: atual.municipios.map((municipio) => ({
+      ...municipio,
+      nome:
+        prova.municipios.find((item) => item.codigoIbge === municipio.codigoIbge)?.nome ??
+        municipio.nome,
+    })),
+  });
+}
+
+function registrarCronogramaEFormularios(
+  store: ProcessoSeletivoStore,
+  dto: ProcessoSeletivoDto,
+): void {
+  store.algoritmoGravado.set(dto.algoritmoContagemPrazo != null);
+  store.fasesGravadas.set(
+    new Set((dto.cronogramaFases ?? []).map((fase) => fase.tipoFase.origemId)),
+  );
+  registrarFormulariosLidos(store, dto);
+}
+
+function registrarFormulariosLidos(store: ProcessoSeletivoStore, dto: ProcessoSeletivoDto): void {
+  store.projetarSecao(
+    'formulario',
+    comOsFormulariosGravados(
+      store.draft().formulario,
+      (dto.formularios ?? []).map((item) => item.codigo),
+    ),
+  );
 }
 
 export function registrarVagasGravadas(

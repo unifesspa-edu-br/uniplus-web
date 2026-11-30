@@ -1,4 +1,6 @@
-import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
+import { computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { valorExigido } from '../../../shared/valor-exigido';
 import { type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
@@ -43,6 +45,20 @@ export interface ErroDoCampo {
  */
 @Injectable()
 export class GravacaoDaIdentificacao {
+  private limparRecusas(): void {
+    this.recusasDoServidor.set(new Map());
+  }
+
+  constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'identificadorLegivel') {
+          this.concluirIdentificador(this.identificadorGravado());
+        }
+      });
+  }
+
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
@@ -88,7 +104,7 @@ export class GravacaoDaIdentificacao {
    * valor enviado, e comparar com o anterior deixaria de reenviar justamente quando o operador
    * voltasse a ele — o processo publicaria com o valor que o servidor gravou, não com o da tela.
    */
-  private readonly identificadorGravado = signal<string | null | undefined>(null);
+  private readonly identificadorGravado = this.store.identificadorGravado;
 
   /**
    * O processo admite declarar o identificador: é rascunho (ou ainda não existe) e não há
@@ -106,15 +122,8 @@ export class GravacaoDaIdentificacao {
 
   /** O controle aceita digitação — além de declarável, nenhuma gravação em curso. */
   readonly identificadorEditavel = computed(
-    () => this.identificadorDeclaravel() && !this.store.operacaoEmAndamento(),
+    () => this.identificadorDeclaravel() && this.store.aceitaEdicao(),
   );
-
-  constructor() {
-    effect(() => {
-      const detalhe = this.store.remoteSnapshot();
-      this.identificadorGravado.set(detalhe?.identificadorLegivel ?? null);
-    });
-  }
 
   erroDoCampo(campo: CampoDaIdentificacao): ErroDoCampo | null {
     return this.errosDosCampos().get(campo) ?? null;
@@ -233,7 +242,7 @@ export class GravacaoDaIdentificacao {
   }
 
   private registrarCriacao(processoId: string, identificador: string): string {
-    this.recusasDoServidor.set(new Map());
+    this.limparRecusas();
     this.store.criacaoIndefinida.set(false);
     this.identificadorGravado.set(identificador);
     this.store.processoSeletivoId.set(processoId);
@@ -286,9 +295,13 @@ export class GravacaoDaIdentificacao {
     });
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDoIdentificador(resultado);
-    this.recusasDoServidor.set(new Map());
-    this.identificadorGravado.set(identificador);
+    this.concluirIdentificador(identificador);
     return { valid: true };
+  }
+
+  private concluirIdentificador(identificador: string | null | undefined): void {
+    this.limparRecusas();
+    this.identificadorGravado.set(identificador);
   }
 
   private recusaDoIdentificador(resultado: {

@@ -1,3 +1,5 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../gravacao/gravacao-do-processo';
 import { inject, Injectable } from '@angular/core';
 import {
   isApiOk,
@@ -126,6 +128,14 @@ function dizendoOQueFoiGravado(
 /** A última gravação do passo Cronograma e a que fecha o passo Formulários: os documentos que cada fase exige. */
 @Injectable()
 export class GravacaoDasExigenciasDocumentais {
+  constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'documentosExigidos') this.confirmarDocumentos();
+      });
+  }
+
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
@@ -211,7 +221,7 @@ export class GravacaoDasExigenciasDocumentais {
     if (campos.aguardaFormulario || this.documentoAguardaFormulario(gravado)) {
       return this.aguardarOsFormularios();
     }
-    return this.gravarDocumentos(processoId, gravado, geracao);
+    return this.gravarDocumentos(processoId, gravado, geracao, passo);
   }
 
   private documentoAguardaFormulario(gravado: ProcessoVivoDasExigencias): boolean {
@@ -224,14 +234,19 @@ export class GravacaoDasExigenciasDocumentais {
   }
 
   private async gravarDocumentos(
-    processoId: string,
+    id: string,
     gravado: ProcessoVivoDasExigencias,
     geracao: number,
+    passo: RotuloDePasso,
   ): Promise<ResultadoDaGravacaoDasExigencias> {
     const regras = regrasDeComprovacaoParaEnvio(this.store.draft().documentos, gravado);
-    const gravacao = await this.cadastro.definirDocumentosExigidos(processoId, regras.regras);
+    const gravacao = await this.cadastro.definirDocumentosExigidos(id, regras.regras, passo);
     if (geracao !== this.store.geracao()) return { valid: true };
     if (!gravacao.ok) return this.resultadoDaRecusa(gravacao.problem, regras.origens);
+    return this.confirmarDocumentos();
+  }
+
+  private confirmarDocumentos(): ResultadoDaGravacaoDasExigencias {
     this.store.documentosExigidosAguardandoFormulario.set(false);
     return { valid: true };
   }

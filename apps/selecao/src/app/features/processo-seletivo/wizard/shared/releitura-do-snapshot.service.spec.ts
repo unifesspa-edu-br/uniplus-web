@@ -54,9 +54,9 @@ describe('ReleituraDoSnapshot', () => {
     const primeira = releitura.reler();
     const segunda = releitura.reler();
     nova.responder(detalheCom('Resolução nova'));
-    await expect(segunda).resolves.toBe(true);
+    await expect(segunda).resolves.toBe('lida');
     antiga.responder(detalheCom('Resolução antiga'));
-    await expect(primeira).resolves.toBe(false);
+    await expect(primeira).resolves.toBe('superada');
 
     expect(store.classificacao.copiaCongeladaEmVigor()?.resolucao).toBe('Resolução nova');
   });
@@ -126,7 +126,7 @@ describe('ReleituraDoSnapshot', () => {
     const { store, releitura } = montar([Promise.reject(new Error('rede'))]);
     store.classificacao.registrarGravadaComQuadro('Resolução nova', []);
 
-    await releitura.reler();
+    await expect(releitura.reler()).resolves.toBe('falhou');
 
     expect(store.classificacao.motivoDaReleitura()).toBe('por-confirmar');
     expect(store.classificacao.motivoDaReleitura()).not.toBe('desconhecida');
@@ -157,7 +157,7 @@ describe('ReleituraDoSnapshot.gravando', () => {
 
     const gravacao = releitura.gravando(async () => 'gravado');
     antiga.responder(detalheCom('Resolução antiga'));
-    await expect(emCurso).resolves.toBe(false);
+    await expect(emCurso).resolves.toBe('superada');
     nova.responder(detalheCom('Resolução nova'));
 
     await expect(gravacao).resolves.toBe('gravado');
@@ -180,7 +180,7 @@ describe('ReleituraDoSnapshot.gravando', () => {
 
   it('com os critérios de desempate desconhecidos, relê depois de gravar', async () => {
     const { store, releitura } = montar([]);
-    const reler = vi.spyOn(releitura, 'reler').mockResolvedValue(true);
+    const reler = vi.spyOn(releitura, 'reler').mockResolvedValue('lida');
 
     await releitura.gravando(async () => store.classificacao.criteriosDesempateGravados.set(null));
 
@@ -189,7 +189,7 @@ describe('ReleituraDoSnapshot.gravando', () => {
 
   it('relê mesmo quando a gravação lança: a leitura descartada era a que resolveria', async () => {
     const { store, releitura } = montar([]);
-    const reler = vi.spyOn(releitura, 'reler').mockResolvedValue(true);
+    const reler = vi.spyOn(releitura, 'reler').mockResolvedValue('lida');
     store.classificacao.marcarDesconhecida();
 
     await expect(
@@ -236,15 +236,15 @@ describe('ReleituraDoSnapshot.gravando', () => {
 
 describe('relerProcessoAPedido', () => {
   it('liga o sinal enquanto a releitura corre e não começa outra antes de ela acabar', async () => {
-    let terminar!: (decidiu: boolean) => void;
-    const reler = vi.fn(() => new Promise<boolean>((resolve) => (terminar = resolve)));
+    let terminar!: (decidiu: 'lida') => void;
+    const reler = vi.fn(() => new Promise<'lida'>((resolve) => (terminar = resolve)));
     const relendo = signal(false);
 
     const primeira = relerProcessoAPedido({ reler }, relendo);
     expect(relendo()).toBe(true);
     await expect(relerProcessoAPedido({ reler }, relendo)).resolves.toBe(false);
 
-    terminar(true);
+    terminar('lida');
     await expect(primeira).resolves.toBe(true);
     expect(relendo()).toBe(false);
     expect(reler).toHaveBeenCalledTimes(1);

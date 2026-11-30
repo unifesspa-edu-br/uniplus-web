@@ -1,4 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { FundamentoIsencao } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -8,6 +9,7 @@ import {
   REFERENCIA_DA_RECUSA_DE_TESTE,
 } from '../../shared/gravacao/recusa-do-servidor.testing';
 import { PagamentoPassoComponent } from './pagamento.component';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 
 import { ROTA_TAXA, montarPagamento, problema, tick } from './pagamento.testing';
 
@@ -194,7 +196,7 @@ describe('PagamentoPassoComponent', () => {
     req1.flush(conflito.body, conflito.opts);
     await primeira;
 
-    const segunda = componente.persistir();
+    const segunda = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
     await tick();
     const req2 = controller.expectOne(ROTA_TAXA);
     expect(req2.request.headers.get('Idempotency-Key')).toBe(chave1);
@@ -236,10 +238,9 @@ describe('PagamentoPassoComponent', () => {
   /**
    * Erro de rede retém a chave — a execução anterior ainda pode ter chegado ao
    * servidor. Retida, ela vale para o corpo que a acompanhou: corrigir o valor
-   * e regravar sob a mesma chave devolveria `body_mismatch`, e o operador não
-   * teria como sair disso.
+   * não pode substituir o pedido original enquanto sua resposta for desconhecida.
    */
-  it('renova a chave quando a declaração muda depois de falha retentável', async () => {
+  it('repete o corpo original quando a declaração muda depois de falha retentável', async () => {
     store.patchObjectSection('pagamento', {
       cobra: true,
       valor: '150',
@@ -254,10 +255,11 @@ describe('PagamentoPassoComponent', () => {
     await primeira;
 
     store.patchObjectSection('pagamento', { valor: '250' });
-    const segunda = componente.persistir();
+    const segunda = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
     await tick();
     const req2 = controller.expectOne(ROTA_TAXA);
-    expect(req2.request.headers.get('Idempotency-Key')).not.toBe(chave1);
+    expect(req2.request.headers.get('Idempotency-Key')).toBe(chave1);
+    expect(req2.request.body.valor).toBe(150);
     req2.flush(null, { status: 204, statusText: 'No Content' });
     await segunda;
   });
@@ -277,7 +279,7 @@ describe('PagamentoPassoComponent', () => {
     req1.error(new ProgressEvent('error'));
     await primeira;
 
-    const segunda = componente.persistir();
+    const segunda = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
     await tick();
     const req2 = controller.expectOne(ROTA_TAXA);
     expect(req2.request.headers.get('Idempotency-Key')).toBe(chave1);

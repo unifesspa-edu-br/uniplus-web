@@ -18,6 +18,27 @@ const detalheComEdicoes = (anos: readonly string[]): ProcessoSeletivoDto =>
   }) as unknown as ProcessoSeletivoDto;
 
 describe('registrarGravadoLido', () => {
+  it('leva os nomes dos municípios relidos ao rascunho', () => {
+    const store = TestBed.configureTestingModule({ providers: [ProcessoSeletivoStore] }).inject(
+      ProcessoSeletivoStore,
+    );
+    const municipio = { codigoIbge: '1504208', uf: 'PA', nome: 'Marabá' };
+    store.patchObjectSection('provaPresencial', {
+      temProvaPresencial: true,
+      municipios: [{ ...municipio, nome: null }],
+    });
+    const detalhe = {
+      ...detalheComEdicoes([]),
+      provaPresencial: {
+        temProvaPresencial: true,
+        municipios: [municipio],
+      },
+    } as ProcessoSeletivoDto;
+
+    registrarGravadoLido(store, detalhe);
+
+    expect(store.draft().provaPresencial.municipios).toEqual([municipio]);
+  });
   it('toda leitura do processo diz quais edições do ENEM o servidor tem', () => {
     const store = TestBed.configureTestingModule({
       providers: [ProcessoSeletivoStore],

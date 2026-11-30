@@ -1,4 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   ProcessoSeletivoDto,
   SituacaoDoProcessoSeletivoCodigo,
@@ -6,6 +7,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import {
   recusaComReferencia,
   REFERENCIA_DA_RECUSA_DE_TESTE,
@@ -155,6 +157,10 @@ describe('VagasPassoComponent — falhas na gravação da cascata de remanejamen
       { status: 503, statusText: 'Service Unavailable' },
     );
     expect((await comReleitura(controller, primeiraGravacao)).valid).toBe(false);
+
+    const repeticao = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
+    controller.expectOne(ROTA_CASCATA_TESTE).flush(null, { status: 204, statusText: 'No Content' });
+    await repeticao;
 
     // A oferta deixa de exigir cascata — se o 5xx acima aplicou o comando no
     // servidor, pular a remoção deixaria a cascata órfã.

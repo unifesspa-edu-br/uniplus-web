@@ -20,23 +20,14 @@ import {
   CronogramaDoProcessoApi,
   VagasDoProcessoApi,
   ClassificacaoDoProcessoApi,
-  FormulariosDoProcessoApi,
   PublicacaoDoProcessoApi,
   PublicarProcessoSeletivoRequest,
   DefinirIdentificadorLegivelRequest,
-  DefinirReferenciaTemporalFatosRequest,
 } from '@uniplus/shared-data/selecao';
 
+import { CadastroDeFormularios } from './cadastro-de-formularios';
 import type {
-  FormularioLido,
-  FormularioParaGravar,
-} from '../passos/formulario/formulario-do-processo';
-import { gravarFormulario } from './gravacao-do-formulario';
-import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
-import type {
-  ResultadoAplicacaoDeModelo,
   ResultadoCriacao,
-  ResultadoDaGravacaoDoFormulario,
   ResultadoGravacao,
   ResultadoGravacaoCascata,
   ResultadoGravacaoComInconclusiva,
@@ -53,14 +44,12 @@ export type {
 
 /** Cadastro do Processo Seletivo: cada comando de gravação entra por `GravacaoDoProcesso`. */
 @Injectable()
-export class CadastroInicial {
+export class CadastroInicial extends CadastroDeFormularios {
   private readonly api = inject(ProcessosSeletivosApi);
   private readonly cronogramaApi = inject(CronogramaDoProcessoApi);
   private readonly vagasApi = inject(VagasDoProcessoApi);
   private readonly classificacaoApi = inject(ClassificacaoDoProcessoApi);
-  private readonly formulariosApi = inject(FormulariosDoProcessoApi);
   private readonly publicacaoApi = inject(PublicacaoDoProcessoApi);
-  private readonly gravacao = inject(GravacaoDoProcesso);
 
   /**
    * Comando de uma criação sem resposta definitiva (rede ou 5xx). O servidor pode tê-la
@@ -102,8 +91,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirTaxaInscricaoRequest,
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('taxa', request, (contexto) =>
-      this.api.definirTaxaInscricao(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'taxa',
+      request,
+      (corpoEnviado, contexto) =>
+        this.api.definirTaxaInscricao(processoSeletivoId, corpoEnviado, contexto),
+      'Pagamento',
     );
   }
 
@@ -111,8 +104,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirProvaPresencialRequest,
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('provaPresencial', request, (contexto) =>
-      this.api.definirProvaPresencial(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'provaPresencial',
+      request,
+      (corpoEnviado, contexto) =>
+        this.api.definirProvaPresencial(processoSeletivoId, corpoEnviado, contexto),
+      'Prova presencial',
     );
   }
 
@@ -121,8 +118,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     distribuicoes: readonly ConfiguracaoDistribuicaoVagasInput[],
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    return this.gravacao.gravar('distribuicao', distribuicoes, (contexto) =>
-      this.vagasApi.definirDistribuicaoVagas(processoSeletivoId, distribuicoes, contexto),
+    return this.gravacao.gravarPasso(
+      'distribuicao',
+      distribuicoes,
+      (corpoEnviado, contexto) =>
+        this.vagasApi.definirDistribuicaoVagas(processoSeletivoId, corpoEnviado, contexto),
+      'Vagas',
     );
   }
 
@@ -131,8 +132,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirOpcoesDeCursoRequest,
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    return this.gravacao.gravar('opcoesDeCurso', request, (contexto) =>
-      this.vagasApi.definirOpcoesDeCurso(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'opcoesDeCurso',
+      request,
+      (corpoEnviado, contexto) =>
+        this.vagasApi.definirOpcoesDeCurso(processoSeletivoId, corpoEnviado, contexto),
+      'Vagas',
     );
   }
 
@@ -141,8 +146,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirCascataRemanejamentoRequest,
   ): Promise<ResultadoGravacaoCascata> {
-    return this.gravacao.gravar('cascata', request, (contexto) =>
-      this.vagasApi.definirCascataRemanejamento(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'cascata',
+      request,
+      (corpoEnviado, contexto) =>
+        this.vagasApi.definirCascataRemanejamento(processoSeletivoId, corpoEnviado, contexto),
+      'Vagas',
     );
   }
 
@@ -151,8 +160,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     etapas: readonly EtapaProcessoInput[],
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('etapas', etapas, (contexto) =>
-      this.cronogramaApi.definirEtapas(processoSeletivoId, etapas, contexto),
+    return this.gravacao.gravarPasso(
+      'etapas',
+      etapas,
+      (corpoEnviado, contexto) =>
+        this.cronogramaApi.definirEtapas(processoSeletivoId, corpoEnviado, contexto),
+      'Cronograma',
     );
   }
 
@@ -160,13 +173,14 @@ export class CadastroInicial {
   definirDocumentosExigidos(
     processoSeletivoId: string,
     regrasDeComprovacao: readonly RegraDeComprovacaoInformada[],
+    passo: string,
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('documentosExigidos', regrasDeComprovacao, (contexto) =>
-      this.cronogramaApi.definirDocumentosExigidos(
-        processoSeletivoId,
-        regrasDeComprovacao,
-        contexto,
-      ),
+    return this.gravacao.gravarPasso(
+      'documentosExigidos',
+      regrasDeComprovacao,
+      (corpoEnviado, contexto) =>
+        this.cronogramaApi.definirDocumentosExigidos(processoSeletivoId, corpoEnviado, contexto),
+      passo,
     );
   }
 
@@ -175,8 +189,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     fases: readonly FaseCronogramaInput[],
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('cronograma', fases, (contexto) =>
-      this.cronogramaApi.definirCronogramaFases(processoSeletivoId, fases, contexto),
+    return this.gravacao.gravarPasso(
+      'cronograma',
+      fases,
+      (corpoEnviado, contexto) =>
+        this.cronogramaApi.definirCronogramaFases(processoSeletivoId, corpoEnviado, contexto),
+      'Cronograma',
     );
   }
 
@@ -185,18 +203,25 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirAlgoritmoContagemPrazoRequest,
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('algoritmoContagem', request, (contexto) =>
-      this.cronogramaApi.definirAlgoritmoContagemPrazo(processoSeletivoId, request, contexto),
+    const enviar = this.cronogramaApi.definirAlgoritmoContagemPrazo.bind(
+      this.cronogramaApi,
+      processoSeletivoId,
     );
+    return this.gravacao.gravarPasso('algoritmoContagem', request, enviar, 'Cronograma');
   }
 
   /** Regra de cálculo, precisão, ordem de alocação, opções e eliminação, num corpo só (UNI-REQ-0482). */
   definirClassificacao(
     processoSeletivoId: string,
     request: DefinirClassificacaoRequest,
+    passo?: 'formula' | 'eliminacao',
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    return this.gravacao.gravar('classificacao', request, (contexto) =>
-      this.classificacaoApi.definirClassificacao(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'classificacao',
+      request,
+      (corpoEnviado, contexto) =>
+        this.classificacaoApi.definirClassificacao(processoSeletivoId, corpoEnviado, contexto),
+      passo === 'eliminacao' ? 'Eliminação' : 'Fórmula e precisão',
     );
   }
 
@@ -204,24 +229,21 @@ export class CadastroInicial {
     processoSeletivoId: string,
     fatoCodigo: string,
     request: DefinirOpcoesDeclaradasRequest,
+    passo?: 'formula' | 'eliminacao',
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    return this.gravacao.gravar('opcoesDeclaradas', { fatoCodigo, request }, (contexto) =>
-      this.classificacaoApi.definirOpcoesDeclaradas(
-        processoSeletivoId,
-        fatoCodigo,
-        request,
-        contexto,
-      ),
+    const enviar = this.envioDasOpcoes(processoSeletivoId);
+    return this.gravacao.gravarPasso(
+      'opcoesDeclaradas',
+      { fatoCodigo, request },
+      (corpoEnviado, contexto) => enviar(corpoEnviado.fatoCodigo, corpoEnviado.request, contexto),
+      passo === 'eliminacao' ? 'Eliminação' : 'Fórmula e precisão',
     );
   }
 
-  /** Instante contra o qual a idade do candidato é apurada. */
-  definirReferenciaTemporalFatos(
-    processoSeletivoId: string,
-    request: DefinirReferenciaTemporalFatosRequest,
-  ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('referenciaTemporal', request, (contexto) =>
-      this.formulariosApi.definirReferenciaTemporalFatos(processoSeletivoId, request, contexto),
+  private envioDasOpcoes(processoSeletivoId: string) {
+    return this.classificacaoApi.definirOpcoesDeclaradas.bind(
+      this.classificacaoApi,
+      processoSeletivoId,
     );
   }
 
@@ -233,56 +255,23 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirIdentificadorLegivelRequest,
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    return this.gravacao.gravar('identificadorLegivel', request, (contexto) =>
-      this.api.definirIdentificadorLegivel(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'identificadorLegivel',
+      request,
+      (corpoEnviado, contexto) =>
+        this.api.definirIdentificadorLegivel(processoSeletivoId, corpoEnviado, contexto),
+      'Identificação',
     );
-  }
-
-  gravarFormulario(
-    processoSeletivoId: string,
-    codigo: string,
-    servidor: FormularioLido | null,
-    desejado: FormularioParaGravar & { readonly faseId: string },
-  ): Promise<ResultadoDaGravacaoDoFormulario> {
-    return gravarFormulario(
-      { gravacao: this.gravacao, api: this.formulariosApi },
-      { processoSeletivoId, codigo },
-      servidor,
-      desejado,
-    );
-  }
-
-  /**
-   * Remove o formulário do código, com os itens e os termos dele. A API só remove em rascunho, e
-   * quem chama confere o desfecho relendo o processo.
-   */
-  removerFormulario(processoSeletivoId: string, codigo: string): Promise<ResultadoGravacao> {
-    return this.gravacao.remover((contexto) =>
-      this.formulariosApi.removerFormulario(processoSeletivoId, codigo, contexto),
-    );
-  }
-
-  /**
-   * O conteúdo do formulário, que já deve estar gravado, é substituído por inteiro pela cópia do
-   * modelo. Devolve o relato da cópia (o que trouxe, manteve, descartou e derivou), que só o
-   * servidor sabe.
-   */
-  async aplicarModeloDeFormulario(
-    processoSeletivoId: string,
-    modeloId: string,
-    formularioCodigo: string,
-  ): Promise<ResultadoAplicacaoDeModelo> {
-    const corpo = { modeloId, formularioCodigo };
-    const resultado = await this.gravacao.gravar('aplicacaoDeModelo', corpo, (contexto) =>
-      this.formulariosApi.aplicarModeloDeFormulario(processoSeletivoId, corpo, contexto),
-    );
-    return resultado.ok ? { ok: true, relato: resultado.dados } : resultado;
   }
 
   /** `aplica: false` grava a declaração com os cinco campos do Fator de Atenuação nulos; `true` exige a configuração. */
   definirFada(processoSeletivoId: string, request: DefinirFadaRequest): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('fada', request, (contexto) =>
-      this.classificacaoApi.definirFada(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'fada',
+      request,
+      (corpoEnviado, contexto) =>
+        this.classificacaoApi.definirFada(processoSeletivoId, corpoEnviado, contexto),
+      'Fator de atenuação',
     );
   }
 
@@ -291,8 +280,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     criterios: readonly CriterioDesempateInput[],
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    return this.gravacao.gravar('desempate', criterios, (contexto) =>
-      this.classificacaoApi.definirCriteriosDesempate(processoSeletivoId, criterios, contexto),
+    return this.gravacao.gravarPasso(
+      'desempate',
+      criterios,
+      (corpoEnviado, contexto) =>
+        this.classificacaoApi.definirCriteriosDesempate(processoSeletivoId, corpoEnviado, contexto),
+      'Desempate',
     );
   }
 
@@ -301,8 +294,12 @@ export class CadastroInicial {
     processoSeletivoId: string,
     request: DefinirAtendimentoEspecializadoRequest,
   ): Promise<ResultadoGravacao> {
-    return this.gravacao.gravar('atendimento', request, (contexto) =>
-      this.api.definirAtendimentoEspecializado(processoSeletivoId, request, contexto),
+    return this.gravacao.gravarPasso(
+      'atendimento',
+      request,
+      (corpoEnviado, contexto) =>
+        this.api.definirAtendimentoEspecializado(processoSeletivoId, corpoEnviado, contexto),
+      'Atendimento especializado',
     );
   }
 

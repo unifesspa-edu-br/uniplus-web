@@ -1,3 +1,5 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import {
   distribuirCausas,
@@ -53,7 +55,32 @@ export class GravacaoDaProvaPresencialService {
     declaracao: DeclaracaoDaProvaPresencial;
   } | null>(null);
 
+  private assinarConfirmacoes(): void {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'provaPresencial') this.confirmarRepeticao();
+      });
+  }
+
+  private confirmarRepeticao(): void {
+    const processoId = this.store.processoSeletivoId();
+    const declaracao = this.store.provaPresencialGravada();
+    if (processoId !== null && declaracao !== null) {
+      this.registrarGravacao(processoId, declaracao);
+      void this.confirmarGravacao(processoId, this.store.geracao(), declaracao);
+    } else {
+      this.limparRecusas();
+    }
+  }
+
+  private limparRecusas(): void {
+    this.recusasDaGravacao.set(recusasDaProvaPresencial([], []));
+  }
+
   constructor() {
+    this.assinarConfirmacoes();
+
     let processoAnterior = this.store.processoSeletivoId();
     effect(() => {
       const processo = this.store.processoSeletivoId();
@@ -80,7 +107,7 @@ export class GravacaoDaProvaPresencialService {
 
   private esquecerOQueSobrouDoProcessoAnterior(): void {
     this.gravadaNoServidor.set(null);
-    this.recusasDaGravacao.set(recusasDaProvaPresencial([], []));
+    this.limparRecusas();
     this.aviso.set(null);
   }
 
@@ -104,7 +131,7 @@ export class GravacaoDaProvaPresencialService {
   ) {
     const geracao = this.store.geracao();
     this.aviso.set(null);
-    this.recusasDaGravacao.set(recusasDaProvaPresencial([], []));
+    this.limparRecusas();
     const resultado = await this.cadastro.definirProvaPresencial(processoId, pedido);
     if (!this.mesmoProcesso(processoId, geracao)) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.tratarFalha(resultado.problem, declaracao, processoId, geracao);
@@ -117,10 +144,26 @@ export class GravacaoDaProvaPresencialService {
       ? declaracao.municipios.map((municipio) => ({ ...municipio, nome: null }))
       : [];
     this.gravadaNoServidor.set({ processoId, declaracao: { ...declaracao, municipios } });
+    this.store.provaPresencialGravada.set({ ...declaracao, municipios });
   }
 
-  private async confirmarGravacao(processoId: string, geracao: number): Promise<ValidacaoDoPasso> {
-    this.recusasDaGravacao.set(recusasDaProvaPresencial([], []));
+  private async confirmarGravacao(
+    processoId: string,
+    geracao: number,
+    declaracaoLida?: DeclaracaoDaProvaPresencial,
+  ): Promise<ValidacaoDoPasso> {
+    this.limparRecusas();
+    if (declaracaoLida !== undefined) {
+      this.registrarDeclaracao(processoId, declaracaoLida, true);
+      return { valid: true };
+    }
+    return this.confirmarAposLeitura(processoId, geracao);
+  }
+
+  private async confirmarAposLeitura(
+    processoId: string,
+    geracao: number,
+  ): Promise<ValidacaoDoPasso> {
     const falha = await this.reler(processoId, geracao);
     if (!this.mesmoProcesso(processoId, geracao)) return RESPOSTA_DESCARTADA;
     if (falha !== null)
@@ -185,6 +228,7 @@ export class GravacaoDaProvaPresencialService {
     projetar: boolean,
   ): void {
     this.gravadaNoServidor.set({ processoId, declaracao });
+    this.store.provaPresencialGravada.set(declaracao);
     if (projetar) this.store.projetarSecao('provaPresencial', declaracao);
   }
 

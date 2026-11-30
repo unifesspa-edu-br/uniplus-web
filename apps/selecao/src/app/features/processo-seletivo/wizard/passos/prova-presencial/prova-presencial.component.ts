@@ -1,3 +1,4 @@
+import { provaPresencialDe } from '../../shared/hidratacao/hidratacao-da-prova-presencial';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -29,7 +30,6 @@ import {
   type RecusaDaPublicacao,
   RecusasDaPublicacao,
 } from '../../shared/recusas/recusas-da-publicacao.service';
-import { provaPresencialDe } from '../../shared/hidratacao/hidratacao-da-prova-presencial';
 import {
   avisoDeRemocaoDosMunicipios,
   escolherProvaPresencial,
@@ -117,6 +117,8 @@ export class ProvaPresencialPassoComponent {
   private readonly campo = viewChild(EscolhaComExplicacaoComponent);
   private readonly municipios = viewChild(MunicipiosDeProvaComponent);
   private readonly gravada = computed(() => {
+    const projetada = this.store.provaPresencialGravada();
+    if (projetada !== null) return projetada;
     const gravada = this.gravacao.gravadaNoServidor();
     if (gravada && gravada.processoId === this.store.processoSeletivoId())
       return gravada.declaracao;

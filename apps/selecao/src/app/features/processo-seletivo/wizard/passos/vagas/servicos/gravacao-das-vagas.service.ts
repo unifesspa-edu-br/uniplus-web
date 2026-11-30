@@ -75,8 +75,7 @@ export class GravacaoDasVagas {
     cascata: CascataRemanejamentoComponent | undefined,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
-    this.estado.recusaDaApiNasOpcoes.set(null);
-    cascata?.seletor.limparRecusa();
+    this.limparRecusas(cascata);
     const recusa = await this.gravarOpcoesEDistribuicao(processoId, geracao);
     if (recusa !== null) return recusa;
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
@@ -84,6 +83,11 @@ export class GravacaoDasVagas {
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!gravouACascata.valid) return this.cascataNaoGravada(gravouACascata);
     return this.acompanharAsRegrasDasModalidades(processoId);
+  }
+
+  limparRecusas(cascata: CascataRemanejamentoComponent | undefined): void {
+    this.estado.recusaDaApiNasOpcoes.set(null);
+    cascata?.seletor.limparRecusa();
   }
 
   private cascataNaoGravada(resultado: ValidacaoDoPasso): ValidacaoDoPasso {

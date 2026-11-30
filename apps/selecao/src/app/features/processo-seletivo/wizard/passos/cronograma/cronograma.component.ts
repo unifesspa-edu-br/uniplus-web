@@ -60,10 +60,15 @@ import { EtapasDaFaseComponent } from './fase/etapas-da-fase.component';
   templateUrl: './cronograma.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
+    {
+      provide: ReleituraDosIdentificadores,
+      useFactory: () =>
+        inject(ReleituraDosIdentificadores, { skipSelf: true, optional: true }) ??
+        new ReleituraDosIdentificadores(),
+    },
     RecusasDasExigencias,
     provePassoDoWizard(CronogramaPassoComponent),
     UnidadesResponsaveisDasFases,
-    ReleituraDosIdentificadores,
     FormularioDoCronograma,
     FasesNoServidor,
     RecusasDoServidorNasEtapas,

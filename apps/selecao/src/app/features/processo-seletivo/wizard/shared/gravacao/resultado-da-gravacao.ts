@@ -71,3 +71,11 @@ export const SUPERADO: ProblemDetails = {
   code: 'uniplus.client.operacao_superada',
   traceId: '',
 };
+
+export const GRAVACAO_SEM_RESPOSTA: ProblemDetails = {
+  type: 'about:blank',
+  title: 'Há uma gravação aguardando resposta.',
+  status: STATUS_HTTP.CONFLITO,
+  code: 'uniplus.client.gravacao_sem_resposta',
+  traceId: '',
+};

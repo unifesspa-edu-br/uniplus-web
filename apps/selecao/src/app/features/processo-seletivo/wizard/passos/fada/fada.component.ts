@@ -1,3 +1,4 @@
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -92,10 +93,15 @@ export class FadaPassoComponent {
    */
   readonly aplica = new FormControl<boolean | null>(null);
 
-  constructor() {
-    this.aplica.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((aplica) => {
-      this.store.patchObjectSection('fada', { aplica });
-    });
+  private assinarConfirmacoes(): void {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'fada') this.limparRecusas();
+      });
+  }
+
+  private sincronizarAplicacao(): void {
     effect(() => {
       const aplica = this.store.draft().fada.aplica;
       if (this.aplica.value !== aplica) this.aplica.setValue(aplica, { emitEvent: false });
@@ -103,6 +109,19 @@ export class FadaPassoComponent {
       if (editavel && this.aplica.disabled) this.aplica.enable({ emitEvent: false });
       if (!editavel && this.aplica.enabled) this.aplica.disable({ emitEvent: false });
     });
+  }
+
+  private limparRecusas(): void {
+    this.recusasPorCampo.set(new Map());
+  }
+
+  constructor() {
+    this.assinarConfirmacoes();
+
+    this.aplica.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((aplica) => {
+      this.store.patchObjectSection('fada', { aplica });
+    });
+    this.sincronizarAplicacao();
 
     this.catalogos.carregar();
     this.catalogoDeFatos.carregar();
@@ -284,7 +303,7 @@ export class FadaPassoComponent {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null) return { valid: false, messages: [MENSAGEM_SEM_CADASTRO] };
 
-    this.recusasPorCampo.set(new Map());
+    this.limparRecusas();
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
 
@@ -300,7 +319,7 @@ export class FadaPassoComponent {
 
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (resultado.ok) {
-      this.recusasPorCampo.set(new Map());
+      this.limparRecusas();
       return { valid: true };
     }
     return this.recusar(resultado.problem);

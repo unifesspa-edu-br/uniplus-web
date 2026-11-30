@@ -71,7 +71,7 @@ function dublesEEnderecos(): Provider[] {
   return [
     { provide: PermissoesService, useValue: { tem: () => false } },
     { provide: CatalogoDeTiposDeEtapa, useValue: { tipoEtapaPorId: signal(new Map()) } },
-    { provide: ReleituraDoSnapshot, useValue: { reler: async () => true } },
+    { provide: ReleituraDoSnapshot, useValue: { reler: async () => 'lida' as const } },
     { provide: SELECAO_BASE_PATH, useValue: BASE },
     { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
   ];

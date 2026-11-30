@@ -4,7 +4,7 @@ import { NOME_DO_PASSO_DA_FORMULA } from '../wizard/processo-seletivo.data';
 import type { GravacaoDoPasso } from '../wizard/passo-do-wizard';
 import type { ErroDoPasso, ValidacaoDoPasso } from '../wizard/processo-seletivo.models';
 import type { ConducaoDoWizard } from './conducao-do-wizard.service';
-import { erroSemReferencia, falhaAoConcluir, mensagensDe } from './mensagens-do-passo';
+import { erroSemReferencia, mensagensDe } from './mensagens-do-passo';
 import { ordemDeGravacao } from './ordem-de-gravacao';
 
 const DESEMPATE_AINDA_PENDENTE = `Os critérios de desempate por área não foram gravados, porque a classificação não ficou gravada com o quadro de Peso por Área de que eles dependem. Grave a classificação, com a resolução escolhida no passo ${NOME_DO_PASSO_DA_FORMULA}, e publique de novo.`;
@@ -197,8 +197,20 @@ async function gravarPasso(conducao: ConducaoDoWizard, index: number): Promise<P
 
   if (!validator.persistir) return [];
 
+  return persistirPasso(conducao, index, validator);
+}
+
+async function persistirPasso(
+  conducao: ConducaoDoWizard,
+  index: number,
+  validator: NonNullable<ReturnType<ConducaoDoWizard['passoNo']>>,
+): Promise<PendenciaDoPasso[]> {
   const geracao = conducao.store.geracao();
-  const commit = await validator.persistir(GRAVACAO_SEM_RESUMO).catch(falhaAoConcluir);
+  const commit = await conducao.persistirEmSequencia(
+    validator,
+    GRAVACAO_SEM_RESUMO,
+    conducao.store.labels[index],
+  );
   return geracao === conducao.store.geracao() ? pendenciasDaGravacao(conducao, index, commit) : [];
 }
 

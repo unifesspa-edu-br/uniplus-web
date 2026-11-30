@@ -1,4 +1,6 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-presencial';
+import { reiniciarAuxiliaresDosPassos } from './reiniciar-auxiliares-dos-passos';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import type { DocumentoAPublicarDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import type { StepStatus } from '@uniplus/shared-ui/components';
@@ -18,10 +20,13 @@ import { rascunhoInicial } from './rascunho-inicial';
 import { motivoDeSomenteLeitura } from './somente-leitura';
 import { descricaoDoPasso } from './descricao-do-passo';
 import { CamposPostosPelasExigencias } from './shared/campos-postos-pelas-exigencias';
+import { GravacaoDoProcesso } from './shared/gravacao/gravacao-do-processo';
 const INDICE_DO_CRONOGRAMA = ROTULOS_DOS_PASSOS.indexOf('Cronograma');
 
 @Injectable()
 export class ProcessoSeletivoStore {
+  private readonly gravacaoDoProcesso = inject(GravacaoDoProcesso, { optional: true });
+  readonly releituraPendente = signal(false);
   readonly totalDePassos = ROTULOS_DOS_PASSOS.length;
   readonly labels = ROTULOS_DOS_PASSOS;
   readonly passoAtual = signal(0);
@@ -53,7 +58,6 @@ export class ProcessoSeletivoStore {
   readonly criacaoIndefinida = signal(false);
   /** Documentos exigidos só no rascunho: o servidor ainda não tem o formulário de uma fase deles. */
   readonly documentosExigidosAguardandoFormulario = signal(false);
-
   /**
    * Detalhe como o servidor o devolveu, preservado **inteiro**
    * O rascunho é buffer de edição e só carrega as
@@ -63,25 +67,34 @@ export class ProcessoSeletivoStore {
    * perderia silenciosamente o resto do agregado.
    */
   readonly remoteSnapshot = signal<ProcessoSeletivoDto | null>(null);
+  readonly algoritmoGravado = linkedSignal(
+    () => this.remoteSnapshot()?.algoritmoContagemPrazo != null,
+  );
+  readonly fasesGravadas = linkedSignal<ReadonlySet<string>>(
+    () =>
+      new Set((this.remoteSnapshot()?.cronogramaFases ?? []).map((fase) => fase.tipoFase.origemId)),
+  );
   /**
    * As modalidades ofertadas com a regra de aplicabilidade que o servidor congelou ao gravar o
    * quadro de vagas. Acompanha cada leitura do servidor, inclusive a que segue a gravação do
    * quadro, que não mexe no `remoteSnapshot`.
    */
   readonly regrasDasModalidades = signal<readonly RegraDaModalidadeOfertada[]>([]);
-
   /**
    * O número de opções de curso como o servidor o tem, na leitura mais recente do processo. Dele
    * sai a ordem das gravações do passo Vagas: o servidor recusa a distribuição com menos ofertas
    * que o número gravado. `null` é "nunca declarado".
    */
+  readonly cascataNoServidor = linkedSignal(() => this.remoteSnapshot()?.cascata != null);
+  readonly identificadorGravado = linkedSignal<string | null | undefined>(
+    () => this.remoteSnapshot()?.identificadorLegivel ?? null,
+  );
+  readonly provaPresencialGravada = signal<ReturnType<typeof provaPresencialDe> | null>(null);
   readonly opcoesDeCursoGravadas = signal<number | null>(null);
   /** Uma gravação ficou sem resposta conclusiva: o que o servidor tem só uma releitura diz. */
   readonly vagasGravadasDefasadas = signal(false);
-
   /** Leitura do detalhe em curso — a tela não mostra wizard nem erro ainda. */
   readonly hidratando = signal(false);
-
   /**
    * A leitura por URL falhou. `motivo` decide o que a tela oferece: um id que
    * não corresponde a processo algum não tem retentativa útil, uma falha de
@@ -89,12 +102,6 @@ export class ProcessoSeletivoStore {
    * novo sob o id de outro processo é pior do que não abrir nada.
    */
   readonly falhaDeLeitura = signal<FalhaDeLeitura | null>(null);
-
-  /**
-   * Documentos do edital confirmados quando há mais de um. O wizard
-   * não elege o oficial: fica vazio enquanto o administrador não decide, e a
-   * decisão zera a lista.
-   */
   /**
    * Os campos que ESTA sessão acrescentou ao formulário por causa de uma exigência — memória de
    * quem entrou sozinho, e por isso pode sair sozinho quando a exigência que o pediu deixar de
@@ -106,13 +113,11 @@ export class ProcessoSeletivoStore {
    * coletando dado pessoal sem finalidade declarada.
    */
   readonly camposPostosPelasExigencias = signal(CamposPostosPelasExigencias.vazia());
-
   /**
    * As aplicações de modelo sem desfecho conhecido, por código de formulário. O rascunho ainda é o de antes:
    * gravá-lo passaria por cima da cópia. Fica no store para sobreviver à troca de passo.
    */
   readonly aplicacoesDeModeloEmAberto = signal<ReadonlyMap<string, AplicacaoEmAberto>>(new Map());
-
   readonly documentosParaEscolha = signal<readonly DocumentoAPublicarDto[]>([]);
 
   /**
@@ -122,7 +127,6 @@ export class ProcessoSeletivoStore {
    * e enviar outro, criando um segundo documento imutável.
    */
   readonly avisoDocumentos = signal<string | null>(null);
-
   readonly classificacao = new ClassificacaoNoServidor();
 
   /**
@@ -168,7 +172,6 @@ export class ProcessoSeletivoStore {
    * quem chega de uma recusa que cita a fase. O Cronograma o consome e o limpa.
    */
   readonly faseEmFoco = signal<string | null>(null);
-
   readonly cronogramaVisivel = computed(() => this.passoAtual() === INDICE_DO_CRONOGRAMA);
 
   /** Leva ao passo Cronograma já na fase citada. */
@@ -217,18 +220,20 @@ export class ProcessoSeletivoStore {
    * divergir do que o servidor recebeu. São duas razões para o mesmo efeito,
    * resolvidas aqui para que nenhum passo repita a conjunção.
    */
-  readonly aceitaEdicao = computed(() => this.edicaoPermitida() && !this.operacaoEmAndamento());
-
+  readonly aceitaEdicao = computed(
+    () =>
+      this.edicaoPermitida() &&
+      !this.operacaoEmAndamento() &&
+      !this.gravacaoDoProcesso?.gravacaoSemResposta() &&
+      !this.releituraPendente(),
+  );
   readonly motivoDeSomenteLeitura = computed(() =>
     motivoDeSomenteLeitura(this.remoteSnapshot()?.situacao.codigo, this.publicacaoNaoConfirmada()),
   );
-
   readonly modalidadesDoProcesso = computed(() => modalidadesDasOfertas(this.draft()));
-
   readonly concorrenciaDuplaAplicavel = computed(() =>
     concorrenciaDuplaAplicavel(this.modalidadesDoProcesso()),
   );
-
   readonly currentLabel = computed(() => this.labels[this.passoAtual()]);
   readonly currentMeta = computed(() => descricaoDoPasso(this.passoAtual(), this.labels));
   readonly progress = computed(() => ((this.passoAtual() + 1) / this.totalDePassos) * 100);
@@ -342,9 +347,11 @@ export class ProcessoSeletivoStore {
   }
 
   reset(): void {
+    this.gravacaoDoProcesso?.descartar();
+    this.releituraPendente.set(false);
     this.reiniciarNavegacao();
     this.reiniciarGravacaoELeitura();
-    this.reiniciarAuxiliaresDosPassos();
+    reiniciarAuxiliaresDosPassos(this);
     this.classificacao.reiniciar();
     this.geracao.update((valor) => valor + 1);
   }
@@ -364,19 +371,8 @@ export class ProcessoSeletivoStore {
     this.criacaoIndefinida.set(false);
     this.publicacaoNaoConfirmada.set(false);
     this.vagasGravadasDefasadas.set(false);
-    this.remoteSnapshot.set(null);
     this.hidratando.set(false);
     this.falhaDeLeitura.set(null);
-  }
-
-  private reiniciarAuxiliaresDosPassos(): void {
-    this.regrasDasModalidades.set([]);
-    this.opcoesDeCursoGravadas.set(null);
-    this.documentosParaEscolha.set([]);
-    this.camposPostosPelasExigencias.update((atual) => atual.esvaziada());
-    this.aplicacoesDeModeloEmAberto.set(new Map());
-    this.avisoDocumentos.set(null);
-    this.documentosExigidosAguardandoFormulario.set(false);
   }
 
   hidratar(dto: ProcessoSeletivoDto): void {

@@ -15,11 +15,9 @@ export function proximaChave(chaveAtual: string, falha: ApiFailure): string {
  * `Idempotency-Key` de um comando que substitui a configuração inteira — a
  * taxa de inscrição, a distribuição de vagas.
  *
- * Uma chave retida vale para o corpo que o servidor viu, e reenviar outro sob
- * ela devolve `body_mismatch`. Como o comando substitui tudo, corrigir e
- * regravar sob chave nova não duplica nada: a chave gira assim que o corpo
- * muda. É o oposto da criação, que precisa repetir o mesmo envio sob a mesma
- * chave para não criar um segundo processo.
+ * Uma chave retida vale para o corpo que o servidor viu. Trocar a chave quando
+ * o corpo muda só é seguro se a tela impedir a edição após uma resposta
+ * inconclusiva, até que o envio anterior receba uma resposta definitiva.
  */
 export class ChaveDeSubstituicao {
   private chave = idempotencyKey.create();

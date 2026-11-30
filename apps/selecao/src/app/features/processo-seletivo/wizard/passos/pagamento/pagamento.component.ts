@@ -32,6 +32,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, respostaFoiDescartada } from '../../shared/gravacao/gravacao-no-passo';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import {
   analisarValorEmReais,
@@ -152,6 +153,11 @@ export class PagamentoPassoComponent {
   readonly fundamentosInvalidos = signal(false);
 
   constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'taxa') this.limparErroDeGravacao();
+      });
     this.carregarFundamentos();
     this.acompanharRecusas();
     this.acompanharFormulario();
@@ -288,13 +294,17 @@ export class PagamentoPassoComponent {
 
   private async gravarDeclaracao(processoId: string): Promise<ValidacaoDoPasso> {
     const pagamento = this.store.draft().pagamento;
-    this.erroDeGravacao.set(null);
+    this.limparErroDeGravacao();
     const resultado = await gravarNoPasso(this.store, () =>
       this.cadastro.definirTaxaInscricao(processoId, comandoDaTaxa(pagamento)),
     );
     if (respostaFoiDescartada(resultado)) return resultado;
     if (resultado.ok) return { valid: true };
     return this.apresentarRecusa(resultado.problem);
+  }
+
+  private limparErroDeGravacao(): void {
+    this.erroDeGravacao.set(null);
   }
 
   private apresentarRecusa(problema: ProblemDetails): ValidacaoDoPasso {

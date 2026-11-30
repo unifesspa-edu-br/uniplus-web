@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ProcessoSeletivoStore } from '../processo-seletivo.store';
 import { comoComandoDeClassificacao } from '../passos/classificacao/classificacao-para-comando';
@@ -273,7 +274,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
   });
 
   it('guarda no store os critérios lidos como os gravados, contra os quais a classificação é conferida', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
 
     store.hidratar(dtoComCronograma({ criteriosDesempate: CRITERIOS_DESEMPATE }));
 
@@ -285,7 +286,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
   });
 
   it('a hidratação de outro processo muda a versão da classificação lida, mesmo com a mesma classificação', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     store.hidratar(dtoComCronograma({ id: 'processo-1' }));
     const antes = store.classificacao.versaoLida();
 
@@ -295,7 +296,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
   });
 
   it('a releitura do processo repõe os critérios gravados que uma gravação inconclusiva deixou desconhecidos', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     store.classificacao.criteriosDesempateGravados.set(null);
 
     store.registrarGravadoLido(dtoComCronograma({ criteriosDesempate: CRITERIOS_DESEMPATE }));

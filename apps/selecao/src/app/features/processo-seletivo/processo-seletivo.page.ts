@@ -26,6 +26,7 @@ import { ProcessoSeletivoStore } from './wizard/processo-seletivo.store';
 import { PASSOS } from './wizard/processo-seletivo.data';
 import { PASSO_DO_WIZARD } from './wizard/passo-do-wizard';
 import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
+import { RepeticaoDaGravacao } from './editor/repeticao-da-gravacao.service';
 import { FocoDoEditor } from './editor/foco-do-editor.service';
 import { EnderecoDoEditor } from './editor/endereco-do-editor.service';
 import { LeituraDoProcesso } from './editor/leitura-do-processo.service';
@@ -45,6 +46,7 @@ import { VagasPassoComponent } from './wizard/passos/vagas/vagas.component';
 import { CATALOGOS_DO_CRONOGRAMA } from './wizard/passos/cronograma/catalogos/catalogos-do-cronograma';
 import { RecusasDaPublicacaoNoCronograma } from './wizard/passos/cronograma/servicos/recusas-da-publicacao-no-cronograma.service';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
+import { ReleituraDosIdentificadores } from './wizard/passos/cronograma/servicos/releitura-dos-identificadores.service';
 import { VocabulariosDaRegra } from './wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { FormularioPassoComponent } from './wizard/passos/formulario/formulario.component';
 import { LeituraDoCadastroDePesos } from './wizard/passos/classificacao/leitura-do-cadastro-de-pesos.service';
@@ -95,6 +97,7 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     ProcessoSeletivoStore,
     FocoDoEditor,
     ConducaoDoWizard,
+    RepeticaoDaGravacao,
     LeituraDoProcesso,
     EnderecoDoEditor,
     GravacaoDoProcesso,
@@ -108,6 +111,7 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     GravacaoDaClassificacao,
     LeituraDoCadastroDePesos,
     ReleituraDoSnapshot,
+    ReleituraDosIdentificadores,
     NumeracaoDasRespostasRecusadas,
     RecusasDaPublicacao,
     RecusasDaPublicacaoNoCronograma,
@@ -120,6 +124,10 @@ export class ProcessoSeletivoPage {
   private readonly passos = viewChildren(PASSO_DO_WIZARD);
 
   readonly store = inject(ProcessoSeletivoStore);
+  protected readonly gravacao = inject(GravacaoDoProcesso);
+  private readonly repeticao = inject(RepeticaoDaGravacao);
+  protected readonly mensagemDaGravacao = this.repeticao.mensagemDaGravacao;
+  protected readonly recusaDaGravacao = this.repeticao.recusaDaGravacao;
   protected readonly vocabulariosDaRegra = inject(VocabulariosDaRegra);
   protected readonly regraIndisponivel = computed(() => {
     const { fases, etapas } = this.store.draft().cronograma;
@@ -248,6 +256,14 @@ export class ProcessoSeletivoPage {
 
   nextOrPublish(): Promise<void> {
     return this.conducao.avancar();
+  }
+
+  protected repetirGravacao(): Promise<void> {
+    return this.repeticao.repetirGravacao();
+  }
+
+  protected tentarReleitura(): Promise<void> {
+    return this.repeticao.tentarReleitura();
   }
 
   confirmarGravacao(): Promise<void> {

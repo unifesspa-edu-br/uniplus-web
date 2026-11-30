@@ -143,7 +143,7 @@ function destinoComRecusa() {
     ],
   });
   const gravacao = TestBed.inject(GravacaoDoProcesso);
-  vi.spyOn(gravacao, 'gravar').mockResolvedValue(respostaRecusada);
+  vi.spyOn(gravacao, 'gravarPasso').mockResolvedValue(respostaRecusada);
   return { gravacao, api: TestBed.inject(FormulariosDoProcessoApi) };
 }
 
@@ -222,7 +222,7 @@ const termosEmOrdemDeEnvio = [termo('SEGUNDO_NA_TELA', 1), termo('PRIMEIRO_NA_TE
 
 async function gravarTermosRecusados() {
   const destino = destinoComRecusa();
-  vi.mocked(destino.gravacao.gravar).mockResolvedValue({
+  vi.mocked(destino.gravacao.gravarPasso).mockResolvedValue({
     ...respostaRecusada,
     problem: problemaDoTermo,
   });

@@ -48,7 +48,7 @@ export async function montarPagamento() {
   controller.expectOne(ROTA_FUNDAMENTOS).flush(CATALOGO);
   detectar();
   store.processoSeletivoId.set(PROCESSO_ID);
-  return { componente, store, controller, host, detectar };
+  return { componente, store, controller, host, detectar, fixture };
 }
 
 async function configurarPagamento(): Promise<void> {

@@ -149,7 +149,7 @@ export class AplicacaoNoServidor {
   ): Promise<CabecalhoParaGravar | Recusa> {
     const servidor = gravado === undefined ? null : paraGravarDoServidor(gravado);
     const completo = this.comCatalogo(desejado);
-    const resultado = await this.cadastro.gravarFormulario(processoId, codigo, servidor, completo);
+    const resultado = await this.gravarModelo(processoId, codigo, servidor, completo);
     return resultado.ok
       ? desejado
       : recusaSemCopia(textoDaRecusa(resultado.problem, this.problemI18n));
@@ -169,10 +169,14 @@ export class AplicacaoNoServidor {
     const servidor = paraGravarDoServidor(copiado);
     const novo = this.comCatalogo({ ...desejado, conteudo: servidor.conteudo });
     const mudou = planoDeGravacao(servidor, novo).length > 0;
-    const resultado = await this.cadastro.gravarFormulario(processoId, codigo, servidor, novo);
+    const resultado = await this.gravarModelo(processoId, codigo, servidor, novo);
     return resultado.ok
       ? { regravou: mudou, aviso: null }
       : { regravou: false, aviso: this.avisoDaRecusa(resultado.problem) };
+  }
+
+  private gravarModelo(...argumentos: Parameters<CadastroInicial['gravarFormularioDoModelo']>) {
+    return this.cadastro.gravarFormularioDoModelo(...argumentos);
   }
 
   private comCatalogo(desejado: CabecalhoParaGravar) {

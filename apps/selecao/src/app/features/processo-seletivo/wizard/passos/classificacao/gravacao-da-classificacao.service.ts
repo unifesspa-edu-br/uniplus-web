@@ -1,4 +1,6 @@
-import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { avisoDoCriterioSemArea } from './aviso-do-criterio-sem-area';
 import { computed, inject, Injectable } from '@angular/core';
 import type { DefinirClassificacaoRequest } from '@uniplus/shared-data/selecao';
 import { type ProblemDetails, ProblemI18nService, separarCausas } from '@uniplus/shared-core/http';
@@ -77,22 +79,32 @@ const MENSAGEM_SEM_CADASTRO_DO_PROCESSO =
  */
 @Injectable()
 export class GravacaoDaClassificacao {
+  constructor() {
+    inject(GravacaoDoProcesso, { optional: true })
+      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+      .subscribe((aviso) => {
+        if (aviso.recurso === 'classificacao') {
+          this.registrarGravacaoConcluida(this.classificacao().resolucaoPesoAreaEnem || null, true);
+        }
+        if (aviso.recurso === 'opcoesDeclaradas') {
+          this.edicoesAceitas(this.store.classificacao.edicoesGravadas() ?? []);
+        }
+      });
+  }
+
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private readonly cadastroDePesos = inject(LeituraDoCadastroDePesos);
   private readonly releitura = inject(ReleituraDoSnapshot);
   private readonly problemI18n = inject(ProblemI18nService);
-
   /** Só a classificação: uma tecla em outro passo não refaz a conferência do desempate. */
   private readonly classificacao = computed(() => this.store.draft().classificacao);
-
   /** As recusas a um campo de uma regra de eliminação ficam no estado da classificação, como as do catálogo. */
   private readonly recusasPorCampo = this.store.classificacao.recusasPorCampoDaEliminacao;
 
   recusaDoCampo(indice: number, campo: CampoDaRegra): string | null {
     return this.recusasPorCampo().get(`${indice}.${campo}`) ?? null;
   }
-
   /** As recusas do catálogo ficam no estado da classificação, que a troca de processo reinicia. */
   private readonly recusasDoCatalogo = this.store.classificacao.recusasDoCatalogo;
 
@@ -104,7 +116,6 @@ export class GravacaoDaClassificacao {
     if (this.recusasDoCatalogo().has(controle))
       this.recusasDoCatalogo.update((mapa) => semOsControles(mapa, (chave) => chave === controle));
   }
-
   /**
    * Remover a regra da posição muda as seguintes: a recusa dela sai, as das posteriores descem uma
    * posição e as anteriores ficam. As do corte, guardadas por índice, são todas esquecidas.
@@ -121,7 +132,6 @@ export class GravacaoDaClassificacao {
     if (restantes.length < this.recusasPorCampo().size)
       this.recusasPorCampo.set(new Map(restantes));
   }
-
   /**
    * As áreas que o cadastro lido não tem em todos os grupos da resolução do rascunho. Só avisa: a
    * gravação copia o quadro do cadastro que o servidor tem, que pode ter mudado depois da leitura,
@@ -149,7 +159,6 @@ export class GravacaoDaClassificacao {
       return conferencia.resultado === 'com-pendencias' ? conferencia.pendencias : [];
     },
   );
-
   /**
    * O resumo do que a gravação envia, ou `null` quando ela já se sabe recusada: sem confirmação, o
    * `gravar()` mostra a recusa sem chamar a API.
@@ -164,7 +173,6 @@ export class GravacaoDaClassificacao {
       rotuloDaArea: (codigo) => rotuloDaArea(this.quadroDoCorte(), codigo),
     });
   }
-
   /**
    * O passo Desempate adia a gravação dos critérios por área até a classificação: é aqui que eles
    * saem, e quem confirma precisa ver quais são.
@@ -182,7 +190,6 @@ export class GravacaoDaClassificacao {
       this.store.classificacao.gravada(),
     );
   }
-
   /**
    * O servidor recusa a classificação que deixa sem nota de área um critério de desempate já
    * gravado que a cita. Com o rascunho fora do ENEM pela média ponderada, a recusa é certa, e a
@@ -195,7 +202,6 @@ export class GravacaoDaClassificacao {
       .filter(({ semQuadro }) => semQuadro)
       .map(({ posicao }) => recusaPorCriterioGravadoSemQuadro(posicao));
   }
-
   /**
    * Grava a classificação do rascunho e, dando certo, as edições do ENEM aceitas. `passo` é o que
    * gravou: o resumo dele traz também as recusas dos campos do outro passo.
@@ -217,15 +223,14 @@ export class GravacaoDaClassificacao {
     const geracao = this.store.geracao();
     const comando = comoComandoDeClassificacao(this.classificacao());
     const resultado = await this.releitura.gravando(() =>
-      this.definirClassificacao(processoId, comando, geracao),
+      this.definirClassificacao(processoId, comando, geracao, passo),
     );
 
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok)
       return recusaDoServidor(resultado.problem, this.resumo(resultado.problem, passo));
-    return this.gravarEdicoesDoEnem(processoId, geracao);
+    return this.gravarEdicoesDoEnem(processoId, geracao, passo);
   }
-
   /**
    * Sem resposta conclusiva o servidor pode ter gravado, com ou sem quadro: o que ele tem fica
    * desconhecido.
@@ -234,14 +239,14 @@ export class GravacaoDaClassificacao {
     processoId: string,
     comando: DefinirClassificacaoRequest,
     geracao: number,
+    passo: PassoDaClassificacao,
   ): Promise<ResultadoGravacaoComInconclusiva> {
-    const resposta = await this.cadastro.definirClassificacao(processoId, comando);
+    const resposta = await this.cadastro.definirClassificacao(processoId, comando, passo);
     if (geracao !== this.store.geracao()) return resposta;
     if (resposta.ok) this.registrarGravacaoConcluida(comando.resolucaoPesoAreaEnem ?? null);
     else if (resposta.inconclusiva) this.store.classificacao.marcarDesconhecida();
     return resposta;
   }
-
   /** As recusas julgaram o envio anterior: o reenvio e a gravação aceita as tiram dos campos. */
   private esquecerRecusas(): void {
     this.recusasPorCampo.set(new Map());
@@ -251,17 +256,15 @@ export class GravacaoDaClassificacao {
     this.store.classificacao.recusaDasCasasArredondamento.set(null);
   }
 
-  private registrarGravacaoConcluida(resolucaoGravada: string | null): void {
+  private registrarGravacaoConcluida(resolucaoGravada: string | null, jaRelida = false): void {
     this.esquecerRecusas();
-    this.registrarQuadroCongelado(resolucaoGravada);
+    if (!jaRelida) this.registrarQuadroCongelado(resolucaoGravada);
     this.retirarEdicoesSeSemEnem();
   }
-
   /** A classificação gravada sem a nota do ENEM faz o servidor retirar as edições que tinha. */
   private retirarEdicoesSeSemEnem(): void {
     if (!this.classificacao().baseadoEmEnem) this.store.classificacao.edicoesGravadas.set([]);
   }
-
   /**
    * As edições do ENEM escolhidas na fórmula, gravadas depois da classificação: o servidor só as
    * aceita de processo cuja classificação gravada é baseada em ENEM. Sem edição escolhida não há o
@@ -270,22 +273,32 @@ export class GravacaoDaClassificacao {
   private async gravarEdicoesDoEnem(
     processoId: string,
     geracao: number,
+    passo: PassoDaClassificacao,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const draft = this.store.draft();
     const edicoes = draft.classificacao.edicoesEnem;
     if (!declaraEdicoesDoEnem(draft) || edicoes.length === 0) return { valid: true };
 
-    const resposta = await this.enviarEdicoes(processoId, edicoes);
+    const resposta = await this.enviarEdicoes(processoId, edicoes, passo);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     return resposta.ok
       ? this.edicoesAceitas(edicoes)
       : this.edicoesRecusadas(resposta.problem, resposta.inconclusiva);
   }
 
-  private enviarEdicoes(processoId: string, edicoes: readonly string[]) {
-    return this.cadastro.definirOpcoesDeclaradas(processoId, FATO_DA_EDICAO_DO_ENEM, {
-      opcoes: comoOpcoesDasEdicoes(edicoes),
-    });
+  private enviarEdicoes(
+    processoId: string,
+    edicoes: readonly string[],
+    passo: PassoDaClassificacao,
+  ) {
+    return this.cadastro.definirOpcoesDeclaradas(
+      processoId,
+      FATO_DA_EDICAO_DO_ENEM,
+      {
+        opcoes: comoOpcoesDasEdicoes(edicoes),
+      },
+      passo,
+    );
   }
 
   private edicoesAceitas(enviadas: readonly string[]): ValidacaoDoPasso {
@@ -293,7 +306,6 @@ export class GravacaoDaClassificacao {
     this.store.classificacao.recusaDasEdicoesDoEnem.set(null);
     return { valid: true };
   }
-
   /** Sem resposta conclusiva o servidor pode ter aceitado a lista: o que ele tem fica desconhecido. */
   private edicoesRecusadas(problema: ProblemDetails, inconclusiva: boolean): ValidacaoDoPasso {
     if (inconclusiva) this.store.classificacao.edicoesGravadas.set(null);
@@ -376,15 +388,4 @@ export class GravacaoDaClassificacao {
 
 function recusada(messages: string[]): Promise<ValidacaoDoPasso> {
   return Promise.resolve({ valid: false, messages });
-}
-
-function avisoDoCriterioSemArea(
-  { posicao, fora, todas }: PendenciaDoCriterioGravado,
-  resolucao: string,
-): string {
-  // Retirar todas as áreas deixaria o critério vazio, que o próprio Desempate recusa.
-  const correcao = todas
-    ? 'troque a regra do critério ou remova-o no passo Desempate e grave o passo'
-    : 'retire a área no passo Desempate e grave o passo';
-  return `Pelo cadastro de Peso por Área lido, o critério de desempate ${posicao} gravado cita ${fora.join(', ')}, que a resolução ${resolucao} não tem em todos os grupos, e a gravação deve ser recusada: ${correcao}, ou escolha outra resolução no passo ${NOME_DO_PASSO_DA_FORMULA}. Se o cadastro mudou, atualize a lista.`;
 }

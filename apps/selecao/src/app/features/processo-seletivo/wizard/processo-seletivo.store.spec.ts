@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { detalhe } from '../processo-seletivo.retomada.testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +7,7 @@ import { ProcessoSeletivoStore } from './processo-seletivo.store';
 
 describe('ProcessoSeletivoStore — ir para a fase do cronograma', () => {
   it('leva ao Cronograma e guarda a fase de destino', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
 
     store.irParaFase('MATRICULA');
 
@@ -15,7 +16,7 @@ describe('ProcessoSeletivoStore — ir para a fase do cronograma', () => {
   });
 
   it('não guarda a fase quando a navegação é recusada por gravação em curso', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     store.travamentoDeOrquestracao.set(true);
 
     store.irParaFase('MATRICULA');
@@ -27,7 +28,7 @@ describe('ProcessoSeletivoStore — ir para a fase do cronograma', () => {
 
 describe('ProcessoSeletivoStore — progresso', () => {
   it('substitui o conjunto de concluídos em syncCompleted', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
 
     store.syncCompleted([0, 3]);
     expect([...store.passosConcluidos()]).toEqual([0, 3]);
@@ -42,14 +43,14 @@ describe('ProcessoSeletivoStore — processo fora de rascunho', () => {
     detalhe({ id: 'p1', situacao: { codigo: status, rotulo: status } });
 
   it('sem detalhe lido, o processo não está fora de rascunho e a edição segue permitida', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
 
     expect(store.processoForaDeRascunho()).toBe(false);
     expect(store.edicaoPermitida()).toBe(true);
   });
 
   it('o status publicado confirma o processo fora de rascunho e encerra a edição', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
 
     store.remoteSnapshot.set(comStatus(SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
 
@@ -58,7 +59,7 @@ describe('ProcessoSeletivoStore — processo fora de rascunho', () => {
   });
 
   it('a publicação não confirmada bloqueia a edição sem dizer que o processo saiu do rascunho', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     store.remoteSnapshot.set(comStatus(SituacaoDoProcessoSeletivoCodigo.RASCUNHO));
 
     store.publicacaoNaoConfirmada.set(true);
@@ -76,7 +77,7 @@ describe('ProcessoSeletivoStore — várias seções numa só escrita', () => {
     });
 
   it('troca as seções informadas e mantém as demais', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     const identificacao = store.draft().identificacao;
 
     escreverCronogramaEDocumentos(store);
@@ -87,7 +88,7 @@ describe('ProcessoSeletivoStore — várias seções numa só escrita', () => {
   });
 
   it('não escreve com o processo fora de rascunho', () => {
-    const store = new ProcessoSeletivoStore();
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
     store.remoteSnapshot.set(
       detalhe({
         id: 'p1',

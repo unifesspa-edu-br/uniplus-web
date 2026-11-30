@@ -1,4 +1,4 @@
-import { tick } from './identificacao-identificador.testing';
+import { problema, tick } from './identificacao-identificador.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -37,23 +37,6 @@ const unidadeSeed = {
   vigenciaFim: null,
   criadoEm: '2026-06-10T12:00:00Z',
 };
-
-/**
- * Recusa no formato que a API realmente emite. O `apiResultInterceptor` só
- * parseia o `code` quando o content type é `application/problem+json` — sem o
- * header, tudo vira `unexpected_response` e a regra de rotação de chave não
- * chega a ser exercida.
- */
-function problema(status: number, code: string, title: string) {
-  return {
-    body: { type: 'about:blank', title, status, code, traceId: 'trace-1' },
-    opts: {
-      status,
-      statusText: title,
-      headers: { 'Content-Type': 'application/problem+json' },
-    },
-  };
-}
 
 describe('IdentificacaoPassoComponent', () => {
   let componente: IdentificacaoPassoComponent;
@@ -298,32 +281,35 @@ describe('IdentificacaoPassoComponent', () => {
       );
     });
 
-    /**
-     * Sem resposta conclusiva, o servidor pode ter gravado o valor novo. Voltar ao valor anterior
-     * precisa reenviar — senão o processo publicaria com o que o servidor gravou, não com o da tela.
-     */
-    it('reenvia depois de uma gravação inconclusiva, mesmo de volta ao valor anterior', async () => {
+    async function iniciarIdentificadorSemResposta() {
       preencherCamposDoComando();
       lerDetalhe(SituacaoDoProcessoSeletivoCodigo.RASCUNHO, 'ps-2027');
       detectar();
       store.patchObjectSection('identificacao', { identificadorLegivel: 'medicina-2027' });
-
       const primeira = componente.persistir();
+      const pedido = controller.expectOne(URL_DO_IDENTIFICADOR);
       const falha = problema(503, 'uniplus.internal.unexpected', 'Serviço indisponível');
-      controller.expectOne(URL_DO_IDENTIFICADOR).flush(falha.body, falha.opts);
+      pedido.flush(falha.body, falha.opts);
       await tick();
       expect((await primeira).valid).toBe(false);
-
+      return pedido;
+    }
+    it('bloqueia outro identificador e repete o pedido original', async () => {
+      const original = await iniciarIdentificadorSemResposta();
+      detectar();
+      expect(gravacao.identificadorEditavel()).toBe(false);
+      expect(componente.identificadorLegivel.disabled).toBe(true);
       store.patchObjectSection('identificacao', { identificadorLegivel: 'ps-2027' });
-      expect(componente.rotuloDeAvanco()).toBe('Gravar e avançar');
-      const segunda = componente.persistir();
-      const req = controller.expectOne(URL_DO_IDENTIFICADOR);
-      expect(req.request.body).toEqual({ identificadorLegivel: 'ps-2027' });
-      req.flush(null, { status: 204, statusText: 'No Content' });
-      await tick();
-
-      expect((await segunda).valid).toBe(true);
-      expect(componente.rotuloDeAvanco()).toBe('Próximo');
+      expect((await componente.persistir()).valid).toBe(false);
+      controller.expectNone(URL_DO_IDENTIFICADOR);
+      const repeticao = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
+      const pedido = controller.expectOne(URL_DO_IDENTIFICADOR);
+      expect(pedido.request.body).toEqual(original.request.body);
+      expect(pedido.request.headers.get('Idempotency-Key')).toBe(
+        original.request.headers.get('Idempotency-Key'),
+      );
+      pedido.flush(null, { status: 204, statusText: 'No Content' });
+      expect((await repeticao)?.ok).toBe(true);
     });
 
     it('não reenvia o valor anterior depois de uma recusa definitiva', async () => {
