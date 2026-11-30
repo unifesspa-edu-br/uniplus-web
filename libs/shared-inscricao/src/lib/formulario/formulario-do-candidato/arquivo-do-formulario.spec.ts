@@ -79,7 +79,7 @@ describe('arquivo importado no simulador', () => {
 
   it('o tipo do campo em texto, sem o código e o rótulo da resposta da API, é recusado com o caminho dele', () => {
     const subitem = {
-      dadoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO_MEMBRO_FAMILIA',
       ordem: 0,
       apresentacao: { ...APRESENTACAO, tipoDeCampo: 'ESCOLHA_UNICA' },
     };
@@ -93,7 +93,7 @@ describe('arquivo importado no simulador', () => {
 
   it('os valores de um subitem de grupo são conferidos, com o caminho dentro do grupo', () => {
     const subitem = {
-      dadoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO_MEMBRO_FAMILIA',
       ordem: 0,
       apresentacao: APRESENTACAO,
       valoresSelecionaveis: [null],

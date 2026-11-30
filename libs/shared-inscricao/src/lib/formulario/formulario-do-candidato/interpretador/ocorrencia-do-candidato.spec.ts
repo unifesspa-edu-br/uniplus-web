@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { titulosDasOcorrencias } from './ocorrencia-do-candidato';
 
-const candidato = { PARENTESCO: 'PROPRIO_CANDIDATO' };
-const filho = { PARENTESCO: 'FILHO' };
+const candidato = { PARENTESCO_MEMBRO_FAMILIA: 'PROPRIO_CANDIDATO' };
+const filho = { PARENTESCO_MEMBRO_FAMILIA: 'FILHO' };
 
 describe('titulosDasOcorrencias', () => {
   it('chama o candidato de "Você (candidato)" e numera os integrantes a partir de 1', () => {

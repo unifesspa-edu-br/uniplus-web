@@ -56,7 +56,11 @@ describe('moverItem', () => {
           paginaCodigo: 'S1',
           ocorrencias: { minimo: 0, maximo: null, incluiCandidato: false },
           regras: { exibicao: null, obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
-          subitens: [item('PARENTESCO', 0, 'S1', { regras: { exibicao: exibidoQuando('A') } })],
+          subitens: [
+            item('PARENTESCO_MEMBRO_FAMILIA', 0, 'S1', {
+              regras: { exibicao: exibidoQuando('A') },
+            }),
+          ],
         },
       ],
     });

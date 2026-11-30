@@ -15,6 +15,8 @@ export interface EntradaDaAvaliacao {
   readonly dadosConhecidos: Dados;
   /** O dia do envio, `AAAA-MM-DD`; nulo quando o envio não se sabe. */
   readonly diaDoEnvio: string | null;
+  readonly dataDaIdadeDaFamilia?: string;
+  readonly dataDaMaioridadeDaFamilia?: string;
   /**
    * Os dados de resposta fixa, que vêm da conta: valem como estão, sem conferência das restrições
    * (formato, tamanho), porque o candidato não tem como corrigi-los.

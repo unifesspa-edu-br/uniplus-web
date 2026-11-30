@@ -56,9 +56,9 @@ describe('FasePassoComponent', () => {
      * campos do grupo (ADR-0138, UNI-REQ-0069).
      */
     describe('repetir o documento pelas ocorrências de um grupo do formulário', () => {
-      const PARENTESCO = {
+      const PARENTESCO_MEMBRO_FAMILIA = {
         id: '01960000-0000-7000-0000-0000000000e2',
-        codigo: 'PARENTESCO',
+        codigo: 'PARENTESCO_MEMBRO_FAMILIA',
         nome: 'Parentesco',
         descricao: 'Grau de parentesco do membro.',
         dominio: DADO_OPCAO,
@@ -66,7 +66,7 @@ describe('FasePassoComponent', () => {
         cardinalidade: VALOR_UNICO,
         valoresDominio: ['FILHO', 'CONJUGE'],
         pontoResolucao: 'AVALIACAO',
-        binding: 'CAMPO_FORMULARIO:PARENTESCO',
+        binding: 'CAMPO_FORMULARIO:PARENTESCO_MEMBRO_FAMILIA',
         valoresDominioDeclarados: null,
         fonteValores: null,
         ativo: true,
@@ -80,7 +80,7 @@ describe('FasePassoComponent', () => {
         protecaoAprovada: true,
         operadoresAdmitidos: [{ codigo: OperadorCodigo.IGUAL, rotulo: 'é' }],
       };
-      const SUBITEM = item('PARENTESCO', 0, '', { paginaCodigo: null });
+      const SUBITEM = item('PARENTESCO_MEMBRO_FAMILIA', 0, '', { paginaCodigo: null });
       const FAMILIA: GrupoDoFormulario = {
         codigo: 'FAMILIA',
         ordem: 0,
@@ -134,7 +134,7 @@ describe('FasePassoComponent', () => {
         ).find(({ documento }) => documento.tipoDocumentoId === ID_CPF);
 
       beforeEach(() => {
-        TestBed.inject(CatalogoDeDados).dados.set([PARENTESCO]);
+        TestBed.inject(CatalogoDeDados).dados.set([PARENTESCO_MEMBRO_FAMILIA]);
         comCronograma(
           fase({}),
           fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
@@ -170,7 +170,7 @@ describe('FasePassoComponent', () => {
           gatilho()
             .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
             .map((dado) => dado.codigo),
-        ).toEqual(['PARENTESCO']);
+        ).toEqual(['PARENTESCO_MEMBRO_FAMILIA']);
         expect(documentos().resumos()[0]?.repeticao).toBe(
           'Um por ocorrência de Composição familiar',
         );
@@ -241,7 +241,7 @@ describe('FasePassoComponent', () => {
           gatilho()
             .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
             .map((dado) => dado.codigo),
-        ).toEqual(['PARENTESCO']);
+        ).toEqual(['PARENTESCO_MEMBRO_FAMILIA']);
       });
 
       it('a repetição herdada que deixou de valer diz o que fazer sem apontar campo que o documento não tem', () => {
@@ -276,11 +276,6 @@ describe('FasePassoComponent', () => {
      * Congelar o conjunto de fases vivas preserva o que estava valendo; começar
      * do zero apagaria a exigência das outras fases por causa de uma decisão
      * tomada numa só.
-     */
-    /**
-     * A fase lista o que exige, e o seletor oferece o resto: com setenta e quatro tipos no
-     * cadastro, uma caixa por documento em cada fase punha centenas de controles numa
-     * rolagem só, e o que o certame de fato exige ficava perdido entre eles.
      */
     it('oferece no seletor o documento que a fase ainda não exige', () => {
       comCronograma(fase({}));

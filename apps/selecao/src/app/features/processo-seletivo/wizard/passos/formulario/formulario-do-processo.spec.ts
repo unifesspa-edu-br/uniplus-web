@@ -105,7 +105,7 @@ const inscricao: FormularioDto = {
           exibicao: null,
           obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
         },
-        subitens: [dado('PARENTESCO', 0, '')],
+        subitens: [dado('PARENTESCO_MEMBRO_FAMILIA', 0, '')],
       },
     ],
   },
@@ -130,7 +130,7 @@ describe('formulário do processo no editor', () => {
       predicado: [[{ dado: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'X' }]],
     });
     expect(conteudo.grupos?.[0].subitens[0]).toMatchObject({
-      dadoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO_MEMBRO_FAMILIA',
       regras: { obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE } },
     });
     expect(conteudo.pressupostos).toEqual([]);
@@ -360,7 +360,12 @@ describe('dados acrescentados', () => {
   it('retorna somente os dados novos, inclusive grupos', () => {
     const depois = conteudoDoFormulario(inscricao);
     const antes = { ...depois, itens: (depois.itens ?? []).slice(0, 1), grupos: [] };
-    expect(dadosAcrescentados(antes, depois)).toEqual(['A', 'B', 'PARENTESCO', 'FAMILIA']);
+    expect(dadosAcrescentados(antes, depois)).toEqual([
+      'A',
+      'B',
+      'PARENTESCO_MEMBRO_FAMILIA',
+      'FAMILIA',
+    ]);
     expect(dadosAcrescentados(depois, depois)).toEqual([]);
   });
 });

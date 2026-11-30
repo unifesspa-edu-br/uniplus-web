@@ -82,6 +82,18 @@ describe('corpoDaAvaliacao: as ocorrências dos grupos', () => {
     });
   });
 
+  it('envia apenas as respostas, sem os valores calculados na avaliação', () => {
+    const respostas = { DATA_NASCIMENTO_MEMBRO_FAMILIA: '2009-03-10' };
+    const simulacao = {
+      grupos: { FAMILIA: [{ id: 'f1', respostas }] },
+      datasDeReferenciaDosDados: [{ dado: 'IDADE_MEMBRO_FAMILIA', data: '2027-03-10' }],
+    };
+    const corpo = corpoDaAvaliacao(inscricao(), simulacao, SEM_OFERTAS);
+    const envio = corpoDaGravacao(corpo, new Map(), []);
+    expect(envio.grupos).toEqual({ FAMILIA: [{ id: 'f1', respostas }] });
+    expect(JSON.stringify(envio)).not.toMatch(/IDADE_MEMBRO_FAMILIA|MAIOR_IDADE_MEMBRO_FAMILIA/);
+  });
+
   it('o grupo da tela sem ocorrências vai como lista vazia', () => {
     const corpo = corpoDaAvaliacao(inscricao(), { grupos: { FORMACAO: null } }, SEM_OFERTAS);
 

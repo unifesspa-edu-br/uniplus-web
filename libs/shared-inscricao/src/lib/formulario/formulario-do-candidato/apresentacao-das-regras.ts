@@ -39,7 +39,7 @@ export function apresentacaoDasRegras(
     termos: termosDasRegras(regras),
     coleta: coletaDasRegras(regras, fabricaDeCampos(regras, simulacao)),
     regras,
-    pressupostos: { dados: [] },
+    pressupostos: { dados: [], datasDeReferenciaDosDados: simulacao?.datasDeReferenciaDosDados },
   };
 }
 

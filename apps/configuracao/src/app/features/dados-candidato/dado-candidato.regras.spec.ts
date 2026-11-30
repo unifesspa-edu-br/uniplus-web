@@ -101,7 +101,7 @@ describe('o que a API recusa e a tela não oferece', () => {
         escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
       },
       {
-        codigo: 'PARENTESCO',
+        codigo: 'PARENTESCO_MEMBRO_FAMILIA',
         ativo: true,
         escopo: codigoComRotulo(EscopoDadoCodigo.MEMBRO_GRUPO, 'Membro do grupo'),
       },
@@ -131,7 +131,7 @@ describe('agregado de grupo', () => {
     };
     const catalogo = [
       { ...membro, codigo: 'TRABALHA' },
-      { ...membro, codigo: 'PARENTESCO', dominio: tipoOpcao },
+      { ...membro, codigo: 'PARENTESCO_MEMBRO_FAMILIA', dominio: tipoOpcao },
       { ...membro, codigo: 'RENDA', dominio: tipoNumerico },
       { ...membro, codigo: 'ANTIGO', ativo: false },
       {
@@ -143,7 +143,7 @@ describe('agregado de grupo', () => {
     ];
     expect(dadosDeMembroAgregaveis(catalogo).map((f) => f.codigo)).toEqual([
       'TRABALHA',
-      'PARENTESCO',
+      'PARENTESCO_MEMBRO_FAMILIA',
     ]);
   });
 

@@ -129,7 +129,11 @@ function dependenciasDosGrupos(
 ): DadoOuGrupoAOrdenar[] {
   return grupos.map((par, posicao) => ({
     codigo: par.grupo.codigo,
-    citados: [...dadosCitadosPor(par.pagina.exibicao), ...par.grupo.dadosDoCandidatoCitados],
+    citados: [
+      ...dadosCitadosPor(par.pagina.exibicao),
+      ...par.grupo.dadosDoCandidatoCitados,
+      ...(par.grupo.incluiCandidato ? ['DATA_NASCIMENTO'] : []),
+    ],
     prioridade: primeiraPrioridade + posicao,
   }));
 }

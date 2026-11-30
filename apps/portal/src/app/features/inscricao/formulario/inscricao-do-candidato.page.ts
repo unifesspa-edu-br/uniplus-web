@@ -176,7 +176,20 @@ export class InscricaoDoCandidatoPage implements OnInit {
     ReadonlyMap<string, Readonly<Record<string, ValorJson>>>
   >(
     () =>
-      new Map([...this.derivadosPorFormulario()].map(([codigo, d]) => [codigo, pressupostosDe(d)])),
+      new Map(
+        [...this.derivadosPorFormulario()].map(([codigo, d]) => [
+          codigo,
+          {
+            ...pressupostosDe(d),
+            ...(this.preenchimento.simulacao().respostas?.['DATA_NASCIMENTO'] === undefined
+              ? {}
+              : {
+                  DATA_NASCIMENTO: this.preenchimento.simulacao().respostas?.['DATA_NASCIMENTO'],
+                }),
+          },
+        ]),
+      ),
+    { equal: (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]) },
   );
 
   protected readonly passoDaRecusa = computed(() =>

@@ -121,12 +121,17 @@ describe('FormularioDoCandidatoComponent', () => {
   });
 
   it('no grupo que inclui o candidato, os outros integrantes não oferecem o parentesco de próprio candidato', () => {
-    const parentesco = campoApresentado('PARENTESCO', 'Parentesco', 'ESCOLHA_UNICA', {
-      valoresSelecionaveis: [
-        { codigo: 'PROPRIO_CANDIDATO', descricao: 'Próprio candidato', ordem: 0 },
-        { codigo: 'MAE', descricao: 'Mãe', ordem: 1 },
-      ],
-    });
+    const parentesco = campoApresentado(
+      'PARENTESCO_MEMBRO_FAMILIA',
+      'Parentesco',
+      'ESCOLHA_UNICA',
+      {
+        valoresSelecionaveis: [
+          { codigo: 'PROPRIO_CANDIDATO', descricao: 'Próprio candidato', ordem: 0 },
+          { codigo: 'MAE', descricao: 'Mãe', ordem: 1 },
+        ],
+      },
+    );
     cenario.montar({
       ...FORMULARIO_DE_ENDERECO_COM_ALDEIA,
       coleta: {
@@ -146,7 +151,7 @@ describe('FormularioDoCandidatoComponent', () => {
           {
             codigo: CODIGO_DA_SECAO_DE_DADOS,
             grupos: [
-              grupoDasRegras('FAMILIA', [itemDasRegras('PARENTESCO')], {
+              grupoDasRegras('FAMILIA', [itemDasRegras('PARENTESCO_MEMBRO_FAMILIA')], {
                 ocorrencias: { minimo: 1, incluiCandidato: true },
               }),
             ],

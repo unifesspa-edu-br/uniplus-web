@@ -163,8 +163,8 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
   });
 
   describe('o campo de membro de grupo repetível', () => {
-    const PARENTESCO = doProcesso({
-      codigo: 'PARENTESCO',
+    const PARENTESCO_MEMBRO_FAMILIA = doProcesso({
+      codigo: 'PARENTESCO_MEMBRO_FAMILIA',
       nome: 'Parentesco',
       dominio: DADO_OPCAO,
       valoresDominio: ['FILHO', 'CONJUGE'],
@@ -172,13 +172,16 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
     });
     const comParentesco: ProducaoDosDados = {
       ...PRODUCAO,
-      catalogo: new Map([...PRODUCAO.catalogo, ['PARENTESCO', PARENTESCO]]),
+      catalogo: new Map([
+        ...PRODUCAO.catalogo,
+        ['PARENTESCO_MEMBRO_FAMILIA', PARENTESCO_MEMBRO_FAMILIA],
+      ]),
     };
 
     it('só é oferecido ao documento que se repete pelo grupo que o coleta', () => {
       const oferecidos = (repeticao: ReadonlySet<string>) =>
         codigos(
-          dadosDoGatilhoNaFase([...DADOS, PARENTESCO], na('INSCRICAO'), {
+          dadosDoGatilhoNaFase([...DADOS, PARENTESCO_MEMBRO_FAMILIA], na('INSCRICAO'), {
             producao: comParentesco,
             dominiosDinamicos: DOMINIOS,
             camposDaRepeticao: repeticao,
@@ -186,18 +189,30 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
         );
 
       expect(oferecidos(new Set())).toEqual(['PCD']);
-      expect(oferecidos(new Set(['PARENTESCO']))).toEqual(['PCD', 'PARENTESCO']);
+      expect(oferecidos(new Set(['PARENTESCO_MEMBRO_FAMILIA']))).toEqual([
+        'PCD',
+        'PARENTESCO_MEMBRO_FAMILIA',
+      ]);
     });
 
     it('citado fora da repetição, recusa a condição e leva ao grupo que o coleta', () => {
       const comFamilia: ProducaoDosDados = {
         ...comParentesco,
         grupos: new Map([
-          ['FAMILIA', { codigo: 'FAMILIA', rotulo: 'Composição familiar', campos: ['PARENTESCO'] }],
+          [
+            'FAMILIA',
+            {
+              codigo: 'FAMILIA',
+              rotulo: 'Composição familiar',
+              campos: ['PARENTESCO_MEMBRO_FAMILIA'],
+            },
+          ],
         ]),
       };
       const documento = exigencia({
-        condicoes: [{ clausula: 1, dado: 'PARENTESCO', operador: 'IGUAL', valor: 'FILHO' }],
+        condicoes: [
+          { clausula: 1, dado: 'PARENTESCO_MEMBRO_FAMILIA', operador: 'IGUAL', valor: 'FILHO' },
+        ],
       });
       const nomes = { dado: (codigo: string) => codigo, fase: (codigo: string) => codigo };
 
@@ -205,13 +220,18 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
         {
           indice: 0,
           orientacao:
-            '“PARENTESCO” é campo do grupo “Composição familiar” e só condiciona documento que se repete por ele. ' +
+            '“PARENTESCO_MEMBRO_FAMILIA” é campo do grupo “Composição familiar” e só condiciona documento que se repete por ele. ' +
             'Como resolver: escolha “Composição familiar” em “Repetir por”; ou retire esta condição.',
         },
       ]);
-      expect(recusasDeFaseDoGatilho(documento, comFamilia, nomes, new Set(['PARENTESCO']))).toEqual(
-        [],
-      );
+      expect(
+        recusasDeFaseDoGatilho(
+          documento,
+          comFamilia,
+          nomes,
+          new Set(['PARENTESCO_MEMBRO_FAMILIA']),
+        ),
+      ).toEqual([]);
     });
   });
 

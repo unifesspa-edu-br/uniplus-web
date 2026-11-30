@@ -315,7 +315,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     irAoCampo: (campo) => this.irAoCampoDaRecusa(campo, true),
   });
   protected readonly erros = this.recusas.erros;
-  /** As recusas do servidor que ainda valem: a resposta corrigida leva a recusa dela. */
   readonly errosVigentes = this.erros;
   irAoCampoDaRecusa(campo: string, depoisDeRenderizar = false): void {
     const { errosVigentes, passos, simulacao } = this;
@@ -330,6 +329,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     grupos: this.dados.grupos(),
     paginasConcluidas: [...this.navegacao.concluidas()],
     pressupostos: this.pressupostos(),
+    datasDeReferenciaDosDados: this.formulario().pressupostos.datasDeReferenciaDosDados,
     envio: this.envio(),
   }));
   /** O dia do envio, que os campos de data usam para dizer os limites; nulo sem envio que valha. */

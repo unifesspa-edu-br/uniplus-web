@@ -74,9 +74,12 @@ export const FAMILIA: GrupoApresentado = {
   ocorrencias: { minimo: 1, incluiCandidato: true },
   subitens: [],
 };
-export const CANDIDATO = { id: 'o1', respostas: { PARENTESCO: 'PROPRIO_CANDIDATO' } };
-export const MAE = { id: 'o2', respostas: { PARENTESCO: 'MAE' } };
-export const PAI = { id: 'o3', respostas: { PARENTESCO: 'PAI' } };
+export const CANDIDATO = {
+  id: 'o1',
+  respostas: { PARENTESCO_MEMBRO_FAMILIA: 'PROPRIO_CANDIDATO' },
+};
+export const MAE = { id: 'o2', respostas: { PARENTESCO_MEMBRO_FAMILIA: 'MAE' } };
+export const PAI = { id: 'o3', respostas: { PARENTESCO_MEMBRO_FAMILIA: 'PAI' } };
 
 /** O documento que se repete por integrante a partir da própria regra de documento, sob um grupo de alternativas escolhido uma vez. */
 export const documentoRepetido = (nome: string, ocorrenciaId: string, situacao = 'PENDENTE') =>

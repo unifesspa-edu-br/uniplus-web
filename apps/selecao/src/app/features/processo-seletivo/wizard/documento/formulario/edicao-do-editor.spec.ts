@@ -28,12 +28,12 @@ const DADOS: readonly DadoDoFormulario[] = [
     ativo: true,
   },
   {
-    codigo: 'PARENTESCO',
+    codigo: 'PARENTESCO_MEMBRO_FAMILIA',
     nome: 'Parentesco',
     dominio: DADO_OPCAO,
     valoresDominio: ['PROPRIO_CANDIDATO'],
     cardinalidade: VALOR_UNICO,
-    binding: 'CAMPO_FORMULARIO:PARENTESCO',
+    binding: 'CAMPO_FORMULARIO:PARENTESCO_MEMBRO_FAMILIA',
     operadoresAdmitidos: IGUALDADE,
     fonteValores: null,
     escopo: 'MEMBRO_GRUPO',
@@ -46,7 +46,11 @@ describe('edição do documento pelo editor', () => {
     const original = {
       ...formulario(),
       grupos: [
-        { codigo: 'familia', paginaCodigo: 'dados', subitens: [{ codigoDoDado: 'PARENTESCO' }] },
+        {
+          codigo: 'familia',
+          paginaCodigo: 'dados',
+          subitens: [{ codigoDoDado: 'PARENTESCO_MEMBRO_FAMILIA' }],
+        },
       ],
     };
     let atual = aceita(conteudoDoDocumento(original, CATALOGOS));

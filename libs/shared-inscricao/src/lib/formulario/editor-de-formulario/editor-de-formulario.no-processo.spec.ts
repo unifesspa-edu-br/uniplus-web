@@ -49,9 +49,9 @@ describe('EditorDeFormularioComponent: no processo', () => {
       dado('A'),
       dado('B'),
       dado('C'),
-      { ...dado('PARENTESCO'), escopo: 'MEMBRO_GRUPO' },
+      { ...dado('PARENTESCO_MEMBRO_FAMILIA'), escopo: 'MEMBRO_GRUPO' },
     ]);
-    cenario.entrada('dadosDaInscricao', ['PARENTESCO']);
+    cenario.entrada('dadosDaInscricao', ['PARENTESCO_MEMBRO_FAMILIA']);
     cenario.detectar();
 
     const alternativa = [
@@ -69,7 +69,7 @@ describe('EditorDeFormularioComponent: no processo', () => {
     expect(
       grupoNovo,
       'nem por isso o dado de membro da inscrição volta a ser coletável aqui',
-    ).not.toContain('PARENTESCO');
+    ).not.toContain('PARENTESCO_MEMBRO_FAMILIA');
   });
 
   it('na própria inscrição, os dados dela não viram conhecidos antes: o primeiro campo não cita o que vem depois', () => {

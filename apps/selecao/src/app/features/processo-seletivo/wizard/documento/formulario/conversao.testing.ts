@@ -15,7 +15,7 @@ import type {
 export const CATALOGOS: CatalogosDaConversaoDoFormulario = {
   dados: [
     { codigo: 'RENDA', tipoDeCampo: 'NUMERO' },
-    { codigo: 'PARENTESCO', tipoDeCampo: 'ESCOLHA_UNICA' },
+    { codigo: 'PARENTESCO_MEMBRO_FAMILIA', tipoDeCampo: 'ESCOLHA_UNICA' },
   ],
   termos: [
     { termoId: 'termo', termoCodigo: 'CONSENTIMENTO', versaoId: 'primeira', versaoNumero: 1 },
@@ -31,7 +31,7 @@ export function formulario(): DocumentoDaConfiguracaoFormulario {
     modeloOrigemCodigo: 'MODELO',
     paginas: [{ codigo: 'dados', tipo: TipoDaPaginaDoFormulario.SECAO }],
     itens: [{ codigoDoDado: 'RENDA', exibicao: null }],
-    grupos: [{ codigo: 'familia', subitens: [{ codigoDoDado: 'PARENTESCO' }] }],
+    grupos: [{ codigo: 'familia', subitens: [{ codigoDoDado: 'PARENTESCO_MEMBRO_FAMILIA' }] }],
     termos: [{ codigo: 'aceite', termoCodigo: 'CONSENTIMENTO', versaoNumero: 1 }],
   };
 }
