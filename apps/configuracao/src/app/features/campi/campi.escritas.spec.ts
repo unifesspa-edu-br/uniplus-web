@@ -25,6 +25,21 @@ describe('CampiPage — escritas pela interface', () => {
     }
   });
 
+  it('sem CEP, anuncia UF e cidade como obrigatórias', async () => {
+    await pagina.abrirNovoCampus();
+    pagina.elemento<HTMLButtonElement>('ui-endereco-geo .endereco-geo__link').click();
+    await pagina.propagar();
+    const endereco = pagina.elemento<HTMLElement>('ui-endereco-geo');
+    const uf = endereco.querySelector('select[id$="-uf"]') as HTMLSelectElement;
+    const cidade = endereco.querySelector('ui-valor-de-municipio input') as HTMLInputElement;
+    for (const campo of [uf, cidade]) {
+      expect(
+        endereco.querySelector(`label[for="${campo.id}"]`)?.classList.contains('is-required'),
+      ).toBe(true);
+      expect(campo.getAttribute('aria-required')).toBe('true');
+    }
+  });
+
   it('gravação pendente deixa o formulário somente leitura e impede fechar', async () => {
     await pagina.preencherNovoCampus();
     const salvar = pagina.elemento<HTMLButtonElement>('button[form="cfg-campus-form"]');

@@ -109,6 +109,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
         }
       </div>
       <ui-file-upload
+        [isRequired]="obrigatorio()"
         [fieldLabel]="'Enviar ' + alvo().nome"
         [nomeDaLista]="alvo().nome"
         [itens]="itensDaLista()"
@@ -137,6 +138,7 @@ export class EnvioDoDocumentoComponent {
 
   /** A exigência a que os arquivos desta lista atendem. */
   readonly alvo = input.required<AlvoDoEnvio>();
+  readonly obrigatorio = input(false);
   readonly formatos = input.required<DocumentoExigido['formatos']>();
   /** O limite de tamanho de cada arquivo, como a API o informa para a exigência. */
   readonly tamanhoMaximoBytes = input.required<number>();

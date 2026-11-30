@@ -108,6 +108,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
                 ocorrenciaId: exigida.ocorrenciaId,
                 nome: exigida.texto,
               }"
+              [obrigatorio]="documento.obrigatorio"
               [formatos]="documento.formatos"
               [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
               [quantidadeMinima]="documento.quantidadeMinima"

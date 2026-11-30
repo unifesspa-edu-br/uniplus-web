@@ -214,11 +214,18 @@ describe('Foco e mensagens do formulário de locais de oferta', () => {
     expect(document.activeElement).toBe(mensagemDoEndereco(pagina));
   });
 
-  it('comunica que a cidade é obrigatória no preenchimento manual', async () => {
-    await abrirCadastroPreenchido(pagina);
+  it('sem CEP, anuncia UF e cidade como obrigatórias', async () => {
+    await abrirCadastroComCampi(pagina);
     pagina.elemento<HTMLButtonElement>('ui-endereco-geo .endereco-geo__link').click();
     await pagina.propagar();
-    const cidade = pagina.elemento<HTMLInputElement>('ui-valor-de-municipio input');
-    expect(cidade.getAttribute('aria-required')).toBe('true');
+    const endereco = pagina.elemento<HTMLElement>('ui-endereco-geo');
+    const uf = endereco.querySelector('select[id$="-uf"]') as HTMLSelectElement;
+    const cidade = endereco.querySelector('ui-valor-de-municipio input') as HTMLInputElement;
+    for (const campo of [uf, cidade]) {
+      expect(
+        endereco.querySelector(`label[for="${campo.id}"]`)?.classList.contains('is-required'),
+      ).toBe(true);
+      expect(campo.getAttribute('aria-required')).toBe('true');
+    }
   });
 });
