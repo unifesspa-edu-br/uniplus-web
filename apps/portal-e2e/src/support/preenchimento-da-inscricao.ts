@@ -74,10 +74,7 @@ async function conferirNomesDaConta(page: Page, persona: Persona): Promise<void>
   await expect(page.getByText(/^Vem da sua conta e não pode ser alterado aqui\./)).toBeVisible();
 }
 
-async function preencherDocumentoDeIdentidade(page: Page, persona: Persona): Promise<void> {
-  await escolher(page, 'Nacionalidade', 'Brasileiro nato');
-  await expect(campo(page, 'CPF')).toHaveValue(persona.cpfMascarado);
-  await campo(page, 'Número do RG').fill(persona.rg);
+async function preencherOrgaoEmissorDoRg(page: Page): Promise<void> {
   // Só o "Outro" pede o nome do órgão; com um órgão da lista, o campo sai de novo.
   const orgaoEmissor = lista(page, 'Órgão emissor do RG');
   const nomeDoOrgao = campo(page, 'Nome do órgão emissor');
@@ -85,6 +82,20 @@ async function preencherDocumentoDeIdentidade(page: Page, persona: Persona): Pro
   await expect(nomeDoOrgao).toBeVisible();
   await orgaoEmissor.selectOption({ label: ORGAO_EMISSOR });
   await expect(nomeDoOrgao).toHaveCount(0);
+}
+
+async function preencherDocumentoDeIdentidade(page: Page, persona: Persona): Promise<void> {
+  await escolher(page, 'Nacionalidade', 'Brasileiro nato');
+  await expect(campo(page, 'CPF')).toHaveValue(persona.cpfMascarado);
+  const documento = lista(page, 'Documento de identificação');
+  await expect(documento).toHaveAttribute('id', /.+/);
+  const id = await documento.getAttribute('id');
+  await expect(page.locator(`label[for="${id}"]`)).toHaveClass(/\bis-required\b/);
+  await documento.selectOption('');
+  await expect(campo(page, 'Número do RG')).toBeHidden();
+  await documento.selectOption({ label: 'RG' });
+  await campo(page, 'Número do RG').fill(persona.rg);
+  await preencherOrgaoEmissorDoRg(page);
   await lista(page, 'UF de emissão do RG').selectOption({ label: persona.uf });
   await campo(page, 'Data de emissão do RG').fill('1990-05-10');
 }
