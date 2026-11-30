@@ -1,6 +1,11 @@
+import {
+  BlocoSistemaCodigo,
+  TipoPaginaFormularioCodigo,
+  type FormularioApresentadoDoProcessoDto,
+} from '@uniplus/shared-data/selecao';
 import { expect, test } from '@playwright/test';
 import { mockPermissoesEfetivas, runAxeWcagAA } from '@uniplus/shared-e2e';
-import { PAGINA_BLOCO, valorDoEnum } from '../fixtures/valor-do-enum';
+import { valorDoEnum } from '../fixtures/valor-do-enum';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
@@ -19,18 +24,18 @@ const FORMULARIO = {
         codigo: 'DOCUMENTOS',
         codigoNasRegras: null,
         ordem: 0,
-        tipo: PAGINA_BLOCO,
-        bloco: valorDoEnum('COMPROVACAO_DOCUMENTAL', 'Comprovação documental'),
+        tipo: valorDoEnum(TipoPaginaFormularioCodigo.BLOCO, 'Bloco'),
+        bloco: valorDoEnum(BlocoSistemaCodigo.COMPROVACAO_DOCUMENTAL, 'Comprovação documental'),
         apresentacao: { titulo: 'Documentos', descricao: null, aviso: null },
       },
     ],
     termos: [],
     coleta: { itens: [], grupos: [] },
     regras: { paginas: [], termos: [], derivacoes: [], agregados: [] },
-    pressupostos: { fatos: [], dataReferenciaFatos: null, fusoDoEnvio: null },
+    pressupostos: { fatos: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
   },
   comprovacaoDocumental: [],
-};
+} satisfies FormularioApresentadoDoProcessoDto;
 
 const RECUSAS = [
   {

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import { ReferenciaTipoCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { FaseDoCronograma, RecursoDaFase } from '../../../processo-seletivo.models';
@@ -287,6 +288,21 @@ describe('RecusasDoServidorNasFases: a conferir de novo', () => {
     alterar({ ...COM_REGRA, regraRecurso: { ...REGRA, prazoValor: '5' } });
 
     expect([estado('produtos'), estado('recurso.prazoValor')]).toEqual([false, true]);
+  });
+
+  it('preserva a recusa com referência temporal e detecta sua alteração', () => {
+    const referencia = {
+      tipo: ReferenciaTipoCodigo.DATA_ESPECIFICA,
+      data: '2027-01-10',
+      faseCanonicaId: null,
+    };
+    const fase = { ...COM_REGRA, referenciaTemporalDosDados: referencia };
+    alterar(fase);
+    registrar(recusasNasFases, 2, [fase], [recusa('fases[0].produtos')]);
+    expect(estado('produtos')).toBe(false);
+
+    alterar({ ...fase, referenciaTemporalDosDados: { ...referencia, data: '2027-01-11' } });
+    expect(estado('produtos')).toBe(true);
   });
 
   it('não conta a mudança de posição como alteração da fase', () => {

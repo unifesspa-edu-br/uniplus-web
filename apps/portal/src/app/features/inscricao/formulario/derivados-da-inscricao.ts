@@ -17,7 +17,10 @@ export function derivadosDoFormulario(
 ): DerivadoNaTela[] {
   const { pressupostos } = formulario.formulario;
   const citados = new Map(pressupostos.fatos.map((p) => [p.fatoCodigo, p]));
-  return derivadosDoSistema(respostas, pressupostos.dataReferenciaFatos)
+  return derivadosDoSistema(
+    respostas,
+    pressupostos.datasDeReferenciaDosDados.find((data) => data.dado === 'FAIXA_ETARIA')?.data,
+  )
     .filter((d) => citados.has(d.fatoCodigo))
     .map((d) => ({ ...d, rotulo: citados.get(d.fatoCodigo)?.rotulo ?? d.fatoCodigo }));
 }

@@ -91,6 +91,9 @@ function comoComandoDoQueAFaseDeclara(fase: FaseDoCronograma): DeclaracoesDaFase
     regraRecurso: fase.regraRecurso === null ? null : comoComandoDeRecursoDaFase(fase.regraRecurso),
     tiposDeDecisao: tiposDeDecisaoParaComando(fase.tiposDeDecisao),
     regraDeHomologacao: regraDeHomologacaoComoInput(fase.regraDeHomologacao),
+    ...(fase.referenciaTemporalDosDados == null
+      ? {}
+      : { referenciaTemporalDosDados: fase.referenciaTemporalDosDados }),
   };
 }
 

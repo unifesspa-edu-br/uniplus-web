@@ -7,6 +7,7 @@ import { localDaBancaEnviada } from '../../../shared/bancas/campo-da-banca';
 import { notaDaBanca } from '../../../shared/bancas/recusas-das-bancas';
 import { localDaRecusa, type LocalDaRecusa } from '../../../shared/recusas/local-da-recusa';
 import type { RecusaOrdenada } from '../../../shared/recusas/ordem-das-recusas';
+import { faseComoNoFormulario } from '../cronograma-form';
 
 /**
  * A recusa da gravação, guardada com a parte do cadastro a que pertence e com o que a fase tinha
@@ -114,6 +115,6 @@ function guardar(
   resposta: number,
   { fase, campo, parte, nota }: LugarNaFase,
 ): RecusaDaFaseGuardada {
-  const conteudoEnviado = conteudoDaParte(fase, parte);
+  const conteudoEnviado = conteudoDaParte(faseComoNoFormulario(fase), parte);
   return { ...recusa, campo, resposta, origem: 'gravacao', nota, parte, conteudoEnviado };
 }

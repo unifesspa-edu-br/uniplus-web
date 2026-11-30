@@ -87,6 +87,13 @@ function faseDe(fase: FaseDoDto): FaseDoCronograma {
     ...agendaDaFaseDe(fase.cronograma),
     ...publicacoesDaFaseDe(fase.publicacoes),
     bancasRequeridas: fase.bancasRequeridas.map(bancaRequeridaDe),
+    referenciaTemporalDosDados:
+      fase.referenciaTemporalDosDados == null
+        ? null
+        : {
+            ...fase.referenciaTemporalDosDados,
+            tipo: fase.referenciaTemporalDosDados.tipo.codigo,
+          },
   };
 }
 

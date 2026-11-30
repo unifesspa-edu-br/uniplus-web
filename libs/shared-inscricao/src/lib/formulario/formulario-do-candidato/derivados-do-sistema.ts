@@ -15,9 +15,12 @@ export interface DerivadoDoSistema {
  */
 export function derivadosDoSistema(
   respostas: Readonly<Record<string, ValorJson>>,
-  dataReferenciaFatos: string | null | undefined,
+  dataDeReferenciaDosDados: string | null | undefined,
 ): DerivadoDoSistema[] {
-  return [...faixaEtariaDerivada(respostas, dataReferenciaFatos), ...residenciaDerivada(respostas)];
+  return [
+    ...faixaEtariaDerivada(respostas, dataDeReferenciaDosDados),
+    ...residenciaDerivada(respostas),
+  ];
 }
 
 function faixaEtariaDerivada(

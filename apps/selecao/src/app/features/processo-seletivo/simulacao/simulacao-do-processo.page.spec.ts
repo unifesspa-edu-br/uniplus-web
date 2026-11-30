@@ -44,7 +44,7 @@ const FORMULARIO_DA_HABILITACAO: FormularioApresentadoDoProcessoDto = {
     termos: [],
     coleta: { itens: [], grupos: [] },
     regras: { paginas: [], termos: [], derivacoes: [], agregados: [] },
-    pressupostos: { fatos: [], dataReferenciaFatos: null, fusoDoEnvio: null },
+    pressupostos: { fatos: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
   },
   comprovacaoDocumental: [
     {
