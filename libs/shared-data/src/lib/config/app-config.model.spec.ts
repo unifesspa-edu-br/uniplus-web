@@ -8,7 +8,7 @@ const BASE: AppConfig = {
     issuerUrl: 'http://localhost:8080/realms/unifesspa',
     clientId: 'selecao-web',
     antecedenciaDaRenovacaoEmSegundos: 60,
-    periodoMaximoDaSessaoEmSegundos: 36000,
+    periodoMaximoDaSessaoEmSegundos: 86400,
   },
 };
 
@@ -57,10 +57,10 @@ describe('resolveOidcConfig', () => {
   );
 
   it('devolve o período máximo da sessão informado', () => {
-    expect(resolveOidcConfig(BASE).periodoMaximoDaSessaoEmSegundos).toBe(36000);
+    expect(resolveOidcConfig(BASE).periodoMaximoDaSessaoEmSegundos).toBe(86400);
   });
 
-  it.each([undefined, 0, -5, Number.NaN, '36000'])(
+  it.each([undefined, 0, -5, Number.NaN, '86400'])(
     'recusa o período máximo da sessão %s',
     (valor) => {
       const config = { ...BASE, oidc: { ...BASE.oidc, periodoMaximoDaSessaoEmSegundos: valor } };

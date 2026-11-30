@@ -5,7 +5,7 @@ import {
 } from './prazo-da-credencial';
 
 const INATIVIDADE_EM_SEGUNDOS = 1800;
-const PERIODO_MAXIMO_EM_SEGUNDOS = 36000;
+const PERIODO_MAXIMO_EM_SEGUNDOS = 86400;
 const AUTENTICADO_EM = 1000;
 
 function ler(

@@ -4,7 +4,7 @@ import { AuthService } from './auth.service';
 import type { AuthConfig } from '../models/auth-config.model';
 import { espiarCriacaoDoKeycloak } from './auth.service.testing';
 
-const PERIODO_MAXIMO_EM_SEGUNDOS = 36000;
+const PERIODO_MAXIMO_EM_SEGUNDOS = 86400;
 const AUTENTICADO_EM = 1000;
 
 const configDeTeste: AuthConfig = {
