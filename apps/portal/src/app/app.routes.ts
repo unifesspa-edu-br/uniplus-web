@@ -21,6 +21,14 @@ export const appRoutes: Routes = [
     loadComponent: () => import('./layout/portal-shell').then((m) => m.PortalShellComponent),
     children: [
       {
+        path: 'acessibilidade',
+        title: 'Acessibilidade',
+        loadComponent: () =>
+          import('./features/acessibilidade/declaracao-de-acessibilidade.page').then(
+            (m) => m.DeclaracaoDeAcessibilidadePage,
+          ),
+      },
+      {
         // Consulta pública de processos seletivos — sem autenticação. Traz o
         // destaque de hero e a lista de certames na mesma tela.
         path: 'processos',

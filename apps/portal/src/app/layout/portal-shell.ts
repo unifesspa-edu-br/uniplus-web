@@ -148,7 +148,15 @@ interface PortalFooterGroup {
         </div>
         <div class="portal-footer__bottom">
           <span>© 2026 Unifesspa — Sistema Uni+ · CTIC</span>
-          <span class="portal-footer__badges">WCAG 2.1 AA · e-MAG 3.1 · Gov.br DS</span>
+          <span class="portal-footer__badges">
+            <a
+              routerLink="/acessibilidade"
+              aria-label="WCAG 2.1 AA · e-MAG 3.1: declaração de acessibilidade"
+            >
+              WCAG 2.1 AA · e-MAG 3.1
+            </a>
+            · Gov.br DS
+          </span>
         </div>
       </footer>
     </div>
@@ -194,7 +202,7 @@ export class PortalShellComponent {
       links: [
         { label: 'Mapa do site' },
         { label: 'Política de privacidade' },
-        { label: 'Acessibilidade' },
+        { label: 'Acessibilidade', routerLink: '/acessibilidade' },
       ],
     },
   ];
