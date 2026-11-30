@@ -35,12 +35,7 @@ import {
 import { quadroDoCorte, rotuloDaArea } from '../eliminacao/regras-de-eliminacao';
 import { confirmacaoDaClassificacao } from './confirmacao-da-classificacao';
 import { LeituraDoCadastroDePesos } from './leitura-do-cadastro-de-pesos.service';
-import { comoComandoDeClassificacao, recusaNoPassoDaFormula } from './classificacao-para-comando';
-import {
-  FATO_DA_EDICAO_DO_ENEM,
-  comoOpcoesDasEdicoes,
-  declaraEdicoesDoEnem,
-} from './edicoes-do-enem';
+import { comoComandoDeClassificacao } from './classificacao-para-comando';
 import {
   type ControleDoCatalogo,
   recusasDoCatalogo,
@@ -72,7 +67,7 @@ const MENSAGEM_SEM_CADASTRO_DO_PROCESSO =
 /**
  * A gravação da classificação inteira — regra de cálculo, precisão, ordem de alocação e o vetor de
  * eliminação — num comando só, e o que ela diz ao responder: as recusas por campo das regras, o
- * quadro de pesos que o servidor congelou e as edições do ENEM, gravadas depois.
+ * quadro de pesos que o servidor congelou.
  *
  * Os passos Fórmula e Eliminação gravam por aqui, cada um com o que o rascunho tem nos dois: o
  * comando substitui a classificação inteira, e não há gravação parcial dela.
@@ -80,18 +75,14 @@ const MENSAGEM_SEM_CADASTRO_DO_PROCESSO =
 @Injectable()
 export class GravacaoDaClassificacao {
   constructor() {
-    inject(GravacaoDoProcesso, { optional: true })
-      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
+    this.gravacaoDoProcesso?.gravacaoConfirmadaNaRepeticao
+      .pipe(takeUntilDestroyed())
       .subscribe((aviso) => {
-        if (aviso.recurso === 'classificacao') {
-          this.registrarGravacaoConcluida(this.classificacao().resolucaoPesoAreaEnem || null, true);
-        }
-        if (aviso.recurso === 'opcoesDeclaradas') {
-          this.edicoesAceitas(this.store.classificacao.edicoesGravadas() ?? []);
-        }
+        if (aviso.recurso === 'classificacao') this.esquecerRecusas();
       });
   }
 
+  private readonly gravacaoDoProcesso = inject(GravacaoDoProcesso, { optional: true });
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private readonly cadastroDePesos = inject(LeituraDoCadastroDePesos);
@@ -203,7 +194,7 @@ export class GravacaoDaClassificacao {
       .map(({ posicao }) => recusaPorCriterioGravadoSemQuadro(posicao));
   }
   /**
-   * Grava a classificação do rascunho e, dando certo, as edições do ENEM aceitas. `passo` é o que
+   * Grava a classificação do rascunho. `passo` é o que
    * gravou: o resumo dele traz também as recusas dos campos do outro passo.
    */
   gravar(passo: PassoDaClassificacao): Promise<ValidacaoDoPasso | RespostaDescartada> {
@@ -221,16 +212,32 @@ export class GravacaoDaClassificacao {
     passo: PassoDaClassificacao,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
+    const tinhaEnem = this.store.classificacao.baseadaEmEnemGravada() === true;
     const comando = comoComandoDeClassificacao(this.classificacao());
     const resultado = await this.releitura.gravando(() =>
       this.definirClassificacao(processoId, comando, geracao, passo),
     );
 
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (!resultado.ok)
-      return recusaDoServidor(resultado.problem, this.resumo(resultado.problem, passo));
-    return this.gravarEdicoesDoEnem(processoId, geracao, passo);
+    if (!resultado.ok) return this.recusarResultado(resultado.problem, passo);
+    return this.concluirEnvio(tinhaEnem, comando);
   }
+
+  private async concluirEnvio(
+    tinhaEnem: boolean,
+    comando: DefinirClassificacaoRequest,
+  ): Promise<ValidacaoDoPasso> {
+    if (tinhaEnem && !comando.baseadoEmEnem) await this.releitura.reler();
+    return { valid: true };
+  }
+
+  private recusarResultado(
+    problema: ProblemDetails,
+    passo: PassoDaClassificacao,
+  ): ValidacaoDoPasso {
+    return recusaDoServidor(problema, this.resumo(problema, passo));
+  }
+
   /**
    * Sem resposta conclusiva o servidor pode ter gravado, com ou sem quadro: o que ele tem fica
    * desconhecido.
@@ -243,7 +250,7 @@ export class GravacaoDaClassificacao {
   ): Promise<ResultadoGravacaoComInconclusiva> {
     const resposta = await this.cadastro.definirClassificacao(processoId, comando, passo);
     if (geracao !== this.store.geracao()) return resposta;
-    if (resposta.ok) this.registrarGravacaoConcluida(comando.resolucaoPesoAreaEnem ?? null);
+    if (resposta.ok) this.registrarGravacaoConcluida(comando);
     else if (resposta.inconclusiva) this.store.classificacao.marcarDesconhecida();
     return resposta;
   }
@@ -254,65 +261,13 @@ export class GravacaoDaClassificacao {
     this.store.classificacao.descartarRecusas();
     this.store.classificacao.recusaDaEscalaDaNotaFinal.set(null);
     this.store.classificacao.recusaDasCasasArredondamento.set(null);
-  }
-
-  private registrarGravacaoConcluida(resolucaoGravada: string | null, jaRelida = false): void {
-    this.esquecerRecusas();
-    if (!jaRelida) this.registrarQuadroCongelado(resolucaoGravada);
-    this.retirarEdicoesSeSemEnem();
-  }
-  /** A classificação gravada sem a nota do ENEM faz o servidor retirar as edições que tinha. */
-  private retirarEdicoesSeSemEnem(): void {
-    if (!this.classificacao().baseadoEmEnem) this.store.classificacao.edicoesGravadas.set([]);
-  }
-  /**
-   * As edições do ENEM escolhidas na fórmula, gravadas depois da classificação: o servidor só as
-   * aceita de processo cuja classificação gravada é baseada em ENEM. Sem edição escolhida não há o
-   * que gravar, e a pendência de publicação diz que falta declará-las.
-   */
-  private async gravarEdicoesDoEnem(
-    processoId: string,
-    geracao: number,
-    passo: PassoDaClassificacao,
-  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    const draft = this.store.draft();
-    const edicoes = draft.classificacao.edicoesEnem;
-    if (!declaraEdicoesDoEnem(draft) || edicoes.length === 0) return { valid: true };
-
-    const resposta = await this.enviarEdicoes(processoId, edicoes, passo);
-    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    return resposta.ok
-      ? this.edicoesAceitas(edicoes)
-      : this.edicoesRecusadas(resposta.problem, resposta.inconclusiva);
-  }
-
-  private enviarEdicoes(
-    processoId: string,
-    edicoes: readonly string[],
-    passo: PassoDaClassificacao,
-  ) {
-    return this.cadastro.definirOpcoesDeclaradas(
-      processoId,
-      FATO_DA_EDICAO_DO_ENEM,
-      {
-        opcoes: comoOpcoesDasEdicoes(edicoes),
-      },
-      passo,
-    );
-  }
-
-  private edicoesAceitas(enviadas: readonly string[]): ValidacaoDoPasso {
-    this.store.classificacao.edicoesGravadas.set(enviadas);
     this.store.classificacao.recusaDasEdicoesDoEnem.set(null);
-    return { valid: true };
   }
-  /** Sem resposta conclusiva o servidor pode ter aceitado a lista: o que ele tem fica desconhecido. */
-  private edicoesRecusadas(problema: ProblemDetails, inconclusiva: boolean): ValidacaoDoPasso {
-    if (inconclusiva) this.store.classificacao.edicoesGravadas.set(null);
-    const titulo = this.problemI18n.resolve(problema).title;
-    const recusa = problema.status >= 500 ? (problema.detail ?? titulo) : titulo;
-    this.store.classificacao.recusaDasEdicoesDoEnem.set(recusa);
-    return recusaDoServidor(problema, [recusaNoPassoDaFormula('Edições do ENEM', recusa)]);
+
+  private registrarGravacaoConcluida(comando: DefinirClassificacaoRequest): void {
+    this.esquecerRecusas();
+    this.registrarQuadroCongelado(comando.resolucaoPesoAreaEnem ?? null);
+    this.store.classificacao.baseadaEmEnemGravada.set(comando.baseadoEmEnem);
   }
 
   /**

@@ -25,11 +25,12 @@ import { type CampoNoPasso } from './passos-do-formulario';
 import { type ControleDoCampo, controleDoTipo } from './controle-do-campo';
 import { fatoDaUf } from './regras-do-campo';
 import { limitesDaFaixaDeData, textoDosLimitesDeData } from './mensagens-das-restricoes';
-import { opcoesDoCampo, type OpcaoDoCampo } from './opcoes-do-campo';
+import { opcoesDoCampo, semValoresConhecidos, type OpcaoDoCampo } from './opcoes-do-campo';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { type RespostaFixa } from './formulario-do-candidato.model';
 import { codigosDa, estaVazia } from './interpretador/logica';
 import type { ValorJson } from './interpretador/regras-do-formulario';
+import { problemasDasEscolhas } from './validacao-das-escolhas';
 
 /**
  * Um campo do formulário como o candidato o vê: o controle pelo tipo de renderização, a ajuda, a
@@ -97,11 +98,17 @@ export class CampoDoCandidatoComponent {
    * A escolha que não tem valores no campo nem opções limitadas pelas regras: só resta escrever o
    * código. A que as regras limitam continua escolha, mesmo quando nenhuma opção vale no momento.
    */
-  private readonly semValoresConhecidos = computed(
-    () =>
-      (this.campo().valoresSelecionaveis ?? []).length === 0 &&
-      this.noPasso().avaliado.opcoes === null,
+  private readonly semValoresConhecidos = computed(() =>
+    semValoresConhecidos(this.campo(), this.noPasso().avaliado),
   );
+
+  protected readonly dicaDasEscolhas = computed(() => {
+    const minimo = this.campo().quantidadeMinimaDeEscolhas;
+    const maximo = this.campo().quantidadeMaximaDeEscolhas;
+    if (minimo == null && maximo == null) return null;
+    const textoMinimo = minimo == null ? '' : `Mínimo de escolhas: ${minimo}. `;
+    return `${textoMinimo}Máximo de escolhas: ${maximo ?? 'sem limite'}.`;
+  });
 
   /** O controle pelo tipo de renderização; a escolha sem valores conhecidos vira entrada de código. */
   protected readonly controle = computed<ControleDoCampo>(() =>
@@ -200,9 +207,18 @@ export class CampoDoCandidatoComponent {
       !this.fixa(),
   );
 
+  private readonly problemasDasEscolhas = computed(() =>
+    problemasDasEscolhas(
+      this.campo(),
+      this.noPasso().avaliado,
+      this.resposta(),
+      this.mostrarPendencia() && (this.obrigatorio() || !this.vazia()),
+    ),
+  );
+
   /** As mensagens ao lado do campo: pendência, número não reconhecido, regras violadas e impedimento. */
-  protected readonly problemas = computed(() =>
-    problemasDoCampo({
+  protected readonly problemas = computed(() => [
+    ...problemasDoCampo({
       noPasso: this.noPasso(),
       diaDoEnvio: this.diaDoEnvio(),
       faltaResponder: this.faltaResponder(),
@@ -210,7 +226,8 @@ export class CampoDoCandidatoComponent {
       dataConferida: this.saiu() || this.mostrarPendencia(),
       erroDoServidor: this.erroDoServidor(),
     }),
-  );
+    ...this.problemasDasEscolhas(),
+  ]);
 
   protected readonly descritoPor = computed(
     () =>
@@ -219,6 +236,7 @@ export class CampoDoCandidatoComponent {
         this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
         this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
         this.dicaDaData() ? `${this.id()}-faixa` : null,
+        this.dicaDasEscolhas() ? `${this.id()}-escolhas` : null,
         this.problemas().length > 0 ? `${this.id()}-erro` : null,
       ]
         .filter((id) => id !== null)
@@ -264,6 +282,14 @@ export class CampoDoCandidatoComponent {
   /** O id da orientação da opção, que descreve o controle dela. */
   protected idDaOrientacao(codigo: string): string {
     return `${this.id()}-${codigo}-orientacao`;
+  }
+
+  protected descricaoDaOpcao(codigo: string, orientacao: string | null | undefined): string | null {
+    return (
+      [this.descritoPor(), orientacao ? this.idDaOrientacao(codigo) : null]
+        .filter(Boolean)
+        .join(' ') || null
+    );
   }
 
   protected escolhido(codigo: string): boolean {

@@ -6,6 +6,10 @@ import type { ErroDoPasso, ValidacaoDoPasso } from '../wizard/processo-seletivo.
 import type { ConducaoDoWizard } from './conducao-do-wizard.service';
 import { erroSemReferencia, mensagensDe } from './mensagens-do-passo';
 import { ordemDeGravacao } from './ordem-de-gravacao';
+import {
+  declaraEdicoesDoEnem,
+  edicoesPorGravar,
+} from '../wizard/passos/classificacao/edicoes-do-enem';
 
 const DESEMPATE_AINDA_PENDENTE = `Os critérios de desempate por área não foram gravados, porque a classificação não ficou gravada com o quadro de Peso por Área de que eles dependem. Grave a classificação, com a resolução escolhida no passo ${NOME_DO_PASSO_DA_FORMULA}, e publique de novo.`;
 
@@ -51,10 +55,34 @@ async function rascunhoLiberadoParaPublicar(
   geracao: number,
 ): Promise<boolean> {
   return (
+    !edicoesPendentes(conducao) &&
     (await passosAnterioresCompletos(conducao, geracao)) &&
     (await passosAnterioresGravados(conducao, geracao)) &&
+    !edicoesPendentes(conducao) &&
     (await rascunhoInteiroValido(conducao, geracao))
   );
+}
+
+function edicoesPendentes(conducao: ConducaoDoWizard): boolean {
+  if (!haEdicoesPendentes(conducao)) return false;
+  return barradaPelasPendencias(
+    conducao,
+    erroSemReferencia([
+      `No passo ${NOME_DO_PASSO_DA_FORMULA}, use “Gravar edições do ENEM” e confirme a gravação antes de publicar.`,
+    ]),
+  );
+}
+
+function haEdicoesPendentes(conducao: ConducaoDoWizard): boolean {
+  const { store } = conducao;
+  const draft = store.draft();
+  if (!declaraEdicoesDoEnem(draft)) return false;
+  const classificacao = store.classificacao;
+  const alteradas = edicoesPorGravar(draft, classificacao.edicoesGravadas());
+  const maximoAlterado =
+    draft.classificacao.quantidadeMaximaDeEdicoesEnem !==
+    classificacao.quantidadeMaximaDeEdicoesGravada();
+  return alteradas || maximoAlterado;
 }
 
 /** Pede a confirmação do passo aberto, se ele declara uma; senão grava e avança. */

@@ -58,6 +58,7 @@ export function classificacaoInicial(): WizardDraft['classificacao'] {
     resolucaoPesoAreaEnem: '',
     regrasEliminacao: [],
     edicoesEnem: [],
+    quantidadeMaximaDeEdicoesEnem: null,
   };
 }
 

@@ -32,8 +32,9 @@
       [type]="multipla() ? 'checkbox' : 'radio'"
       [name]="id()"
       [checked]="escolhido(opcao.codigo)"
+      [disabled]="opcao.foraDasOpcoes && !escolhido(opcao.codigo)"
       [attr.aria-invalid]="problemas().length > 0 ? 'true' : null"
-      [attr.aria-describedby]="opcao.orientacao ? idDaOrientacao(opcao.codigo) : null"
+      [attr.aria-describedby]="descricaoDaOpcao(opcao.codigo, opcao.orientacao)"
       (change)="escolher(opcao.codigo, $event)"
     />
     <span [class]="multipla() ? 'checkbox__box' : 'radio__dot'" aria-hidden="true"></span>
@@ -173,8 +174,9 @@
 <span class="field__hint" [id]="id() + '-uf'">Informe antes a UF para escolher o município.</span>
 } @if (dicaDaData(); as dica) {
 <span class="field__hint" [id]="id() + '-faixa'">{{ dica }}</span>
-} @if (problemas().length > 0) {
-<span class="field__error" [id]="id() + '-erro'">
+} @if (dicaDasEscolhas(); as dica) {
+<span class="field__hint" [id]="id() + '-escolhas'">{{ dica }}</span>
+}
+<span [class.field__error]="problemas().length > 0" [id]="id() + '-erro'" aria-live="polite">
   @for (problema of problemas(); track problema) { {{ problema }} }
 </span>
-}

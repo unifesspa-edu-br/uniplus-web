@@ -37,7 +37,7 @@ export function detalheComoOServidorGravou(
     ...valoresGravados(comando),
     regrasEliminacao: [],
   };
-  return { opcoesDeclaradas: [], classificacao } as unknown as ProcessoSeletivoDto;
+  return { opcoesDosDados: [], classificacao } as unknown as ProcessoSeletivoDto;
 }
 
 function regrasGravadas(comando: DefinirClassificacaoRequest) {

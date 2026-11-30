@@ -156,6 +156,18 @@
             Alterar<span class="sr-only"> {{ item.titulo }}</span>
           </button>
         </article>
+        } @if (revisao.edicoesDoEnem(); as edicoes) {
+        <article class="formulario-candidato__resumo">
+          <h4>{{ edicoes.rotulo }}</h4>
+          <p>{{ edicoes.valor }}</p>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            (click)="navegacao.irASecao(edicoes.chave)"
+          >
+            Alterar<span class="sr-only"> {{ edicoes.rotulo }}</span>
+          </button>
+        </article>
         } @if (revisao.avaliacaoDerivada(); as avaliacao) {
         <insc-modalidades-da-inscricao
           [avaliacao]="avaliacao"

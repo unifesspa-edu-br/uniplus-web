@@ -64,6 +64,8 @@ import { camposSemValoresOfertados } from './problemas-do-formulario';
 import { fatosColetadosPelaInscricao } from './fatos-coletados-da-inscricao';
 import { fatosColetadosPor } from './formulario-do-processo';
 import { conteudoDaInscricao } from './formularios-do-rascunho';
+import { ConfiguracaoDosDadosComponent } from './configuracao-dos-dados.component';
+import { passoPeloRotulo } from '../revisao/destino-das-pendencias';
 
 const SEM_CADASTRO_DO_PROCESSO =
   'O cadastro do processo precisa estar concluído antes de declarar os formulários.';
@@ -73,21 +75,12 @@ const anuncioDoAcrescimo = (codigo: string, comModelo: boolean): string =>
     ? `Formulário ${codigo} acrescentado com o modelo escolhido.`
     : `Formulário ${codigo} acrescentado. Ele é criado no processo ao gravar o passo.`;
 
-/**
- * Formulários do processo — a inscrição, o pedido de isenção, a habilitação e os que o certame
- * declarar —, cada um numa aba identificada pelo código, com as páginas, os campos e os termos
- * editados pelo editor de formulário compartilhado com os modelos da Configuração.
- *
- * O passo vem depois do Cronograma porque depende dele em três frentes: cada formulário é
- * respondido numa fase dele, a apuração da idade pode ancorar no início ou no fim de uma fase, e
- * os campos que as exigências documentais pressupõem só são conhecidos depois que elas foram
- * declaradas.
- */
 @Component({
   selector: 'sel-step-formulario',
   standalone: true,
   imports: [
     ConfirmDialogComponent,
+    ConfiguracaoDosDadosComponent,
     DocumentosDoFormularioComponent,
     EditorDeFormularioComponent,
     FalhaDeLeituraComponent,
@@ -142,6 +135,7 @@ export class FormularioPassoComponent {
   protected readonly remocao = inject(RemocaoDoFormulario);
   protected readonly aplicacao = inject(AplicacaoDeModelo);
   private readonly gravacao = inject(GravacaoDosFormularios);
+  private readonly leituraDoProcesso = inject(LeituraDoProcessoNoFormulario);
   protected readonly fases = inject(FasesDosFormularios);
   protected readonly edicao = inject(EdicaoDosFormularios);
   protected readonly campos = inject(CamposPressupostosDoFormulario);
@@ -206,12 +200,6 @@ export class FormularioPassoComponent {
   /** Abas só quando há entre o que navegar: com um formulário só, o painel basta. */
   readonly comAbas = computed(() => this.abas().length > 1);
 
-  /**
-   * Uma aba por formulário, com o que o editor dela recebe. Na inscrição, o combo deixa de fora o
-   * que os outros formulários coletam, e os fatos que eles citam por negação são obrigatórios. Nos
-   * outros, os fatos da inscrição são citáveis — o candidato já os respondeu — e nunca coletados
-   * de novo.
-   */
   readonly abas = computed(() =>
     abasDoFormulario({
       formularios: this.formularios(),
@@ -340,6 +328,17 @@ export class FormularioPassoComponent {
 
   irParaDesempate(): void {
     this.store.goTo(PASSO_DESEMPATE);
+  }
+
+  configuracoesDosDados(conteudo: ConteudoDoFormulario) {
+    const codigos = new Set(fatosColetadosPor(conteudo));
+    return (this.leituraDoProcesso.processoLido()?.opcoesDosDados ?? []).filter((dado) =>
+      codigos.has(dado.dadoCodigo),
+    );
+  }
+
+  irParaFormula(): void {
+    this.store.goTo(passoPeloRotulo('Fórmula e precisão').indice);
   }
 
   /**

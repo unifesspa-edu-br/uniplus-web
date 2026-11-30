@@ -13,7 +13,8 @@ import type {
   ValorJson,
 } from './interpretador/regras-do-formulario';
 import { erroEm } from './formulario-do-candidato.model';
-import { erroSobrevive } from './recusas-do-servidor';
+import { atualizarRecusaDoGrupo } from './recusas-do-servidor';
+import { atualizarRecusasDaLista } from './recusas-da-lista';
 
 type Fixas = Readonly<Partial<Record<string, RespostaFixa>>>;
 
@@ -87,7 +88,7 @@ export class RespostasDoFormulario {
       erros: this.fontes.errosDoServidor(),
       identidade: this.fontes.identidadeDasRecusas(),
     }),
-    computation: ({ erros }) =>
+    computation: ({ erros }): readonly ErroDoServidor[] =>
       erros.filter((erro) => !this.descartadas().has(chaveDaRecusa(erro))),
   });
   /** As respostas fixas da conta prevalecem sobre as dadas pelo candidato. */
@@ -104,7 +105,7 @@ export class RespostasDoFormulario {
   }
 
   responder(fato: string, valor: ValorJson | undefined): void {
-    this.descartarErros(fato);
+    this.atualizarErrosDaLista(fato, valor);
     this.respostas.update((atual) => {
       const novas = { ...atual };
       if (valor === undefined) delete novas[fato];
@@ -113,13 +114,21 @@ export class RespostasDoFormulario {
     });
   }
 
+  private atualizarErrosDaLista(fato: string, valor: ValorJson | undefined): void {
+    this.errosRecebidos.update((erros) => {
+      const restantes = atualizarRecusasDaLista(erros, fato, this.respostas()[fato], valor);
+      this.registrarDescartadas(
+        erros.filter(
+          (erro) => !restantes.some((restante) => chaveDaRecusa(restante) === chaveDaRecusa(erro)),
+        ),
+      );
+      return restantes;
+    });
+  }
+
   responderGrupo(codigo: string, ocorrencias: readonly OcorrenciaSimulada[] | undefined): void {
     this.errosRecebidos.update((atuais) => {
-      const restantes = atuais.filter(
-        (e) => !erroEm(e, codigo) || erroSobrevive(e, codigo, this.grupos()[codigo], ocorrencias),
-      );
-      this.registrarDescartadas(atuais.filter((e) => !restantes.includes(e)));
-      return restantes.length === atuais.length ? atuais : restantes;
+      return atuais.flatMap((erro) => this.atualizarErroDoGrupo(erro, codigo, ocorrencias));
     });
     this.grupos.update((atual) => {
       const novos = { ...atual };
@@ -127,6 +136,18 @@ export class RespostasDoFormulario {
       else novos[codigo] = ocorrencias;
       return novos;
     });
+  }
+
+  private atualizarErroDoGrupo(
+    erro: ErroDoServidor,
+    codigo: string,
+    ocorrencias: readonly OcorrenciaSimulada[] | undefined,
+  ): readonly ErroDoServidor[] {
+    if (!erroEm(erro, codigo)) return [erro];
+    const atualizadas = atualizarRecusaDoGrupo(erro, codigo, this.grupos()[codigo], ocorrencias);
+    if (!atualizadas.length || atualizadas[0].campo !== erro.campo)
+      this.registrarDescartadas([erro]);
+    return atualizadas;
   }
 
   /** O aceite é pelo código do termo; a recusa dele, que o servidor cita pelo código nas regras, se desfaz. */

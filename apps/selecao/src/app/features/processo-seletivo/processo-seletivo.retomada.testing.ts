@@ -106,7 +106,7 @@ function dimensoesVaziasDoDetalhe() {
     fada: null,
     cascata: null,
     criteriosDesempate: [],
-    opcoesDeclaradas: [],
+    opcoesDosDados: [],
     classificacao: null,
     cronogramaFases: [],
     documentosExigidos: [],

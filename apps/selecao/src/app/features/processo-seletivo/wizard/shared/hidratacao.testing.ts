@@ -64,7 +64,7 @@ export function dtoCom(distribuicao: unknown): ProcessoSeletivoDto {
     origemCandidatos: 'Interno',
     localidade: { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' },
     distribuicaoVagas: distribuicao,
-    opcoesDeclaradas: [],
+    opcoesDosDados: [],
     cronogramaFases: [],
     etapas: [],
   } as unknown as ProcessoSeletivoDto;

@@ -43,7 +43,7 @@ function condicaoDaEdicao(ano: string) {
     tipo: 'RESULTADO_NO_RETORNO_DO_INEP',
     edicaoDoExame: Number(ano),
     motivoDesfavoravelCodigo: CODIGO_DO_MOTIVO,
-    enquadramento: [[{ fato: 'EDICAO_ENEM', operador: IGUAL, valor: ano }]],
+    enquadramento: [[{ fato: 'EDICOES_DO_ENEM', operador: IGUAL, valor: ano }]],
   };
 }
 

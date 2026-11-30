@@ -38,6 +38,14 @@ describe('classificação da recusa de grupo', () => {
     });
   });
 
+  it('identifica uma escolha indexada no campo de uma ocorrência', () => {
+    expect(localizarRecusaDaOcorrencia('G.um.D[1]', formularios, contexto)).toMatchObject({
+      campo: 'G.um.D[1]',
+      rotulo: 'Dado, 1ª ocorrência',
+      destino: { tipo: 'campo-da-ocorrencia', grupo: 'G', identificador: 'um', dado: 'D' },
+    });
+  });
+
   it('não localiza uma ocorrência inexistente', () => {
     expect(localizarRecusaDaOcorrencia('G.outra.D', formularios, contexto)).toBeNull();
   });

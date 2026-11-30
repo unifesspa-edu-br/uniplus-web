@@ -1,11 +1,13 @@
-import { OrigemCandidatosCodigo, type ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
+import {
+  OrigemCandidatosCodigo,
+  type LeiauteDoInepDto,
+  type ProcessoSeletivoDto,
+} from '@uniplus/shared-data/selecao';
 import type { WizardDraft } from '../../processo-seletivo.models';
 
 /** O fato cujas opções são as edições do ENEM que o processo aceita. */
-export const FATO_DA_EDICAO_DO_ENEM = 'EDICAO_ENEM';
-
-/** A primeira edição do ENEM. */
-const PRIMEIRA_EDICAO = 1998;
+export const FATO_DA_EDICAO_DO_ENEM = 'EDICOES_DO_ENEM';
+export const DADO_DAS_EDICOES_DO_ENEM = 'EDICOES_DO_ENEM';
 
 /**
  * O processo declara as edições quando a nota vem do ENEM e o candidato se inscreve nele: é na
@@ -22,36 +24,38 @@ export function rotuloDaEdicao(ano: string): string {
   return `ENEM ${ano}`;
 }
 
-/** As edições gravadas no processo, pela ordem declarada. */
+/** A configuração recebida conserva a ordem das opções. */
+export function configuracaoDasEdicoesDoEnemDe(dto: ProcessoSeletivoDto) {
+  return dto.opcoesDosDados?.find((dado) => dado.dadoCodigo === DADO_DAS_EDICOES_DO_ENEM);
+}
+
 export function edicoesDoEnemDe(dto: ProcessoSeletivoDto): readonly string[] {
-  const declaradas = dto.opcoesDeclaradas.find((o) => o.fatoCodigo === FATO_DA_EDICAO_DO_ENEM);
-  return codigosPelaOrdem(declaradas?.opcoes ?? [], (o) => o.codigo);
+  return configuracaoDasEdicoesDoEnemDe(dto)?.opcoes.map((opcao) => opcao.codigo) ?? [];
 }
 
-/** Os códigos das edições pela ordem declarada; a regra de ordenação é esta, para toda origem. */
-export function codigosPelaOrdem<T extends { readonly ordem: unknown }>(
-  opcoes: readonly T[],
-  codigoDe: (opcao: T) => string,
-): readonly string[] {
-  return [...opcoes].sort((a, b) => Number(a.ordem) - Number(b.ordem)).map(codigoDe);
+export function maximoDeEdicoesDoEnemDe(dto: ProcessoSeletivoDto): number | null {
+  return configuracaoDasEdicoesDoEnemDe(dto)?.quantidadeMaximaDeEscolhas ?? null;
 }
 
-/**
- * O ano digitado como edição a acrescentar, ou o motivo da recusa. Aceita do ano da primeira
- * edição até o seguinte ao atual: o processo é configurado antes da edição que ele aceita.
- */
+/** O ano digitado como edição a acrescentar, ou o motivo da recusa. */
 export function anoDaEdicao(
   texto: string,
   declaradas: readonly string[],
-  anoAtual: number,
+  leiautes: readonly LeiauteDoInepDto[],
 ): { readonly ano: string } | { readonly recusa: string } {
   const ano = texto.trim();
-  const numero = Number(ano);
-  if (!/^\d{4}$/.test(ano) || numero < PRIMEIRA_EDICAO || numero > anoAtual + 1) {
-    return { recusa: `Informe um ano de ${PRIMEIRA_EDICAO} a ${anoAtual + 1}.` };
-  }
-  if (declaradas.includes(ano)) return { recusa: `A edição ${ano} já está na lista.` };
+  if (!/^\d{4}$/.test(ano)) return { recusa: 'Informe o ano com 4 algarismos.' };
+  if (declaradas.includes(ano)) return { recusa: 'Esta edição já está na lista.' };
+  if (!leiautes.some((leiaute) => cobreAno(leiaute, Number(ano))))
+    return { recusa: 'Nenhum leiaute de retorno atende esta edição.' };
   return { ano };
+}
+
+function cobreAno(leiaute: LeiauteDoInepDto, ano: number): boolean {
+  return (
+    ano >= leiaute.primeiraEdicaoAtendida &&
+    (leiaute.ultimaEdicaoAtendida === null || ano <= leiaute.ultimaEdicaoAtendida)
+  );
 }
 
 /** O processo declara edições que o servidor ainda não tem: a lista do rascunho difere da gravada, inclusive só na ordem, que o servidor guarda. */

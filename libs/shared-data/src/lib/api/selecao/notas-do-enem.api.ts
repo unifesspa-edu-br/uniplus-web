@@ -5,7 +5,10 @@ import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
-export type LeiauteDoInepDto = components['schemas']['LeiauteDoInepDto'];
+export type LeiauteDoInepDto = components['schemas']['LeiauteDoInepDto'] & {
+  readonly primeiraEdicaoAtendida: number;
+  readonly ultimaEdicaoAtendida: number | null;
+};
 export type GeracaoDeEnvioDto = components['schemas']['GeracaoDeEnvioDto'];
 export type OfertaEscolhidaDto = components['schemas']['OfertaEscolhidaDto'];
 export type AusenteDoLoteDto = components['schemas']['AusenteDoLoteDto'];

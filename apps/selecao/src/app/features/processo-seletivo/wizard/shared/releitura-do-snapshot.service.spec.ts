@@ -21,7 +21,7 @@ function leituraPendente() {
 function detalheCom(resolucao: string): ProcessoSeletivoDto {
   return {
     id: 'processo-1',
-    opcoesDeclaradas: [],
+    opcoesDosDados: [],
     classificacao: {
       resolucaoPesoAreaEnem: resolucao,
       quadroPesoAreaEnem: [

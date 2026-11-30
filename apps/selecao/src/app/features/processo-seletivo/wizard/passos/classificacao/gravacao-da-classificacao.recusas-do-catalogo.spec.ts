@@ -10,6 +10,7 @@ import {
   comRegrasDeEliminacao,
   componente,
   controller,
+  detalheSemClassificacao,
   montarEliminacao,
   store,
   prepararClassificacaoLocal,
@@ -39,11 +40,26 @@ interface Erro {
 describe('recusas do catálogo guardadas pela gravação da classificação', () => {
   montarEliminacao();
 
-  it('limpa a recusa das edições quando a repetição é confirmada', () => {
+  it('não altera a recusa das edições ao confirmar a repetição das opções', () => {
     TestBed.inject(GravacaoDaClassificacao);
     store.classificacao.recusaDasEdicoesDoEnem.set('Falha anterior.');
     TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
       recurso: 'opcoesDeclaradas',
+      passo: NOME_DO_PASSO_DA_FORMULA,
+    });
+    expect(store.classificacao.recusaDasEdicoesDoEnem()).toBe('Falha anterior.');
+  });
+
+  it('limpa a recusa das edições ao confirmar a repetição da classificação', async () => {
+    prepararClassificacaoLocal();
+    const envio = componente.persistir();
+    falharPorRede(ROTA_CLASSIFICACAO);
+    await aguardarReleitura();
+    controller.expectOne(ROTA_DETALHE).flush(detalheSemClassificacao());
+    await envio;
+    store.classificacao.recusaDasEdicoesDoEnem.set('Falha anterior.');
+    TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
+      recurso: 'classificacao',
       passo: NOME_DO_PASSO_DA_FORMULA,
     });
     expect(store.classificacao.recusaDasEdicoesDoEnem()).toBeNull();
@@ -85,10 +101,7 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
   ): Promise<void> {
     const resposta = componente.persistir();
     responderFalha(status, errors);
-    if (status >= 500) {
-      await aguardarReleitura();
-      falharPorRede(ROTA_DETALHE);
-    }
+    if (status >= 500) controller.expectNone(ROTA_DETALHE);
     await resposta;
   }
 
@@ -179,15 +192,15 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     await aguardarReleitura();
     falharPorRede(ROTA_DETALHE);
     await primeira;
+    controller.expectNone(ROTA_DETALHE);
     return original;
   }
 
   async function verificarBloqueio(): Promise<void> {
     const bloqueada = componente.persistir();
     controller.expectNone(ROTA_CLASSIFICACAO);
-    await aguardarReleitura();
-    falharPorRede(ROTA_DETALHE);
     await bloqueada;
+    controller.expectNone(ROTA_DETALHE);
   }
 
   async function repetirPedido(original: { corpo: unknown; chave: string | null }): Promise<void> {
@@ -234,6 +247,7 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     await aguardarReleitura();
     falharPorRede(ROTA_DETALHE);
     await pelaRede;
+    controller.expectNone(ROTA_DETALHE);
 
     expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
   });

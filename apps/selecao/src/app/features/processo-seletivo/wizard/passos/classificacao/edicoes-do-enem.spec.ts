@@ -1,4 +1,5 @@
 import { OrigemCandidatosCodigo, type ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
+import { leiaute } from '../../../notas-do-enem/notas-do-enem.testing';
 import { describe, expect, it } from 'vitest';
 
 import type { WizardDraft } from '../../processo-seletivo.models';
@@ -56,12 +57,46 @@ describe('edicoesPorGravar', () => {
 });
 
 describe('anoDaEdicao', () => {
-  it('aceita da primeira edição ao ano seguinte ao atual, sem repetir', () => {
-    expect(anoDaEdicao(' 2027 ', ['2025'], 2026)).toEqual({ ano: '2027' });
-    expect(anoDaEdicao('1997', [], 2026)).toEqual({ recusa: 'Informe um ano de 1998 a 2027.' });
-    expect(anoDaEdicao('2028', [], 2026)).toEqual({ recusa: 'Informe um ano de 1998 a 2027.' });
-    expect(anoDaEdicao('2025', ['2025'], 2026)).toEqual({
-      recusa: 'A edição 2025 já está na lista.',
+  const catalogo = [
+    leiaute('retorno', 'RETORNO', { primeiraEdicaoAtendida: 1990, ultimaEdicaoAtendida: 2020 }),
+  ];
+  it('aceita ano coberto com quatro algarismos e remove espaços', () => {
+    expect(anoDaEdicao(' 1990 ', [], catalogo)).toEqual({ ano: '1990' });
+  });
+
+  it('respeita extremos, lacunas, união e limite superior aberto', () => {
+    const intervalos = [
+      ...catalogo,
+      leiaute('outro', 'RETORNO', {
+        primeiraEdicaoAtendida: 2022,
+        ultimaEdicaoAtendida: null,
+      }),
+    ];
+    for (const ano of ['1990', '2020', '2022', '9999']) {
+      expect(anoDaEdicao(ano, [], intervalos)).toEqual({ ano });
+    }
+    for (const ano of ['1989', '2021']) {
+      expect(anoDaEdicao(ano, [], intervalos)).toEqual({
+        recusa: 'Nenhum leiaute de retorno atende esta edição.',
+      });
+    }
+    expect(anoDaEdicao('2020', [], [])).toEqual({
+      recusa: 'Nenhum leiaute de retorno atende esta edição.',
+    });
+  });
+
+  it.each(['123', '12345'])(
+    'recusa o valor com quantidade incorreta de algarismos: %s',
+    (texto) => {
+      expect(anoDaEdicao(texto, [], catalogo)).toEqual({
+        recusa: 'Informe o ano com 4 algarismos.',
+      });
+    },
+  );
+
+  it('recusa uma edição repetida sem incluir o ano na mensagem', () => {
+    expect(anoDaEdicao('1990', ['1990'], catalogo)).toEqual({
+      recusa: 'Esta edição já está na lista.',
     });
   });
 });
@@ -69,9 +104,9 @@ describe('anoDaEdicao', () => {
 describe('edicoesDoEnemDe', () => {
   it('lê as edições gravadas pela ordem declarada', () => {
     const dto = {
-      opcoesDeclaradas: [
+      opcoesDosDados: [
         {
-          fatoCodigo: 'EDICAO_ENEM',
+          dadoCodigo: 'EDICOES_DO_ENEM',
           opcoes: [
             { codigo: '2026', rotulo: 'ENEM 2026', ordem: 1 },
             { codigo: '2025', rotulo: 'ENEM 2025', ordem: 0 },
@@ -79,6 +114,6 @@ describe('edicoesDoEnemDe', () => {
         },
       ],
     } as unknown as ProcessoSeletivoDto;
-    expect(edicoesDoEnemDe(dto)).toEqual(['2025', '2026']);
+    expect(edicoesDoEnemDe(dto)).toEqual(['2026', '2025']);
   });
 });

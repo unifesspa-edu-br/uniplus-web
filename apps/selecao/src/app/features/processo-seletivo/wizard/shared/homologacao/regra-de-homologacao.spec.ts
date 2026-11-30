@@ -25,7 +25,7 @@ function condicaoDaEdicao(edicaoDoExame: number) {
     ...condicaoNova(TIPO),
     edicaoDoExame,
     enquadramento: [
-      { clausula: 1, fato: 'EDICAO_ENEM', operador: 'IGUAL', valor: `"${edicaoDoExame}"` },
+      { clausula: 1, fato: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${edicaoDoExame}"` },
     ],
   };
 }

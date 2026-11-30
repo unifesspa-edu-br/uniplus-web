@@ -15,6 +15,7 @@ import { type AvaliacaoNaTela, secoesQueDefinemAsModalidades } from './modalidad
 import type { PassoDoFormulario, TermoNoPasso } from './passos-do-formulario';
 import { termoSemAceite } from './pendencias-do-passo';
 import type { MunicipiosGravados } from './valor-de-municipio-gravado';
+import { respostaExibida } from './resposta-exibida';
 
 /** O que a Revisão resume, lido do formulário. */
 export interface FontesDaRevisao {
@@ -36,6 +37,20 @@ export interface FontesDaRevisao {
 
 /** O que a seção de Revisão mostra do que o candidato respondeu e do que a API calculou. */
 export class RevisaoDoFormulario {
+  readonly edicoesDoEnem = computed(() => {
+    const valor = this.fontes.respostas()['EDICOES_DO_ENEM'];
+    if (!Array.isArray(valor) || valor.length === 0) return null;
+    for (const passo of this.fontes.passos()) {
+      const campo = passo.campos.find((item) => item.campo.fatoCodigo === 'EDICOES_DO_ENEM');
+      if (campo)
+        return {
+          chave: passo.chave,
+          rotulo: campo.campo.apresentacao.rotulo,
+          valor: respostaExibida(campo.campo, valor),
+        };
+    }
+    return null;
+  });
   /** Os passos prefixados que mostram algo na Revisão. */
   readonly resumosDosPrefixados = computed(() =>
     this.fontes.passosPrefixados().filter((p) => (p.resumo?.length ?? 0) > 0),

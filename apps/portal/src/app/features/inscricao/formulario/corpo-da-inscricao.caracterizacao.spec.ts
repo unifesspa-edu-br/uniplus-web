@@ -111,6 +111,21 @@ describe('corpoDaGravacao: o corpo do salvar e do envio', () => {
   const aceitos = (...codigos: string[]) => new Map([['INSCRICAO', codigos]]);
   const corpo = corpoDaAvaliacao(inscricao(), {}, SEM_OFERTAS);
 
+  it.each([{ edicoes: ['2024'] }, { edicoes: ['2024', '2025'] }])(
+    'mantém as edições como lista',
+    ({ edicoes }) => {
+      const avaliacao = corpoDaAvaliacao(
+        inscricao(),
+        { respostas: { EDICOES_DO_ENEM: edicoes } },
+        SEM_OFERTAS,
+      );
+
+      expect(corpoDaGravacao(avaliacao, aceitos(), formularios).respostas).toEqual({
+        EDICOES_DO_ENEM: edicoes,
+      });
+    },
+  );
+
   it('leva o aceite com o código do formulário, a versão e o hash que ele publica', () => {
     const request = corpoDaGravacao(corpo, aceitos('VERACIDADE'), formularios);
 

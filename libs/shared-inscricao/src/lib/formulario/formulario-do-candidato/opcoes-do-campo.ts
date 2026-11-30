@@ -7,6 +7,14 @@ export interface OpcaoDoCampo extends ValorSelecionavel {
   readonly foraDasOpcoes?: boolean;
 }
 
+export function semValoresConhecidos(campo: CampoApresentado, avaliado: CampoAvaliado): boolean {
+  return (
+    campo.fatoCodigo !== 'EDICOES_DO_ENEM' &&
+    (campo.valoresSelecionaveis ?? []).length === 0 &&
+    avaliado.opcoes === null
+  );
+}
+
 /**
  * As opções que o campo de escolha mostra: as vigentes, quando as regras as limitam, com a descrição do
  * valor quando ele é conhecido; senão, os valores do campo. A resposta já dada que as regras deixaram de
@@ -19,7 +27,18 @@ export function opcoesDoCampo(
 ): readonly OpcaoDoCampo[] {
   const valores = valoresNaOrdem(campo);
   const opcoes = avaliado.opcoes ? opcoesVigentes(valores, avaliado.opcoes.codigos ?? []) : valores;
-  return [...opcoes, ...escolhidasForaDasOpcoes(escolhidos, opcoes, valores)];
+  const disponiveis = temConfiguracao(campo)
+    ? opcoes.filter((opcao) => valores.some((valor) => valor.codigo === opcao.codigo))
+    : opcoes;
+  return [...disponiveis, ...escolhidasForaDasOpcoes(escolhidos, disponiveis, valores)];
+}
+
+function temConfiguracao(campo: CampoApresentado): boolean {
+  return (
+    campo.fatoCodigo === 'EDICOES_DO_ENEM' ||
+    campo.quantidadeMinimaDeEscolhas != null ||
+    campo.quantidadeMaximaDeEscolhas != null
+  );
 }
 
 function valoresNaOrdem(campo: CampoApresentado): ValorSelecionavel[] {

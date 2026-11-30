@@ -10,7 +10,7 @@ import {
   type RecusaDaPublicacao,
 } from '../../../shared/recusas/recusas-da-publicacao.service';
 import { eRecusaDaProvaPresencial } from '../../prova-presencial/recusas-da-publicacao-na-prova-presencial.service';
-import { passoPeloRotulo } from '../destino-das-pendencias';
+import { passoDaRecusaDasEdicoes, passoPeloRotulo } from '../destino-das-pendencias';
 import { ondeCorrigirARecusaDoPedido } from '../onde-corrigir-a-recusa';
 
 /**
@@ -47,15 +47,21 @@ export class RecusasDaPublicacaoComponent {
       const lugar = lugarDaRecusaDaPublicacao(recusa, cronograma);
       return {
         recusa,
+        passoDasEdicoes: passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo),
         ondeCorrigir: ondeCorrigirARecusaDoPedido(recusa.campo),
-        comCampo: eRecusaDaProvaPresencial(recusa) || (lugar !== null && lugar.tipo !== 'passo'),
+        comCampo:
+          passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo) !== null ||
+          eRecusaDaProvaPresencial(recusa) ||
+          (lugar !== null && lugar.tipo !== 'passo'),
       };
     });
   });
 
   protected irAoCampo(recusa: RecusaDaPublicacao): void {
-    this.recusasDoServidor.destino.set(recusa);
-    const passo = eRecusaDaProvaPresencial(recusa) ? 'Prova presencial' : 'Cronograma';
+    const passoDasEdicoes = passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo);
+    if (passoDasEdicoes === null) this.recusasDoServidor.destino.set(recusa);
+    const passo =
+      passoDasEdicoes ?? (eRecusaDaProvaPresencial(recusa) ? 'Prova presencial' : 'Cronograma');
     this.store.goTo(passoPeloRotulo(passo).indice);
   }
 }

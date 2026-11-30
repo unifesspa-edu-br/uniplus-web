@@ -4,7 +4,6 @@ import {
   classificacaoUsaFormulaLocal,
   exigeResolucaoPesoAreaEnem,
 } from './classificacao-para-comando';
-import { declaraEdicoesDoEnem, rotuloDaEdicao } from './edicoes-do-enem';
 import { leituraDaEscalaDaNotaFinal } from '../../shared/escala-da-nota-final';
 
 /** O que a confirmação da classificação mostra além do rascunho da própria classificação. */
@@ -67,7 +66,6 @@ function itensDaClassificacao(draft: WizardDraft): ItemDeConfirmacao[] {
     ...itensDoCalculo(classificacao, local),
     ...itensDoEnem(classificacao),
     { rotulo: 'Regras de eliminação', valor: regrasDeEliminacao(classificacao, local) },
-    { rotulo: 'Edições do ENEM aceitas', valor: edicoesAceitas(draft) },
   ];
 }
 
@@ -112,10 +110,4 @@ function regrasDeEliminacao(classificacao: WizardDraft['classificacao'], local: 
   if (!local) return 'nenhuma (classificação importada)';
   const quantidade = classificacao.regrasEliminacao.length;
   return quantidade === 0 ? 'nenhuma' : `${quantidade} regra(s)`;
-}
-
-function edicoesAceitas(draft: WizardDraft): string {
-  if (!declaraEdicoesDoEnem(draft)) return 'não se aplica';
-  const edicoes = draft.classificacao.edicoesEnem;
-  return edicoes.length > 0 ? edicoes.map(rotuloDaEdicao).join(', ') : 'nenhuma escolhida';
 }

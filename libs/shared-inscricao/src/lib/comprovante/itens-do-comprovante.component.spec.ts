@@ -57,6 +57,16 @@ const ITEM_DE_ENDERECO = item('Endereço', 'ENDERECO', {
 });
 
 describe('ItensDoComprovanteComponent', () => {
+  it('mostra todos os rótulos das escolhas gravadas na versão da inscrição', async () => {
+    const tela = await montar([
+      item('Edições do ENEM', 'OPCOES', [
+        { codigo: '2024', rotulo: 'Edição histórica 2024' },
+        { codigo: '2025', rotulo: 'Edição histórica 2025' },
+      ]),
+    ]);
+    expect(valorDe(tela, 'Edições do ENEM')).toContain('Edição histórica 2024');
+    expect(valorDe(tela, 'Edições do ENEM')).toContain('Edição histórica 2025');
+  });
   it('mantém a ordem e o rótulo da API e formata o valor pelo tipo', async () => {
     const tela = await montar(ITENS_DE_TIPOS_DIFERENTES);
 
