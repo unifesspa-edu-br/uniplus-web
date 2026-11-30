@@ -366,7 +366,7 @@ export interface components {
                 readonly identificadores?: readonly {
                     /** @description O nome da lista, como aparece no caminho do campo. */
                     readonly lista: string;
-                    /** @description O identificador estável do item: um código de catálogo ou um identificador opaco, nunca dado pessoal. */
+                    /** @description O identificador estável do item: o código do tipo de fase, o código do formulário ou um identificador opaco; nunca dado pessoal. */
                     readonly identificador: string;
                 }[];
                 /** @description Posição da causa no arquivo enviado, sem o conteúdo da célula; ausente quando não há posição. */
