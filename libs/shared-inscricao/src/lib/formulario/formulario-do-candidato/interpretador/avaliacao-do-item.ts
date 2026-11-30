@@ -1,3 +1,4 @@
+import { FORMATO_CPF } from '../../codigos-do-contrato';
 import type { ItemAvaliado } from './avaliacao-interna';
 import type { DefinicaoItem, Obrigatoriedade } from './definicao-do-formulario';
 import {
@@ -16,7 +17,7 @@ import {
 } from './logica';
 import { avaliarOuVerdadeiro, avaliarPredicado } from './predicado';
 import type { ValorJson } from './regras-do-formulario';
-import { juntarOpcoes, type OpcoesDaRestricao, type Restricao } from './restricoes';
+import { FormatoDeTexto, juntarOpcoes, type OpcoesDaRestricao, type Restricao } from './restricoes';
 
 /** Onde o campo está: a seção, se já foi concluída, o dia do envio e os fatos conhecidos até ele. */
 export interface ContextoDaPagina {
@@ -31,6 +32,7 @@ export interface ContextoDoItem extends ContextoDaPagina {
   readonly visivelDoContentor: Ternario;
   /** O campo de resposta fixa, que vem da conta, vale como está. */
   readonly fixo?: boolean;
+  readonly cpfMascaradoGravado?: boolean;
 }
 
 export interface ItemResolvido {
@@ -132,10 +134,21 @@ function conferirResposta(
 
 function restricoesConferidas(item: DefinicaoItem, resposta: ValorJson, contexto: ContextoDoItem) {
   const { fatos, diaDoEnvio } = contexto;
-  return (contexto.fixo ? [] : item.restricoesDaResposta).map((restricao) => ({
-    restricao,
-    atende: restricao.avaliar(resposta, { fatos, diaDoEnvio }),
-  }));
+  const restricoes = contexto.fixo ? [] : item.restricoesDaResposta;
+  return restricoes
+    .filter((restricao) => !formatoDeCpfPreservado(restricao, contexto))
+    .map((restricao) => ({
+      restricao,
+      atende: restricao.avaliar(resposta, { fatos, diaDoEnvio }),
+    }));
+}
+
+function formatoDeCpfPreservado(restricao: Restricao, contexto: ContextoDoItem): boolean {
+  return (
+    !!contexto.cpfMascaradoGravado &&
+    restricao instanceof FormatoDeTexto &&
+    restricao.formato === FORMATO_CPF
+  );
 }
 
 /**

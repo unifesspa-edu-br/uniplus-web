@@ -59,6 +59,7 @@ import {
           </h4>
           @for (campo of ocorrencia.campos; track campo.campo.fatoCodigo) {
             <insc-campo-do-candidato
+              [respostaGravada]="respostaGravada(ocorrencia.id, campo.campo.fatoCodigo)"
               [attr.data-campo]="campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)"
               [noPasso]="campo"
               [id]="id() + '-' + i + '-' + campo.campo.fatoCodigo"
@@ -143,6 +144,11 @@ export class GrupoDoCandidatoComponent {
   readonly noPasso = input.required<GrupoNoPasso>();
   /** As ocorrências respondidas; `undefined` é o grupo ainda sem resposta. */
   readonly ocorrencias = input<readonly OcorrenciaSimulada[] | undefined>(undefined);
+  readonly gravadas = input<readonly OcorrenciaSimulada[] | undefined>(undefined);
+
+  protected respostaGravada(id: string, fato: string): ValorJson | undefined {
+    return this.gravadas()?.find((ocorrencia) => ocorrencia.id === id)?.respostas?.[fato];
+  }
   /** As respostas do candidato fora do grupo, para a UF de um campo de município. */
   readonly respostasDoCandidato = input<Readonly<Record<string, ValorJson>>>({});
   /** O nome gravado de cada município da inscrição enviada, pela chave da resposta. */

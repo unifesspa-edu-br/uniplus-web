@@ -1,3 +1,4 @@
+import { gerarCpfFicticio } from '@uniplus/shared-testing';
 import { describe, expect, it } from 'vitest';
 import {
   type FormularioApresentadoDoProcessoDto,
@@ -12,7 +13,7 @@ import {
 import { respostasFixasDaConta } from './respostas-da-conta';
 
 /** Fernanda Drumond, persona fictícia do portal de documentação. */
-const CPF_DA_PERSONA = '69959836371';
+const CPF_DA_PERSONA = gerarCpfFicticio();
 const NOME_DA_PERSONA = 'Fernanda Laura Nicole Drumond';
 
 const formularioQueColeta = (...fatos: string[]): FormularioApresentadoDoProcessoDto =>
@@ -35,6 +36,7 @@ describe('respostasFixasDaConta: o que a conta fixa e o que o formulário coleta
   it('sem conta, nada é fixado além do nome social vazio e travado', () => {
     expect(respostasFixasDaConta(null, todos)).toEqual({
       NOME_SOCIAL: { valor: null, exibicao: '' },
+      CPF: { valor: null, exibicao: '' },
     });
   });
 
@@ -62,16 +64,20 @@ describe('respostasFixasDaConta: o que a conta fixa e o que o formulário coleta
     expect(fixas['NOME_SOCIAL']).toEqual({ valor: null, exibicao: '' });
   });
 
-  it('fixa o CPF só com dígitos, mascarado e revelável a quem o titulariza', () => {
-    const fixas = respostasFixasDaConta({ cpf: '699.598.363-71' }, todos);
+  it('fixa o CPF só com dígitos e mascarado', () => {
+    const fixas = respostasFixasDaConta({ cpf: CPF_DA_PERSONA }, todos);
 
-    expect(fixas['CPF']).toMatchObject({ valor: CPF_DA_PERSONA, exibicao: '***.598.363-**' });
-    expect(fixas['CPF']?.revelavel?.visivel).toBe('598.363');
+    expect(fixas['CPF']).toEqual({
+      valor: CPF_DA_PERSONA,
+      exibicao: `***.${CPF_DA_PERSONA.slice(3, 6)}.${CPF_DA_PERSONA.slice(6, 9)}-**`,
+    });
   });
 
   it('não fixa o CPF que não é válido', () => {
-    expect(respostasFixasDaConta({ cpf: '11111111111' }, todos)).not.toHaveProperty('CPF');
-    expect(respostasFixasDaConta({ cpf: '' }, todos)).not.toHaveProperty('CPF');
+    expect(respostasFixasDaConta({ cpf: '11111111111' }, todos)['CPF']?.valor).toBeNull();
+    expect(respostasFixasDaConta({ cpf: '' }, todos)['CPF']?.valor).toBeNull();
+    expect(respostasFixasDaConta({ cpf: '***.999.999-**' }, todos)['CPF']?.valor).toBeNull();
+    expect(respostasFixasDaConta({ cpf: `x${CPF_DA_PERSONA}` }, todos)['CPF']?.valor).toBeNull();
   });
 
   it('só entram as respostas dos fatos que o formulário coleta', () => {

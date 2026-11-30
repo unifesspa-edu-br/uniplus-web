@@ -36,6 +36,9 @@ export interface FontesDaConferencia {
   readonly navegacao: NavegacaoDosPassos;
   readonly respostas: RespostasDoFormulario;
   readonly respostasFixas: Signal<Readonly<Partial<Record<string, RespostaFixa>>>>;
+  readonly respostasGravadas: () =>
+    | import('./interpretador/regras-do-formulario').SimulacaoDoFormulario
+    | null;
   readonly passos: () => readonly PassoDoFormulario[];
   readonly passosPrefixados: () => readonly PassoPrefixado[];
   readonly exigirSecaoValida: () => boolean;
@@ -100,6 +103,7 @@ export class ConferenciaDasSecoes {
       grupos: respostas.grupos(),
       confirmacoes: respostas.confirmacoes(),
       fixas: respostasFixas(),
+      gravadas: this.fontes.respostasGravadas(),
     };
   }
 

@@ -22,3 +22,5 @@ export {
   TIPOS_DE_CAMPO_SIMULADOS,
   rotuloSimuladoDoTipoDeCampo,
 } from './lib/tipos-de-campo-simulados.testing';
+
+export { gerarCpfFicticio } from './lib/cpf-ficticio.testing';

@@ -103,7 +103,7 @@ export class FormatoDeTexto implements Restricao {
   readonly tipo = FORMATO_TEXTO;
   readonly fatosCitados: readonly string[] = [];
 
-  constructor(private readonly formato: CodigoDoFormato) {}
+  constructor(readonly formato: CodigoDoFormato) {}
 
   avaliar(resposta: ValorJson): Ternario {
     return comoTernario(typeof resposta === 'string' && atendeAoFormato(this.formato, resposta));

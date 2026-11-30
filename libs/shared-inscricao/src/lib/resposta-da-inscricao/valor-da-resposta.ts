@@ -1,5 +1,5 @@
 import type { UiValorEmConsulta } from '@uniplus/shared-ui/components';
-import { formatarCep, formatarDataBr } from '@uniplus/shared-utils';
+import { formatarCep, formatarDataBr, mascararCpf } from '@uniplus/shared-utils';
 
 import { formatarDecimalExato, formatarMoeda } from './decimal-exato';
 
@@ -80,7 +80,9 @@ function lidoPeloTipo(tipo: string, valor: unknown): ValorExibido | undefined {
 const comoVeio: Leitor = (valor) => (typeof valor === 'string' ? { valor } : undefined);
 
 const LEITORES_POR_EXIBICAO: Readonly<Record<string, Leitor>> = {
-  CPF: comoVeio,
+  CPF: (valor) => ({
+    valor: mascararCpf(typeof valor === 'string' || typeof valor === 'number' ? String(valor) : ''),
+  }),
   IDENTIFICADOR: comoVeio,
   MOEDA: (valor) =>
     typeof valor === 'string' || typeof valor === 'number'
@@ -100,7 +102,7 @@ function lidoPeloComponente(componente: string, valor: unknown): ValorExibido | 
 
 /**
  * O valor de uma resposta segundo o `componente` e o `tipo` que a API declara. O componente
- * específico (CPF e identificador, que chegam já mascarados e a tela exibe como vieram; moeda;
+ * específico (CPF, identificador, moeda;
  * situação) vale quando o valor tem a forma dele; senão, e no `PADRAO` ou em componente que a tela
  * não conhece, a exibição é a do `tipo`. O valor que não tem a forma do tipo, ou de um tipo que a
  * tela não conhece, passa ao componente de valor quando é texto, número ou booleano, e some quando

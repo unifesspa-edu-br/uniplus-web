@@ -1,5 +1,3 @@
-import type { DadoRevelavel } from '@uniplus/shared-utils';
-
 import type { CodigoDoFormato } from '../codigos-do-contrato';
 import type {
   ApresentacaoDaPagina,
@@ -139,7 +137,6 @@ export interface RespostaFixa {
   readonly valor: ValorJson;
   readonly exibicao: string;
   /** O dado sensível que o titular revela para conferir; presente, aparece no lugar da exibição. */
-  readonly revelavel?: DadoRevelavel;
 }
 
 /**

@@ -31,6 +31,10 @@ describe('formatCpfProgressive', () => {
 });
 
 describe('mascararCpf', () => {
+  it('conserva o CPF que já veio mascarado', () => {
+    expect(mascararCpf('***.123.456-**')).toBe('***.123.456-**');
+  });
+
   it('oculta os três primeiros dígitos e os verificadores', () => {
     expect(mascararCpf('699.598.363-71')).toBe('***.598.363-**');
   });

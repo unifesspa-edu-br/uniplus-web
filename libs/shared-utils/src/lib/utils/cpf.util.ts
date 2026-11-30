@@ -48,7 +48,7 @@ const CPF_TODO_OCULTO: DadoRevelavel = {
  */
 export function cpfRevelavel(cpf: string | null | undefined): DadoRevelavel {
   const digitos = (cpf ?? '').replace(/\D/g, '');
-  if (digitos.length !== 11) return CPF_TODO_OCULTO;
+  if (!cpfCompleto(cpf)) return CPF_TODO_OCULTO;
   const visivel = `${digitos.slice(3, 6)}.${digitos.slice(6, 9)}`;
   return {
     mascarado: [
@@ -61,9 +61,19 @@ export function cpfRevelavel(cpf: string | null | undefined): DadoRevelavel {
   };
 }
 
+/** Indica se o CPF tem todos os dígitos. */
+export function cpfCompleto(cpf: string | null | undefined): boolean {
+  return (cpf ?? '').replace(/\D/g, '').length === 11;
+}
+
+/** Reconhece a máscara de CPF recebida. */
+export function ehCpfMascarado(valor: unknown): valor is string {
+  return typeof valor === 'string' && /^\*{3}\.\d{3}\.\d{3}-\*{2}$/.test(valor);
+}
+
 /** O CPF mascarado, como texto: `***.999.999-**`. */
 export function mascararCpf(cpf: string | null | undefined): string {
-  return textoMascarado(cpfRevelavel(cpf));
+  return ehCpfMascarado(cpf) ? cpf : textoMascarado(cpfRevelavel(cpf));
 }
 
 /** A forma mascarada do dado, como texto. */

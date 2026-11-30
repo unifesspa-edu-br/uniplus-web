@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HttpHeaders } from '@angular/common/http';
 import { of } from 'rxjs';
 import { apiFailure } from '@uniplus/shared-core/http';
@@ -21,6 +21,12 @@ import {
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
 
+function verificarAcessibilidadeDoCpf(tela: HTMLElement, cpf: HTMLInputElement): void {
+  expect(tela.querySelector(`label[for="${cpf.id}"]`)).not.toBeNull();
+  expect(cpf.getAttribute('aria-describedby')).toContain(`${cpf.id}-fixa`);
+  expect(tela.querySelector(`#${cpf.id}-fixa`)?.textContent).toContain('protegido');
+}
+
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;
 
@@ -37,10 +43,45 @@ describe('InscricaoDoCandidatoPage', () => {
 
     const cpf = campoDe(tela, 'CPF');
     expect(cpf.readOnly).toBe(true);
-    expect(cpf.value).toBe('***.598.363-**');
+    cpf.focus();
+    expect(document.activeElement).toBe(cpf);
+    expect(cpf.value).toBe(`***.${CPF_DA_CONTA.slice(3, 6)}.${CPF_DA_CONTA.slice(6, 9)}-**`);
+    expect(tela.querySelector('[data-campo="CPF"] button')).toBeNull();
+    verificarAcessibilidadeDoCpf(tela, cpf);
 
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['CPF']).toBe(CPF_DA_CONTA);
+  });
+
+  it.each(['***.999.999-**', '11111111111'])('não envia o CPF inválido da conta', async (cpf) => {
+    cenario.conta.update((conta) => ({ ...conta, cpf }));
+    const tela = await cenario.abrir();
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    expect(cenario.servico.salvos[0].respostas).not.toHaveProperty('CPF');
+  });
+
+  it('preserva o CPF mascarado gravado quando a conta não fornece o número', async () => {
+    const mascara = '***.999.999-**';
+    cenario.conta.update((conta) => ({ ...conta, cpf: mascara }));
+    cenario.servico.inscricao = inscricao({ respostas: { CPF: mascara } });
+    const tela = await cenario.abrir();
+    expect(campoDe(tela, 'CPF').readOnly).toBe(true);
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    expect(cenario.servico.salvos[0].respostas?.['CPF']).toBe(mascara);
+  });
+
+  it('usa o CPF devolvido ao salvar quando a conta deixa de fornecer o número', async () => {
+    const antiga = '***.111.222-**';
+    const atual = `***.${CPF_DA_CONTA.slice(3, 6)}.${CPF_DA_CONTA.slice(6, 9)}-**`;
+    cenario.servico.inscricao = inscricao({ respostas: { CPF: antiga } });
+    const tela = await cenario.abrir();
+    cenario.servico.inscricao = inscricao({ respostas: { CPF: atual } });
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    cenario.conta.update((conta) => ({ ...conta, cpf: '' }));
+    cenario.fixture.detectChanges();
+    expect(campoDe(tela, 'CPF').value).toBe(atual);
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    expect(cenario.servico.salvos.at(-1)?.respostas?.['CPF']).toBe(atual);
   });
 
   it('o nome da conta entra na resposta e não se edita', async () => {
@@ -72,7 +113,7 @@ describe('InscricaoDoCandidatoPage', () => {
     new HttpHeaders(),
   );
 
-  it('reabre a inscrição enviada com o nome gravado do município e reenvia só o código', async () => {
+  function prepararInscricaoEnviadaComMunicipio(cenario: CenarioDaInscricao): void {
     cenario.servico.formularios = [COM_MUNICIPIO];
     cenario.servico.inscricao = inscricao({
       ...RESPONDIDA,
@@ -82,6 +123,10 @@ describe('InscricaoDoCandidatoPage', () => {
         NATURALIDADE_MUNICIPIO: { codigo: '2927408', rotulo: 'Salvador' },
       },
     });
+  }
+
+  it('reabre a inscrição enviada com o nome gravado do município e reenvia só o código', async () => {
+    prepararInscricaoEnviadaComMunicipio(cenario);
     const tela = await cenario.abrir();
 
     expect(campoDe(tela, 'NATURALIDADE_MUNICIPIO').value).toBe('Salvador (BA)');
@@ -187,72 +232,70 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBeNull();
   });
 
-  it('a recusa do envio sem nome social na conta aparece no campo travado, com a orientação', async () => {
-    const mensagem =
-      'Você marcou que deseja usar nome social, mas sua conta não tem nome social cadastrado. Cadastre o nome social em Meu perfil ou desmarque a opção.';
+  const MENSAGEM_NOME_SOCIAL_AUSENTE =
+    'Você marcou que deseja usar nome social, mas sua conta não tem nome social cadastrado. Cadastre o nome social em Meu perfil ou desmarque a opção.';
+
+  function orientarCadastroDoNomeSocial(
+    c: (typeof COM_NOME_SOCIAL.formulario.coleta.itens)[number],
+  ) {
+    return c.fatoCodigo === 'NOME_SOCIAL'
+      ? {
+          ...c,
+          apresentacao: { ...c.apresentacao, ajuda: 'Cadastre o nome social em Meu perfil.' },
+        }
+      : c;
+  }
+
+  function formularioComOrientacaoDeNomeSocial() {
     const { coleta } = COM_NOME_SOCIAL.formulario;
-    cenario.servico.formularios = [
-      comFormulario(COM_NOME_SOCIAL, {
-        coleta: {
-          ...coleta,
-          itens: coleta.itens.map((c) =>
-            c.fatoCodigo === 'NOME_SOCIAL'
-              ? {
-                  ...c,
-                  apresentacao: {
-                    ...c.apresentacao,
-                    ajuda: 'Cadastre o nome social em Meu perfil.',
-                  },
-                }
-              : c,
-          ),
-        },
-      }),
-    ];
-    cenario.servico.recusaDoEnvio = apiFailure(
-      {
-        type: 'about:blank',
-        title: 'Recusada',
-        status: 422,
-        code: 'uniplus.selecao.inscricao.nome_social_ausente_na_conta',
-        traceId: '',
-        errors: [
-          {
-            field: 'NOME_SOCIAL',
-            code: 'uniplus.selecao.inscricao.nome_social_ausente_na_conta',
-            message: mensagem,
-          },
-        ],
+    return comFormulario(COM_NOME_SOCIAL, {
+      coleta: {
+        ...coleta,
+        itens: coleta.itens.map(orientarCadastroDoNomeSocial),
       },
-      422,
-      new HttpHeaders(),
-    );
+    });
+  }
+
+  const RECUSA_NOME_SOCIAL_AUSENTE = {
+    type: 'about:blank',
+    title: 'Recusada',
+    status: 422,
+    code: 'uniplus.selecao.inscricao.nome_social_ausente_na_conta',
+    traceId: '',
+    errors: [
+      {
+        field: 'NOME_SOCIAL',
+        code: 'uniplus.selecao.inscricao.nome_social_ausente_na_conta',
+        message: MENSAGEM_NOME_SOCIAL_AUSENTE,
+      },
+    ],
+  };
+
+  function recusaDeNomeSocialAusente() {
+    return apiFailure(RECUSA_NOME_SOCIAL_AUSENTE, 422, new HttpHeaders());
+  }
+
+  function prepararEnvioSemNomeSocial(cenario: CenarioDaInscricao): void {
+    cenario.servico.formularios = [formularioComOrientacaoDeNomeSocial()];
+    cenario.servico.recusaDoEnvio = recusaDeNomeSocialAusente();
     cenario.servico.inscricao = inscricao({
       ...RESPONDIDA,
       respostas: { ...RESPONDIDA.respostas, DESEJA_NOME_SOCIAL: true },
     });
+  }
+
+  it('a recusa do envio sem nome social na conta aparece no campo travado, com a orientação', async () => {
+    prepararEnvioSemNomeSocial(cenario);
     const tela = await cenario.abrir();
 
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const social = tela.querySelector('[data-campo="NOME_SOCIAL"]');
-    expect(social?.querySelector('.field__error')?.textContent).toContain(mensagem);
+    expect(social?.querySelector('.field__error')?.textContent).toContain(
+      MENSAGEM_NOME_SOCIAL_AUSENTE,
+    );
     expect(social?.querySelector('.field__error')?.textContent).not.toContain('Responda');
     expect(social?.querySelector('.field__hint')?.textContent).toContain('Meu perfil');
     expect(campoDe(tela, 'NOME_SOCIAL').readOnly).toBe(true);
-  });
-
-  it('o titular revela o CPF da conta para conferir, sem nova consulta', async () => {
-    const tela = await cenario.abrir();
-    const consultas = (['iniciar', 'obter', 'salvar', 'submeter'] as const).map((metodo) =>
-      vi.spyOn(cenario.servico, metodo),
-    );
-
-    await cenario.clicar(
-      tela.querySelector('[data-campo="CPF"] button[aria-label="Mostrar CPF"]') as HTMLElement,
-    );
-
-    expect(campoDe(tela, 'CPF').value).toBe('699.598.363-71');
-    for (const consulta of consultas) expect(consulta).not.toHaveBeenCalled();
   });
 });

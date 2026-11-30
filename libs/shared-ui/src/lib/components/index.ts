@@ -30,7 +30,6 @@ export {
   type UiComboboxGroup,
   type UiComboboxOption,
 } from './combobox/combobox';
-export { CpfInputComponent } from './cpf-input/cpf-input';
 export { DadoRevelavelComponent } from './dado-revelavel/dado-revelavel';
 export { DataTableComponent, type UiDataTableColumn } from './data-table/data-table';
 export { DialogComponent } from './dialog/dialog';

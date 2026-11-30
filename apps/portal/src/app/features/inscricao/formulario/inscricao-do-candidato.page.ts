@@ -18,6 +18,7 @@ import {
   FormularioDoCandidatoComponent,
   localizarCampo,
   type PassoPrefixado,
+  type SimulacaoDoFormulario,
   type ValorJson,
 } from '@uniplus/shared-inscricao/formulario';
 import {
@@ -95,6 +96,15 @@ export class InscricaoDoCandidatoPage implements OnInit {
   protected readonly leitura = inject(LeituraDaInscricao);
   protected readonly escolha = inject(EscolhaDoCurso);
   protected readonly gravacao = inject(GravacaoDaInscricao);
+  protected readonly respostasGravadas = computed(() => {
+    const formulario = this.leitura.inscricao()?.formulario;
+    return formulario
+      ? {
+          respostas: formulario.respostas as SimulacaoDoFormulario['respostas'],
+          grupos: formulario.grupos as SimulacaoDoFormulario['grupos'],
+        }
+      : null;
+  });
   protected readonly avaliacao = inject(AvaliacaoDaInscricaoEstado);
   protected readonly anuncio = inject(AnuncioDaInscricao);
   protected readonly dia = inject(DiaDoEnvio);
@@ -144,7 +154,11 @@ export class InscricaoDoCandidatoPage implements OnInit {
           .formularios()
           .map((f) => [
             f.formulario.codigo,
-            respostasFixasDaConta(this.usuario.user(), f.formulario),
+            respostasFixasDaConta(
+              this.usuario.user(),
+              f.formulario,
+              this.respostasGravadas()?.respostas?.['CPF'],
+            ),
           ]),
       ),
   );

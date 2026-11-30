@@ -12,6 +12,7 @@ import type {
 export type CodigoDoTipoDeRestricao = `${TipoRestricaoValorCodigo}`;
 export type CodigoDoTipoDeCampo = `${TipoDeCampoCodigo}`;
 export type CodigoDoFormato = `${FormatoTextoCodigo}`;
+export const FORMATO_CPF = 'CPF' satisfies CodigoDoFormato;
 export const FORMATO_TELEFONE = 'TELEFONE' satisfies CodigoDoFormato;
 
 /** O valor do mapa para o código que veio do contrato como texto; `undefined` quando o mapa não o conhece. */

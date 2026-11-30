@@ -1,6 +1,6 @@
-import { formatarDataBr, formatarTelefone } from '@uniplus/shared-utils';
+import { formatarDataBr, formatarTelefone, mascararCpf } from '@uniplus/shared-utils';
 
-import { FORMATO_TELEFONE, type CodigoDoFormato } from '../codigos-do-contrato';
+import { FORMATO_CPF, FORMATO_TELEFONE, type CodigoDoFormato } from '../codigos-do-contrato';
 import { lerMunicipio, municipioParaExibir } from './valor-de-municipio-gravado';
 
 /** O que a exibição precisa saber do campo para mostrar a resposta. */
@@ -40,8 +40,12 @@ const EXIBICAO_POR_TIPO: Readonly<Record<string, Exibicao>> = {
   ENDERECO: (_, valor) => endereco(valor as EnderecoRespondido),
 };
 
-const textoExibido: Exibicao = (campo, valor) =>
-  campo.formato?.codigo === FORMATO_TELEFONE ? formatarTelefone(String(valor)) : String(valor);
+const textoExibido: Exibicao = (campo, valor) => {
+  if (campo.formato?.codigo === FORMATO_CPF) return mascararCpf(String(valor));
+  return campo.formato?.codigo === FORMATO_TELEFONE
+    ? formatarTelefone(String(valor))
+    : String(valor);
+};
 
 /**
  * A resposta como texto, pelo tipo do campo; a opção aparece pelo nome quando o formulário o traz, e o

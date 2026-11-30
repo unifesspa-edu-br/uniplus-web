@@ -20,6 +20,8 @@ export {
 } from './utils/codigo-do-nome.util';
 export {
   cpfRevelavel,
+  cpfCompleto,
+  ehCpfMascarado,
   type DadoRevelavel,
   formatCpfProgressive,
   mascararCpf,

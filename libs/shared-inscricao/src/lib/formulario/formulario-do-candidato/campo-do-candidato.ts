@@ -1,4 +1,4 @@
-import { FORMATO_TELEFONE } from '../codigos-do-contrato';
+import { FORMATO_CPF, FORMATO_TELEFONE } from '../codigos-do-contrato';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,10 +13,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { digitosDoTelefone, formatarTelefone } from '@uniplus/shared-utils';
 
-import { DadoRevelavelComponent } from '@uniplus/shared-ui/components';
 import { ValorDeMunicipioComponent } from '@uniplus/shared-ui/components';
 import { EnderecoGeoComponent } from '@uniplus/shared-ui/components';
 import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
+import { cpfMascaradoGravado } from './interpretador/cpf-mascarado';
 import { pedeConfirmacao } from './confirmacao-do-campo';
 import { enderecoDa, respostaDoEndereco } from './endereco-do-campo';
 import { problemasDoCampo } from './problemas-do-campo';
@@ -29,6 +29,7 @@ import { opcoesDoCampo, type OpcaoDoCampo } from './opcoes-do-campo';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { type RespostaFixa } from './formulario-do-candidato.model';
 import { codigosDa, estaVazia } from './interpretador/logica';
+import { ApresentacaoProtegidaDoCpf } from './apresentacao-protegida-do-cpf';
 import type { ValorJson } from './interpretador/regras-do-formulario';
 
 /**
@@ -39,12 +40,7 @@ import type { ValorJson } from './interpretador/regras-do-formulario';
 @Component({
   selector: 'insc-campo-do-candidato',
   standalone: true,
-  imports: [
-    DadoRevelavelComponent,
-    ValorDeMunicipioComponent,
-    EnderecoGeoComponent,
-    ReactiveFormsModule,
-  ],
+  imports: [ValorDeMunicipioComponent, EnderecoGeoComponent, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'field' },
   templateUrl: './campo-do-candidato.html',
@@ -52,6 +48,7 @@ import type { ValorJson } from './interpretador/regras-do-formulario';
 export class CampoDoCandidatoComponent {
   readonly noPasso = input.required<CampoNoPasso>();
   readonly resposta = input<ValorJson | undefined>(undefined);
+  readonly respostaGravada = input<ValorJson | undefined>(undefined);
   /** A resposta à UF de que o campo de município depende. */
   readonly respostaDaUf = input<ValorJson | undefined>(undefined);
   /** O id do controle, único na tela. */
@@ -89,6 +86,7 @@ export class CampoDoCandidatoComponent {
   protected readonly vazia = computed(() => estaVazia(this.resposta()));
   /** O telefone vai à API só com os dígitos e aparece com a máscara (formato do catálogo). */
   private readonly deTelefone = computed(() => this.campo().formato?.codigo === FORMATO_TELEFONE);
+  protected readonly deCpf = computed(() => this.campo().formato?.codigo === FORMATO_CPF);
   protected readonly entrada = computed(() =>
     entradaDoCampo(this.campo().formato?.codigo, this.controle()),
   );
@@ -129,8 +127,12 @@ export class CampoDoCandidatoComponent {
   private readonly numeroInvalido = signal(false);
   /** O endereço do campo de endereço: composto no Geo, pelo CEP ou pela cidade. */
   protected readonly endereco = new FormControl<EnderecoEstruturado | null>(null);
-  protected readonly confirmando = computed(() =>
-    pedeConfirmacao(this.campo(), this.fixa() !== null),
+  protected readonly cpfPrincipal = new ApresentacaoProtegidaDoCpf(this.deCpf);
+  protected readonly cpfConfirmacao = new ApresentacaoProtegidaDoCpf(this.deCpf);
+  protected readonly confirmando = computed(
+    () =>
+      pedeConfirmacao(this.campo(), this.fixa() !== null) &&
+      !(this.deCpf() && cpfMascaradoGravado(this.resposta(), this.respostaGravada())),
   );
   /**
    * A mensagem da confirmação. A que não confere aparece na hora; a que falta, só depois de a seção ser
@@ -212,12 +214,17 @@ export class CampoDoCandidatoComponent {
     }),
   );
 
+  protected readonly mostraOrientacaoDoCpf = computed(
+    () => this.deCpf() && this.controle() !== 'fixa',
+  );
+
   protected readonly descritoPor = computed(
     () =>
       [
         this.apresentacao().ajuda ? `${this.id()}-ajuda` : null,
         this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
         this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
+        this.mostraOrientacaoDoCpf() ? `${this.id()}-cpf-orientacao` : null,
         this.dicaDaData() ? `${this.id()}-faixa` : null,
         this.problemas().length > 0 ? `${this.id()}-erro` : null,
       ]
@@ -290,6 +297,9 @@ export class CampoDoCandidatoComponent {
     this.texto.set(texto);
     this.saiu.set(false);
     this.numeroInvalido.set(this.controle() === 'numero' && numeroNaoReconhecido(texto));
+    if (this.deCpf() && cpfMascaradoGravado(texto, this.respostaGravada())) {
+      this.confirmada.emit('');
+    }
     this.responder(this.respostaDoTexto(texto));
   }
 
@@ -297,17 +307,18 @@ export class CampoDoCandidatoComponent {
     return respostaDoTexto(this.controle(), this.campo(), texto);
   }
 
-  /** O texto que a resposta mostra no campo: o telefone, com a máscara. */
+  /** O telefone aparece formatado. */
   private textoDaResposta(resposta: ValorJson | undefined): string {
     return this.deTelefone() && typeof resposta === 'string'
       ? formatarTelefone(resposta)
       : textoDa(resposta);
   }
 
-  /** Ao sair do campo, a data fora da faixa vira erro e o telefone válido ganha a máscara. */
+  /** Ao sair, confere a data, formata o telefone válido e volta a mascarar o CPF. */
   protected sair(): void {
     this.saiu.set(true);
     const resposta = this.resposta();
+    this.cpfPrincipal.sair();
     if (this.deTelefone() && typeof resposta === 'string' && digitosDoTelefone(resposta) !== null) {
       this.texto.set(formatarTelefone(resposta));
     }

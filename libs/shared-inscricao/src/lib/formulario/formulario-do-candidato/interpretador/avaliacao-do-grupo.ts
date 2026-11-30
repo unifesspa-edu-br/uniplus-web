@@ -1,3 +1,4 @@
+import { cpfMascaradoGravado } from './cpf-mascarado';
 import type {
   EntradaDaAvaliacao,
   GrupoAvaliadoInterno,
@@ -36,7 +37,11 @@ type FabricaDoGrupo = (
   ocorrenciaDoCandidatoValida?: boolean,
 ) => GrupoAvaliadoInterno;
 
-type ContextoDosSubitens = ContextoDoItem & { fatos: Map<string, FatoResolvido> };
+type ContextoDosSubitens = ContextoDoItem & {
+  fatos: Map<string, FatoResolvido>;
+  respostasGravadas?: Readonly<Record<string, import('./regras-do-formulario').ValorJson>> | null;
+};
+type ContextoDaOcorrencia = ContextoDaPagina & Pick<ContextoDosSubitens, 'respostasGravadas'>;
 
 interface ContextoDoGrupo {
   readonly pagina: DefinicaoPagina;
@@ -105,12 +110,34 @@ function avaliarOcorrenciasDoGrupo(contexto: ContextoDoGrupo): GrupoAvaliadoInte
     : INDETERMINADO;
   const respondidas = entrada.grupos.get(grupo.codigo);
   if (!respondidas) return avaliacao(semResposta, []);
-  const ocorrencias = respondidas.map((o) => avaliarOcorrencia(grupo, o, daPagina));
+  const ocorrencias = respondidas.map((ocorrencia) =>
+    avaliarOcorrenciaGravada(contexto, ocorrencia, daPagina),
+  );
+  return concluirGrupo(contexto, respondidas, ocorrencias, semResposta);
+}
+
+function concluirGrupo(
+  { grupo, obrigatorio, avaliacao }: ContextoDoGrupo,
+  respondidas: readonly OcorrenciaRespondida[],
+  ocorrencias: readonly OcorrenciaAvaliadaInterna[],
+  semResposta: EstadoDoFato,
+): GrupoAvaliadoInterno {
   const contagemValida = contagemDeOcorrenciasValida(grupo, obrigatorio, ocorrencias.length);
   const candidatoValido = ocorrenciaDoCandidatoValida(grupo, respondidas);
   if (!contagemValida || !candidatoValido)
     return avaliacao(semResposta, ocorrencias, contagemValida, candidatoValido);
   return avaliacao(estadoDoGrupoRespondido(obrigatorio, ocorrencias), ocorrencias);
+}
+
+function avaliarOcorrenciaGravada(
+  { grupo, entrada }: ContextoDoGrupo,
+  ocorrencia: OcorrenciaRespondida,
+  pagina: ContextoDaPagina,
+): OcorrenciaAvaliadaInterna {
+  const gravada = entrada.respostasGravadas?.grupos?.[grupo.codigo]?.find(
+    (item) => item.id === ocorrencia.id,
+  );
+  return avaliarOcorrencia(grupo, ocorrencia, { ...pagina, respostasGravadas: gravada?.respostas });
 }
 
 function contextoDaPagina({ pagina, entrada, fatos }: ContextoDoGrupo): ContextoDaPagina {
@@ -169,7 +196,7 @@ function temUmaOcorrenciaDoCandidato(ocorrencias: readonly OcorrenciaRespondida[
 function avaliarOcorrencia(
   grupo: DefinicaoGrupo,
   ocorrencia: OcorrenciaRespondida,
-  contextoDaPagina: ContextoDaPagina,
+  contextoDaPagina: ContextoDaOcorrencia,
 ): OcorrenciaAvaliadaInterna {
   const { itens, fatos } = avaliarSubitensEmOrdem(grupo, ocorrencia, contextoDaPagina);
   const estado = estadoDaOcorrencia(fatos);
@@ -179,7 +206,7 @@ function avaliarOcorrencia(
 function avaliarSubitensEmOrdem(
   grupo: DefinicaoGrupo,
   ocorrencia: OcorrenciaRespondida,
-  contextoDaPagina: ContextoDaPagina,
+  contextoDaPagina: ContextoDaOcorrencia,
 ): { itens: ItemAvaliado[]; fatos: Map<string, FatoResolvido> } {
   const fatos = new Map<string, FatoResolvido>();
   const contextoDoItem = contextoDosSubitens(contextoDaPagina);
@@ -190,7 +217,7 @@ function avaliarSubitensEmOrdem(
   return { itens, fatos };
 }
 
-function contextoDosSubitens(pagina: ContextoDaPagina): ContextoDosSubitens {
+function contextoDosSubitens(pagina: ContextoDaOcorrencia): ContextoDosSubitens {
   return { ...pagina, visivelDoContentor: VERDADEIRO, fatos: new Map(pagina.fatos) };
 }
 
@@ -200,14 +227,23 @@ function avaliarSubitem(
   contexto: ContextoDosSubitens,
   fatos: Map<string, FatoResolvido>,
 ): ItemAvaliado {
-  const { fato, avaliacao } = avaliarItem(
-    subitem,
-    ocorrencia.respostas.get(subitem.fatoCodigo),
-    contexto,
-  );
+  const { fato, avaliacao } = avaliarRespostaDoSubitem(subitem, ocorrencia, contexto);
   contexto.fatos.set(subitem.fatoCodigo, fato);
   fatos.set(subitem.fatoCodigo, fato);
   return avaliacao;
+}
+
+function avaliarRespostaDoSubitem(
+  subitem: DefinicaoItem,
+  ocorrencia: OcorrenciaRespondida,
+  contexto: ContextoDosSubitens,
+) {
+  const resposta = ocorrencia.respostas.get(subitem.fatoCodigo);
+  const cpfGravado = cpfMascaradoGravado(
+    resposta,
+    contexto.respostasGravadas?.[subitem.fatoCodigo],
+  );
+  return avaliarItem(subitem, resposta, { ...contexto, cpfMascaradoGravado: cpfGravado });
 }
 
 function estadoDaOcorrencia(fatos: Fatos): EstadoDoFato {

@@ -27,8 +27,9 @@ function respostasDoCorpo(
 ): Record<string, unknown> {
   const respostas: Record<string, unknown> = { ...(simulacao.respostas ?? {}) };
   for (const fato of Object.keys(inscricao.formulario.respostas)) {
-    if (!(fato in respostas)) respostas[fato] = null;
+    if (fato !== 'CPF' && !(fato in respostas)) respostas[fato] = null;
   }
+  if (respostas['CPF'] === null) delete respostas['CPF'];
   if ('NOME_SOCIAL' in respostas && respostas['DESEJA_NOME_SOCIAL'] !== true) {
     respostas['NOME_SOCIAL'] = null;
   }

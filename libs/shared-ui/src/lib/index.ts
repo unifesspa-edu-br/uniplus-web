@@ -13,7 +13,6 @@ export {
   type UiButtonVariant,
 } from './components/button/button';
 export { CardComponent } from './components/card/card';
-export { CpfInputComponent } from './components/cpf-input/cpf-input';
 export { DadoRevelavelComponent } from './components/dado-revelavel/dado-revelavel';
 export { DataTableComponent, type UiDataTableColumn } from './components/data-table/data-table';
 export { DialogComponent } from './components/dialog/dialog';
@@ -97,6 +96,5 @@ export { DateBrPipe } from './pipes/date-br.pipe';
 export { NomeSocialPipe } from './pipes/nome-social.pipe';
 
 // Directives
-export { CpfMaskDirective } from './directives/cpf-mask.directive';
 export { RolagemFocavelDirective } from './components/rolagem-focavel/rolagem-focavel.directive';
 export { ValorLegivelDirective } from './components/valor-legivel/valor-legivel.directive';

@@ -1,3 +1,4 @@
+import { gerarCpfFicticio } from '@uniplus/shared-testing';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type EnvironmentProviders, type Provider, signal } from '@angular/core';
@@ -43,7 +44,7 @@ import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 
 /** Fernanda Drumond, persona fictícia do portal de documentação. */
-export const CPF_DA_CONTA = '69959836371';
+export const CPF_DA_CONTA = gerarCpfFicticio();
 export const NOME_DA_CONTA = 'Fernanda Laura Nicole Drumond';
 export const PROCESSO = '0199e000-0000-7000-8000-0000000000d1';
 

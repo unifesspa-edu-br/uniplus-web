@@ -22,6 +22,14 @@ describe('corpoDaAvaliacao: as respostas como o servidor as mescla ao gravado', 
     expect(corpo).toEqual({ respostas: { NOME: 'Fernanda' }, grupos: {}, ...ofertas });
   });
 
+  it('nunca envia o CPF do candidato como nulo', () => {
+    const gravada = inscricao({ respostas: { CPF: '***.999.999-**' } });
+    expect(corpoDaAvaliacao(gravada, {}, SEM_OFERTAS).respostas).not.toHaveProperty('CPF');
+    expect(
+      corpoDaAvaliacao(gravada, { respostas: { CPF: null } }, SEM_OFERTAS).respostas,
+    ).not.toHaveProperty('CPF');
+  });
+
   it('a resposta gravada que o candidato apagou vai como nula', () => {
     const gravada = inscricao({ respostas: { NOME: 'Fernanda', TELEFONE: '(94) 99999-0000' } });
 
@@ -80,6 +88,29 @@ describe('corpoDaAvaliacao: as ocorrências dos grupos', () => {
     expect(corpo.grupos).toEqual({
       FORMACAO: [ocorrencia, { id: 'ocorrencia-2', respostas: {} }],
     });
+  });
+
+  it('devolve as máscaras recebidas nos mesmos destinos', () => {
+    const mascara = '***.999.999-**';
+    const grupos = { FAMILIA: [{ id: 'membro', respostas: { CPF_MEMBRO: mascara } }] };
+    const simulacao = { respostas: { DOCUMENTO: mascara }, grupos };
+    const corpo = corpoDaAvaliacao(inscricao(), simulacao, SEM_OFERTAS);
+    expect(corpo.respostas?.['DOCUMENTO']).toBe(mascara);
+    expect(corpo.grupos).toEqual(grupos);
+  });
+
+  it('envia os IDs e máscaras corretos após reordenar, remover e incluir', () => {
+    const primeiro = { id: 'primeiro', respostas: { CPF_MEMBRO: '***.111.222-**' } };
+    const segundo = { id: 'segundo', respostas: { CPF_MEMBRO: '***.333.444-**' } };
+    const novo = { id: 'novo', respostas: { CPF_MEMBRO: '***.555.666-**' } };
+    const gravada = inscricao({ grupos: { FAMILIA: [primeiro, segundo] } });
+    const avaliacao = corpoDaAvaliacao(
+      gravada,
+      { grupos: { FAMILIA: [segundo, novo] } },
+      SEM_OFERTAS,
+    );
+    const corpo = corpoDaGravacao(avaliacao, new Map(), []);
+    expect(corpo.grupos).toEqual({ FAMILIA: [segundo, novo] });
   });
 
   it('o grupo da tela sem ocorrências vai como lista vazia', () => {

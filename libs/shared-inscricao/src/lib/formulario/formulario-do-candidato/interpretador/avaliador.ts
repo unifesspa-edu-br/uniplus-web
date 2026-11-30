@@ -1,3 +1,4 @@
+import { cpfMascaradoGravado } from './cpf-mascarado';
 import { agregar, derivar } from './avaliacao-de-derivados';
 import { avaliarGrupo } from './avaliacao-do-grupo';
 import { avaliarItem, type ItemResolvido, obrigatorioSeVisivel } from './avaliacao-do-item';
@@ -202,7 +203,15 @@ function avaliarItemDaPagina(
     diaDoEnvio: entrada.diaDoEnvio,
     fatos,
     fixo: entrada.fatosFixos?.has(item.fatoCodigo) ?? false,
+    cpfMascaradoGravado: cpfGravadoNoCampo(entrada, item.fatoCodigo),
   });
+}
+
+function cpfGravadoNoCampo(entrada: EntradaDaAvaliacao, fato: string): boolean {
+  return cpfMascaradoGravado(
+    entrada.respostas.get(fato),
+    entrada.respostasGravadas?.respostas?.[fato],
+  );
 }
 
 /** O que não se consegue ordenar não é decidido: o grupo e o campo ficam indeterminados. */

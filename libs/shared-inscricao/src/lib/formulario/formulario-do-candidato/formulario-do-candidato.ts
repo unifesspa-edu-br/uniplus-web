@@ -111,6 +111,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly noProcesso = input<FormularioNoProcesso | null>(null);
   /** As respostas de partida, como as de um caso importado; recomeça quando muda. */
   readonly inicial = input<SimulacaoDoFormulario | null>(null);
+  readonly respostasGravadas = input<SimulacaoDoFormulario | null>(null);
   /** Os fatos que vêm de fora do formulário — respostas de outro formulário, valores calculados. */
   readonly pressupostos = input<Readonly<Record<string, ValorJson>>>({});
   /** O nome que ficou gravado de cada município da inscrição enviada; vale enquanto o código for o gravado. */
@@ -190,7 +191,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
    * inteira, então quem hospeda leva o candidato ao formulário dono do campo.
    */
   readonly campoDeOutroFormulario = output<string>();
-  /** O candidato pediu para calcular de novo a avaliação depois de uma falha. */
   readonly tentarAvaliarDeNovo = output<void>();
 
   protected readonly BLOCO_MODALIDADES_CALCULADAS = BLOCO_MODALIDADES_CALCULADAS;
@@ -213,6 +213,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     respostasFixas: this.respostasFixas,
   });
   private readonly interpretacao = new InterpretacaoDasRespostas({
+    inicial: computed(() => this.respostasGravadas() ?? this.inicial()),
     formulario: this.formulario,
     simulacao: () => this.simulacao(),
     concluidas: () => this.navegacao.concluidas(),
@@ -235,6 +236,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly conferencia = new ConferenciaDasSecoes({
     navegacao: this.navegacao,
     respostas: this.dados,
+    respostasGravadas: () => this.respostasGravadas() ?? this.inicial(),
     respostasFixas: this.respostasFixas,
     passos: () => this.passos(),
     passosPrefixados: this.passosPrefixados,
@@ -245,7 +247,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     avisos: this,
   });
 
-  /** O que falta responder na seção atual, depois de o candidato tentar avançar; some com a resposta. */
   protected readonly perguntasQueFaltam = computed(() => {
     const passo = this.navegacao.passoAtual();
     return passo && this.navegacao.mostraPendencia(passo)
@@ -328,7 +329,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     return typeof dia === 'string' ? dia : null;
   });
 
-  /** As confirmações que faltam ou não conferem, pelo código da tela. */
   protected readonly problemasDaConfirmacao = computed(() =>
     avaliarConfirmacoes(this.passos(), this.entradaDasConfirmacoes()),
   );
@@ -360,6 +360,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
       grupos: this.dados.grupos(),
       confirmacoes: this.dados.confirmacoes(),
       fixas: this.respostasFixas(),
+      gravadas: this.respostasGravadas() ?? this.inicial(),
     };
   }
 

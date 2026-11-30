@@ -1,5 +1,5 @@
 import type { EstadoDoFato, Fatos, Ternario } from './logica';
-import type { ValorJson } from './regras-do-formulario';
+import type { SimulacaoDoFormulario, ValorJson } from './regras-do-formulario';
 import type { OpcoesDaRestricao } from './restricoes';
 
 export interface OcorrenciaRespondida {
@@ -20,6 +20,7 @@ export interface EntradaDaAvaliacao {
    * (formato, tamanho), porque o candidato não tem como corrigi-los.
    */
   readonly fatosFixos?: ReadonlySet<string>;
+  readonly respostasGravadas?: SimulacaoDoFormulario | null;
 }
 
 export interface ItemAvaliado {

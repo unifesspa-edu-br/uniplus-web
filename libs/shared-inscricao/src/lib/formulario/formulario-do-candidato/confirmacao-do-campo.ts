@@ -1,4 +1,4 @@
-import { FORMATO_TELEFONE } from '../codigos-do-contrato';
+import { FORMATO_CPF, FORMATO_TELEFONE } from '../codigos-do-contrato';
 import { digitosDoTelefone } from '@uniplus/shared-utils';
 
 import {
@@ -9,6 +9,7 @@ import {
 import { controleDoTipo } from './controle-do-campo';
 import { type PassoDoFormulario } from './passos-do-formulario';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
+import { cpfMascaradoGravado } from './interpretador/cpf-mascarado';
 import { estaVazia, VERDADEIRO } from './interpretador/logica';
 import type {
   CampoAvaliado,
@@ -43,9 +44,7 @@ export function respostaDoTextoLivre(
 
 /**
  * O que há de errado na confirmação, dadas a resposta e a confirmação digitada: a que não confere com a
- * resposta ou a que falta. Vale para toda resposta dada, gravada ou digitada nesta sessão: a confirmação
- * não vai à API, então nada prova que a da resposta gravada foi feita. Sem resposta, não há o que
- * confirmar.
+ * resposta ou a que falta. Sem resposta, não há o que confirmar.
  */
 export function problemaDaConfirmacao(
   campo: CampoApresentado,
@@ -66,6 +65,7 @@ export interface EntradaDasConfirmacoes {
   /** A confirmação digitada, pelo código da tela: o fato ou `grupo.ocorrência.fato`. */
   readonly confirmacoes: Readonly<Partial<Record<string, string>>>;
   readonly fixas: Readonly<Partial<Record<string, RespostaFixa>>>;
+  readonly gravadas?: import('./interpretador/regras-do-formulario').SimulacaoDoFormulario | null;
 }
 
 /**
@@ -90,13 +90,15 @@ interface CampoConfirmavel {
   readonly campo: CampoApresentado;
   readonly fixa: boolean;
   readonly resposta: ValorJson | undefined;
+  readonly gravada: ValorJson | undefined;
 }
 
 function conferir(
-  { caminho, campo, fixa, resposta }: CampoConfirmavel,
+  { caminho, campo, fixa, resposta, gravada }: CampoConfirmavel,
   entrada: EntradaDasConfirmacoes,
 ): [string, ProblemaDaConfirmacao][] {
   if (!pedeConfirmacao(campo, fixa)) return [];
+  if (campo.formato?.codigo === FORMATO_CPF && cpfMascaradoGravado(resposta, gravada)) return [];
   const problema = problemaDaConfirmacao(campo, resposta, entrada.confirmacoes[caminho] ?? '');
   return problema ? [[caminho, problema]] : [];
 }
@@ -105,13 +107,21 @@ function problemasDosCampos(
   passo: PassoDoFormulario,
   entrada: EntradaDasConfirmacoes,
 ): [string, ProblemaDaConfirmacao][] {
-  return passo.campos.flatMap(({ campo }) => {
-    const fato = campo.fatoCodigo;
-    return conferir(
-      { caminho: fato, campo, fixa: !!entrada.fixas[fato], resposta: entrada.respostas[fato] },
-      entrada,
-    );
-  });
+  return passo.campos.flatMap(({ campo }) => conferir(campoConfirmavel(campo, entrada), entrada));
+}
+
+function campoConfirmavel(
+  campo: CampoApresentado,
+  entrada: EntradaDasConfirmacoes,
+): CampoConfirmavel {
+  const fato = campo.fatoCodigo;
+  return {
+    caminho: fato,
+    campo,
+    fixa: !!entrada.fixas[fato],
+    resposta: entrada.respostas[fato],
+    gravada: entrada.gravadas?.respostas?.[fato],
+  };
 }
 
 function problemasDosGrupos(
@@ -142,9 +152,26 @@ function problemaDoSubitem(
 ): [string, ProblemaDaConfirmacao][] {
   const subitem = grupo.subitens.find((s) => s.fatoCodigo === avaliadoDoSubitem.fatoCodigo);
   if (!subitem || avaliadoDoSubitem.regras.visivel !== VERDADEIRO) return [];
-  const fato = subitem.fatoCodigo;
-  const caminho = `${grupo.codigo}.${ocorrencia.id}.${fato}`;
-  return conferir({ caminho, campo: subitem, fixa: false, resposta: atuais?.[fato] }, entrada);
+  return conferir(
+    subitemConfirmavel({ grupo, ocorrencia, avaliadoDoSubitem, atuais }, subitem, entrada),
+    entrada,
+  );
+}
+
+function subitemConfirmavel(
+  { grupo, ocorrencia, atuais }: SubitemConfirmavel,
+  campo: CampoApresentado,
+  entrada: EntradaDasConfirmacoes,
+): CampoConfirmavel {
+  const fato = campo.fatoCodigo;
+  const gravada = entrada.gravadas?.grupos?.[grupo.codigo]?.find((o) => o.id === ocorrencia.id);
+  return {
+    caminho: `${grupo.codigo}.${ocorrencia.id}.${fato}`,
+    campo,
+    fixa: false,
+    resposta: atuais?.[fato],
+    gravada: gravada?.respostas?.[fato],
+  };
 }
 
 function mesmoValor(a: ValorJson | undefined, b: ValorJson | undefined): boolean {

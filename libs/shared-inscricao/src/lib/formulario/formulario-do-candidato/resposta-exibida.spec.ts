@@ -16,13 +16,19 @@ describe('respostaExibida', () => {
     );
   });
 
-  it('mostra sim ou não, a data no formato brasileiro e o endereço por extenso', () => {
+  it('mostra sim ou não', () => {
     expect(
       respostaExibida({ apresentacao: { tipoDeCampo: { codigo: 'SIM_OU_NAO' } } }, false),
     ).toBe('Não');
+  });
+
+  it('mostra a data no formato brasileiro', () => {
     expect(
       respostaExibida({ apresentacao: { tipoDeCampo: { codigo: 'DATA' } } }, '2001-03-09'),
     ).toBe('09/03/2001');
+  });
+
+  it('mostra o endereço por extenso', () => {
     expect(
       respostaExibida(
         { apresentacao: { tipoDeCampo: { codigo: 'ENDERECO' } } },
@@ -82,3 +88,30 @@ describe('respostaExibida de município', () => {
     ).toBe('Salvador/BA — CEP 40020000');
   });
 });
+
+describe('respostaExibida de CPF', () => {
+  it('oculta os extremos do CPF e conserva a máscara recebida', () => {
+    const campo = {
+      apresentacao: { tipoDeCampo: { codigo: 'TEXTO' } },
+      formato: { codigo: 'CPF' as const },
+    };
+    const cpf = gerarCpfFicticio();
+    const mascara = `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
+    expect(respostaExibida(campo, cpf)).toBe(mascara);
+    expect(respostaExibida(campo, mascara)).toBe(mascara);
+  });
+});
+
+function gerarCpfFicticio(): string {
+  const base = '147036925';
+  const primeiro = base + digitoDoCpf(base);
+  return primeiro + digitoDoCpf(primeiro);
+}
+
+function digitoDoCpf(valor: string): string {
+  const soma = [...valor].reduce(
+    (total, numero, indice) => total + Number(numero) * (valor.length + 1 - indice),
+    0,
+  );
+  return soma % 11 < 2 ? '0' : String(11 - (soma % 11));
+}

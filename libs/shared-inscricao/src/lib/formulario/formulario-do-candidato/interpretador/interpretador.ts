@@ -27,12 +27,23 @@ export function interpretarFormulario(
   regras: RegrasDoFormulario | null | undefined,
   simulacao: SimulacaoDoFormulario,
   fatosFixos: ReadonlySet<string> = new Set(),
+  respostasGravadas: SimulacaoDoFormulario | null = null,
 ): InterpretacaoDoFormulario {
   const lida = lerSimulacao(simulacao);
   if ('caminho' in lida) return { valida: false, erro: lida };
+  return avaliarFormularioLido(regras, simulacao, lida, { fatosFixos, respostasGravadas });
+}
+
+function avaliarFormularioLido(
+  regras: RegrasDoFormulario | null | undefined,
+  simulacao: SimulacaoDoFormulario,
+  lida: Exclude<ReturnType<typeof lerSimulacao>, RegrasInvalidas>,
+  opcoes: { fatosFixos: ReadonlySet<string>; respostasGravadas: SimulacaoDoFormulario | null },
+): InterpretacaoDoFormulario {
   const leitura = lerRegras(regras);
   if (!leitura.valida) return leitura;
   const { definicao } = leitura;
-  const entrada = entradaDaAvaliacao(definicao, simulacao, lida, fatosFixos);
-  return { valida: true, avaliacao: comoAvaliacaoDoFormulario(avaliar(definicao, entrada)) };
+  const entrada = entradaDaAvaliacao(definicao, simulacao, lida, opcoes.fatosFixos);
+  const avaliacao = avaliar(definicao, { ...entrada, respostasGravadas: opcoes.respostasGravadas });
+  return { valida: true, avaliacao: comoAvaliacaoDoFormulario(avaliacao) };
 }

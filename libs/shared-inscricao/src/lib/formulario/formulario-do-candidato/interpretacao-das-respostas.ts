@@ -16,6 +16,7 @@ import { type PassoDoFormulario, passosDo } from './passos-do-formulario';
 export interface FontesDaInterpretacao {
   readonly formulario: Signal<FormularioDoCandidato>;
   readonly simulacao: () => SimulacaoDoFormulario;
+  readonly inicial: Signal<SimulacaoDoFormulario | null>;
   readonly concluidas: () => ReadonlySet<string>;
   readonly respostasFixas: Signal<Readonly<Partial<Record<string, RespostaFixa>>>>;
   /** O processo que não define pela inscrição as modalidades não tem o que mostrar no bloco delas. */
@@ -54,6 +55,7 @@ export class InterpretacaoDasRespostas {
       formulario().regras,
       { ...simulacao(), paginasConcluidas: [...paginasConcluidas] },
       new Set(Object.keys(respostasFixas())),
+      this.fontes.inicial(),
     );
   }
 
