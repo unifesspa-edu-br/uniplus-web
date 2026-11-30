@@ -17,9 +17,14 @@
   [attr.aria-describedby]="descritoPor()"
 />
 } } @case ('escolha') {
-<fieldset class="formulario-candidato__escolhas" [attr.aria-describedby]="descritoPor()">
+<fieldset
+  class="formulario-candidato__escolhas"
+  [attr.role]="multipla() ? null : 'radiogroup'"
+  [attr.aria-required]="!multipla() && obrigatorio() ? 'true' : null"
+  [attr.aria-describedby]="descritoPor()"
+>
   <legend class="field__label" [class.is-required]="obrigatorio()">
-    {{ apresentacao().rotulo }}
+    {{ apresentacao().rotulo }}@if (obrigatorio()) {<span class="sr-only"> (obrigatório)</span>}
   </legend>
   @for (opcao of opcoes(); track opcao.codigo) {
   <label [class]="multipla() ? 'checkbox' : 'radio'">
@@ -43,9 +48,14 @@
   }
 </fieldset>
 } @case ('booleano') {
-<fieldset class="formulario-candidato__escolhas" [attr.aria-describedby]="descritoPor()">
+<fieldset
+  class="formulario-candidato__escolhas"
+  role="radiogroup"
+  [attr.aria-required]="obrigatorio() ? 'true' : null"
+  [attr.aria-describedby]="descritoPor()"
+>
   <legend class="field__label" [class.is-required]="obrigatorio()">
-    {{ apresentacao().rotulo }}
+    {{ apresentacao().rotulo }}@if (obrigatorio()) {<span class="sr-only"> (obrigatório)</span>}
   </legend>
   <label class="radio">
     <input
@@ -77,6 +87,8 @@
 <select
   class="select"
   [id]="id()"
+  [attr.required]="obrigatorio() ? '' : null"
+  [attr.aria-required]="obrigatorio() ? 'true' : null"
   [attr.aria-invalid]="problemas().length > 0 ? 'true' : null"
   [attr.aria-describedby]="descritoPor()"
   (change)="responderTexto(valorDe($event))"
@@ -95,6 +107,7 @@
 <ui-valor-de-municipio
   #municipio
   [rotulo]="apresentacao().rotulo"
+  [obrigatorio]="obrigatorio()"
   [values]="municipios()"
   [uf]="uf()"
   [rotulosGravados]="rotulosGravados()"
@@ -121,6 +134,8 @@
   class="input"
   [id]="id()"
   [type]="entrada().tipo"
+  [attr.required]="obrigatorio() ? '' : null"
+  [attr.aria-required]="obrigatorio() ? 'true' : null"
   [attr.inputmode]="entrada().inputmode"
   [attr.autocomplete]="entrada().autocomplete"
   [value]="texto()"
@@ -140,6 +155,8 @@
   autocomplete="off"
   [id]="id() + '-confirmacao'"
   [type]="entrada().tipo"
+  [attr.required]="obrigatorio() || !vazia() ? '' : null"
+  [attr.aria-required]="obrigatorio() || !vazia() ? 'true' : null"
   [attr.inputmode]="entrada().inputmode"
   [value]="confirmacao()"
   [attr.aria-invalid]="erroDaConfirmacao() ? 'true' : null"

@@ -59,19 +59,32 @@ describe('EnderecoGeoComponent: foco na recusa externa', () => {
 
   const mensagem = () => fixture.nativeElement.querySelector('#t-erro') as HTMLElement;
 
-  it('comunica a obrigatoriedade apenas quando solicitada pelo hospedeiro', async () => {
+  it('sincroniza rótulos e anúncio de UF e cidade com a exigência do hospedeiro', async () => {
     fixture.componentInstance.controle.setValue(enderecoEstruturado('manual', CIDADE_DE_MARABA));
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const cidade = fixture.nativeElement.querySelector(
-      'ui-valor-de-municipio input',
-    ) as HTMLInputElement;
-    expect(cidade.getAttribute('aria-required')).toBeNull();
+    conferirObrigatoriedade(false);
     fixture.componentInstance.cidadeObrigatoria.set(true);
     fixture.detectChanges();
-    expect(cidade.getAttribute('aria-required')).toBe('true');
+    conferirObrigatoriedade(true);
+    fixture.componentInstance.cidadeObrigatoria.set(false);
+    fixture.detectChanges();
+    conferirObrigatoriedade(false);
   });
+
+  function conferirObrigatoriedade(obrigatorio: boolean): void {
+    const host = fixture.nativeElement as HTMLElement;
+    const uf = host.querySelector('#t-uf') as HTMLSelectElement;
+    const cidade = host.querySelector('ui-valor-de-municipio input') as HTMLInputElement;
+    for (const campo of [uf, cidade]) {
+      expect(
+        host.querySelector(`label[for="${campo.id}"]`)?.classList.contains('is-required'),
+      ).toBe(obrigatorio);
+      expect(campo.getAttribute('aria-required')).toBe(obrigatorio ? 'true' : null);
+    }
+    expect(uf.required).toBe(obrigatorio);
+  }
 
   it('sem recusa externa, não mexe no foco', () => {
     const antes = document.activeElement;

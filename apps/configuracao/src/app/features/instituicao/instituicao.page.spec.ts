@@ -171,6 +171,22 @@ describe('InstituicaoPage — campos do formulário', () => {
     }
   });
 
+  it('sem CEP, apresenta UF e cidade como opcionais', async () => {
+    p = await montarPagina(null);
+    await p.abrirFormulario();
+    p.elemento<HTMLButtonElement>('ui-endereco-geo .endereco-geo__link').click();
+    await p.propagar();
+    const endereco = p.elemento<HTMLElement>('ui-endereco-geo');
+    const uf = endereco.querySelector('select[id$="-uf"]') as HTMLSelectElement;
+    const cidade = endereco.querySelector('ui-valor-de-municipio input') as HTMLInputElement;
+    for (const campo of [uf, cidade]) {
+      expect(
+        endereco.querySelector(`label[for="${campo.id}"]`)?.classList.contains('is-required'),
+      ).toBe(false);
+      expect(campo.getAttribute('aria-required')).toBeNull();
+    }
+  });
+
   it('oferece as reitorias carregadas no select de unidade raiz', async () => {
     p = await montarPagina(null);
     await p.abrirFormulario();

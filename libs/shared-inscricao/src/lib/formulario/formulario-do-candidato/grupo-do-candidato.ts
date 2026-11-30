@@ -31,7 +31,12 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset class="formulario-candidato__grupo" [attr.aria-describedby]="descritoPor()">
-      <legend class="field__label" [class.is-required]="obrigatorio()">{{ grupo().rotulo }}</legend>
+      <legend class="field__label" [class.is-required]="obrigatorio()">
+        {{ grupo().rotulo }}
+        @if (obrigatorio()) {
+          <span class="sr-only"> (obrigatório)</span>
+        }
+      </legend>
       <p class="field__hint" [id]="id() + '-limites'">{{ limites() }}</p>
 
       @if (ocorrencias() === undefined) {

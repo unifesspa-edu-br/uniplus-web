@@ -8,7 +8,7 @@
     [class]="aparencia() === 'campo' ? 'field__label' : 'form-section__title'"
     [class.is-required]="obrigatorio()"
   >
-    {{ legend() }}
+    {{ legend() }}@if (obrigatorio()) {<span class="sr-only"> (obrigatório)</span>}
   </legend>
 
   <div class="form-grid">
@@ -25,6 +25,8 @@
           placeholder="00000-000"
           maxlength="9"
           [formControl]="conducao.form.controls.cep"
+          [attr.required]="obrigatorio() && exigeCep() ? '' : null"
+          [attr.aria-required]="obrigatorio() && exigeCep() ? 'true' : null"
           [readonly]="cepTravado() || conducao.resolvendoCep()"
           [attr.aria-readonly]="cepTravado() || conducao.resolvendoCep() ? 'true' : null"
           [attr.aria-invalid]="cepInvalido() ? 'true' : null"
@@ -107,11 +109,15 @@
 
     @if (conducao.modoManual()) {
     <div class="field">
-      <label [for]="id('uf')" class="field__label is-required">UF</label>
+      <label [for]="id('uf')" class="field__label" [class.is-required]="cidadeObrigatoria()"
+        >UF</label
+      >
       <select
         class="select"
         [id]="id('uf')"
         [disabled]="conducao.disabled()"
+        [attr.required]="cidadeObrigatoria() ? '' : null"
+        [attr.aria-required]="cidadeObrigatoria() ? 'true' : null"
         (change)="escolherUf($event)"
       >
         <option value="" [selected]="conducao.ufDaCidade() === ''">Selecione a UF</option>
@@ -123,7 +129,12 @@
       </select>
     </div>
     <div class="field">
-      <label class="field__label is-required" [attr.for]="municipio.campoId()">Cidade</label>
+      <label
+        class="field__label"
+        [class.is-required]="cidadeObrigatoria()"
+        [attr.for]="municipio.campoId()"
+        >Cidade</label
+      >
       <div class="endereco-geo__cidade">
         <ui-valor-de-municipio
           #municipio
