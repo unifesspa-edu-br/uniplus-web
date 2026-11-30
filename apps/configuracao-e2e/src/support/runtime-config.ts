@@ -9,7 +9,7 @@ const CONFIGURACAO_E2E_RUNTIME_CONFIG = {
     issuerUrl: `${keycloakUrl()}/realms/unifesspa`,
     clientId: 'configuracao-web',
     antecedenciaDaRenovacaoEmSegundos: 60,
-    periodoMaximoDaSessaoEmSegundos: 36000,
+    periodoMaximoDaSessaoEmSegundos: 86400,
   },
 } as const;
 

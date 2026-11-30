@@ -26,14 +26,14 @@ const configuracaoRecebida = {
     issuerUrl: 'https://login.exemplo.br',
     clientId: 'aplicativo',
     antecedenciaDaRenovacaoEmSegundos: 60,
-    periodoMaximoDaSessaoEmSegundos: 36000,
+    periodoMaximoDaSessaoEmSegundos: 86400,
   },
 };
 const autenticacaoEsperada = {
   issuerUrl: 'https://login.exemplo.br',
   clientId: 'aplicativo',
   antecedenciaDaRenovacaoEmSegundos: 60,
-  periodoMaximoDaSessaoEmSegundos: 36000,
+  periodoMaximoDaSessaoEmSegundos: 86400,
   allowedUrls: ['https://api.exemplo.br', 'https://login.exemplo.br', 'https://geo.exemplo.br'],
 };
 
