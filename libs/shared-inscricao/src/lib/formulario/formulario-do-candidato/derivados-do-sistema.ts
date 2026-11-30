@@ -51,14 +51,19 @@ function residenciaDerivada(respostas: Readonly<Record<string, ValorJson>>): Der
 const DATA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Anos completos na data de referência — nunca na de hoje. */
-function idadeEmAnos(nascimento: string, referencia: string): number | null {
+export function idadeEmAnos(nascimento: string, referencia: string): number | null {
   const n = DATA_ISO.exec(nascimento);
   const r = DATA_ISO.exec(referencia);
   if (!n || !r) return null;
   const [anoN, mesN, diaN] = [Number(n[1]), Number(n[2]), Number(n[3])];
   const [anoR, mesR, diaR] = [Number(r[1]), Number(r[2]), Number(r[3])];
-  const fezAniversario = mesR > mesN || (mesR === mesN && diaR >= diaN);
+  const diaDoAniversario = mesN === 2 && diaN === 29 && !anoBissexto(anoR) ? 28 : diaN;
+  const fezAniversario = mesR > mesN || (mesR === mesN && diaR >= diaDoAniversario);
   return anoR - anoN - (fezAniversario ? 0 : 1);
+}
+
+function anoBissexto(ano: number): boolean {
+  return ano % 4 === 0 && (ano % 100 !== 0 || ano % 400 === 0);
 }
 
 function cidadeDo(endereco: ValorJson | undefined) {

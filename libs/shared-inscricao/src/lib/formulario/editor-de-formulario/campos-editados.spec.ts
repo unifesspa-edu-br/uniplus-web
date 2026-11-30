@@ -71,12 +71,12 @@ describe('campos confirmados no editor', () => {
     const { fixture, edicoes } = montar();
     fixture.componentRef.setInput('catalogo', [
       {
-        codigo: 'PARENTESCO',
+        codigo: 'PARENTESCO_MEMBRO_FAMILIA',
         nome: 'Parentesco',
         dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
         valoresDominio: ['PROPRIO_CANDIDATO'],
         operadoresAdmitidos: COM_LISTA,
-        binding: 'CAMPO_FORMULARIO:PARENTESCO',
+        binding: 'CAMPO_FORMULARIO:PARENTESCO_MEMBRO_FAMILIA',
         cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'VALOR_UNICO' },
         fonteValores: null,
         escopo: 'MEMBRO_GRUPO',
@@ -101,11 +101,13 @@ describe('campos confirmados no editor', () => {
       'grupos',
       'familia',
       'subitens',
-      'PARENTESCO',
+      'PARENTESCO_MEMBRO_FAMILIA',
       'regras',
       'obrigatoriedade',
       'tipo',
     ]);
-    expect(edicoes[0].conteudo.grupos?.[0].subitens[0].dadoCodigo).toBe('PARENTESCO');
+    expect(edicoes[0].conteudo.grupos?.[0].subitens[0].dadoCodigo).toBe(
+      'PARENTESCO_MEMBRO_FAMILIA',
+    );
   });
 });

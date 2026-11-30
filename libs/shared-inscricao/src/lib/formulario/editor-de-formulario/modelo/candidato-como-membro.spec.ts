@@ -14,7 +14,7 @@ describe('incluirCandidatoComoMembro', () => {
     const comParentescoCondicional = grupo({
       subitens: [
         item('RENDA', 0, 'S1', { paginaCodigo: null }),
-        item('PARENTESCO', 1, 'S1', {
+        item('PARENTESCO_MEMBRO_FAMILIA', 1, 'S1', {
           paginaCodigo: null,
           regras: {
             obrigatoriedade: { tipo: 'NUNCA', predicado: null },
@@ -36,7 +36,7 @@ describe('incluirCandidatoComoMembro', () => {
     const ligado = resultado.ok ? resultado.grupo : undefined;
     expect(ligado?.ocorrencias.minimo).toBe(1);
     expect(ligado?.subitens[0]).toMatchObject({
-      dadoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO_MEMBRO_FAMILIA',
       ordem: 0,
       regras: { exibicao: null, obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
     });
@@ -53,7 +53,7 @@ describe('incluirCandidatoComoMembro', () => {
     });
 
     expect(resultado.ok && resultado.grupo.subitens.map((c) => c.dadoCodigo)).toEqual([
-      'PARENTESCO',
+      'PARENTESCO_MEMBRO_FAMILIA',
       'RENDA',
       'IDADE',
     ]);
@@ -69,7 +69,10 @@ describe('incluirCandidatoComoMembro', () => {
   });
 
   it('não repete o parentesco que já é campo de outro grupo do formulário', () => {
-    const outro = grupo({ codigo: 'OUTRO', subitens: [item('PARENTESCO', 0, 'S1')] });
+    const outro = grupo({
+      codigo: 'OUTRO',
+      subitens: [item('PARENTESCO_MEMBRO_FAMILIA', 0, 'S1')],
+    });
 
     const resultado = incluirCandidatoComoMembro(conteudo({ grupos: [outro, grupo()] }), grupo(), {
       catalogo: [parentesco],
@@ -83,7 +86,7 @@ describe('incluirCandidatoComoMembro', () => {
     const resultado = incluirCandidatoComoMembro(conteudo({ grupos: [grupo()] }), grupo(), {
       catalogo: [parentesco],
       nomes: new Map(),
-      indisponiveis: ['PARENTESCO'],
+      indisponiveis: ['PARENTESCO_MEMBRO_FAMILIA'],
     });
 
     expect(resultado).toEqual({
@@ -97,7 +100,7 @@ describe('incluirCandidatoComoMembro', () => {
     const citante = grupo({
       subitens: [
         item('RENDA', 0, 'S1'),
-        item('PARENTESCO', 1, 'S1', {
+        item('PARENTESCO_MEMBRO_FAMILIA', 1, 'S1', {
           regras: {
             exibicao: null,
             restricoes: [

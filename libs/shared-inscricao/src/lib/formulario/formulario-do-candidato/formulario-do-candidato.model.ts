@@ -6,6 +6,7 @@ import type {
   ApresentacaoDoCampo,
 } from '../editor-de-formulario/modelo/tipos';
 import type {
+  DataDeReferenciaDoDado,
   OcorrenciasDoGrupoDasRegras,
   RegrasDoFormulario,
   ValorJson,
@@ -97,6 +98,7 @@ export interface ColetaDoFormulario {
 }
 
 export interface PressupostosDoFormulario {
+  readonly datasDeReferenciaDosDados?: readonly DataDeReferenciaDoDado[];
   /** Os dados citados que o formulário não pergunta; a simulação os informa à parte. */
   readonly dados: readonly PressupostoDoFormulario[];
 }

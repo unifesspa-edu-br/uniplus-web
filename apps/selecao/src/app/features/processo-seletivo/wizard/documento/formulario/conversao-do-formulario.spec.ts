@@ -31,14 +31,18 @@ describe('conversão do documento e do conteúdo do editor', () => {
   });
 
   it('lê e conserva as condições do documento ao editar outro campo', () => {
-    const condicao = { codigoDoDado: 'PARENTESCO', operador: OperadorDaCondicao.IGUAL, valor: 'A' };
+    const condicao = {
+      codigoDoDado: 'PARENTESCO_MEMBRO_FAMILIA',
+      operador: OperadorDaCondicao.IGUAL,
+      valor: 'A',
+    };
     const original = {
       ...formulario(),
       itens: [{ codigoDoDado: 'RENDA', exibicao: [[condicao]] }],
     };
     const lido = aceita(conteudoDoDocumento(original, CATALOGOS));
     expect(lido.conteudo.itens?.[0].regras.exibicao).toEqual([
-      [{ dado: 'PARENTESCO', operador: OperadorDaCondicao.IGUAL, valor: 'A' }],
+      [{ dado: 'PARENTESCO_MEMBRO_FAMILIA', operador: OperadorDaCondicao.IGUAL, valor: 'A' }],
     ]);
     const volta = aceita(editar(original, (conteudo) => ({ ...conteudo, titulo: 'Cadastro' })));
     expect(volta.formulario.itens).toEqual(original.itens);
@@ -83,7 +87,9 @@ describe('conversão do documento e do conteúdo do editor', () => {
               ...item.regras,
               obrigatoriedade: {
                 tipo: 'QUANDO',
-                predicado: [[{ dado: 'PARENTESCO', operador: 'IGUAL', valor: 'PROPRIO' }]],
+                predicado: [
+                  [{ dado: 'PARENTESCO_MEMBRO_FAMILIA', operador: 'IGUAL', valor: 'PROPRIO' }],
+                ],
               },
             },
           })) ?? null,
@@ -92,7 +98,13 @@ describe('conversão do documento e do conteúdo do editor', () => {
     expect(volta.formulario.itens?.[0].obrigatoriedade).toEqual({
       tipo: Obrigatoriedade.QUANDO,
       quando: [
-        [{ codigoDoDado: 'PARENTESCO', operador: OperadorDaCondicao.IGUAL, valor: 'PROPRIO' }],
+        [
+          {
+            codigoDoDado: 'PARENTESCO_MEMBRO_FAMILIA',
+            operador: OperadorDaCondicao.IGUAL,
+            valor: 'PROPRIO',
+          },
+        ],
       ],
     });
     expect(volta.formulario.itens?.[0]).not.toHaveProperty('tipoDeCampo');

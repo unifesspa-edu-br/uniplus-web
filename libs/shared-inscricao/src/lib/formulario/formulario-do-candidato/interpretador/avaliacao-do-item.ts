@@ -23,6 +23,8 @@ export interface ContextoDaPagina {
   readonly paginaCodigo: string;
   readonly paginaConcluida: boolean;
   readonly diaDoEnvio: string | null;
+  readonly dataDaIdadeDaFamilia?: string;
+  readonly dataDaMaioridadeDaFamilia?: string;
   readonly dados: Dados;
 }
 

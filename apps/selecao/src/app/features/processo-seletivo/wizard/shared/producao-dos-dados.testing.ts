@@ -32,8 +32,12 @@ export const dado = (codigo: string, extra: Partial<DadoComFase> = {}): DadoComF
 export const PCD = dado('PCD');
 export const LAUDO_RECENTE = dado('LAUDO_RECENTE');
 export const BAIXA_RENDA = dado('BAIXA_RENDA');
-export const SEM_RENDA = dado('SEM_RENDA', { escopo: 'MEMBRO_GRUPO' });
-export const ALGUM_SEM_RENDA = dado('ALGUM_SEM_RENDA', { binding: 'AGREGACAO_GRUPO:SEM_RENDA' });
+export const SEM_RENDA_MEMBRO_FAMILIA = dado('SEM_RENDA_MEMBRO_FAMILIA', {
+  escopo: 'MEMBRO_GRUPO',
+});
+export const ALGUM_SEM_RENDA = dado('ALGUM_SEM_RENDA', {
+  binding: 'AGREGACAO_GRUPO:SEM_RENDA_MEMBRO_FAMILIA',
+});
 export const PERFIL = dado('PERFIL', { binding: 'REGRA_DERIVACAO:PERFIL' });
 export const CONVOCACAO = dado('MODALIDADE_CONVOCACAO', {
   dominio: DADO_OPCAO,
@@ -94,7 +98,7 @@ const CATALOGO = new Map(
     PCD,
     LAUDO_RECENTE,
     BAIXA_RENDA,
-    SEM_RENDA,
+    SEM_RENDA_MEMBRO_FAMILIA,
     ALGUM_SEM_RENDA,
     PERFIL,
     CONVOCACAO,
@@ -141,7 +145,7 @@ export const COM_HABILITACAO = producao({
 export const FAMILIA: GrupoDaProducao = {
   codigo: 'FAMILIA',
   rotulo: 'Composição familiar',
-  campos: ['SEM_RENDA'],
+  campos: ['SEM_RENDA_MEMBRO_FAMILIA'],
 };
 export const familiaNa = (
   formularioCodigo: string,
@@ -152,7 +156,7 @@ export const familiaNa = (
     ...base,
     formularios: [
       ...(base.formularios ?? [formulario('INSCRICAO', 'INSCRICAO', 'PCD')]),
-      formulario(formularioCodigo, faseCodigo, 'SEM_RENDA'),
+      formulario(formularioCodigo, faseCodigo, 'SEM_RENDA_MEMBRO_FAMILIA'),
     ],
     grupos: new Map([['FAMILIA', FAMILIA]]),
   });

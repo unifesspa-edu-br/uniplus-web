@@ -151,12 +151,18 @@ export interface OcorrenciaSimulada {
   readonly respostas?: Readonly<Record<string, ValorJson>> | null;
 }
 
+export interface DataDeReferenciaDoDado {
+  readonly dado: string;
+  readonly data: string;
+}
+
 /**
  * As respostas simuladas: as do formulário, por dado; as ocorrências de cada grupo; as seções dadas
  * como concluídas, pelo código delas nas regras; e os pressupostos, dados conhecidos de fora do
  * formulário. É o corpo da avaliação sem cadastro da API, menos as regras.
  */
 export interface SimulacaoDoFormulario {
+  readonly datasDeReferenciaDosDados?: readonly DataDeReferenciaDoDado[];
   readonly respostas?: Readonly<Record<string, ValorJson>> | null;
   readonly grupos?: Readonly<Record<string, readonly OcorrenciaSimulada[] | null>> | null;
   readonly paginasConcluidas?: readonly string[] | null;

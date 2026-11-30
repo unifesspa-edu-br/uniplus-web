@@ -99,7 +99,7 @@ export function dado(codigo: string, extra: Partial<DadoDoFormulario> = {}): Dad
 export const membro = (codigo: string, extra: Partial<DadoDoFormulario> = {}): DadoDoFormulario =>
   dado(codigo, { escopo: 'MEMBRO_GRUPO', ...extra });
 
-export const parentesco = membro('PARENTESCO', {
+export const parentesco = membro('PARENTESCO_MEMBRO_FAMILIA', {
   dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
   operadoresAdmitidos: COM_LISTA,
   valoresDominio: ['PROPRIO_CANDIDATO', 'MAE'],

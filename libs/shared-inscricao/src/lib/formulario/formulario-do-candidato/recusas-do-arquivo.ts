@@ -1,3 +1,4 @@
+import { diaDoCalendario } from '@uniplus/shared-utils';
 import type {
   ApresentacaoDaPagina,
   ApresentacaoDoCampo,
@@ -15,7 +16,10 @@ import type {
   TermoApresentado,
   ValorSelecionavel,
 } from './formulario-do-candidato.model';
-import type { OcorrenciasDoGrupoDasRegras } from './interpretador/regras-do-formulario';
+import type {
+  DataDeReferenciaDoDado,
+  OcorrenciasDoGrupoDasRegras,
+} from './interpretador/regras-do-formulario';
 
 /** O primeiro problema de um arquivo importado: onde está e o que há de errado. */
 export interface RecusaDoArquivo {
@@ -152,7 +156,29 @@ const COLETA = objeto<ColetaDoFormulario>({
   itens: lista(CAMPO),
   grupos: lista(GRUPO),
 });
-const PRESSUPOSTOS = objeto<PressupostosDoFormulario>({ dados: lista(PRESSUPOSTO) });
+const DADO_DE_REFERENCIA: Conferencia = (valor, caminho) =>
+  typeof valor === 'string' ? null : { caminho, mensagem: 'O dado deve ser informado como texto.' };
+const DATA_DE_REFERENCIA: Conferencia = (valor, caminho) =>
+  typeof valor === 'string' && diaDoCalendario(valor) !== null
+    ? null
+    : { caminho, mensagem: 'A data deve ser uma data real no formato AAAA-MM-DD.' };
+const ITEM_DE_REFERENCIA = objeto<DataDeReferenciaDoDado>({
+  dado: DADO_DE_REFERENCIA,
+  data: DATA_DE_REFERENCIA,
+});
+const DATAS_DE_REFERENCIA = opcional((valor, caminho) =>
+  Array.isArray(valor)
+    ? lista((item, caminhoDoItem) =>
+        ehObjeto(item)
+          ? ITEM_DE_REFERENCIA(item, caminhoDoItem)
+          : { caminho: caminhoDoItem, mensagem: 'Cada data de referência deve ser um objeto.' },
+      )(valor, caminho)
+    : { caminho, mensagem: 'As datas de referência devem ser uma lista de objetos.' },
+);
+const PRESSUPOSTOS = objeto<PressupostosDoFormulario>({
+  dados: lista(PRESSUPOSTO),
+  datasDeReferenciaDosDados: DATAS_DE_REFERENCIA,
+});
 const FORMULARIO = objeto<FormularioDoCandidato>({
   paginas: lista(SECAO),
   termos: lista(TERMO),
@@ -180,7 +206,11 @@ export function recusaDaSimulacao(caso: Objeto): RecusaDoArquivo | null {
       return { caminho: chave, mensagem: 'O caso traz este campo como objeto.' };
     }
   }
-  return recusaDasOcorrencias(caso['grupos'] as Objeto | null) ?? recusaDasConcluidas(caso);
+  return (
+    DATAS_DE_REFERENCIA(caso['datasDeReferenciaDosDados'], 'datasDeReferenciaDosDados') ??
+    recusaDasOcorrencias(caso['grupos'] as Objeto | null) ??
+    recusaDasConcluidas(caso)
+  );
 }
 
 function recusaDasOcorrencias(grupos: Objeto | null): RecusaDoArquivo | null {

@@ -74,6 +74,7 @@ function simulacaoDoCaso(caso: CasoDoCorpus): SimulacaoDoFormulario {
     grupos: caso.grupos ?? null,
     paginasConcluidas: caso.paginasConcluidas ?? null,
     pressupostos: caso.pressupostos ?? null,
+    datasDeReferenciaDosDados: caso.datasDeReferenciaDosDados,
   };
 }
 
@@ -101,10 +102,17 @@ export function casoDaSimulacao(
   return {
     descricao: 'Descreva a regra que o caso protege.',
     regras,
+    ...dadosDoCaso(simulacao),
+    esperado: avaliacao,
+  };
+}
+
+function dadosDoCaso(simulacao: SimulacaoDoFormulario) {
+  return {
     respostas: simulacao.respostas ?? {},
     grupos: simulacao.grupos ?? {},
     paginasConcluidas: simulacao.paginasConcluidas ?? [],
     pressupostos: simulacao.pressupostos ?? {},
-    esperado: avaliacao,
+    datasDeReferenciaDosDados: simulacao.datasDeReferenciaDosDados,
   };
 }

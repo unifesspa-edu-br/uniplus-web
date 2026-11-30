@@ -1,5 +1,5 @@
 /** O dado do parentesco, que identifica a ocorrência do próprio candidato no grupo que o inclui. */
-export const DADO_PARENTESCO = 'PARENTESCO';
+export const DADO_PARENTESCO = 'PARENTESCO_MEMBRO_FAMILIA';
 export const PROPRIO_CANDIDATO = 'PROPRIO_CANDIDATO';
 
 /** A ocorrência é do próprio candidato quando o parentesco dela diz isso. */

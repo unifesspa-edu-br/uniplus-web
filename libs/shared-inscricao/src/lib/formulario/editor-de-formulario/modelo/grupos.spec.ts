@@ -82,9 +82,9 @@ describe('campos do grupo', () => {
     ).toBe(false);
     const comCandidato = grupo({
       ocorrencias: { minimo: 0, maximo: null, incluiCandidato: true },
-      subitens: [item('PARENTESCO', 0, 'S1'), item('RENDA', 1, 'S1')],
+      subitens: [item('PARENTESCO_MEMBRO_FAMILIA', 0, 'S1'), item('RENDA', 1, 'S1')],
     });
-    expect(removerCampoDoGrupo(comCandidato, 'PARENTESCO', nomes).ok).toBe(false);
+    expect(removerCampoDoGrupo(comCandidato, 'PARENTESCO_MEMBRO_FAMILIA', nomes).ok).toBe(false);
     expect(removerCampoDoGrupo(comCandidato, 'RENDA', nomes).ok).toBe(true);
   });
 

@@ -7,7 +7,7 @@ import {
   FASE_DIVIDIDA,
   na,
   producao,
-  SEM_RENDA,
+  SEM_RENDA_MEMBRO_FAMILIA,
 } from './producao-dos-dados.testing';
 
 describe('a repetição do documento pelas ocorrências de um grupo do formulário', () => {
@@ -17,7 +17,11 @@ describe('a repetição do documento pelas ocorrências de um grupo do formulár
     expect(recusaDaRepeticao('FAMILIA', na('INSCRICAO'), naHabilitacao)).toEqual({
       tipo: 'GRUPO_FORA_DO_LUGAR',
       grupo: FAMILIA,
-      recusa: { tipo: 'FASE_POSTERIOR', dado: 'SEM_RENDA', faseCodigo: 'HABILITACAO' },
+      recusa: {
+        tipo: 'FASE_POSTERIOR',
+        dado: 'SEM_RENDA_MEMBRO_FAMILIA',
+        faseCodigo: 'HABILITACAO',
+      },
     });
     expect(recusaDaRepeticao('FAMILIA', na('HABILITACAO'), naHabilitacao)).toBeNull();
   });
@@ -33,7 +37,12 @@ describe('a repetição do documento pelas ocorrências de um grupo do formulár
 
   it('a fase em que o catálogo situa o campo de membro não restringe a repetição, como no servidor', () => {
     const tardioNoCatalogo = familiaNa('INSCRICAO', 'INSCRICAO', {
-      catalogo: new Map([['SEM_RENDA', { ...SEM_RENDA, pontoResolucao: 'HABILITACAO' }]]),
+      catalogo: new Map([
+        [
+          'SEM_RENDA_MEMBRO_FAMILIA',
+          { ...SEM_RENDA_MEMBRO_FAMILIA, pontoResolucao: 'HABILITACAO' },
+        ],
+      ]),
     });
 
     expect(recusaDaRepeticao('FAMILIA', na('INSCRICAO'), tardioNoCatalogo)).toBeNull();

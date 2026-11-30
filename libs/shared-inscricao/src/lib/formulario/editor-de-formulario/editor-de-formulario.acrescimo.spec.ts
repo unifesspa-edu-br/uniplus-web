@@ -169,7 +169,10 @@ function verificarCriacaoDeGrupo(cenario: CenarioDoEditorDeFormulario): void {
 
   const comCandidato = cenario.emitidos.at(-1)?.grupos?.[0];
   expect(comCandidato?.ocorrencias.minimo).toBe(1);
-  expect(comCandidato?.subitens.map((c) => c.dadoCodigo)).toEqual(['PARENTESCO', 'RENDA']);
+  expect(comCandidato?.subitens.map((c) => c.dadoCodigo)).toEqual([
+    'PARENTESCO_MEMBRO_FAMILIA',
+    'RENDA',
+  ]);
 }
 
 function verificarExclusaoDoCandidato(cenario: CenarioDoEditorDeFormulario): void {
@@ -181,7 +184,7 @@ function verificarExclusaoDoCandidato(cenario: CenarioDoEditorDeFormulario): voi
 
   const grupo = cenario.emitidos.at(-1)?.grupos?.[0];
   expect(grupo?.ocorrencias.incluiCandidato).toBe(false);
-  expect(grupo?.subitens.map((c) => c.dadoCodigo)).toEqual(['PARENTESCO', 'RENDA']);
+  expect(grupo?.subitens.map((c) => c.dadoCodigo)).toEqual(['PARENTESCO_MEMBRO_FAMILIA', 'RENDA']);
   expect(cenario.status()).toBe('O candidato deixa de ser um dos membros.');
 }
 
@@ -259,7 +262,7 @@ function prepararCatalogoDoGrupo(cenario: CenarioDoEditorDeFormulario): void {
     dado('C'),
     membro('RENDA'),
     {
-      ...membro('PARENTESCO'),
+      ...membro('PARENTESCO_MEMBRO_FAMILIA'),
       dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
       valoresDominio: ['PROPRIO_CANDIDATO'],
     },
@@ -276,7 +279,7 @@ function prepararGrupoComCandidato(cenario: CenarioDoEditorDeFormulario): void {
     ocorrencias: { minimo: 1, maximo: null, incluiCandidato: true },
     regras: { exibicao: null, obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
     subitens: [
-      item('PARENTESCO', 0, { paginaCodigo: null }),
+      item('PARENTESCO_MEMBRO_FAMILIA', 0, { paginaCodigo: null }),
       item('RENDA', 1, { paginaCodigo: null }),
     ],
   };
@@ -299,7 +302,10 @@ function prepararGruposParaRecusa(cenario: CenarioDoEditorDeFormulario): void {
   });
   cenario.entrada('conteudo', {
     ...conteudo,
-    grupos: [grupoDe('A_GRUPO', ['PARENTESCO']), { ...grupoDe('B_GRUPO', ['RENDA']), ordem: 4 }],
+    grupos: [
+      grupoDe('A_GRUPO', ['PARENTESCO_MEMBRO_FAMILIA']),
+      { ...grupoDe('B_GRUPO', ['RENDA']), ordem: 4 },
+    ],
   });
   cenario.detectar();
 }

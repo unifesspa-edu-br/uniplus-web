@@ -164,8 +164,7 @@ export function entradaDaAvaliacao(
   return {
     respostas: dentroDaOferta(definicao, Object.entries(simulacao.respostas ?? {})),
     grupos: ocorrenciasDentroDaOferta(definicao, grupos),
-    paginasConcluidas: new Set(simulacao.paginasConcluidas ?? []),
-    dadosConhecidos: comoDadosConhecidos(simulacao.pressupostos),
+    ...estadoDaSimulacao(simulacao),
     diaDoEnvio,
     dadosFixos,
   };
@@ -181,4 +180,20 @@ function ocorrenciasDentroDaOferta(
       ocorrencias.map((o) => ({ id: o.id, respostas: dentroDaOferta(definicao, o.respostas) })),
     ]),
   );
+}
+
+function dataDaIdadeDaFamilia(simulacao: SimulacaoDoFormulario): string | undefined {
+  return simulacao.datasDeReferenciaDosDados?.find((item) => item.dado === 'IDADE_MEMBRO_FAMILIA')
+    ?.data;
+}
+
+function estadoDaSimulacao(simulacao: SimulacaoDoFormulario) {
+  return {
+    paginasConcluidas: new Set(simulacao.paginasConcluidas ?? []),
+    dadosConhecidos: comoDadosConhecidos(simulacao.pressupostos),
+    dataDaIdadeDaFamilia: dataDaIdadeDaFamilia(simulacao),
+    dataDaMaioridadeDaFamilia: simulacao.datasDeReferenciaDosDados?.find(
+      (item) => item.dado === 'MAIOR_IDADE_MEMBRO_FAMILIA',
+    )?.data,
+  };
 }

@@ -26,7 +26,7 @@ import {
   PCD,
   PERFIL,
   producao,
-  SEM_RENDA,
+  SEM_RENDA_MEMBRO_FAMILIA,
 } from './producao-dos-dados.testing';
 
 describe('a fase em que o gatilho pode citar o dado', () => {
@@ -82,7 +82,7 @@ describe('a fase em que o gatilho pode citar o dado', () => {
     const agregado = producao({
       formularios: [
         formulario('INSCRICAO', 'INSCRICAO', 'PCD'),
-        formulario('HABILITACAO', 'HABILITACAO', 'SEM_RENDA'),
+        formulario('HABILITACAO', 'HABILITACAO', 'SEM_RENDA_MEMBRO_FAMILIA'),
       ],
     });
 
@@ -139,7 +139,9 @@ describe('os dados que o processo resolve', () => {
     expect(
       oProcessoResolve(
         ALGUM_SEM_RENDA,
-        producao({ formularios: [formulario('HABILITACAO', 'HABILITACAO', 'SEM_RENDA')] }),
+        producao({
+          formularios: [formulario('HABILITACAO', 'HABILITACAO', 'SEM_RENDA_MEMBRO_FAMILIA')],
+        }),
       ),
     ).toBe(true);
   });
@@ -193,7 +195,7 @@ describe('a produção dos dados no rascunho', () => {
       paginaCodigo: null,
       ocorrencias: { minimo: 1, maximo: null, incluiCandidato: true },
       regras: REGRAS_INICIAIS,
-      subitens: [item('SEM_RENDA')],
+      subitens: [item('SEM_RENDA_MEMBRO_FAMILIA')],
     };
     const rascunho = formularioCom(conteudoInicial(), {}, [
       formularioDoRascunho(
@@ -202,12 +204,12 @@ describe('a produção dos dados no rascunho', () => {
       ),
     ]);
 
-    const lida = producaoDoRascunho(rascunho, FASES, [PCD, SEM_RENDA]);
+    const lida = producaoDoRascunho(rascunho, FASES, [PCD, SEM_RENDA_MEMBRO_FAMILIA]);
 
     expect(lida.grupos.get('FAMILIA')).toEqual({
       codigo: 'FAMILIA',
       rotulo: 'Composição familiar',
-      campos: ['SEM_RENDA'],
+      campos: ['SEM_RENDA_MEMBRO_FAMILIA'],
     });
     expect(recusaDaRepeticao('FAMILIA', na('INSCRICAO'), lida)?.tipo).toBe('GRUPO_FORA_DO_LUGAR');
   });

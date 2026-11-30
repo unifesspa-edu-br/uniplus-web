@@ -33,6 +33,9 @@ import type { FaseQueRespondeFormulario } from '../passos/formulario/obrigatorie
 const VINCULO_AGREGACAO = 'AGREGACAO_GRUPO:';
 const VINCULO_REGRA_DERIVACAO = 'REGRA_DERIVACAO:';
 const VINCULO_INTEGRACAO = 'INTEGRACAO:';
+const NASCIMENTO_MEMBRO = 'DATA_NASCIMENTO_MEMBRO_FAMILIA';
+const IDADE_MEMBRO = 'IDADE_MEMBRO_FAMILIA';
+const MAIORIDADE_MEMBRO = 'MAIOR_IDADE_MEMBRO_FAMILIA';
 
 /** Um dado do catálogo com o tipo de fase em que ele fica conhecido. */
 export interface DadoComFase extends DadoDoFormulario {
@@ -237,7 +240,10 @@ export function camposDaRepeticao(
   codigo: string | null,
   producao: ProducaoDosDados,
 ): ReadonlySet<string> {
-  return new Set(codigo === null ? [] : (producao.grupos.get(codigo)?.campos ?? []));
+  const campos = codigo === null ? [] : (producao.grupos.get(codigo)?.campos ?? []);
+  return new Set(
+    campos.includes(NASCIMENTO_MEMBRO) ? [...campos, IDADE_MEMBRO, MAIORIDADE_MEMBRO] : campos,
+  );
 }
 
 /** Se o dado é de membro de grupo repetível: só o gatilho de documento repetido pelo grupo o cita. */
@@ -343,7 +349,13 @@ function dependeSoDaIsencao(
 function dependenciasDoDado(dado: string, producao: ProducaoDosDados): readonly string[] {
   const doCatalogo = producao.catalogo.get(dado);
   const membro = doCatalogo === undefined ? null : membroDoAgregado(doCatalogo);
-  return [...(producao.derivacoes.get(dado) ?? []), ...(membro === null ? [] : [membro])];
+  const calculado =
+    dado === IDADE_MEMBRO ? [NASCIMENTO_MEMBRO] : dado === MAIORIDADE_MEMBRO ? [IDADE_MEMBRO] : [];
+  return [
+    ...(producao.derivacoes.get(dado) ?? []),
+    ...calculado,
+    ...(membro === null ? [] : [membro]),
+  ];
 }
 
 function membroDoAgregado(dado: Pick<DadoComFase, 'binding'>): string | null {

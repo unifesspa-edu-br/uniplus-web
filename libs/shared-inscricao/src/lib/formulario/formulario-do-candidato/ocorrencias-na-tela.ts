@@ -85,10 +85,12 @@ function campoDaOcorrencia(
   avaliado: CampoAvaliado | undefined,
   contexto: ContextoDaOcorrencia,
 ): Pick<CampoNoPasso, 'campo' | 'avaliado'> | null {
-  // O parentesco da ocorrência do candidato é fixo: não se pergunta.
-  if (contexto.doCandidato && campo.dadoCodigo === DADO_PARENTESCO) return null;
+  if (
+    contexto.doCandidato &&
+    [DADO_PARENTESCO, 'DATA_NASCIMENTO_MEMBRO_FAMILIA'].includes(campo.dadoCodigo)
+  )
+    return null;
   if (!avaliado || avaliado.regras.visivel !== 'VERDADEIRO') return null;
-  // Com o candidato já na lista, o parentesco dos outros integrantes não oferece o próprio candidato.
   if (!contexto.comCandidatoNaLista || campo.dadoCodigo !== DADO_PARENTESCO)
     return { campo, avaliado };
   return { campo: semOProprioCandidato(campo), avaliado: semOProprioCandidatoNasOpcoes(avaliado) };

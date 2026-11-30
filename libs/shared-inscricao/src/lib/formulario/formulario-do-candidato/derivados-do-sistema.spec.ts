@@ -1,4 +1,4 @@
-import { derivadosDoSistema } from './derivados-do-sistema';
+import { derivadosDoSistema, idadeEmAnos } from './derivados-do-sistema';
 
 /** Os derivados que o servidor calcula na submissão, calculados aqui só para mostrar. */
 describe('derivadosDoSistema', () => {
@@ -26,5 +26,24 @@ describe('derivadosDoSistema', () => {
     expect(
       derivadosDoSistema({ ENDERECO_RESIDENCIAL: { cep: '68507590', cidade: null } }, null),
     ).toEqual([]);
+  });
+});
+
+describe('anos completos', () => {
+  it.each([
+    ['2027-03-09', 17],
+    ['2027-03-10', 18],
+    ['2027-03-11', 18],
+  ])('conta o aniversário em %s', (referencia, esperado) => {
+    expect(idadeEmAnos('2009-03-10', referencia)).toBe(esperado);
+  });
+
+  it.each([
+    ['2027-02-27', 18],
+    ['2027-02-28', 19],
+    ['2027-03-01', 19],
+    ['2028-02-29', 20],
+  ])('ajusta 29 de fevereiro em %s', (referencia, esperado) => {
+    expect(idadeEmAnos('2008-02-29', referencia)).toBe(esperado);
   });
 });

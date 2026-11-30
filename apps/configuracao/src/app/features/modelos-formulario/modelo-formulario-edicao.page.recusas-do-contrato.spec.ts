@@ -52,7 +52,7 @@ const modeloDoContrato: ModeloFormularioView = {
     grupos: [
       {
         ...grupoFamilia,
-        subitens: [umCampo('PARENTESCO', 0, null), umCampo('OCUPACAO', 1, null)],
+        subitens: [umCampo('PARENTESCO_MEMBRO_FAMILIA', 0, null), umCampo('OCUPACAO', 1, null)],
       },
       { ...grupoFamilia, codigo: 'RENDA', rotulo: 'Renda familiar', ordem: 3, subitens: [] },
     ],
@@ -63,11 +63,18 @@ const modeloDoContrato: ModeloFormularioView = {
   },
 };
 
+function modeloSemParentesco(): ModeloFormularioView {
+  const grupos = modeloDoContrato.conteudo.grupos.map((grupo, indice) =>
+    indice === 0 ? { ...grupo, subitens: [umCampo('OCUPACAO', 0, null)] } : grupo,
+  );
+  return { ...modeloDoContrato, conteudo: { ...modeloDoContrato.conteudo, grupos } };
+}
+
 const ITEM_0 = 'cfg-modelo-item-ESCOLA_PUBLICA-titulo';
 const ITEM_1 = 'cfg-modelo-item-GESTANTE-titulo';
 const GRUPO_0 = 'cfg-modelo-grupo-FAMILIA-titulo';
 const GRUPO_1 = 'cfg-modelo-grupo-RENDA-titulo';
-const SUBITEM_0 = 'cfg-modelo-grupo-FAMILIA-campo-PARENTESCO-titulo';
+const SUBITEM_0 = 'cfg-modelo-grupo-FAMILIA-campo-PARENTESCO_MEMBRO_FAMILIA-titulo';
 const SUBITEM_1 = 'cfg-modelo-grupo-FAMILIA-campo-OCUPACAO-titulo';
 const TERMO_0 = 'cfg-modelo-termo-LGPD-titulo';
 const TERMO_1 = 'cfg-modelo-termo-USO_DE_IMAGEM-titulo';
@@ -111,13 +118,28 @@ describe('ModeloFormularioEdicaoPage: recusas pelos ponteiros do contrato', () =
   async function aoRecusarGravacao(...erros: ErroDeCampo[]): Promise<HTMLElement> {
     responderCarga(controller, {
       modelo: modeloDoContrato,
-      dadosExtras: [dado('PARENTESCO'), dado('OCUPACAO')],
+      dadosExtras: [dado('PARENTESCO_MEMBRO_FAMILIA'), dado('OCUPACAO')],
     });
     const tela = await propagarAlteracoes(fixture);
     salvar(tela);
     recusarGravacao(controller, erros);
     return propagarAlteracoes(fixture);
   }
+
+  it('mostra junto ao grupo a recusa de parentesco ausente sem dados pessoais', async () => {
+    const mensagem =
+      'O grupo que inclui o candidato pede o parentesco (PARENTESCO_MEMBRO_FAMILIA) em cada ocorrência.';
+    const codigo = 'uniplus.grupo_formulario.candidato_como_membro_incompleto';
+    responderCarga(controller, { modelo: modeloSemParentesco(), dadosExtras: [dado('OCUPACAO')] });
+    const tela = await propagarAlteracoes(fixture);
+    salvar(tela);
+    recusarGravacao(controller, [recusa('grupos[0].subitens', mensagem, codigo)]);
+    await propagarAlteracoes(fixture);
+    expect(blocosQueMostram(tela, mensagem)).toEqual([GRUPO_0]);
+    const texto = tela.querySelector('.editor-formulario__erros')?.textContent ?? '';
+    expect(texto).toContain('PARENTESCO_MEMBRO_FAMILIA');
+    expect(texto).not.toMatch(/CPF|nome|nascimento|\d{2}\/\d{2}\/\d{4}/i);
+  });
 
   // Os dados básicos não viajam no envio: o índice 0 de `itens` é o primeiro campo depois deles.
   it('leva a recusa de `itens[0].precondicao` ao campo enviado, e a nenhum vizinho', async () => {

@@ -1,3 +1,5 @@
+import { idadeEmAnos } from '../derivados-do-sistema';
+
 import type {
   EntradaDaAvaliacao,
   GrupoAvaliadoInterno,
@@ -23,6 +25,7 @@ import {
   NAO_APLICAVEL,
   NAO_INFORMADO,
   RESOLVIDO,
+  resolvido,
   type Ternario,
   VERDADEIRO,
 } from './logica';
@@ -118,6 +121,10 @@ function contextoDaPagina({ pagina, entrada, dados }: ContextoDoGrupo): Contexto
     paginaCodigo: pagina.codigo,
     paginaConcluida: entrada.paginasConcluidas.has(pagina.codigo),
     diaDoEnvio: entrada.diaDoEnvio,
+    dataDaIdadeDaFamilia: entrada.dataDaIdadeDaFamilia,
+    dataDaMaioridadeDaFamilia: entrada.dataDaMaioridadeDaFamilia
+      ? (entrada.dataDaIdadeDaFamilia ?? entrada.dataDaMaioridadeDaFamilia)
+      : undefined,
     dados,
   };
 }
@@ -185,9 +192,42 @@ function avaliarSubitensEmOrdem(
   const contextoDoItem = contextoDosSubitens(contextoDaPagina);
   const itens: ItemAvaliado[] = [];
   for (const subitem of grupo.subitens) {
+    calcularIdadeDaOcorrencia(ocorrencia, contextoDoItem, dados);
     itens.push(avaliarSubitem(subitem, ocorrencia, contextoDoItem, dados));
   }
+  calcularIdadeDaOcorrencia(ocorrencia, contextoDoItem, dados);
   return { itens, dados };
+}
+
+function calcularIdadeDaOcorrencia(
+  ocorrencia: OcorrenciaRespondida,
+  contexto: ContextoDosSubitens,
+  dados: Map<string, DadoResolvido>,
+): void {
+  const datas = [contexto.dataDaIdadeDaFamilia, contexto.dataDaMaioridadeDaFamilia];
+  const codigos = ['IDADE_MEMBRO_FAMILIA', 'MAIOR_IDADE_MEMBRO_FAMILIA'];
+  datas.forEach((data, indice) => {
+    const idade = idadeDaOcorrencia(ocorrencia, contexto, dados, data);
+    if (idade === null) return;
+    const dado = resolvido(indice === 0 ? idade : idade >= 18);
+    contexto.dados.set(codigos[indice], dado);
+    dados.set(codigos[indice], dado);
+  });
+}
+
+function idadeDaOcorrencia(
+  ocorrencia: OcorrenciaRespondida,
+  contexto: ContextoDosSubitens,
+  dados: Dados,
+  referencia: string | undefined,
+): number | null {
+  const proprio = ehParentescoDoCandidato(ocorrencia.respostas.get(DADO_PARENTESCO));
+  const nascimento = proprio
+    ? contexto.dados.get('DATA_NASCIMENTO')
+    : dados.get('DATA_NASCIMENTO_MEMBRO_FAMILIA');
+  if (!referencia || nascimento?.estado !== RESOLVIDO || typeof nascimento.valor !== 'string')
+    return null;
+  return idadeEmAnos(nascimento.valor, referencia);
 }
 
 function contextoDosSubitens(pagina: ContextoDaPagina): ContextoDosSubitens {
@@ -203,11 +243,22 @@ function avaliarSubitem(
   const { dado, avaliacao } = avaliarItem(
     subitem,
     ocorrencia.respostas.get(subitem.dadoCodigo),
-    contexto,
+    contextoDoNascimento(subitem, ocorrencia, contexto),
   );
   contexto.dados.set(subitem.dadoCodigo, dado);
   dados.set(subitem.dadoCodigo, dado);
   return avaliacao;
+}
+
+function contextoDoNascimento(
+  subitem: DefinicaoItem,
+  ocorrencia: OcorrenciaRespondida,
+  contexto: ContextoDosSubitens,
+): ContextoDosSubitens {
+  const proprio = ehParentescoDoCandidato(ocorrencia.respostas.get(DADO_PARENTESCO));
+  return proprio && subitem.dadoCodigo === 'DATA_NASCIMENTO_MEMBRO_FAMILIA'
+    ? { ...contexto, visivelDoContentor: FALSO }
+    : contexto;
 }
 
 function estadoDaOcorrencia(dados: Dados): EstadoDoDado {
