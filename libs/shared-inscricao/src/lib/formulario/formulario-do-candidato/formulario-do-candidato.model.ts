@@ -160,9 +160,22 @@ export interface PassoPrefixado {
  * Uma recusa do servidor ligada a uma parte do formulário. O campo é o código do fato, do grupo ou o
  * código do termo nas regras; dentro de um grupo, `grupo.ocorrência` ou `grupo.ocorrência.fato`.
  */
+export type DestinoDaRecusa =
+  | {
+      readonly tipo: 'campo-da-ocorrencia';
+      readonly grupo: string;
+      readonly identificador: string;
+      readonly dado: string;
+    }
+  | { readonly tipo: 'ocorrencia'; readonly grupo: string; readonly identificador: string }
+  | { readonly tipo: 'grupo'; readonly grupo: string }
+  | { readonly tipo: 'campo' }
+  | { readonly tipo: 'sem-localizacao' };
+
 export interface ErroDoServidor {
   readonly campo: string;
   readonly mensagem: string;
+  readonly destino: DestinoDaRecusa;
 }
 
 /** O campo pertence à parte de código dado: é ela, ou está dentro dela, como `grupo.ocorrência.fato`. */

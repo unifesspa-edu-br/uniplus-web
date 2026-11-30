@@ -2,7 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import { type CampoNoPasso, type GrupoNoPasso } from './passos-do-formulario';
-import { type OcorrenciaNaTela, ocorrenciasNaTela } from './ocorrencias-na-tela';
+import {
+  type OcorrenciaNaTela,
+  ocorrenciasNaTela,
+  campoVisivelDaRecusa,
+} from './ocorrencias-na-tela';
 import { fatoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
@@ -59,9 +63,20 @@ import {
           class="formulario-candidato__ocorrencia"
           [attr.aria-labelledby]="id() + '-' + i + '-titulo'"
         >
-          <h4 class="formulario-candidato__ocorrencia-titulo" [id]="id() + '-' + i + '-titulo'">
+          <h4
+            class="formulario-candidato__ocorrencia-titulo"
+            [id]="id() + '-' + i + '-titulo'"
+            [attr.data-campo]="campoDaOcorrencia(ocorrencia.id)"
+            [attr.tabindex]="erroDaOcorrencia(ocorrencia.id) ? -1 : null"
+            [attr.aria-describedby]="
+              erroDaOcorrencia(ocorrencia.id) ? id() + '-' + i + '-recusa' : null
+            "
+          >
             {{ ocorrencia.titulo }}
           </h4>
+          @if (erroDaOcorrencia(ocorrencia.id); as recusa) {
+            <span class="field__error" [id]="id() + '-' + i + '-recusa'">{{ recusa }}</span>
+          }
           @for (campo of ocorrencia.campos; track campo.campo.fatoCodigo) {
             <insc-campo-do-candidato
               [attr.data-campo]="campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)"
@@ -74,7 +89,7 @@ import {
               [diaDoEnvio]="diaDoEnvio()"
               [erroDoServidor]="
                 mensagemDosErros(
-                  errosDoServidor(),
+                  errosParaExibir(),
                   campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)
                 )
               "
@@ -210,13 +225,41 @@ export class GrupoDoCandidatoComponent {
       ? ['Responda este grupo.']
       : []),
     ...this.problemasDaContagem(),
-    // As recusas de um campo de ocorrência ficam ao lado dele; as demais são do grupo.
     ...this.errosDoServidor()
-      .filter((e) => e.campo.split('.').length < 3)
+      .filter((erro) => this.recusaDoGrupo(erro))
       .map((e) => e.mensagem),
   ]);
 
+  private recusaDoGrupo(erro: ErroDoServidor): boolean {
+    return erro.destino.tipo === 'grupo';
+  }
+
   protected readonly mensagemDosErros = mensagemDosErros;
+
+  protected campoDaOcorrencia(ocorrencia: string): string {
+    return `${this.grupo().codigo}.${ocorrencia}`;
+  }
+
+  protected readonly errosParaExibir = computed(() =>
+    this.errosDoServidor().map((erro) => {
+      const destino = erro.destino;
+      if (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia') return erro;
+      const campos = this.naTela().find((item) => item.id === destino.identificador)?.campos ?? [];
+      return { ...erro, campo: campoVisivelDaRecusa(destino, campos) ?? erro.campo };
+    }),
+  );
+
+  protected erroDaOcorrencia(ocorrencia: string): string | null {
+    return (
+      mensagemDosErros(
+        this.errosParaExibir().filter(
+          (erro) =>
+            erro.destino.tipo === 'ocorrencia' || erro.destino.tipo === 'campo-da-ocorrencia',
+        ),
+        this.campoDaOcorrencia(ocorrencia),
+      ) || null
+    );
+  }
 
   private problemasDaContagem(): string[] {
     const { ocorrencias } = this.noPasso().avaliado;

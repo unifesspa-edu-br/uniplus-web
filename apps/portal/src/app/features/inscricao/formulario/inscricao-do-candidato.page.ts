@@ -252,7 +252,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   /** O candidato vai ao campo que o servidor recusou, no formulário dele. */
   protected irARecusa(recusa: RecusaDoResumo): void {
     this.preenchimento.irAoFormulario(recusa.formularioCodigo, (formulario) =>
-      formulario.navegacao.irAoCampo(recusa.campo),
+      formulario.irAoCampoDaRecusa(recusa.campo),
     );
   }
 

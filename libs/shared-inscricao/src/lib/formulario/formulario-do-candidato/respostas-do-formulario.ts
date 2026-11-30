@@ -50,6 +50,7 @@ export interface FontesDasRespostas {
   readonly termosAceitosIniciais: Signal<readonly string[]>;
   readonly errosDoServidor: Signal<readonly ErroDoServidor[]>;
   readonly respostasFixas: Signal<Fixas>;
+  readonly identidadeDasRecusas: Signal<unknown>;
 }
 
 /**
@@ -76,10 +77,18 @@ export class RespostasDoFormulario {
     () => this.fontes.partida(),
     () => new Set(this.fontes.termosAceitosIniciais()),
   );
+  private readonly descartadas = linkedSignal({
+    source: () => this.fontes.identidadeDasRecusas(),
+    computation: () => new Set<string>(),
+  });
   /** As recusas do servidor ainda não descartadas. */
   readonly errosRecebidos = linkedSignal({
-    source: () => this.fontes.errosDoServidor(),
-    computation: (erros) => erros,
+    source: () => ({
+      erros: this.fontes.errosDoServidor(),
+      identidade: this.fontes.identidadeDasRecusas(),
+    }),
+    computation: ({ erros }) =>
+      erros.filter((erro) => !this.descartadas().has(chaveDaRecusa(erro))),
   });
   /** As respostas fixas da conta prevalecem sobre as dadas pelo candidato. */
   readonly respostasComAsFixas = computed(() =>
@@ -109,6 +118,7 @@ export class RespostasDoFormulario {
       const restantes = atuais.filter(
         (e) => !erroEm(e, codigo) || erroSobrevive(e, codigo, this.grupos()[codigo], ocorrencias),
       );
+      this.registrarDescartadas(atuais.filter((e) => !restantes.includes(e)));
       return restantes.length === atuais.length ? atuais : restantes;
     });
     this.grupos.update((atual) => {
@@ -131,7 +141,17 @@ export class RespostasDoFormulario {
   }
 
   private descartarErros(codigo: string): void {
-    if (this.errosRecebidos().some((e) => erroEm(e, codigo)))
-      this.errosRecebidos.update((atuais) => atuais.filter((e) => !erroEm(e, codigo)));
+    const descartadas = this.errosRecebidos().filter((e) => erroEm(e, codigo));
+    if (!descartadas.length) return;
+    this.registrarDescartadas(descartadas);
+    this.errosRecebidos.update((atuais) => atuais.filter((e) => !erroEm(e, codigo)));
   }
+  private registrarDescartadas(erros: readonly ErroDoServidor[]): void {
+    if (erros.length)
+      this.descartadas.update((atuais) => new Set([...atuais, ...erros.map(chaveDaRecusa)]));
+  }
+}
+
+function chaveDaRecusa(erro: ErroDoServidor): string {
+  return JSON.stringify([erro.campo, erro.mensagem]);
 }

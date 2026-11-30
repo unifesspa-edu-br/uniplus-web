@@ -6,6 +6,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
+import { codigoPrincipalDoCaminho } from './caminho-da-recusa-do-grupo';
 import { aCadaPartida } from './a-cada-partida';
 import type { PassoPrefixado } from './formulario-do-candidato.model';
 import { contemOCampo } from './recusas-do-servidor';
@@ -136,9 +137,9 @@ export class NavegacaoDosPassos {
    * Vai à seção do campo, grupo ou termo e põe o foco no primeiro controle dele — o recusado pelo
    * servidor ou a pergunta que falta para calcular as modalidades.
    */
-  irAoCampo(campo: string): void {
+  irAoCampo(campo: string, depoisDeRenderizar = false): void {
     const passo = this.fontes.passos().find((p) => contemOCampo(p, campo));
-    if (passo) this.irAoPasso(passo.chave, () => this.controleDe(campo, false));
+    if (passo) this.irAoPasso(passo.chave, () => this.controleDe(campo, false), depoisDeRenderizar);
   }
 
   irASecao(chave: string): void {
@@ -153,7 +154,8 @@ export class NavegacaoDosPassos {
     const partes = Array.from(this.fontes.raiz().querySelectorAll<HTMLElement>('[data-campo]'));
     const alvo =
       partes.find((p) => p.dataset['campo'] === campo) ??
-      partes.find((p) => p.dataset['campo'] === campo.split('.')[0]);
+      partes.find((p) => p.dataset['campo'] === codigoPrincipalDoCaminho(campo));
+    if (alvo?.matches('[tabindex]') && !naConfirmacao) return alvo;
     return (
       alvo?.querySelector<HTMLElement>(
         naConfirmacao ? 'input[id$="-confirmacao"]' : 'input, select, textarea, button',

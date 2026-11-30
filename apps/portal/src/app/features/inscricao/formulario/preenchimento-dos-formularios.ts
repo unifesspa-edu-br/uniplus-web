@@ -93,12 +93,20 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
     ),
   );
 
+  private readonly simulacaoDasRecusas = linkedSignal({
+    source: () => this.gravacao.errosDoServidor(),
+    computation: () => untracked(() => this.simulacao()),
+  });
+
   private readonly recusas = computed(() =>
     recusasPorFormulario(this.gravacao.errosDoServidor(), {
       formularios: this.leitura.formularios().map((f) => f.formulario),
       documentos: (this.avaliacao.naTela()?.documentos?.fases ?? []).flatMap((f) => f.documentos),
+      simulacao: this.simulacaoDasRecusas(),
+      simulacaoAtual: this.simulacao(),
     }),
   );
+  readonly recusasGerais = computed(() => this.recusas().gerais);
   /**
    * As listas que cada formulário recebe. A avaliação muda a cada resposta e refaz a distribuição; sem o
    * servidor recusar de novo, cada formulário mantém a lista que já tinha enquanto o conteúdo dela for o
@@ -107,7 +115,7 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
    */
   private readonly listasDasRecusas = linkedSignal<
     {
-      erros: readonly ErroDoServidor[];
+      erros: readonly Pick<ErroDoServidor, 'campo' | 'mensagem'>[];
       porFormulario: ReadonlyMap<string, readonly ErroDoServidor[]>;
     },
     ReadonlyMap<string, readonly ErroDoServidor[]>
@@ -143,7 +151,8 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
       this.instancias().map((i) => [codigoDe(i), i.errosVigentes()]),
     );
     return this.recusas().itens.filter((r) =>
-      !this.abertosComRecusas().has(r.formularioCodigo) && r.formularioCodigo !== this.ativo()
+      r.destino.tipo === 'sem-localizacao' ||
+      (!this.abertosComRecusas().has(r.formularioCodigo) && r.formularioCodigo !== this.ativo())
         ? true
         : (vigentesPorFormulario.get(r.formularioCodigo) ?? []).some(
             (e) => e.campo === r.campo && e.mensagem === r.mensagem,
@@ -195,10 +204,16 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
         rotulo: `Formulário ${indice + 1} de ${formularios.length}: ${tituloDoFormulario(f.formulario)}`,
         status: codigo === this.ativo() ? 'active' : pendente ? 'pending' : 'done',
         concluido: !pendente,
-        comErro: this.recusasVigentes().some((r) => r.formularioCodigo === codigo),
+        comErro: this.temRecusaNo(codigo),
       };
     });
   });
+
+  private temRecusaNo(codigo: string): boolean {
+    return this.recusasVigentes().some(
+      (r) => r.destino.tipo !== 'sem-localizacao' && r.formularioCodigo === codigo,
+    );
+  }
 
   /** Passa a acompanhar as instâncias da página, que só existem depois de a inscrição carregar. */
   acompanhar(instancias: Signal<readonly Instancia[]>): void {
@@ -242,7 +257,7 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
    * A primeira recusa decide o formulário aberto. As recusas só chegam aos formulários depois de ele
    * aparecer, para o componente levar o foco ao campo num formulário à vista.
    */
-  private liberarAsRecusas(erros: readonly ErroDoServidor[]): void {
+  private liberarAsRecusas(erros: readonly Pick<ErroDoServidor, 'campo' | 'mensagem'>[]): void {
     this.abertosComRecusas.set(new Set());
     const primeiro = this.formularioDaPrimeiraRecusa();
     const liberar = (): void => {

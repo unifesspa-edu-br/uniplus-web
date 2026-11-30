@@ -6,6 +6,44 @@ import {
   FORMULARIO_DE_DUAS_SECOES,
 } from './formularios-de-exemplo.testing';
 
+const INTEGRANTES = [
+  { id: 'membro-1', respostas: { RENDA: 100, PROFISSAO: 'Agricultora' } },
+  { id: 'membro-2', respostas: { RENDA: 200 } },
+];
+
+function recusaDeSubcampo(identificador: string, dado: string, mensagem: string) {
+  return {
+    destino: { tipo: 'campo-da-ocorrencia', grupo: 'FAMILIA', identificador, dado },
+    campo: `FAMILIA.${identificador}.${dado}`,
+    mensagem,
+  };
+}
+
+function prepararFamilia(cenario: CenarioDoFormularioDoCandidato) {
+  return cenario.montar(FORMULARIO_DA_FAMILIA_COM_DOIS_SUBCAMPOS, {
+    inicial: { grupos: { FAMILIA: INTEGRANTES } },
+  });
+}
+
+function aplicarRecusas(
+  cenario: CenarioDoFormularioDoCandidato,
+  recusas: Parameters<typeof cenario.fixture.componentRef.setInput>[1],
+) {
+  cenario.fixture.componentRef.setInput('errosDoServidor', recusas);
+  cenario.fixture.detectChanges();
+}
+
+function digitarRenda(cenario: CenarioDoFormularioDoCandidato, tela: HTMLElement) {
+  cenario.digitar(
+    tela.querySelector('[data-campo="FAMILIA.membro-1.RENDA"] input') as HTMLInputElement,
+    '90',
+  );
+}
+
+function grupoRecusado(mensagem: string) {
+  return { campo: 'FAMILIA', mensagem, destino: { tipo: 'grupo', grupo: 'FAMILIA' } };
+}
+
 describe('FormularioDoCandidatoComponent', () => {
   let cenario: CenarioDoFormularioDoCandidato;
 
@@ -13,14 +51,10 @@ describe('FormularioDoCandidatoComponent', () => {
     cenario = CenarioDoFormularioDoCandidato.preparar();
   });
 
-  it('a recusa do servidor leva à seção do campo, põe o foco nele e some quando ele muda', async () => {
+  it('a recusa do servidor leva à seção do campo, põe o foco nele e o descreve', async () => {
     const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES);
-    cenario.fixture.componentRef.setInput('errosDoServidor', [
-      { campo: 'NOME_SOCIAL', mensagem: 'Informe nome e sobrenome.' },
-    ]);
-    cenario.fixture.detectChanges();
+    aplicarRecusas(cenario, [{ campo: 'NOME_SOCIAL', mensagem: 'Informe nome e sobrenome.' }]);
     await cenario.fixture.whenStable();
-
     const input = tela.querySelector('input') as HTMLInputElement;
     expect(tela.querySelector('h3')?.textContent).toContain('Nome');
     expect(document.activeElement).toBe(input);
@@ -29,21 +63,24 @@ describe('FormularioDoCandidatoComponent', () => {
       'Informe nome e sobrenome.',
     );
     expect(cenario.itemDoPasso('2').classList).toContain('is-error');
+  });
 
-    cenario.digitar(input, 'Ariel Drumond');
-
+  it('a recusa do campo some quando ele muda', async () => {
+    const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES);
+    aplicarRecusas(cenario, [{ campo: 'NOME_SOCIAL', mensagem: 'Informe nome e sobrenome.' }]);
+    await cenario.fixture.whenStable();
+    cenario.digitar(tela.querySelector('input') as HTMLInputElement, 'Ariel Drumond');
     expect(tela.textContent).not.toContain('Informe nome e sobrenome.');
   });
 
   it('a recusa do servidor a um campo de ocorrência aparece ao lado dele, e a do grupo, no grupo', () => {
     const tela = cenario.montar(FORMULARIO_COM_GRUPO_DA_FAMILIA, {
-      inicial: { grupos: { FAMILIA: [{ id: 'membro-1', respostas: { RENDA: 100 } }] } },
+      inicial: { grupos: { FAMILIA: [INTEGRANTES[0]] } },
     });
-    cenario.fixture.componentRef.setInput('errosDoServidor', [
-      { campo: 'FAMILIA.membro-1.RENDA', mensagem: 'Renda acima do teto.' },
-      { campo: 'FAMILIA', mensagem: 'Informe de 1 a 2.' },
+    aplicarRecusas(cenario, [
+      recusaDeSubcampo('membro-1', 'RENDA', 'Renda acima do teto.'),
+      grupoRecusado('Informe de 1 a 2.'),
     ]);
-    cenario.fixture.detectChanges();
 
     const renda = tela.querySelector('[data-campo="FAMILIA.membro-1.RENDA"]');
     expect(renda?.querySelector('.field__error')?.textContent).toContain('Renda acima do teto.');
@@ -53,27 +90,14 @@ describe('FormularioDoCandidatoComponent', () => {
   });
 
   it('editar um subcampo do grupo descarta só a recusa dele e preserva a de outro subcampo e a de outra ocorrência', () => {
-    const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_DOIS_SUBCAMPOS, {
-      inicial: {
-        grupos: {
-          FAMILIA: [
-            { id: 'membro-1', respostas: { RENDA: 100, PROFISSAO: 'Agricultora' } },
-            { id: 'membro-2', respostas: { RENDA: 200 } },
-          ],
-        },
-      },
-    });
-    cenario.fixture.componentRef.setInput('errosDoServidor', [
-      { campo: 'FAMILIA.membro-1.RENDA', mensagem: 'Renda acima do teto.' },
-      { campo: 'FAMILIA.membro-1.PROFISSAO', mensagem: 'Profissão não aceita.' },
-      { campo: 'FAMILIA.membro-2.RENDA', mensagem: 'Renda do segundo acima do teto.' },
+    const tela = prepararFamilia(cenario);
+    aplicarRecusas(cenario, [
+      recusaDeSubcampo('membro-1', 'RENDA', 'Renda acima do teto.'),
+      recusaDeSubcampo('membro-1', 'PROFISSAO', 'Profissão não aceita.'),
+      recusaDeSubcampo('membro-2', 'RENDA', 'Renda do segundo acima do teto.'),
     ]);
-    cenario.fixture.detectChanges();
 
-    cenario.digitar(
-      tela.querySelector('[data-campo="FAMILIA.membro-1.RENDA"] input') as HTMLInputElement,
-      '90',
-    );
+    digitarRenda(cenario, tela);
 
     expect(tela.textContent).not.toContain('Renda acima do teto.');
     expect(tela.textContent).toContain('Profissão não aceita.');
@@ -81,20 +105,10 @@ describe('FormularioDoCandidatoComponent', () => {
   });
 
   it('remover a ocorrência que a API recusou tira a marcação de erro da seção, e a mensagem não volta', () => {
-    const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_DOIS_SUBCAMPOS, {
-      inicial: {
-        grupos: {
-          FAMILIA: [
-            { id: 'membro-1', respostas: { RENDA: 100 } },
-            { id: 'membro-2', respostas: { RENDA: 200 } },
-          ],
-        },
-      },
-    });
-    cenario.fixture.componentRef.setInput('errosDoServidor', [
-      { campo: 'FAMILIA.membro-2.RENDA', mensagem: 'Renda do segundo acima do teto.' },
+    const tela = prepararFamilia(cenario);
+    aplicarRecusas(cenario, [
+      recusaDeSubcampo('membro-2', 'RENDA', 'Renda do segundo acima do teto.'),
     ]);
-    cenario.fixture.detectChanges();
     expect(cenario.itemDoPasso('1').classList).toContain('is-error');
 
     cenario.clicar(cenario.botao('Remover Integrante 2'));
@@ -106,19 +120,11 @@ describe('FormularioDoCandidatoComponent', () => {
   });
 
   it('editar um subcampo descarta a recusa do próprio grupo, como a de cardinalidade', () => {
-    const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_DOIS_SUBCAMPOS, {
-      inicial: { grupos: { FAMILIA: [{ id: 'membro-1', respostas: { RENDA: 100 } }] } },
-    });
-    cenario.fixture.componentRef.setInput('errosDoServidor', [
-      { campo: 'FAMILIA', mensagem: 'Quantidade de integrantes recusada.' },
-    ]);
-    cenario.fixture.detectChanges();
+    const tela = prepararFamilia(cenario);
+    aplicarRecusas(cenario, [grupoRecusado('Quantidade de integrantes recusada.')]);
     expect(tela.textContent).toContain('Quantidade de integrantes recusada.');
 
-    cenario.digitar(
-      tela.querySelector('[data-campo="FAMILIA.membro-1.RENDA"] input') as HTMLInputElement,
-      '90',
-    );
+    digitarRenda(cenario, tela);
 
     expect(tela.textContent).not.toContain('Quantidade de integrantes recusada.');
   });

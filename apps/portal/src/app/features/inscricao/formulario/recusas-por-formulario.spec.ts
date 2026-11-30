@@ -14,7 +14,7 @@ const REFERENCIAS = {
 const recusa = (campo: string) => ({ campo, mensagem: `Recusa de ${campo}.` });
 
 describe('recusasPorFormulario', () => {
-  it('liga o dado ao formulário que o coleta e dá o rótulo dele', () => {
+  it('linha 1: liga o dado ao formulário que o coleta e dá o rótulo dele', () => {
     const { itens } = recusasPorFormulario(
       [recusa('INSTITUICAO_DE_ORIGEM'), recusa('NOME')],
       REFERENCIAS,
@@ -47,16 +47,16 @@ describe('recusasPorFormulario', () => {
     });
   });
 
-  it('a recusa que não se localiza fica no primeiro formulário, sem rótulo', () => {
-    const { itens } = recusasPorFormulario(
+  it('linha 2: a recusa que não se localiza aparece como mensagem geral', () => {
+    const { gerais } = recusasPorFormulario(
       [recusa('CAMPO_DESCONHECIDO'), recusa('documentos.exigencia-2'), recusa('documentos.outra')],
       REFERENCIAS,
     );
 
-    expect(itens.map((i) => [i.formularioCodigo, i.rotulo])).toEqual([
-      ['INSCRICAO', null],
-      ['INSCRICAO', null],
-      ['INSCRICAO', null],
+    expect(gerais.map((erro) => erro.destino)).toEqual([
+      { tipo: 'sem-localizacao' },
+      { tipo: 'sem-localizacao' },
+      { tipo: 'sem-localizacao' },
     ]);
   });
 
@@ -68,7 +68,23 @@ describe('recusasPorFormulario', () => {
 
     expect(recusas.primeiro).toBe('DADOS_ACADEMICOS');
     expect([...recusas.porFormulario.keys()]).toEqual(['DADOS_ACADEMICOS', 'INSCRICAO']);
-    expect(recusas.porFormulario.get('INSCRICAO')).toEqual([recusa('NOME')]);
+    expect(recusas.porFormulario.get('INSCRICAO')).toEqual([
+      { ...recusa('NOME'), destino: { tipo: 'campo' } },
+    ]);
+  });
+
+  it('linha 14: grupo desconhecido vai à mensagem geral', () => {
+    expect(recusasPorFormulario([recusa('DESCONHECIDO[0]')], REFERENCIAS).gerais).toHaveLength(1);
+  });
+
+  it('linha 15: caminhos de aceites vão à mensagem geral', () => {
+    const caminhos = ['aceites[0]', 'aceites[0].campo'];
+    expect(recusasPorFormulario(caminhos.map(recusa), REFERENCIAS).gerais).toHaveLength(2);
+  });
+
+  it('linha 16: caminhos malformados vão à mensagem geral', () => {
+    const caminhos = ['G[]', 'G[-1]', ''];
+    expect(recusasPorFormulario(caminhos.map(recusa), REFERENCIAS).gerais).toHaveLength(3);
   });
 
   it('sem recusa, nenhum formulário é indicado', () => {

@@ -41,6 +41,8 @@
 <ui-alert variant="warning" heading="A inscrição foi atualizada">{{ aviso }}</ui-alert>
 } @if (gravacao.recusaGeral(); as recusa) {
 <ui-alert variant="danger" [heading]="recusa.titulo">{{ recusa.texto }}</ui-alert>
+} @for (recusa of preenchimento.recusasGerais(); track $index) {
+<ui-alert variant="danger" heading="A inscrição não foi gravada">{{ recusa.mensagem }}</ui-alert>
 } @if (escolha.ofertas().length === 1) {
 <p class="inscricao-curso">
   <span class="inscricao-curso__rotulo">Curso:</span> {{ escolha.ofertas()[0].nome }}
@@ -77,6 +79,7 @@ indice = $index) {
       [pressupostos]="pressupostos().get(tela.codigo) ?? {}"
       [semDocumentos]="semDocumentos"
       [errosDoServidor]="preenchimento.recusasDe(tela.codigo)"
+      [identidadeDasRecusas]="gravacao.errosDoServidor()"
       [passoDaRecusa]="primeiro ? passoDaRecusa() : null"
       [concluirNaUltimaSecao]="false"
       [exigirSecaoValida]="true"
