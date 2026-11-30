@@ -178,7 +178,6 @@ indice = $index) {
 }
 <ptl-acoes-da-inscricao
   [motivoDoEnvioBloqueado]="motivoDoEnvioBloqueado()"
-  [pendencias]="preenchimento.pendencias()"
   [recusas]="preenchimento.resumoDasRecusas()"
   [comVariosFormularios]="formularios().length > 1"
   [semCurso]="escolha.semCurso()"
@@ -188,7 +187,6 @@ indice = $index) {
   (salvar)="salvar()"
   (enviar)="enviar()"
   (irAoCurso)="irAoCurso()"
-  (irAPendencia)="irAPendencia($event)"
   (irARecusa)="irARecusa($event)"
 />
 } }

@@ -45,15 +45,7 @@ const inicial = {
 };
 
 describe('endereço em ocorrência', () => {
-  it('bloqueia a conclusão e leva à parte pendente da ocorrência certa', async () => {
-    const cenario = CenarioDoFormularioDoCandidato.preparar();
-    const tela = cenario.montar(formulario, { inicial, exigirSecaoValida: true });
-    document.body.appendChild(tela);
-    const secoes = cenario.fixture.componentInstance.pendenciasPorSecao();
-    expect(secoes[0].quantidade).toBe(1);
-    cenario.fixture.componentInstance.conferencia.irAPendenciaDe(secoes[0].chave);
-    cenario.fixture.detectChanges();
-    await cenario.fixture.whenStable();
+  function verificarPendenciaDoBairro(tela: HTMLElement): void {
     const bairro = tela.querySelector(
       '[data-campo="FAMILIA.dois.ENDERECO"] [data-parte="bairro"]',
     ) as HTMLInputElement;
@@ -66,7 +58,19 @@ describe('endereço em ocorrência', () => {
       tela.querySelector(`#${bairro.getAttribute('aria-describedby')}`)?.textContent,
     ).toContain('Informe o bairro.');
     expect(outro.getAttribute('aria-invalid')).not.toBe('true');
-    expect(cenario.fixture.componentInstance.conferencia.concluirTodasENavegar()).toBe(1);
+  }
+
+  it('bloqueia a conclusão e leva à parte pendente da ocorrência certa', async () => {
+    const cenario = CenarioDoFormularioDoCandidato.preparar();
+    const tela = cenario.montar(formulario, { inicial, exigirSecaoValida: true });
+    document.body.appendChild(tela);
+    const secoes = cenario.fixture.componentInstance.pendenciasPorSecao();
+    expect(secoes[0].quantidade).toBe(1);
+    cenario.clicar(cenario.botao('Concluir'));
+    cenario.fixture.detectChanges();
+    await cenario.fixture.whenStable();
+    verificarPendenciaDoBairro(tela);
+    expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
   });
 
   it('mostra a recusa do servidor apenas no subcampo da ocorrência', () => {

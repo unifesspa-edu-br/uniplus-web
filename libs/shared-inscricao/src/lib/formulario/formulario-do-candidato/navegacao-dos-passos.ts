@@ -36,8 +36,6 @@ export class NavegacaoDosPassos {
   readonly concluidas: WritableSignal<ReadonlySet<string>>;
   /** Os blocos do sistema dados como concluídos, pela chave do passo: eles não têm página nas regras. */
   private readonly blocosConcluidos: WritableSignal<ReadonlySet<string>>;
-  /** As seções a que o link da pendência levou: mostram as pendências sem serem dadas como concluídas. */
-  private readonly pendenciaMostrada: WritableSignal<ReadonlySet<string>>;
   /**
    * O passo escolhido, pela chave: a resposta que esconde ou mostra outra seção não troca a seção em
    * que o candidato está. Se o escolhido some, fica o da mesma posição.
@@ -68,7 +66,6 @@ export class NavegacaoDosPassos {
     const { partida, inicial } = fontes;
     this.concluidas = aCadaPartida(partida, () => new Set(inicial()?.paginasConcluidas ?? []));
     this.blocosConcluidos = aCadaPartida(partida, () => new Set<string>());
-    this.pendenciaMostrada = aCadaPartida(partida, () => new Set<string>());
     this.escolhida = aCadaPartida(partida, () => ({ chave: null as string | null, indice: 0 }));
   }
 
@@ -78,13 +75,9 @@ export class NavegacaoDosPassos {
       : this.blocosConcluidos().has(passo.chave);
   }
 
-  /** Se a seção mostra a pendência em cada campo: concluída, ou visitada pelo link da pendência. */
+  /** Se a seção concluída mostra a pendência em cada campo. */
   mostraPendencia(passo: PassoDoFormulario): boolean {
-    return this.concluido(passo) || this.pendenciaMostrada().has(passo.chave);
-  }
-
-  mostrarPendenciaDe(chave: string): void {
-    this.pendenciaMostrada.update((atual) => new Set([...atual, chave]));
+    return this.concluido(passo);
   }
 
   escolher(destino: number): void {

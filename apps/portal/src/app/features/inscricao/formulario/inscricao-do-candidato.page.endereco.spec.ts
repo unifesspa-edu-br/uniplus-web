@@ -161,20 +161,16 @@ describe('endereço de ocorrência na inscrição', () => {
   });
   afterEach(() => cenario.encerrar());
 
-  it('bloqueia o envio, foca a ocorrência pendente e salva o rascunho', async () => {
+  it('bloqueia o envio, valida a ocorrência e salva o rascunho', async () => {
     const tela = await cenario.abrir();
+    const primeira = tela.querySelector('[data-campo="FAMILIA.um.ENDERECO"]') as HTMLElement;
     const segunda = tela.querySelector('[data-campo="FAMILIA.dois.ENDERECO"]') as HTMLElement;
     apagar(cenario, segunda, 'bairro');
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
-    await cenario.clicar(tela.querySelector('#inscricao-motivo-envio li button') as HTMLElement);
+    await cenario.clicar(botao(tela, 'Próxima seção'));
     conferirMensagem(segunda, 'bairro', 'Informe o bairro.');
     expect(document.activeElement).toBe(campo(segunda, 'bairro'));
-    expect(
-      campo(
-        tela.querySelector('[data-campo="FAMILIA.um.ENDERECO"]') as HTMLElement,
-        'bairro',
-      ).getAttribute('aria-invalid'),
-    ).not.toBe('true');
+    expect(campo(primeira, 'bairro').getAttribute('aria-invalid')).not.toBe('true');
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(
       cenario.servico.salvos[0].grupos?.['FAMILIA']?.[1].respostas?.['ENDERECO'],
@@ -202,14 +198,15 @@ describe('endereço da inscrição', () => {
   });
   afterEach(() => cenario.encerrar());
 
-  it('leva às pendências pelo resumo do envio', async () => {
+  it('bloqueia o envio e valida as partes do endereço', async () => {
     const tela = await cenario.abrir();
     apagar(cenario, tela, 'bairro');
     apagar(cenario, tela, 'logradouro');
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toHaveLength(0);
-    await cenario.clicar(tela.querySelector('#inscricao-motivo-envio li button') as HTMLElement);
+    expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain('Falta');
+    await cenario.clicar(botao(tela, 'Próxima seção'));
     conferirMensagem(tela, 'bairro', 'Informe o bairro.');
     conferirMensagem(tela, 'logradouro', 'Informe o logradouro (rua, avenida ou similar).');
     expect(document.activeElement).toBe(campo(tela, 'bairro'));
@@ -228,10 +225,10 @@ describe('endereço da inscrição', () => {
     });
   });
 
-  it.each(['bairro', 'logradouro'])('foca %s quando é a única pendência', async (parte) => {
+  it.each(['bairro', 'logradouro'])('valida %s quando é a única pendência', async (parte) => {
     const tela = await cenario.abrir();
     apagar(cenario, tela, parte);
-    await cenario.clicar(tela.querySelector('#inscricao-motivo-envio li button') as HTMLElement);
+    await cenario.clicar(botao(tela, 'Próxima seção'));
     conferirMensagem(
       tela,
       parte,

@@ -169,25 +169,6 @@ describe('FormularioDoCandidatoComponent', () => {
     expect(cenario.itemDoPasso('1').classList).not.toContain('is-done');
   });
 
-  it('ir à pendência da seção põe o foco no campo que falta sem concluir nada', async () => {
-    const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES);
-    const chaveDoNome = cenario.fixture.componentInstance.pendenciasPorSecao()[1].chave;
-
-    cenario.fixture.componentInstance.conferencia.irAPendenciaDe(chaveDoNome);
-    cenario.fixture.detectChanges();
-    await cenario.fixture.whenStable();
-
-    expect(tela.querySelector('h3')?.textContent).toContain('Nome');
-    const input = tela.querySelector('input') as HTMLInputElement;
-    expect(document.activeElement).toBe(input);
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(tela.querySelector(`#${input.getAttribute('aria-describedby')}`)?.textContent).toContain(
-      'Responda este campo.',
-    );
-    expect(cenario.simulacoes.at(-1)?.paginasConcluidas ?? []).toEqual([]);
-    expect(cenario.itemDoPasso('2').classList).not.toContain('is-done');
-  });
-
   it('concluir a seção esconde o destino: o avanço para na seção que ficou no lugar dele', () => {
     const tela = cenario.montar(
       {
@@ -265,50 +246,53 @@ describe('FormularioDoCandidatoComponent', () => {
     expect(tela.querySelector('h3')?.textContent).toContain('Seção C');
   });
 
-  it('o link da pendência que só aparece com o opcional em branco conclui a seção até revelá-la e foca o campo', async () => {
-    const tela = cenario.montar({
-      ...FORMULARIO_DE_DUAS_SECOES,
-      coleta: {
-        itens: [
-          campoApresentado('TEM_BOLSA', 'Tem bolsa', 'TEXTO'),
-          campoApresentado('JUSTIFICATIVA', 'Justificativa', 'TEXTO', { ordem: 1 }),
-        ],
-        grupos: [],
+  function montarFormularioComBolsaOpcional(): HTMLElement {
+    return cenario.montar(
+      {
+        ...FORMULARIO_DE_DUAS_SECOES,
+        coleta: {
+          itens: [
+            campoApresentado('TEM_BOLSA', 'Tem bolsa', 'TEXTO'),
+            campoApresentado('JUSTIFICATIVA', 'Justificativa', 'TEXTO', { ordem: 1 }),
+          ],
+          grupos: [],
+        },
+        regras: {
+          paginas: [
+            {
+              codigo: 'Inscricao:CONTATO',
+              itens: [
+                itemDasRegras('TEM_BOLSA', { obrigatoriedade: { tipo: 'NUNCA' } }),
+                itemDasRegras('JUSTIFICATIVA', {
+                  exibicao: [[{ dado: 'BOLSISTA', operador: 'IGUAL', valor: false }]],
+                }),
+              ],
+            },
+            { codigo: 'Inscricao:NOME', itens: [] },
+          ],
+          derivacoes: [
+            {
+              dadoCodigo: 'BOLSISTA',
+              booleano: true,
+              regras: [{ quando: [[{ dado: 'TEM_BOLSA', operador: 'IGUAL', valor: 'SIM' }]] }],
+            },
+          ],
+        },
       },
-      regras: {
-        paginas: [
-          {
-            codigo: 'Inscricao:CONTATO',
-            itens: [
-              itemDasRegras('TEM_BOLSA', { obrigatoriedade: { tipo: 'NUNCA' } }),
-              itemDasRegras('JUSTIFICATIVA', {
-                exibicao: [[{ dado: 'BOLSISTA', operador: 'IGUAL', valor: false }]],
-              }),
-            ],
-          },
-          { codigo: 'Inscricao:NOME', itens: [] },
-        ],
-        derivacoes: [
-          {
-            dadoCodigo: 'BOLSISTA',
-            booleano: true,
-            regras: [{ quando: [[{ dado: 'TEM_BOLSA', operador: 'IGUAL', valor: 'SIM' }]] }],
-          },
-        ],
-      },
-    });
+      { exigirSecaoValida: true },
+    );
+  }
+
+  it('ao avançar, revela a pendência do opcional em branco e foca o campo', async () => {
+    const tela = montarFormularioComBolsaOpcional();
     expect(tela.textContent).not.toContain('Justificativa');
     // O motivo do envio já conta o obrigatório que concluir vai mostrar, antes do clique.
     expect(cenario.fixture.componentInstance.pendenciasPorSecao().map((s) => s.quantidade)).toEqual(
       [1],
     );
-
-    const { chave } = cenario.fixture.componentInstance.pendenciasPorSecao()[0];
-
-    cenario.fixture.componentInstance.conferencia.irAPendenciaDe(chave);
+    cenario.clicar(cenario.botao('Próxima seção'));
     cenario.fixture.detectChanges();
     await cenario.fixture.whenStable();
-
     expect(document.activeElement).toBe(tela.querySelector('[data-campo="JUSTIFICATIVA"] input'));
     expect(cenario.itemDoPasso('1').classList).toContain('is-error');
     expect(cenario.itemDoPasso('1').classList).not.toContain('is-done');

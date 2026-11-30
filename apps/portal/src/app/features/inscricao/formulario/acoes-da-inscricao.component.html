@@ -7,30 +7,15 @@
 @if (motivoDoEnvioBloqueado(); as motivo) {
   <div class="inscricao-motivo" id="inscricao-motivo-envio">
     <p class="inscricao-motivo__texto">{{ motivo }}</p>
-    <ul class="inscricao-motivo__lista">
-      @if (semCurso()) {
+    @if (semCurso()) {
+      <ul class="inscricao-motivo__lista">
         <li>
           <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCurso.emit()">
             Escolher o curso
           </button>
         </li>
-      }
-      @for (secao of pendencias(); track secao.formularioCodigo + secao.chave) {
-        <li>
-          <button
-            type="button"
-            class="btn btn--tertiary btn--sm"
-            (click)="irAPendencia.emit(secao)"
-          >
-            @if (comVariosFormularios()) {
-              {{ secao.formularioTitulo }}<span class="sr-only">:</span> —
-            }
-            {{ secao.titulo }}<span class="sr-only">:</span> ({{ secao.quantidade }}
-            {{ secao.quantidade === 1 ? 'item' : 'itens' }})
-          </button>
-        </li>
-      }
-    </ul>
+      </ul>
+    }
   </div>
 }
 @if (recusas().length > 0) {

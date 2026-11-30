@@ -15,7 +15,6 @@ import {
   type PreenchimentoDoPasso,
   type ProblemaDaConfirmacao,
 } from './pendencias-do-passo';
-import { contemOCampo } from './recusas-do-servidor';
 import type { RespostasDoFormulario } from './respostas-do-formulario';
 
 /** Quantas pendências uma seção tem. */
@@ -66,7 +65,7 @@ export class ConferenciaDasSecoes {
 
   /**
    * As pendências das seções, sem dar nenhuma como concluída: o que o candidato ainda tem de resolver.
-   * Quem hospeda monta daqui o motivo de o envio não seguir; as duas formas de concluir usam essa conta.
+   * Quem hospeda monta daqui o motivo de o envio não seguir; a conclusão usa essa conta.
    */
   readonly pendenciasPorSecao = computed<readonly PendenciaDaSecao[]>(() =>
     this.pendenciasCompletas().map(({ passo, pendencias }) => ({
@@ -154,55 +153,9 @@ export class ConferenciaDasSecoes {
     return total;
   }
 
-  /**
-   * Conclui e conta como `concluirTodas`; com pendências, leva à seção da primeira,
-   * põe o foco no campo e anuncia a quantidade.
-   */
-  concluirTodasENavegar(): number {
-    const total = this.concluirTodas();
-    if (total > 0) this.levarAPrimeiraPendencia(this.pendenciasCompletas()[0].passo, total);
-    return total;
-  }
-
   private concluirTodasSemPendencia(): void {
     while (this.fontes.navegacao.concluir(this.fontes.passos())) {
       // Concluir pode mostrar outra seção, que também é concluída.
-    }
-  }
-
-  private levarAPrimeiraPendencia(passo: PassoDoFormulario, total: number): void {
-    this.irAPendenciaDe(passo.chave);
-    this.fontes.avisos.dizer(
-      `${total === 1 ? 'Há 1 item a corrigir' : `Há ${total} itens a corrigir`}. ` +
-        `O primeiro está na seção ${passo.titulo}.`,
-    );
-  }
-
-  /**
-   * Leva à seção e põe o foco no primeiro campo pendente dela. Não dá seção nenhuma como concluída,
-   * salvo quando o campo só aparece depois de concluir as anteriores ou a própria seção, como o
-   * obrigatório que o opcional em branco revela: então conclui, na ordem, só até ele aparecer, e a
-   * seção fica com o estado de erro. Sem pendência, leva só à seção.
-   */
-  irAPendenciaDe(chave: string): void {
-    const { navegacao } = this.fontes;
-    const primeira = this.pendenciasCompletas().find((s) => s.passo.chave === chave)?.pendencias[0];
-    if (!primeira) {
-      navegacao.irAoPasso(chave);
-      return;
-    }
-    navegacao.mostrarPendenciaDe(chave);
-    this.concluirAteOCampoAparecer(chave, primeira.campo);
-    this.irAoCampoPendente(chave, primeira);
-  }
-
-  private concluirAteOCampoAparecer(chave: string, campo: string): void {
-    const { navegacao, passos } = this.fontes;
-    const aparece = (): boolean =>
-      passos().some((p) => p.chave === chave && contemOCampo(p, campo));
-    while (!aparece()) {
-      const proxima = passos().find((p) => !navegacao.concluido(p));
-      if (!proxima || !navegacao.concluir([proxima])) break;
     }
   }
 

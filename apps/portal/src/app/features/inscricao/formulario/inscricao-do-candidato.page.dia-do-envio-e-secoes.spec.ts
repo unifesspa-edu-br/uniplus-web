@@ -98,18 +98,16 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(botao(tela, 'Enviar inscrição')).toBeDefined();
   });
 
-  it('o link da seção pendente leva ao primeiro campo a corrigir, sem dar nenhuma seção como concluída', async () => {
+  it('mantém as ações e bloqueia o envio sem listar seções quando falta campo obrigatório', async () => {
     cenario.servico.inscricao = inscricao({ ...RESPONDIDA, respostas: {} });
     const tela = await cenario.abrir();
-    const pendente = tela.querySelector('#inscricao-motivo-envio li button') as HTMLElement;
+    const motivo = tela.querySelector('#inscricao-motivo-envio');
 
-    await cenario.clicar(pendente);
-    await passarOTempo(0);
-
-    expect(document.activeElement).toBe(campoDe(tela, 'NOME'));
-    expect(
-      tela.querySelectorAll('nav[aria-label="Passos da inscrição"] li.is-done, nav li.is-done'),
-    ).toHaveLength(0);
+    expect(motivo?.textContent).toContain('Falta');
+    expect(motivo?.querySelector('ul')).toBeNull();
+    expect(botao(tela, 'Salvar rascunho')).toBeDefined();
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(cenario.servico.enviados).toEqual([]);
   });
 });
