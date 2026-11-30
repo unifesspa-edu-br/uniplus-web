@@ -1,30 +1,54 @@
 import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   campoEm,
+  campoIndexado,
   type ErroDoServidor,
 } from './formulario-do-candidato.model';
 import { ehCampoDeDocumento } from './envio-de-documentos';
+import { atualizarRecusasDaLista } from './recusas-da-lista';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
 import type { PassoDoFormulario } from './passos-do-formulario';
 
-/**
- * A recusa de dentro de um grupo segue de pé quando a ocorrência dela continua na lista e o que ela
- * recusa não mudou: o subcampo, se a recusa é dele, ou a ocorrência toda, se a recusa é dela. A do grupo
- * em si (cardinalidade) e a de ocorrência removida, nova ou fora da lista não sobrevivem à edição.
- */
-export function erroSobrevive(
+/** Atualiza a recusa de uma ocorrência ou a descarta quando a resposta recusada muda. */
+export function atualizarRecusaDoGrupo(
   erro: ErroDoServidor,
   grupo: string,
   antes: readonly OcorrenciaSimulada[] | undefined,
   depois: readonly OcorrenciaSimulada[] | undefined,
-): boolean {
-  if (!antes || !depois) return false;
-  const anterioresPresentes = antes.filter((anterior) => depois.some((o) => o.id === anterior.id));
-  const ponto = pontoDaRecusa(erro, grupo, anterioresPresentes);
-  if (!ponto) return false;
+): readonly ErroDoServidor[] {
+  if (!antes || !depois) return [];
+  const ponto = pontoDaRecusa(erro, grupo, antes);
+  if (!ponto) return [];
   const atual = depois.find((ocorrencia) => ocorrencia.id === ponto.ocorrencia.id);
-  const anterior = respostaRecusada(ponto.ocorrencia, ponto.fato);
-  return atual !== undefined && mesmoValor(anterior, respostaRecusada(atual, ponto.fato));
+  if (!atual) return [];
+  return atualizarRecusaDaOcorrencia(erro, grupo, ponto, atual);
+}
+
+function atualizarRecusaDaOcorrencia(
+  erro: ErroDoServidor,
+  grupo: string,
+  ponto: { ocorrencia: OcorrenciaSimulada; fato: string | null },
+  atual: OcorrenciaSimulada,
+): readonly ErroDoServidor[] {
+  if (ponto.fato && /\[\d+\]$/.test(erro.campo))
+    return atualizarRecusaIndexada(erro, grupo, ponto.ocorrencia, atual);
+  return mesmoValor(
+    respostaRecusada(ponto.ocorrencia, ponto.fato),
+    respostaRecusada(atual, ponto.fato),
+  )
+    ? [erro]
+    : [];
+}
+
+function atualizarRecusaIndexada(
+  erro: ErroDoServidor,
+  grupo: string,
+  antes: OcorrenciaSimulada,
+  depois: OcorrenciaSimulada,
+): readonly ErroDoServidor[] {
+  const campo = erro.campo.replace(/\[\d+\]$/, '');
+  const fato = campo.slice(`${grupo}.${antes.id}.`.length);
+  return atualizarRecusasDaLista([erro], campo, antes.respostas?.[fato], depois.respostas?.[fato]);
 }
 
 function pontoDaRecusa(erro: ErroDoServidor, grupo: string, antes: readonly OcorrenciaSimulada[]) {
@@ -38,7 +62,8 @@ function pontoDaRecusa(erro: ErroDoServidor, grupo: string, antes: readonly Ocor
 }
 
 function respostaRecusada(ocorrencia: OcorrenciaSimulada, fato: string | null) {
-  return fato === null ? ocorrencia.respostas : ocorrencia.respostas?.[fato];
+  if (fato === null) return ocorrencia.respostas;
+  return ocorrencia.respostas?.[fato];
 }
 
 function mesmoValor(a: unknown, b: unknown): boolean {
@@ -48,7 +73,9 @@ function mesmoValor(a: unknown, b: unknown): boolean {
 /** O campo — o código de um campo, grupo ou termo, ou de dentro de um grupo — é deste passo. */
 export function contemOCampo(passo: PassoDoFormulario, campo: string): boolean {
   return (
-    passo.campos.some((c) => campo === c.campo.fatoCodigo) ||
+    passo.campos.some(
+      (c) => campo === c.campo.fatoCodigo || campoIndexado(campo, c.campo.fatoCodigo),
+    ) ||
     passo.grupos.some((g) => campoEm(campo, g.grupo.codigo)) ||
     passo.termos.some((t) => campo === t.termo.codigoNasRegras) ||
     (passo.bloco === BLOCO_COMPROVACAO_DOCUMENTAL && ehCampoDeDocumento(campo))

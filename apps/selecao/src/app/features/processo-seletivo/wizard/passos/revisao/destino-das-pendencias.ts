@@ -129,7 +129,7 @@ const DESTINO_POR_ITEM: ReadonlyMap<string, DestinoDoItem> = new Map<string, Des
     'classificacao_edicao_enem_nao_declarada',
     {
       passo: 'Fórmula e precisão',
-      orientacao: `Acrescente as edições do ENEM aceitas. A lista ${GRAVADA_COM_A_CLASSIFICACAO}.`,
+      orientacao: 'Acrescente as edições do ENEM aceitas e use “Gravar edições do ENEM”.',
     },
   ],
   [
@@ -194,6 +194,18 @@ const DESTINO_POR_ITEM: ReadonlyMap<string, DestinoDoItem> = new Map<string, Des
     },
   ],
 ]);
+
+/** O passo que corrige as causas de publicação das edições. */
+export function passoDaRecusaDasEdicoes(codigo: string, campo: string): RotuloDePasso | null {
+  if (codigo === 'uniplus.selecao.processo_seletivo.inscricao_sem_edicoes_do_enem')
+    return 'Formulários';
+  if (
+    codigo === 'uniplus.selecao.opcoes_do_dado.configuracao_incompleta' &&
+    /(?:^|[./])opcoes$/i.test(campo)
+  )
+    return 'Fórmula e precisão';
+  return null;
+}
 
 /** O destino do item, ou o do passo dono da dimensão; `null` quando nem a dimensão tem passo. */
 export function destinoDoItem(codigo: string, dimensao: string): DestinoDoItem | null {

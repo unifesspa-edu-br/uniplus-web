@@ -19,6 +19,7 @@ import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
+import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
 import { GravacaoDaClassificacao } from '../classificacao/gravacao-da-classificacao.service';
 import { FormulaPassoComponent } from './formula.component';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -59,6 +60,7 @@ describe('FormulaPassoComponent', () => {
         ProcessoSeletivoStore,
         CatalogosDeClassificacao,
         GravacaoDaClassificacao,
+        GravacaoDasEdicoes,
         CadastroInicial,
         GravacaoDoProcesso,
         LeituraDoCadastroDePesos,
@@ -289,15 +291,14 @@ describe('FormulaPassoComponent', () => {
     const campoDoAno = (): HTMLInputElement =>
       (fixture.nativeElement as HTMLElement).querySelector('#f-edicao-enem') as HTMLInputElement;
 
-    it('sem edição escolhida, o passo é recusado e o campo do ano fica marcado como inválido', () => {
+    it('não exige edição escolhida para validar a classificação', () => {
       processoDeInscricaoComEnem([]);
 
       const validacao = componente.validar();
       fixture.detectChanges();
 
-      expect(validacao.valid).toBe(false);
-      expect(validacao.messages).toContain('Escolha ao menos uma edição do ENEM aceita.');
-      expect(campoDoAno().getAttribute('aria-invalid')).toBe('true');
+      expect(validacao.messages ?? []).not.toContain('Escolha ao menos uma edição do ENEM aceita.');
+      expect(campoDoAno().getAttribute('aria-invalid')).toBeNull();
     });
   });
 });

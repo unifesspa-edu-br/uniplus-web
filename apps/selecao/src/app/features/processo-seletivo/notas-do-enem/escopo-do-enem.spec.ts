@@ -9,21 +9,20 @@ function etapa(id: string, notaDeOrigemNoEnem: boolean) {
 function configuracao(etapas: ReturnType<typeof etapa>[], edicoes: readonly string[]): unknown {
   return {
     etapas,
-    dadosDosFormularios: [
-      { codigoDoDado: 'OUTRO_FATO', valoresSelecionaveis: [{ valorCodigo: 'x', ordem: 1 }] },
+    opcoesDosDados: [
+      { dadoCodigo: 'OUTRO_DADO', opcoes: [{ codigo: 'x', rotulo: 'x' }] },
       {
-        codigoDoDado: 'EDICAO_ENEM',
-        valoresSelecionaveis: edicoes.map((valorCodigo, i) => ({
-          valorCodigo,
-          ordem: edicoes.length - i,
-        })),
+        dadoCodigo: 'EDICOES_DO_ENEM',
+        opcoes: edicoes.map((codigo) => ({ codigo, rotulo: codigo })),
+        quantidadeMinimaDeEscolhas: 1,
+        quantidadeMaximaDeEscolhas: null,
       },
     ],
   };
 }
 
 describe('escopoDoEnem', () => {
-  it('toma como etapa a que recebe a nota do ENEM e ordena as edições congeladas', () => {
+  it('toma como etapa a que recebe a nota do ENEM e preserva a ordem das edições congeladas', () => {
     const escopo = escopoDoEnem(
       configuracao([etapa('a', false), etapa('b', true)], ['2026', '2025']),
     );
@@ -31,7 +30,7 @@ describe('escopoDoEnem', () => {
     expect(escopo).toEqual({
       situacao: 'pronto',
       etapa: { id: 'b', nome: 'Etapa b' },
-      edicoes: ['2025', '2026'],
+      edicoes: ['2026', '2025'],
     });
   });
 

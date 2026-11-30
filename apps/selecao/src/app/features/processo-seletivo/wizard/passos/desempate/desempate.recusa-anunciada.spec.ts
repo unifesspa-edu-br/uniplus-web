@@ -53,7 +53,7 @@ async function gravarComFalhaDoServidor(m: Montagem) {
   const lido = {
     id: PROCESSO_ID,
     classificacao: null,
-    opcoesDeclaradas: [],
+    opcoesDosDados: [],
     criteriosDesempate: [],
   };
   m.controller.expectOne((r) => r.url.endsWith(ROTA_DETALHE)).flush(lido);

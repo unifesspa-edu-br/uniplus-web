@@ -198,6 +198,11 @@
         }
       }
 
+      <sel-configuracao-dos-dados
+        [dados]="configuracoesDosDados(aba.conteudo)"
+        (irParaFormula)="irParaFormula()"
+      />
+
       @if (aba.ehInscricao && camposSemUso().length > 0 && !store.emConsulta()) {
         <!--
           Pedir dado pessoal sem finalidade declarada é coleta indevida, e o caso mais comum é o

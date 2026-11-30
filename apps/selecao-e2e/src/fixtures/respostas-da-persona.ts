@@ -150,7 +150,7 @@ function endereco(p: Pessoa, geo: Localidade): Record<string, unknown> {
 function escolaridade(): Record<string, unknown> {
   return {
     COR_RACA: 'BRANCA',
-    EDICAO_ENEM: '2025',
+    EDICOES_DO_ENEM: ['2025'],
     FORMA_CONCLUSAO_EM: 'REGULAR',
     ONDE_CURSOU_EM: 'PRIVADA',
     SOLICITA_FATOR_ATENUACAO: false,

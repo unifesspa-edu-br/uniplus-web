@@ -5,6 +5,7 @@ import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import { ProcessoSeletivoStore } from '../processo-seletivo.store';
 import { CadastroInicial } from './cadastro-inicial.service';
+import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
 
 /**
  * Relê a classificação e os critérios de desempate do processo para atualizar o que ele tem no
@@ -24,12 +25,13 @@ export class ReleituraDoSnapshot {
   readonly mensagemDaFalha = signal<string | null>(null);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
+  private readonly gravacao = inject(GravacaoDoProcesso, { optional: true });
   private ultimaLeitura = 0;
 
   /** Distingue a leitura concluída, a superada e a que falhou. */
   async reler(): Promise<ResultadoDaLeituraDoSnapshot> {
     const processoId = this.store.processoSeletivoId();
-    if (processoId === null) return 'superada';
+    if (processoId === null || this.edicoesSemResposta()) return 'superada';
 
     const leitura = ++this.ultimaLeitura;
     const geracao = this.store.geracao();
@@ -57,10 +59,9 @@ export class ReleituraDoSnapshot {
   }
 
   /**
-   * Começou uma gravação que muda o que a releitura traz — a classificação ou os critérios de
-   * desempate: a leitura que já estava em curso traria o de antes dela e não pode decidir.
+   * A leitura em curso pode trazer dados anteriores à gravação e não pode decidir.
    */
-  private descartarLeiturasEmCurso(): void {
+  descartarLeiturasEmCurso(): void {
     this.ultimaLeitura++;
   }
 
@@ -73,18 +74,28 @@ export class ReleituraDoSnapshot {
    */
   async gravando<T>(gravar: () => Promise<T>): Promise<T> {
     const geracao = this.store.geracao();
+    const jaPendente = this.gravacao?.gravacaoSemResposta() != null;
     this.descartarLeiturasEmCurso();
     try {
       return await gravar();
     } finally {
-      if (
-        geracao === this.store.geracao() &&
-        this.store.classificacao.gravadoPorReler() &&
-        !this.store.travamentoDeOrquestracao()
-      ) {
+      if (!jaPendente && this.deveReler(geracao)) {
         await this.reler();
       }
     }
+  }
+
+  private deveReler(geracao: number): boolean {
+    return (
+      geracao === this.store.geracao() &&
+      !this.edicoesSemResposta() &&
+      this.store.classificacao.gravadoPorReler() &&
+      !this.store.travamentoDeOrquestracao()
+    );
+  }
+
+  private edicoesSemResposta(): boolean {
+    return this.gravacao?.gravacaoSemResposta() === 'opcoesDeclaradas';
   }
 }
 

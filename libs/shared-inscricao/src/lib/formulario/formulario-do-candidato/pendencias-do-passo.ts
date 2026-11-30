@@ -1,5 +1,6 @@
 import { estaVazia, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
 import type { GrupoApresentado } from './formulario-do-candidato.model';
+import { problemasDasEscolhas } from './validacao-das-escolhas';
 import { indiceDaOcorrenciaDoCandidato } from './interpretador/ocorrencia-do-candidato';
 import { type OcorrenciaNaTela, ocorrenciasNaTela } from './ocorrencias-na-tela';
 import type {
@@ -81,7 +82,9 @@ function pendenciasDoCampo(
   const codigo = campo.fatoCodigo;
   const { rotulo } = campo.apresentacao;
   const daResposta =
-    campoPendente(avaliado) && !preenchimento.semCobranca.has(codigo)
+    (campoPendente(avaliado) ||
+      escolhasPendentes({ campo, avaliado }, preenchimento.respostas[codigo])) &&
+    !preenchimento.semCobranca.has(codigo)
       ? [pendenciaDe(codigo, rotulo, faltaResposta(avaliado, preenchimento.respostas[codigo]))]
       : [];
   return [...daResposta, ...daConfirmacao(codigo, rotulo, preenchimento.confirmacoes)];
@@ -96,6 +99,14 @@ function daConfirmacao(
   if (problema === undefined) return [];
   const semResposta = problema === 'em-branco';
   return [{ campo, rotulo: `Confirme ${rotulo}`, naConfirmacao: true, semResposta }];
+}
+
+function escolhasPendentes(
+  { campo, avaliado }: Pick<CampoNoPasso, 'campo' | 'avaliado'>,
+  resposta: ValorJson | undefined,
+): boolean {
+  const exigirMinimo = avaliado.regras.obrigatorio === VERDADEIRO || !estaVazia(resposta);
+  return problemasDasEscolhas(campo, avaliado, resposta, exigirMinimo).length > 0;
 }
 
 function campoPendente(avaliado: CampoAvaliado): boolean {
@@ -174,8 +185,9 @@ function pendenciasDoSubitem(
   const caminho = `${codigoDoGrupo}.${ocorrencia.id}.${campo.fatoCodigo}`;
   const rotulo = `${campo.apresentacao.rotulo} (${ocorrencia.titulo})`;
   const resposta = ocorrencia.respostas[campo.fatoCodigo];
-  const daResposta = campoPendente(avaliado)
-    ? [pendenciaDe(caminho, rotulo, faltaResposta(avaliado, resposta))]
-    : [];
+  const daResposta =
+    campoPendente(avaliado) || escolhasPendentes({ campo, avaliado }, resposta)
+      ? [pendenciaDe(caminho, rotulo, faltaResposta(avaliado, resposta))]
+      : [];
   return [...daResposta, ...daConfirmacao(caminho, rotulo, preenchimento.confirmacoes)];
 }

@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -34,9 +36,9 @@ describe('Fórmula e precisão — o que acompanha a gravação', () => {
   });
 
   describe('edições do ENEM', () => {
-    const ROTA_EDICOES = `${ROTA_DETALHE}/fatos/EDICAO_ENEM/opcoes`;
+    const ROTA_EDICOES = `${ROTA_DETALHE}/dados/EDICOES_DO_ENEM/opcoes`;
 
-    it('grava as edições escolhidas logo depois de a classificação ser aceita', async () => {
+    it('grava a classificação e as edições em ações separadas', async () => {
       store.patchObjectSection('identificacao', {
         origemCandidatos: OrigemCandidatosCodigo.INSCRICAO_PROPRIA,
       });
@@ -55,11 +57,21 @@ describe('Fórmula e precisão — o que acompanha a gravação', () => {
         .flush(null, { status: 204, statusText: 'No Content' });
       await aguardarReleitura();
       for (const releitura of controller.match(ROTA_DETALHE)) releitura.flush({ id: PROCESSO_ID });
+      await expect(gravacao).resolves.toEqual({ valid: true });
+      controller.expectNone(ROTA_EDICOES);
+      const envio = TestBed.runInInjectionContext(() => new GravacaoDasEdicoes()).gravar();
       const edicoes = controller.expectOne(ROTA_EDICOES);
       edicoes.flush(null, { status: 204, statusText: 'No Content' });
 
-      expect(edicoes.request.body).toEqual({ opcoes: [{ codigo: '2025', rotulo: 'ENEM 2025' }] });
-      await expect(gravacao).resolves.toEqual({ valid: true });
+      expect(edicoes.request.body).toEqual({
+        opcoes: [{ codigo: '2025', rotulo: 'ENEM 2025' }],
+        quantidadeMaximaDeEscolhas: null,
+      });
+      await envio;
+      for (const requisicao of controller.match((pedido) =>
+        pedido.url.includes('/leiautes-de-arquivo-do-inep'),
+      ))
+        requisicao.flush([]);
     });
   });
 

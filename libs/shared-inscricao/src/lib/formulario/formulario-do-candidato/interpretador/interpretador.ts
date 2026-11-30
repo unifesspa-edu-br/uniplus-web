@@ -3,6 +3,7 @@ import type { RegrasInvalidas } from './definicao-do-formulario';
 import { lerRegras } from './leitura';
 import { entradaDaAvaliacao, lerSimulacao } from './leitura-da-simulacao';
 import { comoAvaliacaoDoFormulario } from './resultado-da-avaliacao';
+import { recusasDasEscolhas } from './recusas-das-escolhas';
 import type {
   AvaliacaoDoFormulario,
   RegrasDoFormulario,
@@ -32,7 +33,21 @@ export function interpretarFormulario(
   if ('caminho' in lida) return { valida: false, erro: lida };
   const leitura = lerRegras(regras);
   if (!leitura.valida) return leitura;
-  const { definicao } = leitura;
-  const entrada = entradaDaAvaliacao(definicao, simulacao, lida, fatosFixos);
-  return { valida: true, avaliacao: comoAvaliacaoDoFormulario(avaliar(definicao, entrada)) };
+  const entrada = entradaDaAvaliacao(leitura.definicao, simulacao, lida, fatosFixos);
+  const avaliacao = comoAvaliacaoDoFormulario(avaliar(leitura.definicao, entrada));
+  return resultadoComEscolhas(regras, simulacao, avaliacao);
+}
+
+function resultadoComEscolhas(
+  regras: RegrasDoFormulario | null | undefined,
+  simulacao: SimulacaoDoFormulario,
+  avaliacao: AvaliacaoDoFormulario,
+): InterpretacaoDoFormulario {
+  return {
+    valida: true,
+    avaliacao: {
+      ...avaliacao,
+      recusasDasEscolhas: recusasDasEscolhas(regras, simulacao, avaliacao),
+    },
+  };
 }

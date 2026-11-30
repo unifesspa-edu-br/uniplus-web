@@ -51,7 +51,7 @@ describe('HomologacaoDaFaseComponent: alternativas e condições', () => {
   /** O que o editor do enquadramento devolve quando a pessoa cita a edição do exame. */
   const citarAEdicao = (posicao: number, ano: number) => {
     editores()[posicao].triggerEventHandler('condicoesChange', [
-      { clausula: 1, fato: 'EDICAO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
+      { clausula: 1, fato: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
     ]);
     tela.detectar();
   };
@@ -161,7 +161,7 @@ describe('HomologacaoDaFaseComponent: alternativas e condições', () => {
     const fatosDoEditor = editores()[0].componentInstance.fatos() as { codigo: string }[];
 
     expect(editores()[0].componentInstance.condicoes()).toHaveLength(1);
-    expect(fatosDoEditor.map((fato) => fato.codigo)).toEqual(['EDICAO_ENEM']);
+    expect(fatosDoEditor.map((fato) => fato.codigo)).toEqual(['EDICOES_DO_ENEM']);
 
     editores()[0].triggerEventHandler('condicoesChange', []);
 

@@ -82,7 +82,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
         .flush({
           id: PROCESSO_ID,
           classificacao: null,
-          opcoesDeclaradas: [],
+          opcoesDosDados: [],
           criteriosDesempate: [
             {
               ordem: 1,
@@ -191,7 +191,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
         id: PROCESSO_ID,
         classificacao: null,
         criteriosDesempate: [],
-        opcoesDeclaradas: [],
+        opcoesDosDados: [],
       });
       await antiga;
 
@@ -221,7 +221,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
           id: PROCESSO_ID,
           classificacao: null,
           criteriosDesempate: [],
-          opcoesDeclaradas: [],
+          opcoesDosDados: [],
         });
       await expect(gravacao).resolves.toEqual({ valid: true });
       expect(m.store.classificacao.motivoDaReleitura()).not.toBe('desconhecida');

@@ -41,20 +41,18 @@ export class ClassificacaoDoProcessoApi {
   }
 
   /**
-   * PUT `/api/selecao/processos-seletivos/{id}/fatos/{fatoCodigo}/opcoes` — substitui as opções
-   * que o processo declara para um fato cuja fonte de valores é o próprio processo, como as
-   * edições do ENEM aceitas. A lista vem na ordem em que o candidato a vê.
+   * PUT `/api/selecao/processos-seletivos/{id}/dados/{dadoCodigo}/opcoes` — substitui as opções e os limites de um dado, como as edições do ENEM aceitas.
    *
    * Responde 204 sem corpo.
    */
   definirOpcoesDeclaradas(
     processoSeletivoId: string,
-    fatoCodigo: string,
+    dadoCodigo: string,
     request: DefinirOpcoesDeclaradasRequest,
     context: HttpContext,
   ): Observable<ApiResult<void>> {
     return this.http.put<ApiResult<void>>(
-      this.rotas.doProcesso(processoSeletivoId, 'fatos', fatoCodigo, 'opcoes'),
+      this.rotas.doProcesso(processoSeletivoId, 'dados', dadoCodigo, 'opcoes'),
       request,
       { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
     );

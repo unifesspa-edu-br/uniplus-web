@@ -13,7 +13,10 @@ import type {
   WizardDraft,
 } from '../../processo-seletivo.models';
 import { fadaInicial, classificacaoInicial } from '../../rascunho-inicial';
-import { edicoesDoEnemDe } from '../../passos/classificacao/edicoes-do-enem';
+import {
+  edicoesDoEnemDe,
+  maximoDeEdicoesDoEnemDe,
+} from '../../passos/classificacao/edicoes-do-enem';
 import { escalaDaNotaFinalComoTexto } from '../escala-da-nota-final';
 import { comoInteiro, comoTexto } from './campos-lidos';
 
@@ -26,7 +29,7 @@ import { comoInteiro, comoTexto } from './campos-lidos';
 export function classificacaoDe(dto: ProcessoSeletivoDto): WizardDraft['classificacao'] {
   const classificacao = dto.classificacao;
   if (classificacao === null || classificacao === undefined) {
-    return classificacaoInicial();
+    return classificacaoInicialComEdicoes(dto);
   }
 
   return {
@@ -35,6 +38,14 @@ export function classificacaoDe(dto: ProcessoSeletivoDto): WizardDraft['classifi
     regraOrdemAlocacaoCodigo: classificacao.regraOrdemAlocacao.codigo,
     regraOrdemAlocacaoVersao: classificacao.regraOrdemAlocacao.versao,
     regrasEliminacao: classificacao.regrasEliminacao.map(regraEliminacaoDe),
+  };
+}
+
+function classificacaoInicialComEdicoes(dto: ProcessoSeletivoDto): WizardDraft['classificacao'] {
+  return {
+    ...classificacaoInicial(),
+    edicoesEnem: edicoesDoEnemDe(dto),
+    quantidadeMaximaDeEdicoesEnem: maximoDeEdicoesDoEnemDe(dto),
   };
 }
 
@@ -50,7 +61,11 @@ function calculoDe(classificacao: ConfiguracaoClassificacaoDto): CalculoDaClassi
 
 type EnemDaClassificacao = Pick<
   WizardDraft['classificacao'],
-  'baseadoEmEnem' | 'escalaNotaFinal' | 'resolucaoPesoAreaEnem' | 'edicoesEnem'
+  | 'baseadoEmEnem'
+  | 'escalaNotaFinal'
+  | 'resolucaoPesoAreaEnem'
+  | 'edicoesEnem'
+  | 'quantidadeMaximaDeEdicoesEnem'
 >;
 
 function enemDe(
@@ -62,6 +77,7 @@ function enemDe(
     escalaNotaFinal: escalaDaNotaFinalComoTexto(classificacao.escalaNotaFinal),
     resolucaoPesoAreaEnem: classificacao.resolucaoPesoAreaEnem ?? '',
     edicoesEnem: edicoesDoEnemDe(dto),
+    quantidadeMaximaDeEdicoesEnem: maximoDeEdicoesDoEnemDe(dto),
   };
 }
 

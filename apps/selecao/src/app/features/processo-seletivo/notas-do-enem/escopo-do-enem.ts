@@ -1,7 +1,4 @@
-import {
-  FATO_DA_EDICAO_DO_ENEM,
-  codigosPelaOrdem,
-} from '../wizard/passos/classificacao/edicoes-do-enem';
+import { DADO_DAS_EDICOES_DO_ENEM } from '../wizard/passos/classificacao/edicoes-do-enem';
 
 /** A etapa cuja nota vem do ENEM: o domínio admite no máximo uma por processo. */
 export interface EtapaDoEnem {
@@ -48,17 +45,13 @@ function etapaDoEnemDe(configuracao: Objeto): EtapaDoEnem | null {
   return typeof id === 'string' && typeof nome === 'string' ? { id, nome } : null;
 }
 
-function valorSelecionavelDe(valor: Objeto): { codigo: string; ordem: unknown }[] {
-  const codigo = valor['valorCodigo'];
-  return typeof codigo === 'string' ? [{ codigo, ordem: valor['ordem'] }] : [];
-}
-
 function edicoesDaVersaoPublicada(configuracao: Objeto): readonly string[] {
-  const fato = objetosDe(configuracao['dadosDosFormularios']).find(
-    (f) => f['codigoDoDado'] === FATO_DA_EDICAO_DO_ENEM,
+  const dado = objetosDe(configuracao['opcoesDosDados']).find(
+    (item) => item['dadoCodigo'] === DADO_DAS_EDICOES_DO_ENEM,
   );
-  const valores = objetosDe(fato?.['valoresSelecionaveis']).flatMap(valorSelecionavelDe);
-  return codigosPelaOrdem(valores, (v) => v.codigo);
+  return objetosDe(dado?.['opcoes']).flatMap((opcao) =>
+    typeof opcao['codigo'] === 'string' ? [opcao['codigo']] : [],
+  );
 }
 
 /**

@@ -12,6 +12,7 @@ import { EtapaPontuada } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CatalogoDeTiposDeEtapa } from '../cronograma/catalogos/catalogo-de-tipos-de-etapa.service';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
+import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-de-pesos.service';
@@ -27,7 +28,7 @@ export const ROTA_DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_
 
 /** O detalhe relido de um processo sem classificação nem opções declaradas. */
 export function detalheSemClassificacao() {
-  return { id: PROCESSO_ID, classificacao: null, opcoesDeclaradas: [] };
+  return { id: PROCESSO_ID, classificacao: null, opcoesDosDados: [] };
 }
 
 /** O detalhe relido depois de gravar, com o quadro que o servidor acabou de congelar. */
@@ -187,6 +188,7 @@ function servicosDaEliminacao() {
     ProcessoSeletivoStore,
     CadastroInicial,
     GravacaoDoProcesso,
+    GravacaoDasEdicoes,
     CatalogosDeClassificacao,
     GravacaoDaClassificacao,
     LeituraDoCadastroDePesos,

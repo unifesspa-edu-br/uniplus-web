@@ -105,7 +105,7 @@ function opcoesDasEdicoes(servidor: ServidorDaRegraDeHomologacao) {
     rotulo: `ENEM ${ano}`,
     ordem,
   }));
-  return [{ fatoCodigo: 'EDICAO_ENEM', opcoes }];
+  return [{ fatoCodigo: 'EDICOES_DO_ENEM', opcoes }];
 }
 
 function detalheDoProcesso(servidor: ServidorDaRegraDeHomologacao) {

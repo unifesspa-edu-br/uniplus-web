@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
+import { passoPeloRotulo } from './destino-das-pendencias';
 import { RevisaoPassoComponent } from './revisao.component';
 import { usarRevisao } from './revisao-publicacao.testing';
 import {
@@ -118,6 +119,30 @@ describe('RevisaoPassoComponent: checklist depois da publicação recusada', () 
     expect(TestBed.inject(RecusasDaPublicacao).recusas()).toHaveLength(1);
   });
 
+  it.each([
+    ['uniplus.selecao.opcoes_do_dado.configuracao_incompleta', 'opcoes', 'Fórmula e precisão'],
+    [
+      'uniplus.selecao.processo_seletivo.inscricao_sem_edicoes_do_enem',
+      'formularios',
+      'Formulários',
+    ],
+  ] as const)('leva a recusa %s ao passo correspondente', async (code, field, passo) => {
+    await prepararRevisao();
+    await recusarComCausas('uniplus.validacao', [
+      { code, field, message: 'Corrija as edições.' },
+      { ...CAUSA_DO_FIM },
+    ]);
+    await flushProntidaoVerde(cenario);
+    fixture.detectChanges();
+    expect(regiao('sel-recusas-da-publicacao')).toContain(CAUSA_DO_FIM.message);
+    const botao = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'sel-recusas-da-publicacao button',
+    );
+    expect(botao?.textContent).toContain('Ir ao passo');
+    botao?.click();
+    expect(store.passoAtual()).toBe(passoPeloRotulo(passo).indice);
+  });
+
   it('não liga o item do checklist à causa: cada lista diz o seu, e nenhuma muda a outra', async () => {
     await prepararRevisao();
 
@@ -158,12 +183,19 @@ describe('RevisaoPassoComponent: checklist depois da publicação recusada', () 
     await recusarComCausas('uniplus.validacao', [CAUSA_DO_FIM], {
       pendencias: [
         { codigo: ITEM_DO_FIM.codigo, dimensao: 'cronograma', mensagem: 'Falta o fim.' },
+        {
+          codigo: 'classificacao_edicao_enem_nao_declarada',
+          dimensao: 'classificacao',
+          mensagem: 'Faltam edições do ENEM.',
+        },
       ],
       obrigatoriedadesReprovadas: [REGRA_REPROVADA],
     });
     await falharARelitura();
 
     expect(regiao('sel-conformidade-estrutural')).toContain('Falta o fim.');
+    expect(regiao('sel-conformidade-estrutural')).toContain('Faltam edições do ENEM.');
+    expect(regiao('sel-conformidade-estrutural')).toContain('Gravar edições do ENEM');
     expect(regiao('sel-conformidade-legal')).toContain(REGRA_REPROVADA.descricaoHumana);
   });
 

@@ -66,7 +66,7 @@ export class ClassificacaoNoServidor {
    */
   readonly recusasPorCampoDaEliminacao = signal<ReadonlyMap<string, string>>(new Map());
 
-  /** Recusa às edições do ENEM, gravadas logo depois da classificação, pelos passos Fórmula e Eliminação. Some quando a gravação seguinte dá certo. */
+  /** Recusa às edições do ENEM apresentada na fórmula. */
   readonly recusaDasEdicoesDoEnem = signal<string | null>(null);
 
   /**
@@ -74,7 +74,9 @@ export class ClassificacaoNoServidor {
    * pelas gravações aceitas. `null` depois de uma gravação sem resposta conclusiva, em que o
    * servidor pode ter outra lista: só uma releitura a diz.
    */
+  readonly baseadaEmEnemGravada = signal<boolean | null>(null);
   readonly edicoesGravadas = signal<readonly string[] | null>([]);
+  readonly quantidadeMaximaDeEdicoesGravada = signal<number | null>(null);
 
   /**
    * Recusa da gravação da classificação por um critério de desempate já gravado que compara a nota
@@ -187,6 +189,7 @@ export class ClassificacaoNoServidor {
    * `remoteSnapshot`, de que outros passos derivam estado, nem no rascunho em edição.
    */
   registrarLida(classificacao: ProcessoSeletivoDto['classificacao']): void {
+    this.baseadaEmEnemGravada.set(classificacao?.baseadoEmEnem ?? null);
     const lida = classificacaoGravadaDe(classificacao);
     if (!mesmaClassificacao(this.gravada(), lida)) this.aoTrocarDeProcesso();
     this.gravada.set(lida);
@@ -223,13 +226,19 @@ export class ClassificacaoNoServidor {
     this.recusasDoCatalogo.set(new Map());
     this.recusasPorCampoDaEliminacao.set(new Map());
     this.pendenciasDaConferencia.set([]);
-    this.recusaDasEdicoesDoEnem.set(null);
-    this.edicoesGravadas.set([]);
+    this.reiniciarEdicoes();
+    this.baseadaEmEnemGravada.set(null);
     this.recusaPeloDesempatePorArea.set(null);
     this.gravada.set({ estado: 'nunca-gravada' });
     this.criteriosDesempateGravados.set([]);
     this.desempatePendenteDeGravacao.set(false);
     this.aoTrocarDeProcesso();
+  }
+
+  private reiniciarEdicoes(): void {
+    this.recusaDasEdicoesDoEnem.set(null);
+    this.edicoesGravadas.set([]);
+    this.quantidadeMaximaDeEdicoesGravada.set(null);
   }
 }
 

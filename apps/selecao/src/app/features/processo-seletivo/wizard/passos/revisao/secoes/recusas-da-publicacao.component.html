@@ -27,10 +27,14 @@
         <button
           class="btn btn--tertiary"
           type="button"
-          [attr.aria-label]="nomeDoBotao(posicao + 1, item.recusa.mensagem)"
+          [attr.aria-label]="
+            item.passoDasEdicoes
+              ? 'Ir ao passo para corrigir: ' + item.recusa.mensagem
+              : nomeDoBotao(posicao + 1, item.recusa.mensagem)
+          "
           (click)="irAoCampo(item.recusa)"
         >
-          Ir ao campo
+          {{ item.passoDasEdicoes ? 'Ir ao passo' : 'Ir ao campo' }}
         </button>
       }
     </li>

@@ -1,3 +1,4 @@
+import { passoDaRecusaDasEdicoes } from './destino-das-pendencias';
 import { describe, expect, it } from 'vitest';
 
 import { PASSOS, RotuloDePasso } from '../../processo-seletivo.data';
@@ -214,7 +215,7 @@ describe('destino de cada pendência no painel', () => {
         'Fórmula e precisão',
       );
       expect(orientacaoDoItem('classificacao_edicao_enem_nao_declarada', 'classificacao')).toBe(
-        `Acrescente as edições do ENEM aceitas. A lista ${GRAVADA_COM_A_CLASSIFICACAO}`,
+        'Acrescente as edições do ENEM aceitas e use “Gravar edições do ENEM”.',
       );
     });
 
@@ -281,5 +282,18 @@ describe('destino de cada pendência no painel', () => {
     expect(() => nomeDoPasso('Passo que não existe' as RotuloDePasso)).toThrow(
       'O passo "Passo que não existe" não existe no wizard.',
     );
+  });
+});
+
+describe('destino das recusas de publicação das edições', () => {
+  it.each([
+    ['uniplus.selecao.opcoes_do_dado.configuracao_incompleta', 'opcoes', 'Fórmula e precisão'],
+    [
+      'uniplus.selecao.processo_seletivo.inscricao_sem_edicoes_do_enem',
+      'formularios',
+      'Formulários',
+    ],
+  ] as const)('encaminha %s', (codigo, campo, passo) => {
+    expect(passoDaRecusaDasEdicoes(codigo, campo)).toBe(passo);
   });
 });

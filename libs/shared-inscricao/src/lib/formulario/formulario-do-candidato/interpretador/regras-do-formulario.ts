@@ -88,6 +88,9 @@ export interface ItemDasRegras {
   readonly regras: RegrasDoItemDasRegras;
   readonly oferta?: readonly string[] | null;
   readonly formato?: CodigoDoFormato | null;
+  readonly multivalorado?: boolean | null;
+  readonly quantidadeMinimaDeEscolhas?: number | null;
+  readonly quantidadeMaximaDeEscolhas?: number | null;
 }
 
 /** A contagem de ocorrências de um grupo repetível. */
@@ -232,4 +235,5 @@ export interface AvaliacaoDoFormulario {
   readonly campos: readonly CampoAvaliado[];
   readonly grupos: readonly GrupoAvaliado[];
   readonly termos: readonly TermoAvaliado[];
+  readonly recusasDasEscolhas?: readonly { readonly campo: string; readonly codigo: string }[];
 }

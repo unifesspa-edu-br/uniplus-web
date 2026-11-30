@@ -5,13 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { registrarGravadoLido } from './leituras-do-servidor';
 import { ProcessoSeletivoStore } from './processo-seletivo.store';
 
-const detalheComEdicoes = (anos: readonly string[]): ProcessoSeletivoDto =>
+const detalheComEdicoes = (
+  anos: readonly string[],
+  maximo: number | null = 2,
+): ProcessoSeletivoDto =>
   ({
     classificacao: null,
     criteriosDesempate: [],
-    opcoesDeclaradas: [
+    opcoesDosDados: [
       {
-        fatoCodigo: 'EDICAO_ENEM',
+        dadoCodigo: 'EDICOES_DO_ENEM',
+        quantidadeMinimaDeEscolhas: 1,
+        quantidadeMaximaDeEscolhas: maximo,
         opcoes: anos.map((codigo, ordem) => ({ codigo, rotulo: `ENEM ${codigo}`, ordem })),
       },
     ],
@@ -46,8 +51,10 @@ describe('registrarGravadoLido', () => {
 
     registrarGravadoLido(store, detalheComEdicoes(['2024', '2026']));
     expect(store.classificacao.edicoesGravadas()).toEqual(['2024', '2026']);
+    expect(store.classificacao.quantidadeMaximaDeEdicoesGravada()).toBe(2);
 
-    registrarGravadoLido(store, detalheComEdicoes([]));
+    registrarGravadoLido(store, detalheComEdicoes([], null));
+    expect(store.classificacao.quantidadeMaximaDeEdicoesGravada()).toBeNull();
     expect(store.classificacao.edicoesGravadas()).toEqual([]);
   });
 

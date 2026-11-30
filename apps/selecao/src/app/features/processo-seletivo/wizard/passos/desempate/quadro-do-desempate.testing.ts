@@ -35,6 +35,7 @@ const CLASSIFICACAO_SEM_ENEM: WizardDraft['classificacao'] = {
   resolucaoPesoAreaEnem: '',
   regrasEliminacao: [],
   edicoesEnem: [],
+  quantidadeMaximaDeEdicoesEnem: null,
 };
 
 export function classificacao(resolucao: string | null): WizardDraft['classificacao'] {

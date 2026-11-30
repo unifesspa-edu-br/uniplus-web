@@ -136,6 +136,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
         },
       ],
       edicoesEnem: [],
+      quantidadeMaximaDeEdicoesEnem: null,
     });
   });
 

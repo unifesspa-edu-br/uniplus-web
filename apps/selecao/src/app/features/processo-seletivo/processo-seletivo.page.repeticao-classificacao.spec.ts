@@ -20,7 +20,10 @@ import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
 import { FormulaPassoComponent } from './wizard/passos/formula/formula.component';
 import { EliminacaoPassoComponent } from './wizard/passos/eliminacao/eliminacao.component';
-import { GravacaoDaClassificacao } from './wizard/passos/classificacao/gravacao-da-classificacao.service';
+import { GravacaoDasEdicoes } from './wizard/passos/classificacao/gravacao-das-edicoes.service';
+import { GravacaoDoProcesso } from './wizard/shared/gravacao/gravacao-do-processo';
+import { ReleituraDoSnapshot } from './wizard/shared/releitura-do-snapshot.service';
+import { EdicoesDoEnemComponent } from './wizard/passos/formula/edicoes-do-enem.component';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
 import { dtoComCronograma } from './wizard/shared/hidratacao.testing';
 import {
@@ -32,7 +35,7 @@ import {
 
 const DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 const CLASSIFICACAO = `${DETALHE}/classificacao`;
-const OPCOES = `${DETALHE}/fatos/EDICAO_ENEM/opcoes`;
+const OPCOES = `${DETALHE}/dados/EDICOES_DO_ENEM/opcoes`;
 const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
 type Passo = 'Fórmula e precisão' | 'Eliminação';
 type Recurso = 'classificacao' | 'opcoesDeclaradas';
@@ -44,7 +47,7 @@ const EDICOES = [
 
 function detalhe(comEnem: boolean) {
   return dtoComCronograma({
-    classificacao: { resolucaoPesoAreaEnem: null, quadroPesoAreaEnem: [] },
+    classificacao: { baseadoEmEnem: comEnem, resolucaoPesoAreaEnem: null, quadroPesoAreaEnem: [] },
     opcoesDeclaradas: comEnem ? [{ fatoCodigo: 'EDICAO_ENEM', opcoes: EDICOES }] : [],
   });
 }
@@ -86,8 +89,8 @@ describe('Fechamento da classificação pela página', () => {
     const store = fixture.componentInstance.store;
     preparar(store, passo, recurso);
     fixture.detectChanges();
-    const gravacao = prepararComponente(fixture, passo);
-    return { fixture, http, store, gravacao };
+    prepararComponente(fixture, passo);
+    return { fixture, http, store };
   }
 
   function prepararComponente(
@@ -99,7 +102,6 @@ describe('Fechamento da classificação pela página', () => {
     const componente = elemento.componentInstance as FormulaPassoComponent;
     vi.spyOn(componente, 'validar').mockReturnValue({ valid: true });
     vi.spyOn(componente, 'confirmacaoDeGravacao').mockReturnValue(null);
-    return elemento.injector.get(GravacaoDaClassificacao);
   }
 
   function preparar(store: ProcessoSeletivoPage['store'], passo: Passo, recurso: Recurso) {
@@ -149,10 +151,15 @@ describe('Fechamento da classificação pela página', () => {
   function estado(m: ReturnType<typeof montar>) {
     return {
       gravada: m.store.classificacao.gravada(),
+      baseadaEmEnem: m.store.classificacao.baseadaEmEnemGravada(),
       edicoes: m.store.classificacao.edicoesGravadas(),
       recusas: m.store.classificacao.recusasPorCampoDaEliminacao(),
       catalogo: m.store.classificacao.recusasDoCatalogo(),
       recusaEdicoes: m.store.classificacao.recusaDasEdicoesDoEnem(),
+      recusaResolucao: m.store.classificacao.recusaDaResolucaoPesoAreaEnem(),
+      recusaDesempate: m.store.classificacao.recusaPeloDesempatePorArea(),
+      recusaEscala: m.store.classificacao.recusaDaEscalaDaNotaFinal(),
+      recusaCasas: m.store.classificacao.recusaDasCasasArredondamento(),
     };
   }
 
@@ -185,6 +192,14 @@ describe('Fechamento da classificação pela página', () => {
     expect(botao(m).textContent).toContain('Repetir a gravação');
     if (recurso === 'classificacao') {
       m.store.classificacao.recusasPorCampoDaEliminacao.set(new Map([['0.minimo', 'Recusado']]));
+      m.store.classificacao.recusasDoCatalogo.set(
+        new Map([['regraCalculo', [{ codigo: 'ERRO', mensagem: 'Recusado', pagina: null }]]]),
+      );
+      m.store.classificacao.recusaDaResolucaoPesoAreaEnem.set('Recusado');
+      m.store.classificacao.recusaPeloDesempatePorArea.set('Recusado');
+      m.store.classificacao.recusaDaEscalaDaNotaFinal.set('Recusado');
+      m.store.classificacao.recusaDasCasasArredondamento.set('Recusado');
+      m.store.classificacao.recusaDasEdicoesDoEnem.set('Recusado');
     }
     return concluirRepeticao(m, recurso, pedido);
   }
@@ -194,13 +209,10 @@ describe('Fechamento da classificação pela página', () => {
     recurso: Recurso,
     original: TestRequest,
   ) {
-    const metodo = recurso === 'classificacao' ? 'registrarGravacaoConcluida' : 'edicoesAceitas';
-    const fechamento = vi.spyOn(m.gravacao as unknown as Record<string, () => void>, metodo);
     const repeticao = observarRepeticao(m);
     enviarRepeticao(m, recurso, original);
     await leitura(m, recurso === 'opcoesDeclaradas');
     await repeticao.mock.results[0].value;
-    expect(fechamento).toHaveBeenCalledOnce();
     return estado(m);
   }
 
@@ -221,15 +233,89 @@ describe('Fechamento da classificação pela página', () => {
   it.each([
     ['Fórmula e precisão', 'classificacao'],
     ['Eliminação', 'classificacao'],
-    ['Fórmula e precisão', 'opcoesDeclaradas'],
-    ['Eliminação', 'opcoesDeclaradas'],
   ] as const)('conclui %s após repetir %s como no caminho normal', async (passo, recurso) => {
     const primeira = montar(passo, recurso);
     const esperado = await normal(primeira, recurso);
+    expect(esperado).toMatchObject({
+      gravada: { estado: 'sem-quadro' },
+      baseadaEmEnem: false,
+      recusas: new Map(),
+      catalogo: new Map(),
+      recusaEdicoes: null,
+      recusaResolucao: null,
+      recusaDesempate: null,
+      recusaEscala: null,
+      recusaCasas: null,
+    });
     primeira.http.verify();
     primeira.fixture.destroy();
     const segunda = montar(passo, recurso);
     expect(await repetir(segunda, recurso)).toEqual(esperado);
     segunda.http.verify();
+  });
+  async function fechamentoNormalDasEdicoes() {
+    const m = montar('Fórmula e precisão', 'opcoesDeclaradas');
+    m.store.classificacao.baseadaEmEnemGravada.set(true);
+    m.fixture.detectChanges();
+    m.http.expectOne((req) => req.url.includes('leiautes-de-arquivo-do-inep')).flush([]);
+    const edicoes = m.fixture.debugElement.injector.get(GravacaoDasEdicoes);
+    const envio = edicoes.gravar();
+    m.http.expectOne(OPCOES).flush(null, SEM_CONTEUDO);
+    await envio;
+    const resultado = {
+      edicoes: m.store.classificacao.edicoesGravadas(),
+      sucesso: edicoes.sucesso(),
+    };
+    m.http.verify();
+    m.fixture.destroy();
+    return resultado;
+  }
+
+  it('trava outras gravações e releituras durante as edições e sua repetição', async () => {
+    const esperado = await fechamentoNormalDasEdicoes();
+    const m = montar('Fórmula e precisão', 'opcoesDeclaradas');
+    m.store.classificacao.baseadaEmEnemGravada.set(true);
+    m.store.classificacao.criteriosDesempateGravados.set(null);
+    m.fixture.detectChanges();
+    m.http.expectOne((req) => req.url.includes('leiautes-de-arquivo-do-inep')).flush([]);
+    const injector = m.fixture.debugElement.injector;
+    const gravacao = injector.get(GravacaoDoProcesso);
+    const edicoes = injector.get(GravacaoDasEdicoes);
+    const releitura = injector.get(ReleituraDoSnapshot);
+    const componente = m.fixture.debugElement.query(By.directive(EdicoesDoEnemComponent));
+    const confirmar = componente.componentInstance as { confirmar: () => Promise<void> };
+    const envio = confirmar.confirmar();
+    const original = m.http.expectOne(OPCOES);
+    expect(gravacao.gravacaoSemResposta()).toBe('opcoesDeclaradas');
+    m.fixture.detectChanges();
+    expect(botao(m).disabled).toBe(true);
+    botao(m).click();
+    await edicoes.gravar();
+    await expect(releitura.reler()).resolves.toBe('superada');
+    m.http.expectNone(
+      (req) => req.url === DETALHE || req.url === CLASSIFICACAO || req.url === OPCOES,
+    );
+    original.error(new ProgressEvent('error'));
+    await envio;
+    m.http.expectNone(DETALHE);
+    m.fixture.detectChanges();
+    const repeticao = observarRepeticao(m);
+    botao(m).click();
+    const repetido = m.http.expectOne(OPCOES);
+    conferirPedido(m, original, repetido);
+    m.fixture.detectChanges();
+    expect(botao(m).disabled).toBe(true);
+    botao(m).click();
+    await expect(releitura.reler()).resolves.toBe('superada');
+    m.http.expectNone(DETALHE);
+    repetido.flush(null, SEM_CONTEUDO);
+    await leitura(m, true);
+    await repeticao.mock.results[0].value;
+    expect({
+      edicoes: m.store.classificacao.edicoesGravadas(),
+      sucesso: edicoes.sucesso(),
+    }).toEqual(esperado);
+    expect(esperado).toEqual({ edicoes: ['2025', '2026'], sucesso: true });
+    m.http.verify();
   });
 });

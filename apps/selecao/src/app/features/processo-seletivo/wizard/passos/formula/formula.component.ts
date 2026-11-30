@@ -39,7 +39,6 @@ import { PesoPorAreaComponent } from './peso-por-area.component';
 import { RecusasDoControleComponent } from './recusas-do-controle.component';
 
 const ID_DO_CAMPO_ESCALA = 'f-escala-nota-final';
-const MENSAGEM_SEM_EDICAO_DO_ENEM = 'Escolha ao menos uma edição do ENEM aceita.';
 const REGRA_DE_ARREDONDAMENTO_SEM_ESCOLHA = {
   regraArredondamentoCodigo: '',
   regraArredondamentoVersao: '',
@@ -333,28 +332,23 @@ export class FormulaPassoComponent {
    * válido aqui.
    */
   validar(): ValidacaoDoPasso {
-    const semEdicao = this.faltaEscolherEdicao();
-    this.invalidFields.set(this.camposInvalidos(semEdicao));
+    this.invalidFields.set(this.camposInvalidos());
 
     const messages = [
       ...mensagensDeClassificacaoBase(
         this.store.draft().classificacao,
         this.cadastroDePesos.resolucaoForaDoCadastro,
       ),
-      ...(semEdicao ? [MENSAGEM_SEM_EDICAO_DO_ENEM] : []),
     ];
     return messages.length ? { valid: false, messages } : { valid: true };
   }
 
-  private faltaEscolherEdicao(): boolean {
-    return this.declaraEdicoes() && this.edicoes().length === 0;
-  }
-
-  private camposInvalidos(semEdicao: boolean): ReadonlySet<string> {
-    const campos = pendenciasDaClassificacaoBase(
-      this.store.draft().classificacao,
-      this.cadastroDePesos.resolucaoForaDoCadastro,
-    ).map((pendencia) => pendencia.campo);
-    return new Set(semEdicao ? [...campos, 'edicoesEnem'] : campos);
+  private camposInvalidos(): ReadonlySet<string> {
+    return new Set(
+      pendenciasDaClassificacaoBase(
+        this.store.draft().classificacao,
+        this.cadastroDePesos.resolucaoForaDoCadastro,
+      ).map((pendencia) => pendencia.campo),
+    );
   }
 }

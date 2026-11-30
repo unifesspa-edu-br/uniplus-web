@@ -114,6 +114,7 @@ export interface WizardDraft {
     regrasEliminacao: readonly RegraEliminacaoConfigurada[];
     /** Anos das edições do ENEM que o processo aceita. Gravados depois da classificação, porque o servidor só os aceita de processo baseado em ENEM. */
     edicoesEnem: readonly string[];
+    quantidadeMaximaDeEdicoesEnem: number | null;
   };
   /**
    * Fator de Atenuação das Desigualdades de Acesso (`PUT …/fada`), declaração obrigatória como a da taxa: `aplica` é

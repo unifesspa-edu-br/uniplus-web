@@ -21,14 +21,21 @@ type Grupo = Formulario['formulario']['coleta']['grupos'][number];
 
 type CaminhoDaRecusaDoGrupo =
   | { grupo: string; posicao: number; dado: null }
-  | { grupo: string; identificador: string; dado: string };
+  | { grupo: string; identificador: string; dado: string; indice?: string };
 
 function interpretarCaminho(caminho: string): CaminhoDaRecusaDoGrupo | null {
   const porPosicao = /^([^.[\]]+)\[(0|[1-9]\d*)\](?:\.id)?$/.exec(caminho);
   if (porPosicao) return { grupo: porPosicao[1], posicao: Number(porPosicao[2]), dado: null };
-  const porIdentificador = /^([^.[\]]+)\.([^.[\]]+)\.([^.[\]]+)$/.exec(caminho);
+  const porIdentificador = /^([^.[\]]+)\.([^.[\]]+)\.([^.[\]]+)(\[(?:0|[1-9]\d*)\])?$/.exec(
+    caminho,
+  );
   return porIdentificador
-    ? { grupo: porIdentificador[1], identificador: porIdentificador[2], dado: porIdentificador[3] }
+    ? {
+        grupo: porIdentificador[1],
+        identificador: porIdentificador[2],
+        dado: porIdentificador[3],
+        indice: porIdentificador[4],
+      }
     : null;
 }
 
@@ -61,7 +68,8 @@ function montarLocalizacao(
   detalhes: { dado: ReturnType<typeof dadoDaRecusa>; posicao: number; id: string },
 ): RecusaDaOcorrenciaLocalizada {
   const { dado, posicao, id } = detalhes;
-  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.fatoCodigo}` : ''}`;
+  const indice = 'indice' in caminho ? caminho.indice ?? '' : '';
+  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.fatoCodigo}${indice}` : ''}`;
   const nome = caminho.dado === null ? grupo.rotulo : dado?.apresentacao.rotulo;
   const rotulo = `${nome}, ${posicao + 1}ª ocorrência`;
   const destino = destinoDaOcorrencia(caminho, grupo.codigo, id);

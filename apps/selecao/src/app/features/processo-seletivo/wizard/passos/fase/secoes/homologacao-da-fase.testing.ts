@@ -40,7 +40,7 @@ export const EDICOES_DO_PROCESSO = ['2024', '2025', '2026'];
 /** O fato cujas opções são as edições do exame que o processo declara. */
 const FATO_DA_EDICAO: FatoCandidatoComOperadores = {
   id: '01960000-0000-7000-0000-0000000000e2',
-  codigo: 'EDICAO_ENEM',
+  codigo: 'EDICOES_DO_ENEM',
   nome: 'Edição do ENEM',
   descricao: 'Edição do exame que a inscrição usa.',
   dominio: DADO_OPCAO,
@@ -85,7 +85,9 @@ export function aAlternativaDaEdicao(ano: number, motivo: string | null = null) 
         tipo: 'RESULTADO_NO_RETORNO_DO_INEP',
         edicaoDoExame: ano,
         motivoDesfavoravelCodigo: motivo,
-        enquadramento: [{ clausula: 1, fato: 'EDICAO_ENEM', operador: 'IGUAL', valor: `"${ano}"` }],
+        enquadramento: [
+          { clausula: 1, fato: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
+        ],
       },
     ],
   };

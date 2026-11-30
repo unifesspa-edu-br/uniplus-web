@@ -31,6 +31,8 @@ export interface CampoApresentado {
   readonly apresentacao: ApresentacaoDoCampo<ValorDeEnumDaResposta>;
   readonly formato?: ValorDeEnumDaResposta<CodigoDoFormato> | null;
   readonly valoresSelecionaveis?: readonly ValorSelecionavel[] | null;
+  readonly quantidadeMinimaDeEscolhas?: number | null;
+  readonly quantidadeMaximaDeEscolhas?: number | null;
 }
 
 export interface GrupoApresentado {
@@ -180,7 +182,11 @@ export interface ErroDoServidor {
 
 /** O campo pertence à parte de código dado: é ela, ou está dentro dela, como `grupo.ocorrência.fato`. */
 export function campoEm(campo: string, codigo: string): boolean {
-  return campo === codigo || campo.startsWith(`${codigo}.`);
+  return campo === codigo || campo.startsWith(`${codigo}.`) || campoIndexado(campo, codigo);
+}
+
+export function campoIndexado(campo: string, codigo: string): boolean {
+  return campo.startsWith(`${codigo}[`) && /^\d+\]$/.test(campo.slice(codigo.length + 1));
 }
 
 /** O campo do erro pertence à parte de código dado: é ela, ou está dentro dela. */
@@ -210,7 +216,8 @@ export interface FormularioComRotulos {
 export function localizarCampo(formulario: FormularioComRotulos, campo: string): string | null {
   const { itens, grupos } = formulario.coleta;
   return (
-    itens.find((item) => item.fatoCodigo === campo)?.apresentacao.rotulo ??
+    itens.find((item) => campo === item.fatoCodigo || campoIndexado(campo, item.fatoCodigo))
+      ?.apresentacao.rotulo ??
     grupos.find((grupo) => campoEm(campo, grupo.codigo))?.rotulo ??
     formulario.termos.find((termo) => termo.codigoNasRegras === campo)?.conteudo.nome ??
     null
@@ -219,7 +226,9 @@ export function localizarCampo(formulario: FormularioComRotulos, campo: string):
 
 /** As mensagens dos erros cujo campo é exatamente este, numa frase só; nula quando não há. */
 export function mensagemDosErros(erros: readonly ErroDoServidor[], campo: string): string | null {
-  const mensagens = erros.filter((e) => e.campo === campo).map((e) => e.mensagem);
+  const mensagens = erros
+    .filter((e) => e.campo === campo || campoIndexado(e.campo, campo))
+    .map((e) => e.mensagem);
   return mensagens.length === 0 ? null : mensagens.join(' ');
 }
 

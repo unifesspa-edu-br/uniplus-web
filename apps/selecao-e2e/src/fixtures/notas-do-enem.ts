@@ -89,7 +89,7 @@ function configuracaoDoEnem(etapaDoEnem: boolean, edicoes: readonly string[]) {
     etapas: etapasDaConfiguracao(etapaDoEnem),
     dadosDosFormularios: [
       {
-        codigoDoDado: 'EDICAO_ENEM',
+        codigoDoDado: 'EDICOES_DO_ENEM',
         valoresSelecionaveis: edicoes.map((valorCodigo, indice) => ({
           valorCodigo,
           ordem: indice + 1,

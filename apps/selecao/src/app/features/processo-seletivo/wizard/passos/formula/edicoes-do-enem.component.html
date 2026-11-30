@@ -1,17 +1,20 @@
 <fieldset class="form-section" style="margin-top: var(--space-5)">
   <legend class="form-section__title">Edições do ENEM aceitas</legend>
   <p class="field__hint" id="edicoes-enem-ajuda">
-    O candidato escolhe, na inscrição, uma destas edições, e a nota dela é a que conta.
+    Cada candidato escolhe ao menos uma edição na inscrição.
   </p>
   @if (edicoes().length > 0) {
     <ul aria-label="Edições do ENEM aceitas">
-      @for (ano of edicoes(); track ano) {
+      @for (ano of edicoes(); track ano; let i = $index) {
         <li>
-          {{ rotuloDaEdicao(ano) }}
+          <span [id]="'edicao-recusada-' + i" tabindex="-1">{{ rotuloDaEdicao(ano) }}</span>
+          @for (recusa of gravacao.recusasDosAnos().get(i) ?? []; track $index) {
+            <p class="field__error" role="alert">{{ recusa }}</p>
+          }
           <button
             type="button"
             class="btn btn--tertiary btn--sm"
-            [disabled]="!store.aceitaEdicao()"
+            [disabled]="!store.aceitaEdicao() || gravacao.gravando()"
             [attr.aria-label]="'Remover ' + rotuloDaEdicao(ano)"
             (click)="remover(ano)"
           >
@@ -26,10 +29,18 @@
   <div role="status">
     @if (edicoesPorGravar()) {
       <p class="alert alert--warning">
-        As edições do ENEM desta lista ainda não foram gravadas no processo. Elas são gravadas junto
-        com a classificação, ao usar "Gravar e avançar", depois de corrigido o que foi recusado.
+        As edições ou a quantidade máxima ainda não foram gravadas no processo.
       </p>
     }
+  </div>
+  @let leituraDoCatalogo = catalogo();
+  <div id="edicoes-catalogo" role="status">
+    @if (catalogo().estado === 'carregando') {
+      <p>Carregando os leiautes de retorno…</p>
+    } @else if (leituraDoCatalogo.estado === 'lido' && leituraDoCatalogo.dados.length === 0) {
+      <p>Nenhum leiaute de retorno disponível.</p>
+    }
+    <ui-falha-de-leitura titulo="Leiautes de retorno" [leitura]="acompanhamentoDoCatalogo" />
   </div>
   <div class="form-field">
     <label class="label" [for]="idDoCampo">Ano da edição</label
@@ -37,15 +48,14 @@
       class="input"
       type="text"
       inputmode="numeric"
-      maxlength="4"
       autocomplete="off"
       [id]="idDoCampo"
       [value]="anoDaNovaEdicao()"
-      [disabled]="!store.aceitaEdicao()"
+      [disabled]="!store.aceitaEdicao() || gravacao.gravando()"
       [class.is-invalid]="campoInvalido()"
       [attr.aria-invalid]="campoInvalido() ? 'true' : null"
       [attr.aria-describedby]="
-        'edicoes-enem-ajuda' +
+        'edicoes-enem-ajuda edicoes-catalogo' +
         (recusaDoAno() !== null ? ' edicoes-enem-recusa' : '') +
         (store.classificacao.recusaDasEdicoesDoEnem() !== null ? ' edicoes-enem-servidor' : '')
       "
@@ -62,9 +72,72 @@
   <button
     type="button"
     class="btn btn--secondary btn--sm"
-    [disabled]="!store.aceitaEdicao()"
+    [disabled]="!store.aceitaEdicao() || gravacao.gravando() || catalogo().estado !== 'lido'"
     (click)="acrescentar()"
   >
     Acrescentar edição
   </button>
+  <div class="form-field">
+    <label class="label" for="f-maximo-edicoes">Quantidade máxima de edições</label>
+    <input
+      class="input"
+      id="f-maximo-edicoes"
+      type="number"
+      min="1"
+      step="1"
+      [value]="store.draft().classificacao.quantidadeMaximaDeEdicoesEnem ?? ''"
+      [disabled]="!store.aceitaEdicao() || gravacao.gravando()"
+      aria-describedby="maximo-edicoes-ajuda maximo-edicoes-recusa"
+      [attr.aria-invalid]="gravacao.recusasDoMaximo().length ? 'true' : null"
+      (input)="alterarMaximo($any($event.target).value)"
+    />
+    <p id="maximo-edicoes-ajuda" class="field__hint">
+      Deixe em branco para não limitar a quantidade.
+    </p>
+    <div id="maximo-edicoes-recusa" role="alert">
+      @for (recusa of gravacao.recusasDoMaximo(); track $index) {
+        <p class="field__error">{{ recusa }}</p>
+      }
+    </div>
+  </div>
+  <div id="edicoes-recusas-gerais" tabindex="-1" aria-live="assertive">
+    @for (recusa of gravacao.recusasGerais(); track $index) {
+      <p class="field__error">{{ recusa }}</p>
+    }
+  </div>
+  @if (!store.classificacao.baseadaEmEnemGravada()) {
+    <p class="field__hint" id="edicoes-indisponivel">
+      Grave uma classificação baseada no ENEM para gravar as edições.
+    </p>
+  }
+  <button
+    type="button"
+    class="btn btn--primary"
+    [disabled]="
+      !store.aceitaEdicao() || !store.classificacao.baseadaEmEnemGravada() || gravacao.gravando()
+    "
+    [attr.aria-describedby]="
+      !store.classificacao.baseadaEmEnemGravada() ? 'edicoes-indisponivel' : null
+    "
+    (click)="confirmacaoVisivel.set(true)"
+  >
+    {{ gravacao.gravando() ? 'Gravando edições…' : 'Gravar edições do ENEM' }}
+  </button>
+  <div role="status">
+    @if (gravacao.sucesso()) {
+      <p>As edições do ENEM foram gravadas.</p>
+    }
+  </div>
+  <ui-dialog heading="Confirmar edições do ENEM" [(visible)]="confirmacaoVisivel">
+    <p>Serão gravadas as edições {{ edicoes().join(', ') || 'nenhuma' }}.</p>
+    <p>
+      Quantidade máxima:
+      {{ store.draft().classificacao.quantidadeMaximaDeEdicoesEnem ?? 'sem limite' }}.
+    </p>
+    <div uiDialogFooter>
+      <button type="button" class="btn btn--secondary" (click)="confirmacaoVisivel.set(false)">
+        Cancelar</button
+      ><button type="button" class="btn btn--primary" (click)="confirmar()">Gravar edições</button>
+    </div>
+  </ui-dialog>
 </fieldset>

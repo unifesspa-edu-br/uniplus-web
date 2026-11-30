@@ -2,12 +2,23 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injector,
+  DestroyRef,
+  ElementRef,
   computed,
   inject,
   input,
   signal,
 } from '@angular/core';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NotasDoEnemApi, type LeiauteDoInepDto } from '@uniplus/shared-data/selecao';
+import { catchError, EMPTY } from 'rxjs';
+import {
+  acompanharLeitura,
+  DialogComponent,
+  FalhaDeLeituraComponent,
+} from '@uniplus/shared-ui/components';
+import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import {
@@ -18,18 +29,36 @@ import {
 } from '../classificacao/edicoes-do-enem';
 
 /**
- * As edições do ENEM que o processo aceita: o candidato escolhe uma delas na inscrição, e a nota
- * dela é a que conta. A lista é do rascunho da classificação; quem a grava é a gravação da classificação, nos passos Fórmula e Eliminação.
+ * As edições do ENEM e a quantidade máxima que o processo aceita na inscrição.
  */
 @Component({
   selector: 'sel-edicoes-do-enem',
   templateUrl: './edicoes-do-enem.component.html',
+  imports: [DialogComponent, FalhaDeLeituraComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ':host { display: block; }',
 })
 export class EdicoesDoEnemComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   private readonly injector = inject(Injector);
+  private readonly api = inject(NotasDoEnemApi);
+  private readonly aoDestruir = inject(DestroyRef);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly catalogo = signal<
+    { estado: 'carregando' | 'falha' } | { estado: 'lido'; dados: readonly LeiauteDoInepDto[] }
+  >({ estado: 'carregando' });
+  protected readonly acompanhamentoDoCatalogo = acompanharLeitura({
+    falha: computed(() =>
+      this.catalogo().estado === 'falha'
+        ? 'Não foi possível carregar os leiautes de retorno.'
+        : null,
+    ),
+    pendente: computed(() => this.catalogo().estado === 'carregando'),
+    recarregar: () => this.carregarLeiautes(),
+    destino: () => this.elemento.nativeElement.querySelector<HTMLElement>('#f-edicao-enem'),
+  });
+  protected readonly gravacao = inject(GravacaoDasEdicoes);
+  protected readonly confirmacaoVisivel = signal(false);
 
   /** O passo recusou a lista vazia: o campo do ano é marcado como inválido. */
   readonly invalido = input(false);
@@ -41,25 +70,77 @@ export class EdicoesDoEnemComponent {
   protected readonly edicoesPorGravar = computed(
     () =>
       this.store.edicaoPermitida() &&
-      edicoesPorGravar(this.store.draft(), this.store.classificacao.edicoesGravadas()),
+      (edicoesPorGravar(this.store.draft(), this.store.classificacao.edicoesGravadas()) ||
+        this.store.draft().classificacao.quantidadeMaximaDeEdicoesEnem !==
+          this.store.classificacao.quantidadeMaximaDeEdicoesGravada()),
   );
   protected readonly anoDaNovaEdicao = signal('');
   protected readonly recusaDoAno = signal<string | null>(null);
 
   protected readonly campoInvalido = computed(() => this.recusaDoAno() !== null || this.invalido());
 
+  constructor() {
+    this.carregarLeiautes();
+  }
+
+  protected carregarLeiautes(): void {
+    this.catalogo.set({ estado: 'carregando' });
+    this.api
+      .listarLeiautes('RETORNO')
+      .pipe(
+        takeUntilDestroyed(this.aoDestruir),
+        catchError(() => this.falhaAoCarregar()),
+      )
+      .subscribe((resultado) => {
+        this.catalogo.set(
+          resultado.ok ? { estado: 'lido', dados: resultado.data } : { estado: 'falha' },
+        );
+      });
+  }
+
+  private falhaAoCarregar() {
+    this.catalogo.set({ estado: 'falha' });
+    return EMPTY;
+  }
+
+  protected alterarMaximo(valor: string): void {
+    this.store.patchObjectSection('classificacao', {
+      quantidadeMaximaDeEdicoesEnem: valor === '' ? null : Number(valor),
+    });
+    this.gravacao.limpar();
+  }
+
+  protected async confirmar(): Promise<void> {
+    this.confirmacaoVisivel.set(false);
+    await this.gravacao.gravar();
+    if (this.gravacao.recusasDosAnos().size) {
+      const indice = this.gravacao.recusasDosAnos().keys().next().value;
+      focarAposRenderizar(this.injector, `edicao-recusada-${indice}`);
+    } else if (this.gravacao.recusasDoMaximo().length)
+      focarAposRenderizar(this.injector, 'f-maximo-edicoes');
+    else if (this.gravacao.recusasGerais().length)
+      focarAposRenderizar(this.injector, 'edicoes-recusas-gerais');
+  }
+
   protected acrescentar(): void {
-    const lido = anoDaEdicao(this.anoDaNovaEdicao(), this.edicoes(), new Date().getFullYear());
+    const catalogo = this.catalogo();
+    if (catalogo.estado !== 'lido') return;
+    const lido = anoDaEdicao(this.anoDaNovaEdicao(), this.edicoes(), catalogo.dados);
     if ('recusa' in lido) {
       this.recusaDoAno.set(lido.recusa);
       return;
     }
+    this.incluirEdicao(lido.ano);
+  }
+
+  private incluirEdicao(ano: string): void {
     this.store.patchObjectSection('classificacao', {
-      edicoesEnem: comEdicao(this.edicoes(), lido.ano),
+      edicoesEnem: comEdicao(this.edicoes(), ano),
     });
     this.anoDaNovaEdicao.set('');
     this.recusaDoAno.set(null);
     this.store.classificacao.recusaDasEdicoesDoEnem.set(null);
+    this.gravacao.limpar();
   }
 
   protected remover(ano: string): void {
@@ -67,6 +148,7 @@ export class EdicoesDoEnemComponent {
       edicoesEnem: this.edicoes().filter((e) => e !== ano),
     });
     this.store.classificacao.recusaDasEdicoesDoEnem.set(null);
+    this.gravacao.limpar();
     focarAposRenderizar(this.injector, this.idDoCampo);
   }
 }

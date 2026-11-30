@@ -154,7 +154,9 @@ export class NavegacaoDosPassos {
     const partes = Array.from(this.fontes.raiz().querySelectorAll<HTMLElement>('[data-campo]'));
     const alvo =
       partes.find((p) => p.dataset['campo'] === campo) ??
-      partes.find((p) => p.dataset['campo'] === codigoPrincipalDoCaminho(campo));
+      partes.find(
+        (p) => p.dataset['campo'] === codigoPrincipalDoCaminho(campo).replace(/\[\d+\]$/, ''),
+      );
     if (alvo?.matches('[tabindex]') && !naConfirmacao) return alvo;
     return (
       alvo?.querySelector<HTMLElement>(

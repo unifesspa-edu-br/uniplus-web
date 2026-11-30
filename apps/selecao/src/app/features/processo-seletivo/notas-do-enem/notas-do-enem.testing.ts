@@ -71,23 +71,29 @@ function configuracaoPublicada(etapaDoEnem: boolean, edicoes: readonly string[])
         ? [{ id: ETAPA_ID, nome: 'Nota do ENEM', tipoEtapa: { notaDeOrigemNoEnem: true } }]
         : []),
     ],
-    dadosDosFormularios: [dadoDasEdicoes(edicoes)],
+    opcoesDosDados: [dadoDasEdicoes(edicoes)],
   };
 }
 
 function dadoDasEdicoes(edicoes: readonly string[]) {
   return {
-    codigoDoDado: 'EDICAO_ENEM',
-    valoresSelecionaveis: edicoes.map((valorCodigo, indice) => ({
-      valorCodigo,
-      ordem: indice + 1,
-    })),
+    dadoCodigo: 'EDICOES_DO_ENEM',
+    quantidadeMinimaDeEscolhas: 1,
+    quantidadeMaximaDeEscolhas: null,
+    opcoes: edicoes.map((codigo) => ({ codigo, rotulo: `ENEM ${codigo}` })),
   };
 }
 
 const TIPOS_DE_LEIAUTE = {
   ENVIO: { codigo: 'ENVIO' as LeiauteDoInepDto['tipo']['codigo'], rotulo: 'Envio' },
   RETORNO: { codigo: 'RETORNO' as LeiauteDoInepDto['tipo']['codigo'], rotulo: 'Retorno' },
+};
+
+const PADRAO_DO_LEIAUTE = {
+  primeiraEdicaoAtendida: 1998,
+  ultimaEdicaoAtendida: null,
+  hash: 'h'.repeat(64),
+  quantidadeDeCampos: 20,
 };
 
 export function leiaute(
@@ -100,8 +106,7 @@ export function leiaute(
     versao: 'v1',
     tipo: TIPOS_DE_LEIAUTE[tipo],
     descricao: `Leiaute ${codigo}`,
-    hash: 'h'.repeat(64),
-    quantidadeDeCampos: 20,
+    ...PADRAO_DO_LEIAUTE,
     ...sobrescritas,
   };
 }
