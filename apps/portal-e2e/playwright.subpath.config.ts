@@ -27,13 +27,17 @@ export default defineConfig({
   reporter: [
     [
       'html',
-      { outputFolder: path.join(workspaceRoot, 'tmp/playwright/portal-e2e-subpath-report') },
+      {
+        outputFolder: path.join(workspaceRoot, 'tmp/playwright/portal-e2e-subpath-report'),
+        open: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on-failure' : 'never',
+      },
     ],
     ['line'],
+    [path.join(workspaceRoot, 'libs/shared-e2e/src/lib/mascarar-resultados.ts')],
   ],
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
     // Certificado autoassinado só é relevante em HML real — localhost usa
     // HTTP puro (a imagem nginx não termina TLS sozinha).
   },

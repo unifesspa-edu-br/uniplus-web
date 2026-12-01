@@ -52,11 +52,20 @@ const AAA_PROJECTS = AAA_VIEWPORTS.flatMap((viewport) =>
   ),
 );
 
+const preset = nxE2EPreset(__filename, {
+  testDir: './src',
+  openHtmlReport: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on-failure' : 'never',
+});
+
 export default defineConfig({
-  ...nxE2EPreset(__filename, { testDir: './src' }),
+  ...preset,
+  reporter: [
+    ...(Array.isArray(preset.reporter) ? preset.reporter : [[preset.reporter ?? 'list'] as const]),
+    [path.join(workspaceRoot, 'libs/shared-e2e/src/lib/mascarar-resultados.ts')],
+  ],
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
   },
   webServer: {
     command: 'npx nx run ingresso:serve',

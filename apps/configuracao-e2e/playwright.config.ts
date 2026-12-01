@@ -60,15 +60,24 @@ const VISUAL_PROJECTS = VISUAL_VIEWPORTS.flatMap((viewport) =>
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const preset = nxE2EPreset(__filename, {
+  testDir: './src',
+  openHtmlReport: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on-failure' : 'never',
+});
+
 export default defineConfig({
-  ...nxE2EPreset(__filename, { testDir: './src' }),
+  ...preset,
+  reporter: [
+    ...(Array.isArray(preset.reporter) ? preset.reporter : [[preset.reporter ?? 'list'] as const]),
+    [path.join(workspaceRoot, 'libs/shared-e2e/src/lib/mascarar-resultados.ts')],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   // As specs contra o backend real compartilham o cenário e o catálogo da API: uma por vez.
   ...(RODAR_CONTRA_BACKEND_REAL ? { workers: 1 } : {}),
   use: {
     baseURL,
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
   },
   /* Run your local dev server before starting the tests */
   webServer: {

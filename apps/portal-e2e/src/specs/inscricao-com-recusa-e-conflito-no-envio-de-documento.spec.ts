@@ -1,0 +1,324 @@
+import { randomUUID } from 'node:crypto';
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type APIResponse,
+  type Page,
+  type Response,
+} from '@playwright/test';
+import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
+import { keycloakLogin } from '../support/keycloak-login';
+import {
+  confirmarEnvioDoComprovante,
+  obterAutorizacaoEExigenciaDoComprovante,
+  disputarEnviosDoComprovante,
+} from '../support/envio-simultaneo-do-comprovante-de-residencia';
+import {
+  API_URL,
+  EDICAO_DO_ENEM,
+  MUNICIPIO_DO_FATOR,
+  ORGAO_EMISSOR,
+  PERSONA,
+  PROCESSO_COM_DOCUMENTO_ID,
+} from '../support/persona-da-inscricao';
+import {
+  campo,
+  irParaSecao,
+  lista,
+  pergunta,
+  preencherDadosDoCandidato,
+  preencherEtapasDaInscricao,
+} from '../support/preenchimento-da-inscricao';
+
+test.use({ video: 'off', screenshot: 'off', trace: 'off' });
+test.describe.configure({ retries: 0 });
+
+async function segurarGravacaoDoRascunho(page: Page): Promise<() => void> {
+  let liberarGravacaoDoRascunho!: () => void;
+  const liberacaoDaGravacao = new Promise<void>((resolve) => {
+    liberarGravacaoDoRascunho = resolve;
+  });
+  const enderecoDaGravacaoDoRascunho = `**/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao`;
+  await page.route(enderecoDaGravacaoDoRascunho, async (rota) => {
+    await liberacaoDaGravacao;
+    await rota.continue();
+  });
+  return liberarGravacaoDoRascunho;
+}
+
+function eGravacaoDoRascunho(respostaDaGravacao: Response): boolean {
+  return (
+    respostaDaGravacao
+      .url()
+      .endsWith(`/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao`) &&
+    respostaDaGravacao.request().method() === 'PUT'
+  );
+}
+
+async function conferirGravacaoDoRascunhoEmAndamento(page: Page): Promise<void> {
+  await expect(page.getByRole('button', { name: 'Salvando…' })).toBeVisible();
+  await expect(
+    page.locator('ptl-inscricao-do-candidato-page > p.sr-only[aria-live="polite"]'),
+  ).toBeEmpty();
+}
+
+async function conferirGravacaoDoRascunhoConcluida(
+  page: Page,
+  respostaDaGravacao: Response,
+): Promise<void> {
+  expect(respostaDaGravacao.status(), 'A gravação do rascunho deve ser aceita.').toBe(200);
+  await expect(page.getByRole('button', { name: 'Salvar rascunho' })).toBeVisible();
+  await expect(
+    page.locator('ptl-inscricao-do-candidato-page > p.sr-only[aria-live="polite"]'),
+  ).toHaveText('Rascunho salvo.');
+}
+
+async function salvarRascunhoDaInscricao(page: Page): Promise<Response> {
+  const liberarGravacaoDoRascunho = await segurarGravacaoDoRascunho(page);
+  const esperaDaRespostaDaGravacao = page.waitForResponse((r) => eGravacaoDoRascunho(r));
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+  await conferirGravacaoDoRascunhoEmAndamento(page);
+  liberarGravacaoDoRascunho();
+  const respostaDaGravacao = await esperaDaRespostaDaGravacao;
+  await conferirGravacaoDoRascunhoConcluida(page, respostaDaGravacao);
+  await page.unroute(`**/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao`);
+  return respostaDaGravacao;
+}
+
+async function conferirIdentificacao(page: Page): Promise<void> {
+  await irParaSecao(page, 'Dados do candidato');
+  await expect(
+    pergunta(page, 'Deseja usar nome social').getByRole('radio', { name: 'Não' }),
+  ).toBeChecked();
+}
+
+async function conferirNacionalidadeEDocumentoDeIdentidade(page: Page): Promise<void> {
+  await expect(
+    pergunta(page, 'Nacionalidade').getByRole('radio', { name: 'Brasileiro nato' }),
+  ).toBeChecked();
+  await expect(lista(page, 'Documento de identificação').locator('option:checked')).toHaveText(
+    'RG',
+  );
+  expect((await campo(page, 'Número do RG').inputValue()) === PERSONA.rg).toBe(true);
+  await expect(lista(page, 'Órgão emissor do RG').locator('option:checked')).toHaveText(
+    ORGAO_EMISSOR,
+  );
+  await expect(lista(page, 'UF de emissão do RG').locator('option:checked')).toHaveText(PERSONA.uf);
+  await expect(campo(page, 'Data de emissão do RG')).toHaveValue('1990-05-10');
+}
+
+async function conferirNascimento(page: Page): Promise<void> {
+  await expect(campo(page, 'Data de nascimento')).toHaveValue(PERSONA.nascimento);
+  await expect(lista(page, 'UF de nascimento').locator('option:checked')).toHaveText(PERSONA.uf);
+  await expect(lista(page, 'Município de nascimento')).toHaveValue(`${PERSONA.cidade} (MS)`);
+  await expect(campo(page, 'Nome da mãe')).toHaveValue(PERSONA.mae);
+  await expect(campo(page, 'Nome do pai')).toHaveValue(PERSONA.pai);
+}
+
+async function conferirContato(page: Page): Promise<void> {
+  for (const [rotulo, opcaoSelecionada] of [
+    ['Estado civil', 'Solteiro(a)'],
+    ['Sexo biológico', 'Feminino'],
+    ['Cor ou raça', 'Branca'],
+    ['Sexo civil', 'Feminino'],
+    ['Identidade de gênero', 'Prefiro não informar'],
+    ['Orientação sexual', 'Prefiro não informar'],
+  ]) {
+    await expect(
+      pergunta(page, rotulo).getByRole('radio', { name: opcaoSelecionada }),
+    ).toBeChecked();
+  }
+}
+
+async function conferirEnderecoEContato(page: Page): Promise<void> {
+  expect((await campo(page, 'E-mail').inputValue()) === PERSONA.email).toBe(true);
+  await expect(campo(page, 'Telefone')).toHaveValue(PERSONA.celular);
+  await expect(lista(page, 'Tipo de localidade').locator('option:checked')).toHaveText(
+    'Zona urbana',
+  );
+  const endereco = page.getByRole('group', { name: /^Endereço residencial/ });
+  expect(
+    (await endereco.getByRole('textbox', { name: 'CEP' }).inputValue()).replace(/\D/g, '') ===
+      PERSONA.cep,
+  ).toBe(true);
+  await expect(endereco.getByRole('textbox', { name: 'Cidade' })).toHaveValue(PERSONA.cidade);
+  await expect(endereco.getByRole('textbox', { name: /^Número/ })).toHaveValue(PERSONA.numero);
+}
+
+async function conferirFatorDeAtenuacao(page: Page): Promise<void> {
+  await irParaSecao(page, 'Fator de Atenuação das Desigualdades de Acesso');
+  await expect(
+    pergunta(page, 'Deseja solicitar o Fator de Atenuação das Desigualdades de Acesso').getByRole(
+      'radio',
+      { name: 'Sim' },
+    ),
+  ).toBeChecked();
+  await expect(
+    lista(page, 'Em qual município da área de influência você cursou o ensino médio').locator(
+      'option:checked',
+    ),
+  ).toHaveText(MUNICIPIO_DO_FATOR);
+}
+
+async function conferirReservaETermos(page: Page): Promise<void> {
+  await irParaSecao(page, 'Reserva de vagas');
+  await expect(
+    pergunta(page, 'Você é pessoa com deficiência').getByRole('radio', { name: 'Não' }),
+  ).toBeChecked();
+  await irParaSecao(page, 'Revisão e aceite');
+  const termos = page.getByRole('article').getByRole('checkbox');
+  expect(await termos.count()).toBeGreaterThan(0);
+  for (const termo of await termos.all()) await expect(termo).toBeChecked();
+}
+
+async function conferirEdicaoDoEnem(page: Page): Promise<void> {
+  await irParaSecao(page, 'ENEM');
+  const edicoes = page.getByRole('group', { name: /^Quais edições do ENEM você vai usar/ });
+  await expect(edicoes.getByRole('checkbox', { name: EDICAO_DO_ENEM, exact: true })).toBeChecked();
+  await expect(edicoes.getByRole('checkbox', { checked: true })).toHaveCount(1);
+}
+
+async function conferirEnsinoMedio(page: Page): Promise<void> {
+  await irParaSecao(page, 'Ensino médio');
+  await expect(
+    pergunta(page, 'Como você concluiu o ensino médio').getByRole('radio', {
+      name: 'Ensino médio regular',
+    }),
+  ).toBeChecked();
+  await expect(lista(page, 'Onde você cursou o ensino médio').locator('option:checked')).toHaveText(
+    'Escola privada',
+  );
+}
+
+async function preencherRascunhoParaRecusa(page: Page): Promise<void> {
+  await page.goto(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`);
+  await keycloakLogin(page, 'evelyn.moraes', SENHA_DAS_PERSONAS, {
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`),
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
+  await preencherDadosDoCandidato(page, PERSONA, false);
+  await preencherEtapasDaInscricao(page, true);
+}
+
+async function conferirCodigoDaRecusa(respostaDaRecusa: APIResponse): Promise<void> {
+  expect([404, 422], 'A exigência ausente deve ser recusada.').toContain(respostaDaRecusa.status());
+  const erroDaRecusaDoEnvio = (await respostaDaRecusa.json()) as {
+    code?: string;
+    errors?: { code: string }[];
+  };
+  const codigoDeExigenciaNaoEncontrada =
+    'uniplus.selecao.documento_da_inscricao.exigencia_nao_encontrada';
+  expect(
+    erroDaRecusaDoEnvio.code === codigoDeExigenciaNaoEncontrada ||
+      !!erroDaRecusaDoEnvio.errors?.some((erro) => erro.code === codigoDeExigenciaNaoEncontrada),
+  ).toBe(true);
+}
+
+async function obterAutorizacaoDoRascunho(primeiraGravacao: Response): Promise<string> {
+  const autorizacao = (await primeiraGravacao.request().allHeaders())['authorization'];
+  if (!autorizacao?.startsWith('Bearer ')) throw new Error('A sessão não enviou autorização.');
+  return autorizacao;
+}
+
+async function conferirRecusaDeExigenciaAusente(
+  request: APIRequestContext,
+  primeiraGravacao: Response,
+): Promise<void> {
+  const autorizacao = await obterAutorizacaoDoRascunho(primeiraGravacao);
+  const respostaDaRecusa = await request
+    .post(
+      `${API_URL}/api/selecao/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao/documentos/envios`,
+      {
+        headers: { Authorization: autorizacao, 'Idempotency-Key': randomUUID() },
+        data: { exigenciaId: randomUUID(), tipoDeMidia: 'application/pdf', tamanhoBytes: 100 },
+      },
+    )
+    .catch(() => {
+      throw new Error('Não foi possível solicitar o envio do documento.');
+    });
+  await conferirCodigoDaRecusa(respostaDaRecusa);
+}
+
+async function conferirDadosDoRascunhoAposRecusa(page: Page): Promise<void> {
+  await conferirIdentificacao(page);
+  await conferirNacionalidadeEDocumentoDeIdentidade(page);
+  await conferirNascimento(page);
+  await conferirContato(page);
+  await conferirEnderecoEContato(page);
+  await conferirFatorDeAtenuacao(page);
+  await conferirReservaETermos(page);
+  await conferirEdicaoDoEnem(page);
+  await conferirEnsinoMedio(page);
+}
+
+async function prepararRascunhoParaConflito(page: Page): Promise<void> {
+  await page.goto(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`);
+  await keycloakLogin(page, 'bruna.peixoto', SENHA_DAS_PERSONAS, {
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`),
+  });
+  await preencherDadosDoCandidato(page, PERSONA, false);
+  await preencherEtapasDaInscricao(page, true);
+}
+
+async function conferirComprovantesAposConflito(page: Page, quantidade: number): Promise<void> {
+  await page.reload();
+  await irParaSecao(page, 'Dados do candidato');
+  await expect(
+    pergunta(page, 'Deseja usar nome social').getByRole('radio', { name: 'Não' }),
+  ).toBeChecked();
+  await expect(campo(page, 'Nome da mãe')).toHaveValue(PERSONA.mae);
+  await irParaSecao(page, 'Documentos');
+  await expect(page.getByText('Comprovante de residência', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('insc-envio-do-documento .uni-uploader__item.is-success')).toHaveCount(
+    quantidade,
+    { timeout: 60_000 },
+  );
+}
+
+async function enviarComprovantesEmConflito(
+  request: APIRequestContext,
+  gravacaoDoRascunho: Response,
+): Promise<number> {
+  const { autorizacao, exigenciaId } =
+    await obterAutorizacaoEExigenciaDoComprovante(gravacaoDoRascunho);
+  const enviosAceitos = await disputarEnviosDoComprovante(request, autorizacao, exigenciaId);
+  for (const envioAceito of enviosAceitos)
+    await confirmarEnvioDoComprovante(request, autorizacao, envioAceito);
+  return enviosAceitos.length;
+}
+
+function exigirProcesso(): void {
+  if (!PROCESSO_COM_DOCUMENTO_ID.trim())
+    throw new Error('Informe E2E_PROCESSO_COM_DOCUMENTO_ID para esta execução.');
+}
+
+test('recusa de documento preserva o rascunho e permite continuar', async ({ page, request }) => {
+  test.setTimeout(180_000);
+  exigirProcesso();
+  await preencherRascunhoParaRecusa(page);
+  const primeiraGravacao = await salvarRascunhoDaInscricao(page);
+  await conferirRecusaDeExigenciaAusente(request, primeiraGravacao);
+  await page.reload();
+  await conferirDadosDoRascunhoAposRecusa(page);
+  await salvarRascunhoDaInscricao(page);
+  await expect(page.getByRole('heading', { name: 'A inscrição foi atualizada' })).toHaveCount(0);
+  await expect(page.getByText(/inscrição (?:foi )?alterada|conflito de versão/i)).toHaveCount(0);
+  await page.getByRole('button', { name: /Próxim[oa] (?:passo|seção)/ }).click();
+  await expect(page.getByRole('heading', { level: 3, name: /^Fator de Atenuação/ })).toBeVisible();
+});
+
+test('conflito no envio permite retomar a inscrição com o comprovante', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(180_000);
+  exigirProcesso();
+  await prepararRascunhoParaConflito(page);
+  const gravacaoDoRascunho = await salvarRascunhoDaInscricao(page);
+  const quantidade = await enviarComprovantesEmConflito(request, gravacaoDoRascunho);
+  await conferirComprovantesAposConflito(page, quantidade);
+  await irParaSecao(page, 'Ensino médio');
+  await page.getByRole('button', { name: /Próxim[oa] (?:passo|seção)/ }).click();
+  await expect(page.getByRole('heading', { level: 3, name: /^Fator de Atenuação/ })).toBeVisible();
+});
