@@ -21,6 +21,7 @@ import { LeituraDaInscricao } from './leitura-da-inscricao';
 /** O que a reavaliação lê dos formulários: as respostas da tela, juntas, e se algum arquivo espera a verificação. */
 export interface FormularioParaReavaliar {
   simulacao(): SimulacaoDoFormulario;
+  termosAceitosPorFormulario(): ReadonlyMap<string, readonly string[]>;
   haArquivoEmVerificacao(): boolean;
 }
 
@@ -116,7 +117,7 @@ export class ReavaliacaoDaInscricao {
     this.mudancasVistas = mudancas;
     this.verificacao.recomecar();
     this.gravacao
-      .relerARevisao()
+      .relerARevisao(this.formulario?.())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.reavaliarDocumentos());
   }

@@ -105,7 +105,10 @@ export class EscolhaDoCurso {
     const carregada = this.leitura.carregada();
     return carregada
       ? escolhaInicialDeOfertas(
-          carregada.inscricao.escolhasDeCurso,
+          {
+            ...carregada.inscricao.escolhasDeCurso,
+            ...this.leitura.resultadoDasEdicoes()?.ofertas,
+          },
           carregada.ofertas,
           carregada.numeroDeOpcoes,
         )

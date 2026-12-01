@@ -35,7 +35,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset class="formulario-candidato__grupo" [attr.aria-describedby]="descritoPor()">
-      <legend class="field__label" [class.is-required]="obrigatorio()">
+      <legend class="field__label" [class.is-required]="obrigatorio()" tabindex="-1">
         {{ grupo().rotulo }}
         @if (obrigatorio()) {
           <span class="sr-only"> (obrigatório)</span>

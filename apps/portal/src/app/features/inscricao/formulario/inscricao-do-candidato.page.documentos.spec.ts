@@ -24,9 +24,11 @@ import {
   inscricao,
   RESPONDIDA,
   botao,
+  campoDe,
   indisponivel,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
+import { LeituraDaInscricao } from './leitura-da-inscricao';
 import {
   CAUSA_DA_EXIGENCIA,
   CAUSA_DO_TAMANHO,
@@ -268,6 +270,7 @@ describe('InscricaoDoCandidatoPage', () => {
   it('o arquivo de documento avança a revisão da inscrição: o próximo salvar leva o ETag novo', async () => {
     cenario.servico.formularios = [COM_MODALIDADES];
     const tela = await cenario.abrir();
+    const campoInicial = campoDe(tela, 'NOME');
     const eTags: string[] = [];
     cenario.servico.salvar = (_: string, request: InscricaoRequest, eTag?: string) => {
       eTags.push(eTag ?? '');
@@ -279,15 +282,18 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.mudancasDoEnvio.update((n) => n + 1);
     await passarOTempo(0);
     cenario.fixture.detectChanges();
+    expect(campoDe(tela, 'NOME')).toBe(campoInicial);
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
 
     expect(eTags).toEqual(['"inscricao-1:3"']);
   });
 
-  it('outra aba gravou enquanto o ETag era relido: o próximo salvar leva o ETag velho e cai no conflito', async () => {
+  it('outra aba gravou enquanto o ETag era relido: atualiza a tela antes do próximo salvar', async () => {
     cenario.servico.formularios = [COM_MODALIDADES];
     const tela = await cenario.abrir();
-    const eTagInicial = cenario.servico.inscricao.eTag;
+    campoDe(tela, 'NOME').value = 'Resposta da tela';
+    campoDe(tela, 'NOME').dispatchEvent(new Event('input'));
+    cenario.fixture.detectChanges();
     const eTags: string[] = [];
     cenario.servico.salvar = (_: string, request: InscricaoRequest, eTag?: string) => {
       eTags.push(eTag ?? '');
@@ -298,13 +304,23 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.inscricao = inscricao({
       eTag: '"inscricao-1:3"',
       ofertaCursoId: 'outra-oferta',
+      respostas: { NOME: 'Resposta da outra janela' },
     });
     cenario.mudancasDoEnvio.update((n) => n + 1);
     await passarOTempo(0);
-    cenario.fixture.detectChanges();
+    await cenario.atenderOFormulario();
+    expect(tela.textContent).toContain('Outra janela alterou');
+    expect(campoDe(tela, 'NOME').value).toBe('Resposta da tela');
+    const leitura = cenario.fixture.debugElement.injector.get(LeituraDaInscricao);
+    expect(leitura.resultadoDasEdicoes()?.divergentes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ codigo: 'NOME', valorGravado: 'Resposta da outra janela' }),
+        expect.objectContaining({ codigo: 'ofertaCursoId', valorGravado: 'outra-oferta' }),
+      ]),
+    );
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
 
-    expect(eTags).toEqual([eTagInicial]);
+    expect(eTags).toEqual(['"inscricao-1:3"']);
   });
 
   it('releitura do ETag que falha depois de um arquivo de documento pede recarregar, sem gravar com o velho', async () => {

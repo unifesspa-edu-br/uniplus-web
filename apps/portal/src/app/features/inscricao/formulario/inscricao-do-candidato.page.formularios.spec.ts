@@ -1,7 +1,10 @@
 import { HttpHeaders } from '@angular/common/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { of } from 'rxjs';
 import { apiFailure } from '@uniplus/shared-core/http';
 import type { AvaliacaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
+
+import { LeituraDaInscricao } from './leitura-da-inscricao';
 
 import {
   DOIS_FORMULARIOS,
@@ -20,6 +23,7 @@ import {
   indisponivel,
   MEDICINA,
   inscricao,
+  problema,
 } from './inscricao-do-candidato.page.testing';
 
 const ESCOLHA_DE_FORMULARIO = 'nav[aria-label="Formulários da inscrição"]';
@@ -135,6 +139,38 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     expect(tela.querySelector('p.sr-only[aria-live="polite"]')?.textContent).toBe(
       'Formulário 2 de 2: Dados acadêmicos.',
     );
+  });
+
+  it('mantém o formulário aberto após reler a inscrição', async () => {
+    const tela = await cenario.abrir();
+    await escolher(tela, 1);
+
+    cenario.fixture.debugElement.injector.get(LeituraDaInscricao).recarregar();
+    await cenario.atenderOFormulario();
+
+    expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
+  });
+
+  it('mantém o formulário aberto no conflito e leva o foco ao campo pelo aviso', async () => {
+    const tela = await cenario.abrir();
+    const nome = campoDe(tela, 'NOME');
+    nome.value = 'Resposta desta janela';
+    nome.dispatchEvent(new Event('input'));
+    cenario.fixture.detectChanges();
+    await escolher(tela, 1);
+    cenario.servico.salvar = () =>
+      of(problema(412, 'uniplus.selecao.inscricao.precondicao_falhou'));
+    cenario.servico.inscricao = inscricao({ respostas: { NOME: 'Resposta da outra janela' } });
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
+    expect(tela.textContent).toContain('Resposta da outra janela');
+    const aviso = [...tela.querySelectorAll('ui-alert')].find((a) =>
+      a.textContent?.includes('Confira as respostas'),
+    );
+    const destino = aviso?.querySelector<HTMLButtonElement>('button');
+    expect(destino).toBeTruthy();
+    await cenario.clicar(destino as HTMLButtonElement);
+    expect(document.activeElement).toBe(campoDe(tela, 'NOME'));
   });
 
   it('ao voltar ao formulário anterior, as respostas dele continuam preenchidas', async () => {

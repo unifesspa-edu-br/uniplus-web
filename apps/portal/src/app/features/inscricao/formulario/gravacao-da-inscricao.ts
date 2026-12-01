@@ -1,3 +1,4 @@
+import { textoDoAnuncioDeConflito } from './texto-do-anuncio-de-conflito';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, type Observable, defer, filter, map, tap } from 'rxjs';
@@ -19,11 +20,14 @@ import {
   mesmoConteudoGravado,
 } from './corpo-da-inscricao';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
+import { edicoesNaoSalvas, type EdicoesNaoSalvas } from './edicoes-nao-salvas';
 import { EscolhaDoCurso, type RecusasMostradas } from './escolha-do-curso';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 import {
   CONFLITOS,
+  TEXTOS_DO_CONFLITO,
+  causaDoConflito,
   type RecusaDaSegundaOpcao,
   juntarTextos,
   separarRecusas,
@@ -46,6 +50,11 @@ type Chamada<T> = (
   request: InscricaoRequest,
   eTag: string,
 ) => Observable<ApiResult<T>>;
+type FormularioParaConflito = Pick<
+  FormularioParaGravar,
+  'simulacao' | 'termosAceitosPorFormulario'
+>;
+type CausaDoConflito = keyof typeof TEXTOS_DO_CONFLITO;
 
 /** A inscrição lida que a escrita grava, e o processo a que ela pertence. */
 interface InscricaoAGravar {
@@ -141,7 +150,7 @@ export class GravacaoDaInscricao {
    * quando a releitura mais recente termina; uma resposta antiga não pode pôr na tela um ETag mais
    * velho, e por isso não emite.
    */
-  relerARevisao(): Observable<void> {
+  relerARevisao(formulario?: FormularioParaConflito): Observable<void> {
     return defer(() => {
       const processoId = this.leitura.processoId();
       if (processoId === null) return EMPTY;
@@ -149,13 +158,16 @@ export class GravacaoDaInscricao {
       const releitura = ++this.ultimaReleituraDaRevisao;
       return this.servico.obter(processoId).pipe(
         filter(() => releitura === this.ultimaReleituraDaRevisao),
-        tap((resultado) => this.adotarARevisaoRelida(resultado)),
+        tap((resultado) => this.adotarARevisaoRelida(resultado, formulario)),
         map(() => undefined),
       );
     });
   }
 
-  private adotarARevisaoRelida(resultado: ApiResult<InscricaoDto>): void {
+  private adotarARevisaoRelida(
+    resultado: ApiResult<InscricaoDto>,
+    formulario?: FormularioParaConflito,
+  ): void {
     this.relendoARevisao.set(false);
     if (!resultado.ok) {
       // Com o ETag velho na tela, o próximo salvar seria recusado e as respostas se perderiam.
@@ -163,11 +175,9 @@ export class GravacaoDaInscricao {
       return;
     }
     const atual = this.leitura.inscricao();
-    // Se outra aba gravou nesse meio-tempo, o ETag novo cobre as respostas dela: a tela fica com o
-    // velho, e o próximo salvar cai no conflito em vez de sobrescrever o que a outra aba gravou.
     if (atual && mesmoConteudoGravado(atual, resultado.data)) {
       this.leitura.adotarETag(resultado.data.eTag);
-    }
+    } else this.recarregarPorConflito(formulario, 'outra');
   }
 
   private concluirOSalvar(inscricao: InscricaoDto, revisao: number): void {
@@ -221,7 +231,7 @@ export class GravacaoDaInscricao {
     chamada(alvo.processoId, request, alvo.inscricao.eTag)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) =>
-        resultado.ok ? concluir(resultado.data) : this.tratarRecusa(resultado),
+        resultado.ok ? concluir(resultado.data) : this.tratarRecusa(resultado, formulario),
       );
   }
 
@@ -258,13 +268,11 @@ export class GravacaoDaInscricao {
   }
 
   /** Libera o formulário ao fim, exceto na falha ambígua, que só o libera quando a releitura termina. */
-  private tratarRecusa(falha: ApiFailure): void {
+  private tratarRecusa(falha: ApiFailure, formulario: FormularioParaGravar): void {
     if (CONFLITOS.has(falha.problem.code)) {
       this.operacao.set(null);
-      this.conflito.set(
-        'Recarregamos a inscrição com a versão mais recente, e o formulário pode ter mudado. Confira as respostas e grave de novo.',
-      );
-      this.leitura.recarregar();
+      const causa = falha.problem.code.endsWith('rascunho_so_antes_do_envio') ? 'envio' : 'outra';
+      this.recarregarPorConflito(formulario, causa);
       return;
     }
     const ambigua = falha.status === 0 || falha.status >= 500;
@@ -272,6 +280,30 @@ export class GravacaoDaInscricao {
     if (!ambigua) this.operacao.set(null);
     this.exibirRecusa(falha, ambigua);
     if (ambigua) this.confirmarGravacao();
+  }
+
+  private recarregarPorConflito(
+    formulario: FormularioParaConflito | undefined,
+    causa: CausaDoConflito,
+  ): void {
+    this.conflito.set(TEXTOS_DO_CONFLITO[causa]);
+    const versao = this.leitura.inscricao()?.formulario.versaoFormularioId;
+    const jaEnviada = this.enviada();
+    this.leitura.recarregar(this.edicoesDaTela(formulario), (inscricao) => {
+      const texto = TEXTOS_DO_CONFLITO[causaDoConflito(inscricao, versao, causa, jaEnviada)];
+      this.conflito.set(texto);
+      this.anuncio.repetir(textoDoAnuncioDeConflito(texto, this.leitura.resultadoDasEdicoes()));
+    });
+  }
+
+  private edicoesDaTela(formulario?: FormularioParaConflito): EdicoesNaoSalvas | undefined {
+    const carregada = this.leitura.baseDaComparacao();
+    if (!formulario || !carregada) return undefined;
+    return edicoesNaoSalvas(carregada, {
+      simulacao: formulario.simulacao(),
+      termosAceitos: formulario.termosAceitosPorFormulario(),
+      ofertas: this.escolha.escolhidas(),
+    });
   }
 
   /**

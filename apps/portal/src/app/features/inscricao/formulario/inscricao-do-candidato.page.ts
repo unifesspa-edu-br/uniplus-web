@@ -12,6 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { RespostaExibidaComponent } from '@uniplus/shared-inscricao/resposta-da-inscricao';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
   AGUARDE_A_VERIFICACAO,
@@ -44,12 +45,15 @@ import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { tituloDoFormulario } from './formularios-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
+import { exibirCamposDoGrupo, exibirValorDoAviso } from './valores-do-aviso-de-edicao';
+import { codigoDoCampoDoAviso, orientacaoDoAviso } from './orientacao-do-aviso-de-edicao';
 import {
   PreenchimentoDosFormularios,
   type PendenciaDoFormulario,
   type RecusaDoResumo,
 } from './preenchimento-dos-formularios';
 import { ReavaliacaoDaInscricao } from './reavaliacao-da-inscricao';
+import type { AvisoDeEdicao } from './tipos-das-edicoes-nao-salvas';
 import { respostasFixasDaConta } from './respostas-da-conta';
 
 /**
@@ -71,6 +75,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
     IndicadorDaLeituraDirective,
     PageHeaderComponent,
     RouterLink,
+    RespostaExibidaComponent,
     SpinnerComponent,
     StepsComponent,
   ],
@@ -208,6 +213,10 @@ export class InscricaoDoCandidatoPage implements OnInit {
       const simulacao = this.preenchimento.simulacao();
       untracked(() => this.reavaliacao.respostasMudaram(simulacao));
     });
+    this.acompanharFocoDoCurso();
+  }
+
+  private acompanharFocoDoCurso(): void {
     effect(() => {
       const pedido = this.escolha.pedidoDeFoco();
       if (pedido !== null) untracked(() => this.irAoCampoRecusado(pedido.primeira));
@@ -265,6 +274,66 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.preenchimento.irAoFormulario(dono.formulario.codigo, (formulario) =>
       formulario.navegacao.irAoCampo(campo),
     );
+  }
+
+  protected readonly orientacaoDoAviso = orientacaoDoAviso;
+
+  protected irAoCampoDoAviso(aviso: AvisoDeEdicao): void {
+    if (aviso.formularioCodigo === null) {
+      this.irAoPassoDoCurso(
+        () => this.cursoDaTela()?.campoRecusado(aviso.codigo === 'ofertaCursoId') ?? null,
+      );
+      return;
+    }
+    this.preenchimento.irAoFormulario(aviso.formularioCodigo, (formulario) => {
+      if (aviso.ocorrenciaRemovida) return formulario.navegacao.irAoInicioDoGrupo(aviso.codigo);
+      return formulario.navegacao.irAoCampo(this.codigoDoDestinoDoAviso(aviso));
+    });
+  }
+
+  private codigoDoDestinoDoAviso(aviso: AvisoDeEdicao): string {
+    return aviso.ocorrenciaId
+      ? [aviso.codigo, aviso.ocorrenciaId, aviso.campoDoGrupo].filter(Boolean).join('.')
+      : codigoDoCampoDoAviso(aviso, this.leitura.formularios());
+  }
+
+  protected valoresDoGrupoNoAviso(aviso: AvisoDeEdicao) {
+    const formulario = this.leitura
+      .formularios()
+      .find((f) => f.formulario.codigo === aviso.formularioCodigo);
+    const grupo = formulario?.formulario.formulario.coleta.grupos.find(
+      (g) => g.codigo === aviso.codigo,
+    );
+    const ocorrencia = aviso.valorGravado as
+      | { respostas?: Record<string, unknown> }
+      | null
+      | undefined;
+    if (!grupo || !ocorrencia?.respostas) return [];
+    return exibirCamposDoGrupo(grupo.subitens, ocorrencia.respostas);
+  }
+
+  protected valorGravadoDoAviso(aviso: AvisoDeEdicao) {
+    const formulario = this.leitura
+      .formularios()
+      .find((f) => f.formulario.codigo === aviso.formularioCodigo);
+    const item = formulario?.formulario.formulario.coleta.itens.find(
+      (i) => i.dadoCodigo === aviso.codigo,
+    );
+    const campoDoGrupo = this.campoDoGrupoDoAviso(aviso);
+    const valor =
+      aviso.formularioCodigo === null
+        ? (this.escolha.ofertas().find((oferta) => oferta.id === aviso.valorGravado)?.nome ??
+          aviso.valorGravado)
+        : aviso.valorGravado;
+    return exibirValorDoAviso(campoDoGrupo ?? item, valor);
+  }
+
+  private campoDoGrupoDoAviso(aviso: AvisoDeEdicao) {
+    return this.leitura
+      .formularios()
+      .find((f) => f.formulario.codigo === aviso.formularioCodigo)
+      ?.formulario.formulario.coleta.grupos.find((g) => g.codigo === aviso.codigo)
+      ?.subitens.find((item) => item.dadoCodigo === aviso.campoDoGrupo);
   }
 
   /** Troca de formulário: o foco vai ao título dele e a região viva anuncia a posição. */

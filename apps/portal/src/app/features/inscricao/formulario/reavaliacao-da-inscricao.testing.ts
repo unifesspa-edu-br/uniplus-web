@@ -72,6 +72,7 @@ export class CenarioDaReavaliacao {
   readonly releitura = new Subject<void>();
   readonly relerARevisao = vi.fn(() => this.releitura);
   readonly formulario = signal<FormularioParaReavaliar | undefined>({
+    termosAceitosPorFormulario: () => new Map(),
     simulacao: this.simulacao,
     haArquivoEmVerificacao: this.emVerificacao,
   });

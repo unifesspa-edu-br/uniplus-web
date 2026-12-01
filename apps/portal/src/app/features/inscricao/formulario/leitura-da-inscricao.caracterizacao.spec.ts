@@ -105,6 +105,29 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
     expect(leitura.estado()).toBe('pronto');
   });
 
+  it('atualiza a base após adotar a inscrição sem reiniciar a partida da tela', async () => {
+    await carregarCom(inscricao());
+    const partida = leitura.carregada()?.formularios[0].inicial;
+    const gravada = inscricao({
+      respostas: { NOME: 'Gravado' },
+      grupos: { FAMILIA: [{ id: 'um', respostas: { RENDA: 2 } }] },
+      aceites: [
+        { formularioCodigo: 'INSCRICAO', codigo: 'VERACIDADE', versaoId: 'v1', hashVersao: 'h1' },
+      ],
+      ofertaCursoId: 'curso-gravado',
+    });
+    leitura.adotar(gravada);
+    expect(leitura.carregada()?.formularios[0].inicial).toBe(partida);
+    expect(leitura.baseDaComparacao()?.formularios[0].gravado.respostas?.['NOME']).toBe('Gravado');
+    expect(leitura.baseDaComparacao()?.formularios[0].termosGravados).toContain('VERACIDADE');
+    expect(leitura.baseDaComparacao()?.inscricao.escolhasDeCurso.ofertaCursoId).toBe(
+      'curso-gravado',
+    );
+    expect(leitura.baseDaComparacao()?.inscricao.formulario.grupos).toEqual(
+      gravada.formulario.grupos,
+    );
+  });
+
   it('as ofertas são as da versão da inscrição, em ordem alfabética, e os aceites vêm por código', async () => {
     const iniciada = inscricao({
       ofertas: [oferta('oferta-2', 'Medicina'), oferta('oferta-1', 'Direito')],
