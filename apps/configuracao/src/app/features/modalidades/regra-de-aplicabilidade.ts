@@ -1,26 +1,26 @@
-import type { FatoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
-import { fatosEscolhiveis, type FatoEscolhivel } from '@uniplus/shared-inscricao/formulario';
+import type { DadoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
+import { dadosEscolhiveis, type DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
 
-import { fatosCitaveisPelaRegra } from '../fatos-candidato/fato-candidato.regras';
+import { dadosCitaveisPelaRegra } from '../dados-candidato/dado-candidato.regras';
 
 /**
  * A regra de aplicabilidade decide quem concorre na modalidade, e a modalidade do candidato é a
- * união dessas regras: a regra que citasse o próprio fato da modalidade nunca resolveria.
+ * união dessas regras: a regra que citasse o próprio dado da modalidade nunca resolveria.
  */
-const FATO_MODALIDADE = 'MODALIDADE';
+const DADO_MODALIDADE = 'MODALIDADE';
 
 /**
- * Os fatos que o editor oferece à regra: os citáveis do catálogo e os que a regra salva já cita —
- * a API recusa só a citação nova de fato desativado, e a regra que já o citava continua valendo.
+ * Os dados que o editor oferece à regra: os citáveis do catálogo e os que a regra salva já cita —
+ * a API recusa só a citação nova de dado desativado, e a regra que já o citava continua valendo.
  */
-export function fatosDaRegraDeAplicabilidade(
-  catalogo: readonly FatoCandidatoComOperadores[],
+export function dadosDaRegraDeAplicabilidade(
+  catalogo: readonly DadoCandidatoComOperadores[],
   jaCitados: ReadonlySet<string>,
-): readonly FatoEscolhivel[] {
+): readonly DadoEscolhivel[] {
   const citaveis = new Set(
-    fatosCitaveisPelaRegra(catalogo, FATO_MODALIDADE).map((fato) => fato.codigo),
+    dadosCitaveisPelaRegra(catalogo, DADO_MODALIDADE).map((dado) => dado.codigo),
   );
-  return fatosEscolhiveis(
-    catalogo.filter((fato) => citaveis.has(fato.codigo) || jaCitados.has(fato.codigo)),
+  return dadosEscolhiveis(
+    catalogo.filter((dado) => citaveis.has(dado.codigo) || jaCitados.has(dado.codigo)),
   );
 }

@@ -227,15 +227,15 @@ export class CadastroInicial extends CadastroDeFormularios {
 
   definirOpcoesDeclaradas(
     processoSeletivoId: string,
-    fatoCodigo: string,
+    dadoCodigo: string,
     request: DefinirOpcoesDeclaradasRequest,
     passo?: 'formula' | 'eliminacao',
   ): Promise<ResultadoGravacaoComInconclusiva> {
     const enviar = this.envioDasOpcoes(processoSeletivoId);
     return this.gravacao.gravarPasso(
-      'opcoesDeclaradas',
-      { fatoCodigo, request },
-      (corpoEnviado, contexto) => enviar(corpoEnviado.fatoCodigo, corpoEnviado.request, contexto),
+      'opcoesDosDados',
+      { dadoCodigo, request },
+      (corpoEnviado, contexto) => enviar(corpoEnviado.dadoCodigo, corpoEnviado.request, contexto),
       passo === 'eliminacao' ? 'Eliminação' : 'Fórmula e precisão',
     );
   }

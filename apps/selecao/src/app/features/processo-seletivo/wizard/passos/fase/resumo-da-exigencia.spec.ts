@@ -13,7 +13,7 @@ import {
   comClausula,
   comCondicaoTrocada,
   semCondicao,
-  type FatoEscolhivel,
+  type DadoEscolhivel,
 } from '../../shared/gatilho-de-exigencia';
 import {
   alcancaOPublico,
@@ -40,7 +40,7 @@ const COMPARACAO = [
   { codigo: 'MENOR_IGUAL', rotulo: 'é menor ou igual a' },
 ];
 
-const COR_RACA: FatoEscolhivel = {
+const COR_RACA: DadoEscolhivel = {
   codigo: 'COR_RACA',
   nome: 'Cor/raça',
   tipoDominio: 'CATEGORICO_ESTATICO',
@@ -48,7 +48,7 @@ const COR_RACA: FatoEscolhivel = {
   coletavel: true,
   operadoresAdmitidos: PERTINENCIA,
 };
-const ESTRANGEIRO: FatoEscolhivel = {
+const ESTRANGEIRO: DadoEscolhivel = {
   codigo: 'ESTRANGEIRO',
   nome: 'Estrangeiro',
   tipoDominio: 'BOOLEANO',
@@ -56,7 +56,7 @@ const ESTRANGEIRO: FatoEscolhivel = {
   coletavel: true,
   operadoresAdmitidos: IGUALDADE,
 };
-const FATOS = new Map([COR_RACA, ESTRANGEIRO].map((fato) => [fato.codigo, fato]));
+const DADOS = new Map([COR_RACA, ESTRANGEIRO].map((dado) => [dado.codigo, dado]));
 
 /** A exigência "de quem satisfaz" com as condições dadas, por cláusula. */
 function condicional(
@@ -72,14 +72,14 @@ function condicional(
 
 describe('resumo da exigência documental', () => {
   it('diz "todo candidato" da exigência geral', () => {
-    const publico = publicoDaExigencia(exigenciaNova('DOC', 'HABILITACAO'), FATOS);
+    const publico = publicoDaExigencia(exigenciaNova('DOC', 'HABILITACAO'), DADOS);
 
     expect(descreverPublico(publico)).toBe('Todo candidato');
   });
 
   it('reavalia a modalidade quando a exigência muda', () => {
     const exigencia = exigenciaNova('DOC', 'HABILITACAO');
-    const publico = publicoDaExigencia(exigencia, FATOS);
+    const publico = publicoDaExigencia(exigencia, DADOS);
     expect(publico.alcancaModalidade('AC')).toBe(true);
 
     Object.assign(exigencia, { aplicabilidade: APLICABILIDADE_CONDICIONAL });
@@ -87,30 +87,30 @@ describe('resumo da exigência documental', () => {
   });
 
   it('nomeia as modalidades da seleção de modalidades pelo código', () => {
-    const publico = publicoDaExigencia(condicional([], ['LB_PPI', 'LI_PPI']), FATOS);
+    const publico = publicoDaExigencia(condicional([], ['LB_PPI', 'LI_PPI']), DADOS);
 
     expect(descreverPublico(publico)).toBe('Modalidades LB_PPI, LI_PPI');
   });
 
   it('lê as condições por E dentro da alternativa e por OU entre elas', () => {
     const exigencia = condicional([
-      { clausula: 1, fato: 'COR_RACA', operador: 'ALGUM_DE', valor: '["Preta","Parda"]' },
-      { clausula: 1, fato: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'false' },
-      { clausula: 2, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
+      { clausula: 1, dado: 'COR_RACA', operador: 'ALGUM_DE', valor: '["Preta","Parda"]' },
+      { clausula: 1, dado: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'false' },
+      { clausula: 2, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
     ]);
 
-    expect(descreverPublico(publicoDaExigencia(exigencia, FATOS))).toBe(
+    expect(descreverPublico(publicoDaExigencia(exigencia, DADOS))).toBe(
       'Quem: Cor/raça é um de Preta, Parda e Estrangeiro é não, ou Cor/raça é Indígena',
     );
   });
 
   it('junta a seleção de modalidades e as condições', () => {
     const exigencia = condicional(
-      [{ clausula: 1, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' }],
+      [{ clausula: 1, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' }],
       ['LB_PPI'],
     );
 
-    expect(descreverPublico(publicoDaExigencia(exigencia, FATOS))).toBe(
+    expect(descreverPublico(publicoDaExigencia(exigencia, DADOS))).toBe(
       'Modalidades LB_PPI, de quem: Cor/raça é Indígena',
     );
   });
@@ -121,23 +121,23 @@ describe('resumo da exigência documental', () => {
    */
   describe('condição de modalidade de outra forma que a seleção de modalidades', () => {
     const igual = condicional([
-      { clausula: 1, fato: 'MODALIDADE', operador: 'IGUAL', valor: '"LB_PPI"' },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'IGUAL', valor: '"LB_PPI"' },
     ]);
     const exceto = condicional([
-      { clausula: 1, fato: 'MODALIDADE', operador: 'NENHUM_DE', valor: '["LB_PPI","LI_PPI"]' },
-      { clausula: 1, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'NENHUM_DE', valor: '["LB_PPI","LI_PPI"]' },
+      { clausula: 1, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
     ]);
 
     it('descreve a condição em vez de dizer que ninguém entrega', () => {
-      expect(descreverPublico(publicoDaExigencia(igual, FATOS))).toBe('Quem: Modalidade LB_PPI');
-      expect(descreverPublico(publicoDaExigencia(exceto, FATOS))).toBe(
+      expect(descreverPublico(publicoDaExigencia(igual, DADOS))).toBe('Quem: Modalidade LB_PPI');
+      expect(descreverPublico(publicoDaExigencia(exceto, DADOS))).toBe(
         'Quem: Modalidades exceto LB_PPI, LI_PPI e Cor/raça é Indígena',
       );
     });
 
     it('filtra por modalidade com a regra da publicação', () => {
-      const deIgual = publicoDaExigencia(igual, FATOS);
-      const deExceto = publicoDaExigencia(exceto, FATOS);
+      const deIgual = publicoDaExigencia(igual, DADOS);
+      const deExceto = publicoDaExigencia(exceto, DADOS);
 
       expect(alcancaOPublico(deIgual, { tipo: 'modalidade', codigo: 'LB_PPI' })).toBe(true);
       expect(alcancaOPublico(deIgual, { tipo: 'modalidade', codigo: 'AC' })).toBe(false);
@@ -147,7 +147,7 @@ describe('resumo da exigência documental', () => {
 
     it('descreve cada operador de modalidade', () => {
       const frase = (operador: string, valor: string) =>
-        descreverCondicaoDeModalidade({ fato: 'MODALIDADE', operador, valor }, new Map());
+        descreverCondicaoDeModalidade({ dado: 'MODALIDADE', operador, valor }, new Map());
 
       expect(frase('IGUAL', '"LB_PPI"')).toBe('Modalidade LB_PPI');
       expect(frase('DIFERENTE', '"LB_PPI"')).toBe('Modalidades exceto LB_PPI');
@@ -161,7 +161,7 @@ describe('resumo da exigência documental', () => {
    * modalidade recortada, e a condição da outra não restringe nada além dela.
    */
   describe('alternativa que só tem a seleção de modalidades', () => {
-    const SEXO: FatoEscolhivel = {
+    const SEXO: DadoEscolhivel = {
       codigo: 'SEXO',
       nome: 'Sexo',
       tipoDominio: 'CATEGORICO_ESTATICO',
@@ -178,8 +178,8 @@ describe('resumo da exigência documental', () => {
 
     it('ao acrescentar alternativa, cobra de toda a modalidade', () => {
       const comOutra = comClausula(recortada, SEXO);
-      const indice = comOutra.condicoes.findIndex((condicao) => condicao.fato === 'SEXO');
-      const publico = publicoDaExigencia(feminino(comOutra, indice), FATOS);
+      const indice = comOutra.condicoes.findIndex((condicao) => condicao.dado === 'SEXO');
+      const publico = publicoDaExigencia(feminino(comOutra, indice), DADOS);
 
       expect(descreverPublico(publico)).toBe('Modalidades LB_PPI');
       expect(alcancaOPublico(publico, { tipo: 'condicao', condicao: 'Cor/raça é Indígena' })).toBe(
@@ -190,18 +190,18 @@ describe('resumo da exigência documental', () => {
     it('ao remover a condição de uma das alternativas, cobra de toda a modalidade', () => {
       const duas = condicional(
         [
-          { clausula: 1, fato: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'false' },
-          { clausula: 2, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
-          { clausula: 2, fato: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI"]' },
+          { clausula: 1, dado: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'false' },
+          { clausula: 2, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
+          { clausula: 2, dado: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI"]' },
         ],
         ['LB_PPI'],
       );
-      expect(descreverPublico(publicoDaExigencia(duas, FATOS))).toBe(
+      expect(descreverPublico(publicoDaExigencia(duas, DADOS))).toBe(
         'Modalidades LB_PPI, de quem: Estrangeiro é não, ou Cor/raça é Indígena',
       );
 
-      const indice = duas.condicoes.findIndex((condicao) => condicao.fato === 'ESTRANGEIRO');
-      expect(descreverPublico(publicoDaExigencia(semCondicao(duas, indice), FATOS))).toBe(
+      const indice = duas.condicoes.findIndex((condicao) => condicao.dado === 'ESTRANGEIRO');
+      expect(descreverPublico(publicoDaExigencia(semCondicao(duas, indice), DADOS))).toBe(
         'Modalidades LB_PPI',
       );
     });
@@ -212,7 +212,7 @@ describe('resumo da exigência documental', () => {
    * Fora disso é condição da própria alternativa, e o domínio a lê assim.
    */
   describe('seleção de modalidades que não está em todas as alternativas', () => {
-    const idade: FatoEscolhivel = {
+    const idade: DadoEscolhivel = {
       codigo: 'IDADE',
       nome: 'Idade',
       tipoDominio: 'NUMERICO',
@@ -220,20 +220,20 @@ describe('resumo da exigência documental', () => {
       coletavel: true,
       operadoresAdmitidos: COMPARACAO,
     };
-    const fatos = new Map([...FATOS, [idade.codigo, idade]]);
+    const dados = new Map([...DADOS, [idade.codigo, idade]]);
     const soNaPrimeira = condicional([
-      { clausula: 1, fato: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI"]' },
-      { clausula: 2, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI"]' },
+      { clausula: 2, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
     ]);
     const comOutraCondicao = condicional([
-      { clausula: 1, fato: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["A"]' },
-      { clausula: 1, fato: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'true' },
-      { clausula: 2, fato: 'IDADE', operador: 'MAIOR_IGUAL', valor: '60' },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["A"]' },
+      { clausula: 1, dado: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'true' },
+      { clausula: 2, dado: 'IDADE', operador: 'MAIOR_IGUAL', valor: '60' },
     ]);
 
     it('descreve o EM dentro da alternativa, não coma seleção de modalidades do gatilho', () => {
-      const primeira = publicoDaExigencia(soNaPrimeira, fatos);
-      const segunda = publicoDaExigencia(comOutraCondicao, fatos);
+      const primeira = publicoDaExigencia(soNaPrimeira, dados);
+      const segunda = publicoDaExigencia(comOutraCondicao, dados);
 
       expect(primeira.modalidades).toBeNull();
       expect(descreverPublico(primeira)).toBe('Quem: Modalidade LB_PPI, ou Cor/raça é Indígena');
@@ -243,8 +243,8 @@ describe('resumo da exigência documental', () => {
     });
 
     it('filtra por condição e por modalidade como o domínio', () => {
-      const primeira = publicoDaExigencia(soNaPrimeira, fatos);
-      const segunda = publicoDaExigencia(comOutraCondicao, fatos);
+      const primeira = publicoDaExigencia(soNaPrimeira, dados);
+      const segunda = publicoDaExigencia(comOutraCondicao, dados);
       const indigena = { tipo: 'condicao', condicao: 'Cor/raça é Indígena' } as const;
 
       // As opções do filtro por condição saem das alternativas: a da cor/raça continua lá.
@@ -258,14 +258,14 @@ describe('resumo da exigência documental', () => {
     it('mantém a seleção de modalidades que o editor grava em todas as alternativas', () => {
       const uniforme = condicional(
         [
-          { clausula: 1, fato: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'false' },
-          { clausula: 2, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
-          { clausula: 2, fato: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI"]' },
+          { clausula: 1, dado: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'false' },
+          { clausula: 2, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' },
+          { clausula: 2, dado: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI"]' },
         ],
         ['LB_PPI'],
       );
 
-      expect(descreverPublico(publicoDaExigencia(uniforme, fatos))).toBe(
+      expect(descreverPublico(publicoDaExigencia(uniforme, dados))).toBe(
         'Modalidades LB_PPI, de quem: Estrangeiro é não, ou Cor/raça é Indígena',
       );
     });
@@ -273,21 +273,21 @@ describe('resumo da exigência documental', () => {
 
   /** A exigência "de quem satisfaz" sem nada declarado não é cobrada de ninguém. */
   it('diz que ninguém entrega a exigência condicional sem condição', () => {
-    expect(descreverPublico(publicoDaExigencia(condicional([]), FATOS))).toBe(
+    expect(descreverPublico(publicoDaExigencia(condicional([]), DADOS))).toBe(
       'Ninguém: nenhuma condição declarada',
     );
   });
 
   describe('filtro por público', () => {
-    const geral = publicoDaExigencia(exigenciaNova('DOC', 'HABILITACAO'), FATOS);
-    const soPpi = publicoDaExigencia(condicional([], ['LB_PPI']), FATOS);
+    const geral = publicoDaExigencia(exigenciaNova('DOC', 'HABILITACAO'), DADOS);
+    const soPpi = publicoDaExigencia(condicional([], ['LB_PPI']), DADOS);
     const indigena = publicoDaExigencia(
-      condicional([{ clausula: 1, fato: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' }]),
-      FATOS,
+      condicional([{ clausula: 1, dado: 'COR_RACA', operador: 'IGUAL', valor: '"Indígena"' }]),
+      DADOS,
     );
-    const deNinguem = publicoDaExigencia(condicional([]), FATOS);
+    const deNinguem = publicoDaExigencia(condicional([]), DADOS);
 
-    it('por modalidade: o geral, a seleção de modalidades que a inclui e a condição sobre outro fato', () => {
+    it('por modalidade: o geral, a seleção de modalidades que a inclui e a condição sobre outro dado', () => {
       const filtro = { tipo: 'modalidade', codigo: 'LB_PPI' } as const;
 
       expect(alcancaOPublico(geral, filtro)).toBe(true);
@@ -302,11 +302,11 @@ describe('resumo da exigência documental', () => {
       expect(alcancaOPublico(soPpi, { tipo: 'todo-candidato' })).toBe(false);
     });
 
-    it('por condição: a que a declara e a que não depende de outro fato', () => {
+    it('por condição: a que a declara e a que não depende de outro dado', () => {
       const filtro = { tipo: 'condicao', condicao: 'Cor/raça é Indígena' } as const;
       const estrangeiro = publicoDaExigencia(
-        condicional([{ clausula: 1, fato: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'true' }]),
-        FATOS,
+        condicional([{ clausula: 1, dado: 'ESTRANGEIRO', operador: 'IGUAL', valor: 'true' }]),
+        DADOS,
       );
 
       expect(alcancaOPublico(indigena, filtro)).toBe(true);
@@ -319,7 +319,7 @@ describe('resumo da exigência documental', () => {
     it('a exigência geral deixa de ser geral ao receber seleção de modalidades', () => {
       const recortada = comExigidoDeTodos(exigenciaNova('DOC', 'HABILITACAO'), false);
 
-      expect(publicoDaExigencia(recortada, FATOS).deTodos).toBe(false);
+      expect(publicoDaExigencia(recortada, DADOS).deTodos).toBe(false);
     });
   });
 

@@ -13,7 +13,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
@@ -59,7 +59,7 @@ function servicosEHttp(): (Provider | EnvironmentProviders)[] {
     GravacaoDoProcesso,
     CatalogosDeClassificacao,
     CatalogoDeFases,
-    CatalogoDeFatos,
+    CatalogoDeDados,
     GravacaoDaClassificacao,
     LeituraDoCadastroDePesos,
     provideHttpClient(withInterceptors([apiResultInterceptor])),

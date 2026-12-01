@@ -5,9 +5,9 @@ import type { RegrasInvalidas } from './definicao-do-formulario';
 import {
   codigosDa,
   estaVazia,
-  FATO_NAO_INFORMADO,
-  type FatoResolvido,
-  type Fatos,
+  DADO_NAO_INFORMADO,
+  type DadoResolvido,
+  type Dados,
   resolvido,
 } from './logica';
 import type {
@@ -112,14 +112,14 @@ function comportaOsDeslocamentos(dia: string): boolean {
   return primeiro !== null && ultimo !== null && dia >= primeiro && dia <= ultimo;
 }
 
-/** Os pressupostos: o valor dado resolve o fato, e o valor em branco é não informado. */
-function comoFatosConhecidos(
+/** Os pressupostos: o valor dado resolve o dado, e o valor em branco é não informado. */
+function comoDadosConhecidos(
   pressupostos: Readonly<Record<string, ValorJson>> | null | undefined,
-): Fatos {
-  return new Map<string, FatoResolvido>(
-    Object.entries(pressupostos ?? {}).map(([fato, valor]) => [
-      fato,
-      estaVazia(valor) ? FATO_NAO_INFORMADO : resolvido(valor),
+): Dados {
+  return new Map<string, DadoResolvido>(
+    Object.entries(pressupostos ?? {}).map(([dado, valor]) => [
+      dado,
+      estaVazia(valor) ? DADO_NAO_INFORMADO : resolvido(valor),
     ]),
   );
 }
@@ -130,8 +130,8 @@ function dentroDaOferta(
   respostas: Iterable<readonly [string, ValorJson]>,
 ): Map<string, ValorJson> {
   return new Map(
-    [...respostas].filter(([fato, resposta]) => {
-      const oferta = definicao.ofertas.get(fato);
+    [...respostas].filter(([dado, resposta]) => {
+      const oferta = definicao.ofertas.get(dado);
       const codigos = codigosDa(resposta);
       return (
         !oferta || estaVazia(resposta) || (codigos !== null && codigos.every((c) => oferta.has(c)))
@@ -154,20 +154,20 @@ export function lerSimulacao(simulacao: SimulacaoDoFormulario): SimulacaoLida | 
   return { grupos, diaDoEnvio };
 }
 
-/** A entrada da avaliação: as respostas dentro da oferta, as seções concluídas e os fatos conhecidos de fora. */
+/** A entrada da avaliação: as respostas dentro da oferta, as seções concluídas e os dados conhecidos de fora. */
 export function entradaDaAvaliacao(
   definicao: DefinicaoFormulario,
   simulacao: SimulacaoDoFormulario,
   { grupos, diaDoEnvio }: SimulacaoLida,
-  fatosFixos: ReadonlySet<string>,
+  dadosFixos: ReadonlySet<string>,
 ): EntradaDaAvaliacao {
   return {
     respostas: dentroDaOferta(definicao, Object.entries(simulacao.respostas ?? {})),
     grupos: ocorrenciasDentroDaOferta(definicao, grupos),
     paginasConcluidas: new Set(simulacao.paginasConcluidas ?? []),
-    fatosConhecidos: comoFatosConhecidos(simulacao.pressupostos),
+    dadosConhecidos: comoDadosConhecidos(simulacao.pressupostos),
     diaDoEnvio,
-    fatosFixos,
+    dadosFixos,
   };
 }
 

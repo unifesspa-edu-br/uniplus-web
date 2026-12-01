@@ -23,7 +23,7 @@ describe('FormularioPassoComponent: campos citados por outras partes do processo
     host.querySelector<HTMLButtonElement>('button[aria-label="Remover o campo PCD"]');
   const pcdNoFormulario = () =>
     conteudoDaInscricao(store.draft().formulario, new Set(['INSCRICAO'])).itens?.some(
-      (item) => item.fatoCodigo === 'PCD',
+      (item) => item.dadoCodigo === 'PCD',
     ) ?? false;
   const motivoDaTrava = () =>
     fixture.debugElement.injector.get(CamposPressupostosDoFormulario).remocoesTravadas().get('PCD');
@@ -32,7 +32,7 @@ describe('FormularioPassoComponent: campos citados por outras partes do processo
     const exigencia = {
       ...exigenciaNova('01960000-0000-7000-0000-0000000000d1', 'INSCRICAO'),
       aplicabilidade: 'CONDICIONAL',
-      condicoes: [{ clausula: 0, fato: 'PCD', operador: 'IGUAL', valor: 'true' }],
+      condicoes: [{ clausula: 0, dado: 'PCD', operador: 'IGUAL', valor: 'true' }],
     } as ExigenciaDeDocumento;
     store.patchSection(
       'documentos',
@@ -41,7 +41,7 @@ describe('FormularioPassoComponent: campos citados por outras partes do processo
   }
 
   function modalidadeQueCitaPcd(): void {
-    const regraDeAplicabilidade = [[{ fato: 'PCD', operador: 'IGUAL', valor: true }]];
+    const regraDeAplicabilidade = [[{ dado: 'PCD', operador: 'IGUAL', valor: true }]];
     store.registrarRegrasDasModalidades({
       distribuicaoVagas: [
         {

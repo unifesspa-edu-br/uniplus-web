@@ -26,7 +26,7 @@ export function operadorNoDocumento(operador: string): Condicao['operador'] {
 function condicaoNoEditor(condicao: Condicao, clausula: number): CondicaoGatilhoConfig {
   return {
     clausula,
-    fato: condicao.codigoDoDado,
+    dado: condicao.codigoDoDado,
     operador: operadorNoEditor(condicao.operador),
     valor: valorDaCondicaoNoEditor(condicao.valor),
   };
@@ -42,8 +42,8 @@ export function condicoesNoEditor(alternativas: Alternativas | undefined): Condi
 function condicaoNoDocumento(atual: CondicaoGatilhoConfig, original?: Condicao): Condicao {
   const operador = operadorNoDocumento(atual.operador);
   return comAlteracoes(
-    original ?? { codigoDoDado: atual.fato, operador, valor: '' },
-    (condicao) => comCampo(condicao, 'codigoDoDado', atual.fato),
+    original ?? { codigoDoDado: atual.dado, operador, valor: '' },
+    (condicao) => comCampo(condicao, 'codigoDoDado', atual.dado),
     (condicao) => comCodigo(condicao, 'operador', operador, ['operadorRotulo']),
     (condicao) => comCampo(condicao, 'valor', valorDaCondicaoNoDocumento(atual.valor)),
   );

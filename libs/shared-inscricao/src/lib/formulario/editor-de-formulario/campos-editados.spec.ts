@@ -106,6 +106,6 @@ describe('campos confirmados no editor', () => {
       'obrigatoriedade',
       'tipo',
     ]);
-    expect(edicoes[0].conteudo.grupos?.[0].subitens[0].fatoCodigo).toBe('PARENTESCO');
+    expect(edicoes[0].conteudo.grupos?.[0].subitens[0].dadoCodigo).toBe('PARENTESCO');
   });
 });

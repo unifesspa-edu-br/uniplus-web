@@ -7,7 +7,7 @@ function objeto(valor: unknown): valor is Readonly<Record<string, unknown>> {
 
 function chave(valor: unknown, indice: number): string {
   if (!objeto(valor)) return String(indice);
-  const codigo = valor['codigo'] ?? valor['fatoCodigo'];
+  const codigo = valor['codigo'] ?? valor['dadoCodigo'];
   return typeof codigo === 'string' ? codigo : String(indice);
 }
 
@@ -48,10 +48,10 @@ const BLOCOS_ACHATADOS_NO_DOCUMENTO: ReadonlySet<string> = new Set([
 const PARTES_DA_OBRIGATORIEDADE: ReadonlySet<string> = new Set(['tipo', 'predicado']);
 
 const NOMES_NO_DOCUMENTO: Readonly<Record<string, string>> = {
-  fatoCodigo: 'codigoDoDado',
-  fatos: 'codigosDosDados',
+  dadoCodigo: 'codigoDoDado',
+  dados: 'codigosDosDados',
   ancora: 'referenciaDaData',
-  fato: 'codigoDoDado',
+  dado: 'codigoDoDado',
   termoId: 'termoCodigo',
   versaoId: 'versaoNumero',
 };

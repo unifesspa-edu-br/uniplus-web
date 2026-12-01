@@ -14,11 +14,11 @@ export interface ReferenciaTemporalConfig {
 }
 
 /**
- * Como um fato derivado é calculado a partir dos coletados. A tela semeia as regras de modalidade
+ * Como um dado derivado é calculado a partir dos coletados. A tela semeia as regras de modalidade
  * a partir do recorte declarado; o resto é carregado como veio.
  */
-export interface DerivacaoDeFato {
-  readonly codigoFato: string;
+export interface DerivacaoDeDado {
+  readonly codigoDado: string;
   readonly regras: unknown;
 }
 
@@ -55,5 +55,5 @@ export interface FormularioDoProcessoNoRascunho {
 export interface FormularioDeInscricao {
   readonly formularios: readonly FormularioDoProcessoNoRascunho[];
   readonly referenciaTemporal: ReferenciaTemporalConfig;
-  readonly derivacao: readonly DerivacaoDeFato[];
+  readonly derivacao: readonly DerivacaoDeDado[];
 }

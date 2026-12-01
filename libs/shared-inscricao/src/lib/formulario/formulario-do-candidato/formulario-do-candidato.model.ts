@@ -26,7 +26,7 @@ export interface ValorSelecionavel {
 }
 
 export interface CampoApresentado {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly ordem: number;
   readonly apresentacao: ApresentacaoDoCampo<ValorDeEnumDaResposta>;
   readonly formato?: ValorDeEnumDaResposta<CodigoDoFormato> | null;
@@ -78,11 +78,11 @@ export interface TermoApresentado {
 }
 
 /**
- * Um fato que o formulário cita sem perguntar: respondido em outro formulário — com a apresentação de
- * lá —, ou calculado pelo sistema a partir de outros fatos, que `calculadoDe` lista.
+ * Um dado que o formulário cita sem perguntar: respondido em outro formulário — com a apresentação de
+ * lá —, ou calculado pelo sistema a partir de outros dados, que `calculadoDe` lista.
  */
 export interface PressupostoDoFormulario {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly rotulo?: string | null;
   readonly tipoDeCampo?: ValorDeEnumDaResposta | null;
   readonly formato?: ValorDeEnumDaResposta<CodigoDoFormato> | null;
@@ -90,15 +90,15 @@ export interface PressupostoDoFormulario {
   readonly calculadoDe?: readonly string[] | null;
 }
 
-/** O que o formulário pergunta: os fatos soltos e os grupos de ocorrências. */
+/** O que o formulário pergunta: os dados soltos e os grupos de ocorrências. */
 export interface ColetaDoFormulario {
   readonly itens: readonly CampoApresentado[];
   readonly grupos: readonly GrupoApresentado[];
 }
 
 export interface PressupostosDoFormulario {
-  /** Os fatos citados que o formulário não pergunta; a simulação os informa à parte. */
-  readonly fatos: readonly PressupostoDoFormulario[];
+  /** Os dados citados que o formulário não pergunta; a simulação os informa à parte. */
+  readonly dados: readonly PressupostoDoFormulario[];
 }
 
 export interface FormularioDoCandidato {
@@ -119,20 +119,20 @@ export interface FormularioNoProcesso {
   /** A fase do cronograma que o formulário responde; nula fora de um processo, como no simulador. */
   readonly faseId?: string | null;
   /**
-   * As respostas de que a avaliação da API depende, só pelos códigos (ADR-0143): os fatos — o subitem
-   * de grupo como `GRUPO.FATO` — e os grupos cujas ocorrências contam.
+   * As respostas de que a avaliação da API depende, só pelos códigos (ADR-0143): os dados — o subitem
+   * de grupo como `GRUPO.DADO` — e os grupos cujas ocorrências contam.
    */
   readonly dependenciasDaAvaliacao?: DependenciasDaAvaliacao | null;
   /**
    * As respostas do Fator de Atenuação, só pelos códigos, com a mesma forma das dependências da
-   * avaliação: o fato do pedido e os campos que o completam. Nulo no formulário que não o tem; vazio
+   * avaliação: o dado do pedido e os campos que o completam. Nulo no formulário que não o tem; vazio
    * quando o processo não tem Fator.
    */
   readonly dependenciasDoFator?: DependenciasDaAvaliacao | null;
 }
 
 export interface DependenciasDaAvaliacao {
-  readonly fatos: readonly string[];
+  readonly dados: readonly string[];
   readonly grupos: readonly string[];
 }
 
@@ -159,8 +159,8 @@ export interface PassoPrefixado {
 }
 
 /**
- * Uma recusa do servidor ligada a uma parte do formulário. O campo é o código do fato, do grupo ou o
- * código do termo nas regras; dentro de um grupo, `grupo.ocorrência` ou `grupo.ocorrência.fato`.
+ * Uma recusa do servidor ligada a uma parte do formulário. O campo é o código do dado, do grupo ou o
+ * código do termo nas regras; dentro de um grupo, `grupo.ocorrência` ou `grupo.ocorrência.dado`.
  */
 export type DestinoDaRecusa =
   | {
@@ -180,7 +180,7 @@ export interface ErroDoServidor {
   readonly destino: DestinoDaRecusa;
 }
 
-/** O campo pertence à parte de código dado: é ela, ou está dentro dela, como `grupo.ocorrência.fato`. */
+/** O campo pertence à parte de código dado: é ela, ou está dentro dela, como `grupo.ocorrência.dado`. */
 export function campoEm(campo: string, codigo: string): boolean {
   return campo === codigo || campo.startsWith(`${codigo}.`) || campoIndexado(campo, codigo);
 }
@@ -198,7 +198,7 @@ export function erroEm(erro: ErroDoServidor, codigo: string): boolean {
 export interface FormularioComRotulos {
   readonly coleta: {
     readonly itens: readonly {
-      readonly fatoCodigo: string;
+      readonly dadoCodigo: string;
       readonly apresentacao: { readonly rotulo: string };
     }[];
     readonly grupos: readonly { readonly codigo: string; readonly rotulo: string }[];
@@ -216,7 +216,7 @@ export interface FormularioComRotulos {
 export function localizarCampo(formulario: FormularioComRotulos, campo: string): string | null {
   const { itens, grupos } = formulario.coleta;
   return (
-    itens.find((item) => campo === item.fatoCodigo || campoIndexado(campo, item.fatoCodigo))
+    itens.find((item) => campo === item.dadoCodigo || campoIndexado(campo, item.dadoCodigo))
       ?.apresentacao.rotulo ??
     grupos.find((grupo) => campoEm(campo, grupo.codigo))?.rotulo ??
     formulario.termos.find((termo) => termo.codigoNasRegras === campo)?.conteudo.nome ??

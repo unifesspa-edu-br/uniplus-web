@@ -54,7 +54,7 @@ function impedimentoDoItem(
 
 function apresentacaoDoItem(item: ItemDoFormulario) {
   return {
-    codigoDoDado: item.fatoCodigo,
+    codigoDoDado: item.dadoCodigo,
     ordem: item.ordem,
     paginaCodigo: item.paginaCodigo,
     rotulo: item.apresentacao.rotulo,
@@ -64,7 +64,7 @@ function apresentacaoDoItem(item: ItemDoFormulario) {
 }
 
 function camposDoItem(item: ItemDoFormulario, contexto: Contexto, caminho: Caminho): Item {
-  contexto.tipoDoCampo(item.fatoCodigo, [...caminho, 'fatoCodigo']);
+  contexto.tipoDoCampo(item.dadoCodigo, [...caminho, 'dadoCodigo']);
   return {
     ...apresentacaoDoItem(item),
     exibicao: predicadoDoDocumento(item.regras.exibicao, contexto, [...caminho, 'exibicao']),

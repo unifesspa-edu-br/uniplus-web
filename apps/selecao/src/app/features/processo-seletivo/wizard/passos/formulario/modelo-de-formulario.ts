@@ -2,11 +2,11 @@ import type { ModeloFormularioView } from '@uniplus/shared-data/configuracao';
 import type { AplicacaoDeModeloDto } from '@uniplus/shared-data/selecao';
 
 import type {
-  DerivacaoDeFato,
+  DerivacaoDeDado,
   FormularioDeInscricao,
   FormularioDoProcessoNoRascunho,
 } from '../../processo-seletivo.models';
-import { fatosColetadosPor, type ProcessoComFormularios } from './formulario-do-processo';
+import { dadosColetadosPor, type ProcessoComFormularios } from './formulario-do-processo';
 import { comFormulario, formularioDoServidorNoCodigo } from './formularios-do-rascunho';
 import type { FaseQueRespondeFormulario } from './obrigatoriedade-na-fase';
 
@@ -65,14 +65,14 @@ export function modelosQueServem(
 
 /** O processo relido como a projeção da aplicação o precisa: os formulários, as fases e as derivações. */
 export interface ProcessoAposAplicacao extends ProcessoComFormularios {
-  readonly regrasDerivacao: readonly DerivacaoDeFato[];
+  readonly regrasDerivacao: readonly DerivacaoDeDado[];
 }
 
 /**
  * O rascunho depois da aplicação, com o que o servidor mudou e só isso:
  * - o formulário aplicado, como o servidor o tem — sem fase gravada, com a da aba,
  *   que é a que o cabeçalho declara em seguida;
- * - os outros formulários de onde a cópia trouxe fatos para a inscrição, como o servidor os deixou;
+ * - os outros formulários de onde a cópia trouxe dados para a inscrição, como o servidor os deixou;
  * - as regras de derivação, como o servidor as tem depois da cópia: o rascunho as espelha, porque
  *   nenhum passo do assistente as edita.
  *
@@ -87,7 +87,7 @@ export function comAplicacaoDoServidor(
   const aplicado = formularioDoServidorNoCodigo(servidor, relato.formularioCodigo);
   if (aplicado === null) return rascunho;
   const comAplicado = comFormulario(rascunho, comFaseDaAba(aplicado, faseDaAba));
-  const comOutros = comFormulariosQueCederamFatos(comAplicado, rascunho, servidor, relato);
+  const comOutros = comFormulariosQueCederamDados(comAplicado, rascunho, servidor, relato);
   return { ...comOutros, derivacao: servidor.regrasDerivacao };
 }
 
@@ -99,33 +99,33 @@ function comFaseDaAba(
   return { ...formulario, faseCodigo: faseCodigo === '' ? faseDaAba : faseCodigo };
 }
 
-function formulariosQueCederamFatos(
+function formulariosQueCederamDados(
   rascunho: FormularioDeInscricao,
   relato: AplicacaoDeModeloDto,
 ): readonly FormularioDoProcessoNoRascunho[] {
-  const trazidos = new Set(relato.fatosTrazidosParaAInscricao);
+  const trazidos = new Set(relato.dadosTrazidosParaAInscricao);
   return rascunho.formularios.filter(
     (outro) =>
       outro.codigo !== relato.formularioCodigo &&
-      fatosColetadosPor(outro.conteudo).some((fato) => trazidos.has(fato)),
+      dadosColetadosPor(outro.conteudo).some((dado) => trazidos.has(dado)),
   );
 }
 
-function comFormulariosQueCederamFatos(
+function comFormulariosQueCederamDados(
   formulario: FormularioDeInscricao,
   rascunho: FormularioDeInscricao,
   servidor: ProcessoAposAplicacao,
   relato: AplicacaoDeModeloDto,
 ): FormularioDeInscricao {
-  return formulariosQueCederamFatos(rascunho, relato).reduce((resultado, outro) => {
+  return formulariosQueCederamDados(rascunho, relato).reduce((resultado, outro) => {
     const doServidor = formularioDoServidorNoCodigo(servidor, outro.codigo);
     return doServidor === null ? resultado : comFormulario(resultado, doServidor);
   }, formulario);
 }
 
 const MOTIVOS_DO_DESCARTE: Readonly<Record<string, string>> = {
-  FATO_DESATIVADO: 'desativado no catálogo',
-  FATO_NAO_COLETAVEL: 'não pode mais ser coletado',
+  DADO_DESATIVADO: 'desativado no catálogo',
+  DADO_NAO_COLETAVEL: 'não pode mais ser coletado',
   VERSAO_DE_TERMO_REMOVIDA: 'versão do termo removida',
 };
 
@@ -138,14 +138,14 @@ export function resumoDaAplicacao(
   relato: AplicacaoDeModeloDto,
   modelo: string,
   acrescentados: readonly string[],
-  nomeDoFato: (codigo: string) => string,
+  nomeDoDado: (codigo: string) => string,
 ): readonly string[] {
-  const nomes = (codigos: readonly string[]): string => codigos.map(nomeDoFato).join(', ');
+  const nomes = (codigos: readonly string[]): string => codigos.map(nomeDoDado).join(', ');
   return [
     `O formulário passou a ser a cópia do modelo ${modelo}.`,
     ...fraseDos(acrescentados, nomes, fraseDosAcrescentados),
-    ...frasesDosFatosDaInscricao(relato, nomes),
-    ...frasesDoCatalogo(relato, nomes, nomeDoFato),
+    ...frasesDosDadosDaInscricao(relato, nomes),
+    ...frasesDoCatalogo(relato, nomes, nomeDoDado),
   ];
 }
 
@@ -158,35 +158,35 @@ const fraseDosMantidos = (lista: string): string =>
 const fraseDasDerivacoesCopiadas = (lista: string): string =>
   `Regras de derivação copiadas do catálogo para o processo: ${lista}.`;
 
-type NomesDosFatos = (codigos: readonly string[]) => string;
+type NomesDosDados = (codigos: readonly string[]) => string;
 
 /** A frase da lista de códigos; sem códigos, não há o que dizer. */
 function fraseDos(
   codigos: readonly string[],
-  nomes: NomesDosFatos,
+  nomes: NomesDosDados,
   compor: (lista: string) => string,
 ): readonly string[] {
   return codigos.length === 0 ? [] : [compor(nomes(codigos))];
 }
 
-function frasesDosFatosDaInscricao(
+function frasesDosDadosDaInscricao(
   relato: AplicacaoDeModeloDto,
-  nomes: NomesDosFatos,
+  nomes: NomesDosDados,
 ): readonly string[] {
   return [
-    ...fraseDos(relato.fatosTrazidosParaAInscricao, nomes, fraseDosTrazidos),
-    ...fraseDos(relato.fatosMantidosNaInscricao, nomes, fraseDosMantidos),
+    ...fraseDos(relato.dadosTrazidosParaAInscricao, nomes, fraseDosTrazidos),
+    ...fraseDos(relato.dadosMantidosNaInscricao, nomes, fraseDosMantidos),
   ];
 }
 
 function fraseDosDescartados(
   descartados: AplicacaoDeModeloDto['descartados'],
-  nomeDoFato: (codigo: string) => string,
+  nomeDoDado: (codigo: string) => string,
 ): readonly string[] {
   if (descartados.length === 0) return [];
   const partes = descartados.map(
     (parte) =>
-      `${parte.parte === 'TERMO' ? parte.codigo : nomeDoFato(parte.codigo)} (${MOTIVOS_DO_DESCARTE[parte.motivo] ?? parte.motivo})`,
+      `${parte.parte === 'TERMO' ? parte.codigo : nomeDoDado(parte.codigo)} (${MOTIVOS_DO_DESCARTE[parte.motivo] ?? parte.motivo})`,
   );
   return [
     `Fora da cópia porque o catálogo mudou depois do modelo: ${partes.join(', ')}. A correção é editar o modelo.`,
@@ -195,11 +195,11 @@ function fraseDosDescartados(
 
 function frasesDoCatalogo(
   relato: AplicacaoDeModeloDto,
-  nomes: NomesDosFatos,
-  nomeDoFato: (codigo: string) => string,
+  nomes: NomesDosDados,
+  nomeDoDado: (codigo: string) => string,
 ): readonly string[] {
   return [
-    ...fraseDosDescartados(relato.descartados, nomeDoFato),
+    ...fraseDosDescartados(relato.descartados, nomeDoDado),
     ...fraseDos(relato.derivacoesCopiadas, nomes, fraseDasDerivacoesCopiadas),
   ];
 }

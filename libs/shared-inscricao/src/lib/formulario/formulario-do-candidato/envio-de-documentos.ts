@@ -32,7 +32,9 @@ export type SituacaoDoArquivo =
   | 'EM_VERIFICACAO'
   | 'VERIFICADO'
   | 'RECUSADO'
-  | 'REENVIO_NECESSARIO';
+  | 'REENVIO_NECESSARIO'
+  | 'SUBSTITUIDO'
+  | 'RETIRADO';
 
 /** Se a verificação do arquivo ainda não terminou. */
 export function emVerificacao(situacao: SituacaoDoArquivo): boolean {

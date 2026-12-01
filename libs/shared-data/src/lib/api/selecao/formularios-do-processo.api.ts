@@ -7,14 +7,14 @@ import type {
   AplicacaoDeModeloInput,
   DefinirFormularioRequest,
   DefinirItensDoFormularioRequest,
-  DefinirReferenciaTemporalFatosRequest,
+  DefinirReferenciaTemporalDadosRequest,
   DefinirTermosDoFormularioRequest,
   FormularioApresentadoDoProcessoDto,
 } from './processos-seletivos.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
 
-/** Cliente dos formulários do processo seletivo e da referência temporal dos fatos que eles coletam. */
+/** Cliente dos formulários do processo seletivo e da referência temporal dos dados que eles coletam. */
 const MIME_DA_APLICACAO_DE_MODELO = {
   resource: 'aplicacao-de-modelo-formulario',
   version: 1,
@@ -26,7 +26,7 @@ export class FormulariosDoProcessoApi {
   private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
 
   /**
-   * PUT `/api/selecao/processos-seletivos/{id}/referencia-temporal-fatos` — declara o instante
+   * PUT `/api/selecao/processos-seletivos/{id}/referencia-temporal-dados` — declara o instante
    * contra o qual a idade do candidato é apurada.
    *
    * Uma política por certame, e ela ancora TODOS os gatilhos por idade dele. Exigida quando
@@ -35,13 +35,13 @@ export class FormulariosDoProcessoApi {
    *
    * Responde 204 sem corpo.
    */
-  definirReferenciaTemporalFatos(
+  definirReferenciaTemporalDados(
     processoSeletivoId: string,
-    request: DefinirReferenciaTemporalFatosRequest,
+    request: DefinirReferenciaTemporalDadosRequest,
     context: HttpContext,
   ): Observable<ApiResult<void>> {
     return this.http.put<ApiResult<void>>(
-      this.rotas.doProcesso(processoSeletivoId, 'referencia-temporal-fatos'),
+      this.rotas.doProcesso(processoSeletivoId, 'referencia-temporal-dados'),
       request,
       { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
     );
@@ -114,7 +114,7 @@ export class FormulariosDoProcessoApi {
 
   /**
    * DELETE `…/formularios/{finalidade}` — só em rascunho; a inscrição é recusada se outra
-   * finalidade cita fato dela. Responde 204 sem corpo.
+   * finalidade cita dado dela. Responde 204 sem corpo.
    */
   removerFormulario(
     processoSeletivoId: string,

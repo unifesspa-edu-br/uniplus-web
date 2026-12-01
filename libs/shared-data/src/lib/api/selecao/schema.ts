@@ -460,7 +460,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{id}/inscricoes/{inscricaoId}/campos/{fatoCodigo}/revelacao": {
+    readonly "/api/selecao/processos-seletivos/{id}/inscricoes/{inscricaoId}/campos/{dadoCodigo}/revelacao": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -816,7 +816,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{id}/fatos/{fatoCodigo}/opcoes": {
+    readonly "/api/selecao/processos-seletivos/{id}/dados/{dadoCodigo}/opcoes": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -824,7 +824,11 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
-        readonly put: operations["DefinirOpcoesDeclaradasDoDado"];
+        /**
+         * Substitui as opções e as quantidades de escolhas de um dado do processo
+         * @description Substitui a configuração inteira do dado: as opções que o corpo não traz deixam de existir, e a quantidade omitida fica sem configuração. As recusas são devolvidas juntas.
+         */
+        readonly put: operations["DefinirOpcoesDoDado"];
         readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
@@ -1201,7 +1205,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{id}/referencia-temporal-fatos": {
+    readonly "/api/selecao/processos-seletivos/{id}/referencia-temporal-dados": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -1391,7 +1395,7 @@ export interface paths {
         readonly get: operations["ObterRascunhoDeProcessoSeletivo"];
         /**
          * Substitui o documento inteiro do rascunho
-         * @description Substitui o documento inteiro do rascunho. O corpo é o documento completo: todo bloco que o corpo não traz é apagado, e nada é mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; só o bloco omitido é apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as referências entre as partes (decisões, fatos, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribuição de vagas é identificada por ofertaCursoCodigo e não tem chave. O id da raiz e os campos somente de leitura enviados são ignorados: vale o rascunho da rota. Exige o If-Match da revisão lida. Se outra alteração do mesmo rascunho estiver em andamento e a espera passar do limite, a resposta é 503, nada é gravado e o envio pode ser repetido.
+         * @description Substitui o documento inteiro do rascunho. O corpo é o documento completo: todo bloco que o corpo não traz é apagado, e nada é mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; só o bloco omitido é apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as referências entre as partes (decisões, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribuição de vagas é identificada por ofertaCursoCodigo e não tem chave. O id da raiz e os campos somente de leitura enviados são ignorados: vale o rascunho da rota. Exige o If-Match da revisão lida. Se outra alteração do mesmo rascunho estiver em andamento e a espera passar do limite, a resposta é 503, nada é gravado e o envio pode ser repetido.
          */
         readonly put: operations["SubstituirRascunhoDeProcessoSeletivo"];
         readonly post?: never;
@@ -1880,7 +1884,7 @@ export interface components {
         readonly AgregadoPortavel: {
             readonly codigo: string;
             readonly grupoCodigo: string;
-            readonly fatoDeMembro: string;
+            readonly dadoDeMembro: string;
             readonly operacao: components["schemas"]["OperacaoAgregadoCodigo"];
         };
         readonly AjusteDoQuadroFixadoDto: {
@@ -1949,8 +1953,8 @@ export interface components {
         };
         readonly AplicacaoDeModeloDto: {
             readonly formularioCodigo: string;
-            readonly fatosTrazidosParaAInscricao: readonly string[];
-            readonly fatosMantidosNaInscricao: readonly string[];
+            readonly dadosTrazidosParaAInscricao: readonly string[];
+            readonly dadosMantidosNaInscricao: readonly string[];
             readonly descartados: readonly components["schemas"]["ParteDescartadaDto"][];
             readonly derivacoesCopiadas: readonly string[];
             readonly derivacoesMantidas: readonly string[];
@@ -2259,13 +2263,17 @@ export interface components {
             readonly participacaoDaReserva?: null | components["schemas"]["ParticipacaoDaReservaCodigo"];
         };
         readonly CampoApresentado: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             /** Format: int32 */
             readonly ordem: number;
             readonly paginaCodigo: null | string;
             readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
             readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
+            /** Format: int32 */
+            readonly quantidadeMinimaDeEscolhas?: null | number;
+            /** Format: int32 */
+            readonly quantidadeMaximaDeEscolhas?: null | number;
         };
         readonly CampoDivulgacaoDto: {
             readonly codigo: string;
@@ -2274,7 +2282,7 @@ export interface components {
             readonly exigeJustificativa: boolean;
         };
         readonly CampoReveladoDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly valor: string;
         };
         readonly CancelamentoDaInscricaoRequest: {
@@ -2400,7 +2408,7 @@ export interface components {
             readonly grupos: readonly components["schemas"]["GrupoApresentado"][];
         };
         readonly ColetaDoFormularioDto: {
-            readonly itens: readonly components["schemas"]["FatoColetadoDto"][];
+            readonly itens: readonly components["schemas"]["DadoColetadoDto"][];
             readonly grupos: readonly components["schemas"]["GrupoColetadoDto"][];
         };
         readonly ComposicaoVagasModalidade: {
@@ -2441,7 +2449,7 @@ export interface components {
             readonly enquadramento?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly CondicaoDerivacaoDto: {
-            readonly fato: string;
+            readonly dado: string;
             readonly operador: components["schemas"]["Operador"];
             readonly valor: components["schemas"]["JsonElement"];
         };
@@ -2450,7 +2458,7 @@ export interface components {
             readonly id: string;
             /** Format: int32 */
             readonly clausula: number;
-            readonly fato: string;
+            readonly dado: string;
             readonly operador: components["schemas"]["Operador"];
             readonly valor: string;
         };
@@ -2461,7 +2469,7 @@ export interface components {
              */
             readonly clausula: number;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly fato: string;
+            readonly dado: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly operador: components["schemas"]["OperadorCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -2476,12 +2484,12 @@ export interface components {
             readonly condicaoNome: string;
         };
         readonly CondicaoPrecondicaoDto: {
-            readonly fato: string;
+            readonly dado: string;
             readonly operador: components["schemas"]["Operador"];
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly CondicaoPrecondicaoInput: {
-            readonly fato: string;
+            readonly dado: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly operador: components["schemas"]["OperadorCodigo"];
             readonly valor: components["schemas"]["JsonElement"];
@@ -2520,12 +2528,12 @@ export interface components {
             readonly escalaNotaFinal: null | number;
         };
         readonly ConfiguracaoDerivacaoDto: {
-            readonly codigoFato: string;
+            readonly codigoDado: string;
             readonly regras: readonly components["schemas"]["RegraDerivacaoDto"][];
         };
         readonly ConfiguracaoDerivacaoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly codigoFato: string;
+            readonly codigoDado: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regras: readonly components["schemas"]["RegraDerivacaoInput"][];
         };
@@ -2584,7 +2592,7 @@ export interface components {
             readonly fator: number;
             /** Format: double */
             readonly teto: null | number;
-            readonly fatoElegibilidadeCodigo: null | string;
+            readonly dadoElegibilidadeCodigo: null | string;
             readonly baseLegal: components["schemas"]["BaseLegalCongeladaDto"];
         };
         readonly ConfiguracaoTaxaInscricaoDto: {
@@ -2745,6 +2753,37 @@ export interface components {
             readonly fim: null | string;
             readonly unidadeResponsavel: null | components["schemas"]["UnidadeResponsavelDto"];
         };
+        readonly DadoColetadoDto: {
+            readonly dadoCodigo: string;
+            /** Format: int32 */
+            readonly ordem: number;
+            readonly paginaCodigo: null | string;
+            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
+            readonly regras: components["schemas"]["RegrasDoCampoDto"];
+            readonly formato: null | string;
+            readonly opcoes: null | readonly components["schemas"]["OpcaoDoProcessoDto"][];
+        };
+        readonly DadoColetadoInput: {
+            readonly dadoCodigo: string;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly ordem: number;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["RegrasDoCampoInput"];
+            readonly paginaCodigo?: null | string;
+        };
+        readonly DadoPressuposto: {
+            readonly dadoCodigo: string;
+            readonly rotulo: null | string;
+            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampo"];
+            readonly formato: null | components["schemas"]["FormatoTexto"];
+            readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
+            readonly calculadoDe: null | readonly string[];
+        };
         readonly DadosDoAtoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly orgao: string;
@@ -2849,7 +2888,7 @@ export interface components {
             readonly fator?: null | number;
             /** Format: double */
             readonly teto?: null | number;
-            readonly fatoElegibilidadeCodigo?: null | string;
+            readonly dadoElegibilidadeCodigo?: null | string;
             readonly baseLegal?: null | components["schemas"]["BaseLegalDoFadaInput"];
         };
         readonly DefinirFormularioRequest: {
@@ -2878,7 +2917,7 @@ export interface components {
         };
         readonly DefinirItensDoFormularioRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). Envie [] quando não houver nenhum. */
-            readonly itens: readonly components["schemas"]["FatoColetadoInput"][];
+            readonly itens: readonly components["schemas"]["DadoColetadoInput"][];
             readonly grupos?: null | readonly components["schemas"]["GrupoColetadoInput"][];
         };
         readonly DefinirLocalidadeRequest: {
@@ -2892,10 +2931,6 @@ export interface components {
         readonly DefinirManifestacaoDeInteresseRequest: {
             readonly manifestacaoDeInteresse: null | components["schemas"]["ManifestacaoDeInteresseCodigo"];
         };
-        readonly DefinirOpcoesDeclaradasRequest: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly opcoes: readonly components["schemas"]["OpcaoDeclaradaRequest"][];
-        };
         readonly DefinirOpcoesDeCursoRequest: {
             /**
              * Format: int32
@@ -2903,13 +2938,27 @@ export interface components {
              */
             readonly numero: number;
         };
+        readonly DefinirOpcoesDoDadoRequest: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly opcoes: readonly components["schemas"]["OpcaoDoDadoRequest"][];
+            /**
+             * Format: int32
+             * @description Opcional; quantidade mínima de opções que o candidato escolhe. Omitida, fica sem configuração.
+             */
+            readonly quantidadeMinimaDeEscolhas?: null | number;
+            /**
+             * Format: int32
+             * @description Opcional; quantidade máxima de opções que o candidato escolhe. Omitida, fica sem configuração.
+             */
+            readonly quantidadeMaximaDeEscolhas?: null | number;
+        };
         readonly DefinirProvaPresencialRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly temProvaPresencial: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly municipios: readonly components["schemas"]["MunicipioDeProvaInformado"][];
         };
-        readonly DefinirReferenciaTemporalFatosRequest: {
+        readonly DefinirReferenciaTemporalDadosRequest: {
             readonly tipo: null | components["schemas"]["ReferenciaTipoCodigo"];
             /** Format: date */
             readonly data?: null | string;
@@ -2928,11 +2977,11 @@ export interface components {
             readonly termos: readonly components["schemas"]["TermoExigidoInput"][];
         };
         readonly DependenciasDaAvaliacaoDto: {
-            readonly fatos: readonly string[];
+            readonly dados: readonly string[];
             readonly grupos: readonly string[];
         };
         readonly DerivacaoPortavel: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly booleano: boolean;
             readonly regras: readonly components["schemas"]["RegraDerivacaoPortavel"][];
         };
@@ -3412,19 +3461,19 @@ export interface components {
             readonly quadroPesoAreaEnem?: readonly components["schemas"]["DocumentoDaConfiguracaoPesosPorArea"][];
         };
         /**
-         * Coleta de fatos
-         * @description Regras de coleta dos fatos do candidato: a referência temporal e as regras que derivam fatos das respostas.
+         * Coleta de dados
+         * @description Regras de coleta dos dados do candidato: a referência temporal e as regras que derivam dados das respostas.
          */
         readonly DocumentoDaConfiguracaoColeta: {
             readonly referenciaTemporalDosDados?: components["schemas"]["DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados"];
             /**
              * Regras de derivação
-             * @description Regras que derivam o valor de um fato do catálogo a partir de outros fatos. Cada fato derivado aparece uma vez. A derivação da modalidade não entra aqui: vem da oferta.
+             * @description Regras que derivam o valor de um dado do catálogo a partir de outros dados. Cada dado derivado aparece uma vez. A derivação da modalidade não entra aqui: vem da oferta.
              */
             readonly calculosDosDados?: readonly {
                 /**
-                 * Fato derivado
-                 * @description Código do fato derivado no catálogo, de 1 a 50 caracteres.
+                 * Dado derivado
+                 * @description Código do dado derivado no catálogo, de 1 a 50 caracteres.
                  */
                 readonly codigoDoDado: string;
                 /**
@@ -3434,7 +3483,7 @@ export interface components {
                 readonly regras?: readonly {
                     /**
                      * Valor contribuído
-                     * @description Valor que a regra atribui ao fato quando vale, de até 60 caracteres.
+                     * @description Valor que a regra atribui ao dado quando vale, de até 60 caracteres.
                      */
                     readonly contribui?: string | null;
                     /**
@@ -3444,10 +3493,36 @@ export interface components {
                     readonly quando?: null | components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"];
                 }[];
             }[];
+            /**
+             * Opções dos dados
+             * @description Opções definidas pelo processo e quantidades de escolhas. A posição de cada opção na lista determina sua ordem. Para EDICOES_DO_ENEM, a mínima é sempre 1 e não é declarada.
+             */
+            readonly opcoesDosDados?: readonly {
+                /**
+                 * Código do dado
+                 * @description Código do dado cujas opções são declaradas.
+                 */
+                readonly dadoCodigo: string;
+                /**
+                 * Opções
+                 * @description Opções disponíveis na ordem declarada.
+                 */
+                readonly opcoes: readonly components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioOpcao"][];
+                /**
+                 * Quantidade mínima de escolhas
+                 * @description Quantidade mínima de opções que podem ser escolhidas.
+                 */
+                readonly quantidadeMinimaDeEscolhas?: number | null;
+                /**
+                 * Quantidade máxima de escolhas
+                 * @description Quantidade máxima de opções que podem ser escolhidas.
+                 */
+                readonly quantidadeMaximaDeEscolhas?: number | null;
+            }[];
         };
         /**
-         * Referência temporal dos fatos
-         * @description Instante a partir do qual se avaliam os fatos que dependem de data, como a idade do candidato. A fase citada é a do cronograma deste documento.
+         * Referência temporal dos dados
+         * @description Instante a partir do qual se avaliam os dados que dependem de data, como a idade do candidato. A fase citada é a do cronograma deste documento.
          */
         readonly DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados: {
             /**
@@ -3753,12 +3828,12 @@ export interface components {
         readonly DocumentoDaConfiguracaoCondicoesCondicao: {
             /**
              * Dado
-             * @description Código do fato que a condição examina, de 1 a 50 caracteres (o limite do armazenamento), com ao menos um caractere que não seja espaço.
+             * @description Código do dado que a condição examina, de 1 a 50 caracteres (o limite do armazenamento), com ao menos um caractere que não seja espaço.
              */
             readonly codigoDoDado: string;
             /**
              * Operador
-             * @description Operador de comparação entre o fato e o valor.
+             * @description Operador de comparação entre o dado e o valor.
              * @enum {unknown}
              */
             readonly operador: DocumentoDaConfiguracaoCondicoesCondicaoOperador;
@@ -3930,7 +4005,7 @@ export interface components {
         } & (unknown & unknown & unknown & unknown & unknown);
         /**
          * Condição do desempate
-         * @description Fato, operador e valor que o desempate por predicado avalia.
+         * @description Dado, operador e valor que o desempate por predicado avalia.
          */
         readonly DocumentoDaConfiguracaoDesempateCondicaoDoDesempate: components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicao"];
         /**
@@ -4722,8 +4797,8 @@ export interface components {
              */
             readonly teto?: number;
             /**
-             * Fato de elegibilidade
-             * @description Código do fato que decide quem recebe o FADA, quando o processo o declara, de 1 a 50 caracteres.
+             * Dado de elegibilidade
+             * @description Código do dado que decide quem recebe o FADA, quando o processo o declara, de 1 a 50 caracteres.
              */
             readonly codigoDoDadoDeElegibilidade?: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
             /**
@@ -4835,7 +4910,7 @@ export interface components {
             readonly paginas?: readonly components["schemas"]["DocumentoDaConfiguracaoFormularioPagina"][];
             /**
              * Itens
-             * @description Fatos coletados pelo formulário.
+             * @description Dados coletados pelo formulário.
              */
             readonly itens?: readonly components["schemas"]["DocumentoDaConfiguracaoItemDoFormulario"][];
             /**
@@ -4856,7 +4931,7 @@ export interface components {
         readonly DocumentoDaConfiguracaoFormularioGrupo: {
             /**
              * Código
-             * @description Código do grupo, único no processo e distinto de qualquer código de fato.
+             * @description Código do grupo, único no processo e distinto de qualquer código de dado.
              */
             readonly codigo: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"];
             /**
@@ -5049,7 +5124,7 @@ export interface components {
         };
         /**
          * Identificação do processo
-         * @description Quem é o processo seletivo: nome, tipo, unidade administradora, origem dos candidatos, localidade e identificador legível, mais as convenções de contagem de prazo e a referência temporal dos fatos.
+         * @description Quem é o processo seletivo: nome, tipo, unidade administradora, origem dos candidatos, localidade e identificador legível, mais as convenções de contagem de prazo e a referência temporal dos dados.
          */
         readonly DocumentoDaConfiguracaoIdentificacao: {
             /**
@@ -5153,12 +5228,12 @@ export interface components {
         };
         /**
          * Item do formulário
-         * @description Um fato do catálogo coletado pelo formulário. O item aponta o fato pelo código; tipo de campo, formato, classificação de proteção e demais propriedades do fato vêm do catálogo e não se declaram aqui.
+         * @description Um dado do catálogo coletado pelo formulário. O item aponta o dado pelo código; tipo de campo, formato, classificação de proteção e demais propriedades do dado vêm do catálogo e não se declaram aqui.
          */
         readonly DocumentoDaConfiguracaoItemDoFormulario: {
             /**
-             * Fato
-             * @description Código do fato no catálogo, de 1 a 50 caracteres. Cada fato é coletado por um só formulário do processo.
+             * Dado
+             * @description Código do dado no catálogo, de 1 a 50 caracteres. Cada dado é coletado por um só formulário do processo.
              */
             readonly codigoDoDado: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
             /**
@@ -5193,7 +5268,7 @@ export interface components {
             readonly obrigatoriedade?: components["schemas"]["DocumentoDaConfiguracaoCondicoesObrigatoriedade"];
             /**
              * Precondição
-             * @description Condição para o fato ser coletado. Nula ou ausente: é sempre coletado. A lista vazia nunca é verdadeira.
+             * @description Condição para o dado ser coletado. Nula ou ausente: é sempre coletado. A lista vazia nunca é verdadeira.
              */
             readonly exibicao?: null | components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"];
             /**
@@ -5206,15 +5281,10 @@ export interface components {
              * @description Resposta que impede a inscrição, com a mensagem ao candidato. Só no formulário de inscrição e fora de subitem de grupo.
              */
             readonly impedimento?: null | components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioImpedimento"];
-            /**
-             * Opções declaradas
-             * @description Opções de resposta definidas pelo processo, para fato cujos valores vêm do processo. Cada código é único no fato.
-             */
-            readonly opcoes?: readonly components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioOpcao"][];
         };
         /**
          * Código da opção
-         * @description Texto de 1 a 60 caracteres, único no fato.
+         * @description Texto de 1 a 60 caracteres, único no dado.
          */
         readonly DocumentoDaConfiguracaoItemDoFormularioCodigoDaOpcao: string;
         /**
@@ -5240,12 +5310,12 @@ export interface components {
         };
         /**
          * Opção declarada
-         * @description Uma opção de resposta do fato.
+         * @description Uma opção de resposta do dado.
          */
         readonly DocumentoDaConfiguracaoItemDoFormularioOpcao: {
             /**
              * Código
-             * @description Código da opção, de 1 a 60 caracteres, único no fato.
+             * @description Código da opção, de 1 a 60 caracteres, único no dado.
              */
             readonly codigo: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoDaOpcao"];
             /**
@@ -5521,7 +5591,7 @@ export interface components {
         };
         /**
          * Restrição de valor
-         * @description Limite que o formulário impõe à resposta de um campo. O tipo escolhe quais outras propriedades valem; a coerência com o tipo de campo do fato é regra do domínio, não do esquema.
+         * @description Limite que o formulário impõe à resposta de um campo. O tipo escolhe quais outras propriedades valem; a coerência com o tipo de campo do dado é regra do domínio, não do esquema.
          */
         readonly DocumentoDaConfiguracaoRestricaoDeValor: {
             /**
@@ -5562,8 +5632,8 @@ export interface components {
                 readonly valores: readonly string[];
             }[];
             /**
-             * Fatos de origem
-             * @description Códigos dos fatos cujas respostas formam as opções (OPCOES_DAS_RESPOSTAS) ou fato com a UF respondida (MUNICIPIOS_DA_UF).
+             * Dados de origem
+             * @description Códigos dos dados cujas respostas formam as opções (OPCOES_DAS_RESPOSTAS) ou dado com a UF respondida (MUNICIPIOS_DA_UF).
              */
             readonly codigosDosDados?: readonly string[];
             /**
@@ -5698,7 +5768,7 @@ export interface components {
             readonly aplicabilidade: components["schemas"]["AplicabilidadeDaExigenciaDto"];
             readonly indeferimento: components["schemas"]["IndeferimentoDoDocumentoDto"];
             readonly requisitos: components["schemas"]["RequisitosDoDocumentoDto"];
-            readonly fatosComprovados: readonly string[];
+            readonly dadosComprovados: readonly string[];
             readonly chave: string;
         };
         readonly DocumentosDaInscricaoDto: {
@@ -5987,37 +6057,6 @@ export interface components {
             readonly documentos: readonly components["schemas"]["DocumentoDaInscricaoDto"][];
             readonly pendencias: readonly components["schemas"]["PendenciaDaAvaliacaoDto"][];
         };
-        readonly FatoColetadoDto: {
-            readonly fatoCodigo: string;
-            /** Format: int32 */
-            readonly ordem: number;
-            readonly paginaCodigo: null | string;
-            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
-            readonly regras: components["schemas"]["RegrasDoCampoDto"];
-            readonly formato: null | string;
-            readonly opcoes: null | readonly components["schemas"]["OpcaoDoProcessoDto"][];
-        };
-        readonly FatoColetadoInput: {
-            readonly fatoCodigo: string;
-            /**
-             * Format: int32
-             * @description Obrigatório; ausente ou nulo é recusado (422).
-             */
-            readonly ordem: number;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoInput"];
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly regras: components["schemas"]["RegrasDoCampoInput"];
-            readonly paginaCodigo?: null | string;
-        };
-        readonly FatoPressuposto: {
-            readonly fatoCodigo: string;
-            readonly rotulo: null | string;
-            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampo"];
-            readonly formato: null | components["schemas"]["FormatoTexto"];
-            readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
-            readonly calculadoDe: null | readonly string[];
-        };
         readonly FinalidadeDoDocumento: {
             readonly codigo: components["schemas"]["FinalidadeDoDocumentoCodigo"];
             readonly rotulo: string;
@@ -6142,7 +6181,7 @@ export interface components {
         readonly FormularioDaInscricaoDto: {
             /** Format: uuid */
             readonly versaoFormularioId: string;
-            /** @description As respostas por código do fato. O município vem como texto, o código IBGE, no rascunho, e como objeto { "codigo", "rotulo" } na inscrição enviada, com o nome que o Geo conferiu no envio. */
+            /** @description As respostas por código do dado. O município vem como texto, o código IBGE, no rascunho, e como objeto { "codigo", "rotulo" } na inscrição enviada, com o nome que o Geo conferiu no envio. */
             readonly respostas: Record<string, never>;
             /** @description O que o sistema calculou das respostas. O município de residência vem na mesma forma do município das respostas: { "codigo", "rotulo" } na inscrição enviada. */
             readonly derivados: Record<string, never>;
@@ -6250,7 +6289,7 @@ export interface components {
             readonly rotulo: string;
             readonly ocorrencias: components["schemas"]["OcorrenciasDoGrupoDto"];
             readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeDto"];
-            readonly subitens: readonly components["schemas"]["FatoColetadoDto"][];
+            readonly subitens: readonly components["schemas"]["DadoColetadoDto"][];
         };
         readonly GrupoColetadoInput: {
             readonly codigo: string;
@@ -6265,7 +6304,7 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeInput"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly subitens: readonly components["schemas"]["FatoColetadoInput"][];
+            readonly subitens: readonly components["schemas"]["DadoColetadoInput"][];
             readonly paginaCodigo?: null | string;
         };
         readonly GrupoDaInscricaoDto: {
@@ -6566,7 +6605,7 @@ export interface components {
             readonly posicaoNoArquivo?: components["schemas"]["PosicaoNoArquivoNoFio"];
         };
         readonly ItemDeRespostaDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly rotulo: string;
             readonly descricao: string;
             readonly tipo: components["schemas"]["FormaDoValorDoItem"];
@@ -6592,18 +6631,24 @@ export interface components {
             readonly indeferimento: components["schemas"]["IndeferimentoDoDocumentoInput"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly requisitos: components["schemas"]["RequisitosDoDocumentoInput"];
-            readonly fatosComprovados?: null | readonly string[];
+            readonly dadosComprovados?: null | readonly string[];
             readonly chave?: null | string;
         };
         readonly ItemPortavel: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regras: components["schemas"]["RegrasDoCampoInput"];
             readonly oferta?: null | readonly string[];
             readonly formato?: null | components["schemas"]["FormatoTextoCodigo"];
+            readonly multivalorado?: null | boolean;
+            readonly campoDeEscolha?: null | boolean;
+            /** Format: int32 */
+            readonly quantidadeMinimaDeEscolhas?: null | number;
+            /** Format: int32 */
+            readonly quantidadeMaximaDeEscolhas?: null | number;
         };
         readonly ItemSimuladoDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly paginaCodigo: null | string;
             readonly visivel: components["schemas"]["Ternario"];
             readonly obrigatorio: components["schemas"]["Ternario"];
@@ -6628,6 +6673,10 @@ export interface components {
             readonly hash: string;
             /** Format: int32 */
             readonly quantidadeDeCampos: number;
+            /** Format: int32 */
+            readonly primeiraEdicaoAtendida?: null | number;
+            /** Format: int32 */
+            readonly ultimaEdicaoAtendida?: null | number;
         };
         readonly LimiteDeDataDto: {
             readonly ancora: string;
@@ -7027,12 +7076,6 @@ export interface components {
             /** Format: int32 */
             readonly ordem: number;
         };
-        readonly OpcaoDeclaradaRequest: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly codigo: string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly rotulo: string;
-        };
         readonly OpcaoDeCursoDaInscricaoDto: {
             /** Format: int32 */
             readonly ordem: number;
@@ -7044,6 +7087,16 @@ export interface components {
             readonly ordem: number;
             readonly nome: null | string;
             readonly modalidades: null | readonly components["schemas"]["ModalidadeDaInscricaoDto"][];
+        };
+        readonly OpcaoDoDadoDto: {
+            readonly codigo: string;
+            readonly rotulo: string;
+        };
+        readonly OpcaoDoDadoRequest: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly codigo: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly rotulo: string;
         };
         readonly OpcaoDoProcessoDto: {
             readonly codigo: string;
@@ -7060,10 +7113,6 @@ export interface components {
             readonly valores: readonly string[];
             readonly quando?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
-        readonly OpcoesDeclaradasDoFatoDto: {
-            readonly fatoCodigo: string;
-            readonly opcoes: readonly components["schemas"]["OpcaoDoProcessoDto"][];
-        };
         readonly OpcoesDeCursoCertameDto: {
             /** Format: int32 */
             readonly numero: number;
@@ -7072,12 +7121,20 @@ export interface components {
             /** Format: int32 */
             readonly numero: number;
         };
+        readonly OpcoesDoDadoDto: {
+            readonly dadoCodigo: string;
+            readonly opcoes: readonly components["schemas"]["OpcaoDoDadoDto"][];
+            /** Format: int32 */
+            readonly quantidadeMinimaDeEscolhas: number;
+            /** Format: int32 */
+            readonly quantidadeMaximaDeEscolhas: null | number;
+        };
         readonly OpcoesSimuladasDto: {
             readonly codigos: readonly string[];
             readonly definitivas: boolean;
         };
         /**
-         * @description O que o fato agregado calcula a partir das ocorrências de um grupo repetível.
+         * @description O que o dado agregado calcula a partir das ocorrências de um grupo repetível.
          *
          *     - `EXISTE`: Existe alguma ocorrência — Verdadeiro quando ao menos uma ocorrência do grupo respondeu sim.
          *     - `VALORES_PRESENTES`: Valores presentes nas ocorrências — Os valores diferentes que as ocorrências do grupo responderam.
@@ -7193,7 +7250,7 @@ export interface components {
             readonly etapaRef: null | string;
             /** Format: int32 */
             readonly idadeMinima: null | number;
-            readonly fato: null | string;
+            readonly dado: null | string;
             readonly operador?: null | components["schemas"]["Operador"];
             readonly valor: null | string;
             readonly areas: null | readonly string[];
@@ -7203,7 +7260,7 @@ export interface components {
             readonly etapaRef?: null | string;
             /** Format: int32 */
             readonly idadeMinima?: null | number;
-            readonly fato?: null | string;
+            readonly dado?: null | string;
             readonly operador?: null | components["schemas"]["OperadorCodigo"];
             readonly valor?: null | string;
             readonly areas?: null | readonly string[];
@@ -7253,7 +7310,7 @@ export interface components {
             readonly descricao: string;
         };
         readonly PendenciaDaAvaliacaoDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly rotulo: string;
             readonly secaoCodigo: null | string;
         };
@@ -7359,7 +7416,7 @@ export interface components {
             readonly codigos: readonly string[];
         };
         readonly PressupostosDoFormulario: {
-            readonly fatos: readonly components["schemas"]["FatoPressuposto"][];
+            readonly dados: readonly components["schemas"]["DadoPressuposto"][];
             readonly datasDeReferenciaDosDados: readonly components["schemas"]["DataDeReferenciaDoDado"][];
             readonly fusoDoEnvio: null | string;
         };
@@ -7465,10 +7522,10 @@ export interface components {
             readonly cronogramaFases: readonly components["schemas"]["FaseCronogramaDto"][];
             readonly documentosExigidos: readonly components["schemas"]["DocumentoExigidoDto"][];
             readonly regrasDeComprovacao: readonly components["schemas"]["RegraDeComprovacaoDto"][];
-            readonly referenciaTemporalFatos: null | components["schemas"]["ReferenciaTemporalFatosDto"];
+            readonly referenciaTemporalDados: null | components["schemas"]["ReferenciaTemporalDadosDto"];
             readonly regrasDerivacao: readonly components["schemas"]["ConfiguracaoDerivacaoDto"][];
             readonly formularios: readonly components["schemas"]["FormularioDto"][];
-            readonly opcoesDeclaradas: readonly components["schemas"]["OpcoesDeclaradasDoFatoDto"][];
+            readonly opcoesDosDados: readonly components["schemas"]["OpcoesDoDadoDto"][];
             readonly configuracaoDivulgacao: null | components["schemas"]["ConfiguracaoDivulgacaoDto"];
             readonly configuracaoTaxaInscricao: null | components["schemas"]["ConfiguracaoTaxaInscricaoDto"];
             readonly algoritmoContagemPrazo: null | components["schemas"]["ReferenciaRegraDto"];
@@ -7746,6 +7803,13 @@ export interface components {
             readonly pcdPercentual: number;
             readonly baseLegal: string;
         };
+        readonly ReferenciaTemporalDadosDto: {
+            readonly tipo: components["schemas"]["ReferenciaTipo"];
+            /** Format: date */
+            readonly data: null | string;
+            /** Format: uuid */
+            readonly faseId: null | string;
+        };
         readonly ReferenciaTemporalDaFaseDto: {
             readonly tipo: components["schemas"]["ReferenciaTipo"];
             /** Format: date */
@@ -7759,13 +7823,6 @@ export interface components {
             readonly data: null | string;
             /** Format: uuid */
             readonly tipoFaseId: null | string;
-        };
-        readonly ReferenciaTemporalFatosDto: {
-            readonly tipo: components["schemas"]["ReferenciaTipo"];
-            /** Format: date */
-            readonly data: null | string;
-            /** Format: uuid */
-            readonly faseId: null | string;
         };
         readonly ReferenciaTipo: {
             readonly codigo: components["schemas"]["ReferenciaTipoCodigo"];
@@ -8011,7 +8068,7 @@ export interface components {
             /** Format: double */
             readonly maximo: null | number;
             readonly entradas: null | readonly components["schemas"]["OpcoesCondicionadasDto"][];
-            readonly fatos: null | readonly string[];
+            readonly dados: null | readonly string[];
             readonly dataMinima: null | components["schemas"]["LimiteDeDataDto"];
             readonly dataMaxima: null | components["schemas"]["LimiteDeDataDto"];
         };
@@ -8022,7 +8079,7 @@ export interface components {
             /** Format: double */
             readonly maximo?: null | number;
             readonly entradas?: null | readonly components["schemas"]["OpcoesCondicionadasInput"][];
-            readonly fatos?: null | readonly string[];
+            readonly dados?: null | readonly string[];
             readonly dataMinima?: null | components["schemas"]["LimiteDeDataInput"];
             readonly dataMaxima?: null | components["schemas"]["LimiteDeDataInput"];
         };
@@ -8110,6 +8167,8 @@ export interface components {
          *     - `VERIFICADO`: Verificado — O arquivo foi verificado.
          *     - `RECUSADO`: Recusado — O arquivo foi recusado.
          *     - `REENVIO_NECESSARIO`: Reenvio necessário — O arquivo precisa ser enviado novamente.
+         *     - `SUBSTITUIDO`: Substituído — O arquivo foi substituído.
+         *     - `RETIRADO`: Retirado — O arquivo foi retirado.
          * @enum {string}
          */
         readonly SituacaoDoArquivoDoCandidatoCodigo: SituacaoDoArquivoDoCandidatoCodigo;
@@ -8494,7 +8553,7 @@ export interface components {
          *     - `OPCOES_PERMITIDAS`: Opções permitidas — A resposta escolhe entre opções fixas ou condicionadas a respostas anteriores.
          *     - `OPCOES_DAS_RESPOSTAS`: Opções formadas pelas respostas — A resposta escolhe entre as respostas dadas a itens anteriores.
          *     - `MUNICIPIOS_DA_UF`: Municípios do estado — A resposta é um município do estado respondido num item anterior.
-         *     - `FORMATO_TEXTO`: Formato do texto — A resposta de texto está no formato do fato no catálogo, como CPF ou e-mail. Vem do catálogo e não se declara no item.
+         *     - `FORMATO_TEXTO`: Formato do texto — A resposta de texto está no formato do dado no catálogo, como CPF ou e-mail. Vem do catálogo e não se declara no item.
          *     - `FAIXA_DE_DATA`: Faixa de data — A resposta de data fica entre uma data mínima e uma máxima, fixas ou contadas do dia do envio.
          * @enum {string}
          */
@@ -9420,7 +9479,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            /** @description A inscrição foi alterada por uma operação simultânea (uniplus.selecao.inscricao.conflito_de_concorrencia), ou outra requisição com a mesma Idempotency-Key ainda está em processamento (uniplus.idempotency.processing_conflict). Repita depois com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando guardável; caso contrário, a reserva é liberada e a repetição executa de novo. */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -11352,7 +11411,7 @@ export interface operations {
             readonly path: {
                 readonly id: string;
                 readonly inscricaoId: string;
-                readonly fatoCodigo: string;
+                readonly dadoCodigo: string;
             };
             readonly cookie?: never;
         };
@@ -13335,7 +13394,7 @@ export interface operations {
             };
         };
     };
-    readonly DefinirOpcoesDeclaradasDoDado: {
+    readonly DefinirOpcoesDoDado: {
         readonly parameters: {
             readonly query?: never;
             readonly header: {
@@ -13344,15 +13403,15 @@ export interface operations {
             };
             readonly path: {
                 readonly id: string;
-                readonly fatoCodigo: string;
+                readonly dadoCodigo: string;
             };
             readonly cookie?: never;
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["DefinirOpcoesDeclaradasRequest"];
-                readonly "text/json": components["schemas"]["DefinirOpcoesDeclaradasRequest"];
-                readonly "application/*+json": components["schemas"]["DefinirOpcoesDeclaradasRequest"];
+                readonly "application/json": components["schemas"]["DefinirOpcoesDoDadoRequest"];
+                readonly "text/json": components["schemas"]["DefinirOpcoesDoDadoRequest"];
+                readonly "application/*+json": components["schemas"]["DefinirOpcoesDoDadoRequest"];
             };
         };
         readonly responses: {
@@ -15859,9 +15918,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["DefinirReferenciaTemporalFatosRequest"];
-                readonly "text/json": components["schemas"]["DefinirReferenciaTemporalFatosRequest"];
-                readonly "application/*+json": components["schemas"]["DefinirReferenciaTemporalFatosRequest"];
+                readonly "application/json": components["schemas"]["DefinirReferenciaTemporalDadosRequest"];
+                readonly "text/json": components["schemas"]["DefinirReferenciaTemporalDadosRequest"];
+                readonly "application/*+json": components["schemas"]["DefinirReferenciaTemporalDadosRequest"];
             };
         };
         readonly responses: {
@@ -18658,7 +18717,9 @@ export enum SituacaoDoArquivoDoCandidatoCodigo {
     EM_VERIFICACAO = "EM_VERIFICACAO",
     VERIFICADO = "VERIFICADO",
     RECUSADO = "RECUSADO",
-    REENVIO_NECESSARIO = "REENVIO_NECESSARIO"
+    REENVIO_NECESSARIO = "REENVIO_NECESSARIO",
+    SUBSTITUIDO = "SUBSTITUIDO",
+    RETIRADO = "RETIRADO"
 }
 export enum SituacaoDoCertameCodigo {
     EM_BREVE = "EM_BREVE",

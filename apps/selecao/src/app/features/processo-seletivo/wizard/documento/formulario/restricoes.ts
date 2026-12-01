@@ -30,7 +30,7 @@ const CAMPOS_DO_LIMITE: readonly (keyof Limite)[] = ['referenciaDaData', 'data',
 export function lerRestricao(restricao: Restricao): RestricaoEditada {
   return {
     ...restricao,
-    fatos: restricao.codigosDosDados,
+    dados: restricao.codigosDosDados,
     dataMinima: lerLimite(restricao.dataMinima),
     dataMaxima: lerLimite(restricao.dataMaxima),
     entradas: restricao.entradas?.map((entrada) => ({
@@ -115,7 +115,7 @@ function camposDaRestricao(
   return {
     ...faixaNumerica(restricao, contexto, caminho),
     ...faixaDeData(restricao, original, contexto, caminho),
-    codigosDosDados: restricao.fatos ?? undefined,
+    codigosDosDados: restricao.dados ?? undefined,
     entradas: entradasDaRestricao(restricao, original, contexto, caminho),
   };
 }

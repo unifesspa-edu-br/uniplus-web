@@ -35,7 +35,7 @@ const escolha = {
 const corpoEsperado = {
   itens: [
     {
-      fatoCodigo: 'PCD',
+      dadoCodigo: 'PCD',
       ordem: 1,
       paginaCodigo: 'S1',
       apresentacao: {
@@ -49,13 +49,13 @@ const corpoEsperado = {
         impedimento: null,
         obrigatoriedade: {
           tipo: TipoObrigatoriedadeCodigo.QUANDO,
-          predicado: [[{ fato: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'x' }]],
+          predicado: [[{ dado: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'x' }]],
         },
         restricoes: undefined,
       },
     },
     {
-      fatoCodigo: 'DOCUMENTO_IDENTIFICACAO',
+      dadoCodigo: 'DOCUMENTO_IDENTIFICACAO',
       ordem: 1,
       paginaCodigo: 'DADOS_BASICOS',
       apresentacao: {
@@ -124,7 +124,7 @@ describe('Recusa das opções do documento na gravação', () => {
   function prepararEscolha() {
     const lido = conteudoDoFormulario(gravado);
     const itens = (lido.itens ?? []).map((item) =>
-      item.fatoCodigo === documento.fatoCodigo
+      item.dadoCodigo === documento.dadoCodigo
         ? { ...item, regras: { ...item.regras, restricoes: [escolha] } }
         : item,
     );
@@ -157,7 +157,7 @@ describe('Recusa das opções do documento na gravação', () => {
     );
     const atual = conteudoDaInscricao(contexto.store.draft().formulario, new Set(['INSCRICAO']));
     expect(
-      atual.itens?.find((item) => item.fatoCodigo === documento.fatoCodigo)?.regras.restricoes,
+      atual.itens?.find((item) => item.dadoCodigo === documento.dadoCodigo)?.regras.restricoes,
     ).toEqual([escolha]);
     expect(
       contexto.host.querySelector<HTMLInputElement>('insc-opcoes-do-documento input')?.checked,
@@ -169,7 +169,7 @@ describe('Recusa das opções do documento na gravação', () => {
     const gravacao = contexto.fixture.componentInstance.persistir();
     const corpo = await recusar();
     expect(corpo).toEqual(corpoEsperado);
-    expect(corpo.itens.map((item: { fatoCodigo: string }) => item.fatoCodigo)).toEqual([
+    expect(corpo.itens.map((item: { dadoCodigo: string }) => item.dadoCodigo)).toEqual([
       'PCD',
       'DOCUMENTO_IDENTIFICACAO',
     ]);

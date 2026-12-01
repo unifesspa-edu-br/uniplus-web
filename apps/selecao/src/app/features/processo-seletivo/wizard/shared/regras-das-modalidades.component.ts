@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   deClausulasDoWire,
-  fatosParaLeitura,
+  dadosParaLeitura,
   resumoDaRegra,
 } from '@uniplus/shared-inscricao/formulario';
 import { codigoComNome } from '@uniplus/shared-utils';
 
-import { CatalogoDeFatos } from '../passos/cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../passos/cronograma/catalogos/catalogo-de-dados.service';
 import type { RegraDaModalidadeOfertada } from './regras-das-modalidades';
 
 let proximoId = 0;
@@ -58,23 +58,23 @@ let proximoId = 0;
 export class RegrasDasModalidadesComponent {
   readonly modalidades = input.required<readonly RegraDaModalidadeOfertada[]>();
 
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
 
   protected readonly tituloId = `regras-das-modalidades-${proximoId++}`;
 
   constructor() {
-    this.catalogoDeFatos.carregar();
+    this.catalogoDeDados.carregar();
   }
 
   protected readonly linhas = computed(() => {
-    // Sem o catálogo, as condições não se leem pelos nomes dos fatos.
-    const semCatalogo = this.catalogoDeFatos.carregando() || this.catalogoDeFatos.erro() !== null;
-    const fatos = semCatalogo ? null : fatosParaLeitura(this.catalogoDeFatos.fatos());
+    // Sem o catálogo, as condições não se leem pelos nomes dos dados.
+    const semCatalogo = this.catalogoDeDados.carregando() || this.catalogoDeDados.erro() !== null;
+    const dados = semCatalogo ? null : dadosParaLeitura(this.catalogoDeDados.dados());
     return this.modalidades().map((modalidade) => ({
       codigo: modalidade.codigo,
       rotulo: codigoComNome(modalidade.codigo, modalidade.nome),
       descricao: modalidade.descricao,
-      quemConcorre: resumoDaRegra(deClausulasDoWire(modalidade.regra), fatos),
+      quemConcorre: resumoDaRegra(deClausulasDoWire(modalidade.regra), dados),
     }));
   });
 }

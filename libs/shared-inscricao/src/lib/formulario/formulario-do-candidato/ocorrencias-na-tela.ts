@@ -3,7 +3,7 @@ import type { SimulacaoDoFormulario } from './interpretador/regras-do-formulario
 import type { DestinoDaRecusa, ErroDoServidor } from './formulario-do-candidato.model';
 import type { CampoApresentado } from './formulario-do-candidato.model';
 import {
-  FATO_PARENTESCO,
+  DADO_PARENTESCO,
   PROPRIO_CANDIDATO,
   titulosDasOcorrencias,
 } from './interpretador/ocorrencia-do-candidato';
@@ -59,7 +59,7 @@ function camposDaOcorrencia(
   };
   return [...grupo.subitens]
     .sort((a, b) => a.ordem - b.ordem)
-    .flatMap((campo) => campoComRegra(campo, avaliados.get(campo.fatoCodigo), contexto, regras));
+    .flatMap((campo) => campoComRegra(campo, avaliados.get(campo.dadoCodigo), contexto, regras));
 }
 
 function avaliadosDaOcorrencia(
@@ -67,7 +67,7 @@ function avaliadosDaOcorrencia(
   indice: number,
 ): ReadonlyMap<string, CampoAvaliado> {
   const campos = avaliado.ocorrencias.lista[indice]?.campos ?? [];
-  return new Map(campos.map((c) => [c.fatoCodigo, c]));
+  return new Map(campos.map((c) => [c.dadoCodigo, c]));
 }
 
 function campoComRegra(
@@ -77,7 +77,7 @@ function campoComRegra(
   regras: ReadonlyMap<string, ItemDasRegras>,
 ): CampoNoPasso[] {
   const noCampo = campoDaOcorrencia(campo, avaliado, contexto);
-  return noCampo === null ? [] : [{ ...noCampo, regra: regras.get(campo.fatoCodigo) ?? null }];
+  return noCampo === null ? [] : [{ ...noCampo, regra: regras.get(campo.dadoCodigo) ?? null }];
 }
 
 function campoDaOcorrencia(
@@ -86,10 +86,10 @@ function campoDaOcorrencia(
   contexto: ContextoDaOcorrencia,
 ): Pick<CampoNoPasso, 'campo' | 'avaliado'> | null {
   // O parentesco da ocorrência do candidato é fixo: não se pergunta.
-  if (contexto.doCandidato && campo.fatoCodigo === FATO_PARENTESCO) return null;
+  if (contexto.doCandidato && campo.dadoCodigo === DADO_PARENTESCO) return null;
   if (!avaliado || avaliado.regras.visivel !== 'VERDADEIRO') return null;
   // Com o candidato já na lista, o parentesco dos outros integrantes não oferece o próprio candidato.
-  if (!contexto.comCandidatoNaLista || campo.fatoCodigo !== FATO_PARENTESCO)
+  if (!contexto.comCandidatoNaLista || campo.dadoCodigo !== DADO_PARENTESCO)
     return { campo, avaliado };
   return { campo: semOProprioCandidato(campo), avaliado: semOProprioCandidatoNasOpcoes(avaliado) };
 }
@@ -141,7 +141,7 @@ export function campoVisivelDaRecusa(
   campos: readonly CampoNoPasso[],
 ): string | null {
   if (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia') return null;
-  const dados = campos.map(({ campo }) => campo.fatoCodigo);
+  const dados = campos.map(({ campo }) => campo.dadoCodigo);
   const dado =
     destino.tipo === 'campo-da-ocorrencia' && dados.includes(destino.dado)
       ? destino.dado

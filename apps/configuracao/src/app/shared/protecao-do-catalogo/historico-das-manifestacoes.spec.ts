@@ -81,7 +81,7 @@ describe('HistoricoDasManifestacoesComponent', () => {
     ['TIPO_DOCUMENTO', `${ADMIN}/tipos-documento/${ID}/protecao/manifestacoes`],
     [
       ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO,
-      `${ADMIN}/fatos-candidato/${ID}/protecao/manifestacoes`,
+      `${ADMIN}/dados-candidato/${ID}/protecao/manifestacoes`,
     ],
   ] as const)(
     'na tela de cadastro (%s), lê da rota do cadastro com o media type do histórico',
@@ -100,7 +100,7 @@ describe('HistoricoDasManifestacoesComponent', () => {
 
   it('na fila da proteção de dados, lê da rota da fila', () => {
     montar(ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO);
-    controller.expectOne(`${ADMIN}/protecao-do-catalogo/fatos/${ID}/manifestacoes`).flush([]);
+    controller.expectOne(`${ADMIN}/protecao-do-catalogo/dados/${ID}/manifestacoes`).flush([]);
   });
 
   it('mostra parecer, texto, autor, instante e situação, sem nenhuma ação', async () => {
@@ -122,7 +122,7 @@ describe('HistoricoDasManifestacoesComponent', () => {
 
   it('com o registro de acesso fora do ar (503), mostra a falha sem dado e tenta de novo', async () => {
     const fixture = montar(ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO, 'cadastro');
-    const url = `${ADMIN}/fatos-candidato/${ID}/protecao/manifestacoes`;
+    const url = `${ADMIN}/dados-candidato/${ID}/protecao/manifestacoes`;
     controller
       .expectOne(url)
       .flush(

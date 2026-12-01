@@ -1,4 +1,4 @@
-import { EscopoFatoCodigo } from '@uniplus/shared-data/configuracao';
+import { EscopoDadoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { faseDoServidor } from '../../shared/cronograma-do-servidor.testing';
@@ -26,7 +26,7 @@ import {
   formularioDoServidor,
 } from '../../shared/formulario-do-servidor.testing';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import {
   recusaComReferencia,
   REFERENCIA_DA_RECUSA_DE_TESTE,
@@ -56,7 +56,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
   const ROTA_PROCESSO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
   const ROTA_DERIVACAO = `${ROTA_PROCESSO}/regras-derivacao`;
 
-  const QUEM_CONCORRE_PCD = [[{ fato: 'CONCORRER_PCD', operador: 'IGUAL', valor: true }]];
+  const QUEM_CONCORRE_PCD = [[{ dado: 'CONCORRER_PCD', operador: 'IGUAL', valor: true }]];
 
   let componente: VagasPassoComponent;
   let fixture: ComponentFixture<VagasPassoComponent>;
@@ -70,7 +70,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
         ProcessoSeletivoStore,
         CadastroInicial,
         GravacaoDoProcesso,
-        CatalogoDeFatos,
+        CatalogoDeDados,
         GravacaoDosCamposPressupostos,
         { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
         provideHttpClient(withInterceptors([apiResultInterceptor, ACEITA_AS_OPCOES])),
@@ -120,13 +120,13 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
     fixture.detectChanges();
 
     // O catálogo do cronograma já carregado: a seção das regras o pede ao aparecer.
-    const catalogos = TestBed.inject(CatalogoDeFatos);
+    const catalogos = TestBed.inject(CatalogoDeDados);
     catalogos.carregar();
     for (const requisicao of controller.match(() => true)) requisicao.flush([]);
-    catalogos.fatos.set([
+    catalogos.dados.set([
       {
         ...PCD,
-        escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+        escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
         codigo: 'CONCORRER_PCD',
         nome: 'Concorrer na reserva para pessoa com deficiência',
         binding: 'CAMPO_INSCRICAO:CONCORRER_PCD',
@@ -248,7 +248,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
       (r) => r.method === 'PUT' && r.url === `${ROTA_INSCRICAO}/itens`,
     );
     // A seção dos dados básicos é da api e não vai no envio.
-    expect(itens.request.body.itens.map((item: { fatoCodigo: string }) => item.fatoCodigo)).toEqual(
+    expect(itens.request.body.itens.map((item: { dadoCodigo: string }) => item.dadoCodigo)).toEqual(
       ['CONCORRER_PCD'],
     );
     itens.flush(null, { status: 204, statusText: 'No Content' });
@@ -275,9 +275,9 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
     controller.expectNone((r) => r.method === 'PUT');
   });
 
-  it('recusa e pede o catálogo de fatos de novo quando ele falhou', async () => {
-    const catalogos = TestBed.inject(CatalogoDeFatos);
-    catalogos.fatos.set([]);
+  it('recusa e pede o catálogo de dados de novo quando ele falhou', async () => {
+    const catalogos = TestBed.inject(CatalogoDeDados);
+    catalogos.dados.set([]);
     catalogos.erro.set('Não foi possível carregar os catálogos.');
     const carregar = vi.spyOn(catalogos, 'carregar');
 
@@ -296,7 +296,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
   });
 
   it('com a Revisão aberta, pede ao suporte o passo Vagas, que é o que grava', async () => {
-    TestBed.inject(CatalogoDeFatos).fatos.set([]);
+    TestBed.inject(CatalogoDeDados).dados.set([]);
     store.passoAtual.set(store.labels.indexOf('Revisão e publicação'));
 
     const { gravacao } = await gravarQuadro(

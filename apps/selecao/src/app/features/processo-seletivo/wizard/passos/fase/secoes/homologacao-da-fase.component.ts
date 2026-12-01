@@ -89,7 +89,7 @@ export class HomologacaoDaFaseComponent {
   protected readonly descricao = computed(() => {
     const regra = this.regra.regra();
     if (regra === null) return '';
-    return descricaoDaRegraDeHomologacao(regra, this.ofertas.fatosParaLeitura(), rotuloDaEdicao);
+    return descricaoDaRegraDeHomologacao(regra, this.ofertas.dadosParaLeitura(), rotuloDaEdicao);
   });
 
   protected readonly linhasDaConsulta = computed(() => {
@@ -97,7 +97,7 @@ export class HomologacaoDaFaseComponent {
     if (regra === null) return [];
     const motivos = this.ofertas.motivosDesfavoraveis();
     return linhasDaRegraDeHomologacao(regra, {
-      fatos: this.ofertas.fatosParaLeitura(),
+      dados: this.ofertas.dadosParaLeitura(),
       edicao: rotuloDaEdicao,
       motivo: (codigo) => motivos.find((motivo) => motivo.codigo === codigo)?.descricao ?? codigo,
     });

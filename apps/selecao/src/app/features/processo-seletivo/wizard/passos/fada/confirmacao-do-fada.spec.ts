@@ -15,7 +15,7 @@ const entrada = (nomeDaRegra: string | null) => ({
   nomeDaRegra,
   identificacaoDaBaseLegal: undefined,
   citaElegibilidade: true,
-  fatoDeElegibilidade: 'Tem direito ao acréscimo (TEM_DIREITO)',
+  dadoDeElegibilidade: 'Tem direito ao acréscimo (TEM_DIREITO)',
 });
 
 describe('confirmacaoDoFada', () => {

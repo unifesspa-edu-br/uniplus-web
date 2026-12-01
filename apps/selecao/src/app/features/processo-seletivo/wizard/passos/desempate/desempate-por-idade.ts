@@ -8,7 +8,7 @@ export const CRITERIO_MAIOR_IDADE = 'DESEMPATE_MAIOR_IDADE';
 export const CRITERIO_IDOSO = 'DESEMPATE_IDOSO';
 
 /** O dado pelo qual o desempate por maior idade ordena: o nascido mais cedo vence. */
-export const FATO_DATA_NASCIMENTO = 'DATA_NASCIMENTO';
+export const DADO_DATA_NASCIMENTO = 'DATA_NASCIMENTO';
 
 /** Posição dos passos que as incoerências ligam, derivada da ordem única dos passos. */
 export const PASSO_DESEMPATE = ROTULOS_DOS_PASSOS.indexOf('Desempate');
@@ -34,9 +34,9 @@ export function desempateUsaDataDeNascimento(
  */
 export function desempateSemDataDeNascimento(
   criterios: readonly CriterioDesempateConfigurado[],
-  fatosColetados: ReadonlySet<string>,
+  dadosColetados: ReadonlySet<string>,
 ): boolean {
-  return desempateUsaDataDeNascimento(criterios) && !fatosColetados.has(FATO_DATA_NASCIMENTO);
+  return desempateUsaDataDeNascimento(criterios) && !dadosColetados.has(DADO_DATA_NASCIMENTO);
 }
 
 /**

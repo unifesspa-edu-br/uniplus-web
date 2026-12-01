@@ -1,7 +1,7 @@
 import { OperadorCodigo } from '@uniplus/shared-data/configuracao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CATALOGO } from './catalogo-de-fatos.fixture';
+import { CATALOGO } from './catalogo-de-dados.fixture';
 import { MODALIDADE_REGIONAL, LB_PPI, PaginaDaModalidade } from './modalidade-form.page.testing';
 import { URL, URL_ADMIN, URL_CATALOGO, modalidade } from './modalidades-de-teste.testing';
 
@@ -53,7 +53,7 @@ describe('ModalidadeFormPage', () => {
       TestBed.tick();
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      expect(pagina.textoDaRegra()).not.toContain('Catálogo de fatos não carregado');
+      expect(pagina.textoDaRegra()).not.toContain('Catálogo de dados não carregado');
       expect(document.activeElement).toBe(
         pagina.fixture.nativeElement.querySelector('#cfg-mod-regra'),
       );
@@ -78,7 +78,7 @@ describe('ModalidadeFormPage', () => {
       expect(put.request.body.regraDeAplicabilidade).toEqual([
         [
           {
-            fato: 'COR_RACA',
+            dado: 'COR_RACA',
             operador: OperadorCodigo.ALGUM_DE,
             valor: ['PRETA', 'PARDA', 'INDIGENA'],
           },
@@ -92,13 +92,13 @@ describe('ModalidadeFormPage', () => {
       expect(pagina.fixture.nativeElement.querySelector('insc-editor-de-condicoes')).not.toBeNull();
 
       pagina.edicao.aplicabilidade.trocar([
-        { clausula: 1, fato: 'COR_RACA', operador: 'NENHUM_DE', valor: '["PRETA"]' },
+        { clausula: 1, dado: 'COR_RACA', operador: 'NENHUM_DE', valor: '["PRETA"]' },
       ]);
       pagina.edicao.salvar();
 
       const put = pagina.controller.expectOne(`${URL_ADMIN}/${MODALIDADE_REGIONAL.id}`);
       expect(put.request.body.regraDeAplicabilidade).toEqual([
-        [{ fato: 'COR_RACA', operador: 'NENHUM_DE', valor: ['PRETA'] }],
+        [{ dado: 'COR_RACA', operador: 'NENHUM_DE', valor: ['PRETA'] }],
       ]);
       put.flush(null, { status: 204, statusText: 'No Content' });
     });
@@ -114,10 +114,10 @@ describe('ModalidadeFormPage', () => {
       put.flush(null, { status: 204, statusText: 'No Content' });
     });
 
-    it('não oferece ao editor o fato da própria modalidade', async () => {
+    it('não oferece ao editor o dado da própria modalidade', async () => {
       await pagina.editar(MODALIDADE_REGIONAL);
 
-      expect(pagina.edicao.aplicabilidade.fatos().map((fato) => fato.codigo)).toEqual([
+      expect(pagina.edicao.aplicabilidade.dados().map((dado) => dado.codigo)).toEqual([
         'ESCOLA_PUBLICA',
         'COR_RACA',
       ]);
@@ -127,7 +127,7 @@ describe('ModalidadeFormPage', () => {
       await pagina.editar(MODALIDADE_REGIONAL);
 
       pagina.edicao.aplicabilidade.trocar([
-        { clausula: 1, fato: 'COR_RACA', operador: 'IGUAL', valor: '' },
+        { clausula: 1, dado: 'COR_RACA', operador: 'IGUAL', valor: '' },
       ]);
       pagina.edicao.salvar();
 
@@ -150,8 +150,8 @@ describe('ModalidadeFormPage', () => {
           errors: [
             {
               field: 'regraDeAplicabilidade',
-              code: 'uniplus.configuracao.modalidade.regra_cita_fato_desativado',
-              message: "O fato 'ESCOLA_PUBLICA' está desativado e não aceita citação nova.",
+              code: 'uniplus.configuracao.modalidade.regra_cita_dado_desativado',
+              message: "O dado 'ESCOLA_PUBLICA' está desativado e não aceita citação nova.",
             },
           ],
         },
@@ -171,7 +171,7 @@ describe('ModalidadeFormPage', () => {
         'ul[aria-label="Erros da regra de aplicabilidade"] > li',
       );
       expect(Array.from(itens ?? [], (item) => item.textContent?.trim())).toEqual([
-        "O fato 'ESCOLA_PUBLICA' está desativado e não aceita citação nova.",
+        "O dado 'ESCOLA_PUBLICA' está desativado e não aceita citação nova.",
       ]);
       expect(pagina.edicao.erro()).toBeNull();
     });

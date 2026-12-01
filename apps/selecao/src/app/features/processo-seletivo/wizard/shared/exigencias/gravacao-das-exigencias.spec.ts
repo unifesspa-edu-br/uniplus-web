@@ -101,7 +101,7 @@ describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
 
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.tipo).toBe('CONDICIONAL');
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.condicoes).toEqual([
-      { clausula: 1, fato: 'MODALIDADE', operador: OperadorCodigo.ALGUM_DE, valor: '["LB_PPI"]' },
+      { clausula: 1, dado: 'MODALIDADE', operador: OperadorCodigo.ALGUM_DE, valor: '["LB_PPI"]' },
     ]);
   });
 
@@ -126,7 +126,7 @@ describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
   it('seleção de modalidades que cobre toda a oferta é preservada quando é a única condição', () => {
     const regrasDeComprovacao = comando(rascunho(comModalidades(exigencia(), ['AC'])), ['AC']);
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.condicoes).toEqual([
-      { clausula: 1, fato: 'MODALIDADE', operador: OperadorCodigo.ALGUM_DE, valor: '["AC"]' },
+      { clausula: 1, dado: 'MODALIDADE', operador: OperadorCodigo.ALGUM_DE, valor: '["AC"]' },
     ]);
   });
 
@@ -134,13 +134,13 @@ describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
   it('seleção de modalidades que cobre toda a oferta sai quando outra condição sustenta a exigência', () => {
     const porSexo = exigencia({
       aplicabilidade: 'CONDICIONAL',
-      condicoes: [{ clausula: 1, fato: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' }],
+      condicoes: [{ clausula: 1, dado: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' }],
     });
 
     const regrasDeComprovacao = comando(rascunho(comModalidades(porSexo, ['AC'])), ['AC']);
 
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.condicoes).toEqual([
-      { clausula: 1, fato: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' },
+      { clausula: 1, dado: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' },
     ]);
   });
 
@@ -152,45 +152,45 @@ describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
   it('comparação de modalidade que a tela não escreve sobrevive ao ida-e-volta', () => {
     const porOutraForma = exigencia({
       aplicabilidade: 'CONDICIONAL',
-      condicoes: [{ clausula: 1, fato: 'MODALIDADE', operador: 'IGUAL', valor: '"AC"' }],
+      condicoes: [{ clausula: 1, dado: 'MODALIDADE', operador: 'IGUAL', valor: '"AC"' }],
     });
 
     const regrasDeComprovacao = comando(rascunho(porOutraForma), ['AC', 'LB_PPI']);
 
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.condicoes).toEqual([
-      { clausula: 1, fato: 'MODALIDADE', operador: 'IGUAL', valor: '"AC"' },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'IGUAL', valor: '"AC"' },
     ]);
   });
 
   /**
    * Exigido de todos descarta TODA condição, não só a de modalidade: o agregado recusa a
-   * exigência geral que carrega gatilho, e antes disto uma condição sobre outro fato viajava
+   * exigência geral que carrega gatilho, e antes disto uma condição sobre outro dado viajava
    * junto com a aplicabilidade rebaixada.
    */
   it('exigida de todos não carrega condição nenhuma', () => {
-    const comCondicaoDeOutroFato = exigencia({
+    const comCondicaoDeOutroDado = exigencia({
       aplicabilidade: 'GERAL',
-      condicoes: [{ clausula: 0, fato: 'SEXO', operador: 'IGUAL', valor: '"MASCULINO"' }],
+      condicoes: [{ clausula: 0, dado: 'SEXO', operador: 'IGUAL', valor: '"MASCULINO"' }],
     });
 
-    const regrasDeComprovacao = comando(rascunho(comCondicaoDeOutroFato));
+    const regrasDeComprovacao = comando(rascunho(comCondicaoDeOutroDado));
 
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.tipo).toBe('GERAL');
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.condicoes).toEqual([]);
   });
 
-  /** Condição sobre fato que não é modalidade sobrevive ao ida-e-volta. */
-  it('preserva a condição por fato do candidato', () => {
+  /** Condição sobre dado que não é modalidade sobrevive ao ida-e-volta. */
+  it('preserva a condição por dado do candidato', () => {
     const porSexo = exigencia({
       aplicabilidade: 'CONDICIONAL',
-      condicoes: [{ clausula: 0, fato: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' }],
+      condicoes: [{ clausula: 0, dado: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' }],
     });
 
     const regrasDeComprovacao = comando(rascunho(porSexo));
 
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.tipo).toBe('CONDICIONAL');
     expect(regrasDeComprovacao[0].documento?.aplicabilidade?.condicoes).toEqual([
-      { clausula: 0, fato: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' },
+      { clausula: 0, dado: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' },
     ]);
   });
 

@@ -7,14 +7,14 @@ export type Obrigatoriedade =
   | { readonly tipo: 'QUANDO'; readonly predicado: Predicado };
 
 export interface DefinicaoItem {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly exibicao: Predicado | null;
   readonly obrigatoriedade: Obrigatoriedade;
   /** As restrições declaradas e, no campo de texto com formato, a do formato. */
   readonly restricoesDaResposta: readonly Restricao[];
   readonly impedimento: Predicado | null;
-  /** Os fatos de que o campo depende; a condição do impedimento sobre o próprio campo não conta. */
-  readonly fatosCitados: readonly string[];
+  /** Os dados de que o campo depende; a condição do impedimento sobre o próprio campo não conta. */
+  readonly dadosCitados: readonly string[];
 }
 
 export interface DefinicaoGrupo {
@@ -25,8 +25,8 @@ export interface DefinicaoGrupo {
   readonly maximo: number | null;
   readonly incluiCandidato: boolean;
   readonly subitens: readonly DefinicaoItem[];
-  /** Os fatos fora da ocorrência de que o grupo depende. */
-  readonly fatosDoCandidatoCitados: readonly string[];
+  /** Os dados fora da ocorrência de que o grupo depende. */
+  readonly dadosDoCandidatoCitados: readonly string[];
 }
 
 export interface DefinicaoPagina {
@@ -42,9 +42,9 @@ export interface DefinicaoTermo {
   readonly obrigatoriedade: Obrigatoriedade;
 }
 
-/** As regras de um fato derivado: booleano (alguma regra ativa) ou a união do que as ativas contribuem. */
+/** As regras de um dado derivado: booleano (alguma regra ativa) ou a união do que as ativas contribuem. */
 export interface DefinicaoDerivacao {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly booleano: boolean;
   /** A regra sem cláusula é a âncora, sempre ativa. */
   readonly regras: readonly { readonly quando: Predicado; readonly contribui: string | null }[];
@@ -54,7 +54,7 @@ export interface DefinicaoDerivacao {
 export interface DefinicaoAgregado {
   readonly codigo: string;
   readonly grupoCodigo: string;
-  readonly fatoDeMembro: string;
+  readonly dadoDeMembro: string;
   readonly operacao: 'EXISTE' | 'VALORES_PRESENTES';
 }
 

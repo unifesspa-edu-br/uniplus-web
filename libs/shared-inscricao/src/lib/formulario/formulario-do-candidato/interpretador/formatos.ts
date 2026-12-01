@@ -3,7 +3,7 @@ import { digitosDoTelefone } from '@uniplus/shared-utils';
 import type { CodigoDoFormato } from '../../codigos-do-contrato';
 
 /**
- * Os formatos de texto do catálogo de fatos e a conferência de cada um, idêntica à dos tipos de valor
+ * Os formatos de texto do catálogo de dados e a conferência de cada um, idêntica à dos tipos de valor
  * da API: o interpretador não pode ser mais rígido nem mais frouxo que o servidor.
  */
 const CONFERENCIAS: Readonly<Record<CodigoDoFormato, (texto: string) => boolean>> = {

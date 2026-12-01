@@ -46,13 +46,13 @@ const RESPOSTA_PADRAO = {
 };
 
 export function item(
-  fatoCodigo: string,
+  dadoCodigo: string,
   rotulo: string,
   tipo: FormaDoValorDoItemCodigo,
   valor: unknown,
 ): ItemDeRespostaDto {
   return {
-    fatoCodigo,
+    dadoCodigo,
     rotulo,
     ...RESPOSTA_PADRAO,
     tipo: { codigo: tipo, rotulo: tipo },

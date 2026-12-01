@@ -43,7 +43,7 @@ function identidadeNoEditor(exigencia: Exigencia, fases: Fases) {
     tipoDocumentoCodigo: codigo,
     tipoDocumentoNome: exigencia.tipoDocumentoNome,
     faseCodigo: faseCodigoDaChave(fases, exigencia.faseChave) ?? '',
-    fatosComprovados: exigencia.dadosComprovados ?? [],
+    dadosComprovados: exigencia.dadosComprovados ?? [],
     etapaChave: exigencia.etapaChave ?? null,
     formularioCodigo: exigencia.formularioCodigo ?? null,
   };

@@ -207,7 +207,7 @@ describe('listas paginadas por cursor: cursor expirado', () => {
       await atualizar();
       expect(estaCarregando(loja)).toBe(false);
       expect(info).toHaveBeenCalledTimes(1);
-      // As leituras de apoio da loja (categorias, fatos, fases) não fazem parte do roteiro.
+      // As leituras de apoio da loja (categorias, dados, fases) não fazem parte do roteiro.
       for (const apoio of http.match(() => true)) apoio.flush([]);
     });
   });

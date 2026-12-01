@@ -1,41 +1,41 @@
 /** Os derivados e os agregados entram assim que as dependências estão prontas. */
 export const PRIORIDADE_DERIVADO = -1;
 
-export interface FatoOuGrupoAOrdenar {
+export interface DadoOuGrupoAOrdenar {
   readonly codigo: string;
   readonly citados: readonly string[];
   readonly prioridade: number;
 }
 
-/** A prioridade e a posição desempatarão fatos e grupos cujas dependências estão prontas. */
-export function ordenar(fatos: readonly FatoOuGrupoAOrdenar[]): {
+/** A prioridade e a posição desempatarão dados e grupos cujas dependências estão prontas. */
+export function ordenar(dados: readonly DadoOuGrupoAOrdenar[]): {
   ordem: readonly string[];
   foraDeOrdem: readonly string[];
 } {
-  const { pendentes, dependentes } = dependenciasDosFatosEGrupos(fatos);
-  const ordem = ordenarFatosEGruposProntos(fatos, pendentes, dependentes);
+  const { pendentes, dependentes } = dependenciasDosDadosEGrupos(dados);
+  const ordem = ordenarDadosEGruposProntos(dados, pendentes, dependentes);
   const ordenados = new Set(ordem);
-  return { ordem, foraDeOrdem: fatos.map((f) => f.codigo).filter((c) => !ordenados.has(c)) };
+  return { ordem, foraDeOrdem: dados.map((f) => f.codigo).filter((c) => !ordenados.has(c)) };
 }
 
-function dependenciasDosFatosEGrupos(fatos: readonly FatoOuGrupoAOrdenar[]): {
+function dependenciasDosDadosEGrupos(dados: readonly DadoOuGrupoAOrdenar[]): {
   pendentes: number[];
   dependentes: number[][];
 } {
-  const indice = new Map(fatos.map((fato, i) => [fato.codigo, i]));
-  const pendentes = fatos.map(() => 0);
-  const dependentes: number[][] = fatos.map(() => []);
-  fatos.forEach((fato, i) => registrarDependencias(fato, i, indice, { pendentes, dependentes }));
+  const indice = new Map(dados.map((dado, i) => [dado.codigo, i]));
+  const pendentes = dados.map(() => 0);
+  const dependentes: number[][] = dados.map(() => []);
+  dados.forEach((dado, i) => registrarDependencias(dado, i, indice, { pendentes, dependentes }));
   return { pendentes, dependentes };
 }
 
 function registrarDependencias(
-  fato: FatoOuGrupoAOrdenar,
+  dado: DadoOuGrupoAOrdenar,
   i: number,
   indice: Map<string, number>,
   { pendentes, dependentes }: { pendentes: number[]; dependentes: number[][] },
 ): void {
-  for (const citado of new Set(fato.citados)) {
+  for (const citado of new Set(dado.citados)) {
     const dependencia = indice.get(citado);
     if (dependencia === undefined) continue;
     pendentes[i]++;
@@ -43,17 +43,17 @@ function registrarDependencias(
   }
 }
 
-function ordenarFatosEGruposProntos(
-  fatos: readonly FatoOuGrupoAOrdenar[],
+function ordenarDadosEGruposProntos(
+  dados: readonly DadoOuGrupoAOrdenar[],
   pendentes: number[],
   dependentes: number[][],
 ): string[] {
-  const prontos = fatos.map((_, i) => i).filter((i) => pendentes[i] === 0);
+  const prontos = dados.map((_, i) => i).filter((i) => pendentes[i] === 0);
   const ordem: string[] = [];
   while (prontos.length > 0) {
-    prontos.sort((a, b) => fatos[a].prioridade - fatos[b].prioridade || a - b);
+    prontos.sort((a, b) => dados[a].prioridade - dados[b].prioridade || a - b);
     const atual = prontos.shift() as number;
-    ordem.push(fatos[atual].codigo);
+    ordem.push(dados[atual].codigo);
     liberarDependentes(dependentes[atual], pendentes, prontos);
   }
   return ordem;

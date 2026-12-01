@@ -39,7 +39,7 @@ export function apresentacaoDasRegras(
     termos: termosDasRegras(regras),
     coleta: coletaDasRegras(regras, fabricaDeCampos(regras, simulacao)),
     regras,
-    pressupostos: { fatos: [] },
+    pressupostos: { dados: [] },
   };
 }
 
@@ -59,8 +59,8 @@ function fabricaDeCampos(
   const comparados = valoresDasCondicoes(regras);
   return (item, ordem) =>
     campoDoItem(item, ordem, {
-      resposta: respostas.get(item.fatoCodigo),
-      comparados: comparados.get(item.fatoCodigo) ?? [],
+      resposta: respostas.get(item.dadoCodigo),
+      comparados: comparados.get(item.dadoCodigo) ?? [],
     });
 }
 
@@ -104,13 +104,13 @@ function termosDasRegras(regras: RegrasDoFormulario): TermoApresentado[] {
   }));
 }
 
-/** As respostas da simulação e, para o fato que só aparece dentro de um grupo, a primeira de uma ocorrência. */
+/** As respostas da simulação e, para o dado que só aparece dentro de um grupo, a primeira de uma ocorrência. */
 function respostasDaSimulacao(simulacao: SimulacaoDoFormulario | null): Map<string, ValorJson> {
   const respostas = new Map<string, ValorJson>(Object.entries(simulacao?.respostas ?? {}));
   const dosGrupos = Object.values(simulacao?.grupos ?? {}).flatMap((ocorrencias) =>
     (ocorrencias ?? []).flatMap((ocorrencia) => Object.entries(ocorrencia?.respostas ?? {})),
   );
-  for (const [fato, valor] of dosGrupos) if (!respostas.has(fato)) respostas.set(fato, valor);
+  for (const [dado, valor] of dosGrupos) if (!respostas.has(dado)) respostas.set(dado, valor);
   return respostas;
 }
 
@@ -146,10 +146,10 @@ function secaoDeRevisaoEAceite(ordem: number): PaginaApresentada {
 function campoDoItem(item: ItemDasRegras, ordem: number, indicios: Indicios): CampoApresentado {
   const valores = valoresOferecidos(item);
   return {
-    fatoCodigo: item.fatoCodigo,
+    dadoCodigo: item.dadoCodigo,
     ordem,
     apresentacao: {
-      rotulo: item.fatoCodigo,
+      rotulo: item.dadoCodigo,
       tipoDeCampo: { codigo: tipoDoCampo(item, valores.length > 0, indicios) },
       ajuda: null,
       pedirConfirmacao: false,
@@ -195,15 +195,15 @@ function tipoDoCampo(item: ItemDasRegras, temValores: boolean, indicios: Indicio
   return 'TEXTO';
 }
 
-/** Os valores com que as condições das regras comparam cada fato. */
+/** Os valores com que as condições das regras comparam cada dado. */
 function valoresDasCondicoes(regras: RegrasDoFormulario): Comparados {
   const valores = new Map<string, ValorJson[]>();
   for (const predicado of predicadosDasRegras(regras)) {
     for (const clausula of predicado ?? []) {
       for (const condicao of clausula ?? []) {
         if (!condicao) continue;
-        valores.set(condicao.fato, [
-          ...(valores.get(condicao.fato) ?? []),
+        valores.set(condicao.dado, [
+          ...(valores.get(condicao.dado) ?? []),
           condicao.valor as ValorJson,
         ]);
       }
@@ -214,7 +214,7 @@ function valoresDasCondicoes(regras: RegrasDoFormulario): Comparados {
 
 /**
  * As regras já foram conferidas: toda condição — de página, item, grupo, termo, opções e derivação — diz
- * com que valor o fato é comparado.
+ * com que valor o dado é comparado.
  */
 function predicadosDasRegras(regras: RegrasDoFormulario): PredicadoDasRegras[] {
   const paginas = regras.paginas ?? [];

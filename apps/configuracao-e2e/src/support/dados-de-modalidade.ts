@@ -47,6 +47,6 @@ export const MODALIDADE_V: JsonDaApi<ModalidadeDto> = {
     fallback: null,
   },
   regraDeAplicabilidade: [
-    [{ fato: 'PCD', operador: { codigo: 'IGUAL', rotulo: 'é igual a' }, valor: true }],
+    [{ dado: 'PCD', operador: { codigo: 'IGUAL', rotulo: 'é igual a' }, valor: true }],
   ],
 };

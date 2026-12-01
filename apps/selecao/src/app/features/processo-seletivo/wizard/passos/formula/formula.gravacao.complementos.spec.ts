@@ -21,7 +21,7 @@ const CRITERIO_POR_AREA = {
   regraVersao: '1',
   etapaRef: '',
   idadeMinima: '',
-  fato: '',
+  dado: '',
   operador: '',
   valor: '',
   areas: ['REDACAO'],

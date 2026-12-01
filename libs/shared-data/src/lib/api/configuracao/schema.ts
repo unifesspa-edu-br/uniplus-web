@@ -440,7 +440,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/fatos-candidato": {
+    readonly "/api/configuracao/dados-candidato": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -456,7 +456,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/fatos-candidato/{codigo}": {
+    readonly "/api/configuracao/dados-candidato/{codigo}": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -472,7 +472,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato": {
+    readonly "/api/configuracao/admin/dados-candidato": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -488,7 +488,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -504,7 +504,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/derivados": {
+    readonly "/api/configuracao/admin/dados-candidato/derivados": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -520,7 +520,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/agregados": {
+    readonly "/api/configuracao/admin/dados-candidato/agregados": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -536,7 +536,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/regras-padrao": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/regras-padrao": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -552,7 +552,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/definicao": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/definicao": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -568,7 +568,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/ativacao": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/ativacao": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -584,7 +584,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/aceite-da-recomendacao": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/aceite-da-recomendacao": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -600,7 +600,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/protecao/atos": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/protecao/atos": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -616,7 +616,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/protecao/manifestacoes": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/protecao/manifestacoes": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -632,7 +632,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/valores": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/valores": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -648,7 +648,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/valores/{codigo}": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/valores/{codigo}": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -664,7 +664,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/ordem-dos-valores": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/ordem-dos-valores": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -680,7 +680,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/fatos-candidato/{id}/valores/{codigo}/ativacao": {
+    readonly "/api/configuracao/admin/dados-candidato/{id}/valores/{codigo}/ativacao": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -1992,7 +1992,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/vocabularios/estados-de-fato": {
+    readonly "/api/configuracao/vocabularios/estados-de-dado": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -2280,14 +2280,14 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/vocabularios/origens-fato": {
+    readonly "/api/configuracao/vocabularios/origens-dado": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
             readonly path?: never;
             readonly cookie?: never;
         };
-        readonly get: operations["ListarOrigensFato"];
+        readonly get: operations["ListarOrigensDado"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -2296,14 +2296,14 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/vocabularios/fontes-valores-fato": {
+    readonly "/api/configuracao/vocabularios/fontes-valores-dado": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
             readonly path?: never;
             readonly cookie?: never;
         };
-        readonly get: operations["ListarFontesValoresFato"];
+        readonly get: operations["ListarFontesValoresDado"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -2328,14 +2328,14 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/vocabularios/escopos-fato": {
+    readonly "/api/configuracao/vocabularios/escopos-dado": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
             readonly path?: never;
             readonly cookie?: never;
         };
-        readonly get: operations["ListarEscoposFato"];
+        readonly get: operations["ListarEscoposDado"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -2516,7 +2516,7 @@ export interface components {
         readonly AgregadoPortavel: {
             readonly codigo: string;
             readonly grupoCodigo: string;
-            readonly fatoDeMembro: string;
+            readonly dadoDeMembro: string;
             readonly operacao: components["schemas"]["OperacaoAgregadoCodigo"];
         };
         readonly ApresentacaoDaPaginaDto: {
@@ -2846,6 +2846,7 @@ export interface components {
             readonly campos: readonly components["schemas"]["CampoAvaliado"][];
             readonly grupos: readonly components["schemas"]["GrupoAvaliado"][];
             readonly termos: readonly components["schemas"]["TermoAvaliado"][];
+            readonly recusasDasEscolhas: readonly components["schemas"]["RecusaDeEscolhaPortavel"][];
         };
         readonly AvaliacaoSemCadastroInput: {
             readonly regras: components["schemas"]["FormularioPortavel"];
@@ -2920,18 +2921,22 @@ export interface components {
             };
         };
         readonly CampoApresentado: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             /** Format: int32 */
             readonly ordem: number;
             readonly paginaCodigo: null | string;
             readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
             readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
+            /** Format: int32 */
+            readonly quantidadeMinimaDeEscolhas?: null | number;
+            /** Format: int32 */
+            readonly quantidadeMaximaDeEscolhas?: null | number;
         };
         readonly CampoAvaliado: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly paginaCodigo: string;
-            readonly estado: components["schemas"]["EstadoFatoCodigo"];
+            readonly estado: components["schemas"]["EstadoDadoCodigo"];
             readonly regras: components["schemas"]["RegrasDoCampoAvaliadas"];
             readonly opcoes: null | components["schemas"]["OpcoesVigentes"];
         };
@@ -3040,24 +3045,24 @@ export interface components {
             };
         };
         readonly CondicaoDoPredicadoDto: {
-            readonly fato: string;
+            readonly dado: string;
             readonly operador: components["schemas"]["Operador"];
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly CondicaoDoPredicadoInput: {
-            readonly fato: string;
+            readonly dado: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly operador: components["schemas"]["OperadorCodigo"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly CondicaoPrecondicaoDto: {
-            readonly fato: string;
+            readonly dado: string;
             readonly operador: components["schemas"]["Operador"];
             readonly valor: components["schemas"]["JsonElement"];
         };
         readonly CondicaoPrecondicaoInput: {
-            readonly fato: string;
+            readonly dado: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly operador: components["schemas"]["OperadorCodigo"];
             readonly valor: components["schemas"]["JsonElement"];
@@ -3090,7 +3095,7 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly paginas: readonly components["schemas"]["PaginaDoFormularioInput"][];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly itens: readonly components["schemas"]["FatoColetadoInput"][];
+            readonly itens: readonly components["schemas"]["DadoColetadoInput"][];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly termos: readonly components["schemas"]["TermoExigidoInput"][];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3169,19 +3174,19 @@ export interface components {
             /** @enum {null|string} */
             readonly grupoAreaEnem?: CriarCursoCommandGrupoAreaEnem;
         };
-        readonly CriarFatoAgregadoCommand: {
+        readonly CriarDadoAgregadoCommand: {
             readonly codigo: string;
             readonly nome: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly descricao: string;
-            readonly fatoDeMembro: string;
+            readonly dadoDeMembro: string;
             readonly pontoResolucao: string;
             readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecaoCodigo"];
             readonly finalidadeTratamento: string;
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamentoCodigo"];
             readonly componenteExibicao?: null | components["schemas"]["ComponenteDeExibicaoCodigo"];
         };
-        readonly CriarFatoCandidatoCommand: {
+        readonly CriarDadoCandidatoCommand: {
             readonly codigo: string;
             readonly nome: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3189,22 +3194,22 @@ export interface components {
             readonly dominio: components["schemas"]["TipoDoDadoCodigo"];
             readonly cardinalidade: components["schemas"]["QuantidadeDeValoresCodigo"];
             readonly pontoResolucao: string;
-            readonly escopo: components["schemas"]["EscopoFatoCodigo"];
+            readonly escopo: components["schemas"]["EscopoDadoCodigo"];
             readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecaoCodigo"];
             readonly finalidadeTratamento: string;
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamentoCodigo"];
-            readonly fonteValores?: null | components["schemas"]["FonteValoresFatoCodigo"];
+            readonly fonteValores?: null | components["schemas"]["FonteValoresDadoCodigo"];
             readonly formato?: null | components["schemas"]["FormatoTextoCodigo"];
             readonly componenteExibicao?: null | components["schemas"]["ComponenteDeExibicaoCodigo"];
         };
-        readonly CriarFatoDerivadoCommand: {
+        readonly CriarDadoDerivadoCommand: {
             readonly codigo: string;
             readonly nome: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly descricao: string;
             readonly dominio: components["schemas"]["TipoDoDadoCodigo"];
             readonly pontoResolucao: string;
-            readonly escopo: components["schemas"]["EscopoFatoCodigo"];
+            readonly escopo: components["schemas"]["EscopoDadoCodigo"];
             readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecaoCodigo"];
             readonly finalidadeTratamento: string;
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamentoCodigo"];
@@ -3442,6 +3447,84 @@ export interface components {
                 readonly [key: string]: string;
             };
         };
+        readonly DadoCandidatoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly descritivo: components["schemas"]["DescritivoDoDadoDto"];
+            readonly definicao: components["schemas"]["DefinicaoDoDadoDto"];
+            readonly regrasPadrao: readonly components["schemas"]["RegraPadraoDto"][];
+            readonly semeadoPeloSistema: boolean;
+            readonly ativo: boolean;
+        };
+        readonly DadoCandidatoView: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly descricao: string;
+            readonly dominio: components["schemas"]["TipoDoDado"];
+            readonly origem: components["schemas"]["OrigemDado"];
+            readonly cardinalidade: components["schemas"]["QuantidadeDeValores"];
+            readonly valoresDominio: null | readonly string[];
+            readonly pontoResolucao: string;
+            readonly binding: string;
+            readonly valoresDominioDeclarados: null | readonly components["schemas"]["DadoValorDominioViewItem"][];
+            readonly fonteValores: null | components["schemas"]["FonteValoresDado"];
+            readonly ativo: boolean;
+            readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecao"];
+            readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamento"];
+            readonly finalidadeTratamento: string;
+            readonly protecaoAprovada: boolean;
+            readonly formato?: null | components["schemas"]["FormatoTexto"];
+            readonly componenteExibicao?: null | components["schemas"]["ComponenteDeExibicao"];
+            readonly escopo?: components["schemas"]["EscopoDado"];
+        };
+        readonly DadoColetadoInput: {
+            readonly dadoCodigo: string;
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly ordem: number;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoInput"];
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly regras: components["schemas"]["RegrasDoCampoInput"];
+            readonly paginaCodigo?: null | string;
+        };
+        readonly DadoDeManutencaoDto: {
+            readonly dado: components["schemas"]["DadoCandidatoDto"];
+            readonly operadoresAdmitidos: readonly components["schemas"]["Operador"][];
+        };
+        readonly DadoDoCatalogoDto: {
+            readonly dado: components["schemas"]["DadoCandidatoView"];
+            readonly operadoresAdmitidos: readonly components["schemas"]["Operador"][];
+        };
+        readonly DadoPressuposto: {
+            readonly dadoCodigo: string;
+            readonly rotulo: null | string;
+            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampo"];
+            readonly formato: null | components["schemas"]["FormatoTexto"];
+            readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
+            readonly calculadoDe: null | readonly string[];
+        };
+        readonly DadoValorDominioDto: {
+            readonly codigo: string;
+            readonly descricao: null | string;
+            /** Format: int32 */
+            readonly ordem: number;
+            readonly ativo: boolean;
+            readonly orientacao: null | string;
+        };
+        readonly DadoValorDominioViewItem: {
+            readonly codigo: string;
+            readonly descricao: null | string;
+            /** Format: int32 */
+            readonly ordem: number;
+            readonly ativo: boolean;
+            readonly orientacao?: null | string;
+        };
         readonly DataDeReferenciaDoDado: {
             readonly dado: string;
             /** Format: date */
@@ -3524,25 +3607,25 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly obrigatorio: boolean;
         };
-        readonly DefinicaoDoFatoDto: {
+        readonly DefinicaoDoDadoDto: {
             readonly dominio: components["schemas"]["TipoDoDado"];
             readonly cardinalidade: components["schemas"]["QuantidadeDeValores"];
-            readonly escopo: components["schemas"]["EscopoFato"];
+            readonly escopo: components["schemas"]["EscopoDado"];
             readonly formato: null | components["schemas"]["FormatoTexto"];
-            readonly valores: components["schemas"]["ValoresDoFatoDto"];
-            readonly resolucao: components["schemas"]["ResolucaoDoFatoDto"];
-            readonly protecao: components["schemas"]["ProtecaoDoFatoDto"];
+            readonly valores: components["schemas"]["ValoresDoDadoDto"];
+            readonly resolucao: components["schemas"]["ResolucaoDoDadoDto"];
+            readonly protecao: components["schemas"]["ProtecaoDoDadoDto"];
         };
-        readonly DefinicaoDoFatoInput: {
+        readonly DefinicaoDoDadoInput: {
             readonly pontoResolucao: string;
             readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecaoCodigo"];
             readonly finalidadeTratamento: string;
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamentoCodigo"];
             readonly dominio?: null | components["schemas"]["TipoDoDadoCodigo"];
             readonly cardinalidade?: null | components["schemas"]["QuantidadeDeValoresCodigo"];
-            readonly fonteValores?: null | components["schemas"]["FonteValoresFatoCodigo"];
+            readonly fonteValores?: null | components["schemas"]["FonteValoresDadoCodigo"];
             readonly formato?: null | components["schemas"]["FormatoTextoCodigo"];
-            readonly escopo?: null | components["schemas"]["EscopoFatoCodigo"];
+            readonly escopo?: null | components["schemas"]["EscopoDadoCodigo"];
         };
         readonly DefinicaoDoTipoConceitoDto: {
             readonly nome: string;
@@ -3561,16 +3644,16 @@ export interface components {
             readonly valores?: null | readonly components["schemas"]["ValorCategoricoCommand"][];
         };
         readonly DerivacaoPortavel: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly booleano: boolean;
             readonly regras: readonly components["schemas"]["RegraDerivacaoPortavel"][];
         };
-        readonly DescritivoDoFatoDto: {
+        readonly DescritivoDoDadoDto: {
             readonly nome: string;
             readonly descricao: string;
             readonly componenteExibicao: null | components["schemas"]["ComponenteDeExibicao"];
         };
-        readonly DescritivoDoFatoInput: {
+        readonly DescritivoDoDadoInput: {
             readonly nome: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly descricao: string;
@@ -3598,17 +3681,17 @@ export interface components {
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamento"];
             readonly finalidadeTratamento: string;
             readonly aprovacao: components["schemas"]["AprovacaoDaProtecaoDto"];
-            readonly fato: null | components["schemas"]["DetalheDoFatoDto"];
+            readonly dado: null | components["schemas"]["DetalheDoDadoDto"];
             readonly tipoDocumento: null | components["schemas"]["DetalheDoTipoDeDocumentoDto"];
             readonly atos: readonly components["schemas"]["AtoDaProtecaoDto"][];
             readonly manifestacoesVigentes: readonly components["schemas"]["ManifestacaoDaProtecaoDto"][];
         };
-        readonly DetalheDoFatoDto: {
+        readonly DetalheDoDadoDto: {
             readonly dominio: components["schemas"]["TipoDoDado"];
             readonly cardinalidade: components["schemas"]["QuantidadeDeValores"];
             readonly semeadoPeloSistema: boolean;
             readonly componenteExibicao: null | components["schemas"]["ComponenteDeExibicao"];
-            readonly valores: readonly components["schemas"]["DetalheDoValorDoFatoDto"][];
+            readonly valores: readonly components["schemas"]["DetalheDoValorDoDadoDto"][];
         };
         readonly DetalheDoTipoDeDocumentoDto: {
             readonly categoria: string;
@@ -3616,7 +3699,7 @@ export interface components {
             /** Format: int32 */
             readonly tamanhoMaximoMb: null | number;
         };
-        readonly DetalheDoValorDoFatoDto: {
+        readonly DetalheDoValorDoDadoDto: {
             readonly codigo: string;
             readonly descricao: null | string;
             readonly orientacao: null | string;
@@ -3780,8 +3863,8 @@ export interface components {
          * @enum {string}
          */
         readonly EscolhaDoPrazoDeEmissaoCodigo: EscolhaDoPrazoDeEmissaoCodigo;
-        readonly EscopoFato: {
-            readonly codigo: components["schemas"]["EscopoFatoCodigo"];
+        readonly EscopoDado: {
+            readonly codigo: components["schemas"]["EscopoDadoCodigo"];
             readonly rotulo: string;
         };
         /**
@@ -3791,13 +3874,13 @@ export interface components {
          *     - `MEMBRO_GRUPO`: Membro do grupo — O dado é respondido sobre cada membro de uma lista do formulário, como a composição familiar.
          * @enum {string}
          */
-        readonly EscopoFatoCodigo: EscopoFatoCodigo;
-        readonly EstadoFato: {
-            readonly codigo: components["schemas"]["EstadoFatoCodigo"];
+        readonly EscopoDadoCodigo: EscopoDadoCodigo;
+        readonly EstadoDado: {
+            readonly codigo: components["schemas"]["EstadoDadoCodigo"];
             readonly rotulo: string;
         };
         /**
-         * @description Estado de resolução de um fato do candidato: distingue o que não se aplica, o que ainda não se sabe, o que tem valor e o que foi deixado em branco.
+         * @description Estado de resolução de um dado do candidato: distingue o que não se aplica, o que ainda não se sabe, o que tem valor e o que foi deixado em branco.
          *
          *     - `INDETERMINADO`: Indeterminado
          *     - `NAO_APLICAVEL`: Não se aplica
@@ -3805,7 +3888,7 @@ export interface components {
          *     - `NAO_INFORMADO`: Não informado
          * @enum {string}
          */
-        readonly EstadoFatoCodigo: EstadoFatoCodigo;
+        readonly EstadoDadoCodigo: EstadoDadoCodigo;
         readonly ExibicaoEObrigatoriedadeAvaliadas: {
             readonly visivel: components["schemas"]["TernarioCodigo"];
             readonly obrigatorio: components["schemas"]["TernarioCodigo"];
@@ -3820,93 +3903,15 @@ export interface components {
             readonly exibicao?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly ExigenciaPorOpcaoDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly exceto: readonly string[];
         };
         readonly ExigenciaPorOpcaoInput: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly exceto?: null | readonly string[];
         };
-        readonly FatoCandidatoDto: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly codigo: string;
-            readonly descritivo: components["schemas"]["DescritivoDoFatoDto"];
-            readonly definicao: components["schemas"]["DefinicaoDoFatoDto"];
-            readonly regrasPadrao: readonly components["schemas"]["RegraPadraoDto"][];
-            readonly semeadoPeloSistema: boolean;
-            readonly ativo: boolean;
-        };
-        readonly FatoCandidatoView: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly codigo: string;
-            readonly nome: string;
-            readonly descricao: string;
-            readonly dominio: components["schemas"]["TipoDoDado"];
-            readonly origem: components["schemas"]["OrigemFato"];
-            readonly cardinalidade: components["schemas"]["QuantidadeDeValores"];
-            readonly valoresDominio: null | readonly string[];
-            readonly pontoResolucao: string;
-            readonly binding: string;
-            readonly valoresDominioDeclarados: null | readonly components["schemas"]["FatoValorDominioViewItem"][];
-            readonly fonteValores: null | components["schemas"]["FonteValoresFato"];
-            readonly ativo: boolean;
-            readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecao"];
-            readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamento"];
-            readonly finalidadeTratamento: string;
-            readonly protecaoAprovada: boolean;
-            readonly formato?: null | components["schemas"]["FormatoTexto"];
-            readonly componenteExibicao?: null | components["schemas"]["ComponenteDeExibicao"];
-            readonly escopo?: components["schemas"]["EscopoFato"];
-        };
-        readonly FatoColetadoInput: {
-            readonly fatoCodigo: string;
-            /**
-             * Format: int32
-             * @description Obrigatório; ausente ou nulo é recusado (422).
-             */
-            readonly ordem: number;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly apresentacao: components["schemas"]["ApresentacaoDoCampoInput"];
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly regras: components["schemas"]["RegrasDoCampoInput"];
-            readonly paginaCodigo?: null | string;
-        };
-        readonly FatoDeManutencaoDto: {
-            readonly fato: components["schemas"]["FatoCandidatoDto"];
-            readonly operadoresAdmitidos: readonly components["schemas"]["Operador"][];
-        };
-        readonly FatoDoCatalogoDto: {
-            readonly fato: components["schemas"]["FatoCandidatoView"];
-            readonly operadoresAdmitidos: readonly components["schemas"]["Operador"][];
-        };
-        readonly FatoPressuposto: {
-            readonly fatoCodigo: string;
-            readonly rotulo: null | string;
-            readonly tipoDeCampo: null | components["schemas"]["TipoDeCampo"];
-            readonly formato: null | components["schemas"]["FormatoTexto"];
-            readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
-            readonly calculadoDe: null | readonly string[];
-        };
-        readonly FatoValorDominioDto: {
-            readonly codigo: string;
-            readonly descricao: null | string;
-            /** Format: int32 */
-            readonly ordem: number;
-            readonly ativo: boolean;
-            readonly orientacao: null | string;
-        };
-        readonly FatoValorDominioViewItem: {
-            readonly codigo: string;
-            readonly descricao: null | string;
-            /** Format: int32 */
-            readonly ordem: number;
-            readonly ativo: boolean;
-            readonly orientacao?: null | string;
-        };
-        readonly FonteValoresFato: {
-            readonly codigo: components["schemas"]["FonteValoresFatoCodigo"];
+        readonly FonteValoresDado: {
+            readonly codigo: components["schemas"]["FonteValoresDadoCodigo"];
             readonly rotulo: string;
         };
         /**
@@ -3922,7 +3927,7 @@ export interface components {
          *     - `MUNICIPIOS_PROVA_PRESENCIAL`: Municípios da prova presencial — Os valores são os municípios declarados para a prova presencial, pelo código do IBGE.
          * @enum {string}
          */
-        readonly FonteValoresFatoCodigo: FonteValoresFatoCodigo;
+        readonly FonteValoresDadoCodigo: FonteValoresDadoCodigo;
         readonly FormaAceite: {
             readonly codigo: components["schemas"]["FormaAceiteCodigo"];
             readonly rotulo: string;
@@ -4009,7 +4014,7 @@ export interface components {
         readonly GrupoAvaliado: {
             readonly codigo: string;
             readonly paginaCodigo: string;
-            readonly estado: components["schemas"]["EstadoFatoCodigo"];
+            readonly estado: components["schemas"]["EstadoDadoCodigo"];
             readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeAvaliadas"];
             readonly ocorrencias: components["schemas"]["OcorrenciasAvaliadas"];
         };
@@ -4026,7 +4031,7 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regras: components["schemas"]["ExibicaoEObrigatoriedadeInput"];
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly subitens: readonly components["schemas"]["FatoColetadoInput"][];
+            readonly subitens: readonly components["schemas"]["DadoColetadoInput"][];
             readonly paginaCodigo?: null | string;
         };
         readonly GrupoDeDocumentosDoModeloDto: {
@@ -4131,7 +4136,7 @@ export interface components {
             readonly aprovacao: components["schemas"]["AprovacaoDaProtecaoDto"];
         };
         readonly ItemDoModeloDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             /** Format: int32 */
             readonly ordem: number;
             readonly paginaCodigo: null | string;
@@ -4151,14 +4156,20 @@ export interface components {
             readonly id: string;
         };
         readonly ItemPortavel: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regras: components["schemas"]["RegrasDoCampoInput"];
             readonly oferta?: null | readonly string[];
             readonly formato?: null | components["schemas"]["FormatoTextoCodigo"];
+            readonly multivalorado?: null | boolean;
+            readonly campoDeEscolha?: null | boolean;
+            /** Format: int32 */
+            readonly quantidadeMinimaDeEscolhas?: null | number;
+            /** Format: int32 */
+            readonly quantidadeMaximaDeEscolhas?: null | number;
         };
         readonly ItemPreVisualizadoDto: {
-            readonly fatoCodigo: string;
+            readonly dadoCodigo: string;
             readonly paginaCodigo: string;
             readonly visivel: components["schemas"]["TernarioCodigo"];
             readonly obrigatorio: components["schemas"]["TernarioCodigo"];
@@ -4271,7 +4282,7 @@ export interface components {
         };
         readonly OcorrenciaAvaliada: {
             readonly id: string;
-            readonly estado: components["schemas"]["EstadoFatoCodigo"];
+            readonly estado: components["schemas"]["EstadoDadoCodigo"];
             readonly campos: readonly components["schemas"]["CampoAvaliado"][];
         };
         readonly OcorrenciaPreVisualizadaDto: {
@@ -4350,7 +4361,7 @@ export interface components {
             readonly definitivas: boolean;
         };
         /**
-         * @description O que o fato agregado calcula a partir das ocorrências de um grupo repetível.
+         * @description O que o dado agregado calcula a partir das ocorrências de um grupo repetível.
          *
          *     - `EXISTE`: Existe alguma ocorrência — Verdadeiro quando ao menos uma ocorrência do grupo respondeu sim.
          *     - `VALORES_PRESENTES`: Valores presentes nas ocorrências — Os valores diferentes que as ocorrências do grupo responderam.
@@ -4377,18 +4388,8 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly codigos: readonly string[];
         };
-        readonly OrigemDataFase: {
-            readonly codigo: components["schemas"]["OrigemDataFaseCodigo"];
-            readonly rotulo: string;
-        };
-        /**
-         * @description - `NO_EDITAL`: No edital — A data é fixada no edital: o período é obrigatório.
-         *     - `NA_EXECUCAO`: Na execução do processo — A data não é fixada no edital: a unidade responsável pela fase a define na execução, e o período é opcional.
-         * @enum {string}
-         */
-        readonly OrigemDataFaseCodigo: OrigemDataFaseCodigo;
-        readonly OrigemFato: {
-            readonly codigo: components["schemas"]["OrigemFatoCodigo"];
+        readonly OrigemDado: {
+            readonly codigo: components["schemas"]["OrigemDadoCodigo"];
             readonly rotulo: string;
         };
         /**
@@ -4399,7 +4400,17 @@ export interface components {
          *     - `INTEGRACAO`: Integração — O valor é recebido de uma integração com outro sistema.
          * @enum {string}
          */
-        readonly OrigemFatoCodigo: OrigemFatoCodigo;
+        readonly OrigemDadoCodigo: OrigemDadoCodigo;
+        readonly OrigemDataFase: {
+            readonly codigo: components["schemas"]["OrigemDataFaseCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `NO_EDITAL`: No edital — A data é fixada no edital: o período é obrigatório.
+         *     - `NA_EXECUCAO`: Na execução do processo — A data não é fixada no edital: a unidade responsável pela fase a define na execução, e o período é opcional.
+         * @enum {string}
+         */
+        readonly OrigemDataFaseCodigo: OrigemDataFaseCodigo;
         readonly PaginaApresentada: {
             readonly codigo: string;
             readonly codigoNasRegras: null | string;
@@ -4534,7 +4545,7 @@ export interface components {
             };
         };
         readonly PressupostosDoFormulario: {
-            readonly fatos: readonly components["schemas"]["FatoPressuposto"][];
+            readonly dados: readonly components["schemas"]["DadoPressuposto"][];
             readonly datasDeReferenciaDosDados: readonly components["schemas"]["DataDeReferenciaDoDado"][];
             readonly fusoDoEnvio: null | string;
         };
@@ -4604,7 +4615,7 @@ export interface components {
          * @enum {string}
          */
         readonly ProgramaDeOfertaCodigo: ProgramaDeOfertaCodigo;
-        readonly ProtecaoDoFatoDto: {
+        readonly ProtecaoDoDadoDto: {
             readonly classificacao: components["schemas"]["ClassificacaoDeProtecao"];
             readonly finalidade: string;
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamento"];
@@ -4633,6 +4644,10 @@ export interface components {
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
+        };
+        readonly RecusaDeEscolhaPortavel: {
+            readonly campo: string;
+            readonly codigo: string;
         };
         readonly ReferenciaReservaDemograficaDto: {
             /** Format: uuid */
@@ -4762,8 +4777,8 @@ export interface components {
             readonly prazoDeEmissao?: null | components["schemas"]["PrazoDeEmissaoDoModeloInput"];
             readonly validade?: null | components["schemas"]["ValidadeDoDocumentoDoModeloInput"];
         };
-        readonly ResolucaoDoFatoDto: {
-            readonly origem: components["schemas"]["OrigemFato"];
+        readonly ResolucaoDoDadoDto: {
+            readonly origem: components["schemas"]["OrigemDado"];
             readonly pontoResolucao: string;
             readonly binding: string;
         };
@@ -4774,7 +4789,7 @@ export interface components {
             /** Format: double */
             readonly maximo: null | number;
             readonly entradas: null | readonly components["schemas"]["OpcoesCondicionadasDto"][];
-            readonly fatos: null | readonly string[];
+            readonly dados: null | readonly string[];
             readonly dataMinima: null | components["schemas"]["LimiteDeDataDto"];
             readonly dataMaxima: null | components["schemas"]["LimiteDeDataDto"];
         };
@@ -4785,7 +4800,7 @@ export interface components {
             /** Format: double */
             readonly maximo?: null | number;
             readonly entradas?: null | readonly components["schemas"]["OpcoesCondicionadasInput"][];
-            readonly fatos?: null | readonly string[];
+            readonly dados?: null | readonly string[];
             readonly dataMinima?: null | components["schemas"]["LimiteDeDataInput"];
             readonly dataMaxima?: null | components["schemas"]["LimiteDeDataInput"];
         };
@@ -4797,7 +4812,7 @@ export interface components {
             /** Format: int32 */
             readonly tiposDeDocumento: number;
             /** Format: int32 */
-            readonly fatos: number;
+            readonly dados: number;
         };
         readonly SolicitarAprovacaoDaProtecaoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -5202,7 +5217,7 @@ export interface components {
          *     - `OPCOES_PERMITIDAS`: Opções permitidas — A resposta escolhe entre opções fixas ou condicionadas a respostas anteriores.
          *     - `OPCOES_DAS_RESPOSTAS`: Opções formadas pelas respostas — A resposta escolhe entre as respostas dadas a itens anteriores.
          *     - `MUNICIPIOS_DA_UF`: Municípios do estado — A resposta é um município do estado respondido num item anterior.
-         *     - `FORMATO_TEXTO`: Formato do texto — A resposta de texto está no formato do fato no catálogo, como CPF ou e-mail. Vem do catálogo e não se declara no item.
+         *     - `FORMATO_TEXTO`: Formato do texto — A resposta de texto está no formato do dado no catálogo, como CPF ou e-mail. Vem do catálogo e não se declara no item.
          *     - `FAIXA_DE_DATA`: Faixa de data — A resposta de data fica entre uma data mínima e uma máxima, fixas ou contadas do dia do envio.
          * @enum {string}
          */
@@ -5289,9 +5304,9 @@ export interface components {
             readonly descricao?: null | string;
             readonly orientacao?: null | string;
         };
-        readonly ValoresDoFatoDto: {
-            readonly fonte: null | components["schemas"]["FonteValoresFato"];
-            readonly declarados: readonly components["schemas"]["FatoValorDominioDto"][];
+        readonly ValoresDoDadoDto: {
+            readonly fonte: null | components["schemas"]["FonteValoresDado"];
+            readonly declarados: readonly components["schemas"]["DadoValorDominioDto"][];
         };
         readonly ValorSelecionavel: {
             readonly codigo: string;
@@ -7436,7 +7451,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.fato-candidato.v1+json": readonly components["schemas"]["FatoDoCatalogoDto"][];
+                    readonly "application/vnd.uniplus.dado-candidato.v1+json": readonly components["schemas"]["DadoDoCatalogoDto"][];
                 };
             };
             /** @description Not Acceptable */
@@ -7467,7 +7482,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.fato-candidato.v1+json": components["schemas"]["FatoDoCatalogoDto"];
+                    readonly "application/vnd.uniplus.dado-candidato.v1+json": components["schemas"]["DadoDoCatalogoDto"];
                 };
             };
             /** @description Not Found */
@@ -7493,14 +7508,14 @@ export interface operations {
     readonly ListarDadosDoCandidatoParaManutencao: {
         readonly parameters: {
             readonly query?: {
-                readonly origem?: components["schemas"]["OrigemFatoCodigo"];
+                readonly origem?: components["schemas"]["OrigemDadoCodigo"];
                 readonly ativo?: boolean;
                 /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                 readonly cursor?: string;
                 /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
                 readonly limit?: number;
                 /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
-                readonly direction?: PathsApiConfiguracaoAdminFatosCandidatoGetParametersQueryDirection;
+                readonly direction?: PathsApiConfiguracaoAdminDadosCandidatoGetParametersQueryDirection;
             };
             readonly header?: never;
             readonly path?: never;
@@ -7518,7 +7533,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.fato-candidato.v1+json": readonly components["schemas"]["FatoDeManutencaoDto"][];
+                    readonly "application/vnd.uniplus.dado-candidato.v1+json": readonly components["schemas"]["DadoDeManutencaoDto"][];
                 };
             };
             /** @description Bad Request */
@@ -7589,9 +7604,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["CriarFatoCandidatoCommand"];
-                readonly "text/json": components["schemas"]["CriarFatoCandidatoCommand"];
-                readonly "application/*+json": components["schemas"]["CriarFatoCandidatoCommand"];
+                readonly "application/json": components["schemas"]["CriarDadoCandidatoCommand"];
+                readonly "text/json": components["schemas"]["CriarDadoCandidatoCommand"];
+                readonly "application/*+json": components["schemas"]["CriarDadoCandidatoCommand"];
             };
         };
         readonly responses: {
@@ -7679,7 +7694,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.fato-candidato.v1+json": components["schemas"]["FatoDeManutencaoDto"];
+                    readonly "application/vnd.uniplus.dado-candidato.v1+json": components["schemas"]["DadoDeManutencaoDto"];
                 };
             };
             /** @description Unauthorized */
@@ -7734,9 +7749,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["DescritivoDoFatoInput"];
-                readonly "text/json": components["schemas"]["DescritivoDoFatoInput"];
-                readonly "application/*+json": components["schemas"]["DescritivoDoFatoInput"];
+                readonly "application/json": components["schemas"]["DescritivoDoDadoInput"];
+                readonly "text/json": components["schemas"]["DescritivoDoDadoInput"];
+                readonly "application/*+json": components["schemas"]["DescritivoDoDadoInput"];
             };
         };
         readonly responses: {
@@ -7889,9 +7904,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["CriarFatoDerivadoCommand"];
-                readonly "text/json": components["schemas"]["CriarFatoDerivadoCommand"];
-                readonly "application/*+json": components["schemas"]["CriarFatoDerivadoCommand"];
+                readonly "application/json": components["schemas"]["CriarDadoDerivadoCommand"];
+                readonly "text/json": components["schemas"]["CriarDadoDerivadoCommand"];
+                readonly "application/*+json": components["schemas"]["CriarDadoDerivadoCommand"];
             };
         };
         readonly responses: {
@@ -7974,9 +7989,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["CriarFatoAgregadoCommand"];
-                readonly "text/json": components["schemas"]["CriarFatoAgregadoCommand"];
-                readonly "application/*+json": components["schemas"]["CriarFatoAgregadoCommand"];
+                readonly "application/json": components["schemas"]["CriarDadoAgregadoCommand"];
+                readonly "text/json": components["schemas"]["CriarDadoAgregadoCommand"];
+                readonly "application/*+json": components["schemas"]["CriarDadoAgregadoCommand"];
             };
         };
         readonly responses: {
@@ -8153,9 +8168,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["DefinicaoDoFatoInput"];
-                readonly "text/json": components["schemas"]["DefinicaoDoFatoInput"];
-                readonly "application/*+json": components["schemas"]["DefinicaoDoFatoInput"];
+                readonly "application/json": components["schemas"]["DefinicaoDoDadoInput"];
+                readonly "text/json": components["schemas"]["DefinicaoDoDadoInput"];
+                readonly "application/*+json": components["schemas"]["DefinicaoDoDadoInput"];
             };
         };
         readonly responses: {
@@ -15872,7 +15887,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.codigo-estado-de-fato.v1+json": readonly components["schemas"]["EstadoFato"][];
+                    readonly "application/vnd.uniplus.codigo-estado-de-dado.v1+json": readonly components["schemas"]["EstadoDado"][];
                 };
             };
             /** @description Not Acceptable */
@@ -16379,7 +16394,7 @@ export interface operations {
             };
         };
     };
-    readonly ListarOrigensFato: {
+    readonly ListarOrigensDado: {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -16394,7 +16409,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.origem-fato.v1+json": readonly components["schemas"]["OrigemFato"][];
+                    readonly "application/vnd.uniplus.origem-dado.v1+json": readonly components["schemas"]["OrigemDado"][];
                 };
             };
             /** @description Not Acceptable */
@@ -16408,7 +16423,7 @@ export interface operations {
             };
         };
     };
-    readonly ListarFontesValoresFato: {
+    readonly ListarFontesValoresDado: {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -16423,7 +16438,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.fonte-valores-fato.v1+json": readonly components["schemas"]["FonteValoresFato"][];
+                    readonly "application/vnd.uniplus.fonte-valores-dado.v1+json": readonly components["schemas"]["FonteValoresDado"][];
                 };
             };
             /** @description Not Acceptable */
@@ -16466,7 +16481,7 @@ export interface operations {
             };
         };
     };
-    readonly ListarEscoposFato: {
+    readonly ListarEscoposDado: {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -16481,7 +16496,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.escopo-fato.v1+json": readonly components["schemas"]["EscopoFato"][];
+                    readonly "application/vnd.uniplus.escopo-dado.v1+json": readonly components["schemas"]["EscopoDado"][];
                 };
             };
             /** @description Not Acceptable */
@@ -16788,7 +16803,7 @@ export enum PathsApiConfiguracaoCursosGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }
-export enum PathsApiConfiguracaoAdminFatosCandidatoGetParametersQueryDirection {
+export enum PathsApiConfiguracaoAdminDadosCandidatoGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }
@@ -16939,17 +16954,17 @@ export enum EscolhaDoPrazoDeEmissaoCodigo {
     SEM_PRAZO = "SEM_PRAZO",
     COM_PRAZO = "COM_PRAZO"
 }
-export enum EscopoFatoCodigo {
+export enum EscopoDadoCodigo {
     CANDIDATO = "CANDIDATO",
     MEMBRO_GRUPO = "MEMBRO_GRUPO"
 }
-export enum EstadoFatoCodigo {
+export enum EstadoDadoCodigo {
     INDETERMINADO = "INDETERMINADO",
     NAO_APLICAVEL = "NAO_APLICAVEL",
     RESOLVIDO = "RESOLVIDO",
     NAO_INFORMADO = "NAO_INFORMADO"
 }
-export enum FonteValoresFatoCodigo {
+export enum FonteValoresDadoCodigo {
     CATALOGO = "CATALOGO",
     OPCOES_DO_PROCESSO = "OPCOES_DO_PROCESSO",
     MODALIDADE = "MODALIDADE",
@@ -17015,14 +17030,14 @@ export enum OperadorCodigo {
     DIFERENTE = "DIFERENTE",
     NENHUM_DE = "NENHUM_DE"
 }
-export enum OrigemDataFaseCodigo {
-    NO_EDITAL = "NO_EDITAL",
-    NA_EXECUCAO = "NA_EXECUCAO"
-}
-export enum OrigemFatoCodigo {
+export enum OrigemDadoCodigo {
     CALCULADO = "CALCULADO",
     DECLARADO = "DECLARADO",
     INTEGRACAO = "INTEGRACAO"
+}
+export enum OrigemDataFaseCodigo {
+    NO_EDITAL = "NO_EDITAL",
+    NA_EXECUCAO = "NA_EXECUCAO"
 }
 export enum PapelDaBancaCodigo {
     AVALIA_O_MERITO = "AVALIA_O_MERITO",

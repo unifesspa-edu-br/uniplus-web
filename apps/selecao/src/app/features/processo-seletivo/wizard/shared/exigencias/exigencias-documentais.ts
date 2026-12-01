@@ -38,7 +38,7 @@ import { limitesDoArquivo, type RestricaoDeArquivo } from './arquivo-da-exigenci
 /** Aplicabilidade e gatilho, no vocabulário do wire. */
 export const APLICABILIDADE_GERAL = 'GERAL';
 export const APLICABILIDADE_CONDICIONAL = 'CONDICIONAL';
-export const FATO_MODALIDADE = 'MODALIDADE';
+export const DADO_MODALIDADE = 'MODALIDADE';
 
 /**
  * Uma exigência recém-declarada, antes de o operador dizer qualquer coisa sobre ela. Nasce

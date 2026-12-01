@@ -2,7 +2,7 @@ import {
   BlocoSistemaCodigo,
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
-  type FatoColetadoDto,
+  type DadoColetadoDto,
   type FormularioDto,
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/selecao';
@@ -30,7 +30,7 @@ export function paginaDoServidor(
   };
 }
 
-const SEM_FORMATO_NEM_OPCOES: Pick<FatoColetadoDto, 'regras' | 'formato' | 'opcoes'> = {
+const SEM_FORMATO_NEM_OPCOES: Pick<DadoColetadoDto, 'regras' | 'formato' | 'opcoes'> = {
   regras: {
     exibicao: null,
     obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
@@ -44,22 +44,22 @@ const SEM_FORMATO_NEM_OPCOES: Pick<FatoColetadoDto, 'regras' | 'formato' | 'opco
 function apresentacaoDoCampo(
   rotulo: string,
   tipoDeCampo: TipoDeCampoCodigo,
-): FatoColetadoDto['apresentacao'] {
+): DadoColetadoDto['apresentacao'] {
   return { rotulo, tipoDeCampo: rotulado(tipoDeCampo), ajuda: null, pedirConfirmacao: false };
 }
 
-/** O campo obrigatório de um fato como o servidor o devolve, sem restrição nem impedimento. */
+/** O campo obrigatório de um dado como o servidor o devolve, sem restrição nem impedimento. */
 export function campoDoServidor(
-  fatoCodigo: string,
+  dadoCodigo: string,
   ordem: number,
   paginaCodigo: string,
   tipoDeCampo = TipoDeCampoCodigo.TEXTO,
-): FatoColetadoDto {
+): DadoColetadoDto {
   return {
-    fatoCodigo,
+    dadoCodigo,
     ordem,
     paginaCodigo,
-    apresentacao: apresentacaoDoCampo(fatoCodigo, tipoDeCampo),
+    apresentacao: apresentacaoDoCampo(dadoCodigo, tipoDeCampo),
     ...SEM_FORMATO_NEM_OPCOES,
   };
 }

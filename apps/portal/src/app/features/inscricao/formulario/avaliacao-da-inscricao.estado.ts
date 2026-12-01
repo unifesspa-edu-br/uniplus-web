@@ -227,8 +227,8 @@ export class AvaliacaoDaInscricaoEstado {
 }
 
 /**
- * As respostas de que a avaliação depende, numa forma comparável: os fatos, os subitens das ocorrências
- * (`GRUPO.FATO`) e as ocorrências de cada grupo. Duas simulações com a mesma impressão dão a mesma
+ * As respostas de que a avaliação depende, numa forma comparável: os dados, os subitens das ocorrências
+ * (`GRUPO.DADO`) e as ocorrências de cada grupo. Duas simulações com a mesma impressão dão a mesma
  * avaliação.
  */
 export function impressaoDasDependencias(
@@ -237,18 +237,18 @@ export function impressaoDasDependencias(
 ): string | null {
   if (dependencias === null) return null;
   const grupos = simulacao.grupos ?? {};
-  const fatos = dependencias.fatos.map((fato) => [fato, respostaDoFato(simulacao, fato)]);
+  const dados = dependencias.dados.map((dado) => [dado, respostaDoDado(simulacao, dado)]);
   const ocorrencias = dependencias.grupos.map((grupo) => [
     grupo,
     (grupos[grupo] ?? []).map((o) => o.id),
   ]);
-  return JSON.stringify([fatos, ocorrencias]);
+  return JSON.stringify([dados, ocorrencias]);
 }
 
-/** A resposta de um fato direto, ou as respostas do subitem (`GRUPO.FATO`) em cada ocorrência do grupo. */
-function respostaDoFato(simulacao: SimulacaoDoFormulario, fato: string): unknown {
-  const [grupo, subitem] = fato.split('.');
-  if (subitem === undefined) return (simulacao.respostas ?? {})[fato] ?? null;
+/** A resposta de um dado direto, ou as respostas do subitem (`GRUPO.DADO`) em cada ocorrência do grupo. */
+function respostaDoDado(simulacao: SimulacaoDoFormulario, dado: string): unknown {
+  const [grupo, subitem] = dado.split('.');
+  if (subitem === undefined) return (simulacao.respostas ?? {})[dado] ?? null;
   return ((simulacao.grupos ?? {})[grupo] ?? []).map((o) => [o.id, o.respostas?.[subitem] ?? null]);
 }
 

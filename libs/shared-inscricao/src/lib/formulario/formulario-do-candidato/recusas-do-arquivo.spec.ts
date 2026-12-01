@@ -7,7 +7,7 @@ describe('recusas do arquivo', () => {
       paginas: [],
       termos: [],
       regras: {},
-      pressupostos: { fatos: [] },
+      pressupostos: { dados: [] },
       coleta: {
         itens: [],
         grupos: [

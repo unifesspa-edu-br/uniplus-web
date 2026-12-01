@@ -1,4 +1,4 @@
-import type { EstadoDoFato, Fatos, Ternario } from './logica';
+import type { EstadoDoDado, Dados, Ternario } from './logica';
 import type { ValorJson } from './regras-do-formulario';
 import type { OpcoesDaRestricao } from './restricoes';
 
@@ -7,23 +7,23 @@ export interface OcorrenciaRespondida {
   readonly respostas: ReadonlyMap<string, ValorJson>;
 }
 
-/** As respostas já lidas e dentro da oferta, as seções concluídas e os fatos conhecidos de fora. */
+/** As respostas já lidas e dentro da oferta, as seções concluídas e os dados conhecidos de fora. */
 export interface EntradaDaAvaliacao {
   readonly respostas: ReadonlyMap<string, ValorJson>;
   readonly grupos: ReadonlyMap<string, readonly OcorrenciaRespondida[]>;
   readonly paginasConcluidas: ReadonlySet<string>;
-  readonly fatosConhecidos: Fatos;
+  readonly dadosConhecidos: Dados;
   /** O dia do envio, `AAAA-MM-DD`; nulo quando o envio não se sabe. */
   readonly diaDoEnvio: string | null;
   /**
-   * Os fatos de resposta fixa, que vêm da conta: valem como estão, sem conferência das restrições
+   * Os dados de resposta fixa, que vêm da conta: valem como estão, sem conferência das restrições
    * (formato, tamanho), porque o candidato não tem como corrigi-los.
    */
-  readonly fatosFixos?: ReadonlySet<string>;
+  readonly dadosFixos?: ReadonlySet<string>;
 }
 
 export interface ItemAvaliado {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly paginaCodigo: string;
   readonly visivel: Ternario;
   readonly obrigatorio: Ternario;
@@ -35,8 +35,8 @@ export interface ItemAvaliado {
 export interface OcorrenciaAvaliadaInterna {
   readonly id: string;
   readonly itens: readonly ItemAvaliado[];
-  readonly fatos: Fatos;
-  readonly estado: EstadoDoFato;
+  readonly dados: Dados;
+  readonly estado: EstadoDoDado;
 }
 
 export interface GrupoAvaliadoInterno {
@@ -44,14 +44,14 @@ export interface GrupoAvaliadoInterno {
   readonly paginaCodigo: string;
   readonly visivel: Ternario;
   readonly obrigatorio: Ternario;
-  readonly estado: EstadoDoFato;
+  readonly estado: EstadoDoDado;
   readonly contagemValida: boolean;
   readonly ocorrenciaDoCandidatoValida: boolean;
   readonly ocorrencias: readonly OcorrenciaAvaliadaInterna[];
 }
 
 export interface AvaliacaoInterna {
-  readonly fatos: Fatos;
+  readonly dados: Dados;
   readonly paginas: readonly { readonly codigo: string; readonly visivel: Ternario }[];
   readonly itens: readonly ItemAvaliado[];
   readonly grupos: readonly GrupoAvaliadoInterno[];

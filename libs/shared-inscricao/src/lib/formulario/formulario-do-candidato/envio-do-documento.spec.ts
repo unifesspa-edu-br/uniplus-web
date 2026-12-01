@@ -210,6 +210,25 @@ describe('Envio do arquivo de um documento exigido', () => {
     expect(tela.querySelector('button[aria-label^="Tentar enviar novamente"]')).toBeNull();
   });
 
+  it.each([
+    ['SUBSTITUIDO', 'O arquivo foi substituído por outro.'],
+    ['RETIRADO', 'O arquivo foi retirado.'],
+  ] as const)('mostra %s como informação ao candidato', (situacao, mensagem) => {
+    const tela = montar({
+      arquivos: [{ ...CONFIRMADO, situacao, mensagem: null }],
+      podeRemover: true,
+    });
+    const item = tela.querySelector('.uni-uploader__item');
+
+    expect(item?.textContent).toContain(mensagem);
+    expect(item?.querySelector('[role="status"]')?.textContent).toContain(mensagem);
+    expect(item?.querySelector('[role="progressbar"]')).toBeNull();
+    expect(item?.querySelector('button[aria-label^="Remover"]')).toBeNull();
+    expect(item?.classList.contains('is-error')).toBe(false);
+    expect(item?.querySelector('[role="alert"]')).toBeNull();
+    expect(item?.querySelector('button[aria-label^="Tentar enviar novamente"]')).toBeNull();
+  });
+
   it('o resultado da avaliação prevalece sobre o arquivo que o envio guardou em verificação', () => {
     envio.arquivos.set([
       {

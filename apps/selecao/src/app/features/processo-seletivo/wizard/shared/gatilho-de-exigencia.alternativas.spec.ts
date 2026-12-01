@@ -62,9 +62,9 @@ describe('as alternativas do gatilho', () => {
     );
 
     expect(titulo.condicoes).toEqual([
-      { clausula: 1, fato: 'NACIONALIDADE', operador: 'DIFERENTE', valor: '"ESTRANGEIRA"' },
-      { clausula: 1, fato: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' },
-      { clausula: 1, fato: 'FAIXA_ETARIA', operador: 'MAIOR_IGUAL', valor: '18' },
+      { clausula: 1, dado: 'NACIONALIDADE', operador: 'DIFERENTE', valor: '"ESTRANGEIRA"' },
+      { clausula: 1, dado: 'SEXO', operador: 'DIFERENTE', valor: '"FEMININO"' },
+      { clausula: 1, dado: 'FAIXA_ETARIA', operador: 'MAIOR_IGUAL', valor: '18' },
     ]);
     expect(clausulasDoGatilho(titulo)).toHaveLength(1);
     expect(problemasDoGatilho(titulo, catalogo())).toEqual([]);
@@ -82,7 +82,7 @@ describe('as alternativas do gatilho', () => {
 
     const clausulas = clausulasDoGatilho(comDuas);
     expect(clausulas.map((c) => c.numero)).toEqual([1, 2]);
-    expect(clausulas[1].condicoes[0].condicao.fato).toBe('COR_RACA');
+    expect(clausulas[1].condicoes[0].condicao.dado).toBe('COR_RACA');
   });
 
   /**
@@ -97,7 +97,7 @@ describe('as alternativas do gatilho', () => {
     );
     const restritaPorModalidade = comModalidades(comDuas, ['LB_PPI']);
 
-    const daModalidade = restritaPorModalidade.condicoes.filter((c) => c.fato === 'MODALIDADE');
+    const daModalidade = restritaPorModalidade.condicoes.filter((c) => c.dado === 'MODALIDADE');
     expect(daModalidade.map((c) => c.clausula)).toEqual([1, 2]);
   });
 
@@ -109,7 +109,7 @@ describe('as alternativas do gatilho', () => {
     const comDuas = comClausula(restritaPorModalidade, escolhivel(COR_RACA));
 
     const naSegunda = comDuas.condicoes.filter((c) => c.clausula === 2);
-    expect(naSegunda.map((c) => c.fato)).toContain('MODALIDADE');
+    expect(naSegunda.map((c) => c.dado)).toContain('MODALIDADE');
   });
 
   /** O controle de "quem deve entregar" é quem edita a modalidade; ela não se repete aqui. */
@@ -117,10 +117,10 @@ describe('as alternativas do gatilho', () => {
     const restritaPorModalidade = comModalidades(comCondicao(exigencia(), 1, escolhivel(SEXO)), [
       'LB_PPI',
     ]);
-    const fatos = clausulasDoGatilho(restritaPorModalidade).flatMap((c) =>
-      c.condicoes.map((p) => p.condicao.fato),
+    const dados = clausulasDoGatilho(restritaPorModalidade).flatMap((c) =>
+      c.condicoes.map((p) => p.condicao.dado),
     );
-    expect(fatos).toEqual(['SEXO']);
+    expect(dados).toEqual(['SEXO']);
   });
 
   it('remover a última condição de uma alternativa remove a alternativa junto', () => {
@@ -145,23 +145,23 @@ describe('as alternativas do gatilho', () => {
 });
 
 describe('o que a tela recusa antes de gravar', () => {
-  it('condição sem valor é acusada nomeando o fato', () => {
+  it('condição sem valor é acusada nomeando o dado', () => {
     const semValor = comCondicao(exigencia(), 1, escolhivel(SEXO));
     expect(problemasDoGatilho(semValor, catalogo())).toEqual(['"Sexo" está sem valor']);
   });
 
-  it('fato que saiu do catálogo é acusado pelo código', () => {
+  it('dado que saiu do catálogo é acusado pelo código', () => {
     const orfa = exigencia({
-      condicoes: [{ clausula: 1, fato: 'RELIGIAO', operador: 'IGUAL', valor: '"X"' }],
+      condicoes: [{ clausula: 1, dado: 'RELIGIAO', operador: 'IGUAL', valor: '"X"' }],
     });
     expect(problemasDoGatilho(orfa, catalogo())).toEqual([
-      'o fato "RELIGIAO" não está no catálogo',
+      'o dado "RELIGIAO" não está no catálogo',
     ]);
   });
 
   it('comparação que o domínio não admite é acusada', () => {
     const incompativel = exigencia({
-      condicoes: [{ clausula: 1, fato: 'PCD', operador: 'MAIOR_IGUAL', valor: 'true' }],
+      condicoes: [{ clausula: 1, dado: 'PCD', operador: 'MAIOR_IGUAL', valor: 'true' }],
     });
     expect(problemasDoGatilho(incompativel, catalogo())).toEqual([
       '"Pessoa com deficiência" não admite a comparação escolhida',
@@ -170,7 +170,7 @@ describe('o que a tela recusa antes de gravar', () => {
 
   it('valor fora do domínio declarado é acusado antes do servidor', () => {
     const fora = exigencia({
-      condicoes: [{ clausula: 1, fato: 'SEXO', operador: 'IGUAL', valor: '"OUTRO"' }],
+      condicoes: [{ clausula: 1, dado: 'SEXO', operador: 'IGUAL', valor: '"OUTRO"' }],
     });
     expect(problemasDoGatilho(fora, catalogo())).toEqual([
       '"Sexo" cita OUTRO, fora do domínio declarado',
@@ -178,14 +178,14 @@ describe('o que a tela recusa antes de gravar', () => {
   });
 
   /**
-   * Fato que está no catálogo mas cujo domínio vem da oferta do processo, e o processo parou de
+   * Dado que está no catálogo mas cujo domínio vem da oferta do processo, e o processo parou de
    * ofertar valor algum: dizer que ele "não está no catálogo" mandaria procurar no lugar
    * errado — o cadastro institucional —, quando o que falta é a oferta deste certame.
    */
-  it('fato sem valor ofertado é acusado pela oferta, não pelo catálogo', () => {
+  it('dado sem valor ofertado é acusado pela oferta, não pelo catálogo', () => {
     const semOferta = exigencia({
       condicoes: [
-        { clausula: 1, fato: 'CONDICAO_ATENDIMENTO', operador: 'EM', valor: '["LIBRAS"]' },
+        { clausula: 1, dado: 'CONDICAO_ATENDIMENTO', operador: 'EM', valor: '["LIBRAS"]' },
       ],
     });
 
@@ -224,7 +224,7 @@ describe('o alcance por modalidade e o alcance declarado', () => {
     const todas = comModalidadesEscolhidas(restrita, ['AC', 'LB_PPI'], ['AC', 'LB_PPI']);
 
     expect(todas.aplicabilidade).toBe('CONDICIONAL');
-    expect(todas.condicoes.map((c) => c.fato)).toEqual(['SEXO']);
+    expect(todas.condicoes.map((c) => c.dado)).toEqual(['SEXO']);
   });
 
   /** Alcance parcial é restrição: a cláusula é escrita e a exigência passa a ser condicional. */
@@ -237,7 +237,7 @@ describe('o alcance por modalidade e o alcance declarado', () => {
 
     expect(restritaPorModalidade.aplicabilidade).toBe('CONDICIONAL');
     expect(restritaPorModalidade.condicoes).toEqual([
-      { clausula: 1, fato: 'MODALIDADE', operador: OperadorCodigo.ALGUM_DE, valor: '["LB_PPI"]' },
+      { clausula: 1, dado: 'MODALIDADE', operador: OperadorCodigo.ALGUM_DE, valor: '["LB_PPI"]' },
     ]);
   });
 

@@ -37,7 +37,7 @@ describe('CamposDaInscricaoDoProcessoApi', () => {
     expect(req.request.headers.get('Accept')).toBe(
       buildVendorMimeAccept('campo-revelado-da-inscricao', 1),
     );
-    req.flush({ fatoCodigo: 'CPF', valor: '699.598.363-71' });
+    req.flush({ dadoCodigo: 'CPF', valor: '699.598.363-71' });
 
     const resultado = await promessa;
     expect(resultado.ok && resultado.data.valor).toBe('699.598.363-71');
@@ -47,6 +47,6 @@ describe('CamposDaInscricaoDoProcessoApi', () => {
     void firstValueFrom(api.revelar('p-1', 'i-1', 'CPF', 'oc-2'));
 
     const req = controller.expectOne(`${ROTA}?ocorrencia=oc-2`);
-    req.flush({ fatoCodigo: 'CPF', valor: '699.598.363-71' });
+    req.flush({ dadoCodigo: 'CPF', valor: '699.598.363-71' });
   });
 });

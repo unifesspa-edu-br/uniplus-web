@@ -32,19 +32,19 @@
       <dt>Descrição</dt>
       <dd>{{ d.descricao || '—' }}</dd>
     </div>
-    @if (d.fato; as fato) {
+    @if (d.dado; as dado) {
       <div>
         <dt>Tipo do dado</dt>
-        <dd>{{ fato.dominio.rotulo }}</dd>
+        <dd>{{ dado.dominio.rotulo }}</dd>
       </div>
       <div>
         <dt>Cardinalidade</dt>
-        <dd>{{ fato.cardinalidade.rotulo }}</dd>
+        <dd>{{ dado.cardinalidade.rotulo }}</dd>
       </div>
       <div>
         <dt>Componente de exibição</dt>
         <dd>
-          {{ fato.componenteExibicao?.rotulo ?? rotuloDoPadrao }}
+          {{ dado.componenteExibicao?.rotulo ?? rotuloDoPadrao }}
         </dd>
       </div>
     }
@@ -64,11 +64,11 @@
     }
   </dl>
 </section>
-@if (d.fato?.valores?.length) {
+@if (d.dado?.valores?.length) {
   <section class="cfg-detalhe-secao">
     <h3 class="cfg-detalhe-secao__titulo">Valores possíveis</h3>
     <ul class="cfg-detalhe-valores">
-      @for (valor of d.fato?.valores; track valor.codigo) {
+      @for (valor of d.dado?.valores; track valor.codigo) {
         <li>
           <div>{{ valor.descricao || valor.codigo }}</div>
           @if (valor.orientacao) {

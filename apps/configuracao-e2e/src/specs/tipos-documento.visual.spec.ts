@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
-import { mockManifestacoesDosCadastros } from '../support/listas-de-tipos-e-fatos';
+import { mockManifestacoesDosCadastros } from '../support/listas-de-tipos-e-dados';
 import { laudoSeed, mockApi, novoCapturado, rgSeed } from '../support/tipos-documento-api';
 
 type VisualTheme = 'light' | 'dark' | 'contrast';

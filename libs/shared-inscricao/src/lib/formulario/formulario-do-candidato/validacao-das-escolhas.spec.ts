@@ -5,7 +5,7 @@ import { problemasDasEscolhas } from './validacao-das-escolhas';
 import type { CampoAvaliado } from './interpretador/regras-do-formulario';
 
 const avaliado: CampoAvaliado = {
-  fatoCodigo: 'IDIOMAS',
+  dadoCodigo: 'IDIOMAS',
   paginaCodigo: 'DADOS',
   estado: 'RESOLVIDO',
   regras: {
@@ -60,7 +60,7 @@ describe('validação das escolhas', () => {
   });
 
   it('aplica os limites a outros campos de múltiplas escolhas', () => {
-    const outro = { ...campo, fatoCodigo: 'IDIOMAS', quantidadeMinimaDeEscolhas: 2 };
+    const outro = { ...campo, dadoCodigo: 'IDIOMAS', quantidadeMinimaDeEscolhas: 2 };
     expect(problemasDasEscolhas(outro, avaliado, ['2024'], true)).toHaveLength(1);
     expect(problemasDasEscolhas(outro, avaliado, ['2024'], false)).toEqual([]);
   });
@@ -73,7 +73,7 @@ describe('validação das escolhas', () => {
       problemasDasEscolhas({ ...livre, quantidadeMaximaDeEscolhas: 1 }, avaliado, ['A', 'B'], true),
     ).toHaveLength(1);
     expect(
-      problemasDasEscolhas({ ...livre, fatoCodigo: 'EDICOES_DO_ENEM' }, avaliado, ['2024'], true),
+      problemasDasEscolhas({ ...livre, dadoCodigo: 'EDICOES_DO_ENEM' }, avaliado, ['2024'], true),
     ).toHaveLength(1);
   });
 

@@ -4,7 +4,7 @@ import {
   paraClausulasDoWire,
 } from '../editor-de-condicoes/condicoes/condicoes-no-wire';
 import { problemaDaCondicao } from '../editor-de-condicoes/condicoes/conferencia-da-condicao';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import type { PredicadoNoWire } from './modelo/tipos';
 
 /** O predicado na forma da API; sem condição, nulo — é como a API diz "sempre". */
@@ -33,9 +33,9 @@ export function recopiarSeMudouPorFora(
 /** O problema de cada condição em edição, pela posição dela — a forma que o editor de condições mostra. */
 export function problemasDasCondicoes(
   condicoes: readonly CondicaoEmClausula[],
-  fatos: readonly FatoEscolhivel[],
+  dados: readonly DadoEscolhivel[],
 ): Readonly<Record<number, string | undefined>> {
-  const porCodigo = new Map(fatos.map((fato) => [fato.codigo, fato]));
+  const porCodigo = new Map(dados.map((dado) => [dado.codigo, dado]));
   const problemas: Record<number, string | undefined> = {};
   condicoes.forEach((condicao, indice) => {
     problemas[indice] = problemaDaCondicao(condicao, porCodigo) ?? undefined;

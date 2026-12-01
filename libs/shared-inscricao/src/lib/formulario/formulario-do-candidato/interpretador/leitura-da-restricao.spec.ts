@@ -36,14 +36,14 @@ it('exige grupo de valores nas opções permitidas', () => {
     lerRestricao({ tipo: 'OPCOES_PERMITIDAS', entradas: [{ quando: [], valores: ['A'] }] }, 'r'),
   ).toBeDefined();
 });
-it('lê opções das respostas a partir de fatos citados', () => {
-  expect(lerRestricao({ tipo: 'OPCOES_DAS_RESPOSTAS', fatos: ['A'] }, 'r')).toBeDefined();
+it('lê opções das respostas a partir de dados citados', () => {
+  expect(lerRestricao({ tipo: 'OPCOES_DAS_RESPOSTAS', dados: ['A'] }, 'r')).toBeDefined();
 });
-it('exige exatamente um fato para municípios da UF', () => {
-  expect(() => lerRestricao({ tipo: 'MUNICIPIOS_DA_UF', fatos: ['A', 'B'] }, 'r')).toThrow(
-    'exatamente um fato',
+it('exige exatamente um dado para municípios da UF', () => {
+  expect(() => lerRestricao({ tipo: 'MUNICIPIOS_DA_UF', dados: ['A', 'B'] }, 'r')).toThrow(
+    'exatamente um dado',
   );
-  expect(lerRestricao({ tipo: 'MUNICIPIOS_DA_UF', fatos: ['A'] }, 'r')).toBeDefined();
+  expect(lerRestricao({ tipo: 'MUNICIPIOS_DA_UF', dados: ['A'] }, 'r')).toBeDefined();
 });
 it('exige limite na faixa de data', () => {
   expect(() => lerRestricao({ tipo: 'FAIXA_DE_DATA' }, 'r')).toThrow(

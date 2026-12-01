@@ -22,13 +22,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
-import { CatalogoDeFatos } from './wizard/passos/cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from './wizard/passos/cronograma/catalogos/catalogo-de-dados.service';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
 import { GravacaoDoCronograma } from './wizard/passos/cronograma/servicos/gravacao-do-cronograma.service';
 import { RecusasDasExigencias } from './wizard/passos/fase/documentos/recusas-das-exigencias.service';
 import { EstadoDoPassoDeVagas } from './wizard/passos/vagas/servicos/estado-do-passo-de-vagas';
 import {
-  CATALOGO as FATOS,
+  CATALOGO as DADOS,
   formularioDoRascunho,
   exigenciaCom,
   rascunhoCom,
@@ -59,7 +59,7 @@ const DISTRIBUICAO_COM_REGRA = {
   modalidades: [
     {
       ...DISTRIBUICAO.modalidades[0],
-      regraDeAplicabilidade: [[{ fato: 'RENDA_FAMILIAR', operador: 'IGUAL', valor: true }]],
+      regraDeAplicabilidade: [[{ dado: 'RENDA_FAMILIAR', operador: 'IGUAL', valor: true }]],
     },
   ],
 };
@@ -133,7 +133,7 @@ describe('Cabeçalho dos campos pressupostos pela página', () => {
 
   function prepararExigencia(store: ProcessoSeletivoPage['store']) {
     const exigencia = exigenciaCom('documento', [
-      { fato: 'RENDA_FAMILIAR', operador: 'IGUAL', valor: '1' },
+      { dado: 'RENDA_FAMILIAR', operador: 'IGUAL', valor: '1' },
     ]);
     store.patchSection('documentos', rascunhoCom({ ...exigencia, faseCodigo: 'INSCRICAO' }));
   }
@@ -168,8 +168,8 @@ describe('Cabeçalho dos campos pressupostos pela página', () => {
     const componente = elemento.componentInstance as VagasPassoComponent;
     vi.spyOn(componente, 'validar').mockReturnValue({ valid: true });
     vi.spyOn(componente, 'confirmacaoDeGravacao').mockReturnValue(null);
-    const catalogo = fixture.debugElement.injector.get(CatalogoDeFatos);
-    vi.spyOn(catalogo, 'fatos').mockReturnValue(FATOS);
+    const catalogo = fixture.debugElement.injector.get(CatalogoDeDados);
+    vi.spyOn(catalogo, 'dados').mockReturnValue(DADOS);
     vi.spyOn(catalogo, 'carregando').mockReturnValue(false);
     vi.spyOn(catalogo, 'erro').mockReturnValue(null);
   }

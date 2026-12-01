@@ -1,16 +1,16 @@
 import { cidadeDa, comoObjeto } from './endereco-do-campo';
 import type { ValorJson } from './interpretador/regras-do-formulario';
 
-/** Um fato que o sistema calcula das respostas: o valor e como ele aparece ao candidato. */
+/** Um dado que o sistema calcula das respostas: o valor e como ele aparece ao candidato. */
 export interface DerivadoDoSistema {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly valor: ValorJson;
   readonly exibicao: string;
 }
 
 /**
- * Os fatos que o servidor calcula na submissão, calculados aqui só para mostrar e para as regras que os
- * citam: a idade na data de referência dos fatos, e a UF e o município do endereço residencial. O
+ * Os dados que o servidor calcula na submissão, calculados aqui só para mostrar e para as regras que os
+ * citam: a idade na data de referência dos dados, e a UF e o município do endereço residencial. O
  * servidor é a autoridade — confere o endereço no Geo e recalcula tudo.
  */
 export function derivadosDoSistema(
@@ -32,16 +32,16 @@ function faixaEtariaDerivada(
   const idade = idadeEmAnos(nascimento, referencia);
   return idade === null
     ? []
-    : [{ fatoCodigo: 'FAIXA_ETARIA', valor: idade, exibicao: `${idade} anos` }];
+    : [{ dadoCodigo: 'FAIXA_ETARIA', valor: idade, exibicao: `${idade} anos` }];
 }
 
 function residenciaDerivada(respostas: Readonly<Record<string, ValorJson>>): DerivadoDoSistema[] {
   const cidade = cidadeDo(respostas['ENDERECO_RESIDENCIAL']);
   if (!cidade) return [];
   return [
-    { fatoCodigo: 'UF_RESIDENCIA', valor: cidade.uf, exibicao: cidade.uf },
+    { dadoCodigo: 'UF_RESIDENCIA', valor: cidade.uf, exibicao: cidade.uf },
     {
-      fatoCodigo: 'MUNICIPIO_RESIDENCIA',
+      dadoCodigo: 'MUNICIPIO_RESIDENCIA',
       valor: cidade.codigoIbge,
       exibicao: cidade.nome ? `${cidade.nome} (${cidade.uf})` : cidade.codigoIbge,
     },

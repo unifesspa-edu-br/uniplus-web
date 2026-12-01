@@ -42,7 +42,7 @@ async function mockRemocao(page: Page, respostas: readonly Resposta[], recarga: 
   let recargaRetida = comporte();
   let envios = 0;
   let removeu = false;
-  await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (r) =>
+  await page.route(/\/api\/configuracao\/dados-candidato(\?.*)?$/, (r) =>
     r.fulfill({ status: 200, headers: CORS_HEADERS, json: [] }),
   );
   await page.route(/\/api\/configuracao\/modalidades(\?.*)?$/, async (r) => {

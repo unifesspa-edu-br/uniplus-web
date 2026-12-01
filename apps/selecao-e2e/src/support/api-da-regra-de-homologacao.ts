@@ -44,8 +44,8 @@ export const REGRA_DE_HOMOLOGACAO_DO_CENARIO: RegraDeHomologacaoDto = {
           edicaoDoExame: 2025,
           motivoDesfavoravelCodigo: 'SEM_RESULTADO_INEP',
           enquadramento: [
-            [{ fato: 'MODALIDADE', operador: IGUAL, valor: 'AC' }],
-            [{ fato: 'OPTOU_PELAS_COTAS_DA_LEI', operador: IGUAL, valor: true }],
+            [{ dado: 'MODALIDADE', operador: IGUAL, valor: 'AC' }],
+            [{ dado: 'OPTOU_PELAS_COTAS_DA_LEI', operador: IGUAL, valor: true }],
           ],
         },
         {
@@ -99,13 +99,19 @@ export function novoServidorDaRegraDeHomologacao(): ServidorDaRegraDeHomologacao
 }
 
 function opcoesDasEdicoes(servidor: ServidorDaRegraDeHomologacao) {
-  if (servidor.edicoesDoEnem.length === 0) return PROCESSO_PUBLICADO_COMPLETO.opcoesDeclaradas;
-  const opcoes = servidor.edicoesDoEnem.map((ano, ordem) => ({
+  if (servidor.edicoesDoEnem.length === 0) return PROCESSO_PUBLICADO_COMPLETO.opcoesDosDados;
+  const opcoes = servidor.edicoesDoEnem.map((ano) => ({
     codigo: ano,
     rotulo: `ENEM ${ano}`,
-    ordem,
   }));
-  return [{ fatoCodigo: 'EDICOES_DO_ENEM', opcoes }];
+  return [
+    {
+      dadoCodigo: 'EDICOES_DO_ENEM',
+      opcoes,
+      quantidadeMinimaDeEscolhas: 1,
+      quantidadeMaximaDeEscolhas: null,
+    },
+  ];
 }
 
 function detalheDoProcesso(servidor: ServidorDaRegraDeHomologacao) {
@@ -114,7 +120,7 @@ function detalheDoProcesso(servidor: ServidorDaRegraDeHomologacao) {
     situacao: situacaoDoProcesso(servidor.publicado ? 'publicado' : 'rascunho'),
     cronogramaFases: [servidor.fase, ...PROCESSO_PUBLICADO_COMPLETO.cronogramaFases.slice(1)],
     formularios: formulariosNaFase(servidor.fase.id),
-    opcoesDeclaradas: opcoesDasEdicoes(servidor),
+    opcoesDosDados: opcoesDasEdicoes(servidor),
     atendimentoEspecializado: null,
     regrasDeComprovacao: PROCESSO_PUBLICADO_COMPLETO.regrasDeComprovacao.slice(0, 1),
     classificacao: { ...PROCESSO_PUBLICADO_COMPLETO.classificacao, regrasEliminacao: [] },

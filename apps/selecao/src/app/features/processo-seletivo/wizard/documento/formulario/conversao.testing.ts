@@ -13,7 +13,7 @@ import type {
 } from './resultado-da-conversao';
 
 export const CATALOGOS: CatalogosDaConversaoDoFormulario = {
-  fatos: [
+  dados: [
     { codigo: 'RENDA', tipoDeCampo: 'NUMERO' },
     { codigo: 'PARENTESCO', tipoDeCampo: 'ESCOLHA_UNICA' },
   ],
@@ -30,9 +30,7 @@ export function formulario(): DocumentoDaConfiguracaoFormulario {
     faseChave: 'inscricao',
     modeloOrigemCodigo: 'MODELO',
     paginas: [{ codigo: 'dados', tipo: TipoDaPaginaDoFormulario.SECAO }],
-    itens: [
-      { codigoDoDado: 'RENDA', exibicao: null, opcoes: [{ codigo: 'opcao', rotulo: 'Opção' }] },
-    ],
+    itens: [{ codigoDoDado: 'RENDA', exibicao: null }],
     grupos: [{ codigo: 'familia', subitens: [{ codigoDoDado: 'PARENTESCO' }] }],
     termos: [{ codigo: 'aceite', termoCodigo: 'CONSENTIMENTO', versaoNumero: 1 }],
   };

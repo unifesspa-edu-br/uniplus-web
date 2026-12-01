@@ -4,14 +4,14 @@ import {
   motivoDoGrupoForaDoLugar,
   orientacaoDaRecusaDaRepeticao,
   type NomesDaOrientacao,
-} from '../../../shared/orientacao-da-recusa-do-fato';
-import { recusaDaRepeticao, type ProducaoDosFatos } from '../../../shared/producao-dos-fatos';
+} from '../../../shared/orientacao-da-recusa-do-dado';
+import { recusaDaRepeticao, type ProducaoDosDados } from '../../../shared/producao-dos-dados';
 import type { RepeticaoDoDocumento } from '../tipos-da-conferencia';
 
 export function repeticaoDoDocumentoNaFase(
   exigencia: ExigenciaDeDocumento,
   atual: RepeticaoDaExigencia | null,
-  producao: ProducaoDosFatos,
+  producao: ProducaoDosDados,
   nomes: NomesDaOrientacao,
 ): RepeticaoDoDocumento {
   return {
@@ -25,7 +25,7 @@ export function repeticaoDoDocumentoNaFase(
 
 function gruposParaRepeticao(
   exigencia: ExigenciaDeDocumento,
-  producao: ProducaoDosFatos,
+  producao: ProducaoDosDados,
   nomes: NomesDaOrientacao,
 ): Pick<RepeticaoDoDocumento, 'oferecidos' | 'naoOferecidos'> {
   const avaliados = [...producao.grupos.values()].map(
@@ -42,7 +42,7 @@ function gruposParaRepeticao(
 function erroDaRepeticao(
   atual: RepeticaoDaExigencia | null,
   exigencia: ExigenciaDeDocumento,
-  producao: ProducaoDosFatos,
+  producao: ProducaoDosDados,
   nomes: NomesDaOrientacao,
 ): string | null {
   if (atual === null) return null;

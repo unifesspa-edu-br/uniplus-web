@@ -1,12 +1,12 @@
 import type { CriterioDesempateConfigurado } from '../../processo-seletivo.models';
-import { problemaDaCondicao, type FatoEscolhivel } from '../../shared/gatilho-de-exigencia';
+import { problemaDaCondicao, type DadoEscolhivel } from '../../shared/gatilho-de-exigencia';
 import { inteiroNaForma } from '../../shared/numero-do-campo';
 import { repetidos } from '../../shared/repetidos';
 import {
   desempateUsaAreas,
   desempateUsaEtapa,
   desempateUsaIdadeMinima,
-  desempateUsaPredicadoFato,
+  desempateUsaPredicadoDado,
 } from './desempate-para-comando';
 import { outroCriterioQueCita, RECUSA_DA_AREA } from './recusas-do-desempate';
 import {
@@ -22,7 +22,7 @@ export interface DesempateParaConferir {
   /** Com inscrição feita no sistema, ao menos um critério é obrigatório. */
   readonly obrigatorio: boolean;
   readonly etapas: readonly { readonly id: string | null }[];
-  readonly fatos: ReadonlyMap<string, FatoEscolhivel>;
+  readonly dados: ReadonlyMap<string, DadoEscolhivel>;
   readonly situacaoDoQuadro: SituacaoDoQuadro;
   readonly rotuloDaArea: (codigo: string) => string;
 }
@@ -61,19 +61,19 @@ function problemasDoCriterio(
   const regra = criterio.regraCodigo;
   if (desempateUsaEtapa(regra)) return problemasDaEtapa(entrada, criterio);
   if (desempateUsaIdadeMinima(regra)) return problemasDaIdadeMinima(criterio);
-  if (desempateUsaPredicadoFato(regra)) return problemasDoFato(entrada, criterio);
+  if (desempateUsaPredicadoDado(regra)) return problemasDoDado(entrada, criterio);
   if (desempateUsaAreas(regra)) return comoLista(problemaDasAreas(entrada, criterio, indice));
   return [];
 }
 
-// Espelha o validador do domínio — fato do vocabulário, operador que o domínio admite, valor
+// Espelha o validador do domínio — dado do vocabulário, operador que o domínio admite, valor
 // dentro do domínio declarado. Conferir só "os três campos estão preenchidos" aprovava texto
 // que o servidor recusava sem dizer qual das três coisas estava errada.
-function problemasDoFato(
+function problemasDoDado(
   entrada: DesempateParaConferir,
   criterio: CriterioDesempateConfigurado,
 ): string[] {
-  return comoLista(problemaDaCondicao(criterio, entrada.fatos));
+  return comoLista(problemaDaCondicao(criterio, entrada.dados));
 }
 
 function comoLista(problema: string | null): string[] {

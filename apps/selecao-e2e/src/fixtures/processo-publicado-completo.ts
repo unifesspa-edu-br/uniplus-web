@@ -83,7 +83,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
     regra: referencia('BONUS-MULTIPLICATIVO'),
     fator: 1.2,
     teto: null,
-    fatoElegibilidadeCodigo: null,
+    dadoElegibilidadeCodigo: null,
     baseLegal: {
       id: BASE_LEGAL_DO_FADA_ID,
       tipoInstrumento: 'PORTARIA',
@@ -258,7 +258,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
         {
           id: '01a0d640-0000-7000-8000-000000000a13',
           clausula: 1,
-          fato: 'MODALIDADE',
+          dado: 'MODALIDADE',
           operador: OPERADOR_ALGUM_DE,
           valor: '["LB_PPI"]',
         },

@@ -27,7 +27,7 @@ describe('regra gravada no select, passo lido como texto em consulta — desempa
       regraVersao: '1.0',
       etapaRef: '',
       idadeMinima: '',
-      fato: '',
+      dado: '',
       operador: '',
       valor: '',
       valores: [],

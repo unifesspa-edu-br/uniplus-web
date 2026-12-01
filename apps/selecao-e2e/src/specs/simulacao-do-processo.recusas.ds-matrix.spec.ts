@@ -32,7 +32,7 @@ const FORMULARIO = {
     termos: [],
     coleta: { itens: [], grupos: [] },
     regras: { paginas: [], termos: [], derivacoes: [], agregados: [] },
-    pressupostos: { fatos: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
+    pressupostos: { dados: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
   },
   comprovacaoDocumental: [],
 } satisfies FormularioApresentadoDoProcessoDto;

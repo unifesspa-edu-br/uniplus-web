@@ -77,7 +77,7 @@ ocultados, campo e regra; não mostrará valores de parâmetros, cabeçalhos ou 
 Serviços e dados de teste são tipados pelo contrato gerado; valores de enumeração vêm das
 constantes geradas, sem repetir listas de códigos à mão.
 
-**FATO CONFERIDO:** Em uma prova temporária, o Playwright resolveu o apelido definido no
+**DADO CONFERIDO:** Em uma prova temporária, o Playwright resolveu o apelido definido no
 `tsconfig` para o arquivo gerado `schema.ts` e importou os valores das enumerações em tempo
 de execução. O `tsc` recusou a grafia antiga `'forward'` onde a enumeração gerada era exigida.
 

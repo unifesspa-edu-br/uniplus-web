@@ -12,8 +12,8 @@ import {
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   CONFIGURACAO_BASE_PATH,
-  fatoComOperadores,
-  FatoDoCatalogoDto,
+  dadoComOperadores,
+  DadoDoCatalogoDto,
   ModalidadeDto,
   ModalidadesApi,
 } from '@uniplus/shared-data/configuracao';
@@ -43,20 +43,20 @@ export class ModalidadesStore {
     (cursor) => this.api.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     inject(DestroyRef),
   );
-  readonly catalogo = useApiResource<readonly FatoDoCatalogoDto[]>(() => ({
-    url: `${this.basePath}/api/configuracao/fatos-candidato`,
-    context: withVendorMime('fato-candidato', 1),
+  readonly catalogo = useApiResource<readonly DadoDoCatalogoDto[]>(() => ({
+    url: `${this.basePath}/api/configuracao/dados-candidato`,
+    context: withVendorMime('dado-candidato', 1),
   }));
-  /** Os fatos com os operadores; `null` enquanto o catálogo não foi lido. */
-  readonly fatos = computed(() => this.catalogo.data()?.map(fatoComOperadores) ?? null);
-  /** Os fatos recusados em definitivo: repetir a leitura não muda a resposta. */
-  readonly recusaDosFatos = computed(() => {
+  /** Os dados com os operadores; `null` enquanto o catálogo não foi lido. */
+  readonly dados = computed(() => this.catalogo.data()?.map(dadoComOperadores) ?? null);
+  /** Os dados recusados em definitivo: repetir a leitura não muda a resposta. */
+  readonly recusaDosDados = computed(() => {
     const problem = this.catalogo.problem();
     return recusaDe(problem, problem ? this.problemI18n.resolve(problem).title : '');
   });
-  /** A falha dos fatos que uma nova tentativa pode resolver; a coluna "Quem concorre" depende deles. */
-  readonly falhaDosFatos = computed(() => {
-    if (this.recusaDosFatos() !== null) return null;
+  /** A falha dos dados que uma nova tentativa pode resolver; a coluna "Quem concorre" depende deles. */
+  readonly falhaDosDados = computed(() => {
+    if (this.recusaDosDados() !== null) return null;
     const problem = this.catalogo.problem();
     return problem
       ? this.problemI18n.resolve(problem).title

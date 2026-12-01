@@ -5,8 +5,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 import type { WizardDraft } from '../../processo-seletivo.models';
 
-/** O fato cujas opções são as edições do ENEM que o processo aceita. */
-export const FATO_DA_EDICAO_DO_ENEM = 'EDICOES_DO_ENEM';
+/** O dado cujas opções são as edições do ENEM que o processo aceita. */
+export const DADO_DA_EDICAO_DO_ENEM = 'EDICOES_DO_ENEM';
 export const DADO_DAS_EDICOES_DO_ENEM = 'EDICOES_DO_ENEM';
 
 /**
@@ -53,8 +53,9 @@ export function anoDaEdicao(
 
 function cobreAno(leiaute: LeiauteDoInepDto, ano: number): boolean {
   return (
+    leiaute.primeiraEdicaoAtendida != null &&
     ano >= leiaute.primeiraEdicaoAtendida &&
-    (leiaute.ultimaEdicaoAtendida === null || ano <= leiaute.ultimaEdicaoAtendida)
+    (leiaute.ultimaEdicaoAtendida == null || ano <= leiaute.ultimaEdicaoAtendida)
   );
 }
 

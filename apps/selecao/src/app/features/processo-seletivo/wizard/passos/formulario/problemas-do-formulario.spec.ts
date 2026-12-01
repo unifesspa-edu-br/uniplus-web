@@ -20,7 +20,7 @@ describe('o que impede gravar o formulário', () => {
     const problemas = problemasDoFormulario(
       formularioCom(inscricaoGravada()),
       rascunhoCom(
-        exigenciaCom(ID_TITULO, [{ fato: 'FAIXA_ETARIA', operador: 'MAIOR_IGUAL', valor: '18' }]),
+        exigenciaCom(ID_TITULO, [{ dado: 'FAIXA_ETARIA', operador: 'MAIOR_IGUAL', valor: '18' }]),
       ),
       FASES_VIVAS,
     );

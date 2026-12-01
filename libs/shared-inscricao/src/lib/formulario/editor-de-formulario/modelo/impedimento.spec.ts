@@ -33,13 +33,13 @@ describe('comImpedimento', () => {
 describe('alternativaSemOProprioCampo', () => {
   it('acusa a alternativa do impedimento que não cita o próprio campo', () => {
     expect(
-      alternativaSemOProprioCampo([[{ fato: 'V', operador: 'IGUAL', valor: true }]], 'V'),
+      alternativaSemOProprioCampo([[{ dado: 'V', operador: 'IGUAL', valor: true }]], 'V'),
     ).toBe(false);
     expect(
       alternativaSemOProprioCampo(
         [
-          [{ fato: 'V', operador: 'IGUAL', valor: true }],
-          [{ fato: 'X', operador: 'IGUAL', valor: true }],
+          [{ dado: 'V', operador: 'IGUAL', valor: true }],
+          [{ dado: 'X', operador: 'IGUAL', valor: true }],
         ],
         'V',
       ),

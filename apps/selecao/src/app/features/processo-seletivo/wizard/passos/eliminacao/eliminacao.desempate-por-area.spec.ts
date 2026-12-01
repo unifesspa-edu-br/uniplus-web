@@ -32,7 +32,7 @@ describe('Eliminação diante do desempate por área', () => {
       regraVersao: '1',
       etapaRef: '',
       idadeMinima: '',
-      fato: '',
+      dado: '',
       operador: '',
       valor: '',
       areas: ['REDACAO', 'MATEMATICA'],

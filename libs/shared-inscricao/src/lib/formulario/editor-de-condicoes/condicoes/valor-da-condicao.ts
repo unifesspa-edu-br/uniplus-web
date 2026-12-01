@@ -1,15 +1,15 @@
 import { comparaComLista } from '../../formulario-do-candidato/interpretador/predicado';
-import { FatoEscolhivel } from './fatos-escolhiveis';
+import { DadoEscolhivel } from './dados-escolhiveis';
 
-/** Um operador (ou resposta) oferecido para um fato, com a leitura que a tela faz dele. */
+/** Um operador (ou resposta) oferecido para um dado, com a leitura que a tela faz dele. */
 export interface OpcaoDeValor {
   readonly valor: string;
   readonly rotulo: string;
 }
 
-/** A tripla que compara um fato do candidato a um valor em texto JSON. */
-export interface CondicaoDeFato {
-  readonly fato: string;
+/** A tripla que compara um dado do candidato a um valor em texto JSON. */
+export interface CondicaoDeDado {
+  readonly dado: string;
   readonly operador: string;
   readonly valor: string;
 }
@@ -19,7 +19,7 @@ export const VALOR_VERDADEIRO = 'true';
 export const VALOR_FALSO = 'false';
 
 /**
- * O que o operador escolhe num fato booleano. São duas opções fechadas, e não texto livre: um
+ * O que o operador escolhe num dado booleano. São duas opções fechadas, e não texto livre: um
  * campo de texto aqui aceitaria "Sim" e gravaria o oposto do que foi digitado.
  */
 export const RESPOSTAS_BOOLEANAS: readonly OpcaoDeValor[] = [
@@ -28,7 +28,7 @@ export const RESPOSTAS_BOOLEANAS: readonly OpcaoDeValor[] = [
 ];
 
 /** O valor escalar da condição, como texto — vazio quando ela ainda não tem valor. */
-export function valorEscalarDe(condicao: CondicaoDeFato): string {
+export function valorEscalarDe(condicao: CondicaoDeDado): string {
   const valor = interpretar(condicao.valor);
   if (typeof valor === 'string') return valor;
   if (typeof valor === 'number' || typeof valor === 'boolean') return condicao.valor.trim();
@@ -39,22 +39,22 @@ export function valorEscalarDe(condicao: CondicaoDeFato): string {
 }
 
 /** Os valores da condição de lista — vazio quando ela ainda não tem nenhum. */
-export function valoresDeListaDe(condicao: CondicaoDeFato): readonly string[] {
+export function valoresDeListaDe(condicao: CondicaoDeDado): readonly string[] {
   const valor = interpretar(condicao.valor);
   if (!Array.isArray(valor)) return [];
   return valor.filter((item): item is string => typeof item === 'string');
 }
 
 /**
- * A condição com o valor trocado, escrito na forma JSON que o domínio de cada fato exige:
+ * A condição com o valor trocado, escrito na forma JSON que o domínio de cada dado exige:
  * texto entre aspas no categórico, número cru no numérico, `true`/`false` no booleano.
  */
-export function comValorEscalar<T extends CondicaoDeFato>(
+export function comValorEscalar<T extends CondicaoDeDado>(
   condicao: T,
-  fato: FatoEscolhivel,
+  dado: DadoEscolhivel,
   valor: string,
 ): T {
-  return { ...condicao, valor: valor === '' ? '' : valorNoWire(fato, valor) };
+  return { ...condicao, valor: valor === '' ? '' : valorNoWire(dado, valor) };
 }
 
 /**
@@ -62,8 +62,8 @@ export function comValorEscalar<T extends CondicaoDeFato>(
  * recusa — ele só aceita inteiro. Truncar aqui gravava um número diferente do que ficava na tela:
  * quem digitava 1412.50 via 1412.50 e gravava 1412, sem nada dizer.
  */
-function valorNoWire(fato: FatoEscolhivel, valor: string): string {
-  switch (fato.tipoDominio) {
+function valorNoWire(dado: DadoEscolhivel, valor: string): string {
+  switch (dado.tipoDominio) {
     case 'BOOLEANO':
       return valorBooleano(valor);
     case 'NUMERICO':
@@ -83,7 +83,7 @@ function valorBooleano(valor: string): string {
 }
 
 /** A condição de lista com os valores trocados. Lista vazia volta ao estado sem valor. */
-export function comValoresDeLista<T extends CondicaoDeFato>(
+export function comValoresDeLista<T extends CondicaoDeDado>(
   condicao: T,
   valores: readonly string[],
 ): T {
@@ -95,24 +95,24 @@ export function comValoresDeLista<T extends CondicaoDeFato>(
  * trocar "é" por "não é" não deveria apagar o valor escolhido —, e convertido quando não: de
  * escalar para lista de um item, e da lista de volta para o primeiro item dela.
  */
-export function comOperador<T extends CondicaoDeFato>(
+export function comOperador<T extends CondicaoDeDado>(
   condicao: T,
-  fato: FatoEscolhivel,
+  dado: DadoEscolhivel,
   operador: string,
 ): T {
   const trocada = { ...condicao, operador };
   if (comparaComLista(operador) === comparaComLista(condicao.operador)) return trocada;
-  return comparaComLista(operador) ? comoLista(trocada) : comoEscalar(trocada, fato);
+  return comparaComLista(operador) ? comoLista(trocada) : comoEscalar(trocada, dado);
 }
 
-function comoLista<T extends CondicaoDeFato>(condicao: T): T {
+function comoLista<T extends CondicaoDeDado>(condicao: T): T {
   const escalar = valorEscalarDe(condicao);
   return comValoresDeLista(condicao, escalar === '' ? [] : [escalar]);
 }
 
-function comoEscalar<T extends CondicaoDeFato>(condicao: T, fato: FatoEscolhivel): T {
+function comoEscalar<T extends CondicaoDeDado>(condicao: T, dado: DadoEscolhivel): T {
   const [primeiro] = valoresDeListaDe(condicao);
-  return comValorEscalar(condicao, fato, primeiro ?? '');
+  return comValorEscalar(condicao, dado, primeiro ?? '');
 }
 
 /**

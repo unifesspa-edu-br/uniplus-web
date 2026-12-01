@@ -7,12 +7,12 @@ import { edicaoDoConteudo } from '../adaptadores/formulario.adaptador';
 describe('recusas da conversão do formulário', () => {
   it('recusa a leitura dependente de catálogos indisponíveis e aceita após a nova tentativa', () => {
     const original = formulario();
-    const recusada = conteudoDoDocumento(original, { fatos: null, termos: null });
+    const recusada = conteudoDoDocumento(original, { dados: null, termos: null });
     expect(recusada.ok).toBe(false);
     if (recusada.ok) return;
     expect(recusada.impedimentos.map((item) => item.caminho)).toEqual([
-      '/itens/0/fatoCodigo',
-      '/grupos/0/subitens/0/fatoCodigo',
+      '/itens/0/dadoCodigo',
+      '/grupos/0/subitens/0/dadoCodigo',
       '/termos/0',
     ]);
     expect(recusada.impedimentos.every((item) => item.mensagem.includes('novamente'))).toBe(true);
@@ -59,7 +59,7 @@ describe('recusas da conversão do formulário', () => {
 
   it('a indisponibilidade durante a edição também recusa o resultado inteiro', () => {
     const recusada = editar(formulario(), (conteudo) => ({ ...conteudo, titulo: 'Cadastro' }), [], {
-      fatos: null,
+      dados: null,
       termos: null,
     });
     expect(recusada.ok).toBe(false);
@@ -103,13 +103,13 @@ describe('recusas da conversão do formulário', () => {
         ],
       }),
       [],
-      { ...CATALOGOS, fatos: [] },
+      { ...CATALOGOS, dados: [] },
     );
     expect(recusada.ok).toBe(false);
     if (recusada.ok) return;
     expect(recusada.impedimentos.map((item) => item.caminho)).toEqual([
-      '/itens/0/fatoCodigo',
-      '/grupos/0/subitens/0/fatoCodigo',
+      '/itens/0/dadoCodigo',
+      '/grupos/0/subitens/0/dadoCodigo',
       '/termos/0',
       '/termos/1',
       '/grupos/0/minimo',
@@ -133,7 +133,7 @@ describe('recusas da conversão do formulário', () => {
           ...item,
           regras: {
             ...item.regras,
-            exibicao: [[{ fato: 'RENDA', operador: 'texto reservado', valor: true }]],
+            exibicao: [[{ dado: 'RENDA', operador: 'texto reservado', valor: true }]],
           },
         })) ?? null,
     }));

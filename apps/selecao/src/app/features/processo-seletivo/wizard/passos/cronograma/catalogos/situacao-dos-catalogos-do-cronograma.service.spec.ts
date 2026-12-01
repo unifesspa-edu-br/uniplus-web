@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CategoriasDocumentoApi,
   TiposDeFaseApi,
-  FatosCandidatoApi,
+  DadosCandidatoApi,
   PrecedenciasFaseApi,
   TiposBancaApi,
   TiposDeDecisaoApi,
@@ -31,7 +31,7 @@ import { SituacaoDosCatalogosDoCronograma } from './situacao-dos-catalogos-do-cr
 interface Falhas {
   readonly opcoesDoRecurso?: boolean;
   readonly emConsulta?: boolean;
-  readonly fatos?: boolean;
+  readonly dados?: boolean;
   readonly unidades?: boolean;
   readonly motivos?: boolean;
   readonly tiposDeDecisao?: 'falha' | 'pendente';
@@ -91,8 +91,8 @@ function montar(falhas: Falhas = {}, buscas?: Buscas) {
       { provide: TiposAtoApi, useValue: listarVazio },
       { provide: RegrasCatalogoApi, useValue: listarVazio },
       {
-        provide: FatosCandidatoApi,
-        useValue: { listar: () => (falhas.fatos ? falhaDoServidor() : of({ ok: true, data: [] })) },
+        provide: DadosCandidatoApi,
+        useValue: { listar: () => (falhas.dados ? falhaDoServidor() : of({ ok: true, data: [] })) },
       },
       {
         provide: MotivosDeDecisaoApi,
@@ -131,7 +131,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
 
   /** Um catálogo faltando deixaria a tela oferecendo menos do que existe: ou vêm todos, ou o erro. */
   it('anuncia uma única falha quando um dos catálogos exigidos não responde', () => {
-    const situacao = montar({ fatos: true });
+    const situacao = montar({ dados: true });
 
     expect(situacao.carregando()).toBe(false);
     expect(situacao.erro()).toContain('x');
@@ -170,7 +170,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
   /** Os catálogos são atualizados juntos. */
   it('repete todas as buscas, inclusive os catálogos que já tinham carregado, as unidades e os motivos', () => {
     const buscas = { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), tiposDeDecisao: vi.fn() };
-    const situacao = montar({ fatos: true, unidades: true }, buscas);
+    const situacao = montar({ dados: true, unidades: true }, buscas);
 
     situacao.recarregar();
 

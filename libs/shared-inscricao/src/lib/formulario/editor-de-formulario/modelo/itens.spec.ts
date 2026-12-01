@@ -25,7 +25,7 @@ describe('moverItem', () => {
   it('troca de lugar com o vizinho quando nenhuma citação se inverte', () => {
     const resultado = moverItem(base, 'C', -1, NOMES);
 
-    expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.fatoCodigo, i.ordem])).toEqual([
+    expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.dadoCodigo, i.ordem])).toEqual([
       ['A', 0],
       ['B', 2],
       ['C', 1],
@@ -35,8 +35,8 @@ describe('moverItem', () => {
   it.each([
     ['o item que cita para antes do citado', 'B', -1 as const],
     ['o citado para depois do item que o cita', 'A', 1 as const],
-  ])('recusa mover %s, explicando quem cita quem', (_caso, fatoCodigo, direcao) => {
-    const resultado = moverItem(base, fatoCodigo, direcao, NOMES);
+  ])('recusa mover %s, explicando quem cita quem', (_caso, dadoCodigo, direcao) => {
+    const resultado = moverItem(base, dadoCodigo, direcao, NOMES);
 
     expect(resultado).toEqual({
       ok: false,
@@ -74,7 +74,7 @@ describe('moverItem', () => {
     ],
     [
       'o campo de onde vêm as opções formadas pelas respostas',
-      { tipo: 'OPCOES_DAS_RESPOSTAS', fatos: ['A'] },
+      { tipo: 'OPCOES_DAS_RESPOSTAS', dados: ['A'] },
     ],
   ])('recusa pôr o campo antes do que %s cita', (_caso, restricao) => {
     const atual = conteudo({

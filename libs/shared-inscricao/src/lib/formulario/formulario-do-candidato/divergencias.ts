@@ -75,7 +75,7 @@ class ConferenciaDasAvaliacoes {
     parear({
       meus,
       deles,
-      chave: (c) => c.fatoCodigo,
+      chave: (c) => c.dadoCodigo,
       rotulo: `${prefixo}Campo`,
       conferir: (onde, meu, dele) => this.compararPropriedades(onde, CAMPO, meu, dele),
     });

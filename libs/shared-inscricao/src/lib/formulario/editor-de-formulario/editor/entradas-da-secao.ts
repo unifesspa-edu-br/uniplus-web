@@ -47,16 +47,16 @@ const SEM_RECUSAS = new Map<string, never[]>();
               <insc-item-do-formulario
                 [item]="entrada.item"
                 [posicao]="posicao + 1"
-                [fatos]="contexto().fatosDoItem.get(entrada.item.fatoCodigo) ?? []"
-                [idBase]="idDoItem(idBase(), entrada.item.fatoCodigo)"
-                [exigeResposta]="contexto().exigemResposta.has(entrada.item.fatoCodigo)"
-                [fatoDesativado]="contexto().desativados.has(entrada.item.fatoCodigo)"
+                [dados]="contexto().dadosDoItem.get(entrada.item.dadoCodigo) ?? []"
+                [idBase]="idDoItem(idBase(), entrada.item.dadoCodigo)"
+                [exigeResposta]="contexto().exigemResposta.has(entrada.item.dadoCodigo)"
+                [dadoDesativado]="contexto().desativados.has(entrada.item.dadoCodigo)"
                 [podeSubir]="podeMover(entrada, -1)"
                 [podeDescer]="podeMover(entrada, 1)"
                 [disabled]="contexto().disabled"
-                [erros]="contexto().recusas?.porItem?.get(entrada.item.fatoCodigo) ?? []"
+                [erros]="contexto().recusas?.porItem?.get(entrada.item.dadoCodigo) ?? []"
                 [remocaoTravadaPor]="
-                  contexto().remocoesTravadas.get(entrada.item.fatoCodigo) ?? null
+                  contexto().remocoesTravadas.get(entrada.item.dadoCodigo) ?? null
                 "
                 [tiposDeCampo]="contexto().tiposDeCampo"
                 [valoresConhecidos]="regras(entrada.item)?.valoresConhecidos ?? []"
@@ -64,11 +64,11 @@ const SEM_RECUSAS = new Map<string, never[]>();
                 [fontesDeOpcoes]="regras(entrada.item)?.fontesDeOpcoes ?? []"
                 [tiposDeRestricao]="contexto().tiposDeRestricao"
                 [recusasDasRestricoes]="
-                  contexto().recusas?.porRestricao?.get(entrada.item.fatoCodigo) ?? []
+                  contexto().recusas?.porRestricao?.get(entrada.item.dadoCodigo) ?? []
                 "
                 [impedimentoPermitido]="regras(entrada.item)?.impedimentoPermitido ?? false"
-                [fatosDoImpedimento]="regras(entrada.item)?.fatosDoImpedimento ?? []"
-                (camposEditados)="registrarParte('itens', entrada.item.fatoCodigo, $event)"
+                [dadosDoImpedimento]="regras(entrada.item)?.dadosDoImpedimento ?? []"
+                (camposEditados)="registrarParte('itens', entrada.item.dadoCodigo, $event)"
                 (itemChange)="conteudoChange.emit(comItem(contexto().conteudo, $event))"
                 (mover)="moverAEntrada(entrada, $event)"
                 (remover)="removerOItem(entrada.item)"
@@ -80,7 +80,7 @@ const SEM_RECUSAS = new Map<string, never[]>();
                 [catalogo]="contexto().catalogo"
                 [remocoesTravadas]="contexto().remocoesTravadas"
                 [tiposDeCampo]="contexto().tiposDeCampo"
-                [fatosIndisponiveis]="contexto().naoColetaveisAqui"
+                [dadosIndisponiveis]="contexto().naoColetaveisAqui"
                 [posicao]="posicao + 1"
                 [idBase]="idDoGrupo(idBase(), entrada.grupo.codigo)"
                 [exigemResposta]="contexto().exigemResposta"
@@ -137,12 +137,12 @@ export class EntradasDaSecaoComponent {
 
   protected chaveDa(entrada: EntradaDaSecao): string {
     return entrada.tipo === 'item'
-      ? `item:${entrada.item.fatoCodigo}`
+      ? `item:${entrada.item.dadoCodigo}`
       : `grupo:${entrada.grupo.codigo}`;
   }
 
   protected regras(item: ItemDoFormulario) {
-    return this.contexto().regrasProprias.get(item.fatoCodigo);
+    return this.contexto().regrasProprias.get(item.dadoCodigo);
   }
 
   protected podeMover(entrada: EntradaDaSecao, direcao: -1 | 1): boolean {
@@ -165,19 +165,19 @@ export class EntradasDaSecaoComponent {
   private focarMovimento(entrada: EntradaDaSecao, direcao: -1 | 1): void {
     const prefixo =
       entrada.tipo === 'item'
-        ? idDoItem(this.idBase(), entrada.item.fatoCodigo)
+        ? idDoItem(this.idBase(), entrada.item.dadoCodigo)
         : idDoGrupo(this.idBase(), entrada.grupo.codigo);
     const [mesmo, oposto] = direcao < 0 ? ['subir', 'descer'] : ['descer', 'subir'];
     focarDepois(this.injector, `${prefixo}-${mesmo}`, `${prefixo}-${oposto}`);
   }
 
   protected removerOItem(item: ItemDoFormulario): void {
-    const travado = this.contexto().remocoesTravadas.get(item.fatoCodigo);
+    const travado = this.contexto().remocoesTravadas.get(item.dadoCodigo);
     if (travado !== undefined) {
       this.anuncio.emit(travado);
       return;
     }
-    const resultado = removerItem(this.contexto().conteudo, item.fatoCodigo, this.contexto().nomes);
+    const resultado = removerItem(this.contexto().conteudo, item.dadoCodigo, this.contexto().nomes);
     aplicarEdicao(resultado, this, () => {
       this.anuncio.emit(
         `Campo “${item.apresentacao.rotulo}” removido de ${this.pagina().apresentacao.titulo}.`,
@@ -207,7 +207,7 @@ export class EntradasDaSecaoComponent {
 
 function chaveDe(entrada: EntradaDaSecao): ChaveDaEntrada {
   return entrada.tipo === 'item'
-    ? { tipo: 'item', fatoCodigo: entrada.item.fatoCodigo }
+    ? { tipo: 'item', dadoCodigo: entrada.item.dadoCodigo }
     : { tipo: 'grupo', codigo: entrada.grupo.codigo };
 }
 

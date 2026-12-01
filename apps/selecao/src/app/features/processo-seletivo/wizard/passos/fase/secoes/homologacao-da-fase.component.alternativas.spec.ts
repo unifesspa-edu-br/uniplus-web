@@ -51,7 +51,7 @@ describe('HomologacaoDaFaseComponent: alternativas e condições', () => {
   /** O que o editor do enquadramento devolve quando a pessoa cita a edição do exame. */
   const citarAEdicao = (posicao: number, ano: number) => {
     editores()[posicao].triggerEventHandler('condicoesChange', [
-      { clausula: 1, fato: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
+      { clausula: 1, dado: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
     ]);
     tela.detectar();
   };
@@ -158,22 +158,22 @@ describe('HomologacaoDaFaseComponent: alternativas e condições', () => {
 
   it('passa ao editor o enquadramento da condição e grava o que ele devolve', async () => {
     await abrirAFase(tela, comAsAlternativas(2024));
-    const fatosDoEditor = editores()[0].componentInstance.fatos() as { codigo: string }[];
+    const dadosDoEditor = editores()[0].componentInstance.dados() as { codigo: string }[];
 
     expect(editores()[0].componentInstance.condicoes()).toHaveLength(1);
-    expect(fatosDoEditor.map((fato) => fato.codigo)).toEqual(['EDICOES_DO_ENEM']);
+    expect(dadosDoEditor.map((dado) => dado.codigo)).toEqual(['EDICOES_DO_ENEM']);
 
     editores()[0].triggerEventHandler('condicoesChange', []);
 
     expect(regraDaFase()?.alternativas[0].condicoes[0].enquadramento).toEqual([]);
   });
 
-  it('oferece como valores do fato da edição as edições que o processo declara', async () => {
+  it('oferece como valores do dado da edição as edições que o processo declara', async () => {
     await abrirAFase(tela, comAsAlternativas(2024), { edicoes: ['2024', '2027'] });
 
-    const [fato] = editores()[0].componentInstance.fatos();
+    const [dado] = editores()[0].componentInstance.dados();
 
-    expect(fato.valores).toEqual(['2024', '2027']);
+    expect(dado.valores).toEqual(['2024', '2027']);
   });
 
   it('trava a inclusão e a remoção quando o cronograma não aceita edição', async () => {

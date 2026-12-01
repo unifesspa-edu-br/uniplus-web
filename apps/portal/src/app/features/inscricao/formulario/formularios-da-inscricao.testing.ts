@@ -61,7 +61,7 @@ export const FORMULARIO_ACADEMICO: FormularioApresentadoDoProcessoDto = {
       ],
       grupos: [],
     },
-    pressupostos: { ...FORMULARIO_DE_INSCRICAO_MOCK.formulario.pressupostos, fatos: [] },
+    pressupostos: { ...FORMULARIO_DE_INSCRICAO_MOCK.formulario.pressupostos, dados: [] },
     regras: {
       paginas: [
         {

@@ -74,7 +74,7 @@ describe('GravacaoDasEdicoes', () => {
     });
     expect(gravacao.sucesso()).toBe(false);
     TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
-      recurso: 'opcoesDeclaradas',
+      recurso: 'opcoesDosDados',
       passo: 'Fórmula e precisão',
     });
     expect(store.classificacao.edicoesGravadas()).toEqual(['2024', '2025']);

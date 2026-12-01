@@ -112,8 +112,8 @@ export const ACESSOS_DA_SIMULACAO = [
     nome: `${PROJECAO}Manutenção do catálogo`,
     permissoes: [
       'configuracao:tipos-documento:manter',
-      'configuracao:fatos-candidato:manter',
-      'configuracao:fatos-candidato:consultar',
+      'configuracao:dados-candidato:manter',
+      'configuracao:dados-candidato:consultar',
     ],
   },
 ] as const;
@@ -139,7 +139,7 @@ const CRIADO_POR_SPEC = /_\d{10,}$/;
  * Leva o catálogo inicial ao estado aprovado, como o Representante do controlador faria: a
  * administradora envia a solicitação dos itens pendentes e o Representante substituto, garantido
  * antes (numa base nova ele ainda não existe), aprova cada item solicitado com a classificação
- * proposta. Sem isso a API recusa vincular qualquer fato ou tipo à configuração.
+ * proposta. Sem isso a API recusa vincular qualquer dado ou tipo à configuração.
  *
  * Só o catálogo inicial entra: o item que uma spec cria leva o instante da criação no fim do
  * código (`..._1793590782604`) e fica com a spec, que decide quando e como ele é solicitado.
@@ -229,7 +229,7 @@ const CADASTROS_MANTIDOS_PELO_ROTEIRO = [
   'referencias-reserva-demografica',
   'termos-consentimento',
   'modelos-formulario',
-  'fatos-candidato',
+  'dados-candidato',
 ];
 
 /** Cadastros e publicações: escopo de instituição. */
@@ -239,7 +239,7 @@ const PERMISSOES_DE_CADASTRO_DO_ROTEIRO = [
   'organizacao:instituicao:manter',
   'organizacao:unidades:manter',
   ...CADASTROS_MANTIDOS_PELO_ROTEIRO.map((cadastro) => `configuracao:${cadastro}:manter`),
-  'configuracao:fatos-candidato:consultar',
+  'configuracao:dados-candidato:consultar',
   'configuracao:modelos-formulario:consultar',
   'configuracao:tipos-processo:consultar',
   'selecao:motivos-de-decisao:manter',

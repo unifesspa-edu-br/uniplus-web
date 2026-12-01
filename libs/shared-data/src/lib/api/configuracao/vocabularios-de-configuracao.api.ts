@@ -12,10 +12,10 @@ export interface TipoDeCampo {
 }
 export type TipoDoDado = components['schemas']['TipoDoDado'];
 export type QuantidadeDeValores = components['schemas']['QuantidadeDeValores'];
-export type OrigemFato = components['schemas']['OrigemFato'];
-export type FonteValoresFato = components['schemas']['FonteValoresFato'];
+export type OrigemDado = components['schemas']['OrigemDado'];
+export type FonteValoresDado = components['schemas']['FonteValoresDado'];
 export type FormatoTexto = components['schemas']['FormatoTexto'];
-export type EscopoFato = components['schemas']['EscopoFato'];
+export type EscopoDado = components['schemas']['EscopoDado'];
 export type ComponenteDeExibicao = components['schemas']['ComponenteDeExibicao'];
 export type HipoteseLegalTratamento = components['schemas']['HipoteseLegalTratamento'];
 
@@ -29,10 +29,10 @@ export interface VocabulariosDeConfiguracao {
   readonly 'tipos-do-dado': TipoDoDado;
   readonly 'tipos-campo': TipoDeCampo;
   readonly 'quantidades-de-valores': QuantidadeDeValores;
-  readonly 'origens-fato': OrigemFato;
-  readonly 'fontes-valores-fato': FonteValoresFato;
+  readonly 'origens-dado': OrigemDado;
+  readonly 'fontes-valores-dado': FonteValoresDado;
   readonly 'formatos-texto': FormatoTexto;
-  readonly 'escopos-fato': EscopoFato;
+  readonly 'escopos-dado': EscopoDado;
   readonly 'componentes-de-exibicao': ComponenteDeExibicao;
   readonly 'hipoteses-legais-tratamento': HipoteseLegalTratamento;
   readonly 'abrangencias-dia-nao-util': components['schemas']['Abrangencia'];
@@ -54,10 +54,10 @@ const MIME: Readonly<Record<keyof VocabulariosDeConfiguracao, string>> = {
   'tipos-do-dado': 'tipo-do-dado',
   'tipos-campo': 'tipo-campo',
   'quantidades-de-valores': 'quantidade-de-valores',
-  'origens-fato': 'origem-fato',
-  'fontes-valores-fato': 'fonte-valores-fato',
+  'origens-dado': 'origem-dado',
+  'fontes-valores-dado': 'fonte-valores-dado',
   'formatos-texto': 'formato-texto',
-  'escopos-fato': 'escopo-fato',
+  'escopos-dado': 'escopo-dado',
   'componentes-de-exibicao': 'componente-de-exibicao',
   'hipoteses-legais-tratamento': 'hipotese-legal-tratamento',
   'abrangencias-dia-nao-util': 'codigo-abrangencia-dia-nao-util',

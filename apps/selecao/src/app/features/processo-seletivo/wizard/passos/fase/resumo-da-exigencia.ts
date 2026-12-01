@@ -5,7 +5,7 @@ import type { BaseLegalConfig, ExigenciaDeDocumento } from '../../processo-selet
 import { type GrupoDaExigencia } from '../../shared/exigencias/consulta-das-exigencias';
 import {
   ABRANGENCIAS_ESCOLHIVEIS,
-  FATO_MODALIDADE,
+  DADO_MODALIDADE,
   SITUACAO_BASE_LEGAL_ESCOLHIVEIS,
   temNormaResolvida,
 } from '../../shared/exigencias/exigencias-documentais';
@@ -18,8 +18,8 @@ import {
   modalidadesUniformes,
   valorEscalarDe,
   valoresDeListaDe,
-  type CondicaoDeFato,
-  type FatoEscolhivel,
+  type CondicaoDeDado,
+  type DadoEscolhivel,
 } from '../../shared/gatilho-de-exigencia';
 
 /**
@@ -43,10 +43,10 @@ export interface PublicoDaExigencia {
    */
   readonly alternativasRotuladas: readonly (readonly string[])[];
   /**
-   * Se alguma alternativa não depende de fato além da modalidade: por ela, o documento é
+   * Se alguma alternativa não depende de dado além da modalidade: por ela, o documento é
    * cobrado de quem concorre na modalidade, qualquer que seja a outra resposta.
    */
-  readonly independeDeOutroFato: boolean;
+  readonly independeDeOutroDado: boolean;
   /** Se o documento pode ser cobrado de quem concorre na modalidade (regra do domínio). */
   readonly alcancaModalidade: (codigo: string) => boolean;
 }
@@ -58,12 +58,12 @@ const SEM_ROTULOS: Rotulos = new Map();
 
 export function publicoDaExigencia(
   exigencia: ExigenciaDeDocumento,
-  fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   rotulos: Rotulos = new Map(),
 ): PublicoDaExigencia {
   return exigidoDeTodos(exigencia)
     ? publicoDeTodos(exigencia)
-    : publicoCondicional(exigencia, fatoPorCodigo, rotulos);
+    : publicoCondicional(exigencia, dadoPorCodigo, rotulos);
 }
 
 function publicoDeTodos(exigencia: ExigenciaDeDocumento): PublicoDaExigencia {
@@ -72,82 +72,82 @@ function publicoDeTodos(exigencia: ExigenciaDeDocumento): PublicoDaExigencia {
     modalidades: null,
     alternativas: [],
     alternativasRotuladas: [],
-    independeDeOutroFato: true,
+    independeDeOutroDado: true,
     alcancaModalidade: (codigo) => podeAlcancarModalidade(exigencia, codigo),
   };
 }
 
 function publicoCondicional(
   exigencia: ExigenciaDeDocumento,
-  fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   rotulos: Rotulos,
 ): PublicoDaExigencia {
   return {
     deTodos: false,
     modalidades: modalidadesUniformes(exigencia),
     alcancaModalidade: (codigo) => podeAlcancarModalidade(exigencia, codigo),
-    ...condicoesDoPublico(exigencia, fatoPorCodigo, rotulos),
+    ...condicoesDoPublico(exigencia, dadoPorCodigo, rotulos),
   };
 }
 
 type CondicoesDoPublico = Pick<
   PublicoDaExigencia,
-  'alternativas' | 'alternativasRotuladas' | 'independeDeOutroFato'
+  'alternativas' | 'alternativasRotuladas' | 'independeDeOutroDado'
 >;
 
 function condicoesDoPublico(
   exigencia: ExigenciaDeDocumento,
-  fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   rotulos: Rotulos,
 ): CondicoesDoPublico {
   const porAlternativa = condicoesPorAlternativa(exigencia);
   const modalidades = modalidadesUniformes(exigencia);
-  const descrever = (fatos: ReadonlyMap<string, FatoEscolhivel>, nomes: Rotulos) =>
-    descreverAlternativas(porAlternativa, modalidades, fatos, nomes);
+  const descrever = (dados: ReadonlyMap<string, DadoEscolhivel>, nomes: Rotulos) =>
+    descreverAlternativas(porAlternativa, modalidades, dados, nomes);
   return {
-    alternativas: descrever(semRotulosDasModalidades(fatoPorCodigo, rotulos), SEM_ROTULOS),
-    alternativasRotuladas: descrever(fatoPorCodigo, rotulos),
-    independeDeOutroFato: porAlternativa.some((itens) => itens.every(ehCondicaoDeModalidade)),
+    alternativas: descrever(semRotulosDasModalidades(dadoPorCodigo, rotulos), SEM_ROTULOS),
+    alternativasRotuladas: descrever(dadoPorCodigo, rotulos),
+    independeDeOutroDado: porAlternativa.some((itens) => itens.every(ehCondicaoDeModalidade)),
   };
 }
 
 /**
- * Os fatos como a identidade da condição os lê: sem o "código — nome" que a tela põe nos valores
+ * Os dados como a identidade da condição os lê: sem o "código — nome" que a tela põe nos valores
  * que são modalidades, para que renomear a modalidade não mude a chave do filtro.
  */
 function semRotulosDasModalidades(
-  fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   rotulos: Rotulos,
-): ReadonlyMap<string, FatoEscolhivel> {
+): ReadonlyMap<string, DadoEscolhivel> {
   return new Map(
-    [...fatoPorCodigo].map(([codigo, fato]) => [codigo, semRotulosIguaisA(fato, rotulos)]),
+    [...dadoPorCodigo].map(([codigo, dado]) => [codigo, semRotulosIguaisA(dado, rotulos)]),
   );
 }
 
-function semRotulosIguaisA(fato: FatoEscolhivel, rotulos: Rotulos): FatoEscolhivel {
-  if (fato.rotulos === undefined) return fato;
-  const proprios = [...fato.rotulos].filter(([valor, rotulo]) => rotulos.get(valor) !== rotulo);
-  return { ...fato, rotulos: new Map(proprios) };
+function semRotulosIguaisA(dado: DadoEscolhivel, rotulos: Rotulos): DadoEscolhivel {
+  if (dado.rotulos === undefined) return dado;
+  const proprios = [...dado.rotulos].filter(([valor, rotulo]) => rotulos.get(valor) !== rotulo);
+  return { ...dado, rotulos: new Map(proprios) };
 }
 
-function ehCondicaoDeModalidade(condicao: CondicaoDeFato): boolean {
-  return condicao.fato === FATO_MODALIDADE;
+function ehCondicaoDeModalidade(condicao: CondicaoDeDado): boolean {
+  return condicao.dado === DADO_MODALIDADE;
 }
 
 /** Se uma alternativa só exige a modalidade, as outras não restringem o público dela. */
 function descreverAlternativas(
-  porAlternativa: readonly CondicaoDeFato[][],
+  porAlternativa: readonly CondicaoDeDado[][],
   modalidades: readonly string[] | null,
-  fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   rotulos: Rotulos,
 ): readonly (readonly string[])[] {
   const descritas = porAlternativa.map((condicoes) =>
-    descreverAlternativa(condicoes, modalidades, fatoPorCodigo, rotulos),
+    descreverAlternativa(condicoes, modalidades, dadoPorCodigo, rotulos),
   );
   return descritas.some((alternativa) => alternativa.length === 0) ? [] : descritas;
 }
 
-function condicoesPorAlternativa(exigencia: ExigenciaDeDocumento): CondicaoDeFato[][] {
+function condicoesPorAlternativa(exigencia: ExigenciaDeDocumento): CondicaoDeDado[][] {
   const clausulas = exigencia.condicoes.length === 0 ? [] : numerosDeClausula(exigencia.condicoes);
   return clausulas.map((numero) =>
     exigencia.condicoes.filter((condicao) => condicao.clausula === numero),
@@ -158,9 +158,9 @@ function condicoesPorAlternativa(exigencia: ExigenciaDeDocumento): CondicaoDeFat
 // "Modalidades …", e repeti-la em cada alternativa só alongaria a frase. Fora da restrição, o
 // `EM` é condição da própria alternativa e aparece descrito nela.
 function descreverAlternativa(
-  condicoes: readonly CondicaoDeFato[],
+  condicoes: readonly CondicaoDeDado[],
   modalidades: readonly string[] | null,
-  fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   rotulos: Rotulos,
 ): string[] {
   return condicoes
@@ -168,12 +168,12 @@ function descreverAlternativa(
     .map((condicao) =>
       ehCondicaoDeModalidade(condicao)
         ? descreverCondicaoDeModalidade(condicao, rotulos)
-        : descreverCondicao(condicao, fatoPorCodigo.get(condicao.fato)),
+        : descreverCondicao(condicao, dadoPorCodigo.get(condicao.dado)),
     );
 }
 
 function ehRestricaoDeModalidades(
-  condicao: CondicaoDeFato,
+  condicao: CondicaoDeDado,
   modalidades: readonly string[] | null,
 ): boolean {
   return (
@@ -185,7 +185,7 @@ function ehRestricaoDeModalidades(
 }
 
 /** A condição sobre a modalidade como frase, com "código — nome" de cada modalidade. */
-export function descreverCondicaoDeModalidade(condicao: CondicaoDeFato, rotulos: Rotulos): string {
+export function descreverCondicaoDeModalidade(condicao: CondicaoDeDado, rotulos: Rotulos): string {
   const codigos = codigosDaCondicao(condicao);
   const lista = codigos.length > 0 ? listaDeRotulos(codigos, rotulos) : '(valor não escolhido)';
   const nega =
@@ -196,7 +196,7 @@ export function descreverCondicaoDeModalidade(condicao: CondicaoDeFato, rotulos:
   return codigos.length > 1 ? `Modalidades ${lista}` : `Modalidade ${lista}`;
 }
 
-function codigosDaCondicao(condicao: CondicaoDeFato): readonly string[] {
+function codigosDaCondicao(condicao: CondicaoDeDado): readonly string[] {
   return condicao.operador === OperadorCodigo.ALGUM_DE ||
     condicao.operador === OperadorCodigo.NENHUM_DE
     ? valoresDeListaDe(condicao)
@@ -248,7 +248,7 @@ export type FiltroDePublico =
  * deixá-lo de fora.
  *
  * Por condição entra o documento que a declara em alguma alternativa e o que não depende de
- * outro fato em alguma alternativa (o de todo candidato, o restrito só por modalidade): esse
+ * outro dado em alguma alternativa (o de todo candidato, o restrito só por modalidade): esse
  * candidato também pode entregá-lo.
  */
 export function alcancaOPublico(publico: PublicoDaExigencia, filtro: FiltroDePublico): boolean {
@@ -260,7 +260,7 @@ export function alcancaOPublico(publico: PublicoDaExigencia, filtro: FiltroDePub
     case 'modalidade':
       return publico.alcancaModalidade(filtro.codigo);
     case 'condicao':
-      if (publico.independeDeOutroFato) return true;
+      if (publico.independeDeOutroDado) return true;
       return publico.alternativas.some((alternativa) => alternativa.includes(filtro.condicao));
   }
 }

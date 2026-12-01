@@ -16,7 +16,7 @@ function obrigatoriedadeDe(tipo: string | null): string {
 
 function linhaDoItem(item: ItemDoFormulario) {
   return {
-    chave: item.fatoCodigo,
+    chave: item.dadoCodigo,
     rotulo: item.apresentacao.rotulo,
     obrigatoriedade: obrigatoriedadeDe(item.regras.obrigatoriedade.tipo),
   };

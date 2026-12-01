@@ -201,7 +201,7 @@ describe('ProtecaoDoCatalogoPage — decisão, recusas e foco', () => {
     [409, 'uniplus.configuracao.protecao_do_catalogo.conflito_de_concorrencia'],
     [409, 'uniplus.configuracao.protecao_do_catalogo.protecao_mudou'],
     [404, 'uniplus.configuracao.tipo_documento.nao_encontrado'],
-    [404, 'uniplus.configuracao.fato_candidato.nao_encontrado'],
+    [404, 'uniplus.configuracao.dado_candidato.nao_encontrado'],
   ])('recusa %i %s relê a fila e não oferece mais a decisão', async (status, codigo) => {
     const { envio } = await abrirComAprovacaoPendente();
 

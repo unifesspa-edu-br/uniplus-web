@@ -190,7 +190,7 @@ export class AplicacaoDeModelo {
     return this.modelos().find((modelo) => modelo.id === escolhido);
   }
 
-  /** As cópias compartilham fatos, derivações e chave em todo o processo. */
+  /** As cópias compartilham dados, derivações e chave em todo o processo. */
   private aplicacaoQueBloqueia(
     codigo: string,
     modeloId: string,
@@ -387,8 +387,8 @@ export class AplicacaoDeModelo {
     desfecho: Extract<DesfechoDaAplicacao, { ok: true }>,
     acrescentados: readonly string[],
   ): readonly string[] {
-    const nomeDoFato = new Map(this.dados.catalogo().map((fato) => [fato.codigo, fato.nome]));
-    const nome = (codigo: string) => nomeDoFato.get(codigo) ?? codigo;
+    const nomeDoDado = new Map(this.dados.catalogo().map((dado) => [dado.codigo, dado.nome]));
+    const nome = (codigo: string) => nomeDoDado.get(codigo) ?? codigo;
     return [
       ...resumoDaAplicacao(desfecho.relato, modelo.nome, acrescentados, nome),
       ...(desfecho.avisoDaFase === null ? [] : [desfecho.avisoDaFase]),

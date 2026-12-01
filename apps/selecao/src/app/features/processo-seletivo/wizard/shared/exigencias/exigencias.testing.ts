@@ -103,7 +103,7 @@ export function detalheDaApi(
 
 export interface AlteracoesDoDocumentoDaApi {
   readonly chave?: string;
-  readonly fatosComprovados?: readonly string[];
+  readonly dadosComprovados?: readonly string[];
   readonly faseId?: string;
   readonly etapaId?: string | null;
   readonly formularioCodigo?: string | null;
@@ -179,7 +179,7 @@ function documentoDaApi(alteracoes: AlteracoesDoDocumentoDaApi): DocumentoExigid
       ...REQUISITOS_PADRAO,
       ...alteracoes.requisitos,
     } as unknown as DocumentoExigidoDto['requisitos'],
-    fatosComprovados: alteracoes.fatosComprovados ?? [],
+    dadosComprovados: alteracoes.dadosComprovados ?? [],
   };
 }
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { CenarioDoEditorDeFormulario, conteudo, fato, item } from './editor-de-formulario.testing';
+import { CenarioDoEditorDeFormulario, conteudo, dado, item } from './editor-de-formulario.testing';
 import { distribuirRecusas, type RecusasDoConteudo } from './modelo/recusas';
-import type { FatoDoFormulario } from './modelo/tipos';
+import type { DadoDoFormulario } from './modelo/tipos';
 
 describe('EditorDeFormularioComponent: opções que dependem das respostas anteriores', () => {
   let cenario: CenarioDoEditorDeFormulario;
@@ -16,15 +16,15 @@ describe('EditorDeFormularioComponent: opções que dependem das respostas anter
     codigo: string,
     valores: readonly string[],
     cardinalidade = 'VARIOS_VALORES',
-  ): FatoDoFormulario => ({
-    ...fato(codigo),
+  ): DadoDoFormulario => ({
+    ...dado(codigo),
     dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
     cardinalidade: { codigo: cardinalidade, rotulo: cardinalidade },
     fonteValores: { codigo: 'GLOBAL', rotulo: 'GLOBAL' },
     valoresDominio: valores,
   });
-  const restricaoDe = (fatoCodigo: string): HTMLElement =>
-    cenario.tela.querySelector(`[aria-labelledby="f-item-${fatoCodigo}-titulo"]`) as HTMLElement;
+  const restricaoDe = (dadoCodigo: string): HTMLElement =>
+    cenario.tela.querySelector(`[aria-labelledby="f-item-${dadoCodigo}-titulo"]`) as HTMLElement;
   const grupoDeOpcoes = (numero: number): HTMLElement =>
     [...restricaoDe('ESPERA').querySelectorAll('fieldset')].find(
       (f) => f.querySelector('legend')?.textContent?.trim() === `Grupo de opções ${numero}`,
@@ -38,10 +38,10 @@ describe('EditorDeFormularioComponent: opções que dependem das respostas anter
       .find((l) => l.textContent?.trim() === texto)
       ?.querySelector('input') as HTMLInputElement;
   const restricoesEmitidas = (): unknown =>
-    cenario.emitidos.at(-1)?.itens?.find((i) => i.fatoCodigo === 'ESPERA')?.regras.restricoes;
+    cenario.emitidos.at(-1)?.itens?.find((i) => i.dadoCodigo === 'ESPERA')?.regras.restricoes;
 
   const comOpcoesPermitidas = (): void => {
-    cenario.entrada('catalogo', [fato('A'), curso('ESPERA', ['MED', 'DIR'], 'VALOR_UNICO')]);
+    cenario.entrada('catalogo', [dado('A'), curso('ESPERA', ['MED', 'DIR'], 'VALOR_UNICO')]);
     cenario.entrada('conteudo', {
       ...conteudo,
       itens: [
@@ -70,10 +70,10 @@ describe('EditorDeFormularioComponent: opções que dependem das respostas anter
     cenario.detectar();
 
     const [restricao] = restricoesEmitidas() as {
-      entradas: { quando: { fato: string }[][] | null; valores: string[] }[];
+      entradas: { quando: { dado: string }[][] | null; valores: string[] }[];
     }[];
     expect(restricao.entradas[0]).toEqual({ quando: null, valores: ['MED'] });
-    expect(restricao.entradas[1].quando?.[0]?.[0]?.fato).toBe('A');
+    expect(restricao.entradas[1].quando?.[0]?.[0]?.dado).toBe('A');
     expect(restricao.entradas[1].valores).toEqual(['DIR']);
   });
 
@@ -97,10 +97,10 @@ describe('EditorDeFormularioComponent: opções que dependem das respostas anter
   });
 
   it('removido o grupo recusado, a recusa não passa para o grupo que ficou na posição dele', () => {
-    const quando = (valor: boolean): [[{ fato: string; operador: string; valor: boolean }]] => [
-      [{ fato: 'A', operador: 'IGUAL', valor }],
+    const quando = (valor: boolean): [[{ dado: string; operador: string; valor: boolean }]] => [
+      [{ dado: 'A', operador: 'IGUAL', valor }],
     ];
-    cenario.entrada('catalogo', [fato('A'), curso('ESPERA', ['MED', 'DIR'], 'VALOR_UNICO')]);
+    cenario.entrada('catalogo', [dado('A'), curso('ESPERA', ['MED', 'DIR'], 'VALOR_UNICO')]);
     cenario.entrada('conteudo', {
       ...conteudo,
       itens: [
@@ -203,6 +203,6 @@ describe('EditorDeFormularioComponent: opções que dependem das respostas anter
     caixa(fontes, 'OPCOES').click();
     cenario.detectar();
 
-    expect(restricoesEmitidas()).toEqual([{ tipo: 'OPCOES_DAS_RESPOSTAS', fatos: ['OPCOES'] }]);
+    expect(restricoesEmitidas()).toEqual([{ tipo: 'OPCOES_DAS_RESPOSTAS', dados: ['OPCOES'] }]);
   });
 });

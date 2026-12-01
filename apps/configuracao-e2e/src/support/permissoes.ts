@@ -19,8 +19,8 @@ export const TODAS_AS_PERMISSOES_DA_CONFIGURACAO = [
   'configuracao:tipos-processo:manter',
   'configuracao:tipos-processo:consultar',
   'publicacoes:tipos-ato:manter',
-  'configuracao:fatos-candidato:manter',
-  'configuracao:fatos-candidato:consultar',
+  'configuracao:dados-candidato:manter',
+  'configuracao:dados-candidato:consultar',
   'configuracao:modelos-formulario:manter',
   'configuracao:modelos-formulario:consultar',
   'configuracao:tipos-documento:manter',
@@ -110,21 +110,21 @@ export const PERMISSOES_DO_DIOGO_ADMINISTRA_CONCESSOES = [
   'autorizacao:concessoes:administrar',
 ] as const;
 
-/** Isabella, Encarregado de dados, consulta a proteção dos tipos de documento e dos fatos e se manifesta. */
+/** Isabella, Encarregado de dados, consulta a proteção dos tipos de documento e dos dados e se manifesta. */
 export const PERMISSOES_DA_ISABELLA_MANIFESTA = [
   'configuracao:protecao-do-catalogo:consultar',
   'configuracao:protecao-do-catalogo:manifestar',
 ] as const;
 
-/** Betina, Representante do controlador, decide a proteção dos tipos de documento e dos fatos. */
+/** Betina, Representante do controlador, decide a proteção dos tipos de documento e dos dados. */
 export const PERMISSOES_DA_BETINA_DECIDE_A_PROTECAO = [
   'configuracao:protecao-do-catalogo:aprovar',
 ] as const;
 
-/** Leandro administra os tipos de documento e consulta os fatos do candidato; não decide a proteção. */
-export const PERMISSOES_DO_LEANDRO_ADMINISTRA_TIPOS_E_FATOS = [
+/** Leandro administra os tipos de documento e consulta os dados do candidato; não decide a proteção. */
+export const PERMISSOES_DO_LEANDRO_ADMINISTRA_TIPOS_E_DADOS = [
   'configuracao:tipos-documento:manter',
-  'configuracao:fatos-candidato:consultar',
+  'configuracao:dados-candidato:consultar',
 ] as const;
 
 /** Quem administra o cadastro de tipos de banca não tem nenhuma outra concessão da Configuração. */

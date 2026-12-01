@@ -11,7 +11,7 @@ import {
   consequenciaDoCodigo,
   emOrdemDoCronograma,
   faseEfetiva,
-  fatosColetadosPelasOutras,
+  dadosColetadosPelasOutras,
   formularioDaInscricao,
   formularioDoCodigo,
   rotuloDoFormulario,
@@ -101,10 +101,10 @@ describe('os formulários do rascunho', () => {
     expect(conteudoDaInscricao(base, new Set())).toEqual(conteudoInicial());
   });
 
-  it('os fatos que as outras coletam são os dos formulários de outro código', () => {
+  it('os dados que as outras coletam são os dos formulários de outro código', () => {
     const itens = [
       {
-        fatoCodigo: 'RENDA',
+        dadoCodigo: 'RENDA',
         ordem: 0,
         paginaCodigo: null,
         apresentacao: { rotulo: 'Renda', tipoDeCampo: 'SIM_OU_NAO' },
@@ -116,8 +116,8 @@ describe('os formulários do rascunho', () => {
     );
     const base = formularioCom(conteudoInicial(), {}, [outro]);
 
-    expect(fatosColetadosPelasOutras(base.formularios, 'INSCRICAO')).toEqual(['RENDA']);
-    expect(fatosColetadosPelasOutras(base.formularios, 'HABILITACAO')).toEqual([]);
+    expect(dadosColetadosPelasOutras(base.formularios, 'INSCRICAO')).toEqual(['RENDA']);
+    expect(dadosColetadosPelasOutras(base.formularios, 'HABILITACAO')).toEqual([]);
   });
 });
 

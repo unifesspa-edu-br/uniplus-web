@@ -9,7 +9,7 @@ const TODOS: ReadonlySet<CampoDoFada> = new Set([
   'fator',
   'teto',
   'baseLegal',
-  'fatoElegibilidade',
+  'dadoElegibilidade',
 ]);
 
 function problemaComStatus(status: number, errors: ProblemValidationError[]): ProblemDetails {

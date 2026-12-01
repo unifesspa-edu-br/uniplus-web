@@ -98,10 +98,10 @@ describe('HistoricoDaProtecaoComponent', () => {
     expect(itens[2]).toContain('Aceite da recomendação');
   });
 
-  it('lê os atos do fato na rota do fato', async () => {
+  it('lê os atos do dado na rota do dado', async () => {
     const fixture = montar(ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO);
     controller
-      .expectOne(`${ADMIN}/fatos-candidato/${ID}/protecao/atos`)
+      .expectOne(`${ADMIN}/dados-candidato/${ID}/protecao/atos`)
       .flush([ato({ ato: DecidirProtecaoDoCatalogoRequestDecisao.DEVOLUCAO })]);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -110,7 +110,7 @@ describe('HistoricoDaProtecaoComponent', () => {
 
   it('sem atos diz que o item ainda não passou pela proteção de dados', async () => {
     const fixture = montar(ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO);
-    controller.expectOne(`${ADMIN}/fatos-candidato/${ID}/protecao/atos`).flush([]);
+    controller.expectOne(`${ADMIN}/dados-candidato/${ID}/protecao/atos`).flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(texto(fixture)).toContain('Este item ainda não passou pela proteção de dados.');

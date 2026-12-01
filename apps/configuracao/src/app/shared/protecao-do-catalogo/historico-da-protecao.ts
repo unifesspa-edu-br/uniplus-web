@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
-  FatosCandidatoApi,
+  DadosCandidatoApi,
   TiposDocumentoApi,
   type AtoDaProtecaoDto,
   type CadastroDoCatalogo,
@@ -67,7 +67,7 @@ export class HistoricoDaProtecaoComponent {
   readonly itemId = input.required<string>();
 
   private readonly tipos = inject(TiposDocumentoApi);
-  private readonly fatos = inject(FatosCandidatoApi);
+  private readonly dados = inject(DadosCandidatoApi);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
   private assinatura: Subscription | undefined;
@@ -106,7 +106,7 @@ export class HistoricoDaProtecaoComponent {
     const id = this.itemId();
     const busca =
       this.cadastro() === 'DADO_DO_CANDIDATO'
-        ? this.fatos.atosDaProtecao(id)
+        ? this.dados.atosDaProtecao(id)
         : this.tipos.atosDaProtecao(id);
     this.assinatura = busca
       .pipe(takeUntilDestroyed(this.destroyRef))

@@ -109,12 +109,12 @@ import { blocosDasOpcoes } from './modalidades-por-opcao-de-curso';
               } @else {
                 <p>Para saber em quais modalidades você concorre, falta responder:</p>
                 <ul class="modalidades-da-inscricao__atalhos">
-                  @for (pendencia of bloco.pendencias; track pendencia.fatoCodigo) {
+                  @for (pendencia of bloco.pendencias; track pendencia.dadoCodigo) {
                     <li>
                       <button
                         type="button"
                         class="btn btn--tertiary btn--sm"
-                        (click)="irAoCampo.emit(pendencia.fatoCodigo)"
+                        (click)="irAoCampo.emit(pendencia.dadoCodigo)"
                       >
                         {{ pendencia.rotulo }}
                       </button>

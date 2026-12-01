@@ -3,7 +3,7 @@ import type {
   ApresentacaoDoCampo,
   ConteudoDoFormulario,
   PaginaDoFormulario,
-  FatoDoFormulario,
+  DadoDoFormulario,
   GrupoDoFormulario,
   ItemDoFormulario,
   RegrasDoCampo,
@@ -51,22 +51,22 @@ interface ExtraDoItem {
 }
 
 export function item(
-  fatoCodigo: string,
+  dadoCodigo: string,
   ordem: number,
   paginaCodigo: string,
   extra: ExtraDoItem = {},
 ): ItemDoFormulario {
   return {
-    fatoCodigo,
+    dadoCodigo,
     ordem,
     paginaCodigo: extra.paginaCodigo === undefined ? paginaCodigo : extra.paginaCodigo,
-    apresentacao: { rotulo: fatoCodigo, ...APRESENTACAO_PADRAO, ...extra.apresentacao },
+    apresentacao: { rotulo: dadoCodigo, ...APRESENTACAO_PADRAO, ...extra.apresentacao },
     regras: { ...REGRAS_PADRAO, ...extra.regras },
   };
 }
 
-export const exibidoQuando = (fato: string, operador = 'IGUAL'): RegrasDoCampo['exibicao'] => [
-  [{ fato, operador, valor: true }],
+export const exibidoQuando = (dado: string, operador = 'IGUAL'): RegrasDoCampo['exibicao'] => [
+  [{ dado, operador, valor: true }],
 ];
 
 export function conteudo(parcial: Partial<ConteudoDoFormulario>): ConteudoDoFormulario {
@@ -81,7 +81,7 @@ export function conteudo(parcial: Partial<ConteudoDoFormulario>): ConteudoDoForm
   };
 }
 
-export function fato(codigo: string, extra: Partial<FatoDoFormulario> = {}): FatoDoFormulario {
+export function dado(codigo: string, extra: Partial<DadoDoFormulario> = {}): DadoDoFormulario {
   return {
     codigo,
     nome: codigo,
@@ -96,8 +96,8 @@ export function fato(codigo: string, extra: Partial<FatoDoFormulario> = {}): Fat
   };
 }
 
-export const membro = (codigo: string, extra: Partial<FatoDoFormulario> = {}): FatoDoFormulario =>
-  fato(codigo, { escopo: 'MEMBRO_GRUPO', ...extra });
+export const membro = (codigo: string, extra: Partial<DadoDoFormulario> = {}): DadoDoFormulario =>
+  dado(codigo, { escopo: 'MEMBRO_GRUPO', ...extra });
 
 export const parentesco = membro('PARENTESCO', {
   dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },

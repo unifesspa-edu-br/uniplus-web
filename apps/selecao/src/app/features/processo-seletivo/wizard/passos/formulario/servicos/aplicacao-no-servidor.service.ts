@@ -221,7 +221,7 @@ function processoAposAplicacao(processo: ProcessoSeletivoDto): ProcessoAposAplic
     formularios: processo.formularios,
     cronogramaFases: processo.cronogramaFases,
     regrasDerivacao: processo.regrasDerivacao.map((config) => ({
-      codigoFato: config.codigoFato,
+      codigoDado: config.codigoDado,
       regras: config.regras,
     })),
   };

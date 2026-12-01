@@ -62,7 +62,7 @@ describe('corpoDaAvaliacao: as respostas como o servidor as mescla ao gravado', 
     expect(corpo.respostas).toEqual({ NOME_SOCIAL: null });
   });
 
-  it('sem o fato do nome social na tela, nenhuma resposta dele é criada', () => {
+  it('sem o dado do nome social na tela, nenhuma resposta dele é criada', () => {
     const corpo = corpoDaAvaliacao(inscricao(), { respostas: { NOME: 'Fernanda' } }, SEM_OFERTAS);
 
     expect(corpo.respostas).not.toHaveProperty('NOME_SOCIAL');

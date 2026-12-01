@@ -29,7 +29,7 @@ export type BaseLegalConfig = BaseLegal;
 /** Uma cláusula do gatilho, na forma em que o contrato a guarda. */
 export interface CondicaoGatilhoConfig {
   readonly clausula: number;
-  readonly fato: string;
+  readonly dado: string;
   readonly operador: string;
   readonly valor: string;
 }
@@ -109,7 +109,7 @@ export interface ExigenciaDeDocumento extends RegraDaExigenciaDeDocumento, Crite
   readonly tipoDocumentoNome?: string;
   readonly faseCodigo: string;
   readonly faseIdLido?: string | null;
-  readonly fatosComprovados?: readonly string[];
+  readonly dadosComprovados?: readonly string[];
   /** A chave da etapa daquela fase que coleta o documento; `null` quando é da fase inteira. */
   readonly etapaChave: string | null;
   /**

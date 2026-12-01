@@ -1,5 +1,5 @@
 import type {
-  FatoDoCatalogoDto,
+  DadoDoCatalogoDto,
   ModeloFormularioView,
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -43,7 +43,7 @@ const REGRAS = {
   impedimento: null,
 } as const;
 const DOCUMENTO = {
-  fatoCodigo: 'DOCUMENTO_IDENTIFICACAO',
+  dadoCodigo: 'DOCUMENTO_IDENTIFICACAO',
   ordem: 1,
   paginaCodigo: 'DADOS_BASICOS',
   apresentacao: {
@@ -66,7 +66,7 @@ const MODELO = {
     itens: [
       {
         ...DOCUMENTO,
-        fatoCodigo: 'NOME',
+        dadoCodigo: 'NOME',
         ordem: 0,
         apresentacao: {
           ...DOCUMENTO.apresentacao,
@@ -92,7 +92,7 @@ function valoresDeclarados() {
   return OPCOES.map(([codigo, descricao], ordem) => ({ codigo, descricao, ordem, ativo: true }));
 }
 
-function identificacaoDoFato(documento: boolean) {
+function identificacaoDoDado(documento: boolean) {
   const codigo = documento ? 'DOCUMENTO_IDENTIFICACAO' : 'NOME';
   return {
     id: codigo,
@@ -107,7 +107,7 @@ function identificacaoDoFato(documento: boolean) {
   } as const;
 }
 
-function protecaoDoFato() {
+function protecaoDoDado() {
   return {
     classificacaoProtecao: { codigo: 'INTERNO', rotulo: 'Interno' },
     hipoteseLegal: HIPOTESE_LEGAL,
@@ -117,7 +117,7 @@ function protecaoDoFato() {
   } as const;
 }
 
-function origemDoFato(codigo: string) {
+function origemDoDado(codigo: string) {
   return {
     pontoResolucao: 'INSCRICAO',
     binding: `CAMPO_FORMULARIO:${codigo}`,
@@ -126,15 +126,15 @@ function origemDoFato(codigo: string) {
   };
 }
 
-function fatoDoCatalogo(documento: boolean): JsonDaApi<FatoDoCatalogoDto> {
-  const identificacao = identificacaoDoFato(documento);
+function dadoDoCatalogo(documento: boolean): JsonDaApi<DadoDoCatalogoDto> {
+  const identificacao = identificacaoDoDado(documento);
   return {
-    fato: {
+    dado: {
       ...identificacao,
       valoresDominio: documento ? OPCOES.map(([valor]) => valor) : null,
       valoresDominioDeclarados: documento ? valoresDeclarados() : null,
-      ...origemDoFato(identificacao.codigo),
-      ...protecaoDoFato(),
+      ...origemDoDado(identificacao.codigo),
+      ...protecaoDoDado(),
     },
     operadoresAdmitidos: documento ? [{ codigo: 'IGUAL', rotulo: 'é' }] : [],
   };
@@ -188,8 +188,8 @@ async function prepararConsultas(page: Page): Promise<void> {
   for (const recurso of RECURSOS_VAZIOS) {
     await page.route(`**/api/configuracao/${recurso}**`, (route) => responder(route, 200, []));
   }
-  await page.route('**/api/configuracao/fatos-candidato**', (route) =>
-    responder(route, 200, [fatoDoCatalogo(false), fatoDoCatalogo(true)]),
+  await page.route('**/api/configuracao/dados-candidato**', (route) =>
+    responder(route, 200, [dadoDoCatalogo(false), dadoDoCatalogo(true)]),
   );
 }
 

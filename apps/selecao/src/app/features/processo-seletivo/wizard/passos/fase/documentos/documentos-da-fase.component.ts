@@ -196,7 +196,7 @@ export class DocumentosDaFaseComponent {
 
   private publicoDoResumo(exigencia: ExigenciaDeDocumento) {
     const rotulos = this.exigencias.rotulosDasModalidades();
-    const publico = publicoDaExigencia(exigencia, this.gatilho.fatoPorCodigo(), rotulos);
+    const publico = publicoDaExigencia(exigencia, this.gatilho.dadoPorCodigo(), rotulos);
     return { publico, aplicaA: descreverPublico(publico, rotulos) };
   }
 

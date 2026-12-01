@@ -8,7 +8,7 @@ describe('derivadosDoSistema', () => {
     const naVespera = derivadosDoSistema({ DATA_NASCIMENTO: '1984-03-17' }, '2026-03-16');
     const noAniversario = derivadosDoSistema({ DATA_NASCIMENTO: '1984-03-17' }, '2026-03-17');
 
-    expect(naVespera).toEqual([{ fatoCodigo: 'FAIXA_ETARIA', valor: 41, exibicao: '41 anos' }]);
+    expect(naVespera).toEqual([{ dadoCodigo: 'FAIXA_ETARIA', valor: 41, exibicao: '41 anos' }]);
     expect(noAniversario[0]?.valor).toBe(42);
   });
 
@@ -20,8 +20,8 @@ describe('derivadosDoSistema', () => {
     expect(
       derivadosDoSistema({ ENDERECO_RESIDENCIAL: { cep: '68507590', cidade: MARABA } }, null),
     ).toEqual([
-      { fatoCodigo: 'UF_RESIDENCIA', valor: 'PA', exibicao: 'PA' },
-      { fatoCodigo: 'MUNICIPIO_RESIDENCIA', valor: '1504208', exibicao: 'Marabá (PA)' },
+      { dadoCodigo: 'UF_RESIDENCIA', valor: 'PA', exibicao: 'PA' },
+      { dadoCodigo: 'MUNICIPIO_RESIDENCIA', valor: '1504208', exibicao: 'Marabá (PA)' },
     ]);
     expect(
       derivadosDoSistema({ ENDERECO_RESIDENCIAL: { cep: '68507590', cidade: null } }, null),

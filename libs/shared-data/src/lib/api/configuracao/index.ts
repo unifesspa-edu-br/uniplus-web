@@ -196,9 +196,9 @@ export {
   type DecisaoDaProtecao,
   type DecisaoDaProtecaoDto,
   type DetalheDaProtecaoDoCatalogoDto,
-  type DetalheDoFatoDto,
+  type DetalheDoDadoDto,
   type DetalheDoTipoDeDocumentoDto,
-  type DetalheDoValorDoFatoDto,
+  type DetalheDoValorDoDadoDto,
   type ItemDaProtecaoDoCatalogoDto,
   type ItemParaSolicitarRequest,
   type ManifestacaoDaProtecaoDto,
@@ -210,31 +210,31 @@ export {
   SEGMENTO_DO_CADASTRO,
 } from './protecao-do-catalogo.api';
 
-export { FatosCandidatoApi } from './fatos-candidato.api';
+export { DadosCandidatoApi } from './dados-candidato.api';
 export {
   comEscopoPeloCodigo,
-  fatoComOperadores,
-  type FatoCandidatoComOperadores,
-} from './fato-do-catalogo';
+  dadoComOperadores,
+  type DadoCandidatoComOperadores,
+} from './dado-do-catalogo';
 export type {
-  CriarFatoAgregadoCommand,
-  CriarFatoCandidatoCommand,
-  CriarFatoDerivadoCommand,
-  DefinicaoDoFatoInput,
-  DescritivoDoFatoInput,
-  FatoCandidatoDto,
-  FatoCandidatoView,
-  FatoDeManutencaoDto,
-  FatoDoCatalogoDto,
-  FatoValorDominioDto,
-  FatoValorDominioViewItem,
-  OperadorDoFato,
+  CriarDadoAgregadoCommand,
+  CriarDadoCandidatoCommand,
+  CriarDadoDerivadoCommand,
+  DefinicaoDoDadoInput,
+  DescritivoDoDadoInput,
+  DadoCandidatoDto,
+  DadoCandidatoView,
+  DadoDeManutencaoDto,
+  DadoDoCatalogoDto,
+  DadoValorDominioDto,
+  DadoValorDominioViewItem,
+  OperadorDoDado,
   RegraPadraoDto,
   RegrasPadraoInput,
   ValorDominioInput,
   CorrecaoDeValorDominioInput,
   OrdemDosValoresInput,
-} from './fatos-candidato.api';
+} from './dados-candidato.api';
 
 export { AvaliacoesDeFormularioApi } from './avaliacoes-de-formulario.api';
 export type {
@@ -256,7 +256,7 @@ export {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
   ComponenteDeExibicaoCodigo,
-  EscopoFatoCodigo,
+  EscopoDadoCodigo,
   FormatoTextoCodigo,
   TipoRestricaoValorCodigo,
   ConsequenciaDoDescumprimentoCodigo,
@@ -278,8 +278,8 @@ export {
   ProgramaDeOfertaCodigo,
   NaturezaLegalCodigo,
   FormaDoConceitoCodigo,
-  FonteValoresFatoCodigo,
-  OrigemFatoCodigo,
+  FonteValoresDadoCodigo,
+  OrigemDadoCodigo,
   QuantidadeDeValoresCodigo,
   TipoDoDadoCodigo,
   OperadorCodigo,
@@ -323,10 +323,10 @@ export {
   type TipoDoDado,
   type TipoDeRestricaoDeValor,
   type QuantidadeDeValores,
-  type OrigemFato,
-  type FonteValoresFato,
+  type OrigemDado,
+  type FonteValoresDado,
   type FormatoTexto,
-  type EscopoFato,
+  type EscopoDado,
   type ComponenteDeExibicao,
   type HipoteseLegalTratamento,
 } from './vocabularios-de-configuracao.api';

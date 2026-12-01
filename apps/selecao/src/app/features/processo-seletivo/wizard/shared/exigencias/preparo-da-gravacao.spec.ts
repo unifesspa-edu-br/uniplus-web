@@ -61,7 +61,7 @@ describe('condicoesDaExigencia', () => {
   });
 
   it('leva só as condições declaradas quando não há restrição às modalidades', () => {
-    const declarada = { clausula: 1, fato: 'DADO_X', operador: 'IGUAL', valor: 'A' };
+    const declarada = { clausula: 1, dado: 'DADO_X', operador: 'IGUAL', valor: 'A' };
     const condicional = {
       ...comModalidades(exigencia(), null),
       aplicabilidade: 'CONDICIONAL',

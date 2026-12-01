@@ -17,7 +17,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { VagasPassoComponent } from './vagas.component';
 import { quantidadeSimulada, simulada } from './simulacao.testing';
 import { BASE, LISTA_DE_CURSOS, MODALIDADE, ServicosDasVagas, servicosDe } from './vagas.testing';
@@ -41,7 +41,7 @@ function servicosDoPasso(): Provider[] {
     ProcessoSeletivoStore,
     CadastroInicial,
     GravacaoDoProcesso,
-    CatalogoDeFatos,
+    CatalogoDeDados,
     GravacaoDosCamposPressupostos,
   ];
 }

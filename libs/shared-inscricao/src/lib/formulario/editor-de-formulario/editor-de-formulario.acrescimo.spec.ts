@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { CenarioDoEditorDeFormulario, conteudo, fato, item } from './editor-de-formulario.testing';
+import { CenarioDoEditorDeFormulario, conteudo, dado, item } from './editor-de-formulario.testing';
 import { paginaNova } from './modelo/constantes';
-import type { ConteudoDoFormulario, FatoDoFormulario } from './modelo/tipos';
+import type { ConteudoDoFormulario, DadoDoFormulario } from './modelo/tipos';
 
 describe('EditorDeFormularioComponent: acréscimo de campos, pressupostos e grupos', () => {
   let cenario: CenarioDoEditorDeFormulario;
@@ -25,9 +25,9 @@ describe('EditorDeFormularioComponent: acréscimo de campos, pressupostos e grup
     expect(cenario.emitidos).toEqual([]);
   });
 
-  it('o fato que aguarda a aprovação da proteção de dados aparece indisponível, com o motivo, e não se escolhe', () => {
-    prepararFatoIndisponivel(cenario);
-    verificarFatoIndisponivel(cenario);
+  it('o dado que aguarda a aprovação da proteção de dados aparece indisponível, com o motivo, e não se escolhe', () => {
+    prepararDadoIndisponivel(cenario);
+    verificarDadoIndisponivel(cenario);
   });
 
   it('recusa acrescentar município sem campo de UF antes, dizendo o que fazer', () => {
@@ -35,12 +35,12 @@ describe('EditorDeFormularioComponent: acréscimo de campos, pressupostos e grup
     verificarMunicipioSemUf(cenario);
   });
 
-  it('acrescenta o campo escolhido pela busca, que só oferece os fatos cujo nome casa com o termo', () => {
+  it('acrescenta o campo escolhido pela busca, que só oferece os dados cujo nome casa com o termo', () => {
     prepararBuscaDeCampo(cenario);
     verificarBuscaDeCampo(cenario);
   });
 
-  it('o pressuposto é escolhido pela busca, entre os fatos que podem ser pressupostos, e o foco volta ao campo', async () => {
+  it('o pressuposto é escolhido pela busca, entre os dados que podem ser pressupostos, e o foco volta ao campo', async () => {
     prepararBuscaDePressuposto(cenario);
     await verificarBuscaDePressuposto(cenario);
   });
@@ -78,7 +78,7 @@ function exigirTermo(cenario: CenarioDoEditorDeFormulario): void {
   cenario.detectar();
 }
 
-function verificarFatoIndisponivel(cenario: CenarioDoEditorDeFormulario): void {
+function verificarDadoIndisponivel(cenario: CenarioDoEditorDeFormulario): void {
   const ofertados = cenario.ofertadosEm('f-pagina-S1-acrescentar');
   expect(ofertados).toEqual(['RENDA — aguarda a aprovação da proteção de dados']);
   expect(
@@ -104,13 +104,13 @@ function verificarBuscaDeCampo(cenario: CenarioDoEditorDeFormulario): void {
   ]);
   expect(cenario.ofertadosEm('f-pagina-S1-acrescentar', 'inexistente')).toEqual([]);
   expect(cenario.tela.querySelector('#f-pagina-S1-acrescentar')?.textContent).toContain(
-    'Nenhum fato do candidato casa com o que você digitou.',
+    'Nenhum dado do candidato casa com o que você digitou.',
   );
 
   cenario.escolherEm('f-pagina-S1-acrescentar', 'RENDA_PROPRIA', 'propria');
   cenario.acrescentarCampo();
 
-  expect(cenario.emitidos.at(-1)?.itens?.map((i) => i.fatoCodigo)).toEqual([
+  expect(cenario.emitidos.at(-1)?.itens?.map((i) => i.dadoCodigo)).toEqual([
     'A',
     'B',
     'C',
@@ -120,7 +120,7 @@ function verificarBuscaDeCampo(cenario: CenarioDoEditorDeFormulario): void {
 }
 
 async function verificarBuscaDePressuposto(cenario: CenarioDoEditorDeFormulario): Promise<void> {
-  // O fato de outra finalidade não é campo aqui, mas pode vir do formulário anterior.
+  // O dado de outra finalidade não é campo aqui, mas pode vir do formulário anterior.
   expect(cenario.ofertadosEm('f-pressuposto')).toEqual(['DE_OUTRA', 'LIVRE']);
   expect(cenario.ofertadosEm('f-pagina-S1-acrescentar')).toEqual(['LIVRE']);
 
@@ -169,7 +169,7 @@ function verificarCriacaoDeGrupo(cenario: CenarioDoEditorDeFormulario): void {
 
   const comCandidato = cenario.emitidos.at(-1)?.grupos?.[0];
   expect(comCandidato?.ocorrencias.minimo).toBe(1);
-  expect(comCandidato?.subitens.map((c) => c.fatoCodigo)).toEqual(['PARENTESCO', 'RENDA']);
+  expect(comCandidato?.subitens.map((c) => c.dadoCodigo)).toEqual(['PARENTESCO', 'RENDA']);
 }
 
 function verificarExclusaoDoCandidato(cenario: CenarioDoEditorDeFormulario): void {
@@ -181,7 +181,7 @@ function verificarExclusaoDoCandidato(cenario: CenarioDoEditorDeFormulario): voi
 
   const grupo = cenario.emitidos.at(-1)?.grupos?.[0];
   expect(grupo?.ocorrencias.incluiCandidato).toBe(false);
-  expect(grupo?.subitens.map((c) => c.fatoCodigo)).toEqual(['PARENTESCO', 'RENDA']);
+  expect(grupo?.subitens.map((c) => c.dadoCodigo)).toEqual(['PARENTESCO', 'RENDA']);
   expect(cenario.status()).toBe('O candidato deixa de ser um dos membros.');
 }
 
@@ -196,23 +196,23 @@ function verificarRecusaDoCandidato(cenario: CenarioDoEditorDeFormulario): void 
   expect(cenario.status()).toContain('O parentesco já é campo de outro grupo');
 }
 
-function prepararFatoIndisponivel(cenario: CenarioDoEditorDeFormulario): void {
+function prepararDadoIndisponivel(cenario: CenarioDoEditorDeFormulario): void {
   cenario.entrada('catalogo', [
-    fato('A'),
-    fato('B'),
-    fato('C'),
-    { ...fato('RENDA'), protecaoAprovada: false },
+    dado('A'),
+    dado('B'),
+    dado('C'),
+    { ...dado('RENDA'), protecaoAprovada: false },
   ]);
   cenario.detectar();
 }
 
 function prepararMunicipioSemUf(cenario: CenarioDoEditorDeFormulario): void {
   cenario.entrada('catalogo', [
-    fato('A'),
-    fato('B'),
-    fato('C'),
+    dado('A'),
+    dado('B'),
+    dado('C'),
     {
-      ...fato('MUNICIPIO'),
+      ...dado('MUNICIPIO'),
       dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
       fonteValores: { codigo: 'MUNICIPIOS', rotulo: 'MUNICIPIOS' },
     },
@@ -224,12 +224,12 @@ function prepararMunicipioSemUf(cenario: CenarioDoEditorDeFormulario): void {
 
 function prepararBuscaDeCampo(cenario: CenarioDoEditorDeFormulario): void {
   cenario.entrada('catalogo', [
-    fato('A'),
-    fato('B'),
-    fato('C'),
-    fato('RENDA_FAMILIAR'),
-    fato('RENDA_PROPRIA'),
-    fato('ESCOLA'),
+    dado('A'),
+    dado('B'),
+    dado('C'),
+    dado('RENDA_FAMILIAR'),
+    dado('RENDA_PROPRIA'),
+    dado('ESCOLA'),
   ]);
   cenario.detectar();
 }
@@ -237,26 +237,26 @@ function prepararBuscaDeCampo(cenario: CenarioDoEditorDeFormulario): void {
 function prepararBuscaDePressuposto(cenario: CenarioDoEditorDeFormulario): void {
   cenario.entrada('finalidade', 'ISENCAO');
   cenario.entrada('catalogo', [
-    fato('A'),
-    fato('B'),
-    fato('C'),
-    fato('DE_OUTRA'),
-    fato('LIVRE'),
-    { ...fato('INATIVO'), ativo: false },
+    dado('A'),
+    dado('B'),
+    dado('C'),
+    dado('DE_OUTRA'),
+    dado('LIVRE'),
+    { ...dado('INATIVO'), ativo: false },
   ]);
-  cenario.entrada('fatosIndisponiveis', ['DE_OUTRA']);
+  cenario.entrada('dadosIndisponiveis', ['DE_OUTRA']);
   cenario.detectar();
 }
 
 function prepararCatalogoDoGrupo(cenario: CenarioDoEditorDeFormulario): void {
-  const membro = (codigo: string): FatoDoFormulario => ({
-    ...fato(codigo),
+  const membro = (codigo: string): DadoDoFormulario => ({
+    ...dado(codigo),
     escopo: 'MEMBRO_GRUPO',
   });
   cenario.entrada('catalogo', [
-    fato('A'),
-    fato('B'),
-    fato('C'),
+    dado('A'),
+    dado('B'),
+    dado('C'),
     membro('RENDA'),
     {
       ...membro('PARENTESCO'),

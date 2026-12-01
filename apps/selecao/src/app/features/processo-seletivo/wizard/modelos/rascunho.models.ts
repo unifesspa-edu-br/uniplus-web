@@ -128,8 +128,8 @@ export interface WizardDraft {
     fator: string;
     teto: string;
     baseLegalDoFadaId: string;
-    /** O fato de sim ou não que decide quem recebe o acréscimo (ADR-0142): campo do formulário de inscrição ou derivado do processo. Vazio enquanto não escolhido. */
-    fatoElegibilidadeCodigo: string;
+    /** O dado de sim ou não que decide quem recebe o acréscimo (ADR-0142): campo do formulário de inscrição ou derivado do processo. Vazio enquanto não escolhido. */
+    dadoElegibilidadeCodigo: string;
   };
   /** Critérios de desempate (`PUT …/criterios-desempate`) na ordem em que são avaliados; a ordem é a posição, reescrita pelo reorder. */
   desempate: readonly CriterioDesempateConfigurado[];

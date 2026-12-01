@@ -22,25 +22,25 @@ import {
 } from './formulario-de-inscricao.testing';
 import { rotulado } from '../../shared/enum-da-resposta.testing';
 
-describe('quem cita cada fato no processo', () => {
+describe('quem cita cada dado no processo', () => {
   const nomes = {
     documento: (id: string) => (id === ID_TITULO ? 'Título de eleitor' : id),
-    fato: (codigo: string) => codigo.toLowerCase(),
+    dado: (codigo: string) => codigo.toLowerCase(),
   };
 
   it('junta exigências, regras de derivação e desempate, e trava a remoção dizendo quem depende', () => {
     const citantes = quemCitaNoProcesso(
       {
         documentos: rascunhoCom(
-          exigenciaCom(ID_TITULO, [{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]),
+          exigenciaCom(ID_TITULO, [{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]),
         ),
         derivacao: [
           {
-            codigoFato: 'MODALIDADE',
+            codigoDado: 'MODALIDADE',
             regras: [
               {
                 contribui: 'LB_PCD',
-                quando: [[{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: true }]],
+                quando: [[{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: true }]],
               },
             ],
           },
@@ -58,7 +58,7 @@ describe('quem cita cada fato no processo', () => {
     expect(remocoesTravadasPor(citantes).get('PCD')).toContain('dependem deste dado');
   });
 
-  it('trava o fato que a regra de uma modalidade ofertada cita, nomeando a modalidade', () => {
+  it('trava o dado que a regra de uma modalidade ofertada cita, nomeando a modalidade', () => {
     const citantes = quemCitaNoProcesso({
       documentos: NENHUMA_EXIGENCIA,
       derivacao: [],
@@ -69,7 +69,7 @@ describe('quem cita cada fato no processo', () => {
           nome: 'Modalidade de teste Alfa',
           descricao: null,
           regra: [
-            [{ fato: 'CONCORRER_PCD', operador: rotulado(OperadorCodigo.IGUAL), valor: true }],
+            [{ dado: 'CONCORRER_PCD', operador: rotulado(OperadorCodigo.IGUAL), valor: true }],
           ],
         },
       ],
@@ -80,9 +80,9 @@ describe('quem cita cada fato no processo', () => {
     ]);
   });
 
-  it('trava na inscrição o fato que outro formulário cita, nomeando o formulário; o que ela cita dos próprios campos fica de fora', () => {
+  it('trava na inscrição o dado que outro formulário cita, nomeando o formulário; o que ela cita dos próprios campos fica de fora', () => {
     const habilitacao = conteudoInicial();
-    const citaPcd = [[{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]];
+    const citaPcd = [[{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]];
     const citantes = quemCitaNoProcesso({
       documentos: NENHUMA_EXIGENCIA,
       derivacao: [],
@@ -97,7 +97,7 @@ describe('quem cita cada fato no processo', () => {
               item('CID', 1, 'H1', {
                 regras: {
                   ...REGRAS_INICIAIS,
-                  exibicao: [[{ fato: 'LAUDO', operador: OperadorCodigo.IGUAL, valor: 'true' }]],
+                  exibicao: [[{ dado: 'LAUDO', operador: OperadorCodigo.IGUAL, valor: 'true' }]],
                 },
               }),
             ],
@@ -126,17 +126,17 @@ describe('campos que nada no certame usa', () => {
       desempate: [],
     });
 
-    expect(semUso.map((c) => c.fatoCodigo)).toEqual(['PCD']);
+    expect(semUso.map((c) => c.dadoCodigo)).toEqual(['PCD']);
   });
 
   it('não aponta o campo que uma exigência, a derivação ou outra regra do formulário cita', () => {
-    const quando = [[{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: true }]];
+    const quando = [[{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: true }]];
 
     expect(
       camposSemUso({
         formulario: formularioCom(inscricaoGravada()),
         documentos: rascunhoCom(
-          exigenciaCom(ID_TITULO, [{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]),
+          exigenciaCom(ID_TITULO, [{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]),
         ),
         desempate: [],
       }),
@@ -144,7 +144,7 @@ describe('campos que nada no certame usa', () => {
     expect(
       camposSemUso({
         formulario: formularioCom(inscricaoGravada(), {
-          derivacao: [{ codigoFato: 'MODALIDADE', regras: [{ quando }] }],
+          derivacao: [{ codigoDado: 'MODALIDADE', regras: [{ quando }] }],
         }),
         documentos: NENHUMA_EXIGENCIA,
         desempate: [],

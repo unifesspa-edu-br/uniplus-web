@@ -1,6 +1,6 @@
 import { camposNaParte, type CamposEditadosDoFormulario } from './modelo/campos-editados';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { GrupoDeOpcoesComponent } from './grupo-de-opcoes';
 import {
   fontesComAsGravadas,
@@ -60,10 +60,10 @@ import { FaixaDeLimitesComponent, type MudancaDeLimite } from './restricoes/faix
 })
 export class RestricoesDoCampoComponent {
   readonly item = input.required<ItemDoFormulario>();
-  /** Os valores do domínio do próprio fato, quando conhecidos: os que as opções permitidas marcam. */
+  /** Os valores do domínio do próprio dado, quando conhecidos: os que as opções permitidas marcam. */
   readonly valoresConhecidos = input<readonly string[]>([]);
-  /** Os fatos que a condição de um grupo de opções pode citar: os anteriores ao campo. */
-  readonly fatos = input<readonly FatoEscolhivel[]>([]);
+  /** Os dados que a condição de um grupo de opções pode citar: os anteriores ao campo. */
+  readonly dados = input<readonly DadoEscolhivel[]>([]);
   /** Os campos anteriores de onde as opções podem vir: os de opções que cabem nas do campo. */
   readonly fontesDeOpcoes = input<readonly CampoCitavel[]>([]);
   /** As recusas da API que apontam uma restrição do campo, ou um grupo de opções dela. */
@@ -89,7 +89,7 @@ export class RestricoesDoCampoComponent {
   protected readonly escolhida = signal('');
   protected readonly restricoes = computed(() => this.item().regras.restricoes ?? []);
   protected readonly nome = computed(
-    () => this.item().apresentacao.rotulo.trim() || this.item().fatoCodigo,
+    () => this.item().apresentacao.rotulo.trim() || this.item().dadoCodigo,
   );
   protected readonly paraAcrescentar = computed(() =>
     restricoesParaAcrescentar(
@@ -164,12 +164,12 @@ export class RestricoesDoCampoComponent {
   }
 
   protected fontesDaRestricao(restricao: RestricaoDeValor): readonly CampoCitavel[] {
-    const nomeDe = (codigo: string) => this.fatos().find((fato) => fato.codigo === codigo)?.nome;
-    return fontesComAsGravadas(this.fontesDeOpcoes(), restricao.fatos ?? [], nomeDe);
+    const nomeDe = (codigo: string) => this.dados().find((dado) => dado.codigo === codigo)?.nome;
+    return fontesComAsGravadas(this.fontesDeOpcoes(), restricao.dados ?? [], nomeDe);
   }
 
   protected ufsDaRestricao(restricao: RestricaoDeValor): readonly CampoCitavel[] {
-    return ufsComAGravada(this.ufs(), (restricao.fatos ?? [])[0]);
+    return ufsComAGravada(this.ufs(), (restricao.dados ?? [])[0]);
   }
 
   protected trocarLimite(indice: number, mudanca: MudancaDeLimite): void {
@@ -208,15 +208,15 @@ export class RestricoesDoCampoComponent {
   }
 
   protected alternarFonte(indice: number, codigo: string): void {
-    const atual = this.restricoes()[indice]?.fatos ?? [];
+    const atual = this.restricoes()[indice]?.dados ?? [];
     this.trocar(indice, {
-      fatos: atual.includes(codigo) ? atual.filter((fato) => fato !== codigo) : [...atual, codigo],
+      dados: atual.includes(codigo) ? atual.filter((dado) => dado !== codigo) : [...atual, codigo],
     });
   }
 
   protected trocarUf(indice: number, evento: Event): void {
     const uf = this.valorDe(evento);
-    this.trocar(indice, { fatos: uf === '' ? [] : [uf] });
+    this.trocar(indice, { dados: uf === '' ? [] : [uf] });
   }
 
   protected acrescentar(): void {

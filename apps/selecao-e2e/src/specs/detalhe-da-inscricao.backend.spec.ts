@@ -119,7 +119,7 @@ test.describe('Detalhe da inscrição e comprovantes enviados', () => {
     await expect(
       pagina.getByRole('heading', { level: 2, name: 'Inscrição', exact: true }),
     ).toBeVisible();
-    // Nenhum fato é público: o painel das respostas nem existe para quem só tem dados públicos.
+    // Nenhum dado é público: o painel das respostas nem existe para quem só tem dados públicos.
     await expect(pagina.getByRole('heading', { name: 'Respostas do formulário' })).toHaveCount(0);
     await expect(pagina.locator('main')).not.toContainText(/Ariel|Drumond/);
   });
@@ -131,7 +131,7 @@ test.describe('Detalhe da inscrição e comprovantes enviados', () => {
 
     await expect(pagina.getByText('Brasileiro nato')).toBeVisible();
     await expect(pagina.getByText('Mato Grosso do Sul').first()).toBeVisible();
-    // A descrição do fato acompanha o rótulo do campo.
+    // A descrição do dado acompanha o rótulo do campo.
     await expect(
       pagina.getByText(/Nome pelo qual o candidato prefere ser identificado/),
     ).toBeVisible();

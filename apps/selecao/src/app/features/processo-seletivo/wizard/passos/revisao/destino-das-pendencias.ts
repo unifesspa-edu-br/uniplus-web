@@ -19,7 +19,7 @@ export type DestinoDoItem =
  * índice: retirar ou reordenar um passo ou o compilador recusa o mapa, ou ele continua certo
  * sozinho. `Map`, e não objeto literal, porque o código da dimensão vem do servidor.
  *
- * Há dimensões cujos itens não caem todos no mesmo passo (`coleta_de_fatos`,
+ * Há dimensões cujos itens não caem todos no mesmo passo (`coleta_de_dados`,
  * `contagem_de_prazos`, `classificacao`); o destino por item, mais abaixo, tem precedência.
  */
 const PASSO_POR_DIMENSAO: ReadonlyMap<string, RotuloDePasso> = new Map<string, RotuloDePasso>([
@@ -34,7 +34,7 @@ const PASSO_POR_DIMENSAO: ReadonlyMap<string, RotuloDePasso> = new Map<string, R
   ['classificacao', 'Eliminação'],
   ['atendimento_especializado', 'Atend. especial'],
   ['prova_presencial', 'Prova presencial'],
-  ['coleta_de_fatos', 'Formulários'],
+  ['coleta_de_dados', 'Formulários'],
   ['fada', 'Fator de Atenuação'],
   ['desempate', 'Desempate'],
   ['etapas', 'Cronograma'],
@@ -87,7 +87,7 @@ const REGRAVAR_VAGAS = `e depois regrave o passo ${nomeDoPasso('Vagas')}: o grup
 const DESTINO_POR_ITEM: ReadonlyMap<string, DestinoDoItem> = new Map<string, DestinoDoItem>([
   ['referencia_temporal_extremo_da_fase_ausente', { passo: 'Cronograma' }],
   ['referencia_temporal_fim_inscricao_indisponivel', { passo: 'Cronograma' }],
-  ['fato_coletavel_sem_valores_ofertados', { passo: 'Atend. especial' }],
+  ['dado_coletavel_sem_valores_ofertados', { passo: 'Atend. especial' }],
   [
     'calendario_vigente_ausente',
     {
@@ -133,11 +133,11 @@ const DESTINO_POR_ITEM: ReadonlyMap<string, DestinoDoItem> = new Map<string, Des
     },
   ],
   [
-    'fada_fato_de_elegibilidade',
+    'fada_dado_de_elegibilidade',
     {
       passo: 'Fator de Atenuação',
       orientacao:
-        'Escolha quem recebe o acréscimo: um campo de sim ou não do formulário de inscrição, fora de grupo, ou um fato que o processo deriva como sim ou não, conhecido até a inscrição e sem depender do que só o formulário de isenção coleta.',
+        'Escolha quem recebe o acréscimo: um campo de sim ou não do formulário de inscrição, fora de grupo, ou um dado que o processo deriva como sim ou não, conhecido até a inscrição e sem depender do que só o formulário de isenção coleta.',
     },
   ],
   [

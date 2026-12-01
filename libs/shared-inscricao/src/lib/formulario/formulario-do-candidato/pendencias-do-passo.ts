@@ -45,9 +45,9 @@ function pendenciaDe(campo: string, rotulo: string, semResposta: boolean): Pende
 export interface PreenchimentoDoPasso {
   readonly aceitos: ReadonlySet<string>;
   readonly confirmacoes: ReadonlyMap<string, ProblemaDaConfirmacao>;
-  /** Os fatos de resposta fixa sem valor, que não se cobram do candidato. */
+  /** Os dados de resposta fixa sem valor, que não se cobram do candidato. */
   readonly semCobranca: ReadonlySet<string>;
-  /** As respostas do formulário, por fato. */
+  /** As respostas do formulário, por dado. */
   readonly respostas: Readonly<Record<string, ValorJson>>;
   /** As ocorrências de cada grupo, com as respostas de cada uma. */
   readonly grupos: Readonly<Record<string, readonly OcorrenciaSimulada[]>>;
@@ -55,7 +55,7 @@ export interface PreenchimentoDoPasso {
 
 /**
  * O que impede de dar o passo como pronto, na ordem da tela, pelo código com que a tela marca o campo,
- * o grupo, o subitem de uma ocorrência (`grupo.ocorrência.fato`) ou o termo. Lê a avaliação do
+ * o grupo, o subitem de uma ocorrência (`grupo.ocorrência.dado`) ou o termo. Lê a avaliação do
  * interpretador com o passo já concluído: o campo com regra violada ou que impede a inscrição, o
  * obrigatório que não resolveu, o grupo fora da contagem, sem resposta ou com subitem nessa situação —
  * cada subitem pendente conta, inclusive quando o grupo também está fora da contagem — e o termo
@@ -79,7 +79,7 @@ function pendenciasDoCampo(
   { campo, avaliado }: CampoNoPasso,
   preenchimento: PreenchimentoDoPasso,
 ): PendenciaDoPasso[] {
-  const codigo = campo.fatoCodigo;
+  const codigo = campo.dadoCodigo;
   const { rotulo } = campo.apresentacao;
   const daResposta =
     (campoPendente(avaliado) ||
@@ -170,7 +170,7 @@ function pendenciasDosSubitens(
 /** O texto do subitem na tela; sem texto próprio, o do grupo. */
 export function rotuloDoSubitem(grupo: GrupoApresentado, subitem: CampoAvaliado): string {
   return (
-    grupo.subitens.find((s) => s.fatoCodigo === subitem.fatoCodigo)?.apresentacao.rotulo ??
+    grupo.subitens.find((s) => s.dadoCodigo === subitem.dadoCodigo)?.apresentacao.rotulo ??
     grupo.rotulo
   );
 }
@@ -182,9 +182,9 @@ function pendenciasDoSubitem(
   { campo, avaliado }: CampoNoPasso,
   preenchimento: PreenchimentoDoPasso,
 ): PendenciaDoPasso[] {
-  const caminho = `${codigoDoGrupo}.${ocorrencia.id}.${campo.fatoCodigo}`;
+  const caminho = `${codigoDoGrupo}.${ocorrencia.id}.${campo.dadoCodigo}`;
   const rotulo = `${campo.apresentacao.rotulo} (${ocorrencia.titulo})`;
-  const resposta = ocorrencia.respostas[campo.fatoCodigo];
+  const resposta = ocorrencia.respostas[campo.dadoCodigo];
   const daResposta =
     campoPendente(avaliado) || escolhasPendentes({ campo, avaliado }, resposta)
       ? [pendenciaDe(caminho, rotulo, faltaResposta(avaliado, resposta))]

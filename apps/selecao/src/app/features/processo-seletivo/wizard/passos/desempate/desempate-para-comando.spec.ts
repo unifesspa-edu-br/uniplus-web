@@ -9,7 +9,7 @@ import {
   desempateUsaIdadeMinima,
   desempateTemShapeConhecido,
   desempateUsaAreas,
-  desempateUsaPredicadoFato,
+  desempateUsaPredicadoDado,
 } from './desempate-para-comando';
 
 function criterio(patch: Partial<CriterioDesempateConfigurado>): CriterioDesempateConfigurado {
@@ -18,7 +18,7 @@ function criterio(patch: Partial<CriterioDesempateConfigurado>): CriterioDesempa
     regraVersao: '',
     etapaRef: '',
     idadeMinima: '',
-    fato: '',
+    dado: '',
     operador: '',
     valor: '',
     areas: [],
@@ -46,7 +46,7 @@ describe('shape por código de regra de desempate (ArgsCriterioDesempate)', () =
       parametros: {
         etapaRef: 'etapa-1',
         idadeMinima: null,
-        fato: null,
+        dado: null,
         operador: null,
         valor: null,
         areas: null,
@@ -66,7 +66,7 @@ describe('shape por código de regra de desempate (ArgsCriterioDesempate)', () =
       parametros: {
         etapaRef: null,
         idadeMinima: null,
-        fato: null,
+        dado: null,
         operador: null,
         valor: null,
         areas: null,
@@ -86,14 +86,14 @@ describe('shape por código de regra de desempate (ArgsCriterioDesempate)', () =
     expect(comando.parametros?.etapaRef).toBeNull();
   });
 
-  it('DESEMPATE_CONDICAO_SOBRE_DADO usa fato, operador e valor', () => {
-    expect(desempateUsaPredicadoFato('DESEMPATE_CONDICAO_SOBRE_DADO')).toBe(true);
+  it('DESEMPATE_CONDICAO_SOBRE_DADO usa dado, operador e valor', () => {
+    expect(desempateUsaPredicadoDado('DESEMPATE_CONDICAO_SOBRE_DADO')).toBe(true);
 
     const comando = comoComandoDeCriterioDesempate(
       criterio({
         regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
         regraVersao: '1.0',
-        fato: 'RENDA_PER_CAPITA',
+        dado: 'RENDA_PER_CAPITA',
         operador: OperadorCodigo.MENOR_IGUAL,
         valor: '1.5',
       }),
@@ -106,7 +106,7 @@ describe('shape por código de regra de desempate (ArgsCriterioDesempate)', () =
       parametros: {
         etapaRef: null,
         idadeMinima: null,
-        fato: 'RENDA_PER_CAPITA',
+        dado: 'RENDA_PER_CAPITA',
         operador: OperadorCodigo.MENOR_IGUAL,
         valor: '1.5',
         areas: null,
@@ -134,7 +134,7 @@ describe('shape por código de regra de desempate (ArgsCriterioDesempate)', () =
       parametros: {
         etapaRef: null,
         idadeMinima: null,
-        fato: null,
+        dado: null,
         operador: null,
         valor: null,
         areas: ['REDACAO', 'MATEMATICA'],

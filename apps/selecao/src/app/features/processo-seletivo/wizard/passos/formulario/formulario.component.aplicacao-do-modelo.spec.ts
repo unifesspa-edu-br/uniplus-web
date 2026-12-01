@@ -159,7 +159,7 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       const exigencia = {
         ...exigenciaNova('01960000-0000-7000-0000-0000000000d1', 'INSCRICAO'),
         aplicabilidade: 'CONDICIONAL',
-        condicoes: [{ clausula: 0, fato: 'PCD', operador: 'IGUAL', valor: 'true' }],
+        condicoes: [{ clausula: 0, dado: 'PCD', operador: 'IGUAL', valor: 'true' }],
       } as ExigenciaDeDocumento;
       store.patchSection(
         'documentos',
@@ -189,7 +189,7 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
 
       expect(store.operacaoEmAndamento()).toBe(false);
       expect(
-        conteudoDaInscricao(store.draft().formulario, INSCRICOES).itens?.map((i) => i.fatoCodigo),
+        conteudoDaInscricao(store.draft().formulario, INSCRICOES).itens?.map((i) => i.dadoCodigo),
       ).toEqual(['NOME', 'PCD']);
       expect(host.querySelector('#form-0-resumo-modelo')?.textContent).toContain(
         'Acrescentados porque o processo os pressupõe',

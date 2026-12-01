@@ -221,6 +221,6 @@ export const PROCESSO_COM_ETAPA_GRAVADA = {
   formularios: [],
   documentosExigidos: [],
   regrasDeComprovacao: [],
-  referenciaTemporalFatos: null,
+  referenciaTemporalDados: null,
   configuracaoTaxaInscricao: { cobra: false, valor: null, fundamentos: [] },
 };

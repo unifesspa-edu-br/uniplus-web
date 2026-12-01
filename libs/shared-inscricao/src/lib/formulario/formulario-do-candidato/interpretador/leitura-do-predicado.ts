@@ -77,13 +77,13 @@ export function lerImpedimento(
 }
 
 function lerCondicao(condicao: CondicaoDasRegras, caminho: string): Condicao {
-  if (typeof condicao.fato !== 'string' || condicao.fato.trim() === '')
-    throw new Recusa(`${caminho}.fato`, 'O fato da condição é obrigatório.');
+  if (typeof condicao.dado !== 'string' || condicao.dado.trim() === '')
+    throw new Recusa(`${caminho}.dado`, 'O dado da condição é obrigatório.');
   if (typeof condicao.operador !== 'string' || !ehOperador(condicao.operador)) {
     throw new Recusa(`${caminho}.operador`, 'O operador da condição não é reconhecido.');
   }
   const valor = lerValor(condicao.valor ?? null, condicao.operador, `${caminho}.valor`);
-  return { fato: condicao.fato.trim(), operador: condicao.operador, valor };
+  return { dado: condicao.dado.trim(), operador: condicao.operador, valor };
 }
 
 function lerValor(valor: unknown, operador: Condicao['operador'], caminho: string): ValorJson {

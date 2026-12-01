@@ -49,7 +49,7 @@ const ROTAS = [
   ROTA_INSCRICAO,
   `${ROTA_INSCRICAO}/itens`,
   `${ROTA_INSCRICAO}/termos`,
-  `${ROTA_PROCESSO}/referencia-temporal-fatos`,
+  `${ROTA_PROCESSO}/referencia-temporal-dados`,
 ];
 
 describe('Repetição das partes de Formulários pela página', () => {

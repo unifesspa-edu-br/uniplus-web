@@ -30,16 +30,16 @@ import {
   type RevelacaoDoCampo,
 } from './detalhe-da-inscricao.service';
 
-/** O pedido de revelar um campo: o fato e, quando o item está em grupo, a ocorrência. */
+/** O pedido de revelar um campo: o dado e, quando o item está em grupo, a ocorrência. */
 export interface PedidoDeRevelacao {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly ocorrenciaId: string | null;
 }
 
 /** Uma resposta pronta para a lista: o endereço sai em linhas, a situação em etiqueta; o resto, pelo valor em consulta. */
 interface RespostaExibida {
   readonly chave: string;
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly rotulo: string;
   readonly descricao: string;
   readonly podeRevelar: boolean;
@@ -62,8 +62,8 @@ function dadosDaResposta(
   revelacao: RevelacaoDoCampo | null,
 ): Omit<RespostaExibida, 'exibido' | 'mascarado'> {
   return {
-    chave: chaveDoCampo(item.fatoCodigo, ocorrenciaId),
-    fatoCodigo: item.fatoCodigo,
+    chave: chaveDoCampo(item.dadoCodigo, ocorrenciaId),
+    dadoCodigo: item.dadoCodigo,
     rotulo: item.rotulo,
     descricao: item.descricao,
     podeRevelar: item.podeRevelar,
@@ -195,7 +195,7 @@ export class RespostasDaInscricaoComponent {
   readonly itens = input.required<readonly ItemDeRespostaDto[]>();
   /** A ocorrência do grupo a que os itens pertencem; ausente fora de grupo. */
   readonly ocorrenciaId = input<string | null>(null);
-  /** Onde a revelação de cada campo está, por fato e ocorrência. */
+  /** Onde a revelação de cada campo está, por dado e ocorrência. */
   readonly revelacoes = input<ReadonlyMap<string, RevelacaoDoCampo>>(new Map());
   readonly revelar = output<PedidoDeRevelacao>();
   readonly ocultar = output<PedidoDeRevelacao>();
@@ -207,7 +207,7 @@ export class RespostasDaInscricaoComponent {
       respostaExibida(
         item,
         ocorrencia,
-        revelacoes.get(chaveDoCampo(item.fatoCodigo, ocorrencia)) ?? null,
+        revelacoes.get(chaveDoCampo(item.dadoCodigo, ocorrencia)) ?? null,
       ),
     );
   });
@@ -256,11 +256,11 @@ export class RespostasDaInscricaoComponent {
 
   protected revelarCampo(resposta: RespostaExibida): void {
     if (resposta.revelacao?.estado === 'pendente') return;
-    this.revelar.emit({ fatoCodigo: resposta.fatoCodigo, ocorrenciaId: this.ocorrenciaId() });
+    this.revelar.emit({ dadoCodigo: resposta.dadoCodigo, ocorrenciaId: this.ocorrenciaId() });
   }
 
   protected ocultarCampo(resposta: RespostaExibida): void {
-    this.ocultar.emit({ fatoCodigo: resposta.fatoCodigo, ocorrenciaId: this.ocorrenciaId() });
+    this.ocultar.emit({ dadoCodigo: resposta.dadoCodigo, ocorrenciaId: this.ocorrenciaId() });
     afterNextRender(() => this.focar('data-revelar', resposta.chave), { injector: this.injector });
   }
 }

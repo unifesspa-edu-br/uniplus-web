@@ -36,7 +36,7 @@ describe('incluirCandidatoComoMembro', () => {
     const ligado = resultado.ok ? resultado.grupo : undefined;
     expect(ligado?.ocorrencias.minimo).toBe(1);
     expect(ligado?.subitens[0]).toMatchObject({
-      fatoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO',
       ordem: 0,
       regras: { exibicao: null, obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
     });
@@ -52,7 +52,7 @@ describe('incluirCandidatoComoMembro', () => {
       nomes: new Map(),
     });
 
-    expect(resultado.ok && resultado.grupo.subitens.map((c) => c.fatoCodigo)).toEqual([
+    expect(resultado.ok && resultado.grupo.subitens.map((c) => c.dadoCodigo)).toEqual([
       'PARENTESCO',
       'RENDA',
       'IDADE',

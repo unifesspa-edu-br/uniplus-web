@@ -46,7 +46,7 @@ function entradasRenumeradas(
   let sobra = proxima;
   const depois = (): number => sobra++;
   return {
-    itens: comOrdem(conteudo.itens ?? [], (item) => item.fatoCodigo, ordemDoItem, depois),
+    itens: comOrdem(conteudo.itens ?? [], (item) => item.dadoCodigo, ordemDoItem, depois),
     grupos: comOrdem(conteudo.grupos ?? [], (grupo) => grupo.codigo, ordemDoGrupo, depois),
   };
 }
@@ -78,7 +78,7 @@ function numerarEntradas(
   let proxima = 0;
   for (const pagina of paginas) {
     for (const entrada of entradasDaSecao(conteudo, pagina.codigo)) {
-      if (entrada.tipo === 'item') ordemDoItem.set(entrada.item.fatoCodigo, proxima++);
+      if (entrada.tipo === 'item') ordemDoItem.set(entrada.item.dadoCodigo, proxima++);
       else ordemDoGrupo.set(entrada.grupo.codigo, proxima++);
     }
   }

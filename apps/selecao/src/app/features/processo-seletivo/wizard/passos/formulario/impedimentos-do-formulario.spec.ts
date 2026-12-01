@@ -15,7 +15,7 @@ import {
 } from './formulario-de-inscricao.testing';
 import { problemasDoFormulario } from './problemas-do-formulario';
 
-const CONDICAO = [[{ fato: 'PCD', operador: 'IGUAL', valor: 'true' }]];
+const CONDICAO = [[{ dado: 'PCD', operador: 'IGUAL', valor: 'true' }]];
 
 function campoComImpedimento(
   quando: Impedimento['quando'],
@@ -60,7 +60,7 @@ describe('impedimento do campo sem condição ou sem mensagem', () => {
     const enviado = itensParaEnvio(conteudo, conteudo, []);
 
     expect(camposComImpedimentoIncompleto(conteudo)).toHaveLength(0);
-    expect(enviado?.itens.find((campo) => campo.fatoCodigo === 'PCD')?.regras.impedimento).toEqual({
+    expect(enviado?.itens.find((campo) => campo.dadoCodigo === 'PCD')?.regras.impedimento).toEqual({
       quando: CONDICAO,
       mensagem: 'Não é possível se inscrever.',
     });

@@ -21,17 +21,17 @@ import {
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
   TipoDeCampoCodigo,
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
 import { GEO_BASE_PATH } from '@uniplus/shared-data/geo';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { REQUISITOS_DO_LAUDO } from './requisitos-do-modelo.testing';
 import { ModeloFormularioEdicaoPage } from './modelo-formulario-edicao.page';
-import { fato } from './fato-do-catalogo.testing';
+import { dado } from './dado-do-catalogo.testing';
 import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 
-export { FASES, fato };
+export { FASES, dado };
 export const BASE = 'http://localhost:5000';
 export const ID = '01960000-0000-7000-0000-0000000000a1';
 export const MODELO = `${BASE}/api/configuracao/admin/modelos-formulario/${ID}`;
@@ -93,7 +93,7 @@ export const modelo: ModeloFormularioView = {
     ],
     itens: [
       {
-        fatoCodigo: 'NOME',
+        dadoCodigo: 'NOME',
         ordem: 0,
         apresentacao: {
           rotulo: 'Nome',
@@ -105,7 +105,7 @@ export const modelo: ModeloFormularioView = {
         paginaCodigo: 'DADOS_BASICOS',
       },
       {
-        fatoCodigo: 'ESCOLA_PUBLICA',
+        dadoCodigo: 'ESCOLA_PUBLICA',
         ordem: 1,
         apresentacao: {
           rotulo: 'Estudou em escola pública?',
@@ -122,7 +122,7 @@ export const modelo: ModeloFormularioView = {
               minimo: null,
               maximo: null,
               entradas: [{ quando: null, valores: ['true'] }],
-              fatos: null,
+              dados: null,
               dataMinima: null,
               dataMaxima: null,
             },
@@ -131,7 +131,7 @@ export const modelo: ModeloFormularioView = {
             quando: [
               [
                 {
-                  fato: 'ESCOLA_PUBLICA',
+                  dado: 'ESCOLA_PUBLICA',
                   operador: valorDeTeste(OperadorCodigo.IGUAL),
                   valor: false,
                 },
@@ -181,7 +181,7 @@ export const modelo: ModeloFormularioView = {
           faseCodigo: 'INSCRICAO',
           tipoDocumentoCodigo: 'LAUDO_MEDICO',
           quando: [
-            [{ fato: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+            [{ dado: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
           ],
           indeferimento: {
             obrigatorio: true,
@@ -216,7 +216,7 @@ export const modelo: ModeloFormularioView = {
   },
 };
 
-const FATOS_BASICOS = ['NOME', 'ESCOLA_PUBLICA', 'GESTANTE'];
+const DADOS_BASICOS = ['NOME', 'ESCOLA_PUBLICA', 'GESTANTE'];
 const API = `${BASE}/api/configuracao`;
 
 export const FALHA_500 = JSON.stringify({
@@ -248,10 +248,10 @@ export interface TelaDeEdicao {
   readonly controller: HttpTestingController;
 }
 
-/** O que a carga da tela traz: o modelo, os fatos além dos básicos, as fases e quais leituras falham. */
+/** O que a carga da tela traz: o modelo, os dados além dos básicos, as fases e quais leituras falham. */
 export interface CenarioDaCarga {
   readonly modelo?: ModeloFormularioView;
-  readonly fatosExtras?: readonly FatoDoCatalogoDto[];
+  readonly dadosExtras?: readonly DadoDoCatalogoDto[];
   readonly fases?: readonly object[];
   readonly falhando?: readonly string[];
 }
@@ -305,10 +305,10 @@ export async function propagarAlteracoes(
 }
 
 function recursosDaCarga(cenario: CenarioDaCarga): readonly RecursoDaCarga[] {
-  const fatos = [...FATOS_BASICOS.map(fato), ...(cenario.fatosExtras ?? [])];
+  const dados = [...DADOS_BASICOS.map(dado), ...(cenario.dadosExtras ?? [])];
   return [
     { recurso: 'modelo', url: MODELO, dados: cenario.modelo ?? modelo },
-    { recurso: 'fatos', url: `${API}/fatos-candidato`, dados: fatos },
+    { recurso: 'dados', url: `${API}/dados-candidato`, dados: dados },
     { recurso: 'tipos-processo', url: `${API}/tipos-processo`, dados: [] },
     { recurso: 'termos', url: `${API}/termos-consentimento`, dados: [] },
     { recurso: 'fases', url: `${API}/tipos-de-fase`, dados: cenario.fases ?? FASES },

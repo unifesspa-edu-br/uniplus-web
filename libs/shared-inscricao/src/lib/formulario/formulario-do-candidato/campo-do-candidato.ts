@@ -23,7 +23,7 @@ import { problemasDoCampo } from './problemas-do-campo';
 import { entradaDoCampo, numeroNaoReconhecido, respostaDoTexto, textoDa } from './texto-do-campo';
 import { type CampoNoPasso } from './passos-do-formulario';
 import { type ControleDoCampo, controleDoTipo } from './controle-do-campo';
-import { fatoDaUf } from './regras-do-campo';
+import { dadoDaUf } from './regras-do-campo';
 import { limitesDaFaixaDeData, textoDosLimitesDeData } from './mensagens-das-restricoes';
 import { opcoesDoCampo, semValoresConhecidos, type OpcaoDoCampo } from './opcoes-do-campo';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
@@ -158,13 +158,13 @@ export class CampoDoCandidatoComponent {
 
   protected readonly uf = computed(() => {
     const uf = this.respostaDaUf();
-    return fatoDaUf(this.noPasso().regra) !== null && typeof uf === 'string' && uf !== ''
+    return dadoDaUf(this.noPasso().regra) !== null && typeof uf === 'string' && uf !== ''
       ? uf
       : null;
   });
   /** O município que depende da UF respondida antes espera por ela; sem essa regra, vale qualquer um. */
   protected readonly esperaAUf = computed(
-    () => fatoDaUf(this.noPasso().regra) !== null && this.uf() === null,
+    () => dadoDaUf(this.noPasso().regra) !== null && this.uf() === null,
   );
   protected readonly municipios = computed(() =>
     typeof this.resposta() === 'string' ? [this.resposta() as string] : [],

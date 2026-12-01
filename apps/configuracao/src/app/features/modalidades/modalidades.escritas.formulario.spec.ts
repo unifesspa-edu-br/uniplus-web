@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { responderVocabularios } from './vocabularios-da-modalidade.testing';
 import { COMPOSICOES, NATUREZAS } from './modalidades-tabela.testing';
-import { CATALOGO } from './catalogo-de-fatos.fixture';
+import { CATALOGO } from './catalogo-de-dados.fixture';
 import { EdicaoDaModalidade } from './edicao-da-modalidade';
 import { ModalidadeFormPage } from './modalidade-form.page';
 import { URL, URL_ADMIN, URL_CATALOGO } from './modalidades-de-teste.testing';

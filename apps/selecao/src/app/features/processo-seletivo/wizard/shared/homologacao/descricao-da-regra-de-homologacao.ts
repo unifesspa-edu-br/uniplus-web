@@ -1,4 +1,4 @@
-import { descreverAlternativas, type FatoEscolhivel } from '@uniplus/shared-inscricao/formulario';
+import { descreverAlternativas, type DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
 
 import type {
   AlternativaDeHomologacao,
@@ -22,33 +22,33 @@ export type RotuloDaEdicao = (ano: string) => string;
  */
 export function descricaoDaRegraDeHomologacao(
   regra: RegraDeHomologacao,
-  fatos: ReadonlyMap<string, FatoEscolhivel>,
+  dados: ReadonlyMap<string, DadoEscolhivel>,
   rotuloDaEdicao: RotuloDaEdicao,
 ): string {
   if (regra.alternativas.length === 0) return HOMOLOGA_TODA_INSCRICAO_ENVIADA;
   return regra.alternativas
-    .map((alternativa) => descricaoDaAlternativa(alternativa, fatos, rotuloDaEdicao))
+    .map((alternativa) => descricaoDaAlternativa(alternativa, dados, rotuloDaEdicao))
     .join(', ou ');
 }
 
 function descricaoDaAlternativa(
   alternativa: AlternativaDeHomologacao,
-  fatos: ReadonlyMap<string, FatoEscolhivel>,
+  dados: ReadonlyMap<string, DadoEscolhivel>,
   rotuloDaEdicao: RotuloDaEdicao,
 ): string {
   return alternativa.condicoes
-    .map((condicao) => descricaoDaCondicaoDeHomologacao(condicao, fatos, rotuloDaEdicao))
+    .map((condicao) => descricaoDaCondicaoDeHomologacao(condicao, dados, rotuloDaEdicao))
     .join(' e ');
 }
 
 /** Uma condição em prosa, como a leitura da regra a escreve. */
 export function descricaoDaCondicaoDeHomologacao(
   condicao: CondicaoDeHomologacao,
-  fatos: ReadonlyMap<string, FatoEscolhivel>,
+  dados: ReadonlyMap<string, DadoEscolhivel>,
   rotuloDaEdicao: RotuloDaEdicao,
 ): string {
   const base = `${comInicialMinuscula(rotuloDoTipoDeCondicao(condicao.tipo))} na ${edicaoDescrita(condicao, rotuloDaEdicao)}`;
-  const publico = descreverAlternativas(condicao.enquadramento, fatos);
+  const publico = descreverAlternativas(condicao.enquadramento, dados);
   return publico.length === 0 ? base : `${base} (para quem ${publico.join(' ou ')})`;
 }
 

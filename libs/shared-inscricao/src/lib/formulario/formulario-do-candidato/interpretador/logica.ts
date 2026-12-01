@@ -20,30 +20,30 @@ export function comoTernario(atende: boolean): Ternario {
 }
 
 /**
- * O estado de um fato: resolvido com valor; indeterminado enquanto se espera a resposta; não aplicável
+ * O estado de um dado: resolvido com valor; indeterminado enquanto se espera a resposta; não aplicável
  * quando o campo não aparece; não informado quando o opcional ficou em branco numa seção concluída.
  */
 export const RESOLVIDO = 'RESOLVIDO';
 export const NAO_APLICAVEL = 'NAO_APLICAVEL';
 export const NAO_INFORMADO = 'NAO_INFORMADO';
-export type EstadoDoFato =
+export type EstadoDoDado =
   | typeof RESOLVIDO
   | typeof INDETERMINADO
   | typeof NAO_APLICAVEL
   | typeof NAO_INFORMADO;
 
-export interface FatoResolvido {
-  readonly estado: EstadoDoFato;
+export interface DadoResolvido {
+  readonly estado: EstadoDoDado;
   readonly valor?: ValorJson;
 }
 
-export type Fatos = ReadonlyMap<string, FatoResolvido>;
+export type Dados = ReadonlyMap<string, DadoResolvido>;
 
-export const FATO_INDETERMINADO: FatoResolvido = { estado: INDETERMINADO };
-export const FATO_NAO_APLICAVEL: FatoResolvido = { estado: NAO_APLICAVEL };
-export const FATO_NAO_INFORMADO: FatoResolvido = { estado: NAO_INFORMADO };
+export const DADO_INDETERMINADO: DadoResolvido = { estado: INDETERMINADO };
+export const DADO_NAO_APLICAVEL: DadoResolvido = { estado: NAO_APLICAVEL };
+export const DADO_NAO_INFORMADO: DadoResolvido = { estado: NAO_INFORMADO };
 
-export function resolvido(valor: ValorJson): FatoResolvido {
+export function resolvido(valor: ValorJson): DadoResolvido {
   return { estado: RESOLVIDO, valor };
 }
 

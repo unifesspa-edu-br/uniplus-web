@@ -45,7 +45,7 @@
       [entrada]="entrada"
       [posicao]="grupo + 1"
       [valoresConhecidos]="valoresConhecidos()"
-      [fatos]="fatos()"
+      [dados]="dados()"
       [nomeDoCampo]="nome()"
       [idBase]="idDe(restricao) + '-grupo-' + grupo"
       [disabled]="disabled()"
@@ -74,7 +74,7 @@
       <label class="checkbox">
         <input
           type="checkbox"
-          [checked]="(restricao.fatos ?? []).includes(fonte.codigo)"
+          [checked]="(restricao.dados ?? []).includes(fonte.codigo)"
           [disabled]="disabled()"
           (change)="alternarFonte(indice, fonte.codigo)"
         />
@@ -93,11 +93,11 @@
         [disabled]="disabled()"
         (change)="trocarUf(indice, $event)"
       >
-        <option value="" [selected]="(restricao.fatos ?? []).length === 0">
+        <option value="" [selected]="(restricao.dados ?? []).length === 0">
           Escolha o campo de UF
         </option>
         @for (uf of ufsDaRestricao(restricao); track uf.codigo) {
-        <option [value]="uf.codigo" [selected]="(restricao.fatos ?? [])[0] === uf.codigo">
+        <option [value]="uf.codigo" [selected]="(restricao.dados ?? [])[0] === uf.codigo">
           {{ uf.nome }}
         </option>
         }

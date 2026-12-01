@@ -10,7 +10,7 @@ import { CatalogoDeAtos } from '../catalogos/catalogo-de-atos.service';
 import { CatalogoDeBancas } from '../catalogos/catalogo-de-bancas.service';
 import { CatalogoDeDocumentos } from '../catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../catalogos/catalogo-de-fases.service';
-import { CatalogoDeFatos } from '../catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../catalogos/catalogo-de-dados.service';
 import { CatalogoDeTiposDeEtapa } from '../catalogos/catalogo-de-tipos-de-etapa.service';
 import { avisosDosGrupos, type GrupoDeclarado } from '../conferencia-das-exigencias-declaradas';
 import { problemasDoCronograma } from '../cronograma-do-certame';
@@ -30,7 +30,7 @@ export class ConferenciaDoCronograma {
   private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   private readonly catalogoDeDocumentos = inject(CatalogoDeDocumentos);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
   private readonly catalogoDeTiposDeEtapa = inject(CatalogoDeTiposDeEtapa);
   private readonly cronograma = inject(FormularioDoCronograma);
   private readonly releituraDosIdentificadores = inject(ReleituraDosIdentificadores);
@@ -54,7 +54,7 @@ export class ConferenciaDoCronograma {
 
   private readonly catalogosDasExigencias: CatalogosDasExigencias = {
     tiposDocumento: this.catalogoDeDocumentos.tiposDocumento,
-    fatos: this.catalogoDeFatos.fatos,
+    dados: this.catalogoDeDados.dados,
     fasePorId: this.catalogoDeFases.fasePorId,
     nomeDaFase: this.catalogoDeFases.nomeDaFase,
   };

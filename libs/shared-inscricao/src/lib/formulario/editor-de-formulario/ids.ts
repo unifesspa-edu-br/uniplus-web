@@ -7,8 +7,8 @@ export function idDaPagina(idBase: string, codigo: string): string {
   return `${idBase}-pagina-${codigo}`;
 }
 
-export function idDoItem(idBase: string, fatoCodigo: string): string {
-  return `${idBase}-item-${fatoCodigo}`;
+export function idDoItem(idBase: string, dadoCodigo: string): string {
+  return `${idBase}-item-${dadoCodigo}`;
 }
 
 export function idDoGrupo(idBase: string, codigo: string): string {

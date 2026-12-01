@@ -57,7 +57,7 @@ const ROTULO_POR_DIMENSAO: ReadonlyMap<string, string> = new Map<string, string>
   ['contagem_de_prazos', 'Contagem de prazos'],
   ['classificacao', 'Classificação'],
   ['atendimento_especializado', 'Atendimento especializado'],
-  ['coleta_de_fatos', 'Coleta de fatos'],
+  ['coleta_de_dados', 'Coleta de dados'],
   ['fada', 'Fator de Atenuação das Desigualdades de Acesso'],
   ['desempate', 'Critérios de desempate'],
   ['etapas', 'Etapas'],

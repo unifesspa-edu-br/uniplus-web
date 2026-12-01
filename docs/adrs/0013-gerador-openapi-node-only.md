@@ -11,7 +11,7 @@ decision-makers:
 
 A Frente 2 do plano Frontend Milestone B prevê consumir o Contrato V1 (umbrella ADR-0022 do `uniplus-api`) através de **clientes tipados gerados a partir do OpenAPI 3.1 do backend**. O script `libs/shared-data/scripts/generate-api-clients.sh` já existia em `main`, configurado para `@openapitools/openapi-generator-cli` (template `typescript-angular`), mas **nunca rodou**: os baselines em `libs/shared-data/openapi/{selecao,ingresso}.openapi.yaml` são stubs vazios (`paths: {}`). Antes de popular os baselines reais a partir de `repositories/uniplus-api/contracts/openapi.{selecao,ingresso}.json`, é o momento natural de revalidar a escolha do gerador.
 
-A revalidação parte de quatro fatos novos pós-merge da F1 (PR #176):
+A revalidação parte de quatro dados novos pós-merge da F1 (PR #176):
 
 1. **`apiResultInterceptor` consolidado.** Toda response cruza um único interceptor que envelopa em `ApiResult<T>` e injeta `Accept` de versionamento per-resource a partir de `HttpContext` (`withVendorMime(...)`). A injeção via `HttpContext` será reutilizada por `withIdempotencyKey(...)` (Frente 3) e por helpers futuros do contrato V1.
 2. **Standalone-only é binding.** A [ADR-0002](0002-angular-21-como-framework-spa.md) e o `CLAUDE.md` do repo proíbem `NgModule` em código novo. Componentes, services e providers nascem standalone.

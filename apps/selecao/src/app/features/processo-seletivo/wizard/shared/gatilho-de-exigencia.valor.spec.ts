@@ -39,8 +39,8 @@ describe('o valor da condição na forma que o wire exige', () => {
    * diferente do que fica visível (17.9 na tela, 17 gravado).
    */
   it('decimal é preservado na tela e acusado pela conferência, nunca truncado em silêncio', () => {
-    const fato = escolhivel(FAIXA_ETARIA);
-    const daIdade = comValorEscalar(condicaoNova(fato, 1), fato, '17.9');
+    const dado = escolhivel(FAIXA_ETARIA);
+    const daIdade = comValorEscalar(condicaoNova(dado, 1), dado, '17.9');
 
     expect(daIdade.valor).toBe('17.9');
     expect(valorEscalarDe(daIdade)).toBe('17.9');
@@ -51,21 +51,21 @@ describe('o valor da condição na forma que o wire exige', () => {
 
   /** O que está sendo digitado sobrevive ao caractere que ainda não completa o número. */
   it('número em digitação não é apagado pelo caminho', () => {
-    const fato = escolhivel(FAIXA_ETARIA);
-    expect(valorEscalarDe(comValorEscalar(condicaoNova(fato, 1), fato, '1'))).toBe('1');
-    expect(valorEscalarDe(comValorEscalar(condicaoNova(fato, 1), fato, '18'))).toBe('18');
+    const dado = escolhivel(FAIXA_ETARIA);
+    expect(valorEscalarDe(comValorEscalar(condicaoNova(dado, 1), dado, '1'))).toBe('1');
+    expect(valorEscalarDe(comValorEscalar(condicaoNova(dado, 1), dado, '18'))).toBe('18');
   });
 
   /**
-   * Fato ainda não escolhido não é fato desconhecido: dizer que o fato "" não está no catálogo
+   * Dado ainda não escolhido não é dado desconhecido: dizer que o dado "" não está no catálogo
    * manda procurar no cadastro institucional o que só falta selecionar na tela.
    */
-  it('condição sem fato escolhido pede a escolha, não acusa catálogo', () => {
-    const semFato = exigencia({
-      condicoes: [{ clausula: 1, fato: '', operador: 'IGUAL', valor: '' }],
+  it('condição sem dado escolhido pede a escolha, não acusa catálogo', () => {
+    const semDado = exigencia({
+      condicoes: [{ clausula: 1, dado: '', operador: 'IGUAL', valor: '' }],
     });
 
-    expect(problemasDoGatilho(semFato, catalogo())).toEqual(['escolha o fato do candidato']);
+    expect(problemasDoGatilho(semDado, catalogo())).toEqual(['escolha o dado do candidato']);
   });
 
   /**
@@ -74,20 +74,20 @@ describe('o valor da condição na forma que o wire exige', () => {
    * servidor aceitaria, porque "não" também é booleano JSON válido.
    */
   it('sim-ou-não só aceita os dois valores do domínio, e recusa o resto', () => {
-    const fato = escolhivel(PCD);
-    const nova = condicaoNova(fato, 1);
+    const dado = escolhivel(PCD);
+    const nova = condicaoNova(dado, 1);
 
-    expect(comValorEscalar(nova, fato, 'true').valor).toBe('true');
-    expect(comValorEscalar(nova, fato, 'false').valor).toBe('false');
-    expect(comValorEscalar(nova, fato, 'Sim').valor).toBe('');
-    expect(comValorEscalar(nova, fato, '1').valor).toBe('');
+    expect(comValorEscalar(nova, dado, 'true').valor).toBe('true');
+    expect(comValorEscalar(nova, dado, 'false').valor).toBe('false');
+    expect(comValorEscalar(nova, dado, 'Sim').valor).toBe('');
+    expect(comValorEscalar(nova, dado, '1').valor).toBe('');
   });
 
   /** O valor recusado fica vazio, e a conferência cobra — em vez de gravar o contrário calado. */
   it('sim-ou-não sem resposta escolhida é acusado antes de gravar', () => {
-    const fato = escolhivel(PCD);
+    const dado = escolhivel(PCD);
     const semResposta = exigencia({
-      condicoes: [comValorEscalar(condicaoNova(fato, 1), fato, 'Sim')],
+      condicoes: [comValorEscalar(condicaoNova(dado, 1), dado, 'Sim')],
     });
 
     expect(problemasDoGatilho(semResposta, catalogo())).toEqual([
@@ -97,16 +97,16 @@ describe('o valor da condição na forma que o wire exige', () => {
 
   /** A dupla negação passa despercebida escrita; lida em prosa, não. */
   it('diz em prosa o que a condição de sim-ou-não alcança', () => {
-    const fato = escolhivel(PCD);
-    const sim = comValorEscalar(condicaoNova(fato, 1), fato, 'true');
+    const dado = escolhivel(PCD);
+    const sim = comValorEscalar(condicaoNova(dado, 1), dado, 'true');
     const naoENao = comValorEscalar(
-      { ...condicaoNova(fato, 1), operador: 'DIFERENTE' },
-      fato,
+      { ...condicaoNova(dado, 1), operador: 'DIFERENTE' },
+      dado,
       'false',
     );
 
-    expect(alcanceDaCondicao(sim, fato)).toBe('Alcança quem respondeu que sim.');
-    expect(alcanceDaCondicao(naoENao, fato)).toBe('Alcança quem respondeu que sim.');
+    expect(alcanceDaCondicao(sim, dado)).toBe('Alcança quem respondeu que sim.');
+    expect(alcanceDaCondicao(naoENao, dado)).toBe('Alcança quem respondeu que sim.');
   });
 
   it('condição recém-declarada nasce sem valor, e não afirma nada', () => {
@@ -120,22 +120,22 @@ describe('o valor da condição na forma que o wire exige', () => {
    * converte em lista de um item, e de volta, no primeiro item dela.
    */
   it('trocar a comparação preserva o valor quando a forma é a mesma, e o converte quando não', () => {
-    const fato = escolhivel(SEXO);
-    const igual = comValorEscalar(condicaoNova(fato, 1), fato, 'FEMININO');
+    const dado = escolhivel(SEXO);
+    const igual = comValorEscalar(condicaoNova(dado, 1), dado, 'FEMININO');
 
-    const diferente = comOperador(igual, fato, 'DIFERENTE');
+    const diferente = comOperador(igual, dado, 'DIFERENTE');
     expect(valorEscalarDe(diferente)).toBe('FEMININO');
 
-    const emLista = comOperador(diferente, fato, 'NENHUM_DE');
+    const emLista = comOperador(diferente, dado, 'NENHUM_DE');
     expect(valoresDeListaDe(emLista)).toEqual(['FEMININO']);
 
     const comDois = comValoresDeLista(emLista, ['FEMININO', 'INTERSEXO']);
-    expect(valorEscalarDe(comOperador(comDois, fato, 'IGUAL'))).toBe('FEMININO');
+    expect(valorEscalarDe(comOperador(comDois, dado, 'IGUAL'))).toBe('FEMININO');
   });
 
   it('lista esvaziada volta ao estado sem valor, em vez de viajar como lista vazia', () => {
-    const fato = escolhivel(SEXO);
-    const comValores = comValoresDeLista(condicaoNova(fato, 1), ['FEMININO']);
+    const dado = escolhivel(SEXO);
+    const comValores = comValoresDeLista(condicaoNova(dado, 1), ['FEMININO']);
     expect(comValoresDeLista(comValores, []).valor).toBe('');
   });
 });
@@ -147,25 +147,25 @@ describe('o que a condição alcança', () => {
    * não são.
    */
   it('negar um valor não é o mesmo que afirmar o outro', () => {
-    const fato = escolhivel(SEXO);
+    const dado = escolhivel(SEXO);
     const naoFeminino = comValorEscalar(
-      { ...condicaoNova(fato, 1), operador: 'DIFERENTE' },
-      fato,
+      { ...condicaoNova(dado, 1), operador: 'DIFERENTE' },
+      dado,
       'FEMININO',
     );
-    const masculino = comValorEscalar(condicaoNova(fato, 1), fato, 'MASCULINO');
+    const masculino = comValorEscalar(condicaoNova(dado, 1), dado, 'MASCULINO');
 
-    expect(alcanceDaCondicao(naoFeminino, fato)).toBe('Alcança MASCULINO, INTERSEXO.');
-    expect(alcanceDaCondicao(masculino, fato)).toBe('Alcança MASCULINO.');
+    expect(alcanceDaCondicao(naoFeminino, dado)).toBe('Alcança MASCULINO, INTERSEXO.');
+    expect(alcanceDaCondicao(masculino, dado)).toBe('Alcança MASCULINO.');
   });
 
   it('condição que não alcança valor nenhum do domínio é dita como tal', () => {
-    const fato = escolhivel(SEXO);
-    const nenhum = comValoresDeLista({ ...condicaoNova(fato, 1), operador: 'NENHUM_DE' }, [
+    const dado = escolhivel(SEXO);
+    const nenhum = comValoresDeLista({ ...condicaoNova(dado, 1), operador: 'NENHUM_DE' }, [
       'MASCULINO',
       'FEMININO',
       'INTERSEXO',
     ]);
-    expect(alcanceDaCondicao(nenhum, fato)).toBe('Não alcança valor nenhum do domínio declarado.');
+    expect(alcanceDaCondicao(nenhum, dado)).toBe('Não alcança valor nenhum do domínio declarado.');
   });
 });

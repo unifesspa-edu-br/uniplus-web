@@ -2,7 +2,7 @@ import { rotuloSimuladoDoTipoDeCampo } from '@uniplus/shared-testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture } from '@angular/core/testing';
 import {
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -11,7 +11,7 @@ import {
   BASE,
   FASES,
   MODELO,
-  fato,
+  dado,
   modelo,
   montarTelaDeEdicao,
   propagarAlteracoes,
@@ -35,11 +35,11 @@ describe('ModeloFormularioEdicaoPage', () => {
 
   async function carregar(
     doModelo: ModeloFormularioView = modelo,
-    fatosExtras: readonly FatoDoCatalogoDto[] = [],
+    dadosExtras: readonly DadoDoCatalogoDto[] = [],
     fases: readonly object[] = FASES,
     falhando: readonly string[] = [],
   ): Promise<HTMLElement> {
-    responderCarga(controller, { modelo: doModelo, fatosExtras, fases, falhando });
+    responderCarga(controller, { modelo: doModelo, dadosExtras, fases, falhando });
     return propagar();
   }
 
@@ -92,15 +92,15 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(tela.textContent).not.toContain('Termos de consentimento não carregados');
   });
 
-  it('falha ao carregar o catálogo de fatos: avisa, a nova tentativa o lê de novo e o foco vai ao título', async () => {
-    const tela = await carregar(modelo, [], FASES, ['fatos']);
+  it('falha ao carregar o catálogo de dados: avisa, a nova tentativa o lê de novo e o foco vai ao título', async () => {
+    const tela = await carregar(modelo, [], FASES, ['dados']);
 
-    expect(tela.textContent).toContain('Catálogo de fatos não carregado');
-    await tentarNovamenteComFoco(tela, 'Catálogo de fatos não carregado');
-    controller.expectOne(`${BASE}/api/configuracao/fatos-candidato`).flush([fato('NOME')]);
+    expect(tela.textContent).toContain('Catálogo de dados não carregado');
+    await tentarNovamenteComFoco(tela, 'Catálogo de dados não carregado');
+    controller.expectOne(`${BASE}/api/configuracao/dados-candidato`).flush([dado('NOME')]);
     await concluirANovaTentativa();
 
-    expect(tela.textContent).not.toContain('Catálogo de fatos não carregado');
+    expect(tela.textContent).not.toContain('Catálogo de dados não carregado');
   });
 
   it('falha ao carregar os tipos de processo: avisa que o campo fica sem opções e a nova tentativa os lê de novo', async () => {
@@ -157,12 +157,12 @@ describe('ModeloFormularioEdicaoPage', () => {
 
   describe('com os termos e o catálogo em falha', () => {
     const urlDosTermos = `${BASE}/api/configuracao/termos-consentimento`;
-    const urlDoCatalogo = `${BASE}/api/configuracao/fatos-candidato`;
+    const urlDoCatalogo = `${BASE}/api/configuracao/dados-candidato`;
     const TERMOS = 'Termos de consentimento não carregados';
-    const CATALOGO = 'Catálogo de fatos não carregado';
+    const CATALOGO = 'Catálogo de dados não carregado';
 
     async function comAsDuasFalhas(): Promise<HTMLElement> {
-      return carregar(modelo, [], FASES, ['termos', 'fatos']);
+      return carregar(modelo, [], FASES, ['termos', 'dados']);
     }
 
     it('o botão de um alerta fica disponível e funciona enquanto outro recurso carrega', async () => {
@@ -177,7 +177,7 @@ describe('ModeloFormularioEdicaoPage', () => {
       await propagar();
       const lerCatalogo = controller.expectOne(urlDoCatalogo);
       controller.expectOne((r) => r.url === urlDosTermos).flush([]);
-      lerCatalogo.flush([fato('NOME')]);
+      lerCatalogo.flush([dado('NOME')]);
       await propagar();
     });
   });

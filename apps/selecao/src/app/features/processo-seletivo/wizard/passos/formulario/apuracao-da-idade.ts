@@ -1,6 +1,6 @@
 import {
   ReferenciaTipoCodigo,
-  type DefinirReferenciaTemporalFatosRequest,
+  type DefinirReferenciaTemporalDadosRequest,
 } from '@uniplus/shared-data/selecao';
 import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
 import type { ReferenciaTemporalConfig } from '../../processo-seletivo.models';
@@ -12,7 +12,7 @@ import type { ReferenciaTemporalConfig } from '../../processo-seletivo.models';
 export function comoComandoDeReferenciaTemporal(
   referencia: ReferenciaTemporalConfig,
   faseIdPorCodigo: ReadonlyMap<string, string>,
-): DefinirReferenciaTemporalFatosRequest {
+): DefinirReferenciaTemporalDadosRequest {
   if (referencia.tipo === '') return { tipo: null, data: null, faseId: null };
   return {
     tipo: codigoExigidoDoContrato(ReferenciaTipoCodigo, referencia.tipo, 'referência temporal'),
@@ -24,10 +24,10 @@ export function comoComandoDeReferenciaTemporal(
 }
 
 /**
- * O fato de idade. É o único cujo gatilho obriga o certame a declarar uma política temporal —
+ * O dado de idade. É o único cujo gatilho obriga o certame a declarar uma política temporal —
  * a idade não é respondida pelo candidato, é apurada contra um instante.
  */
-export const FATO_DA_IDADE = 'FAIXA_ETARIA';
+export const DADO_DA_IDADE = 'FAIXA_ETARIA';
 
 /** As referências da apuração da idade, como a tela as nomeia. */
 export const REFERENCIAS_DA_IDADE = [

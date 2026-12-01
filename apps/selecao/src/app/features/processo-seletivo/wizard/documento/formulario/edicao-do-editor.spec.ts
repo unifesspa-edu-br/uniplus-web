@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EditorDeFormularioComponent,
   SEM_TIPOS_DE_RESTRICAO,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import { TipoDaObrigatoriedadeDoFormulario as Obrigatoriedade } from '@uniplus/shared-data/selecao';
 import { conteudoDoDocumento, documentoDoConteudo } from './conversao-do-formulario';
@@ -15,7 +15,7 @@ const IGUALDADE = [
   { codigo: 'DIFERENTE', rotulo: 'não é' },
 ];
 
-const FATOS: readonly FatoDoFormulario[] = [
+const DADOS: readonly DadoDoFormulario[] = [
   {
     codigo: 'RENDA',
     nome: 'Renda',
@@ -52,7 +52,7 @@ describe('edição do documento pelo editor', () => {
     let atual = aceita(conteudoDoDocumento(original, CATALOGOS));
     const fixture = TestBed.createComponent(EditorDeFormularioComponent);
     fixture.componentRef.setInput('conteudo', atual.conteudo);
-    fixture.componentRef.setInput('catalogo', FATOS);
+    fixture.componentRef.setInput('catalogo', DADOS);
     fixture.componentRef.setInput('finalidade', 'INSCRICAO');
     fixture.componentRef.setInput('tiposDeRestricao', SEM_TIPOS_DE_RESTRICAO);
     fixture.componentInstance.edicao.subscribe((edicao) => {

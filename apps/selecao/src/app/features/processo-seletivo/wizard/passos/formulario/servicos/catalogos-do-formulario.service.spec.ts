@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpHeaders } from '@angular/common/http';
 import { ProblemI18nService, apiOk } from '@uniplus/shared-core/http';
 import {
-  FatosCandidatoApi,
+  DadosCandidatoApi,
   TermosConsentimentoApi,
   VocabulariosDeConfiguracaoApi,
 } from '@uniplus/shared-data/configuracao';
@@ -29,7 +29,7 @@ describe('CatalogosDoFormulario', () => {
       providers: [
         CatalogosDoFormulario,
         ProblemI18nService,
-        { provide: FatosCandidatoApi, useValue: { listar: () => new Subject() } },
+        { provide: DadosCandidatoApi, useValue: { listar: () => new Subject() } },
         { provide: TermosConsentimentoApi, useValue: { listarComVersoes: () => termos } },
         { provide: VocabulariosDeConfiguracaoApi, useValue: { listar: () => tiposDeCampo } },
       ],

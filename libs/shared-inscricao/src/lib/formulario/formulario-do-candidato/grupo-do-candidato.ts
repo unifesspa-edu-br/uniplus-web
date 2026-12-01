@@ -7,11 +7,11 @@ import {
   ocorrenciasNaTela,
   campoVisivelDaRecusa,
 } from './ocorrencias-na-tela';
-import { fatoDaUf } from './regras-do-campo';
+import { dadoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import {
-  FATO_PARENTESCO,
+  DADO_PARENTESCO,
   indiceDaOcorrenciaDoCandidato,
   PROPRIO_CANDIDATO,
 } from './interpretador/ocorrencia-do-candidato';
@@ -77,34 +77,34 @@ import {
           @if (erroDaOcorrencia(ocorrencia.id); as recusa) {
             <span class="field__error" [id]="id() + '-' + i + '-recusa'">{{ recusa }}</span>
           }
-          @for (campo of ocorrencia.campos; track campo.campo.fatoCodigo) {
+          @for (campo of ocorrencia.campos; track campo.campo.dadoCodigo) {
             <insc-campo-do-candidato
-              [attr.data-campo]="campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)"
+              [attr.data-campo]="campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)"
               [noPasso]="campo"
-              [id]="id() + '-' + i + '-' + campo.campo.fatoCodigo"
-              [resposta]="ocorrencia.respostas[campo.campo.fatoCodigo]"
-              [rotuloGravado]="rotuloGravado(ocorrencia, campo.campo.fatoCodigo)"
+              [id]="id() + '-' + i + '-' + campo.campo.dadoCodigo"
+              [resposta]="ocorrencia.respostas[campo.campo.dadoCodigo]"
+              [rotuloGravado]="rotuloGravado(ocorrencia, campo.campo.dadoCodigo)"
               [respostaDaUf]="respostaDaUf(campo, ocorrencia.respostas)"
               [mostrarPendencia]="mostrarPendencia()"
               [diaDoEnvio]="diaDoEnvio()"
               [erroDoServidor]="
                 mensagemDosErros(
                   errosParaExibir(),
-                  campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)
+                  campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)
                 )
               "
               [confirmacao]="
-                confirmacoes()[campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)] ?? ''
+                confirmacoes()[campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)] ?? ''
               "
               [problemaDaConfirmacao]="
                 problemasDaConfirmacao().get(
-                  campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo)
+                  campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)
                 ) ?? null
               "
-              (respondida)="responder(i, campo.campo.fatoCodigo, $event)"
+              (respondida)="responder(i, campo.campo.dadoCodigo, $event)"
               (confirmada)="
                 confirmada.emit({
-                  campo: campoNoServidor(ocorrencia.id, campo.campo.fatoCodigo),
+                  campo: campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo),
                   texto: $event,
                 })
               "
@@ -269,17 +269,17 @@ export class GrupoDoCandidatoComponent {
     ];
   }
 
-  protected rotuloGravado(ocorrencia: OcorrenciaNaTela, fato: string): string | null {
+  protected rotuloGravado(ocorrencia: OcorrenciaNaTela, dado: string): string | null {
     return rotuloGravadoDa(
       this.municipiosGravados(),
-      chaveDaResposta(fato, { grupo: this.grupo().codigo, id: ocorrencia.id }),
-      ocorrencia.respostas[fato],
+      chaveDaResposta(dado, { grupo: this.grupo().codigo, id: ocorrencia.id }),
+      ocorrencia.respostas[dado],
     );
   }
 
   /** Como o servidor nomeia o campo de uma ocorrência. */
-  protected campoNoServidor(ocorrencia: string, fato: string): string {
-    return `${this.grupo().codigo}.${ocorrencia}.${fato}`;
+  protected campoNoServidor(ocorrencia: string, dado: string): string {
+    return `${this.grupo().codigo}.${ocorrencia}.${dado}`;
   }
 
   protected readonly descritoPor = computed(() =>
@@ -292,14 +292,14 @@ export class GrupoDoCandidatoComponent {
     campo: CampoNoPasso,
     daOcorrencia: Readonly<Record<string, ValorJson>>,
   ): ValorJson | undefined {
-    const fato = fatoDaUf(campo.regra);
-    return fato === null ? undefined : (daOcorrencia[fato] ?? this.respostasDoCandidato()[fato]);
+    const dado = dadoDaUf(campo.regra);
+    return dado === null ? undefined : (daOcorrencia[dado] ?? this.respostasDoCandidato()[dado]);
   }
 
   protected acrescentar(doCandidato: boolean): void {
     const nova: OcorrenciaSimulada = {
       id: crypto.randomUUID(),
-      respostas: doCandidato ? { [FATO_PARENTESCO]: PROPRIO_CANDIDATO } : {},
+      respostas: doCandidato ? { [DADO_PARENTESCO]: PROPRIO_CANDIDATO } : {},
     };
     this.ocorrenciasChange.emit(doCandidato ? [nova, ...this.lista()] : [...this.lista(), nova]);
   }
@@ -310,13 +310,13 @@ export class GrupoDoCandidatoComponent {
     this.ocorrenciasChange.emit(restantes.length === 0 ? undefined : restantes);
   }
 
-  protected responder(indice: number, fato: string, valor: ValorJson | undefined): void {
+  protected responder(indice: number, dado: string, valor: ValorJson | undefined): void {
     this.ocorrenciasChange.emit(
       this.lista().map((ocorrencia, i) => {
         if (i !== indice) return ocorrencia;
         const respostas = { ...(ocorrencia.respostas ?? {}) };
-        if (valor === undefined) delete respostas[fato];
-        else respostas[fato] = valor;
+        if (valor === undefined) delete respostas[dado];
+        else respostas[dado] = valor;
         return { ...ocorrencia, respostas };
       }),
     );

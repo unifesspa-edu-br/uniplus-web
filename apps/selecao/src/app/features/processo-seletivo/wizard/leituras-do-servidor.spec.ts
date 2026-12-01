@@ -17,7 +17,7 @@ const detalheComEdicoes = (
         dadoCodigo: 'EDICOES_DO_ENEM',
         quantidadeMinimaDeEscolhas: 1,
         quantidadeMaximaDeEscolhas: maximo,
-        opcoes: anos.map((codigo, ordem) => ({ codigo, rotulo: `ENEM ${codigo}`, ordem })),
+        opcoes: anos.map((codigo) => ({ codigo, rotulo: `ENEM ${codigo}` })),
       },
     ],
   }) as unknown as ProcessoSeletivoDto;

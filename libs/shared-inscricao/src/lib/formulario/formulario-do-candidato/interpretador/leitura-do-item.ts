@@ -4,38 +4,38 @@ import { ehFormatoConhecido } from './formatos';
 import { lerRestricao } from './leitura-da-restricao';
 import { lerExibicaoEObrigatoriedade, lerImpedimento } from './leitura-do-predicado';
 import { codigo, lista, Recusa } from './leitura-dos-valores';
-import { fatosCitadosPor } from './predicado';
+import { dadosCitadosPor } from './predicado';
 import type { ItemDasRegras, RegrasDoItemDasRegras } from './regras-do-formulario';
 import { FormatoDeTexto, type Restricao } from './restricoes';
 
 type RegrasLidasDoItem = Omit<
   DefinicaoItem,
-  'fatoCodigo' | 'restricoesDaResposta' | 'fatosCitados'
+  'dadoCodigo' | 'restricoesDaResposta' | 'dadosCitados'
 > & {
   readonly restricoes: readonly Restricao[];
 };
 
 export function lerItem(item: ItemDasRegras, caminho: string): DefinicaoItem {
-  const fatoCodigo = codigo(item.fatoCodigo, `${caminho}.fatoCodigo`);
-  const { restricoes, ...regras } = lerRegrasDoItem(item.regras, `${caminho}.regras`, fatoCodigo);
+  const dadoCodigo = codigo(item.dadoCodigo, `${caminho}.dadoCodigo`);
+  const { restricoes, ...regras } = lerRegrasDoItem(item.regras, `${caminho}.regras`, dadoCodigo);
   lista(item.oferta, `${caminho}.oferta`, (valor) => valor);
   const formato = lerFormato(item.formato, `${caminho}.formato`);
 
   const lido = {
-    fatoCodigo,
+    dadoCodigo,
     ...regras,
     restricoesDaResposta:
       formato === null ? restricoes : [...restricoes, new FormatoDeTexto(formato)],
   };
-  return { ...lido, fatosCitados: fatosCitadosPeloItem(lido, restricoes) };
+  return { ...lido, dadosCitados: dadosCitadosPeloItem(lido, restricoes) };
 }
 
 function lerRegrasDoItem(
   regras: RegrasDoItemDasRegras,
   caminho: string,
-  fatoCodigo: string,
+  dadoCodigo: string,
 ): RegrasLidasDoItem {
-  const dono = `campo '${fatoCodigo}'`;
+  const dono = `campo '${dadoCodigo}'`;
   const { exibicao, obrigatoriedade } = lerExibicaoEObrigatoriedade(regras, caminho, dono);
   return {
     exibicao,
@@ -45,16 +45,16 @@ function lerRegrasDoItem(
   };
 }
 
-function fatosCitadosPeloItem(
-  item: Omit<DefinicaoItem, 'fatosCitados'>,
+function dadosCitadosPeloItem(
+  item: Omit<DefinicaoItem, 'dadosCitados'>,
   restricoes: readonly Restricao[],
 ): string[] {
   return [
     ...new Set([
-      ...fatosCitadosPor(item.exibicao),
-      ...fatosCitadosPor(item.obrigatoriedade.predicado),
-      ...restricoes.flatMap((r) => r.fatosCitados),
-      ...fatosCitadosPor(item.impedimento).filter((f) => f !== item.fatoCodigo),
+      ...dadosCitadosPor(item.exibicao),
+      ...dadosCitadosPor(item.obrigatoriedade.predicado),
+      ...restricoes.flatMap((r) => r.dadosCitados),
+      ...dadosCitadosPor(item.impedimento).filter((f) => f !== item.dadoCodigo),
     ]),
   ];
 }

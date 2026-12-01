@@ -80,7 +80,9 @@ describe('criar, remover e aplicar modelo', () => {
 
     const editado = removerFormulario(documento, INSCRICAO);
 
-    expect(editado.formularios).toEqual([]);
+    expect(editado.formularios).toEqual(
+      documento.formularios?.filter((f) => f.codigo !== INSCRICAO),
+    );
     expect(editado.documentosExigidos).toBe(documento.documentosExigidos);
     expect(removerFormulario(documento, ISENCAO)).toEqual(documento);
   });
@@ -96,7 +98,8 @@ describe('criar, remover e aplicar modelo', () => {
 
     const editado = aplicarModelo(documento, INSCRICAO, copia);
 
-    expect(editado.formularios).toEqual([{ ...copia, codigo: INSCRICAO }]);
+    expect(formulario(editado)).toEqual({ ...copia, codigo: INSCRICAO });
+    expect(editado.formularios?.slice(1)).toEqual(documento.formularios?.slice(1));
   });
 
   it('o modelo aplicado a um código sem formulário entra ao fim', () => {
@@ -104,7 +107,7 @@ describe('criar, remover e aplicar modelo', () => {
 
     const editado = aplicarModelo(documento, ISENCAO, { codigo: ISENCAO, titulo: 'Do modelo' });
 
-    expect(editado.formularios).toHaveLength(2);
+    expect(editado.formularios).toHaveLength((documento.formularios?.length ?? 0) + 1);
     expect(editado.formularios?.[0]).toBe(documento.formularios?.[0]);
   });
 });
@@ -112,13 +115,14 @@ describe('criar, remover e aplicar modelo', () => {
 describe('partes do formulário', () => {
   it('mover um item renumera a `ordem` da lista a partir de 0', () => {
     const documento = umDocumento();
-    const [primeiro, segundo] = formulario(documento).itens ?? [];
+    const [primeiro, segundo, ...restantes] = formulario(documento).itens ?? [];
 
     const editado = moverParte(documento, INSCRICAO, ITENS, { de: 0, para: 1 });
 
     expect(formulario(editado).itens?.map((item) => [item.codigoDoDado, item.ordem])).toEqual([
       [segundo.codigoDoDado, 0],
       [primeiro.codigoDoDado, 1],
+      ...restantes.map((item, indice) => [item.codigoDoDado, indice + 2]),
     ]);
   });
 
@@ -146,7 +150,7 @@ describe('partes do formulário', () => {
 
     expect(formulario(comTermo).termos?.at(-1)).toMatchObject({ codigo: 'termo-novo' });
     expect(formulario(comTermo).termos?.at(-1)).not.toHaveProperty('ordem');
-    expect(formulario(semPrimeiroItem).itens?.map((item) => item.ordem)).toEqual([1]);
+    expect(formulario(semPrimeiroItem).itens).toEqual(formulario(documento).itens?.slice(1));
   });
 });
 
@@ -169,12 +173,12 @@ describe('coleta', () => {
     expect(trocada.coleta?.calculosDosDados).toBe(documento.coleta?.calculosDosDados);
   });
 
-  it('as regras de um fato são trocadas sem tocar nas dos outros; o fato novo entra ao fim', () => {
+  it('as regras de um dado são trocadas sem tocar nas dos outros; o dado novo entra ao fim', () => {
     const documento = umDocumento();
     const [faixa] = documento.coleta?.calculosDosDados ?? [];
 
     const trocada = definirRegrasDeDerivacao(documento, 'FAIXA_DE_RENDA', []);
-    const nova = definirRegrasDeDerivacao(documento, 'OUTRO_FATO', [
+    const nova = definirRegrasDeDerivacao(documento, 'OUTRO_DADO', [
       { contribui: 'A', quando: null },
     ]);
 
@@ -182,7 +186,7 @@ describe('coleta', () => {
       { codigoDoDado: 'FAIXA_DE_RENDA', regras: [] },
     ]);
     expect(nova.coleta?.calculosDosDados?.[0]).toBe(faixa);
-    expect(nova.coleta?.calculosDosDados?.[1].codigoDoDado).toBe('OUTRO_FATO');
+    expect(nova.coleta?.calculosDosDados?.[1].codigoDoDado).toBe('OUTRO_DADO');
   });
 
   it('declarar as mesmas regras devolve o documento como estava', () => {
@@ -203,7 +207,7 @@ describe('movimentos atípicos', () => {
     expect(moverParte(documento, INSCRICAO, ITENS, { de: 8, para: 0 })).toBe(documento);
   });
 
-  it('edita somente a ocorrência indicada de um fato repetido', () => {
+  it('edita somente a ocorrência indicada de um dado repetido', () => {
     const entradas = [
       { codigoDoDado: 'A', regras: [] },
       { codigoDoDado: 'A', regras: [] },

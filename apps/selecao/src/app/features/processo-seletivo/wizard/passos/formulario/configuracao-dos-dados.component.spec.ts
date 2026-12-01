@@ -8,7 +8,7 @@ describe('configuração dos dados', () => {
       {
         dadoCodigo: 'EDICOES_DO_ENEM',
         opcoes: [{ codigo: '2025', rotulo: 'Edição 2025' }],
-        quantidadeMinimaDeEscolhas: 1,
+        quantidadeMinimaDeEscolhas: 0,
         quantidadeMaximaDeEscolhas: null,
       },
     ]);
@@ -17,7 +17,7 @@ describe('configuração dos dados', () => {
     fixture.detectChanges();
     const tela = fixture.nativeElement as HTMLElement;
     expect(tela.textContent).toContain('Edição 2025');
-    expect(tela.textContent).toContain('Mínimo de escolhas: 1');
+    expect(tela.textContent).toContain('Mínimo de escolhas: 0');
     expect(tela.textContent).toContain('Máximo de escolhas: sem limite');
     expect(tela.querySelector('input, select, textarea')).toBeNull();
     tela.querySelector('button')?.click();

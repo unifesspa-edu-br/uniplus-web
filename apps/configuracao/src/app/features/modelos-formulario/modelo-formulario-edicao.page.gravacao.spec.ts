@@ -4,7 +4,7 @@ import {
   OperadorCodigo,
   TipoObrigatoriedadeCodigo,
   TipoRestricaoValorCodigo,
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -36,11 +36,11 @@ describe('ModeloFormularioEdicaoPage', () => {
 
   async function carregar(
     doModelo: ModeloFormularioView = modelo,
-    fatosExtras: readonly FatoDoCatalogoDto[] = [],
+    dadosExtras: readonly DadoDoCatalogoDto[] = [],
     fases: readonly object[] = FASES,
     falhando: readonly string[] = [],
   ): Promise<HTMLElement> {
-    responderCarga(controller, { modelo: doModelo, fatosExtras, fases, falhando });
+    responderCarga(controller, { modelo: doModelo, dadosExtras, fases, falhando });
     return propagar();
   }
 
@@ -50,7 +50,7 @@ describe('ModeloFormularioEdicaoPage', () => {
       conteudo: {
         ...modelo.conteudo,
         itens: modelo.conteudo.itens.map((item) =>
-          item.fatoCodigo !== 'ESCOLA_PUBLICA'
+          item.dadoCodigo !== 'ESCOLA_PUBLICA'
             ? item
             : {
                 ...item,
@@ -84,7 +84,7 @@ describe('ModeloFormularioEdicaoPage', () => {
       'SECAO_1',
       'REVISAO_E_ACEITE',
     ]);
-    expect(conteudo.itens.map((i: { fatoCodigo: string }) => i.fatoCodigo)).toEqual([
+    expect(conteudo.itens.map((i: { dadoCodigo: string }) => i.dadoCodigo)).toEqual([
       'ESCOLA_PUBLICA',
     ]);
     expect(conteudo.itens[0].regras.restricoes).toEqual([
@@ -93,13 +93,13 @@ describe('ModeloFormularioEdicaoPage', () => {
         minimo: null,
         maximo: null,
         entradas: [{ quando: null, valores: ['true'] }],
-        fatos: null,
+        dados: null,
         dataMinima: null,
         dataMaxima: null,
       },
     ]);
     expect(conteudo.itens[0].regras.impedimento).toEqual({
-      quando: [[{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: false }]],
+      quando: [[{ dado: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: false }]],
       mensagem: 'Só para egressos.',
     });
     const sempre = {

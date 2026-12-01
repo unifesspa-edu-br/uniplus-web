@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { recusaDaExigenciaDoServidor } from './orientacao-da-recusa-do-fato';
+import { recusaDaExigenciaDoServidor } from './orientacao-da-recusa-do-dado';
 
 const casos = [
   ['grupo_sem_itens', 'Acrescente ao menos um item'],

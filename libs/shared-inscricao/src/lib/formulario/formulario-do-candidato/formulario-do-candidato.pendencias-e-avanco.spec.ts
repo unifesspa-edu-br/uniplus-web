@@ -238,7 +238,7 @@ describe('FormularioDoCandidatoComponent', () => {
             },
             {
               codigo: 'Inscricao:B',
-              exibicao: [[{ fato: 'BOLSISTA', operador: 'DIFERENTE', valor: false }]],
+              exibicao: [[{ dado: 'BOLSISTA', operador: 'DIFERENTE', valor: false }]],
             },
             {
               codigo: 'Inscricao:C',
@@ -248,9 +248,9 @@ describe('FormularioDoCandidatoComponent', () => {
           ],
           derivacoes: [
             {
-              fatoCodigo: 'BOLSISTA',
+              dadoCodigo: 'BOLSISTA',
               booleano: true,
-              regras: [{ quando: [[{ fato: 'TEM_BOLSA', operador: 'IGUAL', valor: 'SIM' }]] }],
+              regras: [{ quando: [[{ dado: 'TEM_BOLSA', operador: 'IGUAL', valor: 'SIM' }]] }],
             },
           ],
         },
@@ -282,7 +282,7 @@ describe('FormularioDoCandidatoComponent', () => {
             itens: [
               itemDasRegras('TEM_BOLSA', { obrigatoriedade: { tipo: 'NUNCA' } }),
               itemDasRegras('JUSTIFICATIVA', {
-                exibicao: [[{ fato: 'BOLSISTA', operador: 'IGUAL', valor: false }]],
+                exibicao: [[{ dado: 'BOLSISTA', operador: 'IGUAL', valor: false }]],
               }),
             ],
           },
@@ -290,9 +290,9 @@ describe('FormularioDoCandidatoComponent', () => {
         ],
         derivacoes: [
           {
-            fatoCodigo: 'BOLSISTA',
+            dadoCodigo: 'BOLSISTA',
             booleano: true,
-            regras: [{ quando: [[{ fato: 'TEM_BOLSA', operador: 'IGUAL', valor: 'SIM' }]] }],
+            regras: [{ quando: [[{ dado: 'TEM_BOLSA', operador: 'IGUAL', valor: 'SIM' }]] }],
           },
         ],
       },

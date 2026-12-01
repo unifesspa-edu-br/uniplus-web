@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { CondicaoDeFatoComponent } from './condicao-de-fato';
+import { CondicaoDeDadoComponent } from './condicao-de-dado';
 import {
   clausulasDe,
   comClausulaEm,
@@ -10,37 +10,37 @@ import {
   semCondicaoEm,
   type CondicaoEmClausula,
 } from './condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from './condicoes/fatos-escolhiveis';
-import { type CondicaoDeFato } from './condicoes/valor-da-condicao';
+import { type DadoEscolhivel } from './condicoes/dados-escolhiveis';
+import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
 
 /**
- * O editor de um predicado sobre fatos do candidato em forma normal disjuntiva.
+ * O editor de um predicado sobre dados do candidato em forma normal disjuntiva.
  *
  * As condições de uma mesma alternativa valem JUNTAS; alternativas diferentes são caminhos
  * independentes pelos quais o predicado passa a valer. É o que escreve "homem maior de
  * dezoito, salvo indígena" sem precisar de uma segunda regra.
  *
  * O componente não guarda estado: recebe a lista de condições e devolve a lista inteira a
- * cada mudança, já renumerada. `fatoDoControleExterno` é o fato que outro controle da tela escreve
+ * cada mudança, já renumerada. `dadoDoControleExterno` é o dado que outro controle da tela escreve
  * (a modalidade, no gatilho de documentos): o editor não o mostra, e o leva para toda
  * alternativa nova, porque a condição vale para o predicado inteiro.
  *
  * Acessibilidade: o conjunto é um `fieldset` com legenda; cada alternativa é um grupo
  * nomeado quando há mais de uma; os rótulos, a navegação por teclado e o anúncio do que a
- * condição alcança e do erro vêm de `insc-condicao-de-fato`.
+ * condição alcança e do erro vêm de `insc-condicao-de-dado`.
  */
 @Component({
   selector: 'insc-editor-de-condicoes',
   standalone: true,
-  imports: [CondicaoDeFatoComponent],
+  imports: [CondicaoDeDadoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'editor-de-condicoes' },
   template: `
     <fieldset class="editor-condicoes">
       <legend class="label">{{ legenda() }}</legend>
 
-      @if (fatos().length === 0) {
-        <p class="field__hint">{{ textoSemFatos() }}</p>
+      @if (dados().length === 0) {
+        <p class="field__hint">{{ textoSemDados() }}</p>
       }
 
       @for (clausula of clausulas(); track clausula.numero) {
@@ -55,9 +55,9 @@ import { type CondicaoDeFato } from './condicoes/valor-da-condicao';
         >
           @for (posicionada of clausula.condicoes; track posicionada.indice) {
             <div class="editor-condicoes__condicao">
-              <insc-condicao-de-fato
+              <insc-condicao-de-dado
                 [condicao]="posicionada.condicao"
-                [fatos]="fatos()"
+                [dados]="dados()"
                 [idBase]="idBase() + '-' + posicionada.indice"
                 [disabled]="disabled()"
                 [rotuloDosValores]="rotuloDosValores()"
@@ -68,12 +68,12 @@ import { type CondicaoDeFato } from './condicoes/valor-da-condicao';
                   class="btn btn--tertiary btn--sm"
                   type="button"
                   [disabled]="disabled()"
-                  [attr.aria-label]="'Remover a condição sobre ' + posicionada.condicao.fato"
+                  [attr.aria-label]="'Remover a condição sobre ' + posicionada.condicao.dado"
                   (click)="removerCondicao(posicionada.indice)"
                 >
                   Remover condição
                 </button>
-              </insc-condicao-de-fato>
+              </insc-condicao-de-dado>
             </div>
           }
 
@@ -116,20 +116,20 @@ import { type CondicaoDeFato } from './condicoes/valor-da-condicao';
 export class EditorDeCondicoesComponent {
   /** Todas as condições do predicado, inclusive as do controle externo que o editor não mostra. */
   readonly condicoes = input.required<readonly CondicaoEmClausula[]>();
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
-  /** Os fatos que uma condição nova pode citar: o que aguarda a aprovação da proteção de dados só se mantém onde já está. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
+  /** Os dados que uma condição nova pode citar: o que aguarda a aprovação da proteção de dados só se mantém onde já está. */
   protected readonly disponiveis = computed(() =>
-    this.fatos().filter((fato) => fato.aguardaProtecao !== true),
+    this.dados().filter((dado) => dado.aguardaProtecao !== true),
   );
   /** Prefixo dos ids dos controles — único na tela, para os rótulos apontarem para eles. */
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
   readonly legenda = input<string>('Condições');
-  /** O fato que outro controle escreve; vazio quando não há controle externo. */
-  readonly fatoDoControleExterno = input<string>('');
+  /** O dado que outro controle escreve; vazio quando não há controle externo. */
+  readonly dadoDoControleExterno = input<string>('');
   readonly rotuloDosValores = input<string>('Valores que satisfazem a condição');
-  readonly textoSemFatos = input<string>(
-    'O catálogo de fatos do candidato não foi carregado. Recarregue a página para declarar condições.',
+  readonly textoSemDados = input<string>(
+    'O catálogo de dados do candidato não foi carregado. Recarregue a página para declarar condições.',
   );
   readonly textoSemCondicao = input<string>('Nenhuma condição declarada.');
   /** O que impede cada condição de ser gravada, pela posição dela em `condicoes`. */
@@ -138,10 +138,10 @@ export class EditorDeCondicoesComponent {
   readonly condicoesChange = output<readonly CondicaoEmClausula[]>();
 
   protected readonly clausulas = computed(() =>
-    clausulasDe(this.condicoes(), this.fatoDoControleExterno()),
+    clausulasDe(this.condicoes(), this.dadoDoControleExterno()),
   );
 
-  protected trocar(indice: number, nova: CondicaoDeFato): void {
+  protected trocar(indice: number, nova: CondicaoDeDado): void {
     const atual = this.condicoes()[indice];
     if (atual === undefined) return;
 
@@ -167,7 +167,7 @@ export class EditorDeCondicoesComponent {
     if (primeiro === undefined) return;
 
     this.condicoesChange.emit(
-      comClausulaEm(this.condicoes(), primeiro, this.fatoDoControleExterno()),
+      comClausulaEm(this.condicoes(), primeiro, this.dadoDoControleExterno()),
     );
   }
 

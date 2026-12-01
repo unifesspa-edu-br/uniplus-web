@@ -24,23 +24,23 @@ function plano(citados: string[], comFormulario = true, comFase = true, outras: 
     citados: new Set(citados),
     valoresDoDocumento: null,
     catalogo: comEscopoPeloCodigo(CATALOGO),
-    fatosDosOutrosFormularios: outras,
+    dadosDosOutrosFormularios: outras,
     codigoParaCriar: 'INSCRICAO',
   });
 }
 
 describe('plano dos campos pressupostos', () => {
-  it('considera os fatos gravados e os coletados pelos outros formulários', () => {
+  it('considera os dados gravados e os coletados pelos outros formulários', () => {
     const resultado = plano(['PCD', 'RENDA_FAMILIAR'], true, true, ['RENDA_FAMILIAR']);
     expect(resultado.coletaTudo()).toBe(true);
-    expect(resultado.fatosNaoColetados()).toEqual([]);
+    expect(resultado.dadosNaoColetados()).toEqual([]);
     expect(resultado.desfechoSemGravar()).toEqual({ tipo: 'garantidos' });
   });
 
-  it('identifica fatos não coletados e desconhecidos do catálogo', () => {
+  it('identifica dados não coletados e desconhecidos do catálogo', () => {
     const resultado = plano(['PCD', 'RENDA_FAMILIAR', 'DESCONHECIDO']);
     expect(resultado.coletaTudo()).toBe(false);
-    expect(resultado.fatosNaoColetados()).toEqual(['RENDA_FAMILIAR', 'DESCONHECIDO']);
+    expect(resultado.dadosNaoColetados()).toEqual(['RENDA_FAMILIAR', 'DESCONHECIDO']);
     expect(resultado.desconhecidosDoCatalogo()).toEqual(['DESCONHECIDO']);
     expect(resultado.desfechoSemGravar()).toBeNull();
   });
@@ -56,11 +56,11 @@ describe('plano dos campos pressupostos', () => {
     const novo = plano(['RENDA_FAMILIAR'], false);
     expect(existente.gravacaoSobre(formulario).servidor.faseId).toBe('fase-1');
     expect(
-      existente.gravacaoSobre(formulario).desejado.conteudo.itens?.map((item) => item.fatoCodigo),
+      existente.gravacaoSobre(formulario).desejado.conteudo.itens?.map((item) => item.dadoCodigo),
     ).toContain('RENDA_FAMILIAR');
     expect(novo.cabecalhoParaCriar().conteudo.itens).toEqual([]);
     expect(
-      novo.gravacaoSobre(formulario).desejado.conteudo.itens?.map((item) => item.fatoCodigo),
+      novo.gravacaoSobre(formulario).desejado.conteudo.itens?.map((item) => item.dadoCodigo),
     ).toContain('RENDA_FAMILIAR');
   });
 });

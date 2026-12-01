@@ -53,7 +53,7 @@ describe('FormularioDoCandidatoComponent', () => {
             itens: [
               itemDasRegras('CURSOS', { obrigatoriedade: { tipo: 'NUNCA' } }),
               itemDasRegras('ESPERA', {
-                restricoes: [{ tipo: 'OPCOES_DAS_RESPOSTAS', fatos: ['CURSOS'] }],
+                restricoes: [{ tipo: 'OPCOES_DAS_RESPOSTAS', dados: ['CURSOS'] }],
               }),
             ],
           },
@@ -84,7 +84,7 @@ describe('FormularioDoCandidatoComponent', () => {
             itens: [
               itemDasRegras('NATURALIDADE'),
               itemDasRegras('MUNICIPIO_RESIDENCIA', {
-                restricoes: [{ tipo: 'MUNICIPIOS_DA_UF', fatos: ['UF_RESIDENCIA'] }],
+                restricoes: [{ tipo: 'MUNICIPIOS_DA_UF', dados: ['UF_RESIDENCIA'] }],
               }),
             ],
           },
@@ -114,7 +114,7 @@ describe('FormularioDoCandidatoComponent', () => {
             codigo: CODIGO_DA_SECAO_DE_DADOS,
             itens: [
               itemDasRegras('MUNICIPIO_RESIDENCIA', {
-                restricoes: [{ tipo: 'MUNICIPIOS_DA_UF', fatos: ['UF_RESIDENCIA'] }],
+                restricoes: [{ tipo: 'MUNICIPIOS_DA_UF', dados: ['UF_RESIDENCIA'] }],
               }),
             ],
           },
@@ -155,7 +155,7 @@ describe('FormularioDoCandidatoComponent', () => {
                     tipo: 'OPCOES_PERMITIDAS',
                     entradas: [
                       {
-                        quando: [[{ fato: 'TRABALHA', operador: 'IGUAL', valor: true }]],
+                        quando: [[{ dado: 'TRABALHA', operador: 'IGUAL', valor: true }]],
                         valores: ['NOITE'],
                       },
                     ],
@@ -208,7 +208,7 @@ describe('FormularioDoCandidatoComponent', () => {
         paginas: [
           {
             codigo: 'Inscricao:A',
-            exibicao: [[{ fato: 'QUER_A', operador: 'IGUAL', valor: true }]],
+            exibicao: [[{ dado: 'QUER_A', operador: 'IGUAL', valor: true }]],
           },
           { codigo: 'Inscricao:B', itens: [itemDasRegras('QUER_A')] },
           { codigo: 'Inscricao:C' },

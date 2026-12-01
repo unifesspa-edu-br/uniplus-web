@@ -1,4 +1,4 @@
-import { EscopoFatoCodigo } from '@uniplus/shared-data/configuracao';
+import { EscopoDadoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import {
   DADO_NUMERICO,
@@ -8,7 +8,7 @@ import {
   ORIGEM_DECLARADA,
   VALOR_UNICO,
 } from '../../shared/valores-do-catalogo.testing';
-import { OperadorCodigo, type FatoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
+import { OperadorCodigo, type DadoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
 import {
   apresentacaoDaPagina,
   apresentacaoDoCampo,
@@ -49,7 +49,7 @@ const COMPARACAO = [
   { codigo: OperadorCodigo.MENOR_IGUAL, rotulo: 'é menor ou igual a' },
 ] as const;
 
-const FATO_DECLARADO = {
+const DADO_DECLARADO = {
   operadoresAdmitidos: IGUALDADE,
   id: 'f',
   descricao: null,
@@ -58,38 +58,38 @@ const FATO_DECLARADO = {
   cardinalidade: VALOR_UNICO,
   valoresDominio: null,
   pontoResolucao: 'INSCRICAO',
-  escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+  escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
   fonteValores: null,
   ativo: true,
   valoresDominioDeclarados: null,
 };
 
 /** O catálogo como o servidor o publica — o que a tela pode coletar sai daqui. */
-export function fato(
-  patch: Partial<FatoCandidatoComOperadores> & { codigo: string },
-): FatoCandidatoComOperadores {
+export function dado(
+  patch: Partial<DadoCandidatoComOperadores> & { codigo: string },
+): DadoCandidatoComOperadores {
   return {
-    ...FATO_DECLARADO,
+    ...DADO_DECLARADO,
     nome: patch.codigo,
     binding: `CAMPO_INSCRICAO:${patch.codigo}`,
     ...patch,
-  } as unknown as FatoCandidatoComOperadores;
+  } as unknown as DadoCandidatoComOperadores;
 }
 
-export const SEXO = fato({
+export const SEXO = dado({
   codigo: 'SEXO',
   nome: 'Sexo',
   dominio: DADO_OPCAO,
   operadoresAdmitidos: PERTINENCIA,
 });
-export const PCD = fato({ codigo: 'PCD', nome: 'Pessoa com deficiência' });
-export const RENDA = fato({
+export const PCD = dado({ codigo: 'PCD', nome: 'Pessoa com deficiência' });
+export const RENDA = dado({
   codigo: 'RENDA_FAMILIAR',
   nome: 'Renda familiar',
   dominio: DADO_NUMERICO,
   operadoresAdmitidos: COMPARACAO,
 });
-export const MODALIDADE = fato({
+export const MODALIDADE = dado({
   codigo: 'MODALIDADE',
   origem: ORIGEM_CALCULADA,
   binding: 'REGRA_DERIVACAO:MODALIDADE',
@@ -117,15 +117,15 @@ export const bloco = (codigo: string, ordem: number): PaginaDoFormulario => ({
   bloco: codigo,
 });
 export const item = (
-  fatoCodigo: string,
+  dadoCodigo: string,
   ordem: number,
   paginaCodigo: string,
   extra: Partial<ItemDoFormulario> = {},
 ): ItemDoFormulario => ({
-  fatoCodigo,
+  dadoCodigo,
   ordem,
   paginaCodigo,
-  apresentacao: apresentacaoDoCampo(fatoCodigo, 'SIM_OU_NAO'),
+  apresentacao: apresentacaoDoCampo(dadoCodigo, 'SIM_OU_NAO'),
   regras: REGRAS_INICIAIS,
   ...extra,
 });
@@ -205,7 +205,7 @@ export function comInscricao(
 /** Uma exigência com o gatilho dado, na fase da habilitação. */
 export function exigenciaCom(
   tipoDocumentoId: string,
-  condicoes: readonly { fato: string; operador: string; valor: string }[],
+  condicoes: readonly { dado: string; operador: string; valor: string }[],
 ): ExigenciaDeDocumento {
   return {
     ...exigenciaNova(tipoDocumentoId, 'HABILITACAO'),

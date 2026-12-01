@@ -14,9 +14,9 @@
       @if (usaIdadeMinima()) {
         <ui-valor-em-consulta rotulo="Idade mínima" [valor]="leitura.idadeMinima" />
       }
-      @if (usaPredicadoFato()) {
-        <ui-valor-em-consulta rotulo="Fato do candidato" [valor]="leitura.fato" />
-        @if (criterio().fato !== '') {
+      @if (usaPredicadoDado()) {
+        <ui-valor-em-consulta rotulo="Dado do candidato" [valor]="leitura.dado" />
+        @if (criterio().dado !== '') {
           <ui-valor-em-consulta rotulo="Comparação" [valor]="leitura.comparacao" />
           <ui-valor-em-consulta [rotulo]="leitura.rotuloDoValor" [valor]="leitura.valor" />
           @if (alcance() !== '') {
@@ -98,18 +98,18 @@
         </div>
       }
 
-      @if (usaPredicadoFato()) {
+      @if (usaPredicadoDado()) {
         <!--
-          Fato, comparação e valor vêm do catálogo institucional, não de texto livre: os
+          Dado, comparação e valor vêm do catálogo institucional, não de texto livre: os
           três são vocabulário fechado do lado do servidor, e digitar "=" onde ele espera
           "IGUAL" era recusado no 422 sem dizer qual dos três campos estava errado.
         -->
-        <insc-condicao-de-fato
+        <insc-condicao-de-dado
           [condicao]="criterio()"
-          [fatos]="fatos()"
+          [dados]="dados()"
           [idBase]="'desemp-' + indice()"
           [disabled]="!store.aceitaEdicao()"
-          [permiteSemFato]="true"
+          [permiteSemDado]="true"
           [erro]="recusaDe('condicao') ?? ''"
           rotuloDosValores="Valores que satisfazem o critério"
           (condicaoChange)="alterarCondicao($event)"

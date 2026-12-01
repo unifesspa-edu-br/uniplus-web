@@ -16,7 +16,7 @@ describe('recusas de escolhas', () => {
   it('reúne as mensagens e localiza cada posição no campo', () => {
     const formulario = {
       coleta: {
-        itens: [{ fatoCodigo: 'EDICOES_DO_ENEM', apresentacao: { rotulo: 'Edições' } }],
+        itens: [{ dadoCodigo: 'EDICOES_DO_ENEM', apresentacao: { rotulo: 'Edições' } }],
         grupos: [],
       },
       termos: [],

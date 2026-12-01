@@ -1,5 +1,5 @@
 import {
-  EscopoFatoCodigo,
+  EscopoDadoCodigo,
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -18,7 +18,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
   OperadorCodigo as OperadorDoCatalogo,
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
 } from '@uniplus/shared-data/configuracao';
 import { CaraterEtapaCodigo, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
@@ -54,9 +54,9 @@ export const ETAPA_PERSISTIDA: EtapaPontuada = {
 };
 
 /** O catálogo institucional, como a API o publica — só o que o predicado pode citar. */
-export const FATOS: readonly FatoDoCatalogoDto[] = [
+export const DADOS: readonly DadoDoCatalogoDto[] = [
   {
-    fato: {
+    dado: {
       id: 'f1',
       codigo: 'RENDA_PER_CAPITA',
       nome: 'Renda familiar per capita',
@@ -70,7 +70,7 @@ export const FATOS: readonly FatoDoCatalogoDto[] = [
       valoresDominioDeclarados: null,
       fonteValores: null,
       ativo: true,
-      escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+      escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
       classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
       hipoteseLegal: codigoComRotulo(
         HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
@@ -87,7 +87,7 @@ export const FATOS: readonly FatoDoCatalogoDto[] = [
     ],
   },
   {
-    fato: {
+    dado: {
       id: 'f2',
       codigo: 'COR_RACA',
       nome: 'Cor ou raça',
@@ -101,7 +101,7 @@ export const FATOS: readonly FatoDoCatalogoDto[] = [
       valoresDominioDeclarados: null,
       fonteValores: null,
       ativo: true,
-      escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+      escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
       classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.SENSIVEL, 'Sensível'),
       hipoteseLegal: codigoComRotulo(
         HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
@@ -127,7 +127,7 @@ export function criterio(
     regraVersao: '',
     etapaRef: '',
     idadeMinima: '',
-    fato: '',
+    dado: '',
     operador: '',
     valor: '',
     areas: [],
@@ -152,7 +152,7 @@ const PROVEDORES = [
   provideHttpClient(withInterceptors([apiResultInterceptor])),
   provideHttpClientTesting(),
   { provide: SELECAO_BASE_PATH, useValue: BASE },
-  // O passo lê o catálogo de fatos do candidato, que é do módulo Configuração.
+  // O passo lê o catálogo de dados do candidato, que é do módulo Configuração.
   { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
 ];
 
@@ -164,16 +164,16 @@ async function configurarModulo(): Promise<void> {
 }
 
 /**
- * O catálogo de fatos do candidato governa o que o predicado pode citar; respondê-lo vazio faria
- * todo critério por predicado ser recusado por "fato fora do catálogo".
+ * O catálogo de dados do candidato governa o que o predicado pode citar; respondê-lo vazio faria
+ * todo critério por predicado ser recusado por "dado fora do catálogo".
  */
 function responderCatalogos(controller: HttpTestingController): void {
   for (const requisicao of controller.match(() => true)) {
-    requisicao.flush(requisicao.request.url.includes('fatos-candidato') ? FATOS : []);
+    requisicao.flush(requisicao.request.url.includes('dados-candidato') ? DADOS : []);
   }
 }
 
-/** Monta o passo com o catálogo de fatos já respondido e a etapa pontuada gravada. */
+/** Monta o passo com o catálogo de dados já respondido e a etapa pontuada gravada. */
 export async function montarPassoDeDesempate(): Promise<PassoDeDesempate> {
   await configurarModulo();
   const fixture = TestBed.createComponent(DesempatePassoComponent);

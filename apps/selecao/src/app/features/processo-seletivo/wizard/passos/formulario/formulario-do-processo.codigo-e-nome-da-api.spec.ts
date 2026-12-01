@@ -46,7 +46,7 @@ describe('formulário do processo lê o código quando a API devolve código e n
                 minimo: 1,
                 maximo: null,
                 entradas: null,
-                fatos: null,
+                dados: null,
                 dataMinima: null,
                 dataMaxima: null,
               },
@@ -58,7 +58,7 @@ describe('formulário do processo lê o código quando a API devolve código e n
   };
 
   const itemLido = {
-    fatoCodigo: nome.fatoCodigo,
+    dadoCodigo: nome.dadoCodigo,
     ordem: nome.ordem,
     paginaCodigo: 'S1',
     apresentacao: { ...nome.apresentacao, tipoDeCampo: TipoDeCampoCodigo.TEXTO },
@@ -71,7 +71,7 @@ describe('formulário do processo lê o código quando a API devolve código e n
           minimo: 1,
           maximo: null,
           entradas: null,
-          fatos: null,
+          dados: null,
           dataMinima: null,
           dataMaxima: null,
         },

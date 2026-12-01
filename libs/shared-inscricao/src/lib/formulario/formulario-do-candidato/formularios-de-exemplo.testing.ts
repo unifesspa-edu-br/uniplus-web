@@ -19,10 +19,10 @@ type OutrosDoItem = Partial<Pick<ItemDasRegras, 'oferta' | 'formato'>> &
   Partial<RegrasDoItemDasRegras>;
 
 /** O campo das regras: sempre obrigatório e sem restrição, salvo o que `outros` disser. */
-export const itemDasRegras = (fatoCodigo: string, outros: OutrosDoItem = {}): ItemDasRegras => {
+export const itemDasRegras = (dadoCodigo: string, outros: OutrosDoItem = {}): ItemDasRegras => {
   const { oferta, formato, ...regras } = outros;
   return {
-    fatoCodigo,
+    dadoCodigo,
     regras: { obrigatoriedade: { tipo: 'SEMPRE' }, restricoes: [], ...regras },
     oferta,
     formato,
@@ -49,12 +49,12 @@ type OutrosDoCampo = Partial<Omit<CampoApresentado, 'apresentacao' | 'formato'>>
   };
 
 export const campoApresentado = (
-  fatoCodigo: string,
+  dadoCodigo: string,
   rotulo: string,
   tipoDeCampo: string,
   { ajuda, pedirConfirmacao = false, formato, ...outros }: OutrosDoCampo = {},
 ): CampoApresentado => ({
-  fatoCodigo,
+  dadoCodigo,
   ordem: 0,
   apresentacao: { rotulo, tipoDeCampo: { codigo: tipoDeCampo }, ajuda, pedirConfirmacao },
   ...(formato === undefined ? {} : { formato: { codigo: formato } }),
@@ -90,7 +90,7 @@ export const FORMULARIO_DE_ENDERECO_COM_ALDEIA: FormularioDoCandidato = {
     ],
     grupos: [],
   },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   regras: {
     paginas: [
       {
@@ -98,7 +98,7 @@ export const FORMULARIO_DE_ENDERECO_COM_ALDEIA: FormularioDoCandidato = {
         itens: [
           itemDasRegras('TIPO_ENDERECO', { oferta: ['ALDEIA', 'URBANO'] }),
           itemDasRegras('NOME_ALDEIA', {
-            exibicao: [[{ fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }]],
+            exibicao: [[{ dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }]],
           }),
         ],
       },
@@ -185,7 +185,7 @@ export const FORMULARIO_DE_DUAS_SECOES: FormularioDoCandidato = {
     ],
     grupos: [],
   },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   regras: {
     paginas: [
       { codigo: 'Inscricao:CONTATO', itens: [itemDasRegras('EMAIL')] },

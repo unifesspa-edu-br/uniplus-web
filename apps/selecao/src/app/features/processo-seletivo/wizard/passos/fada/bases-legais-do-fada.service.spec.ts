@@ -85,7 +85,7 @@ describe('BasesLegaisDoFada', () => {
           regra: { codigo: 'REGRA_DE_TESTE', versao: '1', hash: 'hash-de-teste' },
           fator: 1.2,
           teto: null,
-          fatoElegibilidadeCodigo: null,
+          dadoElegibilidadeCodigo: null,
           baseLegal: {
             id: ID_DA_BASE_DO_SNAPSHOT,
             tipoInstrumento: codigoDoTipo,

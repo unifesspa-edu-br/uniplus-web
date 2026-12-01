@@ -7,9 +7,9 @@ import {
   valorEscalarDe,
   valoresDeListaDe,
 } from './valor-da-condicao';
-import type { FatoEscolhivel } from './fatos-escolhiveis';
+import type { DadoEscolhivel } from './dados-escolhiveis';
 
-const fato: FatoEscolhivel = {
+const dado: DadoEscolhivel = {
   codigo: 'A',
   nome: 'Alternativa',
   tipoDominio: 'CATEGORICO_ESTATICO',
@@ -17,7 +17,7 @@ const fato: FatoEscolhivel = {
   valores: [],
   coletavel: true,
 };
-const condicao = { fato: 'A', operador: 'IGUAL', valor: '' };
+const condicao = { dado: 'A', operador: 'IGUAL', valor: '' };
 
 describe('valor da condição', () => {
   it('preserva texto parcial que ainda não é JSON', () => {
@@ -33,13 +33,13 @@ describe('valor da condição', () => {
     expect(valoresDeListaDe({ ...condicao, valor: '["A",2,"B"]' })).toEqual(['A', 'B']);
     expect(valoresDeListaDe(condicao)).toEqual([]);
   });
-  it('escreve o valor conforme o domínio do fato', () => {
-    expect(comValorEscalar(condicao, fato, 'Sim').valor).toBe('"Sim"');
-    expect(comValorEscalar(condicao, { ...fato, tipoDominio: 'NUMERICO' }, ' 1,5 ').valor).toBe(
+  it('escreve o valor conforme o domínio do dado', () => {
+    expect(comValorEscalar(condicao, dado, 'Sim').valor).toBe('"Sim"');
+    expect(comValorEscalar(condicao, { ...dado, tipoDominio: 'NUMERICO' }, ' 1,5 ').valor).toBe(
       '1,5',
     );
-    expect(comValorEscalar(condicao, { ...fato, tipoDominio: 'BOOLEANO' }, 'sim').valor).toBe('');
-    expect(comValorEscalar(condicao, { ...fato, tipoDominio: 'BOOLEANO' }, 'false').valor).toBe(
+    expect(comValorEscalar(condicao, { ...dado, tipoDominio: 'BOOLEANO' }, 'sim').valor).toBe('');
+    expect(comValorEscalar(condicao, { ...dado, tipoDominio: 'BOOLEANO' }, 'false').valor).toBe(
       'false',
     );
   });
@@ -48,6 +48,6 @@ describe('valor da condição', () => {
     expect(comValoresDeLista(condicao, ['A']).valor).toBe('["A"]');
   });
   it('preserva o valor ao trocar entre operadores da mesma forma', () => {
-    expect(comOperador({ ...condicao, valor: '"A"' }, fato, 'DIFERENTE').valor).toBe('"A"');
+    expect(comOperador({ ...condicao, valor: '"A"' }, dado, 'DIFERENTE').valor).toBe('"A"');
   });
 });

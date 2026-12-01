@@ -6,7 +6,7 @@ import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
 import type { FormControl } from '@angular/forms';
 
 /**
- * O vocabulário da proteção de dados que o tipo de documento e o fato do catálogo declaram
+ * O vocabulário da proteção de dados que o tipo de documento e o dado do catálogo declaram
  * (ADR-0081, ADR-0136): a escala única de classificação e as hipóteses legais da LGPD. A API
  * continua a autoridade; espelhar aqui evita oferecer uma combinação que só seria recusada.
  */
@@ -106,7 +106,7 @@ export function esvaziarSeForaDas(
 
 const NOME_DO_CADASTRO: Readonly<Record<string, string>> = {
   TIPO_DOCUMENTO: 'Tipo de documento',
-  DADO_DO_CANDIDATO: 'Fato do candidato',
+  DADO_DO_CANDIDATO: 'Dado do candidato',
 };
 
 /** O nome que a tela dá ao cadastro de um item do catálogo. */

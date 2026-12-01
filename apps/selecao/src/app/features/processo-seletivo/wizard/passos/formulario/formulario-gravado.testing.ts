@@ -1,5 +1,5 @@
 import {
-  EscopoFatoCodigo,
+  EscopoDadoCodigo,
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -11,7 +11,7 @@ import {
 } from '../../shared/valores-do-catalogo.testing';
 import {
   OperadorCodigo as OperadorDoCatalogo,
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
 import {
@@ -83,14 +83,14 @@ const REGRAS_SEMPRE_OBRIGATORIO: ItemDoFormulario['regras'] = {
 };
 
 export const campo = (
-  fatoCodigo: string,
+  dadoCodigo: string,
   ordem: number,
   paginaCodigo: string,
 ): ItemDoFormulario => ({
-  fatoCodigo,
+  dadoCodigo,
   ordem,
   paginaCodigo,
-  apresentacao: { ...APRESENTACAO_BOOLEANA, rotulo: fatoCodigo },
+  apresentacao: { ...APRESENTACAO_BOOLEANA, rotulo: dadoCodigo },
   regras: REGRAS_SEMPRE_OBRIGATORIO,
   opcoes: null,
   formato: null,
@@ -135,7 +135,7 @@ export const GRAVADO: FormularioDto = {
           ...REGRAS_SEMPRE_OBRIGATORIO,
           obrigatoriedade: {
             tipo: rotulado(TipoObrigatoriedadeCodigo.QUANDO),
-            predicado: [[{ fato: 'NOME', operador: rotulado(OperadorCodigo.IGUAL), valor: 'x' }]],
+            predicado: [[{ dado: 'NOME', operador: rotulado(OperadorCodigo.IGUAL), valor: 'x' }]],
           },
         },
       },
@@ -163,9 +163,9 @@ export const PROCESSO = {
   cronogramaFases: [{ id: 'F-INSCRICAO', codigo: 'INSCRICAO', coletaInscricao: true }],
 };
 
-/** O fato como a leitura pública do catálogo o devolve: no envelope, com os operadores declarados. */
-export const PCD_NO_CATALOGO: FatoDoCatalogoDto = {
-  fato: {
+/** O dado como a leitura pública do catálogo o devolve: no envelope, com os operadores declarados. */
+export const PCD_NO_CATALOGO: DadoDoCatalogoDto = {
+  dado: {
     id: 'f-pcd',
     codigo: 'PCD',
     nome: 'Pessoa com deficiência',
@@ -179,7 +179,7 @@ export const PCD_NO_CATALOGO: FatoDoCatalogoDto = {
     valoresDominioDeclarados: null,
     fonteValores: null,
     ativo: true,
-    escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+    escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
     classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
     hipoteseLegal: codigoComRotulo(
       HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
@@ -233,8 +233,8 @@ export const MODELOS = [
 
 export const relato = (formularioCodigo: string) => ({
   formularioCodigo,
-  fatosTrazidosParaAInscricao: [],
-  fatosMantidosNaInscricao: [],
+  dadosTrazidosParaAInscricao: [],
+  dadosMantidosNaInscricao: [],
   descartados: [],
   derivacoesCopiadas: [],
   derivacoesMantidas: [],

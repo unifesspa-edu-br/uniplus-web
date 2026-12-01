@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  fatosParaAcrescentar,
+  dadosParaAcrescentar,
   pressupostosParaAcrescentar,
   tipoDeCampoDe,
 } from './catalogo-de-campos';
-import { conteudo, fato, item, secao } from './conteudos-de-exemplo.testing';
+import { conteudo, dado, item, secao } from './conteudos-de-exemplo.testing';
 
 describe('tipoDeCampoDe', () => {
   it.each([
@@ -29,19 +29,19 @@ describe('tipoDeCampoDe', () => {
   });
 });
 
-describe('fatosParaAcrescentar', () => {
+describe('dadosParaAcrescentar', () => {
   it('oferece só o coletável ativo do candidato que o formulário ainda não tem', () => {
     const catalogo = [
-      fato('JA_NO_FORMULARIO'),
-      fato('NOVO'),
-      fato('DESATIVADO', { ativo: false }),
-      fato('DE_MEMBRO', { escopo: 'MEMBRO_GRUPO' }),
-      fato('DERIVADO', { binding: 'REGRA_DERIVACAO:DERIVADO' }),
-      fato('MUNICIPIO', {
+      dado('JA_NO_FORMULARIO'),
+      dado('NOVO'),
+      dado('DESATIVADO', { ativo: false }),
+      dado('DE_MEMBRO', { escopo: 'MEMBRO_GRUPO' }),
+      dado('DERIVADO', { binding: 'REGRA_DERIVACAO:DERIVADO' }),
+      dado('MUNICIPIO', {
         dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
         fonteValores: { codigo: 'MUNICIPIOS', rotulo: 'MUNICIPIOS' },
       }),
-      fato('NOMES', {
+      dado('NOMES', {
         dominio: { codigo: 'TEXTO', rotulo: 'TEXTO' },
         cardinalidade: { codigo: 'VARIOS_VALORES', rotulo: 'VARIOS_VALORES' },
       }),
@@ -51,23 +51,23 @@ describe('fatosParaAcrescentar', () => {
       itens: [item('JA_NO_FORMULARIO', 0, 'S1')],
     });
 
-    expect(fatosParaAcrescentar(atual, catalogo).map((f) => f.codigo)).toEqual([
+    expect(dadosParaAcrescentar(atual, catalogo).map((f) => f.codigo)).toEqual([
       'MUNICIPIO',
       'NOVO',
     ]);
   });
 
-  it('o fato pressuposto não é oferecido como campo: vem do formulário anterior ou é coletado aqui, nunca os dois', () => {
+  it('o dado pressuposto não é oferecido como campo: vem do formulário anterior ou é coletado aqui, nunca os dois', () => {
     const atual = conteudo({ paginas: [secao('S1', 0)], pressupostos: ['P'] });
 
-    expect(fatosParaAcrescentar(atual, [fato('P'), fato('Q')]).map((f) => f.codigo)).toEqual(['Q']);
+    expect(dadosParaAcrescentar(atual, [dado('P'), dado('Q')]).map((f) => f.codigo)).toEqual(['Q']);
   });
 });
 
 describe('pressupostosParaAcrescentar', () => {
-  it('a inscrição não tem pressuposto, e o fato já coletado pelo formulário não é oferecido', () => {
+  it('a inscrição não tem pressuposto, e o dado já coletado pelo formulário não é oferecido', () => {
     const atual = conteudo({ paginas: [secao('S1', 0)], itens: [item('A', 0, 'S1')] });
-    const catalogo = [fato('A'), fato('B')];
+    const catalogo = [dado('A'), dado('B')];
 
     expect(pressupostosParaAcrescentar(atual, catalogo, 'INSCRICAO')).toEqual([]);
     expect(

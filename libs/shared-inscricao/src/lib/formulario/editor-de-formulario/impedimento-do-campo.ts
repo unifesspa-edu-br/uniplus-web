@@ -19,7 +19,7 @@ import {
   condicaoNova,
   type CondicaoEmClausula,
 } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { alternativaSemOProprioCampo, comImpedimento } from './modelo/impedimento';
 import { type ItemDoFormulario, type PredicadoNoWire } from './modelo/tipos';
 import { focarDepois } from './foco';
@@ -40,7 +40,7 @@ const CAMPOS_DO_IMPEDIMENTO: CamposEditadosDoFormulario = [
 /**
  * O impedimento da inscrição por um campo: quando a resposta dele — sozinha ou junto de respostas
  * anteriores — impede o candidato de se inscrever, e a mensagem que explica o porquê. Toda
- * alternativa cita a resposta do próprio campo, que vem primeiro entre os fatos oferecidos.
+ * alternativa cita a resposta do próprio campo, que vem primeiro entre os dados oferecidos.
  */
 @Component({
   selector: 'insc-impedimento-do-campo',
@@ -82,7 +82,7 @@ const CAMPOS_DO_IMPEDIMENTO: CamposEditadosDoFormulario = [
           <insc-editor-de-condicoes
             legenda="Impede a inscrição quando"
             [condicoes]="condicoes()"
-            [fatos]="fatos()"
+            [dados]="dados()"
             [idBase]="idBase() + '-impedimento'"
             [disabled]="disabled()"
             [erros]="problemas()"
@@ -131,8 +131,8 @@ export class ImpedimentoDoCampoComponent {
   private readonly injector = inject(Injector);
 
   readonly item = input.required<ItemDoFormulario>();
-  /** Os fatos que a condição pode citar, o próprio campo primeiro: a alternativa nova nasce com ele. */
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  /** Os dados que a condição pode citar, o próprio campo primeiro: a alternativa nova nasce com ele. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   /** Se o impedimento cabe no campo; o que veio gravado sem caber aparece para ser desligado. */
   readonly permitido = input<boolean>(true);
   readonly idBase = input.required<string>();
@@ -151,7 +151,7 @@ export class ImpedimentoDoCampoComponent {
       this.ligado() &&
       alternativaSemOProprioCampo(
         this.item().regras.impedimento?.quando ?? null,
-        this.item().fatoCodigo,
+        this.item().dadoCodigo,
       ),
   );
 
@@ -168,7 +168,7 @@ export class ImpedimentoDoCampoComponent {
   });
 
   protected readonly problemas = computed(() =>
-    problemasDasCondicoes(this.condicoes(), this.fatos()),
+    problemasDasCondicoes(this.condicoes(), this.dados()),
   );
 
   /** Ligar põe a condição sobre o próprio campo e torna o campo obrigatório; desligar tira o impedimento inteiro. */
@@ -178,7 +178,7 @@ export class ImpedimentoDoCampoComponent {
       this.publicar({ ...this.item(), regras }, [['regras', 'impedimento']]);
       return;
     }
-    const proprio = this.fatos().find((fato) => fato.codigo === this.item().fatoCodigo);
+    const proprio = this.dados().find((dado) => dado.codigo === this.item().dadoCodigo);
     if (proprio === undefined) return;
     const condicoes = [condicaoNova(proprio, 1)];
     this.condicoes.set(condicoes);

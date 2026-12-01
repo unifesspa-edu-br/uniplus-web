@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import {
-  DefinirReferenciaTemporalFatosRequest,
+  DefinirReferenciaTemporalDadosRequest,
   FormulariosDoProcessoApi,
 } from '@uniplus/shared-data/selecao';
 import type {
@@ -21,11 +21,11 @@ export class CadastroDeFormularios {
   private readonly formulariosApi = inject(FormulariosDoProcessoApi);
 
   /** Instante contra o qual a idade do candidato é apurada. */
-  definirReferenciaTemporalFatos(
+  definirReferenciaTemporalDados(
     processoSeletivoId: string,
-    request: DefinirReferenciaTemporalFatosRequest,
+    request: DefinirReferenciaTemporalDadosRequest,
   ): Promise<ResultadoGravacao> {
-    const enviar = this.formulariosApi.definirReferenciaTemporalFatos.bind(
+    const enviar = this.formulariosApi.definirReferenciaTemporalDados.bind(
       this.formulariosApi,
       processoSeletivoId,
     );

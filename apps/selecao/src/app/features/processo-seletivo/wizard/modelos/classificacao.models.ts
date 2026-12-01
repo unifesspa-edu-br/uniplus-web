@@ -20,7 +20,7 @@ export interface RegraEliminacaoConfigurada {
 /**
  * Um critério de desempate no rascunho, no shape de `ArgsCriterioDesempate` por código:
  * `DESEMPATE_MAIOR_NOTA_ETAPA` usa `etapaRef`; `DESEMPATE_IDOSO`, `idadeMinima`;
- * `DESEMPATE_CONDICAO_SOBRE_DADO`, `fato` + `operador` + `valor`; `DESEMPATE_MAIOR_NOTA_AREA_ENEM`,
+ * `DESEMPATE_CONDICAO_SOBRE_DADO`, `dado` + `operador` + `valor`; `DESEMPATE_MAIOR_NOTA_AREA_ENEM`,
  * `areas` (códigos na ordem em que desempatam); `DESEMPATE_MAIOR_IDADE` não usa nenhum. A ordem é
  * a posição do item na lista do rascunho.
  */
@@ -29,7 +29,7 @@ export interface CriterioDesempateConfigurado {
   readonly regraVersao: string;
   readonly etapaRef: string;
   readonly idadeMinima: string;
-  readonly fato: string;
+  readonly dado: string;
   readonly operador: string;
   readonly valor: string;
   readonly areas: readonly string[];

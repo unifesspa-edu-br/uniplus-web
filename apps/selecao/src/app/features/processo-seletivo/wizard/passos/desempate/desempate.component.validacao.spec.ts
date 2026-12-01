@@ -71,13 +71,13 @@ describe('DesempatePassoComponent — validação e gravação', () => {
     });
   });
 
-  describe('DESEMPATE_CONDICAO_SOBRE_DADO — exige fato, operador e valor', () => {
+  describe('DESEMPATE_CONDICAO_SOBRE_DADO — exige dado, operador e valor', () => {
     it('recusa incompleto', () => {
       store.patchSection('desempate', [
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'RENDA',
+          dado: 'RENDA',
         }),
       ]);
 
@@ -89,7 +89,7 @@ describe('DesempatePassoComponent — validação e gravação', () => {
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'RENDA_PER_CAPITA',
+          dado: 'RENDA_PER_CAPITA',
           operador: 'MENOR_IGUAL',
           valor: '1',
         }),
@@ -108,7 +108,7 @@ describe('DesempatePassoComponent — validação e gravação', () => {
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'RENDA_PER_CAPITA',
+          dado: 'RENDA_PER_CAPITA',
           operador: 'lte',
           valor: '1',
         }),
@@ -120,12 +120,12 @@ describe('DesempatePassoComponent — validação e gravação', () => {
     });
 
     /** Valor fora do domínio declarado também é acusado antes da gravação. */
-    it('recusa o valor que não pertence ao domínio do fato', () => {
+    it('recusa o valor que não pertence ao domínio do dado', () => {
       store.patchSection('desempate', [
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'COR_RACA',
+          dado: 'COR_RACA',
           operador: 'IGUAL',
           valor: '"AZUL"',
         }),
@@ -137,32 +137,32 @@ describe('DesempatePassoComponent — validação e gravação', () => {
     });
 
     /**
-     * Voltar o seletor para "escolha o fato" tem de limpar o critério. Enquanto a escolha em
-     * branco era ignorada, a tela mostrava o campo vazio e o rascunho continuava com o fato
+     * Voltar o seletor para "escolha o dado" tem de limpar o critério. Enquanto a escolha em
+     * branco era ignorada, a tela mostrava o campo vazio e o rascunho continuava com o dado
      * anterior — gravava-se um desempate por cor/raça que o operador acreditava ter apagado.
      */
-    it('voltar o seletor ao branco limpa o fato no rascunho, não só na tela', () => {
+    it('voltar o seletor ao branco limpa o dado no rascunho, não só na tela', () => {
       store.patchSection('desempate', [
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'COR_RACA',
+          dado: 'COR_RACA',
           operador: 'IGUAL',
           valor: '"PRETA"',
         }),
       ]);
 
       fixture.detectChanges();
-      const fato = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
-        '#desemp-0-fato',
+      const dado = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+        '#desemp-0-dado',
       );
-      if (fato === null) throw new Error('seletor do fato ausente');
-      fato.value = '';
-      fato.dispatchEvent(new Event('change'));
+      if (dado === null) throw new Error('seletor do dado ausente');
+      dado.value = '';
+      dado.dispatchEvent(new Event('change'));
       fixture.detectChanges();
 
       const criterioAtual = store.draft().desempate[0];
-      expect(criterioAtual.fato).toBe('');
+      expect(criterioAtual.dado).toBe('');
       expect(criterioAtual.operador).toBe('');
       expect(criterioAtual.valor).toBe('');
       expect(componente.validar().valid).toBe(false);
@@ -178,7 +178,7 @@ describe('DesempatePassoComponent — validação e gravação', () => {
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'COR_RACA',
+          dado: 'COR_RACA',
           operador: 'IGUAL',
           valor: '"PRETA"',
         }),
@@ -192,13 +192,13 @@ describe('DesempatePassoComponent — validação e gravação', () => {
       expect(componente.validar().valid).toBe(true);
     });
 
-    /** Fato que não está no catálogo é acusado pelo código, não silenciosamente aceito. */
-    it('recusa o fato que não está no catálogo', () => {
+    /** Dado que não está no catálogo é acusado pelo código, não silenciosamente aceito. */
+    it('recusa o dado que não está no catálogo', () => {
       store.patchSection('desempate', [
         criterio({
           regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
           regraVersao: '1.0',
-          fato: 'RELIGIAO',
+          dado: 'RELIGIAO',
           operador: 'IGUAL',
           valor: '"X"',
         }),
@@ -251,7 +251,7 @@ describe('DesempatePassoComponent — validação e gravação', () => {
           parametros: {
             etapaRef: 'etapa-1',
             idadeMinima: null,
-            fato: null,
+            dado: null,
             operador: null,
             valor: null,
             areas: null,
@@ -263,7 +263,7 @@ describe('DesempatePassoComponent — validação e gravação', () => {
           parametros: {
             etapaRef: null,
             idadeMinima: 60,
-            fato: null,
+            dado: null,
             operador: null,
             valor: null,
             areas: null,

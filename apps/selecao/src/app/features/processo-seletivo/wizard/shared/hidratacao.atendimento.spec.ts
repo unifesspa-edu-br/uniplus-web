@@ -139,7 +139,7 @@ describe('hidratarDraft — formulário de inscrição', () => {
     expect(inscricao.faseCodigo).toBe('INSCRICAO');
     expect(inscricao.conteudo.titulo).toBe('Inscrição 2027');
     expect(
-      inscricao.conteudo.itens?.map((item) => [item.fatoCodigo, item.regras?.obrigatoriedade.tipo]),
+      inscricao.conteudo.itens?.map((item) => [item.dadoCodigo, item.regras?.obrigatoriedade.tipo]),
     ).toEqual([
       ['NOME', 'SEMPRE'],
       ['SEXO', 'SEMPRE'],
@@ -166,8 +166,8 @@ describe('hidratarDraft — formulário de inscrição', () => {
 
     const [inscricao, isencao] = draft.formulario.formularios;
     expect([isencao.codigo, isencao.obrigatorio]).toEqual(['ISENCAO_TAXA', false]);
-    expect(isencao.conteudo.itens?.map((item) => item.fatoCodigo)).toEqual(['RENDA']);
-    expect(inscricao.conteudo.itens?.map((item) => item.fatoCodigo)).not.toContain('RENDA');
+    expect(isencao.conteudo.itens?.map((item) => item.dadoCodigo)).toEqual(['RENDA']);
+    expect(inscricao.conteudo.itens?.map((item) => item.dadoCodigo)).not.toContain('RENDA');
   });
 
   it('guarda de que modelo cada formulário partiu', () => {
@@ -198,7 +198,7 @@ describe('hidratarDraft — formulário de inscrição', () => {
     const draft = hidratarDraft(
       DRAFT,
       dtoComFormulario({
-        referenciaTemporalFatos: {
+        referenciaTemporalDados: {
           tipo: {
             codigo: TipoDaReferenciaTemporal.INICIO_FASE,
             rotulo: TipoDaReferenciaTemporal.INICIO_FASE,
@@ -220,7 +220,7 @@ describe('hidratarDraft — formulário de inscrição', () => {
     const draft = hidratarDraft(
       DRAFT,
       dtoComFormulario({
-        referenciaTemporalFatos: {
+        referenciaTemporalDados: {
           tipo: {
             codigo: TipoDaReferenciaTemporal.DATA_ESPECIFICA,
             rotulo: TipoDaReferenciaTemporal.DATA_ESPECIFICA,
@@ -239,7 +239,7 @@ describe('hidratarDraft — formulário de inscrição', () => {
   });
 
   it('ausência de política é estado legítimo, não erro', () => {
-    const draft = hidratarDraft(DRAFT, dtoComFormulario({ referenciaTemporalFatos: null }));
+    const draft = hidratarDraft(DRAFT, dtoComFormulario({ referenciaTemporalDados: null }));
     expect(draft.formulario.referenciaTemporal.tipo).toBe('');
   });
 
@@ -247,10 +247,10 @@ describe('hidratarDraft — formulário de inscrição', () => {
     const regras = [{ ordem: 0, contribui: 'LB_PPI', quando: null }];
     const draft = hidratarDraft(
       DRAFT,
-      dtoComFormulario({ regrasDerivacao: [{ codigoFato: 'MODALIDADE', regras }] }),
+      dtoComFormulario({ regrasDerivacao: [{ codigoDado: 'MODALIDADE', regras }] }),
     );
 
-    expect(draft.formulario.derivacao).toEqual([{ codigoFato: 'MODALIDADE', regras }]);
+    expect(draft.formulario.derivacao).toEqual([{ codigoDado: 'MODALIDADE', regras }]);
   });
 
   it('processo sem formulário declarado hidrata vazio, sem quebrar', () => {

@@ -7,6 +7,8 @@ const VARIANTES: Record<SituacaoDoArquivoDoCandidatoCodigo, UiTagVariant> = {
   [SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO]: 'success',
   [SituacaoDoArquivoDoCandidatoCodigo.RECUSADO]: 'danger',
   [SituacaoDoArquivoDoCandidatoCodigo.REENVIO_NECESSARIO]: 'warning',
+  [SituacaoDoArquivoDoCandidatoCodigo.SUBSTITUIDO]: 'neutral',
+  [SituacaoDoArquivoDoCandidatoCodigo.RETIRADO]: 'neutral',
 };
 
 export function varianteDaSituacaoDoArquivo(

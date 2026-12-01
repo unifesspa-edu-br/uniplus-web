@@ -5,14 +5,14 @@ import { ProcessosSeletivosApi, type ProcessoSeletivoDto } from '@uniplus/shared
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CatalogoDeFatos } from '../passos/cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../passos/cronograma/catalogos/catalogo-de-dados.service';
 import { CATALOGO, formularioCom } from '../passos/formulario/formulario-de-inscricao.testing';
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import { ProcessoSeletivoStore } from '../processo-seletivo.store';
 import { rascunhoInicial } from '../rascunho-inicial';
 import { CadastroInicial } from './cadastro-inicial.service';
 import {
-  fatosCitadosPelasModalidadesOfertadas,
+  dadosCitadosPelasModalidadesOfertadas,
   GravacaoDosCamposPressupostos,
   mensagemDosDesconhecidos,
 } from './campos-pressupostos.service';
@@ -21,7 +21,7 @@ import {
   REFERENCIA_DA_RECUSA_DE_TESTE,
 } from './gravacao/recusa-do-servidor.testing';
 
-const condicao = (fato: string) => ({ fato, operador: 'IGUAL', valor: true });
+const condicao = (dado: string) => ({ dado, operador: 'IGUAL', valor: true });
 
 function processoCom(
   modalidades: readonly { codigo: string; regraDeAplicabilidade: unknown }[],
@@ -33,8 +33,8 @@ function processoCom(
   } as unknown as ProcessoSeletivoDto;
 }
 
-describe('os fatos que as regras das modalidades ofertadas citam', () => {
-  it('junta os fatos de todas as cláusulas, e o que cita a derivação que o processo configura para um deles', () => {
+describe('os dados que as regras das modalidades ofertadas citam', () => {
+  it('junta os dados de todas as cláusulas, e o que cita a derivação que o processo configura para um deles', () => {
     const processo = processoCom(
       [
         { codigo: 'AC', regraDeAplicabilidade: [] },
@@ -45,13 +45,13 @@ describe('os fatos que as regras das modalidades ofertadas citam', () => {
       ],
       [
         {
-          codigoFato: 'QUILOMBOLA_DECLARADO',
+          codigoDado: 'QUILOMBOLA_DECLARADO',
           regras: [{ ordem: 0, contribui: null, quando: [[condicao('QUILOMBOLA')]] }],
         },
       ],
     );
 
-    expect([...fatosCitadosPelasModalidadesOfertadas(processo)].sort()).toEqual([
+    expect([...dadosCitadosPelasModalidadesOfertadas(processo)].sort()).toEqual([
       'CONCORRER_Q',
       'QUILOMBOLA',
       'QUILOMBOLA_DECLARADO',
@@ -66,7 +66,9 @@ describe('a recusa por dado do candidato que falta no catálogo', () => {
     expect(mensagem).toContain(
       'Informe ao suporte: passo 12 — Formulários, códigos DADO_A, DADO_B.',
     );
-    expect(mensagem).not.toContain('fatos');
+    expect(mensagem).toBe(
+      'O catálogo de dados do candidato não tem dados de que o processo depende, e não há como perguntar isso no formulário de inscrição. Informe ao suporte: passo 12 — Formulários, códigos DADO_A, DADO_B.',
+    );
   });
 });
 
@@ -76,7 +78,7 @@ describe('a gravação dos campos que o processo pressupõe', () => {
     formularios: [],
     regrasDerivacao: [],
   } as unknown as ProcessoSeletivoDto;
-  const citados = (...fatos: string[]): ReadonlySet<string> => new Set(fatos);
+  const citados = (...dados: string[]): ReadonlySet<string> => new Set(dados);
 
   function montarServico(catalogo: typeof CATALOGO, gravarFormulario = vi.fn(), obter = vi.fn()) {
     const draft = { ...rascunhoInicial(), formulario: formularioCom(conteudoInicial()) };
@@ -96,9 +98,9 @@ describe('a gravação dos campos que o processo pressupõe', () => {
         { provide: ProcessosSeletivosApi, useValue: { obter } },
         { provide: ProblemI18nService, useValue: { resolve: () => ({ title: 'Recusa' }) } },
         {
-          provide: CatalogoDeFatos,
+          provide: CatalogoDeDados,
           useValue: {
-            fatos: () => catalogo,
+            dados: () => catalogo,
             carregando: () => false,
             erro: () => null,
             valoresDoDocumento: () => null,

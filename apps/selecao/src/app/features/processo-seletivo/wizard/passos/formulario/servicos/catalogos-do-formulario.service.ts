@@ -2,17 +2,17 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isApiOk, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 import {
-  fatoComOperadores,
-  type FatoCandidatoComOperadores,
-  type FatoDoCatalogoDto,
-  FatosCandidatoApi,
+  dadoComOperadores,
+  type DadoCandidatoComOperadores,
+  type DadoDoCatalogoDto,
+  DadosCandidatoApi,
   VocabulariosDeConfiguracaoApi,
   criarVocabulario,
   TermosConsentimentoApi,
   type TermoConsentimentoDto,
 } from '@uniplus/shared-data/configuracao';
 import {
-  FATO_DOCUMENTO_IDENTIFICACAO,
+  DADO_DOCUMENTO_IDENTIFICACAO,
   termoDisponivelDe,
   type TermoDisponivel,
 } from '@uniplus/shared-inscricao/formulario';
@@ -28,20 +28,20 @@ const CONSEQUENCIA_DO_CATALOGO =
   'Sem esses dados não é possível acrescentar campos nem declarar condições.';
 const CONSEQUENCIA_DOS_TERMOS = 'Sem eles não é possível exigir um termo novo nem trocar a versão.';
 
-/** O vocabulário de fatos do candidato, os tipos de campo e os termos de consentimento que o formulário pode exigir. */
+/** O vocabulário de dados do candidato, os tipos de campo e os termos de consentimento que o formulário pode exigir. */
 @Injectable()
 export class CatalogosDoFormulario {
-  private readonly fatosApi = inject(FatosCandidatoApi);
+  private readonly dadosApi = inject(DadosCandidatoApi);
   private readonly termosApi = inject(TermosConsentimentoApi);
   private readonly vocabulariosApi = inject(VocabulariosDeConfiguracaoApi);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly catalogo = signal<readonly FatoCandidatoComOperadores[]>([]);
+  readonly catalogo = signal<readonly DadoCandidatoComOperadores[]>([]);
   valoresDoDocumento(): readonly string[] | null {
     if (this.catalogoCarregando() || this.catalogoErro() !== null) return null;
     return (
-      this.catalogo().find((fato) => fato.codigo === FATO_DOCUMENTO_IDENTIFICACAO)
+      this.catalogo().find((dado) => dado.codigo === DADO_DOCUMENTO_IDENTIFICACAO)
         ?.valoresDominio ?? null
     );
   }
@@ -75,19 +75,19 @@ export class CatalogosDoFormulario {
   });
 
   /**
-   * Busca o vocabulário de fatos. A tela oferece nova tentativa: sem ela, uma falha passageira
+   * Busca o vocabulário de dados. A tela oferece nova tentativa: sem ela, uma falha passageira
    * deixava o catálogo vazio pelo resto da sessão, e não havia como acrescentar campo.
    */
   carregarCatalogo(): void {
     this.catalogoCarregando.set(true);
     this.catalogoErro.set(null);
-    this.fatosApi
+    this.dadosApi
       .listar()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => this.receberCatalogo(resultado));
   }
 
-  private receberCatalogo(resultado: ApiResult<readonly FatoDoCatalogoDto[]>): void {
+  private receberCatalogo(resultado: ApiResult<readonly DadoDoCatalogoDto[]>): void {
     this.catalogoCarregando.set(false);
     if (!isApiOk(resultado)) {
       this.catalogoErro.set(
@@ -95,7 +95,7 @@ export class CatalogosDoFormulario {
       );
       return;
     }
-    this.catalogo.set(resultado.data.map(fatoComOperadores));
+    this.catalogo.set(resultado.data.map(dadoComOperadores));
   }
 
   /** Os termos de consentimento com as versões promovidas. */

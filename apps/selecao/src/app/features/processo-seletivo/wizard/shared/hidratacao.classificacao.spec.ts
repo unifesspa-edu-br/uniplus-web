@@ -42,7 +42,7 @@ const FADA = {
   regra: { codigo: 'BONUS-MULTIPLICATIVO', versao: '1.0' },
   fator: 1.2,
   teto: null,
-  fatoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
+  dadoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
   baseLegal: {
     id: BASE_LEGAL_ID_SNAPSHOT,
     tipoInstrumento: 'PORTARIA',
@@ -60,7 +60,7 @@ const CRITERIOS_DESEMPATE = [
     parametros: {
       etapaRef: null,
       idadeMinima: 60,
-      fato: null,
+      dado: null,
       operador: null,
       valor: null,
       areas: null,
@@ -73,7 +73,7 @@ const CRITERIOS_DESEMPATE = [
     parametros: {
       etapaRef: 'etapa-persistida-1',
       idadeMinima: null,
-      fato: null,
+      dado: null,
       operador: null,
       valor: null,
       areas: null,
@@ -86,7 +86,7 @@ const CRITERIOS_DESEMPATE = [
     parametros: {
       etapaRef: null,
       idadeMinima: null,
-      fato: null,
+      dado: null,
       operador: null,
       valor: null,
       areas: ['MATEMATICA', 'REDACAO'],
@@ -216,7 +216,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
       fator: '1.2',
       teto: '',
       baseLegalDoFadaId: BASE_LEGAL_ID_SNAPSHOT,
-      fatoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
+      dadoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
     });
   });
 
@@ -231,7 +231,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
       fator: '',
       teto: '',
       baseLegalDoFadaId: '',
-      fatoElegibilidadeCodigo: '',
+      dadoElegibilidadeCodigo: '',
     });
   });
 
@@ -258,7 +258,7 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
       regraVersao: '1.0',
       etapaRef: '',
       idadeMinima: '60',
-      fato: '',
+      dado: '',
       operador: '',
       valor: '',
       areas: [],

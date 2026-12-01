@@ -1,7 +1,7 @@
 import { comparaComLista, ehNegacao } from '../../formulario-do-candidato/interpretador/predicado';
-import { FatoEscolhivel, rotuloDoValor } from './fatos-escolhiveis';
+import { DadoEscolhivel, rotuloDoValor } from './dados-escolhiveis';
 import {
-  CondicaoDeFato,
+  CondicaoDeDado,
   VALOR_FALSO,
   VALOR_VERDADEIRO,
   valorEscalarDe,
@@ -15,33 +15,33 @@ import {
  * também alcança quem declarou qualquer outro valor do domínio, e quem escreve a regra
  * precisa ver isso na tela, não descobrir depois pela reclamação de um candidato.
  */
-export function alcanceDaCondicao(condicao: CondicaoDeFato, fato: FatoEscolhivel): string {
-  if (fato.tipoDominio === 'BOOLEANO') return alcanceBooleano(condicao);
-  if (fato.valores.length === 0) return '';
+export function alcanceDaCondicao(condicao: CondicaoDeDado, dado: DadoEscolhivel): string {
+  if (dado.tipoDominio === 'BOOLEANO') return alcanceBooleano(condicao);
+  if (dado.valores.length === 0) return '';
 
   const escolhidos = valoresEscolhidos(condicao);
   if (escolhidos.length === 0) return '';
 
   const nega = ehNegacao(condicao.operador);
-  const alcancados = fato.valores.filter((valor) => escolhidos.includes(valor) !== nega);
+  const alcancados = dado.valores.filter((valor) => escolhidos.includes(valor) !== nega);
 
   if (alcancados.length === 0) return 'Não alcança valor nenhum do domínio declarado.';
-  return `Alcança ${alcancados.map((valor) => rotuloDoValor(fato, valor)).join(', ')}.`;
+  return `Alcança ${alcancados.map((valor) => rotuloDoValor(dado, valor)).join(', ')}.`;
 }
 
-function valoresEscolhidos(condicao: CondicaoDeFato): readonly string[] {
+function valoresEscolhidos(condicao: CondicaoDeDado): readonly string[] {
   return comparaComLista(condicao.operador)
     ? valoresDeListaDe(condicao)
     : [valorEscalarDe(condicao)].filter((valor) => valor !== '');
 }
 
 /**
- * O que a condição sobre um fato de sim-ou-não alcança, dito por extenso.
+ * O que a condição sobre um dado de sim-ou-não alcança, dito por extenso.
  *
  * "não é não" é o que o operador acaba de declarar quando escolhe "não" com a comparação
  * negada, e ler isso de volta em prosa é o que evita a dupla negação passar despercebida.
  */
-function alcanceBooleano(condicao: CondicaoDeFato): string {
+function alcanceBooleano(condicao: CondicaoDeDado): string {
   const escolhido = valorEscalarDe(condicao);
   if (escolhido !== VALOR_VERDADEIRO && escolhido !== VALOR_FALSO) return '';
 
@@ -52,29 +52,29 @@ function alcanceBooleano(condicao: CondicaoDeFato): string {
 
 /**
  * O que impede UMA condição de ser gravada, ou `null` quando ela está íntegra. Espelha o
- * validador do domínio: fato fora do vocabulário, operador que o domínio não admite, valor
+ * validador do domínio: dado fora do vocabulário, operador que o domínio não admite, valor
  * ausente e valor fora do domínio declarado.
  */
 export function problemaDaCondicao(
-  condicao: CondicaoDeFato,
-  fatosPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  condicao: CondicaoDeDado,
+  dadosPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   nomeNoCatalogo: ReadonlyMap<string, string> = new Map(),
 ): string | null {
-  // Fato ainda não escolhido não é fato desconhecido: dizer que o fato "" não está no
+  // Dado ainda não escolhido não é dado desconhecido: dizer que o dado "" não está no
   // catálogo manda procurar no cadastro o que só falta selecionar na tela.
-  if (condicao.fato.trim() === '') return 'escolha o fato do candidato';
-  const fato = fatosPorCodigo.get(condicao.fato);
-  if (fato === undefined) return problemaDoFatoAusente(condicao.fato, nomeNoCatalogo);
-  if (!fato.operadoresAdmitidos.some((opcao) => opcao.codigo === condicao.operador)) {
-    return `"${fato.nome}" não admite a comparação escolhida`;
+  if (condicao.dado.trim() === '') return 'escolha o dado do candidato';
+  const dado = dadosPorCodigo.get(condicao.dado);
+  if (dado === undefined) return problemaDoDadoAusente(condicao.dado, nomeNoCatalogo);
+  if (!dado.operadoresAdmitidos.some((opcao) => opcao.codigo === condicao.operador)) {
+    return `"${dado.nome}" não admite a comparação escolhida`;
   }
-  return problemaDoValor(condicao, fato);
+  return problemaDoValor(condicao, dado);
 }
 
-function problemaDoFatoAusente(codigo: string, nomeNoCatalogo: ReadonlyMap<string, string>) {
+function problemaDoDadoAusente(codigo: string, nomeNoCatalogo: ReadonlyMap<string, string>) {
   const nome = nomeNoCatalogo.get(codigo);
   return nome === undefined
-    ? `o fato "${codigo}" não está no catálogo`
+    ? `o dado "${codigo}" não está no catálogo`
     : `"${nome}" não tem valor nenhum ofertado por este processo`;
 }
 
@@ -86,35 +86,35 @@ function problemaDoFatoAusente(codigo: string, nomeNoCatalogo: ReadonlyMap<strin
  */
 const INTEIRO_DO_JSON = /^-?(0|[1-9]\d*)$/;
 
-function problemaDoValor(condicao: CondicaoDeFato, fato: FatoEscolhivel): string | null {
+function problemaDoValor(condicao: CondicaoDeDado, dado: DadoEscolhivel): string | null {
   const escolhidos = valoresEscolhidos(condicao);
-  if (escolhidos.length === 0) return `"${fato.nome}" está sem valor`;
-  if (fato.tipoDominio === 'NUMERICO' && !INTEIRO_DO_JSON.test(escolhidos[0])) {
-    return `"${fato.nome}" aceita número inteiro`;
+  if (escolhidos.length === 0) return `"${dado.nome}" está sem valor`;
+  if (dado.tipoDominio === 'NUMERICO' && !INTEIRO_DO_JSON.test(escolhidos[0])) {
+    return `"${dado.nome}" aceita número inteiro`;
   }
-  return problemaDoDominio(fato, escolhidos);
+  return problemaDoDominio(dado, escolhidos);
 }
 
-function problemaDoDominio(fato: FatoEscolhivel, escolhidos: readonly string[]): string | null {
+function problemaDoDominio(dado: DadoEscolhivel, escolhidos: readonly string[]): string | null {
   const foraDoDominio =
-    fato.valores.length === 0 ? [] : escolhidos.filter((valor) => !fato.valores.includes(valor));
+    dado.valores.length === 0 ? [] : escolhidos.filter((valor) => !dado.valores.includes(valor));
   return foraDoDominio.length > 0
-    ? `"${fato.nome}" cita ${foraDoDominio.join(', ')}, fora do domínio declarado`
+    ? `"${dado.nome}" cita ${foraDoDominio.join(', ')}, fora do domínio declarado`
     : null;
 }
 
 /**
- * Os problemas de uma lista de condições, na ordem. `ignorados` são os fatos que outro
+ * Os problemas de uma lista de condições, na ordem. `ignorados` são os dados que outro
  * controle da tela confere por conta própria.
  */
 export function problemasDeCondicoes(
-  condicoes: readonly CondicaoDeFato[],
-  fatosPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  condicoes: readonly CondicaoDeDado[],
+  dadosPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   nomeNoCatalogo: ReadonlyMap<string, string> = new Map(),
   ignorados: readonly string[] = [],
 ): readonly string[] {
   return condicoes
-    .filter((condicao) => !ignorados.includes(condicao.fato))
-    .map((condicao) => problemaDaCondicao(condicao, fatosPorCodigo, nomeNoCatalogo))
+    .filter((condicao) => !ignorados.includes(condicao.dado))
+    .map((condicao) => problemaDaCondicao(condicao, dadosPorCodigo, nomeNoCatalogo))
     .filter((problema): problema is string => problema !== null);
 }

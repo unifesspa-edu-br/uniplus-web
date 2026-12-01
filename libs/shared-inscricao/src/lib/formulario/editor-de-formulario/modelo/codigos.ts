@@ -1,3 +1,3 @@
-export function nomeDoFato(nomes: ReadonlyMap<string, string>, fato: string): string {
-  return nomes.get(fato) ?? fato;
+export function nomeDoDado(nomes: ReadonlyMap<string, string>, dado: string): string {
+  return nomes.get(dado) ?? dado;
 }

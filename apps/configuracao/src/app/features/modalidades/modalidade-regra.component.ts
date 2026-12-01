@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import {
   type CondicaoEmClausula,
   EditorDeCondicoesComponent,
-  type FatoEscolhivel,
+  type DadoEscolhivel,
   TODOS_OS_CANDIDATOS,
 } from '@uniplus/shared-inscricao/formulario';
 import {
@@ -26,7 +26,7 @@ export class ModalidadeRegraComponent {
   readonly leitura = input.required<readonly string[]>();
   readonly fixadaEmLei = input.required<boolean>();
   readonly condicoes = input.required<readonly CondicaoEmClausula[]>();
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   readonly errosDasCondicoes = input.required<Readonly<Record<number, string>>>();
   readonly recusas = input.required<readonly string[]>();
   readonly salvando = input.required<boolean>();

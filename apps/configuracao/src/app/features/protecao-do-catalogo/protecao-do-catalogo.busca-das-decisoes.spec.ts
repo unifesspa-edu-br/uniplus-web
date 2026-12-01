@@ -8,7 +8,7 @@ import {
   URL_DAS_DECISOES as DECISOES,
   abrirAbaDeDecisoes,
   compilarPaginaUmaVez,
-  decisaoDoFato,
+  decisaoDoDado,
   decisaoDoTipo,
   montarPagina,
   type PaginaMontada,
@@ -32,7 +32,7 @@ describe('ProtecaoDoCatalogoPage — busca das decisões', () => {
     const tela = await abrirAbaDeDecisoes(
       pagina,
       '?aba=decisoes',
-      [decisaoDoFato, decisaoDoTipo],
+      [decisaoDoDado, decisaoDoTipo],
       {},
     );
     const campo = tela.querySelector<HTMLInputElement>('input[type="search"]') as HTMLInputElement;
@@ -48,7 +48,7 @@ describe('ProtecaoDoCatalogoPage — busca das decisões', () => {
     await pagina.assentar();
     pagina.controller
       .expectOne((r) => r.url === DECISOES && r.params.get('busca') === 'renda')
-      .flush([decisaoDoFato]);
+      .flush([decisaoDoDado]);
     await pagina.assentar();
     expect(TestBed.inject(Router).url).toBe('/?aba=decisoes&busca=renda');
   });

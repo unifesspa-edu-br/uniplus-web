@@ -52,9 +52,9 @@ export type RevelacaoDoCampo =
   | { readonly estado: 'indisponivel' }
   | { readonly estado: 'falha'; readonly mensagem: string };
 
-/** Identifica um campo na inscrição: o fato e, quando está em grupo, a ocorrência. */
-export function chaveDoCampo(fatoCodigo: string, ocorrenciaId: string | null): string {
-  return JSON.stringify([fatoCodigo, ocorrenciaId]);
+/** Identifica um campo na inscrição: o dado e, quando está em grupo, a ocorrência. */
+export function chaveDoCampo(dadoCodigo: string, ocorrenciaId: string | null): string {
+  return JSON.stringify([dadoCodigo, ocorrenciaId]);
 }
 
 interface IdentificadoresDaInscricao {
@@ -137,8 +137,8 @@ export class DetalheDaInscricao {
   }
 
   /** Descarta o valor revelado do campo; revelar de novo faz novo pedido. */
-  ocultar(fatoCodigo: string, ocorrenciaId: string | null): void {
-    const chave = chaveDoCampo(fatoCodigo, ocorrenciaId);
+  ocultar(dadoCodigo: string, ocorrenciaId: string | null): void {
+    const chave = chaveDoCampo(dadoCodigo, ocorrenciaId);
     this.revelacoes.update((atuais) => {
       const proximas = new Map(atuais);
       proximas.delete(chave);
@@ -160,24 +160,24 @@ export class DetalheDaInscricao {
    * pedido em curso do mesmo campo não se repete, e o que chega depois de a inscrição mudar ou a
    * tela sair é descartado. O 404 mantém o valor mascarado e diz que o dado não está disponível.
    */
-  async revelar(fatoCodigo: string, ocorrenciaId: string | null): Promise<void> {
+  async revelar(dadoCodigo: string, ocorrenciaId: string | null): Promise<void> {
     const identificadores = this.identificadoresDaInscricaoAberta();
-    const chave = chaveDoCampo(fatoCodigo, ocorrenciaId);
+    const chave = chaveDoCampo(dadoCodigo, ocorrenciaId);
     if (identificadores === null || this.revelacoes().get(chave)?.estado === 'pendente') return;
     const geracao = this.geracao;
     this.registrar(chave, { estado: 'pendente' });
-    const revelacao = await this.pedirRevelacao(identificadores, fatoCodigo, ocorrenciaId);
+    const revelacao = await this.pedirRevelacao(identificadores, dadoCodigo, ocorrenciaId);
     if (geracao === this.geracao) this.registrar(chave, revelacao);
   }
 
   private async pedirRevelacao(
     { processo, inscricao }: IdentificadoresDaInscricao,
-    fatoCodigo: string,
+    dadoCodigo: string,
     ocorrenciaId: string | null,
   ): Promise<RevelacaoDoCampo> {
     try {
       const resultado = await firstValueFrom(
-        this.camposApi.revelar(processo, inscricao, fatoCodigo, ocorrenciaId),
+        this.camposApi.revelar(processo, inscricao, dadoCodigo, ocorrenciaId),
       );
       return this.revelacaoDoResultado(resultado);
     } catch (erro: unknown) {

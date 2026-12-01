@@ -1,18 +1,18 @@
 import { formarCodigoUnicoDoNome } from '@uniplus/shared-utils';
 
 import {
-  FATO_PARENTESCO,
+  DADO_PARENTESCO,
   PROPRIO_CANDIDATO,
 } from '../../formulario-do-candidato/interpretador/ocorrencia-do-candidato';
 import { campoNovo } from './catalogo-de-campos';
 import { recusaDaCitacaoPosterior } from './conferencia-de-ordem';
-import { citaveisAntesDe, fatosCitadosPeloCampo, todosOsCampos } from './citacoes';
-import { nomeDoFato } from './codigos';
+import { citaveisAntesDe, dadosCitadosPeloCampo, todosOsCampos } from './citacoes';
+import { nomeDoDado } from './codigos';
 import { LIMITES_DO_FORMULARIO, REGRAS_INICIAIS } from './constantes';
 import { ordemNoFimDaSecao, renumerar } from './ordem-das-entradas';
 import {
   ConteudoDoFormulario,
-  FatoDoFormulario,
+  DadoDoFormulario,
   GrupoDoFormulario,
   ItemDoFormulario,
   OcorrenciasDoGrupo,
@@ -28,7 +28,7 @@ export function quantidadeNoTeto(conteudo: ConteudoDoFormulario): number {
   );
 }
 
-export { FATO_PARENTESCO, PROPRIO_CANDIDATO };
+export { DADO_PARENTESCO, PROPRIO_CANDIDATO };
 
 /** O teto de campos de cada ocorrência de um grupo (`FormaDoGrupo.MaximoDeSubitens`). */
 export const MAXIMO_DE_CAMPOS_DO_GRUPO = 30;
@@ -36,18 +36,18 @@ export const MAXIMO_DE_CAMPOS_DO_GRUPO = 30;
 /**
  * Um grupo repetível novo no fim da seção, já com o primeiro campo — a API recusa grupo sem campo —,
  * obrigatório e sem limite de ocorrências. O código vem do rótulo e não repete nenhum código do
- * catálogo nem do formulário: o grafo recusa grupo com o código de um fato.
+ * catálogo nem do formulário: o grafo recusa grupo com o código de um dado.
  */
 export interface NovoGrupo {
   readonly rotulo: string;
   readonly paginaCodigo: string;
-  readonly primeiroCampo: FatoDoFormulario;
+  readonly primeiroCampo: DadoDoFormulario;
 }
 
 export function acrescentarGrupo(
   conteudo: ConteudoDoFormulario,
   novo: NovoGrupo,
-  catalogo: readonly FatoDoFormulario[],
+  catalogo: readonly DadoDoFormulario[],
 ): ResultadoDaEdicao {
   const recusa = recusaDoNovoGrupo(conteudo, novo.rotulo);
   if (recusa !== null) return { ok: false, recusa };
@@ -75,11 +75,11 @@ function recusaDoNovoGrupo(conteudo: ConteudoDoFormulario, rotulo: string): stri
 
 function codigosEmUso(
   conteudo: ConteudoDoFormulario,
-  catalogo: readonly FatoDoFormulario[],
+  catalogo: readonly DadoDoFormulario[],
 ): ReadonlySet<string> {
   return new Set([
-    ...catalogo.map((fato) => fato.codigo),
-    ...todosOsCampos(conteudo).map((campo) => campo.fatoCodigo),
+    ...catalogo.map((dado) => dado.codigo),
+    ...todosOsCampos(conteudo).map((campo) => campo.dadoCodigo),
     ...(conteudo.grupos ?? []).map((grupo) => grupo.codigo),
     ...(conteudo.pressupostos ?? []),
   ]);
@@ -152,12 +152,12 @@ export function recusaDoTeto(
 export function acrescentarCampoAoGrupo(
   conteudo: ConteudoDoFormulario,
   grupo: GrupoDoFormulario,
-  fato: FatoDoFormulario,
+  dado: DadoDoFormulario,
 ): ResultadoDoGrupo {
   const teto = recusaDoTeto(conteudo, grupo);
   if (teto !== null) return { ok: false, recusa: teto };
   // Renumera o grupo inteiro: a ordem gravada pode começar acima de zero ou ter buraco.
-  const campos = [...camposDoGrupo(grupo), campoNovo(fato, 0, null)];
+  const campos = [...camposDoGrupo(grupo), campoNovo(dado, 0, null)];
   return { ok: true, grupo: comCamposRenumerados(grupo, campos) };
 }
 
@@ -176,7 +176,7 @@ export function comCampoDoGrupo(
   return {
     ...grupo,
     subitens: grupo.subitens.map((campo) =>
-      campo.fatoCodigo === editado.fatoCodigo ? editado : campo,
+      campo.dadoCodigo === editado.dadoCodigo ? editado : campo,
     ),
   };
 }
@@ -187,33 +187,33 @@ export function comCampoDoGrupo(
  */
 export function removerCampoDoGrupo(
   grupo: GrupoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
 ): ResultadoDoGrupo {
-  const recusa = recusaDaRemocaoDoCampo(grupo, fatoCodigo, nomes);
+  const recusa = recusaDaRemocaoDoCampo(grupo, dadoCodigo, nomes);
   if (recusa !== null) return { ok: false, recusa };
-  const restantes = camposDoGrupo(grupo).filter((campo) => campo.fatoCodigo !== fatoCodigo);
+  const restantes = camposDoGrupo(grupo).filter((campo) => campo.dadoCodigo !== dadoCodigo);
   return { ok: true, grupo: comCamposRenumerados(grupo, restantes) };
 }
 
 function recusaDaRemocaoDoCampo(
   grupo: GrupoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
 ): string | null {
   if (grupo.subitens.length <= 1)
     return 'O grupo precisa de ao menos um campo: remova o grupo inteiro se não precisar dele.';
-  if (grupo.ocorrencias.incluiCandidato && fatoCodigo === FATO_PARENTESCO)
+  if (grupo.ocorrencias.incluiCandidato && dadoCodigo === DADO_PARENTESCO)
     return 'O grupo inclui o candidato e precisa do parentesco: é por ele que se reconhece a ocorrência do candidato.';
-  const quem = campoQueCita(grupo, fatoCodigo);
+  const quem = campoQueCita(grupo, dadoCodigo);
   return quem === undefined
     ? null
-    : `Não é possível remover “${nomeDoFato(nomes, fatoCodigo)}”: o campo “${quem.apresentacao.rotulo}” cita esse campo.`;
+    : `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: o campo “${quem.apresentacao.rotulo}” cita esse campo.`;
 }
 
-function campoQueCita(grupo: GrupoDoFormulario, fatoCodigo: string): ItemDoFormulario | undefined {
+function campoQueCita(grupo: GrupoDoFormulario, dadoCodigo: string): ItemDoFormulario | undefined {
   return grupo.subitens.find(
-    (campo) => campo.fatoCodigo !== fatoCodigo && fatosCitadosPeloCampo(campo).includes(fatoCodigo),
+    (campo) => campo.dadoCodigo !== dadoCodigo && dadosCitadosPeloCampo(campo).includes(dadoCodigo),
   );
 }
 
@@ -223,12 +223,12 @@ function campoQueCita(grupo: GrupoDoFormulario, fatoCodigo: string): ItemDoFormu
  */
 export function moverCampoNoGrupo(
   grupo: GrupoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   direcao: -1 | 1,
   nomes: ReadonlyMap<string, string>,
 ): ResultadoDoGrupo {
   const campos = [...camposDoGrupo(grupo)];
-  const indice = campos.findIndex((campo) => campo.fatoCodigo === fatoCodigo);
+  const indice = campos.findIndex((campo) => campo.dadoCodigo === dadoCodigo);
   const alvo = indice + direcao;
   if (indice < 0 || alvo < 0 || alvo >= campos.length)
     return { ok: false, recusa: 'Não é possível mover nessa direção.' };
@@ -238,7 +238,7 @@ export function moverCampoNoGrupo(
 
 /**
  * O grupo com os campos na ordem dada, renumerados — ou a recusa, quando um campo citaria outro do
- * grupo que vem nele ou depois dele: a ocorrência ainda não teria a resposta (`CitaFatoPosterior`).
+ * grupo que vem nele ou depois dele: a ocorrência ainda não teria a resposta (`CitaDadoPosterior`).
  */
 export function comCamposEmOrdem(
   grupo: GrupoDoFormulario,
@@ -254,10 +254,10 @@ export function comCamposEmOrdem(
 function citacaoPosteriorNoGrupo(
   campos: readonly ItemDoFormulario[],
 ): { campo: ItemDoFormulario; citado: string } | null {
-  const posicao = new Map(campos.map((campo, ordem) => [campo.fatoCodigo, ordem]));
+  const posicao = new Map(campos.map((campo, ordem) => [campo.dadoCodigo, ordem]));
   for (const [ordem, campo] of campos.entries()) {
-    const citado = fatosCitadosPeloCampo(campo).find(
-      (fato) => (posicao.get(fato) ?? -Infinity) >= ordem && fato !== campo.fatoCodigo,
+    const citado = dadosCitadosPeloCampo(campo).find(
+      (dado) => (posicao.get(dado) ?? -Infinity) >= ordem && dado !== campo.dadoCodigo,
     );
     if (citado !== undefined) return { campo, citado };
   }
@@ -265,24 +265,24 @@ function citacaoPosteriorNoGrupo(
 }
 
 /**
- * Os fatos que um campo do grupo pode citar: os conhecidos antes do grupo e os campos anteriores
+ * Os dados que um campo do grupo pode citar: os conhecidos antes do grupo e os campos anteriores
  * da mesma ocorrência, que ela já respondeu — nunca o próprio.
  */
-export function fatosCitaveisPeloCampoDoGrupo(
+export function dadosCitaveisPeloCampoDoGrupo(
   conteudo: ConteudoDoFormulario,
   grupo: GrupoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
 ): ReadonlySet<string> {
   const campos = camposDoGrupo(grupo);
-  const posicao = campos.findIndex((campo) => campo.fatoCodigo === fatoCodigo);
+  const posicao = campos.findIndex((campo) => campo.dadoCodigo === dadoCodigo);
   return new Set([
     ...citaveisAntesDe(conteudo, grupo.ordem, null),
-    ...campos.slice(0, Math.max(posicao, 0)).map((campo) => campo.fatoCodigo),
+    ...campos.slice(0, Math.max(posicao, 0)).map((campo) => campo.dadoCodigo),
   ]);
 }
 
-/** Os fatos que a exibição e a obrigatoriedade do grupo podem citar: os conhecidos antes dele. */
-export function fatosCitaveisPeloGrupo(
+/** Os dados que a exibição e a obrigatoriedade do grupo podem citar: os conhecidos antes dele. */
+export function dadosCitaveisPeloGrupo(
   conteudo: ConteudoDoFormulario,
   grupo: GrupoDoFormulario,
 ): ReadonlySet<string> {
@@ -296,7 +296,7 @@ export function motivoDaRemocaoTravadaDoGrupo(
 ): string | null {
   return (
     grupo.subitens
-      .map((campo) => remocoesTravadas.get(campo.fatoCodigo))
+      .map((campo) => remocoesTravadas.get(campo.dadoCodigo))
       .find((motivo) => motivo !== undefined) ?? null
   );
 }

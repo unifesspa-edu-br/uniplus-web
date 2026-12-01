@@ -18,7 +18,7 @@ import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   BLOCO_MODALIDADES_CALCULADAS,
   BLOCO_REVISAO_E_ACEITE,
-  FATO_DOCUMENTO_IDENTIFICACAO,
+  DADO_DOCUMENTO_IDENTIFICACAO,
   SECAO_DADOS_BASICOS,
   TIPO_SECAO,
 } from '../modelo/constantes';
@@ -34,7 +34,7 @@ import {
 import {
   type ConteudoDoFormulario,
   type PaginaDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
 } from '../modelo/tipos';
 import { SecaoDoFormularioComponent } from '../secao-do-formulario';
 import { AcrescentarNaSecaoComponent } from './acrescentar-na-secao';
@@ -153,10 +153,10 @@ const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
               @if (entrada.tipo === 'item') {
                 <li>
                   {{ entrada.item.apresentacao.rotulo }}
-                  @if (entrada.item.fatoCodigo === documentoIdentificacao) {
+                  @if (entrada.item.dadoCodigo === documentoIdentificacao) {
                     <insc-opcoes-do-documento
                       [item]="entrada.item"
-                      [valores]="contexto().catalogo.find(fatoDoDocumento)?.valoresDominio ?? null"
+                      [valores]="contexto().catalogo.find(dadoDoDocumento)?.valoresDominio ?? null"
                       [rotulos]="
                         contexto().regrasProprias.get(documentoIdentificacao)?.rotulos ??
                         rotulosVazios
@@ -184,7 +184,7 @@ const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
         } @else {
           <insc-secao-do-formulario
             [pagina]="pagina()"
-            [fatos]="contexto().fatosDaSecao.get(pagina().codigo) ?? []"
+            [dados]="contexto().dadosDaSecao.get(pagina().codigo) ?? []"
             [idBase]="idDaSecao()"
             [disabled]="contexto().disabled"
             (camposEditados)="registrarPagina($event)"
@@ -227,10 +227,10 @@ export class PaginaDoFormularioComponent {
     this.camposEditados.emit(camposNaParte(['paginas', this.pagina().codigo], campos));
   }
 
-  protected readonly fatoDoDocumento = (fato: FatoDoFormulario) =>
-    fato.codigo === FATO_DOCUMENTO_IDENTIFICACAO;
+  protected readonly dadoDoDocumento = (dado: DadoDoFormulario) =>
+    dado.codigo === DADO_DOCUMENTO_IDENTIFICACAO;
   protected readonly comItem = comItem;
-  protected readonly documentoIdentificacao = FATO_DOCUMENTO_IDENTIFICACAO;
+  protected readonly documentoIdentificacao = DADO_DOCUMENTO_IDENTIFICACAO;
   protected readonly rotulosVazios = new Map<string, string>();
   protected readonly dadosBasicos = SECAO_DADOS_BASICOS;
   protected readonly revisaoEAceite = BLOCO_REVISAO_E_ACEITE;

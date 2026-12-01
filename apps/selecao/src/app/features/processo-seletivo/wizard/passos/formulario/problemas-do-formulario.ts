@@ -6,8 +6,8 @@ import type {
   FormularioDeInscricao,
   WizardDraft,
 } from '../../processo-seletivo.models';
-import { fatosCitadosPelasExigencias } from './fatos-coletados-da-inscricao';
-import { FATO_DA_IDADE } from './apuracao-da-idade';
+import { dadosCitadosPelasExigencias } from './dados-coletados-da-inscricao';
+import { DADO_DA_IDADE } from './apuracao-da-idade';
 import { camposComImpedimentoIncompleto } from './impedimentos-do-formulario';
 
 /**
@@ -43,7 +43,7 @@ function problemasDosImpedimentos(formulario: FormularioDeInscricao): string[] {
   return formulario.formularios.flatMap(({ codigo, conteudo }) =>
     camposComImpedimentoIncompleto(conteudo).map(
       (campo) =>
-        `O campo ${campo.apresentacao.rotulo.trim() || campo.fatoCodigo} do formulário ${codigo} tem impedimento sem a condição ou sem a mensagem ao candidato. Preencha os dois ou desligue o impedimento.`,
+        `O campo ${campo.apresentacao.rotulo.trim() || campo.dadoCodigo} do formulário ${codigo} tem impedimento sem a condição ou sem a mensagem ao candidato. Preencha os dois ou desligue o impedimento.`,
     ),
   );
 }
@@ -60,7 +60,7 @@ function problemasDaApuracaoDaIdade(
   fasesVivas: ReadonlySet<string>,
 ): string[] {
   const semInstante =
-    fatosCitadosPelasExigencias(exigencias).has(FATO_DA_IDADE) && referencia.tipo === '';
+    dadosCitadosPelasExigencias(exigencias).has(DADO_DA_IDADE) && referencia.tipo === '';
   const semData = referencia.tipo === 'DATA_ESPECIFICA' && referencia.data === '';
   const semFase = referenciaEmFase(referencia.tipo) && !fasesVivas.has(referencia.faseCodigo);
   return [
@@ -71,18 +71,18 @@ function problemasDaApuracaoDaIdade(
 }
 
 /**
- * Os fatos cujo domínio não é vocabulário fechado do catálogo: os valores que o candidato pode
+ * Os dados cujo domínio não é vocabulário fechado do catálogo: os valores que o candidato pode
  * escolher saem do que ESTE processo oferta em atendimento especializado. O tipo de deficiência
  * não está aqui: ele oferece os tipos do cadastro em qualquer processo, com ou sem oferta
  * (UNI-REQ-0012).
  */
-const FATOS_COM_DOMINIO_NA_OFERTA = [
+const DADOS_COM_DOMINIO_NA_OFERTA = [
   { codigo: 'CONDICAO_ATENDIMENTO', rotulo: 'a condição de atendimento', lista: 'condicoes' },
   { codigo: 'RECURSO_ACESSIBILIDADE', rotulo: 'o recurso de acessibilidade', lista: 'recursos' },
 ] as const;
 
 /** Todo formulário do processo conta: o campo na isenção ou na habilitação esbarra na mesma oferta vazia. */
-function fatosDeSelecaoPerguntados(formulario: FormularioDeInscricao): ReadonlySet<string> {
+function dadosDeSelecaoPerguntados(formulario: FormularioDeInscricao): ReadonlySet<string> {
   return new Set(
     formulario.formularios
       .flatMap((outro) => todosOsCampos(outro.conteudo))
@@ -91,14 +91,14 @@ function fatosDeSelecaoPerguntados(formulario: FormularioDeInscricao): ReadonlyS
           (tipo) => campo.apresentacao.tipoDeCampo === tipo,
         ),
       )
-      .map((campo) => campo.fatoCodigo),
+      .map((campo) => campo.dadoCodigo),
   );
 }
 
 /**
  * Campos que o formulário pergunta e para os quais a oferta não declara valor nenhum a escolher.
  *
- * O acoplamento é real e a publicação o cobra: um campo de seleção sobre esse fato com
+ * O acoplamento é real e a publicação o cobra: um campo de seleção sobre esse dado com
  * oferta vazia é pendência estrutural. Dizê-lo no passo que acrescenta o campo, e no da oferta,
  * evita ao operador descobrir na revisão com o caminho inteiro a refazer.
  */
@@ -106,8 +106,8 @@ export function camposSemValoresOfertados(
   formulario: FormularioDeInscricao,
   atendimento: WizardDraft['atendimento'],
 ): readonly string[] {
-  const perguntados = fatosDeSelecaoPerguntados(formulario);
-  return FATOS_COM_DOMINIO_NA_OFERTA.filter(
-    (fato) => perguntados.has(fato.codigo) && atendimento[fato.lista].length === 0,
-  ).map((fato) => fato.rotulo);
+  const perguntados = dadosDeSelecaoPerguntados(formulario);
+  return DADOS_COM_DOMINIO_NA_OFERTA.filter(
+    (dado) => perguntados.has(dado.codigo) && atendimento[dado.lista].length === 0,
+  ).map((dado) => dado.rotulo);
 }

@@ -107,7 +107,7 @@ export const COM_MODALIDADES: FormularioApresentadoDoProcessoDto = {
       },
     ],
   }),
-  dependenciasDaAvaliacao: { fatos: ['NOME'], grupos: [] },
+  dependenciasDaAvaliacao: { dados: ['NOME'], grupos: [] },
   dependenciasDoFator: null,
 };
 
@@ -258,8 +258,8 @@ export const passos = (tela: HTMLElement): HTMLButtonElement[] => [
   ...tela.querySelectorAll<HTMLButtonElement>('insc-formulario-do-candidato nav button'),
 ];
 
-export const campoDe = (tela: HTMLElement, fato: string): HTMLInputElement =>
-  tela.querySelector(`[data-campo="${fato}"] input`) as HTMLInputElement;
+export const campoDe = (tela: HTMLElement, dado: string): HTMLInputElement =>
+  tela.querySelector(`[data-campo="${dado}"] input`) as HTMLInputElement;
 
 /** A página aberta com o serviço, a conta, o envio de documentos e o relógio de teste. */
 export class CenarioDaInscricao {

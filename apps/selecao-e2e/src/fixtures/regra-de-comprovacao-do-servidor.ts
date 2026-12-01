@@ -79,7 +79,7 @@ function documentoDaRegra(regra: DocumentoDaRegra): DocumentoDaExigencia {
     aplicabilidade: aplicabilidadeDoDocumento(regra),
     indeferimento: indeferimentoDoDocumento(regra),
     requisitos: REQUISITOS_DO_ARQUIVO,
-    fatosComprovados: [],
+    dadosComprovados: [],
   };
 }
 

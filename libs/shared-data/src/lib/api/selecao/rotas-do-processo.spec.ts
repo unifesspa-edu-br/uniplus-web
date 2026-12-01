@@ -27,8 +27,8 @@ describe('rotasDoProcesso', () => {
   });
 
   it('codifica o id e os segmentos variáveis', () => {
-    expect(rotas.doProcesso('a/b', 'fatos', 'x y', 'opcoes')).toBe(
-      `${BASE}/api/selecao/processos-seletivos/a%2Fb/fatos/x%20y/opcoes`,
+    expect(rotas.doProcesso('a/b', 'dados', 'x y', 'opcoes')).toBe(
+      `${BASE}/api/selecao/processos-seletivos/a%2Fb/dados/x%20y/opcoes`,
     );
   });
 

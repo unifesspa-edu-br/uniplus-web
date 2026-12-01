@@ -1,5 +1,5 @@
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
-import type { FatoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
+import type { DadoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
 import { ROTULOS_DOS_PASSOS } from '../processo-seletivo.data';
 import type { ExigenciasDoRascunho, FormatosAceitos } from '../processo-seletivo.models';
 import {
@@ -25,14 +25,14 @@ import {
 } from './exigencias/formulario-da-exigencia';
 import {
   dominiosDoGatilho,
-  fatosParaGatilho,
+  dadosParaGatilho,
   rotulosDoGatilho,
-  type FatoEscolhivel,
+  type DadoEscolhivel,
 } from './gatilho-de-exigencia';
 
 /** Como a leitura nomeia o que o rascunho guarda por código. */
 export interface VocabularioDosDocumentos {
-  readonly fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>;
+  readonly dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>;
   /** Como cada modalidade do processo aparece na frase do público: "código — nome". */
   readonly rotulosDasModalidades: ReadonlyMap<string, string>;
   readonly consequencias: readonly { readonly codigo: string; readonly rotulo: string }[];
@@ -78,9 +78,9 @@ type DocumentoDaExigencia = ExigenciaLocalizada['documento'];
 
 function publicoEmProsa(
   documento: DocumentoDaExigencia,
-  { fatoPorCodigo, rotulosDasModalidades }: VocabularioDosDocumentos,
+  { dadoPorCodigo, rotulosDasModalidades }: VocabularioDosDocumentos,
 ): string {
-  const publico = publicoDaExigencia(documento, fatoPorCodigo, rotulosDasModalidades);
+  const publico = publicoDaExigencia(documento, dadoPorCodigo, rotulosDasModalidades);
   return descreverPublico(publico, rotulosDasModalidades);
 }
 
@@ -226,18 +226,18 @@ function contagemDaFase(
 }
 
 /**
- * O vocabulário com que se lê o público de uma exigência: todo fato que o gatilho sabe avaliar,
+ * O vocabulário com que se lê o público de uma exigência: todo dado que o gatilho sabe avaliar,
  * com os valores que o processo oferta (condições de atendimento e modalidades).
  */
-export function fatosParaLerOGatilho(
-  fatos: readonly FatoCandidatoComOperadores[],
+export function dadosParaLerOGatilho(
+  dados: readonly DadoCandidatoComOperadores[],
   condicoesDeAtendimento: readonly string[],
   modalidades: readonly string[],
   rotulosDasModalidades: ReadonlyMap<string, string>,
-): ReadonlyMap<string, FatoEscolhivel> {
-  const dominios = dominiosDoGatilho(fatos, condicoesDeAtendimento, modalidades);
-  const rotulos = rotulosDoGatilho(fatos, rotulosDasModalidades);
-  return new Map(fatosParaGatilho(fatos, dominios, rotulos).map((fato) => [fato.codigo, fato]));
+): ReadonlyMap<string, DadoEscolhivel> {
+  const dominios = dominiosDoGatilho(dados, condicoesDeAtendimento, modalidades);
+  const rotulos = rotulosDoGatilho(dados, rotulosDasModalidades);
+  return new Map(dadosParaGatilho(dados, dominios, rotulos).map((dado) => [dado.codigo, dado]));
 }
 
 /** Posição do passo onde a lista de documentos é editada, derivada da ordem única dos passos. */

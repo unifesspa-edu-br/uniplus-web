@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Request, type Route } from '@playwright/test';
-import type { FatoDoCatalogoDto, ModeloFormularioView } from '@uniplus/shared-data/configuracao';
+import type { DadoDoCatalogoDto, ModeloFormularioView } from '@uniplus/shared-data/configuracao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import { mockarVocabularioDeTiposDeCampo } from '../support/api-do-vocabulario-de-tipos-de-campo';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
@@ -46,7 +46,7 @@ const MODELO: JsonDaApi<ModeloFormularioView> = {
     ],
     itens: [
       {
-        fatoCodigo: 'NOME',
+        dadoCodigo: 'NOME',
         ordem: 0,
         paginaCodigo: 'SECAO_1',
         apresentacao: {
@@ -58,7 +58,7 @@ const MODELO: JsonDaApi<ModeloFormularioView> = {
         regras: REGRAS_DO_CAMPO,
       },
       {
-        fatoCodigo: 'ESCOLA_PUBLICA',
+        dadoCodigo: 'ESCOLA_PUBLICA',
         ordem: 1,
         paginaCodigo: 'SECAO_1',
         apresentacao: {
@@ -88,10 +88,10 @@ const MODELO: JsonDaApi<ModeloFormularioView> = {
 };
 
 /** O texto não é citável em regra: a API devolve a lista de operadores vazia. */
-function fatoDoCatalogo(codigo: string): JsonDaApi<FatoDoCatalogoDto> {
+function dadoDoCatalogo(codigo: string): JsonDaApi<DadoDoCatalogoDto> {
   const texto = codigo === 'NOME';
   return {
-    fato: {
+    dado: {
       id: codigo,
       codigo,
       nome: codigo,
@@ -177,8 +177,8 @@ async function mockarApi(page: Page, recusa: object | null = null): Promise<Grav
   await page.route('**/api/configuracao/vocabularios/tipos-restricao-valor?*', (route) =>
     responderJson(route, 200, []),
   );
-  await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (route) =>
-    responderJson(route, 200, ['NOME', 'ESCOLA_PUBLICA'].map(fatoDoCatalogo)),
+  await page.route(/\/api\/configuracao\/dados-candidato(\?.*)?$/, (route) =>
+    responderJson(route, 200, ['NOME', 'ESCOLA_PUBLICA'].map(dadoDoCatalogo)),
   );
   await page.route(/\/api\/configuracao\/admin\/modelos-formulario\/[^/?]+$/, (route) =>
     atenderModelo(route, gravacoes, recusa),
@@ -200,7 +200,7 @@ async function salvarModelo(page: Page): Promise<void> {
 function conferirConteudoAgrupado(corpo: unknown): void {
   const { conteudo } = corpo as { conteudo: JsonDaApi<ModeloFormularioView>['conteudo'] };
   expect(conteudo.itens?.[1]).toMatchObject({
-    fatoCodigo: 'ESCOLA_PUBLICA',
+    dadoCodigo: 'ESCOLA_PUBLICA',
     apresentacao: { rotulo: ROTULO_DA_ESCOLA, ajuda: AJUDA_DA_ESCOLA },
     regras: { obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
   });

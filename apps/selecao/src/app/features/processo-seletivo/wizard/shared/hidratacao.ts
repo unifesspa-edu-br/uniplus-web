@@ -103,7 +103,7 @@ function formularioDe(dto: ProcessoSeletivoDto): FormularioDeInscricao {
     }),
     referenciaTemporal: referenciaTemporalDe(dto),
     derivacao: (dto.regrasDerivacao ?? []).map((config) => ({
-      codigoFato: config.codigoFato,
+      codigoDado: config.codigoDado,
       regras: config.regras,
     })),
   };
@@ -112,7 +112,7 @@ function formularioDe(dto: ProcessoSeletivoDto): FormularioDeInscricao {
 function referenciaTemporalDe(
   dto: ProcessoSeletivoDto,
 ): FormularioDeInscricao['referenciaTemporal'] {
-  const referencia = dto.referenciaTemporalFatos;
+  const referencia = dto.referenciaTemporalDados;
   return {
     tipo: referencia?.tipo.codigo ?? '',
     data: referencia?.data ?? '',

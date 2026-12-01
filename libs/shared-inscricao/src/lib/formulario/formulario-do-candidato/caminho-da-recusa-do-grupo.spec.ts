@@ -13,7 +13,7 @@ const formularios = [
           {
             codigo: 'G',
             rotulo: 'Grupo',
-            subitens: [{ fatoCodigo: 'D', ordem: 0, apresentacao: { rotulo: 'Dado' } }],
+            subitens: [{ dadoCodigo: 'D', ordem: 0, apresentacao: { rotulo: 'Dado' } }],
           },
         ],
       },

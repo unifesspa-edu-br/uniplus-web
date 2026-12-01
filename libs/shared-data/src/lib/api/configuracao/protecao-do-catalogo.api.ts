@@ -65,9 +65,9 @@ export type DetalheDaProtecaoDoCatalogoDto = Omit<
   readonly tipo: CadastroDoCatalogo;
   readonly manifestacoesVigentes: readonly ManifestacaoDaProtecaoDto[];
 };
-export type DetalheDoFatoDto = components['schemas']['DetalheDoFatoDto'];
+export type DetalheDoDadoDto = components['schemas']['DetalheDoDadoDto'];
 export type DetalheDoTipoDeDocumentoDto = components['schemas']['DetalheDoTipoDeDocumentoDto'];
-export type DetalheDoValorDoFatoDto = components['schemas']['DetalheDoValorDoFatoDto'];
+export type DetalheDoValorDoDadoDto = components['schemas']['DetalheDoValorDoDadoDto'];
 
 /** Onde um item do catálogo está no circuito de aprovação da proteção de dados. */
 export type SituacaoDaAprovacao =
@@ -86,7 +86,7 @@ export type CadastroDoCatalogo = `${components['schemas']['ItemParaSolicitarRequ
 /** O segmento de cada cadastro nas rotas da proteção do catálogo. */
 export const SEGMENTO_DO_CADASTRO: Readonly<Record<CadastroDoCatalogo, string>> = {
   TIPO_DOCUMENTO: 'tipos-documento',
-  DADO_DO_CANDIDATO: 'fatos',
+  DADO_DO_CANDIDATO: 'dados',
 };
 
 /**
@@ -168,7 +168,7 @@ export class ProtecaoDoCatalogoApi {
     return this.http.post<ApiResult<void>>(`${this.url()}/manifestacoes`, request, { context });
   }
 
-  /** GET `.../protecao-do-catalogo/{tipos-documento|fatos}/{id}/manifestacoes` — o histórico do item. */
+  /** GET `.../protecao-do-catalogo/{tipos-documento|dados}/{id}/manifestacoes` — o histórico do item. */
   manifestacoes(
     cadastro: CadastroDoCatalogo,
     id: string,

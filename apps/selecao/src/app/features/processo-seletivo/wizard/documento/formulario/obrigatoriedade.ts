@@ -22,7 +22,7 @@ function converterCondicao(condicao: Condicao, contexto: Contexto, caminho: Cami
   ]);
   return operador === undefined
     ? []
-    : [{ codigoDoDado: condicao.fato, operador, valor: condicao.valor }];
+    : [{ codigoDoDado: condicao.dado, operador, valor: condicao.valor }];
 }
 
 export function predicadoDoDocumento(
@@ -42,7 +42,7 @@ export function lerPredicado(valor: Predicado | null | undefined): PredicadoNoWi
   return (
     valor?.map((clausula) =>
       clausula.map((condicao) => ({
-        fato: condicao.codigoDoDado,
+        dado: condicao.codigoDoDado,
         operador: condicao.operador,
         valor: condicao.valor,
       })),

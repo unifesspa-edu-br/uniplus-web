@@ -15,13 +15,13 @@ import type { JsonDaApi } from '@uniplus/shared-e2e';
  */
 export const CAMPOS_DAS_MODALIDADES_DA_MEDICINA = [
   campoColetado({
-    fatoCodigo: 'FORMA_CONCLUSAO_EM',
+    dadoCodigo: 'FORMA_CONCLUSAO_EM',
     ordem: 0,
     rotulo: 'Como você concluiu o ensino médio?',
     tipoDeCampo: 'ESCOLHA_UNICA',
   }),
   campoColetado({
-    fatoCodigo: 'ONDE_CURSOU_EM',
+    dadoCodigo: 'ONDE_CURSOU_EM',
     ordem: 1,
     rotulo: 'Onde você cursou o ensino médio?',
     tipoDeCampo: 'ESCOLHA_UNICA',
@@ -56,7 +56,7 @@ export const CAMPOS_DAS_MODALIDADES_DA_MEDICINA = [
             quando: [
               [
                 {
-                  fato: 'FORMA_CONCLUSAO_EM',
+                  dado: 'FORMA_CONCLUSAO_EM',
                   operador: OPERADOR_ALGUM_DE,
                   valor: ['ENCCEJA', 'PROFICIENCIA', 'ENEM'],
                 },
@@ -65,63 +65,63 @@ export const CAMPOS_DAS_MODALIDADES_DA_MEDICINA = [
             valores: ['CERTIFICACAO'],
           },
         ],
-        fatos: null,
+        dados: null,
         dataMinima: null,
         dataMaxima: null,
       },
     ],
   }),
   campoColetado({
-    fatoCodigo: 'CONCORRER_PCD',
+    dadoCodigo: 'CONCORRER_PCD',
     ordem: 2,
     rotulo: 'Deseja concorrer às vagas para pessoas com deficiência?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'CONCORRER_EP',
+    dadoCodigo: 'CONCORRER_EP',
     ordem: 3,
     rotulo: 'Deseja concorrer às vagas para quem cursou o ensino médio em escola pública?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'CONCORRER_PPI',
+    dadoCodigo: 'CONCORRER_PPI',
     ordem: 4,
     rotulo: 'Deseja concorrer às vagas para pretos, pardos e indígenas?',
     tipoDeCampo: 'SIM_OU_NAO',
     ajuda: 'Para quem se autodeclara preto, pardo ou indígena.',
   }),
   campoColetado({
-    fatoCodigo: 'CONCORRER_Q',
+    dadoCodigo: 'CONCORRER_Q',
     ordem: 5,
     rotulo: 'Deseja concorrer às vagas para quilombolas?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'CONCORRER_RENDA',
+    dadoCodigo: 'CONCORRER_RENDA',
     ordem: 6,
     rotulo: 'Deseja concorrer às vagas com critério de renda?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'PCD',
+    dadoCodigo: 'PCD',
     ordem: 7,
     rotulo: 'Você é pessoa com deficiência?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'INDIGENA',
+    dadoCodigo: 'INDIGENA',
     ordem: 8,
     rotulo: 'Você pertence a um povo indígena?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'QUILOMBOLA',
+    dadoCodigo: 'QUILOMBOLA',
     ordem: 9,
     rotulo: 'Você se autodeclara quilombola?',
     tipoDeCampo: 'SIM_OU_NAO',
   }),
   campoColetado({
-    fatoCodigo: 'BAIXA_RENDA',
+    dadoCodigo: 'BAIXA_RENDA',
     ordem: 10,
     rotulo: 'Sua renda familiar bruta mensal por pessoa é de até um salário mínimo?',
     tipoDeCampo: 'SIM_OU_NAO',

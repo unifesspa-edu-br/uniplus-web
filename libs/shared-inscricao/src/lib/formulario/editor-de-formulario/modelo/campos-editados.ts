@@ -1,4 +1,4 @@
-import { FATO_PARENTESCO } from './grupos';
+import { DADO_PARENTESCO } from './grupos';
 import type { ConteudoDoFormulario, GrupoDoFormulario } from './tipos';
 
 /** Caminho de um campo, usando os códigos locais nas listas do formulário. */
@@ -44,10 +44,10 @@ const CAMPOS_DAS_REGRAS_DO_PARENTESCO: CamposEditadosDoFormulario = [
 
 /** A inclusão também confirma as condições do parentesco e a ordem dos campos do grupo. */
 export function camposDaInclusaoDoCandidato(grupo: GrupoDoFormulario): CamposEditadosDoFormulario {
-  const ordens = grupo.subitens.map((item) => ['subitens', item.fatoCodigo, 'ordem']);
+  const ordens = grupo.subitens.map((item) => ['subitens', item.dadoCodigo, 'ordem']);
   const regras = CAMPOS_DAS_REGRAS_DO_PARENTESCO.map((campo) => [
     'subitens',
-    FATO_PARENTESCO,
+    DADO_PARENTESCO,
     ...campo,
   ]);
   return [['ocorrencias', 'incluiCandidato'], ['ocorrencias', 'minimo'], ...ordens, ...regras];

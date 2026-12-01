@@ -1,7 +1,7 @@
 /**
  * As regras de um formulário, as respostas simuladas e a avaliação, na forma em que a API as publica
  * e as devolve (ADR-0139 da API). O interpretador só conhece este vocabulário: operadores, tipos de
- * restrição, obrigatoriedades e estados. Nenhum fato e nenhuma regra específica vivem aqui.
+ * restrição, obrigatoriedades e estados. Nenhum dado e nenhuma regra específica vivem aqui.
  *
  * Os tipos espelham o contrato da API. Quem chama passa os tipos gerados do OpenAPI, e o compilador
  * acusa a divergência quando o contrato muda.
@@ -19,12 +19,12 @@ export type ValorJson =
   | { readonly [chave: string]: ValorJson };
 
 /**
- * Uma condição sobre um fato: `{ fato, operador, valor }`. O valor chega como qualquer JSON — o contrato o
+ * Uma condição sobre um dado: `{ dado, operador, valor }`. O valor chega como qualquer JSON — o contrato o
  * declara sem forma — e a leitura das regras confere se ele cabe no operador. O operador ausente ou
  * desconhecido é recusado na leitura.
  */
 export interface CondicaoDasRegras {
-  readonly fato: string;
+  readonly dado: string;
   readonly operador: string | null;
   readonly valor?: unknown;
 }
@@ -56,7 +56,7 @@ export interface RestricaoDasRegras {
   readonly minimo?: number | null;
   readonly maximo?: number | null;
   readonly entradas?: readonly OpcoesCondicionadasDasRegras[] | null;
-  readonly fatos?: readonly string[] | null;
+  readonly dados?: readonly string[] | null;
   readonly dataMinima?: LimiteDeDataDasRegras | null;
   readonly dataMaxima?: LimiteDeDataDasRegras | null;
 }
@@ -84,7 +84,7 @@ export interface RegrasDoItemDasRegras extends ExibicaoEObrigatoriedadeDasRegras
 }
 
 export interface ItemDasRegras {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly regras: RegrasDoItemDasRegras;
   readonly oferta?: readonly string[] | null;
   readonly formato?: CodigoDoFormato | null;
@@ -125,7 +125,7 @@ export interface RegraDeDerivacaoDasRegras {
 }
 
 export interface DerivacaoDasRegras {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly booleano: boolean;
   readonly regras?: readonly RegraDeDerivacaoDasRegras[] | null;
 }
@@ -133,7 +133,7 @@ export interface DerivacaoDasRegras {
 export interface AgregadoDasRegras {
   readonly codigo: string;
   readonly grupoCodigo: string;
-  readonly fatoDeMembro: string;
+  readonly dadoDeMembro: string;
   readonly operacao: string;
 }
 
@@ -145,15 +145,15 @@ export interface RegrasDoFormulario {
   readonly agregados?: readonly AgregadoDasRegras[] | null;
 }
 
-/** Uma ocorrência de grupo repetível: a identidade própria dela e as respostas, por fato. */
+/** Uma ocorrência de grupo repetível: a identidade própria dela e as respostas, por dado. */
 export interface OcorrenciaSimulada {
   readonly id: string;
   readonly respostas?: Readonly<Record<string, ValorJson>> | null;
 }
 
 /**
- * As respostas simuladas: as do formulário, por fato; as ocorrências de cada grupo; as seções dadas
- * como concluídas, pelo código delas nas regras; e os pressupostos, fatos conhecidos de fora do
+ * As respostas simuladas: as do formulário, por dado; as ocorrências de cada grupo; as seções dadas
+ * como concluídas, pelo código delas nas regras; e os pressupostos, dados conhecidos de fora do
  * formulário. É o corpo da avaliação sem cadastro da API, menos as regras.
  */
 export interface SimulacaoDoFormulario {
@@ -191,7 +191,7 @@ export interface RegrasDoCampoAvaliadas {
 }
 
 export interface CampoAvaliado {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly paginaCodigo: string;
   readonly estado: string;
   readonly regras: RegrasDoCampoAvaliadas;

@@ -2,7 +2,7 @@ import type { DefinicaoGrupo, DefinicaoItem, Obrigatoriedade } from './definicao
 import { lerItem } from './leitura-do-item';
 import { lerExibicaoEObrigatoriedade } from './leitura-do-predicado';
 import { booleano, codigo, ehObjeto, lista, numero, Recusa } from './leitura-dos-valores';
-import { fatosCitadosPor, type Predicado } from './predicado';
+import { dadosCitadosPor, type Predicado } from './predicado';
 import type { GrupoDasRegras, OcorrenciasDoGrupoDasRegras } from './regras-do-formulario';
 
 type ContagemDoGrupo = Pick<DefinicaoGrupo, 'minimo' | 'maximo' | 'incluiCandidato'>;
@@ -17,21 +17,21 @@ export function lerGrupo(grupo: GrupoDasRegras, caminho: string): DefinicaoGrupo
     ...regras,
     ...lerOcorrencias(grupo.ocorrencias, `${caminho}.ocorrencias`),
     subitens,
-    fatosDoCandidatoCitados: fatosDoCandidatoCitados(regras, subitens),
+    dadosDoCandidatoCitados: dadosDoCandidatoCitados(regras, subitens),
   };
 }
 
-/** Os fatos de fora das ocorrências de que o grupo depende, pela exibição, pela obrigatoriedade e pelos subitens. */
-function fatosDoCandidatoCitados(
+/** Os dados de fora das ocorrências de que o grupo depende, pela exibição, pela obrigatoriedade e pelos subitens. */
+function dadosDoCandidatoCitados(
   regras: { exibicao: Predicado | null; obrigatoriedade: Obrigatoriedade },
   subitens: readonly DefinicaoItem[],
 ): string[] {
-  const dosSubitens = new Set(subitens.map((s) => s.fatoCodigo));
+  const dosSubitens = new Set(subitens.map((s) => s.dadoCodigo));
   return [
     ...new Set([
-      ...fatosCitadosPor(regras.exibicao),
-      ...fatosCitadosPor(regras.obrigatoriedade.predicado),
-      ...subitens.flatMap((s) => s.fatosCitados).filter((f) => !dosSubitens.has(f)),
+      ...dadosCitadosPor(regras.exibicao),
+      ...dadosCitadosPor(regras.obrigatoriedade.predicado),
+      ...subitens.flatMap((s) => s.dadosCitados).filter((f) => !dosSubitens.has(f)),
     ]),
   ];
 }

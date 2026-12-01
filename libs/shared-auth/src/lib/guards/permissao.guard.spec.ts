@@ -47,10 +47,10 @@ describe('permissaoGuard', () => {
   });
 
   it('aceita qualquer uma das permissões listadas', async () => {
-    concedidas.add('configuracao:fatos-candidato:consultar');
+    concedidas.add('configuracao:dados-candidato:consultar');
     const codigos: CodigoDePermissao[] = [
-      'configuracao:fatos-candidato:manter',
-      'configuracao:fatos-candidato:consultar',
+      'configuracao:dados-candidato:manter',
+      'configuracao:dados-candidato:consultar',
     ];
 
     expect(await executar(permissaoGuard(...codigos))).toBe(true);

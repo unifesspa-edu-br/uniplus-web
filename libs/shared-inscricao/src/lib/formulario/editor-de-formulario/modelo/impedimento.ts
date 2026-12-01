@@ -19,12 +19,12 @@ const CAMPOS_COM_IMPEDIMENTO = new Set([
 export function impedimentoCabe(
   finalidade: string,
   tipoDeCampo: string,
-  proprioFatoCitavel: boolean,
+  proprioDadoCitavel: boolean,
 ): boolean {
   return (
     finalidade === FINALIDADE_INSCRICAO &&
     CAMPOS_COM_IMPEDIMENTO.has(tipoDeCampo) &&
-    proprioFatoCitavel
+    proprioDadoCitavel
   );
 }
 
@@ -44,9 +44,9 @@ export function comImpedimento(item: ItemDoFormulario, quando: PredicadoNoWire):
 }
 
 /** Se alguma alternativa do impedimento deixou de citar o próprio campo — a API recusa (`ImpedimentoSemOProprioCampo`). */
-export function alternativaSemOProprioCampo(quando: PredicadoNoWire, fatoCodigo: string): boolean {
+export function alternativaSemOProprioCampo(quando: PredicadoNoWire, dadoCodigo: string): boolean {
   return (
     (quando ?? []).length === 0 ||
-    (quando ?? []).some((clausula) => !clausula.some((condicao) => condicao.fato === fatoCodigo))
+    (quando ?? []).some((clausula) => !clausula.some((condicao) => condicao.dado === dadoCodigo))
   );
 }

@@ -1,12 +1,12 @@
-import type { FatoColetadoDto } from '@uniplus/shared-data/selecao';
+import type { DadoColetadoDto } from '@uniplus/shared-data/selecao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import { SEMPRE_OBRIGATORIO, tipoDeCampo } from './valor-do-enum';
 
-export type CampoColetado = JsonDaApi<FatoColetadoDto>;
+export type CampoColetado = JsonDaApi<DadoColetadoDto>;
 
 /** O que varia entre os campos das fixtures; o resto vai na forma do contrato, sem regra nem ajuda. */
 export interface DadosDoCampo {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly ordem: number;
   readonly rotulo: string;
   readonly tipoDeCampo: Parameters<typeof tipoDeCampo>[0];
@@ -33,7 +33,7 @@ function regrasDoCampo(dados: DadosDoCampo): CampoColetado['regras'] {
 /** O campo coletado do formulário como o detalhe do processo o devolve: apresentação e regras agrupadas. */
 export function campoColetado(dados: DadosDoCampo): CampoColetado {
   return {
-    fatoCodigo: dados.fatoCodigo,
+    dadoCodigo: dados.dadoCodigo,
     ordem: dados.ordem,
     paginaCodigo: dados.paginaCodigo ?? 'SECAO_1',
     apresentacao: apresentacaoDoCampo(dados),

@@ -12,7 +12,7 @@ type TipoDeCampo = Campo['apresentacao']['tipoDeCampo'];
 
 const SEMPRE = { tipo: 'SEMPRE', predicado: null };
 
-const CONDICAO_DA_ALDEIA = { fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' };
+const CONDICAO_DA_ALDEIA = { dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' };
 
 const OCORRENCIAS_DA_COMPOSICAO = { minimo: 1, maximo: 3, incluiCandidato: false };
 
@@ -47,7 +47,7 @@ function secao(codigo: string, ordem: number, titulo: string, descricao: string 
 
 const ITENS_DA_COLETA: readonly Campo[] = [
   {
-    fatoCodigo: 'TIPO_ENDERECO',
+    dadoCodigo: 'TIPO_ENDERECO',
     ordem: 0,
     paginaCodigo: 'ENDERECO',
     apresentacao: apresentacaoDoCampo('Tipo de endereço', TIPOS_DE_CAMPO.ESCOLHA_UNICA),
@@ -58,7 +58,7 @@ const ITENS_DA_COLETA: readonly Campo[] = [
     formato: null,
   },
   {
-    fatoCodigo: 'NOME_ALDEIA',
+    dadoCodigo: 'NOME_ALDEIA',
     ordem: 1,
     paginaCodigo: 'ENDERECO',
     apresentacao: apresentacaoDoCampo(
@@ -80,7 +80,7 @@ const GRUPOS_DA_COLETA: readonly Grupo[] = [
     ocorrencias: OCORRENCIAS_DA_COMPOSICAO,
     subitens: [
       {
-        fatoCodigo: 'RENDA',
+        dadoCodigo: 'RENDA',
         ordem: 0,
         paginaCodigo: 'FAMILIA',
         apresentacao: apresentacaoDoCampo('Renda mensal', TIPOS_DE_CAMPO.NUMERO),
@@ -97,9 +97,9 @@ function paginaDoEndereco(condicaoDaAldeia: Condicao) {
     codigo: 'ENDERECO',
     exibicao: null,
     itens: [
-      { fatoCodigo: 'TIPO_ENDERECO', oferta: ['ALDEIA', 'URBANO'], regras: regrasDoItem },
+      { dadoCodigo: 'TIPO_ENDERECO', oferta: ['ALDEIA', 'URBANO'], regras: regrasDoItem },
       {
-        fatoCodigo: 'NOME_ALDEIA',
+        dadoCodigo: 'NOME_ALDEIA',
         regras: { ...regrasDoItem, exibicao: [[condicaoDaAldeia]] },
       },
     ],
@@ -108,7 +108,7 @@ function paginaDoEndereco(condicaoDaAldeia: Condicao) {
 }
 
 const RENDA_DA_COMPOSICAO = {
-  fatoCodigo: 'RENDA',
+  dadoCodigo: 'RENDA',
   regras: {
     obrigatoriedade: SEMPRE,
     restricoes: [{ tipo: 'FAIXA_NUMERICA' satisfies `${TipoRestricaoValorCodigo}`, minimo: 0 }],
@@ -138,7 +138,7 @@ const SEM_TERMOS_NEM_DERIVACOES = { termos: [], derivacoes: [], agregados: [] };
 
 /**
  * O formulário exportado que o simulador abre, na forma do formulário apresentado: apresentação em
- * `paginas`, o que se pergunta em `coleta`, as regras em `regras` e os fatos de fora em `pressupostos`.
+ * `paginas`, o que se pergunta em `coleta`, as regras em `regras` e os dados de fora em `pressupostos`.
  * A condição de exibição do campo da aldeia é a que o caso quer exercitar; o operador fora do
  * vocabulário só cabe por extenso, porque o tipo gerado não o admitiria.
  */
@@ -153,6 +153,6 @@ export function formularioDoSimulador(condicaoDaAldeia: Condicao = CONDICAO_DA_A
       paginas: [paginaDoEndereco(condicaoDaAldeia), PAGINA_DA_FAMILIA],
       ...SEM_TERMOS_NEM_DERIVACOES,
     },
-    pressupostos: { fatos: [] },
+    pressupostos: { dados: [] },
   };
 }

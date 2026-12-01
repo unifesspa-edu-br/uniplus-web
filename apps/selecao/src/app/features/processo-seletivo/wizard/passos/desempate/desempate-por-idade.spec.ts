@@ -16,14 +16,14 @@ function criterio(regraCodigo: string): CriterioDesempateConfigurado {
     regraVersao: '',
     etapaRef: '',
     idadeMinima: '',
-    fato: '',
+    dado: '',
     operador: '',
     valor: '',
     areas: [],
   };
 }
 
-const coletados = (...fatos: string[]): ReadonlySet<string> => new Set(fatos);
+const coletados = (...dados: string[]): ReadonlySet<string> => new Set(dados);
 
 const SEM_APURACAO: ReferenciaTemporalConfig = { tipo: '', data: '', faseCodigo: '' };
 const FIM_INSCRICAO: ReferenciaTemporalConfig = { ...SEM_APURACAO, tipo: 'FIM_INSCRICAO' };

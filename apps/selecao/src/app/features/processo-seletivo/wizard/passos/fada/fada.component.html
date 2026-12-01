@@ -62,7 +62,7 @@
               class="form-grid__full"
               rotulo="Quem recebe o Fator de Atenuação"
               seVazio="Ainda não escolhido"
-              [valor]="leitura().fatoElegibilidade"
+              [valor]="leitura().dadoElegibilidade"
             />
           }
         </div>
@@ -185,42 +185,42 @@
               id="f-fada-elegibilidade"
               [attr.aria-describedby]="
                 descritoPor(
-                  'fatoElegibilidade',
+                  'dadoElegibilidade',
                   'f-fada-elegibilidade-ajuda',
-                  fatoEscolhidoForaDoFormulario() !== null ? 'f-fada-elegibilidade-erro' : null
+                  dadoEscolhidoForaDoFormulario() !== null ? 'f-fada-elegibilidade-erro' : null
                 )
               "
               [attr.aria-invalid]="
-                fatoEscolhidoForaDoFormulario() !== null ||
-                recusasDoCampo('fatoElegibilidade').length > 0
+                dadoEscolhidoForaDoFormulario() !== null ||
+                recusasDoCampo('dadoElegibilidade').length > 0
                   ? 'true'
                   : null
               "
               [disabled]="!store.aceitaEdicao()"
-              (change)="escolherFatoDeElegibilidade($any($event.target).value)"
+              (change)="escolherDadoDeElegibilidade($any($event.target).value)"
             >
-              <option value="" [selected]="store.draft().fada.fatoElegibilidadeCodigo === ''">
+              <option value="" [selected]="store.draft().fada.dadoElegibilidadeCodigo === ''">
                 — escolher —
               </option>
-              @for (fato of fatosDeElegibilidade(); track fato.codigo) {
+              @for (dado of dadosDeElegibilidade(); track dado.codigo) {
                 <option
-                  [value]="fato.codigo"
-                  [selected]="fato.codigo === store.draft().fada.fatoElegibilidadeCodigo"
+                  [value]="dado.codigo"
+                  [selected]="dado.codigo === store.draft().fada.dadoElegibilidadeCodigo"
                 >
-                  {{ fato.rotulo }}
+                  {{ dado.rotulo }}
                 </option>
               }
-              @if (fatoEscolhidoForaDoFormulario(); as codigo) {
-                <option [value]="codigo" selected>{{ rotuloDoFatoForaDoFormulario() }}</option>
+              @if (dadoEscolhidoForaDoFormulario(); as codigo) {
+                <option [value]="codigo" selected>{{ rotuloDoDadoForaDoFormulario() }}</option>
               }
             </select>
             <span class="field__hint" id="f-fada-elegibilidade-ajuda">
-              O acréscimo vale para o candidato em quem este fato resulta em "sim": um campo de sim
-              ou não do formulário de inscrição, como o pedido do acréscimo, ou um fato que o
+              O acréscimo vale para o candidato em quem este dado resulta em "sim": um campo de sim
+              ou não do formulário de inscrição, como o pedido do acréscimo, ou um dado que o
               processo deriva assim, sem depender do que só o formulário de isenção coleta. A
               publicação exige a escolha.
             </span>
-            @if (fatosDeElegibilidade().length === 0 && store.aceitaEdicao()) {
+            @if (dadosDeElegibilidade().length === 0 && store.aceitaEdicao()) {
               <div class="alert alert--info" role="status" id="f-fada-elegibilidade-vazia">
                 @if (formularioMontado()) {
                   <p>
@@ -245,17 +245,17 @@
                 </button>
               </div>
             }
-            @if (fatoEscolhidoForaDoFormulario(); as codigo) {
+            @if (dadoEscolhidoForaDoFormulario(); as codigo) {
               <span class="field__hint" id="f-fada-elegibilidade-erro" role="alert">
-                O fato {{ rotuloDoFatoForaDoFormulario() }} não está mais no formulário de inscrição
+                O dado {{ rotuloDoDadoForaDoFormulario() }} não está mais no formulário de inscrição
                 como campo de sim ou não, nem é derivado assim pelo processo. Escolha outro ou volte
                 a incluí-lo.
               </span>
             }
-            @if (recusasDoCampo('fatoElegibilidade').length > 0) {
+            @if (recusasDoCampo('dadoElegibilidade').length > 0) {
               <ui-recusa-do-campo
-                id="f-fada-fatoElegibilidade-recusa"
-                [recusas]="recusasDoCampo('fatoElegibilidade')"
+                id="f-fada-dadoElegibilidade-recusa"
+                [recusas]="recusasDoCampo('dadoElegibilidade')"
               />
             }
           </div>

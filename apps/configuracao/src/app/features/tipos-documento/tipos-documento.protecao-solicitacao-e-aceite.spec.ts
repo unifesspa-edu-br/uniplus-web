@@ -118,7 +118,7 @@ describe('TiposDocumentoPage — solicitação e aceite da proteção de dados',
       enviar().click();
       const post = p.http.expectOne(SOLICITACOES);
       expect(post.request.body).toEqual({ itens: [{ cadastro: 'TIPO_DOCUMENTO', id: laudo.id }] });
-      post.flush({ tiposDeDocumento: 1, fatos: 0 });
+      post.flush({ tiposDeDocumento: 1, dados: 0 });
       await p.propagar();
     });
 
@@ -144,7 +144,7 @@ describe('TiposDocumentoPage — solicitação e aceite da proteção de dados',
       enviar().click();
       const post = p.http.expectOne(SOLICITACOES);
       expect(post.request.headers.get('Idempotency-Key')).toBeTruthy();
-      post.flush({ tiposDeDocumento: 1, fatos: 0 });
+      post.flush({ tiposDeDocumento: 1, dados: 0 });
       await p.propagar();
       p.atenderProtecao([pendencia(laudo, { situacao: 'SOLICITADA' })]);
       await p.propagar();
@@ -251,7 +251,7 @@ describe('TiposDocumentoPage — solicitação e aceite da proteção de dados',
       const outra = p.http.expectOne(SOLICITACOES);
       expect(outra.request.headers.get('Idempotency-Key')).not.toBe(chave);
       expect(outra.request.body.itens).toHaveLength(1);
-      outra.flush({ tiposDeDocumento: 1, fatos: 0 });
+      outra.flush({ tiposDeDocumento: 1, dados: 0 });
       await p.propagar();
     });
 

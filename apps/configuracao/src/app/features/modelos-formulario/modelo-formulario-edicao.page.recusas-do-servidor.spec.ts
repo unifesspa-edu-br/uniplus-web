@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture } from '@angular/core/testing';
 import {
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
 import {
@@ -44,11 +44,11 @@ describe('ModeloFormularioEdicaoPage', () => {
 
   async function carregar(
     doModelo: ModeloFormularioView = modelo,
-    fatosExtras: readonly FatoDoCatalogoDto[] = [],
+    dadosExtras: readonly DadoDoCatalogoDto[] = [],
     fases: readonly object[] = FASES,
     falhando: readonly string[] = [],
   ): Promise<HTMLElement> {
-    responderCarga(controller, { modelo: doModelo, fatosExtras, fases, falhando });
+    responderCarga(controller, { modelo: doModelo, dadosExtras, fases, falhando });
     return propagar();
   }
 
@@ -69,7 +69,7 @@ describe('ModeloFormularioEdicaoPage', () => {
               code: 'x',
               message: 'O rótulo passou do tamanho.',
             },
-            { field: 'conteudo', code: 'y', message: 'O item cita fato que vem depois dele.' },
+            { field: 'conteudo', code: 'y', message: 'O item cita dado que vem depois dele.' },
           ],
         }),
         PROBLEMA,
@@ -79,7 +79,7 @@ describe('ModeloFormularioEdicaoPage', () => {
     const item = depois.querySelector('[aria-labelledby="cfg-modelo-item-ESCOLA_PUBLICA-titulo"]');
     expect(item?.textContent).toContain('O rótulo passou do tamanho.');
     const resumo = depois.querySelector('.cfg-modelo-resumo');
-    expect(resumo?.textContent).toContain('O item cita fato que vem depois dele.');
+    expect(resumo?.textContent).toContain('O item cita dado que vem depois dele.');
     expect(resumo?.textContent).not.toContain('O rótulo passou do tamanho.');
   });
 
@@ -98,7 +98,7 @@ describe('ModeloFormularioEdicaoPage', () => {
             {
               field: 'conteudo.documentosExigidos[0].quando',
               code: 'x',
-              message: 'A condição cita fato que o modelo não coleta.',
+              message: 'A condição cita dado que o modelo não coleta.',
             },
           ],
         }),
@@ -109,9 +109,9 @@ describe('ModeloFormularioEdicaoPage', () => {
     const documento = depois.querySelector(
       '[aria-labelledby="cfg-modelo-docs-doc-0-titulo"]',
     ) as HTMLElement;
-    expect(documento.textContent).toContain('A condição cita fato que o modelo não coleta.');
+    expect(documento.textContent).toContain('A condição cita dado que o modelo não coleta.');
     expect(depois.querySelector('.cfg-modelo-resumo')?.textContent).not.toContain(
-      'A condição cita fato',
+      'A condição cita dado',
     );
     expect(
       (depois.querySelector('#cfg-modelo-docs-doc-0-tipo') as HTMLSelectElement).disabled,
@@ -200,7 +200,7 @@ describe('ModeloFormularioEdicaoPage', () => {
     const tela = await carregar();
 
     const depois = await recusar(tela, [
-      { field: 'conteudo', code: 'y', message: 'O item cita fato que vem depois dele.' },
+      { field: 'conteudo', code: 'y', message: 'O item cita dado que vem depois dele.' },
     ]);
 
     expect(document.activeElement).toBe(depois.querySelector('#cfg-modelo-resumo'));

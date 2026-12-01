@@ -62,7 +62,7 @@ test.describe('Classificação, FADA e desempate — matriz DS @ds', () => {
 
       await page.getByRole('button', { name: '+ Acrescentar critério' }).click();
       await regraDoCriterio.nth(2).selectOption('DESEMPATE_CONDICAO_SOBRE_DADO|1.0');
-      await page.getByLabel('Fato do candidato', { exact: true }).selectOption('RENDA_PER_CAPITA');
+      await page.getByLabel('Dado do candidato', { exact: true }).selectOption('RENDA_PER_CAPITA');
       await page.getByLabel('Comparação', { exact: true }).selectOption('MENOR_IGUAL');
       await page.getByLabel('Valor', { exact: true }).fill('1');
 

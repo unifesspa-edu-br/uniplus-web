@@ -15,10 +15,10 @@ import {
 import type { DefinicaoPagina, DefinicaoGrupo, DefinicaoItem } from './definicao-do-formulario';
 import {
   e,
-  type EstadoDoFato,
+  type EstadoDoDado,
   FALSO,
-  type FatoResolvido,
-  type Fatos,
+  type DadoResolvido,
+  type Dados,
   INDETERMINADO,
   NAO_APLICAVEL,
   NAO_INFORMADO,
@@ -26,29 +26,29 @@ import {
   type Ternario,
   VERDADEIRO,
 } from './logica';
-import { ehParentescoDoCandidato, FATO_PARENTESCO } from './ocorrencia-do-candidato';
+import { ehParentescoDoCandidato, DADO_PARENTESCO } from './ocorrencia-do-candidato';
 import { avaliarOuVerdadeiro } from './predicado';
 
 type FabricaDoGrupo = (
-  estado: EstadoDoFato,
+  estado: EstadoDoDado,
   ocorrencias: readonly OcorrenciaAvaliadaInterna[],
   contagemValida?: boolean,
   ocorrenciaDoCandidatoValida?: boolean,
 ) => GrupoAvaliadoInterno;
 
-type ContextoDosSubitens = ContextoDoItem & { fatos: Map<string, FatoResolvido> };
+type ContextoDosSubitens = ContextoDoItem & { dados: Map<string, DadoResolvido> };
 
 interface ContextoDoGrupo {
   readonly pagina: DefinicaoPagina;
   readonly grupo: DefinicaoGrupo;
   readonly entrada: EntradaDaAvaliacao;
-  readonly fatos: Fatos;
+  readonly dados: Dados;
   readonly obrigatorio: Ternario;
   readonly avaliacao: FabricaDoGrupo;
 }
 
 /**
- * O grupo e, se aparece e foi respondido, cada ocorrência com os fatos do candidato e os subitens
+ * O grupo e, se aparece e foi respondido, cada ocorrência com os dados do candidato e os subitens
  * anteriores dela. A contagem fora do mínimo e do máximo, e a lista do grupo que inclui o candidato
  * sem exatamente uma ocorrência dele, não valem como resposta.
  */
@@ -56,23 +56,23 @@ export function avaliarGrupo(
   pagina: DefinicaoPagina,
   grupo: DefinicaoGrupo,
   entrada: EntradaDaAvaliacao,
-  fatos: Fatos,
+  dados: Dados,
 ): GrupoAvaliadoInterno {
-  const visivel = visibilidadeDoGrupo(pagina, grupo, fatos);
-  const obrigatorio = obrigatorioSeVisivel(visivel, grupo.obrigatoriedade, fatos);
+  const visivel = visibilidadeDoGrupo(pagina, grupo, dados);
+  const obrigatorio = obrigatorioSeVisivel(visivel, grupo.obrigatoriedade, dados);
   const avaliacao = fabricaDoGrupo(pagina, grupo, { visivel, obrigatorio });
 
   if (visivel === FALSO) return avaliacao(NAO_APLICAVEL, []);
   if (visivel === INDETERMINADO) return avaliacao(INDETERMINADO, []);
-  return avaliarOcorrenciasDoGrupo({ pagina, grupo, entrada, fatos, obrigatorio, avaliacao });
+  return avaliarOcorrenciasDoGrupo({ pagina, grupo, entrada, dados, obrigatorio, avaliacao });
 }
 
 function visibilidadeDoGrupo(
   pagina: DefinicaoPagina,
   grupo: DefinicaoGrupo,
-  fatos: Fatos,
+  dados: Dados,
 ): Ternario {
-  return e(avaliarOuVerdadeiro(pagina.exibicao, fatos), avaliarOuVerdadeiro(grupo.exibicao, fatos));
+  return e(avaliarOuVerdadeiro(pagina.exibicao, dados), avaliarOuVerdadeiro(grupo.exibicao, dados));
 }
 
 interface AparenciaDoGrupo {
@@ -113,12 +113,12 @@ function avaliarOcorrenciasDoGrupo(contexto: ContextoDoGrupo): GrupoAvaliadoInte
   return avaliacao(estadoDoGrupoRespondido(obrigatorio, ocorrencias), ocorrencias);
 }
 
-function contextoDaPagina({ pagina, entrada, fatos }: ContextoDoGrupo): ContextoDaPagina {
+function contextoDaPagina({ pagina, entrada, dados }: ContextoDoGrupo): ContextoDaPagina {
   return {
     paginaCodigo: pagina.codigo,
     paginaConcluida: entrada.paginasConcluidas.has(pagina.codigo),
     diaDoEnvio: entrada.diaDoEnvio,
-    fatos,
+    dados,
   };
 }
 
@@ -150,7 +150,7 @@ function contagemDeOcorrenciasValida(
 function estadoDoGrupoRespondido(
   obrigatorio: Ternario,
   ocorrencias: readonly OcorrenciaAvaliadaInterna[],
-): EstadoDoFato {
+): EstadoDoDado {
   if (ocorrencias.length === 0) {
     if (obrigatorio === FALSO) return NAO_INFORMADO;
     return obrigatorio === VERDADEIRO ? RESOLVIDO : INDETERMINADO;
@@ -160,56 +160,56 @@ function estadoDoGrupoRespondido(
 
 function temUmaOcorrenciaDoCandidato(ocorrencias: readonly OcorrenciaRespondida[]): boolean {
   return (
-    ocorrencias.filter((o) => ehParentescoDoCandidato(o.respostas.get(FATO_PARENTESCO))).length ===
+    ocorrencias.filter((o) => ehParentescoDoCandidato(o.respostas.get(DADO_PARENTESCO))).length ===
     1
   );
 }
 
-/** Os subitens em ordem, cada um com os fatos do candidato e os subitens anteriores da mesma ocorrência. */
+/** Os subitens em ordem, cada um com os dados do candidato e os subitens anteriores da mesma ocorrência. */
 function avaliarOcorrencia(
   grupo: DefinicaoGrupo,
   ocorrencia: OcorrenciaRespondida,
   contextoDaPagina: ContextoDaPagina,
 ): OcorrenciaAvaliadaInterna {
-  const { itens, fatos } = avaliarSubitensEmOrdem(grupo, ocorrencia, contextoDaPagina);
-  const estado = estadoDaOcorrencia(fatos);
-  return { id: ocorrencia.id, itens, fatos, estado };
+  const { itens, dados } = avaliarSubitensEmOrdem(grupo, ocorrencia, contextoDaPagina);
+  const estado = estadoDaOcorrencia(dados);
+  return { id: ocorrencia.id, itens, dados, estado };
 }
 
 function avaliarSubitensEmOrdem(
   grupo: DefinicaoGrupo,
   ocorrencia: OcorrenciaRespondida,
   contextoDaPagina: ContextoDaPagina,
-): { itens: ItemAvaliado[]; fatos: Map<string, FatoResolvido> } {
-  const fatos = new Map<string, FatoResolvido>();
+): { itens: ItemAvaliado[]; dados: Map<string, DadoResolvido> } {
+  const dados = new Map<string, DadoResolvido>();
   const contextoDoItem = contextoDosSubitens(contextoDaPagina);
   const itens: ItemAvaliado[] = [];
   for (const subitem of grupo.subitens) {
-    itens.push(avaliarSubitem(subitem, ocorrencia, contextoDoItem, fatos));
+    itens.push(avaliarSubitem(subitem, ocorrencia, contextoDoItem, dados));
   }
-  return { itens, fatos };
+  return { itens, dados };
 }
 
 function contextoDosSubitens(pagina: ContextoDaPagina): ContextoDosSubitens {
-  return { ...pagina, visivelDoContentor: VERDADEIRO, fatos: new Map(pagina.fatos) };
+  return { ...pagina, visivelDoContentor: VERDADEIRO, dados: new Map(pagina.dados) };
 }
 
 function avaliarSubitem(
   subitem: DefinicaoItem,
   ocorrencia: OcorrenciaRespondida,
   contexto: ContextoDosSubitens,
-  fatos: Map<string, FatoResolvido>,
+  dados: Map<string, DadoResolvido>,
 ): ItemAvaliado {
-  const { fato, avaliacao } = avaliarItem(
+  const { dado, avaliacao } = avaliarItem(
     subitem,
-    ocorrencia.respostas.get(subitem.fatoCodigo),
+    ocorrencia.respostas.get(subitem.dadoCodigo),
     contexto,
   );
-  contexto.fatos.set(subitem.fatoCodigo, fato);
-  fatos.set(subitem.fatoCodigo, fato);
+  contexto.dados.set(subitem.dadoCodigo, dado);
+  dados.set(subitem.dadoCodigo, dado);
   return avaliacao;
 }
 
-function estadoDaOcorrencia(fatos: Fatos): EstadoDoFato {
-  return [...fatos.values()].some((f) => f.estado === INDETERMINADO) ? INDETERMINADO : RESOLVIDO;
+function estadoDaOcorrencia(dados: Dados): EstadoDoDado {
+  return [...dados.values()].some((f) => f.estado === INDETERMINADO) ? INDETERMINADO : RESOLVIDO;
 }

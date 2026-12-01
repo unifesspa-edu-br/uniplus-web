@@ -120,7 +120,7 @@ const ATIPICOS: readonly [string, IdaEVolta, DocumentoDaConfiguracao][] = [
         fator: 1e-7,
         baseLegalCodigo: ' BASE ',
         descricao: 'Descrição gravada',
-        codigoDoDadoDeElegibilidade: ' FATO ',
+        codigoDoDadoDeElegibilidade: ' DADO ',
       },
       identificacao: { nome: 'Depois do FADA' },
     }),

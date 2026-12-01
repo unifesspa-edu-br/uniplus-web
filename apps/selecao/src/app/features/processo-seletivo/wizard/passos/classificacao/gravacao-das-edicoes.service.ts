@@ -17,7 +17,7 @@ export class GravacaoDasEdicoes {
     this.gravacaoDoProcesso?.gravacaoConfirmadaNaRepeticao
       .pipe(takeUntilDestroyed())
       .subscribe(({ recurso }) => {
-        if (recurso === 'opcoesDeclaradas' && this.pendentes) {
+        if (recurso === 'opcoesDosDados' && this.pendentes) {
           this.limpar();
           this.registrarAceitas(this.pendentes.edicoes, this.pendentes.maximo);
         }

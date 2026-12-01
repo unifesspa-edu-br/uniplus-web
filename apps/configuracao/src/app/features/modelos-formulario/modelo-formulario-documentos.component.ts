@@ -2,8 +2,8 @@ import { comEscopoPeloCodigo } from '@uniplus/shared-data/configuracao';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
   EditorDeDocumentosExigidosComponent,
-  fatosCitaveisPelosTermos,
-  fatosOferecidos,
+  dadosCitaveisPelosTermos,
+  dadosOferecidos,
   type ConteudoDoFormulario,
   type DocumentoExigidoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
@@ -13,7 +13,7 @@ import type { ModeloFormularioEdicaoStore } from './modelo-formulario-edicao.sto
 type Edicao = EdicaoDoConteudoDoModelo;
 type Store = ModeloFormularioEdicaoStore;
 
-/** Os documentos que o modelo exige: o editor, com os fatos que as condições podem citar. */
+/** Os documentos que o modelo exige: o editor, com os dados que as condições podem citar. */
 @Component({
   selector: 'cfg-modelo-formulario-documentos',
   imports: [EditorDeDocumentosExigidosComponent],
@@ -22,7 +22,7 @@ type Store = ModeloFormularioEdicaoStore;
 })
 export class ModeloFormularioDocumentosComponent {
   readonly conteudo = input.required<ConteudoDoFormulario>();
-  readonly fatos = input.required<ReturnType<Store['fatos']>>();
+  readonly dados = input.required<ReturnType<Store['dados']>>();
   readonly fases = input.required<ReturnType<Store['fases']>>();
   readonly tiposDeDocumento = input.required<ReturnType<Store['tiposDeDocumento']>>();
   readonly consequencias = input.required<ReturnType<Store['consequencias']>>();
@@ -33,11 +33,11 @@ export class ModeloFormularioDocumentosComponent {
   readonly documentosChange = output<readonly DocumentoExigidoDoFormulario[]>();
 
   readonly documentosExigidos = computed(() => this.conteudo().documentosExigidos ?? []);
-  readonly fatosCitaveis = computed(() => fatosCitaveisPelosTermos(this.conteudo()));
-  readonly fatosDosDocumentos = computed(() =>
-    fatosOferecidos(
-      comEscopoPeloCodigo(this.fatos()),
-      this.fatosCitaveis(),
+  readonly dadosCitaveis = computed(() => dadosCitaveisPelosTermos(this.conteudo()));
+  readonly dadosDosDocumentos = computed(() =>
+    dadosOferecidos(
+      comEscopoPeloCodigo(this.dados()),
+      this.dadosCitaveis(),
       this.documentosExigidos().map((d) => d.quando),
       this.comMunicipios(),
     ),

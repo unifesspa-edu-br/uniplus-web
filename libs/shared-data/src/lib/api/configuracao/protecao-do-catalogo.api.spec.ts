@@ -60,7 +60,7 @@ describe('ProtecaoDoCatalogoApi', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ itens });
     expect(req.request.headers.get('Idempotency-Key')).toBe('k');
-    req.flush({ tiposDeDocumento: 0, fatos: 1 });
+    req.flush({ tiposDeDocumento: 0, dados: 1 });
     await promise;
   });
 
@@ -105,7 +105,7 @@ describe('ProtecaoDoCatalogoApi', () => {
 
   it.each([
     ['TIPO_DOCUMENTO', 'tipos-documento'],
-    [ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO, 'fatos'],
+    [ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO, 'dados'],
   ] as const)(
     'manifestacoes() lê o histórico de %s pelo segmento do cadastro',
     async (cadastro, segmento) => {

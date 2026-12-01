@@ -68,25 +68,25 @@ describe('destino de cada pendência no painel', () => {
   it('leva ao passo Formulários a fase em chamadas sem formulário obrigatório, com a orientação', () => {
     const codigo = 'formulario_chamadas_sem_obrigatorio';
 
-    expect(rotuloDoItem(codigo, 'coleta_de_fatos')).toBe('Formulários');
-    expect(orientacaoDoItem(codigo, 'coleta_de_fatos')).toContain(
+    expect(rotuloDoItem(codigo, 'coleta_de_dados')).toBe('Formulários');
+    expect(orientacaoDoItem(codigo, 'coleta_de_dados')).toContain(
       'formulário obrigatório ligado a cada fase organizada em chamadas',
     );
   });
 
   /**
-   * Os fatos coletados, as regras de derivação e a âncora da apuração de idade são declarados
+   * Os dados coletados, as regras de derivação e a âncora da apuração de idade são declarados
    * no formulário de inscrição — antes de ele existir como passo, esta dimensão inteira ficava
    * sem destino e o operador lia a pendência sem ter para onde ir.
    */
-  it('leva ao passo Formulários a pendência de coleta de fatos', () => {
-    expect(rotuloDoItem('derivacao_fatos_citados_inexistentes', 'coleta_de_fatos')).toBe(
+  it('leva ao passo Formulários a pendência de coleta de dados', () => {
+    expect(rotuloDoItem('derivacao_dados_citados_inexistentes', 'coleta_de_dados')).toBe(
       'Formulários',
     );
-    expect(rotuloDoItem('referencia_temporal_ausente_com_gatilho_etario', 'coleta_de_fatos')).toBe(
+    expect(rotuloDoItem('referencia_temporal_ausente_com_gatilho_etario', 'coleta_de_dados')).toBe(
       'Formulários',
     );
-    expect(rotuloDoItem('grafo_dependencia_com_ciclo', 'coleta_de_fatos')).toBe('Formulários');
+    expect(rotuloDoItem('grafo_dependencia_com_ciclo', 'coleta_de_dados')).toBe('Formulários');
   });
 
   /**
@@ -95,13 +95,13 @@ describe('destino de cada pendência no painel', () => {
    * para o formulário mostraria a âncora já declarada, sem nada a corrigir ali.
    */
   it('manda ao cronograma o que depende da data da fase, e ao atendimento o que depende da oferta', () => {
-    expect(rotuloDoItem('referencia_temporal_extremo_da_fase_ausente', 'coleta_de_fatos')).toBe(
+    expect(rotuloDoItem('referencia_temporal_extremo_da_fase_ausente', 'coleta_de_dados')).toBe(
       'Cronograma',
     );
-    expect(rotuloDoItem('referencia_temporal_fim_inscricao_indisponivel', 'coleta_de_fatos')).toBe(
+    expect(rotuloDoItem('referencia_temporal_fim_inscricao_indisponivel', 'coleta_de_dados')).toBe(
       'Cronograma',
     );
-    expect(rotuloDoItem('fato_coletavel_sem_valores_ofertados', 'coleta_de_fatos')).toBe(
+    expect(rotuloDoItem('dado_coletavel_sem_valores_ofertados', 'coleta_de_dados')).toBe(
       'Atend. especial',
     );
   });
@@ -220,18 +220,18 @@ describe('destino de cada pendência no painel', () => {
     });
 
     it('leva o formulário de inscrição sem o campo da edição do ENEM aos Formulários', () => {
-      expect(rotuloDoItem('formulario_inscricao_sem_edicao_enem', 'coleta_de_fatos')).toBe(
+      expect(rotuloDoItem('formulario_inscricao_sem_edicao_enem', 'coleta_de_dados')).toBe(
         'Formulários',
       );
-      expect(orientacaoDoItem('formulario_inscricao_sem_edicao_enem', 'coleta_de_fatos')).toBe(
+      expect(orientacaoDoItem('formulario_inscricao_sem_edicao_enem', 'coleta_de_dados')).toBe(
         'Inclua no formulário de inscrição o campo da edição do ENEM, obrigatório para todo candidato e fora de seção ou campo condicional.',
       );
     });
 
-    it('leva o fato que decide quem recebe o acréscimo ao passo FADA', () => {
-      expect(rotuloDoItem('fada_fato_de_elegibilidade', 'fada')).toBe('Fator de Atenuação');
-      expect(orientacaoDoItem('fada_fato_de_elegibilidade', 'fada')).toBe(
-        'Escolha quem recebe o acréscimo: um campo de sim ou não do formulário de inscrição, fora de grupo, ou um fato que o processo deriva como sim ou não, conhecido até a inscrição e sem depender do que só o formulário de isenção coleta.',
+    it('leva o dado que decide quem recebe o acréscimo ao passo FADA', () => {
+      expect(rotuloDoItem('fada_dado_de_elegibilidade', 'fada')).toBe('Fator de Atenuação');
+      expect(orientacaoDoItem('fada_dado_de_elegibilidade', 'fada')).toBe(
+        'Escolha quem recebe o acréscimo: um campo de sim ou não do formulário de inscrição, fora de grupo, ou um dado que o processo deriva como sim ou não, conhecido até a inscrição e sem depender do que só o formulário de isenção coleta.',
       );
     });
 

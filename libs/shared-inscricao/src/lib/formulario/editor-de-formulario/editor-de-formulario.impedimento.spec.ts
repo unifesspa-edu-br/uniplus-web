@@ -2,8 +2,8 @@ import { EMPTY } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { BUSCA_DE_MUNICIPIOS } from '@uniplus/shared-ui/components';
-import { CenarioDoEditorDeFormulario, conteudo, fato, item } from './editor-de-formulario.testing';
-import type { ConteudoDoFormulario, FatoDoFormulario } from './modelo/tipos';
+import { CenarioDoEditorDeFormulario, conteudo, dado, item } from './editor-de-formulario.testing';
+import type { ConteudoDoFormulario, DadoDoFormulario } from './modelo/tipos';
 
 describe('EditorDeFormularioComponent: impedimento', () => {
   let cenario: CenarioDoEditorDeFormulario;
@@ -29,7 +29,7 @@ describe('EditorDeFormularioComponent: impedimento', () => {
 
     const ligado = cenario.emitidos.at(-1)?.itens?.[0];
     expect(ligado?.regras.obrigatoriedade.tipo).toBe('SEMPRE');
-    expect(ligado?.regras.impedimento?.quando?.[0]?.[0]?.fato).toBe('A');
+    expect(ligado?.regras.impedimento?.quando?.[0]?.[0]?.dado).toBe('A');
   });
 
   it('impedimento sem mensagem e sem citar o próprio campo avisa com role="alert" e aria-invalid', () => {
@@ -39,7 +39,7 @@ describe('EditorDeFormularioComponent: impedimento', () => {
         item('A', 0, {
           regras: {
             impedimento: {
-              quando: [[{ fato: 'B', operador: 'IGUAL', valor: true }]],
+              quando: [[{ dado: 'B', operador: 'IGUAL', valor: true }]],
               mensagem: '',
             },
           },
@@ -68,8 +68,8 @@ describe('EditorDeFormularioComponent: impedimento com a busca de municípios', 
       { provide: BUSCA_DE_MUNICIPIOS, useValue: () => EMPTY },
     ]);
     cenario.montar();
-    const municipio: FatoDoFormulario = {
-      ...fato('MUNICIPIO'),
+    const municipio: DadoDoFormulario = {
+      ...dado('MUNICIPIO'),
       dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
       fonteValores: { codigo: 'MUNICIPIOS', rotulo: 'MUNICIPIOS' },
     };
@@ -86,7 +86,7 @@ describe('EditorDeFormularioComponent: impedimento com a busca de municípios', 
     caixa?.click();
 
     expect(cenario.emitidos.at(-1)?.itens?.[0]?.regras.impedimento?.quando).toEqual([
-      [{ fato: 'MUNICIPIO', operador: 'IGUAL', valor: '' }],
+      [{ dado: 'MUNICIPIO', operador: 'IGUAL', valor: '' }],
     ]);
   });
 });

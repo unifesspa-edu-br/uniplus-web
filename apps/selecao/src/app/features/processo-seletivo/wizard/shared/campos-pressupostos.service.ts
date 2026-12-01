@@ -17,20 +17,20 @@ import { conteudoInicial, type ConteudoDoFormulario } from '@uniplus/shared-insc
 
 import type { RotuloDePasso } from '../processo-seletivo.data';
 import { ProcessoSeletivoStore } from '../processo-seletivo.store';
-import { CatalogoDeFatos } from '../passos/cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../passos/cronograma/catalogos/catalogo-de-dados.service';
 import {
-  fatosCitadosPelaDerivacao,
-  fatosCitadosPeloPredicado,
+  dadosCitadosPelaDerivacao,
+  dadosCitadosPeloPredicado,
 } from '../passos/formulario/citantes-no-processo';
 import {
-  fatosAcrescentados,
+  dadosAcrescentados,
   formularioDaInscricaoDoServidor,
   formularioDoServidor,
 } from '../passos/formulario/formulario-do-processo';
 import {
   comFormulario,
   conteudoDaInscricao,
-  fatosColetadosPelasOutras,
+  dadosColetadosPelasOutras,
   formularioDaInscricao,
 } from '../passos/formulario/formularios-do-rascunho';
 import { CadastroInicial } from './cadastro-inicial.service';
@@ -70,21 +70,21 @@ function recusadoPeloServidor(motivo: string, problema: ProblemDetails): CamposP
 }
 
 /**
- * Os fatos que as regras de aplicabilidade das modalidades ofertadas citam, com os que citam as
- * derivações que o processo configura para os fatos citados.
+ * Os dados que as regras de aplicabilidade das modalidades ofertadas citam, com os que citam as
+ * derivações que o processo configura para os dados citados.
  *
  * A modalidade do candidato e a opção pelas cotas da lei saem das modalidades ofertadas, no
  * servidor, e as regras delas não chegam ao assistente: o que elas citam vem com o modelo de
  * inscrição, e a publicação recusa a regra que cita o que o processo não coleta nem deriva.
  */
-export function fatosCitadosPelasModalidadesOfertadas(
+export function dadosCitadosPelasModalidadesOfertadas(
   servidor: ProcessoSeletivoDto,
 ): ReadonlySet<string> {
   const derivacoes = new Map(
-    (servidor.regrasDerivacao ?? []).map((config) => [config.codigoFato, config.regras]),
+    (servidor.regrasDerivacao ?? []).map((config) => [config.codigoDado, config.regras]),
   );
   const citados = regrasDasModalidadesOfertadas(servidor).flatMap((modalidade) =>
-    fatosCitadosPeloPredicado(modalidade.regra),
+    dadosCitadosPeloPredicado(modalidade.regra),
   );
   return comOsCitadosPelasDerivacoes(citados, derivacoes);
 }
@@ -95,10 +95,10 @@ function comOsCitadosPelasDerivacoes(
 ): ReadonlySet<string> {
   const citados = new Set<string>();
   const pendentes = [...citacoes];
-  for (let fato = pendentes.pop(); fato !== undefined; fato = pendentes.pop()) {
-    if (citados.has(fato)) continue;
-    citados.add(fato);
-    pendentes.push(...fatosCitadosPelaDerivacao(derivacoes.get(fato)));
+  for (let dado = pendentes.pop(); dado !== undefined; dado = pendentes.pop()) {
+    if (citados.has(dado)) continue;
+    citados.add(dado);
+    pendentes.push(...dadosCitadosPelaDerivacao(derivacoes.get(dado)));
   }
   return citados;
 }
@@ -106,7 +106,7 @@ function comOsCitadosPelasDerivacoes(
 const FORMULARIO_NAO_RELIDO =
   'O formulário de inscrição foi criado, mas não foi possível relê-lo para acrescentar os campos. Tente gravar de novo.';
 const CATALOGO_INDISPONIVEL =
-  'O catálogo de fatos do candidato ainda não carregou, e sem ele não é possível pôr no formulário de inscrição as perguntas de que o processo depende. Grave de novo em instantes.';
+  'O catálogo de dados do candidato ainda não carregou, e sem ele não é possível pôr no formulário de inscrição as perguntas de que o processo depende. Grave de novo em instantes.';
 
 export function mensagemDosDesconhecidos(
   rotuloDoPasso: RotuloDePasso,
@@ -116,8 +116,8 @@ export function mensagemDosDesconhecidos(
 }
 
 /**
- * Os campos do formulário de inscrição que o processo pressupõe: os que coletam os fatos que as
- * exigências e as regras das modalidades ofertadas citam. O servidor recusa a regra que cita fato
+ * Os campos do formulário de inscrição que o processo pressupõe: os que coletam os dados que as
+ * exigências e as regras das modalidades ofertadas citam. O servidor recusa a regra que cita dado
  * que o processo não coleta; este serviço põe os campos antes, para o operador não precisar
  * lembrar que decidir quem concorre ou de quem o documento é cobrado mexe no formulário.
  */
@@ -127,15 +127,15 @@ export class GravacaoDosCamposPressupostos {
   private readonly cadastro = inject(CadastroInicial);
   private readonly api = inject(ProcessosSeletivosApi);
   private readonly problemI18n = inject(ProblemI18nService);
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
 
-  /** O formulário de inscrição gravado já coleta todos os fatos citados. */
+  /** O formulário de inscrição gravado já coleta todos os dados citados. */
   coletaTudo(servidor: ProcessoSeletivoDto, citados: ReadonlySet<string>): boolean {
     return this.planejar(servidor, citados).coletaTudo();
   }
 
   /**
-   * Põe no formulário de inscrição os campos que coletam os fatos citados, e grava.
+   * Põe no formulário de inscrição os campos que coletam os dados citados, e grava.
    *
    * Parte do estado do SERVIDOR e aplica a ele só o que falta: as edições ainda não gravadas do
    * passo Formulário são dele, e ir junto aqui as gravaria por um caminho que o operador não
@@ -173,9 +173,9 @@ export class GravacaoDosCamposPressupostos {
     const codigo = inscricao?.codigo ?? '';
     return new PlanoDosCamposPressupostos(servidor, {
       citados,
-      catalogo: comEscopoPeloCodigo(this.catalogoDeFatos.fatos()),
-      valoresDoDocumento: this.catalogoDeFatos.valoresDoDocumento(),
-      fatosDosOutrosFormularios: fatosColetadosPelasOutras(rascunho.formularios, codigo),
+      catalogo: comEscopoPeloCodigo(this.catalogoDeDados.dados()),
+      valoresDoDocumento: this.catalogoDeDados.valoresDoDocumento(),
+      dadosDosOutrosFormularios: dadosColetadosPelasOutras(rascunho.formularios, codigo),
       codigoParaCriar: inscricao?.gravado === false ? codigo : null,
     });
   }
@@ -238,9 +238,9 @@ export class GravacaoDosCamposPressupostos {
     plano: PlanoDosCamposPressupostos,
     passoGravador: RotuloDePasso,
   ): CamposPressupostos | null {
-    if (plano.fatosNaoColetados().length === 0) return null;
-    if (this.catalogoDeFatos.carregando() || this.catalogoDeFatos.erro() !== null) {
-      this.catalogoDeFatos.carregar();
+    if (plano.dadosNaoColetados().length === 0) return null;
+    if (this.catalogoDeDados.carregando() || this.catalogoDeDados.erro() !== null) {
+      this.catalogoDeDados.carregar();
       return { tipo: 'recusados', motivo: CATALOGO_INDISPONIVEL };
     }
     const desconhecidos = plano.desconhecidosDoCatalogo();
@@ -257,7 +257,7 @@ export class GravacaoDosCamposPressupostos {
     const antes = this.conteudoDaInscricaoNoRascunho(servidor);
     const depois = await this.levarAoRascunho(processoId, servidor, plano);
     if (depois === 'obsoleto') return;
-    const acrescentados = fatosAcrescentados(antes, depois);
+    const acrescentados = dadosAcrescentados(antes, depois);
     if (acrescentados.length > 0) {
       this.store.camposPostosPelasExigencias.update((atual) =>
         atual.comOsQueEntraram(acrescentados),

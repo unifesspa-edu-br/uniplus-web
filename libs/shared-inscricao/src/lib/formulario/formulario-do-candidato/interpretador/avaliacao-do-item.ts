@@ -4,11 +4,11 @@ import {
   e,
   estaVazia,
   FALSO,
-  FATO_INDETERMINADO,
-  FATO_NAO_APLICAVEL,
-  FATO_NAO_INFORMADO,
-  type FatoResolvido,
-  type Fatos,
+  DADO_INDETERMINADO,
+  DADO_NAO_APLICAVEL,
+  DADO_NAO_INFORMADO,
+  type DadoResolvido,
+  type Dados,
   INDETERMINADO,
   resolvido,
   type Ternario,
@@ -18,12 +18,12 @@ import { avaliarOuVerdadeiro, avaliarPredicado } from './predicado';
 import type { ValorJson } from './regras-do-formulario';
 import { juntarOpcoes, type OpcoesDaRestricao, type Restricao } from './restricoes';
 
-/** Onde o campo está: a seção, se já foi concluída, o dia do envio e os fatos conhecidos até ele. */
+/** Onde o campo está: a seção, se já foi concluída, o dia do envio e os dados conhecidos até ele. */
 export interface ContextoDaPagina {
   readonly paginaCodigo: string;
   readonly paginaConcluida: boolean;
   readonly diaDoEnvio: string | null;
-  readonly fatos: Fatos;
+  readonly dados: Dados;
 }
 
 export interface ContextoDoItem extends ContextoDaPagina {
@@ -34,7 +34,7 @@ export interface ContextoDoItem extends ContextoDaPagina {
 }
 
 export interface ItemResolvido {
-  readonly fato: FatoResolvido;
+  readonly dado: DadoResolvido;
   readonly avaliacao: ItemAvaliado;
 }
 
@@ -51,20 +51,20 @@ export function avaliarItem(
   contexto: ContextoDoItem,
 ): ItemResolvido {
   const aparencia = aparenciaDoItem(item, contexto);
-  const concluir = (fato: FatoResolvido, violadas: readonly Restricao[] = []): ItemResolvido =>
-    resolverItem(item, contexto, aparencia, { fato, violadas });
-  if (aparencia.visivel === FALSO) return concluir(FATO_NAO_APLICAVEL);
-  if (aparencia.visivel === INDETERMINADO) return concluir(FATO_INDETERMINADO);
+  const concluir = (dado: DadoResolvido, violadas: readonly Restricao[] = []): ItemResolvido =>
+    resolverItem(item, contexto, aparencia, { dado, violadas });
+  if (aparencia.visivel === FALSO) return concluir(DADO_NAO_APLICAVEL);
+  if (aparencia.visivel === INDETERMINADO) return concluir(DADO_INDETERMINADO);
   const conferida = conferirResposta(item, resposta, contexto);
-  if (conferida.fato !== null) return concluir(conferida.fato);
-  return concluir(fatoSemResposta(aparencia, contexto), conferida.violadas);
+  if (conferida.dado !== null) return concluir(conferida.dado);
+  return concluir(dadoSemResposta(aparencia, contexto), conferida.violadas);
 }
 
 function aparenciaDoItem(item: DefinicaoItem, contexto: ContextoDoItem): Aparencia {
-  const { fatos } = contexto;
-  const visivel = e(contexto.visivelDoContentor, avaliarOuVerdadeiro(item.exibicao, fatos));
-  const obrigatorio = obrigatorioSeVisivel(visivel, item.obrigatoriedade, fatos);
-  return { visivel, obrigatorio, opcoes: visivel === FALSO ? null : opcoesDoItem(item, fatos) };
+  const { dados } = contexto;
+  const visivel = e(contexto.visivelDoContentor, avaliarOuVerdadeiro(item.exibicao, dados));
+  const obrigatorio = obrigatorioSeVisivel(visivel, item.obrigatoriedade, dados);
+  return { visivel, obrigatorio, opcoes: visivel === FALSO ? null : opcoesDoItem(item, dados) };
 }
 
 /** O opcional sem resposta em página concluída vale como não informado. */
@@ -75,21 +75,21 @@ export function opcionalEmPaginaConcluida(
   return obrigatorio === FALSO && paginaConcluida;
 }
 
-function fatoSemResposta(aparencia: Aparencia, contexto: ContextoDoItem): FatoResolvido {
+function dadoSemResposta(aparencia: Aparencia, contexto: ContextoDoItem): DadoResolvido {
   return opcionalEmPaginaConcluida(aparencia.obrigatorio, contexto.paginaConcluida)
-    ? FATO_NAO_INFORMADO
-    : FATO_INDETERMINADO;
+    ? DADO_NAO_INFORMADO
+    : DADO_INDETERMINADO;
 }
 
 /** Obrigatório só o que aparece; a obrigatoriedade já falsa decide mesmo com a exibição indeterminada. */
 export function obrigatorioSeVisivel(
   visivel: Ternario,
   obrigatoriedade: Obrigatoriedade,
-  fatos: Fatos,
+  dados: Dados,
 ): Ternario {
   const obrigatoria =
     obrigatoriedade.tipo === 'QUANDO'
-      ? avaliarPredicado(obrigatoriedade.predicado, fatos)
+      ? avaliarPredicado(obrigatoriedade.predicado, dados)
       : obrigatoriedade.tipo === 'SEMPRE'
         ? VERDADEIRO
         : FALSO;
@@ -97,9 +97,9 @@ export function obrigatorioSeVisivel(
 }
 
 /** As opções do campo que aparece ou pode aparecer: a interseção das restrições que limitam a escolha. */
-function opcoesDoItem(item: DefinicaoItem, fatos: Fatos): OpcoesDaRestricao | null {
+function opcoesDoItem(item: DefinicaoItem, dados: Dados): OpcoesDaRestricao | null {
   return item.restricoesDaResposta
-    .map((r) => r.opcoes(fatos))
+    .map((r) => r.opcoes(dados))
     .reduce<OpcoesDaRestricao | null>(
       (juntas, uma) => (uma === null ? juntas : juntas === null ? uma : juntarOpcoes(juntas, uma)),
       null,
@@ -107,11 +107,11 @@ function opcoesDoItem(item: DefinicaoItem, fatos: Fatos): OpcoesDaRestricao | nu
 }
 
 /**
- * Confere a resposta contra as restrições: o fato resolvido quando nenhuma é violada, e nulo quando
+ * Confere a resposta contra as restrições: o dado resolvido quando nenhuma é violada, e nulo quando
  * não há resposta que valha.
  */
 interface RespostaConferida {
-  fato: FatoResolvido | null;
+  dado: DadoResolvido | null;
   violadas: readonly Restricao[];
 }
 
@@ -120,21 +120,21 @@ function conferirResposta(
   resposta: ValorJson | undefined,
   contexto: ContextoDoItem,
 ): RespostaConferida {
-  if (resposta === undefined || estaVazia(resposta)) return { fato: null, violadas: [] };
+  if (resposta === undefined || estaVazia(resposta)) return { dado: null, violadas: [] };
   const conferidas = restricoesConferidas(item, resposta, contexto);
   const violadas = conferidas
     .filter(({ atende }) => atende === FALSO)
     .map(({ restricao }) => restricao);
   const algumaIndeterminada = conferidas.some(({ atende }) => atende === INDETERMINADO);
-  if (violadas.length > 0) return { fato: null, violadas };
-  return { fato: algumaIndeterminada ? FATO_INDETERMINADO : resolvido(resposta), violadas };
+  if (violadas.length > 0) return { dado: null, violadas };
+  return { dado: algumaIndeterminada ? DADO_INDETERMINADO : resolvido(resposta), violadas };
 }
 
 function restricoesConferidas(item: DefinicaoItem, resposta: ValorJson, contexto: ContextoDoItem) {
-  const { fatos, diaDoEnvio } = contexto;
+  const { dados, diaDoEnvio } = contexto;
   return (contexto.fixo ? [] : item.restricoesDaResposta).map((restricao) => ({
     restricao,
-    atende: restricao.avaliar(resposta, { fatos, diaDoEnvio }),
+    atende: restricao.avaliar(resposta, { dados, diaDoEnvio }),
   }));
 }
 
@@ -146,20 +146,20 @@ function resolverItem(
   item: DefinicaoItem,
   contexto: ContextoDoItem,
   aparencia: Aparencia,
-  { fato, violadas }: { fato: FatoResolvido; violadas: readonly Restricao[] },
+  { dado, violadas }: { dado: DadoResolvido; violadas: readonly Restricao[] },
 ): ItemResolvido {
   const avaliacao: ItemAvaliado = {
-    fatoCodigo: item.fatoCodigo,
+    dadoCodigo: item.dadoCodigo,
     paginaCodigo: contexto.paginaCodigo,
     ...aparencia,
     restricoesVioladas: violadas.map((r) => r.tipo),
-    impedido: impedimentoDoItem(item, contexto.fatos, fato),
+    impedido: impedimentoDoItem(item, contexto.dados, dado),
   };
-  return { fato, avaliacao };
+  return { dado, avaliacao };
 }
 
-function impedimentoDoItem(item: DefinicaoItem, fatos: Fatos, fato: FatoResolvido): Ternario {
+function impedimentoDoItem(item: DefinicaoItem, dados: Dados, dado: DadoResolvido): Ternario {
   return item.impedimento
-    ? avaliarPredicado(item.impedimento, new Map(fatos).set(item.fatoCodigo, fato))
+    ? avaliarPredicado(item.impedimento, new Map(dados).set(item.dadoCodigo, dado))
     : FALSO;
 }

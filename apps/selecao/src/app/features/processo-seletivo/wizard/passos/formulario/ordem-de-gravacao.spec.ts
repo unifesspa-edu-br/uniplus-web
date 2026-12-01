@@ -11,14 +11,14 @@ import { describe, expect, it } from 'vitest';
 import { ordemDeGravacao } from './ordem-de-gravacao';
 
 const item = (
-  fatoCodigo: string,
+  dadoCodigo: string,
   ordem: number,
   extra: Partial<ItemDoFormulario> = {},
 ): ItemDoFormulario => ({
-  fatoCodigo,
+  dadoCodigo,
   ordem,
   paginaCodigo: null,
-  apresentacao: apresentacaoDoCampo(fatoCodigo, 'SIM_OU_NAO'),
+  apresentacao: apresentacaoDoCampo(dadoCodigo, 'SIM_OU_NAO'),
   regras: REGRAS_INICIAIS,
   ...extra,
 });
@@ -27,8 +27,8 @@ const com = (...itens: ItemDoFormulario[]): ConteudoDoFormulario => ({
   ...conteudoInicial(),
   itens,
 });
-const citando = (fato: string) => ({
-  regras: { ...REGRAS_INICIAIS, exibicao: [[{ fato, operador: 'IGUAL', valor: 'true' }]] },
+const citando = (dado: string) => ({
+  regras: { ...REGRAS_INICIAIS, exibicao: [[{ dado, operador: 'IGUAL', valor: 'true' }]] },
 });
 
 const formulario = (
@@ -48,7 +48,7 @@ describe('a ordem em que os formulários gravam', () => {
     ).toEqual(['HABILITACAO', 'INSCRICAO']);
   });
 
-  it('o fato que muda de formulário sai do que o perde antes de entrar no que o ganha', () => {
+  it('o dado que muda de formulário sai do que o perde antes de entrar no que o ganha', () => {
     expect(
       ordemDeGravacao([
         formulario('INSCRICAO', com(), com(item('RENDA', 0)), true),
@@ -57,7 +57,7 @@ describe('a ordem em que os formulários gravam', () => {
     ).toEqual(['ISENCAO_TAXA', 'INSCRICAO']);
   });
 
-  it('a inscrição que ganha um fato grava antes do formulário que passa a citá-lo', () => {
+  it('a inscrição que ganha um dado grava antes do formulário que passa a citá-lo', () => {
     expect(
       ordemDeGravacao([
         formulario('ISENCAO_TAXA', com(item('BOLSA', 0)), com(item('BOLSA', 0, citando('PCD')))),
@@ -66,7 +66,7 @@ describe('a ordem em que os formulários gravam', () => {
     ).toEqual(['INSCRICAO', 'ISENCAO_TAXA']);
   });
 
-  it('a inscrição que perde um fato citado no servidor por outro formulário grava depois dele', () => {
+  it('a inscrição que perde um dado citado no servidor por outro formulário grava depois dele', () => {
     expect(
       ordemDeGravacao([
         formulario('INSCRICAO', com(item('PCD', 0)), com(), true),

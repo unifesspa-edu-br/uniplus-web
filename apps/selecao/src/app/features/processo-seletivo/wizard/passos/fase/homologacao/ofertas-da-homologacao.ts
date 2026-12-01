@@ -1,28 +1,28 @@
 import { computed, inject, Injectable } from '@angular/core';
 import {
-  fatosEscolhiveis,
-  fatosParaLeitura,
-  type FatoEscolhivel,
+  dadosEscolhiveis,
+  dadosParaLeitura,
+  type DadoEscolhivel,
 } from '@uniplus/shared-inscricao/formulario';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { comRotulosDosValores } from '../../../shared/gatilho-de-exigencia';
 import { CatalogoDeAtos } from '../../cronograma/catalogos/catalogo-de-atos.service';
-import { CatalogoDeFatos } from '../../cronograma/catalogos/catalogo-de-fatos.service';
-import { FATO_DA_EDICAO_DO_ENEM } from '../../classificacao/edicoes-do-enem';
+import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
+import { DADO_DA_EDICAO_DO_ENEM } from '../../classificacao/edicoes-do-enem';
 import { GatilhoDasExigenciasStore } from '../documentos/gatilho-das-exigencias.store';
 import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
 
 /**
  * O que as listas da regra de homologação oferecem, lido do que o processo declara: as edições do
- * exame da Fórmula, os motivos desfavoráveis que a fase escolheu e os fatos do enquadramento.
+ * exame da Fórmula, os motivos desfavoráveis que a fase escolheu e os dados do enquadramento.
  * Cada passo da fase tem a sua instância.
  */
 @Injectable()
 export class OfertasDaHomologacao {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly catalogoDeAtos = inject(CatalogoDeAtos);
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
   private readonly gatilho = inject(GatilhoDasExigenciasStore);
   private readonly motivos = inject(MotivosDaFaseStore);
 
@@ -38,20 +38,20 @@ export class OfertasDaHomologacao {
     return (codigo: string): string => nomes.get(codigo) ?? codigo;
   });
 
-  /** Os fatos que o enquadramento pode citar, com as edições do exame como valores da edição. */
-  readonly fatosDoEnquadramento = computed<readonly FatoEscolhivel[]>(() =>
+  /** Os dados que o enquadramento pode citar, com as edições do exame como valores da edição. */
+  readonly dadosDoEnquadramento = computed<readonly DadoEscolhivel[]>(() =>
     comRotulosDosValores(
-      fatosEscolhiveis(
-        this.catalogoDeFatos.fatos(),
+      dadosEscolhiveis(
+        this.catalogoDeDados.dados(),
         new Map([
           ...this.gatilho.dominiosDoGatilho(),
-          [FATO_DA_EDICAO_DO_ENEM, this.edicoesDeclaradas()],
+          [DADO_DA_EDICAO_DO_ENEM, this.edicoesDeclaradas()],
         ]),
       ),
       this.gatilho.rotulosDoGatilho(),
     ),
   );
 
-  /** Todo fato do catálogo pelo código, para ler a regra gravada mesmo quando cita fato que o editor não oferece. */
-  readonly fatosParaLeitura = computed(() => fatosParaLeitura(this.catalogoDeFatos.fatos()));
+  /** Todo dado do catálogo pelo código, para ler a regra gravada mesmo quando cita dado que o editor não oferece. */
+  readonly dadosParaLeitura = computed(() => dadosParaLeitura(this.catalogoDeDados.dados()));
 }

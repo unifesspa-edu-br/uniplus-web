@@ -13,19 +13,19 @@ export class CamposDaInscricaoDoProcessoApi {
   private readonly basePath = inject(SELECAO_BASE_PATH);
 
   /**
-   * POST `…/inscricoes/{inscricaoId}/campos/{fatoCodigo}/revelacao` — o valor sem máscara de um
+   * POST `…/inscricoes/{inscricaoId}/campos/{dadoCodigo}/revelacao` — o valor sem máscara de um
    * campo. Cada pedido revela um campo; `ocorrenciaId` indica a ocorrência quando o campo está em
    * grupo. A API recusa com 404 o que a pessoa não pode revelar.
    */
   revelar(
     processoSeletivoId: string,
     inscricaoId: string,
-    fatoCodigo: string,
+    dadoCodigo: string,
     ocorrenciaId: string | null,
   ): Observable<ApiResult<CampoReveladoDto>> {
     const inscricao = inscricaoDoProcessoUrl(this.basePath, processoSeletivoId, inscricaoId);
     return this.http.post<ApiResult<CampoReveladoDto>>(
-      `${inscricao}/campos/${encodeURIComponent(fatoCodigo)}/revelacao`,
+      `${inscricao}/campos/${encodeURIComponent(dadoCodigo)}/revelacao`,
       null,
       opcoesDaRevelacao(ocorrenciaId),
     );

@@ -10,7 +10,7 @@ const SEM_DECLARACAO: ValoresDoFada = {
   fator: '',
   teto: '',
   baseLegal: null,
-  fatoDeElegibilidade: null,
+  dadoDeElegibilidade: null,
 };
 
 function documentoQueAplicaOFada(): DocumentoDaConfiguracao {
@@ -57,7 +57,7 @@ describe('adaptador do passo FADA', () => {
       fator: '1,5',
       teto: '20',
       baseLegal: 'LEI_ESTADUAL_DE_EXEMPLO',
-      fatoDeElegibilidade: 'RESIDE_NA_REGIAO',
+      dadoDeElegibilidade: 'RESIDE_NA_REGIAO',
     });
   });
 
@@ -127,9 +127,9 @@ describe('adaptador do passo FADA', () => {
     expect(fada?.fator).toBe(1.5);
   });
 
-  it('limpar a regra e o fato remove as chaves em vez de gravar vazio', () => {
+  it('limpar a regra e o dado remove as chaves em vez de gravar vazio', () => {
     const documento = documentoQueAplicaOFada();
-    const valores = { ...valoresDoFormulario(documento), regra: null, fatoDeElegibilidade: null };
+    const valores = { ...valoresDoFormulario(documento), regra: null, dadoDeElegibilidade: null };
 
     const fada = edicaoDoPasso(valores)(documento).fada;
 

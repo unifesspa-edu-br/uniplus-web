@@ -7,20 +7,9 @@ import {
 import type { components } from './schema';
 
 export type CriarProcessoSeletivoCommand = components['schemas']['CriarProcessoSeletivoCommand'];
-export type OpcaoDoDadoDto = { readonly codigo: string; readonly rotulo: string };
-export type OpcoesDoDadoDto = {
-  readonly dadoCodigo: string;
-  readonly opcoes: readonly OpcaoDoDadoDto[];
-  readonly quantidadeMinimaDeEscolhas: number | null;
-  readonly quantidadeMaximaDeEscolhas: number | null;
-};
-// Ponte até a publicação da OpenAPI atualizada.
-export type ProcessoSeletivoDto = Omit<
-  components['schemas']['ProcessoSeletivoDto'],
-  'opcoesDeclaradas'
-> & {
-  readonly opcoesDosDados: readonly OpcoesDoDadoDto[];
-};
+export type OpcaoDoDadoDto = components['schemas']['OpcaoDoDadoDto'];
+export type OpcoesDoDadoDto = components['schemas']['OpcoesDoDadoDto'];
+export type ProcessoSeletivoDto = components['schemas']['ProcessoSeletivoDto'];
 export type FormularioApresentadoDoProcessoDto =
   components['schemas']['FormularioApresentadoDoProcessoDto'];
 export type ProcessoSeletivoResumoDto = components['schemas']['ProcessoSeletivoResumoDto'];
@@ -90,13 +79,13 @@ export type RegraDeComprovacaoInformada = components['schemas']['RegraDeComprova
 export type ItemDocumentoExigidoInput = components['schemas']['ItemDocumentoExigidoInput'];
 export type DocumentoExigidoDto = components['schemas']['DocumentoExigidoDto'];
 export type RegraDeComprovacaoDto = components['schemas']['RegraDeComprovacaoDto'];
-export type FatoColetadoDto = components['schemas']['FatoColetadoDto'];
-export type FatoColetadoInput = components['schemas']['FatoColetadoInput'];
+export type DadoColetadoDto = components['schemas']['DadoColetadoDto'];
+export type DadoColetadoInput = components['schemas']['DadoColetadoInput'];
 export type ConfiguracaoDerivacaoDto = components['schemas']['ConfiguracaoDerivacaoDto'];
 export type ConfiguracaoDerivacaoInput = components['schemas']['ConfiguracaoDerivacaoInput'];
-export type ReferenciaTemporalFatosDto = components['schemas']['ReferenciaTemporalFatosDto'];
-export type DefinirReferenciaTemporalFatosRequest =
-  components['schemas']['DefinirReferenciaTemporalFatosRequest'];
+export type ReferenciaTemporalDadosDto = components['schemas']['ReferenciaTemporalDadosDto'];
+export type DefinirReferenciaTemporalDadosRequest =
+  components['schemas']['DefinirReferenciaTemporalDadosRequest'];
 export type FormularioDto = components['schemas']['FormularioDto'];
 export type DefinirFormularioRequest = components['schemas']['DefinirFormularioRequest'];
 export type DefinirItensDoFormularioRequest =
@@ -137,11 +126,7 @@ export type RegraEliminacaoInput = components['schemas']['RegraEliminacaoInput']
 export type ConfiguracaoDoFadaDto = components['schemas']['ConfiguracaoDoFadaDto'];
 export type MunicipioDoFadaDto = components['schemas']['MunicipioDoFadaDto'];
 export type DefinirFadaRequest = components['schemas']['DefinirFadaRequest'];
-export type DefinirOpcoesDeclaradasRequest = {
-  readonly opcoes: readonly OpcaoDoDadoDto[];
-  readonly quantidadeMinimaDeEscolhas?: number | null;
-  readonly quantidadeMaximaDeEscolhas: number | null;
-};
+export type DefinirOpcoesDeclaradasRequest = components['schemas']['DefinirOpcoesDoDadoRequest'];
 export type CriterioDesempateDto = components['schemas']['CriterioDesempateDto'];
 export type CriterioDesempateInput = components['schemas']['CriterioDesempateInput'];
 export type SnapshotVigenteDto = components['schemas']['SnapshotVigenteDto'];

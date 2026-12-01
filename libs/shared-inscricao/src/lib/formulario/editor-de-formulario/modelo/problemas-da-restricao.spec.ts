@@ -23,7 +23,7 @@ describe('problemaDaRestricao', () => {
     ],
     [{ tipo: 'OPCOES_PERMITIDAS', entradas: [] }, 'Declare ao menos um grupo de opções.'],
     [
-      { tipo: 'OPCOES_DAS_RESPOSTAS', fatos: [] },
+      { tipo: 'OPCOES_DAS_RESPOSTAS', dados: [] },
       'Escolha ao menos um campo de onde vêm as opções.',
     ],
   ])('a restrição %o é recusada antes de ir à API', (restricao, problema) => {

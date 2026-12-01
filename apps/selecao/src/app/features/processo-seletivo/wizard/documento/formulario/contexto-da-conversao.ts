@@ -62,15 +62,15 @@ export class ContextoDaConversao {
   }
 
   tipoDoCampo(codigo: string, caminho: readonly string[]): string | undefined {
-    if (this.catalogos.fatos === null)
+    if (this.catalogos.dados === null)
       return this.recusar(
         'catalogo',
         caminho,
         'Carregue novamente o catálogo de campos para editar o formulário.',
       );
-    const fatos = this.catalogos.fatos.filter((fato) => fato.codigo === codigo);
-    return fatos.length === 1
-      ? fatos[0].tipoDeCampo
+    const dados = this.catalogos.dados.filter((dado) => dado.codigo === codigo);
+    return dados.length === 1
+      ? dados[0].tipoDeCampo
       : this.recusar('catalogo', caminho, CAMPO_SEM_CORRESPONDENCIA);
   }
 }

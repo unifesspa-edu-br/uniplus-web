@@ -9,7 +9,7 @@ export interface OpcaoDoCampo extends ValorSelecionavel {
 
 export function semValoresConhecidos(campo: CampoApresentado, avaliado: CampoAvaliado): boolean {
   return (
-    campo.fatoCodigo !== 'EDICOES_DO_ENEM' &&
+    campo.dadoCodigo !== 'EDICOES_DO_ENEM' &&
     (campo.valoresSelecionaveis ?? []).length === 0 &&
     avaliado.opcoes === null
   );
@@ -35,7 +35,7 @@ export function opcoesDoCampo(
 
 function temConfiguracao(campo: CampoApresentado): boolean {
   return (
-    campo.fatoCodigo === 'EDICOES_DO_ENEM' ||
+    campo.dadoCodigo === 'EDICOES_DO_ENEM' ||
     campo.quantidadeMinimaDeEscolhas != null ||
     campo.quantidadeMaximaDeEscolhas != null
   );

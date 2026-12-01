@@ -156,7 +156,7 @@ describe('edição das exigências de documento', () => {
           faseCodigo: 'HABILITACAO',
           etapaChave: 'etapa_analise',
           formularioCodigo: 'HABILITACAO',
-          fatosComprovados: [],
+          dadosComprovados: [],
           aplicabilidade: 'CONDICIONAL',
           basesLegais: [
             {
@@ -299,7 +299,7 @@ function comRenda(item: ExigenciasDoRascunho['regrasDeComprovacao'][number], val
   const documento = item.documento;
   if (documento === null) return item;
   const condicoes = documento.condicoes.map((condicao) =>
-    condicao.fato === 'RENDA_PER_CAPITA' ? { ...condicao, valor } : condicao,
+    condicao.dado === 'RENDA_PER_CAPITA' ? { ...condicao, valor } : condicao,
   );
   return { ...item, documento: { ...documento, condicoes } };
 }
@@ -308,9 +308,9 @@ function comTresCondicoes(item: ExigenciasDoRascunho['regrasDeComprovacao'][numb
   const documento = item.documento;
   if (documento === null) return item;
   const condicoes = [
-    { clausula: 1, fato: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI","LB_PCD"]' },
-    { clausula: 1, fato: 'RENDA_PER_CAPITA', operador: 'MENOR_IGUAL', valor: '7' },
-    { clausula: 1, fato: 'POSSUI_DEFICIENCIA', operador: 'IGUAL', valor: 'false' },
+    { clausula: 1, dado: 'MODALIDADE', operador: 'ALGUM_DE', valor: '["LB_PPI","LB_PCD"]' },
+    { clausula: 1, dado: 'RENDA_PER_CAPITA', operador: 'MENOR_IGUAL', valor: '7' },
+    { clausula: 1, dado: 'POSSUI_DEFICIENCIA', operador: 'IGUAL', valor: 'false' },
   ];
   return { ...item, documento: { ...documento, condicoes } };
 }
@@ -319,8 +319,8 @@ function comCondicaoLivre(item: ExigenciasDoRascunho['regrasDeComprovacao'][numb
   const documento = item.documento;
   if (documento === null) return item;
   const condicoes = [
-    { clausula: 1, fato: 'ESTADO', operador: 'IGUAL', valor: 'Pará' },
-    { clausula: 1, fato: 'CIDADE', operador: 'IGUAL', valor: '' },
+    { clausula: 1, dado: 'ESTADO', operador: 'IGUAL', valor: 'Pará' },
+    { clausula: 1, dado: 'CIDADE', operador: 'IGUAL', valor: '' },
   ];
   return { ...item, documento: { ...documento, condicoes } };
 }

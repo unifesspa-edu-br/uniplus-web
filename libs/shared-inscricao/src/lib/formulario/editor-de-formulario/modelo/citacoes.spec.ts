@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fatosCitaveisPeloItem, fatosQueExigemResposta } from './citacoes';
+import { dadosCitaveisPeloItem, dadosQueExigemResposta } from './citacoes';
 import { conteudo, item, secao } from './conteudos-de-exemplo.testing';
 
 describe('citações entre campos', () => {
@@ -11,7 +11,7 @@ describe('citações entre campos', () => {
       itens: [item('A', 0, 'S1'), item('B', 1, 'S1'), item('C', 2, 'S1')],
     });
 
-    expect([...fatosCitaveisPeloItem(atual, 'B')].sort()).toEqual(['A', 'P']);
+    expect([...dadosCitaveisPeloItem(atual, 'B')].sort()).toEqual(['A', 'P']);
   });
 
   it('o campo citado por negação ou com impedimento precisa de resposta; o citado por igualdade não', () => {
@@ -21,8 +21,8 @@ describe('citações entre campos', () => {
           regras: {
             exibicao: [
               [
-                { fato: 'NEGADO', operador: 'NENHUM_DE', valor: ['A'] },
-                { fato: 'IGUAL', operador: 'IGUAL', valor: true },
+                { dado: 'NEGADO', operador: 'NENHUM_DE', valor: ['A'] },
+                { dado: 'IGUAL', operador: 'IGUAL', valor: true },
               ],
             ],
           },
@@ -31,6 +31,6 @@ describe('citações entre campos', () => {
       ],
     });
 
-    expect([...fatosQueExigemResposta(atual)].sort()).toEqual(['IMPEDIDO', 'NEGADO']);
+    expect([...dadosQueExigemResposta(atual)].sort()).toEqual(['IMPEDIDO', 'NEGADO']);
   });
 });

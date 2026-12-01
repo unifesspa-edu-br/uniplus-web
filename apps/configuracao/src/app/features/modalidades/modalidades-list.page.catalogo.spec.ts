@@ -36,7 +36,7 @@ describe('ModalidadesListPage com o catálogo inteiro lido à parte', () => {
         { type: 'about:blank', title: 'Indisponível', status: 503, code: 'erro' },
         { status: 503, statusText: 'Falha' },
       );
-    pagina.flushFatos();
+    pagina.flushDados();
     await pagina.propagate();
     pagina.fixture.detectChanges();
   }
@@ -51,7 +51,7 @@ describe('ModalidadesListPage com o catálogo inteiro lido à parte', () => {
 
   it('a busca antes do catálogo chegar mostra "carregando", sem vazio nem total', async () => {
     pagina.pedidoDaLista().flush([AC, V]);
-    pagina.flushFatos();
+    pagina.flushDados();
     await buscar('zzz');
     expect(texto()).toContain('Carregando todas as modalidades para a busca…');
     expect(consulta('ui-empty-state')).toBeNull();
@@ -63,7 +63,7 @@ describe('ModalidadesListPage com o catálogo inteiro lido à parte', () => {
 
   it('enquanto o catálogo não chega, "Referenciada por" não diz "Nenhuma"', async () => {
     pagina.pedidoDaLista().flush([AC, V]);
-    pagina.flushFatos();
+    pagina.flushDados();
     await pagina.propagate();
     pagina.fixture.detectChanges();
     expect(refencias('AC')).toBe('Carregando…');
@@ -114,7 +114,7 @@ describe('ModalidadesListPage com o catálogo inteiro lido à parte', () => {
   it('o pager some com a busca e volta, na mesma página, sem nova leitura da lista', async () => {
     pagina.pedidoDaLista().flush([AC], LINK);
     pagina.pedidoDoCatalogo().flush([AC, V]);
-    pagina.flushFatos();
+    pagina.flushDados();
     await pagina.propagate();
     pagina.fixture.detectChanges();
     expect(consulta('ui-pager')).not.toBeNull();

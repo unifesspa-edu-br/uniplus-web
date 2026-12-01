@@ -48,7 +48,7 @@ export type FormularioNaResposta = Omit<
     readonly itens: readonly CampoNaResposta[];
     readonly grupos: readonly GrupoNaResposta[];
   };
-  readonly pressupostos: { readonly fatos: readonly PressupostoNaResposta[] };
+  readonly pressupostos: { readonly dados: readonly PressupostoNaResposta[] };
 };
 
 function soOCodigo<C extends string>(valor: ValorDaResposta<C>): CodigoDaResposta<C> {
@@ -83,11 +83,11 @@ function paginaDaResposta(pagina: PaginaNaResposta): PaginaApresentada {
   };
 }
 
-function pressupostoDaResposta(fato: PressupostoNaResposta): PressupostoDoFormulario {
+function pressupostoDaResposta(dado: PressupostoNaResposta): PressupostoDoFormulario {
   return {
-    ...fato,
-    tipoDeCampo: fato.tipoDeCampo == null ? null : soOCodigo(fato.tipoDeCampo),
-    formato: formatoConhecido(fato.formato),
+    ...dado,
+    tipoDeCampo: dado.tipoDeCampo == null ? null : soOCodigo(dado.tipoDeCampo),
+    formato: formatoConhecido(dado.formato),
   };
 }
 
@@ -112,6 +112,6 @@ export function formularioDaResposta(formulario: FormularioNaResposta): Formular
     ...formulario,
     paginas: formulario.paginas.map(paginaDaResposta),
     coleta: coletaDaResposta(formulario.coleta),
-    pressupostos: { ...pressupostos, fatos: pressupostos.fatos.map(pressupostoDaResposta) },
+    pressupostos: { ...pressupostos, dados: pressupostos.dados.map(pressupostoDaResposta) },
   };
 }

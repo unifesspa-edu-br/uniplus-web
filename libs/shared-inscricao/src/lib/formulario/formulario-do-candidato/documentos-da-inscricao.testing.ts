@@ -43,7 +43,7 @@ export const FORMULARIO: FormularioDoCandidato = {
     itens: [campoApresentado('PCD', 'Você é pessoa com deficiência?', 'TEXTO')],
     grupos: [],
   },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   regras: {
     paginas: [
       {
@@ -57,7 +57,7 @@ export const FORMULARIO: FormularioDoCandidato = {
 export const NO_PROCESSO: FormularioNoProcesso = {
   codigo: 'INSCRICAO',
   faseId: FASE,
-  dependenciasDaAvaliacao: { fatos: ['PCD'], grupos: [] },
+  dependenciasDaAvaliacao: { dados: ['PCD'], grupos: [] },
 };
 
 export const SEM_DOCUMENTOS = 'Você não envia documentos nesta etapa.';
@@ -89,7 +89,7 @@ export const nestaFase = (...documentos: DocumentoAvaliado[]): DocumentosAvaliad
   fases: [{ faseId: FASE, codigo: 'INSCRICAO', ordem: 1, documentos, pendencias: [] }],
 });
 export const PENDENCIA_PCD = {
-  fatoCodigo: 'PCD',
+  dadoCodigo: 'PCD',
   rotulo: 'Você é pessoa com deficiência?',
   secaoCodigo: 'Inscricao:RESERVA',
 };

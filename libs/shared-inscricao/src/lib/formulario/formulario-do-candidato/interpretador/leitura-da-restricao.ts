@@ -132,22 +132,22 @@ function lerGrupoDeOpcoes(
 function lerOpcoesDasRespostas(restricao: RestricaoDasRegras, caminho: string): Restricao {
   return new OpcoesDasRespostas(
     textos(
-      restricao.fatos,
-      `${caminho}.fatos`,
-      'As opções formadas pelas respostas precisam citar ao menos um fato.',
+      restricao.dados,
+      `${caminho}.dados`,
+      'As opções formadas pelas respostas precisam citar ao menos um dado.',
     ),
   );
 }
 
 function lerMunicipiosDaUf(restricao: RestricaoDasRegras, caminho: string): Restricao {
-  const fatos = textos(
-    restricao.fatos,
-    `${caminho}.fatos`,
-    'Os municípios da UF citam exatamente um fato, o da UF.',
+  const dados = textos(
+    restricao.dados,
+    `${caminho}.dados`,
+    'Os municípios da UF citam exatamente um dado, o da UF.',
   );
-  if (fatos.length !== 1)
-    throw new Recusa(`${caminho}.fatos`, 'Os municípios da UF citam exatamente um fato, o da UF.');
-  return new MunicipiosDaUf(fatos[0]);
+  if (dados.length !== 1)
+    throw new Recusa(`${caminho}.dados`, 'Os municípios da UF citam exatamente um dado, o da UF.');
+  return new MunicipiosDaUf(dados[0]);
 }
 
 function lerFaixaDeData(restricao: RestricaoDasRegras, caminho: string): Restricao {

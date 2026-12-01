@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import type { FatoDeManutencaoDto } from '@uniplus/shared-data/configuracao';
+import type { DadoDeManutencaoDto } from '@uniplus/shared-data/configuracao';
 import {
   type JsonDaApi,
   unidadeDoCertame,
@@ -30,7 +30,7 @@ const QUEM_CONSULTA_DOCUMENTOS_IDENTIFICADORES = 'sara.cardoso';
 const QUEM_CONSULTA_DOCUMENTOS_SENSIVEIS = 'roberto.paula';
 
 interface ItemDaResposta {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly valor?: unknown;
   readonly podeRevelar: boolean;
 }
@@ -70,7 +70,7 @@ function itensDe(corpo: Resposta): readonly ItemDaResposta[] {
   return [...secoes.flatMap((s) => s.itens ?? []), ...(corpo.derivados ?? [])];
 }
 
-// O catálogo não classifica nenhum fato como público: a permissão de dados públicos dá o cabeçalho
+// O catálogo não classifica nenhum dado como público: a permissão de dados públicos dá o cabeçalho
 // (situação e ofertas) e nenhuma resposta do formulário.
 const DADOS = [
   {
@@ -148,7 +148,7 @@ const DOCUMENTOS = [
 
 test.describe('Matriz de permissões de dado e de arquivo', () => {
   let cenario: CenarioDaProjecao;
-  const classeDoFato = new Map<string, string>();
+  const classeDoDado = new Map<string, string>();
 
   test.beforeAll(async () => {
     test.setTimeout(900_000);
@@ -161,14 +161,14 @@ test.describe('Matriz de permissões de dado e de arquivo', () => {
       );
       await garantirConcessao(persona, perfil, await unidadeDoCertame());
     }
-    let proximo: string | null = '/api/configuracao/admin/fatos-candidato?limit=100';
+    let proximo: string | null = '/api/configuracao/admin/dados-candidato?limit=100';
     while (proximo !== null) {
       const pagina: {
-        corpo: JsonDaApi<FatoDeManutencaoDto>[];
+        corpo: JsonDaApi<DadoDeManutencaoDto>[];
         cabecalhos: Headers;
       } = await chamarApi('isabella.figueiredo', 'GET', proximo);
-      pagina.corpo.forEach(({ fato }) =>
-        classeDoFato.set(fato.codigo, fato.definicao.protecao.classificacao.codigo),
+      pagina.corpo.forEach(({ dado }) =>
+        classeDoDado.set(dado.codigo, dado.definicao.protecao.classificacao.codigo),
       );
       const link = /<([^>]+)>;\s*rel="next"/.exec(pagina.cabecalhos.get('link') ?? '');
       proximo = link === null ? null : (link[1] ?? '').replace(/^https?:\/\/[^/]+/, '');
@@ -186,7 +186,7 @@ test.describe('Matriz de permissões de dado e de arquivo', () => {
     test(`só ${caso.permissao}: o detalhe traz apenas as respostas das classes [${caso.classes.join(', ')}]`, async () => {
       const { status, corpo } = await detalhe(caso.persona);
       const itens = itensDe(corpo);
-      const classes = new Set(itens.map((i) => String(classeDoFato.get(i.fatoCodigo))));
+      const classes = new Set(itens.map((i) => String(classeDoDado.get(i.dadoCodigo))));
 
       expect(status).toBe(200);
       expect([...classes].sort()).toEqual([...caso.classes].sort());
@@ -194,7 +194,7 @@ test.describe('Matriz de permissões de dado e de arquivo', () => {
       // Só a de consultar o identificador traz o valor mascarado; a revelação também exige a permissão de revelar.
       expect(itens.every((i) => i.podeRevelar === caso.revela)).toBe(true);
       const cpfMascarado = itens.some(
-        (i) => i.fatoCodigo === 'CPF' && i.valor === '***.598.363-**',
+        (i) => i.dadoCodigo === 'CPF' && i.valor === '***.598.363-**',
       );
       expect(cpfMascarado).toBe(caso.mascarado);
     });

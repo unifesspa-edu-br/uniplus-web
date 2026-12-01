@@ -19,7 +19,7 @@ interface Pedido {
 
 const SEGMENTOS: Readonly<Record<CadastroDoCatalogo, string>> = {
   TIPO_DOCUMENTO: 'tipos-documento',
-  DADO_DO_CANDIDATO: 'fatos',
+  DADO_DO_CANDIDATO: 'dados',
 };
 
 /** Leitura reativa do detalhe de um item do catálogo; a falha do servidor (5xx) também é avisada. */

@@ -10,8 +10,8 @@ import {
 } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
-  fatoComOperadores,
-  FatoDoCatalogoDto,
+  dadoComOperadores,
+  DadoDoCatalogoDto,
   TipoFaseDto,
   ModeloFormularioView,
   TermosConsentimentoApi,
@@ -72,9 +72,9 @@ export class ModeloFormularioEdicaoStore {
     url: `${this.basePath}/api/configuracao/admin/modelos-formulario/${this.id}`,
     context: withVendorMime('modelo-formulario', 1),
   }));
-  readonly catalogo = useApiResource<readonly FatoDoCatalogoDto[]>(() => ({
-    url: `${this.basePath}/api/configuracao/fatos-candidato`,
-    context: withVendorMime('fato-candidato', 1),
+  readonly catalogo = useApiResource<readonly DadoDoCatalogoDto[]>(() => ({
+    url: `${this.basePath}/api/configuracao/dados-candidato`,
+    context: withVendorMime('dado-candidato', 1),
   }));
   private readonly tiposDeFase = useApiResource<readonly TipoFaseDto[]>(() => ({
     url: `${this.basePath}/api/configuracao/tipos-de-fase`,
@@ -118,10 +118,10 @@ export class ModeloFormularioEdicaoStore {
   readonly naoEncontrado = computed(
     () => this.detalhe.problem()?.status === STATUS_HTTP.NAO_ENCONTRADO,
   );
-  readonly fatos = computed(() => this.catalogo.data()?.map(fatoComOperadores) ?? []);
+  readonly dados = computed(() => this.catalogo.data()?.map(dadoComOperadores) ?? []);
   /** O catálogo como o editor de formulário o lê: o escopo é o código. */
-  readonly fatosDoEditor = computed(() =>
-    comEscopoPeloCodigo(this.catalogo.isLoading() || this.catalogoComErro() ? [] : this.fatos()),
+  readonly dadosDoEditor = computed(() =>
+    comEscopoPeloCodigo(this.catalogo.isLoading() || this.catalogoComErro() ? [] : this.dados()),
   );
   readonly catalogoComErro = computed(
     () => this.catalogo.problem() !== null || this.catalogo.error() !== undefined,

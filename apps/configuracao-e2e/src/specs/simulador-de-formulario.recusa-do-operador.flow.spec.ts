@@ -34,7 +34,7 @@ test.describe('Simulador de formulário — operador da condição', () => {
   test('o operador fora do vocabulário recusa o arquivo e aponta a condição', async ({ page }) => {
     await importar(
       page,
-      formularioComCondicao({ fato: 'TIPO_ENDERECO', operador: 'PARECIDO', valor: 'ALDEIA' }),
+      formularioComCondicao({ dado: 'TIPO_ENDERECO', operador: 'PARECIDO', valor: 'ALDEIA' }),
     );
 
     const erro = page.locator('#simulador-arquivo-erro');
@@ -44,7 +44,7 @@ test.describe('Simulador de formulário — operador da condição', () => {
   });
 
   test('a condição sem operador também recusa o arquivo', async ({ page }) => {
-    await importar(page, formularioComCondicao({ fato: 'TIPO_ENDERECO', valor: 'ALDEIA' }));
+    await importar(page, formularioComCondicao({ dado: 'TIPO_ENDERECO', valor: 'ALDEIA' }));
 
     await expect(page.locator('#simulador-arquivo-erro')).toContainText(
       'O operador da condição não é reconhecido.',
@@ -54,7 +54,7 @@ test.describe('Simulador de formulário — operador da condição', () => {
   test('o operador do vocabulário carrega o formulário', async ({ page }) => {
     await importar(
       page,
-      formularioComCondicao({ fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }),
+      formularioComCondicao({ dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }),
     );
 
     await expect(page.getByRole('heading', { name: /Endereço/, level: 3 })).toBeVisible();

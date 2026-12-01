@@ -2,13 +2,13 @@ import type { FormularioDto, ProcessoSeletivoDto } from '@uniplus/shared-data/se
 import {
   conteudoInicial,
   type ConteudoDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import { comCamposQueAsExigenciasPressupoem } from '../passos/formulario/campos-pressupostos-da-inscricao';
 import {
   conteudoDoFormulario,
-  fatosColetadosPor,
-  fatosDosOutrosFormularios,
+  dadosColetadosPor,
+  dadosDosOutrosFormularios,
   formularioDaInscricaoDoServidor,
   paraGravarDoServidor,
   type FormularioParaGravar,
@@ -20,10 +20,10 @@ import type { CamposPressupostos } from './campos-pressupostos.service';
 /** O que o plano sabe do passo Formulário, fora do que o servidor tem. */
 export interface EntradasDoPlano {
   readonly citados: ReadonlySet<string>;
-  readonly catalogo: readonly FatoDoFormulario[];
+  readonly catalogo: readonly DadoDoFormulario[];
   readonly valoresDoDocumento: readonly string[] | null;
-  /** Os fatos que os outros formulários do rascunho coletam. */
-  readonly fatosDosOutrosFormularios: readonly string[];
+  /** Os dados que os outros formulários do rascunho coletam. */
+  readonly dadosDosOutrosFormularios: readonly string[];
   /** O código do formulário de inscrição declarado no rascunho e ainda não gravado; nulo sem ele. */
   readonly codigoParaCriar: string | null;
 }
@@ -34,9 +34,9 @@ export class PlanoDosCamposPressupostos {
   readonly desejado: ConteudoDoFormulario;
   readonly faseDaInscricao: string | null;
   readonly codigoParaCriar: string | null;
-  private readonly fatosDosOutros: readonly string[];
+  private readonly dadosDosOutros: readonly string[];
   private readonly citados: ReadonlySet<string>;
-  private readonly catalogo: readonly FatoDoFormulario[];
+  private readonly catalogo: readonly DadoDoFormulario[];
   private readonly valoresDoDocumento: readonly string[] | null;
 
   constructor(servidor: ProcessoSeletivoDto, entradas: EntradasDoPlano) {
@@ -45,7 +45,7 @@ export class PlanoDosCamposPressupostos {
     this.valoresDoDocumento = entradas.valoresDoDocumento;
     this.codigoParaCriar = entradas.codigoParaCriar;
     this.gravado = formularioDaInscricaoDoServidor(servidor);
-    this.fatosDosOutros = fatosDosOutrosDoProcesso(servidor, this.gravado, entradas);
+    this.dadosDosOutros = dadosDosOutrosDoProcesso(servidor, this.gravado, entradas);
     this.conteudoGravado =
       this.gravado === null ? conteudoInicial() : conteudoDoFormulario(this.gravado);
     this.desejado = this.comOsCamposQueFaltam(this.conteudoGravado);
@@ -58,7 +58,7 @@ export class PlanoDosCamposPressupostos {
       citados: this.citados,
       catalogo: this.catalogo,
       postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-      fatosDeOutrosFormularios: this.fatosDosOutros,
+      dadosDeOutrosFormularios: this.dadosDosOutros,
     });
   }
 
@@ -66,14 +66,14 @@ export class PlanoDosCamposPressupostos {
     return this.desejado === this.conteudoGravado;
   }
 
-  fatosNaoColetados(): readonly string[] {
-    const coletados = new Set([...fatosColetadosPor(this.conteudoGravado), ...this.fatosDosOutros]);
+  dadosNaoColetados(): readonly string[] {
+    const coletados = new Set([...dadosColetadosPor(this.conteudoGravado), ...this.dadosDosOutros]);
     return [...this.citados].filter((codigo) => !coletados.has(codigo));
   }
 
   desconhecidosDoCatalogo(): readonly string[] {
-    const conhecidos = new Set(this.catalogo.map((fato) => fato.codigo));
-    return this.fatosNaoColetados().filter((codigo) => !conhecidos.has(codigo));
+    const conhecidos = new Set(this.catalogo.map((dado) => dado.codigo));
+    return this.dadosNaoColetados().filter((codigo) => !conhecidos.has(codigo));
   }
 
   desfechoSemGravar(): CamposPressupostos | null {
@@ -122,15 +122,15 @@ function idDaFaseDeInscricao(fases: ProcessoSeletivoDto['cronogramaFases']): str
   return fases.find((fase) => fase.tipoFase.coletaInscricao)?.id ?? null;
 }
 
-function fatosDosOutrosDoProcesso(
+function dadosDosOutrosDoProcesso(
   servidor: ProcessoSeletivoDto,
   inscricao: FormularioDto | null,
   entradas: EntradasDoPlano,
 ): readonly string[] {
   return [
     ...new Set([
-      ...fatosDosOutrosFormularios(servidor.formularios ?? [], inscricao?.codigo ?? ''),
-      ...entradas.fatosDosOutrosFormularios,
+      ...dadosDosOutrosFormularios(servidor.formularios ?? [], inscricao?.codigo ?? ''),
+      ...entradas.dadosDosOutrosFormularios,
     ]),
   ];
 }

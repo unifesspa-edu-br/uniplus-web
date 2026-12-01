@@ -64,11 +64,11 @@ describe('FormularioPassoComponent: um formulário por código', () => {
       expect(host.querySelector('#form-1-remover')).not.toBeNull();
     });
 
-    it('os fatos da inscrição são citáveis na habilitação, e o fato que ela cita não sai da inscrição', () => {
+    it('os dados da inscrição são citáveis na habilitação, e o dado que ela cita não sai da inscrição', () => {
       const habilitacao = fixture.componentInstance
         .abas()
         .find((aba) => aba.codigo === 'HABILITACAO');
-      expect(habilitacao?.fatosDaInscricao).toContain('PCD');
+      expect(habilitacao?.dadosDaInscricao).toContain('PCD');
 
       const conteudo = conteudoDoFormulario(HABILITACAO_GRAVADA);
       const comTermo = {
@@ -79,7 +79,7 @@ describe('FormularioPassoComponent: um formulário por código', () => {
             ordem: 0,
             termo: { termoId: 't', versaoId: 'v' },
             regras: {
-              exibicao: [[{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]],
+              exibicao: [[{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: 'true' }]],
               obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
             },
           },

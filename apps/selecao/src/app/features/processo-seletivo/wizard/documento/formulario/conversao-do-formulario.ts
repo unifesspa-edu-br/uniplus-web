@@ -20,7 +20,7 @@ type Formulario = DocumentoDaConfiguracaoFormulario;
 
 const CAMPOS: readonly (keyof Formulario)[] = ['titulo', 'paginas', 'itens', 'grupos', 'termos'];
 const PRESSUPOSTOS_INDEVIDOS =
-  'Os fatos anteriores são informados pela inscrição. Retire os pressupostos declarados.';
+  'Os dados anteriores são informados pela inscrição. Retire os pressupostos declarados.';
 const DOCUMENTOS_EM_OUTRA_SECAO = 'Edite os documentos exigidos na seção própria do processo.';
 
 function lerTermos(formulario: Formulario, contexto: Contexto) {
@@ -101,8 +101,8 @@ function termosDoConteudo(
 
 function itensDoConteudo(conteudo: ConteudoDoFormulario, original: Formulario, contexto: Contexto) {
   return conteudo.itens?.map((item) => {
-    const anterior = original.itens?.find((atual) => atual.codigoDoDado === item.fatoCodigo);
-    return gravarItem(item, anterior, contexto, ['itens', item.fatoCodigo]);
+    const anterior = original.itens?.find((atual) => atual.codigoDoDado === item.dadoCodigo);
+    return gravarItem(item, anterior, contexto, ['itens', item.dadoCodigo]);
   });
 }
 

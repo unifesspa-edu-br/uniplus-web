@@ -196,7 +196,7 @@ function prepararDocumentoParaEnvio(
   return {
     ...(documento.chave === null ? {} : { chave: documento.chave }),
     tipoDocumento: { id: documento.tipoDocumentoId },
-    fatosComprovados: documento.fatosComprovados ?? [],
+    dadosComprovados: documento.dadosComprovados ?? [],
     momento,
     aplicabilidade: aplicabilidadeParaEnvio(documento, processo.modalidadesOfertadas),
     indeferimento: indeferimentoDoDocumentoParaEnvio(documento),

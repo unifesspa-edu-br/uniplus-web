@@ -7,7 +7,7 @@ import {
   justificativaDaSituacao,
   nomeDoCadastro,
 } from '../../shared/protecao-do-catalogo';
-import { ROTULO_DO_COMPONENTE_PADRAO } from '../fatos-candidato/fato-candidato.regras';
+import { ROTULO_DO_COMPONENTE_PADRAO } from '../dados-candidato/dado-candidato.regras';
 
 @Component({
   selector: 'cfg-item-da-protecao-detalhe',

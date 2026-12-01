@@ -106,7 +106,7 @@ export function definirBaseLegalDoFada(
   );
 }
 
-export function definirFatoDeElegibilidade(
+export function definirDadoDeElegibilidade(
   documento: DocumentoDaConfiguracao,
   codigo: string,
 ): DocumentoDaConfiguracao {

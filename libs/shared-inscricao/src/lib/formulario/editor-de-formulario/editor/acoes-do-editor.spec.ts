@@ -63,7 +63,7 @@ describe('Ações do editor de formulário', () => {
     const artigo = ancestral('f-item-C-titulo', 'article');
     botao('Remover', artigo).click();
     cenario.detectar();
-    expect(cenario.emitidos.at(-1)?.itens?.map((i) => i.fatoCodigo)).toEqual(['A', 'B']);
+    expect(cenario.emitidos.at(-1)?.itens?.map((i) => i.dadoCodigo)).toEqual(['A', 'B']);
     expect(cenario.status()).toBe('Campo “Campo C” removido de Escolaridade.');
   });
 

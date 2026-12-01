@@ -51,19 +51,19 @@ function garantirCodigosUnicos({ paginas, termos, ...produtores }: ElementosLido
     termos.map((t) => t.codigo),
     'termo',
   );
-  garantirUnicos(codigosProduzidos(paginas, produtores), 'fato produzido ou grupo do formulário');
+  garantirUnicos(codigosProduzidos(paginas, produtores), 'dado produzido ou grupo do formulário');
 }
 
-/** Os códigos que o formulário produz — fatos dos campos, dos subitens, derivados e agregados — e os dos grupos. */
+/** Os códigos que o formulário produz — dados dos campos, dos subitens, derivados e agregados — e os dos grupos. */
 function codigosProduzidos(
   paginas: readonly DefinicaoPagina[],
   { derivacoes, agregados }: Pick<ElementosLidos, 'derivacoes' | 'agregados'>,
 ): string[] {
   const grupos = paginas.flatMap((e) => e.grupos);
   return [
-    ...paginas.flatMap((e) => e.itens.map((i) => i.fatoCodigo)),
-    ...grupos.flatMap((g) => g.subitens.map((s) => s.fatoCodigo)),
-    ...derivacoes.map((d) => d.fatoCodigo),
+    ...paginas.flatMap((e) => e.itens.map((i) => i.dadoCodigo)),
+    ...grupos.flatMap((g) => g.subitens.map((s) => s.dadoCodigo)),
+    ...derivacoes.map((d) => d.dadoCodigo),
     ...agregados.map((a) => a.codigo),
     ...grupos.map((g) => g.codigo),
   ];
@@ -108,8 +108,8 @@ function ofertasDe(regras: RegrasDoFormulario): ReadonlyMap<string, ReadonlySet<
     ...(e.itens ?? []),
     ...(e.grupos ?? []).flatMap((g) => g.subitens ?? []),
   ])) {
-    if (item.oferta && !ofertas.has(item.fatoCodigo))
-      ofertas.set(item.fatoCodigo, new Set(item.oferta));
+    if (item.oferta && !ofertas.has(item.dadoCodigo))
+      ofertas.set(item.dadoCodigo, new Set(item.oferta));
   }
   return ofertas;
 }

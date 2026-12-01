@@ -1,9 +1,9 @@
 import { valorDaApi } from './valor-da-api';
 import type { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
-import { mockManifestacoesDaFila } from './listas-de-tipos-e-fatos';
+import { mockManifestacoesDaFila } from './listas-de-tipos-e-dados';
 
-/** Os dados, a API simulada e os passos das decisões da proteção de dados dos tipos e fatos. */
+/** Os dados, a API simulada e os passos das decisões da proteção de dados dos tipos e dados. */
 
 export const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -36,7 +36,7 @@ export const ITEM = {
 export const DETALHE = {
   ...ITEM,
   descricao: 'Laudo que complementa o pedido de atendimento especializado.',
-  fato: null,
+  dado: null,
   tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf,jpg', tamanhoMaximoMb: 10 },
   atos: [],
   manifestacoesVigentes: [],

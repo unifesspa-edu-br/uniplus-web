@@ -100,24 +100,24 @@
         <insc-lista-de-documentos [documentos]="lista" [semDocumentos]="semDocumentos()" />
         } @else {
         <p>Os documentos exigidos são listados a partir da publicação do processo.</p>
-        } } } @for (campo of passo.campos; track campo.campo.fatoCodigo) {
+        } } } @for (campo of passo.campos; track campo.campo.dadoCodigo) {
         <insc-campo-do-candidato
-          [attr.data-campo]="campo.campo.fatoCodigo"
+          [attr.data-campo]="campo.campo.dadoCodigo"
           [noPasso]="campo"
-          [id]="idBase() + '-' + campo.campo.fatoCodigo"
-          [resposta]="dados.respostasComAsFixas()[campo.campo.fatoCodigo]"
-          [rotuloGravado]="rotuloGravado(campo.campo.fatoCodigo)"
+          [id]="idBase() + '-' + campo.campo.dadoCodigo"
+          [resposta]="dados.respostasComAsFixas()[campo.campo.dadoCodigo]"
+          [rotuloGravado]="rotuloGravado(campo.campo.dadoCodigo)"
           [respostaDaUf]="respostaDaUf(campo)"
           [mostrarPendencia]="navegacao.mostraPendencia(passo)"
-          [fixa]="respostasFixas()[campo.campo.fatoCodigo] ?? null"
-          [erroDoServidor]="mensagemDosErros(erros(), campo.campo.fatoCodigo)"
+          [fixa]="respostasFixas()[campo.campo.dadoCodigo] ?? null"
+          [erroDoServidor]="mensagemDosErros(erros(), campo.campo.dadoCodigo)"
           [diaDoEnvio]="diaDoEnvio()"
-          [confirmacao]="dados.confirmacoes()[campo.campo.fatoCodigo] ?? ''"
+          [confirmacao]="dados.confirmacoes()[campo.campo.dadoCodigo] ?? ''"
           [problemaDaConfirmacao]="
-                      problemasDaConfirmacao().get(campo.campo.fatoCodigo) ?? null
+                      problemasDaConfirmacao().get(campo.campo.dadoCodigo) ?? null
                     "
-          (respondida)="dados.responder(campo.campo.fatoCodigo, $event)"
-          (confirmada)="dados.confirmar(campo.campo.fatoCodigo, $event)"
+          (respondida)="dados.responder(campo.campo.dadoCodigo, $event)"
+          (confirmada)="dados.confirmar(campo.campo.dadoCodigo, $event)"
         />
         } @for (grupo of passo.grupos; track grupo.grupo.codigo) {
         <insc-grupo-do-candidato

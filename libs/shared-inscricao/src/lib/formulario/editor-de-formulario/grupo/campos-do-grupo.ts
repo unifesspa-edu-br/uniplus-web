@@ -11,16 +11,16 @@ import {
 } from '@angular/core';
 
 import {
-  fatoEscolhivel,
+  dadoEscolhivel,
   nomesDoCatalogo,
-} from '../../editor-de-condicoes/condicoes/fatos-escolhiveis';
+} from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { focarDepois } from '../foco';
 import { ItemDoFormularioComponent } from '../item-do-formulario';
-import { fatosDeMembroParaAcrescentar } from '../modelo/catalogo-de-campos';
-import { fatosOferecidos, predicadosSobreRespostasAnteriores } from '../modelo/citacoes';
+import { dadosDeMembroParaAcrescentar } from '../modelo/catalogo-de-campos';
+import { dadosOferecidos, predicadosSobreRespostasAnteriores } from '../modelo/citacoes';
 import { LIMITES_DO_FORMULARIO } from '../modelo/constantes';
 import {
-  FATO_PARENTESCO,
+  DADO_PARENTESCO,
   MAXIMO_DE_CAMPOS_DO_GRUPO,
   acrescentarCampoAoGrupo,
   camposDoGrupo,
@@ -28,7 +28,7 @@ import {
   moverCampoNoGrupo,
   quantidadeNoTeto,
   removerCampoDoGrupo,
-  fatosCitaveisPeloCampoDoGrupo,
+  dadosCitaveisPeloCampoDoGrupo,
 } from '../modelo/grupos';
 import { type RecusaDaRestricao } from '../modelo/recusas';
 import { fontesDasOpcoes } from '../modelo/restricoes-de-valor';
@@ -38,7 +38,7 @@ import {
 } from '../modelo/tipos-de-restricao';
 import {
   type ConteudoDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
   type GrupoDoFormulario,
   type ItemDoFormulario,
   type ResultadoDoGrupo,
@@ -60,28 +60,28 @@ import {
       class="editor-formulario__itens"
       [attr.aria-label]="'Campos de cada ocorrência de ' + nome()"
     >
-      @for (campo of campos(); track campo.fatoCodigo; let indice = $index) {
+      @for (campo of campos(); track campo.dadoCodigo; let indice = $index) {
         <li>
           <insc-item-do-formulario
             [item]="campo"
             [posicao]="indice + 1"
             [nivelDoTitulo]="5"
-            [fatos]="fatosDoCampo().get(campo.fatoCodigo) ?? []"
-            [idBase]="idDoCampo(campo.fatoCodigo)"
-            [exigeResposta]="exigemResposta().has(campo.fatoCodigo)"
-            [fatoDesativado]="desativados().has(campo.fatoCodigo)"
+            [dados]="dadosDoCampo().get(campo.dadoCodigo) ?? []"
+            [idBase]="idDoCampo(campo.dadoCodigo)"
+            [exigeResposta]="exigemResposta().has(campo.dadoCodigo)"
+            [dadoDesativado]="desativados().has(campo.dadoCodigo)"
             [podeSubir]="indice > 0"
             [podeDescer]="indice < campos().length - 1"
             [disabled]="disabled()"
-            [erros]="errosPorCampo().get(campo.fatoCodigo) ?? []"
-            [valoresConhecidos]="valoresConhecidos().get(campo.fatoCodigo) ?? []"
-            [fontesDeOpcoes]="fontesDeOpcoes().get(campo.fatoCodigo) ?? []"
+            [erros]="errosPorCampo().get(campo.dadoCodigo) ?? []"
+            [valoresConhecidos]="valoresConhecidos().get(campo.dadoCodigo) ?? []"
+            [fontesDeOpcoes]="fontesDeOpcoes().get(campo.dadoCodigo) ?? []"
             [tiposDeRestricao]="tiposDeRestricao()"
-            [recusasDasRestricoes]="recusasDasRestricoes().get(campo.fatoCodigo) ?? []"
+            [recusasDasRestricoes]="recusasDasRestricoes().get(campo.dadoCodigo) ?? []"
             [travadoPor]="travaDo(campo)"
-            [remocaoTravadaPor]="remocoesTravadas().get(campo.fatoCodigo) ?? null"
+            [remocaoTravadaPor]="remocoesTravadas().get(campo.dadoCodigo) ?? null"
             [tiposDeCampo]="tiposDeCampo()"
-            (camposEditados)="registrarCampo(campo.fatoCodigo, $event)"
+            (camposEditados)="registrarCampo(campo.dadoCodigo, $event)"
             (itemChange)="grupoChange.emit(comCampoDoGrupo(grupo(), $event))"
             (mover)="moverOCampo(campo, $event)"
             (remover)="removerOCampo(campo)"
@@ -101,10 +101,10 @@ import {
           [disabled]="disabled() || paraAcrescentar().length === 0 || noTeto()"
           (change)="escolhido.set(valorDe($event))"
         >
-          <option value="" [selected]="escolha() === ''">Escolha o fato do membro</option>
-          @for (fato of paraAcrescentar(); track fato.codigo) {
-            <option [value]="fato.codigo" [selected]="escolha() === fato.codigo">
-              {{ fato.nome }}
+          <option value="" [selected]="escolha() === ''">Escolha o dado do membro</option>
+          @for (dado of paraAcrescentar(); track dado.codigo) {
+            <option [value]="dado.codigo" [selected]="escolha() === dado.codigo">
+              {{ dado.nome }}
             </option>
           }
         </select>
@@ -126,19 +126,19 @@ export class CamposDoGrupoComponent {
   readonly grupo = input.required<GrupoDoFormulario>();
   /** O conteúdo inteiro: o que os campos do grupo podem citar depende do que vem antes. */
   readonly conteudo = input.required<ConteudoDoFormulario>();
-  readonly catalogo = input.required<readonly FatoDoFormulario[]>();
+  readonly catalogo = input.required<readonly DadoDoFormulario[]>();
   readonly idBase = input.required<string>();
   readonly exigemResposta = input<ReadonlySet<string>>(new Set());
   readonly disabled = input<boolean>(false);
-  /** As recusas da API que apontam cada campo do grupo, pelo fato do campo. */
+  /** As recusas da API que apontam cada campo do grupo, pelo dado do campo. */
   readonly errosPorCampo = input<ReadonlyMap<string, readonly string[]>>(new Map());
   readonly recusasDasRestricoes = input<ReadonlyMap<string, readonly RecusaDaRestricao[]>>(
     new Map(),
   );
   /** Os campos que não podem sair, com o motivo. */
   readonly remocoesTravadas = input<ReadonlyMap<string, string>>(new Map());
-  /** Os fatos de outra finalidade, que não podem entrar neste formulário. */
-  readonly fatosIndisponiveis = input<readonly string[]>([]);
+  /** Os dados de outra finalidade, que não podem entrar neste formulário. */
+  readonly dadosIndisponiveis = input<readonly string[]>([]);
   readonly tiposDeCampo = input<readonly TipoDeCampoDoVocabulario[]>([]);
   readonly tiposDeRestricao = input<TiposDeRestricaoDoEditor>(SEM_TIPOS_DE_RESTRICAO);
 
@@ -159,13 +159,13 @@ export class CamposDoGrupoComponent {
     () =>
       new Set(
         this.catalogo()
-          .filter((fato) => !fato.ativo)
-          .map((fato) => fato.codigo),
+          .filter((dado) => !dado.ativo)
+          .map((dado) => dado.codigo),
       ),
   );
 
   protected readonly paraAcrescentar = computed(() =>
-    fatosDeMembroParaAcrescentar(this.conteudo(), this.catalogo(), this.fatosIndisponiveis()),
+    dadosDeMembroParaAcrescentar(this.conteudo(), this.catalogo(), this.dadosIndisponiveis()),
   );
   protected readonly noTeto = computed(
     () =>
@@ -173,17 +173,17 @@ export class CamposDoGrupoComponent {
       this.grupo().subitens.length >= MAXIMO_DE_CAMPOS_DO_GRUPO,
   );
   protected readonly escolha = computed(() =>
-    this.paraAcrescentar().some((fato) => fato.codigo === this.escolhido()) ? this.escolhido() : '',
+    this.paraAcrescentar().some((dado) => dado.codigo === this.escolhido()) ? this.escolhido() : '',
   );
 
-  protected readonly fatosDoCampo = computed(
+  protected readonly dadosDoCampo = computed(
     () =>
       new Map(
         this.campos().map((campo) => [
-          campo.fatoCodigo,
-          fatosOferecidos(
+          campo.dadoCodigo,
+          dadosOferecidos(
             this.catalogo(),
-            fatosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.fatoCodigo),
+            dadosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.dadoCodigo),
             predicadosSobreRespostasAnteriores(campo),
           ),
         ]),
@@ -195,24 +195,24 @@ export class CamposDoGrupoComponent {
     () =>
       new Map(
         this.campos().map((campo) => [
-          campo.fatoCodigo,
+          campo.dadoCodigo,
           fontesDasOpcoes(
             this.catalogo(),
-            fatosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.fatoCodigo),
-            campo.fatoCodigo,
+            dadosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.dadoCodigo),
+            campo.dadoCodigo,
           ).map((fonte) => ({ codigo: fonte.codigo, nome: fonte.nome })),
         ]),
       ),
   );
 
   protected readonly valoresConhecidos = computed(() => {
-    const porCodigo = new Map(this.catalogo().map((fato) => [fato.codigo, fato]));
+    const porCodigo = new Map(this.catalogo().map((dado) => [dado.codigo, dado]));
     return new Map(
       this.campos().map((campo) => {
-        const fato = porCodigo.get(campo.fatoCodigo);
-        const escolhivel = fato === undefined ? null : fatoEscolhivel(fato);
+        const dado = porCodigo.get(campo.dadoCodigo);
+        const escolhivel = dado === undefined ? null : dadoEscolhivel(dado);
         return [
-          campo.fatoCodigo,
+          campo.dadoCodigo,
           escolhivel?.tipoDominio === 'CATEGORICO_ESTATICO' ? escolhivel.valores : [],
         ] as const;
       }),
@@ -221,8 +221,8 @@ export class CamposDoGrupoComponent {
 
   protected readonly comCampoDoGrupo = comCampoDoGrupo;
 
-  protected idDoCampo(fatoCodigo: string): string {
-    return `${this.idBase()}-campo-${fatoCodigo}`;
+  protected idDoCampo(dadoCodigo: string): string {
+    return `${this.idBase()}-campo-${dadoCodigo}`;
   }
 
   protected valorDe(evento: Event): string {
@@ -231,27 +231,27 @@ export class CamposDoGrupoComponent {
 
   /** O parentesco do grupo que inclui o candidato é sempre exibido e obrigatório: é por ele que a ocorrência do candidato se reconhece. */
   protected travaDo(campo: ItemDoFormulario): string | null {
-    return this.grupo().ocorrencias.incluiCandidato && campo.fatoCodigo === FATO_PARENTESCO
+    return this.grupo().ocorrencias.incluiCandidato && campo.dadoCodigo === DADO_PARENTESCO
       ? 'Sempre exibido e obrigatório: o grupo inclui o candidato, e é pelo parentesco que a ocorrência dele se reconhece.'
       : null;
   }
 
   protected acrescentarOCampo(): void {
-    const fato = this.paraAcrescentar().find((f) => f.codigo === this.escolha());
-    if (fato === undefined) return;
-    this.aplicar(acrescentarCampoAoGrupo(this.conteudo(), this.grupo(), fato), () => {
+    const dado = this.paraAcrescentar().find((f) => f.codigo === this.escolha());
+    if (dado === undefined) return;
+    this.aplicar(acrescentarCampoAoGrupo(this.conteudo(), this.grupo(), dado), () => {
       this.escolhido.set('');
-      focarDepois(this.injector, `${this.idDoCampo(fato.codigo)}-rotulo`);
-      return `Campo “${fato.nome}” acrescentado ao fim de ${this.nome()}.`;
+      focarDepois(this.injector, `${this.idDoCampo(dado.codigo)}-rotulo`);
+      return `Campo “${dado.nome}” acrescentado ao fim de ${this.nome()}.`;
     });
   }
 
   protected moverOCampo(campo: ItemDoFormulario, direcao: -1 | 1): void {
     this.aplicar(
-      moverCampoNoGrupo(this.grupo(), campo.fatoCodigo, direcao, this.nomes()),
+      moverCampoNoGrupo(this.grupo(), campo.dadoCodigo, direcao, this.nomes()),
       (grupo) => {
         const posicao =
-          camposDoGrupo(grupo).findIndex((c) => c.fatoCodigo === campo.fatoCodigo) + 1;
+          camposDoGrupo(grupo).findIndex((c) => c.dadoCodigo === campo.dadoCodigo) + 1;
         this.focarMovimento(campo, direcao);
         return `“${campo.apresentacao.rotulo}” movido para a posição ${posicao} de ${grupo.subitens.length} em ${this.nome()}.`;
       },
@@ -259,7 +259,7 @@ export class CamposDoGrupoComponent {
   }
 
   private focarMovimento(campo: ItemDoFormulario, direcao: -1 | 1): void {
-    const prefixo = this.idDoCampo(campo.fatoCodigo);
+    const prefixo = this.idDoCampo(campo.dadoCodigo);
     focarDepois(
       this.injector,
       `${prefixo}-${direcao < 0 ? 'subir' : 'descer'}`,
@@ -268,12 +268,12 @@ export class CamposDoGrupoComponent {
   }
 
   protected removerOCampo(campo: ItemDoFormulario): void {
-    const travado = this.remocoesTravadas().get(campo.fatoCodigo);
+    const travado = this.remocoesTravadas().get(campo.dadoCodigo);
     if (travado !== undefined) {
       this.anuncio.emit(travado);
       return;
     }
-    this.aplicar(removerCampoDoGrupo(this.grupo(), campo.fatoCodigo, this.nomes()), () => {
+    this.aplicar(removerCampoDoGrupo(this.grupo(), campo.dadoCodigo, this.nomes()), () => {
       focarDepois(this.injector, `${this.idBase()}-acrescentar`);
       return `Campo “${campo.apresentacao.rotulo}” removido de ${this.nome()}.`;
     });

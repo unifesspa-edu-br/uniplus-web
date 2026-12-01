@@ -41,7 +41,7 @@ beforeEach(() => {
       },
       {
         provide: CadastroInicial,
-        useValue: { definirReferenciaTemporalFatos: () => Promise.resolve({ ok: true }) },
+        useValue: { definirReferenciaTemporalDados: () => Promise.resolve({ ok: true }) },
       },
       { provide: GravacaoDasExigenciasDocumentais, useValue: { gravar: gravarDocumentos } },
       { provide: ProblemI18nService, useValue: { resolve: () => ({ title: 'Falha' }) } },

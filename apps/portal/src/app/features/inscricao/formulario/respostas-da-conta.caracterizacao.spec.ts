@@ -15,11 +15,11 @@ import { respostasFixasDaConta } from './respostas-da-conta';
 const CPF_DA_PERSONA = '69959836371';
 const NOME_DA_PERSONA = 'Fernanda Laura Nicole Drumond';
 
-const formularioQueColeta = (...fatos: string[]): FormularioApresentadoDoProcessoDto =>
+const formularioQueColeta = (...dados: string[]): FormularioApresentadoDoProcessoDto =>
   comFormulario(FORMULARIO_DE_INSCRICAO_MOCK, {
     coleta: {
-      itens: fatos.map((fato, ordem) =>
-        campoColetado(fato, fato, TipoDeCampoCodigo.TEXTO, { ordem }),
+      itens: dados.map((dado, ordem) =>
+        campoColetado(dado, dado, TipoDeCampoCodigo.TEXTO, { ordem }),
       ),
       grupos: [],
     },
@@ -74,7 +74,7 @@ describe('respostasFixasDaConta: o que a conta fixa e o que o formulário coleta
     expect(respostasFixasDaConta({ cpf: '' }, todos)).not.toHaveProperty('CPF');
   });
 
-  it('só entram as respostas dos fatos que o formulário coleta', () => {
+  it('só entram as respostas dos dados que o formulário coleta', () => {
     const conta = { cpf: CPF_DA_PERSONA, nomeCivil: NOME_DA_PERSONA, nomeSocial: 'Fernanda' };
 
     expect(Object.keys(respostasFixasDaConta(conta, formularioQueColeta('CPF')))).toEqual(['CPF']);

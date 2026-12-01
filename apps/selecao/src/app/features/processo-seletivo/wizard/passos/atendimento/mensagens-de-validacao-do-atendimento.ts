@@ -1,10 +1,10 @@
 /**
  * Espelha a verificação feita ao publicar: o formulário pergunta ao candidato algo cujo domínio sai desta
  * oferta, e a oferta não declara valor nenhum. Descobrir isso na revisão obriga a refazer o
- * caminho, e a mensagem de lá fala de "fato coletável", não do que preencher.
+ * caminho, e a mensagem de lá fala de "dado coletável", não do que preencher.
  */
-export function mensagensDeFatosSemOferta(fatos: readonly string[]): string[] {
-  return fatos.map(
+export function mensagensDeDadosSemOferta(dados: readonly string[]): string[] {
+  return dados.map(
     (pendente) =>
       `O formulário de inscrição pergunta ${pendente} ao candidato, e esta oferta não declara nenhum valor para escolher. Declare ao menos um, ou retire o campo do formulário.`,
   );

@@ -109,7 +109,7 @@
     legenda="Para quem a condição vale (opcional)"
     textoSemCondicao="Sem restrição: a condição vale para toda inscrição."
     [condicoes]="condicao().enquadramento"
-    [fatos]="fatos()"
+    [dados]="dados()"
     [idBase]="idDoControle('enquadramento')"
     [disabled]="!regra.edicaoLiberada()"
     (condicoesChange)="regra.trocarEnquadramento(lugar(), $event)"

@@ -5,7 +5,7 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { desempateIdosoSemApuracao, PASSO_DESEMPATE } from '../../desempate/desempate-por-idade';
 import { referenciaEmFase, REFERENCIAS_DA_IDADE } from '../apuracao-da-idade';
-import { fatosCitadosPelasExigencias } from '../fatos-coletados-da-inscricao';
+import { dadosCitadosPelasExigencias } from '../dados-coletados-da-inscricao';
 
 /**
  * A apuração da idade: uma política do processo, e não de um formulário. A idade não é respondida
@@ -49,7 +49,7 @@ export class ApuracaoDaIdadeComponent {
 
   /** Se alguma exigência condiciona por idade — é o que torna a política obrigatória. */
   protected readonly exigeApuracaoDeIdade = computed(() =>
-    fatosCitadosPelasExigencias(this.store.draft().documentos).has('FAIXA_ETARIA'),
+    dadosCitadosPelasExigencias(this.store.draft().documentos).has('FAIXA_ETARIA'),
   );
 
   /** As fases do cronograma, para referenciar a apuração da idade. */

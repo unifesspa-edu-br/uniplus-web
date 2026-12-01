@@ -39,9 +39,9 @@ export type BuscaDeMunicipios = (
 ) => Observable<ApiResult<readonly MunicipioEncontrado[]>>;
 
 /**
- * A busca de municípios que o editor de condições usa para declarar condição sobre fato de
+ * A busca de municípios que o editor de condições usa para declarar condição sobre dado de
  * município. A biblioteca de componentes não fala com a API: quem hospeda o editor provê a busca.
- * Sem ela, o editor não oferece fato de município, porque não teria como escolher o valor.
+ * Sem ela, o editor não oferece dado de município, porque não teria como escolher o valor.
  */
 export const BUSCA_DE_MUNICIPIOS = new InjectionToken<BuscaDeMunicipios>('BUSCA_DE_MUNICIPIOS');
 
@@ -118,7 +118,7 @@ export function nomeComUf(nome: string, uf: string): string {
 }
 
 /**
- * O valor de uma condição sobre fato de município: um município, ou vários na comparação com
+ * O valor de uma condição sobre dado de município: um município, ou vários na comparação com
  * lista, escolhidos pela busca no Geo e gravados pelo código IBGE, que é o que a API confere.
  *
  * A lista de municípios do país é grande demais para vir inteira, então a busca é do servidor, a

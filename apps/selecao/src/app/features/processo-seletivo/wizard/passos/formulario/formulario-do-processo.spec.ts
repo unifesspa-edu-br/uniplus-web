@@ -4,7 +4,7 @@ import {
   TipoRestricaoValorCodigo,
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
-  type FatoColetadoDto,
+  type DadoColetadoDto,
   type FormularioDto,
   OperadorCodigo,
   TipoDeCampoCodigo,
@@ -17,16 +17,16 @@ import {
   cabecalhoParaEnvio,
   formularioDoServidor,
   conteudoDoFormulario,
-  fatosAcrescentados,
+  dadosAcrescentados,
   itensParaEnvio,
   itensParaEnvioSemSecao,
   planoDeGravacao,
 } from './formulario-do-processo';
 import { rotulado } from '../../shared/enum-da-resposta.testing';
 
-type RegrasDoFato = FatoColetadoDto['regras'];
+type RegrasDoDado = DadoColetadoDto['regras'];
 
-const regras = (extra: Partial<RegrasDoFato> = {}): RegrasDoFato => ({
+const regras = (extra: Partial<RegrasDoDado> = {}): RegrasDoDado => ({
   exibicao: null,
   obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
   restricoes: [],
@@ -34,17 +34,17 @@ const regras = (extra: Partial<RegrasDoFato> = {}): RegrasDoFato => ({
   ...extra,
 });
 
-const fato = (
-  fatoCodigo: string,
+const dado = (
+  dadoCodigo: string,
   ordem: number,
   paginaCodigo: string,
-  extra: Partial<FatoColetadoDto> = {},
-): FatoColetadoDto => ({
-  fatoCodigo,
+  extra: Partial<DadoColetadoDto> = {},
+): DadoColetadoDto => ({
+  dadoCodigo,
   ordem,
   paginaCodigo,
   apresentacao: {
-    rotulo: fatoCodigo,
+    rotulo: dadoCodigo,
     tipoDeCampo: rotulado(TipoDeCampoCodigo.SIM_OU_NAO),
     ajuda: null,
     pedirConfirmacao: false,
@@ -83,16 +83,16 @@ const inscricao: FormularioDto = {
   paginas: [pagina('DADOS_BASICOS', 0), pagina('S1', 1), pagina('S2', 2)],
   coleta: {
     itens: [
-      fato('NOME', 0, 'DADOS_BASICOS'),
-      fato('A', 1, 'S1', {
+      dado('NOME', 0, 'DADOS_BASICOS'),
+      dado('A', 1, 'S1', {
         regras: regras({
           obrigatoriedade: {
             tipo: rotulado(TipoObrigatoriedadeCodigo.QUANDO),
-            predicado: [[{ fato: 'NOME', operador: rotulado(OperadorCodigo.IGUAL), valor: 'X' }]],
+            predicado: [[{ dado: 'NOME', operador: rotulado(OperadorCodigo.IGUAL), valor: 'X' }]],
           },
         }),
       }),
-      fato('B', 2, 'S2'),
+      dado('B', 2, 'S2'),
     ],
     grupos: [
       {
@@ -105,7 +105,7 @@ const inscricao: FormularioDto = {
           exibicao: null,
           obrigatoriedade: { tipo: rotulado(TipoObrigatoriedadeCodigo.SEMPRE), predicado: null },
         },
-        subitens: [fato('PARENTESCO', 0, '')],
+        subitens: [dado('PARENTESCO', 0, '')],
       },
     ],
   },
@@ -127,10 +127,10 @@ describe('formulário do processo no editor', () => {
 
     expect(conteudo.itens?.[1].regras.obrigatoriedade).toEqual({
       tipo: TipoObrigatoriedadeCodigo.QUANDO,
-      predicado: [[{ fato: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'X' }]],
+      predicado: [[{ dado: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'X' }]],
     });
     expect(conteudo.grupos?.[0].subitens[0]).toMatchObject({
-      fatoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO',
       regras: { obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE } },
     });
     expect(conteudo.pressupostos).toEqual([]);
@@ -144,7 +144,7 @@ describe('formulário do processo no editor', () => {
     );
     if (enviado === null) throw new Error('Esperava o corpo dos itens.');
 
-    expect(enviado.itens.map((i) => i.fatoCodigo)).toEqual(['A', 'B']);
+    expect(enviado.itens.map((i) => i.dadoCodigo)).toEqual(['A', 'B']);
     expect(enviado.grupos?.map((g) => g.codigo)).toEqual(['FAMILIA']);
   });
 });
@@ -187,7 +187,7 @@ describe('planoDeGravacao', () => {
         ...c,
         itens:
           c.itens?.map((i) =>
-            i.fatoCodigo === 'B'
+            i.dadoCodigo === 'B'
               ? { ...i, apresentacao: { ...i.apresentacao, rotulo: 'Novo' } }
               : i,
           ) ?? [],
@@ -205,7 +205,7 @@ describe('planoDeGravacao', () => {
         ) ?? [],
       itens:
         c.itens?.map((i) =>
-          i.fatoCodigo === 'A' ? { ...i, ordem: 2 } : i.fatoCodigo === 'B' ? { ...i, ordem: 1 } : i,
+          i.dadoCodigo === 'A' ? { ...i, ordem: 2 } : i.dadoCodigo === 'B' ? { ...i, ordem: 1 } : i,
         ) ?? [],
     }));
 
@@ -220,7 +220,7 @@ describe('planoDeGravacao', () => {
         ...(c.itens ?? []),
         {
           ...(c.itens?.[2] as NonNullable<typeof c.itens>[number]),
-          fatoCodigo: 'C',
+          dadoCodigo: 'C',
           ordem: 4,
           paginaCodigo: 'S3',
         },
@@ -307,7 +307,7 @@ describe('planoDeGravacao', () => {
       minimo: null,
       maximo: null,
       entradas: null,
-      fatos: null,
+      dados: null,
       dataMinima: { ancora: 'ENVIO', data: null, anos: -120, dias: 0 },
       dataMaxima: { ancora: 'DATA_FIXA', data: '2030-12-31', anos: 0, dias: 0 },
     };
@@ -315,7 +315,7 @@ describe('planoDeGravacao', () => {
       ...inscricao,
       coleta: {
         itens: [
-          fato('NASCIMENTO', 0, 'S1', {
+          dado('NASCIMENTO', 0, 'S1', {
             apresentacao: {
               rotulo: 'NASCIMENTO',
               tipoDeCampo: rotulado(TipoDeCampoCodigo.DATA),
@@ -356,11 +356,11 @@ describe('planoDeGravacao', () => {
   });
 });
 
-describe('fatos acrescentados', () => {
-  it('retorna somente os fatos novos, inclusive grupos', () => {
+describe('dados acrescentados', () => {
+  it('retorna somente os dados novos, inclusive grupos', () => {
     const depois = conteudoDoFormulario(inscricao);
     const antes = { ...depois, itens: (depois.itens ?? []).slice(0, 1), grupos: [] };
-    expect(fatosAcrescentados(antes, depois)).toEqual(['A', 'B', 'PARENTESCO', 'FAMILIA']);
-    expect(fatosAcrescentados(depois, depois)).toEqual([]);
+    expect(dadosAcrescentados(antes, depois)).toEqual(['A', 'B', 'PARENTESCO', 'FAMILIA']);
+    expect(dadosAcrescentados(depois, depois)).toEqual([]);
   });
 });

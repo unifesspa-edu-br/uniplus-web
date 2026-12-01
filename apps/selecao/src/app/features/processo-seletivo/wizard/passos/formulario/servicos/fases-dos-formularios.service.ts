@@ -3,11 +3,11 @@ import { computed, effect, inject, Injectable, untracked } from '@angular/core';
 import { rotulosDasModalidades } from '../../../modalidades-do-processo';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { descreverFase } from '../../../shared/descricao-da-fase';
-import { fatosParaLerOGatilho } from '../../../shared/documentos-exigidos';
+import { dadosParaLerOGatilho } from '../../../shared/documentos-exigidos';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
-import { CatalogoDeFatos } from '../../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
 import type { FaseDoCronograma } from '../abas-do-formulario';
 import { comAFaseEfetiva, faseEfetiva } from '../formularios-do-rascunho';
 import { faseTemLugar, naFase } from '../obrigatoriedade-na-fase';
@@ -24,7 +24,7 @@ export class FasesDosFormularios {
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   private readonly catalogoDeDocumentos = inject(CatalogoDeDocumentos);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
 
   private readonly formularios = computed(() => this.store.draft().formulario.formularios);
   private readonly cobraTaxa = computed(() => this.store.draft().pagamento.cobra === true);
@@ -109,9 +109,9 @@ export class FasesDosFormularios {
     return faseTemLugar(fase, ocupantes, this.cobraTaxa());
   }
 
-  private fatosParaLer(rotulos: ReadonlyMap<string, string>) {
-    return fatosParaLerOGatilho(
-      this.catalogoDeFatos.fatos(),
+  private dadosParaLer(rotulos: ReadonlyMap<string, string>) {
+    return dadosParaLerOGatilho(
+      this.catalogoDeDados.dados(),
       this.store.draft().atendimento.condicoes.map((condicao) => condicao.codigo),
       this.store.modalidadesDoProcesso(),
       rotulos,
@@ -125,7 +125,7 @@ export class FasesDosFormularios {
     return {
       rotulosDasModalidades: rotulos,
       consequencias: this.consequencias.consequencias(),
-      fatoPorCodigo: this.fatosParaLer(rotulos),
+      dadoPorCodigo: this.dadosParaLer(rotulos),
       nomeDoTipo: (id: string, nomeGuardado: string | undefined) =>
         tipoPorId.get(id)?.nome ?? nomeGuardado ?? id,
     };

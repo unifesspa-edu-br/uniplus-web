@@ -8,9 +8,9 @@ import {
   prepararPagina,
   semRolagemHorizontal,
   tema,
-} from '../support/listas-de-tipos-e-fatos';
+} from '../support/listas-de-tipos-e-dados';
 
-test.describe('Listas de tipos de documento e de fatos do candidato — linha clicável e detalhe no drawer', () => {
+test.describe('Listas de tipos de documento e de dados do candidato — linha clicável e detalhe no drawer', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     await prepararPagina(page, testInfo, 'PENDENTE');
   });
@@ -75,11 +75,11 @@ test.describe('Listas de tipos de documento e de fatos do candidato — linha cl
     await expect(alvo).toBeFocused();
   });
 
-  test('Fato do Candidato: colunas, linha de uma só linha e detalhe com valores e orientação', async ({
+  test('Dado do Candidato: colunas, linha de uma só linha e detalhe com valores e orientação', async ({
     page,
   }, testInfo) => {
-    await page.goto('/fatos-candidato');
-    await expect(page.getByRole('heading', { name: 'Fato do Candidato', level: 1 })).toBeVisible();
+    await page.goto('/dados-candidato');
+    await expect(page.getByRole('heading', { name: 'Dado do Candidato', level: 1 })).toBeVisible();
     await conferirLista(page, testInfo, {
       colunas: [
         'Código',
@@ -90,14 +90,14 @@ test.describe('Listas de tipos de documento e de fatos do candidato — linha cl
         'Sensibilidade',
         'Aprovação',
       ],
-      anotacao: 'altura-das-linhas-fatos',
+      anotacao: 'altura-das-linhas-dados',
     });
 
     await clicarNaCelula(
       page,
       page.locator('.panel tbody tr').first().locator('td[data-label="Origem"]'),
     );
-    const drawer = page.getByRole('dialog', { name: 'Detalhe do fato do candidato' });
+    const drawer = page.getByRole('dialog', { name: 'Detalhe do dado do candidato' });
     await expect(
       drawer.getByRole('heading', { name: 'Identidade de gênero', level: 2 }),
     ).toBeFocused();
@@ -111,11 +111,11 @@ test.describe('Listas de tipos de documento e de fatos do candidato — linha cl
     await expect(drawer.getByRole('button', { name: 'Aceitar recomendação' })).toBeVisible();
     const axe = await runAxeWcagAA(page);
     expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
-    await page.screenshot({ path: testInfo.outputPath('fatos-drawer.png') });
+    await page.screenshot({ path: testInfo.outputPath('dados-drawer.png') });
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
 
-    await aoAbrirPeloTeclado(page, 'Identidade de gênero', 'Detalhe do fato do candidato');
+    await aoAbrirPeloTeclado(page, 'Identidade de gênero', 'Detalhe do dado do candidato');
   });
 
   test('cartão a 320 px: sem rolagem horizontal, com o alvo estendido e o drawer na largura da tela', async ({
@@ -124,7 +124,7 @@ test.describe('Listas de tipos de documento e de fatos do candidato — linha cl
     await page.setViewportSize({ width: 320, height: 700 });
     for (const [rota, nome, ariaDoDrawer] of [
       ['/tipos-documento', 'Registro Geral', 'Detalhe do tipo de documento'],
-      ['/fatos-candidato', 'Identidade de gênero', 'Detalhe do fato do candidato'],
+      ['/dados-candidato', 'Identidade de gênero', 'Detalhe do dado do candidato'],
       [
         '/protecao-do-catalogo',
         'Laudo médico complementar',
@@ -180,14 +180,14 @@ test.describe('Listas de tipos de documento e de fatos do candidato — linha cl
     await page.screenshot({ path: testInfo.outputPath('tipos-documento-historico.png') });
   });
 
-  test('Fato do Candidato: o drawer mostra o histórico, inclusive a devolução que a correção não apagou', async ({
+  test('Dado do Candidato: o drawer mostra o histórico, inclusive a devolução que a correção não apagou', async ({
     page,
   }, testInfo) => {
-    await page.goto('/fatos-candidato');
+    await page.goto('/dados-candidato');
     await page
       .getByRole('button', { name: 'Ver o detalhe de Renda familiar bruta', exact: true })
       .click();
-    const drawer = page.getByRole('dialog', { name: 'Detalhe do fato do candidato' });
+    const drawer = page.getByRole('dialog', { name: 'Detalhe do dado do candidato' });
     const secao = drawer.locator('section', {
       has: page.getByRole('heading', { name: 'Histórico da proteção', level: 3 }),
     });
@@ -203,7 +203,7 @@ test.describe('Listas de tipos de documento e de fatos do candidato — linha cl
     const axe = await runAxeWcagAA(page);
     expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
     await secao.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: testInfo.outputPath('fatos-historico.png') });
+    await page.screenshot({ path: testInfo.outputPath('dados-historico.png') });
   });
 
   test('Enviar solicitação: o diálogo largo cabe sem rolagem horizontal e sem código técnico', async ({

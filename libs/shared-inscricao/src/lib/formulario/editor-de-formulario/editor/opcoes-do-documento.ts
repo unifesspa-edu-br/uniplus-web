@@ -87,7 +87,7 @@ export class OpcoesDoDocumentoComponent {
   );
   protected readonly mensagens = computed(() => {
     const recusas = this.recusas();
-    const codigo = this.item().fatoCodigo;
+    const codigo = this.item().dadoCodigo;
     const restricoes = recusas?.porRestricao.get(codigo) ?? [];
     return [
       ...(recusas?.porItem.get(codigo) ?? []),

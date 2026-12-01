@@ -23,7 +23,7 @@ function apresentacaoDoPressuposto(
   tipo: string,
 ): ApresentacaoDoCampo<ValorDeEnumDaResposta> {
   return {
-    rotulo: pressuposto.rotulo?.trim() || pressuposto.fatoCodigo,
+    rotulo: pressuposto.rotulo?.trim() || pressuposto.dadoCodigo,
     tipoDeCampo: { codigo: tipo },
     ajuda: null,
     pedirConfirmacao: false,
@@ -32,23 +32,23 @@ function apresentacaoDoPressuposto(
 
 /** O pressuposto como campo: sempre visível, opcional e sem restrição, na forma dada. */
 function campoDoPressuposto(pressuposto: PressupostoDoFormulario, tipo: string): CampoNoPasso {
-  const { fatoCodigo } = pressuposto;
+  const { dadoCodigo } = pressuposto;
   return {
     campo: {
-      fatoCodigo,
+      dadoCodigo,
       ordem: 0,
       apresentacao: apresentacaoDoPressuposto(pressuposto, tipo),
       valoresSelecionaveis: pressuposto.valoresSelecionaveis ?? null,
       formato: pressuposto.formato ?? null,
     },
-    avaliado: avaliadoDoPressuposto(fatoCodigo),
+    avaliado: avaliadoDoPressuposto(dadoCodigo),
     regra: null,
   };
 }
 
-function avaliadoDoPressuposto(fatoCodigo: string): CampoAvaliado {
+function avaliadoDoPressuposto(dadoCodigo: string): CampoAvaliado {
   return {
-    fatoCodigo,
+    dadoCodigo,
     paginaCodigo: '',
     estado: 'RESOLVIDO',
     regras: {
@@ -62,7 +62,7 @@ function avaliadoDoPressuposto(fatoCodigo: string): CampoAvaliado {
 }
 
 /**
- * Os pressupostos da simulação: os fatos que o formulário cita sem perguntar. O respondido em outro
+ * Os pressupostos da simulação: os dados que o formulário cita sem perguntar. O respondido em outro
  * formulário é informado com o campo de lá; o calculado pelo sistema, ou sem apresentação, com o valor
  * na forma que quem simula escolher — a simulação não calcula: informa o valor que o cálculo daria.
  */
@@ -78,23 +78,23 @@ function avaliadoDoPressuposto(fatoCodigo: string): CampoAvaliado {
           Respostas de fora deste formulário
         </h2>
         <p class="field__hint">
-          O formulário depende destes fatos, respondidos em outro formulário ou calculados pelo
+          O formulário depende destes dados, respondidos em outro formulário ou calculados pelo
           sistema. Informe os valores para simular cada situação.
         </p>
-        @for (item of itens(); track item.pressuposto.fatoCodigo) {
+        @for (item of itens(); track item.pressuposto.dadoCodigo) {
           <div class="pressupostos-simulacao__item">
             @if (item.semApresentacao) {
               <div class="field">
                 <label
                   class="field__label"
-                  [for]="idBase() + '-' + item.pressuposto.fatoCodigo + '-forma'"
+                  [for]="idBase() + '-' + item.pressuposto.dadoCodigo + '-forma'"
                 >
-                  Forma do valor de {{ item.pressuposto.fatoCodigo }}
+                  Forma do valor de {{ item.pressuposto.dadoCodigo }}
                 </label>
                 <select
                   class="select"
-                  [id]="idBase() + '-' + item.pressuposto.fatoCodigo + '-forma'"
-                  (change)="escolherForma(item.pressuposto.fatoCodigo, $event)"
+                  [id]="idBase() + '-' + item.pressuposto.dadoCodigo + '-forma'"
+                  (change)="escolherForma(item.pressuposto.dadoCodigo, $event)"
                 >
                   @for (forma of formas; track forma.tipo) {
                     <option
@@ -109,9 +109,9 @@ function avaliadoDoPressuposto(fatoCodigo: string): CampoAvaliado {
             }
             <insc-campo-do-candidato
               [noPasso]="item.campo"
-              [id]="idBase() + '-' + item.pressuposto.fatoCodigo"
-              [resposta]="valores()[item.pressuposto.fatoCodigo]"
-              (respondida)="responder(item.pressuposto.fatoCodigo, $event)"
+              [id]="idBase() + '-' + item.pressuposto.dadoCodigo"
+              [resposta]="valores()[item.pressuposto.dadoCodigo]"
+              (respondida)="responder(item.pressuposto.dadoCodigo, $event)"
             />
             @if (item.pressuposto.calculadoDe?.length) {
               <p class="field__hint">
@@ -140,22 +140,22 @@ export class PressupostosDaSimulacaoComponent {
     this.pressupostos().map((pressuposto) => {
       const semApresentacao = !pressuposto.tipoDeCampo;
       const tipo =
-        pressuposto.tipoDeCampo?.codigo ?? this.formaEscolhida()[pressuposto.fatoCodigo] ?? 'TEXTO';
+        pressuposto.tipoDeCampo?.codigo ?? this.formaEscolhida()[pressuposto.dadoCodigo] ?? 'TEXTO';
       const campo = campoDoPressuposto(pressuposto, tipo);
       return { pressuposto, semApresentacao, campo };
     }),
   );
 
-  protected escolherForma(fato: string, evento: Event): void {
+  protected escolherForma(dado: string, evento: Event): void {
     const tipo = (evento.target as HTMLSelectElement).value;
-    this.formaEscolhida.update((atual) => ({ ...atual, [fato]: tipo }));
-    this.responder(fato, undefined);
+    this.formaEscolhida.update((atual) => ({ ...atual, [dado]: tipo }));
+    this.responder(dado, undefined);
   }
 
-  protected responder(fato: string, valor: ValorJson | undefined): void {
+  protected responder(dado: string, valor: ValorJson | undefined): void {
     const novos = { ...this.valores() };
-    if (valor === undefined) delete novos[fato];
-    else novos[fato] = valor;
+    if (valor === undefined) delete novos[dado];
+    else novos[dado] = valor;
     this.valoresChange.emit(novos);
   }
 }

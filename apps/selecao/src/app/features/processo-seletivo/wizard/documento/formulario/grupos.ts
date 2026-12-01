@@ -54,8 +54,8 @@ function subitensDoGrupo(
   caminho: Caminho,
 ) {
   return grupo.subitens.map((item) => {
-    const anterior = original?.subitens.find((atual) => atual.codigoDoDado === item.fatoCodigo);
-    return gravarItem(item, anterior, contexto, [...caminho, 'subitens', item.fatoCodigo]);
+    const anterior = original?.subitens.find((atual) => atual.codigoDoDado === item.dadoCodigo);
+    return gravarItem(item, anterior, contexto, [...caminho, 'subitens', item.dadoCodigo]);
   });
 }
 

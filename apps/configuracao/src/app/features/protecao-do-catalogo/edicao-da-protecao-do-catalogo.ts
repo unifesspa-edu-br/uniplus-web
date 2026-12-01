@@ -38,7 +38,7 @@ const RECUSAS_QUE_RELEEM_A_FILA: ReadonlySet<string> = new Set([
   `${RAIZ}conflito_de_concorrencia`,
   `${RAIZ}protecao_mudou`,
   'uniplus.configuracao.tipo_documento.nao_encontrado',
-  'uniplus.configuracao.fato_candidato.nao_encontrado',
+  'uniplus.configuracao.dado_candidato.nao_encontrado',
 ]);
 
 /**

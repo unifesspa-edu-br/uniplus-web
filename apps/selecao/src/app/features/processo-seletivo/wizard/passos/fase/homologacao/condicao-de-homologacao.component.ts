@@ -43,7 +43,7 @@ export class CondicaoDeHomologacaoComponent {
   private readonly ofertas = inject(OfertasDaHomologacao);
 
   protected readonly tipos = TIPOS_DE_CONDICAO_DE_HOMOLOGACAO;
-  protected readonly fatos = this.ofertas.fatosDoEnquadramento;
+  protected readonly dados = this.ofertas.dadosDoEnquadramento;
   protected readonly avisoDasEdicoes = SUFIXO_DOS_AVISOS_DAS_EDICOES;
 
   protected readonly lugar = computed<PosicaoDaCondicao>(() => ({

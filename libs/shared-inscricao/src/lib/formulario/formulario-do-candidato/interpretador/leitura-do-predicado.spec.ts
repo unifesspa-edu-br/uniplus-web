@@ -19,27 +19,27 @@ it('recusa cláusula sem condições', () => {
   );
 });
 
-it('recusa condição com fato ou operador inválido', () => {
-  expect(() => lerPredicado([[{ fato: ' ', operador: 'IGUAL', valor: true }]], 'p')).toThrow(
-    'O fato da condição é obrigatório.',
+it('recusa condição com dado ou operador inválido', () => {
+  expect(() => lerPredicado([[{ dado: ' ', operador: 'IGUAL', valor: true }]], 'p')).toThrow(
+    'O dado da condição é obrigatório.',
   );
-  expect(() => lerPredicado([[{ fato: 'A', operador: 'OUTRO', valor: true }]], 'p')).toThrow(
+  expect(() => lerPredicado([[{ dado: 'A', operador: 'OUTRO', valor: true }]], 'p')).toThrow(
     'O operador da condição não é reconhecido.',
   );
 });
 
 it('exige lista para operador de lista e escalar para igualdade', () => {
-  expect(() => lerPredicado([[{ fato: 'A', operador: 'ALGUM_DE', valor: 'A' }]], 'p')).toThrow(
+  expect(() => lerPredicado([[{ dado: 'A', operador: 'ALGUM_DE', valor: 'A' }]], 'p')).toThrow(
     'exigem uma lista',
   );
-  expect(() => lerPredicado([[{ fato: 'A', operador: 'IGUAL', valor: [] }]], 'p')).toThrow(
+  expect(() => lerPredicado([[{ dado: 'A', operador: 'IGUAL', valor: [] }]], 'p')).toThrow(
     'exigem um valor simples',
   );
 });
 
-it('lê condição válida com fato sem espaços externos', () => {
-  expect(lerPredicado([[{ fato: ' A ', operador: 'IGUAL', valor: true }]], 'p')).toEqual({
-    clausulas: [[{ fato: 'A', operador: 'IGUAL', valor: true }]],
+it('lê condição válida com dado sem espaços externos', () => {
+  expect(lerPredicado([[{ dado: ' A ', operador: 'IGUAL', valor: true }]], 'p')).toEqual({
+    clausulas: [[{ dado: 'A', operador: 'IGUAL', valor: true }]],
   });
 });
 

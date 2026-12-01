@@ -15,9 +15,9 @@ import type {
   DefinicaoGrupo,
   DefinicaoItem,
 } from './definicao-do-formulario';
-import { FALSO, FATO_INDETERMINADO, type FatoResolvido, type Fatos, INDETERMINADO } from './logica';
-import { type FatoOuGrupoAOrdenar, ordenar, PRIORIDADE_DERIVADO } from './ordem-de-avaliacao';
-import { avaliarOuVerdadeiro, fatosCitadosPor } from './predicado';
+import { FALSO, DADO_INDETERMINADO, type DadoResolvido, type Dados, INDETERMINADO } from './logica';
+import { type DadoOuGrupoAOrdenar, ordenar, PRIORIDADE_DERIVADO } from './ordem-de-avaliacao';
+import { avaliarOuVerdadeiro, dadosCitadosPor } from './predicado';
 
 export type {
   AvaliacaoInterna,
@@ -42,26 +42,26 @@ interface GrupoDaPagina {
 interface Indice {
   readonly itens: readonly ItemDaPagina[];
   readonly grupos: readonly GrupoDaPagina[];
-  readonly itemPorFato: ReadonlyMap<string, ItemDaPagina>;
+  readonly itemPorDado: ReadonlyMap<string, ItemDaPagina>;
   readonly grupoPorCodigo: ReadonlyMap<string, GrupoDaPagina>;
-  readonly derivacaoPorFato: ReadonlyMap<string, DefinicaoDerivacao>;
-  readonly agregadoPorFato: ReadonlyMap<string, DefinicaoAgregado>;
+  readonly derivacaoPorDado: ReadonlyMap<string, DefinicaoDerivacao>;
+  readonly agregadoPorDado: ReadonlyMap<string, DefinicaoAgregado>;
 }
 
 /** O que a avaliação já resolveu, preenchido na ordem topológica. */
 interface Andamento {
-  readonly fatos: Map<string, FatoResolvido>;
+  readonly dados: Map<string, DadoResolvido>;
   readonly itens: Map<string, ItemAvaliado>;
   readonly grupos: Map<string, GrupoAvaliadoInterno>;
 }
 
 /**
- * Avalia o formulário contra as respostas, como o avaliador da API: resolve cada fato em ordem
+ * Avalia o formulário contra as respostas, como o avaliador da API: resolve cada dado em ordem
  * topológica, com derivados e agregados assim que as dependências ficam prontas, e diz por campo se
  * aparece, se é obrigatório, quais restrições a resposta viola, se impede e quais opções valem; por
  * grupo, o mesmo para cada ocorrência; por termo, se aparece e se é obrigatório.
  *
- * O estado do fato de um campo segue esta ordem: oculto, não aplicável; exibição indeterminada,
+ * O estado do dado de um campo segue esta ordem: oculto, não aplicável; exibição indeterminada,
  * indeterminado; resposta que atende, resolvido; validade que depende de resposta desconhecida,
  * indeterminado; sem resposta que valha, pendente se obrigatório ou com a seção aberta, e não
  * informado no opcional de seção concluída. O que pertence a um ciclo, ou depende de um, fica
@@ -72,13 +72,13 @@ export function avaliar(
   entrada: EntradaDaAvaliacao,
 ): AvaliacaoInterna {
   const indice = indexar(definicao);
-  const { ordem, foraDeOrdem } = ordenar(fatosEGruposAOrdenarDa(definicao, indice));
+  const { ordem, foraDeOrdem } = ordenar(dadosEGruposAOrdenarDa(definicao, indice));
   const andamento: Andamento = {
-    fatos: new Map(entrada.fatosConhecidos),
+    dados: new Map(entrada.dadosConhecidos),
     itens: new Map(),
     grupos: new Map(),
   };
-  for (const codigo of ordem) resolverFatoOuGrupo(codigo, indice, entrada, andamento);
+  for (const codigo of ordem) resolverDadoOuGrupo(codigo, indice, entrada, andamento);
   for (const codigo of foraDeOrdem) deixarIndeterminado(codigo, indice, andamento);
   return montarAvaliacao(definicao, indice, andamento);
 }
@@ -89,10 +89,10 @@ function indexar(definicao: DefinicaoFormulario): Indice {
   return {
     itens,
     grupos,
-    itemPorFato: new Map(itens.map((par) => [par.item.fatoCodigo, par])),
+    itemPorDado: new Map(itens.map((par) => [par.item.dadoCodigo, par])),
     grupoPorCodigo: new Map(grupos.map((par) => [par.grupo.codigo, par])),
-    derivacaoPorFato: new Map(definicao.derivacoes.map((d) => [d.fatoCodigo, d])),
-    agregadoPorFato: new Map(definicao.agregados.map((a) => [a.codigo, a])),
+    derivacaoPorDado: new Map(definicao.derivacoes.map((d) => [d.dadoCodigo, d])),
+    agregadoPorDado: new Map(definicao.agregados.map((a) => [a.codigo, a])),
   };
 }
 
@@ -104,10 +104,10 @@ function gruposComAPagina(definicao: DefinicaoFormulario): GrupoDaPagina[] {
   return definicao.paginas.flatMap((pagina) => pagina.grupos.map((grupo) => ({ pagina, grupo })));
 }
 
-function fatosEGruposAOrdenarDa(
+function dadosEGruposAOrdenarDa(
   definicao: DefinicaoFormulario,
   { itens, grupos }: Indice,
-): readonly FatoOuGrupoAOrdenar[] {
+): readonly DadoOuGrupoAOrdenar[] {
   return [
     ...dependenciasDosCampos(itens),
     ...dependenciasDosGrupos(grupos, itens.length),
@@ -115,10 +115,10 @@ function fatosEGruposAOrdenarDa(
   ];
 }
 
-function dependenciasDosCampos(itens: readonly ItemDaPagina[]): FatoOuGrupoAOrdenar[] {
+function dependenciasDosCampos(itens: readonly ItemDaPagina[]): DadoOuGrupoAOrdenar[] {
   return itens.map((par, posicao) => ({
-    codigo: par.item.fatoCodigo,
-    citados: [...fatosCitadosPor(par.pagina.exibicao), ...par.item.fatosCitados],
+    codigo: par.item.dadoCodigo,
+    citados: [...dadosCitadosPor(par.pagina.exibicao), ...par.item.dadosCitados],
     prioridade: posicao,
   }));
 }
@@ -126,18 +126,18 @@ function dependenciasDosCampos(itens: readonly ItemDaPagina[]): FatoOuGrupoAOrde
 function dependenciasDosGrupos(
   grupos: readonly GrupoDaPagina[],
   primeiraPrioridade: number,
-): FatoOuGrupoAOrdenar[] {
+): DadoOuGrupoAOrdenar[] {
   return grupos.map((par, posicao) => ({
     codigo: par.grupo.codigo,
-    citados: [...fatosCitadosPor(par.pagina.exibicao), ...par.grupo.fatosDoCandidatoCitados],
+    citados: [...dadosCitadosPor(par.pagina.exibicao), ...par.grupo.dadosDoCandidatoCitados],
     prioridade: primeiraPrioridade + posicao,
   }));
 }
 
-function dependenciasDosDerivados(definicao: DefinicaoFormulario): FatoOuGrupoAOrdenar[] {
+function dependenciasDosDerivados(definicao: DefinicaoFormulario): DadoOuGrupoAOrdenar[] {
   return [
     ...definicao.derivacoes.map((d) => ({
-      codigo: d.fatoCodigo,
+      codigo: d.dadoCodigo,
       citados: d.dependencias,
       prioridade: PRIORIDADE_DERIVADO,
     })),
@@ -149,28 +149,28 @@ function dependenciasDosDerivados(definicao: DefinicaoFormulario): FatoOuGrupoAO
   ];
 }
 
-function resolverFatoOuGrupo(
+function resolverDadoOuGrupo(
   codigo: string,
   indice: Indice,
   entrada: EntradaDaAvaliacao,
   andamento: Andamento,
 ): void {
-  const derivado = fatoDerivado(codigo, indice, andamento);
-  if (derivado) andamento.fatos.set(codigo, derivado);
+  const derivado = dadoDerivado(codigo, indice, andamento);
+  if (derivado) andamento.dados.set(codigo, derivado);
   else if (indice.grupoPorCodigo.has(codigo)) {
     const par = indice.grupoPorCodigo.get(codigo) as GrupoDaPagina;
-    andamento.grupos.set(codigo, avaliarGrupo(par.pagina, par.grupo, entrada, andamento.fatos));
+    andamento.grupos.set(codigo, avaliarGrupo(par.pagina, par.grupo, entrada, andamento.dados));
   } else resolverCampo(codigo, indice, entrada, andamento);
 }
 
-function fatoDerivado(
+function dadoDerivado(
   codigo: string,
   indice: Indice,
-  { fatos, grupos }: Andamento,
-): FatoResolvido | undefined {
-  const derivacao = indice.derivacaoPorFato.get(codigo);
-  if (derivacao) return derivar(derivacao, fatos);
-  const agregado = indice.agregadoPorFato.get(codigo);
+  { dados, grupos }: Andamento,
+): DadoResolvido | undefined {
+  const derivacao = indice.derivacaoPorDado.get(codigo);
+  if (derivacao) return derivar(derivacao, dados);
+  const agregado = indice.agregadoPorDado.get(codigo);
   if (agregado) return agregar(grupos.get(agregado.grupoCodigo) as GrupoAvaliadoInterno, agregado);
   return undefined;
 }
@@ -182,26 +182,26 @@ function resolverCampo(
   andamento: Andamento,
 ): void {
   const avaliado = avaliarItemDaPagina(
-    indice.itemPorFato.get(codigo) as ItemDaPagina,
+    indice.itemPorDado.get(codigo) as ItemDaPagina,
     entrada,
-    andamento.fatos,
+    andamento.dados,
   );
-  andamento.fatos.set(codigo, avaliado.fato);
+  andamento.dados.set(codigo, avaliado.dado);
   andamento.itens.set(codigo, avaliado.avaliacao);
 }
 
 function avaliarItemDaPagina(
   { pagina, item }: ItemDaPagina,
   entrada: EntradaDaAvaliacao,
-  fatos: Fatos,
+  dados: Dados,
 ): ItemResolvido {
-  return avaliarItem(item, entrada.respostas.get(item.fatoCodigo), {
+  return avaliarItem(item, entrada.respostas.get(item.dadoCodigo), {
     paginaCodigo: pagina.codigo,
-    visivelDoContentor: avaliarOuVerdadeiro(pagina.exibicao, fatos),
+    visivelDoContentor: avaliarOuVerdadeiro(pagina.exibicao, dados),
     paginaConcluida: entrada.paginasConcluidas.has(pagina.codigo),
     diaDoEnvio: entrada.diaDoEnvio,
-    fatos,
-    fixo: entrada.fatosFixos?.has(item.fatoCodigo) ?? false,
+    dados,
+    fixo: entrada.dadosFixos?.has(item.dadoCodigo) ?? false,
   });
 }
 
@@ -212,8 +212,8 @@ function deixarIndeterminado(codigo: string, indice: Indice, andamento: Andament
     andamento.grupos.set(codigo, grupoIndeterminado(codigo, doGrupo.pagina.codigo));
     return;
   }
-  andamento.fatos.set(codigo, FATO_INDETERMINADO);
-  const par = indice.itemPorFato.get(codigo);
+  andamento.dados.set(codigo, DADO_INDETERMINADO);
+  const par = indice.itemPorDado.get(codigo);
   if (par) andamento.itens.set(codigo, campoIndeterminado(codigo, par));
 }
 
@@ -232,7 +232,7 @@ function grupoIndeterminado(codigo: string, paginaCodigo: string): GrupoAvaliado
 
 function campoIndeterminado(codigo: string, par: ItemDaPagina): ItemAvaliado {
   return {
-    fatoCodigo: codigo,
+    dadoCodigo: codigo,
     paginaCodigo: par.pagina.codigo,
     visivel: INDETERMINADO,
     obrigatorio: INDETERMINADO,
@@ -245,37 +245,37 @@ function campoIndeterminado(codigo: string, par: ItemDaPagina): ItemAvaliado {
 function montarAvaliacao(
   definicao: DefinicaoFormulario,
   indice: Indice,
-  { fatos, itens, grupos }: Andamento,
+  { dados, itens, grupos }: Andamento,
 ): AvaliacaoInterna {
   return {
-    fatos,
-    paginas: paginasAvaliadas(definicao.paginas, fatos),
-    itens: indice.itens.map((par) => itens.get(par.item.fatoCodigo) as ItemAvaliado),
+    dados,
+    paginas: paginasAvaliadas(definicao.paginas, dados),
+    itens: indice.itens.map((par) => itens.get(par.item.dadoCodigo) as ItemAvaliado),
     grupos: indice.grupos.map((par) => grupos.get(par.grupo.codigo) as GrupoAvaliadoInterno),
-    termos: termosAvaliados(definicao.termos, fatos),
+    termos: termosAvaliados(definicao.termos, dados),
   };
 }
 
 function paginasAvaliadas(
   paginas: DefinicaoFormulario['paginas'],
-  fatos: Fatos,
+  dados: Dados,
 ): AvaliacaoInterna['paginas'] {
   return paginas.map((pagina) => ({
     codigo: pagina.codigo,
-    visivel: avaliarOuVerdadeiro(pagina.exibicao, fatos),
+    visivel: avaliarOuVerdadeiro(pagina.exibicao, dados),
   }));
 }
 
 function termosAvaliados(
   termos: DefinicaoFormulario['termos'],
-  fatos: Fatos,
+  dados: Dados,
 ): AvaliacaoInterna['termos'] {
   return termos.map((termo) => {
-    const visivel = avaliarOuVerdadeiro(termo.exibicao, fatos);
+    const visivel = avaliarOuVerdadeiro(termo.exibicao, dados);
     return {
       codigo: termo.codigo,
       visivel,
-      obrigatorio: obrigatorioSeVisivel(visivel, termo.obrigatoriedade, fatos),
+      obrigatorio: obrigatorioSeVisivel(visivel, termo.obrigatoriedade, dados),
     };
   });
 }

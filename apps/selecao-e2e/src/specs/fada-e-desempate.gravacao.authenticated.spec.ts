@@ -27,7 +27,7 @@ const FADA_LIDA = DETALHE_PUBLICADO.fada;
 const DETALHE_COM_FADA = {
   ...DETALHE_PUBLICADO,
   situacao: { codigo: 'RASCUNHO', rotulo: 'Rascunho' },
-  fada: { ...FADA_LIDA, fatoElegibilidadeCodigo: null },
+  fada: { ...FADA_LIDA, dadoElegibilidadeCodigo: null },
 };
 
 test.beforeEach(async ({ page }) => {
@@ -77,7 +77,7 @@ test.describe('Fator de Atenuação e desempate — gravação na forma do contr
       fator: FADA_LIDA.fator,
       teto: null,
       baseLegal: { id: BASE_LEGAL_DO_FADA_ID },
-      fatoElegibilidadeCodigo: null,
+      dadoElegibilidadeCodigo: null,
     });
   });
 

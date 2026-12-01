@@ -1,7 +1,7 @@
 import {
   CAMINHO_DO_FATOR,
   CenarioDaRevisaoDoFator,
-  FATO_FORA_DO_FATOR,
+  DADO_FORA_DO_FATOR,
   MUNICIPIO_DO_FATOR,
   SOLICITA_O_FATOR,
   comOGrupo,
@@ -72,11 +72,11 @@ describe('Resumo do Fator de Atenuação na Revisão', () => {
 
   it('só entra o que as dependências do Fator listam, nada fixo no código', () => {
     cenario.abrirNaRevisao(formularioComOFator(), {
-      dependenciasDoFator: { fatos: [CAMINHO_DO_FATOR], grupos: [] },
+      dependenciasDoFator: { dados: [CAMINHO_DO_FATOR], grupos: [] },
       respostas: {
         [SOLICITA_O_FATOR]: true,
         [CAMINHO_DO_FATOR]: 'RESIDENCIA',
-        [FATO_FORA_DO_FATOR]: 'texto livre',
+        [DADO_FORA_DO_FATOR]: 'texto livre',
       },
     });
 
@@ -88,7 +88,7 @@ describe('Resumo do Fator de Atenuação na Revisão', () => {
 
   it.each([
     ['sem dependências', null],
-    ['com a lista vazia', { fatos: [], grupos: [] }],
+    ['com a lista vazia', { dados: [], grupos: [] }],
   ])('%s, o resumo não aparece', (_, dependencias) => {
     cenario.abrirNaRevisao(formularioComOFator(), {
       dependenciasDoFator: dependencias,
@@ -105,7 +105,7 @@ describe('Resumo do Fator de Atenuação na Revisão', () => {
   });
 
   it('os campos de grupo que o Fator lista aparecem por ocorrência respondida, com o título dela', () => {
-    const dependencias = { fatos: ['FAMILIA.BONUS', 'FAMILIA.RENDA'], grupos: ['FAMILIA'] };
+    const dependencias = { dados: ['FAMILIA.BONUS', 'FAMILIA.RENDA'], grupos: ['FAMILIA'] };
     cenario.abrirNaRevisao(comOGrupo(formularioComOFator()), {
       dependenciasDoFator: dependencias,
       respostas: {},
@@ -143,13 +143,13 @@ describe('Resumo do Fator de Atenuação na Revisão', () => {
           grupos: comRendaDepois.coleta.grupos.map((grupo) => ({
             ...grupo,
             subitens: grupo.subitens.map((s) =>
-              s.fatoCodigo === 'RENDA' ? { ...s, ordem: 5 } : s,
+              s.dadoCodigo === 'RENDA' ? { ...s, ordem: 5 } : s,
             ),
           })),
         },
       },
       {
-        dependenciasDoFator: { fatos: ['FAMILIA.RENDA', 'FAMILIA.NOME'], grupos: ['FAMILIA'] },
+        dependenciasDoFator: { dados: ['FAMILIA.RENDA', 'FAMILIA.NOME'], grupos: ['FAMILIA'] },
         respostas: {},
         grupos: { FAMILIA: [{ id: 'a', respostas: { RENDA: 10, NOME: 'Maria' } }] },
       },

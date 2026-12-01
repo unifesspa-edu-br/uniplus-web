@@ -40,7 +40,7 @@ const regras = {
   impedimento: null,
 };
 const documento: ItemDoFormulario = {
-  fatoCodigo: 'DOCUMENTO_IDENTIFICACAO',
+  dadoCodigo: 'DOCUMENTO_IDENTIFICACAO',
   ordem: 2,
   paginaCodigo: pagina.codigo,
   apresentacao: {
@@ -93,7 +93,7 @@ const cabecalho = {
 
 const secao = { ...pagina, codigo: 'OUTRA', ordem: 5 };
 const outraSecao = { ...secao, codigo: 'MAIS_UMA', ordem: 6 };
-const campo = { ...documento, fatoCodigo: 'OUTRO', paginaCodigo: secao.codigo, ordem: 3 };
+const campo = { ...documento, dadoCodigo: 'OUTRO', paginaCodigo: secao.codigo, ordem: 3 };
 const original = { ...lido, paginas: [pagina, secao, outraSecao], itens: [documento, campo] };
 const reorganizado = {
   ...comOpcoes([]),
@@ -183,7 +183,7 @@ describe('gravação das opções do documento', () => {
     if (corpo === null) throw new Error('Corpo ausente.');
     const recusas = distribuirRecusas([recusaDaListaVazia], corpo);
     const mensagens = recusasDoGrupoDeOpcoes(
-      recusas.porRestricao.get(documento.fatoCodigo) ?? [],
+      recusas.porRestricao.get(documento.dadoCodigo) ?? [],
       grupoVazio,
     );
     expect(mensagens).toEqual([recusaDaListaVazia.message]);

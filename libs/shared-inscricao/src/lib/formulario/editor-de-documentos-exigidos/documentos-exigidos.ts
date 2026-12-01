@@ -56,7 +56,7 @@ export interface DocumentoExigidoDoFormulario<O = string> {
   readonly consequenciaDoDescumprimento: null | string;
   readonly basesLegais: null | readonly BaseLegalDoDocumento[];
   readonly requisitos?: null | RequisitosDoDocumento;
-  readonly porOpcao?: null | { readonly fatoCodigo: string; readonly exceto: readonly string[] };
+  readonly porOpcao?: null | { readonly dadoCodigo: string; readonly exceto: readonly string[] };
 }
 
 /** Um grupo de documentos: vale a quantidade mínima, e a consequência é a do grupo. */

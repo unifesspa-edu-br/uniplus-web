@@ -2,7 +2,7 @@ import type { ConteudoDoFormulario, ItemDoFormulario } from '@uniplus/shared-ins
 
 /** O que falta escolher ou escrever num campo, dito com o lugar dele no formulário. */
 export interface PendenciaDoConteudo {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly mensagem: string;
 }
 
@@ -22,7 +22,7 @@ function lugarDoItem(conteudo: Conteudo, item: Item, posicao: number, grupo?: st
 }
 
 function pendenciasDoItem(lugar: string, item: Item): readonly PendenciaDoConteudo[] {
-  const { fatoCodigo } = item;
+  const { dadoCodigo } = item;
   const impedimento = item.regras.impedimento;
   const textos: string[] = [];
   if (item.apresentacao.tipoDeCampo === '') textos.push('escolha o tipo do campo');
@@ -32,7 +32,7 @@ function pendenciasDoItem(lugar: string, item: Item): readonly PendenciaDoConteu
   if (impedimento && (impedimento.mensagem ?? '').trim() === '') {
     textos.push('escreva a mensagem do impedimento');
   }
-  return textos.map((texto) => ({ fatoCodigo, mensagem: `${lugar}: ${texto}.` }));
+  return textos.map((texto) => ({ dadoCodigo, mensagem: `${lugar}: ${texto}.` }));
 }
 
 /**

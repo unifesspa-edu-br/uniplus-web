@@ -205,7 +205,11 @@ export class EnvioDoDocumentoComponent {
       detalhe: detalheDoArquivoEnviado(arquivo),
       ...faseDaVerificacao(arquivo),
       progresso: 100,
-      podeRetirar: this.podeRemover() && !removendo.has(arquivo.arquivoId),
+      podeRetirar:
+        arquivo.situacao !== 'SUBSTITUIDO' &&
+        arquivo.situacao !== 'RETIRADO' &&
+        this.podeRemover() &&
+        !removendo.has(arquivo.arquivoId),
     };
   }
 
@@ -326,18 +330,20 @@ function daAvaliacaoSobreOEnvio(
 }
 
 /** A fase e o texto com que a lista mostra a situação da verificação do arquivo. */
-function faseDaVerificacao(
-  arquivo: ArquivoEnviado,
-): Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarDeNovo'> {
+type FaseDaVerificacao = Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarDeNovo'>;
+
+function faseDaVerificacao(arquivo: ArquivoEnviado): FaseDaVerificacao {
+  if (arquivo.situacao === 'VERIFICADO') return { fase: 'confirmado' };
+  if (arquivo.situacao === 'PENDENTE') return { fase: 'iniciando' };
   switch (arquivo.situacao) {
-    case 'VERIFICADO':
-      return { fase: 'confirmado' };
     case 'EM_VERIFICACAO':
       return { fase: 'verificando', mensagem: arquivo.mensagem };
-    case 'PENDENTE':
-      return { fase: 'iniciando' };
     case 'RECUSADO':
     case 'REENVIO_NECESSARIO':
       return { fase: 'erro', mensagem: arquivo.mensagem, podeTentarDeNovo: false };
+    case 'SUBSTITUIDO':
+      return { fase: 'encerrado', mensagem: 'O arquivo foi substituído por outro.' };
+    case 'RETIRADO':
+      return { fase: 'encerrado', mensagem: 'O arquivo foi retirado.' };
   }
 }

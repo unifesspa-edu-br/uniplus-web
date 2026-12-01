@@ -57,7 +57,7 @@ function problemaDoTamanhoDoTexto(restricao: RestricaoDeValor): string | null {
   return minimoDepoisDoMaximo(limites) ? MINIMO_MAIOR : null;
 }
 
-/** O formato do texto vem do fato, não de uma restrição editada aqui: não tem problema a apontar. */
+/** O formato do texto vem do dado, não de uma restrição editada aqui: não tem problema a apontar. */
 type TipoComProblema = Exclude<CodigoDoTipoDeRestricao, 'FORMATO_TEXTO'>;
 
 /** Um mapa exaustivo: um tipo de restrição novo na API não compila até ganhar o problema dele. */
@@ -70,11 +70,11 @@ const PROBLEMA_POR_TIPO: Readonly<
   [RESTRICAO_OPCOES_PERMITIDAS]: (restricao) =>
     (restricao.entradas ?? []).length === 0 ? 'Declare ao menos um grupo de opções.' : null,
   [RESTRICAO_OPCOES_DAS_RESPOSTAS]: (restricao) =>
-    (restricao.fatos ?? []).length === 0
+    (restricao.dados ?? []).length === 0
       ? 'Escolha ao menos um campo de onde vêm as opções.'
       : null,
   [RESTRICAO_MUNICIPIOS_DA_UF]: (restricao) =>
-    (restricao.fatos ?? []).length === 1
+    (restricao.dados ?? []).length === 1
       ? null
       : 'Escolha o campo de UF de onde vêm os municípios.',
   [RESTRICAO_FAIXA_DE_DATA]: problemaDaFaixaDeData,

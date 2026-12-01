@@ -30,13 +30,13 @@ export function comoEnum<T extends string>(
 
 /** Um campo coletado da seção dos dados pessoais, sem opções fixas, sem formato, sem ajuda e sem confirmação. */
 export function campoColetado(
-  fatoCodigo: string,
+  dadoCodigo: string,
   rotulo: string,
   tipoDeCampo: TipoDeCampoCodigo,
   { ordem = 0, paginaCodigo = DADOS, formato = null }: OutrosDoCampo = {},
 ): CampoColetado {
   return {
-    fatoCodigo,
+    dadoCodigo,
     ordem,
     paginaCodigo,
     formato: formato === null ? null : comoEnum(formato),
@@ -116,9 +116,9 @@ export const FORMULARIO_DE_INSCRICAO_MOCK: FormularioApresentadoDoProcessoDto = 
     pressupostos: {
       datasDeReferenciaDosDados: [{ dado: 'FAIXA_ETARIA', data: '2026-12-10' }],
       fusoDoEnvio: 'America/Belem',
-      fatos: [
+      dados: [
         {
-          fatoCodigo: 'FAIXA_ETARIA',
+          dadoCodigo: 'FAIXA_ETARIA',
           rotulo: 'Idade na data de referência',
           tipoDeCampo: comoEnum(TipoDeCampoCodigo.NUMERO),
           formato: null,
@@ -168,9 +168,9 @@ function secao(codigo: string, ordem: number, titulo: string): PaginaDoFormulari
 }
 
 /** O item das regras: sempre obrigatório e sem restrição. */
-export function item(fatoCodigo: string, formato: ItemDasRegras['formato'] = null): ItemDasRegras {
+export function item(dadoCodigo: string, formato: ItemDasRegras['formato'] = null): ItemDasRegras {
   return {
-    fatoCodigo,
+    dadoCodigo,
     regras: {
       exibicao: null,
       obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
@@ -201,7 +201,7 @@ export function comCampoColetado(
     regras: {
       ...regras,
       paginas: regras.paginas.map((pagina, posicao) =>
-        posicao === 0 ? { ...pagina, itens: [...pagina.itens, item(campo.fatoCodigo)] } : pagina,
+        posicao === 0 ? { ...pagina, itens: [...pagina.itens, item(campo.dadoCodigo)] } : pagina,
       ),
     },
   });

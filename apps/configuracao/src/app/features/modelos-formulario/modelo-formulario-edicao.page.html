@@ -32,7 +32,7 @@
 />
 <ui-falha-de-leitura
   variante="warning"
-  titulo="Catálogo de fatos não carregado"
+  titulo="Catálogo de dados não carregado"
   [leitura]="store.leituraDoCatalogo"
 />
 
@@ -64,7 +64,7 @@
 <insc-editor-de-formulario
   idBase="cfg-modelo"
   [conteudo]="c"
-  [catalogo]="store.fatosDoEditor()"
+  [catalogo]="store.dadosDoEditor()"
   [finalidade]="finalidadeDoEditor(m)"
   [disabled]="edicao.edicaoTravada()"
   [recusas]="edicao.recusas()"
@@ -76,7 +76,7 @@
 
 <cfg-modelo-formulario-documentos
   [conteudo]="c"
-  [fatos]="store.fatos()"
+  [dados]="store.dados()"
   [fases]="store.fases()"
   [tiposDeDocumento]="store.tiposDeDocumento()"
   [consequencias]="store.consequencias()"

@@ -1,33 +1,33 @@
 import {
-  fatosEscolhiveis,
-  type FatoEscolhivel,
-} from '../../editor-de-condicoes/condicoes/fatos-escolhiveis';
+  dadosEscolhiveis,
+  type DadoEscolhivel,
+} from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { ehNegacao } from '../../formulario-do-candidato/interpretador/predicado';
 import { primeiraOrdemDaPagina } from './ordem-das-entradas';
 import {
   ConteudoDoFormulario,
   ExibicaoEObrigatoriedade,
-  FatoDoFormulario,
+  DadoDoFormulario,
   ItemDoFormulario,
   PredicadoNoWire,
 } from './tipos';
 
 /**
- * Os fatos que as condições de um item podem citar: os dos itens anteriores a ele — os dados
- * básicos inclusive — e os pressupostos, nunca o próprio. Uma condição sobre fato posterior
+ * Os dados que as condições de um item podem citar: os dos itens anteriores a ele — os dados
+ * básicos inclusive — e os pressupostos, nunca o próprio. Uma condição sobre dado posterior
  * dependeria de resposta que o candidato ainda não deu.
  */
-export function fatosCitaveisPeloItem(
+export function dadosCitaveisPeloItem(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
 ): ReadonlySet<string> {
-  const item = (conteudo.itens ?? []).find((i) => i.fatoCodigo === fatoCodigo);
+  const item = (conteudo.itens ?? []).find((i) => i.dadoCodigo === dadoCodigo);
   const limite = item === undefined ? -Infinity : item.ordem;
-  return citaveisAntesDe(conteudo, limite, fatoCodigo);
+  return citaveisAntesDe(conteudo, limite, dadoCodigo);
 }
 
-/** Os fatos que a exibição de uma seção pode citar: os das seções anteriores e os pressupostos. */
-export function fatosCitaveisPelaSecao(
+/** Os dados que a exibição de uma seção pode citar: os das seções anteriores e os pressupostos. */
+export function dadosCitaveisPelaSecao(
   conteudo: ConteudoDoFormulario,
   paginaCodigo: string,
 ): ReadonlySet<string> {
@@ -37,44 +37,44 @@ export function fatosCitaveisPelaSecao(
 }
 
 /**
- * Os fatos cujo campo precisa ser obrigatório sempre: o citado por negação (`DIFERENTE`, `NENHUM_DE`)
+ * Os dados cujo campo precisa ser obrigatório sempre: o citado por negação (`DIFERENTE`, `NENHUM_DE`)
  * em qualquer regra, e o que tem impedimento. Sem resposta, todo operador dá falso, e a negação ou
  * o impedimento dariam resultado que o candidato não declarou (UNI-REQ-0074).
  */
-export function fatosQueExigemResposta(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
-  const fatos = new Set<string>();
+export function dadosQueExigemResposta(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
+  const dados = new Set<string>();
   for (const predicado of todosOsPredicados(conteudo)) {
     for (const condicao of (predicado ?? []).flat()) {
-      if (ehNegacao(condicao.operador)) fatos.add(condicao.fato);
+      if (ehNegacao(condicao.operador)) dados.add(condicao.dado);
     }
   }
   for (const campo of todosOsCampos(conteudo)) {
-    if (campo.regras.impedimento != null) fatos.add(campo.fatoCodigo);
+    if (campo.regras.impedimento != null) dados.add(campo.dadoCodigo);
   }
-  return fatos;
+  return dados;
 }
 
 /**
- * Os fatos que um termo pode citar: todos os campos do formulário e os pressupostos — o termo é
+ * Os dados que um termo pode citar: todos os campos do formulário e os pressupostos — o termo é
  * aceito na revisão e aceite, depois de tudo respondido.
  */
-export function fatosCitaveisPelosTermos(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
+export function dadosCitaveisPelosTermos(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
   return citaveisAntesDe(conteudo, Infinity, null);
 }
 
 /**
- * Os fatos que um editor de condições oferece: os citáveis e os que as condições já citam — para a
- * condição gravada aparecer mesmo que o fato tenha deixado de ser citável.
+ * Os dados que um editor de condições oferece: os citáveis e os que as condições já citam — para a
+ * condição gravada aparecer mesmo que o dado tenha deixado de ser citável.
  */
-export function fatosOferecidos(
-  catalogo: readonly FatoDoFormulario[],
+export function dadosOferecidos(
+  catalogo: readonly DadoDoFormulario[],
   citaveis: ReadonlySet<string>,
   predicados: readonly PredicadoNoWire[],
   comMunicipios = false,
-): readonly FatoEscolhivel[] {
-  const citados = new Set(predicados.flatMap(fatosDoPredicado));
-  return fatosEscolhiveis(
-    catalogo.filter((fato) => citaveis.has(fato.codigo) || citados.has(fato.codigo)),
+): readonly DadoEscolhivel[] {
+  const citados = new Set(predicados.flatMap(dadosDoPredicado));
+  return dadosEscolhiveis(
+    catalogo.filter((dado) => citaveis.has(dado.codigo) || citados.has(dado.codigo)),
     new Map(),
     [],
     comMunicipios,
@@ -82,16 +82,16 @@ export function fatosOferecidos(
 }
 
 /**
- * O conteúdo com os fatos de outro formulário conhecidos antes de tudo — no processo, os da
+ * O conteúdo com os dados de outro formulário conhecidos antes de tudo — no processo, os da
  * inscrição, que as outras finalidades citam sem coletar. Serve só às citações: nunca é gravado.
  */
-export function comFatosConhecidosAntes(
+export function comDadosConhecidosAntes(
   conteudo: ConteudoDoFormulario,
-  fatos: readonly string[],
+  dados: readonly string[],
 ): ConteudoDoFormulario {
-  return fatos.length === 0
+  return dados.length === 0
     ? conteudo
-    : { ...conteudo, pressupostos: [...new Set([...(conteudo.pressupostos ?? []), ...fatos])] };
+    : { ...conteudo, pressupostos: [...new Set([...(conteudo.pressupostos ?? []), ...dados])] };
 }
 
 export function citaveisAntesDe(
@@ -99,12 +99,12 @@ export function citaveisAntesDe(
   limite: number,
   excluido: string | null,
 ): ReadonlySet<string> {
-  const fatos = new Set(conteudo.pressupostos ?? []);
+  const dados = new Set(conteudo.pressupostos ?? []);
   for (const item of conteudo.itens ?? []) {
-    if (item.ordem < limite) fatos.add(item.fatoCodigo);
+    if (item.ordem < limite) dados.add(item.dadoCodigo);
   }
-  if (excluido !== null) fatos.delete(excluido);
-  return fatos;
+  if (excluido !== null) dados.delete(excluido);
+  return dados;
 }
 
 /** Todos os campos: os itens e os campos dos grupos. */
@@ -113,14 +113,14 @@ export function todosOsCampos(conteudo: ConteudoDoFormulario): readonly ItemDoFo
 }
 
 /**
- * Os fatos que alguma regra do próprio formulário cita: exibição, obrigatoriedade, impedimento e
+ * Os dados que alguma regra do próprio formulário cita: exibição, obrigatoriedade, impedimento e
  * restrições dos campos, e a exibição e a obrigatoriedade das seções, dos grupos e dos termos.
  */
-export function fatosCitadosPeloConteudo(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
+export function dadosCitadosPeloConteudo(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
   return new Set([
-    ...todosOsPredicados(conteudo).flatMap(fatosDoPredicado),
+    ...todosOsPredicados(conteudo).flatMap(dadosDoPredicado),
     ...todosOsCampos(conteudo).flatMap((campo) =>
-      (campo.regras.restricoes ?? []).flatMap((restricao) => restricao.fatos ?? []),
+      (campo.regras.restricoes ?? []).flatMap((restricao) => restricao.dados ?? []),
     ),
   ]);
 }
@@ -149,15 +149,15 @@ export function predicadosDasRegras(regras: ExibicaoEObrigatoriedade): readonly 
   return [regras.exibicao, regras.obrigatoriedade.predicado];
 }
 
-export function fatosCitadosPeloCampo(campo: ItemDoFormulario): readonly string[] {
+export function dadosCitadosPeloCampo(campo: ItemDoFormulario): readonly string[] {
   return [
-    ...predicadosDoCampo(campo).flatMap(fatosDoPredicado),
-    ...(campo.regras.restricoes ?? []).flatMap((restricao) => restricao.fatos ?? []),
+    ...predicadosDoCampo(campo).flatMap(dadosDoPredicado),
+    ...(campo.regras.restricoes ?? []).flatMap((restricao) => restricao.dados ?? []),
   ];
 }
 
-export function fatosDoPredicado(predicado: PredicadoNoWire): readonly string[] {
-  return (predicado ?? []).flat().map((condicao) => condicao.fato);
+export function dadosDoPredicado(predicado: PredicadoNoWire): readonly string[] {
+  return (predicado ?? []).flat().map((condicao) => condicao.dado);
 }
 
 function todosOsPredicados(conteudo: ConteudoDoFormulario): readonly PredicadoNoWire[] {
@@ -171,8 +171,8 @@ function todosOsPredicados(conteudo: ConteudoDoFormulario): readonly PredicadoNo
 }
 
 interface Citante {
-  /** O fato do campo que cita, quando quem cita é um campo. */
-  readonly fatoCodigo: string | null;
+  /** O dado do campo que cita, quando quem cita é um campo. */
+  readonly dadoCodigo: string | null;
   /** Quem cita, para a frase de recusa. */
   readonly descricao: string;
 }
@@ -183,14 +183,14 @@ interface PossivelCitante {
 }
 
 const dePredicados = (predicados: readonly PredicadoNoWire[]): readonly string[] =>
-  predicados.flatMap(fatosDoPredicado);
+  predicados.flatMap(dadosDoPredicado);
 
-const citanteSemCampo = (descricao: string): Citante => ({ fatoCodigo: null, descricao });
+const citanteSemCampo = (descricao: string): Citante => ({ dadoCodigo: null, descricao });
 
 function citantesDosCampos(conteudo: ConteudoDoFormulario): readonly PossivelCitante[] {
   return todosOsCampos(conteudo).map((campo) => ({
-    citados: fatosCitadosPeloCampo(campo),
-    citante: { fatoCodigo: campo.fatoCodigo, descricao: `o campo “${campo.apresentacao.rotulo}”` },
+    citados: dadosCitadosPeloCampo(campo),
+    citante: { dadoCodigo: campo.dadoCodigo, descricao: `o campo “${campo.apresentacao.rotulo}”` },
   }));
 }
 
@@ -232,8 +232,8 @@ function possiveisCitantes(conteudo: ConteudoDoFormulario): readonly PossivelCit
   ];
 }
 
-export function quemCita(conteudo: ConteudoDoFormulario, fato: string): readonly Citante[] {
+export function quemCita(conteudo: ConteudoDoFormulario, dado: string): readonly Citante[] {
   return possiveisCitantes(conteudo)
-    .filter((possivel) => possivel.citados.includes(fato))
+    .filter((possivel) => possivel.citados.includes(dado))
     .map((possivel) => possivel.citante);
 }

@@ -42,7 +42,7 @@ describe('ModalidadesListPage', () => {
       const store = pagina.fixture.debugElement.injector.get(ModalidadesStore);
       falhar(pagina.pedidoDaLista(), 503);
       pagina.pedidoDoCatalogo().flush([AC]);
-      pagina.flushFatos();
+      pagina.flushDados();
       await pagina.propagate();
       expect(store.mensagemDeErro()).toBeTruthy();
 
@@ -58,7 +58,7 @@ describe('ModalidadesListPage', () => {
       const store = pagina.fixture.debugElement.injector.get(ModalidadesStore);
       pagina.pedidoDaLista().error(new ProgressEvent('error'));
       pagina.pedidoDoCatalogo().flush([AC]);
-      pagina.flushFatos();
+      pagina.flushDados();
       await pagina.propagate();
       expect(store.mensagemDeErro()).toBe(
         'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',

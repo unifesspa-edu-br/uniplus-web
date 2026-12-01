@@ -63,14 +63,14 @@ export interface EntradaDasConfirmacoes {
   /** As respostas atuais, com as fixas. */
   readonly respostas: Readonly<Record<string, ValorJson>>;
   readonly grupos: Readonly<Record<string, readonly OcorrenciaSimulada[]>>;
-  /** A confirmação digitada, pelo código da tela: o fato ou `grupo.ocorrência.fato`. */
+  /** A confirmação digitada, pelo código da tela: o dado ou `grupo.ocorrência.dado`. */
   readonly confirmacoes: Readonly<Partial<Record<string, string>>>;
   readonly fixas: Readonly<Partial<Record<string, RespostaFixa>>>;
 }
 
 /**
  * O problema da confirmação de cada campo que a tem na tela, pelo código com que a tela marca o campo:
- * o fato ou, no subitem de uma ocorrência, `grupo.ocorrência.fato`. Só entram os campos que aparecem.
+ * o dado ou, no subitem de uma ocorrência, `grupo.ocorrência.dado`. Só entram os campos que aparecem.
  */
 export function avaliarConfirmacoes(
   passos: readonly PassoDoFormulario[],
@@ -106,9 +106,9 @@ function problemasDosCampos(
   entrada: EntradaDasConfirmacoes,
 ): [string, ProblemaDaConfirmacao][] {
   return passo.campos.flatMap(({ campo }) => {
-    const fato = campo.fatoCodigo;
+    const dado = campo.dadoCodigo;
     return conferir(
-      { caminho: fato, campo, fixa: !!entrada.fixas[fato], resposta: entrada.respostas[fato] },
+      { caminho: dado, campo, fixa: !!entrada.fixas[dado], resposta: entrada.respostas[dado] },
       entrada,
     );
   });
@@ -140,11 +140,11 @@ function problemaDoSubitem(
   { grupo, ocorrencia, avaliadoDoSubitem, atuais }: SubitemConfirmavel,
   entrada: EntradaDasConfirmacoes,
 ): [string, ProblemaDaConfirmacao][] {
-  const subitem = grupo.subitens.find((s) => s.fatoCodigo === avaliadoDoSubitem.fatoCodigo);
+  const subitem = grupo.subitens.find((s) => s.dadoCodigo === avaliadoDoSubitem.dadoCodigo);
   if (!subitem || avaliadoDoSubitem.regras.visivel !== VERDADEIRO) return [];
-  const fato = subitem.fatoCodigo;
-  const caminho = `${grupo.codigo}.${ocorrencia.id}.${fato}`;
-  return conferir({ caminho, campo: subitem, fixa: false, resposta: atuais?.[fato] }, entrada);
+  const dado = subitem.dadoCodigo;
+  const caminho = `${grupo.codigo}.${ocorrencia.id}.${dado}`;
+  return conferir({ caminho, campo: subitem, fixa: false, resposta: atuais?.[dado] }, entrada);
 }
 
 function mesmoValor(a: ValorJson | undefined, b: ValorJson | undefined): boolean {

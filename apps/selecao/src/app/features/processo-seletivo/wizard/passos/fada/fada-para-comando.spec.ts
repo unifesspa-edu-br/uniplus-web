@@ -13,7 +13,7 @@ function fada(patch: Partial<WizardDraft['fada']>): WizardDraft['fada'] {
     fator: '',
     teto: '',
     baseLegalDoFadaId: '',
-    fatoElegibilidadeCodigo: '',
+    dadoElegibilidadeCodigo: '',
     ...patch,
   };
 }
@@ -26,7 +26,7 @@ describe('comoComandoDoFada', () => {
         // Resíduo de uma edição anterior — a ausência declarada não pode vazar.
         regraCodigo: 'BONUS-MULTIPLICATIVO',
         fator: '1.2',
-        fatoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
+        dadoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
       }),
     );
 
@@ -36,7 +36,7 @@ describe('comoComandoDoFada', () => {
       fator: null,
       teto: null,
       baseLegal: null,
-      fatoElegibilidadeCodigo: null,
+      dadoElegibilidadeCodigo: null,
     });
   });
 
@@ -49,7 +49,7 @@ describe('comoComandoDoFada', () => {
         fator: '1,20',
         teto: '10',
         baseLegalDoFadaId: BASE_LEGAL_ID,
-        fatoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
+        dadoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
       }),
     );
 
@@ -59,7 +59,7 @@ describe('comoComandoDoFada', () => {
       fator: 1.2,
       teto: 10,
       baseLegal: { id: BASE_LEGAL_ID },
-      fatoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
+      dadoElegibilidadeCodigo: 'SOLICITA_ACRESCIMO',
     });
   });
 
@@ -90,7 +90,7 @@ describe('comoComandoDoFada', () => {
     expect(comando.baseLegal).toBeNull();
   });
 
-  it('fato de elegibilidade ainda não escolhido vai null — a publicação é que o exige', () => {
+  it('dado de elegibilidade ainda não escolhido vai null — a publicação é que o exige', () => {
     const comando = comoComandoDoFada(
       fada({
         aplica: true,
@@ -100,7 +100,7 @@ describe('comoComandoDoFada', () => {
       }),
     );
 
-    expect(comando.fatoElegibilidadeCodigo).toBeNull();
+    expect(comando.dadoElegibilidadeCodigo).toBeNull();
   });
 
   it('não grava enquanto a declaração não foi respondida', () => {

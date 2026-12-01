@@ -77,7 +77,7 @@ export function podeMoverPagina(
 
 /**
  * Troca a página de lugar com a vizinha, levando os itens dela junto. Recusa o movimento que põe
- * um item antes de um fato que ele cita.
+ * um item antes de um dado que ele cita.
  */
 export function moverPagina(
   conteudo: ConteudoDoFormulario,

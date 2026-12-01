@@ -5,10 +5,10 @@ import {
   comparaComLista,
   ehNegacao,
   ehOperador,
-  fatosCitadosPor,
+  dadosCitadosPor,
   type Condicao,
 } from './predicado';
-import { FATO_NAO_APLICAVEL, FATO_NAO_INFORMADO, resolvido } from './logica';
+import { DADO_NAO_APLICAVEL, DADO_NAO_INFORMADO, resolvido } from './logica';
 import type { ValorJson } from './regras-do-formulario';
 
 function avaliar(condicao: Condicao, valor: ValorJson) {
@@ -37,41 +37,41 @@ it('predicado ausente vale sempre e o vazio é falso', () => {
   expect(avaliarPredicado({ clausulas: [] }, new Map())).toBe('FALSO');
 });
 
-it('lista fatos citados sem duplicatas', () => {
-  const condicao: Condicao = { fato: 'A', operador: 'IGUAL', valor: true };
-  expect(fatosCitadosPor({ clausulas: [[condicao, condicao]] })).toEqual(['A']);
-  expect(fatosCitadosPor(null)).toEqual([]);
+it('lista dados citados sem duplicatas', () => {
+  const condicao: Condicao = { dado: 'A', operador: 'IGUAL', valor: true };
+  expect(dadosCitadosPor({ clausulas: [[condicao, condicao]] })).toEqual(['A']);
+  expect(dadosCitadosPor(null)).toEqual([]);
 });
 
-it('mantém indeterminação quando falta fato', () => {
-  const predicado = { clausulas: [[{ fato: 'A', operador: 'IGUAL' as const, valor: true }]] };
+it('mantém indeterminação quando falta dado', () => {
+  const predicado = { clausulas: [[{ dado: 'A', operador: 'IGUAL' as const, valor: true }]] };
   expect(avaliarPredicado(predicado, new Map())).toBe('INDETERMINADO');
 });
 
-it('fato não aplicável ou não informado não satisfaz nem negação', () => {
-  const predicado = { clausulas: [[{ fato: 'A', operador: 'DIFERENTE' as const, valor: true }]] };
-  expect(avaliarPredicado(predicado, new Map([['A', FATO_NAO_APLICAVEL]]))).toBe('FALSO');
-  expect(avaliarPredicado(predicado, new Map([['A', FATO_NAO_INFORMADO]]))).toBe('FALSO');
+it('dado não aplicável ou não informado não satisfaz nem negação', () => {
+  const predicado = { clausulas: [[{ dado: 'A', operador: 'DIFERENTE' as const, valor: true }]] };
+  expect(avaliarPredicado(predicado, new Map([['A', DADO_NAO_APLICAVEL]]))).toBe('FALSO');
+  expect(avaliarPredicado(predicado, new Map([['A', DADO_NAO_INFORMADO]]))).toBe('FALSO');
 });
 
 it('compara igualdade e sua negação em valores da mesma forma', () => {
-  expect(avaliar({ fato: 'A', operador: 'IGUAL', valor: 'Sim' }, 'Sim')).toBe('VERDADEIRO');
-  expect(avaliar({ fato: 'A', operador: 'DIFERENTE', valor: 'Sim' }, 'Não')).toBe('VERDADEIRO');
+  expect(avaliar({ dado: 'A', operador: 'IGUAL', valor: 'Sim' }, 'Sim')).toBe('VERDADEIRO');
+  expect(avaliar({ dado: 'A', operador: 'DIFERENTE', valor: 'Sim' }, 'Não')).toBe('VERDADEIRO');
 });
 
 it('mantém indeterminada a comparação de formas diferentes', () => {
-  expect(avaliar({ fato: 'A', operador: 'DIFERENTE', valor: 1 }, '1')).toBe('INDETERMINADO');
+  expect(avaliar({ dado: 'A', operador: 'DIFERENTE', valor: 1 }, '1')).toBe('INDETERMINADO');
 });
 
 it('compara número nos limites inclusivos', () => {
-  expect(avaliar({ fato: 'A', operador: 'MAIOR_IGUAL', valor: 2 }, 2)).toBe('VERDADEIRO');
-  expect(avaliar({ fato: 'A', operador: 'MENOR_IGUAL', valor: 2 }, 3)).toBe('FALSO');
+  expect(avaliar({ dado: 'A', operador: 'MAIOR_IGUAL', valor: 2 }, 2)).toBe('VERDADEIRO');
+  expect(avaliar({ dado: 'A', operador: 'MENOR_IGUAL', valor: 2 }, 3)).toBe('FALSO');
 });
 
 it('compara valores escolhidos com a lista configurada', () => {
-  expect(avaliar({ fato: 'A', operador: 'ALGUM_DE', valor: ['B', 'C'] }, ['A', 'B'])).toBe(
+  expect(avaliar({ dado: 'A', operador: 'ALGUM_DE', valor: ['B', 'C'] }, ['A', 'B'])).toBe(
     'VERDADEIRO',
   );
-  expect(avaliar({ fato: 'A', operador: 'NENHUM_DE', valor: ['B'] }, 'A')).toBe('VERDADEIRO');
-  expect(avaliar({ fato: 'A', operador: 'IGUAL', valor: 'A' }, ['A', 'B'])).toBe('VERDADEIRO');
+  expect(avaliar({ dado: 'A', operador: 'NENHUM_DE', valor: ['B'] }, 'A')).toBe('VERDADEIRO');
+  expect(avaliar({ dado: 'A', operador: 'IGUAL', valor: 'A' }, ['A', 'B'])).toBe('VERDADEIRO');
 });

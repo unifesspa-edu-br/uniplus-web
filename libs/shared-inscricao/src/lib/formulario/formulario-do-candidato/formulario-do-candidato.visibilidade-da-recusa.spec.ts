@@ -23,7 +23,7 @@ const FORMULARIO = {
         grupos: [
           grupoDasRegras('FAMILIA', [
             itemDasRegras('RENDA', {
-              exibicao: [[{ fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }]],
+              exibicao: [[{ dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }]],
             }),
           ]),
         ],
@@ -59,10 +59,10 @@ const FORMULARIO_COM_ALTERNATIVA = {
         grupos: [
           grupoDasRegras('FAMILIA', [
             itemDasRegras('RENDA', {
-              exibicao: [[{ fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }]],
+              exibicao: [[{ dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }]],
             }),
             itemDasRegras('PROFISSAO', {
-              exibicao: [[{ fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'URBANO' }]],
+              exibicao: [[{ dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'URBANO' }]],
             }),
           ]),
         ],

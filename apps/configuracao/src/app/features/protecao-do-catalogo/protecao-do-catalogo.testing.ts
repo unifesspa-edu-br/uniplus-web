@@ -82,7 +82,7 @@ export const rural: ItemDaProtecaoDoCatalogoDto = {
 export const detalheDoLaudo: DetalheDaProtecaoDoCatalogoDto = {
   ...laudo,
   descricao: 'Laudo que complementa o pedido de atendimento especializado.',
-  fato: null,
+  dado: null,
   tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf,jpg', tamanhoMaximoMb: 10 },
   atos: [],
   manifestacoesVigentes: [],
@@ -96,7 +96,7 @@ export const valorUnico = {
 
 export const dominioOpcao = { codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Opção' } as const;
 
-const FATO_CATEGORICO = {
+const DADO_CATEGORICO = {
   dominio: dominioOpcao,
   cardinalidade: valorUnico,
   semeadoPeloSistema: false,
@@ -111,12 +111,12 @@ const FATO_CATEGORICO = {
   ],
 };
 
-/** O detalhe do fato categórico, que não admite classificação abaixo de pessoal. */
-export function detalheDoFato(
+/** O detalhe do dado categórico, que não admite classificação abaixo de pessoal. */
+export function detalheDoDado(
   extra: Partial<DetalheDaProtecaoDoCatalogoDto> = {},
 ): DetalheDaProtecaoDoCatalogoDto {
   const base = { ...rural, descricao: 'Se o candidato mora em área rural.', tipoDocumento: null };
-  return { ...base, atos: [], manifestacoesVigentes: [], fato: FATO_CATEGORICO, ...extra };
+  return { ...base, atos: [], manifestacoesVigentes: [], dado: DADO_CATEGORICO, ...extra };
 }
 
 /** Uma manifestação vigente do Gestor de proteção de dados no ciclo 2. */
@@ -136,8 +136,8 @@ export function manifestacao(
   };
 }
 
-/** A devolução do fato da renda; a base das decisões da aba. */
-export const decisaoDoFato: DecisaoDaProtecaoDto = {
+/** A devolução do dado da renda; a base das decisões da aba. */
+export const decisaoDoDado: DecisaoDaProtecaoDto = {
   cadastro: ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO,
   itemId: rural.id,
   itemCodigo: 'RENDA_FAMILIAR_BRUTA',
@@ -159,7 +159,7 @@ export const decisaoDoFato: DecisaoDaProtecaoDto = {
 
 /** O ajuste recomendado ao laudo. */
 export const decisaoDoTipo: DecisaoDaProtecaoDto = {
-  ...decisaoDoFato,
+  ...decisaoDoDado,
   cadastro: 'TIPO_DOCUMENTO',
   itemId: laudo.id,
   itemCodigo: laudo.codigo,
@@ -272,7 +272,7 @@ export async function abrirItem(
   );
   await pagina.assentar();
   const segmento =
-    item.tipo === ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO ? 'fatos' : 'tipos-documento';
+    item.tipo === ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO ? 'dados' : 'tipos-documento';
   pagina.controller.expectOne(`${URL_DA_FILA}/${segmento}/${item.id}`).flush(detalhe);
   await pagina.assentar();
 }
