@@ -140,6 +140,7 @@ describe('ReavaliacaoDaInscricao: respostas e oferta da tela', () => {
     cenario.reavaliacao.ofertaMudou();
     cenario.formulario.set({
       simulacao: cenario.simulacao,
+      termosAceitosPorFormulario: () => new Map(),
       haArquivoEmVerificacao: cenario.emVerificacao,
     });
     cenario.inscricao.set(null);

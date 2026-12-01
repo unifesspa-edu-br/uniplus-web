@@ -1,0 +1,113 @@
+import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
+
+import type { FormularioCarregado } from './formularios-da-inscricao';
+import type { InscricaoCarregada } from './leitura-da-inscricao';
+
+import {
+  iguais,
+  mudancas,
+  type EdicaoDoFormulario,
+  type Grupo,
+  type Mudanca,
+  type Ocorrencia,
+  type TelaDaInscricao,
+  type EdicoesNaoSalvas,
+} from './tipos-das-edicoes-nao-salvas';
+
+export type {
+  TelaDaInscricao,
+  EdicoesNaoSalvas,
+  AvisoDeEdicao,
+  ResultadoDasEdicoes,
+} from './tipos-das-edicoes-nao-salvas';
+export { reaplicarEdicoes } from './reaplicacao-das-edicoes';
+
+function ocorrenciasPorId(
+  ocorrencias: readonly Ocorrencia[] | null | undefined,
+): Record<string, Ocorrencia> {
+  return Object.fromEntries((ocorrencias ?? []).map((ocorrencia) => [ocorrencia.id, ocorrencia]));
+}
+
+function mudancasDoGrupo(
+  codigo: string,
+  anterior: SimulacaoDoFormulario,
+  atual: SimulacaoDoFormulario,
+) {
+  return Object.values(
+    mudancas(ocorrenciasPorId(anterior.grupos?.[codigo]), ocorrenciasPorId(atual.grupos?.[codigo])),
+  );
+}
+
+function mudancasDosGrupos(
+  anterior: SimulacaoDoFormulario,
+  atual: SimulacaoDoFormulario,
+  grupos: readonly Grupo[],
+): Record<string, readonly Mudanca<Ocorrencia>[]> {
+  const porGrupo = grupos.map(
+    ({ codigo }) => [codigo, mudancasDoGrupo(codigo, anterior, atual)] as const,
+  );
+  return Object.fromEntries(porGrupo.filter(([, alteracoes]) => alteracoes.length > 0));
+}
+
+function respostasAlteradas(anterior: FormularioCarregado, tela: TelaDaInscricao) {
+  return Object.fromEntries(
+    anterior.formulario.formulario.coleta.itens.flatMap(({ dadoCodigo }) => {
+      const antes = anterior.gravado.respostas?.[dadoCodigo];
+      const depois = tela.simulacao.respostas?.[dadoCodigo];
+      const exibido = (anterior.baseExibida ?? anterior.inicial).respostas?.[dadoCodigo];
+      return iguais(exibido, depois) ? [] : [[dadoCodigo, { anterior: antes, valor: depois }]];
+    }),
+  );
+}
+
+function termosAlterados(anterior: FormularioCarregado, tela: TelaDaInscricao) {
+  const aceitos = tela.termosAceitos.get(anterior.formulario.codigo) ?? [];
+  return Object.fromEntries(
+    anterior.formulario.formulario.termos.flatMap(({ codigo }) => {
+      const antes = anterior.termosGravados.includes(codigo);
+      const depois = aceitos.includes(codigo);
+      return antes === depois ? [] : [[codigo, { anterior: antes, valor: depois }]];
+    }),
+  );
+}
+
+function edicaoDoFormulario(
+  anterior: FormularioCarregado,
+  tela: TelaDaInscricao,
+): EdicaoDoFormulario {
+  return {
+    anterior,
+    respostas: respostasAlteradas(anterior, tela),
+    termos: termosAlterados(anterior, tela),
+    grupos: mudancasDosGrupos(
+      anterior.gravado,
+      tela.simulacao,
+      anterior.formulario.formulario.coleta.grupos,
+    ),
+  };
+}
+
+function mudancasDasOfertas(carregada: InscricaoCarregada, tela: TelaDaInscricao) {
+  const gravadas = carregada.inscricao.escolhasDeCurso;
+  return mudancas<string | null>(
+    {
+      ofertaCursoId: gravadas.ofertaCursoId,
+      ofertaCursoSegundaOpcaoId: gravadas.ofertaCursoSegundaOpcaoId ?? null,
+    },
+    { ...tela.ofertas },
+  );
+}
+
+export function edicoesNaoSalvas(
+  carregada: InscricaoCarregada,
+  tela: TelaDaInscricao,
+): EdicoesNaoSalvas {
+  const ofertas = mudancasDasOfertas(carregada, tela);
+  return {
+    formularios: carregada.formularios.map((formulario) => edicaoDoFormulario(formulario, tela)),
+    ofertas: {
+      ofertaCursoId: ofertas['ofertaCursoId'],
+      ofertaCursoSegundaOpcaoId: ofertas['ofertaCursoSegundaOpcaoId'],
+    },
+  };
+}

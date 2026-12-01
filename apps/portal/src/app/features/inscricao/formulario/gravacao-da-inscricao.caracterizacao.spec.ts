@@ -29,6 +29,8 @@ function prepararAGravacao() {
   const leitura = {
     processoId,
     inscricao: gravada,
+    carregada: signal(null),
+    baseDaComparacao: signal(null),
     formularios: signal([{ formulario: FORMULARIO_DE_INSCRICAO_MOCK }]),
     precisaRecarregar,
     motivoDoRecarregar,

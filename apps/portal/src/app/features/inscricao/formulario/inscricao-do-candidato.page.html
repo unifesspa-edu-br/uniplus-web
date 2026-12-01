@@ -17,7 +17,7 @@
   <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando a inscrição...
 </div>
 } @case ('pronto') { @if (gravacao.recibo(); as enviado) {
-<ui-alert variant="success" heading="Inscrição enviada">
+<ui-alert variant="success" heading="Inscrição enviada" [dynamic]="false">
   Sua inscrição recebeu o número <strong>{{ enviado.numeroInscricao }}</strong>. Você pode
   corrigi-la até o fim do período de inscrição.
   <p>
@@ -38,7 +38,49 @@
   Não conseguimos confirmar se a inscrição foi gravada. Recarregue a página antes de continuar.
 </ui-alert>
 } } @if (gravacao.conflito(); as aviso) {
-<ui-alert variant="warning" heading="A inscrição foi atualizada">{{ aviso }}</ui-alert>
+<ui-alert variant="warning" heading="A inscrição foi atualizada" [dynamic]="false">
+  <p>{{ aviso }}</p>
+  @if (leitura.resultadoDasEdicoes(); as resultado) { @if (resultado.naoReaplicadas.length > 0) {
+  <p>Estas alterações não foram mantidas:</p>
+  <ul>
+    @for (item of resultado.naoReaplicadas; track $index) {
+    <li>
+      @if (item.tipo === 'curso' && escolha.ofertas().length === 1) { {{ item.rotulo }}: O curso
+      disponível é {{ escolha.ofertas()[0].nome }} e foi selecionado para você. Confira o curso
+      antes de salvar. } @else if (item.motivo === 'retirada' && item.tipo !== 'curso') { {{
+      item.rotulo }}: {{ orientacaoDoAviso(item) }} } @else {
+      <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCampoDoAviso(item)">
+        {{ item.rotulo }}</button
+      >: {{ orientacaoDoAviso(item) }} }
+    </li>
+    }
+  </ul>
+  } @if (resultado.divergentes.length > 0) {
+  <p>Confira as respostas e outras alterações feitas também na outra janela:</p>
+  <ul>
+    @for (item of resultado.divergentes; track $index) {
+    <li>
+      @if (item.tipo === 'curso' && escolha.ofertas().length === 1) { {{ item.rotulo }} } @else {
+      <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCampoDoAviso(item)">
+        {{ item.rotulo }}
+      </button>
+      } . @if (item.ocorrenciaRemovida) { Você removeu este registro. Confira os dados gravados na
+      outra janela antes de salvar. } @else if (item.tipo === 'curso') { Confira as opções de curso
+      antes de salvar. } @else { Confira e altere se desejar. } Gravado na outra janela: @if
+      (valoresDoGrupoNoAviso(item); as valores) { @if (valores.length > 0) {
+      <ul>
+        @for (valor of valores; track $index) {
+        <li>{{ valor.rotulo }}: <insc-resposta-exibida [exibido]="valor.exibido" /></li>
+        }
+      </ul>
+      } @else {
+      <insc-resposta-exibida [exibido]="valorGravadoDoAviso(item)" />
+      } }
+    </li>
+    }
+  </ul>
+  } }
+</ui-alert>
 } @if (gravacao.recusaGeral(); as recusa) {
 <ui-alert variant="danger" [heading]="recusa.titulo">{{ recusa.texto }}</ui-alert>
 } @for (recusa of preenchimento.recusasGerais(); track $index) {

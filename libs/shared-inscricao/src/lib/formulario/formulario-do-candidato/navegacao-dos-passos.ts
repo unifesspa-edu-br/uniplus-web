@@ -142,6 +142,18 @@ export class NavegacaoDosPassos {
     if (passo) this.irAoPasso(passo.chave, () => this.controleDe(campo, false), depoisDeRenderizar);
   }
 
+  irAoInicioDoGrupo(codigo: string): void {
+    const passo = this.fontes.passos().find((p) => contemOCampo(p, codigo));
+    const titulo = (): HTMLElement | null => {
+      const grupos = this.fontes.raiz().querySelectorAll<HTMLElement>('[data-campo]');
+      return (
+        [...grupos].find((grupo) => grupo.dataset['campo'] === codigo)?.querySelector('legend') ??
+        null
+      );
+    };
+    if (passo) this.irAoPasso(passo.chave, titulo);
+  }
+
   irASecao(chave: string): void {
     if (this.fontes.passos().some((passo) => passo.chave === chave)) this.irAoPasso(chave);
   }

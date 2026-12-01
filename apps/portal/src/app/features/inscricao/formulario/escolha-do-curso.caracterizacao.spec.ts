@@ -51,7 +51,7 @@ describe('EscolhaDoCurso', () => {
     TestBed.configureTestingModule({
       providers: [
         EscolhaDoCurso,
-        { provide: LeituraDaInscricao, useValue: { carregada } },
+        { provide: LeituraDaInscricao, useValue: { carregada, resultadoDasEdicoes: signal(null) } },
         { provide: AnuncioDaInscricao, useValue: { repetir } },
       ],
     });

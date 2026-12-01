@@ -4,6 +4,7 @@ import {
   distribuirCausas,
 } from '@uniplus/shared-core/http';
 import type { ErroDoServidor } from '@uniplus/shared-inscricao/formulario';
+import { SituacaoInscricaoCodigo, type InscricaoDto } from '@uniplus/shared-data/selecao';
 
 /**
  * As recusas de quem gravou sobre uma revisão defasada: outra janela gravou, ou a retificação trocou a
@@ -15,6 +16,25 @@ export const CONFLITOS: ReadonlySet<string> = new Set([
   'uniplus.selecao.inscricao.conflito_de_concorrencia',
   'uniplus.selecao.inscricao.rascunho_so_antes_do_envio',
 ]);
+
+export const TEXTOS_DO_CONFLITO = {
+  envio:
+    'A inscrição foi enviada em outra janela. Confira suas alterações e envie novamente para que tenham validade.',
+  versao:
+    'Recarregamos a inscrição porque o formulário mudou. Confira suas respostas e tente novamente.',
+  outra:
+    'Recarregamos a inscrição. Outra janela alterou suas respostas. Confira e tente novamente.',
+} as const;
+
+export function causaDoConflito(
+  inscricao: InscricaoDto,
+  versao: string | undefined,
+  causa: keyof typeof TEXTOS_DO_CONFLITO,
+  jaEnviada: boolean,
+): keyof typeof TEXTOS_DO_CONFLITO {
+  if (!jaEnviada && inscricao.situacao.codigo === SituacaoInscricaoCodigo.ENVIADA) return 'envio';
+  return inscricao.formulario.versaoFormularioId !== versao ? 'versao' : causa;
+}
 
 /** O campo em que o servidor devolve a recusa da oferta de curso. */
 const CAMPO_DA_OFERTA = 'ofertaCursoId';

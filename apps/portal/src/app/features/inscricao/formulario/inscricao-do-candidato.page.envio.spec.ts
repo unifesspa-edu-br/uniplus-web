@@ -185,6 +185,21 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(link?.getAttribute('href')).toBe(`/inscricao/comprovante/${RECIBO.inscricaoId}/2`);
   });
 
+  it('anuncia o envio uma vez pela região viva da página', async () => {
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    const textos = observarAnuncios(tela);
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    const alerta = tela.querySelector('ui-alert[heading="Inscrição enviada"]');
+    const texto = 'Inscrição enviada. Número 2027-000001.';
+    expect(alerta).not.toBeNull();
+    expect(alerta?.matches('[role="alert"], [aria-live]')).toBe(false);
+    expect(alerta?.querySelector('[role="alert"], [aria-live]')).toBeNull();
+    expect(textos).toEqual([texto]);
+  });
+
   it('a falha sem resposta cujo envio o servidor gravou não diz que a inscrição não foi gravada', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
@@ -292,3 +307,15 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
   });
 });
+
+function observarAnuncios(tela: HTMLElement): string[] {
+  const regiao = tela.querySelector('p.sr-only[aria-live="polite"]');
+  if (!regiao) throw new Error('Região de anúncio não encontrada');
+  const textos: string[] = [];
+  new MutationObserver((mutacoes) => {
+    mutacoes.forEach((_, indice) => {
+      textos.push(mutacoes[indice + 1]?.oldValue ?? regiao.textContent ?? '');
+    });
+  }).observe(regiao, { characterData: true, characterDataOldValue: true, subtree: true });
+  return textos;
+}

@@ -3,6 +3,8 @@ import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
+import { GravacaoDaInscricao } from './gravacao-da-inscricao';
+import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { type ApiResult, apiFailure, apiOk } from '@uniplus/shared-core/http';
 import { passarOTempo } from '@uniplus/shared-testing';
 import {
@@ -138,8 +140,55 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(campoDe(tela, 'NOME').value).toBe('Fernanda Laura Nicole Drumond');
   });
 
+  it.each([412, 409])(
+    'preserva a edição no conflito %s e permite salvar com a revisão nova',
+    async (status) => {
+      const tela = await cenario.abrir();
+      const nome = campoDe(tela, 'NOME');
+      nome.value = 'Resposta da tela';
+      nome.dispatchEvent(new Event('input'));
+      cenario.fixture.detectChanges();
+      const chamada = vi
+        .spyOn(cenario.servico, 'salvar')
+        .mockImplementationOnce(() =>
+          of(
+            problema(
+              status,
+              status === 412
+                ? 'uniplus.selecao.inscricao.precondicao_falhou'
+                : 'uniplus.selecao.inscricao.conflito_de_concorrencia',
+            ),
+          ),
+        );
+      cenario.servico.inscricao = inscricao({
+        eTag: '"novo"',
+        respostas: { NOME: 'Resposta da outra janela' },
+      });
+
+      await cenario.clicar(botao(tela, 'Salvar rascunho'));
+
+      expect(campoDe(tela, 'NOME').value).toBe('Resposta da tela');
+      expect(tela.querySelector('[aria-live="polite"].sr-only')?.textContent).toContain(
+        'Outra janela',
+      );
+      expect(chamada).toHaveBeenCalledTimes(1);
+      await cenario.clicar(botao(tela, 'Salvar rascunho'));
+      expect(chamada).toHaveBeenCalledTimes(2);
+      expect(chamada).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          respostas: expect.objectContaining({ NOME: 'Resposta da tela' }),
+        }),
+        '"novo"',
+      );
+    },
+  );
+
   it('o rascunho recusado porque outra janela já enviou a inscrição relê a inscrição e troca o rascunho pela correção', async () => {
     const tela = await cenario.abrir();
+    campoDe(tela, 'NOME').value = 'Resposta preservada';
+    campoDe(tela, 'NOME').dispatchEvent(new Event('input'));
+    cenario.fixture.detectChanges();
     cenario.servico.salvar = () =>
       of(problema(422, 'uniplus.selecao.inscricao.rascunho_so_antes_do_envio'));
     cenario.servico.inscricao = inscricao({
@@ -150,6 +199,25 @@ describe('InscricaoDoCandidatoPage', () => {
 
     expect(botao(tela, 'Salvar rascunho')).toBeUndefined();
     expect(tela.querySelector('#inscricao-correcao')).not.toBeNull();
+    expect(campoDe(tela, 'NOME').value).toBe('Resposta preservada');
+    expect(tela.querySelector('[aria-live="polite"].sr-only')?.textContent).toContain(
+      'envie novamente',
+    );
+  });
+
+  it('conserva as edições quando a releitura falha e são aplicadas ao tentar novamente', async () => {
+    const tela = await cenario.abrir();
+    campoDe(tela, 'NOME').value = 'Resposta preservada';
+    campoDe(tela, 'NOME').dispatchEvent(new Event('input'));
+    cenario.fixture.detectChanges();
+    const iniciar = cenario.servico.iniciar;
+    cenario.servico.iniciar = () => of(problema(503, 'uniplus.teste'));
+    cenario.servico.salvar = () =>
+      of(problema(412, 'uniplus.selecao.inscricao.precondicao_falhou'));
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    cenario.servico.iniciar = iniciar;
+    await cenario.clicar(botao(tela, 'Tentar novamente'));
+    expect(campoDe(tela, 'NOME').value).toBe('Resposta preservada');
   });
 
   it('o rascunho que o servidor gravou apesar da falha sem resposta é confirmado no aviso', async () => {
@@ -164,6 +232,22 @@ describe('InscricaoDoCandidatoPage', () => {
   });
 
   describe('leituras que se cruzam', () => {
+    it('ignora uma releitura de revisão que chega depois de outra mais recente', async () => {
+      await cenario.abrir();
+      const antiga = new Subject<ApiResult<InscricaoDto>>();
+      const nova = new Subject<ApiResult<InscricaoDto>>();
+      cenario.servico.obter = vi.fn().mockReturnValueOnce(antiga).mockReturnValueOnce(nova);
+      const gravacao = cenario.fixture.debugElement.injector.get(GravacaoDaInscricao);
+      const leitura = cenario.fixture.debugElement.injector.get(LeituraDaInscricao);
+      gravacao.relerARevisao().subscribe();
+      gravacao.relerARevisao().subscribe();
+      const inscricaoLida = leitura.inscricao();
+      if (!inscricaoLida) throw new Error('Inscrição não carregada');
+      nova.next(apiOk({ ...inscricaoLida, eTag: '"nova"' }, 200, new HttpHeaders()));
+      antiga.next(apiOk({ ...inscricaoLida, eTag: '"antiga"' }, 200, new HttpHeaders()));
+      expect(leitura.inscricao()?.eTag).toBe('"nova"');
+    });
+
     it('o início que responde depois de uma leitura mais nova não a substitui', async () => {
       const primeira = new Subject<ApiResult<InscricaoDto>>();
       const original = cenario.servico.iniciar;

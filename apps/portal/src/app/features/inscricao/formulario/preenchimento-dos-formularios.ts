@@ -67,10 +67,17 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
     return this.leitura.formularios().flatMap((f) => porCodigo.get(f.formulario.codigo) ?? []);
   });
 
-  /** O código do formulário aberto; ao recarregar a inscrição, volta ao primeiro. */
-  readonly ativo = linkedSignal<string | null>(
-    () => this.leitura.formularios()[0]?.formulario.codigo ?? null,
-  );
+  /** O código do formulário aberto, preservado durante uma nova leitura. */
+  readonly ativo = linkedSignal({
+    source: () => this.leitura.formularios(),
+    computation: (formularios, anterior): string | null => {
+      if (formularios.length === 0) return anterior?.value ?? null;
+      const codigos = formularios.map((f) => f.formulario.codigo);
+      return anterior?.value && codigos.includes(anterior.value)
+        ? anterior.value
+        : (codigos[0] ?? null);
+    },
+  });
 
   /** Todos os formulários da lista já estão na tela. */
   readonly pronto = computed(

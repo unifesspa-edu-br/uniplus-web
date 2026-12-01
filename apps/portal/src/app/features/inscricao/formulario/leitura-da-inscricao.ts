@@ -28,6 +28,12 @@ import {
   ofertasDaInscricao,
 } from '../oferta-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
+import { corpoDaAvaliacao } from './corpo-da-inscricao';
+import {
+  reaplicarEdicoes,
+  type EdicoesNaoSalvas,
+  type ResultadoDasEdicoes,
+} from './edicoes-nao-salvas';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import {
   type FormularioCarregado,
@@ -78,6 +84,9 @@ export class LeituraDaInscricao {
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly erros = inject(ErrorHandler);
   private inicioEmCurso: Subscription | null = null;
+  private edicoesPendentes: EdicoesNaoSalvas | undefined;
+  private aoConcluirAReleitura: ((inscricao: InscricaoDto) => void) | undefined;
+  readonly resultadoDasEdicoes = signal<ResultadoDasEdicoes | null>(null);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.inicioEmCurso?.unsubscribe());
@@ -104,6 +113,7 @@ export class LeituraDaInscricao {
   );
   /** O que chegou na última leitura; só ela o troca, nunca uma gravação. */
   readonly carregada = signal<InscricaoCarregada | null>(null);
+  readonly baseDaComparacao = signal<InscricaoCarregada | null>(null);
   readonly erroAoCarregar = computed(() => {
     const falha = this.falhaDaLeitura();
     if (falha !== null) return falha;
@@ -158,7 +168,9 @@ export class LeituraDaInscricao {
   }
 
   /** Lê de novo a inscrição do mesmo processo, trocando tudo o que a tela tem dela. */
-  recarregar(): void {
+  recarregar(edicoes?: EdicoesNaoSalvas, aoConcluir?: (inscricao: InscricaoDto) => void): void {
+    if (edicoes) this.edicoesPendentes = edicoes;
+    if (aoConcluir) this.aoConcluirAReleitura = aoConcluir;
     const processoId = this.processoId();
     if (processoId !== null) this.carregar(processoId);
   }
@@ -166,6 +178,12 @@ export class LeituraDaInscricao {
   /** A inscrição que uma gravação ou releitura devolveu passa a ser a da tela. */
   adotar(inscricao: InscricaoDto): void {
     this.atual.set(inscricao);
+    const base = this.baseDaComparacao();
+    if (!base) return;
+    const formularios = base.formularios.map((f) =>
+      formularioCarregado(f.formulario, inscricao, this.usuario.user()),
+    );
+    this.baseDaComparacao.set(inscricaoCarregada(inscricao, formularios));
   }
 
   /** Só a revisão avançou: a tela fica com as respostas dela e passa a gravar com o ETag novo. */
@@ -192,13 +210,35 @@ export class LeituraDaInscricao {
   ): void {
     const conta = this.usuario.user();
     const carregados = formularios.map((f) => formularioCarregado(f, inscricao, conta));
-    const carga = inscricaoCarregada(inscricao, carregados);
+    const gravada = inscricaoCarregada(inscricao, carregados);
+    this.baseDaComparacao.set(gravada);
+    const carga = this.reaplicarEdicoesPendentes(gravada);
+    this.carregarNomesDosMunicipios(carregados);
+    this.iniciarAAvaliacao(processoId, gravada);
+    if (this.resultadoDasEdicoes()) this.avaliarEdicoesRestauradas(carga);
+    this.carregada.set(carga);
+    this.concluirAReleitura(inscricao);
+  }
+
+  private carregarNomesDosMunicipios(formularios: readonly FormularioCarregado[]): void {
     this.nomes.carregar(
-      carregados.flatMap((f) => f.municipiosSemNome),
+      formularios.flatMap((formulario) => formulario.municipiosSemNome),
       this.lerMunicipio,
     );
-    this.iniciarAAvaliacao(processoId, carga);
-    this.carregada.set(carga);
+  }
+
+  private concluirAReleitura(inscricao: InscricaoDto): void {
+    this.edicoesPendentes = undefined;
+    this.aoConcluirAReleitura?.(inscricao);
+    this.aoConcluirAReleitura = undefined;
+  }
+
+  private reaplicarEdicoesPendentes(gravada: InscricaoCarregada): InscricaoCarregada {
+    const resultado = this.edicoesPendentes
+      ? reaplicarEdicoes(this.edicoesPendentes, gravada)
+      : null;
+    this.resultadoDasEdicoes.set(resultado);
+    return resultado ? inscricaoCarregada(gravada.inscricao, resultado.formularios) : gravada;
   }
 
   private iniciarAAvaliacao(processoId: string, carga: InscricaoCarregada): void {
@@ -212,6 +252,15 @@ export class LeituraDaInscricao {
       oferta: escolha.oferta,
       segundaOferta: escolha.segunda,
     });
+  }
+
+  private avaliarEdicoesRestauradas(carga: InscricaoCarregada): void {
+    const escolhas = { ...carga.inscricao.escolhasDeCurso, ...this.resultadoDasEdicoes()?.ofertas };
+    const escolha = escolhaInicialDeOfertas(escolhas, carga.ofertas, carga.numeroDeOpcoes);
+    const ofertas = { ofertaCursoId: escolha.oferta, ofertaCursoSegundaOpcaoId: escolha.segunda };
+    const corpo = () => corpoDaAvaliacao(carga.inscricao, carga.inicial, ofertas);
+    this.avaliacao.respostasMudaram(carga.inicial, corpo);
+    this.avaliacao.ofertaMudou(escolha.oferta, escolha.segunda, corpo);
   }
 }
 

@@ -23,8 +23,11 @@ type Respostas = Readonly<Record<string, ValorJson>>;
  */
 export interface FormularioCarregado {
   readonly formulario: FormularioApresentadoDoProcessoDto;
+  readonly gravado: SimulacaoDoFormulario;
+  readonly baseExibida?: SimulacaoDoFormulario;
   readonly inicial: SimulacaoDoFormulario;
   /** Os termos que a inscrição já aceitou neste formulário, pelo código do termo. */
+  readonly termosGravados: readonly string[];
   readonly termosAceitos: readonly string[];
   readonly municipiosGravados: MunicipiosGravados;
   /** Os códigos de município que chegaram sem o nome gravado. */
@@ -84,11 +87,17 @@ export function formularioCarregado(
   const partida = partidaDoFormulario(formulario, inscricao, conta);
   return {
     formulario,
+    gravado: partidaDoFormulario(formulario, inscricao, null),
     inicial: { respostas: partida.respostas, grupos: partida.grupos },
-    termosAceitos: termosAceitosDe(formulario, inscricao),
+    ...termosDaCarga(formulario, inscricao),
     municipiosGravados: partida.gravados,
     municipiosSemNome: partida.semNome,
   };
+}
+
+function termosDaCarga(formulario: FormularioApresentadoDoProcessoDto, inscricao: InscricaoDto) {
+  const termos = termosAceitosDe(formulario, inscricao);
+  return { termosGravados: termos, termosAceitos: termos };
 }
 
 function semRepeticao(listas: readonly (readonly string[])[]): string[] {
