@@ -81,6 +81,12 @@ npm run generate:api
 npx nx graph
 ```
 
+### Privacidade dos resultados E2E
+
+O registro detalhado do Playwright (trace) fica desligado por padrão. Para depurar na própria máquina, execute o comando E2E com `E2E_REGISTRO_DETALHADO=1`; isso ativa o trace e preserva os arquivos binários, que podem conter dados pessoais.
+
+Ao final da execução, o reporter mascara padrões de CPF e RG em arquivos UTF-8 sem byte nulo, com extensões `.md`, `.txt`, `.json`, `.log`, `.csv`, `.xml`, `.yml`, `.yaml` ou sem extensão. Os demais arquivos não são reescritos. Sem a variável, apaga também arquivos `.zip`, vídeos, imagens de captura e a pasta do relatório HTML, inclusive os destinos definidos por `PLAYWRIGHT_HTML_OUTPUT_DIR` ou `PLAYWRIGHT_HTML_REPORT`: o HTML contém dados compactados que não podem ser mascarados. Com `E2E_REGISTRO_DETALHADO=1`, esses arquivos e o relatório HTML são preservados; o HTML não é mascarado e pode conter dados pessoais. A máscara reconhece formatos específicos e não substitui a revisão dos resultados antes do compartilhamento.
+
 ## Docker
 
 ```bash

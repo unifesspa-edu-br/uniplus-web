@@ -1,6 +1,7 @@
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 
 export const PROCESSO_ID = process.env['E2E_PROCESSO_ID'] ?? '';
+export const PROCESSO_COM_DOCUMENTO_ID = process.env['E2E_PROCESSO_COM_DOCUMENTO_ID'] ?? '';
 export const API_URL = process.env['E2E_API_URL'] ?? 'http://localhost:5000';
 
 /** Os dados de uma persona fictícia do portal de documentação, como a inscrição os pede. */

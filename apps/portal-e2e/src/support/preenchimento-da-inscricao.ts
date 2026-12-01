@@ -8,6 +8,9 @@ import {
   type Persona,
 } from './persona-da-inscricao';
 
+const LOGRADOURO_FICTICIO = 'Rua das Acácias';
+const BAIRRO_FICTICIO = 'Jardim das Flores';
+
 export const campo = (page: Page, rotulo: string): Locator =>
   page.getByRole('textbox', { name: new RegExp(`^${rotulo}`) });
 
@@ -62,11 +65,9 @@ async function recusarNascimentoNoFuturo(page: Page): Promise<void> {
 }
 
 async function conferirNomesDaConta(page: Page, persona: Persona): Promise<void> {
-  // O nome civil vem da conta e não se edita.
   const nome = campo(page, 'Nome completo');
   await expect(nome).toHaveValue(persona.nome);
   await expect(nome).not.toBeEditable();
-  // O nome social também vem da conta: só a escolha de usá-lo é do candidato.
   await escolher(page, 'Deseja usar nome social', 'Sim');
   const nomeSocial = campo(page, 'Nome social');
   await expect(nomeSocial).toHaveValue(persona.nomeSocial ?? '');
@@ -75,7 +76,6 @@ async function conferirNomesDaConta(page: Page, persona: Persona): Promise<void>
 }
 
 async function preencherOrgaoEmissorDoRg(page: Page): Promise<void> {
-  // Só o "Outro" pede o nome do órgão; com um órgão da lista, o campo sai de novo.
   const orgaoEmissor = lista(page, 'Órgão emissor do RG');
   const nomeDoOrgao = campo(page, 'Nome do órgão emissor');
   await orgaoEmissor.selectOption({ label: 'Outro' });
@@ -84,9 +84,21 @@ async function preencherOrgaoEmissorDoRg(page: Page): Promise<void> {
   await expect(nomeDoOrgao).toHaveCount(0);
 }
 
-async function preencherDocumentoDeIdentidade(page: Page, persona: Persona): Promise<void> {
+async function preencherDocumentoDeIdentidade(
+  page: Page,
+  persona: Persona,
+  conta: boolean,
+): Promise<void> {
   await escolher(page, 'Nacionalidade', 'Brasileiro nato');
-  await expect(campo(page, 'CPF')).toHaveValue(persona.cpfMascarado);
+  if (conta) await expect(campo(page, 'CPF')).toHaveValue(persona.cpfMascarado);
+  await selecionarRg(page);
+  await campo(page, 'Número do RG').fill(persona.rg);
+  await preencherOrgaoEmissorDoRg(page);
+  await lista(page, 'UF de emissão do RG').selectOption({ label: persona.uf });
+  await campo(page, 'Data de emissão do RG').fill('1990-05-10');
+}
+
+async function selecionarRg(page: Page): Promise<void> {
   const documento = lista(page, 'Documento de identificação');
   await expect(documento).toHaveAttribute('id', /.+/);
   const id = await documento.getAttribute('id');
@@ -94,10 +106,6 @@ async function preencherDocumentoDeIdentidade(page: Page, persona: Persona): Pro
   await documento.selectOption('');
   await expect(campo(page, 'Número do RG')).toBeHidden();
   await documento.selectOption({ label: 'RG' });
-  await campo(page, 'Número do RG').fill(persona.rg);
-  await preencherOrgaoEmissorDoRg(page);
-  await lista(page, 'UF de emissão do RG').selectOption({ label: persona.uf });
-  await campo(page, 'Data de emissão do RG').fill('1990-05-10');
 }
 
 async function preencherNascimentoEFiliacao(page: Page, persona: Persona): Promise<void> {
@@ -112,7 +120,6 @@ async function preencherNascimentoEFiliacao(page: Page, persona: Persona): Promi
 }
 
 async function preencherContato(page: Page, persona: Persona): Promise<void> {
-  // "Sexo civil" também começa por "Sexo": o nome do grupo é conferido inteiro.
   await escolher(page, /^Sexo biológico(?: \(obrigatório\))? \*?$/, 'Feminino');
   await escolher(page, 'Cor ou raça', 'Branca');
   await campo(page, 'E-mail').fill(persona.email);
@@ -120,15 +127,43 @@ async function preencherContato(page: Page, persona: Persona): Promise<void> {
   await lista(page, 'Tipo de localidade').selectOption({ label: 'Zona urbana' });
 }
 
-async function preencherEndereco(page: Page, persona: Persona): Promise<void> {
+async function preencherParteDoEndereco(
+  endereco: Locator,
+  rotulo: string,
+  textoParaPreencher: string,
+): Promise<void> {
+  const caixa = endereco.getByRole('textbox', { name: new RegExp(`^${rotulo}`) });
+  if ((await caixa.isEditable()) && !(await caixa.inputValue()).trim())
+    await caixa.fill(textoParaPreencher);
+  await expect(caixa, `${rotulo} deve estar preenchido no endereço.`).toHaveValue(/\S/);
+}
+
+async function preencherEndereco(
+  page: Page,
+  persona: Persona,
+  substituirCep: boolean,
+): Promise<void> {
+  const endereco = await buscarEndereco(page, persona, substituirCep);
+  await expect(endereco.getByRole('textbox', { name: 'Cidade' })).toHaveValue(persona.cidade);
+  await preencherParteDoEndereco(endereco, 'Logradouro', LOGRADOURO_FICTICIO);
+  await preencherParteDoEndereco(endereco, 'Bairro', BAIRRO_FICTICIO);
+  await endereco.getByRole('textbox', { name: /^Número/ }).fill(persona.numero);
+}
+
+async function buscarEndereco(
+  page: Page,
+  persona: Persona,
+  substituirCep: boolean,
+): Promise<Locator> {
   const endereco = page.getByRole('group', { name: /^Endereço residencial/ });
-  // Na inscrição retomada o CEP já resolvido fica travado até "Trocar CEP".
-  if (!(await endereco.getByRole('button', { name: 'Trocar CEP' }).isVisible())) {
+  const trocarCep = endereco.getByRole('button', { name: 'Trocar CEP' });
+  if (substituirCep && (await trocarCep.isVisible())) await trocarCep.click();
+  if (!(await trocarCep.isVisible())) {
     await endereco.getByRole('textbox', { name: 'CEP' }).fill(persona.cep);
     await endereco.getByRole('button', { name: 'Buscar CEP' }).click();
+    await expect(trocarCep).toBeVisible();
   }
-  await expect(endereco.getByRole('textbox', { name: 'Cidade' })).toHaveValue(persona.cidade);
-  await endereco.getByRole('textbox', { name: /^Número/ }).fill(persona.numero);
+  return endereco;
 }
 
 async function preencherIdentidade(page: Page): Promise<void> {
@@ -140,13 +175,15 @@ async function preencherIdentidade(page: Page): Promise<void> {
 export async function preencherDadosDoCandidato(
   page: Page,
   persona: Persona = PERSONA,
+  conferirConta = true,
 ): Promise<void> {
   await irParaSecao(page, 'Dados do candidato');
-  await conferirNomesDaConta(page, persona);
-  await preencherDocumentoDeIdentidade(page, persona);
+  if (conferirConta) await conferirNomesDaConta(page, persona);
+  else await escolher(page, 'Deseja usar nome social', 'Não');
+  await preencherDocumentoDeIdentidade(page, persona, conferirConta);
   await preencherNascimentoEFiliacao(page, persona);
   await preencherContato(page, persona);
-  await preencherEndereco(page, persona);
+  await preencherEndereco(page, persona, !conferirConta);
   await preencherIdentidade(page);
 }
 
@@ -206,7 +243,6 @@ async function optarPelasCotas(page: Page): Promise<void> {
 async function conferirReservaParaPessoaBranca(page: Page): Promise<void> {
   const reserva = perguntasDaReserva(page);
   await optarPelasCotas(page);
-  // Branca que optou pelas cotas responde quilombola e renda, mas não a PPI nem o pertencimento.
   await expect(reserva.quilombola).toBeVisible();
   await expect(reserva.renda).toBeVisible();
   await expect(reserva.ppi).toHaveCount(0);
@@ -223,7 +259,6 @@ async function conferirReservaParaPessoaParda(page: Page): Promise<void> {
 
 async function conferirReservaParaPessoaIndigena(page: Page): Promise<void> {
   const reserva = perguntasDaReserva(page);
-  // Indígena confirma o pertencimento antes de a PPI aparecer.
   await declararCor(page, 'Indígena');
   await irParaSecao(page, 'Reserva de vagas');
   await escolher(page, 'Você pertence a um povo indígena', 'Não');
@@ -271,12 +306,10 @@ async function conferirCaminhoDoFator(page: Page): Promise<void> {
 
 async function preencherFator(page: Page): Promise<void> {
   await irParaSecao(page, 'Fator de Atenuação das Desigualdades de Acesso');
-  // Quem concluiu o ensino médio regular informa o município em que o cursou, sem escolher caminho.
   const municipioDoFator = lista(
     page,
     'Em qual município da área de influência você cursou o ensino médio',
   );
-  // A inscrição retomada já traz a resposta anterior: o "Não" fixa o ponto de partida.
   await escolher(page, 'Deseja solicitar o Fator de Atenuação das Desigualdades de Acesso', 'Não');
   await expect(municipioDoFator).toHaveCount(0);
   await escolher(page, 'Deseja solicitar o Fator de Atenuação das Desigualdades de Acesso', 'Sim');
@@ -286,9 +319,6 @@ async function preencherFator(page: Page): Promise<void> {
 }
 
 async function conferirReservaSemCotas(page: Page): Promise<void> {
-  // De volta à escola privada, nenhuma pergunta de cota da lei se faz. O formulário calcula a
-  // exibição no navegador, junto com o desenho da seção: aberta a seção, a ausência das perguntas
-  // de cota já é a definitiva.
   await irParaSecao(page, 'Reserva de vagas');
   const reserva = perguntasDaReserva(page);
   await escolher(page, 'Você é pessoa com deficiência', 'Não');
@@ -298,16 +328,12 @@ async function conferirReservaSemCotas(page: Page): Promise<void> {
 }
 
 async function conferirRolagemDaReserva(page: Page): Promise<void> {
-  // A página rola só pela área de conteúdo: nenhuma opção estica o documento, e o foco pelo
-  // teclado no último controle rola a área, não a janela.
   await assertDocumentoSemRolagemVertical(page);
   await page.getByRole('radio').last().focus();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 }
 
 async function conferirModalidades(page: Page): Promise<void> {
-  // Quem cursou o ensino médio em escola privada concorre só na ampla concorrência: a lista é a que a
-  // API calcula das respostas, já gravadas ou ainda na tela.
   await irParaSecao(page, 'Modalidades de concorrência');
   const modalidades = page.locator('insc-modalidades-da-inscricao');
   await expect(
@@ -345,7 +371,6 @@ async function revisarEAceitarTermos(page: Page): Promise<void> {
 }
 
 async function aceitarTermos(page: Page): Promise<void> {
-  // Na inscrição retomada os termos já vêm aceitos: clicar de novo os desmarcaria.
   const termos = page
     .getByRole('article')
     .filter({ has: page.getByRole('checkbox', { name: /^Li e aceito/ }) });

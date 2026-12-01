@@ -114,8 +114,17 @@ const AAA_PROJECTS = AAA_VIEWPORTS.flatMap((viewport) =>
   ),
 );
 
+const preset = nxE2EPreset(__filename, {
+  testDir: './src',
+  openHtmlReport: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on-failure' : 'never',
+});
+
 export default defineConfig({
-  ...nxE2EPreset(__filename, { testDir: './src' }),
+  ...preset,
+  reporter: [
+    ...(Array.isArray(preset.reporter) ? preset.reporter : [[preset.reporter ?? 'list'] as const]),
+    [path.join(workspaceRoot, 'libs/shared-e2e/src/lib/mascarar-resultados.ts')],
+  ],
   /**
    * Quatro navegadores ao mesmo tempo: com o padrão do Playwright (metade dos núcleos, 10 na máquina
    * de testes) 1,3% dos testes da matriz de telas não viam o título da página em 5 s; com quatro, a
@@ -125,8 +134,7 @@ export default defineConfig({
   workers: RODAR_CONTRA_BACKEND_REAL ? 1 : navegadoresEmParalelo(),
   use: {
     baseURL,
-    // Só as tentativas que falham guardam o trace (1,4 a 5,5 MB cada): o da repetição que passa não mostra a falha.
-    trace: 'retain-on-failure',
+    trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
   },
   webServer: {
     /**

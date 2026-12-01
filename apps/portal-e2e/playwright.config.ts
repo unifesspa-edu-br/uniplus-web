@@ -18,16 +18,22 @@ const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.aaa\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
-  /inscricao-(ponta-a-ponta|com-troca-do-rg-pela-cin)\.spec\.ts$/;
+  /inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)\.spec\.ts$/;
 
-// O roteiro de ponta a ponta precisa do processo que o roteiro da API publicou (E2E_PROCESSO_ID).
+const INSCRICOES_COM_PROCESSO_COM_DOCUMENTO =
+  /inscricao-com-recusa-e-conflito-no-envio-de-documento\.spec\.ts$/;
 const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID']
   ? []
   : [INSCRICOES_COM_PROCESSO_PUBLICADO];
 
-// A inscrição é única por candidato e processo: dois navegadores em paralelo disputariam a mesma.
-// Só o chromium percorre o roteiro.
-const SOMENTE_NO_CHROMIUM = [INSCRICOES_COM_PROCESSO_PUBLICADO];
+const SEM_PROCESSO_COM_DOCUMENTO = process.env['E2E_PROCESSO_COM_DOCUMENTO_ID']
+  ? []
+  : [INSCRICOES_COM_PROCESSO_COM_DOCUMENTO];
+
+const SOMENTE_NO_CHROMIUM = [
+  INSCRICOES_COM_PROCESSO_PUBLICADO,
+  INSCRICOES_COM_PROCESSO_COM_DOCUMENTO,
+];
 
 const AAA_VIEWPORTS = [
   { name: '320', viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
@@ -64,12 +70,19 @@ export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src/specs' }),
   outputDir: path.join(workspaceRoot, 'tmp/playwright/portal-e2e'),
   reporter: [
-    ['html', { outputFolder: path.join(workspaceRoot, 'tmp/playwright/portal-e2e-report') }],
+    [
+      'html',
+      {
+        outputFolder: path.join(workspaceRoot, 'tmp/playwright/portal-e2e-report'),
+        open: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on-failure' : 'never',
+      },
+    ],
     ['line'],
+    [path.join(workspaceRoot, 'libs/shared-e2e/src/lib/mascarar-resultados.ts')],
   ],
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
   },
   webServer: {
     command: 'npx nx run portal:serve',
@@ -80,7 +93,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: [EXCLUDED_FROM_DEFAULT_PROJECTS, ...SEM_PROCESSO_PUBLICADO],
+      testIgnore: [
+        EXCLUDED_FROM_DEFAULT_PROJECTS,
+        ...SEM_PROCESSO_PUBLICADO,
+        ...SEM_PROCESSO_COM_DOCUMENTO,
+      ],
       use: { ...devices['Desktop Chrome'] },
     },
 
