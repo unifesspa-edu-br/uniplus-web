@@ -21,22 +21,26 @@ type Grupo = Formulario['formulario']['coleta']['grupos'][number];
 
 type CaminhoDaRecusaDoGrupo =
   | { grupo: string; posicao: number; dado: null }
-  | { grupo: string; identificador: string; dado: string; indice?: string };
+  | { grupo: string; identificador: string; dado: string; indice?: string; parte?: string };
 
 function interpretarCaminho(caminho: string): CaminhoDaRecusaDoGrupo | null {
   const porPosicao = /^([^.[\]]+)\[(0|[1-9]\d*)\](?:\.id)?$/.exec(caminho);
   if (porPosicao) return { grupo: porPosicao[1], posicao: Number(porPosicao[2]), dado: null };
-  const porIdentificador = /^([^.[\]]+)\.([^.[\]]+)\.([^.[\]]+)(\[(?:0|[1-9]\d*)\])?$/.exec(
-    caminho,
-  );
-  return porIdentificador
-    ? {
-        grupo: porIdentificador[1],
-        identificador: porIdentificador[2],
-        dado: porIdentificador[3],
-        indice: porIdentificador[4],
-      }
-    : null;
+  const porIdentificador =
+    /^([^.[\]]+)\.([^.[\]]+)\.([^.[\]]+)(\[(?:0|[1-9]\d*)\])?(?:\.(bairro|logradouro))?$/.exec(
+      caminho,
+    );
+  return porIdentificador ? caminhoPorIdentificador(porIdentificador) : null;
+}
+
+function caminhoPorIdentificador(partes: RegExpExecArray): CaminhoDaRecusaDoGrupo {
+  return {
+    grupo: partes[1],
+    identificador: partes[2],
+    dado: partes[3],
+    indice: partes[4],
+    parte: partes[5],
+  };
 }
 
 export interface RecusaDaOcorrenciaLocalizada {
@@ -69,7 +73,8 @@ function montarLocalizacao(
 ): RecusaDaOcorrenciaLocalizada {
   const { dado, posicao, id } = detalhes;
   const indice = 'indice' in caminho ? (caminho.indice ?? '') : '';
-  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.dadoCodigo}${indice}` : ''}`;
+  const parte = 'parte' in caminho && caminho.parte ? `.${caminho.parte}` : '';
+  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.dadoCodigo}${indice}${parte}` : ''}`;
   const nome = caminho.dado === null ? grupo.rotulo : dado?.apresentacao.rotulo;
   const rotulo = `${nome}, ${posicao + 1}ª ocorrência`;
   const destino = destinoDaOcorrencia(caminho, grupo.codigo, id);

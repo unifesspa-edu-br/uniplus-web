@@ -202,6 +202,7 @@
       >
       <input
         [id]="id('bairro')"
+        data-parte="bairro"
         class="input"
         type="text"
         autocomplete="address-level3"
@@ -209,15 +210,13 @@
         [readonly]="conducao.resolucao.ehAncorado('bairro')"
         [attr.aria-readonly]="conducao.resolucao.ehAncorado('bairro') ? 'true' : null"
         [attr.aria-required]="conducao.resolucao.logradouroBairroObrigatorios() ? 'true' : null"
-        [attr.aria-invalid]="conducao.faltaPreencher('bairro') ? 'true' : null"
-        [attr.aria-describedby]="conducao.faltaPreencher('bairro') ? id('bairro') + '-error' : null"
+        [attr.aria-invalid]="mensagemDaParte('bairro') ? 'true' : null"
+        [attr.aria-describedby]="mensagemDaParte('bairro') ? id('bairro') + '-error' : null"
       />
       @if (conducao.resolucao.ehAncorado('bairro')) {
       <span class="field__hint">Preenchido pelo CEP.</span>
-      } @if (conducao.faltaPreencher('bairro')) {
-      <span [id]="id('bairro') + '-error'" class="field__error" role="alert">
-        Informe o bairro.
-      </span>
+      } @if (mensagemDaParte('bairro'); as mensagem) {
+      <span [id]="id('bairro') + '-error'" class="field__error" role="alert"> {{ mensagem }} </span>
       }
     </div>
     } @if (!conducao.semValorDoCep('distrito')) {
@@ -247,6 +246,7 @@
       >
       <input
         [id]="id('logradouro')"
+        data-parte="logradouro"
         class="input"
         type="text"
         autocomplete="address-line1"
@@ -254,14 +254,14 @@
         [readonly]="conducao.resolucao.ehAncorado('logradouro')"
         [attr.aria-readonly]="conducao.resolucao.ehAncorado('logradouro') ? 'true' : null"
         [attr.aria-required]="conducao.resolucao.logradouroBairroObrigatorios() ? 'true' : null"
-        [attr.aria-invalid]="conducao.faltaPreencher('logradouro') ? 'true' : null"
-        [attr.aria-describedby]="conducao.faltaPreencher('logradouro') ? id('logradouro') + '-error' : null"
+        [attr.aria-invalid]="mensagemDaParte('logradouro') ? 'true' : null"
+        [attr.aria-describedby]="mensagemDaParte('logradouro') ? id('logradouro') + '-error' : null"
       />
       @if (conducao.resolucao.ehAncorado('logradouro')) {
       <span class="field__hint">Preenchido pelo CEP.</span>
-      } @if (conducao.faltaPreencher('logradouro')) {
+      } @if (mensagemDaParte('logradouro'); as mensagem) {
       <span [id]="id('logradouro') + '-error'" class="field__error" role="alert">
-        Informe o logradouro.
+        {{ mensagem }}
       </span>
       }
     </div>

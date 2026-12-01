@@ -1,3 +1,4 @@
+import { partesQueFaltamNoEndereco } from './endereco-do-campo';
 import { estaVazia, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
 import type { GrupoApresentado } from './formulario-do-candidato.model';
 import { problemasDasEscolhas } from './validacao-das-escolhas';
@@ -76,18 +77,39 @@ export function pendenciasDo(
 }
 
 function pendenciasDoCampo(
-  { campo, avaliado }: CampoNoPasso,
+  { campo, avaliado }: Pick<CampoNoPasso, 'campo' | 'avaliado'>,
   preenchimento: PreenchimentoDoPasso,
 ): PendenciaDoPasso[] {
   const codigo = campo.dadoCodigo;
   const { rotulo } = campo.apresentacao;
-  const daResposta =
-    (campoPendente(avaliado) ||
-      escolhasPendentes({ campo, avaliado }, preenchimento.respostas[codigo])) &&
-    !preenchimento.semCobranca.has(codigo)
-      ? [pendenciaDe(codigo, rotulo, faltaResposta(avaliado, preenchimento.respostas[codigo]))]
-      : [];
-  return [...daResposta, ...daConfirmacao(codigo, rotulo, preenchimento.confirmacoes)];
+  return [
+    ...pendenciaDaResposta({ campo, avaliado }, preenchimento),
+    ...partesPendentes(campo, codigo, rotulo, preenchimento.respostas[codigo]),
+    ...daConfirmacao(codigo, rotulo, preenchimento.confirmacoes),
+  ];
+}
+
+function pendenciaDaResposta(
+  { campo, avaliado }: Pick<CampoNoPasso, 'campo' | 'avaliado'>,
+  preenchimento: PreenchimentoDoPasso,
+): PendenciaDoPasso[] {
+  const codigo = campo.dadoCodigo;
+  const resposta = preenchimento.respostas[codigo];
+  if (preenchimento.semCobranca.has(codigo)) return [];
+  if (!campoPendente(avaliado) && !escolhasPendentes({ campo, avaliado }, resposta)) return [];
+  return [pendenciaDe(codigo, campo.apresentacao.rotulo, faltaResposta(avaliado, resposta))];
+}
+
+function partesPendentes(
+  campo: CampoNoPasso['campo'],
+  caminho: string,
+  rotulo: string,
+  resposta: ValorJson | undefined,
+): PendenciaDoPasso[] {
+  if (campo.apresentacao.tipoDeCampo.codigo !== 'ENDERECO') return [];
+  return partesQueFaltamNoEndereco(resposta).map((parte) =>
+    pendenciaDe(`${caminho}.${parte}`, rotulo, true),
+  );
 }
 
 function daConfirmacao(
@@ -185,9 +207,20 @@ function pendenciasDoSubitem(
   const caminho = `${codigoDoGrupo}.${ocorrencia.id}.${campo.dadoCodigo}`;
   const rotulo = `${campo.apresentacao.rotulo} (${ocorrencia.titulo})`;
   const resposta = ocorrencia.respostas[campo.dadoCodigo];
-  const daResposta =
-    campoPendente(avaliado) || escolhasPendentes({ campo, avaliado }, resposta)
-      ? [pendenciaDe(caminho, rotulo, faltaResposta(avaliado, resposta))]
-      : [];
-  return [...daResposta, ...daConfirmacao(caminho, rotulo, preenchimento.confirmacoes)];
+  return [
+    ...respostaDoSubitem({ campo, avaliado }, caminho, rotulo, resposta),
+    ...partesPendentes(campo, caminho, rotulo, resposta),
+    ...daConfirmacao(caminho, rotulo, preenchimento.confirmacoes),
+  ];
+}
+
+function respostaDoSubitem(
+  { campo, avaliado }: Pick<CampoNoPasso, 'campo' | 'avaliado'>,
+  caminho: string,
+  rotulo: string,
+  resposta: ValorJson | undefined,
+): PendenciaDoPasso[] {
+  return campoPendente(avaliado) || escolhasPendentes({ campo, avaliado }, resposta)
+    ? [pendenciaDe(caminho, rotulo, faltaResposta(avaliado, resposta))]
+    : [];
 }

@@ -81,13 +81,29 @@ export function separarRecusas(
   const daOferta = porCampo.get(CAMPO_DA_OFERTA) ?? [];
   const daSegunda = porCampo.get(CAMPO_DA_SEGUNDA_OPCAO) ?? [];
   return {
-    porCampo: [...porCampo]
-      .filter(([campo]) => campo !== CAMPO_DA_OFERTA && campo !== CAMPO_DA_SEGUNDA_OPCAO)
-      .flatMap(([campo, causas]) => causas.map((c) => ({ campo, mensagem: c.message }))),
+    porCampo: recusasDosCampos(porCampo),
     daOferta: mensagensJuntas(daOferta),
     daSegunda: recusaDaSegunda(daSegunda),
     gerais: gerais.map((c) => c.message),
   };
+}
+
+function recusasDosCampos(porCampo: ReadonlyMap<string, readonly CausaDeCampo[]>) {
+  return [...porCampo]
+    .filter(([campo]) => campo !== CAMPO_DA_OFERTA && campo !== CAMPO_DA_SEGUNDA_OPCAO)
+    .flatMap(([campo, causas]) =>
+      causas.map((c) => ({ campo: campoDaRecusa(campo, c.code), mensagem: c.message })),
+    );
+}
+
+function campoDaRecusa(campo: string, codigo: string): string {
+  if (campo.split('.').length < 3) return campo;
+  const partes: Readonly<Record<string, string>> = {
+    'uniplus.selecao.inscricao.endereco_bairro_obrigatorio': 'bairro',
+    'uniplus.selecao.inscricao.endereco_logradouro_obrigatorio': 'logradouro',
+  };
+  const parte = partes[codigo];
+  return parte && !campo.endsWith(`.${parte}`) ? `${campo}.${parte}` : campo;
 }
 
 function mensagensJuntas(causas: readonly CausaDeCampo[]): string | null {

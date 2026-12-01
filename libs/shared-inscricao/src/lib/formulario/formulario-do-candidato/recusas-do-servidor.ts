@@ -74,7 +74,11 @@ function mesmoValor(a: unknown, b: unknown): boolean {
 export function contemOCampo(passo: PassoDoFormulario, campo: string): boolean {
   return (
     passo.campos.some(
-      (c) => campo === c.campo.dadoCodigo || campoIndexado(campo, c.campo.dadoCodigo),
+      (c) =>
+        campo === c.campo.dadoCodigo ||
+        campoIndexado(campo, c.campo.dadoCodigo) ||
+        campo === `${c.campo.dadoCodigo}.bairro` ||
+        campo === `${c.campo.dadoCodigo}.logradouro`,
     ) ||
     passo.grupos.some((g) => campoEm(campo, g.grupo.codigo)) ||
     passo.termos.some((t) => campo === t.termo.codigoNasRegras) ||

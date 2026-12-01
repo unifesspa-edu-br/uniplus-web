@@ -30,6 +30,15 @@ describe('separarRecusas', () => {
     expect(porCampo).toEqual([{ campo: 'NOME', mensagem: 'O aceite veio duas vezes.' }]);
   });
 
+  it.each(['bairro', 'logradouro'])('preserva o campo da recusa de %s', (parte) => {
+    const codigo = `uniplus.selecao.inscricao.endereco_${parte}_obrigatorio`;
+    const recusas = separarRecusas([causa(`ENDERECO.${parte}`, codigo, 'Informe o campo.')]);
+    expect(recusas.porCampo).toEqual([
+      { campo: `ENDERECO.${parte}`, mensagem: 'Informe o campo.' },
+    ]);
+    expect(recusas.gerais).toEqual([]);
+  });
+
   it('a recusa da 1ª opção de curso leva a mensagem da API e não entra nas de campo', () => {
     const recusas = separarRecusas([
       causa('ofertaCursoId', 'uniplus.selecao.inscricao.oferta_obrigatoria', 'Escolha o curso.'),

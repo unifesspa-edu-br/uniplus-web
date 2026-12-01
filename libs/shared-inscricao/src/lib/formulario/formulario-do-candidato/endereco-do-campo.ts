@@ -25,6 +25,14 @@ export function enderecoDa(resposta: ValorJson | undefined): EnderecoEstruturado
   };
 }
 
+export function partesQueFaltamNoEndereco(
+  resposta: ValorJson | undefined,
+): ('bairro' | 'logradouro')[] {
+  const endereco = enderecoDa(resposta);
+  if (!endereco?.cep?.trim()) return [];
+  return (['bairro', 'logradouro'] as const).filter((parte) => !endereco[parte]?.trim());
+}
+
 export function cidadeDa(valor: ValorJson | undefined): CidadeRef | null {
   const cidade = comoObjeto(valor);
   return cidade === null

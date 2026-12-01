@@ -216,8 +216,13 @@ export interface FormularioComRotulos {
 export function localizarCampo(formulario: FormularioComRotulos, campo: string): string | null {
   const { itens, grupos } = formulario.coleta;
   return (
-    itens.find((item) => campo === item.dadoCodigo || campoIndexado(campo, item.dadoCodigo))
-      ?.apresentacao.rotulo ??
+    itens.find(
+      (item) =>
+        campo === item.dadoCodigo ||
+        campoIndexado(campo, item.dadoCodigo) ||
+        campo === `${item.dadoCodigo}.bairro` ||
+        campo === `${item.dadoCodigo}.logradouro`,
+    )?.apresentacao.rotulo ??
     grupos.find((grupo) => campoEm(campo, grupo.codigo))?.rotulo ??
     formulario.termos.find((termo) => termo.codigoNasRegras === campo)?.conteudo.nome ??
     null

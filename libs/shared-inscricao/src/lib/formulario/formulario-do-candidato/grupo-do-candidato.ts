@@ -6,6 +6,7 @@ import {
   type OcorrenciaNaTela,
   ocorrenciasNaTela,
   campoVisivelDaRecusa,
+  parteVisivelDaRecusa,
 } from './ocorrencias-na-tela';
 import { dadoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
@@ -91,6 +92,18 @@ import {
                 mensagemDosErros(
                   errosParaExibir(),
                   campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)
+                )
+              "
+              [erroBairro]="
+                mensagemDosErros(
+                  errosParaExibir(),
+                  campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo) + '.bairro'
+                )
+              "
+              [erroLogradouro]="
+                mensagemDosErros(
+                  errosParaExibir(),
+                  campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo) + '.logradouro'
                 )
               "
               [confirmacao]="
@@ -245,7 +258,9 @@ export class GrupoDoCandidatoComponent {
       const destino = erro.destino;
       if (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia') return erro;
       const campos = this.naTela().find((item) => item.id === destino.identificador)?.campos ?? [];
-      return { ...erro, campo: campoVisivelDaRecusa(destino, campos) ?? erro.campo };
+      const visivel = campoVisivelDaRecusa(destino, campos);
+      if (parteVisivelDaRecusa(erro.campo, destino, visivel)) return erro;
+      return { ...erro, campo: visivel ?? erro.campo };
     }),
   );
 

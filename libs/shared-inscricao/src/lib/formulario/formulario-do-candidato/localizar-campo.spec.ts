@@ -3,6 +3,7 @@ import {
   FORMULARIO_COM_GRUPO_DA_FAMILIA,
   FORMULARIO_COM_TERMO_DE_VERACIDADE,
   FORMULARIO_DE_ENDERECO_COM_ALDEIA,
+  FORMULARIO_DE_ENDERECO_RESIDENCIAL,
 } from './formularios-de-exemplo.testing';
 
 describe('localizarCampo', () => {
@@ -12,6 +13,12 @@ describe('localizarCampo', () => {
     expect(localizarCampo(FORMULARIO_DE_ENDERECO_COM_ALDEIA, dado.dadoCodigo)).toBe(
       dado.apresentacao.rotulo,
     );
+  });
+
+  it.each(['bairro', 'logradouro'])('localiza o subcampo %s do endereço', (parte) => {
+    expect(
+      localizarCampo(FORMULARIO_DE_ENDERECO_RESIDENCIAL, `ENDERECO_RESIDENCIAL.${parte}`),
+    ).toBe('Endereço residencial');
   });
 
   it('devolve o rótulo do grupo para o grupo, a ocorrência e o dado da ocorrência', () => {

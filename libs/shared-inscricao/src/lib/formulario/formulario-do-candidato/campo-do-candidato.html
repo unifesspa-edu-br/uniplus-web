@@ -121,6 +121,9 @@
 <ui-endereco-geo
   aparencia="campo"
   [exigeCep]="true"
+  [mostrarPendencia]="mostrarPendencia()"
+  [erroBairro]="erroBairro()"
+  [erroLogradouro]="erroLogradouro()"
   [formControl]="endereco"
   [idPrefix]="id()"
   [legend]="apresentacao().rotulo"

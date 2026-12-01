@@ -1,0 +1,124 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { HELENA, PERSONA } from '../support/persona-da-inscricao';
+import {
+  escolher,
+  irParaSecao,
+  preencherDadosDoCandidato,
+  preencherEtapasDaInscricao,
+} from '../support/preenchimento-da-inscricao';
+import { abrirInscricaoComo, enviarPeloTeclado } from '../support/passos-da-inscricao';
+
+const endereco = (page: Page): Locator =>
+  page.getByRole('group', { name: /^Endereço residencial/ });
+const parte = (page: Page, nome: string): Locator =>
+  endereco(page).getByRole('textbox', { name: new RegExp(`^${nome}`) });
+
+async function prepararInscricao(page: Page): Promise<void> {
+  await abrirInscricaoComo(page, PERSONA.usuario);
+  await preencherDadosDoCandidato(page);
+  await preencherEtapasDaInscricao(page);
+  await irParaSecao(page, 'Dados do candidato');
+}
+
+async function conferirMensagem(campo: Locator, mensagem: string): Promise<void> {
+  await expect(campo).toHaveAttribute('aria-invalid', 'true');
+  await expect(campo).toHaveAccessibleDescription(mensagem);
+  await expect(campo.locator('..').getByRole('alert').filter({ hasText: mensagem })).toBeVisible();
+}
+
+async function conferirPendencias(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Próxima seção' }).click();
+  await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeVisible();
+  await conferirMensagem(parte(page, 'Bairro'), 'Informe o bairro.');
+  await conferirMensagem(
+    parte(page, 'Logradouro'),
+    'Informe o logradouro (rua, avenida ou similar).',
+  );
+  await expect(parte(page, 'Bairro')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeDisabled();
+}
+
+async function salvarEReabrir(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+  await expect(page.getByText('Rascunho salvo.')).toBeVisible();
+  await page.reload();
+  await irParaSecao(page, 'Dados do candidato');
+  await expect(parte(page, 'Bairro')).toHaveValue(/^\s*$/);
+  await expect(parte(page, 'Logradouro')).toHaveValue(/^\s*$/);
+}
+
+async function conferirAusenciasSeparadas(page: Page): Promise<void> {
+  await parte(page, 'Bairro').fill('Bairro Exemplo');
+  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeDisabled();
+  await conferirMensagem(
+    parte(page, 'Logradouro'),
+    'Informe o logradouro (rua, avenida ou similar).',
+  );
+  await parte(page, 'Logradouro').fill('Rua Exemplo');
+  await parte(page, 'Bairro').fill('   ');
+  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeDisabled();
+  await conferirMensagem(parte(page, 'Bairro'), 'Informe o bairro.');
+}
+
+async function buscarCep(page: Page): Promise<void> {
+  await irParaSecao(page, 'Dados do candidato');
+  const grupo = endereco(page);
+  if (await grupo.getByRole('button', { name: 'Trocar CEP' }).isVisible()) {
+    await grupo.getByRole('button', { name: 'Trocar CEP' }).click();
+  }
+  await grupo.getByRole('textbox', { name: 'CEP' }).fill(PERSONA.cep);
+  await grupo.getByRole('button', { name: 'Buscar CEP' }).click();
+  await expect(grupo.getByRole('textbox', { name: 'Cidade' })).toHaveValue(PERSONA.cidade);
+}
+
+async function conferirEdicao(page: Page, nome: string, valor: string): Promise<void> {
+  const campo = parte(page, nome);
+  await expect(campo).toHaveAttribute('aria-required', 'true');
+  await expect(campo).toBeEditable();
+  await expect(campo).not.toHaveValue('');
+  await campo.fill(valor);
+  await expect(campo).toHaveValue(valor);
+}
+
+async function prepararSemNumero(page: Page): Promise<void> {
+  await abrirInscricaoComo(page, HELENA.usuario);
+  await preencherDadosDoCandidato(page, HELENA);
+  await escolher(page, 'Deseja usar nome social', 'Não');
+  await parte(page, 'Bairro').fill('Bairro Exemplo');
+  await parte(page, 'Logradouro').fill('Rua Exemplo');
+  await parte(page, 'Número').fill('');
+  await page.getByRole('button', { name: 'Próxima seção' }).click();
+  await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeHidden();
+}
+
+test.describe('Endereço da inscrição', () => {
+  test.setTimeout(180_000);
+
+  test('recusa bairro e logradouro em branco e permite salvar rascunho', async ({ page }) => {
+    await prepararInscricao(page);
+    await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeEnabled();
+    await parte(page, 'Bairro').fill('');
+    await parte(page, 'Logradouro').fill('   ');
+    await conferirPendencias(page);
+    const resultado = await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] });
+    expect(resultado.violations).toEqual([]);
+    await salvarEReabrir(page);
+    await conferirPendencias(page);
+    await conferirAusenciasSeparadas(page);
+  });
+
+  test('mantém bairro e logradouro editáveis após a busca do CEP', async ({ page }) => {
+    await abrirInscricaoComo(page, 'betina.neves');
+    await buscarCep(page);
+    await conferirEdicao(page, 'Bairro', 'Bairro Novo');
+    await conferirEdicao(page, 'Logradouro', 'Rua Nova');
+  });
+
+  test('aceita endereço sem número e conclui a inscrição', async ({ page }) => {
+    await prepararSemNumero(page);
+    await preencherEtapasDaInscricao(page);
+    await enviarPeloTeclado(page);
+    await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
+  });
+});

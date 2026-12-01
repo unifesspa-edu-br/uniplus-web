@@ -111,6 +111,8 @@
           [mostrarPendencia]="navegacao.mostraPendencia(passo)"
           [fixa]="respostasFixas()[campo.campo.dadoCodigo] ?? null"
           [erroDoServidor]="mensagemDosErros(erros(), campo.campo.dadoCodigo)"
+          [erroBairro]="mensagemDosErros(erros(), campo.campo.dadoCodigo + '.bairro')"
+          [erroLogradouro]="mensagemDosErros(erros(), campo.campo.dadoCodigo + '.logradouro')"
           [diaDoEnvio]="diaDoEnvio()"
           [confirmacao]="dados.confirmacoes()[campo.campo.dadoCodigo] ?? ''"
           [problemaDaConfirmacao]="

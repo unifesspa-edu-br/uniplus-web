@@ -158,9 +158,24 @@ export function destinoAtualDaRecusa(
   const destino = erros.find((erro) => erro.campo === campo)?.destino;
   if (!destino || (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia'))
     return destino?.tipo === 'grupo' ? destino.grupo : campo;
-  const posicao = (simulacao.grupos?.[destino.grupo] ?? []).findIndex(
-    (ocorrencia) => ocorrencia.id === destino.identificador,
-  );
+  const posicao = posicaoDoDestino(simulacao, destino.grupo, destino.identificador);
   const campos = camposVisiveisDaOcorrencia(passos, simulacao, destino.grupo, posicao);
-  return campoVisivelDaRecusa(destino, campos) ?? campo;
+  const visivel = campoVisivelDaRecusa(destino, campos);
+  return parteVisivelDaRecusa(campo, destino, visivel) ? campo : (visivel ?? campo);
+}
+
+function posicaoDoDestino(simulacao: SimulacaoDoFormulario, grupo: string, id: string): number {
+  return (simulacao.grupos?.[grupo] ?? []).findIndex((ocorrencia) => ocorrencia.id === id);
+}
+
+export function parteVisivelDaRecusa(
+  campo: string,
+  destino: DestinoDaRecusa,
+  visivel: string | null,
+): boolean {
+  return (
+    destino.tipo === 'campo-da-ocorrencia' &&
+    visivel === `${destino.grupo}.${destino.identificador}.${destino.dado}` &&
+    /^\.(bairro|logradouro)$/.test(campo.slice(visivel.length))
+  );
 }

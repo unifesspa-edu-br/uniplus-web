@@ -101,9 +101,12 @@ export class EnderecoGeoComponent implements ControlValueAccessor, Validator {
   /**
    * Só aceita endereço com CEP encontrado no Geo: sem o atalho "preencher sem CEP", com a
    * orientação dos Correios no 404, logradouro e bairro sempre editáveis (e obrigatórios no CEP
-   * geral da cidade) e complemento de várias linhas. Usado no formulário do candidato.
+   * em qualquer CEP) e complemento de várias linhas. Usado no formulário do candidato.
    */
   readonly exigeCep = input(false);
+  readonly mostrarPendencia = input(false);
+  readonly erroBairro = input<string | null>(null);
+  readonly erroLogradouro = input<string | null>(null);
   /** Ids das mensagens de quem hospeda (ajuda, pendência) que descrevem o grupo. */
   readonly descritoPor = input<string | null>(null);
 
@@ -196,6 +199,19 @@ export class EnderecoGeoComponent implements ControlValueAccessor, Validator {
 
   setDisabledState(isDisabled: boolean): void {
     this.conducao.desabilitar(isDisabled);
+  }
+
+  protected mensagemDaParte(parte: 'bairro' | 'logradouro'): string | null {
+    if (
+      this.mostrarPendencia() &&
+      this.exigeCep() &&
+      !this.conducao.form.controls[parte].value.trim()
+    ) {
+      return parte === 'bairro'
+        ? 'Informe o bairro.'
+        : 'Informe o logradouro (rua, avenida ou similar).';
+    }
+    return parte === 'bairro' ? this.erroBairro() : this.erroLogradouro();
   }
 
   protected id(campo: string): string {
