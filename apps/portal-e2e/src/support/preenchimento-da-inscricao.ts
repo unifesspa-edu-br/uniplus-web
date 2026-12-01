@@ -21,7 +21,7 @@ export async function escolher(
   opcao: string,
 ): Promise<void> {
   await page
-    .getByRole('group', {
+    .getByRole('radiogroup', {
       name: typeof pergunta === 'string' ? new RegExp(`^${pergunta}`) : pergunta,
     })
     .getByText(opcao, { exact: true })
@@ -113,7 +113,7 @@ async function preencherNascimentoEFiliacao(page: Page, persona: Persona): Promi
 
 async function preencherContato(page: Page, persona: Persona): Promise<void> {
   // "Sexo civil" também começa por "Sexo": o nome do grupo é conferido inteiro.
-  await escolher(page, /^Sexo biológico \*?$/, 'Feminino');
+  await escolher(page, /^Sexo biológico(?: \(obrigatório\))? \*?$/, 'Feminino');
   await escolher(page, 'Cor ou raça', 'Branca');
   await campo(page, 'E-mail').fill(persona.email);
   await campo(page, 'Telefone').fill(persona.celular);
@@ -161,7 +161,7 @@ async function conferirSemAtendimentoEspecializado(page: Page): Promise<void> {
 }
 
 export const pergunta = (page: Page, rotulo: string): Locator =>
-  page.getByRole('group', { name: new RegExp(`^${rotulo}`) });
+  page.getByRole('radiogroup', { name: new RegExp(`^${rotulo}`) });
 
 function perguntasDaReserva(page: Page) {
   return {
@@ -241,17 +241,27 @@ async function conferirReservaPelaElegibilidade(page: Page): Promise<void> {
   await declararOndeCursou(page, 'Escola privada');
 }
 
+async function escolherEdicaoDoEnem(page: Page): Promise<void> {
+  const edicoes = page.getByRole('group', { name: /^Quais edições do ENEM você vai usar/ });
+  for (const outra of await edicoes.locator('label').filter({ hasNotText: EDICAO_DO_ENEM }).all()) {
+    if (await outra.getByRole('checkbox').isChecked()) await outra.click();
+  }
+  const edicao = edicoes.getByRole('checkbox', { name: EDICAO_DO_ENEM, exact: true });
+  if (!(await edicao.isChecked())) {
+    await edicoes.getByText(EDICAO_DO_ENEM, { exact: true }).click();
+  }
+}
+
 async function preencherEnemEEnsinoMedio(page: Page): Promise<void> {
   await irParaSecao(page, 'ENEM');
-  await escolher(page, 'Qual edição do ENEM você vai usar', EDICAO_DO_ENEM);
-
+  await escolherEdicaoDoEnem(page);
   await irParaSecao(page, 'Ensino médio');
   await escolher(page, 'Como você concluiu o ensino médio', 'Ensino médio regular');
   await lista(page, 'Onde você cursou o ensino médio').selectOption({ label: 'Escola privada' });
 }
 
 async function conferirCaminhoDoFator(page: Page): Promise<void> {
-  const caminhoDoFator = page.getByRole('group', {
+  const caminhoDoFator = page.getByRole('radiogroup', {
     name: /^Por qual vínculo com a área você solicita o Fator/,
   });
   const residenciaDoFator = lista(page, 'Em qual município da área de abrangência você residiu');
@@ -308,13 +318,19 @@ async function conferirModalidades(page: Page): Promise<void> {
   await expect(modalidades).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
 }
 
-async function conferirDocumentos(page: Page): Promise<void> {
-  // O processo de validação só pede documentos na habilitação: nesta fase a avaliação não pede nada.
+async function conferirExigenciaDeComprovanteDeResidencia(
+  page: Page,
+  exigeComprovante: boolean,
+): Promise<void> {
   await irParaSecao(page, 'Documentos');
   const documentos = page.locator('insc-documentos-da-inscricao');
   await expect(documentos).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
-  await expect(documentos).toContainText('Você não envia documentos nesta etapa.');
-  await expect(documentos.getByRole('heading', { level: 4 })).toHaveCount(0);
+  if (exigeComprovante) {
+    await expect(documentos).toContainText(/comprovante de residência/i);
+  } else {
+    await expect(documentos).toContainText('Você não envia documentos nesta etapa.');
+    await expect(documentos.getByRole('heading', { level: 4 })).toHaveCount(0);
+  }
 }
 
 async function revisarEAceitarTermos(page: Page): Promise<void> {
@@ -330,7 +346,11 @@ async function revisarEAceitarTermos(page: Page): Promise<void> {
 
 async function aceitarTermos(page: Page): Promise<void> {
   // Na inscrição retomada os termos já vêm aceitos: clicar de novo os desmarcaria.
-  for (const termo of await page.getByRole('article').all()) {
+  const termos = page
+    .getByRole('article')
+    .filter({ has: page.getByRole('checkbox', { name: /^Li e aceito/ }) });
+  await expect.poll(() => termos.count()).toBeGreaterThan(0);
+  for (const termo of await termos.all()) {
     if (!(await termo.getByRole('checkbox').isChecked())) {
       await termo.getByText('Li e aceito (obrigatório)').click();
     }
@@ -338,7 +358,10 @@ async function aceitarTermos(page: Page): Promise<void> {
   }
 }
 
-export async function preencherRestante(page: Page): Promise<void> {
+export async function preencherEtapasDaInscricao(
+  page: Page,
+  exigeComprovante = false,
+): Promise<void> {
   await preencherEnemEEnsinoMedio(page);
   await preencherFator(page);
   await conferirReservaPelaElegibilidade(page);
@@ -346,6 +369,6 @@ export async function preencherRestante(page: Page): Promise<void> {
   await conferirRolagemDaReserva(page);
   await conferirSemAtendimentoEspecializado(page);
   await conferirModalidades(page);
-  await conferirDocumentos(page);
+  await conferirExigenciaDeComprovanteDeResidencia(page, exigeComprovante);
   await revisarEAceitarTermos(page);
 }

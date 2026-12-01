@@ -19,7 +19,7 @@ import {
   lista,
   pergunta,
   preencherDadosDoCandidato,
-  preencherRestante,
+  preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
 import {
   abrirComprovanteNaLista,
@@ -111,7 +111,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     });
     await test.step('preenche e envia', async () => {
       await preencherDadosDoCandidato(page);
-      await preencherRestante(page);
+      await preencherEtapasDaInscricao(page);
       await enviarPeloTeclado(page);
       await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
     });
@@ -359,7 +359,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       });
       await partirDaContaSemNomeSocial(page);
       await preencherDadosDoCandidato(page, HELENA);
-      await preencherRestante(page);
+      await preencherEtapasDaInscricao(page);
     });
 
     await test.step('o envio é recusado no campo "Nome social", com o caminho para resolver', async () => {

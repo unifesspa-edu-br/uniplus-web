@@ -17,14 +17,17 @@ const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 
 const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.aaa\.spec\.ts$/;
 
-const INSCRICAO_PONTA_A_PONTA = /inscricao-ponta-a-ponta\.spec\.ts$/;
+const INSCRICOES_COM_PROCESSO_PUBLICADO =
+  /inscricao-(ponta-a-ponta|com-troca-do-rg-pela-cin)\.spec\.ts$/;
 
 // O roteiro de ponta a ponta precisa do processo que o roteiro da API publicou (E2E_PROCESSO_ID).
-const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID'] ? [] : [INSCRICAO_PONTA_A_PONTA];
+const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID']
+  ? []
+  : [INSCRICOES_COM_PROCESSO_PUBLICADO];
 
 // A inscrição é única por candidato e processo: dois navegadores em paralelo disputariam a mesma.
 // Só o chromium percorre o roteiro.
-const SOMENTE_NO_CHROMIUM = [INSCRICAO_PONTA_A_PONTA];
+const SOMENTE_NO_CHROMIUM = [INSCRICOES_COM_PROCESSO_PUBLICADO];
 
 const AAA_VIEWPORTS = [
   { name: '320', viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
