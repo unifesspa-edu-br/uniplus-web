@@ -1,5 +1,6 @@
 import { TestRequest } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AVISO_DO_ENVIO_PENDENTE } from '../../shared/escrita';
 import { GRUPOS, linha, linhas805 } from './pesos-enem-exemplos.testing';
 import { CRIADO, SEM_CORPO, recusa } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste } from './pesos-enem.testing';
@@ -82,7 +83,7 @@ describe('PesosEnemPage — foco após o cadastro e conflito de processamento', 
       primeiro.forEach((envio) => envio.flush(...recusa(409, PROCESSANDO)));
       await t.propagar();
 
-      expect(t.criacao.erro()).toBe(MENSAGEM_NO_CADASTRO);
+      expect(t.criacao.erro()).toBe(`${MENSAGEM_NO_CADASTRO} ${AVISO_DO_ENVIO_PENDENTE}`);
       expect(t.elementoDaPagina.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
 
       const reenvio = await t.enviarCadastro();
@@ -100,7 +101,7 @@ describe('PesosEnemPage — foco após o cadastro e conflito de processamento', 
       primeiro.forEach((envio) => envio.flush(...recusa(409, PROCESSANDO)));
       await t.propagar();
 
-      expect(t.edicao.erro()).toBe(MENSAGEM_NA_EDICAO);
+      expect(t.edicao.erro()).toBe(`${MENSAGEM_NA_EDICAO} ${AVISO_DO_ENVIO_PENDENTE}`);
       expect(t.elementoDaPagina.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
 
       const reenvio = await t.enviarEdicao();

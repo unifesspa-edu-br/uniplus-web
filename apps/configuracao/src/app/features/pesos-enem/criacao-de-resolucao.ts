@@ -3,13 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormGroup } from '@angular/forms';
 import { forkJoin, map } from 'rxjs';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
-import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PesosEnemApi } from '@uniplus/shared-data/configuracao';
-import { ChavesDeIdempotencia } from './chaves-de-idempotencia';
+import { EnviosPorItem } from './envios-por-item';
 import { GravacaoDosPesosEnem } from './gravacao-dos-pesos-enem';
 import {
   PesoGrupoForm,
+  type ValoresDoGrupoDeCriacao,
   comandoDeCriacao,
   criarFormularioDeResolucao,
   criarGrupoDeCriacao,
@@ -22,29 +22,47 @@ import {
 } from './pesos-enem-recusas';
 import { PesosEnemStore } from './pesos-enem.store';
 import type { EstadoOperacao } from './edicao-dos-parametros';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  type EnvioPendente,
+  comAvisoDoEnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita';
 import { descartarRecusasDoServidor, marcarRecusaDoServidor } from '../../shared/formulario';
 
 const MENSAGEM_DE_DUPLICIDADE = 'Resolução já cadastrada. Informe um identificador diferente.';
 const MENSAGEM_DE_DUPLICIDADE_PARCIAL =
   'Um dos grupos pendentes já existe com esse identificador. Os grupos já criados foram salvos — confira os dados existentes antes de tentar novamente.';
 
+/** O que um POST leva: repetido sem mudança enquanto o pedido não tiver resposta final. */
+interface DadosDaCriacao {
+  readonly resolucao: string;
+  readonly valores: ValoresDoGrupoDeCriacao;
+}
+
 interface Envio {
   readonly indice: number;
   readonly grupo: FormGroup<PesoGrupoForm>;
-  readonly chave: string;
-  readonly corpoSerializado: string;
+  readonly pendencia: EnvioPendente<DadosDaCriacao>;
   readonly result: ApiResult<string>;
 }
 
-interface GrupoPendente {
+interface GrupoNaoCriado {
   readonly grupo: FormGroup<PesoGrupoForm>;
   readonly indice: number;
+}
+
+interface SituacaoDaResolucao {
+  readonly algumSucesso: boolean;
+  /** Há grupo criado ou pedido sem resposta final sob este identificador. */
+  readonly travada: boolean;
 }
 
 /**
  * O cadastro de uma nova resolução: um POST por grupo de curso, sem endpoint de lote. Os
- * grupos já criados ficam travados e presos ao identificador da resolução; só os pendentes são
- * reenviados. Pede a trava de gravação ao enviar.
+ * grupos já criados ficam travados e presos ao identificador da resolução; só os demais são
+ * reenviados. O grupo cujo pedido ficou sem resposta final também fica travado, e é reenviado com
+ * a mesma chave e os mesmos dados. Pede a trava de gravação ao enviar.
  */
 @Injectable()
 export class CriacaoDeResolucao {
@@ -54,7 +72,7 @@ export class CriacaoDeResolucao {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly chaves = new ChavesDeIdempotencia<number>();
+  private readonly envios = new EnviosPorItem<DadosDaCriacao>();
   private readonly tituloDaRecusa = (problem: ProblemDetails) =>
     this.problemI18n.resolve(problem).title;
 
@@ -78,11 +96,23 @@ export class CriacaoDeResolucao {
     if (this.gravacao.gravando() || !this.store.podeCadastrar()) {
       return;
     }
-    this.prepararFormulario();
     this.limparMensagens();
-    this.estadoGrupos.set(new Map());
-    this.chaves.reiniciar(this.store.grupos().map((_, indice) => indice));
+    // Com pedido sem resposta final, o cadastro volta como foi enviado.
+    if (this.envioSemResposta() === undefined) {
+      this.prepararFormulario();
+      this.estadoGrupos.set(new Map());
+    } else {
+      this.erro.set(AVISO_DO_ENVIO_PENDENTE);
+    }
     this.aberto.set(true);
+  }
+
+  temEnvioPendente(resolucao: string): boolean {
+    return this.envioSemResposta()?.valoresDoReenvio()?.resolucao === resolucao;
+  }
+
+  private envioSemResposta(): EnvioPendente<DadosDaCriacao> | undefined {
+    return this.envios.pendenteEntre(this.form.controls.grupos.controls.map(codigoDoGrupo));
   }
 
   private prepararFormulario(): void {
@@ -122,15 +152,16 @@ export class CriacaoDeResolucao {
     descartarRecusasDoServidor(this.form);
     this.form.markAllAsTouched();
     if (this.form.invalid) {
+      this.erro.set(this.envioSemResposta() ? AVISO_DO_ENVIO_PENDENTE : null);
       return;
     }
-    const pendentes = this.gruposPendentes();
-    if (pendentes.length > 0) {
-      this.enviar(this.form.controls.resolucao.value.trim(), pendentes);
+    const naoCriados = this.gruposNaoCriados();
+    if (naoCriados.length > 0) {
+      this.enviar(this.form.controls.resolucao.value.trim(), naoCriados);
     }
   }
 
-  private gruposPendentes(): GrupoPendente[] {
+  private gruposNaoCriados(): GrupoNaoCriado[] {
     return this.form.controls.grupos.controls
       .map((grupo, indice) => ({ grupo, indice }))
       .filter(({ indice }) => this.estadoGrupos().get(indice) !== 'ok');
@@ -140,22 +171,23 @@ export class CriacaoDeResolucao {
     return [...this.estadoGrupos().values()].some((estado) => estado === 'ok');
   }
 
-  /** O valor global é o pré-preenchimento dos grupos ainda intocados e não criados: propagá-lo a
-   *  um grupo já criado mostraria uma base legal que nunca foi enviada. */
+  /** O valor global é o pré-preenchimento dos grupos intocados, não criados e destravados:
+   *  propagá-lo aos outros mostraria uma base legal que nunca foi enviada. */
   private propagarBaseLegal(valor: string): void {
     this.form.controls.grupos.controls.forEach((grupo, indice) => {
-      if (this.estadoGrupos().get(indice) !== 'ok' && grupo.controls.baseLegal.pristine) {
+      const editavel = this.estadoGrupos().get(indice) !== 'ok' && !grupo.disabled;
+      if (editavel && grupo.controls.baseLegal.pristine) {
         grupo.controls.baseLegal.setValue(valor, { emitEvent: false });
       }
     });
   }
 
-  private enviar(resolucao: string, pendentes: readonly GrupoPendente[]): void {
+  private enviar(resolucao: string, naoCriados: readonly GrupoNaoCriado[]): void {
     if (!this.gravacao.tentar('criando')) {
       return;
     }
     this.limparMensagens();
-    forkJoin(pendentes.map(({ grupo, indice }) => this.chamar(grupo, indice, resolucao)))
+    forkJoin(naoCriados.map(({ grupo, indice }) => this.chamar(grupo, indice, resolucao)))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((envios) => {
         this.gravacao.liberar();
@@ -164,29 +196,29 @@ export class CriacaoDeResolucao {
   }
 
   private chamar(grupo: FormGroup<PesoGrupoForm>, indice: number, resolucao: string) {
-    const comando = comandoDeCriacao(grupo.getRawValue(), resolucao);
-    const { chave, corpoSerializado } = this.chaves.paraEnviar(indice, comando);
+    const pendencia = this.envios.doItem(codigoDoGrupo(grupo));
+    const dados = pendencia.valoresDoReenvio() ?? { resolucao, valores: grupo.getRawValue() };
     return this.api
-      .criar(comando, withIdempotencyKey(chave))
-      .pipe(map((result): Envio => ({ indice, grupo, chave, corpoSerializado, result })));
+      .criar(comandoDeCriacao(dados.valores, dados.resolucao), pendencia.contexto(dados))
+      .pipe(map((result): Envio => ({ indice, grupo, pendencia, result })));
   }
 
   private concluir(resolucao: string, envios: readonly Envio[]): void {
-    // Algum grupo já criado, neste envio ou num anterior: a resolução fica travada, e travar
-    // limpa o erro do campo; por isso, nesse caso, o erro de resolução vai para o banner.
-    const algumSucesso = this.algumGrupoCriado() || envios.some((envio) => envio.result.ok);
     this.registrarEnvios(envios);
     if (envios.every((envio) => envio.result.ok)) {
       this.concluirComSucesso(resolucao);
       return;
     }
-    this.concluirComFalhas(envios, algumSucesso);
+    this.concluirComFalhas(envios);
   }
 
   private registrarEnvios(envios: readonly Envio[]): void {
     const novoEstado = new Map(this.estadoGrupos());
     for (const envio of envios) {
-      this.chaves.lembrar(envio.indice, envio, envio.result);
+      envio.pendencia.concluir(envio.result);
+      if (!envio.result.ok) {
+        travarEnquantoAguardaReenvio(envio.grupo, envio.pendencia);
+      }
       novoEstado.set(envio.indice, envio.result.ok ? 'ok' : 'erro');
     }
     this.estadoGrupos.set(novoEstado);
@@ -202,32 +234,57 @@ export class CriacaoDeResolucao {
     this.gravacao.recarregar();
   }
 
-  private concluirComFalhas(envios: readonly Envio[], algumSucesso: boolean): void {
+  private concluirComFalhas(envios: readonly Envio[]): void {
     const falhas = falhasDosEnvios(envios);
-    const desfecho = this.recusarFalhas(falhas, algumSucesso);
+    const pendencia = this.envioSemResposta();
+    const situacao = this.situacaoDaResolucao(pendencia !== undefined);
+    const desfecho = this.recusarFalhas(falhas, situacao.travada);
     // Se o drawer foi fechado com os envios em voo, `aoFechar` rodou antes de qualquer
     // resultado e não viu sucesso: recarregar agora é a única forma de mostrar o que foi criado.
-    if (!this.aberto() && algumSucesso) {
+    if (!this.aberto() && situacao.algumSucesso) {
       this.gravacao.recarregar();
     }
-    this.erro.set(mensagemDoBanner(falhas.length, envios.length, desfecho, algumSucesso));
+    const contagem = { falhas: falhas.length, total: envios.length };
+    this.mostrarNoBanner(mensagemDoBanner(contagem, desfecho, situacao), pendencia);
     this.avisarRecusa(desfecho.ultimoProblema);
+  }
+
+  /** O sucesso conta o que foi criado neste envio ou num anterior. */
+  private situacaoDaResolucao(semResposta: boolean): SituacaoDaResolucao {
+    const algumSucesso = this.algumGrupoCriado();
+    return { algumSucesso, travada: algumSucesso || semResposta };
+  }
+
+  private mostrarNoBanner(
+    texto: string | null,
+    pendencia: EnvioPendente<DadosDaCriacao> | undefined,
+  ): void {
+    this.erro.set(pendencia ? comAvisoDoEnvioPendente(texto, pendencia) : texto);
   }
 
   private recusarFalhas(
     falhas: readonly FalhaDoGrupo[],
-    algumSucesso: boolean,
+    travada: boolean,
   ): DesfechoDasRecusasDosGrupos {
-    const resolucao = algumSucesso ? undefined : this.form.controls.resolucao;
+    this.travarResolucao(travada);
+    const resolucao = travada ? undefined : this.form.controls.resolucao;
     const desfecho = recusarGrupos(falhas, resolucao, this.tituloDaRecusa);
-    // Trava a resolução assim que QUALQUER grupo for criado: os já criados ficam presos a esse
-    // identificador no backend, e mudá-lo recriaria os pendentes sob outra resolução.
-    if (algumSucesso) {
-      this.form.controls.resolucao.disable();
-    } else if (desfecho.duplicidade) {
+    if (desfecho.duplicidade && !travada) {
       this.marcarResolucaoDuplicada();
     }
     return desfecho;
+  }
+
+  /** Grupos criados ou sem resposta final ficam presos ao identificador: mudá-lo mandaria os
+   *  demais para outra resolução. Travar limpa o erro do campo, e a duplicidade vai ao banner.
+   *  Vem antes das recusas, porque destravar também limpa o erro. */
+  private travarResolucao(travada: boolean): void {
+    const control = this.form.controls.resolucao;
+    if (travada) {
+      control.disable();
+    } else if (control.disabled) {
+      control.enable();
+    }
   }
 
   private avisarRecusa(ultimoProblema: ProblemDetails | null): void {
@@ -246,6 +303,10 @@ export class CriacaoDeResolucao {
   }
 }
 
+function codigoDoGrupo(grupo: FormGroup<PesoGrupoForm>): string {
+  return grupo.controls.grupoCurso.value.codigo;
+}
+
 function falhasDosEnvios(envios: readonly Envio[]): FalhaDoGrupo[] {
   return envios.flatMap(({ grupo, result }) =>
     result.ok ? [] : [{ grupo, problem: result.problem }],
@@ -255,15 +316,14 @@ function falhasDosEnvios(envios: readonly Envio[]): FalhaDoGrupo[] {
 /** Com resolução duplicada e nada criado, o aviso fica no campo da resolução e o banner leva só
  *  as mensagens dos outros grupos, que não têm campo. */
 function mensagemDoBanner(
-  falhas: number,
-  total: number,
+  { falhas, total }: { readonly falhas: number; readonly total: number },
   { duplicidade, semCampo }: DesfechoDasRecusasDosGrupos,
-  algumSucesso: boolean,
+  { algumSucesso, travada }: SituacaoDaResolucao,
 ): string | null {
   const partes: string[] = [];
   if (duplicidade && algumSucesso) {
     partes.push(MENSAGEM_DE_DUPLICIDADE_PARCIAL);
-  } else if (!duplicidade) {
+  } else if (!duplicidade || travada) {
     partes.push(`${falhas} de ${total} grupo(s) não foram criados. Corrija e tente novamente.`);
   }
   partes.push(...semCampo);
