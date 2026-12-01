@@ -169,7 +169,10 @@
 } } @if (apresentacao().ajuda; as ajuda) {
 <span class="field__hint" [id]="id() + '-ajuda'">{{ ajuda }}</span>
 } @if (controle() === 'fixa') {
-<span class="field__hint" [id]="id() + '-fixa'">Este dado não pode ser alterado aqui.</span>
+<span class="field__hint" [id]="id() + '-fixa'"
+  >@if (campo().dadoCodigo === 'CIN_NUMERO') {O número da CIN vem do CPF da sua conta gov.br e não
+  pode ser alterado aqui.} @else {Este dado não pode ser alterado aqui.}</span
+>
 } @if (controle() === 'municipio' && esperaAUf()) {
 <span class="field__hint" [id]="id() + '-uf'">Informe antes a UF para escolher o município.</span>
 } @if (dicaDaData(); as dica) {

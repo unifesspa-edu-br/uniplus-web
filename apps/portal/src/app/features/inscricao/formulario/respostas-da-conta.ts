@@ -43,7 +43,12 @@ function cpfFixo(conta: ContaDoCandidato | null): RespostaFixa | null {
  * titular o revela a partir do próprio login.
  */
 function respostasDaConta(conta: ContaDoCandidato | null): Record<string, RespostaFixa | null> {
-  return { NOME: nomeCivilFixo(conta), NOME_SOCIAL: nomeSocialFixo(conta), CPF: cpfFixo(conta) };
+  return {
+    NOME: nomeCivilFixo(conta),
+    NOME_SOCIAL: nomeSocialFixo(conta),
+    CPF: cpfFixo(conta),
+    CIN_NUMERO: cpfFixo(conta) ?? { valor: null, exibicao: '' },
+  };
 }
 
 /** As respostas da conta entram no formulário que coleta o dado. */

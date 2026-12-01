@@ -74,6 +74,20 @@ describe('respostasFixasDaConta: o que a conta fixa e o que o formulário coleta
     expect(respostasFixasDaConta({ cpf: '' }, todos)).not.toHaveProperty('CPF');
   });
 
+  it('fixa o número da CIN com o mesmo CPF da conta, quando coletado', () => {
+    const fixas = respostasFixasDaConta(
+      { cpf: CPF_DA_PERSONA },
+      formularioQueColeta('CPF', 'CIN_NUMERO'),
+    );
+    expect(fixas['CIN_NUMERO']).toEqual(fixas['CPF']);
+    expect(respostasFixasDaConta({ cpf: '' }, formularioQueColeta('CIN_NUMERO'))).toEqual({
+      CIN_NUMERO: { valor: null, exibicao: '' },
+    });
+    expect(
+      respostasFixasDaConta({ cpf: '11111111111' }, formularioQueColeta('CIN_NUMERO')),
+    ).toEqual({ CIN_NUMERO: { valor: null, exibicao: '' } });
+  });
+
   it('só entram as respostas dos dados que o formulário coleta', () => {
     const conta = { cpf: CPF_DA_PERSONA, nomeCivil: NOME_DA_PERSONA, nomeSocial: 'Fernanda' };
 
