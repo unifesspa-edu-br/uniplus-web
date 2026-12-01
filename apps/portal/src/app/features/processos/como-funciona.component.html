@@ -11,7 +11,15 @@
       <li class="portal-steps__item card">
         <span class="portal-steps__number" aria-hidden="true">{{ passo.numero }}</span>
         <h3 class="portal-steps__title">{{ passo.titulo }}</h3>
-        <p class="portal-steps__desc">{{ passo.descricao }}</p>
+        <p class="portal-steps__desc">
+          {{ passo.descricao }}
+          @if (passo.linkExterno; as link) {
+            <a [href]="link.url" target="_blank" rel="noopener noreferrer">
+              {{ link.texto }}<span class="sr-only"> (abre em nova aba)</span></a
+            >
+            {{ link.continuacao }}
+          }
+        </p>
       </li>
     }
   </ol>

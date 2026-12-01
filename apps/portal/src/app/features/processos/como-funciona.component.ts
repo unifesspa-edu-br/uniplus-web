@@ -4,13 +4,26 @@ interface PassoComoFunciona {
   readonly numero: number;
   readonly titulo: string;
   readonly descricao: string;
+  readonly linkExterno?: LinkNaDescricao;
+}
+
+/** Link no meio da frase: vem depois da `descricao` e é seguido da `continuacao`. */
+interface LinkNaDescricao {
+  readonly texto: string;
+  readonly url: string;
+  readonly continuacao: string;
 }
 
 const PASSOS: readonly PassoComoFunciona[] = [
   {
     numero: 1,
-    titulo: 'Crie sua conta',
-    descricao: 'Use seu CPF e e-mail. Se já tem conta gov.br, é mais rápido.',
+    titulo: 'Entre com o gov.br',
+    descricao: 'Acesse o Portal do Candidato com sua conta gov.br. Se ainda não tiver uma, veja',
+    linkExterno: {
+      texto: 'como criar sua conta gov.br',
+      url: 'https://www.gov.br/pt-br/servicos/criar-sua-conta-gov.br',
+      continuacao: 'antes de entrar.',
+    },
   },
   {
     numero: 2,
@@ -29,7 +42,7 @@ const PASSOS: readonly PassoComoFunciona[] = [
   },
 ];
 
-/** Os passos da inscrição, da conta ao resultado, no fim da vitrine. */
+/** Os passos da inscrição, do acesso ao resultado, no fim da vitrine. */
 @Component({
   selector: 'ptl-como-funciona',
   standalone: true,
