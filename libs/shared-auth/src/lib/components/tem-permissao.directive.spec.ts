@@ -66,11 +66,11 @@ describe('TemPermissaoDirective', () => {
   });
 
   it('aceita uma lista e basta uma das permissões', () => {
-    concedidas.set(new Set(['configuracao:fatos-candidato:consultar']));
+    concedidas.set(new Set(['configuracao:dados-candidato:consultar']));
     const fixture = TestBed.createComponent(HospedeiroComponent);
     fixture.componentInstance.exigida.set([
-      'configuracao:fatos-candidato:manter',
-      'configuracao:fatos-candidato:consultar',
+      'configuracao:dados-candidato:manter',
+      'configuracao:dados-candidato:consultar',
     ]);
     fixture.detectChanges();
 

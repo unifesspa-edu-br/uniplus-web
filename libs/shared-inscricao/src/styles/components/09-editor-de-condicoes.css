@@ -1,9 +1,9 @@
 /*
- * Editor de condições sobre fatos (insc-editor-de-condicoes / insc-condicao-de-fato).
+ * Editor de condições sobre dados (insc-editor-de-condicoes / insc-condicao-de-dado).
  * A condição não tem caixa própria: seus campos participam do grid de quem a hospeda, e o
  * editor dá a esse grid a forma de uma linha por condição.
  */
-insc-condicao-de-fato {
+insc-condicao-de-dado {
   display: contents;
 }
 insc-editor-de-condicoes {
@@ -42,7 +42,7 @@ insc-editor-de-condicoes {
 }
 
 /*
- * Uma linha por condição: fato, comparação, valor e a ação de remover. O alinhamento é pelo
+ * Uma linha por condição: dado, comparação, valor e a ação de remover. O alinhamento é pelo
  * topo, porque o campo de lista carrega a contagem de opções embaixo do controle — pela base,
  * ele subia e o rótulo saía da altura dos vizinhos. O valor é o que mais precisa de largura
  * (mostra os valores escolhidos dentro do campo), e por isso cresce o dobro dos outros.
@@ -60,12 +60,12 @@ insc-editor-de-condicoes {
   min-width: 0;
 }
 
-.editor-condicoes__condicao .condicao-de-fato__valor {
+.editor-condicoes__condicao .condicao-de-dado__valor {
   flex: 2 1 18rem;
 }
 
 /* A ação desce a altura do rótulo e tem a altura do controle, para ficar na linha dos campos. */
-.editor-condicoes__condicao > insc-condicao-de-fato > .btn {
+.editor-condicoes__condicao > insc-condicao-de-dado > .btn {
   --btn-height: var(--touch-comfortable);
   flex: 0 0 auto;
   margin-top: calc(var(--text-base) * var(--leading-normal));
@@ -87,7 +87,7 @@ insc-editor-de-condicoes {
 }
 
 /* O que a condição alcança e o erro são prosa: ocupam a linha inteira, não um campo ao lado dos outros. */
-.condicao-de-fato__nota {
+.condicao-de-dado__nota {
   grid-column: 1 / -1;
   flex-basis: 100%;
   margin: 0;

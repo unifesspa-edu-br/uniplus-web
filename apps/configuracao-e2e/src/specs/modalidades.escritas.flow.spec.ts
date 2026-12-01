@@ -27,7 +27,7 @@ async function mockApi(page: Page, metodo: string, status: number, corpo?: unkno
   let liberar: () => void = () => undefined;
   const retida = new Promise<void>((resolve) => (liberar = resolve));
   const envios: { metodo: string; corpo: unknown }[] = [];
-  await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (r) => responder(r, 200, []));
+  await page.route(/\/api\/configuracao\/dados-candidato(\?.*)?$/, (r) => responder(r, 200, []));
   await page.route(/\/api\/configuracao\/modalidades\/[^/?]+$/, (r) =>
     responder(r, 200, MODALIDADE),
   );
@@ -138,7 +138,7 @@ async function confirmarRemocaoDaAc(page: Page): Promise<Locator> {
 /** A primeira consulta da lista falha; as seguintes respondem. */
 async function mockListaComFalhaNaPrimeira(page: Page): Promise<() => number> {
   let consultas = 0;
-  await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (r) => responder(r, 200, []));
+  await page.route(/\/api\/configuracao\/dados-candidato(\?.*)?$/, (r) => responder(r, 200, []));
   await page.route(/\/api\/configuracao\/modalidades(\?.*)?$/, async (route) => {
     if (new URL(route.request().url()).searchParams.get('limit') === '100') {
       await responder(route, 200, [MODALIDADE]);

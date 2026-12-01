@@ -1,0 +1,17 @@
+<ui-drawer
+  class="form-drawer"
+  [(visible)]="edicao.aberto"
+  [closable]="fechavel()"
+  [heading]="edicao.tituloDoDrawer()"
+  ariaLabel="Dado do candidato"
+  position="right"
+>
+  <!-- O conteúdo só existe com o drawer aberto: reabrir o mesmo dado recarrega do servidor e descarta o rascunho fechado. -->
+  @if (edicao.aberto()) {
+    @if (edicao.modo() === 'criar') {
+      <cfg-dado-criacao />
+    } @else {
+      <cfg-dado-edicao />
+    }
+  }
+</ui-drawer>

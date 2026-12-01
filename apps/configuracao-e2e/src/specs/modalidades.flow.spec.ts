@@ -21,9 +21,9 @@ const CORS_HEADERS = {
 const acSeed = MODALIDADE_AC;
 const vSeed = MODALIDADE_V;
 
-const catalogoDeFatos = [
+const catalogoDeDados = [
   {
-    fato: {
+    dado: {
       id: '01960000-0000-7000-0000-0000000000f1',
       codigo: 'PCD',
       nome: 'Pessoa com deficiência',
@@ -120,9 +120,9 @@ async function mockApi(
     return jsonRoute(route, alvo);
   });
   await page.route(/\/api\/configuracao\/modalidades(\?.*)?$/, (route) => jsonRoute(route, lista));
-  // O catálogo de fatos com que a regra de aplicabilidade se lê e se escreve.
-  await page.route(/\/api\/configuracao\/fatos-candidato(\?.*)?$/, (route) =>
-    jsonRoute(route, catalogoDeFatos),
+  // O catálogo de dados com que a regra de aplicabilidade se lê e se escreve.
+  await page.route(/\/api\/configuracao\/dados-candidato(\?.*)?$/, (route) =>
+    jsonRoute(route, catalogoDeDados),
   );
 }
 

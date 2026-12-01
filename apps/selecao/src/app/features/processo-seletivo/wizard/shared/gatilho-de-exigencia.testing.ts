@@ -7,10 +7,10 @@ import {
   VALOR_UNICO,
   VARIOS_VALORES,
 } from './valores-do-catalogo.testing';
-import { OperadorCodigo, type FatoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
+import { OperadorCodigo, type DadoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
 
 import type { ExigenciaDeDocumento } from '../processo-seletivo.models';
-import { fatoEscolhivel, fatosParaGatilho, type FatoEscolhivel } from './gatilho-de-exigencia';
+import { dadoEscolhivel, dadosParaGatilho, type DadoEscolhivel } from './gatilho-de-exigencia';
 
 const PERTINENCIA = [
   { codigo: OperadorCodigo.IGUAL, rotulo: 'é' },
@@ -29,7 +29,7 @@ const COMPARACAO = [
   { codigo: OperadorCodigo.MENOR_IGUAL, rotulo: 'é menor ou igual a' },
 ] as const;
 
-const FATO_PADRAO = {
+const DADO_PADRAO = {
   operadoresAdmitidos: PERTINENCIA,
   nome: '',
   descricao: null,
@@ -41,14 +41,14 @@ const FATO_PADRAO = {
   valoresDominioDeclarados: null,
 } as const;
 
-/** Um fato do catálogo, na forma em que a API o entrega. */
+/** Um dado do catálogo, na forma em que a API o entrega. */
 export function view(
-  parcial: Partial<FatoCandidatoComOperadores> & Pick<FatoCandidatoComOperadores, 'codigo'>,
-): FatoCandidatoComOperadores {
+  parcial: Partial<DadoCandidatoComOperadores> & Pick<DadoCandidatoComOperadores, 'codigo'>,
+): DadoCandidatoComOperadores {
   const { codigo } = parcial;
   const id = `00000000-0000-0000-0000-${codigo.length.toString().padStart(12, '0')}`;
   const identidade = { id, nome: codigo, binding: `CAMPO_INSCRICAO:${codigo}` };
-  return { ...FATO_PADRAO, ...identidade, ...parcial } as FatoCandidatoComOperadores;
+  return { ...DADO_PADRAO, ...identidade, ...parcial } as DadoCandidatoComOperadores;
 }
 
 export const SEXO = view({
@@ -109,9 +109,9 @@ export const CATALOGO = [
   CONDICAO_ATENDIMENTO,
 ];
 
-export function escolhivel(fato: FatoCandidatoComOperadores): FatoEscolhivel {
-  const traduzido = fatoEscolhivel(fato);
-  if (traduzido === null) throw new Error(`Fato sem domínio conhecido: ${fato.codigo}`);
+export function escolhivel(dado: DadoCandidatoComOperadores): DadoEscolhivel {
+  const traduzido = dadoEscolhivel(dado);
+  if (traduzido === null) throw new Error(`Dado sem domínio conhecido: ${dado.codigo}`);
   return traduzido;
 }
 
@@ -137,6 +137,6 @@ export function exigencia(parcial: Partial<ExigenciaDeDocumento> = {}): Exigenci
   return { ...EXIGENCIA_PADRAO, ...parcial };
 }
 
-export function catalogo(): ReadonlyMap<string, FatoEscolhivel> {
-  return new Map(fatosParaGatilho(CATALOGO).map((fato) => [fato.codigo, fato]));
+export function catalogo(): ReadonlyMap<string, DadoEscolhivel> {
+  return new Map(dadosParaGatilho(CATALOGO).map((dado) => [dado.codigo, dado]));
 }

@@ -35,7 +35,7 @@ describe('FormularioPassoComponent: gravação', () => {
         ...conteudo,
         itens:
           conteudo.itens?.map((i) =>
-            i.fatoCodigo === 'PCD' ? { ...i, rotulo: 'Você tem deficiência?' } : i,
+            i.dadoCodigo === 'PCD' ? { ...i, rotulo: 'Você tem deficiência?' } : i,
           ) ?? [],
       }),
     );
@@ -48,8 +48,8 @@ describe('FormularioPassoComponent: gravação', () => {
       (r) => r.method === 'PUT' && r.url === `${ROTA_INSCRICAO}/itens`,
     );
     expect(
-      itens.request.body.itens.map((i: { fatoCodigo: string; rotulo: string }) => [
-        i.fatoCodigo,
+      itens.request.body.itens.map((i: { dadoCodigo: string; rotulo: string }) => [
+        i.dadoCodigo,
         i.rotulo,
       ]),
     ).toEqual([['PCD', 'Você tem deficiência?']]);
@@ -58,7 +58,7 @@ describe('FormularioPassoComponent: gravação', () => {
     await proximoPasso();
 
     controller
-      .expectOne(`${ROTA_PROCESSO}/referencia-temporal-fatos`)
+      .expectOne(`${ROTA_PROCESSO}/referencia-temporal-dados`)
       .flush(null, { status: 204, statusText: 'No Content' });
     await proximoPasso();
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO);
@@ -76,7 +76,7 @@ describe('FormularioPassoComponent: gravação', () => {
         ...conteudo,
         itens:
           conteudo.itens?.map((i) =>
-            i.fatoCodigo === 'PCD'
+            i.dadoCodigo === 'PCD'
               ? {
                   ...i,
                   regras: {
@@ -105,7 +105,7 @@ describe('FormularioPassoComponent: gravação', () => {
         ...conteudo,
         itens:
           conteudo.itens?.map((i) =>
-            i.fatoCodigo === 'PCD'
+            i.dadoCodigo === 'PCD'
               ? { ...i, apresentacao: { ...i.apresentacao, rotulo: 'Outro' } }
               : i,
           ) ?? [],
@@ -231,7 +231,7 @@ describe('FormularioPassoComponent: gravação', () => {
       const alterada = {
         ...inscricao.conteudo,
         itens: (inscricao.conteudo.itens ?? []).map((i) =>
-          i.fatoCodigo === 'PCD'
+          i.dadoCodigo === 'PCD'
             ? { ...i, apresentacao: { ...i.apresentacao, rotulo: 'Outro' } }
             : i,
         ),
@@ -299,7 +299,7 @@ describe('FormularioPassoComponent: gravação', () => {
         ...conteudo,
         itens:
           conteudo.itens?.map((i) =>
-            i.fatoCodigo === 'PCD'
+            i.dadoCodigo === 'PCD'
               ? { ...i, apresentacao: { ...i.apresentacao, rotulo: 'Outro' } }
               : i,
           ) ?? [],
@@ -315,16 +315,16 @@ describe('FormularioPassoComponent: gravação', () => {
         title:
           'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
         status: 422,
-        code: 'uniplus.vinculo_catalogo.fato_com_protecao_pendente',
+        code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
         traceId: '00000000000000000000000000000004',
         errors: [
           {
-            code: 'uniplus.vinculo_catalogo.fato_com_protecao_pendente',
+            code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
             message:
               "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador.",
           },
           {
-            code: 'uniplus.vinculo_catalogo.fato_com_protecao_pendente',
+            code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
             message:
               "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador.",
           },
@@ -341,7 +341,10 @@ describe('FormularioPassoComponent: gravação', () => {
     expect(mensagens).toHaveLength(2);
     expect(mensagens[0]).toContain('Renda familiar per capita');
     expect(mensagens[1]).toContain('Cor ou raça');
-    expect(mensagens.join(' ')).not.toMatch(/\bfato\b/i);
+    expect(mensagens).toEqual([
+      "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador.",
+      "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador.",
+    ]);
   });
 
   it('a recusa por dado que aguarda a proteção de dados, sem causa apontada, mostra o título da API', async () => {
@@ -352,7 +355,7 @@ describe('FormularioPassoComponent: gravação', () => {
         ...conteudo,
         itens:
           conteudo.itens?.map((i) =>
-            i.fatoCodigo === 'PCD'
+            i.dadoCodigo === 'PCD'
               ? { ...i, apresentacao: { ...i.apresentacao, rotulo: 'Outro' } }
               : i,
           ) ?? [],
@@ -368,7 +371,7 @@ describe('FormularioPassoComponent: gravação', () => {
         title:
           'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
         status: 422,
-        code: 'uniplus.vinculo_catalogo.fato_com_protecao_pendente',
+        code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
         traceId: '00000000000000000000000000000005',
       },
       { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },

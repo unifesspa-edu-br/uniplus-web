@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { CondicaoDeFatoComponent } from '@uniplus/shared-inscricao/formulario';
+import { CondicaoDeDadoComponent } from '@uniplus/shared-inscricao/formulario';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 
 import type { CriterioDesempateConfigurado, EtapaPontuada } from '../../processo-seletivo.models';
@@ -11,8 +11,8 @@ import {
   rotuloDoOperador,
   valorEscalarDe,
   valoresDeListaDe,
-  type CondicaoDeFato,
-  type FatoEscolhivel,
+  type CondicaoDeDado,
+  type DadoEscolhivel,
 } from '../../shared/gatilho-de-exigencia';
 import { leituraDoCampoDecimal } from '../../shared/numero-do-campo';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
@@ -23,14 +23,14 @@ import {
   desempateUsaAreas,
   desempateUsaEtapa,
   desempateUsaIdadeMinima,
-  desempateUsaPredicadoFato,
+  desempateUsaPredicadoDado,
 } from './desempate-para-comando';
 import { OrdemDasAreasComponent, type MovimentoDeArea } from './ordem-das-areas.component';
 import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
 import type { CampoDoCriterio, RecusasDoCriterio } from './recusas-do-desempate';
 
 /**
- * Um critério de desempate: a regra e os campos que ela usa — a etapa, a idade mínima, o fato do
+ * Um critério de desempate: a regra e os campos que ela usa — a etapa, a idade mínima, o dado do
  * candidato com a comparação, ou a ordem das áreas do ENEM —, com os botões que o sobem, descem e
  * removem. Em consulta, o critério como o processo o gravou.
  *
@@ -40,7 +40,7 @@ import type { CampoDoCriterio, RecusasDoCriterio } from './recusas-do-desempate'
   selector: 'sel-criterio-de-desempate',
   imports: [
     ValorEmConsultaComponent,
-    CondicaoDeFatoComponent,
+    CondicaoDeDadoComponent,
     OrdemDasAreasComponent,
     RecusaAnunciadaComponent,
   ],
@@ -58,10 +58,10 @@ export class CriterioDeDesempateComponent {
   readonly ultimo = input.required<boolean>();
   /** As etapas já persistidas do cronograma, que um critério pode citar. */
   readonly etapas = input.required<readonly EtapaPontuada[]>();
-  /** O vocabulário de fatos do candidato que um critério pode citar. */
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
-  /** O catálogo de fatos foi lido: só então se pode dizer que um fato saiu dele. */
-  readonly fatosLidos = input.required<boolean>();
+  /** O vocabulário de dados do candidato que um critério pode citar. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
+  /** O catálogo de dados foi lido: só então se pode dizer que um dado saiu dele. */
+  readonly dadosLidos = input.required<boolean>();
   /** A área escolhida no seletor da ordem das áreas e ainda não incluída. */
   readonly escolhaDeArea = input('');
   /** As recusas da última gravação junto dos campos deste critério. */
@@ -80,8 +80,8 @@ export class CriterioDeDesempateComponent {
   protected readonly usaIdadeMinima = computed(() =>
     desempateUsaIdadeMinima(this.criterio().regraCodigo),
   );
-  protected readonly usaPredicadoFato = computed(() =>
-    desempateUsaPredicadoFato(this.criterio().regraCodigo),
+  protected readonly usaPredicadoDado = computed(() =>
+    desempateUsaPredicadoDado(this.criterio().regraCodigo),
   );
   protected readonly usaAreas = computed(() => desempateUsaAreas(this.criterio().regraCodigo));
 
@@ -104,14 +104,14 @@ export class CriterioDeDesempateComponent {
     ),
   );
 
-  private readonly fato = computed(() =>
-    this.fatos().find((candidato) => candidato.codigo === this.criterio().fato),
+  private readonly dado = computed(() =>
+    this.dados().find((candidato) => candidato.codigo === this.criterio().dado),
   );
 
   /** O que o predicado alcança — a mesma leitura que a exigência documental oferece. */
   protected readonly alcance = computed(() => {
-    const fato = this.fato();
-    return fato === undefined ? '' : alcanceDaCondicao(this.criterio(), fato);
+    const dado = this.dado();
+    return dado === undefined ? '' : alcanceDaCondicao(this.criterio(), dado);
   });
 
   /** O critério como se lê em consulta, com o rótulo de cada escolha. */
@@ -122,24 +122,24 @@ export class CriterioDeDesempateComponent {
       regra: rotuloDaRegraEscolhida(this.opcoesDaRegra()),
       etapa: etapa === undefined ? null : etapa.nome || 'Etapa sem nome',
       idadeMinima: leituraDoCampoDecimal(criterio.idadeMinima),
-      fato: this.rotuloDoFato(criterio),
+      dado: this.rotuloDoDado(criterio),
       comparacao: this.rotuloDaComparacao(criterio),
       ...this.leituraDoValor(criterio),
       areas: criterio.areas.map((codigo) => this.areas.rotuloDaArea(codigo)),
     };
   });
 
-  private rotuloDoFato(criterio: CriterioDesempateConfigurado): string | null {
-    const nome = this.fato()?.nome;
+  private rotuloDoDado(criterio: CriterioDesempateConfigurado): string | null {
+    const nome = this.dado()?.nome;
     if (nome !== undefined) return nome;
-    if (criterio.fato === '') return null;
-    return this.fatosLidos() ? `${criterio.fato} — fora do catálogo` : criterio.fato;
+    if (criterio.dado === '') return null;
+    return this.dadosLidos() ? `${criterio.dado} — fora do catálogo` : criterio.dado;
   }
 
   private rotuloDaComparacao(criterio: CriterioDesempateConfigurado): string | null {
-    const fato = this.fato();
+    const dado = this.dado();
     if (criterio.operador === '') return null;
-    return fato === undefined ? criterio.operador : rotuloDoOperador(fato, criterio.operador);
+    return dado === undefined ? criterio.operador : rotuloDoOperador(dado, criterio.operador);
   }
 
   private leituraDoValor(criterio: CriterioDesempateConfigurado) {
@@ -147,7 +147,7 @@ export class CriterioDeDesempateComponent {
       return { rotuloDoValor: 'Valores', valor: valoresDeListaDe(criterio) };
     }
     const escalar = valorEscalarDe(criterio);
-    if (this.fato()?.tipoDominio === 'BOOLEANO') {
+    if (this.dado()?.tipoDominio === 'BOOLEANO') {
       const resposta = RESPOSTAS_BOOLEANAS.find((opcao) => opcao.valor === escalar);
       return { rotuloDoValor: 'Resposta', valor: resposta?.rotulo ?? escalar };
     }
@@ -169,7 +169,7 @@ export class CriterioDeDesempateComponent {
   }
 
   /** A condição que o componente devolve: só os três campos do predicado entram no critério. */
-  protected alterarCondicao(condicao: CondicaoDeFato): void {
-    this.alterar.emit({ fato: condicao.fato, operador: condicao.operador, valor: condicao.valor });
+  protected alterarCondicao(condicao: CondicaoDeDado): void {
+    this.alterar.emit({ dado: condicao.dado, operador: condicao.operador, valor: condicao.valor });
   }
 }

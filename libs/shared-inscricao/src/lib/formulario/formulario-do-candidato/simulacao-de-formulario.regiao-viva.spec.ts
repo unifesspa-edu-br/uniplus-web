@@ -31,7 +31,7 @@ const FORMULARIO: FormularioDoCandidato = {
   ],
   termos: [],
   coleta: { itens: [], grupos: [] },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   regras: { paginas: [{ codigo: 'Inscricao:DADOS', itens: [] }] },
 };
 
@@ -45,7 +45,7 @@ const COM_UMA_PERGUNTA: FormularioDoCandidato = {
     paginas: [
       {
         codigo: 'Inscricao:DADOS',
-        itens: [{ fatoCodigo: 'TURNO_NOTURNO', regras: { obrigatoriedade: { tipo: 'SEMPRE' } } }],
+        itens: [{ dadoCodigo: 'TURNO_NOTURNO', regras: { obrigatoriedade: { tipo: 'SEMPRE' } } }],
       },
     ],
   },

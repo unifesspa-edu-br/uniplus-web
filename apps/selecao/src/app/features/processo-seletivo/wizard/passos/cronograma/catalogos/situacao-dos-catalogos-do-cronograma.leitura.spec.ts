@@ -7,7 +7,7 @@ import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
 import {
   CategoriasDocumentoApi,
   TiposDeFaseApi,
-  FatosCandidatoApi,
+  DadosCandidatoApi,
   PrecedenciasFaseApi,
   TiposBancaApi,
   TiposDeDecisaoApi,
@@ -61,15 +61,15 @@ async function atualizar(): Promise<void> {
 describe('leitura acompanhada dos catálogos do cronograma', () => {
   const anunciar = vi.fn();
   let fases: Resposta;
-  let fatos: Resposta;
+  let dados: Resposta;
   let situacao: SituacaoDosCatalogosDoCronograma;
   let leitura: LeituraAcompanhada;
   let destino: HTMLElement;
 
-  /** Fases e fatos respondem quando o teste manda; os demais catálogos respondem na hora. */
+  /** Fases e dados respondem quando o teste manda; os demais catálogos respondem na hora. */
   function montar(): void {
     fases = new Subject();
-    fatos = new Subject();
+    dados = new Subject();
     const vazio = { listar: () => pagina([]) };
     TestBed.configureTestingModule({
       providers: [
@@ -79,7 +79,7 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
         { provide: OpcoesDoRecursoApi, useValue: {} },
         { provide: AnuncioDaConclusao, useValue: { anunciar } },
         { provide: TiposDeFaseApi, useValue: { listar: () => fases } },
-        { provide: FatosCandidatoApi, useValue: { listar: () => fatos } },
+        { provide: DadosCandidatoApi, useValue: { listar: () => dados } },
         { provide: PrecedenciasFaseApi, useValue: vazio },
         { provide: TiposBancaApi, useValue: vazio },
         { provide: TiposDeDecisaoApi, useValue: { listar: () => RESPOSTA_DO_VOCABULARIO } },
@@ -104,16 +104,16 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
     );
   }
 
-  /** A primeira leitura termina com a falha dos fatos, e a pessoa pede a segunda. */
+  /** A primeira leitura termina com a falha dos dados, e a pessoa pede a segunda. */
   async function falharEPedirDeNovo(): Promise<void> {
     situacao.carregar();
     fases.next(sucesso());
     fases.complete();
-    fatos.next(recusa());
-    fatos.complete();
+    dados.next(recusa());
+    dados.complete();
     await atualizar();
     fases = new Subject();
-    fatos = new Subject();
+    dados = new Subject();
     leitura.tentar();
     await atualizar();
   }
@@ -156,8 +156,8 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
     fases.next(sucesso());
     fases.complete();
     await atualizar();
-    fatos.next(recusa());
-    fatos.complete();
+    dados.next(recusa());
+    dados.complete();
     await atualizar();
 
     expect(leitura.fase()).toBe('repetida');
@@ -170,8 +170,8 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
 
     fases.next(sucesso());
     fases.complete();
-    fatos.next(sucesso());
-    fatos.complete();
+    dados.next(sucesso());
+    dados.complete();
     await atualizar();
 
     expect(leitura.visivel()).toBe(false);

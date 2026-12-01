@@ -5,7 +5,7 @@ import type { CondicaoGatilhoConfig, ExigenciaDeDocumento } from '../../processo
 import {
   APLICABILIDADE_CONDICIONAL,
   APLICABILIDADE_GERAL,
-  FATO_MODALIDADE,
+  DADO_MODALIDADE,
 } from './exigencias-documentais';
 
 /**
@@ -24,7 +24,7 @@ export function modalidadesDaExigencia(documento: ExigenciaDeDocumento): readonl
  * sai do gatilho em vez de ficar como lista vazia, que o agregado recusa.
  *
  * Tirar as modalidades NÃO torna a exigência geral: pode haver condição sobre outro
- * fato. A aplicabilidade só muda quando o operador a declara.
+ * dado. A aplicabilidade só muda quando o operador a declara.
  */
 export function comModalidades(
   documento: ExigenciaDeDocumento,
@@ -71,10 +71,10 @@ export function comRestricaoDeModalidades(
  * uma condição declarada por outro caminho.
  */
 export function ehCondicaoDasModalidades(condicao: {
-  readonly fato: string;
+  readonly dado: string;
   readonly operador: string;
 }): boolean {
-  return condicao.fato === FATO_MODALIDADE && condicao.operador === OperadorCodigo.ALGUM_DE;
+  return condicao.dado === DADO_MODALIDADE && condicao.operador === OperadorCodigo.ALGUM_DE;
 }
 
 function modalidadesEmCadaClausula(
@@ -84,7 +84,7 @@ function modalidadesEmCadaClausula(
   const valor = JSON.stringify(codigos);
   return numerosDeClausula(outras).map((clausula) => ({
     clausula,
-    fato: FATO_MODALIDADE,
+    dado: DADO_MODALIDADE,
     operador: OperadorCodigo.ALGUM_DE,
     valor,
   }));
@@ -161,7 +161,7 @@ export function modalidadesParaGravacao(
   );
   if (modalidadesRestritas.length === 0) return null;
 
-  const temOutraCondicao = documento.condicoes.some((c) => c.fato !== FATO_MODALIDADE);
+  const temOutraCondicao = documento.condicoes.some((c) => c.dado !== DADO_MODALIDADE);
   return modalidadesRestritas.length === ofertadas.size && temOutraCondicao
     ? null
     : modalidadesRestritas;
@@ -177,7 +177,7 @@ export function modalidadesParaGravacao(
  */
 export function modalidadesDoGatilho(
   condicoes: readonly {
-    readonly fato: string;
+    readonly dado: string;
     readonly operador: string;
     readonly valor: string;
   }[],

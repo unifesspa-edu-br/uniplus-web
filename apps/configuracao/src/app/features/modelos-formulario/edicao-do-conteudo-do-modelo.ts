@@ -22,7 +22,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ModeloFormularioView, ModelosFormularioApi } from '@uniplus/shared-data/configuracao';
 import {
   distribuirRecusas,
-  FATO_DOCUMENTO_IDENTIFICACAO,
+  DADO_DOCUMENTO_IDENTIFICACAO,
   distribuirRecusasDosDocumentos,
   ehRecusaDeDocumento,
   conteudoParaEnvio,
@@ -149,7 +149,7 @@ export class EdicaoDoConteudoDoModelo {
 
   private conteudoParaGravacao(conteudo: ConteudoDoFormulario, modelo: ModeloFormularioView) {
     const valores =
-      this.store.fatosDoEditor().find((fato) => fato.codigo === FATO_DOCUMENTO_IDENTIFICACAO)
+      this.store.dadosDoEditor().find((dado) => dado.codigo === DADO_DOCUMENTO_IDENTIFICACAO)
         ?.valoresDominio ?? null;
     return conteudoParaEnvio(
       semDadosBasicosInalterados(conteudo, conteudoDoModelo(modelo.conteudo), valores),
@@ -199,8 +199,8 @@ export class EdicaoDoConteudoDoModelo {
       return;
     }
     const porItem = new Map<string, string[]>();
-    for (const { fatoCodigo, mensagem } of pendencias) {
-      porItem.set(fatoCodigo, [...(porItem.get(fatoCodigo) ?? []), mensagem]);
+    for (const { dadoCodigo, mensagem } of pendencias) {
+      porItem.set(dadoCodigo, [...(porItem.get(dadoCodigo) ?? []), mensagem]);
     }
     this.recusas.set({ ...SEM_RECUSAS, porItem });
     const mensagens = pendencias.map((pendencia) => pendencia.mensagem);
@@ -239,7 +239,7 @@ export class EdicaoDoConteudoDoModelo {
 
   /**
    * A recusa que aponta um item ou uma página vai para ele; a do cabeçalho, para o campo; o resto —
-   * a do grafo, que só cita o fato na mensagem — para o resumo, que recebe o foco.
+   * a do grafo, que só cita o dado na mensagem — para o resumo, que recebe o foco.
    */
   private aplicarFalha(problem: ProblemDetails, enviado: ConteudoDoFormulario): void {
     const { deCampo, gerais } = separarCausas(temCausasDeRecusa(problem) ? problem.errors : []);

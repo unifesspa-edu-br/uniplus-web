@@ -30,9 +30,9 @@ export function municipioParaExibir(municipio: MunicipioLido): string {
 /** Os municípios gravados da inscrição, pela chave da resposta (`chaveDaResposta`). */
 export type MunicipiosGravados = Readonly<Record<string, MunicipioGravado>>;
 
-/** A chave da resposta: o fato, ou `grupo.ocorrência.fato` dentro de um grupo. */
-export function chaveDaResposta(fato: string, ocorrencia?: { grupo: string; id: string }): string {
-  return ocorrencia ? `${ocorrencia.grupo}.${ocorrencia.id}.${fato}` : fato;
+/** A chave da resposta: o dado, ou `grupo.ocorrência.dado` dentro de um grupo. */
+export function chaveDaResposta(dado: string, ocorrencia?: { grupo: string; id: string }): string {
+  return ocorrencia ? `${ocorrencia.grupo}.${ocorrencia.id}.${dado}` : dado;
 }
 
 /**
@@ -51,11 +51,11 @@ export function rotuloGravadoDa(
 }
 
 interface CampoDoFormulario {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly apresentacao: { readonly tipoDeCampo: { readonly codigo: string } };
 }
 
-/** O que o formulário diz de onde há município: os fatos coletados e os subitens de cada grupo. */
+/** O que o formulário diz de onde há município: os dados coletados e os subitens de cada grupo. */
 export interface FormularioComMunicipios {
   readonly coleta: {
     readonly itens: readonly CampoDoFormulario[];
@@ -139,10 +139,10 @@ class SeparacaoDeMunicipios {
   ): Readonly<Record<string, ValorJson>> {
     const reduzidas = { ...respostas };
     for (const campo of campos.filter(deMunicipio)) {
-      const municipio = lerMunicipio(respostas[campo.fatoCodigo]);
+      const municipio = lerMunicipio(respostas[campo.dadoCodigo]);
       if (!municipio) continue;
-      reduzidas[campo.fatoCodigo] = municipio.codigo;
-      this.guardar(chaveDaResposta(campo.fatoCodigo, ocorrencia), municipio);
+      reduzidas[campo.dadoCodigo] = municipio.codigo;
+      this.guardar(chaveDaResposta(campo.dadoCodigo, ocorrencia), municipio);
     }
     return reduzidas;
   }

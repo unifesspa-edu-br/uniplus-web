@@ -44,10 +44,10 @@ describe('regraComoInput', () => {
     expect(enviada?.alternativas).toHaveLength(2);
     expect(enviada?.alternativas?.[0].condicoes?.[0].enquadramento).toStrictEqual([
       [
-        { fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: true },
-        { fato: 'MODALIDADE_CONVOCACAO', operador: 'ALGUM_DE', valor: ['AC', 'LB_PPI'] },
+        { dado: 'BAIXA_RENDA', operador: 'IGUAL', valor: true },
+        { dado: 'MODALIDADE_CONVOCACAO', operador: 'ALGUM_DE', valor: ['AC', 'LB_PPI'] },
       ],
-      [{ fato: 'PERFIL', operador: 'IGUAL', valor: 'EGRESSO' }],
+      [{ dado: 'PERFIL', operador: 'IGUAL', valor: 'EGRESSO' }],
     ]);
   });
 

@@ -139,7 +139,7 @@ describe('Leitura e regravação das exigências de documentos', () => {
               {
                 id: 'c1',
                 clausula: 1,
-                fato: 'MODALIDADE',
+                dado: 'MODALIDADE',
                 operador: rotulado(OperadorCodigo.ALGUM_DE),
                 valor: '["LB_PPI"]',
               },

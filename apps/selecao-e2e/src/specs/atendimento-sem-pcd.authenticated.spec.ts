@@ -60,7 +60,7 @@ const PROCESSO_COM_FORMULARIO_QUE_PERGUNTA_O_TIPO = {
       coleta: {
         itens: [
           campoColetado({
-            fatoCodigo: 'TIPO_DEFICIENCIA',
+            dadoCodigo: 'TIPO_DEFICIENCIA',
             ordem: 0,
             rotulo: 'Tipo de deficiência',
             tipoDeCampo: 'ESCOLHA_UNICA',

@@ -160,10 +160,10 @@ function faseDoDocumento(faseId: string, codigoPorFaseId: ReadonlyMap<string, st
 
 function regraDaExigenciaLida(
   dto: DocumentoExigidoDto,
-): RegraDaExigenciaDeDocumento & Pick<ExigenciaDeDocumento, 'fatosComprovados'> {
+): RegraDaExigenciaDeDocumento & Pick<ExigenciaDeDocumento, 'dadosComprovados'> {
   const { aplicabilidade, indeferimento } = dto;
   return {
-    fatosComprovados: dto.fatosComprovados,
+    dadosComprovados: dto.dadosComprovados,
     aplicabilidade: aplicabilidade.tipo.codigo,
     obrigatorio: indeferimento.obrigatorio,
     consequenciaIndeferimento: indeferimento.consequenciaDoDescumprimento?.codigo ?? '',
@@ -174,11 +174,11 @@ function regraDaExigenciaLida(
 
 function condicaoDaExigencia({
   clausula,
-  fato,
+  dado,
   operador,
   valor,
 }: DocumentoExigidoDto['aplicabilidade']['condicoes'][number]) {
-  return { clausula, fato, operador: operador.codigo, valor };
+  return { clausula, dado, operador: operador.codigo, valor };
 }
 
 function criteriosDoComprovanteLidos(

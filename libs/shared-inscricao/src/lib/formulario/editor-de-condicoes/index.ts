@@ -1,4 +1,4 @@
-export { CondicaoDeFatoComponent } from './condicao-de-fato';
+export { CondicaoDeDadoComponent } from './condicao-de-dado';
 export { EditorDeCondicoesComponent } from './editor-de-condicoes';
 export * from './motivo-da-protecao-pendente';
 export {
@@ -32,19 +32,19 @@ export {
 } from './condicoes/conferencia-da-condicao';
 export {
   FONTE_MUNICIPIOS,
-  type FatoDoCatalogo,
-  type FatoEscolhivel,
+  type DadoDoCatalogo,
+  type DadoEscolhivel,
   type TipoDeDominio,
   type ValorDoCatalogo,
-  fatoEscolhivel,
-  fatosEscolhiveis,
+  dadoEscolhivel,
+  dadosEscolhiveis,
   nomesDoCatalogo,
   operadorPadrao,
   rotuloDoOperador,
   rotuloDoValor,
-} from './condicoes/fatos-escolhiveis';
+} from './condicoes/dados-escolhiveis';
 export {
-  type CondicaoDeFato,
+  type CondicaoDeDado,
   type OpcaoDeValor,
   RESPOSTAS_BOOLEANAS,
   VALOR_FALSO,

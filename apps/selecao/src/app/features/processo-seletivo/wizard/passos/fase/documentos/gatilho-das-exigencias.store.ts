@@ -7,18 +7,18 @@ import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import {
   clausulasDoGatilho,
   dominiosDoGatilho,
-  fatosDoGatilhoNaFase,
-  fatosParaGatilho,
+  dadosDoGatilhoNaFase,
+  dadosParaGatilho,
   recusasDeFaseDoGatilho,
   rotulosDoGatilho,
-  type FatoEscolhivel,
+  type DadoEscolhivel,
 } from '../../../shared/gatilho-de-exigencia';
-import { type NomesDaOrientacao } from '../../../shared/orientacao-da-recusa-do-fato';
+import { type NomesDaOrientacao } from '../../../shared/orientacao-da-recusa-do-dado';
 import {
   camposDaRepeticao,
   fasesNoCronograma,
-  type ProducaoDosFatos,
-} from '../../../shared/producao-dos-fatos';
+  type ProducaoDosDados,
+} from '../../../shared/producao-dos-dados';
 import { producaoDoRascunho } from '../../../shared/producao-do-rascunho';
 import {
   comExigidoDeTodos,
@@ -31,7 +31,7 @@ import {
   comRepeticaoEmTodasAsFases,
 } from '../../../shared/exigencias/exigencias-documentais';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
-import { CatalogoDeFatos } from '../../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import type { RepeticaoDoDocumento } from '../tipos-da-conferencia';
 import { SEM_REPETICAO } from '../tipos-da-conferencia';
@@ -41,10 +41,10 @@ import { repeticaoDoDocumentoNaFase } from './repeticao-do-documento-na-fase';
 const SEM_ERROS: Readonly<Record<number, string>> = {};
 
 /**
- * O gatilho de cada documento da fase aberta: de quem é cobrado, que fatos do candidato a
+ * O gatilho de cada documento da fase aberta: de quem é cobrado, que dados do candidato a
  * condição pode citar e a repetição pelas ocorrências de um grupo dos formulários.
  *
- * Há documento que só se cobra de quem tem certo fato: o título de eleitor não se pede a
+ * Há documento que só se cobra de quem tem certo dado: o título de eleitor não se pede a
  * estrangeiro, a mulher nem a menor de dezoito; a quitação com o serviço militar só se pede a
  * homem maior de dezoito, e nem dele quando é indígena. A modalidade fica de fora das condições,
  * porque tem o seu próprio controle ao lado.
@@ -53,75 +53,75 @@ const SEM_ERROS: Readonly<Record<number, string>> = {};
 export class GatilhoDasExigenciasStore {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly faseDoRascunho = this.faseEmEdicao.faseDoRascunho;
   private readonly fasesDoCronograma = this.faseEmEdicao.fasesDoCronograma;
 
   /**
-   * Os valores dos fatos cujo domínio vem do próprio processo — as condições de atendimento e as
+   * Os valores dos dados cujo domínio vem do próprio processo — as condições de atendimento e as
    * modalidades que ele oferta —, porque é o que ele oferta que vale, não um catálogo global.
    */
   readonly dominiosDoGatilho = computed(() =>
     dominiosDoGatilho(
-      this.catalogoDeFatos.fatos(),
+      this.catalogoDeDados.dados(),
       this.store.draft().atendimento.condicoes.map((condicao) => condicao.codigo),
       this.store.modalidadesDoProcesso(),
     ),
   );
 
-  /** Como a tela nomeia os valores desses fatos: as modalidades como "código — nome". */
+  /** Como a tela nomeia os valores desses dados: as modalidades como "código — nome". */
   readonly rotulosDoGatilho = computed(() =>
-    rotulosDoGatilho(this.catalogoDeFatos.fatos(), this.exigencias.rotulosDasModalidades()),
+    rotulosDoGatilho(this.catalogoDeDados.dados(), this.exigencias.rotulosDasModalidades()),
   );
 
   /**
-   * Todos os fatos do catálogo que um gatilho sabe avaliar, sem a restrição de fase. É o
+   * Todos os dados do catálogo que um gatilho sabe avaliar, sem a restrição de fase. É o
    * vocabulário com que a tela lê o público de uma exigência já declarada.
    *
-   * A lista não se escreve aqui: acrescentar um fato é mudança de software — só serve o fato
+   * A lista não se escreve aqui: acrescentar um dado é mudança de software — só serve o dado
    * que exista código sabendo resolver — e o catálogo é semeado por migration.
    */
-  readonly fatosDoGatilho = computed<readonly FatoEscolhivel[]>(() =>
-    fatosParaGatilho(
-      this.catalogoDeFatos.fatos(),
+  readonly dadosDoGatilho = computed<readonly DadoEscolhivel[]>(() =>
+    dadosParaGatilho(
+      this.catalogoDeDados.dados(),
       this.dominiosDoGatilho(),
       this.rotulosDoGatilho(),
     ),
   );
 
-  readonly fatoPorCodigo = computed(
-    () => new Map(this.fatosDoGatilho().map((fato) => [fato.codigo, fato])),
+  readonly dadoPorCodigo = computed(
+    () => new Map(this.dadosDoGatilho().map((dado) => [dado.codigo, dado])),
   );
 
-  /** O que o rascunho diz sobre o formulário e a fase em que cada fato é conhecido. */
-  readonly producaoDosFatos = computed(() =>
+  /** O que o rascunho diz sobre o formulário e a fase em que cada dado é conhecido. */
+  readonly producaoDosDados = computed(() =>
     producaoDoRascunho(
       this.store.draft().formulario,
       fasesNoCronograma(this.fasesDoCronograma(), this.catalogoDeFases.fasePorId()),
-      comEscopoPeloCodigo(this.catalogoDeFatos.fatos()),
+      comEscopoPeloCodigo(this.catalogoDeDados.dados()),
     ),
   );
 
-  /** Como a orientação nomeia o fato e a fase. */
+  /** Como a orientação nomeia o dado e a fase. */
   readonly nomesDaOrientacao = computed<NomesDaOrientacao>(() => {
-    const nomeDoFato = new Map(
-      this.catalogoDeFatos.fatos().map((fato) => [fato.codigo, fato.nome]),
+    const nomeDoDado = new Map(
+      this.catalogoDeDados.dados().map((dado) => [dado.codigo, dado.nome]),
     );
     return {
-      fato: (codigo: string) => nomeDoFato.get(codigo) ?? codigo,
+      dado: (codigo: string) => nomeDoDado.get(codigo) ?? codigo,
       fase: this.catalogoDeFases.nomeDaFase(),
     };
   });
 
   /**
-   * O que o editor de cada documento da fase oferece e recusa: os fatos que o gatilho pode citar
+   * O que o editor de cada documento da fase oferece e recusa: os dados que o gatilho pode citar
    * nesta fase — de qualquer formulário do processo, derivados e da classificação, já conhecidos
    * aqui — e, por condição, a recusa de fase com o que fazer para resolvê-la.
    */
   readonly gatilhoPorDocumento = computed(() => {
-    const producao = this.producaoDosFatos();
+    const producao = this.producaoDosDados();
     const nomes = this.nomesDaOrientacao();
 
     return new Map(
@@ -132,23 +132,23 @@ export class GatilhoDasExigenciasStore {
     );
   });
 
-  private readonly fatosDoFormulario = computed(() =>
-    comEscopoPeloCodigo(this.catalogoDeFatos.fatos()),
+  private readonly dadosDoFormulario = computed(() =>
+    comEscopoPeloCodigo(this.catalogoDeDados.dados()),
   );
 
-  private gatilhoDoDocumento(id: string, producao: ProducaoDosFatos, nomes: NomesDaOrientacao) {
+  private gatilhoDoDocumento(id: string, producao: ProducaoDosDados, nomes: NomesDaOrientacao) {
     const exigencia = this.exigencias.exigenciaDoDocumento(id);
     const grupo = this.exigencias.repeticaoDeclarada(id)?.grupo ?? null;
     const doGrupo = camposDaRepeticao(grupo, producao);
     const erros = errosDasRecusas(recusasDeFaseDoGatilho(exigencia, producao, nomes, doGrupo));
-    const fatos = fatosDoGatilhoNaFase(this.fatosDoFormulario(), exigencia, {
+    const dados = dadosDoGatilhoNaFase(this.dadosDoFormulario(), exigencia, {
       producao,
       dominiosDinamicos: this.dominiosDoGatilho(),
       rotulosDinamicos: this.rotulosDoGatilho(),
-      citados: exigencia.condicoes.map((condicao) => condicao.fato),
+      citados: exigencia.condicoes.map((condicao) => condicao.dado),
       camposDaRepeticao: doGrupo,
     });
-    return { fatos, erros };
+    return { dados, erros };
   }
 
   /**
@@ -167,7 +167,7 @@ export class GatilhoDasExigenciasStore {
             repeticaoDoDocumentoNaFase(
               this.exigencias.exigenciaDoDocumento(documento.identificadorNoRascunho),
               this.exigencias.repeticaoDeclarada(documento.identificadorNoRascunho),
-              this.producaoDosFatos(),
+              this.producaoDosDados(),
               this.nomesDaOrientacao(),
             ),
           ]),
@@ -198,18 +198,18 @@ export class GatilhoDasExigenciasStore {
     );
   }
 
-  /** Os fatos que o gatilho do documento pode citar na fase aberta. */
-  fatosDoGatilhoDoDocumento(id: string): readonly FatoEscolhivel[] {
-    return this.gatilhoPorDocumento().get(id)?.fatos ?? [];
+  /** Os dados que o gatilho do documento pode citar na fase aberta. */
+  dadosDoGatilhoDoDocumento(id: string): readonly DadoEscolhivel[] {
+    return this.gatilhoPorDocumento().get(id)?.dados ?? [];
   }
 
   /**
-   * O que o editor diz quando não tem fato a oferecer: com o catálogo carregado, a falta é da
+   * O que o editor diz quando não tem dado a oferecer: com o catálogo carregado, a falta é da
    * fase — nada do candidato é conhecido até ela —, e mandar recarregar a página não resolveria.
    */
-  readonly textoSemFatosDoGatilho = computed(() =>
-    this.catalogoDeFatos.fatos().length === 0
-      ? 'O catálogo de fatos do candidato não foi carregado. Recarregue a página para declarar condições.'
+  readonly textoSemDadosDoGatilho = computed(() =>
+    this.catalogoDeDados.dados().length === 0
+      ? 'O catálogo de dados do candidato não foi carregado. Recarregue a página para declarar condições.'
       : 'Nenhum dado do candidato é conhecido até esta fase para condicionar o documento.',
   );
 

@@ -61,8 +61,8 @@ import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import { desempateSemDataDeNascimento, PASSO_DESEMPATE } from '../desempate/desempate-por-idade';
 import { camposSemUsoDeclarado } from './citantes-no-processo';
 import { camposSemValoresOfertados } from './problemas-do-formulario';
-import { fatosColetadosPelaInscricao } from './fatos-coletados-da-inscricao';
-import { fatosColetadosPor } from './formulario-do-processo';
+import { dadosColetadosPelaInscricao } from './dados-coletados-da-inscricao';
+import { dadosColetadosPor } from './formulario-do-processo';
 import { conteudoDaInscricao } from './formularios-do-rascunho';
 import { ConfiguracaoDosDadosComponent } from './configuracao-dos-dados.component';
 import { passoPeloRotulo } from '../revisao/destino-das-pendencias';
@@ -116,7 +116,7 @@ const anuncioDoAcrescimo = (codigo: string, comModelo: boolean): string =>
 export class FormularioPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
   protected readonly dados = inject(CatalogosDoFormulario);
-  protected readonly fatosDoFormulario = computed(() =>
+  protected readonly dadosDoFormulario = computed(() =>
     comEscopoPeloCodigo(
       this.dados.catalogoCarregando() || this.dados.catalogoErro() !== null
         ? []
@@ -183,9 +183,9 @@ export class FormularioPassoComponent {
   /** O bloco de comprovação documental, que o formulário em consulta lê como lista de documentos. */
   protected readonly blocoDocumental = BLOCO_COMPROVACAO_DOCUMENTAL;
 
-  /** Os fatos que a inscrição coleta, o conjunto básico ainda não gravado inclusive: os outros formulários os citam. */
-  private readonly fatosDaInscricao = computed(() => [
-    ...fatosColetadosPelaInscricao(this.conteudoDaInscricao()),
+  /** Os dados que a inscrição coleta, o conjunto básico ainda não gravado inclusive: os outros formulários os citam. */
+  private readonly dadosDaInscricao = computed(() => [
+    ...dadosColetadosPelaInscricao(this.conteudoDaInscricao()),
   ]);
 
   private readonly textosDasAbas = computed(() => ({
@@ -207,7 +207,7 @@ export class FormularioPassoComponent {
       fasesDoCronograma: this.fases.fasesDoCronograma(),
       documentos: this.store.draft().documentos,
       vocabulario: this.fases.vocabularioDosDocumentos(),
-      fatosDaInscricao: this.fatosDaInscricao(),
+      dadosDaInscricao: this.dadosDaInscricao(),
       textos: this.textosDasAbas(),
     }),
   );
@@ -251,7 +251,7 @@ export class FormularioPassoComponent {
    */
   editar(aba: AbaDoFormulario, conteudo: ConteudoDoFormulario): void {
     if (aba.ehInscricao) {
-      const presentes = new Set(fatosColetadosPor(conteudo));
+      const presentes = new Set(dadosColetadosPor(conteudo));
       this.store.camposPostosPelasExigencias.update((atual) => atual.soOsPresentes(presentes));
     }
     this.edicao.conteudo(aba.codigo, conteudo);
@@ -322,7 +322,7 @@ export class FormularioPassoComponent {
     const draft = this.store.draft();
     return desempateSemDataDeNascimento(
       draft.desempate,
-      fatosColetadosPelaInscricao(this.conteudoDaInscricao()),
+      dadosColetadosPelaInscricao(this.conteudoDaInscricao()),
     );
   });
 
@@ -331,7 +331,7 @@ export class FormularioPassoComponent {
   }
 
   configuracoesDosDados(conteudo: ConteudoDoFormulario) {
-    const codigos = new Set(fatosColetadosPor(conteudo));
+    const codigos = new Set(dadosColetadosPor(conteudo));
     return (this.leituraDoProcesso.processoLido()?.opcoesDosDados ?? []).filter((dado) =>
       codigos.has(dado.dadoCodigo),
     );
@@ -352,7 +352,7 @@ export class FormularioPassoComponent {
       this.store.regrasDasModalidades(),
       this.fases.fasesDaInscricao(),
     ).map((campo) =>
-      campo.apresentacao.rotulo.trim() === '' ? campo.fatoCodigo : campo.apresentacao.rotulo,
+      campo.apresentacao.rotulo.trim() === '' ? campo.dadoCodigo : campo.apresentacao.rotulo,
     );
   });
 

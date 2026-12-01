@@ -42,7 +42,7 @@ function respostasDoFormulario(
   formulario: FormularioApresentadoDoProcessoDto,
   inscricao: InscricaoDto,
 ): Respostas {
-  const codigos = new Set(formulario.formulario.coleta.itens.map((i) => i.fatoCodigo));
+  const codigos = new Set(formulario.formulario.coleta.itens.map((i) => i.dadoCodigo));
   return soDosCodigos(inscricao.formulario.respostas as Respostas, codigos);
 }
 
@@ -96,7 +96,7 @@ function semRepeticao(listas: readonly (readonly string[])[]): string[] {
 }
 
 /**
- * Os fatos e grupos de que a avaliação depende, de todos os formulários da inscrição, sem repetição;
+ * Os dados e grupos de que a avaliação depende, de todos os formulários da inscrição, sem repetição;
  * nulo quando nenhum formulário declara dependência.
  */
 export function dependenciasDaInscricao(
@@ -107,7 +107,7 @@ export function dependenciasDaInscricao(
   );
   if (declaradas.length === 0) return null;
   return {
-    fatos: semRepeticao(declaradas.map((d) => d.fatos)),
+    dados: semRepeticao(declaradas.map((d) => d.dados)),
     grupos: semRepeticao(declaradas.map((d) => d.grupos)),
   };
 }

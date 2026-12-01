@@ -1,4 +1,4 @@
-import { EscopoFatoCodigo } from '@uniplus/shared-data/configuracao';
+import { EscopoDadoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { PCD } from '../../shared/gatilho-de-exigencia.testing';
@@ -15,7 +15,7 @@ import {
   formularioDoServidor,
 } from '../../shared/formulario-do-servidor.testing';
 import { faseDoServidor } from '../../shared/cronograma-do-servidor.testing';
-import { CatalogoDeFatos } from './catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from './catalogos/catalogo-de-dados.service';
 import {
   BASE,
   PROCESSO_ID,
@@ -76,7 +76,7 @@ describe('CronogramaPassoComponent: modalidades ofertadas e consulta', () => {
           {
             codigo: 'AC_PCD',
             descricao: 'Pessoa com deficiência',
-            regraDeAplicabilidade: [[{ fato: 'CONCORRER_PCD', operador: 'IGUAL', valor: true }]],
+            regraDeAplicabilidade: [[{ dado: 'CONCORRER_PCD', operador: 'IGUAL', valor: true }]],
           },
         ],
       },
@@ -99,10 +99,10 @@ describe('CronogramaPassoComponent: modalidades ofertadas e consulta', () => {
       store.patchObjectSection('identificacao', {
         origemCandidatos: OrigemCandidatosCodigo.INSCRICAO_PROPRIA,
       });
-      TestBed.inject(CatalogoDeFatos).fatos.set([
+      TestBed.inject(CatalogoDeDados).dados.set([
         {
           ...PCD,
-          escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+          escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
           codigo: 'CONCORRER_PCD',
           nome: 'Concorrer na reserva para pessoa com deficiência',
           binding: 'CAMPO_INSCRICAO:CONCORRER_PCD',
@@ -131,7 +131,7 @@ describe('CronogramaPassoComponent: modalidades ofertadas e consulta', () => {
       const itens = controller.expectOne(
         (r) => r.method === 'PUT' && r.url === `${ROTA_INSCRICAO}/itens`,
       );
-      expect(itens.request.body.itens.map((i: { fatoCodigo: string }) => i.fatoCodigo)).toEqual([
+      expect(itens.request.body.itens.map((i: { dadoCodigo: string }) => i.dadoCodigo)).toEqual([
         'CONCORRER_PCD',
       ]);
       itens.flush(null, { status: 204, statusText: 'No Content' });

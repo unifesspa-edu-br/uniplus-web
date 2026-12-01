@@ -1,0 +1,88 @@
+@if (dado(); as f) {
+  @if (leitura.temRegras()) {
+    <section aria-labelledby="cfg-dado-regras">
+      <h3 id="cfg-dado-regras" class="form-section__title" tabindex="-1">Regras padrão</h3>
+      <ui-falha-de-leitura
+        titulo="Catálogo de dados não carregado"
+        variante="warning"
+        [leitura]="leitura.catalogo.leitura"
+      />
+      <p class="u-caption">
+        O processo copia estas regras ao citar o dado e pode alterá-las na cópia.
+        @if (f.definicao.dominio.codigo === tiposDoDado.SIM_OU_NAO) {
+          O dado vale "sim" quando alguma regra se cumpre.
+        } @else {
+          Cada regra que se cumpre acrescenta o valor dela ao dado.
+        }
+      </p>
+      @for (regra of regras.regras(); track $index; let i = $index) {
+        <fieldset class="field form-grid__full">
+          <legend class="field__label">Regra {{ i + 1 }}</legend>
+          @if (f.definicao.dominio.codigo === tiposDoDado.OPCAO) {
+            <label class="field">
+              <span class="field__label is-required">Valor que a regra acrescenta</span>
+              <select
+                class="select"
+                aria-required="true"
+                [disabled]="bloqueado()"
+                [attr.aria-invalid]="regras.contribuicoesFaltando().has(i) ? 'true' : null"
+                [attr.aria-describedby]="
+                  regras.contribuicoesFaltando().has(i) ? 'cfg-dado-regra-' + i + '-erro' : null
+                "
+                (change)="trocarContribuicao(i, $event)"
+              >
+                <option value="" [selected]="!regra.contribui">Selecione…</option>
+                @for (opcao of opcoesDeContribuicao(regra.contribui); track opcao.valor) {
+                  <option [value]="opcao.valor" [selected]="opcao.valor === regra.contribui">
+                    {{ opcao.rotulo }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          <insc-editor-de-condicoes
+            [condicoes]="regra.condicoes"
+            [dados]="leitura.dadosDaRegra()"
+            [idBase]="'cfg-dado-regra-' + i"
+            legenda="Quando"
+            [disabled]="bloqueado()"
+            [erros]="regras.errosDasCondicoes()[i] ?? {}"
+            (condicoesChange)="trocarCondicoes(i, $event)"
+          />
+          @if (regras.errosDasRegras()[i]; as erro) {
+            <span class="field__error" role="alert" [id]="'cfg-dado-regra-' + i + '-erro'">{{
+              erro
+            }}</span>
+          }
+          <button
+            type="button"
+            class="btn btn--tertiary btn--sm"
+            [disabled]="bloqueado()"
+            (click)="regras.remover(i)"
+          >
+            Remover a regra {{ i + 1 }}
+          </button>
+        </fieldset>
+      }
+      <div class="cfg-form-actions">
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          [disabled]="bloqueado()"
+          (click)="acrescentar()"
+        >
+          Acrescentar regra
+        </button>
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          [attr.aria-disabled]="bloqueado() ? 'true' : null"
+          [attr.aria-busy]="bloqueado() ? 'true' : null"
+          (click)="salvar()"
+        >
+          Salvar regras
+        </button>
+      </div>
+    </section>
+  }
+}

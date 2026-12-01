@@ -21,7 +21,7 @@ describe('ModalidadesListPage com a lista paginada', () => {
     store = pagina.fixture.debugElement.injector.get(ModalidadesStore);
     pagina.pedidoDaLista().flush([AC, V], link('l2', 'next'));
     pagina.pedidoDoCatalogo().flush([AC, V, OUTRA]);
-    pagina.flushFatos();
+    pagina.flushDados();
     await pagina.propagate();
   });
 

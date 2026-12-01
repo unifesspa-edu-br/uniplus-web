@@ -10,7 +10,7 @@ import {
 } from '@uniplus/shared-data/configuracao';
 import { NATUREZAS, COMPOSICOES, REGRAS } from './modalidades-tabela.testing';
 import { responderVocabularios } from './vocabularios-da-modalidade.testing';
-import { CATALOGO } from './catalogo-de-fatos.fixture';
+import { CATALOGO } from './catalogo-de-dados.fixture';
 import { EdicaoDaModalidade } from './edicao-da-modalidade';
 import { ModalidadeFormPage } from './modalidade-form.page';
 import { AC, BASE, URL, URL_CATALOGO, modalidade } from './modalidades-de-teste.testing';
@@ -27,7 +27,7 @@ export const LB_PPI = modalidade({
   regraDeAplicabilidade: [
     [
       {
-        fato: 'COR_RACA',
+        dado: 'COR_RACA',
         operador: valorDeTeste(OperadorCodigo.ALGUM_DE),
         valor: ['PRETA', 'PARDA', 'INDIGENA'],
       },
@@ -45,8 +45,8 @@ export const MODALIDADE_REGIONAL = modalidade({
   composicaoVagas: COMPOSICOES.suplementar,
   remanejamento: { regra: REGRAS.destino, destino: 'AC', par: null, fallback: null },
   regraDeAplicabilidade: [
-    [{ fato: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
-    [{ fato: 'COR_RACA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: 'INDIGENA' }],
+    [{ dado: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+    [{ dado: 'COR_RACA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: 'INDIGENA' }],
   ],
 });
 
@@ -102,7 +102,7 @@ export class PaginaDaModalidade {
     });
   }
 
-  /** Abre em edição a modalidade dada, com o catálogo de fatos carregado. */
+  /** Abre em edição a modalidade dada, com o catálogo de dados carregado. */
   async editar(dto: ModalidadeDto): Promise<void> {
     this.usarRota(dto.id);
     await this.montar();

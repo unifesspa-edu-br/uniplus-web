@@ -45,7 +45,7 @@ import {
 } from './atendimento-especializado';
 import {
   mensagensDaRegraDePcd,
-  mensagensDeFatosSemOferta,
+  mensagensDeDadosSemOferta,
 } from './mensagens-de-validacao-do-atendimento';
 import { ReferenciasRemovidasComponent } from './referencias-removidas.component';
 import { mensagemDeRemovidos, referenciasRemovidas } from './referencias-removidas';
@@ -313,7 +313,7 @@ export class AtendimentoPassoComponent {
     return 'Gravar e avançar';
   }
 
-  readonly fatosQueDependemDaOferta = computed<readonly string[]>(() =>
+  readonly dadosQueDependemDaOferta = computed<readonly string[]>(() =>
     camposSemValoresOfertados(this.store.draft().formulario, this.atendimento()),
   );
 
@@ -323,7 +323,7 @@ export class AtendimentoPassoComponent {
 
   validar(): ValidacaoDoPasso {
     const mensagens = [
-      ...mensagensDeFatosSemOferta(this.fatosQueDependemDaOferta()),
+      ...mensagensDeDadosSemOferta(this.dadosQueDependemDaOferta()),
       ...mensagensDaRegraDePcd(this.atendimento().tiposDeficiencia.length, this.pcdSelecionada()),
       ...this.mensagensDeRemovidosQuandoConfiavel(),
     ];

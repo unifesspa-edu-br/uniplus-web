@@ -21,10 +21,10 @@ import { quemCitaNoProcesso } from '../../passos/formulario/citantes-no-processo
 import { CadastroInicial } from '../cadastro-inicial.service';
 import {
   GravacaoDosCamposPressupostos,
-  fatosCitadosPelasModalidadesOfertadas,
+  dadosCitadosPelasModalidadesOfertadas,
 } from '../campos-pressupostos.service';
 import { recusaDoServidor } from '../gravacao/recusa-do-servidor';
-import { recusaDaExigenciaDoServidor } from '../orientacao-da-recusa-do-fato';
+import { recusaDaExigenciaDoServidor } from '../orientacao-da-recusa-do-dado';
 import { identificarRecusaDaExigencia } from './caminho-da-recusa-das-exigencias';
 import { todasAsExigencias } from './consulta-das-exigencias';
 import { algumDocumentoSemFase, MENSAGEM_DOCUMENTO_SEM_FASE } from './documentos-sem-fase';
@@ -268,7 +268,7 @@ export class GravacaoDasExigenciasDocumentais {
 
   /**
    * Os campos do formulário saem ANTES das exigências, e não é preferência de ordem: uma exigência
-   * condicionada a um fato só se resolve se o certame coletar aquele fato. Quem declara a condição
+   * condicionada a um dado só se resolve se o certame coletar aquele dado. Quem declara a condição
    * é este passo, então é ele que garante o campo — o operador não deveria precisar lembrar que
    * decidir de quem o documento é cobrado mexe no formulário. A exigência recortada por modalidade
    * depende também das perguntas que as regras das modalidades ofertadas fazem: é delas que a
@@ -286,26 +286,26 @@ export class GravacaoDasExigenciasDocumentais {
   ): Promise<DesfechoDosCampos> {
     const recorta = this.recortaPorModalidade();
     const citadosPelasExigencias = this.citadosPelasExigencias(processo);
-    const fatos = this.fatosParaColeta(processo, recorta, citadosPelasExigencias);
-    const campos = await this.camposPressupostos.garantirCampos(processoId, processo, fatos, passo);
+    const dados = this.dadosParaColeta(processo, recorta, citadosPelasExigencias);
+    const campos = await this.camposPressupostos.garantirCampos(processoId, processo, dados, passo);
     if (geracao !== this.store.geracao()) return PROCESSO_MUDOU;
     return this.desfechoDosCampos(campos, processo, recorta, citadosPelasExigencias);
   }
 
-  private fatosParaColeta(
+  private dadosParaColeta(
     processo: ProcessoSeletivoDto,
     recorta: boolean,
     citadosPelasExigencias: ReadonlySet<string>,
   ): ReadonlySet<string> {
-    return new Set([...citadosPelasExigencias, ...this.fatosDasModalidades(processo, recorta)]);
+    return new Set([...citadosPelasExigencias, ...this.dadosDasModalidades(processo, recorta)]);
   }
 
-  private fatosDasModalidades(
+  private dadosDasModalidades(
     processo: ProcessoSeletivoDto,
     recorta: boolean,
   ): ReadonlySet<string> {
     return this.pedePerguntasDasModalidades(recorta)
-      ? fatosCitadosPelasModalidadesOfertadas(processo)
+      ? dadosCitadosPelasModalidadesOfertadas(processo)
       : new Set<string>();
   }
 
@@ -329,7 +329,7 @@ export class GravacaoDasExigenciasDocumentais {
     };
   }
 
-  /** Os fatos que as exigências e as regras de derivação citam. */
+  /** Os dados que as exigências e as regras de derivação citam. */
   private citadosPelasExigencias(processo: ProcessoSeletivoDto): ReadonlySet<string> {
     const draft = this.store.draft();
     return new Set(

@@ -82,7 +82,7 @@
         <div class="uni-uploader__item-name" [title]="arquivo.nome">{{ arquivo.nome }}</div>
         @if (arquivo.detalhe ?? tamanhoDe(arquivo); as detalhe) {
         <div class="uni-uploader__item-meta">{{ detalhe }}</div>
-        }
+        } @if (arquivo.fase !== 'encerrado') {
         <div
           class="uni-uploader__progress"
           role="progressbar"
@@ -94,6 +94,7 @@
         >
           <div [style.width.%]="arquivo.progresso"></div>
         </div>
+        }
         <div class="uni-uploader__item-meta" aria-hidden="true">{{ textoDaFase(arquivo) }}</div>
         @if (arquivo.fase === 'erro') {
         <small class="field__error" role="alert" [id]="idDoErroDoArquivo(arquivo.id)"

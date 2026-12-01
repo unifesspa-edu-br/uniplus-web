@@ -15,7 +15,7 @@ function montar() {
   const fixture = TestBed.createComponent(TermoDoFormularioComponent);
   fixture.componentRef.setInput('termo', termo);
   fixture.componentRef.setInput('posicao', 1);
-  fixture.componentRef.setInput('fatos', []);
+  fixture.componentRef.setInput('dados', []);
   fixture.componentRef.setInput('idBase', 'termo');
   fixture.detectChanges();
   return fixture;

@@ -11,7 +11,7 @@ export const NOMES_DAS_GRAVACOES: Record<RecursoDoProcesso, { oQue: string }> = 
   cronograma: { oQue: 'O cronograma' },
   algoritmoContagem: { oQue: 'A contagem de prazo' },
   classificacao: { oQue: 'A classificação' },
-  opcoesDeclaradas: { oQue: 'As opções declaradas' },
+  opcoesDosDados: { oQue: 'As opções declaradas' },
   fada: { oQue: 'O fator de atenuação' },
   desempate: { oQue: 'Os critérios de desempate' },
   atendimento: { oQue: 'O atendimento especializado' },

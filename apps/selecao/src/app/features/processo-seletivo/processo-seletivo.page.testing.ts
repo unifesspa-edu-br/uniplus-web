@@ -27,7 +27,7 @@ export const CRITERIO_POR_AREA: CriterioDesempateConfigurado = {
   regraVersao: '1',
   etapaRef: '',
   idadeMinima: '',
-  fato: '',
+  dado: '',
   operador: '',
   valor: '',
   areas: ['REDACAO'],

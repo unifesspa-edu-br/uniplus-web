@@ -10,8 +10,8 @@
     </h4>
     }
     <ui-tag variant="neutral">{{ tipoDeCampo() }}</ui-tag>
-    @if (fatoDesativado()) {
-    <ui-tag variant="warning">Fato desativado</ui-tag>
+    @if (dadoDesativado()) {
+    <ui-tag variant="warning">Dado desativado</ui-tag>
     }
     <div
       class="editor-formulario__acoes-do-cabecalho"
@@ -144,10 +144,10 @@
     legenda="Obrigatório quando"
     textoSemCondicao="Declare ao menos uma condição: sem ela, escolha Obrigatório ou Opcional."
     [condicoes]="condicoesDaObrigatoriedade()"
-    [fatos]="fatos()"
+    [dados]="dados()"
     [idBase]="idDe('obrigatorio-quando')"
     [disabled]="disabled()"
-    [textoSemFatos]="textoSemFatos"
+    [textoSemDados]="textoSemDados"
     [erros]="problemas(condicoesDaObrigatoriedade())"
     (condicoesChange)="trocarObrigatorioQuando($event)"
   />
@@ -157,10 +157,10 @@
     legenda="Exibir o campo só quando"
     textoSemCondicao="O campo é exibido sempre."
     [condicoes]="condicoesDaExibicao()"
-    [fatos]="fatos()"
+    [dados]="dados()"
     [idBase]="idDe('exibicao')"
     [disabled]="disabled() || travadoPor() !== null"
-    [textoSemFatos]="textoSemFatos"
+    [textoSemDados]="textoSemDados"
     [erros]="problemas(condicoesDaExibicao())"
     (condicoesChange)="trocarExibicao($event)"
   />
@@ -168,7 +168,7 @@
   <insc-restricoes-do-campo
     [item]="item()"
     [valoresConhecidos]="valoresConhecidos()"
-    [fatos]="fatos()"
+    [dados]="dados()"
     [fontesDeOpcoes]="fontesDeOpcoes()"
     [tiposDeRestricao]="tiposDeRestricao()"
     [recusas]="recusasDasRestricoes()"
@@ -182,7 +182,7 @@
   @if (impedimentoPermitido() || item().regras.impedimento) {
   <insc-impedimento-do-campo
     [item]="item()"
-    [fatos]="fatosDoImpedimento()"
+    [dados]="dadosDoImpedimento()"
     [permitido]="impedimentoPermitido()"
     [idBase]="idBase()"
     [disabled]="disabled()"

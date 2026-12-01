@@ -16,14 +16,14 @@ import {
 
 const PERMISSAO_DE_MANTER: Readonly<Record<CadastroDoCatalogo, CodigoDePermissao>> = {
   TIPO_DOCUMENTO: PERMISSAO.configuracao.tiposDocumentoManter,
-  DADO_DO_CANDIDATO: PERMISSAO.configuracao.fatosCandidatoManter,
+  DADO_DO_CANDIDATO: PERMISSAO.configuracao.dadosCandidatoManter,
 };
 
 /** Quem pode ler a lista de pendências: a API responde 403 aos demais, e o 403 leva a tela ao acesso negado. */
 const PERMISSOES_DE_LEITURA: readonly CodigoDePermissao[] = [
   PERMISSAO.configuracao.protecaoDoCatalogoAprovar,
   PERMISSAO.configuracao.tiposDocumentoManter,
-  PERMISSAO.configuracao.fatosCandidatoManter,
+  PERMISSAO.configuracao.dadosCandidatoManter,
 ];
 
 const APROVADA: AprovacaoDaProtecaoDto = {

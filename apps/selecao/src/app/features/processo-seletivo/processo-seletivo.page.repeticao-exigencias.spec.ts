@@ -134,7 +134,7 @@ describe('Fechamento dos documentos exigidos pela página', () => {
     vi.spyOn(componente, 'validar').mockReturnValue({ valid: true });
     vi.spyOn(
       m.fixture.debugElement.injector.get(CadastroInicial),
-      'definirReferenciaTemporalFatos',
+      'definirReferenciaTemporalDados',
     ).mockResolvedValue({ ok: true });
   }
 

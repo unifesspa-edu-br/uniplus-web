@@ -151,7 +151,7 @@ export async function inscreverPersona(
 interface FormularioDeInscricao {
   codigo: string;
   termos: TermoDoFormulario[];
-  coleta: { itens: { fatoCodigo: string }[] };
+  coleta: { itens: { dadoCodigo: string }[] };
 }
 
 type CorpoDaInscricao = {
@@ -210,7 +210,7 @@ class InscricaoDaPersona {
         p,
         this.token,
         comLaudo,
-        formulario.coleta.itens.some((item) => item.fatoCodigo === 'CIDADE_DE_PROVA'),
+        formulario.coleta.itens.some((item) => item.dadoCodigo === 'CIDADE_DE_PROVA'),
       ),
       grupos: {},
       aceites: aceitesDosTermos(formulario.codigo, formulario.termos),

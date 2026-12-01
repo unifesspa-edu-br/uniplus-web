@@ -3,7 +3,7 @@ import {
   CenarioDoEditorDeFormulario,
   conteudo,
   FAMILIA,
-  fato,
+  dado,
   item,
 } from '../editor-de-formulario.testing';
 
@@ -32,9 +32,9 @@ function comCamposDoGrupo(codigos: string[]): void {
   cenario.detectar();
 }
 
-function oferecerFatosDeMembro(): void {
-  const membros = ['RENDA', 'IDADE'].map((codigo) => ({ ...fato(codigo), escopo: 'MEMBRO_GRUPO' }));
-  cenario.entrada('catalogo', [fato('A'), fato('B'), fato('C'), ...membros]);
+function oferecerDadosDeMembro(): void {
+  const membros = ['RENDA', 'IDADE'].map((codigo) => ({ ...dado(codigo), escopo: 'MEMBRO_GRUPO' }));
+  cenario.entrada('catalogo', [dado('A'), dado('B'), dado('C'), ...membros]);
   cenario.detectar();
 }
 
@@ -44,13 +44,13 @@ describe('Campos do grupo', () => {
     cenario.montar();
   });
 
-  it('campos de grupo oferecem fatos de membro e acrescentam o escolhido', () => {
+  it('campos de grupo oferecem dados de membro e acrescentam o escolhido', () => {
     comCamposDoGrupo(['RENDA']);
-    oferecerFatosDeMembro();
+    oferecerDadosDeMembro();
     alterar('f-grupo-FAMILIA-acrescentar', 'IDADE');
     botao('Acrescentar campo ao grupo').click();
     cenario.detectar();
-    expect(cenario.emitidos.at(-1)?.grupos?.[0].subitens.map((c) => c.fatoCodigo)).toEqual([
+    expect(cenario.emitidos.at(-1)?.grupos?.[0].subitens.map((c) => c.dadoCodigo)).toEqual([
       'RENDA',
       'IDADE',
     ]);
@@ -61,7 +61,7 @@ describe('Campos do grupo', () => {
     comCamposDoGrupo(['RENDA', 'IDADE']);
     cenario.clicar('f-grupo-FAMILIA-campo-IDADE-subir');
     cenario.detectar();
-    expect(cenario.emitidos.at(-1)?.grupos?.[0].subitens.map((c) => c.fatoCodigo)).toEqual([
+    expect(cenario.emitidos.at(-1)?.grupos?.[0].subitens.map((c) => c.dadoCodigo)).toEqual([
       'IDADE',
       'RENDA',
     ]);
@@ -73,7 +73,7 @@ describe('Campos do grupo', () => {
     const campo = ancestral('f-grupo-FAMILIA-campo-IDADE-titulo', 'article');
     botao('Remover', campo).click();
     cenario.detectar();
-    expect(cenario.emitidos.at(-1)?.grupos?.[0].subitens.map((c) => c.fatoCodigo)).toEqual([
+    expect(cenario.emitidos.at(-1)?.grupos?.[0].subitens.map((c) => c.dadoCodigo)).toEqual([
       'RENDA',
     ]);
     expect(cenario.status()).toBe('Campo “Campo IDADE” removido de Família.');

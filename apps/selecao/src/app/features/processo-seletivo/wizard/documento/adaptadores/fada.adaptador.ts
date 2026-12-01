@@ -3,7 +3,7 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import {
   definirAplicacaoDoFada,
   definirBaseLegalDoFada,
-  definirFatoDeElegibilidade,
+  definirDadoDeElegibilidade,
   definirFatorDoFada,
   definirRegraDoFada,
   definirTetoDoFada,
@@ -19,7 +19,7 @@ export interface ValoresDoFada {
   readonly fator: string;
   readonly teto: string;
   readonly baseLegal: string | null;
-  readonly fatoDeElegibilidade: string | null;
+  readonly dadoDeElegibilidade: string | null;
 }
 
 export function valoresDoFormulario(documento: DocumentoDaConfiguracao): ValoresDoFada {
@@ -30,7 +30,7 @@ export function valoresDoFormulario(documento: DocumentoDaConfiguracao): Valores
     fator: textoDoNumero(fada?.fator),
     teto: textoDoNumero(fada?.teto),
     baseLegal: fada?.baseLegalCodigo ?? null,
-    fatoDeElegibilidade: fada?.codigoDoDadoDeElegibilidade ?? null,
+    dadoDeElegibilidade: fada?.codigoDoDadoDeElegibilidade ?? null,
   };
 }
 
@@ -42,6 +42,6 @@ export function edicaoDoPasso(valores: ValoresDoFada): EdicaoDoDocumento {
     (documento) => definirFatorDoFada(documento, valores.fator),
     (documento) => definirTetoDoFada(documento, valores.teto),
     (documento) => definirBaseLegalDoFada(documento, valores.baseLegal ?? ''),
-    (documento) => definirFatoDeElegibilidade(documento, valores.fatoDeElegibilidade ?? ''),
+    (documento) => definirDadoDeElegibilidade(documento, valores.dadoDeElegibilidade ?? ''),
   );
 }

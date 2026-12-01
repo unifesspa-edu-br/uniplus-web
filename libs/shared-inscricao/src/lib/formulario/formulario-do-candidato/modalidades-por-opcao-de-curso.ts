@@ -33,10 +33,10 @@ function blocoDe(
 }
 
 function semPendenciasRepetidas(segunda: BlocoDeOpcao, primeira: BlocoDeOpcao): BlocoDeOpcao {
-  const jaPedidas = new Set(primeira.pendencias.map((pendencia) => pendencia.fatoCodigo));
+  const jaPedidas = new Set(primeira.pendencias.map((pendencia) => pendencia.dadoCodigo));
   return {
     ...segunda,
-    pendencias: segunda.pendencias.filter((pendencia) => !jaPedidas.has(pendencia.fatoCodigo)),
+    pendencias: segunda.pendencias.filter((pendencia) => !jaPedidas.has(pendencia.dadoCodigo)),
   };
 }
 

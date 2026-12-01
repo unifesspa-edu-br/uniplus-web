@@ -92,7 +92,7 @@ describe('gravação da classificação', () => {
       controller.expectNone(ROTA_CLASSIFICACAO);
       repetido.flush(null, { status: 204, statusText: 'No Content' });
       await repeticao;
-      gravacao.confirmarRepeticao({ recurso: 'opcoesDeclaradas', passo: 'Fórmula e precisão' });
+      gravacao.confirmarRepeticao({ recurso: 'opcoesDosDados', passo: 'Fórmula e precisão' });
       expect(store.classificacao.edicoesGravadas()).toEqual(['2025', '2026']);
       expect(servico.sucesso()).toBe(true);
     });

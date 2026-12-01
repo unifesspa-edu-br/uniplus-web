@@ -121,10 +121,10 @@ export class DetalheDaInscricaoPage {
   }
 
   protected ocultar(pedido: PedidoDeRevelacao): void {
-    this.detalhe.ocultar(pedido.fatoCodigo, pedido.ocorrenciaId);
+    this.detalhe.ocultar(pedido.dadoCodigo, pedido.ocorrenciaId);
   }
 
   protected revelar(pedido: PedidoDeRevelacao): void {
-    void this.detalhe.revelar(pedido.fatoCodigo, pedido.ocorrenciaId);
+    void this.detalhe.revelar(pedido.dadoCodigo, pedido.ocorrenciaId);
   }
 }

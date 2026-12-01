@@ -12,7 +12,7 @@ function montar(titulo = 'Identificação') {
     ...pagina,
     apresentacao: { ...pagina.apresentacao, titulo },
   });
-  fixture.componentRef.setInput('fatos', []);
+  fixture.componentRef.setInput('dados', []);
   fixture.componentRef.setInput('idBase', 'secao');
   fixture.detectChanges();
   return fixture;

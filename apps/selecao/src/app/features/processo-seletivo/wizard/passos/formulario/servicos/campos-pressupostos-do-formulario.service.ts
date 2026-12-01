@@ -13,17 +13,17 @@ import {
   remocoesTravadasPor,
   type NomesDosCitantes,
 } from '../citantes-no-processo';
-import { fatosAcrescentados } from '../formulario-do-processo';
+import { dadosAcrescentados } from '../formulario-do-processo';
 import {
   comFormulario,
-  fatosColetadosPelasOutras,
+  dadosColetadosPelasOutras,
   formularioDaInscricao,
 } from '../formularios-do-rascunho';
 import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 import { FasesDosFormularios } from './fases-dos-formularios.service';
 
 /**
- * Os campos que o processo pressupõe no formulário de inscrição: quem, no processo, cita cada fato,
+ * Os campos que o processo pressupõe no formulário de inscrição: quem, no processo, cita cada dado,
  * e a reconciliação que põe no formulário o que é citado e tira o que nada cita mais.
  */
 @Injectable()
@@ -34,7 +34,7 @@ export class CamposPressupostosDoFormulario {
   private readonly fases = inject(FasesDosFormularios);
 
   constructor() {
-    // Reconcilia a cada mudança do que cita fatos no processo, e não só quando o catálogo
+    // Reconcilia a cada mudança do que cita dados no processo, e não só quando o catálogo
     // responde. Os passos do wizard ficam todos montados, então "abrir o passo" não executa nada:
     // sem este efeito, o campo que um gatilho trouxe sobrevivia à remoção desse gatilho pelo resto
     // da sessão — inclusive o que o passo do cronograma acrescenta, já que aquele caminho só
@@ -45,7 +45,7 @@ export class CamposPressupostosDoFormulario {
     });
   }
 
-  /** Quem, no processo, cita cada fato — a fonte única do que entra sozinho e do que não sai. */
+  /** Quem, no processo, cita cada dado — a fonte única do que entra sozinho e do que não sai. */
   readonly citantes = computed(() =>
     quemCitaNoProcesso(
       citantesDoRascunho(
@@ -59,10 +59,10 @@ export class CamposPressupostosDoFormulario {
 
   private readonly nomesDosCitantes = computed<NomesDosCitantes>(() => {
     const tipos = this.catalogoDeDocumentos.tipoDocumentoPorId();
-    const fatos = new Map(this.dados.catalogo().map((fato) => [fato.codigo, fato.nome]));
+    const dados = new Map(this.dados.catalogo().map((dado) => [dado.codigo, dado.nome]));
     return {
       documento: (id) => tipos.get(id)?.nome ?? id,
-      fato: (codigo) => fatos.get(codigo) ?? codigo,
+      dado: (codigo) => dados.get(codigo) ?? codigo,
     };
   });
 
@@ -81,7 +81,7 @@ export class CamposPressupostosDoFormulario {
     const pressupostos = this.pressupostosDoRascunho(inscricao.codigo);
     const reconciliado = comCamposQueAsExigenciasPressupoem(inscricao.conteudo, pressupostos);
     if (reconciliado === inscricao.conteudo) return [];
-    const acrescentados = fatosAcrescentados(inscricao.conteudo, reconciliado);
+    const acrescentados = dadosAcrescentados(inscricao.conteudo, reconciliado);
     this.registrarAcrescentados(acrescentados);
     const atualizado = { ...inscricao, conteudo: reconciliado };
     this.store.patchSection('formulario', comFormulario(formulario, atualizado));
@@ -99,7 +99,7 @@ export class CamposPressupostosDoFormulario {
       citados: new Set(this.citantes().keys()),
       catalogo: comEscopoPeloCodigo(this.dados.catalogo()),
       postosPelasExigencias: this.store.camposPostosPelasExigencias(),
-      fatosDeOutrosFormularios: fatosColetadosPelasOutras(
+      dadosDeOutrosFormularios: dadosColetadosPelasOutras(
         rascunho.formulario.formularios,
         codigoDaInscricao,
       ),

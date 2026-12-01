@@ -19,10 +19,10 @@ import { describe, expect, it } from 'vitest';
 import { conteudoDoModelo, conteudoParaOModelo } from './conteudo-do-modelo';
 import { modelo } from './modelo-formulario-edicao.page.testing';
 
-const QUANDO = [[{ fato: 'ESCOLA_PUBLICA', operador: 'IGUAL', valor: true }]];
+const QUANDO = [[{ dado: 'ESCOLA_PUBLICA', operador: 'IGUAL', valor: true }]];
 
 const item: ItemDoFormulario<number> = {
-  fatoCodigo: 'ESCOLA_PUBLICA',
+  dadoCodigo: 'ESCOLA_PUBLICA',
   ordem: 1,
   paginaCodigo: null,
   apresentacao: {

@@ -10,11 +10,11 @@ import {
   documentosDoFormulario,
   type VocabularioDosDocumentos,
 } from '../../shared/documentos-exigidos';
-import { fatosForaDaColetaDaInscricao } from './fatos-coletados-da-inscricao';
+import { dadosForaDaColetaDaInscricao } from './dados-coletados-da-inscricao';
 import {
   emOrdemDoCronograma,
-  fatosColetadosPelasOutras,
-  fatosDaInscricaoQueOutrosExigem,
+  dadosColetadosPelasOutras,
+  dadosDaInscricaoQueOutrosExigem,
   rotuloDoFormulario,
 } from './formularios-do-rascunho';
 import { leituraDe } from './leitura-do-formulario';
@@ -57,8 +57,8 @@ export interface EntradaDasAbas {
   readonly fasesDoCronograma: readonly FaseDoCronograma[];
   readonly documentos: WizardDraft['documentos'];
   readonly vocabulario: VocabularioDosDocumentos;
-  /** Os fatos que a inscrição coleta: os outros formulários os citam. */
-  readonly fatosDaInscricao: readonly string[];
+  /** Os dados que a inscrição coleta: os outros formulários os citam. */
+  readonly dadosDaInscricao: readonly string[];
   readonly textos: TextosDasAbas;
 }
 
@@ -67,8 +67,8 @@ type FormularioNoRascunho = FormularioDoProcessoNoRascunho & { readonly posicao:
 
 /**
  * Uma aba por formulário, na ordem do cronograma e, na fase, o obrigatório primeiro. Na inscrição,
- * o combo deixa de fora o que os outros formulários coletam, e os fatos que eles citam por negação
- * são obrigatórios. Nos outros, os fatos da inscrição são citáveis — o candidato já os respondeu —
+ * o combo deixa de fora o que os outros formulários coletam, e os dados que eles citam por negação
+ * são obrigatórios. Nos outros, os dados da inscrição são citáveis — o candidato já os respondeu —
  * e nunca coletados de novo.
  */
 export function abasDoFormulario(entrada: EntradaDasAbas) {
@@ -90,7 +90,7 @@ function abaDo(formulario: FormularioNoRascunho, entrada: EntradaDasAbas) {
     ...decisao,
     ...textosDaAba(entrada.textos, formulario, faseDaAba.faseEscolhida, decisao.obrigatorio),
     formulario: declarado,
-    ...fatosDaAba(entrada, formulario, ehInscricao),
+    ...dadosDaAba(entrada, formulario, ehInscricao),
     ...conteudoDaAba(entrada, formulario),
   };
 }
@@ -215,25 +215,25 @@ function modelosDaAba(
   };
 }
 
-/** Os fatos que o editor da aba pode citar, os que não pode coletar e os que a inscrição deve manter. */
-function fatosDaAba(
+/** Os dados que o editor da aba pode citar, os que não pode coletar e os que a inscrição deve manter. */
+function dadosDaAba(
   entrada: EntradaDasAbas,
   formulario: FormularioDoProcessoNoRascunho,
   ehInscricao: boolean,
 ) {
-  const indisponiveis = fatosColetadosPelasOutras(entrada.formularios, formulario.codigo);
+  const indisponiveis = dadosColetadosPelasOutras(entrada.formularios, formulario.codigo);
   return {
-    fatosDaInscricao: ehInscricao ? null : entrada.fatosDaInscricao,
-    fatosIndisponiveis: ehInscricao
-      ? fatosForaDaColetaDaInscricao(formulario.conteudo, indisponiveis)
+    dadosDaInscricao: ehInscricao ? null : entrada.dadosDaInscricao,
+    dadosIndisponiveis: ehInscricao
+      ? dadosForaDaColetaDaInscricao(formulario.conteudo, indisponiveis)
       : indisponiveis,
-    fatosQueExigemRespostaPorFora: ehInscricao ? fatosQueOutrosExigem(entrada, formulario) : [],
+    dadosQueExigemRespostaPorFora: ehInscricao ? dadosQueOutrosExigem(entrada, formulario) : [],
   };
 }
 
-function fatosQueOutrosExigem(entrada: EntradaDasAbas, formulario: FormularioDoProcessoNoRascunho) {
+function dadosQueOutrosExigem(entrada: EntradaDasAbas, formulario: FormularioDoProcessoNoRascunho) {
   const outros = entrada.formularios.filter((outro) => outro.codigo !== formulario.codigo);
-  return fatosDaInscricaoQueOutrosExigem(formulario.conteudo, outros);
+  return dadosDaInscricaoQueOutrosExigem(formulario.conteudo, outros);
 }
 
 /** O conteúdo do formulário, como o editor o recebe e como a consulta o lê, e os documentos dele. */

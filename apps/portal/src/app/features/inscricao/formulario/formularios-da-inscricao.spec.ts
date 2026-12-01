@@ -41,19 +41,19 @@ describe('formularioCarregado', () => {
 });
 
 describe('dependenciasDaInscricao', () => {
-  const comDependencias = (fatos: string[], grupos: string[]) => ({
+  const comDependencias = (dados: string[], grupos: string[]) => ({
     ...FORMULARIO_DE_INSCRICAO_MOCK,
-    dependenciasDaAvaliacao: { fatos, grupos },
+    dependenciasDaAvaliacao: { dados, grupos },
   });
 
-  it('une os fatos e os grupos de todos os formulários, sem repetição', () => {
+  it('une os dados e os grupos de todos os formulários, sem repetição', () => {
     const formularios = [
       comDependencias(['NOME', 'CPF'], ['FAMILIA']),
       { ...comDependencias(['CPF', 'RENDA'], ['FAMILIA', 'CURSOS']), codigo: 'OUTRO' },
     ];
 
     expect(dependenciasDaInscricao(formularios)).toEqual({
-      fatos: ['NOME', 'CPF', 'RENDA'],
+      dados: ['NOME', 'CPF', 'RENDA'],
       grupos: ['FAMILIA', 'CURSOS'],
     });
   });

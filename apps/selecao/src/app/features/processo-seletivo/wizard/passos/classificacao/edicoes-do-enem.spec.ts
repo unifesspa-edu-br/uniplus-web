@@ -85,6 +85,16 @@ describe('anoDaEdicao', () => {
     });
   });
 
+  it('não considera coberto um leiaute sem primeira edição e aceita último ano ausente', () => {
+    const semInicio = leiaute('sem-inicio', 'RETORNO', { primeiraEdicaoAtendida: null });
+    const semFim = leiaute('sem-fim', 'RETORNO', { primeiraEdicaoAtendida: 2020 });
+    const semFimDeclarado = { ...semFim, ultimaEdicaoAtendida: undefined };
+    expect(anoDaEdicao('2025', [], [semInicio])).toEqual({
+      recusa: 'Nenhum leiaute de retorno atende esta edição.',
+    });
+    expect(anoDaEdicao('2025', [], [semFimDeclarado])).toEqual({ ano: '2025' });
+  });
+
   it.each(['123', '12345'])(
     'recusa o valor com quantidade incorreta de algarismos: %s',
     (texto) => {
@@ -107,9 +117,11 @@ describe('edicoesDoEnemDe', () => {
       opcoesDosDados: [
         {
           dadoCodigo: 'EDICOES_DO_ENEM',
+          quantidadeMinimaDeEscolhas: 1,
+          quantidadeMaximaDeEscolhas: null,
           opcoes: [
-            { codigo: '2026', rotulo: 'ENEM 2026', ordem: 1 },
-            { codigo: '2025', rotulo: 'ENEM 2025', ordem: 0 },
+            { codigo: '2026', rotulo: 'ENEM 2026' },
+            { codigo: '2025', rotulo: 'ENEM 2025' },
           ],
         },
       ],

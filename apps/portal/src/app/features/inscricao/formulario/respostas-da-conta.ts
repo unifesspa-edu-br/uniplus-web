@@ -10,9 +10,9 @@ export interface ContaDoCandidato {
   readonly nomeSocial?: string;
 }
 
-/** Se o formulário coleta o fato. */
-function coletaO(formulario: FormularioApresentadoDoProcessoDto, fato: string): boolean {
-  return formulario.formulario.coleta.itens.some((c) => c.fatoCodigo === fato);
+/** Se o formulário coleta o dado. */
+function coletaO(formulario: FormularioApresentadoDoProcessoDto, dado: string): boolean {
+  return formulario.formulario.coleta.itens.some((c) => c.dadoCodigo === dado);
 }
 
 function nomeSocialDaConta(conta: ContaDoCandidato | null): string {
@@ -46,15 +46,15 @@ function respostasDaConta(conta: ContaDoCandidato | null): Record<string, Respos
   return { NOME: nomeCivilFixo(conta), NOME_SOCIAL: nomeSocialFixo(conta), CPF: cpfFixo(conta) };
 }
 
-/** As respostas da conta entram no formulário que coleta o fato. */
+/** As respostas da conta entram no formulário que coleta o dado. */
 export function respostasFixasDaConta(
   conta: ContaDoCandidato | null,
   formulario: FormularioApresentadoDoProcessoDto | null,
 ): Readonly<Record<string, RespostaFixa>> {
   if (formulario === null) return {};
   return Object.fromEntries(
-    Object.entries(respostasDaConta(conta)).flatMap<[string, RespostaFixa]>(([fato, resposta]) =>
-      resposta !== null && coletaO(formulario, fato) ? [[fato, resposta]] : [],
+    Object.entries(respostasDaConta(conta)).flatMap<[string, RespostaFixa]>(([dado, resposta]) =>
+      resposta !== null && coletaO(formulario, dado) ? [[dado, resposta]] : [],
     ),
   );
 }

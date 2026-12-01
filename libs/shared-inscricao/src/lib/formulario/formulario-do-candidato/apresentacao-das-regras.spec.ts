@@ -5,8 +5,8 @@ import type { ItemDasRegras, RegrasDoFormulario } from './interpretador/regras-d
 
 const SEMPRE = { obrigatoriedade: { tipo: 'SEMPRE' } };
 
-const item = (fatoCodigo: string, extra: Partial<ItemDasRegras> = {}): ItemDasRegras => ({
-  fatoCodigo,
+const item = (dadoCodigo: string, extra: Partial<ItemDasRegras> = {}): ItemDasRegras => ({
+  dadoCodigo,
   regras: SEMPRE,
   ...extra,
 });
@@ -16,11 +16,11 @@ const regrasCom = (itens: readonly ItemDasRegras[]): RegrasDoFormulario => ({
   termos: [{ codigo: 'VERACIDADE', regras: SEMPRE }],
 });
 
-const campo = (fato: string, itens: readonly ItemDasRegras[]) =>
-  apresentacaoDasRegras(regrasCom(itens), null).coleta.itens.find((c) => c.fatoCodigo === fato);
+const campo = (dado: string, itens: readonly ItemDasRegras[]) =>
+  apresentacaoDasRegras(regrasCom(itens), null).coleta.itens.find((c) => c.dadoCodigo === dado);
 
 const campoEsperado = (codigo: string, formato: { codigo: string } | null) => ({
-  fatoCodigo: codigo,
+  dadoCodigo: codigo,
   ordem: 0,
   apresentacao: {
     rotulo: codigo,

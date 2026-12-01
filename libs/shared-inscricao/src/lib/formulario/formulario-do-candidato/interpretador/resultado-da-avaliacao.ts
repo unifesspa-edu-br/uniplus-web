@@ -3,7 +3,7 @@ import type {
   ItemAvaliado,
   OcorrenciaAvaliadaInterna,
 } from './avaliacao-interna';
-import { type Fatos, INDETERMINADO } from './logica';
+import { type Dados, INDETERMINADO } from './logica';
 import type {
   AvaliacaoDoFormulario,
   CampoAvaliado,
@@ -16,7 +16,7 @@ import type { GrupoAvaliadoInterno } from './avaliacao-interna';
 export function comoAvaliacaoDoFormulario(avaliacao: AvaliacaoInterna): AvaliacaoDoFormulario {
   return {
     paginas: avaliacao.paginas.map((e) => ({ codigo: e.codigo, visivel: e.visivel })),
-    campos: avaliacao.itens.map((i) => campo(i, avaliacao.fatos)),
+    campos: avaliacao.itens.map((i) => campo(i, avaliacao.dados)),
     grupos: avaliacao.grupos.map(grupo),
     termos: avaliacao.termos.map((t) => ({
       codigo: t.codigo,
@@ -44,15 +44,15 @@ function ocorrencia(interna: OcorrenciaAvaliadaInterna): OcorrenciaAvaliada {
   return {
     id: interna.id,
     estado: interna.estado,
-    campos: interna.itens.map((i) => campo(i, interna.fatos)),
+    campos: interna.itens.map((i) => campo(i, interna.dados)),
   };
 }
 
-function campo(item: ItemAvaliado, fatos: Fatos): CampoAvaliado {
+function campo(item: ItemAvaliado, dados: Dados): CampoAvaliado {
   return {
-    fatoCodigo: item.fatoCodigo,
+    dadoCodigo: item.dadoCodigo,
     paginaCodigo: item.paginaCodigo,
-    estado: fatos.get(item.fatoCodigo)?.estado ?? INDETERMINADO,
+    estado: dados.get(item.dadoCodigo)?.estado ?? INDETERMINADO,
     regras: {
       visivel: item.visivel,
       obrigatorio: item.obrigatorio,

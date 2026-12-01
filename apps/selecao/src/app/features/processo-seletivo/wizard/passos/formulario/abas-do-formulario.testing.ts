@@ -23,7 +23,7 @@ export const textosVazios = (): EntradaDasAbas['textos'] => ({
 });
 
 const VOCABULARIO_VAZIO: EntradaDasAbas['vocabulario'] = {
-  fatoPorCodigo: new Map(),
+  dadoPorCodigo: new Map(),
   rotulosDasModalidades: new Map(),
   consequencias: [],
   nomeDoTipo: (id) => id,
@@ -41,7 +41,7 @@ export const entradaDasAbas = (
   fasesDoCronograma: FASES,
   documentos: exigenciasVazias(),
   vocabulario: VOCABULARIO_VAZIO,
-  fatosDaInscricao: ['PCD'],
+  dadosDaInscricao: ['PCD'],
   textos: textosVazios(),
   ...extra,
 });

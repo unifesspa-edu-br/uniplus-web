@@ -24,8 +24,8 @@ describe('lerMunicipio', () => {
 });
 
 describe('separarMunicipiosGravados', () => {
-  const campo = (fatoCodigo: string, tipoDeCampo: string) => ({
-    fatoCodigo,
+  const campo = (dadoCodigo: string, tipoDeCampo: string) => ({
+    dadoCodigo,
     apresentacao: { tipoDeCampo: { codigo: tipoDeCampo } },
   });
   const formulario = {

@@ -1,24 +1,24 @@
-import type { FatoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
+import type { DadoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
 import { OperadorCodigo } from '@uniplus/shared-data/selecao';
 import {
   clausulasDe,
   comClausulaEm,
   comCondicaoEm,
   comCondicaoTrocadaEm,
-  fatosEscolhiveis,
+  dadosEscolhiveis,
   problemasDeCondicoes,
   semClausulaEm,
   semCondicaoEm,
   valorEscalarDe,
   valoresDeListaDe,
   type ClausulaDeCondicoes,
-  type CondicaoDeFato,
+  type CondicaoDeDado,
   type CondicaoPosicionada as CondicaoPosicionadaGenerica,
-  type FatoEscolhivel,
+  type DadoEscolhivel,
 } from '@uniplus/shared-inscricao/formulario';
 
 import type { CondicaoGatilhoConfig, ExigenciaDeDocumento } from '../processo-seletivo.models';
-import { FATO_MODALIDADE } from './exigencias/exigencias-documentais';
+import { DADO_MODALIDADE } from './exigencias/exigencias-documentais';
 import {
   ehCondicaoDasModalidades,
   exigidoDeTodos,
@@ -28,18 +28,18 @@ import {
   orientacaoDaRecusaDeFase,
   orientacaoDoCampoDeMembroForaDaRepeticao,
   type NomesDaOrientacao,
-} from './orientacao-da-recusa-do-fato';
+} from './orientacao-da-recusa-do-dado';
 import {
   ehCampoDeMembro,
   oProcessoResolve,
   recusaDeFaseDoGatilho,
-  type FatoComFase,
+  type DadoComFase,
   type LugarDaExigencia,
-  type ProducaoDosFatos,
-} from './producao-dos-fatos';
+  type ProducaoDosDados,
+} from './producao-dos-dados';
 
 /**
- * O gatilho de uma exigência documental: a condição sobre fatos do candidato que diz de quem
+ * O gatilho de uma exigência documental: a condição sobre dados do candidato que diz de quem
  * o documento é cobrado.
  *
  * O título de eleitor não se cobra de estrangeiro, de mulher nem de menor de dezoito; a
@@ -60,14 +60,14 @@ export {
   comValoresDeLista,
   comparaComLista,
   condicaoNova,
-  fatoEscolhivel,
+  dadoEscolhivel,
   nomesDoCatalogo,
   problemaDaCondicao,
   rotuloDoOperador,
   valorEscalarDe,
   valoresDeListaDe,
-  type CondicaoDeFato,
-  type FatoEscolhivel,
+  type CondicaoDeDado,
+  type DadoEscolhivel,
   type OpcaoDeValor,
   type TipoDeDominio,
 } from '@uniplus/shared-inscricao/formulario';
@@ -79,96 +79,96 @@ export type CondicaoPosicionada = CondicaoPosicionadaGenerica<CondicaoGatilhoCon
 export type ClausulaDeGatilho = ClausulaDeCondicoes<CondicaoGatilhoConfig>;
 
 /**
- * Os fatos que um gatilho sabe avaliar, na ordem do catálogo, sem a restrição de fase da
+ * Os dados que um gatilho sabe avaliar, na ordem do catálogo, sem a restrição de fase da
  * exigência — o vocabulário com que a tela lê e confere condições já escritas. O que o editor
- * de uma exigência oferece é `fatosDoGatilhoNaFase`.
+ * de uma exigência oferece é `dadosDoGatilhoNaFase`.
  *
  * A modalidade fica de fora: ela tem controle próprio — "quem deve entregar" —, alimentado
  * pelo quadro de vagas, e oferecê-la duas vezes deixaria duas telas escrevendo a mesma
  * cláusula.
  */
-export function fatosParaGatilho(
-  fatos: readonly FatoCandidatoComOperadores[],
+export function dadosParaGatilho(
+  dados: readonly DadoCandidatoComOperadores[],
   dominiosDinamicos: ReadonlyMap<string, readonly string[]> = new Map(),
   rotulos: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(),
-): readonly FatoEscolhivel[] {
+): readonly DadoEscolhivel[] {
   return comRotulosDosValores(
-    fatosEscolhiveis(fatos, dominiosDinamicos, [FATO_MODALIDADE]),
+    dadosEscolhiveis(dados, dominiosDinamicos, [DADO_MODALIDADE]),
     rotulos,
   );
 }
 
-/** Os rótulos que a tela mostra no lugar do código do valor, por fato; sem rótulo, vale o do catálogo. */
+/** Os rótulos que a tela mostra no lugar do código do valor, por dado; sem rótulo, vale o do catálogo. */
 export function comRotulosDosValores(
-  fatos: readonly FatoEscolhivel[],
+  dados: readonly DadoEscolhivel[],
   rotulos: ReadonlyMap<string, ReadonlyMap<string, string>>,
-): readonly FatoEscolhivel[] {
-  return fatos.map((fato) => {
-    const dosValores = rotulos.get(fato.codigo);
-    return dosValores === undefined ? fato : { ...fato, rotulos: dosValores };
+): readonly DadoEscolhivel[] {
+  return dados.map((dado) => {
+    const dosValores = rotulos.get(dado.codigo);
+    return dosValores === undefined ? dado : { ...dado, rotulos: dosValores };
   });
 }
 
-/** A fonte dos valores do fato cujo domínio são as modalidades que o processo oferta. */
+/** A fonte dos valores do dado cujo domínio são as modalidades que o processo oferta. */
 const FONTE_MODALIDADE = 'MODALIDADE';
 
-/** O fato cujas opções são as condições de atendimento que o processo oferta. */
-const FATO_CONDICAO_ATENDIMENTO = 'CONDICAO_ATENDIMENTO';
+/** O dado cujas opções são as condições de atendimento que o processo oferta. */
+const DADO_CONDICAO_ATENDIMENTO = 'CONDICAO_ATENDIMENTO';
 
 /**
- * Os valores que o processo oferta para os fatos de domínio dinâmico que o gatilho cita: as
- * condições de atendimento, e as modalidades para todo fato cujos valores são modalidades — a
+ * Os valores que o processo oferta para os dados de domínio dinâmico que o gatilho cita: as
+ * condições de atendimento, e as modalidades para todo dado cujos valores são modalidades — a
  * modalidade da convocação inclusive. Decide pela fonte dos valores que o catálogo declara, como
- * o servidor ao conferir o gatilho, e não pelo código do fato.
+ * o servidor ao conferir o gatilho, e não pelo código do dado.
  */
 export function dominiosDoGatilho(
-  fatos: readonly FatoCandidatoComOperadores[],
+  dados: readonly DadoCandidatoComOperadores[],
   condicoesDeAtendimento: readonly string[],
   modalidades: readonly string[],
 ): ReadonlyMap<string, readonly string[]> {
   return new Map([
-    [FATO_CONDICAO_ATENDIMENTO, condicoesDeAtendimento],
-    ...fatosDeModalidade(fatos).map((fato): [string, readonly string[]] => [
-      fato.codigo,
+    [DADO_CONDICAO_ATENDIMENTO, condicoesDeAtendimento],
+    ...dadosDeModalidade(dados).map((dado): [string, readonly string[]] => [
+      dado.codigo,
       modalidades,
     ]),
   ]);
 }
 
-function fatosDeModalidade(
-  fatos: readonly FatoCandidatoComOperadores[],
-): readonly FatoCandidatoComOperadores[] {
-  return fatos.filter((fato) => fato.fonteValores?.codigo === FONTE_MODALIDADE);
+function dadosDeModalidade(
+  dados: readonly DadoCandidatoComOperadores[],
+): readonly DadoCandidatoComOperadores[] {
+  return dados.filter((dado) => dado.fonteValores?.codigo === FONTE_MODALIDADE);
 }
 
 /**
- * O rótulo de cada valor dos fatos cujos valores são modalidades ("código — nome"), para a
+ * O rótulo de cada valor dos dados cujos valores são modalidades ("código — nome"), para a
  * tela mostrá-lo no lugar do código; o valor gravado continua sendo o código.
  */
 export function rotulosDoGatilho(
-  fatos: readonly FatoCandidatoComOperadores[],
+  dados: readonly DadoCandidatoComOperadores[],
   rotulosDasModalidades: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, ReadonlyMap<string, string>> {
-  return new Map(fatosDeModalidade(fatos).map((fato) => [fato.codigo, rotulosDasModalidades]));
+  return new Map(dadosDeModalidade(dados).map((dado) => [dado.codigo, rotulosDasModalidades]));
 }
 
-/** Como a opção nomeia o fato que a condição já cita e que esta exigência não pode citar. */
-const MARCA_DO_FATO_NAO_CITAVEL = ' (não citável nesta exigência)';
+/** Como a opção nomeia o dado que a condição já cita e que esta exigência não pode citar. */
+const MARCA_DO_DADO_NAO_CITAVEL = ' (não citável nesta exigência)';
 
-/** O que o processo sabe ao oferecer os fatos de um gatilho. */
+/** O que o processo sabe ao oferecer os dados de um gatilho. */
 export interface OfertaDoGatilho {
-  readonly producao: ProducaoDosFatos;
+  readonly producao: ProducaoDosDados;
   readonly dominiosDinamicos: ReadonlyMap<string, readonly string[]>;
-  /** Como a tela nomeia os valores de cada fato (modalidades como "código — nome"). */
+  /** Como a tela nomeia os valores de cada dado (modalidades como "código — nome"). */
   readonly rotulosDinamicos?: ReadonlyMap<string, ReadonlyMap<string, string>>;
-  /** Os fatos que a exigência já cita. */
+  /** Os dados que a exigência já cita. */
   readonly citados?: readonly string[];
   /** Os campos de membro de grupo repetível que o documento pode citar. */
   readonly camposDaRepeticao?: ReadonlySet<string>;
 }
 
 /**
- * Os fatos que o gatilho de uma exigência oferece onde ela é cobrada: os que o processo resolve — de
+ * Os dados que o gatilho de uma exigência oferece onde ela é cobrada: os que o processo resolve — de
  * qualquer formulário, derivados e produzidos pela classificação — e que já são conhecidos até a
  * fase da exigência, sem o que só o formulário de isenção coleta no documento de outro formulário. Os que a exigência já cita e deixaram de ser citáveis vêm depois, marcados,
  * para a condição gravada continuar visível com o motivo ao lado.
@@ -176,39 +176,39 @@ export interface OfertaDoGatilho {
  * O campo de membro de grupo repetível só entra quando o documento se repete pelo grupo que o
  * coleta (`camposDaRepeticao`): ele tem um valor por ocorrência, e fora dela não há de quem lê-lo.
  */
-export function fatosDoGatilhoNaFase(
-  fatos: readonly FatoComFase[],
+export function dadosDoGatilhoNaFase(
+  dados: readonly DadoComFase[],
   lugar: LugarDaExigencia,
   oferta: OfertaDoGatilho,
-): readonly FatoEscolhivel[] {
-  const citaveis = fatos.filter((fato) => ehCitavelNaFase(fato, lugar, oferta));
-  const naoCitaveis = marcadosComoNaoCitaveis(fatos, citaveis, oferta.citados ?? []);
+): readonly DadoEscolhivel[] {
+  const citaveis = dados.filter((dado) => ehCitavelNaFase(dado, lugar, oferta));
+  const naoCitaveis = marcadosComoNaoCitaveis(dados, citaveis, oferta.citados ?? []);
   return comRotulosDosValores(
-    fatosEscolhiveis([...citaveis, ...naoCitaveis], oferta.dominiosDinamicos, [FATO_MODALIDADE]),
+    dadosEscolhiveis([...citaveis, ...naoCitaveis], oferta.dominiosDinamicos, [DADO_MODALIDADE]),
     oferta.rotulosDinamicos ?? new Map(),
   );
 }
 
 function ehCitavelNaFase(
-  fato: FatoComFase,
+  dado: DadoComFase,
   lugar: LugarDaExigencia,
   { producao, camposDaRepeticao = new Set<string>() }: OfertaDoGatilho,
 ): boolean {
   return (
-    (!ehCampoDeMembro(fato) || camposDaRepeticao.has(fato.codigo)) &&
-    oProcessoResolve(fato, producao) &&
-    recusaDeFaseDoGatilho(fato.codigo, lugar, producao) === null
+    (!ehCampoDeMembro(dado) || camposDaRepeticao.has(dado.codigo)) &&
+    oProcessoResolve(dado, producao) &&
+    recusaDeFaseDoGatilho(dado.codigo, lugar, producao) === null
   );
 }
 
 function marcadosComoNaoCitaveis(
-  fatos: readonly FatoComFase[],
-  citaveis: readonly FatoComFase[],
+  dados: readonly DadoComFase[],
+  citaveis: readonly DadoComFase[],
   citados: readonly string[],
-): readonly FatoComFase[] {
-  return fatos
-    .filter((fato) => citados.includes(fato.codigo) && !citaveis.includes(fato))
-    .map((fato) => ({ ...fato, nome: `${fato.nome}${MARCA_DO_FATO_NAO_CITAVEL}` }));
+): readonly DadoComFase[] {
+  return dados
+    .filter((dado) => citados.includes(dado.codigo) && !citaveis.includes(dado))
+    .map((dado) => ({ ...dado, nome: `${dado.nome}${MARCA_DO_DADO_NAO_CITAVEL}` }));
 }
 
 /** A recusa de fase de uma condição do gatilho, com a orientação de como resolvê-la. */
@@ -219,40 +219,40 @@ export interface RecusaDeFaseNaCondicao {
 }
 
 /**
- * As condições do gatilho que citam fato ainda não conhecido na fase da exigência, ou campo de membro
+ * As condições do gatilho que citam dado ainda não conhecido na fase da exigência, ou campo de membro
  * de grupo repetível em documento que não se repete pelo grupo que o coleta.
  */
 export function recusasDeFaseDoGatilho(
   documento: ExigenciaDeDocumento,
-  producao: ProducaoDosFatos,
+  producao: ProducaoDosDados,
   nomes: NomesDaOrientacao,
   camposDaRepeticao: ReadonlySet<string> = new Set(),
 ): readonly RecusaDeFaseNaCondicao[] {
   return documento.condicoes.flatMap((condicao, indice) => {
-    if (condicao.fato.trim() === '') return [];
-    const orientacao = ehCampoDeMembroForaDaRepeticao(condicao.fato, producao, camposDaRepeticao)
-      ? orientacaoDoCampoDeMembroForaDaRepeticao(condicao.fato, producao, nomes)
-      : orientacaoDaRecusaDoFato(condicao.fato, documento, producao, nomes);
+    if (condicao.dado.trim() === '') return [];
+    const orientacao = ehCampoDeMembroForaDaRepeticao(condicao.dado, producao, camposDaRepeticao)
+      ? orientacaoDoCampoDeMembroForaDaRepeticao(condicao.dado, producao, nomes)
+      : orientacaoDaRecusaDoDado(condicao.dado, documento, producao, nomes);
     return orientacao === null ? [] : [{ indice, orientacao }];
   });
 }
 
 function ehCampoDeMembroForaDaRepeticao(
-  fato: string,
-  producao: ProducaoDosFatos,
+  dado: string,
+  producao: ProducaoDosDados,
   camposDaRepeticao: ReadonlySet<string>,
 ): boolean {
-  const doCatalogo = producao.catalogo.get(fato);
-  return doCatalogo !== undefined && ehCampoDeMembro(doCatalogo) && !camposDaRepeticao.has(fato);
+  const doCatalogo = producao.catalogo.get(dado);
+  return doCatalogo !== undefined && ehCampoDeMembro(doCatalogo) && !camposDaRepeticao.has(dado);
 }
 
-function orientacaoDaRecusaDoFato(
-  fato: string,
+function orientacaoDaRecusaDoDado(
+  dado: string,
   documento: ExigenciaDeDocumento,
-  producao: ProducaoDosFatos,
+  producao: ProducaoDosDados,
   nomes: NomesDaOrientacao,
 ): string | null {
-  const recusa = recusaDeFaseDoGatilho(fato, documento, producao);
+  const recusa = recusaDeFaseDoGatilho(dado, documento, producao);
   return recusa === null ? null : orientacaoDaRecusaDeFase(recusa, documento, producao, nomes);
 }
 
@@ -262,16 +262,16 @@ function orientacaoDaRecusaDoFato(
  * restrição.
  */
 export function clausulasDoGatilho(documento: ExigenciaDeDocumento): readonly ClausulaDeGatilho[] {
-  return clausulasDe(documento.condicoes, FATO_MODALIDADE);
+  return clausulasDe(documento.condicoes, DADO_MODALIDADE);
 }
 
 /** A exigência com uma condição a mais na alternativa indicada. */
 export function comCondicao(
   documento: ExigenciaDeDocumento,
   clausula: number,
-  fato: FatoEscolhivel,
+  dado: DadoEscolhivel,
 ): ExigenciaDeDocumento {
-  return { ...documento, condicoes: comCondicaoEm(documento.condicoes, clausula, fato) };
+  return { ...documento, condicoes: comCondicaoEm(documento.condicoes, clausula, dado) };
 }
 
 /** A exigência com UMA condição trocada, endereçada pela posição que a tela conhece. */
@@ -297,9 +297,9 @@ export function semCondicao(documento: ExigenciaDeDocumento, indice: number): Ex
  */
 export function comClausula(
   documento: ExigenciaDeDocumento,
-  fato: FatoEscolhivel,
+  dado: DadoEscolhivel,
 ): ExigenciaDeDocumento {
-  return { ...documento, condicoes: comClausulaEm(documento.condicoes, fato, FATO_MODALIDADE) };
+  return { ...documento, condicoes: comClausulaEm(documento.condicoes, dado, DADO_MODALIDADE) };
 }
 
 /** A exigência sem aquela alternativa inteira. */
@@ -308,7 +308,7 @@ export function semClausula(documento: ExigenciaDeDocumento, numero: number): Ex
 }
 
 /**
- * O que impede o gatilho de ser gravado, espelhando o que o servidor confere: fato fora do
+ * O que impede o gatilho de ser gravado, espelhando o que o servidor confere: dado fora do
  * vocabulário, operador que o domínio não admite, e condição sem valor.
  *
  * A restrição às modalidades é conferida pelo seu próprio controle — "quem deve entregar" —,
@@ -316,11 +316,11 @@ export function semClausula(documento: ExigenciaDeDocumento, numero: number): Ex
  */
 export function problemasDoGatilho(
   documento: ExigenciaDeDocumento,
-  fatosPorCodigo: ReadonlyMap<string, FatoEscolhivel>,
+  dadosPorCodigo: ReadonlyMap<string, DadoEscolhivel>,
   nomeNoCatalogo: ReadonlyMap<string, string> = new Map(),
 ): readonly string[] {
-  return problemasDeCondicoes(documento.condicoes, fatosPorCodigo, nomeNoCatalogo, [
-    FATO_MODALIDADE,
+  return problemasDeCondicoes(documento.condicoes, dadosPorCodigo, nomeNoCatalogo, [
+    DADO_MODALIDADE,
   ]);
 }
 
@@ -356,7 +356,7 @@ function listasDeModalidadesPorAlternativa(
  * Se a exigência pode ser cobrada de quem concorre na modalidade — a mesma regra do domínio
  * (`DocumentoExigido.PodeAlcancarModalidade`). A de todo candidato alcança qualquer uma; a
  * condicional sem condição nenhuma, nenhuma. Nas demais, basta uma alternativa cujas condições
- * sobre modalidade aceitem o código: as sobre outros fatos não se sabem antes da inscrição, e
+ * sobre modalidade aceitem o código: as sobre outros dados não se sabem antes da inscrição, e
  * a alternativa sem condição de modalidade alcança qualquer uma.
  *
  * Vale para qualquer operador que o domínio aceita, não só o `EM` que o editor escreve: o
@@ -371,12 +371,12 @@ export function podeAlcancarModalidade(
 
   return numerosDeClausula(documento.condicoes).some((numero) =>
     documento.condicoes
-      .filter((condicao) => condicao.clausula === numero && condicao.fato === FATO_MODALIDADE)
+      .filter((condicao) => condicao.clausula === numero && condicao.dado === DADO_MODALIDADE)
       .every((condicao) => condicaoDeModalidadeAceita(condicao, modalidadeCodigo)),
   );
 }
 
-function condicaoDeModalidadeAceita(condicao: CondicaoDeFato, modalidadeCodigo: string): boolean {
+function condicaoDeModalidadeAceita(condicao: CondicaoDeDado, modalidadeCodigo: string): boolean {
   switch (condicao.operador) {
     case OperadorCodigo.IGUAL:
       return valorEscalarDe(condicao) === modalidadeCodigo;

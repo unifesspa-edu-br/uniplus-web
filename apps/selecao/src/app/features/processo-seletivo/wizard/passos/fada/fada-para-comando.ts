@@ -36,7 +36,7 @@ const FADA_NAO_APLICADO: DefinirFadaRequest = {
   fator: null,
   teto: null,
   baseLegal: null,
-  fatoElegibilidadeCodigo: null,
+  dadoElegibilidadeCodigo: null,
 };
 
 function fadaAplicado(fada: WizardDraft['fada']): DefinirFadaRequest {
@@ -49,6 +49,6 @@ function fadaAplicado(fada: WizardDraft['fada']): DefinirFadaRequest {
     fator: decimalNaForma(fada.fator),
     teto: naoVazio(fada.teto) === null ? null : decimalNaForma(fada.teto),
     baseLegal: baseLegalDe(fada.baseLegalDoFadaId),
-    fatoElegibilidadeCodigo: naoVazio(fada.fatoElegibilidadeCodigo),
+    dadoElegibilidadeCodigo: naoVazio(fada.dadoElegibilidadeCodigo),
   };
 }

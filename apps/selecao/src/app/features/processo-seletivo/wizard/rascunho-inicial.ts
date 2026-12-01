@@ -80,7 +80,7 @@ export function fadaInicial(): WizardDraft['fada'] {
     fator: '',
     teto: '',
     baseLegalDoFadaId: '',
-    fatoElegibilidadeCodigo: '',
+    dadoElegibilidadeCodigo: '',
   };
 }
 

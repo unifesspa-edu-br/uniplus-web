@@ -5,7 +5,7 @@ import { ComboboxComponent } from '@uniplus/shared-ui/components';
 
 import type { BaseLegalConfig, ModeloDaExigencia } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { FATO_MODALIDADE } from '../../../shared/exigencias/exigencias-documentais';
+import { DADO_MODALIDADE } from '../../../shared/exigencias/exigencias-documentais';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { aguardaFormulario } from '../../../shared/exigencias/formulario-da-exigencia';
 import { FaseEmEdicao } from '../fase-em-edicao';
@@ -121,8 +121,8 @@ export class EditorDaExigenciaComponent {
     this.exigencias.escreverExigencia(id, { basesLegais: bases });
   }
 
-  /** O fato que tem controle próprio ao lado do gatilho: o editor não o mostra. */
-  readonly fatoDoControleExterno = FATO_MODALIDADE;
+  /** O dado que tem controle próprio ao lado do gatilho: o editor não o mostra. */
+  readonly dadoDoControleExterno = DADO_MODALIDADE;
 
   /** Se a fase ainda não tem formulário: no lugar da escolha, a tela avisa que o documento espera por ele. */
   aguardaFormulario(): boolean {

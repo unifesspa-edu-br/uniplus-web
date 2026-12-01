@@ -62,9 +62,9 @@ function ocorrenciasDoGrupo(grupo: Grupo): GrupoDoFormulario['ocorrencias'] {
 }
 
 export function lerItem(item: Item, contexto: Contexto, caminho: Caminho): ItemDoFormulario {
-  const tipoDeCampo = contexto.tipoDoCampo(item.codigoDoDado, [...caminho, 'fatoCodigo']) ?? '';
+  const tipoDeCampo = contexto.tipoDoCampo(item.codigoDoDado, [...caminho, 'dadoCodigo']) ?? '';
   return {
-    fatoCodigo: item.codigoDoDado,
+    dadoCodigo: item.codigoDoDado,
     ordem: item.ordem ?? 0,
     paginaCodigo: item.paginaCodigo ?? null,
     apresentacao: apresentacaoDoItem(item, tipoDeCampo),

@@ -16,7 +16,7 @@
   color: var(--text-heading);
   font-weight: var(--weight-semibold);
 }
-/* Os pressupostos da simulação: os fatos de fora do formulário, informados antes de responder. */
+/* Os pressupostos da simulação: os dados de fora do formulário, informados antes de responder. */
 .pressupostos-simulacao {
   display: grid;
   gap: var(--space-3);

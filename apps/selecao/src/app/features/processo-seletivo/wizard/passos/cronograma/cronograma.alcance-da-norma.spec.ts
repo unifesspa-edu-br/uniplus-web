@@ -113,7 +113,7 @@ describe('CronogramaPassoComponent: alcance da norma', () => {
       function gatilhoDeModalidade(operador: string, valor: string): Record<string, unknown> {
         return {
           aplicabilidade: 'CONDICIONAL',
-          condicoes: [{ clausula: 0, ordem: 0, fato: 'MODALIDADE', operador, valor }],
+          condicoes: [{ clausula: 0, ordem: 0, dado: 'MODALIDADE', operador, valor }],
         };
       }
 

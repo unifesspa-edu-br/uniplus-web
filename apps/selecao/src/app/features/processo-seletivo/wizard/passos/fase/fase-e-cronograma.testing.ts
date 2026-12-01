@@ -178,7 +178,7 @@ export const PROCESSO_COM_ETAPA_GRAVADA = {
   formularios: [],
   documentosExigidos: [],
   regrasDeComprovacao: [],
-  referenciaTemporalFatos: null,
+  referenciaTemporalDados: null,
   configuracaoTaxaInscricao: { cobra: false, valor: null, fundamentos: [] },
 };
 
@@ -253,7 +253,7 @@ let formularioCompartilhado: FormularioDoCronograma;
 function atenderCatalogos(controller: HttpTestingController): void {
   for (const requisicao of controller.match(() => true)) {
     const { url } = requisicao.request;
-    if (url.includes('fatos-candidato')) requisicao.flush([]);
+    if (url.includes('dados-candidato')) requisicao.flush([]);
     else if (url.includes('tipos-de-fase')) requisicao.flush(TIPOS_DE_FASE);
     else if (url.includes('tipos-etapa')) requisicao.flush(TIPOS_ETAPA);
     else if (url.includes('tipos-banca')) requisicao.flush(BANCAS);

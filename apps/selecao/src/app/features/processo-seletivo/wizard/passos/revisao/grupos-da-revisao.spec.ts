@@ -40,7 +40,7 @@ describe('rotuloDaDimensao', () => {
     ['contagem_de_prazos', 'Contagem de prazos'],
     ['classificacao', 'Classificação'],
     ['atendimento_especializado', 'Atendimento especializado'],
-    ['coleta_de_fatos', 'Coleta de fatos'],
+    ['coleta_de_dados', 'Coleta de dados'],
   ])('nomeia a dimensão %s em pt-BR, com acento', (dimensao, rotulo) => {
     expect(rotuloDaDimensao(dimensao)).toBe(rotulo);
   });

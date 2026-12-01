@@ -24,7 +24,7 @@ const ATE_O_ENVIO: RestricaoDoItem = {
   minimo: null,
   maximo: null,
   entradas: null,
-  fatos: null,
+  dados: null,
   dataMinima: null,
   dataMaxima: { ancora: 'ENVIO', data: null, anos: 0, dias: 0 },
 };
@@ -51,7 +51,7 @@ describe('InscricaoDoCandidatoPage', () => {
         paginas: regras.paginas.map((pagina) => ({
           ...pagina,
           itens: pagina.itens.map((item) =>
-            item.fatoCodigo === 'DATA_NASCIMENTO'
+            item.dadoCodigo === 'DATA_NASCIMENTO'
               ? { ...item, regras: { ...item.regras, restricoes: [ATE_O_ENVIO] } }
               : item,
           ),

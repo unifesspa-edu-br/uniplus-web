@@ -41,7 +41,7 @@ export class RevisaoDoFormulario {
     const valor = this.fontes.respostas()['EDICOES_DO_ENEM'];
     if (!Array.isArray(valor) || valor.length === 0) return null;
     for (const passo of this.fontes.passos()) {
-      const campo = passo.campos.find((item) => item.campo.fatoCodigo === 'EDICOES_DO_ENEM');
+      const campo = passo.campos.find((item) => item.campo.dadoCodigo === 'EDICOES_DO_ENEM');
       if (campo)
         return {
           chave: passo.chave,

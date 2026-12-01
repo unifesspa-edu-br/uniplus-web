@@ -43,8 +43,8 @@ export interface EntradaDoResumoDoFator {
 
 /**
  * O que o candidato respondeu sobre o Fator, com os rótulos do formulário. Os campos são os que a API
- * publica em `dependenciasDoFator`, sem código algum aqui: os do candidato pelo fato e os de grupo por
- * `GRUPO.FATO`, uma linha por ocorrência respondida. Entram só os que a seção mostra com as respostas
+ * publica em `dependenciasDoFator`, sem código algum aqui: os do candidato pelo dado e os de grupo por
+ * `GRUPO.DADO`, uma linha por ocorrência respondida. Entram só os que a seção mostra com as respostas
  * dadas, na ordem do formulário: o que deixou de valer por uma resposta anterior não aparece.
  * Nulo sem dependências, ou sem nenhuma respondida.
  */
@@ -53,10 +53,10 @@ export function resumoDoFator(
   entrada: EntradaDoResumoDoFator,
 ): ResumoDoFator | null {
   const { dependencias } = entrada;
-  if (!dependencias || (dependencias.fatos.length === 0 && dependencias.grupos.length === 0))
+  if (!dependencias || (dependencias.dados.length === 0 && dependencias.grupos.length === 0))
     return null;
-  const fatos = new Set(dependencias.fatos);
-  return resumoDe(passos.map((passo) => linhasDoPasso(passo, fatos, entrada)));
+  const dados = new Set(dependencias.dados);
+  return resumoDe(passos.map((passo) => linhasDoPasso(passo, dados, entrada)));
 }
 
 /** As linhas do Fator que um passo mostra. */
@@ -67,12 +67,12 @@ interface LinhasDoPasso {
 
 function linhasDoPasso(
   passo: PassoDoFormulario,
-  fatos: ReadonlySet<string>,
+  dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhasDoPasso {
   const linhas = [
-    ...linhasDosCampos(passo, fatos, entrada),
-    ...linhasDosGrupos(passo, fatos, entrada),
+    ...linhasDosCampos(passo, dados, entrada),
+    ...linhasDosGrupos(passo, dados, entrada),
   ];
   return { passo, linhas };
 }
@@ -87,35 +87,35 @@ function resumoDe(porPasso: readonly LinhasDoPasso[]): ResumoDoFator | null {
 
 function linhasDosCampos(
   passo: PassoDoFormulario,
-  fatos: ReadonlySet<string>,
+  dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhaDoFator[] {
   return passo.campos.flatMap(({ campo }) => {
-    if (!fatos.has(campo.fatoCodigo)) return [];
+    if (!dados.has(campo.dadoCodigo)) return [];
     const valor = valorDoCampo(campo, entrada);
     return valor === null ? [] : [{ rotulo: campo.apresentacao.rotulo, valor }];
   });
 }
 
 function valorDoCampo(campo: CampoApresentado, entrada: EntradaDoResumoDoFator): string | null {
-  const fixa = entrada.fixas?.[campo.fatoCodigo];
+  const fixa = entrada.fixas?.[campo.dadoCodigo];
   // A resposta fixa aparece como o campo a mostra (o CPF mascarado), nunca pelo valor.
   if (fixa) return fixa.exibicao || null;
-  const chave = chaveDaResposta(campo.fatoCodigo);
-  return textoDa(campo, entrada.respostas[campo.fatoCodigo], chave, entrada);
+  const chave = chaveDaResposta(campo.dadoCodigo);
+  return textoDa(campo, entrada.respostas[campo.dadoCodigo], chave, entrada);
 }
 
 function linhasDosGrupos(
   passo: PassoDoFormulario,
-  fatos: ReadonlySet<string>,
+  dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhaDoFator[] {
-  return passo.grupos.flatMap((noPasso) => linhasDoGrupo(noPasso, fatos, entrada));
+  return passo.grupos.flatMap((noPasso) => linhasDoGrupo(noPasso, dados, entrada));
 }
 
 function linhasDoGrupo(
   { grupo, avaliado }: GrupoNoPasso,
-  fatos: ReadonlySet<string>,
+  dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhaDoFator[] {
   const lista = entrada.ocorrencias?.[grupo.codigo] ?? [];
@@ -125,7 +125,7 @@ function linhasDoGrupo(
     const i = lista.findIndex((o) => o.id === ocorrencia.id);
     if (i < 0) return [];
     const doFator = { grupo, ocorrencia, titulo: titulos[i], resposta: lista[i] };
-    return linhasDaOcorrencia(doFator, fatos, entrada);
+    return linhasDaOcorrencia(doFator, dados, entrada);
   });
 }
 
@@ -139,16 +139,16 @@ interface OcorrenciaDoFator {
 
 function linhasDaOcorrencia(
   doFator: OcorrenciaDoFator,
-  fatos: ReadonlySet<string>,
+  dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhaDoFator[] {
   const { grupo, ocorrencia } = doFator;
   const visiveis = new Set(
-    ocorrencia.campos.filter((c) => c.regras.visivel === 'VERDADEIRO').map((c) => c.fatoCodigo),
+    ocorrencia.campos.filter((c) => c.regras.visivel === 'VERDADEIRO').map((c) => c.dadoCodigo),
   );
   return [...grupo.subitens]
     .sort((a, b) => a.ordem - b.ordem)
-    .filter((s) => visiveis.has(s.fatoCodigo) && fatos.has(`${grupo.codigo}.${s.fatoCodigo}`))
+    .filter((s) => visiveis.has(s.dadoCodigo) && dados.has(`${grupo.codigo}.${s.dadoCodigo}`))
     .flatMap((subitem) => linhaDoSubitem(subitem, doFator, entrada));
 }
 
@@ -157,8 +157,8 @@ function linhaDoSubitem(
   { grupo, ocorrencia, titulo, resposta }: OcorrenciaDoFator,
   entrada: EntradaDoResumoDoFator,
 ): LinhaDoFator[] {
-  const chave = chaveDaResposta(subitem.fatoCodigo, { grupo: grupo.codigo, id: ocorrencia.id });
-  const valor = textoDa(subitem, resposta.respostas?.[subitem.fatoCodigo], chave, entrada);
+  const chave = chaveDaResposta(subitem.dadoCodigo, { grupo: grupo.codigo, id: ocorrencia.id });
+  const valor = textoDa(subitem, resposta.respostas?.[subitem.dadoCodigo], chave, entrada);
   const rotulo = `${grupo.rotulo} (${titulo}): ${subitem.apresentacao.rotulo}`;
   return valor === null ? [] : [{ rotulo, valor }];
 }

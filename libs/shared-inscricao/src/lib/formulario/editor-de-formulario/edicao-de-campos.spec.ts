@@ -7,7 +7,7 @@ import {
 } from './editor-de-formulario.testing';
 
 let cenario: CenarioDoEditorDeFormulario;
-const predicado = [[{ fato: 'A', operador: 'IGUAL', valor: true }]];
+const predicado = [[{ dado: 'A', operador: 'IGUAL', valor: true }]];
 const condicional = { tipo: 'QUANDO', predicado };
 
 function comImpedimento(mensagem: string): void {

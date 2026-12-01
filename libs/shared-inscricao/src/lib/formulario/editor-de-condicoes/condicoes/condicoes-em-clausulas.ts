@@ -1,8 +1,8 @@
-import { FatoEscolhivel, operadorPadrao } from './fatos-escolhiveis';
-import { CondicaoDeFato } from './valor-da-condicao';
+import { DadoEscolhivel, operadorPadrao } from './dados-escolhiveis';
+import { CondicaoDeDado } from './valor-da-condicao';
 
 /** Uma condição que vive numa alternativa (cláusula) do predicado. */
-export interface CondicaoEmClausula extends CondicaoDeFato {
+export interface CondicaoEmClausula extends CondicaoDeDado {
   readonly clausula: number;
 }
 
@@ -19,18 +19,18 @@ export interface ClausulaDeCondicoes<T extends CondicaoEmClausula = CondicaoEmCl
 }
 
 /**
- * Uma condição recém-declarada sobre um fato: o primeiro operador que a API oferece para ele,
+ * Uma condição recém-declarada sobre um dado: o primeiro operador que a API oferece para ele,
  * e nenhum valor escolhido ainda.
  *
  * Nasce sem valor de propósito. Semeá-la com o primeiro valor do domínio gravaria uma
  * afirmação que ninguém fez — e a conferência da tela cobra o valor em seguida, em vez de
  * deixar a gravação ser recusada pelo servidor.
  */
-export function condicaoNova(fato: FatoEscolhivel, clausula: number): CondicaoEmClausula {
+export function condicaoNova(dado: DadoEscolhivel, clausula: number): CondicaoEmClausula {
   return {
     clausula,
-    fato: fato.codigo,
-    operador: operadorPadrao(fato),
+    dado: dado.codigo,
+    operador: operadorPadrao(dado),
     valor: '',
   };
 }
@@ -51,16 +51,16 @@ export function numerosDeClausula(condicoes: readonly CondicaoEmClausula[]): rea
 }
 
 /**
- * As alternativas, na ordem, sem as condições sobre `fatoExterno` — que a tela edita por um
- * controle próprio e mostraria aqui como uma segunda verdade sobre o mesmo fato.
+ * As alternativas, na ordem, sem as condições sobre `dadoExterno` — que a tela edita por um
+ * controle próprio e mostraria aqui como uma segunda verdade sobre o mesmo dado.
  */
 export function clausulasDe<T extends CondicaoEmClausula>(
   condicoes: readonly T[],
-  fatoExterno = '',
+  dadoExterno = '',
 ): readonly ClausulaDeCondicoes<T>[] {
   const posicionadas = condicoes
     .map((condicao, indice) => ({ indice, condicao }))
-    .filter(({ condicao }) => fatoExterno === '' || condicao.fato !== fatoExterno);
+    .filter(({ condicao }) => dadoExterno === '' || condicao.dado !== dadoExterno);
 
   const numeros = numerosEmOrdem(posicionadas.map(({ condicao }) => condicao));
   return numeros.map((numero) => ({
@@ -73,9 +73,9 @@ export function clausulasDe<T extends CondicaoEmClausula>(
 export function comCondicaoEm<T extends CondicaoEmClausula>(
   condicoes: readonly T[],
   clausula: number,
-  fato: FatoEscolhivel,
+  dado: DadoEscolhivel,
 ): readonly (T | CondicaoEmClausula)[] {
-  return [...condicoes, condicaoNova(fato, clausula)];
+  return [...condicoes, condicaoNova(dado, clausula)];
 }
 
 /** A lista com UMA condição trocada, endereçada pela posição que a tela conhece. */
@@ -108,24 +108,24 @@ export function semCondicaoEm<T extends CondicaoEmClausula>(
  */
 export function comClausulaEm<T extends CondicaoEmClausula>(
   condicoes: readonly T[],
-  fato: FatoEscolhivel,
-  fatoExterno = '',
+  dado: DadoEscolhivel,
+  dadoExterno = '',
 ): readonly (T | CondicaoEmClausula)[] {
   const numero = Math.max(...numerosDeClausula(condicoes)) + 1;
   return [
     ...condicoes,
-    condicaoNova(fato, numero),
-    ...condicaoFixaNaClausula(condicoes, fatoExterno, numero),
+    condicaoNova(dado, numero),
+    ...condicaoFixaNaClausula(condicoes, dadoExterno, numero),
   ];
 }
 
 function condicaoFixaNaClausula(
   condicoes: readonly CondicaoEmClausula[],
-  fatoExterno: string,
+  dadoExterno: string,
   numero: number,
 ): readonly CondicaoEmClausula[] {
   const condicaoFixa =
-    fatoExterno === '' ? undefined : condicoes.find((condicao) => condicao.fato === fatoExterno);
+    dadoExterno === '' ? undefined : condicoes.find((condicao) => condicao.dado === dadoExterno);
   return condicaoFixa === undefined ? [] : [{ ...condicaoFixa, clausula: numero }];
 }
 

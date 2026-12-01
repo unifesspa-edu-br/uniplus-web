@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ModeloFormularioEdicaoPage } from './modelo-formulario-edicao.page';
 import {
   type ErroDeCampo,
-  fato,
+  dado,
   modelo,
   montarTelaDeEdicao,
   propagarAlteracoes,
@@ -26,12 +26,12 @@ const [dadosBasicos, escolaPublica] = modelo.conteudo.itens;
 const [termoLgpd] = modelo.conteudo.termos;
 const [grupoFamilia] = modelo.conteudo.grupos;
 
-const umCampo = (fatoCodigo: string, ordem: number, paginaCodigo: string | null): Campo => ({
+const umCampo = (dadoCodigo: string, ordem: number, paginaCodigo: string | null): Campo => ({
   ...escolaPublica,
-  fatoCodigo,
+  dadoCodigo,
   ordem,
   apresentacao: {
-    rotulo: `Campo ${fatoCodigo}`,
+    rotulo: `Campo ${dadoCodigo}`,
     tipoDeCampo: valorDeTeste(TipoDeCampoCodigo.SIM_OU_NAO),
     ajuda: null,
     pedirConfirmacao: false,
@@ -111,7 +111,7 @@ describe('ModeloFormularioEdicaoPage: recusas pelos ponteiros do contrato', () =
   async function aoRecusarGravacao(...erros: ErroDeCampo[]): Promise<HTMLElement> {
     responderCarga(controller, {
       modelo: modeloDoContrato,
-      fatosExtras: [fato('PARENTESCO'), fato('OCUPACAO')],
+      dadosExtras: [dado('PARENTESCO'), dado('OCUPACAO')],
     });
     const tela = await propagarAlteracoes(fixture);
     salvar(tela);
@@ -206,12 +206,12 @@ describe('ModeloFormularioEdicaoPage: recusas pelos ponteiros do contrato', () =
       recusa('documentosExigidos[0].faseCodigo', 'A fase do documento não foi reconhecida.'),
       recusa(
         'documentosExigidos[1].quando',
-        'A condição do documento cita fato que o modelo não coleta.',
+        'A condição do documento cita dado que o modelo não coleta.',
       ),
     );
 
     expect(blocosQueMostram(tela, 'fase do documento não foi reconhecida')).toEqual([DOCUMENTO_0]);
-    expect(blocosQueMostram(tela, 'condição do documento cita fato')).toEqual([DOCUMENTO_1]);
+    expect(blocosQueMostram(tela, 'condição do documento cita dado')).toEqual([DOCUMENTO_1]);
   });
 
   it('liga a recusa de obrigatoriedade à caixa pelo aria-describedby', async () => {

@@ -10,7 +10,7 @@ import {
 
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { problemaDoGrupoDeOpcoes } from './modelo/problemas-da-restricao';
 import { type OpcoesCondicionadas, type PredicadoNoWire } from './modelo/tipos';
 import {
@@ -36,9 +36,9 @@ import {
       <insc-editor-de-condicoes
         legenda="Vale quando"
         textoSemCondicao="Vale sempre: estas opções são oferecidas qualquer que seja a resposta anterior."
-        textoSemFatos="Nenhum campo anterior pode ser citado: o grupo vale sempre."
+        textoSemDados="Nenhum campo anterior pode ser citado: o grupo vale sempre."
         [condicoes]="condicoes()"
-        [fatos]="fatos()"
+        [dados]="dados()"
         [idBase]="idBase() + '-quando'"
         [disabled]="disabled()"
         [erros]="problemas()"
@@ -96,8 +96,8 @@ export class GrupoDeOpcoesComponent {
   readonly posicao = input.required<number>();
   /** Os valores do domínio do campo: os que o grupo pode oferecer. */
   readonly valoresConhecidos = input<readonly string[]>([]);
-  /** Os fatos que a condição pode citar: os anteriores ao campo, nunca o próprio. */
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  /** Os dados que a condição pode citar: os anteriores ao campo, nunca o próprio. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   readonly nomeDoCampo = input.required<string>();
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
@@ -116,7 +116,7 @@ export class GrupoDeOpcoesComponent {
   });
 
   protected readonly problemas = computed(() =>
-    problemasDasCondicoes(this.condicoes(), this.fatos()),
+    problemasDasCondicoes(this.condicoes(), this.dados()),
   );
   protected readonly problema = computed(() => problemaDoGrupoDeOpcoes(this.entrada()));
   /** O valor gravado fora do domínio conhecido aparece também, para não sair sem ser visto. */

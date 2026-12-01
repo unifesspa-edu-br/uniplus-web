@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { fato, item } from './conteudos-de-exemplo.testing';
+import { dado, item } from './conteudos-de-exemplo.testing';
 import {
   fontesDasOpcoes,
   opcoesDaFonteCabemNoAlvo,
   restricoesParaAcrescentar,
 } from './restricoes-de-valor';
-import type { FatoDoFormulario } from './tipos';
+import type { DadoDoFormulario } from './tipos';
 import {
   DAS_RESPOSTAS,
   FAIXA,
@@ -80,9 +80,9 @@ describe('de onde vêm as opções formadas pelas respostas', () => {
   const curso = (
     codigo: string,
     valores: readonly string[] | null,
-    extra: Partial<FatoDoFormulario> = {},
-  ): FatoDoFormulario =>
-    fato(codigo, {
+    extra: Partial<DadoDoFormulario> = {},
+  ): DadoDoFormulario =>
+    dado(codigo, {
       dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
       cardinalidade: { codigo: 'VARIOS_VALORES', rotulo: 'VARIOS_VALORES' },
       fonteValores: { codigo: 'GLOBAL', rotulo: 'GLOBAL' },

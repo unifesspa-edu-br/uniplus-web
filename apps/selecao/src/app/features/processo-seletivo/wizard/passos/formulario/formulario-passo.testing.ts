@@ -94,7 +94,7 @@ export class ContextoDoPasso {
         regraVersao: 'v1',
         etapaRef: '',
         idadeMinima: '',
-        fato: '',
+        dado: '',
         operador: '',
         valor: '',
         areas: [],
@@ -183,7 +183,7 @@ function prepararProcesso(store: ProcessoSeletivoStore): void {
 }
 
 function dadosDa(url: string): readonly unknown[] {
-  if (url.includes('fatos-candidato')) return [PCD_NO_CATALOGO];
+  if (url.includes('dados-candidato')) return [PCD_NO_CATALOGO];
   return url.includes('vocabularios/tipos-campo') ? TIPOS_DE_CAMPO_SIMULADOS : [];
 }
 

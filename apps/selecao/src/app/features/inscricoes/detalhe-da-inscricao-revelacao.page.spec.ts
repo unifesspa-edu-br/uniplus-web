@@ -93,8 +93,8 @@ describe('DetalheDaInscricaoPage', () => {
   describe('revelar o valor de um campo', () => {
     const CPF_DE_FERNANDA = '699.598.363-71';
     const PASSAPORTE_DE_ERICK = 'FJ849201';
-    const revelacao = (fato: string, ocorrencia: string | null = null): string =>
-      `${ROTA_DETALHE}/campos/${fato}/revelacao${ocorrencia === null ? '' : `?ocorrencia=${ocorrencia}`}`;
+    const revelacao = (dado: string, ocorrencia: string | null = null): string =>
+      `${ROTA_DETALHE}/campos/${dado}/revelacao${ocorrencia === null ? '' : `?ocorrencia=${ocorrencia}`}`;
     const comIdentificadores = (extra: ItemDeRespostaDto[] = []): InscricaoAdministrativaDto => ({
       ...FERNANDA,
       secoes: [
@@ -148,7 +148,7 @@ describe('DetalheDaInscricaoPage', () => {
       await pedir('CPF');
       const pedido = controller.expectOne(revelacao('CPF'));
       expect(pedido.request.headers.get('Accept')).toContain('campo-revelado-da-inscricao');
-      pedido.flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      pedido.flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
 
       expect(host().querySelector('button[aria-label="Revelar CPF"]')).toBeNull();
@@ -171,7 +171,7 @@ describe('DetalheDaInscricaoPage', () => {
       );
       outro?.focus();
 
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
 
       expect(valorNaTela('CPF')).toBe(CPF_DE_FERNANDA);
@@ -198,7 +198,7 @@ describe('DetalheDaInscricaoPage', () => {
       });
 
       await pedir('Renda familiar');
-      controller.expectOne(revelacao('RENDA')).flush({ fatoCodigo: 'RENDA', valor: '1234.56' });
+      controller.expectOne(revelacao('RENDA')).flush({ dadoCodigo: 'RENDA', valor: '1234.56' });
       await propagar();
 
       expect(valorNaTela('Renda familiar')).toBe('R$ 1.234,56');
@@ -215,13 +215,13 @@ describe('DetalheDaInscricaoPage', () => {
       alvo?.click();
       await propagar();
 
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
     });
 
     it('manda para o papel só a forma mascarada', async () => {
       await abrir(comIdentificadores());
       await pedir('CPF');
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
 
       const campo = dd('CPF');
@@ -237,7 +237,7 @@ describe('DetalheDaInscricaoPage', () => {
     it('oculta o valor revelado sem novo pedido, devolve o foco ao Revelar e pede de novo ao revelar', async () => {
       await abrir(comIdentificadores());
       await pedir('CPF');
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
 
       host().querySelector<HTMLButtonElement>('button[aria-label="Ocultar CPF"]')?.click();
@@ -247,7 +247,7 @@ describe('DetalheDaInscricaoPage', () => {
       expect(dado('CPF')).toBe('***.598.363-** Revelar');
       expect(document.activeElement).toBe(host().querySelector('button[aria-label="Revelar CPF"]'));
       await pedir('CPF');
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
     });
 
     it('mantém o Revelar depois de outra falha que não o 404', async () => {
@@ -271,7 +271,7 @@ describe('DetalheDaInscricaoPage', () => {
       expect(botaoDoPassaporte?.getAttribute('aria-disabled')).toBe('true');
       controller
         .expectOne(revelacao('PASSAPORTE'))
-        .flush({ fatoCodigo: 'PASSAPORTE', valor: PASSAPORTE_DE_ERICK });
+        .flush({ dadoCodigo: 'PASSAPORTE', valor: PASSAPORTE_DE_ERICK });
     });
 
     it('leva a ocorrência quando o campo está em grupo e revela só aquela ocorrência', async () => {
@@ -307,7 +307,7 @@ describe('DetalheDaInscricaoPage', () => {
       await propagar();
       controller
         .expectOne(revelacao('PASSAPORTE', 'o2'))
-        .flush({ fatoCodigo: 'PASSAPORTE', valor: PASSAPORTE_DE_ERICK });
+        .flush({ dadoCodigo: 'PASSAPORTE', valor: PASSAPORTE_DE_ERICK });
       await propagar();
 
       expect(texto()).toContain(PASSAPORTE_DE_ERICK);

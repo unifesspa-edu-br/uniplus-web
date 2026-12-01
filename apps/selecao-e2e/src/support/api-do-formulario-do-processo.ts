@@ -20,7 +20,7 @@ const CORS = {
 const ID_DO_PROCESSO = PROCESSO_PUBLICADO_DA_MEDICINA.id;
 const ROTA_DO_PROCESSO = new RegExp(`/api/selecao/processos-seletivos/${ID_DO_PROCESSO}`);
 const ROTA_DA_REFERENCIA_TEMPORAL = new RegExp(
-  `/api/selecao/processos-seletivos/${ID_DO_PROCESSO}/referencia-temporal-fatos$`,
+  `/api/selecao/processos-seletivos/${ID_DO_PROCESSO}/referencia-temporal-dados$`,
 );
 const ROTA_DOS_ITENS = new RegExp(
   `/api/selecao/admin/processos-seletivos/${ID_DO_PROCESSO}/formularios/INSCRICAO/itens$`,

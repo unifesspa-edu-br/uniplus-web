@@ -35,19 +35,19 @@ function formulario(variacao: Partial<Variacao> = {}): FormularioNaResposta {
     ],
     termos: [],
     coleta: {
-      itens: [{ fatoCodigo: 'TELEFONE', ordem: 0, apresentacao, formato }],
+      itens: [{ dadoCodigo: 'TELEFONE', ordem: 0, apresentacao, formato }],
       grupos: [
         {
           codigo: 'FAMILIA',
           ordem: 1,
           rotulo: 'Familiares',
           ocorrencias: { minimo: 1, maximo: 2, incluiCandidato: false },
-          subitens: [{ fatoCodigo: 'RENDA', ordem: 0, apresentacao }],
+          subitens: [{ dadoCodigo: 'RENDA', ordem: 0, apresentacao }],
         },
       ],
     },
     regras: {},
-    pressupostos: { fatos: [{ fatoCodigo: 'TELEFONE_DO_CONTATO', tipoDeCampo, formato }] },
+    pressupostos: { dados: [{ dadoCodigo: 'TELEFONE_DO_CONTATO', tipoDeCampo, formato }] },
   };
 }
 
@@ -78,7 +78,7 @@ function esperado(variacao: Partial<Variacao> = {}) {
     ...entrada,
     paginas: [{ ...entrada.paginas[0], tipo: { codigo: 'SECAO' }, bloco: null }],
     coleta: coletaEsperada(entrada, campo.codigo, formato),
-    pressupostos: { fatos: [{ ...entrada.pressupostos.fatos[0], tipoDeCampo: campo, formato }] },
+    pressupostos: { dados: [{ ...entrada.pressupostos.dados[0], tipoDeCampo: campo, formato }] },
   };
 }
 

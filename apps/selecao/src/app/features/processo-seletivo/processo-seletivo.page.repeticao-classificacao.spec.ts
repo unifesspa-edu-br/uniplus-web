@@ -38,17 +38,26 @@ const CLASSIFICACAO = `${DETALHE}/classificacao`;
 const OPCOES = `${DETALHE}/dados/EDICOES_DO_ENEM/opcoes`;
 const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
 type Passo = 'Fórmula e precisão' | 'Eliminação';
-type Recurso = 'classificacao' | 'opcoesDeclaradas';
+type Recurso = 'classificacao' | 'opcoesDosDados';
 
 const EDICOES = [
-  { codigo: '2025', ordem: 1 },
-  { codigo: '2026', ordem: 2 },
+  { codigo: '2025', rotulo: 'ENEM 2025' },
+  { codigo: '2026', rotulo: 'ENEM 2026' },
 ];
 
 function detalhe(comEnem: boolean) {
   return dtoComCronograma({
     classificacao: { baseadoEmEnem: comEnem, resolucaoPesoAreaEnem: null, quadroPesoAreaEnem: [] },
-    opcoesDeclaradas: comEnem ? [{ fatoCodigo: 'EDICAO_ENEM', opcoes: EDICOES }] : [],
+    opcoesDosDados: comEnem
+      ? [
+          {
+            dadoCodigo: 'EDICOES_DO_ENEM',
+            opcoes: EDICOES,
+            quantidadeMinimaDeEscolhas: 1,
+            quantidadeMaximaDeEscolhas: null,
+          },
+        ]
+      : [],
   });
 }
 
@@ -119,7 +128,7 @@ describe('Fechamento da classificação pela página', () => {
       regraCalculoVersao: '1.0',
       regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
       regraOrdemAlocacaoVersao: '1.0',
-      baseadoEmEnem: recurso === 'opcoesDeclaradas',
+      baseadoEmEnem: recurso === 'opcoesDosDados',
       edicoesEnem: ['2025', '2026'],
       regrasEliminacao: [],
     });
@@ -211,7 +220,7 @@ describe('Fechamento da classificação pela página', () => {
   ) {
     const repeticao = observarRepeticao(m);
     enviarRepeticao(m, recurso, original);
-    await leitura(m, recurso === 'opcoesDeclaradas');
+    await leitura(m, recurso === 'opcoesDosDados');
     await repeticao.mock.results[0].value;
     return estado(m);
   }
@@ -254,7 +263,7 @@ describe('Fechamento da classificação pela página', () => {
     segunda.http.verify();
   });
   async function fechamentoNormalDasEdicoes() {
-    const m = montar('Fórmula e precisão', 'opcoesDeclaradas');
+    const m = montar('Fórmula e precisão', 'opcoesDosDados');
     m.store.classificacao.baseadaEmEnemGravada.set(true);
     m.fixture.detectChanges();
     m.http.expectOne((req) => req.url.includes('leiautes-de-arquivo-do-inep')).flush([]);
@@ -273,7 +282,7 @@ describe('Fechamento da classificação pela página', () => {
 
   it('trava outras gravações e releituras durante as edições e sua repetição', async () => {
     const esperado = await fechamentoNormalDasEdicoes();
-    const m = montar('Fórmula e precisão', 'opcoesDeclaradas');
+    const m = montar('Fórmula e precisão', 'opcoesDosDados');
     m.store.classificacao.baseadaEmEnemGravada.set(true);
     m.store.classificacao.criteriosDesempateGravados.set(null);
     m.fixture.detectChanges();
@@ -286,7 +295,7 @@ describe('Fechamento da classificação pela página', () => {
     const confirmar = componente.componentInstance as { confirmar: () => Promise<void> };
     const envio = confirmar.confirmar();
     const original = m.http.expectOne(OPCOES);
-    expect(gravacao.gravacaoSemResposta()).toBe('opcoesDeclaradas');
+    expect(gravacao.gravacaoSemResposta()).toBe('opcoesDosDados');
     m.fixture.detectChanges();
     expect(botao(m).disabled).toBe(true);
     botao(m).click();

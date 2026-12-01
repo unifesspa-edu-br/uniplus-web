@@ -34,11 +34,11 @@ const REGRAS_DE_DESEMPATE = [
   regra('DESEMPATE_IDOSO', 'Lei 10.741/2003, art. 27'),
 ];
 
-/** O dado pelo qual o desempate por maior idade ordena, como o catálogo de fatos o publica. */
-const FATOS_DO_CANDIDATO = [
+/** O dado pelo qual o desempate por maior idade ordena, como o catálogo de dados o publica. */
+const DADOS_DO_CANDIDATO = [
   {
-    fato: {
-      id: 'fato-data-nascimento',
+    dado: {
+      id: 'dado-data-nascimento',
       codigo: 'DATA_NASCIMENTO',
       nome: 'Data de nascimento',
       descricao: null,
@@ -61,7 +61,7 @@ const FATOS_DO_CANDIDATO = [
  *
  * Cobre os alertas do passo Desempate, os do passo Formulários e o caminho de um ao outro.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o catálogo de regras e o de fatos são servidos
+ * O CI do frontend sobe Keycloak, mas não a API: o catálogo de regras e o de dados são servidos
  * por rota e toda outra consulta responde vazia. O cenário parte do rascunho novo, em que o
  * formulário nasce em "Não apura idade". A consulta não tem os alertas (não há o que corrigir
  * num processo publicado) e é coberta pelos testes do componente.
@@ -143,7 +143,7 @@ function identificadoresDe(resultado: AxeResults): string[] {
 }
 
 /**
- * Toda consulta à API responde vazia, menos o catálogo de regras de desempate e o de fatos do
+ * Toda consulta à API responde vazia, menos o catálogo de regras de desempate e o de dados do
  * candidato. A rota genérica é registrada primeiro porque o Playwright consulta as rotas da mais
  * recente para a mais antiga.
  */
@@ -152,8 +152,8 @@ async function mockarApi(page: Page): Promise<void> {
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
   await responder(
     page,
-    /\/api\/configuracao\/fatos-candidato(\?.*)?$/,
-    FATOS_DO_CANDIDATO,
+    /\/api\/configuracao\/dados-candidato(\?.*)?$/,
+    DADOS_DO_CANDIDATO,
     CORS_HEADERS,
   );
 

@@ -30,7 +30,7 @@ function comAsFixas(respostas: Readonly<Record<string, ValorJson>>, fixas: Fixas
   return {
     ...respostas,
     ...Object.fromEntries(
-      Object.entries(fixas).flatMap(([fato, f]) => (f ? [[fato, f.valor]] : [])),
+      Object.entries(fixas).flatMap(([dado, f]) => (f ? [[dado, f.valor]] : [])),
     ),
   };
 }
@@ -39,7 +39,7 @@ function fixasSemResposta(fixas: Fixas): ReadonlySet<string> {
   return new Set(
     Object.entries(fixas)
       .filter(([, fixa]) => fixa && estaVazia(fixa.valor))
-      .map(([fato]) => fato),
+      .map(([dado]) => dado),
   );
 }
 
@@ -73,7 +73,7 @@ export class RespostasDoFormulario {
     () => this.fontes.partida(),
     () => ({}),
   );
-  /** Os termos aceitos não entram na simulação como fatos. */
+  /** Os termos aceitos não entram na simulação como dados. */
   readonly aceitos = aCadaPartida<ReadonlySet<string>>(
     () => this.fontes.partida(),
     () => new Set(this.fontes.termosAceitosIniciais()),
@@ -104,19 +104,19 @@ export class RespostasDoFormulario {
     this.confirmacoes.update((atuais) => ({ ...atuais, [caminho]: texto }));
   }
 
-  responder(fato: string, valor: ValorJson | undefined): void {
-    this.atualizarErrosDaLista(fato, valor);
+  responder(dado: string, valor: ValorJson | undefined): void {
+    this.atualizarErrosDaLista(dado, valor);
     this.respostas.update((atual) => {
       const novas = { ...atual };
-      if (valor === undefined) delete novas[fato];
-      else novas[fato] = valor;
+      if (valor === undefined) delete novas[dado];
+      else novas[dado] = valor;
       return novas;
     });
   }
 
-  private atualizarErrosDaLista(fato: string, valor: ValorJson | undefined): void {
+  private atualizarErrosDaLista(dado: string, valor: ValorJson | undefined): void {
     this.errosRecebidos.update((erros) => {
-      const restantes = atualizarRecusasDaLista(erros, fato, this.respostas()[fato], valor);
+      const restantes = atualizarRecusasDaLista(erros, dado, this.respostas()[dado], valor);
       this.registrarDescartadas(
         erros.filter(
           (erro) => !restantes.some((restante) => chaveDaRecusa(restante) === chaveDaRecusa(erro)),

@@ -16,7 +16,7 @@ import {
   rotulosDasCondicoesDe,
 } from './resumo-da-exigencia';
 
-const SEM_FATOS = new Map();
+const SEM_DADOS = new Map();
 
 /** A exigência "de quem satisfaz" com as condições dadas, por cláusula. */
 function condicional(
@@ -35,7 +35,7 @@ describe('resumo da exigência documental: modalidade como "código — nome"', 
   const ROTULOS = new Map([['ZZ_TESTE', 'ZZ_TESTE — Modalidade de teste Alfa']]);
 
   it('nomeia a restrição às modalidades, e só o código quando falta o nome', () => {
-    const publico = publicoDaExigencia(condicional([], ['ZZ_TESTE', 'ZZ_SEM_NOME']), SEM_FATOS);
+    const publico = publicoDaExigencia(condicional([], ['ZZ_TESTE', 'ZZ_SEM_NOME']), SEM_DADOS);
 
     expect(descreverPublico(publico, ROTULOS)).toBe(
       'Modalidades ZZ_TESTE — Modalidade de teste Alfa, ZZ_SEM_NOME',
@@ -45,7 +45,7 @@ describe('resumo da exigência documental: modalidade como "código — nome"', 
 
   it('nomeia a condição de modalidade de cada operador', () => {
     const frase = (operador: string, valor: string) =>
-      descreverCondicaoDeModalidade({ fato: 'MODALIDADE', operador, valor }, ROTULOS);
+      descreverCondicaoDeModalidade({ dado: 'MODALIDADE', operador, valor }, ROTULOS);
 
     expect(frase('IGUAL', '"ZZ_TESTE"')).toBe('Modalidade ZZ_TESTE — Modalidade de teste Alfa');
     expect(frase('NENHUM_DE', '["ZZ_TESTE","ZZ_SEM_NOME"]')).toBe(
@@ -55,10 +55,10 @@ describe('resumo da exigência documental: modalidade como "código — nome"', 
 
   it('nomeia a condição que fica dentro da alternativa', () => {
     const igual = condicional([
-      { clausula: 1, fato: 'MODALIDADE', operador: 'IGUAL', valor: '"ZZ_TESTE"' },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'IGUAL', valor: '"ZZ_TESTE"' },
     ]);
 
-    expect(descreverPublico(publicoDaExigencia(igual, SEM_FATOS, ROTULOS), ROTULOS)).toBe(
+    expect(descreverPublico(publicoDaExigencia(igual, SEM_DADOS, ROTULOS), ROTULOS)).toBe(
       'Quem: Modalidade ZZ_TESTE — Modalidade de teste Alfa',
     );
   });
@@ -74,7 +74,7 @@ describe('resumo da exigência documental: modalidade como "código — nome"', 
   });
 
   it('filtra pelo código, não pelo rótulo', () => {
-    const publico = publicoDaExigencia(condicional([], ['ZZ_TESTE']), SEM_FATOS, ROTULOS);
+    const publico = publicoDaExigencia(condicional([], ['ZZ_TESTE']), SEM_DADOS, ROTULOS);
 
     expect(alcancaOPublico(publico, { tipo: 'modalidade', codigo: 'ZZ_TESTE' })).toBe(true);
     expect(
@@ -85,13 +85,13 @@ describe('resumo da exigência documental: modalidade como "código — nome"', 
 
 describe('resumo da exigência documental: o filtro por condição de modalidade', () => {
   const exigencia = condicional([
-    { clausula: 1, fato: 'MODALIDADE', operador: 'IGUAL', valor: '"ZZ_TESTE"' },
+    { clausula: 1, dado: 'MODALIDADE', operador: 'IGUAL', valor: '"ZZ_TESTE"' },
   ]);
   const rotuloAlfa = new Map([['ZZ_TESTE', 'ZZ_TESTE — Modalidade de teste Alfa']]);
   const rotuloRenomeado = new Map([['ZZ_TESTE', 'ZZ_TESTE — Outro nome']]);
 
   it('guarda a condição pelos códigos e só rotula na apresentação', () => {
-    const publico = publicoDaExigencia(exigencia, SEM_FATOS, rotuloAlfa);
+    const publico = publicoDaExigencia(exigencia, SEM_DADOS, rotuloAlfa);
 
     expect(publico.alternativas).toEqual([['Modalidade ZZ_TESTE']]);
     expect(publico.alternativasRotuladas).toEqual([
@@ -100,8 +100,8 @@ describe('resumo da exigência documental: o filtro por condição de modalidade
   });
 
   it('segue casando o filtro escolhido depois de o nome da modalidade mudar', () => {
-    const antes = publicoDaExigencia(exigencia, SEM_FATOS, rotuloAlfa);
-    const depois = publicoDaExigencia(exigencia, SEM_FATOS, rotuloRenomeado);
+    const antes = publicoDaExigencia(exigencia, SEM_DADOS, rotuloAlfa);
+    const depois = publicoDaExigencia(exigencia, SEM_DADOS, rotuloRenomeado);
     const valor = `condicao:${[...rotulosDasCondicoesDe([antes]).keys()][0]}`;
     const filtro = filtroDoValor(valor);
 
@@ -112,11 +112,11 @@ describe('resumo da exigência documental: o filtro por condição de modalidade
   });
 });
 
-describe('resumo da exigência documental: o filtro por fato cujos valores são modalidades', () => {
+describe('resumo da exigência documental: o filtro por dado cujos valores são modalidades', () => {
   const exigencia = condicional([
-    { clausula: 1, fato: 'MODALIDADE_CONVOCACAO', operador: 'IGUAL', valor: '"ZZ_TESTE"' },
+    { clausula: 1, dado: 'MODALIDADE_CONVOCACAO', operador: 'IGUAL', valor: '"ZZ_TESTE"' },
   ]);
-  const fatosCom = (rotulo: string) =>
+  const dadosCom = (rotulo: string) =>
     new Map([
       [
         'MODALIDADE_CONVOCACAO',
@@ -135,15 +135,15 @@ describe('resumo da exigência documental: o filtro por fato cujos valores são 
   const outro = 'ZZ_TESTE — Outro nome';
 
   it('mostra "código — nome" e guarda a condição só pelos códigos', () => {
-    const publico = publicoDaExigencia(exigencia, fatosCom(alfa), new Map([['ZZ_TESTE', alfa]]));
+    const publico = publicoDaExigencia(exigencia, dadosCom(alfa), new Map([['ZZ_TESTE', alfa]]));
 
     expect(publico.alternativasRotuladas[0][0]).toContain(alfa);
     expect(publico.alternativas[0][0]).not.toContain('Modalidade de teste Alfa');
   });
 
   it('segue casando o filtro escolhido depois de o nome mudar', () => {
-    const antes = publicoDaExigencia(exigencia, fatosCom(alfa), new Map([['ZZ_TESTE', alfa]]));
-    const depois = publicoDaExigencia(exigencia, fatosCom(outro), new Map([['ZZ_TESTE', outro]]));
+    const antes = publicoDaExigencia(exigencia, dadosCom(alfa), new Map([['ZZ_TESTE', alfa]]));
+    const depois = publicoDaExigencia(exigencia, dadosCom(outro), new Map([['ZZ_TESTE', outro]]));
     const valor = `condicao:${[...rotulosDasCondicoesDe([antes]).keys()][0]}`;
 
     expect(alcancaOPublico(depois, filtroDoValor(valor))).toBe(true);

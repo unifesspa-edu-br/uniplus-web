@@ -4,6 +4,7 @@ export type FaseDoArquivo =
   | 'enviando'
   | 'confirmando'
   | 'verificando'
+  | 'encerrado'
   | 'confirmado'
   | 'erro';
 
@@ -15,7 +16,7 @@ export interface ArquivoEmEnvio {
   readonly fase: FaseDoArquivo;
   /** Percentual de 0 a 100. */
   readonly progresso: number;
-  /** Texto da falha, exibido quando a fase é `erro`, ou o que se espera, quando é `verificando`. */
+  /** Texto da falha, exibido quando a fase é `erro`, ou a informação de verificação ou encerramento. */
   readonly mensagem?: string | null;
   /** `false` quando repetir não adianta; o padrão é oferecer a nova tentativa. */
   readonly podeTentarDeNovo?: boolean;
@@ -32,6 +33,7 @@ const TEXTO_DA_FASE: Record<FaseDoArquivo, (arquivo: ArquivoEmEnvio) => string> 
   enviando: (arquivo) => `Enviando: ${arquivo.progresso}%`,
   confirmando: () => 'Validando o arquivo',
   verificando: (arquivo) => arquivo.mensagem || 'Arquivo em verificação',
+  encerrado: (arquivo) => arquivo.mensagem || 'Arquivo encerrado',
   confirmado: () => 'Envio concluído',
   erro: () => 'O envio não foi concluído',
 };

@@ -1,8 +1,8 @@
 import type { ManifestacaoDaProtecaoDto } from '@uniplus/shared-data/configuracao';
 import type { Page } from '@playwright/test';
-import { PENDENCIAS, SOLICITADA } from './dados-de-tipos-e-fatos';
+import { PENDENCIAS, SOLICITADA } from './dados-de-tipos-e-dados';
 import { mockRota, type Chamada, type Resposta } from './api-de-perfis-filas';
-import { json } from './listas-de-tipos-e-fatos';
+import { json } from './listas-de-tipos-e-dados';
 
 const RAIZ = '\\/api\\/configuracao\\/admin\\/protecao-do-catalogo';
 const ITEM = PENDENCIAS[0];
@@ -22,7 +22,7 @@ export const MANIFESTACAO_DESFAVORAVEL = {
 const LAUDO = {
   ...ITEM,
   descricao: 'Laudo que complementa o pedido de atendimento especializado.',
-  fato: null,
+  dado: null,
   tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf', tamanhoMaximoMb: 10 },
   atos: [],
 };

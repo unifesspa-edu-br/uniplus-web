@@ -230,7 +230,7 @@ function falhaDaInterpretacao(erro: { mensagem: string; caminho: string }): Conf
 
     <insc-pressupostos-da-simulacao
       [idBase]="idBase() + '-pressupostos'"
-      [pressupostos]="formulario().pressupostos.fatos"
+      [pressupostos]="formulario().pressupostos.dados"
       [valores]="pressupostos()"
       (valoresChange)="pressupostos.set($event)"
     />

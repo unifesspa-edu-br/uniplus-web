@@ -66,7 +66,7 @@ function conteudoDaExigenciaParaComparacao({
 }: DeclaracaoDaExigencia): string {
   return JSON.stringify([
     conteudoDoDocumentoParaComparacao(documento),
-    documento.fatosComprovados,
+    documento.dadosComprovados,
     grupoDoFormularioParaRepeticao,
   ]);
 }

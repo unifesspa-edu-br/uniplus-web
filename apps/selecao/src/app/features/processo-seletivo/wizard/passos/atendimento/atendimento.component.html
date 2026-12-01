@@ -23,13 +23,13 @@
 
 <p class="sr-only" role="status" aria-live="polite">{{ anuncio() }}</p>
 
-@if (fatosQueDependemDaOferta().length > 0 && !store.emConsulta()) {
+@if (dadosQueDependemDaOferta().length > 0 && !store.emConsulta()) {
   <!--
     O formulário de inscrição pergunta ao candidato algo cujo domínio sai desta tela. Sem este
     aviso, quem chega aqui pelo botão do checklist de publicação não sabe por que foi trazido.
   -->
   <p class="field__hint" role="status">
-    O formulário de inscrição pergunta {{ fatosQueDependemDaOferta().join(' e ') }} ao candidato. É
+    O formulário de inscrição pergunta {{ dadosQueDependemDaOferta().join(' e ') }} ao candidato. É
     desta oferta que saem os valores que ele poderá escolher — declare ao menos um, ou retire o
     campo do formulário.
   </p>

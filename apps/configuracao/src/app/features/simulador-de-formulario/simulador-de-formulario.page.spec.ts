@@ -153,7 +153,7 @@ describe('SimuladorDeFormularioPage', () => {
       paginas: [{ codigo: 'DADOS', visivel: 'VERDADEIRO' }],
       campos: [
         {
-          fatoCodigo: 'TIPO_ENDERECO',
+          dadoCodigo: 'TIPO_ENDERECO',
           paginaCodigo: 'DADOS',
           estado: 'RESOLVIDO',
           regras: {
@@ -165,7 +165,7 @@ describe('SimuladorDeFormularioPage', () => {
           opcoes: null,
         },
         {
-          fatoCodigo: 'NOME_ALDEIA',
+          dadoCodigo: 'NOME_ALDEIA',
           paginaCodigo: 'DADOS',
           estado: 'INDETERMINADO',
           regras: {

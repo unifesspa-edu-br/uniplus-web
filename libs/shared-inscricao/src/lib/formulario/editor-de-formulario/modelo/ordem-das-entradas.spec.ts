@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { REVISAO, conteudo, fato, item, secao } from './conteudos-de-exemplo.testing';
+import { REVISAO, conteudo, dado, item, secao } from './conteudos-de-exemplo.testing';
 import { acrescentarItem } from './itens';
 
 describe('numeração das entradas', () => {
@@ -21,9 +21,9 @@ describe('numeração das entradas', () => {
       ],
     });
 
-    const novo = acrescentarItem(atual, fato('B'), 'S1');
+    const novo = acrescentarItem(atual, dado('B'), 'S1');
 
-    expect(novo.itens?.map((i) => [i.fatoCodigo, i.ordem])).toEqual([
+    expect(novo.itens?.map((i) => [i.dadoCodigo, i.ordem])).toEqual([
       ['A', 0],
       ['C', 3],
       ['B', 2],

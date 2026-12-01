@@ -183,7 +183,7 @@ export class SolicitacaoDaProtecaoDialogComponent {
   protected readonly marcados = computed(() =>
     this.pendentes().filter((item) => this.chavesMarcadas().has(chaveDe(item))),
   );
-  /** A coluna Cadastro só distingue os itens quando a solicitação mistura tipos de documento e fatos. */
+  /** A coluna Cadastro só distingue os itens quando a solicitação mistura tipos de documento e dados. */
   protected readonly variosCadastros = computed(
     () => new Set(this.pendentes().map((item) => item.tipo)).size > 1,
   );
@@ -290,10 +290,10 @@ export class SolicitacaoDaProtecaoDialogComponent {
   }
 
   private concluirEnvio(data: SolicitacaoDaProtecaoDto): void {
-    const { tiposDeDocumento, fatos } = data;
+    const { tiposDeDocumento, dados } = data;
     this.notifications.success(
       'Solicitação enviada',
-      `${tiposDeDocumento + fatos} item(ns) aguardam a proteção de dados.`,
+      `${tiposDeDocumento + dados} item(ns) aguardam a proteção de dados.`,
     );
     this.visible.set(false);
     this.enviada.emit(data);

@@ -116,7 +116,7 @@ describe('EditorDeFormularioComponent: tipos de restrição que a API oferece', 
     comItem(
       item('CIDADE', 0, {
         apresentacao: { tipoDeCampo: 'MUNICIPIO' },
-        regras: { restricoes: [{ tipo: 'MUNICIPIOS_DA_UF', fatos: ['UF'] }] },
+        regras: { restricoes: [{ tipo: 'MUNICIPIOS_DA_UF', dados: ['UF'] }] },
       }),
     );
     comTipos(SEM_TIPOS_DE_RESTRICAO);

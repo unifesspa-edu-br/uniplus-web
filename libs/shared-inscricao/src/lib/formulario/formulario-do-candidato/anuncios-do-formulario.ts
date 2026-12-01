@@ -23,7 +23,7 @@ function subitensDoGrupo({ grupo, avaliado }: GrupoNoPasso): PerguntaNoPasso[] {
     ocorrencia.campos
       .filter((subitem) => subitem.regras.visivel === VERDADEIRO)
       .map((subitem) => ({
-        codigo: `${grupo.codigo}.${ocorrencia.id}.${subitem.fatoCodigo}`,
+        codigo: `${grupo.codigo}.${ocorrencia.id}.${subitem.dadoCodigo}`,
         rotulo: rotuloDoSubitem(grupo, subitem),
         obrigatoria: subitem.regras.obrigatorio === VERDADEIRO,
       })),
@@ -32,7 +32,7 @@ function subitensDoGrupo({ grupo, avaliado }: GrupoNoPasso): PerguntaNoPasso[] {
 
 function perguntasDoPasso(passo: PassoDoFormulario): PerguntaNoPasso[] {
   const campos = passo.campos.map((c) => ({
-    codigo: c.campo.fatoCodigo,
+    codigo: c.campo.dadoCodigo,
     rotulo: c.campo.apresentacao.rotulo,
     obrigatoria: c.avaliado.regras.obrigatorio === VERDADEIRO,
   }));

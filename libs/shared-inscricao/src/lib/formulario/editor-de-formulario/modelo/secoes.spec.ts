@@ -72,7 +72,7 @@ it('recusa remover página ausente ou revisão fixa', () => {
 });
 
 describe('moverPagina', () => {
-  it('recusa pôr antes a seção cujo item cita fato da seção que fica depois', () => {
+  it('recusa pôr antes a seção cujo item cita dado da seção que fica depois', () => {
     const atual = conteudo({
       paginas: [secao('S1', 0), secao('S2', 1), REVISAO],
       itens: [
@@ -86,7 +86,7 @@ describe('moverPagina', () => {
     expect(moverPagina(atual, 'S2', -1, NOMES).ok).toBe(false);
   });
 
-  it('recusa quando a exibição da seção passaria a citar fato posterior', () => {
+  it('recusa quando a exibição da seção passaria a citar dado posterior', () => {
     const atual = conteudo({
       paginas: [secao('S1', 0), secao('S2', 1, exibidoQuando('A')), REVISAO],
       itens: [item('A', 0, 'S1'), item('B', 1, 'S2')],
@@ -103,7 +103,7 @@ describe('moverPagina', () => {
 
     const resultado = moverPagina(atual, 'S2', -1, NOMES);
 
-    expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.fatoCodigo, i.ordem])).toEqual([
+    expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.dadoCodigo, i.ordem])).toEqual([
       ['A', 1],
       ['B', 0],
     ]);

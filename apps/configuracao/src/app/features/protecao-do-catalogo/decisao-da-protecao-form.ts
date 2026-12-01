@@ -13,7 +13,7 @@ import {
   classificacaoEscolhida,
   hipoteseEscolhida,
 } from '../../shared/protecao-do-catalogo/protecao-de-dados';
-import { classificacoesDoDominio } from '../fatos-candidato/fato-candidato.regras';
+import { classificacoesDoDominio } from '../dados-candidato/dado-candidato.regras';
 
 export const JUSTIFICATIVA_MAXIMA = 2000;
 
@@ -26,9 +26,9 @@ export function justificativaPreenchida(
 export function recomendacoesPara(item: DetalheDaProtecaoDoCatalogoDto | null) {
   if (item === null) return [];
   const doDominio =
-    item.fato === null
+    item.dado === null
       ? null
-      : new Set(classificacoesDoDominio(item.fato.dominio.codigo).map((opcao) => opcao.valor));
+      : new Set(classificacoesDoDominio(item.dado.dominio.codigo).map((opcao) => opcao.valor));
   return CLASSIFICACOES_DE_PROTECAO.filter(
     (opcao) =>
       opcao.valor !== item.classificacaoProtecao.codigo &&

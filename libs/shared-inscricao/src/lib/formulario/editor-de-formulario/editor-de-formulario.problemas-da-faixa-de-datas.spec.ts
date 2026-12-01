@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { CenarioDoEditorDeFormulario, conteudo, fato, item } from './editor-de-formulario.testing';
+import { CenarioDoEditorDeFormulario, conteudo, dado, item } from './editor-de-formulario.testing';
 import { CenarioDaFaixaDeDatas, data } from './faixa-de-datas.testing';
 import { distribuirRecusas } from './modelo/recusas';
 
@@ -60,7 +60,7 @@ describe('EditorDeFormularioComponent: problemas da faixa de datas', () => {
   });
 
   it('marca o limite da faixa que não é número e o liga à mensagem, e o foco vai ao primeiro campo inválido', async () => {
-    cenario.entrada('catalogo', [fato('A'), data('IDADE')]);
+    cenario.entrada('catalogo', [dado('A'), data('IDADE')]);
     cenario.entrada('conteudo', {
       ...conteudo,
       itens: [

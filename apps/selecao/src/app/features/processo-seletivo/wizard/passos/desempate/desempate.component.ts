@@ -3,7 +3,7 @@ import { FalhaDeLeituraComponent } from '@uniplus/shared-ui/components';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 
 import { CriterioDesempateConfigurado, ValidacaoDoPasso } from '../../processo-seletivo.models';
-import { fatosColetadosPelaInscricao } from '../formulario/fatos-coletados-da-inscricao';
+import { dadosColetadosPelaInscricao } from '../formulario/dados-coletados-da-inscricao';
 import { conteudoDaInscricao } from '../formulario/formularios-do-rascunho';
 import { fasesQueColetamInscricao } from '../../shared/descricao-da-fase';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
@@ -13,7 +13,7 @@ import { provePassoDoWizard } from '../../passo-do-wizard';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import { AreasDoDesempate } from './areas-do-desempate.service';
 import { EdicaoDosCriterios } from './edicao-dos-criterios.service';
-import { FatosDoDesempate } from './fatos-do-desempate.service';
+import { DadosDoDesempate } from './dados-do-desempate.service';
 import { GravacaoDoDesempate } from './gravacao-do-desempate.service';
 import { PASSO_FORMULARIO } from '../../processo-seletivo.data';
 import { CriterioDeDesempateComponent } from './criterio-de-desempate.component';
@@ -38,7 +38,7 @@ import { mensagensDoDesempate } from './validacao-do-desempate';
   providers: [
     AreasDoDesempate,
     EdicaoDosCriterios,
-    FatosDoDesempate,
+    DadosDoDesempate,
     GravacaoDoDesempate,
     provePassoDoWizard(DesempatePassoComponent),
   ],
@@ -48,14 +48,14 @@ export class DesempatePassoComponent {
   readonly catalogos = inject(CatalogosDeClassificacao);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   protected readonly areas = inject(AreasDoDesempate);
-  protected readonly fatos = inject(FatosDoDesempate);
+  protected readonly dados = inject(DadosDoDesempate);
   protected readonly gravacao = inject(GravacaoDoDesempate);
 
   private readonly injector = inject(Injector);
 
   constructor() {
     this.catalogos.carregar();
-    this.fatos.carregar();
+    this.dados.carregar();
   }
 
   protected readonly edicao = inject(EdicaoDosCriterios);
@@ -123,7 +123,7 @@ export class DesempatePassoComponent {
       !this.store.emConsulta() &&
       desempateSemDataDeNascimento(
         this.criterios(),
-        fatosColetadosPelaInscricao(this.conteudoDaInscricao()),
+        dadosColetadosPelaInscricao(this.conteudoDaInscricao()),
       ),
   );
 
@@ -201,7 +201,7 @@ export class DesempatePassoComponent {
       criterios: this.criterios(),
       obrigatorio: this.desempateObrigatorio(),
       etapas: this.etapasReferenciaveis(),
-      fatos: this.fatos.porCodigo(),
+      dados: this.dados.porCodigo(),
       situacaoDoQuadro: this.areas.situacaoDoQuadro(),
       rotuloDaArea: (codigo) => this.areas.rotuloDaArea(codigo),
     });

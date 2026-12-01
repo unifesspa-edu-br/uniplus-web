@@ -10,7 +10,7 @@ function objeto(valor: unknown): valor is Readonly<Record<string, unknown>> {
 function posicaoDaParte(lista: readonly unknown[], chave: string): number {
   const indice = lista.findIndex(
     (item) =>
-      objeto(item) && (item['codigo'] ?? item['codigoDoDado'] ?? item['fatoCodigo']) === chave,
+      objeto(item) && (item['codigo'] ?? item['codigoDoDado'] ?? item['dadoCodigo']) === chave,
   );
   return indice >= 0 ? indice : Number(chave);
 }

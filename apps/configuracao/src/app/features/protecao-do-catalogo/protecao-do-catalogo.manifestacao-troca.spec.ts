@@ -14,7 +14,7 @@ import {
   botaoDoRodape,
   campoDaJustificativa,
   clicar,
-  detalheDoFato,
+  detalheDoDado,
   detalheDoLaudo,
   digitar,
   laudo,
@@ -96,7 +96,7 @@ describe('ProtecaoDoCatalogoPage — o formulário da manifestação de um item 
     clicar(botaoDoRodape(pagina.tela, 'Fechar'), 'Fechar');
     await pagina.assentar();
 
-    await abrirItem(pagina, rural, detalheDoFato());
+    await abrirItem(pagina, rural, detalheDoDado());
 
     expect(parecer(RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_NAO_USO)?.checked).toBe(
       false,
@@ -121,7 +121,7 @@ describe('ProtecaoDoCatalogoPage — o formulário da manifestação de um item 
     envio?.flush(null, SEM_CONTEUDO);
     await new Promise((resolver) => setTimeout(resolver));
     await pagina.assentar();
-    pagina.controller.expectOne(`${URL_DA_FILA}/fatos/${rural.id}`).flush(detalheDoFato());
+    pagina.controller.expectOne(`${URL_DA_FILA}/dados/${rural.id}`).flush(detalheDoDado());
   });
 });
 
@@ -145,9 +145,9 @@ describe('ProtecaoDoCatalogoPage — a resposta atrasada do item A com o item B 
       ?.querySelector<HTMLInputElement>('input[type="radio"]');
   };
   const texto = () => formulario().querySelector('textarea') as HTMLTextAreaElement;
-  const RASCUNHO_DE_B = 'Rascunho escrito para o fato rural.';
+  const RASCUNHO_DE_B = 'Rascunho escrito para o dado rural.';
 
-  /** Envia a manifestação do laudo, fecha sem resposta e deixa o rascunho no fato rural. */
+  /** Envia a manifestação do laudo, fecha sem resposta e deixa o rascunho no dado rural. */
   async function enviarAEAbrirB() {
     await abrirItem(pagina, laudo, detalheDoLaudo);
     clicar(
@@ -162,7 +162,7 @@ describe('ProtecaoDoCatalogoPage — a resposta atrasada do item A com o item B 
     );
     clicar(botaoDoRodape(pagina.tela, 'Fechar'), 'Fechar');
     await pagina.assentar();
-    await abrirItem(pagina, rural, detalheDoFato());
+    await abrirItem(pagina, rural, detalheDoDado());
     clicar(
       parecer(RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_NAO_USO),
       'o parecer recomenda não uso',
@@ -222,7 +222,7 @@ describe('ProtecaoDoCatalogoPage — a resposta atrasada do item A com o item B 
     expect(texto().disabled, 'a resposta de A não destrava o envio de B').toBe(true);
     envioDeB?.flush(null, SEM_CONTEUDO);
     await chegarResposta();
-    pagina.controller.expectOne(`${URL_DA_FILA}/fatos/${rural.id}`).flush(detalheDoFato());
+    pagina.controller.expectOne(`${URL_DA_FILA}/dados/${rural.id}`).flush(detalheDoDado());
   });
 
   const envios = () =>
@@ -249,7 +249,7 @@ describe('ProtecaoDoCatalogoPage — a resposta atrasada do item A com o item B 
     expect(repeticao && chaveDe(repeticao)).toBe(chaveOriginal);
     repeticao?.flush(null, SEM_CONTEUDO);
     await chegarResposta();
-    pagina.controller.expectOne(`${URL_DA_FILA}/fatos/${rural.id}`).flush(detalheDoFato());
+    pagina.controller.expectOne(`${URL_DA_FILA}/dados/${rural.id}`).flush(detalheDoDado());
   }
 
   it('B falha de rede, A responde com sucesso e B repete com a mesma chave', async () => {

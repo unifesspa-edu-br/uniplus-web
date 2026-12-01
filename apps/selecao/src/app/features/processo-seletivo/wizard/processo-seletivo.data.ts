@@ -30,10 +30,10 @@ const DEFINICOES = [
   { rotulo: 'Atend. especial', titulo: 'Atendimento especializado' },
   { rotulo: 'Prova presencial' },
   // Penúltimo porque é a superfície de COLETA de tudo que veio antes: Fator de Atenuação, desempate,
-  // eliminação e atendimento especializado podem depender de um fato do candidato, e o domínio
+  // eliminação e atendimento especializado podem depender de um dado do candidato, e o domínio
   // de campos como a condição de atendimento sai da oferta declarada no passo anterior.
   // Continua, como sempre esteve, depois do Cronograma — a política que ancora a apuração de
-  // idade pode apontar o início ou o fim de uma fase, e parte dos campos sai dos fatos que as
+  // idade pode apontar o início ou o fim de uma fase, e parte dos campos sai dos dados que as
   // exigências documentais citam.
   { rotulo: 'Formulários' },
   { rotulo: 'Revisão e publicação' },

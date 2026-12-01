@@ -101,13 +101,13 @@ const CRITERIOS_DESEMPATE = [
 ];
 
 /**
- * O vocabulário fechado de fatos do candidato, como o catálogo institucional o publica. O
+ * O vocabulário fechado de dados do candidato, como o catálogo institucional o publica. O
  * critério de desempate por predicado cita um destes — e só estes, porque o comando resolve o
- * vocabulário sem os fatos de domínio dinâmico.
+ * vocabulário sem os dados de domínio dinâmico.
  */
-const FATOS_CANDIDATO = [
+const DADOS_CANDIDATO = [
   {
-    fato: {
+    dado: {
       id: '01960000-0000-7000-0000-0000000000f1',
       codigo: 'RENDA_PER_CAPITA',
       nome: 'Renda familiar per capita',
@@ -126,7 +126,7 @@ const FATOS_CANDIDATO = [
     ],
   },
   {
-    fato: {
+    dado: {
       id: '01960000-0000-7000-0000-0000000000f2',
       codigo: 'COR_RACA',
       nome: 'Cor ou raça',
@@ -161,7 +161,7 @@ const REGRAS_POR_TIPO: Record<string, readonly unknown[]> = {
  * cadastro termina no recurso e não casa com `/areas`.
  */
 const CATALOGOS: readonly CatalogoMockado[] = [
-  ['configuracao/fatos-candidato', FATOS_CANDIDATO],
+  ['configuracao/dados-candidato', DADOS_CANDIDATO],
   ['configuracao/pesos-area-enem/areas', AREAS_ENEM],
   ['configuracao/pesos-area-enem', PESOS_AREA_ENEM],
   ['configuracao/bases-legais-fada', BASES_LEGAIS_DO_FADA],

@@ -50,7 +50,7 @@ export const TIPOS_DE_ATO = ['RESULTADO_PRELIMINAR', 'RESULTADO_FINAL'].map((cod
   baseLegal: null,
 }));
 
-const FATO_DECLARADO_NA_INSCRICAO = {
+const DADO_DECLARADO_NA_INSCRICAO = {
   descricao: null,
   origem: { codigo: 'DECLARADO', rotulo: 'Declarado' },
   cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'Valor único' },
@@ -70,24 +70,24 @@ const IGUALDADE = [
 ];
 
 /** Texto e data não são citáveis em regra: a API devolve a lista de operadores vazia. */
-function fatoDoCandidato([codigo, nome, dominio]: readonly string[], i: number) {
+function dadoDoCandidato([codigo, nome, dominio]: readonly string[], i: number) {
   return {
-    fato: {
+    dado: {
       id: `01a0d640-0000-7000-8000-0000000000f${i + 1}`,
       codigo,
       nome,
       dominio: { codigo: dominio, rotulo: dominio },
-      ...FATO_DECLARADO_NA_INSCRICAO,
+      ...DADO_DECLARADO_NA_INSCRICAO,
     },
     operadoresAdmitidos: dominio === 'SIM_OU_NAO' ? IGUALDADE : [],
   };
 }
 
-export const FATOS_DO_CANDIDATO = [
+export const DADOS_DO_CANDIDATO = [
   ['MODALIDADE', 'Modalidade', 'TEXTO'],
   ['DATA_NASCIMENTO', 'Data de nascimento', 'DATA'],
   ['OPTOU_PELAS_COTAS_DA_LEI', 'Optou pelas cotas da Lei', 'SIM_OU_NAO'],
-].map(fatoDoCandidato);
+].map(dadoDoCandidato);
 
 export const FASES_DO_CATALOGO = [
   ...TIPOS_DE_FASE,

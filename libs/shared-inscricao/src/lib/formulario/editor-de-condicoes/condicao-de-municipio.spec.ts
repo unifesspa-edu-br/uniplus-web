@@ -7,16 +7,16 @@ import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 
 const MARABA = { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' };
 import { BUSCA_DE_MUNICIPIOS, ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
-import { CondicaoDeFatoComponent } from './condicao-de-fato';
+import { CondicaoDeDadoComponent } from './condicao-de-dado';
 import {
-  fatosEscolhiveis,
-  type FatoDoCatalogo,
-  type FatoEscolhivel,
-} from './condicoes/fatos-escolhiveis';
-import { type CondicaoDeFato } from './condicoes/valor-da-condicao';
+  dadosEscolhiveis,
+  type DadoDoCatalogo,
+  type DadoEscolhivel,
+} from './condicoes/dados-escolhiveis';
+import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
 import { COM_LISTA } from './operadores-de-exemplo.testing';
 
-const MUNICIPIO_DE_RESIDENCIA: FatoDoCatalogo = {
+const MUNICIPIO_DE_RESIDENCIA: DadoDoCatalogo = {
   codigo: 'MUNICIPIO_RESIDENCIA',
   nome: 'Município de residência',
   dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
@@ -26,10 +26,10 @@ const MUNICIPIO_DE_RESIDENCIA: FatoDoCatalogo = {
   operadoresAdmitidos: COM_LISTA,
 };
 
-describe('o fato de município no catálogo do editor', () => {
+describe('o dado de município no catálogo do editor', () => {
   it('só é oferecido quando o hospedeiro tem a busca de onde sai o valor', () => {
-    expect(fatosEscolhiveis([MUNICIPIO_DE_RESIDENCIA])).toEqual([]);
-    expect(fatosEscolhiveis([MUNICIPIO_DE_RESIDENCIA], new Map(), [], true)).toEqual([
+    expect(dadosEscolhiveis([MUNICIPIO_DE_RESIDENCIA])).toEqual([]);
+    expect(dadosEscolhiveis([MUNICIPIO_DE_RESIDENCIA], new Map(), [], true)).toEqual([
       expect.objectContaining({
         codigo: 'MUNICIPIO_RESIDENCIA',
         tipoDominio: 'CATEGORICO_DINAMICO',
@@ -41,23 +41,23 @@ describe('o fato de município no catálogo do editor', () => {
 
 @Component({
   standalone: true,
-  imports: [CondicaoDeFatoComponent],
+  imports: [CondicaoDeDadoComponent],
   template: `
-    <insc-condicao-de-fato
+    <insc-condicao-de-dado
       idBase="teste"
       [condicao]="condicao()"
-      [fatos]="fatos"
+      [dados]="dados"
       (condicaoChange)="condicao.set($event)"
     />
   `,
 })
 class HospedeiroDeTeste {
-  readonly condicao = signal<CondicaoDeFato>({
-    fato: 'MUNICIPIO_RESIDENCIA',
+  readonly condicao = signal<CondicaoDeDado>({
+    dado: 'MUNICIPIO_RESIDENCIA',
     operador: 'IGUAL',
     valor: '',
   });
-  readonly fatos: readonly FatoEscolhivel[] = fatosEscolhiveis(
+  readonly dados: readonly DadoEscolhivel[] = dadosEscolhiveis(
     [MUNICIPIO_DE_RESIDENCIA],
     new Map(),
     [],
@@ -65,7 +65,7 @@ class HospedeiroDeTeste {
   );
 }
 
-describe('a condição sobre fato de município', () => {
+describe('a condição sobre dado de município', () => {
   let fixture: ComponentFixture<HospedeiroDeTeste>;
   let raiz: HTMLElement;
   const busca = vi.fn((termo: string) =>
@@ -120,7 +120,7 @@ describe('a condição sobre fato de município', () => {
 
     expect(busca).toHaveBeenCalledWith('Mar');
     expect(fixture.componentInstance.condicao()).toEqual({
-      fato: 'MUNICIPIO_RESIDENCIA',
+      dado: 'MUNICIPIO_RESIDENCIA',
       operador: 'IGUAL',
       valor: '"1504208"',
     });

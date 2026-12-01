@@ -15,7 +15,7 @@ interface ElementoEnviado {
 }
 
 interface CampoEnviado {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly regras: { readonly restricoes?: readonly RestricaoEnviada[] | null };
 }
 interface RestricaoEnviada {
@@ -44,7 +44,7 @@ export interface RecusaDaRestricao {
 /** As recusas da API distribuídas pelo que a tela mostra: o item, a restrição dele, a página, ou o resumo. */
 export interface RecusasDoConteudo {
   readonly porItem: ReadonlyMap<string, readonly string[]>;
-  /** As que apontam uma restrição, pelo fato do campo — do item ou do campo de grupo. */
+  /** As que apontam uma restrição, pelo dado do campo — do item ou do campo de grupo. */
   readonly porRestricao: ReadonlyMap<string, readonly RecusaDaRestricao[]>;
   readonly porPagina: ReadonlyMap<string, readonly string[]>;
   readonly porTermo: ReadonlyMap<string, readonly string[]>;
@@ -54,7 +54,7 @@ export interface RecusasDoConteudo {
 
 /**
  * Distribui as recusas pelo índice que a API aponta na lista enviada (`conteudo.itens[3].rotulo`).
- * A recusa sem índice — a do grafo, que cita o fato só na mensagem — vai para o resumo.
+ * A recusa sem índice — a do grafo, que cita o dado só na mensagem — vai para o resumo.
  */
 export function distribuirRecusas(
   recusas: readonly Recusa[],
@@ -130,12 +130,12 @@ class DistribuicaoDasRecusas {
   private acumularNoCampo(enviado: CampoEnviado, recusa: Recusa): void {
     const apontada = restricaoApontada(enviado, recusa.field);
     if (apontada === undefined) {
-      acumular(this.porItem, enviado.fatoCodigo, recusa.message);
+      acumular(this.porItem, enviado.dadoCodigo, recusa.message);
       return;
     }
     acumular(
       this.porRestricao,
-      enviado.fatoCodigo,
+      enviado.dadoCodigo,
       recusaDaRestricaoApontada(apontada, recusa.message),
     );
   }

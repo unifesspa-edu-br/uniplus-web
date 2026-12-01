@@ -53,8 +53,8 @@ const APLICACOES: readonly Aplicacoes[] = [
     aplicar: (d, a, fases) => comCampo(d, 'faseChave', faseChaveDoCodigo(fases, a.faseCodigo)),
   },
   {
-    campo: 'fatosComprovados',
-    aplicar: (d, a) => comLista(d, 'dadosComprovados', a.fatosComprovados ?? []),
+    campo: 'dadosComprovados',
+    aplicar: (d, a) => comLista(d, 'dadosComprovados', a.dadosComprovados ?? []),
   },
   { campo: 'etapaChave', aplicar: (d, a) => comCampo(d, 'etapaChave', a.etapaChave ?? undefined) },
   {

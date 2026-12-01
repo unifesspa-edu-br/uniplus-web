@@ -1,7 +1,7 @@
 import { ConsequenciaDoDescumprimentoCodigo } from '@uniplus/shared-data/selecao';
 import {
   conteudoInicial,
-  fatosQueExigemResposta,
+  dadosQueExigemResposta,
   type ConteudoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 
@@ -10,14 +10,14 @@ import type {
   FormularioDoProcessoNoRascunho,
 } from '../../processo-seletivo.models';
 import {
-  fatosColetadosPor,
+  dadosColetadosPor,
   formularioDoServidor,
   type ProcessoComFormularios,
 } from './formulario-do-processo';
 
 /**
  * Os formulários do processo no rascunho (UNI-REQ-0144), identificados pelo código. Cada um é
- * respondido numa fase do cronograma, é obrigatório ou facultativo, e um fato tem um único
+ * respondido numa fase do cronograma, é obrigatório ou facultativo, e um dado tem um único
  * formulário que o coleta. O que o formulário é — inscrição, pedido de isenção — sai das marcas da
  * fase em que é respondido, nunca do código.
  */
@@ -222,8 +222,8 @@ export function comOsFormulariosGravados(
   }, formulario);
 }
 
-/** Os fatos que os OUTROS formulários do rascunho coletam — o que este não pode coletar. */
-export function fatosColetadosPelasOutras(
+/** Os dados que os OUTROS formulários do rascunho coletam — o que este não pode coletar. */
+export function dadosColetadosPelasOutras(
   formularios: readonly Pick<FormularioDoProcessoNoRascunho, 'codigo' | 'conteudo'>[],
   codigo: string,
 ): readonly string[] {
@@ -231,23 +231,23 @@ export function fatosColetadosPelasOutras(
     ...new Set(
       formularios
         .filter((formulario) => formulario.codigo !== codigo)
-        .flatMap((formulario) => fatosColetadosPor(formulario.conteudo)),
+        .flatMap((formulario) => dadosColetadosPor(formulario.conteudo)),
     ),
   ];
 }
 
 /**
- * Os fatos da inscrição que uma regra de outro formulário cita por negação ou com impedimento: a
+ * Os dados da inscrição que uma regra de outro formulário cita por negação ou com impedimento: a
  * inscrição precisa torná-los obrigatórios, e o editor dela não vê aquelas regras (UNI-REQ-0074).
  */
-export function fatosDaInscricaoQueOutrosExigem(
+export function dadosDaInscricaoQueOutrosExigem(
   inscricao: ConteudoDoFormulario,
   outros: readonly Pick<FormularioDoProcessoNoRascunho, 'conteudo'>[],
 ): readonly string[] {
-  const daInscricao = new Set(fatosColetadosPor(inscricao));
+  const daInscricao = new Set(dadosColetadosPor(inscricao));
   return [
-    ...new Set(outros.flatMap((outro) => [...fatosQueExigemResposta(outro.conteudo)])),
-  ].filter((fato) => daInscricao.has(fato));
+    ...new Set(outros.flatMap((outro) => [...dadosQueExigemResposta(outro.conteudo)])),
+  ].filter((dado) => daInscricao.has(dado));
 }
 
 /** Como a aba e as mensagens nomeiam o formulário: o título, ou a fase e a obrigatoriedade. */

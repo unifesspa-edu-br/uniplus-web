@@ -37,7 +37,7 @@ describe('gravarFormulario', () => {
       ],
       itens: [
         {
-          fatoCodigo: 'IDADE',
+          dadoCodigo: 'IDADE',
           ordem: 1,
           paginaCodigo: 'S1',
           apresentacao: { rotulo: 'Idade', tipoDeCampo: 'NUMERO', pedirConfirmacao: false },

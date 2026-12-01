@@ -107,7 +107,7 @@ export class CatalogosDeClassificacao {
   /** A marca da última leitura que deu certo, ou `-1` sem leitura para o processo atual. */
   readonly pesosLidosNaMarca = signal(-1);
   /**
-   * Cada leitura é numerada quando é pedida: uma leitura é posterior a um fato quando foi pedida
+   * Cada leitura é numerada quando é pedida: uma leitura é posterior a um dado quando foi pedida
    * depois dele, e não quando a resposta chega depois. `pesosLeituraPedida` é o número da última
    * pedida; `pesosLidosNaLeitura`, o da última que deu certo.
    */

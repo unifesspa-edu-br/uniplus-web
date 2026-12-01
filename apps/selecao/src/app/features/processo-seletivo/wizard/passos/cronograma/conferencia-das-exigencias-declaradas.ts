@@ -15,13 +15,13 @@ export interface ExigenciaDeclarada {
    */
   readonly semFormulario: boolean;
   /**
-   * O que impede o gatilho de ser gravado — fato fora do catálogo, comparação que o domínio
+   * O que impede o gatilho de ser gravado — dado fora do catálogo, comparação que o domínio
    * não admite, condição sem valor. Vazio quando o gatilho está íntegro, ou quando não há
    * gatilho nenhum.
    */
   readonly problemasDeGatilho: readonly string[];
   /**
-   * As condições do gatilho que citam fato ainda não conhecido na fase da exigência, cada uma
+   * As condições do gatilho que citam dado ainda não conhecido na fase da exigência, cada uma
    * dita com o que fazer para resolvê-la. Vazio quando todas valem nesta fase.
    */
   readonly problemasDeFase: readonly string[];

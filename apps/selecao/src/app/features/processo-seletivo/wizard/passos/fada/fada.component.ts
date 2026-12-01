@@ -31,7 +31,7 @@ import { gravarNoPasso, RESPOSTA_DESCARTADA } from '../../shared/gravacao/gravac
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { conteudoDaInscricao } from '../formulario/formularios-do-rascunho';
 import { fasesQueColetamInscricao } from '../../shared/descricao-da-fase';
 import { leituraDoCampoDecimal } from '../../shared/numero-do-campo';
@@ -46,11 +46,11 @@ import { comoComandoDoFada } from './fada-para-comando';
 import { type CampoDoFada, recusaDoFada } from './recusa-do-fada';
 import { MENSAGEM_SEM_REGRA, validarFada } from './validacao-do-fada';
 import {
-  type NomeDoFato,
-  citaFatoDeElegibilidade,
-  fatosDeElegibilidade,
-  rotuloDoFato,
-} from './fato-de-elegibilidade';
+  type NomeDoDado,
+  citaDadoDeElegibilidade,
+  dadosDeElegibilidade,
+  rotuloDoDado,
+} from './dado-de-elegibilidade';
 
 const MENSAGEM_SEM_CADASTRO =
   'O cadastro do processo precisa estar concluído antes de configurar o Fator de Atenuação.';
@@ -81,7 +81,7 @@ export class FadaPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
   readonly catalogos = inject(CatalogosDeClassificacao);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
-  private readonly catalogoDeFatos = inject(CatalogoDeFatos);
+  private readonly catalogoDeDados = inject(CatalogoDeDados);
   protected readonly basesLegais = inject(BasesLegaisDoFada);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cadastro = inject(CadastroInicial);
@@ -124,7 +124,7 @@ export class FadaPassoComponent {
     this.sincronizarAplicacao();
 
     this.catalogos.carregar();
-    this.catalogoDeFatos.carregar();
+    this.catalogoDeDados.carregar();
   }
 
   readonly regrasFada = computed(() => {
@@ -158,7 +158,7 @@ export class FadaPassoComponent {
   private camposNaTela(): ReadonlySet<CampoDoFada> {
     if (this.store.draft().fada.aplica !== true) return new Set();
     const campos: CampoDoFada[] = ['regra', 'fator', 'teto', 'baseLegal'];
-    return new Set(this.citaElegibilidade() ? [...campos, 'fatoElegibilidade'] : campos);
+    return new Set(this.citaElegibilidade() ? [...campos, 'dadoElegibilidade'] : campos);
   }
 
   /** Leva ao passo em que o formulário de inscrição é montado, de onde saem as opções da escolha. */
@@ -180,39 +180,39 @@ export class FadaPassoComponent {
     return conteudoDaInscricao(draft.formulario, fases);
   });
 
-  /** Se o passo pede o fato que decide quem recebe o acréscimo. */
-  readonly citaElegibilidade = computed(() => citaFatoDeElegibilidade(this.store.draft()));
+  /** Se o passo pede o dado que decide quem recebe o acréscimo. */
+  readonly citaElegibilidade = computed(() => citaDadoDeElegibilidade(this.store.draft()));
 
-  /** Os fatos que podem decidir quem recebe o acréscimo, lidos do formulário de inscrição. */
-  readonly fatosDeElegibilidade = computed(() =>
-    fatosDeElegibilidade(
+  /** Os dados que podem decidir quem recebe o acréscimo, lidos do formulário de inscrição. */
+  readonly dadosDeElegibilidade = computed(() =>
+    dadosDeElegibilidade(
       this.formularioDaInscricao(),
       this.store.draft().formulario.derivacao,
-      this.nomeDoFato(),
+      this.nomeDoDado(),
     ),
   );
 
   /** O nome de cada dado do candidato; sem leitura do cadastro, o código aparece sozinho. */
-  private readonly nomeDoFato = computed<NomeDoFato>(() => {
-    const nomes = new Map(this.catalogoDeFatos.fatos().map((fato) => [fato.codigo, fato.nome]));
+  private readonly nomeDoDado = computed<NomeDoDado>(() => {
+    const nomes = new Map(this.catalogoDeDados.dados().map((dado) => [dado.codigo, dado.nome]));
     return (codigo) => nomes.get(codigo);
   });
 
   /** O dado fora do formulário, escrito como "Nome (CÓDIGO)" na opção mantida e no erro. */
-  readonly rotuloDoFatoForaDoFormulario = computed(() => {
-    const codigo = this.fatoEscolhidoForaDoFormulario();
-    return codigo === null ? null : rotuloDoFato(codigo, this.nomeDoFato()(codigo));
+  readonly rotuloDoDadoForaDoFormulario = computed(() => {
+    const codigo = this.dadoEscolhidoForaDoFormulario();
+    return codigo === null ? null : rotuloDoDado(codigo, this.nomeDoDado()(codigo));
   });
 
   /**
-   * O fato escolhido que deixou de estar no formulário de inscrição como campo de sim ou não,
+   * O dado escolhido que deixou de estar no formulário de inscrição como campo de sim ou não,
    * nem é mais derivado assim pelo processo. Fica visível para quem configura, em vez de sumir
    * do seletor.
    */
-  readonly fatoEscolhidoForaDoFormulario = computed<string | null>(() => {
-    const codigo = this.store.draft().fada.fatoElegibilidadeCodigo;
+  readonly dadoEscolhidoForaDoFormulario = computed<string | null>(() => {
+    const codigo = this.store.draft().fada.dadoElegibilidadeCodigo;
     if (codigo === '') return null;
-    return this.fatosDeElegibilidade().some((fato) => fato.codigo === codigo) ? null : codigo;
+    return this.dadosDeElegibilidade().some((dado) => dado.codigo === codigo) ? null : codigo;
   });
 
   /** O FADA como se lê em consulta, com o rótulo de cada escolha. */
@@ -225,7 +225,7 @@ export class FadaPassoComponent {
       fator: leituraDoCampoDecimal(fada.fator),
       teto: leituraDoCampoDecimal(fada.teto),
       baseLegal: base === undefined ? null : this.basesLegais.rotuloDaBaseLegal(base),
-      fatoElegibilidade: this.leituraDoFatoDeElegibilidade(fada.fatoElegibilidadeCodigo),
+      dadoElegibilidade: this.leituraDoDadoDeElegibilidade(fada.dadoElegibilidadeCodigo),
     };
   });
 
@@ -235,15 +235,15 @@ export class FadaPassoComponent {
     this.tirarRecusa('regra');
   }
 
-  private leituraDoFatoDeElegibilidade(codigo: string): string | null {
+  private leituraDoDadoDeElegibilidade(codigo: string): string | null {
     if (codigo === '') return null;
-    const fato = this.fatosDeElegibilidade().find((item) => item.codigo === codigo);
-    return fato?.rotulo ?? rotuloDoFato(codigo, this.nomeDoFato()(codigo));
+    const dado = this.dadosDeElegibilidade().find((item) => item.codigo === codigo);
+    return dado?.rotulo ?? rotuloDoDado(codigo, this.nomeDoDado()(codigo));
   }
 
-  escolherFatoDeElegibilidade(codigo: string): void {
-    this.store.patchObjectSection('fada', { fatoElegibilidadeCodigo: codigo });
-    this.tirarRecusa('fatoElegibilidade');
+  escolherDadoDeElegibilidade(codigo: string): void {
+    this.store.patchObjectSection('fada', { dadoElegibilidadeCodigo: codigo });
+    this.tirarRecusa('dadoElegibilidade');
   }
 
   escolherBaseLegal(id: string): void {
@@ -288,7 +288,7 @@ export class FadaPassoComponent {
         .escolhiveis()
         .find((base) => base.id === fada.baseLegalDoFadaId)?.identificacao,
       citaElegibilidade: this.citaElegibilidade(),
-      fatoDeElegibilidade: this.leitura().fatoElegibilidade,
+      dadoDeElegibilidade: this.leitura().dadoElegibilidade,
     });
   }
 

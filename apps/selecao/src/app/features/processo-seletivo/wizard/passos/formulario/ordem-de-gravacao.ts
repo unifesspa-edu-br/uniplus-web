@@ -1,9 +1,9 @@
 import {
-  fatosCitadosPeloConteudo,
+  dadosCitadosPeloConteudo,
   type ConteudoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 
-import { fatosColetadosPor } from './formulario-do-processo';
+import { dadosColetadosPor } from './formulario-do-processo';
 
 /** Um formulário na gravação: o que o servidor tem, quando tem, e o que o rascunho quer. */
 export interface FormularioNaGravacao {
@@ -15,22 +15,22 @@ export interface FormularioNaGravacao {
 }
 
 const coletados = (conteudo: ConteudoDoFormulario | null): ReadonlySet<string> =>
-  new Set(conteudo === null ? [] : fatosColetadosPor(conteudo));
+  new Set(conteudo === null ? [] : dadosColetadosPor(conteudo));
 const citados = (conteudo: ConteudoDoFormulario | null): ReadonlySet<string> =>
-  conteudo === null ? new Set() : fatosCitadosPeloConteudo(conteudo);
+  conteudo === null ? new Set() : dadosCitadosPeloConteudo(conteudo);
 const diferenca = (um: ReadonlySet<string>, outro: ReadonlySet<string>): readonly string[] =>
-  [...um].filter((fato) => !outro.has(fato));
-const algumEm = (fatos: readonly string[], conjunto: ReadonlySet<string>): boolean =>
-  fatos.some((fato) => conjunto.has(fato));
+  [...um].filter((dado) => !outro.has(dado));
+const algumEm = (dados: readonly string[], conjunto: ReadonlySet<string>): boolean =>
+  dados.some((dado) => conjunto.has(dado));
 
 /**
  * A ordem em que os formulários gravam. Cada PUT é conferido contra o que os OUTROS têm gravado,
  * então a ordem decide se a gravação passa:
- * - o fato que muda de formulário sai de um antes de entrar no outro, ou o segundo é recusado por
+ * - o dado que muda de formulário sai de um antes de entrar no outro, ou o segundo é recusado por
  *   coletar o que o primeiro ainda coleta (produtor único);
- * - a inscrição que ganha um fato grava antes do formulário que passa a citá-lo, ou a citação é
- *   recusada por apontar fato que ninguém coleta;
- * - a inscrição que perde um fato que outro formulário cita no servidor grava depois dele, ou a
+ * - a inscrição que ganha um dado grava antes do formulário que passa a citá-lo, ou a citação é
+ *   recusada por apontar dado que ninguém coleta;
+ * - a inscrição que perde um dado que outro formulário cita no servidor grava depois dele, ou a
  *   inscrição é recusada por deixar aquela citação órfã.
  *
  * Sem dependência, vale a ordem recebida. Dependências em ciclo não têm ordem que passe; o resto

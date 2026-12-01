@@ -25,18 +25,18 @@ describe('as abas do passo Formulários', () => {
     const [primeira, segunda] = abasDoFormulario(entrada([inscricao(), laudo()]));
 
     expect([primeira.ehInscricao, segunda.ehInscricao]).toEqual([true, false]);
-    expect(primeira.fatosDaInscricao).toBeNull();
-    expect(segunda.fatosDaInscricao).toEqual(['PCD']);
+    expect(primeira.dadosDaInscricao).toBeNull();
+    expect(segunda.dadosDaInscricao).toEqual(['PCD']);
   });
 
-  it('o fato que outro formulário coleta fica indisponível para este', () => {
+  it('o dado que outro formulário coleta fica indisponível para este', () => {
     const comCampo = laudo({
       conteudo: { ...conteudoInicial(), itens: [item('RENDA', 0, 'S1')] },
     });
 
     const [aba] = abasDoFormulario(entrada([inscricao(), comCampo]));
 
-    expect(aba.fatosIndisponiveis).toContain('RENDA');
+    expect(aba.dadosIndisponiveis).toContain('RENDA');
   });
 
   it('o rótulo é o título, ou o nome da fase e a obrigatoriedade', () => {

@@ -17,7 +17,7 @@ export type RecursoDoProcesso =
   | 'cronograma'
   | 'algoritmoContagem'
   | 'classificacao'
-  | 'opcoesDeclaradas'
+  | 'opcoesDosDados'
   | 'fada'
   | 'desempate'
   | 'atendimento'

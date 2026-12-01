@@ -62,7 +62,7 @@ import { IndicadorDosPassos } from './indicador-dos-passos';
 import { NavegacaoDosPassos } from './navegacao-dos-passos';
 import { type CampoNoPasso, type PassoDoFormulario } from './passos-do-formulario';
 import { contemOCampo, tituloDasRecusas } from './recusas-do-servidor';
-import { fatoDaUf } from './regras-do-campo';
+import { dadoDaUf } from './regras-do-campo';
 import { RespostasDoFormulario } from './respostas-do-formulario';
 import {
   chaveDaResposta,
@@ -110,7 +110,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly noProcesso = input<FormularioNoProcesso | null>(null);
   /** As respostas de partida, como as de um caso importado; recomeça quando muda. */
   readonly inicial = input<SimulacaoDoFormulario | null>(null);
-  /** Os fatos que vêm de fora do formulário — respostas de outro formulário, valores calculados. */
+  /** Os dados que vêm de fora do formulário — respostas de outro formulário, valores calculados. */
   readonly pressupostos = input<Readonly<Record<string, ValorJson>>>({});
   /** O nome que ficou gravado de cada município da inscrição enviada; vale enquanto o código for o gravado. */
   readonly municipiosGravados = input<MunicipiosGravados>({});
@@ -135,7 +135,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly idBase = input<string>('formulario-candidato');
   /** Os termos já aceitos, pelo código, como os de uma inscrição retomada; recomeçam com a partida. */
   readonly termosAceitosIniciais = input<readonly string[]>([]);
-  /** As respostas que o candidato não altera, pelo fato. Entram na simulação e o campo só as mostra. */
+  /** As respostas que o candidato não altera, pelo dado. Entram na simulação e o campo só as mostra. */
   readonly respostasFixas = input<Readonly<Partial<Record<string, RespostaFixa>>>>({});
   /**
    * As recusas do servidor. Cada uma aparece ao lado do que recusou e some quando o candidato o muda;
@@ -378,15 +378,15 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   }
 
   protected respostaDaUf(campo: CampoNoPasso): ValorJson | undefined {
-    const fato = fatoDaUf(campo.regra);
-    return fato === null ? undefined : this.dados.respostasComAsFixas()[fato];
+    const dado = dadoDaUf(campo.regra);
+    return dado === null ? undefined : this.dados.respostasComAsFixas()[dado];
   }
 
-  protected rotuloGravado(fato: string): string | null {
+  protected rotuloGravado(dado: string): string | null {
     return rotuloGravadoDa(
       this.municipiosGravados(),
-      chaveDaResposta(fato),
-      this.dados.respostas()[fato],
+      chaveDaResposta(dado),
+      this.dados.respostas()[dado],
     );
   }
 

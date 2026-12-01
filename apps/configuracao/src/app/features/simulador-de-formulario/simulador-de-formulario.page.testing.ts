@@ -30,7 +30,7 @@ export const APRESENTACAO = {
   coleta: {
     itens: [
       {
-        fatoCodigo: 'NOME_SOCIAL',
+        dadoCodigo: 'NOME_SOCIAL',
         ordem: 0,
         paginaCodigo: 'DADOS',
         apresentacao: {
@@ -52,7 +52,7 @@ export const APRESENTACAO = {
         exibicao: null,
         itens: [
           {
-            fatoCodigo: 'NOME_SOCIAL',
+            dadoCodigo: 'NOME_SOCIAL',
             regras: {
               obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.NUNCA, predicado: null },
               exibicao: null,
@@ -70,7 +70,7 @@ export const APRESENTACAO = {
     derivacoes: [],
     agregados: [],
   },
-  pressupostos: { fatos: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
+  pressupostos: { dados: [], datasDeReferenciaDosDados: [], fusoDoEnvio: null },
 } satisfies FormularioApresentado;
 
 /** Um caso do corpus: regras e respostas, sem apresentação. */
@@ -83,15 +83,15 @@ export const CASO = {
         exibicao: null,
         itens: [
           {
-            fatoCodigo: 'TIPO_ENDERECO',
+            dadoCodigo: 'TIPO_ENDERECO',
             regras: regrasDoCampo(SEMPRE),
             oferta: ['ALDEIA', 'URBANO'],
             formato: null,
           },
           {
-            fatoCodigo: 'NOME_ALDEIA',
+            dadoCodigo: 'NOME_ALDEIA',
             regras: regrasDoCampo(SEMPRE, [
-              [{ fato: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }],
+              [{ dado: 'TIPO_ENDERECO', operador: 'IGUAL', valor: 'ALDEIA' }],
             ]),
             oferta: null,
             formato: null,

@@ -15,7 +15,7 @@ import { descreverVinculo, resolverVinculo } from '@uniplus/shared-core/http';
 import { map } from 'rxjs';
 import { codigoComNome } from '@uniplus/shared-utils';
 import { ModalidadeDto, VocabulariosDeConfiguracaoApi } from '@uniplus/shared-data/configuracao';
-import { fatosParaLeitura, resumoDaRegra } from '@uniplus/shared-inscricao/formulario';
+import { dadosParaLeitura, resumoDaRegra } from '@uniplus/shared-inscricao/formulario';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -153,12 +153,12 @@ export class ModalidadesListPage {
 
   /** A regra de aplicabilidade de cada modalidade numa linha. */
   protected readonly quemConcorre = computed<ReadonlyMap<string, string>>(() => {
-    const catalogo = this.store.fatos();
-    const fatos = catalogo === null ? null : fatosParaLeitura(catalogo);
+    const catalogo = this.store.dados();
+    const dados = catalogo === null ? null : dadosParaLeitura(catalogo);
     return new Map(
       this.visao().linhas.map((m) => [
         m.id,
-        resumoDaRegra(condicoesDaResposta(m.regraDeAplicabilidade), fatos),
+        resumoDaRegra(condicoesDaResposta(m.regraDeAplicabilidade), dados),
       ]),
     );
   });
@@ -187,16 +187,16 @@ export class ModalidadesListPage {
     destino: () => document.getElementById('cfg-modalidades-title'),
   });
 
-  /** Os fatos nomeiam as condições da coluna "Quem concorre"; sem eles a linha diz só que há condições. */
-  protected readonly leituraDosFatos = acompanharLeitura({
-    assunto: 'fatos',
-    falha: this.store.falhaDosFatos,
+  /** Os dados nomeiam as condições da coluna "Quem concorre"; sem eles a linha diz só que há condições. */
+  protected readonly leituraDosDados = acompanharLeitura({
+    assunto: 'dados',
+    falha: this.store.falhaDosDados,
     pendente: this.store.catalogo.isLoading,
-    recusada: computed(() => this.store.recusaDosFatos() !== null),
+    recusada: computed(() => this.store.recusaDosDados() !== null),
     recarregar: () => this.store.catalogo.reload(),
     destino: () => document.getElementById('cfg-modalidades-title'),
   });
-  protected readonly recusaDosFatos = this.store.recusaDosFatos;
+  protected readonly recusaDosDados = this.store.recusaDosDados;
 
   /** A linha da modalidade cuja remoção corre, para sinalizá-la. */
   protected readonly removendoId = computed(() =>

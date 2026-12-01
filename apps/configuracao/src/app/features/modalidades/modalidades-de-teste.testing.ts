@@ -4,7 +4,7 @@ import { MODALIDADE } from './modalidades-tabela.testing';
 export const BASE = 'http://localhost:5000';
 export const URL = `${BASE}/api/configuracao/modalidades`;
 export const URL_ADMIN = `${BASE}/api/configuracao/admin/modalidades`;
-export const URL_CATALOGO = `${BASE}/api/configuracao/fatos-candidato`;
+export const URL_CATALOGO = `${BASE}/api/configuracao/dados-candidato`;
 
 const MODALIDADE_AMPLA: ModalidadeDto = {
   ...MODALIDADE,

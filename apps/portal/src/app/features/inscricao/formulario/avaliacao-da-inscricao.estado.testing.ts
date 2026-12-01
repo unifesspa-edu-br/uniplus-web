@@ -15,7 +15,7 @@ import {
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 
 export const PROCESSO = '0199e000-0000-7000-8000-0000000000d1';
-export const DEPENDENCIAS = { fatos: ['CONCORRER_EP', 'FAMILIA.RENDA'], grupos: ['FAMILIA'] };
+export const DEPENDENCIAS = { dados: ['CONCORRER_EP', 'FAMILIA.RENDA'], grupos: ['FAMILIA'] };
 
 export const modalidadesDe = (...nomes: string[]): AvaliacaoDaInscricaoDto['modalidades'] => ({
   derivada: true,
@@ -35,7 +35,7 @@ const documentosDe = (...nomes: string[]): AvaliacaoDaInscricaoDto['documentos']
       ordem: 1,
       documentos: [],
       pendencias: [
-        { fatoCodigo: 'RENDA', rotulo: `Renda de ${nomes.join(', ')}`, secaoCodigo: null },
+        { dadoCodigo: 'RENDA', rotulo: `Renda de ${nomes.join(', ')}`, secaoCodigo: null },
       ],
     },
   ],

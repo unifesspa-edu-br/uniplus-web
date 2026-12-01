@@ -10,7 +10,7 @@ import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 import { DADO_OPCAO } from './vocabulario-do-modelo.testing';
 import { ModeloFormularioEdicaoPage } from './modelo-formulario-edicao.page';
 import {
-  fato,
+  dado,
   modelo,
   montarTelaDeEdicao,
   propagarAlteracoes,
@@ -31,9 +31,9 @@ const valores = [
   { codigo: 'IDENTIDADE_MILITAR', descricao: 'Identidade militar' },
 ];
 const catalogo = {
-  ...fato('DOCUMENTO_IDENTIFICACAO'),
-  fato: {
-    ...fato('DOCUMENTO_IDENTIFICACAO').fato,
+  ...dado('DOCUMENTO_IDENTIFICACAO'),
+  dado: {
+    ...dado('DOCUMENTO_IDENTIFICACAO').dado,
     dominio: DADO_OPCAO,
     valoresDominio: valores.map(({ codigo }) => codigo),
     valoresDominioDeclarados: valores.map((valor, ordem) => ({ ...valor, ordem, ativo: true })),
@@ -41,7 +41,7 @@ const catalogo = {
 };
 const pagina = modelo.conteudo.paginas[0];
 const documento = {
-  fatoCodigo: 'DOCUMENTO_IDENTIFICACAO',
+  dadoCodigo: 'DOCUMENTO_IDENTIFICACAO',
   ordem: 4,
   paginaCodigo: 'DADOS_BASICOS',
   apresentacao: {
@@ -104,7 +104,7 @@ const documentoLidoComOpcaoForaDaLista = {
         tipo: valorDeTeste(TipoRestricaoValorCodigo.OPCOES_PERMITIDAS),
         minimo: null,
         maximo: null,
-        fatos: null,
+        dados: null,
         dataMinima: null,
         dataMaxima: null,
         entradas: [{ quando: null, valores: ['RG', 'DESCONHECIDO'] }],
@@ -157,7 +157,7 @@ describe('Opções do documento na edição do modelo', () => {
   afterEach(() => controller.verify());
 
   async function carregar(): Promise<HTMLElement> {
-    responderCarga(controller, { modelo: modeloComDocumento, fatosExtras: [catalogo] });
+    responderCarga(controller, { modelo: modeloComDocumento, dadosExtras: [catalogo] });
     return propagarAlteracoes(fixture);
   }
 
@@ -170,7 +170,7 @@ describe('Opções do documento na edição do modelo', () => {
   }
 
   async function salvarComOpcaoForaDaLista(indice: number) {
-    responderCarga(controller, { modelo: modeloComOpcaoForaDaLista, fatosExtras: [catalogo] });
+    responderCarga(controller, { modelo: modeloComOpcaoForaDaLista, dadosExtras: [catalogo] });
     const tela = await propagarAlteracoes(fixture);
     tela.querySelectorAll<HTMLInputElement>('insc-opcoes-do-documento input')[indice].click();
     await propagarAlteracoes(fixture);

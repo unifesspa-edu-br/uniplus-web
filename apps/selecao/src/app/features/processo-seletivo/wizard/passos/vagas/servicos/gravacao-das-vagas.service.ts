@@ -15,7 +15,7 @@ import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import {
   GravacaoDosCamposPressupostos,
-  fatosCitadosPelasModalidadesOfertadas,
+  dadosCitadosPelasModalidadesOfertadas,
 } from '../../../shared/campos-pressupostos.service';
 import {
   gravarNoPasso,
@@ -268,7 +268,7 @@ export class GravacaoDasVagas {
     const campos = await this.camposPressupostos.garantirCampos(
       processoId,
       detalhe,
-      fatosCitadosPelasModalidadesOfertadas(detalhe),
+      dadosCitadosPelasModalidadesOfertadas(detalhe),
       'Vagas',
     );
     if (geracao !== this.store.geracao()) return { valid: true };

@@ -15,7 +15,7 @@ import {
 
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import {
   LIMITES_DO_FORMULARIO,
@@ -65,19 +65,19 @@ export class ItemDoFormularioComponent {
   readonly item = input.required<ItemDoFormulario>();
   /** A posição do item na seção, a partir de 1. */
   readonly posicao = input.required<number>();
-  /** Os fatos que as condições do item podem citar. */
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  /** Os dados que as condições do item podem citar. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   /** Prefixo dos ids — único na tela. */
   readonly idBase = input.required<string>();
   /** Se uma regra do formulário exige resposta deste campo (negação ou impedimento). */
   readonly exigeResposta = input<boolean>(false);
-  readonly fatoDesativado = input<boolean>(false);
+  readonly dadoDesativado = input<boolean>(false);
   readonly podeSubir = input<boolean>(false);
   readonly podeDescer = input<boolean>(false);
   readonly disabled = input<boolean>(false);
   /** As recusas da API que apontam este item. */
   readonly erros = input<readonly string[]>([]);
-  /** Os valores do domínio do próprio fato, quando conhecidos: os que as opções permitidas marcam. */
+  /** Os valores do domínio do próprio dado, quando conhecidos: os que as opções permitidas marcam. */
   readonly valoresConhecidos = input<readonly string[]>([]);
   /** Os campos anteriores de onde as opções da seleção podem vir: os de opções que cabem nas dele. */
   readonly fontesDeOpcoes = input<readonly { readonly codigo: string; readonly nome: string }[]>(
@@ -90,7 +90,7 @@ export class ItemDoFormularioComponent {
   /** Os campos de UF anteriores, para o município escolher de onde vêm os municípios. */
   readonly ufs = input<readonly { readonly codigo: string; readonly nome: string }[]>([]);
   readonly tiposDeCampo = input<readonly TipoDeCampoDoVocabulario[]>([]);
-  /** Se o impedimento cabe neste campo (finalidade, tipo e próprio fato citável). */
+  /** Se o impedimento cabe neste campo (finalidade, tipo e próprio dado citável). */
   readonly impedimentoPermitido = input<boolean>(false);
   /** O nível do título: 4 no item da seção, 5 no campo do grupo, que fica sob o título do grupo. */
   readonly nivelDoTitulo = input<4 | 5>(4);
@@ -98,8 +98,8 @@ export class ItemDoFormularioComponent {
   readonly remocaoTravadaPor = input<string | null>(null);
   /** Por que a obrigatoriedade e a exibição não se editam — o parentesco do grupo que inclui o candidato. */
   readonly travadoPor = input<string | null>(null);
-  /** Os fatos que a condição do impedimento cita, o próprio campo primeiro. */
-  readonly fatosDoImpedimento = input<readonly FatoEscolhivel[]>([]);
+  /** Os dados que a condição do impedimento cita, o próprio campo primeiro. */
+  readonly dadosDoImpedimento = input<readonly DadoEscolhivel[]>([]);
 
   readonly camposEditados = output<CamposEditadosDoFormulario>();
   readonly itemChange = output<ItemDoFormulario>();
@@ -110,11 +110,11 @@ export class ItemDoFormularioComponent {
   protected readonly obrigatoriedades = OBRIGATORIEDADES;
   protected readonly sempre = OBRIGATORIEDADE_SEMPRE;
   protected readonly quando = OBRIGATORIEDADE_QUANDO;
-  protected readonly textoSemFatos =
+  protected readonly textoSemDados =
     'Nenhum campo anterior pode ser citado: condições citam só campos que vêm antes deste.';
 
   protected readonly nome = computed(
-    () => this.item().apresentacao.rotulo.trim() || this.item().fatoCodigo,
+    () => this.item().apresentacao.rotulo.trim() || this.item().dadoCodigo,
   );
   protected readonly tipoDeCampo = computed(() =>
     rotuloDoTipoDeCampo(this.tiposDeCampo(), this.item().apresentacao.tipoDeCampo),
@@ -154,7 +154,7 @@ export class ItemDoFormularioComponent {
   protected problemas(
     condicoes: readonly CondicaoEmClausula[],
   ): Readonly<Record<number, string | undefined>> {
-    return problemasDasCondicoes(condicoes, this.fatos());
+    return problemasDasCondicoes(condicoes, this.dados());
   }
 
   protected trocarRestricoes(restricoes: RegrasDoCampo['restricoes']): void {

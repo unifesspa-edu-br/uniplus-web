@@ -1,42 +1,42 @@
 import { quemCita } from './citacoes';
-import { nomeDoFato } from './codigos';
+import { nomeDoDado } from './codigos';
 import { ConteudoDoFormulario, ResultadoDaEdicao } from './tipos';
 
 export function acrescentarPressuposto(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
 ): ConteudoDoFormulario {
-  return { ...conteudo, pressupostos: [...(conteudo.pressupostos ?? []), fatoCodigo] };
+  return { ...conteudo, pressupostos: [...(conteudo.pressupostos ?? []), dadoCodigo] };
 }
 
-/** Remove o pressuposto. Recusa quando uma regra o cita: a condição ficaria sobre fato desconhecido. */
+/** Remove o pressuposto. Recusa quando uma regra o cita: a condição ficaria sobre dado desconhecido. */
 export function removerPressuposto(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
 ): ResultadoDaEdicao {
-  const recusa = recusaDaRetiradaDoPressuposto(conteudo, fatoCodigo, nomes);
+  const recusa = recusaDaRetiradaDoPressuposto(conteudo, dadoCodigo, nomes);
   if (recusa !== null) return { ok: false, recusa };
-  return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, fatoCodigo) };
+  return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, dadoCodigo) };
 }
 
 function recusaDaRetiradaDoPressuposto(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
 ): string | null {
-  const quem = quemCita(conteudo, fatoCodigo)[0];
+  const quem = quemCita(conteudo, dadoCodigo)[0];
   return quem === undefined
     ? null
-    : `Não é possível retirar “${nomeDoFato(nomes, fatoCodigo)}”: ${quem.descricao} cita esse fato.`;
+    : `Não é possível retirar “${nomeDoDado(nomes, dadoCodigo)}”: ${quem.descricao} cita esse dado.`;
 }
 
 export function conteudoSemOPressuposto(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
 ): ConteudoDoFormulario {
   return {
     ...conteudo,
-    pressupostos: (conteudo.pressupostos ?? []).filter((fato) => fato !== fatoCodigo),
+    pressupostos: (conteudo.pressupostos ?? []).filter((dado) => dado !== dadoCodigo),
   };
 }

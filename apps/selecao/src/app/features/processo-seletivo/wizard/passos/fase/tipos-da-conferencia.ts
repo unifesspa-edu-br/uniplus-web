@@ -1,6 +1,6 @@
 import type { BaseLegalConfig, DocumentoDefinicao } from '../../processo-seletivo.models';
 import type { RepeticaoDaExigencia } from '../../shared/exigencias/consulta-das-exigencias';
-import type { GrupoDaProducao } from '../../shared/producao-dos-fatos';
+import type { GrupoDaProducao } from '../../shared/producao-dos-dados';
 import type { NormaDescrita, PublicoDaExigencia } from './resumo-da-exigencia';
 
 /** A repetição do documento na fase e o que o campo "Repetir por" oferece. */

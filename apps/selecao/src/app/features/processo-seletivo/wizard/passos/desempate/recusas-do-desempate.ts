@@ -10,7 +10,7 @@ import {
   desempateUsaAreas,
   desempateUsaEtapa,
   desempateUsaIdadeMinima,
-  desempateUsaPredicadoFato,
+  desempateUsaPredicadoDado,
 } from './desempate-para-comando';
 
 const CRITERIO_GRAVADO_SEM_QUADRO = `compara a nota de área do ENEM, que só existe com a classificação baseada no ENEM pela média ponderada. Troque a regra do critério ou remova-o no passo Desempate e grave o passo, ou marque o ENEM e a média ponderada no passo ${NOME_DO_PASSO_DA_FORMULA}.`;
@@ -131,8 +131,8 @@ function comoFrase(texto: string): string {
   return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}.`;
 }
 
-/** O campo do dado que o critério compara: `classificacao.criterios[i].parametros.fato`. */
-const DADO_DO_CRITERIO = /criterios\[(\d+)\]\.parametros\.fato$/;
+/** O campo do dado que o critério compara: `classificacao.criterios[i].parametros.dado`. */
+const DADO_DO_CRITERIO = /criterios\[(\d+)\]\.parametros\.dado$/;
 
 /**
  * A recusa de um critério que compara um dado que o processo não coleta: a mensagem do servidor,
@@ -164,7 +164,7 @@ export function recusaAoGravarODesempate(
   return alvo === null ? comoFrase(corpo) : `Critério de desempate ${alvo.indice + 1}: ${corpo}.`;
 }
 
-/** O campo de um critério que mostra a recusa: a condição reúne o fato, a comparação e o valor. */
+/** O campo de um critério que mostra a recusa: a condição reúne o dado, a comparação e o valor. */
 export type CampoDoCriterio = 'regra' | 'etapa' | 'idade' | 'condicao' | 'areas';
 
 /** O campo da tela de cada nome que a API ou o rascunho dão a um dado do critério, em minúsculas. */
@@ -175,7 +175,7 @@ const CAMPO_DO_NOME: Readonly<Partial<Record<string, CampoDoCriterio>>> = {
   regraversao: 'regra',
   etaparef: 'etapa',
   idademinima: 'idade',
-  fato: 'condicao',
+  dado: 'condicao',
   operador: 'condicao',
   valor: 'condicao',
   areas: 'areas',
@@ -186,7 +186,7 @@ const CAMPO_NA_TELA: Readonly<Record<CampoDoCriterio, (regraCodigo: string) => b
   regra: () => true,
   etapa: desempateUsaEtapa,
   idade: desempateUsaIdadeMinima,
-  condicao: desempateUsaPredicadoFato,
+  condicao: desempateUsaPredicadoDado,
   areas: desempateUsaAreas,
 };
 

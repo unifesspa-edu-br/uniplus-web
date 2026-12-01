@@ -3,21 +3,21 @@ import { conteudoInicial, REGRAS_INICIAIS } from '@uniplus/shared-inscricao/form
 import { describe, expect, it } from 'vitest';
 
 import { CamposPostosPelasExigencias } from '../../shared/campos-postos-pelas-exigencias';
-import { SECAO_OUTROS_DADOS } from './fatos-coletados-da-inscricao';
+import { SECAO_OUTROS_DADOS } from './dados-coletados-da-inscricao';
 import { comCamposQueAsExigenciasPressupoem } from './campos-pressupostos-da-inscricao';
 import { CATALOGO, secao, item, inscricaoGravada } from './formulario-de-inscricao.testing';
 
 const catalogo = comEscopoPeloCodigo(CATALOGO);
 
 describe('os campos que o processo pressupõe na inscrição', () => {
-  const citados = (...fatos: string[]): ReadonlySet<string> => new Set(fatos);
+  const citados = (...dados: string[]): ReadonlySet<string> => new Set(dados);
 
   it('põe o campo citado na seção "Outros dados", criada antes do primeiro bloco do sistema e sem exibição', () => {
     const resultado = comCamposQueAsExigenciasPressupoem(inscricaoGravada(), {
       citados: citados('RENDA_FAMILIAR'),
       catalogo,
       postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-      fatosDeOutrosFormularios: [],
+      dadosDeOutrosFormularios: [],
     });
 
     const paginas = [...(resultado.paginas ?? [])].sort((a, b) => a.ordem - b.ordem);
@@ -29,7 +29,7 @@ describe('os campos que o processo pressupõe na inscrição', () => {
       'REVISAO_E_ACEITE',
     ]);
     expect(paginas[2].exibicao).toBeNull();
-    expect(resultado.itens?.find((i) => i.fatoCodigo === 'RENDA_FAMILIAR')).toMatchObject({
+    expect(resultado.itens?.find((i) => i.dadoCodigo === 'RENDA_FAMILIAR')).toMatchObject({
       paginaCodigo: SECAO_OUTROS_DADOS,
       apresentacao: { tipoDeCampo: 'NUMERO' },
       regras: { obrigatoriedade: { tipo: 'SEMPRE' } },
@@ -38,7 +38,7 @@ describe('os campos que o processo pressupõe na inscrição', () => {
 
   /** O campo oculto para parte dos candidatos nunca dispararia o gatilho para eles. */
   it('reaproveita a seção "Outros dados" que já existe, tirando a exibição condicional dela', () => {
-    const condicional = [[{ fato: 'PCD', operador: 'IGUAL', valor: true }]];
+    const condicional = [[{ dado: 'PCD', operador: 'IGUAL', valor: true }]];
     const base = inscricaoGravada();
     const comSecao = {
       ...base,
@@ -49,39 +49,39 @@ describe('os campos que o processo pressupõe na inscrição', () => {
       citados: citados('RENDA_FAMILIAR'),
       catalogo,
       postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-      fatosDeOutrosFormularios: [],
+      dadosDeOutrosFormularios: [],
     });
 
     expect(resultado.paginas?.filter((e) => e.codigo === SECAO_OUTROS_DADOS)).toHaveLength(1);
     expect(resultado.paginas?.find((e) => e.codigo === SECAO_OUTROS_DADOS)?.exibicao).toBeNull();
   });
 
-  /** Fora da seção reservada, o fato básico seria recusado como alteração dos dados básicos. */
-  it('não põe fato do conjunto básico, nem antes de o formulário existir no servidor', () => {
+  /** Fora da seção reservada, o dado básico seria recusado como alteração dos dados básicos. */
+  it('não põe dado do conjunto básico, nem antes de o formulário existir no servidor', () => {
     expect(
       comCamposQueAsExigenciasPressupoem(conteudoInicial(), {
         citados: citados('SEXO'),
         catalogo,
         postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-        fatosDeOutrosFormularios: [],
+        dadosDeOutrosFormularios: [],
       }).itens,
     ).toEqual([]);
   });
 
-  /** Um fato tem um único formulário que o coleta: repeti-lo na inscrição é recusado. */
-  it('não põe fato que outra finalidade já coleta', () => {
+  /** Um dado tem um único formulário que o coleta: repeti-lo na inscrição é recusado. */
+  it('não põe dado que outra finalidade já coleta', () => {
     const inscricao = inscricaoGravada();
     expect(
       comCamposQueAsExigenciasPressupoem(inscricao, {
         citados: citados('RENDA_FAMILIAR'),
         catalogo,
         postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-        fatosDeOutrosFormularios: ['RENDA_FAMILIAR'],
+        dadosDeOutrosFormularios: ['RENDA_FAMILIAR'],
       }),
     ).toBe(inscricao);
   });
 
-  it('não põe fato que um grupo do formulário já coleta', () => {
+  it('não põe dado que um grupo do formulário já coleta', () => {
     const inscricao = inscricaoGravada({
       grupos: [
         {
@@ -100,19 +100,19 @@ describe('os campos que o processo pressupõe na inscrição', () => {
         citados: citados('RENDA_FAMILIAR'),
         catalogo,
         postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-        fatosDeOutrosFormularios: [],
+        dadosDeOutrosFormularios: [],
       }),
     ).toBe(inscricao);
   });
 
-  it('não põe campo para fato derivado', () => {
+  it('não põe campo para dado derivado', () => {
     const inscricao = inscricaoGravada();
     expect(
       comCamposQueAsExigenciasPressupoem(inscricao, {
         citados: citados('MODALIDADE'),
         catalogo,
         postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-        fatosDeOutrosFormularios: [],
+        dadosDeOutrosFormularios: [],
       }),
     ).toBe(inscricao);
   });
@@ -122,7 +122,7 @@ describe('os campos que o processo pressupõe na inscrição', () => {
       citados: citados('RENDA_FAMILIAR'),
       catalogo,
       postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-      fatosDeOutrosFormularios: [],
+      dadosDeOutrosFormularios: [],
     });
 
     const semGatilho = comCamposQueAsExigenciasPressupoem(comCampo, {
@@ -131,10 +131,10 @@ describe('os campos que o processo pressupõe na inscrição', () => {
       postosPelasExigencias: CamposPostosPelasExigencias.vazia().comOsQueEntraram([
         'RENDA_FAMILIAR',
       ]),
-      fatosDeOutrosFormularios: [],
+      dadosDeOutrosFormularios: [],
     });
 
-    expect(semGatilho.itens?.map((i) => i.fatoCodigo)).not.toContain('RENDA_FAMILIAR');
+    expect(semGatilho.itens?.map((i) => i.dadoCodigo)).not.toContain('RENDA_FAMILIAR');
     expect(semGatilho.paginas?.map((e) => e.codigo)).not.toContain(SECAO_OUTROS_DADOS);
   });
 
@@ -146,7 +146,7 @@ describe('os campos que o processo pressupõe na inscrição', () => {
         citados: citados(),
         catalogo,
         postosPelasExigencias: CamposPostosPelasExigencias.vazia(),
-        fatosDeOutrosFormularios: [],
+        dadosDeOutrosFormularios: [],
       }),
     ).toBe(inscricao);
   });
@@ -160,7 +160,7 @@ describe('os campos que o processo pressupõe na inscrição', () => {
         item('RENDA_FAMILIAR', 3, 'S1', {
           regras: {
             ...REGRAS_INICIAIS,
-            exibicao: [[{ fato: 'PCD', operador: 'IGUAL', valor: true }]],
+            exibicao: [[{ dado: 'PCD', operador: 'IGUAL', valor: true }]],
           },
         }),
       ],
@@ -171,7 +171,7 @@ describe('os campos que o processo pressupõe na inscrição', () => {
         citados: citados(),
         catalogo,
         postosPelasExigencias: CamposPostosPelasExigencias.vazia().comOsQueEntraram(['PCD']),
-        fatosDeOutrosFormularios: [],
+        dadosDeOutrosFormularios: [],
       }),
     ).toBe(citadoPorCampo);
   });

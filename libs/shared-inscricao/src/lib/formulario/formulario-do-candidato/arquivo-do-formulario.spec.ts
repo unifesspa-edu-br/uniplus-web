@@ -13,7 +13,7 @@ const BASE = {
   paginas: [],
   termos: [],
   coleta: { itens: [], grupos: [] },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
 };
 const APRESENTACAO = {
   rotulo: 'Parentesco',
@@ -25,7 +25,7 @@ const SEMPRE = { obrigatoriedade: { tipo: 'SEMPRE' } };
 
 describe('arquivo importado no simulador', () => {
   it('recusa tipo de restrição desconhecido nas regras importadas', () => {
-    const item = { fatoCodigo: 'CAMPO', regras: { ...SEMPRE, restricoes: [{ tipo: 'OUTRO' }] } };
+    const item = { dadoCodigo: 'CAMPO', regras: { ...SEMPRE, restricoes: [{ tipo: 'OUTRO' }] } };
     const regras = { paginas: [{ codigo: 'DADOS', itens: [item] }] };
 
     expect(lerArquivoDoFormulario(JSON.stringify({ regras }))).toEqual({
@@ -37,7 +37,7 @@ describe('arquivo importado no simulador', () => {
   });
 
   it('recusa formato desconhecido nas regras importadas', () => {
-    const item = { fatoCodigo: 'CAMPO', regras: SEMPRE, formato: 'INVENTADO' };
+    const item = { dadoCodigo: 'CAMPO', regras: SEMPRE, formato: 'INVENTADO' };
     const regras = { paginas: [{ codigo: 'DADOS', itens: [item] }] };
 
     expect(lerArquivoDoFormulario(JSON.stringify({ regras }))).toEqual({
@@ -79,7 +79,7 @@ describe('arquivo importado no simulador', () => {
 
   it('o tipo do campo em texto, sem o código e o rótulo da resposta da API, é recusado com o caminho dele', () => {
     const subitem = {
-      fatoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO',
       ordem: 0,
       apresentacao: { ...APRESENTACAO, tipoDeCampo: 'ESCOLHA_UNICA' },
     };
@@ -93,7 +93,7 @@ describe('arquivo importado no simulador', () => {
 
   it('os valores de um subitem de grupo são conferidos, com o caminho dentro do grupo', () => {
     const subitem = {
-      fatoCodigo: 'PARENTESCO',
+      dadoCodigo: 'PARENTESCO',
       ordem: 0,
       apresentacao: APRESENTACAO,
       valoresSelecionaveis: [null],
@@ -138,21 +138,21 @@ describe('arquivo importado no simulador', () => {
 
   it('os pressupostos do formulário importado são conferidos, com o caminho', () => {
     expect(
-      lerArquivoDoFormulario(JSON.stringify({ ...BASE, pressupostos: { fatos: 'TRABALHA' } })),
+      lerArquivoDoFormulario(JSON.stringify({ ...BASE, pressupostos: { dados: 'TRABALHA' } })),
     ).toMatchObject({
       valido: false,
-      caminho: 'pressupostos.fatos',
+      caminho: 'pressupostos.dados',
     });
     expect(
       lerArquivoDoFormulario(
         JSON.stringify({
           ...BASE,
-          pressupostos: { fatos: [{ fatoCodigo: 'IDADE', calculadoDe: 'DATA_NASCIMENTO' }] },
+          pressupostos: { dados: [{ dadoCodigo: 'IDADE', calculadoDe: 'DATA_NASCIMENTO' }] },
         }),
       ),
     ).toMatchObject({
       valido: false,
-      caminho: 'pressupostos.fatos[0].calculadoDe',
+      caminho: 'pressupostos.dados[0].calculadoDe',
     });
   });
 
@@ -177,7 +177,7 @@ describe('arquivo importado no simulador', () => {
     expect(lido.valido).toBe(true);
     if (!lido.valido) return;
     expect(
-      lido.formulario.coleta.itens.find((c) => c.fatoCodigo === 'TIPO_ENDERECO')?.apresentacao
+      lido.formulario.coleta.itens.find((c) => c.dadoCodigo === 'TIPO_ENDERECO')?.apresentacao
         .tipoDeCampo.codigo,
     ).toBe('ESCOLHA_UNICA');
     expect(lido.simulacao?.respostas).toEqual({ TIPO_ENDERECO: 'URBANO' });
@@ -191,15 +191,15 @@ describe('arquivo importado no simulador', () => {
             codigo: 'DADOS',
             itens: [
               {
-                fatoCodigo: 'CURSOS',
+                dadoCodigo: 'CURSOS',
                 regras: { obrigatoriedade: { tipo: 'NUNCA' } },
                 oferta: ['MED', 'ENF'],
               },
               {
-                fatoCodigo: 'ESPERA',
+                dadoCodigo: 'ESPERA',
                 regras: {
                   obrigatoriedade: { tipo: 'SEMPRE' },
-                  restricoes: [{ tipo: 'OPCOES_DAS_RESPOSTAS', fatos: ['CURSOS'] }],
+                  restricoes: [{ tipo: 'OPCOES_DAS_RESPOSTAS', dados: ['CURSOS'] }],
                 },
               },
             ],
@@ -211,7 +211,7 @@ describe('arquivo importado no simulador', () => {
 
     expect(
       lido.valido &&
-        lido.formulario.coleta.itens.find((c) => c.fatoCodigo === 'ESPERA')?.apresentacao
+        lido.formulario.coleta.itens.find((c) => c.dadoCodigo === 'ESPERA')?.apresentacao
           .tipoDeCampo.codigo,
     ).toBe('ESCOLHA_UNICA');
   });
@@ -223,13 +223,13 @@ describe('arquivo importado no simulador', () => {
           {
             codigo: 'DADOS',
             itens: [
-              { fatoCodigo: 'TEM_DEPENDENTES', regras: SEMPRE },
-              { fatoCodigo: 'IDADE', regras: SEMPRE },
+              { dadoCodigo: 'TEM_DEPENDENTES', regras: SEMPRE },
+              { dadoCodigo: 'IDADE', regras: SEMPRE },
               {
-                fatoCodigo: 'RESPONSAVEL',
+                dadoCodigo: 'RESPONSAVEL',
                 regras: {
                   ...SEMPRE,
-                  exibicao: [[{ fato: 'IDADE', operador: 'MENOR_IGUAL', valor: 17 }]],
+                  exibicao: [[{ dado: 'IDADE', operador: 'MENOR_IGUAL', valor: 17 }]],
                 },
               },
             ],
@@ -239,7 +239,7 @@ describe('arquivo importado no simulador', () => {
                 ocorrencias: { minimo: 0, incluiCandidato: false },
                 regras: {
                   ...SEMPRE,
-                  exibicao: [[{ fato: 'TEM_DEPENDENTES', operador: 'IGUAL', valor: true }]],
+                  exibicao: [[{ dado: 'TEM_DEPENDENTES', operador: 'IGUAL', valor: true }]],
                 },
                 subitens: [],
               },
@@ -249,9 +249,9 @@ describe('arquivo importado no simulador', () => {
       },
     };
     const lido = lerArquivoDoFormulario(JSON.stringify(caso));
-    const tipo = (fato: string): string | undefined =>
+    const tipo = (dado: string): string | undefined =>
       lido.valido
-        ? lido.formulario.coleta.itens.find((c) => c.fatoCodigo === fato)?.apresentacao.tipoDeCampo
+        ? lido.formulario.coleta.itens.find((c) => c.dadoCodigo === dado)?.apresentacao.tipoDeCampo
             .codigo
         : undefined;
 
@@ -271,14 +271,14 @@ describe('arquivo importado no simulador', () => {
       ],
       termos: [],
       coleta: { itens: [campoApresentado('IDADE', 'Idade', 'NUMERO')], grupos: [] },
-      pressupostos: { fatos: [] },
+      pressupostos: { dados: [] },
       regras: {
         paginas: [
           {
             codigo: 'DADOS',
             itens: [
               {
-                fatoCodigo: 'IDADE',
+                dadoCodigo: 'IDADE',
                 regras: { ...SEMPRE, restricoes: [{ tipo: 'FAIXA_NUMERICA', minimo: 16 }] },
               },
             ],

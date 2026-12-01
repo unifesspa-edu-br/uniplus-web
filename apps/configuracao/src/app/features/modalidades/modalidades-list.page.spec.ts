@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PaginaDaListaDeModalidades, V } from './modalidades-list.page.testing';
 import { AC, URL_CATALOGO } from './modalidades-de-teste.testing';
-import { CATALOGO } from './catalogo-de-fatos.fixture';
+import { CATALOGO } from './catalogo-de-dados.fixture';
 import { NATUREZAS } from './modalidades-tabela.testing';
 
 describe('ModalidadesListPage', () => {
@@ -56,14 +56,14 @@ describe('ModalidadesListPage', () => {
     );
   });
 
-  describe('fatos que nomeiam as condições', () => {
+  describe('dados que nomeiam as condições', () => {
     const quemConcorreDeV = () =>
       (
         pagina.fixture.nativeElement.querySelector(
           'tr[data-codigo="V"] td[data-label="Quem concorre"]',
         ) as HTMLElement
       ).textContent?.trim();
-    const problemaDosFatos = (status: number) =>
+    const problemaDosDados = (status: number) =>
       [
         { title: 'Erro', status, code: 'uniplus.x', type: 'about:blank', traceId: '' },
         {
@@ -73,15 +73,15 @@ describe('ModalidadesListPage', () => {
         },
       ] as const;
 
-    async function listaComFatosRecusados(status: number): Promise<void> {
+    async function listaComDadosRecusados(status: number): Promise<void> {
       pagina.pedidoDaLista().flush([AC, V]);
       pagina.pedidoDoCatalogo().flush([AC, V]);
-      pagina.controller.expectOne(URL_CATALOGO).flush(...problemaDosFatos(status));
+      pagina.controller.expectOne(URL_CATALOGO).flush(...problemaDosDados(status));
       await pagina.propagate();
     }
 
-    it('a falha dos fatos mostra o título da API e a nova tentativa devolve os nomes das condições', async () => {
-      await listaComFatosRecusados(500);
+    it('a falha dos dados mostra o título da API e a nova tentativa devolve os nomes das condições', async () => {
+      await listaComDadosRecusados(500);
       expect(quemConcorreDeV()).toBe('Quem atende às condições da regra');
       expect(pagina.fixture.nativeElement.textContent).toContain('Erro');
 
@@ -94,11 +94,11 @@ describe('ModalidadesListPage', () => {
       expect(pagina.fixture.nativeElement.querySelector('ui-falha-de-leitura ui-alert')).toBeNull();
     });
 
-    it('os fatos que não existem mais explicam a coluna sem oferecer nova tentativa', async () => {
-      await listaComFatosRecusados(404);
+    it('os dados que não existem mais explicam a coluna sem oferecer nova tentativa', async () => {
+      await listaComDadosRecusados(404);
 
       expect(pagina.fixture.nativeElement.textContent).toContain(
-        'Fatos das regras não encontrados',
+        'Dados das regras não encontrados',
       );
       expect(pagina.fixture.nativeElement.querySelector('ui-falha-de-leitura ui-alert')).toBeNull();
       expect(pagina.fixture.nativeElement.textContent).not.toContain('Tentar novamente');

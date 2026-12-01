@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import {
   ClassificacaoDeProtecaoCodigo,
-  EscopoFatoCodigo,
+  EscopoDadoCodigo,
   HipoteseLegalTratamentoCodigo,
   OperadorCodigo,
-  type FatoCandidatoComOperadores,
+  type DadoCandidatoComOperadores,
 } from '@uniplus/shared-data/configuracao';
 import {
   SituacaoDoProcessoSeletivoCodigo,
@@ -21,7 +21,7 @@ import {
   ORIGEM_DECLARADA,
   VALOR_UNICO,
 } from '../../../shared/valores-do-catalogo.testing';
-import { CatalogoDeFatos } from '../../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
 import { fase, ID_AVALIACAO, PROCESSO_ID } from '../fase.testing';
 import type { ContextoDaFase } from '../fase-passo.testing';
 import {
@@ -37,8 +37,8 @@ export const idDe = (sufixo: string): string => `fase-AVALIACAO-${sufixo}`;
 
 export const EDICOES_DO_PROCESSO = ['2024', '2025', '2026'];
 
-/** O fato cujas opções são as edições do exame que o processo declara. */
-const FATO_DA_EDICAO: FatoCandidatoComOperadores = {
+/** O dado cujas opções são as edições do exame que o processo declara. */
+const DADO_DA_EDICAO: DadoCandidatoComOperadores = {
   id: '01960000-0000-7000-0000-0000000000e2',
   codigo: 'EDICOES_DO_ENEM',
   nome: 'Edição do ENEM',
@@ -53,7 +53,7 @@ const FATO_DA_EDICAO: FatoCandidatoComOperadores = {
   fonteValores: null,
   formato: null,
   ativo: true,
-  escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+  escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
   classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
   hipoteseLegal: codigoComRotulo(
     HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
@@ -86,7 +86,7 @@ export function aAlternativaDaEdicao(ano: number, motivo: string | null = null) 
         edicaoDoExame: ano,
         motivoDesfavoravelCodigo: motivo,
         enquadramento: [
-          { clausula: 1, fato: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
+          { clausula: 1, dado: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${ano}"` },
         ],
       },
     ],
@@ -106,7 +106,7 @@ export interface OpcoesDaTela {
 
 /**
  * Abre a fase com o que o servidor tem: as edições declaradas na Fórmula, o cadastro de motivos, os
- * motivos que a fase escolheu e o catálogo de fatos com a edição do exame.
+ * motivos que a fase escolheu e o catálogo de dados com a edição do exame.
  */
 export async function abrirAFase(
   tela: ContextoDaFase,
@@ -121,13 +121,13 @@ export async function abrirAFase(
   tela.detectar();
 }
 
-/** O processo com as edições do ENEM que a Fórmula declara e o fato da edição no catálogo. */
+/** O processo com as edições do ENEM que a Fórmula declara e o dado da edição no catálogo. */
 function declararOProcesso(store: ContextoDaFase['store'], opcoes: OpcoesDaTela): void {
   store.processoSeletivoId.set(PROCESSO_ID);
   store.patchObjectSection('classificacao', {
     edicoesEnem: [...(opcoes.edicoes ?? EDICOES_DO_PROCESSO)],
   });
-  TestBed.inject(CatalogoDeFatos).fatos.set([FATO_DA_EDICAO]);
+  TestBed.inject(CatalogoDeDados).dados.set([DADO_DA_EDICAO]);
 }
 
 /** O cadastro de motivos e a escolha do processo, que a seção de motivos lê ao abrir a fase. */

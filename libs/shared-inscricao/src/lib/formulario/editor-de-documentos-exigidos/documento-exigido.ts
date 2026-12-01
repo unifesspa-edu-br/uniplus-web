@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import type { PredicadoNoWire } from '../editor-de-formulario/modelo/tipos';
 import {
@@ -161,7 +161,7 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
         legenda="Exigido só de quem atende a condição"
         textoSemCondicao="Exigido de todo candidato."
         [condicoes]="condicoes()"
-        [fatos]="fatos()"
+        [dados]="dados()"
         [idBase]="idDe('quando')"
         [disabled]="disabled()"
         [erros]="problemas()"
@@ -191,7 +191,7 @@ export class DocumentoExigidoComponent {
   readonly tipos = input.required<readonly OpcaoDoDocumento[]>();
   /** As consequências do descumprimento que a API oferece, com o rótulo dela. */
   readonly consequenciasOferecidas = input.required<readonly ConsequenciaDoDescumprimento[]>();
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
   /** Os dados do candidato que o modelo coleta ou conhece antes; a condição que cita outro é marcada antes do envio. Nulo: sem conferência. */
@@ -209,11 +209,11 @@ export class DocumentoExigidoComponent {
   protected readonly basesLegais = computed(() => this.documento().basesLegais ?? []);
   protected readonly problemas = computed(() => {
     const citaveis = this.citaveis();
-    const problemas = { ...problemasDasCondicoes(this.condicoes(), this.fatos()) };
+    const problemas = { ...problemasDasCondicoes(this.condicoes(), this.dados()) };
     this.condicoes().forEach((condicao, indice) => {
       const semConferir =
-        problemas[indice] !== undefined || citaveis === null || condicao.fato === '';
-      if (!semConferir && !citaveis.has(condicao.fato)) {
+        problemas[indice] !== undefined || citaveis === null || condicao.dado === '';
+      if (!semConferir && !citaveis.has(condicao.dado)) {
         problemas[indice] = 'o modelo não coleta este dado do candidato nem o conhece antes dele';
       }
     });

@@ -146,12 +146,12 @@ export const appRoutes: Routes = [
           import('./features/tipos-ato/tipos-ato.routes').then((m) => m.TIPOS_ATO_ROUTES),
       },
       {
-        path: 'fatos-candidato',
-        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['fatos-candidato'])],
-        data: { breadcrumb: 'Fato do Candidato' },
+        path: 'dados-candidato',
+        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['dados-candidato'])],
+        data: { breadcrumb: 'Dado do Candidato' },
         loadChildren: () =>
-          import('./features/fatos-candidato/fatos-candidato.routes').then(
-            (m) => m.FATOS_CANDIDATO_ROUTES,
+          import('./features/dados-candidato/dados-candidato.routes').then(
+            (m) => m.DADOS_CANDIDATO_ROUTES,
           ),
       },
       {
@@ -175,7 +175,7 @@ export const appRoutes: Routes = [
       {
         path: 'protecao-do-catalogo',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['protecao-do-catalogo'])],
-        data: { breadcrumb: 'Proteção de dados dos tipos de documento e dos fatos do candidato' },
+        data: { breadcrumb: 'Proteção de dados dos tipos de documento e dos dados do candidato' },
         loadChildren: () =>
           import('./features/protecao-do-catalogo/protecao-do-catalogo.routes').then(
             (m) => m.PROTECAO_DO_CATALOGO_ROUTES,

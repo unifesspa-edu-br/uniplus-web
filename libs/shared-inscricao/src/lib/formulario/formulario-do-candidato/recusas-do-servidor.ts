@@ -27,14 +27,14 @@ export function atualizarRecusaDoGrupo(
 function atualizarRecusaDaOcorrencia(
   erro: ErroDoServidor,
   grupo: string,
-  ponto: { ocorrencia: OcorrenciaSimulada; fato: string | null },
+  ponto: { ocorrencia: OcorrenciaSimulada; dado: string | null },
   atual: OcorrenciaSimulada,
 ): readonly ErroDoServidor[] {
-  if (ponto.fato && /\[\d+\]$/.test(erro.campo))
+  if (ponto.dado && /\[\d+\]$/.test(erro.campo))
     return atualizarRecusaIndexada(erro, grupo, ponto.ocorrencia, atual);
   return mesmoValor(
-    respostaRecusada(ponto.ocorrencia, ponto.fato),
-    respostaRecusada(atual, ponto.fato),
+    respostaRecusada(ponto.ocorrencia, ponto.dado),
+    respostaRecusada(atual, ponto.dado),
   )
     ? [erro]
     : [];
@@ -47,8 +47,8 @@ function atualizarRecusaIndexada(
   depois: OcorrenciaSimulada,
 ): readonly ErroDoServidor[] {
   const campo = erro.campo.replace(/\[\d+\]$/, '');
-  const fato = campo.slice(`${grupo}.${antes.id}.`.length);
-  return atualizarRecusasDaLista([erro], campo, antes.respostas?.[fato], depois.respostas?.[fato]);
+  const dado = campo.slice(`${grupo}.${antes.id}.`.length);
+  return atualizarRecusasDaLista([erro], campo, antes.respostas?.[dado], depois.respostas?.[dado]);
 }
 
 function pontoDaRecusa(erro: ErroDoServidor, grupo: string, antes: readonly OcorrenciaSimulada[]) {
@@ -57,13 +57,13 @@ function pontoDaRecusa(erro: ErroDoServidor, grupo: string, antes: readonly Ocor
   if (destino.grupo !== grupo) return null;
   const ocorrencia = antes.find((item) => item.id === destino.identificador);
   return ocorrencia
-    ? { ocorrencia, fato: destino.tipo === 'ocorrencia' ? null : destino.dado }
+    ? { ocorrencia, dado: destino.tipo === 'ocorrencia' ? null : destino.dado }
     : null;
 }
 
-function respostaRecusada(ocorrencia: OcorrenciaSimulada, fato: string | null) {
-  if (fato === null) return ocorrencia.respostas;
-  return ocorrencia.respostas?.[fato];
+function respostaRecusada(ocorrencia: OcorrenciaSimulada, dado: string | null) {
+  if (dado === null) return ocorrencia.respostas;
+  return ocorrencia.respostas?.[dado];
 }
 
 function mesmoValor(a: unknown, b: unknown): boolean {
@@ -74,7 +74,7 @@ function mesmoValor(a: unknown, b: unknown): boolean {
 export function contemOCampo(passo: PassoDoFormulario, campo: string): boolean {
   return (
     passo.campos.some(
-      (c) => campo === c.campo.fatoCodigo || campoIndexado(campo, c.campo.fatoCodigo),
+      (c) => campo === c.campo.dadoCodigo || campoIndexado(campo, c.campo.dadoCodigo),
     ) ||
     passo.grupos.some((g) => campoEm(campo, g.grupo.codigo)) ||
     passo.termos.some((t) => campo === t.termo.codigoNasRegras) ||

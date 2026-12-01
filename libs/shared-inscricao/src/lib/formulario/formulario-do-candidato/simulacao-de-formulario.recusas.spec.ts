@@ -28,7 +28,7 @@ const FORMULARIO: FormularioDoCandidato = {
   ],
   termos: [],
   coleta: { itens: [], grupos: [] },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   regras: { paginas: [{ codigo: 'Inscricao:DADOS', itens: [] }] },
 };
 

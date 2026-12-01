@@ -66,7 +66,7 @@ describe('secoesQueDefinemAsModalidades', () => {
       chave,
       titulo: chave,
       bloco,
-      campos: campos.map((fatoCodigo) => ({ campo: { fatoCodigo } })),
+      campos: campos.map((dadoCodigo) => ({ campo: { dadoCodigo } })),
       grupos: grupos.map((codigo) => ({ grupo: { codigo } })),
     }) as unknown as PassoDoFormulario;
 
@@ -80,7 +80,7 @@ describe('secoesQueDefinemAsModalidades', () => {
 
     expect(
       secoesQueDefinemAsModalidades(passos, {
-        fatos: ['CONCORRER_EP', 'FAMILIA.RENDA'],
+        dados: ['CONCORRER_EP', 'FAMILIA.RENDA'],
         grupos: [],
       }).map((s) => s.chave),
     ).toEqual(['reserva', 'familia']);

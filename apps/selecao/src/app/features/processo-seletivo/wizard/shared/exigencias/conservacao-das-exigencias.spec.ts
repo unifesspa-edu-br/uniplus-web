@@ -4,16 +4,16 @@ import { comando, detalheDaApi, exigenciaDaApi, grupoDaApi } from './exigencias.
 import { exigenciasDe } from './leitura-das-exigencias';
 
 describe('Conservação das exigências', () => {
-  it('conserva a fase ausente, os fatos e os formatos de cada documento', () => {
+  it('conserva a fase ausente, os dados e os formatos de cada documento', () => {
     const formatos = [{ formato: 'PDF', tamanhoMaximoBytesMax: 2048 }];
     const regra = exigenciaDaApi({
       faseId: 'fase-ausente',
-      fatosComprovados: ['ESCOLARIDADE'],
+      dadosComprovados: ['ESCOLARIDADE'],
       requisitos: { formatosPermitidos: formatos },
     });
     const documento = comando(exigenciasDe(detalheDaApi([regra])))[0].documento;
     expect(documento?.momento?.faseId).toBe('fase-ausente');
-    expect(documento?.fatosComprovados).toEqual(['ESCOLARIDADE']);
+    expect(documento?.dadosComprovados).toEqual(['ESCOLARIDADE']);
     expect(documento?.requisitos?.formatosPermitidos).toEqual(formatos);
   });
 

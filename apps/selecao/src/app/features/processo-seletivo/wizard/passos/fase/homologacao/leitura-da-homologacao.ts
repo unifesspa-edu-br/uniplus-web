@@ -1,4 +1,4 @@
-import type { FatoEscolhivel } from '@uniplus/shared-inscricao/formulario';
+import type { DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
 
 import type { RegraDeHomologacao } from '../../../modelos/homologacao.models';
 import {
@@ -11,7 +11,7 @@ export const MOTIVO_NAO_APONTADO = 'não apontado';
 
 /** O que a leitura precisa para nomear o que a regra aponta por código. */
 export interface NomesDaLeitura {
-  readonly fatos: ReadonlyMap<string, FatoEscolhivel>;
+  readonly dados: ReadonlyMap<string, DadoEscolhivel>;
   readonly edicao: RotuloDaEdicao;
   readonly motivo: (codigo: string) => string;
 }
@@ -26,7 +26,7 @@ export function linhasDaRegraDeHomologacao(
 ): readonly string[] {
   return regra.alternativas.flatMap((alternativa, daAlternativa) =>
     alternativa.condicoes.map((condicao, daCondicao) => {
-      const descricao = descricaoDaCondicaoDeHomologacao(condicao, nomes.fatos, nomes.edicao);
+      const descricao = descricaoDaCondicaoDeHomologacao(condicao, nomes.dados, nomes.edicao);
       const codigo = condicao.motivoDesfavoravelCodigo;
       const motivo = codigo === null ? MOTIVO_NAO_APONTADO : nomes.motivo(codigo);
       return `Alternativa ${daAlternativa + 1}, condição ${daCondicao + 1}: ${descricao}. Motivo desfavorável: ${motivo}.`;

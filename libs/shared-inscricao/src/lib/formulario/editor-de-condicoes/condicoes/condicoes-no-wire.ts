@@ -6,7 +6,7 @@ import { interpretar } from './valor-da-condicao';
  * (`true`, `18`, `"PRETA"`, `["AC", "LB_PPI"]`), e não texto.
  */
 export interface CondicaoNoWire<O = string> {
-  readonly fato: string;
+  readonly dado: string;
   readonly operador: O;
   readonly valor: unknown;
 }
@@ -48,7 +48,7 @@ export function deClausulasDoWire(
   return (clausulas ?? []).flatMap((condicoes, indice) =>
     condicoes.map((condicao) => ({
       clausula: indice + 1,
-      fato: condicao.fato,
+      dado: condicao.dado,
       operador: codigoDoOperador(condicao.operador),
       valor: JSON.stringify(condicao.valor),
     })),
@@ -66,7 +66,7 @@ export function paraClausulasDoWire(condicoes: readonly CondicaoEmClausula[]): C
       condicoes
         .filter((condicao) => condicao.clausula === numero)
         .map((condicao) => ({
-          fato: condicao.fato,
+          dado: condicao.dado,
           operador: condicao.operador,
           valor: interpretar(condicao.valor) ?? condicao.valor,
         })),
@@ -77,7 +77,7 @@ export function paraClausulasDoWire(condicoes: readonly CondicaoEmClausula[]): C
 /**
  * O mesmo predicado com o operador de cada condição trocado pelo que o tradutor devolve para o
  * código dele. O operador de entrada é texto, ou o tipo que a chamada declarar em `E`. A ordem das
- * cláusulas e das condições, o fato e o valor seguem como estão; o predicado ausente (`null` ou
+ * cláusulas e das condições, o dado e o valor seguem como estão; o predicado ausente (`null` ou
  * `undefined`) continua ausente.
  */
 export function predicadoComOperadores<O, E = string>(

@@ -197,7 +197,7 @@ export class GravacaoDosFormularios {
     processoId: string,
     faseIdPorCodigo: ReadonlyMap<string, string>,
   ): Promise<ValidacaoDoPasso | null> {
-    const temporal = await this.cadastro.definirReferenciaTemporalFatos(
+    const temporal = await this.cadastro.definirReferenciaTemporalDados(
       processoId,
       comoComandoDeReferenciaTemporal(
         this.store.draft().formulario.referenciaTemporal,
@@ -216,7 +216,7 @@ export class GravacaoDosFormularios {
 
   /**
    * A recusa que aponta um item, uma página, um grupo ou um termo vai para ele no editor da aba; o
-   * resto — a do grafo, que só cita o fato na mensagem — volta como mensagem do passo.
+   * resto — a do grafo, que só cita o dado na mensagem — volta como mensagem do passo.
    */
   private aplicarRecusa(desfecho: DesfechoComRecusa): readonly string[] {
     const { recusada: formulario, problem, corpoEnviado } = desfecho;

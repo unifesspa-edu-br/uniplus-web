@@ -1,6 +1,6 @@
 import type { CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 import {
-  FatoDoFormulario,
+  DadoDoFormulario,
   ItemDoFormulario,
   LimiteDeDataNoWire,
   OpcoesCondicionadas,
@@ -24,7 +24,7 @@ export const CASAS_DECIMAIS_DA_FAIXA = 4;
 
 /** Sobre quais condições do campo uma restrição de opções faz sentido. */
 export interface CondicoesDoAcrescimo {
-  /** O domínio do fato enumera valores, para as opções permitidas os marcarem. */
+  /** O domínio do dado enumera valores, para as opções permitidas os marcarem. */
   readonly temValoresConhecidos: boolean;
   /** Há campo anterior de onde as opções venham. */
   readonly temFontesDeOpcoes: boolean;
@@ -63,7 +63,7 @@ export function restricaoNova(tipo: CodigoDoTipoDeRestricao): RestricaoDeValor {
     case RESTRICAO_OPCOES_PERMITIDAS:
       return { tipo, entradas: [entradaDeOpcoesNova()] };
     case RESTRICAO_OPCOES_DAS_RESPOSTAS:
-      return { tipo, fatos: [] };
+      return { tipo, dados: [] };
     case RESTRICAO_FAIXA_DE_DATA:
       return { tipo, dataMinima: null, dataMaxima: null };
     default:
@@ -89,8 +89,8 @@ export function limiteDeDataNovo(referencia: string): LimiteDeDataNoWire {
  * valores, os da fonte contidos nos do alvo; quando nenhum enumera, a mesma fonte de valores.
  */
 export function opcoesDaFonteCabemNoAlvo(
-  alvo: FatoComValores,
-  fonte: FatoComValores,
+  alvo: DadoComValores,
+  fonte: DadoComValores,
   dominiosDinamicos: ReadonlyMap<string, readonly string[]> = new Map(),
 ): boolean {
   if (fonte.dominio.codigo !== alvo.dominio.codigo) return false;
@@ -100,7 +100,7 @@ export function opcoesDaFonteCabemNoAlvo(
   return daFonte !== null && doAlvo !== null && [...daFonte].every((valor) => doAlvo.has(valor));
 }
 
-function mesmaFonteDeValores(a: FatoComValores, b: FatoComValores): boolean {
+function mesmaFonteDeValores(a: DadoComValores, b: DadoComValores): boolean {
   return (a.fonteValores?.codigo ?? null) === (b.fonteValores?.codigo ?? null);
 }
 
@@ -109,38 +109,38 @@ function mesmaFonteDeValores(a: FatoComValores, b: FatoComValores): boolean {
  * antes do formulário — cujas opções cabem nas dele, em ordem de nome.
  */
 export function fontesDasOpcoes(
-  catalogo: readonly FatoDoFormulario[],
+  catalogo: readonly DadoDoFormulario[],
   citaveis: ReadonlySet<string>,
   alvoCodigo: string,
-): readonly FatoDoFormulario[] {
-  const alvo = catalogo.find((fato) => fato.codigo === alvoCodigo);
+): readonly DadoDoFormulario[] {
+  const alvo = catalogo.find((dado) => dado.codigo === alvoCodigo);
   if (alvo === undefined) return [];
   return catalogo
-    .filter((fato) => ehFonteDasOpcoes(fato, alvo, citaveis))
+    .filter((dado) => ehFonteDasOpcoes(dado, alvo, citaveis))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 function ehFonteDasOpcoes(
-  fato: FatoDoFormulario,
-  alvo: FatoDoFormulario,
+  dado: DadoDoFormulario,
+  alvo: DadoDoFormulario,
   citaveis: ReadonlySet<string>,
 ): boolean {
   return (
-    fato.codigo !== alvo.codigo && citaveis.has(fato.codigo) && opcoesDaFonteCabemNoAlvo(alvo, fato)
+    dado.codigo !== alvo.codigo && citaveis.has(dado.codigo) && opcoesDaFonteCabemNoAlvo(alvo, dado)
   );
 }
 
-type FatoComValores = Pick<
-  FatoDoFormulario,
+type DadoComValores = Pick<
+  DadoDoFormulario,
   'codigo' | 'dominio' | 'fonteValores' | 'valoresDominio'
 >;
 
 /** Os valores enumerados do domínio — do catálogo ou do processo —; nulo no domínio que não os enumera. */
 function valoresDoDominio(
-  fato: FatoComValores,
+  dado: DadoComValores,
   dominiosDinamicos: ReadonlyMap<string, readonly string[]>,
 ): ReadonlySet<string> | null {
-  if ((fato.valoresDominio ?? []).length > 0) return new Set(fato.valoresDominio);
-  const dinamicos = dominiosDinamicos.get(fato.codigo);
+  if ((dado.valoresDominio ?? []).length > 0) return new Set(dado.valoresDominio);
+  const dinamicos = dominiosDinamicos.get(dado.codigo);
   return dinamicos === undefined ? null : new Set(dinamicos);
 }

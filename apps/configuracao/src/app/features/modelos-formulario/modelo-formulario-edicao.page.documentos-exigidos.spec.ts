@@ -3,7 +3,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import {
   ConsequenciaDoDescumprimentoCodigo,
   OperadorCodigo,
-  type FatoDoCatalogoDto,
+  type DadoDoCatalogoDto,
   type ModeloFormularioView,
 } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -21,7 +21,7 @@ import {
 } from './modelo-formulario-edicao.page.documentos-exigidos.testing';
 import {
   FASES,
-  fato,
+  dado,
   modelo,
   montarTelaDeEdicao,
   responderCarga,
@@ -37,7 +37,7 @@ const { ELIMINA_DO_PROCESSO, RETIRA_A_MODALIDADE, RETIRA_O_ACRESCIMO } =
   ConsequenciaDoDescumprimentoCodigo;
 const SEM_CONSEQUENCIA = { codigo: '', rotulo: 'Sem consequência definida' };
 const GESTANTE = [
-  [{ fato: 'GESTANTE', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
+  [{ dado: 'GESTANTE', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true }],
 ];
 
 describe('ModeloFormularioEdicaoPage', () => {
@@ -54,9 +54,9 @@ describe('ModeloFormularioEdicaoPage', () => {
 
   async function carregar(
     doModelo: ModeloFormularioView = modelo,
-    fatosExtras: readonly FatoDoCatalogoDto[] = [],
+    dadosExtras: readonly DadoDoCatalogoDto[] = [],
   ): Promise<HTMLElement> {
-    responderCarga(controller, { modelo: doModelo, fatosExtras, fases: FASES, falhando: [] });
+    responderCarga(controller, { modelo: doModelo, dadosExtras, fases: FASES, falhando: [] });
     return acoes().propagar();
   }
 
@@ -74,7 +74,7 @@ describe('ModeloFormularioEdicaoPage', () => {
     const [atestado, novo] = documentosExigidos;
     expect(atestado).toMatchObject({
       tipoDocumentoCodigo: 'ATESTADO',
-      quando: [[{ fato: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: true }]],
+      quando: [[{ dado: 'ESCOLA_PUBLICA', operador: OperadorCodigo.IGUAL, valor: true }]],
     });
     expect(novo).toMatchObject({ faseCodigo: 'INSCRICAO', quando: null });
   });
@@ -97,12 +97,12 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(tela.querySelector(`#${idDoDocumento(0, 'base-0-ref')}`)).toBe(antes);
   });
 
-  it('oferece o fato de município que a condição do documento cita', async () => {
+  it('oferece o dado de município que a condição do documento cita', async () => {
     const municipio = [
-      [{ fato: 'MUNICIPIO', operador: valorDeTeste(OperadorCodigo.ALGUM_DE), valor: ['1500000'] }],
+      [{ dado: 'MUNICIPIO', operador: valorDeTeste(OperadorCodigo.ALGUM_DE), valor: ['1500000'] }],
     ];
     const extra = {
-      fato: { ...fato('MUNICIPIO').fato, dominio: DADO_OPCAO, fonteValores: FONTE_MUNICIPIOS },
+      dado: { ...dado('MUNICIPIO').dado, dominio: DADO_OPCAO, fonteValores: FONTE_MUNICIPIOS },
       operadoresAdmitidos: [{ codigo: OperadorCodigo.ALGUM_DE, rotulo: 'é um de' }],
     };
 

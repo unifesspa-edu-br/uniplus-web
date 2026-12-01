@@ -47,7 +47,7 @@ const FAIXA_DE_NASCIMENTO = (
         codigo: 'DADOS',
         itens: [
           {
-            fatoCodigo: 'NASCIMENTO',
+            dadoCodigo: 'NASCIMENTO',
             regras: {
               obrigatoriedade: { tipo: 'SEMPRE' },
               restricoes: [{ tipo: 'FAIXA_DE_DATA', dataMinima, dataMaxima }],
@@ -135,7 +135,7 @@ describe('interpretador do formulário — recusas', () => {
         paginas: [
           {
             codigo: 'DADOS',
-            itens: [{ fatoCodigo: 'IDADE', regras: { obrigatoriedade: { tipo: 'QUANDO' } } }],
+            itens: [{ dadoCodigo: 'IDADE', regras: { obrigatoriedade: { tipo: 'QUANDO' } } }],
           },
         ],
       },
@@ -159,7 +159,7 @@ describe('interpretador do formulário — recusas', () => {
         {},
       );
 
-    expect(recusaDe({ itens: [{ fatoCodigo: 'IDADE' }] })).toMatchObject({
+    expect(recusaDe({ itens: [{ dadoCodigo: 'IDADE' }] })).toMatchObject({
       valida: false,
       erro: { caminho: 'paginas[0].itens[0].regras' },
     });
@@ -234,7 +234,7 @@ const NOME_CIVIL = {
       codigo: 'DADOS',
       itens: [
         {
-          fatoCodigo: 'NOME',
+          dadoCodigo: 'NOME',
           regras: { obrigatoriedade: { tipo: 'SEMPRE' } },
           formato: 'NOME_PESSOA',
         },
@@ -251,7 +251,7 @@ function campoNome(nome: string, fixos: ReadonlySet<string>): CampoAvaliado {
 
 describe('interpretador do formulário — resposta fixa', () => {
   it.each(['Maria S. Silva', 'Fernanda', 'Fernanda Drumond 2'])(
-    'a resposta fixa "%s" não passa pela conferência do formato e resolve o fato',
+    'a resposta fixa "%s" não passa pela conferência do formato e resolve o dado',
     (nome) => {
       const campo = campoNome(nome, new Set(['NOME']));
 

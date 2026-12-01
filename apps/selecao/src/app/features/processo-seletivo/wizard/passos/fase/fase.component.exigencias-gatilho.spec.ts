@@ -1,5 +1,5 @@
 import {
-  EscopoFatoCodigo,
+  EscopoDadoCodigo,
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -13,7 +13,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { OperadorCodigo } from '@uniplus/shared-data/configuracao';
 import { item } from '../formulario/formulario-de-inscricao.testing';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { fase, ID_CPF, ID_HOMOLOGACAO } from './fase.testing';
 import { identificadorDaRegra, usarFase, type ContextoDaFase } from './fase-passo.testing';
 
@@ -51,7 +51,7 @@ describe('FasePassoComponent', () => {
      * O gatilho só cita o que já se sabe do candidato na fase em que o documento é cobrado: o
      * dado coletado pela habilitação não condiciona documento da avaliação, que vem antes.
      */
-    describe('gatilho com fatos de outros formulários', () => {
+    describe('gatilho com dados de outros formulários', () => {
       const LAUDO = {
         id: '01960000-0000-7000-0000-0000000000e1',
         codigo: 'LAUDO_RECENTE',
@@ -66,7 +66,7 @@ describe('FasePassoComponent', () => {
         valoresDominioDeclarados: null,
         fonteValores: null,
         ativo: true,
-        escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+        escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
         classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
         hipoteseLegal: codigoComRotulo(
           HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
@@ -78,7 +78,7 @@ describe('FasePassoComponent', () => {
       };
 
       beforeEach(() => {
-        TestBed.inject(CatalogoDeFatos).fatos.set([LAUDO]);
+        TestBed.inject(CatalogoDeDados).dados.set([LAUDO]);
         comCronograma(
           fase({}),
           fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
@@ -112,8 +112,8 @@ describe('FasePassoComponent', () => {
       it('não oferece na fase anterior o dado que a habilitação coleta', () => {
         expect(
           gatilho()
-            .fatosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
-            .map((fato) => fato.codigo),
+            .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
+            .map((dado) => dado.codigo),
         ).toEqual([]);
         expect(nativo.querySelector('.doc-item__gatilho')?.textContent).toContain(
           'Nenhum dado do candidato é conhecido até esta fase para condicionar o documento.',
@@ -129,14 +129,14 @@ describe('FasePassoComponent', () => {
 
         expect(
           gatilho()
-            .fatosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
-            .map((fato) => fato.codigo),
+            .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
+            .map((dado) => dado.codigo),
         ).toEqual(['LAUDO_RECENTE']);
       });
 
       it('mostra na condição gravada o que fazer para o gatilho valer', () => {
         gatilho().escreverCondicoes(ID_CPF, [
-          { clausula: 1, fato: 'LAUDO_RECENTE', operador: 'IGUAL', valor: 'true' },
+          { clausula: 1, dado: 'LAUDO_RECENTE', operador: 'IGUAL', valor: 'true' },
         ]);
         detectar();
 

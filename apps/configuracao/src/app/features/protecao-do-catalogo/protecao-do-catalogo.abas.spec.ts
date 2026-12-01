@@ -17,7 +17,7 @@ import {
   URL_DAS_DECISOES as DECISOES,
   abrirAbaDeDecisoes,
   clicar,
-  decisaoDoFato,
+  decisaoDoDado,
   decisaoDoTipo,
   laudo,
   montarPagina,
@@ -54,7 +54,7 @@ describe('ProtecaoDoCatalogoPage — abas e decisões registradas', () => {
   const navegar = (): Promise<void> => navegarNaPagina(pagina);
   const abrirAba = (
     consulta: string,
-    itens: readonly DecisaoDaProtecaoDto[] = [decisaoDoFato, decisaoDoTipo],
+    itens: readonly DecisaoDaProtecaoDto[] = [decisaoDoDado, decisaoDoTipo],
     cabecalhos: Record<string, string> = {},
   ): Promise<HTMLElement> => abrirAbaDeDecisoes(pagina, consulta, itens, cabecalhos);
   const botoes = (tela: HTMLElement, texto: string): HTMLButtonElement[] =>
@@ -135,7 +135,7 @@ describe('ProtecaoDoCatalogoPage — abas e decisões registradas', () => {
     const linha = Array.from(tela.querySelectorAll('tbody tr')).map((tr) =>
       tr.textContent?.replace(/\s+/gu, ' ').trim(),
     );
-    expect(linha[0]).toBe('Renda familiar bruta Fato do candidato Devolução Pessoal 31/10/2026');
+    expect(linha[0]).toBe('Renda familiar bruta Dado do candidato Devolução Pessoal 31/10/2026');
     expect(linha[1]).toContain('Ajuste recomendado');
     expect(
       Array.from(tela.querySelectorAll('tbody td')).every((td) =>
@@ -165,14 +165,14 @@ describe('ProtecaoDoCatalogoPage — abas e decisões registradas', () => {
     expect(pedido.request.params.get('ate')).toBe('2026-10-31');
     expect(pedido.request.params.get('busca')).toBe('renda');
     expect(pedido.request.params.get('minhas')).toBe('true');
-    pedido.flush([decisaoDoFato]);
+    pedido.flush([decisaoDoDado]);
     await assentar();
 
     const tela = fixture.nativeElement as HTMLElement;
     expect(botoes(tela, 'Devolvido')[0].getAttribute('aria-pressed')).toBe('true');
     expect(botoes(tela, 'Ajuste recomendado')[0].getAttribute('aria-pressed')).toBe('true');
     expect(botoes(tela, 'Aprovado')[0].getAttribute('aria-pressed')).toBe('false');
-    expect(botoes(tela, 'Fato do candidato')[0].getAttribute('aria-pressed')).toBe('true');
+    expect(botoes(tela, 'Dado do candidato')[0].getAttribute('aria-pressed')).toBe('true');
     expect(tela.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe('renda');
     expect(tela.querySelector<HTMLInputElement>('.checkbox input')?.checked).toBe(true);
     const datas = Array.from(tela.querySelectorAll<HTMLInputElement>('input[type="date"]')).map(
@@ -193,13 +193,13 @@ describe('ProtecaoDoCatalogoPage — abas e decisões registradas', () => {
     expect(devolvido.request.params.getAll('ato')).toEqual([
       DecidirProtecaoDoCatalogoRequestDecisao.DEVOLUCAO,
     ]);
-    devolvido.flush([decisaoDoFato]);
+    devolvido.flush([decisaoDoDado]);
     await assentar();
     expect(router().url).toBe(
       `/?aba=decisoes&ato=${DecidirProtecaoDoCatalogoRequestDecisao.DEVOLUCAO}`,
     );
 
-    botoes(tela, 'Fato do candidato')[0].click();
+    botoes(tela, 'Dado do candidato')[0].click();
     await navegar();
     controller
       .expectOne(
@@ -207,7 +207,7 @@ describe('ProtecaoDoCatalogoPage — abas e decisões registradas', () => {
           r.url === DECISOES &&
           r.params.get('cadastro') === ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO,
       )
-      .flush([decisaoDoFato]);
+      .flush([decisaoDoDado]);
     await assentar();
 
     clicar(tela.querySelector<HTMLInputElement>('.checkbox input'));
@@ -251,9 +251,9 @@ describe('ProtecaoDoCatalogoPage — abas e decisões registradas', () => {
     await navegar();
     controller
       .expectOne((r) => r.url === DECISOES && r.params.get('ate') === '2026-10-20')
-      .flush([decisaoDoFato]);
+      .flush([decisaoDoDado]);
     await assentar();
-    expect(tela.querySelector('tbody')?.textContent).toContain(decisaoDoFato.itemNome);
+    expect(tela.querySelector('tbody')?.textContent).toContain(decisaoDoDado.itemNome);
   });
 
   it('o período vai à API e a data final antes da inicial avisa sem pedir', async () => {

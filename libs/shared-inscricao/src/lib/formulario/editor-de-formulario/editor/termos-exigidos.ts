@@ -45,7 +45,7 @@ import { TermoDoFormularioComponent } from '../termo-do-formulario';
               [termo]="termo"
               [disponivel]="termoDisponivel(termo.termo.termoId)"
               [posicao]="posicao + 1"
-              [fatos]="contexto().fatosDosTermos"
+              [dados]="contexto().dadosDosTermos"
               [idBase]="idDoTermo(idBase(), termo.codigo)"
               [podeSubir]="posicao > 0"
               [podeDescer]="posicao < termos().length - 1"

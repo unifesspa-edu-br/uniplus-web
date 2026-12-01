@@ -30,14 +30,14 @@ const COM_FAIXA_DE_DATA: FormularioDoCandidato = {
     itens: [campoApresentado('NASCIMENTO', 'Data de nascimento', 'DATA')],
     grupos: [],
   },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   regras: {
     paginas: [
       {
         codigo: SECAO,
         itens: [
           {
-            fatoCodigo: 'NASCIMENTO',
+            dadoCodigo: 'NASCIMENTO',
             regras: {
               obrigatoriedade: { tipo: 'SEMPRE' },
               restricoes: [
@@ -55,7 +55,7 @@ const COM_FAIXA_DE_DATA: FormularioDoCandidato = {
   },
 };
 
-/** Um formulário cujo campo depende de um fato que ele não pergunta: o pressuposto TRABALHA. */
+/** Um formulário cujo campo depende de um dado que ele não pergunta: o pressuposto TRABALHA. */
 const FORMULARIO: FormularioDoCandidato = {
   paginas: [
     {
@@ -77,17 +77,17 @@ const FORMULARIO: FormularioDoCandidato = {
         codigo: SECAO,
         itens: [
           {
-            fatoCodigo: 'TURNO_NOTURNO',
+            dadoCodigo: 'TURNO_NOTURNO',
             regras: {
               obrigatoriedade: { tipo: 'SEMPRE' },
-              exibicao: [[{ fato: 'TRABALHA', operador: 'IGUAL', valor: true }]],
+              exibicao: [[{ dado: 'TRABALHA', operador: 'IGUAL', valor: true }]],
             },
           },
         ],
       },
     ],
   },
-  pressupostos: { fatos: [{ fatoCodigo: 'TRABALHA', calculadoDe: ['VINCULO_EMPREGATICIO'] }] },
+  pressupostos: { dados: [{ dadoCodigo: 'TRABALHA', calculadoDe: ['VINCULO_EMPREGATICIO'] }] },
 };
 
 describe('SimulacaoDeFormularioComponent', () => {

@@ -39,14 +39,14 @@ async function editarORotuloDaPcd(page: Page): Promise<void> {
 
 function caminhoDoRotuloDaPcd(): string {
   const posicaoDaPcd = PROCESSO_PUBLICADO_DA_MEDICINA.formularios[0].coleta.itens.findIndex(
-    (item) => item.fatoCodigo === 'PCD',
+    (item) => item.dadoCodigo === 'PCD',
   );
   return `itens[${posicaoDaPcd}].apresentacao.rotulo`;
 }
 
 function conferirSoOCampoDaPcdComApresentacaoAgrupada(enviado: CorpoDosItens): void {
   const comRotuloNovo = enviado.itens.filter((item) => item.apresentacao?.rotulo === ROTULO_NOVO);
-  expect(comRotuloNovo.map((item) => item.fatoCodigo)).toEqual(['PCD']);
+  expect(comRotuloNovo.map((item) => item.dadoCodigo)).toEqual(['PCD']);
   expect(comRotuloNovo[0]).toMatchObject({
     ordem: expect.any(Number),
     regras: expect.any(Object),

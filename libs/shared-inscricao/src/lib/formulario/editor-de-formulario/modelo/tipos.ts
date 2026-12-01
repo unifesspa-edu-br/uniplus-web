@@ -3,7 +3,7 @@ import type {
   GrupoDeDocumentosDoFormulario,
 } from '../../editor-de-documentos-exigidos/documentos-exigidos';
 import { type ClausulasNoWire } from '../../editor-de-condicoes/condicoes/condicoes-no-wire';
-import { type FatoDoCatalogo } from '../../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoDoCatalogo } from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { type CodigoComRotulo } from '@uniplus/shared-ui/components';
 import { type CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
 
@@ -17,7 +17,7 @@ import { type CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
  * edições copiam o item com `...item` e o bloco que mudam (`apresentacao`, `regras`, `ocorrencias`)
  * com `...bloco`, e só trocam o que a edição muda.
  *
- * O que as funções espelham da API — a ordem global, a citação só de fato anterior, o campo que
+ * O que as funções espelham da API — a ordem global, a citação só de dado anterior, o campo que
  * precisa ser obrigatório sempre — evita oferecer o que seria recusado. A API continua a
  * autoridade: confere tudo de novo, e a recusa dela aparece no item ou no resumo.
  */
@@ -54,7 +54,7 @@ export interface RestricaoDeValor<N = NumeroDigitado, O = string> {
   readonly minimo?: null | N;
   readonly maximo?: null | N;
   readonly entradas?: null | readonly OpcoesCondicionadas<O>[];
-  readonly fatos?: null | readonly string[];
+  readonly dados?: null | readonly string[];
   readonly dataMinima?: null | LimiteDeDataNoWire<N>;
   readonly dataMaxima?: null | LimiteDeDataNoWire<N>;
 }
@@ -105,7 +105,7 @@ export interface VersaoDoTermo {
 }
 
 export interface ItemDoFormulario<N = NumeroDigitado, O = string, T = string> {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly ordem: number;
   readonly paginaCodigo: null | string;
   readonly apresentacao: ApresentacaoDoCampo<T>;
@@ -151,8 +151,8 @@ export interface ConteudoDoFormulario<N = NumeroDigitado, O = string, T = string
   readonly gruposDeDocumentos?: null | readonly GrupoDeDocumentosDoFormulario<O>[];
 }
 
-/** O que o editor precisa saber de um fato do catálogo para oferecê-lo como campo. */
-export interface FatoDoFormulario extends FatoDoCatalogo {
+/** O que o editor precisa saber de um dado do catálogo para oferecê-lo como campo. */
+export interface DadoDoFormulario extends DadoDoCatalogo {
   readonly cardinalidade: CodigoComRotulo<string>;
   readonly fonteValores: null | CodigoComRotulo<string>;
   readonly escopo: string;
@@ -197,7 +197,7 @@ export type EntradaDaSecao =
 
 /** Um item ou um grupo, pelo que o identifica no formulário. */
 export type ChaveDaEntrada =
-  | { readonly tipo: 'item'; readonly fatoCodigo: string }
+  | { readonly tipo: 'item'; readonly dadoCodigo: string }
   | { readonly tipo: 'grupo'; readonly codigo: string };
 
 /** O desfecho de uma edição de grupo que a tela pode recusar. */

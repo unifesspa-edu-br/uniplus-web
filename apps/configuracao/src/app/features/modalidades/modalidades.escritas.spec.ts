@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { responderNaturezas } from './vocabularios-da-modalidade.testing';
-import { CATALOGO } from './catalogo-de-fatos.fixture';
+import { CATALOGO } from './catalogo-de-dados.fixture';
 import { EdicaoDasModalidades } from './edicao-das-modalidades';
 import { ModalidadesListPage } from './modalidades-list.page';
 import { URL_ADMIN, URL_CATALOGO } from './modalidades-de-teste.testing';

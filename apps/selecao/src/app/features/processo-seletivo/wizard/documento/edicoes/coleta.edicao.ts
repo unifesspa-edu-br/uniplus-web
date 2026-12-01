@@ -11,7 +11,7 @@ import { comCampo, comEscolha, comLista, naSecao } from './secao-do-documento';
 
 type Referencia = NonNullable<DocumentoDaConfiguracaoColeta['referenciaTemporalDosDados']>;
 
-/** A data a que os fatos do candidato se referem, como o formulário a tem. */
+/** A data a que os dados do candidato se referem, como o formulário a tem. */
 export interface ReferenciaTemporalDoFormulario {
   readonly tipo: TipoDaReferenciaTemporal | '';
   readonly data: string;
@@ -49,22 +49,22 @@ export function definirReferenciaTemporal(
 
 type Derivacao = DocumentoDaConfiguracaoCalculoDoDado;
 
-function posicaoDoFato(atuais: readonly Derivacao[], codigo: string, ocorrencia: number) {
+function posicaoDoDado(atuais: readonly Derivacao[], codigo: string, ocorrencia: number) {
   return atuais.flatMap((entrada, indice) => (entrada.codigoDoDado === codigo ? [indice] : []))[
     ocorrencia
   ];
 }
 
-function comRegrasDoFato(
+function comRegrasDoDado(
   atuais: readonly Derivacao[],
-  fatoCodigo: string,
+  dadoCodigo: string,
   regras: Derivacao['regras'],
   ocorrencia: number,
 ): Derivacao[] {
-  const posicao = posicaoDoFato(atuais, fatoCodigo, ocorrencia);
+  const posicao = posicaoDoDado(atuais, dadoCodigo, ocorrencia);
   if (posicao === undefined)
     return ocorrencia === 0
-      ? [...atuais, { codigoDoDado: fatoCodigo, ...(regras !== undefined && { regras }) }]
+      ? [...atuais, { codigoDoDado: dadoCodigo, ...(regras !== undefined && { regras }) }]
       : [...atuais];
   return atuais.map((entrada, indice) =>
     indice === posicao ? comCampo(entrada, 'regras', regras) : entrada,
@@ -72,12 +72,12 @@ function comRegrasDoFato(
 }
 
 /**
- * As regras de derivação do fato: a lista inteira que a tela edita substitui a do fato, e o fato
- * que ainda não tinha regra ganha a entrada ao fim. As regras dos outros fatos não são tocadas.
+ * As regras de derivação do dado: a lista inteira que a tela edita substitui a do dado, e o dado
+ * que ainda não tinha regra ganha a entrada ao fim. As regras dos outros dados não são tocadas.
  */
 export function definirRegrasDeDerivacao(
   documento: DocumentoDaConfiguracao,
-  fatoCodigo: string,
+  dadoCodigo: string,
   regras: Derivacao['regras'],
   ocorrencia = 0,
 ): DocumentoDaConfiguracao {
@@ -85,7 +85,7 @@ export function definirRegrasDeDerivacao(
     comLista(
       coleta,
       'calculosDosDados',
-      comRegrasDoFato(coleta.calculosDosDados ?? [], fatoCodigo, regras, ocorrencia),
+      comRegrasDoDado(coleta.calculosDosDados ?? [], dadoCodigo, regras, ocorrencia),
     ),
   );
 }

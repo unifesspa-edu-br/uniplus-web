@@ -1,0 +1,12 @@
+/* O host fica fora do fluxo: o corpo do drawer é o container de rolagem, e o .form-drawer__form
+   de dentro carrega o recuo do conteúdo. */
+:host {
+  display: contents;
+}
+
+.cfg-dado-aprovacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

@@ -26,14 +26,14 @@ describe('distribuirRecusas', () => {
       [
         { field: 'conteudo.itens[1].rotulo', message: 'Rótulo longo.' },
         { field: 'Conteudo.Paginas[0].titulo', message: 'Título vazio.' },
-        { field: 'conteudo', message: 'O item B cita fato posterior.' },
+        { field: 'conteudo', message: 'O item B cita dado posterior.' },
       ],
       enviado,
     );
 
     expect(recusas.porItem.get('B')).toEqual(['Rótulo longo.']);
     expect(recusas.porPagina.get('S1')).toEqual(['Título vazio.']);
-    expect(recusas.gerais).toEqual(['O item B cita fato posterior.']);
+    expect(recusas.gerais).toEqual(['O item B cita dado posterior.']);
   });
 
   it.each(['termos[0].codigo', 'conteudo.termos[0].codigo'])(
@@ -89,7 +89,7 @@ describe('recusa que aponta uma restrição', () => {
   } satisfies RestricaoDeValor;
   const dasRespostas = {
     tipo: 'OPCOES_DAS_RESPOSTAS',
-    fatos: ['OPCOES'],
+    dados: ['OPCOES'],
   } satisfies RestricaoDeValor;
   const enviado = conteudo({
     itens: [
@@ -109,7 +109,7 @@ describe('recusa que aponta uma restrição', () => {
           field: 'conteudo.itens[0].restricoes[0].entradas[1].quando',
           message: 'Condição inválida.',
         },
-        { field: 'Conteudo.Itens[0].Restricoes[1].Fatos', message: 'Opções de outro domínio.' },
+        { field: 'Conteudo.Itens[0].Restricoes[1].Dados', message: 'Opções de outro domínio.' },
       ],
       enviado,
     );

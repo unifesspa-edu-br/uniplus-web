@@ -87,7 +87,7 @@ export function criterio(areas: string[]): CriterioDesempateConfigurado {
     regraVersao: '1',
     etapaRef: '',
     idadeMinima: '',
-    fato: '',
+    dado: '',
     operador: '',
     valor: '',
     areas,

@@ -1,7 +1,7 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
-import { fatoComOperadores } from '@uniplus/shared-data/configuracao';
+import { dadoComOperadores } from '@uniplus/shared-data/configuracao';
 import { describe, expect, it } from 'vitest';
 
 import type { ExigenciaDeDocumento } from '../../processo-seletivo.models';
@@ -11,7 +11,7 @@ import {
 } from '../../shared/exigencias/exigencias-documentais';
 import { PASSO_CRONOGRAMA } from '../../shared/documentos-exigidos';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { conteudoDoFormulario } from './formulario-do-processo';
 import { comInscricao, formularioDoRascunho } from './formulario-de-inscricao.testing';
 import {
@@ -50,7 +50,7 @@ describe('FormularioPassoComponent: documentos da fase', () => {
 
     /** O processo publicado: os passos mostram o que está gravado como texto. */
     function emConsulta(): void {
-      TestBed.inject(CatalogoDeFatos).fatos.set([fatoComOperadores(PCD_NO_CATALOGO)]);
+      TestBed.inject(CatalogoDeDados).dados.set([dadoComOperadores(PCD_NO_CATALOGO)]);
       store.patchObjectSection(
         'formulario',
         comInscricao(store.draft().formulario, conteudoDoFormulario(COM_PAGINA_DE_DOCUMENTOS)),
@@ -72,7 +72,7 @@ describe('FormularioPassoComponent: documentos da fase', () => {
         tipoDocumentoNome: 'Laudo médico',
         consequenciaIndeferimento: 'ELIMINA',
         aplicabilidade: 'CONDICIONAL',
-        condicoes: [{ clausula: 0, fato: 'PCD', operador: 'IGUAL', valor: 'true' }],
+        condicoes: [{ clausula: 0, dado: 'PCD', operador: 'IGUAL', valor: 'true' }],
         formatosPermitidos: {
           tipo: 'lista',
           itens: [{ formato: 'PDF', tamanhoMaximoBytes: null }],

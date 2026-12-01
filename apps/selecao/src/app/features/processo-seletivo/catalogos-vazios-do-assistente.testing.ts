@@ -12,7 +12,7 @@ import {
   OfertasCursoApi,
   RecursoAcessibilidadeApi,
   ReservaDemograficaApi,
-  FatosCandidatoApi,
+  DadosCandidatoApi,
   VocabulariosDeConfiguracaoApi,
   ModelosFormularioApi,
   TermosConsentimentoApi,
@@ -111,8 +111,8 @@ export const PROVEDORES_DE_CATALOGO_VAZIO: readonly Provider[] = [
   { provide: CondicoesAtendimentoApi, useValue: catalogoVazioStub },
   { provide: RecursoAcessibilidadeApi, useValue: catalogoVazioStub },
   { provide: TipoDeficienciaApi, useValue: catalogoVazioStub },
-  // O passo do formulário carrega o catálogo de fatos do candidato ao montar.
-  { provide: FatosCandidatoApi, useValue: catalogoVazioStub },
+  // O passo do formulário carrega o catálogo de dados do candidato ao montar.
+  { provide: DadosCandidatoApi, useValue: catalogoVazioStub },
   tiposDeRestricaoStub,
   // E os termos de consentimento que ele pode exigir.
   { provide: TermosConsentimentoApi, useValue: { listarComVersoes: () => NEVER } },

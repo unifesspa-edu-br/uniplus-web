@@ -10,7 +10,7 @@ export function referencia(codigo: string): JsonDaApi<ReferenciaRegraDto> {
 export const PARAMETROS_DO_DESEMPATE_SEM_VALOR: JsonDaApi<CriterioDesempateDto['parametros']> = {
   etapaRef: null,
   idadeMinima: null,
-  fato: null,
+  dado: null,
   operador: null,
   valor: null,
   areas: null,

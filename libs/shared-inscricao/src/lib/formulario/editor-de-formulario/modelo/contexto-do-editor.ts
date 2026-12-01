@@ -1,16 +1,16 @@
 import {
-  fatosEscolhiveis,
+  dadosEscolhiveis,
   nomesDoCatalogo,
-  type FatoEscolhivel,
-} from '../../editor-de-condicoes/condicoes/fatos-escolhiveis';
-import { fatosDeMembroParaAcrescentar, fatosParaAcrescentar } from './catalogo-de-campos';
+  type DadoEscolhivel,
+} from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
+import { dadosDeMembroParaAcrescentar, dadosParaAcrescentar } from './catalogo-de-campos';
 import {
-  comFatosConhecidosAntes,
-  fatosCitaveisPelaSecao,
-  fatosCitaveisPeloItem,
-  fatosCitaveisPelosTermos,
-  fatosOferecidos,
-  fatosQueExigemResposta,
+  comDadosConhecidosAntes,
+  dadosCitaveisPelaSecao,
+  dadosCitaveisPeloItem,
+  dadosCitaveisPelosTermos,
+  dadosOferecidos,
+  dadosQueExigemResposta,
   predicadosDasRegras,
   predicadosSobreRespostasAnteriores,
 } from './citacoes';
@@ -24,7 +24,7 @@ import { fontesDasOpcoes } from './restricoes-de-valor';
 import {
   ESCOPO_CANDIDATO,
   type ConteudoDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
   type ItemDoFormulario,
   type PredicadoNoWire,
   type TermoDisponivel,
@@ -34,15 +34,15 @@ import {
 /** O que o editor recebe do hospedeiro e de que depende tudo o que ele mostra. */
 export interface EntradasDoEditor {
   readonly conteudo: ConteudoDoFormulario;
-  readonly catalogo: readonly FatoDoFormulario[];
+  readonly catalogo: readonly DadoDoFormulario[];
   readonly finalidade: string;
   readonly idBase: string;
   readonly disabled: boolean;
   readonly recusas: RecusasDoConteudo | null;
   readonly termosDisponiveis: readonly TermoDisponivel[];
-  readonly fatosDaInscricao: readonly string[] | null;
-  readonly fatosIndisponiveis: readonly string[];
-  readonly fatosQueExigemRespostaPorFora: readonly string[];
+  readonly dadosDaInscricao: readonly string[] | null;
+  readonly dadosIndisponiveis: readonly string[];
+  readonly dadosQueExigemRespostaPorFora: readonly string[];
   readonly remocoesTravadas: ReadonlyMap<string, string>;
   readonly tiposDeCampo: readonly TipoDeCampoDoVocabulario[];
   /** As condições citam município só quando o hospedeiro provê a busca de onde sai o valor. */
@@ -63,55 +63,55 @@ interface OpcoesProprias {
 
 interface ImpedimentoProprio {
   readonly impedimentoPermitido: boolean;
-  readonly fatosDoImpedimento: readonly FatoEscolhivel[];
+  readonly dadosDoImpedimento: readonly DadoEscolhivel[];
 }
 
 /** As entradas do editor e o que se deriva delas, calculado uma vez por mudança. */
 export interface ContextoDoEditor extends EntradasDoEditor {
-  /** O conteúdo com os fatos da inscrição conhecidos antes de tudo; serve só às citações e nunca é gravado. */
+  /** O conteúdo com os dados da inscrição conhecidos antes de tudo; serve só às citações e nunca é gravado. */
   readonly conteudoParaCitacoes: ConteudoDoFormulario;
-  /** O que este formulário não pode coletar: o que outra finalidade coleta e, fora da inscrição, todo fato da inscrição. */
+  /** O que este formulário não pode coletar: o que outra finalidade coleta e, fora da inscrição, todo dado da inscrição. */
   readonly naoColetaveisAqui: readonly string[];
   readonly nomes: ReadonlyMap<string, string>;
   readonly exigemResposta: ReadonlySet<string>;
   readonly desativados: ReadonlySet<string>;
-  readonly paraAcrescentar: readonly FatoDoFormulario[];
-  readonly fatosDeMembro: readonly FatoDoFormulario[];
+  readonly paraAcrescentar: readonly DadoDoFormulario[];
+  readonly dadosDeMembro: readonly DadoDoFormulario[];
   readonly noTeto: boolean;
-  readonly fatosDoItem: ReadonlyMap<string, readonly FatoEscolhivel[]>;
+  readonly dadosDoItem: ReadonlyMap<string, readonly DadoEscolhivel[]>;
   readonly regrasProprias: ReadonlyMap<string, RegrasProprias>;
-  readonly fatosDaSecao: ReadonlyMap<string, readonly FatoEscolhivel[]>;
-  readonly fatosDosTermos: readonly FatoEscolhivel[];
+  readonly dadosDaSecao: ReadonlyMap<string, readonly DadoEscolhivel[]>;
+  readonly dadosDosTermos: readonly DadoEscolhivel[];
 }
 
 export function contextoDoEditor(entradas: EntradasDoEditor): ContextoDoEditor {
   const conteudoParaCitacoes = conteudoParaCitar(entradas);
   const escolhiveis = escolhiveisDo(entradas);
-  const fatosDoItem = fatosQueOItemPodeCitar(conteudoParaCitacoes, escolhiveis);
+  const dadosDoItem = dadosQueOItemPodeCitar(conteudoParaCitacoes, escolhiveis);
   return {
     ...entradas,
-    ...fatosDoFormulario(entradas),
+    ...dadosDoFormulario(entradas),
     conteudoParaCitacoes,
     nomes: nomesDoCatalogo(entradas.catalogo),
-    fatosDoItem,
-    regrasProprias: regrasPropriasDosCampos({ entradas, conteudoParaCitacoes, fatosDoItem }),
-    fatosDaSecao: fatosQueASecaoPodeCitar(conteudoParaCitacoes, escolhiveis),
-    fatosDosTermos: fatosQueOsTermosPodemCitar(conteudoParaCitacoes, escolhiveis),
+    dadosDoItem,
+    regrasProprias: regrasPropriasDosCampos({ entradas, conteudoParaCitacoes, dadosDoItem }),
+    dadosDaSecao: dadosQueASecaoPodeCitar(conteudoParaCitacoes, escolhiveis),
+    dadosDosTermos: dadosQueOsTermosPodemCitar(conteudoParaCitacoes, escolhiveis),
   };
 }
 
-function fatosDoFormulario(entradas: EntradasDoEditor) {
-  const naoColetaveisAqui = fatosNaoColetaveisAqui(entradas);
+function dadosDoFormulario(entradas: EntradasDoEditor) {
+  const naoColetaveisAqui = dadosNaoColetaveisAqui(entradas);
   const { conteudo, catalogo } = entradas;
   return {
     naoColetaveisAqui,
     exigemResposta: new Set([
-      ...fatosQueExigemResposta(conteudo),
-      ...entradas.fatosQueExigemRespostaPorFora,
+      ...dadosQueExigemResposta(conteudo),
+      ...entradas.dadosQueExigemRespostaPorFora,
     ]),
-    desativados: new Set(catalogo.filter((fato) => !fato.ativo).map((fato) => fato.codigo)),
-    paraAcrescentar: fatosParaAcrescentar(conteudo, catalogo, ESCOPO_CANDIDATO, naoColetaveisAqui),
-    fatosDeMembro: fatosDeMembroParaAcrescentar(conteudo, catalogo, naoColetaveisAqui),
+    desativados: new Set(catalogo.filter((dado) => !dado.ativo).map((dado) => dado.codigo)),
+    paraAcrescentar: dadosParaAcrescentar(conteudo, catalogo, ESCOPO_CANDIDATO, naoColetaveisAqui),
+    dadosDeMembro: dadosDeMembroParaAcrescentar(conteudo, catalogo, naoColetaveisAqui),
     noTeto: quantidadeNoTeto(conteudo) >= LIMITES_DO_FORMULARIO.itens,
   };
 }
@@ -119,68 +119,68 @@ function fatosDoFormulario(entradas: EntradasDoEditor) {
 type Escolhiveis = (
   citaveis: ReadonlySet<string>,
   predicados: readonly PredicadoNoWire[],
-) => readonly FatoEscolhivel[];
+) => readonly DadoEscolhivel[];
 
 function escolhiveisDo(entradas: EntradasDoEditor): Escolhiveis {
   return (citaveis, predicados) =>
-    fatosOferecidos(entradas.catalogo, citaveis, predicados, entradas.comMunicipios);
+    dadosOferecidos(entradas.catalogo, citaveis, predicados, entradas.comMunicipios);
 }
 
-function fatosNaoColetaveisAqui(entradas: EntradasDoEditor): readonly string[] {
+function dadosNaoColetaveisAqui(entradas: EntradasDoEditor): readonly string[] {
   return [
-    ...entradas.fatosIndisponiveis,
-    ...(entradas.finalidade === FINALIDADE_INSCRICAO ? [] : (entradas.fatosDaInscricao ?? [])),
+    ...entradas.dadosIndisponiveis,
+    ...(entradas.finalidade === FINALIDADE_INSCRICAO ? [] : (entradas.dadosDaInscricao ?? [])),
   ];
 }
 
 /**
- * Na própria inscrição os fatos dela têm posição: torná-los conhecidos antes deixaria um campo
- * citar outro que vem depois. Fora dela, só os fatos do candidato — o de membro existe uma vez por
+ * Na própria inscrição os dados dela têm posição: torná-los conhecidos antes deixaria um campo
+ * citar outro que vem depois. Fora dela, só os dados do candidato — o de membro existe uma vez por
  * ocorrência do grupo e não tem valor fora dele.
  */
 function conteudoParaCitar(entradas: EntradasDoEditor): ConteudoDoFormulario {
   if (entradas.finalidade === FINALIDADE_INSCRICAO) return entradas.conteudo;
   const doCandidato = new Set(
-    entradas.catalogo.filter((fato) => fato.escopo === ESCOPO_CANDIDATO).map((fato) => fato.codigo),
+    entradas.catalogo.filter((dado) => dado.escopo === ESCOPO_CANDIDATO).map((dado) => dado.codigo),
   );
-  const conhecidos = (entradas.fatosDaInscricao ?? []).filter((codigo) => doCandidato.has(codigo));
-  return comFatosConhecidosAntes(entradas.conteudo, conhecidos);
+  const conhecidos = (entradas.dadosDaInscricao ?? []).filter((codigo) => doCandidato.has(codigo));
+  return comDadosConhecidosAntes(entradas.conteudo, conhecidos);
 }
 
-/** Os fatos que as condições de cada item podem citar, e os que ele já cita — para a condição gravada aparecer. */
-function fatosQueOItemPodeCitar(
+/** Os dados que as condições de cada item podem citar, e os que ele já cita — para a condição gravada aparecer. */
+function dadosQueOItemPodeCitar(
   conteudo: ConteudoDoFormulario,
   escolhiveis: Escolhiveis,
-): ReadonlyMap<string, readonly FatoEscolhivel[]> {
+): ReadonlyMap<string, readonly DadoEscolhivel[]> {
   return new Map(
     (conteudo.itens ?? []).map((item) => [
-      item.fatoCodigo,
+      item.dadoCodigo,
       escolhiveis(
-        fatosCitaveisPeloItem(conteudo, item.fatoCodigo),
+        dadosCitaveisPeloItem(conteudo, item.dadoCodigo),
         predicadosSobreRespostasAnteriores(item),
       ),
     ]),
   );
 }
 
-function fatosQueASecaoPodeCitar(
+function dadosQueASecaoPodeCitar(
   conteudo: ConteudoDoFormulario,
   escolhiveis: Escolhiveis,
-): ReadonlyMap<string, readonly FatoEscolhivel[]> {
+): ReadonlyMap<string, readonly DadoEscolhivel[]> {
   return new Map(
     (conteudo.paginas ?? []).map((pagina) => [
       pagina.codigo,
-      escolhiveis(fatosCitaveisPelaSecao(conteudo, pagina.codigo), [pagina.exibicao ?? null]),
+      escolhiveis(dadosCitaveisPelaSecao(conteudo, pagina.codigo), [pagina.exibicao ?? null]),
     ]),
   );
 }
 
-function fatosQueOsTermosPodemCitar(
+function dadosQueOsTermosPodemCitar(
   conteudo: ConteudoDoFormulario,
   escolhiveis: Escolhiveis,
-): readonly FatoEscolhivel[] {
+): readonly DadoEscolhivel[] {
   return escolhiveis(
-    fatosCitaveisPelosTermos(conteudo),
+    dadosCitaveisPelosTermos(conteudo),
     (conteudo.termos ?? []).flatMap((termo) => predicadosDasRegras(termo.regras)),
   );
 }
@@ -188,21 +188,21 @@ function fatosQueOsTermosPodemCitar(
 /**
  * O que cada item precisa para as regras sobre a própria resposta: os valores que as opções
  * permitidas marcam, os campos anteriores de onde as opções podem vir, as UFs de onde o município
- * tira a lista, e se cabe o impedimento — com os fatos que a condição dele cita, o próprio campo
+ * tira a lista, e se cabe o impedimento — com os dados que a condição dele cita, o próprio campo
  * primeiro, para a alternativa nova nascer com ele.
  */
 function regrasPropriasDosCampos(base: BaseDasRegras): ReadonlyMap<string, RegrasProprias> {
   const { entradas, conteudoParaCitacoes } = base;
   const escolhiveis = new Map(
-    fatosEscolhiveis(entradas.catalogo, new Map(), [], entradas.comMunicipios).map((fato) => [
-      fato.codigo,
-      fato,
+    dadosEscolhiveis(entradas.catalogo, new Map(), [], entradas.comMunicipios).map((dado) => [
+      dado.codigo,
+      dado,
     ]),
   );
   return new Map(
     (conteudoParaCitacoes.itens ?? []).map((item) => [
-      item.fatoCodigo,
-      regrasPropriasDo(base, item, escolhiveis.get(item.fatoCodigo)),
+      item.dadoCodigo,
+      regrasPropriasDo(base, item, escolhiveis.get(item.dadoCodigo)),
     ]),
   );
 }
@@ -210,13 +210,13 @@ function regrasPropriasDosCampos(base: BaseDasRegras): ReadonlyMap<string, Regra
 interface BaseDasRegras {
   readonly entradas: EntradasDoEditor;
   readonly conteudoParaCitacoes: ConteudoDoFormulario;
-  readonly fatosDoItem: ReadonlyMap<string, readonly FatoEscolhivel[]>;
+  readonly dadosDoItem: ReadonlyMap<string, readonly DadoEscolhivel[]>;
 }
 
 function regrasPropriasDo(
   base: BaseDasRegras,
   item: ItemDoFormulario,
-  proprio: FatoEscolhivel | undefined,
+  proprio: DadoEscolhivel | undefined,
 ): RegrasProprias {
   return { ...opcoesPropriasDo(base, item, proprio), ...impedimentoProprioDo(base, item, proprio) };
 }
@@ -224,35 +224,35 @@ function regrasPropriasDo(
 function opcoesPropriasDo(
   base: BaseDasRegras,
   item: ItemDoFormulario,
-  proprio: FatoEscolhivel | undefined,
+  proprio: DadoEscolhivel | undefined,
 ): OpcoesProprias {
   const { catalogo } = base.entradas;
-  const { fatoCodigo } = item;
-  const citaveis = fatosCitaveisPeloItem(base.conteudoParaCitacoes, fatoCodigo);
+  const { dadoCodigo } = item;
+  const citaveis = dadosCitaveisPeloItem(base.conteudoParaCitacoes, dadoCodigo);
   return {
     valoresConhecidos: proprio?.tipoDominio === 'CATEGORICO_ESTATICO' ? proprio.valores : [],
     rotulos: proprio?.rotulos ?? new Map(),
-    fontesDeOpcoes: fontesDasOpcoes(catalogo, citaveis, fatoCodigo).map(codigoENome),
-    ufs: ufsAnteriores(base.conteudoParaCitacoes, catalogo, fatoCodigo).map(codigoENome),
+    fontesDeOpcoes: fontesDasOpcoes(catalogo, citaveis, dadoCodigo).map(codigoENome),
+    ufs: ufsAnteriores(base.conteudoParaCitacoes, catalogo, dadoCodigo).map(codigoENome),
   };
 }
 
-function codigoENome(fato: { codigo: string; nome: string }): { codigo: string; nome: string } {
-  return { codigo: fato.codigo, nome: fato.nome };
+function codigoENome(dado: { codigo: string; nome: string }): { codigo: string; nome: string } {
+  return { codigo: dado.codigo, nome: dado.nome };
 }
 
 function impedimentoProprioDo(
   base: BaseDasRegras,
   item: ItemDoFormulario,
-  proprio: FatoEscolhivel | undefined,
+  proprio: DadoEscolhivel | undefined,
 ): ImpedimentoProprio {
   const { finalidade } = base.entradas;
-  const anteriores = (base.fatosDoItem.get(item.fatoCodigo) ?? []).filter(
-    (fato) => fato.codigo !== item.fatoCodigo,
+  const anteriores = (base.dadosDoItem.get(item.dadoCodigo) ?? []).filter(
+    (dado) => dado.codigo !== item.dadoCodigo,
   );
   const tipoDeCampo = item.apresentacao.tipoDeCampo;
   return {
     impedimentoPermitido: impedimentoCabe(finalidade, tipoDeCampo, proprio !== undefined),
-    fatosDoImpedimento: proprio === undefined ? anteriores : [proprio, ...anteriores],
+    dadosDoImpedimento: proprio === undefined ? anteriores : [proprio, ...anteriores],
   };
 }

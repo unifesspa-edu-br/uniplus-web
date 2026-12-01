@@ -71,7 +71,7 @@ describe('FormularioPassoComponent: escolha da fase e simulação', () => {
 
   it('antes de o formulário existir no servidor, o combo não oferece o conjunto básico, que a API põe na seção reservada', () => {
     expect(
-      fixture.componentInstance.abas()[0].fatosIndisponiveis,
+      fixture.componentInstance.abas()[0].dadosIndisponiveis,
       'com a seção dos dados básicos, ela é a referência',
     ).not.toContain('SEXO');
 
@@ -80,7 +80,7 @@ describe('FormularioPassoComponent: escolha da fase e simulação', () => {
       comInscricao(store.draft().formulario, conteudoInicial()),
     );
 
-    expect(fixture.componentInstance.abas()[0].fatosIndisponiveis).toContain('SEXO');
+    expect(fixture.componentInstance.abas()[0].dadosIndisponiveis).toContain('SEXO');
   });
 
   it('o formulário de isenção que já existe barra o passo quando o processo deixa de cobrar taxa', () => {

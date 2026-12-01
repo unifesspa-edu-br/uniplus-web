@@ -16,7 +16,7 @@ describe('derivadosDoFormulario', () => {
 
     expect(derivadosDoFormulario(formulario, { DATA_NASCIMENTO: '2008-12-11' })).toEqual([
       {
-        fatoCodigo: 'FAIXA_ETARIA',
+        dadoCodigo: 'FAIXA_ETARIA',
         valor: 17,
         exibicao: '17 anos',
         rotulo: 'Idade na data de referência',

@@ -42,7 +42,7 @@ const modalidadeSeed: ModalidadeDto = {
   regraDeAplicabilidade: [
     [
       {
-        fato: 'COR_RACA',
+        dado: 'COR_RACA',
         operador: valorDeTeste(OperadorCodigo.ALGUM_DE),
         valor: ['PRETA', 'PARDA', 'INDIGENA'],
       },
@@ -66,7 +66,7 @@ const criarCommand: CriarModalidadeCommand = {
     par: null,
     fallback: null,
   },
-  regraDeAplicabilidade: [[{ fato: 'PCD', operador: OperadorCodigo.IGUAL, valor: true }]],
+  regraDeAplicabilidade: [[{ dado: 'PCD', operador: OperadorCodigo.IGUAL, valor: true }]],
   acaoQuandoIndeferido: AcaoQuandoIndeferidoCodigo.RETIRA_A_MODALIDADE,
   baseLegal: 'Lei 14.723/2023',
 };
@@ -142,7 +142,7 @@ describe('ModalidadesApi', () => {
           regraDeAplicabilidade: [
             [
               {
-                fato: 'COR_RACA',
+                dado: 'COR_RACA',
                 operador: OperadorCodigo.ALGUM_DE,
                 valor: ['PRETA', 'PARDA', 'INDIGENA'],
               },

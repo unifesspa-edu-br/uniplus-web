@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CenarioDoEditorDeFormulario, conteudo, fato, item } from '../editor-de-formulario.testing';
+import { CenarioDoEditorDeFormulario, conteudo, dado, item } from '../editor-de-formulario.testing';
 
 const valores = ['RG', 'CIN', 'CNH', 'TRABALHO', 'CONSELHO', 'PASSAPORTE', 'FUNCIONAL', 'MILITAR'];
 
@@ -10,11 +10,11 @@ describe('Página dos dados básicos', () => {
     cenario.montar();
     cenario.entrada('catalogo', [
       {
-        ...fato('DOCUMENTO_IDENTIFICACAO'),
+        ...dado('DOCUMENTO_IDENTIFICACAO'),
         dominio: { codigo: 'OPCAO', rotulo: 'Opção' },
         valoresDominio: valores,
       },
-      fato('NOME'),
+      dado('NOME'),
     ]);
     cenario.entrada('conteudo', {
       ...conteudo,

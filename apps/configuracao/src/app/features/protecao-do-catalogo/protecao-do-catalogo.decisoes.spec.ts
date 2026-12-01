@@ -13,7 +13,7 @@ import {
   URL_DAS_DECISOES as DECISOES,
   abrirAbaDeDecisoes,
   clicar,
-  decisaoDoFato,
+  decisaoDoDado,
   decisaoDoTipo,
   detalheDoLaudo,
   laudo,
@@ -45,7 +45,7 @@ describe('ProtecaoDoCatalogoPage — páginas e detalhe das decisões', () => {
   const navegar = (): Promise<void> => navegarNaPagina(pagina);
   const abrirAba = (
     consulta: string,
-    itens: readonly DecisaoDaProtecaoDto[] = [decisaoDoFato, decisaoDoTipo],
+    itens: readonly DecisaoDaProtecaoDto[] = [decisaoDoDado, decisaoDoTipo],
     cabecalhos: Record<string, string> = {},
   ): Promise<HTMLElement> => abrirAbaDeDecisoes(pagina, consulta, itens, cabecalhos);
   /** O texto do elemento com os espaços normalizados; vazio quando ele não existe. */
@@ -59,7 +59,7 @@ describe('ProtecaoDoCatalogoPage — páginas e detalhe das decisões', () => {
   it('pagina pelo cursor do Link, reenviando os filtros, e volta pelo anterior', async () => {
     const tela = await abrirAba(
       `?aba=decisoes&cadastro=${ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO}`,
-      [decisaoDoFato],
+      [decisaoDoDado],
       {
         Link: LINK,
       },
@@ -85,11 +85,11 @@ describe('ProtecaoDoCatalogoPage — páginas e detalhe das decisões', () => {
     const anterior = controller.expectOne((r) => r.url === DECISOES);
     expect(anterior.request.params.get('cursor')).toBe('ANT');
     expect(anterior.request.params.get('direction')).toBe('prev');
-    anterior.flush([decisaoDoFato]);
+    anterior.flush([decisaoDoDado]);
   });
 
   it('trocar os itens por página relê a primeira página com o novo limit', async () => {
-    const tela = await abrirAba('?aba=decisoes', [decisaoDoFato], { Link: LINK });
+    const tela = await abrirAba('?aba=decisoes', [decisaoDoDado], { Link: LINK });
 
     const seletor = tela.querySelector<HTMLSelectElement>('ui-list-footer select');
     expect(seletor).not.toBeNull();
@@ -130,7 +130,7 @@ describe('ProtecaoDoCatalogoPage — páginas e detalhe das decisões', () => {
 
     botoes(tela, 'Tentar novamente')[0].click();
     await assentar();
-    controller.expectOne((r) => r.url === DECISOES).flush([decisaoDoFato]);
+    controller.expectOne((r) => r.url === DECISOES).flush([decisaoDoDado]);
     await assentar();
     expect(tela.querySelector('tbody')?.textContent).toContain('Renda familiar bruta');
   });

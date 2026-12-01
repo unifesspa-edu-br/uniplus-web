@@ -167,7 +167,7 @@ describe('FadaPassoComponent', () => {
         fator: null,
         teto: null,
         baseLegal: null,
-        fatoElegibilidadeCodigo: null,
+        dadoElegibilidadeCodigo: null,
       });
 
       requisicao.flush(null, { status: 204, statusText: 'No Content' });
@@ -189,7 +189,7 @@ describe('FadaPassoComponent', () => {
         fator: 1.2,
         teto: null,
         baseLegal: { id: BASE_LEGAL_ID },
-        fatoElegibilidadeCodigo: null,
+        dadoElegibilidadeCodigo: null,
       });
 
       requisicao.flush(null, { status: 204, statusText: 'No Content' });
@@ -323,7 +323,7 @@ describe('FadaPassoComponent', () => {
     const seletor = (): HTMLSelectElement | null =>
       fixture.nativeElement.querySelector('#f-fada-elegibilidade');
 
-    it('pede o fato só quando o processo aplica o acréscimo e tem inscrição própria', () => {
+    it('pede o dado só quando o processo aplica o acréscimo e tem inscrição própria', () => {
       comInscricaoPropriaEFormulario();
       componente.escolherAplicacao(false);
       fixture.detectChanges();
@@ -335,40 +335,40 @@ describe('FadaPassoComponent', () => {
       expect(opcoes).toContain('Deseja solicitar o acréscimo? (PEDE_O_ACRESCIMO)');
     });
 
-    it('avisa quando o fato escolhido saiu do formulário de inscrição', () => {
+    it('avisa quando o dado escolhido saiu do formulário de inscrição', () => {
       comInscricaoPropriaEFormulario();
       componente.escolherAplicacao(true);
-      componente.escolherFatoDeElegibilidade('FATO_QUE_SAIU');
+      componente.escolherDadoDeElegibilidade('DADO_QUE_SAIU');
       fixture.detectChanges();
 
       expect(seletor()?.getAttribute('aria-invalid')).toBe('true');
       const aviso = fixture.nativeElement.querySelector(
         '#f-fada-elegibilidade-erro',
       ) as HTMLElement | null;
-      expect(aviso?.textContent).toContain('O fato FATO_QUE_SAIU não está mais no formulário');
+      expect(aviso?.textContent).toContain('O dado DADO_QUE_SAIU não está mais no formulário');
     });
 
-    it('liga ao campo o motivo do erro, além da ajuda, só quando o fato saiu do formulário', () => {
+    it('liga ao campo o motivo do erro, além da ajuda, só quando o dado saiu do formulário', () => {
       comInscricaoPropriaEFormulario();
       componente.escolherAplicacao(true);
-      componente.escolherFatoDeElegibilidade('PEDE_O_ACRESCIMO');
+      componente.escolherDadoDeElegibilidade('PEDE_O_ACRESCIMO');
       fixture.detectChanges();
       expect(seletor()?.getAttribute('aria-describedby')).toBe('f-fada-elegibilidade-ajuda');
 
-      componente.escolherFatoDeElegibilidade('FATO_QUE_SAIU');
+      componente.escolherDadoDeElegibilidade('DADO_QUE_SAIU');
       fixture.detectChanges();
       expect(seletor()?.getAttribute('aria-describedby')).toBe(
         'f-fada-elegibilidade-ajuda f-fada-elegibilidade-erro',
       );
       expect(
         fixture.nativeElement.querySelector('#f-fada-elegibilidade-erro')?.textContent,
-      ).toContain('O fato FATO_QUE_SAIU não está mais no formulário');
+      ).toContain('O dado DADO_QUE_SAIU não está mais no formulário');
     });
 
     it('mostra na consulta quem recebe o acréscimo, pelo rótulo do campo', () => {
       comInscricaoPropriaEFormulario();
       componente.escolherAplicacao(true);
-      componente.escolherFatoDeElegibilidade('PEDE_O_ACRESCIMO');
+      componente.escolherDadoDeElegibilidade('PEDE_O_ACRESCIMO');
       store.publicacaoNaoConfirmada.set(true);
       fixture.detectChanges();
 

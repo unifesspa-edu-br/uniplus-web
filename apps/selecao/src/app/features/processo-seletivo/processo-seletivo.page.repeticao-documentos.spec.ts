@@ -103,7 +103,7 @@ describe('Repetição dos documentos exigidos', () => {
     );
     vi.spyOn(
       montagem.fixture.debugElement.injector.get(CadastroInicial),
-      'definirReferenciaTemporalFatos',
+      'definirReferenciaTemporalDados',
     ).mockResolvedValue({ ok: true });
   }
 

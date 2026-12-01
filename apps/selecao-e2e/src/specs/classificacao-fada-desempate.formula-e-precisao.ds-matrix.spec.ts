@@ -139,12 +139,14 @@ test.describe('Edições do ENEM aceitas na Fórmula em edição — matriz DS @
       ...DETALHE_DESEMPATE_POR_AREA,
       id: PROCESSO_EDICOES_ENEM_ID,
       situacao: { codigo: 'RASCUNHO', rotulo: 'Rascunho' },
-      opcoesDeclaradas: [
+      opcoesDosDados: [
         {
-          fatoCodigo: 'EDICOES_DO_ENEM',
+          dadoCodigo: 'EDICOES_DO_ENEM',
+          quantidadeMinimaDeEscolhas: 1,
+          quantidadeMaximaDeEscolhas: null,
           opcoes: [
-            { codigo: '2025', rotulo: 'ENEM 2025', ordem: 0 },
-            { codigo: '2026', rotulo: 'ENEM 2026', ordem: 1 },
+            { codigo: '2025', rotulo: 'ENEM 2025' },
+            { codigo: '2026', rotulo: 'ENEM 2026' },
           ],
         },
       ],

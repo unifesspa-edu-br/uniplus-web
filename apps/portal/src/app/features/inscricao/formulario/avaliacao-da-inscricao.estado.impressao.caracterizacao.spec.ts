@@ -33,16 +33,16 @@ describe('impressão das dependências da avaliação', () => {
     expect(impressao({ respostas: { CONCORRER_EP: true } }, null)).toBeNull();
   });
 
-  it('o fato simples sem resposta vale nulo, e as respostas falsas valem como são', () => {
-    const dependencias = { fatos: ['A', 'B', 'C', 'D'], grupos: [] };
+  it('o dado simples sem resposta vale nulo, e as respostas falsas valem como são', () => {
+    const dependencias = { dados: ['A', 'B', 'C', 'D'], grupos: [] };
 
     expect(impressao({ respostas: { B: false, C: 0, D: '' } }, dependencias)).toBe(
       '[[["A",null],["B",false],["C",0],["D",""]],[]]',
     );
   });
 
-  it('o subitem GRUPO.FATO lista a resposta de cada integrante pelo id, nulo quando falta', () => {
-    const dependencias = { fatos: ['FAMILIA.RENDA'], grupos: ['FAMILIA'] };
+  it('o subitem GRUPO.DADO lista a resposta de cada integrante pelo id, nulo quando falta', () => {
+    const dependencias = { dados: ['FAMILIA.RENDA'], grupos: ['FAMILIA'] };
     const simulacao = familia({ id: 'm1', respostas: { RENDA: 900 } }, { id: 'm2' });
 
     expect(impressao(simulacao, dependencias)).toBe(
@@ -51,7 +51,7 @@ describe('impressão das dependências da avaliação', () => {
   });
 
   it('o grupo ausente da simulação vale lista vazia, no subitem e nas ocorrências', () => {
-    const dependencias = { fatos: ['FAMILIA.RENDA'], grupos: ['FAMILIA'] };
+    const dependencias = { dados: ['FAMILIA.RENDA'], grupos: ['FAMILIA'] };
 
     expect(impressao({ respostas: {} }, dependencias)).toBe(
       '[[["FAMILIA.RENDA",[]]],[["FAMILIA",[]]]]',
@@ -59,7 +59,7 @@ describe('impressão das dependências da avaliação', () => {
   });
 
   it('a simulação vazia e a que traz respostas e grupos nulos dão a mesma impressão', () => {
-    const dependencias = { fatos: ['CONCORRER_EP', 'FAMILIA.RENDA'], grupos: ['FAMILIA'] };
+    const dependencias = { dados: ['CONCORRER_EP', 'FAMILIA.RENDA'], grupos: ['FAMILIA'] };
 
     expect(impressao({}, dependencias)).toBe(
       impressao({ respostas: {}, grupos: {} }, dependencias),
@@ -67,7 +67,7 @@ describe('impressão das dependências da avaliação', () => {
   });
 
   it('a ordem das ocorrências muda a impressão', () => {
-    const dependencias = { fatos: [], grupos: ['FAMILIA'] };
+    const dependencias = { dados: [], grupos: ['FAMILIA'] };
     const emOrdem = impressao(familia({ id: 'm1' }, { id: 'm2' }), dependencias);
     const invertida = impressao(familia({ id: 'm2' }, { id: 'm1' }), dependencias);
 
@@ -75,13 +75,13 @@ describe('impressão das dependências da avaliação', () => {
     expect(invertida).toBe('[[],[["FAMILIA",["m2","m1"]]]]');
   });
 
-  it('a ordem em que a avaliação declara os fatos e os grupos é a da impressão', () => {
+  it('a ordem em que a avaliação declara os dados e os grupos é a da impressão', () => {
     const respostas = { A: 1, B: 2 };
 
-    expect(impressao({ respostas }, { fatos: ['A', 'B'], grupos: ['X', 'Y'] })).toBe(
+    expect(impressao({ respostas }, { dados: ['A', 'B'], grupos: ['X', 'Y'] })).toBe(
       '[[["A",1],["B",2]],[["X",[]],["Y",[]]]]',
     );
-    expect(impressao({ respostas }, { fatos: ['B', 'A'], grupos: ['Y', 'X'] })).toBe(
+    expect(impressao({ respostas }, { dados: ['B', 'A'], grupos: ['Y', 'X'] })).toBe(
       '[[["B",2],["A",1]],[["Y",[]],["X",[]]]]',
     );
   });
@@ -89,13 +89,13 @@ describe('impressão das dependências da avaliação', () => {
   it('só o que a avaliação declara entra: resposta e grupo alheios não aparecem', () => {
     const simulacao = { respostas: { EMAIL: 'a@b.c' }, ...familia({ id: 'm1' }) };
 
-    expect(impressao(simulacao, { fatos: ['A'], grupos: [] })).toBe('[[["A",null]],[]]');
+    expect(impressao(simulacao, { dados: ['A'], grupos: [] })).toBe('[[["A",null]],[]]');
   });
 
-  it('o fato com mais de um ponto usa só o segundo trecho como subitem', () => {
+  it('o dado com mais de um ponto usa só o segundo trecho como subitem', () => {
     const simulacao = familia({ id: 'm1', respostas: { RENDA: 900, EXTRA: 1 } });
 
-    expect(impressao(simulacao, { fatos: ['FAMILIA.RENDA.EXTRA'], grupos: [] })).toBe(
+    expect(impressao(simulacao, { dados: ['FAMILIA.RENDA.EXTRA'], grupos: [] })).toBe(
       '[[["FAMILIA.RENDA.EXTRA",[["m1",900]]]],[]]',
     );
   });
@@ -125,7 +125,7 @@ describe('o que a impressão decide consultar', () => {
     expect(servico.consultas).toHaveLength(0);
   });
 
-  it('mudar o fato de que a avaliação depende consulta, e o não dependente não', async () => {
+  it('mudar o dado de que a avaliação depende consulta, e o não dependente não', async () => {
     abrirCom({ respostas: { CONCORRER_EP: true, EMAIL: 'a@b.c' } });
 
     mudar(estado, { respostas: { CONCORRER_EP: true, EMAIL: 'x@y.z', TELEFONE: '1' } });

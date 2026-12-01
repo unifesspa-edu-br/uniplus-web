@@ -1,6 +1,6 @@
 import { campoNovo } from './catalogo-de-campos';
-import { comFatosConhecidosAntes, quemCita } from './citacoes';
-import { nomeDoFato } from './codigos';
+import { comDadosConhecidosAntes, quemCita } from './citacoes';
+import { nomeDoDado } from './codigos';
 import { conferirOrdem } from './conferencia-de-ordem';
 import { SECAO_DADOS_BASICOS } from './constantes';
 import {
@@ -17,7 +17,7 @@ import {
   EntradaDaSecao,
   FONTE_MUNICIPIOS,
   FONTE_UNIDADES_FEDERATIVAS,
-  FatoDoFormulario,
+  DadoDoFormulario,
   GrupoDoFormulario,
   ItemDoFormulario,
   MULTIVALORADO,
@@ -25,64 +25,64 @@ import {
   RestricaoDeValor,
 } from './tipos';
 
-/** O item novo do fato, no fim da seção: obrigatório e sem condição, com o nome do fato como rótulo. */
+/** O item novo do dado, no fim da seção: obrigatório e sem condição, com o nome do dado como rótulo. */
 export function acrescentarItem(
   conteudo: ConteudoDoFormulario,
-  fato: FatoDoFormulario,
+  dado: DadoDoFormulario,
   paginaCodigo: string,
 ): ConteudoDoFormulario {
-  const novo = campoNovo(fato, ordemNoFimDaSecao(conteudo, paginaCodigo), paginaCodigo);
+  const novo = campoNovo(dado, ordemNoFimDaSecao(conteudo, paginaCodigo), paginaCodigo);
   return renumerar({ ...conteudo, itens: [...(conteudo.itens ?? []), novo] });
 }
 
-/** O que o município precisa para citar a UF: o catálogo e os fatos de outro formulário conhecidos antes. */
+/** O que o município precisa para citar a UF: o catálogo e os dados de outro formulário conhecidos antes. */
 export interface ContextoDeCitacao {
-  readonly catalogo: readonly FatoDoFormulario[];
-  readonly fatosConhecidosAntes?: readonly string[];
+  readonly catalogo: readonly DadoDoFormulario[];
+  readonly dadosConhecidosAntes?: readonly string[];
 }
 
 /**
- * Acrescenta o campo do fato no fim da seção. O de município nasce restrito aos municípios da UF
+ * Acrescenta o campo do dado no fim da seção. O de município nasce restrito aos municípios da UF
  * respondida no campo de UF anterior mais próximo: a API recusa município sem a UF, e sem campo de
  * UF antes a tela recusa o acréscimo, em vez de criar um campo que não se grava.
  */
 export function acrescentarCampo(
   conteudo: ConteudoDoFormulario,
-  fato: FatoDoFormulario,
+  dado: DadoDoFormulario,
   paginaCodigo: string,
   citacoes: ContextoDeCitacao,
 ): ResultadoDaEdicao {
-  const comCampo = acrescentarItem(conteudo, fato, paginaCodigo);
-  if (fato.fonteValores?.codigo !== FONTE_MUNICIPIOS) return { ok: true, conteudo: comCampo };
-  return municipioRestritoAUfAnterior(comCampo, fato, citacoes);
+  const comCampo = acrescentarItem(conteudo, dado, paginaCodigo);
+  if (dado.fonteValores?.codigo !== FONTE_MUNICIPIOS) return { ok: true, conteudo: comCampo };
+  return municipioRestritoAUfAnterior(comCampo, dado, citacoes);
 }
 
 function municipioRestritoAUfAnterior(
   comCampo: ConteudoDoFormulario,
-  fato: FatoDoFormulario,
+  dado: DadoDoFormulario,
   citacoes: ContextoDeCitacao,
 ): ResultadoDaEdicao {
   const uf = ufsAnteriores(
-    comFatosConhecidosAntes(comCampo, citacoes.fatosConhecidosAntes ?? []),
+    comDadosConhecidosAntes(comCampo, citacoes.dadosConhecidosAntes ?? []),
     citacoes.catalogo,
-    fato.codigo,
+    dado.codigo,
   ).at(-1);
-  if (uf === undefined) return { ok: false, recusa: recusaDoMunicipioSemUf(fato) };
-  return { ok: true, conteudo: comRestricaoAosMunicipiosDaUf(comCampo, fato.codigo, uf.codigo) };
+  if (uf === undefined) return { ok: false, recusa: recusaDoMunicipioSemUf(dado) };
+  return { ok: true, conteudo: comRestricaoAosMunicipiosDaUf(comCampo, dado.codigo, uf.codigo) };
 }
 
-function recusaDoMunicipioSemUf(fato: FatoDoFormulario): string {
-  return `Acrescente antes o campo de UF: “${fato.nome}” escolhe entre os municípios da UF respondida antes.`;
+function recusaDoMunicipioSemUf(dado: DadoDoFormulario): string {
+  return `Acrescente antes o campo de UF: “${dado.nome}” escolhe entre os municípios da UF respondida antes.`;
 }
 
 function comRestricaoAosMunicipiosDaUf(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   uf: string,
 ): ConteudoDoFormulario {
-  const item = (conteudo.itens ?? []).find((i) => i.fatoCodigo === fatoCodigo) as ItemDoFormulario;
+  const item = (conteudo.itens ?? []).find((i) => i.dadoCodigo === dadoCodigo) as ItemDoFormulario;
   const restricoes: readonly RestricaoDeValor[] = [
-    { tipo: RESTRICAO_MUNICIPIOS_DA_UF, fatos: [uf] },
+    { tipo: RESTRICAO_MUNICIPIOS_DA_UF, dados: [uf] },
   ];
   return comItem(conteudo, { ...item, regras: { ...item.regras, restricoes } });
 }
@@ -94,31 +94,31 @@ function comRestricaoAosMunicipiosDaUf(
  */
 export function ufsAnteriores(
   conteudo: ConteudoDoFormulario,
-  catalogo: readonly FatoDoFormulario[],
-  fatoCodigo: string,
-): readonly FatoDoFormulario[] {
-  const porCodigo = new Map(catalogo.map((fato) => [fato.codigo, fato]));
-  return fatosAntesDoCampo(conteudo, fatoCodigo).flatMap((codigo) => {
-    const fato = porCodigo.get(codigo);
-    return fato !== undefined && ehUfDeRespostaUnica(fato) ? [fato] : [];
+  catalogo: readonly DadoDoFormulario[],
+  dadoCodigo: string,
+): readonly DadoDoFormulario[] {
+  const porCodigo = new Map(catalogo.map((dado) => [dado.codigo, dado]));
+  return dadosAntesDoCampo(conteudo, dadoCodigo).flatMap((codigo) => {
+    const dado = porCodigo.get(codigo);
+    return dado !== undefined && ehUfDeRespostaUnica(dado) ? [dado] : [];
   });
 }
 
-function ehUfDeRespostaUnica(fato: FatoDoFormulario): boolean {
+function ehUfDeRespostaUnica(dado: DadoDoFormulario): boolean {
   return (
-    fato.fonteValores?.codigo === FONTE_UNIDADES_FEDERATIVAS &&
-    fato.cardinalidade.codigo !== MULTIVALORADO
+    dado.fonteValores?.codigo === FONTE_UNIDADES_FEDERATIVAS &&
+    dado.cardinalidade.codigo !== MULTIVALORADO
   );
 }
 
 /** Os pressupostos, conhecidos antes de todo o formulário, e depois os itens anteriores ao campo, em ordem. */
-function fatosAntesDoCampo(conteudo: ConteudoDoFormulario, fatoCodigo: string): readonly string[] {
+function dadosAntesDoCampo(conteudo: ConteudoDoFormulario, dadoCodigo: string): readonly string[] {
   const ordem =
-    (conteudo.itens ?? []).find((item) => item.fatoCodigo === fatoCodigo)?.ordem ?? Infinity;
+    (conteudo.itens ?? []).find((item) => item.dadoCodigo === dadoCodigo)?.ordem ?? Infinity;
   const anteriores = [...(conteudo.itens ?? [])]
     .filter((item) => item.ordem < ordem)
     .sort((a, b) => a.ordem - b.ordem)
-    .map((item) => item.fatoCodigo);
+    .map((item) => item.dadoCodigo);
   return [...(conteudo.pressupostos ?? []), ...anteriores];
 }
 
@@ -130,21 +130,21 @@ export function comItem(
   return {
     ...conteudo,
     itens: (conteudo.itens ?? []).map((item) =>
-      item.fatoCodigo === editado.fatoCodigo ? editado : item,
+      item.dadoCodigo === editado.dadoCodigo ? editado : item,
     ),
   };
 }
 
 export function ehAEntrada(entrada: EntradaDaSecao, chave: ChaveDaEntrada): boolean {
   return chave.tipo === 'item'
-    ? entrada.tipo === 'item' && entrada.item.fatoCodigo === chave.fatoCodigo
+    ? entrada.tipo === 'item' && entrada.item.dadoCodigo === chave.dadoCodigo
     : entrada.tipo === 'grupo' && entrada.grupo.codigo === chave.codigo;
 }
 
 function paginaDaEntrada(conteudo: ConteudoDoFormulario, chave: ChaveDaEntrada): string | null {
   const pagina =
     chave.tipo === 'item'
-      ? (conteudo.itens ?? []).find((item) => item.fatoCodigo === chave.fatoCodigo)?.paginaCodigo
+      ? (conteudo.itens ?? []).find((item) => item.dadoCodigo === chave.dadoCodigo)?.paginaCodigo
       : (conteudo.grupos ?? []).find((grupo) => grupo.codigo === chave.codigo)?.paginaCodigo;
   return pagina ?? null;
 }
@@ -173,7 +173,7 @@ export function podeMoverEntrada(
 
 /**
  * Troca o item ou o grupo de lugar com a entrada vizinha da seção. Recusa o movimento que põe uma
- * regra antes de um fato que ela cita, ou que passa para depois dele uma regra que o cita.
+ * regra antes de um dado que ela cita, ou que passa para depois dele uma regra que o cita.
  */
 export function moverEntrada(
   conteudo: ConteudoDoFormulario,
@@ -203,8 +203,8 @@ function comOrdemTrocada<T extends ItemDoFormulario | GrupoDoFormulario>(
   troca: TrocaComAVizinha<EntradaDaSecao>,
 ): T {
   const chave: ChaveDaEntrada =
-    'fatoCodigo' in alvo
-      ? { tipo: 'item', fatoCodigo: alvo.fatoCodigo }
+    'dadoCodigo' in alvo
+      ? { tipo: 'item', dadoCodigo: alvo.dadoCodigo }
       : { tipo: 'grupo', codigo: alvo.codigo };
   return { ...alvo, ordem: ordemDepoisDaTroca(troca, chave) ?? alvo.ordem };
 }
@@ -220,49 +220,49 @@ function ordemDepoisDaTroca(
 /** Se o item pode trocar de lugar com a entrada vizinha da mesma seção. */
 export function podeMoverItem(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   direcao: -1 | 1,
 ): boolean {
-  return podeMoverEntrada(conteudo, { tipo: 'item', fatoCodigo }, direcao);
+  return podeMoverEntrada(conteudo, { tipo: 'item', dadoCodigo }, direcao);
 }
 
 /** Troca o item de lugar com a entrada vizinha da seção, com a recusa de `moverEntrada`. */
 export function moverItem(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   direcao: -1 | 1,
   nomes: ReadonlyMap<string, string>,
 ): ResultadoDaEdicao {
-  return moverEntrada(conteudo, { tipo: 'item', fatoCodigo }, direcao, nomes);
+  return moverEntrada(conteudo, { tipo: 'item', dadoCodigo }, direcao, nomes);
 }
 
 /**
- * Remove o item. Recusa quando outra regra do formulário cita o fato dele: a condição ficaria
- * citando fato que o formulário não coleta.
+ * Remove o item. Recusa quando outra regra do formulário cita o dado dele: a condição ficaria
+ * citando dado que o formulário não coleta.
  */
 export function removerItem(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
 ): ResultadoDaEdicao {
-  const recusa = recusaDaRemocaoDoItem(conteudo, fatoCodigo, nomes);
+  const recusa = recusaDaRemocaoDoItem(conteudo, dadoCodigo, nomes);
   if (recusa !== null) return { ok: false, recusa };
   return {
     ok: true,
     conteudo: renumerar({
       ...conteudo,
-      itens: (conteudo.itens ?? []).filter((i) => i.fatoCodigo !== fatoCodigo),
+      itens: (conteudo.itens ?? []).filter((i) => i.dadoCodigo !== dadoCodigo),
     }),
   };
 }
 
 function recusaDaRemocaoDoItem(
   conteudo: ConteudoDoFormulario,
-  fatoCodigo: string,
+  dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
 ): string | null {
-  const quem = quemCita(conteudo, fatoCodigo).find((citante) => citante.fatoCodigo !== fatoCodigo);
+  const quem = quemCita(conteudo, dadoCodigo).find((citante) => citante.dadoCodigo !== dadoCodigo);
   return quem === undefined
     ? null
-    : `Não é possível remover “${nomeDoFato(nomes, fatoCodigo)}”: ${quem.descricao} cita esse campo.`;
+    : `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: ${quem.descricao} cita esse campo.`;
 }

@@ -4,7 +4,7 @@ import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import type { FaseCronogramaDto } from '@uniplus/shared-data/selecao';
 import {
   FASES_DO_CATALOGO,
-  FATOS_DO_CANDIDATO,
+  DADOS_DO_CANDIDATO,
   TIPOS_DE_ATO,
   UNIDADE_ADMINISTRADORA,
   UNIDADE_CEPS,
@@ -91,7 +91,7 @@ export async function mockarCatalogos(page: Page): Promise<void> {
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
   await responder(page, /\/api\/configuracao\/tipos-processo(\?.*)?$/, TIPOS_DE_PROCESSO, CORS);
   await responder(page, /\/api\/configuracao\/tipos-de-fase(\?.*)?$/, FASES_DO_CATALOGO, CORS);
-  await responder(page, /\/api\/configuracao\/fatos-candidato(\?.*)?$/, FATOS_DO_CANDIDATO, CORS);
+  await responder(page, /\/api\/configuracao\/dados-candidato(\?.*)?$/, DADOS_DO_CANDIDATO, CORS);
   await responder(page, /\/api\/publicacoes\/tipos-ato(\?.*)?$/, TIPOS_DE_ATO, CORS);
   await responder(page, /\/api\/organizacao\/unidades(\?.*)?$/, unidades, CORS);
   await responder(page, ROTA_DO_ATO_PUBLICADO, ATO_PUBLICADO, CORS);

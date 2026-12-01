@@ -193,7 +193,7 @@ export class ProcessoSeletivoStore {
   );
 
   /**
-   * O servidor disse que o processo saiu do rascunho. É o único fato que encerra a edição de
+   * O servidor disse que o processo saiu do rascunho. É o único dado que encerra a edição de
    * vez: `publicacaoNaoConfirmada` também a bloqueia, mas o resultado é desconhecido e o processo
    * pode ainda estar em rascunho.
    */

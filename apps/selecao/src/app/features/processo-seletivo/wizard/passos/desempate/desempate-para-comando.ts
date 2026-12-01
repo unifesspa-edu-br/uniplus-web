@@ -8,14 +8,14 @@ import { inteiroNaForma } from '../../shared/numero-do-campo';
  * Códigos de `CriterioDesempateCodigo` — o discriminador do shape de args de
  * `ArgsCriterioDesempate` (`DESEMPATE_MAIOR_NOTA_ETAPA` usa `etapaRef`;
  * `DESEMPATE_IDOSO` usa `idadeMinima`; `DESEMPATE_CONDICAO_SOBRE_DADO` usa
- * `fato`+`operador`+`valor`; `DESEMPATE_MAIOR_NOTA_AREA_ENEM` usa `areas`;
+ * `dado`+`operador`+`valor`; `DESEMPATE_MAIOR_NOTA_AREA_ENEM` usa `areas`;
  * `DESEMPATE_MAIOR_IDADE` não usa nenhum). Não é
  * rótulo do frontend: é o mesmo discriminador que
  * `DefinirCriteriosDesempateCommandHandler.MontarArgs` aplica no servidor.
  */
 const DESEMPATE_MAIOR_NOTA_ETAPA = 'DESEMPATE_MAIOR_NOTA_ETAPA';
 const DESEMPATE_IDOSO = 'DESEMPATE_IDOSO';
-const DESEMPATE_PREDICADO_FATO = 'DESEMPATE_CONDICAO_SOBRE_DADO';
+const DESEMPATE_PREDICADO_DADO = 'DESEMPATE_CONDICAO_SOBRE_DADO';
 const DESEMPATE_MAIOR_NOTA_AREA_ENEM = 'DESEMPATE_MAIOR_NOTA_AREA_ENEM';
 
 export function desempateUsaEtapa(regraCodigo: string): boolean {
@@ -26,8 +26,8 @@ export function desempateUsaIdadeMinima(regraCodigo: string): boolean {
   return regraCodigo === DESEMPATE_IDOSO;
 }
 
-export function desempateUsaPredicadoFato(regraCodigo: string): boolean {
-  return regraCodigo === DESEMPATE_PREDICADO_FATO;
+export function desempateUsaPredicadoDado(regraCodigo: string): boolean {
+  return regraCodigo === DESEMPATE_PREDICADO_DADO;
 }
 
 export function desempateUsaAreas(regraCodigo: string): boolean {
@@ -48,7 +48,7 @@ export function desempateTemShapeConhecido(regraCodigo: string): boolean {
   return (
     regraCodigo === DESEMPATE_MAIOR_NOTA_ETAPA ||
     regraCodigo === DESEMPATE_IDOSO ||
-    regraCodigo === DESEMPATE_PREDICADO_FATO ||
+    regraCodigo === DESEMPATE_PREDICADO_DADO ||
     regraCodigo === DESEMPATE_MAIOR_NOTA_AREA_ENEM ||
     regraCodigo === DESEMPATE_MAIOR_IDADE
   );
@@ -90,12 +90,12 @@ function parametrosDoCriterio(criterio: CriterioDesempateConfigurado): Parametro
 
 function predicadoDoCriterio(
   criterio: CriterioDesempateConfigurado,
-): Pick<ParametrosDoCriterio, 'fato' | 'operador' | 'valor'> {
-  if (!desempateUsaPredicadoFato(criterio.regraCodigo)) {
-    return { fato: null, operador: null, valor: null };
+): Pick<ParametrosDoCriterio, 'dado' | 'operador' | 'valor'> {
+  if (!desempateUsaPredicadoDado(criterio.regraCodigo)) {
+    return { dado: null, operador: null, valor: null };
   }
   return {
-    fato: naoVazio(criterio.fato),
+    dado: naoVazio(criterio.dado),
     operador: codigoDoContrato(OperadorCodigo, criterio.operador.trim()),
     valor: naoVazio(criterio.valor),
   };

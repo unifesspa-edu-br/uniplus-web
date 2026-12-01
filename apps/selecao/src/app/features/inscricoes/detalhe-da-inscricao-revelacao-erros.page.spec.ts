@@ -95,8 +95,8 @@ describe('DetalheDaInscricaoPage', () => {
 
   describe('revelar o valor de um campo', () => {
     const CPF_DE_FERNANDA = '699.598.363-71';
-    const revelacao = (fato: string, ocorrencia: string | null = null): string =>
-      `${ROTA_DETALHE}/campos/${fato}/revelacao${ocorrencia === null ? '' : `?ocorrencia=${ocorrencia}`}`;
+    const revelacao = (dado: string, ocorrencia: string | null = null): string =>
+      `${ROTA_DETALHE}/campos/${dado}/revelacao${ocorrencia === null ? '' : `?ocorrencia=${ocorrencia}`}`;
     const comIdentificadores = (extra: ItemDeRespostaDto[] = []): InscricaoAdministrativaDto => ({
       ...FERNANDA,
       secoes: [
@@ -202,7 +202,7 @@ describe('DetalheDaInscricaoPage', () => {
       parametros.next(convertToParamMap({ id: PROCESSO_ID, inscricaoId: OUTRA_INSCRICAO_ID }));
       await propagar();
       doDetalhe(ROTA_OUTRA).flush(comIdentificadores());
-      pendente.flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      pendente.flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
 
       expect(texto()).not.toContain(CPF_DE_FERNANDA);
@@ -212,7 +212,7 @@ describe('DetalheDaInscricaoPage', () => {
     it('zera o valor revelado ao trocar de inscrição', async () => {
       await abrir(comIdentificadores());
       await pedir('CPF');
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
       expect(texto()).toContain(CPF_DE_FERNANDA);
 
@@ -244,7 +244,7 @@ describe('DetalheDaInscricaoPage', () => {
     it('esquece o valor revelado ao tentar novamente a leitura da inscrição', async () => {
       await abrir(comIdentificadores());
       await pedir('CPF');
-      controller.expectOne(revelacao('CPF')).flush({ fatoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
+      controller.expectOne(revelacao('CPF')).flush({ dadoCodigo: 'CPF', valor: CPF_DE_FERNANDA });
       await propagar();
       fixture.debugElement.injector.get(DetalheDaInscricao).tentarNovamente();
       await propagar();

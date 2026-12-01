@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { criarFormularioDeCampus } from './campi/campus-form';
 import { criarFormularioDeCondicao } from './condicoes-atendimento/condicao-atendimento-form';
 import { criarFormularioDeCurso } from './cursos/curso-form';
-import { criarFormularioDoDescritivo } from './fatos-candidato/fato-candidato-edicao-form';
+import { criarFormularioDoDescritivo } from './dados-candidato/dado-candidato-edicao-form';
 import { criarFormularioDeFase } from './tipos-de-fase/tipo-fase-form';
 import { criarFormularioDeInstituicao } from './instituicao/instituicao-form';
 import { criarFormularioDeModalidade } from './modalidades/modalidade-form';
@@ -29,7 +29,7 @@ const CASOS: ReadonlyArray<readonly [string, () => Formulario, readonly string[]
   ['campus', criarFormularioDeCampus, ['sigla', 'nome']],
   ['condição de atendimento', criarFormularioDeCondicao, ['nome']],
   ['curso', criarFormularioDeCurso, ['nome', 'grau', 'nivelEnsino']],
-  ['descritivo do fato', criarFormularioDoDescritivo, ['nome', 'descricao']],
+  ['descritivo do dado', criarFormularioDoDescritivo, ['nome', 'descricao']],
   ['tipo de fase', criarFormularioDeFase, ['nome']],
   ['instituição', criarFormularioDeInstituicao, ['codigoEmec', 'nome', 'sigla']],
   ['modalidade', criarFormularioDeModalidade, ['nome']],

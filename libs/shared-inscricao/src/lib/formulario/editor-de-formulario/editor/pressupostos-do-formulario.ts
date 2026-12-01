@@ -11,7 +11,7 @@ import {
 
 import { ComboboxComponent } from '@uniplus/shared-ui/components';
 import { aplicarEdicao } from '../edicao';
-import { fatosEmGrupo } from '../fatos-em-grupo';
+import { dadosEmGrupo } from '../dados-em-grupo';
 import { focarDepois } from '../foco';
 import { pressupostosParaAcrescentar } from '../modelo/catalogo-de-campos';
 import { FINALIDADE_INSCRICAO } from '../modelo/constantes';
@@ -23,12 +23,12 @@ import {
 } from '../modelo/pressupostos';
 import { type ConteudoDoFormulario, type ResultadoDaEdicao } from '../modelo/tipos';
 
-const SEM_FATO_QUE_CASE = 'Nenhum fato do candidato casa com o que você digitou.';
+const SEM_DADO_QUE_CASE = 'Nenhum dado do candidato casa com o que você digitou.';
 
 /**
- * Os fatos que o candidato já respondeu num formulário anterior: as regras do formulário os citam
+ * Os dados que o candidato já respondeu num formulário anterior: as regras do formulário os citam
  * como se tivessem sido respondidos antes de tudo. O modelo os declara fora da inscrição. O processo
- * não os tem — cita os fatos da inscrição —, e a seção só aparece nele se algum veio gravado, para
+ * não os tem — cita os dados da inscrição —, e a seção só aparece nele se algum veio gravado, para
  * poder ser retirado.
  */
 @Component({
@@ -44,23 +44,23 @@ const SEM_FATO_QUE_CASE = 'Nenhum fato do candidato casa com o que você digitou
         [attr.aria-labelledby]="idBase() + '-pressupostos'"
       >
         <h3 class="editor-formulario__titulo-pagina" [id]="idBase() + '-pressupostos'">
-          Fatos pressupostos
+          Dados pressupostos
         </h3>
         <p class="field__hint">
-          Fatos que o candidato já respondeu num formulário anterior, como o de inscrição. As regras
+          Dados que o candidato já respondeu num formulário anterior, como o de inscrição. As regras
           deste formulário podem citá-los como se tivessem sido respondidos antes de tudo.
         </p>
         @if (pressupostos().length > 0) {
           <ul class="editor-formulario__basicos">
-            @for (fato of pressupostos(); track fato) {
+            @for (dado of pressupostos(); track dado) {
               <li>
-                {{ nomeDoFato(fato) }}
+                {{ nomeDoDado(dado) }}
                 <button
                   class="btn btn--tertiary btn--sm"
                   type="button"
                   [disabled]="contexto().disabled"
-                  [attr.aria-label]="'Retirar o pressuposto ' + nomeDoFato(fato)"
-                  (click)="retirar(fato)"
+                  [attr.aria-label]="'Retirar o pressuposto ' + nomeDoDado(dado)"
+                  (click)="retirar(dado)"
                 >
                   Retirar
                 </button>
@@ -68,17 +68,17 @@ const SEM_FATO_QUE_CASE = 'Nenhum fato do candidato casa com o que você digitou
             }
           </ul>
         } @else {
-          <p class="field__hint">Nenhum fato pressuposto.</p>
+          <p class="field__hint">Nenhum dado pressuposto.</p>
         }
         <div class="editor-formulario__acrescentar">
           <div class="field">
-            <label class="field__label" [attr.for]="campo.campoId">Fato a pressupor</label>
+            <label class="field__label" [attr.for]="campo.campoId">Dado a pressupor</label>
             <ui-combobox
               #campo
               [id]="idBase() + '-pressuposto'"
-              rotulo="Fatos do candidato"
-              placeholder="Escolha o fato do candidato"
-              [textoSemResultado]="semFatoQueCase"
+              rotulo="Dados do candidato"
+              placeholder="Escolha o dado do candidato"
+              [textoSemResultado]="semDadoQueCase"
               [contagemVisivel]="false"
               [grupos]="grupos()"
               [value]="escolha()"
@@ -107,53 +107,53 @@ export class PressupostosDoFormularioComponent {
   readonly conteudoChange = output<ConteudoDoFormulario>();
   readonly anuncio = output<string>();
 
-  protected readonly semFatoQueCase = SEM_FATO_QUE_CASE;
+  protected readonly semDadoQueCase = SEM_DADO_QUE_CASE;
   protected readonly escolhido = signal('');
 
   protected readonly idBase = computed(() => this.contexto().idBase);
   protected readonly pressupostos = computed(() => this.contexto().conteudo.pressupostos ?? []);
   protected readonly aparece = computed(() => {
-    const { fatosDaInscricao, finalidade } = this.contexto();
+    const { dadosDaInscricao, finalidade } = this.contexto();
     const gravados = this.pressupostos().length > 0;
-    return fatosDaInscricao === null ? finalidade !== FINALIDADE_INSCRICAO || gravados : gravados;
+    return dadosDaInscricao === null ? finalidade !== FINALIDADE_INSCRICAO || gravados : gravados;
   });
   /** No processo não se acrescenta pressuposto: a seção, quando aparece, só retira o que veio gravado. */
   protected readonly possiveis = computed(() => {
-    const { conteudo, catalogo, finalidade, fatosDaInscricao } = this.contexto();
-    return fatosDaInscricao === null
+    const { conteudo, catalogo, finalidade, dadosDaInscricao } = this.contexto();
+    return dadosDaInscricao === null
       ? pressupostosParaAcrescentar(conteudo, catalogo, finalidade)
       : [];
   });
-  protected readonly grupos = computed(() => fatosEmGrupo(this.possiveis()));
+  protected readonly grupos = computed(() => dadosEmGrupo(this.possiveis()));
   protected readonly escolha = computed(() =>
-    this.possiveis().some((fato) => fato.codigo === this.escolhido()) ? this.escolhido() : '',
+    this.possiveis().some((dado) => dado.codigo === this.escolhido()) ? this.escolhido() : '',
   );
 
-  protected nomeDoFato(codigo: string): string {
+  protected nomeDoDado(codigo: string): string {
     return this.contexto().nomes.get(codigo) ?? codigo;
   }
 
   protected acrescentar(): void {
-    const fato = this.escolha();
-    if (fato === '') return;
-    this.conteudoChange.emit(acrescentarPressuposto(this.contexto().conteudo, fato));
+    const dado = this.escolha();
+    if (dado === '') return;
+    this.conteudoChange.emit(acrescentarPressuposto(this.contexto().conteudo, dado));
     this.escolhido.set('');
-    this.anuncio.emit(`“${this.nomeDoFato(fato)}” passa a ser pressuposto.`);
+    this.anuncio.emit(`“${this.nomeDoDado(dado)}” passa a ser pressuposto.`);
     this.devolverOFoco();
   }
 
-  protected retirar(fato: string): void {
-    aplicarEdicao(this.resultadoDaRetirada(fato), this, () => {
-      this.anuncio.emit(`“${this.nomeDoFato(fato)}” deixou de ser pressuposto.`);
+  protected retirar(dado: string): void {
+    aplicarEdicao(this.resultadoDaRetirada(dado), this, () => {
+      this.anuncio.emit(`“${this.nomeDoDado(dado)}” deixou de ser pressuposto.`);
       this.devolverOFoco();
     });
   }
 
-  /** No processo, o fato que a inscrição coleta continua conhecido sem o pressuposto: as regras que o citam seguem válidas. */
-  private resultadoDaRetirada(fato: string): ResultadoDaEdicao {
-    const { conteudo, fatosDaInscricao, nomes } = this.contexto();
-    if (!(fatosDaInscricao ?? []).includes(fato)) return removerPressuposto(conteudo, fato, nomes);
-    return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, fato) };
+  /** No processo, o dado que a inscrição coleta continua conhecido sem o pressuposto: as regras que o citam seguem válidas. */
+  private resultadoDaRetirada(dado: string): ResultadoDaEdicao {
+    const { conteudo, dadosDaInscricao, nomes } = this.contexto();
+    if (!(dadosDaInscricao ?? []).includes(dado)) return removerPressuposto(conteudo, dado, nomes);
+    return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, dado) };
   }
 
   /** Sem o combo, que some quando a seção some ou fica sem opção, o foco volta ao título do formulário. */

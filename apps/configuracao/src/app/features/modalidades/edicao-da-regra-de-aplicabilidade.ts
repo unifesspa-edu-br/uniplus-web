@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { OperadorCodigo, type ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import {
   descreverAlternativas,
-  fatosParaLeitura,
+  dadosParaLeitura,
   paraClausulasDoWire,
   problemaDaCondicao,
   type ClausulasNoWire,
@@ -12,7 +12,7 @@ import { acompanharCatalogo } from '@uniplus/shared-ui/components';
 
 import { condicoesDaResposta, predicadoDoPedido } from '../../shared/contrato';
 import { ModalidadeFormStore } from './modalidade-form.store';
-import { fatosDaRegraDeAplicabilidade } from './regra-de-aplicabilidade';
+import { dadosDaRegraDeAplicabilidade } from './regra-de-aplicabilidade';
 
 /** A regra de aplicabilidade em edição: as condições, o que as impede de ser gravadas e as recusas da API. */
 @Injectable()
@@ -29,13 +29,13 @@ export class EdicaoDaRegraDeAplicabilidade {
   /** A modalidade do catálogo legal fixo tem a regra fixada em lei. */
   readonly fixadaEmLei = signal(false);
 
-  /** Os fatos que a regra salva cita, que o editor continua oferecendo mesmo desativados. */
-  private readonly fatosJaCitados = signal<ReadonlySet<string>>(new Set());
+  /** Os dados que a regra salva cita, que o editor continua oferecendo mesmo desativados. */
+  private readonly dadosJaCitados = signal<ReadonlySet<string>>(new Set());
 
-  /** O catálogo de fatos chegou; falha e espera têm o aviso da leitura. */
-  readonly catalogoCarregado = computed(() => this.store.fatos() !== null);
+  /** O catálogo de dados chegou; falha e espera têm o aviso da leitura. */
+  readonly catalogoCarregado = computed(() => this.store.dados() !== null);
   readonly leituraDoCatalogo = acompanharCatalogo({
-    assunto: 'catálogo de fatos',
+    assunto: 'catálogo de dados',
     falha: computed(() =>
       this.store.catalogoComErro()
         ? 'Sem o catálogo, a regra de aplicabilidade não pode ser lida nem escrita.'
@@ -45,17 +45,17 @@ export class EdicaoDaRegraDeAplicabilidade {
     recarregar: () => this.catalogo.reload(),
     destino: () => document.getElementById('cfg-mod-regra'),
   });
-  readonly fatos = computed(() =>
-    fatosDaRegraDeAplicabilidade(this.store.fatos() ?? [], this.fatosJaCitados()),
+  readonly dados = computed(() =>
+    dadosDaRegraDeAplicabilidade(this.store.dados() ?? [], this.dadosJaCitados()),
   );
-  private readonly fatosPorCodigo = computed(() => fatosParaLeitura(this.store.fatos() ?? []));
-  readonly leitura = computed(() => descreverAlternativas(this.condicoes(), this.fatosPorCodigo()));
+  private readonly dadosPorCodigo = computed(() => dadosParaLeitura(this.store.dados() ?? []));
+  readonly leitura = computed(() => descreverAlternativas(this.condicoes(), this.dadosPorCodigo()));
 
   carregar(dto: ModalidadeDto): void {
     const condicoes = condicoesDaResposta(dto.regraDeAplicabilidade);
     this.condicoes.set(condicoes);
     this.fixadaEmLei.set(dto.legalFixa);
-    this.fatosJaCitados.set(new Set(condicoes.map((condicao) => condicao.fato)));
+    this.dadosJaCitados.set(new Set(condicoes.map((condicao) => condicao.dado)));
   }
 
   trocar(condicoes: readonly CondicaoEmClausula[]): void {
@@ -75,11 +75,11 @@ export class EdicaoDaRegraDeAplicabilidade {
    * tem contra o que conferir e a palavra fica com a API.
    */
   conferir(): boolean {
-    if (this.fixadaEmLei() || this.store.fatos() === null) return true;
-    const fatos = new Map(this.fatos().map((fato) => [fato.codigo, fato]));
+    if (this.fixadaEmLei() || this.store.dados() === null) return true;
+    const dados = new Map(this.dados().map((dado) => [dado.codigo, dado]));
     const erros: Record<number, string> = {};
     this.condicoes().forEach((condicao, indice) => {
-      const problema = problemaDaCondicao(condicao, fatos);
+      const problema = problemaDaCondicao(condicao, dados);
       if (problema !== null) erros[indice] = problema;
     });
     this.errosDasCondicoes.set(erros);

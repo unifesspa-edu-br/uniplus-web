@@ -13,7 +13,7 @@ describe('removerPressuposto', () => {
 
     expect(removerPressuposto(atual, 'P', new Map([['P', 'Forma de conclusão']]))).toEqual({
       ok: false,
-      recusa: 'Não é possível retirar “Forma de conclusão”: o campo “A” cita esse fato.',
+      recusa: 'Não é possível retirar “Forma de conclusão”: o campo “A” cita esse dado.',
     });
   });
 });

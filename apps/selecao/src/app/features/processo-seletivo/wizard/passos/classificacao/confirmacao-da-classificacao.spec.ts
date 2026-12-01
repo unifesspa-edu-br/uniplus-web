@@ -19,7 +19,7 @@ describe('confirmação da classificação', () => {
       regraVersao: '1',
       etapaRef: '',
       idadeMinima: '',
-      fato: '',
+      dado: '',
       operador: '',
       valor: '',
       areas: [],

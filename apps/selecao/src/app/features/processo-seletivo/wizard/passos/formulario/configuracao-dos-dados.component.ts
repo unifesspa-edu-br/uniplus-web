@@ -18,7 +18,7 @@ type OpcoesDoDadoDto = ProcessoSeletivoDto['opcoesDosDados'][number];
             <li>Nenhuma opção configurada.</li>
           }
         </ul>
-        <p>Mínimo de escolhas: {{ dado.quantidadeMinimaDeEscolhas ?? 'não informado' }}.</p>
+        <p>Mínimo de escolhas: {{ dado.quantidadeMinimaDeEscolhas }}.</p>
         <p>Máximo de escolhas: {{ dado.quantidadeMaximaDeEscolhas ?? 'sem limite' }}.</p>
         @if (dado.dadoCodigo === 'EDICOES_DO_ENEM') {
           <button class="btn btn--tertiary" type="button" (click)="irParaFormula.emit()">

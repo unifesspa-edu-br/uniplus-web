@@ -14,7 +14,7 @@ import {
   OperadorCodigo,
 } from '@uniplus/shared-data/configuracao';
 import { expect } from 'vitest';
-import { CATALOGO } from './catalogo-de-fatos.fixture';
+import { CATALOGO } from './catalogo-de-dados.fixture';
 import { COMPOSICOES, NATUREZAS, REGRAS } from './modalidades-tabela.testing';
 import { ModalidadesListPage } from './modalidades-list.page';
 import { BASE, URL, URL_CATALOGO, modalidade } from './modalidades-de-teste.testing';
@@ -33,14 +33,14 @@ export const V = modalidade({
   remanejamento: { regra: REGRAS.destino, destino: 'AC', par: null, fallback: null },
   regraDeAplicabilidade: [
     [
-      { fato: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true },
+      { dado: 'ESCOLA_PUBLICA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: true },
       {
-        fato: 'COR_RACA',
+        dado: 'COR_RACA',
         operador: valorDeTeste(OperadorCodigo.ALGUM_DE),
         valor: ['PRETA', 'INDIGENA'],
       },
     ],
-    [{ fato: 'COR_RACA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: 'PARDA' }],
+    [{ dado: 'COR_RACA', operador: valorDeTeste(OperadorCodigo.IGUAL), valor: 'PARDA' }],
   ],
 });
 
@@ -100,9 +100,9 @@ export class PaginaDaListaDeModalidades {
     );
   }
 
-  /** Responde a leitura dos fatos das regras, que a tela faz à parte. */
-  flushFatos(): void {
-    for (const fatos of this.controller.match(URL_CATALOGO)) fatos.flush(CATALOGO);
+  /** Responde a leitura dos dados das regras, que a tela faz à parte. */
+  flushDados(): void {
+    for (const dados of this.controller.match(URL_CATALOGO)) dados.flush(CATALOGO);
   }
 
   /** A lista traz a primeira página; o catálogo inteiro, por padrão, traz as mesmas modalidades. */
@@ -112,7 +112,7 @@ export class PaginaDaListaDeModalidades {
   ): Promise<void> {
     this.pedidoDaLista().flush(itens);
     this.pedidoDoCatalogo().flush(catalogo);
-    this.flushFatos();
+    this.flushDados();
     await this.propagate();
   }
 
@@ -129,7 +129,7 @@ export class PaginaDaListaDeModalidades {
     const pedidoDaSegunda = this.controller.expectOne((r) => r.params.get('cursor') === 'c2');
     expect(pedidoDaSegunda.request.params.get('direction')).toBe('next');
     pedidoDaSegunda.flush(segunda);
-    this.flushFatos();
+    this.flushDados();
     await this.propagate();
   }
 }

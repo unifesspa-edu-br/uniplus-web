@@ -109,7 +109,7 @@ describe('FadaPassoComponent — quem recebe o acréscimo sem formulário montad
       regraVersao: '1.0',
       fator: '10',
       baseLegalDoFadaId: 'ba5e0000-0000-7000-8000-000000000001',
-      fatoElegibilidadeCodigo: '',
+      dadoElegibilidadeCodigo: '',
     });
 
     expect(componente.validar()).toEqual({ valid: true });

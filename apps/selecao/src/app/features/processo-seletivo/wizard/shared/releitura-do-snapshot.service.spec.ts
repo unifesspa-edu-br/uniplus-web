@@ -91,7 +91,7 @@ describe('ReleituraDoSnapshot', () => {
           parametros: {
             etapaRef: null,
             idadeMinima: null,
-            fato: null,
+            dado: null,
             operador: null,
             valor: null,
             areas: ['REDACAO'],

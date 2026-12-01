@@ -5,10 +5,10 @@ import {
 import { describe, expect, it } from 'vitest';
 import { montarConteudoParaOModelo } from './conteudo-do-modelo';
 
-const QUANDO = [[{ fato: 'ESCOLA_PUBLICA', operador: 'IGUAL', valor: true }]];
+const QUANDO = [[{ dado: 'ESCOLA_PUBLICA', operador: 'IGUAL', valor: true }]];
 
 const item: ItemDoFormulario<number> = {
-  fatoCodigo: 'ESCOLA_PUBLICA',
+  dadoCodigo: 'ESCOLA_PUBLICA',
   ordem: 1,
   paginaCodigo: null,
   apresentacao: {
@@ -60,7 +60,7 @@ describe('pendências do conteúdo do modelo', () => {
         { ...item, paginaCodigo: 'SECAO_1' },
         {
           ...item,
-          fatoCodigo: 'COR_RACA',
+          dadoCodigo: 'COR_RACA',
           paginaCodigo: 'SECAO_1',
           apresentacao: { ...item.apresentacao, tipoDeCampo: '' },
         },
@@ -70,7 +70,7 @@ describe('pendências do conteúdo do modelo', () => {
     expect(montarConteudoParaOModelo(vazio)).toMatchObject({
       completo: false,
       pendencias: [
-        { fatoCodigo: 'COR_RACA', mensagem: 'Item 2 da página Dados: escolha o tipo do campo.' },
+        { dadoCodigo: 'COR_RACA', mensagem: 'Item 2 da página Dados: escolha o tipo do campo.' },
       ],
     });
   });
@@ -91,7 +91,7 @@ describe('pendências do conteúdo do modelo', () => {
       completo: false,
       pendencias: [
         {
-          fatoCodigo: 'ESCOLA_PUBLICA',
+          dadoCodigo: 'ESCOLA_PUBLICA',
           mensagem: 'Item 1 do grupo Composição familiar: escolha o tipo do campo.',
         },
       ],

@@ -68,7 +68,7 @@ export class ModeloFormularioEdicaoPage {
     });
   }
 
-  /** O editor decide os blocos e os fatos admitidos pela fase de inscrição que o modelo declara servir. */
+  /** O editor decide os blocos e os dados admitidos pela fase de inscrição que o modelo declara servir. */
   protected finalidadeDoEditor(modelo: { declaracao: { serveAFaseDeInscricao: boolean } }): string {
     return modelo.declaracao.serveAFaseDeInscricao ? FINALIDADE_INSCRICAO : FORA_DA_INSCRICAO;
   }

@@ -22,7 +22,7 @@ describe('documentosDoFormulario', () => {
           codigo: 'INSCRICAO',
           ordem: 2,
           documentos: [documento('Histórico de outra fase')],
-          pendencias: [{ fatoCodigo: 'RENDA', rotulo: 'Renda', secaoCodigo: null }],
+          pendencias: [{ dadoCodigo: 'RENDA', rotulo: 'Renda', secaoCodigo: null }],
         },
         {
           faseId: 'desta',
@@ -32,7 +32,7 @@ describe('documentosDoFormulario', () => {
             documento('Histórico'),
             documento('Renda para a isenção', { formularioCodigo: 'ISENCAO_TAXA' }),
           ],
-          pendencias: [{ fatoCodigo: 'PCD', rotulo: 'Deficiência', secaoCodigo: null }],
+          pendencias: [{ dadoCodigo: 'PCD', rotulo: 'Deficiência', secaoCodigo: null }],
         },
       ],
     };
@@ -40,7 +40,7 @@ describe('documentosDoFormulario', () => {
     const { documentos, pendencias } = documentosDoFormulario(avaliados, 'desta', 'INSCRICAO');
 
     expect(documentos.map((d) => d.nome)).toEqual(['Histórico']);
-    expect(pendencias.map((p) => p.fatoCodigo)).toEqual(['PCD']);
+    expect(pendencias.map((p) => p.dadoCodigo)).toEqual(['PCD']);
   });
 });
 

@@ -9,7 +9,7 @@ import {
   output,
 } from '@angular/core';
 
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { focarDepois } from '../editor-de-formulario/foco';
 import {
   documentoExigidoNovo,
@@ -64,7 +64,7 @@ function manterOuPrimeira(
           [fases]="fases()"
           [tipos]="tipos()"
           [consequenciasOferecidas]="consequencias()"
-          [fatos]="fatos()"
+          [dados]="dados()"
           [citaveis]="citaveis()"
           [idBase]="idDe('doc-' + $index)"
           [disabled]="disabled()"
@@ -132,8 +132,8 @@ export class EditorDeDocumentosExigidosComponent {
   readonly tipos = input.required<readonly OpcaoDoDocumento[]>();
   /** As consequências do indeferimento que a API oferece. */
   readonly consequencias = input.required<readonly ConsequenciaDoDescumprimento[]>();
-  /** Os fatos que a condição pode citar: os que o modelo coleta, deriva ou conhece antes. */
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  /** Os dados que a condição pode citar: os que o modelo coleta, deriva ou conhece antes. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   readonly citaveis = input<ReadonlySet<string> | null>(null);
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);

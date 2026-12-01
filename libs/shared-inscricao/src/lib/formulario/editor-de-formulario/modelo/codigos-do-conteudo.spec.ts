@@ -7,11 +7,11 @@ const EM_MAIUSCULAS: TrocaDeCodigos<string, string, string, string> = {
   tipoDeCampo: (codigo) => codigo.toUpperCase(),
 };
 
-const QUANDO = [[{ fato: 'ESCOLA_PUBLICA', operador: 'igual', valor: true }]];
-const QUANDO_TROCADO = [[{ fato: 'ESCOLA_PUBLICA', operador: 'IGUAL', valor: true }]];
+const QUANDO = [[{ dado: 'ESCOLA_PUBLICA', operador: 'igual', valor: true }]];
+const QUANDO_TROCADO = [[{ dado: 'ESCOLA_PUBLICA', operador: 'IGUAL', valor: true }]];
 
 const item: ItemDoFormulario<number> = {
-  fatoCodigo: 'ESCOLA_PUBLICA',
+  dadoCodigo: 'ESCOLA_PUBLICA',
   ordem: 1,
   paginaCodigo: null,
   apresentacao: {
@@ -161,7 +161,7 @@ describe('conteudoComCodigos', () => {
           {
             ...item,
             apresentacao: { ...item.apresentacao, tipoDeCampo: 'inventado' },
-            regras: { ...item.regras, exibicao: [[{ fato: 'A', operador: 'parecido', valor: 1 }]] },
+            regras: { ...item.regras, exibicao: [[{ dado: 'A', operador: 'parecido', valor: 1 }]] },
           },
         ],
       },

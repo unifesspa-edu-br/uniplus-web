@@ -65,19 +65,19 @@ describe('recusaAoGravarODesempate', () => {
     expect(
       recusaAoGravarODesempate(
         {
-          field: 'classificacao.criterios[1].parametros.fato',
-          code: 'uniplus.selecao.criterio_desempate.predicado_fato_incompleto',
-          message: 'Fato, operador e valor são obrigatórios para o critério.',
+          field: 'classificacao.criterios[1].parametros.dado',
+          code: 'uniplus.selecao.criterio_desempate.predicado_dado_incompleto',
+          message: 'Dado, operador e valor são obrigatórios para o critério.',
         },
         criterios,
         rotulo,
       ),
-    ).toBe('Critério de desempate 2: Fato, operador e valor são obrigatórios para o critério.');
+    ).toBe('Critério de desempate 2: Dado, operador e valor são obrigatórios para o critério.');
   });
 
   it('soma a recusa do dado e a da área, cada uma no critério dela', () => {
     const erros = [
-      { field: 'criterios[0].parametros.fato', code: 'x.y', message: 'Dado não coletado' },
+      { field: 'criterios[0].parametros.dado', code: 'x.y', message: 'Dado não coletado' },
       { field: 'criterios[1].areas[0]', code: `${PREFIXO}desempate_area_enem_fora_do_quadro` },
     ];
 
@@ -90,7 +90,7 @@ describe('recusaAoGravarODesempate', () => {
   it('sem mensagem, a recusa do dado cai no texto geral da tela', () => {
     expect(
       recusaAoGravarODesempate(
-        { field: 'criterios[0].parametros.fato', code: 'x.y', message: ' ' },
+        { field: 'criterios[0].parametros.dado', code: 'x.y', message: ' ' },
         criterios,
         rotulo,
       ),
@@ -162,7 +162,7 @@ describe('recusas junto dos campos dos critérios', () => {
   });
 
   it('diz que campos uma alteração do critério muda', () => {
-    expect(camposAlterados({ fato: 'X', operador: 'IGUAL', areas: [] })).toEqual([
+    expect(camposAlterados({ dado: 'X', operador: 'IGUAL', areas: [] })).toEqual([
       'condicao',
       'areas',
     ]);

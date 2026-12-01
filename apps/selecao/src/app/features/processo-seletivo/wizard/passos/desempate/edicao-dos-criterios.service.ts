@@ -14,7 +14,7 @@ const CRITERIO_VAZIO: CriterioDesempateConfigurado = {
   regraVersao: '',
   etapaRef: '',
   idadeMinima: '',
-  fato: '',
+  dado: '',
   operador: '',
   valor: '',
   areas: [],

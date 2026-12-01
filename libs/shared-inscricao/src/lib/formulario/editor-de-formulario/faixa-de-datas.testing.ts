@@ -1,9 +1,9 @@
 import type { CenarioDoEditorDeFormulario } from './editor-de-formulario.testing';
-import { conteudo, fato, item } from './editor-de-formulario.testing';
-import type { FatoDoFormulario, ItemDoFormulario, RegrasDoCampo } from './modelo/tipos';
+import { conteudo, dado, item } from './editor-de-formulario.testing';
+import type { DadoDoFormulario, ItemDoFormulario, RegrasDoCampo } from './modelo/tipos';
 
-export const data = (codigo: string): FatoDoFormulario => ({
-  ...fato(codigo),
+export const data = (codigo: string): DadoDoFormulario => ({
+  ...dado(codigo),
   dominio: { codigo: 'DATA', rotulo: 'DATA' },
   operadoresAdmitidos: [],
 });
@@ -14,14 +14,14 @@ const nascimento = (restricoes?: RegrasDoCampo['restricoes']): ItemDoFormulario 
 export class CenarioDaFaixaDeDatas {
   constructor(readonly editor: CenarioDoEditorDeFormulario) {}
 
-  faixaDe(fatoCodigo: string): HTMLElement {
+  faixaDe(dadoCodigo: string): HTMLElement {
     return this.editor.tela.querySelector(
-      `[aria-labelledby="f-item-${fatoCodigo}-titulo"]`,
+      `[aria-labelledby="f-item-${dadoCodigo}-titulo"]`,
     ) as HTMLElement;
   }
 
-  limite(fatoCodigo: string, nome: string): HTMLElement {
-    return [...this.faixaDe(fatoCodigo).querySelectorAll('fieldset')].find(
+  limite(dadoCodigo: string, nome: string): HTMLElement {
+    return [...this.faixaDe(dadoCodigo).querySelectorAll('fieldset')].find(
       (f) => f.querySelector('legend')?.textContent?.trim() === nome,
     ) as HTMLElement;
   }
@@ -32,13 +32,13 @@ export class CenarioDaFaixaDeDatas {
     this.editor.detectar();
   }
 
-  emitida(fatoCodigo: string): unknown {
-    return this.editor.emitidos.at(-1)?.itens?.find((i) => i.fatoCodigo === fatoCodigo)?.regras
+  emitida(dadoCodigo: string): unknown {
+    return this.editor.emitidos.at(-1)?.itens?.find((i) => i.dadoCodigo === dadoCodigo)?.regras
       .restricoes;
   }
 
   comData(restricoes?: RegrasDoCampo['restricoes']): void {
-    this.editor.entrada('catalogo', [fato('A'), data('NASCIMENTO')]);
+    this.editor.entrada('catalogo', [dado('A'), data('NASCIMENTO')]);
     this.editor.entrada('conteudo', { ...conteudo, itens: [item('A', 0), nascimento(restricoes)] });
     this.editor.detectar();
   }

@@ -176,12 +176,12 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
       @if (pendencias().length > 0) {
         <p>Para saber se outros documentos são exigidos, falta responder:</p>
         <ul class="documentos-da-inscricao__atalhos">
-          @for (pendencia of pendencias(); track pendencia.fatoCodigo) {
+          @for (pendencia of pendencias(); track pendencia.dadoCodigo) {
             <li>
               <button
                 type="button"
                 class="btn btn--tertiary btn--sm"
-                (click)="irAoCampo.emit(pendencia.fatoCodigo)"
+                (click)="irAoCampo.emit(pendencia.dadoCodigo)"
               >
                 {{ pendencia.rotulo }}
               </button>

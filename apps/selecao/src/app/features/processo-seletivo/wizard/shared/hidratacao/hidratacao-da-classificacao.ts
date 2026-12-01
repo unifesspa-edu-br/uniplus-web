@@ -115,7 +115,7 @@ function fadaGravadoDe(fada: ConfiguracaoDoFadaDto): Omit<WizardDraft['fada'], '
     fator: comoTexto(fada.fator),
     teto: comoTexto(fada.teto),
     baseLegalDoFadaId: fada.baseLegal.id,
-    fatoElegibilidadeCodigo: fada.fatoElegibilidadeCodigo ?? '',
+    dadoElegibilidadeCodigo: fada.dadoElegibilidadeCodigo ?? '',
   };
 }
 
@@ -131,7 +131,7 @@ export function desempateDe(dto: ProcessoSeletivoDto): readonly CriterioDesempat
       regraVersao: criterio.regra.versao,
       etapaRef: criterio.parametros.etapaRef ?? '',
       idadeMinima: comoTexto(criterio.parametros.idadeMinima),
-      fato: criterio.parametros.fato ?? '',
+      dado: criterio.parametros.dado ?? '',
       operador: criterio.parametros.operador?.codigo ?? '',
       valor: criterio.parametros.valor ?? '',
       areas: [...(criterio.parametros.areas ?? [])],

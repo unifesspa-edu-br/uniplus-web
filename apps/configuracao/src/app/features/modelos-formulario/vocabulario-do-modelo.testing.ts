@@ -1,7 +1,7 @@
 import {
   ConsequenciaDoDescumprimentoCodigo,
-  FonteValoresFatoCodigo,
-  OrigemFatoCodigo,
+  FonteValoresDadoCodigo,
+  OrigemDadoCodigo,
   QuantidadeDeValoresCodigo,
   TipoDoDadoCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -26,9 +26,9 @@ export const CONSEQUENCIAS_DO_DESCUMPRIMENTO = [
 
 export const DADO_SIM_OU_NAO = { codigo: TipoDoDadoCodigo.SIM_OU_NAO, rotulo: 'Sim ou não' };
 export const DADO_OPCAO = { codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Opção' };
-export const ORIGEM_DECLARADA = { codigo: OrigemFatoCodigo.DECLARADO, rotulo: 'Declarado' };
+export const ORIGEM_DECLARADA = { codigo: OrigemDadoCodigo.DECLARADO, rotulo: 'Declarado' };
 export const VALOR_UNICO = { codigo: QuantidadeDeValoresCodigo.VALOR_UNICO, rotulo: 'Um valor' };
-export const FONTE_MUNICIPIOS = { codigo: FonteValoresFatoCodigo.MUNICIPIOS, rotulo: 'Municípios' };
+export const FONTE_MUNICIPIOS = { codigo: FonteValoresDadoCodigo.MUNICIPIOS, rotulo: 'Municípios' };
 
 export const TIPOS_DE_DOCUMENTO = [
   { id: '1', codigo: 'LAUDO_MEDICO', nome: 'Laudo médico' },

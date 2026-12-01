@@ -5,21 +5,21 @@ import {
   ehColetavel,
   entradasDaSecao,
   paginasEmOrdem,
-  fatosCitadosPeloConteudo,
+  dadosCitadosPeloConteudo,
   renumerar,
   TIPO_BLOCO,
   TIPO_SECAO,
   type ConteudoDoFormulario,
   type PaginaDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
   type ItemDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import type { CamposPostosPelasExigencias } from '../../shared/campos-postos-pelas-exigencias';
 import {
   SECAO_OUTROS_DADOS,
   TITULO_SECAO_OUTROS_DADOS,
-  fatosColetadosPelaInscricao,
-} from './fatos-coletados-da-inscricao';
+  dadosColetadosPelaInscricao,
+} from './dados-coletados-da-inscricao';
 
 /**
  * O formulário de inscrição com os campos que o processo pressupõe já incluídos, e sem os que
@@ -28,8 +28,8 @@ import {
  * As duas direções importam. Faltar o campo é configuração que não resolve; sobrar é coletar dado
  * do candidato sem finalidade — e `SEXO`, `COR_RACA` e afins são dado sensível.
  *
- * "Presente" é o fato coletado por qualquer formulário do processo — `fatosDeOutrosFormularios`
- * conta, porque um fato tem um só formulário que o coleta — e o conjunto básico, que a API põe na
+ * "Presente" é o dado coletado por qualquer formulário do processo — `dadosDeOutrosFormularios`
+ * conta, porque um dado tem um só formulário que o coleta — e o conjunto básico, que a API põe na
  * seção reservada. O campo novo entra na seção "Outros dados exigidos pelo certame", sem exibição
  * condicional (o campo oculto para parte dos candidatos nunca dispararia o gatilho para eles) e
  * antes do primeiro bloco do sistema. A seção sai quando este mecanismo a esvazia.
@@ -54,15 +54,15 @@ export function comCamposQueAsExigenciasPressupoem(
   return esvaziouOutrosDados ? semSecaoDeOutrosDados(comNovos) : comNovos;
 }
 
-/** O que o processo pressupõe e o que o formulário já tem: quem cita cada fato e o que entrou sozinho. */
+/** O que o processo pressupõe e o que o formulário já tem: quem cita cada dado e o que entrou sozinho. */
 export interface PressupostosDoProcesso {
-  /** Os fatos que o processo cita. */
+  /** Os dados que o processo cita. */
   readonly citados: ReadonlySet<string>;
-  readonly catalogo: readonly FatoDoFormulario[];
+  readonly catalogo: readonly DadoDoFormulario[];
   /** O que esta sessão acrescentou por exigência. */
   readonly postosPelasExigencias: CamposPostosPelasExigencias;
-  /** Os fatos que os formulários das outras finalidades já coletam. */
-  readonly fatosDeOutrosFormularios: readonly string[];
+  /** Os dados que os formulários das outras finalidades já coletam. */
+  readonly dadosDeOutrosFormularios: readonly string[];
 }
 
 /**
@@ -73,12 +73,12 @@ function camposOrfaos(
   conteudo: ConteudoDoFormulario,
   pressupostos: PressupostosDoProcesso,
 ): ItemDoFormulario[] {
-  const citadosNoFormulario = fatosCitadosPeloConteudo(conteudo);
+  const citadosNoFormulario = dadosCitadosPeloConteudo(conteudo);
   return (conteudo.itens ?? []).filter(
     (item) =>
-      pressupostos.postosPelasExigencias.contem(item.fatoCodigo) &&
-      !pressupostos.citados.has(item.fatoCodigo) &&
-      !citadosNoFormulario.has(item.fatoCodigo),
+      pressupostos.postosPelasExigencias.contem(item.dadoCodigo) &&
+      !pressupostos.citados.has(item.dadoCodigo) &&
+      !citadosNoFormulario.has(item.dadoCodigo),
   );
 }
 
@@ -95,34 +95,34 @@ function comoSemOsItens(
 }
 
 /**
- * Os campos que o processo cita e o formulário ainda não coleta. Fato citado que não é coletável —
+ * Os campos que o processo cita e o formulário ainda não coleta. Dado citado que não é coletável —
  * modalidade, faixa etária — não vira campo: ele resolve por derivação ou por atributo do
  * candidato, não por pergunta no formulário.
  */
-function fatosParaAcrescentar(
+function dadosParaAcrescentar(
   conteudo: ConteudoDoFormulario,
   pressupostos: PressupostosDoProcesso,
-): readonly FatoDoFormulario[] {
+): readonly DadoDoFormulario[] {
   const presentes = new Set([
-    ...fatosColetadosPelaInscricao(conteudo),
-    ...pressupostos.fatosDeOutrosFormularios,
+    ...dadosColetadosPelaInscricao(conteudo),
+    ...pressupostos.dadosDeOutrosFormularios,
   ]);
-  const porCodigo = new Map(pressupostos.catalogo.map((fato) => [fato.codigo, fato]));
+  const porCodigo = new Map(pressupostos.catalogo.map((dado) => [dado.codigo, dado]));
   return [...pressupostos.citados]
     .filter((codigo) => !presentes.has(codigo))
     .map((codigo) => porCodigo.get(codigo))
-    .filter((fato): fato is FatoDoFormulario => fato !== undefined && ehColetavel(fato));
+    .filter((dado): dado is DadoDoFormulario => dado !== undefined && ehColetavel(dado));
 }
 
 function comCamposNovos(
   conteudo: ConteudoDoFormulario,
   pressupostos: PressupostosDoProcesso,
 ): ConteudoDoFormulario {
-  const novos = fatosParaAcrescentar(conteudo, pressupostos);
+  const novos = dadosParaAcrescentar(conteudo, pressupostos);
   if (novos.length === 0) return conteudo;
 
   return novos.reduce(
-    (resultado, fato) => acrescentarItem(resultado, fato, SECAO_OUTROS_DADOS),
+    (resultado, dado) => acrescentarItem(resultado, dado, SECAO_OUTROS_DADOS),
     comSecaoDeOutrosDados(conteudo),
   );
 }

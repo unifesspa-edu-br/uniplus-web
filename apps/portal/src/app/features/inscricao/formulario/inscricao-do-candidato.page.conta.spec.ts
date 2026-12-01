@@ -196,7 +196,7 @@ describe('InscricaoDoCandidatoPage', () => {
         coleta: {
           ...coleta,
           itens: coleta.itens.map((c) =>
-            c.fatoCodigo === 'NOME_SOCIAL'
+            c.dadoCodigo === 'NOME_SOCIAL'
               ? {
                   ...c,
                   apresentacao: {

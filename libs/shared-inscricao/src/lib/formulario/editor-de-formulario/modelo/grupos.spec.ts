@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   conteudo,
   exibidoQuando,
-  fato,
+  dado,
   grupoDeExemplo as grupo,
   item,
   membro,
@@ -12,7 +12,7 @@ import {
 import {
   acrescentarCampoAoGrupo,
   acrescentarGrupo,
-  fatosCitaveisPeloCampoDoGrupo,
+  dadosCitaveisPeloCampoDoGrupo,
   moverCampoNoGrupo,
   quantidadeNoTeto,
   removerCampoDoGrupo,
@@ -45,21 +45,21 @@ describe('acrescentarGrupo', () => {
   });
 
   it('recusa quando o sufixo ultrapassa o limite', () => {
-    expect(criar('a'.repeat(60), [fato('A'.repeat(60))]).ok).toBe(false);
+    expect(criar('a'.repeat(60), [dado('A'.repeat(60))]).ok).toBe(false);
   });
 
-  it('o grupo nasce com o primeiro campo, sem seção própria, e com código do rótulo que não colide com fato', () => {
+  it('o grupo nasce com o primeiro campo, sem seção própria, e com código do rótulo que não colide com dado', () => {
     const atual = conteudo({ paginas: [secao('S1', 0)], itens: [item('A', 0, 'S1')] });
 
     const resultado = acrescentarGrupo(
       atual,
       { rotulo: 'Renda', paginaCodigo: 'S1', primeiroCampo: membro('RENDA') },
-      [fato('RENDA'), membro('RENDA')],
+      [dado('RENDA'), membro('RENDA')],
     );
 
     const novo = resultado.ok ? resultado.conteudo.grupos?.[0] : undefined;
-    expect(novo?.codigo, 'RENDA é código de fato').toBe('RENDA_2');
-    expect(novo?.subitens.map((c) => [c.fatoCodigo, c.paginaCodigo])).toEqual([['RENDA', null]]);
+    expect(novo?.codigo, 'RENDA é código de dado').toBe('RENDA_2');
+    expect(novo?.subitens.map((c) => [c.dadoCodigo, c.paginaCodigo])).toEqual([['RENDA', null]]);
     expect(novo?.ordem).toBe(1);
   });
 
@@ -107,7 +107,7 @@ describe('campos do grupo', () => {
       grupos: [grupo()],
     });
 
-    expect([...fatosCitaveisPeloCampoDoGrupo(atual, grupo(), 'IDADE')].sort()).toEqual([
+    expect([...dadosCitaveisPeloCampoDoGrupo(atual, grupo(), 'IDADE')].sort()).toEqual([
       'A',
       'RENDA',
     ]);
@@ -122,7 +122,7 @@ describe('campos do grupo', () => {
       membro('NOVO'),
     );
 
-    expect(resultado.ok && resultado.grupo.subitens.map((c) => [c.fatoCodigo, c.ordem])).toEqual([
+    expect(resultado.ok && resultado.grupo.subitens.map((c) => [c.dadoCodigo, c.ordem])).toEqual([
       ['RENDA', 0],
       ['IDADE', 1],
       ['NOVO', 2],

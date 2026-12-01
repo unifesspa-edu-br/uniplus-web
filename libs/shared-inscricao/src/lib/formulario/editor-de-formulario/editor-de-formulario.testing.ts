@@ -7,13 +7,13 @@ import { TIPOS_DE_RESTRICAO_DA_API } from './modelo/tipos-de-restricao.testing';
 import type {
   ApresentacaoDoCampo,
   ConteudoDoFormulario,
-  FatoDoFormulario,
+  DadoDoFormulario,
   GrupoDoFormulario,
   ItemDoFormulario,
   RegrasDoCampo,
 } from './modelo/tipos';
 
-export const fato = (codigo: string): FatoDoFormulario => ({
+export const dado = (codigo: string): DadoDoFormulario => ({
   codigo,
   nome: codigo,
   dominio: { codigo: 'SIM_OU_NAO', rotulo: 'SIM_OU_NAO' },
@@ -37,24 +37,24 @@ const REGRAS_PADRAO: RegrasDoCampo = {
 };
 
 const apresentacaoDe = (
-  fatoCodigo: string,
+  dadoCodigo: string,
   extra?: Partial<ApresentacaoDoCampo>,
 ): ApresentacaoDoCampo => ({
-  rotulo: `Campo ${fatoCodigo}`,
+  rotulo: `Campo ${dadoCodigo}`,
   tipoDeCampo: 'SIM_OU_NAO',
   pedirConfirmacao: false,
   ...extra,
 });
 
 export const item = (
-  fatoCodigo: string,
+  dadoCodigo: string,
   ordem: number,
   extra: ExtraDoItem = {},
 ): ItemDoFormulario => ({
-  fatoCodigo,
+  dadoCodigo,
   ordem,
   paginaCodigo: extra.paginaCodigo === undefined ? 'S1' : extra.paginaCodigo,
-  apresentacao: apresentacaoDe(fatoCodigo, extra.apresentacao),
+  apresentacao: apresentacaoDe(dadoCodigo, extra.apresentacao),
   regras: { ...REGRAS_PADRAO, ...extra.regras },
 });
 
@@ -71,7 +71,7 @@ export const conteudo: ConteudoDoFormulario = {
   ],
   itens: [
     item('A', 0),
-    item('B', 1, { regras: { exibicao: [[{ fato: 'A', operador: 'IGUAL', valor: true }]] } }),
+    item('B', 1, { regras: { exibicao: [[{ dado: 'A', operador: 'IGUAL', valor: true }]] } }),
     item('C', 2),
   ],
   termos: [],
@@ -105,7 +105,7 @@ export class CenarioDoEditorDeFormulario {
   montar(): void {
     this.fixture = TestBed.createComponent(EditorDeFormularioComponent);
     this.entrada('conteudo', conteudo);
-    this.entrada('catalogo', [fato('A'), fato('B'), fato('C')]);
+    this.entrada('catalogo', [dado('A'), dado('B'), dado('C')]);
     this.entrada('finalidade', 'INSCRICAO');
     this.entrada('idBase', 'f');
     this.entrada('tiposDeRestricao', TIPOS_DE_RESTRICAO_DA_API);
@@ -129,7 +129,7 @@ export class CenarioDoEditorDeFormulario {
     (this.tela.querySelector(`#${id}`) as HTMLButtonElement).click();
   }
 
-  /** Abre a busca de fatos, filtrada pelo termo quando há um, e devolve os nomes que ela oferece. */
+  /** Abre a busca de dados, filtrada pelo termo quando há um, e devolve os nomes que ela oferece. */
   ofertadosEm(id: string, termo = ''): string[] {
     const campo = this.tela.querySelector(`#${id} [role="combobox"]`) as HTMLInputElement;
     campo.dispatchEvent(new Event('focus'));

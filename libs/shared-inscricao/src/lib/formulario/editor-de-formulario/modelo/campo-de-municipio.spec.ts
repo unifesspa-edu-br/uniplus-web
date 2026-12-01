@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { conteudo, fato, item, secao } from './conteudos-de-exemplo.testing';
+import { conteudo, dado, item, secao } from './conteudos-de-exemplo.testing';
 import { acrescentarCampo } from './itens';
 
 describe('campo de município', () => {
-  const uf = fato('UF', {
+  const uf = dado('UF', {
     dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
     fonteValores: { codigo: 'UNIDADES_FEDERATIVAS', rotulo: 'UNIDADES_FEDERATIVAS' },
   });
-  const municipio = fato('MUNICIPIO', {
+  const municipio = dado('MUNICIPIO', {
     dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
     fonteValores: { codigo: 'MUNICIPIOS', rotulo: 'MUNICIPIOS' },
   });
@@ -23,8 +23,8 @@ describe('campo de município', () => {
 
     expect(
       resultado.ok &&
-        resultado.conteudo.itens?.find((i) => i.fatoCodigo === 'MUNICIPIO')?.regras.restricoes,
-    ).toEqual([{ tipo: 'MUNICIPIOS_DA_UF', fatos: ['UF'] }]);
+        resultado.conteudo.itens?.find((i) => i.dadoCodigo === 'MUNICIPIO')?.regras.restricoes,
+    ).toEqual([{ tipo: 'MUNICIPIOS_DA_UF', dados: ['UF'] }]);
   });
 
   it('a UF conhecida antes do formulário — pressuposto ou coletada pela inscrição — também serve ao município', () => {
@@ -32,16 +32,16 @@ describe('campo de município', () => {
 
     const resultado = acrescentarCampo(semUf, municipio, 'S1', {
       catalogo: [uf, municipio],
-      fatosConhecidosAntes: ['UF'],
+      dadosConhecidosAntes: ['UF'],
     });
 
     expect(
       resultado.ok &&
-        resultado.conteudo.itens?.find((i) => i.fatoCodigo === 'MUNICIPIO')?.regras.restricoes,
-    ).toEqual([{ tipo: 'MUNICIPIOS_DA_UF', fatos: ['UF'] }]);
+        resultado.conteudo.itens?.find((i) => i.dadoCodigo === 'MUNICIPIO')?.regras.restricoes,
+    ).toEqual([{ tipo: 'MUNICIPIOS_DA_UF', dados: ['UF'] }]);
     expect(
       resultado.ok && resultado.conteudo.pressupostos,
-      'o fato conhecido antes não entra no conteúdo',
+      'o dado conhecido antes não entra no conteúdo',
     ).toEqual([]);
   });
 

@@ -11,7 +11,7 @@ import {
   ESCOPO_MEMBRO,
   EscopoDoCampo,
   FONTE_MUNICIPIOS,
-  FatoDoFormulario,
+  DadoDoFormulario,
   ItemDoFormulario,
   MULTIVALORADO,
 } from './tipos';
@@ -19,18 +19,18 @@ import {
 const BINDINGS_DE_CAMPO = ['CAMPO_INSCRICAO:', 'CAMPO_FORMULARIO:'];
 
 /**
- * O tipo de campo do fato, que a API confere contra o domínio e a cardinalidade
+ * O tipo de campo do dado, que a API confere contra o domínio e a cardinalidade
  * (`CoerenciaDoCampo`): nulo quando não há campo que o colete — texto, data e endereço só têm
  * resposta única.
  */
 export function tipoDeCampoDe(
-  fato: Pick<FatoDoFormulario, 'dominio' | 'cardinalidade' | 'fonteValores'>,
+  dado: Pick<DadoDoFormulario, 'dominio' | 'cardinalidade' | 'fonteValores'>,
 ): string | null {
-  const multivalorado = fato.cardinalidade.codigo === MULTIVALORADO;
-  if (fato.dominio.codigo === 'OPCAO') {
-    return tipoDeCampoDoCategorico(fato.fonteValores?.codigo ?? null, multivalorado);
+  const multivalorado = dado.cardinalidade.codigo === MULTIVALORADO;
+  if (dado.dominio.codigo === 'OPCAO') {
+    return tipoDeCampoDoCategorico(dado.fonteValores?.codigo ?? null, multivalorado);
   }
-  return tipoDeCampoDoDominioSimples(fato.dominio.codigo, multivalorado);
+  return tipoDeCampoDoDominioSimples(dado.dominio.codigo, multivalorado);
 }
 
 function tipoDeCampoDoDominioSimples(dominio: string, multivalorado: boolean): string | null {
@@ -57,86 +57,86 @@ function tipoDeCampoDoCategorico(
 }
 
 /**
- * O campo novo do fato: obrigatório e sem condição, com o nome do fato como rótulo. O de membro não
+ * O campo novo do dado: obrigatório e sem condição, com o nome do dado como rótulo. O de membro não
  * tem seção própria (`paginaCodigo` nulo): aparece onde o grupo aparece.
  */
 export function campoNovo(
-  fato: FatoDoFormulario,
+  dado: DadoDoFormulario,
   ordem: number,
   paginaCodigo: string | null,
 ): ItemDoFormulario {
-  const rotulo = fato.nome.slice(0, LIMITES_DO_FORMULARIO.rotulo);
-  const apresentacao = apresentacaoDoCampo(rotulo, tipoDeCampoDe(fato) ?? '');
-  return { fatoCodigo: fato.codigo, ordem, paginaCodigo, apresentacao, regras: REGRAS_INICIAIS };
+  const rotulo = dado.nome.slice(0, LIMITES_DO_FORMULARIO.rotulo);
+  const apresentacao = apresentacaoDoCampo(rotulo, tipoDeCampoDe(dado) ?? '');
+  return { dadoCodigo: dado.codigo, ordem, paginaCodigo, apresentacao, regras: REGRAS_INICIAIS };
 }
 
 /**
- * Se o fato pode virar campo do formulário: perguntado ao candidato (vínculo de campo), do próprio
+ * Se o dado pode virar campo do formulário: perguntado ao candidato (vínculo de campo), do próprio
  * candidato — o de membro só existe dentro de um grupo — e com um tipo de campo que o colete.
  */
 export function ehColetavel(
-  fato: FatoDoFormulario,
+  dado: DadoDoFormulario,
   escopo: EscopoDoCampo = ESCOPO_CANDIDATO,
 ): boolean {
   return (
-    BINDINGS_DE_CAMPO.some((prefixo) => fato.binding.startsWith(prefixo)) &&
-    fato.escopo === escopo &&
-    tipoDeCampoDe(fato) !== null
+    BINDINGS_DE_CAMPO.some((prefixo) => dado.binding.startsWith(prefixo)) &&
+    dado.escopo === escopo &&
+    tipoDeCampoDe(dado) !== null
   );
 }
 
 /**
- * Os fatos que o administrador pode acrescentar: os coletáveis ativos que o formulário ainda não
- * tem — um fato aparece uma vez por formulário —, em ordem de nome.
+ * Os dados que o administrador pode acrescentar: os coletáveis ativos que o formulário ainda não
+ * tem — um dado aparece uma vez por formulário —, em ordem de nome.
  */
-export function fatosParaAcrescentar(
+export function dadosParaAcrescentar(
   conteudo: ConteudoDoFormulario,
-  catalogo: readonly FatoDoFormulario[],
+  catalogo: readonly DadoDoFormulario[],
   escopo: EscopoDoCampo = ESCOPO_CANDIDATO,
   indisponiveis: readonly string[] = [],
-): readonly FatoDoFormulario[] {
-  const presentes = fatosPresentes(conteudo);
-  const livre = (fato: FatoDoFormulario): boolean =>
-    !presentes.has(fato.codigo) && !indisponiveis.includes(fato.codigo);
+): readonly DadoDoFormulario[] {
+  const presentes = dadosPresentes(conteudo);
+  const livre = (dado: DadoDoFormulario): boolean =>
+    !presentes.has(dado.codigo) && !indisponiveis.includes(dado.codigo);
   return catalogo
-    .filter((fato) => fato.ativo && ehColetavel(fato, escopo) && livre(fato))
+    .filter((dado) => dado.ativo && ehColetavel(dado, escopo) && livre(dado))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// O pressuposto também: o fato vem do formulário anterior ou é coletado aqui, nunca os dois.
-function fatosPresentes(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
+// O pressuposto também: o dado vem do formulário anterior ou é coletado aqui, nunca os dois.
+function dadosPresentes(conteudo: ConteudoDoFormulario): ReadonlySet<string> {
   return new Set([
-    ...todosOsCampos(conteudo).map((campo) => campo.fatoCodigo),
+    ...todosOsCampos(conteudo).map((campo) => campo.dadoCodigo),
     ...(conteudo.pressupostos ?? []),
   ]);
 }
 
 /**
- * Os fatos que podem ser pressupostos: os coletáveis ativos que o formulário não coleta nem já
+ * Os dados que podem ser pressupostos: os coletáveis ativos que o formulário não coleta nem já
  * pressupõe. A inscrição não tem pressuposto — nenhum formulário é respondido antes dela.
  */
 export function pressupostosParaAcrescentar(
   conteudo: ConteudoDoFormulario,
-  catalogo: readonly FatoDoFormulario[],
+  catalogo: readonly DadoDoFormulario[],
   finalidade: string,
-): readonly FatoDoFormulario[] {
+): readonly DadoDoFormulario[] {
   if (finalidade === FINALIDADE_INSCRICAO) return [];
-  const usados = fatosPresentes(conteudo);
+  const usados = dadosPresentes(conteudo);
   return catalogo
-    .filter((fato) => fato.ativo && ehColetavel(fato) && !usados.has(fato.codigo))
+    .filter((dado) => dado.ativo && ehColetavel(dado) && !usados.has(dado.codigo))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 /**
- * Os fatos de membro que podem entrar num grupo: os coletáveis de membro que o formulário ainda não
+ * Os dados de membro que podem entrar num grupo: os coletáveis de membro que o formulário ainda não
  * tem. O município fica de fora: a UF dele seria a de outro membro.
  */
-export function fatosDeMembroParaAcrescentar(
+export function dadosDeMembroParaAcrescentar(
   conteudo: ConteudoDoFormulario,
-  catalogo: readonly FatoDoFormulario[],
+  catalogo: readonly DadoDoFormulario[],
   indisponiveis: readonly string[] = [],
-): readonly FatoDoFormulario[] {
-  return fatosParaAcrescentar(conteudo, catalogo, ESCOPO_MEMBRO, indisponiveis).filter(
-    (fato) => fato.fonteValores?.codigo !== FONTE_MUNICIPIOS,
+): readonly DadoDoFormulario[] {
+  return dadosParaAcrescentar(conteudo, catalogo, ESCOPO_MEMBRO, indisponiveis).filter(
+    (dado) => dado.fonteValores?.codigo !== FONTE_MUNICIPIOS,
   );
 }

@@ -98,7 +98,7 @@ const APRESENTACAO_DO_CAMPO = objeto<ApresentacaoDoCampo>({
   ajuda: opcional(texto),
 });
 const CAMPO = objeto<CampoApresentado>({
-  fatoCodigo: texto,
+  dadoCodigo: texto,
   ordem: numero,
   apresentacao: APRESENTACAO_DO_CAMPO,
   valoresSelecionaveis: VALORES,
@@ -141,7 +141,7 @@ const TERMO = objeto<TermoApresentado>({
   conteudo: CONTEUDO_DO_TERMO,
 });
 const PRESSUPOSTO = objeto<PressupostoDoFormulario>({
-  fatoCodigo: texto,
+  dadoCodigo: texto,
   rotulo: opcional(texto),
   tipoDeCampo: opcional(VALOR_DE_ENUM),
   formato: opcional(VALOR_DE_ENUM),
@@ -152,7 +152,7 @@ const COLETA = objeto<ColetaDoFormulario>({
   itens: lista(CAMPO),
   grupos: lista(GRUPO),
 });
-const PRESSUPOSTOS = objeto<PressupostosDoFormulario>({ fatos: lista(PRESSUPOSTO) });
+const PRESSUPOSTOS = objeto<PressupostosDoFormulario>({ dados: lista(PRESSUPOSTO) });
 const FORMULARIO = objeto<FormularioDoCandidato>({
   paginas: lista(SECAO),
   termos: lista(TERMO),

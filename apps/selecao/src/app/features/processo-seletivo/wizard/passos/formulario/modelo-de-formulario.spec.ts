@@ -27,23 +27,23 @@ import {
 } from './modelo-de-formulario';
 import { rotulado } from '../../shared/enum-da-resposta.testing';
 
-const item = (fatoCodigo: string): ItemDoFormulario => ({
-  fatoCodigo,
+const item = (dadoCodigo: string): ItemDoFormulario => ({
+  dadoCodigo,
   ordem: 0,
   paginaCodigo: null,
-  apresentacao: apresentacaoDoCampo(fatoCodigo, 'SIM_OU_NAO'),
+  apresentacao: apresentacaoDoCampo(dadoCodigo, 'SIM_OU_NAO'),
   regras: REGRAS_INICIAIS,
 });
-const com = (...fatos: string[]): ConteudoDoFormulario => ({
+const com = (...dados: string[]): ConteudoDoFormulario => ({
   ...conteudoInicial(),
-  itens: fatos.map(item),
+  itens: dados.map(item),
 });
 
 /** O formulário como o servidor o devolve, só com itens e a revisão e aceite. */
 const doServidor = (
   codigo: string,
   faseId: string | null,
-  fatos: readonly string[],
+  dados: readonly string[],
   modeloOrigemCodigo: string | null = null,
 ): FormularioDto => ({
   codigo,
@@ -53,12 +53,12 @@ const doServidor = (
   modeloOrigem: modeloOrigemCodigo === null ? null : { id: 'm', codigo: modeloOrigemCodigo },
   paginas: [],
   coleta: {
-    itens: fatos.map((fatoCodigo, ordem) => ({
-      fatoCodigo,
+    itens: dados.map((dadoCodigo, ordem) => ({
+      dadoCodigo,
       ordem,
       paginaCodigo: null,
       apresentacao: {
-        rotulo: fatoCodigo,
+        rotulo: dadoCodigo,
         tipoDeCampo: rotulado(TipoDeCampoCodigo.SIM_OU_NAO),
         ajuda: null,
         pedirConfirmacao: false,
@@ -79,8 +79,8 @@ const doServidor = (
 
 const relato = (extra: Partial<AplicacaoDeModeloDto> = {}): AplicacaoDeModeloDto => ({
   formularioCodigo: 'INSCRICAO',
-  fatosTrazidosParaAInscricao: [],
-  fatosMantidosNaInscricao: [],
+  dadosTrazidosParaAInscricao: [],
+  dadosMantidosNaInscricao: [],
   descartados: [],
   derivacoesCopiadas: [],
   derivacoesMantidas: [],
@@ -168,14 +168,14 @@ describe('o rascunho depois da aplicação', () => {
     const habilitacao = depois.formularios.find((outro) => outro.codigo === 'HABILITACAO');
     expect(habilitacao?.faseCodigo).toBe('HABILITACAO');
     expect(habilitacao?.modeloOrigemCodigo).toBe('HAB-PADRAO');
-    expect(habilitacao?.conteudo.itens?.map((i) => i.fatoCodigo)).toEqual(['DIPLOMA']);
+    expect(habilitacao?.conteudo.itens?.map((i) => i.dadoCodigo)).toEqual(['DIPLOMA']);
     expect(
       depois.formularios.find((outro) => outro.codigo === 'ISENCAO_TAXA'),
       'a edição não gravada da outra aba fica',
     ).toBe(editada);
   });
 
-  it('na inscrição, o formulário de onde a cópia trouxe fatos volta ao que o servidor deixou', () => {
+  it('na inscrição, o formulário de onde a cópia trouxe dados volta ao que o servidor deixou', () => {
     const servidor = {
       formularios: [
         doServidor('INSCRICAO', 'F-INSCRICAO', ['RENDA'], 'INSC'),
@@ -193,14 +193,14 @@ describe('o rascunho depois da aplicação', () => {
     const depois = comAplicacaoDoServidor(
       rascunho({}, [isencao]),
       servidor,
-      relato({ fatosTrazidosParaAInscricao: ['RENDA'] }),
+      relato({ dadosTrazidosParaAInscricao: ['RENDA'] }),
       'INSCRICAO',
     );
 
     const [inscricao, outro] = depois.formularios;
-    expect(inscricao.conteudo.itens?.map((i) => i.fatoCodigo)).toEqual(['RENDA']);
+    expect(inscricao.conteudo.itens?.map((i) => i.dadoCodigo)).toEqual(['RENDA']);
     expect(inscricao.modeloOrigemCodigo).toBe('INSC');
-    expect(outro.conteudo.itens?.map((i) => i.fatoCodigo)).toEqual(['NIS']);
+    expect(outro.conteudo.itens?.map((i) => i.dadoCodigo)).toEqual(['NIS']);
   });
 
   it('o formulário que o servidor não devolveu deixa o rascunho como está', () => {
@@ -215,11 +215,11 @@ describe('o rascunho depois da aplicação', () => {
       formularios: [doServidor('INSCRICAO', 'F-INSCRICAO', ['PCD'])],
       cronogramaFases: FASES,
       regrasDerivacao: [
-        { codigoFato: 'COTISTA', regras: ['do servidor'] },
-        { codigoFato: 'RENDA_PER_CAPITA', regras: ['do catálogo'] },
+        { codigoDado: 'COTISTA', regras: ['do servidor'] },
+        { codigoDado: 'RENDA_PER_CAPITA', regras: ['do catálogo'] },
       ],
     };
-    const antes = rascunho({ derivacao: [{ codigoFato: 'COTISTA', regras: ['lida antes'] }] });
+    const antes = rascunho({ derivacao: [{ codigoDado: 'COTISTA', regras: ['lida antes'] }] });
 
     const depois = comAplicacaoDoServidor(
       antes,
@@ -237,14 +237,14 @@ describe('o rascunho depois da aplicação', () => {
       cronogramaFases: FASES,
       regrasDerivacao: [],
     };
-    const antes = rascunho({ derivacao: [{ codigoFato: 'COTISTA', regras: ['do servidor'] }] });
+    const antes = rascunho({ derivacao: [{ codigoDado: 'COTISTA', regras: ['do servidor'] }] });
 
     expect(comAplicacaoDoServidor(antes, servidor, relato(), 'INSCRICAO').derivacao).toEqual([]);
   });
 });
 
 describe('o resumo da aplicação', () => {
-  it('diz os campos acrescentados, os fatos mantidos na inscrição e o que ficou fora da cópia, pelo nome', () => {
+  it('diz os campos acrescentados, os dados mantidos na inscrição e o que ficou fora da cópia, pelo nome', () => {
     const nomes: Record<string, string> = {
       PCD: 'Pessoa com deficiência',
       NIS: 'NIS',
@@ -253,8 +253,8 @@ describe('o resumo da aplicação', () => {
     const resumo = resumoDaAplicacao(
       relato({
         formularioCodigo: 'ISENCAO_TAXA',
-        fatosMantidosNaInscricao: ['RENDA'],
-        descartados: [{ parte: 'ITEM', codigo: 'NIS', motivo: 'FATO_DESATIVADO' }],
+        dadosMantidosNaInscricao: ['RENDA'],
+        descartados: [{ parte: 'ITEM', codigo: 'NIS', motivo: 'DADO_DESATIVADO' }],
       }),
       'Isenção padrão',
       ['PCD'],

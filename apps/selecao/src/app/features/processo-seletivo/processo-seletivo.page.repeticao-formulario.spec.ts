@@ -196,7 +196,7 @@ describe('Fechamento do cabeçalho de formulário pela página', () => {
   }
 
   async function responderPartesRestantes(m: ReturnType<typeof montar>) {
-    for (const rota of [`${ROTA_INSCRICAO}/itens`, `${ROTA_PROCESSO}/referencia-temporal-fatos`])
+    for (const rota of [`${ROTA_INSCRICAO}/itens`, `${ROTA_PROCESSO}/referencia-temporal-dados`])
       (await pedidoEsperado(m, rota)).flush(null, SEM_CONTEUDO);
     await leitura(m, true);
   }

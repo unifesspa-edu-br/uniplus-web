@@ -9,7 +9,7 @@ import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import { textoDaRecusaNoResumo } from '../../shared/recusas/texto-da-recusa-no-resumo';
 
 /** Os campos do passo que mostram, junto de si, a recusa do servidor. */
-export type CampoDoFada = 'regra' | 'fator' | 'teto' | 'baseLegal' | 'fatoElegibilidade';
+export type CampoDoFada = 'regra' | 'fator' | 'teto' | 'baseLegal' | 'dadoElegibilidade';
 
 export const RECUSAS_NOS_CAMPOS = 'A mensagem de cada recusa de campo está junto do campo.';
 
@@ -19,7 +19,7 @@ const CAMPO_DA_API: ReadonlyMap<string, CampoDoFada> = new Map([
   ['fator', 'fator'],
   ['teto', 'teto'],
   ['baseLegal', 'baseLegal'],
-  ['fatoElegibilidadeCodigo', 'fatoElegibilidade'],
+  ['dadoElegibilidadeCodigo', 'dadoElegibilidade'],
 ]);
 
 function inicioDoCampo(campo: string): string {

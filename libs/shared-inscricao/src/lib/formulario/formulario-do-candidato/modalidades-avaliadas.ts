@@ -20,7 +20,7 @@ export interface ModalidadeAvaliada {
 
 /** Uma pergunta visível sem resposta de que a avaliação depende. */
 export interface PendenciaDaAvaliacao {
-  readonly fatoCodigo: string;
+  readonly dadoCodigo: string;
   readonly rotulo: string;
   readonly secaoCodigo?: string | null;
 }
@@ -137,7 +137,7 @@ export interface SecaoQueDefineAsModalidades {
 
 /**
  * As seções, na ordem do formulário, em que o candidato responde o que decide as modalidades: as que
- * têm um campo das dependências, ou um grupo delas — pelo grupo ou por um subitem `GRUPO.FATO`.
+ * têm um campo das dependências, ou um grupo delas — pelo grupo ou por um subitem `GRUPO.DADO`.
  */
 export function secoesQueDefinemAsModalidades(
   passos: readonly PassoDoFormulario[],
@@ -152,10 +152,10 @@ export function secoesQueDefinemAsModalidades(
 
 function consultadosPelaAvaliacao(dependencias: DependenciasDaAvaliacao) {
   return {
-    fatos: new Set(dependencias.fatos),
+    dados: new Set(dependencias.dados),
     grupos: new Set([
       ...dependencias.grupos,
-      ...dependencias.fatos.filter((f) => f.includes('.')).map((f) => f.split('.')[0]),
+      ...dependencias.dados.filter((f) => f.includes('.')).map((f) => f.split('.')[0]),
     ]),
   };
 }
@@ -166,7 +166,7 @@ function secaoDefineAsModalidades(
 ): boolean {
   return (
     passo.bloco === null &&
-    (passo.campos.some((c) => consultados.fatos.has(c.campo.fatoCodigo)) ||
+    (passo.campos.some((c) => consultados.dados.has(c.campo.dadoCodigo)) ||
       passo.grupos.some((g) => consultados.grupos.has(g.grupo.codigo)))
   );
 }

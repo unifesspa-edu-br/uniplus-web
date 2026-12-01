@@ -51,7 +51,7 @@ export const PERMISSOES_DA_PROVIDENCIA = [
  *
  * Lista vazia libera a tela a toda pessoa autenticada; ela não conta como destino de entrada.
  *
- * Tipo de processo, fato do candidato e modelo de formulário abrem pela consulta; a manutenção é
+ * Tipo de processo, dado do candidato e modelo de formulário abrem pela consulta; a manutenção é
  * a ação dentro da tela.
  */
 export const PERMISSOES_DAS_TELAS = {
@@ -71,7 +71,7 @@ export const PERMISSOES_DAS_TELAS = {
   'tipos-etapa': [configuracao.tiposEtapaManter],
   'tipos-processo': [configuracao.tiposProcessoConsultar],
   'tipos-ato': [publicacoes.tiposAtoManter],
-  'fatos-candidato': [configuracao.fatosCandidatoConsultar],
+  'dados-candidato': [configuracao.dadosCandidatoConsultar],
   'modelos-formulario': [configuracao.modelosFormularioConsultar],
   'simulador-de-formulario': [configuracao.modelosFormularioConsultar],
   'tipos-documento': [configuracao.tiposDocumentoManter],

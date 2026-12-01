@@ -11,8 +11,8 @@ const REGRAS_DO_CAMPO: CampoAvaliado['regras'] = {
   restricoesVioladas: [],
   impedido: 'FALSO',
 };
-const campo = (fatoCodigo: string, outros: Partial<CampoAvaliado> = {}): CampoAvaliado => ({
-  fatoCodigo,
+const campo = (dadoCodigo: string, outros: Partial<CampoAvaliado> = {}): CampoAvaliado => ({
+  dadoCodigo,
   paginaCodigo: 'DADOS',
   estado: 'RESOLVIDO',
   regras: REGRAS_DO_CAMPO,

@@ -150,7 +150,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   );
 
   /**
-   * Os fatos que o sistema calcula das respostas e que cada formulário cita. Voltam ao formulário como
+   * Os dados que o sistema calcula das respostas e que cada formulário cita. Voltam ao formulário como
    * pressupostos, então só mudam quando o valor muda: senão cada simulação emitida geraria outra.
    */
   private readonly derivadosPorFormulario = computed(

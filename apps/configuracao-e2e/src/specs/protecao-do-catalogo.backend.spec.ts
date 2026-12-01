@@ -93,7 +93,7 @@ async function abrirRecomendacaoDeAjuste(pagina: Page, nomeDoItem: string): Prom
   return pagina.getByRole('dialog', { name: 'Recomendar ajuste da proteção de dados' });
 }
 
-test.describe('Aprovação da proteção de dados dos tipos de documento e dos fatos do candidato', () => {
+test.describe('Aprovação da proteção de dados dos tipos de documento e dos dados do candidato', () => {
   test.describe.configure({ mode: 'serial' });
 
   const sufixo = Date.now();
@@ -127,7 +127,7 @@ test.describe('Aprovação da proteção de dados dos tipos de documento e dos f
     await expect(
       pagina.getByRole('heading', {
         level: 1,
-        name: 'Proteção de dados dos tipos de documento e dos fatos do candidato',
+        name: 'Proteção de dados dos tipos de documento e dos dados do candidato',
       }),
     ).toBeVisible();
 

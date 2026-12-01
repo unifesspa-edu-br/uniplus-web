@@ -26,7 +26,7 @@ import { type TiposDeRestricaoDoEditor } from './modelo/tipos-de-restricao';
 import {
   type ConteudoDoFormulario,
   type PaginaDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
   type TermoDisponivel,
   type TipoDeCampoDoVocabulario,
 } from './modelo/tipos';
@@ -125,8 +125,8 @@ export class EditorDeFormularioComponent {
   private readonly comMunicipios = inject(BUSCA_DE_MUNICIPIOS, { optional: true }) !== null;
 
   readonly conteudo = input.required<ConteudoDoFormulario>();
-  /** O catálogo de fatos inteiro, desativados inclusive — os itens que já os usam precisam do nome. */
-  readonly catalogo = input.required<readonly FatoDoFormulario[]>();
+  /** O catálogo de dados inteiro, desativados inclusive — os itens que já os usam precisam do nome. */
+  readonly catalogo = input.required<readonly DadoDoFormulario[]>();
   /** A finalidade decide os blocos admitidos. */
   readonly finalidade = input.required<string>();
   /** Prefixo dos ids — único na tela. */
@@ -137,17 +137,17 @@ export class EditorDeFormularioComponent {
   /** Os termos de consentimento que o formulário pode exigir, com as versões promovidas. */
   readonly termosDisponiveis = input<readonly TermoDisponivel[]>([]);
   /**
-   * No processo, os fatos coletados pela inscrição: as outras finalidades os citam como conhecidos
+   * No processo, os dados coletados pela inscrição: as outras finalidades os citam como conhecidos
    * antes, e a seção de pressupostos não aparece. Nulo no modelo, que declara os pressupostos.
    */
-  readonly fatosDaInscricao = input<readonly string[] | null>(null);
-  /** Os fatos coletados por outra finalidade: um fato tem um formulário só que o coleta. */
-  readonly fatosIndisponiveis = input<readonly string[]>([]);
+  readonly dadosDaInscricao = input<readonly string[] | null>(null);
+  /** Os dados coletados por outra finalidade: um dado tem um formulário só que o coleta. */
+  readonly dadosIndisponiveis = input<readonly string[]>([]);
   /**
-   * Os fatos deste formulário que uma regra de OUTRO formulário cita por negação ou com impedimento:
+   * Os dados deste formulário que uma regra de OUTRO formulário cita por negação ou com impedimento:
    * precisam ser obrigatórios aqui, e este editor não vê aquela regra (UNI-REQ-0074).
    */
-  readonly fatosQueExigemRespostaPorFora = input<readonly string[]>([]);
+  readonly dadosQueExigemRespostaPorFora = input<readonly string[]>([]);
   /** Os campos que não podem sair, com o motivo — uma exigência ou outra regra do processo os cita. */
   readonly remocoesTravadas = input<ReadonlyMap<string, string>>(new Map());
   /**
@@ -182,9 +182,9 @@ export class EditorDeFormularioComponent {
   protected readonly contexto = computed(() =>
     contextoDoEditor({
       ...this.entradasDoFormulario(),
-      fatosDaInscricao: this.fatosDaInscricao(),
-      fatosIndisponiveis: this.fatosIndisponiveis(),
-      fatosQueExigemRespostaPorFora: this.fatosQueExigemRespostaPorFora(),
+      dadosDaInscricao: this.dadosDaInscricao(),
+      dadosIndisponiveis: this.dadosIndisponiveis(),
+      dadosQueExigemRespostaPorFora: this.dadosQueExigemRespostaPorFora(),
       remocoesTravadas: this.remocoesTravadas(),
       comMunicipios: this.comMunicipios,
       tiposDeRestricao: this.tiposDeRestricao(),

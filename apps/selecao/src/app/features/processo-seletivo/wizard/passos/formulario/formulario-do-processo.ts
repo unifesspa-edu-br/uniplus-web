@@ -1,7 +1,7 @@
 import { prazoDoServidor } from './prazo-de-envio';
 import {
   type ConsequenciaDoDescumprimentoCodigo,
-  type FatoColetadoDto,
+  type DadoColetadoDto,
   type FormularioDto,
 } from '@uniplus/shared-data/selecao';
 import { cabecalhoParaEnvio, itensParaEnvio, termosParaEnvio } from './codigos-do-formulario';
@@ -36,13 +36,13 @@ import type { FormularioDoProcessoNoRascunho } from '../../processo-seletivo.mod
  * sem o que é do catálogo.
  */
 
-type CondicoesDoDto = FatoColetadoDto['regras']['exibicao'];
+type CondicoesDoDto = DadoColetadoDto['regras']['exibicao'];
 
 function predicado(condicoes: CondicoesDoDto): PredicadoNoWire {
   return condicoes === null || condicoes.length === 0 ? null : clausulasDaResposta(condicoes);
 }
 
-type RestricaoDoDto = FatoColetadoDto['regras']['restricoes'][number];
+type RestricaoDoDto = DadoColetadoDto['regras']['restricoes'][number];
 
 function entradasDoDto(entradas: RestricaoDoDto['entradas']): RestricaoDeValor['entradas'] {
   return (
@@ -59,7 +59,7 @@ function restricaoDoDto(restricao: RestricaoDoDto): RestricaoDeValor {
     minimo: restricao.minimo,
     maximo: restricao.maximo,
     entradas: entradasDoDto(restricao.entradas),
-    fatos: restricao.fatos,
+    dados: restricao.dados,
     dataMinima: restricao.dataMinima,
     dataMaxima: restricao.dataMaxima,
   };
@@ -80,7 +80,7 @@ function regrasDoDto(regras: RegrasDoGrupoOuTermoDto): ExibicaoEObrigatoriedade 
   };
 }
 
-function regrasDoCampoDoDto(regras: FatoColetadoDto['regras']): RegrasDoCampo {
+function regrasDoCampoDoDto(regras: DadoColetadoDto['regras']): RegrasDoCampo {
   return {
     ...regrasDoDto(regras),
     restricoes: regras.restricoes.length === 0 ? null : regras.restricoes.map(restricaoDoDto),
@@ -88,24 +88,24 @@ function regrasDoCampoDoDto(regras: FatoColetadoDto['regras']): RegrasDoCampo {
   };
 }
 
-function itemDoDto(fato: FatoColetadoDto): ItemDoFormulario {
-  const { apresentacao } = fato;
+function itemDoDto(dado: DadoColetadoDto): ItemDoFormulario {
+  const { apresentacao } = dado;
   return {
-    fatoCodigo: fato.fatoCodigo,
-    ordem: fato.ordem,
-    paginaCodigo: fato.paginaCodigo,
+    dadoCodigo: dado.dadoCodigo,
+    ordem: dado.ordem,
+    paginaCodigo: dado.paginaCodigo,
     apresentacao: {
       rotulo: apresentacao.rotulo,
       tipoDeCampo: apresentacao.tipoDeCampo.codigo,
       ajuda: apresentacao.ajuda,
       pedirConfirmacao: apresentacao.pedirConfirmacao,
     },
-    regras: regrasDoCampoDoDto(fato.regras),
+    regras: regrasDoCampoDoDto(dado.regras),
   };
 }
 
 function impedimentoDoDto(
-  impedimento: FatoColetadoDto['regras']['impedimento'],
+  impedimento: DadoColetadoDto['regras']['impedimento'],
 ): Impedimento | null {
   return impedimento === null
     ? null
@@ -297,25 +297,25 @@ function itensForamAlterados(servidor: FormularioLido, desejado: FormularioComFa
   );
 }
 
-/** Os fatos que o formulário coleta: os itens, os campos dos grupos e os próprios códigos dos grupos. */
-export function fatosColetadosPor(conteudo: ConteudoDoFormulario): readonly string[] {
+/** Os dados que o formulário coleta: os itens, os campos dos grupos e os próprios códigos dos grupos. */
+export function dadosColetadosPor(conteudo: ConteudoDoFormulario): readonly string[] {
   return [
-    ...todosOsCampos(conteudo).map((campo) => campo.fatoCodigo),
+    ...todosOsCampos(conteudo).map((campo) => campo.dadoCodigo),
     ...(conteudo.grupos ?? []).map((grupo) => grupo.codigo),
   ];
 }
 
 /** Registra o que entrou agora para que possa sair quando deixar de ser exigido. */
-export function fatosAcrescentados(
+export function dadosAcrescentados(
   antes: ConteudoDoFormulario,
   depois: ConteudoDoFormulario,
 ): readonly string[] {
-  const anteriores = new Set(fatosColetadosPor(antes));
-  return fatosColetadosPor(depois).filter((codigo) => !anteriores.has(codigo));
+  const anteriores = new Set(dadosColetadosPor(antes));
+  return dadosColetadosPor(depois).filter((codigo) => !anteriores.has(codigo));
 }
 
-/** Os fatos que os formulários do servidor coletam, fora o do código dado. */
-export function fatosDosOutrosFormularios(
+/** Os dados que os formulários do servidor coletam, fora o do código dado. */
+export function dadosDosOutrosFormularios(
   formularios: readonly FormularioDto[],
   codigo: string,
 ): readonly string[] {
@@ -323,7 +323,7 @@ export function fatosDosOutrosFormularios(
     ...new Set(
       formularios
         .filter((formulario) => formulario.codigo !== codigo)
-        .flatMap((formulario) => fatosColetadosPor(conteudoDoFormulario(formulario))),
+        .flatMap((formulario) => dadosColetadosPor(conteudoDoFormulario(formulario))),
     ),
   ];
 }

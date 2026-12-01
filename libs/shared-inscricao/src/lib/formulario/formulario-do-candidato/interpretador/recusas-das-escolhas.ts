@@ -57,9 +57,9 @@ function conferirItens(
 ): Recusa[] {
   return itens.flatMap((item) => {
     const visivel = avaliados.some(
-      (c) => c.fatoCodigo === item.fatoCodigo && c.regras.visivel === 'VERDADEIRO',
+      (c) => c.dadoCodigo === item.dadoCodigo && c.regras.visivel === 'VERDADEIRO',
     );
-    const resposta = respostas[item.fatoCodigo];
+    const resposta = respostas[item.dadoCodigo];
     return visivel && resposta != null ? conferirItem(item, resposta, simulacao.envio != null) : [];
   });
 }
@@ -68,7 +68,7 @@ function conferirItem(item: ItemDasRegras, resposta: ValorJson, envio: boolean):
   const lista = item.multivalorado ?? Array.isArray(resposta);
   const valores = Array.isArray(resposta) ? resposta : [resposta];
   if (tipoInvalido(item, resposta, lista, valores))
-    return [{ campo: item.fatoCodigo, codigo: 'valor_fora_do_tipo' }];
+    return [{ campo: item.dadoCodigo, codigo: 'valor_fora_do_tipo' }];
   if (!valores.every(aceita) || (!lista && item.oferta == null)) return [];
   const escolhas = valores as readonly string[];
   return [
@@ -101,8 +101,8 @@ function recusasDaQuantidade(
   const abaixo = minimo && quantidade > 0 && quantidade < (item.quantidadeMinimaDeEscolhas ?? 0);
   const acima = maximo && quantidade > (item.quantidadeMaximaDeEscolhas ?? Infinity);
   return [
-    ...(abaixo ? [{ campo: item.fatoCodigo, codigo: 'quantidade_abaixo_do_minimo' }] : []),
-    ...(acima ? [{ campo: item.fatoCodigo, codigo: 'quantidade_acima_do_maximo' }] : []),
+    ...(abaixo ? [{ campo: item.dadoCodigo, codigo: 'quantidade_abaixo_do_minimo' }] : []),
+    ...(acima ? [{ campo: item.dadoCodigo, codigo: 'quantidade_acima_do_maximo' }] : []),
   ];
 }
 
@@ -113,7 +113,7 @@ function foraDaOferta(item: ItemDasRegras, escolhas: readonly string[], lista: b
       ? []
       : [
           {
-            campo: lista ? `${item.fatoCodigo}[${i}]` : item.fatoCodigo,
+            campo: lista ? `${item.dadoCodigo}[${i}]` : item.dadoCodigo,
             codigo: 'opcao_nao_permitida',
           },
         ],
@@ -126,6 +126,6 @@ function repetidas(item: ItemDasRegras, escolhas: readonly string[], lista: bool
   return escolhas.flatMap((valor, i) => {
     const repetida = vistas.has(valor);
     vistas.add(valor);
-    return repetida ? [{ campo: `${item.fatoCodigo}[${i}]`, codigo: 'valor_repetido' }] : [];
+    return repetida ? [{ campo: `${item.dadoCodigo}[${i}]`, codigo: 'valor_repetido' }] : [];
   });
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { CenarioDoEditorDeFormulario, conteudo, fato, item } from './editor-de-formulario.testing';
+import { CenarioDoEditorDeFormulario, conteudo, dado, item } from './editor-de-formulario.testing';
 import { CenarioDaFaixaDeDatas, data } from './faixa-de-datas.testing';
 
 describe('EditorDeFormularioComponent: faixa de datas', () => {
@@ -137,7 +137,7 @@ describe('EditorDeFormularioComponent: faixa de datas', () => {
   });
 
   it('o subitem de data de um grupo também declara a faixa', () => {
-    cenario.entrada('catalogo', [fato('A'), data('NASCIMENTO_FILHO')]);
+    cenario.entrada('catalogo', [dado('A'), data('NASCIMENTO_FILHO')]);
     cenario.entrada('conteudo', {
       ...conteudo,
       itens: [item('A', 0)],

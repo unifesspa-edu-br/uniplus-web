@@ -44,7 +44,7 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     TestBed.inject(GravacaoDaClassificacao);
     store.classificacao.recusaDasEdicoesDoEnem.set('Falha anterior.');
     TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
-      recurso: 'opcoesDeclaradas',
+      recurso: 'opcoesDosDados',
       passo: NOME_DO_PASSO_DA_FORMULA,
     });
     expect(store.classificacao.recusaDasEdicoesDoEnem()).toBe('Falha anterior.');

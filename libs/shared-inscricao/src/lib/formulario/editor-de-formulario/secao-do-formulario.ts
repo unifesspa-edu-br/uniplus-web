@@ -14,7 +14,7 @@ import {
 
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { LIMITES_DO_FORMULARIO } from './modelo/constantes';
 import {
   type ApresentacaoDaPagina,
@@ -91,9 +91,9 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
     <insc-editor-de-condicoes
       legenda="Exibir a seção só quando"
       textoSemCondicao="A seção é exibida sempre."
-      textoSemFatos="Nenhum campo anterior pode ser citado: a exibição da seção cita só campos de seções anteriores."
+      textoSemDados="Nenhum campo anterior pode ser citado: a exibição da seção cita só campos de seções anteriores."
       [condicoes]="condicoes()"
-      [fatos]="fatos()"
+      [dados]="dados()"
       [idBase]="idDe('exibicao')"
       [disabled]="disabled()"
       [erros]="problemas()"
@@ -103,8 +103,8 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 })
 export class SecaoDoFormularioComponent {
   readonly pagina = input.required<PaginaDoFormulario>();
-  /** Os fatos que a exibição da seção pode citar. */
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  /** Os dados que a exibição da seção pode citar. */
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
 
@@ -120,7 +120,7 @@ export class SecaoDoFormularioComponent {
   });
 
   protected readonly problemas = computed(() =>
-    problemasDasCondicoes(this.condicoes(), this.fatos()),
+    problemasDasCondicoes(this.condicoes(), this.dados()),
   );
 
   protected idDe(parte: string): string {

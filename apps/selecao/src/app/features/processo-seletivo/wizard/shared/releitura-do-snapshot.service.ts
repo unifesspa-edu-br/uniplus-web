@@ -95,7 +95,7 @@ export class ReleituraDoSnapshot {
   }
 
   private edicoesSemResposta(): boolean {
-    return this.gravacao?.gravacaoSemResposta() === 'opcoesDeclaradas';
+    return this.gravacao?.gravacaoSemResposta() === 'opcoesDosDados';
   }
 }
 

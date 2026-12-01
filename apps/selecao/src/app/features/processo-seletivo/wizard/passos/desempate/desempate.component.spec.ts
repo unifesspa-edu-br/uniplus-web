@@ -25,7 +25,7 @@ import { DesempatePassoComponent } from './desempate.component';
 import {
   BASE,
   criterio,
-  FATOS,
+  DADOS,
   montarPassoDeDesempate,
   PROCESSO_ID,
 } from './desempate.component.testing';
@@ -51,12 +51,12 @@ describe('DesempatePassoComponent', () => {
     store.patchObjectSection('cronograma', { fases: [FASE_INSCRICAO] });
 
   /**
-   * O catálogo de fatos governa o que o predicado pode citar. Falhando a busca sem aviso nem
-   * nova tentativa, todo critério já configurado por predicado aparecia como fato fora do
+   * O catálogo de dados governa o que o predicado pode citar. Falhando a busca sem aviso nem
+   * nova tentativa, todo critério já configurado por predicado aparecia como dado fora do
    * cadastro e a gravação do passo era recusada — sem explicação e sem caminho de volta que
    * não fosse recarregar a página.
    */
-  it('anuncia a falha do catálogo de fatos e busca de novo quando pedido', async () => {
+  it('anuncia a falha do catálogo de dados e busca de novo quando pedido', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [DesempatePassoComponent],
@@ -80,7 +80,7 @@ describe('DesempatePassoComponent', () => {
     fixture.detectChanges();
 
     for (const requisicao of controllerLocal.match(() => true)) {
-      if (requisicao.request.url.includes('fatos-candidato')) {
+      if (requisicao.request.url.includes('dados-candidato')) {
         requisicao.flush(
           { type: 'about:blank', title: 'Falha ao consultar o cadastro', status: 500 },
           {
@@ -101,8 +101,8 @@ describe('DesempatePassoComponent', () => {
 
     // A nova tentativa existe, e é ela que devolve o vocabulário sem recarregar a página.
     (alerta()?.querySelector('button') as HTMLButtonElement).click();
-    const retentativa = controllerLocal.expectOne((r) => r.url.includes('fatos-candidato'));
-    retentativa.flush(FATOS);
+    const retentativa = controllerLocal.expectOne((r) => r.url.includes('dados-candidato'));
+    retentativa.flush(DADOS);
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
@@ -111,7 +111,7 @@ describe('DesempatePassoComponent', () => {
     controllerLocal.verify();
   });
 
-  it('em consulta, com o catálogo de fatos em falha, lê o fato pelo código gravado e avisa, sem dizer que saiu do catálogo', async () => {
+  it('em consulta, com o catálogo de dados em falha, lê o dado pelo código gravado e avisa, sem dizer que saiu do catálogo', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [DesempatePassoComponent],
@@ -138,7 +138,7 @@ describe('DesempatePassoComponent', () => {
       criterio({
         regraCodigo: 'DESEMPATE_CONDICAO_SOBRE_DADO',
         regraVersao: '1.0',
-        fato: 'RENDA_PER_CAPITA',
+        dado: 'RENDA_PER_CAPITA',
         operador: 'MENOR_OU_IGUAL',
         valor: '1',
       }),
@@ -153,7 +153,7 @@ describe('DesempatePassoComponent', () => {
     fixture.detectChanges();
 
     for (const requisicao of controllerLocal.match(() => true)) {
-      if (requisicao.request.url.includes('fatos-candidato')) {
+      if (requisicao.request.url.includes('dados-candidato')) {
         requisicao.flush(
           { type: 'about:blank', title: 'Falha ao consultar o cadastro', status: 500 },
           {
@@ -177,7 +177,7 @@ describe('DesempatePassoComponent', () => {
       'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
     expect(host.textContent).toContain(
-      'Os critérios que citam um fato aparecem pelo código gravado',
+      'Os critérios que citam um dado aparecem pelo código gravado',
     );
     expect(host.querySelector('button')?.textContent).toContain('Tentar novamente');
   });
@@ -185,9 +185,9 @@ describe('DesempatePassoComponent', () => {
   it('avisa que o maior idade não tem data de nascimento no formulário e leva a ele', () => {
     // A data de nascimento é dos dados básicos: só falta quando a seção deles veio sem ela.
     const dadosBasicos = secao('DADOS_BASICOS', 0, { apresentacao: apresentacaoDaPagina('Dados') });
-    const campo = (fatoCodigo: string, ordem: number) =>
-      item(fatoCodigo, ordem, 'DADOS_BASICOS', {
-        apresentacao: apresentacaoDoCampo(fatoCodigo, 'TEXTO'),
+    const campo = (dadoCodigo: string, ordem: number) =>
+      item(dadoCodigo, ordem, 'DADOS_BASICOS', {
+        apresentacao: apresentacaoDoCampo(dadoCodigo, 'TEXTO'),
       });
     const conteudo = (...itens: ReturnType<typeof campo>[]) => ({
       titulo: null,

@@ -22,18 +22,18 @@ export type InterpretacaoDoFormulario =
  * regras, e a API, que revalida tudo, é a palavra final.
  *
  * As regras que não formam formulário, e a ocorrência de grupo sem identidade própria, são recusadas
- * com o caminho do problema. O fato de resposta fixa, que vem da conta, não passa pelas restrições. A resposta fora da oferta do campo não vale e é descartada antes.
+ * com o caminho do problema. O dado de resposta fixa, que vem da conta, não passa pelas restrições. A resposta fora da oferta do campo não vale e é descartada antes.
  */
 export function interpretarFormulario(
   regras: RegrasDoFormulario | null | undefined,
   simulacao: SimulacaoDoFormulario,
-  fatosFixos: ReadonlySet<string> = new Set(),
+  dadosFixos: ReadonlySet<string> = new Set(),
 ): InterpretacaoDoFormulario {
   const lida = lerSimulacao(simulacao);
   if ('caminho' in lida) return { valida: false, erro: lida };
   const leitura = lerRegras(regras);
   if (!leitura.valida) return leitura;
-  const entrada = entradaDaAvaliacao(leitura.definicao, simulacao, lida, fatosFixos);
+  const entrada = entradaDaAvaliacao(leitura.definicao, simulacao, lida, dadosFixos);
   const avaliacao = comoAvaliacaoDoFormulario(avaliar(leitura.definicao, entrada));
   return resultadoComEscolhas(regras, simulacao, avaliacao);
 }

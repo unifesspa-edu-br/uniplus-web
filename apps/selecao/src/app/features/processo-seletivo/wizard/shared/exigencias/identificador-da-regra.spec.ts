@@ -18,7 +18,7 @@ const CORPO_ESPERADO = [
     forma: 'DOCUMENTO',
     documento: {
       tipoDocumento: { id: ID_RG },
-      fatosComprovados: [],
+      dadosComprovados: [],
       momento: { faseId: ID_HABILITACAO, etapaId: null, formularioCodigo: 'HABILITACAO' },
       aplicabilidade: { tipo: 'GERAL', condicoes: [] },
       indeferimento: {

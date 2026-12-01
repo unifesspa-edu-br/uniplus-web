@@ -18,26 +18,26 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
 import {
   nomesDoCatalogo,
-  type FatoEscolhivel,
-} from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+  type DadoEscolhivel,
+} from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import { CamposDoGrupoComponent } from './grupo/campos-do-grupo';
 import { OcorrenciasDoGrupoComponent, type MudancaDeContagem } from './grupo/ocorrencias-do-grupo';
 import { incluirCandidatoComoMembro } from './modelo/candidato-como-membro';
-import { fatosOferecidos, predicadosDasRegras } from './modelo/citacoes';
+import { dadosOferecidos, predicadosDasRegras } from './modelo/citacoes';
 import {
   LIMITES_DO_FORMULARIO,
   OBRIGATORIEDADES,
   OBRIGATORIEDADE_QUANDO,
   OBRIGATORIEDADE_SEMPRE,
 } from './modelo/constantes';
-import { fatosCitaveisPeloGrupo, motivoDaRemocaoTravadaDoGrupo } from './modelo/grupos';
+import { dadosCitaveisPeloGrupo, motivoDaRemocaoTravadaDoGrupo } from './modelo/grupos';
 import { type RecusaDaRestricao } from './modelo/recusas';
 import { SEM_TIPOS_DE_RESTRICAO, type TiposDeRestricaoDoEditor } from './modelo/tipos-de-restricao';
 import {
   type ConteudoDoFormulario,
-  type FatoDoFormulario,
+  type DadoDoFormulario,
   type GrupoDoFormulario,
   type PredicadoNoWire,
   type TipoDeCampoDoVocabulario,
@@ -172,10 +172,10 @@ const ANUNCIO_DO_CANDIDATO_INCLUIDO =
           legenda="Grupo obrigatório quando"
           textoSemCondicao="Declare ao menos uma condição: sem ela, escolha Obrigatório ou Opcional."
           [condicoes]="condicoesDaObrigatoriedade()"
-          [fatos]="fatosDoGrupo()"
+          [dados]="dadosDoGrupo()"
           [idBase]="idDe('obrigatorio-quando')"
           [disabled]="disabled()"
-          [erros]="problemas(condicoesDaObrigatoriedade(), fatosDoGrupo())"
+          [erros]="problemas(condicoesDaObrigatoriedade(), dadosDoGrupo())"
           (condicoesChange)="trocarObrigatorioQuando($event)"
         />
       }
@@ -183,12 +183,12 @@ const ANUNCIO_DO_CANDIDATO_INCLUIDO =
       <insc-editor-de-condicoes
         legenda="Exibir o grupo só quando"
         textoSemCondicao="O grupo é exibido sempre."
-        textoSemFatos="Nenhum campo anterior pode ser citado: o grupo cita só o que vem antes dele."
+        textoSemDados="Nenhum campo anterior pode ser citado: o grupo cita só o que vem antes dele."
         [condicoes]="condicoesDaExibicao()"
-        [fatos]="fatosDoGrupo()"
+        [dados]="dadosDoGrupo()"
         [idBase]="idDe('exibicao')"
         [disabled]="disabled()"
-        [erros]="problemas(condicoesDaExibicao(), fatosDoGrupo())"
+        [erros]="problemas(condicoesDaExibicao(), dadosDoGrupo())"
         (condicoesChange)="trocarExibicao($event)"
       />
 
@@ -208,7 +208,7 @@ const ANUNCIO_DO_CANDIDATO_INCLUIDO =
         [recusasDasRestricoes]="recusasDasRestricoes()"
         [remocoesTravadas]="remocoesTravadas()"
         [tiposDeCampo]="tiposDeCampo()"
-        [fatosIndisponiveis]="fatosIndisponiveis()"
+        [dadosIndisponiveis]="dadosIndisponiveis()"
         [tiposDeRestricao]="tiposDeRestricao()"
         (grupoChange)="emitir($event)"
         (camposEditados)="camposEditados.emit($event)"
@@ -227,7 +227,7 @@ export class GrupoDoFormularioComponent {
   readonly grupo = input.required<GrupoDoFormulario>();
   /** O conteúdo inteiro: o que o grupo e os campos dele podem citar depende do que vem antes. */
   readonly conteudo = input.required<ConteudoDoFormulario>();
-  readonly catalogo = input.required<readonly FatoDoFormulario[]>();
+  readonly catalogo = input.required<readonly DadoDoFormulario[]>();
   readonly posicao = input.required<number>();
   readonly idBase = input.required<string>();
   readonly exigemResposta = input<ReadonlySet<string>>(new Set());
@@ -237,14 +237,14 @@ export class GrupoDoFormularioComponent {
   /** As recusas da API que apontam o grupo, e as que apontam cada campo dele. */
   readonly erros = input<readonly string[]>([]);
   readonly errosPorCampo = input<ReadonlyMap<string, readonly string[]>>(new Map());
-  /** As recusas da API que apontam uma restrição de um campo do grupo, pelo fato do campo. */
+  /** As recusas da API que apontam uma restrição de um campo do grupo, pelo dado do campo. */
   readonly recusasDasRestricoes = input<ReadonlyMap<string, readonly RecusaDaRestricao[]>>(
     new Map(),
   );
   /** Os campos que não podem sair, com o motivo. */
   readonly remocoesTravadas = input<ReadonlyMap<string, string>>(new Map());
-  /** Os fatos de outra finalidade, que não podem entrar neste formulário. */
-  readonly fatosIndisponiveis = input<readonly string[]>([]);
+  /** Os dados de outra finalidade, que não podem entrar neste formulário. */
+  readonly dadosIndisponiveis = input<readonly string[]>([]);
   readonly tiposDeCampo = input<readonly TipoDeCampoDoVocabulario[]>([]);
   readonly tiposDeRestricao = input<TiposDeRestricaoDoEditor>(SEM_TIPOS_DE_RESTRICAO);
 
@@ -271,8 +271,8 @@ export class GrupoDoFormularioComponent {
     motivoDaRemocaoTravadaDoGrupo(this.grupo(), this.remocoesTravadas()),
   );
 
-  protected readonly fatosDoGrupo = computed(() =>
-    fatosOferecidos(this.catalogo(), fatosCitaveisPeloGrupo(this.conteudo(), this.grupo()), [
+  protected readonly dadosDoGrupo = computed(() =>
+    dadosOferecidos(this.catalogo(), dadosCitaveisPeloGrupo(this.conteudo(), this.grupo()), [
       ...predicadosDasRegras(this.grupo().regras),
     ]),
   );
@@ -303,9 +303,9 @@ export class GrupoDoFormularioComponent {
 
   protected problemas(
     condicoes: readonly CondicaoEmClausula[],
-    fatos: readonly FatoEscolhivel[],
+    dados: readonly DadoEscolhivel[],
   ): Readonly<Record<number, string | undefined>> {
-    return problemasDasCondicoes(condicoes, fatos);
+    return problemasDasCondicoes(condicoes, dados);
   }
 
   protected emitir(grupo: GrupoDoFormulario): void {
@@ -361,7 +361,7 @@ export class GrupoDoFormularioComponent {
     const resultado = incluirCandidatoComoMembro(this.conteudo(), this.grupo(), {
       catalogo: this.catalogo(),
       nomes: this.nomes(),
-      indisponiveis: this.fatosIndisponiveis(),
+      indisponiveis: this.dadosIndisponiveis(),
     });
     if (!resultado.ok) {
       this.anuncio.emit(resultado.recusa);

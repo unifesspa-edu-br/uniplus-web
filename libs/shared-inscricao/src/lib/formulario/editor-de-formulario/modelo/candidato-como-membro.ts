@@ -1,5 +1,5 @@
 import {
-  FATO_PARENTESCO,
+  DADO_PARENTESCO,
   PROPRIO_CANDIDATO,
 } from '../../formulario-do-candidato/interpretador/ocorrencia-do-candidato';
 import { campoNovo, ehColetavel } from './catalogo-de-campos';
@@ -10,7 +10,7 @@ import { RESTRICAO_OPCOES_DAS_RESPOSTAS, RESTRICAO_OPCOES_PERMITIDAS } from './r
 import {
   ConteudoDoFormulario,
   ESCOPO_MEMBRO,
-  FatoDoFormulario,
+  DadoDoFormulario,
   GrupoDoFormulario,
   ItemDoFormulario,
   OcorrenciasDoGrupo,
@@ -32,7 +32,7 @@ export function incluirCandidatoComoMembro(
 ): ResultadoDoGrupo {
   const parentesco = parentescoDoGrupo(conteudo, grupo, contexto);
   if (!parentesco.ok) return parentesco;
-  const demais = camposDoGrupo(grupo).filter((campo) => campo.fatoCodigo !== FATO_PARENTESCO);
+  const demais = camposDoGrupo(grupo).filter((campo) => campo.dadoCodigo !== DADO_PARENTESCO);
   return comCamposEmOrdem(
     { ...grupo, ocorrencias: comOcorrenciaDoCandidato(grupo.ocorrencias) },
     [comoParentescoDoCandidato(parentesco.campo), ...demais],
@@ -40,9 +40,9 @@ export function incluirCandidatoComoMembro(
   );
 }
 
-/** O que o parentesco precisa para entrar no grupo: o catálogo, os nomes e os fatos já respondidos fora dele. */
+/** O que o parentesco precisa para entrar no grupo: o catálogo, os nomes e os dados já respondidos fora dele. */
 export interface ContextoDoParentesco {
-  readonly catalogo: readonly FatoDoFormulario[];
+  readonly catalogo: readonly DadoDoFormulario[];
   readonly nomes: ReadonlyMap<string, string>;
   readonly indisponiveis?: readonly string[];
 }
@@ -51,8 +51,8 @@ type ParentescoDoGrupo =
   | { readonly ok: true; readonly campo: ItemDoFormulario }
   | { readonly ok: false; readonly recusa: string };
 
-function fatoDeParentesco(catalogo: readonly FatoDoFormulario[]): FatoDoFormulario | undefined {
-  return catalogo.find((fato) => fato.codigo === FATO_PARENTESCO);
+function dadoDeParentesco(catalogo: readonly DadoDoFormulario[]): DadoDoFormulario | undefined {
+  return catalogo.find((dado) => dado.codigo === DADO_PARENTESCO);
 }
 
 /** O parentesco que o grupo já tem, ou o novo que o catálogo oferece; a recusa quando ele não pode entrar. */
@@ -61,12 +61,12 @@ function parentescoDoGrupo(
   grupo: GrupoDoFormulario,
   contexto: ContextoDoParentesco,
 ): ParentescoDoGrupo {
-  const atual = grupo.subitens.find((campo) => campo.fatoCodigo === FATO_PARENTESCO);
+  const atual = grupo.subitens.find((campo) => campo.dadoCodigo === DADO_PARENTESCO);
   if (atual !== undefined) return { ok: true, campo: atual };
   const recusa = recusaDoParentescoNovo(conteudo, grupo, contexto);
   if (recusa !== null) return { ok: false, recusa };
-  const fato = fatoDeParentesco(contexto.catalogo) as FatoDoFormulario;
-  return { ok: true, campo: campoNovo(fato, -1, null) };
+  const dado = dadoDeParentesco(contexto.catalogo) as DadoDoFormulario;
+  return { ok: true, campo: campoNovo(dado, -1, null) };
 }
 
 /** O parentesco sempre exibido, obrigatório e com o próprio candidato entre as opções. */
@@ -92,7 +92,7 @@ function comOcorrenciaDoCandidato(ocorrencias: OcorrenciasDoGrupo): OcorrenciasD
 }
 
 /**
- * Por que o parentesco não pode virar campo do grupo; nulo quando pode. O fato aparece uma vez por
+ * Por que o parentesco não pode virar campo do grupo; nulo quando pode. O dado aparece uma vez por
  * formulário — e, no processo, num formulário só: o parentesco coletado em outro lugar, ou por
  * outra finalidade, não se repete aqui.
  */
@@ -103,7 +103,7 @@ function recusaDoParentescoNovo(
 ): string | null {
   return (
     recusaDoParentescoJaRespondido(conteudo, contexto) ??
-    recusaDoParentescoNoCatalogo(fatoDeParentesco(contexto.catalogo)) ??
+    recusaDoParentescoNoCatalogo(dadoDeParentesco(contexto.catalogo)) ??
     recusaDoTeto(conteudo, grupo)
   );
 }
@@ -112,23 +112,23 @@ function recusaDoParentescoJaRespondido(
   conteudo: ConteudoDoFormulario,
   contexto: ContextoDoParentesco,
 ): string | null {
-  if (todosOsCampos(conteudo).some((campo) => campo.fatoCodigo === FATO_PARENTESCO)) {
-    return 'O parentesco já é campo de outro grupo deste formulário, e um fato aparece uma vez só: o candidato só pode ser membro daquele grupo.';
+  if (todosOsCampos(conteudo).some((campo) => campo.dadoCodigo === DADO_PARENTESCO)) {
+    return 'O parentesco já é campo de outro grupo deste formulário, e um dado aparece uma vez só: o candidato só pode ser membro daquele grupo.';
   }
   const conhecidosFora = [...(conteudo.pressupostos ?? []), ...(contexto.indisponiveis ?? [])];
-  return conhecidosFora.includes(FATO_PARENTESCO)
+  return conhecidosFora.includes(DADO_PARENTESCO)
     ? 'O parentesco é respondido em outro formulário — o anterior ou outra finalidade do processo — e por isso não pode ser coletado aqui.'
     : null;
 }
 
-function recusaDoParentescoNoCatalogo(fato: FatoDoFormulario | undefined): string | null {
-  if (fato === undefined || !ehColetavel(fato, ESCOPO_MEMBRO)) {
-    return 'O catálogo não tem o fato de parentesco do membro, que identifica a ocorrência do candidato.';
+function recusaDoParentescoNoCatalogo(dado: DadoDoFormulario | undefined): string | null {
+  if (dado === undefined || !ehColetavel(dado, ESCOPO_MEMBRO)) {
+    return 'O catálogo não tem o dado de parentesco do membro, que identifica a ocorrência do candidato.';
   }
-  // Fato desativado não entra em vínculo novo (ADR-0136): reative o parentesco no catálogo antes.
-  return fato.ativo
+  // Dado desativado não entra em vínculo novo (ADR-0136): reative o parentesco no catálogo antes.
+  return dado.ativo
     ? null
-    : 'O fato de parentesco está desativado no catálogo: reative-o antes de incluir o candidato como membro.';
+    : 'O dado de parentesco está desativado no catálogo: reative-o antes de incluir o candidato como membro.';
 }
 
 /** As opções do parentesco admitem sempre o próprio candidato; as formadas por respostas não o garantem e saem. */

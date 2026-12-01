@@ -44,7 +44,7 @@ const COM_NATURALIDADE: FormularioApresentadoDoProcessoDto = {
       ordem: 5,
     }),
   ),
-  dependenciasDaAvaliacao: { fatos: ['NOME'], grupos: [] },
+  dependenciasDaAvaliacao: { dados: ['NOME'], grupos: [] },
 };
 
 describe('LeituraDaInscricao: a carga que a tela adota', () => {

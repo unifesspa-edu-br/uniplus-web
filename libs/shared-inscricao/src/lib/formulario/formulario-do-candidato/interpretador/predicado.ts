@@ -1,6 +1,6 @@
 import {
   FALSO,
-  type Fatos,
+  type Dados,
   formaDe,
   INDETERMINADO,
   NAO_APLICAVEL,
@@ -38,7 +38,7 @@ export function ehNegacao(operador: string): boolean {
 }
 
 export interface Condicao {
-  readonly fato: string;
+  readonly dado: string;
   readonly operador: Operador;
   readonly valor: ValorJson;
 }
@@ -48,16 +48,16 @@ export interface Predicado {
   readonly clausulas: readonly (readonly Condicao[])[];
 }
 
-export function fatosCitadosPor(predicado: Predicado | null): readonly string[] {
+export function dadosCitadosPor(predicado: Predicado | null): readonly string[] {
   if (!predicado) return [];
-  return [...new Set(predicado.clausulas.flatMap((clausula) => clausula.map((c) => c.fato)))];
+  return [...new Set(predicado.clausulas.flatMap((clausula) => clausula.map((c) => c.dado)))];
 }
 
 /** OU de três valores sobre as cláusulas: verdadeiro se alguma é; senão indeterminado se alguma é. */
-export function avaliarPredicado(predicado: Predicado, fatos: Fatos): Ternario {
+export function avaliarPredicado(predicado: Predicado, dados: Dados): Ternario {
   let algumaIndeterminada = false;
   for (const clausula of predicado.clausulas) {
-    const resultado = avaliarClausula(clausula, fatos);
+    const resultado = avaliarClausula(clausula, dados);
     if (resultado === VERDADEIRO) return VERDADEIRO;
     if (resultado === INDETERMINADO) algumaIndeterminada = true;
   }
@@ -65,18 +65,18 @@ export function avaliarPredicado(predicado: Predicado, fatos: Fatos): Ternario {
 }
 
 /** O predicado opcional: sem condição, vale sempre. */
-export function avaliarOuVerdadeiro(predicado: Predicado | null, fatos: Fatos): Ternario {
-  return predicado ? avaliarPredicado(predicado, fatos) : VERDADEIRO;
+export function avaliarOuVerdadeiro(predicado: Predicado | null, dados: Dados): Ternario {
+  return predicado ? avaliarPredicado(predicado, dados) : VERDADEIRO;
 }
 
 /**
- * E de três valores sobre as condições. A condição sobre fato não aplicável é falsa em definitivo: a
+ * E de três valores sobre as condições. A condição sobre dado não aplicável é falsa em definitivo: a
  * exigência não se aplica, em vez de ficar pendente esperando um valor que não virá.
  */
-function avaliarClausula(clausula: readonly Condicao[], fatos: Fatos): Ternario {
+function avaliarClausula(clausula: readonly Condicao[], dados: Dados): Ternario {
   let algumaIndeterminada = false;
   for (const condicao of clausula) {
-    const resultado = avaliarCondicao(condicao, fatos);
+    const resultado = avaliarCondicao(condicao, dados);
     if (resultado === FALSO || resultado === NAO_APLICAVEL) return FALSO;
     if (resultado === INDETERMINADO) algumaIndeterminada = true;
   }
@@ -84,20 +84,20 @@ function avaliarClausula(clausula: readonly Condicao[], fatos: Fatos): Ternario 
 }
 
 /**
- * Uma condição isolada. O estado do fato vale para todo operador, inclusive os de negação: a negação
+ * Uma condição isolada. O estado do dado vale para todo operador, inclusive os de negação: a negação
  * inverte um valor, nunca a inaplicabilidade nem a falta de informação. O opcional em branco não
  * satisfaz condição alguma, nem "diferente de X". Valor de forma que o operador não compara fica
  * indeterminado, nunca falso em silêncio.
  */
-function avaliarCondicao(condicao: Condicao, fatos: Fatos): Ternario | typeof NAO_APLICAVEL {
-  const fato = fatos.get(condicao.fato);
-  if (!fato) return INDETERMINADO;
-  if (fato.estado === NAO_APLICAVEL) return NAO_APLICAVEL;
-  if (fato.estado === NAO_INFORMADO) return FALSO;
-  if (fato.estado !== RESOLVIDO || fato.valor === undefined || fato.valor === null)
+function avaliarCondicao(condicao: Condicao, dados: Dados): Ternario | typeof NAO_APLICAVEL {
+  const dado = dados.get(condicao.dado);
+  if (!dado) return INDETERMINADO;
+  if (dado.estado === NAO_APLICAVEL) return NAO_APLICAVEL;
+  if (dado.estado === NAO_INFORMADO) return FALSO;
+  if (dado.estado !== RESOLVIDO || dado.valor === undefined || dado.valor === null)
     return INDETERMINADO;
 
-  return avaliarComNegacao(condicao.operador, fato.valor, condicao.valor);
+  return avaliarComNegacao(condicao.operador, dado.valor, condicao.valor);
 }
 
 const OPERADOR_NEGADO: Partial<Record<Operador, Operador>> = {
@@ -119,7 +119,7 @@ function avaliarComNegacao(
 }
 
 /**
- * Os operadores positivos. Sobre o fato de vários valores, IGUAL é pertinência do valor configurado no
+ * Os operadores positivos. Sobre o dado de vários valores, IGUAL é pertinência do valor configurado no
  * conjunto, e EM é interseção não vazia com a lista configurada.
  */
 function avaliarOperador(

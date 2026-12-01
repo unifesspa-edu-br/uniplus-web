@@ -27,7 +27,7 @@ import { inscreverPersona, type InscricaoCriada } from './inscricoes-reais';
  */
 
 /**
- * O processo congela a classificação de proteção de cada fato ao ser publicado. A geração no nome
+ * O processo congela a classificação de proteção de cada dado ao ser publicado. A geração no nome
  * garante que o cenário nasça com o catálogo vigente: reaproveitar um processo publicado antes de
  * uma reclassificação devolveria respostas de outra classe que a do catálogo que as specs leem.
  */

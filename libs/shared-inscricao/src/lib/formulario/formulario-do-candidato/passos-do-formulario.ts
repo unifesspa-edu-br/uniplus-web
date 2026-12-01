@@ -13,7 +13,7 @@ import type {
   ItemDasRegras,
   TermoAvaliado,
 } from './interpretador/regras-do-formulario';
-import { regrasPorFato } from './regras-do-campo';
+import { regrasPorDado } from './regras-do-campo';
 
 /** Um campo do passo, com a avaliação dele e a regra que o descreve. */
 export interface CampoNoPasso {
@@ -25,7 +25,7 @@ export interface CampoNoPasso {
 export interface GrupoNoPasso {
   readonly grupo: GrupoApresentado;
   readonly avaliado: GrupoAvaliado;
-  /** As regras dos subitens, pelo fato. */
+  /** As regras dos subitens, pelo dado. */
   readonly regras: ReadonlyMap<string, ItemDasRegras>;
 }
 
@@ -81,10 +81,10 @@ function conteudoVisivel(
   formulario: FormularioDoCandidato,
   avaliacao: AvaliacaoDoFormulario,
 ): ConteudoVisivel {
-  const regraPorFato = regrasPorFato(formulario.regras);
+  const regraPorDado = regrasPorDado(formulario.regras);
   return {
-    campos: camposVisiveis(formulario, avaliacao, regraPorFato),
-    grupos: gruposVisiveis(formulario, avaliacao, regraPorFato),
+    campos: camposVisiveis(formulario, avaliacao, regraPorDado),
+    grupos: gruposVisiveis(formulario, avaliacao, regraPorDado),
     termos: termosVisiveis(formulario, avaliacao),
   };
 }
@@ -104,15 +104,15 @@ function secoesVisiveis(
 function camposVisiveis(
   formulario: FormularioDoCandidato,
   avaliacao: AvaliacaoDoFormulario,
-  regraPorFato: ReadonlyMap<string, ItemDasRegras>,
+  regraPorDado: ReadonlyMap<string, ItemDasRegras>,
 ): CampoNoPasso[] {
-  const avaliadoPorFato = new Map(avaliacao.campos.map((c) => [c.fatoCodigo, c]));
+  const avaliadoPorDado = new Map(avaliacao.campos.map((c) => [c.dadoCodigo, c]));
   return [...formulario.coleta.itens]
     .sort((a, b) => a.ordem - b.ordem)
     .flatMap((campo): CampoNoPasso[] => {
-      const avaliado = avaliadoPorFato.get(campo.fatoCodigo);
+      const avaliado = avaliadoPorDado.get(campo.dadoCodigo);
       return avaliado && avaliado.regras.visivel === VISIVEL
-        ? [{ campo, avaliado, regra: regraPorFato.get(campo.fatoCodigo) ?? null }]
+        ? [{ campo, avaliado, regra: regraPorDado.get(campo.dadoCodigo) ?? null }]
         : [];
     });
 }
@@ -120,7 +120,7 @@ function camposVisiveis(
 function gruposVisiveis(
   formulario: FormularioDoCandidato,
   avaliacao: AvaliacaoDoFormulario,
-  regraPorFato: ReadonlyMap<string, ItemDasRegras>,
+  regraPorDado: ReadonlyMap<string, ItemDasRegras>,
 ): GrupoNoPasso[] {
   const avaliadoPorGrupo = new Map(avaliacao.grupos.map((g) => [g.codigo, g]));
   return [...formulario.coleta.grupos]
@@ -128,7 +128,7 @@ function gruposVisiveis(
     .flatMap((grupo): GrupoNoPasso[] => {
       const avaliado = avaliadoPorGrupo.get(grupo.codigo);
       return avaliado && avaliado.regras.visivel === VISIVEL
-        ? [{ grupo, avaliado, regras: regraPorFato }]
+        ? [{ grupo, avaliado, regras: regraPorDado }]
         : [];
     });
 }

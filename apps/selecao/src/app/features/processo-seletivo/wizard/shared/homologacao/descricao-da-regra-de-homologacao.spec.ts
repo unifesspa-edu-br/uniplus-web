@@ -1,4 +1,4 @@
-import { fatoEscolhivel, type FatoEscolhivel } from '@uniplus/shared-inscricao/formulario';
+import { dadoEscolhivel, type DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
 import { describe, expect, it } from 'vitest';
 
 import type { CondicaoDeHomologacao, RegraDeHomologacao } from '../../modelos/homologacao.models';
@@ -10,14 +10,14 @@ import {
 } from './descricao-da-regra-de-homologacao';
 import { condicaoNova, regraNova } from './regra-de-homologacao';
 
-const BAIXA_RENDA = fatoEscolhivel({
+const BAIXA_RENDA = dadoEscolhivel({
   codigo: 'BAIXA_RENDA',
   nome: 'Baixa renda',
   dominio: { codigo: 'SIM_OU_NAO', rotulo: 'SIM_OU_NAO' },
   binding: 'CAMPO_INSCRICAO:baixaRenda',
   operadoresAdmitidos: [{ codigo: 'IGUAL', rotulo: 'é' }],
-}) as FatoEscolhivel;
-const FATOS = new Map([[BAIXA_RENDA.codigo, BAIXA_RENDA]]);
+}) as DadoEscolhivel;
+const DADOS = new Map([[BAIXA_RENDA.codigo, BAIXA_RENDA]]);
 const rotulo = (ano: string): string => `ENEM ${ano}`;
 
 const doInep = (edicaoDoExame: number | null): CondicaoDeHomologacao => ({
@@ -33,7 +33,7 @@ function regraDe(...alternativas: readonly CondicaoDeHomologacao[][]): RegraDeHo
 }
 
 const descrever = (regra: RegraDeHomologacao): string =>
-  descricaoDaRegraDeHomologacao(regra, FATOS, rotulo);
+  descricaoDaRegraDeHomologacao(regra, DADOS, rotulo);
 
 describe('descricaoDaRegraDeHomologacao', () => {
   it('diz que a fase homologa toda inscrição enviada quando não há condição', () => {
@@ -74,7 +74,7 @@ describe('descricaoDaRegraDeHomologacao', () => {
   it('diz para quem a condição vale quando ela tem enquadramento', () => {
     const condicao = {
       ...doInep(2025),
-      enquadramento: [{ clausula: 1, fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' }],
+      enquadramento: [{ clausula: 1, dado: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' }],
     };
 
     expect(descrever(regraDe([condicao]))).toBe(
@@ -86,8 +86,8 @@ describe('descricaoDaRegraDeHomologacao', () => {
     const condicao = {
       ...doInep(2025),
       enquadramento: [
-        { clausula: 1, fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' },
-        { clausula: 2, fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'false' },
+        { clausula: 1, dado: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' },
+        { clausula: 2, dado: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'false' },
       ],
     };
 
@@ -105,7 +105,7 @@ describe('descricaoDaRegraDeHomologacao', () => {
 
 describe('descricaoDaCondicaoDeHomologacao', () => {
   it('lê uma condição sozinha, como a regra a lê dentro da alternativa', () => {
-    expect(descricaoDaCondicaoDeHomologacao(doInep(2024), FATOS, rotulo)).toBe(
+    expect(descricaoDaCondicaoDeHomologacao(doInep(2024), DADOS, rotulo)).toBe(
       'resultado no retorno do INEP na edição ENEM 2024',
     );
   });

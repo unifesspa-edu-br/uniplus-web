@@ -9,7 +9,7 @@ type Formulario = {
         readonly codigo: string;
         readonly rotulo: string;
         readonly subitens: readonly {
-          readonly fatoCodigo: string;
+          readonly dadoCodigo: string;
           readonly ordem: number;
           readonly apresentacao: { readonly rotulo: string };
         }[];
@@ -68,8 +68,8 @@ function montarLocalizacao(
   detalhes: { dado: ReturnType<typeof dadoDaRecusa>; posicao: number; id: string },
 ): RecusaDaOcorrenciaLocalizada {
   const { dado, posicao, id } = detalhes;
-  const indice = 'indice' in caminho ? caminho.indice ?? '' : '';
-  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.fatoCodigo}${indice}` : ''}`;
+  const indice = 'indice' in caminho ? (caminho.indice ?? '') : '';
+  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.dadoCodigo}${indice}` : ''}`;
   const nome = caminho.dado === null ? grupo.rotulo : dado?.apresentacao.rotulo;
   const rotulo = `${nome}, ${posicao + 1}ª ocorrência`;
   const destino = destinoDaOcorrencia(caminho, grupo.codigo, id);
@@ -96,7 +96,7 @@ function posicaoDaOcorrencia(
 }
 
 function dadoDaRecusa(grupo: Grupo, codigo: string | null) {
-  return grupo.subitens.find((item) => item.fatoCodigo === codigo);
+  return grupo.subitens.find((item) => item.dadoCodigo === codigo);
 }
 
 interface ContextoDaRecusa {

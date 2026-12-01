@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   mensagensDaRegraDePcd,
-  mensagensDeFatosSemOferta,
+  mensagensDeDadosSemOferta,
 } from './mensagens-de-validacao-do-atendimento';
 
 describe('mensagens de validação do atendimento', () => {
-  it('gera uma mensagem por fato do formulário sem valor ofertado', () => {
-    const mensagens = mensagensDeFatosSemOferta(['a condição de atendimento', 'o recurso']);
+  it('gera uma mensagem por dado do formulário sem valor ofertado', () => {
+    const mensagens = mensagensDeDadosSemOferta(['a condição de atendimento', 'o recurso']);
 
     expect(mensagens).toHaveLength(2);
     expect(mensagens[0]).toContain('pergunta a condição de atendimento ao candidato');

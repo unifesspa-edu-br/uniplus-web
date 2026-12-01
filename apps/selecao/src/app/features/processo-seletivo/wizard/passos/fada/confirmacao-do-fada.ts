@@ -6,7 +6,7 @@ export interface EntradaDaConfirmacaoDoFada {
   readonly nomeDaRegra: string | null;
   readonly identificacaoDaBaseLegal: string | undefined;
   readonly citaElegibilidade: boolean;
-  readonly fatoDeElegibilidade: string | null;
+  readonly dadoDeElegibilidade: string | null;
 }
 
 /** O resumo que a página confirma antes de gravar a declaração do Fator de Atenuação. */
@@ -43,7 +43,7 @@ function itensDeElegibilidade(entrada: EntradaDaConfirmacaoDoFada) {
   return [
     {
       rotulo: 'Quem recebe o Fator de Atenuação',
-      valor: entrada.fatoDeElegibilidade ?? 'ainda não escolhido',
+      valor: entrada.dadoDeElegibilidade ?? 'ainda não escolhido',
     },
   ];
 }

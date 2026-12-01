@@ -115,7 +115,7 @@ function dimensoesVaziasDoDetalhe() {
 }
 
 function dimensoesDeFormularioEReferenciaVazias() {
-  return { formularios: [], referenciaTemporalFatos: null };
+  return { formularios: [], referenciaTemporalDados: null };
 }
 
 /**

@@ -1,7 +1,7 @@
 import { valorDaApi } from '../support/valor-da-api';
 import { expect, test, type Locator, type Route, type TestInfo } from '@playwright/test';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
-import { mockManifestacoesDaFila } from '../support/listas-de-tipos-e-fatos';
+import { mockManifestacoesDaFila } from '../support/listas-de-tipos-e-dados';
 
 type VisualTheme = 'light' | 'dark' | 'contrast';
 
@@ -34,7 +34,7 @@ const ITEM = {
 const DETALHE = {
   ...ITEM,
   descricao: 'Laudo que complementa o pedido de atendimento especializado.',
-  fato: null,
+  dado: null,
   tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf,jpg', tamanhoMaximoMb: 10 },
   atos: [],
   manifestacoesVigentes: [],

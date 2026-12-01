@@ -25,7 +25,7 @@ function condicaoDaEdicao(edicaoDoExame: number) {
     ...condicaoNova(TIPO),
     edicaoDoExame,
     enquadramento: [
-      { clausula: 1, fato: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${edicaoDoExame}"` },
+      { clausula: 1, dado: 'EDICOES_DO_ENEM', operador: 'IGUAL', valor: `"${edicaoDoExame}"` },
     ],
   };
 }
@@ -157,7 +157,7 @@ describe('trocar os campos de uma condição', () => {
 
   it('troca o enquadramento', () => {
     const enquadramento: CondicaoEmClausula[] = [
-      { clausula: 1, fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' },
+      { clausula: 1, dado: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' },
     ];
 
     expect(alvo(comEnquadramentoDaCondicao(MEDICINA, posicao, enquadramento)).enquadramento).toBe(

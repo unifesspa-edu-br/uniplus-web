@@ -1,4 +1,4 @@
-import { EscopoFatoCodigo } from '@uniplus/shared-data/configuracao';
+import { EscopoDadoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import {
@@ -18,7 +18,7 @@ import {
   paginaDoServidor,
   formularioDoServidor,
 } from '../../shared/formulario-do-servidor.testing';
-import { CatalogoDeFatos } from './catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from './catalogos/catalogo-de-dados.service';
 import {
   BASE,
   PROCESSO_ID,
@@ -57,7 +57,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
    */
   describe('conferência da norma das exigências', () => {
     it('acusa o gatilho que cita dado conhecido só depois da fase da exigência, com o que fazer', () => {
-      TestBed.inject(CatalogoDeFatos).fatos.set([
+      TestBed.inject(CatalogoDeDados).dados.set([
         {
           ...MODALIDADE,
           cardinalidade: VALOR_UNICO,
@@ -80,7 +80,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
         {
           aplicabilidade: 'CONDICIONAL',
           condicoes: [
-            { clausula: 1, fato: 'MODALIDADE_CONVOCACAO', operador: 'IGUAL', valor: '"AC"' },
+            { clausula: 1, dado: 'MODALIDADE_CONVOCACAO', operador: 'IGUAL', valor: '"AC"' },
           ],
         },
       );
@@ -144,9 +144,9 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
         {
           type: 'about:blank',
           title:
-            'O fato citado na condição de gatilho só é conhecido numa fase posterior à fase em que o documento é exigido',
+            'O dado citado na condição de gatilho só é conhecido numa fase posterior à fase em que o documento é exigido',
           status: 422,
-          code: 'uniplus.selecao.documento_exigido.fato_resolvido_em_fase_posterior',
+          code: 'uniplus.selecao.documento_exigido.dado_resolvido_em_fase_posterior',
         },
         { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },
       );
@@ -156,12 +156,12 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
       );
     });
 
-    it('não põe na inscrição o fato que outro formulário do rascunho, ainda não gravada, já coleta', async () => {
-      TestBed.inject(CatalogoDeFatos).fatos.set([
+    it('não põe na inscrição o dado que outro formulário do rascunho, ainda não gravada, já coleta', async () => {
+      TestBed.inject(CatalogoDeDados).dados.set([
         {
           ...FAIXA_ETARIA,
           origem: ORIGEM_DECLARADA,
-          escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+          escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
           codigo: 'RENDA_FAMILIAR',
           nome: 'Renda familiar',
           binding: 'CAMPO_FORMULARIO:RENDA_FAMILIAR',
@@ -179,13 +179,13 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
         {
           aplicabilidade: 'CONDICIONAL',
           condicoes: [
-            { clausula: 0, ordem: 0, fato: 'RENDA_FAMILIAR', operador: 'MENOR_QUE', valor: '1500' },
+            { clausula: 0, ordem: 0, dado: 'RENDA_FAMILIAR', operador: 'MENOR_QUE', valor: '1500' },
           ],
         },
       );
       const habilitacao = {
         ...conteudoInicial(),
-        itens: [{ fatoCodigo: 'RENDA_FAMILIAR', ordem: 0, paginaCodigo: null } as never],
+        itens: [{ dadoCodigo: 'RENDA_FAMILIAR', ordem: 0, paginaCodigo: null } as never],
       };
       store.patchObjectSection('formulario', {
         formularios: [
@@ -215,12 +215,12 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
      * é esse registro que autoriza tirá-lo quando o gatilho sair.
      */
     it('cria o formulário de inscrição que falta, relê e grava os campos que as exigências pressupõem', async () => {
-      const catalogos = TestBed.inject(CatalogoDeFatos);
-      catalogos.fatos.set([
+      const catalogos = TestBed.inject(CatalogoDeDados);
+      catalogos.dados.set([
         {
           ...FAIXA_ETARIA,
           origem: ORIGEM_DECLARADA,
-          escopo: codigoComRotulo(EscopoFatoCodigo.CANDIDATO, 'Candidato'),
+          escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
           codigo: 'RENDA_FAMILIAR',
           nome: 'Renda familiar',
           binding: 'CAMPO_INSCRICAO:RENDA_FAMILIAR',
@@ -239,7 +239,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
         {
           aplicabilidade: 'CONDICIONAL',
           condicoes: [
-            { clausula: 0, ordem: 0, fato: 'RENDA_FAMILIAR', operador: 'MENOR_QUE', valor: '1500' },
+            { clausula: 0, ordem: 0, dado: 'RENDA_FAMILIAR', operador: 'MENOR_QUE', valor: '1500' },
           ],
         },
       );
@@ -296,8 +296,8 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
         (r) => r.method === 'PUT' && r.url === `${ROTA_INSCRICAO}/itens`,
       );
       expect(
-        itens.request.body.itens.map((i: { fatoCodigo: string; paginaCodigo: string }) => [
-          i.fatoCodigo,
+        itens.request.body.itens.map((i: { dadoCodigo: string; paginaCodigo: string }) => [
+          i.dadoCodigo,
           i.paginaCodigo,
         ]),
       ).toEqual([['RENDA_FAMILIAR', 'OUTROS_DADOS_EXIGIDOS']]);
@@ -321,7 +321,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
       await garantir;
 
       const inscricao = store.draft().formulario.formularios.find((f) => f.codigo === 'INSCRICAO');
-      expect(inscricao?.conteudo.itens?.map((c) => c.fatoCodigo)).toEqual([
+      expect(inscricao?.conteudo.itens?.map((c) => c.dadoCodigo)).toEqual([
         'NOME',
         'RENDA_FAMILIAR',
       ]);

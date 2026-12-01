@@ -64,7 +64,7 @@ async function escolherOsEnums(pagina: Page, escolhas: EscolhasDaModalidade): Pr
 
 async function acrescentarCondicaoDaCota(pagina: Page): Promise<void> {
   await pagina.getByRole('button', { name: 'Acrescentar alternativa' }).click();
-  await pagina.getByLabel('Fato do candidato', { exact: true }).selectOption({
+  await pagina.getByLabel('Dado do candidato', { exact: true }).selectOption({
     label: 'Optou pelas cotas da Lei nº 12.711/2012',
   });
   await pagina.getByLabel('Comparação', { exact: true }).selectOption({ label: 'é igual a' });

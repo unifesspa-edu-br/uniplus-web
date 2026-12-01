@@ -4,7 +4,7 @@ import {
   CenarioDoEditorDeFormulario,
   conteudo,
   FAMILIA,
-  fato,
+  dado,
   item,
 } from './editor-de-formulario.testing';
 
@@ -16,13 +16,13 @@ describe('EditorDeFormularioComponent: no processo', () => {
     cenario.montar();
   });
 
-  it('as condições citam os fatos da inscrição, que não são gravados, e a seção de pressupostos some', () => {
+  it('as condições citam os dados da inscrição, que não são gravados, e a seção de pressupostos some', () => {
     cenario.entrada('finalidade', 'HABILITACAO');
-    cenario.entrada('catalogo', [fato('A'), fato('B'), fato('C'), fato('DA_INSCRICAO')]);
-    cenario.entrada('fatosDaInscricao', ['DA_INSCRICAO']);
+    cenario.entrada('catalogo', [dado('A'), dado('B'), dado('C'), dado('DA_INSCRICAO')]);
+    cenario.entrada('dadosDaInscricao', ['DA_INSCRICAO']);
     cenario.detectar();
 
-    // O campo A é o primeiro: só o fato da inscrição é conhecido antes dele, e a condição nova nasce sobre ele.
+    // O campo A é o primeiro: só o dado da inscrição é conhecido antes dele, e a condição nova nasce sobre ele.
     const alternativa = [
       ...cenario.tela.querySelectorAll('insc-item-do-formulario'),
     ][0].querySelector(
@@ -32,26 +32,26 @@ describe('EditorDeFormularioComponent: no processo', () => {
     cenario.detectar();
 
     const editado = cenario.emitidos.at(-1);
-    expect(editado?.itens?.find((i) => i.fatoCodigo === 'A')?.regras.exibicao?.[0]?.[0]?.fato).toBe(
+    expect(editado?.itens?.find((i) => i.dadoCodigo === 'A')?.regras.exibicao?.[0]?.[0]?.dado).toBe(
       'DA_INSCRICAO',
     );
-    expect(editado?.pressupostos ?? [], 'o fato da inscrição não é gravado').toEqual([]);
-    expect(cenario.tela.textContent).not.toContain('Fatos pressupostos');
+    expect(editado?.pressupostos ?? [], 'o dado da inscrição não é gravado').toEqual([]);
+    expect(cenario.tela.textContent).not.toContain('Dados pressupostos');
     expect(
       cenario.ofertadosEm('f-pagina-S1-acrescentar'),
-      'o fato que a inscrição coleta não é oferecido como campo',
+      'o dado que a inscrição coleta não é oferecido como campo',
     ).not.toContain('DA_INSCRICAO');
   });
 
   it('o campo de membro de um grupo da inscrição não é citável nas outras finalidades', () => {
     cenario.entrada('finalidade', 'HABILITACAO');
     cenario.entrada('catalogo', [
-      fato('A'),
-      fato('B'),
-      fato('C'),
-      { ...fato('PARENTESCO'), escopo: 'MEMBRO_GRUPO' },
+      dado('A'),
+      dado('B'),
+      dado('C'),
+      { ...dado('PARENTESCO'), escopo: 'MEMBRO_GRUPO' },
     ]);
-    cenario.entrada('fatosDaInscricao', ['PARENTESCO']);
+    cenario.entrada('dadosDaInscricao', ['PARENTESCO']);
     cenario.detectar();
 
     const alternativa = [
@@ -60,7 +60,7 @@ describe('EditorDeFormularioComponent: no processo', () => {
       'insc-editor-de-condicoes:last-of-type button:last-of-type',
     ) as HTMLButtonElement;
 
-    expect(alternativa.disabled, 'só o fato de membro viria antes, e ele não é citável').toBe(true);
+    expect(alternativa.disabled, 'só o dado de membro viria antes, e ele não é citável').toBe(true);
 
     const grupoNovo = [
       ...((cenario.tela.querySelector('#f-pagina-S1-grupo-campo') as HTMLSelectElement | null)
@@ -68,12 +68,12 @@ describe('EditorDeFormularioComponent: no processo', () => {
     ].map((o) => o.value);
     expect(
       grupoNovo,
-      'nem por isso o fato de membro da inscrição volta a ser coletável aqui',
+      'nem por isso o dado de membro da inscrição volta a ser coletável aqui',
     ).not.toContain('PARENTESCO');
   });
 
-  it('na própria inscrição, os fatos dela não viram conhecidos antes: o primeiro campo não cita o que vem depois', () => {
-    cenario.entrada('fatosDaInscricao', ['A', 'B', 'C']);
+  it('na própria inscrição, os dados dela não viram conhecidos antes: o primeiro campo não cita o que vem depois', () => {
+    cenario.entrada('dadosDaInscricao', ['A', 'B', 'C']);
     cenario.detectar();
 
     const alternativa = [
@@ -86,7 +86,7 @@ describe('EditorDeFormularioComponent: no processo', () => {
   });
 
   it('o campo citado por negação noutro formulário fica obrigatório também aqui', () => {
-    cenario.entrada('fatosQueExigemRespostaPorFora', ['C']);
+    cenario.entrada('dadosQueExigemRespostaPorFora', ['C']);
     cenario.detectar();
 
     const opcional = (
@@ -95,9 +95,9 @@ describe('EditorDeFormularioComponent: no processo', () => {
     expect(opcional.disabled).toBe(true);
   });
 
-  it('o fato de outra finalidade não é oferecido, e o campo travado não sai e diz por quê', () => {
-    cenario.entrada('catalogo', [fato('A'), fato('B'), fato('C'), fato('DE_OUTRA'), fato('LIVRE')]);
-    cenario.entrada('fatosIndisponiveis', ['DE_OUTRA']);
+  it('o dado de outra finalidade não é oferecido, e o campo travado não sai e diz por quê', () => {
+    cenario.entrada('catalogo', [dado('A'), dado('B'), dado('C'), dado('DE_OUTRA'), dado('LIVRE')]);
+    cenario.entrada('dadosIndisponiveis', ['DE_OUTRA']);
     cenario.entrada(
       'remocoesTravadas',
       new Map([['A', 'Uma exigência documental cita este campo.']]),

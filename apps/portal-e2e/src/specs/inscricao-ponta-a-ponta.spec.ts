@@ -126,7 +126,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await expect(comprovante(page)).toContainText(PERSONA.cpfMascarado);
       await expect(comprovante(page)).toContainText(somenteDigitos(PERSONA.celular));
       await expect(comprovante(page)).not.toContainText(PERSONA.rg);
-      // Município pelo nome, e nenhum código de fato ou IBGE cru na tela.
+      // Município pelo nome, e nenhum código de dado ou IBGE cru na tela.
       await expect(
         comprovante(page).locator('dl > div', {
           has: page.getByText('Município de nascimento', { exact: true }),

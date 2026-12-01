@@ -123,7 +123,7 @@ const CATALOGOS: readonly CatalogoMockado[] = [
   ['configuracao/categorias-documento', CATEGORIAS_DE_DOCUMENTO],
   ['configuracao/tipos-documento', TIPOS_DOCUMENTO],
   ['configuracao/tipos-etapa', []],
-  ['configuracao/fatos-candidato', []],
+  ['configuracao/dados-candidato', []],
   ['publicacoes/tipos-ato', []],
   ['selecao/motivos-de-decisao', []],
   ...OPCOES_DO_RECURSO,

@@ -3,28 +3,28 @@ import type {
   FormularioDoProcessoNoRascunho,
 } from '../processo-seletivo.models';
 import { todosOsCampos } from '@uniplus/shared-inscricao/formulario';
-import { fatosCitadosPelaDerivacao } from '../passos/formulario/citantes-no-processo';
-import { fatosColetadosPelaInscricao } from '../passos/formulario/fatos-coletados-da-inscricao';
+import { dadosCitadosPelaDerivacao } from '../passos/formulario/citantes-no-processo';
+import { dadosColetadosPelaInscricao } from '../passos/formulario/dados-coletados-da-inscricao';
 import { ehDaInscricao, ehDaIsencao } from '../passos/formulario/obrigatoriedade-na-fase';
 import type {
   FaseNoCronograma,
-  FatoComFase,
+  DadoComFase,
   FormularioQueColeta,
   GrupoDaProducao,
-  ProducaoDosFatos,
-} from './producao-dos-fatos';
+  ProducaoDosDados,
+} from './producao-dos-dados';
 
-/** O que o processo do rascunho diz sobre a produção de cada fato. */
+/** O que o processo do rascunho diz sobre a produção de cada dado. */
 export function producaoDoRascunho(
   formulario: FormularioDeInscricao,
   fases: readonly FaseNoCronograma[],
-  catalogo: readonly FatoComFase[],
-): ProducaoDosFatos {
+  catalogo: readonly DadoComFase[],
+): ProducaoDosDados {
   return {
     fases,
     formularios: formulariosQueColetam(formulario, fases),
     derivacoes: derivacoesDoRascunho(formulario),
-    catalogo: new Map(catalogo.map((fato) => [fato.codigo, fato])),
+    catalogo: new Map(catalogo.map((dado) => [dado.codigo, dado])),
     grupos: gruposDoRascunho(formulario),
   };
 }
@@ -51,29 +51,29 @@ function formularioNaProducao(
     faseCodigo: doRascunho.faseCodigo,
     daInscricao,
     daIsencao: ehDaIsencao(doRascunho, fase),
-    fatos: fatosColetadosPeloFormulario(doRascunho, daInscricao),
+    dados: dadosColetadosPeloFormulario(doRascunho, daInscricao),
   };
 }
 
-function fatosColetadosPeloFormulario(
+function dadosColetadosPeloFormulario(
   { conteudo }: FormularioDoProcessoNoRascunho,
   daInscricao: boolean,
 ): ReadonlySet<string> {
   return daInscricao
-    ? fatosColetadosPelaInscricao(conteudo)
-    : new Set(todosOsCampos(conteudo).map((campo) => campo.fatoCodigo));
+    ? dadosColetadosPelaInscricao(conteudo)
+    : new Set(todosOsCampos(conteudo).map((campo) => campo.dadoCodigo));
 }
 
-function derivacoesDoRascunho(formulario: FormularioDeInscricao): ProducaoDosFatos['derivacoes'] {
+function derivacoesDoRascunho(formulario: FormularioDeInscricao): ProducaoDosDados['derivacoes'] {
   return new Map(
     formulario.derivacao.map((config) => [
-      config.codigoFato,
-      fatosCitadosPelaDerivacao(config.regras).filter((fato) => fato !== config.codigoFato),
+      config.codigoDado,
+      dadosCitadosPelaDerivacao(config.regras).filter((dado) => dado !== config.codigoDado),
     ]),
   );
 }
 
-function gruposDoRascunho(formulario: FormularioDeInscricao): ProducaoDosFatos['grupos'] {
+function gruposDoRascunho(formulario: FormularioDeInscricao): ProducaoDosDados['grupos'] {
   return new Map(
     formulario.formularios.flatMap((doRascunho) =>
       (doRascunho.conteudo.grupos ?? []).map((grupo): [string, GrupoDaProducao] => [
@@ -81,7 +81,7 @@ function gruposDoRascunho(formulario: FormularioDeInscricao): ProducaoDosFatos['
         {
           codigo: grupo.codigo,
           rotulo: grupo.rotulo,
-          campos: grupo.subitens.map((campo) => campo.fatoCodigo),
+          campos: grupo.subitens.map((campo) => campo.dadoCodigo),
         },
       ]),
     ),

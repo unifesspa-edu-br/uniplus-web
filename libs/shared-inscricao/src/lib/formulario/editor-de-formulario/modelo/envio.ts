@@ -1,4 +1,4 @@
-import { FATO_DOCUMENTO_IDENTIFICACAO, SECAO_DADOS_BASICOS } from './constantes';
+import { DADO_DOCUMENTO_IDENTIFICACAO, SECAO_DADOS_BASICOS } from './constantes';
 import { RESTRICAO_OPCOES_PERMITIDAS } from './restricoes-de-valor';
 import {
   ConteudoDoFormulario,
@@ -47,7 +47,7 @@ function incluirDocumento(
 function documentoBasico(conteudo: ConteudoDoFormulario): ItemDoFormulario | undefined {
   return conteudo.itens?.find(
     (item) =>
-      item.paginaCodigo === SECAO_DADOS_BASICOS && item.fatoCodigo === FATO_DOCUMENTO_IDENTIFICACAO,
+      item.paginaCodigo === SECAO_DADOS_BASICOS && item.dadoCodigo === DADO_DOCUMENTO_IDENTIFICACAO,
   );
 }
 

@@ -3,7 +3,7 @@ import { rotuloDoValor } from '@uniplus/shared-inscricao/formulario';
 import { describe, expect, it } from 'vitest';
 
 import { CatalogoDeDocumentos } from '../cronograma/catalogos/catalogo-de-documentos.service';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { MODALIDADE } from '../../shared/gatilho-de-exigencia.testing';
 import { VALORES_MODALIDADE, VALOR_UNICO } from '../../shared/valores-do-catalogo.testing';
 import { RAMO_LEI_DE_COTAS } from '../vagas/composicao-de-vagas';
@@ -82,7 +82,7 @@ describe('FasePassoComponent: modalidades como "código — nome"', () => {
     exigencias().alternarExigencia(ID_CPF, true);
     gatilho().escolherExigidoDe(ID_CPF, 'quem');
     gatilho().escreverCondicoes(ID_CPF, [
-      { clausula: 1, fato: 'MODALIDADE', operador: 'IGUAL', valor: `"${COM_NOME}"` },
+      { clausula: 1, dado: 'MODALIDADE', operador: 'IGUAL', valor: `"${COM_NOME}"` },
     ]);
     detectar();
 
@@ -118,7 +118,7 @@ describe('FasePassoComponent: modalidades como "código — nome"', () => {
     exigindoCpfSoDe(COM_NOME);
 
     expect(exigencias().exigenciaDoDocumento(ID_CPF).condicoes).toEqual([
-      expect.objectContaining({ fato: 'MODALIDADE', valor: JSON.stringify([COM_NOME]) }),
+      expect.objectContaining({ dado: 'MODALIDADE', valor: JSON.stringify([COM_NOME]) }),
     ]);
   });
 
@@ -135,9 +135,9 @@ describe('FasePassoComponent: modalidades como "código — nome"', () => {
     expect(exigencias().rotulosDasModalidades().get(COM_NOME)).toBe(ROTULO_COM_NOME);
   });
 
-  /** O editor de condições mostra o valor de modalidade de qualquer fato cujos valores são modalidades. */
-  it('o editor de condições rotula o valor do fato de modalidade e guarda o código', () => {
-    TestBed.inject(CatalogoDeFatos).fatos.set([
+  /** O editor de condições mostra o valor de modalidade de qualquer dado cujos valores são modalidades. */
+  it('o editor de condições rotula o valor do dado de modalidade e guarda o código', () => {
+    TestBed.inject(CatalogoDeDados).dados.set([
       {
         ...MODALIDADE,
         codigo: 'MODALIDADE_CONVOCACAO',
@@ -148,13 +148,13 @@ describe('FasePassoComponent: modalidades como "código — nome"', () => {
     ]);
     ofertandoAsDuas();
 
-    const fato = gatilho()
-      .fatosDoGatilho()
+    const dado = gatilho()
+      .dadosDoGatilho()
       .find((f) => f.codigo === 'MODALIDADE_CONVOCACAO');
 
-    expect(fato?.valores).toEqual([COM_NOME, SEM_NOME]);
-    expect(fato && rotuloDoValor(fato, COM_NOME)).toBe(ROTULO_COM_NOME);
-    expect(fato && rotuloDoValor(fato, SEM_NOME)).toBe(SEM_NOME);
+    expect(dado?.valores).toEqual([COM_NOME, SEM_NOME]);
+    expect(dado && rotuloDoValor(dado, COM_NOME)).toBe(ROTULO_COM_NOME);
+    expect(dado && rotuloDoValor(dado, SEM_NOME)).toBe(SEM_NOME);
   });
 
   it('com dois documentos, o filtro continua por código', () => {

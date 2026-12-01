@@ -26,19 +26,19 @@ const FORMULARIO: FormularioDoCandidato = {
     },
   ],
   termos: [],
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   coleta: { itens: [campoApresentado('EMAIL', 'E-mail', 'TEXTO')], grupos: [] },
   regras: { paginas: [{ codigo: 'Inscricao:CONTATO', itens: [itemDasRegras('EMAIL')] }] },
 };
 
-const faltando = (...fatos: string[]): AvaliacaoNaTela => ({
+const faltando = (...dados: string[]): AvaliacaoNaTela => ({
   modalidades: {
     derivada: true,
     situacao: 'FALTA_RESPONDER',
     itens: [],
-    pendencias: fatos.map((fatoCodigo) => ({
-      fatoCodigo,
-      rotulo: `Responda ${fatoCodigo}`,
+    pendencias: dados.map((dadoCodigo) => ({
+      dadoCodigo,
+      rotulo: `Responda ${dadoCodigo}`,
       secaoCodigo: 'Inscricao:CONTATO',
     })),
   },

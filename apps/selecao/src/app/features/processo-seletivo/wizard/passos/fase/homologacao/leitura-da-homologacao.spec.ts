@@ -1,4 +1,4 @@
-import { fatoEscolhivel, type FatoEscolhivel } from '@uniplus/shared-inscricao/formulario';
+import { dadoEscolhivel, type DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
 import { describe, expect, it } from 'vitest';
 
 import { REGRA_DE_HOMOLOGACAO } from '../../../shared/homologacao/regra-de-homologacao.testing';
@@ -8,16 +8,16 @@ import {
   type NomesDaLeitura,
 } from './leitura-da-homologacao';
 
-const BAIXA_RENDA = fatoEscolhivel({
+const BAIXA_RENDA = dadoEscolhivel({
   codigo: 'BAIXA_RENDA',
   nome: 'Baixa renda',
   dominio: { codigo: 'SIM_OU_NAO', rotulo: 'SIM_OU_NAO' },
   binding: 'CAMPO_INSCRICAO:baixaRenda',
   operadoresAdmitidos: [{ codigo: 'IGUAL', rotulo: 'é' }],
-}) as FatoEscolhivel;
+}) as DadoEscolhivel;
 
 const NOMES: NomesDaLeitura = {
-  fatos: new Map([[BAIXA_RENDA.codigo, BAIXA_RENDA]]),
+  dados: new Map([[BAIXA_RENDA.codigo, BAIXA_RENDA]]),
   edicao: (ano) => `ENEM ${ano}`,
   motivo: (codigo) => `Motivo ${codigo}`,
 };

@@ -7,7 +7,7 @@ import type { ImpedimentoDaConversao } from '../impedimento-da-conversao';
 import type { ReferenciasDosTermosDoFormulario } from './referencias-dos-termos';
 
 export interface CatalogosDaConversaoDoFormulario {
-  readonly fatos: readonly { readonly codigo: string; readonly tipoDeCampo: string }[] | null;
+  readonly dados: readonly { readonly codigo: string; readonly tipoDeCampo: string }[] | null;
   readonly termos: ReferenciasDosTermosDoFormulario | null;
 }
 

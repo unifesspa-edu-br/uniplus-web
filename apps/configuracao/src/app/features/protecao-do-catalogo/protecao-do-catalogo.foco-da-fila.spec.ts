@@ -153,7 +153,7 @@ describe('ProtecaoDoCatalogoPage — foco e leitura da fila depois da decisão',
       pagina.controller.expectOne(`${URL_DA_FILA}/tipos-documento/${laudo.id}`).flush({
         ...laudo,
         descricao: 'Laudo',
-        fato: null,
+        dado: null,
         tipoDocumento: null,
         atos: [],
         manifestacoesVigentes: [],

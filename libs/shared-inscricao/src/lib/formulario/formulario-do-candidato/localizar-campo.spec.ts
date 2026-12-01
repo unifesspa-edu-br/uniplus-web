@@ -9,7 +9,7 @@ describe('localizarCampo', () => {
   it('devolve o rótulo do dado que o formulário coleta', () => {
     const dado = FORMULARIO_DE_ENDERECO_COM_ALDEIA.coleta.itens[0];
 
-    expect(localizarCampo(FORMULARIO_DE_ENDERECO_COM_ALDEIA, dado.fatoCodigo)).toBe(
+    expect(localizarCampo(FORMULARIO_DE_ENDERECO_COM_ALDEIA, dado.dadoCodigo)).toBe(
       dado.apresentacao.rotulo,
     );
   });

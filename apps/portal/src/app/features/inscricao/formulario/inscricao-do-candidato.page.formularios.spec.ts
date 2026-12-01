@@ -37,7 +37,7 @@ const FALTA_A_INSTITUICAO: AvaliacaoDaInscricaoDto = {
     itens: [],
     pendencias: [
       {
-        fatoCodigo: 'INSTITUICAO_DE_ORIGEM',
+        dadoCodigo: 'INSTITUICAO_DE_ORIGEM',
         rotulo: 'Instituição de origem',
         secaoCodigo: 'DADOS_ACADEMICOS:ESCOLARIDADE',
       },

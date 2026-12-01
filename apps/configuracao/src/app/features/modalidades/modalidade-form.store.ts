@@ -12,8 +12,8 @@ import {
 } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
-  fatoComOperadores,
-  FatoDoCatalogoDto,
+  dadoComOperadores,
+  DadoDoCatalogoDto,
   ModalidadeDto,
 } from '@uniplus/shared-data/configuracao';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -34,12 +34,12 @@ export class ModalidadeFormStore {
           context: withVendorMime('modalidade', 1),
         },
   );
-  readonly catalogo = useApiResource<readonly FatoDoCatalogoDto[]>(() => ({
-    url: `${this.basePath}/api/configuracao/fatos-candidato`,
-    context: withVendorMime('fato-candidato', 1),
+  readonly catalogo = useApiResource<readonly DadoDoCatalogoDto[]>(() => ({
+    url: `${this.basePath}/api/configuracao/dados-candidato`,
+    context: withVendorMime('dado-candidato', 1),
   }));
-  /** Os fatos com os operadores; `null` enquanto o catálogo não foi lido. */
-  readonly fatos = computed(() => this.catalogo.data()?.map(fatoComOperadores) ?? null);
+  /** Os dados com os operadores; `null` enquanto o catálogo não foi lido. */
+  readonly dados = computed(() => this.catalogo.data()?.map(dadoComOperadores) ?? null);
   private readonly lista = useApiResource<readonly ModalidadeDto[]>(() => ({
     url: `${this.basePath}/api/configuracao/modalidades`,
     params: this.montarParams(),

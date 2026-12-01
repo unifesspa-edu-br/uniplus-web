@@ -15,7 +15,7 @@ import {
 
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import { type FatoEscolhivel } from '../editor-de-condicoes/condicoes/fatos-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import {
   OBRIGATORIEDADE_NUNCA,
   OBRIGATORIEDADE_QUANDO,
@@ -146,7 +146,7 @@ const ACEITES = [
           legenda="Aceite obrigatório quando"
           textoSemCondicao="Declare ao menos uma condição: sem ela, escolha obrigatório ou opcional."
           [condicoes]="condicoesDoAceite()"
-          [fatos]="fatos()"
+          [dados]="dados()"
           [idBase]="idDe('aceite-quando')"
           [disabled]="disabled()"
           [erros]="problemas(condicoesDoAceite())"
@@ -158,7 +158,7 @@ const ACEITES = [
         legenda="Exibir o termo só quando"
         textoSemCondicao="O termo é exibido sempre."
         [condicoes]="condicoesDaExibicao()"
-        [fatos]="fatos()"
+        [dados]="dados()"
         [idBase]="idDe('exibicao')"
         [disabled]="disabled()"
         [erros]="problemas(condicoesDaExibicao())"
@@ -172,7 +172,7 @@ export class TermoDoFormularioComponent {
   /** O termo no catálogo; ausente quando o catálogo não o traz mais. */
   readonly disponivel = input<TermoDisponivel | undefined>(undefined);
   readonly posicao = input.required<number>();
-  readonly fatos = input.required<readonly FatoEscolhivel[]>();
+  readonly dados = input.required<readonly DadoEscolhivel[]>();
   readonly idBase = input.required<string>();
   readonly podeSubir = input<boolean>(false);
   readonly podeDescer = input<boolean>(false);
@@ -227,7 +227,7 @@ export class TermoDoFormularioComponent {
   protected problemas(
     condicoes: readonly CondicaoEmClausula[],
   ): Readonly<Record<number, string | undefined>> {
-    return problemasDasCondicoes(condicoes, this.fatos());
+    return problemasDasCondicoes(condicoes, this.dados());
   }
 
   protected trocarVersao(versaoId: string): void {

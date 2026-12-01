@@ -6,13 +6,13 @@ import {
   codigosDa,
   comoTernario,
   FALSO,
-  type Fatos,
+  type Dados,
   INDETERMINADO,
   RESOLVIDO,
   type Ternario,
   VERDADEIRO,
 } from './logica';
-import { avaliarOuVerdadeiro, fatosCitadosPor, type Predicado } from './predicado';
+import { avaliarOuVerdadeiro, dadosCitadosPor, type Predicado } from './predicado';
 import type { ValorJson } from './regras-do-formulario';
 
 /** As opções que uma restrição deixa escolher; definitivas quando nenhuma resposta pendente pode mudá-las. */
@@ -32,11 +32,11 @@ export const FORMATO_TEXTO = 'FORMATO_TEXTO' satisfies CodigoDoTipoDeRestricao;
 export const FAIXA_DE_DATA = 'FAIXA_DE_DATA' satisfies CodigoDoTipoDeRestricao;
 
 /**
- * O que a restrição consulta além da resposta: os fatos já resolvidos e o dia do envio, `AAAA-MM-DD` no
+ * O que a restrição consulta além da resposta: os dados já resolvidos e o dia do envio, `AAAA-MM-DD` no
  * fuso do envio, ou nulo quando o envio não se sabe. O dia vem de fora: o avaliador não lê relógio.
  */
 export interface ContextoDaResposta {
-  readonly fatos: Fatos;
+  readonly dados: Dados;
   readonly diaDoEnvio: string | null;
 }
 
@@ -47,14 +47,14 @@ export interface ContextoDaResposta {
  */
 export interface Restricao {
   readonly tipo: CodigoDoTipoDeRestricao;
-  readonly fatosCitados: readonly string[];
+  readonly dadosCitados: readonly string[];
   avaliar(resposta: ValorJson, contexto: ContextoDaResposta): Ternario;
-  opcoes(fatos: Fatos): OpcoesDaRestricao | null;
+  opcoes(dados: Dados): OpcoesDaRestricao | null;
 }
 
 export class FaixaNumerica implements Restricao {
   readonly tipo = FAIXA_NUMERICA;
-  readonly fatosCitados: readonly string[] = [];
+  readonly dadosCitados: readonly string[] = [];
 
   constructor(
     private readonly minimo: number | null,
@@ -78,7 +78,7 @@ export class FaixaNumerica implements Restricao {
 /** O tamanho conta sem os espaços das pontas. */
 export class TamanhoDeTexto implements Restricao {
   readonly tipo = TAMANHO_TEXTO;
-  readonly fatosCitados: readonly string[] = [];
+  readonly dadosCitados: readonly string[] = [];
 
   constructor(
     private readonly minimo: number | null,
@@ -101,7 +101,7 @@ export class TamanhoDeTexto implements Restricao {
 
 export class FormatoDeTexto implements Restricao {
   readonly tipo = FORMATO_TEXTO;
-  readonly fatosCitados: readonly string[] = [];
+  readonly dadosCitados: readonly string[] = [];
 
   constructor(private readonly formato: CodigoDoFormato) {}
 
@@ -127,32 +127,32 @@ export interface OpcoesCondicionadas {
  */
 export class OpcoesPermitidas implements Restricao {
   readonly tipo = OPCOES_PERMITIDAS;
-  readonly fatosCitados: readonly string[];
+  readonly dadosCitados: readonly string[];
 
   constructor(private readonly entradas: readonly OpcoesCondicionadas[]) {
-    this.fatosCitados = [
-      ...new Set(entradas.flatMap((entrada) => fatosCitadosPor(entrada.quando))),
+    this.dadosCitados = [
+      ...new Set(entradas.flatMap((entrada) => dadosCitadosPor(entrada.quando))),
     ];
   }
 
-  private vigentes(fatos: Fatos): { vigentes: Set<string>; talvez: Set<string> } {
+  private vigentes(dados: Dados): { vigentes: Set<string>; talvez: Set<string> } {
     const certas = new Set<string>();
     const talvez = new Set<string>();
     for (const entrada of this.entradas) {
-      const vale = avaliarOuVerdadeiro(entrada.quando, fatos);
+      const vale = avaliarOuVerdadeiro(entrada.quando, dados);
       if (vale === VERDADEIRO) entrada.valores.forEach((valor) => certas.add(valor));
       else if (vale === INDETERMINADO) entrada.valores.forEach((valor) => talvez.add(valor));
     }
     return { vigentes: certas, talvez };
   }
 
-  avaliar(resposta: ValorJson, { fatos }: ContextoDaResposta): Ternario {
-    const { vigentes, talvez } = this.vigentes(fatos);
+  avaliar(resposta: ValorJson, { dados }: ContextoDaResposta): Ternario {
+    const { vigentes, talvez } = this.vigentes(dados);
     return escolheSoEntre(resposta, vigentes, talvez);
   }
 
-  opcoes(fatos: Fatos): OpcoesDaRestricao {
-    const { vigentes, talvez } = this.vigentes(fatos);
+  opcoes(dados: Dados): OpcoesDaRestricao {
+    const { vigentes, talvez } = this.vigentes(dados);
     return opcoesVigentes(
       vigentes,
       [...talvez].every((valor) => vigentes.has(valor)),
@@ -161,19 +161,19 @@ export class OpcoesPermitidas implements Restricao {
 }
 
 /**
- * A resposta escolhe só entre as respostas dadas a campos anteriores. O fato não aplicável ou não
+ * A resposta escolhe só entre as respostas dadas a campos anteriores. O dado não aplicável ou não
  * informado não contribui; só o ainda indeterminado deixa as opções em aberto.
  */
 export class OpcoesDasRespostas implements Restricao {
   readonly tipo = OPCOES_DAS_RESPOSTAS;
-  readonly fatosCitados: readonly string[];
+  readonly dadosCitados: readonly string[];
 
-  constructor(fatosDeOrigem: readonly string[]) {
-    this.fatosCitados = codigosEmOrdem(fatosDeOrigem);
+  constructor(dadosDeOrigem: readonly string[]) {
+    this.dadosCitados = codigosEmOrdem(dadosDeOrigem);
   }
 
-  avaliar(resposta: ValorJson, { fatos }: ContextoDaResposta): Ternario {
-    const vigentes = this.opcoes(fatos);
+  avaliar(resposta: ValorJson, { dados }: ContextoDaResposta): Ternario {
+    const vigentes = this.opcoes(dados);
     const resultado = escolheSoEntre(resposta, new Set(vigentes.codigos), new Set());
     // Uma resposta ainda desconhecida pode trazer qualquer opção: o que não está entre as conhecidas
     // fica indeterminado, salvo a resposta de forma inválida.
@@ -182,14 +182,14 @@ export class OpcoesDasRespostas implements Restricao {
       : resultado;
   }
 
-  opcoes(fatos: Fatos): OpcoesDaRestricao {
+  opcoes(dados: Dados): OpcoesDaRestricao {
     const codigos = new Set<string>();
     let definitivas = true;
-    for (const codigo of this.fatosCitados) {
-      const fato = fatos.get(codigo);
-      if (!fato || fato.estado === INDETERMINADO) definitivas = false;
-      else if (fato.estado === RESOLVIDO)
-        codigosDa(fato.valor)?.forEach((codigo) => codigos.add(codigo));
+    for (const codigo of this.dadosCitados) {
+      const dado = dados.get(codigo);
+      if (!dado || dado.estado === INDETERMINADO) definitivas = false;
+      else if (dado.estado === RESOLVIDO)
+        codigosDa(dado.valor)?.forEach((codigo) => codigos.add(codigo));
     }
     return opcoesVigentes(codigos, definitivas);
   }
@@ -198,14 +198,14 @@ export class OpcoesDasRespostas implements Restricao {
 /** O município da UF respondida antes, conferido pelo prefixo do código IBGE. */
 export class MunicipiosDaUf implements Restricao {
   readonly tipo = MUNICIPIOS_DA_UF;
-  readonly fatosCitados: readonly string[];
+  readonly dadosCitados: readonly string[];
 
-  constructor(private readonly fatoUf: string) {
-    this.fatosCitados = [fatoUf];
+  constructor(private readonly dadoUf: string) {
+    this.dadosCitados = [dadoUf];
   }
 
-  avaliar(resposta: ValorJson, { fatos }: ContextoDaResposta): Ternario {
-    const uf = fatos.get(this.fatoUf);
+  avaliar(resposta: ValorJson, { dados }: ContextoDaResposta): Ternario {
+    const uf = dados.get(this.dadoUf);
     if (!uf || uf.estado === INDETERMINADO) return INDETERMINADO;
     return comoTernario(
       uf.estado === RESOLVIDO &&
@@ -272,7 +272,7 @@ const limiteSemDia = (limite: LimiteDeData | null, dia: string | null): boolean 
  */
 export class FaixaDeData implements Restricao {
   readonly tipo = FAIXA_DE_DATA;
-  readonly fatosCitados: readonly string[] = [];
+  readonly dadosCitados: readonly string[] = [];
 
   constructor(
     private readonly minima: LimiteDeData | null,

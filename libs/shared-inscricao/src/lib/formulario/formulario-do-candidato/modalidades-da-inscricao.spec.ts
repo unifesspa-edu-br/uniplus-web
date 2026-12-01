@@ -51,7 +51,7 @@ const FORMULARIO: FormularioDoCandidato = {
     },
   ],
   termos: [],
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
   coleta: {
     itens: [
       campoApresentado('EMAIL', 'E-mail', 'TEXTO'),
@@ -76,7 +76,7 @@ const FORMULARIO: FormularioDoCandidato = {
 };
 
 const NO_PROCESSO: FormularioNoProcesso = {
-  dependenciasDaAvaliacao: { fatos: ['CONCORRER_EP'], grupos: [] },
+  dependenciasDaAvaliacao: { dados: ['CONCORRER_EP'], grupos: [] },
 };
 
 const AMPLA = { codigo: 'AC', nome: 'Ampla concorrência', ordem: 0 };
@@ -168,7 +168,7 @@ describe('Bloco de modalidades da inscrição', () => {
           situacao: 'FALTA_RESPONDER',
           pendencias: [
             {
-              fatoCodigo: 'CONCORRER_EP',
+              dadoCodigo: 'CONCORRER_EP',
               rotulo: 'Deseja concorrer às vagas de escola pública?',
               secaoCodigo: 'Inscricao:RESERVA',
             },
@@ -237,7 +237,7 @@ describe('Bloco de modalidades da inscrição', () => {
 
   it('a pendência que a 2ª opção repete da 1ª aparece uma vez só', () => {
     const pendencia = {
-      fatoCodigo: 'CONCORRER_EP',
+      dadoCodigo: 'CONCORRER_EP',
       rotulo: 'Deseja concorrer às vagas de escola pública?',
       secaoCodigo: 'Inscricao:RESERVA',
     };

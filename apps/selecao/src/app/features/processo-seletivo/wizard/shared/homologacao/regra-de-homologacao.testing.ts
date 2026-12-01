@@ -23,14 +23,14 @@ export const REGRA_DE_HOMOLOGACAO_DO_SERVIDOR: RegraDeHomologacaoDto = {
           motivoDesfavoravelCodigo: 'SEM_RESULTADO_INEP',
           enquadramento: [
             [
-              { fato: 'BAIXA_RENDA', operador: rotulado(OperadorCodigo.IGUAL), valor: true },
+              { dado: 'BAIXA_RENDA', operador: rotulado(OperadorCodigo.IGUAL), valor: true },
               {
-                fato: 'MODALIDADE_CONVOCACAO',
+                dado: 'MODALIDADE_CONVOCACAO',
                 operador: rotulado(OperadorCodigo.ALGUM_DE),
                 valor: ['AC', 'LB_PPI'],
               },
             ],
-            [{ fato: 'PERFIL', operador: rotulado(OperadorCodigo.IGUAL), valor: 'EGRESSO' }],
+            [{ dado: 'PERFIL', operador: rotulado(OperadorCodigo.IGUAL), valor: 'EGRESSO' }],
           ],
         },
         {
@@ -69,14 +69,14 @@ export const REGRA_DE_HOMOLOGACAO_ENVIADA: RegraDeHomologacaoInput = {
           motivoDesfavoravelCodigo: 'SEM_RESULTADO_INEP',
           enquadramento: [
             [
-              { fato: 'BAIXA_RENDA', operador: OperadorCodigo.IGUAL, valor: true },
+              { dado: 'BAIXA_RENDA', operador: OperadorCodigo.IGUAL, valor: true },
               {
-                fato: 'MODALIDADE_CONVOCACAO',
+                dado: 'MODALIDADE_CONVOCACAO',
                 operador: OperadorCodigo.ALGUM_DE,
                 valor: ['AC', 'LB_PPI'],
               },
             ],
-            [{ fato: 'PERFIL', operador: OperadorCodigo.IGUAL, valor: 'EGRESSO' }],
+            [{ dado: 'PERFIL', operador: OperadorCodigo.IGUAL, valor: 'EGRESSO' }],
           ],
         },
         {
@@ -120,14 +120,14 @@ export const REGRA_DE_HOMOLOGACAO: RegraDeHomologacao = {
           edicaoDoExame: 2025,
           motivoDesfavoravelCodigo: 'SEM_RESULTADO_INEP',
           enquadramento: [
-            { clausula: 1, fato: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' },
+            { clausula: 1, dado: 'BAIXA_RENDA', operador: 'IGUAL', valor: 'true' },
             {
               clausula: 1,
-              fato: 'MODALIDADE_CONVOCACAO',
+              dado: 'MODALIDADE_CONVOCACAO',
               operador: 'ALGUM_DE',
               valor: '["AC","LB_PPI"]',
             },
-            { clausula: 2, fato: 'PERFIL', operador: 'IGUAL', valor: '"EGRESSO"' },
+            { clausula: 2, dado: 'PERFIL', operador: 'IGUAL', valor: '"EGRESSO"' },
           ],
         },
         {

@@ -1,5 +1,5 @@
 import {
-  EscopoFatoCodigo,
+  EscopoDadoCodigo,
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
 } from '@uniplus/shared-data/configuracao';
@@ -20,7 +20,7 @@ import {
 } from '../../shared/exigencias/exigencias-documentais';
 import { REGRAS_INICIAIS, type GrupoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 import { item } from '../formulario/formulario-de-inscricao.testing';
-import { CatalogoDeFatos } from '../cronograma/catalogos/catalogo-de-fatos.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { fase, ID_AVALIACAO, ID_CPF, ID_HOMOLOGACAO } from './fase.testing';
 import { identificadorDaRegra, usarFase, type ContextoDaFase } from './fase-passo.testing';
 
@@ -70,7 +70,7 @@ describe('FasePassoComponent', () => {
         valoresDominioDeclarados: null,
         fonteValores: null,
         ativo: true,
-        escopo: codigoComRotulo(EscopoFatoCodigo.MEMBRO_GRUPO, 'Membro do grupo'),
+        escopo: codigoComRotulo(EscopoDadoCodigo.MEMBRO_GRUPO, 'Membro do grupo'),
         classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
         hipoteseLegal: codigoComRotulo(
           HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS,
@@ -134,7 +134,7 @@ describe('FasePassoComponent', () => {
         ).find(({ documento }) => documento.tipoDocumentoId === ID_CPF);
 
       beforeEach(() => {
-        TestBed.inject(CatalogoDeFatos).fatos.set([PARENTESCO]);
+        TestBed.inject(CatalogoDeDados).dados.set([PARENTESCO]);
         comCronograma(
           fase({}),
           fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 }),
@@ -158,8 +158,8 @@ describe('FasePassoComponent', () => {
         ).toEqual(['Não repete: um por candidato', 'Composição familiar (FAMILIA)']);
         expect(
           gatilho()
-            .fatosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
-            .map((fato) => fato.codigo),
+            .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
+            .map((dado) => dado.codigo),
         ).toEqual([]);
 
         gatilho().escolherRepeticao(identificadorDaRegra(exigencias(), ID_CPF), 'FAMILIA');
@@ -168,8 +168,8 @@ describe('FasePassoComponent', () => {
         expect(regraDocumentalDoCpf()?.repeticao).toEqual({ grupo: 'FAMILIA', herdada: false });
         expect(
           gatilho()
-            .fatosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
-            .map((fato) => fato.codigo),
+            .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
+            .map((dado) => dado.codigo),
         ).toEqual(['PARENTESCO']);
         expect(documentos().resumos()[0]?.repeticao).toBe(
           'Um por ocorrência de Composição familiar',
@@ -239,8 +239,8 @@ describe('FasePassoComponent', () => {
         );
         expect(
           gatilho()
-            .fatosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
-            .map((fato) => fato.codigo),
+            .dadosDoGatilhoDoDocumento(identificadorDaRegra(exigencias(), ID_CPF))
+            .map((dado) => dado.codigo),
         ).toEqual(['PARENTESCO']);
       });
 

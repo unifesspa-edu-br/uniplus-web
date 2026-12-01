@@ -29,7 +29,7 @@ import type { MunicipiosGravados } from './valor-de-municipio-gravado';
 export const SOLICITA_O_FATOR = 'PEDE_BENEFICIO_X';
 export const CAMINHO_DO_FATOR = 'VINCULO_BENEFICIO_X';
 export const MUNICIPIO_DO_FATOR = 'CIDADE_BENEFICIO_X';
-export const FATO_FORA_DO_FATOR = 'OUTRA_PERGUNTA';
+export const DADO_FORA_DO_FATOR = 'OUTRA_PERGUNTA';
 export const MESES_NA_AREA = 'MESES_NA_AREA';
 export const ATIVIDADES_NA_AREA = 'ATIVIDADES_NA_AREA';
 export const DATA_INICIO_NA_AREA = 'DATA_INICIO_NA_AREA';
@@ -37,11 +37,11 @@ export const TELEFONE_DO_CONTATO = 'TELEFONE_DO_CONTATO';
 
 const PAGINA_DO_FATOR_NAS_REGRAS = 'Inscricao:FATOR';
 
-const FATOS_COM_O_FATOR = [
+const DADOS_COM_O_FATOR = [
   SOLICITA_O_FATOR,
   CAMINHO_DO_FATOR,
   MUNICIPIO_DO_FATOR,
-  FATO_FORA_DO_FATOR,
+  DADO_FORA_DO_FATOR,
   MESES_NA_AREA,
   ATIVIDADES_NA_AREA,
   DATA_INICIO_NA_AREA,
@@ -49,7 +49,7 @@ const FATOS_COM_O_FATOR = [
 ];
 
 const DEPENDENCIAS_PADRAO = {
-  fatos: [MUNICIPIO_DO_FATOR, SOLICITA_O_FATOR, CAMINHO_DO_FATOR].sort(),
+  dados: [MUNICIPIO_DO_FATOR, SOLICITA_O_FATOR, CAMINHO_DO_FATOR].sort(),
   grupos: [],
 };
 
@@ -104,7 +104,7 @@ const CAMPOS_DO_FATOR: CampoApresentado[] = [
   }),
 ];
 
-const CAMPO_FORA_DO_FATOR = campoApresentado(FATO_FORA_DO_FATOR, 'Outra pergunta', 'TEXTO', {
+const CAMPO_FORA_DO_FATOR = campoApresentado(DADO_FORA_DO_FATOR, 'Outra pergunta', 'TEXTO', {
   ordem: 3,
 });
 
@@ -127,42 +127,42 @@ const REGRA_DO_GRUPO_DA_FAMILIA: GrupoDasRegras = grupoDasRegras(
     itemDasRegras('RENDA'),
     itemDasRegras('NOME'),
     itemDasRegras('BONUS', {
-      exibicao: [[{ fato: 'RENDA', operador: 'IGUAL', valor: 999 }]],
+      exibicao: [[{ dado: 'RENDA', operador: 'IGUAL', valor: 999 }]],
     }),
   ],
   { ocorrencias: { minimo: 0, maximo: 3, incluiCandidato: false } },
 );
 
 /** O caminho e o município só aparecem com o Fator pedido. */
-const regraDoItem = (fatoCodigo: string): ItemDasRegras =>
+const regraDoItem = (dadoCodigo: string): ItemDasRegras =>
   itemDasRegras(
-    fatoCodigo,
-    fatoCodigo === CAMINHO_DO_FATOR || fatoCodigo === MUNICIPIO_DO_FATOR
-      ? { exibicao: [[{ fato: SOLICITA_O_FATOR, operador: 'IGUAL', valor: true }]] }
+    dadoCodigo,
+    dadoCodigo === CAMINHO_DO_FATOR || dadoCodigo === MUNICIPIO_DO_FATOR
+      ? { exibicao: [[{ dado: SOLICITA_O_FATOR, operador: 'IGUAL', valor: true }]] }
       : {},
   );
 
 const formularioDaInscricao = (
   itens: CampoApresentado[],
-  fatosDaPagina: string[],
+  dadosDaPagina: string[],
 ): FormularioDoCandidato => ({
   paginas: PAGINAS_DO_FATOR,
   termos: [],
   coleta: { itens, grupos: [] },
   regras: {
-    paginas: [{ codigo: PAGINA_DO_FATOR_NAS_REGRAS, itens: fatosDaPagina.map(regraDoItem) }],
+    paginas: [{ codigo: PAGINA_DO_FATOR_NAS_REGRAS, itens: dadosDaPagina.map(regraDoItem) }],
   },
-  pressupostos: { fatos: [] },
+  pressupostos: { dados: [] },
 });
 
 export const formularioComOFator = (): FormularioDoCandidato =>
-  formularioDaInscricao([...CAMPOS_DO_FATOR, CAMPO_FORA_DO_FATOR], FATOS_COM_O_FATOR);
+  formularioDaInscricao([...CAMPOS_DO_FATOR, CAMPO_FORA_DO_FATOR], DADOS_COM_O_FATOR);
 
 export const formularioSemOFator = (): FormularioDoCandidato =>
   formularioDaInscricao([campoApresentado('EMAIL', 'E-mail', 'TEXTO')], ['EMAIL']);
 
 const municipioPorBusca = (campo: CampoApresentado): CampoApresentado =>
-  campo.fatoCodigo === MUNICIPIO_DO_FATOR
+  campo.dadoCodigo === MUNICIPIO_DO_FATOR
     ? {
         ...campo,
         valoresSelecionaveis: undefined,

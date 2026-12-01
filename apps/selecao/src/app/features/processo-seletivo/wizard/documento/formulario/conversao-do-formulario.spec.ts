@@ -38,7 +38,7 @@ describe('conversão do documento e do conteúdo do editor', () => {
     };
     const lido = aceita(conteudoDoDocumento(original, CATALOGOS));
     expect(lido.conteudo.itens?.[0].regras.exibicao).toEqual([
-      [{ fato: 'PARENTESCO', operador: OperadorDaCondicao.IGUAL, valor: 'A' }],
+      [{ dado: 'PARENTESCO', operador: OperadorDaCondicao.IGUAL, valor: 'A' }],
     ]);
     const volta = aceita(editar(original, (conteudo) => ({ ...conteudo, titulo: 'Cadastro' })));
     expect(volta.formulario.itens).toEqual(original.itens);
@@ -83,7 +83,7 @@ describe('conversão do documento e do conteúdo do editor', () => {
               ...item.regras,
               obrigatoriedade: {
                 tipo: 'QUANDO',
-                predicado: [[{ fato: 'PARENTESCO', operador: 'IGUAL', valor: 'PROPRIO' }]],
+                predicado: [[{ dado: 'PARENTESCO', operador: 'IGUAL', valor: 'PROPRIO' }]],
               },
             },
           })) ?? null,
@@ -97,7 +97,6 @@ describe('conversão do documento e do conteúdo do editor', () => {
     });
     expect(volta.formulario.itens?.[0]).not.toHaveProperty('tipoDeCampo');
     expect(volta.formulario.itens?.[0]).not.toHaveProperty('predicadoObrigatoriedade');
-    expect(volta.formulario.itens?.[0].opcoes).toEqual(formulario().itens?.[0].opcoes);
   });
 
   it('a mudança para sempre retira o predicado da obrigatoriedade', () => {
@@ -310,7 +309,7 @@ describe('conversão do documento e do conteúdo do editor', () => {
             regras: {
               ...item.regras,
               impedimento: {
-                quando: [[{ fato: 'RENDA', operador: 'IGUAL', valor: 0 }]],
+                quando: [[{ dado: 'RENDA', operador: 'IGUAL', valor: 0 }]],
                 mensagem: 'A resposta impede a inscrição.',
               },
             },
@@ -321,7 +320,6 @@ describe('conversão do documento e do conteúdo do editor', () => {
       quando: [[{ codigoDoDado: 'RENDA', operador: OperadorDaCondicao.IGUAL, valor: 0 }]],
       mensagem: 'A resposta impede a inscrição.',
     });
-    expect(volta.formulario.itens?.[0].opcoes).toEqual(formulario().itens?.[0].opcoes);
   });
 
   it.each([

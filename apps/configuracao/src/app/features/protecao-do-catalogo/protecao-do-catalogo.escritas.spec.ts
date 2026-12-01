@@ -46,7 +46,7 @@ const detalhe: DetalheDaProtecaoDoCatalogoDto = {
     manifestacoesNoCiclo: 0,
   },
   descricao: 'Laudo complementar.',
-  fato: null,
+  dado: null,
   tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf', tamanhoMaximoMb: 10 },
   atos: [],
   manifestacoesVigentes: [],

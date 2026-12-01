@@ -22,7 +22,7 @@ describe('ModeloFormularioDocumentosComponent', () => {
     componente = fixture.componentInstance;
     const entradas: Record<string, unknown> = {
       conteudo,
-      fatos: [],
+      dados: [],
       fases: [],
       tiposDeDocumento: [],
       consequencias: [],
@@ -36,9 +36,9 @@ describe('ModeloFormularioDocumentosComponent', () => {
     fixture.detectChanges();
   });
 
-  it('sem termos no conteúdo, não há documentos exigidos nem fatos citáveis', () => {
+  it('sem termos no conteúdo, não há documentos exigidos nem dados citáveis', () => {
     expect(componente.documentosExigidos()).toEqual([]);
-    expect(componente.fatosCitaveis().size).toBe(0);
+    expect(componente.dadosCitaveis().size).toBe(0);
   });
 
   it('um conteúdo sem a lista de documentos conta como sem documentos exigidos', () => {

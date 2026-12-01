@@ -22,7 +22,7 @@ import {
   campoDaJustificativa,
   clicar,
   confirmarNoDialogo as confirmar,
-  detalheDoFato,
+  detalheDoDado,
   dominioTexto,
   valorUnico,
   detalheDoLaudo,
@@ -106,15 +106,15 @@ describe('ProtecaoDoCatalogoPage — recomendar ajuste e devolver', () => {
       expect(opcoes).not.toContain('INTERNO');
     });
 
-    it('no fato de texto não oferece classificação abaixo de pessoal, que a API também recusa', async () => {
+    it('no dado de texto não oferece classificação abaixo de pessoal, que a API também recusa', async () => {
       const tela = await abrirDialogo(
         rural,
-        detalheDoFato({
+        detalheDoDado({
           classificacaoProtecao: codigoComRotulo(
             ClassificacaoDeProtecaoCodigo.SENSIVEL,
             'Sensível',
           ),
-          fato: {
+          dado: {
             dominio: dominioTexto,
             cardinalidade: valorUnico,
             semeadoPeloSistema: false,

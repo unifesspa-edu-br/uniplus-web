@@ -22,7 +22,7 @@ import {
   clicar,
   confirmarNoDialogo,
   dialogoDaDecisao,
-  detalheDoFato,
+  detalheDoDado,
   dominioOpcao,
   detalheDoLaudo,
   drawerDoItem as drawer,
@@ -84,7 +84,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     const lista = tela.querySelector('.table-responsive')?.textContent?.replace(/\s+/gu, ' ') ?? '';
     expect(lista).toContain('Laudo médico complementar');
     expect(lista).toContain('Interno');
-    expect(lista).toContain('Fato do candidato');
+    expect(lista).toContain('Dado do candidato');
     expect(lista).not.toContain('LAUDO_MEDICO_COMPLEMENTAR');
     expect(lista).not.toContain('Execução de políticas públicas');
     expect(lista).not.toContain('Conferir o laudo');
@@ -148,9 +148,9 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     ).toEqual(['Fechar', 'Devolver', 'Recomendar ajuste', 'Aprovar']);
   });
 
-  it('o detalhe do fato mostra o tipo do dado, a cardinalidade e os valores possíveis com a orientação', async () => {
+  it('o detalhe do dado mostra o tipo do dado, a cardinalidade e os valores possíveis com a orientação', async () => {
     const tela = await carregar([rural]);
-    await abrir(tela, rural, detalheDoFato());
+    await abrir(tela, rural, detalheDoDado());
 
     const texto = drawer(tela)?.textContent?.replace(/\s+/gu, ' ') ?? '';
     expect(texto).toContain('Se o candidato mora em área rural.');

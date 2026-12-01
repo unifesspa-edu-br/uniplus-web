@@ -43,7 +43,7 @@ const formularioCondicional = {
           itemDasRegras('CAMPO', {
             obrigatoriedade: {
               tipo: 'QUANDO',
-              predicado: [[{ fato: 'DECISAO', operador: 'IGUAL', valor: true }]],
+              predicado: [[{ dado: 'DECISAO', operador: 'IGUAL', valor: true }]],
             },
           }),
         ],

@@ -14,8 +14,8 @@ import {
 import { faltaOFormulario } from '../../../shared/exigencias/formulario-da-exigencia';
 import {
   dominiosDoGatilho,
-  fatosParaGatilho,
-  type FatoEscolhivel,
+  dadosParaGatilho,
+  type DadoEscolhivel,
   nomesDoCatalogo,
   podeAlcancarModalidade,
   problemasDoGatilho,
@@ -25,24 +25,24 @@ import {
 import {
   orientacaoDaRecusaDaRepeticao,
   type NomesDaOrientacao,
-} from '../../../shared/orientacao-da-recusa-do-fato';
+} from '../../../shared/orientacao-da-recusa-do-dado';
 import {
   camposDaRepeticao,
   codigosDosFormulariosDaFase,
   fasesNoCronograma,
   recusaDaRepeticao,
   type LugarDaExigencia,
-  type ProducaoDosFatos,
-} from '../../../shared/producao-dos-fatos';
+  type ProducaoDosDados,
+} from '../../../shared/producao-dos-dados';
 import { producaoDoRascunho } from '../../../shared/producao-do-rascunho';
 import type { CatalogoDeDocumentos } from '../catalogos/catalogo-de-documentos.service';
 import type { CatalogoDeFases } from '../catalogos/catalogo-de-fases.service';
-import type { CatalogoDeFatos } from '../catalogos/catalogo-de-fatos.service';
+import type { CatalogoDeDados } from '../catalogos/catalogo-de-dados.service';
 import type { ExigenciaDeclarada } from '../conferencia-das-exigencias-declaradas';
 
-/** O que a conferência das exigências lê dos catálogos, para nomear documento, fato e fase. */
+/** O que a conferência das exigências lê dos catálogos, para nomear documento, dado e fase. */
 export type CatalogosDasExigencias = Pick<CatalogoDeDocumentos, 'tiposDocumento'> &
-  Pick<CatalogoDeFatos, 'fatos'> &
+  Pick<CatalogoDeDados, 'dados'> &
   Pick<CatalogoDeFases, 'fasePorId' | 'nomeDaFase'>;
 
 /** O que se consulta ao julgar cada exigência, lido uma vez do rascunho e dos catálogos. */
@@ -50,28 +50,28 @@ interface ContextoDasExigencias {
   readonly nomePorId: ReadonlyMap<string, string>;
   readonly fasePorCodigo: ReadonlyMap<string, FaseDoCronograma>;
   readonly ofertadas: readonly string[];
-  readonly fatoPorCodigo: ReadonlyMap<string, FatoEscolhivel>;
+  readonly dadoPorCodigo: ReadonlyMap<string, DadoEscolhivel>;
   readonly nomePorCodigo: ReadonlyMap<string, string>;
-  readonly producao: ProducaoDosFatos;
+  readonly producao: ProducaoDosDados;
   readonly nomes: NomesDaOrientacao;
 }
 
 /**
- * Os fatos que o gatilho pode citar, conferidos contra o MESMO catálogo que a superfície da fase
- * oferece: o que a tela não soube propor, ela também não sabe validar, e apontar um fato que o
+ * Os dados que o gatilho pode citar, conferidos contra o MESMO catálogo que a superfície da fase
+ * oferece: o que a tela não soube propor, ela também não sabe validar, e apontar um dado que o
  * editor não mostra deixaria o operador sem o que fazer.
  */
-function fatosDoGatilhoPorCodigo(
+function dadosDoGatilhoPorCodigo(
   store: Pick<ProcessoSeletivoStore, 'draft'>,
   catalogos: CatalogosDasExigencias,
   ofertadas: readonly string[],
-): ReadonlyMap<string, FatoEscolhivel> {
-  const fatos = catalogos.fatos();
+): ReadonlyMap<string, DadoEscolhivel> {
+  const dados = catalogos.dados();
   const condicoes = store.draft().atendimento.condicoes.map((condicao) => condicao.codigo);
-  const dominios = dominiosDoGatilho(fatos, condicoes, ofertadas);
-  const rotulos = rotulosDoGatilho(fatos, rotulosDasModalidades(store.draft()));
-  const fatosDoGatilho = fatosParaGatilho(fatos, dominios, rotulos);
-  return new Map(fatosDoGatilho.map((fato) => [fato.codigo, fato]));
+  const dominios = dominiosDoGatilho(dados, condicoes, ofertadas);
+  const rotulos = rotulosDoGatilho(dados, rotulosDasModalidades(store.draft()));
+  const dadosDoGatilho = dadosParaGatilho(dados, dominios, rotulos);
+  return new Map(dadosDoGatilho.map((dado) => [dado.codigo, dado]));
 }
 
 function contextoDasExigencias(
@@ -83,16 +83,16 @@ function contextoDasExigencias(
   return {
     ...nomesEFases(fases, catalogos),
     ofertadas,
-    fatoPorCodigo: fatosDoGatilhoPorCodigo(store, catalogos, ofertadas),
-    ...nomesDosFatos(catalogos),
+    dadoPorCodigo: dadosDoGatilhoPorCodigo(store, catalogos, ofertadas),
+    ...nomesDosDados(catalogos),
     producao: producaoDasExigencias(fases, store, catalogos),
   };
 }
 
-function nomesDosFatos(catalogos: CatalogosDasExigencias) {
-  const nomePorCodigo = nomesDoCatalogo(catalogos.fatos());
+function nomesDosDados(catalogos: CatalogosDasExigencias) {
+  const nomePorCodigo = nomesDoCatalogo(catalogos.dados());
   const nomes: NomesDaOrientacao = {
-    fato: (codigo) => nomePorCodigo.get(codigo) ?? codigo,
+    dado: (codigo) => nomePorCodigo.get(codigo) ?? codigo,
     fase: catalogos.nomeDaFase(),
   };
   return { nomePorCodigo, nomes };
@@ -109,11 +109,11 @@ function producaoDasExigencias(
   fases: readonly FaseDoCronograma[],
   store: Pick<ProcessoSeletivoStore, 'draft'>,
   catalogos: CatalogosDasExigencias,
-): ProducaoDosFatos {
+): ProducaoDosDados {
   return producaoDoRascunho(
     store.draft().formulario,
     fasesNoCronograma(fases, catalogos.fasePorId()),
-    comEscopoPeloCodigo(catalogos.fatos()),
+    comEscopoPeloCodigo(catalogos.dados()),
   );
 }
 
@@ -211,7 +211,7 @@ function problemasDaExigencia(
   return {
     problemasDeGatilho: problemasDoGatilho(
       exigencia,
-      contexto.fatoPorCodigo,
+      contexto.dadoPorCodigo,
       contexto.nomePorCodigo,
     ),
     problemasDeFase: problemasDeFaseDaExigencia(exigencia, repeticao, contexto),
@@ -222,7 +222,7 @@ function problemasDaExigencia(
 function problemaDaRepeticao(
   repeticao: RepeticaoDaExigencia | null,
   lugar: LugarDaExigencia,
-  producao: ProducaoDosFatos,
+  producao: ProducaoDosDados,
   nomes: NomesDaOrientacao,
 ): readonly string[] {
   const recusa = repeticao === null ? null : recusaDaRepeticao(repeticao.grupo, lugar, producao);

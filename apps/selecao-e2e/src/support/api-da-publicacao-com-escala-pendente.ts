@@ -33,7 +33,7 @@ const IGUALDADE = [
   { codigo: 'DIFERENTE', rotulo: 'não é' },
 ];
 
-const FATO_DECLARADO = {
+const DADO_DECLARADO = {
   descricao: null,
   origem: { codigo: 'DECLARADO', rotulo: 'Declarado' },
   cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'Valor único' },
@@ -46,12 +46,12 @@ const DOMINIO_DATA = { codigo: 'DATA', rotulo: 'Data' };
 const DOMINIO_SIM_OU_NAO = { codigo: 'SIM_OU_NAO', rotulo: 'Sim ou não' };
 
 /** A data não é citável em regra: a API devolve a lista de operadores vazia. */
-function fatoDoFormulario(codigo: string) {
+function dadoDoFormulario(codigo: string) {
   const data = codigo === 'DATA_NASCIMENTO';
   return {
-    fato: {
-      ...FATO_DECLARADO,
-      id: `fato-${codigo}`,
+    dado: {
+      ...DADO_DECLARADO,
+      id: `dado-${codigo}`,
       codigo,
       nome: codigo,
       dominio: data ? DOMINIO_DATA : DOMINIO_SIM_OU_NAO,
@@ -61,8 +61,8 @@ function fatoDoFormulario(codigo: string) {
   };
 }
 
-const FATOS_DO_FORMULARIO = ['DATA_NASCIMENTO', 'OPTOU_PELAS_COTAS_DA_LEI', 'MODALIDADE'].map(
-  fatoDoFormulario,
+const DADOS_DO_FORMULARIO = ['DATA_NASCIMENTO', 'OPTOU_PELAS_COTAS_DA_LEI', 'MODALIDADE'].map(
+  dadoDoFormulario,
 );
 
 const ITEM_DA_ESCALA_PENDENTE = {
@@ -96,7 +96,7 @@ export interface PublicacaoRecebida {
 }
 
 /**
- * O fixture chama de COLETA_INSCRICAO a fase que o catálogo de fatos situa em INSCRICAO: o teste
+ * O fixture chama de COLETA_INSCRICAO a fase que o catálogo de dados situa em INSCRICAO: o teste
  * unifica o código para o cronograma ter a fase em que a modalidade é conhecida.
  */
 function comFaseDeInscricao<T>(valor: T): T {
@@ -127,7 +127,7 @@ async function mockarCatalogos(page: Page): Promise<void> {
     comFaseDeInscricao(TIPOS_DE_FASE),
   );
   await servir(page, /\/api\/selecao\/fundamentos-isencao(\?.*)?$/, FUNDAMENTOS_DE_ISENCAO);
-  await servir(page, /\/api\/configuracao\/fatos-candidato(\?.*)?$/, FATOS_DO_FORMULARIO);
+  await servir(page, /\/api\/configuracao\/dados-candidato(\?.*)?$/, DADOS_DO_FORMULARIO);
   await servir(page, ROTA_DO_VOCABULARIO_DE_TIPOS_DE_DECISAO, VOCABULARIO_DE_TIPOS_DE_DECISAO);
   await mockarTiposAto(page);
 }

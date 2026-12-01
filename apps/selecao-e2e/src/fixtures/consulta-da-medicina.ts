@@ -90,13 +90,13 @@ export const PROCESSO_PUBLICADO_DA_MEDICINA = {
       coleta: {
         itens: [
           campoColetado({
-            fatoCodigo: 'COR_RACA',
+            dadoCodigo: 'COR_RACA',
             ordem: 0,
             rotulo: 'Cor ou raça',
             tipoDeCampo: 'ESCOLHA_UNICA',
           }),
           campoColetado({
-            fatoCodigo: 'RENDA_FAMILIAR_PER_CAPITA_ATE_UM_SALARIO_MINIMO',
+            dadoCodigo: 'RENDA_FAMILIAR_PER_CAPITA_ATE_UM_SALARIO_MINIMO',
             ordem: 1,
             rotulo: 'Renda familiar per capita igual ou inferior a um salário mínimo',
             tipoDeCampo: 'SIM_OU_NAO',
@@ -113,7 +113,7 @@ export const PROCESSO_PUBLICADO_DA_MEDICINA = {
       termos: [],
     },
   ],
-  referenciaTemporalFatos: {
+  referenciaTemporalDados: {
     tipo: valorDoEnum('DATA_ESPECIFICA', 'Data específica'),
     data: '2027-01-15',
     faseId: null,

@@ -79,7 +79,7 @@
 <ui-falha-de-leitura
   titulo="Dados do candidato"
   [variante]="store.emConsulta() ? 'warning' : 'danger'"
-  [leitura]="fatos.leitura"
+  [leitura]="dados.leitura"
 />
 
 @if (regrasSemSuporte() > 0 && !store.emConsulta()) {
@@ -123,8 +123,8 @@
       [criterio]="criterio"
       [ultimo]="last"
       [etapas]="etapasReferenciaveis()"
-      [fatos]="fatos.escolhiveis()"
-      [fatosLidos]="fatos.lido()"
+      [dados]="dados.escolhiveis()"
+      [dadosLidos]="dados.lido()"
       [escolhaDeArea]="edicao.escolhaPendente(indice)"
       [recusas]="gravacao.recusasDoCriterio(indice)"
       (alterar)="edicao.atualizar(indice, $event)"

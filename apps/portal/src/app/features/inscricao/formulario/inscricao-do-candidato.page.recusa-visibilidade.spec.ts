@@ -11,7 +11,7 @@ type Subitem = Grupo['subitens'][number];
 function subitemCondicional(subitem: Subitem, indice: number, alternativa: boolean): Subitem {
   const valor = indice === 0 ? 'Ana Silva' : 'Bia Silva';
   const exibicao =
-    indice === 0 || alternativa ? [[{ fato: 'NOME', operador: OperadorCodigo.IGUAL, valor }]] : [];
+    indice === 0 || alternativa ? [[{ dado: 'NOME', operador: OperadorCodigo.IGUAL, valor }]] : [];
   return { ...subitem, regras: { ...subitem.regras, exibicao } };
 }
 
