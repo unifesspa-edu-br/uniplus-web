@@ -166,14 +166,24 @@ export class NavegacaoDosPassos {
     const partes = Array.from(this.fontes.raiz().querySelectorAll<HTMLElement>('[data-campo]'));
     const alvo =
       partes.find((p) => p.dataset['campo'] === campo) ??
+      partes.find((p) => p.dataset['campo'] === campo.replace(/\.(bairro|logradouro)$/, '')) ??
       partes.find(
         (p) => p.dataset['campo'] === codigoPrincipalDoCaminho(campo).replace(/\[\d+\]$/, ''),
       );
     if (alvo?.matches('[tabindex]') && !naConfirmacao) return alvo;
-    return (
-      alvo?.querySelector<HTMLElement>(
-        naConfirmacao ? 'input[id$="-confirmacao"]' : 'input, select, textarea, button',
-      ) ?? null
-    );
+    const parte = controleDaParte(alvo, campo, naConfirmacao);
+    if (parte) return parte;
+    const seletor = naConfirmacao ? 'input[id$="-confirmacao"]' : 'input, select, textarea, button';
+    return alvo?.querySelector<HTMLElement>(seletor) ?? null;
   }
+}
+
+function controleDaParte(
+  alvo: HTMLElement | undefined,
+  campo: string,
+  confirmacao: boolean,
+): HTMLElement | null {
+  const parte = campo.split('.').at(-1);
+  if (confirmacao || (parte !== 'bairro' && parte !== 'logradouro')) return null;
+  return alvo?.querySelector<HTMLElement>(`[data-parte="${parte}"]`) ?? null;
 }

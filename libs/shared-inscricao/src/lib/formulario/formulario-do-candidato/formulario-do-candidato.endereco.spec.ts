@@ -92,7 +92,7 @@ describe('FormularioDoCandidatoComponent', () => {
     return tela;
   };
 
-  it('o CEP de grande usuário não exige bairro nem logradouro, mesmo no nível da cidade', () => {
+  it('o CEP de grande usuário também exige bairro e logradouro', () => {
     cenario.resultadoDoCep = () =>
       of(
         okResult({
@@ -110,7 +110,7 @@ describe('FormularioDoCandidatoComponent', () => {
     cenario.clicar(cenario.botao('Buscar CEP'));
 
     const bairro = tela.querySelector('input[id$="-bairro"]') as HTMLInputElement;
-    expect(bairro.getAttribute('aria-required')).toBeNull();
+    expect(bairro.getAttribute('aria-required')).toBe('true');
     expect(bairro.readOnly).toBe(false);
     expect(cenario.simulacoes.at(-1)?.respostas?.['ENDERECO_RESIDENCIAL']).toMatchObject({
       cep: '68507590',
@@ -156,7 +156,9 @@ describe('FormularioDoCandidatoComponent', () => {
 
     expect(tela.textContent).toContain('Este é o CEP geral de Marabá/PA');
     expect(tela.querySelector('input[id$="-bairro"]')?.getAttribute('aria-required')).toBe('true');
-    expect(cenario.respostasDaUltimaSimulacao()['ENDERECO_RESIDENCIAL']).toBeUndefined();
+    expect(cenario.respostasDaUltimaSimulacao()['ENDERECO_RESIDENCIAL']).toMatchObject({
+      bairro: null,
+    });
   });
 
   it('o CEP que só cai numa faixa avisa, não preenche além da cidade e não vale sem confirmação', () => {
@@ -186,7 +188,9 @@ describe('FormularioDoCandidatoComponent', () => {
     const bairro = tela.querySelector('input[id$="-bairro"]') as HTMLInputElement;
     expect([logradouro.value, bairro.value]).toEqual(['', '']);
     expect(logradouro.getAttribute('aria-required')).toBe('true');
-    expect(cenario.respostasDaUltimaSimulacao()['ENDERECO_RESIDENCIAL']).toBeUndefined();
+    expect(cenario.respostasDaUltimaSimulacao()['ENDERECO_RESIDENCIAL']).toMatchObject({
+      bairro: null,
+    });
 
     cenario.digitar(logradouro, 'Rua do Centro');
     cenario.digitar(bairro, 'Centro');
@@ -206,7 +210,7 @@ describe('FormularioDoCandidatoComponent', () => {
     expect(tela.querySelector('[id$="-cep-faixa"]')).toBeNull();
     expect(tela.querySelector('input[type="checkbox"]')).toBeNull();
     expect(tela.querySelector('[id$="-cep-geral"]')).toBeNull();
-    expect(tela.querySelector('input[id$="-bairro"]')?.getAttribute('aria-required')).toBeNull();
+    expect(tela.querySelector('input[id$="-bairro"]')?.getAttribute('aria-required')).toBe('true');
     expect(tela.textContent).toContain('Valide o CEP em "Buscar CEP"');
     expect(cenario.respostasDaUltimaSimulacao()['ENDERECO_RESIDENCIAL']).toBeUndefined();
   });

@@ -46,6 +46,13 @@ describe('classificação da recusa de grupo', () => {
     });
   });
 
+  it('preserva o subcampo do endereço na ocorrência', () => {
+    expect(localizarRecusaDaOcorrencia('G.um.D.bairro', formularios, contexto)).toMatchObject({
+      campo: 'G.um.D.bairro',
+      destino: { tipo: 'campo-da-ocorrencia', grupo: 'G', identificador: 'um', dado: 'D' },
+    });
+  });
+
   it('não localiza uma ocorrência inexistente', () => {
     expect(localizarRecusaDaOcorrencia('G.outra.D', formularios, contexto)).toBeNull();
   });

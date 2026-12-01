@@ -81,10 +81,7 @@ export class ResolucaoDoEndereco {
 
   readonly cepDeFaixaSemConfirmacao = computed(() => this.cepEmFaixa() && !this.cepConfirmado());
 
-  /** CEP geral da cidade em endereço que exige CEP: o DNE não traz logradouro nem bairro. */
-  readonly logradouroBairroObrigatorios = computed(
-    () => this.exigeCep() && (this.cepGeral() || (this.cepEmFaixa() && this.cepConfirmado())),
-  );
+  readonly logradouroBairroObrigatorios = computed(() => this.exigeCep());
 
   /**
    * Há um CEP digitado que ainda não foi resolvido pelo Geo (formato inválido, sem dígitos, 404,

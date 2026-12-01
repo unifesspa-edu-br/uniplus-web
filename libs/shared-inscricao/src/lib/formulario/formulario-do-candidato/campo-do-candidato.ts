@@ -65,6 +65,8 @@ export class CampoDoCandidatoComponent {
   readonly fixa = input<RespostaFixa | null>(null);
   /** A recusa do servidor a esta resposta, até o candidato mudá-la. */
   readonly erroDoServidor = input<string | null>(null);
+  readonly erroBairro = input<string | null>(null);
+  readonly erroLogradouro = input<string | null>(null);
   /** O dia do envio, `AAAA-MM-DD`, contra o qual contam os limites de data; nulo quando não se sabe. */
   readonly diaDoEnvio = input<string | null>(null);
 

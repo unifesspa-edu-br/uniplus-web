@@ -122,14 +122,7 @@ export class ConducaoDoEndereco {
       return { cepNaoConfirmado: true };
     }
     if (resolucao.faltaCepObrigatorio()) return { cepObrigatorio: true };
-    return this.logradouroOuBairroVazios() ? { logradouroBairroObrigatorios: true } : null;
-  }
-
-  /** Logradouro ou bairro obrigatório (CEP geral da cidade) ainda vazio. */
-  faltaPreencher(campo: 'logradouro' | 'bairro'): boolean {
-    return (
-      this.resolucao.logradouroBairroObrigatorios() && this.form.controls[campo].value.trim() === ''
-    );
+    return null;
   }
 
   /**
@@ -239,14 +232,6 @@ export class ConducaoDoEndereco {
       this.recusarCep(resultado);
     }
     return false;
-  }
-
-  private logradouroOuBairroVazios(): boolean {
-    if (!this.resolucao.logradouroBairroObrigatorios()) {
-      return false;
-    }
-    const { logradouro, bairro } = this.form.getRawValue();
-    return logradouro.trim() === '' || bairro.trim() === '';
   }
 
   private recusarCep(falha: ApiFailure): void {
