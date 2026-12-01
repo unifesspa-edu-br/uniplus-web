@@ -10,6 +10,7 @@ import {
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import type { EstadoOperacao } from './edicao-dos-parametros';
+import { PesosEnemAvisoGrupoPendenteComponent } from './pesos-enem-aviso-grupo-pendente.component';
 import { NumeroDigitadoValidoDirective } from './numero-digitado-valido.directive';
 import { mensagemDoCampoNumerico } from './pesos-enem-campo-numerico';
 import { AreaForm, PesoLoteForm } from './pesos-enem-form';
@@ -28,6 +29,7 @@ import {
   standalone: true,
   imports: [
     AlertComponent,
+    PesosEnemAvisoGrupoPendenteComponent,
     DrawerComponent,
     NumeroDigitadoValidoDirective,
     ReactiveFormsModule,

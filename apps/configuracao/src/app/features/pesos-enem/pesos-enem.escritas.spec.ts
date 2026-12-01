@@ -109,7 +109,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       await t.propagar();
       await t.propagar();
 
-      expect(t.elemento('[formcontrolname="resolucao"]').matches(':disabled')).toBe(false);
+      expect(t.elemento('[formcontrolname="resolucao"]').matches(':disabled')).toBe(true);
       expect(t.elemento(`${DRAWER} ui-alert`).textContent).toContain('4 de 4 grupo(s)');
       expect(document.activeElement).toBe(botao);
       expect(botao.getAttribute('aria-disabled')).toBeNull();
@@ -162,7 +162,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
     it('um novo envio, ainda que barrado pela validação, retira a recusa anterior da tela', async () => {
       await t.abrirCadastro();
       for (const envio of await t.enviarCadastro()) {
-        envio.flush(...recusa(500, 'uniplus.internal.unexpected'));
+        envio.flush(...recusa(403, 'uniplus.auth.forbidden'));
       }
       await t.propagar();
       expect(t.elementoDaPagina.querySelector(`${DRAWER} ui-alert`)).not.toBeNull();
@@ -186,7 +186,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
       for (const envio of envios) {
         if (desfecho === 'sucesso') envio.flush('novo-id', CRIADO);
-        else envio.flush(...recusa(500, 'uniplus.internal.unexpected'));
+        else envio.flush(...recusa(403, 'uniplus.auth.forbidden'));
       }
       await t.propagar();
 

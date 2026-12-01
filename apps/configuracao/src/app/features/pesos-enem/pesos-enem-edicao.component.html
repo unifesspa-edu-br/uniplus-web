@@ -77,9 +77,16 @@
 <div class="grid-editbar" id="grid-pe-bar">
   @if (erro(); as mensagem) {
     <!-- Região viva (role="alert"): recusas sem campo na tela só aparecem aqui. -->
-    <ui-alert variant="danger" heading="Não foi possível salvar todos os grupos">
-      {{ mensagem }}
-    </ui-alert>
+    <div [id]="idCampo(resolucao(), 0, 0, 'peso') + '-aviso'" tabindex="-1">
+      <ui-alert variant="danger" heading="Não foi possível salvar todos os grupos">
+        {{ mensagem }}
+        @for (grupo of form().controls; track grupo.controls.id.value) {
+          @if (grupo.disabled && estadoLinhas().get(grupo.controls.id.value) !== 'ok') {
+            <cfg-pesos-enem-aviso-grupo-pendente [grupo]="grupo.getRawValue()" [areas]="areas()" />
+          }
+        }
+      </ui-alert>
+    </div>
   }
   <button
     class="btn btn--secondary"

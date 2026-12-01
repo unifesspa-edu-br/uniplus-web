@@ -14,6 +14,7 @@ import { AlertComponent, SpinnerComponent, TagComponent } from '@uniplus/shared-
 import { AreaPesoAreaEnemDto } from '@uniplus/shared-data/configuracao';
 import { focarPrimeiroCampoInvalido } from '../../shared/foco';
 import type { EstadoOperacao } from './edicao-dos-parametros';
+import { PesosEnemAvisoGrupoPendenteComponent } from './pesos-enem-aviso-grupo-pendente.component';
 import { NumeroDigitadoValidoDirective } from './numero-digitado-valido.directive';
 import { PesosEnemColunasComponent } from './pesos-enem-colunas.component';
 import { mensagemDoCampoNumerico } from './pesos-enem-campo-numerico';
@@ -34,6 +35,7 @@ import {
   standalone: true,
   imports: [
     AlertComponent,
+    PesosEnemAvisoGrupoPendenteComponent,
     NumeroDigitadoValidoDirective,
     PesosEnemColunasComponent,
     PesosEnemNotaComponent,

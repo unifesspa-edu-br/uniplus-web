@@ -139,22 +139,6 @@ describe('PesosEnemPage — cadastro de resolução', () => {
     expect(t.gruposDoCadastroDesabilitados().slice(0, 2)).toEqual([false, false]);
   });
 
-  // Regressão: preservar a key de uma falha transitória só é seguro enquanto o corpo reenviado
-  // for idêntico ao original. Se o usuário altera o grupo que falhou antes de reenviar, o corpo
-  // muda — reusar a mesma key arriscaria um conflito de idempotência (corpo divergente) no
-  // backend.
-  it('PesosEnemPage_RetryComCorpoAlterado_RenovaIdempotencyKey', async () => {
-    await t.carregarUmaPagina([]);
-    const chaveOriginal = await t.criarComFalhaTransitoriaNoPrimeiro();
-    areaDo(t.criacao.form.controls.grupos.controls[0], 'LINGUAGENS').controls.peso.setValue(3.5);
-    const retry = await t.reenviarCriacaoPeloModelo();
-    expect(retry.request.headers.get('Idempotency-Key')).not.toBe(chaveOriginal);
-    responderCriacoes([retry]);
-    await t.atualizarAplicacao();
-    expect(t.criacao.aberto()).toBe(false);
-    await t.recarregarCom([]);
-  });
-
   it('PesosEnemPage_Criar_EnviaAreasComCodigoPesoECorteSemRotulo', async () => {
     await t.carregarUmaPagina([]);
     await t.abrirCadastroPreenchido();

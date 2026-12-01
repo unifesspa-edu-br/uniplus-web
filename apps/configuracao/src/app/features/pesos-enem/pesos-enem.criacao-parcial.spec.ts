@@ -309,9 +309,6 @@ describe('PesosEnemPage — cadastro com sucesso parcial', () => {
     await t.atualizarAplicacao();
 
     expect(t.criacao.form.controls.resolucao.disabled).toBe(true);
-
-    t.criacao.abrir();
-    expect(t.criacao.form.controls.resolucao.disabled).toBe(false);
   });
 
   it('PesosEnemPage_BaseLegalGlobal_PrePreencheGruposPristine', async () => {

@@ -4,14 +4,18 @@ import { forkJoin } from 'rxjs';
 import { ApiFailure, ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PesoAreaEnemDto, PesosEnemApi } from '@uniplus/shared-data/configuracao';
+import { CriacaoDeResolucao } from './criacao-de-resolucao';
 import { EdicaoDosParametros } from './edicao-dos-parametros';
 import { GravacaoDosPesosEnem } from './gravacao-dos-pesos-enem';
 import { PesosEnemStore } from './pesos-enem.store';
 
+const AVISO_ENVIO_PENDENTE =
+  'Há um envio sem resposta final para esta resolução. Reenvie os dados ou aguarde a resposta antes de removê-la.';
+
 /**
  * A remoção de uma resolução: uma exclusão lógica por grupo de curso. O diálogo de
  * confirmação fica aberto durante a operação e mostra a recusa; pede a trava de gravação ao
- * enviar.
+ * enviar. A remoção é recusada quando há envio pendente.
  */
 @Injectable()
 export class RemocaoDeResolucao {
@@ -19,6 +23,7 @@ export class RemocaoDeResolucao {
   private readonly store = inject(PesosEnemStore);
   private readonly gravacao = inject(GravacaoDosPesosEnem);
   private readonly edicao = inject(EdicaoDosParametros);
+  private readonly criacao = inject(CriacaoDeResolucao);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,6 +85,19 @@ export class RemocaoDeResolucao {
     if (resolucao === null) {
       return;
     }
+    if (this.recusarSeHouverEnvioPendente(resolucao)) return;
+    this.remover(resolucao);
+  }
+
+  private recusarSeHouverEnvioPendente(resolucao: string): boolean {
+    if (this.criacao.temEnvioPendente(resolucao) || this.edicao.temEnvioPendente(resolucao)) {
+      this.erro.set(AVISO_ENVIO_PENDENTE);
+      return true;
+    }
+    return false;
+  }
+
+  private remover(resolucao: string): void {
     const linhas = this.store.porResolucao().get(resolucao) ?? [];
     if (linhas.length === 0) {
       this.confirmando.set(false);

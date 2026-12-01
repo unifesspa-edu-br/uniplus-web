@@ -11,6 +11,15 @@
   @if (erro(); as mensagem) {
     <ui-alert variant="danger" heading="Não foi possível salvar">
       {{ mensagem }}
+      @for (
+        grupo of form().controls.grupos.controls;
+        track grupo.controls.grupoCurso.value.codigo;
+        let gi = $index
+      ) {
+        @if (grupo.disabled && estadoGrupos().get(gi) !== 'ok') {
+          <cfg-pesos-enem-aviso-grupo-pendente [grupo]="grupo.getRawValue()" [areas]="areas()" />
+        }
+      }
     </ui-alert>
   }
 
@@ -63,7 +72,11 @@
       </div>
 
       <div formArrayName="grupos">
-        @for (grupo of form().controls.grupos.controls; track grupo; let gi = $index) {
+        @for (
+          grupo of form().controls.grupos.controls;
+          track grupo.controls.grupoCurso.value.codigo;
+          let gi = $index
+        ) {
           @let nomeDoGrupo = rotuloDoGrupo(grupo.controls.grupoCurso.value);
           @let criado = estadoGrupos().get(gi) === 'ok';
           <fieldset [formGroupName]="gi" class="field-group" [disabled]="criado">

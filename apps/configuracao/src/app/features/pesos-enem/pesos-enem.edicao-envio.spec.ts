@@ -191,7 +191,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     expect(t.edicao.emEdicao()).toBeNull();
   });
 
-  it('PesosEnemPage_FalhaTransitoria_NaoTravaFormNemImpedeRetryImediato', async () => {
+  it('PesosEnemPage_FalhaTransitoria_NaoInvalidaFormNemImpedeRetryImediato', async () => {
     // Regressão: status 0/5xx é transitório — não pode pinar um erro sintético em
     // campo nenhum, que invalidaria o form e bloquearia o retry até o usuário editar
     // algum campo só para limpá-lo.
