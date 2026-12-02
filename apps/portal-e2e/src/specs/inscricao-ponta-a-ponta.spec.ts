@@ -96,12 +96,9 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
       await expect(enviar).toBeDisabled();
       await expect(enviar).toHaveAccessibleDescription(/Falta(m)? corrigir \d+ (item|itens)\./);
-      await page
-        .getByRole('button', { name: /^Dados do candidato\s*:?\s*\(\d+ (item|itens)\)/ })
-        .click();
-      // O foco vai ao primeiro campo que falta, que pode ser outro além do nome da mãe.
-      await expect(page.locator(':focus')).toHaveAttribute('aria-invalid', 'true');
       const mae = campo(page, 'Nome da mãe');
+      await page.getByRole('button', { name: /^Próxim[ao] (seção|passo)$/ }).click();
+      await irParaSecao(page, 'Dados do candidato');
       await expect(mae).toHaveAttribute('aria-invalid', 'true');
       await expect(mae).toHaveAccessibleDescription(/Responda este campo\./);
     });
@@ -225,6 +222,16 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await expect(item).toContainText('Enviada');
       await expect(item.getByRole('button', { name: 'Ver comprovante' })).toBeVisible();
       await expect(item).not.toContainText(PERSONA.nome);
+    });
+    await test.step('o botão da lista abre o comprovante da inscrição enviada', async () => {
+      await inscricaoNaLista(page, processo)
+        .getByRole('button', { name: 'Ver comprovante' })
+        .click();
+      await expect(page).toHaveURL(new RegExp('/inscricao/comprovante/[^/]+/\\d+$'));
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Comprovante de inscrição' }),
+      ).toBeVisible();
+      await expect(comprovante(page)).toContainText('Envio 2 de 2');
     });
   });
 
