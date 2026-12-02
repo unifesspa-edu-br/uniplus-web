@@ -244,9 +244,13 @@ export class EdicaoDosParametros {
   private chamar(grupo: FormGroup<PesoEdicaoGrupoForm>) {
     const id = grupo.controls.id.value;
     const pendencia = this.envios.doItem(id);
-    const valores = pendencia.valoresDoReenvio() ?? grupo.getRawValue();
+    const pesosECortesDoGrupo = pendencia.valoresDoReenvio() ?? grupo.getRawValue();
     return this.api
-      .atualizar(id, comandoDeAtualizacao(valores), pendencia.contexto(valores))
+      .atualizar(
+        id,
+        comandoDeAtualizacao(pesosECortesDoGrupo),
+        pendencia.contexto(pesosECortesDoGrupo),
+      )
       .pipe(map((result): Envio => ({ grupo, id, pendencia, result })));
   }
 

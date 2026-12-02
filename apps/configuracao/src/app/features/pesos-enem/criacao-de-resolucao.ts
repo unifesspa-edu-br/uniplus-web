@@ -197,9 +197,15 @@ export class CriacaoDeResolucao {
 
   private chamar(grupo: FormGroup<PesoGrupoForm>, indice: number, resolucao: string) {
     const pendencia = this.envios.doItem(codigoDoGrupo(grupo));
-    const dados = pendencia.valoresDoReenvio() ?? { resolucao, valores: grupo.getRawValue() };
+    const pedidoDeCriacaoDoGrupo = pendencia.valoresDoReenvio() ?? {
+      resolucao,
+      valores: grupo.getRawValue(),
+    };
     return this.api
-      .criar(comandoDeCriacao(dados.valores, dados.resolucao), pendencia.contexto(dados))
+      .criar(
+        comandoDeCriacao(pedidoDeCriacaoDoGrupo.valores, pedidoDeCriacaoDoGrupo.resolucao),
+        pendencia.contexto(pedidoDeCriacaoDoGrupo),
+      )
       .pipe(map((result): Envio => ({ indice, grupo, pendencia, result })));
   }
 
