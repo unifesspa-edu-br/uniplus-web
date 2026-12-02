@@ -348,7 +348,8 @@ export class CenarioDaInscricao {
 
   private provedoresDaApi(): (Provider | EnvironmentProviders)[] {
     return [
-      provideRouter([]),
+      // O envio confirmado navega ao comprovante; a rota vazia recebe a navegação sem trocar a tela.
+      provideRouter([{ path: '**', children: [] }]),
       provideHttpClient(withInterceptors([apiResultInterceptor])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: 'http://api.teste' },

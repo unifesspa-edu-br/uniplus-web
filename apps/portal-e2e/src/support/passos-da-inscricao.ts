@@ -37,14 +37,13 @@ export const inscricaoNaLista = (page: Page, processo: string): Locator =>
     .or(page.getByRole('article'))
     .filter({ has: page.getByRole('heading', { name: processo, exact: true }) });
 
-export async function abrirComprovanteNaLista(page: Page, processo: string): Promise<void> {
-  await page.getByRole('link', { name: 'Ver minhas inscrições' }).click();
-  const item = inscricaoNaLista(page, processo);
-  await expect(item).toBeVisible();
-  await item.getByRole('button', { name: 'Ver comprovante' }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Comprovante de inscrição' }),
-  ).toBeVisible();
+export const tituloDoComprovante = (page: Page): Locator =>
+  page.getByRole('heading', { level: 1, name: 'Comprovante de inscrição' });
+
+/** O envio confirmado abre o comprovante dele, sem passar pelas minhas inscrições. */
+export async function esperarComprovanteDoEnvio(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/inscricao\/comprovante\/[^/]+\/\d+$/);
+  await expect(tituloDoComprovante(page)).toBeVisible();
 }
 
 /** O documento do comprovante fica no conteúdo principal da página. */

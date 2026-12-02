@@ -8,10 +8,9 @@ import {
   preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
 import {
-  abrirComprovanteNaLista,
   abrirInscricaoComo,
   enviarPeloTeclado,
-  nomeDivulgado,
+  tituloDoComprovante,
 } from '../support/passos-da-inscricao';
 
 test.use({ video: 'off', screenshot: 'off', trace: 'off' });
@@ -133,13 +132,8 @@ async function prepararInscricaoComCin(page: Page): Promise<void> {
   await exigirEPreencherValidade(page);
 }
 
-test('troca RG por CIN e conclui a inscrição com validade determinada', async ({
-  page,
-  request,
-}) => {
-  const processo = await nomeDivulgado(request);
+test('troca RG por CIN e conclui a inscrição com validade determinada', async ({ page }) => {
   await prepararInscricaoComCin(page);
   await enviarPeloTeclado(page);
-  await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
-  await abrirComprovanteNaLista(page, processo);
+  await expect(tituloDoComprovante(page)).toBeVisible();
 });

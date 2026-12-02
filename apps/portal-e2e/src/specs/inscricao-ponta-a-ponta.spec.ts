@@ -22,7 +22,6 @@ import {
   preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
 import {
-  abrirComprovanteNaLista,
   abrirInscricaoComo,
   abrirVitrineDo,
   ancestraisQueCortamOComprovante,
@@ -30,6 +29,7 @@ import {
   comprovante,
   conferirRecusaDoCampo,
   enviarPeloTeclado,
+  esperarComprovanteDoEnvio,
   gravarNomeSocialNaConta,
   inscricaoNaLista,
   esperarSemCodigoInternoForaDasModalidades,
@@ -113,10 +113,9 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await preencherDadosDoCandidato(page);
       await preencherEtapasDaInscricao(page);
       await enviarPeloTeclado(page);
-      await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
+      await esperarComprovanteDoEnvio(page);
     });
     await test.step('o comprovante mostra o nome social, o CPF mascarado, o município e a edição', async () => {
-      await abrirComprovanteNaLista(page, processo);
       await expect(comprovante(page)).toContainText('Válido');
       await expect(comprovante(page)).toContainText('Envio 1 de 1');
       await expect(comprovante(page)).toContainText('horário de Belém (PA)');
@@ -204,13 +203,9 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await expect(campo(page, 'Telefone')).toHaveValue(PERSONA.celular);
       await campo(page, 'Telefone').fill(PERSONA.fixo);
       await enviarPeloTeclado(page);
-      await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
+      await esperarComprovanteDoEnvio(page);
     });
-    await test.step('o aviso do envio leva ao comprovante novo, que traz a correção; o anterior continua igual', async () => {
-      await page.getByRole('link', { name: 'Ver o comprovante' }).click();
-      await expect(
-        page.getByRole('heading', { level: 1, name: 'Comprovante de inscrição' }),
-      ).toBeVisible();
+    await test.step('o envio abre o comprovante novo, que traz a correção; o anterior continua igual', async () => {
       await expect(comprovante(page)).toContainText('Envio 2 de 2');
       await expect(comprovante(page)).toContainText(somenteDigitos(PERSONA.fixo));
       const anterior = page.getByRole('link', { name: '‹ Envio anterior' });
@@ -293,8 +288,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         'Não',
       );
       await enviarPeloTeclado(page);
-      await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
-      await abrirComprovanteNaLista(page, processo);
+      await esperarComprovanteDoEnvio(page);
       await expect(comprovante(page)).toContainText('Residi na área no período do edital');
       await expect(comprovante(page)).toContainText(MUNICIPIO_DE_RESIDENCIA_DO_FATOR);
       await esperarSemCodigoInternoForaDasModalidades(page);
@@ -319,7 +313,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
 
     expect(gravacao.pedidos()).toBe(1);
     gravacao.liberar();
-    await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
+    await esperarComprovanteDoEnvio(page);
     expect(gravacao.pedidos()).toBe(1);
   });
 
@@ -346,9 +340,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
 
   test('quem não tem nome social na conta é orientado, cadastra em Meu perfil e a inscrição passa a usá-lo', async ({
     page,
-    request,
   }) => {
-    const processo = await nomeDivulgado(request);
     const recusa =
       'Você marcou que deseja usar nome social, mas sua conta não tem nome social cadastrado.';
 
@@ -380,8 +372,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
 
     await test.step('o envio sai, e o comprovante registra o uso do nome social da conta', async () => {
       await enviarPeloTeclado(page);
-      await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
-      await abrirComprovanteNaLista(page, processo);
+      await esperarComprovanteDoEnvio(page);
       await expect(comprovante(page)).toContainText('Uso do nome social');
       await expect(comprovante(page)).toContainText(NOME_SOCIAL_DA_HELENA);
       await expect(comprovante(page)).toContainText(HELENA.nome);

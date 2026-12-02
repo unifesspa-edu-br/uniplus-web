@@ -11,7 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { RespostaExibidaComponent } from '@uniplus/shared-inscricao/resposta-da-inscricao';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
@@ -93,6 +93,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   private readonly usuario = inject(UserContextService);
   private readonly reavaliacao = inject(ReavaliacaoDaInscricao);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
   protected readonly leitura = inject(LeituraDaInscricao);
   protected readonly escolha = inject(EscolhaDoCurso);
   protected readonly gravacao = inject(GravacaoDaInscricao);
@@ -223,6 +224,17 @@ export class InscricaoDoCandidatoPage implements OnInit {
       untracked(() => this.reavaliacao.respostasMudaram(simulacao));
     });
     this.acompanharFocoDoCurso();
+    this.abrirOComprovanteDoEnvio();
+  }
+
+  /** Só o envio confirmado traz recibo: a recusa e a falha deixam o candidato no formulário. */
+  private abrirOComprovanteDoEnvio(): void {
+    effect(() => {
+      const recibo = this.gravacao.recibo();
+      if (recibo === null) return;
+      const destino = ['/inscricao', 'comprovante', recibo.inscricaoId, recibo.numeroDoComprovante];
+      untracked(() => void this.router.navigate(destino));
+    });
   }
 
   private acompanharFocoDoCurso(): void {
