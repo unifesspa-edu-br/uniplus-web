@@ -8115,7 +8115,7 @@ export interface components {
             readonly periodoInscricaoInicio?: null | string;
             /** Format: date-time */
             readonly periodoInscricaoFim?: null | string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). O documento da exportação da versão vigente, com as alterações. */
+            /** @description Obrigatório; ausente ou nulo é recusado (422). O documento da exportação da versão atual do processo, com as alterações. */
             readonly configuracao: components["schemas"]["JsonElement"];
             /** @description Opcional; ausente é o mesmo que vazio. Os ciclos abertos por esta retificação, até 100; cada item informa exatamente uma chave de lugar, a da fase ou a da etapa. Recusas (422): uniplus.selecao.retificacao.ciclo_novo_nao_declarado e uniplus.selecao.retificacao.ciclo_novo_de_item_sem_preliminar_aberto. */
             readonly ciclosNovos?: null | readonly components["schemas"]["CicloNovoDeclaradoRequest"][];
