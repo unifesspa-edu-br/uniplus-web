@@ -9,7 +9,7 @@
  *   npx playwright test apps/portal-e2e/src/specs/inscricao-de-quatro-candidatos-em-modalidades-diferentes.spec.ts --config apps/portal-e2e/playwright.config.ts --project=chromium
  * Use um novo processo também após falha ou interrupção.
  */
-import { expect, test, type APIRequestContext, type Page, type Response } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from '../support/keycloak-login';
 import { PROCESSO_ID, type Persona } from '../support/persona-da-inscricao';
@@ -21,11 +21,10 @@ import {
   preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
 import {
-  abrirComprovanteNaLista,
   comprovante,
   enviarPeloTeclado,
+  esperarComprovanteDoEnvio,
   modalidadesDoComprovante,
-  nomeDivulgado,
 } from '../support/passos-da-inscricao';
 
 test.use({ video: 'off', screenshot: 'off' });
@@ -239,7 +238,7 @@ async function verificarInscricaoAnterior(page: Page, caso: Caso): Promise<void>
   await conferirAusenciaDeInscricaoEnviada(resposta, caso);
 }
 
-async function preencherEEnviarInscricao(page: Page, caso: Caso, processo: string): Promise<void> {
+async function preencherEEnviarInscricao(page: Page, caso: Caso): Promise<void> {
   await preencherDadosDoCandidato(page, caso.persona);
   if (!caso.persona.nomeSocial) await escolher(page, 'Deseja usar nome social', 'Não');
   if (caso.persona === KEVIN || caso.persona === ERICK) {
@@ -249,8 +248,7 @@ async function preencherEEnviarInscricao(page: Page, caso: Caso, processo: strin
   await preencherEtapasDaInscricao(page);
   await responderReserva(page, caso);
   await enviarPeloTeclado(page);
-  await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
-  await abrirComprovanteNaLista(page, processo);
+  await esperarComprovanteDoEnvio(page);
 }
 
 async function modalidadesEsperadasNoComprovante(page: Page, caso: Caso): Promise<boolean> {
@@ -310,15 +308,13 @@ function exigirProcessoNovoParaInscricao(): void {
 
 async function inscreverCandidato(
   page: Page,
-  request: APIRequestContext,
   caso: Caso,
 ): Promise<{ contemCpf: boolean; contemRg: boolean }> {
   exigirProcessoNovoParaInscricao();
   await verificarInscricaoAnterior(page, caso);
-  const processo = await nomeDivulgado(request);
   await page.goto(`/inscricao/${PROCESSO_ID}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
-  await preencherEEnviarInscricao(page, caso, processo);
+  await preencherEEnviarInscricao(page, caso);
   await conferirModalidadesDoComprovante(page, caso);
   await conferirValidadeECpfMascarado(page, caso);
   return verificarSigiloDosDocumentos(page, caso);
@@ -328,8 +324,8 @@ test.describe('Inscrição de quatro candidatos em modalidades diferentes', () =
   test.describe.configure({ retries: 0 });
   test.setTimeout(180_000);
   for (const caso of casos) {
-    test(`${caso.descricao}`, async ({ page, request }) => {
-      const { contemCpf, contemRg } = await inscreverCandidato(page, request, caso);
+    test(`${caso.descricao}`, async ({ page }) => {
+      const { contemCpf, contemRg } = await inscreverCandidato(page, caso);
       expect(contemCpf, 'O comprovante não deve exibir CPF integral.').toBe(false);
       expect(contemRg, 'O comprovante não deve exibir RG integral.').toBe(false);
     });

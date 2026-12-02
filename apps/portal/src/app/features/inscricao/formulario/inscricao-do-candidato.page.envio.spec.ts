@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpHeaders } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { type ApiResult, apiFailure, apiOk } from '@uniplus/shared-core/http';
 import {
@@ -182,6 +184,44 @@ describe('InscricaoDoCandidatoPage', () => {
       (a) => a.textContent?.trim() === 'Ver o comprovante',
     );
     expect(link?.getAttribute('href')).toBe(`/inscricao/comprovante/${RECIBO.inscricaoId}/2`);
+  });
+
+  it('o envio confirmado abre o comprovante da inscrição enviada', async () => {
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(navegar).toHaveBeenCalledTimes(1);
+    expect(navegar).toHaveBeenCalledWith(['/inscricao', 'comprovante', RECIBO.inscricaoId, 2]);
+  });
+
+  it('o envio recusado pela validação fica no formulário, sem abrir o comprovante', async () => {
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
+    cenario.servico.recusaDoEnvio = problema(
+      422,
+      'uniplus.selecao.inscricao.item_obrigatorio_ausente',
+    );
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(navegar).not.toHaveBeenCalled();
+    expect(tela.textContent).not.toContain('Inscrição enviada');
+  });
+
+  it('a falha no envio fica no formulário, sem abrir o comprovante', async () => {
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.teste');
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(navegar).not.toHaveBeenCalled();
+    expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
   });
 
   it('anuncia o envio uma vez pela região viva da página', async () => {

@@ -7,7 +7,11 @@ import {
   preencherDadosDoCandidato,
   preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
-import { abrirInscricaoComo, enviarPeloTeclado } from '../support/passos-da-inscricao';
+import {
+  abrirInscricaoComo,
+  enviarPeloTeclado,
+  tituloDoComprovante,
+} from '../support/passos-da-inscricao';
 
 const endereco = (page: Page): Locator =>
   page.getByRole('group', { name: /^Endereço residencial/ });
@@ -119,6 +123,6 @@ test.describe('Endereço da inscrição', () => {
     await prepararSemNumero(page);
     await preencherEtapasDaInscricao(page);
     await enviarPeloTeclado(page);
-    await expect(page.getByText('Inscrição enviada', { exact: true })).toBeVisible();
+    await expect(tituloDoComprovante(page)).toBeVisible();
   });
 });
