@@ -6,6 +6,7 @@ const AC = { codigo: 'AC', nome: 'Ampla concorrência', ordem: 0 };
 
 const DUAS_OPCOES_FORA_DE_ORDEM = {
   numeroDeOpcoesDeCurso: 2,
+  indicaCursoDaListaDeEspera: false,
   opcoesDeCurso: [
     { ordem: 2, nome: 'Medicina', modalidades: null },
     {
@@ -20,6 +21,7 @@ describe('opcoesDeCursoExibidas', () => {
   it('com uma só opção admitida, o rótulo é "Curso"', () => {
     const [opcao] = opcoesDeCursoExibidas({
       numeroDeOpcoesDeCurso: 1,
+      indicaCursoDaListaDeEspera: false,
       opcoesDeCurso: [{ ordem: 1, nome: 'Direito', modalidades: [AC] }],
     });
 
@@ -34,6 +36,7 @@ describe('opcoesDeCursoExibidas', () => {
   it('o curso que a versão não nomeia aparece sem inventar nome', () => {
     const [opcao] = opcoesDeCursoExibidas({
       numeroDeOpcoesDeCurso: 1,
+      indicaCursoDaListaDeEspera: false,
       opcoesDeCurso: [{ ordem: 1, nome: null, modalidades: null }],
     });
 
@@ -45,6 +48,7 @@ describe('opcoesDeCursoExibidas', () => {
   it('com 2 opções admitidas e só a 1ª declarada, a 2ª aparece como não declarada', () => {
     const opcoes = opcoesDeCursoExibidas({
       numeroDeOpcoesDeCurso: 2,
+      indicaCursoDaListaDeEspera: false,
       opcoesDeCurso: [{ ordem: 1, nome: 'Direito', modalidades: [AC] }],
     });
 
@@ -67,6 +71,7 @@ describe('opcoesDeCursoExibidas', () => {
   it('a modalidade sem nome aparece só pelo código', () => {
     const [opcao] = opcoesDeCursoExibidas({
       numeroDeOpcoesDeCurso: 1,
+      indicaCursoDaListaDeEspera: false,
       opcoesDeCurso: [
         {
           ordem: 1,

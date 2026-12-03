@@ -50,7 +50,11 @@ function comprovanteComModalidades(
   const opcao = { ordem: 1, nome: 'Direito', modalidades: [...modalidades] };
   return {
     ...comprovanteBase(),
-    escolhasDeCurso: { numeroDeOpcoesDeCurso: 1, opcoesDeCurso: [opcao] },
+    escolhasDeCurso: {
+      numeroDeOpcoesDeCurso: 1,
+      indicaCursoDaListaDeEspera: false,
+      opcoesDeCurso: [opcao],
+    },
   };
 }
 

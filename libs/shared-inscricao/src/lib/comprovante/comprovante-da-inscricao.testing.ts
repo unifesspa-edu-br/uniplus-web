@@ -34,6 +34,7 @@ const COMPROVANTE: ComprovanteDaInscricaoDto = {
   },
   escolhasDeCurso: {
     numeroDeOpcoesDeCurso: 1,
+    indicaCursoDaListaDeEspera: false,
     opcoesDeCurso: [{ ordem: 1, nome: 'Direito — Campus Marabá', modalidades: null }],
   },
   formulario: { secoes: [], derivados: [], termosAceitos: [], documentos: [] },

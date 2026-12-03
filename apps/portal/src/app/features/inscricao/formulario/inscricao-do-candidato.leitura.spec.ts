@@ -44,6 +44,8 @@ const RASCUNHO: InscricaoDto = {
   escolhasDeCurso: {
     ofertaCursoId: null,
     ofertaCursoSegundaOpcaoId: null,
+    ofertaCursoListaDeEsperaId: null,
+    indicaCursoDaListaDeEspera: false,
     numeroDeOpcoesDeCurso: 1,
     ofertas: [],
   },

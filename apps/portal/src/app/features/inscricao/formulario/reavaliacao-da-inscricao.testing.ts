@@ -38,6 +38,8 @@ const INSCRICAO_EM_RASCUNHO: InscricaoDto = {
   escolhasDeCurso: {
     ofertaCursoId: null,
     ofertaCursoSegundaOpcaoId: null,
+    ofertaCursoListaDeEsperaId: null,
+    indicaCursoDaListaDeEspera: false,
     numeroDeOpcoesDeCurso: 1,
     ofertas: [],
   },
