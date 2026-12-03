@@ -102,10 +102,12 @@ export function corpoDaGravacao(
   corpo: AvaliacaoDaInscricaoRequest,
   termosAceitos: ReadonlyMap<string, readonly string[]>,
   formularios: readonly FormularioDosTermos[],
+  ofertaCursoListaDeEsperaId: string | null = null,
 ): InscricaoRequest {
   return {
     ...corpo,
     ofertaCursoId: corpo.ofertaCursoId ?? null,
+    ofertaCursoListaDeEsperaId,
     aceites: aceitesDosTermos(termosAceitos, formularios),
   };
 }
@@ -118,6 +120,7 @@ export function mesmoConteudoGravado(a: InscricaoDto, b: InscricaoDto): boolean 
       i.formulario.versaoFormularioId,
       i.escolhasDeCurso.ofertaCursoId,
       i.escolhasDeCurso.ofertaCursoSegundaOpcaoId,
+      i.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null,
       i.formulario.respostas,
       i.formulario.grupos,
       i.formulario.aceites,

@@ -215,7 +215,8 @@ export class GravacaoDaInscricao {
   ): InscricaoRequest {
     const corpo = corpoDaAvaliacao(inscricao, formulario.simulacao(), this.escolha.escolhidas());
     const formularios = this.leitura.formularios().map((f) => f.formulario);
-    return corpoDaGravacao(corpo, formulario.termosAceitosPorFormulario(), formularios);
+    const indicacao = inscricao.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null;
+    return corpoDaGravacao(corpo, formulario.termosAceitosPorFormulario(), formularios, indicacao);
   }
 
   /** Quem conclui o sucesso libera o formulário: o envio espera a releitura do ETag. */
