@@ -393,7 +393,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
     const primeiro = this.leitura.formularios()[0]?.formulario.codigo;
     if (primeiro === undefined) return;
     this.preenchimento.irAoFormulario(primeiro, (formulario) =>
-      formulario.navegacao.irAoPasso(PASSO_DO_CURSO, foco),
+      formulario.navegacao.irAoPasso(PASSO_DO_CURSO, foco, true),
     );
   }
 }
