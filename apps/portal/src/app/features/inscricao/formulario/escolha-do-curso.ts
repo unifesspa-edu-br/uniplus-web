@@ -5,6 +5,7 @@ import { escolhaInicialDeOfertas } from '../oferta-da-inscricao';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import type { OfertasEscolhidas } from './corpo-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
+import { alternativasDaListaDeEspera, cursoDaListaDeEspera } from './lista-de-espera';
 import {
   RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA,
   type RecusaDaSegundaOpcao,
@@ -115,6 +116,18 @@ export class EscolhaDoCurso {
       : { oferta: null, segunda: null };
   });
 
+  readonly indicaListaDeEspera = computed(
+    () => this.leitura.carregada()?.inscricao.escolhasDeCurso.indicaCursoDaListaDeEspera ?? false,
+  );
+  readonly respostaDaLista = linkedSignal<string | null>(
+    () => this.leitura.carregada()?.inscricao.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null,
+  );
+  readonly avisoDaLista = linkedSignal<string | null>(() => this.zeradoNaCarga());
+  readonly cursoDaLista = computed(() => cursoDaListaDeEspera(this.respostaDaLista()));
+  readonly alternativasDaLista = computed(() =>
+    alternativasDaListaDeEspera(this.ofertaEscolhidaValida(), this.segundaOfertaValida()),
+  );
+
   readonly ofertaEscolhida = linkedSignal<string | null>(() => this.inicial().oferta);
   readonly segundaOfertaEscolhida = linkedSignal<string | null>(() => this.inicial().segunda);
   readonly erroDaOferta = linkedSignal<string | null>(() => this.zeradoNaCarga());
@@ -192,6 +205,7 @@ export class EscolhaDoCurso {
   );
 
   escolherOferta(valor: string | null): void {
+    if (valor !== this.ofertaEscolhida()) this.limparListaDeEspera();
     this.ofertaEscolhida.set(valor);
     this.erroDaOferta.set(null);
     const recusaDaSegunda = this.codigoDaRecusaDaSegunda;
@@ -202,9 +216,23 @@ export class EscolhaDoCurso {
   }
 
   escolherSegundaOferta(valor: string | null): void {
+    if (valor !== this.segundaOfertaEscolhida()) this.limparListaDeEspera();
     this.segundaOfertaEscolhida.set(valor);
     this.erroDaSegundaOferta.set(null);
     this.avisoDaSegundaLimpa.set(null);
+  }
+
+  escolherListaDeEspera(valor: string): void {
+    this.respostaDaLista.set(valor);
+    this.avisoDaLista.set(null);
+  }
+
+  private limparListaDeEspera(): void {
+    if (this.cursoDaLista() === null) return;
+    const aviso = 'A indicação da lista de espera foi limpa. Escolha novamente.';
+    this.respostaDaLista.set(null);
+    this.avisoDaLista.set(aviso);
+    this.anuncio.repetir(aviso);
   }
 
   /** Apaga as recusas de oferta que a gravação anterior deixou. */
