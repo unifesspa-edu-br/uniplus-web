@@ -2950,13 +2950,16 @@ export interface components {
             readonly manifestacaoDeInteresse: null | components["schemas"]["ManifestacaoDeInteresseCodigo"];
         };
         readonly DefinirOpcoesDeCursoRequest: {
-            /** Indica se o edital pede o curso da lista de espera. */
-            readonly indicaCursoDaListaDeEspera: boolean;
             /**
              * Format: int32
              * @description Obrigatório; ausente ou nulo é recusado (422). Aceita 1 ou 2.
              */
             readonly numero: number;
+            /**
+             * @description O corpo substitui toda a declaração; ausente desliga o pedido do curso da lista de espera.
+             * @default false
+             */
+            readonly indicaCursoDaListaDeEspera: boolean;
         };
         readonly DefinirOpcoesDoDadoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3113,7 +3116,10 @@ export interface components {
                  * @enum {unknown}
                  */
                 readonly numero?: DocumentoDaConfiguracaoOpcoesDeCursoNumero;
-                /** Indica se o edital pede o curso da lista de espera. */
+                /**
+                 * Indicação de curso da lista de espera
+                 * @description Indica se o edital pede que a pessoa escolha um curso para a lista de espera. Ausente equivale a falso.
+                 */
                 readonly indicaCursoDaListaDeEspera?: boolean;
             };
             /**
@@ -4123,6 +4129,10 @@ export interface components {
              * @description Nome da unidade que oferta o curso. Campo só de leitura: ignorado na importação.
              */
             readonly unidadeOfertanteNome?: string;
+            /** Cidade do local de oferta */
+            readonly cidadeDoLocalDeOferta?: string;
+            /** Regime de turno */
+            readonly regimeDeTurno?: string;
             /**
              * Turnos
              * @description Turnos da oferta. Campo só de leitura: ignorado na importação.
@@ -5896,10 +5906,16 @@ export interface components {
             /** Format: int32 */
             readonly numeroDeOpcoesDeCurso: number;
             readonly ofertas: readonly components["schemas"]["OfertaDeCursoCertameDto"][];
+            /** Format: uuid */
+            readonly ofertaCursoListaDeEsperaId: null | string;
+            readonly indicaCursoDaListaDeEspera: boolean;
         };
         readonly EscolhasDeCursoNoComprovanteDto: {
             /** Format: int32 */
             readonly numeroDeOpcoesDeCurso: number;
+            readonly indicaCursoDaListaDeEspera: boolean;
+            /** Format: int32 */
+            readonly ordemDaOpcaoNaListaDeEspera?: null | number;
             readonly opcoesDeCurso: readonly components["schemas"]["OpcaoDeCursoDoComprovanteDto"][];
         };
         readonly EtapaCertameDto: {
@@ -6597,6 +6613,8 @@ export interface components {
             readonly aceites?: null | readonly components["schemas"]["AceiteDeTermoInput"][];
             /** Format: uuid */
             readonly ofertaCursoSegundaOpcaoId?: null | string;
+            /** Format: uuid */
+            readonly ofertaCursoListaDeEsperaId?: null | string;
         };
         readonly ItemConformidadeDto: {
             readonly codigo: string;
@@ -7087,15 +7105,15 @@ export interface components {
             readonly respostas?: null | Record<string, never>;
         };
         readonly OfertaDeCursoCertameDto: {
-            readonly nome: string;
-            readonly cidadeDoLocalDeOferta: string;
-            readonly regimeDeTurno: string;
             /** Format: uuid */
             readonly ofertaCursoOrigemId: string;
             readonly cursoNome: string;
             readonly cursoGrau: string;
             readonly unidadeOfertanteNome: string;
+            readonly cidadeDoLocalDeOferta: string;
+            readonly regimeDeTurno: string;
             readonly turnos: readonly string[];
+            readonly nome: string;
         };
         readonly OfertaEscolhidaDto: {
             /** Format: uuid */
@@ -7145,10 +7163,9 @@ export interface components {
             readonly numero: number;
         };
         readonly OpcoesDeCursoDto: {
-            /** Indica se o edital pede o curso da lista de espera. */
-            readonly indicaCursoDaListaDeEspera: boolean;
             /** Format: int32 */
             readonly numero: number;
+            readonly indicaCursoDaListaDeEspera: boolean;
         };
         readonly OpcoesDoDadoDto: {
             readonly dadoCodigo: string;
