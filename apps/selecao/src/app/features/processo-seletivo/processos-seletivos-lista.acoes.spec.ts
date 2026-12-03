@@ -64,20 +64,9 @@ describe('ProcessosSeletivosListaPage', () => {
     ]);
   });
 
-  it('oferece as inscrições do processo publicado só a quem pode consultá-las', async () => {
-    const hrefs = (): (string | null)[] =>
-      Array.from(
-        cenario.tela().querySelectorAll<HTMLAnchorElement>('tbody tr [data-label="Ações"] a'),
-      ).map((a) => a.getAttribute('href'));
-
-    await cenario.responderLista([
-      processo({
-        id: 'publicado',
-        situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO, rotulo: 'Publicado' },
-      }),
-    ]);
-    expect(hrefs()).not.toContain('/processo-seletivo/publicado/inscricoes');
-
+  /** As inscrições do processo são a aba Inscrições do acompanhamento; a lista não as oferece. */
+  it('não oferece as inscrições do processo, mantendo as demais ações', async () => {
+    cenario.controller.expectOne((r) => r.url === URL_LISTA).flush([]);
     concedidas.set(['selecao:processos:configurar', 'selecao:inscricoes:consultar']);
     cenario.voltarAListagem();
     await cenario.responderLista([
@@ -87,10 +76,18 @@ describe('ProcessosSeletivosListaPage', () => {
       }),
     ]);
 
-    expect(hrefs()).toContain('/processo-seletivo/publicado/inscricoes');
+    const acoes = Array.from(
+      cenario.tela().querySelectorAll<HTMLAnchorElement>('tbody tr [data-label="Ações"] a'),
+    );
+    expect(acoes.map((a) => a.getAttribute('href'))).toEqual([
+      '/processo-seletivo/publicado',
+      '/processo-seletivo/publicado/publicacoes',
+      '/processo-seletivo/publicado/notas-do-enem',
+    ]);
+    expect(cenario.tela().textContent).not.toMatch(/Inscrições (do processo|disponíveis)/);
   });
 
-  it('mostra a quem só consulta inscrições apenas a ação das inscrições, nos publicados', async () => {
+  it('não mostra ação a quem só consulta inscrições', async () => {
     cenario.controller.expectOne((r) => r.url === URL_LISTA).flush([]);
     concedidas.set(['selecao:inscricoes:consultar']);
     cenario.voltarAListagem();
@@ -105,16 +102,8 @@ describe('ProcessosSeletivosListaPage', () => {
       }),
     ]);
 
-    const hrefs = Array.from(
-      cenario.tela().querySelectorAll<HTMLAnchorElement>('tbody tr [data-label="Ações"] a'),
-    ).map((a) => a.getAttribute('href'));
-
-    expect(hrefs).toEqual(['/processo-seletivo/publicado/inscricoes']);
+    expect(cenario.tela().querySelectorAll('tbody tr [data-label="Ações"] a')).toHaveLength(0);
     expect(cenario.tela().textContent).not.toContain('Novo Processo');
-
-    const [rascunho, publicado] = Array.from(cenario.tela().querySelectorAll('tbody tr'));
-    expect(rascunho.textContent).toContain('Inscrições disponíveis após a publicação');
-    expect(publicado.textContent).not.toContain('Inscrições disponíveis após a publicação');
   });
 
   it('leva ao cadastro pelo atalho de novo processo', async () => {

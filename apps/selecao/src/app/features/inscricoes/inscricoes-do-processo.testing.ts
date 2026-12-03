@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import type { InscricaoDoProcessoDto, OfertaEscolhidaDto } from '@uniplus/shared-data/selecao';
 import { INSCRICAO_ENVIADA } from './situacoes-da-inscricao.testing';
 
@@ -24,3 +25,7 @@ export const FERNANDA: InscricaoDoProcessoDto = {
   cpf: { valor: '***.598.363-**', podeRevelar: false },
   enviadaEm: '2026-12-10T15:00:00Z',
 };
+
+export function criarUsuarioStub() {
+  return { isAuthenticated: signal(true), user: signal<{ id: string } | null>({ id: 'pessoa-a' }) };
+}

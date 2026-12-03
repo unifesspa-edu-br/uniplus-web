@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
   ProblemI18nService,
   STATUS_HTTP,
@@ -19,10 +20,14 @@ import {
 /** Itens por página iniciais. */
 export const PAGE_SIZE_INICIAL = 50;
 
-/** Onde a leitura da lista está; `nao-encontrado` é o 404 da API, que a tela diz com texto próprio. */
+/**
+ * Onde a leitura da lista está; `nao-encontrado` (404) e `acesso-negado` (403) são recusas da API,
+ * que a tela diz com texto próprio, e não falhas a repetir.
+ */
 export type SituacaoDaLista =
   | { readonly estado: 'lendo' }
   | { readonly estado: 'nao-encontrado' }
+  | { readonly estado: 'acesso-negado' }
   | { readonly estado: 'falha'; readonly mensagem: string }
   | { readonly estado: 'lido' };
 
@@ -34,8 +39,8 @@ interface PaginaLida {
 const SEM_PAGINA: PaginaLida = { itens: [], cursores: { anterior: null, proximo: null } };
 
 /**
- * O que a página das inscrições do processo sabe: a página corrente da lista, os cursores e o nome
- * do processo, que a própria lista traz. Provido pela página, porque descreve um processo só.
+ * O que a lista das inscrições do processo sabe: a página corrente e os cursores. Provido pelo
+ * componente da lista, porque descreve um processo só e some com ele.
  *
  * A lista mostra o que a API devolve; a decisão de visibilidade é dela. As leituras são
  * `useApiResource` (ADR-0018): trocar a página ou o limite cancela a leitura em curso, então a
@@ -46,17 +51,35 @@ const SEM_PAGINA: PaginaLida = { itens: [], cursores: { anterior: null, proximo:
 export class InscricoesDoProcesso {
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly usuario = inject(UserContextService);
 
   readonly processoId = signal<string | null>(null);
   readonly limite = signal(PAGE_SIZE_INICIAL);
+  private readonly idDoUsuario = computed(() =>
+    this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null,
+  );
+  private readonly chave = computed(() => {
+    const pessoa = this.idDoUsuario();
+    const id = this.processoId();
+    return pessoa !== null && id !== null ? `${pessoa}|${id}` : null;
+  });
+  /** Conta os descartes: a página retida só vale na leitura em que foi lida, mesmo que ninguém a tenha lido no intervalo. */
+  private readonly descartes = signal(0);
+  private readonly chaveDaLeitura = computed(() => {
+    const chave = this.chave();
+    return chave === null ? null : `${this.descartes()}|${chave}`;
+  });
   /** `undefined` é a primeira página: sem cursor, com `limit`. */
-  private readonly pagina = signal<CursorPagina | undefined>(undefined);
+  private readonly pagina = linkedSignal<string | null, CursorPagina | undefined>({
+    source: this.chave,
+    computation: () => undefined,
+  });
   /** A lista voltou à primeira página porque o cursor da navegação deixou de valer. */
   readonly recomecou = signal(false);
 
   private readonly lista = useApiResource<readonly InscricaoDoProcessoDto[]>(() => {
     const id = this.processoId();
-    if (id === null) return undefined;
+    if (this.chave() === null || id === null) return undefined;
     const pagina = this.pagina();
     return inscricoesDoProcessoRequest(this.basePath, id, {
       cursor: pagina?.cursor,
@@ -67,7 +90,7 @@ export class InscricoesDoProcesso {
 
   private readonly ultimaPagina = linkedSignal<
     {
-      readonly id: string | null;
+      readonly chave: string | null;
       readonly resultado: ApiResult<readonly InscricaoDoProcessoDto[]> | undefined;
       readonly primeira: boolean;
       readonly falhou: boolean;
@@ -75,14 +98,16 @@ export class InscricoesDoProcesso {
     PaginaLida
   >({
     source: () => ({
-      id: this.processoId(),
+      chave: this.chaveDaLeitura(),
       resultado: this.lista.value(),
       primeira: this.pagina() === undefined,
       falhou: this.lista.error() !== undefined,
     }),
     computation: (fonte, anterior) => {
       const retida =
-        anterior !== undefined && anterior.source.id === fonte.id ? anterior.value : SEM_PAGINA;
+        anterior !== undefined && anterior.source.chave === fonte.chave
+          ? anterior.value
+          : SEM_PAGINA;
       // Falha na primeira página limpa a lista; a de navegação preserva a página e os cursores.
       if (fonte.falhou || fonte.resultado?.ok === false)
         return fonte.primeira ? SEM_PAGINA : retida;
@@ -101,19 +126,16 @@ export class InscricoesDoProcesso {
 
   readonly situacao = computed<SituacaoDaLista>(() => {
     const problema = this.lista.problem();
+    if (problema?.status === STATUS_HTTP.NAO_ENCONTRADO) return { estado: 'nao-encontrado' };
+    if (problema?.status === STATUS_HTTP.SEM_PERMISSAO) return { estado: 'acesso-negado' };
     if (problema !== null) {
-      return problema.status === STATUS_HTTP.NAO_ENCONTRADO
-        ? { estado: 'nao-encontrado' }
-        : { estado: 'falha', mensagem: this.problemI18n.resolve(problema).title };
+      return { estado: 'falha', mensagem: this.problemI18n.resolve(problema).title };
     }
     if (this.lista.error() !== undefined) {
       return { estado: 'falha', mensagem: this.problemI18n.semResposta().title };
     }
     return this.lista.value() === undefined ? { estado: 'lendo' } : { estado: 'lido' };
   });
-
-  /** O processo vem em cada linha; a lista vazia não tem de onde tirar o nome. */
-  readonly nomeDoProcesso = computed(() => this.inscricoes()[0]?.processo.nome ?? null);
 
   constructor() {
     // O cursor deixou de continuar a consulta: repeti-lo repetiria a recusa, então recomeça.
@@ -130,6 +152,13 @@ export class InscricoesDoProcesso {
     this.recomecou.set(false);
     this.pagina.set(undefined);
     this.processoId.set(processoId);
+  }
+
+  descartar(): void {
+    this.descartes.update((n) => n + 1);
+    this.recomecou.set(false);
+    this.pagina.set(undefined);
+    this.processoId.set(null);
   }
 
   proximaPagina(): void {

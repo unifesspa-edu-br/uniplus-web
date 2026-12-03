@@ -132,20 +132,19 @@ describe('AcompanhamentoDoProcessoComponent', () => {
     host().remove();
   });
 
-  it('um novo processo volta a Acompanhamento', () => {
+  it('abre na aba que quem a usa indica', () => {
+    fixture.componentRef.setInput('aba', 'inscricoes');
     mostrar(lido(PROCESSO_A));
-    abrir('Relatórios');
-    mostrar({ estado: 'lendo' });
-    mostrar(lido(PROCESSO_B));
-    expect(abaSelecionada()).toBe('Acompanhamento');
+    expect(abaSelecionada()).toBe('Inscrições');
+    expect(painelVisivel()?.id).toBe('processo-painel-inscricoes');
   });
 
-  it('o mesmo processo relido, como na troca de sessão, volta a Acompanhamento', () => {
+  it('comunica a troca de aba a quem a usa', () => {
+    const trocas: string[] = [];
+    fixture.componentInstance.aba.subscribe((codigo) => trocas.push(codigo));
     mostrar(lido(PROCESSO_A));
     abrir('Notas');
-    mostrar({ estado: 'lendo' });
-    mostrar(lido(PROCESSO_A));
-    expect(abaSelecionada()).toBe('Acompanhamento');
+    expect(trocas).toEqual(['notas']);
   });
 
   it.each([

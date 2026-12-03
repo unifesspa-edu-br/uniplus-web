@@ -6,9 +6,9 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
+import { UserContextService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH, type InscricaoDoProcessoDto } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -21,18 +21,19 @@ import {
   PROCESSO,
   PROCESSO_ID,
   oferta,
+  criarUsuarioStub,
 } from './inscricoes-do-processo.testing';
 
-import {
-  InscricoesDoProcessoPage,
-  NOME_DA_INSCRICAO_SEM_DADOS,
-} from './inscricoes-do-processo.page';
+import { InscricoesDoProcessoComponent } from './inscricoes-do-processo.component';
 
 const BASE = 'http://localhost:5000';
 const ROTA_LISTA = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/inscricoes`;
 
 const concedidas = signal<readonly string[]>([]);
-const permissoesStub = { tem: (codigo: string) => concedidas().includes(codigo) };
+const permissoesStub = {
+  estado: () => 'carregada',
+  temAlguma: (...codigos: string[]) => codigos.some((codigo) => concedidas().includes(codigo)),
+};
 
 /** Liga a falha da lista fora do envelope da API, que o `apiResultInterceptor` não converte. */
 let listaQuebra = false;
@@ -41,25 +42,22 @@ const quebraALista: HttpInterceptorFn = (req, next) =>
     ? throwError(() => new Error('fora do contrato'))
     : next(req);
 
-describe('InscricoesDoProcessoPage', () => {
-  let fixture: ComponentFixture<InscricoesDoProcessoPage>;
+describe('InscricoesDoProcessoComponent', () => {
+  let fixture: ComponentFixture<InscricoesDoProcessoComponent>;
   let controller: HttpTestingController;
 
   beforeEach(() => {
-    concedidas.set([]);
+    concedidas.set(['selecao:inscricoes:consultar']);
     listaQuebra = false;
     TestBed.configureTestingModule({
-      imports: [InscricoesDoProcessoPage],
+      imports: [InscricoesDoProcessoComponent],
       providers: [
         provideHttpClient(withInterceptors([quebraALista, apiResultInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: SELECAO_BASE_PATH, useValue: BASE },
         { provide: PermissoesService, useValue: permissoesStub },
-        {
-          provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ id: PROCESSO_ID })) },
-        },
+        { provide: UserContextService, useValue: criarUsuarioStub() },
       ],
     });
     controller = TestBed.inject(HttpTestingController);
@@ -77,7 +75,8 @@ describe('InscricoesDoProcessoPage', () => {
   }
 
   async function criarPagina(): Promise<void> {
-    fixture = TestBed.createComponent(InscricoesDoProcessoPage);
+    fixture = TestBed.createComponent(InscricoesDoProcessoComponent);
+    fixture.componentRef.setInput('processoId', PROCESSO_ID);
     fixture.detectChanges();
     await propagar();
   }
@@ -105,6 +104,13 @@ describe('InscricoesDoProcessoPage', () => {
   const nomesDosLinks = (): (string | null)[] =>
     Array.from(host().querySelectorAll('tbody a')).map((a) => a.getAttribute('aria-label'));
 
+  it('não traz cabeçalho nem retorno próprios: são da página do acompanhamento', async () => {
+    await abrir([FERNANDA]);
+
+    expect(host().querySelector('ui-page-header, h1')).toBeNull();
+    expect(host().textContent).not.toContain('Voltar aos processos');
+  });
+
   it('lista o que a API devolve, com as ofertas pelo nome e o CPF mascarado', async () => {
     await abrir([FERNANDA]);
 
@@ -126,7 +132,6 @@ describe('InscricoesDoProcessoPage', () => {
       '10/12/2026, 12:00',
       '',
     ]);
-    expect(host().textContent).toContain('PSR 2027 — inscrições enviadas neste processo seletivo.');
     expect(host().textContent).not.toContain('Revelar');
   });
 
@@ -186,7 +191,7 @@ describe('InscricoesDoProcessoPage', () => {
     expect(host().querySelector('tbody a')?.getAttribute('href')).toBe(
       `/processo-seletivo/${PROCESSO_ID}/inscricoes/insc-manoel`,
     );
-    expect(nomesDosLinks()).toEqual([`${NOME_DA_INSCRICAO_SEM_DADOS}, 1ª da página`]);
+    expect(nomesDosLinks()).toEqual(['Abrir inscrição 1ª da página']);
     expect(nomesDosLinks()[0]).toContain('Abrir inscrição');
   });
 
@@ -213,12 +218,12 @@ describe('InscricoesDoProcessoPage', () => {
     expect(nomesDosLinks()).toEqual([`Abrir inscrição 1ª da página, ${DIREITO}`]);
   });
 
-  it('usa o nome de reserva, distinto por posição, só quando a linha não mostra nada', async () => {
+  it('distingue por posição os links de linhas sem dados visíveis', async () => {
     await abrir([{ id: 'i-1' }, { id: 'i-2' }]);
 
     expect(nomesDosLinks()).toEqual([
-      `${NOME_DA_INSCRICAO_SEM_DADOS}, 1ª da página`,
-      `${NOME_DA_INSCRICAO_SEM_DADOS}, 2ª da página`,
+      'Abrir inscrição 1ª da página',
+      'Abrir inscrição 2ª da página',
     ]);
   });
 
@@ -244,9 +249,7 @@ describe('InscricoesDoProcessoPage', () => {
     await abrir([]);
 
     expect(host().textContent).toContain('Nenhuma inscrição enviada');
-    expect(host().querySelector('ui-page-header')?.textContent).toContain(
-      'Inscrições do processo seletivo',
-    );
+    expect(host().textContent).not.toContain('disponíveis no momento');
     expect(host().querySelector('table')).toBeNull();
   });
 

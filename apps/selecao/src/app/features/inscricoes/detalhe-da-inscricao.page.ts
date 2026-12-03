@@ -15,6 +15,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
+import { parametrosDaAba, rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
 import { AberturaDeArquivo } from './abertura-de-arquivo';
 import { ArquivosDaInscricaoComponent } from './arquivos-da-inscricao.component';
 import { DetalheDaInscricao } from './detalhe-da-inscricao.service';
@@ -83,6 +84,12 @@ export class DetalheDaInscricaoPage {
     const processo = this.detalhe.nomeDoProcesso();
     return processo === null ? '' : `${processo} — inscrição enviada neste processo seletivo.`;
   });
+
+  /** As inscrições do processo são a aba Inscrições do acompanhamento dele. */
+  protected readonly rotaDasInscricoes = computed(() =>
+    rotaDoAcompanhamento(this.detalhe.processoId() ?? ''),
+  );
+  protected readonly abaDasInscricoes = parametrosDaAba('inscricoes');
 
   protected readonly titulo = computed(() => {
     const numero = this.inscricao()?.numeroInscricao;

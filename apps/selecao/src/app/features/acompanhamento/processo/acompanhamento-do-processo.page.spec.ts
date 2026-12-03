@@ -95,9 +95,7 @@ describe('AcompanhamentoDoProcessoPage', () => {
   it('trocar de aba mantém a trilha e os atalhos e não consulta nada', async () => {
     configurar.set(true);
     await responder('Vestibular', 'publicado');
-    harness.routeNativeElement
-      ?.querySelector<HTMLButtonElement>('#processo-aba-inscricoes')
-      ?.click();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('#processo-aba-notas')?.click();
     harness.detectChanges();
     http.expectNone(() => true);
     expect(texto()).toContain('Publicações');

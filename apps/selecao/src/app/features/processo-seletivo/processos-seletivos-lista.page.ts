@@ -160,32 +160,19 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
                           [link]="['/processo-seletivo', processo.id]"
                         />
                       }
-                      @if (!foiPublicado(processo.situacao.codigo) && !podeConfigurarProcesso()) {
-                        <span>Inscrições disponíveis após a publicação</span>
-                      }
-                      @if (foiPublicado(processo.situacao.codigo)) {
-                        @if (podeConfigurarProcesso()) {
-                          <ui-icon-button
-                            icon="pi-file"
-                            [accessibleName]="'Publicações de ' + processo.nome"
-                            tooltip="Publicações do processo"
-                            [link]="['/processo-seletivo', processo.id, 'publicacoes']"
-                          />
-                          <ui-icon-button
-                            icon="pi-file-import"
-                            [accessibleName]="'Notas do ENEM de ' + processo.nome"
-                            tooltip="Notas do ENEM do processo"
-                            [link]="['/processo-seletivo', processo.id, 'notas-do-enem']"
-                          />
-                        }
-                        @if (podeConsultarInscricoes()) {
-                          <ui-icon-button
-                            icon="pi-users"
-                            [accessibleName]="'Inscrições de ' + processo.nome"
-                            tooltip="Inscrições do processo"
-                            [link]="['/processo-seletivo', processo.id, 'inscricoes']"
-                          />
-                        }
+                      @if (foiPublicado(processo.situacao.codigo) && podeConfigurarProcesso()) {
+                        <ui-icon-button
+                          icon="pi-file"
+                          [accessibleName]="'Publicações de ' + processo.nome"
+                          tooltip="Publicações do processo"
+                          [link]="['/processo-seletivo', processo.id, 'publicacoes']"
+                        />
+                        <ui-icon-button
+                          icon="pi-file-import"
+                          [accessibleName]="'Notas do ENEM de ' + processo.nome"
+                          tooltip="Notas do ENEM do processo"
+                          [link]="['/processo-seletivo', processo.id, 'notas-do-enem']"
+                        />
                       }
                     </td>
                   </tr>
@@ -257,11 +244,6 @@ export class ProcessosSeletivosListaPage {
    */
   protected readonly podeConfigurarProcesso = computed(() =>
     this.permissoes.tem(PERMISSAO.selecao.processosConfigurar),
-  );
-
-  /** A entrada das inscrições do processo só aparece a quem a rota admite. */
-  protected readonly podeConsultarInscricoes = computed(() =>
-    this.permissoes.tem(PERMISSAO.selecao.inscricoesConsultar),
   );
 
   constructor() {

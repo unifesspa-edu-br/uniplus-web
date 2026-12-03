@@ -9,8 +9,7 @@ const { selecao } = PERMISSAO;
  * (`/dashboard`) não está aqui: basta a sessão, e ela não concede acesso a dados.
  *
  * `processo-seletivo` abre a lista de processos também a quem só consulta inscrições: ler o processo
- * publicado é aberto, e a lista leva às inscrições dele. As telas que configuram exigem
- * `processosConfigurar`, na rota de cada uma.
+ * publicado é aberto. As telas que configuram exigem `processosConfigurar`, na rota de cada uma.
  *
  * `homologacao` e `classificacao` usam `acompanhar` porque o catálogo não tem permissão própria
  * para elas.
@@ -22,7 +21,10 @@ export const PERMISSOES_DAS_TELAS = {
   classificacao: [selecao.processosAcompanhar],
 } as const satisfies Record<string, readonly CodigoDePermissao[]>;
 
-/** Permissões que abrem as inscrições de um processo, em `/processo-seletivo/:id/inscricoes`. */
+/**
+ * Permissões que abrem as inscrições de um processo: a lista, na aba Inscrições do acompanhamento,
+ * e o detalhe e os comprovantes, abaixo de `/processo-seletivo/:id/inscricoes`.
+ */
 export const PERMISSOES_DAS_INSCRICOES_DO_PROCESSO = [
   selecao.inscricoesConsultar,
 ] as const satisfies readonly CodigoDePermissao[];

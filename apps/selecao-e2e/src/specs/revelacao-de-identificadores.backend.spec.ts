@@ -209,7 +209,7 @@ test.describe('Revelação de identificadores', () => {
       browser,
       APP,
       'diogo.souza',
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      `/acompanhamento/processos/${cenario.processoId}?aba=inscricoes`,
     );
     await expect(pagina.getByRole('row', { name: /Ariel Drumond/ })).toBeVisible();
     await pagina

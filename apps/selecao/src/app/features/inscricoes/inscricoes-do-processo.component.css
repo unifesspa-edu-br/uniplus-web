@@ -2,16 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  /* Sem `min-height: 0`: como filho flex de `.page`, o host encolheria abaixo do conteúdo e o
-     `.panel` (overflow: hidden) cortaria a tabela. */
-  flex-shrink: 0;
-}
-
-.insc-page__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .insc-page__lendo {

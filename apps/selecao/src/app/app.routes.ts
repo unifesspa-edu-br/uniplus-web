@@ -5,7 +5,11 @@ import {
   PERMISSOES_DAS_INSCRICOES_DO_PROCESSO,
   PERMISSOES_DAS_TELAS,
 } from './acesso/permissoes-das-telas';
-import { redirecionaEntradaAntigaParaPainel } from './acesso/acompanhamento.guard';
+import {
+  enderecoAntigoDaListaDeInscricoes,
+  redirecionaEntradaAntigaParaPainel,
+  redirecionaListaAntigaParaAba,
+} from './acesso/acompanhamento.guard';
 
 export const appRoutes: Routes = [
   {
@@ -34,6 +38,12 @@ export const appRoutes: Routes = [
           import('./features/acompanhamento/processo/acompanhamento-do-processo.page').then(
             (m) => m.AcompanhamentoDoProcessoPage,
           ),
+      },
+      {
+        // A lista das inscrições virou a aba Inscrições do acompanhamento. Só o endereço exato da
+        // lista é redirecionado; o detalhe e os comprovantes seguem na rota abaixo, com a proteção.
+        matcher: enderecoAntigoDaListaDeInscricoes,
+        redirectTo: redirecionaListaAntigaParaAba,
       },
       {
         // Antes de `processo-seletivo`, que exige configurar o processo: ver as inscrições tem

@@ -26,9 +26,6 @@ vi.mock('./features/classificacao/classificacao', async () => ({
 vi.mock('./features/acompanhamento/processo/acompanhamento-do-processo.page', async () => ({
   AcompanhamentoDoProcessoPage: await telaVazia(),
 }));
-vi.mock('./features/inscricoes/inscricoes-do-processo.page', async () => ({
-  InscricoesDoProcessoPage: await telaVazia(),
-}));
 vi.mock('./features/inscricoes/detalhe-da-inscricao.page', async () => ({
   DetalheDaInscricaoPage: await telaVazia(),
 }));
@@ -65,7 +62,7 @@ let authStub: { authenticated: typeof autenticado; login: typeof login };
 
 const ROTAS_E_PERMISSOES = [
   ['/processo-seletivo', 'selecao:processos:configurar'],
-  ['/processo-seletivo/abc/inscricoes', 'selecao:inscricoes:consultar'],
+  ['/processo-seletivo/abc/inscricoes/i-1', 'selecao:inscricoes:consultar'],
 ] as const;
 
 /**
@@ -130,6 +127,35 @@ describe('appRoutes — permissões efetivas', () => {
       expect(login).toHaveBeenCalledWith(URL_DO_ACOMPANHAMENTO);
     });
 
+    it.each([
+      ['sem permissões', []],
+      ['com a de consultar inscrições', ['selecao:inscricoes:consultar']],
+    ] as const)(
+      'leva o endereço antigo da lista à aba Inscrições do acompanhamento, %s',
+      async (_caso, concedidas) => {
+        permissoes.set(concedidas);
+
+        for (const url of [
+          '/processo-seletivo/abc/inscricoes',
+          '/processo-seletivo/abc/inscricoes/',
+          '/processo-seletivo/abc/inscricoes?pagina=2',
+        ]) {
+          expect(await ir(url)).toBe('/acompanhamento/processos/abc?aba=inscricoes');
+        }
+      },
+    );
+
+    it('não redireciona o detalhe nem o comprovante da inscrição', async () => {
+      permissoes.set(['selecao:inscricoes:consultar', 'selecao:inscricoes:emitir-comprovante']);
+
+      for (const url of [
+        '/processo-seletivo/abc/inscricoes/i-1',
+        '/processo-seletivo/abc/inscricoes/i-1/comprovantes/1',
+      ]) {
+        expect(await ir(url)).toBe(url);
+      }
+    });
+
     it.each(['/processo-seletivo/abc', '/processo-seletivo/abc/publicacoes'])(
       'a permissão dos atalhos abre o destino %s',
       async (url) => {
@@ -175,11 +201,11 @@ describe('appRoutes — permissões efetivas', () => {
       expect(await ir('/processo-seletivo')).toBe('/processo-seletivo');
     });
 
-    it('abre as inscrições do processo a quem só as consulta, sem abrir o que configura', async () => {
+    it('abre o detalhe da inscrição a quem só consulta inscrições, sem abrir o que configura', async () => {
       permissoes.set(['selecao:inscricoes:consultar']);
 
-      expect(await ir('/processo-seletivo/abc/inscricoes')).toBe(
-        '/processo-seletivo/abc/inscricoes',
+      expect(await ir('/processo-seletivo/abc/inscricoes/i-1')).toBe(
+        '/processo-seletivo/abc/inscricoes/i-1',
       );
       for (const url of [
         '/processo-seletivo/novo',
@@ -210,10 +236,10 @@ describe('appRoutes — permissões efetivas', () => {
       );
     });
 
-    it('nega as inscrições do processo a quem só configura processos', async () => {
+    it('nega o detalhe da inscrição a quem só configura processos', async () => {
       permissoes.set(['selecao:processos:configurar']);
 
-      expect(await ir('/processo-seletivo/abc/inscricoes')).toBe('/acesso-negado');
+      expect(await ir('/processo-seletivo/abc/inscricoes/i-1')).toBe('/acesso-negado');
     });
 
     it.each([
