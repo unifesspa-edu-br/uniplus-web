@@ -1,6 +1,10 @@
 import type { Page, Route } from '@playwright/test';
 import {
   SituacaoInscricaoCodigo,
+  BlocoSistemaCodigo,
+  TipoPaginaFormularioCodigo,
+  type FormularioApresentadoDoProcessoDto,
+  type ComprovanteDaInscricaoDto,
   type InscricaoDto,
   type InscricaoRequest,
 } from '@uniplus/shared-data/selecao';
@@ -32,7 +36,7 @@ const avaliacao = {
   },
   documentos: { fases: [] },
 };
-const formulario = {
+const formulario: FormularioApresentadoDoProcessoDto = {
   codigo: 'INSCRICAO',
   obrigatorio: true,
   comprovacaoDocumental: null,
@@ -46,8 +50,8 @@ const formulario = {
         codigo: 'REVISAO',
         codigoNasRegras: null,
         ordem: 0,
-        tipo: { codigo: 'BLOCO', rotulo: 'Bloco' },
-        bloco: { codigo: 'REVISAO_E_ACEITE', rotulo: 'Revisão' },
+        tipo: { codigo: TipoPaginaFormularioCodigo.BLOCO, rotulo: 'Bloco' },
+        bloco: { codigo: BlocoSistemaCodigo.REVISAO_E_ACEITE, rotulo: 'Revisão' },
         apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
       },
     ],
@@ -122,7 +126,7 @@ const baseDoComprovante = {
   formulario: { secoes: [], derivados: [], termosAceitos: [], documentos: [] },
 };
 
-function comprovante(indica: boolean, ordem: number | null) {
+function comprovante(indica: boolean, ordem: 1 | 2 | null): ComprovanteDaInscricaoDto {
   return {
     ...baseDoComprovante,
     escolhasDeCurso: {
@@ -135,6 +139,11 @@ function comprovante(indica: boolean, ordem: number | null) {
 }
 
 type Estado = { enviado?: InscricaoRequest; indica: boolean; umaOferta: boolean };
+export const CABECALHOS_DA_API = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+  'access-control-allow-headers': 'authorization, content-type, accept, if-match, idempotency-key',
+};
 const recibo = {
   inscricaoId: ID,
   numeroInscricao: '2027-000001',
@@ -144,13 +153,15 @@ const recibo = {
 
 function responderInscricao(rota: Route, estado: Estado) {
   const url = rota.request().url();
-  if (url.endsWith('/formularios')) return rota.fulfill({ json: [formulario] });
-  if (url.endsWith('/avaliacoes')) return rota.fulfill({ json: avaliacao });
+  const headers = CABECALHOS_DA_API;
+  if (rota.request().method() === 'OPTIONS') return rota.fulfill({ status: 204, headers });
+  if (url.endsWith('/formularios')) return rota.fulfill({ headers, json: [formulario] });
+  if (url.endsWith('/avaliacoes')) return rota.fulfill({ headers, json: avaliacao });
   if (url.endsWith('/envio')) {
     estado.enviado = rota.request().postDataJSON() as InscricaoRequest;
-    return rota.fulfill({ json: recibo });
+    return rota.fulfill({ headers, json: recibo });
   }
-  return rota.fulfill({ json: inscricao(estado.indica, estado.umaOferta) });
+  return rota.fulfill({ headers, json: inscricao(estado.indica, estado.umaOferta) });
 }
 
 async function simularApi(page: Page, estado: Estado): Promise<void> {
@@ -161,6 +172,7 @@ async function simularApi(page: Page, estado: Estado): Promise<void> {
   await page.route(/\/api\/selecao\/inscricoes\/[^/]+\/comprovantes\/1$/, (rota) => {
     const id = estado.enviado?.ofertaCursoListaDeEsperaId;
     return rota.fulfill({
+      headers: CABECALHOS_DA_API,
       json: comprovante(estado.indica, id === 'oferta-2' ? 2 : id ? 1 : null),
     });
   });
