@@ -12,6 +12,7 @@ export interface TelaDaInscricao {
   readonly simulacao: SimulacaoDoFormulario;
   readonly termosAceitos: ReadonlyMap<string, readonly string[]>;
   readonly ofertas: OfertasEscolhidas;
+  readonly respostaDaLista?: string | null;
 }
 
 export interface Mudanca<T> {
@@ -28,6 +29,7 @@ export interface EdicaoDoFormulario {
 
 export interface EdicoesNaoSalvas {
   readonly formularios: readonly EdicaoDoFormulario[];
+  readonly respostaDaLista?: Mudanca<string | null>;
   readonly ofertas: Readonly<Record<keyof OfertasEscolhidas, Mudanca<string | null> | undefined>>;
 }
 
@@ -45,6 +47,7 @@ export interface AvisoDeEdicao {
 
 export interface ResultadoDasEdicoes {
   readonly formularios: readonly FormularioCarregado[];
+  readonly respostaDaLista?: string | null;
   readonly ofertas: OfertasEscolhidas;
   readonly naoReaplicadas: readonly AvisoDeEdicao[];
   readonly divergentes: readonly AvisoDeEdicao[];

@@ -304,6 +304,7 @@ export class GravacaoDaInscricao {
       simulacao: formulario.simulacao(),
       termosAceitos: formulario.termosAceitosPorFormulario(),
       ofertas: this.escolha.escolhidas(),
+      respostaDaLista: this.escolha.respostaDaLista(),
     });
   }
 

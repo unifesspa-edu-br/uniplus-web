@@ -98,12 +98,19 @@ function mudancasDasOfertas(carregada: InscricaoCarregada, tela: TelaDaInscricao
   );
 }
 
+function mudancaDaLista(carregada: InscricaoCarregada, tela: TelaDaInscricao) {
+  const anterior = carregada.inscricao.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null;
+  const valor = tela.respostaDaLista;
+  return valor !== undefined && valor !== anterior ? { anterior, valor } : undefined;
+}
+
 export function edicoesNaoSalvas(
   carregada: InscricaoCarregada,
   tela: TelaDaInscricao,
 ): EdicoesNaoSalvas {
   const ofertas = mudancasDasOfertas(carregada, tela);
   return {
+    respostaDaLista: mudancaDaLista(carregada, tela),
     formularios: carregada.formularios.map((formulario) => edicaoDoFormulario(formulario, tela)),
     ofertas: {
       ofertaCursoId: ofertas['ofertaCursoId'],
