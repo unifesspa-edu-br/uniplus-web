@@ -69,7 +69,7 @@ const CASOS: readonly CasoDeMotivo[] = [
   },
 ];
 
-const COM_CURSO = [{ ordem: 1, cursoNome: 'Medicina', cursoGrau: 'Bacharelado' }];
+const COM_CURSO = [{ ordem: 1, nome: 'Medicina (Bacharelado)' }];
 
 describe('InscricaoListaPage — rascunho que a API não permite continuar', () => {
   let cenario: CenarioDaListaDeInscricoes;

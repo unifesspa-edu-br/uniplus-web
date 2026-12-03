@@ -4,6 +4,9 @@ import { nomeDaOferta } from './nome-da-oferta';
 
 const oferta = (turnos: readonly string[]) => ({
   ofertaCursoOrigemId: 'oferta-1',
+  nome: 'Medicina',
+  cidadeDoLocalDeOferta: 'Marabá',
+  regimeDeTurno: 'REGULAR',
   cursoNome: 'Medicina',
   cursoGrau: 'Bacharelado',
   unidadeOfertanteNome: 'Campus Marabá',

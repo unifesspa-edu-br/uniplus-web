@@ -36,7 +36,7 @@ const ROTULO_DA_SITUACAO: Record<SituacaoInscricaoCodigo, string> = {
   [SituacaoInscricaoCodigo.CANCELADA]: 'Cancelada',
 };
 
-const CURSO_ESCOLHIDO = { ordem: 1, cursoNome: 'Medicina', cursoGrau: 'Bacharelado' };
+const CURSO_ESCOLHIDO = { ordem: 1, nome: 'Medicina (Bacharelado)' };
 
 type DadosDaSituacao = Pick<
   MinhaInscricaoDto,

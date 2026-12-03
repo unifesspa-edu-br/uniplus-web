@@ -73,8 +73,8 @@ describe('InscricaoListaPage', () => {
       {
         ...inscricao('p1', SituacaoInscricaoCodigo.ENVIADA, 'Medicina 2027'),
         opcoesDeCurso: [
-          { ordem: 1, cursoNome: 'Direito', cursoGrau: 'Bacharelado' },
-          { ordem: 2, cursoNome: 'Medicina', cursoGrau: 'Bacharelado' },
+          { ordem: 1, nome: 'Direito (Bacharelado)' },
+          { ordem: 2, nome: 'Medicina (Bacharelado)' },
         ],
       },
     ]);

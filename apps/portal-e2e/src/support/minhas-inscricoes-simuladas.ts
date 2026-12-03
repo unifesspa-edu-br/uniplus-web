@@ -12,7 +12,6 @@ const ROTULO_DO_MOTIVO = {
 
 export interface CursoEscolhido {
   readonly nome: string;
-  readonly grau: string;
 }
 
 export interface RascunhoSemContinuar {
@@ -30,10 +29,9 @@ const SEM_ACOES: MinhaInscricaoDto['acoes'] = {
 };
 
 function opcoesDeCurso(cursos: readonly CursoEscolhido[]): MinhaInscricaoDto['opcoesDeCurso'] {
-  return cursos.map(({ nome, grau }, posicao) => ({
+  return cursos.map(({ nome }, posicao) => ({
     ordem: posicao + 1,
-    cursoNome: nome,
-    cursoGrau: grau,
+    nome,
   }));
 }
 

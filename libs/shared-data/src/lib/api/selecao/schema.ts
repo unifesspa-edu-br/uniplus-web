@@ -7087,6 +7087,9 @@ export interface components {
             readonly respostas?: null | Record<string, never>;
         };
         readonly OfertaDeCursoCertameDto: {
+            readonly nome: string;
+            readonly cidadeDoLocalDeOferta: string;
+            readonly regimeDeTurno: string;
             /** Format: uuid */
             readonly ofertaCursoOrigemId: string;
             readonly cursoNome: string;
@@ -7104,8 +7107,7 @@ export interface components {
         readonly OpcaoDeCursoDaInscricaoDto: {
             /** Format: int32 */
             readonly ordem: number;
-            readonly cursoNome: string;
-            readonly cursoGrau: string;
+            readonly nome: string;
         };
         readonly OpcaoDeCursoDoComprovanteDto: {
             /** Format: int32 */
