@@ -46,6 +46,7 @@ export interface WizardDraft {
    */
   opcoesDeCurso: {
     numero: string;
+    indicaCursoDaListaDeEspera: boolean;
   };
   identificacao: {
     nome: string;

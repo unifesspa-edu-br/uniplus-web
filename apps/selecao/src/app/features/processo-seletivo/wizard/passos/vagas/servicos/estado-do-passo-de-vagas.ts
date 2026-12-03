@@ -205,6 +205,9 @@ export class EstadoDoPassoDeVagas {
   /** Só o quadro alterado precisa ser simulado: o gravado e intacto já foi conferido ao gravar. */
   readonly faltaSimular = computed(() => this.quadroAlterado() && !this.simulacaoCobreOQuadro());
 
+  readonly indicaCursoDaListaDeEspera = computed(
+    () => this.store.draft().opcoesDeCurso.indicaCursoDaListaDeEspera,
+  );
   readonly numeroDeOpcoes = computed(() => this.store.draft().opcoesDeCurso.numero);
   readonly opcoesLidas = computed(() => rotuloDasOpcoes(this.numeroDeOpcoes()));
 

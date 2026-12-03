@@ -54,7 +54,10 @@ export function hidratarDraft(draft: WizardDraft, dto: ProcessoSeletivoDto): Wiz
 
 function ofertaDe(dto: ProcessoSeletivoDto): Pick<WizardDraft, 'opcoesDeCurso' | 'vagas'> {
   return {
-    opcoesDeCurso: { numero: comoTexto(dto.opcoesDeCurso?.numero) },
+    opcoesDeCurso: {
+      numero: comoTexto(dto.opcoesDeCurso?.numero),
+      indicaCursoDaListaDeEspera: dto.opcoesDeCurso?.indicaCursoDaListaDeEspera ?? false,
+    },
     vagas: { ofertas: distribuicoesDe(dto), cascata: cascataDe(dto) },
   };
 }

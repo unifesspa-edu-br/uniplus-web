@@ -106,7 +106,7 @@ describe('VagasPassoComponent — número de opções de curso', () => {
     await proximoTick();
     const opcoes = controller.expectOne(ROTA_OPCOES);
     expect(opcoes.request.method).toBe('PUT');
-    expect(opcoes.request.body).toEqual({ numero: 2 });
+    expect(opcoes.request.body).toEqual({ numero: 2, indicaCursoDaListaDeEspera: false });
     expect(opcoes.request.headers.get('Idempotency-Key')).toBeTruthy();
     opcoes.flush(null, SEM_CORPO);
 
@@ -116,12 +116,15 @@ describe('VagasPassoComponent — número de opções de curso', () => {
   it('reduzir cursos e opções grava o número primeiro e só então a distribuição', async () => {
     gravado(2);
     ofertas(OFERTA);
+    store.patchObjectSection('opcoesDeCurso', { indicaCursoDaListaDeEspera: true });
     escolherNumero('1');
 
     const gravacao = componente.persistir();
     // A distribuição só sai depois de o número baixar: com a ordem inversa o servidor a recusaria.
     controller.expectNone(ROTA_DISTRIBUICAO);
-    controller.expectOne(ROTA_OPCOES).flush(null, SEM_CORPO);
+    const opcoes = controller.expectOne(ROTA_OPCOES);
+    expect(opcoes.request.body).toEqual({ numero: 1, indicaCursoDaListaDeEspera: true });
+    opcoes.flush(null, SEM_CORPO);
     await proximoTick();
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, SEM_CORPO);
 
