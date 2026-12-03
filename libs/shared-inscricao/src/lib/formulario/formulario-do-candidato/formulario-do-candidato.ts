@@ -1,3 +1,4 @@
+import { acompanharFocoDoCampo } from './foco-do-campo';
 import { destinoAtualDaRecusa } from './ocorrencias-na-tela';
 import { emitirAoMudar } from './emitir-ao-mudar';
 import {
@@ -103,7 +104,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   private readonly municipios = inject(NomesDeMunicipios);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
-
   readonly formulario = input.required<FormularioDoCandidato>();
   /** O que o processo acrescenta ao formulário: a fase e as dependências da avaliação; nulo fora de um processo. */
   readonly noProcesso = input<FormularioNoProcesso | null>(null);
@@ -192,14 +192,12 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly campoDeOutroFormulario = output<string>();
   /** O candidato pediu para calcular de novo a avaliação depois de uma falha. */
   readonly tentarAvaliarDeNovo = output<void>();
-
   protected readonly BLOCO_MODALIDADES_CALCULADAS = BLOCO_MODALIDADES_CALCULADAS;
   protected readonly BLOCO_COMPROVACAO_DOCUMENTAL = BLOCO_COMPROVACAO_DOCUMENTAL;
   protected readonly BLOCO_REVISAO_E_ACEITE = BLOCO_REVISAO_E_ACEITE;
   protected readonly mensagemDosErros = mensagemDosErros;
   protected readonly tituloDasRecusas = tituloDasRecusas;
   protected readonly tituloDasPerguntasQueFaltam = tituloDasPerguntasQueFaltam;
-
   protected readonly partida = computed(() => ({
     formulario: this.formulario(),
     inicial: this.inicial(),
@@ -347,6 +345,12 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   });
 
   constructor() {
+    acompanharFocoDoCampo(
+      this.injector,
+      this.elemento,
+      () => this.navegacao.passoAtual(),
+      () => this.titulo()?.nativeElement ?? null,
+    );
     emitirAoMudar(this.simulacao, this.simulacaoChange);
     emitirAoMudar(this.termosAceitos, this.termosAceitosChange);
   }
