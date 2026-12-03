@@ -13,3 +13,14 @@ export function alternativasDaListaDeEspera(
 export function cursoDaListaDeEspera(resposta: string | null): string | null {
   return resposta === NAO_PARTICIPAR ? null : resposta;
 }
+
+export function resumoDaListaDeEspera(
+  indica: boolean,
+  resposta: string | null,
+  ofertas: readonly OfertaDaInscricao[],
+): string | null {
+  if (!indica) return null;
+  if (resposta === null) return 'Ainda não escolhida';
+  if (resposta === NAO_PARTICIPAR) return 'não participa';
+  return ofertas.find((oferta) => oferta.id === resposta)?.nome ?? 'Ainda não escolhida';
+}

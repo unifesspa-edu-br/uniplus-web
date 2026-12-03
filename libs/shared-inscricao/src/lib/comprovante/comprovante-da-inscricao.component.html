@@ -64,6 +64,9 @@
       @for (opcao of opcoes(); track opcao.rotulo) {
         <ng-template uiDado [rotulo]="opcao.rotulo" [valor]="opcao.exibicao"></ng-template>
       }
+      @if (listaDeEspera(); as lista) {
+        <ng-template uiDado rotulo="Lista de espera" [valor]="lista"></ng-template>
+      }
     </ui-lista-de-dados>
   </ui-secao-de-documento>
 }

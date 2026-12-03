@@ -340,8 +340,9 @@ export class GravacaoDaInscricao {
    */
   private exibirRecusa(falha: ApiFailure, ambigua: boolean): void {
     const recusas = separarRecusas(falha.problem.errors);
+    const campos = this.escolha.separarRecusasDaLista?.(recusas.porCampo) ?? recusas.porCampo;
     const dasOfertas = this.mostrarRecusasDasOfertas(recusas.daOferta, recusas.daSegunda);
-    if (recusas.porCampo.length > 0) this.errosDoServidor.set(recusas.porCampo);
+    if (campos.length > 0) this.errosDoServidor.set(campos);
     const textoGeral = juntarTextos([dasOfertas.textoGeral, ...recusas.gerais]);
     if (textoGeral !== null) this.recusaGeral.set(recusaGeralComCausa(textoGeral, ambigua));
     const total = recusas.porCampo.length + dasOfertas.mostradas;

@@ -50,3 +50,13 @@ function opcaoDeclarada(opcao: OpcaoDeclarada, rotulo: string): OpcaoDeCursoExib
 function segundaNaoDeclarada(rotulo: string): OpcaoDeCursoExibida {
   return { rotulo, curso: null, exibicao: 'Não declarada', modalidades: null };
 }
+
+export function listaDeEsperaDoComprovante(comprovante: OpcoesDoComprovante): string | null {
+  if (!comprovante.indicaCursoDaListaDeEspera) return null;
+  if (comprovante.ordemDaOpcaoNaListaDeEspera == null) return 'Não participa';
+  return (
+    comprovante.opcoesDeCurso.find(
+      (opcao) => opcao.ordem === comprovante.ordemDaOpcaoNaListaDeEspera,
+    )?.nome ?? 'Curso não identificado'
+  );
+}
