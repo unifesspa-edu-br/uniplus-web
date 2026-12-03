@@ -42,7 +42,7 @@ const SNAPSHOT = dtoComCronograma({
       modalidades: [{ ...DISTRIBUICAO.modalidades[0], regraDeAplicabilidade: [] }],
     },
   ],
-  opcoesDeCurso: { numero: 1 },
+  opcoesDeCurso: { numero: 1, indicaCursoDaListaDeEspera: false },
 });
 
 describe('Fechamento da distribuição de vagas pela página', () => {

@@ -179,7 +179,10 @@ export class GravacaoDasVagas {
   }
 
   private async gravarNumeroDeOpcoes(processoId: string, geracao: number, numero: number) {
-    const resultado = await this.cadastro.definirOpcoesDeCurso(processoId, { numero });
+    const resultado = await this.cadastro.definirOpcoesDeCurso(processoId, {
+      numero,
+      indicaCursoDaListaDeEspera: this.estado.indicaCursoDaListaDeEspera(),
+    });
     if (resultado.ok && geracao === this.store.geracao()) {
       this.store.opcoesDeCursoGravadas.set(numero);
     }

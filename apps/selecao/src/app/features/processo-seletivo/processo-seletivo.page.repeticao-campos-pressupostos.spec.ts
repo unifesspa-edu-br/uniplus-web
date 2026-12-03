@@ -69,7 +69,7 @@ const detalhe = (criado: boolean) =>
     formularios: criado ? [GRAVADO] : [],
     regrasDerivacao: [],
     distribuicaoVagas: [DISTRIBUICAO_COM_REGRA],
-    opcoesDeCurso: { numero: 1 },
+    opcoesDeCurso: { numero: 1, indicaCursoDaListaDeEspera: false },
   });
 
 describe('Cabeçalho dos campos pressupostos pela página', () => {

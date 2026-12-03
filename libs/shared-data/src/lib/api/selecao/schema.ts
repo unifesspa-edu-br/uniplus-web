@@ -2950,6 +2950,8 @@ export interface components {
             readonly manifestacaoDeInteresse: null | components["schemas"]["ManifestacaoDeInteresseCodigo"];
         };
         readonly DefinirOpcoesDeCursoRequest: {
+            /** Indica se o edital pede o curso da lista de espera. */
+            readonly indicaCursoDaListaDeEspera: boolean;
             /**
              * Format: int32
              * @description Obrigatório; ausente ou nulo é recusado (422). Aceita 1 ou 2.
@@ -7139,6 +7141,8 @@ export interface components {
             readonly numero: number;
         };
         readonly OpcoesDeCursoDto: {
+            /** Indica se o edital pede o curso da lista de espera. */
+            readonly indicaCursoDaListaDeEspera: boolean;
             /** Format: int32 */
             readonly numero: number;
         };
