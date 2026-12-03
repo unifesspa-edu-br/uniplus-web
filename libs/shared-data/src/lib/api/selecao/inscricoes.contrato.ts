@@ -27,13 +27,21 @@ type FormularioDaInscricaoDto = Omit<
   readonly grupos: GruposDaInscricao;
 };
 
-export type InscricaoDto = Omit<Schemas['InscricaoDto'], 'formulario'> & {
+export type InscricaoDto = Omit<Schemas['InscricaoDto'], 'formulario' | 'escolhasDeCurso'> & {
   readonly formulario: FormularioDaInscricaoDto;
+  readonly escolhasDeCurso: Schemas['EscolhasDeCursoDaInscricaoDto'] & {
+    /** Oferta indicada para a lista de espera, quando houver. */
+    readonly ofertaCursoListaDeEsperaId?: string | null;
+    /** A versão do edital pede a indicação para a lista de espera. */
+    readonly indicaCursoDaListaDeEspera?: boolean;
+  };
 };
 
 export type InscricaoRequest = Omit<Schemas['InscricaoRequest'], 'respostas' | 'grupos'> & {
   readonly respostas: RespostasDaInscricao | null;
   readonly grupos: GruposDaInscricao | null;
+  /** Oferta indicada para a lista de espera; nulo significa não participar. */
+  readonly ofertaCursoListaDeEsperaId?: string | null;
 };
 
 /**

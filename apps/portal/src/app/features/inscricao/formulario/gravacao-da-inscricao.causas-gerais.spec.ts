@@ -54,6 +54,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
               ({
                 eTag: 'v1',
                 formulario: { respostas: {}, grupos: {} },
+                escolhasDeCurso: { ofertaCursoListaDeEsperaId: null },
               }) as unknown as InscricaoDto,
             formularios: () => [],
             precisaRecarregar: () => false,

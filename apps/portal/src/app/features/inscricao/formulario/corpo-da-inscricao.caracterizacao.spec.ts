@@ -13,6 +13,24 @@ import { inscricao } from './inscricao-do-candidato.page.testing';
 
 const SEM_OFERTAS: OfertasEscolhidas = { ofertaCursoId: null, ofertaCursoSegundaOpcaoId: null };
 
+describe('indicação da lista de espera na gravação', () => {
+  it.each(['oferta-1', null])('grava a indicação %s sem incluí-la na avaliação', (indicacao) => {
+    const avaliacao = corpoDaAvaliacao(inscricao(), {}, SEM_OFERTAS);
+    expect(avaliacao).not.toHaveProperty('ofertaCursoListaDeEsperaId');
+    expect(corpoDaGravacao(avaliacao, new Map(), [], indicacao).ofertaCursoListaDeEsperaId)
+      .toBe(indicacao);
+  });
+
+  it('considera a indicação na comparação do conteúdo gravado', () => {
+    const anterior = inscricao();
+    const posterior = {
+      ...anterior,
+      escolhasDeCurso: { ...anterior.escolhasDeCurso, ofertaCursoListaDeEsperaId: 'oferta-1' },
+    };
+    expect(mesmoConteudoGravado(anterior, posterior)).toBe(false);
+  });
+});
+
 describe('corpoDaAvaliacao: as respostas como o servidor as mescla ao gravado', () => {
   it('leva as respostas da tela e as ofertas escolhidas', () => {
     const ofertas = { ofertaCursoId: 'oferta-1', ofertaCursoSegundaOpcaoId: 'oferta-2' };

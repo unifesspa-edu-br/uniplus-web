@@ -68,6 +68,7 @@ describe('Inscrição: idade no dia do envio', () => {
       ],
       ofertaCursoId: 'oferta-1',
       ofertaCursoSegundaOpcaoId: null,
+      ofertaCursoListaDeEsperaId: null,
     };
   }
 
