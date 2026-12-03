@@ -76,6 +76,8 @@ export class EscolhaDoCursoComponent {
 
   /** O primeiro campo recusado: a 2ª opção só quando a 1ª não foi recusada e a 2ª aceita escolha. */
   campoRecusado(primeiraRecusada: boolean): HTMLElement | null {
+    if (this.erroLista() && !primeiraRecusada && !this.erroDaSegundaOferta())
+      return this.grupoDaLista()?.nativeElement.querySelector('input') ?? null;
     const segunda = this.seletorDaSegundaOferta()?.nativeElement;
     return !primeiraRecusada && segunda && !segunda.disabled ? segunda : this.campoDaPrimeira();
   }

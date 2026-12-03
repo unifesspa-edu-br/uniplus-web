@@ -48,7 +48,14 @@ export type InscricaoRequest = Omit<Schemas['InscricaoRequest'], 'respostas' | '
  * O comprovante de um envio, pronto para exibir: rótulos, seções, nomes de termos e de cursos são os
  * da versão em que a inscrição foi enviada. A resposta de cada item vem em JSON; o `tipo` diz como lê-la.
  */
-export type ComprovanteDaInscricaoDto = Schemas['ComprovanteDaInscricaoDto'];
+export type ComprovanteDaInscricaoDto = Omit<Schemas['ComprovanteDaInscricaoDto'], 'escolhasDeCurso'> & {
+  readonly escolhasDeCurso: Schemas['EscolhasDeCursoNoComprovanteDto'] & {
+    /** O edital pede a indicação de curso para a lista de espera. */
+    readonly indicaCursoDaListaDeEspera?: boolean;
+    /** Ordem da opção indicada, ou nulo quando não participa. */
+    readonly ordemDaOpcaoNaListaDeEspera?: 1 | 2 | null;
+  };
+};
 
 export type DocumentoDoComprovanteDto = Schemas['DocumentoDoComprovanteDto'];
 
