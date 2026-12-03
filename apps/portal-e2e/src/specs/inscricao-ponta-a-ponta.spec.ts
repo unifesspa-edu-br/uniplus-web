@@ -95,7 +95,9 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await campo(page, 'Nome da mãe').fill('');
       const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
       await expect(enviar).toBeDisabled();
-      await expect(enviar).toHaveAccessibleDescription(/Falta(m)? corrigir \d+ (item|itens)\./);
+      await expect(enviar).toHaveAccessibleDescription(
+        /^Há campos a corrigir\. Volte às seções pelo indicador de passos\./,
+      );
       const mae = campo(page, 'Nome da mãe');
       await page.getByRole('button', { name: /^Próxim[ao] (seção|passo)$/ }).click();
       await irParaSecao(page, 'Dados do candidato');

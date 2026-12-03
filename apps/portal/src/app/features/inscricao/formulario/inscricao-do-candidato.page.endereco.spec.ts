@@ -205,7 +205,7 @@ describe('endereço da inscrição', () => {
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toHaveLength(0);
-    expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain('Falta');
+    expect(tela.querySelector('#inscricao-motivo-envio')).toBeNull();
     await cenario.clicar(botao(tela, 'Avançar para'));
     conferirMensagem(tela, 'bairro', 'Informe o bairro.');
     conferirMensagem(tela, 'logradouro', 'Informe o logradouro (rua, avenida ou similar).');

@@ -224,7 +224,7 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
 
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
     const motivo = tela.querySelector('#inscricao-motivo-envio');
-    expect(motivo?.textContent).toContain('Faltam corrigir 2 itens.');
+    expect(motivo).toBeNull();
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(cenario.servico.enviados).toEqual([]);
@@ -377,7 +377,7 @@ describe('InscricaoDoCandidatoPage: um formulário obrigatório', () => {
     const tela = await cenario.abrir();
 
     expect(tela.querySelector(ESCOLHA_DE_FORMULARIO)).toBeNull();
-    expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).not.toContain('Inscrição —');
+    expect(tela.textContent).not.toContain('Inscrição —');
   });
 
   it('o resumo de recusas não cita o formulário de origem', async () => {

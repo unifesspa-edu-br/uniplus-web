@@ -201,22 +201,18 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.escolha.temRecusa() ? PASSO_DO_CURSO : null,
   );
 
-  /**
-   * Por que o envio ainda não segue, ou `null` quando os formulários estão válidos. Conta as perguntas e
-   * os aceites das seções de todos eles, e o documento obrigatório ainda em verificação. Os demais
-   * documentos obrigatórios ficam com a API, que recusa o envio: a situação de cada documento não basta,
-   * porque a alternativa não escolhida de um grupo "um ou outro" atendido continua pendente.
-   */
+  /** A contagem de pendências fica de fora de propósito: não se repete no fechamento. */
   protected readonly motivoDoEnvioBloqueado = computed<string | null>(() => {
     const partes: string[] = [];
     if (this.escolha.semCurso()) partes.push('Escolha o curso.');
     if (this.escolha.faltaLista()) partes.push('Falta responder à pergunta da lista de espera.');
-    const total = this.preenchimento.pendencias().reduce((soma, s) => soma + s.quantidade, 0);
-    if (total > 0)
-      partes.push(total === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${total} itens.`);
     if (this.preenchimento.aguardaVerificacaoDosDocumentos()) partes.push(AGUARDE_A_VERIFICACAO);
     return partes.length > 0 ? partes.join(' ') : null;
   });
+
+  protected readonly faltaCorrigir = computed(() =>
+    this.preenchimento.pendencias().some((secao) => secao.quantidade > 0),
+  );
 
   protected readonly avaliacaoNaTela = computed(() =>
     this.escolha.comOpcoesDeCurso(this.avaliacao.naTela()),
@@ -351,7 +347,11 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   protected enviar(): void {
     if (this.escolha.semCurso() || this.escolha.faltaLista()) return this.recusarCursoAusente();
-    if (this.preenchimento.pronto() && this.motivoDoEnvioBloqueado() === null)
+    if (
+      this.preenchimento.pronto() &&
+      this.motivoDoEnvioBloqueado() === null &&
+      !this.faltaCorrigir()
+    )
       this.gravacao.enviar(this.preenchimento);
   }
 

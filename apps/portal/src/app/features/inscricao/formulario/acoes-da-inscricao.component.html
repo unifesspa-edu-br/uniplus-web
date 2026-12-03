@@ -84,6 +84,12 @@
       {{ operacao() === 'enviando' ? 'Enviando…' : 'Enviar inscrição' }}
     </button>
   </div>
+  @if (faltaCorrigir()) {
+    <span class="sr-only" id="inscricao-pendencias-envio">
+      Há campos a corrigir. Volte às seções pelo indicador de passos. Ao tentar avançar de uma seção
+      com pendência, o foco vai ao primeiro campo pendente e o leitor de tela diz o que falta.
+    </span>
+  }
   @if (semCurso() && !bloqueada()) {
     <span class="sr-only" id="inscricao-ir-ao-curso">
       Ao acionar, você será levado ao passo do curso para resolver a pendência.
