@@ -1,12 +1,12 @@
 import type { Page, Route } from '@playwright/test';
-import {
+import type {
   SituacaoInscricaoCodigo,
   BlocoSistemaCodigo,
   TipoPaginaFormularioCodigo,
-  type FormularioApresentadoDoProcessoDto,
-  type ComprovanteDaInscricaoDto,
-  type InscricaoDto,
-  type InscricaoRequest,
+  FormularioApresentadoDoProcessoDto,
+  ComprovanteDaInscricaoDto,
+  InscricaoDto,
+  InscricaoRequest,
 } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from './keycloak-login';
@@ -50,8 +50,8 @@ const formulario: FormularioApresentadoDoProcessoDto = {
         codigo: 'REVISAO',
         codigoNasRegras: null,
         ordem: 0,
-        tipo: { codigo: TipoPaginaFormularioCodigo.BLOCO, rotulo: 'Bloco' },
-        bloco: { codigo: BlocoSistemaCodigo.REVISAO_E_ACEITE, rotulo: 'Revisão' },
+        tipo: { codigo: 'BLOCO' as TipoPaginaFormularioCodigo, rotulo: 'Bloco' },
+        bloco: { codigo: 'REVISAO_E_ACEITE' as BlocoSistemaCodigo, rotulo: 'Revisão' },
         apresentacao: { titulo: 'Revisão e aceite', descricao: null, aviso: null },
       },
     ],
@@ -65,7 +65,7 @@ const formulario: FormularioApresentadoDoProcessoDto = {
 const baseDaInscricao = {
   id: ID,
   processoSeletivoId: PROCESSO_ID,
-  situacao: { codigo: SituacaoInscricaoCodigo.RASCUNHO, rotulo: 'Rascunho' },
+  situacao: { codigo: 'RASCUNHO' as SituacaoInscricaoCodigo, rotulo: 'Rascunho' },
   numeroInscricao: null,
   eTag: '"inscricao:1"',
   formulario: {
