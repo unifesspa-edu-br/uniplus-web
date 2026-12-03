@@ -33,8 +33,8 @@ const MENSAGEM_PERIODO_NAO_INICIADO =
   'O período de inscrições deste processo seletivo ainda não começou. Você poderá continuar sua inscrição quando ele começar.';
 
 const CURSOS_ESCOLHIDOS = [
-  { nome: 'Medicina (Bacharelado)' },
-  { nome: 'Direito (Bacharelado)' },
+  { nome: 'Medicina (Bacharelado) — Unidade Exemplo — Marabá — Matutino' },
+  { nome: 'Direito (Bacharelado) — Unidade Exemplo — Xinguara — Integral (Vespertino e Noturno)' },
 ];
 
 const RASCUNHO_ENCERRADO = rascunhoSemContinuar({
@@ -102,7 +102,7 @@ test.describe('Minhas inscrições — rascunho que não pode continuar @aaa', (
       PROCESSO_ENCERRADO,
       'Não enviada',
       MENSAGEM_PRAZO_ENCERRADO,
-      /^1ª\s+opção\s+Medicina\s+\(Bacharelado\)\s*2ª\s+opção\s+Direito\s+\(Bacharelado\)$/,
+      /^1ª\s+opção\s+Medicina\s+\(Bacharelado\)\s+—\s+Unidade Exemplo\s+—\s+Marabá\s+—\s+Matutino\s*2ª\s+opção\s+Direito\s+\(Bacharelado\)\s+—\s+Unidade Exemplo\s+—\s+Xinguara\s+—\s+Integral \(Vespertino e Noturno\)$/,
     ]);
   });
 
@@ -114,8 +114,8 @@ test.describe('Minhas inscrições — rascunho que não pode continuar @aaa', (
       PROCESSO_ENCERRADO,
       'Não enviada',
       MENSAGEM_PRAZO_ENCERRADO,
-      'Medicina (Bacharelado)',
-      'Direito (Bacharelado)',
+      CURSOS_ESCOLHIDOS[0].nome,
+      CURSOS_ESCOLHIDOS[1].nome,
     ]);
   });
 });
