@@ -44,7 +44,11 @@ describe('lista de espera na inscrição', () => {
     };
     const tela = await cenario.abrir();
     await cenario.irAoPasso(tela, 'Dados pessoais');
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    const enviar = botao(tela, 'Enviar inscrição');
+    expect(enviar.getAttribute('aria-disabled')).toBeNull();
+    expect(enviar.getAttribute('aria-describedby')).toContain('inscricao-ir-ao-curso');
+    expect(tela.querySelector('#inscricao-ir-ao-curso')?.textContent).toContain('passo do curso');
+    await cenario.clicar(enviar);
     await passarOTempo(0);
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('#lista-erro')?.textContent).toContain(
@@ -67,5 +71,4 @@ describe('lista de espera na inscrição', () => {
     expect(cenario.servico.enviados).toHaveLength(1);
     expect(cenario.servico.enviados[0].ofertaCursoListaDeEsperaId).toBe(MEDICINA.id);
   });
-
 });

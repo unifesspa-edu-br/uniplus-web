@@ -230,13 +230,13 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(botaoDoMotivo?.textContent).toContain('Escolher o curso');
   });
 
-  it('sem curso o envio fica inativo e o link do motivo leva o foco ao seletor do curso', async () => {
+  it('sem curso o envio fica disponível e o link do motivo leva o foco ao seletor do curso', async () => {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
     await cenario.clicar(passos(tela)[1]);
 
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain(
       'Escolha o curso.',
     );
