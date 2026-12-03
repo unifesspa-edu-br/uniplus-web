@@ -9,7 +9,6 @@ import {
 const ROTULO = 'O edital pede o curso da lista de espera';
 
 async function ligar(page: Page, servidor: ServidorDasOpcoes): Promise<void> {
-  await expect(page.getByLabel(ROTULO)).not.toBeChecked();
   await page.getByLabel('Número de opções de curso').selectOption('2');
   await page.getByLabel(ROTULO).check();
   await gravarVagas(page);
@@ -39,6 +38,7 @@ async function desligar(page: Page, servidor: ServidorDasOpcoes, info: TestInfo)
 
 test('grava, reabre e preserva o pedido ao mudar somente o número', async ({ page }, info) => {
   const servidor = await abrirComServidor(page, info);
+  await expect(page.getByLabel(ROTULO)).not.toBeChecked();
   await ligar(page, servidor);
   await reduzir(page, servidor, info);
   await desligar(page, servidor, info);
