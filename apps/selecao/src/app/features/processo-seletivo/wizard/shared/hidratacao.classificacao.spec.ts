@@ -96,11 +96,19 @@ const CRITERIOS_DESEMPATE = [
 
 describe('hidratarDraft — classificação, Fator de Atenuação e desempate (UNI-REQ-0482)', () => {
   it('projeta o número de opções de curso, e o deixa vazio quando o processo não o declarou', () => {
-    const declarado = dtoComCronograma({ opcoesDeCurso: { numero: 2, indicaCursoDaListaDeEspera: true } });
+    const declarado = dtoComCronograma({
+      opcoesDeCurso: { numero: 2, indicaCursoDaListaDeEspera: true },
+    });
     const semDeclarar = dtoComCronograma({ opcoesDeCurso: null });
 
-    expect(hidratarDraft(DRAFT, declarado).opcoesDeCurso).toEqual({ numero: '2', indicaCursoDaListaDeEspera: true });
-    expect(hidratarDraft(DRAFT, semDeclarar).opcoesDeCurso).toEqual({ numero: '', indicaCursoDaListaDeEspera: false });
+    expect(hidratarDraft(DRAFT, declarado).opcoesDeCurso).toEqual({
+      numero: '2',
+      indicaCursoDaListaDeEspera: true,
+    });
+    expect(hidratarDraft(DRAFT, semDeclarar).opcoesDeCurso).toEqual({
+      numero: '',
+      indicaCursoDaListaDeEspera: false,
+    });
   });
 
   it('projeta a classificação inteira, inclusive as regras de eliminação', () => {

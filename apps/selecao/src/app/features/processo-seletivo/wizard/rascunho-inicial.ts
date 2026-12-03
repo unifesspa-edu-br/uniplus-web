@@ -30,7 +30,10 @@ export function rascunhoInicial(): WizardDraft {
 }
 
 function ofertaInicial(): Pick<WizardDraft, 'opcoesDeCurso' | 'vagas'> {
-  return { opcoesDeCurso: { numero: '', indicaCursoDaListaDeEspera: false }, vagas: { ofertas: [], cascata: null } };
+  return {
+    opcoesDeCurso: { numero: '', indicaCursoDaListaDeEspera: false },
+    vagas: { ofertas: [], cascata: null },
+  };
 }
 
 export function regrasDaClassificacaoIniciais(): RegrasDaClassificacao {

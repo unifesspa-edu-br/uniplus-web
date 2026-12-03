@@ -9,7 +9,9 @@ test('a escolha apresenta os nomes completos devolvidos pela API', async ({ page
     if (rota.request().method() !== 'POST') return rota.fallback();
     const resposta = await rota.fetch();
     if (!resposta.ok()) return rota.fulfill({ response: resposta });
-    const inscricao = (await resposta.json()) as { escolhasDeCurso: { ofertas: { nome: string }[] } };
+    const inscricao = (await resposta.json()) as {
+      escolhasDeCurso: { ofertas: { nome: string }[] };
+    };
     nomes = inscricao.escolhasDeCurso.ofertas.map((oferta) => oferta.nome);
     return rota.fulfill({ response: resposta });
   });

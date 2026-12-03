@@ -17,8 +17,9 @@ describe('indicação da lista de espera na gravação', () => {
   it.each(['oferta-1', null])('grava a indicação %s sem incluí-la na avaliação', (indicacao) => {
     const avaliacao = corpoDaAvaliacao(inscricao(), {}, SEM_OFERTAS);
     expect(avaliacao).not.toHaveProperty('ofertaCursoListaDeEsperaId');
-    expect(corpoDaGravacao(avaliacao, new Map(), [], indicacao).ofertaCursoListaDeEsperaId)
-      .toBe(indicacao);
+    expect(corpoDaGravacao(avaliacao, new Map(), [], indicacao).ofertaCursoListaDeEsperaId).toBe(
+      indicacao,
+    );
   });
 
   it('considera a indicação na comparação do conteúdo gravado', () => {

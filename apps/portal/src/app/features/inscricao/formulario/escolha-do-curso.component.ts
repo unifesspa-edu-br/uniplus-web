@@ -52,18 +52,20 @@ export class EscolhaDoCursoComponent {
   protected readonly busca = signal('');
   protected readonly ofertasFiltradas = computed(() => this.filtrar(this.ofertas()));
   protected readonly segundaFiltrada = computed(() => this.filtrar(this.ofertasDaSegunda()));
-  protected readonly nomeDaPrimeira = computed(() =>
-    this.ofertas().find((oferta) => oferta.id === this.ofertaEscolhida())?.nome,
+  protected readonly nomeDaPrimeira = computed(
+    () => this.ofertas().find((oferta) => oferta.id === this.ofertaEscolhida())?.nome,
   );
-  protected readonly nomeDaSegunda = computed(() =>
-    this.ofertas().find((oferta) => oferta.id === this.segundaEscolhida())?.nome,
+  protected readonly nomeDaSegunda = computed(
+    () => this.ofertas().find((oferta) => oferta.id === this.segundaEscolhida())?.nome,
   );
 
   private filtrar(ofertas: readonly OfertaDaInscricao[]): readonly OfertaDaInscricao[] {
     const termo = this.busca().trim().toLocaleLowerCase('pt-BR');
-    return ofertas.filter((oferta) =>
-      oferta.nome.toLocaleLowerCase('pt-BR').includes(termo) ||
-      oferta.id === this.ofertaEscolhida() || oferta.id === this.segundaEscolhida(),
+    return ofertas.filter(
+      (oferta) =>
+        oferta.nome.toLocaleLowerCase('pt-BR').includes(termo) ||
+        oferta.id === this.ofertaEscolhida() ||
+        oferta.id === this.segundaEscolhida(),
     );
   }
 

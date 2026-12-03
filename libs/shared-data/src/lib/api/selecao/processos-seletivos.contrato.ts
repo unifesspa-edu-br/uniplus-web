@@ -9,7 +9,10 @@ import type { components } from './schema';
 export type CriarProcessoSeletivoCommand = components['schemas']['CriarProcessoSeletivoCommand'];
 export type OpcaoDoDadoDto = components['schemas']['OpcaoDoDadoDto'];
 export type OpcoesDoDadoDto = components['schemas']['OpcoesDoDadoDto'];
-export type ProcessoSeletivoDto = Omit<components['schemas']['ProcessoSeletivoDto'], 'opcoesDeCurso'> & {
+export type ProcessoSeletivoDto = Omit<
+  components['schemas']['ProcessoSeletivoDto'],
+  'opcoesDeCurso'
+> & {
   readonly opcoesDeCurso: components['schemas']['ProcessoSeletivoDto']['opcoesDeCurso'] & {
     /** O edital pede a indicação de curso para a lista de espera. */
     readonly indicaCursoDaListaDeEspera?: boolean;
