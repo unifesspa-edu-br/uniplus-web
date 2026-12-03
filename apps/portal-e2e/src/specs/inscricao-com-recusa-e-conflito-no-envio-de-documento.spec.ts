@@ -97,9 +97,9 @@ async function conferirNacionalidadeEDocumentoDeIdentidade(page: Page): Promise<
   await expect(
     pergunta(page, 'Nacionalidade').getByRole('radio', { name: 'Brasileiro nato' }),
   ).toBeChecked();
-  await expect(lista(page, 'Documento de identificação').locator('option:checked')).toHaveText(
-    'RG',
-  );
+  await expect(
+    pergunta(page, 'Documento de identificação').getByRole('radio', { name: 'RG', exact: true }),
+  ).toBeChecked();
   expect((await campo(page, 'Número do RG').inputValue()) === PERSONA.rg).toBe(true);
   await expect(lista(page, 'Órgão emissor do RG').locator('option:checked')).toHaveText(
     ORGAO_EMISSOR,
