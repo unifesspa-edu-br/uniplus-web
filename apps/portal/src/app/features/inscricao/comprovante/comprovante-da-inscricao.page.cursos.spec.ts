@@ -71,6 +71,22 @@ describe('ComprovanteDaInscricaoPage', () => {
       ]);
     });
 
+    it('mostra os nomes da API para duas ofertas em cidades diferentes', async () => {
+      const nomes = [
+        'Matemática (Licenciatura) — Unidade Exemplo — Marabá — Matutino',
+        'Matemática (Licenciatura) — Unidade Exemplo — Santana do Araguaia — Matutino',
+      ];
+      cenario.alteracoes = {
+        escolhasDeCurso: {
+          numeroDeOpcoesDeCurso: 2,
+          opcoesDeCurso: nomes.map((nome, indice) => ({ ordem: indice + 1, nome, modalidades: null })),
+        },
+      };
+      const tela = await cenario.abrir();
+      expect(dado(tela, '1ª opção')).toBe(nomes[0]);
+      expect(dado(tela, '2ª opção')).toBe(nomes[1]);
+    });
+
     it('o processo de 2 opções com a 2ª vazia mostra "Não declarada" e as modalidades só da 1ª', async () => {
       cenario.alteracoes = { escolhasDeCurso: { numeroDeOpcoesDeCurso: 2 } };
       const tela = await cenario.abrir();

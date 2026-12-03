@@ -85,6 +85,18 @@ describe('InscricaoListaPage', () => {
     expect(cursos).toEqual(['1ª opção Direito (Bacharelado)', '2ª opção Medicina (Bacharelado)']);
   });
 
+  it('mostra integralmente os nomes recebidos para ofertas em duas cidades', async () => {
+    const nomes = [
+      'História (Licenciatura) — Unidade Exemplo — Marabá — Matutino',
+      'História (Licenciatura) — Unidade Exemplo — Xinguara — Matutino',
+    ];
+    await cenario.carregar([{
+      ...inscricao('p1', SituacaoInscricaoCodigo.ENVIADA, 'Processo'),
+      opcoesDeCurso: nomes.map((nome, indice) => ({ ordem: indice + 1, nome })),
+    }]);
+    for (const nome of nomes) expect(cenario.itens()[0].textContent).toContain(nome);
+  });
+
   it('rascunho que ainda não escolheu curso diz que o curso não foi escolhido', async () => {
     await cenario.carregar([
       inscricao('p1', SituacaoInscricaoCodigo.RASCUNHO, 'Auxílio estudantil 2026'),
