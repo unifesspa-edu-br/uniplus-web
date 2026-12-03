@@ -1,4 +1,5 @@
 import { cidadeDa, comoObjeto } from './endereco-do-campo';
+import { dataGregorianaValida } from '@uniplus/shared-utils';
 import type { ValorJson } from './interpretador/regras-do-formulario';
 
 /** Um dado que o sistema calcula das respostas: o valor e como ele aparece ao candidato. */
@@ -16,23 +17,24 @@ export interface DerivadoDoSistema {
 export function derivadosDoSistema(
   respostas: Readonly<Record<string, ValorJson>>,
   dataDeReferenciaDosDados: string | null | undefined,
+  diaDoEnvio?: string | null,
 ): DerivadoDoSistema[] {
   return [
-    ...faixaEtariaDerivada(respostas, dataDeReferenciaDosDados),
+    ...idadeDerivada(respostas, dataDeReferenciaDosDados, 'FAIXA_ETARIA'),
+    ...idadeDerivada(respostas, diaDoEnvio, 'IDADE_NA_DATA_DO_ENVIO'),
     ...residenciaDerivada(respostas),
   ];
 }
 
-function faixaEtariaDerivada(
+function idadeDerivada(
   respostas: Readonly<Record<string, ValorJson>>,
   referencia: string | null | undefined,
+  dadoCodigo: string,
 ): DerivadoDoSistema[] {
   const nascimento = respostas['DATA_NASCIMENTO'];
   if (typeof nascimento !== 'string' || !referencia) return [];
   const idade = idadeEmAnos(nascimento, referencia);
-  return idade === null
-    ? []
-    : [{ dadoCodigo: 'FAIXA_ETARIA', valor: idade, exibicao: `${idade} anos` }];
+  return idade === null ? [] : [{ dadoCodigo, valor: idade, exibicao: `${idade} anos` }];
 }
 
 function residenciaDerivada(respostas: Readonly<Record<string, ValorJson>>): DerivadoDoSistema[] {
@@ -57,9 +59,19 @@ export function idadeEmAnos(nascimento: string, referencia: string): number | nu
   if (!n || !r) return null;
   const [anoN, mesN, diaN] = [Number(n[1]), Number(n[2]), Number(n[3])];
   const [anoR, mesR, diaR] = [Number(r[1]), Number(r[2]), Number(r[3])];
+  if (!datasValidas(nascimento, referencia)) return null;
   const diaDoAniversario = mesN === 2 && diaN === 29 && !anoBissexto(anoR) ? 28 : diaN;
   const fezAniversario = mesR > mesN || (mesR === mesN && diaR >= diaDoAniversario);
   return anoR - anoN - (fezAniversario ? 0 : 1);
+}
+
+function datasValidas(nascimento: string, referencia: string): boolean {
+  return (
+    [nascimento, referencia].every((data) => {
+      const [ano, mes, dia] = data.split('-').map(Number);
+      return dataGregorianaValida(ano, mes, dia);
+    }) && nascimento <= referencia
+  );
 }
 
 function anoBissexto(ano: number): boolean {
