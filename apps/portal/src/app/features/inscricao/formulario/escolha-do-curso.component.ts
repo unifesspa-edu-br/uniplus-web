@@ -8,6 +8,8 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { NAO_PARTICIPAR } from './lista-de-espera';
+
 import type { OfertaDaInscricao } from '../oferta-da-inscricao';
 
 /**
@@ -23,6 +25,13 @@ import type { OfertaDaInscricao } from '../oferta-da-inscricao';
   styleUrl: './escolha-do-curso.component.css',
 })
 export class EscolhaDoCursoComponent {
+  protected readonly NAO_PARTICIPAR = NAO_PARTICIPAR;
+  readonly indicaLista = input(false);
+  readonly alternativasLista = input<readonly OfertaDaInscricao[]>([]);
+  readonly respostaLista = input<string | null>(null);
+  readonly avisoLista = input<string | null>(null);
+  readonly erroLista = input<string | null>(null);
+  readonly escolherLista = output<string>();
   readonly ofertas = input.required<readonly OfertaDaInscricao[]>();
   /** As ofertas da 2ª opção: todas, menos a escolhida na 1ª. */
   readonly ofertasDaSegunda = input.required<readonly OfertaDaInscricao[]>();
@@ -39,6 +48,7 @@ export class EscolhaDoCursoComponent {
   readonly escolherOferta = output<string | null>();
   readonly escolherSegundaOferta = output<string | null>();
 
+  private readonly grupoDaLista = viewChild<ElementRef<HTMLElement>>('grupoDaLista');
   private readonly seletorDaOferta = viewChild<ElementRef<HTMLSelectElement>>('seletorDaOferta');
   private readonly seletorDaSegundaOferta =
     viewChild<ElementRef<HTMLSelectElement>>('seletorDaSegundaOferta');
@@ -53,6 +63,11 @@ export class EscolhaDoCursoComponent {
       .filter((id) => id !== null)
       .join(' '),
   );
+
+  campoPendente(): HTMLElement | null {
+    if (!this.primeiraEscolhida()) return this.campoDaPrimeira();
+    return this.grupoDaLista()?.nativeElement.querySelector('input') ?? this.campoDaPrimeira();
+  }
 
   /** O campo da 1ª opção, onde o foco vai para o candidato escolher o curso. */
   campoDaPrimeira(): HTMLElement | null {

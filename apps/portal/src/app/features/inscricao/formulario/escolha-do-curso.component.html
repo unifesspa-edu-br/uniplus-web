@@ -56,3 +56,56 @@
     }
   </div>
 }
+
+@if (indicaLista()) {
+  <fieldset
+    #grupoDaLista
+    class="field"
+    role="radiogroup"
+    aria-required="true"
+    [attr.aria-invalid]="erroLista() ? 'true' : null"
+    [attr.aria-describedby]="erroLista() ? 'lista-ajuda lista-erro' : 'lista-ajuda'"
+  >
+    <legend class="field__label">Em qual curso você quer ficar na lista de espera?</legend>
+    <p class="field__hint" id="lista-ajuda">
+      @if (alternativasLista().length > 1) {
+        Escolha apenas um curso para ficar na lista de espera. As alternativas são só os cursos que
+        você escolheu antes, como 1ª e 2ª opção: você escolhe no máximo dois cursos no início e, na
+        lista de espera, só pode escolher entre eles. Se não quiser participar da lista de espera,
+        marque "Não quero participar".
+      } @else {
+        Você escolheu um só curso, então a lista de espera pode ser só desse curso. Se não quiser
+        participar da lista de espera, marque "Não quero participar".
+      }
+    </p>
+    @for (oferta of alternativasLista(); track oferta.id) {
+      <label class="radio"
+        ><input
+          type="radio"
+          name="lista-de-espera"
+          [value]="oferta.id"
+          [checked]="respostaLista() === oferta.id"
+          (change)="escolherLista.emit(oferta.id)"
+        />
+        <span class="radio__dot" aria-hidden="true"></span
+        ><span>Apenas {{ oferta.nome }}</span></label
+      >
+    }
+    <label class="radio"
+      ><input
+        type="radio"
+        name="lista-de-espera"
+        [value]="NAO_PARTICIPAR"
+        [checked]="respostaLista() === NAO_PARTICIPAR"
+        (change)="escolherLista.emit(NAO_PARTICIPAR)"
+      />
+      <span class="radio__dot" aria-hidden="true"></span><span>Não quero participar</span></label
+    >
+    @if (avisoLista(); as aviso) {
+      <p class="field__hint">{{ aviso }}</p>
+    }
+    @if (erroLista(); as erro) {
+      <p class="field__error" id="lista-erro">{{ erro }}</p>
+    }
+  </fieldset>
+}

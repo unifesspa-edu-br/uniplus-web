@@ -31,6 +31,7 @@ interface DadosDoPasso {
   readonly segunda: string | null;
   readonly comSegundaOpcao: boolean;
   readonly comErro: boolean;
+  readonly listaRespondida: boolean;
 }
 
 function resumoDoPasso({
@@ -53,7 +54,7 @@ function passoDoCurso(dados: DadosDoPasso): PassoPrefixado {
     descricao: dados.comSegundaOpcao
       ? 'Escolha o curso da 1ª opção e, se quiser, o da 2ª opção neste processo seletivo.'
       : 'Escolha o curso em que você quer se inscrever neste processo seletivo.',
-    concluido: dados.primeira !== null,
+    concluido: dados.primeira !== null && dados.listaRespondida,
     comErro: dados.comErro,
     resumo: resumoDoPasso(dados),
   };
@@ -121,6 +122,10 @@ export class EscolhaDoCurso {
   );
   readonly respostaDaLista = linkedSignal<string | null>(
     () => this.leitura.carregada()?.inscricao.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null,
+  );
+  readonly erroDaLista = linkedSignal<string | null>(() => this.zeradoNaCarga());
+  readonly faltaLista = computed(
+    () => this.indicaListaDeEspera() && this.respostaDaLista() === null,
   );
   readonly avisoDaLista = linkedSignal<string | null>(() => this.zeradoNaCarga());
   readonly cursoDaLista = computed(() => cursoDaListaDeEspera(this.respostaDaLista()));
@@ -192,13 +197,14 @@ export class EscolhaDoCurso {
    * aparece no cabeçalho. Com 2 opções, o passo escolhe a 1ª e a 2ª (opcional).
    */
   readonly passosPrefixados = computed<readonly PassoPrefixado[]>(() =>
-    this.ofertas().length <= 1
+    this.ofertas().length <= 1 && !this.indicaListaDeEspera()
       ? []
       : [
           passoDoCurso({
             primeira: this.ofertaEscolhidaValida()?.nome ?? null,
             segunda: this.segundaOfertaValida()?.nome ?? null,
             comSegundaOpcao: this.comSegundaOpcao(),
+            listaRespondida: !this.faltaLista(),
             comErro: this.erroDaOferta() !== null || this.erroDaSegundaOferta() !== null,
           }),
         ],
@@ -224,6 +230,7 @@ export class EscolhaDoCurso {
 
   escolherListaDeEspera(valor: string): void {
     this.respostaDaLista.set(valor);
+    this.erroDaLista.set(null);
     this.avisoDaLista.set(null);
   }
 
