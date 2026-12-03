@@ -3113,6 +3113,8 @@ export interface components {
                  * @enum {unknown}
                  */
                 readonly numero?: DocumentoDaConfiguracaoOpcoesDeCursoNumero;
+                /** Indica se o edital pede o curso da lista de espera. */
+                readonly indicaCursoDaListaDeEspera?: boolean;
             };
             /**
              * Distribuição de vagas

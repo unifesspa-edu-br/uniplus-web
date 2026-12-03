@@ -27,20 +27,21 @@ const CATALOGOS: CatalogosDasVagas = {
   modalidades: catalogoPorCodigo([{ codigo: 'PCD', rotulo: 'Pessoa com deficiência' }]),
 };
 
-const SEM_VAGAS: ValoresDasVagas = { numeroDeOpcoes: '', ofertas: [], cascata: null };
-
+const SEM_VAGAS: ValoresDasVagas = {
+  numeroDeOpcoes: '',
+  indicaCursoDaListaDeEspera: false,
+  ofertas: [],
+  cascata: null,
+};
 function valoresDe(documento: DocumentoDaConfiguracao): ValoresDasVagas {
   return valoresDoFormulario(documento, CATALOGOS);
 }
-
 function idaEVolta(documento: DocumentoDaConfiguracao): DocumentoDaConfiguracao {
   return edicaoDoPasso(valoresDe(documento))(documento);
 }
-
 function primeiraOferta(valores: ValoresDasVagas): OfertaDasVagas {
   return valores.ofertas[0];
 }
-
 function comOfertaAlterada(
   valores: ValoresDasVagas,
   alteracao: Partial<OfertaDasVagas>,

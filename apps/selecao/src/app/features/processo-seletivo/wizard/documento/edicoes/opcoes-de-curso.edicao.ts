@@ -27,3 +27,12 @@ export function definirNumeroDeOpcoes(
     comCampo(opcoes, 'numero', numeroDeOpcoes(campo)),
   );
 }
+
+export function definirPedidoDaListaDeEspera(
+  documento: DocumentoDaConfiguracao,
+  indica: boolean,
+): DocumentoDaConfiguracao {
+  return naSecao(documento, 'opcoesDeCurso', (opcoes) =>
+    comCampo(opcoes, 'indicaCursoDaListaDeEspera', indica ? true : undefined),
+  );
+}

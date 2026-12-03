@@ -25,6 +25,7 @@ import {
 } from '../edicoes/distribuicao-de-vagas.edicao';
 import {
   definirNumeroDeOpcoes,
+  definirPedidoDaListaDeEspera,
   opcoesDeCursoDoCampo,
   type OpcoesDeCursoDoCampo,
 } from '../edicoes/opcoes-de-curso.edicao';
@@ -65,6 +66,7 @@ export interface CascataDasVagas {
 
 export interface ValoresDasVagas {
   readonly numeroDeOpcoes: OpcoesDeCursoDoCampo;
+  readonly indicaCursoDaListaDeEspera: boolean;
   readonly ofertas: readonly OfertaDasVagas[];
   /** `null` é processo sem cascata de remanejamento. */
   readonly cascata: CascataDasVagas | null;
@@ -141,6 +143,7 @@ export function valoresDoFormulario(
 ): ValoresDasVagas {
   return {
     numeroDeOpcoes: opcoesDeCursoDoCampo(documento.opcoesDeCurso?.numero),
+    indicaCursoDaListaDeEspera: documento.opcoesDeCurso?.indicaCursoDaListaDeEspera ?? false,
     ofertas: (documento.distribuicaoVagas ?? []).map((oferta, origem) =>
       ofertaDe(oferta, catalogos, origem),
     ),
@@ -181,6 +184,7 @@ function edicaoDaCascata(cascata: CascataDasVagas | null): EdicaoDoDocumento {
 export function edicaoDoPasso(valores: ValoresDasVagas): EdicaoDoDocumento {
   return emSequencia(
     (documento) => definirNumeroDeOpcoes(documento, valores.numeroDeOpcoes),
+    (documento) => definirPedidoDaListaDeEspera(documento, valores.indicaCursoDaListaDeEspera),
     sincronizarOfertas(valores.ofertas),
     ...valores.ofertas.map(edicaoDaOferta),
     edicaoDaCascata(valores.cascata),
