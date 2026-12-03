@@ -16,6 +16,6 @@ describe('Pedido da lista de espera no documento', () => {
     const lido = valoresDoFormulario(ligado, catalogos);
     expect(lido.indicaCursoDaListaDeEspera).toBe(true);
     const desligado = edicaoDoPasso({ ...lido, indicaCursoDaListaDeEspera: false })(ligado);
-    expect(desligado.opcoesDeCurso?.indicaCursoDaListaDeEspera ?? false).toBe(false);
+    expect(desligado.opcoesDeCurso).toHaveProperty('indicaCursoDaListaDeEspera', false);
   });
 });
