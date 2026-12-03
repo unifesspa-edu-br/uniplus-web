@@ -229,18 +229,21 @@ export class EscolhaDoCurso {
   );
 
   escolherOferta(valor: string | null): void {
-    if (valor !== this.ofertaEscolhida()) this.limparListaDeEspera();
+    const avisoLista = valor !== this.ofertaEscolhida() ? this.limparListaDeEspera() : null;
     this.ofertaEscolhida.set(valor);
     this.erroDaOferta.set(null);
     const recusaDaSegunda = this.codigoDaRecusaDaSegunda;
     if (recusaDaSegunda === null || RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA.has(recusaDaSegunda)) {
       this.erroDaSegundaOferta.set(null);
     }
-    this.limparASegundaQueNaoValeMais(valor);
+    const avisoSegunda = this.limparASegundaQueNaoValeMais(valor);
+    const aviso = [avisoLista, avisoSegunda].filter(Boolean).join(' ');
+    if (aviso) this.anuncio.repetir(aviso);
   }
 
   escolherSegundaOferta(valor: string | null): void {
-    if (valor !== this.segundaOfertaEscolhida()) this.limparListaDeEspera();
+    const aviso = valor !== this.segundaOfertaEscolhida() ? this.limparListaDeEspera() : null;
+    if (aviso) this.anuncio.repetir(aviso);
     this.segundaOfertaEscolhida.set(valor);
     this.erroDaSegundaOferta.set(null);
     this.avisoDaSegundaLimpa.set(null);
@@ -252,12 +255,12 @@ export class EscolhaDoCurso {
     this.avisoDaLista.set(null);
   }
 
-  private limparListaDeEspera(): void {
-    if (this.cursoDaLista() === null) return;
+  private limparListaDeEspera(): string | null {
+    if (this.cursoDaLista() === null) return null;
     const aviso = 'A indicação da lista de espera foi limpa. Escolha novamente.';
     this.respostaDaLista.set(null);
     this.avisoDaLista.set(aviso);
-    this.anuncio.repetir(aviso);
+    return aviso;
   }
 
   separarRecusasDaLista(recusas: readonly { campo: string; mensagem: string }[]) {
@@ -320,9 +323,9 @@ export class EscolhaDoCurso {
    * A 2ª opção não existe sem a 1ª nem é a mesma oferta dela: trocar a 1ª para o curso da 2ª, ou
    * retirá-la, limpa a 2ª, e o aviso diz isso ao candidato, que não a perde sem ver.
    */
-  private limparASegundaQueNaoValeMais(primeira: string | null): void {
+  private limparASegundaQueNaoValeMais(primeira: string | null): string | null {
     const segunda = this.segundaOfertaEscolhida();
-    if (segunda === null || (primeira !== null && primeira !== segunda)) return;
+    if (segunda === null || (primeira !== null && primeira !== segunda)) return null;
     const aviso =
       primeira === null
         ? 'A 2ª opção foi limpa porque a 1ª opção foi retirada.'
@@ -330,7 +333,7 @@ export class EscolhaDoCurso {
     this.segundaOfertaEscolhida.set(null);
     this.erroDaSegundaOferta.set(null);
     this.avisoDaSegundaLimpa.set(aviso);
-    this.anuncio.repetir(aviso);
+    return aviso;
   }
 
   /** Cada carga da inscrição recomeça sem recusa, aviso nem pedido de foco. */

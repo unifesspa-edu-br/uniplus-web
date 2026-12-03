@@ -59,6 +59,17 @@ describe('escolha da lista de espera na inscrição', () => {
     expect(tela.querySelector('[aria-live="polite"]')?.textContent).toContain('foi limpa');
   });
 
+  it('anuncia as duas limpezas ao trocar a primeira pelo curso da segunda', async () => {
+    preparar(MEDICINA.id);
+    const tela = await cenario.abrir();
+    await cenario.escolherCurso(tela, DIREITO.id);
+    const anuncio = tela.querySelector('[aria-live="polite"]')?.textContent;
+    expect(anuncio).toContain('A indicação da lista de espera foi limpa.');
+    expect(anuncio).toContain('A 2ª opção foi limpa');
+    expect(tela.textContent).toContain('A indicação da lista de espera foi limpa.');
+    expect(tela.textContent).toContain('A 2ª opção foi limpa');
+  });
+
   it('retirar a segunda opção limpa a indicação e avisa', async () => {
     preparar(DIREITO.id);
     const tela = await cenario.abrir();
