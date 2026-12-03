@@ -73,3 +73,8 @@
     {{ operacao() === 'enviando' ? 'Enviando…' : 'Enviar inscrição' }}
   </button>
 </div>
+@if (semCurso() && !bloqueada()) {
+  <span class="sr-only" id="inscricao-ir-ao-curso">
+    Ao acionar, você será levado ao passo do curso para resolver a pendência.
+  </span>
+}

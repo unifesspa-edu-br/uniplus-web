@@ -34,11 +34,12 @@ export class AcoesDaInscricaoComponent {
   readonly irARecusa = output<RecusaDoResumo>();
 
   protected readonly envioIndisponivel = computed(
-    () => this.bloqueada() || this.motivoDoEnvioBloqueado() !== null,
+    () => this.bloqueada() || (this.motivoDoEnvioBloqueado() !== null && !this.semCurso()),
   );
   protected readonly descricaoDoEnvio = computed(() => {
     const ids = [
       this.motivoDoEnvioBloqueado() ? 'inscricao-motivo-envio' : null,
+      this.semCurso() && !this.bloqueada() ? 'inscricao-ir-ao-curso' : null,
       this.enviada() ? 'inscricao-correcao' : null,
     ].filter((id) => id !== null);
     return ids.length > 0 ? ids.join(' ') : null;
@@ -49,6 +50,6 @@ export class AcoesDaInscricaoComponent {
   }
 
   protected pedirParaEnviar(): void {
-    if (!this.bloqueada() && (!this.envioIndisponivel() || this.semCurso())) this.enviar.emit();
+    if (!this.envioIndisponivel()) this.enviar.emit();
   }
 }
