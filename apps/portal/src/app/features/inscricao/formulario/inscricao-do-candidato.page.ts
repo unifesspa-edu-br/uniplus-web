@@ -378,7 +378,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   }
 
   protected enviar(): void {
-    // O botão fica indisponível com pendência; a guarda cobre a chamada que não vem dele.
+    if (this.escolha.semCurso() || this.escolha.faltaLista()) return this.recusarCursoAusente();
     if (this.preenchimento.pronto() && this.motivoDoEnvioBloqueado() === null)
       this.gravacao.enviar(this.preenchimento);
   }

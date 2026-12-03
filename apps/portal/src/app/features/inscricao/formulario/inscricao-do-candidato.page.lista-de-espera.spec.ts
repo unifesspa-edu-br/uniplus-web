@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { passarOTempo } from '@uniplus/shared-testing';
 import {
   botao,
   CenarioDaInscricao,
@@ -34,4 +35,37 @@ describe('lista de espera na inscrição', () => {
     await cenario.clicar(botao(tela, 'Próximo passo'));
     expect(tela.querySelector('#lista-erro')?.textContent).toContain('Falta responder');
   });
+
+  it('ao tentar enviar sem resposta, volta à pergunta e a focaliza', async () => {
+    const anterior = inscricao(RESPONDIDA);
+    cenario.servico.inscricao = {
+      ...anterior,
+      escolhasDeCurso: { ...anterior.escolhasDeCurso, indicaCursoDaListaDeEspera: true },
+    };
+    const tela = await cenario.abrir();
+    await cenario.irAoPasso(tela, 'Dados pessoais');
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await passarOTempo(0);
+    expect(cenario.servico.enviados).toHaveLength(0);
+    expect(tela.querySelector('#lista-erro')?.textContent).toContain(
+      'Falta responder à pergunta da lista de espera.',
+    );
+    expect(document.activeElement).toBe(tela.querySelector('[name="lista-de-espera"]'));
+  });
+
+  it('envia normalmente depois de responder à pergunta', async () => {
+    const anterior = inscricao(RESPONDIDA);
+    cenario.servico.inscricao = {
+      ...anterior,
+      escolhasDeCurso: { ...anterior.escolhasDeCurso, indicaCursoDaListaDeEspera: true },
+    };
+    const tela = await cenario.abrir();
+    const opcao = tela.querySelector<HTMLInputElement>('[name="lista-de-espera"]');
+    opcao?.click();
+    cenario.fixture.detectChanges();
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(cenario.servico.enviados).toHaveLength(1);
+    expect(cenario.servico.enviados[0].ofertaCursoListaDeEsperaId).toBe(MEDICINA.id);
+  });
+
 });
