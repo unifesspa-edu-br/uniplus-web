@@ -1,0 +1,187 @@
+import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
+import { passarOTempo } from '@uniplus/shared-testing';
+import {
+  CenarioDaInscricao,
+  campoDe,
+  inscricao,
+  RESPONDIDA,
+  botao,
+  indisponivel,
+  CPF_DA_CONTA,
+} from './inscricao-do-candidato.page.testing';
+import { FORMULARIO_DE_INSCRICAO_MOCK } from './inscricao-do-candidato.testing';
+import { FORMULARIO_COM_CIN } from './idade-no-envio.testing';
+
+describe('Inscrição: idade no dia do envio', () => {
+  let c: CenarioDaInscricao;
+  beforeEach(() => {
+    c = CenarioDaInscricao.preparar();
+    c.agora = new Date('2026-12-11T02:50:00Z');
+    c.servico.formularios = [FORMULARIO_COM_CIN];
+  });
+  afterEach(() => c.encerrar());
+
+  async function abrir(nascimento?: string, enviada = false): Promise<HTMLElement> {
+    c.servico.inscricao = inscricao({
+      respostas: { DOCUMENTO: 'CIN', ...(nascimento ? { DATA_NASCIMENTO: nascimento } : {}) },
+      ...(enviada
+        ? {
+            situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Enviada' },
+            derivados: { IDADE_NA_DATA_DO_ENVIO: 59 },
+          }
+        : {}),
+    });
+    return c.abrir();
+  }
+  const pergunta = (t: HTMLElement) => t.querySelector('[data-campo="CIN_TEM_VALIDADE"]');
+  const validade = (t: HTMLElement) => t.querySelector('[data-campo="VALIDADE_CIN"]');
+  const obrigatoria = (t: HTMLElement) =>
+    expect(validade(t)?.querySelector('label')?.classList).toContain('is-required');
+  const anuncio = (t: HTMLElement) =>
+    t.querySelector('insc-formulario-do-candidato [aria-live="polite"]')?.textContent ?? '';
+  async function responder(t: HTMLElement, texto: string): Promise<void> {
+    const opcao = [...(pergunta(t)?.querySelectorAll('label') ?? [])].find((e) =>
+      e.textContent?.includes(texto),
+    );
+    await c.clicar(opcao?.querySelector('input') as HTMLElement);
+  }
+
+  async function preencherValidade(t: HTMLElement): Promise<void> {
+    const data = campoDe(t, 'VALIDADE_CIN');
+    data.value = '2030-12-10';
+    data.dispatchEvent(new Event('input'));
+    await c.atenderOFormulario();
+  }
+
+  function corpoEsperado(respostas: NonNullable<typeof RESPONDIDA.respostas>) {
+    const termo = FORMULARIO_DE_INSCRICAO_MOCK.formulario.termos[0];
+    return {
+      respostas: { ...respostas, CPF: CPF_DA_CONTA },
+      grupos: {},
+      aceites: [
+        {
+          formularioCodigo: 'INSCRICAO',
+          codigo: 'VERACIDADE',
+          versaoId: termo.versaoId,
+          hashVersao: termo.conteudo.hashVersao,
+        },
+      ],
+      ofertaCursoId: 'oferta-1',
+      ofertaCursoSegundaOpcaoId: null,
+    };
+  }
+
+  it('com 59 anos esconde a pergunta e exige a validade', async () => {
+    const t = await abrir('1966-12-11');
+    expect(pergunta(t)).toBeNull();
+    obrigatoria(t);
+  });
+  it('com 60 anos e resposta não esconde a validade', async () => {
+    const t = await abrir('1966-12-10');
+    expect(pergunta(t)).not.toBeNull();
+    await responder(t, 'Não');
+    expect(validade(t)).toBeNull();
+  });
+  it('com 60 anos e resposta sim exige a validade', async () => {
+    const t = await abrir('1966-12-09');
+    expect(pergunta(t)).not.toBeNull();
+    await responder(t, 'Sim');
+    obrigatoria(t);
+  });
+  it.each([
+    ['1966-12-11', false],
+    ['1966-12-10', true],
+  ])('exige a validade para envio com nascimento em %s', async (nascimento, responderSim) => {
+    c.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      respostas: { ...RESPONDIDA.respostas, DATA_NASCIMENTO: nascimento, DOCUMENTO: 'CIN' },
+    });
+    const t = await c.abrir();
+    if (responderSim) await responder(t, 'Sim');
+    expect(indisponivel(botao(t, 'Enviar inscrição'))).toBe(true);
+    await c.clicar(botao(t, 'Enviar inscrição'));
+    expect(c.servico.enviados).toEqual([]);
+    await preencherValidade(t);
+    expect(indisponivel(botao(t, 'Enviar inscrição'))).toBe(false);
+    await c.clicar(botao(t, 'Enviar inscrição'));
+    expect(c.servico.enviados).toHaveLength(1);
+  });
+
+  it('salva e envia somente as respostas e dados esperados', async () => {
+    const respostas = {
+      ...RESPONDIDA.respostas,
+      DATA_NASCIMENTO: '1966-12-11',
+      DOCUMENTO: 'CIN',
+      VALIDADE_CIN: '2030-12-10',
+    };
+    c.servico.inscricao = inscricao({ ...RESPONDIDA, respostas });
+    const t = await c.abrir();
+    await c.clicar(botao(t, 'Salvar rascunho'));
+    await c.clicar(botao(t, 'Enviar inscrição'));
+    const esperado = corpoEsperado(respostas);
+    expect(c.servico.salvos).toEqual([esperado]);
+    expect(c.servico.enviados).toEqual([esperado]);
+  });
+  it('ajusta as perguntas ao trocar o nascimento, anuncia a mudança e mantém o foco', async () => {
+    const t = await abrir('1966-12-11');
+    obrigatoria(t);
+    const nascimento = campoDe(t, 'DATA_NASCIMENTO');
+    nascimento.focus();
+    nascimento.value = '1966-12-10';
+    nascimento.dispatchEvent(new Event('input'));
+    await c.atenderOFormulario();
+    expect(pergunta(t)).not.toBeNull();
+    expect(anuncio(t)).toContain('Apareceu: A sua CIN tem data de validade?');
+    expect(document.activeElement).toBe(nascimento);
+    nascimento.value = '1966-12-11';
+    nascimento.dispatchEvent(new Event('input'));
+    await c.atenderOFormulario();
+    expect(pergunta(t)).toBeNull();
+    obrigatoria(t);
+    expect(anuncio(t)).toContain('Saiu: A sua CIN tem data de validade?');
+    expect(document.activeElement).toBe(nascimento);
+  });
+  it('recalcula na virada do dia em Belém', async () => {
+    const t = await abrir('1966-12-11');
+    obrigatoria(t);
+    campoDe(t, 'VALIDADE_CIN').focus();
+    expect(document.activeElement).toBe(campoDe(t, 'VALIDADE_CIN'));
+    c.agora = new Date('2026-12-11T03:00:00Z');
+    await passarOTempo(600000);
+    c.fixture.detectChanges();
+    expect(pergunta(t)).not.toBeNull();
+    expect(validade(t)).toBeNull();
+    expect(document.activeElement).toBe(campoDe(t, 'DOCUMENTO'));
+  });
+  it('mostra a pergunta ao chegar ao aniversário de 29 de fevereiro', async () => {
+    c.agora = new Date('2024-02-29T02:50:00Z');
+    const t = await abrir('1964-02-29');
+    expect(pergunta(t)).toBeNull();
+    obrigatoria(t);
+    c.agora = new Date('2024-02-29T03:00:00Z');
+    await passarOTempo(600000);
+    c.fixture.detectChanges();
+    expect(pergunta(t)).not.toBeNull();
+  });
+  it('na correção mantém a idade guardada mesmo após o aniversário e a virada', async () => {
+    c.agora = new Date('2026-12-15T15:00:00Z');
+    const t = await abrir('1966-12-11', true);
+    expect(pergunta(t)).toBeNull();
+    obrigatoria(t);
+    c.agora = new Date('2026-12-16T15:00:00Z');
+    window.dispatchEvent(new Event('focus'));
+    await c.atenderOFormulario();
+    expect(pergunta(t)).toBeNull();
+    obrigatoria(t);
+  });
+  it('sem nascimento mantém as duas perguntas ocultas', async () => {
+    const t = await abrir('1966-12-11');
+    obrigatoria(t);
+    const nascimento = campoDe(t, 'DATA_NASCIMENTO');
+    nascimento.value = '';
+    nascimento.dispatchEvent(new Event('input'));
+    await c.atenderOFormulario();
+    expect(pergunta(t)).toBeNull();
+    expect(validade(t)).toBeNull();
+  });
+});
