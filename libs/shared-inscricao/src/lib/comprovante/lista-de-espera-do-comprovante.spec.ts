@@ -3,6 +3,7 @@ import { listaDeEsperaDoComprovante } from './opcoes-de-curso-do-comprovante';
 
 const escolhas = {
   numeroDeOpcoesDeCurso: 2,
+  indicaCursoDaListaDeEspera: false,
   opcoesDeCurso: [
     { ordem: 1, nome: 'Física', modalidades: null },
     { ordem: 2, nome: 'Direito', modalidades: null },

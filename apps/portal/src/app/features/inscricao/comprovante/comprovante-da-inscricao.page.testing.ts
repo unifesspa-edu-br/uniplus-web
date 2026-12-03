@@ -67,6 +67,7 @@ export const COMPROVANTE_BASE: ComprovanteDaInscricaoDto = {
   },
   escolhasDeCurso: {
     numeroDeOpcoesDeCurso: 1,
+    indicaCursoDaListaDeEspera: false,
     opcoesDeCurso: [
       {
         ordem: 1,
