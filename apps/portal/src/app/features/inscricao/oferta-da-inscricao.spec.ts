@@ -26,6 +26,16 @@ describe('ofertas da inscrição', () => {
     expect(ofertas.map((o) => o.id)).toEqual(['oferta-1', 'oferta-2']);
   });
 
+  it('preserva os nomes da API e ordena ofertas do mesmo curso pela cidade', () => {
+    const maraba = 'História (Licenciatura) — Unidade Exemplo — Marabá — Matutino';
+    const xinguara = 'História (Licenciatura) — Unidade Exemplo — Xinguara — Matutino';
+    const integral = 'Direito (Bacharelado) — Unidade Exemplo — Marabá — Integral (Vespertino e Noturno)';
+    const nomes = ofertasDaInscricao({
+      ofertas: [oferta('x', xinguara), oferta('m', maraba), oferta('d', integral)],
+    }).map((item) => item.nome);
+    expect(nomes).toEqual([integral, maraba, xinguara]);
+  });
+
   it('o número de opções é 2 só quando a versão fixada admite 2', () => {
     expect(numeroDeOpcoesDeCurso(2)).toBe(2);
     expect(numeroDeOpcoesDeCurso(1)).toBe(1);

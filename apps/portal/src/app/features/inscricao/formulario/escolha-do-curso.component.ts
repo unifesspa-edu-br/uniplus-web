@@ -5,6 +5,7 @@ import {
   computed,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 
@@ -47,6 +48,28 @@ export class EscolhaDoCursoComponent {
 
   readonly escolherOferta = output<string | null>();
   readonly escolherSegundaOferta = output<string | null>();
+
+  protected readonly busca = signal('');
+  protected readonly ofertasFiltradas = computed(() => this.filtrar(this.ofertas()));
+  protected readonly segundaFiltrada = computed(() => this.filtrar(this.ofertasDaSegunda()));
+  protected readonly nomeDaPrimeira = computed(() =>
+    this.ofertas().find((oferta) => oferta.id === this.ofertaEscolhida())?.nome,
+  );
+  protected readonly nomeDaSegunda = computed(() =>
+    this.ofertas().find((oferta) => oferta.id === this.segundaEscolhida())?.nome,
+  );
+
+  private filtrar(ofertas: readonly OfertaDaInscricao[]): readonly OfertaDaInscricao[] {
+    const termo = this.busca().trim().toLocaleLowerCase('pt-BR');
+    return ofertas.filter((oferta) =>
+      oferta.nome.toLocaleLowerCase('pt-BR').includes(termo) ||
+      oferta.id === this.ofertaEscolhida() || oferta.id === this.segundaEscolhida(),
+    );
+  }
+
+  protected buscar(evento: Event): void {
+    this.busca.set((evento.target as HTMLInputElement).value);
+  }
 
   private readonly grupoDaLista = viewChild<ElementRef<HTMLElement>>('grupoDaLista');
   private readonly seletorDaOferta = viewChild<ElementRef<HTMLSelectElement>>('seletorDaOferta');

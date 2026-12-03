@@ -1,4 +1,4 @@
-import { nomeDaOferta, type InscricaoDto } from '@uniplus/shared-data/selecao';
+import { type InscricaoDto } from '@uniplus/shared-data/selecao';
 
 /** Uma oferta de curso que o candidato escolhe na inscrição, com o nome congelado na publicação. */
 export interface OfertaDaInscricao {
@@ -14,7 +14,7 @@ export function ofertasDaInscricao(
   escolhas: Pick<InscricaoDto['escolhasDeCurso'], 'ofertas'>,
 ): readonly OfertaDaInscricao[] {
   return escolhas.ofertas
-    .map((o) => ({ id: o.ofertaCursoOrigemId, nome: nomeDaOferta(o) }))
+    .map((o) => ({ id: o.ofertaCursoOrigemId, nome: o.nome }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 

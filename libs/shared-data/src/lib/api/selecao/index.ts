@@ -49,7 +49,6 @@ export {
   type UnidadeDoPrazoDeRecursoDto,
 } from './opcoes-do-recurso.api';
 export { rotuloDoSentido, SENTIDOS_DE_DECISAO, type SentidoDeDecisao } from './sentidos-de-decisao';
-export { nomeDaOferta, type OfertaDeCursoCertameDto } from './nome-da-oferta';
 export { OFERTA_NAO_IDENTIFICADA, ofertasEmOrdem, type OfertaExibida } from './ofertas-escolhidas';
 export { InscricoesApi } from './inscricoes.api';
 export { formulariosDaInscricaoRequest } from './formularios-da-inscricao.request';

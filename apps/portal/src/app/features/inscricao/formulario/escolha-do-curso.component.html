@@ -1,3 +1,7 @@
+<div class="field">
+  <label class="field__label" for="busca-de-ofertas">Buscar curso</label>
+  <input class="input" id="busca-de-ofertas" type="search" (input)="buscar($event)" />
+</div>
 <div class="field inscricao-oferta">
   <label class="field__label is-required" for="inscricao-oferta">{{
     comSegundaOpcao() ? '1ª opção' : 'Curso em que você se inscreve'
@@ -12,12 +16,15 @@
     (change)="escolherOferta.emit(valorDe($event))"
   >
     <option value="" [selected]="ofertaEscolhida() === null">Selecione</option>
-    @for (oferta of ofertas(); track oferta.id) {
+    @for (oferta of ofertasFiltradas(); track oferta.id) {
       <option [value]="oferta.id" [selected]="ofertaEscolhida() === oferta.id">
         {{ oferta.nome }}
       </option>
     }
   </select>
+  @if (nomeDaPrimeira(); as nome) {
+    <p class="nome-da-oferta">{{ nome }}</p>
+  }
   @if (erroDaOferta(); as erro) {
     <span class="field__error" id="inscricao-oferta-erro">{{ erro }}</span>
   }
@@ -35,12 +42,15 @@
       (change)="escolherSegundaOferta.emit(valorDe($event))"
     >
       <option value="" [selected]="segundaEscolhida() === null">Nenhuma</option>
-      @for (oferta of ofertasDaSegunda(); track oferta.id) {
+      @for (oferta of segundaFiltrada(); track oferta.id) {
         <option [value]="oferta.id" [selected]="segundaEscolhida() === oferta.id">
           {{ oferta.nome }}
         </option>
       }
     </select>
+    @if (nomeDaSegunda(); as nome) {
+      <p class="nome-da-oferta">{{ nome }}</p>
+    }
     <span class="field__hint" id="inscricao-segunda-oferta-ajuda">
       @if (!primeiraEscolhida()) {
         Escolha a 1ª opção para poder indicar a 2ª.
