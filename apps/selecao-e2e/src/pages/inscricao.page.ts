@@ -9,7 +9,8 @@ export class InscricaoPage {
     this.heading = page.getByRole('heading', { level: 1 });
   }
 
+  /** Abre a lista das inscrições do processo: a aba Inscrições do acompanhamento. */
   async goto(processoId: string): Promise<void> {
-    await this.page.goto(`/processo-seletivo/${processoId}/inscricoes`);
+    await this.page.goto(`/acompanhamento/processos/${processoId}?aba=inscricoes`);
   }
 }

@@ -186,7 +186,7 @@ test.describe('Detalhe da inscrição e comprovantes enviados', () => {
         res.request().method() === 'GET' &&
         res.url().includes(`/processos-seletivos/${cenario.processoId}/inscricoes?`),
     );
-    await pagina.goto(`/processo-seletivo/${cenario.processoId}/inscricoes`);
+    await pagina.goto(`/acompanhamento/processos/${cenario.processoId}?aba=inscricoes`);
     await respostaDaListagem;
     const linha = pagina.getByRole('row', { name: /Ariel Drumond/ });
     await expect(linha).toBeVisible();

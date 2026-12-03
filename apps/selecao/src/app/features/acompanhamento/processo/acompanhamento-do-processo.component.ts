@@ -5,7 +5,7 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
+  model,
   output,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -18,12 +18,8 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
-import {
-  AbasDoProcessoComponent,
-  idDaAba,
-  idDoPainel,
-  type CodigoDaAba,
-} from './abas-do-processo.component';
+import type { CodigoDaAba } from './aba-do-processo';
+import { AbasDoProcessoComponent, idDaAba, idDoPainel } from './abas-do-processo.component';
 
 const TITULO_GENERICO = 'Acompanhamento';
 
@@ -48,11 +44,11 @@ export type SituacaoApresentada =
 
 /**
  * Apresentação da página de um processo seletivo: cabeçalho, retorno ao painel e as abas
- * Acompanhamento, Inscrições, Homologação, Notas e Relatórios. Cada carga do processo começa em
- * Acompanhamento.
+ * Acompanhamento, Inscrições, Homologação, Notas e Relatórios.
  *
- * Não lê a URL, não consulta HTTP nem decide permissões. Recebe a situação e o destino do painel (o
- * retorno é um link, que abre também em nova aba) e comunica `tentarNovamente`. Pontos de integração,
+ * Não lê a URL, não consulta HTTP nem decide permissões. Recebe a situação, o destino do painel (o
+ * retorno é um link, que abre também em nova aba) e a aba aberta (`[(aba)]`, que começa em
+ * Acompanhamento), e comunica `tentarNovamente`. Pontos de integração,
  * exibidos só com o processo carregado: `[acoesDoProcesso]` (ações do cabeçalho) e um por aba, no
  * lugar da mensagem provisória: `[conteudoDoAcompanhamento]`, `[conteudoDasInscricoes]`,
  * `[conteudoDaHomologacao]`, `[conteudoDasNotas]` e `[conteudoDosRelatorios]`. As mensagens são
@@ -107,7 +103,7 @@ export type SituacaoApresentada =
         />
       }
       @case ('lido') {
-        <sel-abas-do-processo [(selecionada)]="abaSelecionada" />
+        <sel-abas-do-processo [(selecionada)]="aba" />
 
         <div
           role="tabpanel"
@@ -115,7 +111,7 @@ export type SituacaoApresentada =
           tabindex="0"
           [id]="idDoPainel('acompanhamento')"
           [attr.aria-labelledby]="idDaAba('acompanhamento')"
-          [hidden]="abaSelecionada() !== 'acompanhamento'"
+          [hidden]="aba() !== 'acompanhamento'"
         >
           <ng-content select="[conteudoDoAcompanhamento]">
             <p class="acompanhamento__vazio">
@@ -130,7 +126,7 @@ export type SituacaoApresentada =
           tabindex="0"
           [id]="idDoPainel('inscricoes')"
           [attr.aria-labelledby]="idDaAba('inscricoes')"
-          [hidden]="abaSelecionada() !== 'inscricoes'"
+          [hidden]="aba() !== 'inscricoes'"
         >
           <ng-content select="[conteudoDasInscricoes]">
             <p class="acompanhamento__vazio">
@@ -145,7 +141,7 @@ export type SituacaoApresentada =
           tabindex="0"
           [id]="idDoPainel('homologacao')"
           [attr.aria-labelledby]="idDaAba('homologacao')"
-          [hidden]="abaSelecionada() !== 'homologacao'"
+          [hidden]="aba() !== 'homologacao'"
         >
           <ng-content select="[conteudoDaHomologacao]">
             <p class="acompanhamento__vazio">
@@ -160,7 +156,7 @@ export type SituacaoApresentada =
           tabindex="0"
           [id]="idDoPainel('notas')"
           [attr.aria-labelledby]="idDaAba('notas')"
-          [hidden]="abaSelecionada() !== 'notas'"
+          [hidden]="aba() !== 'notas'"
         >
           <ng-content select="[conteudoDasNotas]">
             <p class="acompanhamento__vazio">Não há informações de Notas disponíveis no momento</p>
@@ -173,7 +169,7 @@ export type SituacaoApresentada =
           tabindex="0"
           [id]="idDoPainel('relatorios')"
           [attr.aria-labelledby]="idDaAba('relatorios')"
-          [hidden]="abaSelecionada() !== 'relatorios'"
+          [hidden]="aba() !== 'relatorios'"
         >
           <ng-content select="[conteudoDosRelatorios]">
             <p class="acompanhamento__vazio">
@@ -197,11 +193,8 @@ export class AcompanhamentoDoProcessoComponent {
   protected readonly idDaAba = idDaAba;
   protected readonly idDoPainel = idDoPainel;
 
-  /** Volta a Acompanhamento a cada nova situação: troca de processo ou de sessão passa por aqui. */
-  protected readonly abaSelecionada = linkedSignal<SituacaoApresentada, CodigoDaAba>({
-    source: () => this.situacao(),
-    computation: () => 'acompanhamento',
-  });
+  /** A aba aberta; quem usa a apresentação decide onde guardá-la. */
+  readonly aba = model<CodigoDaAba>('acompanhamento');
 
   /** O nome só aparece depois do sucesso: nunca completa o cabeçalho com o processo anterior. */
   private readonly nome = computed(() => {

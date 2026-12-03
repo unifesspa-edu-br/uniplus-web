@@ -5,29 +5,37 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
+import { InscricoesDoProcessoComponent } from '../../inscricoes/inscricoes-do-processo.component';
+import { abaDoParametro, parametrosDaAba, type CodigoDaAba } from './aba-do-processo';
 import { AcompanhamentoDoProcessoComponent } from './acompanhamento-do-processo.component';
 import { atalhosDoAcompanhamento } from './atalhos-do-acompanhamento';
-import { ConsultaDoAcompanhamento } from './consulta-do-acompanhamento';
+import {
+  ConsultaDoAcompanhamento,
+  type SituacaoDoAcompanhamento,
+} from './consulta-do-acompanhamento';
 
 const ROTA_DO_PAINEL = '/dashboard';
 
 /**
  * Página contextual do acompanhamento: lê a rota, consulta o processo, decide os atalhos pelas
  * permissões, dá ao shell a trilha com o nome do processo e entrega o resto à apresentação, que não
- * conhece nenhum desses assuntos.
+ * conhece nenhum desses assuntos. A aba aberta fica na query string (`?aba=`), e a lista das
+ * inscrições só é criada quando a aba Inscrições é aberta.
  */
 @Component({
   selector: 'sel-acompanhamento-do-processo-page',
   standalone: true,
-  imports: [AcompanhamentoDoProcessoComponent, RouterLink],
+  imports: [AcompanhamentoDoProcessoComponent, InscricoesDoProcessoComponent, RouterLink],
   providers: [ConsultaDoAcompanhamento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // A apresentação interna é quem organiza o leiaute; esta página não cria uma caixa a mais.
@@ -40,12 +48,17 @@ const ROTA_DO_PAINEL = '/dashboard';
     <sel-acompanhamento-do-processo
       [situacao]="consulta.situacao()"
       [destinoDoPainel]="rotaDoPainel"
+      [aba]="aba()"
+      (abaChange)="trocarAba($event)"
       (tentarNovamente)="consulta.tentarNovamente()"
     >
       @for (atalho of atalhos(); track atalho.rotulo) {
         <a acoesDoProcesso class="btn btn--secondary" [routerLink]="atalho.destino">{{
           atalho.rotulo
         }}</a>
+      }
+      @if (processoDasInscricoes(); as processoId) {
+        <sel-inscricoes-do-processo conteudoDasInscricoes [processoId]="processoId" />
       }
     </sel-acompanhamento-do-processo>
   `,
@@ -54,7 +67,31 @@ export class AcompanhamentoDoProcessoPage {
   protected readonly consulta = inject(ConsultaDoAcompanhamento);
   private readonly permissoes = inject(PermissoesService);
   private readonly trilha = inject(TrilhaContextual);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
   protected readonly rotaDoPainel = ROTA_DO_PAINEL;
+
+  protected readonly aba = toSignal(
+    this.rota.queryParamMap.pipe(map((parametros) => abaDoParametro(parametros.get('aba')))),
+    { initialValue: abaDoParametro(this.rota.snapshot.queryParamMap.get('aba')) },
+  );
+
+  /**
+   * O processo cuja lista de inscrições está criada. Nasce quando a aba Inscrições é aberta com o
+   * processo lido e continua ao passar por outra aba; uma nova situação (outro processo, nova
+   * sessão, falha) a desfaz, e com ela linhas e cursores.
+   */
+  protected readonly processoDasInscricoes = linkedSignal<
+    { readonly situacao: SituacaoDoAcompanhamento; readonly aba: CodigoDaAba },
+    string | null
+  >({
+    source: () => ({ situacao: this.consulta.situacao(), aba: this.aba() }),
+    computation: ({ situacao, aba }, anterior) => {
+      if (situacao.estado !== 'lido') return null;
+      if (aba === 'inscricoes') return situacao.processo.id;
+      return anterior?.source.situacao === situacao ? anterior.value : null;
+    },
+  });
 
   protected readonly atalhos = computed(() => {
     const situacao = this.consulta.situacao();
@@ -75,9 +112,18 @@ export class AcompanhamentoDoProcessoPage {
       this.trilha.definir(trilhaDoAcompanhamento(ROTA_DO_PAINEL, this.nomeDoProcesso())),
     );
     inject(DestroyRef).onDestroy(() => this.trilha.limpar());
-    inject(ActivatedRoute)
-      .paramMap.pipe(takeUntilDestroyed())
+    this.rota.paramMap
+      .pipe(takeUntilDestroyed())
       .subscribe((parametros) => this.consulta.abrir(parametros.get('id') ?? ''));
+  }
+
+  protected trocarAba(aba: CodigoDaAba): void {
+    if (aba === this.aba()) return;
+    void this.router.navigate([], {
+      relativeTo: this.rota,
+      queryParams: parametrosDaAba(aba),
+      queryParamsHandling: 'merge',
+    });
   }
 }
 

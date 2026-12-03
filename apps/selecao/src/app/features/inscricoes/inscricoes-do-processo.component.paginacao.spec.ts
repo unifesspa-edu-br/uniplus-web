@@ -6,23 +6,31 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
+import { UserContextService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH, type InscricaoDoProcessoDto } from '@uniplus/shared-data/selecao';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FERNANDA, PROCESSO, PROCESSO_ID } from './inscricoes-do-processo.testing';
+import {
+  criarUsuarioStub,
+  FERNANDA,
+  PROCESSO,
+  PROCESSO_ID,
+} from './inscricoes-do-processo.testing';
 
-import { InscricoesDoProcessoPage } from './inscricoes-do-processo.page';
+import { InscricoesDoProcessoComponent } from './inscricoes-do-processo.component';
 
 const BASE = 'http://localhost:5000';
 const ROTA_LISTA = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/inscricoes`;
 
 const concedidas = signal<readonly string[]>([]);
-const permissoesStub = { tem: (codigo: string) => concedidas().includes(codigo) };
+const permissoesStub = {
+  estado: () => 'carregada',
+  temAlguma: (...codigos: string[]) => codigos.some((codigo) => concedidas().includes(codigo)),
+};
 
 /** Liga a falha da lista fora do envelope da API, que o `apiResultInterceptor` não converte. */
 let listaQuebra = false;
@@ -33,25 +41,22 @@ const quebraALista: HttpInterceptorFn = (req, next) =>
 
 const PROXIMO = `<${ROTA_LISTA}?cursor=PROXIMO&direction=next>; rel="next"`;
 
-describe('InscricoesDoProcessoPage', () => {
-  let fixture: ComponentFixture<InscricoesDoProcessoPage>;
+describe('InscricoesDoProcessoComponent', () => {
+  let fixture: ComponentFixture<InscricoesDoProcessoComponent>;
   let controller: HttpTestingController;
 
   beforeEach(() => {
-    concedidas.set([]);
+    concedidas.set(['selecao:inscricoes:consultar']);
     listaQuebra = false;
     TestBed.configureTestingModule({
-      imports: [InscricoesDoProcessoPage],
+      imports: [InscricoesDoProcessoComponent],
       providers: [
         provideHttpClient(withInterceptors([quebraALista, apiResultInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: SELECAO_BASE_PATH, useValue: BASE },
         { provide: PermissoesService, useValue: permissoesStub },
-        {
-          provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ id: PROCESSO_ID })) },
-        },
+        { provide: UserContextService, useValue: criarUsuarioStub() },
       ],
     });
     controller = TestBed.inject(HttpTestingController);
@@ -69,7 +74,8 @@ describe('InscricoesDoProcessoPage', () => {
   }
 
   async function criarPagina(): Promise<void> {
-    fixture = TestBed.createComponent(InscricoesDoProcessoPage);
+    fixture = TestBed.createComponent(InscricoesDoProcessoComponent);
+    fixture.componentRef.setInput('processoId', PROCESSO_ID);
     fixture.detectChanges();
     await propagar();
   }
@@ -137,7 +143,7 @@ describe('InscricoesDoProcessoPage', () => {
     expect(botao('Próximo')).toBeDefined();
   });
 
-  it('diz que o processo não foi encontrado no 404, com retorno', async () => {
+  it('diz que o processo não foi encontrado no 404', async () => {
     await criarPagina();
     daLista().flush(
       { title: 'Não encontrado', status: 404 },
@@ -147,9 +153,7 @@ describe('InscricoesDoProcessoPage', () => {
 
     expect(host().textContent).toContain('Processo seletivo não encontrado');
     expect(host().querySelector('table')).toBeNull();
-    expect(host().querySelector('a.btn--tertiary')?.getAttribute('href')).toBe(
-      '/processo-seletivo',
-    );
+    expect(host().textContent).not.toContain('Nenhuma inscrição enviada');
   });
 
   it('503, nova tentativa e 404: a recusa fica na tela e a conclusão não é anunciada', async () => {
@@ -172,15 +176,6 @@ describe('InscricoesDoProcessoPage', () => {
 
     expect(host().textContent).toContain('Processo seletivo não encontrado');
     expect(anunciar).not.toHaveBeenCalled();
-  });
-
-  it('volta à lista de processos, que quem só consulta inscrições também abre', async () => {
-    concedidas.set(['selecao:inscricoes:consultar']);
-    await abrir([]);
-
-    const retorno = host().querySelector('a.btn--tertiary');
-    expect(retorno?.getAttribute('href')).toBe('/processo-seletivo');
-    expect(retorno?.textContent).toContain('Voltar aos processos');
   });
 
   it('oferece nova tentativa na falha e recupera a lista', async () => {

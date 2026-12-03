@@ -5,7 +5,8 @@
     }
     <a
       class="btn btn--tertiary"
-      [routerLink]="['/processo-seletivo', detalhe.processoId(), 'inscricoes']"
+      [routerLink]="rotaDasInscricoes()"
+      [queryParams]="abaDasInscricoes"
     >
       Voltar às inscrições
     </a>

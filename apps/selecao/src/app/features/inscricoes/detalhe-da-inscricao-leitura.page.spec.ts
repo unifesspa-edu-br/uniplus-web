@@ -126,7 +126,7 @@ describe('DetalheDaInscricaoPage', () => {
     expect(host().querySelector('.panel')).toBeNull();
   });
 
-  it('diz que a inscrição não foi encontrada no 404, com retorno à listagem', async () => {
+  it('diz que a inscrição não foi encontrada no 404, com retorno à aba Inscrições', async () => {
     await criarPagina();
     doDetalhe().flush(
       { title: 'Não encontrada', status: 404 },
@@ -140,7 +140,7 @@ describe('DetalheDaInscricaoPage', () => {
     );
     expect(host().querySelector('.panel')).toBeNull();
     expect(host().querySelector('a.btn--tertiary')?.getAttribute('href')).toBe(
-      `/processo-seletivo/${PROCESSO_ID}/inscricoes`,
+      `/acompanhamento/processos/${PROCESSO_ID}?aba=inscricoes`,
     );
   });
 

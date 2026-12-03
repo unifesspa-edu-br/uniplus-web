@@ -1,16 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, model, viewChildren } from '@angular/core';
 
 import { abaPelaTecla } from '../../../aba-pela-tecla';
-
-const ABAS = [
-  { codigo: 'acompanhamento', rotulo: 'Acompanhamento' },
-  { codigo: 'inscricoes', rotulo: 'Inscrições' },
-  { codigo: 'homologacao', rotulo: 'Homologação' },
-  { codigo: 'notas', rotulo: 'Notas' },
-  { codigo: 'relatorios', rotulo: 'Relatórios' },
-] as const;
-
-export type CodigoDaAba = (typeof ABAS)[number]['codigo'];
+import { ABAS_DO_PROCESSO, type CodigoDaAba } from './aba-do-processo';
 
 export const idDaAba = (codigo: CodigoDaAba): string => `processo-aba-${codigo}`;
 
@@ -49,7 +40,7 @@ export const idDoPainel = (codigo: CodigoDaAba): string => `processo-painel-${co
 export class AbasDoProcessoComponent {
   readonly selecionada = model.required<CodigoDaAba>();
 
-  protected readonly abas = ABAS;
+  protected readonly abas = ABAS_DO_PROCESSO;
   protected readonly idDaAba = idDaAba;
   protected readonly idDoPainel = idDoPainel;
 
@@ -57,10 +48,10 @@ export class AbasDoProcessoComponent {
 
   /** Setas, Home e End trocam de aba e levam o foco a ela: só a aba ativa entra na ordem do Tab. */
   protected navegar(evento: KeyboardEvent, indice: number): void {
-    const destino = abaPelaTecla(evento.key, indice, ABAS.length);
+    const destino = abaPelaTecla(evento.key, indice, ABAS_DO_PROCESSO.length);
     if (destino === null) return;
     evento.preventDefault();
-    this.selecionada.set(ABAS[destino].codigo);
+    this.selecionada.set(ABAS_DO_PROCESSO[destino].codigo);
     this.botoes()[destino].nativeElement.focus();
   }
 }

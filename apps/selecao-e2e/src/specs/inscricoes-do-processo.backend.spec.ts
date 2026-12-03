@@ -8,7 +8,8 @@ import {
 import { cenarioDaProjecao, type CenarioDaProjecao } from '../fixtures/cenario-da-projecao';
 
 /**
- * Listagem das inscrições enviadas do processo (web#1333) contra a API real. O que cada pessoa
+ * Listagem das inscrições enviadas do processo (web#1333), na aba Inscrições do acompanhamento
+ * (web#1934), contra a API real. O que cada pessoa
  * vê na linha depende das permissões de dado dela: público (ofertas escolhidas e situação), interno
  * (número e data do envio), pessoal (nome) e identificador (CPF mascarado). O campo que a API
  * omite não deixa marca, e a linha sempre leva ao detalhe.
@@ -23,6 +24,8 @@ const QUEM_AVALIA_SEM_IDENTIFICACAO = 'leonardo.lopes';
 const QUEM_SO_CONSULTA_INSCRICOES = 'jose.moreira';
 const QUEM_CONSULTA_DADOS_INTERNOS = 'sophie.farias';
 const QUEM_NAO_CONSULTA_INSCRICOES = 'aline.nogueira';
+const abaDasInscricoes = (processoId: string): string =>
+  `/acompanhamento/processos/${processoId}?aba=inscricoes`;
 const PERFIS = [
   {
     persona: QUEM_CONSULTA_DADOS_PESSOAIS,
@@ -62,13 +65,17 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_CONSULTA_DADOS_PESSOAIS,
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoId),
     );
 
     await expect(
       pagina.getByRole('heading', { level: 2, name: 'Inscrições enviadas' }),
     ).toBeVisible();
-    await expect(pagina.getByText(`${cenario.nomeDoProcesso} — inscrições enviadas`)).toBeVisible();
+    await expect(
+      pagina.getByRole('heading', { level: 1, name: cenario.nomeDoProcesso }),
+    ).toBeVisible();
+    await expect(pagina.getByRole('tab', { name: 'Inscrições', selected: true })).toBeVisible();
+    await expect(pagina.getByRole('link', { name: 'Voltar aos processos' })).toHaveCount(0);
     for (const coluna of ['Inscrição', 'Nome', 'Ofertas', 'Situação', 'Enviada em']) {
       await expect(pagina.getByRole('columnheader', { name: coluna })).toBeVisible();
     }
@@ -88,7 +95,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_CONSULTA_IDENTIFICADOR,
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoId),
     );
 
     await expect(
@@ -111,7 +118,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_AVALIA_SEM_IDENTIFICACAO,
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoId),
     );
 
     await expect(
@@ -133,7 +140,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_SO_CONSULTA_INSCRICOES,
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoId),
     );
 
     await expect(
@@ -144,7 +151,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
     }
     await expect(pagina.locator('main')).not.toContainText(/Erick|Drumond|\*\*\*\./);
     await pagina
-      .getByRole('link', { name: /Abrir inscrição sem dados visíveis/ })
+      .getByRole('link', { name: 'Abrir inscrição 1ª da página', exact: true })
       .first()
       .click();
 
@@ -161,7 +168,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_CONSULTA_DADOS_INTERNOS,
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoId),
     );
 
     await expect(
@@ -179,7 +186,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_CONSULTA_DADOS_PESSOAIS,
-      `/processo-seletivo/${cenario.processoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoId),
     );
 
     await pagina
@@ -200,7 +207,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_CONSULTA_DADOS_PESSOAIS,
-      `/processo-seletivo/${cenario.processoSemInscricaoId}/inscricoes`,
+      abaDasInscricoes(cenario.processoSemInscricaoId),
     );
 
     await expect(pagina.getByText('Nenhuma inscrição enviada')).toBeVisible();
@@ -213,21 +220,64 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       browser,
       APP,
       QUEM_CONSULTA_DADOS_PESSOAIS,
-      '/processo-seletivo/01a00000-0000-7000-8000-000000000000/inscricoes',
+      abaDasInscricoes('01a00000-0000-7000-8000-000000000000'),
     );
 
     await expect(pagina.getByText('Processo seletivo não encontrado')).toBeVisible();
     await expect(pagina.getByRole('link', { name: /Voltar/ })).toBeVisible();
   });
 
-  test('quem não consulta inscrições é levado à página de acesso negado', async ({ browser }) => {
+  test('quem não consulta inscrições não vê dado de inscrição na aba', async ({ browser }) => {
     const pagina = await entrarComoPersona(
       browser,
       APP,
       QUEM_NAO_CONSULTA_INSCRICOES,
+      abaDasInscricoes(cenario.processoId),
+    );
+
+    await expect(pagina.getByText('Acesso negado')).toBeVisible();
+    await expect(pagina.getByRole('table')).toHaveCount(0);
+    await expect(pagina.locator('main')).not.toContainText(/Erick|Drumond|\*\*\*\./);
+  });
+
+  test('o endereço antigo da lista leva à aba Inscrições do acompanhamento', async ({
+    browser,
+  }) => {
+    const pagina = await entrarComoPersona(
+      browser,
+      APP,
+      QUEM_CONSULTA_DADOS_PESSOAIS,
       `/processo-seletivo/${cenario.processoId}/inscricoes`,
     );
 
-    await expect(pagina).toHaveURL(/acesso-negado/);
+    await expect(pagina).toHaveURL(`${APP}${abaDasInscricoes(cenario.processoId)}`);
+    await expect(pagina.getByRole('tab', { name: 'Inscrições', selected: true })).toBeVisible();
+    await expect(
+      pagina.getByRole('heading', { level: 2, name: 'Inscrições enviadas' }),
+    ).toHaveCount(1);
+  });
+
+  test('a aba continua selecionada ao recarregar, e o detalhe volta a ela', async ({ browser }) => {
+    const pagina = await entrarComoPersona(
+      browser,
+      APP,
+      QUEM_CONSULTA_DADOS_PESSOAIS,
+      `/acompanhamento/processos/${cenario.processoId}`,
+    );
+
+    await pagina.getByRole('tab', { name: 'Inscrições' }).click();
+    await expect(pagina).toHaveURL(/\?aba=inscricoes$/u);
+    await pagina.reload();
+    await expect(pagina.getByRole('tab', { name: 'Inscrições', selected: true })).toBeVisible();
+
+    await pagina
+      .getByRole('row', { name: /Ariel Drumond/ })
+      .getByRole('link')
+      .first()
+      .click();
+    await pagina.getByRole('link', { name: 'Voltar às inscrições' }).click();
+
+    await expect(pagina).toHaveURL(`${APP}${abaDasInscricoes(cenario.processoId)}`);
+    await expect(pagina.getByRole('row', { name: /Ariel Drumond/ })).toBeVisible();
   });
 });

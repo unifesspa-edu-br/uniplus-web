@@ -1,0 +1,163 @@
+@let situacao = inscricoes.situacao();
+@if (acesso() === 'verificando') {
+  <p class="insc-page__lendo" role="status">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" />
+    Verificando o acesso às inscrições
+  </p>
+} @else if (acesso() === 'negado') {
+  <ui-empty-state
+    variant="error"
+    heading="Acesso negado"
+    description="Você não tem permissão para consultar as inscrições deste processo seletivo."
+  />
+} @else if (situacao.estado === 'nao-encontrado') {
+  <ui-alert variant="danger" heading="Processo seletivo não encontrado">
+    O processo seletivo não existe ou não está disponível para você.
+  </ui-alert>
+} @else {
+  @if (inscricoes.recomecou()) {
+    <ui-alert variant="info" heading="A lista voltou à primeira página">
+      A página que você abriu não existe mais, porque a lista mudou.
+    </ui-alert>
+  }
+  <ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
+
+  @if (situacao.estado !== 'falha' || inscricoes.inscricoes().length > 0) {
+    <section class="panel" aria-labelledby="insc-page-titulo">
+      <div class="panel-head">
+        <div class="panel-head__title">
+          <h2 id="insc-page-titulo" tabindex="-1">Inscrições enviadas</h2>
+          @if (inscricoes.carregando()) {
+            <span class="insc-page__lendo" [uiIndicadorDaLeitura]="leitura">
+              <ui-spinner spinnerSize="sm" [decorativo]="true" />
+              Carregando
+            </span>
+          }
+        </div>
+      </div>
+
+      <div [attr.aria-busy]="inscricoes.carregando() ? 'true' : null">
+        @if (inscricoes.inscricoes().length > 0) {
+          @let col = colunas();
+          <div
+            class="table-responsive table-responsive--acoes-fixas"
+            role="region"
+            tabindex="0"
+            aria-label="Lista de inscrições"
+          >
+            <table>
+              <caption class="sr-only">
+                Inscrições enviadas do processo seletivo
+              </caption>
+              <thead>
+                <tr>
+                  @if (col.numero) {
+                    <th scope="col">Inscrição</th>
+                  }
+                  @if (col.nome) {
+                    <th scope="col">Nome</th>
+                  }
+                  @if (col.cpf) {
+                    <th scope="col">CPF</th>
+                  }
+                  @if (col.ofertas) {
+                    <th scope="col">Ofertas</th>
+                  }
+                  @if (col.situacao) {
+                    <th scope="col">Situação</th>
+                  }
+                  @if (col.envio) {
+                    <th scope="col">Enviada em</th>
+                  }
+                  <th scope="col" class="table-responsive__actions">
+                    <span class="sr-only">Ações</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (linha of linhas(); track linha.id) {
+                  <tr>
+                    @if (col.numero) {
+                      <td [attr.data-label]="linha.numero !== null ? 'Inscrição' : null">
+                        {{ linha.numero }}
+                      </td>
+                    }
+                    @if (col.nome) {
+                      <td [attr.data-label]="linha.nome !== null ? 'Nome' : null">
+                        {{ linha.nome }}
+                      </td>
+                    }
+                    @if (col.cpf) {
+                      <td [attr.data-label]="linha.cpf !== null ? 'CPF' : null">
+                        <span class="insc-page__cpf">{{ linha.cpf }}</span>
+                      </td>
+                    }
+                    @if (col.ofertas) {
+                      <td [attr.data-label]="linha.ofertas !== null ? 'Ofertas' : null">
+                        @if (linha.ofertas; as ofertas) {
+                          <sel-ofertas-escolhidas [ofertas]="ofertas" />
+                        }
+                      </td>
+                    }
+                    @if (col.situacao) {
+                      <td [attr.data-label]="linha.situacao !== null ? 'Situação' : null">
+                        @if (linha.situacao !== null) {
+                          <ui-tag [variant]="varianteDaSituacaoDaInscricao(linha.situacao.codigo)">
+                            {{ linha.situacao.rotulo }}
+                          </ui-tag>
+                        }
+                      </td>
+                    }
+                    @if (col.envio) {
+                      <td [attr.data-label]="linha.enviadaEm !== null ? 'Enviada em' : null">
+                        @if (linha.enviadaEm !== null) {
+                          {{ linha.enviadaEm | dateBr: 'datetime' }}
+                        }
+                      </td>
+                    }
+                    <td class="table-responsive__actions">
+                      <ui-icon-button
+                        icon="pi-folder-open"
+                        [accessibleName]="linha.nomeDoLink"
+                        tooltip="Abrir inscrição"
+                        [link]="[
+                          '/processo-seletivo',
+                          inscricoes.processoId(),
+                          'inscricoes',
+                          linha.id,
+                        ]"
+                      />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (situacao.estado === 'lido') {
+          <ui-empty-state
+            heading="Nenhuma inscrição enviada"
+            description="As inscrições aparecem aqui depois que os candidatos as enviam."
+          />
+        }
+      </div>
+
+      <ng-container [ngTemplateOutlet]="rodape" />
+    </section>
+  } @else {
+    <ng-container [ngTemplateOutlet]="rodape" />
+  }
+
+  <ng-template #rodape>
+    <ui-list-footer
+      navigationLabel="Paginação das inscrições"
+      [pageSizeOptions]="opcoesLimite"
+      [pageSize]="inscricoes.limite()"
+      (pageSizeChange)="aoTrocarLimite($event)"
+      [hasRows]="inscricoes.inscricoes().length > 0 || situacao.estado === 'falha'"
+      [hasPrevious]="inscricoes.cursores().anterior !== null"
+      [hasNext]="inscricoes.cursores().proximo !== null"
+      (previous)="inscricoes.paginaAnterior()"
+      (next)="inscricoes.proximaPagina()"
+    />
+  </ng-template>
+}
