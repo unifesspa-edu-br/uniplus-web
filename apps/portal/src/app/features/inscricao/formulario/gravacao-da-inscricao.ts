@@ -9,7 +9,7 @@ import {
   type InscricaoRequest,
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
-import type { ErroDoServidor, SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
+import type { ErroDoServidor } from '@uniplus/shared-inscricao/formulario';
 
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
@@ -32,46 +32,19 @@ import {
   juntarTextos,
   separarRecusas,
 } from './recusas-da-inscricao';
-
-/**
- * O que a gravação lê dos formulários no clique: a emissão das mudanças só chega no ciclo seguinte. A
- * simulação junta as respostas de todos eles; `concluirTodas` devolve quantas pendências há.
- */
-export interface FormularioParaGravar {
-  simulacao(): SimulacaoDoFormulario;
-  termosAceitosPorFormulario(): ReadonlyMap<string, readonly string[]>;
-  concluirTodas(): number;
-}
-
-export type Operacao = 'salvando' | 'enviando';
-
-type Chamada<T> = (
-  processoId: string,
-  request: InscricaoRequest,
-  eTag: string,
-) => Observable<ApiResult<T>>;
-type FormularioParaConflito = Pick<
+import {
+  CausaDoConflito,
+  ConfiguracaoDaGravacao,
+  FormularioParaConflito,
   FormularioParaGravar,
-  'simulacao' | 'termosAceitosPorFormulario'
->;
-type CausaDoConflito = keyof typeof TEXTOS_DO_CONFLITO;
-
-/** A inscrição lida que a escrita grava, e o processo a que ela pertence. */
-interface InscricaoAGravar {
-  readonly processoId: string;
-  readonly inscricao: InscricaoDto;
-}
-
-/** A recusa sem campo para apontar: o título diz o que aconteceu e o texto, o que fazer. */
-export interface RecusaGeral {
-  readonly titulo: string;
-  readonly texto: string;
-}
-
-const TITULO_DA_RECUSA = 'A inscrição não foi gravada';
-const ANUNCIO_DA_RECUSA_GERAL = `${TITULO_DA_RECUSA}. Leia a mensagem de recusa e tente de novo.`;
-const TITULO_DA_GRAVACAO_INCERTA = 'Não conseguimos confirmar a gravação';
-const ORIENTACAO_DA_GRAVACAO_INCERTA = 'Confira as respostas e tente de novo.';
+  InscricaoAGravar,
+  Operacao,
+  ORIENTACAO_DA_GRAVACAO_INCERTA,
+  RecusaGeral,
+  TITULO_DA_GRAVACAO_INCERTA,
+  TITULO_DA_RECUSA,
+} from './gravacao-da-inscricao.tipo';
+import { anuncioDaRecusa, recusaGeralComCausa } from './recusa-gravacao-da-inscricao';
 
 /**
  * Tudo o que a tela escreve na inscrição: salvar o rascunho, enviar e reler a revisão depois de uma
@@ -114,6 +87,8 @@ export class GravacaoDaInscricao {
   readonly recusaGeral = signal<RecusaGeral | null>(null);
   readonly conflito = signal<string | null>(null);
   readonly recibo = signal<ReciboDaInscricaoDto | null>(null);
+  /** Confirmação visual persistente até a próxima tentativa de gravação. */
+  readonly rascunhoSalvo = signal(false);
 
   /** A inscrição enviada só muda por novo envio, que emite novo comprovante: não há rascunho dela. */
   readonly enviada = computed(
@@ -122,26 +97,25 @@ export class GravacaoDaInscricao {
       this.leitura.inscricao()?.situacao.codigo === SituacaoInscricaoCodigo.ENVIADA,
   );
 
-  salvar(formulario: FormularioParaGravar): void {
+  salvar(formulario: FormularioParaGravar, aposSalvar?: () => void): void {
     const revisao = this.avaliacao.revisao();
-    this.gravar(
+    this.gravar({
       formulario,
-      'salvando',
-      (processoId, request, eTag) => this.servico.salvar(processoId, request, eTag),
-      (inscricao) => this.concluirOSalvar(inscricao, revisao),
-    );
+      operacao: 'salvando',
+      chamada: (processoId, request, eTag) => this.servico.salvar(processoId, request, eTag),
+      concluir: (inscricao) => this.concluirOSalvar(inscricao, revisao),
+      aposConcluir: aposSalvar,
+    });
   }
 
   enviar(formulario: FormularioParaGravar): void {
-    if (this.bloqueada()) return;
-    // Só o envio de um formulário válido conclui as seções.
-    if (formulario.concluirTodas() > 0) return;
-    this.gravar(
+    if (this.bloqueada() || formulario.concluirTodas() > 0) return;
+    this.gravar({
       formulario,
-      'enviando',
-      (processoId, request, eTag) => this.servico.submeter(processoId, request, eTag),
-      (recibo) => this.concluirOEnvio(recibo),
-    );
+      operacao: 'enviando',
+      chamada: (processoId, request, eTag) => this.servico.submeter(processoId, request, eTag),
+      concluir: (recibo) => this.concluirOEnvio(recibo),
+    });
   }
 
   /**
@@ -183,7 +157,9 @@ export class GravacaoDaInscricao {
   private concluirOSalvar(inscricao: InscricaoDto, revisao: number): void {
     this.leitura.adotar(inscricao);
     this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, revisao);
-    this.anuncio.definir('Rascunho salvo.');
+    const rascunho = inscricao.situacao.codigo === SituacaoInscricaoCodigo.RASCUNHO;
+    this.rascunhoSalvo.set(rascunho);
+    this.anuncio.definir(confirmacaoDaGravacao(inscricao));
     this.operacao.set(null);
   }
 
@@ -220,24 +196,39 @@ export class GravacaoDaInscricao {
   }
 
   /** Quem conclui o sucesso libera o formulário: o envio espera a releitura do ETag. */
-  private gravar<T>(
-    formulario: FormularioParaGravar,
-    operacao: Operacao,
-    chamada: Chamada<T>,
-    concluir: (dado: T) => void,
-  ): void {
-    const alvo = this.comecarAEscrita(operacao);
+  private gravar<T>(configuracao: ConfiguracaoDaGravacao<T>): void {
+    const alvo = this.comecarAEscrita(configuracao.operacao);
     if (alvo === null) return;
-    const request = this.requestDaGravacao(alvo.inscricao, formulario);
-    chamada(alvo.processoId, request, alvo.inscricao.eTag)
+    const request = this.requestDaGravacao(alvo.inscricao, configuracao.formulario);
+    this.executarGravacao(alvo, request, configuracao);
+  }
+
+  private executarGravacao<T>(
+    alvo: InscricaoAGravar,
+    request: InscricaoRequest,
+    configuracao: ConfiguracaoDaGravacao<T>,
+  ): void {
+    configuracao
+      .chamada(alvo.processoId, request, alvo.inscricao.eTag)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) =>
-        resultado.ok ? concluir(resultado.data) : this.tratarRecusa(resultado, formulario),
-      );
+      .subscribe((resultado) => this.aoReceberResultado(resultado, configuracao));
+  }
+
+  private aoReceberResultado<T>(
+    resultado: ApiResult<T>,
+    configuracao: ConfiguracaoDaGravacao<T>,
+  ): void {
+    if (resultado.ok) {
+      configuracao.concluir(resultado.data);
+      configuracao.aposConcluir?.();
+      return;
+    }
+    this.tratarRecusa(resultado, configuracao.formulario, configuracao.aposConcluir);
   }
 
   /** Começa uma escrita: tudo o que a anterior deixou na tela some. */
   private recomecar(operacao: Operacao): void {
+    this.rascunhoSalvo.set(false);
     this.operacao.set(operacao);
     this.conflito.set(null);
     this.recusaGeral.set(null);
@@ -269,18 +260,30 @@ export class GravacaoDaInscricao {
   }
 
   /** Libera o formulário ao fim, exceto na falha ambígua, que só o libera quando a releitura termina. */
-  private tratarRecusa(falha: ApiFailure, formulario: FormularioParaGravar): void {
+  private tratarRecusa(
+    falha: ApiFailure,
+    formulario: FormularioParaGravar,
+    aposSalvar?: () => void,
+  ): void {
     if (CONFLITOS.has(falha.problem.code)) {
-      this.operacao.set(null);
-      const causa = falha.problem.code.endsWith('rascunho_so_antes_do_envio') ? 'envio' : 'outra';
-      this.recarregarPorConflito(formulario, causa);
+      this.tratarConflito(falha, formulario);
       return;
     }
+    this.tratarFalhaDeGravacao(falha, aposSalvar);
+  }
+
+  private tratarConflito(falha: ApiFailure, formulario: FormularioParaGravar): void {
+    this.operacao.set(null);
+    const causa = falha.problem.code.endsWith('rascunho_so_antes_do_envio') ? 'envio' : 'outra';
+    this.recarregarPorConflito(formulario, causa);
+  }
+
+  private tratarFalhaDeGravacao(falha: ApiFailure, aposSalvar?: () => void): void {
     const ambigua = falha.status === 0 || falha.status >= 500;
     // O formulário volta a aceitar foco antes de as recusas o levarem ao campo recusado.
     if (!ambigua) this.operacao.set(null);
     this.exibirRecusa(falha, ambigua);
-    if (ambigua) this.confirmarGravacao();
+    if (ambigua) this.confirmarGravacao(aposSalvar);
   }
 
   private recarregarPorConflito(
@@ -310,29 +313,48 @@ export class GravacaoDaInscricao {
 
   /**
    * A gravação pode ter acontecido sem a resposta chegar: o formulário só se libera com o ETag relido.
-   * Se o ETag mudou, a gravação aconteceu e a tela passa a mostrar o estado do servidor, sem a recusa
-   * neutra, e o aviso confirma o que foi gravado; se a releitura falha, quem fala é o aviso de recarregar.
+   * Uma mudança de ETag atualiza a tela; se a releitura falha, o aviso orienta a recarregar.
    */
-  private confirmarGravacao(): void {
+  private confirmarGravacao(aposSalvar?: () => void): void {
     const eTagDaTentativa = this.leitura.inscricao()?.eTag;
     this.relerAGravada(
-      (lida) => this.concluirAGravacaoIncerta(lida, eTagDaTentativa),
+      (lida) => this.concluirAGravacaoIncerta(lida, eTagDaTentativa, aposSalvar),
       eTagDaTentativa,
     );
   }
 
-  private concluirAGravacaoIncerta(lida: boolean, eTagDaTentativa: string | undefined): void {
+  private concluirAGravacaoIncerta(
+    lida: boolean,
+    eTagDaTentativa: string | undefined,
+    aposSalvar?: () => void,
+  ): void {
+    const operacao = this.operacao();
     this.operacao.set(null);
     if (!lida) {
-      this.leitura.motivoDoRecarregar.set('incerta');
-      this.recusaGeral.set(null);
+      this.marcarReleituraIncerta();
       return;
     }
+    this.confirmarSeETagMudou(eTagDaTentativa, operacao, aposSalvar);
+  }
+
+  private marcarReleituraIncerta(): void {
+    this.leitura.motivoDoRecarregar.set('incerta');
+    this.recusaGeral.set(null);
+  }
+
+  private confirmarSeETagMudou(
+    eTagDaTentativa: string | undefined,
+    operacao: Operacao | null,
+    aposSalvar?: () => void,
+  ): void {
     const relida = this.leitura.inscricao();
-    if (relida && relida.eTag !== eTagDaTentativa) {
-      this.recusaGeral.set(null);
-      this.anuncio.definir(confirmacaoDaGravacao(relida));
-    }
+    if (!relida || relida.eTag === eTagDaTentativa) return;
+    const rascunho = relida.situacao.codigo === SituacaoInscricaoCodigo.RASCUNHO;
+    if (operacao === 'enviando' && rascunho) return;
+    this.recusaGeral.set(null);
+    this.rascunhoSalvo.set(operacao === 'salvando' && rascunho);
+    this.anuncio.definir(confirmacaoDaGravacao(relida));
+    if (operacao === 'salvando' && rascunho) aposSalvar?.();
   }
 
   /**
@@ -371,30 +393,4 @@ export class GravacaoDaInscricao {
     if (daOferta === null && daSegunda === null) return { textoGeral: null, mostradas: 0 };
     return this.escolha.mostrarRecusas(daOferta, daSegunda);
   }
-}
-
-/** Na falha ambígua a causa não diz se algo foi gravado: a orientação de gravação incerta acompanha-a. */
-function recusaGeralComCausa(causa: string, ambigua: boolean): RecusaGeral {
-  if (!ambigua) return { titulo: TITULO_DA_RECUSA, texto: causa };
-  return {
-    titulo: TITULO_DA_GRAVACAO_INCERTA,
-    texto: juntarTextos([causa, ORIENTACAO_DA_GRAVACAO_INCERTA]) ?? ORIENTACAO_DA_GRAVACAO_INCERTA,
-  };
-}
-
-/**
- * Com causa geral, o leitor de tela a ouve: na falha ambígua, o anúncio é o da gravação incerta; nas
- * demais, o das recusas de campo, quando há, seguido da indicação de ler a mensagem geral.
- */
-function anuncioDaRecusa(total: number, comCausaGeral: boolean, ambigua: boolean): string {
-  if (!comCausaGeral) return anuncioDasRecusasDeCampo(total);
-  if (ambigua) return `${TITULO_DA_GRAVACAO_INCERTA}. Leia a mensagem de recusa e tente de novo.`;
-  if (total === 0) return ANUNCIO_DA_RECUSA_GERAL;
-  return `${anuncioDasRecusasDeCampo(total)} Leia também a mensagem de recusa.`;
-}
-
-function anuncioDasRecusasDeCampo(total: number): string {
-  return total === 1
-    ? 'Uma resposta foi recusada. Corrija e tente de novo.'
-    : `${total} respostas foram recusadas. Corrija e tente de novo.`;
 }

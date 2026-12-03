@@ -63,6 +63,15 @@
       >
         {{ operacao() === 'salvando' ? 'Salvando…' : 'Salvar rascunho' }}
       </button>
+      <button
+        type="button"
+        class="btn btn--tertiary"
+        [attr.aria-disabled]="bloqueada() ? 'true' : null"
+        [attr.aria-busy]="operacao() === 'salvando' ? 'true' : null"
+        (click)="pedirParaSalvarESair()"
+      >
+        {{ operacao() === 'salvando' ? 'Salvando…' : 'Salvar rascunho e sair' }}
+      </button>
     }
     <button
       type="button"

@@ -32,9 +32,10 @@ describe('ações da inscrição', () => {
     expect(secao.getAttribute('aria-labelledby')).toBe('inscricao-fechamento-titulo');
     expect(secao.querySelector('h2')?.textContent).toContain('Concluir a inscrição');
     expect(botoes[0].textContent).toContain('Salvar rascunho');
-    expect(botoes[1].textContent).toContain('Enviar inscrição');
-    expect(botoes[1].getAttribute('aria-describedby')).toContain('inscricao-motivo-envio');
-    expect(botoes[1].getAttribute('aria-disabled')).toBe('true');
+    expect(botoes[1].textContent).toContain('Salvar rascunho e sair');
+    expect(botoes[2].textContent).toContain('Enviar inscrição');
+    expect(botoes[2].getAttribute('aria-describedby')).toContain('inscricao-motivo-envio');
+    expect(botoes[2].getAttribute('aria-disabled')).toBe('true');
     fixture.destroy();
   });
 

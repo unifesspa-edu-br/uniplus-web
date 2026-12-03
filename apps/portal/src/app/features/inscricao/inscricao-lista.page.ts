@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
   Component,
   DestroyRef,
   ElementRef,
@@ -203,7 +204,7 @@ export class InscricaoListaPage {
   protected readonly termoBusca = signal('');
   protected readonly viewOptions = VIEW_OPTIONS;
   protected readonly visao = signal<VisaoCertames>(readVisao());
-
+  private currentNavigation = this.router.currentNavigation;
   /** A inscrição e a ação que o diálogo confirma; fica até a próxima abertura, para o título não mudar na saída. */
   protected readonly confirmacao = signal<Confirmacao | null>(null);
   protected readonly dialogoAberto = signal(false);
@@ -221,6 +222,13 @@ export class InscricaoListaPage {
 
   constructor() {
     effect(() => writeVisao(this.visao()));
+    const veioDoSalvar = this.currentNavigation()?.extras.state?.['rascunhoSalvo'] === true;
+    if (veioDoSalvar) {
+      afterNextRender(() => {
+        this.aviso.set('Rascunho salvo.');
+        this.paginaTitulo()?.nativeElement.focus();
+      });
+    }
   }
 
   /**

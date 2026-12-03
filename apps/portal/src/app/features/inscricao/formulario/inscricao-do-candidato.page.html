@@ -75,14 +75,16 @@
       } . @if (item.ocorrenciaRemovida) { Você removeu este registro. Confira os dados gravados na
       outra janela antes de salvar. } @else if (item.tipo === 'curso') { Confira as opções de curso
       antes de salvar. } @else { Confira e altere se desejar. } Gravado na outra janela: @if
-      (valoresDoGrupoNoAviso(item); as valores) { @if (valores.length > 0) {
+      (valoresDoGrupoDoAviso(item, leitura.formularios()); as valores) { @if (valores.length > 0) {
       <ul>
         @for (valor of valores; track $index) {
         <li>{{ valor.rotulo }}: <insc-resposta-exibida [exibido]="valor.exibido" /></li>
         }
       </ul>
       } @else {
-      <insc-resposta-exibida [exibido]="valorGravadoDoAviso(item)" />
+      <insc-resposta-exibida
+        [exibido]="valorGravadoDoAviso(item, leitura.formularios(), escolha.ofertas())"
+      />
       } }
     </li>
     }
@@ -184,6 +186,10 @@ indice = $index) {
   </dl>
   <p class="field__hint">O sistema confirma estes dados quando a inscrição é enviada.</p>
 </section>
+} @if (gravacao.rascunhoSalvo()) {
+<ui-alert variant="success" heading="Rascunho salvo" [dynamic]="false">
+  Suas respostas foram salvas. Você pode continuar preenchendo ou sair desta página.
+</ui-alert>
 }
 <ptl-acoes-da-inscricao
   [motivoDoEnvioBloqueado]="motivoDoEnvioBloqueado()"
@@ -194,6 +200,7 @@ indice = $index) {
   [bloqueada]="gravacao.bloqueada()"
   [operacao]="gravacao.operacao()"
   (salvar)="salvar()"
+  (salvarESair)="salvarESair()"
   (enviar)="enviar()"
   (irAoCurso)="irAoCurso()"
   (irARecusa)="irARecusa($event)"
