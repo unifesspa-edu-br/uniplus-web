@@ -14,6 +14,7 @@ import {
   removerOferta,
 } from '../edicoes/distribuicao-de-vagas.edicao';
 import { removerOrdemDeRemanejamento } from '../edicoes/ordem-de-remanejamento.edicao';
+import { comPedidoDaListaExplicito } from './lista-de-espera.testing';
 import {
   edicaoDoPasso,
   valoresDoFormulario,
@@ -87,7 +88,7 @@ describe('adaptador do passo Vagas', () => {
   it.each(NOMES_DOS_EXEMPLOS)('devolve o exemplo %s idêntico depois de ler e editar', (nome) => {
     const documento = exemploDoContrato(nome);
 
-    expect(idaEVolta(documento)).toEqual(documento);
+    expect(idaEVolta(documento)).toEqual(comPedidoDaListaExplicito(documento));
   });
 
   it('lê o número de opções, a oferta e a cascata do exemplo', () => {
@@ -126,10 +127,10 @@ describe('adaptador do passo Vagas', () => {
     expect(valoresDe(documentoSemNada())).toEqual(SEM_VAGAS);
   });
 
-  it('não cria nenhuma seção quando nada foi declarado', () => {
+  it('declara a não participação quando nada foi declarado', () => {
     const documento = documentoSemNada();
 
-    expect(edicaoDoPasso(SEM_VAGAS)(documento)).toEqual(documento);
+    expect(edicaoDoPasso(SEM_VAGAS)(documento)).toEqual(comPedidoDaListaExplicito(documento));
   });
 
   it('número de opções vazio remove a chave e "2" grava o número', () => {
@@ -165,7 +166,7 @@ describe('adaptador do passo Vagas', () => {
     };
 
     expect(valoresDe(fixado).ofertas[0].percentualDaReserva).toEqual({ estado: 'fixadoNoEdital' });
-    expect(idaEVolta(fixado)).toEqual(fixado);
+    expect(idaEVolta(fixado)).toEqual(comPedidoDaListaExplicito(fixado));
   });
 
   it.each(['', '  ', 'abc', '1,5', '-3', '9'.repeat(400)])(
@@ -305,7 +306,7 @@ describe('adaptador do passo Vagas', () => {
     const editado = edicaoDoPasso(valores)(documento);
 
     expect({ ...editado, distribuicaoVagas: undefined }).toEqual({
-      ...antes,
+      ...comPedidoDaListaExplicito(antes),
       distribuicaoVagas: undefined,
     });
     expect(documento).toEqual(antes);
@@ -314,7 +315,7 @@ describe('adaptador do passo Vagas', () => {
   it.each(NULOS_EXPLICITOS)('devolve idêntico o %s que é null explícito', (_campo, comNulo) => {
     const documento = documentoComNulo(comNulo);
 
-    expect(idaEVolta(documento)).toEqual(documento);
+    expect(idaEVolta(documento)).toEqual(comPedidoDaListaExplicito(documento));
   });
 
   it.each(NULOS_EXPLICITOS)('editar outro campo mantém o %s como null', (_campo, comNulo) => {
@@ -354,7 +355,7 @@ describe('adaptador do passo Vagas', () => {
       ofertaCursoCodigo: 'DIREITO_MARABA',
       modalidades: [],
     });
-    expect(idaEVolta(declarado)).toEqual(declarado);
+    expect(idaEVolta(declarado)).toEqual(comPedidoDaListaExplicito(declarado));
   });
 
   it('percentual e quantidade com centenas de dígitos saem do documento em vez de virar null', () => {

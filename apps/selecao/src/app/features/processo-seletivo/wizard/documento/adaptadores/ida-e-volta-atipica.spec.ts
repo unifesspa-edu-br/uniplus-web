@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { catalogoPorCodigo } from '../catalogos-por-codigo';
 import { documentoSemNada } from '../exemplos.testing';
+import { comPedidoDaListaExplicito } from './lista-de-espera.testing';
 import * as atendimento from './atendimento.adaptador';
 import * as fada from './fada.adaptador';
 import * as formula from './formula.adaptador';
@@ -211,7 +212,8 @@ const ATIPICOS: readonly [string, IdaEVolta, DocumentoDaConfiguracao][] = [
 
 describe('ida e volta com valores atípicos que o esquema admite', () => {
   it.each(ATIPICOS)('%s volta idêntico, na mesma ordem das chaves', (_nome, idaEVolta, doc) => {
-    expect(JSON.stringify(idaEVolta(doc))).toBe(JSON.stringify(doc));
+    const esperado = idaEVolta === VAGAS ? comPedidoDaListaExplicito(doc) : doc;
+    expect(JSON.stringify(idaEVolta(doc))).toBe(JSON.stringify(esperado));
   });
 
   it('editar outro campo da identificação não apara o nome lido', () => {

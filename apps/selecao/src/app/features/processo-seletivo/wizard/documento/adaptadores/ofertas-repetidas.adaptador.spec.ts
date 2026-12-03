@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { catalogoPorCodigo } from '../catalogos-por-codigo';
 import { documentoSemNada } from '../exemplos.testing';
+import { comPedidoDaListaExplicito } from './lista-de-espera.testing';
 import { edicaoDoPasso, valoresDoFormulario } from './vagas.adaptador';
 
 const catalogos = { ofertas: catalogoPorCodigo([]), modalidades: catalogoPorCodigo([]) };
@@ -27,7 +28,7 @@ describe('ofertas com código repetido', () => {
     ],
   };
   it('devolve cada ocorrência idêntica na ida e volta', () => {
-    expect(idaEVolta(documento)).toEqual(documento);
+    expect(idaEVolta(documento)).toEqual(comPedidoDaListaExplicito(documento));
   });
   it('preserva a origem ao remover ou reordenar ocorrências', () => {
     const valores = valoresDe(documento);

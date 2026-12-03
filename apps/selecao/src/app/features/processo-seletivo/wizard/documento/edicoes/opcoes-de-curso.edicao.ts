@@ -33,6 +33,6 @@ export function definirPedidoDaListaDeEspera(
   indica: boolean,
 ): DocumentoDaConfiguracao {
   return naSecao(documento, 'opcoesDeCurso', (opcoes) =>
-    comCampo(opcoes, 'indicaCursoDaListaDeEspera', indica ? true : undefined),
+    comCampo(opcoes, 'indicaCursoDaListaDeEspera', indica),
   );
 }
