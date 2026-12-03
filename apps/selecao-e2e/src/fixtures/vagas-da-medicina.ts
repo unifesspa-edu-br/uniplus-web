@@ -44,6 +44,7 @@ export const PROCESSO_DA_MEDICINA = {
   provaPresencial: PROVA_PRESENCIAL_DECLARADA_SEM_PROVA,
   atendimentoEspecializado: null,
   distribuicaoVagas: DISTRIBUICAO_DA_MEDICINA,
+  opcoesDeCurso: { numero: 1, indicaCursoDaListaDeEspera: false },
   fada: null,
   aplicaFada: false,
   cascata: CASCATA_DA_MEDICINA,

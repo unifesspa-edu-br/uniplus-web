@@ -77,7 +77,7 @@ const PARAMETROS_DO_RECURSO: RecursoDaEtapa['parametros'] = {
 export const PROCESSO_PUBLICADO_COMPLETO = {
   ...PROCESSO_PUBLICADO_DA_MEDICINA,
   aplicaFada: true,
-  opcoesDeCurso: { numero: 1 },
+  opcoesDeCurso: { numero: 1, indicaCursoDaListaDeEspera: false },
   fada: {
     id: '01a0d640-0000-7000-8000-0000000000e1',
     regra: referencia('BONUS-MULTIPLICATIVO'),

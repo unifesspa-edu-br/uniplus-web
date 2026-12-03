@@ -63,7 +63,7 @@ export const DETALHE_PUBLICADO = {
   atendimentoEspecializado: null,
   distribuicaoVagas: [],
   aplicaFada: true,
-  opcoesDeCurso: { numero: 1 },
+  opcoesDeCurso: { numero: 1, indicaCursoDaListaDeEspera: false },
   fada: {
     id: '01960000-0000-7000-0000-0000000008b1',
     regra: referencia('BONUS-MULTIPLICATIVO'),
