@@ -104,8 +104,7 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
     const motivo = tela.querySelector('#inscricao-motivo-envio');
 
-    expect(motivo?.textContent).toContain('Falta');
-    expect(motivo?.querySelector('ul')).toBeNull();
+    expect(motivo).toBeNull();
     expect(botao(tela, 'Salvar rascunho')).toBeDefined();
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));

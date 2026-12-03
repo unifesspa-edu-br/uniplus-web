@@ -249,6 +249,20 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta'));
   });
 
+  it('sem curso e com campo a corrigir o clique no envio leva ao seletor do curso e não grava', async () => {
+    cenario.servico.ofertas = [MEDICINA, DIREITO];
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, respostas: {} });
+    const tela = await cenario.abrir();
+    await cenario.clicar(passos(tela)[1]);
+
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await passarOTempo(0);
+
+    expect(cenario.servico.enviados).toHaveLength(0);
+    expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta'));
+  });
+
   it('o curso é o primeiro passo quando há mais de uma oferta e não há seletor fora do indicador', async () => {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     const tela = await cenario.abrir();

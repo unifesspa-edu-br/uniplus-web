@@ -54,14 +54,17 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(eTags).toEqual(['"inscricao-1:2"']);
   });
 
-  it('com pendência o botão de enviar fica inativo, com o motivo, e não envia', async () => {
+  it('com pendência o botão de enviar fica inativo, sem contagem, e não envia', async () => {
     const tela = await cenario.abrir();
 
     const enviar = botao(tela, 'Enviar inscrição');
     expect(indisponivel(enviar)).toBe(true);
     const motivo = tela.querySelector('#inscricao-motivo-envio');
-    expect(motivo?.textContent).toMatch(/Falt(a|am) corrigir \d+ itens?\./);
-    expect(enviar.getAttribute('aria-describedby')).toBe('inscricao-motivo-envio');
+    expect(motivo).toBeNull();
+    expect(enviar.getAttribute('aria-describedby')).toBe('inscricao-pendencias-envio');
+    expect(tela.querySelector('#inscricao-pendencias-envio')?.textContent).toContain(
+      'campos a corrigir',
+    );
 
     await cenario.clicar(enviar);
     expect(cenario.servico.enviados).toEqual([]);

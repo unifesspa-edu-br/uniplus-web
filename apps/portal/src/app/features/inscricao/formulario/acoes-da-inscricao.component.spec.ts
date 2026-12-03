@@ -21,6 +21,51 @@ describe('ações da inscrição', () => {
     fixture.destroy();
   });
 
+  function montar(entradas: Record<string, unknown>) {
+    const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
+    Object.entries(entradas).forEach(([nome, valor]) => fixture.componentRef.setInput(nome, valor));
+    const emitir = vi.fn();
+    fixture.componentInstance.enviar.subscribe(emitir);
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+    const botao = tela.querySelector('.btn--primary') as HTMLButtonElement;
+    return { fixture, tela, botao, emitir };
+  }
+
+  it('impede o envio por pendência e o explica só a quem usa leitor de tela', () => {
+    const { fixture, tela, botao, emitir } = montar({ faltaCorrigir: true });
+    expect(tela.querySelector('#inscricao-motivo-envio')).toBeNull();
+    expect(botao.getAttribute('aria-describedby')).toBe('inscricao-pendencias-envio');
+    const explicacao = tela.querySelector('#inscricao-pendencias-envio');
+    expect(explicacao?.textContent).toContain(
+      'Há campos a corrigir. Volte às seções pelo indicador',
+    );
+    expect(explicacao?.textContent).toContain('o foco vai ao primeiro campo pendente');
+    expect(explicacao?.textContent).not.toMatch(/\d/);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    botao.click();
+    expect(emitir).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+
+  it('com pendência e sem curso o envio segue disponível e as duas explicações o descrevem', () => {
+    const { fixture, tela, botao } = montar({
+      faltaCorrigir: true,
+      semCurso: true,
+      motivoDoEnvioBloqueado: 'Escolha o curso.',
+    });
+    expect(botao.getAttribute('aria-disabled')).toBeNull();
+    expect(botao.getAttribute('aria-describedby')?.split(' ')).toEqual([
+      'inscricao-motivo-envio',
+      'inscricao-pendencias-envio',
+      'inscricao-ir-ao-curso',
+    ]);
+    expect(tela.querySelector('#inscricao-pendencias-envio')?.textContent).not.toContain(
+      'indispon',
+    );
+    fixture.destroy();
+  });
+
   it('associa o aviso ao envio e apresenta as ações em ordem', () => {
     const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
     fixture.componentRef.setInput('motivoDoEnvioBloqueado', 'Faltam respostas.');

@@ -15,8 +15,9 @@ import type { RecusaDoResumo } from './preenchimento-dos-formularios';
   styleUrl: './acoes-da-inscricao.component.css',
 })
 export class AcoesDaInscricaoComponent {
-  /** Por que o envio ainda não segue, ou `null` quando o formulário está válido. */
+  /** Só o que se resolve aqui; a contagem de pendências não se repete no fechamento. */
   readonly motivoDoEnvioBloqueado = input<string | null>(null);
+  readonly faltaCorrigir = input(false);
   /** As recusas do envio, de todos os formulários, na ordem da API. */
   readonly recusas = input<readonly RecusaDoResumo[]>([]);
   /** Só com mais de um formulário o resumo diz de qual é cada linha. */
@@ -35,11 +36,14 @@ export class AcoesDaInscricaoComponent {
   readonly irARecusa = output<RecusaDoResumo>();
 
   protected readonly envioIndisponivel = computed(
-    () => this.bloqueada() || (this.motivoDoEnvioBloqueado() !== null && !this.semCurso()),
+    () =>
+      this.bloqueada() ||
+      ((this.motivoDoEnvioBloqueado() !== null || this.faltaCorrigir()) && !this.semCurso()),
   );
   protected readonly descricaoDoEnvio = computed(() => {
     const ids = [
       this.motivoDoEnvioBloqueado() ? 'inscricao-motivo-envio' : null,
+      this.faltaCorrigir() ? 'inscricao-pendencias-envio' : null,
       this.semCurso() && !this.bloqueada() ? 'inscricao-ir-ao-curso' : null,
       this.enviada() ? 'inscricao-correcao' : null,
     ].filter((id) => id !== null);
