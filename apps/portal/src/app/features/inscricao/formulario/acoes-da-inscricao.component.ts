@@ -49,6 +49,6 @@ export class AcoesDaInscricaoComponent {
   }
 
   protected pedirParaEnviar(): void {
-    if (!this.envioIndisponivel()) this.enviar.emit();
+    if (!this.bloqueada() && (!this.envioIndisponivel() || this.semCurso())) this.enviar.emit();
   }
 }
