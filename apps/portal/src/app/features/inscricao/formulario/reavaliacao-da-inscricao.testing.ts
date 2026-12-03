@@ -31,6 +31,7 @@ const INSCRICAO_EM_RASCUNHO: InscricaoDto = {
     versaoFormularioId: 'versao-1',
     respostas: {},
     derivados: {},
+    datasDeReferenciaDosDerivados: {},
     grupos: {},
     aceites: [],
   },
