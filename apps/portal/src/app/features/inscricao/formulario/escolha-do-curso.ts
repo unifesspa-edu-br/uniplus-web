@@ -129,8 +129,10 @@ export class EscolhaDoCurso {
   readonly indicaListaDeEspera = computed(
     () => this.leitura.carregada()?.inscricao.escolhasDeCurso.indicaCursoDaListaDeEspera ?? false,
   );
-  readonly respostaDaLista = linkedSignal<string | null>(
-    () => this.leitura.carregada()?.inscricao.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null,
+  readonly respostaDaLista = linkedSignal<string | null>(() =>
+    this.leitura.resultadoDasEdicoes()
+      ? (this.leitura.resultadoDasEdicoes()?.respostaDaLista ?? null)
+      : (this.leitura.carregada()?.inscricao.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null),
   );
   readonly erroDaLista = linkedSignal<string | null>(() => this.zeradoNaCarga());
   readonly faltaLista = computed(

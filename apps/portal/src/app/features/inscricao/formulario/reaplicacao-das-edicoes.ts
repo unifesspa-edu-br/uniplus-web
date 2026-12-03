@@ -1,5 +1,6 @@
 import type { SimulacaoDoFormulario, ValorJson } from '@uniplus/shared-inscricao/formulario';
 
+import { reaplicarListaDeEspera } from './reaplicacao-da-lista-de-espera';
 import { registrarIncompatibilidadeDasOfertas } from './incompatibilidade-das-ofertas';
 import type { OfertasEscolhidas } from './corpo-da-inscricao';
 import { nomearAvisoDaOcorrencia } from './nome-do-aviso-de-grupo';
@@ -393,5 +394,7 @@ export function reaplicarEdicoes(
   const formularios = carga.formularios.map(
     (formulario) => substituicoes.get(formulario.formulario.codigo) ?? formulario,
   );
-  return { formularios, ofertas: reaplicarOfertas(edicoes, carga, contexto), ...contexto };
+  const ofertas = reaplicarOfertas(edicoes, carga, contexto);
+  const respostaDaLista = reaplicarListaDeEspera(edicoes, carga, ofertas, contexto);
+  return { formularios, ofertas, respostaDaLista, ...contexto };
 }
