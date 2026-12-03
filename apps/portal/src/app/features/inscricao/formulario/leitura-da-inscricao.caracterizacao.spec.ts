@@ -28,6 +28,9 @@ const PROCESSO = '0199e000-0000-7000-8000-0000000000d1';
 
 const oferta = (id: string, cursoNome: string) => ({
   ofertaCursoOrigemId: id,
+  nome: cursoNome,
+  cidadeDoLocalDeOferta: 'Marabá',
+  regimeDeTurno: 'REGULAR',
   cursoNome,
   cursoGrau: 'Bacharelado',
   unidadeOfertanteNome: 'Campus Marabá',

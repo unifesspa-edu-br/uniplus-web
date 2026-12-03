@@ -225,6 +225,9 @@ export class ServicoDublê extends InscricaoDoCandidatoService {
   private ofertasDaVersao(): InscricaoDto['escolhasDeCurso']['ofertas'] {
     return this.ofertas.map((o) => ({
       ofertaCursoOrigemId: o.id,
+      nome: o.nome,
+      cidadeDoLocalDeOferta: 'Marabá',
+      regimeDeTurno: 'REGULAR',
       cursoNome: o.nome,
       cursoGrau: 'Bacharelado',
       unidadeOfertanteNome: 'Campus Marabá',

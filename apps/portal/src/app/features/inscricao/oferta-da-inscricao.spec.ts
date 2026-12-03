@@ -8,6 +8,9 @@ import {
 
 const oferta = (id: string, curso: string) => ({
   ofertaCursoOrigemId: id,
+  nome: curso,
+  cidadeDoLocalDeOferta: 'Marabá',
+  regimeDeTurno: 'REGULAR',
   cursoNome: curso,
   cursoGrau: 'Bacharelado',
   unidadeOfertanteNome: 'Campus Marabá',

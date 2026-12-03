@@ -101,7 +101,7 @@ function mensagemDa(inscricao: MinhaInscricaoDto): string | null {
 }
 
 function cursoDaInscricao(opcao: MinhaInscricaoDto['opcoesDeCurso'][number]): CursoDaInscricao {
-  return { ordem: opcao.ordem, nome: `${opcao.cursoNome} (${opcao.cursoGrau})` };
+  return { ordem: opcao.ordem, nome: opcao.nome };
 }
 
 function situacaoDoItem(

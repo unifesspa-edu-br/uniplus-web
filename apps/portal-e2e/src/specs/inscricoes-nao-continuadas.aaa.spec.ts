@@ -33,8 +33,8 @@ const MENSAGEM_PERIODO_NAO_INICIADO =
   'O período de inscrições deste processo seletivo ainda não começou. Você poderá continuar sua inscrição quando ele começar.';
 
 const CURSOS_ESCOLHIDOS = [
-  { nome: 'Medicina', grau: 'Bacharelado' },
-  { nome: 'Direito', grau: 'Bacharelado' },
+  { nome: 'Medicina (Bacharelado)' },
+  { nome: 'Direito (Bacharelado)' },
 ];
 
 const RASCUNHO_ENCERRADO = rascunhoSemContinuar({
