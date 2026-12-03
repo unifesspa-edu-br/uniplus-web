@@ -178,6 +178,9 @@ describe('Bloco de modalidades da inscrição', () => {
     );
     irParaASecao(tela, 'Modalidades de concorrência');
 
+    expect(botao(bloco(tela), 'Deseja concorrer às vagas de escola pública?').classList).toContain(
+      'btn--quebrar-linha',
+    );
     botao(bloco(tela), 'Deseja concorrer às vagas de escola pública?').click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -193,6 +196,9 @@ describe('Bloco de modalidades da inscrição', () => {
     expect(bloco(tela).textContent).toContain('a inscrição não poderá ser enviada assim');
     expect(botao(bloco(tela), 'Conferir Contato')).toBeUndefined();
 
+    expect(botao(bloco(tela), 'Conferir Reserva de vagas').classList).toContain(
+      'btn--quebrar-linha',
+    );
     botao(bloco(tela), 'Conferir Reserva de vagas').click();
     fixture.detectChanges();
 

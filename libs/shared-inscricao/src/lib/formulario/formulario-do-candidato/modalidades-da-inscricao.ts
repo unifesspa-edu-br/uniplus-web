@@ -45,6 +45,10 @@ import { blocosDasOpcoes } from './modalidades-por-opcao-de-curso';
       padding: 0;
       list-style: none;
     }
+    .modalidades-da-inscricao__atalhos li {
+      min-width: 0;
+      max-width: 100%;
+    }
     .modalidades-da-inscricao__opcao {
       display: grid;
       gap: var(--space-3);
@@ -113,7 +117,7 @@ import { blocosDasOpcoes } from './modalidades-por-opcao-de-curso';
                     <li>
                       <button
                         type="button"
-                        class="btn btn--tertiary btn--sm"
+                        class="btn btn--tertiary btn--sm btn--quebrar-linha"
                         (click)="irAoCampo.emit(pendencia.dadoCodigo)"
                       >
                         {{ pendencia.rotulo }}
@@ -136,7 +140,7 @@ import { blocosDasOpcoes } from './modalidades-por-opcao-de-curso';
             <li>
               <button
                 type="button"
-                class="btn btn--tertiary btn--sm"
+                class="btn btn--tertiary btn--sm btn--quebrar-linha"
                 (click)="irASecao.emit(secao.chave)"
               >
                 Conferir {{ secao.titulo }}

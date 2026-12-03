@@ -49,7 +49,11 @@
       disponível é {{ escolha.ofertas()[0].nome }} e foi selecionado para você. Confira o curso
       antes de salvar. } @else if (item.motivo === 'retirada' && item.tipo !== 'curso') { {{
       item.rotulo }}: {{ orientacaoDoAviso(item) }} } @else {
-      <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCampoDoAviso(item)">
+      <button
+        type="button"
+        class="btn btn--tertiary btn--sm btn--quebrar-linha"
+        (click)="irAoCampoDoAviso(item)"
+      >
         {{ item.rotulo }}</button
       >: {{ orientacaoDoAviso(item) }} }
     </li>
@@ -61,7 +65,11 @@
     @for (item of resultado.divergentes; track $index) {
     <li>
       @if (item.tipo === 'curso' && escolha.ofertas().length === 1) { {{ item.rotulo }} } @else {
-      <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCampoDoAviso(item)">
+      <button
+        type="button"
+        class="btn btn--tertiary btn--sm btn--quebrar-linha"
+        (click)="irAoCampoDoAviso(item)"
+      >
         {{ item.rotulo }}
       </button>
       } . @if (item.ocorrenciaRemovida) { Você removeu este registro. Confira os dados gravados na
