@@ -4,6 +4,10 @@
     seVazio="Não declarado"
     [valor]="estado.opcoesLidas()"
   />
+  <ui-valor-em-consulta
+    rotulo="Pede o curso da lista de espera"
+    [valor]="estado.indicaCursoDaListaDeEspera() ? 'Sim' : 'Não'"
+  />
 } @else {
   <label class="label" for="f-opcoes-curso">Número de opções de curso</label>
   <select
@@ -34,4 +38,17 @@
       <p class="field__erro" id="f-opcoes-curso-erro">{{ erro }}</p>
     }
   </div>
+  <label class="check-item" for="f-curso-lista-espera">
+    <input
+      #listaDeEspera
+      id="f-curso-lista-espera"
+      type="checkbox"
+      aria-describedby="f-curso-lista-espera-ajuda"
+      [checked]="estado.indicaCursoDaListaDeEspera()"
+      [disabled]="!store.aceitaEdicao()"
+      (change)="alterarListaDeEspera(listaDeEspera.checked)"
+    />
+    O edital pede o curso da lista de espera
+  </label>
+  <p class="field__hint" id="f-curso-lista-espera-ajuda">{{ ajudaDaListaDeEspera }}</p>
 }
