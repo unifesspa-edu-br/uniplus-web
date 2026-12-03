@@ -4129,9 +4129,15 @@ export interface components {
              * @description Nome da unidade que oferta o curso. Campo só de leitura: ignorado na importação.
              */
             readonly unidadeOfertanteNome?: string;
-            /** Cidade do local de oferta */
+            /**
+             * Cidade do local de oferta
+             * @description Cidade do local em que o curso é ofertado. Campo só de leitura: ignorado na importação.
+             */
             readonly cidadeDoLocalDeOferta?: string;
-            /** Regime de turno */
+            /**
+             * Regime de turno
+             * @description Regime de turno da oferta de curso. Campo só de leitura: ignorado na importação.
+             */
             readonly regimeDeTurno?: string;
             /**
              * Turnos
