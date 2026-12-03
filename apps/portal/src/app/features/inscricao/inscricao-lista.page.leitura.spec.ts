@@ -90,10 +90,12 @@ describe('InscricaoListaPage', () => {
       'História (Licenciatura) — Unidade Exemplo — Marabá — Matutino',
       'História (Licenciatura) — Unidade Exemplo — Xinguara — Matutino',
     ];
-    await cenario.carregar([{
-      ...inscricao('p1', SituacaoInscricaoCodigo.ENVIADA, 'Processo'),
-      opcoesDeCurso: nomes.map((nome, indice) => ({ ordem: indice + 1, nome })),
-    }]);
+    await cenario.carregar([
+      {
+        ...inscricao('p1', SituacaoInscricaoCodigo.ENVIADA, 'Processo'),
+        opcoesDeCurso: nomes.map((nome, indice) => ({ ordem: indice + 1, nome })),
+      },
+    ]);
     for (const nome of nomes) expect(cenario.itens()[0].textContent).toContain(nome);
   });
 

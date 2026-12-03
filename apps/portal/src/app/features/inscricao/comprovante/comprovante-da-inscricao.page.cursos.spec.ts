@@ -79,7 +79,11 @@ describe('ComprovanteDaInscricaoPage', () => {
       cenario.alteracoes = {
         escolhasDeCurso: {
           numeroDeOpcoesDeCurso: 2,
-          opcoesDeCurso: nomes.map((nome, indice) => ({ ordem: indice + 1, nome, modalidades: null })),
+          opcoesDeCurso: nomes.map((nome, indice) => ({
+            ordem: indice + 1,
+            nome,
+            modalidades: null,
+          })),
         },
       };
       const tela = await cenario.abrir();

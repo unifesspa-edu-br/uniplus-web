@@ -29,7 +29,8 @@ describe('ofertas da inscrição', () => {
   it('preserva os nomes da API e ordena ofertas do mesmo curso pela cidade', () => {
     const maraba = 'História (Licenciatura) — Unidade Exemplo — Marabá — Matutino';
     const xinguara = 'História (Licenciatura) — Unidade Exemplo — Xinguara — Matutino';
-    const integral = 'Direito (Bacharelado) — Unidade Exemplo — Marabá — Integral (Vespertino e Noturno)';
+    const integral =
+      'Direito (Bacharelado) — Unidade Exemplo — Marabá — Integral (Vespertino e Noturno)';
     const nomes = ofertasDaInscricao({
       ofertas: [oferta('x', xinguara), oferta('m', maraba), oferta('d', integral)],
     }).map((item) => item.nome);

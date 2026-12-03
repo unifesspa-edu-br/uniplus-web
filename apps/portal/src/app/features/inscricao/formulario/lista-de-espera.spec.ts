@@ -1,4 +1,8 @@
-import { alternativasDaListaDeEspera, cursoDaListaDeEspera, NAO_PARTICIPAR } from './lista-de-espera';
+import {
+  alternativasDaListaDeEspera,
+  cursoDaListaDeEspera,
+  NAO_PARTICIPAR,
+} from './lista-de-espera';
 import type { OfertaDaInscricao } from '../oferta-da-inscricao';
 
 describe('lista de espera', () => {
