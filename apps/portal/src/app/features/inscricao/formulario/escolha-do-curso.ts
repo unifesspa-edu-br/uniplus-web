@@ -242,6 +242,11 @@ export class EscolhaDoCurso {
     this.anuncio.repetir(aviso);
   }
 
+  recusarListaAusente(): void {
+    this.erroDaLista.set('Falta responder à pergunta da lista de espera.');
+    this.pedidoDeFoco.set({ primeira: false });
+  }
+
   /** Apaga as recusas de oferta que a gravação anterior deixou. */
   limparRecusas(): void {
     this.erroDaOferta.set(null);

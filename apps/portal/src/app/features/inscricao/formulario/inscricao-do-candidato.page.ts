@@ -274,8 +274,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   /** O curso é obrigatório: mostra a recusa no passo Curso, com o foco no campo. */
   protected recusarCursoAusente(): void {
     if (this.escolha.semCurso()) this.escolha.recusarCursoAusente();
-    else if (this.escolha.faltaLista())
-      this.escolha.erroDaLista.set('Falta responder à pergunta da lista de espera.');
+    else if (this.escolha.faltaLista()) this.escolha.recusarListaAusente();
   }
 
   /** O candidato vai ao curso que falta escolher, com o foco no campo e sem mostrar recusa. */

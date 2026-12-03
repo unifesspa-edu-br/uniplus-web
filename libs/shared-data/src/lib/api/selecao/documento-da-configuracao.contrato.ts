@@ -30,7 +30,12 @@ import type { components } from './schema';
 
 type Esquemas = components['schemas'];
 
-export type DocumentoDaConfiguracao = Esquemas['DocumentoDaConfiguracao'];
+export type DocumentoDaConfiguracao = Omit<Esquemas['DocumentoDaConfiguracao'], 'opcoesDeCurso'> & {
+  readonly opcoesDeCurso?: Esquemas['DocumentoDaConfiguracao']['opcoesDeCurso'] & {
+    /** Pede a indicação de curso para a lista de espera. */
+    readonly indicaCursoDaListaDeEspera?: boolean;
+  };
+};
 export type RascunhoSubstituidoResponse = Esquemas['RascunhoSubstituidoResponse'];
 export type DocumentoDaConfiguracaoIdentificacao = Esquemas['DocumentoDaConfiguracaoIdentificacao'];
 export type DocumentoDaConfiguracaoDistribuicaoDeVagas =
