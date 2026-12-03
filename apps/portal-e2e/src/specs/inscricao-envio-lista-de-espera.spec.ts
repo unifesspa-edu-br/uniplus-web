@@ -21,5 +21,7 @@ test('ao tentar enviar sem resposta mostra a pendência no curso', async ({ page
   await abrirListaSimulada(page);
   await page.getByRole('button', { name: 'Enviar inscrição' }).click();
   await expect(page.getByRole('radiogroup', { name: PERGUNTA })).toBeVisible();
-  await expect(page.getByText('Falta responder à pergunta da lista de espera.')).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: PERGUNTA })).toContainText(
+    'Falta responder à pergunta da lista de espera.',
+  );
 });
