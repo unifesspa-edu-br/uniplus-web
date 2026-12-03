@@ -122,5 +122,7 @@ export async function enviarArquivoInvalido(page: Page): Promise<void> {
     buffer: Buffer.from('conteudo qualquer', 'utf-8'),
   });
 
-  await expect(page.getByRole('alert')).toContainText('Tipo de arquivo não permitido');
+  await expect(page.locator('sel-anexo-edital ui-file-upload').getByRole('alert')).toContainText(
+    'Tipo de arquivo não permitido',
+  );
 }
