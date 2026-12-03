@@ -189,6 +189,8 @@ describe('InscricaoDoCandidatoPage', () => {
                   confirmadoEm: '2026-10-24T10:00:00Z',
                   rotulo: 'Arquivo 1',
                   nomeParaDownload: null,
+                  daCorrecaoPendente: false,
+                  retiradoNaCorrecaoPendente: false,
                   situacao: { codigo: situacao, rotulo: 'Situação de teste' },
                   mensagem:
                     situacao === SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO
