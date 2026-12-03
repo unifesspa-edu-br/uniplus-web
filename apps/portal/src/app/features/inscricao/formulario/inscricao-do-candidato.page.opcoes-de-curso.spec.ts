@@ -73,6 +73,21 @@ describe('InscricaoDoCandidatoPage', () => {
       expect(idsDasOpcoes(select2(tela))).toEqual([ENGENHARIA.id, MEDICINA.id]);
     });
 
+    it('busca no nome completo devolvido pela API', async () => {
+      cenario.servico.ofertas = [
+        { id: 'm', nome: 'História — Unidade Exemplo — Marabá — Matutino' },
+        { id: 'x', nome: 'História — Unidade Exemplo — Xinguara — Matutino' },
+      ];
+      const tela = await cenario.abrir();
+      const busca = tela.querySelector('#busca-de-ofertas') as HTMLInputElement;
+      busca.value = 'Xinguara';
+      busca.dispatchEvent(new Event('input'));
+      cenario.fixture.detectChanges();
+      const seletor = tela.querySelector('#inscricao-oferta') as HTMLSelectElement;
+      expect(idsDasOpcoes(seletor)).toEqual(['x']);
+      expect(seletor.textContent).toContain('História — Unidade Exemplo — Xinguara — Matutino');
+    });
+
     it('com 1 opção, o passo mostra um campo só, mesmo com vários cursos', async () => {
       cenario.servico.ofertas = [MEDICINA, DIREITO];
       cenario.servico.opcoes = 1;
