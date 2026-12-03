@@ -128,6 +128,14 @@ a.btn--tertiary:not(.btn--icon-only):not(:has(i, svg, img)) {
   --btn-px: var(--space-6);
   --btn-fs: var(--text-md);
 }
+.btn--quebrar-linha {
+  max-width: 100%;
+  padding-block: var(--space-2);
+  line-height: var(--leading-snug);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .btn--full {
   width: 100%;
 }

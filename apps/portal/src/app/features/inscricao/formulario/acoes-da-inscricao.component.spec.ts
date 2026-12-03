@@ -20,4 +20,26 @@ describe('ações da inscrição', () => {
     expect(emitir).not.toHaveBeenCalled();
     fixture.destroy();
   });
+
+  it('permite quebrar a linha do botão de recusa', () => {
+    const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
+    fixture.componentRef.setInput('comVariosFormularios', true);
+    fixture.componentRef.setInput('recusas', [
+      {
+        campo: 'NOME',
+        mensagem: 'Confira a resposta.',
+        destino: { tipo: 'campo' },
+        formularioCodigo: 'INSCRICAO',
+        formularioTitulo: 'Dados da inscrição',
+        rotulo: 'Nome completo',
+      },
+    ]);
+    fixture.detectChanges();
+    const botao = fixture.nativeElement.querySelector(
+      '#inscricao-recusas-titulo + ul button',
+    ) as HTMLButtonElement;
+    expect(botao.classList).toContain('btn--quebrar-linha');
+    expect(botao.textContent).toContain('Confira a resposta.');
+    fixture.destroy();
+  });
 });

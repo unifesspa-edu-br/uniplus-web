@@ -47,7 +47,7 @@ import type { ResumoDoFator } from './fator-de-atenuacao';
       <p>
         <button
           type="button"
-          class="btn btn--tertiary btn--sm"
+          class="btn btn--tertiary btn--sm btn--quebrar-linha"
           (click)="irASecao.emit(resumo().secao.chave)"
         >
           Conferir {{ resumo().secao.titulo }}

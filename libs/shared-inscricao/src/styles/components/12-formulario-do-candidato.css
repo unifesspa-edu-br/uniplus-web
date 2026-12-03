@@ -16,6 +16,7 @@
 }
 .formulario-candidato__corpo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-inline-size: 0;
   flex: 1 1 auto;
@@ -158,6 +159,10 @@
 }
 .formulario-candidato__termo h4 {
   margin: 0;
+}
+.formulario-candidato__termo h4,
+.formulario-candidato__termo .field__hint {
+  overflow-wrap: anywhere;
 }
 .formulario-candidato__termo-texto {
   margin: 0;

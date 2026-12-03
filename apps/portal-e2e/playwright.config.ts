@@ -18,7 +18,7 @@ const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.aaa\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
-  /inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)\.spec\.ts$/;
+  /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)|revisao-e-aceite-sem-corte-em-tela-estreita)\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_COM_DOCUMENTO =
   /inscricao-com-recusa-e-conflito-no-envio-de-documento\.spec\.ts$/;

@@ -135,6 +135,7 @@ describe('destinos do aviso de edição', () => {
       (botao) => botao.textContent?.trim() === aviso.rotulo,
     );
     expect(atalho).toBeDefined();
+    expect(atalho?.classList).toContain('btn--quebrar-linha');
     atalho?.focus();
     expect(document.activeElement).toBe(atalho);
     // O DOM de teste não executa a ação padrão do Enter em botões.
