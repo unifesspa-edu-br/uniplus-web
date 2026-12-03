@@ -37,6 +37,8 @@ import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import {
   derivadosDoFormulario,
   derivadosSemRepeticao,
+  diaDoEnvio,
+  idadeDaInscricao,
   pressupostosDe,
 } from './derivados-da-inscricao';
 import { DiaDoEnvio } from './dia-do-envio';
@@ -158,10 +160,16 @@ export class InscricaoDoCandidatoPage implements OnInit {
   private readonly derivadosPorFormulario = computed(
     () => {
       const respostas = this.preenchimento.simulacao().respostas ?? {};
+      const dia = diaDoEnvio(this.dia.envio());
+      const guardada = this.leitura.inscricao()?.formulario.derivados['IDADE_NA_DATA_DO_ENVIO'];
+      const idade = idadeDaInscricao(this.gravacao.enviada(), guardada);
       return new Map(
         this.leitura
           .formularios()
-          .map((f) => [f.formulario.codigo, derivadosDoFormulario(f.formulario, respostas)]),
+          .map((f) => [
+            f.formulario.codigo,
+            derivadosDoFormulario(f.formulario, respostas, dia, idade),
+          ]),
       );
     },
     { equal: (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]) },
