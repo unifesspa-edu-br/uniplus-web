@@ -5,7 +5,11 @@ import { escolhaInicialDeOfertas } from '../oferta-da-inscricao';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import type { OfertasEscolhidas } from './corpo-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
-import { alternativasDaListaDeEspera, cursoDaListaDeEspera } from './lista-de-espera';
+import {
+  alternativasDaListaDeEspera,
+  cursoDaListaDeEspera,
+  resumoDaListaDeEspera,
+} from './lista-de-espera';
 import {
   RECUSAS_DA_SEGUNDA_QUE_VEM_DA_PRIMEIRA,
   type RecusaDaSegundaOpcao,
@@ -32,19 +36,24 @@ interface DadosDoPasso {
   readonly comSegundaOpcao: boolean;
   readonly comErro: boolean;
   readonly listaRespondida: boolean;
+  readonly resumoDaLista: string | null;
 }
 
 function resumoDoPasso({
   primeira,
   segunda,
   comSegundaOpcao,
-}: DadosDoPasso): PassoPrefixado['resumo'] {
+}: DadosDoPasso): NonNullable<PassoPrefixado['resumo']> {
   return comSegundaOpcao
     ? [
         { rotulo: '1ª opção', valor: primeira ?? 'Ainda não escolhida' },
         { rotulo: '2ª opção', valor: segunda ?? 'Não declarada' },
       ]
     : [{ rotulo: 'Curso', valor: primeira ?? 'Ainda não escolhido' }];
+}
+
+function linhaDaLista(valor: string | null): NonNullable<PassoPrefixado['resumo']> {
+  return valor === null ? [] : [{ rotulo: 'Lista de espera', valor }];
 }
 
 function passoDoCurso(dados: DadosDoPasso): PassoPrefixado {
@@ -56,7 +65,7 @@ function passoDoCurso(dados: DadosDoPasso): PassoPrefixado {
       : 'Escolha o curso em que você quer se inscrever neste processo seletivo.',
     concluido: dados.primeira !== null && dados.listaRespondida,
     comErro: dados.comErro,
-    resumo: resumoDoPasso(dados),
+    resumo: [...resumoDoPasso(dados), ...linhaDaLista(dados.resumoDaLista)],
   };
 }
 
@@ -196,6 +205,12 @@ export class EscolhaDoCurso {
    * O curso é o primeiro passo quando há mais de uma oferta; com uma só, ela é escolhida sozinha e
    * aparece no cabeçalho. Com 2 opções, o passo escolhe a 1ª e a 2ª (opcional).
    */
+  private readonly resumoDaLista = computed(() =>
+    resumoDaListaDeEspera(this.indicaListaDeEspera(), this.respostaDaLista(), this.ofertas()),
+  );
+  readonly temRecusa = computed(
+    () => !!(this.erroDaOferta() || this.erroDaSegundaOferta() || this.erroDaLista()),
+  );
   readonly passosPrefixados = computed<readonly PassoPrefixado[]>(() =>
     this.ofertas().length <= 1 && !this.indicaListaDeEspera()
       ? []
@@ -205,6 +220,7 @@ export class EscolhaDoCurso {
             segunda: this.segundaOfertaValida()?.nome ?? null,
             comSegundaOpcao: this.comSegundaOpcao(),
             listaRespondida: !this.faltaLista(),
+            resumoDaLista: this.resumoDaLista(),
             comErro: this.erroDaOferta() !== null || this.erroDaSegundaOferta() !== null,
           }),
         ],
@@ -242,6 +258,16 @@ export class EscolhaDoCurso {
     this.anuncio.repetir(aviso);
   }
 
+  separarRecusasDaLista(recusas: readonly { campo: string; mensagem: string }[]) {
+    if (!this.indicaListaDeEspera()) return recusas;
+    const daLista = recusas.filter((recusa) => recusa.campo === 'ofertaCursoListaDeEsperaId');
+    if (daLista.length) {
+      this.erroDaLista.set(daLista.map((recusa) => recusa.mensagem).join(' '));
+      this.pedidoDeFoco.set({ primeira: false });
+    }
+    return recusas.filter((recusa) => recusa.campo !== 'ofertaCursoListaDeEsperaId');
+  }
+
   recusarListaAusente(): void {
     this.erroDaLista.set('Falta responder à pergunta da lista de espera.');
     this.pedidoDeFoco.set({ primeira: false });
@@ -251,6 +277,7 @@ export class EscolhaDoCurso {
   limparRecusas(): void {
     this.erroDaOferta.set(null);
     this.erroDaSegundaOferta.set(null);
+    this.erroDaLista.set(null);
   }
 
   /** O curso é obrigatório: mostra a recusa no passo Curso, com o foco no campo. */

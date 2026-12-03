@@ -198,7 +198,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   );
 
   protected readonly passoDaRecusa = computed(() =>
-    this.escolha.erroDaOferta() || this.escolha.erroDaSegundaOferta() ? PASSO_DO_CURSO : null,
+    this.escolha.temRecusa() ? PASSO_DO_CURSO : null,
   );
 
   /**

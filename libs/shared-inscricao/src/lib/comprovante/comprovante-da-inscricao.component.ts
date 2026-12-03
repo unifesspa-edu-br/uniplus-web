@@ -13,7 +13,10 @@ import { type DadoRevelavel, formatarDataBr } from '@uniplus/shared-utils';
 
 import { documentosExibidos } from './documentos-do-comprovante';
 import { ItensDoComprovanteComponent } from './itens-do-comprovante.component';
-import { opcoesDeCursoExibidas } from './opcoes-de-curso-do-comprovante';
+import {
+  listaDeEsperaDoComprovante,
+  opcoesDeCursoExibidas,
+} from './opcoes-de-curso-do-comprovante';
 
 /** Um instante em pt-BR, no fuso que a API projeta, com o nome dele: "10/10/2026, 19:36, horário de Belém (PA)". */
 function noFuso(
@@ -78,13 +81,16 @@ export class ComprovanteDaInscricaoComponent {
     const prazo = this.comprovante().inscricao.prazoDaCorrecao;
     return prazo ? noFuso(prazo.fim, prazo.fusoHorario) : '';
   });
+  protected readonly listaDeEspera = computed(() =>
+    listaDeEsperaDoComprovante(this.comprovante().escolhasDeCurso),
+  );
   protected readonly opcoes = computed(() =>
     opcoesDeCursoExibidas(this.comprovante().escolhasDeCurso),
   );
   /** O envio de um processo de 1 opção sem o nome do curso não tem o que mostrar na seção. */
   protected readonly mostrarOpcoes = computed(() => {
     const opcoes = this.opcoes();
-    return opcoes.length > 1 || opcoes[0]?.curso != null;
+    return opcoes.length > 1 || opcoes[0]?.curso != null || this.listaDeEspera() !== null;
   });
   protected readonly comDuasOpcoes = computed(() => this.opcoes().length > 1);
   protected readonly modalidadesDefinidas = computed(() =>
