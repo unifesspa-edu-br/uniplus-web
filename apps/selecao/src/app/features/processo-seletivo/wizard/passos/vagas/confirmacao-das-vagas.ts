@@ -2,6 +2,7 @@ import type { ConfirmacaoDeGravacao, ItemDeConfirmacao } from '../../passo-do-wi
 
 export interface EntradaDaConfirmacao {
   readonly numeroDeOpcoes: string;
+  readonly indicaCursoDaListaDeEspera: boolean;
   readonly ofertas: number;
   readonly vagasInformadas: number;
   /** `null` quando o quadro gravado ainda não foi simulado: o cálculo da regra não é conhecido. */
@@ -29,6 +30,10 @@ export function confirmacaoDasVagas(entrada: EntradaDaConfirmacao): ConfirmacaoD
 function itensDaConfirmacao(entrada: EntradaDaConfirmacao): readonly ItemDeConfirmacao[] {
   return [
     { rotulo: 'Número de opções de curso', valor: entrada.numeroDeOpcoes },
+    {
+      rotulo: 'Pede o curso da lista de espera',
+      valor: entrada.indicaCursoDaListaDeEspera ? 'Sim' : 'Não',
+    },
     { rotulo: 'Ofertas de curso no quadro', valor: String(entrada.ofertas) },
     { rotulo: 'Vagas informadas nas ofertas', valor: String(entrada.vagasInformadas) },
     ...itemDoTotalPublicado(entrada),

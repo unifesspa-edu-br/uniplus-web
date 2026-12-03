@@ -206,6 +206,7 @@ export class VagasPassoComponent {
     const padrao = this.estado.padrao();
     return confirmacaoDasVagas({
       numeroDeOpcoes: rotuloDasOpcoes(this.estado.numeroDeOpcoes()) ?? '',
+      indicaCursoDaListaDeEspera: this.estado.indicaCursoDaListaDeEspera(),
       ofertas: this.estado.distribuicoes().length,
       vagasInformadas: totalDeVagasInformadas(this.estado.distribuicoes()),
       totalPublicado: this.simulacao.totalGeralPublicadoSeSimulado(),
