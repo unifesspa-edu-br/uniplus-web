@@ -18,7 +18,8 @@ import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
-import { type FormularioParaGravar, GravacaoDaInscricao } from './gravacao-da-inscricao';
+import { GravacaoDaInscricao } from './gravacao-da-inscricao';
+import type { FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import {
   campoColetado,
   comFormulario,

@@ -20,7 +20,8 @@ import type {
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { EscolhaDoCurso } from './escolha-do-curso';
 import { juntarSimulacoes, tituloDoFormulario } from './formularios-da-inscricao';
-import { GravacaoDaInscricao, type FormularioParaGravar } from './gravacao-da-inscricao';
+import { GravacaoDaInscricao } from './gravacao-da-inscricao';
+import { type FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { type RecusaNoFormulario, recusasPorFormulario } from './recusas-por-formulario';
 import type { FormularioParaReavaliar } from './reavaliacao-da-inscricao';

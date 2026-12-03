@@ -1,0 +1,34 @@
+import {
+  ANUNCIO_DA_RECUSA_GERAL,
+  ORIENTACAO_DA_GRAVACAO_INCERTA,
+  RecusaGeral,
+  TITULO_DA_GRAVACAO_INCERTA,
+  TITULO_DA_RECUSA,
+} from './gravacao-da-inscricao.tipo';
+import { juntarTextos } from './recusas-da-inscricao';
+
+/** Na falha ambígua a causa não diz se algo foi gravado: a orientação de gravação incerta acompanha-a. */
+export function recusaGeralComCausa(causa: string, ambigua: boolean): RecusaGeral {
+  if (!ambigua) return { titulo: TITULO_DA_RECUSA, texto: causa };
+  return {
+    titulo: TITULO_DA_GRAVACAO_INCERTA,
+    texto: juntarTextos([causa, ORIENTACAO_DA_GRAVACAO_INCERTA]) ?? ORIENTACAO_DA_GRAVACAO_INCERTA,
+  };
+}
+
+/**
+ * Com causa geral, o leitor de tela a ouve: na falha ambígua, o anúncio é o da gravação incerta; nas
+ * demais, o das recusas de campo, quando há, seguido da indicação de ler a mensagem geral.
+ */
+export function anuncioDaRecusa(total: number, comCausaGeral: boolean, ambigua: boolean): string {
+  if (!comCausaGeral) return anuncioDasRecusasDeCampo(total);
+  if (ambigua) return `${TITULO_DA_GRAVACAO_INCERTA}. Leia a mensagem de recusa e tente de novo.`;
+  if (total === 0) return ANUNCIO_DA_RECUSA_GERAL;
+  return `${anuncioDasRecusasDeCampo(total)} Leia também a mensagem de recusa.`;
+}
+
+export function anuncioDasRecusasDeCampo(total: number): string {
+  return total === 1
+    ? 'Uma resposta foi recusada. Corrija e tente de novo.'
+    : `${total} respostas foram recusadas. Corrija e tente de novo.`;
+}

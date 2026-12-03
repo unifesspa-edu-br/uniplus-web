@@ -24,7 +24,6 @@
   }
 </div>
 
-<!-- Sempre no DOM: só o conteúdo muda, e a troca é anunciada. -->
 <div class="inscricoes-aviso" role="status" aria-live="polite">
   @if (aviso(); as mensagem) {
   <ui-alert variant="success" [dynamic]="false">{{ mensagem }}</ui-alert>

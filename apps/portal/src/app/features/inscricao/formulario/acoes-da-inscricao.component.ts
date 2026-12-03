@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Operacao } from './gravacao-da-inscricao';
+import type { Operacao } from './gravacao-da-inscricao.tipo';
 import type { RecusaDoResumo } from './preenchimento-dos-formularios';
 
 /**
  * O fim da tela de inscrição: o que ainda impede o envio e os botões de
- * salvar o rascunho e enviar. Os botões indisponíveis continuam focáveis e marcam a gravação em
+ * salvar o rascunho, sair depois de salvar e enviar. Os botões indisponíveis continuam focáveis e marcam a gravação em
  * curso, para o foco não sair do que foi acionado.
  */
 @Component({
@@ -29,6 +29,7 @@ export class AcoesDaInscricaoComponent {
   readonly operacao = input<Operacao | null>(null);
 
   readonly salvar = output<void>();
+  readonly salvarESair = output<void>();
   readonly enviar = output<void>();
   readonly irAoCurso = output<void>();
   readonly irARecusa = output<RecusaDoResumo>();
@@ -47,6 +48,10 @@ export class AcoesDaInscricaoComponent {
 
   protected pedirParaSalvar(): void {
     if (!this.bloqueada()) this.salvar.emit();
+  }
+
+  protected pedirParaSalvarESair(): void {
+    if (!this.bloqueada()) this.salvarESair.emit();
   }
 
   protected pedirParaEnviar(): void {

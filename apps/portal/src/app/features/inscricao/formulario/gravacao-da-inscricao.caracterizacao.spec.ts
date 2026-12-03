@@ -6,12 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type ApiResult, apiOk } from '@uniplus/shared-core/http';
 import { type InscricaoDto, SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
-
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
-import { type FormularioParaGravar, GravacaoDaInscricao } from './gravacao-da-inscricao';
+import { GravacaoDaInscricao } from './gravacao-da-inscricao';
+import type { FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from './inscricao-do-candidato.testing';
 import { RECIBO, RESPONDIDA, inscricao, ok, problema } from './inscricao-do-candidato.page.testing';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';

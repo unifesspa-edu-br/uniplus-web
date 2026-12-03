@@ -47,7 +47,7 @@ import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { tituloDoFormulario } from './formularios-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
-import { exibirCamposDoGrupo, exibirValorDoAviso } from './valores-do-aviso-de-edicao';
+import { valorGravadoDoAviso, valoresDoGrupoDoAviso } from './valores-do-aviso-de-edicao';
 import { codigoDoCampoDoAviso, orientacaoDoAviso } from './orientacao-do-aviso-de-edicao';
 import { PreenchimentoDosFormularios, type RecusaDoResumo } from './preenchimento-dos-formularios';
 import { ReavaliacaoDaInscricao } from './reavaliacao-da-inscricao';
@@ -321,44 +321,8 @@ export class InscricaoDoCandidatoPage implements OnInit {
       : codigoDoCampoDoAviso(aviso, this.leitura.formularios());
   }
 
-  protected valoresDoGrupoNoAviso(aviso: AvisoDeEdicao) {
-    const formulario = this.leitura
-      .formularios()
-      .find((f) => f.formulario.codigo === aviso.formularioCodigo);
-    const grupo = formulario?.formulario.formulario.coleta.grupos.find(
-      (g) => g.codigo === aviso.codigo,
-    );
-    const ocorrencia = aviso.valorGravado as
-      | { respostas?: Record<string, unknown> }
-      | null
-      | undefined;
-    if (!grupo || !ocorrencia?.respostas) return [];
-    return exibirCamposDoGrupo(grupo.subitens, ocorrencia.respostas);
-  }
-
-  protected valorGravadoDoAviso(aviso: AvisoDeEdicao) {
-    const formulario = this.leitura
-      .formularios()
-      .find((f) => f.formulario.codigo === aviso.formularioCodigo);
-    const item = formulario?.formulario.formulario.coleta.itens.find(
-      (i) => i.dadoCodigo === aviso.codigo,
-    );
-    const campoDoGrupo = this.campoDoGrupoDoAviso(aviso);
-    const valor =
-      aviso.formularioCodigo === null
-        ? (this.escolha.ofertas().find((oferta) => oferta.id === aviso.valorGravado)?.nome ??
-          aviso.valorGravado)
-        : aviso.valorGravado;
-    return exibirValorDoAviso(campoDoGrupo ?? item, valor);
-  }
-
-  private campoDoGrupoDoAviso(aviso: AvisoDeEdicao) {
-    return this.leitura
-      .formularios()
-      .find((f) => f.formulario.codigo === aviso.formularioCodigo)
-      ?.formulario.formulario.coleta.grupos.find((g) => g.codigo === aviso.codigo)
-      ?.subitens.find((item) => item.dadoCodigo === aviso.campoDoGrupo);
-  }
+  protected readonly valoresDoGrupoDoAviso = valoresDoGrupoDoAviso;
+  protected readonly valorGravadoDoAviso = valorGravadoDoAviso;
 
   /** Troca de formulário: o foco vai ao título dele e a região viva anuncia a posição. */
   protected escolherFormulario(indice: number): void {
@@ -375,6 +339,14 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   protected salvar(): void {
     if (this.preenchimento.pronto()) this.gravacao.salvar(this.preenchimento);
+  }
+
+  /** Só sai do formulário depois que o servidor confirma a gravação do rascunho. */
+  protected salvarESair(): void {
+    if (!this.preenchimento.pronto() || this.gravacao.bloqueada()) return;
+    this.gravacao.salvar(this.preenchimento, () => {
+      void this.router.navigate(['/inscricao'], { state: { rascunhoSalvo: true } });
+    });
   }
 
   protected enviar(): void {
