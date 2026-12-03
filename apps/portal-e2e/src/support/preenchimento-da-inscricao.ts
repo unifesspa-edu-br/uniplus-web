@@ -99,13 +99,11 @@ async function preencherDocumentoDeIdentidade(
 }
 
 async function selecionarRg(page: Page): Promise<void> {
-  const documento = lista(page, 'Documento de identificação');
-  await expect(documento).toHaveAttribute('id', /.+/);
-  const id = await documento.getAttribute('id');
-  await expect(page.locator(`label[for="${id}"]`)).toHaveClass(/\bis-required\b/);
-  await documento.selectOption('');
-  await expect(campo(page, 'Número do RG')).toBeHidden();
-  await documento.selectOption({ label: 'RG' });
+  const documento = pergunta(page, 'Documento de identificação');
+  await expect(documento).toHaveAttribute('aria-required', 'true');
+  await expect(documento.locator('legend')).toHaveClass(/\bis-required\b/);
+  await escolher(page, 'Documento de identificação', 'RG');
+  await expect(documento.getByRole('radio', { name: 'RG', exact: true })).toBeChecked();
 }
 
 async function preencherNascimentoEFiliacao(page: Page, persona: Persona): Promise<void> {

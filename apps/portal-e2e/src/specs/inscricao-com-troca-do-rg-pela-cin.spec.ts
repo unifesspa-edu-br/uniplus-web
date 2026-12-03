@@ -4,6 +4,7 @@ import {
   campo,
   escolher,
   lista,
+  pergunta,
   preencherDadosDoCandidato,
   preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
@@ -25,13 +26,15 @@ const CATARINA: Persona = {
 };
 
 async function trocarRgPelaCin(page: Page): Promise<void> {
-  const documento = lista(page, 'Documento de identificação');
-  await expect(documento).toHaveValue('RG');
+  const documento = pergunta(page, 'Documento de identificação');
+  await expect(documento.getByRole('radio', { name: 'RG', exact: true })).toBeChecked();
   await expect(campo(page, 'Número da CIN')).toBeHidden();
-  await documento.selectOption('');
-  await expect(campo(page, 'Número da CIN')).toBeHidden();
-  await documento.selectOption({ label: 'CIN' });
+  await escolher(page, 'Documento de identificação', 'CIN');
+  await expect(documento.getByRole('radio', { name: 'CIN', exact: true })).toBeChecked();
   await expect(campo(page, 'Número do RG')).toBeHidden();
+  await expect(lista(page, 'Órgão emissor do RG')).toBeHidden();
+  await expect(lista(page, 'UF de emissão do RG')).toBeHidden();
+  await expect(campo(page, 'Data de emissão do RG')).toBeHidden();
   await conferirNumeroDaCin(page);
 }
 
@@ -109,7 +112,7 @@ async function preencherDadosDaCin(page: Page): Promise<void> {
   await lista(page, 'Órgão emissor da CIN').selectOption({ label: ORGAO_EMISSOR });
   await lista(page, 'UF de emissão do documento').selectOption({ label: CATARINA.uf });
   await campo(page, 'Data de emissão do documento').fill('2020-05-10');
-  await escolher(page, 'A validade da CIN é indeterminada', 'Não');
+  await expect(pergunta(page, 'A sua CIN tem data de validade?')).toBeHidden();
   await expect(campo(page, 'Data de validade da CIN')).toHaveAttribute('required', '');
 }
 
