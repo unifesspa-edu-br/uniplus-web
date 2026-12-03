@@ -210,6 +210,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   protected readonly motivoDoEnvioBloqueado = computed<string | null>(() => {
     const partes: string[] = [];
     if (this.escolha.semCurso()) partes.push('Escolha o curso.');
+    if (this.escolha.faltaLista()) partes.push('Falta responder à pergunta da lista de espera.');
     const total = this.preenchimento.pendencias().reduce((soma, s) => soma + s.quantidade, 0);
     if (total > 0)
       partes.push(total === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${total} itens.`);
@@ -272,12 +273,14 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   /** O curso é obrigatório: mostra a recusa no passo Curso, com o foco no campo. */
   protected recusarCursoAusente(): void {
-    this.escolha.recusarCursoAusente();
+    if (this.escolha.semCurso()) this.escolha.recusarCursoAusente();
+    else if (this.escolha.faltaLista())
+      this.escolha.erroDaLista.set('Falta responder à pergunta da lista de espera.');
   }
 
   /** O candidato vai ao curso que falta escolher, com o foco no campo e sem mostrar recusa. */
   protected irAoCurso(): void {
-    this.irAoPassoDoCurso(() => this.cursoDaTela()?.campoDaPrimeira() ?? null);
+    this.irAoPassoDoCurso(() => this.cursoDaTela()?.campoPendente() ?? null);
   }
 
   /** O candidato vai ao campo que o servidor recusou, no formulário dele. */

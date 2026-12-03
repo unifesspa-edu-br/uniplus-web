@@ -137,6 +137,12 @@ indice = $index) {
     >
       @if (formDoCandidato.passoPrefixadoAtual() === PASSO_DO_CURSO) {
       <ptl-escolha-do-curso
+        [indicaLista]="escolha.indicaListaDeEspera()"
+        [alternativasLista]="escolha.alternativasDaLista()"
+        [respostaLista]="escolha.respostaDaLista()"
+        [avisoLista]="escolha.avisoDaLista()"
+        [erroLista]="escolha.erroDaLista()"
+        (escolherLista)="escolha.escolherListaDeEspera($event)"
         [ofertas]="escolha.ofertas()"
         [ofertasDaSegunda]="escolha.ofertasDaSegunda()"
         [ofertaEscolhida]="escolha.ofertaEscolhida()"
@@ -180,7 +186,7 @@ indice = $index) {
   [motivoDoEnvioBloqueado]="motivoDoEnvioBloqueado()"
   [recusas]="preenchimento.resumoDasRecusas()"
   [comVariosFormularios]="formularios().length > 1"
-  [semCurso]="escolha.semCurso()"
+  [semCurso]="escolha.semCurso() || escolha.faltaLista()"
   [enviada]="gravacao.enviada()"
   [bloqueada]="gravacao.bloqueada()"
   [operacao]="gravacao.operacao()"
