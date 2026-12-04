@@ -98,23 +98,35 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.avisosDoEditor.destruir();
   }
 
-  protected mudarAba(aba: 'escrever' | 'visualizar'): void {
-    if (aba === this.aba()) return;
+  protected mudarAba(aba: 'escrever' | 'visualizar', focarCampo = true): void {
+    if (aba === this.aba()) {
+      if (aba === 'escrever' && focarCampo) this.focarCampo();
+      return;
+    }
     const campo = this.campo()?.nativeElement;
     if (aba === 'visualizar' && campo) this.selecao.set(this.estado(campo));
     this.aba.set(aba);
     this.detector.detectChanges();
-    if (aba === 'escrever' && campo) this.restaurarFoco(campo, this.selecao());
+    if (aba === 'escrever' && focarCampo) this.focarCampo();
   }
   protected navegarAbas(evento: KeyboardEvent): void {
     const proxima = this.proximaAba(evento.key);
     if (!proxima) return;
     evento.preventDefault();
-    this.mudarAba(proxima);
-    if (proxima === 'visualizar')
-      (evento.currentTarget as HTMLElement).parentElement
-        ?.querySelector<HTMLElement>('[aria-selected="true"]')
-        ?.focus();
+    this.mudarAba(proxima, false);
+    (evento.currentTarget as HTMLElement).parentElement
+      ?.querySelector<HTMLElement>('[aria-selected="true"]')
+      ?.focus();
+  }
+
+  protected focarCampo(): void {
+    const campo = this.campo()?.nativeElement;
+    if (campo) this.restaurarFoco(campo, this.selecao());
+  }
+
+  protected restaurarSelecao(evento: FocusEvent): void {
+    const campo = evento.target as HTMLTextAreaElement;
+    campo.setSelectionRange(this.selecao().inicio, this.selecao().fim);
   }
 
   private proximaAba(tecla: string): 'escrever' | 'visualizar' | null {

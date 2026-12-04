@@ -19,12 +19,6 @@ import { TrechosDoTextoComponent } from './trechos-do-texto';
 })
 export class BlocoDoTextoComponent {
   readonly bloco = input.required<BlocoDoTexto>();
-  readonly nivelDoPrimeiroTitulo = input(3);
+  readonly niveis = input.required<number[]>();
   protected readonly destaques = DESTAQUES;
-  protected nivel(nivelDoTitulo: number): number {
-    const nivel = this.nivelDoPrimeiroTitulo() + nivelDoTitulo - 1;
-    if (nivel < 2) return 2;
-    if (nivel > 6) return 6;
-    return nivel;
-  }
 }

@@ -1,22 +1,22 @@
-@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (nivel(atual.nivel)) { @case
-(2) {
-<h2 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (niveis()[atual.nivel]) {
+@case (2) {
+<h2 class="u-h2">
   <ui-trechos-do-texto [trechos]="atual.trechos" />
 </h2>
 } @case (3) {
-<h3 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+<h3 class="u-h3">
   <ui-trechos-do-texto [trechos]="atual.trechos" />
 </h3>
 } @case (4) {
-<h4 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+<h4 class="u-h4">
   <ui-trechos-do-texto [trechos]="atual.trechos" />
 </h4>
 } @case (5) {
-<h5 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+<h5 class="u-h4">
   <ui-trechos-do-texto [trechos]="atual.trechos" />
 </h5>
 } @default {
-<h6 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+<h6 class="u-h4">
   <ui-trechos-do-texto [trechos]="atual.trechos" />
 </h6>
 } } } @case ('paragrafo') {
@@ -28,7 +28,7 @@
   @for (item of atual.itens; track $index) {
   <li>
     @for (filho of item; track $index) {
-    <ui-bloco-do-texto [bloco]="filho" [nivelDoPrimeiroTitulo]="nivelDoPrimeiroTitulo()" />
+    <ui-bloco-do-texto [bloco]="filho" [niveis]="niveis()" />
     }
   </li>
   }
@@ -77,7 +77,7 @@
     <ui-icone-do-destaque [tipo]="atual.destaque" /><span>{{ destaques[atual.destaque] }}</span>
   </p>
   @for (filho of atual.blocos; track $index) {
-  <ui-bloco-do-texto [bloco]="filho" [nivelDoPrimeiroTitulo]="nivelDoPrimeiroTitulo()" />
+  <ui-bloco-do-texto [bloco]="filho" [niveis]="niveis()" />
   }
 </div>
 } }
