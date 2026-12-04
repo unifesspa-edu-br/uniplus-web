@@ -111,9 +111,9 @@ export interface components {
                     /** @description O identificador estável do item: o código do tipo de fase, o código do formulário ou um identificador opaco; nunca dado pessoal. */
                     readonly identificador: string;
                 }[];
-                /** @description Posição da causa no arquivo enviado, sem o conteúdo da célula; ausente quando não há posição. */
+                /** @description Posição da causa no arquivo ou no texto enviado, sem o conteúdo; ausente quando não há posição. */
                 readonly posicaoNoArquivo?: {
-                    /** @description Linha do arquivo, começando em 1. */
+                    /** @description Linha do arquivo ou do texto, começando em 1. */
                     readonly linha: number;
                     /** @description Coluna, começando em 1; ausente para causa da linha inteira. */
                     readonly coluna?: number;
