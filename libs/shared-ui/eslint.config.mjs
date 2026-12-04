@@ -47,6 +47,13 @@ export default [
     rules: { '@angular-eslint/directive-selector': 'off' },
   },
   {
+    files: ['**/texto-formatado/leitura/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['@angular/*'] }],
+      'no-restricted-globals': ['error', 'document', 'window'],
+    },
+  },
+  {
     files: ['**/*.html'],
     // Override or add rules here
     rules: {},

@@ -1,0 +1,51 @@
+import type { Token } from 'markdown-it';
+import type { TrechoDoTexto } from './blocos-do-texto';
+import { enderecoPermitido } from './endereco-permitido';
+
+function textoSimples(itens: Token[]): string {
+  return itens.map((item) => (item.children ? textoSimples(item.children) : item.content)).join('');
+}
+
+function fimDoTrecho(itens: Token[], inicio: number): number {
+  let profundidade = 1;
+  let fim = inicio + 1;
+  while (fim < itens.length && profundidade > 0) {
+    profundidade += itens[fim].nesting;
+    fim++;
+  }
+  return fim - 1;
+}
+
+export function montarTrechos(itens: Token[]): TrechoDoTexto[] {
+  const saida: TrechoDoTexto[] = [];
+  for (let i = 0; i < itens.length; i++) {
+    const item = itens[i];
+    if (item.type === 'text' && !item.content) continue;
+    if (item.nesting === 1) {
+      const fim = fimDoTrecho(itens, i);
+      saida.push(montarTrechoComConteudo(item, itens.slice(i + 1, fim)));
+      i = fim;
+    } else if (item.type === 'softbreak' || item.type === 'hardbreak') {
+      saida.push({ tipo: 'quebraDeLinha' });
+    } else saida.push(montarTrechoSimples(item));
+  }
+  return saida;
+}
+
+function montarTrechoComConteudo(item: Token, conteudo: Token[]): TrechoDoTexto {
+  const trechos = montarTrechos(conteudo);
+  if (item.type === 'em_open') return { tipo: 'enfase', trechos };
+  if (item.type === 'strong_open') return { tipo: 'enfaseForte', trechos };
+  const endereco = String(item.attrGet('href') ?? '');
+  if (item.type === 'link_open' && enderecoPermitido(endereco))
+    return { tipo: 'link', endereco, trechos };
+  return { tipo: 'naoAceito', texto: textoSimples(conteudo) };
+}
+
+function montarTrechoSimples(item: Token): TrechoDoTexto {
+  if (item.type === 'text') return { tipo: 'texto', texto: item.content };
+  if (item.type === 'image') {
+    return { tipo: 'naoAceito', texto: `${item.content} ${item.attrGet('src') ?? ''}`.trim() };
+  }
+  return { tipo: 'naoAceito', texto: item.content };
+}
