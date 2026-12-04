@@ -1,3 +1,4 @@
+import { AceitesPendentes } from '../services/aceites-pendentes.service';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PerfisDeAcessoService, type EstadoDosPerfis } from '@uniplus/shared-auth/bootstrap';
@@ -6,13 +7,18 @@ import { PerfisDaBarraComponent } from './perfis-da-barra.component';
 describe('PerfisDaBarraComponent', () => {
   const estado = signal<EstadoDosPerfis>('carregada');
   const rotulos = signal<readonly string[]>([]);
+  const perfis = signal<readonly { aguardaAceiteDoTermo: boolean }[]>([]);
 
   beforeEach(async () => {
     estado.set('carregada');
     rotulos.set([]);
+    perfis.set([]);
     await TestBed.configureTestingModule({
       imports: [PerfisDaBarraComponent],
-      providers: [{ provide: PerfisDeAcessoService, useValue: { estado, rotulos } }],
+      providers: [
+        { provide: PerfisDeAcessoService, useValue: { estado, rotulos, perfis } },
+        { provide: AceitesPendentes, useValue: { reabrir: vi.fn() } },
+      ],
     }).compileComponents();
   });
 
@@ -40,6 +46,21 @@ describe('PerfisDaBarraComponent', () => {
     const oculto = el.querySelector('.sr-only')?.textContent;
     expect(oculto).toContain('Gestor de processo seletivo — CEPS');
     expect(oculto).toContain('Avaliador — PROEG');
+  });
+
+  it('identifica cada perfil adicional pendente para leitor de tela', () => {
+    rotulos.set(['Primeiro', 'Segundo', 'Terceiro', 'Quarto']);
+    perfis.set([
+      { aguardaAceiteDoTermo: false },
+      { aguardaAceiteDoTermo: true },
+      { aguardaAceiteDoTermo: false },
+      { aguardaAceiteDoTermo: true },
+    ]);
+    const el = texto();
+    expect(el.querySelector('.sr-only')?.textContent).toContain(
+      'Segundo, aguardando aceite do termo, Terceiro, Quarto, aguardando aceite do termo',
+    );
+    expect(el.querySelector('[aria-hidden="true"]')?.textContent).toBe('+3');
   });
 
   it('mostra só o perfil, sem +N, quando é um único', () => {

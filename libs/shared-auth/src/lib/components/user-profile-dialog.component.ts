@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  AceitesPendentes,
   AuthService,
   PerfisDeAcessoService,
   escopoDoPerfil,
@@ -141,6 +142,16 @@ type Estado =
                           @for (perfil of perfis.perfis(); track perfil.concessaoId) {
                             <li data-testid="auth-profile-perfil">
                               <strong>{{ perfil.nome }}</strong> — {{ escopo(perfil) }}
+                              @if (perfil.aguardaAceiteDoTermo) {
+                                <span class="sr-only">, aguardando aceite do termo</span>
+                                <button
+                                  type="button"
+                                  class="btn btn--secondary btn--sm"
+                                  (click)="reabrirAceite()"
+                                >
+                                  Ler e aceitar o termo
+                                </button>
+                              }
                               @if (prazo(perfil); as ate) {
                                 · até {{ ate }}
                               }
@@ -212,6 +223,7 @@ export class UserProfileDialogComponent {
   protected readonly mensagemSemResposta = inject(ProblemI18nService).semResposta().title;
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
+  private readonly aceites = inject(AceitesPendentes);
   protected readonly perfis = inject(PerfisDeAcessoService);
   private readonly dialogRef = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -269,6 +281,11 @@ export class UserProfileDialogComponent {
    * O nome social é dado da conta: quem o cadastra ou altera é o provedor de identidade, que devolve
    * o titular a esta página já com o token novo.
    */
+  protected reabrirAceite(): void {
+    this.fechar();
+    this.aceites.reabrir();
+  }
+
   protected atualizarPerfil(): void {
     void this.auth.atualizarPerfil();
   }

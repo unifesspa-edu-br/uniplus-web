@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { PerfisDeAcessoService } from '@uniplus/shared-auth/bootstrap';
+import { AceitesPendentes, PerfisDeAcessoService } from '@uniplus/shared-auth/bootstrap';
 
 /**
  * Linha do perfil no rodapé da barra lateral: o primeiro perfil concedido e `+N` quando há outros,
@@ -14,6 +14,9 @@ import { PerfisDeAcessoService } from '@uniplus/shared-auth/bootstrap';
     <span class="perfis" data-testid="sidebar-user-perfil">
       @if (resumo(); as perfil) {
         <span class="perfis__primeiro">{{ perfil.primeiro }}</span>
+        @if (perfil.pendente) {
+          <span class="sr-only">, aguardando aceite do termo</span>
+        }
         @if (perfil.demais.length) {
           <span class="perfis__demais" aria-hidden="true">+{{ perfil.demais.length }}</span>
           <span class="sr-only">, e mais: {{ perfil.demais.join(', ') }}</span>
@@ -22,6 +25,11 @@ import { PerfisDeAcessoService } from '@uniplus/shared-auth/bootstrap';
         <span class="perfis__primeiro">&#64;{{ username() }}</span>
       }
     </span>
+    @if (temPendente()) {
+      <button type="button" class="btn btn--tertiary btn--sm" (click)="aceites.reabrir()">
+        Ler e aceitar o termo
+      </button>
+    }
   `,
   // O texto herda o estilo de `.sidebar__user-info span`; o host some do layout para o `span`
   // continuar sendo o item da coluna. Só o primeiro rótulo é cortado, para o `+N` seguir visível.
@@ -44,13 +52,24 @@ import { PerfisDeAcessoService } from '@uniplus/shared-auth/bootstrap';
 })
 export class PerfisDaBarraComponent {
   private readonly perfis = inject(PerfisDeAcessoService);
+  protected readonly aceites = inject(AceitesPendentes);
+  protected readonly temPendente = computed(() =>
+    this.perfis.perfis().some((perfil) => perfil.aguardaAceiteDoTermo),
+  );
 
   readonly username = input.required<string>();
 
   protected readonly resumo = computed(() => {
-    const [primeiro, ...demais] = this.perfis.rotulos();
+    const rotulos = this.perfis.rotulos();
+    const perfis = this.perfis.perfis();
+    const [primeiro, ...demais] = rotulos.map((rotulo, indice) =>
+      indice > 0 && perfis[indice]?.aguardaAceiteDoTermo
+        ? `${rotulo}, aguardando aceite do termo`
+        : rotulo,
+    );
+    const pendente = this.perfis.perfis()[0]?.aguardaAceiteDoTermo ?? false;
     return this.perfis.estado() === 'carregada' && primeiro !== undefined
-      ? { primeiro, demais }
+      ? { primeiro, demais, pendente }
       : null;
   });
 }
