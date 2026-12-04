@@ -42,6 +42,9 @@ for (const termo of termosInstitucionais) {
 
 test('exibe o exemplo quando o arquivo não está disponível', async ({ page }) => {
   await simularServicos(page);
+  await page.route('**/assets/demonstracao/texto-formatado.md', (rota) =>
+    rota.fulfill({ status: 404 }),
+  );
   await page.goto('/demonstracao/texto-formatado');
   await expect(page.getByRole('heading', { name: 'Guia de exemplo' })).toBeVisible();
   for (const lista of await page.locator('ui-texto-formatado ul, ui-texto-formatado ol').all()) {
