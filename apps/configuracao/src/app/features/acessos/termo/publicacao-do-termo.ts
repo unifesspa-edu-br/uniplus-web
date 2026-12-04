@@ -100,7 +100,12 @@ export class PublicacaoDoTermo {
 
   private corpo(): PublicarVersaoDoTermoRequest {
     const { texto, ato } = this.form.getRawValue();
-    return { texto, ato: ato.trim(), versaoVigenteEsperadaId: this.store.vigente()?.id ?? null };
+    return {
+      texto,
+      ato: ato.trim(),
+      exigeNovoAceiteDeQuemJaTemAcesso: true,
+      versaoVigenteEsperadaId: this.store.vigente()?.id ?? null,
+    };
   }
 
   private async enviar(corpo: PublicarVersaoDoTermoRequest): Promise<void> {

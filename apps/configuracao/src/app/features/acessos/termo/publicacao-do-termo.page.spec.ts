@@ -135,6 +135,7 @@ describe('PublicacaoDoTermoPage', () => {
     expect(api.publicar.mock.calls[0]?.[0]).toEqual({
       texto: TEXTO_NOVO,
       ato: 'Portaria 1/2026',
+      exigeNovoAceiteDeQuemJaTemAcesso: true,
       versaoVigenteEsperadaId: null,
     });
   });

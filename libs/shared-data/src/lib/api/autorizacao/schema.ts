@@ -1815,6 +1815,8 @@ export interface components {
             readonly texto: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly ato: string;
+            /** @description Obrigatório; informe se quem já tem acesso precisa aceitar a versão novamente. Ausente ou nulo é recusado (422). */
+            readonly exigeNovoAceiteDeQuemJaTemAcesso: boolean;
             /** Format: uuid */
             readonly versaoVigenteEsperadaId: null | string;
         };
@@ -2308,6 +2310,7 @@ export interface components {
             /** Format: date-time */
             readonly publicadaEm: string;
             readonly vigente: boolean;
+            readonly exigeNovoAceiteDeQuemJaTemAcesso: boolean;
         };
         readonly VersaoDoTermoResumoDto: {
             /** Format: uuid */
@@ -2319,6 +2322,7 @@ export interface components {
             /** Format: date-time */
             readonly publicadaEm: string;
             readonly vigente: boolean;
+            readonly exigeNovoAceiteDeQuemJaTemAcesso: boolean;
         };
         readonly VersaoEmUsoDto: {
             /** Format: uuid */
