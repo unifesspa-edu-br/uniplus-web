@@ -9,9 +9,9 @@
  *   npx playwright test apps/portal-e2e/src/specs/inscricao-de-quatro-candidatos-em-modalidades-diferentes.spec.ts --config apps/portal-e2e/playwright.config.ts --project=chromium
  * Use um novo processo também após falha ou interrupção.
  */
-import { expect, test, type Page, type Response } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
-import { keycloakLogin } from '../support/keycloak-login';
+import { verificarInscricaoAnterior } from '../support/inscricao-anterior-no-processo';
 import { PROCESSO_ID, type Persona } from '../support/persona-da-inscricao';
 import {
   escolher,
@@ -196,48 +196,6 @@ async function responderReserva(page: Page, caso: Caso): Promise<void> {
   await responderRendaParaReserva(page, caso);
 }
 
-function conferirInscricoesEnviadas(
-  inscricoes: { processoSeletivoId: string; situacao: { codigo: string } }[],
-  caso: Caso,
-): void {
-  if (
-    inscricoes.some(
-      (inscricao) =>
-        inscricao.processoSeletivoId === PROCESSO_ID && inscricao.situacao.codigo === 'ENVIADA',
-    )
-  ) {
-    throw new Error(
-      `${caso.persona.usuario} já tem inscrição enviada neste processo. Crie um processo novo para esta execução.`,
-    );
-  }
-}
-
-async function conferirAusenciaDeInscricaoEnviada(resposta: Response, caso: Caso): Promise<void> {
-  if (!resposta.ok()) {
-    throw new Error(`Não foi possível conferir as inscrições de ${caso.persona.usuario}.`);
-  }
-  const inscricoes = (await resposta.json()) as {
-    processoSeletivoId: string;
-    situacao: { codigo: string };
-  }[];
-  conferirInscricoesEnviadas(inscricoes, caso);
-}
-
-async function verificarInscricaoAnterior(page: Page, caso: Caso): Promise<void> {
-  await page.goto(`/inscricao/${PROCESSO_ID}`);
-  const respostaDaLista = page.waitForResponse(
-    (resposta) =>
-      /\/api\/selecao\/minhas-inscricoes(?:\?.*)?$/.test(resposta.url()) &&
-      resposta.request().method() === 'GET',
-  );
-  await keycloakLogin(page, caso.persona.usuario, caso.persona.senha, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
-  });
-  await page.goto('/inscricao');
-  const resposta = await respostaDaLista;
-  await conferirAusenciaDeInscricaoEnviada(resposta, caso);
-}
-
 async function preencherEEnviarInscricao(page: Page, caso: Caso): Promise<void> {
   await preencherDadosDoCandidato(page, caso.persona);
   if (!caso.persona.nomeSocial) await escolher(page, 'Deseja usar nome social', 'Não');
@@ -311,7 +269,7 @@ async function inscreverCandidato(
   caso: Caso,
 ): Promise<{ contemCpf: boolean; contemRg: boolean }> {
   exigirProcessoNovoParaInscricao();
-  await verificarInscricaoAnterior(page, caso);
+  await verificarInscricaoAnterior(page, caso.persona);
   await page.goto(`/inscricao/${PROCESSO_ID}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
   await preencherEEnviarInscricao(page, caso);
