@@ -12,10 +12,13 @@
       <dt>Ato de aprovação</dt>
       <dd>{{ v.ato }}</dd>
     </div>
-    <div>
-      <dt>Resumo do texto (SHA-256)</dt>
+    <div class="ui-versao-do-texto__codigo">
+      <dt>Código de verificação do texto</dt>
       <dd>
-        <code class="ui-code ui-versao-do-texto__resumo">{{ v.resumo }}</code>
+        <p>
+          Identifica o texto exato deste termo. Quem aceita o termo aceita o texto com este código.
+        </p>
+        <ui-codigo-de-verificacao [codigo]="v.resumo" nome="do texto do termo" />
       </dd>
     </div>
   </dl>
