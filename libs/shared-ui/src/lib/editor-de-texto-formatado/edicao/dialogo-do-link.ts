@@ -1,0 +1,67 @@
+import { signal, type WritableSignal } from '@angular/core';
+import { enderecoPermitido, rotuloSimples } from '@uniplus/shared-ui/texto-formatado';
+import type { EstadoDeEdicao } from './aplicar-comando';
+import { criarLink, selecionarConteudo } from './link-do-editor';
+
+interface EditorDoLink {
+  avisoDeLimite: WritableSignal<string>;
+  excedeLimite: (tamanho: number) => boolean;
+  registrar: (estado: EstadoDeEdicao) => void;
+  apresentar: (estado: EstadoDeEdicao) => void;
+  selecionar: (estado: EstadoDeEdicao) => void;
+  focarCampo: () => void;
+}
+
+export class DialogoDoLink {
+  readonly dialogoLink = signal(false);
+  readonly enderecoLink = signal('');
+  readonly textoLink = signal('');
+  readonly erroLink = signal(false);
+  private selecaoDoLink?: EstadoDeEdicao;
+
+  constructor(private readonly editor: EditorDoLink) {}
+
+  abrirLink(estado: EstadoDeEdicao): void {
+    this.selecaoDoLink = estado;
+    const conteudo = selecionarConteudo(estado);
+    this.enderecoLink.set('');
+    this.textoLink.set(rotuloSimples(conteudo.texto.slice(conteudo.inicio, conteudo.fim)));
+    this.erroLink.set(false);
+    this.editor.avisoDeLimite.set('');
+    this.dialogoLink.set(true);
+  }
+  atualizarLink(evento: Event, endereco: boolean): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    if (endereco) this.enderecoLink.set(valor);
+    else this.textoLink.set(valor);
+  }
+  confirmarLink(): void {
+    const endereco = this.enderecoLink()
+      .replace(/ /g, '%20')
+      .replace(/\(/g, '%28')
+      .replace(/\)/g, '%29')
+      .replace(/\|/g, '%7C');
+    if (!enderecoPermitido(endereco)) return this.erroLink.set(true);
+    const atual = this.selecaoDoLink;
+    if (!atual) return;
+    const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
+    this.editor.avisoDeLimite.set('');
+    if (this.editor.excedeLimite(resultado.texto.length)) return this.fecharLink(atual);
+    this.editor.registrar(atual);
+    this.fecharLink(resultado, true);
+  }
+  cancelarLink(): void {
+    if (this.selecaoDoLink) this.fecharLink(this.selecaoDoLink);
+  }
+  private fecharLink(estado: EstadoDeEdicao, publicar = false): void {
+    this.dialogoLink.set(false);
+    this.selecaoDoLink = undefined;
+    queueMicrotask(() => {
+      if (publicar) this.editor.apresentar(estado);
+      else {
+        this.editor.selecionar(estado);
+        this.editor.focarCampo();
+      }
+    });
+  }
+}
