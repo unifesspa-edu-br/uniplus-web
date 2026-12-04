@@ -1,5 +1,6 @@
 @let atual = estado();
 <ui-dialog
+  class="janela-de-aceite"
   [visible]="atual.tipo !== 'fechada'"
   [dismissible]="atual.tipo !== 'apresentando' || !atual.enviando"
   heading="Termo de Confidencialidade e Responsabilidade"
@@ -36,7 +37,12 @@
           atual.falha
         }}</ui-alert>
       }
-      <ui-versao-do-texto [versao]="atual.versao" [aceite]="controle" [tentou]="tentou()" />
+      <ui-versao-do-texto
+        class="versao-do-aceite"
+        [versao]="atual.versao"
+        [aceite]="controle"
+        [tentou]="tentou()"
+      />
     }
   }
   <div uiDialogFooter class="acoes-do-aceite">

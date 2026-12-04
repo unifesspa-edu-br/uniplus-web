@@ -40,6 +40,20 @@ export type EstadoDaJanelaDeAceite =
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './janela-de-aceite.component.html',
   styles: `
+    @media (max-height: 600px) {
+      :host ::ng-deep .janela-de-aceite .uni-dialog__panel {
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      :host ::ng-deep .janela-de-aceite .uni-dialog__body {
+        overflow: visible;
+        flex: none;
+      }
+      :host ::ng-deep .janela-de-aceite .uni-dialog__header,
+      :host ::ng-deep .janela-de-aceite .uni-dialog__footer {
+        flex-shrink: 0;
+      }
+    }
     .acoes-do-aceite {
       display: flex;
       flex-wrap: wrap;

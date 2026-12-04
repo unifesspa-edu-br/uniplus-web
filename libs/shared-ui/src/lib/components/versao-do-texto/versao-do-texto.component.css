@@ -59,3 +59,10 @@
     gap: var(--space-1);
   }
 }
+
+@media (max-height: 600px) {
+  :host(.versao-do-aceite) .ui-versao-do-texto__texto {
+    max-block-size: none;
+    overflow: visible;
+  }
+}

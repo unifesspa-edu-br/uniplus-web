@@ -21,6 +21,14 @@ describe('JanelaDeAceiteComponent', () => {
     return { fixture, host: fixture.nativeElement as HTMLElement };
   }
 
+  it('identifica a janela e mantém a região do texto acessível pelo teclado', () => {
+    const { host } = montar();
+    expect(host.querySelector('ui-dialog.janela-de-aceite .uni-dialog__panel')).not.toBeNull();
+    const versao = exigir(host.querySelector('ui-versao-do-texto.versao-do-aceite'));
+    const regiao = exigir(versao.querySelector('[aria-label^="Texto do termo"]'));
+    expect(regiao.getAttribute('tabindex')).toBe('0');
+  });
+
   it('exige a caixa e associa o erro antes de aceitar', () => {
     const { fixture, host } = montar();
     const aceitar = vi.fn();
