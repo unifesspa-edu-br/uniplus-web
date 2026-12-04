@@ -27,6 +27,19 @@ describe('leitura: aceitos', () => {
     ]);
   });
 
+  it('trata a quebra simples dentro do parágrafo como espaço', () => {
+    expect(lerTexto('Ao aceitar, fico autenticado(a)\ncom a minha conta').blocos).toEqual([
+      {
+        tipo: 'paragrafo',
+        trechos: [
+          { tipo: 'texto', texto: 'Ao aceitar, fico autenticado(a)' },
+          { tipo: 'texto', texto: ' ' },
+          { tipo: 'texto', texto: 'com a minha conta' },
+        ],
+      },
+    ]);
+  });
+
   it.each(['https://exemplo.org', 'http://exemplo.org', 'mailto:pessoa@exemplo.org'])(
     'aceita %s',
     (endereco) => {
