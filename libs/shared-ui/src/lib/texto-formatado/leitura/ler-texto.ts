@@ -25,7 +25,25 @@ function combinarAvisos(normais: AvisoDeMarcacao[], comHtml: AvisoDeMarcacao[]):
   );
 }
 
+function temMaisDeVinteMarcadoresSeguidos(texto: string): boolean {
+  let anterior = '';
+  let quantidade = 0;
+  for (const caractere of texto) {
+    quantidade = (caractere === '>' || caractere === '[') && caractere === anterior
+      ? quantidade + 1 : 1;
+    if ((caractere === '>' || caractere === '[') && quantidade > 20) return true;
+    anterior = caractere;
+  }
+  return false;
+}
+
 export function lerTexto(texto: string): { blocos: BlocoDoTexto[]; avisos: AvisoDeMarcacao[] } {
+  if (temMaisDeVinteMarcadoresSeguidos(texto)) {
+    return {
+      blocos: [{ tipo: 'paragrafo', trechos: [{ tipo: 'texto', texto }] }],
+      avisos: [{ linha: 1, mensagem: 'Marcações aninhadas demais; simplifique o texto.' }],
+    };
+  }
   const itens = criarLeitor().parse(texto, {});
   const itensComHtml = criarLeitor(true).parse(texto, {});
   return {

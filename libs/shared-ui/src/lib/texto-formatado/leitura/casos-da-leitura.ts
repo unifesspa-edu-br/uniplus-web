@@ -36,3 +36,5 @@ export const CASOS_DE_RECUSA = [
     avisos: [{ linha: 5, mensagem: 'Lista acima do 4º nível não é aceita.' }],
   },
 ];
+
+export const CASOS_DE_ANINHAMENTO_EXCESSIVO = ['>'.repeat(100), '['.repeat(100)];

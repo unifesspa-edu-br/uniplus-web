@@ -1,0 +1,67 @@
+@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (nivel(atual.nivel)) { @case (2) {
+<h2><ui-trechos-do-texto [trechos]="atual.trechos" /></h2>
+} @case (3) {
+<h3><ui-trechos-do-texto [trechos]="atual.trechos" /></h3>
+} @case (4) {
+<h4><ui-trechos-do-texto [trechos]="atual.trechos" /></h4>
+} @case (5) {
+<h5><ui-trechos-do-texto [trechos]="atual.trechos" /></h5>
+} @default {
+<h6><ui-trechos-do-texto [trechos]="atual.trechos" /></h6>
+} } } @case ('paragrafo') {
+<p><ui-trechos-do-texto [trechos]="atual.trechos" /></p>
+} @case ('naoAceito') {
+<p>{{ atual.texto }}</p>
+} @case ('lista') {
+<ng-template #itens>
+  @for (item of atual.itens; track $index) {
+  <li>
+    @for (filho of item; track $index) {
+    <ui-bloco-do-texto [bloco]="filho" [nivelDoPrimeiroTitulo]="nivelDoPrimeiroTitulo()" />
+    }
+  </li>
+  }
+</ng-template>
+@if (atual.numerada) {
+<ol [attr.start]="atual.inicio">
+  <ng-container *ngTemplateOutlet="itens" />
+</ol>
+} @else {
+<ul>
+  <ng-container *ngTemplateOutlet="itens" />
+</ul>
+} } @case ('tabela') {
+<div class="table-responsive" role="region" tabindex="0" aria-label="Tabela do texto, role para ver todas as colunas">
+  <table>
+    <thead>
+      <tr>
+        @for (celula of atual.cabecalho; track $index) {
+        <th scope="col" [attr.data-alinhamento]="atual.alinhamentos[$index]">
+          <ui-trechos-do-texto [trechos]="celula" />
+        </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of atual.linhas; track $index) {
+      <tr>
+        @for (celula of linha; track $index) {
+        <td [attr.data-alinhamento]="atual.alinhamentos[$index]">
+          <ui-trechos-do-texto [trechos]="celula" />
+        </td>
+        }
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+} @case ('destaque') {
+<div class="destaque destaque--{{ atual.destaque }}" role="note">
+  <p class="destaque__rotulo">
+    <ui-icone-do-destaque [tipo]="atual.destaque" /><span>{{ destaques[atual.destaque] }}</span>
+  </p>
+  @for (filho of atual.blocos; track $index) {
+  <ui-bloco-do-texto [bloco]="filho" [nivelDoPrimeiroTitulo]="nivelDoPrimeiroTitulo()" />
+  }
+</div>
+} }
