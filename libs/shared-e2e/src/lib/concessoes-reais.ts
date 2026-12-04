@@ -325,7 +325,7 @@ function solicitantePara(beneficiario: string): string {
 const ROTA_DO_TERMO = '/api/autorizacao/termos-de-responsabilidade';
 
 /**
- * O perfil protegido exige um termo de responsabilidade publicado: sem versão vigente, o gestor de
+ * O perfil protegido exige um termo de confidencialidade e responsabilidade publicado: sem versão vigente, o gestor de
  * acessos publica uma, com o texto da simulação.
  */
 async function garantirTermoVigente(): Promise<string> {
@@ -341,7 +341,7 @@ async function garantirTermoVigente(): Promise<string> {
 }
 
 const TEXTO_DO_TERMO =
-  'Termo de responsabilidade da simulação ponta a ponta. Quem recebe acesso a dado pessoal ou ' +
+  'Termo de confidencialidade e responsabilidade da simulação ponta a ponta. Quem recebe acesso a dado pessoal ou ' +
   'sensível usa o dado só para a finalidade do processo seletivo, não o copia nem o compartilha ' +
   'fora do sistema, e comunica à gestão de acessos qualquer uso indevido de que tenha conhecimento.';
 const VERSAO_INICIAL = {
