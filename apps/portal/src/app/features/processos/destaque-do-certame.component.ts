@@ -4,9 +4,9 @@ import type { CertameNaVitrineDto } from '@uniplus/shared-data/selecao';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
-import { rotuloDaSituacao, varianteDaSituacao } from './situacao-do-certame';
+import { recebeInscricao, rotuloDaSituacao, varianteDaSituacao } from './situacao-do-certame';
 
-/** O certame em destaque no topo da vitrine, que convida a se inscrever. */
+/** O certame em destaque no topo da vitrine. */
 @Component({
   selector: 'ptl-destaque-do-certame',
   standalone: true,
@@ -18,6 +18,9 @@ import { rotuloDaSituacao, varianteDaSituacao } from './situacao-do-certame';
 export class DestaqueDoCertameComponent {
   readonly certame = input.required<CertameNaVitrineDto>();
 
+  readonly abertura = input<string | null>(null);
+
+  protected readonly recebeInscricao = recebeInscricao;
   protected readonly rotuloDaSituacao = rotuloDaSituacao;
   protected readonly varianteDaSituacao = varianteDaSituacao;
 }

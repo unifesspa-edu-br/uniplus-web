@@ -5,16 +5,22 @@
       {{ rotuloDaSituacao(item.situacao) }}
     </ui-tag>
     <h2 id="portal-hero-title" class="portal-hero__title">{{ item.nome }}</h2>
-    <p class="portal-hero__desc">
-      As inscrições vão até
-      <strong>{{ item.inscricoesAte | dateBr: 'long' }}</strong
-      >. Você pode se inscrever em etapas curtas e voltar quando quiser para concluir.
-    </p>
+    @if (recebeInscricao(item)) {
+      <p class="portal-hero__desc">
+        As inscrições vão até
+        <strong>{{ item.inscricoesAte | dateBr: 'long' }}</strong
+        >. Você pode se inscrever em etapas curtas e voltar quando quiser para concluir.
+      </p>
+    } @else if (abertura(); as data) {
+      <p class="portal-hero__desc">Abre {{ data.startsWith('hoje') ? '' : 'em ' }}{{ data }}</p>
+    }
     <div class="portal-hero__actions">
-      <a class="btn btn--primary btn--lg" [routerLink]="['/inscricao', item.processoSeletivoId]">
-        <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
-        Inscrever-me agora
-      </a>
+      @if (recebeInscricao(item)) {
+        <a class="btn btn--primary btn--lg" [routerLink]="['/inscricao', item.processoSeletivoId]">
+          <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
+          Inscrever-me agora
+        </a>
+      }
       <a class="btn btn--secondary btn--lg" href="#certames-lista">Ver todos os editais</a>
     </div>
   </div>

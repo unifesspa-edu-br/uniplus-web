@@ -149,18 +149,17 @@ export class VitrineDeCertames {
     () => this.buscaAplicada().length > 0 || this.situacaoSelecionada() !== null,
   );
 
-  /**
-   * Certame do hero — só na primeira página sem filtro ativo, e só entre os que
-   * ainda recebem inscrição: o hero convida a se inscrever, e a API ordena por
-   * urgência, de modo que sem esse filtro o primeiro item de uma vitrine sem
-   * certame aberto seria um encerrado, anunciado com prazo vencido e botão de
-   * inscrição.
-   */
   readonly destaque = computed<CertameNaVitrineDto | null>(() => {
     if (this.pagina() !== undefined || this.temFiltrosAtivos()) {
       return null;
     }
-    return this.certames().find(recebeInscricao) ?? null;
+    return (
+      this.certames().find(recebeInscricao) ??
+      this.certames().find(
+        (certame) => certame.situacao.codigo === SituacaoDoCertameCodigo.EM_BREVE,
+      ) ??
+      null
+    );
   });
 
   // Cursor que não continua esta consulta (400) ou que expirou (410): recomeça
