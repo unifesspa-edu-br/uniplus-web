@@ -12,7 +12,7 @@ import { VersaoDoTextoComponent } from '@uniplus/shared-ui/aceite';
 let proximoSufixo = 0;
 
 /**
- * Uma versão do termo de responsabilidade: número, ato, data, resumo e o texto, numa área rolável
+ * Uma versão do termo de confidencialidade e responsabilidade: número, ato, data, resumo e o texto, numa área rolável
  * que recebe o foco pelo teclado (WCAG 2.1.1). Com o controle de aceite, mostra a caixa que o
  * registra; sem ele, só apresenta a versão.
  */
@@ -26,7 +26,7 @@ let proximoSufixo = 0;
 })
 export class TermoDeResponsabilidadeComponent {
   readonly versao = input<VersaoDoTermoDto | null>(null);
-  readonly titulo = input('Termo de responsabilidade');
+  readonly titulo = input('termo de confidencialidade e responsabilidade');
   readonly aceite = input<FormControl<boolean> | null>(null);
   readonly tentou = input(false);
   readonly carregando = input(false);

@@ -13,7 +13,9 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
   template: `
     <section class="panel" aria-labelledby="cfg-evidencia-do-termo">
       <div class="panel-head">
-        <h2 id="cfg-evidencia-do-termo" class="panel-head__title">Termo de responsabilidade</h2>
+        <h2 id="cfg-evidencia-do-termo" class="panel-head__title">
+          Termo de confidencialidade e responsabilidade
+        </h2>
       </div>
       <dl class="cfg-descricao panel-body">
         <dt>Versão fixada no pedido</dt>

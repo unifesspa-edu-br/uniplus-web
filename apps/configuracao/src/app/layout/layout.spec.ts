@@ -202,10 +202,13 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
 
   it('oferece a publicação do termo só a quem tem a permissão de publicar', () => {
     concedidas.set(['autorizacao:termos:publicar']);
-    expect(itensDoMenu()).toEqual(['Meus pedidos', 'Termo de responsabilidade']);
+    expect(itensDoMenu()).toEqual([
+      'Meus pedidos',
+      'Termo de confidencialidade e responsabilidade',
+    ]);
 
     concedidas.set(PERMISSOES_DA_ADMINISTRACAO);
-    expect(itensDoMenu()).not.toContain('Termo de responsabilidade');
+    expect(itensDoMenu()).not.toContain('Termo de confidencialidade e responsabilidade');
   });
 
   it('oferece os motivos de decisão só a quem tem a permissão de manter', () => {

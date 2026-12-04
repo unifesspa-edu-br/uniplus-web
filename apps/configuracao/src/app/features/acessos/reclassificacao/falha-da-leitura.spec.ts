@@ -19,7 +19,7 @@ describe('falha 5xx da leitura da reclassificação', () => {
     ['revisao.nao_encontrada', 'A revisão de acessos não foi encontrada.', 'Volte à lista'],
     [
       'pedido.sem_termo_vigente',
-      'Não há termo de responsabilidade publicado.',
+      'Não há termo de confidencialidade e responsabilidade publicado.',
       'O perfil pedido dá acesso',
     ],
     ['providencia.nao_encontrada', 'Providência não encontrada.', 'Volte à fila'],

@@ -46,7 +46,7 @@ describe('PedidoDetalhePage — aceite do termo fixado', () => {
 
     expect(termos.versao).toHaveBeenCalledWith('termo-v2');
     const termo = host.querySelector('cfg-termo-de-responsabilidade');
-    expect(termo?.textContent).toContain('Termo de responsabilidade a aceitar');
+    expect(termo?.textContent).toContain('Termo de confidencialidade e responsabilidade a aceitar');
     expect(termo?.querySelector('[role="region"]')?.textContent).toContain('Declaro que tratarei');
   });
 

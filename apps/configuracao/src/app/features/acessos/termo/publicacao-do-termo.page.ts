@@ -21,7 +21,7 @@ import { TermoDeResponsabilidadeComponent } from './termo-de-responsabilidade.co
 
 const ID_DO_TITULO = 'cfg-publicacao-do-termo-titulo';
 
-/** A versão vigente do termo de responsabilidade, o histórico e a publicação de uma versão nova. */
+/** A versão vigente do termo de confidencialidade e responsabilidade, o histórico e a publicação de uma versão nova. */
 @Component({
   selector: 'cfg-publicacao-do-termo-page',
   standalone: true,
@@ -52,7 +52,7 @@ export class PublicacaoDoTermoPage {
   protected readonly idDoTitulo = ID_DO_TITULO;
   protected readonly limites = LIMITES_DO_TERMO;
   protected readonly leitura = acompanharLeitura({
-    assunto: 'termo de responsabilidade',
+    assunto: 'termo de confidencialidade e responsabilidade',
     falha: this.store.falha,
     pendente: this.store.carregando,
     recusada: computed(() => this.store.recusa() !== null),

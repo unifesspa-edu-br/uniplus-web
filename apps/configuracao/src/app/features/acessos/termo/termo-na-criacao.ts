@@ -78,7 +78,7 @@ export class TermoNaCriacao {
       ? 'Leia o texto novo e marque o aceite de novo para enviar.'
       : 'Leia o texto novo e envie de novo.';
     this.aviso.set(
-      `O termo de responsabilidade foi atualizado para a versão ${numero}. ${proximoPasso}`,
+      `O termo de confidencialidade e responsabilidade foi atualizado para a versão ${numero}. ${proximoPasso}`,
     );
   }
 }
