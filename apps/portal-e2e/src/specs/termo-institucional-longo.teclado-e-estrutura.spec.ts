@@ -7,17 +7,8 @@ for (const termo of termosInstitucionais) {
     await abrirDemonstracao(page, termo.texto);
     const conteudo = page.locator('ui-texto-formatado');
     await expect(conteudo).toMatchAriaSnapshot({ name: 'estrutura.aria.yml' });
-    const alvos = conteudo.locator('a[href], .table-responsive[tabindex="0"]');
-    expect(await alvos.count()).toBeGreaterThan(1);
-    await focarPrimeiroAlvo(page, alvos.first());
-    await expect(alvos.first()).toBeFocused();
-    for (let indice = 0; indice < (await alvos.count()); indice++) {
-      const alvo = alvos.nth(indice);
-      await expect(alvo).toBeFocused();
-      expect(await alvo.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
-      await page.keyboard.press('Tab');
-    }
-    await expect(alvos.last()).not.toBeFocused();
+    const alvos = conteudo.locator('a[href], .texto-formatado__tabela[tabindex="0"]');
+    await conferirNavegacao(page, alvos);
   });
 }
 
@@ -29,4 +20,17 @@ async function focarPrimeiroAlvo(page: Page, alvo: Locator): Promise<void> {
   ) {
     await page.keyboard.press('Tab');
   }
+}
+
+async function conferirNavegacao(page: Page, alvos: Locator): Promise<void> {
+  expect(await alvos.count()).toBeGreaterThan(1);
+  await focarPrimeiroAlvo(page, alvos.first());
+  await expect(alvos.first()).toBeFocused();
+  for (let indice = 0; indice < (await alvos.count()); indice++) {
+    const alvo = alvos.nth(indice);
+    await expect(alvo).toBeFocused();
+    expect(await alvo.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Tab');
+  }
+  await expect(alvos.last()).not.toBeFocused();
 }

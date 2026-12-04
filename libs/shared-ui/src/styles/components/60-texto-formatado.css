@@ -9,13 +9,13 @@ ui-bloco-do-texto {
   overflow-wrap: anywhere;
   color: var(--text-primary);
 }
-.texto-formatado :is(p, ul, ol, .table-responsive, .destaque) {
+.texto-formatado :is(p, ul, ol, .texto-formatado__tabela, .destaque) {
   margin-block: var(--space-4);
 }
 .texto-formatado :is(h2, h3, h4, h5, h6) {
   margin-block: var(--space-6) var(--space-3);
 }
-.texto-formatado .table-responsive {
+.texto-formatado .texto-formatado__tabela {
   max-width: 100%;
   overflow-x: auto;
 }
@@ -25,6 +25,7 @@ ui-bloco-do-texto {
 }
 .texto-formatado :is(th, td) {
   border: 1px solid var(--border-default);
+  min-width: 10rem;
   padding: var(--space-2);
   text-align: start;
 }
@@ -76,16 +77,6 @@ ui-bloco-do-texto {
 }
 .texto-formatado .destaque > ui-bloco-do-texto:last-child > :last-child {
   margin-block-end: 0;
-}
-@media (max-width: 767px) {
-  .texto-formatado .table-responsive {
-    overflow: visible;
-  }
-  .texto-formatado .table-responsive td {
-    border: none;
-    padding: var(--space-1) 0;
-    text-align: right;
-  }
 }
 @media (forced-colors: active) {
   .texto-formatado .destaque {
