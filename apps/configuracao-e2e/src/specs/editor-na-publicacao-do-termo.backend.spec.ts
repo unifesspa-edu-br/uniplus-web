@@ -56,7 +56,6 @@ async function conferirReflowDoFormulario(page: Page): Promise<void> {
     editor.getByRole('toolbar', { name: 'Formatação do texto' }),
     editor.getByLabel('Texto da versão nova'),
     editor.locator('#cfg-termo-texto-contador'),
-    editor.getByRole('region', { name: 'Pré-visualização do texto' }),
     page.getByRole('button', { name: 'Publicar versão' }),
   ])
     await conferirRecorte(alvo);
@@ -64,11 +63,8 @@ async function conferirReflowDoFormulario(page: Page): Promise<void> {
   await conferirLargura(page.locator('form'));
 }
 
-async function capturar(page: Page, tema: string, largura: number): Promise<void> {
-  const saida = process.env['A11Y_SAIDA'];
-  if (!saida) return;
-  await page.setViewportSize({ width: largura, height: 3000 });
-  const area = await page.locator('form').evaluate((formulario) => {
+async function areaDoFormulario(page: Page) {
+  return page.locator('form').evaluate((formulario) => {
     const retangulo = formulario.getBoundingClientRect();
     return {
       x: retangulo.left + window.scrollX,
@@ -77,6 +73,13 @@ async function capturar(page: Page, tema: string, largura: number): Promise<void
       height: retangulo.height,
     };
   });
+}
+
+async function capturar(page: Page, tema: string, largura: number): Promise<void> {
+  const saida = process.env['A11Y_SAIDA'];
+  if (!saida) return;
+  await page.setViewportSize({ width: largura, height: 3000 });
+  const area = await areaDoFormulario(page);
   await mkdir(saida, { recursive: true });
   await page.screenshot({ path: join(saida, `editor-termo-${tema}-${largura}px.png`), clip: area });
 }
@@ -94,10 +97,50 @@ async function conferirTeclado(page: Page): Promise<void> {
   await page.keyboard.press('Tab');
   await expect(campo).toBeFocused();
   expect(await campo.evaluate((elemento) => elemento.matches(':focus-visible'))).toBe(true);
+  await conferirAtalho(campo);
+}
+
+async function conferirAtalho(campo: Locator): Promise<void> {
   await campo.fill('destaque');
   await campo.press('Control+A');
   await campo.press('Control+B');
   await expect(campo).toHaveValue('**destaque**');
+}
+
+async function conferirPrevia(page: Page): Promise<void> {
+  const campo = page.getByLabel('Texto da versão nova');
+  const previa = page.getByRole('tabpanel', { name: 'Visualizar' });
+  await campo.fill('# Título\n\nUm parágrafo com **destaque**.');
+  await page.getByRole('tab', { name: 'Visualizar' }).click();
+  await expect(previa).toBeVisible();
+  await expect(previa.getByRole('heading', { name: 'Título' })).toBeVisible();
+  await expect(previa.locator('strong')).toHaveText('destaque');
+  await conferirRecorte(previa);
+  await page.getByRole('tab', { name: 'Escrever' }).click();
+}
+
+async function conferirErro(page: Page): Promise<void> {
+  const campo = page.getByLabel('Texto da versão nova');
+  await page.getByRole('button', { name: 'Publicar versão' }).click();
+  await expect(campo).toHaveAttribute('aria-invalid', 'true');
+  await expect(campo).toHaveAttribute(
+    'aria-describedby',
+    /cfg-termo-texto-dica.*cfg-termo-texto-erro/u,
+  );
+  await expect(page.locator('#cfg-termo-texto-erro')).toContainText(
+    'Informe ao menos 200 caracteres.',
+  );
+}
+
+async function verificarEditor(page: Page, tema: string, largura: number): Promise<void> {
+  await conferirTeclado(page);
+  await conferirPrevia(page);
+  await conferirErro(page);
+  await assertReflowContract(page);
+  await conferirReflowDoFormulario(page);
+  const { violations } = await runAxeWcagAA(page);
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+  await capturar(page, tema, largura);
 }
 
 for (const tema of ['light', 'dark', 'contrast']) {
@@ -115,29 +158,7 @@ for (const tema of ['light', 'dark', 'contrast']) {
           level: 1,
         }),
       ).toBeVisible();
-      const campo = page.getByLabel('Texto da versão nova');
-      const previa = page.getByRole('region', { name: 'Pré-visualização do texto' });
-      await expect(page.getByRole('toolbar', { name: 'Formatação do texto' })).toBeVisible();
-      await expect(previa).toBeAttached();
-      await conferirTeclado(page);
-      await campo.fill('# Título\n\nUm parágrafo com **destaque**.');
-      await expect(previa).toBeVisible();
-      await expect(previa.getByRole('heading', { name: 'Título' })).toBeVisible();
-      await expect(previa.locator('strong')).toHaveText('destaque');
-      await page.getByRole('button', { name: 'Publicar versão' }).click();
-      await expect(campo).toHaveAttribute('aria-invalid', 'true');
-      await expect(campo).toHaveAttribute(
-        'aria-describedby',
-        /cfg-termo-texto-dica.*cfg-termo-texto-erro/u,
-      );
-      await expect(page.locator('#cfg-termo-texto-erro')).toContainText(
-        'Informe ao menos 200 caracteres.',
-      );
-      await assertReflowContract(page);
-      await conferirReflowDoFormulario(page);
-      const { violations } = await runAxeWcagAA(page);
-      expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-      await capturar(page, tema, largura);
+      await verificarEditor(page, tema, largura);
       await page.context().close();
     });
   }

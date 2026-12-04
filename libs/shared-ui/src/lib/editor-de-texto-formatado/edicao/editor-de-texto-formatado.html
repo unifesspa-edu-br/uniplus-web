@@ -2,33 +2,81 @@
   <label class="field__label" [class.is-required]="obrigatorio()" [for]="campoId()"
     >{{ rotulo() }}</label
   >
-  <ui-barra-de-formatacao
-    [campoId]="campoId()"
-    [estadoAtivo]="selecao()"
-    [podeDesfazer]="disponivel(false)"
-    [podeRefazer]="disponivel(true)"
-    [desabilitado]="desabilitado()"
-    (comando)="acionar($event)"
-  />
-  <textarea
-    #campo
-    class="textarea editor-de-texto-formatado__campo"
-    [id]="campoId()"
-    [value]="texto()"
-    [disabled]="desabilitado()"
-    [attr.maxlength]="limiteDeCaracteres()"
-    [attr.aria-invalid]="campoInvalido()"
-    [attr.aria-required]="obrigatorio() ? 'true' : null"
-    [attr.aria-describedby]="descricao()"
-    (beforeinput)="capturarAntes($event)"
-    (input)="digitar($event)"
-    (select)="selecionar($event)"
-    (compositionstart)="iniciarComposicao($event)"
-    (compositionend)="terminarComposicao($event)"
-    (paste)="colar($event)"
-    (keydown)="atalho($event)"
-    (blur)="sairDoCampo()"
-  ></textarea>
+  <div class="editor-de-texto-formatado__abas" role="tablist" aria-label="Modo do editor">
+    <button
+      type="button"
+      role="tab"
+      class="editor-de-texto-formatado__aba"
+      [id]="campoId() + '-aba-escrever'"
+      [attr.aria-controls]="campoId() + '-painel-escrever'"
+      [attr.aria-selected]="aba() === 'escrever'"
+      [attr.tabindex]="aba() === 'escrever' ? 0 : -1"
+      (keydown)="navegarAbas($event)"
+      (click)="mudarAba('escrever')"
+    >
+      Escrever
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="editor-de-texto-formatado__aba"
+      [id]="campoId() + '-aba-visualizar'"
+      [attr.aria-controls]="campoId() + '-painel-visualizar'"
+      [attr.aria-selected]="aba() === 'visualizar'"
+      [attr.tabindex]="aba() === 'visualizar' ? 0 : -1"
+      (keydown)="navegarAbas($event)"
+      (click)="mudarAba('visualizar')"
+    >
+      Visualizar
+    </button>
+  </div>
+  <div
+    role="tabpanel"
+    [id]="campoId() + '-painel-escrever'"
+    [attr.aria-labelledby]="campoId() + '-aba-escrever'"
+    [hidden]="aba() !== 'escrever'"
+  >
+    <ui-barra-de-formatacao
+      [campoId]="campoId()"
+      [estadoAtivo]="selecao()"
+      [podeDesfazer]="disponivel(false)"
+      [podeRefazer]="disponivel(true)"
+      [desabilitado]="desabilitado()"
+      (comando)="acionar($event)"
+    />
+    <textarea
+      #campo
+      class="textarea editor-de-texto-formatado__campo"
+      [id]="campoId()"
+      [value]="texto()"
+      [disabled]="desabilitado()"
+      [attr.maxlength]="limiteDeCaracteres()"
+      [attr.aria-invalid]="campoInvalido()"
+      [attr.aria-required]="obrigatorio() ? 'true' : null"
+      [attr.aria-describedby]="descricao()"
+      (beforeinput)="capturarAntes($event)"
+      (input)="digitar($event)"
+      (select)="selecionar($event)"
+      (compositionstart)="iniciarComposicao($event)"
+      (compositionend)="terminarComposicao($event)"
+      (paste)="colar($event)"
+      (keydown)="atalho($event)"
+      (blur)="sairDoCampo()"
+    ></textarea>
+  </div>
+  <div
+    role="tabpanel"
+    [id]="campoId() + '-painel-visualizar'"
+    [attr.aria-labelledby]="campoId() + '-aba-visualizar'"
+    [hidden]="aba() !== 'visualizar'"
+    tabindex="0"
+  >
+    @if (texto()) {
+    <ui-texto-formatado [texto]="texto()" [nivelDoPrimeiroTitulo]="3" />
+    } @else {
+    <p>Nada para visualizar.</p>
+    }
+  </div>
   <p [id]="campoId() + '-dica-listas'">
     Em listas, Tab muda o nível do item; Esc libera o Tab para sair do campo.
   </p>
@@ -53,12 +101,6 @@
     </div>
     }
   </div>
-  <details open>
-    <summary>Pré-visualização</summary>
-    <section role="region" aria-label="Pré-visualização do texto">
-      <ui-texto-formatado [texto]="texto()" [nivelDoPrimeiroTitulo]="3" />
-    </section>
-  </details>
 </div>
 
 @if (dialogoLink()) {

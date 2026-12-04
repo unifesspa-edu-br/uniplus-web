@@ -104,6 +104,15 @@ it('mostra obrigatoriedade e contador', async () => {
   );
 });
 
+async function conferirVisualizacao(host: HTMLElement): Promise<void> {
+  host.querySelector<HTMLButtonElement>('#cfg-termo-texto-aba-visualizar')?.click();
+  await assentar();
+  expect(host.querySelector('#cfg-termo-texto-painel-visualizar strong')?.textContent).toBe(
+    'destaque',
+  );
+  expect(host.querySelector('#cfg-termo-texto-painel-visualizar h3')?.textContent).toBe('Título');
+}
+
 it('atualiza o formulário, a prévia e envia o texto digitado', async () => {
   const { host, publicacao } = await abrir();
   const texto = '# Título\n\n' + 'Um parágrafo com **destaque**. '.repeat(10);
@@ -112,9 +121,7 @@ it('atualiza o formulário, a prévia e envia o texto digitado', async () => {
   digitar(campoDoAto(host), 'Portaria 1/2026');
   await assentar();
   expect(publicacao.form.controls.texto.value).toBe(texto);
-  const previa = host.querySelector('[aria-label="Pré-visualização do texto"]');
-  expect(previa?.querySelector('h3')?.textContent).toBe('Título');
-  expect(previa?.querySelector('strong')?.textContent).toBe('destaque');
+  await conferirVisualizacao(host);
   enviar(host);
   await assentar();
   expect(api.publicar.mock.calls[0]?.[0]).toMatchObject({ texto });

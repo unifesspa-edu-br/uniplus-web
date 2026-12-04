@@ -109,9 +109,10 @@ test('estrutura acessível do editor', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Texto do termo' })).toMatchAriaSnapshot({
     name: 'campo.aria.yml',
   });
-  await expect(page.getByRole('region', { name: 'Pré-visualização do texto' })).toMatchAriaSnapshot(
-    { name: 'pre-visualizacao.aria.yml' },
-  );
+  await page.getByRole('tab', { name: 'Visualizar' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Visualizar' })).toMatchAriaSnapshot({
+    name: 'visualizar.aria.yml',
+  });
 });
 
 async function selecionarTexto(page: Page) {
