@@ -36,7 +36,8 @@ export function montarTrechos(itens: Token[]): TrechoDoTexto[] {
 }
 
 function montarTrechoSemConteudo(item: Token): TrechoDoTexto {
-  if (item.type === 'softbreak' || item.type === 'hardbreak') return { tipo: 'quebraDeLinha' };
+  if (item.type === 'softbreak') return { tipo: 'texto', texto: ' ' };
+  if (item.type === 'hardbreak') return { tipo: 'quebraDeLinha' };
   return montarTrechoSimples(item);
 }
 

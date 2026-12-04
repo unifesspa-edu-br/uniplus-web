@@ -34,6 +34,21 @@ describe('VersaoDoTextoComponent', () => {
     expect(regiao.textContent).toContain('nº\u00a012');
   });
 
+  it('mostra a quebra simples do texto como um parágrafo corrido', () => {
+    const fixture = montar(new FormControl(false, { nonNullable: true }));
+    fixture.componentRef.setInput('versao', {
+      numero: 2,
+      ato: 'Ato',
+      resumo: 'abc',
+      texto: 'Ao aceitar este Termo, fico autenticado(a)\ncom a minha conta',
+    });
+    fixture.detectChanges();
+    const regiao = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(regiao.querySelectorAll('p')).toHaveLength(1);
+    expect(regiao.querySelector('br')).toBeNull();
+    expect(regiao.textContent).toContain('autenticado(a) com a minha conta');
+  });
+
   it('identifica a região e permite receber foco', () => {
     const fixture = montar(new FormControl(false, { nonNullable: true }));
     const regiao = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
