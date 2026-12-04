@@ -12,7 +12,7 @@ import { AppShellComponent, type UiShellNavGroup } from '@uniplus/shared-ui/shel
     <ui-app-shell
       appName="Ingresso — Uni+"
       subtitle="Chamadas, convocações e matrículas"
-      footerLabel="CRCA — Unifesspa"
+      footerLabel="CGA — Unifesspa"
       [navGroups]="navGroups"
     >
       <auth-user-header-info uiShellActions />
