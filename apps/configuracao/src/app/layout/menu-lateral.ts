@@ -191,7 +191,7 @@ export const MENU_LATERAL: readonly GrupoDoMenu[] = [
         exact: true,
       },
       {
-        label: 'Termo de responsabilidade',
+        label: 'Termo de confidencialidade e responsabilidade',
         icon: 'pi-file-edit',
         routerLink: '/acessos/termo-de-responsabilidade',
         exact: true,

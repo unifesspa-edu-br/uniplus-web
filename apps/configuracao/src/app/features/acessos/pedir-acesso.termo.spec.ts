@@ -12,10 +12,10 @@ import {
 } from './pedir-acesso.page.testing';
 
 /** O título devolvido pela API. */
-const SEM_TERMO = 'Não há termo de responsabilidade publicado';
+const SEM_TERMO = 'Não há termo de confidencialidade e responsabilidade publicado';
 const TERMO_DIVERGENTE = 'uniplus.autorizacao.pedido.termo_divergente';
 
-describe('PedirAcessoPage — termo de responsabilidade no envio', () => {
+describe('PedirAcessoPage — termo de confidencialidade e responsabilidade no envio', () => {
   const dubles = dublesDoPedirAcesso();
   const { api, termos } = dubles;
 
@@ -38,7 +38,9 @@ describe('PedirAcessoPage — termo de responsabilidade no envio', () => {
     expect(termo?.textContent).toContain('a'.repeat(64));
     const texto = termo?.querySelector('[role="region"]');
     expect(texto?.getAttribute('tabindex')).toBe('0');
-    expect(texto?.getAttribute('aria-label')).toBe('Texto do termo de responsabilidade, versão 2');
+    expect(texto?.getAttribute('aria-label')).toBe(
+      'Texto do termo de confidencialidade e responsabilidade, versão 2',
+    );
   });
 
   it('não envia sem o aceite e liga o erro à caixa', async () => {
@@ -112,7 +114,7 @@ describe('PedirAcessoPage — termo de responsabilidade no envio', () => {
         recusa(
           'uniplus.autorizacao.termo.sem_versao_vigente',
           404,
-          'Não há termo de responsabilidade publicado',
+          'Não há termo de confidencialidade e responsabilidade publicado',
         ),
       ),
     );
@@ -120,7 +122,9 @@ describe('PedirAcessoPage — termo de responsabilidade no envio', () => {
 
     await enviar();
 
-    expect(host.textContent).toContain('Não há termo de responsabilidade publicado');
+    expect(host.textContent).toContain(
+      'Não há termo de confidencialidade e responsabilidade publicado',
+    );
     expect(api.criar).not.toHaveBeenCalled();
   });
 

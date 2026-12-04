@@ -47,7 +47,7 @@ export const PERFIL_DE_GOVERNANCA = {
   governanca: { codigo: 'REPRESENTANTE_DO_CONTROLADOR', rotulo: 'Representante do controlador' },
 };
 
-/** Perfil com dado pessoal: exige o termo de responsabilidade. */
+/** Perfil com dado pessoal: exige o termo de confidencialidade e responsabilidade. */
 export const PERFIL_SENSIVEL = {
   ...PERFIL_COMUM,
   id: 'perfil-4',

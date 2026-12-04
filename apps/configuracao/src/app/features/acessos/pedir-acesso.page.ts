@@ -13,7 +13,7 @@ import { TermoNaCriacao } from './termo/termo-na-criacao';
 /**
  * Pedido de acesso, para si ou para outra pessoa. O pedido não dá acesso: segue para o gestor de
  * acessos e, se o perfil tem dado pessoal ou sensível, para o Representante do controlador. No
- * pedido próprio desse perfil sem documento, o envio é o aceite do termo de responsabilidade.
+ * pedido próprio desse perfil sem documento, o envio é o aceite do termo de confidencialidade e responsabilidade.
  */
 @Component({
   selector: 'cfg-pedir-acesso-page',

@@ -179,7 +179,7 @@ export const ACESSOS_ROUTES: Routes = [
       {
         path: 'termo-de-responsabilidade',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/termo-de-responsabilidade'])],
-        data: { breadcrumb: 'Termo de responsabilidade' },
+        data: { breadcrumb: 'Termo de confidencialidade e responsabilidade' },
         loadComponent: () =>
           import('./termo/publicacao-do-termo.page').then((m) => m.PublicacaoDoTermoPage),
       },

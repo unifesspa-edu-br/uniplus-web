@@ -62,7 +62,7 @@ describe('PedidosListaComponent', () => {
     expect(linha().getAttribute('tabindex')).toBeNull();
   });
 
-  it('sinaliza o pedido que aguarda o aceite do termo de responsabilidade', () => {
+  it('sinaliza o pedido que aguarda o aceite do termo de confidencialidade e responsabilidade', () => {
     entradas(false, true);
     expect(linha().textContent).toContain('Aguarda o aceite do termo');
 

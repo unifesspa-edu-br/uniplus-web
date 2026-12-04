@@ -142,7 +142,7 @@ export class EdicaoDoPedidoDeAcesso {
   readonly exigeUnidade = computed(
     () => this.perfilSelecionado()?.escopo.codigo !== TipoDeEscopo.INSTITUICAO,
   );
-  /** Perfil com dado pessoal ou sensível, inclusive os de governança, exige o termo de responsabilidade. */
+  /** Perfil com dado pessoal ou sensível, inclusive os de governança, exige o termo de confidencialidade e responsabilidade. */
   readonly protegido = computed(() => {
     const perfil = this.perfilSelecionado();
     return (

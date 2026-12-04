@@ -1,12 +1,12 @@
 import type { MensagemDaRecusa } from './mensagens-de-versao';
 
 /**
- * As recusas do termo de responsabilidade e da apresentação dele no pedido (UNI-REQ-0377 e
+ * As recusas do termo de confidencialidade e responsabilidade e da apresentação dele no pedido (UNI-REQ-0377 e
  * UNI-REQ-0378, ADR-0162), pelo código depois de `uniplus.autorizacao.`.
  */
 export const MENSAGENS_DO_TERMO: Readonly<Record<string, MensagemDaRecusa>> = {
   'pedido.sem_termo_vigente': {
-    titulo: 'Não há termo de responsabilidade publicado.',
+    titulo: 'Não há termo de confidencialidade e responsabilidade publicado.',
     resolver:
       'O perfil pedido dá acesso a dado pessoal ou sensível e exige o aceite do termo, mas nenhuma versão foi publicada. Peça ao gestor de acessos que publique o termo.',
   },
@@ -24,12 +24,12 @@ export const MENSAGENS_DO_TERMO: Readonly<Record<string, MensagemDaRecusa>> = {
       'O documento só se anexa ao pedido que declarou, na criação, que o anexaria. Cancele e refaça o pedido com o documento.',
   },
   'pedido.termo_exigido': {
-    titulo: 'O perfil passou a exigir o termo de responsabilidade.',
+    titulo: 'O perfil passou a exigir o termo de confidencialidade e responsabilidade.',
     resolver:
       'O perfil passou a dar acesso a dado pessoal ou sensível depois da criação do pedido, que foi devolvido. Refaça o pedido para aceitar o termo.',
   },
   'termo.sem_versao_vigente': {
-    titulo: 'Não há termo de responsabilidade publicado.',
+    titulo: 'Não há termo de confidencialidade e responsabilidade publicado.',
     resolver:
       'Nenhuma versão do termo foi publicada até agora. Peça ao gestor de acessos que a publique.',
   },
