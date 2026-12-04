@@ -1,3 +1,4 @@
+export { AceitesPendentes } from '../../src/lib/services/aceites-pendentes.service';
 export { AuthService } from '../../src/lib/services/auth.service';
 export { SessaoEncerrada } from '../../src/lib/services/sessao-encerrada.service';
 export { AvisoDeVencimentoDaSessao } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
