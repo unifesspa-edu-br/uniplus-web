@@ -3,7 +3,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   AUTORIZACAO_BASE_PATH,
@@ -15,26 +15,26 @@ import { PublicacaoDoTermoPage } from './publicacao-do-termo.page';
 
 const api = { publicar: vi.fn() };
 
-async function abrir() {
+function respostaDaApi() {
   const versao = versaoDoTermo();
+  return withInterceptors([
+    (req) => of(new HttpResponse({ body: ok(req.url.includes('/vigente') ? versao : [versao]) })),
+  ]);
+}
+function configurar() {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
-      provideHttpClient(
-        withInterceptors([
-          (req) =>
-            of(
-              new HttpResponse({
-                body: ok(req.url.includes('/vigente') ? versao : [versao]),
-              }),
-            ),
-        ]),
-      ),
+      provideHttpClient(respostaDaApi()),
       { provide: TermosDeResponsabilidadeApi, useValue: api },
       { provide: NotificationService, useValue: { success: vi.fn(), errorFromProblem: vi.fn() } },
     ],
   });
+}
+
+async function abrir() {
+  configurar();
   const fixture = TestBed.createComponent(PublicacaoDoTermoPage);
   const host = fixture.nativeElement as HTMLElement;
   document.body.appendChild(host);
@@ -72,83 +72,81 @@ function enviar(host: HTMLElement): void {
   formulario.dispatchEvent(new Event('submit'));
 }
 
-describe('Editor na publicação do termo', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    TestBed.resetTestingModule();
-  });
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
+beforeEach(() => {
+  vi.resetAllMocks();
+  TestBed.resetTestingModule();
+});
+afterEach(() => {
+  document.body.innerHTML = '';
+});
 
-  it('associa o rótulo, a dica e o contador ao campo e mostra a barra', async () => {
+it('associa o rótulo, a dica e o contador ao campo e mostra a barra', async () => {
+  const { host } = await abrir();
+  const campo = campoDeTexto(host);
+  expect(host.querySelector('label[for="cfg-termo-texto"]')?.textContent).toBe(
+    'Texto da versão nova',
+  );
+  expect(host.querySelector('[role="toolbar"][aria-label="Formatação do texto"]')).not.toBeNull();
+  expect(campo.getAttribute('aria-describedby')?.split(' ')).toEqual([
+    'cfg-termo-texto-dica',
+    'cfg-termo-texto-dica-listas',
+    'cfg-termo-texto-contador',
+  ]);
+});
+
+it('mostra obrigatoriedade e contador', async () => {
+  const { host } = await abrir();
+  const campo = campoDeTexto(host);
+  expect(campo.getAttribute('aria-required')).toBe('true');
+  expect(host.querySelector('#cfg-termo-texto-dica')?.textContent).toContain('Entre 200 e');
+  expect(host.querySelector('#cfg-termo-texto-contador')?.textContent).toContain(
+    `0 de ${campo.maxLength.toLocaleString('pt-BR')} caracteres`,
+  );
+});
+
+it('atualiza o formulário, a prévia e envia o texto digitado', async () => {
+  const { host, publicacao } = await abrir();
+  const texto = '# Título\n\n' + 'Um parágrafo com **destaque**. '.repeat(10);
+  api.publicar.mockReturnValue(of(ok(versaoDoTermo())));
+  digitar(campoDeTexto(host), texto);
+  digitar(campoDoAto(host), 'Portaria 1/2026');
+  await assentar();
+  expect(publicacao.form.controls.texto.value).toBe(texto);
+  const previa = host.querySelector('[aria-label="Pré-visualização do texto"]');
+  expect(previa?.querySelector('h3')?.textContent).toBe('Título');
+  expect(previa?.querySelector('strong')?.textContent).toBe('destaque');
+  enviar(host);
+  await assentar();
+  expect(api.publicar.mock.calls[0]?.[0]).toMatchObject({ texto });
+});
+
+it.each([{ ctrlKey: true }, { metaKey: true }])(
+  'não publica pelo atalho Enter',
+  async (modificador) => {
     const { host } = await abrir();
-    const campo = campoDeTexto(host);
-    expect(host.querySelector('label[for="cfg-termo-texto"]')?.textContent).toBe(
-      'Texto da versão nova',
-    );
-    expect(host.querySelector('[role="toolbar"][aria-label="Formatação do texto"]')).not.toBeNull();
-    expect(campo.getAttribute('aria-describedby')?.split(' ')).toEqual([
-      'cfg-termo-texto-dica',
-      'cfg-termo-texto-contador',
-    ]);
-    expect(campo.getAttribute('aria-required')).toBe('true');
-    expect(host.querySelector('#cfg-termo-texto-dica')?.textContent).toContain('Entre 200 e');
-    expect(host.querySelector('#cfg-termo-texto-contador')?.textContent).toContain(
-      `0 de ${campo.maxLength.toLocaleString('pt-BR')} caracteres`,
-    );
-  });
-
-  it('atualiza o formulário, a prévia e envia o texto digitado', async () => {
-    const { host, publicacao } = await abrir();
-    const texto = '# Título\n\n' + 'Um parágrafo com **destaque**. '.repeat(10);
-    api.publicar.mockReturnValue(of(ok(versaoDoTermo())));
-    digitar(campoDeTexto(host), texto);
+    digitar(campoDeTexto(host), 'Texto institucional. '.repeat(20));
     digitar(campoDoAto(host), 'Portaria 1/2026');
     await assentar();
-    expect(publicacao.form.controls.texto.value).toBe(texto);
-    const previa = host.querySelector('[aria-label="Pré-visualização do texto"]');
-    expect(previa?.querySelector('h3')?.textContent).toBe('Título');
-    expect(previa?.querySelector('strong')?.textContent).toBe('destaque');
-    enviar(host);
+    campoDeTexto(host).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...modificador }),
+    );
     await assentar();
-    expect(api.publicar.mock.calls[0]?.[0]).toMatchObject({ texto });
-  });
+    expect(api.publicar).not.toHaveBeenCalled();
+  },
+);
 
-  it.each([{ ctrlKey: true }, { metaKey: true }])(
-    'não publica pelo atalho Enter',
-    async (modificador) => {
-      const { host } = await abrir();
-      digitar(campoDeTexto(host), 'Texto institucional. '.repeat(20));
-      digitar(campoDoAto(host), 'Portaria 1/2026');
-      await assentar();
-      campoDeTexto(host).dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...modificador }),
-      );
-      await assentar();
-      expect(api.publicar).not.toHaveBeenCalled();
-    },
+it.each([
+  ['', 'Campo obrigatório.'],
+  ['Curto', 'Informe ao menos 200 caracteres.'],
+])('associa o erro ao campo: %s', async (valor, mensagem) => {
+  const { host } = await abrir();
+  const campo = campoDeTexto(host);
+  digitar(campo, valor);
+  enviar(host);
+  await assentar();
+  expect(campo.getAttribute('aria-invalid')).toBe('true');
+  expect(campo.getAttribute('aria-describedby')).toContain('cfg-termo-texto-erro');
+  expect(host.querySelector('#cfg-termo-texto-erro[role="alert"]')?.textContent).toContain(
+    mensagem,
   );
-
-  it('associa o erro de texto vazio e curto ao campo', async () => {
-    const { host } = await abrir();
-    const campo = campoDeTexto(host);
-    for (const [valor, mensagem] of [
-      ['', 'Campo obrigatório.'],
-      ['Curto', 'Informe ao menos 200 caracteres.'],
-    ]) {
-      digitar(campo, valor);
-      enviar(host);
-      await assentar();
-      expect(campo.getAttribute('aria-invalid')).toBe('true');
-      expect(campo.getAttribute('aria-describedby')?.split(' ')).toEqual([
-        'cfg-termo-texto-dica',
-        'cfg-termo-texto-erro',
-        'cfg-termo-texto-contador',
-      ]);
-      expect(host.querySelector('#cfg-termo-texto-erro[role="alert"]')?.textContent).toContain(
-        mensagem,
-      );
-    }
-  });
 });

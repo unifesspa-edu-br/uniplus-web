@@ -27,8 +27,11 @@
     (compositionend)="terminarComposicao($event)"
     (paste)="colar($event)"
     (keydown)="atalho($event)"
-    (blur)="aoTocar()"
+    (blur)="sairDoCampo()"
   ></textarea>
+  <p [id]="campoId() + '-dica-listas'">
+    Em listas, Tab muda o nível do item; Esc libera o Tab para sair do campo.
+  </p>
   @if (limiteDeCaracteres() !== null) {
   <p [id]="campoId() + '-contador'">
     {{ formatarNumero(texto().length) }} de {{ formatarNumero(limiteDeCaracteres() ?? 0) }}
@@ -36,7 +39,9 @@
   </p>
   }
   <div aria-live="polite">
-    @if (avisoDeLimite()) {
+    @if (avisoTab()) {
+    <p>{{ avisoTab() }}</p>
+    } @if (avisoDeLimite()) {
     <p class="alert alert--warning">{{ avisoDeLimite() }}</p>
     } @if (avisos().length) {
     <div class="alert alert--warning">
