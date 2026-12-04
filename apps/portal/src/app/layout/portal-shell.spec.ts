@@ -148,6 +148,12 @@ describe('PortalShellComponent — navegação por autenticação', () => {
 describe('PortalShellComponent — rolagem e impressão', () => {
   const folha = lerFolhaDeEstilo(resolve(__dirname, 'portal-shell.css'));
   const regra = (seletor: string, midia?: string) => declaracoesDaRegra(folha, seletor, midia);
+
+  it('reserva uma faixa para os botões flutuantes no conteúdo e rodapé', () => {
+    for (const seletor of ['.portal-main', '.portal-footer__top', '.portal-footer__bottom']) {
+      expect(regra(seletor, 'screen and (max-width: 1279px)').get('padding-right')).toBe('80px');
+    }
+  });
   const janelaBaixa = '(max-height: 500px)';
   const indiceDaMidia = (condicao: string) =>
     folha.nodes.findIndex(

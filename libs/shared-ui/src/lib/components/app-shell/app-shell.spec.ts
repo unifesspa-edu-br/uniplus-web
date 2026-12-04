@@ -187,6 +187,12 @@ describe('AppShellComponent', () => {
       expect(encontrada, seletor).toBe(true);
     }
 
+    it('reserva uma faixa para os botões flutuantes no conteúdo', () => {
+      expect(regra('.page', 'screen').get('padding-right')).toBe(
+        'var(--reserva-botoes-flutuantes)',
+      );
+    });
+
     it('limita a altura da página e permite rolagem vertical do conteúdo', () => {
       expect(regra('ui-app-shell').get('height')).toBe('100dvh');
       expect(regra('ui-app-shell').get('overflow')).toBe('hidden');
