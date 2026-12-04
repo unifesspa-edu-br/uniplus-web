@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { TermoDoPedidoDto } from '@uniplus/shared-data/autorizacao';
+import { CodigoDeVerificacaoComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 /** O termo fixado no pedido e a evidência do aceite: quem aceitou, quando, a versão e o resumo. */
 @Component({
   selector: 'cfg-evidencia-do-termo',
   standalone: true,
-  imports: [DateBrPipe],
+  imports: [DateBrPipe, CodigoDeVerificacaoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './termo-de-responsabilidade.component.css',
   template: `
@@ -17,16 +18,17 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
       <dl class="cfg-descricao panel-body">
         <dt>Versão fixada no pedido</dt>
         <dd>{{ termo().numero }}</dd>
-        <dt>Resumo do texto (SHA-256)</dt>
+        <dt>Código de verificação do texto</dt>
         <dd>
-          <code class="ui-code cfg-termo__resumo">{{ termo().resumo }}</code>
+          <ui-codigo-de-verificacao [codigo]="termo().resumo" nome="do texto fixado no pedido" />
         </dd>
         <dt>Aceite</dt>
         @if (termo().aceite; as aceite) {
           <dd>
             Aceito por {{ aceite.pessoa.nome ?? 'pessoa não identificada' }} em
-            {{ aceite.aceitoEm | dateBr: 'datetime' }}, versão {{ aceite.numero }}, resumo
-            <code class="ui-code cfg-termo__resumo">{{ aceite.resumo }}</code>
+            {{ aceite.aceitoEm | dateBr: 'datetime' }}, versão {{ aceite.numero }}.
+            <span>Código de verificação do texto aceito</span>
+            <ui-codigo-de-verificacao [codigo]="aceite.resumo" nome="do texto aceito" />
           </dd>
         } @else {
           <dd>Aguarda o aceite do beneficiário.</dd>

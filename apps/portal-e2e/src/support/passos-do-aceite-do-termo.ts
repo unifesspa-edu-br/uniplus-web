@@ -80,9 +80,12 @@ export const ORDEM_DO_TERMO = `
       - definition: /1, publicada em .*/
       - term: Ato de aprovação
       - definition: Resolução fictícia nº 1
-      - term: Resumo do texto (SHA-256)
+      - term: Código de verificação do texto
       - definition:
-        - code: /a{64}/
+        - paragraph: Identifica o texto exato deste termo. Quem aceita o termo aceita o texto com este código.
+        - code: /(a{8} ){7}a{8}/
+        - button "Copiar código do texto do termo": Copiar código
+        - status
       - region "Texto do termo de responsabilidade, versão 1":
         - heading "Cláusula 1 — Finalidade" [level=4]
         - region "Tabela do texto, role para ver todas as colunas"
@@ -121,6 +124,10 @@ const focoForaDaPaginaPorTras = (): boolean => {
 
 async function percorrerAteContinuar(page: Page): Promise<void> {
   const dialogo = janela(page);
+  await page.keyboard.press('Tab');
+  await expect(
+    dialogo.getByRole('button', { name: 'Copiar código do texto do termo' }),
+  ).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(dialogo.getByRole('region', { name: /Texto do termo/ })).toBeFocused();
   await page.keyboard.press('Tab');

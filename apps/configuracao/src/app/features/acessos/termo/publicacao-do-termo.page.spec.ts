@@ -113,6 +113,9 @@ describe('PublicacaoDoTermoPage', () => {
     expect(host.querySelector('cfg-termo-de-responsabilidade')?.textContent).toContain(
       'Versão vigente',
     );
+    expect(host.textContent).toContain('Código de verificação do texto');
+    expect(host.textContent).toContain('Código de verificação');
+    expect(host.textContent).not.toMatch(/SHA-256|Resumo do texto/u);
     const linhas = [...host.querySelectorAll<HTMLElement>('tr[data-versao]')];
     expect(linhas.map((l) => l.dataset['versao'])).toEqual(['1', '2']);
     expect(linhas[1]?.textContent).toContain('Vigente');
