@@ -1,3 +1,4 @@
+import { ehRecusa, type Recusa } from './motivo-da-recusa';
 import {
   lerTexto,
   rotuloSimples,
@@ -82,7 +83,15 @@ const entradas = [
   'a-b',
 ];
 
-function conferir(estado: EstadoDeEdicao, resultado: EstadoDeEdicao, comando: string): void {
+function conferir(
+  estado: EstadoDeEdicao,
+  resultado: EstadoDeEdicao | Recusa,
+  comando: string,
+): void {
+  if (ehRecusa(resultado)) {
+    expect(['trecho-reservado', 'mudaria-as-palavras']).toContain(resultado.recusa);
+    return;
+  }
   if (resultado.texto === estado.texto) return expect(resultado).toEqual(estado);
   let depois = visivel(resultado.texto);
   if (comando === 'tabela')
@@ -96,7 +105,7 @@ function conferir(estado: EstadoDeEdicao, resultado: EstadoDeEdicao, comando: st
     depois = depois.replace('Escreva aqui.', '').replace(/\s+/g, ' ').trim();
   expect(depois, JSON.stringify({ estado, resultado, comando })).toBe(visivel(estado.texto));
 }
-function executar(estado: EstadoDeEdicao, comando: ComandoDeFormatacao): EstadoDeEdicao {
+function executar(estado: EstadoDeEdicao, comando: ComandoDeFormatacao): EstadoDeEdicao | Recusa {
   if (comando !== 'link') return aplicarComando(estado, comando);
   const selecao = estado.texto.slice(estado.inicio, estado.fim);
   return criarLink(estado, rotuloSimples(selecao), 'https://x.org');
@@ -118,7 +127,8 @@ function conferirLink(estado: EstadoDeEdicao): void {
   const resultado = executar(estado, 'link');
   const insercao = '[https://x.org](https://x.org)';
   const esperado = estado.texto.slice(0, estado.inicio) + insercao + estado.texto.slice(estado.fim);
-  expect(resultado.texto).toBe(esperado);
+  expect(ehRecusa(resultado)).toBe(false);
+  if (!ehRecusa(resultado)) expect(resultado.texto).toBe(esperado);
 }
 
 function conferirTeclas(estado: EstadoDeEdicao): void {
@@ -130,7 +140,9 @@ function conferirTeclas(estado: EstadoDeEdicao): void {
 it('recusa Enter que apagaria a seleção de um item', () => {
   const estado = { texto: '- abc', inicio: 2, fim: 4 };
   const resultado = continuarLista(estado);
-  expect(resultado && preservarPalavras(estado, resultado)).toEqual(estado);
+  expect(resultado && preservarPalavras(estado, resultado)).toEqual({
+    recusa: 'mudaria-as-palavras',
+  });
 });
 
 it('conserva o estado ao recuar uma lista dentro de citação quando altera a leitura', () => {

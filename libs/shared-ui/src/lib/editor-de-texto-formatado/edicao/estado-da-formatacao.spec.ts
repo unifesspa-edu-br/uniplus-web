@@ -1,3 +1,4 @@
+import { aplicado } from './resultado-de-teste';
 import { aplicarComando } from './aplicar-comando';
 import { formatacaoAtiva, type Alternancia } from './estado-da-formatacao';
 
@@ -33,7 +34,7 @@ describe('estado e alternancia', () => {
     ['*a **b** c*', 5, 6, '*a b c*'],
     ['***ambos***', 4, 4, '*ambos*'],
   ])('retira negrito em %s', (texto, inicio, fim, esperado) => {
-    expect(aplicarComando({ texto, inicio, fim }, 'negrito').texto).toBe(esperado);
+    expect(aplicado(aplicarComando({ texto, inicio, fim }, 'negrito')).texto).toBe(esperado);
   });
   it.each([
     ['*palavra*', 3, 'palavra'],
@@ -41,17 +42,19 @@ describe('estado e alternancia', () => {
   ])('retira italico em %s', (texto, posicao, esperado) => {
     const estado = { texto, inicio: posicao, fim: posicao };
     expect(formatacaoAtiva(estado, 'italico')).toBe(true);
-    expect(aplicarComando(estado, 'italico').texto).toBe(esperado);
+    expect(aplicado(aplicarComando(estado, 'italico')).texto).toBe(esperado);
   });
   it.each([
     [1, 8],
     [0, 9],
   ])('retira italico da selecao %i a %i', (inicio, fim) => {
-    const resultado = aplicarComando({ texto: '*palavra*', inicio, fim }, 'italico');
+    const resultado = aplicado(aplicarComando({ texto: '*palavra*', inicio, fim }, 'italico'));
     expect(resultado).toEqual({ texto: 'palavra', inicio: 0, fim: 7 });
   });
   it('preserva o cursor ao retirar negrito', () => {
-    expect(aplicarComando({ texto: '**palavra**', inicio: 5, fim: 5 }, 'negrito')).toEqual({
+    expect(
+      aplicado(aplicarComando({ texto: '**palavra**', inicio: 5, fim: 5 }, 'negrito')),
+    ).toEqual({
       texto: 'palavra',
       inicio: 3,
       fim: 3,
@@ -60,22 +63,22 @@ describe('estado e alternancia', () => {
   it.each<Alternancia>(['titulo', 'subtitulo', 'lista', 'numerada'])(
     'liga e desliga %s em varias linhas',
     (comando) => {
-      const ligado = aplicarComando({ texto: 'um\ndois', inicio: 0, fim: 7 }, comando);
+      const ligado = aplicado(aplicarComando({ texto: 'um\ndois', inicio: 0, fim: 7 }, comando));
       expect(formatacaoAtiva(ligado, comando)).toBe(true);
-      expect(aplicarComando(ligado, comando).texto).toBe('um\ndois');
+      expect(aplicado(aplicarComando(ligado, comando)).texto).toBe('um\ndois');
     },
   );
   it.each([
     ['## texto', 'titulo', '# texto'],
     ['2. texto', 'lista', '- texto'],
   ])('troca prefixo de %s', (texto, comando, esperado) => {
-    expect(aplicarComando({ texto, inicio: 4, fim: 4 }, comando as Alternancia).texto).toBe(
-      esperado,
-    );
+    expect(
+      aplicado(aplicarComando({ texto, inicio: 4, fim: 4 }, comando as Alternancia)).texto,
+    ).toBe(esperado);
   });
   it('liga nas linhas mistas', () => {
     const texto = '# um\ndois';
-    expect(aplicarComando({ texto, inicio: 0, fim: texto.length }, 'titulo').texto).toBe(
+    expect(aplicado(aplicarComando({ texto, inicio: 0, fim: texto.length }, 'titulo')).texto).toBe(
       '# um\n# dois',
     );
   });

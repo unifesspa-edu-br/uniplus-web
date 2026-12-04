@@ -1,7 +1,8 @@
+import { aplicado } from './resultado-de-teste';
 import { aplicarComando, type ComandoDeFormatacao } from './aplicar-comando';
 
-function aplicar(texto: string, comando: ComandoDeFormatacao): string {
-  return aplicarComando({ texto, inicio: 0, fim: texto.length }, comando).texto;
+function aplicar(texto: string, comando: Exclude<ComandoDeFormatacao, 'link'>): string {
+  return aplicado(aplicarComando({ texto, inicio: 0, fim: texto.length }, comando)).texto;
 }
 
 it.each([
@@ -13,8 +14,10 @@ it.each([
 it.each(['negrito', 'italico'] as const)(
   'preserva espaços selecionados e insere texto apenas com cursor vazio: %s',
   (comando) => {
-    expect(aplicar('  ', comando)).toBe('  ');
-    expect(aplicarComando({ texto: '  ', inicio: 0, fim: 0 }, comando).texto).toBe(
+    expect(aplicarComando({ texto: '  ', inicio: 0, fim: 2 }, comando)).toEqual({
+      recusa: 'sem-conteudo',
+    });
+    expect(aplicado(aplicarComando({ texto: '  ', inicio: 0, fim: 0 }, comando)).texto).toBe(
       aplicar('', comando) + '  ',
     );
   },

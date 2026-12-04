@@ -1,3 +1,6 @@
+import { ehRecusa, type Recusa } from './motivo-da-recusa';
+import type { EstadoDeEdicao } from './aplicar-comando';
+import { aplicado } from './resultado-de-teste';
 import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando } from './aplicar-comando';
 import { insercaoVisivelPreservada, textoPreservado } from './texto-preservado';
@@ -17,6 +20,11 @@ const casos = [
 it.each(casos)('corrige a marca em %s', (texto, selecao, comando, esperado) => {
   const inicio = texto.indexOf(selecao);
   const resultado = aplicarComando({ texto, inicio, fim: inicio + selecao.length }, comando);
+  if (ehRecusa(resultado)) {
+    expect(resultado.recusa).toBe(texto.startsWith('`') ? 'corta-formatacao' : 'caractere-vizinho');
+    expect(esperado).toBe(texto);
+    return;
+  }
   expect(resultado.texto).toBe(esperado);
   expect(textoPreservado(texto, resultado.texto)).toBe(true);
 });
@@ -26,7 +34,9 @@ it.each(['[a*b](https://example.org) c*d', '`a*b`', '\\*', 'a * b', 'a*(b)*c'])(
   (texto) => {
     for (const comando of ['italico', 'negrito'] as const) {
       const resultado = aplicarComando({ texto, inicio: 0, fim: texto.length }, comando);
-      expect(textoPreservado(texto, resultado.texto)).toBe(true);
+      if (ehRecusa(resultado))
+        expect(resultado.recusa).toBe(texto === '\\*' ? 'corta-formatacao' : 'mudaria-o-texto');
+      else expect(textoPreservado(texto, resultado.texto)).toBe(true);
     }
   },
 );
@@ -48,7 +58,7 @@ it.each([
   ['italico', '*'],
   ['negrito', '**'],
 ] as const)('insere texto padrão para %s com seleção vazia', (comando, marca) => {
-  const resultado = aplicarComando({ texto: 'antes depois', inicio: 6, fim: 6 }, comando);
+  const resultado = aplicado(aplicarComando({ texto: 'antes depois', inicio: 6, fim: 6 }, comando));
   expect(resultado).toEqual({
     texto: `antes ${marca}texto${marca}depois`,
     inicio: 6 + marca.length,
@@ -58,7 +68,7 @@ it.each([
 
 it('recusa inserção dentro de marca desbalanceada que altera o texto visível', () => {
   const estado = { texto: '**palavra*', inicio: 5, fim: 5 };
-  expect(aplicarComando(estado, 'negrito')).toEqual(estado);
+  expect(aplicarComando(estado, 'negrito')).toEqual({ recusa: 'mudaria-o-texto' });
 });
 
 it.each(['italico', 'negrito'] as const)(
@@ -70,7 +80,7 @@ it.each(['italico', 'negrito'] as const)(
       ['parágrafo', 9],
       ['', 0],
     ] as const) {
-      expect(aplicarComando({ texto, inicio, fim: inicio }, comando).texto).toBe(
+      expect(aplicado(aplicarComando({ texto, inicio, fim: inicio }, comando)).texto).toBe(
         texto.slice(0, inicio) + marca + 'texto' + marca + texto.slice(inicio),
       );
     }
@@ -85,8 +95,8 @@ it.each([
   (comando, marca) => {
     const estado = { texto: 'a\n\nb', inicio: 2, fim: 2 };
     const resultado = aplicarComando(estado, comando);
-    expect(resultado).toEqual(estado);
-    expect(lerTexto(resultado.texto)).toEqual(lerTexto(estado.texto));
+    expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
+    expect(lerTexto(estado.texto)).toEqual(lerTexto(estado.texto));
     expect(lerTexto(`a\n${marca}texto${marca}\nb`).blocos).toMatchObject([
       {
         tipo: 'paragrafo',
@@ -104,7 +114,9 @@ it.each(['palavra', '- palavra', '# palavra', '| palavra |'])(
     for (const comando of ['italico', 'negrito'] as const) {
       const estado = { texto, inicio, fim: inicio };
       const resultado = aplicarComando(estado, comando);
-      if (resultado.texto !== texto) {
+      if (ehRecusa(resultado)) {
+        expect(resultado.recusa).toBe('mudaria-o-texto');
+      } else if (resultado.texto !== texto) {
         const marca = comando === 'negrito' ? '**' : '*';
         expect(resultado.texto).toBe(
           texto.slice(0, inicio) + marca + 'texto' + marca + texto.slice(inicio),
@@ -124,7 +136,7 @@ it.each(['italico', 'negrito'] as const)(
       ['a \t b', 1, 4],
     ] as const) {
       const estado = { texto, inicio, fim };
-      expect(aplicarComando(estado, comando)).toEqual(estado);
+      expect(aplicarComando(estado, comando)).toEqual({ recusa: 'sem-conteudo' });
     }
   },
 );
@@ -134,16 +146,17 @@ it.each(['[a](https://a.org)', '![a](https://a.org)', '`a`'])(
   (segmento) => {
     const texto = `${segmento} b`;
     const formatado = `**${texto}**`;
-    expect(aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito').texto).toBe(
+    expect(aplicado(aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito')).texto).toBe(
       formatado,
     );
     expect(
-      aplicarComando({ texto: formatado, inicio: 0, fim: formatado.length }, 'negrito').texto,
+      aplicado(aplicarComando({ texto: formatado, inicio: 0, fim: formatado.length }, 'negrito'))
+        .texto,
     ).toBe(texto);
     const estado = { texto, inicio: 0, fim: segmento.length - 1 };
-    expect(aplicarComando(estado, 'negrito')).toEqual(estado);
+    expect(aplicarComando(estado, 'negrito')).toEqual({ recusa: 'corta-formatacao' });
     const inicioCortado = { texto, inicio: segmento.length - 1, fim: texto.length };
-    expect(aplicarComando(inicioCortado, 'negrito')).toEqual(inicioCortado);
+    expect(aplicarComando(inicioCortado, 'negrito')).toEqual({ recusa: 'corta-formatacao' });
   },
 );
 
@@ -231,8 +244,8 @@ it.each(['a*b\n\nc*d', '- a*b\n- c*d'])(
     const inicio = texto.indexOf('b') + 1;
     const estado = { texto, inicio, fim: inicio };
     const resultado = aplicarComando(estado, 'italico');
-    expect(resultado).toEqual(estado);
-    expect(lerTexto(resultado.texto)).toEqual(lerTexto(texto));
+    expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
+    expect(lerTexto(estado.texto)).toEqual(lerTexto(texto));
   },
 );
 
@@ -251,9 +264,15 @@ it('preserva o conteúdo em todas as seleções e comandos', () => {
 
 function verificarPreservacao(
   estado: { texto: string; inicio: number; fim: number },
-  resultado: { texto: string; inicio: number; fim: number },
+  resultado: EstadoDeEdicao | Recusa,
   comando: string,
 ): void {
+  if (ehRecusa(resultado)) {
+    expect(['sem-conteudo', 'corta-formatacao', 'caractere-vizinho', 'mudaria-o-texto']).toContain(
+      resultado.recusa,
+    );
+    return;
+  }
   if (resultado.texto === estado.texto) {
     expect(resultado).toEqual(estado);
     return;

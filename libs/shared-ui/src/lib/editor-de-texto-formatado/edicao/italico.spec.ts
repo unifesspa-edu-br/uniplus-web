@@ -1,3 +1,4 @@
+import { aplicado } from './resultado-de-teste';
 import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando } from './aplicar-comando';
 
@@ -42,7 +43,7 @@ describe('itálico', () => {
       ],
     ],
   ])('formata e lê $texto', (estado, esperado, trechos) => {
-    const resultado = aplicarComando(estado, 'italico');
+    const resultado = aplicado(aplicarComando(estado, 'italico'));
     expect(resultado.texto).toBe(esperado);
     expect(resultado.texto.slice(resultado.inicio, resultado.fim)).toBe(
       estado.texto.slice(estado.inicio, estado.fim),
@@ -54,7 +55,7 @@ describe('itálico', () => {
   });
 
   it('insere e seleciona texto quando a seleção está vazia', () => {
-    expect(aplicarComando({ texto: '', inicio: 0, fim: 0 }, 'italico')).toEqual({
+    expect(aplicado(aplicarComando({ texto: '', inicio: 0, fim: 0 }, 'italico'))).toEqual({
       texto: '*texto*',
       inicio: 1,
       fim: 6,
@@ -66,7 +67,9 @@ it.each(['https://example.org/c*d', 'https://example.org/a(b)*c'])(
   'preserva o destino %s ao aplicar itálico no rótulo com asterisco',
   (endereco) => {
     const texto = `[a*b](${endereco})`;
-    const resultado = aplicarComando({ texto, inicio: 3, fim: 4 }, 'italico').texto;
+    const recusa = aplicarComando({ texto, inicio: 3, fim: 4 }, 'italico');
+    expect(recusa).toEqual({ recusa: 'caractere-vizinho' });
+    const resultado = texto;
     const esperado = texto;
     expect(resultado).toBe(esperado);
     expect(lerTexto(resultado)).toEqual(lerTexto(esperado));
@@ -77,7 +80,7 @@ it.each(['negrito', 'italico'] as const)('preserva marcas no destino ao aplicar 
   const endereco = 'https://example.org/a_b*c';
   const texto = `[x](${endereco})`;
   const marca = comando === 'negrito' ? '**' : '*';
-  const resultado = aplicarComando({ texto, inicio: 1, fim: 2 }, comando).texto;
+  const resultado = aplicado(aplicarComando({ texto, inicio: 1, fim: 2 }, comando)).texto;
   expect(resultado).toBe(`[${marca}x${marca}](${endereco})`);
   expect(lerTexto(resultado)).toEqual(lerTexto(`[${marca}x${marca}](${endereco})`));
   expect(lerTexto(resultado).blocos[0]).toMatchObject({ trechos: [{ endereco }] });

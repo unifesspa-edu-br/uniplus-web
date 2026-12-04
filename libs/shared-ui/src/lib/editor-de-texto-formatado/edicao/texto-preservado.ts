@@ -1,3 +1,4 @@
+import { ehRecusa, recusar, type Recusa } from './motivo-da-recusa';
 import {
   lerTexto,
   type BlocoDoTexto,
@@ -85,10 +86,13 @@ export function palavrasPreservadas(antes: string, depois: string, isencao = '')
   return normalizar(antes) === normalizar(depois);
 }
 
-export function preservarPalavras<T extends { texto: string }>(estado: T, resultado: T): T {
+export function preservarPalavras<T extends { texto: string }>(
+  estado: T,
+  resultado: T,
+): T | Recusa {
   return resultado.texto !== estado.texto && palavrasPreservadas(estado.texto, resultado.texto)
     ? resultado
-    : estado;
+    : recusar('mudaria-as-palavras');
 }
 
 function caracteresDoBloco(bloco: BlocoDoTexto): string {
@@ -114,8 +118,10 @@ export function preservarEnter<T extends EstadoComSelecao>(estado: T, resultado:
   const insercao = resultado.texto.slice(estado.inicio, estado.inicio + tamanho);
   const removido =
     resultado.texto.slice(0, estado.inicio) + resultado.texto.slice(estado.inicio + tamanho);
-  if (!/^\r?\n(?:[ \t]*(?:>[ \t]?)?[ \t]*(?:[-*+]|\d+[.)])[ \t]+)?$/.test(insercao))
-    return preservarPalavras(estado, resultado);
+  if (!/^\r?\n(?:[ \t]*(?:>[ \t]?)?[ \t]*(?:[-*+]|\d+[.)])[ \t]+)?$/.test(insercao)) {
+    const preservado = preservarPalavras(estado, resultado);
+    return ehRecusa(preservado) ? estado : preservado;
+  }
   return removido === estado.texto &&
     caracteresVisiveis(estado.texto) === caracteresVisiveis(resultado.texto)
     ? resultado

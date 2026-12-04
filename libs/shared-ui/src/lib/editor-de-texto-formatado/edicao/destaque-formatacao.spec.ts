@@ -1,8 +1,9 @@
+import { aplicado } from './resultado-de-teste';
 import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando, type ComandoDeFormatacao } from './aplicar-comando';
 
-function aplicar(texto: string, comando: ComandoDeFormatacao): string {
-  return aplicarComando({ texto, inicio: 0, fim: texto.length }, comando).texto;
+function aplicar(texto: string, comando: Exclude<ComandoDeFormatacao, 'link'>): string {
+  return aplicado(aplicarComando({ texto, inicio: 0, fim: texto.length }, comando)).texto;
 }
 
 describe('formatacao de destaque', () => {
@@ -39,9 +40,8 @@ describe('formatacao de destaque', () => {
 
   it('recusa marcar citação aninhada em destaque que a leitura não aceita', () => {
     const texto = '> [!erro]\n> primeira\n>\n> > segunda';
-    const resultado = aplicar(texto, 'negrito');
-    expect(resultado).toBe(texto);
-    expect(lerTexto(resultado)).toEqual(lerTexto(texto));
+    const resultado = aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito');
+    expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
   });
 
   it.each([
@@ -62,13 +62,16 @@ describe('formatacao de destaque', () => {
   });
 
   it.each(['INFORMACAO', 'ERRO', 'ATENCAO', 'SUCESSO'])('preserva a declaracao %s', (tipo) => {
-    expect(aplicar(`> [!${tipo}]`, 'negrito')).toBe(`> [!${tipo}]`);
+    const texto = `> [!${tipo}]`;
+    expect(aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito')).toEqual({
+      recusa: 'sem-conteudo',
+    });
   });
 
   it('formata selecao parcial do conteudo', () => {
     const texto = '> [!ATENCAO]\n> Aviso importante';
     const inicio = texto.indexOf('importante');
-    expect(aplicarComando({ texto, inicio, fim: texto.length }, 'negrito').texto).toBe(
+    expect(aplicado(aplicarComando({ texto, inicio, fim: texto.length }, 'negrito')).texto).toBe(
       '> [!ATENCAO]\n> Aviso **importante**',
     );
   });

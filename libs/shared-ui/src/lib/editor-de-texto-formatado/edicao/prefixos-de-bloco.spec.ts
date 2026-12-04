@@ -1,8 +1,9 @@
+import { aplicado } from './resultado-de-teste';
 import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando } from './aplicar-comando';
 
 function aplicar(texto: string): string {
-  return aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito').texto;
+  return aplicado(aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito')).texto;
 }
 
 describe('prefixos de bloco encadeados', () => {
@@ -51,9 +52,8 @@ describe('prefixos de bloco encadeados', () => {
 
   it('recusa marcar lista em citação dupla que a leitura não aceita', () => {
     const texto = '> > - x';
-    const resultado = aplicar(texto);
-    expect(resultado).toBe(texto);
-    expect(lerTexto(resultado)).toEqual(lerTexto(texto));
+    const resultado = aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito');
+    expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
   });
 
   it('preserva tabela em destaque', () => {
@@ -67,17 +67,15 @@ describe('prefixos de bloco encadeados', () => {
   it.each(['+ > 2) ## x', '* > > - x', '  12) + > x', '> # - x'])(
     'recusa marcar prefixos com citação que a leitura não aceita: %s',
     (texto) => {
-      const resultado = aplicar(texto);
-      expect(resultado).toBe(texto);
-      expect(lerTexto(resultado)).toEqual(lerTexto(texto));
+      const resultado = aplicarComando({ texto, inicio: 0, fim: texto.length }, 'negrito');
+      expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
     },
   );
 
   it('recusa marcar seleção parcial de tabela em citação que a leitura não aceita', () => {
     const texto = '> | a | b |\n> | --- | --- |\n> | 1 | 2 |';
     const inicio = texto.indexOf('a');
-    const resultado = aplicarComando({ texto, inicio, fim: texto.length }, 'negrito').texto;
-    expect(resultado).toBe(texto);
-    expect(lerTexto(resultado)).toEqual(lerTexto(texto));
+    const resultado = aplicarComando({ texto, inicio, fim: texto.length }, 'negrito');
+    expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
   });
 });

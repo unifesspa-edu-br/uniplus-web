@@ -1,3 +1,4 @@
+import { ehRecusa, type MotivoDaRecusa } from './motivo-da-recusa';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -178,11 +179,21 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     if (comando === 'link' && this.recusarLink(campo, atual)) return;
     if (comando === 'link') return this.dialogoDoLink.abrirLink(atual);
     const resultado = aplicarComando(atual, comando);
+    if (ehRecusa(resultado)) return this.recusarComando(campo, atual, comando, resultado.recusa);
     if (this.excedeLimite(resultado.texto.length, 'formatação'))
       return this.restaurarFoco(campo, atual);
     this.avisoDaAcao.limpar();
     this.historico.registrar(atual);
     this.apresentar(resultado);
+  }
+  private recusarComando(
+    campo: HTMLTextAreaElement,
+    estado: EstadoDeEdicao,
+    comando: ComandoDeFormatacao,
+    motivo: MotivoDaRecusa,
+  ): void {
+    this.restaurarFoco(campo, estado);
+    this.avisoDaAcao.informar(mensagemDaRecusa(motivo, comando));
   }
   private recusarLink(campo: HTMLTextAreaElement, estado: EstadoDeEdicao): boolean {
     const recusa = recusaDoLink(estado);
@@ -284,9 +295,9 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     return true;
   }
   private protegerLista(tecla: string, atual: EstadoDeEdicao, resultado: EstadoDeEdicao) {
-    return tecla === 'Enter'
-      ? preservarEnter(atual, resultado)
-      : preservarPalavras(atual, resultado);
+    if (tecla === 'Enter') return preservarEnter(atual, resultado);
+    const preservado = preservarPalavras(atual, resultado);
+    return ehRecusa(preservado) ? atual : preservado;
   }
   private aplicarLista(atual: EstadoDeEdicao, resultado: EstadoDeEdicao): void {
     if (resultado.texto === atual.texto) return;
