@@ -1,4 +1,5 @@
-@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (nivel(atual.nivel)) { @case (2) {
+@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (nivel(atual.nivel)) { @case
+(2) {
 <h2><ui-trechos-do-texto [trechos]="atual.trechos" /></h2>
 } @case (3) {
 <h3><ui-trechos-do-texto [trechos]="atual.trechos" /></h3>
@@ -31,7 +32,12 @@
   <ng-container *ngTemplateOutlet="itens" />
 </ul>
 } } @case ('tabela') {
-<div class="table-responsive" role="region" tabindex="0" aria-label="Tabela do texto, role para ver todas as colunas">
+<div
+  class="table-responsive table-responsive--rotulo-quebravel"
+  role="region"
+  tabindex="0"
+  aria-label="Tabela do texto, role para ver todas as colunas"
+>
   <table>
     <thead>
       <tr>
@@ -46,7 +52,10 @@
       @for (linha of atual.linhas; track $index) {
       <tr>
         @for (celula of linha; track $index) {
-        <td [attr.data-alinhamento]="atual.alinhamentos[$index]">
+        <td
+          [attr.data-alinhamento]="atual.alinhamentos[$index]"
+          [attr.data-label]="rotuloDaColuna(atual.cabecalho, $index)"
+        >
           <ui-trechos-do-texto [trechos]="celula" />
         </td>
         }
