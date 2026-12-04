@@ -1,0 +1,5 @@
+{
+  "lib": {
+    "entryFile": "../src/lib/editor-de-texto-formatado/index.ts"
+  }
+}

@@ -34,7 +34,7 @@ function montar() {
 }
 function botao(tela: HTMLElement, texto: string): HTMLButtonElement {
   return Array.from(tela.querySelectorAll('button')).find(
-    (item) => item.textContent?.trim() === texto,
+    (item) => item.getAttribute('aria-label') === texto,
   ) as HTMLButtonElement;
 }
 
@@ -155,7 +155,7 @@ describe('editor de texto formatado', () => {
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     expect(campo.getAttribute('aria-describedby')).toBe('ajuda texto-contador');
     expect(campo.maxLength).toBe(50);
-    const primeiro = botao(tela, 'Título');
+    const primeiro = botao(tela, 'Título H1');
     primeiro.focus();
     primeiro.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     expect(document.activeElement).toBe(botao(tela, 'Sucesso'));
@@ -184,10 +184,10 @@ describe('editor de texto formatado', () => {
   });
   it('percorre a barra por setas e Home', () => {
     const { tela } = montar();
-    const titulo = botao(tela, 'Título');
+    const titulo = botao(tela, 'Título H1');
     titulo.focus();
     titulo.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    expect(document.activeElement).toBe(botao(tela, 'Subtítulo'));
+    expect(document.activeElement).toBe(botao(tela, 'Subtítulo H2'));
     document.activeElement?.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
     );
@@ -212,7 +212,7 @@ describe('editor de texto formatado', () => {
     const { fixture, tela, campo } = montar();
     fixture.componentInstance.writeValue('abc');
     fixture.detectChanges();
-    botao(tela, 'Título').click();
+    botao(tela, 'Título H1').click();
     fixture.detectChanges();
     botao(tela, 'Desfazer').focus();
     botao(tela, 'Desfazer').click();

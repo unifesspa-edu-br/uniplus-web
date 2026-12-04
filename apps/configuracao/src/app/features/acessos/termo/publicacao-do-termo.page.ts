@@ -11,7 +11,7 @@ import {
   SpinnerComponent,
   TagComponent,
 } from '@uniplus/shared-ui/components';
-import { EditorDeTextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
+import { EditorDeTextoFormatadoComponent } from '@uniplus/shared-ui/editor-de-texto-formatado';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoCampoComFormato } from '../../../shared/formulario';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';

@@ -1,0 +1,39 @@
+<div
+  class="editor-de-texto-formatado__barra"
+  role="toolbar"
+  tabindex="-1"
+  aria-label="Formatação do texto"
+  [attr.aria-controls]="campoId()"
+  (keydown)="navegar($event)"
+>
+  @for (botao of botoes; track botao.comando) {
+  <ui-icon-button
+    #item
+    [icon]="botao.icon"
+    [iconText]="botao.texto || ''"
+    [accessibleName]="botao.rotulo"
+    [tooltip]="dica(botao.rotulo, botao.atalho)"
+    tooltipPosition="bottom"
+    [ariaDisabled]="indisponivel(botao.comando)"
+    [keyshortcuts]="atalhoAria(botao.atalho)"
+    [tabIndex]="posicao() === botao.comando ? 0 : -1"
+    (focusin)="posicao.set(botao.comando)"
+    (triggered)="emitir(botao.comando)"
+  />
+  }
+  <span class="editor-de-texto-formatado__grupo" role="group" aria-label="Destaques">
+    @for (botao of destaques; track botao.comando; let ultimo = $last) {
+    <ui-icon-button
+      #item
+      [icon]="botao.icon"
+      [accessibleName]="botao.rotulo"
+      [tooltip]="botao.rotulo"
+      [tooltipPosition]="ultimo ? 'left' : 'bottom'"
+      [ariaDisabled]="indisponivel(botao.comando)"
+      [tabIndex]="posicao() === botao.comando ? 0 : -1"
+      (focusin)="posicao.set(botao.comando)"
+      (triggered)="emitir(botao.comando)"
+    />
+    }
+  </span>
+</div>

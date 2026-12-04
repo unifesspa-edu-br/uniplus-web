@@ -1,6 +1,6 @@
 import { formatarLinhas } from './prefixos-de-bloco';
 import { separarBlocoInserido } from './separar-bloco-inserido';
-import type { TipoDeDestaque } from '../leitura/destaques';
+import type { TipoDeDestaque } from '@uniplus/shared-ui/texto-formatado';
 
 export interface EstadoDeEdicao {
   texto: string;

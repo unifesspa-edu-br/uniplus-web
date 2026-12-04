@@ -1,6 +1,6 @@
 import { inject, Injectable, InjectionToken, signal } from '@angular/core';
-import { lerTexto } from '../leitura/ler-texto';
-import type { AvisoDeMarcacao } from '../leitura/marcacao-nao-aceita';
+import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
+import type { AvisoDeMarcacao } from '@uniplus/shared-ui/texto-formatado';
 
 export interface AgendadorDoEditor {
   agendar(fn: () => void, ms: number): () => void;

@@ -115,6 +115,21 @@ describe('Editor na publicação do termo', () => {
     expect(api.publicar.mock.calls[0]?.[0]).toMatchObject({ texto });
   });
 
+  it.each([{ ctrlKey: true }, { metaKey: true }])(
+    'não publica pelo atalho Enter',
+    async (modificador) => {
+      const { host } = await abrir();
+      digitar(campoDeTexto(host), 'Texto institucional. '.repeat(20));
+      digitar(campoDoAto(host), 'Portaria 1/2026');
+      await assentar();
+      campoDeTexto(host).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...modificador }),
+      );
+      await assentar();
+      expect(api.publicar).not.toHaveBeenCalled();
+    },
+  );
+
   it('associa o erro de texto vazio e curto ao campo', async () => {
     const { host } = await abrir();
     const campo = campoDeTexto(host);

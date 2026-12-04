@@ -321,3 +321,19 @@
 .pi-info-circle:before {
   content: '\e924';
 }
+
+.pi-undo:before {
+  content: '\e994';
+}
+
+.pi-link:before {
+  content: '\e9c1';
+}
+
+.pi-sort-numeric-down:before {
+  content: '\e99a';
+}
+
+.pi-times-circle:before {
+  content: '\e90c';
+}

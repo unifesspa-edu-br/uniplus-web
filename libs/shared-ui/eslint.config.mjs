@@ -10,13 +10,20 @@ export default [
   ...nx.configs['flat/angular-template'],
   ...baseConfig,
   {
-    files: ['**/versao-do-texto/versao-do-texto.component.ts'],
+    files: [
+      '**/versao-do-texto/versao-do-texto.component.ts',
+      '**/editor-de-texto-formatado/**/*.ts',
+    ],
     rules: {
       '@nx/enforce-module-boundaries': [
         fronteiraDeProducao[0],
         {
           ...fronteiraDeProducao[1],
-          allow: [...fronteiraDeProducao[1].allow, '^@uniplus/shared-ui/texto-formatado$'],
+          allow: [
+            ...fronteiraDeProducao[1].allow,
+            '^@uniplus/shared-ui/texto-formatado$',
+            '^@uniplus/shared-ui/components$',
+          ],
         },
       ],
     },
@@ -63,7 +70,7 @@ export default [
     rules: { '@angular-eslint/directive-selector': 'off' },
   },
   {
-    files: ['**/texto-formatado/**/*.ts'],
+    files: ['**/texto-formatado/**/*.ts', '**/editor-de-texto-formatado/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -80,7 +87,7 @@ export default [
     },
   },
   {
-    files: ['**/texto-formatado/**/*.html'],
+    files: ['**/texto-formatado/**/*.html', '**/editor-de-texto-formatado/**/*.html'],
     rules: {
       'no-restricted-syntax': [
         'error',

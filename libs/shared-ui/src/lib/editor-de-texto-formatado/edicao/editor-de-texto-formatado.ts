@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { TextoFormatadoComponent } from '../exibicao/texto-formatado';
+import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 import { AvisosDoEditor } from './avisos-do-editor';
 import { BarraDeFormatacaoComponent } from './barra-de-formatacao';
 import { acaoDoAtalho, type AcaoDoEditor } from './atalhos-do-editor';
@@ -108,13 +108,11 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     const campo = this.campo()?.nativeElement;
     if (!campo || this.desabilitado()) return;
     const atual = this.estado(campo);
-    if (this.linkEmVariasLinhas(comando, atual)) {
-      campo.focus();
-      return;
-    }
+    if (this.linkEmVariasLinhas(comando, atual)) return this.restaurarFoco(campo, atual);
     const resultado = aplicarComando(atual, comando);
     this.avisoDeLimite.set('');
-    if (this.excedeLimite(resultado.texto.length)) return;
+    if (this.excedeLimite(resultado.texto.length, 'formatação'))
+      return this.restaurarFoco(campo, atual);
     this.historico.registrar(atual);
     this.apresentar(resultado);
   }
@@ -144,17 +142,17 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     if (texto === undefined || this.limiteDeCaracteres() === null) return;
     const tamanho = campo.value.length - (campo.selectionEnd - campo.selectionStart) + texto.length;
     this.avisoDeLimite.set('');
-    if (this.excedeLimite(tamanho)) evento.preventDefault();
+    if (this.excedeLimite(tamanho, 'colagem')) evento.preventDefault();
   }
   protected campoInvalido(): boolean {
     const controle = this.controle?.control;
     return this.invalido() || !!(controle?.invalid && (controle.touched || controle.dirty));
   }
-  private excedeLimite(tamanho: number): boolean {
+  private excedeLimite(tamanho: number, acao: 'colagem' | 'formatação'): boolean {
     const limite = this.limiteDeCaracteres();
     if (limite === null || tamanho <= limite) return false;
     this.avisoDeLimite.set(
-      `O limite de ${this.formatarNumero(limite)} caracteres impede esta formatação.`,
+      `O limite de ${this.formatarNumero(limite)} caracteres impede ${acao === 'colagem' ? 'a colagem' : 'esta formatação'}.`,
     );
     return true;
   }
@@ -190,6 +188,10 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   }
   private estado(campo: HTMLTextAreaElement): EstadoDeEdicao {
     return { texto: campo.value, inicio: campo.selectionStart, fim: campo.selectionEnd };
+  }
+  private restaurarFoco(campo: HTMLTextAreaElement, estado: EstadoDeEdicao): void {
+    campo.focus();
+    campo.setSelectionRange(estado.inicio, estado.fim);
   }
   private apresentar(estado: EstadoDeEdicao): void {
     const campo = this.campo()?.nativeElement;

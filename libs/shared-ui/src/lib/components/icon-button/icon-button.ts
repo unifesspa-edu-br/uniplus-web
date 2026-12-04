@@ -37,6 +37,17 @@ export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
   standalone: true,
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .ui-icon-button__texto {
+        font-style: normal;
+        font-weight: 700;
+      }
+      .ui-icon-button__italico {
+        font-style: italic;
+      }
+    `,
+  ],
   template: `
     @if (link(); as destino) {
       <a
@@ -56,7 +67,12 @@ export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         [attr.data-tooltip]="tooltip() || accessibleName()"
         [attr.data-tooltip-position]="tooltipPosition()"
       >
-        <i [class]="iconClasses()" aria-hidden="true"></i>
+        <i
+          [class]="iconClasses()"
+          [class.ui-icon-button__italico]="iconText() === 'I'"
+          aria-hidden="true"
+          >{{ iconText() }}</i
+        >
       </a>
     } @else {
       <button
@@ -69,9 +85,17 @@ export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         [attr.data-tooltip]="tooltip() || accessibleName()"
         [attr.data-tooltip-position]="tooltipPosition()"
         [disabled]="isDisabled()"
+        [attr.aria-disabled]="ariaDisabled()"
+        [attr.aria-keyshortcuts]="keyshortcuts() || null"
+        [tabIndex]="tabIndex()"
         (click)="triggered.emit()"
       >
-        <i [class]="iconClasses()" aria-hidden="true"></i>
+        <i
+          [class]="iconClasses()"
+          [class.ui-icon-button__italico]="iconText() === 'I'"
+          aria-hidden="true"
+          >{{ iconText() }}</i
+        >
       </button>
     }
     @if (description(); as texto) {
@@ -84,6 +108,10 @@ export class IconButtonComponent {
 
   /** Classe do PrimeIcon, ex.: `pi-pencil`. */
   readonly icon = input.required<string>();
+  readonly iconText = input('');
+  readonly ariaDisabled = input<boolean | null>(null);
+  readonly keyshortcuts = input('');
+  readonly tabIndex = input(0);
   /** Rótulo acessível (aria-label). Inclua o identificador da linha. */
   readonly accessibleName = input.required<string>();
   /** Texto curto da dica; vazio usa o `accessibleName`. */
@@ -114,6 +142,8 @@ export class IconButtonComponent {
     if (this.isDisabled()) evento.preventDefault();
   }
 
-  protected readonly iconClasses = computed(() => `pi ${this.icon()}`);
+  protected readonly iconClasses = computed(() =>
+    this.iconText() ? 'ui-icon-button__texto' : `pi ${this.icon()}`,
+  );
   protected readonly descriptionId = `ui-icon-button-desc-${++IconButtonComponent.idSeed}`;
 }
