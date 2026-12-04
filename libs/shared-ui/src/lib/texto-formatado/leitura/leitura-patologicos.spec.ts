@@ -11,6 +11,11 @@ describe('leitura: patologicos', () => {
     });
   });
 
+  it('aceita 128 níveis e recusa citação', () => {
+    expect(lerTexto('>'.repeat(128) + 'x').avisos[0].mensagem)
+      .toBe('Citação não é aceita; use um dos destaques.');
+  });
+
   it.each(['*'.repeat(5000), 'a'.repeat(20000)])('lê entrada longa sem exceção', (texto) => {
     expect(() => lerTexto(texto)).not.toThrow();
   });

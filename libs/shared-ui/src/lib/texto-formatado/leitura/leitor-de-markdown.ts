@@ -7,7 +7,7 @@ export function criarLeitor(html = false): LeitorMarkdown {
     html,
     linkify: false,
     typographer: false,
-    maxNesting: 20,
+    maxNesting: 512,
   });
   leitor.enable(['table', 'strikethrough']);
   leitor.use(alert, { alertNames: MARCADORES_DE_DESTAQUE, deep: false });
