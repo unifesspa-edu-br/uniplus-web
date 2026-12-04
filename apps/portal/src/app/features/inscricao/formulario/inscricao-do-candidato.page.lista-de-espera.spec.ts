@@ -32,7 +32,7 @@ describe('lista de espera na inscrição', () => {
     expect(grupo?.textContent).toContain(`Apenas ${MEDICINA.nome}`);
     expect(grupo?.textContent).toContain('Não quero participar');
     expect(grupo?.querySelector('input:checked')).toBeNull();
-    await cenario.clicar(botao(tela, 'Próximo passo'));
+    await cenario.clicar(botao(tela, 'Avançar para'));
     expect(tela.querySelector('#lista-erro')?.textContent).toContain('Falta responder');
   });
 

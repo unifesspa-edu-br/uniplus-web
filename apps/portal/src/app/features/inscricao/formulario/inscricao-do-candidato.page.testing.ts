@@ -261,7 +261,9 @@ export const indisponivel = (botao: HTMLElement | undefined): boolean =>
   botao?.getAttribute('aria-disabled') === 'true';
 
 export const passos = (tela: HTMLElement): HTMLButtonElement[] => [
-  ...tela.querySelectorAll<HTMLButtonElement>('insc-formulario-do-candidato nav button'),
+  ...tela.querySelectorAll<HTMLButtonElement>(
+    'insc-formulario-do-candidato nav:is([aria-label="Passos da inscrição"], [aria-label="Seções do formulário"]) button',
+  ),
 ];
 
 export const campoDe = (tela: HTMLElement, dado: string): HTMLInputElement =>

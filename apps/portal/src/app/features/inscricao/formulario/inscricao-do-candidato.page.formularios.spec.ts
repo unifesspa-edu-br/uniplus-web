@@ -321,7 +321,9 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     });
     const tela = await cenario.abrir();
     const passos = [
-      ...tela.querySelectorAll<HTMLElement>('insc-formulario-do-candidato nav button'),
+      ...tela.querySelectorAll<HTMLElement>(
+        'insc-formulario-do-candidato nav:is([aria-label="Passos da inscrição"], [aria-label="Seções do formulário"]) button',
+      ),
     ];
     await cenario.clicar(passos.find((b) => b.textContent?.includes('Modalidades')) as HTMLElement);
 
@@ -347,11 +349,13 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
   it('ao fim da última seção de um formulário que não é o último, continua para o próximo', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA_NOS_DOIS);
     const tela = await cenario.abrir();
-    expect(botao(tela, 'Continuar para o próximo formulário')).toBeUndefined();
-    const secoes = tela.querySelectorAll<HTMLElement>('insc-formulario-do-candidato nav button');
+    expect(botao(tela, 'Avançar para Dados acadêmicos')).toBeUndefined();
+    const secoes = tela.querySelectorAll<HTMLElement>(
+      'insc-formulario-do-candidato nav:is([aria-label="Passos da inscrição"], [aria-label="Seções do formulário"]) button',
+    );
     await cenario.clicar(secoes[2]);
 
-    await cenario.clicar(botao(tela, 'Continuar para o próximo formulário'));
+    await cenario.clicar(botao(tela, 'Avançar para Dados acadêmicos'));
 
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(tela.querySelector(TITULO_ACADEMICO));

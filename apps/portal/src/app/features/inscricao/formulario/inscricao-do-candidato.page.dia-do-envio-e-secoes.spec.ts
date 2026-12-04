@@ -86,6 +86,7 @@ describe('InscricaoDoCandidatoPage', () => {
   });
 
   it('a última seção não oferece concluir: a ação final é enviar a inscrição', async () => {
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
     const secoes = tela.querySelectorAll<HTMLButtonElement>(
       'nav[aria-label="Seções do formulário"] button',
@@ -94,7 +95,7 @@ describe('InscricaoDoCandidatoPage', () => {
     await cenario.clicar(secoes[secoes.length - 1]);
 
     expect(botao(tela, 'Concluir a seção')).toBeUndefined();
-    expect(botao(tela, 'Seção anterior')).toBeDefined();
+    expect(botao(tela, 'Voltar para')).toBeDefined();
     expect(botao(tela, 'Enviar inscrição')).toBeDefined();
   });
 
