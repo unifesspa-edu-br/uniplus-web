@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { formularioDoSimulador } from '../support/formulario-do-simulador';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
@@ -64,7 +65,7 @@ test.describe('Simulador de formulário — temas, larguras e acessibilidade (we
     await page.locator('label', { hasText: 'Aldeia indígena' }).click();
     await semViolacoes(page);
 
-    await page.getByRole('button', { name: 'Próxima seção' }).click();
+    await avancarParaProximaSecao(page);
     await page.getByRole('button', { name: /Acrescentar a integrante/ }).click();
     await expect(page.getByLabel('Renda mensal')).toBeVisible();
     await semViolacoes(page);
@@ -73,7 +74,7 @@ test.describe('Simulador de formulário — temas, larguras e acessibilidade (we
   test('nada transborda na horizontal em 320 px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('label', { hasText: 'Aldeia indígena' }).click();
-    await page.getByRole('button', { name: 'Próxima seção' }).click();
+    await avancarParaProximaSecao(page);
     await page.getByRole('button', { name: /Acrescentar a integrante/ }).click();
 
     const largura = await page.evaluate(() => ({

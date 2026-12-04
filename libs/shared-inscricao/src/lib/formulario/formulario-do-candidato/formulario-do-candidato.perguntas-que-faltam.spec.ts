@@ -138,7 +138,7 @@ describe('FormularioDoCandidatoComponent: perguntas que faltam', () => {
   const tentarAvancarComAldeia = (formulario = FORMULARIO_DE_ENDERECO_COM_ALDEIA): void => {
     cenario.montar(formulario, { exigirSecaoValida: true });
     cenario.clicar(cenario.opcao('Aldeia'));
-    cenario.clicar(cenario.botao(formulario.paginas.length > 1 ? 'Próxima seção' : 'Concluir'));
+    cenario.clicar(cenario.botao(formulario.paginas.length > 1 ? 'Avançar para' : 'Concluir'));
   };
 
   beforeEach(() => {
@@ -167,20 +167,20 @@ describe('FormularioDoCandidatoComponent: perguntas que faltam', () => {
     expect(document.activeElement).toBe(tela.querySelector('insc-grupo-do-candidato input'));
   });
 
-  it('a pergunta que sai com "Não" sai da lista, e "Próxima seção" avança', () => {
+  it('a pergunta que sai com "Não" sai da lista, e "Avançar para" avança', () => {
     tentarAvancarComAldeia(ALDEIA_E_UMA_SECAO_DEPOIS);
 
     cenario.clicar(cenario.opcao('Urbano'));
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
 
     expect(perguntasQueFaltam()).toEqual([]);
     expect(cenario.botao('2').getAttribute('aria-current')).toBe('step');
   });
 
-  it('"Próxima seção" barrada lista a pergunta sem resposta da seção', () => {
+  it('"Avançar para" barrada lista a pergunta sem resposta da seção', () => {
     cenario.montar(FORMULARIO_DE_DUAS_SECOES, { exigirSecaoValida: true });
 
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
 
     expect(perguntasQueFaltam()).toEqual(['E-mail']);
   });
