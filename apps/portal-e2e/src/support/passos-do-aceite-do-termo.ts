@@ -83,7 +83,10 @@ export const ORDEM_DO_TERMO = `
       - term: Resumo do texto (SHA-256)
       - definition:
         - code: /a{64}/
-      - region "Texto do termo de responsabilidade, versão 1": /Cláusula 1 — Finalidade.*/
+      - region "Texto do termo de responsabilidade, versão 1":
+        - heading "Cláusula 1 — Finalidade" [level=4]
+        - region "Tabela do texto, role para ver todas as colunas"
+        - note
       - checkbox "Li e aceito o termo de responsabilidade, versão 1."
       - text: Li e aceito o termo de responsabilidade, versão 1.
       - button "Aceitar e continuar"
@@ -120,6 +123,8 @@ async function percorrerAteContinuar(page: Page): Promise<void> {
   const dialogo = janela(page);
   await page.keyboard.press('Tab');
   await expect(dialogo.getByRole('region', { name: /Texto do termo/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialogo.getByRole('region', { name: /Tabela do texto/ })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(dialogo.getByRole('checkbox')).toBeFocused();
   await page.keyboard.press('Tab');
