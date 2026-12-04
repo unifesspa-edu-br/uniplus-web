@@ -4482,6 +4482,7 @@ export interface components {
             readonly unidadeNome: null | string;
             /** Format: date-time */
             readonly validaAte: null | string;
+            readonly aguardaAceiteDoTermo: boolean;
         };
         readonly PesoAreaEnemAreaCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */

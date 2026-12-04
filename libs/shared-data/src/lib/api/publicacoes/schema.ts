@@ -288,6 +288,7 @@ export interface components {
             readonly unidadeNome: null | string;
             /** Format: date-time */
             readonly validaAte: null | string;
+            readonly aguardaAceiteDoTermo: boolean;
         };
         readonly ProblemDetails: {
             readonly type?: null | string;
