@@ -323,3 +323,12 @@
     padding-inline: var(--space-7);
   }
 }
+
+/* Em telas estreitas, os botões alcançam a área de conteúdo. */
+@media screen and (max-width: 1279px) {
+  .portal-main,
+  .portal-footer__top,
+  .portal-footer__bottom {
+    padding-right: 80px;
+  }
+}

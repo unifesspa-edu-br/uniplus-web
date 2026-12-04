@@ -30,6 +30,16 @@ describe('VlibrasLoaderComponent', () => {
     expect(host.querySelector('[vw-plugin-wrapper] .vw-plugin-top-wrapper')).not.toBeNull();
   });
 
+  it('oferece acesso ao VLibras por um botão nativo', () => {
+    TestBed.configureTestingModule({ imports: [VlibrasLoaderComponent] });
+    fixture = TestBed.createComponent(VlibrasLoaderComponent);
+    fixture.detectChanges();
+    const botao = fixture.nativeElement.querySelector('[vw-access-button]') as HTMLButtonElement;
+    expect(botao.tagName).toBe('BUTTON');
+    expect(botao.getAttribute('aria-label')).toBe('Abrir VLibras');
+    expect(botao.type).toBe('button');
+  });
+
   it('carrega o script self-hosted e inicializa o widget com o rootPath resolvido ao document.baseURI', async () => {
     const widget = vi.fn();
     (window as WindowWithVlibras).VLibras = { Widget: widget };

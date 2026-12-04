@@ -34,7 +34,7 @@ function resolveAssetPath(relativePath: string): string {
   host: { class: 'u-no-print' },
   template: `
     <div vw class="enabled">
-      <div vw-access-button class="active"></div>
+      <button vw-access-button class="active" type="button" aria-label="Abrir VLibras"></button>
       <div vw-plugin-wrapper>
         <div class="vw-plugin-top-wrapper"></div>
       </div>

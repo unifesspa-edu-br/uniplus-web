@@ -349,3 +349,10 @@
   font-size: var(--text-sm);
   line-height: 1.25;
 }
+
+/* O conteúdo do shell ocupa toda a largura: a faixa vale em qualquer largura de tela. */
+@media screen {
+  .page {
+    padding-right: 80px;
+  }
+}
