@@ -20,7 +20,7 @@ export type AceiteDoTermoDto = components['schemas']['AceiteDoTermoDto'];
 /** A versão fixada no pedido protegido e o aceite dela, quando já houve. */
 export type TermoDoPedidoDto = components['schemas']['TermoDoPedidoDto'];
 
-/** Cliente do termo de responsabilidade: a vigente, as versões e a publicação. */
+/** Cliente do termo de confidencialidade e responsabilidade: a vigente, as versões e a publicação. */
 @Injectable({ providedIn: 'root' })
 export class TermosDeResponsabilidadeApi {
   private readonly http = inject(HttpClient);
