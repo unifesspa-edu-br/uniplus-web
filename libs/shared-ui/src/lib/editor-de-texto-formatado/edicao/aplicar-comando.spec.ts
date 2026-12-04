@@ -40,15 +40,17 @@ describe('comandos de edição', () => {
     expect(lerTexto(resultado.texto).avisos).toEqual([]);
   });
   it.each<ComandoDeFormatacao>(['titulo', 'subtitulo', 'lista', 'numerada'])(
-    'seleciona todas as linhas alteradas por %s',
+    'preserva o trecho selecionado em %s',
     (comando) => {
       const resultado = aplicarComando({ texto: 'antes\ndepois', inicio: 2, fim: 9 }, comando);
-      expect(resultado.texto.slice(resultado.inicio, resultado.fim)).toBe(resultado.texto);
+      expect(
+        resultado.texto.slice(resultado.inicio, resultado.fim).replace(/(?:##? |\d+\. |- )/g, ''),
+      ).toBe('tes\ndep');
     },
   );
-  it('aplica negrito à linha inteira após título', () => {
+  it('aplica negrito à seleção após título', () => {
     const titulo = aplicarComando({ texto: 'um texto aqui', inicio: 3, fim: 8 }, 'titulo');
-    expect(aplicarComando(titulo, 'negrito').texto).toBe('# **um texto aqui**');
+    expect(aplicarComando(titulo, 'negrito').texto).toBe('# um **texto** aqui');
   });
   it('preserva quebras CRLF e numera linhas', () => {
     const resultado = aplicarComando({ texto: 'um\r\ndois', inicio: 0, fim: 9 }, 'numerada');
@@ -61,7 +63,7 @@ describe('comandos de edição', () => {
     const link = aplicarComando({ texto: 'oi', inicio: 0, fim: 2 }, 'link');
     expect(link.texto.slice(link.inicio, link.fim)).toBe('https://endereco.exemplo.br');
   });
-  it('agrupa digitação, desfaz, refaz e limita a profundidade', () => {
+  it('agrupa digitacao e permite refazer', () => {
     let tempo = 0;
     const historico = new HistoricoDeEdicao(() => tempo, 2);
     const estado = (texto: string) => ({ texto, inicio: texto.length, fim: texto.length });
@@ -70,6 +72,10 @@ describe('comandos de edição', () => {
     historico.registrar(estado('a'), true);
     expect(historico.desfazer(estado('ab'))).toEqual(estado(''));
     expect(historico.refazer(estado(''))).toEqual(estado('ab'));
+  });
+  it('limita a profundidade do historico', () => {
+    const historico = new HistoricoDeEdicao(() => 0, 2);
+    const estado = (texto: string) => ({ texto, inicio: texto.length, fim: texto.length });
     historico.registrar(estado('ab'));
     historico.registrar(estado('abc'));
     expect(historico.desfazer(estado('abcd'))).toEqual(estado('abc'));

@@ -37,6 +37,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   readonly descritoPor = input<string | null>(null);
   readonly limiteDeCaracteres = input<number | null>(null);
   protected readonly texto = signal('');
+  protected readonly selecao = signal<EstadoDeEdicao>({ texto: '', inicio: 0, fim: 0 });
   protected readonly desabilitado = signal(false);
   protected readonly controle = inject(NgControl, { optional: true, self: true });
   private readonly detector = inject(ChangeDetectorRef);
@@ -66,6 +67,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
 
   writeValue(valor: string | null | undefined): void {
     this.texto.set(valor ?? '');
+    this.selecao.set({ texto: valor ?? '', inicio: 0, fim: 0 });
     this.avisoDeLimite.set('');
     this.anterior = { texto: valor ?? '', inicio: 0, fim: 0 };
     this.historico.limpar();
@@ -103,6 +105,10 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     if (!this.compondo) this.historico.registrar(this.anterior, tipo === 'insertText');
     this.publicar(campo.value);
     this.anterior = this.estado(campo);
+    this.selecao.set(this.anterior);
+  }
+  protected selecionar(evento: Event): void {
+    this.selecao.set(this.estado(evento.target as HTMLTextAreaElement));
   }
   protected executar(comando: ComandoDeFormatacao): void {
     const campo = this.campo()?.nativeElement;
@@ -201,6 +207,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     campo.focus();
     campo.setSelectionRange(estado.inicio, estado.fim);
     this.anterior = estado;
+    this.selecao.set(estado);
   }
   private publicar(valor: string): void {
     this.texto.set(valor);

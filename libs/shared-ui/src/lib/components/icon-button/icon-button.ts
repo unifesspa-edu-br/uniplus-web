@@ -39,6 +39,10 @@ export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
+      button[aria-pressed='true'] {
+        --btn-bg: var(--surface-subtle);
+        border: 2px solid currentColor;
+      }
       .ui-icon-button__texto {
         font-style: normal;
         font-weight: 700;
@@ -86,6 +90,7 @@ export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         [attr.data-tooltip-position]="tooltipPosition()"
         [disabled]="isDisabled()"
         [attr.aria-disabled]="ariaDisabled()"
+        [attr.aria-pressed]="ariaPressed()"
         [attr.aria-keyshortcuts]="keyshortcuts() || null"
         [tabIndex]="tabIndex()"
         (click)="triggered.emit()"
@@ -110,6 +115,7 @@ export class IconButtonComponent {
   readonly icon = input.required<string>();
   readonly iconText = input('');
   readonly ariaDisabled = input<boolean | null>(null);
+  readonly ariaPressed = input<boolean | null>(null);
   readonly keyshortcuts = input('');
   readonly tabIndex = input(0);
   /** Rótulo acessível (aria-label). Inclua o identificador da linha. */

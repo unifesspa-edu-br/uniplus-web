@@ -4,6 +4,7 @@
   >
   <ui-barra-de-formatacao
     [campoId]="campoId()"
+    [estadoAtivo]="selecao()"
     [podeDesfazer]="disponivel(false)"
     [podeRefazer]="disponivel(true)"
     [desabilitado]="desabilitado()"
@@ -21,6 +22,7 @@
     [attr.aria-describedby]="descricao()"
     (beforeinput)="capturarAntes($event)"
     (input)="digitar($event)"
+    (select)="selecionar($event)"
     (compositionstart)="iniciarComposicao($event)"
     (compositionend)="terminarComposicao($event)"
     (paste)="colar($event)"
