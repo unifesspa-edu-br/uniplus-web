@@ -27,17 +27,35 @@ it('continua e encerra lista numerada', () => {
   expect(campo.value).toBe('1. Primeiro\n');
 });
 it('muda o nivel e libera o Tab', () => {
-  const { campo, fixture } = montar('- item');
+  const { campo, fixture } = montar('- pai\n- item');
   tecla(campo, 'Tab');
-  expect(campo.value).toBe('    - item');
+  expect(campo.value).toBe('- pai\n    - item');
   tecla(campo, 'Tab', { shiftKey: true });
-  expect(campo.value).toBe('- item');
+  expect(campo.value).toBe('- pai\n- item');
   tecla(campo, 'Escape');
   fixture.detectChanges();
   expect(fixture.nativeElement.querySelector('[aria-live]').textContent).toContain(
     'Tab move o foco para fora do campo',
   );
   expect(tecla(campo, 'Tab').defaultPrevented).toBe(false);
+});
+it('impede Tab no primeiro item sem alterar o texto', () => {
+  const { campo } = montar('- item');
+  expect(tecla(campo, 'Tab').defaultPrevented).toBe(true);
+  expect(campo.value).toBe('- item');
+});
+it('impede Tab em selecao com texto comum', () => {
+  const texto = '- pai\n- filho\ntexto\n- outro';
+  const { campo } = montar(texto);
+  campo.setSelectionRange(6, texto.length);
+  expect(tecla(campo, 'Tab').defaultPrevented).toBe(true);
+  expect(campo.value).toBe(texto);
+});
+it('recua itens selecionados e preserva linhas vazias', () => {
+  const { campo } = montar('- pai\n- filho\n  \n- outro');
+  campo.setSelectionRange(6, campo.value.length);
+  expect(tecla(campo, 'Tab').defaultPrevented).toBe(true);
+  expect(campo.value).toBe('- pai\n    - filho\n  \n    - outro');
 });
 it('cancela a liberacao com outra tecla', () => {
   const { campo } = montar('- item');
@@ -52,8 +70,14 @@ it('cancela a liberacao ao perder o foco', () => {
   expect(tecla(campo, 'Tab').defaultPrevented).toBe(true);
 });
 it('libera Shift+Tab apos Esc', () => {
-  const { campo } = montar('    - item');
+  const { campo, fixture } = montar('    - item');
   tecla(campo, 'Escape');
+  expect(tecla(campo, 'Shift', { shiftKey: true }).defaultPrevented).toBe(false);
+  fixture.detectChanges();
+  expect(fixture.nativeElement.querySelector('[aria-live]').textContent).toContain(
+    'Tab move o foco',
+  );
+  expect(campo.value).toBe('    - item');
   expect(tecla(campo, 'Tab', { shiftKey: true }).defaultPrevented).toBe(false);
 });
 it('permite Tab em texto comum', () => {

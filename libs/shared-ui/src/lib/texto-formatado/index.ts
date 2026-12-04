@@ -1,4 +1,5 @@
 export { lerTexto } from './leitura/ler-texto';
+export { rotuloSimples, temFormatacaoInline } from './leitura/rotulo-simples';
 export type { AvisoDeMarcacao } from './leitura/marcacao-nao-aceita';
 export type { BlocoDoTexto, TrechoDoTexto, AlinhamentoDeColuna } from './leitura/blocos-do-texto';
 export { DESTAQUES } from './leitura/destaques';

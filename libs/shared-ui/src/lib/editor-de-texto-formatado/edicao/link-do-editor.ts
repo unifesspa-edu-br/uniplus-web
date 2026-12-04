@@ -1,4 +1,6 @@
 import type { EstadoDeEdicao } from './aplicar-comando';
+import { rotuloSimples, temFormatacaoInline } from '@uniplus/shared-ui/texto-formatado';
+import { palavrasPreservadas } from './texto-preservado';
 import { separarConteudo } from './prefixos-de-bloco';
 
 export function selecionarConteudo(estado: EstadoDeEdicao): EstadoDeEdicao {
@@ -28,11 +30,27 @@ function primeiroConteudo(
 }
 
 export function criarLink(estado: EstadoDeEdicao, texto: string, endereco: string): EstadoDeEdicao {
-  const rotulo = (texto || endereco).replace(/\\/g, '\\\\').replace(/[[\]]/g, '\\$&');
-  const insercao = `[${rotulo}](${endereco})`;
-  return {
-    texto: estado.texto.slice(0, estado.inicio) + insercao + estado.texto.slice(estado.fim),
+  const selecao = estado.texto.slice(estado.inicio, estado.fim);
+  const padrao = !!selecao && texto === rotuloSimples(selecao);
+  if (!padrao && !selecaoAceita(estado, selecao, endereco)) return estado;
+  const rotulo = obterRotulo(selecao, texto, endereco, padrao);
+  const resultado = {
+    texto:
+      estado.texto.slice(0, estado.inicio) +
+      `[${rotulo}](${endereco})` +
+      estado.texto.slice(estado.fim),
     inicio: estado.inicio + 1,
     fim: estado.inicio + 1 + rotulo.length,
   };
+  return padrao && !palavrasPreservadas(estado.texto, resultado.texto) ? estado : resultado;
+}
+
+function obterRotulo(selecao: string, texto: string, endereco: string, padrao: boolean): string {
+  return padrao && temFormatacaoInline(selecao)
+    ? selecao
+    : (texto || endereco).replace(/&/g, '&amp;').replace(/[\\[\]*_`|]/g, '\\$&');
+}
+
+function selecaoAceita(estado: EstadoDeEdicao, selecao: string, endereco: string): boolean {
+  return !selecao || criarLink(estado, rotuloSimples(selecao), endereco) !== estado;
 }

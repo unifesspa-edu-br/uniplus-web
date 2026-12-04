@@ -3,6 +3,21 @@ import { formatacaoAtiva, type Alternancia } from './estado-da-formatacao';
 
 describe('estado e alternancia', () => {
   it.each([
+    'a*b\n\nc*d',
+    'a*b\r\n\r\nc*d',
+    '- a*b\n- c*d',
+    '# a*b\n# c*d',
+    '> a*b\n> c*d',
+    '| a*b | c*d |',
+  ])('não reconhece marcas entre blocos em %s', (texto) => {
+    const posicao = texto.indexOf('b') + 1;
+    expect(formatacaoAtiva({ texto, inicio: posicao, fim: posicao }, 'italico')).toBe(false);
+  });
+  it('reconhece marcas em linhas contíguas do mesmo parágrafo', () => {
+    const texto = '*a `x`\nb*';
+    expect(formatacaoAtiva({ texto, inicio: 2, fim: 2 }, 'italico')).toBe(true);
+  });
+  it.each([
     ['**palavra**', 4, 4],
     ['**palavra**', 2, 9],
     ['**palavra**', 0, 11],

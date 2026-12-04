@@ -49,14 +49,11 @@ describe('prefixos de bloco encadeados', () => {
     });
   });
 
-  it('preserva citacao dupla com lista', () => {
+  it('recusa marcar lista em citação dupla que a leitura não aceita', () => {
     const texto = '> > - x';
     const resultado = aplicar(texto);
-    expect(resultado).toBe('> > - **x**');
-    expect(lerTexto(resultado).avisos).toEqual(lerTexto(texto).avisos);
-    expect(lerTexto(resultado).blocos.map((bloco) => bloco.tipo)).toEqual(
-      lerTexto(texto).blocos.map((bloco) => bloco.tipo),
-    );
+    expect(resultado).toBe(texto);
+    expect(lerTexto(resultado)).toEqual(lerTexto(texto));
   });
 
   it('preserva tabela em destaque', () => {
@@ -68,17 +65,19 @@ describe('prefixos de bloco encadeados', () => {
     });
   });
   it.each(['+ > 2) ## x', '* > > - x', '  12) + > x', '> # - x'])(
-    'preserva prefixos em qualquer ordem: %s',
+    'recusa marcar prefixos com citação que a leitura não aceita: %s',
     (texto) => {
-      expect(aplicar(texto)).toBe(texto.slice(0, -1) + '**x**');
+      const resultado = aplicar(texto);
+      expect(resultado).toBe(texto);
+      expect(lerTexto(resultado)).toEqual(lerTexto(texto));
     },
   );
 
-  it('preserva prefixo em selecao parcial de tabela', () => {
+  it('recusa marcar seleção parcial de tabela em citação que a leitura não aceita', () => {
     const texto = '> | a | b |\n> | --- | --- |\n> | 1 | 2 |';
     const inicio = texto.indexOf('a');
-    expect(aplicarComando({ texto, inicio, fim: texto.length }, 'negrito').texto).toBe(
-      '> | **a** | **b** |\n> | --- | --- |\n> | **1** | **2** |',
-    );
+    const resultado = aplicarComando({ texto, inicio, fim: texto.length }, 'negrito').texto;
+    expect(resultado).toBe(texto);
+    expect(lerTexto(resultado)).toEqual(lerTexto(texto));
   });
 });

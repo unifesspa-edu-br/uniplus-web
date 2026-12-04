@@ -1,6 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { TextoFormatadoComponent } from './texto-formatado';
 
+it('mantem a ordem dos niveis de titulo', () => {
+  const tela = exibir('# A\n\n### B\n\n## C\n\n# D\n\n### E', 4).nativeElement as HTMLElement;
+  expect(Array.from(tela.querySelectorAll('h4, h5, h6'), (el) => el.tagName)).toEqual([
+    'H4',
+    'H5',
+    'H5',
+    'H4',
+    'H5',
+  ]);
+});
+
 function exibir(texto: string, nivel = 3) {
   const fixture = TestBed.createComponent(TextoFormatadoComponent);
   fixture.componentRef.setInput('texto', texto);

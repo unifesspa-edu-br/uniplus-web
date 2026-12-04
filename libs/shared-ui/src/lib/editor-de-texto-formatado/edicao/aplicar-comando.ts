@@ -1,7 +1,15 @@
 import type { Alternancia } from './estado-da-formatacao';
 import { alternarBloco, retirarMarca } from './alternar-formatacao';
-import { formatarLinhas } from './prefixos-de-bloco';
+import { alternarLinhas } from './alternar-linhas';
+import { fimDoPrefixo, formatarLinhas } from './prefixos-de-bloco';
 import { separarBlocoInserido } from './separar-bloco-inserido';
+import { selecaoDeBlocosSegura, selecaoSegura } from './segmentos-de-marca';
+import { marcaSelecionada } from './estado-da-formatacao';
+import {
+  insercaoVisivelPreservada,
+  palavrasPreservadas,
+  textoPreservado,
+} from './texto-preservado';
 import type { TipoDeDestaque } from '@uniplus/shared-ui/texto-formatado';
 
 export interface EstadoDeEdicao {
@@ -35,7 +43,8 @@ function substituir(
 
 function envolver(estado: EstadoDeEdicao, marca: string): EstadoDeEdicao {
   const selecao = estado.texto.slice(estado.inicio, estado.fim);
-  if (!selecao.trim()) return envolverVazio(estado, marca);
+  if (!selecao) return envolverVazio(estado, marca);
+  if (!selecao.trim()) return estado;
   const insercao = formatarLinhas(estado, (texto) => marca + texto + marca, true);
   if (insercao === selecao) return estado;
   const resultado = substituir(estado, estado.inicio, estado.fim, insercao);
@@ -73,48 +82,121 @@ function linhasDoDestaque(conteudo: string, quebra: string): string {
     .join(quebra);
 }
 
-function inserirDestaque(estado: EstadoDeEdicao, tipo: TipoDeDestaque): EstadoDeEdicao {
+function inserirDestaque(
+  estado: EstadoDeEdicao,
+  tipo: TipoDeDestaque,
+  padrao = 'Escreva aqui.',
+): EstadoDeEdicao {
   const [inicio, fim] = limitesDasLinhas(estado);
   const quebra = estado.texto.includes('\r\n') ? '\r\n' : '\n';
-  const conteudo = estado.texto.slice(inicio, fim) || 'Escreva aqui.';
+  const conteudo = estado.texto.slice(inicio, fim) || padrao;
   const linhas = linhasDoDestaque(conteudo, quebra);
   const insercao = `> [!${tipo.toUpperCase()}]${quebra}${linhas}`;
+  return inserirBloco(estado, inicio, fim, insercao);
+}
+
+function inserirBloco(estado: EstadoDeEdicao, inicio: number, fim: number, texto: string) {
   return separarBlocoInserido(
-    substituir(estado, inicio, fim, insercao),
+    substituir(estado, inicio, fim, texto),
     inicio,
-    inicio + insercao.length,
+    inicio + texto.length,
   );
 }
 
+const MARCADOR = 'UNIPLUSCONTEUDOPADRAO';
 const TABELA = '| Coluna 1 | Coluna 2 |\n| --- | --- |\n| Texto | Texto |';
 
-function inserirTabela(estado: EstadoDeEdicao): EstadoDeEdicao {
+function inserirTabela(estado: EstadoDeEdicao, padrao = false): EstadoDeEdicao {
   const selecao = estado.texto.slice(estado.inicio, estado.fim);
   const inicio = /[|\r\n]/.test(selecao) ? estado.fim : estado.inicio;
   const quebra = estado.texto.includes('\r\n') ? '\r\n' : '\n';
-  const tabela = TABELA.replace(/\n/g, quebra);
+  const modelo = padrao
+    ? TABELA.replace('Texto', 'UNIPLUSCELULA').replace(/Coluna [12]|Texto/g, MARCADOR)
+    : TABELA;
+  const tabela = modelo.replace(/\n/g, quebra);
   const insercao =
-    inicio === estado.inicio && selecao ? tabela.replace('Texto', () => selecao) : tabela;
-  return separarBlocoInserido(
-    substituir(estado, inicio, estado.fim, insercao),
-    inicio,
-    inicio + insercao.length,
-  );
+    inicio === estado.inicio && selecao
+      ? tabela.replace(padrao ? 'UNIPLUSCELULA' : 'Texto', () => selecao)
+      : tabela.replace('UNIPLUSCELULA', MARCADOR);
+  return inserirBloco(estado, inicio, estado.fim, insercao);
+}
+
+function selecionaPrefixo(estado: EstadoDeEdicao): boolean {
+  const [inicio] = limitesDasLinhas(estado);
+  if (estado.inicio !== inicio) return false;
+  const fim = fimDoPrefixo(estado.texto.slice(inicio).split(/[\r\n]/, 1)[0]);
+  return fim > 0 && estado.fim >= inicio + fim;
+}
+
+function alternarTrecho(estado: EstadoDeEdicao, tamanho: number): EstadoDeEdicao {
+  const retirada = retirarMarca(estado, tamanho);
+  if (retirada) return retirada;
+  if (!selecaoSegura(estado)) return estado;
+  const adjacente =
+    /[*\\]/.test(estado.texto[estado.inicio - 1] ?? '') || estado.texto[estado.fim] === '*';
+  if (adjacente && !marcaSelecionada(estado, tamanho === 1 ? 2 : 1)) return estado;
+  return envolver(estado, '*'.repeat(tamanho));
+}
+
+function alternarDestaque(estado: EstadoDeEdicao, comando: 'negrito' | 'italico'): EstadoDeEdicao {
+  if (estado.inicio !== estado.fim && !estado.texto.slice(estado.inicio, estado.fim).trim())
+    return estado;
+  const tamanho = comando === 'negrito' ? 2 : 1;
+  const blocos =
+    /[|\r\n]/.test(estado.texto.slice(estado.inicio, estado.fim)) || selecionaPrefixo(estado);
+  if (!blocos) return alternarTrecho(estado, tamanho);
+  const retirada = retirarMarca(estado, tamanho);
+  if (retirada) return retirada;
+  if (!selecaoDeBlocosSegura(estado)) return estado;
+  return alternarLinhas(estado, tamanho) ?? envolver(estado, '*'.repeat(tamanho));
 }
 
 export function aplicarComando(
   estado: EstadoDeEdicao,
   comando: ComandoDeFormatacao,
 ): EstadoDeEdicao {
-  if (comando === 'negrito' || comando === 'italico')
-    return (
-      retirarMarca(estado, comando === 'negrito' ? 2 : 1) ??
-      envolver(estado, comando === 'negrito' ? '**' : '*')
-    );
+  if (comando === 'negrito' || comando === 'italico') return aplicarMarca(estado, comando);
   if (comando === 'link') return estado;
-  if (comando === 'tabela') return inserirTabela(estado);
+  if (estado.texto.includes(MARCADOR)) return estado;
+  const resultado = executarEstrutura(estado, comando, false);
+  const verificacao = executarEstrutura(estado, comando, true);
+  return palavrasPreservadas(estado.texto, verificacao.texto, MARCADOR) ? resultado : estado;
+}
+
+function executarEstrutura(
+  estado: EstadoDeEdicao,
+  comando: Exclude<ComandoDeFormatacao, 'negrito' | 'italico' | 'link'>,
+  padrao: boolean,
+): EstadoDeEdicao {
+  if (comando === 'tabela') return inserirTabela(estado, padrao);
   if (ehBloco(comando)) return alternarBloco(estado, comando);
-  return inserirDestaque(estado, comando as TipoDeDestaque);
+  return inserirDestaque(estado, comando, padrao ? MARCADOR : 'Escreva aqui.');
+}
+
+export function preservarEstado(estado: EstadoDeEdicao, resultado: EstadoDeEdicao): EstadoDeEdicao {
+  return textoPreservado(estado.texto, resultado.texto) ? resultado : estado;
+}
+
+function aplicarMarca(estado: EstadoDeEdicao, comando: 'negrito' | 'italico'): EstadoDeEdicao {
+  const resultado = alternarDestaque(estado, comando);
+  if (insercaoPadrao(estado, resultado, comando)) {
+    const tamanho = comando === 'negrito' ? 2 : 1;
+    return insercaoVisivelPreservada(estado.texto, resultado.texto, estado.inicio + tamanho)
+      ? resultado
+      : estado;
+  }
+  return preservarEstado(estado, resultado);
+}
+
+function insercaoPadrao(
+  estado: EstadoDeEdicao,
+  resultado: EstadoDeEdicao,
+  comando: 'negrito' | 'italico',
+): boolean {
+  if (estado.inicio !== estado.fim) return false;
+  const marca = comando === 'negrito' ? '**' : '*';
+  const esperado = estado.texto.slice(0, estado.inicio) + marca + 'texto' + marca;
+  return resultado.texto === esperado + estado.texto.slice(estado.inicio);
 }
 
 function ehBloco(comando: ComandoDeFormatacao): comando is Alternancia {
