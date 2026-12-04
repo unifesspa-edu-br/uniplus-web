@@ -80,6 +80,10 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
       border-inline-start: 2px solid var(--border-subtle);
       list-style: none;
     }
+    .documentos-da-inscricao__atalhos > li {
+      min-width: 0;
+      max-width: 100%;
+    }
     .documentos-da-inscricao__atalhos {
       display: flex;
       flex-wrap: wrap;
@@ -180,7 +184,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
             <li>
               <button
                 type="button"
-                class="btn btn--tertiary btn--sm"
+                class="btn btn--tertiary btn--sm btn--quebrar-linha"
                 (click)="irAoCampo.emit(pendencia.dadoCodigo)"
               >
                 {{ pendencia.rotulo }}

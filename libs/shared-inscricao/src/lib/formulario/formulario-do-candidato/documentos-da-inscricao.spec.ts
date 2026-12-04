@@ -205,6 +205,7 @@ describe('Bloco de documentos da inscrição', () => {
     const atalho = [...bloco(tela).querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Você é pessoa com deficiência?'),
     ) as HTMLButtonElement;
+    expect(atalho.classList).toContain('btn--quebrar-linha');
     atalho.click();
     fixture.detectChanges();
     await fixture.whenStable();
