@@ -56,7 +56,12 @@ describe('TermosDeResponsabilidadeApi', () => {
   });
 
   it('publica com a vigente esperada e a chave de idempotência', () => {
-    const corpo = { texto: 'Texto.', ato: 'Portaria 1/2026', versaoVigenteEsperadaId: null };
+    const corpo = {
+      texto: 'Texto.',
+      ato: 'Portaria 1/2026',
+      exigeNovoAceiteDeQuemJaTemAcesso: true,
+      versaoVigenteEsperadaId: null,
+    };
     void firstValueFrom(api.publicar(corpo, withIdempotencyKey('k')));
     const req = controller.expectOne(`${RAIZ}/versoes`);
     expect(req.request.body).toEqual(corpo);

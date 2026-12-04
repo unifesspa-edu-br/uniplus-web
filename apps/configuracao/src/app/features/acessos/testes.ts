@@ -192,6 +192,7 @@ export function versaoDoTermo(parcial: Partial<VersaoDoTermoDto> = {}): VersaoDo
     ato: 'Portaria 12/2026',
     publicadaEm: '2026-11-01T12:00:00Z',
     vigente: true,
+    exigeNovoAceiteDeQuemJaTemAcesso: true,
     ...parcial,
   };
 }
