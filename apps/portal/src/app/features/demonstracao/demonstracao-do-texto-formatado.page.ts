@@ -1,5 +1,4 @@
-import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, NgZone, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 
@@ -11,14 +10,21 @@ import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 })
 export class DemonstracaoDoTextoFormatadoPage {
   protected readonly texto = signal('');
+  private readonly zona = inject(NgZone);
 
   constructor() {
     const exemplo = inject(ActivatedRoute).snapshot.data['exemplo'] as string;
-    inject(HttpClient)
-      .get('/assets/demonstracao/texto-formatado.md', { responseType: 'text' })
-      .subscribe({
-        next: (texto) => this.texto.set(texto),
-        error: () => this.texto.set(exemplo),
-      });
+    void this.carregarTexto(exemplo);
+  }
+
+  private async carregarTexto(exemplo: string): Promise<void> {
+    try {
+      const resposta = await fetch('/assets/demonstracao/texto-formatado.md');
+      if (!resposta.ok) throw new Error('Falha ao carregar texto');
+      const texto = await resposta.text();
+      this.zona.run(() => this.texto.set(texto));
+    } catch {
+      this.zona.run(() => this.texto.set(exemplo));
+    }
   }
 }
