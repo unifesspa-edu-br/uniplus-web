@@ -116,7 +116,7 @@
           [diaDoEnvio]="diaDoEnvio()"
           [confirmacao]="dados.confirmacoes()[campo.campo.dadoCodigo] ?? ''"
           [problemaDaConfirmacao]="
-                      problemasDaConfirmacao().get(campo.campo.dadoCodigo) ?? null
+                      conferencia.problemasDaConfirmacao().get(campo.campo.dadoCodigo) ?? null
                     "
           (respondida)="dados.responder(campo.campo.dadoCodigo, $event)"
           (confirmada)="dados.confirmar(campo.campo.dadoCodigo, $event)"
@@ -133,7 +133,7 @@
           [errosDoServidor]="recusas.em(grupo.grupo.codigo)"
           [diaDoEnvio]="diaDoEnvio()"
           [confirmacoes]="dados.confirmacoes()"
-          [problemasDaConfirmacao]="problemasDaConfirmacao()"
+          [problemasDaConfirmacao]="conferencia.problemasDaConfirmacao()"
           (ocorrenciasChange)="dados.responderGrupo(grupo.grupo.codigo, $event)"
           (confirmada)="dados.confirmar($event.campo, $event.texto)"
         />

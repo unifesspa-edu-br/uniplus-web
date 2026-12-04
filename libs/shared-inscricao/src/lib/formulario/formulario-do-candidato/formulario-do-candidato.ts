@@ -24,7 +24,6 @@ import { StepsResponsivoComponent } from '@uniplus/shared-ui/components';
 import { StepsComponent } from '@uniplus/shared-ui/components';
 import { anunciarCampos, type CamposDoPasso, camposDoPasso } from './anuncios-do-formulario';
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
-import { avaliarConfirmacoes } from './confirmacao-do-campo';
 import {
   ConferenciaDasSecoes,
   type AvisosDaTela,
@@ -239,7 +238,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     passosPrefixados: this.passosPrefixados,
     exigirSecaoValida: this.exigirSecaoValida,
     aguardaVerificacaoDosDocumentos: () => this.aguardaVerificacaoDosDocumentos(),
-    problemasDaConfirmacao: () => this.problemasDaConfirmacao(),
     passosComPaginasConcluidas: (paginas) => this.interpretacao.passosComPaginasConcluidas(paginas),
     avisos: this,
   });
@@ -332,10 +330,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     const dia = lerEnvio(this.envio());
     return typeof dia === 'string' ? dia : null;
   });
-  /** As confirmações que faltam ou não conferem, pelo código da tela. */
-  protected readonly problemasDaConfirmacao = computed(() =>
-    avaliarConfirmacoes(this.passos(), this.entradaDasConfirmacoes()),
-  );
   /** A chave do passo prefixado em que o candidato está, ou `null` numa seção do formulário. */
   readonly passoPrefixadoAtual = computed(() => this.navegacao.prefixadoAtual()?.chave ?? null);
 
@@ -353,15 +347,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     );
     emitirAoMudar(this.simulacao, this.simulacaoChange);
     emitirAoMudar(this.termosAceitos, this.termosAceitosChange);
-  }
-
-  private entradaDasConfirmacoes(): Parameters<typeof avaliarConfirmacoes>[1] {
-    return {
-      respostas: this.dados.respostasComAsFixas(),
-      grupos: this.dados.grupos(),
-      confirmacoes: this.dados.confirmacoes(),
-      fixas: this.respostasFixas(),
-    };
   }
 
   protected irAoCampoDaAvaliacao(campo: string): void {
