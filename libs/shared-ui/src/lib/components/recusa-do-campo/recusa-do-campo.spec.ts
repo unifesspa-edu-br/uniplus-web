@@ -41,6 +41,15 @@ describe('RecusaDoCampoComponent', () => {
     expect(recusa.textContent).toContain('Código:');
   });
 
+  it('permite quebrar o código depois de cada ponto e sublinhado', () => {
+    const codigo = render([COM_PAGINA]).querySelector('code') as HTMLElement;
+
+    expect(codigo.textContent).toBe(COM_PAGINA.codigo);
+    expect(codigo.querySelectorAll('wbr')).toHaveLength(
+      (COM_PAGINA.codigo.match(/[._]/g) ?? []).length,
+    );
+  });
+
   it('oferece a página da recusa em nova aba, sem entregar a janela de origem', () => {
     const link = render([COM_PAGINA]).querySelector('a') as HTMLAnchorElement;
 
