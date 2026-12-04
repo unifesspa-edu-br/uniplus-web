@@ -12,6 +12,17 @@ ui-editor-de-texto-formatado {
   min-width: 0;
 }
 
+@media (max-width: 40rem) {
+  .editor-de-texto-formatado__barra {
+    overflow-x: clip;
+    padding-inline: 0.375rem;
+  }
+
+  .editor-de-texto-formatado__barra [data-tooltip]::after {
+    display: none;
+  }
+}
+
 .editor-de-texto-formatado__grupo {
   margin-inline-start: auto;
 }
@@ -21,7 +32,10 @@ ui-editor-de-texto-formatado {
 }
 
 .editor-de-texto-formatado__barra .btn[aria-disabled='true'] {
-  border-color: var(--text-primary);
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.55;
 }
 
 .editor-de-texto-formatado__rotulo {
@@ -80,6 +94,12 @@ ui-editor-de-texto-formatado {
 @media (forced-colors: active) {
   .editor-de-texto-formatado__barra .btn {
     border-color: ButtonText;
+  }
+
+  .editor-de-texto-formatado__barra .btn[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
   }
 
   .editor-de-texto-formatado__aba:focus-visible,

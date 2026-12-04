@@ -5,9 +5,9 @@
     - button "Subtítulo H2"
     - button "Negrito"
     - button "Itálico"
+    - button "Link"
     - button "Lista com marcadores"
     - button "Lista numerada"
-    - button "Link"
     - button "Tabela"
     - group "Destaques":
         - button "Informação"

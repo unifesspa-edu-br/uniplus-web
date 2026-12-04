@@ -6,14 +6,14 @@
   [attr.aria-controls]="campoId()"
   (keydown)="navegar($event)"
 >
-  @for (botao of botoes; track botao.comando) {
+  @for (botao of botoes; track botao.comando; let posicaoNaBarra = $index) {
   <ui-icon-button
     #item
     [icon]="botao.icon"
     [iconText]="botao.texto || ''"
     [accessibleName]="botao.rotulo"
     [tooltip]="dica(botao.rotulo, botao.atalho)"
-    tooltipPosition="bottom"
+    [tooltipPosition]="posicaoNaBarra < 2 ? 'right' : 'bottom'"
     [ariaDisabled]="indisponivel(botao.comando)"
     [ariaPressed]="pressionado(botao.comando)"
     [ariaHaspopup]="botao.comando === 'link' ? 'dialog' : null"

@@ -14,9 +14,9 @@ export const BOTOES_DE_FORMATACAO: BotaoDeFormatacao[] = [
   { comando: 'subtitulo', rotulo: 'Subtítulo H2', icon: '', texto: 'H2' },
   { comando: 'negrito', rotulo: 'Negrito', icon: '', texto: 'B', atalho: 'B' },
   { comando: 'italico', rotulo: 'Itálico', icon: '', texto: 'I', atalho: 'I' },
+  { comando: 'link', rotulo: 'Link', icon: 'pi-link', atalho: 'K' },
   { comando: 'lista', rotulo: 'Lista com marcadores', icon: 'pi-list' },
   { comando: 'numerada', rotulo: 'Lista numerada', icon: 'pi-sort-numeric-down' },
-  { comando: 'link', rotulo: 'Link', icon: 'pi-link', atalho: 'K' },
   { comando: 'tabela', rotulo: 'Tabela', icon: 'pi-table' },
 ];
 export const BOTOES_DE_DESTAQUE: BotaoDeFormatacao[] = [
