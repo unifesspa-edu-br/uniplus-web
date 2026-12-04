@@ -97,6 +97,7 @@ test.describe('Termo de responsabilidade', () => {
           texto: textoDaVersao(sufixo),
           ato: `Portaria E2E ${sufixo}`,
           versaoVigenteEsperadaId: anterior?.id ?? null,
+          exigeNovoAceiteDeQuemJaTemAcesso: true,
         },
       },
     );
@@ -149,6 +150,7 @@ test.describe('Termo de responsabilidade', () => {
         texto: textoDaVersao(sufixo + 1),
         ato: `Portaria E2E ${sufixo + 1}`,
         versaoVigenteEsperadaId: versao.id,
+        exigeNovoAceiteDeQuemJaTemAcesso: true,
       },
     });
     expect(publicacao.status, JSON.stringify(publicacao.corpo)).toBe(403);

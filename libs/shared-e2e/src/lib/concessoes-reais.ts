@@ -335,11 +335,7 @@ async function garantirTermoVigente(): Promise<string> {
     `${ROTA_DO_TERMO}/vigente`,
   );
   if (vigente.status === 200) return vigente.corpo.id;
-  const publicada = await postar(GESTOR_DE_ACESSOS, `${ROTA_DO_TERMO}/versoes`, {
-    texto: TEXTO_DO_TERMO,
-    ato: 'Portaria da simulação ponta a ponta',
-    versaoVigenteEsperadaId: null,
-  });
+  const publicada = await postar(GESTOR_DE_ACESSOS, `${ROTA_DO_TERMO}/versoes`, VERSAO_INICIAL);
   expect(publicada.status, `publicar o termo: ${JSON.stringify(publicada.corpo)}`).toBe(201);
   return (publicada.corpo as { id: string }).id;
 }
@@ -348,6 +344,12 @@ const TEXTO_DO_TERMO =
   'Termo de responsabilidade da simulação ponta a ponta. Quem recebe acesso a dado pessoal ou ' +
   'sensível usa o dado só para a finalidade do processo seletivo, não o copia nem o compartilha ' +
   'fora do sistema, e comunica à gestão de acessos qualquer uso indevido de que tenha conhecimento.';
+const VERSAO_INICIAL = {
+  texto: TEXTO_DO_TERMO,
+  ato: 'Portaria da simulação ponta a ponta',
+  versaoVigenteEsperadaId: null,
+  exigeNovoAceiteDeQuemJaTemAcesso: true,
+};
 
 /** A pessoa beneficiária aceita apresentando a versão do termo fixada no pedido, quando há uma. */
 async function aceitarComOTermo(pedido: PedidoDeConcessao, base: string): Promise<RespostaDaApi> {
