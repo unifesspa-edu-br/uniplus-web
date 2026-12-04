@@ -104,6 +104,15 @@ export function marcaSelecionada(estado: EstadoDeEdicao, tamanho: number): Marca
     .sort((a, b) => b.inicio - a.inicio)[0];
 }
 
+export function selecaoCortaMarca(estado: EstadoDeEdicao): boolean {
+  if (estado.inicio === estado.fim) return false;
+  return marcas(estado.texto).some((marca) => {
+    const dentro = (posicao: number) =>
+      posicao > marca.inicio && posicao < marca.fim + marca.tamanho;
+    return dentro(estado.inicio) !== dentro(estado.fim);
+  });
+}
+
 function contemSelecao(marca: Marca, estado: EstadoDeEdicao): boolean {
   if (estado.inicio === estado.fim)
     return estado.inicio >= marca.inicio + marca.tamanho && estado.fim <= marca.fim;

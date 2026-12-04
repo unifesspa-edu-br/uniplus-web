@@ -1,10 +1,11 @@
+import { aplicado } from './resultado-de-teste';
 import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando, type ComandoDeFormatacao } from './aplicar-comando';
 
-function verificar(comando: ComandoDeFormatacao, tipo: string): void {
+function verificar(comando: Exclude<ComandoDeFormatacao, 'link'>, tipo: string): void {
   const texto = 'Antes | valor\nCentro\nDepois > valor';
   const inicio = texto.indexOf('Centro');
-  const resultado = aplicarComando({ texto, inicio, fim: inicio + 6 }, comando);
+  const resultado = aplicado(aplicarComando({ texto, inicio, fim: inicio + 6 }, comando));
   expect(resultado.texto).toContain('Antes | valor\n\n');
   expect(resultado.texto).toContain('\n\nDepois > valor');
   expect(lerTexto(resultado.texto).blocos).toMatchObject([
@@ -25,7 +26,7 @@ describe('separacao de blocos', () => {
   it('preserva separacao existente e CRLF', () => {
     const texto = 'Antes\r\n\r\nCentro\r\n\r\nDepois';
     const inicio = texto.indexOf('Centro');
-    const resultado = aplicarComando({ texto, inicio, fim: inicio + 6 }, 'tabela');
+    const resultado = aplicado(aplicarComando({ texto, inicio, fim: inicio + 6 }, 'tabela'));
     expect(resultado.texto).toBe(
       'Antes\r\n\r\n| Coluna 1 | Coluna 2 |\r\n| --- | --- |\r\n| Centro | Texto |\r\n\r\nDepois',
     );
@@ -34,7 +35,7 @@ describe('separacao de blocos', () => {
 
   it('separa tabela inserida no meio de uma linha', () => {
     const texto = 'Antes | Depois';
-    const resultado = aplicarComando({ texto, inicio: 6, fim: 6 }, 'tabela');
+    const resultado = aplicado(aplicarComando({ texto, inicio: 6, fim: 6 }, 'tabela'));
     expect(resultado.texto).toContain('Antes \n\n| Coluna 1');
     expect(resultado.texto).toContain('| Texto | Texto |\n\n| Depois');
   });
@@ -42,7 +43,7 @@ describe('separacao de blocos', () => {
   it('separa itens de lista vizinhos e preserva a selecao', () => {
     const texto = '- Antes\nCentro\n- Depois';
     const inicio = texto.indexOf('Centro');
-    const resultado = aplicarComando({ texto, inicio, fim: inicio + 6 }, 'lista');
+    const resultado = aplicado(aplicarComando({ texto, inicio, fim: inicio + 6 }, 'lista'));
     expect(resultado.texto).toBe('- Antes\n\n- Centro\n\n- Depois');
     expect(resultado.texto.slice(resultado.inicio, resultado.fim)).toBe('Centro');
   });

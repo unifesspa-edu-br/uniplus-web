@@ -1,10 +1,11 @@
+import { ehRecusa, recusar, type Recusa } from './motivo-da-recusa';
 import type { Alternancia } from './estado-da-formatacao';
 import { alternarBloco, retirarMarca } from './alternar-formatacao';
 import { alternarLinhas } from './alternar-linhas';
 import { fimDoPrefixo, formatarLinhas } from './prefixos-de-bloco';
 import { separarBlocoInserido } from './separar-bloco-inserido';
 import { selecaoDeBlocosSegura, selecaoSegura } from './segmentos-de-marca';
-import { marcaSelecionada } from './estado-da-formatacao';
+import { marcaSelecionada, selecaoCortaMarca } from './estado-da-formatacao';
 import {
   insercaoVisivelPreservada,
   palavrasPreservadas,
@@ -41,12 +42,11 @@ function substituir(
   };
 }
 
-function envolver(estado: EstadoDeEdicao, marca: string): EstadoDeEdicao {
+function envolver(estado: EstadoDeEdicao, marca: string): EstadoDeEdicao | Recusa {
   const selecao = estado.texto.slice(estado.inicio, estado.fim);
   if (!selecao) return envolverVazio(estado, marca);
-  if (!selecao.trim()) return estado;
   const insercao = formatarLinhas(estado, (texto) => marca + texto + marca, true);
-  if (insercao === selecao) return estado;
+  if (insercao === selecao) return recusar('sem-conteudo');
   const resultado = substituir(estado, estado.inicio, estado.fim, insercao);
   const inicio = estado.inicio + insercao.indexOf(marca) + marca.length;
   const fim = estado.inicio + insercao.lastIndexOf(marca);
@@ -128,39 +128,44 @@ function selecionaPrefixo(estado: EstadoDeEdicao): boolean {
   return fim > 0 && estado.fim >= inicio + fim;
 }
 
-function alternarTrecho(estado: EstadoDeEdicao, tamanho: number): EstadoDeEdicao {
+function alternarTrecho(estado: EstadoDeEdicao, tamanho: number): EstadoDeEdicao | Recusa {
   const retirada = retirarMarca(estado, tamanho);
   if (retirada) return retirada;
-  if (!selecaoSegura(estado)) return estado;
+  if (!selecaoSegura(estado)) return recusar('corta-formatacao');
   const adjacente =
     /[*\\]/.test(estado.texto[estado.inicio - 1] ?? '') || estado.texto[estado.fim] === '*';
-  if (adjacente && !marcaSelecionada(estado, tamanho === 1 ? 2 : 1)) return estado;
+  if (adjacente && !marcaSelecionada(estado, tamanho === 1 ? 2 : 1))
+    return recusar('caractere-vizinho');
   return envolver(estado, '*'.repeat(tamanho));
 }
 
-function alternarDestaque(estado: EstadoDeEdicao, comando: 'negrito' | 'italico'): EstadoDeEdicao {
+function alternarDestaque(
+  estado: EstadoDeEdicao,
+  comando: 'negrito' | 'italico',
+): EstadoDeEdicao | Recusa {
   if (estado.inicio !== estado.fim && !estado.texto.slice(estado.inicio, estado.fim).trim())
-    return estado;
+    return recusar('sem-conteudo');
   const tamanho = comando === 'negrito' ? 2 : 1;
   const blocos =
     /[|\r\n]/.test(estado.texto.slice(estado.inicio, estado.fim)) || selecionaPrefixo(estado);
   if (!blocos) return alternarTrecho(estado, tamanho);
   const retirada = retirarMarca(estado, tamanho);
   if (retirada) return retirada;
-  if (!selecaoDeBlocosSegura(estado)) return estado;
+  if (!selecaoDeBlocosSegura(estado)) return recusar('corta-formatacao');
   return alternarLinhas(estado, tamanho) ?? envolver(estado, '*'.repeat(tamanho));
 }
 
 export function aplicarComando(
   estado: EstadoDeEdicao,
-  comando: ComandoDeFormatacao,
-): EstadoDeEdicao {
+  comando: Exclude<ComandoDeFormatacao, 'link'>,
+): EstadoDeEdicao | Recusa {
   if (comando === 'negrito' || comando === 'italico') return aplicarMarca(estado, comando);
-  if (comando === 'link') return estado;
-  if (estado.texto.includes(MARCADOR)) return estado;
+  if (estado.texto.includes(MARCADOR)) return recusar('trecho-reservado');
   const resultado = executarEstrutura(estado, comando, false);
   const verificacao = executarEstrutura(estado, comando, true);
-  return palavrasPreservadas(estado.texto, verificacao.texto, MARCADOR) ? resultado : estado;
+  return palavrasPreservadas(estado.texto, verificacao.texto, MARCADOR)
+    ? resultado
+    : recusar('mudaria-as-palavras');
 }
 
 function executarEstrutura(
@@ -173,19 +178,35 @@ function executarEstrutura(
   return inserirDestaque(estado, comando, padrao ? MARCADOR : 'Escreva aqui.');
 }
 
-export function preservarEstado(estado: EstadoDeEdicao, resultado: EstadoDeEdicao): EstadoDeEdicao {
-  return textoPreservado(estado.texto, resultado.texto) ? resultado : estado;
+export function preservarEstado(
+  estado: EstadoDeEdicao,
+  resultado: EstadoDeEdicao,
+): EstadoDeEdicao | Recusa {
+  return textoPreservado(estado.texto, resultado.texto) ? resultado : recusar('mudaria-o-texto');
 }
 
-function aplicarMarca(estado: EstadoDeEdicao, comando: 'negrito' | 'italico'): EstadoDeEdicao {
+function aplicarMarca(
+  estado: EstadoDeEdicao,
+  comando: 'negrito' | 'italico',
+): EstadoDeEdicao | Recusa {
   const resultado = alternarDestaque(estado, comando);
-  if (insercaoPadrao(estado, resultado, comando)) {
-    const tamanho = comando === 'negrito' ? 2 : 1;
-    return insercaoVisivelPreservada(estado.texto, resultado.texto, estado.inicio + tamanho)
-      ? resultado
-      : estado;
-  }
-  return preservarEstado(estado, resultado);
+  if (ehRecusa(resultado)) return resultado;
+  if (insercaoPadrao(estado, resultado, comando))
+    return preservarInsercao(estado, resultado, comando);
+  const preservado = preservarEstado(estado, resultado);
+  if (ehRecusa(preservado) && selecaoCortaMarca(estado)) return recusar('corta-formatacao');
+  return preservado;
+}
+
+function preservarInsercao(
+  estado: EstadoDeEdicao,
+  resultado: EstadoDeEdicao,
+  comando: 'negrito' | 'italico',
+): EstadoDeEdicao | Recusa {
+  const tamanho = comando === 'negrito' ? 2 : 1;
+  return insercaoVisivelPreservada(estado.texto, resultado.texto, estado.inicio + tamanho)
+    ? resultado
+    : recusar('mudaria-o-texto');
 }
 
 function insercaoPadrao(

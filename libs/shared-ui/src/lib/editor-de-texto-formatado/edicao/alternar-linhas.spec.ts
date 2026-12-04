@@ -1,3 +1,4 @@
+import { aplicado } from './resultado-de-teste';
 import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando } from './aplicar-comando';
 
@@ -9,25 +10,25 @@ it.each([
   ['italico', '- *item*', '- item'],
   ['negrito', '# **Título**', '# Título'],
 ] as const)('desliga %s com prefixo selecionado', (comando, texto, esperado) => {
-  const resultado = aplicarComando(selecionar(texto), comando);
+  const resultado = aplicado(aplicarComando(selecionar(texto), comando));
   expect(resultado.texto).toBe(esperado);
   expect(lerTexto(resultado.texto)).toEqual(lerTexto(esperado));
 });
 
 it('alterna italico com prefixo selecionado', () => {
-  const ligado = aplicarComando(selecionar('- item'), 'italico');
+  const ligado = aplicado(aplicarComando(selecionar('- item'), 'italico'));
   expect(ligado.texto).toBe('- *item*');
   expect(lerTexto(ligado.texto)).toEqual(lerTexto('- *item*'));
-  const desligado = aplicarComando(ligado, 'italico');
+  const desligado = aplicado(aplicarComando(ligado, 'italico'));
   expect(desligado.texto).toBe('- item');
   expect(lerTexto(desligado.texto)).toEqual(lerTexto('- item'));
 });
 
 it('alterna italico com apenas o conteudo selecionado', () => {
-  const ligado = aplicarComando({ texto: '- item', inicio: 2, fim: 6 }, 'italico');
+  const ligado = aplicado(aplicarComando({ texto: '- item', inicio: 2, fim: 6 }, 'italico'));
   expect(ligado.texto).toBe('- *item*');
   expect(lerTexto(ligado.texto)).toEqual(lerTexto('- *item*'));
-  const desligado = aplicarComando(ligado, 'italico');
+  const desligado = aplicado(aplicarComando(ligado, 'italico'));
   expect(desligado.texto).toBe('- item');
   expect(lerTexto(desligado.texto)).toEqual(lerTexto('- item'));
 });
@@ -37,7 +38,7 @@ it.each([
   ['negrito', '**um**\n**dois**', 'um\ndois', ['texto']],
   ['italico', '*um*\n\ndois', '*um*\n\n*dois*', ['enfase', 'enfase']],
 ] as const)('alterna %s em cada linha', (comando, texto, esperado, tipos) => {
-  const resultado = aplicarComando(selecionar(texto), comando);
+  const resultado = aplicado(aplicarComando(selecionar(texto), comando));
   expect(resultado.texto).toBe(esperado);
   expect(
     lerTexto(resultado.texto).blocos.map(
@@ -47,10 +48,10 @@ it.each([
 });
 
 it('alterna italico em linhas com negrito', () => {
-  const ligado = aplicarComando(selecionar('**um**\n**dois**'), 'italico');
+  const ligado = aplicado(aplicarComando(selecionar('**um**\n**dois**'), 'italico'));
   expect(ligado.texto).toBe('***um***\n***dois***');
   expect(lerTexto(ligado.texto).blocos[0]).toEqual(lerTexto('***um*** ***dois***').blocos[0]);
-  const desligado = aplicarComando(ligado, 'italico');
+  const desligado = aplicado(aplicarComando(ligado, 'italico'));
   expect(desligado.texto).toBe('**um**\n**dois**');
   expect(lerTexto(desligado.texto).blocos[0]).toEqual(lerTexto('**um** **dois**').blocos[0]);
 });
@@ -65,10 +66,10 @@ it.each([
     '| *um* | *dois* |\n| --- | --- |\n| *tres* | *quatro* |',
   ],
 ] as const)('alterna %s preservando blocos', (comando, original, esperado) => {
-  const ligado = aplicarComando(selecionar(original), comando);
+  const ligado = aplicado(aplicarComando(selecionar(original), comando));
   expect(ligado.texto).toBe(esperado);
   expect(lerTexto(ligado.texto)).toEqual(lerTexto(esperado));
-  const desligado = aplicarComando(ligado, comando);
+  const desligado = aplicado(aplicarComando(ligado, comando));
   expect(desligado.texto).toBe(original);
   expect(lerTexto(desligado.texto)).toEqual(lerTexto(original));
 });
@@ -76,8 +77,8 @@ it.each([
 it('recusa marcar lista em citação que a leitura não aceita', () => {
   const original = '> - um\n> - dois';
   const resultado = aplicarComando(selecionar(original), 'italico');
-  expect(resultado.texto).toBe(original);
-  expect(lerTexto(resultado.texto)).toEqual(lerTexto(original));
+  expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
+  expect(lerTexto(original)).toEqual(lerTexto(original));
 });
 
 it.each([
@@ -94,7 +95,7 @@ it.each([
     ['italico', italico],
     ['negrito', negrito],
   ] as const) {
-    const resultado = aplicarComando(selecionar(original), comando);
+    const resultado = aplicado(aplicarComando(selecionar(original), comando));
     expect(resultado.texto).toBe(esperado);
     expect(lerTexto(resultado.texto)).toEqual(lerTexto(esperado));
   }
@@ -105,11 +106,11 @@ it.each([
   ['negrito', '**'],
 ] as const)('alterna %s em celulas da mesma linha', (comando, marca) => {
   const original = '| um |  | dois |';
-  const ligado = aplicarComando(selecionar(original), comando);
+  const ligado = aplicado(aplicarComando(selecionar(original), comando));
   const esperado = `| ${marca}um${marca} |  | ${marca}dois${marca} |`;
   expect(ligado.texto).toBe(esperado);
   expect(lerTexto(ligado.texto)).toEqual(lerTexto(esperado));
-  const desligado = aplicarComando(ligado, comando);
+  const desligado = aplicado(aplicarComando(ligado, comando));
   expect(desligado.texto).toBe(original);
   expect(lerTexto(desligado.texto)).toEqual(lerTexto(original));
 });
@@ -123,13 +124,13 @@ it.each([
   ['negrito', `| ${link} |\n| --- |\n| outro |`, `| **${link}** |\n| --- |\n| **outro** |`],
   ['negrito', `> [!INFORMACAO]\n> ${link}`, `> [!INFORMACAO]\n> **${link}**`],
 ] as const)('alterna %s com link inteiro em bloco', (comando, original, esperado) => {
-  const ligado = aplicarComando(selecionar(original), comando);
+  const ligado = aplicado(aplicarComando(selecionar(original), comando));
   expect(ligado.texto).toBe(esperado);
   expect(lerTexto(ligado.texto)).toEqual(lerTexto(esperado));
   expect(
     ligado.texto.slice(ligado.texto.indexOf(link), ligado.texto.indexOf(link) + link.length),
   ).toBe(link);
-  const desligado = aplicarComando(selecionar(ligado.texto), comando);
+  const desligado = aplicado(aplicarComando(selecionar(ligado.texto), comando));
   expect(desligado.texto).toBe(original);
   expect(lerTexto(desligado.texto)).toEqual(lerTexto(original));
   expect(
@@ -144,7 +145,7 @@ it('recusa seleção em várias linhas que termina dentro do link', () => {
   const texto = `primeira linha\n${link}`;
   const estado = { texto, inicio: 0, fim: texto.length - 1 };
   const resultado = aplicarComando(estado, 'italico');
-  expect(resultado).toEqual(estado);
-  expect(lerTexto(resultado.texto)).toEqual(lerTexto(texto));
-  expect(resultado.texto.slice(resultado.texto.indexOf(link))).toBe(link);
+  expect(resultado).toEqual({ recusa: 'corta-formatacao' });
+  expect(lerTexto(estado.texto)).toEqual(lerTexto(texto));
+  expect(estado.texto.slice(estado.texto.indexOf(link))).toBe(link);
 });
