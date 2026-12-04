@@ -96,6 +96,16 @@ ui-bloco-do-texto {
 .texto-formatado .destaque > ui-bloco-do-texto:last-child > :last-child {
   margin-block-end: 0;
 }
+@media (max-width: 767px) {
+  .texto-formatado .table-responsive {
+    overflow: visible;
+  }
+  .texto-formatado .table-responsive td {
+    border: none;
+    padding: var(--space-1) 0;
+    text-align: right;
+  }
+}
 @media (forced-colors: active) {
   .texto-formatado .destaque {
     color: CanvasText;

@@ -26,3 +26,19 @@ for (const termo of termosInstitucionais) {
     });
   }
 }
+
+for (const termo of termosInstitucionais) {
+  for (const largura of [320, 390]) {
+    test(`${termo.nome}: rótulos acessíveis em ${largura}px`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: 720 });
+      await abrirDemonstracao(page, termo.texto);
+      const tabela = page.locator('ui-texto-formatado table').last();
+      const celulas = tabela.locator('tbody td');
+      await expect(celulas).toHaveCount(2);
+      await expect(celulas.nth(0)).toHaveAttribute('data-label', 'Item');
+      await expect(celulas.nth(1)).toHaveAttribute('data-label', 'Descrição');
+      await expect(tabela.getByRole('cell', { name: /Item\s+Exemplo/i })).toHaveCount(1);
+      await expect(tabela.getByRole('cell', { name: /Descrição\s+Conteúdo/i })).toHaveCount(1);
+    });
+  }
+}
