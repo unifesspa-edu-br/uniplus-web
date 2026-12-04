@@ -1,0 +1,51 @@
+<div
+  class="editor-de-texto-formatado__barra"
+  role="toolbar"
+  tabindex="-1"
+  aria-label="Formatação do texto"
+  [attr.aria-controls]="campoId()"
+  (keydown)="navegar($event)"
+>
+  @for (acao of historico; track acao) {
+  <button
+    #item
+    type="button"
+    class="btn btn--secondary"
+    [attr.aria-disabled]="indisponivel(acao)"
+    [tabIndex]="posicao() === acao ? 0 : -1"
+    (focus)="posicao.set(acao)"
+    (click)="emitir(acao)"
+  >
+    {{ acao === 'desfazer' ? 'Desfazer' : 'Refazer' }}
+  </button>
+  } @for (botao of botoes; track botao.comando) {
+  <button
+    #item
+    type="button"
+    class="btn btn--secondary"
+    [attr.aria-disabled]="indisponivel(botao.comando)"
+    [tabIndex]="posicao() === botao.comando ? 0 : -1"
+    [attr.aria-keyshortcuts]="botao.atalho || null"
+    (focus)="posicao.set(botao.comando)"
+    (click)="emitir(botao.comando)"
+  >
+    {{ botao.rotulo }}
+  </button>
+  }
+  <span class="editor-de-texto-formatado__grupo" role="group" aria-label="Destaques">
+    <span class="editor-de-texto-formatado__rotulo">Destaques:</span>
+    @for (botao of destaques; track botao.comando) {
+    <button
+      #item
+      type="button"
+      class="btn btn--secondary editor-de-texto-formatado__destaque--{{ botao.comando }}"
+      [attr.aria-disabled]="indisponivel(botao.comando)"
+      [tabIndex]="posicao() === botao.comando ? 0 : -1"
+      (focus)="posicao.set(botao.comando)"
+      (click)="emitir(botao.comando)"
+    >
+      {{ botao.rotulo }}
+    </button>
+    }
+  </span>
+</div>

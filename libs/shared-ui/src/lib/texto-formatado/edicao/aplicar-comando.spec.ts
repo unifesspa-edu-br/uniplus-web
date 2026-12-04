@@ -1,0 +1,82 @@
+import { aplicarComando, type ComandoDeFormatacao } from './aplicar-comando';
+import { lerTexto } from '../leitura/ler-texto';
+import { HistoricoDeEdicao } from './historico-de-edicao';
+
+describe('comandos de edição', () => {
+  it('preserva a seleção na primeira célula da tabela', () => {
+    const resultado = aplicarComando({ texto: 'abc', inicio: 0, fim: 3 }, 'tabela');
+    expect(resultado.texto).toContain('| abc | Texto |');
+  });
+  it.each(['a | b', 'a\nb', 'a\r\nb'])('preserva seleção incompatível: %s', (texto) => {
+    const resultado = aplicarComando({ texto, inicio: 0, fim: texto.length }, 'tabela');
+    const quebra = texto.includes('\r\n') ? '\r\n' : '\n';
+    expect(resultado.texto).toBe(
+      texto +
+        quebra +
+        quebra +
+        ['| Coluna 1 | Coluna 2 |', '| --- | --- |', '| Texto | Texto |'].join(quebra),
+    );
+    expect(lerTexto(resultado.texto).avisos).toEqual([]);
+  });
+  it('insere a tabela modelo sem seleção', () => {
+    const resultado = aplicarComando({ texto: '', inicio: 0, fim: 0 }, 'tabela');
+    expect(resultado.texto).toContain('| Texto | Texto |');
+  });
+  it.each<ComandoDeFormatacao>([
+    'negrito',
+    'italico',
+    'titulo',
+    'subtitulo',
+    'lista',
+    'numerada',
+    'tabela',
+    'link',
+    'informacao',
+    'erro',
+    'atencao',
+    'sucesso',
+  ])('produz marcação aceita: %s', (comando) => {
+    const resultado = aplicarComando({ texto: 'Um texto', inicio: 0, fim: 8 }, comando);
+    expect(lerTexto(resultado.texto).avisos).toEqual([]);
+  });
+  it.each<ComandoDeFormatacao>(['titulo', 'subtitulo', 'lista', 'numerada'])(
+    'seleciona todas as linhas alteradas por %s',
+    (comando) => {
+      const resultado = aplicarComando({ texto: 'antes\ndepois', inicio: 2, fim: 9 }, comando);
+      expect(resultado.texto.slice(resultado.inicio, resultado.fim)).toBe(resultado.texto);
+    },
+  );
+  it('aplica negrito à linha inteira após título', () => {
+    const titulo = aplicarComando({ texto: 'um texto aqui', inicio: 3, fim: 8 }, 'titulo');
+    expect(aplicarComando(titulo, 'negrito').texto).toBe('# **um texto aqui**');
+  });
+  it('preserva quebras CRLF e numera linhas', () => {
+    const resultado = aplicarComando({ texto: 'um\r\ndois', inicio: 0, fim: 9 }, 'numerada');
+    expect(resultado.texto).toBe('1. um\r\n2. dois');
+  });
+  it('insere modelo vazio e seleciona o endereço do link', () => {
+    expect(aplicarComando({ texto: '', inicio: 0, fim: 0 }, 'erro').texto).toBe(
+      '> [!ERRO]\n> Escreva aqui.',
+    );
+    const link = aplicarComando({ texto: 'oi', inicio: 0, fim: 2 }, 'link');
+    expect(link.texto.slice(link.inicio, link.fim)).toBe('https://endereco.exemplo.br');
+  });
+  it('agrupa digitação, desfaz, refaz e limita a profundidade', () => {
+    let tempo = 0;
+    const historico = new HistoricoDeEdicao(() => tempo, 2);
+    const estado = (texto: string) => ({ texto, inicio: texto.length, fim: texto.length });
+    historico.registrar(estado(''), true);
+    tempo = 100;
+    historico.registrar(estado('a'), true);
+    expect(historico.desfazer(estado('ab'))).toEqual(estado(''));
+    expect(historico.refazer(estado(''))).toEqual(estado('ab'));
+    historico.registrar(estado('ab'));
+    historico.registrar(estado('abc'));
+    expect(historico.desfazer(estado('abcd'))).toEqual(estado('abc'));
+    historico.registrar(estado('abc'), true);
+    expect(historico.podeRefazer).toBe(false);
+    expect(historico.desfazer(estado('d'))).toEqual(estado('abc'));
+    expect(historico.desfazer(estado('abc'))).toEqual(estado('ab'));
+    expect(historico.desfazer(estado('ab'))).toBeUndefined();
+  });
+});

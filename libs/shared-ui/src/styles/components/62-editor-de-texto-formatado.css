@@ -1,0 +1,73 @@
+ui-editor-de-texto-formatado {
+  display: block;
+  min-width: 0;
+}
+
+.editor-de-texto-formatado__barra,
+.editor-de-texto-formatado__grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.editor-de-texto-formatado__barra .btn {
+  min-height: 2.75rem;
+}
+
+.editor-de-texto-formatado__barra .btn[aria-disabled='true'] {
+  border-color: var(--text-primary);
+}
+
+.editor-de-texto-formatado__rotulo {
+  font-weight: 600;
+}
+
+.editor-de-texto-formatado__campo {
+  min-height: 12rem;
+  resize: vertical;
+  font-family: monospace;
+  font-size: 1rem;
+}
+
+.editor-de-texto-formatado__destaque--informacao {
+  border-color: var(--color-info-700);
+}
+
+.editor-de-texto-formatado__destaque--erro {
+  border-color: var(--color-danger-700);
+}
+
+.editor-de-texto-formatado__destaque--atencao {
+  border-color: var(--color-warning-700);
+}
+
+.editor-de-texto-formatado__destaque--sucesso {
+  border-color: var(--color-success-700);
+}
+
+.editor-de-texto-formatado details {
+  margin-top: var(--space-4);
+}
+
+.editor-de-texto-formatado summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.editor-de-texto-formatado details section {
+  margin-inline-start: var(--space-4);
+}
+
+@media (forced-colors: active) {
+  .editor-de-texto-formatado__barra .btn {
+    border-color: ButtonText;
+  }
+
+  .editor-de-texto-formatado__campo:focus-visible,
+  .editor-de-texto-formatado__barra .btn:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,55 @@
+<div class="field editor-de-texto-formatado" [class.is-error]="campoInvalido()">
+  <label class="field__label" [class.is-required]="obrigatorio()" [for]="campoId()"
+    >{{ rotulo() }}</label
+  >
+  <ui-barra-de-formatacao
+    [campoId]="campoId()"
+    [podeDesfazer]="disponivel(false)"
+    [podeRefazer]="disponivel(true)"
+    [desabilitado]="desabilitado()"
+    (comando)="acionar($event)"
+  />
+  <textarea
+    #campo
+    class="textarea editor-de-texto-formatado__campo"
+    [id]="campoId()"
+    [value]="texto()"
+    [disabled]="desabilitado()"
+    [attr.maxlength]="limiteDeCaracteres()"
+    [attr.aria-invalid]="campoInvalido()"
+    [attr.aria-required]="obrigatorio() ? 'true' : null"
+    [attr.aria-describedby]="descricao()"
+    (beforeinput)="capturarAntes($event)"
+    (input)="digitar($event)"
+    (compositionstart)="iniciarComposicao($event)"
+    (compositionend)="terminarComposicao($event)"
+    (paste)="colar($event)"
+    (keydown)="atalho($event)"
+    (blur)="aoTocar()"
+  ></textarea>
+  @if (limiteDeCaracteres() !== null) {
+  <p [id]="campoId() + '-contador'">
+    {{ formatarNumero(texto().length) }} de {{ formatarNumero(limiteDeCaracteres() ?? 0) }}
+    caracteres
+  </p>
+  }
+  <div aria-live="polite">
+    @if (avisoDeLimite()) {
+    <p class="alert alert--warning">{{ avisoDeLimite() }}</p>
+    } @if (avisos().length) {
+    <div class="alert alert--warning">
+      <ul class="alert__msg u-list">
+        @for (aviso of avisos(); track $index) {
+        <li>Linha {{ aviso.linha }}: {{ aviso.mensagem }}</li>
+        }
+      </ul>
+    </div>
+    }
+  </div>
+  <details open>
+    <summary>Pré-visualização</summary>
+    <section role="region" aria-label="Pré-visualização do texto">
+      <ui-texto-formatado [texto]="texto()" [nivelDoPrimeiroTitulo]="3" />
+    </section>
+  </details>
+</div>
