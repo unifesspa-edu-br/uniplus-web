@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 
 @Component({
@@ -10,14 +11,14 @@ import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 })
 export class DemonstracaoDoTextoFormatadoPage {
   protected readonly texto = signal('');
-  protected readonly falhou = signal(false);
 
   constructor() {
+    const exemplo = inject(ActivatedRoute).snapshot.data['exemplo'] as string;
     inject(HttpClient)
       .get('/assets/demonstracao/texto-formatado.md', { responseType: 'text' })
       .subscribe({
         next: (texto) => this.texto.set(texto),
-        error: () => this.falhou.set(true),
+        error: () => this.texto.set(exemplo),
       });
   }
 }
