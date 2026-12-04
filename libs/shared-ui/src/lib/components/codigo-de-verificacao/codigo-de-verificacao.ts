@@ -23,16 +23,22 @@ const TAMANHO_DO_GRUPO = 8;
     </code>
     @if (areaDeTransferencia) {
       <div class="codigo-de-verificacao__acoes u-no-print">
-        <button type="button" class="btn btn--secondary btn--sm" (click)="copiar()">
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          [attr.aria-label]="nome() ? 'Copiar código ' + nome() : null"
+          (click)="copiar()"
+        >
           Copiar código
         </button>
-        <span class="codigo-de-verificacao__aviso" role="status">{{ aviso() }}</span>
       </div>
     }
+    <span class="codigo-de-verificacao__aviso u-no-print" role="status">{{ aviso() }}</span>
   `,
 })
 export class CodigoDeVerificacaoComponent {
   readonly codigo = input.required<string>();
+  readonly nome = input('');
 
   protected readonly areaDeTransferencia =
     inject(DOCUMENT).defaultView?.navigator.clipboard ?? null;

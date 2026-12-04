@@ -46,6 +46,20 @@ describe('CodigoDeVerificacaoComponent', () => {
     expect(tela.querySelector('[role="status"]')?.textContent?.trim()).toBe('Código copiado.');
   });
 
+  it('identifica o código e anuncia falha na região existente', async () => {
+    const { fixture, tela } = montar({ writeText: vi.fn().mockRejectedValue(new Error()) });
+    fixture.componentRef.setInput('nome', 'do texto aceito');
+    fixture.detectChanges();
+    const status = tela.querySelector('[role="status"]');
+    expect(status?.textContent?.trim()).toBe('');
+    const botao = tela.querySelector('button') as HTMLButtonElement;
+    expect(botao.getAttribute('aria-label')).toBe('Copiar código do texto aceito');
+    botao.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(status?.textContent).toContain('Não foi possível copiar');
+  });
+
   it('sem área de transferência, não oferece copiar', () => {
     const { tela } = montar(undefined);
 
