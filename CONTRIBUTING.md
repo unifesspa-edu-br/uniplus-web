@@ -107,7 +107,7 @@ libs/
 ### 1. Plataforma vs produto
 
 - **Plataforma** — todas as libs `shared-*` são propriedade do CTIC. Sem ownership por pró-reitoria. Decisões de evolução, refactor e versionamento ficam no time de plataforma; clientes institucionais não revisam código da plataforma.
-- **Produto** — cada app (`selecao`, `ingresso`, `portal`) é um produto institucional com stakeholder distinto (CEPS, CRCA, futuro PROEX/PROPIT). Stakeholders fornecem requisitos e validam aceite; não revisam código.
+- **Produto** — cada app (`selecao`, `ingresso`, `portal`) é um produto institucional com stakeholder distinto (CEPS, CGA, futuro PROEX/PROPIT). Stakeholders fornecem requisitos e validam aceite; não revisam código.
 
 ### 2. Escopo canônico das libs `shared-*`
 

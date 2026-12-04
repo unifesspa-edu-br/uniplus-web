@@ -68,3 +68,7 @@ As três compartilham bibliotecas via path aliases (`@uniplus/shared-ui`, `@unip
 
 - ADR-0003 detalha a escolha do Nx como build system.
 - **Origem:** revisão da ADR interna Uni+ ADR-003 (não publicada).
+
+## Notas
+
+- A unidade citada neste registro como Centro de Registro e Controle Acadêmico (CRCA) passou a se chamar Centro de Gestão Acadêmica (CGA). O texto da decisão permanece como foi aceito.
