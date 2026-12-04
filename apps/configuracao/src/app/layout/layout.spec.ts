@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
+  AceitesPendentes,
   AuthService,
   PerfisDeAcessoService,
   PermissoesService,
@@ -53,6 +54,7 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
     await TestBed.configureTestingModule({
       imports: [LayoutComponent],
       providers: [
+        { provide: AceitesPendentes, useValue: { reabrir: vi.fn() } },
         provideRouter([]),
         { provide: AuthService, useValue: { logout: () => undefined } },
         { provide: PerfisDeAcessoService, useValue: perfisStub },

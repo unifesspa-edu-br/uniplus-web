@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
+  AceitesPendentes,
   AuthService,
   PerfisDeAcessoService,
   PermissoesService,
@@ -43,6 +44,7 @@ describe('LayoutComponent — navegação por permissão', () => {
     await TestBed.configureTestingModule({
       imports: [LayoutComponent],
       providers: [
+        { provide: AceitesPendentes, useValue: { reabrir: vi.fn() } },
         provideRouter([]),
         { provide: AuthService, useValue: authServiceStub },
         { provide: UserContextService, useValue: userContextStub },
@@ -129,6 +131,7 @@ describe('LayoutComponent — perfil na barra lateral', () => {
     await TestBed.configureTestingModule({
       imports: [LayoutComponent],
       providers: [
+        { provide: AceitesPendentes, useValue: { reabrir: vi.fn() } },
         provideRouter([]),
         { provide: AuthService, useValue: authServiceStub },
         { provide: UserContextService, useValue: userContextStub },

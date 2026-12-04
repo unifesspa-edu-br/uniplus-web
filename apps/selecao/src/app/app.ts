@@ -4,17 +4,23 @@ import {
   AuthErrorBannerComponent,
   LoginErrorBannerComponent,
 } from '@uniplus/shared-auth/components';
-import { AvisoDeVencimentoDaSessao, SessaoEncerrada } from '@uniplus/shared-auth/bootstrap';
+import {
+  AceitesPendentes,
+  AvisoDeVencimentoDaSessao,
+  SessaoEncerrada,
+} from '@uniplus/shared-auth/bootstrap';
 import {
   AvisoDeSessaoEncerradaComponent,
   AvisoDeSessaoPertoDeVencerComponent,
 } from '@uniplus/shared-ui/sessao';
+import { JanelaDeAceiteComponent } from '@uniplus/shared-ui/aceite';
 import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
 
 @Component({
   selector: 'sel-root',
   standalone: true,
   imports: [
+    JanelaDeAceiteComponent,
     AvisoDeSessaoEncerradaComponent,
     AvisoDeSessaoPertoDeVencerComponent,
     RouterOutlet,
@@ -40,10 +46,19 @@ import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
       (entrar)="vencimento.entrarDeNovo()"
       (dispensar)="vencimento.dispensar()"
     />
+    @defer (when aceites.estado().tipo !== 'fechada') {
+      <ui-janela-de-aceite
+        [estado]="aceites.estado()"
+        (aceitar)="aceites.aceitar()"
+        (continuarSem)="aceites.continuarSemAsAcoesDoPerfil()"
+        (tentarNovamente)="aceites.tentarNovamente()"
+      />
+    }
     <router-outlet />
   `,
 })
 export class AppComponent {
+  protected readonly aceites = inject(AceitesPendentes);
   protected readonly sessao = inject(SessaoEncerrada);
   protected readonly vencimento = inject(AvisoDeVencimentoDaSessao);
 }

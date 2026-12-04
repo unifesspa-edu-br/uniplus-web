@@ -3,7 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthService, UserContextService } from '@uniplus/shared-auth/bootstrap';
+import {
+  AceitesPendentes,
+  AuthService,
+  PerfisDeAcessoService,
+  PermissoesService,
+  UserContextService,
+} from '@uniplus/shared-auth/bootstrap';
 import { PedidosDeConcessaoApi, SituacaoDoPedidoCodigo } from '@uniplus/shared-data/autorizacao';
 import { EU, SITUACAO_DO_PEDIDO, ok, pedido, recusa } from '../features/acessos/testes';
 import { AcessoNegadoPage } from './acesso-negado.page';
@@ -17,6 +23,12 @@ describe('AcessoNegadoPage', () => {
     api.perfisParaPedir.mockReturnValue(of(ok([])));
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: AceitesPendentes,
+          useValue: { aceitesRegistrados: signal(0), reabrir: vi.fn() },
+        },
+        { provide: PerfisDeAcessoService, useValue: { perfis: signal([]) } },
+        { provide: PermissoesService, useValue: { recarregar: vi.fn() } },
         provideRouter([]),
         { provide: PedidosDeConcessaoApi, useValue: api },
         {
