@@ -10,7 +10,6 @@
   text-align: left;
   font-weight: var(--weight-medium);
   white-space: normal;
-  min-width: 22ch;
 }
 
 /*
@@ -22,6 +21,10 @@
  * cartões, cada um já encabeçado pela oferta.
  */
 @media (min-width: 768px) {
+  .vagas-table__oferta {
+    min-width: 22ch;
+  }
+
   .vagas-table thead th,
   .vagas-table tbody td,
   .vagas-table tfoot td {

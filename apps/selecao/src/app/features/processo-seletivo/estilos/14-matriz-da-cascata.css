@@ -97,12 +97,19 @@
   .table-responsive .cascata-matriz td.cascata-matriz__destino {
     display: inline-flex;
     width: auto;
+    min-width: 0;
+    max-width: 100%;
     justify-content: flex-start;
     align-items: baseline;
     gap: var(--space-1);
     padding: 0;
     border: none;
     text-align: left;
+  }
+
+  .cascata-matriz__codigo {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
