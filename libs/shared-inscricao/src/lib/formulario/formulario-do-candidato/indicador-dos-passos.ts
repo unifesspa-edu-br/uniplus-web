@@ -9,6 +9,7 @@ import type { PassoDoFormulario } from './passos-do-formulario';
 export interface FontesDoIndicador {
   readonly navegacao: NavegacaoDosPassos;
   readonly passos: () => readonly PassoDoFormulario[];
+  readonly tituloDoProximoFormulario: () => string | null;
   readonly passosPrefixados: () => readonly PassoPrefixado[];
   /** As chaves das seções com pendência: a seção concluída que ainda tem uma não passa por pronta. */
   readonly comPendencia: () => ReadonlySet<string>;
@@ -32,8 +33,14 @@ export class IndicadorDosPassos {
     () =>
       `${this.temPrefixados() ? 'Passo' : 'Seção'} ${this.fontes.navegacao.indice() + 1} de ${this.fontes.navegacao.total()}`,
   );
-  readonly anterior = computed(() => this.itens()[this.fontes.navegacao.indice() - 1]?.rotulo ?? null);
-  readonly seguinte = computed(() => this.itens()[this.fontes.navegacao.indice() + 1]?.rotulo ?? null);
+  readonly anterior = computed(
+    () => this.itens()[this.fontes.navegacao.indice() - 1]?.rotulo ?? null,
+  );
+  readonly seguinte = computed(
+    () =>
+      this.itens()[this.fontes.navegacao.indice() + 1]?.rotulo ??
+      this.fontes.tituloDoProximoFormulario(),
+  );
   readonly rotuloDaNavegacaoEntreSecoes = computed(() =>
     this.temPrefixados() ? 'Passo anterior e seguinte' : 'Seção anterior e seguinte',
   );

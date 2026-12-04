@@ -228,7 +228,7 @@
           [seguinte]="indicador.seguinte()"
           [rotuloDaNavegacao]="indicador.rotuloDaNavegacaoEntreSecoes()"
           (anteriorAcionado)="navegacao.irPara(navegacao.indice() - 1)"
-          (seguinteAcionado)="conferencia.avancar()"
+          (seguinteAcionado)="avancar()"
         />
         @if (navegacao.naUltima() && concluirNaUltimaSecao()) {
         <button type="button" class="btn btn--primary" (click)="conferencia.avancar()">
