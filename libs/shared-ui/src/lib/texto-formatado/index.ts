@@ -5,6 +5,3 @@ export { DESTAQUES } from './leitura/destaques';
 export type { TipoDeDestaque } from './leitura/destaques';
 export { enderecoPermitido } from './leitura/endereco-permitido';
 export { TextoFormatadoComponent } from './exibicao/texto-formatado';
-export { EditorDeTextoFormatadoComponent } from './edicao/editor-de-texto-formatado';
-export { AGENDADOR_DO_EDITOR } from './edicao/avisos-do-editor';
-export type { AgendadorDoEditor } from './edicao/avisos-do-editor';

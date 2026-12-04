@@ -1,4 +1,4 @@
-import { lerTexto } from '../leitura/ler-texto';
+import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando } from './aplicar-comando';
 
 function aplicar(texto: string): string {

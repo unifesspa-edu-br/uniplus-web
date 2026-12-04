@@ -12,6 +12,10 @@ ui-editor-de-texto-formatado {
   min-width: 0;
 }
 
+.editor-de-texto-formatado__grupo {
+  margin-inline-start: auto;
+}
+
 .editor-de-texto-formatado__barra .btn {
   min-height: 2.75rem;
 }

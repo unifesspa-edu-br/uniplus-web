@@ -1,5 +1,5 @@
 import { aplicarComando, type ComandoDeFormatacao } from './aplicar-comando';
-import { lerTexto } from '../leitura/ler-texto';
+import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { HistoricoDeEdicao } from './historico-de-edicao';
 
 describe('comandos de edição', () => {

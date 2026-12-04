@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { EditorDeTextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
+import { EditorDeTextoFormatadoComponent } from '@uniplus/shared-ui/editor-de-texto-formatado';
 
 @Component({
   standalone: true,

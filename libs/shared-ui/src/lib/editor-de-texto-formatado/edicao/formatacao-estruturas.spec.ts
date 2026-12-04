@@ -1,4 +1,4 @@
-import { lerTexto } from '../index';
+import { lerTexto } from '@uniplus/shared-ui/texto-formatado';
 import { aplicarComando } from './aplicar-comando';
 
 describe('formatacao de estruturas', () => {

@@ -1,6 +1,6 @@
 import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
 import { TestBed } from '@angular/core/testing';
-import contrato from '../leitura/casos-comuns-com-a-api.json';
+import contrato from '../../texto-formatado/leitura/casos-comuns-com-a-api.json';
 import { AGENDADOR_DO_EDITOR } from './avisos-do-editor';
 import { EditorDeTextoFormatadoComponent } from './editor-de-texto-formatado';
 
@@ -30,7 +30,7 @@ function montar() {
 }
 function botao(tela: HTMLElement, nome: string): HTMLButtonElement {
   return Array.from(tela.querySelectorAll('button')).find(
-    (b) => b.textContent?.trim() === nome,
+    (b) => b.getAttribute('aria-label') === nome,
   ) as HTMLButtonElement;
 }
 
@@ -80,6 +80,19 @@ describe('comportamentos do editor', () => {
       'Selecione um trecho de uma linha para criar o link.',
     );
     expect(botao(tela, 'Desfazer').getAttribute('aria-disabled')).toBe('true');
+  });
+  it('devolve foco e seleção quando o limite impede formatação', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('limiteDeCaracteres', 3);
+    fixture.componentInstance.writeValue('abc');
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+    const campo = tela.querySelector('textarea') as HTMLTextAreaElement;
+    campo.setSelectionRange(0, 3);
+    botao(tela, 'Negrito').focus();
+    botao(tela, 'Negrito').click();
+    expect(document.activeElement).toBe(campo);
+    expect([campo.selectionStart, campo.selectionEnd]).toEqual([0, 3]);
   });
   const institucionais = contrato.casos.filter((caso) => caso.nome.includes('texto institucional'));
   it.each(institucionais)('não avisa na prévia: $nome', ({ texto }) => {

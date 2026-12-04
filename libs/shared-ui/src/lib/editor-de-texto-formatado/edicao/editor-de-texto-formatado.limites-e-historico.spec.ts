@@ -91,7 +91,7 @@ describe('revisão do editor', () => {
     campo.dispatchEvent(evento);
     expect(evento.defaultPrevented).toBe(true);
     fixture.detectChanges();
-    expect(tela.textContent).toContain('O limite de 3 caracteres impede esta formatação.');
+    expect(tela.textContent).toContain('O limite de 3 caracteres impede a colagem.');
   });
   it('formata o limite no aviso de colagem', () => {
     const { fixture, tela, campo } = montar();
@@ -103,7 +103,7 @@ describe('revisão do editor', () => {
     });
     campo.dispatchEvent(evento);
     fixture.detectChanges();
-    expect(tela.textContent).toContain('O limite de 100.000 caracteres impede esta formatação.');
+    expect(tela.textContent).toContain('O limite de 100.000 caracteres impede a colagem.');
   });
   it('permite colagem que cabe no limite considerando a seleção', () => {
     const { fixture, campo } = montar();
