@@ -21,6 +21,21 @@ export async function abrirVitrineDo(page: Page, processo: string): Promise<void
   await expect(page.getByRole('heading', { level: 3, name: processo }).first()).toBeVisible();
 }
 
+export async function esperarOEditalNaVitrine(page: Page, processo: string): Promise<Locator> {
+  const edital = page
+    .getByRole('link', { name: `Ver edital — ${processo} (abre em nova aba)` })
+    .first();
+  // O endereço é registrado após a cópia assíncrona do PDF ao acervo público.
+  await expect(async () => {
+    await abrirVitrineDo(page, processo);
+    await expect(edital).toBeVisible({ timeout: 500 });
+  }, 'O edital não apareceu na vitrine em 60 s.').toPass({
+    timeout: 60_000,
+    intervals: [250, 500, 1_000, 2_000],
+  });
+  return edital;
+}
+
 /** O nome com que o processo de teste foi divulgado, como a lista de inscrições o mostra. */
 export async function nomeDivulgado(request: APIRequestContext): Promise<string> {
   const certame = await request.get(`${API_URL}/api/selecao/certames/${PROCESSO_ID}`, {
