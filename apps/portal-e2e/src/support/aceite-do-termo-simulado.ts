@@ -3,32 +3,43 @@ import type { AceitePendente, AceiteRegistrado } from '@uniplus/shared-auth/boot
 
 const VERSOES = ['01960000-0000-7000-8000-000000000001', '01960000-0000-7000-8000-000000000002'];
 const CONCESSAO = '01960000-0000-7000-8000-000000000003';
-const TEXTO = `Cláusula 1 — Finalidade
-Os dados serão usados apenas para atividades institucionais fictícias.
+const TEXTO = `# Cláusula 1 — Finalidade
+Os dados serão usados **apenas** para atividades institucionais fictícias.
 
 Cláusula 2 — Acesso
+
 - Acesse somente o necessário.
 - Confira a finalidade de cada consulta.
 
 Cláusula 3 — Proteção
+
 Mantenha os registros protegidos e comunique situações inesperadas.
 
 Cláusula 4 — Compartilhamento
+
 - Compartilhe apenas quando autorizado.
 - Verifique o destinatário e a finalidade.
 
 Cláusula 5 — Exemplos
-Atividade | Conduta
-Consulta | Usar somente para o trabalho
-Registro | Conferir antes de salvar
+
+| Atividade | Conduta |
+| --- | --- |
+| Consulta | Usar somente para o trabalho |
+| Registro | Conferir antes de salvar |
+
+> [!ATENCAO]
+> Em caso de dúvida, consulte a unidade responsável.
 
 Cláusula 6 — Guarda
+
 Siga as orientações institucionais para a guarda dos registros.
 
 Cláusula 7 — Encerramento
+
 Deixe de usar os recursos quando não forem mais necessários.
 
 Cláusula 8 — Compromisso
+
 A pessoa declara conhecer as responsabilidades aqui apresentadas.`;
 
 type Cenario = 'aceito' | 'alterado' | 'resolvido' | 'falha';
