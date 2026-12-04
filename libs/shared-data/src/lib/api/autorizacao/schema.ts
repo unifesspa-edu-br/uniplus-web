@@ -2233,7 +2233,7 @@ export interface components {
          *     - `PROVIDENCIA_ATENDIDA`: Providência atendida
          *     - `PEDIDO_CRIADO`: Pedido criado
          *     - `BENEFICIARIO_ACEITOU`: Beneficiário aceitou o pedido
-         *     - `TERMO_ACEITO`: Termo de responsabilidade aceito
+         *     - `TERMO_ACEITO`: Termo de Confidencialidade e Responsabilidade aceito
          *     - `ANEXO_ENVIADO`: Documento enviado
          *     - `ANEXO_VERIFICADO`: Documento verificado
          *     - `ANEXO_RECUSADO`: Documento recusado na verificação
@@ -2242,7 +2242,7 @@ export interface components {
          *     - `PEDIDO_RECUSADO_NA_ETAPA`: Recusa
          *     - `PERFIL_ALTERADO_ENTRE_ETAPAS`: Perfil alterado entre as etapas
          *     - `PRAZO_VENCIDO_ENTRE_ETAPAS`: Prazo vencido entre as etapas
-         *     - `PEDIDO_DEVOLVIDO_POR_TERMO_EXIGIDO`: Pedido devolvido por exigência do termo de responsabilidade
+         *     - `PEDIDO_DEVOLVIDO_POR_TERMO_EXIGIDO`: Pedido devolvido por exigência do Termo de Confidencialidade e Responsabilidade
          *     - `SEGUNDA_APROVACAO_DISPENSADA`: Segunda aprovação dispensada
          *     - `PEDIDO_CANCELADO`: Pedido cancelado
          *     - `INSTALACAO_INICIADA`: Instalação iniciada
