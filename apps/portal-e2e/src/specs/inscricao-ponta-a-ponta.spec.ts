@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { verificarInscricoesAnteriores } from '../support/inscricao-anterior-no-processo';
 import { keycloakLogin } from '../support/keycloak-login';
 import {
   EDICAO_DO_ENEM,
@@ -47,7 +48,8 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
   test.describe.configure({ mode: 'serial' });
 
   let processo = '';
-  test.beforeAll(async ({ request }) => {
+  test.beforeAll(async ({ request, browser, baseURL }) => {
+    await verificarInscricoesAnteriores(browser, baseURL, [PERSONA, HELENA]);
     processo = await nomeDivulgado(request);
   });
 
