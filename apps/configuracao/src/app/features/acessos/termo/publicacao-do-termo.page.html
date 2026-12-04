@@ -47,7 +47,7 @@
           <th scope="col">Versão</th>
           <th scope="col">Publicada em</th>
           <th scope="col">Ato de aprovação</th>
-          <th scope="col">Resumo (SHA-256)</th>
+          <th scope="col">Código de verificação</th>
           <th scope="col">Situação</th>
         </tr>
       </thead>
@@ -57,8 +57,11 @@
           <td data-label="Versão">{{ versao.numero }}</td>
           <td data-label="Publicada em">{{ versao.publicadaEm | dateBr: 'datetime' }}</td>
           <td data-label="Ato de aprovação">{{ versao.ato }}</td>
-          <td data-label="Resumo (SHA-256)">
-            <code class="ui-code cfg-resumo-do-termo">{{ versao.resumo }}</code>
+          <td data-label="Código de verificação">
+            <ui-codigo-de-verificacao
+              [codigo]="versao.resumo"
+              [nome]="'da versão '+ versao.numero"
+            />
           </td>
           <td data-label="Situação">
             @if (versao.vigente) {

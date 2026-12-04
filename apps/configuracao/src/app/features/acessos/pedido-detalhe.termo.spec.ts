@@ -113,6 +113,12 @@ describe('PedidoDetalhePage — aceite do termo fixado', () => {
     const { host } = await abrir([], aceito);
 
     const evidencia = host.querySelector('cfg-evidencia-do-termo')?.textContent ?? '';
+    expect(evidencia).toContain('Código de verificação do texto');
+    expect(evidencia).toContain('Código de verificação do texto aceito');
+    expect(evidencia).not.toMatch(/SHA-256|Resumo do texto/u);
+    expect(host.querySelectorAll('cfg-evidencia-do-termo ui-codigo-de-verificacao')).toHaveLength(
+      2,
+    );
     expect(evidencia).toContain('Aceito por Betina Teste');
     expect(evidencia).toContain('10/11/2026');
     expect(evidencia).toContain('versão 2');

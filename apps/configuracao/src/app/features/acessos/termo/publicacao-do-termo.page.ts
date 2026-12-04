@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import {
   acompanharLeitura,
   AlertComponent,
+  CodigoDeVerificacaoComponent,
   EmptyStateComponent,
   FalhaDeLeituraComponent,
   PagerComponent,
@@ -29,6 +30,7 @@ const ID_DO_TITULO = 'cfg-publicacao-do-termo-titulo';
     RouterLink,
     DateBrPipe,
     AlertComponent,
+    CodigoDeVerificacaoComponent,
     EmptyStateComponent,
     EditorDeTextoFormatadoComponent,
     FalhaDeLeituraComponent,
