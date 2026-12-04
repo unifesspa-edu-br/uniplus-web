@@ -39,6 +39,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   readonly invalido = input(false);
   readonly descritoPor = input<string | null>(null);
   readonly limiteDeCaracteres = input<number | null>(null);
+  protected readonly aba = signal<'escrever' | 'visualizar'>('escrever');
   protected readonly texto = signal('');
   protected readonly selecao = signal<EstadoDeEdicao>({ texto: '', inicio: 0, fim: 0 });
   protected readonly desabilitado = signal(false);
@@ -95,6 +96,33 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   }
   ngOnDestroy(): void {
     this.avisosDoEditor.destruir();
+  }
+
+  protected mudarAba(aba: 'escrever' | 'visualizar'): void {
+    if (aba === this.aba()) return;
+    const campo = this.campo()?.nativeElement;
+    if (aba === 'visualizar' && campo) this.selecao.set(this.estado(campo));
+    this.aba.set(aba);
+    this.detector.detectChanges();
+    if (aba === 'escrever' && campo) this.restaurarFoco(campo, this.selecao());
+  }
+  protected navegarAbas(evento: KeyboardEvent): void {
+    const proxima = this.proximaAba(evento.key);
+    if (!proxima) return;
+    evento.preventDefault();
+    this.mudarAba(proxima);
+    if (proxima === 'visualizar')
+      (evento.currentTarget as HTMLElement).parentElement
+        ?.querySelector<HTMLElement>('[aria-selected="true"]')
+        ?.focus();
+  }
+
+  private proximaAba(tecla: string): 'escrever' | 'visualizar' | null {
+    if (tecla === 'Home') return 'escrever';
+    if (tecla === 'End') return 'visualizar';
+    if (tecla === 'ArrowLeft' || tecla === 'ArrowRight')
+      return this.aba() === 'escrever' ? 'visualizar' : 'escrever';
+    return null;
   }
 
   protected capturarAntes(evento: Event): void {

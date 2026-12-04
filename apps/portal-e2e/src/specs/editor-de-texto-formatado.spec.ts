@@ -51,6 +51,23 @@ for (const tema of ['light', 'dark', 'contrast'] as const) {
   }
 }
 
+for (const tema of ['light', 'dark'] as const) {
+  for (const largura of [390, 1280]) {
+    test(`aba Visualizar: ${tema} em ${largura}px`, async ({ page }, info) => {
+      const preferencia = { tema, fonte: 'default' } as const;
+      await page.setViewportSize({ width: largura, height: 720 });
+      await instalarPreferencia(page, preferencia);
+      await abrirEditor(page);
+      await colarTexto(page, termoLongo);
+      await page.getByRole('tab', { name: 'Visualizar' }).click();
+      await expect(page.getByRole('tabpanel', { name: 'Visualizar' })).toBeVisible();
+      expect((await runAxeWcagAA(page)).violations).toEqual([]);
+      await assertReflowContract(page);
+      await capturarEmFatias(page, info, `editor-visualizar-${tema}`, largura);
+    });
+  }
+}
+
 test('reflow em 640 px, equivalente ao zoom de 200%', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await abrirEditor(page);

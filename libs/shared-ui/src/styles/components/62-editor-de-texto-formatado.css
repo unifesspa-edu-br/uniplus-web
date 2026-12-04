@@ -51,17 +51,30 @@ ui-editor-de-texto-formatado {
   border-color: var(--color-success-700);
 }
 
-.editor-de-texto-formatado details {
-  margin-top: var(--space-4);
+.editor-de-texto-formatado__abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--border-default);
 }
 
-.editor-de-texto-formatado summary {
+.editor-de-texto-formatado__aba {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
   cursor: pointer;
-  font-weight: 600;
 }
 
-.editor-de-texto-formatado details section {
-  margin-inline-start: var(--space-4);
+.editor-de-texto-formatado__aba[aria-selected='true'] {
+  border-bottom: 3px solid currentColor;
+  font-weight: 700;
+}
+
+.editor-de-texto-formatado__aba:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 @media (forced-colors: active) {
@@ -69,6 +82,7 @@ ui-editor-de-texto-formatado {
     border-color: ButtonText;
   }
 
+  .editor-de-texto-formatado__aba:focus-visible,
   .editor-de-texto-formatado__campo:focus-visible,
   .editor-de-texto-formatado__barra .btn:focus-visible {
     outline: 2px solid Highlight;
