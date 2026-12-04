@@ -79,3 +79,9 @@ div[vw]{position:fixed;max-width:95vw;min-height:40px;min-width:40px;z-index:214
 
 [vw] [vw-access-button] { width: 40px !important; }
 [vw] button[vw-access-button] { padding: 0; border: 0; }
+
+/* O plugin zera o contorno dos botões; o foco do VLibras segue o indicador do tema. */
+[vw] button[vw-access-button]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
