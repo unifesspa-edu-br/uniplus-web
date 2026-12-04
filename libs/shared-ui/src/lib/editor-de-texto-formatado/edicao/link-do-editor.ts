@@ -1,0 +1,38 @@
+import type { EstadoDeEdicao } from './aplicar-comando';
+import { separarConteudo } from './prefixos-de-bloco';
+
+export function selecionarConteudo(estado: EstadoDeEdicao): EstadoDeEdicao {
+  if (estado.inicio === estado.fim) return estado;
+  const inicio = estado.texto.lastIndexOf('\n', estado.inicio - 1) + 1;
+  const fim = estado.texto.indexOf('\n', estado.fim);
+  const texto = estado.texto.slice(inicio, fim < 0 ? undefined : fim);
+  const partes = separarConteudo({
+    texto,
+    inicio: estado.inicio - inicio,
+    fim: estado.fim - inicio,
+  });
+  return primeiroConteudo(estado, partes, inicio);
+}
+
+function primeiroConteudo(
+  estado: EstadoDeEdicao,
+  partes: EstadoDeEdicao[],
+  posicao: number,
+): EstadoDeEdicao {
+  for (const parte of partes) {
+    if (parte.inicio < parte.fim)
+      return { ...estado, inicio: posicao + parte.inicio, fim: posicao + parte.fim };
+    posicao += parte.texto.length;
+  }
+  return estado;
+}
+
+export function criarLink(estado: EstadoDeEdicao, texto: string, endereco: string): EstadoDeEdicao {
+  const rotulo = (texto || endereco).replace(/\\/g, '\\\\').replace(/[[\]]/g, '\\$&');
+  const insercao = `[${rotulo}](${endereco})`;
+  return {
+    texto: estado.texto.slice(0, estado.inicio) + insercao + estado.texto.slice(estado.fim),
+    inicio: estado.inicio + 1,
+    fim: estado.inicio + 1 + rotulo.length,
+  };
+}
