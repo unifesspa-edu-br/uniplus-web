@@ -110,7 +110,10 @@ for (const tema of ['light', 'dark', 'contrast']) {
         tema,
       );
       await expect(
-        page.getByRole('heading', { name: 'Termo de responsabilidade', level: 1 }),
+        page.getByRole('heading', {
+          name: 'Termo de confidencialidade e responsabilidade',
+          level: 1,
+        }),
       ).toBeVisible();
       const campo = page.getByLabel('Texto da versão nova');
       const previa = page.getByRole('region', { name: 'Pré-visualização do texto' });

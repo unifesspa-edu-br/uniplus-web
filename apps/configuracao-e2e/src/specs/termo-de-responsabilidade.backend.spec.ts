@@ -14,7 +14,7 @@ import {
 } from '@uniplus/shared-e2e';
 
 /**
- * O termo de responsabilidade contra a API real: o gestor de acessos publica uma versão, o pedido
+ * O termo de confidencialidade e responsabilidade contra a API real: o gestor de acessos publica uma versão, o pedido
  * de perfil protegido fixa a versão vigente e o aceite exige a versão fixada; a versão divergente
  * dá 409. O Encarregado de dados (perfil de sistema 3) só consulta. Cada execução publica uma
  * versão nova, com texto próprio.
@@ -44,7 +44,7 @@ async function vigente(): Promise<VersaoDoTermo | null> {
 
 function textoDaVersao(sufixo: number): string {
   return (
-    `Termo de responsabilidade da execução ${sufixo}. ` +
+    `Termo de confidencialidade e responsabilidade da execução ${sufixo}. ` +
     'Quem recebe acesso a dado pessoal ou sensível usa o dado só para a finalidade do processo ' +
     'seletivo, não o copia nem o compartilha fora do sistema, e comunica à gestão de acessos ' +
     'qualquer uso indevido de que tenha conhecimento.'
@@ -69,7 +69,7 @@ async function pedir(
   });
 }
 
-test.describe('Termo de responsabilidade', () => {
+test.describe('Termo de confidencialidade e responsabilidade', () => {
   test.describe.configure({ mode: 'serial' });
 
   const sufixo = Date.now();
@@ -80,7 +80,7 @@ test.describe('Termo de responsabilidade', () => {
     test.setTimeout(600_000);
     perfilProtegido = await garantirPerfil(
       'Consulta de dados pessoais (E2E do termo)',
-      'Perfil protegido para conferir o termo de responsabilidade.',
+      'Perfil protegido para conferir o termo de confidencialidade e responsabilidade.',
       ['selecao:inscricoes:consultar', 'selecao:dados-pessoais:consultar'],
     );
     await garantirConcessao(ENCARREGADO_DE_DADOS, PERFIL_DO_ENCARREGADO, '');
