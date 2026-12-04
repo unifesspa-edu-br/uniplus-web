@@ -4,3 +4,4 @@ export type { BlocoDoTexto, TrechoDoTexto, AlinhamentoDeColuna } from './leitura
 export { DESTAQUES } from './leitura/destaques';
 export type { TipoDeDestaque } from './leitura/destaques';
 export { enderecoPermitido } from './leitura/endereco-permitido';
+export { TextoFormatadoComponent } from './exibicao/texto-formatado';

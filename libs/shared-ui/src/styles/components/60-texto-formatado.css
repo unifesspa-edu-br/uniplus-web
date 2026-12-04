@@ -1,0 +1,108 @@
+ui-texto-formatado,
+ui-bloco-do-texto {
+  display: block;
+  min-width: 0;
+}
+.texto-formatado {
+  max-width: 70ch;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.texto-formatado :is(p, ul, ol, .table-responsive, .destaque) {
+  margin-block: var(--space-4);
+}
+.texto-formatado :is(h2, h3, h4, h5, h6) {
+  line-height: 1.25;
+  margin-block: var(--space-6) var(--space-3);
+}
+.texto-formatado h2 {
+  font-size: 1.75rem;
+}
+.texto-formatado h3 {
+  font-size: 1.5rem;
+}
+.texto-formatado h4 {
+  font-size: 1.25rem;
+}
+.texto-formatado h5 {
+  font-size: 1.125rem;
+}
+.texto-formatado h6 {
+  font-size: 1rem;
+}
+.texto-formatado :is(ul, ol) {
+  padding-inline-start: 2em;
+}
+.texto-formatado .table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.texto-formatado table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.texto-formatado :is(th, td) {
+  border: 1px solid var(--border-default);
+  padding: var(--space-2);
+  text-align: start;
+}
+.texto-formatado th {
+  background: var(--surface-subtle);
+}
+.texto-formatado tbody tr:nth-child(even) {
+  background: var(--surface-subtle);
+}
+.texto-formatado [data-alinhamento='esquerda'] {
+  text-align: left;
+}
+.texto-formatado [data-alinhamento='centro'] {
+  text-align: center;
+}
+.texto-formatado [data-alinhamento='direita'] {
+  text-align: right;
+}
+.texto-formatado .destaque {
+  border: 1px solid var(--destaque-cor);
+  border-inline-start-width: 6px;
+  padding: var(--space-4);
+  background: var(--destaque-fundo);
+  break-inside: avoid;
+}
+.texto-formatado .destaque--informacao {
+  --destaque-cor: var(--color-info-700);
+  --destaque-fundo: var(--color-info-50);
+}
+.texto-formatado .destaque--erro {
+  --destaque-cor: var(--color-danger-700);
+  --destaque-fundo: var(--color-danger-50);
+}
+.texto-formatado .destaque--atencao {
+  --destaque-cor: var(--color-warning-700);
+  --destaque-fundo: var(--color-warning-50);
+}
+.texto-formatado .destaque--sucesso {
+  --destaque-cor: var(--color-success-700);
+  --destaque-fundo: var(--color-success-50);
+}
+.texto-formatado .destaque__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--destaque-cor);
+  font-weight: var(--weight-semibold);
+  margin-block: 0 var(--space-2);
+}
+.texto-formatado .destaque > ui-bloco-do-texto:last-child > :last-child {
+  margin-block-end: 0;
+}
+@media (forced-colors: active) {
+  .texto-formatado .destaque {
+    color: CanvasText;
+    background: Canvas;
+    border-color: ButtonBorder;
+  }
+  .texto-formatado .destaque__rotulo {
+    color: CanvasText;
+  }
+}

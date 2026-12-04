@@ -47,6 +47,39 @@ export default [
     rules: { '@angular-eslint/directive-selector': 'off' },
   },
   {
+    files: ['**/texto-formatado/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'MemberExpression[property.name=/^(innerHTML|outerHTML|bypassSecurityTrust.*)$/], MemberExpression[property.value=/^(innerHTML|outerHTML|bypassSecurityTrust.*)$/]',
+          message: 'Renderize o texto com elementos seguros.',
+        },
+        {
+          selector: 'Property[key.name=/^(innerHTML|outerHTML|bypassSecurityTrust.*)$/]',
+          message: 'Renderize o texto com elementos seguros.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/texto-formatado/**/*.html'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'BoundAttribute[name=/^(innerHTML|outerHTML)$/]',
+          message: 'Renderize o texto com elementos seguros.',
+        },
+        {
+          selector: 'TextAttribute[name=/^(innerHTML|outerHTML)$/]',
+          message: 'Renderize o texto com elementos seguros.',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/texto-formatado/leitura/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['@angular/*'] }],

@@ -1,0 +1,14 @@
+@media print {
+  .texto-formatado .destaque {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    box-shadow: none;
+  }
+  .texto-formatado a[href]::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+  .texto-formatado .table-responsive {
+    overflow: visible;
+  }
+}

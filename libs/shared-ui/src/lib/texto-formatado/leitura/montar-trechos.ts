@@ -39,7 +39,8 @@ function montarTrechoComConteudo(item: Token, conteudo: Token[]): TrechoDoTexto 
   const endereco = String(item.attrGet('href') ?? '');
   if (item.type === 'link_open' && enderecoPermitido(endereco))
     return { tipo: 'link', endereco, trechos };
-  return { tipo: 'naoAceito', texto: textoSimples(conteudo) };
+  const texto = textoSimples(conteudo);
+  return { tipo: 'naoAceito', texto: item.type === 'link_open' ? `${texto} ${endereco}` : texto };
 }
 
 function montarTrechoSimples(item: Token): TrechoDoTexto {

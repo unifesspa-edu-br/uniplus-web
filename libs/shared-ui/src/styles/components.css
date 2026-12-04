@@ -65,5 +65,6 @@
 @import './components/59-logotipo-govbr.css';
 @import './components/60-escolha-com-explicacao.css';
 @import './components/61-referencia-ao-suporte.css';
-
 @import './components/62-anterior-e-seguinte.css';
+@import './components/60-texto-formatado.css';
+@import './components/61-texto-formatado-impressao.css';
