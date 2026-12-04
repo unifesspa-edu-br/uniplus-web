@@ -56,6 +56,15 @@ describe('VersaoDoTextoComponent', () => {
     expect(regiao.getAttribute('tabindex')).toBe('0');
   });
 
+  it('apresenta o código de verificação com explicação', () => {
+    const fixture = montar(new FormControl(false, { nonNullable: true }));
+    const tela = fixture.nativeElement as HTMLElement;
+    expect(tela.textContent).toContain('Código de verificação do texto');
+    expect(tela.textContent).toContain('Identifica o texto exato deste termo');
+    expect(tela.querySelector('ui-codigo-de-verificacao code')?.textContent).toBe('abc');
+    expect(tela.textContent).not.toMatch(/SHA-256|Resumo do texto/u);
+  });
+
   it('acompanha a marcação feita por código: o erro e o aria-invalid saem e voltam', async () => {
     const aceite = new FormControl(false, { nonNullable: true });
     const fixture = montar(aceite);

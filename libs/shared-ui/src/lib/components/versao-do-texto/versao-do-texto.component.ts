@@ -4,13 +4,14 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 import { formatarDataBr } from '@uniplus/shared-utils';
 import { of, startWith, switchMap } from 'rxjs';
+import { CodigoDeVerificacaoComponent } from '../codigo-de-verificacao/codigo-de-verificacao';
 
 let proximoSufixo = 0;
 
 @Component({
   selector: 'ui-versao-do-texto',
   standalone: true,
-  imports: [ReactiveFormsModule, TextoFormatadoComponent],
+  imports: [ReactiveFormsModule, TextoFormatadoComponent, CodigoDeVerificacaoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './versao-do-texto.component.html',
   styleUrl: './versao-do-texto.component.css',

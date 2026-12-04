@@ -2,11 +2,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  container-type: inline-size;
 }
 
 .ui-versao-do-texto__detalhes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -35,9 +36,29 @@
   background: var(--color-surface-card);
 }
 
-.ui-versao-do-texto__resumo {
-  overflow-wrap: anywhere;
-  word-break: break-all;
+.ui-versao-do-texto__detalhes p {
+  margin: 0;
+}
+
+@container (min-width: 40rem) {
+  .ui-versao-do-texto__detalhes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ui-versao-do-texto__codigo {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Reserve espaço para vários grupos de 8 caracteres ao lado dos outros dados. */
+@container (min-width: 50rem) {
+  .ui-versao-do-texto__detalhes {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .ui-versao-do-texto__codigo {
+    grid-column: auto;
+  }
 }
 
 .ui-versao-do-texto__aceite {
@@ -50,13 +71,6 @@
 
 .ui-versao-do-texto__erro {
   font-size: inherit;
-}
-
-@media (max-width: 480px) {
-  .ui-versao-do-texto__detalhes {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
 }
 
 @media (max-height: 600px) {
