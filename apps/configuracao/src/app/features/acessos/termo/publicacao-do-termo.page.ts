@@ -10,6 +10,7 @@ import {
   SpinnerComponent,
   TagComponent,
 } from '@uniplus/shared-ui/components';
+import { EditorDeTextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoCampoComFormato } from '../../../shared/formulario';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';
@@ -29,6 +30,7 @@ const ID_DO_TITULO = 'cfg-publicacao-do-termo-titulo';
     DateBrPipe,
     AlertComponent,
     EmptyStateComponent,
+    EditorDeTextoFormatadoComponent,
     FalhaDeLeituraComponent,
     PagerComponent,
     RecusaDaLeituraComponent,

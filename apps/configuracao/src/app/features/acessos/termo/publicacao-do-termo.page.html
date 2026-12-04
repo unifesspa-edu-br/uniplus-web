@@ -101,26 +101,25 @@
       >{{ erro }}</ui-alert
     >
     }
-    <label class="field form-grid__full" [class.is-error]="erroDoCampo('texto')">
-      <span class="field__label is-required">Texto da versão nova</span>
-      <textarea
-        class="textarea"
-        rows="12"
+    <div class="form-grid__full">
+      <ui-editor-de-texto-formatado
         formControlName="texto"
-        aria-required="true"
-        [attr.maxlength]="limites.textoMaximo"
-        [attr.aria-invalid]="erroDoCampo('texto') ? 'true' : null"
-        [attr.aria-describedby]="
+        campoId="cfg-termo-texto"
+        rotulo="Texto da versão nova"
+        [obrigatorio]="true"
+        [invalido]="!!erroDoCampo('texto')"
+        [descritoPor]="
           erroDoCampo('texto') ? 'cfg-termo-texto-dica cfg-termo-texto-erro' : 'cfg-termo-texto-dica'
         "
-      ></textarea>
+        [limiteDeCaracteres]="limites.textoMaximo"
+      />
       <span class="field__hint" id="cfg-termo-texto-dica"
         >Entre {{ limites.textoMinimo }} e {{ limites.textoMaximo }} caracteres.</span
       >
       @if (erroDoCampo('texto'); as erro) {
       <span class="field__error" id="cfg-termo-texto-erro" role="alert">{{ erro }}</span>
       }
-    </label>
+    </div>
     <label class="field form-grid__full" [class.is-error]="erroDoCampo('ato')">
       <span class="field__label is-required">Ato que aprova a versão</span>
       <input
