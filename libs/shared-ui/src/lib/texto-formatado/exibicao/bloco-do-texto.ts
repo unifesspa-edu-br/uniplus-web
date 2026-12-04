@@ -19,6 +19,6 @@ import { TrechosDoTextoComponent } from './trechos-do-texto';
 })
 export class BlocoDoTextoComponent {
   readonly bloco = input.required<BlocoDoTexto>();
-  readonly niveis = input.required<number[]>();
+  readonly niveis = input.required<Map<BlocoDoTexto, number>>();
   protected readonly destaques = DESTAQUES;
 }

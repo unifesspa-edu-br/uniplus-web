@@ -2,7 +2,7 @@ import type { EstadoDeEdicao } from './aplicar-comando';
 
 type Formatador = (texto: string) => string;
 
-function fimDoPrefixo(linha: string): number {
+export function fimDoPrefixo(linha: string): number {
   let fim = 0;
   let prefixo: RegExpMatchArray | null;
   while ((prefixo = linha.slice(fim).match(/^[ \t]*(?:>[ \t]*|(?:[-+*]|\d+[.)]|#{1,6})[ \t]+)/))) {
@@ -62,4 +62,24 @@ export function formatarLinhas(
       return resultado;
     })
     .join('');
+}
+
+function partesDaLinha(texto: string): string[] {
+  const fim = fimDoPrefixo(texto);
+  const conteudo = texto.slice(fim);
+  if (!conteudo.startsWith('|') || /^\|[\s|:-]+\|?\s*$/.test(conteudo))
+    return [texto.slice(0, fim), conteudo];
+  return [texto.slice(0, fim), ...conteudo.split(/((?<!\\)\|)/)];
+}
+
+export function separarConteudo(estado: EstadoDeEdicao): EstadoDeEdicao[] {
+  let posicao = 0;
+  return partesDaLinha(estado.texto).map((texto, indice) => {
+    const inicio = Math.max(0, estado.inicio - posicao, texto.search(/\S|$/));
+    const fim = Math.min(texto.trimEnd().length, estado.fim - posicao);
+    posicao += texto.length;
+    if (!indice || texto === '|' || /^\|[\s|:-]+\|?\s*$/.test(texto))
+      return { texto, inicio: 0, fim: 0 };
+    return { texto, inicio, fim };
+  });
 }

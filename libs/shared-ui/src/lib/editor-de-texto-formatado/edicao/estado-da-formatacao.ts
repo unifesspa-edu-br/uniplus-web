@@ -1,21 +1,48 @@
 import type { EstadoDeEdicao } from './aplicar-comando';
+import { linhaSemPrefixo, segmentos } from './segmentos-de-marca';
 
 export type Alternancia = 'negrito' | 'italico' | 'titulo' | 'subtitulo' | 'lista' | 'numerada';
 type Marca = { inicio: number; fim: number; tamanho: number };
 
 function marcas(texto: string): Marca[] {
-  const pilha: { inicio: number; tamanho: number }[] = [];
+  let pilha: { inicio: number; tamanho: number }[] = [];
+  let externa: typeof pilha | undefined;
   const resultado: Marca[] = [];
-  for (let i = 0; i < texto.length; i++) {
-    if (texto[i] !== '*' || (i > 0 && texto[i - 1] === '\\')) continue;
-    let fim = i;
-    while (texto[fim] === '*') fim++;
-    const anterior = texto[i - 1] ?? ' ';
-    const seguinte = texto[fim] ?? ' ';
-    processarMarcas({ pilha, resultado }, { inicio: i, quantidade: fim - i, anterior, seguinte });
-    i = fim - 1;
+  for (const parte of segmentos(texto)) {
+    if (parte.tipo === 'abre-link') {
+      externa = pilha;
+      pilha = [];
+    } else if (parte.tipo === 'fecha-link') pilha = externa ?? [];
+    else if (ehSeparadorDeCelula(texto, parte) || separaBlocos(texto, parte)) pilha = [];
+    else if (!parte.protegido) lerMarcas(texto, parte.inicio, parte.fim, { pilha, resultado });
   }
   return resultado;
+}
+
+function separaBlocos(texto: string, parte: { inicio: number; fim: number }): boolean {
+  const trecho = texto.slice(parte.inicio, parte.fim);
+  if (!/^(?:\r\n|\r|\n)$/.test(trecho)) return false;
+  return !linhaSemPrefixo(texto, parte.inicio) || !linhaSemPrefixo(texto, parte.fim);
+}
+
+function ehSeparadorDeCelula(texto: string, parte: { inicio: number; fim: number }): boolean {
+  const inicioLinha = texto.lastIndexOf('\n', parte.inicio - 1) + 1;
+  return (
+    texto.slice(parte.inicio, parte.fim) === '|' &&
+    /^\s*\|/.test(texto.slice(inicioLinha, parte.inicio + 1))
+  );
+}
+
+function lerMarcas(texto: string, inicio: number, limite: number, leitura: Leitura): void {
+  for (let i = inicio; i < limite; i++) {
+    if (texto[i] !== '*') continue;
+    let fim = i;
+    while (fim < limite && texto[fim] === '*') fim++;
+    const anterior = texto[i - 1] ?? ' ';
+    const seguinte = texto[fim] ?? ' ';
+    processarMarcas(leitura, { inicio: i, quantidade: fim - i, anterior, seguinte });
+    i = fim - 1;
+  }
 }
 
 type Leitura = { pilha: { inicio: number; tamanho: number }[]; resultado: Marca[] };
@@ -23,9 +50,26 @@ type Grupo = { inicio: number; quantidade: number; anterior: string; seguinte: s
 
 function processarMarcas(leitura: Leitura, grupo: Grupo): void {
   let { inicio, quantidade } = grupo;
-  if (!/\s/.test(grupo.anterior))
-    ({ inicio, quantidade } = fecharMarcas(leitura, inicio, quantidade));
-  if (!/\s/.test(grupo.seguinte)) abrirMarcas(leitura.pilha, inicio, quantidade);
+  if (podeFechar(grupo)) ({ inicio, quantidade } = fecharMarcas(leitura, inicio, quantidade));
+  if (podeAbrir(grupo)) abrirMarcas(leitura.pilha, inicio, quantidade);
+}
+
+function pontuacao(caractere: string): boolean {
+  return /[\p{P}\p{S}]/u.test(caractere);
+}
+
+function podeAbrir(grupo: Grupo): boolean {
+  const { anterior, seguinte } = grupo;
+  return (
+    !/\s/u.test(seguinte) && (!pontuacao(seguinte) || /\s/u.test(anterior) || pontuacao(anterior))
+  );
+}
+
+function podeFechar(grupo: Grupo): boolean {
+  const { anterior, seguinte } = grupo;
+  return (
+    !/\s/u.test(anterior) && (!pontuacao(anterior) || /\s/u.test(seguinte) || pontuacao(seguinte))
+  );
 }
 
 function fecharMarcas(
@@ -55,11 +99,7 @@ function abrirMarcas(
 }
 
 export function marcaSelecionada(estado: EstadoDeEdicao, tamanho: number): Marca | undefined {
-  const inicio = estado.inicio ? estado.texto.lastIndexOf('\n', estado.inicio - 1) + 1 : 0;
-  const fim = estado.texto.indexOf('\n', estado.fim);
-  const linha = estado.texto.slice(inicio, fim < 0 ? undefined : fim);
-  return marcas(linha)
-    .map((m) => ({ ...m, inicio: m.inicio + inicio, fim: m.fim + inicio }))
+  return marcas(estado.texto)
     .filter((m) => m.tamanho === tamanho && contemSelecao(m, estado))
     .sort((a, b) => b.inicio - a.inicio)[0];
 }

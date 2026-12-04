@@ -61,3 +61,24 @@ describe('itálico', () => {
     });
   });
 });
+
+it.each(['https://example.org/c*d', 'https://example.org/a(b)*c'])(
+  'preserva o destino %s ao aplicar itálico no rótulo com asterisco',
+  (endereco) => {
+    const texto = `[a*b](${endereco})`;
+    const resultado = aplicarComando({ texto, inicio: 3, fim: 4 }, 'italico').texto;
+    const esperado = texto;
+    expect(resultado).toBe(esperado);
+    expect(lerTexto(resultado)).toEqual(lerTexto(esperado));
+  },
+);
+
+it.each(['negrito', 'italico'] as const)('preserva marcas no destino ao aplicar %s', (comando) => {
+  const endereco = 'https://example.org/a_b*c';
+  const texto = `[x](${endereco})`;
+  const marca = comando === 'negrito' ? '**' : '*';
+  const resultado = aplicarComando({ texto, inicio: 1, fim: 2 }, comando).texto;
+  expect(resultado).toBe(`[${marca}x${marca}](${endereco})`);
+  expect(lerTexto(resultado)).toEqual(lerTexto(`[${marca}x${marca}](${endereco})`));
+  expect(lerTexto(resultado).blocos[0]).toMatchObject({ trechos: [{ endereco }] });
+});

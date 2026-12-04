@@ -10,9 +10,15 @@ it.each([
 ] as const)('preserva espaços ao redor: %s', (comando, esperado) => {
   expect(aplicar('  texto ', comando)).toBe(esperado);
 });
-it.each(['negrito', 'italico'] as const)('trata espaços como seleção vazia: %s', (comando) => {
-  expect(aplicar('  ', comando)).toBe(aplicar('', comando) + '  ');
-});
+it.each(['negrito', 'italico'] as const)(
+  'preserva espaços selecionados e insere texto apenas com cursor vazio: %s',
+  (comando) => {
+    expect(aplicar('  ', comando)).toBe('  ');
+    expect(aplicarComando({ texto: '  ', inicio: 0, fim: 0 }, comando).texto).toBe(
+      aplicar('', comando) + '  ',
+    );
+  },
+);
 it.each(['negrito', 'italico'] as const)('envolve cada parágrafo: %s', (comando) => {
   const marca = comando === 'negrito' ? '**' : '*';
   expect(aplicar('a\n\nb', comando)).toBe(`${marca}a${marca}\n\n${marca}b${marca}`);

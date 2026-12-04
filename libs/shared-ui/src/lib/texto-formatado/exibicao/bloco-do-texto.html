@@ -1,4 +1,4 @@
-@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (niveis()[atual.nivel]) {
+@let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (niveis().get(atual)) {
 @case (2) {
 <h2 class="u-h2">
   <ui-trechos-do-texto [trechos]="atual.trechos" />

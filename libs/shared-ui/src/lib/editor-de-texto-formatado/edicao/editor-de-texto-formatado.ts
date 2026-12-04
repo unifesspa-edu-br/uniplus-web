@@ -13,7 +13,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { TextoFormatadoComponent, enderecoPermitido } from '@uniplus/shared-ui/texto-formatado';
+import {
+  TextoFormatadoComponent,
+  enderecoPermitido,
+  rotuloSimples,
+} from '@uniplus/shared-ui/texto-formatado';
 import { DialogComponent } from '@uniplus/shared-ui/components';
 import { criarLink, selecionarConteudo } from './link-do-editor';
 import { AvisosDoEditor } from './avisos-do-editor';
@@ -22,6 +26,7 @@ import { acaoDoAtalho, type AcaoDoEditor } from './atalhos-do-editor';
 import { aplicarComando, type ComandoDeFormatacao, type EstadoDeEdicao } from './aplicar-comando';
 import { HistoricoDeEdicao } from './historico-de-edicao';
 import { continuarLista, emLista, mudarNivel } from './teclas-de-lista';
+import { preservarEnter, preservarPalavras } from './texto-preservado';
 import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
 
 @Component({
@@ -177,7 +182,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.selecaoDoLink = estado;
     const conteudo = selecionarConteudo(estado);
     this.enderecoLink.set('');
-    this.textoLink.set(conteudo.texto.slice(conteudo.inicio, conteudo.fim));
+    this.textoLink.set(rotuloSimples(conteudo.texto.slice(conteudo.inicio, conteudo.fim)));
     this.erroLink.set(false);
     this.avisoDeLimite.set('');
     this.dialogoLink.set(true);
@@ -188,13 +193,17 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     else this.textoLink.set(valor);
   }
   protected confirmarLink(): void {
-    const endereco = this.enderecoLink().replace(/ /g, '%20').replace(/\)/g, '%29');
+    const endereco = this.enderecoLink()
+      .replace(/ /g, '%20')
+      .replace(/\(/g, '%28')
+      .replace(/\)/g, '%29')
+      .replace(/\|/g, '%7C');
     if (!enderecoPermitido(endereco)) return this.erroLink.set(true);
     const atual = this.selecaoDoLink;
     if (!atual) return;
     const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
     this.avisoDeLimite.set('');
-    if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
+    if (this.excedeLimite(resultado.texto.length, 'formatação')) return this.fecharLink(atual);
     this.historico.registrar(atual);
     this.fecharLink(resultado, true);
   }
@@ -271,6 +280,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   }
   protected atalho(evento: KeyboardEvent): void {
     if (this.compondo || evento.isComposing) return;
+    if (['Shift', 'Control', 'Alt', 'Meta'].includes(evento.key)) return;
     if (evento.key === 'Escape') return this.liberarTab(evento);
     const liberado = this.tabLiberado;
     this.tabLiberado = false;
@@ -303,11 +313,16 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
           : undefined;
     if (!resultado) return false;
     evento.preventDefault();
-    if (resultado.texto === atual.texto) return true;
-    this.aplicarLista(atual, resultado);
+    this.aplicarLista(atual, this.protegerLista(evento.key, atual, resultado));
     return true;
   }
+  private protegerLista(tecla: string, atual: EstadoDeEdicao, resultado: EstadoDeEdicao) {
+    return tecla === 'Enter'
+      ? preservarEnter(atual, resultado)
+      : preservarPalavras(atual, resultado);
+  }
   private aplicarLista(atual: EstadoDeEdicao, resultado: EstadoDeEdicao): void {
+    if (resultado.texto === atual.texto) return;
     this.avisoDeLimite.set('');
     if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
     this.historico.registrar(atual);

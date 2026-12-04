@@ -1,6 +1,6 @@
 import type { EstadoDeEdicao } from './aplicar-comando';
 
-const item = /^(\s*)((?:>\s*)?)([-*+]|\d+[.)])([ \t]+)(.*)$/;
+const item = /^((?:[ \t]*>[ \t]?)?)([ \t]*)([-*+]|\d+[.)])([ \t]+)(.*)$/;
 
 function trocar(
   estado: EstadoDeEdicao,
@@ -38,10 +38,10 @@ function sairDoItem(
   fim: number,
   partes: RegExpMatchArray,
 ): EstadoDeEdicao {
-  const recuo = partes[1];
+  const recuo = partes[2];
   const linha = recuo.length
-    ? recuo.slice(0, Math.max(0, recuo.length - 4)) + partes[2] + partes[3] + partes[4]
-    : partes[2];
+    ? partes[1] + recuo.slice(0, Math.max(0, recuo.length - 4)) + partes[3] + partes[4]
+    : partes[1];
   return trocar(estado, inicio, fim, linha);
 }
 
@@ -52,26 +52,52 @@ export function continuarLista(estado: EstadoDeEdicao): EstadoDeEdicao | undefin
   if (!partes) return undefined;
   if (!partes[5].trim() && estado.fim <= fim) return sairDoItem(estado, inicio, fim, partes);
   const quebra = estado.texto.includes('\r\n') ? '\r\n' : '\n';
+  const conteudo = inicio + partes[0].length - partes[5].length;
+  if (estado.inicio === estado.fim && estado.inicio <= conteudo) {
+    const resultado = trocar(estado, inicio, inicio, quebra);
+    const cursor = estado.inicio + quebra.length;
+    return { ...resultado, inicio: cursor, fim: cursor };
+  }
   return trocar(estado, estado.inicio, estado.fim, quebra + prefixoSeguinte(partes));
+}
+
+function podeRecuar(anterior: string, atual: RegExpMatchArray): boolean {
+  const partes = anterior.match(item);
+  if (!partes || partes[2].length !== atual[2].length || partes[1] !== atual[1]) return false;
+  return partes[3].replace(/^\d+/, '') === atual[3].replace(/^\d+/, '');
 }
 
 function mudarLinha(linha: string, subir: boolean, anterior: string): string {
   const partes = linha.match(item);
   if (!partes) return linha;
-  const recuo = partes[1];
+  const recuo = partes[2];
   if (subir && !recuo) return linha;
   const novoRecuo = subir ? recuo.slice(0, Math.max(0, recuo.length - 4)) : recuo + '    ';
   const anteriorItem = anterior.match(item);
-  const primeiro = !anteriorItem || anteriorItem[1].length <= recuo.length;
+  const primeiro = !anteriorItem || anteriorItem[2].length <= recuo.length;
   const marcador = !subir && primeiro ? partes[3].replace(/^\d+/, '1') : partes[3];
-  return novoRecuo + partes[2] + marcador + partes[4] + partes[5];
+  return partes[1] + novoRecuo + marcador + partes[4] + partes[5];
+}
+
+function numerarGrupo(linha: string, nova: string, anterior: string, transformada: string): string {
+  const partes = linha.match(item);
+  const numero = transformada.match(item)?.[3].match(/^\d+/)?.[0];
+  if (!partes || !numero || !/^\d/.test(partes[3]) || !podeRecuar(anterior, partes)) return nova;
+  return nova.replace(/^(\s*(?:>\s*)?)\d+/, `$1${Number(numero) + 1}`);
 }
 
 function transformarLinhas(linhas: string[], subir: boolean, anterior: string): string[] {
+  const anteriores = new Map<number, { linha: string; nova: string }>();
   return linhas.map((linha) => {
-    if (/^\r?\n$/.test(linha)) return linha;
-    const nova = mudarLinha(linha, subir, anterior);
-    anterior = nova;
+    if (!linha.trim()) return linha;
+    let nova = mudarLinha(linha, subir, anterior);
+    const recuo = linha.match(item)?.[2].length ?? 0;
+    const anteriorNivel = anteriores.get(recuo);
+    if (!subir && anteriorNivel)
+      nova = numerarGrupo(linha, nova, anteriorNivel.linha, anteriorNivel.nova);
+    for (const nivel of anteriores.keys()) if (nivel > recuo) anteriores.delete(nivel);
+    anteriores.set(recuo, { linha, nova });
+    anterior = linha;
     return nova;
   });
 }
@@ -92,6 +118,33 @@ function resultadoNivel(
   };
 }
 
+function linhasAnteriores(texto: string): string[] {
+  return texto
+    .replace(/\r?\n$/, '')
+    .split(/\r?\n/)
+    .reverse();
+}
+
+function itemAnterior(texto: string, linha: string, inicio: number): string {
+  const recuo = linha.match(item)?.[2].length ?? 0;
+  let vazias = 0;
+  for (const anterior of linhasAnteriores(texto.slice(0, texto.indexOf(linha, inicio)))) {
+    if (!anterior.trim() && ++vazias <= 1) continue;
+    const partes = anterior.match(item);
+    if (!partes) return '';
+    if (partes[2].length <= recuo) return anterior;
+    vazias = 0;
+  }
+  return '';
+}
+
+function selecaoInvalida(linhas: string[]): boolean {
+  return (
+    /\r?\n[ \t]*\r?\n[ \t]*\r?\n/.test(linhas.join('')) ||
+    linhas.some((linha) => linha.trim() && !item.test(linha))
+  );
+}
+
 export function mudarNivel(estado: EstadoDeEdicao, subir: boolean): EstadoDeEdicao | undefined {
   const inicio = inicioDaLinha(estado.texto, estado.inicio);
   const ultima =
@@ -100,9 +153,10 @@ export function mudarNivel(estado: EstadoDeEdicao, subir: boolean): EstadoDeEdic
       : estado.fim;
   const fim = fimDaLinha(estado.texto, ultima);
   const linhas = estado.texto.slice(inicio, fim).split(/(\r?\n)/);
-  if (!linhas.some((linha) => item.test(linha))) return undefined;
-  const anterior = estado.texto
-    .slice(inicioDaLinha(estado.texto, Math.max(0, inicio - 1)), Math.max(0, inicio - 1))
-    .replace(/\r$/, '');
+  const partes = linhas.find((linha) => item.test(linha))?.match(item);
+  if (!partes) return undefined;
+  if (!subir && selecaoInvalida(linhas)) return estado;
+  const anterior = itemAnterior(estado.texto, partes[0], inicio);
+  if (!subir && !podeRecuar(anterior, partes)) return estado;
   return resultadoNivel(estado, inicio, fim, transformarLinhas(linhas, subir, anterior));
 }

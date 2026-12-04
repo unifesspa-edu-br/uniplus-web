@@ -37,10 +37,28 @@ describe('formatacao de destaque', () => {
     );
   });
 
-  it('preserva linhas vazias e prefixos aninhados', () => {
-    expect(aplicar('> [!erro]\n> primeira\n>\n> > segunda', 'negrito')).toBe(
-      '> [!erro]\n> **primeira**\n>\n> > **segunda**',
-    );
+  it('recusa marcar citação aninhada em destaque que a leitura não aceita', () => {
+    const texto = '> [!erro]\n> primeira\n>\n> > segunda';
+    const resultado = aplicar(texto, 'negrito');
+    expect(resultado).toBe(texto);
+    expect(lerTexto(resultado)).toEqual(lerTexto(texto));
+  });
+
+  it.each([
+    ['negrito', '**', 'enfaseForte'],
+    ['italico', '*', 'enfase'],
+  ] as const)('aplica %s ao destaque de informação suportado', (comando, marca, tipo) => {
+    const resultado = aplicar('> [!INFORMACAO]\n> texto', comando);
+    expect(resultado).toBe(`> [!INFORMACAO]\n> ${marca}texto${marca}`);
+    expect(lerTexto(resultado)).toMatchObject({
+      avisos: [],
+      blocos: [
+        {
+          tipo: 'destaque',
+          blocos: [{ tipo: 'paragrafo', trechos: [{ tipo, trechos: [{ texto: 'texto' }] }] }],
+        },
+      ],
+    });
   });
 
   it.each(['INFORMACAO', 'ERRO', 'ATENCAO', 'SUCESSO'])('preserva a declaracao %s', (tipo) => {
