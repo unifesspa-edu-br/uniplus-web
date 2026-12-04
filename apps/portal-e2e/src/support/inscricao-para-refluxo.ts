@@ -55,7 +55,7 @@ function regrasDaPagina(
   };
 }
 
-const formulario: FormularioApresentadoDoProcessoDto = {
+export const formulario: FormularioApresentadoDoProcessoDto = {
   codigo: 'INSCRICAO',
   obrigatorio: true,
   comprovacaoDocumental: null,
@@ -93,7 +93,7 @@ const formulario: FormularioApresentadoDoProcessoDto = {
     },
   },
 };
-const avaliacao = {
+export const avaliacao = {
   modalidades: {
     derivada: true,
     situacao: { codigo: 'CONCORRE', rotulo: 'Concorrendo' },
@@ -133,7 +133,7 @@ function respostasDaInscricao(enviada: boolean): InscricaoDto['formulario'] {
   };
 }
 
-function inscricao(enviada: boolean): InscricaoDto {
+export function inscricao(enviada: boolean): InscricaoDto {
   return {
     id: '0199e000-0000-7000-8000-0000000000e1',
     processoSeletivoId: PROCESSO_ID,
