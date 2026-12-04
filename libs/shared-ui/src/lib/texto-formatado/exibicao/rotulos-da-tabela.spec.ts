@@ -1,22 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { TextoFormatadoComponent } from './texto-formatado';
 
-describe('rótulos das células', () => {
+describe('semântica da tabela', () => {
   it.each([
     '| Nome | **Prazo** |\n| --- | --- |\n| Ana | Hoje |\n| Bia | Amanhã |',
     '| *Nome* | [Prazo](mailto:contato@example.org) | **Situação** |\n| --- | --- | --- |\n| Ana | Hoje | Aberta |',
-  ])('associa cada célula ao texto do cabeçalho', (texto) => {
+  ])('mantém cabeçalhos de coluna e células na tabela', (texto) => {
     const fixture = TestBed.createComponent(TextoFormatadoComponent);
     fixture.componentRef.setInput('texto', texto);
     fixture.detectChanges();
-    const tabela = (fixture.nativeElement as HTMLElement).querySelector('table');
-    expect(tabela).not.toBeNull();
-    if (!tabela) throw new Error('Tabela não encontrada');
-    const cabecalhos = Array.from(tabela.querySelectorAll('th'), (th) => th.textContent?.trim());
-    for (const linha of tabela.querySelectorAll('tbody tr')) {
-      Array.from(linha.querySelectorAll('td')).forEach((celula, indice) => {
-        expect(celula.getAttribute('data-label')).toBe(cabecalhos[indice]);
-      });
-    }
+    const regiao = (fixture.nativeElement as HTMLElement).querySelector('[role="region"]');
+    expect(regiao?.getAttribute('tabindex')).toBe('0');
+    expect(regiao?.getAttribute('aria-label')).toBeTruthy();
+    const tabela = regiao?.querySelector('table');
+    expect(tabela?.querySelector('thead')).not.toBeNull();
+    expect(tabela?.querySelectorAll('thead th[scope="col"]').length).toBeGreaterThan(0);
+    expect(tabela?.querySelectorAll('tbody td').length).toBeGreaterThan(0);
+    expect(regiao?.classList.contains('table-responsive')).toBe(false);
   });
 });

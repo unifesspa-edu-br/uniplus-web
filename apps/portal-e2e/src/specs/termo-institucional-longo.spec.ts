@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Locator } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirDemonstracao } from '../support/demonstracao-do-texto';
 import { capturarEmFatias } from '../support/capturas-em-fatias';
@@ -29,13 +29,10 @@ for (const termo of termosInstitucionais) {
     test(`${termo.nome}: rótulos acessíveis em ${largura}px`, async ({ page }) => {
       await page.setViewportSize({ width: largura, height: 720 });
       await abrirDemonstracao(page, termo.texto);
-      const tabela = page.locator('ui-texto-formatado table').last();
-      const celulas = tabela.locator('tbody td');
-      await expect(celulas).toHaveCount(2);
-      await expect(celulas.nth(0)).toHaveAttribute('data-label', 'Item');
-      await expect(celulas.nth(1)).toHaveAttribute('data-label', 'Descrição');
-      await expect(tabela.getByRole('cell', { name: /Item\s+Exemplo/i })).toHaveCount(1);
-      await expect(tabela.getByRole('cell', { name: /Descrição\s+Conteúdo/i })).toHaveCount(1);
+      await conferirTabela(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        largura,
+      );
     });
   }
 }
@@ -125,4 +122,24 @@ async function conferirIconesImpressos(page: Page) {
     expect(medida.caixa.width * medida.caixa.height).toBeGreaterThan(0);
     expect(medida.mascara).toBe('none');
   }
+}
+
+async function conferirTabela(page: Page): Promise<void> {
+  const regiao = page.locator('ui-texto-formatado .texto-formatado__tabela').last();
+  const tabela = regiao.locator('table');
+  await expect(regiao).toHaveAttribute('tabindex', '0');
+  await regiao.focus();
+  await expect(regiao).toBeFocused();
+  await expect(tabela.locator('thead')).toBeVisible();
+  await expect(tabela.locator('thead th[scope="col"]')).toHaveCount(2);
+  await expect(tabela.getByRole('cell', { name: 'Exemplo' })).toHaveCount(1);
+  await expect(tabela.getByRole('cell', { name: 'Conteúdo' })).toHaveCount(1);
+  await conferirEstilosDaTabela(tabela);
+  expect(await regiao.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto');
+}
+
+async function conferirEstilosDaTabela(tabela: Locator): Promise<void> {
+  expect(await tabela.evaluate((el) => getComputedStyle(el).display)).toBe('table');
+  const celula = tabela.locator('td').first();
+  expect(await celula.evaluate((el) => getComputedStyle(el).display)).toBe('table-cell');
 }

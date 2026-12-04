@@ -8,7 +8,7 @@
     content: ' (' attr(href) ')';
     overflow-wrap: anywhere;
   }
-  .texto-formatado .table-responsive {
+  .texto-formatado .texto-formatado__tabela {
     overflow: visible;
   }
 }
