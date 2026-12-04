@@ -16,7 +16,14 @@ const isCI = !!process.env['CI'];
 // o Playwright tenta subir de novo na porta já ocupada e aborta.
 const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 
-const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo)\.spec\.ts$/;
+/**
+ * A prova real do aceite do termo publica uma versão global do termo na API e deixa pessoas de teste
+ * com pendência; por isso só entra na execução quando pedida: `E2E_ACEITE_REAL=1`, com
+ * `--project=aceite-do-termo-real`, contra a API que declara `exigeNovoAceiteDeQuemJaTemAcesso`.
+ */
+const RODAR_ACEITE_REAL = process.env['E2E_ACEITE_REAL'] === '1';
+
+const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo|termo-real)\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
   /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)|revisao-e-aceite-sem-corte-em-tela-estreita|navegacao-das-secoes-sem-corte-em-tela-estreita|etapas-da-inscricao-sem-corte-em-tela-estreita)\.spec\.ts$/;
@@ -118,6 +125,16 @@ export default defineConfig({
         ]
       : []),
 
+    ...(RODAR_ACEITE_REAL
+      ? [
+          {
+            name: 'aceite-do-termo-real',
+            testMatch: /.*\.termo-real\.spec\.ts$/,
+            workers: 1,
+            use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } },
+          },
+        ]
+      : []),
     ...AAA_PROJECTS,
     ...LARGURAS_DA_JANELA_DE_ACEITE.map(({ largura, altura, celular }) => ({
       name: `aceite-do-termo-${largura}`,
