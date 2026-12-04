@@ -70,7 +70,7 @@ describe('PERMISSAO.autorizacao', () => {
     ]).toEqual(['autorizacao:concessoes:administrar', 'autorizacao:concessoes:consultar']);
   });
 
-  it('declara a publicação do termo de responsabilidade', () => {
+  it('declara a publicação do termo de confidencialidade e responsabilidade', () => {
     expect(PERMISSAO.autorizacao.termosPublicar).toBe('autorizacao:termos:publicar');
   });
 
