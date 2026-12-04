@@ -17,7 +17,7 @@ const isCI = !!process.env['CI'];
 const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 const storageStateAdmin = path.resolve(__dirname, STORAGE_STATE_PATH_ADMIN);
 
-const EXCLUDED_FROM_DEFAULT_PROJECTS = /(.*\.aaa\.spec\.ts|auth\.setup\.ts)$/;
+const EXCLUDED_FROM_DEFAULT_PROJECTS = /(.*\.aaa\.spec\.ts|auth\.setup\.ts|.*\.flow\.spec\.ts)$/;
 
 const AAA_VIEWPORTS = [
   { name: '320', viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
@@ -100,6 +100,13 @@ export default defineConfig({
           },
         ]
       : []),
+
+    {
+      name: 'fluxo-chromium',
+      testMatch: /.*\.flow\.spec\.ts/,
+      dependencies: ['auth-setup'],
+      use: { ...devices['Desktop Chrome'], storageState: storageStateAdmin },
+    },
 
     ...AAA_PROJECTS,
   ],
