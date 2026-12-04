@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirDemonstracao } from '../support/demonstracao-do-texto';
 import { capturarEmFatias } from '../support/capturas-em-fatias';
@@ -17,18 +17,9 @@ for (const termo of termosInstitucionais) {
       await abrirDemonstracao(page, termo.texto);
       expect((await runAxeWcagAA(page)).violations).toEqual([]);
       await assertReflowContract(page);
+      await conferirMarcadores(page);
       await capturarEmFatias(page, info, termo.nome.replaceAll(/[^a-z0-9]+/g, '-'), largura);
-      await page.emulateMedia({ media: 'print' });
-      const icones = page.locator('ui-texto-formatado .destaque svg');
-      await expect(icones).toHaveCount(4);
-      for (const icone of await icones.all()) {
-        const medida = await icone.evaluate((el) => ({
-          caixa: el.getBoundingClientRect().toJSON(),
-          mascara: getComputedStyle(el).maskImage,
-        }));
-        expect(medida.caixa.width * medida.caixa.height).toBeGreaterThan(0);
-        expect(medida.mascara).toBe('none');
-      }
+      await conferirIconesImpressos(page);
     });
   }
 }
@@ -67,7 +58,6 @@ for (const tema of ['light', 'dark', 'contrast'] as const) {
   for (const dimensao of [
     { nome: '390px', largura: 390, altura: 720 },
     { nome: '1280px', largura: 1280, altura: 720 },
-    { nome: 'zoom 200%', largura: 640, altura: 360 },
   ]) {
     test(`termo mais longo: ${tema} em ${dimensao.nome}`, async ({ page }, info) => {
       const preferencia = { ...preferenciaDoProjeto(info.project.name), tema };
@@ -82,5 +72,56 @@ for (const tema of ['light', 'dark', 'contrast'] as const) {
       await expect(alvo).toBeFocused();
       expect(await alvo.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
     });
+  }
+}
+
+test('termo mais longo: reflow em 640 px, equivalente ao zoom de 200%', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'Verificação no Chromium');
+  await page.setViewportSize({ width: 640, height: 360 });
+  await abrirDemonstracao(page, termoMaisLongo.texto);
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+  await assertReflowContract(page);
+  await conferirFoco(page);
+});
+
+test('termo mais longo: texto ampliado a 200%', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'Verificação no Chromium');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await abrirDemonstracao(page, termoMaisLongo.texto);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  await assertReflowContract(page);
+  for (const seletor of ['.portal-scroll', '.texto-formatado']) {
+    const tamanho = await page.locator(seletor).evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    expect(tamanho[0]).toBeLessThanOrEqual(tamanho[1]);
+  }
+  await conferirFoco(page);
+});
+
+async function conferirFoco(page: Page) {
+  const alvo = page.locator('ui-texto-formatado a[href]').first();
+  await alvo.focus();
+  await expect(alvo).toBeFocused();
+  expect(await alvo.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+}
+
+async function conferirMarcadores(page: Page) {
+  for (const lista of await page.locator('ui-texto-formatado ul, ui-texto-formatado ol').all()) {
+    expect(await lista.evaluate((el) => getComputedStyle(el).listStyleType)).not.toBe('none');
+  }
+}
+
+async function conferirIconesImpressos(page: Page) {
+  await page.emulateMedia({ media: 'print' });
+  const icones = page.locator('ui-texto-formatado .destaque svg');
+  await expect(icones).toHaveCount(4);
+  for (const icone of await icones.all()) {
+    const medida = await icone.evaluate((el) => ({
+      caixa: el.getBoundingClientRect().toJSON(),
+      mascara: getComputedStyle(el).maskImage,
+    }));
+    expect(medida.caixa.width * medida.caixa.height).toBeGreaterThan(0);
+    expect(medida.mascara).toBe('none');
   }
 }
