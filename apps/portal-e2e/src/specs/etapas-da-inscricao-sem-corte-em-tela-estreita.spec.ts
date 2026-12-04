@@ -12,6 +12,7 @@ import {
   instalarPreferencia,
   type TemaDaMatriz,
 } from '../support/preferencia-de-acessibilidade';
+import { conferirTextoDoBotao } from '../support/texto-do-botao-sem-corte';
 
 const LARGURAS = [320, 390, 640, 1280, 1920];
 
@@ -29,8 +30,10 @@ async function conferirOcorrencia(page: Page, tema: TemaDaMatriz): Promise<void>
   const acrescentar = page.getByRole('button', { name: /^Acrescentar a / });
   await acrescentar.click();
   const remover = page.getByRole('button', { name: /^Remover Integrante 1/ });
+  // O título da ocorrência é gerado pela aplicação, não pelo rótulo do grupo.
   await expect(remover).toBeVisible();
-  await conferir(page, acrescentar.or(remover));
+  expect((await remover.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await conferir(page, acrescentar);
   await capturarBotoes(page, acrescentar.or(remover), 'grupo-com-ocorrencia', tema);
   await remover.click();
 }
@@ -42,6 +45,8 @@ async function conferirGrupo(page: Page, tema: TemaDaMatriz, largura: number): P
   await expect(acrescentar).toBeVisible();
   await expect(declarar).toBeVisible();
   await conferir(page, acrescentar.or(declarar));
+  await conferirTextoDoBotao(acrescentar, largura);
+  await conferirTextoDoBotao(declarar, largura);
   await capturarBotoes(page, acrescentar.or(declarar), 'grupo', tema);
   await conferirOcorrencia(page, tema);
 }
@@ -51,6 +56,7 @@ async function conferirDocumentos(page: Page, tema: TemaDaMatriz, largura: numbe
   const pendencia = page.getByRole('button', { name: ROTULO_DA_PENDENCIA });
   await expect(pendencia).toBeVisible();
   await conferir(page, pendencia);
+  await conferirTextoDoBotao(pendencia, largura);
   await capturarBotoes(page, pendencia, 'documentos', tema);
 }
 
@@ -61,7 +67,9 @@ for (const tema of ['light', 'dark', 'contrast'] satisfies TemaDaMatriz[]) {
     await instalarPreferencia(page, preferencia);
     await abrirEtapasParaRefluxo(page);
     await conferirPreferenciaAplicada(page, preferencia);
-    await expect(page.getByRole('heading', { name: 'Composição familiar', level: 3 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Composição familiar', level: 3 }),
+    ).toBeVisible();
     for (const largura of LARGURAS) await conferirGrupo(page, tema, largura);
     await avancarParaProximaSecao(page);
     for (const largura of LARGURAS) await conferirDocumentos(page, tema, largura);
