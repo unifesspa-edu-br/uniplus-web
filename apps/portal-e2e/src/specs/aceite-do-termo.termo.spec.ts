@@ -10,6 +10,9 @@ import { simularAceiteDoTermo } from '../support/aceite-do-termo-simulado';
 import {
   aceitar,
   capturar,
+  capturarTrechosDoTermo,
+  capturarTelaBaixa,
+  conferirAceitePeloTeclado,
   CONTINUAR,
   entrar,
   janela,
@@ -31,6 +34,7 @@ test('apresenta o termo e atende às verificações de acessibilidade', async ({
   await simularAceiteDoTermo(page);
   await entrar(page);
   await capturar(page, info, 'aberta');
+  await capturarTrechosDoTermo(page, info);
   await assertReflowContract(page);
   await assertTextSpacingResilience(page);
   expect((await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] })).violations).toEqual([]);
@@ -161,3 +165,23 @@ test('Esc dispensa o termo e devolve o foco', async ({ page }) => {
   await expect(janela(page)).toHaveCount(0);
   await conferirFocoRestaurado(page);
 });
+
+for (const tamanho of [
+  { width: 320, height: 568 },
+  { width: 1280, height: 600 },
+]) {
+  test(`permite alcançar o aceite em ${tamanho.width}×${tamanho.height}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(tamanho);
+    await simularAceiteDoTermo(page);
+    await entrar(page);
+    await capturarTelaBaixa(page, info);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await conferirAceitePeloTeclado(page);
+  });
+}

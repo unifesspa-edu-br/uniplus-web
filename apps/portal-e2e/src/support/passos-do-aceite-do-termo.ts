@@ -32,6 +32,45 @@ export async function capturar(page: Page, info: TestInfo, estado: string): Prom
   await janela(page).screenshot({ path: `${destino}-janela.png` });
 }
 
+export async function capturarTrechosDoTermo(page: Page, info: TestInfo): Promise<void> {
+  const largura = info.project.name.split('-').at(-1);
+  const destino = `tmp/playwright/aceite-do-termo/${largura}`;
+  const dialogo = janela(page);
+  const regiao = dialogo.getByRole('region', { name: /Texto do termo/ });
+  await regiao.evaluate((elemento) => elemento.scrollTo({ top: elemento.scrollHeight }));
+  await expect(regiao).toContainText('Cláusula 8');
+  await dialogo.screenshot({ path: `${destino}-rolada-ate-o-fim-janela.png` });
+}
+
+export async function capturarTelaBaixa(page: Page, info: TestInfo): Promise<void> {
+  const tamanho = page.viewportSize();
+  const destino = `tmp/playwright/aceite-do-termo/${info.project.name}-${tamanho?.width}x${tamanho?.height}`;
+  await page.screenshot({ path: `${destino}-pagina.png` });
+  await janela(page).screenshot({ path: `${destino}-janela.png` });
+}
+
+export async function conferirAceitePeloTeclado(page: Page): Promise<void> {
+  const aceitar = janela(page).getByRole('button', { name: 'Aceitar e continuar' });
+  const continuarSem = janela(page).getByRole('button', { name: /Continuar sem as ações/ });
+  await janela(page).getByRole('button', { name: 'Fechar' }).focus();
+  await avancarAte(page, aceitar);
+  await expect(aceitar).toBeInViewport();
+  await expect(aceitar).toHaveCSS('outline-style', /^(?!none)/);
+  await avancarAte(page, continuarSem);
+  await expect(continuarSem).toBeInViewport();
+  await expect(continuarSem).toHaveCSS('outline-style', /^(?!none)/);
+}
+
+async function avancarAte(page: Page, alvo: Locator): Promise<void> {
+  for (let passo = 0; passo < 8 && !(await alvo.evaluate(estaComOFoco)); passo++) {
+    await page.keyboard.press('Tab');
+    expect(await janela(page).evaluate((dialogo) => dialogo.contains(document.activeElement))).toBe(
+      true,
+    );
+  }
+  await expect(alvo).toBeFocused();
+}
+
 export const ORDEM_DO_TERMO = `
     - dialog "Termo de Confidencialidade e Responsabilidade":
       - heading "Termo de Confidencialidade e Responsabilidade" [level=3]
