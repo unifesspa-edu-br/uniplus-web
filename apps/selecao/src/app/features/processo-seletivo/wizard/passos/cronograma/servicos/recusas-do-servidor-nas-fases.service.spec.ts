@@ -255,7 +255,7 @@ describe('RecusasDoServidorNasFases: a conferir de novo', () => {
     store.patchObjectSection('cronograma', { fases: [fase] });
     recusasNasFases.registrarAlteracao();
   };
-  const estado = (campo: 'produtos' | 'recurso.prazoValor') =>
+  const estado = (campo: 'produtos' | 'recurso.prazoValor' | 'referenciaTemporalDosDados') =>
     recusasNasFases.recusasDaFase('fase-a').find((r) => r.campo === campo)?.aConferir;
 
   beforeEach(() => {
@@ -290,7 +290,7 @@ describe('RecusasDoServidorNasFases: a conferir de novo', () => {
     expect([estado('produtos'), estado('recurso.prazoValor')]).toEqual([false, true]);
   });
 
-  it('preserva a recusa com referência temporal e detecta sua alteração', () => {
+  it('confere a referência temporal à parte do resto da fase', () => {
     const referencia = {
       tipo: ReferenciaTipoCodigo.DATA_ESPECIFICA,
       data: '2027-01-10',
@@ -298,11 +298,29 @@ describe('RecusasDoServidorNasFases: a conferir de novo', () => {
     };
     const fase = { ...COM_REGRA, referenciaTemporalDosDados: referencia };
     alterar(fase);
-    registrar(recusasNasFases, 2, [fase], [recusa('fases[0].produtos')]);
-    expect(estado('produtos')).toBe(false);
+    registrar(
+      recusasNasFases,
+      2,
+      [fase],
+      [recusa('fases[0].produtos'), recusa('fases[0].referenciaTemporalDosDados.data')],
+    );
+    expect([estado('produtos'), estado('referenciaTemporalDosDados')]).toEqual([false, false]);
 
     alterar({ ...fase, referenciaTemporalDosDados: { ...referencia, data: '2027-01-11' } });
-    expect(estado('produtos')).toBe(true);
+    expect([estado('produtos'), estado('referenciaTemporalDosDados')]).toEqual([false, true]);
+  });
+
+  it('alterar o resto da fase não põe a referência temporal a conferir de novo', () => {
+    const fase = {
+      ...COM_REGRA,
+      referenciaTemporalDosDados: { tipo: 'FIM_INSCRICAO', data: null, tipoFaseId: null },
+    };
+    alterar(fase);
+    registrar(recusasNasFases, 2, [fase], [recusa('fases[0].referenciaTemporalDosDados.tipo')]);
+
+    alterar({ ...fase, fim: '2026-04-01T18:00:00-03:00' });
+
+    expect(estado('referenciaTemporalDosDados')).toBe(false);
   });
 
   it('não conta a mudança de posição como alteração da fase', () => {

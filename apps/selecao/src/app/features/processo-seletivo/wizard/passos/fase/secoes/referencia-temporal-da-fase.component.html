@@ -1,0 +1,81 @@
+<h3 class="form-section__title">Data de referência dos dados</h3>
+@if (emConsulta()) {
+  <ui-valor-em-consulta rotulo="Data de referência dos dados desta fase" [valor]="leitura()" />
+} @else {
+  <div class="form-grid">
+    <div class="form-field form-grid__full">
+      <label class="label" [attr.for]="id('referencia-tipo')">
+        Data de referência dos dados desta fase
+      </label>
+      <select
+        #tipo
+        class="select"
+        [attr.id]="id('referencia-tipo')"
+        [disabled]="!edicaoLiberada()"
+        [attr.aria-invalid]="invalido() ? 'true' : null"
+        [attr.aria-describedby]="descritoPor()"
+        (change)="escolherForma(tipo.value)"
+      >
+        @for (opcao of formas(); track opcao.valor) {
+          <option [value]="opcao.valor" [selected]="opcao.valor === forma()">
+            {{ opcao.rotulo }}
+          </option>
+        }
+      </select>
+      <p class="field__hint" [attr.id]="id('referencia-ajuda')">
+        Os dados calculados a partir de uma data, como a idade, que ficam conhecidos nesta fase usam
+        esta data. Sem data própria, vale a data de referência do processo.
+      </p>
+      <div role="alert" [attr.id]="id('referencia-recusa')">
+        @if (recusas().length > 0) {
+          <sel-recusas-do-campo [recusas]="recusas()" />
+        }
+      </div>
+    </div>
+
+    @if (comFase()) {
+      <div class="form-field">
+        <label class="label" [attr.for]="id('referencia-fase')">Fase</label>
+        <select
+          #fase
+          class="select"
+          [attr.id]="id('referencia-fase')"
+          [disabled]="!edicaoLiberada()"
+          [attr.aria-invalid]="invalido() ? 'true' : null"
+          [attr.aria-describedby]="descritoPor()"
+          (change)="escolherFase(fase.value)"
+        >
+          <option value="" [selected]="semFase()">Escolha a fase</option>
+          @for (opcao of fases(); track opcao.tipoFaseId) {
+            <option
+              [value]="opcao.tipoFaseId"
+              [selected]="opcao.tipoFaseId === referencia()?.tipoFaseId"
+            >
+              {{ opcao.ordem }}. {{ opcao.nome }}
+            </option>
+          }
+          @if (faseForaDoCronograma(); as foraDoCronograma) {
+            <option [value]="foraDoCronograma" selected>Fase que não está no cronograma</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (comData()) {
+      <div class="form-field">
+        <label class="label" [attr.for]="id('referencia-data')">Data</label>
+        <input
+          #data
+          class="input"
+          type="date"
+          [attr.id]="id('referencia-data')"
+          [value]="referencia()?.data ?? ''"
+          [disabled]="!edicaoLiberada()"
+          [attr.aria-invalid]="invalido() ? 'true' : null"
+          [attr.aria-describedby]="descritoPor()"
+          (change)="escreverData(data.value)"
+        />
+      </div>
+    }
+  </div>
+}
