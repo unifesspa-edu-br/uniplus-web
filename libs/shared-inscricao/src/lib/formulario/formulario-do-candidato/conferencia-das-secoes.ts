@@ -39,7 +39,6 @@ export interface FontesDaConferencia {
   readonly passosPrefixados: () => readonly PassoPrefixado[];
   readonly exigirSecaoValida: () => boolean;
   readonly aguardaVerificacaoDosDocumentos: () => boolean;
-  readonly problemasDaConfirmacao: () => ReadonlyMap<string, ProblemaDaConfirmacao>;
   /** Os passos como ficariam com estas páginas concluídas; nulo quando as regras não se interpretam. */
   readonly passosComPaginasConcluidas: (
     paginas: ReadonlySet<string>,
@@ -73,6 +72,10 @@ export class ConferenciaDasSecoes {
       titulo: passo.titulo,
       quantidade: pendencias.length,
     })),
+  );
+
+  readonly problemasDaConfirmacao = computed(() =>
+    avaliarConfirmacoes(this.fontes.passos(), this.entradaDasConfirmacoes()),
   );
 
   /** As chaves das seções que têm pendência. */
@@ -120,7 +123,7 @@ export class ConferenciaDasSecoes {
   }
 
   private pendenciasDoPasso(passo: PassoDoFormulario): PendenciaDoPasso[] {
-    return pendenciasDo(passo, this.preenchimentoCom(this.fontes.problemasDaConfirmacao()));
+    return pendenciasDo(passo, this.preenchimentoCom(this.problemasDaConfirmacao()));
   }
 
   private preenchimentoCom(
