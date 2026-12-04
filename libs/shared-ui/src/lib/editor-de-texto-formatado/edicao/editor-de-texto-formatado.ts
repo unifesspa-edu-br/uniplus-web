@@ -19,6 +19,7 @@ import { BarraDeFormatacaoComponent } from './barra-de-formatacao';
 import { acaoDoAtalho, type AcaoDoEditor } from './atalhos-do-editor';
 import { aplicarComando, type ComandoDeFormatacao, type EstadoDeEdicao } from './aplicar-comando';
 import { HistoricoDeEdicao } from './historico-de-edicao';
+import { continuarLista, emLista, mudarNivel } from './teclas-de-lista';
 import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
 
 @Component({
@@ -51,6 +52,8 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   private readonly historico = new HistoricoDeEdicao(inject(RELOGIO_DO_EDITOR));
   private anterior: EstadoDeEdicao = { texto: '', inicio: 0, fim: 0 };
   private compondo = false;
+  private tabLiberado = false;
+  protected readonly avisoTab = signal('');
   private inicioDaComposicao?: EstadoDeEdicao;
   private aoMudar: (valor: string) => void = () => undefined;
   protected aoTocar: () => void = () => undefined;
@@ -180,14 +183,53 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     else this.executar(acao);
   }
   protected atalho(evento: KeyboardEvent): void {
+    if (this.compondo || evento.isComposing) return;
+    if (evento.key === 'Escape') return this.liberarTab(evento);
+    const liberado = this.tabLiberado;
+    this.tabLiberado = false;
+    this.avisoTab.set('');
+    if (evento.key === 'Tab' && liberado) return;
+    if (this.teclaDeLista(evento)) return;
     const acao = acaoDoAtalho(evento);
     if (!acao) return;
     evento.preventDefault();
     this.acionar(acao);
   }
+  protected sairDoCampo(): void {
+    this.tabLiberado = false;
+    this.avisoTab.set('');
+    this.aoTocar();
+  }
+  private liberarTab(evento: KeyboardEvent): void {
+    this.tabLiberado = true;
+    const atual = this.estado(evento.target as HTMLTextAreaElement);
+    this.avisoTab.set(emLista(atual) ? 'Tab move o foco para fora do campo' : '');
+  }
+  private teclaDeLista(evento: KeyboardEvent): boolean {
+    if (evento.ctrlKey || evento.metaKey || evento.altKey) return false;
+    const atual = this.estado(evento.target as HTMLTextAreaElement);
+    const resultado =
+      evento.key === 'Enter'
+        ? continuarLista(atual)
+        : evento.key === 'Tab'
+          ? mudarNivel(atual, evento.shiftKey)
+          : undefined;
+    if (!resultado) return false;
+    evento.preventDefault();
+    if (resultado.texto === atual.texto) return true;
+    this.aplicarLista(atual, resultado);
+    return true;
+  }
+  private aplicarLista(atual: EstadoDeEdicao, resultado: EstadoDeEdicao): void {
+    this.avisoDeLimite.set('');
+    if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
+    this.historico.registrar(atual);
+    this.apresentar(resultado);
+  }
   protected descricao(): string | null {
     const ids = [
       this.descritoPor(),
+      `${this.campoId()}-dica-listas`,
       this.limiteDeCaracteres() !== null ? `${this.campoId()}-contador` : null,
     ];
     return ids.filter(Boolean).join(' ') || null;
