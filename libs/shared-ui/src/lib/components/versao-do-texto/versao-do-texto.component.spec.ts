@@ -52,7 +52,9 @@ describe('VersaoDoTextoComponent', () => {
   it('identifica a região e permite receber foco', () => {
     const fixture = montar(new FormControl(false, { nonNullable: true }));
     const regiao = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
-    expect(regiao.getAttribute('aria-label')).toBe('Texto do termo de responsabilidade, versão 1');
+    expect(regiao.getAttribute('aria-label')).toBe(
+      'Texto do termo de confidencialidade e responsabilidade, versão 1',
+    );
     expect(regiao.getAttribute('tabindex')).toBe('0');
   });
 
