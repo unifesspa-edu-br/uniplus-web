@@ -1,12 +1,33 @@
 :host {
-  display: contents;
+  display: block;
+  min-width: 0;
+  padding-block-end: 4rem;
+}
+
+.inscricao-fechamento {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.inscricao-fechamento__aviso {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
 }
 
 .inscricao-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: flex-end;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.inscricao-acoes .btn {
+  width: 100%;
 }
 
 .inscricao-motivo {

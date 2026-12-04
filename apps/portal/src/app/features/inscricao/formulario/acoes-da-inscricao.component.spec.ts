@@ -21,6 +21,23 @@ describe('ações da inscrição', () => {
     fixture.destroy();
   });
 
+  it('associa o aviso ao envio e apresenta as ações em ordem', () => {
+    const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
+    fixture.componentRef.setInput('motivoDoEnvioBloqueado', 'Faltam respostas.');
+    fixture.detectChanges();
+    const secao = fixture.nativeElement.querySelector(
+      'section.inscricao-fechamento',
+    ) as HTMLElement;
+    const botoes = secao.querySelectorAll('.inscricao-acoes button');
+    expect(secao.getAttribute('aria-labelledby')).toBe('inscricao-fechamento-titulo');
+    expect(secao.querySelector('h2')?.textContent).toContain('Concluir a inscrição');
+    expect(botoes[0].textContent).toContain('Salvar rascunho');
+    expect(botoes[1].textContent).toContain('Enviar inscrição');
+    expect(botoes[1].getAttribute('aria-describedby')).toContain('inscricao-motivo-envio');
+    expect(botoes[1].getAttribute('aria-disabled')).toBe('true');
+    fixture.destroy();
+  });
+
   it('permite quebrar a linha do botão de recusa', () => {
     const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
     fixture.componentRef.setInput('comVariosFormularios', true);
@@ -38,6 +55,8 @@ describe('ações da inscrição', () => {
     const botao = fixture.nativeElement.querySelector(
       '#inscricao-recusas-titulo + ul button',
     ) as HTMLButtonElement;
+    const titulo = fixture.nativeElement.querySelector('#inscricao-recusas-titulo') as HTMLElement;
+    expect(titulo.tagName).toBe('H3');
     expect(botao.classList).toContain('btn--quebrar-linha');
     expect(botao.textContent).toContain('Confira a resposta.');
     fixture.destroy();
