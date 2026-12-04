@@ -124,7 +124,11 @@ import {
             />
           }
           @if (!ocorrencia.doCandidato) {
-            <button type="button" class="btn btn--tertiary btn--sm" (click)="remover(i)">
+            <button
+              type="button"
+              class="btn btn--tertiary btn--sm btn--quebrar-linha"
+              (click)="remover(i)"
+            >
               Remover {{ ocorrencia.titulo }}
             </button>
           }
@@ -144,7 +148,7 @@ import {
         } @else {
           <button
             type="button"
-            class="btn btn--secondary btn--sm"
+            class="btn btn--secondary btn--sm btn--quebrar-linha"
             [disabled]="cheio()"
             (click)="acrescentar(false)"
           >
@@ -154,7 +158,7 @@ import {
         @if (minimo() === 0 && naTela().length === 0 && ocorrencias() === undefined) {
           <button
             type="button"
-            class="btn btn--tertiary btn--sm"
+            class="btn btn--tertiary btn--sm btn--quebrar-linha"
             (click)="ocorrenciasChange.emit([])"
           >
             Declarar que não há {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}

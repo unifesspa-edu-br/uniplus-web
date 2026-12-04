@@ -141,6 +141,7 @@
   font-size: var(--text-md);
 }
 .formulario-candidato__acoes-do-grupo {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);

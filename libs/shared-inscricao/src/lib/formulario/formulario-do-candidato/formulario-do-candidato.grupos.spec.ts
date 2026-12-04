@@ -39,7 +39,9 @@ describe('FormularioDoCandidatoComponent', () => {
       },
     });
 
+    expect(cenario.botao('Acrescentar').classList).toContain('btn--quebrar-linha');
     cenario.clicar(cenario.botao('Acrescentar'));
+    expect(cenario.botao('Remover Integrante 1').classList).toContain('btn--quebrar-linha');
     cenario.clicar(cenario.botao('Acrescentar'));
     expect(cenario.botao('Acrescentar').disabled).toBe(true);
     expect(tela.querySelectorAll('.formulario-candidato__ocorrencia')).toHaveLength(2);
@@ -78,6 +80,7 @@ describe('FormularioDoCandidatoComponent', () => {
       },
     });
 
+    expect(cenario.botao('Declarar que não há').classList).toContain('btn--quebrar-linha');
     cenario.clicar(cenario.botao('Declarar que não há'));
     expect(cenario.simulacoes.at(-1)?.grupos).toEqual({ BENS: [] });
 
