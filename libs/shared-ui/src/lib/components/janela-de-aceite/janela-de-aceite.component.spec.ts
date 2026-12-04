@@ -29,6 +29,15 @@ describe('JanelaDeAceiteComponent', () => {
     expect(regiao.getAttribute('tabindex')).toBe('0');
   });
 
+  it('apresenta o texto formatado abaixo do título da janela', () => {
+    const versao = { ...apresentando.versao, texto: '# Título\n\n**Termo**' };
+    const { host } = montar({ ...apresentando, versao });
+    expect(host.querySelector('.uni-dialog__title')?.tagName).toBe('H3');
+    expect(host.querySelector('ui-versao-do-texto h4')?.textContent).toBe('Título');
+    expect(host.querySelector('ui-versao-do-texto strong')?.textContent).toBe('Termo');
+    expect(host.querySelector('ui-versao-do-texto')?.textContent).not.toContain('**');
+  });
+
   it('exige a caixa e associa o erro antes de aceitar', () => {
     const { fixture, host } = montar();
     const aceitar = vi.fn();
