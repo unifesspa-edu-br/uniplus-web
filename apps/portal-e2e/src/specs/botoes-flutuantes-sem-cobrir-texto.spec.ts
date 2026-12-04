@@ -1,3 +1,4 @@
+import { elementosCobertos } from '@uniplus/shared-e2e';
 import { expect, test, type Page } from '@playwright/test';
 
 const JANELAS = [
@@ -39,53 +40,21 @@ async function prepararAutenticacao(page: Page): Promise<void> {
   });
 }
 
-const BOTOES = '[vw-access-button], .uni-back-to-top.is-visible';
-const CONTEUDO =
-  'p, a, button, h1, h2, h3, h4, h5, h6, [aria-disabled="true"], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-/** Elementos visíveis do conteúdo cujo texto (ou caixa, se não tiver texto) toca os botões flutuantes. */
-async function elementosCobertos(page: Page, somenteFoco = false): Promise<string[]> {
-  return page.evaluate(
-    ({ botoes, conteudo, somenteFoco: foco }) => {
-      const flutuantes = [...document.querySelectorAll(botoes)];
-      const caixas = flutuantes.map((el) => el.getBoundingClientRect());
-      const candidatos = foco
-        ? [document.activeElement].filter((el): el is Element => !!el)
-        : [...document.querySelectorAll(`.portal-scroll :is(${conteudo})`)];
-      return candidatos
-        .filter((el) => !flutuantes.some((botao) => botao.contains(el)) && el.checkVisibility())
-        .filter((el) => {
-          const intervalo = document.createRange();
-          intervalo.selectNodeContents(el);
-          const texto = intervalo.getBoundingClientRect();
-          const caixa = texto.width > 0 ? texto : el.getBoundingClientRect();
-          return (
-            caixa.width > 0 &&
-            caixa.height > 0 &&
-            caixas.some(
-              (outra) =>
-                caixa.left < outra.right &&
-                caixa.right > outra.left &&
-                caixa.top < outra.bottom &&
-                caixa.bottom > outra.top,
-            )
-          );
-        })
-        .map((el) => el.outerHTML.slice(0, 160));
-    },
-    { botoes: BOTOES, conteudo: CONTEUDO, somenteFoco },
-  );
-}
-
 async function conferirTexto(page: Page): Promise<void> {
-  expect(await elementosCobertos(page), 'Elementos cobertos pelos botões').toEqual([]);
+  expect(
+    await elementosCobertos(page, '.portal-scroll'),
+    'Elementos cobertos pelos botões',
+  ).toEqual([]);
 }
 
 async function conferirFoco(page: Page): Promise<void> {
   for (let indice = 0; indice < 40; indice++) {
     await page.keyboard.press('Tab');
     if ((await page.locator(':focus').count()) === 0) return;
-    expect(await elementosCobertos(page, true), 'Foco coberto pelos botões').toEqual([]);
+    expect(
+      await elementosCobertos(page, '.portal-scroll', true),
+      'Foco coberto pelos botões',
+    ).toEqual([]);
   }
   throw new Error('A navegação por Tab não chegou ao fim em 40 elementos');
 }
