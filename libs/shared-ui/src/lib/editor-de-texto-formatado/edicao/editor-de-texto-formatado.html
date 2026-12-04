@@ -104,14 +104,14 @@
   </div>
 </div>
 
-@if (dialogoLink()) {
+@if (dialogoDoLink.dialogoLink()) {
 <ui-dialog
   [visible]="true"
   heading="Inserir link"
   [restoreFocus]="false"
-  (visibleChange)="cancelarLink()"
+  (visibleChange)="dialogoDoLink.cancelarLink()"
 >
-  <div class="field" [class.is-error]="erroLink()">
+  <div class="field" [class.is-error]="dialogoDoLink.erroLink()">
     <label class="field__label" [for]="campoId() + '-endereco-link'">Endereço do link</label>
     <input
       class="input"
@@ -119,12 +119,12 @@
       type="url"
       autocomplete="off"
       inputmode="url"
-      [value]="enderecoLink()"
-      (input)="atualizarLink($event, true)"
-      [attr.aria-invalid]="erroLink() ? 'true' : null"
-      [attr.aria-describedby]="erroLink() ? campoId() + '-erro-link' : null"
+      [value]="dialogoDoLink.enderecoLink()"
+      (input)="dialogoDoLink.atualizarLink($event, true)"
+      [attr.aria-invalid]="dialogoDoLink.erroLink() ? 'true' : null"
+      [attr.aria-describedby]="dialogoDoLink.erroLink() ? campoId() + '-erro-link' : null"
     />
-    @if (erroLink()) {
+    @if (dialogoDoLink.erroLink()) {
     <p class="field__error" [id]="campoId() + '-erro-link'">
       Informe um endereço que comece por https://, http:// ou mailto:
     </p>
@@ -136,16 +136,20 @@
       class="input"
       [id]="campoId() + '-texto-link'"
       type="text"
-      [value]="textoLink()"
-      (input)="atualizarLink($event, false)"
+      [value]="dialogoDoLink.textoLink()"
+      (input)="dialogoDoLink.atualizarLink($event, false)"
     />
   </div>
   @if (avisoDeLimite()) {
   <p class="alert alert--warning" role="alert">{{ avisoDeLimite() }}</p>
   }
   <div uiDialogFooter>
-    <button type="button" class="btn btn--primary" (click)="confirmarLink()">Inserir link</button>
-    <button type="button" class="btn btn--tertiary" (click)="cancelarLink()">Cancelar</button>
+    <button type="button" class="btn btn--primary" (click)="dialogoDoLink.confirmarLink()">
+      Inserir link
+    </button>
+    <button type="button" class="btn btn--tertiary" (click)="dialogoDoLink.cancelarLink()">
+      Cancelar
+    </button>
   </div>
 </ui-dialog>
 }
