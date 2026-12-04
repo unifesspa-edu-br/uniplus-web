@@ -75,8 +75,7 @@ for (const tema of ['light', 'dark', 'contrast'] as const) {
   }
 }
 
-test('termo mais longo: reflow em 640 px, equivalente ao zoom de 200%', async ({ page }, info) => {
-  test.skip(info.project.name !== 'chromium', 'Verificação no Chromium');
+test('termo mais longo: reflow em 640 px, equivalente ao zoom de 200%', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await abrirDemonstracao(page, termoMaisLongo.texto);
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
@@ -84,8 +83,7 @@ test('termo mais longo: reflow em 640 px, equivalente ao zoom de 200%', async ({
   await conferirFoco(page);
 });
 
-test('termo mais longo: texto ampliado a 200%', async ({ page }, info) => {
-  test.skip(info.project.name !== 'chromium', 'Verificação no Chromium');
+test('termo mais longo: texto ampliado a 200%', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await abrirDemonstracao(page, termoMaisLongo.texto);
   await page.evaluate(() => {

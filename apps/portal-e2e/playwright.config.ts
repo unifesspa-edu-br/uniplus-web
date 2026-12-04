@@ -24,6 +24,7 @@ const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 const RODAR_ACEITE_REAL = process.env['E2E_ACEITE_REAL'] === '1';
 
 const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo|termo-real)\.spec\.ts$/;
+const DEMONSTRACAO_DO_TEXTO_FORMATADO = /termo-institucional-longo.*\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
   /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)|revisao-e-aceite-sem-corte-em-tela-estreita|navegacao-das-secoes-sem-corte-em-tela-estreita|etapas-da-inscricao-sem-corte-em-tela-estreita)\.spec\.ts$/;
@@ -57,6 +58,7 @@ const AAA_PROJECTS = AAA_VIEWPORTS.flatMap((viewport) =>
     AAA_FONT_MODES.map((fontMode) => ({
       name: `aaa-${viewport.name}-${theme}-${fontMode}`,
       testMatch: /.*\.aaa\.spec\.ts/,
+      testIgnore: DEMONSTRACAO_DO_TEXTO_FORMATADO,
       metadata: { theme, viewport: viewport.name, fontMode },
       use: {
         ...devices['Desktop Chrome'],
@@ -103,6 +105,7 @@ export default defineConfig({
       name: 'chromium',
       testIgnore: [
         EXCLUDED_FROM_DEFAULT_PROJECTS,
+        DEMONSTRACAO_DO_TEXTO_FORMATADO,
         ...SEM_PROCESSO_PUBLICADO,
         ...SEM_PROCESSO_COM_DOCUMENTO,
       ],
@@ -111,7 +114,11 @@ export default defineConfig({
 
     {
       name: 'firefox',
-      testIgnore: [EXCLUDED_FROM_DEFAULT_PROJECTS, ...SOMENTE_NO_CHROMIUM],
+      testIgnore: [
+        EXCLUDED_FROM_DEFAULT_PROJECTS,
+        DEMONSTRACAO_DO_TEXTO_FORMATADO,
+        ...SOMENTE_NO_CHROMIUM,
+      ],
       use: { ...devices['Desktop Firefox'] },
     },
 
@@ -119,7 +126,11 @@ export default defineConfig({
       ? [
           {
             name: 'webkit',
-            testIgnore: [EXCLUDED_FROM_DEFAULT_PROJECTS, ...SOMENTE_NO_CHROMIUM],
+            testIgnore: [
+              EXCLUDED_FROM_DEFAULT_PROJECTS,
+              DEMONSTRACAO_DO_TEXTO_FORMATADO,
+              ...SOMENTE_NO_CHROMIUM,
+            ],
             use: { ...devices['Desktop Safari'] },
           },
         ]
@@ -146,5 +157,10 @@ export default defineConfig({
         hasTouch: celular,
       },
     })),
+    {
+      name: 'demonstracao-do-texto-formatado',
+      testMatch: DEMONSTRACAO_DO_TEXTO_FORMATADO,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 });

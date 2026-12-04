@@ -2,11 +2,6 @@ import { expect, test, type Page, type Locator } from '@playwright/test';
 import { abrirDemonstracao } from '../support/demonstracao-do-texto';
 import { termosInstitucionais } from '../support/termos-institucionais';
 
-test.beforeEach(async ({ page }, info) => {
-  void page;
-  test.skip(info.project.name !== 'chromium', 'Executado no Chromium.');
-});
-
 for (const termo of termosInstitucionais) {
   test(`${termo.nome}: estrutura e navegação pelo teclado`, async ({ page }) => {
     await abrirDemonstracao(page, termo.texto);
