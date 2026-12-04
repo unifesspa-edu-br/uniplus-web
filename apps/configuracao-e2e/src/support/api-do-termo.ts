@@ -51,7 +51,7 @@ export const SEM_TERMO: Resposta = {
   corpo: problema(
     404,
     'uniplus.autorizacao.termo.sem_versao_vigente',
-    'Não há termo de responsabilidade publicado',
+    'Não há termo de confidencialidade e responsabilidade publicado',
   ),
 };
 
@@ -188,7 +188,7 @@ function atender(cenario: CenarioDoTermo, chamadas: ChamadaDoTermo[], vezes: Map
 }
 
 /**
- * Simula as rotas do termo de responsabilidade, a criação, a leitura e o aceite do pedido e os
+ * Simula as rotas do termo de confidencialidade e responsabilidade, a criação, a leitura e o aceite do pedido e os
  * perfis que se podem pedir. Devolve as chamadas recebidas, com o corpo e a Idempotency-Key.
  */
 export async function mockApiDoTermo(

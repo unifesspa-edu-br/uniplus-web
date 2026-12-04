@@ -96,7 +96,7 @@ export const PERMISSOES_DA_ISABELLA_SO_CONSULTA = [
   'autorizacao:perfis:consultar-versoes',
 ] as const;
 
-/** Diogo, gestor de acessos, publica as versões do termo de responsabilidade. */
+/** Diogo, gestor de acessos, publica as versões do termo de confidencialidade e responsabilidade. */
 export const PERMISSOES_DO_DIOGO_PUBLICA_O_TERMO = ['autorizacao:termos:publicar'] as const;
 
 /** Kevin, Encarregado de dados, solicita providência sobre concessões e acompanha a dele. */

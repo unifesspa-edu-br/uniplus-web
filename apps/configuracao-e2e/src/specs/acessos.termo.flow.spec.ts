@@ -45,12 +45,12 @@ async function preencherOPedido(page: Page): Promise<void> {
 }
 
 const aceite = (page: Page, numero: number) =>
-  page.getByLabel(`Li e aceito o termo de responsabilidade, versão ${numero}.`);
+  page.getByLabel(`Li e aceito o termo de confidencialidade e responsabilidade, versão ${numero}.`);
 /** A caixa do DS esconde o input sob o desenho dela: marca-se pelo rótulo, como a pessoa faz. */
 const marcarAceite = (page: Page, numero: number) =>
   page
     .locator('label.checkbox', {
-      hasText: `Li e aceito o termo de responsabilidade, versão ${numero}.`,
+      hasText: `Li e aceito o termo de confidencialidade e responsabilidade, versão ${numero}.`,
     })
     .click();
 const criacoes = (chamadas: readonly ChamadaDoTermo[]) =>
@@ -63,14 +63,17 @@ async function semViolacoes(page: Page): Promise<void> {
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 }
 
-test.describe('Acessos — publicação do termo de responsabilidade', () => {
+test.describe('Acessos — publicação do termo de confidencialidade e responsabilidade', () => {
   test('mostra a vigente e o histórico da versão 1 à mais recente, e publica sobre a vigente lida', async ({
     page,
   }) => {
     const chamadas = await abrir(page, PUBLICACAO, {}, PERMISSOES_DO_DIOGO_PUBLICA_O_TERMO);
 
     await expect(
-      page.getByRole('heading', { name: 'Termo de responsabilidade', level: 1 }),
+      page.getByRole('heading', {
+        name: 'Termo de confidencialidade e responsabilidade',
+        level: 1,
+      }),
     ).toBeVisible();
     await expect(page.locator('tr[data-versao]')).toHaveText([/Substituída/u, /Vigente/u]);
     await page.getByLabel('Texto da versão nova').fill(versaoDoTermo(3).texto);
@@ -125,12 +128,14 @@ test.describe('Acessos — publicação do termo de responsabilidade', () => {
     const chamadas = await abrir(page, PUBLICACAO, {}, PERMISSOES_DO_DIOGO_SO_APROVA);
 
     await expect(page).toHaveURL(/\/acesso-negado/u);
-    await expect(page.getByRole('link', { name: 'Termo de responsabilidade' })).toHaveCount(0);
+    await expect(
+      page.getByRole('link', { name: 'Termo de confidencialidade e responsabilidade' }),
+    ).toHaveCount(0);
     expect(chamadas.filter((c) => c.caminho.includes('termos-de-responsabilidade'))).toEqual([]);
   });
 });
 
-test.describe('Acessos — aceite do termo de responsabilidade', () => {
+test.describe('Acessos — aceite do termo de confidencialidade e responsabilidade', () => {
   test('no pedido próprio sem documento, o envio só segue com o aceite e apresenta a vigente', async ({
     page,
   }) => {
@@ -138,7 +143,9 @@ test.describe('Acessos — aceite do termo de responsabilidade', () => {
     await preencherOPedido(page);
 
     await expect(
-      page.getByRole('region', { name: 'Texto do termo de responsabilidade, versão 2' }),
+      page.getByRole('region', {
+        name: 'Texto do termo de confidencialidade e responsabilidade, versão 2',
+      }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Marque o aceite do termo para continuar.')).toBeVisible();
@@ -185,7 +192,9 @@ test.describe('Acessos — aceite do termo de responsabilidade', () => {
       });
 
       await expect(
-        page.getByRole('region', { name: 'Texto do termo de responsabilidade, versão 1' }),
+        page.getByRole('region', {
+          name: 'Texto do termo de confidencialidade e responsabilidade, versão 1',
+        }),
       ).toBeVisible();
       await marcarAceite(page, 1);
       await page.getByRole('button', { name: 'Aceitar o pedido' }).click();
@@ -219,7 +228,7 @@ test.describe('Acessos — aceite do termo de responsabilidade', () => {
     await preencherOPedido(page);
 
     await expect(
-      page.getByText('Não há termo de responsabilidade publicado').first(),
+      page.getByText('Não há termo de confidencialidade e responsabilidade publicado').first(),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
 
@@ -271,7 +280,7 @@ test.describe('Acessos — aceite do termo de responsabilidade', () => {
   });
 });
 
-test.describe('Acessos — termo de responsabilidade: acessibilidade', () => {
+test.describe('Acessos — termo de confidencialidade e responsabilidade: acessibilidade', () => {
   test('publicação, pedido e aceite sem violação WCAG 2.1 AA', async ({ page }) => {
     await abrir(
       page,
