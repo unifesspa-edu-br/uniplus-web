@@ -1,14 +1,24 @@
 @let atual = bloco(); @switch (atual.tipo) { @case ('titulo') { @switch (nivel(atual.nivel)) { @case
 (2) {
-<h2><ui-trechos-do-texto [trechos]="atual.trechos" /></h2>
+<h2 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+  <ui-trechos-do-texto [trechos]="atual.trechos" />
+</h2>
 } @case (3) {
-<h3><ui-trechos-do-texto [trechos]="atual.trechos" /></h3>
+<h3 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+  <ui-trechos-do-texto [trechos]="atual.trechos" />
+</h3>
 } @case (4) {
-<h4><ui-trechos-do-texto [trechos]="atual.trechos" /></h4>
+<h4 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+  <ui-trechos-do-texto [trechos]="atual.trechos" />
+</h4>
 } @case (5) {
-<h5><ui-trechos-do-texto [trechos]="atual.trechos" /></h5>
+<h5 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+  <ui-trechos-do-texto [trechos]="atual.trechos" />
+</h5>
 } @default {
-<h6><ui-trechos-do-texto [trechos]="atual.trechos" /></h6>
+<h6 [class]="atual.nivel === 1 ? 'u-h2' : atual.nivel === 2 ? 'u-h3' : 'u-h4'">
+  <ui-trechos-do-texto [trechos]="atual.trechos" />
+</h6>
 } } } @case ('paragrafo') {
 <p><ui-trechos-do-texto [trechos]="atual.trechos" /></p>
 } @case ('naoAceito') {
@@ -24,11 +34,11 @@
   }
 </ng-template>
 @if (atual.numerada) {
-<ol [attr.start]="atual.inicio">
+<ol class="u-list u-list--ordered" [attr.start]="atual.inicio">
   <ng-container *ngTemplateOutlet="itens" />
 </ol>
 } @else {
-<ul>
+<ul class="u-list">
   <ng-container *ngTemplateOutlet="itens" />
 </ul>
 } } @case ('tabela') {

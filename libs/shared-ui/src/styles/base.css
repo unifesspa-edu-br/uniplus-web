@@ -240,6 +240,12 @@ textarea {
 .u-list--ordered {
   list-style: decimal;
 }
+.u-list ul.u-list {
+  list-style: circle;
+}
+.u-list ul.u-list ul.u-list {
+  list-style: square;
+}
 
 .field-group {
   min-width: 0;

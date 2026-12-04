@@ -10,35 +10,38 @@ function exibir(texto: string, nivel = 3) {
 }
 
 describe('TextoFormatadoComponent', () => {
-  it('apresenta blocos, trechos, tabela e destaques', () => {
-    const fixture = exibir(`# Título
+  it('aplica a classe visual ao nível de cada título', () => {
+    const tela = exibir('# Um\n\n## Dois\n\n### Três\n\n#### Quatro').nativeElement as HTMLElement;
+    expect(tela.querySelector('h3.u-h2')?.textContent).toContain('Um');
+    expect(tela.querySelector('h4.u-h3')?.textContent).toContain('Dois');
+    expect(tela.querySelector('h5.u-h4')?.textContent).toContain('Três');
+    expect(tela.querySelector('h6.u-h4')?.textContent).toContain('Quatro');
+  });
 
-Parágrafo com *ênfase* e **força**.
-
-- Item
-
-| A | B |
-| :--- | ---: |
-| um | dois |
-
-> [!INFORMACAO]
-> Informação útil
-
-> [!ERRO]
-> Erro descrito
-
-> [!ATENCAO]
-> Atenção necessária
-
-> [!SUCESSO]
-> Tudo certo`);
-    const tela = fixture.nativeElement as HTMLElement;
-    expect(tela.querySelector('h3')?.textContent).toContain('Título');
+  it('apresenta parágrafo e ênfases', () => {
+    const tela = exibir('Parágrafo com *ênfase* e **força**.').nativeElement as HTMLElement;
+    expect(tela.querySelector('p')?.textContent).toContain('Parágrafo');
     expect(tela.querySelector('em')?.textContent).toBe('ênfase');
     expect(tela.querySelector('strong')?.textContent).toBe('força');
-    expect(tela.querySelector('ul li')?.textContent).toContain('Item');
+  });
+
+  it('declara o papel das listas', () => {
+    const tela = exibir('- Item\n\n1. Outro').nativeElement as HTMLElement;
+    expect(tela.querySelector('ul.u-list li')?.textContent).toContain('Item');
+    expect(tela.querySelector('ol.u-list.u-list--ordered li')?.textContent).toContain('Outro');
+  });
+
+  it('apresenta tabela com cabeçalho e alinhamento', () => {
+    const tela = exibir('| A | B |\n| :--- | ---: |\n| um | dois |').nativeElement as HTMLElement;
     expect(tela.querySelectorAll('th[scope="col"]')).toHaveLength(2);
     expect(tela.querySelector('th[data-alinhamento="direita"]')).not.toBeNull();
+  });
+
+  it('apresenta os quatro destaques com ícones acessíveis', () => {
+    const texto = ['INFORMACAO', 'ERRO', 'ATENCAO', 'SUCESSO']
+      .map((tipo) => `> [!${tipo}]\n> Texto`)
+      .join('\n\n');
+    const tela = exibir(texto).nativeElement as HTMLElement;
     const destaques = tela.querySelectorAll('[role="note"]');
     expect(destaques).toHaveLength(4);
     ['Informação', 'Erro', 'Atenção', 'Sucesso'].forEach((rotulo, i) => {

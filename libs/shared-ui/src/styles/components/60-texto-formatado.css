@@ -13,39 +13,7 @@ ui-bloco-do-texto {
   margin-block: var(--space-4);
 }
 .texto-formatado :is(h2, h3, h4, h5, h6) {
-  line-height: 1.25;
   margin-block: var(--space-6) var(--space-3);
-}
-.texto-formatado h2 {
-  font-size: 1.75rem;
-}
-.texto-formatado h3 {
-  font-size: 1.5rem;
-}
-.texto-formatado h4 {
-  font-size: 1.25rem;
-}
-.texto-formatado h5 {
-  font-size: 1.125rem;
-}
-.texto-formatado h6 {
-  font-size: 1rem;
-}
-.texto-formatado :is(ul, ol) {
-  padding-inline-start: 2rem;
-  list-style-position: outside;
-}
-.texto-formatado ul {
-  list-style-type: disc;
-}
-.texto-formatado ul ul {
-  list-style-type: circle;
-}
-.texto-formatado ul ul ul {
-  list-style-type: square;
-}
-.texto-formatado ol {
-  list-style-type: decimal;
 }
 .texto-formatado .table-responsive {
   max-width: 100%;
