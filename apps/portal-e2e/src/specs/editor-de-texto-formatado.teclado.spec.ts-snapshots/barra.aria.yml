@@ -1,0 +1,17 @@
+- toolbar "Formatação do texto":
+    - button "Desfazer" [disabled]
+    - button "Refazer" [disabled]
+    - button "Título"
+    - button "Subtítulo"
+    - button "Negrito"
+    - button "Itálico"
+    - button "Lista"
+    - button "Lista numerada"
+    - button "Tabela"
+    - button "Link"
+    - group "Destaques":
+        - text: 'Destaques:'
+        - button "Informação"
+        - button "Erro"
+        - button "Atenção"
+        - button "Sucesso"

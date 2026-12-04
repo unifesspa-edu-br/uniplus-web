@@ -34,6 +34,14 @@ Este texto apresenta **ênfase** e *destaques*.
 
 export const rotasDeDemonstracao: Routes = [
   {
+    path: 'demonstracao/editor-de-texto-formatado',
+    title: 'Demonstração do editor de texto formatado',
+    loadComponent: () =>
+      import('./features/demonstracao/demonstracao-do-editor.page').then(
+        (pagina) => pagina.DemonstracaoDoEditorPage,
+      ),
+  },
+  {
     path: 'demonstracao/texto-formatado',
     title: 'Demonstração do texto formatado',
     data: { exemplo },
