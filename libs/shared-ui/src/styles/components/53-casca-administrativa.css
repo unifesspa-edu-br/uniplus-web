@@ -5,6 +5,10 @@
  * é o dono desta anatomia; os apps passam apenas navGroups/breadcrumb/acoes.
  * Estados mobile/desktop sao dirigidos por data attributes no host.
  * ========================================================================== */
+:root {
+  --reserva-botoes-flutuantes: 5rem;
+}
+
 .admin-shell {
   display: grid;
   flex: 1 1 auto;
@@ -353,6 +357,6 @@
 /* O conteúdo do shell ocupa toda a largura: a faixa vale em qualquer largura de tela. */
 @media screen {
   .page {
-    padding-right: 80px;
+    padding-right: var(--reserva-botoes-flutuantes);
   }
 }
