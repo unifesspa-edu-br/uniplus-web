@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 import * as path from 'node:path';
+import { LARGURAS_DA_JANELA_DE_ACEITE } from '@uniplus/shared-e2e';
 
 const baseURL = process.env['BASE_URL'] || 'http://localhost:4202';
 
@@ -15,7 +16,7 @@ const isCI = !!process.env['CI'];
 // o Playwright tenta subir de novo na porta já ocupada e aborta.
 const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 
-const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.aaa\.spec\.ts$/;
+const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo)\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
   /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)|revisao-e-aceite-sem-corte-em-tela-estreita|navegacao-das-secoes-sem-corte-em-tela-estreita|etapas-da-inscricao-sem-corte-em-tela-estreita)\.spec\.ts$/;
@@ -118,5 +119,15 @@ export default defineConfig({
       : []),
 
     ...AAA_PROJECTS,
+    ...LARGURAS_DA_JANELA_DE_ACEITE.map(({ largura, altura, celular }) => ({
+      name: `aceite-do-termo-${largura}`,
+      testMatch: /.*\.termo\.spec\.ts$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: largura, height: altura },
+        isMobile: celular,
+        hasTouch: celular,
+      },
+    })),
   ],
 });
