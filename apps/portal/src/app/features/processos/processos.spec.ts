@@ -110,7 +110,7 @@ describe('ProcessosComponent', () => {
     expect(vazio?.textContent).toContain('Nenhum certame publicado no momento');
   });
 
-  it('abaixo de 600px o controle de alternância some e a lista é canônica', async () => {
+  it('abaixo de 600px o controle de alternância some e a lista é padrão', async () => {
     // A lista do componente criado no cenário continua pendente: as duas requisições
     // (mesma origem) são respondidas juntas.
     const compacta = cenario.criarPaginaEstreita();

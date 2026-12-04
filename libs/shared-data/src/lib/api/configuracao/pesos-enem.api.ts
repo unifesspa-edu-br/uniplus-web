@@ -48,7 +48,7 @@ export class PesosEnemApi {
 
   /**
    * GET `/api/configuracao/pesos-area-enem/areas` — as áreas do cadastro, com
-   * código e rótulo oficial, na ordem canônica. É a fonte das colunas e dos campos da
+   * código e rótulo oficial, na ordem oficial. É a fonte das colunas e dos campos da
    * tela: nenhuma lista de áreas é escrita no cliente.
    */
   listarAreas(): Observable<ApiResult<readonly AreaPesoAreaEnemDto[]>> {

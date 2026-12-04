@@ -40,7 +40,7 @@ import { map, type Observable } from 'rxjs';
 import { type ItemDaLista, itemDaLista } from './inscricao-lista.model';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
 
-/** Abaixo desta largura a lista é a forma canônica (decisão do design system). */
+/** Abaixo desta largura a lista é a forma oficial (decisão do design system). */
 const COMPACT_MEDIA_QUERY = '(max-width: 599.98px)';
 
 const VISAO_STORE_KEY = 'uniplus.portal.inscricao-lista-visao';
@@ -164,7 +164,7 @@ export class InscricaoListaPage {
   private readonly userContext = inject(UserContextService);
   private readonly paginaTitulo = viewChild<ElementRef<HTMLHeadingElement>>('paginaTitulo');
   protected readonly nomeUsuario = computed(() => this.userContext.displayName() || 'Candidato');
-  /** Detecta a largura em que a lista é a forma canônica (<600px). */
+  /** Detecta a largura em que a lista é a forma oficial (<600px). */
   protected readonly isCompacto = mediaQuerySignal(COMPACT_MEDIA_QUERY);
   /** Abaixo de 600px a visão fica travada em lista, mesmo com "cards" salvo. */
   protected readonly visaoEfetiva = computed<VisaoCertames>(() =>

@@ -44,14 +44,14 @@ libs/shared-data/
     │   └── autorizacao/
     │       ├── schema.ts
     │       └── tokens.ts
-    ├── models/                    # DTOs canônicos do projeto (não gerados)
+    ├── models/                    # DTOs oficiais do projeto (não gerados)
     ├── utils/                     # cpf.util, date.util
     └── validators/                # cpfValidator (Reactive Forms)
 ```
 
 ## Padrão dos services
 
-Os services Angular são **escritos manualmente** e thin (~30 LOC cada). Pattern canônico (referência: `editais.api.ts`):
+Os services Angular são **escritos manualmente** e thin (~30 LOC cada). Pattern oficial (referência: `editais.api.ts`):
 
 ```ts
 @Injectable({ providedIn: 'root' })

@@ -200,7 +200,7 @@ describe('Eliminação diante do desempate por área', () => {
       ]);
     });
 
-    it('nomeia pela lista canônica a área que a resolução não tem em grupo nenhum', async () => {
+    it('nomeia pela lista oficial a área que a resolução não tem em grupo nenhum', async () => {
       lerCadastro([
         { codigo: 'MATEMATICA', rotulo: 'Matemática', peso: 1, corte: null },
         { codigo: 'REDACAO', rotulo: 'Redação', peso: 1, corte: null },

@@ -22,7 +22,7 @@ A questão é **onde** mora a lógica e **como** o caller declara que um endpoin
 - **Conformidade com [ADR-0027 do `uniplus-api`](https://github.com/unifesspa-edu-br/uniplus-api/blob/main/docs/adrs/0027-idempotency-key-opt-in.md)** — header obrigatório em endpoints decorados; ausência retorna `400`.
 - **Pattern simétrico com vendor MIME (ADR-0028 do backend) já entregue na F1** — `withVendorMime(resource, version)` retorna `HttpContext` populado e o `apiResultInterceptor` lê esse token e anexa `Accept`. Repetir o mesmo pattern para `Idempotency-Key` mantém **um único leitor de `HttpContext`** na chain HTTP.
 - **Geração via UUID v7 (RFC 9562)** — timestamp-prefixed e ordering-stable; satisfaz o draft IETF (1-255 ASCII printable); facilita debug em logs cronológicos.
-- **Stack 100% Node — preferir biblioteca battle-tested** sobre implementação manual; `uuid@^11` mantém `v7()` canônico.
+- **Stack 100% Node — preferir biblioteca battle-tested** sobre implementação manual; `uuid@^11` mantém `v7()` padrão.
 - **Form-scoped key, não submit-scoped** — replay em retry de desfecho incerto deve preservar a mesma key (única forma de o backend reconhecer como replay e devolver a resposta cacheada). Caller tipicamente gera a key uma vez na inicialização do form e reusa até sucesso ou cancelamento explícito.
 - **Sem reflection nem decorators custom** — Angular standalone idiomático: helper funcional + `HttpContext`.
 
@@ -123,7 +123,7 @@ Esta orientação **não é enforçada pelo helper** — é responsabilidade do 
 
 - **Pattern unificado para headers derivados de `HttpContext`** — vendor MIME e idempotency saem do mesmo lugar; futuros (`X-Tenant-Id`, etc.) seguem a mesma forma.
 - **Caller declarativo** — fica óbvio em `editais-create.page.ts` qual submit precisa de idempotência.
-- **UUID v7 canônico** — debug e correlação cronológica diretos a partir da key (timestamp-prefixed).
+- **UUID v7 padrão** — debug e correlação cronológica diretos a partir da key (timestamp-prefixed).
 - **Form-scoped key** sai do guidance da ADR e vira pattern reusável em futuras pages.
 
 ### Negativas
@@ -162,12 +162,12 @@ A entrega da Story [#184](https://github.com/unifesspa-edu-br/uniplus-web/issues
 - `libs/shared-core/src/lib/http/index.ts` — re-exporta `IDEMPOTENCY_KEY_TOKEN`, `idempotencyKey`, `isValidIdempotencyKey`, `withIdempotencyKey`.
 - `libs/shared-core/package.json` — `uuid` adicionada como peerDep `^14.0.0` (transitiva do projeto raiz; `@types/uuid` no root como devDep).
 - `package.json` (raiz) — `uuid@^14`, `@types/uuid@^10` adicionados.
-- `libs/shared-core/src/lib/http/idempotency.spec.ts` (criado) — 19 cenários: geração canônica de UUID v7, distinção entre chamadas, helper sem/com argumento, validação completa de keys (vazia, > 255, vírgula, ponto-e-vírgula, controle, acentuada).
+- `libs/shared-core/src/lib/http/idempotency.spec.ts` (criado) — 19 cenários: geração padrão de UUID v7, distinção entre chamadas, helper sem/com argumento, validação completa de keys (vazia, > 255, vírgula, ponto-e-vírgula, controle, acentuada).
 - `libs/shared-core/src/lib/http/api-result.interceptor.spec.ts` (atualizado) — 3 testes novos cobrindo header presente, composição com vendor MIME no mesmo `HttpContext`, ausência do header sem declaração.
 
 ### Pontos não-óbvios capturados na implementação
 
-- **`uuid@^14` é a versão atual da biblioteca** (lançada após v11 inicial citada na ADR como referência). `v7()` continua sendo o export canônico.
+- **`uuid@^14` é a versão atual da biblioteca** (lançada após v11 inicial citada na ADR como referência). `v7()` continua sendo o export recomendado.
 - **Validação aplicada apenas a keys explícitas.** Keys geradas internamente (UUID v7) sempre passam — o draft IETF é tolerante a hex+hyphens.
 - **`appendContextHeaders` é o ponto único de extensão** para futuros tokens HTTP-derivados (ex.: `X-Tenant-Id` se algum dia precisarmos): adicionar uma leitura ao Map. Sem necessidade de novo interceptor.
 - **`uuid@14.x.x` é a versão atual** quando esta entrega foi feita; a peerDep do `shared-core` foi pinned em `^14.0.0`. Bumps semânticos seguem políticas normais de upgrade.

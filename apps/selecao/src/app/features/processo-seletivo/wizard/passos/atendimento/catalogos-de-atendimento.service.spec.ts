@@ -98,7 +98,7 @@ describe('CatalogosDeAtendimento', () => {
     expect(servico.carregando()).toBe(false);
   });
 
-  /** O código canônico é `PCD`, não um id nem um rótulo. */
+  /** O código oficial é `PCD`, não um id nem um rótulo. */
   it('reconhece a condição PCD pelo código, sem depender da caixa', () => {
     const { servico } = montar({
       condicoes: [condicao('pcd', 'Pessoa com deficiência (smoke)'), condicao('OUTRA')],
@@ -107,7 +107,7 @@ describe('CatalogosDeAtendimento', () => {
     expect(servico.condicaoPcd()?.nome).toBe('Pessoa com deficiência (smoke)');
   });
 
-  it('condicaoPcd é undefined quando o cadastro não tem a condição canônica', () => {
+  it('condicaoPcd é undefined quando o cadastro não tem a condição oficial', () => {
     const { servico } = montar({ condicoes: [condicao('OUTRA')] });
 
     expect(servico.condicaoPcd()).toBeUndefined();

@@ -3,7 +3,7 @@ import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 
 import type { FaseDoCronograma } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { mesmoConteudo } from '../../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../../shared/comparacao-de-versoes-do-processo';
 import { descartarAsRecusasAoSairDoPasso } from '../../../shared/recusas/descarte-das-recusas';
 import {
   comEstadoDaConferencia,
@@ -51,7 +51,7 @@ function partesQueDiferem(
     const atual = atuais.get(id);
     if (atual === undefined) return [];
     return recusas
-      .filter((r) => !mesmoConteudo(conteudoDaParte(atual, r.parte), r.conteudoEnviado))
+      .filter((r) => versoesDiferentes(conteudoDaParte(atual, r.parte), r.conteudoEnviado))
       .map((r) => chaveDaParte(id, r.parte));
   });
 }

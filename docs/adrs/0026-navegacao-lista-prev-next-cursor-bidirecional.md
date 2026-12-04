@@ -36,7 +36,7 @@ Resta registrar, como decisão arquitetural do frontend, o **padrão de view de 
 
 **Escolhida:** "A — prev/next por substituição sobre cursor bidirecional", porque é a única opção que casa o padrão de UX desejado com o contrato do backend sem introduzir estado redundante no cliente. Com o servidor emitindo `rel="prev"` e `rel="next"`, o cliente segue links opacos auto-suficientes: navegar é **substituir** a página atual pela seguinte/anterior, e o estado do cliente é apenas o cursor da página corrente — não uma pilha.
 
-A composição canônica de uma view de lista reativa paginada é:
+A composição oficial de uma view de lista reativa paginada é:
 
 1. **Requisição reativa** via `useApiResource` ([ADR-0018](0018-adocao-httpresource-via-wrapper-use-api-resource.md)) com `params` derivados de signals (filtro + cursor + `direction`); o `httpResource` cancela a requisição anterior nativamente.
 2. **Estado de página**: um signal `{ cursor, direction } | undefined` (`undefined` = primeira página). Um `linkedSignal` com `source` na chave de filtro reseta para a primeira página sempre que o filtro muda.

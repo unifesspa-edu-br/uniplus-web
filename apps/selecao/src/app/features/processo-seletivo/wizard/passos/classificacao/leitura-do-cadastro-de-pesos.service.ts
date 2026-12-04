@@ -20,8 +20,8 @@ export interface LeituraDoCadastro {
   readonly pedida: number;
   /** O quadro da resolução escolhida no rascunho, como o cadastro em mãos o tem. */
   readonly quadroDaResolucaoEscolhida: readonly GrupoDoQuadro[];
-  /** A lista canônica das áreas: a ordem de qualquer quadro e o rótulo de qualquer área. */
-  readonly canonicas: readonly { readonly codigo: string; readonly rotulo: string }[];
+  /** A lista oficial das áreas: a ordem de qualquer quadro e o rótulo de qualquer área. */
+  readonly areasOficiais: readonly { readonly codigo: string; readonly rotulo: string }[];
 }
 
 /**
@@ -68,7 +68,7 @@ export class LeituraDoCadastroDePesos {
     leitura: this.catalogos.pesosLidosNaLeitura(),
     pedida: this.catalogos.pesosLeituraPedida(),
     quadroDaResolucaoEscolhida: this.quadroDaResolucaoEscolhida(),
-    canonicas: this.catalogos.areasEnem(),
+    areasOficiais: this.catalogos.areasEnem(),
   }));
 
   /**
@@ -86,7 +86,7 @@ export class LeituraDoCadastroDePesos {
    *
    * O cadastro só é lido quando a classificação exige a resolução, e o processo aceita edição ou
    * não tem cópia congelada em vigor: sem ENEM ou com a nota importada não há o que escolher, e só
-   * para consulta basta a lista canônica das áreas para ordenar a cópia. Sem a cópia, porém, o
+   * para consulta basta a lista oficial das áreas para ordenar a cópia. Sem a cópia, porém, o
    * quadro só pode vir do cadastro, e não lê-lo deixaria a tela esperando para sempre. A leitura se
    * repete a cada leitura da classificação que muda o que se sabia dela, para o cadastro em mãos
    * ser posterior ao que o processo congelou.

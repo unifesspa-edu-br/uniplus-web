@@ -4,7 +4,7 @@ Biblioteca Angular de componentes reutilizáveis do Uni+ Web.
 
 ## Contrato Visual
 
-A fonte canônica é o `uniplus-ds` CSS-only. Esta lib fornece wrappers Angular `ui-*` e publica a foundation global em:
+A fonte oficial é o `uniplus-ds` CSS-only. Esta lib fornece wrappers Angular `ui-*` e publica a foundation global em:
 
 - `src/styles/tokens.css`
 - `src/styles/base.css`

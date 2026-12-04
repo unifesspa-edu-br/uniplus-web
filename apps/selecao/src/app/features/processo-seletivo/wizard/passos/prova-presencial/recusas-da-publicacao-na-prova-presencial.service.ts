@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { emOrdem } from '../../shared/recusas/ordem-das-recusas';
-import { mesmoConteudo } from '../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../shared/comparacao-de-versoes-do-processo';
 import {
   RecusasDaPublicacao,
   type RecusaDaPublicacao,
@@ -41,7 +41,7 @@ export class RecusasDaPublicacaoNaProvaPresencial {
 
   private recusasDaProvaPresencial(conferida: DeclaracaoDaProvaPresencial | null) {
     const aConferir =
-      conferida !== null && !mesmoConteudo(conferida, this.store.draft().provaPresencial);
+      conferida !== null && versoesDiferentes(conferida, this.store.draft().provaPresencial);
     return this.publicacao
       .recusas()
       .filter(eRecusaDaProvaPresencial)

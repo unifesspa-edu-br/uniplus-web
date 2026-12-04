@@ -15,7 +15,7 @@ informed:
 
 As ADRs 0006, 0007, 0008 e 0019 consolidaram uma etapa anterior do `uniplus-web`: POC PrimeNG em modo unstyled, tokens Gov.br e uma foundation compartilhada `govbr-tokens.css`. Essa decisao foi suficiente para validar Tailwind 4, acessibilidade inicial e convergencia entre apps, mas deixou o frontend preso a uma POC historica e a um contrato visual que nao representa mais o produto Uni+.
 
-O repositório `uniplus-ds` passou a ser a fonte canonica do design system: CSS-only, mobile-first, temas `light`, `dark` e `contrast`, tokens semanticos, anatomia HTML, ARIA, foco, responsividade e padroes de interacao documentados. O `uniplus-web` precisa consumir esse contrato sem criar um design system paralelo e sem preservar artificialmente APIs antigas de `shared-ui`.
+O repositório `uniplus-ds` passou a ser a fonte oficial do design system: CSS-only, mobile-first, temas `light`, `dark` e `contrast`, tokens semanticos, anatomia HTML, ARIA, foco, responsividade e padroes de interacao documentados. O `uniplus-web` precisa consumir esse contrato sem criar um design system paralelo e sem preservar artificialmente APIs antigas de `shared-ui`.
 
 ## Drivers da decisão
 
@@ -28,14 +28,14 @@ O repositório `uniplus-ds` passou a ser a fonte canonica do design system: CSS-
 
 ## Opções consideradas
 
-- **A. Manter PrimeNG unstyled + Gov.br DS** como estrategia visual canônica.
+- **A. Manter PrimeNG unstyled + Gov.br DS** como estrategia visual oficial.
 - **B. Criar um design system proprio dentro do `uniplus-web`** e tratar `uniplus-ds` apenas como inspiracao.
-- **C. Adotar `uniplus-ds` CSS-only como contrato canonico** e recriar `libs/shared-ui` como wrappers Angular de producao.
+- **C. Adotar `uniplus-ds` CSS-only como contrato oficial** e recriar `libs/shared-ui` como wrappers Angular de producao.
 - **D. Publicar imediatamente `@uniplus/shared-ui` como pacote workspace com exports CSS** para permitir imports CSS `@uniplus/...` nos apps.
 
 ## Resultado da decisão
 
-**Escolhida:** "C. Adotar `uniplus-ds` CSS-only como contrato canonico", porque separa corretamente o contrato visual CSS-only dos wrappers Angular e remove a dependencia da POC historica como referencia de implementacao.
+**Escolhida:** "C. Adotar `uniplus-ds` CSS-only como contrato oficial", porque separa corretamente o contrato visual CSS-only dos wrappers Angular e remove a dependencia da POC historica como referencia de implementacao.
 
 `libs/shared-ui` passa a ser a biblioteca Angular de producao do Uni+: standalone components, `ChangeDetectionStrategy.OnPush`, signal inputs/outputs/models, Reactive Forms tipados e APIs pequenas orientadas a estado/configuracao. Os componentes devem consumir classes, tokens, anatomia HTML e ARIA do `uniplus-ds`; nao devem expor classes CSS como API publica nem depender de dominio.
 
@@ -88,7 +88,7 @@ Imports TypeScript seguem pelos aliases `@uniplus/shared-*`. Imports CSS `@unipl
 - Bom, porque daria autonomia total ao frontend.
 - Ruim, porque duplicaria o `uniplus-ds`, fragmentaria tokens e criaria dois contratos visuais concorrentes.
 
-### C. Adotar `uniplus-ds` CSS-only como contrato canonico
+### C. Adotar `uniplus-ds` CSS-only como contrato padrão
 
 - Bom, porque mantém CSS, tokens, temas e anatomia em uma fonte de verdade.
 - Bom, porque deixa Angular responsavel apenas por comportamento, estado, forms e composicao.
@@ -102,6 +102,6 @@ Imports TypeScript seguem pelos aliases `@uniplus/shared-*`. Imports CSS `@unipl
 ## Mais informações
 
 - Issue: [#377](https://github.com/unifesspa-edu-br/uniplus-web/issues/377)
-- Fonte canonica do DS: [`uniplus-ds`](https://github.com/unifesspa-edu-br/uniplus-ds)
+- Fonte oficial do DS: [`uniplus-ds`](https://github.com/unifesspa-edu-br/uniplus-ds)
 - Autoria CSS/SCSS dos wrappers Angular: [ADR-0025](0025-autoria-css-scss-no-angular.md)
 - Supersede para novas implementacoes: [ADR-0006](0006-govbr-design-system-como-contrato-visual.md), [ADR-0007](0007-primeng-em-modo-unstyled.md), [ADR-0008](0008-tailwind-css-4-com-tokens-govbr.md), [ADR-0019](0019-tokens-govbr-compartilhados-em-shared-ui.md)

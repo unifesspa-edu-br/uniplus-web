@@ -3,7 +3,7 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 
 import { reservasComAsChavesDe, type ReservasDeChaves } from '../wizard/documento/chaves-tomadas';
 import type { EdicaoDoDocumento } from '../wizard/documento/edicoes/secao-do-documento';
-import { mesmoConteudo } from '../wizard/shared/conteudo-canonico';
+import { versoesDiferentes } from '../wizard/shared/comparacao-de-versoes-do-processo';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 /**
@@ -24,7 +24,7 @@ export class RetificacaoEmEdicao {
   /** O documento difere da base. Edição desfeita volta a `false`. */
   readonly alterada = computed(() => {
     const base = this.base();
-    return base !== null && !mesmoConteudo(this.documento(), base.documento);
+    return base !== null && versoesDiferentes(this.documento(), base.documento);
   });
 
   /** Começa a edição sobre uma versão lida, descartando o que havia. */

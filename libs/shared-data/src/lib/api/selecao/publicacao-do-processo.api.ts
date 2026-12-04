@@ -94,7 +94,7 @@ export class PublicacaoDoProcessoApi {
    *
    * Depois do `204` de `publicar()`, é esta leitura — ao lado
    * de `obter()` — que confirma que a versão 1 ficou vigente. O campo
-   * `configuracao` é o JSON canônico congelado no instante da publicação, não
+   * `configuracao` é o JSON oficial congelado no instante da publicação, não
    * um DTO editável: interpretá-lo como comando de gravação reabriria um
    * rascunho que o próprio ato tornou imutável.
    */

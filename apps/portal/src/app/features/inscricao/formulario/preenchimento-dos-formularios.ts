@@ -138,7 +138,7 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
       return new Map(
         [...porFormulario].map(([codigo, lista]) => {
           const antes = anterior.value.get(codigo);
-          return [codigo, antes && mesmoConteudo(antes, lista) ? antes : lista];
+          return [codigo, antes && mesmosErrosDoServidor(antes, lista) ? antes : lista];
         }),
       );
     },
@@ -315,9 +315,12 @@ function codigoDe(instancia: Instancia): string {
   return instancia.noProcesso()?.codigo ?? '';
 }
 
-function mesmoConteudo(a: readonly ErroDoServidor[], b: readonly ErroDoServidor[]): boolean {
+function mesmosErrosDoServidor(
+  antes: readonly ErroDoServidor[],
+  depois: readonly ErroDoServidor[],
+): boolean {
   return (
-    a.length === b.length &&
-    a.every((e, i) => e.campo === b[i].campo && e.mensagem === b[i].mensagem)
+    antes.length === depois.length &&
+    antes.every((e, i) => e.campo === depois[i].campo && e.mensagem === depois[i].mensagem)
   );
 }

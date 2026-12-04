@@ -146,7 +146,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: sem área a ofer
       );
     });
 
-    it('pede a lista canônica das áreas uma vez só, mesmo quando dois motivos a pedem', async () => {
+    it('pede a lista oficial das áreas uma vez só, mesmo quando dois motivos a pedem', async () => {
       let pedidosDaLista = 0;
       await montar({
         classificacao: { ...CLASSIFICACAO_COM_QUADRO, resolucaoPesoAreaEnem: '' },
@@ -199,7 +199,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: sem área a ofer
       expect(areasNaTela(m, 0)).toEqual(['1ª Redação']);
     });
 
-    it('a lista canônica que falhou é pedida de novo na leitura seguinte da classificação', async () => {
+    it('a lista oficial que falhou é pedida de novo na leitura seguinte da classificação', async () => {
       const m = await montar({
         classificacao: null,
         antesDeMontar: (store) => store.patchSection('desempate', [criterio(['REDACAO'])]),

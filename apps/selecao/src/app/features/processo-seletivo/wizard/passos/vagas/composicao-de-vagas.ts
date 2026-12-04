@@ -59,9 +59,9 @@ export function consomeOTotalDeVagas(composicaoVagas: string, federal: boolean):
 /**
  * Traduz a composição como o detalhe do processo a emite.
  *
- * O catálogo de Configuração publica o token canônico (`RETIRADA_DE_OUTRA_MODALIDADE`); a
+ * O catálogo de Configuração publica o token oficial (`RETIRADA_DE_OUTRA_MODALIDADE`); a
  * leitura também aceita o nome do membro do enum (`RetiradaDeOutraModalidade`). O resto da tela
- * compara com o canônico, então a grafia se resolve aqui.
+ * compara com o oficial, então a grafia se resolve aqui.
  *
  * Composição fora do vocabulário devolve `null`: o que a tela não reconhece é
  * ausência de informação, não uma composição a inventar.

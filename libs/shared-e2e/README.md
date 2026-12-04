@@ -14,7 +14,7 @@ Helpers reutilizáveis pelos `apps/*-e2e` do workspace. Atualmente foca em auten
 ### Setup de `storageState` autenticado (F9)
 
 - `setupKeycloakAuth(options)` — single-shot: reset de senha + login UI + persistência do `storageState` em disco. Invocado de dentro de um **setup project** Playwright (≥1.31) — não usar `globalSetup` para evitar exigir `KEYCLOAK_ADMIN_PASSWORD` em runs filtradas (`--project=chromium`) que não precisam de auth.
-- `createGlobalSetup(options)` — wrapper para o uso canônico (`globalSetup: require.resolve('./src/global-setup')`). Mantido para compatibilidade com apps que precisam de globalSetup, mas o pattern preferido é o setup project descrito abaixo.
+- `createGlobalSetup(options)` — wrapper para o uso padrão (`globalSetup: require.resolve('./src/global-setup')`). Mantido para compatibilidade com apps que precisam de globalSetup, mas o pattern preferido é o setup project descrito abaixo.
 
 #### Padrão de uso por app E2E (setup project)
 

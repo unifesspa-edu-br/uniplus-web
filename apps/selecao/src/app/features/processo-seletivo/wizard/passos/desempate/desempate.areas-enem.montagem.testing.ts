@@ -19,7 +19,7 @@ import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-d
 import { AreasDoDesempate } from './areas-do-desempate.service';
 import { DesempatePassoComponent } from './desempate.component';
 import {
-  AREAS_CANONICAS,
+  AREAS_OFICIAIS,
   area,
   BASE,
   CLASSIFICACAO_COM_QUADRO,
@@ -129,7 +129,7 @@ export function responderPendentes(
   opcoes: { readonly semResponderPesos?: boolean } = {},
 ): void {
   for (const requisicao of controller.match((r) => !r.url.endsWith(ROTA_PESOS))) {
-    requisicao.flush(requisicao.request.url.endsWith(ROTA_AREAS) ? [...AREAS_CANONICAS] : []);
+    requisicao.flush(requisicao.request.url.endsWith(ROTA_AREAS) ? [...AREAS_OFICIAIS] : []);
   }
   if (opcoes.semResponderPesos) return;
   for (const requisicao of controller.match((r) => r.url.endsWith(ROTA_PESOS))) {

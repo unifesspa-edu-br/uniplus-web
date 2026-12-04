@@ -246,7 +246,7 @@ describe('CatalogosDeClassificacao', () => {
       ['no envelope', () => of(errorResult(mockProblemDetails({ status: 503 })))],
       ['fora do envelope', () => throwError(() => new Error('falha'))],
     ])(
-      'a falha da lista canônica das áreas (%s) não derruba a leitura do cadastro, e é pedida de novo quando ela termina',
+      'a falha da lista oficial das áreas (%s) não derruba a leitura do cadastro, e é pedida de novo quando ela termina',
       (_, falha) => {
         listarAreas.mockClear();
         listarAreas.mockReturnValueOnce(falha() as never);
@@ -262,7 +262,7 @@ describe('CatalogosDeClassificacao', () => {
       },
     );
 
-    it('lê a lista canônica das áreas uma vez só, entre releituras do cadastro', () => {
+    it('lê a lista oficial das áreas uma vez só, entre releituras do cadastro', () => {
       listarAreas.mockClear();
       const { servico } = montar();
 
@@ -312,7 +312,7 @@ describe('CatalogosDeClassificacao', () => {
     });
   });
 
-  describe('lista canônica das áreas', () => {
+  describe('lista oficial das áreas', () => {
     it('a lista de áreas que falhou enquanto a leitura do cadastro corria é pedida de novo quando ela termina', () => {
       const areasAvulsas = new Subject<never>();
       const pesos = new Subject<ReturnType<typeof apiOk<ReturnType<typeof linhaDePeso>[]>>>();

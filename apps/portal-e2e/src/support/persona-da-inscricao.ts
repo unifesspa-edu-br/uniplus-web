@@ -25,7 +25,7 @@ export interface Persona {
   readonly cidade: string;
 }
 
-/** O comprovante mostra o telefone na forma canônica que a API grava: só os dígitos. */
+/** O comprovante mostra o telefone na forma oficial que a API grava: só os dígitos. */
 export function somenteDigitos(texto: string): string {
   return texto.replace(/\D/g, '');
 }

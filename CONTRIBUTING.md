@@ -109,7 +109,7 @@ libs/
 - **Plataforma** — todas as libs `shared-*` são propriedade do CTIC. Sem ownership por pró-reitoria. Decisões de evolução, refactor e versionamento ficam no time de plataforma; clientes institucionais não revisam código da plataforma.
 - **Produto** — cada app (`selecao`, `ingresso`, `portal`) é um produto institucional com stakeholder distinto (CEPS, CGA, futuro PROEX/PROPIT). Stakeholders fornecem requisitos e validam aceite; não revisam código.
 
-### 2. Escopo canônico das libs `shared-*`
+### 2. Escopo oficial das libs `shared-*`
 
 | Lib                           | Escopo                                                                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -302,7 +302,7 @@ As regras de formato, tipos permitidos e convenções gerais de mensagem estão 
 
 **Sinônimos obsoletos** — aparecem no histórico, não usar em commits novos:
 
-| Obsoleto  | Canônico                                                                  | Motivo                                                                                                                |
+| Obsoleto  | Padrão                                                                    | Motivo                                                                                                                |
 | --------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `auth`    | `shared-auth`                                                             | `shared-auth` é o nome do projeto no workspace (`libs/shared-auth/`)                                                  |
 | `primeng` | `poc-primeng` (POC histórica) ou `shared-ui` (wrapper `ui-*` encapsulado) | nunca teve uso real; os commits existentes usam `poc-primeng` para a POC e `shared-ui` para o encapsulamento corrente |
@@ -311,7 +311,7 @@ As regras de formato, tipos permitidos e convenções gerais de mensagem estão 
 
 Mudanças transversais de tokens ou estilo global usam `ds` ou `shared-ui`.
 
-**Alguns exemplos canônicos:**
+**Alguns exemplos padrões:**
 
 ```
 feat(selecao): adiciona formulário de inscrição multi-etapa

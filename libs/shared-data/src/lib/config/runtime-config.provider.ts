@@ -27,7 +27,7 @@ import { AppConfigService } from './app-config.service';
 import { resolveOidcConfig, type AppConfig } from './app-config.model';
 
 /**
- * Path canônico do runtime-config (ADR-0021). nginx serve este arquivo
+ * Path único do runtime-config (ADR-0021). nginx serve este arquivo
  * (presente como placeholder na imagem; sobrescrito por ConfigMap K8s
  * em produção) com `Cache-Control: no-store`.
  *

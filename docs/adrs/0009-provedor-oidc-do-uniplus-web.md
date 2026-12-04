@@ -23,7 +23,7 @@ decision-makers:
 
 O `uniplus-web` é composto por três aplicações Angular (Seleção, Ingresso, Portal — ver ADR-0001) cujos usuários precisam autenticar-se com diferentes perfis (administrador, gestor, avaliador, candidato). Os candidatos chegam preferencialmente pelo Login Único do gov.br, e os usuários internos pelo IdP institucional. O frontend precisa de SSO entre as três apps e de tokens JWT carregados automaticamente nas requisições aos backends.
 
-A escolha do identity provider e do contrato de tokens é cross-cutting com o backend (`uniplus-api`), mas, do ponto de vista do `uniplus-web`, o contrato canônico é OIDC. A implementação atual usa Keycloak por disponibilidade na infraestrutura da UNIFESSPA, sem tornar Keycloak requisito arquitetural do frontend.
+A escolha do identity provider e do contrato de tokens é cross-cutting com o backend (`uniplus-api`), mas, do ponto de vista do `uniplus-web`, o contrato padrão é OIDC. A implementação atual usa Keycloak por disponibilidade na infraestrutura da UNIFESSPA, sem tornar Keycloak requisito arquitetural do frontend.
 
 ## Drivers da decisão
 

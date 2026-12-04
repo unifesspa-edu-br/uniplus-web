@@ -46,7 +46,7 @@ docs/referencias/
 
 ## Estratégia de UI — Uni+ DS CSS-only + wrappers Angular
 
-Estratégia vigente registrada na ADR-0023. O `uniplus-ds` é a fonte canonica CSS-only para tokens, temas, anatomia HTML, ARIA, foco e responsividade. O `uniplus-web` implementa wrappers Angular em `libs/shared-ui` sem criar um design system paralelo.
+Estratégia vigente registrada na ADR-0023. O `uniplus-ds` é a fonte oficial CSS-only para tokens, temas, anatomia HTML, ARIA, foco e responsividade. O `uniplus-web` implementa wrappers Angular em `libs/shared-ui` sem criar um design system paralelo.
 
 ### Arquitetura de estilização
 
@@ -59,7 +59,7 @@ uniplus-ds CSS-only
 
 1. Apps importam `tokens.css`, `base.css` e `components.css` antes do Tailwind.
 2. `@theme inline` expõe tokens semânticos sem duplicar valores.
-3. Componentes `ui-*` consomem classes canonicas do DS (`btn`, `field`, `table-responsive`, `alert`, `tag`, etc.).
+3. Componentes `ui-*` consomem classes oficiais do DS (`btn`, `field`, `table-responsive`, `alert`, `tag`, etc.).
 4. Temas são controlados por `data-theme="auto|light|dark|contrast"` e `data-font-mode="legible"` no shell.
 
 ### Regras de estilização
@@ -79,7 +79,7 @@ uniplus-ds CSS-only
 | ------------------------------------------ | --------------------------------------------------------- |
 | `libs/shared-ui/src/styles/tokens.css`     | Tokens semanticos do Uni+ DS                              |
 | `libs/shared-ui/src/styles/base.css`       | Reset, tipografia, foco, skip link e utilitarios base     |
-| `libs/shared-ui/src/styles/components.css` | Classes canonicas de componentes CSS-only                 |
+| `libs/shared-ui/src/styles/components.css` | Classes oficiais de componentes CSS-only                  |
 | `apps/<app>/src/styles.css`                | Imports da foundation + `@source` + `@theme inline`       |
 | `docs/referencias/poc-primeng/`            | POC historica read-only; nao governa novas implementacoes |
 

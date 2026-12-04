@@ -73,7 +73,7 @@ function pendenciasForaDoQuadro(
   cadastro: LeituraDoCadastro,
 ): PendenciaDoCriterioGravado[] {
   const aceitas = situacao.tipo === 'lido' ? situacao.aceitas : [];
-  const rotulos = rotulosDasAreas(cadastro.canonicas, situacao.grupos);
+  const rotulos = rotulosDasAreas(cadastro.areasOficiais, situacao.grupos);
   return porArea.flatMap(({ criterio, posicao }) =>
     pendenciaForaDoQuadro(criterio, posicao, aceitas, rotulos),
   );

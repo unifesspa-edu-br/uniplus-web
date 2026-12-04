@@ -6,7 +6,7 @@ import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import type { BancaDaEtapa } from '../../../modelos/banca.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { recusasDasBancas, type RecusasDasBancas } from '../../../shared/bancas/recusas-das-bancas';
-import { mesmoConteudo } from '../../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../../shared/comparacao-de-versoes-do-processo';
 import { descartarAsRecusasAoSairDoPasso } from '../../../shared/recusas/descarte-das-recusas';
 import {
   comEstadoDaConferencia,
@@ -45,7 +45,7 @@ export interface RecusaAtivaNaEtapa {
 /** A parte da etapa que a recusa aponta já não tem o conteúdo que foi enviado. */
 function foiAlterada(grupo: FormGroup<EtapaForm>, recusa: RecusaDaEtapaGuardada): boolean {
   const atual = conteudoDaParteDaEtapa(etapaDoFormulario(grupo), recusa.parte);
-  return !mesmoConteudo(atual, recusa.conteudoEnviado);
+  return versoesDiferentes(atual, recusa.conteudoEnviado);
 }
 
 /**

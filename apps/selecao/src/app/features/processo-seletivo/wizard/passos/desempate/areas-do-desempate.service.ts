@@ -25,7 +25,7 @@ export type ResultadoDaReleitura = 'lida' | 'superada' | 'ainda-por-reler';
  * podem entrar, por que faltam, e quando a gravação dos critérios espera pela classificação.
  *
  * O quadro vem do cadastro de Peso por Área ou da cópia que o processo congelou, e a lista
- * canônica dá o rótulo das citadas, qualquer que seja a origem do quadro.
+ * oficial dá o rótulo das citadas, qualquer que seja a origem do quadro.
  */
 @Injectable()
 export class AreasDoDesempate {
@@ -40,17 +40,17 @@ export class AreasDoDesempate {
 
   constructor() {
     this.cadastroDePesos.iniciarLeitura();
-    this.acompanharListaCanonicaDasAreas();
+    this.acompanharListaOficialDasAreas();
   }
 
   /**
-   * A lista canônica dá a ordem das áreas oferecidas e o rótulo das citadas, qualquer que seja a
+   * A lista oficial dá a ordem das áreas oferecidas e o rótulo das citadas, qualquer que seja a
    * origem do quadro — inclusive sem quadro ou com o cadastro em falha. O serviço não a pede de
    * novo enquanto a leitura do cadastro, que também a traz, está em curso; a que falhou é pedida de
    * novo a cada leitura da classificação que muda o que se sabia dela, e a cada leitura do
    * cadastro.
    */
-  private acompanharListaCanonicaDasAreas(): void {
+  private acompanharListaOficialDasAreas(): void {
     effect(() => {
       this.store.classificacao.versaoLida();
       this.catalogos.pesosLidosNaLeitura();

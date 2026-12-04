@@ -196,7 +196,7 @@ export function responderPesos(m: Montagem, corpo: readonly object[] = PESOS): v
   responderAreas(m);
 }
 
-/** A lista canônica é lida uma vez só: responde se ela estiver pendente. */
+/** A lista oficial é lida uma vez só: responde se ela estiver pendente. */
 export function responderAreas(m: Montagem): void {
   m.controller
     .match((r) => r.url.endsWith(ROTA_AREAS))
@@ -283,8 +283,8 @@ function detalheComClassificacao(
   return { situacao: { codigo: status, rotulo: status }, classificacao } as ProcessoSeletivoDto;
 }
 
-/** As cinco áreas, na ordem canônica do cadastro — a Redação primeiro. */
-export const AREAS_CANONICAS = [
+/** As cinco áreas, na ordem oficial do cadastro — a Redação primeiro. */
+export const AREAS_OFICIAIS = [
   { codigo: 'REDACAO', rotulo: 'Redação', peso: 2, corte: 400 },
   { codigo: 'CIENCIAS_DA_NATUREZA', rotulo: 'Ciências da Natureza', peso: 1.5, corte: null },
   { codigo: 'CIENCIAS_HUMANAS', rotulo: 'Ciências Humanas', peso: 2.5, corte: null },
@@ -293,13 +293,13 @@ export const AREAS_CANONICAS = [
 ];
 
 /** As mesmas áreas na ordem em que a cópia congelada chega: por código. */
-export const AREAS_POR_CODIGO = [...AREAS_CANONICAS].sort((a, b) => (a.codigo < b.codigo ? -1 : 1));
+export const AREAS_POR_CODIGO = [...AREAS_OFICIAIS].sort((a, b) => (a.codigo < b.codigo ? -1 : 1));
 
-export const ROTULOS_CANONICOS = AREAS_CANONICAS.map((area) => area.rotulo);
+export const ROTULOS_OFICIAIS = AREAS_OFICIAIS.map((area) => area.rotulo);
 
-/** A lista canônica que `GET …/pesos-area-enem/areas` publica — a ordem de qualquer quadro. */
+/** A lista única que `GET …/pesos-area-enem/areas` publica — a ordem de qualquer quadro. */
 export const AREAS_DO_CADASTRO = [
-  ...AREAS_CANONICAS.map(({ codigo, rotulo }) => ({ codigo, rotulo })),
+  ...AREAS_OFICIAIS.map(({ codigo, rotulo }) => ({ codigo, rotulo })),
   { codigo: 'AREA_TESTE_A', rotulo: 'Área de teste A' },
   { codigo: 'AREA_TESTE_B', rotulo: 'Área de teste B' },
 ];

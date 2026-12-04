@@ -18,7 +18,7 @@ export type EdicaoDoModeloInput = components['schemas']['EdicaoDoModeloInput'];
 export type ConteudoDoModeloInput = components['schemas']['ConteudoDoModeloInput'];
 /**
  * Os filtros da listagem: o tipo de processo traz os modelos que servem a ele, inclusive os que
- * servem a todos os tipos; a finalidade é o token canônico.
+ * servem a todos os tipos; a finalidade é o token oficial.
  */
 export interface ModelosFormularioQuery {
   readonly tipoProcesso?: string;

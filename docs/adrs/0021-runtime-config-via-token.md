@@ -13,7 +13,7 @@ informed:
 
 > **Emenda (2026-11-25).** A conferência textual do app.config.ts deixa de existir. A ordem entre provideRuntimeConfig() e provideAuth() não tem efeito: a configuração é carregada e a autenticação é iniciada num único inicializador. Cada aplicativo prova por teste de comportamento que a inicialização carrega o runtime-config e inicia a autenticação com ele. A origem dos provedores é garantida pelo compilador e pela regra de pontos de entrada públicos.
 >
-> **Emenda (2026-11-17).** O alvo de teste do workspace é `test`, o canônico da ADR-0004; o alvo `vite:test` deixou de existir. Onde este texto cita `vite:test`, leia `test`.
+> **Emenda (2026-11-17).** O alvo de teste do workspace é `test`, o padrão da ADR-0004; o alvo `vite:test` deixou de existir. Onde este texto cita `vite:test`, leia `test`.
 
 ## Contexto e enunciado do problema
 
@@ -43,7 +43,7 @@ A pergunta operacional, que conduziu o debate desta ADR, foi: **como o `provideA
 
 **Escolhida: "C + testes de comportamento da inicialização"**, porque é a única opção que combina:
 
-1. **Pattern Angular canônico** — `InjectionToken<AuthConfig>` resolvido por factory que depende de `AppConfigService`. Zero magia oculta; cada peça aparece como provider explícito no DI tree.
+1. **Pattern Angular padrão** — `InjectionToken<AuthConfig>` resolvido por factory que depende de `AppConfigService`. Zero magia oculta; cada peça aparece como provider explícito no DI tree.
 2. **Boilerplate zero por app** — apps fazem apenas `provideRuntimeConfig() + provideAuth()`. O token e os `BASE_PATH` são providos pela própria `provideRuntimeConfig`, eliminando a duplicação que tornava C verboso na configuração tradicional.
 3. **Testes garantem a inicialização cross-app** — cada aplicativo verifica o carregamento e a autenticação com a configuração recebida.
 4. **Desacoplamento `shared-auth ↔ shared-data`** — `shared-auth` exporta apenas o token; `shared-data` (orquestrador de runtime) importa o token e provê via factory. Quando a topologia estrutural da ideia Compozy `frontend-libs-architecture` (Onda 1) chegar e demote `shared-data` para `@nx/js:tsc`, o token continua válido — só a factory muda.

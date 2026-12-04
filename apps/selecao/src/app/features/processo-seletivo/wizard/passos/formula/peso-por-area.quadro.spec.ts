@@ -3,14 +3,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { quadroCongelado } from '../../shared/quadro-de-pesos';
 
 import {
-  AREAS_CANONICAS,
+  AREAS_OFICIAIS,
   AREAS_POR_CODIGO,
   OUTRA_RESOLUCAO,
   PESOS,
   QUADRO_CONGELADO,
   RESOLUCAO,
   ROTA_PESOS,
-  ROTULOS_CANONICOS,
+  ROTULOS_OFICIAIS,
   SAUDE,
   SELETOR_RESOLUCAO,
   TECNOLOGICA,
@@ -154,14 +154,14 @@ describe('PesoPorAreaComponent — quadro de pesos', () => {
           },
         ]),
       });
-      responderPesos(m, [linha(RESOLUCAO, TECNOLOGICA, AREAS_CANONICAS)]);
+      responderPesos(m, [linha(RESOLUCAO, TECNOLOGICA, AREAS_OFICIAIS)]);
 
       expect(texto(m.el.querySelector('caption'))).toContain('congelado no processo');
       expect(texto(m.el)).not.toContain('O cadastro de Peso por Área mudou depois');
       const cabecalhos = Array.from(
         m.el.querySelectorAll('thead th') as NodeListOf<HTMLTableCellElement>,
       ).map(texto);
-      expect(cabecalhos.slice(1)).toEqual(ROTULOS_CANONICOS);
+      expect(cabecalhos.slice(1)).toEqual(ROTULOS_OFICIAIS);
     });
 
     it('só compara a cópia com um cadastro lido depois dela, e relê o cadastro a cada cópia nova', async () => {
@@ -280,31 +280,31 @@ describe('PesoPorAreaComponent — quadro de pesos', () => {
       expect(aviso?.getAttribute('role')).toBe('status');
     });
 
-    it('colunas na ordem canônica mesmo com grupos em ordens diferentes', async () => {
+    it('colunas na ordem oficial mesmo com grupos em ordens diferentes', async () => {
       const m = await montarSecao();
       marcarEnemComMediaPonderada(m);
       responderPesos(m, [
         linha(RESOLUCAO, TECNOLOGICA, [...AREAS_POR_CODIGO]),
-        linha(RESOLUCAO, SAUDE, [...AREAS_CANONICAS].reverse()),
+        linha(RESOLUCAO, SAUDE, [...AREAS_OFICIAIS].reverse()),
       ]);
       escolherNoSeletor(m, RESOLUCAO);
 
       const cabecalhos = Array.from(
         m.el.querySelectorAll('thead th') as NodeListOf<HTMLTableCellElement>,
       ).map(texto);
-      expect(cabecalhos.slice(1)).toEqual(ROTULOS_CANONICOS);
+      expect(cabecalhos.slice(1)).toEqual(ROTULOS_OFICIAIS);
     });
 
     it('a prévia do cadastro tem as colunas na mesma ordem da cópia congelada', async () => {
       const m = await montarSecao();
       marcarEnemComMediaPonderada(m);
-      responderPesos(m, [linha(RESOLUCAO, TECNOLOGICA, AREAS_CANONICAS)]);
+      responderPesos(m, [linha(RESOLUCAO, TECNOLOGICA, AREAS_OFICIAIS)]);
       escolherNoSeletor(m, RESOLUCAO);
 
       const cabecalhos = Array.from(
         m.el.querySelectorAll('thead th') as NodeListOf<HTMLTableCellElement>,
       ).map(texto);
-      expect(cabecalhos.slice(1)).toEqual(ROTULOS_CANONICOS);
+      expect(cabecalhos.slice(1)).toEqual(ROTULOS_OFICIAIS);
     });
 
     it('releitura falha depois de gravar: não mostra a cópia velha como congelada e avisa', async () => {

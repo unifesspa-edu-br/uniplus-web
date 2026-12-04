@@ -119,7 +119,7 @@ function dimensoesDeFormularioEReferenciaVazias() {
 }
 
 /**
- * Detalhe canônico mínimo. As dimensões que o wizard ainda não edita entram
+ * Detalhe oficial mínimo. As dimensões que o wizard ainda não edita entram
  * vazias de propósito — o teste do snapshot remoto confere que elas sobrevivem
  * à projeção, e é isso que o teste protege.
  */

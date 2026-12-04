@@ -1,4 +1,4 @@
-import { mesmoConteudo } from '../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../shared/comparacao-de-versoes-do-processo';
 
 /** Como um campo do editor volta ao documento. */
 export interface Aplicacao<D, E, C> {
@@ -24,7 +24,7 @@ export function comCamposAlterados<D, E, C>(
   aplicacoes: readonly Aplicacao<D, E, C>[],
 ): D {
   return aplicacoes
-    .filter(({ campo }) => !mesmoConteudo(atual[campo], lido[campo]))
+    .filter(({ campo }) => versoesDiferentes(atual[campo], lido[campo]))
     .reduce((documento, { aplicar }) => aplicar(documento, atual, contexto), original);
 }
 
@@ -52,7 +52,7 @@ export function itensPreservados<D, E>(
 ): D[] {
   return atuais.map((atual, posicao) => {
     const original = originais?.[posicao];
-    const intacto = original !== undefined && mesmoConteudo(noEditor(original), atual);
+    const intacto = original !== undefined && !versoesDiferentes(noEditor(original), atual);
     return intacto ? original : noDocumento(atual, original);
   });
 }

@@ -20,7 +20,7 @@ import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
 
 /**
- * Código canônico da condição PcD no cadastro de Configuração — linha
+ * Código oficial da condição PcD no cadastro de Configuração — linha
  * protegida do catálogo, ancorada no ADR-0067
  * (`AtendimentoEspecializado.CodigoCondicaoPcd` no domínio). Não é
  * rótulo inventado pelo frontend: é o valor que a API devolve, e a regra
@@ -70,7 +70,7 @@ export class CatalogosDeAtendimento {
   /**
    * A condição de código `PCD`, se o cadastro a tiver — é sobre ela que a
    * invariante do ADR-0067 se apoia. `undefined` enquanto o catálogo não
-   * carregou ou não tem a condição canônica cadastrada.
+   * carregou ou não tem a condição oficial cadastrada.
    */
   readonly condicaoPcd = computed(() =>
     this.condicoes().find((condicao) => condicao.codigo.toUpperCase() === CODIGO_CONDICAO_PCD),

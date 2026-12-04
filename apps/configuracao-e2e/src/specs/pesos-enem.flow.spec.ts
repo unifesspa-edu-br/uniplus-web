@@ -17,7 +17,7 @@ const CORS_HEADERS = {
 
 const RESOLUCAO = 'Res. 805/2024';
 
-/** As cinco áreas como a API as devolve (código, rótulo oficial, ordem canônica). */
+/** As cinco áreas como a API as devolve (código, rótulo oficial, ordem oficial). */
 const AREAS = [
   { codigo: 'REDACAO', rotulo: 'Redação' },
   { codigo: 'CIENCIAS_DA_NATUREZA', rotulo: 'Ciências da Natureza e suas Tecnologias' },

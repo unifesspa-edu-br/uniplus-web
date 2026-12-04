@@ -25,13 +25,13 @@ Não adotar o Gov.br DS implica risco formal de apontamento em auditorias TCU/CG
 
 ## Opções consideradas
 
-- Adotar o Gov.br DS via tokens CSS oficiais (`@govbr-ds/core`) como contrato visual canônico.
+- Adotar o Gov.br DS via tokens CSS oficiais (`@govbr-ds/core`) como contrato visual oficial.
 - Adotar o wrapper oficial `@govbr-ds/webcomponents-angular` (Web Components via Stencil).
 - Não adotar o Gov.br DS, usando paleta institucional própria.
 
 ## Resultado da decisão
 
-**Escolhida:** adotar o Gov.br Design System como contrato visual canônico do `uniplus-web` por meio dos tokens CSS oficiais do pacote `@govbr-ds/core` 3.7.
+**Escolhida:** adotar o Gov.br Design System como contrato visual padrão do `uniplus-web` por meio dos tokens CSS oficiais do pacote `@govbr-ds/core` 3.7.
 
 Diretrizes derivadas da decisão:
 

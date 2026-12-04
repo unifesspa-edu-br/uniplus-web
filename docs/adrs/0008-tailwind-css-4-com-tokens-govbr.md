@@ -58,7 +58,7 @@ Diretrizes derivadas da decisão:
 
 ### Positivas
 
-- Vocabulário visual canônico centralizado em um único arquivo por app.
+- Vocabulário visual padrão centralizado em um único arquivo por app.
 - Utilitários expressivos cobrem PassThrough do PrimeNG e componentes Angular nativos uniformemente.
 - Migração v3 → v4 do `@govbr-ds/core` concentra-se em atualizar o `@theme`, sem varrer arquivos de feature.
 - Suíte E2E pode asserter contra os utilitários (regressão de tokens visíveis na DOM como classes Tailwind).
