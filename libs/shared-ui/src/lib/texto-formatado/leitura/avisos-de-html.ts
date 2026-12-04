@@ -15,6 +15,7 @@ function trechosComHtml(
   return trechos.filter((trecho) => {
     const ignorar = trecho.type === 'html_inline' && dentroDeHtml(linha, blocos);
     if (trecho.type === 'softbreak' || trecho.type === 'hardbreak') linha++;
+    if (trecho.type === 'code_inline') linha += Number(trecho.meta?.['quebrasNaFonte'] ?? 0);
     return !ignorar;
   });
 }

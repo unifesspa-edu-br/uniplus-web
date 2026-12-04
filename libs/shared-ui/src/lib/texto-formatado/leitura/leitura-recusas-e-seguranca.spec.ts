@@ -28,7 +28,9 @@ describe('leitura: recusas-e-seguranca', () => {
       const resultado = lerTexto(texto);
       expect(
         resultado.avisos.some(
-          (aviso) => aviso.mensagem === 'Destaque só pode ficar no nível de cima do texto, fora de lista, citação ou outro destaque.',
+          (aviso) =>
+            aviso.mensagem ===
+            'Destaque só pode ficar no nível de cima do texto, fora de lista, citação ou outro destaque.',
         ),
       ).toBe(true);
       expect(JSON.stringify(resultado.blocos)).toContain('[!ATENCAO]');
@@ -51,7 +53,10 @@ describe('leitura: recusas-e-seguranca', () => {
     );
     expect(resultado.avisos).toEqual([
       { linha: 1, mensagem: 'HTML escrito no texto não é aceito.' },
-      { linha: 2, mensagem: 'Código, entre crases, cercado ou recuado em quatro espaços, não é aceito.' },
+      {
+        linha: 2,
+        mensagem: 'Código, entre crases, cercado ou recuado em quatro espaços, não é aceito.',
+      },
       { linha: 3, mensagem: 'Imagem não é aceita.' },
       { linha: 6, mensagem: 'Texto riscado não é aceito.' },
     ]);
@@ -84,13 +89,55 @@ describe('leitura: recusas-e-seguranca', () => {
     expect(texto).toContain('"tipo":"paragrafo","trechos":[{"tipo":"texto","texto":"E"}]');
   });
 
+  it.each([
+    ['citação cercada', '> ```\n> Texto importante\n> ```', 'Citação'],
+    ['citação recuada', '>     Texto importante', 'Citação'],
+    ['destaque recusado em lista', '- > [!ATENCAO]\n  >\n  >     Texto importante', 'Destaque'],
+  ])('preserva código em %s e mantém o aviso de recusa', (_, texto, recusa) => {
+    const resultado = lerTexto(texto);
+    expect(JSON.stringify(resultado.blocos)).toContain(
+      '"tipo":"paragrafo","trechos":[{"tipo":"texto","texto":"Texto importante\\n"}]',
+    );
+    expect(resultado.avisos.some((aviso) => aviso.mensagem.includes('Código,'))).toBe(true);
+    expect(resultado.avisos.some((aviso) => aviso.mensagem.includes(recusa))).toBe(true);
+  });
+
+  it('preserva código recuado na lista de quinto nível', () => {
+    const texto = '- A\n  - B\n    - C\n      - D\n        - E\n\n              Texto importante';
+    const resultado = lerTexto(texto);
+    expect(JSON.stringify(resultado.blocos)).toContain(
+      '"tipo":"paragrafo","trechos":[{"tipo":"texto","texto":"Texto importante\\n"}]',
+    );
+    expect(resultado.avisos.some((aviso) => aviso.mensagem.includes('Código,'))).toBe(true);
+  });
+
+  it('preserva a ordem de texto, linha horizontal e código em citação', () => {
+    const resultado = lerTexto('> Antes\n>\n> ---\n>\n> ```\n> Depois\n> ```');
+    expect(resultado.blocos).toEqual(
+      ['Antes', '> ---', 'Depois\n'].map((texto) => ({
+        tipo: 'paragrafo',
+        trechos: [{ tipo: 'texto', texto }],
+      })),
+    );
+  });
+
   it('avisa citação externa e destaque aninhado na linha correta', () => {
     const resultado = lerTexto('> > [!ERRO]\n> > Conteúdo');
     expect(resultado.avisos).toEqual([
       { linha: 1, mensagem: 'Citação não é aceita; use um dos destaques.' },
-      { linha: 1, mensagem: 'Destaque só pode ficar no nível de cima do texto, fora de lista, citação ou outro destaque.' },
+      {
+        linha: 1,
+        mensagem:
+          'Destaque só pode ficar no nível de cima do texto, fora de lista, citação ou outro destaque.',
+      },
     ]);
   });
+  it.each(['- Item\n\n  ---', '> [!INFORMACAO]\n> Texto\n>\n> ---'])(
+    'preserva a linha horizontal dentro de lista ou destaque',
+    (texto) => {
+      expect(JSON.stringify(lerTexto(texto).blocos)).toContain(texto.split('\n').at(-1));
+    },
+  );
   it('recusa endereço de link por referência', () => {
     expect(lerTexto('[x][a]\n\n[a]: caminho').avisos).toEqual([
       { linha: 1, mensagem: 'Link só pode levar a endereço http, https ou mailto.' },
@@ -99,7 +146,10 @@ describe('leitura: recusas-e-seguranca', () => {
 
   it('ordena HTML e outras recusas na mesma linha', () => {
     expect(lerTexto('`um` <b>texto</b> ~~dois~~').avisos).toEqual([
-      { linha: 1, mensagem: 'Código, entre crases, cercado ou recuado em quatro espaços, não é aceito.' },
+      {
+        linha: 1,
+        mensagem: 'Código, entre crases, cercado ou recuado em quatro espaços, não é aceito.',
+      },
       { linha: 1, mensagem: 'HTML escrito no texto não é aceito.' },
       { linha: 1, mensagem: 'HTML escrito no texto não é aceito.' },
       { linha: 1, mensagem: 'Texto riscado não é aceito.' },

@@ -36,6 +36,7 @@ function avisosDosTrechos(itens: Token[], linhaInicial: number): AvisoDeMarcacao
         ...avisosDosTrechos(item.children, item.map?.[0] != null ? item.map[0] + 1 : linha),
       );
     if (item.type === 'softbreak' || item.type === 'hardbreak') linha++;
+    if (item.type === 'code_inline') linha += Number(item.meta?.['quebrasNaFonte'] ?? 0);
   }
   return avisos;
 }
