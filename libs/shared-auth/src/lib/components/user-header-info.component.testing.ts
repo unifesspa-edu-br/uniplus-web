@@ -1,3 +1,4 @@
+import { AceitesPendentes } from '../services/aceites-pendentes.service';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { signal, computed, type EnvironmentProviders, type Provider } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -67,6 +68,7 @@ function provedoresDoCabecalho(
   acoes: AcoesDoAuth,
 ): (Provider | EnvironmentProviders)[] {
   return [
+    { provide: AceitesPendentes, useValue: { reabrir: vi.fn() } },
     { provide: AuthService, useValue: authServiceDeTeste(profile, acoes) },
     { provide: UserContextService, useValue: contextoDoUsuarioDeTeste(profile) },
     { provide: PerfisDeAcessoService, useValue: perfisDeTeste() },

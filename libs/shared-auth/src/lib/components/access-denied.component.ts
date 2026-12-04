@@ -2,13 +2,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
+  untracked,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  AceitesPendentes,
   AuthService,
+  PerfisDeAcessoService,
+  PermissoesService,
   MotivoDoAcessoNegadoService,
   UserContextService,
 } from '@uniplus/shared-auth/bootstrap';
@@ -54,6 +59,12 @@ import {
             >.
           </p>
         }
+        @if (perfis.perfis().some(aguardaAceite)) {
+          <p>Seu acesso a este perfil aguarda o aceite do termo.</p>
+          <button type="button" class="btn btn--secondary" (click)="aceites.reabrir()">
+            Ler e aceitar o termo
+          </button>
+        }
         <ng-content />
         <div class="ui-access-denied__acoes">
           @if (rotaDeVolta(); as rota) {
@@ -76,6 +87,12 @@ import {
   `,
 })
 export class AccessDeniedComponent {
+  protected readonly aceites = inject(AceitesPendentes);
+  protected readonly perfis = inject(PerfisDeAcessoService);
+  protected readonly aguardaAceite = (perfil: { aguardaAceiteDoTermo: boolean }) =>
+    perfil.aguardaAceiteDoTermo;
+  private readonly permissoes = inject(PermissoesService);
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly userContext = inject(UserContextService);
 
@@ -87,6 +104,12 @@ export class AccessDeniedComponent {
   protected readonly motivo = this.motivoDoAcessoNegado.motivo;
 
   constructor() {
+    let anterior = this.aceites.aceitesRegistrados();
+    effect(() => {
+      const atual = this.aceites.aceitesRegistrados();
+      if (atual > anterior) untracked(() => void this.voltarAposAceite());
+      anterior = atual;
+    });
     inject(DestroyRef).onDestroy(() => this.motivoDoAcessoNegado.limpar());
   }
 
@@ -112,6 +135,11 @@ export class AccessDeniedComponent {
 
   /** Encerramento em curso, para não disparar duas vezes no mesmo clique duplo. */
   protected readonly saindo = signal(false);
+
+  private async voltarAposAceite(): Promise<void> {
+    await this.permissoes.recarregar();
+    await this.router.navigateByUrl('/');
+  }
 
   protected async sair(): Promise<void> {
     if (this.saindo()) return;

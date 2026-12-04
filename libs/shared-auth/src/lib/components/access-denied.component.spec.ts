@@ -1,3 +1,6 @@
+import { AceitesPendentes } from '../services/aceites-pendentes.service';
+import { PerfisDeAcessoService } from '../services/perfis-de-acesso.service';
+import { PermissoesService } from '../services/permissoes.service';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -27,6 +30,12 @@ describe('AccessDeniedComponent', () => {
     TestBed.configureTestingModule({
       imports: [AccessDeniedComponent],
       providers: [
+        {
+          provide: AceitesPendentes,
+          useValue: { aceitesRegistrados: signal(0), reabrir: vi.fn() },
+        },
+        { provide: PerfisDeAcessoService, useValue: { perfis: signal([]) } },
+        { provide: PermissoesService, useValue: { recarregar: vi.fn() } },
         provideRouter([]),
         { provide: AuthService, useValue: { logout } as unknown as AuthService },
         {
