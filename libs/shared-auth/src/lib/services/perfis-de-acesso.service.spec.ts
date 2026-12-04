@@ -6,12 +6,14 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import type { PerfilConcedido } from '../models/perfil-concedido.model';
 import { PROFILE_BASE_PATH } from '../tokens/auth.tokens';
 import { AuthService } from './auth.service';
+import { AceitesPendentes } from './aceites-pendentes.service';
 import { PerfisDeAcessoService } from './perfis-de-acesso.service';
 
 const URL = 'http://api.test/api/profile/me';
 
 function perfil(parcial: Partial<PerfilConcedido> & { nome: string }): PerfilConcedido {
   return {
+    aguardaAceiteDoTermo: false,
     concessaoId: `c-${parcial.nome}`,
     perfilId: `p-${parcial.nome}`,
     escopoTipo: { codigo: 'UNIDADE', rotulo: 'Unidade' },
@@ -46,6 +48,7 @@ const CONSULTA = perfil({
 
 describe('PerfisDeAcessoService', () => {
   const sessao = signal<string | null>(null);
+  const aceitesRegistrados = signal(0);
   let http: HttpTestingController;
   let service: PerfisDeAcessoService;
 
@@ -56,6 +59,7 @@ describe('PerfisDeAcessoService', () => {
         provideHttpClientTesting(),
         { provide: PROFILE_BASE_PATH, useValue: 'http://api.test' },
         { provide: AuthService, useValue: { sessao } },
+        { provide: AceitesPendentes, useValue: { aceitesRegistrados } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -72,6 +76,7 @@ describe('PerfisDeAcessoService', () => {
   }
 
   beforeEach(async () => {
+    aceitesRegistrados.set(0);
     sessao.set('leandro:0');
     await iniciar();
   });
@@ -333,5 +338,15 @@ describe('PerfisDeAcessoService', () => {
     expect(guardado).not.toContain('52998224725');
     expect(guardado).not.toContain('Leandro Viana');
     expect(guardado).not.toContain('leandro@exemplo.test');
+  });
+  it('reconsulta após aceite e ignora resposta anterior atrasada', async () => {
+    const antiga = http.expectOne(URL);
+    aceitesRegistrados.set(1);
+    TestBed.tick();
+    http.expectOne(URL).flush(resposta(CONSULTA));
+    await assentar();
+    antiga.flush(resposta(GESTOR));
+    await assentar();
+    expect(service.perfis()).toEqual([CONSULTA]);
   });
 });

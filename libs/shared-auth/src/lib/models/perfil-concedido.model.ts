@@ -10,6 +10,8 @@ export interface EscopoDoPerfil {
 }
 
 export interface PerfilConcedido {
+  /** Informa que a concessão ainda depende do aceite do termo. */
+  readonly aguardaAceiteDoTermo: boolean;
   readonly concessaoId: string;
   readonly perfilId: string;
   readonly nome: string;

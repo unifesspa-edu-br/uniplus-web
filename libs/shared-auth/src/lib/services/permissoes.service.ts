@@ -6,6 +6,7 @@ import type { ApiResult } from '@uniplus/shared-core/http';
 import type { CodigoDePermissao, ModuloDePermissao } from '../permissoes/catalogo';
 import { AUTORIZACAO_BASE_PATH } from '../tokens/auth.tokens';
 import { AuthService } from './auth.service';
+import { AceitesPendentes } from './aceites-pendentes.service';
 import { ehFalhaPassageira } from './falha-passageira';
 import { pessoaDaSessao } from './pessoa-da-sessao';
 
@@ -40,6 +41,7 @@ type ResultadoDaConsulta = ReadonlySet<string> | typeof QUEDA | null;
 export class PermissoesService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly aceites = inject(AceitesPendentes);
   private readonly basePath = inject(AUTORIZACAO_BASE_PATH);
 
   private readonly _codigos = signal<ReadonlySet<string>>(SEM_PERMISSOES);
@@ -57,6 +59,16 @@ export class PermissoesService {
       const sessao = this.auth.sessao();
       untracked(() => void this.sincronizar(sessao));
     });
+    effect(() => {
+      if (this.aceites.aceitesRegistrados() > 0) untracked(() => void this.recarregar());
+    });
+  }
+
+  recarregar(): Promise<void> {
+    const sessao = this.sessaoAtual();
+    if (sessao === null || sessao !== this.sessaoSincronizada) return this.sincronizar(sessao);
+    this.cargaEmCurso = this.carregar(sessao, ++this.geracao);
+    return this.cargaEmCurso;
   }
 
   /** Resolve quando as permissões da sessão atual estão carregadas (ou a carga falhou). */
