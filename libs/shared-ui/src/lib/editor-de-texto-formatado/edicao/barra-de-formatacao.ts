@@ -11,6 +11,8 @@ import {
 import { IconButtonComponent } from '@uniplus/shared-ui/components';
 import { SISTEMA_DO_COMPUTADOR, ehMac } from './sistema-do-computador';
 import { BOTOES_DE_DESTAQUE, BOTOES_DE_FORMATACAO } from './comandos-de-formatacao';
+import { formatacaoAtiva, type Alternancia } from './estado-da-formatacao';
+import type { EstadoDeEdicao } from './aplicar-comando';
 import type { AcaoDoEditor } from './atalhos-do-editor';
 
 @Component({
@@ -22,6 +24,7 @@ import type { AcaoDoEditor } from './atalhos-do-editor';
 })
 export class BarraDeFormatacaoComponent {
   readonly campoId = input.required<string>();
+  readonly estadoAtivo = input<EstadoDeEdicao>({ texto: '', inicio: 0, fim: 0 });
   readonly podeDesfazer = input(false);
   readonly podeRefazer = input(false);
   readonly desabilitado = input(false);
@@ -36,6 +39,19 @@ export class BarraDeFormatacaoComponent {
     ...BOTOES_DE_DESTAQUE.map((b) => b.comando),
   ];
 
+  protected pressionado(acao: AcaoDoEditor): boolean | null {
+    const alternancias: string[] = [
+      'negrito',
+      'italico',
+      'titulo',
+      'subtitulo',
+      'lista',
+      'numerada',
+    ];
+    return alternancias.includes(acao)
+      ? formatacaoAtiva(this.estadoAtivo(), acao as Alternancia)
+      : null;
+  }
   protected dica(rotulo: string, atalho?: string): string {
     if (!atalho) return rotulo;
     const prefixo = this.mac ? 'Cmd' : 'Ctrl';

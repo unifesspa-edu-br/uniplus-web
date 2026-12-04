@@ -1,3 +1,5 @@
+import type { Alternancia } from './estado-da-formatacao';
+import { alternarBloco, retirarMarca } from './alternar-formatacao';
 import { formatarLinhas } from './prefixos-de-bloco';
 import { separarBlocoInserido } from './separar-bloco-inserido';
 import type { TipoDeDestaque } from '@uniplus/shared-ui/texto-formatado';
@@ -64,19 +66,6 @@ function limitesDasLinhas(estado: EstadoDeEdicao): [number, number] {
   ];
 }
 
-function prefixar(estado: EstadoDeEdicao, prefixo: (indice: number) => string): EstadoDeEdicao {
-  const [inicio, fim] = limitesDasLinhas(estado);
-  const linhas = estado.texto.slice(inicio, fim).split(/\r?\n/);
-  const quebra = estado.texto.includes('\r\n') ? '\r\n' : '\n';
-  const insercao = linhas.map((linha, i) => prefixo(i) + linha).join(quebra);
-  const resultado = {
-    ...substituir(estado, inicio, fim, insercao),
-    inicio,
-    fim: inicio + insercao.length,
-  };
-  return separarBlocoInserido(resultado, inicio, inicio + insercao.length);
-}
-
 function inserirLink(estado: EstadoDeEdicao): EstadoDeEdicao {
   const selecao = estado.texto.slice(estado.inicio, estado.fim);
   if (/[\r\n]/.test(selecao)) return estado;
@@ -112,11 +101,6 @@ function inserirDestaque(estado: EstadoDeEdicao, tipo: TipoDeDestaque): EstadoDe
   );
 }
 
-const PREFIXOS: Partial<Record<ComandoDeFormatacao, string>> = {
-  titulo: '# ',
-  subtitulo: '## ',
-  lista: '- ',
-};
 const TABELA = '| Coluna 1 | Coluna 2 |\n| --- | --- |\n| Texto | Texto |';
 
 function inserirTabela(estado: EstadoDeEdicao): EstadoDeEdicao {
@@ -138,10 +122,16 @@ export function aplicarComando(
   comando: ComandoDeFormatacao,
 ): EstadoDeEdicao {
   if (comando === 'negrito' || comando === 'italico')
-    return envolver(estado, comando === 'negrito' ? '**' : '*');
+    return (
+      retirarMarca(estado, comando === 'negrito' ? 2 : 1) ??
+      envolver(estado, comando === 'negrito' ? '**' : '*')
+    );
   if (comando === 'link') return inserirLink(estado);
   if (comando === 'tabela') return inserirTabela(estado);
-  if (comando === 'numerada') return prefixar(estado, (i) => `${i + 1}. `);
-  if (PREFIXOS[comando]) return prefixar(estado, () => PREFIXOS[comando] ?? '');
+  if (ehBloco(comando)) return alternarBloco(estado, comando);
   return inserirDestaque(estado, comando as TipoDeDestaque);
+}
+
+function ehBloco(comando: ComandoDeFormatacao): comando is Alternancia {
+  return ['numerada', 'lista', 'titulo', 'subtitulo'].includes(comando);
 }

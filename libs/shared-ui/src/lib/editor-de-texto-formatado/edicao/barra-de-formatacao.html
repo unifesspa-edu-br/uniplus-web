@@ -15,6 +15,7 @@
     [tooltip]="dica(botao.rotulo, botao.atalho)"
     tooltipPosition="bottom"
     [ariaDisabled]="indisponivel(botao.comando)"
+    [ariaPressed]="pressionado(botao.comando)"
     [keyshortcuts]="atalhoAria(botao.atalho)"
     [tabIndex]="posicao() === botao.comando ? 0 : -1"
     (focusin)="posicao.set(botao.comando)"

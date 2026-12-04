@@ -44,6 +44,6 @@ describe('separacao de blocos', () => {
     const inicio = texto.indexOf('Centro');
     const resultado = aplicarComando({ texto, inicio, fim: inicio + 6 }, 'lista');
     expect(resultado.texto).toBe('- Antes\n\n- Centro\n\n- Depois');
-    expect(resultado.texto.slice(resultado.inicio, resultado.fim)).toBe('- Centro');
+    expect(resultado.texto.slice(resultado.inicio, resultado.fim)).toBe('Centro');
   });
 });
