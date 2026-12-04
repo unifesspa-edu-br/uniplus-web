@@ -3,7 +3,12 @@ import type { TrechoDoTexto } from './blocos-do-texto';
 import { enderecoPermitido } from './endereco-permitido';
 
 function textoSimples(itens: Token[]): string {
-  return itens.map((item) => (item.children ? textoSimples(item.children) : item.content)).join('');
+  return itens
+    .map((item) => {
+      if (item.type === 'softbreak' || item.type === 'hardbreak') return ' ';
+      return item.children ? textoSimples(item.children) : item.content;
+    })
+    .join('');
 }
 
 function fimDoTrecho(itens: Token[], inicio: number): number {
@@ -25,11 +30,14 @@ export function montarTrechos(itens: Token[]): TrechoDoTexto[] {
       const fim = fimDoTrecho(itens, i);
       saida.push(montarTrechoComConteudo(item, itens.slice(i + 1, fim)));
       i = fim;
-    } else if (item.type === 'softbreak' || item.type === 'hardbreak') {
-      saida.push({ tipo: 'quebraDeLinha' });
-    } else saida.push(montarTrechoSimples(item));
+    } else saida.push(montarTrechoSemConteudo(item));
   }
   return saida;
+}
+
+function montarTrechoSemConteudo(item: Token): TrechoDoTexto {
+  if (item.type === 'softbreak' || item.type === 'hardbreak') return { tipo: 'quebraDeLinha' };
+  return montarTrechoSimples(item);
 }
 
 function montarTrechoComConteudo(item: Token, conteudo: Token[]): TrechoDoTexto {
