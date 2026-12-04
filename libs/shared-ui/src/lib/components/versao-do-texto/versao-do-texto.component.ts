@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 import { formatarDataBr } from '@uniplus/shared-utils';
 import { of, startWith, switchMap } from 'rxjs';
 
@@ -9,7 +10,7 @@ let proximoSufixo = 0;
 @Component({
   selector: 'ui-versao-do-texto',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TextoFormatadoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './versao-do-texto.component.html',
   styleUrl: './versao-do-texto.component.css',
@@ -25,6 +26,7 @@ export class VersaoDoTextoComponent {
   }>();
   readonly aceite = input<FormControl<boolean> | null>(null);
   readonly tentou = input(false);
+  readonly nivelDoPrimeiroTitulo = input(3);
   protected readonly textoApresentado = computed(() =>
     this.versao().texto.replace(/nº[ \t]+(?=\d)/g, 'nº\u00a0'),
   );

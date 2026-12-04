@@ -18,6 +18,29 @@ describe('VersaoDoTextoComponent', () => {
     return fixture;
   }
 
+  it('apresenta texto formatado e preserva o espaço do número', () => {
+    const fixture = montar(new FormControl(false, { nonNullable: true }));
+    fixture.componentRef.setInput('versao', {
+      numero: 2,
+      ato: 'Ato',
+      resumo: 'abc',
+      texto: '# Título\n\n**Termo** nº 12',
+    });
+    fixture.detectChanges();
+    const regiao = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(regiao.querySelector('h3')?.textContent).toBe('Título');
+    expect(regiao.querySelector('strong')?.textContent).toBe('Termo');
+    expect(regiao.textContent).not.toContain('**');
+    expect(regiao.textContent).toContain('nº\u00a012');
+  });
+
+  it('identifica a região e permite receber foco', () => {
+    const fixture = montar(new FormControl(false, { nonNullable: true }));
+    const regiao = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(regiao.getAttribute('aria-label')).toBe('Texto do termo de responsabilidade, versão 1');
+    expect(regiao.getAttribute('tabindex')).toBe('0');
+  });
+
   it('acompanha a marcação feita por código: o erro e o aria-invalid saem e voltam', async () => {
     const aceite = new FormControl(false, { nonNullable: true });
     const fixture = montar(aceite);

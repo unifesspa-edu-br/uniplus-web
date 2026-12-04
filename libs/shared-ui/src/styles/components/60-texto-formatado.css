@@ -88,3 +88,22 @@ ui-bloco-do-texto {
     color: CanvasText;
   }
 }
+.texto-formatado .u-list > li > ui-bloco-do-texto > :is(p, ul, ol) {
+  margin-block: 0;
+}
+.texto-formatado .u-list > li > ui-bloco-do-texto + ui-bloco-do-texto > :is(ul, ol) {
+  margin-block: var(--space-1) 0;
+}
+.ui-versao-do-texto__texto .texto-formatado :is(h2, h3, h4) {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+.ui-versao-do-texto__texto .texto-formatado :is(h5, h6) {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+.texto-formatado > ui-bloco-do-texto:first-child > :first-child {
+  margin-block-start: 0;
+}

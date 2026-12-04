@@ -1,10 +1,26 @@
 import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
 
+const fronteiraDeProducao = baseConfig.find(
+  (config) => config.ignores && config.rules?.['@nx/enforce-module-boundaries'],
+).rules['@nx/enforce-module-boundaries'];
+
 export default [
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
   ...baseConfig,
+  {
+    files: ['**/versao-do-texto/versao-do-texto.component.ts'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        fronteiraDeProducao[0],
+        {
+          ...fronteiraDeProducao[1],
+          allow: [...fronteiraDeProducao[1].allow, '^@uniplus/shared-ui/texto-formatado$'],
+        },
+      ],
+    },
+  },
   {
     files: ['**/*.json'],
     rules: {

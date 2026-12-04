@@ -25,7 +25,10 @@
     tabindex="0"
     [attr.aria-label]="'Texto do termo de responsabilidade, versão ' + v.numero"
   >
-    {{ textoApresentado() }}
+    <ui-texto-formatado
+      [texto]="textoApresentado()"
+      [nivelDoPrimeiroTitulo]="nivelDoPrimeiroTitulo()"
+    />
   </div>
   @if (aceite(); as controle) {
     <div class="ui-versao-do-texto__aceite">
