@@ -62,3 +62,4 @@ export {
 export { lerTopicoDoKafka } from './lib/kafka-real';
 export type { MensagemDecodificada } from './lib/decodificar-avro';
 export { LARGURAS_DA_JANELA_DE_ACEITE } from './lib/larguras-da-janela-de-aceite';
+export { elementosCobertos } from './lib/elementos-cobertos';
