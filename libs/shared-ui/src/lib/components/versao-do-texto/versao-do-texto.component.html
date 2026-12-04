@@ -1,0 +1,49 @@
+@if (versao(); as v) {
+  <dl class="ui-versao-do-texto__detalhes">
+    <div>
+      <dt>Versão</dt>
+      @if (v.publicadaEm) {
+        <dd>{{ v.numero }}, publicada em {{ publicadaEm(v.publicadaEm) }}</dd>
+      } @else {
+        <dd>{{ v.numero }}</dd>
+      }
+    </div>
+    <div>
+      <dt>Ato de aprovação</dt>
+      <dd>{{ v.ato }}</dd>
+    </div>
+    <div>
+      <dt>Resumo do texto (SHA-256)</dt>
+      <dd>
+        <code class="ui-code ui-versao-do-texto__resumo">{{ v.resumo }}</code>
+      </dd>
+    </div>
+  </dl>
+  <div
+    class="ui-versao-do-texto__texto"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'Texto do termo de responsabilidade, versão ' + v.numero"
+  >
+    {{ textoApresentado() }}
+  </div>
+  @if (aceite(); as controle) {
+    <div class="ui-versao-do-texto__aceite">
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [formControl]="controle"
+          [attr.aria-invalid]="semAceite() ? 'true' : null"
+          [attr.aria-describedby]="semAceite() ? idDoErro : null"
+        />
+        <span class="checkbox__box" aria-hidden="true"></span>
+        <span>Li e aceito o termo de responsabilidade, versão {{ v.numero }}.</span>
+      </label>
+      @if (semAceite()) {
+        <span class="field__error ui-versao-do-texto__erro" [id]="idDoErro"
+          >Erro: Marque o aceite do termo para continuar.</span
+        >
+      }
+    </div>
+  }
+}
