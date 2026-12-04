@@ -24,6 +24,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/autorizacao/aceites-pendentes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarAceitesPendentes"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/autorizacao/termos-de-responsabilidade/versoes/{id}/aceites": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["AceitarVersaoDoTermoDeResponsabilidade"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/autorizacao/pedidos-de-concessao/{id}/anexos": {
         readonly parameters: {
             readonly query?: never;
@@ -1010,6 +1042,23 @@ export interface components {
             readonly numero: number;
             readonly resumo: string;
         };
+        readonly AceiteDoTermoNoUsoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly aceitoEm: string;
+            /** Format: uuid */
+            readonly versaoId: string;
+            /** Format: int32 */
+            readonly numero: number;
+            readonly resumo: string;
+            readonly concessoesCobertas: readonly string[];
+        };
+        readonly AceitePendenteDto: {
+            readonly tipo: components["schemas"]["TipoDeTermoPendente"];
+            readonly versao: components["schemas"]["VersaoDoTermoDto"];
+            readonly perfis: readonly components["schemas"]["PerfilComAceitePendenteDto"][];
+        };
         readonly AnexoDoPedidoDto: {
             /** Format: uuid */
             readonly id: string;
@@ -1593,6 +1642,13 @@ export interface components {
             readonly criadoEm: string;
             readonly aguardaAceiteDoTermo: boolean;
         };
+        readonly PerfilComAceitePendenteDto: {
+            /** Format: uuid */
+            readonly concessaoId: string;
+            /** Format: uuid */
+            readonly perfilId: string;
+            readonly nome: string;
+        };
         readonly PerfilConcedidoResponse: {
             /** Format: uuid */
             readonly concessaoId: string;
@@ -1606,6 +1662,7 @@ export interface components {
             readonly unidadeNome: null | string;
             /** Format: date-time */
             readonly validaAte: null | string;
+            readonly aguardaAceiteDoTermo: boolean;
         };
         readonly PerfilDto: {
             /** Format: uuid */
@@ -2144,6 +2201,15 @@ export interface components {
          * @enum {string}
          */
         readonly TipoDeOrigemCodigo: TipoDeOrigemCodigo;
+        readonly TipoDeTermoPendente: {
+            readonly codigo: components["schemas"]["TipoDeTermoPendenteCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `TERMO_DE_CONFIDENCIALIDADE`: Termo de Confidencialidade e Responsabilidade
+         * @enum {string}
+         */
+        readonly TipoDeTermoPendenteCodigo: TipoDeTermoPendenteCodigo;
         readonly TipoDoEventoDoHistoricoDaConcessao: {
             readonly codigo: components["schemas"]["TipoDoEventoDoHistoricoDaConcessaoCodigo"];
             readonly rotulo: string;
@@ -2186,7 +2252,7 @@ export interface components {
          *     - `INSTALACAO_CONFIRMADA`: Instalação confirmada
          *     - `INSTALACAO_CANCELADA`: Instalação cancelada
          *     - `INSTALACAO_EXPIRADA`: Instalação expirada
-         *     - `INSTALACAO_SEM_ACEITE_DO_TERMO`: Instalação sem aceite do termo de responsabilidade
+         *     - `ACEITE_DO_TERMO_NO_USO`: Aceite do termo no uso
          * @enum {string}
          */
         readonly TipoDoEventoDoHistoricoDaConcessaoCodigo: TipoDoEventoDoHistoricoDaConcessaoCodigo;
@@ -2323,6 +2389,123 @@ export interface operations {
                 content: {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    readonly ListarAceitesPendentes: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.aceite-pendente.v1+json": readonly components["schemas"]["AceitePendenteDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AceitarVersaoDoTermoDeResponsabilidade: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AceiteDoTermoNoUsoDto"];
+                    readonly "application/json": components["schemas"]["AceiteDoTermoNoUsoDto"];
+                    readonly "text/json": components["schemas"]["AceiteDoTermoNoUsoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7852,6 +8035,9 @@ export enum TipoDeOrigemCodigo {
     PEDIDO = "PEDIDO",
     INSTALACAO = "INSTALACAO"
 }
+export enum TipoDeTermoPendenteCodigo {
+    TERMO_DE_CONFIDENCIALIDADE = "TERMO_DE_CONFIDENCIALIDADE"
+}
 export enum TipoDoEventoDoHistoricoDaConcessaoCodigo {
     CONCEDIDA = "CONCEDIDA",
     VENCIDA = "VENCIDA",
@@ -7890,7 +8076,7 @@ export enum TipoDoEventoDoHistoricoDaConcessaoCodigo {
     INSTALACAO_CONFIRMADA = "INSTALACAO_CONFIRMADA",
     INSTALACAO_CANCELADA = "INSTALACAO_CANCELADA",
     INSTALACAO_EXPIRADA = "INSTALACAO_EXPIRADA",
-    INSTALACAO_SEM_ACEITE_DO_TERMO = "INSTALACAO_SEM_ACEITE_DO_TERMO"
+    ACEITE_DO_TERMO_NO_USO = "ACEITE_DO_TERMO_NO_USO"
 }
 export enum TipoDoRegistroDoBloqueioCodigo {
     SUSPENSAO = "SUSPENSAO",
