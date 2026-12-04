@@ -1,3 +1,4 @@
+import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ORGAO_EMISSOR, PERSONA, type Persona } from '../support/persona-da-inscricao';
 import {
@@ -117,7 +118,7 @@ async function preencherDadosDaCin(page: Page): Promise<void> {
 }
 
 async function exigirEPreencherValidade(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Próxima seção' }).click();
+  await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeVisible();
   const aviso = page.getByRole('region', { name: 'Falta responder 1 pergunta desta seção' });
   await expect(aviso.getByRole('listitem')).toHaveText('Data de validade da CIN');

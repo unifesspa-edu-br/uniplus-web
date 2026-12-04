@@ -167,7 +167,7 @@ describe('endereço de ocorrência na inscrição', () => {
     const segunda = tela.querySelector('[data-campo="FAMILIA.dois.ENDERECO"]') as HTMLElement;
     apagar(cenario, segunda, 'bairro');
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
-    await cenario.clicar(botao(tela, 'Próxima seção'));
+    await cenario.clicar(botao(tela, 'Avançar para'));
     conferirMensagem(segunda, 'bairro', 'Informe o bairro.');
     expect(document.activeElement).toBe(campo(segunda, 'bairro'));
     expect(campo(primeira, 'bairro').getAttribute('aria-invalid')).not.toBe('true');
@@ -206,7 +206,7 @@ describe('endereço da inscrição', () => {
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain('Falta');
-    await cenario.clicar(botao(tela, 'Próxima seção'));
+    await cenario.clicar(botao(tela, 'Avançar para'));
     conferirMensagem(tela, 'bairro', 'Informe o bairro.');
     conferirMensagem(tela, 'logradouro', 'Informe o logradouro (rua, avenida ou similar).');
     expect(document.activeElement).toBe(campo(tela, 'bairro'));
@@ -228,7 +228,7 @@ describe('endereço da inscrição', () => {
   it.each(['bairro', 'logradouro'])('valida %s quando é a única pendência', async (parte) => {
     const tela = await cenario.abrir();
     apagar(cenario, tela, parte);
-    await cenario.clicar(botao(tela, 'Próxima seção'));
+    await cenario.clicar(botao(tela, 'Avançar para'));
     conferirMensagem(
       tela,
       parte,

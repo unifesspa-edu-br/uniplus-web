@@ -98,9 +98,11 @@ describe('InscricaoDoCandidatoPage', () => {
   });
   const irAosDocumentos = async (tela: HTMLElement): Promise<HTMLElement> => {
     await cenario.clicar(
-      [...tela.querySelectorAll<HTMLButtonElement>('nav button')].find((b) =>
-        b.textContent?.includes('Documentos'),
-      ) as HTMLButtonElement,
+      [
+        ...tela.querySelectorAll<HTMLButtonElement>(
+          'nav:is([aria-label="Passos da inscrição"], [aria-label="Seções do formulário"]) button',
+        ),
+      ].find((b) => b.textContent?.includes('Documentos')) as HTMLButtonElement,
     );
     return tela.querySelector('.formulario-candidato__secao') as HTMLElement;
   };

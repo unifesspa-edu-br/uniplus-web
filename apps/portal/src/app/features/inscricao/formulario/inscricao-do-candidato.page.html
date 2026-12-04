@@ -119,6 +119,8 @@ indice = $index) {
       #formDoCandidato
       [idBase]="'inscricao-' + tela.codigo"
       apresentacaoDosPassos="lateral"
+      [tituloDoProximoFormulario]="ultimo ? null : formularios()[indice + 1].titulo"
+      (irAoProximoFormulario)="escolherFormulario(indice + 1)"
       [passosPrefixados]="primeiro ? escolha.passosPrefixados() : SEM_PASSOS"
       [formulario]="tela.exibicao"
       [noProcesso]="tela.carregado.formulario"
@@ -166,13 +168,6 @@ indice = $index) {
       }
     </insc-formulario-do-candidato>
   </fieldset>
-  @if (!ultimo && formDoCandidato.naUltimaSecao()) {
-  <p class="inscricao-formulario__continuar">
-    <button type="button" class="btn btn--primary" (click)="escolherFormulario(indice + 1)">
-      Continuar para o próximo formulário
-    </button>
-  </p>
-  }
 </div>
 } @if (derivados().length > 0) {
 <section class="inscricao-derivados" aria-labelledby="inscricao-derivados-titulo">

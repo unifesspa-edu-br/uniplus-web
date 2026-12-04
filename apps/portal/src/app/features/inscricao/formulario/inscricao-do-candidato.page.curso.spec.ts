@@ -37,13 +37,13 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     const tela = await cenario.abrir();
 
-    await cenario.clicar(botao(tela, 'Próximo passo'));
+    await cenario.clicar(botao(tela, 'Avançar para'));
 
     expect(passos(tela)[0].getAttribute('aria-current')).toBe('step');
     expect(tela.querySelector('#inscricao-oferta-erro')).not.toBeNull();
 
     await cenario.escolherCurso(tela, DIREITO.id);
-    await cenario.clicar(botao(tela, 'Próximo passo'));
+    await cenario.clicar(botao(tela, 'Avançar para'));
     expect(passos(tela)[1].getAttribute('aria-current')).toBe('step');
   });
 

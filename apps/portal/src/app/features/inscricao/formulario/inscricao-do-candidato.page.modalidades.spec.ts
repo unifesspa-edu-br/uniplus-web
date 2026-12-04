@@ -29,9 +29,11 @@ describe('InscricaoDoCandidatoPage', () => {
 
   const irAsModalidades = async (tela: HTMLElement): Promise<void> =>
     cenario.clicar(
-      [...tela.querySelectorAll<HTMLButtonElement>('nav button')].find((b) =>
-        b.textContent?.includes('Modalidades de concorrência'),
-      ) as HTMLButtonElement,
+      [
+        ...tela.querySelectorAll<HTMLButtonElement>(
+          'nav:is([aria-label="Passos da inscrição"], [aria-label="Seções do formulário"]) button',
+        ),
+      ].find((b) => b.textContent?.includes('Modalidades de concorrência')) as HTMLButtonElement,
     );
 
   it('mostra as modalidades que vieram com a inscrição, sem consultar a API ao abrir', async () => {

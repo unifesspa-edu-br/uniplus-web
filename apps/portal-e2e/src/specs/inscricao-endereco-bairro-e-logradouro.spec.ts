@@ -1,3 +1,4 @@
+import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { HELENA, PERSONA } from '../support/persona-da-inscricao';
@@ -32,7 +33,7 @@ async function conferirMensagem(campo: Locator, mensagem: string): Promise<void>
 }
 
 async function conferirPendencias(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Próxima seção' }).click();
+  await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeVisible();
   await conferirMensagem(parte(page, 'Bairro'), 'Informe o bairro.');
   await conferirMensagem(
@@ -92,7 +93,7 @@ async function prepararSemNumero(page: Page): Promise<void> {
   await parte(page, 'Bairro').fill('Bairro Exemplo');
   await parte(page, 'Logradouro').fill('Rua Exemplo');
   await parte(page, 'Número').fill('');
-  await page.getByRole('button', { name: 'Próxima seção' }).click();
+  await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeHidden();
 }
 

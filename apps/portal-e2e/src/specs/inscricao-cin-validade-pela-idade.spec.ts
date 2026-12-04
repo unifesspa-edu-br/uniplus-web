@@ -1,3 +1,4 @@
+import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Page } from '@playwright/test';
 import { HELENA, ORGAO_EMISSOR, PERSONA, type Persona } from '../support/persona-da-inscricao';
 import {
@@ -79,7 +80,7 @@ async function trocarNascimento(page: Page, nascimento: string, anuncio: string)
 
 async function recusarValidadeVazia(page: Page): Promise<void> {
   await campo(page, VALIDADE).fill('');
-  await page.getByRole('button', { name: 'Próxima seção' }).click();
+  await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeVisible();
   const aviso = page.getByRole('region', { name: 'Falta responder 1 pergunta desta seção' });
   await expect(aviso.getByRole('listitem')).toHaveText(VALIDADE);
