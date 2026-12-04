@@ -28,7 +28,7 @@ describe('leitura: recusas-e-seguranca', () => {
       const resultado = lerTexto(texto);
       expect(
         resultado.avisos.some(
-          (aviso) => aviso.mensagem === 'Destaque só é aceito fora de listas e citações.',
+          (aviso) => aviso.mensagem === 'Destaque só pode ficar no nível de cima do texto, fora de lista, citação ou outro destaque.',
         ),
       ).toBe(true);
       expect(JSON.stringify(resultado.blocos)).toContain('[!ATENCAO]');
@@ -50,10 +50,10 @@ describe('leitura: recusas-e-seguranca', () => {
       '<div>\n`código`\n![figura](https://exemplo.org/a.png)\n</div>\n\n~~riscado~~',
     );
     expect(resultado.avisos).toEqual([
-      { linha: 1, mensagem: 'HTML não é aceito.' },
-      { linha: 2, mensagem: 'Código em linha não é aceito.' },
+      { linha: 1, mensagem: 'HTML escrito no texto não é aceito.' },
+      { linha: 2, mensagem: 'Código, entre crases, cercado ou recuado em quatro espaços, não é aceito.' },
       { linha: 3, mensagem: 'Imagem não é aceita.' },
-      { linha: 6, mensagem: 'Tachado não é aceito.' },
+      { linha: 6, mensagem: 'Texto riscado não é aceito.' },
     ]);
     expect(JSON.stringify(resultado.blocos)).toContain('<div>');
     expect(JSON.stringify(resultado.blocos)).toContain('figura https://exemplo.org/a.png');
@@ -87,16 +87,22 @@ describe('leitura: recusas-e-seguranca', () => {
   it('avisa citação externa e destaque aninhado na linha correta', () => {
     const resultado = lerTexto('> > [!ERRO]\n> > Conteúdo');
     expect(resultado.avisos).toEqual([
-      { linha: 1, mensagem: 'Citação não é aceita.' },
-      { linha: 1, mensagem: 'Destaque só é aceito fora de listas e citações.' },
+      { linha: 1, mensagem: 'Citação não é aceita; use um dos destaques.' },
+      { linha: 1, mensagem: 'Destaque só pode ficar no nível de cima do texto, fora de lista, citação ou outro destaque.' },
     ]);
   });
+  it('recusa endereço de link por referência', () => {
+    expect(lerTexto('[x][a]\n\n[a]: caminho').avisos).toEqual([
+      { linha: 1, mensagem: 'Link só pode levar a endereço http, https ou mailto.' },
+    ]);
+  });
+
   it('ordena HTML e outras recusas na mesma linha', () => {
     expect(lerTexto('`um` <b>texto</b> ~~dois~~').avisos).toEqual([
-      { linha: 1, mensagem: 'Código em linha não é aceito.' },
-      { linha: 1, mensagem: 'HTML não é aceito.' },
-      { linha: 1, mensagem: 'HTML não é aceito.' },
-      { linha: 1, mensagem: 'Tachado não é aceito.' },
+      { linha: 1, mensagem: 'Código, entre crases, cercado ou recuado em quatro espaços, não é aceito.' },
+      { linha: 1, mensagem: 'HTML escrito no texto não é aceito.' },
+      { linha: 1, mensagem: 'HTML escrito no texto não é aceito.' },
+      { linha: 1, mensagem: 'Texto riscado não é aceito.' },
     ]);
   });
 });

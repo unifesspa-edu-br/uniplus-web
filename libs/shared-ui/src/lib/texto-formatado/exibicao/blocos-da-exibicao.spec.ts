@@ -71,7 +71,7 @@ describe('conteúdo da exibição', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('h5')?.textContent).toContain('Título');
   });
 
-  it.each(['>'.repeat(100), '['.repeat(100)])('exibe aninhamento excessivo como texto simples', (texto) => {
+  it.each(['>'.repeat(150), '['.repeat(150)])('exibe aninhamento excessivo como texto simples', (texto) => {
     const tela = exibir(texto).nativeElement as HTMLElement;
     expect(tela.querySelector('p')?.textContent).toBe(texto);
     expect(tela.querySelector('blockquote, a')).toBeNull();

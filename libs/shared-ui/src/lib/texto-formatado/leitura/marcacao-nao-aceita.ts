@@ -1,6 +1,7 @@
 import type { Token } from 'markdown-it';
 import { enderecoPermitido } from './endereco-permitido';
 import { MARCADORES_DE_DESTAQUE } from './destaques';
+import { MENSAGENS_DE_RECUSA as M } from './mensagens-de-recusa';
 
 export interface AvisoDeMarcacao {
   linha: number;
@@ -8,20 +9,20 @@ export interface AvisoDeMarcacao {
 }
 
 const MENSAGENS: Record<string, string> = {
-  image: 'Imagem não é aceita.',
-  fence: 'Bloco de código não é aceito.',
-  code_block: 'Bloco de código não é aceito.',
-  code_inline: 'Código em linha não é aceito.',
-  s_open: 'Tachado não é aceito.',
-  html_block: 'HTML não é aceito.',
-  html_inline: 'HTML não é aceito.',
+  image: M.imagem,
+  fence: M.codigo,
+  code_block: M.codigo,
+  code_inline: M.codigo,
+  s_open: M.riscado,
+  html_block: M.html,
+  html_inline: M.html,
 };
 
 function avisoDoTrecho(item: Token, linha: number): AvisoDeMarcacao[] {
   const mensagem = MENSAGENS[item.type];
   if (mensagem) return [{ linha, mensagem }];
   if (item.type === 'link_open' && !enderecoPermitido(String(item.attrGet('href') ?? '')))
-    return [{ linha, mensagem: 'O endereço do link não é permitido.' }];
+    return [{ linha, mensagem: M.link }];
   return [];
 }
 
@@ -56,22 +57,17 @@ function avisoDaCitacao(itens: Token[], indice: number): AvisoDeMarcacao[] {
   const marcador = /^\[!([^\]]+)\]/.exec(conteudo)?.[1];
   const linha = (itens[indice].map?.[0] ?? 0) + 1;
   if (marcador && MARCADORES_DE_DESTAQUE.some((nome) => nome === marcador.toLowerCase()))
-    return [{ linha, mensagem: 'Destaque só é aceito fora de listas e citações.' }];
-  const avisos = [{ linha, mensagem: 'Citação não é aceita.' }];
-  if (marcador || conteudo.startsWith('[!'))
-    avisos.push({
-      linha,
-      mensagem: 'Marcador de destaque não reconhecido ou fora da posição permitida.',
-    });
-  return avisos;
+    return [{ linha, mensagem: M.destaqueAninhado }];
+  if (marcador || conteudo.startsWith('[!')) return [{ linha, mensagem: M.destaque }];
+  return [{ linha, mensagem: M.citacao }];
 }
 
 function avisoEstrutural(item: Token, linha: number, nivel: number): AvisoDeMarcacao[] {
-  if (item.type === 'hr') return [{ linha, mensagem: 'Linha de separação não é aceita.' }];
+  if (item.type === 'hr') return [{ linha, mensagem: M.separacao }];
   if (item.type === 'heading_open' && Number(item.tag.slice(1)) > 4)
-    return [{ linha, mensagem: 'Título acima do nível 4 não é aceito.' }];
+    return [{ linha, mensagem: M.titulo }];
   if ((item.type === 'bullet_list_open' || item.type === 'ordered_list_open') && nivel === 5)
-    return [{ linha, mensagem: 'Lista acima do 4º nível não é aceita.' }];
+    return [{ linha, mensagem: M.lista }];
   return [];
 }
 
