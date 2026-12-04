@@ -30,6 +30,7 @@ import {
   conferirRecusaDoCampo,
   enviarPeloTeclado,
   esperarComprovanteDoEnvio,
+  esperarOEditalNaVitrine,
   gravarNomeSocialNaConta,
   inscricaoNaLista,
   esperarSemCodigoInternoForaDasModalidades,
@@ -54,10 +55,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     page,
   }) => {
     await test.step('a vitrine leva ao PDF do edital no acervo público, que abre sem credencial', async () => {
-      await abrirVitrineDo(page, processo);
-      const verEdital = page
-        .getByRole('link', { name: `Ver edital — ${processo} (abre em nova aba)` })
-        .first();
+      const verEdital = await esperarOEditalNaVitrine(page, processo);
       await expect(verEdital).toHaveAttribute('href', /\/editais\/.+\.pdf$/);
       const pdf = await page.request.get((await verEdital.getAttribute('href')) ?? '');
       expect(pdf.ok()).toBe(true);
