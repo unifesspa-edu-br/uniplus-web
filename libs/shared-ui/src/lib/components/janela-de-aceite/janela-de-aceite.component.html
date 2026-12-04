@@ -1,0 +1,63 @@
+@let atual = estado();
+<ui-dialog
+  [visible]="atual.tipo !== 'fechada'"
+  [dismissible]="atual.tipo !== 'apresentando' || !atual.enviando"
+  heading="Termo de Confidencialidade e Responsabilidade"
+  (visibleChange)="mudouVisibilidade($event)"
+>
+  @switch (atual.tipo) {
+    @case ('carregando') {
+      <p aria-live="polite" aria-busy="true">Carregando termo…</p>
+    }
+    @case ('indisponivel') {
+      <div aria-live="polite" aria-atomic="true">
+        @if (atual.aviso) {
+          <ui-alert variant="warning" heading="O termo mudou" [dynamic]="false">{{
+            atual.aviso
+          }}</ui-alert>
+        }
+      </div>
+      <ui-alert variant="danger">Não foi possível carregar o termo.</ui-alert>
+      <button type="button" class="btn btn--secondary" (click)="tentarNovamente.emit()">
+        Tentar novamente
+      </button>
+    }
+    @case ('apresentando') {
+      <p>Perfil protegido: {{ atual.perfis.join(', ') }}</p>
+      <div aria-live="polite" aria-atomic="true">
+        @if (atual.aviso) {
+          <ui-alert variant="warning" heading="O termo mudou" [dynamic]="false">{{
+            atual.aviso
+          }}</ui-alert>
+        }
+      </div>
+      @if (atual.falha) {
+        <ui-alert #erro tabindex="-1" variant="danger" role="alert" [dynamic]="false">{{
+          atual.falha
+        }}</ui-alert>
+      }
+      <ui-versao-do-texto [versao]="atual.versao" [aceite]="controle" [tentou]="tentou()" />
+    }
+  }
+  <div uiDialogFooter class="acoes-do-aceite">
+    @if (atual.tipo === 'apresentando') {
+      <button
+        type="button"
+        class="btn"
+        [disabled]="atual.enviando"
+        [attr.aria-busy]="atual.enviando || null"
+        (click)="confirmar()"
+      >
+        Aceitar e continuar
+      </button>
+    }
+    <button
+      type="button"
+      class="btn btn--secondary btn--quebrar-linha"
+      [disabled]="atual.tipo === 'apresentando' && atual.enviando"
+      (click)="continuarSem.emit()"
+    >
+      Continuar sem as ações do perfil protegido
+    </button>
+  </div>
+</ui-dialog>
