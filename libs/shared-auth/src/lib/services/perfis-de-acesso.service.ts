@@ -9,6 +9,7 @@ import {
 } from '../models/perfil-concedido.model';
 import { PROFILE_BASE_PATH } from '../tokens/auth.tokens';
 import { AuthService } from './auth.service';
+import { AceitesPendentes } from './aceites-pendentes.service';
 import { ehFalhaPassageira } from './falha-passageira';
 import { pessoaDaSessao } from './pessoa-da-sessao';
 
@@ -38,6 +39,7 @@ export class PerfisDeAcessoService {
   private readonly i18n = inject(ProblemI18nService);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly aceites = inject(AceitesPendentes);
   private readonly basePath = inject(PROFILE_BASE_PATH);
 
   private readonly _concedidos = signal<readonly PerfilConcedido[]>([]);
@@ -61,6 +63,9 @@ export class PerfisDeAcessoService {
     effect(() => {
       const sessao = this.auth.sessao();
       untracked(() => this.sincronizar(sessao));
+    });
+    effect(() => {
+      if (this.aceites.aceitesRegistrados() > 0) untracked(() => void this.recarregar());
     });
     inject(DestroyRef).onDestroy(() => this.cancelarTemporizador());
   }

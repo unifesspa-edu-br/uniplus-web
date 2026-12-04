@@ -32,6 +32,7 @@ export const recarregar = vi.fn(
 
 export function perfil(nome: string, sigla: string | null, id = nome): PerfilConcedido {
   return {
+    aguardaAceiteDoTermo: false,
     concessaoId: `c-${id}`,
     perfilId: `p-${id}`,
     nome,

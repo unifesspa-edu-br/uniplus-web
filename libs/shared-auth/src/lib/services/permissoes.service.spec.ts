@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { AUTORIZACAO_BASE_PATH } from '../tokens/auth.tokens';
 import { AuthService } from './auth.service';
+import { AceitesPendentes } from './aceites-pendentes.service';
 import { PermissoesService } from './permissoes.service';
 
 const URL = 'http://api.test/api/autorizacao/permissoes/efetivas';
@@ -15,10 +16,12 @@ const PERMISSOES_DE_EXEMPLO = [MOTIVOS, CAMPI];
 
 describe('PermissoesService', () => {
   const sessao = signal<string | null>(null);
+  const aceitesRegistrados = signal(0);
   let http: HttpTestingController;
   let service: PermissoesService;
 
   beforeEach(() => {
+    aceitesRegistrados.set(0);
     sessao.set('leandro:0');
     TestBed.configureTestingModule({
       providers: [
@@ -26,6 +29,7 @@ describe('PermissoesService', () => {
         provideHttpClientTesting(),
         { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
         { provide: AuthService, useValue: { sessao } },
+        { provide: AceitesPendentes, useValue: { aceitesRegistrados } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -348,5 +352,16 @@ describe('PermissoesService', () => {
     await service.garantir();
 
     expect(service.tem('selecao:motivos-de-decisao:manter')).toBe(true);
+  });
+  it('reconsulta após aceite e ignora resposta anterior atrasada', async () => {
+    TestBed.tick();
+    const antiga = http.expectOne(URL);
+    aceitesRegistrados.set(1);
+    TestBed.tick();
+    http.expectOne(URL).flush([CAMPI]);
+    await service.garantir();
+    antiga.flush([MOTIVOS]);
+    await Promise.resolve();
+    expect(permissoesVigentes()).toEqual([CAMPI.codigo]);
   });
 });

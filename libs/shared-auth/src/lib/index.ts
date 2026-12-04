@@ -1,3 +1,6 @@
+export { AceitesPendentes } from './services/aceites-pendentes.service';
+export type { EstadoDosAceites } from './services/aceites-pendentes.service';
+export type { AceitePendente, VersaoDoTermoPendente } from './models/aceite-pendente.model';
 // Services
 export { AuthService } from './services/auth.service';
 export { SessaoEncerrada } from './services/sessao-encerrada.service';

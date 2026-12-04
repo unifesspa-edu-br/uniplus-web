@@ -7,6 +7,7 @@ import {
 
 function comPrazo(validaAte: string | null): PerfilConcedido {
   return {
+    aguardaAceiteDoTermo: false,
     concessaoId: 'c-1',
     perfilId: 'p-1',
     nome: 'Gestor de processo seletivo',
