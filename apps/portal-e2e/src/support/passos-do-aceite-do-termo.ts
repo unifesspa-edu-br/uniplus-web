@@ -20,7 +20,9 @@ export async function entrar(page: Page): Promise<void> {
 
 export async function aceitar(page: Page): Promise<void> {
   await janela(page)
-    .getByText('Li e aceito o termo de responsabilidade, versão', { exact: false })
+    .getByText('Li e aceito o termo de confidencialidade e responsabilidade, versão', {
+      exact: false,
+    })
     .click();
   await janela(page).getByRole('button', { name: 'Aceitar e continuar' }).click();
 }
@@ -86,12 +88,12 @@ export const ORDEM_DO_TERMO = `
         - code: /(a{8} ){7}a{8}/
         - button "Copiar código do texto do termo": Copiar código
         - status
-      - region "Texto do termo de responsabilidade, versão 1":
+      - region "Texto do termo de confidencialidade e responsabilidade, versão 1":
         - heading "Cláusula 1 — Finalidade" [level=4]
         - region "Tabela do texto, role para ver todas as colunas"
         - note
-      - checkbox "Li e aceito o termo de responsabilidade, versão 1."
-      - text: Li e aceito o termo de responsabilidade, versão 1.
+      - checkbox "Li e aceito o termo de confidencialidade e responsabilidade, versão 1."
+      - text: Li e aceito o termo de confidencialidade e responsabilidade, versão 1.
       - button "Aceitar e continuar"
       - button "Continuar sem as ações do perfil protegido"
   `;
