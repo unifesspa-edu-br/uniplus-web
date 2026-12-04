@@ -154,6 +154,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly passoDaRecusa = input<string | null>(null);
   /** Quem hospeda uma ação final própria, como o envio, desliga o botão de concluir da última seção. */
   readonly concluirNaUltimaSecao = input(true);
+  readonly tituloDoProximoFormulario = input<string | null>(null);
+  readonly irAoProximoFormulario = output<void>();
   /**
    * Se avançar exige a seção atual sem pendência: com pendência, o candidato fica onde está, com o
    * foco na primeira. Voltar é sempre livre. A simulação do administrador deixa desligado.
@@ -256,6 +258,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     navegacao: this.navegacao,
     passos: () => this.passos(),
     passosPrefixados: this.passosPrefixados,
+    tituloDoProximoFormulario: this.tituloDoProximoFormulario,
     comPendencia: () => this.conferencia.chavesComPendencia(),
     comPerguntaSemResposta: () => this.conferencia.chavesComPerguntaSemResposta(),
     comRecusa: (passo) => this.comErro(passo),
@@ -349,6 +352,11 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     );
     emitirAoMudar(this.simulacao, this.simulacaoChange);
     emitirAoMudar(this.termosAceitos, this.termosAceitosChange);
+  }
+
+  protected avancar(): void {
+    if (this.navegacao.naUltima()) this.irAoProximoFormulario.emit();
+    else this.conferencia.avancar();
   }
 
   protected irAoCampoDaAvaliacao(campo: string): void {
