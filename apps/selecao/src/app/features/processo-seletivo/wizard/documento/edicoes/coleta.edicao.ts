@@ -7,7 +7,7 @@ import type {
 
 import { textoQueVale } from '../valor-que-vale';
 import { comAlteracoes } from './partes-por-chave';
-import { comCampo, comEscolha, comLista, naSecao } from './secao-do-documento';
+import { comCampo, comCodigo, comLista, naSecao } from './secao-do-documento';
 
 type Referencia = NonNullable<DocumentoDaConfiguracaoColeta['referenciaTemporalDosDados']>;
 
@@ -18,13 +18,14 @@ export interface ReferenciaTemporalDoFormulario {
   readonly faseChave: string;
 }
 
-function referenciaComValores(
+/** A referência com o que o formulário declara; o que ele não toca segue como o documento o tem. */
+export function referenciaComValores(
   atual: Referencia | undefined,
   valores: ReferenciaTemporalDoFormulario,
 ): Referencia {
   return comAlteracoes(
     atual ?? {},
-    (referencia) => comEscolha(referencia, 'tipo', valores.tipo),
+    (referencia) => comCodigo(referencia, 'tipo', valores.tipo || undefined, ['tipoRotulo']),
     (referencia) => comCampo(referencia, 'data', textoQueVale(referencia.data, valores.data)),
     (referencia) =>
       comCampo(referencia, 'faseChave', textoQueVale(referencia.faseChave, valores.faseChave)),

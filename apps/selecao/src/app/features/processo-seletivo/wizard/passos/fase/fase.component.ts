@@ -24,6 +24,7 @@ import { MotivosDaFaseStore } from './motivos/motivos-da-fase.store';
 import { DecisoesDaFaseComponent } from './secoes/decisoes-da-fase.component';
 import { HomologacaoDaFaseComponent } from './secoes/homologacao-da-fase.component';
 import { MotivosDaFaseComponent } from './secoes/motivos-da-fase.component';
+import { ReferenciaTemporalDaFaseComponent } from './secoes/referencia-temporal-da-fase.component';
 import { RegraDeRecursoDaFaseComponent } from './secoes/regra-de-recurso-da-fase.component';
 import { BancasDaFaseComponent } from './secoes/bancas-da-fase.component';
 import { PublicacoesDaFaseComponent } from './secoes/publicacoes-da-fase.component';
@@ -48,6 +49,7 @@ import { PublicacoesDaFaseComponent } from './secoes/publicacoes-da-fase.compone
     MotivosDaFaseComponent,
     PublicacoesDaFaseComponent,
     ReactiveFormsModule,
+    ReferenciaTemporalDaFaseComponent,
     RegraDeRecursoDaFaseComponent,
   ],
   templateUrl: './fase.component.html',

@@ -2,7 +2,11 @@ import type { FaseDoCronograma } from '../../processo-seletivo.models';
 import { bancaDoCampo } from '../../shared/bancas/campo-da-banca';
 import { alvosDaBanca, type IdsDaBanca } from '../../shared/bancas/alvos-da-banca';
 import { alvosDoControleDosParametros } from '../../shared/configuracao-do-recurso/ids-dos-parametros';
-import { NO_TOPO_DA_FASE, posicaoDaPublicacao } from './campo-da-fase';
+import {
+  CAMPO_DA_REFERENCIA_TEMPORAL,
+  NO_TOPO_DA_FASE,
+  posicaoDaPublicacao,
+} from './campo-da-fase';
 import { PREFIXO_DA_HOMOLOGACAO } from './homologacao/campo-da-homologacao';
 import { alvosDaRecusaDaHomologacao } from './homologacao/ids-da-homologacao';
 import {
@@ -12,6 +16,23 @@ import {
   PARAMETRO_DO_RECURSO,
   prefixoDoRecursoDaFase,
 } from './ids-da-fase';
+
+type AlvosDaSecao = (campo: string, fase: FaseDoCronograma) => readonly string[];
+
+/** As seções da fase com alvos próprios, pelo começo do campo que a recusa aponta. */
+const SECOES_DA_FASE: readonly (readonly [string, AlvosDaSecao])[] = [
+  ['produtos', (campo, fase) => alvosDaPublicacao(campo, fase)],
+  ['bancasRequeridas', (campo, fase) => alvosDasBancas(campo, fase)],
+  ['recurso', (campo, fase) => alvosDoRecurso(campo, fase)],
+  [
+    PREFIXO_DA_HOMOLOGACAO,
+    (campo, fase) => alvosDaRecusaDaHomologacao(campo, (sufixo) => idDaFase(fase.codigo, sufixo)),
+  ],
+  [
+    CAMPO_DA_REFERENCIA_TEMPORAL,
+    (_campo, fase) => ['referencia-tipo', 'referencia-recusa'].map((s) => idDaFase(fase.codigo, s)),
+  ],
+];
 
 /**
  * Os elementos que podem receber o foco quando a recusa é o primeiro problema do passo, do
@@ -25,14 +46,11 @@ export function alvosDaRecusaDaFase(
   fase: FaseDoCronograma,
   indice: number,
 ): readonly string[] {
-  const id = (sufixo: string) => idDaFase(fase.codigo, sufixo);
   const alvos = alvosDaLinhaDoTempo(campo, indice);
   if (alvos.length > 0) return alvos;
-  if (campo.startsWith('produtos')) return alvosDaPublicacao(campo, fase);
-  if (campo.startsWith('bancasRequeridas')) return alvosDasBancas(campo, fase);
-  if (campo.startsWith('recurso')) return alvosDoRecurso(campo, fase);
-  if (campo.startsWith(PREFIXO_DA_HOMOLOGACAO)) return alvosDaRecusaDaHomologacao(campo, id);
-  return campo === NO_TOPO_DA_FASE ? [id('recusas')] : [];
+  const secao = SECOES_DA_FASE.find(([prefixo]) => campo.startsWith(prefixo));
+  if (secao !== undefined) return secao[1](campo, fase);
+  return campo === NO_TOPO_DA_FASE ? [idDaFase(fase.codigo, 'recusas')] : [];
 }
 
 function alvosDasBancas(campo: string, fase: FaseDoCronograma): readonly string[] {

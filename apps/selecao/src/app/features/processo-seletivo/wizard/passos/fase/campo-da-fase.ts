@@ -26,7 +26,8 @@ export type CampoDaPublicacaoDaFase =
  * Onde a recusa do servidor aparece: os campos que a conferência local já nomeia, mais os que só o
  * servidor recusa. `produtos` é a lista de publicações inteira e `produtos.1.papel` o papel da
  * segunda linha dela. `recurso` é a regra de recurso inteira, para a recusa que não aponta um
- * controle dela, `homologacao.*` o campo da regra de homologação das inscrições, e `NO_TOPO_DA_FASE` é a fase inteira ou um campo dela que a tela mostra sem
+ * controle dela, `homologacao.*` o campo da regra de homologação das inscrições,
+ * `referenciaTemporalDosDados` a data de referência dos dados da fase, e `NO_TOPO_DA_FASE` é a fase inteira ou um campo dela que a tela mostra sem
  * controle de recusa.
  */
 export type CampoDaRecusaDaFase =
@@ -40,7 +41,11 @@ export type CampoDaRecusaDaFase =
   | 'noMesmoMomentoDaAnterior'
   | 'unidadeResponsavelId'
   | 'recurso'
+  | typeof CAMPO_DA_REFERENCIA_TEMPORAL
   | `bancasRequeridas.${string}`;
+
+/** A data de referência dos dados da fase: a recusa à forma, à data ou à fase citada fica no campo inteiro. */
+export const CAMPO_DA_REFERENCIA_TEMPORAL = 'referenciaTemporalDosDados';
 
 const CAMPOS_DA_FASE: ReadonlyMap<string, CampoDaRecusaDaFase> = new Map(
   (['inicio', 'fim', 'noMesmoMomentoDaAnterior', 'unidadeResponsavelId'] as const).map((campo) => [
@@ -76,6 +81,7 @@ const RAMOS_DA_FASE: ReadonlyMap<string, (resto: string[]) => CampoDaRecusaDaFas
     ['produtos', (resto) => campoDaPublicacao(resto)],
     ['regradehomologacao', (resto) => campoDaHomologacao(resto)],
     ['bancasrequeridas', (resto) => campoDaBancaReconhecida('bancasRequeridas', resto)],
+    ['referenciatemporaldosdados', () => CAMPO_DA_REFERENCIA_TEMPORAL],
   ],
 );
 
