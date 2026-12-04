@@ -42,9 +42,32 @@ it.each([
   abas[tecla === 'Home' ? 1 : 0].dispatchEvent(
     new KeyboardEvent('keydown', { key: tecla, bubbles: true, cancelable: true }),
   );
+  expect(document.activeElement).toBe(abas[indice]);
   expect(abas[indice].getAttribute('aria-selected')).toBe('true');
   expect(abas[indice].tabIndex).toBe(0);
   expect(abas[1 - indice].tabIndex).toBe(-1);
+  fixture.destroy();
+});
+
+it.each(['ArrowLeft', 'ArrowRight', 'Home'])('mantem foco na aba escrever com %s', (tecla) => {
+  const { fixture, campo, abas } = montar('abcdef');
+  campo.setSelectionRange(2, 4);
+  abas[1].click();
+  abas[1].dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true }));
+  expect(document.activeElement).toBe(abas[0]);
+  campo.focus();
+  expect([campo.selectionStart, campo.selectionEnd]).toEqual([2, 4]);
+  fixture.destroy();
+});
+
+it.each(['Enter', ' '])('ativa escrever com %s e foca o campo', (tecla) => {
+  const { fixture, campo, abas } = montar('abcdef');
+  campo.setSelectionRange(2, 4);
+  abas[1].click();
+  abas[0].dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true }));
+  abas[0].click();
+  expect(document.activeElement).toBe(campo);
+  expect([campo.selectionStart, campo.selectionEnd]).toEqual([2, 4]);
   fixture.destroy();
 });
 
