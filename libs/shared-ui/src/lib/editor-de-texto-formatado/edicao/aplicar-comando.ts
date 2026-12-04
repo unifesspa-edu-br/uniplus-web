@@ -66,21 +66,6 @@ function limitesDasLinhas(estado: EstadoDeEdicao): [number, number] {
   ];
 }
 
-function inserirLink(estado: EstadoDeEdicao): EstadoDeEdicao {
-  const selecao = estado.texto.slice(estado.inicio, estado.fim);
-  if (/[\r\n]/.test(selecao)) return estado;
-  const endereco = 'https://endereco.exemplo.br';
-  if (!selecao.trim()) {
-    const resultado = substituir(estado, estado.inicio, estado.inicio, `[texto](${endereco})`);
-    return { ...resultado, inicio: estado.inicio + 8, fim: estado.inicio + 8 + endereco.length };
-  }
-  const insercao = formatarLinhas(estado, (texto) => `[${texto}](${endereco})`);
-  if (insercao === selecao) return estado;
-  const resultado = substituir(estado, estado.inicio, estado.fim, insercao);
-  const inicio = estado.inicio + insercao.indexOf(`](${endereco})`) + 2;
-  return { ...resultado, inicio, fim: inicio + endereco.length };
-}
-
 function linhasDoDestaque(conteudo: string, quebra: string): string {
   return conteudo
     .split(/\r?\n/)
@@ -126,7 +111,7 @@ export function aplicarComando(
       retirarMarca(estado, comando === 'negrito' ? 2 : 1) ??
       envolver(estado, comando === 'negrito' ? '**' : '*')
     );
-  if (comando === 'link') return inserirLink(estado);
+  if (comando === 'link') return estado;
   if (comando === 'tabela') return inserirTabela(estado);
   if (ehBloco(comando)) return alternarBloco(estado, comando);
   return inserirDestaque(estado, comando as TipoDeDestaque);

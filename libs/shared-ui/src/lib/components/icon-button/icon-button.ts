@@ -91,6 +91,7 @@ export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         [disabled]="isDisabled()"
         [attr.aria-disabled]="ariaDisabled()"
         [attr.aria-pressed]="ariaPressed()"
+        [attr.aria-haspopup]="ariaHaspopup()"
         [attr.aria-keyshortcuts]="keyshortcuts() || null"
         [tabIndex]="tabIndex()"
         (click)="triggered.emit()"
@@ -115,6 +116,7 @@ export class IconButtonComponent {
   readonly icon = input.required<string>();
   readonly iconText = input('');
   readonly ariaDisabled = input<boolean | null>(null);
+  readonly ariaHaspopup = input<'dialog' | null>(null);
   readonly ariaPressed = input<boolean | null>(null);
   readonly keyshortcuts = input('');
   readonly tabIndex = input(0);

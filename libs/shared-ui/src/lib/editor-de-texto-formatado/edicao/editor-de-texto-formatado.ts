@@ -13,7 +13,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
+import { TextoFormatadoComponent, enderecoPermitido } from '@uniplus/shared-ui/texto-formatado';
+import { DialogComponent } from '@uniplus/shared-ui/components';
+import { criarLink, selecionarConteudo } from './link-do-editor';
 import { AvisosDoEditor } from './avisos-do-editor';
 import { BarraDeFormatacaoComponent } from './barra-de-formatacao';
 import { acaoDoAtalho, type AcaoDoEditor } from './atalhos-do-editor';
@@ -26,7 +28,7 @@ import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
   selector: 'ui-editor-de-texto-formatado',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TextoFormatadoComponent, BarraDeFormatacaoComponent],
+  imports: [TextoFormatadoComponent, BarraDeFormatacaoComponent, DialogComponent],
   templateUrl: './editor-de-texto-formatado.html',
   providers: [AvisosDoEditor],
 })
@@ -51,6 +53,11 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   private readonly campo = viewChild<ElementRef<HTMLTextAreaElement>>('campo');
   private readonly historico = new HistoricoDeEdicao(inject(RELOGIO_DO_EDITOR));
   private anterior: EstadoDeEdicao = { texto: '', inicio: 0, fim: 0 };
+  protected readonly dialogoLink = signal(false);
+  protected readonly enderecoLink = signal('');
+  protected readonly textoLink = signal('');
+  protected readonly erroLink = signal(false);
+  private selecaoDoLink?: EstadoDeEdicao;
   private compondo = false;
   private tabLiberado = false;
   protected readonly avisoTab = signal('');
@@ -118,12 +125,52 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     if (!campo || this.desabilitado()) return;
     const atual = this.estado(campo);
     if (this.linkEmVariasLinhas(comando, atual)) return this.restaurarFoco(campo, atual);
+    if (comando === 'link') return this.abrirLink(atual);
     const resultado = aplicarComando(atual, comando);
     this.avisoDeLimite.set('');
     if (this.excedeLimite(resultado.texto.length, 'formatação'))
       return this.restaurarFoco(campo, atual);
     this.historico.registrar(atual);
     this.apresentar(resultado);
+  }
+  private abrirLink(estado: EstadoDeEdicao): void {
+    this.selecaoDoLink = estado;
+    const conteudo = selecionarConteudo(estado);
+    this.enderecoLink.set('');
+    this.textoLink.set(conteudo.texto.slice(conteudo.inicio, conteudo.fim));
+    this.erroLink.set(false);
+    this.avisoDeLimite.set('');
+    this.dialogoLink.set(true);
+  }
+  protected atualizarLink(evento: Event, endereco: boolean): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    if (endereco) this.enderecoLink.set(valor);
+    else this.textoLink.set(valor);
+  }
+  protected confirmarLink(): void {
+    const endereco = this.enderecoLink().replace(/ /g, '%20').replace(/\)/g, '%29');
+    if (!enderecoPermitido(endereco)) return this.erroLink.set(true);
+    const atual = this.selecaoDoLink;
+    if (!atual) return;
+    const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
+    this.avisoDeLimite.set('');
+    if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
+    this.historico.registrar(atual);
+    this.fecharLink(resultado, true);
+  }
+  protected cancelarLink(): void {
+    if (this.selecaoDoLink) this.fecharLink(this.selecaoDoLink);
+  }
+  private fecharLink(estado: EstadoDeEdicao, publicar = false): void {
+    this.dialogoLink.set(false);
+    this.selecaoDoLink = undefined;
+    queueMicrotask(() => {
+      if (publicar) this.apresentar(estado);
+      else {
+        this.selecao.set(estado);
+        this.focarCampo();
+      }
+    });
   }
   private linkEmVariasLinhas(comando: ComandoDeFormatacao, estado: EstadoDeEdicao): boolean {
     if (comando !== 'link' || !/[\r\n]/.test(estado.texto.slice(estado.inicio, estado.fim)))

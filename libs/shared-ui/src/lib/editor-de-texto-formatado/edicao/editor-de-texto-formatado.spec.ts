@@ -183,13 +183,6 @@ it('aplica atalhos e respeita composição de texto', () => {
   campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, shiftKey: true }));
   expect(campo.value).toBe('*abc*');
 });
-it('aplica atalhos de link e negrito', () => {
-  const { campo } = montar();
-  campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
-  expect(campo.value).toContain('](https://endereco.exemplo.br)');
-  campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', ctrlKey: true }));
-  expect(campo.value).toContain('**https://endereco.exemplo.br**');
-});
 it('percorre a barra por setas e Home', () => {
   const { tela } = montar();
   const titulo = botao(tela, 'Título H1');

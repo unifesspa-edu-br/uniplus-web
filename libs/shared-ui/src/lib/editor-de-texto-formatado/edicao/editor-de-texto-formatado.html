@@ -60,3 +60,49 @@
     </section>
   </details>
 </div>
+
+@if (dialogoLink()) {
+<ui-dialog
+  [visible]="true"
+  heading="Inserir link"
+  [restoreFocus]="false"
+  (visibleChange)="cancelarLink()"
+>
+  <div class="field" [class.is-error]="erroLink()">
+    <label class="field__label" [for]="campoId() + '-endereco-link'">Endereço do link</label>
+    <input
+      class="input"
+      [id]="campoId() + '-endereco-link'"
+      type="url"
+      autocomplete="off"
+      inputmode="url"
+      [value]="enderecoLink()"
+      (input)="atualizarLink($event, true)"
+      [attr.aria-invalid]="erroLink() ? 'true' : null"
+      [attr.aria-describedby]="erroLink() ? campoId() + '-erro-link' : null"
+    />
+    @if (erroLink()) {
+    <p class="field__error" [id]="campoId() + '-erro-link'">
+      Informe um endereço que comece por https://, http:// ou mailto:
+    </p>
+    }
+  </div>
+  <div class="field">
+    <label class="field__label" [for]="campoId() + '-texto-link'">Texto do link</label>
+    <input
+      class="input"
+      [id]="campoId() + '-texto-link'"
+      type="text"
+      [value]="textoLink()"
+      (input)="atualizarLink($event, false)"
+    />
+  </div>
+  @if (avisoDeLimite()) {
+  <p class="alert alert--warning" role="alert">{{ avisoDeLimite() }}</p>
+  }
+  <div uiDialogFooter>
+    <button type="button" class="btn btn--primary" (click)="confirmarLink()">Inserir link</button>
+    <button type="button" class="btn btn--tertiary" (click)="cancelarLink()">Cancelar</button>
+  </div>
+</ui-dialog>
+}

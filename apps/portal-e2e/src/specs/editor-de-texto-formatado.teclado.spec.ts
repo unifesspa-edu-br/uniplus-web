@@ -17,7 +17,6 @@ test('Tab alcança a barra e depois o campo', async ({ page }) => {
 for (const [tecla, esperado, inicio, fim] of [
   ['b', '**termo**', 2, 7],
   ['i', '*termo*', 1, 6],
-  ['k', '[termo](https://endereco.exemplo.br)', 8, 35],
 ] as const) {
   test(`Ctrl+${tecla} formata a seleção`, async ({ page }) => {
     const campo = await selecionarTexto(page);
@@ -26,6 +25,15 @@ for (const [tecla, esperado, inicio, fim] of [
     await conferirSelecao(campo, inicio, fim);
   });
 }
+
+test('Ctrl+K insere link com endereço', async ({ page }) => {
+  const campo = await selecionarTexto(page);
+  await page.keyboard.press('Control+k');
+  await page.getByLabel('Endereço do link').fill('https://exemplo.org');
+  await page.getByRole('dialog').getByRole('button', { name: 'Inserir link' }).click();
+  await expect(campo).toHaveValue('[termo](https://exemplo.org)');
+  await conferirSelecao(campo, 1, 6);
+});
 
 test('Ctrl+Z desfaz e Ctrl+Shift+Z refaz', async ({ page }) => {
   const campo = await selecionarTexto(page);
