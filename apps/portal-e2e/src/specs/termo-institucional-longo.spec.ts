@@ -2,6 +2,12 @@ import { expect, test } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirDemonstracao } from '../support/demonstracao-do-texto';
 import { capturarEmFatias } from '../support/capturas-em-fatias';
+import { simularServicos } from '../support/servicos-simulados-sem-login';
+import {
+  instalarPreferencia,
+  preferenciaDoProjeto,
+  conferirPreferenciaAplicada,
+} from '../support/preferencia-de-acessibilidade';
 import { termosInstitucionais } from '../support/termos-institucionais';
 
 for (const termo of termosInstitucionais) {
@@ -39,6 +45,42 @@ for (const termo of termosInstitucionais) {
       await expect(celulas.nth(1)).toHaveAttribute('data-label', 'Descrição');
       await expect(tabela.getByRole('cell', { name: /Item\s+Exemplo/i })).toHaveCount(1);
       await expect(tabela.getByRole('cell', { name: /Descrição\s+Conteúdo/i })).toHaveCount(1);
+    });
+  }
+}
+
+test('exibe o exemplo quando o arquivo não está disponível', async ({ page }) => {
+  await simularServicos(page);
+  await page.goto('/demonstracao/texto-formatado');
+  await expect(page.getByRole('heading', { name: 'Guia de exemplo' })).toBeVisible();
+  for (const lista of await page.locator('ui-texto-formatado ul, ui-texto-formatado ol').all()) {
+    expect(await lista.evaluate((el) => getComputedStyle(el).listStyleType)).not.toBe('none');
+  }
+  await expect(page.locator('ui-texto-formatado ul')).toHaveCount(1);
+  await expect(page.locator('ui-texto-formatado ol')).toHaveCount(1);
+});
+
+const termoMaisLongo = termosInstitucionais.reduce((maior, termo) =>
+  termo.texto.length > maior.texto.length ? termo : maior,
+);
+for (const tema of ['light', 'dark', 'contrast'] as const) {
+  for (const dimensao of [
+    { nome: '390px', largura: 390, altura: 720 },
+    { nome: '1280px', largura: 1280, altura: 720 },
+    { nome: 'zoom 200%', largura: 640, altura: 360 },
+  ]) {
+    test(`termo mais longo: ${tema} em ${dimensao.nome}`, async ({ page }, info) => {
+      const preferencia = { ...preferenciaDoProjeto(info.project.name), tema };
+      await page.setViewportSize({ width: dimensao.largura, height: dimensao.altura });
+      await instalarPreferencia(page, preferencia);
+      await abrirDemonstracao(page, termoMaisLongo.texto);
+      await conferirPreferenciaAplicada(page, preferencia);
+      expect((await runAxeWcagAA(page)).violations).toEqual([]);
+      await assertReflowContract(page);
+      const alvo = page.locator('ui-texto-formatado a[href]').first();
+      await alvo.focus();
+      await expect(alvo).toBeFocused();
+      expect(await alvo.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
     });
   }
 }
