@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { rotasDeDemonstracao } from './rotas-de-demonstracao';
 import { AccessDeniedComponent } from '@uniplus/shared-auth/components';
 import { acessoNegadoGuard, authGuard } from '@uniplus/shared-auth/guards';
 
@@ -20,6 +21,7 @@ export const appRoutes: Routes = [
     path: '',
     loadComponent: () => import('./layout/portal-shell').then((m) => m.PortalShellComponent),
     children: [
+      ...rotasDeDemonstracao,
       {
         path: 'acessibilidade',
         title: 'Acessibilidade',
