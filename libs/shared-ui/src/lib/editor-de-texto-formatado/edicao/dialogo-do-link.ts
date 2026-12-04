@@ -1,10 +1,11 @@
-import { signal, type WritableSignal } from '@angular/core';
+import { signal } from '@angular/core';
+import type { AvisoDaAcao } from './aviso-da-acao';
 import { enderecoPermitido, rotuloSimples } from '@uniplus/shared-ui/texto-formatado';
 import type { EstadoDeEdicao } from './aplicar-comando';
 import { criarLink, selecionarConteudo } from './link-do-editor';
 
 interface EditorDoLink {
-  avisoDeLimite: WritableSignal<string>;
+  avisoDaAcao: AvisoDaAcao;
   excedeLimite: (tamanho: number) => boolean;
   registrar: (estado: EstadoDeEdicao) => void;
   apresentar: (estado: EstadoDeEdicao) => void;
@@ -27,7 +28,7 @@ export class DialogoDoLink {
     this.enderecoLink.set('');
     this.textoLink.set(rotuloSimples(conteudo.texto.slice(conteudo.inicio, conteudo.fim)));
     this.erroLink.set(false);
-    this.editor.avisoDeLimite.set('');
+    this.editor.avisoDaAcao.limpar();
     this.dialogoLink.set(true);
   }
   atualizarLink(evento: Event, endereco: boolean): void {
@@ -45,7 +46,7 @@ export class DialogoDoLink {
     const atual = this.selecaoDoLink;
     if (!atual) return;
     const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
-    this.editor.avisoDeLimite.set('');
+    this.editor.avisoDaAcao.limpar();
     if (this.editor.excedeLimite(resultado.texto.length)) return this.fecharLink(atual);
     this.editor.registrar(atual);
     this.fecharLink(resultado, true);

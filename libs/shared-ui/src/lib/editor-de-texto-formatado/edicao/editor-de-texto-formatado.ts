@@ -17,6 +17,9 @@ import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 import { DialogComponent } from '@uniplus/shared-ui/components';
 import { DialogoDoLink } from './dialogo-do-link';
 import { AvisosDoEditor } from './avisos-do-editor';
+import { AvisoDaAcao } from './aviso-da-acao';
+import { recusaDoLink } from './link-do-editor';
+import { mensagemDaRecusa } from './mensagem-de-recusa';
 import { BarraDeFormatacaoComponent } from './barra-de-formatacao';
 import { acaoDoAtalho, type AcaoDoEditor } from './atalhos-do-editor';
 import { aplicarComando, type ComandoDeFormatacao, type EstadoDeEdicao } from './aplicar-comando';
@@ -31,7 +34,7 @@ import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TextoFormatadoComponent, BarraDeFormatacaoComponent, DialogComponent],
   templateUrl: './editor-de-texto-formatado.html',
-  providers: [AvisosDoEditor],
+  providers: [AvisosDoEditor, AvisoDaAcao],
 })
 export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, OnDestroy, OnInit {
   readonly campoId = input.required<string>();
@@ -47,7 +50,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   protected readonly controle = inject(NgControl, { optional: true, self: true });
   private readonly detector = inject(ChangeDetectorRef);
   private readonly destruicao = inject(DestroyRef);
-  protected readonly avisoDeLimite = signal('');
+  protected readonly avisoDaAcao = inject(AvisoDaAcao);
   protected readonly formatarNumero = new Intl.NumberFormat('pt-BR').format;
   private readonly avisosDoEditor = inject(AvisosDoEditor);
   protected readonly avisos = this.avisosDoEditor.avisos;
@@ -56,7 +59,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   private readonly historico = new HistoricoDeEdicao(inject(RELOGIO_DO_EDITOR));
   private anterior: EstadoDeEdicao = { texto: '', inicio: 0, fim: 0 };
   protected readonly dialogoDoLink = new DialogoDoLink({
-    avisoDeLimite: this.avisoDeLimite,
+    avisoDaAcao: this.avisoDaAcao,
     excedeLimite: (tamanho) => this.excedeLimite(tamanho, 'formatação'),
     registrar: (estado) => this.historico.registrar(estado),
     apresentar: (estado) => this.apresentar(estado),
@@ -83,7 +86,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   writeValue(valor: string | null | undefined): void {
     this.texto.set(valor ?? '');
     this.selecao.set({ texto: valor ?? '', inicio: 0, fim: 0 });
-    this.avisoDeLimite.set('');
+    this.avisoDaAcao.limpar();
     this.anterior = { texto: valor ?? '', inicio: 0, fim: 0 };
     this.historico.limpar();
     this.revisao.update((n) => n + 1);
@@ -100,6 +103,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   }
   ngOnDestroy(): void {
     this.avisosDoEditor.destruir();
+    this.avisoDaAcao.destruir();
   }
 
   protected mudarAba(aba: 'escrever' | 'visualizar', focarCampo = true): void {
@@ -107,6 +111,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
       if (aba === 'escrever' && focarCampo) this.focarCampo();
       return;
     }
+    this.avisoDaAcao.limpar();
     const campo = this.campo()?.nativeElement;
     if (aba === 'visualizar' && campo) this.selecao.set(this.estado(campo));
     this.aba.set(aba);
@@ -154,6 +159,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.anterior = atual;
   }
   protected digitar(evento: Event): void {
+    this.avisoDaAcao.limpar();
     const campo = evento.target as HTMLTextAreaElement;
     const tipo = (evento as InputEvent).inputType;
     if (!this.compondo) this.historico.registrar(this.anterior, tipo === 'insertText');
@@ -162,25 +168,27 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.selecao.set(this.anterior);
   }
   protected selecionar(evento: Event): void {
+    this.avisoDaAcao.limpar();
     this.selecao.set(this.estado(evento.target as HTMLTextAreaElement));
   }
   protected executar(comando: ComandoDeFormatacao): void {
     const campo = this.campo()?.nativeElement;
     if (!campo || this.desabilitado()) return;
     const atual = this.estado(campo);
-    if (this.linkEmVariasLinhas(comando, atual)) return this.restaurarFoco(campo, atual);
+    if (comando === 'link' && this.recusarLink(campo, atual)) return;
     if (comando === 'link') return this.dialogoDoLink.abrirLink(atual);
     const resultado = aplicarComando(atual, comando);
-    this.avisoDeLimite.set('');
     if (this.excedeLimite(resultado.texto.length, 'formatação'))
       return this.restaurarFoco(campo, atual);
+    this.avisoDaAcao.limpar();
     this.historico.registrar(atual);
     this.apresentar(resultado);
   }
-  private linkEmVariasLinhas(comando: ComandoDeFormatacao, estado: EstadoDeEdicao): boolean {
-    if (comando !== 'link' || !/[\r\n]/.test(estado.texto.slice(estado.inicio, estado.fim)))
-      return false;
-    this.avisoDeLimite.set('Selecione um trecho de uma linha para criar o link.');
+  private recusarLink(campo: HTMLTextAreaElement, estado: EstadoDeEdicao): boolean {
+    const recusa = recusaDoLink(estado);
+    if (!recusa) return false;
+    this.restaurarFoco(campo, estado);
+    this.avisoDaAcao.informar(mensagemDaRecusa(recusa.recusa, 'link'));
     return true;
   }
   protected iniciarComposicao(evento: Event): void {
@@ -198,11 +206,11 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.revisao.update((n) => n + 1);
   }
   protected colar(evento: ClipboardEvent): void {
+    this.avisoDaAcao.limpar();
     const campo = evento.target as HTMLTextAreaElement;
     const texto = evento.clipboardData?.getData('text/plain');
     if (texto === undefined || this.limiteDeCaracteres() === null) return;
     const tamanho = campo.value.length - (campo.selectionEnd - campo.selectionStart) + texto.length;
-    this.avisoDeLimite.set('');
     if (this.excedeLimite(tamanho, 'colagem')) evento.preventDefault();
   }
   protected campoInvalido(): boolean {
@@ -212,12 +220,13 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   private excedeLimite(tamanho: number, acao: 'colagem' | 'formatação'): boolean {
     const limite = this.limiteDeCaracteres();
     if (limite === null || tamanho <= limite) return false;
-    this.avisoDeLimite.set(
+    this.avisoDaAcao.informar(
       `O limite de ${this.formatarNumero(limite)} caracteres impede ${acao === 'colagem' ? 'a colagem' : 'esta formatação'}.`,
     );
     return true;
   }
   protected moverHistorico(refazer: boolean): void {
+    this.avisoDaAcao.limpar();
     const campo = this.campo()?.nativeElement;
     if (!campo || this.desabilitado()) return;
     const atual = this.estado(campo);
@@ -235,6 +244,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     else this.executar(acao);
   }
   protected atalho(evento: KeyboardEvent): void {
+    this.avisoDaAcao.limpar();
     if (this.compondo || evento.isComposing) return;
     if (['Shift', 'Control', 'Alt', 'Meta'].includes(evento.key)) return;
     if (evento.key === 'Escape') return this.liberarTab(evento);
@@ -249,6 +259,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.acionar(acao);
   }
   protected sairDoCampo(): void {
+    this.avisoDaAcao.limpar();
     this.tabLiberado = false;
     this.avisoTab.set('');
     this.aoTocar();
@@ -279,7 +290,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   }
   private aplicarLista(atual: EstadoDeEdicao, resultado: EstadoDeEdicao): void {
     if (resultado.texto === atual.texto) return;
-    this.avisoDeLimite.set('');
+    this.avisoDaAcao.limpar();
     if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
     this.historico.registrar(atual);
     this.apresentar(resultado);
@@ -287,6 +298,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   protected descricao(): string | null {
     const ids = [
       this.descritoPor(),
+      this.avisoDaAcao.mensagem() ? `${this.campoId()}-aviso-acao` : null,
       `${this.campoId()}-dica-listas`,
       this.limiteDeCaracteres() !== null ? `${this.campoId()}-contador` : null,
     ];

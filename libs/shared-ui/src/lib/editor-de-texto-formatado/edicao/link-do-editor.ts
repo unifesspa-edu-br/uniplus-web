@@ -1,7 +1,14 @@
 import type { EstadoDeEdicao } from './aplicar-comando';
+import { recusar, type Recusa } from './motivo-da-recusa';
 import { rotuloSimples, temFormatacaoInline } from '@uniplus/shared-ui/texto-formatado';
 import { palavrasPreservadas } from './texto-preservado';
 import { separarConteudo } from './prefixos-de-bloco';
+
+export function recusaDoLink(estado: EstadoDeEdicao): Recusa | undefined {
+  return /[\r\n]/.test(estado.texto.slice(estado.inicio, estado.fim))
+    ? recusar('link-em-varias-linhas')
+    : undefined;
+}
 
 export function selecionarConteudo(estado: EstadoDeEdicao): EstadoDeEdicao {
   if (estado.inicio === estado.fim) return estado;
