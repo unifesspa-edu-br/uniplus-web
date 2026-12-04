@@ -85,6 +85,25 @@ it('avisa e preserva a seleção ao criar link em várias linhas', () => {
   expect(campo.value).toBe('a\n\nb');
   expect([campo.selectionStart, campo.selectionEnd]).toEqual([0, 4]);
   verificarAvisoDoLink(tela);
+  const aviso = tela.querySelector('[aria-live=polite] .alert--warning');
+  expect(aviso?.id).toBe('editor-aviso-acao');
+  expect(campo.getAttribute('aria-describedby')).toContain(aviso?.id);
+  expect(aviso?.hasAttribute('role')).toBe(false);
+});
+it('reapresenta a recusa repetida após o prazo', () => {
+  const fixture = montar();
+  const tela = fixture.nativeElement as HTMLElement;
+  const campo = tela.querySelector('textarea') as HTMLTextAreaElement;
+  fixture.componentInstance.writeValue('a\nb');
+  fixture.detectChanges();
+  campo.setSelectionRange(0, 3);
+  botao(tela, 'Link').click();
+  botao(tela, 'Link').click();
+  fixture.detectChanges();
+  expect(tela.querySelector('#editor-aviso-acao')).toBeNull();
+  tarefa?.();
+  fixture.detectChanges();
+  verificarAvisoDoLink(tela);
 });
 it('devolve foco e seleção quando o limite impede formatação', () => {
   const fixture = montar();
