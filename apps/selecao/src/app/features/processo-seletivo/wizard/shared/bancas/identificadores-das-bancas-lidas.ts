@@ -39,17 +39,17 @@ function corresponde(
   lida: BancaDeclarada,
   enviadas: readonly BancaDeclarada[],
 ): boolean {
-  if (banca.id !== null) return banca.id === lida.id && mesmoConteudo(banca, lida);
+  if (banca.id !== null) return banca.id === lida.id && bancaLidaConfereComADeclarada(banca, lida);
   if (enviadas.some((outra) => outra.id !== null && outra.id === lida.id)) return false;
-  return mesmoConteudo(banca, lida);
+  return bancaLidaConfereComADeclarada(banca, lida);
 }
 
-function mesmoConteudo(primeira: BancaDeclarada, segunda: BancaDeclarada): boolean {
+function bancaLidaConfereComADeclarada(declarada: BancaDeclarada, lida: BancaDeclarada): boolean {
   return (
-    primeira.tipoBancaId === segunda.tipoBancaId &&
-    JSON.stringify(regraComoInput(primeira.regraDeDeliberacao)) ===
-      JSON.stringify(regraComoInput(segunda.regraDeDeliberacao)) &&
-    JSON.stringify(categorias(primeira)) === JSON.stringify(categorias(segunda))
+    declarada.tipoBancaId === lida.tipoBancaId &&
+    JSON.stringify(regraComoInput(declarada.regraDeDeliberacao)) ===
+      JSON.stringify(regraComoInput(lida.regraDeDeliberacao)) &&
+    JSON.stringify(categorias(declarada)) === JSON.stringify(categorias(lida))
   );
 }
 

@@ -16,13 +16,13 @@ describe('ehRamoFederal', () => {
 });
 
 describe('decodificarComposicaoVagas', () => {
-  /** O catálogo de Configuração publica o token canônico. */
+  /** O catálogo de Configuração publica o token oficial. */
   it.each([
     ['RETIRADA_DE_OUTRA_MODALIDADE'],
     ['DENTRO_DA_RESERVA_LEGAL'],
     ['RESTANTE_DAS_VAGAS_OFERTADAS'],
     ['SUPLEMENTAR_AO_TOTAL'],
-  ])('reconhece o token canônico %j', (token) => {
+  ])('reconhece o token oficial %j', (token) => {
     expect(decodificarComposicaoVagas(token)).toBe(token);
   });
 
@@ -32,8 +32,8 @@ describe('decodificarComposicaoVagas', () => {
     ['DentroDaReservaLegal', 'DENTRO_DA_RESERVA_LEGAL'],
     ['RestanteDasVagasOfertadas', 'RESTANTE_DAS_VAGAS_OFERTADAS'],
     ['SuplementarAoTotal', 'SUPLEMENTAR_AO_TOTAL'],
-  ])('traduz %j do detalhe para %j', (wire, canonico) => {
-    expect(decodificarComposicaoVagas(wire)).toBe(canonico);
+  ])('traduz %j do detalhe para %j', (wire, oficial) => {
+    expect(decodificarComposicaoVagas(wire)).toBe(oficial);
   });
 
   /** Grafia desconhecida é ausência de informação, não composição a inventar. */

@@ -36,7 +36,7 @@ interface FormatoAceitoOpcao {
 /**
  * Roster fechado de formatos de arquivo aceitos (caixas do formulário), serializados para a
  * string orientativa `"pdf,jpg,png"` que o servidor guarda em `formatosAceitos`. A extensão `jpg`
- * (não `jpeg`) é a canônica de serialização.
+ * (não `jpeg`) é a oficial de serialização.
  */
 export const FORMATOS_ACEITOS_OPCOES: readonly FormatoAceitoOpcao[] = [
   { key: 'formatoPdf', extensao: 'pdf', label: 'PDF' },

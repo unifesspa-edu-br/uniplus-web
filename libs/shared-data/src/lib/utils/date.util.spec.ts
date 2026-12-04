@@ -163,7 +163,7 @@ describe('Date Util', () => {
       expect(formatIsoDateLong('2026-04-05')).toBe('5 de abril de 2026');
     });
 
-    it('formata o exemplo canônico da issue #525', () => {
+    it('formata o exemplo oficial da issue #525', () => {
       expect(formatIsoDateLong('2027-12-25')).toBe('25 de dezembro de 2027');
     });
 

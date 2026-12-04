@@ -4,7 +4,7 @@ import type { Subscription } from 'rxjs';
 
 import type { FaseDoCronograma } from '../../processo-seletivo.models';
 import type { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { mesmoConteudo } from '../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../shared/comparacao-de-versoes-do-processo';
 import { faseDaConfiguracao, grupoDaConfiguracaoDaFase, type FaseConfigForm } from './fase-form';
 
 /**
@@ -49,7 +49,7 @@ export class EspelhoDaFase {
     }
 
     const atual = this.formulario();
-    if (atual !== null && mesmoConteudo(faseDaConfiguracao(atual), fase)) return;
+    if (atual !== null && !versoesDiferentes(faseDaConfiguracao(atual), fase)) return;
     this.reespelhar(fase);
   }
 

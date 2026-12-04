@@ -10,7 +10,7 @@ export const AREAS_URL = `${BASE}/api/configuracao/pesos-area-enem/areas`;
 export const ESCRITA = `${BASE}/api/configuracao/admin/pesos-area-enem`;
 export const GRUPOS_URL = `${BASE}/api/configuracao/vocabularios/grupos-area-enem`;
 
-/** As cinco áreas como a API as devolve: código, rótulo oficial e ordem canônica. */
+/** As cinco áreas como a API as devolve: código, rótulo oficial e ordem oficial. */
 export const AREAS: readonly AreaPesoAreaEnemDto[] = [
   { codigo: 'REDACAO', rotulo: 'Redação' },
   { codigo: 'CIENCIAS_DA_NATUREZA', rotulo: 'Ciências da Natureza e suas Tecnologias' },

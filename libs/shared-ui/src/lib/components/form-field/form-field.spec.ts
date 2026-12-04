@@ -235,7 +235,7 @@ describe('FormFieldComponent', () => {
   // Documenta a API: defaults dos inputs opcionais. Como signals nunca
   // são nulos (sempre objetos), checar `.toBeTruthy()` direto seria trivial;
   // chamar como função (`input()`) verifica o valor default real.
-  it('expõe inputs canônicos com defaults coerentes', () => {
+  it('expõe inputs oficiais com defaults coerentes', () => {
     expect(component.inputType()).toBe('text');
     expect(component.placeholderText()).toBe('');
     expect(component.errorMessage()).toBeNull();

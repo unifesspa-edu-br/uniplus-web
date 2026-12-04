@@ -73,7 +73,7 @@ function catalogosValidos(catalogos: CatalogosLidos): catalogos is CatalogosVali
  * Eliminação confere, antes de gravar, se a resolução escolhida ainda existe. Esse cadastro só é
  * baixado quando a classificação passa a exigir a resolução, e cada leitura leva a `marca` de
  * quem a pediu — a versão da classificação lida do processo. Quem julga pelo cadastro compara a
- * marca com a versão atual; as linhas de uma marca anterior só servem de prévia. A lista canônica
+ * marca com a versão atual; as linhas de uma marca anterior só servem de prévia. A lista oficial
  * das áreas é estática: lida uma vez, quando dá certo.
  */
 @Injectable()
@@ -101,7 +101,7 @@ export class CatalogosDeClassificacao {
 
   /** As linhas vivas do cadastro de Peso por Área — uma por resolução e grupo de área. */
   readonly pesosAreaEnem = signal<readonly PesoAreaEnemDto[]>([]);
-  /** As áreas do ENEM na ordem canônica do cadastro — a ordem das colunas de qualquer quadro. */
+  /** As áreas do ENEM na ordem oficial do cadastro — a ordem das colunas de qualquer quadro. */
   readonly areasEnem = signal<readonly AreaPesoAreaEnemDto[]>([]);
   readonly pesosCarregando = signal(false);
   /** A marca da última leitura que deu certo, ou `-1` sem leitura para o processo atual. */
@@ -202,7 +202,7 @@ export class CatalogosDeClassificacao {
   }
 
   /**
-   * Só a lista canônica das áreas — para quem mostra a cópia congelada sem precisar do cadastro.
+   * Só a lista oficial das áreas — para quem mostra a cópia congelada sem precisar do cadastro.
    */
   garantirAreasEnem(): void {
     if (this.areasLidas || this.areasBuscando) return;
@@ -223,7 +223,7 @@ export class CatalogosDeClassificacao {
    * Uma leitura nova substitui a que estiver em curso: a resposta da substituída não chega. Quem
    * esperava a substituída (`aoLer`) passa a esperar a nova, que também relê o cadastro.
    *
-   * A lista canônica das áreas só ordena as colunas: se ela falhar, a leitura do cadastro vale do
+   * A lista oficial das áreas só ordena as colunas: se ela falhar, a leitura do cadastro vale do
    * mesmo jeito, as colunas ficam na ordem de chegada, e a lista é pedida de novo na próxima.
    */
   private buscarPesosAreaEnem(marca: number, aoLer?: () => void): void {

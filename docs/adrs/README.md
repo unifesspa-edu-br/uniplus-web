@@ -1,6 +1,6 @@
 # Architecture Decision Records — `uniplus-web`
 
-Base canônica de decisões arquiteturais do `uniplus-web`, formato [MADR 4.0](https://adr.github.io/madr/).
+Base oficial de decisões arquiteturais do `uniplus-web`, formato [MADR 4.0](https://adr.github.io/madr/).
 
 Cada ADR registra **uma única decisão**. Histórico de decisões institucionais que originaram parte deste acervo permanece em documentação interna não publicada — quando relevante, a seção `Mais informações` de cada ADR cita a origem como `Origem: revisão da ADR interna Uni+ ADR-NNN (não publicada)`.
 

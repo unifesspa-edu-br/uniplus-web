@@ -13,7 +13,7 @@ import {
   checklistDaResposta,
   type ChecklistDaResposta,
 } from '../../passos/revisao/problemas-da-publicacao';
-import { mesmoConteudo } from '../conteudo-canonico';
+import { versoesDiferentes } from '../comparacao-de-versoes-do-processo';
 import { NumeracaoDasRespostasRecusadas } from './numeracao-das-respostas-recusadas';
 import type { RecusaOrdenada } from './ordem-das-recusas';
 
@@ -40,9 +40,16 @@ function causasSemRepeticao(erros: readonly ProblemValidationError[]) {
   const causas: ReturnType<typeof dadosDaCausa>[] = [];
   for (const erro of erros) {
     const causa = dadosDaCausa(erro);
-    if (!causas.some((anterior) => mesmoConteudo(anterior, causa))) causas.push(causa);
+    if (!causaDeRecusaJaRegistrada(causas, causa)) causas.push(causa);
   }
   return causas;
+}
+
+function causaDeRecusaJaRegistrada(
+  causas: readonly ReturnType<typeof dadosDaCausa>[],
+  causa: ReturnType<typeof dadosDaCausa>,
+): boolean {
+  return causas.some((anterior) => !versoesDiferentes(anterior, causa));
 }
 
 /**
@@ -132,7 +139,7 @@ export class RecusasDaPublicacao {
     const vigente = this.vigente();
     if (vigente === null || vigente.recusas.length === 0) return false;
     const hoje = this.store.draft();
-    return hoje !== vigente.rascunho && !mesmoConteudo(hoje, vigente.rascunho);
+    return hoje !== vigente.rascunho && versoesDiferentes(hoje, vigente.rascunho);
   });
 
   constructor() {

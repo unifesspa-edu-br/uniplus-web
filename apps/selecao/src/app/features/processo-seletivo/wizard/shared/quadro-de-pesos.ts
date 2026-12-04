@@ -57,7 +57,7 @@ export function quadroCongelado(grupos: readonly GrupoCongelado[]): readonly Gru
 /**
  * Os dois quadros dizem o mesmo: mesmos grupos, áreas, pesos, cortes, rótulos e base legal. A
  * ordem das áreas não conta — a cópia congelada vem ordenada por código, e o cadastro, na ordem
- * canônica das áreas.
+ * oficial das áreas.
  */
 export function mesmoQuadro(a: readonly GrupoDoQuadro[], b: readonly GrupoDoQuadro[]): boolean {
   return JSON.stringify(normalizado(a)) === JSON.stringify(normalizado(b));
@@ -91,7 +91,7 @@ export function quadroVigente(
 }
 
 /**
- * As áreas que todos os grupos do quadro têm, na ordem canônica. São as que o desempate por área
+ * As áreas que todos os grupos do quadro têm, na ordem oficial. São as que o desempate por área
  * pode citar: uma área que falte a algum grupo deixaria candidatos daquele grupo sem a nota
  * comparada, e o servidor a recusa.
  */
@@ -138,9 +138,9 @@ export function ordemDasAreas(
 }
 
 /**
- * As áreas que viram colunas, na ordem canônica — a mesma para a prévia e para a cópia congelada,
+ * As áreas que viram colunas, na ordem oficial — a mesma para a prévia e para a cópia congelada,
  * para as colunas não trocarem de lugar. Montar a partir de todos os grupos, e não só do primeiro,
- * evita esconder uma área que falte a ele; código que a lista canônica não conhece vai para o fim.
+ * evita esconder uma área que falte a ele; código que a lista oficial não conhece vai para o fim.
  */
 export function colunasDoQuadro(
   quadro: readonly GrupoDoQuadro[],

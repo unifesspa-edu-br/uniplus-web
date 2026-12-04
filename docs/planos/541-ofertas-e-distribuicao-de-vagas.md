@@ -17,7 +17,7 @@ quantidade fixada**. Separar produziria uma tela que valida pela metade.
 | **UNI-REQ-0134** (aprovado, must) | `VO_base` positivo, `PR` entre 0,5 e 1,0 (art. 10, II), ao menos uma modalidade, sem repetir modalidade na oferta, oferta resolvida contra o catálogo vivo, ao menos uma distribuição no processo, cada oferta em no máximo uma distribuição |
 | **UNI-REQ-0137** (aprovado)       | Oferta declara regime e turnos: `REGULAR` = um turno, `INTEGRAL` = dois distintos. Não existe turno chamado INTEGRAL. O regime é lido do campo próprio, **nunca inferido**. Turnos em ordem canônica estável                                 |
 | **UNI-REQ-0010**                  | Curso e OfertaCurso como entidades de Configuração                                                                                                                                                                                           |
-| **#481** CA-01 a CA-08            | oferta canônica; distribuição completa; referências válidas; full replace por dimensão com save independente; readback; API árbitra dos cálculos                                                                                             |
+| **#481** CA-01 a CA-08            | oferta oficial; distribuição completa; referências válidas; full replace por dimensão com save independente; readback; API árbitra dos cálculos                                                                                              |
 | **#541**                          | o editor **exibe** regime e turnos e não permite editar                                                                                                                                                                                      |
 
 ## Invariantes da API

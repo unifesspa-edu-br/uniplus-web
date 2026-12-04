@@ -14,7 +14,7 @@ import {
 const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe('idempotencyKey.create', () => {
-  it('gera uma string que satisfaz o formato canônico de UUID v7', () => {
+  it('gera uma string que satisfaz o formato oficial de UUID v7', () => {
     const key = idempotencyKey.create();
     expect(key).toMatch(UUID_V7_REGEX);
   });
@@ -120,7 +120,7 @@ describe('503 de espera esgotada', () => {
 });
 
 describe('isValidIdempotencyKey', () => {
-  it('aceita UUID v7 (formato canônico do helper)', () => {
+  it('aceita UUID v7 (formato oficial do helper)', () => {
     expect(isValidIdempotencyKey(idempotencyKey.create())).toBe(true);
   });
 

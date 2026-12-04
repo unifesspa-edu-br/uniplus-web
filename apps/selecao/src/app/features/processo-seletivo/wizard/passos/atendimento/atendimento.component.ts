@@ -64,7 +64,7 @@ type RemocaoPedida = Omit<RemocaoAnunciada, 'indice'> & { readonly id: string };
  * —, referenciados por id; nenhuma delas é vocabulário local.
  *
  * **A regra do PcD é bicondicional (ADR-0067):** `tipoDeficienciaIds` só é
- * aceito quando a condição de código canônico `PCD` está entre `condicaoIds`
+ * aceito quando a condição de código oficial `PCD` está entre `condicaoIds`
  * (`AtendimentoEspecializado.CodigoCondicaoPcd`), e a condição `PCD`
  * exige ao menos um tipo de deficiência. A tela recusa as duas direções antes
  * de gravar — o `CondicaoAtendimentoDto` não tem campo que vincule condição a

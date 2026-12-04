@@ -14,7 +14,7 @@ export interface AlteracaoDaOferta {
 
 /**
  * A regra do PcD é bicondicional (ADR-0067): tipos de deficiência só valem com a condição de
- * código canônico `PCD` entre as condições. O código decide, e não o catálogo: o rascunho já
+ * código oficial `PCD` entre as condições. O código decide, e não o catálogo: o rascunho já
  * guarda o código de cada condição selecionada.
  */
 export function ehPcd(codigo: string): boolean {

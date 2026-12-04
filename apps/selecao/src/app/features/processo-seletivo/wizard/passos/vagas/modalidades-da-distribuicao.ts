@@ -48,8 +48,8 @@ export interface ModalidadeDoCatalogo {
 
 const REGRAS_DE_REMANEJAMENTO = Object.values(RegraRemanejamentoModalidadeCodigo);
 
-/** O detalhe pode serializar o nome do membro do enum (`SegueOrdemDeRemanejamento`); a tela compara o token canônico. */
-function canonicaDaRegraDeRemanejamento(valor: string | null): string | null {
+/** O detalhe pode serializar o nome do membro do enum (`SegueOrdemDeRemanejamento`); a tela compara o token oficial. */
+function codigoOficialDaRegraDeRemanejamento(valor: string | null): string | null {
   if (valor === null) return null;
   const procurada = semGrafia(valor);
   return REGRAS_DE_REMANEJAMENTO.find((regra) => semGrafia(regra) === procurada) ?? valor;
@@ -89,7 +89,7 @@ function modalidadeGravada(modalidade: ModalidadeGravada, vigente?: ModalidadeDo
     nome: nomeDaModalidade(modalidade.nome, vigente?.nome),
     composicaoVagas: gravada.composicaoVagas ?? vigente?.composicaoVagas ?? '',
     composicaoOrigemCodigo: gravada.composicaoOrigemCodigo,
-    regraRemanejamento: canonicaDaRegraDeRemanejamento(gravada.regraRemanejamento),
+    regraRemanejamento: codigoOficialDaRegraDeRemanejamento(gravada.regraRemanejamento),
     remanejamentoDestino: gravada.remanejamentoDestino,
     remanejamentoPar: gravada.remanejamentoPar,
     remanejamentoFallback: gravada.remanejamentoFallback,

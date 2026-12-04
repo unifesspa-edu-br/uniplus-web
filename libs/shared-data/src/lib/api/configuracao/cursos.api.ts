@@ -30,7 +30,7 @@ export interface CursosQuery {
   /**
    * Ordenação no formato JSON:API: campos separados por vírgula na ordem de
    * prioridade, `-` prefixa o decrescente (`nome,-grau`). Campos aceitos:
-   * `nome`, `codigo`, `grau`, `nivelEnsino`, `criadoEm` (a lista canônica é a
+   * `nome`, `codigo`, `grau`, `nivelEnsino`, `criadoEm` (a lista oficial é a
    * do OpenAPI da rota). Só é enviada na primeira página — o cursor carrega a
    * ordenação assinada; trocar a ordenação recomeça a paginação sem cursor.
    * Omitido = ordem alfabética padrão da API, que não deve receber `sort`

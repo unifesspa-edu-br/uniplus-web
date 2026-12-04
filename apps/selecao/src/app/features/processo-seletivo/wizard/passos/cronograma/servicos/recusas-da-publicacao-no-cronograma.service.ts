@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 
 import { notaDaBanca } from '../../../shared/bancas/recusas-das-bancas';
 import { descreverFase } from '../../../shared/descricao-da-fase';
-import { mesmoConteudo } from '../../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../../shared/comparacao-de-versoes-do-processo';
 import {
   chaveDaParteDoLugar,
   conteudoDoLugar,
@@ -123,7 +123,7 @@ export class RecusasDaPublicacaoNoCronograma {
     antes: CronogramaConferido,
     hoje: CronogramaConferido,
   ): boolean {
-    return !mesmoConteudo(conteudoDoLugar(lugar, hoje), conteudoDoLugar(lugar, antes));
+    return versoesDiferentes(conteudoDoLugar(lugar, hoje), conteudoDoLugar(lugar, antes));
   }
 
   private lembrar(diferentes: ReadonlySet<string>): void {

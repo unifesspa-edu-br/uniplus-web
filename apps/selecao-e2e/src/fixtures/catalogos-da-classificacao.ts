@@ -62,7 +62,7 @@ const BASES_LEGAIS_DO_FADA: readonly JsonDaApi<BaseLegalDoFadaDto>[] = [
 ];
 export const RESOLUCAO_PESO_AREA = 'Resolução nº 805/2024/Consepe';
 
-/** A lista canônica que o cadastro de Peso por Área publica, na ordem das colunas. */
+/** A lista oficial que o cadastro de Peso por Área publica, na ordem das colunas. */
 export const AREAS_ENEM = [
   { codigo: 'REDACAO', rotulo: 'Redação' },
   { codigo: 'CIENCIAS_NATUREZA', rotulo: 'Ciências da Natureza e suas Tecnologias' },
@@ -156,7 +156,7 @@ const REGRAS_POR_TIPO: Record<string, readonly unknown[]> = {
 };
 
 /**
- * A lista canônica das áreas ordena as colunas do quadro de pesos, e o cadastro de Peso por Área
+ * A lista oficial das áreas ordena as colunas do quadro de pesos, e o cadastro de Peso por Área
  * é de onde o passo da fórmula tira a resolução e o quadro. A rota das áreas é própria: a do
  * cadastro termina no recurso e não casa com `/areas`.
  */

@@ -7,7 +7,7 @@ decision-makers:
 
 # ADR-0012: Placement do `ApiResult<T>` em subpasta de `shared-core`, não em nova lib
 
-> **Emenda (2026-11-17).** O alvo de teste do workspace é `test`, o canônico da ADR-0004; o alvo `vite:test` deixou de existir. Onde este texto cita `vite:test`, leia `test`.
+> **Emenda (2026-11-17).** O alvo de teste do workspace é `test`, o padrão da ADR-0004; o alvo `vite:test` deixou de existir. Onde este texto cita `vite:test`, leia `test`.
 
 ## Contexto e enunciado do problema
 

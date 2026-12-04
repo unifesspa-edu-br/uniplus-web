@@ -65,7 +65,7 @@ Angular oferece um framework opinado com router, forms e DI integrados, reduzind
 
 - ESLint com `@angular-eslint` aplicado em todos os apps e libs do workspace.
 - `tsconfig.base.json` exige `strict: true` e `strictTemplates: true`.
-- `nx migrate` é a ferramenta canônica para promover atualizações entre majors.
+- `nx migrate` é a ferramenta oficial para promover atualizações entre majors.
 
 ## Mais informações
 

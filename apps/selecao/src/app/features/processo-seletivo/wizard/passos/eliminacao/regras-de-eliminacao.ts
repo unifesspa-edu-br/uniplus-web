@@ -70,21 +70,21 @@ export function quadroDoCorte(
   cadastro: LeituraDoCadastro,
   gravada: ClassificacaoGravada,
 ): QuadroDoCorte {
-  const canonicas = cadastro.canonicas;
+  const areasOficiais = cadastro.areasOficiais;
   if (!exigeResolucaoPesoAreaEnem(classificacao)) {
-    return { areas: canonicas, grupos: [], rotulos: rotulosDasAreas(canonicas, []) };
+    return { areas: areasOficiais, grupos: [], rotulos: rotulosDasAreas(areasOficiais, []) };
   }
-  return quadroDosGrupos(canonicas, quadroConhecido(classificacao, cadastro, gravada));
+  return quadroDosGrupos(areasOficiais, quadroConhecido(classificacao, cadastro, gravada));
 }
 
 function quadroDosGrupos(
-  canonicas: LeituraDoCadastro['canonicas'],
+  areasOficiais: LeituraDoCadastro['areasOficiais'],
   grupos: readonly GrupoDoQuadro[] | null,
 ): QuadroDoCorte {
   return {
-    areas: grupos === null ? null : areasComunsAoQuadro(grupos, ordemDasAreas(canonicas)),
+    areas: grupos === null ? null : areasComunsAoQuadro(grupos, ordemDasAreas(areasOficiais)),
     grupos: grupos ?? [],
-    rotulos: rotulosDasAreas(canonicas, grupos ?? []),
+    rotulos: rotulosDasAreas(areasOficiais, grupos ?? []),
   };
 }
 

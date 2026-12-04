@@ -35,7 +35,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: origem das área
   afterEach(conferirERestaurar);
 
   describe('de onde vêm as áreas', () => {
-    it('antes de gravada a classificação, oferece as áreas comuns da resolução escolhida, na ordem canônica', async () => {
+    it('antes de gravada a classificação, oferece as áreas comuns da resolução escolhida, na ordem oficial', async () => {
       const m = await montar();
       criterioPorArea(m);
 

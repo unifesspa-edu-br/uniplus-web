@@ -63,7 +63,7 @@ docker compose -f docker/docker-compose.yml \
                  uniplus-api geo-api portal-api traefik
 ```
 
-> Setup canônico do backend (mais detalhes): `uniplus-api/docs/setup-ambiente-local.md`.
+> Setup oficial do backend (mais detalhes): `uniplus-api/docs/setup-ambiente-local.md`.
 
 Isso sobe PostgreSQL, Redis, Kafka, MinIO, **Keycloak** (que importa o realm
 `unifesspa` automaticamente), as três APIs (`uniplus-api` em :5200, `geo-api`

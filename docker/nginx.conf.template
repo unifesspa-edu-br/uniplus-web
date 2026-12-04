@@ -50,7 +50,7 @@ server {
     # de contexto, só descendentes).
     sub_filter 'ngCspNonce="__CSP_NONCE__"' 'ngCspNonce="$request_id"';
 
-    # Mantém a URL canônica com barra final. `APP_BASE_PATH` é derivado pelo
+    # Mantém a URL única com barra final. `APP_BASE_PATH` é derivado pelo
     # entrypoint a partir de APP_BASE_HREF e fica em um path inócuo na raiz.
     location = ${APP_BASE_PATH} {
         # `$is_args$args` evita perder parâmetros de deep links, inclusive

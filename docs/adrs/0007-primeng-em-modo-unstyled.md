@@ -9,7 +9,7 @@ decision-makers:
 
 ## Contexto e enunciado do problema
 
-Adotado o Gov.br Design System como contrato visual canônico (ADR-0006), o `uniplus-web` precisa de uma biblioteca de componentes Angular que cubra o catálogo necessário (formulários complexos, tabelas com paginação e filtros, calendar, dialog, file upload, select com virtualScroll, tabs, multi-step wizard) sem impor um tema próprio que conflite com os tokens Gov.br.
+Adotado o Gov.br Design System como contrato visual oficial (ADR-0006), o `uniplus-web` precisa de uma biblioteca de componentes Angular que cubra o catálogo necessário (formulários complexos, tabelas com paginação e filtros, calendar, dialog, file upload, select com virtualScroll, tabs, multi-step wizard) sem impor um tema próprio que conflite com os tokens Gov.br.
 
 O wrapper oficial `@govbr-ds/webcomponents-angular` foi descartado por pre-release crônico, bugs em roteamento SPA e catálogo limitado (~36 componentes). Bibliotecas com tema próprio (PrimeNG default, Angular Material com Material Design) implicariam em sobrescrever estilos via especificidade — abordagem frágil e cara em manutenção.
 
@@ -34,7 +34,7 @@ O wrapper oficial `@govbr-ds/webcomponents-angular` foi descartado por pre-relea
 
 Diretrizes derivadas da decisão:
 
-1. Habilitar o modo unstyled no `app.config.ts` de cada app via `providePrimeNG({ unstyled: true, pt: govbrPassThrough })` — `unstyled: true` é o flag canônico do PrimeNG 21 para suprimir os estilos de componente; `pt` injeta o objeto PassThrough Gov.br.
+1. Habilitar o modo unstyled no `app.config.ts` de cada app via `providePrimeNG({ unstyled: true, pt: govbrPassThrough })` — `unstyled: true` é o flag padrão do PrimeNG 21 para suprimir os estilos de componente; `pt` injeta o objeto PassThrough Gov.br.
 2. **Não** importar temas do PrimeNG (Aura, Lara, Saga, etc.) — qualquer tema entraria em conflito com os tokens Gov.br.
 3. Manter um objeto `govbrPassThrough` central (ex.: `apps/*/src/app/primeng-govbr-pt.ts`) que define, slot a slot, as classes Tailwind aplicadas a cada componente PrimeNG utilizado.
 4. Para componentes que o PrimeNG não cobre adequadamente (ex.: header/footer institucional Gov.br, componentes específicos do contrato visual), implementar em Angular nativo aplicando classes Tailwind derivadas dos tokens.
@@ -65,7 +65,7 @@ A POC validou esta estratégia em `docs/referencias/poc-primeng/` com 8 componen
 ## Confirmação
 
 - **Validação atual.** A decisão está validada em `docs/referencias/poc-primeng/` (`providePrimeNG({ unstyled: true, pt: govbrPassThrough })` + `govbrPassThrough` central) e exercitada pela suíte E2E `docs/referencias/poc-primeng-e2e/` como gate de regressão visual e de acessibilidade.
-- **Estado em produção.** Os apps `selecao`, `ingresso` e `portal` ainda não aplicam `providePrimeNG({ unstyled: true, pt: govbrPassThrough })`; a configuração canônica está pendente de migração.
+- **Estado em produção.** Os apps `selecao`, `ingresso` e `portal` ainda não aplicam `providePrimeNG({ unstyled: true, pt: govbrPassThrough })`; a configuração oficial está pendente de migração.
 - **Plano de adoção.** `selecao`, `ingresso` e `portal` devem adotar essa configuração quando a base UX/Gov.br for consolidada, em Stories de migração de UI dedicadas, fora do escopo deste ADR.
 - **Gate adicional quando a migração ocorrer.** Lint/CI deve verificar a ausência de imports de temas do PrimeNG (`primeng/themes/aura`, `primeng/themes/lara`, etc.) nos apps em produção.
 

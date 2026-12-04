@@ -52,7 +52,7 @@ export class PesosEnemStore {
   private readonly destroyRef = inject(DestroyRef);
   readonly catalogoGrupos = inject(CatalogoGruposAreaEnem);
 
-  /** As áreas do cadastro, na ordem canônica, vindas da API: a fonte das colunas da tabela e
+  /** As áreas do cadastro, na ordem oficial, vindas da API: a fonte das colunas da tabela e
    *  dos campos dos formulários. Nenhuma lista de áreas é escrita no cliente. */
   readonly listaAreas = listaDeReferencia<AreaPesoAreaEnemDto>(
     () => this.api.listarAreas(),

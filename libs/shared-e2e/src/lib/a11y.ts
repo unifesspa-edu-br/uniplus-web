@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { AxeResults, RuleObject } from 'axe-core';
 
 /**
- * Tags WCAG 2.1 A + AA — combinação canônica para baseline de acessibilidade
+ * Tags WCAG 2.1 A + AA — combinação padrão para baseline de acessibilidade
  * de aplicações web. Cobre Success Criteria de Level A (essenciais) e Level
  * AA (intermediários), incluindo extensões da WCAG 2.1 (mobile, low vision).
  *

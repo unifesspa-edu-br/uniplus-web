@@ -11,7 +11,7 @@ decision-makers:
 
 ## Contexto e enunciado do problema
 
-A `uniplus-api` adotou um contrato REST canônico V1 (umbrella ADR-0022 do `uniplus-api`): wire format de erro RFC 9457 ProblemDetails, wire format de sucesso como body direto, paginação cursor opaco com `Link` header, `Idempotency-Key`, versionamento per-resource via content negotiation, OpenAPI 3.1 contract-first. Esse contrato precisa de um adapter no `uniplus-web` que (i) traduza respostas HTTP em um tipo TypeScript narrow-able pelo consumidor, (ii) consolide o tratamento de erro hoje espalhado em três fragmentos, (iii) ofereça hook de internacionalização por `code` para complementar mensagens do backend.
+A `uniplus-api` adotou um contrato REST padrão V1 (umbrella ADR-0022 do `uniplus-api`): wire format de erro RFC 9457 ProblemDetails, wire format de sucesso como body direto, paginação cursor opaco com `Link` header, `Idempotency-Key`, versionamento per-resource via content negotiation, OpenAPI 3.1 contract-first. Esse contrato precisa de um adapter no `uniplus-web` que (i) traduza respostas HTTP em um tipo TypeScript narrow-able pelo consumidor, (ii) consolide o tratamento de erro hoje espalhado em três fragmentos, (iii) ofereça hook de internacionalização por `code` para complementar mensagens do backend.
 
 Estado atual no `uniplus-web` tem três pontos de tratamento HTTP distribuídos entre libs:
 
@@ -170,7 +170,7 @@ Ordem importa: `apiResultInterceptor` é o **mais interno** (último no array), 
 
 - [ADR-0007](0007-primeng-em-modo-unstyled.md) — UI components consumirão `ApiResult` para differenciar loading/error/empty states.
 - [ADR-0009](0009-provedor-oidc-do-uniplus-web.md) — `auth-error.interceptor` em `shared-auth` permanece pure auth; consome `ApiResult` upstream.
-- ADR-0022 do `uniplus-api` — umbrella do contrato REST canônico V1 que esta ADR consome no lado client.
+- ADR-0022 do `uniplus-api` — umbrella do contrato REST padrão V1 que esta ADR consome no lado client.
 - ADR-0023 do `uniplus-api` — wire format de erro RFC 9457 que `apiResultInterceptor` parseia.
 - ADR-0025 do `uniplus-api` — wire format de sucesso (body direto) que `ApiResult<T>` envelopa em `{ ok: true, data: T }`.
 - ADR-0028 do `uniplus-api` — versionamento per-resource; `apiResultInterceptor` injeta `Accept: application/vnd.uniplus.<resource>.v<N>+json` quando declarado pelo serviço chamador.

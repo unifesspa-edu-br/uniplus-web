@@ -1,7 +1,7 @@
 /**
  * Uma condição de atendimento que o processo oferta, referenciada pelo id do cadastro de
  * Configuração. O `codigo` acompanha o id porque a invariante do PcD (ADR-0067) compara pelo
- * código canônico `PCD`; o `nome` é o que a tela mostra quando a condição já saiu do cadastro ativo.
+ * código oficial `PCD`; o `nome` é o que a tela mostra quando a condição já saiu do cadastro ativo.
  */
 export interface AtendimentoCondicaoSelecionada {
   readonly id: string;

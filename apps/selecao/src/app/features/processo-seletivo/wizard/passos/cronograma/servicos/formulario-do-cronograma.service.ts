@@ -4,7 +4,7 @@ import { FormGroup } from '@angular/forms';
 
 import type { EtapaPontuada, WizardDraft } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { mesmoConteudo } from '../../../shared/conteudo-canonico';
+import { versoesDiferentes } from '../../../shared/comparacao-de-versoes-do-processo';
 import { descreverFase, renumerar, type DescricaoDaFase } from '../../../shared/descricao-da-fase';
 import { exigenciasDaFase } from '../../../shared/exigencias/consulta-das-exigencias';
 import { semAEtapa, semAFase } from '../../../shared/exigencias/exigencias-documentais';
@@ -290,14 +290,14 @@ export class FormularioDoCronograma {
    * o rascunho na forma do formulário.
    */
   private fasesJaEspelhadas(fases: WizardDraft['cronograma']['fases']): boolean {
-    return mesmoConteudo(
+    return !versoesDiferentes(
       this.fases.controls.map(faseDoFormulario),
       fases.map(faseComoNoFormulario),
     );
   }
 
   private etapasJaEspelhadas(etapas: WizardDraft['cronograma']['etapas']): boolean {
-    return mesmoConteudo(
+    return !versoesDiferentes(
       this.etapas.controls.map(etapaDoFormulario),
       etapas.map(etapaComoNoFormulario),
     );

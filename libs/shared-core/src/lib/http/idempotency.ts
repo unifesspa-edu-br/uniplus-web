@@ -6,7 +6,7 @@ import { IDEMPOTENCY_KEY_TOKEN } from './idempotency-token';
 export { IDEMPOTENCY_KEY_TOKEN } from './idempotency-token';
 
 /**
- * Limites canônicos do header conforme draft IETF idempotency-key-header-07:
+ * Limites oficiais do header conforme draft IETF idempotency-key-header-07:
  * 1-255 caracteres ASCII printable (0x20–0x7E), sem `,` (separador de lista
  * HTTP) nem `;` (separador de parâmetro). UUID v7 (36 chars hex+hyphens) sempre
  * passa.
@@ -16,7 +16,7 @@ const MAX_KEY_LENGTH = 255;
 const FORBIDDEN_CHAR_CODES = new Set<number>([0x2c, 0x3b]);
 
 /**
- * Gera/expõe a key canônica como UUID v7 (RFC 9562). Encapsulado num objeto
+ * Gera/expõe a key padrão como UUID v7 (RFC 9562). Encapsulado num objeto
  * para facilitar mock em testes sem stub global.
  */
 export const idempotencyKey = {

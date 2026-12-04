@@ -6,13 +6,13 @@ import {
   recusaAoGravarODesempate,
   recusasNosCampos,
 } from './recusas-do-desempate';
-import { CANONICAS, criterio } from './quadro-do-desempate.testing';
+import { AREAS_OFICIAIS, criterio } from './quadro-do-desempate.testing';
 
 describe('recusaAoGravarODesempate', () => {
   const PREFIXO = 'uniplus.selecao.processo_seletivo.';
   const criterios = [criterio(['REDACAO']), criterio(['MATEMATICA', 'REDACAO'])];
   const rotulo = (codigo: string) =>
-    CANONICAS.find((area) => area.codigo === codigo)?.rotulo ?? codigo;
+    AREAS_OFICIAIS.find((area) => area.codigo === codigo)?.rotulo ?? codigo;
 
   it('diz o critério e a área que o campo aponta', () => {
     expect(

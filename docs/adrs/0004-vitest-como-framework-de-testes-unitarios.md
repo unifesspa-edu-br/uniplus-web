@@ -68,7 +68,7 @@ Configuração centralizada em `vite.config.mts` por projeto. Major versions de 
 
 ## Confirmação
 
-- `npx nx test <projeto>` é o comando canônico de execução local (o target `test` é inferido pelo plugin `@nx/vite/plugin` a partir do `vite.config.mts` do projeto e executa o Vitest).
+- `npx nx test <projeto>` é o comando oficial de execução local (o target `test` é inferido pelo plugin `@nx/vite/plugin` a partir do `vite.config.mts` do projeto e executa o Vitest).
 - Pipeline de CI (`.github/workflows/ci.yml`) executa o target `test` de cada projeto com teste, selecionado conforme a ADR-0003, em um job próprio (`test (<projeto>)`), em paralelo aos jobs `gate (<alvo>)`; o job agregador `main` consolida o resultado.
 
 ## Mais informações

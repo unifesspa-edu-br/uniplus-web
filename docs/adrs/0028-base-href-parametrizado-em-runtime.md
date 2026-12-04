@@ -39,7 +39,7 @@ Além do HTML, o Nginx recebe do Traefik o path completo — não há `StripPref
 
 Os builds de `portal`, `selecao` e `ingresso` deixam de definir `baseHref: "./"`, voltando a emitir `<base href="/">`. O template Nginx recebe `APP_BASE_HREF`, cujo valor válido é `/` ou um caminho absoluto terminado em barra, como `/selecao/`. O valor padrão da imagem é `/`; assim, standalone-compact e lab não exigem configuração adicional.
 
-Na inicialização, o entrypoint oficial `envsubst` gera a configuração Nginx com esse valor. O Nginx substitui a tag `<base href="/">` da resposta HTML, redireciona o subpath sem barra final para a forma canônica e remove internamente o prefixo ao procurar `index.html`, `assets/runtime-config.json`, silent SSO e assets versionados. A URL exibida pelo navegador não é reescrita. Logo, um documento carregado em `/selecao/inscricoes/123` recebe a base absoluta `/selecao/`, e os chunks são buscados em `/selecao/assets/...`.
+Na inicialização, o entrypoint oficial `envsubst` gera a configuração Nginx com esse valor. O Nginx substitui a tag `<base href="/">` da resposta HTML, redireciona o subpath sem barra final para a forma única e remove internamente o prefixo ao procurar `index.html`, `assets/runtime-config.json`, silent SSO e assets versionados. A URL exibida pelo navegador não é reescrita. Logo, um documento carregado em `/selecao/inscricoes/123` recebe a base absoluta `/selecao/`, e os chunks são buscados em `/selecao/assets/...`.
 
 O chart `uniplus-infra` continua responsável por fornecer o valor efetivo: quando `pathPrefix` é vazio, `APP_BASE_HREF=/`; quando for `/portal`, deve injetar `APP_BASE_HREF=/portal/`. Essa alteração é parte da story `uniplus-infra#448`; este repositório não codifica paths de ambiente.
 

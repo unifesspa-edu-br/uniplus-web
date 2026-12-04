@@ -39,7 +39,7 @@ export class LeituraDoProcesso {
   private leituraEmCurso = 0;
 
   /**
-   * Retomada por endereço: lê o detalhe canônico e o readback dos documentos
+   * Retomada por endereço: lê o detalhe oficial e o readback dos documentos
    * do edital. Falha de leitura nunca vira rascunho vazio: abrir um cadastro novo sob o id de
    * outro processo levaria o operador a preencher tudo de novo e, na identificação, a criar uma
    * duplicata.

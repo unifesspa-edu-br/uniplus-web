@@ -121,7 +121,7 @@ Sem efeito quando o token não está populado — endpoints sem versionamento (e
 
 ## Confirmação
 
-1. **Suíte Vitest** em `libs/shared-core/src/lib/http/vendor-mime.spec.ts` cobre: formato canônico (`application/vnd.uniplus.edital.v1+json`), token populado pelo helper, default `null`, rejeição de resource vazio + version 0/-1/1.5.
+1. **Suíte Vitest** em `libs/shared-core/src/lib/http/vendor-mime.spec.ts` cobre: formato padrão (`application/vnd.uniplus.edital.v1+json`), token populado pelo helper, default `null`, rejeição de resource vazio + version 0/-1/1.5.
 2. **Suíte Vitest** em `libs/shared-core/src/lib/http/api-result.interceptor.spec.ts` cobre: header `Accept` injetado quando token populado, ausente quando não, composição com `IDEMPOTENCY_KEY_TOKEN` no mesmo `HttpContext`.
 3. **PR review** rejeita services novos que façam `GET` em recurso versionado sem usar `withVendorMime()`.
 4. **Smoke E2E ponta-a-ponta autenticado** (Frente 9 do plano) consome `GET /api/editais` com vendor MIME e valida o header em runtime contra a `uniplus-api` real.

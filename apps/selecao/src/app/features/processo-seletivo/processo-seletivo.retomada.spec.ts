@@ -79,7 +79,7 @@ describe('ProcessoSeletivoPage — retomada por endereço', MONTAGEM_LENTA, () =
    * parcial aqui não testaria tolerância a dado malformado — testaria o
    * adaptador contra um DTO que a API não emite.
    */
-  it('preserva o detalhe canônico inteiro como snapshot remoto', async () => {
+  it('preserva o detalhe oficial inteiro como snapshot remoto', async () => {
     const dto = detalhe({
       etapas: [
         etapaDoServidor({

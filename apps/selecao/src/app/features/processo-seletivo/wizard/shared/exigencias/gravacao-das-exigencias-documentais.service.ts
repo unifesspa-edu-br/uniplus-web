@@ -163,7 +163,7 @@ export class GravacaoDasExigenciasDocumentais {
 
   /**
    * A conversão precisa do id de cada fase, que o rascunho não guarda — ele identifica a fase pelo
-   * código canônico, que é o que sobrevive à reconciliação do servidor. A releitura aqui é a que
+   * código oficial, que é o que sobrevive à reconciliação do servidor. A releitura aqui é a que
    * traduz um no outro; sem ela, a exigência sairia apontando para uma fase que só existe no
    * rascunho.
    */

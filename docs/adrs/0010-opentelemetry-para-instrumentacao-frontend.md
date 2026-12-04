@@ -30,7 +30,7 @@ A correlação entre a sessão do candidato no browser e a requisição correspo
 
 ## Resultado da decisão
 
-**Escolhida:** OpenTelemetry JavaScript SDK como instrumentação canônica do `uniplus-web`, exportando traces via OTLP/HTTP para o OpenTelemetry Collector da plataforma.
+**Escolhida:** OpenTelemetry JavaScript SDK como instrumentação oficial do `uniplus-web`, exportando traces via OTLP/HTTP para o OpenTelemetry Collector da plataforma.
 
 Diretrizes derivadas da decisão:
 

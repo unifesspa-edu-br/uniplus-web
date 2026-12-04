@@ -16,10 +16,10 @@ export const ERRO_500 = {
 };
 
 /**
- * A lista canônica que `GET …/pesos-area-enem/areas` publica — a ordem de qualquer quadro. Não tem
+ * A lista oficial que `GET …/pesos-area-enem/areas` publica — a ordem de qualquer quadro. Não tem
  * a área de um grupo só: o rótulo dela na tela só pode ter vindo do quadro.
  */
-export const AREAS_CANONICAS = [
+export const AREAS_OFICIAIS = [
   { codigo: 'REDACAO', rotulo: 'Redação' },
   { codigo: 'LINGUAGENS', rotulo: 'Linguagens' },
   { codigo: 'MATEMATICA', rotulo: 'Matemática' },
@@ -44,8 +44,8 @@ export function linha(resolucao: string, grupo: typeof TECNOLOGICA, areas: unkno
 }
 
 /**
- * A Tecnológica tem uma área que a Saúde não tem, e as áreas chegam fora da ordem canônica, para a
- * tela mostrar a ordem da lista canônica.
+ * A Tecnológica tem uma área que a Saúde não tem, e as áreas chegam fora da ordem oficial, para a
+ * tela mostrar a ordem da lista oficial.
  */
 export const PESOS = [
   linha(RESOLUCAO, TECNOLOGICA, [

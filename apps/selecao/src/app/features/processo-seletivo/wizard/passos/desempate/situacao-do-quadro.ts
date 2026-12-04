@@ -56,7 +56,7 @@ export type SituacaoDoQuadro =
   | {
       readonly tipo: 'lido';
       readonly grupos: readonly GrupoDoQuadro[];
-      /** As áreas que o desempate pode citar, na ordem canônica. */
+      /** As áreas que o desempate pode citar, na ordem oficial. */
       readonly aceitas: readonly ColunaDoQuadro[];
       readonly divergencia: Divergencia | null;
     };
@@ -191,7 +191,7 @@ function areasComuns(
   grupos: readonly GrupoDoQuadro[],
   cadastro: LeituraDoCadastro,
 ): readonly ColunaDoQuadro[] {
-  return areasComunsAoQuadro(grupos, ordemDasAreas(cadastro.canonicas));
+  return areasComunsAoQuadro(grupos, ordemDasAreas(cadastro.areasOficiais));
 }
 
 function situacaoDoQuadroLido(
@@ -284,15 +284,18 @@ export function areasForaDoQuadro(
 }
 
 /**
- * O rótulo de cada área: o do quadro quando ele a tem, senão o da lista canônica. Uma área que o
+ * O rótulo de cada área: o do quadro quando ele a tem, senão o da lista oficial. Uma área que o
  * quadro não tem em grupo nenhum — o caso mais comum de área recusada — ainda sai pelo nome.
  */
 export function rotulosDasAreas(
-  canonicas: readonly { readonly codigo: string; readonly rotulo: string }[],
+  areasOficiais: readonly { readonly codigo: string; readonly rotulo: string }[],
   grupos: readonly GrupoDoQuadro[],
 ): ReadonlyMap<string, string> {
   return new Map(
-    [...canonicas, ...colunasDoQuadro(grupos, new Map())].map((area) => [area.codigo, area.rotulo]),
+    [...areasOficiais, ...colunasDoQuadro(grupos, new Map())].map((area) => [
+      area.codigo,
+      area.rotulo,
+    ]),
   );
 }
 

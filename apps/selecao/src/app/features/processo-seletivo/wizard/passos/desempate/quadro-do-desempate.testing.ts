@@ -7,7 +7,7 @@ import { REGRA_CALCULO_MEDIA_PONDERADA } from '../classificacao/classificacao-pa
 export const GRAVADA = 'Resolução gravada';
 export const ESCOLHIDA = 'Resolução escolhida';
 
-export const CANONICAS = [
+export const AREAS_OFICIAIS = [
   { codigo: 'LINGUAGENS', rotulo: 'Linguagens' },
   { codigo: 'MATEMATICA', rotulo: 'Matemática' },
   { codigo: 'REDACAO', rotulo: 'Redação' },
@@ -55,7 +55,7 @@ export function lido(quadro: readonly GrupoDoQuadro[], leitura = 1): LeituraDoCa
     pedida: leitura,
     falha: null,
     quadroDaResolucaoEscolhida: quadro,
-    canonicas: CANONICAS,
+    areasOficiais: AREAS_OFICIAIS,
   };
 }
 
@@ -66,7 +66,7 @@ export const CARREGANDO: LeituraDoCadastro = {
   pedida: 0,
   falha: null,
   quadroDaResolucaoEscolhida: [],
-  canonicas: CANONICAS,
+  areasOficiais: AREAS_OFICIAIS,
 };
 
 export const FALHOU: LeituraDoCadastro = {

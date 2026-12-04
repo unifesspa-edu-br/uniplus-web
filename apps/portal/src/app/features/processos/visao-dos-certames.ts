@@ -9,7 +9,7 @@ export const OPCOES_DE_VISAO: readonly UiSegmentedOption<Visao>[] = [
   { value: 'cards', label: 'Cards', icon: 'pi-th-large' },
 ];
 
-/** Abaixo desta largura a lista é a forma canônica (decisão do design system). */
+/** Abaixo desta largura a lista é a forma padrão (decisão do design system). */
 const COMPACT_MEDIA_QUERY = '(max-width: 599.98px)';
 
 const VISAO_STORE_KEY = 'uniplus.portal.certames-visao';
@@ -32,14 +32,14 @@ function salvarVisao(visao: Visao): void {
 
 /**
  * Como a vitrine mostra os certames, lista ou cards, lembrada entre visitas. Abaixo de 600px a lista é
- * a forma canônica: o controle de alternância some e a visão fica travada em lista, mesmo com "cards"
+ * a forma padrão: o controle de alternância some e a visão fica travada em lista, mesmo com "cards"
  * salvo. Provida pela página.
  */
 @Injectable()
 export class VisaoDosCertames {
   private readonly escolhida = signal<Visao>(lerVisaoSalva());
 
-  /** Detecta a largura em que a lista é a forma canônica (<600px), via `matchMedia`. */
+  /** Detecta a largura em que a lista é a forma padrão (<600px), via `matchMedia`. */
   readonly isCompacto = mediaQuerySignal(COMPACT_MEDIA_QUERY);
 
   readonly visao = this.escolhida.asReadonly();

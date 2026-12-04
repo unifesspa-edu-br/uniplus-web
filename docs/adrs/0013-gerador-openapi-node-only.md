@@ -15,8 +15,8 @@ A revalidação parte de quatro dados novos pós-merge da F1 (PR #176):
 
 1. **`apiResultInterceptor` consolidado.** Toda response cruza um único interceptor que envelopa em `ApiResult<T>` e injeta `Accept` de versionamento per-resource a partir de `HttpContext` (`withVendorMime(...)`). A injeção via `HttpContext` será reutilizada por `withIdempotencyKey(...)` (Frente 3) e por helpers futuros do contrato V1.
 2. **Standalone-only é binding.** A [ADR-0002](0002-angular-21-como-framework-spa.md) e o `CLAUDE.md` do repo proíbem `NgModule` em código novo. Componentes, services e providers nascem standalone.
-3. **Backend emite OpenAPI 3.1.** A ADR-0030 do `uniplus-api` (contract-first) define 3.1 como spec canônica; geradores que só suportam 3.0 forçam downgrade lossy.
-4. **Wire format de erro RFC 9457.** O `ProblemDetails` (extensions Uni+ inclusas) já vive em `@uniplus/shared-core/http`. Tipos do generator que tentem reemitir `ProblemDetails` colidem com a fonte canônica.
+3. **Backend emite OpenAPI 3.1.** A ADR-0030 do `uniplus-api` (contract-first) define 3.1 como spec padrão; geradores que só suportam 3.0 forçam downgrade lossy.
+4. **Wire format de erro RFC 9457.** O `ProblemDetails` (extensions Uni+ inclusas) já vive em `@uniplus/shared-core/http`. Tipos do generator que tentem reemitir `ProblemDetails` colidem com a fonte padrão.
 
 O problema é definir qual gerador usar daqui para frente. A solução afeta CI, padrões de feature service, drift checks e custo cognitivo de manter um codebase 100% standalone.
 
@@ -192,7 +192,7 @@ A entrega da issue [#172](https://github.com/unifesspa-edu-br/uniplus-web/issues
 
 ### Pontos não-óbvios capturados na implementação
 
-- **`ProblemDetails` no schema gerado.** `openapi-typescript` emite `components['schemas']['ProblemDetails']` espelhando o tipo default da .NET (RFC 7807, sem extensions Uni+). Esse tipo **não deve ser consumido**: a fonte canônica continua sendo `ProblemDetails` de `@uniplus/shared-core/http`. JSDoc no `editais.api.ts` reforça a regra; futura limpeza pode adicionar regra ESLint específica.
+- **`ProblemDetails` no schema gerado.** `openapi-typescript` emite `components['schemas']['ProblemDetails']` espelhando o tipo default da .NET (RFC 7807, sem extensions Uni+). Esse tipo **não deve ser consumido**: a fonte padrão continua sendo `ProblemDetails` de `@uniplus/shared-core/http`. JSDoc no `editais.api.ts` reforça a regra; futura limpeza pode adicionar regra ESLint específica.
 - **Sem Configuration class.** Não há classe de configuração própria de cada módulo gerado. `BASE_PATH` continua único por módulo via `InjectionToken<string>`. `accessToken` da Configuration **não existe** — Bearer é responsabilidade exclusiva do `tokenInterceptor` (ADR-0009).
 - **Versionamento por recurso continua via vendor MIME.** Nenhum prefixo `/v1` na URL — paths declarados pelo contrato são absolutos (`/api/editais`). `withVendorMime('edital', 1)` injeta `Accept: application/vnd.uniplus.edital.v1+json` no `HttpContext` (ADR-0028 do `uniplus-api`).
 - **`number | string` para `int32`.** `openapi-typescript` mapeia `format: int32` para `number | string` por compatibilidade com serializers que emitem números grandes como string. Nos services consumidores, normalmente forçar `number` é aceitável; se o backend nunca emitir string, a flag `--alphabetize` ou um pos-processador podem normalizar — fora de escopo deste PR.
