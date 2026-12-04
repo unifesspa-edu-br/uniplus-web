@@ -10,7 +10,7 @@
 />
 
 @if (vitrine.destaque(); as certameDestaque) {
-<ptl-destaque-do-certame [certame]="certameDestaque" />
+<ptl-destaque-do-certame [certame]="certameDestaque" [abertura]="aberturaDe(certameDestaque)" />
 }
 
 <ui-page-header id="certames-lista" heading="Editais" [level]="2" />
