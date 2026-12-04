@@ -1,0 +1,31 @@
+- heading /.+/ [level=2]
+- heading "Exemplos de leitura" [level=3]
+- list:
+    - listitem:
+        - paragraph: Primeiro item
+    - listitem:
+        - paragraph: Segundo item
+- paragraph:
+    - link /Acesso de exemplo/
+- region "Tabela do texto, role para ver todas as colunas":
+    - table:
+        - rowgroup:
+            - row "Item Descrição":
+                - columnheader "Item"
+                - columnheader "Descrição"
+        - rowgroup:
+            - row "Exemplo Conteúdo":
+                - cell "Exemplo"
+                - cell "Conteúdo"
+- note:
+    - paragraph: Informação
+    - paragraph: Informação de exemplo.
+- note:
+    - paragraph: Erro
+    - paragraph: Erro de exemplo.
+- note:
+    - paragraph: Atenção
+    - paragraph: Atenção de exemplo.
+- note:
+    - paragraph: Sucesso
+    - paragraph: Sucesso de exemplo.

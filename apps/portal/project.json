@@ -52,6 +52,12 @@
           }
         },
         "development": {
+          "fileReplacements": [
+            {
+              "replace": "apps/portal/src/app/rotas-de-demonstracao.ts",
+              "with": "apps/portal/src/app/rotas-de-demonstracao.desenvolvimento.ts"
+            }
+          ],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true

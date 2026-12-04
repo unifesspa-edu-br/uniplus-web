@@ -30,6 +30,14 @@ O `npm install` ativa o hook de pre-commit do `husky`, que roda `lint-staged` em
 
 ---
 
+### Demonstração de texto formatado
+
+No desenvolvimento do portal, acesse `/demonstracao/texto-formatado` para visualizar o componente.
+A página solicita `/assets/demonstracao/texto-formatado.md`; os testes simulam essa resposta.
+O `fileReplacements` de desenvolvimento inclui a rota; os demais builds usam a lista vazia.
+
+---
+
 ## Estrutura do projeto
 
 Este é um **Nx workspace** com múltiplas apps Angular independentes e libs compartilhadas.
