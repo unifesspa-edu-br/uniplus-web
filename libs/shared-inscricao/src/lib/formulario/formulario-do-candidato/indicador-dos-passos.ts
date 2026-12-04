@@ -32,14 +32,10 @@ export class IndicadorDosPassos {
     () =>
       `${this.temPrefixados() ? 'Passo' : 'Seção'} ${this.fontes.navegacao.indice() + 1} de ${this.fontes.navegacao.total()}`,
   );
-  readonly rotuloDoAnterior = computed(() => {
-    const prefixados = this.fontes.passosPrefixados().length;
-    return prefixados > 0 && this.fontes.navegacao.indice() <= prefixados
-      ? 'Passo anterior'
-      : 'Seção anterior';
-  });
-  readonly rotuloDoProximo = computed(() =>
-    this.fontes.navegacao.passoAtual() ? 'Próxima seção' : 'Próximo passo',
+  readonly anterior = computed(() => this.itens()[this.fontes.navegacao.indice() - 1]?.rotulo ?? null);
+  readonly seguinte = computed(() => this.itens()[this.fontes.navegacao.indice() + 1]?.rotulo ?? null);
+  readonly rotuloDaNavegacaoEntreSecoes = computed(() =>
+    this.temPrefixados() ? 'Passo anterior e seguinte' : 'Seção anterior e seguinte',
   );
   readonly rotuloDaNavegacao = computed(() =>
     this.temPrefixados() ? 'Passos da inscrição' : 'Seções do formulário',

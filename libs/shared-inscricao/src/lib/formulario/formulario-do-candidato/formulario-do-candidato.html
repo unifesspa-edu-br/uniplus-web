@@ -223,19 +223,14 @@
       </section>
 
       <div class="formulario-candidato__acoes">
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [disabled]="navegacao.indice() === 0"
-          (click)="navegacao.irPara(navegacao.indice() - 1)"
-        >
-          {{ indicador.rotuloDoAnterior() }}
-        </button>
-        @if (!navegacao.naUltima()) {
-        <button type="button" class="btn btn--primary" (click)="conferencia.avancar()">
-          {{ indicador.rotuloDoProximo() }}
-        </button>
-        } @else if (concluirNaUltimaSecao()) {
+        <ui-anterior-e-seguinte
+          [anterior]="indicador.anterior()"
+          [seguinte]="indicador.seguinte()"
+          [rotuloDaNavegacao]="indicador.rotuloDaNavegacaoEntreSecoes()"
+          (anteriorAcionado)="navegacao.irPara(navegacao.indice() - 1)"
+          (seguinteAcionado)="conferencia.avancar()"
+        />
+        @if (navegacao.naUltima() && concluirNaUltimaSecao()) {
         <button type="button" class="btn btn--primary" (click)="conferencia.avancar()">
           Concluir a seção
         </button>

@@ -20,7 +20,7 @@ describe('FormularioDoCandidatoComponent', () => {
       expect(passos).toHaveLength(3);
       expect(passos[0].querySelector('button')?.getAttribute('aria-current')).toBe('step');
       expect(tela.querySelector('h3')?.textContent).toContain('passo 1 de 3');
-      expect(cenario.botao('Passo anterior').disabled).toBe(true);
+      expect(cenario.botao('Voltar para')).toBeUndefined();
     });
 
     it('a seção seguinte ao passo prefixado é a primeira do formulário e o recusado aparece com erro', () => {
@@ -29,7 +29,7 @@ describe('FormularioDoCandidatoComponent', () => {
       });
       expect(tela.querySelector('nav li')?.classList.contains('is-error')).toBe(true);
 
-      cenario.clicar(cenario.botao('Próximo passo'));
+      cenario.clicar(cenario.botao('Avançar para'));
 
       expect(cenario.fixture.componentInstance.passoPrefixadoAtual()).toBeNull();
       expect(tela.querySelector('h3')?.textContent).toContain('passo 2 de 3');
@@ -43,25 +43,25 @@ describe('FormularioDoCandidatoComponent', () => {
       const barrados: string[] = [];
       cenario.fixture.componentInstance.avancoBarrado.subscribe((chave) => barrados.push(chave));
 
-      cenario.clicar(cenario.botao('Próximo passo'));
+      cenario.clicar(cenario.botao('Avançar para'));
       expect(cenario.fixture.componentInstance.passoPrefixadoAtual()).toBe('curso');
       expect(barrados).toEqual(['curso']);
 
       cenario.fixture.componentRef.setInput('passosPrefixados', [{ ...CURSO, concluido: true }]);
       cenario.fixture.detectChanges();
-      cenario.clicar(cenario.botao('Próximo passo'));
+      cenario.clicar(cenario.botao('Avançar para'));
       expect(cenario.fixture.componentInstance.passoPrefixadoAtual()).toBeNull();
     });
 
-    it('"Próxima seção" vale até o último passo, contando os prefixados', () => {
+    it('"Avançar para" vale até o último passo, contando os prefixados', () => {
       const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES, { passosPrefixados: [CURSO] });
-      cenario.clicar(cenario.botao('Próximo passo'));
+      cenario.clicar(cenario.botao('Avançar para'));
 
-      expect(cenario.botao('Próxima seção')).toBeDefined();
-      cenario.clicar(cenario.botao('Próxima seção'));
+      expect(cenario.botao('Avançar para')).toBeDefined();
+      cenario.clicar(cenario.botao('Avançar para'));
 
       expect(tela.querySelector('h3')?.textContent).toContain('passo 3 de 3');
-      expect(cenario.botao('Próxima seção')).toBeUndefined();
+      expect(cenario.botao('Avançar para')).toBeUndefined();
     });
 
     it('a recusa que o host apontou no passo prefixado não tira o candidato de lá', () => {
@@ -100,16 +100,16 @@ describe('FormularioDoCandidatoComponent', () => {
       expect(cenario.fixture.componentInstance.passoPrefixadoAtual()).toBeNull();
     });
 
-    it('os botões chamam de passo o que antecede as seções e de seção as seções', () => {
+    it('os cartões acompanham os passos prefixados e as seções', () => {
       cenario.montar(FORMULARIO_DE_DUAS_SECOES, { passosPrefixados: [CURSO] });
-      expect(cenario.botao('Passo anterior')).toBeDefined();
+      expect(cenario.botao('Voltar para')).toBeUndefined();
 
-      cenario.clicar(cenario.botao('Próximo passo'));
-      expect(cenario.botao('Passo anterior')).toBeDefined();
-      expect(cenario.botao('Próxima seção')).toBeDefined();
+      cenario.clicar(cenario.botao('Avançar para'));
+      expect(cenario.botao('Voltar para')).toBeDefined();
+      expect(cenario.botao('Avançar para')).toBeDefined();
 
-      cenario.clicar(cenario.botao('Próxima seção'));
-      expect(cenario.botao('Seção anterior')).toBeDefined();
+      cenario.clicar(cenario.botao('Avançar para'));
+      expect(cenario.botao('Voltar para')).toBeDefined();
     });
 
     it('o formulário sem seções ainda mostra o passo prefixado', () => {

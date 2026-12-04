@@ -140,8 +140,7 @@
   margin: 0;
   font-size: var(--text-md);
 }
-.formulario-candidato__acoes-do-grupo,
-.formulario-candidato__acoes {
+.formulario-candidato__acoes-do-grupo {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -168,4 +167,10 @@
   margin: 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.formulario-candidato__acoes {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
 }

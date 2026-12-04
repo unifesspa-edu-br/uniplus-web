@@ -73,7 +73,7 @@ describe('Bloco de documentos da inscrição', () => {
     };
     const proximaSecao = (tela: HTMLElement): HTMLButtonElement =>
       [...tela.querySelectorAll('button')].find((b) =>
-        b.textContent?.includes('Próxima seção'),
+        b.textContent?.includes('Avançar para'),
       ) as HTMLButtonElement;
     const tentarAvancar = (arquivos: readonly ArquivoDoDocumento[], obrigatorio = true) => {
       const tela = montar(

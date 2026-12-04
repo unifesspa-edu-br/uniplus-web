@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { AnteriorESeguinteComponent } from '@uniplus/shared-ui/components';
 import { AlertComponent } from '@uniplus/shared-ui/components';
 import { NomesDeMunicipios } from '@uniplus/shared-ui/components';
 import {
@@ -86,6 +87,7 @@ export type { PendenciaDaSecao } from './conferencia-das-secoes';
   standalone: true,
   imports: [
     AlertComponent,
+    AnteriorESeguinteComponent,
     CampoDoCandidatoComponent,
     DocumentosDaInscricaoComponent,
     GrupoDoCandidatoComponent,

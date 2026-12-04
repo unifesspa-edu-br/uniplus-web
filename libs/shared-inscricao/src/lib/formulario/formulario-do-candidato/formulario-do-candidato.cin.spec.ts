@@ -122,7 +122,7 @@ describe('Número da CIN no formulário', () => {
       exigirSecaoValida: true,
       respostasFixas: { CIN_NUMERO: { valor: null, exibicao: '' } },
     });
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
     expect(tela.querySelector('h3')?.textContent).toContain('Outra seção');
   });
 
@@ -208,7 +208,7 @@ describe('Número da CIN no formulário', () => {
     expect((tela.querySelector('[data-campo="CIN_NUMERO"] input') as HTMLInputElement).value).toBe(
       '***.598.363-**',
     );
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
     expect(tela.querySelector('h3')?.textContent).toContain('Outra seção');
     expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
 
@@ -220,7 +220,7 @@ describe('Número da CIN no formulário', () => {
     expect(
       (telaSemCpf.querySelector('[data-campo="CIN_NUMERO"] input') as HTMLInputElement).value,
     ).toBe('');
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
     expect(telaSemCpf.querySelector('h3')?.textContent).toContain('Outra seção');
     expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
   });

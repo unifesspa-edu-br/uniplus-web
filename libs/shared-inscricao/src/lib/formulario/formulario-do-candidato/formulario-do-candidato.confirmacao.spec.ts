@@ -62,7 +62,7 @@ describe('FormularioDoCandidatoComponent', () => {
       cenario.digitar(resposta, EMAIL);
       cenario.digitar(confirmacao, 'outro_valor@lhp.com.br');
       expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
-      cenario.clicar(cenario.botao('Próxima seção'));
+      cenario.clicar(cenario.botao('Avançar para'));
       cenario.fixture.detectChanges();
       await cenario.fixture.whenStable();
       expect(document.activeElement).toBe(confirmacao);
@@ -79,7 +79,7 @@ describe('FormularioDoCandidatoComponent', () => {
 
       expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
       expect(cenario.simulacoes.at(-1)?.paginasConcluidas ?? []).toEqual([]);
-      cenario.clicar(cenario.botao('Próxima seção'));
+      cenario.clicar(cenario.botao('Avançar para'));
       cenario.fixture.detectChanges();
       await cenario.fixture.whenStable();
 
@@ -106,7 +106,7 @@ describe('FormularioDoCandidatoComponent', () => {
       const { resposta, confirmacao } = entradas(tela);
       cenario.digitar(resposta, EMAIL);
       cenario.digitar(confirmacao, EMAIL);
-      cenario.clicar(cenario.botao('Próxima seção'));
+      cenario.clicar(cenario.botao('Avançar para'));
 
       expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
     });

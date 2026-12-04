@@ -75,16 +75,23 @@ describe('FormularioDoCandidatoComponent', () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('ao avançar leva o foco ao título da seção seguinte', async () => {
+    const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES);
+    cenario.clicar(cenario.botao('Avançar para'));
+    await cenario.fixture.whenStable();
+    expect(document.activeElement).toBe(tela.querySelector('h3'));
+  });
+
   it('a última seção conclui por padrão; quem hospeda a ação final tira o botão dela', () => {
     cenario.montar(FORMULARIO_DE_DUAS_SECOES);
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
     expect(cenario.botao('Concluir a seção')).toBeDefined();
 
     cenario.montar(FORMULARIO_DE_DUAS_SECOES, { concluirNaUltimaSecao: false });
-    expect(cenario.botao('Próxima seção')).toBeDefined();
-    cenario.clicar(cenario.botao('Próxima seção'));
+    expect(cenario.botao('Avançar para')).toBeDefined();
+    cenario.clicar(cenario.botao('Avançar para'));
     expect(cenario.botao('Concluir a seção')).toBeUndefined();
-    expect(cenario.botao('Seção anterior')).toBeDefined();
+    expect(cenario.botao('Voltar para')).toBeDefined();
   });
 
   describe('com a seção válida exigida para avançar', () => {
@@ -97,7 +104,7 @@ describe('FormularioDoCandidatoComponent', () => {
     it('não avança com pergunta obrigatória pendente: fica na seção, com o foco na pergunta', () => {
       const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES, { exigirSecaoValida: true });
 
-      cenario.clicar(cenario.botao('Próxima seção'));
+      cenario.clicar(cenario.botao('Avançar para'));
 
       expect(cenario.botao('1').getAttribute('aria-current')).toBe('step');
       expect(document.activeElement?.tagName).toBe('INPUT');
@@ -123,7 +130,7 @@ describe('FormularioDoCandidatoComponent', () => {
       const tela = cenario.montar(FORMULARIO_DE_DUAS_SECOES, { exigirSecaoValida: true });
       emailPreenchido(tela);
 
-      cenario.clicar(cenario.botao('Próxima seção'));
+      cenario.clicar(cenario.botao('Avançar para'));
 
       expect(cenario.botao('2').getAttribute('aria-current')).toBe('step');
     });
@@ -138,14 +145,14 @@ describe('FormularioDoCandidatoComponent', () => {
       cenario.clicar(cenario.botao('2'));
       expect(cenario.botao('2').getAttribute('aria-current')).toBe('step');
 
-      cenario.clicar(cenario.botao('Seção anterior'));
+      cenario.clicar(cenario.botao('Voltar para'));
       expect(cenario.botao('1').getAttribute('aria-current')).toBe('step');
     });
 
     it('sem a exigência — a simulação do administrador — avança com pendência', () => {
       cenario.montar(FORMULARIO_DE_DUAS_SECOES);
 
-      cenario.clicar(cenario.botao('Próxima seção'));
+      cenario.clicar(cenario.botao('Avançar para'));
 
       expect(cenario.botao('2').getAttribute('aria-current')).toBe('step');
     });
@@ -163,7 +170,7 @@ describe('FormularioDoCandidatoComponent', () => {
   it('a seção concluída com pendência aparece com o estado de erro, e não como concluída', () => {
     cenario.montar(FORMULARIO_DE_DUAS_SECOES);
 
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
 
     expect(cenario.itemDoPasso('1').classList).toContain('is-error');
     expect(cenario.itemDoPasso('1').classList).not.toContain('is-done');
@@ -240,7 +247,7 @@ describe('FormularioDoCandidatoComponent', () => {
     );
     expect(tela.textContent).toContain('Seção B');
 
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
 
     expect(tela.textContent).not.toContain('Seção B');
     expect(tela.querySelector('h3')?.textContent).toContain('Seção C');
@@ -290,7 +297,7 @@ describe('FormularioDoCandidatoComponent', () => {
     expect(cenario.fixture.componentInstance.pendenciasPorSecao().map((s) => s.quantidade)).toEqual(
       [1],
     );
-    cenario.clicar(cenario.botao('Próxima seção'));
+    cenario.clicar(cenario.botao('Avançar para'));
     cenario.fixture.detectChanges();
     await cenario.fixture.whenStable();
     expect(document.activeElement).toBe(tela.querySelector('[data-campo="JUSTIFICATIVA"] input'));
