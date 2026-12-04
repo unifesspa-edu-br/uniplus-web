@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirInscricaoParaRefluxo, TITULOS_DAS_SECOES } from '../support/inscricao-para-refluxo';
+import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
 import { capturarNavegacao } from '../support/captura-da-navegacao';
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import {
@@ -10,15 +11,6 @@ import {
 } from '../support/preferencia-de-acessibilidade';
 
 const LARGURAS = [320, 390, 640, 1280, 1920];
-
-async function elementosAlemDaJanela(page: Page): Promise<string[]> {
-  return page.getByRole('main').evaluate((principal) =>
-    Array.from(principal.querySelectorAll('*'))
-      .filter((elemento) => elemento.getClientRects().length > 0)
-      .filter((elemento) => elemento.getBoundingClientRect().right > window.innerWidth)
-      .map((elemento) => `${elemento.tagName.toLowerCase()}.${elemento.classList.value}`),
-  );
-}
 
 async function conferirNaLargura(page: Page, largura: number): Promise<void> {
   await page.setViewportSize({ width: largura, height: 720 });
