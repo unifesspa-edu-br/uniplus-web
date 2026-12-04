@@ -124,3 +124,5 @@ export {
 } from './steps/steps.component';
 export { StepsResponsivoComponent } from './steps-responsivo/steps-responsivo.component';
 export { ReferenciaAoSuporteComponent } from './referencia-ao-suporte/referencia-ao-suporte';
+
+export { AnteriorESeguinteComponent } from './anterior-e-seguinte/anterior-e-seguinte.component';

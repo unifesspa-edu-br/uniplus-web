@@ -1,0 +1,24 @@
+@if (anterior() || seguinte()) {
+  <nav class="anterior-e-seguinte" [attr.aria-label]="rotuloDaNavegacao()">
+    @if (anterior(); as destino) {
+      <button type="button" class="anterior-e-seguinte__cartao" (click)="anteriorAcionado.emit()">
+        <span class="anterior-e-seguinte__sentido">Voltar para</span>&ngsp;<span
+          class="anterior-e-seguinte__destino"
+          >{{ destino }}</span
+        >
+      </button>
+    }
+    @if (seguinte(); as destino) {
+      <button
+        type="button"
+        class="anterior-e-seguinte__cartao anterior-e-seguinte__cartao--seguinte"
+        (click)="seguinteAcionado.emit()"
+      >
+        <span class="anterior-e-seguinte__sentido">Avançar para</span>&ngsp;<span
+          class="anterior-e-seguinte__destino"
+          >{{ destino }}</span
+        >
+      </button>
+    }
+  </nav>
+}
