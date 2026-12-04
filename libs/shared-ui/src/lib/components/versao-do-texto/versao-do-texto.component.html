@@ -26,7 +26,7 @@
     class="ui-versao-do-texto__texto"
     role="region"
     tabindex="0"
-    [attr.aria-label]="'Texto do termo de responsabilidade, versão ' + v.numero"
+    [attr.aria-label]="'Texto do termo de confidencialidade e responsabilidade, versão ' + v.numero"
   >
     <ui-texto-formatado
       [texto]="textoApresentado()"
@@ -43,7 +43,9 @@
           [attr.aria-describedby]="semAceite() ? idDoErro : null"
         />
         <span class="checkbox__box" aria-hidden="true"></span>
-        <span>Li e aceito o termo de responsabilidade, versão {{ v.numero }}.</span>
+        <span
+          >Li e aceito o termo de confidencialidade e responsabilidade, versão {{ v.numero }}.</span
+        >
       </label>
       @if (semAceite()) {
         <span class="field__error ui-versao-do-texto__erro" [id]="idDoErro"
