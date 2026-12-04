@@ -3,6 +3,7 @@ import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import {
+  AceitesPendentes,
   AuthService,
   MotivoDoAcessoNegadoService,
   SessaoEncerrada,
@@ -77,8 +78,21 @@ function reagirAoStatus(
   if (resposta.status === STATUS_HTTP.NAO_AUTENTICADO) {
     reagirAoNaoAutenticado(reacao);
   } else if (resposta.status === STATUS_HTTP.SEM_PERMISSAO && !recusaTratada) {
-    levarAoAcessoNegado(resposta, reacao);
+    reagirAoSemPermissao(resposta, reacao);
   }
+}
+
+function reagirAoSemPermissao(resposta: HttpResponse<unknown>, reacao: Reacao): void {
+  const resultado = resposta.body as ApiResult<unknown> | null;
+  if (
+    resultado &&
+    isApiFailure(resultado) &&
+    resultado.problem.code === 'uniplus.auth.aceite_do_termo_de_confidencialidade_pendente'
+  ) {
+    reacao.injector.get(AceitesPendentes).solicitar();
+    return;
+  }
+  levarAoAcessoNegado(resposta, reacao);
 }
 
 function reagirAoNaoAutenticado({ authService, injector, enviadoCom }: Reacao): void {
