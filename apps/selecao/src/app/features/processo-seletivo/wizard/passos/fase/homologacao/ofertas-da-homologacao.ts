@@ -1,12 +1,12 @@
 import { computed, inject, Injectable } from '@angular/core';
 import {
+  comRotulosDosValores,
   dadosEscolhiveis,
   dadosParaLeitura,
   type DadoEscolhivel,
 } from '@uniplus/shared-inscricao/formulario';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { comRotulosDosValores } from '../../../shared/gatilho-de-exigencia';
 import { CatalogoDeAtos } from '../../cronograma/catalogos/catalogo-de-atos.service';
 import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
 import { DADO_DA_EDICAO_DO_ENEM } from '../../classificacao/edicoes-do-enem';
