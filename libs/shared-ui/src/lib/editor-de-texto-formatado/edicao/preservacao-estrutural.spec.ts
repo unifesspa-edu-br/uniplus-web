@@ -89,7 +89,9 @@ function conferir(
   comando: string,
 ): void {
   if (ehRecusa(resultado)) {
-    expect(['trecho-reservado', 'mudaria-as-palavras']).toContain(resultado.recusa);
+    expect(['trecho-reservado', 'mudaria-as-palavras', 'rotulo-do-link']).toContain(
+      resultado.recusa,
+    );
     return;
   }
   if (resultado.texto === estado.texto) return expect(resultado).toEqual(estado);
@@ -180,7 +182,8 @@ it('Enter conserva caracteres em todas as posições dos blocos', () => {
       const proposta = continuarLista(estado);
       if (!proposta) continue;
       const resultado = preservarEnter(estado, proposta);
-      if (resultado.texto === texto) expect(resultado).toEqual(estado);
+      if (ehRecusa(resultado)) expect(resultado.recusa).toBe('mudaria-o-texto');
+      else if (resultado.texto === texto) expect(resultado).toEqual(estado);
       else expect(textoSemSeparadores(resultado.texto)).toBe(textoSemSeparadores(texto));
     }
   }
@@ -189,7 +192,10 @@ it('Enter conserva caracteres em todas as posições dos blocos', () => {
 it('Enter divide uma palavra de item sem a trava engolir a quebra', () => {
   const estado = { texto: '- abcd', inicio: 4, fim: 4 };
   const proposta = continuarLista(estado);
-  expect(proposta && preservarEnter(estado, proposta).texto).toBe('- ab\n- cd');
+  if (!proposta) throw new Error('Proposta ausente');
+  const resultado = preservarEnter(estado, proposta);
+  expect(ehRecusa(resultado)).toBe(false);
+  if (!ehRecusa(resultado)) expect(resultado.texto).toBe('- ab\n- cd');
 });
 
 function conferirInsercaoEnter(
@@ -227,7 +233,8 @@ function conferirEnter(estado: EstadoDeEdicao): void {
   expect(proposta, contexto).toBeDefined();
   if (!proposta) throw new Error(contexto);
   const resultado = preservarEnter(estado, proposta);
-  if (resultado.texto === texto) expect(resultado, contexto).toEqual(estado);
+  if (ehRecusa(resultado)) expect(inicio, contexto).not.toBe(estado.fim);
+  else if (resultado.texto === texto) expect(resultado, contexto).toEqual(estado);
   else conferirInsercaoEnter(estado, resultado, marcador, linhaInicio);
 }
 
@@ -266,6 +273,7 @@ it('rótulos literais de links mantêm caracteres em cada contexto', () => {
       const inicio = texto.indexOf('alvo');
       const estado = { texto, inicio, fim: inicio + 4 };
       const resultado = criarLink(estado, rotulo, 'https://x.org');
+      if (ehRecusa(resultado)) throw new Error(JSON.stringify(resultado));
       const blocos = lerTexto(resultado.texto).blocos;
       expect(rotuloDoLink(blocos), JSON.stringify({ texto, rotulo, resultado })).toBe(rotulo);
       if (blocos[0].tipo === 'tabela') {

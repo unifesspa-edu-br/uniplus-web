@@ -1,4 +1,4 @@
-import { ehRecusa, type MotivoDaRecusa } from './motivo-da-recusa';
+import { ehRecusa, type MotivoDaRecusa, type Recusa } from './motivo-da-recusa';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -189,7 +189,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   private recusarComando(
     campo: HTMLTextAreaElement,
     estado: EstadoDeEdicao,
-    comando: ComandoDeFormatacao,
+    comando: ComandoDeFormatacao | 'continuar-lista',
     motivo: MotivoDaRecusa,
   ): void {
     this.restaurarFoco(campo, estado);
@@ -256,7 +256,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   }
   protected atalho(evento: KeyboardEvent): void {
     this.avisoDaAcao.limpar();
-    if (this.compondo || evento.isComposing) return;
+    if (this.desabilitado() || this.compondo || evento.isComposing) return;
     if (['Shift', 'Control', 'Alt', 'Meta'].includes(evento.key)) return;
     if (evento.key === 'Escape') return this.liberarTab(evento);
     const liberado = this.tabLiberado;
@@ -299,7 +299,12 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     const preservado = preservarPalavras(atual, resultado);
     return ehRecusa(preservado) ? atual : preservado;
   }
-  private aplicarLista(atual: EstadoDeEdicao, resultado: EstadoDeEdicao): void {
+  private aplicarLista(atual: EstadoDeEdicao, resultado: EstadoDeEdicao | Recusa): void {
+    const campo = this.campo()?.nativeElement;
+    if (ehRecusa(resultado)) {
+      if (campo) this.recusarComando(campo, atual, 'continuar-lista', resultado.recusa);
+      return;
+    }
     if (resultado.texto === atual.texto) return;
     this.avisoDaAcao.limpar();
     if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
@@ -309,7 +314,9 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   protected descricao(): string | null {
     const ids = [
       this.descritoPor(),
-      this.avisoDaAcao.mensagem() ? `${this.campoId()}-aviso-acao` : null,
+      this.avisoDaAcao.mensagem() && !this.dialogoDoLink.dialogoLink()
+        ? `${this.campoId()}-aviso-acao`
+        : null,
       `${this.campoId()}-dica-listas`,
       this.limiteDeCaracteres() !== null ? `${this.campoId()}-contador` : null,
     ];

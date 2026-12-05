@@ -1,5 +1,5 @@
 import type { EstadoDeEdicao } from './aplicar-comando';
-import { recusar, type Recusa } from './motivo-da-recusa';
+import { ehRecusa, recusar, type Recusa } from './motivo-da-recusa';
 import { rotuloSimples, temFormatacaoInline } from '@uniplus/shared-ui/texto-formatado';
 import { palavrasPreservadas } from './texto-preservado';
 import { separarConteudo } from './prefixos-de-bloco';
@@ -36,12 +36,23 @@ function primeiroConteudo(
   return estado;
 }
 
-export function criarLink(estado: EstadoDeEdicao, texto: string, endereco: string): EstadoDeEdicao {
+export function criarLink(
+  estado: EstadoDeEdicao,
+  texto: string,
+  endereco: string,
+): EstadoDeEdicao | Recusa {
   const selecao = estado.texto.slice(estado.inicio, estado.fim);
   const padrao = !!selecao && texto === rotuloSimples(selecao);
-  if (!padrao && !selecaoAceita(estado, selecao, endereco)) return estado;
+  if (!padrao && !selecaoAceita(estado, selecao, endereco)) return recusar('rotulo-do-link');
   const rotulo = obterRotulo(selecao, texto, endereco, padrao);
-  const resultado = {
+  const resultado = inserirLink(estado, rotulo, endereco);
+  return padrao && !palavrasPreservadas(estado.texto, resultado.texto)
+    ? recusar('rotulo-do-link')
+    : resultado;
+}
+
+function inserirLink(estado: EstadoDeEdicao, rotulo: string, endereco: string): EstadoDeEdicao {
+  return {
     texto:
       estado.texto.slice(0, estado.inicio) +
       `[${rotulo}](${endereco})` +
@@ -49,7 +60,6 @@ export function criarLink(estado: EstadoDeEdicao, texto: string, endereco: strin
     inicio: estado.inicio + 1,
     fim: estado.inicio + 1 + rotulo.length,
   };
-  return padrao && !palavrasPreservadas(estado.texto, resultado.texto) ? estado : resultado;
 }
 
 function obterRotulo(selecao: string, texto: string, endereco: string, padrao: boolean): string {
@@ -59,5 +69,5 @@ function obterRotulo(selecao: string, texto: string, endereco: string, padrao: b
 }
 
 function selecaoAceita(estado: EstadoDeEdicao, selecao: string, endereco: string): boolean {
-  return !selecao || criarLink(estado, rotuloSimples(selecao), endereco) !== estado;
+  return !selecao || !ehRecusa(criarLink(estado, rotuloSimples(selecao), endereco));
 }

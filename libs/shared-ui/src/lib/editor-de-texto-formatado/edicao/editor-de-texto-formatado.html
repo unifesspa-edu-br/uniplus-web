@@ -90,7 +90,7 @@
   <div aria-live="polite">
     @if (avisoTab()) {
     <p>{{ avisoTab() }}</p>
-    } @if (avisoDaAcao.mensagem()) {
+    } @if (avisoDaAcao.mensagem() && !dialogoDoLink.dialogoLink()) {
     <p class="alert alert--warning" [id]="campoId() + '-aviso-acao'">
       {{ avisoDaAcao.mensagem() }}
     </p>
@@ -138,12 +138,16 @@
       class="input"
       [id]="campoId() + '-texto-link'"
       type="text"
+      [attr.aria-invalid]="avisoDaAcao.mensagem() ? 'true' : null"
+      [attr.aria-describedby]="avisoDaAcao.mensagem() ? campoId() + '-aviso-link' : null"
       [value]="dialogoDoLink.textoLink()"
       (input)="dialogoDoLink.atualizarLink($event, false)"
     />
   </div>
   @if (avisoDaAcao.mensagem()) {
-  <p class="alert alert--warning" role="alert">{{ avisoDaAcao.mensagem() }}</p>
+  <p class="alert alert--warning" role="alert" [id]="campoId() + '-aviso-link'">
+    {{ avisoDaAcao.mensagem() }}
+  </p>
   }
   <div uiDialogFooter>
     <button type="button" class="btn btn--primary" (click)="dialogoDoLink.confirmarLink()">
