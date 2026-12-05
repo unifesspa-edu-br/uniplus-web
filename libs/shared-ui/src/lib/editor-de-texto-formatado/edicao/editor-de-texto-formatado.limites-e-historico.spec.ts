@@ -82,6 +82,7 @@ describe('revisão do editor', () => {
     expect(campo.value).toBe('abc');
     expect(tela.textContent).toContain('O limite de 3 caracteres impede esta formatação.');
     expect(campo.getAttribute('aria-describedby')).toContain('texto-aviso-acao');
+    campo.setSelectionRange(0, 2);
     campo.dispatchEvent(new Event('select'));
     fixture.detectChanges();
     expect(tela.textContent).not.toContain('O limite de 3 caracteres impede esta formatação.');

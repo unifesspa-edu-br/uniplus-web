@@ -15,13 +15,13 @@ export class AvisoDaAcao {
   private removida?: { texto: string; instante: number };
   private faixaDaRecusa?: Faixa;
 
-  informar(texto: string, faixa?: Faixa): void {
+  informar(texto: string, faixa: Faixa): void {
     const repetida =
       this.mensagem() === texto ||
       (this.removida?.texto === texto &&
         this.relogio() - this.removida.instante < DURACAO_DA_MENSAGEM_REMOVIDA);
     this.limpar();
-    this.faixaDaRecusa = faixa && { inicio: faixa.inicio, fim: faixa.fim };
+    this.faixaDaRecusa = { inicio: faixa.inicio, fim: faixa.fim };
     if (!repetida) return this.mensagem.set(texto);
     this.cancelar = this.agendador.agendar(() => this.mensagem.set(texto), 100);
   }
