@@ -9,7 +9,7 @@ import { criarLink, selecionarConteudo } from './link-do-editor';
 interface EditorDoLink {
   avisoDaAcao: AvisoDaAcao;
   textoAtual: () => string;
-  excedeLimite: (tamanho: number) => boolean;
+  excedeLimite: (tamanho: number, faixa: EstadoDeEdicao) => boolean;
   registrar: (estado: EstadoDeEdicao) => void;
   apresentar: (estado: EstadoDeEdicao) => void;
   selecionar: (estado: EstadoDeEdicao) => void;
@@ -50,16 +50,17 @@ export class DialogoDoLink {
     if (!enderecoPermitido(endereco)) return this.erroLink.set(true);
     const atual = this.selecaoDoLink;
     if (!atual) return;
-    if (atual.texto !== this.editor.textoAtual()) return this.informarRecusa('selecao-perdida');
+    if (atual.texto !== this.editor.textoAtual())
+      return this.informarRecusa('selecao-perdida', atual);
     const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
-    if (ehRecusa(resultado)) return this.informarRecusa(resultado.recusa);
+    if (ehRecusa(resultado)) return this.informarRecusa(resultado.recusa, atual);
     this.editor.avisoDaAcao.limpar();
-    if (this.editor.excedeLimite(resultado.texto.length)) return this.fecharLink(atual);
+    if (this.editor.excedeLimite(resultado.texto.length, atual)) return this.fecharLink(atual);
     this.editor.registrar(atual);
     this.fecharLink(resultado, true);
   }
-  private informarRecusa(motivo: MotivoDaRecusa): void {
-    this.editor.avisoDaAcao.informar(mensagemDaRecusa(motivo, 'link'));
+  private informarRecusa(motivo: MotivoDaRecusa, faixa: EstadoDeEdicao): void {
+    this.editor.avisoDaAcao.informar(mensagemDaRecusa(motivo, 'link'), faixa);
   }
   private enderecoCodificado(): string {
     return this.enderecoLink()

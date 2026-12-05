@@ -64,7 +64,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     {
       avisoDaAcao: this.avisoDaAcao,
       textoAtual: () => this.texto(),
-      excedeLimite: (tamanho) => this.excedeLimite(tamanho, 'formatação'),
+      excedeLimite: (tamanho, faixa) => this.excedeLimite(tamanho, 'formatação', faixa),
       registrar: (estado) => this.historico.registrar(estado),
       apresentar: (estado) => this.apresentar(estado),
       selecionar: (estado) => this.selecao.set(estado),
@@ -190,7 +190,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     if (comando === 'link') return this.dialogoDoLink.abrirLink(atual, campo.selectionDirection);
     const resultado = aplicarComando(atual, comando);
     if (ehRecusa(resultado)) return this.recusarComando(campo, atual, comando, resultado.recusa);
-    if (this.excedeLimite(resultado.texto.length, 'formatação'))
+    if (this.excedeLimite(resultado.texto.length, 'formatação', atual))
       return this.restaurarFoco(campo, atual);
     this.avisoDaAcao.limpar();
     this.historico.registrar(atual);
@@ -232,17 +232,22 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     const texto = evento.clipboardData?.getData('text/plain');
     if (texto === undefined || this.limiteDeCaracteres() === null) return;
     const tamanho = campo.value.length - (campo.selectionEnd - campo.selectionStart) + texto.length;
-    if (this.excedeLimite(tamanho, 'colagem')) evento.preventDefault();
+    if (this.excedeLimite(tamanho, 'colagem', this.estado(campo))) evento.preventDefault();
   }
   protected campoInvalido(): boolean {
     const controle = this.controle?.control;
     return this.invalido() || !!(controle?.invalid && (controle.touched || controle.dirty));
   }
-  private excedeLimite(tamanho: number, acao: 'colagem' | 'formatação'): boolean {
+  private excedeLimite(
+    tamanho: number,
+    acao: 'colagem' | 'formatação',
+    faixa: EstadoDeEdicao,
+  ): boolean {
     const limite = this.limiteDeCaracteres();
     if (limite === null || tamanho <= limite) return false;
     this.avisoDaAcao.informar(
       `O limite de ${this.formatarNumero(limite)} caracteres impede ${acao === 'colagem' ? 'a colagem' : 'esta formatação'}.`,
+      faixa,
     );
     return true;
   }
@@ -317,7 +322,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     }
     if (resultado.texto === atual.texto) return;
     this.avisoDaAcao.limpar();
-    if (this.excedeLimite(resultado.texto.length, 'formatação')) return;
+    if (this.excedeLimite(resultado.texto.length, 'formatação', atual)) return;
     this.historico.registrar(atual);
     this.apresentar(resultado);
   }
