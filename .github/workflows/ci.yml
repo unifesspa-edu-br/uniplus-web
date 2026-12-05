@@ -78,7 +78,7 @@ jobs:
   # Confere se cada cópia do contrato em libs/shared-data/openapi é igual à da `main` do
   # repositório que a publica. O codegen-drift-check só compara o cliente gerado com a cópia
   # da web; este job pega a cópia que ficou para trás do contrato publicado. Quando falha, a
-  # mensagem nomeia o módulo cuja cópia diverge. Só consulta o GitHub (repositórios públicos),
+  # mensagem nomeia o arquivo cuja cópia diverge. Só consulta o GitHub (repositórios públicos),
   # então não instala dependências.
   contract-copies-check:
     name: contract-copies-check
@@ -89,6 +89,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Testar a conferência das cópias sem rede
+        run: bash libs/shared-data/scripts/test-verify-contract-copies.sh
 
       - name: Conferir as cópias do contrato com a main das APIs
         env:
