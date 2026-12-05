@@ -1,4 +1,4 @@
-import { SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
+import { FundamentoIsencao, SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -33,7 +33,7 @@ export const isencao: MotivoDeDecisaoDto = {
   tipo: { codigo: TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA, rotulo: 'Isenção da taxa' },
   codigo: 'RENDA_ACIMA_DO_LIMITE',
   descricao: 'A renda familiar informada supera o limite do fundamento.',
-  subclassificacao: 'CARENCIA_SOCIOECONOMICA',
+  subclassificacao: FundamentoIsencao.CARENCIA_SOCIOECONOMICA,
   sentido: { codigo: SentidoDoMotivoCodigo.DESFAVORAVEL, rotulo: 'Sentido de teste desfavorável' },
   ativo: true,
   _links: {},
@@ -49,19 +49,33 @@ export const desativado: MotivoDeDecisaoDto = {
 };
 
 const TIPOS_DA_API = [
-  { codigo: 'ISENCAO_DA_TAXA', rotulo: 'Isenção da taxa' },
-  { codigo: 'HOMOLOGACAO_DAS_INSCRICOES', rotulo: 'Homologação das inscrições' },
-  { codigo: 'ANALISE_DOCUMENTAL', rotulo: 'Análise documental' },
-  { codigo: 'HETEROIDENTIFICACAO', rotulo: 'Heteroidentificação' },
-  { codigo: 'AVALIACAO_BIOPSICOSSOCIAL', rotulo: 'Avaliação biopsicossocial' },
-  { codigo: 'CLASSIFICACAO', rotulo: 'Classificação' },
-  { codigo: 'GABARITO_DA_PROVA', rotulo: 'Gabarito da prova' },
-  { codigo: 'NOTA_DA_ETAPA', rotulo: 'Nota da etapa' },
+  { codigo: TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA, rotulo: 'Isenção da taxa' },
+  {
+    codigo: TipoMotivoDeDecisaoCodigo.HOMOLOGACAO_DAS_INSCRICOES,
+    rotulo: 'Homologação das inscrições',
+  },
+  { codigo: TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL, rotulo: 'Análise documental' },
+  { codigo: TipoMotivoDeDecisaoCodigo.HETEROIDENTIFICACAO, rotulo: 'Heteroidentificação' },
+  {
+    codigo: TipoMotivoDeDecisaoCodigo.AVALIACAO_BIOPSICOSSOCIAL,
+    rotulo: 'Avaliação biopsicossocial',
+  },
+  { codigo: TipoMotivoDeDecisaoCodigo.CLASSIFICACAO, rotulo: 'Classificação' },
+  { codigo: TipoMotivoDeDecisaoCodigo.GABARITO_DA_PROVA, rotulo: 'Gabarito da prova' },
+  { codigo: TipoMotivoDeDecisaoCodigo.NOTA_DA_ETAPA, rotulo: 'Nota da etapa' },
 ];
 
 export const FUNDAMENTOS_DA_API = [
-  { codigo: 'CARENCIA_SOCIOECONOMICA', nome: 'Baixa renda', descricao: 'Renda familiar baixa.' },
-  { codigo: 'DOACAO_MEDULA_OSSEA', nome: 'Doador de medula', descricao: 'Doador cadastrado.' },
+  {
+    codigo: FundamentoIsencao.CARENCIA_SOCIOECONOMICA,
+    nome: 'Baixa renda',
+    descricao: 'Renda familiar baixa.',
+  },
+  {
+    codigo: FundamentoIsencao.DOACAO_MEDULA_OSSEA,
+    nome: 'Doador de medula',
+    descricao: 'Doador cadastrado.',
+  },
 ];
 
 export const problema = (status: number, corpo: object) =>
@@ -126,6 +140,7 @@ function parametrosDaLeitura(req: TestRequest): Record<string, string | null> {
     tipo: params.get('tipo'),
     apenasAtivos: params.get('apenasAtivos'),
     limit: params.get('limit'),
+    cursor: params.get('cursor'),
   };
 }
 
@@ -183,3 +198,11 @@ export async function montarPagina(
 }
 
 export type Pagina = Awaited<ReturnType<typeof montarPagina>>;
+
+export async function montarPaginaParaIsencao(itens: readonly MotivoDeDecisaoDto[] = [isencao]) {
+  const pagina = await montarPagina(itens);
+  pagina.store.escolherTipo(TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA);
+  await pagina.propagar();
+  await pagina.lerLista(itens);
+  return pagina;
+}

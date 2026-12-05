@@ -1,6 +1,6 @@
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SENTIDOS_DE_DECISAO } from '@uniplus/shared-data/selecao';
 import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 import { FundamentoOferecido } from './fundamentos-oferecidos';
@@ -21,6 +21,8 @@ export class MotivoDeDecisaoFormularioComponent {
   readonly form = input.required<FormGroup<MotivoForm>>();
   readonly titulo = input.required<string>();
   readonly tipo = input.required<string>();
+  readonly controleDoTipo = input.required<FormControl<string>>();
+  readonly tipos = input.required<readonly { codigo: string; rotulo: string }[]>();
   readonly erro = input.required<string | null>();
   readonly anuncio = input.required<string>();
   readonly modo = input.required<ModoDoMotivo>();
@@ -56,6 +58,8 @@ export class MotivoDeDecisaoFormularioComponent {
   protected aoEnviar(): void {
     if (this.salvando()) return;
     this.salvar.emit();
-    if (this.form().invalid) this.foco.focarPrimeiroInvalido();
+    if (this.controleDoTipo().invalid) {
+      document.getElementById('cfg-motivo-tipo')?.focus();
+    } else if (this.form().invalid) this.foco.focarPrimeiroInvalido();
   }
 }

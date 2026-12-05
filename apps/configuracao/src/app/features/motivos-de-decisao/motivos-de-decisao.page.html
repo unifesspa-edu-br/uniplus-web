@@ -19,6 +19,7 @@
       [disabled]="edicao.gravando() || vocabulario.carregando() || vocabulario.erro() !== null"
       (change)="escolherTipo($event)"
     >
+      <option value="">Todos os tipos</option>
       @for (tipo of vocabulario.itens(); track tipo.codigo) {
       <option [value]="tipo.codigo" [selected]="tipo.codigo === store.tipo()">
         {{ tipo.rotulo }}
@@ -50,10 +51,17 @@
 <ui-falha-de-leitura titulo="Não foi possível carregar os motivos de decisão" [leitura]="leitura" />
 
 <span class="sr-only" role="status">{{ edicao.anuncioDaPagina() }}</span>
+<span class="sr-only" role="status" aria-atomic="true">
+  @if (store.carregando()) { Carregando motivos de decisão. } @else if (!store.mensagemDeErro()) {
+  Lista de {{ store.tipo() ? vocabulario.rotulo()(store.tipo()) : 'todos os tipos' }} atualizada: {{
+  store.motivosFiltrados().length }} {{ store.motivosFiltrados().length === 1 ? 'motivo' : 'motivos'
+  }} nesta página. }
+</span>
 <cfg-motivos-de-decisao-lista
   [motivos]="store.motivosFiltrados()"
-  [tipoEscolhido]="edicao.tipoEscolhido()"
-  [mostraSubclassificacao]="edicao.pedeSubclassificacao()"
+  [tipoEscolhido]="store.tipo() ? vocabulario.rotulo()(store.tipo()) : 'Todos os tipos'"
+  [todosOsTipos]="!store.tipo()"
+  [mostraSubclassificacao]="!store.tipo() || edicao.tipoDaListaPedeSubclassificacao()"
   [carregando]="store.carregando()"
   [gravando]="edicao.gravando()"
   [cadastroIndisponivel]="vocabulario.carregando() || vocabulario.erro() !== null || vocabulario.itens().length === 0"
@@ -74,6 +82,8 @@
   [form]="edicao.form"
   [titulo]="edicao.titulo()"
   [tipo]="edicao.tipoEscolhido()"
+  [controleDoTipo]="edicao.controleDoTipo"
+  [tipos]="vocabulario.itens()"
   [erro]="edicao.erro()"
   [anuncio]="edicao.anuncioDoSalvamento()"
   [modo]="edicao.modo()"

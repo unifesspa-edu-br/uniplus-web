@@ -1,4 +1,4 @@
-import { SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
+import { SentidoDoMotivoCodigo, TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -6,7 +6,7 @@ import {
   FUNDAMENTOS_DA_API,
   Pagina,
   isencao,
-  montarPagina,
+  montarPaginaParaIsencao,
   problema,
 } from './motivos-de-decisao.testing';
 import {
@@ -35,7 +35,7 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
   afterEach(() => p.http.verify());
 
   async function abrirCadastro(): Promise<void> {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
@@ -74,7 +74,7 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
     const reenvio = p.http.expectOne(ESCRITA);
     expect(reenvio.request.headers.get('Idempotency-Key')).toBe(chave);
     expect(reenvio.request.body).toEqual({
-      tipo: 'ISENCAO_DA_TAXA',
+      tipo: TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA,
       codigo: valido.codigo,
       descricao: valido.descricao,
       subclassificacao: valido.subclassificacao,
@@ -89,7 +89,7 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
   });
 
   it('na edição, o reenvio leva o mesmo PUT com a mesma chave', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
@@ -219,8 +219,8 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
   });
 
   it('em tipo sem subclassificação, liberar não habilita a subclassificação', async () => {
-    p = await montarPagina([]);
-    p.store.escolherTipo('CLASSIFICACAO');
+    p = await montarPaginaParaIsencao([]);
+    p.store.escolherTipo(TipoMotivoDeDecisaoCodigo.CLASSIFICACAO);
     await p.propagar();
     await p.lerLista([]);
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
@@ -247,7 +247,7 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
   });
 
   it('na edição, a recusa definitiva do reenvio libera só a descrição', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
@@ -285,7 +285,7 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
     },
   ])('descartar o envio pendente por $como', ({ fechar }) => {
     it('relê a lista e, ao reabrir o motivo, devolve os dados do envio pendente, travados', async () => {
-      p = await montarPagina([isencao]);
+      p = await montarPaginaParaIsencao([isencao]);
       p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
       await p.propagar();
       p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);

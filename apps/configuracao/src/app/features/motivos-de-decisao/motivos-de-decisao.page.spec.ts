@@ -14,13 +14,13 @@ describe('MotivosDeDecisaoPage — leitura', () => {
   let p: Pagina;
   afterEach(() => p.http.verify());
 
-  it('lê o tipo inicial só com os ativos, na primeira página, com o vendor MIME do motivo', async () => {
+  it('lê todos os tipos só com os ativos, na primeira página, com o vendor MIME do motivo', async () => {
     p = await montarPagina([]);
     p.store.recarregar();
     await p.propagar();
 
     const req = p.http.expectOne((r) => r.url === LISTA && r.method === 'GET');
-    expect(req.request.params.get('tipo')).toBe('ISENCAO_DA_TAXA');
+    expect(req.request.params.get('tipo')).toBeNull();
     expect(req.request.params.get('apenasAtivos')).toBe('true');
     expect(req.request.params.get('limit')).toBe('50');
     expect(req.request.headers.get('Accept')).toBe(
@@ -45,7 +45,7 @@ describe('MotivosDeDecisaoPage — leitura', () => {
     p = await montarPagina([isencao]);
     const seletor = p.elemento<HTMLSelectElement>('[data-testid="motivos-tipo"]');
 
-    seletor.value = 'CLASSIFICACAO';
+    seletor.value = TipoMotivoDeDecisaoCodigo.CLASSIFICACAO;
     seletor.dispatchEvent(new Event('change'));
     await p.propagar();
     await p.lerLista(
@@ -57,7 +57,7 @@ describe('MotivosDeDecisaoPage — leitura', () => {
           ativo: true,
         },
       ],
-      (q) => expect(q['tipo']).toBe('CLASSIFICACAO'),
+      (q) => expect(q['tipo']).toBe(TipoMotivoDeDecisaoCodigo.CLASSIFICACAO),
     );
 
     expect(p.texto('thead')).not.toContain('Fundamento');
@@ -121,7 +121,8 @@ describe('MotivosDeDecisaoPage — leitura', () => {
     await p.propagar();
 
     expect(p.store.mensagemDeErro()).not.toBeNull();
-    expect(p.texto()).not.toContain('Nenhum motivo cadastrado neste tipo');
+    expect(p.texto()).not.toContain('Nenhum motivo cadastrado');
+    expect(p.texto()).not.toContain('Nenhum motivo cadastrado para');
     expect(p.erros).toHaveBeenCalled();
   });
 });

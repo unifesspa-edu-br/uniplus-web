@@ -32,6 +32,12 @@ type Acao = 'editar' | 'situacao';
 export class MotivosDeDecisaoListaComponent {
   readonly motivos = input.required<readonly MotivoDeDecisaoDto[]>();
   readonly tipoEscolhido = input.required<string>();
+  readonly todosOsTipos = input.required<boolean>();
+  protected readonly mensagemDaListaVazia = computed(() =>
+    this.todosOsTipos()
+      ? 'Nenhum motivo cadastrado'
+      : `Nenhum motivo cadastrado para ${this.tipoEscolhido()}`,
+  );
   readonly mostraSubclassificacao = input.required<boolean>();
   readonly carregando = input.required<boolean>();
   readonly gravando = input.required<boolean>();
