@@ -37,6 +37,37 @@ it('esvazia e reapresenta a mesma mensagem após 100 ms', () => {
   expect(aviso.mensagem()).toBe('Aviso');
 });
 
+it('reapresenta após 100 ms a mensagem removida no mesmo ciclo', () => {
+  const { aviso, tarefas } = montar();
+  aviso.informar('Aviso');
+  aviso.limpar();
+  aviso.informar('Aviso');
+  expect(aviso.mensagem()).toBe('');
+  expect(tarefas).toHaveLength(1);
+  expect(tarefas[0].ms).toBe(100);
+  tarefas[0].executar();
+  expect(aviso.mensagem()).toBe('Aviso');
+});
+
+it('mostra imediatamente a mensagem removida após o ciclo', async () => {
+  const { aviso, tarefas } = montar();
+  aviso.informar('Aviso');
+  aviso.limpar();
+  await Promise.resolve();
+  aviso.informar('Aviso');
+  expect(aviso.mensagem()).toBe('Aviso');
+  expect(tarefas).toHaveLength(0);
+});
+
+it('mostra imediatamente uma mensagem diferente da removida', () => {
+  const { aviso, tarefas } = montar();
+  aviso.informar('Aviso');
+  aviso.limpar();
+  aviso.informar('Outro');
+  expect(aviso.mensagem()).toBe('Outro');
+  expect(tarefas).toHaveLength(0);
+});
+
 it.each(['limpar', 'destruir'] as const)('%s cancela a repetição pendente', (metodo) => {
   const { aviso, tarefas } = montar();
   aviso.informar('Aviso');
