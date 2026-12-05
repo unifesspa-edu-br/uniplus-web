@@ -99,7 +99,7 @@ describe('FormularioPassoComponent: acrescentar formulário partindo de um model
     expect(anuncio()).not.toContain('com o modelo escolhido');
   });
 
-  it('a cópia recusada deixa o formulário criado sem ela, com a recusa em texto e a aplicação na aba', async () => {
+  async function acrescentarModeloRecusado(): Promise<void> {
     const acrescimo = acrescentarComModelo();
     await ateOCabecalho();
     controller
@@ -110,13 +110,21 @@ describe('FormularioPassoComponent: acrescentar formulário partindo de um model
       );
     await acrescimo;
     fixture.detectChanges();
+  }
+
+  it('a cópia recusada deixa o formulário criado sem ela, com a recusa em texto e a aplicação na aba', async () => {
+    await acrescentarModeloRecusado();
 
     expect(formularioDoCodigo(store.draft().formulario, 'HABILITACAO')?.modeloOrigemCodigo).toBe(
       null,
     );
     expect(anuncio()).toContain('O modelo não foi aplicado');
+    expect(anuncio()).toContain('O servidor não está respondendo no momento');
     expect(host.querySelector('#form-1-recusa-modelo')?.textContent).toContain(
       'O modelo não foi aplicado',
+    );
+    expect(host.querySelector('#form-1-recusa-modelo')?.textContent).toContain(
+      'O servidor não está respondendo no momento',
     );
     const aplicar = host.querySelector<HTMLButtonElement>('#form-1-aplicar-modelo');
     expect(aplicar?.disabled).toBe(false);

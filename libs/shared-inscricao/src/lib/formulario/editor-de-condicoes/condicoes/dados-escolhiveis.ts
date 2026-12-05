@@ -1,3 +1,4 @@
+import { ehDadoDeCampo } from './citacao-de-dado-calculado';
 /**
  * Condições sobre dados do candidato: o predicado em forma normal disjuntiva que o gatilho de
  * uma exigência documental, o critério de desempate e a regra de um item de formulário
@@ -28,6 +29,7 @@ export interface DadoDoCatalogo {
   readonly dominio: CodigoComRotulo<string>;
   readonly valoresDominio?: readonly string[] | null;
   readonly binding: string;
+  readonly pontoResolucao?: string;
   readonly origem?: CodigoComRotulo<string>;
   /**
    * As comparações que a API admite para o dado, na ordem de oferta — a primeira é a padrão.
@@ -72,15 +74,15 @@ export interface DadoEscolhivel {
    * é enumerado: o servidor confere só a forma do código (ADR-0090).
    */
   readonly municipio?: boolean;
-  /** A proteção de dados associada ao dado aguarda aprovação: ele aparece na escolha, mas só se mantém onde já está citado. */
-  readonly aguardaProtecao?: boolean;
+  /** Motivo pelo qual o dado só pode permanecer em condições que já o citam. */
+  readonly soSeMantemOndeJaCitado?:
+    | 'PROTECAO_PENDENTE'
+    | 'FORA_DO_ALCANCE'
+    | 'DOMINIO_DINAMICO_VAZIO';
 }
 
 /** A fonte dos valores do dado de município. */
 export const FONTE_MUNICIPIOS = 'MUNICIPIOS';
-
-/** Os prefixos de binding que marcam o dado perguntado ao candidato no formulário. */
-const BINDINGS_DE_CAMPO = ['CAMPO_FORMULARIO:'];
 
 /**
  * Traduz um dado do catálogo para o que a tela oferece, ou `null` quando o domínio dele não é
@@ -94,15 +96,21 @@ const BINDINGS_DE_CAMPO = ['CAMPO_FORMULARIO:'];
 export function dadoEscolhivel(dado: DadoDoCatalogo): DadoEscolhivel | null {
   const tipoDominio = tipoDoDominio(dado);
   if (tipoDominio === null) return null;
-  const rotulos = rotulosDeclarados(dado);
   return {
     codigo: dado.codigo,
     nome: dado.nome,
     tipoDominio,
     operadoresAdmitidos: dado.operadoresAdmitidos,
     valores: tipoDominio === 'CATEGORICO_ESTATICO' ? [...(dado.valoresDominio ?? [])] : [],
-    coletavel: BINDINGS_DE_CAMPO.some((prefixo) => dado.binding.startsWith(prefixo)),
-    ...(dado.protecaoAprovada === false ? { aguardaProtecao: true } : {}),
+    coletavel: ehDadoDeCampo(dado.binding),
+    ...atributosDeEscolha(dado),
+  };
+}
+
+function atributosDeEscolha(dado: DadoDoCatalogo): Partial<DadoEscolhivel> {
+  const rotulos = rotulosDeclarados(dado);
+  return {
+    ...(dado.protecaoAprovada === false ? { soSeMantemOndeJaCitado: 'PROTECAO_PENDENTE' } : {}),
     ...(rotulos.size > 0 ? { rotulos } : {}),
   };
 }
@@ -163,6 +171,27 @@ export function dadosEscolhiveis(
     .filter((dado) => !omitidos.includes(dado.codigo))
     .map((dado) => oferecido(dado, dominiosDinamicos, comMunicipios))
     .filter((dado) => dado !== null);
+}
+
+/** Conserva as condições gravadas quando o domínio dinâmico ainda não tem valores. */
+export function dadosEscolhiveisComCitacoes(
+  dados: readonly DadoDoCatalogo[],
+  dominios: ReadonlyMap<string, readonly string[]>,
+  citados: ReadonlySet<string>,
+  opcoes: { readonly omitidos: readonly string[]; readonly comMunicipios: boolean },
+): readonly DadoEscolhivel[] {
+  return dados
+    .filter((dado) => !opcoes.omitidos.includes(dado.codigo))
+    .flatMap((dado) => {
+      const oferecido = dadosEscolhiveis([dado], dominios, [], opcoes.comMunicipios)[0];
+      const escolhido = oferecido ?? (citados.has(dado.codigo) ? dadoCitado(dado) : null);
+      return escolhido && escolhido.operadoresAdmitidos.length > 0 ? [escolhido] : [];
+    });
+}
+
+function dadoCitado(dado: DadoDoCatalogo): DadoEscolhivel | null {
+  const citado = dadoEscolhivel(dado);
+  return citado && dado.fonteValores?.codigo === 'MODALIDADE' ? { ...citado, valores: [] } : citado;
 }
 
 function oferecido(

@@ -142,6 +142,7 @@ export class ModeloFormularioEdicaoStore {
   readonly tiposComErro = computed(
     () => this.tipos.problem() !== null || this.tipos.error() !== undefined,
   );
+  readonly fasesDoEditor = computed(() => this.tiposDeFase.data() ?? []);
   readonly fases = computed<readonly OpcaoDoDocumento[]>(() =>
     (this.tiposDeFase.data() ?? []).map(({ codigo, nome }) => ({ codigo, nome })),
   );

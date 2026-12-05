@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { EditorDeCondicoesComponent } from '@uniplus/shared-inscricao/formulario';
 import {
   DADO_OPCAO,
   DADO_SIM_OU_NAO,
@@ -21,6 +23,23 @@ import {
 import { MODALIDADE, exigencia, view } from './gatilho-de-exigencia.testing';
 import type { DadoComFase, ProducaoDosDados } from './producao-dos-dados';
 import { fase, formulario, na } from './producao-dos-dados.testing';
+
+function prepararEditorComCondicao(
+  dados: ReturnType<typeof dadosDoGatilhoNaFase>,
+  condicao: { clausula: number; dado: string; operador: string; valor: string },
+) {
+  const fixture = TestBed.createComponent(EditorDeCondicoesComponent);
+  fixture.componentRef.setInput('idBase', 'documento');
+  fixture.componentRef.setInput('dados', dados);
+  fixture.componentRef.setInput('condicoes', [condicao]);
+  const emitidas: unknown[] = [];
+  fixture.componentInstance.condicoesChange.subscribe((valor) => emitidas.push(valor));
+  fixture.detectChanges();
+  const botao = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+    '.editor-condicoes__acoes button',
+  );
+  return { botao, emitidas };
+}
 
 describe('os dados que o gatilho oferece na fase da exigência', () => {
   const doProcesso = (
@@ -95,6 +114,21 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
     );
   });
 
+  it('não oferece dado calculado sem derivação declarada', () => {
+    const novo = doProcesso({
+      codigo: 'DADO_NOVO',
+      nome: 'Dado novo',
+      dominio: DADO_SIM_OU_NAO,
+      binding: 'REGRA_DE_CALCULO:DADO_NOVO',
+      pontoResolucao: 'INSCRICAO',
+    });
+    const oferecidos = dadosDoGatilhoNaFase([novo], na('INSCRICAO'), {
+      producao: PRODUCAO,
+      dominiosDinamicos: DOMINIOS,
+    });
+    expect(codigos(oferecidos)).toEqual([]);
+  });
+
   it('na inscrição, só o que já é conhecido nela', () => {
     expect(
       codigos(
@@ -129,7 +163,7 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
     expect(oferecidos('ISENCAO_TAXA')).toEqual(['PCD', 'BOLSISTA']);
   });
 
-  it('o dado que a exigência já cita e não pode citar vem por último, marcado', () => {
+  it('o dado que a exigência já cita e não pode citar permanece indisponível para novas condições', () => {
     const oferecidos = dadosDoGatilhoNaFase(DADOS, na('INSCRICAO'), {
       producao: PRODUCAO,
       dominiosDinamicos: DOMINIOS,
@@ -137,7 +171,78 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
     });
 
     expect(codigos(oferecidos)).toEqual(['PCD', 'LAUDO_RECENTE']);
-    expect(oferecidos[1]?.nome).toBe('Laudo recente (não citável nesta exigência)');
+    expect(oferecidos[1]?.nome).toBe('Laudo recente');
+    expect(oferecidos[1]?.soSeMantemOndeJaCitado).toBe('FORA_DO_ALCANCE');
+  });
+
+  it('preserva os valores citados quando o domínio dinâmico está vazio', () => {
+    const condicao = { clausula: 1, dado: 'MODALIDADE_CONVOCACAO', operador: 'IGUAL', valor: 'AC' };
+    const dados = dadosDoGatilhoNaFase([CONVOCACAO], na('INSCRICAO'), {
+      producao: PRODUCAO,
+      dominiosDinamicos: new Map(),
+      citados: [condicao.dado],
+      condicoes: [condicao],
+    });
+    expect(dados[0]?.valores).toEqual(['AC']);
+    expect(dados[0]?.soSeMantemOndeJaCitado).toBe('FORA_DO_ALCANCE');
+  });
+
+  it('preserva valor citado fora da fase quando o domínio oferece outros valores', () => {
+    const condicao = { clausula: 1, dado: CONVOCACAO.codigo, operador: 'IGUAL', valor: 'AC' };
+    const oferta = { producao: PRODUCAO, dominiosDinamicos: new Map([[condicao.dado, ['LB']]]) };
+    const dados = dadosDoGatilhoNaFase([CONVOCACAO], na('INSCRICAO'), {
+      ...oferta,
+      citados: [condicao.dado],
+      condicoes: [condicao],
+    });
+    expect(dados[0]?.valores).toEqual(['LB', 'AC']);
+    expect(dados[0]?.soSeMantemOndeJaCitado).toBe('FORA_DO_ALCANCE');
+    expect(dadosDoGatilhoNaFase([CONVOCACAO], na('INSCRICAO'), oferta)).toEqual([]);
+  });
+
+  it('não cria outra condição documental com valor recuperado sem oferta atual', () => {
+    const dado = { ...CONVOCACAO, pontoResolucao: 'INSCRICAO' };
+    const condicao = { clausula: 1, dado: dado.codigo, operador: 'IGUAL', valor: 'AC' };
+    const producao = {
+      ...PRODUCAO,
+      catalogo: new Map([...PRODUCAO.catalogo, [dado.codigo, dado]]),
+    };
+    const dados = dadosDoGatilhoNaFase([dado], na('INSCRICAO'), {
+      producao,
+      dominiosDinamicos: new Map(),
+      citados: [dado.codigo],
+      condicoes: [condicao],
+    });
+    const { botao, emitidas } = prepararEditorComCondicao(dados, condicao);
+    expect(dados[0].valores).toEqual(['AC']);
+    expect(dados[0].soSeMantemOndeJaCitado).toBe('DOMINIO_DINAMICO_VAZIO');
+    expect(botao?.disabled).toBe(true);
+    botao?.click();
+    expect(emitidas).toEqual([]);
+  });
+
+  it('preserva domínio dinâmico citado com valor vazio', () => {
+    const condicao = { clausula: 1, dado: 'MODALIDADE_CONVOCACAO', operador: 'IGUAL', valor: '' };
+    const dados = dadosDoGatilhoNaFase([CONVOCACAO], na('INSCRICAO'), {
+      producao: PRODUCAO,
+      dominiosDinamicos: new Map(),
+      citados: [condicao.dado],
+      condicoes: [condicao],
+    });
+    expect(dados[0]?.nome).toBe(CONVOCACAO.nome);
+    expect(dados[0]?.valores).toEqual([]);
+    expect(dados[0]?.soSeMantemOndeJaCitado).toBe('FORA_DO_ALCANCE');
+  });
+
+  it('preserva o dado citado mesmo sem condições recuperáveis', () => {
+    const dados = dadosDoGatilhoNaFase([CONVOCACAO], na('INSCRICAO'), {
+      producao: PRODUCAO,
+      dominiosDinamicos: new Map(),
+      citados: [CONVOCACAO.codigo],
+    });
+    expect(dados[0]?.nome).toBe(CONVOCACAO.nome);
+    expect(dados[0]?.valores).toEqual([]);
+    expect(dados[0]?.soSeMantemOndeJaCitado).toBe('FORA_DO_ALCANCE');
   });
 
   it('o dado que aguarda a aprovação da proteção de dados segue na lista, sinalizado para o editor tratá-lo como indisponível', () => {
@@ -147,14 +252,13 @@ describe('os dados que o gatilho oferece na fase da exigência', () => {
       ...PRODUCAO,
       catalogo: new Map(catalogo.map((dado) => [dado.codigo, dado])),
     };
-
     const oferecidos = dadosDoGatilhoNaFase(catalogo, na('INSCRICAO'), {
       producao,
       dominiosDinamicos: DOMINIOS,
     });
 
     expect(codigos(oferecidos)).toEqual(['PCD']);
-    expect(oferecidos[0]?.aguardaProtecao).toBe(true);
+    expect(oferecidos[0]?.soSeMantemOndeJaCitado).toBe('PROTECAO_PENDENTE');
   });
 
   it('as modalidades valem para todo dado cujos valores são modalidades, não só pelo código', () => {

@@ -36,6 +36,66 @@ describe('FormularioPassoComponent: modelo em respostas incertas', () => {
   describe('partindo de um modelo', () => {
     beforeEach(() => comModelosCarregados());
 
+    const RESPOSTA_DE_SERVICO_INDISPONIVEL = {
+      type: 'about:blank',
+      title: 'Serviço indisponível.',
+      status: 503,
+      traceId: '00000000000000000000000000000007',
+    };
+    const RESPOSTA_DE_MODELO_RECUSADO = {
+      type: 'about:blank',
+      title: 'O modelo não serve a este processo.',
+      status: 422,
+      code: 'uniplus.selecao.validacao',
+      traceId: '00000000000000000000000000000009',
+    };
+
+    const MODELOS_DISPONIVEIS = [
+      { id: 'insc', nome: 'Inscrição de Medicina' },
+      { id: 'outro', nome: 'Outra inscrição' },
+      { id: 'hab', nome: 'Habilitação padrão' },
+    ];
+
+    async function iniciarAplicacaoComRespostaIncerta(): Promise<void> {
+      servicoDeModelos().modelos.set(MODELOS_DISPONIVEIS as never);
+      const aplicacao = escolherEAplicar('INSCRICAO', 'insc');
+      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
+      await proximoPasso();
+      controller.expectOne(ROTA_APLICACAO).flush(RESPOSTA_DE_SERVICO_INDISPONIVEL, {
+        status: 503,
+        statusText: 'Service Unavailable',
+        headers: PROBLEM_JSON,
+      });
+      await aplicacao;
+    }
+
+    async function recusarNovaTentativaDeAplicacao(): Promise<void> {
+      const nova = fixture.componentInstance.confirmarAplicacao();
+      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
+      await proximoPasso();
+      controller.expectOne(ROTA_APLICACAO).flush(RESPOSTA_DE_MODELO_RECUSADO, {
+        status: 422,
+        statusText: 'Unprocessable Entity',
+        headers: PROBLEM_JSON,
+      });
+      await nova;
+      fixture.detectChanges();
+    }
+
+    async function confirmarAplicacaoEmAberto(): Promise<void> {
+      servicoDeModelos().escolher('INSCRICAO', 'insc');
+      pedirModelo('INSCRICAO');
+      const resolvida = fixture.componentInstance.confirmarAplicacao();
+      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
+      await proximoPasso();
+      controller.expectOne(ROTA_APLICACAO).flush(relato('INSCRICAO'));
+      await proximoPasso();
+      controller
+        .expectOne(ROTA_PROCESSO)
+        .flush({ ...PROCESSO_COM_DERIVACOES, formularios: [INSCRICAO_COPIADA] });
+      await resolvida;
+    }
+
     it('sem saber se a cópia aconteceu, o passo não grava o rascunho antigo por cima dela', async () => {
       const aplicacao = escolherEAplicar('INSCRICAO', 'insc');
       controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
@@ -64,59 +124,34 @@ describe('FormularioPassoComponent: modelo em respostas incertas', () => {
       expect(naAba).not.toContain('não foi aplicado');
     });
 
-    it('sem saber se a cópia aconteceu, só o mesmo modelo pode ser aplicado de novo', async () => {
-      servicoDeModelos().modelos.set([
-        { id: 'insc', nome: 'Inscrição de Medicina' },
-        { id: 'outro', nome: 'Outra inscrição' },
-        { id: 'hab', nome: 'Habilitação padrão' },
-      ] as never);
-      const aplicacao = escolherEAplicar('INSCRICAO', 'insc');
-      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
-      await proximoPasso();
-      controller.expectOne(ROTA_APLICACAO).flush(
-        {
-          type: 'about:blank',
-          title: 'Serviço indisponível.',
-          status: 503,
-          traceId: '00000000000000000000000000000007',
-        },
-        { status: 503, statusText: 'Service Unavailable', headers: PROBLEM_JSON },
-      );
-      await aplicacao;
+    function escolherEPedirModelo(codigo: string, modelo: string): void {
+      servicoDeModelos().escolher(codigo, modelo);
+      pedirModelo(codigo);
+    }
 
-      servicoDeModelos().escolher('INSCRICAO', 'outro');
-      pedirModelo('INSCRICAO');
+    function conferirEscolhaDuranteRespostaIncerta(): void {
+      escolherEPedirModelo('INSCRICAO', 'outro');
       expect(
         servicoDeModelos().pendente(),
         'outro modelo trocaria a chave, e a primeira cópia ainda pode chegar',
       ).toBeNull();
-      servicoDeModelos().escolher('HABILITACAO', 'hab');
-      pedirModelo('HABILITACAO');
+      escolherEPedirModelo('HABILITACAO', 'hab');
       expect(
         servicoDeModelos().pendente(),
         'nem em outra aba: as cópias mexem no que é do processo inteiro',
       ).toBeNull();
 
-      servicoDeModelos().escolher('INSCRICAO', 'insc');
-      pedirModelo('INSCRICAO');
+      escolherEPedirModelo('INSCRICAO', 'insc');
       expect(servicoDeModelos().pendente()?.modelo.id).toBe('insc');
+    }
+
+    it('sem saber se a cópia aconteceu, só o mesmo modelo pode ser aplicado de novo', async () => {
+      await iniciarAplicacaoComRespostaIncerta();
+
+      conferirEscolhaDuranteRespostaIncerta();
 
       // A nova tentativa recusada de vez não desfaz a cópia que a primeira pode ter feito.
-      const nova = fixture.componentInstance.confirmarAplicacao();
-      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
-      await proximoPasso();
-      controller.expectOne(ROTA_APLICACAO).flush(
-        {
-          type: 'about:blank',
-          title: 'O modelo não serve a este processo.',
-          status: 422,
-          code: 'uniplus.selecao.validacao',
-          traceId: '00000000000000000000000000000009',
-        },
-        { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
-      );
-      await nova;
-      fixture.detectChanges();
+      await recusarNovaTentativaDeAplicacao();
       const naAba = host.querySelector('#form-0-recusa-modelo')?.textContent ?? '';
       expect(naAba, 'o operador sabe o que corrigir').toContain(
         'A nova tentativa foi recusada: O modelo não serve a este processo.',
@@ -125,17 +160,7 @@ describe('FormularioPassoComponent: modelo em respostas incertas', () => {
         'Não foi possível confirmar se o modelo “Inscrição de Medicina” foi aplicado',
       );
       // A cópia em aberto se resolve: a outra aba deixa de ser recusada por causa dela.
-      servicoDeModelos().escolher('INSCRICAO', 'insc');
-      pedirModelo('INSCRICAO');
-      const resolvida = fixture.componentInstance.confirmarAplicacao();
-      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
-      await proximoPasso();
-      controller.expectOne(ROTA_APLICACAO).flush(relato('INSCRICAO'));
-      await proximoPasso();
-      controller
-        .expectOne(ROTA_PROCESSO)
-        .flush({ ...PROCESSO_COM_DERIVACOES, formularios: [INSCRICAO_COPIADA] });
-      await resolvida;
+      await confirmarAplicacaoEmAberto();
       expect(
         servicoDeModelos().recusas().has('HABILITACAO'),
         'a recusa da habilitação era só o bloqueio',

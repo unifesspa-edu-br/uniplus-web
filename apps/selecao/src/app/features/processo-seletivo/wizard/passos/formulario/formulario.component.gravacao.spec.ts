@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
 import { comInscricao, inscricaoGravada } from './formulario-de-inscricao.testing';
 import { conteudoDaInscricao, formularioDoCodigo } from './formularios-do-rascunho';
 import { GravacaoDosFormularios } from './servicos/gravacao-dos-formularios.service';
@@ -13,7 +12,6 @@ import {
   usarPasso,
   type ContextoDoPasso,
 } from './formulario-passo.testing';
-
 const INSCRICOES = new Set(['INSCRICAO']);
 
 describe('FormularioPassoComponent: gravação', () => {
@@ -291,7 +289,29 @@ describe('FormularioPassoComponent: gravação', () => {
       fixture.debugElement.injector.get(GravacaoDosFormularios).recusas().has(codigo);
   });
 
-  it('a recusa de vínculo a dados que aguardam a proteção de dados nomeia cada um deles', async () => {
+  const RECUSA_DE_PROTECAO_E_ALCANCE = {
+    type: 'about:blank',
+    title:
+      'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
+    status: 422,
+    code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
+    traceId: '00000000000000000000000000000004',
+    errors: [
+      {
+        code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
+        message:
+          "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador.",
+      },
+      {
+        code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
+        message:
+          "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador.",
+      },
+      { code: 'dado.fora_do_alcance', message: 'DADO_NOVO — Dado novo' },
+    ],
+  };
+
+  function alterarRotuloDaInscricao(): void {
     const conteudo = conteudoDaInscricao(store.draft().formulario, INSCRICOES);
     store.patchObjectSection(
       'formulario',
@@ -305,45 +325,35 @@ describe('FormularioPassoComponent: gravação', () => {
           ) ?? [],
       }),
     );
+  }
 
+  async function gravarInscricaoComRecusa() {
     const gravacao = fixture.componentInstance.persistir();
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO);
     await proximoPasso();
-    controller.expectOne(`${ROTA_INSCRICAO}/itens`).flush(
-      {
-        type: 'about:blank',
-        title:
-          'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
-        status: 422,
-        code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
-        traceId: '00000000000000000000000000000004',
-        errors: [
-          {
-            code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
-            message:
-              "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador.",
-          },
-          {
-            code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
-            message:
-              "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador.",
-          },
-        ],
-      },
-      { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
-    );
+    controller.expectOne(`${ROTA_INSCRICAO}/itens`).flush(RECUSA_DE_PROTECAO_E_ALCANCE, {
+      status: 422,
+      statusText: 'Unprocessable Entity',
+      headers: PROBLEM_JSON,
+    });
     await proximoPasso();
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO);
 
-    const resultado = await gravacao;
+    return gravacao;
+  }
+
+  it('a recusa de vínculo a dados que aguardam a proteção de dados nomeia cada um deles', async () => {
+    alterarRotuloDaInscricao();
+    const resultado = await gravarInscricaoComRecusa();
     expect(resultado.valid).toBe(false);
     const mensagens = resultado.valid ? [] : (resultado.messages ?? []);
-    expect(mensagens).toHaveLength(2);
+    expect(mensagens).toHaveLength(3);
     expect(mensagens[0]).toContain('Renda familiar per capita');
     expect(mensagens[1]).toContain('Cor ou raça');
     expect(mensagens).toEqual([
       "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador.",
       "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador.",
+      'DADO_NOVO — Dado novo',
     ]);
   });
 

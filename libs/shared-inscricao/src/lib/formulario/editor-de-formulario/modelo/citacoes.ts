@@ -1,14 +1,17 @@
 import {
+  dadoCalculadoCitavel,
+  ehDadoCalculado,
+  ehDadoDeCampo,
+  type LugarDaCitacao,
+} from '../../editor-de-condicoes/condicoes/citacao-de-dado-calculado';
+import {
   comRotulosDosValores,
   dominiosDeModalidade,
-  modalidadeCitavelNaInscricao,
   rotulosDeModalidade,
   type ModalidadesOferecidas,
 } from '../../editor-de-condicoes/condicoes/valores-de-modalidade';
-import {
-  dadosEscolhiveis,
-  type DadoEscolhivel,
-} from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
+import { type DadoEscolhivel } from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
+import { ofertaComCitacoes } from '../../editor-de-condicoes/condicoes/oferta-com-citacoes';
 import { ehNegacao } from '../../formulario-do-candidato/interpretador/predicado';
 import { primeiraOrdemDaPagina } from './ordem-das-entradas';
 import {
@@ -17,6 +20,7 @@ import {
   DadoDoFormulario,
   ItemDoFormulario,
   PredicadoNoWire,
+  ehCampoDeMembro,
 } from './tipos';
 
 /**
@@ -72,6 +76,7 @@ export function dadosCitaveisPelosTermos(conteudo: ConteudoDoFormulario): Readon
 export interface ValoresDaTela {
   readonly comMunicipios: boolean;
   readonly modalidades?: ModalidadesOferecidas | null;
+  readonly lugar?: LugarDaCitacao;
 }
 
 /**
@@ -84,34 +89,50 @@ export function dadosOferecidos(
   predicados: readonly PredicadoNoWire[],
   valores: ValoresDaTela = { comMunicipios: false },
 ): readonly DadoEscolhivel[] {
-  const citados = new Set(predicados.flatMap(dadosDoPredicado));
-  const dados = catalogo.filter(
-    (dado) => citados.has(dado.codigo) || dadoCitavel(dado, citaveis, valores.modalidades),
+  const permitidos = new Set(
+    catalogo.filter((dado) => dadoCitavel(dado, citaveis, valores)).map((dado) => dado.codigo),
   );
-  return dadosComValoresDaTela(dados, valores);
+  const dados = dadosComCitacoes(catalogo, permitidos, predicados, valores);
+  const rotulos = rotulosDeModalidade(catalogo, valores.modalidades?.rotulos ?? new Map());
+  return comRotulosDosValores(dados, rotulos);
+}
+
+function dadosComCitacoes(
+  catalogo: readonly DadoDoFormulario[],
+  permitidos: ReadonlySet<string>,
+  predicados: readonly PredicadoNoWire[],
+  valores: ValoresDaTela,
+): readonly DadoEscolhivel[] {
+  const dominios = dominiosDeModalidade(catalogo, valores.modalidades?.codigos ?? []);
+  return ofertaComCitacoes(catalogo, permitidos, citacoesDosPredicados(predicados), {
+    dominios,
+    omitidos: [],
+    comMunicipios: valores.comMunicipios,
+  });
+}
+
+function citacoesDosPredicados(predicados: readonly PredicadoNoWire[]) {
+  return predicados
+    .flatMap((predicado) => (predicado ?? []).flat())
+    .map((condicao) => ({
+      dado: condicao.dado,
+      valores: (Array.isArray(condicao.valor) ? condicao.valor : [condicao.valor]).filter(
+        (valor): valor is string => typeof valor === 'string',
+      ),
+    }));
 }
 
 function dadoCitavel(
   dado: DadoDoFormulario,
   citaveis: ReadonlySet<string>,
-  modalidades: ModalidadesOferecidas | null | undefined,
-): boolean {
-  return dado.fonteValores?.codigo === 'MODALIDADE'
-    ? modalidades != null && modalidadeCitavelNaInscricao(dado)
-    : citaveis.has(dado.codigo);
-}
-
-function dadosComValoresDaTela(
-  dados: readonly DadoDoFormulario[],
   valores: ValoresDaTela,
-): readonly DadoEscolhivel[] {
-  const modalidades = valores.modalidades;
-  const dominios = dominiosDeModalidade(dados, modalidades?.codigos ?? []);
-  const rotulos = rotulosDeModalidade(dados, modalidades?.rotulos ?? new Map());
-  return comRotulosDosValores(
-    dadosEscolhiveis(dados, dominios, [], valores.comMunicipios),
-    rotulos,
-  );
+): boolean {
+  if (ehDadoDeCampo(dado.binding)) return citaveis.has(dado.codigo);
+  if (!ehDadoCalculado(dado.binding)) return false;
+  if (ehCampoDeMembro(dado) && !citaveis.has(dado.codigo)) return false;
+  return valores.lugar === undefined
+    ? citaveis.has(dado.codigo)
+    : dadoCalculadoCitavel(dado, valores.lugar);
 }
 
 /**

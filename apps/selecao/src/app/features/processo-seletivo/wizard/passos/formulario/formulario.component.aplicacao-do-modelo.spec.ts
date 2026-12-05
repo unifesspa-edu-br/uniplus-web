@@ -1,7 +1,6 @@
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
 import type { ExigenciaDeDocumento, FaseDoCronograma } from '../../processo-seletivo.models';
 import { PASSO_DESEMPATE } from '../desempate/desempate-por-idade';
 import {
@@ -31,9 +30,7 @@ import {
   usarPasso,
   type ContextoDoPasso,
 } from './formulario-passo.testing';
-
 const INSCRICOES = new Set(['INSCRICAO']);
-
 describe('FormularioPassoComponent: aplicação do modelo', () => {
   let fixture: ContextoDoPasso['fixture'];
   let store: ContextoDoPasso['store'];
@@ -43,7 +40,6 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
   let comModelosCarregados: ContextoDoPasso['comModelosCarregados'];
   let comHabilitacao: ContextoDoPasso['comHabilitacao'];
   let escolherEAplicar: ContextoDoPasso['escolherEAplicar'];
-
   usarPasso((contexto) => {
     ({
       fixture,
@@ -56,7 +52,6 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       escolherEAplicar,
     } = contexto);
   });
-
   it('dá IDs distintos aos avisos nas abas de inscrição', () => {
     vi.spyOn(fixture.componentInstance, 'desempateSemDataDeNascimento').mockReturnValue(true);
     const inscricao = store.draft().formulario.formularios[0];
@@ -64,7 +59,6 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       formularios: [inscricao, { ...inscricao, codigo: 'OUTRA_INSCRICAO' }],
     });
     fixture.detectChanges();
-
     const avisos = host.querySelectorAll<HTMLParagraphElement>('p[id$="-campos-sem-uso"]');
     expect(Array.from(avisos, (aviso) => aviso.id)).toEqual([
       'form-0-campos-sem-uso',
@@ -88,7 +82,6 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
     host.querySelector<HTMLButtonElement>('#form-1-ir-desempate-nascimento')?.click();
     expect(store.passoAtual()).toBe(PASSO_DESEMPATE);
   });
-
   const pedirModelo = (codigo: string) =>
     servicoDeModelos().pedir(
       formularioDoRascunho(conteudoInicial(), { codigo, gravado: true }),
@@ -276,34 +269,43 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       expect(habilitacao?.modeloOrigemCodigo).toBe('HAB');
     });
 
-    it('a recusa da aplicação aparece em texto na aba, que continua como estava', async () => {
-      const antes = store.draft().formulario;
+    const RECUSA_DE_PRESSUPOSTO = {
+      type: 'about:blank',
+      title: 'O modelo não serve a este processo.',
+      status: 422,
+      code: 'uniplus.selecao.validacao',
+      traceId: '00000000000000000000000000000005',
+      errors: [
+        {
+          field: 'modelo.pressupostos[0]',
+          code: 'AplicacaoDeModelo.PressupostoAusente',
+          message: 'DADO_NOVO — Dado novo',
+        },
+      ],
+    };
 
+    async function aplicarModeloComPressupostoRecusado(): Promise<void> {
       const aplicacao = escolherEAplicar('INSCRICAO', 'insc');
       controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
       await proximoPasso();
-      controller.expectOne(ROTA_APLICACAO).flush(
-        {
-          type: 'about:blank',
-          title: 'O modelo não serve a este processo.',
-          status: 422,
-          code: 'uniplus.selecao.validacao',
-          traceId: '00000000000000000000000000000005',
-          errors: [
-            {
-              field: 'modelo.pressupostos[0]',
-              code: 'AplicacaoDeModelo.PressupostoAusente',
-              message: "O modelo cita 'RENDA', que a inscrição do processo não coleta.",
-            },
-          ],
-        },
-        { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
-      );
+      controller.expectOne(ROTA_APLICACAO).flush(RECUSA_DE_PRESSUPOSTO, {
+        status: 422,
+        statusText: 'Unprocessable Entity',
+        headers: PROBLEM_JSON,
+      });
       await aplicacao;
       fixture.detectChanges();
+    }
+
+    it('a recusa da aplicação aparece em texto na aba, que continua como estava', async () => {
+      const antes = store.draft().formulario;
+      await aplicarModeloComPressupostoRecusado();
 
       expect(host.querySelector('#form-0-recusa-modelo')?.textContent).toContain(
-        'O modelo não serve a este processo.',
+        'O modelo não foi aplicado ao formulário INSCRICAO.',
+      );
+      expect(host.querySelector('#form-0-recusa-modelo')?.textContent).toContain(
+        'DADO_NOVO — Dado novo',
       );
       expect(store.draft().formulario).toBe(antes);
       expect(

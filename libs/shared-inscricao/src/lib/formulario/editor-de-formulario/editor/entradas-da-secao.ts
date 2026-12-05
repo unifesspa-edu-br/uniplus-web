@@ -79,6 +79,7 @@ const SEM_RECUSAS = new Map<string, never[]>();
                 [conteudo]="contexto().conteudoParaCitacoes"
                 [catalogo]="contexto().catalogo"
                 [modalidades]="contexto().valores.modalidades ?? null"
+                [lugar]="contexto().valores.lugar ?? null"
                 [remocoesTravadas]="contexto().remocoesTravadas"
                 [tiposDeCampo]="contexto().tiposDeCampo"
                 [dadosIndisponiveis]="contexto().naoColetaveisAqui"

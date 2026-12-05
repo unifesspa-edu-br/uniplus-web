@@ -67,14 +67,8 @@ import { dadosColetadosPor } from './formulario-do-processo';
 import { conteudoDaInscricao } from './formularios-do-rascunho';
 import { ConfiguracaoDosDadosComponent } from './configuracao-dos-dados.component';
 import { passoPeloRotulo } from '../revisao/destino-das-pendencias';
-
-const SEM_CADASTRO_DO_PROCESSO =
-  'O cadastro do processo precisa estar concluído antes de declarar os formulários.';
-
-const anuncioDoAcrescimo = (codigo: string, comModelo: boolean): string =>
-  comModelo
-    ? `Formulário ${codigo} acrescentado com o modelo escolhido.`
-    : `Formulário ${codigo} acrescentado. Ele é criado no processo ao gravar o passo.`;
+import * as formularioDoProcesso from './dados-calculados-no-processo';
+import { anuncioDoAcrescimo } from './dados-calculados-no-processo';
 
 @Component({
   selector: 'sel-step-formulario',
@@ -124,6 +118,13 @@ export class FormularioPassoComponent {
         : this.dados.catalogo(),
     ),
   );
+  protected readonly dadosCalculadosPeloProcesso = computed(() =>
+    formularioDoProcesso.dadosCalculadosNoProcesso(
+      this.store.draft().formulario,
+      this.dados.catalogo(),
+      this.fases.fasesDoCronograma(),
+    ),
+  );
   protected readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly leituraDasConsequencias = acompanharLeitura({
     falha: this.consequencias.erro,
@@ -166,7 +167,6 @@ export class FormularioPassoComponent {
     this.formularios().map((formulario) => formulario.codigo),
   );
 
-  /** Os códigos dos outros formulários: o código de um não repete o de outro. */
   protected codigosDosOutros(codigo: string): readonly string[] {
     return this.codigosEmUso().filter((outro) => outro !== codigo);
   }
@@ -181,7 +181,6 @@ export class FormularioPassoComponent {
     return this.codigosEmUso().includes(escolhida) ? escolhida : (this.abas()[0]?.codigo ?? '');
   });
 
-  /** O bloco de comprovação documental, que o formulário em consulta lê como lista de documentos. */
   protected readonly blocoDocumental = BLOCO_COMPROVACAO_DOCUMENTAL;
 
   /** Os dados que a inscrição coleta, o conjunto básico ainda não gravado inclusive: os outros formulários os citam. */
@@ -198,7 +197,6 @@ export class FormularioPassoComponent {
     modeloEscolhido: this.aplicacao.escolhidos(),
   }));
 
-  /** Abas só quando há entre o que navegar: com um formulário só, o painel basta. */
   readonly comAbas = computed(() => this.abas().length > 1);
 
   readonly abas = computed(() =>
@@ -388,7 +386,8 @@ export class FormularioPassoComponent {
   /** Grava os formulários e a política que ancora a apuração da idade. */
   async persistir(): Promise<ValidacaoDoPasso> {
     const processoId = this.store.processoSeletivoId();
-    if (processoId === null) return { valid: false, messages: [SEM_CADASTRO_DO_PROCESSO] };
+    if (processoId === null)
+      return { valid: false, messages: [formularioDoProcesso.SEM_CADASTRO_DO_PROCESSO] };
 
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;

@@ -41,15 +41,17 @@ export class FasesDosFormularios {
   /** As fases do cronograma, com as marcas que dizem o que cada uma é. */
   readonly fasesDoCronograma = computed<readonly FaseDoCronograma[]>(() => {
     const fasePorId = this.catalogoDeFases.fasePorId();
-    return this.store.draft().cronograma.fases.map((fase) => {
-      const descricao = descreverFase(fase, fasePorId);
-      return {
-        codigo: fase.codigo,
-        nome: descricao.nome,
-        coletaInscricao: descricao.coletaInscricao,
-        coletaSolicitacaoIsencao: descricao.coletaSolicitacaoIsencao,
-      };
-    });
+    return [...this.store.draft().cronograma.fases]
+      .sort((primeira, segunda) => primeira.ordem - segunda.ordem)
+      .map((fase) => {
+        const descricao = descreverFase(fase, fasePorId);
+        return {
+          codigo: fase.codigo,
+          nome: descricao.nome,
+          coletaInscricao: descricao.coletaInscricao,
+          coletaSolicitacaoIsencao: descricao.coletaSolicitacaoIsencao,
+        };
+      });
   });
 
   /** Os códigos das fases em que o candidato se inscreve. */

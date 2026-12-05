@@ -51,7 +51,7 @@ function textoDaRecusa(
   const texto = textoDaAplicacaoEmAberto(nome, emAberto);
   return desfecho.copiaConfirmada === null
     ? `A nova tentativa foi recusada: ${desfecho.recusa} ${texto}`
-    : texto;
+    : `${desfecho.recusa} ${texto}`;
 }
 
 /**

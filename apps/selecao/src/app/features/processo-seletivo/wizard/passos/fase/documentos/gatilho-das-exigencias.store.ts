@@ -146,6 +146,7 @@ export class GatilhoDasExigenciasStore {
       dominiosDinamicos: this.dominiosDoGatilho(),
       rotulosDinamicos: this.rotulosDoGatilho(),
       citados: exigencia.condicoes.map((condicao) => condicao.dado),
+      condicoes: exigencia.condicoes,
       camposDaRepeticao: doGrupo,
     });
     return { dados, erros };

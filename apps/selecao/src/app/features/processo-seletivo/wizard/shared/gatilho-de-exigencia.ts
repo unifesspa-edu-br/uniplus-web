@@ -7,6 +7,9 @@ import {
   comCondicaoTrocadaEm,
   comRotulosDosValores,
   dadosEscolhiveis,
+  dadoCalculadoCitavel,
+  ehDadoCalculado,
+  ehDadoDeCampo,
   dominiosDeModalidade,
   problemasDeCondicoes,
   semClausulaEm,
@@ -20,6 +23,8 @@ import {
 } from '@uniplus/shared-inscricao/formulario';
 
 import type { CondicaoGatilhoConfig, ExigenciaDeDocumento } from '../processo-seletivo.models';
+import { dadosComValoresCitados } from './valores-citados-no-gatilho';
+import { pontosConhecidosAteAFase } from './pontos-conhecidos-ate-a-fase';
 import { DADO_MODALIDADE } from './exigencias/exigencias-documentais';
 import {
   ehCondicaoDasModalidades,
@@ -125,9 +130,6 @@ export function dominiosDoGatilho(
   ]);
 }
 
-/** Como a opção nomeia o dado que a condição já cita e que esta exigência não pode citar. */
-const MARCA_DO_DADO_NAO_CITAVEL = ' (não citável nesta exigência)';
-
 /** O que o processo sabe ao oferecer os dados de um gatilho. */
 export interface OfertaDoGatilho {
   readonly producao: ProducaoDosDados;
@@ -136,15 +138,14 @@ export interface OfertaDoGatilho {
   readonly rotulosDinamicos?: ReadonlyMap<string, ReadonlyMap<string, string>>;
   /** Os dados que a exigência já cita. */
   readonly citados?: readonly string[];
+  readonly condicoes?: readonly CondicaoGatilhoConfig[];
   /** Os campos de membro de grupo repetível que o documento pode citar. */
   readonly camposDaRepeticao?: ReadonlySet<string>;
 }
 
 /**
- * Os dados que o gatilho de uma exigência oferece onde ela é cobrada: os que o processo resolve — de
- * qualquer formulário, derivados e produzidos pela classificação — e que já são conhecidos até a
- * fase da exigência, sem o que só o formulário de isenção coleta no documento de outro formulário. Os que a exigência já cita e deixaram de ser citáveis vêm depois, marcados,
- * para a condição gravada continuar visível com o motivo ao lado.
+ * Oferece os dados conhecidos até a fase da exigência, considerando os formulários que os coletam.
+ * Os dados já citados que deixaram de ser citáveis continuam visíveis, marcados com o motivo.
  *
  * O campo de membro de grupo repetível só entra quando o documento se repete pelo grupo que o
  * coleta (`camposDaRepeticao`): ele tem um valor por ocorrência, e fora dela não há de quem lê-lo.
@@ -155,11 +156,20 @@ export function dadosDoGatilhoNaFase(
   oferta: OfertaDoGatilho,
 ): readonly DadoEscolhivel[] {
   const citaveis = dados.filter((dado) => ehCitavelNaFase(dado, lugar, oferta));
-  const naoCitaveis = marcadosComoNaoCitaveis(dados, citaveis, oferta.citados ?? []);
-  return comRotulosDosValores(
-    dadosEscolhiveis([...citaveis, ...naoCitaveis], oferta.dominiosDinamicos, [DADO_MODALIDADE]),
-    oferta.rotulosDinamicos ?? new Map(),
-  );
+  const escolhiveis = dadosComValoresCitados(dados, citaveis, oferta);
+  return comRotulosDosValores(escolhiveis, oferta.rotulosDinamicos ?? new Map());
+}
+
+function calculadoConhecido(
+  dado: DadoComFase,
+  faseCodigo: string,
+  producao: ProducaoDosDados,
+): boolean {
+  const fases = [...producao.fases].sort((primeira, segunda) => primeira.ordem - segunda.ordem);
+  return dadoCalculadoCitavel(dado, {
+    pontosConhecidos: pontosConhecidosAteAFase(fases, faseCodigo),
+    dadosCalculadosPeloProcesso: new Set(oProcessoResolve(dado, producao) ? [dado.codigo] : []),
+  });
 }
 
 function ehCitavelNaFase(
@@ -167,21 +177,15 @@ function ehCitavelNaFase(
   lugar: LugarDaExigencia,
   { producao, camposDaRepeticao = new Set<string>() }: OfertaDoGatilho,
 ): boolean {
+  if (ehCampoDeMembro(dado) && !camposDaRepeticao.has(dado.codigo)) return false;
+  if (ehDadoCalculado(dado.binding))
+    return (
+      calculadoConhecido(dado, lugar.faseCodigo, producao) &&
+      recusaDeFaseDoGatilho(dado.codigo, lugar, producao) === null
+    );
   return (
-    (!ehCampoDeMembro(dado) || camposDaRepeticao.has(dado.codigo)) &&
-    oProcessoResolve(dado, producao) &&
-    recusaDeFaseDoGatilho(dado.codigo, lugar, producao) === null
+    ehDadoDeCampo(dado.binding) && recusaDeFaseDoGatilho(dado.codigo, lugar, producao) === null
   );
-}
-
-function marcadosComoNaoCitaveis(
-  dados: readonly DadoComFase[],
-  citaveis: readonly DadoComFase[],
-  citados: readonly string[],
-): readonly DadoComFase[] {
-  return dados
-    .filter((dado) => citados.includes(dado.codigo) && !citaveis.includes(dado))
-    .map((dado) => ({ ...dado, nome: `${dado.nome}${MARCA_DO_DADO_NAO_CITAVEL}` }));
 }
 
 /** A recusa de fase de uma condição do gatilho, com a orientação de como resolvê-la. */

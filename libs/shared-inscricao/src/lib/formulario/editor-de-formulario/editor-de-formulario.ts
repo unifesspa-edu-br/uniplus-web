@@ -20,6 +20,7 @@ import { PaginaDoFormularioComponent } from './editor/pagina-do-formulario';
 import { PressupostosDoFormularioComponent } from './editor/pressupostos-do-formulario';
 import { idDaPagina } from './ids';
 import { LIMITES_DO_FORMULARIO } from './modelo/constantes';
+import { pontosConhecidosDaInscricao } from './modelo/pontos-conhecidos-da-inscricao';
 import { contextoDoEditor } from './modelo/contexto-do-editor';
 import { paginasEmOrdem } from './modelo/ordem-das-entradas';
 import { type RecusasDoConteudo } from './modelo/recusas';
@@ -129,6 +130,11 @@ export class EditorDeFormularioComponent {
   /** O catálogo de dados inteiro, desativados inclusive — os itens que já os usam precisam do nome. */
   readonly catalogo = input.required<readonly DadoDoFormulario[]>();
   readonly modalidades = input<ModalidadesOferecidas | null>(null);
+  readonly pontosConhecidos = input<ReadonlySet<string> | null>(null);
+  readonly dadosCalculadosPeloProcesso = input<ReadonlySet<string> | undefined>();
+  readonly tiposDeFase = input<
+    readonly { readonly codigo: string; readonly coletaInscricao: boolean }[]
+  >([]);
   /** A finalidade decide os blocos admitidos. */
   readonly finalidade = input.required<string>();
   /** Prefixo dos ids — único na tela. */
@@ -188,10 +194,26 @@ export class EditorDeFormularioComponent {
       dadosIndisponiveis: this.dadosIndisponiveis(),
       dadosQueExigemRespostaPorFora: this.dadosQueExigemRespostaPorFora(),
       remocoesTravadas: this.remocoesTravadas(),
-      valores: { comMunicipios: this.comMunicipios, modalidades: this.modalidades() },
+      valores: this.valoresDaTela(),
       tiposDeRestricao: this.tiposDeRestricao(),
     }),
   );
+
+  private valoresDaTela() {
+    return {
+      comMunicipios: this.comMunicipios,
+      modalidades: this.modalidades(),
+      lugar: {
+        pontosConhecidos: this.pontosDaCitacao(),
+        dadosCalculadosPeloProcesso: this.dadosCalculadosPeloProcesso(),
+      },
+    };
+  }
+
+  private pontosDaCitacao(): ReadonlySet<string> | null {
+    if (this.pontosConhecidos() !== null) return this.pontosConhecidos();
+    return pontosConhecidosDaInscricao(this.finalidade(), this.tiposDeFase());
+  }
 
   protected emitir(conteudo: ConteudoDoFormulario): void {
     const camposEditados = this.camposEditados;
