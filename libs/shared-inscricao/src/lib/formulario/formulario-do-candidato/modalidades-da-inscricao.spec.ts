@@ -149,7 +149,9 @@ describe('Bloco de modalidades da inscrição', () => {
 
     const itens = [...bloco(tela).querySelectorAll('ul li')].map((li) => li.textContent?.trim());
     expect(itens).toEqual(['AC — Ampla concorrência', 'LI_EP — Escola pública, sem renda']);
-    expect(bloco(tela).textContent).toContain('O envio da inscrição confirma as modalidades.');
+    expect(bloco(tela).textContent).toContain(
+      'A lista mostra o resultado de suas respostas até agora. O envio da inscrição confirma as modalidades em que você concorrerá.',
+    );
   });
 
   it('modalidade sem nome aparece só pelo código', () => {

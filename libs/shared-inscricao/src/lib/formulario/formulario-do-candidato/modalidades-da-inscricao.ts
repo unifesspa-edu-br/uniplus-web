@@ -163,8 +163,8 @@ import { blocosDasOpcoes } from './modalidades-por-opcao-de-curso';
 
       @if (decidida()) {
         <p class="field__hint">
-          A lista mostra o que as respostas dão até agora. O envio da inscrição confirma as
-          modalidades.
+          A lista mostra o resultado de suas respostas até agora. O envio da inscrição confirma as
+          modalidades em que você concorrerá.
         </p>
       }
     </div>
