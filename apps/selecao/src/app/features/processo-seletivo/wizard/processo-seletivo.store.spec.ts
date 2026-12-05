@@ -4,6 +4,7 @@ import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import { ProcessoSeletivoStore } from './processo-seletivo.store';
+import { distribuicao } from './passos/vagas/distribuicao-de-vagas.testing';
 
 describe('ProcessoSeletivoStore — ir para a fase do cronograma', () => {
   it('leva ao Cronograma e guarda a fase de destino', () => {
@@ -100,5 +101,23 @@ describe('ProcessoSeletivoStore — várias seções numa só escrita', () => {
 
     expect(store.draft().cronograma.algoritmoContagemCodigo).not.toBe('NOVO');
     expect(store.draft().documentos.emTodasAsFases).toEqual([]);
+  });
+});
+
+describe('modalidades oferecidas', () => {
+  it('acompanha as ofertas e preserva a referência quando seu conteúdo não muda', () => {
+    const store = TestBed.runInInjectionContext(() => new ProcessoSeletivoStore());
+    expect(store.modalidadesOferecidas().codigos).toEqual([]);
+    const oferta = distribuicao({
+      modalidades: [{ id: '1', codigo: 'AC', nome: 'Ampla concorrência' }],
+    });
+    store.patchObjectSection('vagas', { ofertas: [oferta] });
+    const modalidades = store.modalidadesOferecidas();
+    expect(modalidades.codigos).toEqual(['AC']);
+    expect(modalidades.rotulos.get('AC')).toBe('AC — Ampla concorrência');
+    store.patchObjectSection('vagas', { ofertas: [{ ...oferta }] });
+    expect(store.modalidadesOferecidas()).toBe(modalidades);
+    store.patchObjectSection('vagas', { ofertas: [] });
+    expect(store.modalidadesOferecidas().codigos).toEqual([]);
   });
 });
