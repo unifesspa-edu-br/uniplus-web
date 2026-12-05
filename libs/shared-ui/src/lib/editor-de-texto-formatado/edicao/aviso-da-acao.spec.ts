@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { AvisoDaAcao } from './aviso-da-acao';
 import { AGENDADOR_DO_EDITOR } from './avisos-do-editor';
+import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
 
 function montar() {
+  const relogio = { instante: 0 };
   const tarefas: { executar: () => void; ms: number; cancelada: boolean }[] = [];
   const agendar = (executar: () => void, ms: number) => {
     const tarefa = { executar, ms, cancelada: false };
@@ -12,9 +14,13 @@ function montar() {
     };
   };
   TestBed.configureTestingModule({
-    providers: [AvisoDaAcao, { provide: AGENDADOR_DO_EDITOR, useValue: { agendar } }],
+    providers: [
+      AvisoDaAcao,
+      { provide: AGENDADOR_DO_EDITOR, useValue: { agendar } },
+      { provide: RELOGIO_DO_EDITOR, useValue: () => relogio.instante },
+    ],
   });
-  return { aviso: TestBed.inject(AvisoDaAcao), tarefas };
+  return { aviso: TestBed.inject(AvisoDaAcao), tarefas, relogio };
 }
 
 it('mostra imediatamente mensagens diferentes', () => {
@@ -37,10 +43,11 @@ it('esvazia e reapresenta a mesma mensagem após 100 ms', () => {
   expect(aviso.mensagem()).toBe('Aviso');
 });
 
-it('reapresenta após 100 ms a mensagem removida no mesmo ciclo', () => {
+it('reapresenta após 100 ms a mensagem removida em outra tarefa', async () => {
   const { aviso, tarefas } = montar();
   aviso.informar('Aviso');
   aviso.limpar();
+  await new Promise<void>((resolver) => setTimeout(resolver, 0));
   aviso.informar('Aviso');
   expect(aviso.mensagem()).toBe('');
   expect(tarefas).toHaveLength(1);
@@ -49,11 +56,11 @@ it('reapresenta após 100 ms a mensagem removida no mesmo ciclo', () => {
   expect(aviso.mensagem()).toBe('Aviso');
 });
 
-it('mostra imediatamente a mensagem removida após o ciclo', async () => {
-  const { aviso, tarefas } = montar();
+it('mostra imediatamente a mensagem removida há 500 ms', () => {
+  const { aviso, tarefas, relogio } = montar();
   aviso.informar('Aviso');
   aviso.limpar();
-  await Promise.resolve();
+  relogio.instante = 500;
   aviso.informar('Aviso');
   expect(aviso.mensagem()).toBe('Aviso');
   expect(tarefas).toHaveLength(0);

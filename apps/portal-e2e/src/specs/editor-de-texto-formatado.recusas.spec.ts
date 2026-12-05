@@ -6,8 +6,6 @@ import {
   instalarPreferencia,
 } from '../support/preferencia-de-acessibilidade';
 
-// Duração de um clique de pessoa: com clique instantâneo a tela não chega a atualizar entre apertar e soltar.
-const cliqueHumano = 120;
 const textoFormatado = '**forte** fora';
 const mensagemDeItalico = 'Não foi possível aplicar o itálico: a seleção corta uma formatação.';
 const mensagemDeLista =
@@ -122,15 +120,37 @@ test('anuncia recusa pela barra com seleção invertida', async ({ page }) => {
   const regiao = regiaoDeAvisos(page);
   const botao = page.getByRole('button', { name: 'Itálico', exact: true });
   await observarInsercoes(regiao);
-  await botao.click({ delay: cliqueHumano });
+  await botao.click();
   await conferirAvisoDuradouro(regiao.getByText(mensagemDeItalico, { exact: true }));
   await expect(campoDoEditor(page)).toHaveValue(textoFormatado);
   await expect(regiao).toHaveAttribute('data-insercoes', '1');
-  await botao.click({ delay: cliqueHumano });
+  await botao.click();
   await expect(regiao).toHaveAttribute('data-insercoes', '2');
   await expect(regiao.getByText(mensagemDeItalico, { exact: true })).toBeVisible();
   await expect(campoDoEditor(page)).toHaveValue(textoFormatado);
 });
+
+async function focarItalicoPeloTeclado(page: Page): Promise<void> {
+  await page.keyboard.press('Shift+Tab');
+  for (let indice = 0; indice < 5; indice++) await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: 'Itálico', exact: true })).toBeFocused();
+}
+
+for (const tecla of ['Enter', 'Space']) {
+  test(`anuncia novamente a recusa ao usar ${tecla} na barra`, async ({ page }) => {
+    await abrirEditor(page);
+    await selecionarTrechoCortado(page);
+    const regiao = regiaoDeAvisos(page);
+    await observarInsercoes(regiao);
+    await focarItalicoPeloTeclado(page);
+    await page.keyboard.press(tecla);
+    await expect(regiao).toHaveAttribute('data-insercoes', '1');
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Itálico', exact: true })).toBeFocused();
+    await page.keyboard.press(tecla);
+    await expect(regiao).toHaveAttribute('data-insercoes', '2');
+  });
+}
 
 test('avisa ao tentar dividir um item com trecho selecionado', async ({ page }) => {
   await abrirEditor(page);
