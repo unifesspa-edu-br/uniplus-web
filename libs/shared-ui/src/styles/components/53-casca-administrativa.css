@@ -225,7 +225,12 @@
   padding: var(--space-4) var(--space-5) 0;
   margin-top: auto;
   border-top: 1px solid color-mix(in srgb, var(--text-on-inverse) 14%, transparent);
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+}
+.sidebar__bottom--mobile {
+  padding: var(--space-4);
+  background: var(--surface-inverse);
 }
 .sidebar__avatar {
   color: var(--surface-inverse);
@@ -238,19 +243,17 @@
   gap: 2px;
 }
 .sidebar__user-info strong {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--text-on-inverse);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   line-height: 1.25;
-  text-overflow: ellipsis;
 }
 .sidebar__user-info span {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: color-mix(in srgb, var(--text-on-inverse) 75%, transparent);
   font-size: var(--text-sm);
   line-height: 1.25;
-  text-overflow: ellipsis;
 }
 @media (min-width: 1024px) {
   .admin-shell[data-sidebar-desktop='closed'] .sidebar__bottom {

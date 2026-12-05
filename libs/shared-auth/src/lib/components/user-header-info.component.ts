@@ -171,6 +171,8 @@ import { UserProfileDialogComponent } from './user-profile-dialog.component';
     }
     .menu__perfil {
       display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   `,
 })

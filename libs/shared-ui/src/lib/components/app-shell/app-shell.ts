@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -41,6 +41,7 @@ let shellIdSeed = 0;
   selector: 'ui-app-shell',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
     A11yMenuComponent,
@@ -99,11 +100,13 @@ let shellIdSeed = 0;
               }
             }
           </nav>
-          <footer class="sidebar__bottom" aria-label="Usuário autenticado">
+          <footer class="sidebar__bottom">
             @if (footerLabel()) {
               <span class="ui-app-shell__footer-label">{{ footerLabel() }}</span>
             }
-            <ng-content select="[uiShellUser]" />
+            @if (!mobileMenuOpen()) {
+              <ng-container [ngTemplateOutlet]="usuario" />
+            }
           </footer>
         </aside>
 
@@ -157,6 +160,8 @@ let shellIdSeed = 0;
         </div>
       </div>
 
+      <ng-template #usuario><ng-content select="[uiShellUser]" /></ng-template>
+
       <ui-back-to-top [defaultContainer]="conteudoPrincipal" />
 
       <!-- Drawer mobile (contrato DS: <dialog class="uni-drawer">) — só montado quando aberto
@@ -196,6 +201,9 @@ let shellIdSeed = 0;
               }
             }
           </nav>
+          <footer class="sidebar__bottom sidebar__bottom--mobile">
+            <ng-container [ngTemplateOutlet]="usuario" />
+          </footer>
         </ui-drawer>
       }
 

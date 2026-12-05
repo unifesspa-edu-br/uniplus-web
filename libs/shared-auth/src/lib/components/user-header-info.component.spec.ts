@@ -87,6 +87,18 @@ describe('UserHeaderInfoComponent', () => {
       expect(fixture.nativeElement.querySelector('[role="menu"] ul, [role="menu"] ol')).toBeNull();
     });
 
+    it('mantém o perfil longo inteiro no grupo de acesso', () => {
+      const { fixture, host } = setup();
+      const nome = 'Perfil fictício de acessibilidade da lista de inscrições';
+      concedidos.set([perfil(nome, 'CEPS')]);
+      fixture.detectChanges();
+      const elemento = host.querySelector<HTMLElement>('.menu__perfil');
+      if (!elemento) throw new Error('Perfil não encontrado');
+      expect(elemento.textContent).toBe(`${nome} — CEPS`);
+      expect(getComputedStyle(elemento).whiteSpace).not.toBe('nowrap');
+      expect(getComputedStyle(elemento).textOverflow).not.toBe('ellipsis');
+    });
+
     it('mostra só @usuário na linha da conta, sem papel do token', () => {
       const { host } = setup();
       const meta = host.querySelector('[data-testid="auth-user-username"]');
