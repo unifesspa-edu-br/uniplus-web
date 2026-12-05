@@ -30,19 +30,20 @@ const DEMONSTRACAO_DO_TEXTO_FORMATADO =
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
   /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)|revisao-e-aceite-sem-corte-em-tela-estreita|navegacao-das-secoes-sem-corte-em-tela-estreita|etapas-da-inscricao-sem-corte-em-tela-estreita)\.spec\.ts$/;
 
-const INSCRICOES_COM_PROCESSO_COM_DOCUMENTO =
-  /inscricao-com-recusa-e-conflito-no-envio-de-documento\.spec\.ts$/;
 const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID']
   ? []
   : [INSCRICOES_COM_PROCESSO_PUBLICADO];
 
-const SEM_PROCESSO_COM_DOCUMENTO = process.env['E2E_PROCESSO_COM_DOCUMENTO_ID']
+const INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO =
+  /inscricao-com-recusa-e-conflito-no-envio-de-documento\.spec\.ts$/;
+
+const SEM_ROTEIRO_DO_PROCESSO = process.env['E2E_ROTEIRO_DO_PROCESSO']
   ? []
-  : [INSCRICOES_COM_PROCESSO_COM_DOCUMENTO];
+  : [INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO];
 
 const SOMENTE_NO_CHROMIUM = [
   INSCRICOES_COM_PROCESSO_PUBLICADO,
-  INSCRICOES_COM_PROCESSO_COM_DOCUMENTO,
+  INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO,
 ];
 
 const AAA_VIEWPORTS = [
@@ -108,7 +109,7 @@ export default defineConfig({
         EXCLUDED_FROM_DEFAULT_PROJECTS,
         DEMONSTRACAO_DO_TEXTO_FORMATADO,
         ...SEM_PROCESSO_PUBLICADO,
-        ...SEM_PROCESSO_COM_DOCUMENTO,
+        ...SEM_ROTEIRO_DO_PROCESSO,
       ],
       use: { ...devices['Desktop Chrome'] },
     },

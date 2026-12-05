@@ -13,7 +13,7 @@ import {
   listarProcessos,
   processosPublicadosComNome,
 } from './processos-da-api';
-import { caminhoDoRoteiro, rodarRoteiroDeProcesso } from './roteiro-da-api';
+import { caminhoDoRoteiro, rodarRoteiroDeProcesso } from '@uniplus/shared-e2e';
 import { inscreverPersona, type InscricaoCriada } from './inscricoes-reais';
 
 /**

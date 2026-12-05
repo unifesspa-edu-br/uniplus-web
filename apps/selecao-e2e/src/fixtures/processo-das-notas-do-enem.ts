@@ -9,7 +9,7 @@ import {
 } from '@uniplus/shared-e2e';
 import { ARQUIVO_DE_PESSOAS } from './inscricoes-reais';
 import { inscricoesDoProcesso, processosPublicadosComNome } from './processos-da-api';
-import { caminhoDoRoteiro, rodarRoteiroDeProcesso } from './roteiro-da-api';
+import { caminhoDoRoteiro, rodarRoteiroComAjustes } from '@uniplus/shared-e2e';
 
 /**
  * O processo das notas do ENEM da spec contra a API real: divulgado, com a etapa de nota do ENEM,
@@ -29,23 +29,6 @@ const NOME_DO_PROCESSO = 'E2E Processo Seletivo Medicina 2027 (notas do ENEM)';
 
 /** Quanto o período de inscrição dura a partir da gravação do cronograma: cabem a publicação e as 56 inscrições. */
 const MINUTOS_DE_INSCRICAO_ABERTA = 8;
-
-/**
- * Carrega as funções do roteiro, encurta o período de inscrição na gravação do cronograma e roda o
- * roteiro. O fuso é o da instituição, como o roteiro o escreve.
- */
-const EXECUCAO_COM_INSCRICAO_CURTA = `set -euo pipefail
-source "$1"
-eval "$(declare -f api | sed '1s/^api /api_do_roteiro /')"
-api() {
-    if [ "$1" = PUT ] && [[ "$2" == */cronograma-fases ]]; then
-        local fim_curto
-        fim_curto=$(TZ=America/Belem date -d "+${MINUTOS_DE_INSCRICAO_ABERTA} minutes" +%Y-%m-%dT%H:%M:%S-03:00)
-        set -- "$1" "$2" "$(jq -c --arg fim "$fim_curto" '.[0].fim = $fim' <<< "$3")"
-    fi
-    api_do_roteiro "$@"
-}
-main`;
 
 interface Pessoa {
   readonly username: string;
@@ -111,9 +94,9 @@ async function criarProcessoDasNotasDoEnem(): Promise<string> {
   await aprovarCatalogoInicial();
   await definirSenhaDasCandidatas();
   const identificador = `e2e-psm-2027-notas-do-enem-${Date.now()}`;
-  return rodarRoteiroDeProcesso(
-    'bash',
-    ['-c', EXECUCAO_COM_INSCRICAO_CURTA, 'bash', caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM')],
+  return rodarRoteiroComAjustes(
+    caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM'),
+    { fimDaInscricaoEmMinutos: MINUTOS_DE_INSCRICAO_ABERTA },
     ambienteDoProcessoDasNotas(identificador),
     1_500_000,
   );
