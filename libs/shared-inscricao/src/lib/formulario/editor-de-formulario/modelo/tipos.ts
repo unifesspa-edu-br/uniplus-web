@@ -186,6 +186,9 @@ export interface OpcaoDoFormulario {
 export type EscopoDoCampo = 'CANDIDATO' | 'MEMBRO_GRUPO';
 export const ESCOPO_CANDIDATO: EscopoDoCampo = 'CANDIDATO';
 export const ESCOPO_MEMBRO: EscopoDoCampo = 'MEMBRO_GRUPO';
+export function ehCampoDeMembro(dado: Pick<DadoDoFormulario, 'escopo'>): boolean {
+  return dado.escopo === ESCOPO_MEMBRO;
+}
 export const FONTE_MUNICIPIOS = 'MUNICIPIOS';
 export const FONTE_UNIDADES_FEDERATIVAS = 'UNIDADES_FEDERATIVAS';
 export const MULTIVALORADO = 'VARIOS_VALORES';

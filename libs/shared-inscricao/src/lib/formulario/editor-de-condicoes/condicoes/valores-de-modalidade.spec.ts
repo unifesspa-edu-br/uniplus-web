@@ -3,7 +3,6 @@ import type { DadoDoCatalogo } from './dados-escolhiveis';
 import {
   comRotulosDosValores,
   dominiosDeModalidade,
-  modalidadeCitavelNaInscricao,
   rotulosDeModalidade,
 } from './valores-de-modalidade';
 
@@ -40,25 +39,5 @@ describe('valores de modalidade', () => {
       'AC — Ampla concorrência',
     );
     expect(comRotulosDosValores(dados, new Map())[0]).toBe(dados[0]);
-  });
-
-  it('identifica apenas a modalidade calculada pelas regras do processo', () => {
-    const base = {
-      ...dado('OUTRO_CODIGO', 'MODALIDADE'),
-      origem: { codigo: 'CALCULADO', rotulo: 'Calculado' },
-    };
-    const calculada = { ...base, binding: 'REGRA_DE_CALCULO:MODALIDADE' };
-    const segunda = { ...base, binding: 'ATRIBUTO_CANDIDATO:MODALIDADE_SEGUNDA_OPCAO' };
-    const convocacao = { ...base, binding: 'CLASSIFICACAO:MODALIDADE_CONVOCACAO' };
-    expect(modalidadeCitavelNaInscricao(calculada)).toBe(true);
-    expect(modalidadeCitavelNaInscricao(segunda)).toBe(false);
-    expect(modalidadeCitavelNaInscricao(convocacao)).toBe(false);
-    expect(
-      modalidadeCitavelNaInscricao({
-        ...calculada,
-        origem: { codigo: 'INFORMADO', rotulo: 'Informado' },
-      }),
-    ).toBe(false);
-    expect([...dominiosDeModalidade([convocacao], ['AC']).values()]).toEqual([['AC']]);
   });
 });

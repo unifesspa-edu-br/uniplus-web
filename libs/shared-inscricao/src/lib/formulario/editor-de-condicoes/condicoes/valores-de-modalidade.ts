@@ -32,11 +32,3 @@ export function comRotulosDosValores(
 function ehFonteDeModalidade(dado: DadoDoCatalogo): boolean {
   return dado.fonteValores?.codigo === 'MODALIDADE';
 }
-
-export function modalidadeCitavelNaInscricao(dado: DadoDoCatalogo): boolean {
-  return (
-    ehFonteDeModalidade(dado) &&
-    dado.origem?.codigo === 'CALCULADO' &&
-    dado.binding.startsWith('REGRA_DE_CALCULO:')
-  );
-}

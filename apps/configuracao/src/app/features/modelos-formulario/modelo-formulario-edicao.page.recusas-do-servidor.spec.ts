@@ -52,34 +52,38 @@ describe('ModeloFormularioEdicaoPage', () => {
     return propagar();
   }
 
-  it('leva a recusa com índice ao campo enviado, e a do grafo, sem índice, ao resumo', async () => {
-    const tela = await carregar();
-
+  function recusarRotuloEConteudo(tela: HTMLElement): void {
     salvar(tela);
     controller
-      .expectOne((r) => r.method === 'PUT')
+      .expectOne((requisicao) => requisicao.method === 'PUT')
       .flush(
         JSON.stringify({
           status: 422,
           title: 'Requisição inválida',
           code: 'uniplus.validacao',
-          errors: [
-            {
-              field: 'conteudo.itens[0].rotulo',
-              code: 'x',
-              message: 'O rótulo passou do tamanho.',
-            },
-            { field: 'conteudo', code: 'y', message: 'O item cita dado que vem depois dele.' },
-          ],
+          errors: errosDeRotuloEConteudo(),
         }),
         PROBLEMA,
       );
+  }
+
+  function errosDeRotuloEConteudo() {
+    return [
+      { field: 'conteudo.itens[0].rotulo', code: 'x', message: 'O rótulo passou do tamanho.' },
+      { field: 'conteudo', code: 'y', message: 'DADO_NOVO — Dado novo' },
+    ];
+  }
+
+  it('leva a recusa com índice ao campo enviado, e a do grafo, sem índice, ao resumo', async () => {
+    const tela = await carregar();
+
+    recusarRotuloEConteudo(tela);
     const depois = await propagar();
 
     const item = depois.querySelector('[aria-labelledby="cfg-modelo-item-ESCOLA_PUBLICA-titulo"]');
     expect(item?.textContent).toContain('O rótulo passou do tamanho.');
     const resumo = depois.querySelector('.cfg-modelo-resumo');
-    expect(resumo?.textContent).toContain('O item cita dado que vem depois dele.');
+    expect(resumo?.textContent).toContain('DADO_NOVO — Dado novo');
     expect(resumo?.textContent).not.toContain('O rótulo passou do tamanho.');
   });
 
@@ -200,7 +204,7 @@ describe('ModeloFormularioEdicaoPage', () => {
     const tela = await carregar();
 
     const depois = await recusar(tela, [
-      { field: 'conteudo', code: 'y', message: 'O item cita dado que vem depois dele.' },
+      { field: 'conteudo', code: 'y', message: 'DADO_NOVO — Dado novo' },
     ]);
 
     expect(document.activeElement).toBe(depois.querySelector('#cfg-modelo-resumo'));

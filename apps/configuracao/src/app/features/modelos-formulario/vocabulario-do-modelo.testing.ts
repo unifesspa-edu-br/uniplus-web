@@ -37,6 +37,6 @@ export const TIPOS_DE_DOCUMENTO = [
 ];
 
 export const FASES = [
-  { id: '1', codigo: 'INSCRICAO', nome: 'Inscrição' },
-  { id: '2', codigo: 'HOMOLOGACAO_INSCRICOES', nome: 'Homologação' },
+  { id: '1', codigo: 'INSCRICAO', nome: 'Inscrição', coletaInscricao: true },
+  { id: '2', codigo: 'HOMOLOGACAO_INSCRICOES', nome: 'Homologação', coletaInscricao: false },
 ];

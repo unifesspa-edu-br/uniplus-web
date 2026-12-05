@@ -33,6 +33,8 @@ describe('ModeloFormularioDocumentosComponent', () => {
       dados: [],
       modalidades: { codigos: [], rotulos: new Map() },
       fases: [],
+      tiposDeFase: [{ codigo: 'INSCRICAO', coletaInscricao: true }],
+      finalidade: 'INSCRICAO',
       tiposDeDocumento: [],
       consequencias: [],
       recusas: { porDocumento: new Map(), gerais: [] },
@@ -55,32 +57,41 @@ describe('ModeloFormularioDocumentosComponent', () => {
 
     expect(componente.documentosExigidos()).toEqual([]);
   });
-  it('oferece a modalidade e seus rótulos nas condições dos documentos', () => {
+  function catalogoDeModalidade() {
     const catalogo = dado('MODALIDADE');
-    fixture.componentRef.setInput(
-      'dados',
-      comEscopoPeloCodigo([
-        dadoComOperadores({
-          ...catalogo,
-          dado: {
-            ...catalogo.dado,
-            binding: 'REGRA_DE_CALCULO:MODALIDADE',
-            origem: { codigo: OrigemDadoCodigo.CALCULADO, rotulo: 'Calculado' },
-            dominio: { codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Opção' },
-            fonteValores: { codigo: FonteValoresDadoCodigo.MODALIDADE, rotulo: 'Modalidade' },
-          },
-        }),
-      ]),
-    );
+    return dadoComOperadores({
+      ...catalogo,
+      dado: {
+        ...catalogo.dado,
+        binding: 'REGRA_DE_CALCULO:MODALIDADE',
+        origem: { codigo: OrigemDadoCodigo.CALCULADO, rotulo: 'Calculado' },
+        dominio: { codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Opção' },
+        fonteValores: { codigo: FonteValoresDadoCodigo.MODALIDADE, rotulo: 'Modalidade' },
+      },
+    });
+  }
+
+  function oferecerModalidadeNosDocumentos(): void {
+    fixture.componentRef.setInput('dados', comEscopoPeloCodigo([catalogoDeModalidade()]));
     fixture.componentRef.setInput('modalidades', {
       codigos: ['AC'],
       rotulos: new Map([['AC', 'AC — Ampla concorrência']]),
     });
+  }
+
+  it('oferece a modalidade e seus rótulos nas condições dos documentos', () => {
+    oferecerModalidadeNosDocumentos();
     expect(
       componente
         .dadosDosDocumentos()
         .find((dado) => dado.codigo === 'MODALIDADE')
         ?.rotulos?.get('AC'),
     ).toBe('AC — Ampla concorrência');
+    fixture.componentRef.setInput('tiposDeFase', [
+      { codigo: 'HOMOLOGACAO_INSCRICOES', coletaInscricao: true },
+    ]);
+    expect(componente.dadosDosDocumentos().some((dado) => dado.codigo === 'MODALIDADE')).toBe(
+      false,
+    );
   });
 });

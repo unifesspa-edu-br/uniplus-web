@@ -1,6 +1,7 @@
 export { CondicaoDeDadoComponent } from './condicao-de-dado';
 export { EditorDeCondicoesComponent } from './editor-de-condicoes';
 export * from './condicoes/valores-de-modalidade';
+export * from './condicoes/citacao-de-dado-calculado';
 export * from './motivo-da-protecao-pendente';
 export {
   type ClausulaDeCondicoes,
@@ -39,6 +40,7 @@ export {
   type ValorDoCatalogo,
   dadoEscolhivel,
   dadosEscolhiveis,
+  dadosEscolhiveisComCitacoes,
   nomesDoCatalogo,
   operadorPadrao,
   rotuloDoOperador,
@@ -57,3 +59,5 @@ export {
   valoresDeListaDe,
 } from './condicoes/valor-da-condicao';
 export * from './leitura-de-condicoes';
+
+export * from './condicoes/oferta-com-citacoes';

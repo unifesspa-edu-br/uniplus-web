@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
   EditorDeDocumentosExigidosComponent,
+  pontosConhecidosDaInscricao,
   dadosCitaveisPelosTermos,
   dadosOferecidos,
   type ConteudoDoFormulario,
@@ -25,6 +26,8 @@ export class ModeloFormularioDocumentosComponent {
   readonly dados = input.required<ReturnType<Store['dadosDoEditor']>>();
   readonly modalidades = input.required<ModalidadesOferecidas>();
   readonly fases = input.required<ReturnType<Store['fases']>>();
+  readonly tiposDeFase = input.required<ReturnType<Store['fasesDoEditor']>>();
+  readonly finalidade = input.required<string>();
   readonly tiposDeDocumento = input.required<ReturnType<Store['tiposDeDocumento']>>();
   readonly consequencias = input.required<ReturnType<Store['consequencias']>>();
   readonly recusas = input.required<ReturnType<Edicao['recusasDosDocumentos']>>();
@@ -40,7 +43,14 @@ export class ModeloFormularioDocumentosComponent {
       this.dados(),
       this.dadosCitaveis(),
       this.documentosExigidos().map((d) => d.quando),
-      { comMunicipios: this.comMunicipios(), modalidades: this.modalidades() },
+      {
+        comMunicipios: this.comMunicipios(),
+        modalidades: this.modalidades(),
+        lugar: { pontosConhecidos: this.pontosDaCitacao() },
+      },
     ),
   );
+  private pontosDaCitacao(): ReadonlySet<string> | null {
+    return pontosConhecidosDaInscricao(this.finalidade(), this.tiposDeFase());
+  }
 }

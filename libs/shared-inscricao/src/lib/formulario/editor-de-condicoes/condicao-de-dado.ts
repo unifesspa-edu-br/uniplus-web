@@ -56,9 +56,20 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
           <option
             [value]="dado.codigo"
             [selected]="dado.codigo === condicao().dado"
-            [disabled]="dado.aguardaProtecao === true && dado.codigo !== condicao().dado"
+            [disabled]="
+              dado.soSeMantemOndeJaCitado !== undefined && dado.codigo !== condicao().dado
+            "
           >
-            {{ dado.nome }}{{ dado.aguardaProtecao ? ' — ' + motivoDoDadoPendente : '' }}
+            {{ dado.nome
+            }}{{
+              dado.soSeMantemOndeJaCitado === 'PROTECAO_PENDENTE'
+                ? ' — ' + motivoDoDadoPendente
+                : dado.soSeMantemOndeJaCitado === 'FORA_DO_ALCANCE'
+                  ? ' — fora do alcance desta fase'
+                  : dado.soSeMantemOndeJaCitado === 'DOMINIO_DINAMICO_VAZIO'
+                    ? ' — sem valores disponíveis nesta fase'
+                    : ''
+            }}
           </option>
         }
         @if (condicao().dado !== '' && dadoAtual() === undefined) {

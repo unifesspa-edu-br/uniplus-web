@@ -15,6 +15,9 @@ describe('modalidades nas condições do formulário do processo', () => {
   let contexto: ContextoDoPasso;
   usarPasso((atual) => {
     contexto = atual;
+    contexto.store.patchObjectSection('formulario', {
+      derivacao: [{ codigoDado: 'MODALIDADE', regras: [] }],
+    });
     const catalogo = contexto.fixture.debugElement.injector.get(CatalogosDoFormulario);
     catalogo.catalogo.update((dados) => [
       ...dados,
@@ -51,6 +54,24 @@ describe('modalidades nas condições do formulário do processo', () => {
 
   it('não oferece modalidade quando o processo não tem ofertas', () => {
     contexto.store.patchObjectSection('vagas', { ofertas: [] });
+    contexto.fixture.detectChanges();
+    const editor = contexto.fixture.debugElement
+      .query(By.css('insc-item-do-formulario'))
+      .query(By.directive(EditorDeCondicoesComponent));
+    expect(
+      (editor.componentInstance as EditorDeCondicoesComponent)
+        .dados()
+        .some((dado) => dado.codigo === 'MODALIDADE'),
+    ).toBe(false);
+  });
+
+  it('não oferece modalidade quando o processo não a calcula', () => {
+    contexto.store.patchObjectSection('formulario', { derivacao: [] });
+    contexto.store.patchObjectSection('vagas', {
+      ofertas: [
+        distribuicao({ modalidades: [{ id: '1', codigo: 'AC', nome: 'Ampla concorrência' }] }),
+      ],
+    });
     contexto.fixture.detectChanges();
     const editor = contexto.fixture.debugElement
       .query(By.css('insc-item-do-formulario'))

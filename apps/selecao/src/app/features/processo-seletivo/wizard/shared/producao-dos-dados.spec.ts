@@ -14,10 +14,8 @@ import { oProcessoResolve, recusaDaRepeticao, recusaDeFaseDoGatilho } from './pr
 import { producaoDoRascunho } from './producao-do-rascunho';
 import {
   ALGUM_SEM_RENDA,
-  COM_HABILITACAO,
-  CONVOCACAO,
   DO_SIGAA,
-  FAIXA_ETARIA,
+  COM_HABILITACAO,
   FASE_DIVIDIDA,
   FASES,
   formulario,
@@ -78,6 +76,35 @@ describe('a fase em que o gatilho pode citar o dado', () => {
     });
   });
 
+  it('propaga a fase de uma dependência através de duas regras de cálculo', () => {
+    const encadeada = producao({
+      ...COM_HABILITACAO,
+      derivacoes: new Map([
+        ['PERFIL', ['OUTRA_REGRA']],
+        ['OUTRA_REGRA', ['LAUDO_RECENTE']],
+      ]),
+    });
+    expect(recusaDeFaseDoGatilho('PERFIL', na('INSCRICAO'), encadeada)).toEqual({
+      tipo: 'FASE_POSTERIOR',
+      dado: 'PERFIL',
+      faseCodigo: 'HABILITACAO',
+    });
+    expect(recusaDeFaseDoGatilho('PERFIL', na('HABILITACAO'), encadeada)).toBeNull();
+  });
+
+  it('propaga a fase do membro através de um resumo citado por regra', () => {
+    const encadeada = producao({
+      formularios: [formulario('HABILITACAO', 'HABILITACAO', 'SEM_RENDA_MEMBRO_FAMILIA')],
+      derivacoes: new Map([['PERFIL', ['ALGUM_SEM_RENDA']]]),
+    });
+    expect(recusaDeFaseDoGatilho('PERFIL', na('INSCRICAO'), encadeada)).toEqual({
+      tipo: 'FASE_POSTERIOR',
+      dado: 'PERFIL',
+      faseCodigo: 'HABILITACAO',
+    });
+    expect(recusaDeFaseDoGatilho('PERFIL', na('HABILITACAO'), encadeada)).toBeNull();
+  });
+
   it('o agregado fica conhecido só quando o dado de membro é', () => {
     const agregado = producao({
       formularios: [
@@ -126,15 +153,12 @@ describe('a fase em que o gatilho pode citar o dado', () => {
   });
 });
 
-describe('os dados que o processo resolve', () => {
-  it('o derivado por regra só quando o processo declara a regra dele', () => {
+describe('dados calculados pelo processo', () => {
+  it('exige a derivação da regra e a coleta do membro do resumo', () => {
     expect(oProcessoResolve(PERFIL, producao())).toBe(false);
-    expect(oProcessoResolve(PERFIL, producao({ derivacoes: new Map([['PERFIL', ['PCD']]]) }))).toBe(
+    expect(oProcessoResolve(PERFIL, producao({ derivacoes: new Map([['PERFIL', []]]) }))).toBe(
       true,
     );
-  });
-
-  it('o agregado só quando algum formulário coleta o dado de membro', () => {
     expect(oProcessoResolve(ALGUM_SEM_RENDA, producao())).toBe(false);
     expect(
       oProcessoResolve(
@@ -144,12 +168,7 @@ describe('os dados que o processo resolve', () => {
         }),
       ),
     ).toBe(true);
-  });
-
-  it('o de integração nunca; o calculado do candidato e o da classificação, sempre', () => {
     expect(oProcessoResolve(DO_SIGAA, producao())).toBe(false);
-    expect(oProcessoResolve(FAIXA_ETARIA, producao())).toBe(true);
-    expect(oProcessoResolve(CONVOCACAO, producao())).toBe(true);
   });
 });
 

@@ -22,38 +22,36 @@ function problemaCom(...mensagens: readonly string[]): ProblemDetails {
 }
 
 describe('textoDaRecusa', () => {
-  it('mostra o título quando a causa se repete no detalhe', () => {
+  it('mostra a mensagem da API quando a causa se repete no detalhe', () => {
     const texto = textoDaRecusa(
       problemaCom(CAUSA),
       i18nCom('O modelo não pôde ser aplicado.', CAUSA),
     );
 
-    expect(texto).toBe('O modelo não pôde ser aplicado.');
+    expect(texto).toBe(CAUSA);
   });
 
-  it('mostra o título quando há causas diferentes e detalhe', () => {
+  it('mostra as mensagens da API quando há causas diferentes', () => {
     const outra = 'Outra causa, diferente da primeira.';
 
     const texto = textoDaRecusa(problemaCom(CAUSA, outra), i18nCom('Recusado.', CAUSA));
 
-    expect(texto).toBe('Recusado.');
+    expect(texto).toBe(`${CAUSA} ${outra}`);
   });
 
   it('mostra uma vez só o título igual ao detalhe', () => {
     const texto = textoDaRecusa(
-      problemaCom(),
-      i18nCom('Recusado pelo servidor.', 'Recusado pelo servidor.'),
+      { ...problemaCom(), detail: 'Recusado pelo servidor.' },
+      i18nCom('Recusado pelo servidor.'),
     );
 
     expect(texto).toBe('Recusado pelo servidor.');
   });
 
-  it('sem lista de erros, mostra o título sem o detalhe', () => {
-    const problema = { ...problemaCom(), errors: undefined } as ProblemDetails;
+  it('sem lista de erros, mostra o título e o detalhe', () => {
+    const problema = { ...problemaCom(), errors: undefined, detail: 'Explicação do servidor.' };
 
-    expect(textoDaRecusa(problema, i18nCom('Recusado.', 'Explicação do servidor.'))).toBe(
-      'Recusado.',
-    );
+    expect(textoDaRecusa(problema, i18nCom('Recusado.'))).toBe('Recusado. Explicação do servidor.');
   });
 
   it('sem detalhe nem erros, devolve só o título', () => {

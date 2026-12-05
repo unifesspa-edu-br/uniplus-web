@@ -119,7 +119,7 @@ export class EditorDeCondicoesComponent {
   readonly dados = input.required<readonly DadoEscolhivel[]>();
   /** Os dados que uma condição nova pode citar: o que aguarda a aprovação da proteção de dados só se mantém onde já está. */
   protected readonly disponiveis = computed(() =>
-    this.dados().filter((dado) => dado.aguardaProtecao !== true),
+    this.dados().filter((dado) => dado.soSeMantemOndeJaCitado === undefined),
   );
   /** Prefixo dos ids dos controles — único na tela, para os rótulos apontarem para eles. */
   readonly idBase = input.required<string>();

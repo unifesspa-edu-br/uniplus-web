@@ -29,10 +29,6 @@ import type { FaseQueRespondeFormulario } from '../passos/formulario/obrigatorie
  * passo do cronograma o acrescenta antes de gravar as exigências que o citam.
  */
 
-/** O prefixo do vínculo do agregado sobre grupo repetível; o sufixo é o dado de membro. */
-const VINCULO_RESUMO_DE_GRUPO = 'RESUMO_DE_GRUPO:';
-const VINCULO_REGRA_DE_CALCULO = 'REGRA_DE_CALCULO:';
-const VINCULO_INTEGRACAO = 'INTEGRACAO:';
 const NASCIMENTO_MEMBRO = 'DATA_NASCIMENTO_MEMBRO_FAMILIA';
 const IDADE_MEMBRO = 'IDADE_MEMBRO_FAMILIA';
 const MAIORIDADE_MEMBRO = 'MAIOR_IDADE_MEMBRO_FAMILIA';
@@ -103,6 +99,14 @@ export interface ProducaoDosDados {
   readonly grupos: ReadonlyMap<string, GrupoDaProducao>;
 }
 
+export function oProcessoResolve(dado: DadoComFase, producao: ProducaoDosDados): boolean {
+  if (dado.binding.startsWith('REGRA_DE_CALCULO:')) return producao.derivacoes.has(dado.codigo);
+  if (dado.binding.startsWith('INTEGRACAO:') || dado.binding.startsWith('INTEGRACAO_EXTERNA:'))
+    return false;
+  const membro = membroDoAgregado(dado);
+  return membro === null || formularioQueColeta(membro, producao) !== null;
+}
+
 /** Por que o gatilho de uma exigência não pode citar o dado na fase dela. */
 export type RecusaDeFase =
   /** O dado, ou um de que ele depende (`origem`), é conhecido numa fase que o cronograma não tem. */
@@ -116,21 +120,6 @@ export type RecusaDeFase =
   | { readonly tipo: 'FASE_POSTERIOR'; readonly dado: string; readonly faseCodigo: string }
   /** O dado vem do formulário de isenção, e o documento é de outro formulário. */
   | { readonly tipo: 'SO_DA_ISENCAO'; readonly dado: string; readonly faseCodigo: string };
-
-/**
- * Se o processo resolve o dado para o candidato: o campo de formulário, coletado ou que a
- * inscrição passa a coletar; o derivado por regra que o processo declara; o agregado cujo dado de
- * membro algum formulário coleta; o que o sistema calcula do candidato e o que a classificação
- * produz. O dado de integração não tem quem o produza.
- */
-export function oProcessoResolve(dado: DadoComFase, producao: ProducaoDosDados): boolean {
-  if (dado.binding.startsWith(VINCULO_REGRA_DE_CALCULO))
-    return producao.derivacoes.has(dado.codigo);
-  if (dado.binding.startsWith(VINCULO_INTEGRACAO)) return false;
-
-  const membro = membroDoAgregado(dado);
-  return membro === null || formularioQueColeta(membro, producao) !== null;
-}
 
 /**
  * Por que o gatilho de uma exigência não pode citar o dado onde ela é cobrada, ou `null` quando
@@ -360,7 +349,7 @@ function dependenciasDoDado(dado: string, producao: ProducaoDosDados): readonly 
 }
 
 function membroDoAgregado(dado: Pick<DadoComFase, 'binding'>): string | null {
-  return dado.binding.startsWith(VINCULO_RESUMO_DE_GRUPO)
-    ? dado.binding.slice(VINCULO_RESUMO_DE_GRUPO.length)
+  return dado.binding.startsWith('RESUMO_DE_GRUPO:')
+    ? dado.binding.slice('RESUMO_DE_GRUPO:'.length)
     : null;
 }

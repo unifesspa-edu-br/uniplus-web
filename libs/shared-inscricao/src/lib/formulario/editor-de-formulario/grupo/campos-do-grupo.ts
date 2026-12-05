@@ -1,3 +1,4 @@
+import type { LugarDaCitacao } from '../../editor-de-condicoes/condicoes/citacao-de-dado-calculado';
 import type { ModalidadesOferecidas } from '../../editor-de-condicoes/condicoes/valores-de-modalidade';
 import { camposNaParte, type CamposEditadosDoFormulario } from '../modelo/campos-editados';
 import {
@@ -129,6 +130,7 @@ export class CamposDoGrupoComponent {
   readonly conteudo = input.required<ConteudoDoFormulario>();
   readonly catalogo = input.required<readonly DadoDoFormulario[]>();
   readonly modalidades = input<ModalidadesOferecidas | null>(null);
+  readonly lugar = input<LugarDaCitacao | null>(null);
   readonly idBase = input.required<string>();
   readonly exigemResposta = input<ReadonlySet<string>>(new Set());
   readonly disabled = input<boolean>(false);
@@ -178,6 +180,12 @@ export class CamposDoGrupoComponent {
     this.paraAcrescentar().some((dado) => dado.codigo === this.escolhido()) ? this.escolhido() : '',
   );
 
+  private readonly valoresDaTela = computed(() => ({
+    comMunicipios: false,
+    modalidades: this.modalidades(),
+    lugar: this.lugar() ?? undefined,
+  }));
+
   protected readonly dadosDoCampo = computed(
     () =>
       new Map(
@@ -187,7 +195,7 @@ export class CamposDoGrupoComponent {
             this.catalogo(),
             dadosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.dadoCodigo),
             predicadosSobreRespostasAnteriores(campo),
-            { comMunicipios: false, modalidades: this.modalidades() },
+            this.valoresDaTela(),
           ),
         ]),
       ),

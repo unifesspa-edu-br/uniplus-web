@@ -77,6 +77,10 @@ describe('o catálogo na forma que o editor oferece', () => {
     expect(dadoEscolhivel(CATALOGO[2])?.coletavel).toBe(false);
   });
 
+  it('não oferece domínio dinâmico vazio sem citação', () => {
+    expect(dadosEscolhiveis([CATALOGO[3]], new Map([['MODALIDADE', []]]))).toEqual([]);
+  });
+
   it('não oferece domínio que o editor não sabe escrever, nem o dado omitido', () => {
     expect(DADOS.map((dado) => dado.codigo)).toEqual(['SEXO', 'PCD', 'FAIXA_ETARIA']);
   });
@@ -233,6 +237,40 @@ describe('EditorDeCondicoesComponent', () => {
       expect(novas).toHaveLength(2);
       expect(novas).not.toContain('PCD');
     });
+  });
+
+  describe('condição gravada fora do alcance', () => {
+    beforeEach(() => {
+      const fora = { ...DADOS[0], soSeMantemOndeJaCitado: 'FORA_DO_ALCANCE' as const };
+      fixture.componentInstance.dados.set([fora, DADOS[1]]);
+      fixture.componentInstance.condicoes.set([condicao(1, 'SEXO', 'IGUAL', '"FEMININO"')]);
+      fixture.detectChanges();
+    });
+
+    it('mantém a opção selecionada e permite editar o valor', () => {
+      const opcao = raiz.querySelector<HTMLOptionElement>('#teste-0-dado option[value="SEXO"]');
+      expect(opcao?.selected).toBe(true);
+      expect(opcao?.disabled).toBe(false);
+      expect(opcao?.textContent).toContain('fora do alcance');
+      escolher('#teste-0-valor', 'MASCULINO');
+      expect(fixture.componentInstance.condicoes()[0].valor).toBe('"MASCULINO"');
+    });
+
+    it('não oferece o dado para uma condição nova', () => {
+      botao('Acrescentar condição').click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.condicoes()[1].dado).toBe('PCD');
+    });
+  });
+
+  it('informa quando o domínio dinâmico está vazio', () => {
+    const dado = { ...DADOS[0], soSeMantemOndeJaCitado: 'DOMINIO_DINAMICO_VAZIO' as const };
+    fixture.componentInstance.dados.set([dado]);
+    fixture.componentInstance.condicoes.set([condicao(1, 'SEXO')]);
+    fixture.detectChanges();
+    const opcao = raiz.querySelector('#teste-0-dado option[value="SEXO"]');
+    expect(opcao?.textContent).toContain('sem valores disponíveis nesta fase');
+    expect(opcao?.textContent).not.toContain('fora do alcance');
   });
 
   it('todo controle tem rótulo associado e os ids não se repetem', () => {

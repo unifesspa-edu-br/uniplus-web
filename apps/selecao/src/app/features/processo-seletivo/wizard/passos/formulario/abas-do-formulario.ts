@@ -18,6 +18,7 @@ import {
   rotuloDoFormulario,
 } from './formularios-do-rascunho';
 import { leituraDe } from './leitura-do-formulario';
+import { pontosConhecidosAteAFase } from '../../shared/pontos-conhecidos-ate-a-fase';
 import { modelosQueServem, type ModeloOferecido } from './modelo-de-formulario';
 import {
   consequenciaCabe,
@@ -138,6 +139,7 @@ function faseDaAbaDo(entrada: EntradaDasAbas, formulario: FormularioDoProcessoNo
   return {
     fases: fase.opcoes,
     fase: fase.escolhida,
+    pontosConhecidos: pontosConhecidosAteAFase(entrada.fasesDoCronograma, fase.escolhida),
     faseEscolhida: escolhida,
     nomeDaFase: escolhida?.nome ?? null,
     semFaseParaDocumentos: fase.escolhida === '',

@@ -1,3 +1,4 @@
+import type { LugarDaCitacao } from '../editor-de-condicoes/condicoes/citacao-de-dado-calculado';
 import type { ModalidadesOferecidas } from '../editor-de-condicoes/condicoes/valores-de-modalidade';
 import {
   CAMINHO_DA_EXIBICAO,
@@ -203,6 +204,7 @@ const ANUNCIO_DO_CANDIDATO_INCLUIDO =
         [conteudo]="conteudo()"
         [catalogo]="catalogo()"
         [modalidades]="modalidades()"
+        [lugar]="lugar()"
         [idBase]="idBase()"
         [exigemResposta]="exigemResposta()"
         [disabled]="disabled()"
@@ -231,6 +233,7 @@ export class GrupoDoFormularioComponent {
   readonly conteudo = input.required<ConteudoDoFormulario>();
   readonly catalogo = input.required<readonly DadoDoFormulario[]>();
   readonly modalidades = input<ModalidadesOferecidas | null>(null);
+  readonly lugar = input<LugarDaCitacao | null>(null);
   readonly posicao = input.required<number>();
   readonly idBase = input.required<string>();
   readonly exigemResposta = input<ReadonlySet<string>>(new Set());
@@ -279,7 +282,7 @@ export class GrupoDoFormularioComponent {
       this.catalogo(),
       dadosCitaveisPeloGrupo(this.conteudo(), this.grupo()),
       predicadosDasRegras(this.grupo().regras),
-      { comMunicipios: false, modalidades: this.modalidades() },
+      { comMunicipios: false, modalidades: this.modalidades(), lugar: this.lugar() ?? undefined },
     ),
   );
 

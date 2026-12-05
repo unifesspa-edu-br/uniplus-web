@@ -1,3 +1,4 @@
+import { ehDadoDeCampo } from '../../editor-de-condicoes/condicoes/citacao-de-dado-calculado';
 import { todosOsCampos } from './citacoes';
 import {
   FINALIDADE_INSCRICAO,
@@ -15,8 +16,6 @@ import {
   ItemDoFormulario,
   MULTIVALORADO,
 } from './tipos';
-
-const BINDINGS_DE_CAMPO = ['CAMPO_FORMULARIO:'];
 
 /**
  * O tipo de campo do dado, que a API confere contra o domínio e a cardinalidade
@@ -78,11 +77,7 @@ export function ehColetavel(
   dado: DadoDoFormulario,
   escopo: EscopoDoCampo = ESCOPO_CANDIDATO,
 ): boolean {
-  return (
-    BINDINGS_DE_CAMPO.some((prefixo) => dado.binding.startsWith(prefixo)) &&
-    dado.escopo === escopo &&
-    tipoDeCampoDe(dado) !== null
-  );
+  return ehDadoDeCampo(dado.binding) && dado.escopo === escopo && tipoDeCampoDe(dado) !== null;
 }
 
 /**
