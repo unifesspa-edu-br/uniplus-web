@@ -76,9 +76,10 @@ it.each([
 
 it('recusa marcar lista em citação que a leitura não aceita', () => {
   const original = '> - um\n> - dois';
-  const resultado = aplicarComando(selecionar(original), 'italico');
+  const estado = selecionar(original);
+  const resultado = aplicarComando(estado, 'italico');
   expect(resultado).toEqual({ recusa: 'mudaria-o-texto' });
-  expect(lerTexto(original)).toEqual(lerTexto(original));
+  expect(lerTexto(estado.texto)).toEqual(lerTexto(original));
 });
 
 it.each([

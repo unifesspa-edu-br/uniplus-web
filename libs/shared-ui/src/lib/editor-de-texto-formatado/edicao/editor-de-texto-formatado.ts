@@ -326,8 +326,9 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     return { texto: campo.value, inicio: campo.selectionStart, fim: campo.selectionEnd };
   }
   private restaurarFoco(campo: HTMLTextAreaElement, estado: EstadoDeEdicao): void {
+    const direcao = campo.selectionDirection;
     campo.focus();
-    campo.setSelectionRange(estado.inicio, estado.fim);
+    campo.setSelectionRange(estado.inicio, estado.fim, direcao);
   }
   private apresentar(estado: EstadoDeEdicao): void {
     const campo = this.campo()?.nativeElement;

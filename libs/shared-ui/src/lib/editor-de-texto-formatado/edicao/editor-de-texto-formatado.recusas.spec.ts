@@ -9,22 +9,27 @@ import { AGENDADOR_DO_EDITOR } from './avisos-do-editor';
 import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
 
 type Tarefa = { executar: () => void; ms: number; cancelada: boolean };
-function montar(texto: string) {
-  const tarefas: Tarefa[] = [];
-  const agendar = (executar: () => void, ms: number) => {
+function criarAgendador(tarefas: Tarefa[]) {
+  return (executar: () => void, ms: number) => {
     const tarefa = { executar, ms, cancelada: false };
     tarefas.push(tarefa);
     return () => {
       tarefa.cancelada = true;
     };
   };
+}
+function configurarEditor(tarefas: Tarefa[]) {
   TestBed.configureTestingModule({
     providers: [
-      { provide: AGENDADOR_DO_EDITOR, useValue: { agendar } },
+      { provide: AGENDADOR_DO_EDITOR, useValue: { agendar: criarAgendador(tarefas) } },
       { provide: RELOGIO_DO_EDITOR, useValue: () => 0 },
     ],
   });
-  const fixture = TestBed.createComponent(EditorDeTextoFormatadoComponent);
+  return TestBed.createComponent(EditorDeTextoFormatadoComponent);
+}
+function montar(texto: string) {
+  const tarefas: Tarefa[] = [];
+  const fixture = configurarEditor(tarefas);
   fixture.componentRef.setInput('campoId', 'texto');
   fixture.componentRef.setInput('rotulo', 'Texto');
   fixture.componentInstance.writeValue(texto);
@@ -129,6 +134,21 @@ it.each(casos.map((caso) => [caso] as const))(
     expect(mensagem(tela)).toBe('');
   },
 );
+
+it('preserva a direção da seleção ao recusar formatação', () => {
+  const { fixture, tela, campo } = montar('  ');
+  campo.setSelectionRange(0, 2, 'backward');
+  botao(tela, 'Negrito').focus();
+  botao(tela, 'Negrito').click();
+  fixture.detectChanges();
+  expect(document.activeElement).toBe(campo);
+  expect([campo.selectionStart, campo.selectionEnd, campo.selectionDirection]).toEqual([
+    0,
+    2,
+    'backward',
+  ]);
+  expect(mensagem(tela)).toBe('Não foi possível aplicar o negrito: selecione um trecho com texto.');
+});
 
 it.each([false, true])('Tab sem mudança não avisa, shift=%s', (shiftKey) => {
   const { fixture, tela, campo } = montar('- primeiro');
@@ -270,7 +290,9 @@ it('anuncia Enter que mudaria palavras', () => {
   fixture.detectChanges();
   expect(evento.defaultPrevented).toBe(true);
   expect(campo.value).toBe(texto);
-  expect(mensagem(tela)).toBe(mensagemDaRecusa('mudaria-as-palavras', 'continuar-lista'));
+  expect(mensagem(tela)).toBe(
+    'Não foi possível dividir o item: a alteração mudaria as palavras do item.',
+  );
 });
 
 it('identifica alteração dos caracteres visíveis ao dividir item', () => {

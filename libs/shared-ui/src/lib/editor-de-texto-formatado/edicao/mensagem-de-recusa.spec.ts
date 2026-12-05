@@ -51,6 +51,20 @@ const acoes: Record<AcaoRecusada, true> = {
 };
 
 describe('mensagens de recusa', () => {
+  it.each([
+    [
+      'enter-com-selecao',
+      'Não foi possível dividir o item: apague ou desmarque o trecho selecionado e tente de novo.',
+    ],
+    [
+      'mudaria-as-palavras',
+      'Não foi possível dividir o item: a alteração mudaria as palavras do item.',
+    ],
+    ['mudaria-o-texto', 'Não foi possível dividir o item: a alteração mudaria o texto do item.'],
+  ] as const)('informa divisão recusada por %s', (motivo, esperado) => {
+    expect(mensagemDaRecusa(motivo, 'continuar-lista')).toBe(esperado);
+  });
+
   it.each(Object.entries(exemplos))('informa o motivo %s', (motivo, [acao, mensagem]) => {
     expect(mensagemDaRecusa(motivo as MotivoDaRecusa, acao)).toBe(mensagem);
   });
