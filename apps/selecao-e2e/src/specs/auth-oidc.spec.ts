@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { mockPermissoesEfetivas, SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
+import {
+  assertPerfilDaBarraCompleto,
+  mockPermissoesEfetivas,
+  SENHA_DAS_PERSONAS,
+} from '@uniplus/shared-e2e';
 import {
   resetPasswords,
   keycloakLogin,
@@ -67,6 +71,50 @@ test.describe('Autenticação OIDC — Seleção', () => {
       // keycloakLogin já aguarda waitForURL + load completo; assertion abaixo confirma o estado final.
       await expect(page).toHaveURL(/localhost:4200/);
       await expectUserInHeader(page, user.displayName, user.username);
+    });
+
+    test('mostra o perfil completo na navegação em telas largas e estreitas', async ({ page }) => {
+      const nome = 'Perfil fictício de acessibilidade da lista de inscrições';
+      const outroNome = 'Perfil fictício de acompanhamento dos processos seletivos';
+      await mockPermissoesEfetivas(page, ACOMPANHA);
+      await page.route('**/api/profile/me', async (rota) => {
+        if (rota.request().method() === 'OPTIONS') {
+          await rota.fulfill({
+            status: 204,
+            headers: {
+              'access-control-allow-origin': '*',
+              'access-control-allow-methods': 'GET, OPTIONS',
+              'access-control-allow-headers': 'authorization, accept',
+            },
+          });
+          return;
+        }
+        await rota.fulfill({
+          headers: { 'access-control-allow-origin': '*' },
+          json: {
+            perfis: [
+              {
+                nome,
+                escopoTipo: { codigo: 'UNIDADE', rotulo: 'Unidade' },
+                unidadeSigla: 'CEPS',
+                validaAte: null,
+                aguardaAceiteDoTermo: false,
+              },
+              {
+                nome: outroNome,
+                escopoTipo: { codigo: 'UNIDADE', rotulo: 'Unidade' },
+                unidadeSigla: 'CEPS',
+                validaAte: null,
+                aguardaAceiteDoTermo: false,
+              },
+            ],
+          },
+        });
+      });
+      await page.goto('/dashboard');
+      await keycloakLogin(page, USERS.admin.username, USERS.admin.password);
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await assertPerfilDaBarraCompleto(page, [`${nome} — CEPS`, `${outroNome} — CEPS`]);
     });
 
     test('gestor consegue autenticar e acessar a lista de processos, de onde chega às inscrições', async ({
