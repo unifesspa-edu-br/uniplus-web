@@ -13,6 +13,7 @@ export {
   dadosCitaveisPeloItem,
   dadosCitaveisPelosTermos,
   dadosOferecidos,
+  type ValoresDaTela,
   dadosQueExigemResposta,
   predicadosSobreRespostasAnteriores,
   todosOsCampos,

@@ -1,3 +1,4 @@
+import type { ModalidadesOferecidas } from '../editor-de-condicoes/condicoes/valores-de-modalidade';
 import {
   CAMINHO_DA_EXIBICAO,
   CAMINHO_DO_PREDICADO_DA_OBRIGATORIEDADE,
@@ -201,6 +202,7 @@ const ANUNCIO_DO_CANDIDATO_INCLUIDO =
         [grupo]="grupo()"
         [conteudo]="conteudo()"
         [catalogo]="catalogo()"
+        [modalidades]="modalidades()"
         [idBase]="idBase()"
         [exigemResposta]="exigemResposta()"
         [disabled]="disabled()"
@@ -228,6 +230,7 @@ export class GrupoDoFormularioComponent {
   /** O conteúdo inteiro: o que o grupo e os campos dele podem citar depende do que vem antes. */
   readonly conteudo = input.required<ConteudoDoFormulario>();
   readonly catalogo = input.required<readonly DadoDoFormulario[]>();
+  readonly modalidades = input<ModalidadesOferecidas | null>(null);
   readonly posicao = input.required<number>();
   readonly idBase = input.required<string>();
   readonly exigemResposta = input<ReadonlySet<string>>(new Set());
@@ -272,9 +275,12 @@ export class GrupoDoFormularioComponent {
   );
 
   protected readonly dadosDoGrupo = computed(() =>
-    dadosOferecidos(this.catalogo(), dadosCitaveisPeloGrupo(this.conteudo(), this.grupo()), [
-      ...predicadosDasRegras(this.grupo().regras),
-    ]),
+    dadosOferecidos(
+      this.catalogo(),
+      dadosCitaveisPeloGrupo(this.conteudo(), this.grupo()),
+      predicadosDasRegras(this.grupo().regras),
+      { comMunicipios: false, modalidades: this.modalidades() },
+    ),
   );
 
   protected readonly condicoesDaExibicao = linkedSignal<

@@ -1,3 +1,4 @@
+import type { ModalidadesOferecidas } from '../editor-de-condicoes/condicoes/valores-de-modalidade';
 import type { CamposEditadosDoFormulario, EdicaoDoFormulario } from './modelo/campos-editados';
 import {
   ChangeDetectionStrategy,
@@ -127,6 +128,7 @@ export class EditorDeFormularioComponent {
   readonly conteudo = input.required<ConteudoDoFormulario>();
   /** O catálogo de dados inteiro, desativados inclusive — os itens que já os usam precisam do nome. */
   readonly catalogo = input.required<readonly DadoDoFormulario[]>();
+  readonly modalidades = input<ModalidadesOferecidas | null>(null);
   /** A finalidade decide os blocos admitidos. */
   readonly finalidade = input.required<string>();
   /** Prefixo dos ids — único na tela. */
@@ -186,7 +188,7 @@ export class EditorDeFormularioComponent {
       dadosIndisponiveis: this.dadosIndisponiveis(),
       dadosQueExigemRespostaPorFora: this.dadosQueExigemRespostaPorFora(),
       remocoesTravadas: this.remocoesTravadas(),
-      comMunicipios: this.comMunicipios,
+      valores: { comMunicipios: this.comMunicipios, modalidades: this.modalidades() },
       tiposDeRestricao: this.tiposDeRestricao(),
     }),
   );

@@ -1,3 +1,4 @@
+import type { ModalidadesOferecidas } from '../../editor-de-condicoes/condicoes/valores-de-modalidade';
 import { camposNaParte, type CamposEditadosDoFormulario } from '../modelo/campos-editados';
 import {
   ChangeDetectionStrategy,
@@ -127,6 +128,7 @@ export class CamposDoGrupoComponent {
   /** O conteúdo inteiro: o que os campos do grupo podem citar depende do que vem antes. */
   readonly conteudo = input.required<ConteudoDoFormulario>();
   readonly catalogo = input.required<readonly DadoDoFormulario[]>();
+  readonly modalidades = input<ModalidadesOferecidas | null>(null);
   readonly idBase = input.required<string>();
   readonly exigemResposta = input<ReadonlySet<string>>(new Set());
   readonly disabled = input<boolean>(false);
@@ -185,6 +187,7 @@ export class CamposDoGrupoComponent {
             this.catalogo(),
             dadosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.dadoCodigo),
             predicadosSobreRespostasAnteriores(campo),
+            { comMunicipios: false, modalidades: this.modalidades() },
           ),
         ]),
       ),

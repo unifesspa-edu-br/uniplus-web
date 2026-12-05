@@ -1,4 +1,11 @@
 import {
+  comRotulosDosValores,
+  dominiosDeModalidade,
+  modalidadeCitavelNaInscricao,
+  rotulosDeModalidade,
+  type ModalidadesOferecidas,
+} from '../../editor-de-condicoes/condicoes/valores-de-modalidade';
+import {
   dadosEscolhiveis,
   type DadoEscolhivel,
 } from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
@@ -62,6 +69,11 @@ export function dadosCitaveisPelosTermos(conteudo: ConteudoDoFormulario): Readon
   return citaveisAntesDe(conteudo, Infinity, null);
 }
 
+export interface ValoresDaTela {
+  readonly comMunicipios: boolean;
+  readonly modalidades?: ModalidadesOferecidas | null;
+}
+
 /**
  * Os dados que um editor de condições oferece: os citáveis e os que as condições já citam — para a
  * condição gravada aparecer mesmo que o dado tenha deixado de ser citável.
@@ -70,14 +82,35 @@ export function dadosOferecidos(
   catalogo: readonly DadoDoFormulario[],
   citaveis: ReadonlySet<string>,
   predicados: readonly PredicadoNoWire[],
-  comMunicipios = false,
+  valores: ValoresDaTela = { comMunicipios: false },
 ): readonly DadoEscolhivel[] {
   const citados = new Set(predicados.flatMap(dadosDoPredicado));
-  return dadosEscolhiveis(
-    catalogo.filter((dado) => citaveis.has(dado.codigo) || citados.has(dado.codigo)),
-    new Map(),
-    [],
-    comMunicipios,
+  const dados = catalogo.filter(
+    (dado) => citados.has(dado.codigo) || dadoCitavel(dado, citaveis, valores.modalidades),
+  );
+  return dadosComValoresDaTela(dados, valores);
+}
+
+function dadoCitavel(
+  dado: DadoDoFormulario,
+  citaveis: ReadonlySet<string>,
+  modalidades: ModalidadesOferecidas | null | undefined,
+): boolean {
+  return dado.fonteValores?.codigo === 'MODALIDADE'
+    ? modalidades != null && modalidadeCitavelNaInscricao(dado)
+    : citaveis.has(dado.codigo);
+}
+
+function dadosComValoresDaTela(
+  dados: readonly DadoDoFormulario[],
+  valores: ValoresDaTela,
+): readonly DadoEscolhivel[] {
+  const modalidades = valores.modalidades;
+  const dominios = dominiosDeModalidade(dados, modalidades?.codigos ?? []);
+  const rotulos = rotulosDeModalidade(dados, modalidades?.rotulos ?? new Map());
+  return comRotulosDosValores(
+    dadosEscolhiveis(dados, dominios, [], valores.comMunicipios),
+    rotulos,
   );
 }
 

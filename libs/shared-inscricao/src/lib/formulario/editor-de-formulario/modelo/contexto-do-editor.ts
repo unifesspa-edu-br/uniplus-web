@@ -1,3 +1,4 @@
+import type { ValoresDaTela } from './citacoes';
 import {
   dadosEscolhiveis,
   nomesDoCatalogo,
@@ -46,7 +47,7 @@ export interface EntradasDoEditor {
   readonly remocoesTravadas: ReadonlyMap<string, string>;
   readonly tiposDeCampo: readonly TipoDeCampoDoVocabulario[];
   /** As condições citam município só quando o hospedeiro provê a busca de onde sai o valor. */
-  readonly comMunicipios: boolean;
+  readonly valores: ValoresDaTela;
   /** Os tipos de restrição que a API oferece por tipo de campo; o editor só os reduz, nunca os acrescenta. */
   readonly tiposDeRestricao: TiposDeRestricaoDoEditor;
 }
@@ -122,7 +123,7 @@ type Escolhiveis = (
 
 function escolhiveisDo(entradas: EntradasDoEditor): Escolhiveis {
   return (citaveis, predicados) =>
-    dadosOferecidos(entradas.catalogo, citaveis, predicados, entradas.comMunicipios);
+    dadosOferecidos(entradas.catalogo, citaveis, predicados, entradas.valores);
 }
 
 function dadosNaoColetaveisAqui(entradas: EntradasDoEditor): readonly string[] {
@@ -193,10 +194,9 @@ function dadosQueOsTermosPodemCitar(
 function regrasPropriasDosCampos(base: BaseDasRegras): ReadonlyMap<string, RegrasProprias> {
   const { entradas, conteudoParaCitacoes } = base;
   const escolhiveis = new Map(
-    dadosEscolhiveis(entradas.catalogo, new Map(), [], entradas.comMunicipios).map((dado) => [
-      dado.codigo,
-      dado,
-    ]),
+    dadosEscolhiveis(entradas.catalogo, new Map(), [], entradas.valores.comMunicipios).map(
+      (dado) => [dado.codigo, dado],
+    ),
   );
   return new Map(
     (conteudoParaCitacoes.itens ?? []).map((item) => [

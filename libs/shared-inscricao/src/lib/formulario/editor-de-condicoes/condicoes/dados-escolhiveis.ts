@@ -28,6 +28,7 @@ export interface DadoDoCatalogo {
   readonly dominio: CodigoComRotulo<string>;
   readonly valoresDominio?: readonly string[] | null;
   readonly binding: string;
+  readonly origem?: CodigoComRotulo<string>;
   /**
    * As comparações que a API admite para o dado, na ordem de oferta — a primeira é a padrão.
    * Vazia quando o dado não pode ser citado em regra.
@@ -171,12 +172,20 @@ function oferecido(
 ): DadoEscolhivel | null {
   const dado = dadoEscolhivel(view);
   if (dado === null || dado.operadoresAdmitidos.length === 0) return null;
+  if (view.fonteValores?.codigo === 'MODALIDADE') return comDominio(dado, dominiosDinamicos);
   if (dado.tipoDominio !== 'CATEGORICO_DINAMICO') return dado;
   if (comMunicipios && view.fonteValores?.codigo === FONTE_MUNICIPIOS) {
     return { ...dado, municipio: true };
   }
-  const ofertados = dominiosDinamicos.get(dado.codigo) ?? [];
-  return ofertados.length === 0 ? null : { ...dado, valores: [...ofertados] };
+  return comDominio(dado, dominiosDinamicos);
+}
+
+function comDominio(
+  dado: DadoEscolhivel,
+  dominios: ReadonlyMap<string, readonly string[]>,
+): DadoEscolhivel | null {
+  const valores = dominios.get(dado.codigo) ?? [];
+  return valores.length === 0 ? null : { ...dado, valores: [...valores] };
 }
 
 /** O nome de cada dado do catálogo, oferecido pelo editor ou não — para nomear a recusa. */

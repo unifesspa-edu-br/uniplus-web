@@ -42,6 +42,12 @@
   [leitura]="store.leituraDosTipos"
 />
 
+<ui-falha-de-leitura
+  variante="warning"
+  titulo="Modalidades não carregadas"
+  [leitura]="store.leituraDasModalidades"
+/>
+
 <cfg-modelo-formulario-identificacao
   [form]="edicao.form"
   [tiposDeProcesso]="store.tiposDeProcesso()"
@@ -60,11 +66,12 @@
   titulo="Fases, tipos de documento ou consequências não carregados"
   [leitura]="store.leituraDoVocabulario"
 />
-@if (edicao.conteudo(); as c) {
+@if (!store.catalogo.isLoading() && !store.modalidadesCarregando() && edicao.conteudo(); as c) {
 <insc-editor-de-formulario
   idBase="cfg-modelo"
   [conteudo]="c"
   [catalogo]="store.dadosDoEditor()"
+  [modalidades]="store.modalidades()"
   [finalidade]="finalidadeDoEditor(m)"
   [disabled]="edicao.edicaoTravada()"
   [recusas]="edicao.recusas()"
@@ -76,7 +83,8 @@
 
 <cfg-modelo-formulario-documentos
   [conteudo]="c"
-  [dados]="store.dados()"
+  [dados]="store.dadosDoEditor()"
+  [modalidades]="store.modalidades()"
   [fases]="store.fases()"
   [tiposDeDocumento]="store.tiposDeDocumento()"
   [consequencias]="store.consequencias()"

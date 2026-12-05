@@ -3,6 +3,7 @@ import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
+  coletarPaginas,
   ProblemI18nService,
   STATUS_HTTP,
   useApiResource,
@@ -14,6 +15,8 @@ import {
   DadoDoCatalogoDto,
   TipoFaseDto,
   ModeloFormularioView,
+  ModalidadesApi,
+  type ModalidadeDto,
   TermosConsentimentoApi,
   TipoDocumentoDto,
   TipoProcessoDto,
@@ -21,6 +24,7 @@ import {
   comEscopoPeloCodigo,
   criarVocabulario,
 } from '@uniplus/shared-data/configuracao';
+import { codigoComNome } from '@uniplus/shared-utils';
 import { SELECAO_BASE_PATH, type OpcaoDeComprovacaoDto } from '@uniplus/shared-data/selecao';
 import {
   termoDisponivelDe,
@@ -47,6 +51,13 @@ const SEM_OS_TIPOS_DE_CAMPO =
 const SEM_O_VOCABULARIO =
   'Sem as fases, os tipos de documento e as consequências do indeferimento não é possível acrescentar documentos exigidos.';
 
+function modalidadesDoCatalogo(modalidades: readonly ModalidadeDto[]) {
+  return {
+    codigos: modalidades.map(({ codigo }) => codigo),
+    rotulos: new Map(modalidades.map(({ codigo, nome }) => [codigo, codigoComNome(codigo, nome)])),
+  };
+}
+
 function leituraNoTitulo(opcoes: Omit<OpcoesDaLeitura, 'destino'>): LeituraAcompanhada {
   return acompanharLeitura({
     ...opcoes,
@@ -63,6 +74,7 @@ export class ModeloFormularioEdicaoStore {
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
   private readonly selecaoBasePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly modalidadesApi = inject(ModalidadesApi);
   private readonly termosApi = inject(TermosConsentimentoApi);
   private readonly vocabulariosApi = inject(VocabulariosDeConfiguracaoApi);
   private readonly destroyRef = inject(DestroyRef);
@@ -142,6 +154,24 @@ export class ModeloFormularioEdicaoStore {
       (recurso) => recurso.problem() !== null || recurso.error() !== undefined,
     ),
   );
+  readonly modalidades = signal<{
+    codigos: readonly string[];
+    rotulos: ReadonlyMap<string, string>;
+  }>({
+    codigos: [],
+    rotulos: new Map(),
+  });
+  readonly modalidadesComErro = signal(false);
+  readonly modalidadesCarregando = signal(true);
+  readonly leituraDasModalidades = leituraNoTitulo({
+    assunto: 'modalidades',
+    falha: falhaCom(
+      this.modalidadesComErro,
+      'Sem as modalidades não é possível declarar condições de modalidade.',
+    ),
+    pendente: this.modalidadesCarregando,
+    recarregar: () => this.carregarModalidades(),
+  });
   readonly termosDisponiveis = signal<readonly TermoDisponivel[]>([]);
   readonly termosComErro = signal(false);
   readonly termosCarregando = signal(false);
@@ -191,8 +221,21 @@ export class ModeloFormularioEdicaoStore {
   });
 
   constructor() {
+    this.carregarModalidades();
     this.carregarTermos();
     this.tiposDeCampo.carregar();
+  }
+
+  carregarModalidades(): void {
+    this.modalidadesCarregando.set(true);
+    this.modalidades.set(modalidadesDoCatalogo([]));
+    coletarPaginas((cursor) => this.modalidadesApi.listar({ limit: 100, cursor }))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((resultado) => {
+        this.modalidadesCarregando.set(false);
+        this.modalidadesComErro.set(!resultado.ok);
+        if (resultado.ok) this.modalidades.set(modalidadesDoCatalogo(resultado.data));
+      });
   }
 
   carregarTermos(): void {
