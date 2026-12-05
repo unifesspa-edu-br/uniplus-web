@@ -11,11 +11,7 @@ import {
   TermosConsentimentoApi,
   type TermoConsentimentoDto,
 } from '@uniplus/shared-data/configuracao';
-import {
-  DADO_DOCUMENTO_IDENTIFICACAO,
-  termoDisponivelDe,
-  type TermoDisponivel,
-} from '@uniplus/shared-inscricao/formulario';
+import { termoDisponivelDe, type TermoDisponivel } from '@uniplus/shared-inscricao/formulario';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 
 import {
@@ -38,13 +34,6 @@ export class CatalogosDoFormulario {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly catalogo = signal<readonly DadoCandidatoComOperadores[]>([]);
-  valoresDoDocumento(): readonly string[] | null {
-    if (this.catalogoCarregando() || this.catalogoErro() !== null) return null;
-    return (
-      this.catalogo().find((dado) => dado.codigo === DADO_DOCUMENTO_IDENTIFICACAO)
-        ?.valoresDominio ?? null
-    );
-  }
 
   readonly catalogoCarregando = signal(true);
   readonly catalogoErro = signal<string | null>(null);

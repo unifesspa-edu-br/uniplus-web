@@ -13,6 +13,7 @@ import {
   type FormularioLido,
   type PassoDaGravacao,
 } from '../passos/formulario/formulario-do-processo';
+import { semDadosBasicos } from '@uniplus/shared-inscricao/formulario';
 import { camposComImpedimentoIncompleto } from '../passos/formulario/impedimentos-do-formulario';
 import { GravacaoDoProcesso, RecursoDoProcesso } from './gravacao/gravacao-do-processo';
 import type {
@@ -67,19 +68,15 @@ export async function gravarFormulario(
   servidor: FormularioLido | null,
   desejado: FormularioDesejado,
 ): Promise<ResultadoDaGravacaoDoFormulario> {
-  const problem = problemaDosItens(servidor, desejado);
+  const problem = problemaDosItens(desejado);
   if (problem !== null) return { ok: false, problem, cabecalhoAceito: servidor !== null };
   return gravarOsPassos(destino, alvo, servidor, desejado);
 }
 
-function problemaDosItens(
-  servidor: FormularioLido | null,
-  desejado: FormularioDesejado,
-): ProblemDetails | null {
-  const { conteudo, valoresDoDocumento } = desejado;
-  const lido = servidor?.conteudo ?? conteudo;
-  if (itensParaEnvio(conteudo, lido, valoresDoDocumento) !== null) return null;
-  return camposComImpedimentoIncompleto(conteudo).length > 0
+function problemaDosItens(desejado: FormularioDesejado): ProblemDetails | null {
+  const { conteudo } = desejado;
+  if (itensParaEnvio(conteudo) !== null) return null;
+  return camposComImpedimentoIncompleto(semDadosBasicos(conteudo)).length > 0
     ? IMPEDIMENTO_INCOMPLETO
     : LIMITE_QUE_NAO_E_NUMERO;
 }
@@ -91,7 +88,7 @@ async function gravarOsPassos(
   desejado: FormularioDesejado,
 ): Promise<ResultadoDaGravacaoDoFormulario> {
   let cabecalhoAceito = servidor !== null;
-  const contexto = { ...desejado, lido: servidor?.conteudo ?? desejado.conteudo };
+  const contexto = desejado;
   for (const passo of planoDeGravacao(servidor, desejado)) {
     const resultado = await gravarPasso(destino, alvo, passo, contexto);
     if (passo === 'cabecalho' && resultado.ok) cabecalhoAceito = true;
@@ -100,7 +97,7 @@ async function gravarOsPassos(
   return { ok: true, cabecalhoAceito };
 }
 
-type FormularioNaGravacao = FormularioDesejado & { readonly lido: FormularioDesejado['conteudo'] };
+type FormularioNaGravacao = FormularioDesejado;
 
 type Gravador = (
   destino: DestinoDaGravacaoDoFormulario,
@@ -169,10 +166,8 @@ async function enviarItens(
 }
 
 function corpoDosItens(desejado: FormularioNaGravacao, semSecao: boolean) {
-  const { conteudo, lido, valoresDoDocumento } = desejado;
-  return semSecao
-    ? itensParaEnvioSemSecao(conteudo)
-    : itensParaEnvio(conteudo, lido, valoresDoDocumento);
+  const { conteudo } = desejado;
+  return semSecao ? itensParaEnvioSemSecao(conteudo) : itensParaEnvio(conteudo);
 }
 
 async function gravarTermos(

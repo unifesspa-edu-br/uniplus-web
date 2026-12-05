@@ -21,7 +21,6 @@ import type { CamposPressupostos } from './campos-pressupostos.service';
 export interface EntradasDoPlano {
   readonly citados: ReadonlySet<string>;
   readonly catalogo: readonly DadoDoFormulario[];
-  readonly valoresDoDocumento: readonly string[] | null;
   /** Os dados que os outros formulários do rascunho coletam. */
   readonly dadosDosOutrosFormularios: readonly string[];
   /** O código do formulário de inscrição declarado no rascunho e ainda não gravado; nulo sem ele. */
@@ -37,12 +36,10 @@ export class PlanoDosCamposPressupostos {
   private readonly dadosDosOutros: readonly string[];
   private readonly citados: ReadonlySet<string>;
   private readonly catalogo: readonly DadoDoFormulario[];
-  private readonly valoresDoDocumento: readonly string[] | null;
 
   constructor(servidor: ProcessoSeletivoDto, entradas: EntradasDoPlano) {
     this.citados = entradas.citados;
     this.catalogo = entradas.catalogo;
-    this.valoresDoDocumento = entradas.valoresDoDocumento;
     this.codigoParaCriar = entradas.codigoParaCriar;
     this.gravado = formularioDaInscricaoDoServidor(servidor);
     this.dadosDosOutros = dadosDosOutrosDoProcesso(servidor, this.gravado, entradas);
@@ -89,7 +86,6 @@ export class PlanoDosCamposPressupostos {
     if (this.faseDaInscricao === null) throw new Error('Fase de inscrição ausente');
     return {
       faseId: this.faseDaInscricao,
-      valoresDoDocumento: this.valoresDoDocumento,
       obrigatorio: true,
       consequenciaDaFaltaDeEnvio: null,
       conteudo: { ...this.desejado, itens: [], grupos: [], termos: [] },
@@ -111,7 +107,6 @@ export class PlanoDosCamposPressupostos {
   ): FormularioParaGravar & { readonly faseId: string } {
     return {
       ...servidor,
-      valoresDoDocumento: this.valoresDoDocumento,
       faseId,
       conteudo: this.comOsCamposQueFaltam(servidor.conteudo),
     };

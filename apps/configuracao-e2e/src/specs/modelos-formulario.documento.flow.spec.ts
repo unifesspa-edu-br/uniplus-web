@@ -4,14 +4,11 @@ import type {
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/configuracao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
-import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { mockarVocabularioDeTiposDeCampo } from '../support/api-do-vocabulario-de-tipos-de-campo';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 const IDENTIFICADOR = '01960000-0000-7000-0000-0000000000a1';
-const INSTRUCAO =
-  'Marque os documentos que o candidato pode apresentar. Nesta seção, só estas opções podem ser alteradas.';
-const MENSAGEM = 'As opções escolhidas não são aceitas.';
 const CABECALHOS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -153,25 +150,12 @@ async function responder(route: Route, status: number, corpo?: unknown): Promise
   });
 }
 
-const RECUSA = {
-  type: 'about:blank',
-  title: 'Requisição inválida',
-  status: 422,
-  code: 'uniplus.validacao',
-  errors: [
-    {
-      field: 'itens[0].regras.restricoes[0].entradas[0].valores',
-      code: 'uniplus.validacao',
-      message: MENSAGEM,
-    },
-  ],
-};
-
-async function atenderModelo(route: Route, corpos: unknown[], recusar: boolean): Promise<void> {
+async function atenderModelo(route: Route, corpos: unknown[]): Promise<void> {
   if (route.request().method() === 'OPTIONS') return responder(route, 204);
   if (route.request().method() !== 'PUT') return responder(route, 200, MODELO);
-  corpos.push(route.request().postDataJSON());
-  return recusar ? responder(route, 422, RECUSA) : responder(route, 204);
+  const corpo = route.request().postDataJSON();
+  corpos.push(corpo);
+  return responder(route, 204);
 }
 
 const RECURSOS_VAZIOS = [
@@ -193,151 +177,33 @@ async function prepararConsultas(page: Page): Promise<void> {
   );
 }
 
-async function abrirTela(page: Page): Promise<void> {
-  await page.goto(`/modelos-formulario/${IDENTIFICADOR}`);
-  const secao = page.getByRole('button', { name: '1. Dados básicos' });
-  if ((await secao.getAttribute('aria-expanded')) === 'false') {
-    await chegarAOpção(page, secao);
-    await page.keyboard.press('Enter');
-  }
-  await expect(secao).toHaveAttribute('aria-expanded', 'true');
-  await expect(grupo(page)).toBeVisible();
-}
-
-async function preparar(page: Page, recusar = false): Promise<unknown[]> {
-  const corpos: unknown[] = [];
+async function abrirModelo(page: Page, corpos: unknown[]): Promise<void> {
   await prepararConsultas(page);
   await page.route(`**/api/configuracao/admin/modelos-formulario/${IDENTIFICADOR}`, (route) =>
-    atenderModelo(route, corpos, recusar),
+    atenderModelo(route, corpos),
   );
-  await abrirTela(page);
-  return corpos;
+  await page.goto(`/modelos-formulario/${IDENTIFICADOR}`);
+  const secao = page.getByRole('button', { name: '1. Dados básicos' });
+  if ((await secao.getAttribute('aria-expanded')) === 'false') await secao.click();
 }
 
-const grupo = (page: Page): Locator =>
-  page.getByRole('group', { name: 'Opções do documento de identificação' });
-const caixa = (page: Page, nome: string): Locator =>
-  grupo(page).getByRole('checkbox', { name: nome, exact: true });
-
-async function chegarAOpção(page: Page, destino: Locator): Promise<void> {
-  for (let passo = 0; passo < 100; passo += 1) {
-    if (await destino.evaluate((elemento) => elemento === document.activeElement)) break;
-    await page.keyboard.press('Tab');
-  }
-  await expect(destino).toBeFocused();
-}
-
-async function conferirFocoVisivel(page: Page, opcao: Locator): Promise<void> {
-  const indicador = opcao.locator('~ .checkbox__box');
-  const sombraSemFoco = await indicador.evaluate(
-    (elemento) => getComputedStyle(elemento).boxShadow,
+async function salvarModelo(page: Page): Promise<number> {
+  const resposta = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().includes(IDENTIFICADOR),
   );
-  await chegarAOpção(page, opcao);
-  await expect(indicador).not.toHaveCSS('box-shadow', sombraSemFoco);
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  return (await resposta).status();
 }
 
-async function deixarTresOpcoes(page: Page): Promise<void> {
-  await chegarAOpção(page, caixa(page, OPCOES[0][1]));
-  for (const [indice, [, nome]] of OPCOES.entries()) {
-    if (indice > 0) await page.keyboard.press('Tab');
-    await expect(caixa(page, nome)).toBeFocused();
-    if (indice >= 3) {
-      await page.keyboard.press('Space');
-      await expect(caixa(page, nome)).not.toBeChecked();
-    } else {
-      await expect(caixa(page, nome)).toBeChecked();
-    }
-  }
-}
-
-async function salvarPeloTeclado(page: Page): Promise<void> {
-  const salvar = page.getByRole('button', { name: 'Salvar modelo' });
-  for (let passo = 0; passo < 100; passo += 1) {
-    if (await salvar.evaluate((elemento) => elemento === document.activeElement)) break;
-    await page.keyboard.press('Shift+Tab');
-  }
-  await expect(salvar).toBeFocused();
-  await page.keyboard.press('Enter');
-}
-
-const ITEM_ENVIADO = {
-  ...DOCUMENTO,
-  apresentacao: { ...DOCUMENTO.apresentacao, tipoDeCampo: ESCOLHA_UNICA },
-  regras: {
-    ...REGRAS,
-    obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
-    restricoes: [
-      {
-        tipo: 'OPCOES_PERMITIDAS',
-        entradas: [{ quando: null, valores: ['RG', 'CIN', 'CNH'] }],
-      },
-    ],
-  },
-};
-const CORPO_ESPERADO = {
-  descritivo: MODELO.descritivo,
-  conteudo: {
-    titulo: MODELO.conteudo.titulo,
-    paginas: [{ ...PAGINA, tipo: 'SECAO' }],
-    itens: [ITEM_ENVIADO],
-    termos: [],
-    pressupostos: [],
-    grupos: [],
-    conjuntoDeDocumentos: { documentosExigidos: [], gruposDeDocumentos: [] },
-  },
-};
-
-function conferirEnvio(corpo: unknown): void {
-  expect(corpo).toEqual(CORPO_ESPERADO);
-}
-
-async function conferirControlesBasicos(page: Page): Promise<void> {
-  const basicos = page.locator('.editor-formulario__basicos');
-  await expect(
-    basicos.locator('li').first().locator('input, select, textarea, button, a, [tabindex]'),
-  ).toHaveCount(0);
-  await expect(basicos.locator('input, select, textarea, button, a, [tabindex]')).toHaveCount(8);
-}
-
-test.describe('Modelo de formulário — opções do documento', () => {
-  test('teclado alcança a primeira opção com foco visível e alterna sua marcação', async ({
-    page,
-  }) => {
-    await preparar(page);
-    const primeira = caixa(page, 'RG');
-    await conferirFocoVisivel(page, primeira);
-    await page.keyboard.press('Space');
-    await expect(primeira).not.toBeChecked();
-    await page.keyboard.press('Space');
-    await expect(primeira).toBeChecked();
-    await conferirControlesBasicos(page);
-  });
-
-  test('leitor de tela encontra o grupo, a instrução e as oito opções marcadas', async ({
-    page,
-  }) => {
-    await preparar(page);
-    await expect(grupo(page)).toHaveAccessibleDescription(INSTRUCAO);
-    for (const [, nome] of OPCOES) await expect(caixa(page, nome)).toBeChecked();
-  });
-
-  test('envia somente o documento e a página lida ao salvar pelo teclado', async ({ page }) => {
-    const corpos = await preparar(page);
-    await deixarTresOpcoes(page);
-    await salvarPeloTeclado(page);
-    await expect.poll(() => corpos.length).toBe(1);
-    conferirEnvio(corpos[0]);
-  });
-
-  test('recusa associa a mensagem ao grupo e preserva a escolha', async ({ page }) => {
-    await preparar(page, true);
-    await deixarTresOpcoes(page);
-    await salvarPeloTeclado(page);
-    await expect(grupo(page).getByText(MENSAGEM)).toBeVisible();
-    await expect(grupo(page)).toHaveAccessibleDescription(`${INSTRUCAO} ${MENSAGEM}`);
-    for (const [, nome] of OPCOES)
-      await expect(caixa(page, nome)).toHaveAttribute('aria-invalid', 'true');
-    for (const [, nome] of OPCOES.slice(0, 3)) await expect(caixa(page, nome)).toBeChecked();
-    for (const [, nome] of OPCOES.slice(3)) await expect(caixa(page, nome)).not.toBeChecked();
-  });
+test('documento fixo é apresentado como lista e omitido da gravação', async ({ page }) => {
+  const corpos: { conteudo: { itens: unknown[]; paginas: unknown[] } }[] = [];
+  await abrirModelo(page, corpos);
+  const lista = page.getByRole('list', { name: 'Documentos de identificação aceitos' });
+  await expect(lista.getByRole('listitem')).toHaveText(['RG', 'CIN']);
+  await expect(page.locator('insc-opcoes-do-documento input')).toHaveCount(0);
+  await expect(page.getByText(/única para todos os processos/)).toBeVisible();
+  expect(await salvarModelo(page)).toBe(204);
+  await expect.poll(() => corpos.length).toBe(1);
+  expect(corpos[0].conteudo.itens).toEqual([]);
+  expect(corpos[0].conteudo.paginas).toEqual([]);
 });

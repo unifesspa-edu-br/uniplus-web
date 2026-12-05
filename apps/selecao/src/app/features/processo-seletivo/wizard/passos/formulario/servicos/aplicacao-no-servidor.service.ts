@@ -1,5 +1,4 @@
 import { prazoDeEnvio } from '../prazo-de-envio';
-import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 import { inject, Injectable } from '@angular/core';
 import { isApiOk, ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
 import type {
@@ -42,7 +41,7 @@ export type DesfechoDaAplicacao =
     };
 
 /** O cabeçalho do formulário com a fase resolvida para o id, como a gravação o compara. */
-type CabecalhoParaGravar = Omit<FormularioParaGravar, 'valoresDoDocumento'> & {
+type CabecalhoParaGravar = FormularioParaGravar & {
   readonly faseId: string;
 };
 
@@ -74,7 +73,6 @@ const SEM_RELEITURA_DEPOIS_DA_COPIA: Recusa = {
 @Injectable()
 export class AplicacaoNoServidor {
   private readonly cadastro = inject(CadastroInicial);
-  private readonly catalogo = inject(CatalogosDoFormulario);
   private readonly leitura = inject(LeituraDoProcessoNoFormulario);
   private readonly problemI18n = inject(ProblemI18nService);
 
@@ -148,7 +146,7 @@ export class AplicacaoNoServidor {
     gravado: FormularioDto | undefined,
   ): Promise<CabecalhoParaGravar | Recusa> {
     const servidor = gravado === undefined ? null : paraGravarDoServidor(gravado);
-    const completo = this.comCatalogo(desejado);
+    const completo = desejado;
     const resultado = await this.gravarModelo(processoId, codigo, servidor, completo);
     return resultado.ok
       ? desejado
@@ -167,7 +165,7 @@ export class AplicacaoNoServidor {
   ): Promise<DesfechoDoCabecalho> {
     if (copiado === undefined) return SEM_MUDANCA;
     const servidor = paraGravarDoServidor(copiado);
-    const novo = this.comCatalogo({ ...desejado, conteudo: servidor.conteudo });
+    const novo = { ...desejado, conteudo: servidor.conteudo };
     const mudou = planoDeGravacao(servidor, novo).length > 0;
     const resultado = await this.gravarModelo(processoId, codigo, servidor, novo);
     return resultado.ok
@@ -177,10 +175,6 @@ export class AplicacaoNoServidor {
 
   private gravarModelo(...argumentos: Parameters<CadastroInicial['gravarFormularioDoModelo']>) {
     return this.cadastro.gravarFormularioDoModelo(...argumentos);
-  }
-
-  private comCatalogo(desejado: CabecalhoParaGravar) {
-    return { ...desejado, valoresDoDocumento: this.catalogo.valoresDoDocumento() };
   }
 
   private avisoDaRecusa(problem: ProblemDetails): string {

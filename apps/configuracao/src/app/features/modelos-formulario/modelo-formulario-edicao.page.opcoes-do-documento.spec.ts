@@ -1,10 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture } from '@angular/core/testing';
-import {
-  TipoDeCampoCodigo,
-  TipoPaginaFormularioCodigo,
-  TipoRestricaoValorCodigo,
-} from '@uniplus/shared-data/configuracao';
+import { TipoDeCampoCodigo, TipoRestricaoValorCodigo } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { valorDeTeste } from '../../shared/contrato/valor-de-teste.testing';
 import { DADO_OPCAO } from './vocabulario-do-modelo.testing';
@@ -14,7 +10,6 @@ import {
   modelo,
   montarTelaDeEdicao,
   propagarAlteracoes,
-  PROBLEMA,
   responderCarga,
   salvar,
   SEM_REGRAS_DO_CAMPO,
@@ -76,25 +71,6 @@ const corpoSemAlteracao = {
     conjuntoDeDocumentos: { documentosExigidos: [], gruposDeDocumentos: [] },
   },
 };
-const paginaEnviada = { ...pagina, tipo: TipoPaginaFormularioCodigo.SECAO };
-const documentoEnviado = {
-  ...documento,
-  apresentacao: { ...documento.apresentacao, tipoDeCampo: TipoDeCampoCodigo.TEXTO },
-  regras: {
-    ...SEM_REGRAS_DO_CAMPO,
-    obrigatoriedade: { tipo: SEM_REGRAS_DO_CAMPO.obrigatoriedade.tipo.codigo, predicado: null },
-    restricoes: [
-      {
-        tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
-        entradas: [{ quando: null, valores: ['RG', 'CIN', 'CNH'] }],
-      },
-    ],
-  },
-};
-const corpoAlterado = {
-  ...corpoSemAlteracao,
-  conteudo: { ...corpoSemAlteracao.conteudo, paginas: [paginaEnviada], itens: [documentoEnviado] },
-};
 const documentoLidoComOpcaoForaDaLista = {
   ...documento,
   regras: {
@@ -119,36 +95,46 @@ const modeloComOpcaoForaDaLista = {
     itens: [modelo.conteudo.itens[0], documentoLidoComOpcaoForaDaLista],
   },
 };
-function corpoComOpcoes(opcoes: string[]) {
-  const restricoes = [
-    {
-      tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
-      entradas: [{ quando: null, valores: opcoes }],
-    },
-  ];
-  const item = { ...documentoEnviado, regras: { ...documentoEnviado.regras, restricoes } };
-  return { ...corpoAlterado, conteudo: { ...corpoAlterado.conteudo, itens: [item] } };
+async function carregarModelo(
+  fixture: ComponentFixture<ModeloFormularioEdicaoPage>,
+  controller: HttpTestingController,
+  modeloLido: typeof modeloComDocumento,
+) {
+  responderCarga(controller, { modelo: modeloLido, dadosExtras: [catalogo] });
+  return propagarAlteracoes(fixture);
 }
-const recusa = JSON.stringify({
-  status: 422,
-  title: 'Requisição inválida',
-  code: 'uniplus.validacao',
-  errors: [
-    {
-      field: 'conteudo.itens[0].regras.restricoes[0].entradas[0].valores',
-      code: 'x',
-      message: 'As opções escolhidas foram recusadas.',
-    },
-  ],
-});
 
-function opcoesMarcadas(tela: HTMLElement): boolean[] {
-  return Array.from(tela.querySelectorAll<HTMLInputElement>('insc-opcoes-do-documento input')).map(
-    (opcao) => opcao.checked,
+async function concluirGravacao(
+  fixture: ComponentFixture<ModeloFormularioEdicaoPage>,
+  controller: HttpTestingController,
+  modeloLido: typeof modeloComDocumento,
+) {
+  await propagarAlteracoes(fixture);
+  controller
+    .expectOne((requisicao) => requisicao.method === 'GET' && requisicao.url.endsWith(modelo.id))
+    .flush(modeloLido);
+}
+
+async function alterarTitulo(
+  fixture: ComponentFixture<ModeloFormularioEdicaoPage>,
+  tela: HTMLElement,
+) {
+  const titulo = tela.querySelector<HTMLInputElement>(
+    'insc-editor-de-formulario input#cfg-modelo-titulo',
   );
+  if (titulo === null) throw new Error('Campo de título ausente.');
+  titulo.value = 'Inscrição atualizada';
+  titulo.dispatchEvent(new Event('input'));
+  await propagarAlteracoes(fixture);
 }
 
-describe('Opções do documento na edição do modelo', () => {
+function documentoNaTela(tela: HTMLElement): Element {
+  const documento = tela.querySelector('insc-opcoes-do-documento');
+  if (documento === null) throw new Error('Documento ausente.');
+  return documento;
+}
+
+describe('Documento de identificação na edição do modelo', () => {
   let fixture: ComponentFixture<ModeloFormularioEdicaoPage>;
   let controller: HttpTestingController;
   beforeEach(() => {
@@ -156,77 +142,33 @@ describe('Opções do documento na edição do modelo', () => {
   });
   afterEach(() => controller.verify());
 
-  async function carregar(): Promise<HTMLElement> {
-    responderCarga(controller, { modelo: modeloComDocumento, dadosExtras: [catalogo] });
-    return propagarAlteracoes(fixture);
-  }
-
-  async function escolherTres(tela: HTMLElement): Promise<void> {
-    const opcoes = tela.querySelectorAll<HTMLInputElement>('insc-opcoes-do-documento input');
-    for (const opcao of Array.from(opcoes).slice(3)) {
-      opcao.click();
-      await propagarAlteracoes(fixture);
-    }
-  }
-
-  async function salvarComOpcaoForaDaLista(indice: number) {
-    responderCarga(controller, { modelo: modeloComOpcaoForaDaLista, dadosExtras: [catalogo] });
-    const tela = await propagarAlteracoes(fixture);
-    tela.querySelectorAll<HTMLInputElement>('insc-opcoes-do-documento input')[indice].click();
-    await propagarAlteracoes(fixture);
+  it('altera o título e envia o pedido sem o documento', async () => {
+    const tela = await carregarModelo(fixture, controller, modeloComDocumento);
+    await alterarTitulo(fixture, tela);
     salvar(tela);
     const pedido = controller.expectOne((requisicao) => requisicao.method === 'PUT');
-    return pedido;
-  }
-
-  it('envia a opção fora da lista ao desmarcar RG', async () => {
-    const pedido = await salvarComOpcaoForaDaLista(0);
-    expect(pedido.request.body).toEqual(corpoComOpcoes(['DESCONHECIDO']));
-    pedido.flush(recusa, PROBLEMA);
-  });
-
-  it('retira do envio a opção fora da lista quando ela é desmarcada', async () => {
-    const pedido = await salvarComOpcaoForaDaLista(8);
-    expect(pedido.request.body).toEqual(corpoComOpcoes(['RG']));
-    pedido.flush(recusa, PROBLEMA);
-  });
-
-  it('omite a seção básica quando as opções não mudaram', async () => {
-    const tela = await carregar();
-    salvar(tela);
-    const pedido = controller.expectOne((requisicao) => requisicao.method === 'PUT');
-    expect(pedido.request.body).toEqual(corpoSemAlteracao);
+    expect(pedido.request.body).toEqual({
+      ...corpoSemAlteracao,
+      conteudo: { ...corpoSemAlteracao.conteudo, titulo: 'Inscrição atualizada' },
+    });
     pedido.flush(null, { status: 204, statusText: 'No Content' });
-    await propagarAlteracoes(fixture);
-    controller
-      .expectOne((requisicao) => requisicao.method === 'GET' && requisicao.url.endsWith(modelo.id))
-      .flush(modeloComDocumento);
+    await concluirGravacao(fixture, controller, modeloComDocumento);
   });
 
-  it('envia a página lida e somente o documento com as opções escolhidas', async () => {
-    const tela = await carregar();
-    await escolherTres(tela);
-    salvar(tela);
-    const pedido = controller.expectOne((requisicao) => requisicao.method === 'PUT');
-    expect(pedido.request.body).toEqual(corpoAlterado);
-    pedido.flush(null, { status: 204, statusText: 'No Content' });
-    await propagarAlteracoes(fixture);
-    controller
-      .expectOne((requisicao) => requisicao.method === 'GET' && requisicao.url.endsWith(modelo.id))
-      .flush(modeloComDocumento);
-  });
-
-  it('mostra a recusa da opção junto do grupo e preserva a escolha', async () => {
-    const tela = await carregar();
-    await escolherTres(tela);
-    salvar(tela);
-    const pedido = controller.expectOne((requisicao) => requisicao.method === 'PUT');
-    expect(pedido.request.body).toEqual(corpoAlterado);
-    pedido.flush(recusa, PROBLEMA);
-    await propagarAlteracoes(fixture);
-    expect(tela.querySelector('insc-opcoes-do-documento ul li')?.textContent?.trim()).toBe(
-      'As opções escolhidas foram recusadas.',
-    );
-    expect(opcoesMarcadas(tela)).toEqual([true, true, true, false, false, false, false, false]);
-  });
+  it.each([modeloComDocumento, modeloComOpcaoForaDaLista])(
+    'apresenta a lista fixa e salva o modelo sem os dados básicos',
+    async (modeloLido) => {
+      const tela = await carregarModelo(fixture, controller, modeloLido);
+      const documento = documentoNaTela(tela);
+      expect([...documento.querySelectorAll('li')].map((item) => item.textContent?.trim())).toEqual(
+        ['RG', 'CIN'],
+      );
+      expect(documento.querySelector('input')).toBeNull();
+      salvar(tela);
+      const pedido = controller.expectOne((requisicao) => requisicao.method === 'PUT');
+      expect(pedido.request.body).toEqual(corpoSemAlteracao);
+      pedido.flush(null, { status: 204, statusText: 'No Content' });
+      await concluirGravacao(fixture, controller, modeloLido);
+    },
+  );
 });

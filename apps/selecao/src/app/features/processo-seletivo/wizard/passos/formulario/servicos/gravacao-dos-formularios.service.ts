@@ -29,13 +29,11 @@ import {
 import { comOQueOServidorTem, comOsFormulariosGravados } from '../formularios-do-rascunho';
 import { ordemDeGravacao } from '../ordem-de-gravacao';
 import { LeituraDoProcessoNoFormulario } from './leitura-do-processo-no-formulario.service';
-import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 import { distribuirRecusasDaGravacao } from './recusas-da-gravacao';
 import { semChave } from './sem-chave';
 
 /** O que a gravação de um formulário precisa: o código, a fase, a obrigatoriedade e o conteúdo desejado. */
-export interface FormularioParaEnviar
-  extends Omit<CabecalhoParaGravar, 'faseId' | 'valoresDoDocumento'> {
+export interface FormularioParaEnviar extends Omit<CabecalhoParaGravar, 'faseId'> {
   readonly codigo: string;
   /** Como as mensagens nomeiam o formulário, já entre aspas. */
   readonly nome: string;
@@ -57,7 +55,6 @@ export interface FormularioParaEnviar
 export class GravacaoDosFormularios {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
-  private readonly catalogo = inject(CatalogosDoFormulario);
   private readonly leitura = inject(LeituraDoProcessoNoFormulario);
   private readonly documentosExigidos = inject(GravacaoDasExigenciasDocumentais);
   private readonly problemI18n = inject(ProblemI18nService);
@@ -142,7 +139,7 @@ export class GravacaoDosFormularios {
       processoId,
       formulario.codigo,
       gravado === null ? null : paraGravarDoServidor(gravado),
-      { ...formulario, valoresDoDocumento: this.catalogo.valoresDoDocumento() },
+      formulario,
     );
   }
 

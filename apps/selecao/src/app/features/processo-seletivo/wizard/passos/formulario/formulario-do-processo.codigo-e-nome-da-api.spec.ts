@@ -93,13 +93,7 @@ describe('formulário do processo lê o código quando a API devolve código e n
   });
 
   it('envia os itens completos com o código da restrição', () => {
-    expect(
-      itensParaEnvio(
-        conteudoDoFormulario(comCodigosERotulos),
-        conteudoDoFormulario(comCodigosERotulos),
-        [],
-      ),
-    ).toEqual({
+    expect(itensParaEnvio(conteudoDoFormulario(comCodigosERotulos))).toEqual({
       itens: [itemLido],
       grupos: [],
     });

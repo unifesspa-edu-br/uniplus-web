@@ -69,7 +69,6 @@ function iniciarGravacao(montagem: ReturnType<typeof montarPagina>) {
   const gravacao = montagem.fixture.debugElement.injector.get(GravacaoDoProcesso);
   const resultado = gravarNoPasso(montagem.store, () =>
     gravarFormulario({ gravacao, api }, { processoSeletivoId: 'p1', codigo: 'INSCRICAO' }, null, {
-      valoresDoDocumento: [],
       faseId: 'F1',
       obrigatorio: true,
       consequenciaDaFaltaDeEnvio: null,

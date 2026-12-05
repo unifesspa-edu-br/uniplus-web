@@ -27,14 +27,19 @@ describe('Página dos dados básicos', () => {
     cenario.detectar();
   });
 
-  it('oferece apenas as oito caixas e explica a exceção', () => {
+  it('apresenta a lista fixa sem controles', () => {
     const corpo = cenario.tela.querySelector('#f-pagina-DADOS_BASICOS-corpo') as HTMLElement;
     const tipos = [...corpo.querySelectorAll('input, select, textarea, button')].map((controle) =>
       controle.getAttribute('type'),
     );
-    expect(tipos).toEqual(valores.map(() => 'checkbox'));
+    expect(tipos).toEqual([]);
+    expect(
+      [...corpo.querySelectorAll('insc-opcoes-do-documento li')].map((item) =>
+        item.textContent?.trim(),
+      ),
+    ).toEqual(['RG', 'CIN']);
     expect(textoDeAjuda(corpo)).toBe(
-      'Os dados de identificação e contato que toda inscrição coleta. O sistema mantém esta seção; nela, só as opções do documento de identificação podem ser escolhidas.',
+      'Os dados de identificação e contato que toda inscrição coleta. O sistema mantém esta seção.',
     );
   });
 });

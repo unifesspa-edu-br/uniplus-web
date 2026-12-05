@@ -1,81 +1,22 @@
-import type { TipoRestricaoValorCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import { conteudo, item, secao } from './conteudos-de-exemplo.testing';
-import { conteudoParaEnvio, semDadosBasicosInalterados } from './envio';
+import { conteudoParaEnvio, semDadosBasicos } from './envio';
 import type { GrupoDoFormulario } from './tipos';
 
-describe('semDadosBasicosInalterados', () => {
-  const valores = [
-    'RG',
-    'CIN',
-    'CNH',
-    'TRABALHO',
-    'CONSELHO',
-    'PASSAPORTE',
-    'FUNCIONAL',
-    'MILITAR',
-  ];
-  const paginaBasica = secao('DADOS_BASICOS', 0);
-  const pagina = secao('S1', 1);
-  const nome = item('NOME', 0, 'DADOS_BASICOS');
-  const documento = item('DOCUMENTO_IDENTIFICACAO', 1, 'DADOS_BASICOS');
-  const outro = item('A', 2, 'S1');
-  const original = conteudo({ paginas: [paginaBasica, pagina], itens: [nome, documento, outro] });
-  const somenteOutros = conteudo({ paginas: [pagina], itens: [outro] });
-  const codigo: `${TipoRestricaoValorCodigo}` = 'OPCOES_PERMITIDAS';
-  const comOpcoes = (opcoes: string[]) => ({
-    ...documento,
-    regras: {
-      ...documento.regras,
-      restricoes: [{ tipo: codigo, entradas: [{ quando: null, valores: opcoes }] }],
-    },
-  });
-
-  it('sem catálogo retira a seção quando ambos não têm restrição', () => {
-    expect(semDadosBasicosInalterados(original, original, null)).toEqual(somenteOutros);
-  });
-
-  it('sem catálogo envia a restrição acrescentada', () => {
-    const alterado = comOpcoes(valores);
-    const atual = { ...original, itens: [nome, alterado, outro] };
-    const esperado = conteudo({ paginas: [pagina, paginaBasica], itens: [outro, alterado] });
-    expect(semDadosBasicosInalterados(atual, original, null)).toEqual(esperado);
-  });
-
-  it('retira a seção quando as opções não mudaram', () => {
-    expect(semDadosBasicosInalterados(original, original, valores)).toEqual(somenteOutros);
-  });
-
-  it('envia a página lida e somente o documento alterado com a ordem lida', () => {
-    const alterado = { ...comOpcoes(['RG', 'CIN']), ordem: 7 };
-    const atual = conteudo({
-      paginas: [secao('DADOS_BASICOS', 8), pagina],
-      itens: [nome, alterado, outro],
+describe('semDadosBasicos', () => {
+  it('omite os dados básicos mesmo quando o documento antigo tem outra lista', () => {
+    const basica = secao('DADOS_BASICOS', 0);
+    const pagina = secao('S1', 1);
+    const documento = item('DOCUMENTO_IDENTIFICACAO', 0, 'DADOS_BASICOS', {
+      regras: {
+        restricoes: [{ tipo: 'OPCOES_PERMITIDAS', entradas: [{ quando: null, valores: ['CNH'] }] }],
+      },
     });
-    const esperado = conteudo({
-      paginas: [pagina, paginaBasica],
-      itens: [outro, { ...alterado, ordem: 1 }],
-    });
-
-    expect(semDadosBasicosInalterados(atual, original, valores)).toEqual(esperado);
-  });
-
-  it('retira a seção ao restabelecer todas as opções em outra ordem', () => {
-    const atual = { ...original, itens: [nome, comOpcoes([...valores].reverse()), outro] };
-
-    expect(semDadosBasicosInalterados(atual, original, valores)).toEqual(somenteOutros);
-  });
-
-  it('envia o documento quando todas as opções substituem uma restrição anterior', () => {
-    const lido = { ...original, itens: [nome, comOpcoes(['RG']), outro] };
-    const atual = { ...original, itens: [nome, comOpcoes(valores), outro] };
-    const esperado = conteudo({
-      paginas: [pagina, paginaBasica],
-      itens: [outro, comOpcoes(valores)],
-    });
-
-    expect(semDadosBasicosInalterados(atual, lido, valores)).toEqual(esperado);
+    const outro = item('A', 1, 'S1');
+    expect(
+      semDadosBasicos(conteudo({ paginas: [basica, pagina], itens: [documento, outro] })),
+    ).toEqual(conteudo({ paginas: [pagina], itens: [outro] }));
   });
 });
 

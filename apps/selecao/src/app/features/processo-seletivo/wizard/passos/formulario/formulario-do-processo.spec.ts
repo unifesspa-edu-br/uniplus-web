@@ -112,6 +112,33 @@ const inscricao: FormularioDto = {
   termos: [],
 };
 
+const faixaDeData = {
+  tipo: TipoRestricaoValorCodigo.FAIXA_DE_DATA,
+  minimo: null,
+  maximo: null,
+  entradas: null,
+  dados: null,
+  dataMinima: { ancora: 'ENVIO', data: null, anos: -120, dias: 0 },
+  dataMaxima: { ancora: 'DATA_FIXA', data: '2030-12-31', anos: 0, dias: 0 },
+};
+const inscricaoComFaixaDeData: FormularioDto = {
+  ...inscricao,
+  coleta: {
+    itens: [
+      dado('NASCIMENTO', 0, 'S1', {
+        apresentacao: {
+          rotulo: 'NASCIMENTO',
+          tipoDeCampo: rotulado(TipoDeCampoCodigo.DATA),
+          ajuda: null,
+          pedirConfirmacao: false,
+        },
+        regras: regras({ restricoes: [{ ...faixaDeData, tipo: rotulado(faixaDeData.tipo) }] }),
+      }),
+    ],
+    grupos: [],
+  },
+};
+
 describe('formulário do processo no editor', () => {
   it('preserva o prazo de envio lido ao gravar o cabeçalho', () => {
     const prazo = { inicioDoEnvio: '2027-01-01T12:00:00Z', fimDoEnvio: '2027-01-10T12:00:00Z' };
@@ -137,11 +164,7 @@ describe('formulário do processo no editor', () => {
   });
 
   it('o envio dos itens vai sem os dados básicos, que a API repõe, e sempre com a lista de grupos', () => {
-    const enviado = itensParaEnvio(
-      conteudoDoFormulario(inscricao),
-      conteudoDoFormulario(inscricao),
-      [],
-    );
+    const enviado = itensParaEnvio(conteudoDoFormulario(inscricao));
     if (enviado === null) throw new Error('Esperava o corpo dos itens.');
 
     expect(enviado.itens.map((i) => i.dadoCodigo)).toEqual(['A', 'B']);
@@ -151,7 +174,6 @@ describe('formulário do processo no editor', () => {
 
 describe('planoDeGravacao', () => {
   const servidor = {
-    valoresDoDocumento: [],
     faseId: 'F1',
     obrigatorio: true,
     consequenciaDaFaltaDeEnvio: null,
@@ -297,41 +319,10 @@ describe('planoDeGravacao', () => {
   });
 
   it('a faixa de data lida do processo volta inteira no envio, com os dois limites', () => {
-    const faixa = {
-      tipo: TipoRestricaoValorCodigo.FAIXA_DE_DATA,
-      minimo: null,
-      maximo: null,
-      entradas: null,
-      dados: null,
-      dataMinima: { ancora: 'ENVIO', data: null, anos: -120, dias: 0 },
-      dataMaxima: { ancora: 'DATA_FIXA', data: '2030-12-31', anos: 0, dias: 0 },
-    };
-    const comFaixa: FormularioDto = {
-      ...inscricao,
-      coleta: {
-        itens: [
-          dado('NASCIMENTO', 0, 'S1', {
-            apresentacao: {
-              rotulo: 'NASCIMENTO',
-              tipoDeCampo: rotulado(TipoDeCampoCodigo.DATA),
-              ajuda: null,
-              pedirConfirmacao: false,
-            },
-            regras: regras({ restricoes: [{ ...faixa, tipo: rotulado(faixa.tipo) }] }),
-          }),
-        ],
-        grupos: [],
-      },
-    };
-
-    const enviado = itensParaEnvio(
-      conteudoDoFormulario(comFaixa),
-      conteudoDoFormulario(comFaixa),
-      [],
-    );
+    const enviado = itensParaEnvio(conteudoDoFormulario(inscricaoComFaixaDeData));
     if (enviado === null) throw new Error('Esperava o corpo dos itens.');
 
-    expect(enviado.itens[0].regras?.restricoes).toEqual([faixa]);
+    expect(enviado.itens[0].regras?.restricoes).toEqual([faixaDeData]);
   });
 
   it('não monta o corpo dos itens quando um limite digitado não é número', () => {
@@ -347,7 +338,7 @@ describe('planoDeGravacao', () => {
       })),
     };
 
-    expect(itensParaEnvio(comTexto, comTexto, [])).toBeNull();
+    expect(itensParaEnvio(comTexto)).toBeNull();
   });
 });
 

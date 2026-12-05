@@ -40,12 +40,7 @@ export {
   blocosAdmitidos,
   conteudoInicial,
 } from './modelo/constantes';
-export {
-  conteudoParaEnvio,
-  numeroDigitadoInvalido,
-  semDadosBasicos,
-  semDadosBasicosInalterados,
-} from './modelo/envio';
+export { conteudoParaEnvio, numeroDigitadoInvalido, semDadosBasicos } from './modelo/envio';
 export {
   DADO_PARENTESCO,
   MAXIMO_DE_CAMPOS_DO_GRUPO,
