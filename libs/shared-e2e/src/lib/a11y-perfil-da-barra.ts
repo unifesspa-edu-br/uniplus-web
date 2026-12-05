@@ -4,6 +4,9 @@ import { aplicarEspacamento, removerEspacamento } from './a11y-espacamento-de-te
 import { instalarSondaCompleta } from './sonda-de-verificacoes';
 import { NOME_DA_SONDA, type SondaDoNavegador } from './sonda-do-navegador';
 
+/** Prazo para a gaveta terminar de animar antes de a geometria ser conferida. */
+const PRAZO_DA_GEOMETRIA = 2_000;
+
 /** Confere o perfil e o nome nas apresentações e ampliações da navegação. */
 export async function assertPerfilDaBarraCompleto(
   page: Page,
@@ -81,9 +84,11 @@ async function verificarMenuDaConta(page: Page, perfis: readonly string[]): Prom
 
 async function verificarTextoInteiro(texto: Locator): Promise<void> {
   await expect(texto).toBeVisible();
-  expect(await texto.evaluate(textoDentroDaJanela)).toBe(true);
-  expect((await texto.evaluate(medirAncestrais)).every(ancestralNaoCorta)).toBe(true);
-  expect(await texto.evaluate(textoSemSobreposicao)).toBe(true);
+  await expect(async () => {
+    expect(await texto.evaluate(textoDentroDaJanela)).toBe(true);
+    expect((await texto.evaluate(medirAncestrais)).every(ancestralNaoCorta)).toBe(true);
+    expect(await texto.evaluate(textoSemSobreposicao)).toBe(true);
+  }).toPass({ timeout: PRAZO_DA_GEOMETRIA });
 }
 
 function textoDentroDaJanela(elemento: Element): boolean {
@@ -144,7 +149,9 @@ function textoSemSobreposicao(elemento: Element): boolean {
 }
 
 async function verificarQuebra(texto: Locator): Promise<void> {
-  expect(await texto.evaluate(perfilQuebraQuandoNecessario)).toBe(true);
+  await expect(async () => {
+    expect(await texto.evaluate(perfilQuebraQuandoNecessario)).toBe(true);
+  }).toPass({ timeout: PRAZO_DA_GEOMETRIA });
 }
 
 function perfilQuebraQuandoNecessario(elemento: Element): boolean {
