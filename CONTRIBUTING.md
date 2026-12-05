@@ -233,11 +233,11 @@ Todos os comandos acima devem passar antes de abrir o PR.
 Quem muda contrato (copiar um `openapi.<módulo>.json` da API, regerar o cliente ou ajustar a tela a um campo novo da API) roda também, antes de abrir o PR:
 
 ```bash
-# Confere se as cópias de libs/shared-data/openapi são as da main do uniplus-api (exige o gh logado)
+# Confere todas as cópias de contracts/ em libs/shared-data/openapi (exige o gh logado)
 npx nx run shared-data:contract-copies-check
 ```
 
-Sai com 1 se alguma cópia diverge (o erro diz quais módulos) e com 2 se não conseguiu verificar (sem rede ou sem login do `gh`). O CI roda a mesma verificação no job `contract-copies-check`, que o check `main` exige: se a cópia de algum módulo estiver atrasada em relação à `main` da API, o job falha e a mensagem nomeia o módulo. Quando a API publica um contrato novo, as cópias da web precisam ser atualizadas antes de integrar qualquer outra mudança.
+Sai com 1 se uma cópia diverge ou se há arquivo de cópia não registrado, nomeando o arquivo. Sai com 2 se não conseguiu verificar, por exemplo, por arquivo ausente, falta de rede ou de login do `gh`. O CI roda a mesma verificação no job `contract-copies-check`, exigido pelo check `main`. Depois que uma mudança da API é integrada, confira a sincronização de todos os arquivos pela lista `libs/shared-data/scripts/contract-copies.txt`, mesmo quando a web não usa algum deles. Quando a API publica um contrato novo ou muda um arquivo copiado, sincronize as cópias divergentes antes de integrar qualquer outra mudança. Ao registrar uma cópia nova nessa lista, confira se ela está protegida de formatação no `.prettierignore`. Os arquivos `*.openapi.json` diretamente em `libs/shared-data/openapi` e a pasta `libs/shared-data/openapi/exemplos` já estão protegidos; para uma cópia em outra pasta ou com outro nome, acrescente uma entrada ao `.prettierignore`.
 
 O `build` das apps confere os templates (`ngc`), o `typecheck` confere o código e o `typecheck-spec` confere os specs. A [ADR-0033](docs/adrs/0033-conferencia-dos-testes-com-o-contrato-da-api.md) propõe conferir os testes que simulam a API contra o contrato versionado em `libs/shared-data/openapi`, nos projetos migrados.
 
