@@ -52,42 +52,9 @@
             }}</span>
           }
         </label>
-
-        <label class="field">
-          <span class="field__label">Forma de aceite do rascunho</span>
-          <select
-            id="termo-novo-formaAceite"
-            class="select"
-            formControlName="formaAceite"
-            [attr.aria-describedby]="
-              'termo-novo-formaAceite-dica' +
-              (erroDoCampo('formaAceite') ? ' termo-novo-formaAceite-erro' : '')
-            "
-            [attr.aria-invalid]="erroDoCampo('formaAceite') ? 'true' : null"
-          >
-            @for (opcao of formasAceite.opcoes(); track opcao.codigo) {
-              <option [value]="opcao.codigo">{{ opcao.rotulo }}</option>
-            }
-          </select>
-          <ui-falha-de-leitura-do-campo [leitura]="leituraDasFormas" />
-          @if (erroDoCampo('formaAceite')) {
-            <span id="termo-novo-formaAceite-erro" class="field__error">{{
-              erroDoCampo('formaAceite')
-            }}</span>
-          }
-          <span
-            id="termo-novo-formaAceite-dica"
-            class="field__hint"
-            title="A recusa por forma não resolvida é regra de publicação do processo, não deste cadastro."
-          >
-            A forma de aceite pode ser definida até a promoção final do processo.
-          </span>
-        </label>
       </div>
     </section>
   </fieldset>
-
-  <p class="field__hint" role="status">{{ envioAdiado.mensagem() }}</p>
 
   <div class="form-drawer__footer">
     <button

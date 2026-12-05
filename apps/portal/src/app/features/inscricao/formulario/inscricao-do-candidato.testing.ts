@@ -85,11 +85,6 @@ export const FORMULARIO_DE_INSCRICAO_MOCK: FormularioApresentadoDoProcessoDto = 
           nome: 'Declaração de veracidade',
           texto: 'Declaro que as informações prestadas são verdadeiras.',
           baseLegal: 'Edital do processo seletivo',
-          formaAceite: {
-            codigo:
-              'A_DEFINIR' as FormularioApresentadoDoProcessoDto['formulario']['termos'][number]['conteudo']['formaAceite']['codigo'],
-            rotulo: 'Aceite de teste',
-          },
           hashVersao: 'sha256-veracidade-v1',
         },
       },

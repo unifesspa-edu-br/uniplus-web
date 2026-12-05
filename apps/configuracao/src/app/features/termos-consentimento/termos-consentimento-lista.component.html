@@ -43,12 +43,11 @@
     <div class="table-responsive">
       <table>
         <caption class="sr-only">
-          Termos de consentimento, com forma de aceite e status de revisão
+          Termos de consentimento, com status de revisão
         </caption>
         <thead>
           <tr>
             <th scope="col">Nome</th>
-            <th scope="col">Forma de aceite</th>
             <th scope="col">Status de revisão</th>
             <th scope="col"><span class="sr-only">Ações</span></th>
           </tr>
@@ -58,11 +57,6 @@
             <tr>
               <td data-label="Nome">
                 <div class="table-responsive__primary">{{ t.nome }}</div>
-              </td>
-              <td data-label="Forma de aceite">
-                <ui-tag [variant]="formaAceiteVariante(t.formaAceiteRascunho.codigo)">
-                  {{ t.formaAceiteRascunho.rotulo }}
-                </ui-tag>
               </td>
               <td data-label="Status de revisão">
                 <ui-tag [variant]="t.revisado ? 'success' : 'warning'">

@@ -2424,22 +2424,6 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/vocabularios/formas-aceite": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get: operations["ListarFormasDeAceite"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
     readonly "/api/configuracao/vocabularios/naturezas-conceito": {
         readonly parameters: {
             readonly query?: never;
@@ -3109,7 +3093,6 @@ export interface components {
             readonly nome: string;
             readonly texto: string;
             readonly baseLegal: string;
-            readonly formaAceite: components["schemas"]["FormaAceite"];
             readonly hashVersao: string;
         };
         readonly CorrecaoDeValorDominioInput: {
@@ -3348,7 +3331,6 @@ export interface components {
             readonly nome: string;
             readonly textoRascunho?: null | string;
             readonly baseLegalRascunho?: null | string;
-            readonly formaAceiteRascunho?: null | components["schemas"]["FormaAceiteCodigo"];
         };
         readonly CriarTipoBancaCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3756,7 +3738,6 @@ export interface components {
             readonly id: string;
             readonly textoRascunho?: null | string;
             readonly baseLegalRascunho?: null | string;
-            readonly formaAceiteRascunho?: null | components["schemas"]["FormaAceiteCodigo"];
         };
         readonly EfeitoNaAnaliseDoDocumento: {
             readonly codigo: components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
@@ -3928,19 +3909,6 @@ export interface components {
          * @enum {string}
          */
         readonly FonteValoresDadoCodigo: FonteValoresDadoCodigo;
-        readonly FormaAceite: {
-            readonly codigo: components["schemas"]["FormaAceiteCodigo"];
-            readonly rotulo: string;
-        };
-        /**
-         * @description Como o candidato registra o aceite de um termo de consentimento ou declaração.
-         *
-         *     - `A_DEFINIR`: A definir — Forma ainda não definida; a publicação de um processo recusa termo exigido nesta forma.
-         *     - `REGISTRO_SEM_ENDERECO_IP`: Registro digital sem o endereço IP — O aceite é registrado no sistema sem guardar o endereço IP do candidato.
-         *     - `REGISTRO_COM_ENDERECO_IP`: Registro digital com o endereço IP — O aceite é registrado no sistema guardando o endereço IP do candidato.
-         * @enum {string}
-         */
-        readonly FormaAceiteCodigo: FormaAceiteCodigo;
         readonly FormaDoConceito: {
             readonly codigo: components["schemas"]["FormaDoConceitoCodigo"];
             readonly rotulo: string;
@@ -4848,7 +4816,6 @@ export interface components {
             readonly nome: string;
             readonly textoRascunho: null | string;
             readonly baseLegalRascunho: null | string;
-            readonly formaAceiteRascunho: components["schemas"]["FormaAceite"];
             readonly revisado: boolean;
             /** Format: date-time */
             readonly revisadoEm: null | string;
@@ -4864,7 +4831,6 @@ export interface components {
             readonly id: string;
             readonly codigo: string;
             readonly nome: string;
-            readonly formaAceiteRascunho: components["schemas"]["FormaAceite"];
             readonly revisado: boolean;
             /** Format: date-time */
             readonly criadoEm: string;
@@ -4879,7 +4845,6 @@ export interface components {
             readonly numero: number;
             readonly texto: string;
             readonly baseLegal: string;
-            readonly formaAceite: components["schemas"]["FormaAceite"];
             readonly hash: string;
             /** Format: date-time */
             readonly promovidaEm: string;
@@ -16748,35 +16713,6 @@ export interface operations {
             };
         };
     };
-    readonly ListarFormasDeAceite: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.codigo-forma-aceite.v1+json": readonly components["schemas"]["FormaAceite"][];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     readonly ListarNaturezasDoConceito: {
         readonly parameters: {
             readonly query?: never;
@@ -17055,11 +16991,6 @@ export enum FonteValoresDadoCodigo {
     MUNICIPIOS = "MUNICIPIOS",
     TIPOS_DE_DEFICIENCIA = "TIPOS_DE_DEFICIENCIA",
     MUNICIPIOS_PROVA_PRESENCIAL = "MUNICIPIOS_PROVA_PRESENCIAL"
-}
-export enum FormaAceiteCodigo {
-    A_DEFINIR = "A_DEFINIR",
-    REGISTRO_SEM_ENDERECO_IP = "REGISTRO_SEM_ENDERECO_IP",
-    REGISTRO_COM_ENDERECO_IP = "REGISTRO_COM_ENDERECO_IP"
 }
 export enum FormaDoConceitoCodigo {
     NUMERICO = "NUMERICO",

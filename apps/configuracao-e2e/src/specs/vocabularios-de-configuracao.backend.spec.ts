@@ -14,7 +14,6 @@ import { TELAS_COM_VOCABULARIO } from '../support/telas-com-vocabulario';
 import {
   acharTermoNaLista,
   criarTermoPelaTela,
-  escolherFormaDeAceite,
   removerTermo,
   termoNaApi,
 } from '../support/termo-real';
@@ -32,8 +31,6 @@ import {
  * fim; a base pode já ter dados.
  */
 const EXECUCAO = Date.now();
-/** A forma que o formulário já traz marcada: a spec escolhe outra, para a escolha ser da pessoa. */
-const FORMA_DE_ACEITE_PADRAO = 'A_DEFINIR';
 
 function escolhida(vocabulario: readonly OpcaoDoVocabulario[], codigo: string): OpcaoDoVocabulario {
   const opcao = vocabulario.find((o) => o.codigo === codigo);
@@ -121,18 +118,14 @@ test.describe('Termo de consentimento, da tela à API', () => {
     await removerTermo(nome);
   });
 
-  test('cria pela tela com o rótulo da forma de aceite e a lista mostra o mesmo rótulo', async ({
-    browser,
-  }) => {
-    const formas = await lerVocabulario('formas-aceite');
-    const forma = escolherFormaDeAceite(formas, FORMA_DE_ACEITE_PADRAO);
+  test('cria pela tela e encontra o termo na lista e na API', async ({ browser }) => {
     await comPagina(browser, '/termos-consentimento/novo', async (pagina) => {
-      await criarTermoPelaTela(pagina, nome, forma);
+      await criarTermoPelaTela(pagina, nome);
       const linha = await acharTermoNaLista(pagina, nome);
-      await expect(linha).toContainText(forma.rotulo);
+      await expect(linha).toContainText(nome);
     });
 
     const gravado = await termoNaApi(nome);
-    expect(gravado?.formaAceiteRascunho).toEqual(forma);
+    expect(gravado?.nome).toBe(nome);
   });
 });

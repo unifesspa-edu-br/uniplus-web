@@ -17,7 +17,6 @@ export const TERMO = {
   nome: 'Declaração de veracidade',
   textoRascunho: 'Declaro que as informações são verdadeiras.',
   baseLegalRascunho: 'Lei nº 13.709/2018',
-  formaAceiteRascunho: 'A_DEFINIR',
   revisado: false,
   revisadoEm: null,
   versoes: [] as unknown[],
@@ -34,7 +33,6 @@ export const TERMO_PROMOVIDO = {
       numero: 1,
       texto: TERMO.textoRascunho,
       baseLegal: TERMO.baseLegalRascunho,
-      formaAceite: 'A_DEFINIR',
       hash: 'abcdef0123456789',
       promovidaEm: '2026-08-11T14:00:00Z',
     },
@@ -45,7 +43,6 @@ export const RESUMO = {
   id: ID,
   codigo: TERMO.codigo,
   nome: TERMO.nome,
-  formaAceiteRascunho: 'A_DEFINIR',
   revisado: false,
   criadoEm: TERMO.criadoEm,
 };

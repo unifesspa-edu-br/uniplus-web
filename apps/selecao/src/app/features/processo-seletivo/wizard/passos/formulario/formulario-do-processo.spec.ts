@@ -256,11 +256,6 @@ describe('planoDeGravacao', () => {
               nome: 'Termo',
               texto: 'Texto',
               baseLegal: 'LGPD',
-              formaAceite: {
-                codigo:
-                  'REGISTRO_SEM_ENDERECO_IP' as FormularioDto['termos'][number]['termo']['conteudo']['formaAceite']['codigo'],
-                rotulo: 'Registro sem endereço IP',
-              },
               hashVersao: 'h',
             },
           },

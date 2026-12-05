@@ -1,4 +1,3 @@
-import { formasDeAceite, provedorDeFormasDeAceite } from './formas-de-aceite.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -50,7 +49,6 @@ export function termo(sobrescritas: Partial<TermoConsentimentoDto> = {}): TermoC
     nome: 'Declaração de veracidade',
     textoRascunho: 'Declaro que as informações são verdadeiras.',
     baseLegalRascunho: 'Lei nº 13.709/2018',
-    formaAceiteRascunho: formasDeAceite.definir,
     revisado: false,
     revisadoEm: null,
     versoes: [],
@@ -67,7 +65,6 @@ export function versao(
     numero: 1,
     texto: 'Declaro que as informações são verdadeiras.',
     baseLegal: 'Lei nº 13.709/2018',
-    formaAceite: formasDeAceite.definir,
     hash: 'abc123',
     promovidaEm: '2026-08-11T13:00:00Z',
     ...sobrescritas,
@@ -144,7 +141,6 @@ function configurarDetalhe(id: string | null): void {
   TestBed.configureTestingModule({
     imports: [TermosConsentimentoDetailPage],
     providers: [
-      provedorDeFormasDeAceite,
       provideHttpClient(withInterceptors([apiResultInterceptor])),
       provideHttpClientTesting(),
       provideRouter(ROTAS_DE_TESTE),

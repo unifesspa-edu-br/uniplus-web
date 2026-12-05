@@ -54,41 +54,8 @@
             }}</span>
           }
         </label>
-
-        <label class="field">
-          <span class="field__label">Forma de aceite</span>
-          <select
-            id="termo-rascunho-formaAceite"
-            class="select"
-            formControlName="formaAceite"
-            [attr.aria-describedby]="
-              'termo-rascunho-formaAceite-dica' +
-              (erroDoCampo('formaAceite') ? ' termo-rascunho-formaAceite-erro' : '')
-            "
-            [attr.aria-invalid]="erroDoCampo('formaAceite') ? 'true' : null"
-          >
-            @for (opcao of formasAceite.opcoes(); track opcao.codigo) {
-              <option [value]="opcao.codigo">{{ opcao.rotulo }}</option>
-            }
-          </select>
-          <ui-falha-de-leitura-do-campo [leitura]="leituraDasFormas" />
-          @if (erroDoCampo('formaAceite')) {
-            <span id="termo-rascunho-formaAceite-erro" class="field__error">{{
-              erroDoCampo('formaAceite')
-            }}</span>
-          }
-          <span
-            id="termo-rascunho-formaAceite-dica"
-            class="field__hint"
-            title="A recusa por forma não resolvida é regra de publicação do processo, não deste cadastro."
-          >
-            A forma de aceite pode ser definida até a promoção final do processo.
-          </span>
-        </label>
       </div>
     </fieldset>
-
-    <p class="field__hint" role="status">{{ envioAdiado.mensagem() }}</p>
 
     <div class="form-drawer__footer">
       <button
@@ -181,7 +148,6 @@
         <thead>
           <tr>
             <th scope="col">Promovida em</th>
-            <th scope="col">Forma de aceite</th>
             <th scope="col">Hash</th>
           </tr>
         </thead>
@@ -189,7 +155,6 @@
           @for (v of termo()?.versoes; track v.id) {
             <tr>
               <td data-label="Promovida em">{{ formatarData(v.promovidaEm) }}</td>
-              <td data-label="Forma de aceite">{{ v.formaAceite.rotulo }}</td>
               <td data-label="Hash">
                 <code [title]="v.hash">{{ hashTruncado(v.hash) }}</code>
               </td>
