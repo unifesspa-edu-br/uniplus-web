@@ -1,4 +1,5 @@
 import { comEscopoPeloCodigo } from '@uniplus/shared-data/configuracao';
+import { rotulosDeModalidade } from '@uniplus/shared-inscricao/formulario';
 import { Injectable, computed, inject } from '@angular/core';
 import { type UiComboboxGroup } from '@uniplus/shared-ui/components';
 
@@ -10,7 +11,6 @@ import {
   dadosDoGatilhoNaFase,
   dadosParaGatilho,
   recusasDeFaseDoGatilho,
-  rotulosDoGatilho,
   type DadoEscolhivel,
 } from '../../../shared/gatilho-de-exigencia';
 import { type NomesDaOrientacao } from '../../../shared/orientacao-da-recusa-do-dado';
@@ -73,7 +73,7 @@ export class GatilhoDasExigenciasStore {
 
   /** Como a tela nomeia os valores desses dados: as modalidades como "código — nome". */
   readonly rotulosDoGatilho = computed(() =>
-    rotulosDoGatilho(this.catalogoDeDados.dados(), this.exigencias.rotulosDasModalidades()),
+    rotulosDeModalidade(this.catalogoDeDados.dados(), this.exigencias.rotulosDasModalidades()),
   );
 
   /**

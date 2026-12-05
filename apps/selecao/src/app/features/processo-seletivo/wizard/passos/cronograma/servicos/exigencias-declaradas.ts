@@ -1,4 +1,5 @@
 import { comEscopoPeloCodigo } from '@uniplus/shared-data/configuracao';
+import { rotulosDeModalidade } from '@uniplus/shared-inscricao/formulario';
 import { rotulosDasModalidades } from '../../../modalidades-do-processo';
 import type { ExigenciaDeDocumento, FaseDoCronograma } from '../../../processo-seletivo.models';
 import type { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -20,7 +21,6 @@ import {
   podeAlcancarModalidade,
   problemasDoGatilho,
   recusasDeFaseDoGatilho,
-  rotulosDoGatilho,
 } from '../../../shared/gatilho-de-exigencia';
 import {
   orientacaoDaRecusaDaRepeticao,
@@ -69,7 +69,7 @@ function dadosDoGatilhoPorCodigo(
   const dados = catalogos.dados();
   const condicoes = store.draft().atendimento.condicoes.map((condicao) => condicao.codigo);
   const dominios = dominiosDoGatilho(dados, condicoes, ofertadas);
-  const rotulos = rotulosDoGatilho(dados, rotulosDasModalidades(store.draft()));
+  const rotulos = rotulosDeModalidade(dados, rotulosDasModalidades(store.draft()));
   const dadosDoGatilho = dadosParaGatilho(dados, dominios, rotulos);
   return new Map(dadosDoGatilho.map((dado) => [dado.codigo, dado]));
 }

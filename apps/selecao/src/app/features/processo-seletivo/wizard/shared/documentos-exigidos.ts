@@ -1,5 +1,6 @@
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 import type { DadoCandidatoComOperadores } from '@uniplus/shared-data/configuracao';
+import { rotulosDeModalidade } from '@uniplus/shared-inscricao/formulario';
 import { ROTULOS_DOS_PASSOS } from '../processo-seletivo.data';
 import type { ExigenciasDoRascunho, FormatosAceitos } from '../processo-seletivo.models';
 import {
@@ -23,12 +24,7 @@ import {
   formularioDaExigencia,
   type FormularioDaExigencia,
 } from './exigencias/formulario-da-exigencia';
-import {
-  dominiosDoGatilho,
-  dadosParaGatilho,
-  rotulosDoGatilho,
-  type DadoEscolhivel,
-} from './gatilho-de-exigencia';
+import { dominiosDoGatilho, dadosParaGatilho, type DadoEscolhivel } from './gatilho-de-exigencia';
 
 /** Como a leitura nomeia o que o rascunho guarda por código. */
 export interface VocabularioDosDocumentos {
@@ -236,7 +232,7 @@ export function dadosParaLerOGatilho(
   rotulosDasModalidades: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, DadoEscolhivel> {
   const dominios = dominiosDoGatilho(dados, condicoesDeAtendimento, modalidades);
-  const rotulos = rotulosDoGatilho(dados, rotulosDasModalidades);
+  const rotulos = rotulosDeModalidade(dados, rotulosDasModalidades);
   return new Map(dadosParaGatilho(dados, dominios, rotulos).map((dado) => [dado.codigo, dado]));
 }
 

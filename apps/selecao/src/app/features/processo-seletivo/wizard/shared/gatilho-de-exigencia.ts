@@ -5,7 +5,9 @@ import {
   comClausulaEm,
   comCondicaoEm,
   comCondicaoTrocadaEm,
+  comRotulosDosValores,
   dadosEscolhiveis,
+  dominiosDeModalidade,
   problemasDeCondicoes,
   semClausulaEm,
   semCondicaoEm,
@@ -72,6 +74,11 @@ export {
   type TipoDeDominio,
 } from '@uniplus/shared-inscricao/formulario';
 
+export {
+  comRotulosDosValores,
+  rotulosDeModalidade as rotulosDoGatilho,
+} from '@uniplus/shared-inscricao/formulario';
+
 /** Uma condição junto com a posição que ela ocupa no gatilho — é por ela que a tela a edita. */
 export type CondicaoPosicionada = CondicaoPosicionadaGenerica<CondicaoGatilhoConfig>;
 
@@ -98,20 +105,6 @@ export function dadosParaGatilho(
   );
 }
 
-/** Os rótulos que a tela mostra no lugar do código do valor, por dado; sem rótulo, vale o do catálogo. */
-export function comRotulosDosValores(
-  dados: readonly DadoEscolhivel[],
-  rotulos: ReadonlyMap<string, ReadonlyMap<string, string>>,
-): readonly DadoEscolhivel[] {
-  return dados.map((dado) => {
-    const dosValores = rotulos.get(dado.codigo);
-    return dosValores === undefined ? dado : { ...dado, rotulos: dosValores };
-  });
-}
-
-/** A fonte dos valores do dado cujo domínio são as modalidades que o processo oferta. */
-const FONTE_MODALIDADE = 'MODALIDADE';
-
 /** O dado cujas opções são as condições de atendimento que o processo oferta. */
 const DADO_CONDICAO_ATENDIMENTO = 'CONDICAO_ATENDIMENTO';
 
@@ -128,28 +121,8 @@ export function dominiosDoGatilho(
 ): ReadonlyMap<string, readonly string[]> {
   return new Map([
     [DADO_CONDICAO_ATENDIMENTO, condicoesDeAtendimento],
-    ...dadosDeModalidade(dados).map((dado): [string, readonly string[]] => [
-      dado.codigo,
-      modalidades,
-    ]),
+    ...dominiosDeModalidade(dados, modalidades),
   ]);
-}
-
-function dadosDeModalidade(
-  dados: readonly DadoCandidatoComOperadores[],
-): readonly DadoCandidatoComOperadores[] {
-  return dados.filter((dado) => dado.fonteValores?.codigo === FONTE_MODALIDADE);
-}
-
-/**
- * O rótulo de cada valor dos dados cujos valores são modalidades ("código — nome"), para a
- * tela mostrá-lo no lugar do código; o valor gravado continua sendo o código.
- */
-export function rotulosDoGatilho(
-  dados: readonly DadoCandidatoComOperadores[],
-  rotulosDasModalidades: ReadonlyMap<string, string>,
-): ReadonlyMap<string, ReadonlyMap<string, string>> {
-  return new Map(dadosDeModalidade(dados).map((dado) => [dado.codigo, rotulosDasModalidades]));
 }
 
 /** Como a opção nomeia o dado que a condição já cita e que esta exigência não pode citar. */
