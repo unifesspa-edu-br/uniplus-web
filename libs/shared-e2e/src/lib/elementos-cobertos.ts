@@ -28,39 +28,67 @@ function medidas(caixa: Caixa): string {
   return `[x ${Math.round(caixa.left)}–${Math.round(caixa.right)}, y ${Math.round(caixa.top)}–${Math.round(caixa.bottom)}]`;
 }
 
-async function caixasDosBotoes(page: Page): Promise<Caixa[]> {
-  return page
-    .locator(BOTOES)
-    .evaluateAll((botoes) =>
-      botoes
-        .filter((botao) => botao.checkVisibility())
-        .map((botao) => botao.getBoundingClientRect().toJSON()),
-    );
+type MedicaoInicial = { controle: boolean; caixa: Caixa | null; descricao: string };
+
+type Medicoes = { medicoes: (MedicaoInicial | null)[]; caixasDosBotoes: Caixa[] };
+
+function medirElementos(elementos: Element[], botoes: string): Medicoes {
+  const caixasDosBotoes = Array.from(document.querySelectorAll(botoes))
+    .filter((botao) => botao.checkVisibility())
+    .map((botao) => botao.getBoundingClientRect().toJSON());
+  const medicoes = elementos.map((elemento) => {
+    if (!elemento.checkVisibility() || elemento.closest(botoes)) return null;
+    const controle = elemento.matches('a, button, input, select, textarea');
+    const caixa = controle ? elemento.getBoundingClientRect().toJSON() : null;
+    return { controle, caixa, descricao: elemento.outerHTML.slice(0, 160) };
+  });
+  return { medicoes, caixasDosBotoes };
 }
 
-function medirCandidatos(elementos: Element[], botoes: string): Candidato[] {
-  return elementos
-    .filter((el) => el.checkVisibility() && !el.closest(botoes))
-    .map((el) => {
-      const intervalo = document.createRange();
-      intervalo.selectNodeContents(el);
-      const caixa = el.matches('a, button, input, select, textarea')
-        ? el.getBoundingClientRect()
-        : intervalo.getBoundingClientRect();
-      return {
-        caixa: caixa.toJSON(),
-        descricao: el.outerHTML.slice(0, 160),
-      };
-    });
+const retangulosDosTextos = (elementos: Element[]): Caixa[][] =>
+  elementos.map((elemento) => {
+    const textos = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
+    const caixas = Array<Caixa>(),
+      faixa = new Range();
+    while (textos.nextNode()) {
+      const pai = textos.currentNode.parentElement;
+      const opcoes = { opacityProperty: true, visibilityProperty: true };
+      if (!pai?.checkVisibility(opcoes) || pai.closest('.sr-only')) continue;
+      faixa.selectNodeContents(textos.currentNode);
+      for (const caixa of faixa.getClientRects())
+        if (caixa.width > 0 && caixa.height > 0) caixas.push(caixa.toJSON());
+    }
+    return caixas;
+  });
+
+function unirCaixas(caixas: Caixa[]): Caixa {
+  if (!caixas.length) return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
+  const limites = caixas.reduce<Pick<Caixa, 'left' | 'right' | 'top' | 'bottom'>>(
+    (uniao, caixa) => ({
+      left: Math.min(uniao.left, caixa.left),
+      right: Math.max(uniao.right, caixa.right),
+      top: Math.min(uniao.top, caixa.top),
+      bottom: Math.max(uniao.bottom, caixa.bottom),
+    }),
+    caixas[0],
+  );
+  return { ...limites, width: limites.right - limites.left, height: limites.bottom - limites.top };
 }
 
 async function candidatosDaPagina(
   page: Page,
   regiao: string,
   somenteFoco: boolean,
-): Promise<Candidato[]> {
-  const seletor = somenteFoco ? ':focus' : `${regiao} :is(${CONTEUDO})`;
-  return page.locator(seletor).evaluateAll(medirCandidatos, BOTOES);
+): Promise<{ candidatos: Candidato[]; botoes: Caixa[] }> {
+  const elementos = page.locator(somenteFoco ? ':focus' : `${regiao} :is(${CONTEUDO})`);
+  const { medicoes, caixasDosBotoes: botoes } = await elementos.evaluateAll(medirElementos, BOTOES);
+  const textos = await elementos.evaluateAll(retangulosDosTextos);
+  const candidatos = medicoes.flatMap((medicao, indice) =>
+    medicao
+      ? [{ caixa: medicao.caixa ?? unirCaixas(textos[indice]), descricao: medicao.descricao }]
+      : [],
+  );
+  return { candidatos, botoes };
 }
 
 function descreverCobertura({ caixa, descricao }: Candidato, botoes: Caixa[]): string {
@@ -73,8 +101,7 @@ export async function elementosCobertos(
   regiao: string,
   somenteFoco = false,
 ): Promise<string[]> {
-  const botoes = await caixasDosBotoes(page);
-  const candidatos = await candidatosDaPagina(page, regiao, somenteFoco);
+  const { candidatos, botoes } = await candidatosDaPagina(page, regiao, somenteFoco);
   return candidatos
     .filter(({ caixa }) => caixa.width > 0 && caixa.height > 0)
     .filter(({ caixa }) => botoes.some((botao) => cruza(caixa, botao)))
@@ -82,8 +109,7 @@ export async function elementosCobertos(
 }
 
 export async function elementosNaAlturaDosBotoes(page: Page, regiao: string): Promise<string[]> {
-  const botoes = await caixasDosBotoes(page);
-  const candidatos = await candidatosDaPagina(page, regiao, false);
+  const { candidatos, botoes } = await candidatosDaPagina(page, regiao, false);
   return candidatos
     .filter(({ caixa }) => caixa.width > 0 && caixa.height > 0)
     .filter(({ caixa }) =>

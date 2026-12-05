@@ -33,7 +33,7 @@ const storageStateAdmin = path.resolve(__dirname, STORAGE_STATE_PATH_ADMIN);
  * automaticamente. Reduz drift quando 3º+ sufixo surgir (ex.: `.smoke`).
  */
 const EXCLUDED_FROM_UI_LOGIN_PROJECTS =
-  /(.*\.(authenticated|ds-matrix|aaa|backend)\.spec\.ts|auth\.setup\.ts)$/;
+  /(.*\.(authenticated|ds-matrix|aaa|backend|helper)\.spec\.ts|auth\.setup\.ts)$/;
 
 /**
  * Specs `*.backend.spec.ts` exercitam a API, o Keycloak e o storage de verdade
@@ -159,6 +159,12 @@ export default defineConfig({
     {
       name: 'auth-setup',
       testMatch: /auth\.setup\.ts$/,
+    },
+
+    {
+      name: 'helper-cobertura',
+      testMatch: /.*\.helper\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
     },
 
     {
