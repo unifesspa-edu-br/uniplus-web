@@ -37,6 +37,13 @@ const mensagens: Record<MotivoDaRecusa, string> = {
   'link-em-varias-linhas': 'Selecione um trecho de uma linha para criar o link.',
 };
 
+const mensagensDeDivisao: Partial<Record<MotivoDaRecusa, string>> = {
+  'mudaria-as-palavras':
+    'Não foi possível dividir o item: a alteração mudaria as palavras do item.',
+  'mudaria-o-texto': 'Não foi possível dividir o item: a alteração mudaria o texto do item.',
+};
+
 export function mensagemDaRecusa(motivo: MotivoDaRecusa, acao: AcaoRecusada): string {
+  if (acao === 'continuar-lista' && mensagensDeDivisao[motivo]) return mensagensDeDivisao[motivo];
   return mensagens[motivo].replace('{comando}', nomesDasAcoes[acao]);
 }
