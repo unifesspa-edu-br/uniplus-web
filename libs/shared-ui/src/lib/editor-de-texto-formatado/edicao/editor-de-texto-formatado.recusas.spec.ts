@@ -150,6 +150,50 @@ it('preserva a direção da seleção ao recusar formatação', () => {
   expect(mensagem(tela)).toBe('Não foi possível aplicar o negrito: selecione um trecho com texto.');
 });
 
+function recusarPelaBarra(direcao: 'forward' | 'backward') {
+  const contexto = montar('  ');
+  contexto.campo.setSelectionRange(0, 2, direcao);
+  contexto.campo.dispatchEvent(new Event('select'));
+  const controle = botao(contexto.tela, 'Negrito');
+  controle.focus();
+  controle.click();
+  contexto.fixture.detectChanges();
+  return { ...contexto, controle };
+}
+
+it.each(['backward', 'forward'] as const)(
+  'mantém o aviso quando a restauração repete a faixa com direção %s',
+  (direcao) => {
+    const { fixture, tela, campo } = recusarPelaBarra(direcao);
+    const esperado = mensagemDaRecusa('sem-conteudo', 'negrito');
+    expect(mensagem(tela)).toBe(esperado);
+    campo.dispatchEvent(new Event('select'));
+    fixture.detectChanges();
+    expect(mensagem(tela)).toBe(esperado);
+  },
+);
+
+it('anuncia novamente a recusa após o evento de restauração', () => {
+  const { fixture, tela, campo, controle, tarefas } = recusarPelaBarra('backward');
+  campo.dispatchEvent(new Event('select'));
+  controle.click();
+  campo.dispatchEvent(new Event('select'));
+  const repeticao = tarefas.find((tarefa) => tarefa.ms === 100 && !tarefa.cancelada);
+  expect(repeticao).toBeDefined();
+  repeticao?.executar();
+  fixture.detectChanges();
+  expect(mensagem(tela)).toBe(mensagemDaRecusa('sem-conteudo', 'negrito'));
+});
+
+it('limpa o aviso quando a pessoa muda a faixa selecionada', () => {
+  const { fixture, tela, campo } = recusarPelaBarra('backward');
+  expect(mensagem(tela)).toBe(mensagemDaRecusa('sem-conteudo', 'negrito'));
+  campo.setSelectionRange(0, 1);
+  campo.dispatchEvent(new Event('select'));
+  fixture.detectChanges();
+  expect(mensagem(tela)).toBe('');
+});
+
 it.each([false, true])('Tab sem mudança não avisa, shift=%s', (shiftKey) => {
   const { fixture, tela, campo } = montar('- primeiro');
   campo.setSelectionRange(4, 4);

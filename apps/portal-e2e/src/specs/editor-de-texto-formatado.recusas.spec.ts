@@ -6,6 +6,8 @@ import {
   instalarPreferencia,
 } from '../support/preferencia-de-acessibilidade';
 
+// Duração de um clique de pessoa: com clique instantâneo a tela não chega a atualizar entre apertar e soltar.
+const cliqueHumano = 120;
 const textoFormatado = '**forte** fora';
 const mensagemDeItalico = 'Não foi possível aplicar o itálico: a seleção corta uma formatação.';
 const mensagemDeLista =
@@ -26,6 +28,32 @@ async function selecionarTrechoCortado(page: Page): Promise<void> {
   await page.keyboard.press('Home');
   for (let indice = 0; indice < 4; indice++) await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+End');
+}
+
+async function selecionarTrechoInvertido(page: Page): Promise<void> {
+  const inicio = 4;
+  await colarTexto(page, textoFormatado);
+  await page.keyboard.press('End');
+  for (let indice = textoFormatado.length; indice > inicio; indice--)
+    await page.keyboard.press('Shift+ArrowLeft');
+  await expect
+    .poll(() => campoDoEditor(page).evaluate(obterSelecao))
+    .toEqual([inicio, textoFormatado.length, 'backward']);
+}
+
+async function conferirAvisoDuradouro(aviso: Locator): Promise<void> {
+  await expect(aviso).toBeVisible();
+  const inicio = Date.now();
+  let permaneceuVisivel = true;
+  await expect
+    .poll(
+      async () => {
+        permaneceuVisivel &&= await aviso.isVisible();
+        return permaneceuVisivel && Date.now() - inicio >= 1000;
+      },
+      { timeout: 3000, intervals: [100] },
+    )
+    .toBe(true);
 }
 
 async function selecionarLinkCortado(page: Page): Promise<void> {
@@ -86,6 +114,22 @@ test('anuncia novamente cada tentativa recusada', async ({ page }) => {
   await expect(regiao).toHaveAttribute('data-insercoes', '1');
   await recusarItalico(page);
   await expect(regiao).toHaveAttribute('data-insercoes', '2');
+});
+
+test('anuncia recusa pela barra com seleção invertida', async ({ page }) => {
+  await abrirEditor(page);
+  await selecionarTrechoInvertido(page);
+  const regiao = regiaoDeAvisos(page);
+  const botao = page.getByRole('button', { name: 'Itálico', exact: true });
+  await observarInsercoes(regiao);
+  await botao.click({ delay: cliqueHumano });
+  await conferirAvisoDuradouro(regiao.getByText(mensagemDeItalico, { exact: true }));
+  await expect(campoDoEditor(page)).toHaveValue(textoFormatado);
+  await expect(regiao).toHaveAttribute('data-insercoes', '1');
+  await botao.click({ delay: cliqueHumano });
+  await expect(regiao).toHaveAttribute('data-insercoes', '2');
+  await expect(regiao.getByText(mensagemDeItalico, { exact: true })).toBeVisible();
+  await expect(campoDoEditor(page)).toHaveValue(textoFormatado);
 });
 
 test('avisa ao tentar dividir um item com trecho selecionado', async ({ page }) => {
