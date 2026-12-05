@@ -84,9 +84,9 @@ test('preserva a resposta quando outra janela salva a mesma inscrição', async 
   await irParaSecao(outra, 'Dados do candidato');
   await campo(outra, 'Nome da mãe').fill('Resposta desta janela');
   await campo(page, 'Nome da mãe').fill('Resposta da outra janela');
-  await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+  await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
   await expect(page.getByText('Rascunho salvo.')).toBeAttached();
-  await outra.getByRole('button', { name: 'Salvar rascunho' }).click();
+  await outra.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
   await expect(campo(outra, 'Nome da mãe')).toHaveValue('Resposta desta janela');
   await expect(
     outra
