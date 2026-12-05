@@ -31,10 +31,43 @@
       <section aria-labelledby="cfg-motivo-identificacao">
         <h3 id="cfg-motivo-identificacao" class="form-section__title">Identificação</h3>
         <div class="form-grid form-grid--1col">
-          <div class="field">
-            <span class="field__label">Tipo de decisão</span>
-            <span class="field__static" data-testid="motivo-tipo">{{ tipo() }}</span>
-          </div>
+          @if (criando()) {
+            <label
+              class="field"
+              [class.is-error]="controleDoTipo().invalid && controleDoTipo().touched"
+            >
+              <span class="field__label is-required">Tipo de decisão</span>
+              <select
+                id="cfg-motivo-tipo"
+                class="select"
+                [formControl]="controleDoTipo()"
+                aria-required="true"
+                [attr.aria-invalid]="
+                  controleDoTipo().invalid && controleDoTipo().touched ? 'true' : null
+                "
+                [attr.aria-describedby]="
+                  controleDoTipo().invalid && controleDoTipo().touched
+                    ? 'cfg-motivo-tipo-erro'
+                    : null
+                "
+              >
+                <option value="">Selecione</option>
+                @for (tipo of tipos(); track tipo.codigo) {
+                  <option [value]="tipo.codigo">{{ tipo.rotulo }}</option>
+                }
+              </select>
+              @if (controleDoTipo().invalid && controleDoTipo().touched) {
+                <span class="field__error" id="cfg-motivo-tipo-erro"
+                  >Selecione o tipo de decisão.</span
+                >
+              }
+            </label>
+          } @else {
+            <div class="field">
+              <span class="field__label">Tipo de decisão</span>
+              <span class="field__static" data-testid="motivo-tipo">{{ tipo() }}</span>
+            </div>
+          }
           <label class="field" [class.is-error]="erroDoCampo('codigo')">
             <span class="field__label is-required">Código</span>
             <input

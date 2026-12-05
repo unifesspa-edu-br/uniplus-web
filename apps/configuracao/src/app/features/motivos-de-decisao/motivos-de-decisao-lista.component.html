@@ -39,13 +39,14 @@
     <div class="table-responsive">
       <table>
         <caption class="sr-only">
-          Motivos de decisão do tipo
+          Motivos de decisão —
           {{
             tipoEscolhido()
-          }}, com código, descrição, sentido e situação
+          }}, com tipo, código, descrição, sentido e situação
         </caption>
         <thead>
           <tr>
+            <th scope="col">Tipo de decisão</th>
             <th scope="col">Código</th>
             <th scope="col">Descrição</th>
             <th scope="col">Sentido</th>
@@ -61,6 +62,7 @@
         <tbody>
           @for (motivo of motivos(); track motivo.id) {
             <tr [attr.data-motivo-id]="motivo.id">
+              <td data-label="Tipo de decisão">{{ motivo.tipo.rotulo }}</td>
               <td data-label="Código">
                 <code>{{ motivo.codigo }}</code>
               </td>
@@ -124,8 +126,8 @@
       </ui-empty-state>
     } @else {
       <ui-empty-state
-        heading="Nenhum motivo cadastrado neste tipo"
-        description="Os motivos cadastrados para este tipo de decisão aparecem aqui."
+        [heading]="mensagemDaListaVazia()"
+        description="Os motivos cadastrados aparecem aqui."
       />
     }
   }

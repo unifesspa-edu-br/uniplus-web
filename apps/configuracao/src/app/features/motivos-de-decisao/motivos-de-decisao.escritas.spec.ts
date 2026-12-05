@@ -1,4 +1,4 @@
-import { SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
+import { SentidoDoMotivoCodigo, TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -7,7 +7,7 @@ import {
   Pagina,
   desativado,
   isencao,
-  montarPagina,
+  montarPaginaParaIsencao,
 } from './motivos-de-decisao.testing';
 
 const SEM_CORPO = [null, { status: 204, statusText: 'No Content' }] as const;
@@ -29,7 +29,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   }
 
   it('criar motivo de isenção oferece os fundamentos da API e envia o tipo escolhido', async () => {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     await abrirCadastroDeIsencao();
 
     expect(p.texto('select[formcontrolname="subclassificacao"]')).toContain('Baixa renda');
@@ -45,7 +45,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
     expect(post.request.method).toBe('POST');
     expect(post.request.headers.get('Idempotency-Key')).toBeTruthy();
     expect(post.request.body).toEqual({
-      tipo: 'ISENCAO_DA_TAXA',
+      tipo: TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA,
       codigo: 'RENDA_ACIMA_DO_LIMITE',
       descricao: 'A renda supera o limite.',
       subclassificacao: 'CARENCIA_SOCIOECONOMICA',
@@ -60,8 +60,8 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('em tipo sem subclassificação, o formulário não a mostra nem lê os fundamentos', async () => {
-    p = await montarPagina([]);
-    p.store.escolherTipo('CLASSIFICACAO');
+    p = await montarPaginaParaIsencao([]);
+    p.store.escolherTipo(TipoMotivoDeDecisaoCodigo.CLASSIFICACAO);
     await p.propagar();
     await p.lerLista([]);
 
@@ -77,14 +77,17 @@ describe('MotivosDeDecisaoPage — escritas', () => {
     });
     p.edicao.salvar();
     const post = p.http.expectOne(ESCRITA);
-    expect(post.request.body).toMatchObject({ tipo: 'CLASSIFICACAO', subclassificacao: null });
+    expect(post.request.body).toMatchObject({
+      tipo: TipoMotivoDeDecisaoCodigo.CLASSIFICACAO,
+      subclassificacao: null,
+    });
     post.flush(...CRIADO);
     await p.propagar();
     await p.lerLista([]);
   });
 
   it('formulário inválido não chega à API e marca os campos', async () => {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     await abrirCadastroDeIsencao();
 
     p.edicao.salvar();
@@ -96,7 +99,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('editar muda só a descrição e envia PUT sem código, sentido nem fundamento', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
@@ -122,7 +125,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('desativar pede confirmação, envia DELETE em ativação e recarrega a lista', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Desativar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
 
@@ -143,7 +146,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('reativar um desativado envia POST em ativação', async () => {
-    p = await montarPagina([{ ...isencao, ativo: false }]);
+    p = await montarPaginaParaIsencao([{ ...isencao, ativo: false }]);
     p.pelaEtiqueta('Reativar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
 
@@ -159,7 +162,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('enquanto grava, a lista não aceita outra ação e a linha mostra o andamento', async () => {
-    p = await montarPagina([isencao, desativado]);
+    p = await montarPaginaParaIsencao([isencao, desativado]);
     p.pelaEtiqueta('Desativar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.elemento<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]').click();
@@ -178,7 +181,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('enquanto salva, o botão Salvar recusa o clique e o envio repetido não chega à API', async () => {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     await abrirCadastroDeIsencao();
     p.edicao.form.setValue({
       codigo: 'RENDA_ACIMA_DO_LIMITE',
@@ -204,7 +207,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   });
 
   it('enviar o formulário inválido leva o foco ao primeiro campo inválido', async () => {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     await abrirCadastroDeIsencao();
 
     p.elemento('#cfg-motivo-de-decisao-form').dispatchEvent(new Event('submit'));

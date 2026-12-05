@@ -13,7 +13,7 @@ import {
   FUNDAMENTOS_DA_API,
   Pagina,
   isencao,
-  montarPagina,
+  montarPaginaParaIsencao,
   problema,
 } from './motivos-de-decisao.testing';
 
@@ -39,7 +39,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   }
 
   async function abrirCadastro(): Promise<void> {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
@@ -115,7 +115,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   });
 
   it('falha ao ler os fundamentos aparece no campo e a leitura é refeita na próxima abertura', async () => {
-    p = await montarPagina([]);
+    p = await montarPaginaParaIsencao([]);
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
@@ -136,7 +136,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   });
 
   it('recusa da desativação fica no diálogo, que segue aberto para nova tentativa', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Desativar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.elemento<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]').click();
@@ -165,7 +165,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   ])(
     '$acao com falha do servidor, mesmo fechando e reabrindo a confirmação, reenvia com a mesma chave',
     async ({ acao, motivo }) => {
-      p = await montarPagina([motivo]);
+      p = await montarPaginaParaIsencao([motivo]);
       const falhar = async (): Promise<string | null> => {
         p.pelaEtiqueta(`${acao} motivo RENDA_ACIMA_DO_LIMITE`).click();
         await p.propagar();
@@ -187,7 +187,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   );
 
   it('a confirmação de outro motivo nunca reaproveita a chave da anterior', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Desativar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.elemento<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]').click();
@@ -207,7 +207,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   });
 
   it('na edição, o fundamento do motivo continua visível mesmo sem o catálogo', async () => {
-    p = await montarPagina([isencao]);
+    p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(...problema(503, { code: 'uniplus.internal.unexpected' }));

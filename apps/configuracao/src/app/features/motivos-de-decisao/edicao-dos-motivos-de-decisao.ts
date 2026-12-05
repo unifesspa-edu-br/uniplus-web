@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { FormControl, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
@@ -57,6 +58,11 @@ export class EdicaoDosMotivosDeDecisao {
   private readonly oferecidos = inject(FundamentosOferecidos);
 
   readonly form = criarFormularioDeMotivo();
+  readonly controleDoTipo = new FormControl('', {
+    nonNullable: true,
+    validators: Validators.required,
+  });
+  private readonly tipoDoFormulario = signal('');
   private readonly escrita = signal<Escrita | null>(null);
   private readonly recarga = aguardarRecarga(
     this.store.carregando,
@@ -73,7 +79,7 @@ export class EdicaoDosMotivosDeDecisao {
   readonly modo = signal<ModoDoMotivo>('criar');
   readonly erro = signal<string | null>(null);
   /** Os dados de cada motivo (ou da criação em cada tipo) cujo envio ficou sem desfecho. */
-  private readonly envio = new EnvioPendente<ValoresDoMotivo>();
+  private readonly envio = new EnvioPendente<{ tipo: string; valores: ValoresDoMotivo }>();
   /** Cada mudança de situação de cada motivo: pedi-la de novo retoma o envio sem desfecho. */
   private readonly envioDaSituacao = new EnvioPendente<boolean>();
   /** Falha sem resposta conclusiva: o formulário só admite reenviar os mesmos dados, com a mesma chave. */
@@ -94,8 +100,21 @@ export class EdicaoDosMotivosDeDecisao {
     return ausente ? [{ codigo: atual, nome: atual }, ...lidos] : lidos;
   });
   readonly falhaNosFundamentos = this.oferecidos.falha;
-  readonly pedeSubclassificacao = computed(() => tipoPedeSubclassificacao(this.store.tipo()));
-  readonly tipoEscolhido = computed(() => this.vocabulario.rotulo()(this.store.tipo()));
+  readonly tipoDaListaPedeSubclassificacao = computed(() =>
+    tipoPedeSubclassificacao(this.store.tipo()),
+  );
+  readonly pedeSubclassificacao = computed(() => tipoPedeSubclassificacao(this.tipoDoFormulario()));
+  readonly tipoEscolhido = computed(() => this.vocabulario.rotulo()(this.tipoDoFormulario()));
+
+  constructor() {
+    this.controleDoTipo.valueChanges.pipe(takeUntilDestroyed()).subscribe((tipo) => {
+      this.tipoDoFormulario.set(tipo);
+      if (!tipoPedeSubclassificacao(tipo)) this.form.controls.subclassificacao.reset('');
+      ajustarAoModo(this.form, this.modo(), tipoPedeSubclassificacao(tipo));
+      if (tipoPedeSubclassificacao(tipo)) this.oferecidos.garantir();
+      if (this.aberto() && this.modo() === 'criar') this.recuperarCriacaoPendente(tipo);
+    });
+  }
   readonly titulo = computed(() =>
     this.modo() === 'criar' ? 'Novo motivo de decisão' : 'Editar motivo de decisão',
   );
@@ -132,11 +151,13 @@ export class EdicaoDosMotivosDeDecisao {
 
   abrirCadastro(): void {
     if (this.gravando()) return;
+    this.controleDoTipo.reset(this.store.tipo());
     this.preparar('criar', null, MOTIVO_EM_BRANCO);
   }
 
   abrirEdicao(motivo: MotivoDeDecisaoDto): void {
     if (this.gravando()) return;
+    this.controleDoTipo.reset(motivo.tipo.codigo);
     this.preparar('editar', motivo.id, valoresDoMotivo(motivo));
   }
 
@@ -182,7 +203,8 @@ export class EdicaoDosMotivosDeDecisao {
   salvar(): void {
     this.erro.set(null);
     descartarRecusasDoServidor(this.form);
-    if (this.form.invalid) {
+    if (this.form.invalid || this.controleDoTipo.invalid) {
+      this.controleDoTipo.markAsTouched();
       this.form.markAllAsTouched();
       return;
     }
@@ -208,9 +230,9 @@ export class EdicaoDosMotivosDeDecisao {
 
   private operacaoDeSalvamento(id: string | null): Observable<ApiResult<string | void>> | null {
     const valores = this.form.getRawValue();
-    const chave = this.envio.contexto(valores);
+    const chave = this.envio.contexto({ tipo: this.controleDoTipo.value, valores });
     if (id !== null) return this.api.atualizar(id, comandoDeAtualizacao(id, valores), chave);
-    const criacao = comandoDeCriacao(this.store.tipo(), valores);
+    const criacao = comandoDeCriacao(this.controleDoTipo.value, valores);
     return criacao === null ? null : this.api.criar(criacao, chave);
   }
 
@@ -218,13 +240,22 @@ export class EdicaoDosMotivosDeDecisao {
   private preparar(modo: ModoDoMotivo, id: string | null, valores: ValoresDoMotivo): void {
     this.modo.set(modo);
     this.motivoEmEdicaoId.set(id);
-    const abertos = this.envio.abrir(id ?? `novo|${this.store.tipo()}`) ?? valores;
+    const pendente = this.envio.abrir(id ?? `novo|${this.controleDoTipo.value}`);
+    const abertos = pendente?.valores ?? valores;
+    if (pendente) this.controleDoTipo.setValue(pendente.tipo);
     this.form.reset(abertos);
     this.travarOsCampos();
     this.erro.set(null);
     this.subclassificacaoEmEdicao.set(abertos.subclassificacao);
     if (this.pedeSubclassificacao()) this.oferecidos.garantir();
     this.aberto.set(true);
+  }
+
+  private recuperarCriacaoPendente(tipo: string): void {
+    const pendente = this.envio.abrir(`novo|${tipo}`);
+    if (pendente === null) return;
+    this.form.reset(pendente.valores);
+    this.travarOsCampos();
   }
 
   private gravar<T>(
@@ -309,9 +340,12 @@ export class EdicaoDosMotivosDeDecisao {
    */
   private travarOsCampos(): void {
     if (this.envio.aguardandoReenvio()) {
+      this.controleDoTipo.disable({ emitEvent: false });
       this.form.disable({ emitEvent: false });
       return;
     }
+    if (this.modo() === 'criar') this.controleDoTipo.enable({ emitEvent: false });
+    else this.controleDoTipo.disable({ emitEvent: false });
     this.form.controls.descricao.enable({ emitEvent: false });
     ajustarAoModo(this.form, this.modo(), this.pedeSubclassificacao());
   }

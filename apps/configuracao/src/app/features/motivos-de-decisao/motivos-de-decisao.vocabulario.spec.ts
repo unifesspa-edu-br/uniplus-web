@@ -7,7 +7,7 @@ import axe from 'axe-core';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
-import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { SELECAO_BASE_PATH, TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MotivosDeDecisaoPage } from './motivos-de-decisao.page';
 
@@ -15,8 +15,8 @@ const BASE = 'http://localhost:5000';
 const TIPOS = `${BASE}/api/configuracao/vocabularios/tipos-de-decisao`;
 const LISTA = `${BASE}/api/selecao/motivos-de-decisao`;
 const VOCABULARIO = [
-  { codigo: 'ISENCAO_DA_TAXA', rotulo: 'Isenção da taxa' },
-  { codigo: 'GABARITO_DA_PROVA', rotulo: 'Gabarito da prova' },
+  { codigo: TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA, rotulo: 'Isenção da taxa' },
+  { codigo: TipoMotivoDeDecisaoCodigo.GABARITO_DA_PROVA, rotulo: 'Gabarito da prova' },
 ];
 
 describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
@@ -52,30 +52,30 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
     });
     http = TestBed.inject(HttpTestingController);
     abrir();
+    http.expectOne((r) => r.url === LISTA).flush([]);
   });
 
   afterEach(() => http.verify());
 
-  it('enquanto o vocabulário não chega, o seletor fica ocupado, sem opção e sem pedir a lista', () => {
+  it('enquanto o vocabulário não chega, o seletor fica ocupado e a lista é solicitada', () => {
     expect(seletor().getAttribute('aria-busy')).toBe('true');
     expect(seletor().disabled).toBe(true);
     expect(novoMotivo().disabled).toBe(true);
-    expect(seletor().options).toHaveLength(0);
+    expect(seletor().options).toHaveLength(1);
     expect(tela().textContent).toContain('Carregando os tipos de decisão…');
-    http.expectNone(LISTA);
     http.expectOne(TIPOS).flush(VOCABULARIO);
   });
 
-  it('depois da leitura, oferece os tipos com o rótulo da API e lê a lista do primeiro', async () => {
+  it('depois da leitura, oferece todos os tipos e os rótulos da API', async () => {
     http.expectOne(TIPOS).flush(VOCABULARIO);
     await propagar();
 
     expect(seletor().getAttribute('aria-busy')).toBeNull();
     expect(Array.from(seletor().options).map((opcao) => opcao.textContent?.trim())).toEqual([
+      'Todos os tipos',
       'Isenção da taxa',
       'Gabarito da prova',
     ]);
-    http.expectOne((r) => r.url === LISTA).flush([]);
     await propagar();
     expect(novoMotivo().disabled).toBe(false);
   });
@@ -98,7 +98,6 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
 
     http.expectOne(TIPOS).flush(VOCABULARIO);
     await propagar();
-    http.expectOne((r) => r.url === LISTA).flush([]);
   });
 
   it('sem tipos disponíveis, impede o cadastro', async () => {
@@ -111,10 +110,10 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
   it('não guarda cópia ao sair: voltar à página pede o vocabulário de novo', async () => {
     http.expectOne(TIPOS).flush(VOCABULARIO);
     await propagar();
-    http.expectOne((r) => r.url === LISTA).flush([]);
     fixture.destroy();
 
     abrir();
+    http.expectOne((r) => r.url === LISTA).flush([]);
 
     http.expectOne(TIPOS).flush(VOCABULARIO);
   });
