@@ -68,7 +68,7 @@ async function conferirGravacaoDoRascunhoConcluida(
   respostaDaGravacao: Response,
 ): Promise<void> {
   expect(respostaDaGravacao.status(), 'A gravação do rascunho deve ser aceita.').toBe(200);
-  await expect(page.getByRole('button', { name: 'Salvar rascunho' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Salvar rascunho', exact: true })).toBeVisible();
   await expect(
     page.locator('ptl-inscricao-do-candidato-page > p.sr-only[aria-live="polite"]'),
   ).toHaveText('Rascunho salvo.');
@@ -77,7 +77,7 @@ async function conferirGravacaoDoRascunhoConcluida(
 async function salvarRascunhoDaInscricao(page: Page): Promise<Response> {
   const liberarGravacaoDoRascunho = await segurarGravacaoDoRascunho(page);
   const esperaDaRespostaDaGravacao = page.waitForResponse((r) => eGravacaoDoRascunho(r));
-  await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+  await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
   await conferirGravacaoDoRascunhoEmAndamento(page);
   liberarGravacaoDoRascunho();
   const respostaDaGravacao = await esperaDaRespostaDaGravacao;

@@ -1,6 +1,6 @@
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Page } from '@playwright/test';
-import { HELENA, ORGAO_EMISSOR, PERSONA, type Persona } from '../support/persona-da-inscricao';
+import { BARBARA, CECILIA, ORGAO_EMISSOR, type Persona } from '../support/persona-da-inscricao';
 import {
   campo,
   escolher,
@@ -20,14 +20,6 @@ test.use({ video: 'off', screenshot: 'off', trace: 'off' });
 
 const PERGUNTA = 'A sua CIN tem data de validade?';
 const VALIDADE = 'Data de validade da CIN';
-const CATARINA: Persona = {
-  ...PERSONA,
-  usuario: 'catarina.rocha',
-  nome: 'Catarina Alícia Rocha',
-  nomeSocial: null,
-  cpfMascarado: '***.415.614-**',
-  email: 'catarina.rocha-uniplus-dev@unifesspa.edu.br',
-};
 
 function hojeEmBelem(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -102,7 +94,7 @@ test('aos 59 anos exige validade e atualiza a pergunta ao trocar o nascimento', 
   const hoje = hojeEmBelem();
   const nascimento59 = nascimentoComMargem(hoje, 3);
   const nascimento60 = nascimentoComMargem(hoje, -3);
-  await prepararCin(page, PERSONA, nascimento59);
+  await prepararCin(page, CECILIA, nascimento59);
   await expect(pergunta(page, PERGUNTA)).toBeHidden();
   await conferirValidadeObrigatoria(page);
   await trocarNascimento(page, nascimento60, 'Apareceu');
@@ -113,7 +105,7 @@ test('aos 59 anos exige validade e atualiza a pergunta ao trocar o nascimento', 
 });
 
 test('aos 60 anos a resposta determina a exigência da validade', async ({ page }) => {
-  await prepararCin(page, HELENA, nascimentoComMargem(hojeEmBelem(), -3));
+  await prepararCin(page, CECILIA, nascimentoComMargem(hojeEmBelem(), -3));
   await expect(pergunta(page, PERGUNTA)).toBeVisible();
   await escolher(page, PERGUNTA, 'Não');
   await expect(campo(page, VALIDADE)).toBeHidden();
@@ -123,7 +115,7 @@ test('aos 60 anos a resposta determina a exigência da validade', async ({ page 
 
 test('aos 60 anos com validade envia a inscrição após preencher a data', async ({ page }) => {
   const hoje = hojeEmBelem();
-  await prepararCin(page, CATARINA, nascimentoComMargem(hoje, -3));
+  await prepararCin(page, BARBARA, nascimentoComMargem(hoje, -3));
   await escolher(page, PERGUNTA, 'Sim');
   await conferirValidadeObrigatoria(page);
   await recusarValidadeVazia(page);

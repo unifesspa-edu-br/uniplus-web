@@ -136,7 +136,7 @@ export async function partirDaContaSemNomeSocial(page: Page): Promise<void> {
 
 /** Só o rascunho se salva: a inscrição já enviada muda apenas por um novo envio. */
 export async function salvarRascunhoSeHouver(page: Page): Promise<void> {
-  const salvar = page.getByRole('button', { name: 'Salvar rascunho' });
+  const salvar = page.getByRole('button', { name: 'Salvar rascunho', exact: true });
   if (!(await salvar.isVisible())) return;
   await salvar.click();
   await expect(page.getByText(/rascunho/i).first()).toBeVisible();

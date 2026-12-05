@@ -1,7 +1,7 @@
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
-import { HELENA, PERSONA } from '../support/persona-da-inscricao';
+import { CAMILA, PERSONA } from '../support/persona-da-inscricao';
 import {
   escolher,
   irParaSecao,
@@ -20,8 +20,9 @@ const parte = (page: Page, nome: string): Locator =>
   endereco(page).getByRole('textbox', { name: new RegExp(`^${nome}`) });
 
 async function prepararInscricao(page: Page): Promise<void> {
-  await abrirInscricaoComo(page, PERSONA.usuario);
-  await preencherDadosDoCandidato(page);
+  await abrirInscricaoComo(page, CAMILA.usuario);
+  await preencherDadosDoCandidato(page, CAMILA);
+  await escolher(page, 'Deseja usar nome social', 'Não');
   await preencherEtapasDaInscricao(page);
   await irParaSecao(page, 'Dados do candidato');
 }
@@ -45,7 +46,7 @@ async function conferirPendencias(page: Page): Promise<void> {
 }
 
 async function salvarEReabrir(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+  await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
   await expect(page.getByText('Rascunho salvo.')).toBeVisible();
   await page.reload();
   await irParaSecao(page, 'Dados do candidato');
@@ -87,8 +88,8 @@ async function conferirEdicao(page: Page, nome: string, valor: string): Promise<
 }
 
 async function prepararSemNumero(page: Page): Promise<void> {
-  await abrirInscricaoComo(page, HELENA.usuario);
-  await preencherDadosDoCandidato(page, HELENA);
+  await abrirInscricaoComo(page, CAMILA.usuario);
+  await preencherDadosDoCandidato(page, CAMILA);
   await escolher(page, 'Deseja usar nome social', 'Não');
   await parte(page, 'Bairro').fill('Bairro Exemplo');
   await parte(page, 'Logradouro').fill('Rua Exemplo');

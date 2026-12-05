@@ -69,6 +69,63 @@ export const HELENA: Persona = {
   cidade: 'Porto Alegre',
 };
 
+export const CAMILA: Persona = {
+  usuario: 'camila.nunes',
+  senha: SENHA_DAS_PERSONAS,
+  nome: 'Camila Isabelly Betina Nunes',
+  nomeSocial: null,
+  cpfMascarado: '***.006.489-**',
+  nascimento: '2001-03-21',
+  rg: '40.683.903-7',
+  mae: 'Nina Sônia',
+  pai: 'Igor Julio Nunes',
+  email: 'camila_nunes@vcp.com.br',
+  celular: '(34) 99314-2881',
+  fixo: '(34) 2961-3183',
+  cep: '38082136',
+  numero: '884',
+  uf: 'Minas Gerais',
+  cidade: 'Uberaba',
+};
+
+export const CECILIA: Persona = {
+  usuario: 'cecilia.assis',
+  senha: SENHA_DAS_PERSONAS,
+  nome: 'Cecília Emilly Assis',
+  nomeSocial: null,
+  cpfMascarado: '***.567.152-**',
+  nascimento: '1969-05-04',
+  rg: '34.862.284-3',
+  mae: 'Jéssica Olivia',
+  pai: 'Bryan Francisco Assis',
+  email: 'ceciliaemillyassis@aerobravo.com.br',
+  celular: '(65) 99803-2925',
+  fixo: '(65) 2517-3835',
+  cep: '78149232',
+  numero: '979',
+  uf: 'Mato Grosso',
+  cidade: 'Várzea Grande',
+};
+
+export const BARBARA: Persona = {
+  usuario: 'barbara.porto',
+  senha: SENHA_DAS_PERSONAS,
+  nome: 'Bárbara Sônia Porto',
+  nomeSocial: null,
+  cpfMascarado: '***.060.934-**',
+  nascimento: '1948-07-08',
+  rg: '44.064.150-0',
+  mae: 'Eloá Isabelle',
+  pai: 'Carlos Mário Porto',
+  email: 'barbara_porto@example.com',
+  celular: '(92) 99846-3057',
+  fixo: '(92) 3764-8826',
+  cep: '69099442',
+  numero: '206',
+  uf: 'Amazonas',
+  cidade: 'Manaus',
+};
+
 /** O nome social que a Helena cadastra em Meu perfil durante o teste e remove ao final. */
 export const NOME_SOCIAL_DA_HELENA = 'Helena Rezende';
 

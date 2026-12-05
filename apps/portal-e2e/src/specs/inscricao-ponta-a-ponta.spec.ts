@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { verificarInscricoesAnteriores } from '../support/inscricao-anterior-no-processo';
 import { keycloakLogin } from '../support/keycloak-login';
 import {
@@ -46,7 +47,6 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
   test.setTimeout(180_000);
   // Os dois testes usam a mesma persona e a mesma inscrição: um depois do outro.
   test.describe.configure({ mode: 'serial' });
-
   let processo = '';
   test.beforeAll(async ({ request, browser, baseURL }) => {
     await verificarInscricoesAnteriores(browser, baseURL, [PERSONA, HELENA]);
@@ -99,7 +99,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         /^Há campos a corrigir\. Volte às seções pelo indicador de passos\./,
       );
       const mae = campo(page, 'Nome da mãe');
-      await page.getByRole('button', { name: /^Próxim[ao] (seção|passo)$/ }).click();
+      await avancarParaProximaSecao(page);
       await irParaSecao(page, 'Dados do candidato');
       await expect(mae).toHaveAttribute('aria-invalid', 'true');
       await expect(mae).toHaveAccessibleDescription(/Responda este campo\./);
@@ -331,7 +331,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
   }) => {
     const gravacao = await segurarGravacao(page, 'inscricao', 'PUT');
     await abrirInscricaoComo(page, 'betina.neves');
-    const salvar = page.getByRole('button', { name: 'Salvar rascunho' });
+    const salvar = page.getByRole('button', { name: 'Salvar rascunho', exact: true });
     await salvar.focus();
 
     await page.keyboard.press('Enter');
@@ -343,7 +343,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
 
     expect(gravacao.pedidos()).toBe(1);
     gravacao.liberar();
-    await expect(page.getByRole('button', { name: 'Salvar rascunho' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Salvar rascunho', exact: true })).toBeFocused();
     expect(gravacao.pedidos()).toBe(1);
   });
 
