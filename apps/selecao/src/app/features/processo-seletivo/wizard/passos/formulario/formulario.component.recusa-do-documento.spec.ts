@@ -1,20 +1,18 @@
-import {
-  TipoRestricaoValorCodigo,
-  TipoDeCampoCodigo,
-  TipoObrigatoriedadeCodigo,
-  OperadorCodigo,
-} from '@uniplus/shared-data/selecao';
+import { type ProcessoSeletivoDto, TipoRestricaoValorCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import { comInscricao } from './formulario-de-inscricao.testing';
+import { exigenciasDe } from '../../shared/exigencias/leitura-das-exigencias';
+import { exigenciaDaApi } from '../../shared/exigencias/exigencias.testing';
+import { LeituraDoProcessoNoFormulario } from './servicos/leitura-do-processo-no-formulario.service';
 import { conteudoDoFormulario } from './formulario-do-processo';
-import { conteudoDaInscricao } from './formularios-do-rascunho';
 import {
   campo,
   GRAVADO,
   PROCESSO,
-  PROBLEM_JSON,
+  PROCESSO_ID,
   ROTA_INSCRICAO,
   ROTA_PROCESSO,
+  proximoPasso,
   usarPasso,
   type ContextoDoPasso,
 } from './formulario-passo.testing';
@@ -22,62 +20,157 @@ import {
 const documento = campo('DOCUMENTO_IDENTIFICACAO', 1, 'DADOS_BASICOS');
 const gravado = {
   ...GRAVADO,
-  coleta: {
-    ...GRAVADO.coleta,
-    itens: [GRAVADO.coleta.itens[0], documento, GRAVADO.coleta.itens[1]],
+  coleta: { ...GRAVADO.coleta, itens: [GRAVADO.coleta.itens[0], documento] },
+};
+
+const documentoAntigo = {
+  ...documento,
+  regras: {
+    ...documento.regras,
+    restricoes: [
+      {
+        tipo: { codigo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS, rotulo: 'Opções permitidas' },
+        minimo: null,
+        maximo: null,
+        dados: null,
+        dataMinima: null,
+        dataMaxima: null,
+        entradas: [{ quando: null, valores: ['RG', 'CNH'] }],
+      },
+    ],
   },
 };
-const processo = { ...PROCESSO, formularios: [gravado] };
-const escolha = {
-  tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
-  entradas: [{ quando: null, valores: ['RG'] }],
+const formularioAntigo = {
+  ...GRAVADO,
+  coleta: { ...GRAVADO.coleta, itens: [...GRAVADO.coleta.itens, documentoAntigo] },
 };
-const corpoEsperado = {
+const exigencias = [exigenciaDaApi({ faseId: 'F-INSCRICAO' })];
+const processoAntigo = {
+  ...PROCESSO,
+  id: PROCESSO_ID,
+  formularios: [formularioAntigo],
+  regrasDeComprovacao: exigencias,
+  etapas: [],
+  cronogramaFases: [{ ...PROCESSO.cronogramaFases[0], tipoFase: { coletaInscricao: true } }],
+};
+
+const exigenciasParaEnvio = [
+  {
+    forma: 'DOCUMENTO',
+    cardinalidade: null,
+    indeferimento: null,
+    itens: null,
+    grupoDoFormularioParaRepeticao: null,
+    documento: {
+      chave: 'exigencia_rg',
+      tipoDocumento: { id: '01960000-0000-7000-0000-0000000000d1' },
+      dadosComprovados: [],
+      momento: { faseId: 'F-INSCRICAO', etapaId: null, formularioCodigo: 'INSCRICAO' },
+      aplicabilidade: { tipo: 'GERAL', condicoes: [] },
+      indeferimento: { obrigatorio: true, consequenciaDoDescumprimento: null, basesLegais: [] },
+      requisitos: {
+        formatosPermitidos: 'QUALQUER',
+        tamanhoMaximoBytes: null,
+        prazoDeEmissao: null,
+        validade: null,
+        modelo: null,
+      },
+    },
+  },
+];
+
+function alterarRotuloDaCondicao(contexto: ContextoDoPasso): void {
+  const conteudo = conteudoDoFormulario(formularioAntigo);
+  const itens = conteudo.itens?.map((item) =>
+    item.dadoCodigo === 'PCD'
+      ? { ...item, apresentacao: { ...item.apresentacao, rotulo: 'Condição informada' } }
+      : item,
+  );
+  contexto.store.patchObjectSection(
+    'formulario',
+    comInscricao(contexto.store.draft().formulario, { ...conteudo, itens: itens ?? [] }),
+  );
+}
+
+function abrirFormularioAntigo(contexto: ContextoDoPasso): void {
+  contexto.comProcessoLido([formularioAntigo]);
+  alterarRotuloDaCondicao(contexto);
+  contexto.store.patchSection(
+    'documentos',
+    exigenciasDe(processoAntigo as unknown as ProcessoSeletivoDto),
+  );
+  contexto.store.documentosExigidosAguardandoFormulario.set(true);
+  contexto.fixture.detectChanges();
+}
+
+async function concluirGravacao(
+  contexto: ContextoDoPasso,
+  processo: typeof processoAntigo,
+): Promise<void> {
+  await proximoPasso();
+  contexto.controller
+    .expectOne(`${ROTA_PROCESSO}/referencia-temporal-dados`)
+    .flush(null, { status: 204, statusText: 'No Content' });
+  await proximoPasso();
+  contexto.controller.expectOne(ROTA_PROCESSO).flush(processo);
+  await gravarExigenciasAguardadas(contexto, processo);
+}
+
+async function gravarExigenciasAguardadas(
+  contexto: ContextoDoPasso,
+  processo: typeof processoAntigo,
+): Promise<void> {
+  await proximoPasso();
+  contexto.controller.expectOne(ROTA_PROCESSO).flush(processo);
+  await proximoPasso();
+  const pedido = contexto.controller.expectOne((requisicao) =>
+    requisicao.url.includes('documentos-exigidos'),
+  );
+  expect(pedido.request.body).toEqual(exigenciasParaEnvio);
+  pedido.flush(null, { status: 204, statusText: 'No Content' });
+}
+
+async function iniciarGravacaoDoFormularioAntigo(contexto: ContextoDoPasso) {
+  abrirFormularioAntigo(contexto);
+  const gravacao = contexto.fixture.componentInstance.persistir();
+  contexto.controller.expectOne(ROTA_PROCESSO).flush(processoAntigo);
+  await proximoPasso();
+  const pedido = contexto.controller.expectOne(`${ROTA_INSCRICAO}/itens`);
+  return { gravacao, pedido };
+}
+
+function mostrarDocumento(contexto: ContextoDoPasso): Element {
+  const rascunho = contexto.store.draft().formulario;
+  contexto.store.patchObjectSection(
+    'formulario',
+    comInscricao(rascunho, conteudoDoFormulario(gravado)),
+  );
+  contexto.fixture.detectChanges();
+  const lista = contexto.host.querySelector('insc-opcoes-do-documento');
+  if (lista === null) throw new Error('Documento ausente.');
+  return lista;
+}
+
+const corpoDosItens = {
   itens: [
     {
       dadoCodigo: 'PCD',
       ordem: 1,
       paginaCodigo: 'S1',
       apresentacao: {
+        rotulo: 'Condição informada',
+        tipoDeCampo: 'SIM_OU_NAO',
         ajuda: null,
         pedirConfirmacao: false,
-        rotulo: 'PCD',
-        tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
       },
       regras: {
         exibicao: null,
         impedimento: null,
         obrigatoriedade: {
-          tipo: TipoObrigatoriedadeCodigo.QUANDO,
-          predicado: [[{ dado: 'NOME', operador: OperadorCodigo.IGUAL, valor: 'x' }]],
+          tipo: 'QUANDO',
+          predicado: [[{ dado: 'NOME', operador: 'IGUAL', valor: 'x' }]],
         },
         restricoes: undefined,
-      },
-    },
-    {
-      dadoCodigo: 'DOCUMENTO_IDENTIFICACAO',
-      ordem: 1,
-      paginaCodigo: 'DADOS_BASICOS',
-      apresentacao: {
-        ajuda: null,
-        pedirConfirmacao: false,
-        rotulo: 'DOCUMENTO_IDENTIFICACAO',
-        tipoDeCampo: TipoDeCampoCodigo.SIM_OU_NAO,
-      },
-      regras: {
-        exibicao: null,
-        impedimento: null,
-        obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
-        restricoes: [
-          {
-            tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
-            entradas: [{ quando: null, valores: ['RG'] }],
-            minimo: undefined,
-            maximo: undefined,
-            dataMinima: undefined,
-            dataMaxima: undefined,
-          },
-        ],
       },
     },
   ],
@@ -88,92 +181,75 @@ const corpoEsperado = {
       paginaCodigo: 'S1',
       rotulo: 'FAMILIA',
       ocorrencias: { minimo: 0, maximo: null, incluiCandidato: false },
-      regras: {
-        exibicao: null,
-        obrigatoriedade: { tipo: TipoObrigatoriedadeCodigo.SEMPRE, predicado: null },
-      },
+      regras: { exibicao: null, obrigatoriedade: { tipo: 'SEMPRE', predicado: null } },
       subitens: [],
     },
   ],
 };
-const problema = {
-  type: 'about:blank',
-  title: 'Recusado.',
-  status: 422,
-  code: 'recusado',
-  traceId: '',
-  errors: [
-    {
-      field: 'itens[1].regras.restricoes[0].entradas[0].valores',
-      code: 'recusado',
-      message: 'Opção recusada.',
-    },
-  ],
-};
 
-async function avancar(): Promise<void> {
-  for (let passo = 0; passo < 30; passo++) await Promise.resolve();
+async function reler(
+  contexto: ContextoDoPasso,
+  processoGravado: typeof processoAntigo,
+): Promise<LeituraDoProcessoNoFormulario> {
+  const leitura = contexto.fixture.debugElement.injector.get(LeituraDoProcessoNoFormulario);
+  const releitura = leitura.ler(PROCESSO_ID);
+  contexto.controller.expectOne(ROTA_PROCESSO).flush(processoGravado);
+  await releitura;
+  return leitura;
 }
 
-describe('Recusa das opções do documento na gravação', () => {
+function processoComItensGravados(itens: typeof corpoDosItens.itens): typeof processoAntigo {
+  const itensLidos = itens.map((item) => {
+    const original = formularioAntigo.coleta.itens.find(
+      (dado) => dado.dadoCodigo === item.dadoCodigo,
+    );
+    if (original === undefined) throw new Error('Dado não encontrado.');
+    return {
+      ...original,
+      dadoCodigo: item.dadoCodigo,
+      ordem: item.ordem,
+      paginaCodigo: item.paginaCodigo,
+      apresentacao: {
+        ...original.apresentacao,
+        ...item.apresentacao,
+        tipoDeCampo: original.apresentacao.tipoDeCampo,
+      },
+    };
+  });
+  return {
+    ...processoAntigo,
+    formularios: [
+      { ...formularioAntigo, coleta: { ...formularioAntigo.coleta, itens: itensLidos } },
+    ],
+  };
+}
+
+describe('Documento de identificação no formulário do processo', () => {
   let contexto: ContextoDoPasso;
   usarPasso((montado) => {
     contexto = montado;
   });
 
-  function prepararEscolha() {
-    const lido = conteudoDoFormulario(gravado);
-    const itens = (lido.itens ?? []).map((item) =>
-      item.dadoCodigo === documento.dadoCodigo
-        ? { ...item, regras: { ...item.regras, restricoes: [escolha] } }
-        : item,
-    );
-    const alterado = { ...lido, itens };
-    const rascunho = contexto.store.draft().formulario;
-    contexto.store.patchObjectSection('formulario', comInscricao(rascunho, alterado));
-    contexto.fixture.detectChanges();
-    return { lido, alterado };
-  }
-
-  async function recusar() {
-    contexto.controller.expectOne(ROTA_PROCESSO).flush(processo);
-    await avancar();
-    const pedido = contexto.controller.expectOne(`${ROTA_INSCRICAO}/itens`);
-    const corpo = pedido.request.body;
-    pedido.flush(problema, {
-      status: 422,
-      statusText: 'Unprocessable Entity',
-      headers: PROBLEM_JSON,
-    });
-    await avancar();
-    contexto.controller.expectOne(ROTA_PROCESSO).flush(processo);
-    return corpo;
-  }
-
-  function verificarEscolhaNaTela() {
-    contexto.fixture.detectChanges();
-    expect(contexto.host.querySelector('insc-opcoes-do-documento ul li')?.textContent?.trim()).toBe(
-      'Opção recusada.',
-    );
-    const atual = conteudoDaInscricao(contexto.store.draft().formulario, new Set(['INSCRICAO']));
-    expect(
-      atual.itens?.find((item) => item.dadoCodigo === documento.dadoCodigo)?.regras.restricoes,
-    ).toEqual([escolha]);
-    expect(
-      contexto.host.querySelector<HTMLInputElement>('insc-opcoes-do-documento input')?.checked,
-    ).toBe(true);
-  }
-
-  it('associa a recusa ao documento enviado e conserva a escolha após reler', async () => {
-    prepararEscolha();
-    const gravacao = contexto.fixture.componentInstance.persistir();
-    const corpo = await recusar();
-    expect(corpo).toEqual(corpoEsperado);
-    expect(corpo.itens.map((item: { dadoCodigo: string }) => item.dadoCodigo)).toEqual([
-      'PCD',
-      'DOCUMENTO_IDENTIFICACAO',
+  it('mostra RG e CIN em uma lista sem controles', () => {
+    const lista = mostrarDocumento(contexto);
+    expect([...lista.querySelectorAll('li')].map((item) => item.textContent?.trim())).toEqual([
+      'RG',
+      'CIN',
     ]);
-    expect((await gravacao).valid).toBe(false);
-    verificarEscolhaNaTela();
+    expect(lista?.querySelector('input, button, select, textarea')).toBeNull();
+  });
+  it('grava formulário antigo sem enviar o documento e preserva as exigências', async () => {
+    const { gravacao, pedido } = await iniciarGravacaoDoFormularioAntigo(contexto);
+    expect(pedido.request.body).toEqual(corpoDosItens);
+    const coletaGravada = pedido.request.body as typeof corpoDosItens;
+    const processoGravado = processoComItensGravados(coletaGravada.itens);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await concluirGravacao(contexto, processoGravado);
+    expect(await gravacao).toEqual({ valid: true });
+    const leitura = await reler(contexto, processoGravado);
+    expect(leitura.processoLido()?.formularios[0].coleta.itens).toMatchObject([
+      { dadoCodigo: 'PCD', apresentacao: { rotulo: 'Condição informada' } },
+    ]);
+    expect(leitura.processoLido()?.regrasDeComprovacao).toEqual(exigencias);
   });
 });

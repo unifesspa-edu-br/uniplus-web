@@ -22,7 +22,6 @@ import {
   SECAO_DADOS_BASICOS,
   TIPO_SECAO,
 } from '../modelo/constantes';
-import { comItem } from '../modelo/itens';
 import { entradasDaSecao, paginasEmOrdem } from '../modelo/ordem-das-entradas';
 import {
   comPagina,
@@ -31,11 +30,7 @@ import {
   podeMoverPagina,
   removerPagina,
 } from '../modelo/secoes';
-import {
-  type ConteudoDoFormulario,
-  type PaginaDoFormulario,
-  type DadoDoFormulario,
-} from '../modelo/tipos';
+import { type ConteudoDoFormulario, type PaginaDoFormulario } from '../modelo/tipos';
 import { SecaoDoFormularioComponent } from '../secao-do-formulario';
 import { AcrescentarNaSecaoComponent } from './acrescentar-na-secao';
 import { EntradasDaSecaoComponent } from './entradas-da-secao';
@@ -146,7 +141,7 @@ const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
         @if (pagina().codigo === dadosBasicos) {
           <p class="field__hint">
             Os dados de identificação e contato que toda inscrição coleta. O sistema mantém esta
-            seção; nela, só as opções do documento de identificação podem ser escolhidas.
+            seção.
           </p>
           <ol class="editor-formulario__basicos">
             @for (entrada of entradas(); track $index) {
@@ -154,18 +149,7 @@ const DESCRICAO_DO_BLOCO: Readonly<Record<string, string>> = {
                 <li>
                   {{ entrada.item.apresentacao.rotulo }}
                   @if (entrada.item.dadoCodigo === documentoIdentificacao) {
-                    <insc-opcoes-do-documento
-                      [item]="entrada.item"
-                      [valores]="contexto().catalogo.find(dadoDoDocumento)?.valoresDominio ?? null"
-                      [rotulos]="
-                        contexto().regrasProprias.get(documentoIdentificacao)?.rotulos ??
-                        rotulosVazios
-                      "
-                      [recusas]="contexto().recusas"
-                      [idBase]="idDaSecao() + '-documento'"
-                      [disabled]="contexto().disabled"
-                      (itemChange)="conteudoChange.emit(comItem(contexto().conteudo, $event))"
-                    />
+                    <insc-opcoes-do-documento />
                   }
                 </li>
               }
@@ -227,11 +211,7 @@ export class PaginaDoFormularioComponent {
     this.camposEditados.emit(camposNaParte(['paginas', this.pagina().codigo], campos));
   }
 
-  protected readonly dadoDoDocumento = (dado: DadoDoFormulario) =>
-    dado.codigo === DADO_DOCUMENTO_IDENTIFICACAO;
-  protected readonly comItem = comItem;
   protected readonly documentoIdentificacao = DADO_DOCUMENTO_IDENTIFICACAO;
-  protected readonly rotulosVazios = new Map<string, string>();
   protected readonly dadosBasicos = SECAO_DADOS_BASICOS;
   protected readonly revisaoEAceite = BLOCO_REVISAO_E_ACEITE;
   protected readonly comPagina = comPagina;

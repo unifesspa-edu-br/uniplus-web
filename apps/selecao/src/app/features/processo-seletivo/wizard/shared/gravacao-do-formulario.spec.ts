@@ -57,7 +57,6 @@ describe('gravarFormulario', () => {
       { processoSeletivoId: 'p1', codigo: 'INSCRICAO' },
       null,
       {
-        valoresDoDocumento: [],
         faseId: 'F1',
         obrigatorio: true,
         consequenciaDaFaltaDeEnvio: null,
@@ -91,7 +90,6 @@ describe('gravarFormulario', () => {
       grupos: [],
     };
     const gravado = {
-      valoresDoDocumento: [],
       faseId: 'F1',
       obrigatorio: true,
       consequenciaDaFaltaDeEnvio: null,

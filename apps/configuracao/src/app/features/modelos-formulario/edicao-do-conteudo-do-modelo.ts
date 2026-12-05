@@ -22,11 +22,10 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ModeloFormularioView, ModelosFormularioApi } from '@uniplus/shared-data/configuracao';
 import {
   distribuirRecusas,
-  DADO_DOCUMENTO_IDENTIFICACAO,
   distribuirRecusasDosDocumentos,
   ehRecusaDeDocumento,
   conteudoParaEnvio,
-  semDadosBasicosInalterados,
+  semDadosBasicos,
   type ConteudoDoFormulario,
   type DocumentoExigidoDoFormulario,
   type RecusasDoDocumento,
@@ -141,19 +140,10 @@ export class EdicaoDoConteudoDoModelo {
       this.focarInvalido();
       return false;
     }
-    const enviado = this.conteudoParaGravacao(conteudo, modelo);
+    const enviado = conteudoParaEnvio(semDadosBasicos(conteudo));
     if (enviado !== null) this.enviar(enviado);
     else this.avisarCamposNaoNumericos();
     return enviado === null;
-  }
-
-  private conteudoParaGravacao(conteudo: ConteudoDoFormulario, modelo: ModeloFormularioView) {
-    const valores =
-      this.store.dadosDoEditor().find((dado) => dado.codigo === DADO_DOCUMENTO_IDENTIFICACAO)
-        ?.valoresDominio ?? null;
-    return conteudoParaEnvio(
-      semDadosBasicosInalterados(conteudo, conteudoDoModelo(modelo.conteudo), valores),
-    );
   }
 
   private avisarCamposNaoNumericos(): void {

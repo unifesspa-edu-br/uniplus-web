@@ -183,10 +183,9 @@ export interface FormularioParaGravar {
   readonly inicioDoEnvio?: string | null;
   readonly fimDoEnvio?: string | null;
   readonly conteudo: ConteudoDoFormulario;
-  readonly valoresDoDocumento: readonly string[] | null;
 }
 
-export type FormularioLido = Omit<FormularioParaGravar, 'valoresDoDocumento'>;
+export type FormularioLido = FormularioParaGravar;
 
 /** O formulário que o servidor tem, na forma que a gravação o compara. */
 export function paraGravarDoServidor(formulario: FormularioDto): FormularioLido {
@@ -249,11 +248,7 @@ export function planoDeGravacao(
 }
 
 function passosDaPrimeiraGravacao(desejado: FormularioParaGravar): readonly PassoDaGravacao[] {
-  const enviados = itensParaEnvio(
-    desejado.conteudo,
-    desejado.conteudo,
-    desejado.valoresDoDocumento,
-  );
+  const enviados = itensParaEnvio(desejado.conteudo);
   const temItens = enviados === null || enviados.itens.length + (enviados.grupos ?? []).length > 0;
   return temItens ? ['cabecalho', 'itens'] : ['cabecalho'];
 }
@@ -291,10 +286,7 @@ function passosDeAtualizacao(
 }
 
 function itensForamAlterados(servidor: FormularioLido, desejado: FormularioComFase): boolean {
-  return !mesmo(
-    itensParaEnvio(desejado.conteudo, servidor.conteudo, desejado.valoresDoDocumento),
-    itensParaEnvio(servidor.conteudo, servidor.conteudo, desejado.valoresDoDocumento),
-  );
+  return !mesmo(itensParaEnvio(desejado.conteudo), itensParaEnvio(servidor.conteudo));
 }
 
 /** Os dados que o formulário coleta: os itens, os campos dos grupos e os próprios códigos dos grupos. */
@@ -380,20 +372,15 @@ export function formularioDaInscricaoDoServidor(dto: ProcessoComFormularios): Fo
 export function rascunhoDifereDoGravado(
   gravados: readonly FormularioDto[],
   rascunho: readonly { readonly codigo: string; readonly conteudo: ConteudoDoFormulario }[],
-  valoresDoDocumento: readonly string[] | null,
 ): boolean {
   if (gravados.length !== rascunho.length) return true;
   return rascunho.some(({ codigo, conteudo }) => {
     const gravado = gravados.find((formulario) => formulario.codigo === codigo);
-    return gravado === undefined || gravacaoMudaria(gravado, conteudo, valoresDoDocumento);
+    return gravado === undefined || gravacaoMudaria(gravado, conteudo);
   });
 }
 
-function gravacaoMudaria(
-  gravado: FormularioDto,
-  conteudo: ConteudoDoFormulario,
-  valoresDoDocumento: readonly string[] | null,
-): boolean {
+function gravacaoMudaria(gravado: FormularioDto, conteudo: ConteudoDoFormulario): boolean {
   const servidor = { ...paraGravarDoServidor(gravado), faseId: '' };
-  return planoDeGravacao(servidor, { ...servidor, conteudo, valoresDoDocumento }).length > 0;
+  return planoDeGravacao(servidor, { ...servidor, conteudo }).length > 0;
 }

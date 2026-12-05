@@ -37,7 +37,6 @@ function conteudoInicial(): ConteudoDoFormulario {
 
 function criarDesejado(conteudo: ConteudoDoFormulario) {
   return {
-    valoresDoDocumento: [],
     faseId: 'F1',
     obrigatorio: true,
     consequenciaDaFaltaDeEnvio: null,

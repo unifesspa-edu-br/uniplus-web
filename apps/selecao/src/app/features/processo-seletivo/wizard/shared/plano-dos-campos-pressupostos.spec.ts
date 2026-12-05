@@ -22,7 +22,6 @@ function plano(citados: string[], comFormulario = true, comFase = true, outras: 
   });
   return new PlanoDosCamposPressupostos(servidor, {
     citados: new Set(citados),
-    valoresDoDocumento: null,
     catalogo: comEscopoPeloCodigo(CATALOGO),
     dadosDosOutrosFormularios: outras,
     codigoParaCriar: 'INSCRICAO',

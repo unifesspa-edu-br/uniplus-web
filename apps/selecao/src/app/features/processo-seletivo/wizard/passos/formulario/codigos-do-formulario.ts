@@ -11,7 +11,6 @@ import {
   conteudoComCodigos,
   conteudoParaEnvio,
   semDadosBasicos,
-  semDadosBasicosInalterados,
   type TrocaDeCodigos,
   type ConteudoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
@@ -151,14 +150,12 @@ function paginasParaEnvio(conteudo: ConteudoDoFormulario) {
   return (comCodigos.paginas ?? []).map(paginaParaEnvio);
 }
 
-/** Os itens e grupos para o PUT, incluindo o documento quando as opções mudaram. */
+/** Os itens e grupos para o PUT, sem os dados básicos. */
 export function itensParaEnvio(
   conteudo: ConteudoDoFormulario,
-  lido: ConteudoDoFormulario,
-  valoresDoDocumento: readonly string[] | null,
 ): DefinirItensDoFormularioRequest | null {
-  if (camposComImpedimentoIncompleto(conteudo).length > 0) return null;
-  const selecionado = semDadosBasicosInalterados(conteudo, lido, valoresDoDocumento);
+  if (camposComImpedimentoIncompleto(semDadosBasicos(conteudo)).length > 0) return null;
+  const selecionado = semDadosBasicos(conteudo);
   return prepararItensParaEnvio(selecionado, false);
 }
 
@@ -166,7 +163,7 @@ export function itensParaEnvio(
 export function itensParaEnvioSemSecao(
   conteudo: ConteudoDoFormulario,
 ): DefinirItensDoFormularioRequest | null {
-  if (camposComImpedimentoIncompleto(conteudo).length > 0) return null;
+  if (camposComImpedimentoIncompleto(semDadosBasicos(conteudo)).length > 0) return null;
   return prepararItensParaEnvio(semDadosBasicos(conteudo), true);
 }
 

@@ -174,7 +174,6 @@ export class GravacaoDosCamposPressupostos {
     return new PlanoDosCamposPressupostos(servidor, {
       citados,
       catalogo: comEscopoPeloCodigo(this.catalogoDeDados.dados()),
-      valoresDoDocumento: this.catalogoDeDados.valoresDoDocumento(),
       dadosDosOutrosFormularios: dadosColetadosPelasOutras(rascunho.formularios, codigo),
       codigoParaCriar: inscricao?.gravado === false ? codigo : null,
     });

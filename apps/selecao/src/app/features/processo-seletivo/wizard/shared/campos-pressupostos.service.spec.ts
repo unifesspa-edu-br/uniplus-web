@@ -103,7 +103,6 @@ describe('a gravação dos campos que o processo pressupõe', () => {
             dados: () => catalogo,
             carregando: () => false,
             erro: () => null,
-            valoresDoDocumento: () => null,
           },
         },
       ],

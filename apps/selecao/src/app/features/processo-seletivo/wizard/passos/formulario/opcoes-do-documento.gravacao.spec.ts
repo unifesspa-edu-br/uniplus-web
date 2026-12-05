@@ -12,8 +12,6 @@ import {
   TipoRestricaoValorCodigo,
 } from '@uniplus/shared-data/selecao';
 import {
-  distribuirRecusas,
-  recusasDoGrupoDeOpcoes,
   type ConteudoDoFormulario,
   type ItemDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
@@ -24,7 +22,6 @@ import {
   planoDeGravacao,
 } from './formulario-do-processo';
 
-const valores = ['RG', 'CIN', 'CNH', 'PASSAPORTE'];
 const pagina = {
   codigo: 'DADOS_BASICOS',
   ordem: 4,
@@ -81,7 +78,6 @@ const formulario = {
   obrigatorio: true,
   consequenciaDaFaltaDeEnvio: null,
   conteudo: lido,
-  valoresDoDocumento: valores,
 };
 const cabecalho = {
   faseId: 'FASE',
@@ -98,7 +94,7 @@ const original = { ...lido, paginas: [pagina, secao, outraSecao], itens: [docume
 const reorganizado = {
   ...comOpcoes([]),
   paginas: [pagina, { ...secao, ordem: 6 }, { ...outraSecao, ordem: 5 }],
-  itens: [...(comOpcoes([]).itens ?? []), campo],
+  itens: [...(comOpcoes([]).itens ?? []), { ...campo, ordem: 4 }],
 };
 const problema = {
   type: 'about:blank',
@@ -108,30 +104,13 @@ const problema = {
   traceId: '',
   errors: [
     {
-      field: 'itens[0].regras.restricoes[0].entradas[0].valores',
+      field: 'itens[0]',
       code: 'RestricaoValor.OpcoesVazias',
       message: 'Recusado.',
     },
   ],
 };
 
-const restricoes = [
-  {
-    tipo: TipoRestricaoValorCodigo.OPCOES_PERMITIDAS,
-    entradas: [{ quando: null, valores: ['RG', 'CIN', 'CNH'] }],
-    minimo: undefined,
-    maximo: undefined,
-    dataMinima: undefined,
-    dataMaxima: undefined,
-  },
-];
-const itemEsperado = { ...documento, regras: { ...regras, restricoes } };
-const grupoVazio = { quando: null, valores: [] };
-const recusaDaListaVazia = {
-  field: 'itens[0].regras.restricoes[0].entradas[0].valores',
-  code: 'RestricaoValor.OpcoesVazias',
-  message: 'Escolha ao menos um valor permitido.',
-};
 const respostaRecusada = { ok: false, problem: problema, inconclusiva: false } as const;
 
 function destinoComRecusa() {
@@ -164,29 +143,14 @@ const problemaDoTermo = {
 describe('gravação das opções do documento', () => {
   it('omite a seção e seus itens quando nada mudou', () => {
     expect(cabecalhoParaEnvio(formulario)).toEqual(cabecalho);
-    expect(itensParaEnvio(lido, lido, valores)).toEqual({ itens: [], grupos: [] });
+    expect(itensParaEnvio(lido)).toEqual({ itens: [], grupos: [] });
     expect(planoDeGravacao(formulario, formulario)).toEqual([]);
   });
 
-  it('envia somente o documento alterado no pedido de itens', () => {
+  it('omite o documento mesmo quando a lista antiga é diferente', () => {
     const alterado = comOpcoes(['RG', 'CIN', 'CNH']);
-    expect(cabecalhoParaEnvio({ ...formulario, conteudo: alterado })).toEqual(cabecalho);
-    expect(itensParaEnvio(alterado, lido, valores)).toEqual({
-      itens: [itemEsperado],
-      grupos: [],
-    });
-    expect(planoDeGravacao(formulario, { ...formulario, conteudo: alterado })).toEqual(['itens']);
-  });
-
-  it('aponta a recusa da lista vazia ao grupo enviado', () => {
-    const corpo = itensParaEnvio(comOpcoes([]), lido, valores);
-    if (corpo === null) throw new Error('Corpo ausente.');
-    const recusas = distribuirRecusas([recusaDaListaVazia], corpo);
-    const mensagens = recusasDoGrupoDeOpcoes(
-      recusas.porRestricao.get(documento.dadoCodigo) ?? [],
-      grupoVazio,
-    );
-    expect(mensagens).toEqual([recusaDaListaVazia.message]);
+    expect(itensParaEnvio(alterado)).toEqual({ itens: [], grupos: [] });
+    expect(planoDeGravacao(formulario, { ...formulario, conteudo: alterado })).toEqual([]);
   });
 
   it('omite o documento na etapa de reorganização', () => {
