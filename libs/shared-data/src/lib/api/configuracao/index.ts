@@ -268,7 +268,6 @@ export {
   AcaoQuandoIndeferidoCodigo,
   ComposicaoVagasCodigo,
   FormatoPedagogicoCodigo,
-  FormaAceiteCodigo,
   RegimeDeFuncionamentoCodigo,
   RegimeDeTurnoCodigo,
   ItemParaSolicitarRequestCadastro,

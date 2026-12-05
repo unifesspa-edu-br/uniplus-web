@@ -38,7 +38,6 @@ export interface VocabulariosDeConfiguracao {
   readonly 'abrangencias-dia-nao-util': components['schemas']['Abrangencia'];
   readonly 'acoes-quando-indeferido': components['schemas']['AcaoQuandoIndeferido'];
   readonly 'composicoes-vagas': components['schemas']['ComposicaoVagas'];
-  readonly 'formas-aceite': components['schemas']['FormaAceite'];
   readonly 'formatos-pedagogicos': components['schemas']['FormatoPedagogico'];
   readonly 'naturezas-legais': components['schemas']['NaturezaLegal'];
   readonly 'origens-data-fase': components['schemas']['OrigemDataFase'];
@@ -63,7 +62,6 @@ const MIME: Readonly<Record<keyof VocabulariosDeConfiguracao, string>> = {
   'abrangencias-dia-nao-util': 'codigo-abrangencia-dia-nao-util',
   'acoes-quando-indeferido': 'codigo-acao-quando-indeferido',
   'composicoes-vagas': 'codigo-composicao-vagas',
-  'formas-aceite': 'codigo-forma-aceite',
   'formatos-pedagogicos': 'codigo-formato-pedagogico',
   'naturezas-legais': 'codigo-natureza-legal',
   'origens-data-fase': 'codigo-origem-data-fase',

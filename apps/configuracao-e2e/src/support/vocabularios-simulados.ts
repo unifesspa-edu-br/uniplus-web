@@ -10,7 +10,6 @@ const CODIGOS_POR_VOCABULARIO: Readonly<Record<string, readonly string[]>> = {
     'RETIRADA_DE_OUTRA_MODALIDADE',
     'SUPLEMENTAR_AO_TOTAL',
   ],
-  'formas-aceite': ['A_DEFINIR', 'REGISTRO_SEM_ENDERECO_IP', 'REGISTRO_COM_ENDERECO_IP'],
   'formatos-pedagogicos': ['PRESENCIAL', 'SEMIPRESENCIAL', 'EAD'],
   'naturezas-legais': ['COTA_RESERVADA', 'AMPLA', 'ACAO_AFIRMATIVA'],
   'origens-data-fase': ['NO_EDITAL', 'NA_EXECUCAO'],

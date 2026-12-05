@@ -1,4 +1,3 @@
-import { formasDeAceite } from './formas-de-aceite.testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TermoConsentimentoResumoDto } from '@uniplus/shared-data/configuracao';
@@ -9,7 +8,6 @@ const LGPD: TermoConsentimentoResumoDto = {
   id: 'id-lgpd',
   codigo: 'TERMO_LGPD',
   nome: 'Termo LGPD',
-  formaAceiteRascunho: formasDeAceite.comLog,
   revisado: true,
   criadoEm: '2026-08-13T10:00:00Z',
 };
@@ -17,7 +15,6 @@ const IMAGEM: TermoConsentimentoResumoDto = {
   ...LGPD,
   id: 'id-imagem',
   nome: 'Uso de imagem',
-  formaAceiteRascunho: formasDeAceite.semLog,
   revisado: false,
 };
 
@@ -93,18 +90,14 @@ describe('TermosConsentimentoListaComponent', () => {
     expect(botao('Limpar').getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('mostra forma de aceite e status de cada termo, com o token desconhecido como veio', () => {
+  it('mostra nome e status de cada termo', () => {
     const linhas = [...raiz(montar()).querySelectorAll('tbody tr')];
     const celulas = (linha: Element): (string | undefined)[] =>
-      ['Nome', 'Forma de aceite', 'Status de revisão'].map((rotulo) =>
+      ['Nome', 'Status de revisão'].map((rotulo) =>
         linha.querySelector(`[data-label="${rotulo}"]`)?.textContent?.trim(),
       );
-    expect(celulas(linhas[0])).toEqual(['Termo LGPD', formasDeAceite.comLog.rotulo, 'Revisado']);
-    expect(celulas(linhas[1])).toEqual([
-      'Uso de imagem',
-      formasDeAceite.semLog.rotulo,
-      'Em elaboração',
-    ]);
+    expect(celulas(linhas[0])).toEqual(['Termo LGPD', 'Revisado']);
+    expect(celulas(linhas[1])).toEqual(['Uso de imagem', 'Em elaboração']);
   });
 
   it('sem termos, oferece o cadastro; com filtro, oferece limpar a busca', () => {

@@ -50,7 +50,7 @@ describe('TermosConsentimentoListPage — falhas, apresentação e foco', () => 
     expect(caption).not.toBeNull();
     expect(caption?.classList.contains('sr-only')).toBe(true);
     expect(caption?.textContent?.replace(/\s+/gu, ' ').trim()).toBe(
-      'Termos de consentimento, com forma de aceite e status de revisão',
+      'Termos de consentimento, com status de revisão',
     );
   });
 

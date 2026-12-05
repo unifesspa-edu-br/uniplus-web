@@ -269,7 +269,6 @@ export {
 export {
   CaraterEtapaCodigo,
   EfeitoSuspensivoCodigo,
-  FormaAceiteCodigo,
   FormatoPermitidoCodigo,
   GuardaDaVagaCodigo,
   ModoDeDeliberacaoCodigo as ModoDeDeliberacao,

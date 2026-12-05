@@ -25,7 +25,6 @@ const vocabularios: ReadonlyArray<readonly [keyof VocabulariosDeConfiguracao, st
   ['abrangencias-dia-nao-util', 'codigo-abrangencia-dia-nao-util'],
   ['acoes-quando-indeferido', 'codigo-acao-quando-indeferido'],
   ['composicoes-vagas', 'codigo-composicao-vagas'],
-  ['formas-aceite', 'codigo-forma-aceite'],
   ['formatos-pedagogicos', 'codigo-formato-pedagogico'],
   ['naturezas-legais', 'codigo-natureza-legal'],
   ['origens-data-fase', 'codigo-origem-data-fase'],

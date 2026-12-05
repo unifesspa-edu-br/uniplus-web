@@ -41,7 +41,7 @@ describe('rascunho — escritas pela interface', () => {
   it('envio pendente deixa o formulário somente leitura, mantém o foco e recusa nova ativação', async () => {
     cena = await montarDetalhe(ID);
     const salvar = await iniciarEnvio();
-    for (const campo of ['textarea', 'input[formcontrolname="baseLegal"]', 'select']) {
+    for (const campo of ['textarea', 'input[formcontrolname="baseLegal"]']) {
       expect(desabilitado(campo)).toBe(true);
     }
     expect(cena.elemento<HTMLTextAreaElement>('textarea').value).toBe(termo().textoRascunho);
@@ -75,20 +75,20 @@ describe('rascunho — escritas pela interface', () => {
 
   it('campo desabilitado por regra continua desabilitado depois do sucesso e da recusa', async () => {
     cena = await montarDetalhe(ID);
-    cena.edicao.rascunhoForm.controls.formaAceite.disable();
+    cena.edicao.rascunhoForm.controls.baseLegal.disable();
     await cena.propagar();
-    expect(desabilitado('select')).toBe(true);
+    expect(desabilitado('input[formcontrolname="baseLegal"]')).toBe(true);
     submeter();
     recusarCampos(cena.controller.expectOne(RASCUNHO), recusaDoTexto);
     await cena.propagar();
-    expect(desabilitado('select')).toBe(true);
+    expect(desabilitado('input[formcontrolname="baseLegal"]')).toBe(true);
     expect(desabilitado('textarea')).toBe(false);
     submeter();
     cena.controller.expectOne(RASCUNHO).flush(null, SEM_CONTEUDO);
     await cena.propagar();
     cena.controller.expectOne(LEITURA).flush(termo());
     await cena.propagar();
-    expect(desabilitado('select')).toBe(true);
+    expect(desabilitado('input[formcontrolname="baseLegal"]')).toBe(true);
     expect(desabilitado('textarea')).toBe(false);
   });
 
@@ -176,7 +176,7 @@ describe('rascunho — escritas pela interface', () => {
       controle.markAsTouched();
     }
     await cena.propagar();
-    for (const nome of ['texto', 'baseLegal', 'formaAceite']) {
+    for (const nome of ['texto', 'baseLegal']) {
       const ids =
         cena.elemento(`[formcontrolname="${nome}"]`).getAttribute('aria-describedby')?.split(' ') ??
         [];
@@ -276,7 +276,7 @@ describe('criação — escritas pela interface', () => {
       controle.markAsTouched();
     }
     await cena.propagar();
-    for (const campo of ['nome', 'texto', 'baseLegal', 'formaAceite']) {
+    for (const campo of ['nome', 'texto', 'baseLegal']) {
       const ids =
         cena
           .elemento(`[formcontrolname="${campo}"]`)

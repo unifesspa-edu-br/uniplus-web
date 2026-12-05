@@ -131,12 +131,6 @@ export const TELAS_COM_VOCABULARIO: readonly TelaComVocabulario[] = [
     ],
   },
   {
-    nome: 'Termo de consentimento',
-    rota: '/termos-consentimento/novo',
-    abrirFormulario: async () => undefined,
-    campos: [{ vocabulario: 'formas-aceite', localizar: (p) => combobox(p, /^Forma de aceite/) }],
-  },
-  {
     nome: 'Oferta de curso',
     rota: '/ofertas-curso',
     abrirFormulario: (pagina) => abrirPeloBotao(pagina, 'Nova oferta de curso'),

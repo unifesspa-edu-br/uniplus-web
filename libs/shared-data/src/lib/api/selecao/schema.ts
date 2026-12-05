@@ -2652,14 +2652,12 @@ export interface components {
             readonly nome: string;
             readonly texto: string;
             readonly baseLegal: string;
-            readonly formaAceite: components["schemas"]["FormaAceite"];
             readonly hashVersao: string;
         };
         readonly ConteudoDoTermoExigidoDto: {
             readonly nome: string;
             readonly texto: string;
             readonly baseLegal: string;
-            readonly formaAceite: components["schemas"]["FormaAceite"];
             readonly hashVersao: string;
         };
         readonly CpfMascaradoDto: {
@@ -5073,7 +5071,7 @@ export interface components {
         };
         /**
          * Termo exigido pelo formulário
-         * @description Um termo de consentimento que o candidato aceita, apontando uma versão publicada do catálogo. Nome, texto, base legal e forma de aceite vêm da versão e não se declaram aqui.
+         * @description Um termo de consentimento que o candidato aceita, apontando uma versão publicada do catálogo. Nome, texto, base legal e resumo vêm da versão e não se declaram aqui.
          */
         readonly DocumentoDaConfiguracaoFormularioTermoExigido: {
             /**
@@ -6112,19 +6110,6 @@ export interface components {
          * @enum {string}
          */
         readonly FinalidadeDoDocumentoCodigo: FinalidadeDoDocumentoCodigo;
-        readonly FormaAceite: {
-            readonly codigo: components["schemas"]["FormaAceiteCodigo"];
-            readonly rotulo: string;
-        };
-        /**
-         * @description Como o candidato registra o aceite de um termo de consentimento ou declaração.
-         *
-         *     - `A_DEFINIR`: A definir — Forma ainda não definida; a publicação de um processo recusa termo exigido nesta forma.
-         *     - `REGISTRO_SEM_ENDERECO_IP`: Registro digital sem o endereço IP — O aceite é registrado no sistema sem guardar o endereço IP do candidato.
-         *     - `REGISTRO_COM_ENDERECO_IP`: Registro digital com o endereço IP — O aceite é registrado no sistema guardando o endereço IP do candidato.
-         * @enum {string}
-         */
-        readonly FormaAceiteCodigo: FormaAceiteCodigo;
         readonly FormaDeAvaliacao: {
             readonly codigo: components["schemas"]["FormaDeAvaliacaoCodigo"];
             readonly rotulo: string;
@@ -18663,11 +18648,6 @@ export enum FinalidadeDoDocumentoCodigo {
     DOCUMENTO_DO_EDITAL = "DOCUMENTO_DO_EDITAL",
     ANEXO_DO_EDITAL = "ANEXO_DO_EDITAL",
     DOCUMENTO_DE_ATO = "DOCUMENTO_DE_ATO"
-}
-export enum FormaAceiteCodigo {
-    A_DEFINIR = "A_DEFINIR",
-    REGISTRO_SEM_ENDERECO_IP = "REGISTRO_SEM_ENDERECO_IP",
-    REGISTRO_COM_ENDERECO_IP = "REGISTRO_COM_ENDERECO_IP"
 }
 export enum FormaDeAvaliacaoCodigo {
     OBJETIVA = "OBJETIVA",

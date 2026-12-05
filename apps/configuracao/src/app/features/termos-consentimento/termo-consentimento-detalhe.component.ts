@@ -1,17 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TermoConsentimentoDto } from '@uniplus/shared-data/configuracao';
-import {
-  acompanharLeitura,
-  AlertComponent,
-  FalhaDeLeituraDoCampoComponent,
-  SpinnerComponent,
-} from '@uniplus/shared-ui/components';
+import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 import { formatarDataBr } from '@uniplus/shared-utils';
-import { adiarEnvioEnquantoPendente } from '../../shared/envio-adiado/envio-adiado';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
-import { carregarVocabulario } from '../../shared/vocabulario-de-configuracao';
 import { AcaoTermo, RascunhoForm, TEXTO_MAX } from './termo-consentimento-form';
 
 const MOTIVO_DA_LEITURA_DEFASADA =
@@ -20,7 +13,7 @@ const MOTIVO_DA_LEITURA_DEFASADA =
 @Component({
   selector: 'cfg-termo-consentimento-detalhe',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, FalhaDeLeituraDoCampoComponent, SpinnerComponent],
+  imports: [ReactiveFormsModule, AlertComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './termo-consentimento-detalhe.component.html',
 })
@@ -37,18 +30,6 @@ export class TermoConsentimentoDetalheComponent {
   readonly revisar = output<void>();
   readonly promover = output<void>();
   readonly remover = output<void>();
-  protected readonly formasAceite = carregarVocabulario('formas-aceite');
-  protected readonly leituraDasFormas = acompanharLeitura({
-    assunto: 'formas de aceite',
-    falha: this.formasAceite.erro,
-    pendente: this.formasAceite.carregando,
-    recarregar: () => this.formasAceite.recarregar(),
-    destino: () => document.getElementById('termo-rascunho-formaAceite'),
-  });
-  protected readonly envioAdiado = adiarEnvioEnquantoPendente(
-    this.leituraDasFormas.pendente,
-    'Aguarde as opções carregarem para enviar.',
-  );
   protected readonly textoMax = TEXTO_MAX;
   protected readonly statusLabel = computed(() => {
     const termo = this.termo();
@@ -86,7 +67,7 @@ export class TermoConsentimentoDetalheComponent {
   });
 
   protected aoEnviar(): void {
-    if (this.processando() || this.envioAdiado.adiarSePendente()) return;
+    if (this.processando()) return;
     this.salvar.emit();
     if (this.form().invalid) this.foco.focarPrimeiroInvalido();
   }

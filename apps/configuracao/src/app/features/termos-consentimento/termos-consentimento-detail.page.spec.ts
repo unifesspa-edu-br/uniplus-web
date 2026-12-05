@@ -281,7 +281,6 @@ describe('TermosConsentimentoDetailPage — ações sobre o termo', () => {
     expect(envio.request.headers.get('Idempotency-Key')).toBeTruthy();
     expect(envio.request.body).toMatchObject({
       textoRascunho: 'Texto revisado',
-      formaAceiteRascunho: 'A_DEFINIR',
     });
     envio.flush(null, SEM_CONTEUDO);
     await cena.propagar();

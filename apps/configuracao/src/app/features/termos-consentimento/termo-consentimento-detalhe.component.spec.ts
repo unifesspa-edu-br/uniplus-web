@@ -1,9 +1,6 @@
-import { formasDeAceite, provedorDeFormasDeAceite } from './formas-de-aceite.testing';
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NEVER } from 'rxjs';
-import { VocabulariosDeConfiguracaoApi } from '@uniplus/shared-data/configuracao';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { TermoConsentimentoDetalheComponent } from './termo-consentimento-detalhe.component';
 import { AcaoTermo, criarFormularioRascunho } from './termo-consentimento-form';
 import { REVISADO, termo, versao } from './termos-consentimento.testing';
@@ -20,8 +17,6 @@ interface Estado {
 }
 
 describe('TermoConsentimentoDetalheComponent', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provedorDeFormasDeAceite] }));
-
   function montar(estado: Estado = {}): ComponentFixture<TermoConsentimentoDetalheComponent> {
     const fixture = TestBed.createComponent(TermoConsentimentoDetalheComponent);
     fixture.componentRef.setInput('form', criarFormularioRascunho());
@@ -105,20 +100,14 @@ describe('TermoConsentimentoDetalheComponent', () => {
     expect(revisado.textContent).toContain('Revisado em 11/08/2026');
   });
 
-  it('lista as versões com o rótulo da forma de aceite e o hash completo no título', () => {
+  it('lista as versões com o hash completo no título', () => {
     const hash = 'abcdef0123456789';
     const fixture = montar({
       dados: termo({
-        versoes: [
-          versao({ formaAceite: formasDeAceite.comLog, hash }),
-          versao({ id: 'v2', formaAceite: formasDeAceite.semLog, hash: 'curto' }),
-        ],
+        versoes: [versao({ hash }), versao({ id: 'v2', hash: 'curto' })],
       }),
     });
     const linhas = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')];
-    expect(
-      linhas.map((l) => l.querySelector('[data-label="Forma de aceite"]')?.textContent),
-    ).toEqual([formasDeAceite.comLog.rotulo, formasDeAceite.semLog.rotulo]);
     expect(linhas[0].querySelector('code')?.getAttribute('title')).toBe(hash);
     expect(linhas[1].querySelector('code')?.textContent).toBe('curto');
   });
@@ -167,24 +156,5 @@ describe('TermoConsentimentoDetalheComponent', () => {
       const texto = terminar(acao);
       expect(document.activeElement).not.toBe(texto);
     });
-  });
-
-  it('avisa que o envio do rascunho espera as opções carregarem, em vez de ignorar o pedido', () => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: VocabulariosDeConfiguracaoApi, useValue: { listar: () => NEVER } }],
-    });
-    const fixture = montar();
-    const emitidos: string[] = [];
-    fixture.componentInstance.salvar.subscribe(() => emitidos.push('envio'));
-
-    (fixture.nativeElement as HTMLElement)
-      .querySelector('form')
-      ?.dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
-
-    expect(emitidos).toEqual([]);
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('form [role="status"]')?.textContent,
-    ).toBe('Aguarde as opções carregarem para enviar.');
   });
 });

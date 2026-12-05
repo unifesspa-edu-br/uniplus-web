@@ -3,7 +3,6 @@ import {
   CriarTermoConsentimentoCommand,
   EditarRascunhoTermoConsentimentoCommand,
   TermoConsentimentoDto,
-  FormaAceiteCodigo,
 } from '@uniplus/shared-data/configuracao';
 import {
   controlNameFromBackendField,
@@ -14,7 +13,6 @@ import {
 export const NOME_MAX = 200;
 export const TEXTO_MAX = 20000;
 export const BASE_LEGAL_MAX = 500;
-export const FORMA_ACEITE_DEFAULT = FormaAceiteCodigo.A_DEFINIR;
 
 export type AcaoTermo = 'rascunho' | 'revisar' | 'promover' | 'remover';
 
@@ -22,13 +20,11 @@ export interface CriarForm {
   nome: FormControl<string>;
   texto: FormControl<string>;
   baseLegal: FormControl<string>;
-  formaAceite: FormControl<FormaAceiteCodigo>;
 }
 
 export interface RascunhoForm {
   texto: FormControl<string>;
   baseLegal: FormControl<string>;
-  formaAceite: FormControl<FormaAceiteCodigo>;
 }
 
 /** O campo do servidor e o controle do formulário que o recebe. */
@@ -36,7 +32,6 @@ const CONTROLE_DO_CAMPO: Readonly<Record<string, keyof CriarForm>> = {
   nome: 'nome',
   textoRascunho: 'texto',
   baseLegalRascunho: 'baseLegal',
-  formaAceiteRascunho: 'formaAceite',
 };
 
 const CAMPOS_DO_SERVIDOR: ReadonlySet<string> = new Set(Object.keys(CONTROLE_DO_CAMPO));
@@ -65,7 +60,6 @@ export function criarFormulario(): FormGroup<CriarForm> {
     }),
     texto: controleDeTexto(TEXTO_MAX),
     baseLegal: controleDeTexto(BASE_LEGAL_MAX),
-    formaAceite: new FormControl<FormaAceiteCodigo>(FORMA_ACEITE_DEFAULT, { nonNullable: true }),
   });
 }
 
@@ -73,19 +67,16 @@ export function criarFormularioRascunho(): FormGroup<RascunhoForm> {
   return new FormGroup<RascunhoForm>({
     texto: controleDeTexto(TEXTO_MAX),
     baseLegal: controleDeTexto(BASE_LEGAL_MAX),
-    formaAceite: new FormControl<FormaAceiteCodigo>(FORMA_ACEITE_DEFAULT, { nonNullable: true }),
   });
 }
 
 export function valoresDoRascunho(termo: TermoConsentimentoDto): {
   texto: string;
   baseLegal: string;
-  formaAceite: FormaAceiteCodigo;
 } {
   return {
     texto: termo.textoRascunho ?? '',
     baseLegal: termo.baseLegalRascunho ?? '',
-    formaAceite: termo.formaAceiteRascunho.codigo,
   };
 }
 
@@ -95,7 +86,6 @@ export function comandoDeCriacao(form: FormGroup<CriarForm>): CriarTermoConsenti
     nome: valores.nome.trim(),
     textoRascunho: nullIfBlank(valores.texto),
     baseLegalRascunho: nullIfBlank(valores.baseLegal),
-    formaAceiteRascunho: valores.formaAceite,
   };
 }
 
@@ -108,6 +98,5 @@ export function comandoDeRascunho(
     id,
     textoRascunho: nullIfBlank(valores.texto),
     baseLegalRascunho: nullIfBlank(valores.baseLegal),
-    formaAceiteRascunho: valores.formaAceite,
   };
 }
