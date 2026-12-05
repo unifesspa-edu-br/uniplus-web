@@ -6,6 +6,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   input,
   OnDestroy,
   OnInit,
@@ -59,14 +60,21 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   private readonly campo = viewChild<ElementRef<HTMLTextAreaElement>>('campo');
   private readonly historico = new HistoricoDeEdicao(inject(RELOGIO_DO_EDITOR));
   private anterior: EstadoDeEdicao = { texto: '', inicio: 0, fim: 0 };
-  protected readonly dialogoDoLink = new DialogoDoLink({
-    avisoDaAcao: this.avisoDaAcao,
-    excedeLimite: (tamanho) => this.excedeLimite(tamanho, 'formatação'),
-    registrar: (estado) => this.historico.registrar(estado),
-    apresentar: (estado) => this.apresentar(estado),
-    selecionar: (estado) => this.selecao.set(estado),
-    focarCampo: () => this.focarCampo(),
-  });
+  protected readonly dialogoDoLink = new DialogoDoLink(
+    {
+      avisoDaAcao: this.avisoDaAcao,
+      excedeLimite: (tamanho) => this.excedeLimite(tamanho, 'formatação'),
+      registrar: (estado) => this.historico.registrar(estado),
+      apresentar: (estado) => this.apresentar(estado),
+      selecionar: (estado) => this.selecao.set(estado),
+      focarCampo: (direcao) => {
+        this.focarCampo();
+        const campo = this.campo()?.nativeElement;
+        campo?.setSelectionRange(this.selecao().inicio, this.selecao().fim, direcao);
+      },
+    },
+    inject(Injector),
+  );
   private compondo = false;
   private tabLiberado = false;
   protected readonly avisoTab = signal('');
@@ -177,7 +185,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     if (!campo || this.desabilitado()) return;
     const atual = this.estado(campo);
     if (comando === 'link' && this.recusarLink(campo, atual)) return;
-    if (comando === 'link') return this.dialogoDoLink.abrirLink(atual);
+    if (comando === 'link') return this.dialogoDoLink.abrirLink(atual, campo.selectionDirection);
     const resultado = aplicarComando(atual, comando);
     if (ehRecusa(resultado)) return this.recusarComando(campo, atual, comando, resultado.recusa);
     if (this.excedeLimite(resultado.texto.length, 'formatação'))

@@ -129,6 +129,36 @@ async function conferirLinkRecusado(page: Page, dialogo: Locator): Promise<void>
   await page.keyboard.press('Escape');
   await expect(dialogo).toBeHidden();
   await expect(campoDoEditor(page)).toHaveValue('**word**');
+  await conferirSelecaoDoLink(page, 0, 4, 'forward');
+}
+
+async function conferirSelecaoDoLink(
+  page: Page,
+  inicio: number,
+  fim: number,
+  direcao: string,
+): Promise<void> {
+  const campo = campoDoEditor(page);
+  await expect(campo).toBeFocused();
+  await expect.poll(() => campo.evaluate(obterSelecao)).toEqual([inicio, fim, direcao]);
+}
+
+function obterSelecao(elemento: HTMLTextAreaElement): (number | string)[] {
+  return [elemento.selectionStart, elemento.selectionEnd, elemento.selectionDirection];
+}
+
+for (const modo of ['Cancelar', 'Fechar']) {
+  test(`restaura foco e seleção ao fechar o link por ${modo}`, async ({ page }) => {
+    await abrirEditor(page);
+    await colarTexto(page, 'exemplo');
+    await page.keyboard.press('End');
+    for (let indice = 0; indice < 4; indice++) await page.keyboard.press('Shift+ArrowLeft');
+    await page.keyboard.press('ControlOrMeta+K');
+    const dialogo = page.getByRole('dialog', { name: 'Inserir link' });
+    await dialogo.getByRole('button', { name: modo, exact: true }).click();
+    await expect(dialogo).toBeHidden();
+    await conferirSelecaoDoLink(page, 3, 7, 'backward');
+  });
 }
 
 function luminancia(cor: string): number {
