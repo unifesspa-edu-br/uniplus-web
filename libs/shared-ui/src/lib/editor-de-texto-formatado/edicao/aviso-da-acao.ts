@@ -1,5 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { AGENDADOR_DO_EDITOR } from './avisos-do-editor';
+import { RELOGIO_DO_EDITOR } from './relogio-do-editor';
+
+const DURACAO_DA_MENSAGEM_REMOVIDA = 400;
 
 type Faixa = { inicio: number; fim: number };
 
@@ -7,12 +10,16 @@ type Faixa = { inicio: number; fim: number };
 export class AvisoDaAcao {
   readonly mensagem = signal('');
   private readonly agendador = inject(AGENDADOR_DO_EDITOR);
+  private readonly relogio = inject(RELOGIO_DO_EDITOR);
   private cancelar?: () => void;
-  private removida?: { texto: string };
+  private removida?: { texto: string; instante: number };
   private faixaDaRecusa?: Faixa;
 
   informar(texto: string, faixa?: Faixa): void {
-    const repetida = this.mensagem() === texto || this.removida?.texto === texto;
+    const repetida =
+      this.mensagem() === texto ||
+      (this.removida?.texto === texto &&
+        this.relogio() - this.removida.instante < DURACAO_DA_MENSAGEM_REMOVIDA);
     this.limpar();
     this.faixaDaRecusa = faixa && { inicio: faixa.inicio, fim: faixa.fim };
     if (!repetida) return this.mensagem.set(texto);
@@ -24,13 +31,7 @@ export class AvisoDaAcao {
     this.cancelar?.();
     this.cancelar = undefined;
     const texto = this.mensagem();
-    if (texto) {
-      const removida = { texto };
-      this.removida = removida;
-      queueMicrotask(() => {
-        if (this.removida === removida) this.removida = undefined;
-      });
-    }
+    if (texto) this.removida = { texto, instante: this.relogio() };
     this.mensagem.set('');
   }
 
