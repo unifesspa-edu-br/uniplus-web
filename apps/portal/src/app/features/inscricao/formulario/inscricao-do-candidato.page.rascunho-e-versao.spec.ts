@@ -308,7 +308,7 @@ describe('InscricaoDoCandidatoPage', () => {
       expect(campoDe(tela, 'NOME').closest('fieldset')?.disabled).toBe(true);
       expect(campoDe(tela, 'NOME').matches(':disabled')).toBe(true);
       expect(campoDe(tela, 'NOME').value).not.toBe('');
-      expect(salvar.textContent?.trim()).toBe('Salvando…');
+      expect(salvar.textContent?.trim()).toBe('Salvando o rascunho…');
       expect(salvar.getAttribute('aria-busy')).toBe('true');
       expect(indisponivel(salvar)).toBe(true);
       expect(document.activeElement).toBe(salvar);

@@ -1,11 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type { Operacao } from './gravacao-da-inscricao.tipo';
 import type { RecusaDoResumo } from './preenchimento-dos-formularios';
 
 /**
  * O fim da tela de inscrição: o que ainda impede o envio e os botões de
- * salvar o rascunho, sair depois de salvar e enviar. Os botões indisponíveis continuam focáveis e marcam a gravação em
- * curso, para o foco não sair do que foi acionado.
+ * salvar o rascunho, sair depois de salvar e enviar. Os botões indisponíveis
+ * continuam focáveis e marcam a gravação em curso, preservando o foco.
  */
 @Component({
   selector: 'ptl-acoes-da-inscricao',
@@ -35,6 +43,25 @@ export class AcoesDaInscricaoComponent {
   readonly irAoCurso = output<void>();
   readonly irARecusa = output<RecusaDoResumo>();
 
+  private readonly botaoDeSalvarAcionado = signal<'rascunho' | 'rascunho-e-sair' | null>(null);
+  private readonly limparBotaoAoTerminar = effect(() => {
+    if (this.operacao() === null) this.botaoDeSalvarAcionado.set(null);
+  });
+
+  protected readonly salvandoORascunho = computed(
+    () => this.operacao() === 'salvando' && this.botaoDeSalvarAcionado() === 'rascunho',
+  );
+  protected readonly salvandoESaindo = computed(
+    () => this.operacao() === 'salvando' && this.botaoDeSalvarAcionado() === 'rascunho-e-sair',
+  );
+  protected readonly avisoDaGravacao = computed(() =>
+    this.salvandoORascunho()
+      ? 'Salvando o rascunho…'
+      : this.salvandoESaindo()
+        ? 'Salvando e saindo…'
+        : '',
+  );
+
   protected readonly envioIndisponivel = computed(
     () =>
       this.bloqueada() ||
@@ -51,11 +78,17 @@ export class AcoesDaInscricaoComponent {
   });
 
   protected pedirParaSalvar(): void {
-    if (!this.bloqueada()) this.salvar.emit();
+    if (!this.bloqueada()) {
+      this.botaoDeSalvarAcionado.set('rascunho');
+      this.salvar.emit();
+    }
   }
 
   protected pedirParaSalvarESair(): void {
-    if (!this.bloqueada()) this.salvarESair.emit();
+    if (!this.bloqueada()) {
+      this.botaoDeSalvarAcionado.set('rascunho-e-sair');
+      this.salvarESair.emit();
+    }
   }
 
   protected pedirParaEnviar(): void {

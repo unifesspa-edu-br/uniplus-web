@@ -154,6 +154,15 @@ function aguardarLiberacao() {
  */
 type GravacaoSegurada = { pedidos: () => number; liberar: () => void };
 
+export async function conferirTeclasDuranteGravacao(page: Page, nome: string): Promise<void> {
+  await page.keyboard.press('Enter');
+  const salvando = page.getByRole('button', { name: nome, exact: true });
+  await expect(salvando).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  await salvando.dispatchEvent('click');
+}
+
 export async function segurarGravacao(
   page: Page,
   sufixo: string,

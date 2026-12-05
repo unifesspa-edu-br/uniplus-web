@@ -57,7 +57,9 @@ function eGravacaoDoRascunho(respostaDaGravacao: Response): boolean {
 }
 
 async function conferirGravacaoDoRascunhoEmAndamento(page: Page): Promise<void> {
-  await expect(page.getByRole('button', { name: 'Salvando…' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Salvando o rascunho…', exact: true }),
+  ).toBeVisible();
   await expect(
     page.locator('ptl-inscricao-do-candidato-page > p.sr-only[aria-live="polite"]'),
   ).toBeEmpty();

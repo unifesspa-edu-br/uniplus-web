@@ -30,6 +30,7 @@ import {
   comJanelaDeAltura,
   comprovante,
   conferirRecusaDoCampo,
+  conferirTeclasDuranteGravacao,
   enviarPeloTeclado,
   esperarComprovanteDoEnvio,
   esperarOEditalNaVitrine,
@@ -334,12 +335,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     const salvar = page.getByRole('button', { name: 'Salvar rascunho', exact: true });
     await salvar.focus();
 
-    await page.keyboard.press('Enter');
-    const salvando = page.getByRole('button', { name: 'Salvando…' });
-    await expect(salvando).toBeFocused();
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Space');
-    await salvando.dispatchEvent('click');
+    await conferirTeclasDuranteGravacao(page, 'Salvando o rascunho…');
 
     expect(gravacao.pedidos()).toBe(1);
     gravacao.liberar();
