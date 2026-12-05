@@ -9,7 +9,8 @@ export type MotivoDaRecusa =
   | 'mudaria-as-palavras'
   | 'enter-com-selecao'
   | 'rotulo-do-link'
-  | 'link-em-varias-linhas';
+  | 'link-em-varias-linhas'
+  | 'selecao-perdida';
 
 export interface Recusa {
   readonly recusa: MotivoDaRecusa;
