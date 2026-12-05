@@ -177,7 +177,7 @@ it('editor desabilitado não avisa', () => {
 
 type MotivoDoComando = Exclude<
   MotivoDaRecusa,
-  'enter-com-selecao' | 'rotulo-do-link' | 'link-em-varias-linhas'
+  'enter-com-selecao' | 'rotulo-do-link' | 'link-em-varias-linhas' | 'selecao-perdida'
 >;
 type Exemplo = { estado: EstadoDeEdicao; comando: Exclude<ComandoDeFormatacao, 'link'> };
 const exemplos: Record<MotivoDoComando, Exemplo> = {
@@ -316,4 +316,24 @@ it('ignora segundo clique depois de inserir link', async () => {
   await Promise.resolve();
   expect(campo.value).toBe('[texto](https://example.org)');
   expect(mensagem(tela)).toBe('');
+});
+
+it('recusa link quando o texto muda durante o diálogo sem criar histórico', () => {
+  const { fixture, tela, campo } = montar('texto');
+  campo.setSelectionRange(0, 5);
+  botao(tela, 'Link').click();
+  fixture.detectChanges();
+  preencher(tela, '#texto-endereco-link', 'https://example.org');
+  fixture.componentInstance.writeValue('outro texto');
+  clicar(tela, 'Inserir link');
+  fixture.detectChanges();
+  expect(campo.value).toBe('outro texto');
+  expect(tela.querySelector('dialog')).not.toBeNull();
+  expect(tela.querySelector('#texto-aviso-link')?.textContent?.trim()).toBe(
+    'Não foi possível criar o link: a seleção foi perdida. Selecione o trecho de novo.',
+  );
+  clicar(tela, 'Cancelar');
+  campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+  fixture.detectChanges();
+  expect(campo.value).toBe('outro texto');
 });

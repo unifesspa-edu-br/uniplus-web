@@ -32,6 +32,10 @@ const exemplos: Record<MotivoDaRecusa, [AcaoRecusada, string]> = {
     'Não foi possível criar o link: ele mudaria as palavras do texto. Selecione o trecho que deve virar link.',
   ],
   'link-em-varias-linhas': ['link', 'Selecione um trecho de uma linha para criar o link.'],
+  'selecao-perdida': [
+    'link',
+    'Não foi possível criar o link: a seleção foi perdida. Selecione o trecho de novo.',
+  ],
 };
 
 const acoes: Record<AcaoRecusada, true> = {

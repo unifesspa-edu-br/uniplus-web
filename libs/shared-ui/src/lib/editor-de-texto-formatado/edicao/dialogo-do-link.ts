@@ -2,12 +2,13 @@ import { afterNextRender, signal, type Injector } from '@angular/core';
 import type { AvisoDaAcao } from './aviso-da-acao';
 import { enderecoPermitido, rotuloSimples } from '@uniplus/shared-ui/texto-formatado';
 import type { EstadoDeEdicao } from './aplicar-comando';
-import { ehRecusa } from './motivo-da-recusa';
+import { ehRecusa, type MotivoDaRecusa } from './motivo-da-recusa';
 import { mensagemDaRecusa } from './mensagem-de-recusa';
 import { criarLink, selecionarConteudo } from './link-do-editor';
 
 interface EditorDoLink {
   avisoDaAcao: AvisoDaAcao;
+  textoAtual: () => string;
   excedeLimite: (tamanho: number) => boolean;
   registrar: (estado: EstadoDeEdicao) => void;
   apresentar: (estado: EstadoDeEdicao) => void;
@@ -49,15 +50,16 @@ export class DialogoDoLink {
     if (!enderecoPermitido(endereco)) return this.erroLink.set(true);
     const atual = this.selecaoDoLink;
     if (!atual) return;
+    if (atual.texto !== this.editor.textoAtual()) return this.informarRecusa('selecao-perdida');
     const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
-    if (ehRecusa(resultado)) {
-      this.editor.avisoDaAcao.informar(mensagemDaRecusa(resultado.recusa, 'link'));
-      return;
-    }
+    if (ehRecusa(resultado)) return this.informarRecusa(resultado.recusa);
     this.editor.avisoDaAcao.limpar();
     if (this.editor.excedeLimite(resultado.texto.length)) return this.fecharLink(atual);
     this.editor.registrar(atual);
     this.fecharLink(resultado, true);
+  }
+  private informarRecusa(motivo: MotivoDaRecusa): void {
+    this.editor.avisoDaAcao.informar(mensagemDaRecusa(motivo, 'link'));
   }
   private enderecoCodificado(): string {
     return this.enderecoLink()

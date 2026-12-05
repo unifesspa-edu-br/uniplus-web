@@ -35,6 +35,8 @@ const mensagens: Record<MotivoDaRecusa, string> = {
   'rotulo-do-link':
     'Não foi possível criar o link: ele mudaria as palavras do texto. Selecione o trecho que deve virar link.',
   'link-em-varias-linhas': 'Selecione um trecho de uma linha para criar o link.',
+  'selecao-perdida':
+    'Não foi possível criar o link: a seleção foi perdida. Selecione o trecho de novo.',
 };
 
 const mensagensDeDivisao: Partial<Record<MotivoDaRecusa, string>> = {

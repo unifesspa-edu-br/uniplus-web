@@ -63,6 +63,7 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
   protected readonly dialogoDoLink = new DialogoDoLink(
     {
       avisoDaAcao: this.avisoDaAcao,
+      textoAtual: () => this.texto(),
       excedeLimite: (tamanho) => this.excedeLimite(tamanho, 'formatação'),
       registrar: (estado) => this.historico.registrar(estado),
       apresentar: (estado) => this.apresentar(estado),
