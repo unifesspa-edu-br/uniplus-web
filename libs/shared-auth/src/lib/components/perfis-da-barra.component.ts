@@ -11,9 +11,14 @@ import { AceitesPendentes, PerfisDeAcessoService } from '@uniplus/shared-auth/bo
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="perfis" data-testid="sidebar-user-perfil">
+    <span
+      class="perfis"
+      role="group"
+      [attr.aria-labelledby]="perfilId"
+      data-testid="sidebar-user-perfil"
+    >
       @if (resumo(); as perfil) {
-        <span class="perfis__primeiro">{{ perfil.primeiro }}</span>
+        <span class="perfis__primeiro" [id]="perfilId">{{ perfil.primeiro }}</span>
         @if (perfil.pendente) {
           <span class="sr-only">, aguardando aceite do termo</span>
         }
@@ -22,7 +27,7 @@ import { AceitesPendentes, PerfisDeAcessoService } from '@uniplus/shared-auth/bo
           <span class="sr-only">, e mais: {{ perfil.demais.join(', ') }}</span>
         }
       } @else {
-        <span class="perfis__primeiro">&#64;{{ username() }}</span>
+        <span class="perfis__primeiro" [id]="perfilId">&#64;{{ username() }}</span>
       }
     </span>
     @if (temPendente()) {
@@ -32,7 +37,7 @@ import { AceitesPendentes, PerfisDeAcessoService } from '@uniplus/shared-auth/bo
     }
   `,
   // O texto herda o estilo de `.sidebar__user-info span`; o host some do layout para o `span`
-  // continuar sendo o item da coluna. Só o primeiro rótulo é cortado, para o `+N` seguir visível.
+  // continuar sendo o item da coluna. O primeiro perfil quebra sem comprimir o `+N`.
   styles: `
     :host {
       display: contents;
@@ -40,10 +45,12 @@ import { AceitesPendentes, PerfisDeAcessoService } from '@uniplus/shared-auth/bo
     .perfis {
       display: flex;
       gap: 0.25em;
-      white-space: nowrap;
+      min-width: 0;
+      white-space: normal;
     }
     .perfis__primeiro {
       min-width: 0;
+      overflow-wrap: anywhere;
     }
     .perfis__demais {
       flex-shrink: 0;
@@ -51,6 +58,8 @@ import { AceitesPendentes, PerfisDeAcessoService } from '@uniplus/shared-auth/bo
   `,
 })
 export class PerfisDaBarraComponent {
+  private static sequencia = 0;
+  protected readonly perfilId = `perfil-da-barra-${++PerfisDaBarraComponent.sequencia}`;
   private readonly perfis = inject(PerfisDeAcessoService);
   protected readonly aceites = inject(AceitesPendentes);
   protected readonly temPendente = computed(() =>

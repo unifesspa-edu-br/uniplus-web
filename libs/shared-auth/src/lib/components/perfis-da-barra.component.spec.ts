@@ -48,6 +48,22 @@ describe('PerfisDaBarraComponent', () => {
     expect(oculto).toContain('Avaliador — PROEG');
   });
 
+  it('identifica o grupo pelo perfil completo e mantém os avisos de aceite', () => {
+    const longo = 'Perfil fictício de acessibilidade da lista de inscrições — CEPS';
+    rotulos.set([longo, 'Outro perfil — Unidade']);
+    perfis.set([{ aguardaAceiteDoTermo: true }, { aguardaAceiteDoTermo: false }]);
+    const el = texto();
+    const primeiro = el.querySelector<HTMLElement>('.perfis__primeiro');
+    if (!primeiro) throw new Error('Primeiro perfil não encontrado');
+    expect(primeiro.textContent).toBe(longo);
+    expect(el.getAttribute('aria-labelledby')).toBe(primeiro?.id);
+    expect(el.textContent).toContain('aguardando aceite do termo');
+    expect(el.textContent).toContain('e mais: Outro perfil — Unidade');
+    expect(el.querySelector('[aria-hidden="true"]')?.textContent).toBe('+1');
+    expect(getComputedStyle(el).whiteSpace).not.toBe('nowrap');
+    expect(getComputedStyle(primeiro).textOverflow).not.toBe('ellipsis');
+  });
+
   it('identifica cada perfil adicional pendente para leitor de tela', () => {
     rotulos.set(['Primeiro', 'Segundo', 'Terceiro', 'Quarto']);
     perfis.set([

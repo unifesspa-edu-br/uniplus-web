@@ -43,6 +43,21 @@ const groups: readonly UiShellNavGroup[] = [
 })
 class HostComponent {}
 
+@Component({
+  standalone: true,
+  imports: [AppShellComponent],
+  template: `<ui-app-shell appName="Uni+">
+    <ng-container ngProjectAs="[uiShellUser]">
+      @if (mostrarUsuario) {
+        <div id="usuario-ficticio" data-testid="usuario-ficticio">Usuário fictício</div>
+      }
+    </ng-container>
+  </ui-app-shell>`,
+})
+class HostComProjecaoCondicionalComponent {
+  mostrarUsuario = true;
+}
+
 async function montarShell() {
   await TestBed.configureTestingModule({
     imports: [AppShellComponent],
@@ -86,6 +101,54 @@ describe('AppShellComponent', () => {
     const { host } = await montarHost();
     expect(host.querySelector('[uiShellActions]')?.textContent).toBe('acao');
     expect(host.querySelector('[uiShellUser]')?.textContent).toBe('usuario');
+  });
+
+  it('mostra o usuário projetado na gaveta sem rótulo genérico', async () => {
+    const { fixture, host } = await montarHost();
+    expect(host.querySelector('.sidebar__bottom')?.hasAttribute('aria-label')).toBe(false);
+    host.querySelector<HTMLButtonElement>('.sidebar-toggle--compacto')?.click();
+    fixture.detectChanges();
+    expect(host.querySelector('dialog .sidebar__bottom')?.textContent).toContain('usuario');
+    expect(host.querySelectorAll('[uiShellUser]')).toHaveLength(1);
+  });
+
+  it('mantém uma projeção condicional ao abrir, fechar e reabrir a gaveta', async () => {
+    await TestBed.configureTestingModule({
+      imports: [HostComProjecaoCondicionalComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(HostComProjecaoCondicionalComponent);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const botao = host.querySelector<HTMLButtonElement>('.sidebar-toggle--compacto');
+    if (!botao) throw new Error('Botão de abertura não encontrado');
+    const conferir = (seletor: string) => {
+      expect(host.querySelectorAll('#usuario-ficticio')).toHaveLength(1);
+      expect(host.querySelectorAll('[data-testid="usuario-ficticio"]')).toHaveLength(1);
+      expect(host.querySelector(seletor)?.textContent).toContain('Usuário fictício');
+    };
+    conferir('aside .sidebar__bottom');
+    botao.focus();
+    expect(document.activeElement).toBe(botao);
+    botao.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    conferir('dialog .sidebar__bottom');
+    const fechar = host.querySelector<HTMLButtonElement>('dialog button[aria-label="Fechar"]');
+    if (!fechar) throw new Error('Botão de fechamento não encontrado');
+    fechar.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    conferir('aside .sidebar__bottom');
+    expect(document.activeElement).toBe(botao);
+    botao.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    conferir('dialog .sidebar__bottom');
+    fixture.destroy();
+    host.remove();
   });
 
   it('renderiza breadcrumb resolvido e marca o último como atual', async () => {
