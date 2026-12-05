@@ -38,14 +38,34 @@ describe('rascunho — escritas pela interface', () => {
     return salvar;
   }
 
-  it('envio pendente deixa o formulário somente leitura, mantém o foco e recusa nova ativação', async () => {
+  async function concluirEnvio(): Promise<void> {
+    cena.controller.expectOne(RASCUNHO).flush(null, SEM_CONTEUDO);
+    await cena.propagar();
+    cena.controller.expectOne(LEITURA).flush(termo());
+    await cena.propagar();
+  }
+
+  async function iniciarEnvioComBaseLegalDesabilitada(): Promise<void> {
     cena = await montarDetalhe(ID);
-    const salvar = await iniciarEnvio();
+    cena.edicao.rascunhoForm.controls.baseLegal.disable();
+    await cena.propagar();
+    submeter();
+  }
+
+  it('envio pendente deixa os campos somente leitura sem alterar o controle', async () => {
+    cena = await montarDetalhe(ID);
+    await iniciarEnvio();
     for (const campo of ['textarea', 'input[formcontrolname="baseLegal"]']) {
       expect(desabilitado(campo)).toBe(true);
     }
     expect(cena.elemento<HTMLTextAreaElement>('textarea').value).toBe(termo().textoRascunho);
     expect(cena.edicao.rascunhoForm.controls.texto.enabled).toBe(true);
+    await concluirEnvio();
+  });
+
+  it('envio pendente mantém o foco e anuncia o salvamento', async () => {
+    cena = await montarDetalhe(ID);
+    const salvar = await iniciarEnvio();
     expect(salvar.getAttribute('aria-disabled')).toBe('true');
     expect(salvar.getAttribute('aria-busy')).toBe('true');
     expect(salvar.textContent).toContain('Salvando...');
@@ -53,6 +73,12 @@ describe('rascunho — escritas pela interface', () => {
     expect(cena.elemento('#cfg-termo-consentimento-anuncio').textContent).toBe(
       'Salvando o rascunho.',
     );
+    await concluirEnvio();
+  });
+
+  it('envio pendente bloqueia outras ações e novas tentativas de salvar', async () => {
+    cena = await montarDetalhe(ID);
+    const salvar = await iniciarEnvio();
     for (const nome of ['Marcar como revisado', 'Remover']) {
       expect(cena.botao(nome).getAttribute('aria-disabled')).toBe('true');
       cena.botao(nome).click();
@@ -61,33 +87,34 @@ describe('rascunho — escritas pela interface', () => {
     salvar.click();
     submeter();
     cena.edicao.salvarRascunho();
-    const envios = cena.controller.match(RASCUNHO);
-    expect(envios).toHaveLength(1);
     cena.controller.expectNone(REVISAR);
-    envios[0].flush(null, SEM_CONTEUDO);
-    await cena.propagar();
-    cena.controller.expectOne(LEITURA).flush(termo());
-    await cena.propagar();
+    await concluirEnvio();
+  });
+
+  it('sucesso restaura a edição e limpa o anúncio de salvamento', async () => {
+    cena = await montarDetalhe(ID);
+    const salvar = await iniciarEnvio();
+    await concluirEnvio();
     expect(desabilitado('textarea')).toBe(false);
     expect(salvar.getAttribute('aria-disabled')).toBeNull();
     expect(cena.elemento('#cfg-termo-consentimento-anuncio').textContent).toBe('');
   });
 
-  it('campo desabilitado por regra continua desabilitado depois do sucesso e da recusa', async () => {
-    cena = await montarDetalhe(ID);
-    cena.edicao.rascunhoForm.controls.baseLegal.disable();
-    await cena.propagar();
+  it('recusa preserva campo desabilitado por regra e libera os demais', async () => {
+    await iniciarEnvioComBaseLegalDesabilitada();
     expect(desabilitado('input[formcontrolname="baseLegal"]')).toBe(true);
-    submeter();
     recusarCampos(cena.controller.expectOne(RASCUNHO), recusaDoTexto);
     await cena.propagar();
     expect(desabilitado('input[formcontrolname="baseLegal"]')).toBe(true);
     expect(desabilitado('textarea')).toBe(false);
+  });
+
+  it('sucesso após recusa preserva campo desabilitado por regra e libera os demais', async () => {
+    await iniciarEnvioComBaseLegalDesabilitada();
+    recusarCampos(cena.controller.expectOne(RASCUNHO), recusaDoTexto);
+    await cena.propagar();
     submeter();
-    cena.controller.expectOne(RASCUNHO).flush(null, SEM_CONTEUDO);
-    await cena.propagar();
-    cena.controller.expectOne(LEITURA).flush(termo());
-    await cena.propagar();
+    await concluirEnvio();
     expect(desabilitado('input[formcontrolname="baseLegal"]')).toBe(true);
     expect(desabilitado('textarea')).toBe(false);
   });

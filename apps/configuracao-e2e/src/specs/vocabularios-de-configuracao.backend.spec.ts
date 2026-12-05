@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { garantirOperadorDoRoteiro } from '@uniplus/shared-e2e';
 import {
@@ -27,10 +28,10 @@ import {
 /**
  * Os enums de configuração pela API real: a tela oferece, em cada campo, o rótulo que o vocabulário
  * da API devolve e envia só o código. A persona é a que mantém todos os cadastros de configuração.
- * Os registros que a spec cria levam o instante da execução no código ou no nome e são removidos ao
+ * Os registros que a spec cria levam um identificador único no código ou no nome e são removidos ao
  * fim; a base pode já ter dados.
  */
-const EXECUCAO = Date.now();
+const EXECUCAO = randomUUID().replaceAll('-', '').toUpperCase();
 
 function escolhida(vocabulario: readonly OpcaoDoVocabulario[], codigo: string): OpcaoDoVocabulario {
   const opcao = vocabulario.find((o) => o.codigo === codigo);
