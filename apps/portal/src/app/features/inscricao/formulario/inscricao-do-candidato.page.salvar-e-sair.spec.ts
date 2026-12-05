@@ -37,6 +37,18 @@ describe('Salvar rascunho e sair', () => {
     expect(navegar).toHaveBeenCalledTimes(1);
   });
 
+  it('identifica a gravação do rascunho ao salvar e sair', async () => {
+    const tela = await cenario.abrir();
+    cenario.servico.salvar = () => new Subject<ApiResult<InscricaoDto>>();
+    const sair = botao(tela, 'Salvar rascunho e sair');
+    await cenario.clicar(sair);
+    expect(sair.textContent?.trim()).toBe('Salvando e saindo…');
+    expect(sair.getAttribute('aria-busy')).toBe('true');
+    const salvar = botao(tela, 'Salvar rascunho');
+    expect(salvar.getAttribute('aria-disabled')).toBe('true');
+    expect(salvar.getAttribute('aria-busy')).toBeNull();
+  });
+
   it('mantém a recusa visível e não navega quando a gravação falha', async () => {
     const tela = await cenario.abrir();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
