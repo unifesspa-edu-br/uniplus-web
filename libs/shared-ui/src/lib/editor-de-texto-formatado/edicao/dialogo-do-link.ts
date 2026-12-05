@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { afterNextRender, signal, type Injector } from '@angular/core';
 import type { AvisoDaAcao } from './aviso-da-acao';
 import { enderecoPermitido, rotuloSimples } from '@uniplus/shared-ui/texto-formatado';
 import type { EstadoDeEdicao } from './aplicar-comando';
@@ -12,7 +12,7 @@ interface EditorDoLink {
   registrar: (estado: EstadoDeEdicao) => void;
   apresentar: (estado: EstadoDeEdicao) => void;
   selecionar: (estado: EstadoDeEdicao) => void;
-  focarCampo: () => void;
+  focarCampo: (direcao: 'forward' | 'backward' | 'none') => void;
 }
 
 export class DialogoDoLink {
@@ -21,11 +21,16 @@ export class DialogoDoLink {
   readonly textoLink = signal('');
   readonly erroLink = signal(false);
   private selecaoDoLink?: EstadoDeEdicao;
+  private direcao: 'forward' | 'backward' | 'none' = 'none';
 
-  constructor(private readonly editor: EditorDoLink) {}
+  constructor(
+    private readonly editor: EditorDoLink,
+    private readonly injector: Injector,
+  ) {}
 
-  abrirLink(estado: EstadoDeEdicao): void {
+  abrirLink(estado: EstadoDeEdicao, direcao: 'forward' | 'backward' | 'none'): void {
     this.selecaoDoLink = estado;
+    this.direcao = direcao;
     const conteudo = selecionarConteudo(estado);
     this.enderecoLink.set('');
     this.textoLink.set(rotuloSimples(conteudo.texto.slice(conteudo.inicio, conteudo.fim)));
@@ -68,12 +73,14 @@ export class DialogoDoLink {
   private fecharLink(estado: EstadoDeEdicao, publicar = false): void {
     this.dialogoLink.set(false);
     this.selecaoDoLink = undefined;
-    queueMicrotask(() => {
-      if (publicar) this.editor.apresentar(estado);
-      else {
+    if (publicar) return queueMicrotask(() => this.editor.apresentar(estado));
+    const direcao = this.direcao;
+    afterNextRender(
+      () => {
         this.editor.selecionar(estado);
-        this.editor.focarCampo();
-      }
-    });
+        this.editor.focarCampo(direcao);
+      },
+      { injector: this.injector },
+    );
   }
 }
