@@ -54,16 +54,16 @@ function instalarCanaisParaCor(nome: string): void {
 
 function instalarLeituraDeCor(nome: string): void {
   const sonda = (window as unknown as Record<string, SondaDoNavegador>)[nome];
+  const separarCanais = (texto: string): number[] =>
+    texto
+      .split(/[\s,/]+/)
+      .filter((parte) => parte !== '')
+      .map((parte) => Number(parte.replace('%', '')));
   sonda.parseColor = (value) => {
     const rgba = value.match(/^rgba?\(([^)]+)\)$/);
-    if (rgba) {
-      const partes = rgba[1].split(/,\s*/).map((parte) => Number(parte.trim().replace('%', '')));
-      return sonda.canaisParaCor(partes, 1);
-    }
+    if (rgba) return sonda.canaisParaCor(separarCanais(rgba[1]), 1);
     const srgb = value.match(/^color\(srgb\s+([^)]+)\)$/);
-    if (!srgb) return null;
-    const partes = srgb[1].split(/\s+/).map((parte) => Number(parte));
-    return sonda.canaisParaCor(partes, 255);
+    return srgb ? sonda.canaisParaCor(separarCanais(srgb[1]), 255) : null;
   };
 }
 
