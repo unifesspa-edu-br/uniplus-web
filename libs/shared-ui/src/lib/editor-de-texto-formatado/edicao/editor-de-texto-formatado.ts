@@ -178,8 +178,9 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.selecao.set(this.anterior);
   }
   protected selecionar(evento: Event): void {
-    this.avisoDaAcao.limpar();
-    this.selecao.set(this.estado(evento.target as HTMLTextAreaElement));
+    const atual = this.estado(evento.target as HTMLTextAreaElement);
+    if (!this.avisoDaAcao.correspondeARecusa(atual)) this.avisoDaAcao.limpar();
+    this.selecao.set(atual);
   }
   protected executar(comando: ComandoDeFormatacao): void {
     const campo = this.campo()?.nativeElement;
@@ -202,13 +203,13 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     motivo: MotivoDaRecusa,
   ): void {
     this.restaurarFoco(campo, estado);
-    this.avisoDaAcao.informar(mensagemDaRecusa(motivo, comando));
+    this.avisoDaAcao.informar(mensagemDaRecusa(motivo, comando), estado);
   }
   private recusarLink(campo: HTMLTextAreaElement, estado: EstadoDeEdicao): boolean {
     const recusa = recusaDoLink(estado);
     if (!recusa) return false;
     this.restaurarFoco(campo, estado);
-    this.avisoDaAcao.informar(mensagemDaRecusa(recusa.recusa, 'link'));
+    this.avisoDaAcao.informar(mensagemDaRecusa(recusa.recusa, 'link'), estado);
     return true;
   }
   protected iniciarComposicao(evento: Event): void {

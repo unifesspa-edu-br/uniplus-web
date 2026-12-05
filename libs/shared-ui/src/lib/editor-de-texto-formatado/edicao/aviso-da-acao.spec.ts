@@ -85,3 +85,15 @@ it('cancela a repetição pendente ao informar outra mensagem', () => {
   expect(tarefas[0].cancelada).toBe(true);
   expect(aviso.mensagem()).toBe('Outro');
 });
+
+it('esquece a faixa ao limpar ou substituir o aviso', () => {
+  const { aviso } = montar();
+  const faixa = { inicio: 1, fim: 3 };
+  aviso.informar('Aviso', faixa);
+  expect(aviso.correspondeARecusa(faixa)).toBe(true);
+  aviso.limpar();
+  expect(aviso.correspondeARecusa(faixa)).toBe(false);
+  aviso.informar('Aviso', faixa);
+  aviso.informar('Outro');
+  expect(aviso.correspondeARecusa(faixa)).toBe(false);
+});
