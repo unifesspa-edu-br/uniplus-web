@@ -24,11 +24,11 @@ export async function assertTextSpacingResilience(page: Page): Promise<void> {
   try {
     await assertLeiauteIntacto(page);
   } finally {
-    await page.evaluate((id) => document.getElementById(id)?.remove(), ID_DO_ESTILO);
+    await removerEspacamento(page);
   }
 }
 
-async function aplicarEspacamento(page: Page): Promise<void> {
+export async function aplicarEspacamento(page: Page): Promise<void> {
   await page.addStyleTag({ content: ESTILO_DE_ESPACAMENTO });
   await page.evaluate((id) => {
     const lastStyle = Array.from(document.head.querySelectorAll('style')).at(-1);
@@ -52,4 +52,8 @@ function falhasDeCorte(page: Page) {
       .flatMap((element) => sonda.falhasDeCorte(element))
       .slice(0, 20);
   }, NOME_DA_SONDA);
+}
+
+export async function removerEspacamento(page: Page): Promise<void> {
+  await page.evaluate((id) => document.getElementById(id)?.remove(), ID_DO_ESTILO);
 }
