@@ -1,0 +1,2 @@
+export const ESPERA_DA_REGIAO_MS = 100;
+export const PERMANENCIA_DO_TEXTO_MS = 5000;
