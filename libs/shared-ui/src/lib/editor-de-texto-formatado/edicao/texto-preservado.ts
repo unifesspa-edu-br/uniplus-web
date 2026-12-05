@@ -1,4 +1,4 @@
-import { ehRecusa, recusar, type Recusa } from './motivo-da-recusa';
+import { recusar, type Recusa } from './motivo-da-recusa';
 import {
   lerTexto,
   type BlocoDoTexto,
@@ -112,20 +112,19 @@ function caracteresDosBlocos(blocos: BlocoDoTexto[]): string {
 
 type EstadoComSelecao = { texto: string; inicio: number; fim: number };
 
-export function preservarEnter<T extends EstadoComSelecao>(estado: T, resultado: T): T {
-  if (estado.inicio !== estado.fim) return estado;
+export function preservarEnter<T extends EstadoComSelecao>(estado: T, resultado: T): T | Recusa {
+  if (estado.inicio !== estado.fim) return recusar('enter-com-selecao');
   const tamanho = resultado.texto.length - estado.texto.length;
   const insercao = resultado.texto.slice(estado.inicio, estado.inicio + tamanho);
   const removido =
     resultado.texto.slice(0, estado.inicio) + resultado.texto.slice(estado.inicio + tamanho);
   if (!/^\r?\n(?:[ \t]*(?:>[ \t]?)?[ \t]*(?:[-*+]|\d+[.)])[ \t]+)?$/.test(insercao)) {
-    const preservado = preservarPalavras(estado, resultado);
-    return ehRecusa(preservado) ? estado : preservado;
+    return preservarPalavras(estado, resultado);
   }
   return removido === estado.texto &&
     caracteresVisiveis(estado.texto) === caracteresVisiveis(resultado.texto)
     ? resultado
-    : estado;
+    : recusar('mudaria-o-texto');
 }
 
 function caracteresVisiveis(texto: string): string {

@@ -1,3 +1,5 @@
+import { continuarLista } from './teclas-de-lista';
+import { preservarEnter } from './texto-preservado';
 import { aplicarComando, type ComandoDeFormatacao, type EstadoDeEdicao } from './aplicar-comando';
 import { mensagemDaRecusa } from './mensagem-de-recusa';
 import type { MotivoDaRecusa } from './motivo-da-recusa';
@@ -148,6 +150,7 @@ it('editor desabilitado não avisa', () => {
   fixture.componentInstance.setDisabledState(true);
   fixture.detectChanges();
   botao(tela, 'Negrito').click();
+  campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
   expect(campo.value).toBe('  ');
   expect(mensagem(tela)).toBe('');
 });
@@ -178,4 +181,117 @@ it('cada motivo de comando é emitido e tem mensagem', () => {
     if ('recusa' in resultado)
       expect(mensagemDaRecusa(resultado.recusa, exemplo.comando)).toBeTruthy();
   }
+});
+
+function preencher(tela: HTMLElement, seletor: string, valor: string): void {
+  const campo = tela.querySelector<HTMLInputElement>(seletor);
+  if (!campo) throw new Error('Campo ausente');
+  campo.value = valor;
+  campo.dispatchEvent(new Event('input'));
+}
+function clicar(tela: HTMLElement, texto: string): void {
+  const encontrado = [...tela.querySelectorAll('button')].find(
+    (item) => item.textContent?.trim() === texto,
+  );
+  if (!encontrado) throw new Error('Botão ausente');
+  encontrado.click();
+}
+function abrirLinkRecusado() {
+  const contexto = montar('**word**');
+  contexto.campo.setSelectionRange(0, 4);
+  botao(contexto.tela, 'Link').click();
+  contexto.fixture.detectChanges();
+  preencher(contexto.tela, '#texto-endereco-link', 'https://example.org');
+  clicar(contexto.tela, 'Inserir link');
+  contexto.fixture.detectChanges();
+  return contexto;
+}
+it('mostra a recusa do link somente no diálogo e anuncia a repetição', () => {
+  const { fixture, tela, campo, tarefas } = abrirLinkRecusado();
+  const alerta = tela.querySelector('dialog #texto-aviso-link');
+  const rotulo = tela.querySelector('#texto-texto-link');
+  const esperado = mensagemDaRecusa('rotulo-do-link', 'link');
+  expect(alerta?.textContent?.trim()).toBe(esperado);
+  expect(alerta?.getAttribute('role')).toBe('alert');
+  expect(rotulo?.getAttribute('aria-invalid')).toBe('true');
+  expect(rotulo?.getAttribute('aria-describedby')).toBe('texto-aviso-link');
+  expect(mensagem(tela)).toBe('');
+  expect(campo.value).toBe('**word**');
+  clicar(tela, 'Inserir link');
+  fixture.detectChanges();
+  expect(tela.querySelector('#texto-aviso-link')).toBeNull();
+  const repeticao = tarefas.find((tarefa) => tarefa.ms === 100 && !tarefa.cancelada);
+  expect(repeticao).toBeDefined();
+  repeticao?.executar();
+  fixture.detectChanges();
+  expect(tela.querySelector('#texto-aviso-link')?.textContent?.trim()).toBe(esperado);
+});
+it.each(['#texto-endereco-link', '#texto-texto-link'])('limpa recusa ao editar %s', (seletor) => {
+  const { fixture, tela } = abrirLinkRecusado();
+  preencher(tela, seletor, 'alterado');
+  fixture.detectChanges();
+  expect(tela.querySelector('#texto-aviso-link')).toBeNull();
+  expect(tela.querySelector('#texto-texto-link')?.hasAttribute('aria-invalid')).toBe(false);
+});
+it('limpa recusa ao cancelar sem criar histórico', async () => {
+  const { fixture, tela, campo } = abrirLinkRecusado();
+  clicar(tela, 'Cancelar');
+  fixture.detectChanges();
+  await Promise.resolve();
+  campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+  fixture.detectChanges();
+  expect(tela.querySelector('dialog')).toBeNull();
+  expect(mensagem(tela)).toBe('');
+  expect(campo.value).toBe('**word**');
+});
+it('anuncia Enter com seleção sem alterar texto ou histórico', () => {
+  const { fixture, tela, campo } = montar('- abc');
+  campo.setSelectionRange(2, 4);
+  const evento = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+  campo.dispatchEvent(evento);
+  fixture.detectChanges();
+  expect(evento.defaultPrevented).toBe(true);
+  expect(campo.value).toBe('- abc');
+  expect([campo.selectionStart, campo.selectionEnd]).toEqual([2, 4]);
+  expect(mensagem(tela)).toBe(mensagemDaRecusa('enter-com-selecao', 'continuar-lista'));
+  campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+  expect(campo.value).toBe('- abc');
+});
+
+it('anuncia Enter que mudaria palavras', () => {
+  const texto = '    - ';
+  const estado = { texto, inicio: 1, fim: 1 };
+  const proposta = continuarLista(estado);
+  expect(proposta && preservarEnter(estado, proposta)).toEqual({ recusa: 'mudaria-as-palavras' });
+  const { fixture, tela, campo } = montar(texto);
+  campo.setSelectionRange(1, 1);
+  const evento = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+  campo.dispatchEvent(evento);
+  fixture.detectChanges();
+  expect(evento.defaultPrevented).toBe(true);
+  expect(campo.value).toBe(texto);
+  expect(mensagem(tela)).toBe(mensagemDaRecusa('mudaria-as-palavras', 'continuar-lista'));
+});
+
+it('identifica alteração dos caracteres visíveis ao dividir item', () => {
+  const estado = { texto: '- abc', inicio: 3, fim: 3 };
+  const proposta = { texto: '- a\n- Xc', inicio: 6, fim: 6 };
+  expect(preservarEnter(estado, proposta)).toEqual({ recusa: 'mudaria-o-texto' });
+});
+it('ignora segundo clique depois de inserir link', async () => {
+  const { fixture, tela, campo } = montar('texto');
+  campo.setSelectionRange(0, 5);
+  botao(tela, 'Link').click();
+  fixture.detectChanges();
+  preencher(tela, '#texto-endereco-link', 'https://example.org');
+  const inserir = [...tela.querySelectorAll('button')].find(
+    (botao) => botao.textContent?.trim() === 'Inserir link',
+  );
+  if (!inserir) throw new Error('Botão ausente');
+  inserir.click();
+  inserir.click();
+  fixture.detectChanges();
+  await Promise.resolve();
+  expect(campo.value).toBe('[texto](https://example.org)');
+  expect(mensagem(tela)).toBe('');
 });

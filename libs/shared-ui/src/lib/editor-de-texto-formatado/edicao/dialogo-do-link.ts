@@ -2,6 +2,8 @@ import { signal } from '@angular/core';
 import type { AvisoDaAcao } from './aviso-da-acao';
 import { enderecoPermitido, rotuloSimples } from '@uniplus/shared-ui/texto-formatado';
 import type { EstadoDeEdicao } from './aplicar-comando';
+import { ehRecusa } from './motivo-da-recusa';
+import { mensagemDaRecusa } from './mensagem-de-recusa';
 import { criarLink, selecionarConteudo } from './link-do-editor';
 
 interface EditorDoLink {
@@ -32,26 +34,35 @@ export class DialogoDoLink {
     this.dialogoLink.set(true);
   }
   atualizarLink(evento: Event, endereco: boolean): void {
+    this.editor.avisoDaAcao.limpar();
     const valor = (evento.target as HTMLInputElement).value;
     if (endereco) this.enderecoLink.set(valor);
     else this.textoLink.set(valor);
   }
   confirmarLink(): void {
-    const endereco = this.enderecoLink()
-      .replace(/ /g, '%20')
-      .replace(/\(/g, '%28')
-      .replace(/\)/g, '%29')
-      .replace(/\|/g, '%7C');
+    const endereco = this.enderecoCodificado();
     if (!enderecoPermitido(endereco)) return this.erroLink.set(true);
     const atual = this.selecaoDoLink;
     if (!atual) return;
     const resultado = criarLink(selecionarConteudo(atual), this.textoLink(), endereco);
+    if (ehRecusa(resultado)) {
+      this.editor.avisoDaAcao.informar(mensagemDaRecusa(resultado.recusa, 'link'));
+      return;
+    }
     this.editor.avisoDaAcao.limpar();
     if (this.editor.excedeLimite(resultado.texto.length)) return this.fecharLink(atual);
     this.editor.registrar(atual);
     this.fecharLink(resultado, true);
   }
+  private enderecoCodificado(): string {
+    return this.enderecoLink()
+      .replace(/ /g, '%20')
+      .replace(/\(/g, '%28')
+      .replace(/\)/g, '%29')
+      .replace(/\|/g, '%7C');
+  }
   cancelarLink(): void {
+    this.editor.avisoDaAcao.limpar();
     if (this.selecaoDoLink) this.fecharLink(this.selecaoDoLink);
   }
   private fecharLink(estado: EstadoDeEdicao, publicar = false): void {
