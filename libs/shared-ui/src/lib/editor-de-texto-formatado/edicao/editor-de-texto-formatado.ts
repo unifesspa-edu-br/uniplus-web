@@ -255,9 +255,9 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     else this.executar(acao);
   }
   protected atalho(evento: KeyboardEvent): void {
-    this.avisoDaAcao.limpar();
     if (this.desabilitado() || this.compondo || evento.isComposing) return;
     if (['Shift', 'Control', 'Alt', 'Meta'].includes(evento.key)) return;
+    this.avisoDaAcao.limpar();
     if (evento.key === 'Escape') return this.liberarTab(evento);
     const liberado = this.tabLiberado;
     this.tabLiberado = false;
