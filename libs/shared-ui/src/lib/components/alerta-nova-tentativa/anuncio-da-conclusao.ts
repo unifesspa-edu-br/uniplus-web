@@ -1,10 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, OnDestroy, inject } from '@angular/core';
 
-/** Tempo para a região existir na tela antes de o texto entrar nela; só assim o leitor anuncia. */
-const ESPERA_DA_REGIAO_MS = 100;
-/** Quanto o texto fica na região; depois ela esvazia e o mesmo texto volta a ser anunciado. */
-const PERMANENCIA_DO_TEXTO_MS = 5000;
+import {
+  ESPERA_DA_REGIAO_MS,
+  PERMANENCIA_DO_TEXTO_MS,
+} from '../anuncio-na-regiao-viva/tempos-do-anuncio';
 
 /**
  * Anuncia ao leitor de tela que uma leitura pedida deu certo, quando o foco não foi levado a lugar
