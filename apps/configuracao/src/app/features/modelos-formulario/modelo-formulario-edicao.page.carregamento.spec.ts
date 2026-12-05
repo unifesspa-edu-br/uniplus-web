@@ -103,6 +103,19 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(tela.textContent).not.toContain('Catálogo de dados não carregado');
   });
 
+  it('permite tentar novamente a leitura das modalidades', async () => {
+    const tela = await carregar(modelo, [], FASES, ['modalidades']);
+    expect(tela.textContent).toContain('Modalidades não carregadas');
+    await tentarNovamenteComFoco(tela, 'Modalidades não carregadas');
+    const pedido = controller.expectOne(
+      (requisicao) => requisicao.url === `${BASE}/api/configuracao/modalidades`,
+    );
+    expect(pedido.request.params.get('limit')).toBe('100');
+    pedido.flush([{ codigo: 'AC', nome: 'Ampla concorrência' }]);
+    await concluirANovaTentativa();
+    expect(tela.textContent).not.toContain('Modalidades não carregadas');
+  });
+
   it('falha ao carregar os tipos de processo: avisa que o campo fica sem opções e a nova tentativa os lê de novo', async () => {
     const tela = await carregar(modelo, [], FASES, ['tipos-processo']);
 

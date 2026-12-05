@@ -1,5 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  comEscopoPeloCodigo,
+  dadoComOperadores,
+  OrigemDadoCodigo,
+  TipoDoDadoCodigo,
+  FonteValoresDadoCodigo,
+} from '@uniplus/shared-data/configuracao';
+import { dado } from './dado-do-catalogo.testing';
 import { ModeloFormularioDocumentosComponent } from './modelo-formulario-documentos.component';
 
 const conteudo = {
@@ -23,6 +31,7 @@ describe('ModeloFormularioDocumentosComponent', () => {
     const entradas: Record<string, unknown> = {
       conteudo,
       dados: [],
+      modalidades: { codigos: [], rotulos: new Map() },
       fases: [],
       tiposDeDocumento: [],
       consequencias: [],
@@ -45,5 +54,33 @@ describe('ModeloFormularioDocumentosComponent', () => {
     fixture.componentRef.setInput('conteudo', { ...conteudo, documentosExigidos: undefined });
 
     expect(componente.documentosExigidos()).toEqual([]);
+  });
+  it('oferece a modalidade e seus rótulos nas condições dos documentos', () => {
+    const catalogo = dado('MODALIDADE');
+    fixture.componentRef.setInput(
+      'dados',
+      comEscopoPeloCodigo([
+        dadoComOperadores({
+          ...catalogo,
+          dado: {
+            ...catalogo.dado,
+            binding: 'REGRA_DE_CALCULO:MODALIDADE',
+            origem: { codigo: OrigemDadoCodigo.CALCULADO, rotulo: 'Calculado' },
+            dominio: { codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Opção' },
+            fonteValores: { codigo: FonteValoresDadoCodigo.MODALIDADE, rotulo: 'Modalidade' },
+          },
+        }),
+      ]),
+    );
+    fixture.componentRef.setInput('modalidades', {
+      codigos: ['AC'],
+      rotulos: new Map([['AC', 'AC — Ampla concorrência']]),
+    });
+    expect(
+      componente
+        .dadosDosDocumentos()
+        .find((dado) => dado.codigo === 'MODALIDADE')
+        ?.rotulos?.get('AC'),
+    ).toBe('AC — Ampla concorrência');
   });
 });

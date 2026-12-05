@@ -253,6 +253,8 @@ export interface CenarioDaCarga {
   readonly modelo?: ModeloFormularioView;
   readonly dadosExtras?: readonly DadoDoCatalogoDto[];
   readonly fases?: readonly object[];
+  readonly modalidades?: readonly object[];
+  readonly modalidadesPendentes?: boolean;
   readonly falhando?: readonly string[];
 }
 
@@ -309,6 +311,7 @@ function recursosDaCarga(cenario: CenarioDaCarga): readonly RecursoDaCarga[] {
   return [
     { recurso: 'modelo', url: MODELO, dados: cenario.modelo ?? modelo },
     { recurso: 'dados', url: `${API}/dados-candidato`, dados: dados },
+    { recurso: 'modalidades', url: `${API}/modalidades`, dados: cenario.modalidades ?? [] },
     { recurso: 'tipos-processo', url: `${API}/tipos-processo`, dados: [] },
     { recurso: 'termos', url: `${API}/termos-consentimento`, dados: [] },
     { recurso: 'fases', url: `${API}/tipos-de-fase`, dados: cenario.fases ?? FASES },
@@ -350,7 +353,11 @@ export function responderCarga(
   cenario: CenarioDaCarga = {},
 ): void {
   const falhando = cenario.falhando ?? [];
-  for (const recurso of recursosDaCarga(cenario)) responderRecurso(controller, recurso, falhando);
+  for (const recurso of recursosDaCarga(cenario)) {
+    if (recurso.recurso !== 'modalidades' || !cenario.modalidadesPendentes) {
+      responderRecurso(controller, recurso, falhando);
+    }
+  }
   responderTiposDeRestricao(controller, { falhando: falhando.includes('tipos-de-restricao') });
 }
 export function salvar(tela: HTMLElement): void {

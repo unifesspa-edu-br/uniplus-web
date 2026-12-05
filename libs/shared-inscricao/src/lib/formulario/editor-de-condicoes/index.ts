@@ -1,5 +1,6 @@
 export { CondicaoDeDadoComponent } from './condicao-de-dado';
 export { EditorDeCondicoesComponent } from './editor-de-condicoes';
+export * from './condicoes/valores-de-modalidade';
 export * from './motivo-da-protecao-pendente';
 export {
   type ClausulaDeCondicoes,
