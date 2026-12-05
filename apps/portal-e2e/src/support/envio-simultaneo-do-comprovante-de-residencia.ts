@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type APIRequestContext, type APIResponse, type Response } from '@playwright/test';
 import { PDF_MINIMO } from '@uniplus/shared-e2e';
-import { API_URL, PROCESSO_COM_DOCUMENTO_ID } from './persona-da-inscricao';
+import { API_URL } from './persona-da-inscricao';
 
-const ENDERECO_DOS_ENVIOS_DE_DOCUMENTOS = `${API_URL}/api/selecao/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao/documentos/envios`;
+const enderecoDosEnviosDeDocumentos = (processoId: string): string =>
+  `${API_URL}/api/selecao/processos-seletivos/${processoId}/inscricao/documentos/envios`;
+type ContextoDoProcesso = { request: APIRequestContext; processoId: string };
 type DocumentoExigidoNaInscricao = { exigenciaId: string; tipoDocumentoCodigo: string };
 type AvaliacaoDeDocumentosDaInscricao = {
   avaliacao: {
@@ -42,12 +44,12 @@ async function obterExigenciaDoComprovante(
 }
 
 async function solicitarEnvioDoComprovante(
-  request: APIRequestContext,
+  contexto: ContextoDoProcesso,
   autorizacao: string,
   exigenciaId: string,
   chaveDoEnvio: string,
 ): Promise<APIResponse> {
-  return request.post(ENDERECO_DOS_ENVIOS_DE_DOCUMENTOS, {
+  return contexto.request.post(enderecoDosEnviosDeDocumentos(contexto.processoId), {
     headers: { Authorization: autorizacao, 'Idempotency-Key': chaveDoEnvio },
     data: { exigenciaId, tipoDeMidia: 'application/pdf', tamanhoBytes: PDF_MINIMO.length },
   });
@@ -70,14 +72,14 @@ async function conferirRespostaDaSolicitacaoDeEnvio(respostaDoEnvio: APIResponse
 }
 
 async function solicitarDoisEnviosSimultaneos(
-  request: APIRequestContext,
+  contexto: ContextoDoProcesso,
   autorizacao: string,
   exigenciaId: string,
 ) {
   const chavesDosEnvios = [randomUUID(), randomUUID()];
   const respostasDosEnvios = await Promise.all(
     chavesDosEnvios.map((chaveDoEnvio) =>
-      solicitarEnvioDoComprovante(request, autorizacao, exigenciaId, chaveDoEnvio),
+      solicitarEnvioDoComprovante(contexto, autorizacao, exigenciaId, chaveDoEnvio),
     ),
   );
   for (const respostaDoEnvio of respostasDosEnvios)
@@ -86,13 +88,13 @@ async function solicitarDoisEnviosSimultaneos(
 }
 
 async function repetirEnvioRecusadoPorConflito(
-  request: APIRequestContext,
+  contexto: ContextoDoProcesso,
   autorizacao: string,
   exigenciaId: string,
   chaveDoEnvio: string,
 ): Promise<APIResponse> {
   const respostaDaRepeticaoDoEnvio = await solicitarEnvioDoComprovante(
-    request,
+    contexto,
     autorizacao,
     exigenciaId,
     chaveDoEnvio,
@@ -115,27 +117,29 @@ function registrarEnviosAceitosEIdentificarConflito(
 
 export async function disputarEnviosDoComprovante(
   request: APIRequestContext,
+  processoId: string,
   autorizacao: string,
   exigenciaId: string,
 ): Promise<APIResponse[]> {
   const enviosAceitos: APIResponse[] = [];
   for (let tentativa = 0; tentativa < 5; tentativa++) {
-    if (await tentarDisputa(request, autorizacao, exigenciaId, enviosAceitos)) return enviosAceitos;
+    if (await tentarDisputa({ request, processoId }, autorizacao, exigenciaId, enviosAceitos))
+      return enviosAceitos;
   }
   throw new Error('Nenhum par apresentou sucesso e conflito em cinco tentativas.');
 }
 
 async function tentarDisputa(
-  request: APIRequestContext,
+  contexto: ContextoDoProcesso,
   auth: string,
   id: string,
   aceitos: APIResponse[],
 ): Promise<boolean> {
   const { chavesDosEnvios: chaves, respostasDosEnvios: respostas } =
-    await solicitarDoisEnviosSimultaneos(request, auth, id);
+    await solicitarDoisEnviosSimultaneos(contexto, auth, id);
   const indice = registrarEnviosAceitosEIdentificarConflito(respostas, aceitos);
   if (indice < 0 || respostas.every((r) => r.status() === 409)) return false;
-  aceitos.push(await repetirEnvioRecusadoPorConflito(request, auth, id, chaves[indice]));
+  aceitos.push(await repetirEnvioRecusadoPorConflito(contexto, auth, id, chaves[indice]));
   return true;
 }
 
@@ -156,13 +160,23 @@ async function enviarArquivoDoComprovante(
 
 export async function confirmarEnvioDoComprovante(
   request: APIRequestContext,
+  processoId: string,
   autorizacao: string,
   respostaDoEnvio: APIResponse,
 ): Promise<void> {
   const destinoDoArquivoDoComprovante =
     (await respostaDoEnvio.json()) as DestinoDoArquivoDoComprovante;
   const etag = await enviarArquivoDoComprovante(request, destinoDoArquivoDoComprovante);
-  const url = `${ENDERECO_DOS_ENVIOS_DE_DOCUMENTOS}/${destinoDoArquivoDoComprovante.arquivoId}/confirmacao`;
+  const url = `${enderecoDosEnviosDeDocumentos(processoId)}/${destinoDoArquivoDoComprovante.arquivoId}/confirmacao`;
+  await confirmarArquivo(request, autorizacao, url, etag);
+}
+
+async function confirmarArquivo(
+  request: APIRequestContext,
+  autorizacao: string,
+  url: string,
+  etag: string,
+): Promise<void> {
   const confirmacao = await request.post(url, {
     headers: { Authorization: autorizacao, 'Idempotency-Key': randomUUID() },
     data: { etag },

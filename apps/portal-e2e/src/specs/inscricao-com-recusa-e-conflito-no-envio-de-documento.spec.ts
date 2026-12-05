@@ -7,8 +7,8 @@ import {
   type Page,
   type Response,
 } from '@playwright/test';
-import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from '../support/keycloak-login';
+import { REGINA, OLIVIA } from '../support/personas-do-comprovante-de-residencia';
 import {
   confirmarEnvioDoComprovante,
   obterAutorizacaoEExigenciaDoComprovante,
@@ -19,7 +19,6 @@ import {
   EDICAO_DO_ENEM,
   MUNICIPIO_DO_FATOR,
   ORGAO_EMISSOR,
-  PERSONA,
   PROCESSO_COM_DOCUMENTO_ID,
 } from '../support/persona-da-inscricao';
 import {
@@ -102,20 +101,20 @@ async function conferirNacionalidadeEDocumentoDeIdentidade(page: Page): Promise<
   await expect(
     pergunta(page, 'Documento de identificação').getByRole('radio', { name: 'RG', exact: true }),
   ).toBeChecked();
-  expect((await campo(page, 'Número do RG').inputValue()) === PERSONA.rg).toBe(true);
+  expect((await campo(page, 'Número do RG').inputValue()) === REGINA.rg).toBe(true);
   await expect(lista(page, 'Órgão emissor do RG').locator('option:checked')).toHaveText(
     ORGAO_EMISSOR,
   );
-  await expect(lista(page, 'UF de emissão do RG').locator('option:checked')).toHaveText(PERSONA.uf);
+  await expect(lista(page, 'UF de emissão do RG').locator('option:checked')).toHaveText(REGINA.uf);
   await expect(campo(page, 'Data de emissão do RG')).toHaveValue('1990-05-10');
 }
 
 async function conferirNascimento(page: Page): Promise<void> {
-  await expect(campo(page, 'Data de nascimento')).toHaveValue(PERSONA.nascimento);
-  await expect(lista(page, 'UF de nascimento').locator('option:checked')).toHaveText(PERSONA.uf);
-  await expect(lista(page, 'Município de nascimento')).toHaveValue(`${PERSONA.cidade} (MS)`);
-  await expect(campo(page, 'Nome da mãe')).toHaveValue(PERSONA.mae);
-  await expect(campo(page, 'Nome do pai')).toHaveValue(PERSONA.pai);
+  await expect(campo(page, 'Data de nascimento')).toHaveValue(REGINA.nascimento);
+  await expect(lista(page, 'UF de nascimento').locator('option:checked')).toHaveText(REGINA.uf);
+  await expect(lista(page, 'Município de nascimento')).toHaveValue(`${REGINA.cidade} (RR)`);
+  await expect(campo(page, 'Nome da mãe')).toHaveValue(REGINA.mae);
+  await expect(campo(page, 'Nome do pai')).toHaveValue(REGINA.pai);
 }
 
 async function conferirContato(page: Page): Promise<void> {
@@ -134,18 +133,18 @@ async function conferirContato(page: Page): Promise<void> {
 }
 
 async function conferirEnderecoEContato(page: Page): Promise<void> {
-  expect((await campo(page, 'E-mail').inputValue()) === PERSONA.email).toBe(true);
-  await expect(campo(page, 'Telefone')).toHaveValue(PERSONA.celular);
+  expect((await campo(page, 'E-mail').inputValue()) === REGINA.email).toBe(true);
+  await expect(campo(page, 'Telefone')).toHaveValue(REGINA.celular);
   await expect(lista(page, 'Tipo de localidade').locator('option:checked')).toHaveText(
     'Zona urbana',
   );
   const endereco = page.getByRole('group', { name: /^Endereço residencial/ });
   expect(
     (await endereco.getByRole('textbox', { name: 'CEP' }).inputValue()).replace(/\D/g, '') ===
-      PERSONA.cep,
+      REGINA.cep,
   ).toBe(true);
-  await expect(endereco.getByRole('textbox', { name: 'Cidade' })).toHaveValue(PERSONA.cidade);
-  await expect(endereco.getByRole('textbox', { name: /^Número/ })).toHaveValue(PERSONA.numero);
+  await expect(endereco.getByRole('textbox', { name: 'Cidade' })).toHaveValue(REGINA.cidade);
+  await expect(endereco.getByRole('textbox', { name: /^Número/ })).toHaveValue(REGINA.numero);
 }
 
 async function conferirFatorDeAtenuacao(page: Page): Promise<void> {
@@ -195,11 +194,11 @@ async function conferirEnsinoMedio(page: Page): Promise<void> {
 
 async function preencherRascunhoParaRecusa(page: Page): Promise<void> {
   await page.goto(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`);
-  await keycloakLogin(page, 'evelyn.moraes', SENHA_DAS_PERSONAS, {
+  await keycloakLogin(page, REGINA.usuario, REGINA.senha, {
     expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`),
   });
   await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
-  await preencherDadosDoCandidato(page, PERSONA, false);
+  await preencherDadosDoCandidato(page, REGINA, false);
   await preencherEtapasDaInscricao(page, true);
 }
 
@@ -256,10 +255,10 @@ async function conferirDadosDoRascunhoAposRecusa(page: Page): Promise<void> {
 
 async function prepararRascunhoParaConflito(page: Page): Promise<void> {
   await page.goto(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`);
-  await keycloakLogin(page, 'bruna.peixoto', SENHA_DAS_PERSONAS, {
+  await keycloakLogin(page, OLIVIA.usuario, OLIVIA.senha, {
     expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`),
   });
-  await preencherDadosDoCandidato(page, PERSONA, false);
+  await preencherDadosDoCandidato(page, OLIVIA, false);
   await preencherEtapasDaInscricao(page, true);
 }
 
@@ -269,7 +268,7 @@ async function conferirComprovantesAposConflito(page: Page, quantidade: number):
   await expect(
     pergunta(page, 'Deseja usar nome social').getByRole('radio', { name: 'Não' }),
   ).toBeChecked();
-  await expect(campo(page, 'Nome da mãe')).toHaveValue(PERSONA.mae);
+  await expect(campo(page, 'Nome da mãe')).toHaveValue(OLIVIA.mae);
   await irParaSecao(page, 'Documentos');
   await expect(page.getByText('Comprovante de residência', { exact: true }).first()).toBeVisible();
   await expect(page.locator('insc-envio-do-documento .uni-uploader__item.is-success')).toHaveCount(
@@ -284,9 +283,14 @@ async function enviarComprovantesEmConflito(
 ): Promise<number> {
   const { autorizacao, exigenciaId } =
     await obterAutorizacaoEExigenciaDoComprovante(gravacaoDoRascunho);
-  const enviosAceitos = await disputarEnviosDoComprovante(request, autorizacao, exigenciaId);
+  const enviosAceitos = await disputarEnviosDoComprovante(
+    request,
+    PROCESSO_COM_DOCUMENTO_ID,
+    autorizacao,
+    exigenciaId,
+  );
   for (const envioAceito of enviosAceitos)
-    await confirmarEnvioDoComprovante(request, autorizacao, envioAceito);
+    await confirmarEnvioDoComprovante(request, PROCESSO_COM_DOCUMENTO_ID, autorizacao, envioAceito);
   return enviosAceitos.length;
 }
 
