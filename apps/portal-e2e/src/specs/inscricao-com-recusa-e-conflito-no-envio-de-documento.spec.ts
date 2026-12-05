@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { criarProcessoComDocumentosNaInscricao } from '@uniplus/shared-e2e';
+import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import {
   expect,
   test,
@@ -19,7 +21,6 @@ import {
   EDICAO_DO_ENEM,
   MUNICIPIO_DO_FATOR,
   ORGAO_EMISSOR,
-  PROCESSO_COM_DOCUMENTO_ID,
 } from '../support/persona-da-inscricao';
 import {
   campo,
@@ -30,6 +31,23 @@ import {
   preencherEtapasDaInscricao,
 } from '../support/preenchimento-da-inscricao';
 
+let processoId: string;
+
+test.beforeAll(async () => {
+  test.setTimeout(600_000);
+  processoId = await criarProcessoComDocumentosNaInscricao({
+    nome: 'E2E Processo com comprovante de residência',
+    identificador: 'e2e-documento',
+    documentos: [
+      {
+        codigoDoTipo: 'COMPROVANTE_RESIDENCIA',
+        faseCodigo: 'INSCRICAO',
+        formularioCodigo: 'INSCRICAO',
+      },
+    ],
+  });
+});
+
 test.use({ video: 'off', screenshot: 'off', trace: 'off' });
 test.describe.configure({ retries: 0 });
 
@@ -38,7 +56,7 @@ async function segurarGravacaoDoRascunho(page: Page): Promise<() => void> {
   const liberacaoDaGravacao = new Promise<void>((resolve) => {
     liberarGravacaoDoRascunho = resolve;
   });
-  const enderecoDaGravacaoDoRascunho = `**/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao`;
+  const enderecoDaGravacaoDoRascunho = `**/processos-seletivos/${processoId}/inscricao`;
   await page.route(enderecoDaGravacaoDoRascunho, async (rota) => {
     await liberacaoDaGravacao;
     await rota.continue();
@@ -48,9 +66,7 @@ async function segurarGravacaoDoRascunho(page: Page): Promise<() => void> {
 
 function eGravacaoDoRascunho(respostaDaGravacao: Response): boolean {
   return (
-    respostaDaGravacao
-      .url()
-      .endsWith(`/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao`) &&
+    respostaDaGravacao.url().endsWith(`/processos-seletivos/${processoId}/inscricao`) &&
     respostaDaGravacao.request().method() === 'PUT'
   );
 }
@@ -83,7 +99,7 @@ async function salvarRascunhoDaInscricao(page: Page): Promise<Response> {
   liberarGravacaoDoRascunho();
   const respostaDaGravacao = await esperaDaRespostaDaGravacao;
   await conferirGravacaoDoRascunhoConcluida(page, respostaDaGravacao);
-  await page.unroute(`**/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao`);
+  await page.unroute(`**/processos-seletivos/${processoId}/inscricao`);
   return respostaDaGravacao;
 }
 
@@ -193,9 +209,9 @@ async function conferirEnsinoMedio(page: Page): Promise<void> {
 }
 
 async function preencherRascunhoParaRecusa(page: Page): Promise<void> {
-  await page.goto(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`);
+  await page.goto(`/inscricao/${processoId}`);
   await keycloakLogin(page, REGINA.usuario, REGINA.senha, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`),
+    expectRedirectTo: new RegExp(`/inscricao/${processoId}`),
   });
   await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
   await preencherDadosDoCandidato(page, REGINA, false);
@@ -228,13 +244,10 @@ async function conferirRecusaDeExigenciaAusente(
 ): Promise<void> {
   const autorizacao = await obterAutorizacaoDoRascunho(primeiraGravacao);
   const respostaDaRecusa = await request
-    .post(
-      `${API_URL}/api/selecao/processos-seletivos/${PROCESSO_COM_DOCUMENTO_ID}/inscricao/documentos/envios`,
-      {
-        headers: { Authorization: autorizacao, 'Idempotency-Key': randomUUID() },
-        data: { exigenciaId: randomUUID(), tipoDeMidia: 'application/pdf', tamanhoBytes: 100 },
-      },
-    )
+    .post(`${API_URL}/api/selecao/processos-seletivos/${processoId}/inscricao/documentos/envios`, {
+      headers: { Authorization: autorizacao, 'Idempotency-Key': randomUUID() },
+      data: { exigenciaId: randomUUID(), tipoDeMidia: 'application/pdf', tamanhoBytes: 100 },
+    })
     .catch(() => {
       throw new Error('Não foi possível solicitar o envio do documento.');
     });
@@ -254,9 +267,9 @@ async function conferirDadosDoRascunhoAposRecusa(page: Page): Promise<void> {
 }
 
 async function prepararRascunhoParaConflito(page: Page): Promise<void> {
-  await page.goto(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`);
+  await page.goto(`/inscricao/${processoId}`);
   await keycloakLogin(page, OLIVIA.usuario, OLIVIA.senha, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_COM_DOCUMENTO_ID}`),
+    expectRedirectTo: new RegExp(`/inscricao/${processoId}`),
   });
   await preencherDadosDoCandidato(page, OLIVIA, false);
   await preencherEtapasDaInscricao(page, true);
@@ -285,23 +298,17 @@ async function enviarComprovantesEmConflito(
     await obterAutorizacaoEExigenciaDoComprovante(gravacaoDoRascunho);
   const enviosAceitos = await disputarEnviosDoComprovante(
     request,
-    PROCESSO_COM_DOCUMENTO_ID,
+    processoId,
     autorizacao,
     exigenciaId,
   );
   for (const envioAceito of enviosAceitos)
-    await confirmarEnvioDoComprovante(request, PROCESSO_COM_DOCUMENTO_ID, autorizacao, envioAceito);
+    await confirmarEnvioDoComprovante(request, processoId, autorizacao, envioAceito);
   return enviosAceitos.length;
-}
-
-function exigirProcesso(): void {
-  if (!PROCESSO_COM_DOCUMENTO_ID.trim())
-    throw new Error('Informe E2E_PROCESSO_COM_DOCUMENTO_ID para esta execução.');
 }
 
 test('recusa de documento preserva o rascunho e permite continuar', async ({ page, request }) => {
   test.setTimeout(180_000);
-  exigirProcesso();
   await preencherRascunhoParaRecusa(page);
   const primeiraGravacao = await salvarRascunhoDaInscricao(page);
   await conferirRecusaDeExigenciaAusente(request, primeiraGravacao);
@@ -310,7 +317,7 @@ test('recusa de documento preserva o rascunho e permite continuar', async ({ pag
   await salvarRascunhoDaInscricao(page);
   await expect(page.getByRole('heading', { name: 'A inscrição foi atualizada' })).toHaveCount(0);
   await expect(page.getByText(/inscrição (?:foi )?alterada|conflito de versão/i)).toHaveCount(0);
-  await page.getByRole('button', { name: /Próxim[oa] (?:passo|seção)/ }).click();
+  await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Fator de Atenuação/ })).toBeVisible();
 });
 
@@ -319,12 +326,11 @@ test('conflito no envio permite retomar a inscrição com o comprovante', async 
   request,
 }) => {
   test.setTimeout(180_000);
-  exigirProcesso();
   await prepararRascunhoParaConflito(page);
   const gravacaoDoRascunho = await salvarRascunhoDaInscricao(page);
   const quantidade = await enviarComprovantesEmConflito(request, gravacaoDoRascunho);
   await conferirComprovantesAposConflito(page, quantidade);
   await irParaSecao(page, 'Ensino médio');
-  await page.getByRole('button', { name: /Próxim[oa] (?:passo|seção)/ }).click();
+  await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Fator de Atenuação/ })).toBeVisible();
 });

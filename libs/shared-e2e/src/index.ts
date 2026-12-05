@@ -63,3 +63,15 @@ export { lerTopicoDoKafka } from './lib/kafka-real';
 export type { MensagemDecodificada } from './lib/decodificar-avro';
 export { LARGURAS_DA_JANELA_DE_ACEITE } from './lib/larguras-da-janela-de-aceite';
 export { elementosCobertos, elementosNaAlturaDosBotoes } from './lib/elementos-cobertos';
+
+export {
+  caminhoDoRoteiro,
+  rodarRoteiroDeProcesso,
+  rodarRoteiroComAjustes,
+  criarProcessoComDocumentosNaInscricao,
+} from './lib/roteiro-da-api';
+export type {
+  AjustesDoRoteiro,
+  DocumentoExigidoAjustado,
+  OpcoesDoProcessoComDocumentos,
+} from './lib/roteiro-da-api';

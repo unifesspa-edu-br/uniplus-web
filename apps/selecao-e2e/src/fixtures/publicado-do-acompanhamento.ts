@@ -4,7 +4,7 @@ import {
   SENHA_DAS_PERSONAS,
 } from '@uniplus/shared-e2e';
 import { listarProcessos, type ProcessoListado } from './processos-da-api';
-import { caminhoDoRoteiro, rodarRoteiroDeProcesso } from './roteiro-da-api';
+import { caminhoDoRoteiro, rodarRoteiroDeProcesso } from '@uniplus/shared-e2e';
 
 const NOME = 'E2E Acompanhamento — processo publicado';
 const IDENTIFICADOR = 'e2e-acompanhamento-publicado';
