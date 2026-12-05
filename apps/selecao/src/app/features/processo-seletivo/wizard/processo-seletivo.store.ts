@@ -15,7 +15,11 @@ import {
   registrarRegrasDasModalidades,
   registrarVagasGravadas,
 } from './leituras-do-servidor';
-import { concorrenciaDuplaAplicavel, modalidadesDasOfertas } from './modalidades-do-processo';
+import {
+  concorrenciaDuplaAplicavel,
+  modalidadesOferecidas,
+  mesmasModalidades,
+} from './modalidades-do-processo';
 import { rascunhoInicial } from './rascunho-inicial';
 import { motivoDeSomenteLeitura } from './somente-leitura';
 import { descricaoDoPasso } from './descricao-do-passo';
@@ -173,7 +177,6 @@ export class ProcessoSeletivoStore {
    */
   readonly faseEmFoco = signal<string | null>(null);
   readonly cronogramaVisivel = computed(() => this.passoAtual() === INDICE_DO_CRONOGRAMA);
-
   /** Leva ao passo Cronograma já na fase citada. */
   irParaFase(codigo: string): void {
     if (this.operacaoEmAndamento()) return;
@@ -230,7 +233,11 @@ export class ProcessoSeletivoStore {
   readonly motivoDeSomenteLeitura = computed(() =>
     motivoDeSomenteLeitura(this.remoteSnapshot()?.situacao.codigo, this.publicacaoNaoConfirmada()),
   );
-  readonly modalidadesDoProcesso = computed(() => modalidadesDasOfertas(this.draft()));
+  private readonly vagas = computed(() => this.draft().vagas);
+  readonly modalidadesOferecidas = computed(() => modalidadesOferecidas(this.vagas()), {
+    equal: mesmasModalidades,
+  });
+  readonly modalidadesDoProcesso = computed(() => this.modalidadesOferecidas().codigos);
   readonly concorrenciaDuplaAplicavel = computed(() =>
     concorrenciaDuplaAplicavel(this.modalidadesDoProcesso()),
   );
