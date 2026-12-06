@@ -33,4 +33,6 @@ Cada execução grava o relatório estruturado em `tmp/playwright/regressao-e2e-
 - `relatorio.json`
 - `relatorio.md`
 
-Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos.
+Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos. Traces, vídeos e capturas automáticas do Playwright ficam desativados para evitar gravação de tokens ou dados pessoais em artefatos.
+
+No workflow manual do GitHub Actions (`.github/workflows/regressao-processo-seletivo.yml`), a execução de `api-regressao`, `tela-regressao` ou `todos` exige `processo_id_psr` e `processo_id_medicina` (nos inputs ou nas variáveis `REGRESSAO_PROCESSO_ID_PSR` e `REGRESSAO_PROCESSO_ID_MEDICINA` do ambiente `hml`); o modo isolado via documentos v1 é voltado para execução local com `REGRESSAO_FONTE_V1_DIR`.
