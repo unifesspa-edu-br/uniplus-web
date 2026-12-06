@@ -175,7 +175,7 @@ export const PCD_NO_CATALOGO: DadoDoCatalogoDto = {
     cardinalidade: VALOR_UNICO,
     valoresDominio: null,
     pontoResolucao: 'INSCRICAO',
-    binding: 'CAMPO_INSCRICAO:PCD',
+    binding: 'CAMPO_FORMULARIO:PCD',
     valoresDominioDeclarados: null,
     fonteValores: null,
     ativo: true,

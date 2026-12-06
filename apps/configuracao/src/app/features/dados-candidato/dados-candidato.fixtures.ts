@@ -141,7 +141,7 @@ export const trabalha: DadoCandidatoDto = {
     resolucao: {
       origem: origemDeclarada,
       pontoResolucao: 'INSCRICAO',
-      binding: 'CAMPO_INSCRICAO:TRABALHA',
+      binding: 'CAMPO_FORMULARIO:TRABALHA',
     },
     protecao: {
       classificacao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
@@ -177,7 +177,7 @@ export const corRaca: DadoCandidatoDto = {
         { codigo: 'PRETA', descricao: 'Preta', ordem: 0, ativo: true, orientacao: null },
       ],
     },
-    resolucao: { ...trabalha.definicao.resolucao, binding: 'CAMPO_INSCRICAO:COR_RACA' },
+    resolucao: { ...trabalha.definicao.resolucao, binding: 'CAMPO_FORMULARIO:COR_RACA' },
     protecao: {
       ...trabalha.definicao.protecao,
       classificacao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.SENSIVEL, 'Pessoal sensível'),
@@ -198,14 +198,14 @@ export const comValores = (dado: DadoCandidatoDto = corRaca): DadoCandidatoDto =
   ]);
 
 export const derivado: DadoCandidatoDto = {
-  ...comResolucao(trabalha, { origem: origemCalculada, binding: 'REGRA_DERIVACAO:PERFIL' }),
+  ...comResolucao(trabalha, { origem: origemCalculada, binding: 'REGRA_DE_CALCULO:PERFIL' }),
   id: '01960000-0000-7000-0000-0000000000d1',
   codigo: 'PERFIL',
   descritivo: { ...trabalha.descritivo, nome: 'Perfil' },
 };
 
 export const agregado: DadoCandidatoDto = {
-  ...comResolucao(derivado, { binding: 'AGREGACAO_GRUPO:RENDA' }),
+  ...comResolucao(derivado, { binding: 'RESUMO_DE_GRUPO:RENDA' }),
   id: '01960000-0000-7000-0000-0000000000e1',
   codigo: 'PERFIL_FAMILIAR',
   descritivo: { ...derivado.descritivo, nome: 'Perfil familiar' },
@@ -221,7 +221,7 @@ export const quilombola: DadoCandidatoView = {
   cardinalidade: valorUnico,
   valoresDominio: null,
   pontoResolucao: 'INSCRICAO',
-  binding: 'CAMPO_INSCRICAO:QUILOMBOLA',
+  binding: 'CAMPO_FORMULARIO:QUILOMBOLA',
   valoresDominioDeclarados: null,
   fonteValores: null,
   ativo: true,

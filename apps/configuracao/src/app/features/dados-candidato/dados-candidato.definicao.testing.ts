@@ -30,12 +30,12 @@ export const derivadoBooleano: DadoCandidatoDto = {
         ),
       },
     }),
-    { origem: origemCalculada, binding: 'REGRA_DERIVACAO:PERFIL' },
+    { origem: origemCalculada, binding: 'REGRA_DE_CALCULO:PERFIL' },
   ),
   codigo: 'PERFIL',
 };
 export const agregadoDeRenda: DadoCandidatoDto = {
-  ...comResolucao(derivadoBooleano, { binding: 'AGREGACAO_GRUPO:RENDA' }),
+  ...comResolucao(derivadoBooleano, { binding: 'RESUMO_DE_GRUPO:RENDA' }),
   codigo: 'PERFIL_FAMILIAR',
 };
 

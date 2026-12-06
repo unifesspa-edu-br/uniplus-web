@@ -105,7 +105,7 @@ describe('CronogramaPassoComponent: modalidades ofertadas e consulta', () => {
           escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
           codigo: 'CONCORRER_PCD',
           nome: 'Concorrer na reserva para pessoa com deficiência',
-          binding: 'CAMPO_INSCRICAO:CONCORRER_PCD',
+          binding: 'CAMPO_FORMULARIO:CONCORRER_PCD',
         },
       ]);
     });

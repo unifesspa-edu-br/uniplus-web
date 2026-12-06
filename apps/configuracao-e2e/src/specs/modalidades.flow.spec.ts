@@ -33,7 +33,7 @@ const catalogoDeDados = [
       cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'Um valor' },
       valoresDominio: null,
       pontoResolucao: 'INSCRICAO',
-      binding: 'CAMPO_INSCRICAO:PCD',
+      binding: 'CAMPO_FORMULARIO:PCD',
       valoresDominioDeclarados: null,
       fonteValores: null,
       ativo: true,

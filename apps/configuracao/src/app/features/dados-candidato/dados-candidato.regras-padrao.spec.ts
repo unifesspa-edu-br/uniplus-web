@@ -32,7 +32,7 @@ const perfil: DadoCandidatoDto = {
     comValoresDeclarados(comDefinicao(corRaca, { cardinalidade: variosValores }), [
       { codigo: 'A', descricao: null, ordem: 0, ativo: true, orientacao: null },
     ]),
-    { origem: origemCalculada, binding: 'REGRA_DERIVACAO:PERFIL' },
+    { origem: origemCalculada, binding: 'REGRA_DE_CALCULO:PERFIL' },
   ),
   codigo: 'PERFIL',
 };

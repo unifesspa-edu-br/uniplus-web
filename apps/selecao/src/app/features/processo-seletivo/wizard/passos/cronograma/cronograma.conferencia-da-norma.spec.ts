@@ -223,7 +223,7 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
           escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
           codigo: 'RENDA_FAMILIAR',
           nome: 'Renda familiar',
-          binding: 'CAMPO_INSCRICAO:RENDA_FAMILIAR',
+          binding: 'CAMPO_FORMULARIO:RENDA_FAMILIAR',
         },
       ]);
 

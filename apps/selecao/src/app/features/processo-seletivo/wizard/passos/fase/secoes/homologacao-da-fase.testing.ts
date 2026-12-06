@@ -48,7 +48,7 @@ const DADO_DA_EDICAO: DadoCandidatoComOperadores = {
   cardinalidade: VALOR_UNICO,
   valoresDominio: null,
   pontoResolucao: 'INSCRICAO',
-  binding: 'CAMPO_INSCRICAO:edicaoDoEnem',
+  binding: 'CAMPO_FORMULARIO:edicaoDoEnem',
   valoresDominioDeclarados: null,
   fonteValores: null,
   formato: null,

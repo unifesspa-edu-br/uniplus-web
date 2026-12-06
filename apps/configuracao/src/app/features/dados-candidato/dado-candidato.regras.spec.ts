@@ -15,6 +15,7 @@ import {
   podeTerRegras,
   podeTerValores,
   resumoDoAgregado,
+  tipoDoDado,
 } from './dado-candidato.regras';
 import { citacoesDaRecusa } from './citacoes-do-dado';
 import {
@@ -28,6 +29,30 @@ import {
 } from './dados-candidato.fixtures';
 
 const vinculo = (binding: string) => ({ definicao: { resolucao: { binding } } });
+
+describe('classificação pelo vínculo do dado', () => {
+  it('reconhece o dado calculado por regra', () => {
+    expect(tipoDoDado(vinculo('REGRA_DE_CALCULO:MODALIDADE'))).toBe('DERIVADO_POR_REGRA');
+  });
+
+  it('reconhece o resumo de grupo e identifica o dado de membro', () => {
+    const dado = vinculo('RESUMO_DE_GRUPO:RENDA');
+    expect(tipoDoDado(dado)).toBe('AGREGADO');
+    expect(dadoDeMembroDoBinding(dado)).toBe('RENDA');
+  });
+
+  it('classifica o antigo vínculo de campo de inscrição como outro', () => {
+    expect(tipoDoDado(vinculo(['CAMPO', 'INSCRICAO:X'].join('_')))).toBe('OUTRO');
+  });
+
+  it('classifica o antigo vínculo de regra de derivação como outro', () => {
+    expect(tipoDoDado(vinculo(['REGRA', 'DERIVACAO:X'].join('_')))).toBe('OUTRO');
+  });
+
+  it('classifica o antigo vínculo de agregação de grupo como outro', () => {
+    expect(tipoDoDado(vinculo(['AGREGACAO', 'GRUPO:X'].join('_')))).toBe('OUTRO');
+  });
+});
 
 const dado = (
   binding: string,
@@ -50,31 +75,31 @@ const dado = (
 
 describe('o que cada dado deixa manter', () => {
   it('valores: declarado e derivado por regra categóricos de fonte global do administrador', () => {
-    expect(podeTerValores(dado('CAMPO_INSCRICAO:COR'))).toBe(true);
-    expect(podeTerValores(dado('REGRA_DERIVACAO:PERFIL'))).toBe(true);
+    expect(podeTerValores(dado('CAMPO_FORMULARIO:COR'))).toBe(true);
+    expect(podeTerValores(dado('REGRA_DE_CALCULO:PERFIL'))).toBe(true);
     expect(
-      podeTerValores(dado('AGREGACAO_GRUPO:RENDA')),
+      podeTerValores(dado('RESUMO_DE_GRUPO:RENDA')),
       'o agregado herda os valores do membro',
     ).toBe(false);
     expect(
-      podeTerValores(dado('CAMPO_INSCRICAO:COR', { semeadoPeloSistema: true })),
+      podeTerValores(dado('CAMPO_FORMULARIO:COR', { semeadoPeloSistema: true })),
       'o de sistema só muda por versão',
     ).toBe(false);
-    expect(podeTerValores(dado('CAMPO_INSCRICAO:OPCAO', { fonteValores: fonteDoProcesso }))).toBe(
+    expect(podeTerValores(dado('CAMPO_FORMULARIO:OPCAO', { fonteValores: fonteDoProcesso }))).toBe(
       false,
     );
     expect(
-      podeTerValores(dado('CAMPO_INSCRICAO:IDADE', { dominio: tipoNumerico, fonteValores: null })),
+      podeTerValores(dado('CAMPO_FORMULARIO:IDADE', { dominio: tipoNumerico, fonteValores: null })),
     ).toBe(false);
   });
 
   it('regras padrão: só o derivado por regra do administrador', () => {
-    expect(podeTerRegras(dado('REGRA_DERIVACAO:PERFIL'))).toBe(true);
+    expect(podeTerRegras(dado('REGRA_DE_CALCULO:PERFIL'))).toBe(true);
     expect(
-      podeTerRegras(dado('AGREGACAO_GRUPO:RENDA')),
+      podeTerRegras(dado('RESUMO_DE_GRUPO:RENDA')),
       'o agregado também é derivado, mas não tem regra',
     ).toBe(false);
-    expect(podeTerRegras(dado('REGRA_DERIVACAO:MODALIDADE', { semeadoPeloSistema: true }))).toBe(
+    expect(podeTerRegras(dado('REGRA_DE_CALCULO:MODALIDADE', { semeadoPeloSistema: true }))).toBe(
       false,
     );
   });
@@ -201,12 +226,12 @@ describe('a definição que o administrador altera', () => {
   });
 
   it('o dado de sistema e o de vínculo desconhecido não se editam', () => {
-    expect(podeEditarDefinicao({ ...vinculo('CAMPO_INSCRICAO:X'), semeadoPeloSistema: true })).toBe(
-      false,
-    );
+    expect(
+      podeEditarDefinicao({ ...vinculo('CAMPO_FORMULARIO:X'), semeadoPeloSistema: true }),
+    ).toBe(false);
     expect(podeEditarDefinicao({ ...vinculo('SISTEMA:X'), semeadoPeloSistema: false })).toBe(false);
     expect(
-      podeEditarDefinicao({ ...vinculo('REGRA_DERIVACAO:X'), semeadoPeloSistema: false }),
+      podeEditarDefinicao({ ...vinculo('REGRA_DE_CALCULO:X'), semeadoPeloSistema: false }),
     ).toBe(true);
   });
 
@@ -226,8 +251,8 @@ describe('a definição que o administrador altera', () => {
 
 describe('o dado de membro do agregado', () => {
   it('sai do binding do agregado e é nulo nos outros tipos', () => {
-    expect(dadoDeMembroDoBinding(vinculo('AGREGACAO_GRUPO:RENDA'))).toBe('RENDA');
-    expect(dadoDeMembroDoBinding(vinculo('REGRA_DERIVACAO:RENDA'))).toBeNull();
+    expect(dadoDeMembroDoBinding(vinculo('RESUMO_DE_GRUPO:RENDA'))).toBe('RENDA');
+    expect(dadoDeMembroDoBinding(vinculo('REGRA_DE_CALCULO:RENDA'))).toBeNull();
   });
 });
 

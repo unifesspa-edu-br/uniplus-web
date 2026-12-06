@@ -129,7 +129,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
         escopo: codigoComRotulo(EscopoDadoCodigo.CANDIDATO, 'Candidato'),
         codigo: 'CONCORRER_PCD',
         nome: 'Concorrer na reserva para pessoa com deficiência',
-        binding: 'CAMPO_INSCRICAO:CONCORRER_PCD',
+        binding: 'CAMPO_FORMULARIO:CONCORRER_PCD',
       },
     ]);
     catalogos.carregando.set(false);

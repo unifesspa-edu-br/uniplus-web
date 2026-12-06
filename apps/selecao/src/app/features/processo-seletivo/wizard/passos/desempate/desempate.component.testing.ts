@@ -97,7 +97,7 @@ export const DADOS: readonly DadoDoCatalogoDto[] = [
       cardinalidade: VALOR_UNICO,
       valoresDominio: ['BRANCA', 'PRETA', 'PARDA', 'INDIGENA', 'AMARELA'],
       pontoResolucao: 'INSCRICAO',
-      binding: 'CAMPO_INSCRICAO:COR_RACA',
+      binding: 'CAMPO_FORMULARIO:COR_RACA',
       valoresDominioDeclarados: null,
       fonteValores: null,
       ativo: true,

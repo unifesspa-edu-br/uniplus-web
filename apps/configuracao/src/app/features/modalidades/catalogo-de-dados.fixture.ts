@@ -41,7 +41,7 @@ export function dadoDoCatalogo(
     ...DADO_BOOLEANO,
     id: over.codigo,
     nome: over.codigo,
-    binding: `CAMPO_INSCRICAO:${over.codigo}`,
+    binding: `CAMPO_FORMULARIO:${over.codigo}`,
     ...over,
   };
 }
@@ -70,7 +70,7 @@ export const MODALIDADE = dadoDoCatalogo({
   dominio: { codigo: TipoDoDadoCodigo.OPCAO, rotulo: 'Opção' },
   origem: { codigo: OrigemDadoCodigo.CALCULADO, rotulo: 'Calculado' },
   valoresDominio: ['AC', 'LB_PPI'],
-  binding: 'REGRA:MODALIDADE',
+  binding: 'REGRA_DE_CALCULO:MODALIDADE',
 });
 
 const IGUALDADE = [

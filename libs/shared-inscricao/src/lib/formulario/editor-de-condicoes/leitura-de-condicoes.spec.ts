@@ -23,14 +23,14 @@ const COR_RACA = dadoEscolhivel({
     { codigo: 'INDIGENA', descricao: 'Indígena' },
     { codigo: 'NAO_DECLARADA', descricao: null },
   ],
-  binding: 'CAMPO_INSCRICAO:corRaca',
+  binding: 'CAMPO_FORMULARIO:corRaca',
   operadoresAdmitidos: COM_LISTA,
 }) as DadoEscolhivel;
 const ESCOLA_PUBLICA = dadoEscolhivel({
   codigo: 'ESCOLA_PUBLICA',
   nome: 'Cursou o ensino médio em escola pública',
   dominio: { codigo: 'SIM_OU_NAO', rotulo: 'SIM_OU_NAO' },
-  binding: 'CAMPO_INSCRICAO:escolaPublica',
+  binding: 'CAMPO_FORMULARIO:escolaPublica',
   operadoresAdmitidos: SO_IGUALDADE,
 }) as DadoEscolhivel;
 const DADOS = new Map([COR_RACA, ESCOLA_PUBLICA].map((dado) => [dado.codigo, dado]));

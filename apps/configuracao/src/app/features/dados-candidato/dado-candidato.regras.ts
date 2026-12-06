@@ -110,16 +110,14 @@ export type NaturezaDoDado = 'DECLARADO' | 'DERIVADO_POR_REGRA' | 'AGREGADO' | '
 
 export function tipoDoDado(dado: DadoComVinculo): NaturezaDoDado {
   const { binding } = dado.definicao.resolucao;
-  if (binding.startsWith('CAMPO_INSCRICAO:') || binding.startsWith('CAMPO_FORMULARIO:'))
-    return 'DECLARADO';
-  if (binding.startsWith('REGRA_DERIVACAO:')) return 'DERIVADO_POR_REGRA';
-  if (binding.startsWith('AGREGACAO_GRUPO:')) return 'AGREGADO';
+  if (binding.startsWith('CAMPO_FORMULARIO:')) return 'DECLARADO';
+  if (binding.startsWith('REGRA_DE_CALCULO:')) return 'DERIVADO_POR_REGRA';
+  if (binding.startsWith('RESUMO_DE_GRUPO:')) return 'AGREGADO';
   return 'OUTRO';
 }
 
-/** O dado de membro que o agregado resume, lido do binding `AGREGACAO_GRUPO:<membro>`; nulo nos outros tipos. */
 export function dadoDeMembroDoBinding(dado: DadoComVinculo): string | null {
-  const prefixo = 'AGREGACAO_GRUPO:';
+  const prefixo = 'RESUMO_DE_GRUPO:';
   const { binding } = dado.definicao.resolucao;
   return binding.startsWith(prefixo) ? binding.slice(prefixo.length) : null;
 }

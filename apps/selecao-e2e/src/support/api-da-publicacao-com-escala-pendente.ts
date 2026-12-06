@@ -55,7 +55,7 @@ function dadoDoFormulario(codigo: string) {
       codigo,
       nome: codigo,
       dominio: data ? DOMINIO_DATA : DOMINIO_SIM_OU_NAO,
-      binding: `CAMPO_INSCRICAO:${codigo}`,
+      binding: `CAMPO_FORMULARIO:${codigo}`,
     },
     operadoresAdmitidos: data ? [] : IGUALDADE,
   };

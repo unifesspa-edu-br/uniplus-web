@@ -80,7 +80,7 @@ export interface DadoEscolhivel {
 export const FONTE_MUNICIPIOS = 'MUNICIPIOS';
 
 /** Os prefixos de binding que marcam o dado perguntado ao candidato no formulário. */
-const BINDINGS_DE_CAMPO = ['CAMPO_INSCRICAO:', 'CAMPO_FORMULARIO:'];
+const BINDINGS_DE_CAMPO = ['CAMPO_FORMULARIO:'];
 
 /**
  * Traduz um dado do catálogo para o que a tela oferece, ou `null` quando o domínio dele não é

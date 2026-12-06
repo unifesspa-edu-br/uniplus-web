@@ -196,7 +196,7 @@ describe('DadosCandidatoPage — correção e ordem dos valores', () => {
       ['de sistema', { ...todos, semeadoPeloSistema: true }],
       [
         'do agregado, que os herda',
-        comResolucao(todos, { binding: 'AGREGACAO_GRUPO:GRUPO.CAMPO' }),
+        comResolucao(todos, { binding: 'RESUMO_DE_GRUPO:GRUPO.CAMPO' }),
       ],
     ])('o dado %s mostra os valores sem Editar, Subir nem Descer', async (_nome, variacao) => {
       await abrir(variacao);
