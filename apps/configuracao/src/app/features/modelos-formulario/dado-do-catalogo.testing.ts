@@ -27,6 +27,7 @@ const DADO_BASE: Omit<DadoCandidatoView, 'id' | 'codigo' | 'nome' | 'binding'> =
   ),
   finalidadeTratamento: 'Aplicar a regra do certame.',
   protecaoAprovada: true,
+  dependencias: [],
 };
 
 /** Um dado como a leitura pública do catálogo o devolve: no envelope, com os operadores declarados. */

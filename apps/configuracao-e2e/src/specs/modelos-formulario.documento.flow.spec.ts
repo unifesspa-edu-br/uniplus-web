@@ -110,6 +110,7 @@ function protecaoDoDado() {
     hipoteseLegal: HIPOTESE_LEGAL,
     finalidadeTratamento: 'Aplicar a regra do certame.',
     protecaoAprovada: true,
+    dependencias: [],
     escopo: { codigo: 'CANDIDATO', rotulo: 'Candidato' },
   } as const;
 }

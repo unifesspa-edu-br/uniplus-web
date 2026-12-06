@@ -61,6 +61,7 @@ const DADO_DA_EDICAO: DadoCandidatoComOperadores = {
   ),
   finalidadeTratamento: 'Conferir a edição do exame escolhida na inscrição.',
   protecaoAprovada: true,
+  dependencias: [],
   operadoresAdmitidos: [{ codigo: OperadorCodigo.IGUAL, rotulo: 'é' }],
 };
 

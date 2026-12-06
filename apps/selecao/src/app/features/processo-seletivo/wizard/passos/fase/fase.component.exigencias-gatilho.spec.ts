@@ -74,6 +74,7 @@ describe('FasePassoComponent', () => {
         ),
         finalidadeTratamento: 'Conferir o laudo do candidato.',
         protecaoAprovada: true,
+        dependencias: [],
         operadoresAdmitidos: [{ codigo: OperadorCodigo.IGUAL, rotulo: 'é' }],
       };
 

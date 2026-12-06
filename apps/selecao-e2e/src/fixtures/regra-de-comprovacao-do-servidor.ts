@@ -21,6 +21,7 @@ const ROTULOS_DAS_CONSEQUENCIAS: Record<DocumentoDaRegra['consequenciaDoDescumpr
     ELIMINA_DO_PROCESSO: 'Elimina do processo',
     RETIRA_A_MODALIDADE: 'Retira a modalidade',
     RETIRA_O_ACRESCIMO: 'Retira o acréscimo',
+    SEM_EFEITO_NO_RESULTADO: 'Sem efeito no resultado',
   };
 
 const BASE_LEGAL_DO_EDITAL = {

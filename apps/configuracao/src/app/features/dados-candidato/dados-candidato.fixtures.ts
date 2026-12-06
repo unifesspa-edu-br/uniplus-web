@@ -233,6 +233,7 @@ export const quilombola: DadoCandidatoView = {
   ),
   finalidadeTratamento: 'Classificar a reserva de vagas.',
   protecaoAprovada: true,
+  dependencias: [],
 };
 
 export const FASES_DA_API = [

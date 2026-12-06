@@ -78,6 +78,7 @@ describe('FasePassoComponent', () => {
         ),
         finalidadeTratamento: 'Compor a renda familiar.',
         protecaoAprovada: true,
+        dependencias: [],
         operadoresAdmitidos: [{ codigo: OperadorCodigo.IGUAL, rotulo: 'é' }],
       };
       const SUBITEM = item('PARENTESCO_MEMBRO_FAMILIA', 0, '', { paginaCodigo: null });

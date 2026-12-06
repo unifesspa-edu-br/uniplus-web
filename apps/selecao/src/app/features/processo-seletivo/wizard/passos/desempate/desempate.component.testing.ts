@@ -78,6 +78,7 @@ export const DADOS: readonly DadoDoCatalogoDto[] = [
       ),
       finalidadeTratamento: 'Desempatar pela renda.',
       protecaoAprovada: true,
+      dependencias: [],
     },
     operadoresAdmitidos: [
       { codigo: OperadorDoCatalogo.IGUAL, rotulo: 'é igual a' },
@@ -109,6 +110,7 @@ export const DADOS: readonly DadoDoCatalogoDto[] = [
       ),
       finalidadeTratamento: 'Desempatar pela reserva.',
       protecaoAprovada: true,
+      dependencias: [],
     },
     operadoresAdmitidos: [
       { codigo: OperadorDoCatalogo.IGUAL, rotulo: 'é' },
