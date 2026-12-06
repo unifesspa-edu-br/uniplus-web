@@ -1,0 +1,767 @@
+{
+  "versao": 1,
+  "geradoEm": "2026-12-06",
+  "fontes": {
+    "esquemaApi": "contracts/selecao/configuracao/v1/documento.schema.json",
+    "psr": "Edital 50/2026 — PSR 2027",
+    "medicina": "Edital 51/2026 — Medicina 2027"
+  },
+  "editais": {
+    "PSR_2027": {
+      "numero": "50/2026",
+      "numeroOpcoesDeCurso": 2,
+      "indicaCursoDaListaDeEspera": true,
+      "edicoesEnem": ["2024", "2025", "2026"],
+      "municipiosFadaTotal": 38,
+      "termosInscricao": [
+        "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+        "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+        "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+        "CIENCIA_DAS_CONDICOES_DO_FADA",
+        "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+      ]
+    },
+    "MEDICINA_2027": {
+      "numero": "51/2026",
+      "numeroOpcoesDeCurso": 1,
+      "indicaCursoDaListaDeEspera": false,
+      "edicoesEnem": ["2024", "2025", "2026"],
+      "municipiosFadaTotal": 38,
+      "termosInscricao": [
+        "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+        "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+        "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+        "CIENCIA_DAS_CONDICOES_DO_FADA",
+        "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+      ]
+    }
+  },
+  "cenarios": [
+    {
+      "id": "MOD-01-AC",
+      "titulo": "Ampla concorrência pura (escola privada, sem PcD, sem FADA)",
+      "edital": "MEDICINA_2027",
+      "categoria": "MODALIDADES",
+      "pessoaFicticia": "Ana Teste Silva",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-04-15",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC"],
+        "fadaEsperado": false,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD"
+        ],
+        "termosAusentes": [
+          "CONSULTA_AO_BANCO_CENTRAL",
+          "CIENCIA_DAS_CONDICOES_DO_FADA",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ]
+      }
+    },
+    {
+      "id": "MOD-02-AC-PCD",
+      "titulo": "Ampla concorrência com PcD (AC + AC_PCD)",
+      "edital": "MEDICINA_2027",
+      "categoria": "MODALIDADES",
+      "pessoaFicticia": "Bruno Teste Souza",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-04-15",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": true,
+        "TIPO_DEFICIENCIA": "FISICA",
+        "CONCORRER_PCD": true
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC", "AC_PCD"],
+        "fadaEsperado": false,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL", "CIENCIA_DAS_CONDICOES_DO_FADA"]
+      }
+    },
+    {
+      "id": "MOD-03-LB-PPI",
+      "titulo": "Cota escola pública, baixa renda, preto ou pardo (AC + LB_EP + LI_EP + LB_PPI + LI_PPI)",
+      "edital": "PSR_2027",
+      "categoria": "MODALIDADES",
+      "pessoaFicticia": "Carla Teste Oliveira",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-04-15",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "PARDA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false,
+        "CONCORRER_EP": true,
+        "QUILOMBOLA": false,
+        "CONCORRER_PPI": true,
+        "BAIXA_RENDA": true,
+        "CONCORRER_RENDA": true
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC", "LB_EP", "LI_EP", "LB_PPI", "LI_PPI"],
+        "fadaEsperado": false,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL", "CIENCIA_DAS_CONDICOES_DO_FADA"]
+      }
+    },
+    {
+      "id": "MOD-04-LB-Q",
+      "titulo": "Cota escola pública, baixa renda, quilombola (AC + LB_EP + LI_EP + LB_Q + LI_Q)",
+      "edital": "PSR_2027",
+      "categoria": "MODALIDADES",
+      "pessoaFicticia": "Diego Teste Santos",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-04-15",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false,
+        "CONCORRER_EP": true,
+        "QUILOMBOLA": true,
+        "CONCORRER_Q": true,
+        "BAIXA_RENDA": true,
+        "CONCORRER_RENDA": true
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC", "LB_EP", "LI_EP", "LB_Q", "LI_Q"],
+        "fadaEsperado": false,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL", "CIENCIA_DAS_CONDICOES_DO_FADA"]
+      }
+    },
+    {
+      "id": "MOD-05-LB-PCD",
+      "titulo": "Cota escola pública, baixa renda, PcD (AC + AC_PCD + LB_EP + LI_EP + LB_PCD + LI_PCD)",
+      "edital": "MEDICINA_2027",
+      "categoria": "MODALIDADES",
+      "pessoaFicticia": "Elena Teste Costa",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-04-15",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": true,
+        "TIPO_DEFICIENCIA": "FIBROMIALGIA",
+        "CONCORRER_PCD": true,
+        "CONCORRER_EP": true,
+        "QUILOMBOLA": false,
+        "BAIXA_RENDA": true,
+        "CONCORRER_RENDA": true
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC", "AC_PCD", "LB_EP", "LI_EP", "LB_PCD", "LI_PCD"],
+        "fadaEsperado": false,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL", "CIENCIA_DAS_CONDICOES_DO_FADA"]
+      }
+    },
+    {
+      "id": "MOD-06-LI-EP",
+      "titulo": "Cota escola pública independente de renda (AC + LI_EP)",
+      "edital": "PSR_2027",
+      "categoria": "MODALIDADES",
+      "pessoaFicticia": "Fabio Teste Lima",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-04-15",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false,
+        "CONCORRER_EP": true,
+        "QUILOMBOLA": false,
+        "BAIXA_RENDA": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC", "LI_EP"],
+        "fadaEsperado": false,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL", "CIENCIA_DAS_CONDICOES_DO_FADA"]
+      }
+    },
+    {
+      "id": "FADA-01-PRESENCIAL-COM-COTA",
+      "titulo": "FADA 15% por ensino médio em Marabá acumulando com cota escola pública",
+      "edital": "PSR_2027",
+      "categoria": "FADA",
+      "pessoaFicticia": "Gabriela Teste Rocha",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2002-07-20",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
+        "SOLICITA_FATOR_ATENUACAO": true,
+        "PCD": false,
+        "CONCORRER_EP": true,
+        "QUILOMBOLA": false,
+        "BAIXA_RENDA": false,
+        "MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO": "1504208"
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC", "LI_EP"],
+        "fadaEsperado": true,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DO_FADA",
+          "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL"]
+      }
+    },
+    {
+      "id": "FADA-02-CERTIFICACAO-RESIDENCIA",
+      "titulo": "FADA 15% por certificação ENCCEJA com residência em Redenção",
+      "edital": "MEDICINA_2027",
+      "categoria": "FADA",
+      "pessoaFicticia": "Henrique Teste Dias",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "1999-11-05",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "ENCCEJA",
+        "ONDE_CURSOU_EM": "CERTIFICACAO",
+        "SOLICITA_FATOR_ATENUACAO": true,
+        "PCD": false,
+        "CONCORRER_EP": false,
+        "MUNICIPIO_RESIDENCIA_FATOR_ATENUACAO": "1506138"
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC"],
+        "fadaEsperado": true,
+        "termosEsperados": [
+          "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+          "USO_DAS_NOTAS_DO_ENEM_E_DOS_DADOS_DA_INSCRICAO",
+          "TRATAMENTO_DE_DADOS_E_DIVULGACAO_DE_RESULTADOS_LGPD",
+          "CIENCIA_DAS_CONDICOES_DO_FADA"
+        ],
+        "termosAusentes": ["CONSULTA_AO_BANCO_CENTRAL", "CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS"]
+      }
+    },
+    {
+      "id": "FADA-03-MUNICIPIO-FORA-LISTA",
+      "titulo": "Recusa quando município do FADA está fora dos 38 municípios do Anexo V",
+      "edital": "PSR_2027",
+      "categoria": "FADA",
+      "pessoaFicticia": "Igor Teste Alves",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2000-02-12",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "NENHUMA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": true,
+        "PCD": false,
+        "MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO": "1501402"
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422,
+        "campoErroEsperado": "MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO"
+      }
+    },
+    {
+      "id": "CIN-01-MENOR-60-SEM-VALIDADE",
+      "titulo": "Recusa CIN sem data de validade para pessoa com menos de 60 anos",
+      "edital": "MEDICINA_2027",
+      "categoria": "CIN",
+      "pessoaFicticia": "Julia Teste Mendes",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "1980-06-10",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false,
+        "DOCUMENTO_IDENTIFICACAO": "CIN",
+        "CIN_ORGAO_EMISSOR": "PC",
+        "DOCUMENTO_IDENTIFICACAO_UF": "PA",
+        "DOCUMENTO_IDENTIFICACAO_DATA_EMISSAO": "2024-03-01"
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422,
+        "campoErroEsperado": "CIN_DATA_VALIDADE"
+      }
+    },
+    {
+      "id": "CIN-02-MAIOR-60-SEM-VALIDADE",
+      "titulo": "Aceita CIN sem data de validade para pessoa com 60 anos ou mais",
+      "edital": "MEDICINA_2027",
+      "categoria": "CIN",
+      "pessoaFicticia": "Kleber Teste Nunes",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "1960-01-15",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false,
+        "DOCUMENTO_IDENTIFICACAO": "CIN",
+        "CIN_ORGAO_EMISSOR": "PC",
+        "DOCUMENTO_IDENTIFICACAO_UF": "PA",
+        "DOCUMENTO_IDENTIFICACAO_DATA_EMISSAO": "2024-03-01",
+        "CIN_TEM_DATA_DE_VALIDADE": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC"],
+        "fadaEsperado": false
+      }
+    },
+    {
+      "id": "ENEM-01-VARIAS-EDICOES",
+      "titulo": "Aceita seleção múltipla das edições 2024, 2025 e 2026 do ENEM",
+      "edital": "PSR_2027",
+      "categoria": "ENEM",
+      "pessoaFicticia": "Laura Teste Pires",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2003-08-22",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2024", "2025", "2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC"]
+      }
+    },
+    {
+      "id": "ENEM-02-SEM-EDICAO",
+      "titulo": "Recusa envio quando nenhuma edição do ENEM é informada",
+      "edital": "PSR_2027",
+      "categoria": "ENEM",
+      "pessoaFicticia": "Marcos Teste Barros",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2003-08-22",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "NENHUMA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": [],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422,
+        "campoErroEsperado": "EDICOES_DO_ENEM"
+      }
+    },
+    {
+      "id": "TERMOS-01-SEM-ACEITE-OBRIGATORIO",
+      "titulo": "Recusa envio quando termo obrigatório de normas do edital não é aceito",
+      "edital": "PSR_2027",
+      "categoria": "TERMOS",
+      "pessoaFicticia": "Nadia Teste Castro",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-09-10",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "listaDeEspera": "NENHUMA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": false,
+      "omitirTermoCodigo": "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422
+      }
+    },
+    {
+      "id": "ESP-01-PSR-DUAS-OPCOES-SEGUNDA",
+      "titulo": "PSR 2027: duas opções distintas com lista de espera na 2ª opção",
+      "edital": "PSR_2027",
+      "categoria": "OPCOES_LISTA_ESPERA",
+      "pessoaFicticia": "Otavio Teste Moura",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2002-03-14",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "segunda": "MATEMATICA_LIC_ICE",
+        "listaDeEspera": "SEGUNDA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC"],
+        "listaDeEsperaEsperada": "SEGUNDA"
+      }
+    },
+    {
+      "id": "ESP-02-PSR-NAO-PARTICIPAR",
+      "titulo": "PSR 2027: duas opções distintas sem participar da lista de espera",
+      "edital": "PSR_2027",
+      "categoria": "OPCOES_LISTA_ESPERA",
+      "pessoaFicticia": "Paula Teste Ribeiro",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2002-03-14",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "segunda": "MATEMATICA_LIC_ICE",
+        "listaDeEspera": "NENHUMA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": true,
+        "statusHttp": 200,
+        "modalidadesEsperadas": ["AC"],
+        "listaDeEsperaEsperada": "NENHUMA"
+      }
+    },
+    {
+      "id": "ESP-03-PSR-SEGUNDA-IGUAL-PRIMEIRA",
+      "titulo": "PSR 2027: recusa 2ª opção igual à 1ª opção",
+      "edital": "PSR_2027",
+      "categoria": "OPCOES_LISTA_ESPERA",
+      "pessoaFicticia": "Rafael Teste Vieira",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2002-03-14",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "segunda": "FISICA_LIC_ICE",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422,
+        "codigoErroEsperado": "uniplus.selecao.inscricao.segunda_opcao_igual_a_primeira",
+        "campoErroEsperado": "ofertaCursoSegundaOpcaoId"
+      }
+    },
+    {
+      "id": "ESP-04-PSR-ESPERA-FORA-OPCOES",
+      "titulo": "PSR 2027: recusa curso da lista de espera fora das duas opções escolhidas",
+      "edital": "PSR_2027",
+      "categoria": "OPCOES_LISTA_ESPERA",
+      "pessoaFicticia": "Sofia Teste Gomes",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2002-03-14",
+      "opcoesDeCurso": {
+        "primeira": "FISICA_LIC_ICE",
+        "segunda": "MATEMATICA_LIC_ICE",
+        "listaDeEspera": "FORA_DAS_OPCOES"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422,
+        "codigoErroEsperado": "uniplus.selecao.inscricao.lista_de_espera_fora_das_opcoes",
+        "campoErroEsperado": "ofertaCursoListaDeEsperaId"
+      }
+    },
+    {
+      "id": "ESP-05-MED-ESPERA-NAO-PREVISTA",
+      "titulo": "Medicina 2027: recusa indicação de curso de lista de espera em edital que não a prevê",
+      "edital": "MEDICINA_2027",
+      "categoria": "OPCOES_LISTA_ESPERA",
+      "pessoaFicticia": "Tiago Teste Freitas",
+      "cpfMascarado": "***.999.999-**",
+      "dataNascimento": "2001-12-01",
+      "opcoesDeCurso": {
+        "primeira": "MED_BACH_IESB",
+        "listaDeEspera": "PRIMEIRA"
+      },
+      "respostas": {
+        "NACIONALIDADE": "BRASILEIRO",
+        "DOCUMENTO_IDENTIFICACAO": "RG",
+        "RG_NUMERO": "1234567",
+        "RG_ORGAO_EMISSOR": "PC",
+        "RG_UF": "PA",
+        "RG_DATA_EMISSAO": "2018-05-10",
+        "COR_RACA": "BRANCA",
+        "EDICOES_DO_ENEM": ["2026"],
+        "FORMA_CONCLUSAO_EM": "REGULAR",
+        "ONDE_CURSOU_EM": "PRIVADA",
+        "SOLICITA_FATOR_ATENUACAO": false,
+        "PCD": false
+      },
+      "aceitarTermosObrigatorios": true,
+      "expectativa": {
+        "aceita": false,
+        "statusHttp": 422,
+        "codigoErroEsperado": "uniplus.selecao.inscricao.lista_de_espera_nao_prevista",
+        "campoErroEsperado": "ofertaCursoListaDeEsperaId"
+      }
+    }
+  ]
+}

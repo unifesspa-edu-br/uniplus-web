@@ -1,0 +1,94 @@
+import { expect, test } from '@playwright/test';
+import { carregarConfiguracaoAmbiente, validarHostPermitido } from '../config/ambiente';
+import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
+import { higienizarTextoRelatorio, mascararCpf } from '../relatorio/mascarar-pii';
+
+const CREDENCIAIS_VALIDAS: NodeJS.ProcessEnv = {
+  REGRESSAO_ADMIN_USUARIO: 'admin.teste',
+  REGRESSAO_ADMIN_SENHA: 'segredo-simulado-nao-real',
+  REGRESSAO_CANDIDATO_USUARIO: 'candidato.teste',
+  REGRESSAO_CANDIDATO_SENHA: 'segredo-simulado-nao-real',
+};
+
+test.describe('Guardas de segurança e integridade dos cenários', () => {
+  test('recusa rodar quando REGRESSAO_AMBIENTE aponta para produção', () => {
+    expect(() =>
+      carregarConfiguracaoAmbiente({ ...CREDENCIAIS_VALIDAS, REGRESSAO_AMBIENTE: 'prd' }),
+    ).toThrow(/produção não é permitida/i);
+    expect(() =>
+      carregarConfiguracaoAmbiente({ ...CREDENCIAIS_VALIDAS, REGRESSAO_AMBIENTE: 'producao' }),
+    ).toThrow(/produção não é permitida/i);
+  });
+
+  test('recusa qualquer subdomínio de produção ou host fora da allowlist', () => {
+    expect(() =>
+      validarHostPermitido('REGRESSAO_API_URL', 'https://uniplus.unifesspa.edu.br/api', 'hml'),
+    ).toThrow(/não é permitida/i);
+    expect(() =>
+      validarHostPermitido(
+        'REGRESSAO_OIDC_TOKEN_URL',
+        'https://auth.uniplus.unifesspa.edu.br',
+        'hml',
+      ),
+    ).toThrow(/não é permitida/i);
+    expect(() =>
+      validarHostPermitido(
+        'REGRESSAO_PORTAL_URL',
+        'https://portal.uniplus.unifesspa.edu.br',
+        'hml',
+      ),
+    ).toThrow(/não é permitida/i);
+  });
+
+  test('para antes de criar qualquer dado quando faltam credenciais', () => {
+    expect(() => carregarConfiguracaoAmbiente({ REGRESSAO_AMBIENTE: 'hml' })).toThrow(
+      /Faltam as credenciais das pessoas de teste/i,
+    );
+  });
+
+  test('aceita ambiente local e hml com modo isolado ou PROCESSO_ID', () => {
+    const local = carregarConfiguracaoAmbiente({
+      ...CREDENCIAIS_VALIDAS,
+      REGRESSAO_AMBIENTE: 'local',
+    });
+    expect(local.ambiente).toBe('local');
+    expect(local.modo).toBe('isolado');
+
+    const hmlExistente = carregarConfiguracaoAmbiente({
+      ...CREDENCIAIS_VALIDAS,
+      REGRESSAO_AMBIENTE: 'hml',
+      PROCESSO_ID_PSR: '00000000-0000-0000-0000-000000000001',
+    });
+    expect(hmlExistente.ambiente).toBe('hml');
+    expect(hmlExistente.modo).toBe('processo-existente');
+  });
+
+  test('arquivo de cenários cobre PSR 2027, Medicina 2027, cinco termos, CIN limpo e sem CPF real', () => {
+    const arquivo = carregarArquivoCenarios();
+    expect(arquivo.editais.PSR_2027.numeroOpcoesDeCurso).toBe(2);
+    expect(arquivo.editais.PSR_2027.indicaCursoDaListaDeEspera).toBe(true);
+    expect(arquivo.editais.MEDICINA_2027.numeroOpcoesDeCurso).toBe(1);
+    expect(arquivo.editais.MEDICINA_2027.indicaCursoDaListaDeEspera).toBe(false);
+    expect(arquivo.editais.PSR_2027.termosInscricao).toHaveLength(5);
+    expect(arquivo.editais.PSR_2027.termosInscricao).not.toContain('CONSULTA_AO_BANCO_CENTRAL');
+
+    for (const cenario of arquivo.cenarios) {
+      expect(cenario.cpfMascarado).toBe('***.999.999-**');
+    }
+
+    const cenariosCin = arquivo.cenarios.filter((c) => c.categoria === 'CIN');
+    expect(cenariosCin.length).toBeGreaterThan(0);
+    for (const cenario of cenariosCin) {
+      expect(Object.keys(cenario.respostas)).not.toContain('RG_NUMERO');
+    }
+  });
+
+  test('mascara CPF, tokens Bearer, JWTs soltos e senhas de textos de relatório', () => {
+    expect(mascararCpf('CPF 123.456.789-01')).toBe('CPF ***.456.789-**');
+    expect(higienizarTextoRelatorio('Header Bearer abc.def.ghi')).toBe('Header Bearer ***');
+    expect(higienizarTextoRelatorio('Token eyJhbGciOi.eyJzdWIiOi.assinatura123')).toBe(
+      'Token ***jwt***',
+    );
+    expect(higienizarTextoRelatorio('{"password":"segredo"}')).toBe('{"password":"***"}');
+  });
+});
