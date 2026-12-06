@@ -20,7 +20,11 @@ export type { RunAxeOptions } from './lib/a11y';
 export { assertOrdemDeFocoSegueOLeiaute } from './lib/a11y-ordem-de-foco';
 export { assertAaaVisualContract } from './lib/a11y-contrato-visual';
 export type { AaaVisualContractOptions } from './lib/a11y-contrato-visual';
-export { assertDocumentoSemRolagemVertical, assertReflowContract } from './lib/a11y-reflow';
+export {
+  assertDocumentoSemRolagemVertical,
+  assertReflowContract,
+  horizontalOverflow,
+} from './lib/a11y-reflow';
 export { assertPerfilDaBarraCompleto } from './lib/a11y-perfil-da-barra';
 export { assertTextSpacingResilience } from './lib/a11y-espacamento-de-texto';
 export { falharPermissoesEfetivas, mockPermissoesEfetivas } from './lib/permissoes-efetivas';
