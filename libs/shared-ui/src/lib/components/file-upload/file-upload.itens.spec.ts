@@ -72,7 +72,7 @@ describe('FileUploadComponent com a lista de itens', () => {
     const metas = Array.from(host.querySelectorAll('.uni-uploader__item-meta')).map(
       (m) => m.textContent,
     );
-    expect(metas).toContain('512,0 KB');
+    expect(metas).toContain('512 KB');
     expect(metas).toContain('1,3 MB');
   });
 

@@ -52,9 +52,6 @@ export { type MunicipioGravado } from './utils/municipio-gravado';
 export { converterLista } from './utils/converter-lista';
 export { contarCaracteres } from './utils/caracteres.util';
 export { formatarNumeroPtBr } from './utils/numero.util';
-export {
-  formatarTamanhoDeArquivo,
-  formatarTamanhoDeArquivoSemCasaDecimalZero,
-} from './utils/tamanho-de-arquivo.util';
+export { formatarTamanhoDeArquivo } from './utils/tamanho-de-arquivo.util';
 export { digitosDoTelefone, formatarTelefone } from './utils/telefone.util';
 export { UNIDADES_FEDERATIVAS, type UnidadeFederativa } from './utils/unidades-federativas';

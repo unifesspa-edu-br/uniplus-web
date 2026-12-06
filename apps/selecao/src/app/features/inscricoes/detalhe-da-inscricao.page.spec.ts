@@ -243,7 +243,7 @@ describe('DetalheDaInscricaoPage', () => {
     );
     expect(itens[0]).toContain('Laudo médico');
     expect(itens[0]).toContain('PDF');
-    expect(itens[0]).toContain('2,0 KB');
+    expect(itens[0]).toContain('2 KB');
     expect(itens[0]).toContain(FERNANDA.arquivos[0].situacao.rotulo);
     expect(botoesAbrir().map((b) => b.getAttribute('aria-label'))).toEqual([
       'Abrir Laudo médico, enviado em 10/12/2026, 12:00',

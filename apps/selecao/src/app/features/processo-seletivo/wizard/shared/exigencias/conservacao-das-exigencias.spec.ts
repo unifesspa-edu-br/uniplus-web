@@ -29,8 +29,8 @@ describe('Conservação das exigências', () => {
       itens: [{ formato: 'PDF', tamanhoMaximoBytes: 2048 }],
     } as const;
     expect(descreverArquivo(formatos, null)).toBe(
-      'PDF (até 2,0 KB), sem limite geral de tamanho declarado',
+      'PDF (até 2 KB), sem limite geral de tamanho declarado',
     );
-    expect(descreverArquivo(formatos, 4096)).toBe('PDF (até 2,0 KB), até 4,0 KB');
+    expect(descreverArquivo(formatos, 4096)).toBe('PDF (até 2 KB), até 4 KB');
   });
 });

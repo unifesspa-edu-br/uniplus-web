@@ -121,8 +121,8 @@ describe('ProcessoSeletivoPage — edital na retomada', MONTAGEM_LENTA, () => {
     expect(rotulos[0]).not.toBe(rotulos[1]);
     expect(rotulos[0]).toContain('aaaaaaaaaaaa');
     expect(rotulos[1]).toContain('bbbbbbbbbbbb');
-    expect(rotulos[0]).toContain('2,0 KB');
-    expect(rotulos[1]).toContain('4,0 KB');
+    expect(rotulos[0]).toContain('2 KB');
+    expect(rotulos[1]).toContain('4 KB');
     // Segundos separam o que o minuto não separa.
     expect(rotulos[0]).toContain(':10');
     expect(rotulos[1]).toContain(':40');

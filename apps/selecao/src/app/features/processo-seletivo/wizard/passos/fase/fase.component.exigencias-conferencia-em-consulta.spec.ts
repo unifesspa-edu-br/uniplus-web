@@ -210,7 +210,7 @@ describe('FasePassoComponent', () => {
           'Descrição do cadastro vigente',
         );
         expect(leitura).toContain('Arquivo aceito pela exigência publicada');
-        expect(leitura).toContain('PDF, JPEG, até 10,0 MB');
+        expect(leitura).toContain('PDF, JPEG, até 10 MB');
       });
 
       /**
@@ -236,8 +236,8 @@ describe('FasePassoComponent', () => {
         detectar();
 
         const leitura = (nativo.textContent ?? '').replace(/\s+/g, ' ');
-        expect(leitura).toContain('PDF, JPEG, até 10,0 MB');
-        expect(leitura).not.toContain('5,0 MB');
+        expect(leitura).toContain('PDF, JPEG, até 10 MB');
+        expect(leitura).not.toContain('5 MB');
         expect(leitura).toContain('Documento oficial com foto');
         expect(leitura).toContain('Descrição do cadastro vigente: o processo não a guarda.');
       });
@@ -254,7 +254,7 @@ describe('FasePassoComponent', () => {
         detectar();
 
         const leitura = (nativo.textContent ?? '').replace(/\s+/g, ' ');
-        expect(leitura).toContain('PDF, JPEG, até 10,0 MB');
+        expect(leitura).toContain('PDF, JPEG, até 10 MB');
       });
 
       /**
