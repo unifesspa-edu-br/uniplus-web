@@ -63,7 +63,7 @@ const PROCESSO_COM_FORMULARIO_QUE_PERGUNTA_O_TIPO = {
             dadoCodigo: 'TIPO_DEFICIENCIA',
             ordem: 0,
             rotulo: 'Tipo de deficiência',
-            tipoDeCampo: 'ESCOLHA_UNICA',
+            tipoDeCampo: 'ESCOLHA_MULTIPLA',
           }),
           ...CAMPOS_DAS_MODALIDADES_DA_MEDICINA.map((campo) => ({
             ...campo,
