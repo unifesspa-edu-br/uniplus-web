@@ -61,6 +61,17 @@ describe('appRoutes do Portal', () => {
     expect(navegador.routeNativeElement?.querySelector('footer')).toBeTruthy();
   });
 
+  it('oferece modelos de documentos sem guarda no shell público', () => {
+    const shell = appRoutes.find((rota) =>
+      rota.children?.some((filha) => filha.path === 'processos'),
+    );
+    const pagina = shell?.children?.find((rota) => rota.path === 'modelos-de-documentos');
+    expect(shell?.canActivate).toBeUndefined();
+    expect(pagina?.canActivate).toBeUndefined();
+    expect(pagina?.title).toBe('Modelos de documentos');
+    expect(pagina?.loadComponent).toBeDefined();
+  });
+
   it('não registra mais a rota /perfil — o perfil é o modal do menu do avatar', () => {
     const caminhos = appRoutes.flatMap((rota) => [
       rota.path,

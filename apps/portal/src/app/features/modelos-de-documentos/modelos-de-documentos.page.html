@@ -1,0 +1,31 @@
+<ui-page-header heading="Modelos de documentos" [level]="1" />
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar os modelos de documentos"
+  [leitura]="leitura"
+/>
+@if (modelos.isLoading()) {
+<div [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" />
+  Carregando modelos de documentos…
+</div>
+} @else if (!leitura.visivel()) { @if (modelos.data(); as lista) { @if (lista.length) {
+<ul class="u-list">
+  @for (modelo of lista; track $index) {
+  <li>
+    <h2 class="u-h2">{{ modelo.nome }}</h2>
+    <p>{{ modelo.descricao }}</p>
+    <p>Tipo de documento: {{ modelo.tipoDeDocumento }}</p>
+    <ul class="u-list">
+      @for (arquivo of modelo.arquivos; track arquivo.formato) {
+      <li><a [href]="arquivo.endereco">{{ textoDoDownload(modelo.nome, arquivo) }}</a></li>
+      }
+    </ul>
+  </li>
+  }
+</ul>
+} @else {
+<ui-empty-state
+  heading="Ainda não há modelos de documentos disponíveis"
+  description="Volte em breve para consultar os modelos."
+/>
+} } }
