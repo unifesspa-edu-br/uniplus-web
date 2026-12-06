@@ -1,0 +1,89 @@
+name: Regressão do processo seletivo (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: 'Ambiente alvo (produção é bloqueada pela suíte)'
+        required: true
+        default: 'hml'
+        type: choice
+        options:
+          - hml
+      projeto:
+        description: 'Grupo de testes a executar'
+        required: true
+        default: 'guardas-locais'
+        type: choice
+        options:
+          - todos
+          - guardas-locais
+          - api-regressao
+          - tela-regressao
+      processo_id_psr:
+        description: 'Identificador opcional de processo PSR 2027 já cadastrado em HML'
+        required: false
+        default: ''
+        type: string
+      processo_id_medicina:
+        description: 'Identificador opcional de processo Medicina 2027 já cadastrado em HML'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  regressao:
+    name: Suíte de regressão (${{ inputs.ambiente }} / ${{ inputs.projeto }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: hml
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Instalar navegador (quando roda fluxo de tela ou todos)
+        if: inputs.projeto == 'tela-regressao' || inputs.projeto == 'todos'
+        run: npx playwright install --with-deps chromium
+
+      - name: Executar suíte de regressão
+        env:
+          REGRESSAO_AMBIENTE: ${{ inputs.ambiente }}
+          REGRESSAO_API_URL: ${{ vars.REGRESSAO_API_URL }}
+          REGRESSAO_PORTAL_URL: ${{ vars.REGRESSAO_PORTAL_URL }}
+          REGRESSAO_OIDC_TOKEN_URL: ${{ vars.REGRESSAO_OIDC_TOKEN_URL }}
+          REGRESSAO_OIDC_CLIENT_ID: ${{ vars.REGRESSAO_OIDC_CLIENT_ID }}
+          REGRESSAO_DOCUMENTO_EDITAL_ID: ${{ vars.REGRESSAO_DOCUMENTO_EDITAL_ID }}
+          REGRESSAO_ADMIN_USUARIO: ${{ secrets.REGRESSAO_ADMIN_USUARIO }}
+          REGRESSAO_ADMIN_SENHA: ${{ secrets.REGRESSAO_ADMIN_SENHA }}
+          REGRESSAO_CANDIDATO_USUARIO: ${{ secrets.REGRESSAO_CANDIDATO_USUARIO }}
+          REGRESSAO_CANDIDATO_SENHA: ${{ secrets.REGRESSAO_CANDIDATO_SENHA }}
+          PROCESSO_ID_PSR: ${{ inputs.processo_id_psr }}
+          PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina }}
+        run: |
+          if [ "${{ inputs.projeto }}" = "todos" ]; then
+            npx playwright test --config=apps/regressao-e2e/playwright.config.ts
+          else
+            npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=${{ inputs.projeto }}
+          fi
+
+      - name: Publicar relatório por caso
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-regressao-${{ inputs.ambiente }}-${{ inputs.projeto }}
+          path: |
+            tmp/playwright/regressao-e2e-relatorio/
+            tmp/playwright/regressao-e2e-html/
+          retention-days: 14
