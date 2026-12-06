@@ -98,6 +98,7 @@ export class FileUploadComponent {
 
   /** Arquivos aprovados na validação, a enviar. */
   readonly arquivosEscolhidos = output<readonly File[]>();
+  readonly escolhaRecusada = output<void>();
   readonly itemRetirado = output<string>();
   readonly tentarDeNovo = output<string>();
   readonly itemBaixado = output<string>();
@@ -220,12 +221,12 @@ export class FileUploadComponent {
     this.fileInput().nativeElement.click();
   }
 
-  /** A primeira mensagem mantém o id estável da instância; as demais levam o índice. */
   /** O alerta da falha do arquivo da lista; o campo o aponta por `aria-describedby`. */
   protected idDoErroDoArquivo(arquivoId: string): string {
     return `${this.errorId}-arquivo-${arquivoId}`;
   }
 
+  /** A primeira mensagem mantém o id estável da instância; as demais levam o índice. */
   protected idDaMensagem(indice: number): string {
     return indice === 0 ? this.errorId : `${this.errorId}-${indice}`;
   }
@@ -282,6 +283,7 @@ export class FileUploadComponent {
   private handleUnico(files: readonly File[]): void {
     if (files.length > 1) {
       this.errors.set(['Envie um arquivo por vez.']);
+      this.escolhaRecusada.emit();
       return;
     }
     this.handleSingle(files[0]);
@@ -328,6 +330,7 @@ export class FileUploadComponent {
     const erro = this.erroDoArquivoUnico(file);
     if (erro !== null) {
       this.errors.set([erro]);
+      this.escolhaRecusada.emit();
       return;
     }
     this.errors.set([]);
