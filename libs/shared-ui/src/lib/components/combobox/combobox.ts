@@ -265,8 +265,7 @@ export class ComboboxComponent {
   }
 
   /**
-   * `mousedown`, e não `click`: o clique só chega depois que o campo perde o foco, e é o
-   * `blur` que fecha a lista — a opção sairia debaixo do cursor antes de ser escolhida.
+   * `mousedown` permite impedir a perda de foco do campo antes de escolher a opção.
    */
   protected escolherComOMouse(evento: MouseEvent, opcao: UiComboboxOption): void {
     evento.preventDefault();
