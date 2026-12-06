@@ -2645,9 +2645,15 @@ export interface components {
          * @description - `ELIMINA_DO_PROCESSO`: Eliminação do processo — Retira a pessoa do processo, depois dos procedimentos e recursos cabíveis.
          *     - `RETIRA_A_MODALIDADE`: Retirada da modalidade — A pessoa perde a modalidade a que o requisito se refere e continua nas demais em que concorre.
          *     - `RETIRA_O_ACRESCIMO`: Retirada só do acréscimo do Fator de Atenuação das Desigualdades de Acesso — A pessoa perde só o acréscimo; não é eliminada nem perde modalidade.
+         *     - `SEM_EFEITO_NO_RESULTADO`: Sem efeito no resultado — O que foi exigido continua avaliado e validado pela banca; o não envio, a ausência ou a não aceitação não muda o resultado da pessoa candidata.
          * @enum {string}
          */
         readonly ConsequenciaDoDescumprimentoCodigo: ConsequenciaDoDescumprimentoCodigo;
+        readonly ConsequenciaDoDescumprimentoComDescricao: {
+            readonly codigo: components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
+            readonly rotulo: string;
+            readonly descricao: string;
+        };
         readonly ConteudoDoTermoDto: {
             readonly nome: string;
             readonly texto: string;
@@ -3608,7 +3614,7 @@ export interface components {
         readonly DocumentoDaConfiguracaoComunsCodigoDeCatalogo: string;
         /**
          * Consequência do descumprimento
-         * @description Consequência declarada para o descumprimento de uma exigência.
+         * @description A consequência declarada decide o efeito no resultado; obrigatório decide só se a falta impede o envio da inscrição.
          * @enum {unknown}
          */
         readonly DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento: DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento;
@@ -18234,7 +18240,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.consequencias-do-descumprimento.v1+json": readonly components["schemas"]["ConsequenciaDoDescumprimento"][];
+                    readonly "application/vnd.uniplus.consequencias-do-descumprimento.v1+json": readonly components["schemas"]["ConsequenciaDoDescumprimentoComDescricao"][];
                 };
             };
             /** @description Not Acceptable */
@@ -18375,7 +18381,8 @@ export enum ComposicaoVagasModalidadeCodigo {
 export enum ConsequenciaDoDescumprimentoCodigo {
     ELIMINA_DO_PROCESSO = "ELIMINA_DO_PROCESSO",
     RETIRA_A_MODALIDADE = "RETIRA_A_MODALIDADE",
-    RETIRA_O_ACRESCIMO = "RETIRA_O_ACRESCIMO"
+    RETIRA_O_ACRESCIMO = "RETIRA_O_ACRESCIMO",
+    SEM_EFEITO_NO_RESULTADO = "SEM_EFEITO_NO_RESULTADO"
 }
 export enum CriterioDeDistincaoDasApresentacoesCodigo {
     COMPETENCIA_MENSAL = "COMPETENCIA_MENSAL",
@@ -18442,7 +18449,8 @@ export enum DocumentoDaConfiguracaoComunsAlvoDoProcedimentoDeRecursoAreaDoEnem {
 export enum DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento {
     ELIMINA_DO_PROCESSO = "ELIMINA_DO_PROCESSO",
     RETIRA_A_MODALIDADE = "RETIRA_A_MODALIDADE",
-    RETIRA_O_ACRESCIMO = "RETIRA_O_ACRESCIMO"
+    RETIRA_O_ACRESCIMO = "RETIRA_O_ACRESCIMO",
+    SEM_EFEITO_NO_RESULTADO = "SEM_EFEITO_NO_RESULTADO"
 }
 export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoPrazoUnidade {
     HORAS = "HORAS",

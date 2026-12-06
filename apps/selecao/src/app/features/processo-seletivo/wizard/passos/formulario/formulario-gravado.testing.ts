@@ -187,6 +187,7 @@ export const PCD_NO_CATALOGO: DadoDoCatalogoDto = {
     ),
     finalidadeTratamento: 'Conferir a condição da pessoa com deficiência.',
     protecaoAprovada: true,
+    dependencias: [],
   },
   operadoresAdmitidos: [
     { codigo: OperadorDoCatalogo.IGUAL, rotulo: 'é' },

@@ -30,6 +30,7 @@ const COR_RACA: DadoCandidatoView = {
   hipoteseLegal: valorDeTeste(HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS),
   finalidadeTratamento: 'Aplicar a reserva de vagas.',
   protecaoAprovada: true,
+  dependencias: [],
   escopo: valorDeTeste(EscopoDadoCodigo.CANDIDATO),
 };
 

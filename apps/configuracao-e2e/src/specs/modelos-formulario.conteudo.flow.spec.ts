@@ -114,6 +114,7 @@ function dadoDoCatalogo(codigo: string): JsonDaApi<DadoDoCatalogoDto> {
       },
       finalidadeTratamento: 'Aplicar a regra do certame.',
       protecaoAprovada: true,
+      dependencias: [],
       escopo: { codigo: 'CANDIDATO', rotulo: 'Candidato' },
     },
     operadoresAdmitidos: texto

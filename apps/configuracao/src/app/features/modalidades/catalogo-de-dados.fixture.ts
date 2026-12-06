@@ -31,6 +31,7 @@ const DADO_BOOLEANO: Omit<DadoCandidatoView, 'id' | 'codigo' | 'nome' | 'binding
   ),
   finalidadeTratamento: 'Aplicar a regra do certame.',
   protecaoAprovada: true,
+  dependencias: [],
 };
 
 /** Um dado do catálogo como a API o devolve, para os testes da regra de aplicabilidade. */
