@@ -1,0 +1,127 @@
+<div class="page-header">
+  <div class="page-header__content">
+    <h1 class="page-header__title" id="titulo-modelo-detalhe" tabindex="-1">Modelo de documento</h1>
+  </div>
+</div>
+@if (store.acessoNegado()) {
+<p role="alert">{{ acessoNegado }}</p>
+} @else {
+<p role="status">{{ mensagem() }} @if (ocupado()) { Aguarde. }</p>
+@if (falha()) {
+<p role="alert">{{ falha() }}</p>
+} @if (erroVisivel(); as erro) {
+<p role="alert">{{ erro }}</p>
+}
+<cfg-modelo-documento-leitura-dos-tipos />
+@if (store.modeloAberto(); as modelo) {
+<p>
+  Situação:
+  <span class="tag" [class.tag--success]="estaAtivo(modelo)">{{ modelo.situacao.rotulo }}</span>
+</p>
+@if (enviado() && form.invalid) {
+<p role="alert">Confira os campos indicados.</p>
+} @if (avisoDeAlteracao()) {
+<p role="alert">O modelo foi alterado por outra pessoa. Confira os dados antes de salvar.</p>
+}
+<form class="panel form-drawer__form" [formGroup]="form" (ngSubmit)="salvar(modelo)" novalidate>
+  <fieldset class="form-drawer__campos" role="none" [disabled]="ocupado()">
+    <cfg-modelo-documento-formulario-de-dados
+      [form]="form"
+      [grupos]="tipos.grupos()"
+      [enviado]="enviado()"
+      [tipoAtivo]="estaAtivo(modelo)"
+      [bloqueado]="estaAtivo(modelo) || ocupado() || tipos.indisponivel()"
+    />
+  </fieldset>
+  <div class="form-drawer__footer">
+    <button type="submit" class="btn btn--primary" [disabled]="ocupado() || tipos.indisponivel()">
+      Salvar alterações
+    </button>
+  </div>
+</form>
+<div class="panel form-drawer__form">
+  <cfg-modelo-documento-arquivos
+    [modelo]="modelo"
+    [bloqueado]="ocupado()"
+    (abrir)="abrir(modelo, $event)"
+    (retirar)="pedirRetirada($event)"
+  />
+  <section class="form-section" aria-labelledby="acrescentar-arquivo">
+    <h2 class="form-section__title" id="acrescentar-arquivo">Acrescentar arquivo</h2>
+    <p class="field__hint" id="ajuda-envio">{{ orientacaoTrocarFormato }}</p>
+    <p class="field__hint">{{ orientacaoAcrescentar }}</p>
+    <cfg-modelo-documento-escolha-de-arquivo
+      rotulo="Acrescentar arquivo"
+      [ocupado]="ocupado()"
+      descritoPor="ajuda-envio"
+      (escolher)="escolher($event)"
+      (recusar)="descartarEscolha()"
+    />
+    @if (arquivoParaEnviar(); as arquivo) {
+    <cfg-modelo-documento-linha-de-arquivo [arquivo]="arquivo" />
+    <div class="uni-uploader__item-actions">
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="ocupado()"
+        (click)="enviarEscolhido(modelo)"
+      >
+        Enviar arquivo
+      </button>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="ocupado()"
+        (click)="cancelarEscolha()"
+      >
+        Cancelar
+      </button>
+    </div>
+    } @for (item of itens(); track item.id) {
+    <cfg-modelo-documento-linha-de-envio [item]="item" (retirar)="cancelarEscolha()" />
+    }
+  </section>
+</div>
+<div class="panel form-drawer__form">
+  @if (estaAtivo(modelo)) {
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [disabled]="ocupado()"
+    (click)="confirmacaoInativacao.set(true)"
+  >
+    Inativar modelo
+  </button>
+  } @else { @if (!podeAtivar(modelo)) {
+  <p class="field__hint">{{ orientacaoAtivar }}</p>
+  }
+  <button
+    type="button"
+    class="btn btn--primary"
+    [disabled]="ocupado() || !podeAtivar(modelo)"
+    (click)="pedirAtivacao(modelo)"
+  >
+    Ativar modelo
+  </button>
+  }
+</div>
+<cfg-modelo-documento-ativacao
+  [(aberto)]="confirmacaoAtivacao"
+  [modeloAtivo]="outroAtivo()"
+  (confirmar)="ativar(modelo)"
+/>
+<ui-confirm-dialog
+  [(visible)]="confirmacaoRetirada"
+  heading="Retirar arquivo"
+  message="Deseja retirar este arquivo do modelo?"
+  confirmLabel="Retirar"
+  (confirmed)="retirar(modelo)"
+/>
+<ui-confirm-dialog
+  [(visible)]="confirmacaoInativacao"
+  heading="Inativar modelo"
+  message="Deseja inativar este modelo?"
+  confirmLabel="Inativar"
+  (confirmed)="inativar(modelo)"
+/>
+} }

@@ -1,0 +1,66 @@
+<section class="panel" aria-labelledby="titulo-lista-modelos" [attr.aria-busy]="carregando()">
+  <div class="panel-head">
+    <h2 id="titulo-lista-modelos" tabindex="-1">Modelos de documento</h2>
+    <a class="btn btn--primary" routerLink="novo">Cadastrar modelo</a>
+  </div>
+  <p role="status">
+    @if (carregando()) {
+      Carregando modelos de documento.
+    } @else if (!leitura().visivel() && !modelos().length) {
+      Nenhum modelo de documento {{ temFiltro() ? 'encontrado' : 'cadastrado' }}.
+    }
+  </p>
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar os modelos de documento"
+    [leitura]="leitura()"
+  />
+  @if (!leitura().visivel() && !carregando() && modelos().length) {
+    <div
+      class="table-responsive table-responsive--acoes-fixas table-responsive--compacta"
+      role="region"
+      tabindex="0"
+      aria-label="Lista de modelos de documento"
+    >
+      <table>
+        <caption class="sr-only">
+          Modelos de documento
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Tipo de documento</th>
+            <th scope="col">Formatos dos arquivos</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (modelo of modelos(); track modelo.id) {
+            <tr>
+              <td data-label="Nome">{{ modelo.nome }}</td>
+              <td data-label="Tipo de documento">
+                {{ modelo.tipoDeDocumento.nome }} ({{ modelo.tipoDeDocumento.codigo }})
+              </td>
+              <td data-label="Formatos dos arquivos">{{ formatos(modelo) }}</td>
+              <td data-label="Situação">{{ modelo.situacao.rotulo }}</td>
+              <td data-label="Ações">
+                <a [routerLink]="[modelo.id]" [attr.aria-label]="'Abrir ' + modelo.nome">Abrir</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (!leitura().visivel() && (temAnterior() || temProximo())) {
+    <ui-pager
+      statusText="Navegação por páginas"
+      navigationLabel="Paginação de modelos de documento"
+      [hasPrevious]="temAnterior()"
+      [hasNext]="temProximo()"
+      [isDisabled]="carregando()"
+      (previous)="anterior.emit()"
+      (next)="proximo.emit()"
+    />
+  }
+</section>

@@ -182,6 +182,15 @@ export const appRoutes: Routes = [
           ),
       },
       {
+        path: 'modelos-documento',
+        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['modelos-documento'])],
+        data: { breadcrumb: 'Modelo de documento' },
+        loadChildren: () =>
+          import('./features/modelos-documento/modelos-documento.routes').then(
+            (m) => m.MODELOS_DOCUMENTO_ROUTES,
+          ),
+      },
+      {
         path: 'tipos-documento',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['tipos-documento'])],
         data: { breadcrumb: 'Tipo de Documento' },

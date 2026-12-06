@@ -1,0 +1,49 @@
+<div class="page-header">
+  <div class="page-header__content">
+    <h1 class="page-header__title" tabindex="-1">Modelos de documento</h1>
+  </div>
+</div>
+<section aria-labelledby="filtros-modelos">
+  <h2 id="filtros-modelos">Filtros</h2>
+  <label [for]="tipo.campoId">{{ rotuloTipo }}</label>
+  <ui-combobox
+    #tipo
+    [rotulo]="rotuloTipo"
+    [placeholder]="buscaTipo"
+    [grupos]="tipos.grupos()"
+    [value]="store.filtros().tipoDeDocumentoId || ''"
+    [disabled]="ocupada() || tipos.indisponivel()"
+    (valueChange)="store.filtrar('tipoDeDocumentoId', $event)"
+  />
+  <cfg-modelo-documento-leitura-dos-tipos />
+  <label for="situacao-modelos">Situação</label>
+  <select
+    #situacao
+    id="situacao-modelos"
+    [value]="store.filtros().situacao || ''"
+    [disabled]="ocupada()"
+    (change)="store.filtrar('situacao', situacao.value)"
+  >
+    <option value="">Todas</option>
+    <option [value]="situacaoCodigo.ATIVO">Ativo</option>
+    <option [value]="situacaoCodigo.INATIVO">Inativo</option>
+  </select>
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [disabled]="ocupada()"
+    (click)="store.limparFiltros()"
+  >
+    Limpar filtros
+  </button>
+</section>
+<cfg-modelos-documento-lista
+  [modelos]="store.modelos()"
+  [carregando]="ocupada()"
+  [leitura]="leitura"
+  [temFiltro]="!!store.filtros().tipoDeDocumentoId || !!store.filtros().situacao"
+  [temAnterior]="!!store.anteriorCursor()"
+  [temProximo]="!!store.proximoCursor()"
+  (anterior)="store.paginaAnterior()"
+  (proximo)="store.proximaPagina()"
+/>
