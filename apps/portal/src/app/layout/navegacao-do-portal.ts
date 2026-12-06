@@ -7,6 +7,7 @@ export interface ItemDaNavegacao {
 
 export const NAVEGACAO_DO_PORTAL: readonly ItemDaNavegacao[] = [
   { label: 'Editais', icon: 'pi-calendar', routerLink: '/processos' },
+  { label: 'Modelos de documentos', icon: 'pi-file', routerLink: '/modelos-de-documentos' },
   {
     label: 'Minhas inscrições',
     icon: 'pi-check-square',

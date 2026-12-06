@@ -9,3 +9,11 @@ it('todo item da navegação mostra um ícone disponível na folha das aplicaç�
     ),
   ).toEqual([]);
 });
+
+it('oferece modelos de documentos sem exigir autenticação', () => {
+  expect(NAVEGACAO_DO_PORTAL.find((item) => item.label === 'Modelos de documentos')).toEqual({
+    label: 'Modelos de documentos',
+    icon: 'pi-file',
+    routerLink: '/modelos-de-documentos',
+  });
+});

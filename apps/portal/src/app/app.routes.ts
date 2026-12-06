@@ -31,6 +31,14 @@ export const appRoutes: Routes = [
           ),
       },
       {
+        path: 'modelos-de-documentos',
+        title: 'Modelos de documentos',
+        loadComponent: () =>
+          import('./features/modelos-de-documentos/modelos-de-documentos.page').then(
+            (m) => m.ModelosDeDocumentosPage,
+          ),
+      },
+      {
         // Consulta pública de processos seletivos — sem autenticação. Traz o
         // destaque de hero e a lista de certames na mesma tela.
         path: 'processos',
