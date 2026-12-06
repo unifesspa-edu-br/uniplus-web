@@ -339,3 +339,8 @@ export type {
   InicioDoEnvioDeArquivoDto,
   ModeloDeDocumentoDto,
 } from './modelos-documento.dto';
+export {
+  modelosDeDocumentosRequest,
+  type ModeloDeDocumentoPublicoDto,
+  type ArquivoDoModeloDeDocumentoDto,
+} from './modelos-de-documentos.request';
