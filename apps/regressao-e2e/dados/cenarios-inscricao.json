@@ -104,7 +104,7 @@
         "ONDE_CURSOU_EM": "PRIVADA",
         "SOLICITA_FATOR_ATENUACAO": false,
         "PCD": true,
-        "TIPO_DEFICIENCIA": "FISICA",
+        "TIPO_DEFICIENCIA": ["FISICA"],
         "CONCORRER_PCD": true
       },
       "aceitarTermosObrigatorios": true,
@@ -238,7 +238,7 @@
         "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
         "SOLICITA_FATOR_ATENUACAO": false,
         "PCD": true,
-        "TIPO_DEFICIENCIA": "FIBROMIALGIA",
+        "TIPO_DEFICIENCIA": ["FIBROMIALGIA"],
         "CONCORRER_PCD": true,
         "CONCORRER_EP": true,
         "QUILOMBOLA": false,
