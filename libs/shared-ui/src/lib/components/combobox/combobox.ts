@@ -132,7 +132,6 @@ export class ComboboxComponent {
 
   private readonly rotuloDoEscolhido = computed(() => {
     const escolhido = this.value();
-    if (escolhido === '') return '';
     return this.todasAsOpcoes().find((opcao) => opcao.value === escolhido)?.label ?? '';
   });
 

@@ -34,8 +34,13 @@
   >
     @for (grupo of gruposVisiveis(); track grupo.label) {
     <li role="presentation">
+      @if (grupo.label) {
       <p class="combobox__grupo" [id]="grupoId(grupo.label)">{{ grupo.label }}</p>
-      <ul role="group" [attr.aria-labelledby]="grupoId(grupo.label)">
+      }
+      <ul
+        [attr.role]="grupo.label ? 'group' : 'presentation'"
+        [attr.aria-labelledby]="grupo.label ? grupoId(grupo.label) : null"
+      >
         @for (opcao of grupo.options; track opcao.value) {
         <li
           class="combobox__opcao"
