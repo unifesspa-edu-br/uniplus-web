@@ -51,7 +51,7 @@ export function cenariosDeModalidades() {
       edital: 'MEDICINA_2027',
       pessoa: 'Bruno Teste Souza',
       opcoesDeCurso: med,
-      respostas: { PCD: true, TIPO_DEFICIENCIA: 'FISICA', CONCORRER_PCD: true },
+      respostas: { PCD: true, TIPO_DEFICIENCIA: ['FISICA'], CONCORRER_PCD: true },
       modalidades: ['AC', 'AC_PCD'],
     }),
     criarCenarioModalidade({
@@ -98,7 +98,7 @@ export function cenariosDeModalidades() {
       respostas: {
         ONDE_CURSOU_EM: 'SOMENTE_PUBLICA',
         PCD: true,
-        TIPO_DEFICIENCIA: 'FIBROMIALGIA',
+        TIPO_DEFICIENCIA: ['FIBROMIALGIA'],
         CONCORRER_PCD: true,
         CONCORRER_EP: true,
         QUILOMBOLA: false,

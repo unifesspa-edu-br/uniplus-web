@@ -98,12 +98,15 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
     await expect(page.getByRole('button', { name: /Revisão e aceite/i })).toBeVisible();
   });
 
-  test('TELA-02 — Medicina 2027: abre /inscricao/:id sem pergunta de lista de espera e exibe revisão com termos', async ({
+  test('TELA-02 — Medicina 2027: abre /inscricao/:id preenchida sem lista de espera e exibe revisão com termos', async ({
     page,
     request,
-  }) => {
+  }, testInfo) => {
     const config = carregarConfiguracaoAmbiente();
+    const cenario = obterCenarioObrigatorio('MOD-01-AC');
     const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
+    const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+    verificarResultadoDoCenario(cenario, executado);
     const url = `${config.portalBaseUrl}/inscricao/${processoId}`;
 
     await autenticarNoPortal(
@@ -117,6 +120,7 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       0,
     );
     await page.getByRole('button', { name: /Revisão e aceite/i }).click();
+    await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
     await expect(page.getByRole('checkbox').first()).toBeVisible();
   });
 });
