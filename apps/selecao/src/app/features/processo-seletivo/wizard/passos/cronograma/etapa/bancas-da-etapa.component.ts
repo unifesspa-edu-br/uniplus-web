@@ -1,7 +1,9 @@
+import { ConsequenciaDaAusenciaComponent } from '../../../shared/bancas/consequencia-da-ausencia.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
 import type { BancaDaEtapa, RegraDeDeliberacaoDaBanca } from '../../../processo-seletivo.models';
 import { ListaDeBancasComponent } from '../../../shared/bancas/lista-de-bancas.component';
+import { alterarConsequenciaDaBanca } from '../../../shared/bancas/lista-de-bancas';
 import type { RecusasDasBancas } from '../../../shared/bancas/recusas-das-bancas';
 import { problemasDaRegraPorCampo } from '../../../shared/deliberacao/conferencia-da-regra';
 import {
@@ -17,7 +19,7 @@ import { RecusasDoServidorNasEtapas } from '../servicos/recusas-do-servidor-nas-
 
 @Component({
   selector: 'sel-bancas-da-etapa',
-  imports: [ListaDeBancasComponent, RegraDeDeliberacaoComponent],
+  imports: [ListaDeBancasComponent, RegraDeDeliberacaoComponent, ConsequenciaDaAusenciaComponent],
   templateUrl: './bancas-da-etapa.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -55,6 +57,20 @@ export class BancasDaEtapaComponent {
       banca.regraDeDeliberacao,
     );
     return errosDaBancaPorCampo((campo) => locais.get(campo));
+  }
+
+  protected alterarConsequencia(
+    banca: BancaDaEtapa,
+    valor: BancaDaEtapa['consequenciaDaAusencia'],
+  ): void {
+    this.edicao.escreverBancas(
+      this.grupo(),
+      alterarConsequenciaDaBanca(
+        this.edicao.bancasDaEtapa(this.grupo()),
+        banca.identificadorLocal,
+        valor,
+      ),
+    );
   }
 
   protected alterarRegra(banca: BancaDaEtapa, regra: RegraDeDeliberacaoDaBanca | null): void {

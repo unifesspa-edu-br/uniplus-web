@@ -61,6 +61,7 @@ describe('FasePassoComponent: edição da fase no rascunho', () => {
         {
           id: null,
           identificadorLocal: 'banca_heteroidentificacao',
+          consequenciaDaAusencia: null,
           copiaDoTipo: {
             rotulo: 'Heteroidentificação',
             papel: null,
@@ -81,6 +82,7 @@ describe('FasePassoComponent: edição da fase no rascunho', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: ID_BANCA_HETERO,
               categoriasDocumentoIds: [ID_CATEGORIA_RACA],
@@ -89,6 +91,7 @@ describe('FasePassoComponent: edição da fase no rascunho', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: ID_BANCA_HETERO,
               categoriasDocumentoIds: [],

@@ -11,6 +11,13 @@
   }
 } @else {
   <ng-template #detalhe let-banca>
+    <sel-consequencia-da-ausencia
+      [id]="idDaFase('ausencia-' + banca.identificadorLocal)"
+      [valor]="banca.consequenciaDaAusencia"
+      [desabilitada]="!cronograma.edicaoLiberada()"
+      (valorChange)="alterarConsequencia(banca, $event)"
+    />
+
     @let dasCategorias = recusasDasCategorias(banca);
     <fieldset
       class="form-field"

@@ -120,6 +120,7 @@ describe('lugarDaRecusaDaPublicacao: fase', () => {
             {
               id: null,
               identificadorLocal: 'banca',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: 'banca',
               categoriasDocumentoIds: [],

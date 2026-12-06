@@ -1,14 +1,40 @@
 import { MODOS } from '../deliberacao/regra-de-deliberacao.testing';
+import { ConsequenciaDoDescumprimentoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
 import type { BancaDeclarada } from '../../modelos/banca.models';
 import { comOsIdentificadoresLidos } from './identificadores-das-bancas-lidas';
 
 function banca(tipoBancaId: string, identificadorLocal: string, id: string | null): BancaDeclarada {
-  return { id, identificadorLocal, tipoBancaId, regraDeDeliberacao: null, copiaDoTipo: null };
+  return {
+    consequenciaDaAusencia: null,
+    id,
+    identificadorLocal,
+    tipoBancaId,
+    regraDeDeliberacao: null,
+    copiaDoTipo: null,
+  };
 }
 
+const consequencia = {
+  codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
+  rotulo: 'Gravado',
+};
+const outra = { codigo: ConsequenciaDoDescumprimentoCodigo.RETIRA_A_MODALIDADE, rotulo: 'Outra' };
+
 describe('comOsIdentificadoresLidos', () => {
+  it.each([
+    [consequencia, outra, false],
+    [consequencia, null, false],
+    [null, consequencia, false],
+    [consequencia, { ...consequencia, rotulo: 'Atualizado' }, true],
+    [null, undefined, true],
+  ])('confere as consequências %j e %j: %s', (enviada, lida, confere) => {
+    const base = banca('a', 'local', 'id');
+    const declarada = { ...base, consequenciaDaAusencia: enviada };
+    const leitura = { ...base, consequenciaDaAusencia: lida } as BancaDeclarada;
+    expect(comOsIdentificadoresLidos([declarada], [leitura]).confere).toBe(confere);
+  });
   it('associa bancas do mesmo tipo pelo conteúdo mesmo com a leitura em outra ordem', () => {
     const regra: RegraDeDeliberacaoDaBanca = {
       modo: MODOS.colegiadaComVotacao.codigo,

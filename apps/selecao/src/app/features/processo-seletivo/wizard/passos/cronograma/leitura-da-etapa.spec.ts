@@ -268,6 +268,7 @@ describe('etapa lida na consulta', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: COPIA_DA_ENTREVISTA,
           tipoBancaId: BANCA,
           regraDeDeliberacao: comRotulos(COLEGIADA),
@@ -283,6 +284,7 @@ describe('etapa lida na consulta', () => {
 
   it('identifica cada banca pelo rótulo e pela posição da cópia guardada, não pelo cadastro vivo', () => {
     const banca = (identificadorLocal: string, tipoBancaId: string, rotulo: string) => ({
+      consequenciaDaAusencia: null,
       id: null,
       identificadorLocal,
       copiaDoTipo: { ...COPIA_DA_ENTREVISTA, rotulo },

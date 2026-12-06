@@ -385,6 +385,7 @@ describe('etapa de nota do ENEM', () => {
 
   it('não é recusada por declarar banca: quem decide se a banca basta é a API, na publicação', () => {
     const banca = (identificadorLocal: string): EtapaPontuada['bancas'][number] => ({
+      consequenciaDaAusencia: null,
       id: null,
       identificadorLocal,
       copiaDoTipo: null,

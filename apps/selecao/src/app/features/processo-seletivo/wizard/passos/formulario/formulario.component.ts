@@ -128,8 +128,8 @@ export class FormularioPassoComponent {
   protected readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly leituraDasConsequencias = acompanharLeitura({
     falha: this.consequencias.erro,
-    pendente: computed(() => this.consequencias.situacao() === 'carregando'),
-    recarregar: () => this.consequencias.repetir(),
+    pendente: this.consequencias.carregando,
+    recarregar: () => this.consequencias.recarregar(),
     destino: tituloDoPasso,
   });
   /** O que o leitor de tela ouve depois de acrescentar ou remover um formulário, ou de aplicar um modelo. */

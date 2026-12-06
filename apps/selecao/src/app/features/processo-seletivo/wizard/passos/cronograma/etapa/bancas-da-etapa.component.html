@@ -2,6 +2,13 @@
   Quem julga esta etapa
 </h4>
 <ng-template #detalhe let-banca>
+  <sel-consequencia-da-ausencia
+    [id]="'etapa-' + indiceDaEtapa() + '-banca-' + banca.identificadorLocal + '-ausencia'"
+    [valor]="banca.consequenciaDaAusencia"
+    [desabilitada]="!cronograma.edicaoLiberada()"
+    (valorChange)="alterarConsequencia(banca, $event)"
+  />
+
   <fieldset class="form-field">
     <legend class="label">Deliberação da banca</legend>
     <sel-regra-de-deliberacao

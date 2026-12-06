@@ -27,6 +27,7 @@ describe('campos de texto das seções da fase', () => {
           {
             id: null,
             identificadorLocal: 'banca-teste',
+            consequenciaDaAusencia: null,
             copiaDoTipo: null,
             tipoBancaId: ID_BANCA_HETERO,
             categoriasDocumentoIds: [],

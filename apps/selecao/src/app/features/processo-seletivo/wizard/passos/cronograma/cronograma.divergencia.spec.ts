@@ -17,6 +17,7 @@ const AVISO =
 const BANCA_NOVA = {
   id: null,
   identificadorLocal: 'nova',
+  consequenciaDaAusencia: null,
   copiaDoTipo: null,
   tipoBancaId: ID_BANCA_HETERO,
   categoriasDocumentoIds: [],

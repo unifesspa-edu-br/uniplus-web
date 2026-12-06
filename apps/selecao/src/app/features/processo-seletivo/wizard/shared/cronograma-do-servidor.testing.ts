@@ -127,6 +127,7 @@ const BANCA_REQUERIDA: FaseCronogramaDto['bancasRequeridas'][number] = {
   tipoBancaOrigemId: 'tipo-banca-1',
   ...tipoDeBancaDoServidor(TipoDeBancaCodigo.BANCA_ANALISE_RECURSOS),
   nome: 'Análise de recursos',
+  consequenciaDaAusencia: null,
   regraDeDeliberacao: null,
   candidatosAtendidos: [
     { id: 'snapshot-categoria', categoriaDocumentoOrigemId: 'categoria-renda', codigo: 'RENDA' },

@@ -133,6 +133,7 @@ describe('CronogramaPassoComponent: nota da etapa', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: null,
           tipoBancaId: 'banca-1',
           regraDeDeliberacao: null,

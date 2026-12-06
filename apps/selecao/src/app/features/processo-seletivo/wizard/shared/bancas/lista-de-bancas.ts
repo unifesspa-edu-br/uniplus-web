@@ -8,6 +8,18 @@ export function retirarBanca<T extends BancaDeclarada>(bancas: readonly T[], cha
   return bancas.filter((banca) => banca.identificadorLocal !== chave);
 }
 
+export function alterarConsequenciaDaBanca<T extends BancaDeclarada>(
+  bancas: readonly T[],
+  chave: string,
+  valor: BancaDeclarada['consequenciaDaAusencia'],
+): T[] {
+  return bancas.map((banca) =>
+    banca.identificadorLocal === chave
+      ? { ...banca, consequenciaDaAusencia: valor ?? null }
+      : banca,
+  );
+}
+
 export function moverNoTipo<T extends BancaDeclarada>(
   bancas: readonly T[],
   chave: string,

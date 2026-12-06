@@ -20,6 +20,7 @@ function bancaNova(tipoBancaId: string, tomadas: ReadonlySet<string>) {
     identificadorLocal: novaChave({ tipo: 'banca', nome: '', tomadas }),
     copiaDoTipo: null,
     tipoBancaId,
+    consequenciaDaAusencia: null,
     regraDeDeliberacao: null,
   };
 }

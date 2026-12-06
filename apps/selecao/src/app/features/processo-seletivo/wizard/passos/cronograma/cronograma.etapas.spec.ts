@@ -131,6 +131,7 @@ describe('CronogramaPassoComponent: etapas', () => {
         copiaDoTipo: null,
         tipoBancaId: ID_BANCA_HETERO,
         regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
       },
       {
         id: null,
@@ -138,6 +139,7 @@ describe('CronogramaPassoComponent: etapas', () => {
         copiaDoTipo: null,
         tipoBancaId: ID_BANCA_HETERO,
         regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
       },
     ]);
 

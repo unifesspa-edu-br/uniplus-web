@@ -1,9 +1,14 @@
+import type { ConsequenciaDoDescumprimentoCodigo } from '@uniplus/shared-data/selecao';
 import type { RegraDeDeliberacaoDaBanca } from './deliberacao.models';
 
 export interface BancaDeclarada {
   readonly id: string | null;
   readonly identificadorLocal: string;
   readonly tipoBancaId: string;
+  readonly consequenciaDaAusencia: {
+    readonly codigo: ConsequenciaDoDescumprimentoCodigo;
+    readonly rotulo: string;
+  } | null;
   readonly regraDeDeliberacao: RegraDeDeliberacaoDaBanca | null;
   readonly posicaoNoTipo?: number;
   readonly copiaDoTipo: {

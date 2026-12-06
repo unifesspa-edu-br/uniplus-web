@@ -18,6 +18,7 @@ import {
   MotivosDeDecisaoApi,
   OpcoesDoRecursoApi,
   RegrasCatalogoApi,
+  VocabulariosDaComprovacaoApi,
 } from '@uniplus/shared-data/selecao';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -35,6 +36,7 @@ interface Falhas {
   readonly unidades?: boolean;
   readonly motivos?: boolean;
   readonly tiposDeDecisao?: 'falha' | 'pendente';
+  readonly consequencias?: boolean;
 }
 
 interface Buscas {
@@ -43,6 +45,22 @@ interface Buscas {
   readonly motivos: () => void;
   readonly opcoesDoRecurso?: () => void;
   readonly tiposDeDecisao?: () => void;
+  readonly consequencias?: () => void;
+}
+
+function catalogosComConsequencias(falhas: Falhas, buscas?: Buscas) {
+  return [
+    ...CATALOGOS_DO_CRONOGRAMA,
+    {
+      provide: VocabulariosDaComprovacaoApi,
+      useValue: {
+        listarConsequenciasDeIndeferimento: () => {
+          buscas?.consequencias?.();
+          return falhas.consequencias ? falhaDoServidor() : pagina([]);
+        },
+      },
+    },
+  ];
 }
 
 function montar(falhas: Falhas = {}, buscas?: Buscas) {
@@ -58,7 +76,7 @@ function montar(falhas: Falhas = {}, buscas?: Buscas) {
   };
   TestBed.configureTestingModule({
     providers: [
-      ...CATALOGOS_DO_CRONOGRAMA,
+      ...catalogosComConsequencias(falhas, buscas),
       { provide: CatalogoDosFormatosPermitidos, useValue: { carregar: vi.fn() } },
       {
         provide: ProcessoSeletivoStore,
@@ -219,5 +237,27 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     situacao.recarregar();
 
     expect(opcoesDoRecurso).toHaveBeenCalledTimes(8);
+  });
+
+  it('exige as consequências na edição e repete a busca', () => {
+    const consequencias = vi.fn();
+    const situacao = montar(
+      { consequencias: true },
+      { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), consequencias },
+    );
+    expect(situacao.erro()).toContain('x');
+    situacao.recarregar();
+    expect(consequencias).toHaveBeenCalledTimes(2);
+  });
+
+  it('na consulta não busca nem exige as consequências', () => {
+    const consequencias = vi.fn();
+    const situacao = montar(
+      { consequencias: true, emConsulta: true },
+      { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), consequencias },
+    );
+    situacao.recarregar();
+    expect(consequencias).not.toHaveBeenCalled();
+    expect(situacao.erro()).toBeNull();
   });
 });

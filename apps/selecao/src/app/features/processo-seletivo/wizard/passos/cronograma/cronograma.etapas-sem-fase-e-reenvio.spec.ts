@@ -212,6 +212,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: null,
           tipoBancaId: ID_BANCA_HETERO,
           categoriasDocumentoIds: [ID_CATEGORIA_RACA],
@@ -220,6 +221,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: null,
           tipoBancaId: ID_BANCA_HETERO,
           categoriasDocumentoIds: [ID_CATEGORIA_RENDA],
@@ -240,12 +242,14 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         tipoBancaId: ID_BANCA_HETERO,
         categoriasDocumentoIds: [ID_CATEGORIA_RACA],
         regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
       },
       {
         id: null,
         tipoBancaId: ID_BANCA_HETERO,
         categoriasDocumentoIds: [ID_CATEGORIA_RENDA],
         regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
       },
     ]);
 

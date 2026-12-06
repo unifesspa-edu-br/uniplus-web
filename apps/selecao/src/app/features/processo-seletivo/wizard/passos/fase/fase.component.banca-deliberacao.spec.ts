@@ -1,10 +1,15 @@
 import {
+  ConsequenciaDoDescumprimentoCodigo,
   ModoDeDeliberacao,
   PapelDaBancaCodigo,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { conferirConsequenciaNaEdicaoEConsulta } from '../../shared/bancas/consequencia-da-ausencia.testing';
+import { CatalogoDasConsequenciasDeIndeferimento } from '../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
+import { DocumentosDaFaseComponent } from './documentos/documentos-da-fase.component';
 
 import { comRotulos } from '../../shared/deliberacao/vocabularios-da-regra.testing';
 import { COLEGIADA, comRegra } from '../../shared/deliberacao/regra-de-deliberacao.testing';
@@ -20,9 +25,10 @@ describe('FasePassoComponent', () => {
   let detectar: ContextoDaFase['detectar'];
   let nativo: ContextoDaFase['nativo'];
   let comCronograma: ContextoDaFase['comCronograma'];
+  let elementoDaTela: ContextoDaFase['elementoDaTela'];
 
   usarFase((tela) => {
-    ({ componente, store, detectar, nativo, comCronograma } = tela);
+    ({ componente, store, detectar, nativo, comCronograma, elementoDaTela } = tela);
   });
 
   const campo = <T extends HTMLElement>(sufixo: string) =>
@@ -45,6 +51,37 @@ describe('FasePassoComponent', () => {
     store.draft().cronograma.fases[0].bancasRequeridas[0]?.regraDeDeliberacao;
 
   describe('regra de deliberação da banca requerida', () => {
+    it('compartilha o catálogo de consequências com os documentos da fase', () => {
+      comCronograma(fase({}));
+      const documentos = elementoDaTela.query(By.directive(DocumentosDaFaseComponent));
+      expect(documentos.injector.get(CatalogoDasConsequenciasDeIndeferimento)).toBe(
+        elementoDaTela.injector.get(CatalogoDasConsequenciasDeIndeferimento),
+      );
+    });
+    it('mostra a consequência da fase ao editar, suspender e consultar', () => {
+      const valor = {
+        codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
+        rotulo: 'Rótulo preservado',
+      };
+      comCronograma(
+        fase({
+          bancasRequeridas: [
+            {
+              id: null,
+              identificadorLocal: 'banca-teste',
+              copiaDoTipo: null,
+              ...SEM_CATEGORIAS,
+              regraDeDeliberacao: null,
+              consequenciaDaAusencia: valor,
+            },
+          ],
+        }),
+      );
+      const seletor = () =>
+        nativo.querySelector<HTMLSelectElement>('#fase-AVALIACAO-ausencia-banca-teste');
+      conferirConsequenciaNaEdicaoEConsulta(store, detectar, nativo, seletor);
+    });
+
     it('declara a banca sem regra, com o seletor de modo e nada mais', () => {
       comCronograma(
         fase({
@@ -52,6 +89,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: null,
@@ -71,6 +109,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: null,
@@ -98,6 +137,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: comRegra({ criterio: '' }),
@@ -118,6 +158,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: COLEGIADA,
@@ -139,6 +180,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: COLEGIADA,
@@ -169,6 +211,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: COLEGIADA,
@@ -191,6 +234,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: comRotulos(COLEGIADA),
@@ -220,6 +264,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               ...SEM_CATEGORIAS,
               regraDeDeliberacao: null,
@@ -248,6 +293,7 @@ describe('FasePassoComponent', () => {
       const banca = {
         id: 'gravada',
         identificadorLocal: 'banca-gravada',
+        consequenciaDaAusencia: null,
         copiaDoTipo,
         ...SEM_CATEGORIAS,
         regraDeDeliberacao: null,

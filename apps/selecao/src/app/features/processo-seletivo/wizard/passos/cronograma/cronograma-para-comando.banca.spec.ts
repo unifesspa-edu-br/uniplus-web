@@ -82,6 +82,7 @@ describe('regra de deliberação da banca no comando da etapa', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: null,
           tipoBancaId: 'tipo-banca-1',
           regraDeDeliberacao: COLEGIADA,
@@ -89,6 +90,7 @@ describe('regra de deliberação da banca no comando da etapa', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: null,
           tipoBancaId: 'tipo-banca-2',
           regraDeDeliberacao: null,
@@ -96,6 +98,7 @@ describe('regra de deliberação da banca no comando da etapa', () => {
         {
           id: null,
           identificadorLocal: 'banca-teste',
+          consequenciaDaAusencia: null,
           copiaDoTipo: null,
           tipoBancaId: 'tipo-banca-3',
           regraDeDeliberacao: comRegra({ integrantes: '1' }, ATO_INDIVIDUAL),
@@ -107,12 +110,19 @@ describe('regra de deliberação da banca no comando da etapa', () => {
       {
         id: null,
         tipoBancaId: 'tipo-banca-1',
+        consequenciaDaAusencia: null,
         regraDeDeliberacao: expect.objectContaining({ integrantes: 5 }),
       },
-      { id: null, tipoBancaId: 'tipo-banca-2', regraDeDeliberacao: null },
+      {
+        id: null,
+        tipoBancaId: 'tipo-banca-2',
+        consequenciaDaAusencia: null,
+        regraDeDeliberacao: null,
+      },
       {
         id: null,
         tipoBancaId: 'tipo-banca-3',
+        consequenciaDaAusencia: null,
         regraDeDeliberacao: atoIndividualSemVotacao,
       },
     ]);

@@ -72,6 +72,7 @@ describe('as bancas da etapa', () => {
   const primeira = {
     id: null,
     identificadorLocal: 'primeira',
+    consequenciaDaAusencia: null,
     copiaDoTipo: null,
     tipoBancaId: 'primeira',
     regraDeDeliberacao: null,
@@ -79,6 +80,7 @@ describe('as bancas da etapa', () => {
   const segunda = {
     id: null,
     identificadorLocal: 'segunda',
+    consequenciaDaAusencia: null,
     copiaDoTipo: null,
     tipoBancaId: 'segunda',
     regraDeDeliberacao: null,

@@ -24,6 +24,7 @@ describe('regra de deliberação das bancas da etapa', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: 'banca-1',
               regraDeDeliberacao,

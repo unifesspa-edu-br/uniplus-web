@@ -16,6 +16,7 @@ import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import type { AtributosCongeladosDaFase, FaseDoCronograma } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { publicarProcesso } from '../../shared/bancas/consequencia-da-ausencia.testing';
 import { opcoesDoRecursoDaUrl } from '../../shared/configuracao-do-recurso/parametros-do-recurso.testing';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { umaFaseDoCronograma } from '../../shared/fase-do-cronograma.testing';
@@ -295,7 +296,7 @@ function comAsFases(
   else fixture.detectChanges();
 }
 
-function responderConsequenciasDeIndeferimento(controller: HttpTestingController): void {
+export function responderConsequenciasDeIndeferimento(controller: HttpTestingController): void {
   controller
     .match((requisicao) => requisicao.url.includes('consequencias-do-descumprimento'))
     .forEach((requisicao) =>
@@ -310,8 +311,9 @@ function responderConsequenciasDeIndeferimento(controller: HttpTestingController
 function atenderOuFalhar(
   controller: HttpTestingController,
   catalogos: 'atendidos' | 'pendentes' | 'com-erro',
+  emConsulta: boolean,
 ): void {
-  TestBed.inject(CatalogoDasConsequenciasDeIndeferimento).carregar();
+  if (!emConsulta) TestBed.inject(CatalogoDasConsequenciasDeIndeferimento).carregar();
   if (catalogos === 'atendidos') atenderOsCatalogos(controller);
   if (catalogos === 'com-erro') falharOsCatalogos(controller);
 }
@@ -355,16 +357,22 @@ function passoMontado(
 /** O passo da fase montado com os catálogos já atendidos, como ele abre para o operador. */
 export async function montarFase(
   catalogos: 'atendidos' | 'pendentes' | 'com-erro' = 'atendidos',
+  emConsulta = false,
 ): Promise<FaseMontada> {
-  await TestBed.configureTestingModule({
-    imports: [FasePassoComponent],
-    providers: PROVEDORES_DA_FASE,
-  }).compileComponents();
+  await configurarTesteDaFase();
+  if (emConsulta) publicarProcesso(TestBed.inject(ProcessoSeletivoStore));
   const fixture = TestBed.createComponent(FasePassoComponent);
   fixture.componentRef.setInput('faseFixada', ID_AVALIACAO);
   const controller = TestBed.inject(HttpTestingController);
   fixture.detectChanges();
-  atenderOuFalhar(controller, catalogos);
+  atenderOuFalhar(controller, catalogos, emConsulta);
   fixture.detectChanges();
   return passoMontado(fixture, controller);
+}
+
+async function configurarTesteDaFase(): Promise<void> {
+  await TestBed.configureTestingModule({
+    imports: [FasePassoComponent],
+    providers: PROVEDORES_DA_FASE,
+  }).compileComponents();
 }

@@ -6,6 +6,7 @@ import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { tituloDoPasso } from '../../../shared/titulo-do-passo';
 
 import { CatalogoDosFormatosPermitidos } from './catalogo-dos-formatos-permitidos.service';
+import { CatalogoDasConsequenciasDeIndeferimento } from './catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from './catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDeAtos } from './catalogo-de-atos.service';
 import { CatalogoDeBancas } from './catalogo-de-bancas.service';
@@ -39,6 +40,7 @@ export class SituacaoDosCatalogosDoCronograma {
     inject(CatalogoDeRegras),
   ];
   private readonly store = inject(ProcessoSeletivoStore);
+  private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   private readonly opcoesDoRecurso = inject(CatalogoDasOpcoesDoRecurso);
   private readonly tiposDeDecisao = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
   private readonly unidades = inject(CatalogoDeUnidadesDoCadastro);
@@ -48,7 +50,7 @@ export class SituacaoDosCatalogosDoCronograma {
   private readonly exigidosNestaTela = computed(() =>
     this.store.emConsulta()
       ? this.exigidos
-      : [...this.exigidos, this.opcoesDoRecurso, this.tiposDeDecisao],
+      : [...this.exigidos, this.consequencias, this.opcoesDoRecurso, this.tiposDeDecisao],
   );
 
   readonly carregando = computed(() =>
@@ -123,11 +125,13 @@ export class SituacaoDosCatalogosDoCronograma {
   }
 
   private carregarDaEdicao(): void {
+    this.consequencias.carregar();
     this.opcoesDoRecurso.carregar();
     this.tiposDeDecisao.carregar();
   }
 
   private recarregarDaEdicao(): void {
+    this.consequencias.recarregar();
     this.opcoesDoRecurso.recarregar();
     this.tiposDeDecisao.recarregar();
   }

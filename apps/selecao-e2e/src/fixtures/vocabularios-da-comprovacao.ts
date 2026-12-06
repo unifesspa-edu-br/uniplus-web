@@ -1,9 +1,21 @@
 import type { CatalogoMockado } from '../support/responder';
 
 export const CONSEQUENCIAS_DO_DESCUMPRIMENTO = [
-  { codigo: 'ELIMINA_DO_PROCESSO', rotulo: 'Eliminação do processo' },
-  { codigo: 'RETIRA_A_MODALIDADE', rotulo: 'Retirada da modalidade' },
-  { codigo: 'RETIRA_O_ACRESCIMO', rotulo: 'Retirada só do acréscimo' },
+  {
+    codigo: 'ELIMINA_DO_PROCESSO',
+    rotulo: 'Eliminação do processo',
+    descricao: 'Elimina do processo.',
+  },
+  {
+    codigo: 'RETIRA_A_MODALIDADE',
+    rotulo: 'Retirada da modalidade',
+    descricao: 'Retira a modalidade.',
+  },
+  {
+    codigo: 'RETIRA_O_ACRESCIMO',
+    rotulo: 'Retirada só do acréscimo',
+    descricao: 'Retira o acréscimo.',
+  },
   {
     codigo: 'SEM_EFEITO_NO_RESULTADO',
     rotulo: 'Sem efeito no resultado',

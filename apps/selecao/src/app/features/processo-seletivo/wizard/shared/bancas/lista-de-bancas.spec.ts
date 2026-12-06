@@ -15,6 +15,7 @@ function banca(chave: string, tipoBancaId: string): BancaDeclarada {
   return {
     id: null,
     identificadorLocal: chave,
+    consequenciaDaAusencia: null,
     tipoBancaId,
     copiaDoTipo: null,
     regraDeDeliberacao: null,

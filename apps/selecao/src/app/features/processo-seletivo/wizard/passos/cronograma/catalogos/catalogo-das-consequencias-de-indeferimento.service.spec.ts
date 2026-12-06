@@ -37,7 +37,7 @@ describe('CatalogoDasConsequenciasDeIndeferimento', () => {
     expect(catalogo.opcoes()).toEqual([{ valor: '', rotulo: 'Não decide sozinha' }]);
     catalogo.carregar();
     expect(catalogo.situacao()).toBe('falhou');
-    catalogo.repetir();
+    catalogo.recarregar();
     expect(catalogo.situacao()).toBe('pronto');
     expect(catalogo.opcoes()).toEqual([
       { valor: '', rotulo: 'Não decide sozinha' },

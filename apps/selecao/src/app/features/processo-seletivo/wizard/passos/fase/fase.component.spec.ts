@@ -75,6 +75,7 @@ describe('FasePassoComponent', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: ID_BANCA_HETERO,
               categoriasDocumentoIds: [ID_CATEGORIA_RACA],
