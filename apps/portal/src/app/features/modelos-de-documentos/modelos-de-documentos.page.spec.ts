@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { tokenInterceptor } from '@uniplus/shared-auth/interceptors';
 import { AUTH_ALLOWED_URLS, RenovacaoDoAcesso } from '@uniplus/shared-auth/bootstrap';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { ProblemI18nService, apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
   type ModeloDeDocumentoPublicoDto,
@@ -150,7 +150,7 @@ describe('ModelosDeDocumentosPage', () => {
 
   it('orienta a tentar novamente em caso de falha', async () => {
     const tela = await comFalha();
-    expect(tela.textContent).toContain('Verifique sua conexão e tente novamente');
+    expect(tela.textContent).toContain(new ProblemI18nService().semResposta().title);
   });
 
   it('não mostra detalhes técnicos da falha', async () => {

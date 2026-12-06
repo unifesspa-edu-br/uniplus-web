@@ -6,41 +6,25 @@ import {
   assertTextSpacingResilience,
   runAxeWcagAAAApplicable,
 } from '@uniplus/shared-e2e';
-import { simularServicos } from '../support/servicos-simulados-sem-login';
+import {
+  modelos,
+  simularModelosDeDocumentos,
+  textoDeFalha,
+  textoDeVazio,
+} from '../support/modelos-de-documentos-simulados';
 import {
   conferirPreferenciaAplicada,
   instalarPreferencia,
   preferenciaDoProjeto,
 } from '../support/preferencia-de-acessibilidade';
 
-const modelos = [
-  {
-    nome: 'Declaração',
-    descricao: 'Modelo para preencher.',
-    tipoDeDocumento: 'Renda',
-    codigoDoTipoDeDocumento: 'RENDA',
-    arquivos: [
-      { formato: 'PDF', tamanhoEmBytes: 122880, endereco: 'https://acervo.exemplo/a.pdf' },
-      { formato: 'DOCX', tamanhoEmBytes: 46080, endereco: 'https://acervo.exemplo/a.docx' },
-    ],
-  },
-];
-
 async function abrir(
   page: Page,
   status: number,
   resposta: unknown,
-  espera: Promise<void> = Promise.resolve(),
+  espera?: Promise<void>,
 ): Promise<void> {
-  await simularServicos(page);
-  await page.route('**/api/configuracao/modelos-documento', async (route) => {
-    await espera;
-    await route.fulfill({
-      status,
-      json: resposta,
-      headers: { 'access-control-allow-origin': '*' },
-    });
-  });
+  await simularModelosDeDocumentos(page, status, resposta, espera);
   await page.goto('/modelos-de-documentos');
 }
 
@@ -78,9 +62,13 @@ async function conferirLinksPorTeclado(page: Page): Promise<void> {
       (titulo as HTMLElement).focus();
     });
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Baixar Declaração (PDF, 120 KB)' })).toBeFocused();
+  await expect(
+    page.getByRole('link', { name: 'Baixar Declaração de renda familiar (PDF, 120 KB)' }),
+  ).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Baixar Declaração (DOCX, 45 KB)' })).toBeFocused();
+  await expect(
+    page.getByRole('link', { name: 'Baixar Declaração de renda familiar (DOCX, 45 KB)' }),
+  ).toBeFocused();
 }
 
 test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
@@ -90,7 +78,7 @@ test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
 
   test('lista acessível e links alcançáveis pelo teclado', async ({ page }, info) => {
     await conferirCarregamento(page, info);
-    await expect(page.getByRole('heading', { name: 'Declaração' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Declaração de renda familiar' })).toBeVisible();
     await conferirLinksPorTeclado(page);
     await acessibilidade(page, info);
     await info.attach('modelos-de-documentos', {
@@ -102,18 +90,14 @@ test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
   test('estado vazio é anunciado', async ({ page }, info) => {
     await abrir(page, 200, []);
     await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
-    await expect(page.locator('ui-empty-state [role="status"]')).toContainText(
-      'Ainda não há modelos de documentos disponíveis',
-    );
+    await expect(page.locator('ui-empty-state [role="status"]')).toContainText(textoDeVazio);
     await acessibilidade(page, info);
   });
 
   test('falha é anunciada', async ({ page }, info) => {
     await abrir(page, 503, { title: 'Falha' });
     await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
-    await expect(page.locator('ui-falha-de-leitura [role="alert"]')).toContainText(
-      'Verifique sua conexão e tente novamente',
-    );
+    await expect(page.locator('ui-falha-de-leitura [role="alert"]')).toContainText(textoDeFalha);
     await acessibilidade(page, info);
   });
 });
