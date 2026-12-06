@@ -3,13 +3,18 @@ import {
   NormasDoDocumentoComponent,
   type TextosDasNormas,
 } from '@uniplus/shared-inscricao/formulario';
-import { RecusaDoCampoComponent, type RecusaDoCampo } from '@uniplus/shared-ui/components';
+import {
+  AjudaDaOpcaoComponent,
+  RecusaDoCampoComponent,
+  type RecusaDoCampo,
+} from '@uniplus/shared-ui/components';
 
+import type { OpcaoDeConsequencia } from '../../cronograma/catalogos/opcao-de-consequencia';
 import type { BaseLegalConfig } from '../../../processo-seletivo.models';
 
 @Component({
   selector: 'sel-consequencia-e-normas',
-  imports: [NormasDoDocumentoComponent, RecusaDoCampoComponent],
+  imports: [AjudaDaOpcaoComponent, NormasDoDocumentoComponent, RecusaDoCampoComponent],
   templateUrl: './consequencia-e-normas.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -20,8 +25,21 @@ export class ConsequenciaENormasComponent {
   readonly recusasDaConsequencia = input<readonly RecusaDoCampo[]>([]);
   readonly consequencia = input.required<string>();
   readonly bases = input.required<readonly BaseLegalConfig[]>();
-  readonly opcoes =
-    input.required<readonly { readonly valor: string; readonly rotulo: string }[]>();
+  readonly opcoes = input.required<readonly OpcaoDeConsequencia[]>();
+  readonly ajudaDocumento = input(false);
+  protected readonly descricao = computed(
+    () => this.opcoes().find((opcao) => opcao.valor === this.consequencia())?.descricao,
+  );
+  protected readonly descritoPor = computed(
+    () =>
+      [
+        this.ajudaDocumento() ? this.idDaConsequencia() + '-orientacao' : null,
+        this.descricao() ? this.idDaConsequencia() + '-ajuda' : null,
+        this.recusasDaConsequencia().length ? this.idDaConsequencia() + '-recusas' : null,
+      ]
+        .filter(Boolean)
+        .join(' ') || null,
+  );
   readonly obrigatorio = input(true);
   readonly desabilitado = input(false);
   readonly referenciaDaNorma = input('Norma que exige o documento');

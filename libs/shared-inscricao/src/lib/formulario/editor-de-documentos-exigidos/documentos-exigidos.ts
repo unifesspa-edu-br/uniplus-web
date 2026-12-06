@@ -11,6 +11,7 @@ export interface OpcaoDoDocumento {
 export interface ConsequenciaDoDescumprimento {
   readonly codigo: string;
   readonly rotulo: string;
+  readonly descricao?: string;
 }
 
 /** A norma do documento exigido: a mesma do processo, definida em `@uniplus/shared-utils`. */

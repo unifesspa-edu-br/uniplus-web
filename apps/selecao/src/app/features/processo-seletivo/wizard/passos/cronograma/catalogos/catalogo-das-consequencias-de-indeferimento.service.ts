@@ -1,14 +1,23 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   VocabulariosDaComprovacaoApi,
-  type OpcaoDeComprovacaoDto,
+  type OpcaoDeConsequenciaDto,
 } from '@uniplus/shared-data/selecao';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
+import { ROTULO_DA_CONSEQUENCIA_VAZIA, type OpcaoDeConsequencia } from './opcao-de-consequencia';
 
 @Injectable()
 export class CatalogoDasConsequenciasDeIndeferimento {
   private readonly api = inject(VocabulariosDaComprovacaoApi);
-  readonly consequencias = signal<readonly OpcaoDeComprovacaoDto[]>([]);
+  readonly consequencias = signal<readonly OpcaoDeConsequenciaDto[]>([]);
+  readonly opcoes = computed<readonly OpcaoDeConsequencia[]>(() => [
+    { valor: '', rotulo: ROTULO_DA_CONSEQUENCIA_VAZIA },
+    ...this.consequencias().map(({ codigo, rotulo, descricao }) => ({
+      valor: codigo,
+      rotulo,
+      descricao,
+    })),
+  ]);
   private readonly leitura = new LeituraDeCatalogo({
     buscar: () => this.api.listarConsequenciasDeIndeferimento(),
     aplicar: (opcoes) => this.consequencias.set(opcoes),

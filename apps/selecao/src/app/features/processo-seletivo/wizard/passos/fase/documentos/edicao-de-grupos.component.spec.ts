@@ -13,6 +13,7 @@ import { CatalogoDasFormasDeComprovacao } from '../../cronograma/catalogos/catal
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
+import { CONSEQUENCIA_SEM_EFEITO } from '../fase.testing';
 import { EdicaoDeGruposComponent } from './edicao-de-grupos.component';
 import { RecusasDasExigencias } from './recusas-das-exigencias.service';
 import { GruposDeDocumentosStore } from './grupos-de-documentos.store';
@@ -53,8 +54,14 @@ function provedoresDaFase(liberada: boolean) {
     {
       provide: CatalogoDasConsequenciasDeIndeferimento,
       useValue: {
-        consequencias: signal([
-          { codigo: 'ELIMINA_DO_PROCESSO', rotulo: 'Eliminação do processo' },
+        opcoes: signal([
+          { valor: '', rotulo: 'Não decide sozinha' },
+          { valor: 'ELIMINA_DO_PROCESSO', rotulo: 'Eliminação do processo' },
+          {
+            valor: CONSEQUENCIA_SEM_EFEITO.codigo,
+            rotulo: CONSEQUENCIA_SEM_EFEITO.rotulo,
+            descricao: CONSEQUENCIA_SEM_EFEITO.descricao,
+          },
         ]),
         situacao: signal('pronto'),
         erro: signal(null),
@@ -338,15 +345,21 @@ describe('Edição de grupos de documentos', () => {
       const tela = combinarCinco(fixture);
       const selecao = tela.querySelector('select[id^=consequencia-]') as HTMLSelectElement;
       expect(selecao.options[0].textContent).toContain('Nada além de faltar');
-      selecao.options[0].value = 'ELIMINA_DO_PROCESSO';
-      escolher(tela, selecao, 'ELIMINA_DO_PROCESSO');
+      escolher(tela, selecao, 'SEM_EFEITO_NO_RESULTADO');
       fixture.detectChanges();
-      expect(grupo(draft).consequencia).toBe('ELIMINA_DO_PROCESSO');
+      expect(grupo(draft).consequencia).toBe('SEM_EFEITO_NO_RESULTADO');
+      expect(selecao.value).toBe('SEM_EFEITO_NO_RESULTADO');
+      expect(
+        tela.querySelector(`[id="${selecao.getAttribute('aria-describedby')}"]`)?.textContent,
+      ).toContain(CONSEQUENCIA_SEM_EFEITO.descricao);
       expect(tela.querySelector('[role=status]')?.textContent).toContain(
         'Consequência do grupo atualizada.',
       );
       escolher(tela, selecao, '');
+      fixture.detectChanges();
       expect(grupo(draft).consequencia).toBeNull();
+      expect(selecao.getAttribute('aria-describedby')).toBeNull();
+      expect(tela.textContent).not.toContain('Para documento opcional, escolha');
     });
 
     it('reabre a lista e mostra a recusa do servidor; trocar a consequência a limpa', () => {

@@ -5,9 +5,7 @@
     [id]="idDaConsequencia()"
     [disabled]="desabilitado()"
     [attr.aria-invalid]="recusasDaConsequencia().length ? 'true' : null"
-    [attr.aria-describedby]="
-      recusasDaConsequencia().length ? idDaConsequencia() + '-recusas' : null
-    "
+    [attr.aria-describedby]="descritoPor()"
     (change)="consequenciaChange.emit($any($event.target).value)"
   >
     @for (opcao of opcoes(); track opcao.valor) {
@@ -20,6 +18,12 @@
       </option>
     }
   </select>
+  @if (ajudaDocumento()) {
+    <span class="field__hint" [id]="idDaConsequencia() + '-orientacao'"
+      >Para documento opcional, escolha «Sem efeito no resultado».</span
+    >
+  }
+  <ui-ajuda-da-opcao [id]="idDaConsequencia() + '-ajuda'" [descricao]="descricao()" />
   <ui-recusa-do-campo [id]="idDaConsequencia() + '-recusas'" [recusas]="recusasDaConsequencia()" />
   <ng-content select="[aviso]"></ng-content>
 </div>

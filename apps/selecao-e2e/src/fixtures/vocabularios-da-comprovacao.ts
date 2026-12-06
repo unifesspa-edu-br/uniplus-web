@@ -1,5 +1,17 @@
 import type { CatalogoMockado } from '../support/responder';
 
+export const CONSEQUENCIAS_DO_DESCUMPRIMENTO = [
+  { codigo: 'ELIMINA_DO_PROCESSO', rotulo: 'Eliminação do processo' },
+  { codigo: 'RETIRA_A_MODALIDADE', rotulo: 'Retirada da modalidade' },
+  { codigo: 'RETIRA_O_ACRESCIMO', rotulo: 'Retirada só do acréscimo' },
+  {
+    codigo: 'SEM_EFEITO_NO_RESULTADO',
+    rotulo: 'Sem efeito no resultado',
+    descricao:
+      'O documento continua avaliado e validado pela banca; o não envio ou a não aceitação não muda o resultado da pessoa candidata.',
+  },
+];
+
 export const VOCABULARIOS_DA_COMPROVACAO: readonly CatalogoMockado[] = [
   [
     'selecao/vocabularios/escolhas-prazo-emissao',
@@ -59,12 +71,5 @@ export const VOCABULARIOS_DA_COMPROVACAO: readonly CatalogoMockado[] = [
     'selecao/vocabularios/criterios-distincao-apresentacoes',
     [{ codigo: 'COMPETENCIA_MENSAL', rotulo: 'Competência mensal' }],
   ],
-  [
-    'selecao/vocabularios/consequencias-do-descumprimento',
-    [
-      { codigo: 'ELIMINA_DO_PROCESSO', rotulo: 'Eliminação do processo' },
-      { codigo: 'RETIRA_A_MODALIDADE', rotulo: 'Retirada da modalidade' },
-      { codigo: 'RETIRA_O_ACRESCIMO', rotulo: 'Retirada só do acréscimo' },
-    ],
-  ],
+  ['selecao/vocabularios/consequencias-do-descumprimento', CONSEQUENCIAS_DO_DESCUMPRIMENTO],
 ];

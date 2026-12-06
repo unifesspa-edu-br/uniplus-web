@@ -1,3 +1,4 @@
+import { ROTULO_DA_CONSEQUENCIA_VAZIA } from '../cronograma/catalogos/opcao-de-consequencia';
 import { OperadorCodigo } from '@uniplus/shared-data/selecao';
 import { descreverCondicao } from '@uniplus/shared-inscricao/formulario';
 
@@ -275,7 +276,7 @@ export function rotuloDaConsequencia(
   opcoes: readonly { readonly codigo: string; readonly rotulo: string }[],
 ): string {
   if (valor === '' && obrigatorio) return 'Nada além de faltar o documento obrigatório';
-  if (valor === '') return 'Não decide sozinha';
+  if (valor === '') return ROTULO_DA_CONSEQUENCIA_VAZIA;
   return opcoes.find((opcao) => opcao.codigo === valor)?.rotulo ?? '';
 }
 

@@ -7,7 +7,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
-import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { AjudaDaOpcaoComponent, ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
@@ -28,7 +28,7 @@ const CODIGO_REPETIDO = 'Já existe um formulário com este código.';
  */
 @Component({
   selector: 'sel-cabecalho-do-formulario',
-  imports: [ValorEmConsultaComponent],
+  imports: [AjudaDaOpcaoComponent, ValorEmConsultaComponent],
   templateUrl: './cabecalho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ':host { display: block; }',
@@ -57,11 +57,16 @@ export class CabecalhoDoFormularioComponent {
     return this.codigosEmUso().includes(texto) ? CODIGO_REPETIDO : null;
   });
 
+  private readonly consequenciaEscolhida = computed(() =>
+    this.consequencias
+      .consequencias()
+      .find((opcao) => opcao.codigo === this.aba().consequenciaDaFaltaDeEnvio),
+  );
   protected readonly rotuloDaConsequencia = computed(
-    () =>
-      this.consequencias
-        .consequencias()
-        .find((opcao) => opcao.codigo === this.aba().consequenciaDaFaltaDeEnvio)?.rotulo ?? null,
+    () => this.consequenciaEscolhida()?.rotulo ?? null,
+  );
+  protected readonly descricaoDaConsequencia = computed(
+    () => this.consequenciaEscolhida()?.descricao,
   );
 
   protected digitar(evento: Event): void {

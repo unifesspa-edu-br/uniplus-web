@@ -60,7 +60,7 @@ describe('SelectComponent', () => {
     if (encontrado === null) throw new Error('campo ausente');
     return encontrado;
   };
-  const apoios = (): HTMLElement[] => [...raiz().querySelectorAll<HTMLElement>('p.field__hint')];
+  const apoios = (): HTMLElement[] => [...raiz().querySelectorAll<HTMLElement>('.field__hint')];
   const textosReferidos = (): string[] =>
     (campo().getAttribute('aria-describedby') ?? '')
       .split(' ')
@@ -112,7 +112,7 @@ describe('SelectComponent', () => {
       expect(apoios()).toEqual([]);
     });
 
-    it('não há parágrafo de apoio sem opção escolhida', () => {
+    it('não há texto de apoio sem opção escolhida', () => {
       mostrar({ placeholderText: 'Todas' });
 
       expect(apoios()).toEqual([]);
@@ -302,6 +302,10 @@ describe('SelectComponent', () => {
       expect(campo().id).toBe('cfg-tipo');
       expect(raiz().querySelector('label')?.getAttribute('for')).toBe('cfg-tipo');
       expect(apoios()[0]?.id).toBe('cfg-tipo-hint');
+      fixture.componentInstance.writeValue(SituacaoDaVagaCodigo.aberta);
+      fixture.detectChanges();
+      expect(apoios()[1]?.id).toBe('cfg-tipo-description');
+      expect(campo().getAttribute('aria-describedby')).toBe('cfg-tipo-hint cfg-tipo-description');
     });
 
     it('sem id informado, gera um id próprio', () => {
