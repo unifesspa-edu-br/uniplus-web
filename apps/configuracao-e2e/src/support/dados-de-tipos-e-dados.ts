@@ -108,7 +108,7 @@ export const DADOS = [
       resolucao: {
         origem: { codigo: 'DECLARADO', rotulo: 'Declarado' },
         pontoResolucao: 'INSCRICAO',
-        binding: 'CAMPO_INSCRICAO:IDENTIDADE_GENERO',
+        binding: 'CAMPO_FORMULARIO:IDENTIDADE_GENERO',
       },
       protecao: {
         classificacao: {
@@ -162,7 +162,7 @@ export const DADOS = [
       resolucao: {
         origem: { codigo: 'DECLARADO', rotulo: 'Declarado' },
         pontoResolucao: 'INSCRICAO',
-        binding: 'CAMPO_INSCRICAO:RENDA',
+        binding: 'CAMPO_FORMULARIO:RENDA',
       },
       protecao: {
         classificacao: PROTECAO.classificacaoProtecao,

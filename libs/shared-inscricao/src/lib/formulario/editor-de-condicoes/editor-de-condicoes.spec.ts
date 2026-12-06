@@ -32,7 +32,7 @@ const CATALOGO: readonly DadoDoCatalogo[] = [
     codigo: 'PCD',
     nome: 'Pessoa com deficiência',
     dominio: { codigo: 'SIM_OU_NAO', rotulo: 'SIM_OU_NAO' },
-    binding: 'CAMPO_INSCRICAO:PCD',
+    binding: 'CAMPO_FORMULARIO:PCD',
     operadoresAdmitidos: SO_IGUALDADE,
   },
   {
@@ -47,7 +47,7 @@ const CATALOGO: readonly DadoDoCatalogo[] = [
     nome: 'Modalidade',
     dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
     valoresDominio: null,
-    binding: 'REGRA_DERIVACAO:MODALIDADE',
+    binding: 'REGRA_DE_CALCULO:MODALIDADE',
     operadoresAdmitidos: COM_LISTA,
   },
   {

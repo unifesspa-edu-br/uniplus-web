@@ -71,7 +71,7 @@ export function dado(
   return {
     ...DADO_DECLARADO,
     nome: patch.codigo,
-    binding: `CAMPO_INSCRICAO:${patch.codigo}`,
+    binding: `CAMPO_FORMULARIO:${patch.codigo}`,
     ...patch,
   } as unknown as DadoCandidatoComOperadores;
 }
@@ -92,7 +92,7 @@ export const RENDA = dado({
 export const MODALIDADE = dado({
   codigo: 'MODALIDADE',
   origem: ORIGEM_CALCULADA,
-  binding: 'REGRA_DERIVACAO:MODALIDADE',
+  binding: 'REGRA_DE_CALCULO:MODALIDADE',
   dominio: DADO_OPCAO,
   operadoresAdmitidos: PERTINENCIA,
 });

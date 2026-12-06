@@ -30,8 +30,8 @@ import type { FaseQueRespondeFormulario } from '../passos/formulario/obrigatorie
  */
 
 /** O prefixo do vínculo do agregado sobre grupo repetível; o sufixo é o dado de membro. */
-const VINCULO_AGREGACAO = 'AGREGACAO_GRUPO:';
-const VINCULO_REGRA_DERIVACAO = 'REGRA_DERIVACAO:';
+const VINCULO_RESUMO_DE_GRUPO = 'RESUMO_DE_GRUPO:';
+const VINCULO_REGRA_DE_CALCULO = 'REGRA_DE_CALCULO:';
 const VINCULO_INTEGRACAO = 'INTEGRACAO:';
 const NASCIMENTO_MEMBRO = 'DATA_NASCIMENTO_MEMBRO_FAMILIA';
 const IDADE_MEMBRO = 'IDADE_MEMBRO_FAMILIA';
@@ -124,7 +124,8 @@ export type RecusaDeFase =
  * produz. O dado de integração não tem quem o produza.
  */
 export function oProcessoResolve(dado: DadoComFase, producao: ProducaoDosDados): boolean {
-  if (dado.binding.startsWith(VINCULO_REGRA_DERIVACAO)) return producao.derivacoes.has(dado.codigo);
+  if (dado.binding.startsWith(VINCULO_REGRA_DE_CALCULO))
+    return producao.derivacoes.has(dado.codigo);
   if (dado.binding.startsWith(VINCULO_INTEGRACAO)) return false;
 
   const membro = membroDoAgregado(dado);
@@ -359,7 +360,7 @@ function dependenciasDoDado(dado: string, producao: ProducaoDosDados): readonly 
 }
 
 function membroDoAgregado(dado: Pick<DadoComFase, 'binding'>): string | null {
-  return dado.binding.startsWith(VINCULO_AGREGACAO)
-    ? dado.binding.slice(VINCULO_AGREGACAO.length)
+  return dado.binding.startsWith(VINCULO_RESUMO_DE_GRUPO)
+    ? dado.binding.slice(VINCULO_RESUMO_DE_GRUPO.length)
     : null;
 }

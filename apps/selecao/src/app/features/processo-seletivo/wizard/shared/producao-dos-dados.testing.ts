@@ -36,9 +36,9 @@ export const SEM_RENDA_MEMBRO_FAMILIA = dado('SEM_RENDA_MEMBRO_FAMILIA', {
   escopo: 'MEMBRO_GRUPO',
 });
 export const ALGUM_SEM_RENDA = dado('ALGUM_SEM_RENDA', {
-  binding: 'AGREGACAO_GRUPO:SEM_RENDA_MEMBRO_FAMILIA',
+  binding: 'RESUMO_DE_GRUPO:SEM_RENDA_MEMBRO_FAMILIA',
 });
-export const PERFIL = dado('PERFIL', { binding: 'REGRA_DERIVACAO:PERFIL' });
+export const PERFIL = dado('PERFIL', { binding: 'REGRA_DE_CALCULO:PERFIL' });
 export const CONVOCACAO = dado('MODALIDADE_CONVOCACAO', {
   dominio: DADO_OPCAO,
   fonteValores: VALORES_MODALIDADE,

@@ -16,7 +16,7 @@ import {
   MULTIVALORADO,
 } from './tipos';
 
-const BINDINGS_DE_CAMPO = ['CAMPO_INSCRICAO:', 'CAMPO_FORMULARIO:'];
+const BINDINGS_DE_CAMPO = ['CAMPO_FORMULARIO:'];
 
 /**
  * O tipo de campo do dado, que a API confere contra o domínio e a cardinalidade

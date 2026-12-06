@@ -36,7 +36,7 @@ describe('dadosParaAcrescentar', () => {
       dado('NOVO'),
       dado('DESATIVADO', { ativo: false }),
       dado('DE_MEMBRO', { escopo: 'MEMBRO_GRUPO' }),
-      dado('DERIVADO', { binding: 'REGRA_DERIVACAO:DERIVADO' }),
+      dado('DERIVADO', { binding: 'REGRA_DE_CALCULO:DERIVADO' }),
       dado('MUNICIPIO', {
         dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
         fonteValores: { codigo: 'MUNICIPIOS', rotulo: 'MUNICIPIOS' },

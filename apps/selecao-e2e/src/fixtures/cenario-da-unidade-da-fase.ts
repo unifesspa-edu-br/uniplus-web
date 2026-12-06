@@ -56,7 +56,6 @@ const DADO_DECLARADO_NA_INSCRICAO = {
   cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'Valor único' },
   valoresDominio: null,
   pontoResolucao: 'INSCRICAO',
-  binding: 'CAMPO',
   valoresDominioDeclarados: null,
   fonteValores: null,
   ativo: true,
@@ -78,6 +77,7 @@ function dadoDoCandidato([codigo, nome, dominio]: readonly string[], i: number) 
       nome,
       dominio: { codigo: dominio, rotulo: dominio },
       ...DADO_DECLARADO_NA_INSCRICAO,
+      binding: `CAMPO_FORMULARIO:${codigo}`,
     },
     operadoresAdmitidos: dominio === 'SIM_OU_NAO' ? IGUALDADE : [],
   };

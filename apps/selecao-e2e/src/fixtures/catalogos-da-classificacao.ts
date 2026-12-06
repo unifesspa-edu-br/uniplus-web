@@ -136,7 +136,7 @@ const DADOS_CANDIDATO = [
       cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'Valor único' },
       valoresDominio: ['BRANCA', 'PRETA', 'PARDA', 'INDIGENA', 'AMARELA'],
       pontoResolucao: 'INSCRICAO',
-      binding: 'CAMPO_INSCRICAO:COR_RACA',
+      binding: 'CAMPO_FORMULARIO:COR_RACA',
       valoresDominioDeclarados: null,
     },
     operadoresAdmitidos: [

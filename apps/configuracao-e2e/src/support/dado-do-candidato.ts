@@ -20,7 +20,7 @@ export const DADO = {
     resolucao: {
       origem: valorDaApi('DECLARADO'),
       pontoResolucao: 'INSCRICAO',
-      binding: 'CAMPO_INSCRICAO:TRABALHA',
+      binding: 'CAMPO_FORMULARIO:TRABALHA',
     },
     protecao: {
       classificacao: valorDaApi('PESSOAL'),

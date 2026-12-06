@@ -47,7 +47,7 @@ export function view(
 ): DadoCandidatoComOperadores {
   const { codigo } = parcial;
   const id = `00000000-0000-0000-0000-${codigo.length.toString().padStart(12, '0')}`;
-  const identidade = { id, nome: codigo, binding: `CAMPO_INSCRICAO:${codigo}` };
+  const identidade = { id, nome: codigo, binding: `CAMPO_FORMULARIO:${codigo}` };
   return { ...DADO_PADRAO, ...identidade, ...parcial } as DadoCandidatoComOperadores;
 }
 
@@ -90,7 +90,7 @@ export const MODALIDADE = view({
   nome: 'Modalidade de concorrência',
   origem: ORIGEM_CALCULADA,
   cardinalidade: VARIOS_VALORES,
-  binding: 'REGRA_DERIVACAO:MODALIDADE',
+  binding: 'REGRA_DE_CALCULO:MODALIDADE',
 });
 
 export const CONDICAO_ATENDIMENTO = view({

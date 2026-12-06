@@ -47,7 +47,7 @@ const DADOS_DO_CANDIDATO = [
       cardinalidade: { codigo: 'VALOR_UNICO', rotulo: 'Valor único' },
       valoresDominio: null,
       pontoResolucao: 'INSCRICAO',
-      binding: 'CAMPO_INSCRICAO:DATA_NASCIMENTO',
+      binding: 'CAMPO_FORMULARIO:DATA_NASCIMENTO',
       valoresDominioDeclarados: null,
     },
     operadoresAdmitidos: [],

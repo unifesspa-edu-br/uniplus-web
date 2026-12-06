@@ -14,7 +14,7 @@ const BAIXA_RENDA = dadoEscolhivel({
   codigo: 'BAIXA_RENDA',
   nome: 'Baixa renda',
   dominio: { codigo: 'SIM_OU_NAO', rotulo: 'SIM_OU_NAO' },
-  binding: 'CAMPO_INSCRICAO:baixaRenda',
+  binding: 'CAMPO_FORMULARIO:baixaRenda',
   operadoresAdmitidos: [{ codigo: 'IGUAL', rotulo: 'é' }],
 }) as DadoEscolhivel;
 const DADOS = new Map([[BAIXA_RENDA.codigo, BAIXA_RENDA]]);
