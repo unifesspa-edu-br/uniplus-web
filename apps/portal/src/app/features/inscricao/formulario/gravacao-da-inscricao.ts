@@ -191,7 +191,7 @@ export class GravacaoDaInscricao {
   ): InscricaoRequest {
     const corpo = corpoDaAvaliacao(inscricao, formulario.simulacao(), this.escolha.escolhidas());
     const formularios = this.leitura.formularios().map((f) => f.formulario);
-    const indicacao = this.escolha.cursoDaLista();
+    const indicacao = this.escolha.respostaDaLista();
     return corpoDaGravacao(corpo, formulario.termosAceitosPorFormulario(), formularios, indicacao);
   }
 

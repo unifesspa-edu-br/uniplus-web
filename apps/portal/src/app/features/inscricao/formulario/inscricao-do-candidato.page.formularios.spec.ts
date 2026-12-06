@@ -1,3 +1,4 @@
+import { escolherCurso } from './campo-de-curso.page.testing';
 import { HttpHeaders } from '@angular/common/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
@@ -260,12 +261,12 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
       cenario.servico.inscricao = inscricao(RESPONDIDA_NOS_DOIS);
       cenario.servico.recusaDoEnvio = recusaDoCursoEDoCampo('INSTITUICAO_DE_ORIGEM', ordem);
       const tela = await cenario.abrir();
-      await cenario.escolherCurso(tela, DIREITO.id);
+      await escolherCurso(cenario.fixture, tela, DIREITO.id);
 
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
       expect(aberto(tela, TITULO_ACADEMICO)).toBe(false);
-      expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta'));
+      expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta input'));
       const resumo = tela.querySelector('#inscricao-recusas-titulo')?.closest('section');
       expect(resumo?.textContent).toContain('Instituição não aceita.');
       await escolher(tela, 1);

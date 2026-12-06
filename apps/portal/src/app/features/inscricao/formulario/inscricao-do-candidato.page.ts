@@ -47,6 +47,7 @@ import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { tituloDoFormulario } from './formularios-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
+import { ERRO_LISTA_AUSENTE } from './lista-de-espera';
 import { valorGravadoDoAviso, valoresDoGrupoDoAviso } from './valores-do-aviso-de-edicao';
 import { codigoDoCampoDoAviso, orientacaoDoAviso } from './orientacao-do-aviso-de-edicao';
 import { PreenchimentoDosFormularios, type RecusaDoResumo } from './preenchimento-dos-formularios';
@@ -205,7 +206,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
   protected readonly motivoDoEnvioBloqueado = computed<string | null>(() => {
     const partes: string[] = [];
     if (this.escolha.semCurso()) partes.push('Escolha o curso.');
-    if (this.escolha.faltaLista()) partes.push('Falta responder à pergunta da lista de espera.');
+    if (this.escolha.faltaLista()) partes.push(ERRO_LISTA_AUSENTE);
     if (this.preenchimento.aguardaVerificacaoDosDocumentos()) partes.push(AGUARDE_A_VERIFICACAO);
     return partes.length > 0 ? partes.join(' ') : null;
   });

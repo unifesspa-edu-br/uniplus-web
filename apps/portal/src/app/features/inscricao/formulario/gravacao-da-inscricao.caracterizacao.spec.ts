@@ -41,7 +41,7 @@ function prepararAGravacao() {
   const servico = { salvar: vi.fn(), submeter: vi.fn(), obter: vi.fn() };
   const avaliacao = { revisao: vi.fn(() => 3), aplicarDaGravacao: vi.fn() };
   const escolha = {
-    cursoDaLista: () => null,
+    respostaDaLista: () => null,
     escolhidas: vi.fn(() => ({ ofertaCursoId: 'oferta-1', ofertaCursoSegundaOpcaoId: null })),
     limparRecusas: vi.fn(),
   };

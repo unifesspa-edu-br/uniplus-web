@@ -64,7 +64,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
         {
           provide: EscolhaDoCurso,
           useValue: {
-            cursoDaLista: () => null,
+            respostaDaLista: () => null,
             escolhidas: () => ({ ofertaCursoId: null, ofertaCursoSegundaOpcaoId: null }),
             limparRecusas: vi.fn(),
           },

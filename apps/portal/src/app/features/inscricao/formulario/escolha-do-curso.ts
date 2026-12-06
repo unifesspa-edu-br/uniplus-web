@@ -7,7 +7,7 @@ import type { OfertasEscolhidas } from './corpo-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 import {
   alternativasDaListaDeEspera,
-  cursoDaListaDeEspera,
+  ERRO_LISTA_AUSENTE,
   resumoDaListaDeEspera,
 } from './lista-de-espera';
 import {
@@ -139,7 +139,6 @@ export class EscolhaDoCurso {
     () => this.indicaListaDeEspera() && this.respostaDaLista() === null,
   );
   readonly avisoDaLista = linkedSignal<string | null>(() => this.zeradoNaCarga());
-  readonly cursoDaLista = computed(() => cursoDaListaDeEspera(this.respostaDaLista()));
   readonly alternativasDaLista = computed(() =>
     alternativasDaListaDeEspera(this.ofertaEscolhidaValida(), this.segundaOfertaValida()),
   );
@@ -256,7 +255,7 @@ export class EscolhaDoCurso {
   }
 
   private limparListaDeEspera(): string | null {
-    if (this.cursoDaLista() === null) return null;
+    if (this.respostaDaLista() === null) return null;
     const aviso = 'A indicação da lista de espera foi limpa. Escolha novamente.';
     this.respostaDaLista.set(null);
     this.avisoDaLista.set(aviso);
@@ -274,7 +273,7 @@ export class EscolhaDoCurso {
   }
 
   recusarListaAusente(): void {
-    this.erroDaLista.set('Falta responder à pergunta da lista de espera.');
+    this.erroDaLista.set(ERRO_LISTA_AUSENTE);
     this.pedidoDeFoco.set({ primeira: false });
   }
 

@@ -47,10 +47,11 @@ test('uma oferta apresenta o nome completo devolvido pela API', async ({ page })
 test('a escolha apresenta os nomes completos devolvidos pela API', async ({ page }) => {
   const nomes = await nomesDasOfertas(page, 2);
   expect(nomes).toHaveLength(2);
-  const seletor = page.locator('#inscricao-oferta');
+  const seletor = page.locator('#inscricao-oferta input');
   await expect(seletor).toBeVisible();
-  const textos = await seletor.locator('option').allTextContents();
-  expect(textos.slice(1).map((texto) => texto.trim())).toEqual(
+  await seletor.focus();
+  const textos = await page.locator('#inscricao-oferta [role=option]').allTextContents();
+  expect(textos.map((texto) => texto.trim())).toEqual(
     [...nomes].sort((a, b) => a.localeCompare(b, 'pt-BR')),
   );
 });

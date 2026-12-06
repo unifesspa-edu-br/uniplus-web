@@ -30,17 +30,20 @@ async function abrirComIndicacao(page: Page, indica: boolean): Promise<void> {
 
 const pergunta = 'Em qual curso você quer ficar na lista de espera?';
 
-test('edital que pede mostra a pergunta sem resposta e aceita não participar pelo teclado', async ({
+test('edital que pede mostra a pergunta sem resposta e apresenta apenas cursos', async ({
   page,
 }) => {
   await abrirComIndicacao(page, true);
+  const primeira = page.locator('#inscricao-oferta input');
+  await primeira.focus();
+  await primeira.press('ArrowDown');
+  await primeira.press('Enter');
   const grupo = page.getByRole('radiogroup', { name: pergunta });
   await expect(grupo).toBeVisible();
   await expect(grupo.locator('input:checked')).toHaveCount(0);
-  const naoParticipar = grupo.getByRole('radio', { name: 'Não quero participar' });
-  await naoParticipar.focus();
-  await page.keyboard.press('Space');
-  await expect(naoParticipar).toBeChecked();
+  await expect(grupo.getByRole('radio', { name: 'Não quero participar' })).toHaveCount(0);
+  await expect(grupo.getByRole('radio', { name: /^Apenas / })).toHaveCount(1);
+  await expect(grupo.getByRole('radio')).toHaveCount(1);
 });
 
 test('edital que não pede não mostra a pergunta', async ({ page }) => {

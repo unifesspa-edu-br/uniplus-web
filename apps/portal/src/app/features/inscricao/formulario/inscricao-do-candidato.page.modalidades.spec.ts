@@ -1,3 +1,4 @@
+import { escolherCurso } from './campo-de-curso.page.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
 import { passarOTempo } from '@uniplus/shared-testing';
@@ -79,7 +80,7 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(cenario.servico.avaliacoes).toHaveLength(1);
   });
 
-  it('a consulta de avaliação leva a oferta escolhida na tela, ou null quando não há escolha', async () => {
+  it('a consulta de avaliação leva a oferta escolhida na tela', async () => {
     cenario.servico.formularios = [COM_MODALIDADES];
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     cenario.servico.inscricao = inscricao({ ofertaCursoId: DIREITO.id });
@@ -95,10 +96,13 @@ describe('InscricaoDoCandidatoPage', () => {
     await cenario.irAoPasso(tela, 'Dados pessoais');
     await digitar('Ariel Drumond');
     await cenario.irAoPasso(tela, 'Curso');
-    await cenario.escolherCurso(tela, '');
+    await escolherCurso(cenario.fixture, tela, MEDICINA.id);
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
-    expect(cenario.servico.avaliacoes.map((a) => a.ofertaCursoId)).toEqual([DIREITO.id, null]);
+    expect(cenario.servico.avaliacoes.map((a) => a.ofertaCursoId)).toEqual([
+      DIREITO.id,
+      MEDICINA.id,
+    ]);
   });
 
   it('trocar a oferta no seletor consulta a avaliação de novo com a oferta nova e as respostas gravadas', async () => {
@@ -110,7 +114,7 @@ describe('InscricaoDoCandidatoPage', () => {
     });
     const tela = await cenario.abrir();
 
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
     expect(cenario.servico.avaliacoes).toHaveLength(1);

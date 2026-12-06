@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { edicoesNaoSalvas, reaplicarEdicoes } from './edicoes-nao-salvas';
-import { NAO_PARTICIPAR } from './lista-de-espera';
 import { DIREITO, MEDICINA, inscricao } from './inscricao-do-candidato.page.testing';
 import type { InscricaoCarregada } from './leitura-da-inscricao';
 
@@ -19,7 +18,7 @@ function carga(indica = true): InscricaoCarregada {
 }
 
 describe('resposta da lista de espera no conflito', () => {
-  it.each([MEDICINA.id, NAO_PARTICIPAR])('reaplica a resposta %s', (resposta) => {
+  it.each([MEDICINA.id])('reaplica a resposta %s', (resposta) => {
     const antes = carga();
     const edicoes = edicoesNaoSalvas(antes, {
       simulacao: {},

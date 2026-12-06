@@ -1,3 +1,4 @@
+import { escolherCurso } from './campo-de-curso.page.testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { FORMULARIO_DE_INSCRICAO_MOCK, comFormulario } from './inscricao-do-candidato.testing';
@@ -63,10 +64,7 @@ describe('retificação durante a inscrição', () => {
   it('informa o curso adotado quando a retificação deixa uma oferta', async () => {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     const tela = await cenario.abrir();
-    const selecao = tela.querySelector<HTMLSelectElement>('select');
-    if (!selecao) throw new Error('Seleção de curso não encontrada');
-    selecao.value = DIREITO.id;
-    selecao.dispatchEvent(new Event('change'));
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     cenario.servico.ofertas = [MEDICINA];
     cenario.servico.inscricao = inscricao({ eTag: '"nova"', versaoFormularioId: 'versao-2' });
     cenario.servico.salvar = () =>

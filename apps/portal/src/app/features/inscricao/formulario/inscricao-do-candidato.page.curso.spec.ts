@@ -1,3 +1,4 @@
+import { escolherCurso } from './campo-de-curso.page.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HttpHeaders } from '@angular/common/http';
 import { type ProblemValidationError, apiFailure } from '@uniplus/shared-core/http';
@@ -42,27 +43,29 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(passos(tela)[0].getAttribute('aria-current')).toBe('step');
     expect(tela.querySelector('#inscricao-oferta-erro')).not.toBeNull();
 
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     await cenario.clicar(botao(tela, 'Avançar para'));
     expect(passos(tela)[1].getAttribute('aria-current')).toBe('step');
   });
 
   it('o seletor de curso só aparece quando o processo oferece mais de um', async () => {
     let tela = await cenario.abrir();
-    expect(tela.querySelector('#inscricao-oferta')).toBeNull();
+    expect(tela.querySelector('#inscricao-oferta input')).toBeNull();
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].ofertaCursoId).toBe(MEDICINA.id);
 
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     tela = await cenario.abrir();
-    expect(tela.querySelector('#inscricao-oferta')).not.toBeNull();
+    expect(tela.querySelector('#inscricao-oferta input')).not.toBeNull();
   });
 
   it('o seletor da 1ª opção declara que o curso é obrigatório', async () => {
     cenario.servico.ofertas = [MEDICINA, DIREITO];
     const tela = await cenario.abrir();
 
-    expect(tela.querySelector('#inscricao-oferta')?.getAttribute('aria-required')).toBe('true');
+    expect(tela.querySelector('#inscricao-oferta input')?.getAttribute('aria-required')).toBe(
+      'true',
+    );
   });
 
   /** O texto do elemento com quebras de linha e espaços repetidos juntados num espaço só. */
@@ -99,7 +102,7 @@ describe('InscricaoDoCandidatoPage', () => {
     );
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     await cenario.irAoPasso(tela, 'Dados pessoais');
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     return tela;
@@ -108,11 +111,11 @@ describe('InscricaoDoCandidatoPage', () => {
   it('a recusa da oferta pela API marca o passo Curso, mostra a mensagem no campo e leva o foco até ele', async () => {
     const tela = await enviarComOfertaRecusada();
 
-    const select = tela.querySelector('#inscricao-oferta') as HTMLSelectElement;
+    const select = tela.querySelector('#inscricao-oferta input') as HTMLInputElement;
     expect(normalizado(tela, '#inscricao-oferta-erro')).toBe(
       'Este curso não é oferecido neste processo.',
     );
-    expect(select.getAttribute('aria-describedby')).toBe('inscricao-oferta-erro');
+    expect(select.getAttribute('aria-describedby')?.split(' ')).toContain('inscricao-oferta-erro');
     expect(document.activeElement).toBe(select);
     expect(passos(tela)[0].textContent).toContain('(com resposta recusada)');
   });
@@ -122,7 +125,7 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.recusaDoEnvio = recusaCom(...DAS_DUAS_OPCOES_E_SEM_CAMPO);
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     await cenario.irAoPasso(tela, 'Dados pessoais');
 
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
@@ -186,12 +189,12 @@ describe('InscricaoDoCandidatoPage', () => {
     );
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     await cenario.irAoPasso(tela, 'Dados pessoais');
 
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
-    const select = tela.querySelector('#inscricao-oferta') as HTMLSelectElement;
+    const select = tela.querySelector('#inscricao-oferta input') as HTMLInputElement;
     expect(select).not.toBeNull();
     expect(tela.querySelector('#inscricao-oferta-erro')).not.toBeNull();
     expect(document.activeElement).toBe(select);
@@ -246,7 +249,7 @@ describe('InscricaoDoCandidatoPage', () => {
 
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(passos(tela)[0].getAttribute('aria-current')).toBe('step');
-    expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta'));
+    expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta input'));
   });
 
   it('sem curso e com campo a corrigir o clique no envio leva ao seletor do curso e não grava', async () => {
@@ -260,7 +263,7 @@ describe('InscricaoDoCandidatoPage', () => {
     await passarOTempo(0);
 
     expect(cenario.servico.enviados).toHaveLength(0);
-    expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta'));
+    expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta input'));
   });
 
   it('o curso é o primeiro passo quando há mais de uma oferta e não há seletor fora do indicador', async () => {
@@ -271,8 +274,10 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(passos(tela)[0].textContent).toContain('Curso');
     expect(passos(tela)[1].textContent).toContain('Dados pessoais');
     expect(passos(tela)[0].getAttribute('aria-current')).toBe('step');
-    expect(tela.querySelector('insc-formulario-do-candidato #inscricao-oferta')).not.toBeNull();
-    expect(tela.querySelector('ui-page-header ~ #inscricao-oferta')).toBeNull();
+    expect(
+      tela.querySelector('insc-formulario-do-candidato #inscricao-oferta input'),
+    ).not.toBeNull();
+    expect(tela.querySelector('ui-page-header ~ #inscricao-oferta input')).toBeNull();
   });
 
   it('com uma oferta só, o curso gravado que saiu do processo cede lugar à oferta que resta', async () => {
@@ -313,7 +318,7 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.recusaDoEnvio = problema(0, 'uniplus.client.network_error');
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
 
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     cenario.servico.recusaDoEnvio = null;

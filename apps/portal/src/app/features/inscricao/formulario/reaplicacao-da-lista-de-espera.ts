@@ -1,6 +1,5 @@
 import type { OfertasEscolhidas } from './corpo-da-inscricao';
 import type { InscricaoCarregada } from './leitura-da-inscricao';
-import { NAO_PARTICIPAR } from './lista-de-espera';
 import type { AvisoDeEdicao, EdicoesNaoSalvas } from './tipos-das-edicoes-nao-salvas';
 
 const avisoDaLista: AvisoDeEdicao = {
@@ -13,10 +12,7 @@ const avisoDaLista: AvisoDeEdicao = {
 
 function respostaDisponivel(valor: string | null, ofertas: OfertasEscolhidas): boolean {
   return (
-    valor === null ||
-    valor === NAO_PARTICIPAR ||
-    valor === ofertas.ofertaCursoId ||
-    valor === ofertas.ofertaCursoSegundaOpcaoId
+    valor === null || valor === ofertas.ofertaCursoId || valor === ofertas.ofertaCursoSegundaOpcaoId
   );
 }
 
