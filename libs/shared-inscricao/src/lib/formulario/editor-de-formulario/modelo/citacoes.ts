@@ -14,6 +14,7 @@ import { type DadoEscolhivel } from '../../editor-de-condicoes/condicoes/dados-e
 import { ofertaComCitacoes } from '../../editor-de-condicoes/condicoes/oferta-com-citacoes';
 import { ehNegacao } from '../../formulario-do-candidato/interpretador/predicado';
 import { primeiraOrdemDaPagina } from './ordem-das-entradas';
+import { dependenciasColetadas } from './dependencias-de-membro';
 import {
   ConteudoDoFormulario,
   ExibicaoEObrigatoriedade,
@@ -77,6 +78,7 @@ export interface ValoresDaTela {
   readonly comMunicipios: boolean;
   readonly modalidades?: ModalidadesOferecidas | null;
   readonly lugar?: LugarDaCitacao;
+  readonly camposAnterioresDoGrupo?: ReadonlySet<string>;
 }
 
 /**
@@ -89,12 +91,23 @@ export function dadosOferecidos(
   predicados: readonly PredicadoNoWire[],
   valores: ValoresDaTela = { comMunicipios: false },
 ): readonly DadoEscolhivel[] {
-  const permitidos = new Set(
-    catalogo.filter((dado) => dadoCitavel(dado, citaveis, valores)).map((dado) => dado.codigo),
-  );
+  const permitidos = codigosCitaveis(catalogo, citaveis, valores);
   const dados = dadosComCitacoes(catalogo, permitidos, predicados, valores);
   const rotulos = rotulosDeModalidade(catalogo, valores.modalidades?.rotulos ?? new Map());
   return comRotulosDosValores(dados, rotulos);
+}
+
+function codigosCitaveis(
+  catalogo: readonly DadoDoFormulario[],
+  citaveis: ReadonlySet<string>,
+  valores: ValoresDaTela,
+): ReadonlySet<string> {
+  const catalogoPorCodigo = new Map(catalogo.map((dado) => [dado.codigo, dado]));
+  return new Set(
+    catalogo
+      .filter((dado) => dadoCitavel(dado, citaveis, valores, catalogoPorCodigo))
+      .map((dado) => dado.codigo),
+  );
 }
 
 function dadosComCitacoes(
@@ -126,13 +139,27 @@ function dadoCitavel(
   dado: DadoDoFormulario,
   citaveis: ReadonlySet<string>,
   valores: ValoresDaTela,
+  catalogo: ReadonlyMap<string, DadoDoFormulario>,
 ): boolean {
   if (ehDadoDeCampo(dado.binding)) return citaveis.has(dado.codigo);
   if (!ehDadoCalculado(dado.binding)) return false;
-  if (ehCampoDeMembro(dado) && !citaveis.has(dado.codigo)) return false;
+  if (ehCampoDeMembro(dado)) return membroCitavel(dado, valores, catalogo);
   return valores.lugar === undefined
     ? citaveis.has(dado.codigo)
     : dadoCalculadoCitavel(dado, valores.lugar);
+}
+
+function membroCitavel(
+  dado: DadoDoFormulario,
+  valores: ValoresDaTela,
+  catalogo: ReadonlyMap<string, DadoDoFormulario>,
+): boolean {
+  return (
+    valores.camposAnterioresDoGrupo !== undefined &&
+    valores.lugar?.pontosConhecidos != null &&
+    dadoCalculadoCitavel(dado, valores.lugar) &&
+    dependenciasColetadas(dado, catalogo, valores.camposAnterioresDoGrupo)
+  );
 }
 
 /**

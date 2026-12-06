@@ -5,8 +5,10 @@ import {
   PROPRIO_CANDIDATO,
 } from '../../formulario-do-candidato/interpretador/ocorrencia-do-candidato';
 import { campoNovo } from './catalogo-de-campos';
+import { nomesDoCatalogo } from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { recusaDaCitacaoPosterior } from './conferencia-de-ordem';
 import { citaveisAntesDe, dadosCitadosPeloCampo, todosOsCampos } from './citacoes';
+import { camposExigidosPelaCitacao } from './dependencias-de-membro';
 import { nomeDoDado } from './codigos';
 import { LIMITES_DO_FORMULARIO, REGRAS_INICIAIS } from './constantes';
 import { ordemNoFimDaSecao, renumerar } from './ordem-das-entradas';
@@ -188,9 +190,9 @@ export function comCampoDoGrupo(
 export function removerCampoDoGrupo(
   grupo: GrupoDoFormulario,
   dadoCodigo: string,
-  nomes: ReadonlyMap<string, string>,
+  catalogo: readonly DadoDoFormulario[],
 ): ResultadoDoGrupo {
-  const recusa = recusaDaRemocaoDoCampo(grupo, dadoCodigo, nomes);
+  const recusa = recusaDaRemocaoDoCampo(grupo, dadoCodigo, catalogo);
   if (recusa !== null) return { ok: false, recusa };
   const restantes = camposDoGrupo(grupo).filter((campo) => campo.dadoCodigo !== dadoCodigo);
   return { ok: true, grupo: comCamposRenumerados(grupo, restantes) };
@@ -199,33 +201,37 @@ export function removerCampoDoGrupo(
 function recusaDaRemocaoDoCampo(
   grupo: GrupoDoFormulario,
   dadoCodigo: string,
-  nomes: ReadonlyMap<string, string>,
+  catalogo: readonly DadoDoFormulario[],
 ): string | null {
   if (grupo.subitens.length <= 1)
     return 'O grupo precisa de ao menos um campo: remova o grupo inteiro se não precisar dele.';
   if (grupo.ocorrencias.incluiCandidato && dadoCodigo === DADO_PARENTESCO)
     return 'O grupo inclui o candidato e precisa do parentesco: é por ele que se reconhece a ocorrência do candidato.';
-  const quem = campoQueCita(grupo, dadoCodigo);
-  return quem === undefined
-    ? null
-    : `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: o campo “${quem.apresentacao.rotulo}” cita esse campo.`;
+  const quem = campoQueCita(grupo, dadoCodigo, catalogo);
+  if (!quem) return null;
+  return mensagemDaRemocao(quem, dadoCodigo, catalogo);
 }
 
-function campoQueCita(grupo: GrupoDoFormulario, dadoCodigo: string): ItemDoFormulario | undefined {
-  return grupo.subitens.find(
-    (campo) => campo.dadoCodigo !== dadoCodigo && dadosCitadosPeloCampo(campo).includes(dadoCodigo),
-  );
+function mensagemDaRemocao(
+  quem: CitacaoDoCampo,
+  dadoCodigo: string,
+  catalogo: readonly DadoDoFormulario[],
+): string {
+  const nomes = nomesDoCatalogo(catalogo);
+  const inicio = `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: o campo “${quem.campo.apresentacao.rotulo}”`;
+  const orientacao =
+    ' Antes de remover, altere a regra que cita esse dado (condição ou restrição).';
+  return quem.citado === quem.exigido
+    ? `${inicio} cita esse campo.${orientacao}`
+    : `${inicio} cita “${nomeDoDado(nomes, quem.citado)}”, calculado a partir desse campo.${orientacao}`;
 }
 
-/**
- * Troca o campo do grupo de lugar com o vizinho. Recusa quando um campo passaria a citar outro do
- * grupo que vem nele ou depois dele: a ocorrência ainda não teria a resposta.
- */
+/** Troca o campo do grupo de lugar com o vizinho. */
 export function moverCampoNoGrupo(
   grupo: GrupoDoFormulario,
   dadoCodigo: string,
   direcao: -1 | 1,
-  nomes: ReadonlyMap<string, string>,
+  catalogo: readonly DadoDoFormulario[],
 ): ResultadoDoGrupo {
   const campos = [...camposDoGrupo(grupo)];
   const indice = campos.findIndex((campo) => campo.dadoCodigo === dadoCodigo);
@@ -233,35 +239,84 @@ export function moverCampoNoGrupo(
   if (indice < 0 || alvo < 0 || alvo >= campos.length)
     return { ok: false, recusa: 'Não é possível mover nessa direção.' };
   [campos[indice], campos[alvo]] = [campos[alvo], campos[indice]];
-  return comCamposEmOrdem(grupo, campos, nomes);
+  return comCamposEmOrdem(grupo, campos, catalogo);
 }
 
-/**
- * O grupo com os campos na ordem dada, renumerados — ou a recusa, quando um campo citaria outro do
- * grupo que vem nele ou depois dele: a ocorrência ainda não teria a resposta (`CitaDadoPosterior`).
- */
+/** Renumera os campos, recusando uma nova citação de campo posterior. */
 export function comCamposEmOrdem(
   grupo: GrupoDoFormulario,
   campos: readonly ItemDoFormulario[],
-  nomes: ReadonlyMap<string, string>,
+  catalogo: readonly DadoDoFormulario[],
 ): ResultadoDoGrupo {
-  const posterior = citacaoPosteriorNoGrupo(campos);
+  const posterior = citacaoPosteriorNoGrupo(campos, grupo, catalogo);
   if (posterior === null) return { ok: true, grupo: comCamposRenumerados(grupo, campos) };
+  const nomes = nomesDoCatalogo(catalogo);
   const descricao = `“${posterior.campo.apresentacao.rotulo}”`;
-  return { ok: false, recusa: recusaDaCitacaoPosterior(descricao, posterior.citado, nomes) };
+  const recusa =
+    posterior.citado === posterior.exigido
+      ? recusaDaCitacaoPosterior(descricao, posterior.citado, nomes)
+      : `${descricao} cita “${nomeDoDado(nomes, posterior.citado)}”, calculado a partir de “${nomeDoDado(nomes, posterior.exigido)}”, que ficaria depois. Mantenha “${nomeDoDado(nomes, posterior.exigido)}” antes de ${descricao} ou altere a regra que cita o dado (condição ou restrição).`;
+  return { ok: false, recusa };
+}
+
+type CitacaoDoCampo = { campo: ItemDoFormulario; citado: string; exigido: string };
+
+function citacoesDoCampo(
+  campo: ItemDoFormulario,
+  catalogo: ReadonlyMap<string, DadoDoFormulario>,
+): CitacaoDoCampo[] {
+  return dadosCitadosPeloCampo(campo)
+    .filter((citado) => citado !== campo.dadoCodigo)
+    .flatMap((citado) =>
+      camposExigidosPelaCitacao(citado, catalogo).map((exigido) => ({ campo, citado, exigido })),
+    );
+}
+
+function campoQueCita(
+  grupo: GrupoDoFormulario,
+  codigo: string,
+  catalogo: readonly DadoDoFormulario[],
+): CitacaoDoCampo | undefined {
+  const porCodigo = new Map(catalogo.map((dado) => [dado.codigo, dado]));
+  const ordens = ordensDosCampos(grupo);
+  return grupo.subitens
+    .filter((campo) => campo.dadoCodigo !== codigo)
+    .flatMap((campo) => citacoesDoCampo(campo, porCodigo))
+    .find((c) => c.exigido === codigo && (c.citado === codigo || exigidoVemAntes(c, ordens)));
 }
 
 function citacaoPosteriorNoGrupo(
   campos: readonly ItemDoFormulario[],
-): { campo: ItemDoFormulario; citado: string } | null {
+  grupo: GrupoDoFormulario,
+  catalogo: readonly DadoDoFormulario[],
+): CitacaoDoCampo | null {
+  const anteriores = ordensDosCampos(grupo);
   const posicao = new Map(campos.map((campo, ordem) => [campo.dadoCodigo, ordem]));
-  for (const [ordem, campo] of campos.entries()) {
-    const citado = dadosCitadosPeloCampo(campo).find(
-      (dado) => (posicao.get(dado) ?? -Infinity) >= ordem && dado !== campo.dadoCodigo,
-    );
-    if (citado !== undefined) return { campo, citado };
-  }
-  return null;
+  const porCodigo = new Map(catalogo.map((dado) => [dado.codigo, dado]));
+  return (
+    campos
+      .flatMap((campo) => citacoesDoCampo(campo, porCodigo))
+      .find((c) => deixaDeVirAntes(c, anteriores, posicao)) ?? null
+  );
+}
+
+function deixaDeVirAntes(
+  citacao: CitacaoDoCampo,
+  anteriores: ReadonlyMap<string, number>,
+  novas: ReadonlyMap<string, number>,
+): boolean {
+  if (!novas.has(citacao.exigido)) return false;
+  return exigidoVemAntes(citacao, anteriores) && !exigidoVemAntes(citacao, novas);
+}
+
+function ordensDosCampos(grupo: GrupoDoFormulario): ReadonlyMap<string, number> {
+  return new Map(grupo.subitens.map((campo) => [campo.dadoCodigo, campo.ordem]));
+}
+
+function exigidoVemAntes(citacao: CitacaoDoCampo, ordens: ReadonlyMap<string, number>): boolean {
+  const exigido = ordens.get(citacao.exigido);
+  const citante = ordens.get(citacao.campo.dadoCodigo);
+  return exigido !== undefined && citante !== undefined && exigido < citante;
 }
 
 /**
@@ -273,12 +328,19 @@ export function dadosCitaveisPeloCampoDoGrupo(
   grupo: GrupoDoFormulario,
   dadoCodigo: string,
 ): ReadonlySet<string> {
-  const campos = camposDoGrupo(grupo);
-  const posicao = campos.findIndex((campo) => campo.dadoCodigo === dadoCodigo);
   return new Set([
     ...citaveisAntesDe(conteudo, grupo.ordem, null),
-    ...campos.slice(0, Math.max(posicao, 0)).map((campo) => campo.dadoCodigo),
+    ...camposAnterioresDoCampoDoGrupo(grupo, dadoCodigo),
   ]);
+}
+
+export function camposAnterioresDoCampoDoGrupo(
+  grupo: GrupoDoFormulario,
+  dadoCodigo: string,
+): ReadonlySet<string> {
+  const campos = camposDoGrupo(grupo);
+  const posicao = campos.findIndex((campo) => campo.dadoCodigo === dadoCodigo);
+  return new Set(campos.slice(0, Math.max(posicao, 0)).map((campo) => campo.dadoCodigo));
 }
 
 /** Os dados que a exibição e a obrigatoriedade do grupo podem citar: os conhecidos antes dele. */

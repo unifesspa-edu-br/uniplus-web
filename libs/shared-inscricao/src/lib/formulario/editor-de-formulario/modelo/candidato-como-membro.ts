@@ -36,14 +36,13 @@ export function incluirCandidatoComoMembro(
   return comCamposEmOrdem(
     { ...grupo, ocorrencias: comOcorrenciaDoCandidato(grupo.ocorrencias) },
     [comoParentescoDoCandidato(parentesco.campo), ...demais],
-    contexto.nomes,
+    contexto.catalogo,
   );
 }
 
-/** O que o parentesco precisa para entrar no grupo: o catálogo, os nomes e os dados já respondidos fora dele. */
+/** O que o parentesco precisa para entrar no grupo: o catálogo e os dados já respondidos fora dele. */
 export interface ContextoDoParentesco {
   readonly catalogo: readonly DadoDoFormulario[];
-  readonly nomes: ReadonlyMap<string, string>;
   readonly indisponiveis?: readonly string[];
 }
 

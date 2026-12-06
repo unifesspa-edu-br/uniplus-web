@@ -29,6 +29,7 @@ export interface DadoDoCatalogo {
   readonly dominio: CodigoComRotulo<string>;
   readonly valoresDominio?: readonly string[] | null;
   readonly binding: string;
+  readonly dependencias?: readonly string[];
   readonly pontoResolucao?: string;
   readonly origem?: CodigoComRotulo<string>;
   /**
