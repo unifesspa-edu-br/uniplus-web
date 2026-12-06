@@ -8,6 +8,7 @@ const caminhoReporterRegressao = path.join(
   workspaceRoot,
   'apps/regressao-e2e/src/relatorio/reporter-regressao.ts',
 );
+const capturarMidiaEmSucesso = process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true';
 
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src/specs' }),
@@ -18,8 +19,8 @@ export default defineConfig({
   reporter: [['line'], [caminhoReporterRegressao]],
   use: {
     trace: 'off',
-    video: 'off',
-    screenshot: 'off',
+    screenshot: capturarMidiaEmSucesso ? 'on' : 'only-on-failure',
+    video: capturarMidiaEmSucesso ? 'on' : 'off',
   },
   projects: [
     {
