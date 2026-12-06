@@ -75,6 +75,7 @@ export const PERMISSOES_DAS_TELAS = {
   'modelos-formulario': [configuracao.modelosFormularioConsultar],
   'simulador-de-formulario': [configuracao.modelosFormularioConsultar],
   'tipos-documento': [configuracao.tiposDocumentoManter],
+  'modelos-documento': [configuracao.modelosDocumentoManter],
   // Quem aprova decide; quem consulta e quem se manifesta (Encarregado de dados) só leem e opinam.
   'protecao-do-catalogo': [
     configuracao.protecaoDoCatalogoAprovar,

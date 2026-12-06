@@ -1,0 +1,172 @@
+import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  apiFailure,
+  SignedUploadClient,
+  ENDERECO_DE_ENVIO_VENCIDO,
+  ProblemI18nService,
+} from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import { ModelosDocumentoApi } from '@uniplus/shared-data/configuracao';
+import { EnvioDeArquivoDoModeloService } from './envio-de-arquivo-do-modelo.service';
+import { ARQUIVO, problemaModelo, falhaDeRede, ok } from './modelos-documento.testing';
+
+const inicio = {
+  id: 'a1',
+  urlEnvio: 'https://exemplo.test',
+  tipoDeMidia: 'application/pdf',
+  expiraEm: '2999-01-01T00:00:00Z',
+};
+const arquivo = new File(['pdf'], 'modelo.pdf');
+const api = { iniciarEnvio: vi.fn(), confirmarArquivo: vi.fn() };
+const storage = { enviar: vi.fn() };
+
+describe('envio de arquivo do modelo', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ModelosDocumentoApi, useValue: api },
+        { provide: SignedUploadClient, useValue: storage },
+      ],
+    });
+    api.iniciarEnvio.mockReturnValue(of(ok(inicio)));
+    storage.enviar.mockReturnValue(of(new HttpResponse({ status: 200 })));
+    api.confirmarArquivo.mockReturnValue(of(ok(ARQUIVO)));
+  });
+
+  it('registra, envia e confirma com chaves de idempotência', async () => {
+    const fases: string[] = [];
+    const resultado = await TestBed.inject(EnvioDeArquivoDoModeloService).enviar(
+      'm1',
+      arquivo,
+      (fase) => fases.push(fase),
+    );
+    expect(resultado).toEqual({ ok: true, arquivo: ARQUIVO });
+    expect(api.iniciarEnvio.mock.calls[0][1]).toEqual({
+      formato: 'PDF',
+      nomeArquivo: 'modelo.pdf',
+    });
+    expect(api.iniciarEnvio.mock.calls[0][2].get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
+    expect(api.confirmarArquivo.mock.calls[0][2].get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
+    expect(fases).toEqual(['registrando', 'enviando', 'confirmando']);
+  });
+
+  it.each(['inicio', 'confirmacao'])('devolve o título da recusa em %s', async (etapa) => {
+    const problema = problemaModelo();
+    const metodo = etapa === 'inicio' ? api.iniciarEnvio : api.confirmarArquivo;
+    metodo.mockReturnValue(of(apiFailure(problema, 422, new HttpHeaders())));
+    const resultado = await enviar();
+    expect(resultado).toEqual({ ok: false, mensagem: problema.title });
+    if (etapa === 'inicio') expect(storage.enviar).not.toHaveBeenCalled();
+  });
+
+  it('interrompe quando o endereço do armazenamento vence', async () => {
+    storage.enviar.mockReturnValue(throwError(() => ({ status: 403 })));
+    const resultado = await enviar();
+    expect(resultado).toMatchObject({
+      ok: false,
+      mensagem: ENDERECO_DE_ENVIO_VENCIDO,
+    });
+    expect(api.confirmarArquivo).not.toHaveBeenCalled();
+  });
+  it('orienta após falha no envio ao armazenamento', async () => {
+    storage.enviar.mockReturnValue(throwError(() => ({ status: 500 })));
+    const resultado = await enviar();
+    expect(resultado).toMatchObject({
+      ok: false,
+      mensagem: TestBed.inject(ProblemI18nService).semResposta().title,
+    });
+    expect(api.confirmarArquivo).not.toHaveBeenCalled();
+  });
+
+  it('usa nova chave ao repetir o início após falha', async () => {
+    api.iniciarEnvio.mockReturnValueOnce(of(falhaDeRede()));
+    await enviar();
+    await enviar();
+    expect(chave(api.iniciarEnvio, 0)).not.toBe(chave(api.iniciarEnvio, 1));
+  });
+
+  it('repete somente a confirmação incerta com o mesmo id e chave', async () => {
+    api.confirmarArquivo.mockReturnValueOnce(of(falhaDeRede()));
+    await enviar();
+    expect(await enviar()).toEqual({ ok: true, arquivo: ARQUIVO });
+    expect(api.iniciarEnvio).toHaveBeenCalledTimes(1);
+    expect(storage.enviar).toHaveBeenCalledTimes(1);
+    expect(api.confirmarArquivo).toHaveBeenCalledTimes(2);
+    expect(api.confirmarArquivo.mock.calls.map((chamada) => chamada.slice(0, 2))).toEqual([
+      ['m1', inicio.id],
+      ['m1', inicio.id],
+    ]);
+    expect(chave(api.confirmarArquivo, 0)).toBe(chave(api.confirmarArquivo, 1));
+  });
+
+  it('começa de novo com outra chave após confirmação recusada', async () => {
+    api.confirmarArquivo.mockReturnValueOnce(
+      of(apiFailure(problemaModelo(), 422, new HttpHeaders())),
+    );
+    await enviar();
+    await enviar();
+    expect(api.iniciarEnvio).toHaveBeenCalledTimes(2);
+    expect(storage.enviar).toHaveBeenCalledTimes(2);
+    expect(api.confirmarArquivo).toHaveBeenCalledTimes(2);
+    expect(chave(api.confirmarArquivo, 0)).not.toBe(chave(api.confirmarArquivo, 1));
+  });
+
+  it.each([
+    ['nome', new File(['pdf'], 'outro.pdf', { lastModified: arquivo.lastModified })],
+    ['tamanho', new File(['pdf maior'], arquivo.name, { lastModified: arquivo.lastModified })],
+    ['data', new File(['pdf'], arquivo.name, { lastModified: arquivo.lastModified + 1 })],
+    [
+      'conteúdo, com os mesmos atributos',
+      new File(['PDF'], arquivo.name, { lastModified: arquivo.lastModified }),
+    ],
+  ])('começa outro envio quando muda o %s do arquivo', async (_campo, outroArquivo) => {
+    api.confirmarArquivo.mockReturnValueOnce(of(falhaDeRede()));
+    await enviar();
+    await TestBed.inject(EnvioDeArquivoDoModeloService).enviar('m1', outroArquivo, () => undefined);
+    expect(api.iniciarEnvio).toHaveBeenCalledTimes(2);
+    expect(storage.enviar).toHaveBeenCalledTimes(2);
+    expect(chave(api.confirmarArquivo, 0)).not.toBe(chave(api.confirmarArquivo, 1));
+  });
+
+  it('começa outro envio para outro modelo após confirmação incerta', async () => {
+    api.confirmarArquivo.mockReturnValueOnce(of(falhaDeRede()));
+    await enviar();
+    await TestBed.inject(EnvioDeArquivoDoModeloService).enviar('m2', arquivo, () => undefined);
+    expect(api.iniciarEnvio).toHaveBeenCalledTimes(2);
+    expect(storage.enviar).toHaveBeenCalledTimes(2);
+    expect(chave(api.confirmarArquivo, 0)).not.toBe(chave(api.confirmarArquivo, 1));
+  });
+
+  it('devolve todas as causas de uma recusa acumulada', async () => {
+    api.iniciarEnvio.mockReturnValue(
+      of(
+        apiFailure(
+          problemaModelo({
+            title: '',
+            code: 'validacao',
+            errors: [
+              { code: 'formato', message: 'Formato inválido.' },
+              { code: 'nome', message: 'Nome inválido.' },
+            ],
+          }),
+          422,
+          new HttpHeaders(),
+        ),
+      ),
+    );
+    const resultado = await enviar();
+    expect(resultado.ok ? null : resultado.mensagem).toBe('Formato inválido. Nome inválido.');
+  });
+});
+
+function enviar() {
+  return TestBed.inject(EnvioDeArquivoDoModeloService).enviar('m1', arquivo, () => undefined);
+}
+
+function chave(metodo: typeof api.iniciarEnvio, indice: number): string {
+  return metodo.mock.calls[indice][2].get(IDEMPOTENCY_KEY_TOKEN);
+}
