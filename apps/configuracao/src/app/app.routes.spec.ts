@@ -85,6 +85,16 @@ describe('appRoutes — acesso pelas permissões efetivas', () => {
     expect(await ir('/protecao-do-catalogo')).toBe('/protecao-do-catalogo');
   });
 
+  it('protege a rota de modelos de documento pela permissão de manutenção', async () => {
+    concedidas.set(['configuracao:tipos-documento:manter']);
+    expect(await ir('/modelos-documento')).toBe('/acesso-negado');
+    const rota = appRoutes
+      .flatMap((item) => item.children ?? [])
+      .find((item) => item.path === 'modelos-documento');
+    expect(rota?.data?.['breadcrumb']).toBe('Modelo de documento');
+    expect(rota?.loadChildren).toBeDefined();
+  });
+
   it('sem nenhuma permissão, não abre o módulo e não quebra', async () => {
     expect(await ir('/')).toBe('/acesso-negado');
     expect(await ir('/campi')).toBe('/acesso-negado');

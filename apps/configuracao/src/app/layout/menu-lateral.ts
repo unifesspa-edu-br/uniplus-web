@@ -33,6 +33,12 @@ export const MENU_LATERAL: readonly GrupoDoMenu[] = [
         exact: true,
       },
       {
+        label: 'Modelo de documento',
+        icon: 'pi-file',
+        routerLink: '/modelos-documento',
+        exact: true,
+      },
+      {
         label: 'Proteção de dados dos tipos de documento e dos dados do candidato',
         icon: 'pi-verified',
         routerLink: '/protecao-do-catalogo',
