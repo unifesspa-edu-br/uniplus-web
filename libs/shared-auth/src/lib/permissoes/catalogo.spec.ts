@@ -99,3 +99,9 @@ describe('PERMISSAO.configuracao — proteção do catálogo', () => {
     ]);
   });
 });
+
+it('declara a permissão de manter modelos de documento', () => {
+  expect(PERMISSAO.configuracao.modelosDocumentoManter).toBe(
+    'configuracao:modelos-documento:manter',
+  );
+});
