@@ -1,0 +1,122 @@
+import { expect, test, type Page } from '@playwright/test';
+import { carregarConfiguracaoAmbiente } from '../config/ambiente';
+import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
+import { executarCenarioViaApi } from '../cliente/execucao-cenario';
+import { resolverProcessoParaExecucao } from '../cliente/processo-isolado';
+import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
+import type { CenarioRegressao } from '../config/tipos';
+import type { ComprovanteInscricaoApi, ReciboDaInscricaoApi } from '../cliente/cliente-selecao-api';
+
+function obterCenarioObrigatorio(id: string): CenarioRegressao {
+  const encontrado = carregarArquivoCenarios().cenarios.find((c) => c.id === id);
+  if (!encontrado) {
+    throw new Error(`Cenário obrigatório não encontrado na massa: ${id}`);
+  }
+  return encontrado;
+}
+
+function exigirRecibo(
+  recibo: ReciboDaInscricaoApi | undefined,
+  cenarioId: string,
+): ReciboDaInscricaoApi {
+  if (!recibo) {
+    throw new Error(`Envio do cenário ${cenarioId} não retornou recibo de comprovante.`);
+  }
+  return recibo;
+}
+
+function exigirDadosDoComprovante(comprovante: ComprovanteInscricaoApi | null): {
+  readonly numeroInscricao: string;
+  readonly hashIntegridade: string;
+  readonly cpfMascarado: string;
+} {
+  const numeroInscricao = comprovante?.inscricao?.envio.numeroInscricao;
+  const hashIntegridade = comprovante?.inscricao?.envio.hashIntegridade;
+  const cpfMascarado = comprovante?.candidato?.cpfMascarado;
+  if (!numeroInscricao || !hashIntegridade || !cpfMascarado) {
+    throw new Error('Comprovante emitido não trouxe número, hash de integridade ou CPF mascarado.');
+  }
+  return { numeroInscricao, hashIntegridade, cpfMascarado };
+}
+
+async function autenticarNoPortal(
+  page: Page,
+  usuario: string,
+  senha: string,
+  urlDestino: string,
+): Promise<void> {
+  await page.goto(urlDestino);
+  const campoUsuario = page.locator('#username');
+  const precisaLogin = await campoUsuario
+    .waitFor({ state: 'visible', timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (precisaLogin) {
+    await campoUsuario.fill(usuario);
+    await page.locator('#password').fill(senha);
+    await page.locator('#kc-login').click();
+  }
+  await expect(page).toHaveURL(new RegExp(urlDestino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+}
+
+test.describe('Regressão pela tela — Inscrição completa, lista de espera, comprovante e correção', () => {
+  test.describe.configure({ mode: 'serial' });
+
+  test('TELA-01 — PSR 2027: envia inscrição com lista de espera, confere comprovante emitido na tela e entra em correção', async ({
+    page,
+    request,
+  }, testInfo) => {
+    const config = carregarConfiguracaoAmbiente();
+    const cenario = obterCenarioObrigatorio('ESP-01-PSR-DUAS-OPCOES-SEGUNDA');
+    const processoId = await resolverProcessoParaExecucao(request, config, 'PSR_2027');
+    const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+    verificarResultadoDoCenario(cenario, executado);
+    const { inscricaoId, numeroDoComprovante } = exigirRecibo(executado.envio.recibo, cenario.id);
+    const dadosComprovante = exigirDadosDoComprovante(executado.comprovante);
+
+    const urlComprovante = `${config.portalBaseUrl}/inscricao/comprovante/${inscricaoId}/${numeroDoComprovante}`;
+    await autenticarNoPortal(
+      page,
+      config.credenciais.usuarioCandidato,
+      config.credenciais.senhaCandidato,
+      urlComprovante,
+    );
+    await expect(page.getByRole('heading', { level: 1, name: /Comprovante/i })).toBeVisible();
+    await expect(page.getByText(dadosComprovante.numeroInscricao)).toBeVisible();
+    await expect(page.getByText(dadosComprovante.hashIntegridade)).toBeVisible();
+    await expect(page.getByText(dadosComprovante.cpfMascarado)).toBeVisible();
+    await expect(page.getByText(/Lista de espera/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Imprimir comprovante/i })).toBeVisible();
+    await testInfo.attach('comprovante-psr-2027', {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: 'image/png',
+    });
+
+    await page.getByRole('link', { name: /Corrigir dados/i }).click();
+    await expect(page).toHaveURL(new RegExp(`/inscricao/${processoId}`));
+    await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Revisão e aceite/i })).toBeVisible();
+  });
+
+  test('TELA-02 — Medicina 2027: abre /inscricao/:id sem pergunta de lista de espera e exibe revisão com termos', async ({
+    page,
+    request,
+  }) => {
+    const config = carregarConfiguracaoAmbiente();
+    const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
+    const url = `${config.portalBaseUrl}/inscricao/${processoId}`;
+
+    await autenticarNoPortal(
+      page,
+      config.credenciais.usuarioCandidato,
+      config.credenciais.senhaCandidato,
+      url,
+    );
+    await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
+    await expect(page.getByText(/Em qual curso você quer ficar na lista de espera/i)).toHaveCount(
+      0,
+    );
+    await page.getByRole('button', { name: /Revisão e aceite/i }).click();
+    await expect(page.getByRole('checkbox').first()).toBeVisible();
+  });
+});
