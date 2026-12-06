@@ -1,0 +1,44 @@
+import {
+  SituacaoDoModeloDeDocumentoCodigo,
+  type ModeloDeDocumentoDto,
+} from '@uniplus/shared-data/configuracao';
+
+export const FORMATOS_DO_MODELO = ['PDF', 'DOCX', 'XLSX', 'ODT', 'ODS'] as const;
+export const TAMANHO_MAXIMO_DO_MODELO_MB = 10;
+export const ROTULO_DOS_FORMATOS = `${FORMATOS_DO_MODELO.slice(0, -1).join(', ')} ou ${FORMATOS_DO_MODELO.at(-1)}`;
+export const EXTENSOES_DO_MODELO = FORMATOS_DO_MODELO.map(
+  (formato) => `.${formato.toLowerCase()}`,
+).join(',');
+export const REGRAS_DO_ARQUIVO_DO_MODELO = {
+  tamanhoMaximoMb: TAMANHO_MAXIMO_DO_MODELO_MB,
+  extensoesAceitas: EXTENSOES_DO_MODELO,
+  tiposMimeAceitos: [],
+  soPelaExtensao: true,
+} as const;
+export type FormatoDoModelo = (typeof FORMATOS_DO_MODELO)[number];
+export const ORIENTACAO_RETIRAR_ULTIMO =
+  'Para retirar este arquivo, acrescente antes um arquivo de outro formato ou inative o modelo.';
+export const ORIENTACAO_TROCAR_UNICO =
+  'Cadastre um modelo novo com o arquivo novo e ative-o; o modelo anterior é inativado sozinho.';
+export const ORIENTACAO_ACRESCENTAR_ATIVO =
+  'O link aparece na página pública quando a cópia do arquivo termina.';
+export const ORIENTACAO_TIPO_BLOQUEADO =
+  'Este modelo está ativo. Para alterar o tipo de documento, inative o modelo primeiro.';
+
+export const ORIENTACAO_ATIVAR =
+  'Foi solicitada a ativação de um modelo sem nenhum arquivo confirmado. Envie e confirme ao menos um arquivo e ative o modelo de novo.';
+export const ORIENTACAO_UM_POR_FORMATO = 'Envie um arquivo por formato.';
+export const ORIENTACAO_TROCAR_FORMATO =
+  'Para trocar um formato, retire o arquivo atual e envie outro neste modelo.';
+
+export function podeAtivar(modelo: ModeloDeDocumentoDto): boolean {
+  return modelo.arquivos.length > 0;
+}
+
+export function estaAtivo(modelo: ModeloDeDocumentoDto): boolean {
+  return modelo.situacao.codigo === SituacaoDoModeloDeDocumentoCodigo.ATIVO;
+}
+
+export function podeRetirarArquivo(modelo: ModeloDeDocumentoDto): boolean {
+  return !estaAtivo(modelo) || modelo.arquivos.length > 1;
+}
