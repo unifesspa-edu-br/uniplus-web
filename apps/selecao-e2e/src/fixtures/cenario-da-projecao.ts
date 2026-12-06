@@ -31,7 +31,7 @@ import { inscreverPersona, type InscricaoCriada } from './inscricoes-reais';
  * garante que o cenário nasça com o catálogo vigente: reaproveitar um processo publicado antes de
  * uma reclassificação devolveria respostas de outra classe que a do catálogo que as specs leem.
  */
-const GERACAO = 'v2';
+const GERACAO = 'v3';
 const NOME_COM_PROVA = `Processo Seletivo Medicina 2027 (simulação da projeção, com prova, ${GERACAO})`;
 const NOME_SEM_INSCRICAO = 'E2E Processo Seletivo Medicina 2027 (sem inscrição)';
 const MODELO_COM_PROVA = '5e3d0006-0000-7000-8000-000000000003';
@@ -152,6 +152,10 @@ function iniciarTravaDePreparacao() {
   );
 }
 
+async function inscreverFernanda(processoId: string): Promise<InscricaoCriada> {
+  return inscreverPersona(processoId, 'fernanda.drumond', true, ['AUDITIVA', 'VISUAL']);
+}
+
 async function prepararCenarioDaProjecao(): Promise<CenarioDaProjecao> {
   await prepararAcessosDaSimulacao();
   await aprovarCatalogoInicial();
@@ -161,7 +165,7 @@ async function prepararCenarioDaProjecao(): Promise<CenarioDaProjecao> {
     MODELO_COM_PROVA,
   );
   const processoSemInscricaoId = await processoSemInscricao();
-  const fernanda = await inscreverPersona(processoId, 'fernanda.drumond', true);
+  const fernanda = await inscreverFernanda(processoId);
   const erick = await inscreverPersona(processoId, 'erick.ramos', false);
   return { processoId, nomeDoProcesso: NOME_COM_PROVA, processoSemInscricaoId, fernanda, erick };
 }

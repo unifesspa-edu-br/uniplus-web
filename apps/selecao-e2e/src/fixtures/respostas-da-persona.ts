@@ -51,19 +51,19 @@ interface Localidade {
   readonly uf: string;
 }
 
-export async function respostasDa(
+export async function respostasDaPessoaComTiposDeDeficiencia(
   p: Pessoa,
   token: string,
   comLaudo: boolean,
-  pedeCidadeDeProva: boolean,
+  opcoes: { pedeCidadeDeProva: boolean; tiposDeDeficiencia: readonly string[] },
 ): Promise<Record<string, unknown>> {
   const cep = p.cep.replace(/\D/g, '');
   const geo = await localidadeDoCep(cep, token);
   return {
     ...dadosDaPessoa(p, geo),
     ...escolaridade(),
-    ...acessibilidade(comLaudo),
-    ...(pedeCidadeDeProva ? { CIDADE_DE_PROVA: municipioDeProva() } : {}),
+    ...acessibilidade(comLaudo, opcoes.tiposDeDeficiencia),
+    ...(opcoes.pedeCidadeDeProva ? { CIDADE_DE_PROVA: municipioDeProva() } : {}),
   };
 }
 
@@ -157,10 +157,13 @@ function escolaridade(): Record<string, unknown> {
   };
 }
 
-function acessibilidade(comLaudo: boolean): Record<string, unknown> {
+function acessibilidade(
+  comLaudo: boolean,
+  tiposDeDeficiencia: readonly string[],
+): Record<string, unknown> {
   return {
     PCD: comLaudo,
-    ...(comLaudo ? { TIPO_DEFICIENCIA: 'AUDITIVA' } : {}),
+    ...(comLaudo ? { TIPO_DEFICIENCIA: tiposDeDeficiencia } : {}),
     CONCORRER_PCD: comLaudo,
     ...modalidadesDeConcorrencia(),
     SOLICITA_ATENDIMENTO_ESPECIALIZADO: comLaudo,

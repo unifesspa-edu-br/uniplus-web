@@ -189,7 +189,7 @@ export async function preencherDadosDoCandidato(
  * O modelo de inscrição sem prova não tem etapa presencial, então o formulário não oferece a seção
  * de atendimento especializado.
  */
-async function conferirSemAtendimentoEspecializado(page: Page): Promise<void> {
+export async function conferirSemAtendimentoEspecializado(page: Page): Promise<void> {
   const secoes = page.getByRole('navigation', { name: 'Seções do formulário' });
   await expect(secoes.getByRole('button', { name: 'Dados do candidato' })).toBeVisible();
   await expect(secoes.getByRole('button', { name: 'Atendimento especializado' })).toHaveCount(0);
@@ -285,7 +285,7 @@ async function escolherEdicaoDoEnem(page: Page): Promise<void> {
   }
 }
 
-async function preencherEnemEEnsinoMedio(page: Page): Promise<void> {
+export async function preencherEnemEEnsinoMedio(page: Page): Promise<void> {
   await irParaSecao(page, 'ENEM');
   await escolherEdicaoDoEnem(page);
   await irParaSecao(page, 'Ensino médio');
@@ -302,7 +302,7 @@ async function conferirCaminhoDoFator(page: Page): Promise<void> {
   await expect(residenciaDoFator).toHaveCount(0);
 }
 
-async function preencherFator(page: Page): Promise<void> {
+export async function preencherFator(page: Page): Promise<void> {
   await irParaSecao(page, 'Fator de Atenuação das Desigualdades de Acesso');
   const municipioDoFator = lista(
     page,
@@ -342,7 +342,7 @@ async function conferirModalidades(page: Page): Promise<void> {
   await expect(modalidades).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
 }
 
-async function conferirExigenciaDeComprovanteDeResidencia(
+export async function conferirExigenciaDeComprovanteDeResidencia(
   page: Page,
   exigeComprovante: boolean,
 ): Promise<void> {
@@ -368,7 +368,7 @@ async function revisarEAceitarTermos(page: Page): Promise<void> {
   await aceitarTermos(page);
 }
 
-async function aceitarTermos(page: Page): Promise<void> {
+export async function aceitarTermos(page: Page): Promise<void> {
   const termos = page
     .getByRole('article')
     .filter({ has: page.getByRole('checkbox', { name: /^Li e aceito/ }) });

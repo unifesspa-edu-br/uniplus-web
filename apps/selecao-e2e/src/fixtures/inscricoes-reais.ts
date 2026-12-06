@@ -1,5 +1,5 @@
 import { json } from './resposta-da-api';
-import { respostasDa, type Pessoa } from './respostas-da-persona';
+import { respostasDaPessoaComTiposDeDeficiencia, type Pessoa } from './respostas-da-persona';
 import { readFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { API_URL, PDF_MINIMO, enviarPelaUrlAssinada, tokenDaPersona } from '@uniplus/shared-e2e';
@@ -36,6 +36,7 @@ type RascunhoComSituacao = Rascunho & { situacao: { codigo: string; rotulo: stri
 interface Rascunho {
   readonly id: string;
   readonly eTag: string;
+  readonly formulario?: { readonly respostas?: Record<string, unknown> | null };
   readonly avaliacao: {
     readonly documentos: {
       readonly fases: readonly {
@@ -134,17 +135,18 @@ function aceitesDosTermos(
 /**
  * Inscreve a persona no processo. Com `comLaudo`, ela declara deficiência e envia o laudo
  * médico que o processo exige; devolve a inscrição já enviada. Repetir a chamada para quem
- * já tem inscrição enviada devolve a existente.
+ * já tem inscrição enviada devolve a existente se os tipos de deficiência forem os pedidos; senão falha.
  */
 export async function inscreverPersona(
   processoId: string,
   username: string,
   comLaudo: boolean,
+  tiposDeDeficiencia: readonly string[] = ['AUDITIVA'],
 ): Promise<InscricaoCriada> {
   const p = await pessoa(username);
   const token = await tokenDaPersona(username);
   const inscricao = new InscricaoDaPersona(processoId, username, token);
-  const rascunho = await inscricao.inscrever(p, comLaudo);
+  const rascunho = await inscricao.inscrever(p, comLaudo, tiposDeDeficiencia);
   return { username, inscricaoId: rascunho.id, cpf: p.cpf, rg: p.rg, nome: p.nome };
 }
 
@@ -152,6 +154,10 @@ interface FormularioDeInscricao {
   codigo: string;
   termos: TermoDoFormulario[];
   coleta: { itens: { dadoCodigo: string }[] };
+}
+
+function pedeCidadeDeProva(formulario: FormularioDeInscricao): boolean {
+  return formulario.coleta.itens.some((item) => item.dadoCodigo === 'CIDADE_DE_PROVA');
 }
 
 type CorpoDaInscricao = {
@@ -162,8 +168,30 @@ type CorpoDaInscricao = {
   aceites: { formularioCodigo: string; codigo: string; versaoId: string; hashVersao: string }[];
 };
 
+function corpoDaInscricao(
+  formulario: FormularioDeInscricao,
+  ofertaCursoId: string,
+  respostas: Record<string, unknown>,
+): CorpoDaInscricao {
+  return {
+    ofertaCursoId,
+    ofertaCursoSegundaOpcaoId: null,
+    respostas,
+    grupos: {},
+    aceites: aceitesDosTermos(formulario.codigo, formulario.termos),
+  };
+}
+
 type ExigenciaDeLaudo = Rascunho['avaliacao']['documentos']['fases'][number]['documentos'][number];
 type EnvioDoLaudo = { arquivoId: string; urlUpload: string; contentTypeExigido: string };
+
+function mesmosTipos(gravados: unknown, esperados: readonly string[]): boolean {
+  return (
+    Array.isArray(gravados) &&
+    gravados.length === esperados.length &&
+    esperados.every((tipo) => gravados.includes(tipo))
+  );
+}
 
 class InscricaoDaPersona {
   private readonly base: string;
@@ -183,14 +211,39 @@ class InscricaoDaPersona {
     ...extra,
   });
 
-  async inscrever(p: Pessoa, comLaudo: boolean): Promise<RascunhoComSituacao> {
+  async inscrever(
+    p: Pessoa,
+    comLaudo: boolean,
+    tiposDeDeficiencia: readonly string[],
+  ): Promise<RascunhoComSituacao> {
     let rascunho = await this.obterRascunho();
-    if (rascunho.situacao.codigo !== 'RASCUNHO') return rascunho;
-    const corpo = await this.montarRespostas(p, comLaudo);
+    if (rascunho.situacao.codigo !== 'RASCUNHO')
+      return this.conferirExistente(rascunho, comLaudo, tiposDeDeficiencia);
+    const corpo = await this.montarRespostas(p, comLaudo, tiposDeDeficiencia);
     rascunho = await this.salvarRespostas(rascunho, corpo);
     if (comLaudo) rascunho = await this.enviarLaudos(rascunho);
     await this.submeter(rascunho, corpo);
     return rascunho;
+  }
+
+  private conferirExistente(
+    rascunho: RascunhoComSituacao,
+    comLaudo: boolean,
+    tipos: readonly string[],
+  ): RascunhoComSituacao {
+    if (comLaudo) this.exigirTiposDaInscricaoExistente(rascunho, tipos);
+    return rascunho;
+  }
+
+  /** Uma inscrição enviada não muda: com outros tipos, o teste partiria de um estado diferente do pedido. */
+  private exigirTiposDaInscricaoExistente(rascunho: Rascunho, esperados: readonly string[]): void {
+    const gravados = rascunho.formulario?.respostas?.['TIPO_DEFICIENCIA'];
+    if (mesmosTipos(gravados, esperados)) return;
+    throw new Error(
+      `${this.username} já tem inscrição enviada no processo ${this.processoId} com os tipos de ` +
+        `deficiência ${JSON.stringify(gravados ?? null)}, e o teste pede ${JSON.stringify(esperados)}. ` +
+        'Use um processo em que essa pessoa ainda não se inscreveu.',
+    );
   }
 
   async obterRascunho(): Promise<RascunhoComSituacao> {
@@ -201,20 +254,17 @@ class InscricaoDaPersona {
     return json(resposta, 200, `rascunho de ${this.username}`);
   }
 
-  async montarRespostas(p: Pessoa, comLaudo: boolean): Promise<CorpoDaInscricao> {
+  async montarRespostas(
+    p: Pessoa,
+    comLaudo: boolean,
+    tiposDeDeficiencia: readonly string[],
+  ): Promise<CorpoDaInscricao> {
     const formulario = await this.formulario();
-    return {
-      ofertaCursoId: await ofertaDeMedicina(this.processoId),
-      ofertaCursoSegundaOpcaoId: null,
-      respostas: await respostasDa(
-        p,
-        this.token,
-        comLaudo,
-        formulario.coleta.itens.some((item) => item.dadoCodigo === 'CIDADE_DE_PROVA'),
-      ),
-      grupos: {},
-      aceites: aceitesDosTermos(formulario.codigo, formulario.termos),
-    };
+    const respostas = await respostasDaPessoaComTiposDeDeficiencia(p, this.token, comLaudo, {
+      pedeCidadeDeProva: pedeCidadeDeProva(formulario),
+      tiposDeDeficiencia,
+    });
+    return corpoDaInscricao(formulario, await ofertaDeMedicina(this.processoId), respostas);
   }
 
   private async formulario(): Promise<FormularioDeInscricao> {

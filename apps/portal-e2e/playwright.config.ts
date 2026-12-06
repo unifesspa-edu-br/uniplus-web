@@ -23,7 +23,7 @@ const isGithubActions = !!process.env['GITHUB_ACTIONS'];
  */
 const RODAR_ACEITE_REAL = process.env['E2E_ACEITE_REAL'] === '1';
 
-const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo|termo-real)\.spec\.ts$/;
+const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo|termo-real|backend)\.spec\.ts$/;
 const DEMONSTRACAO_DO_TEXTO_FORMATADO =
   /(termo-institucional-longo|editor-de-texto-formatado).*\.spec\.ts$/;
 
@@ -145,6 +145,16 @@ export default defineConfig({
             testMatch: /.*\.termo-real\.spec\.ts$/,
             workers: 1,
             use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } },
+          },
+        ]
+      : []),
+    ...(process.env['E2E_BACKEND_REAL'] === '1' && process.env['E2E_PROCESSO_ID']
+      ? [
+          {
+            name: 'portal-backend-real',
+            testMatch: /.*\.backend\.spec\.ts$/,
+            workers: 1,
+            use: { ...devices['Desktop Chrome'] },
           },
         ]
       : []),

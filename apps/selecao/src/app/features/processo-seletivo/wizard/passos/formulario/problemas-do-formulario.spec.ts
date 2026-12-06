@@ -68,7 +68,7 @@ describe('campos cujo domínio sai do atendimento especializado', () => {
 
   it('acusa a condição de atendimento sem valor nenhum ofertado, e não o tipo de deficiência, que vem do cadastro', () => {
     const formulario = comCampos(
-      ['TIPO_DEFICIENCIA', 'ESCOLHA_UNICA'],
+      ['TIPO_DEFICIENCIA', 'ESCOLHA_MULTIPLA'],
       ['CONDICAO_ATENDIMENTO', 'ESCOLHA_UNICA'],
     );
 
