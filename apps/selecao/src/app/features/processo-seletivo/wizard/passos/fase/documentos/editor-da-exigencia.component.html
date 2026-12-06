@@ -103,6 +103,11 @@
     <select
       class="select"
       [attr.id]="idDaFase('doc-obrigatorio-' + identificador)"
+      [attr.aria-describedby]="
+        ehObrigatorio(identificador)
+          ? idDaFase('doc-obrigatorio-' + identificador) + '-ajuda'
+          : null
+      "
       [disabled]="!cronograma.edicaoLiberada()"
       (change)="escolherObrigatoriedade(identificador, $any($event.target).value)"
     >
@@ -111,6 +116,11 @@
         Facultativa — a análise segue sem ela
       </option>
     </select>
+    @if (ehObrigatorio(identificador)) {
+      <span class="field__hint" [id]="idDaFase('doc-obrigatorio-' + identificador) + '-ajuda'"
+        >A falta impede o envio da inscrição.</span
+      >
+    }
   </div>
 
   <sel-arquivo-aceito
@@ -143,6 +153,7 @@
   />
 
   <sel-consequencia-e-normas
+    [ajudaDocumento]="true"
     [idDaConsequencia]="idDaFase('doc-consequencia-' + identificador)"
     [idDasNormas]="idDaFase('doc-normas-' + identificador)"
     [recusasDaConsequencia]="recusasDaConsequencia(identificador)"

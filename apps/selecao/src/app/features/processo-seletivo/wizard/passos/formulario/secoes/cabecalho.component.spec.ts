@@ -9,7 +9,16 @@ import { entradaDasAbas, inscricao, laudo } from '../abas-do-formulario.testing'
 import { CabecalhoDoFormularioComponent } from './cabecalho.component';
 
 const CONSEQUENCIAS = [
-  { codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO, rotulo: 'Elimina do processo' },
+  {
+    codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
+    rotulo: 'Elimina do processo',
+    descricao: 'A pessoa é retirada do processo.',
+  },
+  {
+    codigo: ConsequenciaDoDescumprimentoCodigo.SEM_EFEITO_NO_RESULTADO,
+    rotulo: 'Sem efeito no resultado',
+    descricao: 'O documento continua avaliado pela banca.',
+  },
 ];
 
 describe('CabecalhoDoFormularioComponent', () => {
@@ -135,6 +144,28 @@ describe('CabecalhoDoFormularioComponent', () => {
 
     expect(obrigatorios).toEqual([false]);
     expect(consequencias).toEqual(['ELIMINA_DO_PROCESSO', null]);
+  });
+
+  it('associa a descrição do vocabulário à consequência escolhida', () => {
+    mostrar('LAUDO', (aba) => ({
+      ...aba,
+      consequenciaDaFaltaDeEnvio: ConsequenciaDoDescumprimentoCodigo.SEM_EFEITO_NO_RESULTADO,
+    }));
+    const select = campo('form-1-consequencia');
+    expect(select?.getAttribute('aria-describedby')).toBe('form-1-consequencia-ajuda');
+    expect(campo('form-1-consequencia-ajuda')?.textContent).toContain(
+      'O documento continua avaliado pela banca.',
+    );
+    mostrar('LAUDO', (aba) => ({
+      ...aba,
+      consequenciaDaFaltaDeEnvio: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
+    }));
+    expect(campo('form-1-consequencia-ajuda')?.textContent).toContain(
+      'A pessoa é retirada do processo.',
+    );
+    expect(campo('form-1-consequencia')?.getAttribute('aria-describedby')).toBe(
+      'form-1-consequencia-ajuda',
+    );
   });
 
   it('a caixa de obrigatoriedade fica desabilitada, com o motivo, quando a fase já tem o outro', () => {

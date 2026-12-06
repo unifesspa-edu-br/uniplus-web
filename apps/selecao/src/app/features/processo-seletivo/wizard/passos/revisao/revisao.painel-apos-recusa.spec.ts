@@ -119,6 +119,39 @@ describe('RevisaoPassoComponent: checklist depois da publicação recusada', () 
     expect(TestBed.inject(RecusasDaPublicacao).recusas()).toHaveLength(1);
   });
 
+  it('mostra documento sem regra e outras causas após a recusa, preservando o rascunho', async () => {
+    await prepararRevisao();
+    const mensagem =
+      'Documentos sem regra: LAUDO — Laudo médico; CERTIDAO — Certidão. Cite cada documento em uma regra de documento; para opcional, declare Sem efeito no resultado.';
+    const item = {
+      codigo: 'exigencia_sem_regra_de_documento',
+      dimensao: 'exigencias_documentais',
+      mensagem,
+      ok: false,
+    };
+    const antes = structuredClone(store.draft());
+    await recusarComCausas(
+      'uniplus.selecao.processo_seletivo.conformidade_insuficiente',
+      [CAUSA_DO_FIM],
+      { pendencias: [item] },
+    );
+    await falharARelitura();
+    expect(regiao('sel-conformidade-estrutural')).toContain(mensagem);
+    expect(regiao('sel-recusas-da-publicacao')).toContain(CAUSA_DO_FIM.message);
+    expect(store.draft()).toEqual(antes);
+    const itens = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.revisao-item'),
+    );
+    const linha = itens.find((elemento) => elemento.textContent?.includes(mensagem));
+    const botao = linha?.querySelector<HTMLButtonElement>('button');
+    expect(botao?.getAttribute('aria-describedby')).toContain(
+      linha?.querySelector('.revisao-item__name')?.id,
+    );
+    botao?.click();
+    expect(store.passoAtual()).toBe(passoPeloRotulo('Cronograma').indice);
+    expect(store.aceitaEdicao()).toBe(true);
+  });
+
   it.each([
     ['uniplus.selecao.opcoes_do_dado.configuracao_incompleta', 'opcoes', 'Fórmula e precisão'],
     [

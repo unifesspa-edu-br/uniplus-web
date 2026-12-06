@@ -1,4 +1,7 @@
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  ConsequenciaDoDescumprimentoCodigo,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { dadoComOperadores } from '@uniplus/shared-data/configuracao';
@@ -70,7 +73,7 @@ describe('FormularioPassoComponent: documentos da fase', () => {
       const laudo = {
         ...exigenciaNova(TIPO_LAUDO, 'INSCRICAO'),
         tipoDocumentoNome: 'Laudo médico',
-        consequenciaIndeferimento: 'ELIMINA',
+        consequenciaIndeferimento: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
         aplicabilidade: 'CONDICIONAL',
         condicoes: [{ clausula: 0, dado: 'PCD', operador: 'IGUAL', valor: 'true' }],
         formatosPermitidos: {
@@ -91,9 +94,13 @@ describe('FormularioPassoComponent: documentos da fase', () => {
         ),
       );
 
-      fixture.debugElement.injector
-        .get(CatalogoDasConsequenciasDeIndeferimento)
-        .consequencias.set([{ codigo: 'ELIMINA', rotulo: 'Consequência definida pela API' }]);
+      fixture.debugElement.injector.get(CatalogoDasConsequenciasDeIndeferimento).consequencias.set([
+        {
+          codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
+          rotulo: 'Consequência definida pela API',
+          descricao: 'Descrição definida pela API',
+        },
+      ]);
       emConsulta();
 
       const texto = host.textContent ?? '';

@@ -117,7 +117,25 @@ describe('ModeloFormularioEdicaoPage', () => {
 
     const opcoes = acoes().opcoesDe(idDoDocumento(0, 'consequencia'));
 
-    expect(opcoes).toEqual([SEM_CONSEQUENCIA, ...CONSEQUENCIAS_DO_DESCUMPRIMENTO]);
+    expect(opcoes).toEqual([
+      SEM_CONSEQUENCIA,
+      ...CONSEQUENCIAS_DO_DESCUMPRIMENTO.map(({ codigo, rotulo }) => ({ codigo, rotulo })),
+    ]);
+  });
+
+  it('mostra e associa a descrição da opção escolhida e a troca ao mudar a escolha', async () => {
+    const tela = await carregar();
+    const id = idDoDocumento(0, 'consequencia');
+    await acoes().escolher(id, ConsequenciaDoDescumprimentoCodigo.SEM_EFEITO_NO_RESULTADO);
+    const select = tela.querySelector<HTMLSelectElement>(`#${id}`);
+    const ajuda = tela.querySelector(`#${id}-ajuda`);
+    expect(ajuda?.textContent).toContain('O documento continua avaliado e validado pela banca.');
+    expect(select?.getAttribute('aria-describedby')).toBe(ajuda?.id);
+    await acoes().escolher(id, ELIMINA_DO_PROCESSO);
+    expect(tela.querySelector(`#${id}-ajuda`)?.textContent).toContain(
+      'A pessoa é retirada do processo.',
+    );
+    expect(select?.getAttribute('aria-describedby')).toBe(`${id}-ajuda`);
   });
 
   it('mostra a consequência que o modelo gravado traz', async () => {

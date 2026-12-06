@@ -59,12 +59,7 @@ export class EditorDaExigenciaComponent {
   protected readonly faseCodigo = () => this.faseEmEdicao.faseDoRascunho()?.codigo;
   protected readonly idDaFase = this.faseEmEdicao.idDaFase;
 
-  consequenciasDaFase(): readonly { readonly valor: string; readonly rotulo: string }[] {
-    const opcoes = this.catalogoDeConsequencias
-      .consequencias()
-      .map(({ codigo, rotulo }) => ({ valor: codigo, rotulo }));
-    return [{ valor: '', rotulo: 'Não decide sozinha' }, ...opcoes];
-  }
+  readonly consequenciasDaFase = this.catalogoDeConsequencias.opcoes;
 
   ehObrigatorio(id: string): boolean {
     return this.exigencias.exigenciaDoDocumento(id).obrigatorio;

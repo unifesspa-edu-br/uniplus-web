@@ -42,6 +42,11 @@ export const CONSEQUENCIA_RETIRA_MODALIDADE = {
   codigo: 'RETIRA_A_MODALIDADE',
   rotulo: 'Retira a modalidade',
 };
+export const CONSEQUENCIA_SEM_EFEITO = {
+  codigo: 'SEM_EFEITO_NO_RESULTADO',
+  rotulo: 'Sem efeito no resultado',
+  descricao: 'O documento continua avaliado e validado pela banca.',
+};
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000007aa';
 export const ROTA_FASES = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/cronograma-fases`;
 
@@ -241,7 +246,7 @@ const PROVEDORES_DA_FASE = [
 
 function opcoesParaUrl(url: string): readonly unknown[] | null {
   if (url.includes('consequencias-do-descumprimento'))
-    return [CONSEQUENCIA_ELIMINA, CONSEQUENCIA_RETIRA_MODALIDADE];
+    return [CONSEQUENCIA_ELIMINA, CONSEQUENCIA_RETIRA_MODALIDADE, CONSEQUENCIA_SEM_EFEITO];
   return opcoesDoRecursoDaUrl(url);
 }
 
@@ -294,7 +299,11 @@ function responderConsequenciasDeIndeferimento(controller: HttpTestingController
   controller
     .match((requisicao) => requisicao.url.includes('consequencias-do-descumprimento'))
     .forEach((requisicao) =>
-      requisicao.flush([CONSEQUENCIA_ELIMINA, CONSEQUENCIA_RETIRA_MODALIDADE]),
+      requisicao.flush([
+        CONSEQUENCIA_ELIMINA,
+        CONSEQUENCIA_RETIRA_MODALIDADE,
+        CONSEQUENCIA_SEM_EFEITO,
+      ]),
     );
 }
 

@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AjudaDaOpcaoComponent } from '../ajuda-da-opcao/ajuda-da-opcao';
 
 export interface UiSelectOption<T extends string = string> {
   value: T;
@@ -22,6 +23,7 @@ let selectIdSeed = 0;
 @Component({
   selector: 'ui-select',
   standalone: true,
+  imports: [AjudaDaOpcaoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="field" [class.is-error]="invalid()">
@@ -62,9 +64,7 @@ let selectIdSeed = 0;
       @if (hint()) {
         <p class="field__hint" [id]="hintId()">{{ hint() }}</p>
       }
-      @if (selectedDescription(); as description) {
-        <p class="field__hint" [id]="descriptionId()">{{ description }}</p>
-      }
+      <ui-ajuda-da-opcao [id]="descriptionId()" [descricao]="selectedDescription()" />
       @if (errorMessage()) {
         <p class="field__error" [id]="errorId()" role="alert">{{ errorMessage() }}</p>
       }

@@ -94,7 +94,7 @@ describe('opcoesDosCodigos no ui-select', () => {
     fixture.componentInstance.writeValue(TipoDeAtoCodigo.edital);
     fixture.detectChanges();
 
-    const apoio = (fixture.nativeElement as HTMLElement).querySelector('p.field__hint');
+    const apoio = (fixture.nativeElement as HTMLElement).querySelector('span.field__hint');
     expect(apoio?.textContent?.trim()).toBe('Ato que abre o processo.');
   });
 });

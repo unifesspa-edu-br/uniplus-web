@@ -1,4 +1,5 @@
 export { A11yMenuComponent } from './a11y-menu/a11y-menu';
+export { AjudaDaOpcaoComponent } from './ajuda-da-opcao/ajuda-da-opcao';
 export { AlertComponent, type UiAlertVariant } from './alert/alert';
 export {
   AnuncioDaConclusao,

@@ -1,3 +1,4 @@
+import { CONSEQUENCIAS_DO_DESCUMPRIMENTO } from './vocabularios-da-comprovacao';
 import { valorDoEnum } from './valor-do-enum';
 import type { DocumentoExigidoDto, RegraDeComprovacaoDto } from '@uniplus/shared-data/selecao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
@@ -15,14 +16,6 @@ export interface DocumentoDaRegra {
   >['codigo'];
   readonly condicoes?: DocumentoDaExigencia['aplicabilidade']['condicoes'];
 }
-
-const ROTULOS_DAS_CONSEQUENCIAS: Record<DocumentoDaRegra['consequenciaDoDescumprimento'], string> =
-  {
-    ELIMINA_DO_PROCESSO: 'Elimina do processo',
-    RETIRA_A_MODALIDADE: 'Retira a modalidade',
-    RETIRA_O_ACRESCIMO: 'Retira o acréscimo',
-    SEM_EFEITO_NO_RESULTADO: 'Sem efeito no resultado',
-  };
 
 const BASE_LEGAL_DO_EDITAL = {
   referencia: 'Edital nº 1/2027, Anexo III',
@@ -46,11 +39,16 @@ const REQUISITOS_DO_ARQUIVO = {
 };
 
 function indeferimentoDoDocumento(regra: DocumentoDaRegra): DocumentoDaExigencia['indeferimento'] {
+  const consequencia = CONSEQUENCIAS_DO_DESCUMPRIMENTO.find(
+    (opcao) => opcao.codigo === regra.consequenciaDoDescumprimento,
+  );
+  if (!consequencia)
+    throw new Error(`Consequência desconhecida: ${regra.consequenciaDoDescumprimento}`);
   return {
     obrigatorio: regra.obrigatorio,
     consequenciaDoDescumprimento: valorDoEnum(
       regra.consequenciaDoDescumprimento,
-      ROTULOS_DAS_CONSEQUENCIAS[regra.consequenciaDoDescumprimento],
+      consequencia.rotulo,
     ),
     basesLegais: [{ id: `${regra.id}-norma`, ...BASE_LEGAL_DO_EDITAL }],
   };

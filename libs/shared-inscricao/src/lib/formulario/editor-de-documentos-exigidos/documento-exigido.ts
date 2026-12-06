@@ -6,6 +6,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
+import { AjudaDaOpcaoComponent } from '@uniplus/shared-ui/components';
 
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
 import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
@@ -38,7 +39,7 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
 @Component({
   selector: 'insc-documento-exigido',
   standalone: true,
-  imports: [EditorDeCondicoesComponent, NormasDoDocumentoComponent],
+  imports: [AjudaDaOpcaoComponent, EditorDeCondicoesComponent, NormasDoDocumentoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="editor-formulario__item" [attr.aria-labelledby]="idDe('titulo')">
@@ -114,6 +115,7 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
           <select
             class="select"
             [id]="idDe('consequencia')"
+            [attr.aria-describedby]="descricaoDaConsequencia() ? idDe('consequencia-ajuda') : null"
             [disabled]="disabled()"
             (change)="trocarConsequencia($event)"
           >
@@ -129,6 +131,10 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
               </option>
             }
           </select>
+          <ui-ajuda-da-opcao
+            [id]="idDe('consequencia-ajuda')"
+            [descricao]="descricaoDaConsequencia()"
+          />
         </div>
 
         <div class="field">
@@ -237,6 +243,12 @@ export class DocumentoExigidoComponent {
       ? oferecidas
       : [{ valor: gravada, rotulo: gravada }, ...oferecidas];
   });
+  protected readonly descricaoDaConsequencia = computed(
+    () =>
+      this.consequenciasOferecidas().find(
+        (opcao) => opcao.codigo === this.documento().consequenciaDoDescumprimento,
+      )?.descricao,
+  );
 
   protected readonly nomeDoTipo = computed(() =>
     nomeDe(this.tipos(), this.documento().tipoDocumentoCodigo),

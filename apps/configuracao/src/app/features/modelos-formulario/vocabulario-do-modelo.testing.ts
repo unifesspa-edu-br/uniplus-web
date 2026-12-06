@@ -13,14 +13,22 @@ export const CONSEQUENCIAS_DO_DESCUMPRIMENTO = [
   {
     codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
     rotulo: 'Eliminação do processo',
+    descricao: 'A pessoa é retirada do processo.',
   },
   {
     codigo: ConsequenciaDoDescumprimentoCodigo.RETIRA_A_MODALIDADE,
     rotulo: 'Retirada da modalidade',
+    descricao: 'A pessoa perde a modalidade a que o documento se refere.',
   },
   {
     codigo: ConsequenciaDoDescumprimentoCodigo.RETIRA_O_ACRESCIMO,
     rotulo: 'Retirada do acréscimo',
+    descricao: 'A pessoa perde só o acréscimo.',
+  },
+  {
+    codigo: ConsequenciaDoDescumprimentoCodigo.SEM_EFEITO_NO_RESULTADO,
+    rotulo: 'Sem efeito no resultado',
+    descricao: 'O documento continua avaliado e validado pela banca.',
   },
 ];
 

@@ -124,6 +124,9 @@
           <select
             class="select"
             [id]="aba_.idBase + '-consequencia'"
+            [attr.aria-describedby]="
+              descricaoDaConsequencia() ? aba_.idBase + '-consequencia-ajuda' : null
+            "
             [disabled]="!store.aceitaEdicao()"
             (change)="consequenciaMudou.emit($any($event.target).value || null)"
           >
@@ -139,6 +142,10 @@
               </option>
             }
           </select>
+          <ui-ajuda-da-opcao
+            [id]="aba_.idBase + '-consequencia-ajuda'"
+            [descricao]="descricaoDaConsequencia()"
+          />
         </div>
       }
     }

@@ -320,6 +320,7 @@ export {
   VocabulariosDaComprovacaoApi,
   type FormaDeComprovacaoDto,
   type OpcaoDeComprovacaoDto,
+  type OpcaoDeConsequenciaDto,
 } from './vocabularios-da-comprovacao.api';
 
 import type { components } from './schema';

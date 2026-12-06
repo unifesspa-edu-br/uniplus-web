@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 
 import type { BaseLegalConfig, RegraDeComprovacao } from '../../../processo-seletivo.models';
 import { documentosDe } from '../../../shared/exigencias/consulta-das-exigencias';
@@ -36,12 +29,7 @@ export class EdicaoDeGruposComponent {
   protected readonly aberto = signal(false);
   protected readonly escolhidos = signal<ReadonlySet<string>>(new Set());
   protected readonly aviso = signal('');
-  protected readonly opcoes = computed(() => {
-    const opcoes = this.consequencias
-      .consequencias()
-      .map(({ codigo, rotulo }) => ({ valor: codigo, rotulo }));
-    return [{ valor: '', rotulo: 'Não decide sozinha' }, ...opcoes];
-  });
+  protected readonly opcoes = this.consequencias.opcoes;
 
   constructor() {
     effect(() => {

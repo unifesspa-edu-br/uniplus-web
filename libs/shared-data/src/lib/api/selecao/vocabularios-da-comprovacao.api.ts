@@ -12,7 +12,11 @@ export interface OpcaoDeComprovacaoDto {
   readonly rotulo: string;
 }
 
+export type OpcaoDeConsequenciaDto =
+  components['schemas']['ConsequenciaDoDescumprimentoComDescricao'];
+
 export type OpcoesDoVocabulario = readonly OpcaoDeComprovacaoDto[];
+export type OpcoesDeConsequencia = readonly OpcaoDeConsequenciaDto[];
 
 @Injectable({ providedIn: 'root' })
 export class VocabulariosDaComprovacaoApi {
@@ -40,8 +44,8 @@ export class VocabulariosDaComprovacaoApi {
     );
   }
 
-  listarConsequenciasDeIndeferimento(): Observable<ApiResult<OpcoesDoVocabulario>> {
-    return this.http.get<ApiResult<OpcoesDoVocabulario>>(
+  listarConsequenciasDeIndeferimento(): Observable<ApiResult<OpcoesDeConsequencia>> {
+    return this.http.get<ApiResult<OpcoesDeConsequencia>>(
       this.rotas.doVocabulario('consequencias-do-descumprimento'),
       { context: withVendorMime('consequencias-do-descumprimento', 1) },
     );
