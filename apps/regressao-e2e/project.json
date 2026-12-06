@@ -1,0 +1,28 @@
+{
+  "name": "regressao-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/regressao-e2e/src",
+  "tags": ["scope:selecao", "type:e2e"],
+  "// targets": "to see all targets run: nx show project regressao-e2e --web",
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "playwright test --config=apps/regressao-e2e/playwright.config.ts"
+      }
+    },
+    "gerar-cenarios": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node apps/regressao-e2e/scripts/gerar-cenarios.mjs"
+      }
+    },
+    "typecheck-spec": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p {projectRoot}/tsconfig.json"
+      }
+    }
+  }
+}

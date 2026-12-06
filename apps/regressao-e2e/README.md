@@ -1,0 +1,36 @@
+# Suíte de regressão do processo seletivo (`regressao-e2e`)
+
+Suíte sob demanda em Playwright para verificar, caso a caso, as regras de inscrição do **PSR 2027 (Edital 50/2026)** e da **Medicina 2027 (Edital 51/2026)** contra o ambiente **local** ou de **homologação (HML)**.
+
+- **Nunca roda na verificação obrigatória de pull request.**
+- **Bloqueia execução contra produção** antes de qualquer requisição.
+- **Nunca guarda senhas ou dados pessoais reais** no repositório (CPF sempre no formato `***.999.999-**`).
+
+## Comandos locais
+
+```bash
+# 1. Regenerar o arquivo de cenários a partir dos documentos v1 da API
+REGRESSAO_FONTE_V1_DIR=/caminho/dos/documentos-v1 npm run e2e:regressao:gerar
+
+# 2. Rodar as guardas locais (sem rede: trava de produção, falta de credenciais, integridade dos cenários)
+npm run e2e:regressao:guardas
+
+# 3. Rodar os cenários de API contra HML (usando processos já cadastrados)
+REGRESSAO_AMBIENTE=hml \
+PROCESSO_ID_PSR=<uuid-psr-hml> \
+PROCESSO_ID_MEDICINA=<uuid-medicina-hml> \
+REGRESSAO_ADMIN_USUARIO=<usuario> \
+REGRESSAO_ADMIN_SENHA=<senha> \
+REGRESSAO_CANDIDATO_USUARIO=<usuario> \
+REGRESSAO_CANDIDATO_SENHA=<senha> \
+npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=api-regressao
+```
+
+## Relatório por caso
+
+Cada execução grava o relatório estruturado em `tmp/playwright/regressao-e2e-relatorio/`:
+
+- `relatorio.json`
+- `relatorio.md`
+
+Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos.
