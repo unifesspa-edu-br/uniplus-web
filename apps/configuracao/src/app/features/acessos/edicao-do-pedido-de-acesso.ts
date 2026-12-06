@@ -1,3 +1,4 @@
+import type { FaseDoEnvio } from '@uniplus/shared-core/http';
 import { TipoDeEscopo } from '@uniplus/shared-data/autorizacao';
 import {
   Injectable,
@@ -24,11 +25,7 @@ import {
 import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi } from '@uniplus/shared-data/autorizacao';
-import {
-  AnexoDoPedidoService,
-  type DesfechoDoAnexo,
-  type FaseDoEnvio,
-} from './anexo-do-pedido.service';
+import { AnexoDoPedidoService, type DesfechoDoAnexo } from './anexo-do-pedido.service';
 import { mensagemDaRecusa, mensagemDasDemaisCausas } from './falha-de-servidor';
 import { FALHA_INESPERADA } from './mensagens-de-acesso';
 import { nomesDeEscopo } from './nomes-de-escopo';

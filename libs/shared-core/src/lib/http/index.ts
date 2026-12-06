@@ -84,15 +84,22 @@ export { ChaveDeSubstituicao, proximaChave } from './chave-de-substituicao';
 export { comChave } from './comando-com-chave';
 export type { RespostaDoComando } from './comando-com-chave';
 export {
+  ENDERECO_DE_ENVIO_VENCIDO,
+  abrirAcessoComRecusa,
   abrirAcessoEmNovaAba,
   baixarPeloAcesso,
   destinoExpirado,
   enviarAoStorage,
+  falhaDoArmazenamento,
 } from './envio-pre-assinado';
 export type {
   DesfechoDaAbertura,
   DesfechoDoDownload,
   DestinoPreAssinado,
   EnvioFalhou,
+  FaseDoEnvio,
+  ProgressoDoEnvio,
   ResultadoEnvio,
 } from './envio-pre-assinado';
+
+export { tituloDaFalha } from './titulo-da-falha';

@@ -2,9 +2,12 @@ import { SituacaoDoAnexo } from '@uniplus/shared-data/autorizacao';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  tituloDaFalha,
+  falhaDoArmazenamento,
+  type ProgressoDoEnvio,
   ProblemI18nService,
   SignedUploadClient,
-  abrirAcessoEmNovaAba,
+  abrirAcessoComRecusa,
   enviarAoStorage,
   isApiOk,
   type ApiResult,
@@ -18,27 +21,11 @@ import {
   type VersaoPendenteDto,
 } from '@uniplus/shared-data/autorizacao';
 
-export type FaseDoEnvio = 'registrando' | 'enviando' | 'confirmando';
-
 export type DesfechoDoDocumento =
   | { readonly ok: true }
   | { readonly ok: false; readonly mensagem: string };
 
-export type DesfechoDaAbertura =
-  | 'aberta'
-  | 'bloqueada'
-  | 'abandonada'
-  | { readonly recusa: string };
-
-export type AoAndar = (fase: FaseDoEnvio, percentual: number) => void;
-
-const FALHA_NO_ARMAZENAMENTO = new ProblemI18nService().semResposta().title;
-const ENDERECO_VENCIDO = 'O endereço de envio venceu. Tente novamente para obter um novo.';
 const SEM_DOCUMENTO_A_ENVIAR = 'A versão não aguarda um documento.';
-
-function falhaNoArmazenamento(expirada: boolean): DesfechoDoDocumento {
-  return { ok: false, mensagem: expirada ? ENDERECO_VENCIDO : FALHA_NO_ARMAZENAMENTO };
-}
 
 /**
  * O documento instituidor da versão: a API registra o documento e devolve a URL assinada, o
@@ -55,10 +42,10 @@ export class DocumentoDaVersaoService {
   async enviar(
     envio: EnvioDoDocumentoDto,
     arquivo: File,
-    aoAndar: AoAndar,
+    aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoDocumento> {
     const armazenado = await this.armazenar(envio, arquivo, aoAndar);
-    if (!armazenado.ok) return falhaNoArmazenamento(armazenado.expirada);
+    if (!armazenado.ok) return falhaDoArmazenamento(armazenado, this.problemas);
     aoAndar('confirmando', 100);
     const confirmacao = await firstValueFrom(
       this.api.confirmarDocumento(envio.perfilId, envio.versaoId, armazenado.etag),
@@ -66,7 +53,7 @@ export class DocumentoDaVersaoService {
     return isApiOk(confirmacao) ? { ok: true } : this.recusa(confirmacao.problem);
   }
 
-  private armazenar(envio: EnvioDoDocumentoDto, arquivo: File, aoAndar: AoAndar) {
+  private armazenar(envio: EnvioDoDocumentoDto, arquivo: File, aoAndar: ProgressoDoEnvio) {
     const { urlDeEnvio, tipoDeMidia, expiraEm } = envio;
     return enviarAoStorage(
       this.armazenamento,
@@ -84,7 +71,7 @@ export class DocumentoDaVersaoService {
     perfilId: string,
     versao: VersaoPendenteDto,
     arquivo: File,
-    aoAndar: AoAndar,
+    aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoDocumento> {
     aoAndar('registrando', 0);
     const envio = await this.novoEnvio(perfilId, versao, arquivo);
@@ -93,18 +80,12 @@ export class DocumentoDaVersaoService {
   }
 
   /** Abre o documento verificado numa aba nova, pedindo a URL assinada no clique. */
-  async abrir(
-    perfilId: string,
-    versaoId: string,
-    aindaVale: () => boolean,
-  ): Promise<DesfechoDaAbertura> {
-    const desfecho = await abrirAcessoEmNovaAba(
+  async abrir(perfilId: string, versaoId: string, aindaVale: () => boolean) {
+    return abrirAcessoComRecusa(
       () => firstValueFrom(this.api.lerDocumento(perfilId, versaoId)),
       aindaVale,
+      (problema) => this.texto(problema),
     );
-    return desfecho.situacao === 'recusada'
-      ? { recusa: this.texto(desfecho.problem) }
-      : desfecho.situacao;
   }
 
   private novoEnvio(
@@ -126,8 +107,6 @@ export class DocumentoDaVersaoService {
   }
 
   private texto(problema: ProblemDetails): string {
-    const title = this.problemas.resolve(problema).title;
-    if (problema.status >= 500) this.notificacoes.errorFromProblem(problema, { title });
-    return title;
+    return tituloDaFalha(problema, this.problemas, this.notificacoes);
   }
 }

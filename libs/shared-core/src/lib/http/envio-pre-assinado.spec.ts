@@ -1,6 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ProblemI18nService } from './problem-i18n.service';
 import { errorResult, mockProblemDetails, okResult } from './api-result.testing';
-import { baixarPeloAcesso } from './envio-pre-assinado';
+import {
+  baixarPeloAcesso,
+  falhaDoArmazenamento,
+  ENDERECO_DE_ENVIO_VENCIDO,
+} from './envio-pre-assinado';
+
+describe('falhaDoArmazenamento', () => {
+  it('distingue endereço vencido de outras falhas', () => {
+    expect(
+      falhaDoArmazenamento({ ok: false, status: 403, expirada: true }, new ProblemI18nService()),
+    ).toEqual({ ok: false, mensagem: ENDERECO_DE_ENVIO_VENCIDO });
+    expect(
+      falhaDoArmazenamento({ ok: false, status: 0, expirada: false }, new ProblemI18nService()),
+    ).toEqual({ ok: false, mensagem: new ProblemI18nService().semResposta().title });
+  });
+});
 
 describe('baixarPeloAcesso', () => {
   const acesso = () =>

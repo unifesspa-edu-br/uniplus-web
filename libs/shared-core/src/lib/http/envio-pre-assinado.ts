@@ -2,6 +2,7 @@ import { HttpEventType, type HttpEvent } from '@angular/common/http';
 import type { Observer } from 'rxjs';
 import { isApiOk, type ApiResult } from './api-result';
 import type { ProblemDetails } from './problem-details';
+import type { ProblemI18nService } from './problem-i18n.service';
 import { clicarEmLinkTransitorio } from './link-transitorio';
 import type { SignedUploadClient } from './signed-upload';
 
@@ -35,6 +36,17 @@ export interface EnvioFalhou {
  * storage não o expõe ao navegador (CORS sem `ExposeHeaders`).
  */
 export type ResultadoEnvio = { readonly ok: true; readonly etag: string | null } | EnvioFalhou;
+
+export type FaseDoEnvio = 'registrando' | 'enviando' | 'confirmando';
+export type ProgressoDoEnvio = (fase: FaseDoEnvio, percentual: number, arquivo?: File) => void;
+
+export const ENDERECO_DE_ENVIO_VENCIDO =
+  'O endereço de envio venceu. Tente novamente para obter um novo.';
+
+export function falhaDoArmazenamento(falha: EnvioFalhou, problemas: ProblemI18nService) {
+  const mensagem = falha.expirada ? ENDERECO_DE_ENVIO_VENCIDO : problemas.semResposta().title;
+  return { ok: false as const, mensagem };
+}
 
 /**
  * O PUT ao storage não passa pelos interceptors nem pelo contrato REST do Uni+: quem responde é o
@@ -109,6 +121,17 @@ export type DesfechoDaAbertura =
   | { readonly situacao: 'bloqueada' }
   | { readonly situacao: 'abandonada' }
   | { readonly situacao: 'recusada'; readonly problem: ProblemDetails };
+
+export async function abrirAcessoComRecusa(
+  pedirAcesso: () => Promise<ApiResult<{ readonly url: string }>>,
+  aindaVale: () => boolean,
+  texto: (problema: ProblemDetails) => string,
+) {
+  const resultado = await abrirAcessoEmNovaAba(pedirAcesso, aindaVale);
+  return resultado.situacao === 'recusada'
+    ? { recusa: texto(resultado.problem) }
+    : resultado.situacao;
+}
 
 /**
  * Abre um arquivo confirmado numa aba nova, pedindo o acesso à API no clique.

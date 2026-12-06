@@ -1,11 +1,8 @@
+import type { FaseDoEnvio } from '@uniplus/shared-core/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { VersaoPendenteDto } from '@uniplus/shared-data/autorizacao';
-import {
-  DocumentoDaVersaoService,
-  type DesfechoDoDocumento,
-  type FaseDoEnvio,
-} from './documento-da-versao.service';
+import { DocumentoDaVersaoService, type DesfechoDoDocumento } from './documento-da-versao.service';
 import { EscritaDoPerfil } from './escrita-do-perfil';
 
 /**

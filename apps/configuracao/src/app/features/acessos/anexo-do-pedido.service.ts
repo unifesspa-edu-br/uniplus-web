@@ -1,9 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  tituloDaFalha,
+  falhaDoArmazenamento,
+  type ProgressoDoEnvio,
   ProblemI18nService,
   SignedUploadClient,
-  abrirAcessoEmNovaAba,
+  abrirAcessoComRecusa,
   enviarAoStorage,
   isApiOk,
   type ProblemDetails,
@@ -13,22 +16,9 @@ import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi, type AnexoParaEnvioDto } from '@uniplus/shared-data/autorizacao';
 
-export type FaseDoEnvio = 'registrando' | 'enviando' | 'confirmando';
-
-type AoAndar = (fase: FaseDoEnvio, percentual: number) => void;
-
 export type DesfechoDoAnexo =
   | { readonly ok: true }
   | { readonly ok: false; readonly mensagem: string };
-
-export type DesfechoDaAbertura =
-  | 'aberta'
-  | 'bloqueada'
-  | 'abandonada'
-  | { readonly recusa: string };
-
-const FALHA_NO_ARMAZENAMENTO = new ProblemI18nService().semResposta().title;
-const ENDERECO_VENCIDO = 'O endereço de envio venceu. Tente novamente para obter um novo.';
 
 /**
  * Anexa o PDF a um pedido: a API registra o anexo e devolve a URL assinada, o navegador envia os
@@ -41,7 +31,11 @@ export class AnexoDoPedidoService {
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
 
-  async anexar(pedidoId: string, arquivo: File, aoAndar: AoAndar): Promise<DesfechoDoAnexo> {
+  async anexar(
+    pedidoId: string,
+    arquivo: File,
+    aoAndar: ProgressoDoEnvio,
+  ): Promise<DesfechoDoAnexo> {
     aoAndar('registrando', 0);
     const registro = await firstValueFrom(
       this.api.iniciarAnexo(pedidoId, arquivo.size, withIdempotencyKey()),
@@ -54,38 +48,30 @@ export class AnexoDoPedidoService {
     pedidoId: string,
     registro: AnexoParaEnvioDto,
     arquivo: File,
-    aoAndar: AoAndar,
+    aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoAnexo> {
     const envio = await this.enviar(registro, arquivo, aoAndar);
-    if (!envio.ok) {
-      return { ok: false, mensagem: envio.expirada ? ENDERECO_VENCIDO : FALHA_NO_ARMAZENAMENTO };
-    }
+    if (!envio.ok) return falhaDoArmazenamento(envio, this.problemas);
     // Sem o ETag a API não tem como fixar a versão do objeto que a verificação confere.
-    if (envio.etag === null) return { ok: false, mensagem: FALHA_NO_ARMAZENAMENTO };
+    if (envio.etag === null) return { ok: false, mensagem: this.problemas.semResposta().title };
     aoAndar('confirmando', 100);
     return this.confirmar(pedidoId, registro.id, envio.etag);
   }
 
   /** Abre o anexo verificado numa aba nova, pedindo a URL assinada no clique. */
-  async abrir(
-    pedidoId: string,
-    anexoId: string,
-    aindaVale: () => boolean,
-  ): Promise<DesfechoDaAbertura> {
-    const desfecho = await abrirAcessoEmNovaAba(
+  async abrir(pedidoId: string, anexoId: string, aindaVale: () => boolean) {
+    return abrirAcessoComRecusa(
       () => firstValueFrom(this.api.acessoAoAnexo(pedidoId, anexoId)),
       aindaVale,
+      (problema) => this.texto(problema),
     );
-    return desfecho.situacao === 'recusada'
-      ? { recusa: this.texto(desfecho.problem) }
-      : desfecho.situacao;
   }
 
   /** Envia os bytes direto ao armazenamento, pela URL assinada que a API devolveu no registro. */
   private enviar(
     registro: AnexoParaEnvioDto,
     arquivo: File,
-    aoAndar: AoAndar,
+    aoAndar: ProgressoDoEnvio,
   ): Promise<ResultadoEnvio> {
     const { urlDeEnvio, tipoDeMidia, expiraEm } = registro;
     return enviarAoStorage(
@@ -113,8 +99,6 @@ export class AnexoDoPedidoService {
   }
 
   private texto(problema: ProblemDetails): string {
-    const title = this.problemas.resolve(problema).title;
-    if (problema.status >= 500) this.notificacoes.errorFromProblem(problema, { title });
-    return title;
+    return tituloDaFalha(problema, this.problemas, this.notificacoes);
   }
 }

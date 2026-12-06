@@ -2,7 +2,7 @@ import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SignedUploadClient } from '@uniplus/shared-core/http';
+import { ENDERECO_DE_ENVIO_VENCIDO, SignedUploadClient } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi } from '@uniplus/shared-data/autorizacao';
 import { AnexoDoPedidoService } from './anexo-do-pedido.service';
@@ -119,7 +119,7 @@ describe('AnexoDoPedidoService', () => {
     armazenamento.enviar.mockReturnValue(throwError(() => ({ status: 403 })));
     expect(await servico.anexar('p1', arquivo, () => undefined)).toEqual({
       ok: false,
-      mensagem: 'O endereço de envio venceu. Tente novamente para obter um novo.',
+      mensagem: ENDERECO_DE_ENVIO_VENCIDO,
     });
   });
 

@@ -1,3 +1,4 @@
+import type { FaseDoEnvio } from '@uniplus/shared-core/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -29,7 +30,6 @@ import {
   diferencaDaVersao,
   type DestinoDaProposta,
 } from './versoes/diferenca-da-versao';
-import type { FaseDoEnvio } from './versoes/documento-da-versao.service';
 import { EnvioDaVersao, type DesfechoDoEnvio, type PlanoDeEnvio } from './versoes/envio-da-versao';
 import { EscritaDoPerfil } from './versoes/escrita-do-perfil';
 
