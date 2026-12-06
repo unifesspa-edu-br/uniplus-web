@@ -6,6 +6,7 @@ const modelos = [
     nome: 'Declaração de renda familiar',
     descricao: 'Modelo para preencher.',
     tipoDeDocumento: 'Comprovante de renda',
+    codigoDoTipoDeDocumento: 'COMPROVANTE_RENDA',
     arquivos: [
       { formato: 'PDF', tamanhoEmBytes: 122880, endereco: 'https://acervo.exemplo/declaracao.pdf' },
       {

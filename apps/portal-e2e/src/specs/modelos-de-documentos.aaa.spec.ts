@@ -7,12 +7,18 @@ import {
   runAxeWcagAAAApplicable,
 } from '@uniplus/shared-e2e';
 import { simularServicos } from '../support/servicos-simulados-sem-login';
+import {
+  conferirPreferenciaAplicada,
+  instalarPreferencia,
+  preferenciaDoProjeto,
+} from '../support/preferencia-de-acessibilidade';
 
 const modelos = [
   {
     nome: 'Declaração',
     descricao: 'Modelo para preencher.',
     tipoDeDocumento: 'Renda',
+    codigoDoTipoDeDocumento: 'RENDA',
     arquivos: [
       { formato: 'PDF', tamanhoEmBytes: 122880, endereco: 'https://acervo.exemplo/a.pdf' },
       { formato: 'DOCX', tamanhoEmBytes: 46080, endereco: 'https://acervo.exemplo/a.docx' },
@@ -38,38 +44,14 @@ async function abrir(
   await page.goto('/modelos-de-documentos');
 }
 
-function gravarPreferencias({ tema, fonte }: { tema: string; fonte: string }): void {
-  localStorage.setItem(
-    'uniplus.a11y',
-    JSON.stringify({
-      theme: tema === 'contrast' ? 'auto' : tema,
-      contrast: tema === 'contrast',
-      fontMode: fonte,
-    }),
-  );
-}
-
-async function preferencias(page: Page, info: TestInfo): Promise<void> {
-  const partes = info.project.name.split('-');
-  const tema = partes[2] === 'dark' || partes[2] === 'contrast' ? partes[2] : 'light';
-  const fonte = partes[3] === 'legible' ? 'legible' : 'default';
-  await page.addInitScript(gravarPreferencias, { tema, fonte });
-}
-
 async function acessibilidade(page: Page, info: TestInfo): Promise<void> {
   expect((await runAxeWcagAAAApplicable(page)).violations).toEqual([]);
   await assertAaaVisualContract(page, {
-    fontMode: info.project.name.split('-')[3] === 'legible' ? 'legible' : 'default',
+    fontMode: preferenciaDoProjeto(info.project.name).fonte,
   });
   await assertReflowContract(page);
   await assertDocumentoSemRolagemVertical(page);
   await assertTextSpacingResilience(page);
-}
-
-async function conferirTema(page: Page, info: TestInfo): Promise<void> {
-  const parte = info.project.name.split('-')[2];
-  const tema = parte === 'dark' || parte === 'contrast' ? parte : 'light';
-  await expect(page.locator('html')).toHaveAttribute('data-theme', tema);
 }
 
 async function conferirCarregamento(page: Page, info: TestInfo): Promise<void> {
@@ -78,7 +60,7 @@ async function conferirCarregamento(page: Page, info: TestInfo): Promise<void> {
     liberar = resolve;
   });
   await abrir(page, 200, modelos, espera);
-  await conferirTema(page, info);
+  await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
   try {
     await expect(
       page.getByRole('status').filter({ hasText: 'Carregando modelos de documentos' }),
@@ -102,7 +84,9 @@ async function conferirLinksPorTeclado(page: Page): Promise<void> {
 }
 
 test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
-  test.beforeEach(async ({ page }, info) => preferencias(page, info));
+  test.beforeEach(async ({ page }, info) => {
+    await instalarPreferencia(page, preferenciaDoProjeto(info.project.name));
+  });
 
   test('lista acessível e links alcançáveis pelo teclado', async ({ page }, info) => {
     await conferirCarregamento(page, info);
@@ -117,7 +101,7 @@ test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
 
   test('estado vazio é anunciado', async ({ page }, info) => {
     await abrir(page, 200, []);
-    await conferirTema(page, info);
+    await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
     await expect(page.locator('ui-empty-state [role="status"]')).toContainText(
       'Ainda não há modelos de documentos disponíveis',
     );
@@ -126,7 +110,7 @@ test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
 
   test('falha é anunciada', async ({ page }, info) => {
     await abrir(page, 503, { title: 'Falha' });
-    await conferirTema(page, info);
+    await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
     await expect(page.locator('ui-falha-de-leitura [role="alert"]')).toContainText(
       'Verifique sua conexão e tente novamente',
     );
