@@ -99,6 +99,18 @@ export function dado(codigo: string, extra: Partial<DadoDoFormulario> = {}): Dad
 export const membro = (codigo: string, extra: Partial<DadoDoFormulario> = {}): DadoDoFormulario =>
   dado(codigo, { escopo: 'MEMBRO_GRUPO', ...extra });
 
+export const nascimento = membro('DATA_NASCIMENTO_MEMBRO_FAMILIA');
+export const idade = membro('IDADE_MEMBRO_FAMILIA', {
+  binding: 'ATRIBUTO_CANDIDATO:IDADE_MEMBRO_FAMILIA',
+  pontoResolucao: 'INSCRICAO',
+  dependencias: ['DATA_NASCIMENTO_MEMBRO_FAMILIA'],
+});
+export const maioridade = membro('MAIOR_IDADE_MEMBRO_FAMILIA', {
+  binding: 'ATRIBUTO_CANDIDATO:MAIOR_IDADE_MEMBRO_FAMILIA',
+  pontoResolucao: 'INSCRICAO',
+  dependencias: ['IDADE_MEMBRO_FAMILIA'],
+});
+
 export const parentesco = membro('PARENTESCO_MEMBRO_FAMILIA', {
   dominio: { codigo: 'OPCAO', rotulo: 'OPCAO' },
   operadoresAdmitidos: COM_LISTA,

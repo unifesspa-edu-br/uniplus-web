@@ -30,7 +30,7 @@ describe('incluirCandidatoComoMembro', () => {
     const resultado = incluirCandidatoComoMembro(
       conteudo({ grupos: [comParentescoCondicional] }),
       comParentescoCondicional,
-      { catalogo: [parentesco], nomes: new Map() },
+      { catalogo: [parentesco] },
     );
 
     const ligado = resultado.ok ? resultado.grupo : undefined;
@@ -49,7 +49,6 @@ describe('incluirCandidatoComoMembro', () => {
   it('incluir o candidato acrescenta o parentesco quando o grupo não o tem', () => {
     const resultado = incluirCandidatoComoMembro(conteudo({ grupos: [grupo()] }), grupo(), {
       catalogo: [parentesco],
-      nomes: new Map(),
     });
 
     expect(resultado.ok && resultado.grupo.subitens.map((c) => c.dadoCodigo)).toEqual([
@@ -62,7 +61,6 @@ describe('incluirCandidatoComoMembro', () => {
   it('não acrescenta o parentesco desativado no catálogo', () => {
     const resultado = incluirCandidatoComoMembro(conteudo({ grupos: [grupo()] }), grupo(), {
       catalogo: [{ ...parentesco, ativo: false }],
-      nomes: new Map(),
     });
 
     expect(resultado.ok).toBe(false);
@@ -76,7 +74,6 @@ describe('incluirCandidatoComoMembro', () => {
 
     const resultado = incluirCandidatoComoMembro(conteudo({ grupos: [outro, grupo()] }), grupo(), {
       catalogo: [parentesco],
-      nomes: new Map(),
     });
 
     expect(resultado.ok).toBe(false);
@@ -85,7 +82,6 @@ describe('incluirCandidatoComoMembro', () => {
   it('não acrescenta o parentesco que outra finalidade do processo já coleta', () => {
     const resultado = incluirCandidatoComoMembro(conteudo({ grupos: [grupo()] }), grupo(), {
       catalogo: [parentesco],
-      nomes: new Map(),
       indisponiveis: ['PARENTESCO_MEMBRO_FAMILIA'],
     });
 
@@ -117,7 +113,6 @@ describe('incluirCandidatoComoMembro', () => {
     expect(
       incluirCandidatoComoMembro(conteudo({ grupos: [citante] }), citante, {
         catalogo: [parentesco],
-        nomes: new Map(),
       }).ok,
     ).toBe(false);
   });

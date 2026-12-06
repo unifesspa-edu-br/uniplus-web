@@ -18,10 +18,7 @@ import {
 
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
-import {
-  nomesDoCatalogo,
-  type DadoEscolhivel,
-} from '../editor-de-condicoes/condicoes/dados-escolhiveis';
+import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import { CamposDoGrupoComponent } from './grupo/campos-do-grupo';
@@ -270,7 +267,6 @@ export class GrupoDoFormularioComponent {
   protected readonly obrigatoriedade = computed(
     () => this.grupo().regras.obrigatoriedade.tipo ?? OBRIGATORIEDADE_SEMPRE,
   );
-  private readonly nomes = computed(() => nomesDoCatalogo(this.catalogo()));
 
   /** Remover o grupo leva os campos dele: o campo travado trava o grupo. */
   protected readonly remocaoDoGrupoTravada = computed(() =>
@@ -369,7 +365,6 @@ export class GrupoDoFormularioComponent {
   private incluirCandidato(): void {
     const resultado = incluirCandidatoComoMembro(this.conteudo(), this.grupo(), {
       catalogo: this.catalogo(),
-      nomes: this.nomes(),
       indisponiveis: this.dadosIndisponiveis(),
     });
     if (!resultado.ok) {

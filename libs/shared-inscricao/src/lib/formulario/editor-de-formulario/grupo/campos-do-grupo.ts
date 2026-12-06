@@ -12,10 +12,7 @@ import {
   signal,
 } from '@angular/core';
 
-import {
-  dadoEscolhivel,
-  nomesDoCatalogo,
-} from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
+import { dadoEscolhivel } from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { focarDepois } from '../foco';
 import { ItemDoFormularioComponent } from '../item-do-formulario';
 import { dadosDeMembroParaAcrescentar } from '../modelo/catalogo-de-campos';
@@ -26,6 +23,7 @@ import {
   MAXIMO_DE_CAMPOS_DO_GRUPO,
   acrescentarCampoAoGrupo,
   camposDoGrupo,
+  camposAnterioresDoCampoDoGrupo,
   comCampoDoGrupo,
   moverCampoNoGrupo,
   quantidadeNoTeto,
@@ -158,7 +156,6 @@ export class CamposDoGrupoComponent {
   protected readonly escolhido = signal('');
   protected readonly nome = computed(() => this.grupo().rotulo.trim() || this.grupo().codigo);
   protected readonly campos = computed(() => camposDoGrupo(this.grupo()));
-  private readonly nomes = computed(() => nomesDoCatalogo(this.catalogo()));
   protected readonly desativados = computed(
     () =>
       new Set(
@@ -187,19 +184,20 @@ export class CamposDoGrupoComponent {
   }));
 
   protected readonly dadosDoCampo = computed(
-    () =>
-      new Map(
-        this.campos().map((campo) => [
-          campo.dadoCodigo,
-          dadosOferecidos(
-            this.catalogo(),
-            dadosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.dadoCodigo),
-            predicadosSobreRespostasAnteriores(campo),
-            this.valoresDaTela(),
-          ),
-        ]),
-      ),
+    () => new Map(this.campos().map((campo) => [campo.dadoCodigo, this.dadosParaCampo(campo)])),
   );
+
+  private dadosParaCampo(campo: ItemDoFormulario) {
+    return dadosOferecidos(
+      this.catalogo(),
+      dadosCitaveisPeloCampoDoGrupo(this.conteudo(), this.grupo(), campo.dadoCodigo),
+      predicadosSobreRespostasAnteriores(campo),
+      {
+        ...this.valoresDaTela(),
+        camposAnterioresDoGrupo: camposAnterioresDoCampoDoGrupo(this.grupo(), campo.dadoCodigo),
+      },
+    );
+  }
 
   /** Os campos de onde as opções de cada campo podem vir: os citáveis por ele cujas opções cabem nas dele. */
   protected readonly fontesDeOpcoes = computed(
@@ -259,7 +257,7 @@ export class CamposDoGrupoComponent {
 
   protected moverOCampo(campo: ItemDoFormulario, direcao: -1 | 1): void {
     this.aplicar(
-      moverCampoNoGrupo(this.grupo(), campo.dadoCodigo, direcao, this.nomes()),
+      moverCampoNoGrupo(this.grupo(), campo.dadoCodigo, direcao, this.catalogo()),
       (grupo) => {
         const posicao =
           camposDoGrupo(grupo).findIndex((c) => c.dadoCodigo === campo.dadoCodigo) + 1;
@@ -284,7 +282,7 @@ export class CamposDoGrupoComponent {
       this.anuncio.emit(travado);
       return;
     }
-    this.aplicar(removerCampoDoGrupo(this.grupo(), campo.dadoCodigo, this.nomes()), () => {
+    this.aplicar(removerCampoDoGrupo(this.grupo(), campo.dadoCodigo, this.catalogo()), () => {
       focarDepois(this.injector, `${this.idBase()}-acrescentar`);
       return `Campo “${campo.apresentacao.rotulo}” removido de ${this.nome()}.`;
     });

@@ -7,6 +7,9 @@ import {
   grupoDeExemplo as grupo,
   item,
   membro,
+  nascimento,
+  idade,
+  maioridade,
   secao,
 } from './conteudos-de-exemplo.testing';
 import {
@@ -76,16 +79,15 @@ describe('acrescentarGrupo', () => {
 
 describe('campos do grupo', () => {
   it('recusa remover o último campo e o parentesco do grupo que inclui o candidato', () => {
-    const nomes = new Map<string, string>();
-    expect(
-      removerCampoDoGrupo(grupo({ subitens: [item('RENDA', 0, 'S1')] }), 'RENDA', nomes).ok,
-    ).toBe(false);
+    expect(removerCampoDoGrupo(grupo({ subitens: [item('RENDA', 0, 'S1')] }), 'RENDA', []).ok).toBe(
+      false,
+    );
     const comCandidato = grupo({
       ocorrencias: { minimo: 0, maximo: null, incluiCandidato: true },
       subitens: [item('PARENTESCO_MEMBRO_FAMILIA', 0, 'S1'), item('RENDA', 1, 'S1')],
     });
-    expect(removerCampoDoGrupo(comCandidato, 'PARENTESCO_MEMBRO_FAMILIA', nomes).ok).toBe(false);
-    expect(removerCampoDoGrupo(comCandidato, 'RENDA', nomes).ok).toBe(true);
+    expect(removerCampoDoGrupo(comCandidato, 'PARENTESCO_MEMBRO_FAMILIA', []).ok).toBe(false);
+    expect(removerCampoDoGrupo(comCandidato, 'RENDA', []).ok).toBe(true);
   });
 
   it('recusa mover dentro do grupo o campo que passaria a citar outro que vem depois', () => {
@@ -96,8 +98,8 @@ describe('campos do grupo', () => {
       ],
     });
 
-    expect(moverCampoNoGrupo(citante, 'IDADE', -1, new Map()).ok).toBe(false);
-    expect(moverCampoNoGrupo(grupo(), 'IDADE', -1, new Map()).ok).toBe(true);
+    expect(moverCampoNoGrupo(citante, 'IDADE', -1, []).ok).toBe(false);
+    expect(moverCampoNoGrupo(grupo(), 'IDADE', -1, []).ok).toBe(true);
   });
 
   it('o campo do grupo cita o conhecido antes do grupo e os campos anteriores da ocorrência', () => {
@@ -127,6 +129,103 @@ describe('campos do grupo', () => {
       ['IDADE', 1],
       ['NOVO', 2],
     ]);
+  });
+});
+
+describe('dependências calculadas em campos do grupo', () => {
+  const catalogo = [
+    { ...nascimento, nome: 'Data de nascimento' },
+    idade,
+    maioridade,
+    membro('CONDICIONADO'),
+    membro('OUTRO'),
+  ];
+  const comCondicao = (codigo: string) =>
+    grupo({
+      subitens: [
+        item(nascimento.codigo, 0, 'S1'),
+        item('CONDICIONADO', 1, 'S1', {
+          apresentacao: { rotulo: 'Campo condicionado' },
+          regras: { exibicao: exibidoQuando(codigo) },
+        }),
+        item('OUTRO', 2, 'S1'),
+      ],
+    });
+
+  it.each([idade.codigo, maioridade.codigo])('recusa remover dependência de %s', (codigo) => {
+    expect(removerCampoDoGrupo(comCondicao(codigo), nascimento.codigo, catalogo)).toEqual({
+      ok: false,
+      recusa: `Não é possível remover “Data de nascimento”: o campo “Campo condicionado” cita “${codigo}”, calculado a partir desse campo. Antes de remover, altere a regra que cita esse dado (condição ou restrição).`,
+    });
+  });
+
+  it('recusa mover o campo condicionado antes da dependência', () => {
+    expect(moverCampoNoGrupo(comCondicao(idade.codigo), 'CONDICIONADO', -1, catalogo)).toEqual({
+      ok: false,
+      recusa: `“Campo condicionado” cita “${idade.codigo}”, calculado a partir de “Data de nascimento”, que ficaria depois. Mantenha “Data de nascimento” antes de “Campo condicionado” ou altere a regra que cita o dado (condição ou restrição).`,
+    });
+  });
+
+  it('não trava edições por citação de calculado que depende do próprio campo nem por citação direta de si', () => {
+    const proprio = grupo({
+      subitens: [
+        item(nascimento.codigo, 0, 'S1', { regras: { exibicao: exibidoQuando(idade.codigo) } }),
+        item('OUTRO', 1, 'S1'),
+        item('TERCEIRO', 2, 'S1'),
+      ],
+    });
+    expect(moverCampoNoGrupo(proprio, 'OUTRO', -1, catalogo).ok).toBe(true);
+    expect(moverCampoNoGrupo(proprio, 'TERCEIRO', -1, catalogo).ok).toBe(true);
+    const direto = grupo({
+      subitens: [
+        item(nascimento.codigo, 0, 'S1', {
+          regras: { exibicao: exibidoQuando(nascimento.codigo) },
+        }),
+        item('OUTRO', 1, 'S1'),
+      ],
+    });
+    expect(moverCampoNoGrupo(direto, 'OUTRO', -1, catalogo).ok).toBe(true);
+  });
+
+  it('permite mover outros campos com citação direta posterior, mas recusa sua remoção', () => {
+    const invalido = grupo({
+      subitens: [
+        item('CONDICIONADO', 0, 'S1', {
+          apresentacao: { rotulo: 'Campo condicionado' },
+          regras: { exibicao: exibidoQuando(nascimento.codigo) },
+        }),
+        item(nascimento.codigo, 1, 'S1'),
+        item('OUTRO', 2, 'S1'),
+      ],
+    });
+    expect(moverCampoNoGrupo(invalido, 'OUTRO', -1, catalogo).ok).toBe(true);
+    expect(removerCampoDoGrupo(invalido, nascimento.codigo, catalogo)).toEqual({
+      ok: false,
+      recusa:
+        'Não é possível remover “Data de nascimento”: o campo “Campo condicionado” cita esse campo. Antes de remover, altere a regra que cita esse dado (condição ou restrição).',
+    });
+  });
+
+  it('permite editar campos sem relação e remover o campo condicionado', () => {
+    const atual = comCondicao(maioridade.codigo);
+    expect(moverCampoNoGrupo(atual, 'OUTRO', -1, catalogo).ok).toBe(true);
+    expect(removerCampoDoGrupo(atual, 'OUTRO', catalogo).ok).toBe(true);
+    expect(removerCampoDoGrupo(atual, 'CONDICIONADO', catalogo).ok).toBe(true);
+  });
+
+  it('permite editar quando a dependência não está no grupo ou já vem depois', () => {
+    const semDependencia = grupo({ subitens: comCondicao(idade.codigo).subitens.slice(1) });
+    expect(moverCampoNoGrupo(semDependencia, 'OUTRO', -1, catalogo).ok).toBe(true);
+    expect(removerCampoDoGrupo(semDependencia, 'OUTRO', catalogo).ok).toBe(true);
+    const invalido = grupo({
+      subitens: [
+        { ...comCondicao(idade.codigo).subitens[1], ordem: 0 },
+        { ...comCondicao(idade.codigo).subitens[0], ordem: 1 },
+        item('OUTRO', 2, 'S1'),
+      ],
+    });
+    expect(removerCampoDoGrupo(invalido, nascimento.codigo, catalogo).ok).toBe(true);
+    expect(moverCampoNoGrupo(invalido, 'OUTRO', -1, catalogo).ok).toBe(true);
   });
 });
 
