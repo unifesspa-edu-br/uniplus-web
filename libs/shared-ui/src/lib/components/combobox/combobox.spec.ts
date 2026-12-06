@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ComboboxComponent } from './combobox';
-import { GRUPOS, montarCombobox, type CenarioDoCombobox } from './combobox.setup';
+import { GRUPOS, montarCombobox, montarSolto, type CenarioDoCombobox } from './combobox.setup';
 
 describe('ComboboxComponent', () => {
   let cenario: CenarioDoCombobox;
@@ -11,6 +11,9 @@ describe('ComboboxComponent', () => {
   const digitar = (termo: string) => cenario.digitar(termo);
   const teclar = (key: string) => cenario.teclar(key);
   const opcoes = () => cenario.opcoes();
+  const escolherComOMouse = (indice: number) => cenario.escolherComOMouse(indice);
+  const clicar = () => cenario.clicar();
+  const focar = () => cenario.focar();
 
   beforeEach(async () => {
     cenario = await montarCombobox();
@@ -164,7 +167,7 @@ describe('ComboboxComponent', () => {
     expect(opcoes().length).toBeGreaterThan(0);
 
     fieldset.disabled = true;
-    opcoes()[1].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    escolherComOMouse(1);
     teclar('Enter');
     fixture.detectChanges();
 
@@ -282,6 +285,56 @@ describe('ComboboxComponent', () => {
 
     teclar('ArrowDown');
     expect(campo().value).toBe('');
+  });
+
+  it('reabre após escolher com o mouse e permite pesquisar e escolher novamente', () => {
+    focar();
+    escolherComOMouse(0);
+    expect(fixture.componentInstance.escolhido()).toBe('contracheque');
+    expect(campo().getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(campo());
+
+    clicar();
+    expect(campo().getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(campo());
+    expect(campo().value).toBe('');
+    digitar('cpf');
+    expect(opcoes()).toHaveLength(1);
+    escolherComOMouse(0);
+    expect(fixture.componentInstance.escolhido()).toBe('cpf');
+    expect(campo().value).toBe('CPF');
+    expect(campo().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('reabre ao clicar depois de Escape', () => {
+    focar();
+    teclar('Escape');
+    expect(campo().getAttribute('aria-expanded')).toBe('false');
+
+    clicar();
+    expect(campo().getAttribute('aria-expanded')).toBe('true');
+    expect(opcoes()).toHaveLength(4);
+  });
+
+  it('mantém a lista aberta e a busca ao clicar no campo', () => {
+    focar();
+    digitar('cpf');
+    clicar();
+
+    expect(campo().getAttribute('aria-expanded')).toBe('true');
+    expect(campo().value).toBe('cpf');
+    expect(opcoes()).toHaveLength(1);
+  });
+
+  it('não abre ao clicar no campo desabilitado', () => {
+    const solto = montarSolto({ rotulo: 'Documentos', grupos: GRUPOS, disabled: true });
+    const input = (solto.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
+
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    solto.detectChanges();
+    expect(input.disabled).toBe(true);
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect((solto.nativeElement as HTMLElement).querySelector('[role="listbox"]')).toBeNull();
   });
 
   function rotuloApontado(): string {

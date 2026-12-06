@@ -53,7 +53,33 @@ export async function montarCombobox() {
     fixture.detectChanges();
   };
   const opcoes = () => [...nativo.querySelectorAll<HTMLElement>('[role="option"]')];
-  return { fixture, nativo, campo, digitar, teclar, opcoes };
+  const escolherComOMouse = (indice: number): void => {
+    opcoes()[indice].dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+  };
+  const clicar = (): void => {
+    campo().click();
+    fixture.detectChanges();
+  };
+  const focar = (): void => {
+    campo().focus();
+    fixture.detectChanges();
+  };
+  return { fixture, nativo, campo, digitar, teclar, opcoes, escolherComOMouse, clicar, focar };
+}
+
+export function montarSolto(entradas: {
+  rotulo: string;
+  grupos: readonly UiComboboxGroup[];
+  disabled?: boolean;
+  contagemVisivel?: boolean;
+}) {
+  const fixture = TestBed.createComponent(ComboboxComponent);
+  for (const [nome, valor] of Object.entries(entradas)) fixture.componentRef.setInput(nome, valor);
+  fixture.detectChanges();
+  return fixture;
 }
 
 export type CenarioDoCombobox = Awaited<ReturnType<typeof montarCombobox>>;
