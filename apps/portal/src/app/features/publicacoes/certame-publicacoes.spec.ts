@@ -13,7 +13,7 @@ const editalPdf = {
 const anexoDocx = {
   nome: 'cronograma.docx',
   formato: 'DOCX',
-  tamanho: '84,0 KB',
+  tamanho: '84 KB',
   url: 'https://acervo.example/editais/2026/cronograma.docx',
 };
 const anexoOdt = {
@@ -168,7 +168,7 @@ describe('CertamePublicacoesComponent', () => {
     ]);
     expect(links().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
       'edital-medicina-2027.pdf (PDF, 1,2 MB), abre em nova aba',
-      'cronograma.docx (DOCX, 84,0 KB), abre em nova aba',
+      'cronograma.docx (DOCX, 84 KB), abre em nova aba',
       'quadro-de-vagas.odt (ODT, 2,5 MB), abre em nova aba',
     ]);
     for (const link of links()) {

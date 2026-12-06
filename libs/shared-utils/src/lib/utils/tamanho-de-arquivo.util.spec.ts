@@ -2,10 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { formatarTamanhoDeArquivo } from './tamanho-de-arquivo.util';
 
 describe('formatarTamanhoDeArquivo', () => {
-  it('escolhe a unidade e usa vírgula decimal', () => {
+  it('escolhe a unidade e usa até uma casa decimal com vírgula', () => {
     expect(formatarTamanhoDeArquivo(512)).toBe('512 B');
-    expect(formatarTamanhoDeArquivo(2048)).toBe('2,0 KB');
-    expect(formatarTamanhoDeArquivo(2.5 * 1024 * 1024)).toBe('2,5 MB');
+    expect(formatarTamanhoDeArquivo(1023)).toBe('1023 B');
+    expect(formatarTamanhoDeArquivo(1075)).toBe('1 KB');
+    expect(formatarTamanhoDeArquivo(1126)).toBe('1,1 KB');
+    expect(formatarTamanhoDeArquivo(2048)).toBe('2 KB');
+    expect(formatarTamanhoDeArquivo(2560)).toBe('2,5 KB');
+    expect(formatarTamanhoDeArquivo(12800)).toBe('12,5 KB');
+    expect(formatarTamanhoDeArquivo(46080)).toBe('45 KB');
+    expect(formatarTamanhoDeArquivo(122880)).toBe('120 KB');
+    expect(formatarTamanhoDeArquivo(1048575)).toBe('1 MB');
+    expect(formatarTamanhoDeArquivo(1048576)).toBe('1 MB');
+    expect(formatarTamanhoDeArquivo(2.5 * 1048576)).toBe('2,5 MB');
+    expect(formatarTamanhoDeArquivo(1073741824)).toBe('1024 MB');
   });
 
   it('recusa o que não é número finito', () => {

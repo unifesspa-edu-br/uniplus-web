@@ -154,7 +154,7 @@ describe('PublicacoesRepository', () => {
       {
         nome: 'cronograma.docx',
         formato: 'DOCX',
-        tamanho: '84,0 KB',
+        tamanho: '84 KB',
         url: `${ACERVO}/psr-medicina-2027/cronograma.docx`,
       },
     ]);

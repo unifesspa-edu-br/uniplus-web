@@ -108,7 +108,7 @@ describe('FormularioPassoComponent: documentos da fase', () => {
       expect(texto).toContain('Obrigatório');
       expect(texto).toContain('Consequência definida pela API');
       expect(texto).toContain('Pessoa com deficiência');
-      expect(texto).toContain('PDF, até 5,0 MB');
+      expect(texto).toContain('PDF, até 5 MB');
       expect(texto).not.toContain('Outra fase');
       expect(host.querySelector('sel-documentos-do-formulario')?.textContent).toContain(
         'Laudo médico',

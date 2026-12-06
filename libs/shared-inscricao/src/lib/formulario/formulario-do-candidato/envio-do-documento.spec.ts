@@ -255,7 +255,7 @@ describe('Envio do arquivo de um documento exigido', () => {
       arquivos: [{ ...CONFIRMADO, tamanhoBytes: null }],
     });
 
-    expect(tela.querySelector('.uni-uploader__item-meta')?.textContent).toContain('2,0 KB');
+    expect(tela.querySelector('.uni-uploader__item-meta')?.textContent).toContain('2 KB');
   });
 
   describe('baixar o arquivo enviado', () => {
@@ -299,7 +299,7 @@ describe('Envio do arquivo de um documento exigido', () => {
         itens.map((i) => i.querySelector('.uni-uploader__item-name')?.textContent?.trim()),
       ).toEqual(['Arquivo 2', 'Arquivo 1']);
       expect(itens[1].querySelector('.uni-uploader__item-meta')?.textContent).toBe(
-        'PDF · 2,0 KB · enviado em 22/10/2026, 09:33',
+        'PDF · 2 KB · enviado em 22/10/2026, 09:33',
       );
       expect(tela.textContent).not.toContain('.pdf');
     });
