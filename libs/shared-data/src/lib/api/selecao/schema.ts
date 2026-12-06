@@ -3096,7 +3096,7 @@ export interface components {
              * Versão
              * @description Número da versão do processo que foi exportada, a partir de 1. Não existe no rascunho. Campo só de leitura: ignorado na importação e definido pela publicação.
              */
-            readonly versao?: number;
+            readonly versao?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Publicado em
              * @description Instante da divulgação da versão exportada, em UTC. A publicidade é a divulgação gravada na transação; numa retificação o campo traz o instante da versão retificada. Não existe no rascunho. Campo só de leitura: ignorado na importação e definido pela divulgação.
@@ -3353,17 +3353,17 @@ export interface components {
              * Integrantes titulares
              * @description Número de titulares da banca.
              */
-            readonly integrantes?: number;
+            readonly integrantes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Suplentes
              * @description Número de suplentes da banca.
              */
-            readonly suplentes?: number;
+            readonly suplentes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Quórum
              * @description Número mínimo de votos para decidir. Só quando há votação: no colegiado ou no ato individual que julga o recurso.
              */
-            readonly quorum?: number;
+            readonly quorum?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Critério de votação
              * @description Maioria simples, maioria absoluta ou unanimidade. Só quando há votação: no colegiado ou no ato individual que julga o recurso.
@@ -3418,12 +3418,12 @@ export interface components {
              * Número da chamada
              * @description Número da chamada do processo, a partir de 1 e declarado uma só vez. O esquema não o exige: a chamada sem número é recusada pelo domínio. O limite superior é o do inteiro de 32 bits; a conferência da presença, do menor valor e da repetição é do domínio.
              */
-            readonly numeroDaChamada?: number;
+            readonly numeroDaChamada?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Pessoas da reserva por vaga
              * @description Quantas pessoas da reserva a chamada convoca por vaga, além de quem ocupa a vaga. Zero é a chamada sem reserva. O limite superior é o do inteiro de 32 bits; a conferência de que a quantidade não é negativa é do domínio.
              */
-            readonly pessoasDaReservaPorVaga?: number;
+            readonly pessoasDaReservaPorVaga?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Participação da reserva
              * @description O que a reserva faz quando a chamada a convoca. Obrigatória na chamada com pessoas da reserva por vaga, sem valor padrão, e ausente na chamada sem reserva; a conferência é do domínio. ANTECIPA_A_HABILITACAO: a reserva só antecipa a habilitação. ASSUME_NA_MESMA_CHAMADA: a reserva assume na mesma chamada.
@@ -3455,7 +3455,7 @@ export interface components {
              * Casas de arredondamento
              * @description Casas decimais da nota arredondada. Ausente quando a classificação é importada.
              */
-            readonly casasArredondamento?: number;
+            readonly casasArredondamento?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Escala da nota final
              * @description Escala em que a nota final é publicada: 10, 100, 1000. Só se aplica ao cálculo local.
@@ -3619,6 +3619,11 @@ export interface components {
          */
         readonly DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento: DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento;
         /**
+         * Número decimal de etapa e prazo
+         * @description Número com até quatro casas decimais e no máximo 99.999.999.999.999,9999, as medidas da coluna do banco que o grava.
+         */
+        readonly DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo: number;
+        /**
          * Identificador da conta
          * @description Identificador da conta da pessoa no Uni+, texto opaco e estável que o provedor de identidade atribui (o sub do token). Nunca é CPF, e-mail, telefone nem nome, e quem o escreve não o monta a partir deles. O esquema só descreve a forma: não exige nem proíbe a forma de UUID e recusa o texto vazio, o que tem espaço nas pontas e o que passa de 255 caracteres. Que o valor é uma conta existente é conferência do domínio contra o cadastro de assinantes, que recusa o código desconhecido pela posição.
          */
@@ -3629,6 +3634,11 @@ export interface components {
          * @description Instante em UTC, no formato RFC 3339 com o sufixo Z e, se necessário, até seis casas de fração de segundo. Exemplo: 2027-01-10T03:00:00Z.
          */
         readonly DocumentoDaConfiguracaoComunsInstante: string;
+        /**
+         * Número inteiro de 32 bits
+         * @description Número inteiro até 2.147.483.647, o maior valor que a coluna do banco comporta.
+         */
+        readonly DocumentoDaConfiguracaoComunsInteiroDe32Bits: number;
         /**
          * Procedimento de recurso
          * @description Como se revisa o recurso de uma matéria: o tipo de decisão recorrida, o alvo opcional dentro dela e a regra do catálogo que diz como revisar. Sem alvo, o procedimento cobre o tipo de decisão inteiro. O tipo de decisão precisa estar entre os que a fase ou a etapa declara.
@@ -3674,7 +3684,7 @@ export interface components {
              * Prazo de interposição
              * @description Quantidade de unidades do prazo para recorrer, com até quatro casas decimais.
              */
-            readonly prazoValor?: number;
+            readonly prazoValor?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
             /**
              * Unidade do prazo
              * @description Unidade do prazo de interposição: horas, dias úteis (DIAS_UTEIS) ou dias corridos (DIAS). Só horas e dias úteis são aceitos pelo domínio; dias corridos chegam a ele para receber a recusa própria.
@@ -3700,7 +3710,7 @@ export interface components {
              * Prazo da 2ª instância
              * @description Quantidade de unidades do prazo para recorrer em 2ª instância, com até quatro casas decimais. Obrigatório quando o recurso admite instância superior e recusado quando não admite.
              */
-            readonly prazoSegundaInstanciaValor?: number;
+            readonly prazoSegundaInstanciaValor?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
             /**
              * Unidade do prazo da 2ª instância
              * @description Unidade do prazo da 2ª instância: horas, dias úteis (DIAS_UTEIS) ou dias corridos (DIAS). Como no prazo de interposição, só horas e dias úteis são aceitos pelo domínio.
@@ -3918,6 +3928,7 @@ export interface components {
              */
             readonly fases?: readonly components["schemas"]["DocumentoDaConfiguracaoCronogramaFase"][];
         };
+        readonly DocumentoDaConfiguracaoCronogramaCodigoDoTipoDeFase: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
         /**
          * Fase do cronograma
          * @description Uma fase do processo. A chave local e o tipo de fase são obrigatórios: as datas, a unidade e o resto podem faltar num rascunho.
@@ -3938,7 +3949,7 @@ export interface components {
              * Tipo de fase
              * @description Código do tipo de fase no catálogo de tipos de fase, por exemplo INSCRICAO ou RESULTADO_FINAL.
              */
-            readonly tipoFaseCodigo: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
+            readonly tipoFaseCodigo: components["schemas"]["DocumentoDaConfiguracaoCronogramaCodigoDoTipoDeFase"];
             /**
              * Nome do tipo de fase
              * @description Nome do tipo de fase, guardado no processo. Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é o código.
@@ -4049,7 +4060,7 @@ export interface components {
              * Idade mínima
              * @description Idade mínima, em anos, para valer a preferência.
              */
-            readonly idadeMinima: number;
+            readonly idadeMinima: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
         };
         /**
          * Parâmetros da regra
@@ -4087,7 +4098,7 @@ export interface components {
              * Vagas ofertadas base
              * @description Número de vagas que a oferta tem antes da distribuição por modalidade. Maior que zero.
              */
-            readonly vagasOfertadasBase?: number;
+            readonly vagasOfertadasBase?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Percentual da reserva legal
              * @description Fração das vagas reservada pela Lei de Cotas, de 0,5 a 1, com até quatro casas decimais. Obrigatório nas regras do ramo federal.
@@ -4157,7 +4168,7 @@ export interface components {
              * Total de vagas do edital
              * @description Soma das vagas do quadro. Campo só de leitura: ignorado na importação.
              */
-            readonly totalDeVagasDoEdital?: number;
+            readonly totalDeVagasDoEdital?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
         };
         /**
          * Ajuste do quadro
@@ -4221,7 +4232,7 @@ export interface components {
              * Quantidade
              * @description Vagas da modalidade no quadro.
              */
-            readonly quantidade?: number;
+            readonly quantidade?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
         };
         /**
          * Política de divulgação
@@ -4351,22 +4362,22 @@ export interface components {
              * Peso
              * @description Peso da etapa na nota final, com até quatro casas decimais.
              */
-            readonly peso?: number;
+            readonly peso?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
             /**
              * Nota mínima
              * @description Nota mínima para não ser eliminado, com até quatro casas decimais.
              */
-            readonly notaMinima?: number;
+            readonly notaMinima?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
             /**
              * Nota máxima
              * @description Nota máxima da etapa, com até quatro casas decimais.
              */
-            readonly notaMaxima?: number;
+            readonly notaMaxima?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
             /**
              * Passo do lançamento
              * @description Menor variação aceita no lançamento da nota, com até quatro casas decimais.
              */
-            readonly passoDoLancamento?: number;
+            readonly passoDoLancamento?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
             /**
              * Forma de avaliação
              * @description OBJETIVA para correção automática ou HUMANA para correção por avaliadores.
@@ -4470,7 +4481,7 @@ export interface components {
              * Pontuação máxima
              * @description Pontuação máxima do item, com até quatro casas decimais.
              */
-            readonly pontuacaoMaxima?: number;
+            readonly pontuacaoMaxima?: components["schemas"]["DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"];
         };
         /**
          * Nível de atendimento
@@ -4654,7 +4665,7 @@ export interface components {
              * Tamanho máximo
              * @description Tamanho máximo do arquivo, em bytes, para os formatos sem limite próprio.
              */
-            readonly tamanhoMaximoBytes?: number;
+            readonly tamanhoMaximoBytes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Identificador do modelo de documento
              * Format: uuid
@@ -4728,7 +4739,7 @@ export interface components {
                  * Tamanho máximo
                  * @description Tamanho máximo do arquivo nesse formato, em bytes.
                  */
-                readonly tamanhoMaximoBytesMax?: number;
+                readonly tamanhoMaximoBytesMax?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             }[];
         };
         /**
@@ -4751,7 +4762,7 @@ export interface components {
              * Valor
              * @description Quantidade de unidades do prazo.
              */
-            readonly valor?: number;
+            readonly valor?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Unidade
              * @description Unidade do prazo.
@@ -4985,7 +4996,7 @@ export interface components {
              * Ordem
              * @description Posição de apresentação, a partir de 0, única no formulário entre itens e grupos.
              */
-            readonly ordem?: number;
+            readonly ordem?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Rótulo
              * @description Texto do grupo exibido ao candidato, de até 300 caracteres.
@@ -4995,7 +5006,7 @@ export interface components {
              * Mínimo de ocorrências
              * @description Menor número de ocorrências aceito.
              */
-            readonly minimo?: number;
+            readonly minimo?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Máximo de ocorrências
              * @description Maior número de ocorrências aceito. Nulo ou ausente: sem teto.
@@ -5094,7 +5105,7 @@ export interface components {
              * Versão do termo
              * @description Número da versão publicada do termo, a partir de 1.
              */
-            readonly versaoNumero: number;
+            readonly versaoNumero: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Exibição
              * @description Condição para exibir o termo. Nula ou ausente: sempre exibido.
@@ -5287,7 +5298,7 @@ export interface components {
              * Ordem
              * @description Posição de apresentação, a partir de 0. Única no formulário entre itens e grupos; o subitem tem ordem própria dentro do grupo.
              */
-            readonly ordem?: number;
+            readonly ordem?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Rótulo
              * @description Texto da pergunta exibido ao candidato, de até 300 caracteres.
@@ -5429,7 +5440,7 @@ export interface components {
              * Versão do edital de entrada
              * @description Número da versão do edital em que o motivo entrou: 1 no rascunho, e a versão seguinte à base na sessão de retificação. Campo só de leitura: ignorado na importação.
              */
-            readonly versaoDoEditalDeEntrada?: number;
+            readonly versaoDoEditalDeEntrada?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
         } & (unknown | unknown);
         /**
          * Código do motivo
@@ -5582,7 +5593,7 @@ export interface components {
              * Quantidade mínima
              * @description Na regra de documento, quantidade de apresentações exigidas, até 366; no grupo, quantidade mínima de itens cumpridos.
              */
-            readonly quantidadeMinima?: number;
+            readonly quantidadeMinima?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
              * Consequência
              * @description Consequência quando a regra não é cumprida.
