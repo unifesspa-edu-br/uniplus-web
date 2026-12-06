@@ -1,11 +1,3 @@
 :host {
   display: contents;
 }
-
-.inscricao-oferta {
-  max-inline-size: 32rem;
-}
-
-.nome-da-oferta {
-  overflow-wrap: anywhere;
-}

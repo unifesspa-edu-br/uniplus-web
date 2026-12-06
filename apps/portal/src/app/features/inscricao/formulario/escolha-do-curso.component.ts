@@ -1,15 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
+  ElementRef,
   computed,
   input,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 
-import { NAO_PARTICIPAR } from './lista-de-espera';
+import { idsDescritivos } from '@uniplus/shared-inscricao/formulario';
+import { CampoDeCursoComponent } from './campo-de-curso.component';
 
 import type { OfertaDaInscricao } from '../oferta-da-inscricao';
 
@@ -22,11 +22,11 @@ import type { OfertaDaInscricao } from '../oferta-da-inscricao';
   selector: 'ptl-escolha-do-curso',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CampoDeCursoComponent],
   templateUrl: './escolha-do-curso.component.html',
   styleUrl: './escolha-do-curso.component.css',
 })
 export class EscolhaDoCursoComponent {
-  protected readonly NAO_PARTICIPAR = NAO_PARTICIPAR;
   readonly indicaLista = input(false);
   readonly alternativasLista = input<readonly OfertaDaInscricao[]>([]);
   readonly respostaLista = input<string | null>(null);
@@ -49,44 +49,27 @@ export class EscolhaDoCursoComponent {
   readonly escolherOferta = output<string | null>();
   readonly escolherSegundaOferta = output<string | null>();
 
-  protected readonly busca = signal('');
-  protected readonly ofertasFiltradas = computed(() => this.filtrar(this.ofertas()));
-  protected readonly segundaFiltrada = computed(() => this.filtrar(this.ofertasDaSegunda()));
-  protected readonly nomeDaPrimeira = computed(
-    () => this.ofertas().find((oferta) => oferta.id === this.ofertaEscolhida())?.nome,
-  );
-  protected readonly nomeDaSegunda = computed(
-    () => this.ofertas().find((oferta) => oferta.id === this.segundaEscolhida())?.nome,
-  );
-
-  private filtrar(ofertas: readonly OfertaDaInscricao[]): readonly OfertaDaInscricao[] {
-    const termo = this.busca().trim().toLocaleLowerCase('pt-BR');
-    return ofertas.filter(
-      (oferta) =>
-        oferta.nome.toLocaleLowerCase('pt-BR').includes(termo) ||
-        oferta.id === this.ofertaEscolhida() ||
-        oferta.id === this.segundaEscolhida(),
-    );
-  }
-
-  protected buscar(evento: Event): void {
-    this.busca.set((evento.target as HTMLInputElement).value);
-  }
-
   private readonly grupoDaLista = viewChild<ElementRef<HTMLElement>>('grupoDaLista');
-  private readonly seletorDaOferta = viewChild<ElementRef<HTMLSelectElement>>('seletorDaOferta');
-  private readonly seletorDaSegundaOferta =
-    viewChild<ElementRef<HTMLSelectElement>>('seletorDaSegundaOferta');
+  private readonly seletorDaOferta = viewChild('seletorDaOferta', {
+    read: ElementRef<HTMLElement>,
+  });
+  private readonly seletorDaSegundaOferta = viewChild('seletorDaSegundaOferta', {
+    read: ElementRef<HTMLElement>,
+  });
 
-  /** Os ids que descrevem o campo da 2ª opção: a ajuda, o aviso de que foi limpa e o erro. */
+  protected readonly descricaoDaLista = computed(() =>
+    idsDescritivos([
+      this.alternativasLista().length ? 'lista-ajuda' : null,
+      this.erroLista() ? 'lista-erro' : null,
+    ]),
+  );
+
+  /** Os ids da ajuda e do aviso de que a 2ª opção foi limpa. */
   protected readonly descricaoDaSegunda = computed(() =>
-    [
+    idsDescritivos([
       'inscricao-segunda-oferta-ajuda',
       this.avisoDaSegundaLimpa() ? 'inscricao-segunda-oferta-aviso' : null,
-      this.erroDaSegundaOferta() ? 'inscricao-segunda-oferta-erro' : null,
-    ]
-      .filter((id) => id !== null)
-      .join(' '),
+    ]),
   );
 
   campoPendente(): HTMLElement | null {
@@ -96,24 +79,19 @@ export class EscolhaDoCursoComponent {
 
   /** O campo da 1ª opção, onde o foco vai para o candidato escolher o curso. */
   campoDaPrimeira(): HTMLElement | null {
-    return this.seletorDaOferta()?.nativeElement ?? null;
+    return this.seletorDaOferta()?.nativeElement.querySelector('input') ?? null;
   }
 
   /** O primeiro campo recusado: a 2ª opção só quando a 1ª não foi recusada e a 2ª aceita escolha. */
   campoRecusado(primeiraRecusada: boolean): HTMLElement | null {
     if (this.erroLista() && !primeiraRecusada && !this.erroDaSegundaOferta())
       return this.campoDaLista();
-    const segunda = this.seletorDaSegundaOferta()?.nativeElement;
+    const segunda = this.seletorDaSegundaOferta()?.nativeElement.querySelector('input');
     return !primeiraRecusada && segunda && !segunda.disabled ? segunda : this.campoDaPrimeira();
   }
 
   private campoDaLista(): HTMLElement | null {
     const grupo = this.grupoDaLista()?.nativeElement;
     return grupo?.querySelector('input:checked') ?? grupo?.querySelector('input') ?? null;
-  }
-
-  protected valorDe(evento: Event): string | null {
-    const valor = (evento.target as HTMLSelectElement).value;
-    return valor === '' ? null : valor;
   }
 }

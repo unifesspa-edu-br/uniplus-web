@@ -1,3 +1,4 @@
+import { escolherCurso } from './campo-de-curso.page.testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
@@ -38,7 +39,7 @@ describe('gravação seguida de conflito', () => {
     });
     cenario.servico.inscricao = inicial;
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, MEDICINA.id);
+    await escolherCurso(cenario.fixture, tela, MEDICINA.id);
     await cenario.irAoPasso(tela, 'Dados pessoais');
     campoDe(tela, 'NOME').value = 'Nome Salvo';
     campoDe(tela, 'NOME').dispatchEvent(new Event('input'));

@@ -1,3 +1,4 @@
+export { idsDescritivos } from './ids';
 export { pontosConhecidosDaInscricao } from './modelo/pontos-conhecidos-da-inscricao';
 export { EditorDeFormularioComponent } from './editor-de-formulario';
 export {

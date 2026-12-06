@@ -32,7 +32,7 @@ const avisos: [string, AvisoDeEdicao, string][] = [
       motivo: 'mudou',
       tipo: 'curso',
     },
-    '#inscricao-oferta',
+    '#inscricao-oferta input',
   ],
   [
     'ocorrência',

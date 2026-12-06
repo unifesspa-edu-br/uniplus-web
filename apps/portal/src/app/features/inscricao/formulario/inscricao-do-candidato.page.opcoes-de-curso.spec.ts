@@ -1,3 +1,4 @@
+import { escolherCurso, escolherSegunda, digitarNoCampo } from './campo-de-curso.page.testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HttpHeaders } from '@angular/common/http';
 import { apiFailure } from '@uniplus/shared-core/http';
@@ -27,16 +28,8 @@ describe('InscricaoDoCandidatoPage', () => {
   });
 
   describe('1ª e 2ª opção de curso', () => {
-    const select2 = (tela: HTMLElement): HTMLSelectElement =>
-      tela.querySelector('#inscricao-segunda-oferta') as HTMLSelectElement;
-    const escolherSegunda = async (tela: HTMLElement, id: string): Promise<void> => {
-      select2(tela).value = id;
-      select2(tela).dispatchEvent(new Event('change'));
-      cenario.fixture.detectChanges();
-      await passarOTempo(0);
-    };
-    const idsDasOpcoes = (select: HTMLSelectElement): string[] =>
-      [...select.options].map((o) => o.value).filter((v) => v !== '');
+    const select2 = (tela: HTMLElement): HTMLInputElement =>
+      tela.querySelector('#inscricao-segunda-oferta input') as HTMLInputElement;
     const dosDoisCursos = (): void => {
       cenario.servico.ofertas = [MEDICINA, DIREITO, ENGENHARIA];
       cenario.servico.opcoes = 2;
@@ -59,18 +52,72 @@ describe('InscricaoDoCandidatoPage', () => {
       dosDoisCursos();
       const tela = await cenario.abrir();
 
-      expect(tela.querySelector('label[for="inscricao-oferta"]')?.textContent).toContain(
-        '1ª opção',
-      );
-      expect(tela.querySelector('label[for="inscricao-segunda-oferta"]')?.textContent).toContain(
+      expect(tela.querySelector('#inscricao-oferta label')?.textContent).toContain('1ª opção');
+      expect(tela.querySelector('#inscricao-segunda-oferta label')?.textContent).toContain(
         '2ª opção (opcional)',
       );
       expect(select2(tela).disabled).toBe(true);
 
-      await cenario.escolherCurso(tela, DIREITO.id);
+      await escolherCurso(cenario.fixture, tela, DIREITO.id);
 
       expect(select2(tela).disabled).toBe(false);
-      expect(idsDasOpcoes(select2(tela))).toEqual([ENGENHARIA.id, MEDICINA.id]);
+      select2(tela).focus();
+      cenario.fixture.detectChanges();
+      const opcoes = [...tela.querySelectorAll('#inscricao-segunda-oferta [role="option"]')];
+      expect(opcoes.map((o) => o.textContent?.trim())).toEqual([
+        'Nenhuma',
+        ENGENHARIA.nome,
+        MEDICINA.nome,
+      ]);
+      expect(tela.querySelector('#inscricao-segunda-oferta [role=status]')?.textContent).toContain(
+        '3 opções disponíveis.',
+      );
+    });
+
+    it('pesquisa cursos e a opção Nenhuma e informa quando não há resultado', async () => {
+      dosDoisCursos();
+      const tela = await cenario.abrir();
+      await escolherCurso(cenario.fixture, tela, DIREITO.id);
+      const campo = select2(tela);
+      for (const [termo, esperado] of [
+        ['nen', 'Nenhuma'],
+        ['xyz', ''],
+      ] as const) {
+        digitarNoCampo(cenario.fixture, campo, termo);
+        const opcoes = tela.querySelectorAll('#inscricao-segunda-oferta [role=option]');
+        expect(opcoes).toHaveLength(esperado ? 1 : 0);
+        if (esperado) expect(opcoes[0].textContent).toContain(esperado);
+      }
+      expect(tela.querySelector('#inscricao-segunda-oferta [role=listbox]')?.textContent).toContain(
+        'Nenhum curso encontrado.',
+      );
+      expect(tela.querySelector('#inscricao-segunda-oferta [role=status]')?.textContent).toContain(
+        'Nada encontrado para “xyz”.',
+      );
+    });
+
+    it('busca parte do nome sem diferenciar acentos e escolhe pelo teclado', async () => {
+      cenario.servico.ofertas = [
+        DIREITO,
+        { id: 'civil', nome: 'Engenharia Civil' },
+        { id: 'contabeis', nome: 'Ciências Contábeis' },
+      ];
+      const tela = await cenario.abrir();
+      const campo = tela.querySelector('#inscricao-oferta input') as HTMLInputElement;
+      digitarNoCampo(cenario.fixture, campo, 'ciencias');
+      expect(tela.querySelectorAll('#inscricao-oferta [role=option]')).toHaveLength(1);
+      expect(tela.querySelector('#inscricao-oferta [role=option]')?.textContent).toContain(
+        'Ciências Contábeis',
+      );
+      digitarNoCampo(cenario.fixture, campo, 'CIV');
+      expect(tela.querySelectorAll('#inscricao-oferta [role=option]')).toHaveLength(1);
+      expect(tela.querySelector('#inscricao-oferta [role=option]')?.textContent).toContain(
+        'Engenharia Civil',
+      );
+      campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      cenario.fixture.detectChanges();
+      expect(campo.value).toBe('Engenharia Civil');
     });
 
     it('busca no nome completo devolvido pela API', async () => {
@@ -79,13 +126,11 @@ describe('InscricaoDoCandidatoPage', () => {
         { id: 'x', nome: 'História — Unidade Exemplo — Xinguara — Matutino' },
       ];
       const tela = await cenario.abrir();
-      const busca = tela.querySelector('#busca-de-ofertas') as HTMLInputElement;
-      busca.value = 'Xinguara';
-      busca.dispatchEvent(new Event('input'));
-      cenario.fixture.detectChanges();
-      const seletor = tela.querySelector('#inscricao-oferta') as HTMLSelectElement;
-      expect(idsDasOpcoes(seletor)).toEqual(['x']);
-      expect(seletor.textContent).toContain('História — Unidade Exemplo — Xinguara — Matutino');
+      const busca = tela.querySelector('#inscricao-oferta input') as HTMLInputElement;
+      digitarNoCampo(cenario.fixture, busca, 'xinguara');
+      const opcoes = tela.querySelectorAll('#inscricao-oferta [role="option"]');
+      expect(opcoes).toHaveLength(1);
+      expect(opcoes[0].textContent).toContain('História — Unidade Exemplo — Xinguara — Matutino');
     });
 
     it('com 1 opção, o passo mostra um campo só, mesmo com vários cursos', async () => {
@@ -106,11 +151,11 @@ describe('InscricaoDoCandidatoPage', () => {
         ofertaCursoSegundaOpcaoId: ENGENHARIA.id,
       });
       const tela = await cenario.abrir();
-      expect(select2(tela).value).toBe(ENGENHARIA.id);
+      expect(select2(tela).value).toBe(ENGENHARIA.nome);
 
-      await cenario.escolherCurso(tela, ENGENHARIA.id);
+      await escolherCurso(cenario.fixture, tela, ENGENHARIA.id);
 
-      expect(select2(tela).value).toBe('');
+      expect(select2(tela).value).toBe('Nenhuma');
       expect(tela.querySelector('#inscricao-segunda-oferta-aviso')?.textContent).toContain(
         'A 2ª opção foi limpa',
       );
@@ -122,7 +167,7 @@ describe('InscricaoDoCandidatoPage', () => {
       expect(cenario.servico.salvos[0].ofertaCursoSegundaOpcaoId).toBeNull();
     });
 
-    it('a oferta que a versão nova retirou aparece sem seleção e sem aviso', async () => {
+    it('a oferta que a versão nova retirou aparece como Nenhuma e sem aviso', async () => {
       dosDoisCursos();
       cenario.servico.inscricao = inscricao({
         ofertaCursoId: DIREITO.id,
@@ -130,7 +175,7 @@ describe('InscricaoDoCandidatoPage', () => {
       });
       const tela = await cenario.abrir();
 
-      expect(select2(tela).value).toBe('');
+      expect(select2(tela).value).toBe('Nenhuma');
       expect(tela.querySelector('#inscricao-segunda-oferta-aviso')).toBeNull();
     });
 
@@ -143,9 +188,9 @@ describe('InscricaoDoCandidatoPage', () => {
       });
       const tela = await cenario.abrir();
 
-      await cenario.escolherCurso(tela, MEDICINA.id);
+      await escolherCurso(cenario.fixture, tela, MEDICINA.id);
 
-      expect(select2(tela).value).toBe(ENGENHARIA.id);
+      expect(select2(tela).value).toBe(ENGENHARIA.nome);
       expect(tela.querySelector('#inscricao-segunda-oferta-aviso')).toBeNull();
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       expect(cenario.servico.enviados[0].ofertaCursoId).toBe(MEDICINA.id);
@@ -158,7 +203,7 @@ describe('InscricaoDoCandidatoPage', () => {
       cenario.servico.inscricao = inscricao({ ofertaCursoId: DIREITO.id });
       const tela = await cenario.abrir();
 
-      await escolherSegunda(tela, ENGENHARIA.id);
+      await escolherSegunda(cenario.fixture, tela, ENGENHARIA.id);
       await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
       expect(cenario.servico.avaliacoes.map((a) => a.ofertaCursoSegundaOpcaoId)).toEqual([
@@ -191,9 +236,11 @@ describe('InscricaoDoCandidatoPage', () => {
         'inscricao-segunda-oferta-erro',
       );
       expect(document.activeElement).toBe(select2(tela));
+      expect(select2(tela).value).toBe('');
+      expect(select2(tela).getAttribute('aria-expanded')).toBe('true');
       expect(passos(tela)[0].textContent).toContain('(com resposta recusada)');
 
-      await cenario.escolherCurso(tela, MEDICINA.id);
+      await escolherCurso(cenario.fixture, tela, MEDICINA.id);
 
       expect(tela.querySelector('#inscricao-segunda-oferta-erro')).toBeNull();
       expect(select2(tela).getAttribute('aria-invalid')).toBeNull();
@@ -213,7 +260,7 @@ describe('InscricaoDoCandidatoPage', () => {
       const tela = await cenario.abrir();
 
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
-      await cenario.escolherCurso(tela, MEDICINA.id);
+      await escolherCurso(cenario.fixture, tela, MEDICINA.id);
 
       expect(tela.querySelector('#inscricao-segunda-oferta-erro')).not.toBeNull();
       expect(select2(tela).getAttribute('aria-invalid')).toBe('true');

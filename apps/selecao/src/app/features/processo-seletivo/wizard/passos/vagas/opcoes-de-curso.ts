@@ -15,7 +15,7 @@ export const AJUDA_DAS_OPCOES =
   'Quantos cursos o candidato escolhe na inscrição. Com 2 opções, cadastre pelo menos dois cursos.';
 
 export const AJUDA_DA_LISTA_DE_ESPERA =
-  'Quando marcada, a pessoa candidata escolhe, na inscrição, um dos cursos das suas opções ou "não quero participar". O outro curso é descartado para a lista de espera.';
+  'Quando marcada, a pessoa candidata escolhe, na inscrição, um dos cursos das suas opções. O outro curso é descartado para a lista de espera.';
 
 export const TEXTO_OPCOES_NAO_DECLARADAS = 'Informe o número de opções de curso.';
 

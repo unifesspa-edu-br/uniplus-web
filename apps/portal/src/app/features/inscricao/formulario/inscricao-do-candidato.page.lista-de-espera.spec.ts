@@ -15,6 +15,20 @@ describe('lista de espera na inscrição', () => {
   });
   afterEach(() => cenario.encerrar());
 
+  it('sem curso escolhido não anuncia quantidade nem referencia ajuda ausente', async () => {
+    const anterior = inscricao({ ofertaCursoId: null });
+    cenario.servico.ofertas = [MEDICINA, { id: 'outra', nome: 'Outra oferta' }];
+    cenario.servico.inscricao = {
+      ...anterior,
+      escolhasDeCurso: { ...anterior.escolhasDeCurso, indicaCursoDaListaDeEspera: true },
+    };
+    const tela = await cenario.abrir();
+    const grupo = tela.querySelector('[role=radiogroup]');
+    expect(grupo?.textContent).not.toContain('Você escolheu um só curso');
+    expect(grupo?.querySelector('#lista-ajuda')).toBeNull();
+    expect(grupo?.getAttribute('aria-describedby')).toBeNull();
+  });
+
   it('mostra legenda, ajuda e alternativas sem marcação com uma oferta', async () => {
     const anterior = inscricao(RESPONDIDA);
     cenario.servico.inscricao = {
@@ -30,7 +44,7 @@ describe('lista de espera na inscrição', () => {
       'Em qual curso você quer ficar na lista de espera?',
     );
     expect(grupo?.textContent).toContain(`Apenas ${MEDICINA.nome}`);
-    expect(grupo?.textContent).toContain('Não quero participar');
+    expect(grupo?.querySelectorAll('input[type=radio]').length).toBe(1);
     expect(grupo?.querySelector('input:checked')).toBeNull();
     await cenario.clicar(botao(tela, 'Avançar para'));
     expect(tela.querySelector('#lista-erro')?.textContent).toContain('Falta responder');

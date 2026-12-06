@@ -1,56 +1,28 @@
-<div class="field">
-  <label class="field__label" for="busca-de-ofertas">Buscar curso</label>
-  <input class="input" id="busca-de-ofertas" type="search" (input)="buscar($event)" />
-</div>
-<div class="field inscricao-oferta">
-  <label class="field__label is-required" for="inscricao-oferta">{{
-    comSegundaOpcao() ? '1ª opção' : 'Curso em que você se inscreve'
-  }}</label>
-  <select
-    #seletorDaOferta
-    class="select"
-    id="inscricao-oferta"
-    aria-required="true"
-    [attr.aria-invalid]="erroDaOferta() ? 'true' : null"
-    [attr.aria-describedby]="erroDaOferta() ? 'inscricao-oferta-erro' : null"
-    (change)="escolherOferta.emit(valorDe($event))"
-  >
-    <option value="" [selected]="ofertaEscolhida() === null">Selecione</option>
-    @for (oferta of ofertasFiltradas(); track oferta.id) {
-      <option [value]="oferta.id" [selected]="ofertaEscolhida() === oferta.id">
-        {{ oferta.nome }}
-      </option>
-    }
-  </select>
-  @if (nomeDaPrimeira(); as nome) {
-    <p class="nome-da-oferta">{{ nome }}</p>
-  }
-  @if (erroDaOferta(); as erro) {
-    <span class="field__error" id="inscricao-oferta-erro">{{ erro }}</span>
-  }
-</div>
+<ptl-campo-de-curso
+  id="inscricao-oferta"
+  #seletorDaOferta
+  [ofertas]="ofertas()"
+  [escolhida]="ofertaEscolhida()"
+  [rotulo]="comSegundaOpcao() ? '1ª opção' : 'Curso em que você se inscreve'"
+  [obrigatorio]="true"
+  [erro]="erroDaOferta()"
+  erroId="inscricao-oferta-erro"
+  (escolher)="escolherOferta.emit($event)"
+/>
 @if (comSegundaOpcao()) {
-  <div class="field inscricao-oferta">
-    <label class="field__label" for="inscricao-segunda-oferta">2ª opção (opcional)</label>
-    <select
-      #seletorDaSegundaOferta
-      class="select"
-      id="inscricao-segunda-oferta"
-      [disabled]="!primeiraEscolhida()"
-      [attr.aria-invalid]="erroDaSegundaOferta() ? 'true' : null"
-      [attr.aria-describedby]="descricaoDaSegunda()"
-      (change)="escolherSegundaOferta.emit(valorDe($event))"
-    >
-      <option value="" [selected]="segundaEscolhida() === null">Nenhuma</option>
-      @for (oferta of segundaFiltrada(); track oferta.id) {
-        <option [value]="oferta.id" [selected]="segundaEscolhida() === oferta.id">
-          {{ oferta.nome }}
-        </option>
-      }
-    </select>
-    @if (nomeDaSegunda(); as nome) {
-      <p class="nome-da-oferta">{{ nome }}</p>
-    }
+  <ptl-campo-de-curso
+    id="inscricao-segunda-oferta"
+    #seletorDaSegundaOferta
+    [ofertas]="ofertasDaSegunda()"
+    [escolhida]="segundaEscolhida()"
+    rotulo="2ª opção (opcional)"
+    [desabilitado]="!primeiraEscolhida()"
+    [erro]="erroDaSegundaOferta()"
+    erroId="inscricao-segunda-oferta-erro"
+    [descritoPor]="descricaoDaSegunda()"
+    textoNenhuma="Nenhuma"
+    (escolher)="escolherSegundaOferta.emit($event)"
+  >
     <span class="field__hint" id="inscricao-segunda-oferta-ajuda">
       @if (!primeiraEscolhida()) {
         Escolha a 1ª opção para poder indicar a 2ª.
@@ -61,10 +33,7 @@
     @if (avisoDaSegundaLimpa(); as limpa) {
       <span class="field__hint" id="inscricao-segunda-oferta-aviso">{{ limpa }}</span>
     }
-    @if (erroDaSegundaOferta(); as erro) {
-      <span class="field__error" id="inscricao-segunda-oferta-erro">{{ erro }}</span>
-    }
-  </div>
+  </ptl-campo-de-curso>
 }
 
 @if (indicaLista()) {
@@ -74,20 +43,18 @@
     role="radiogroup"
     aria-required="true"
     [attr.aria-invalid]="erroLista() ? 'true' : null"
-    [attr.aria-describedby]="erroLista() ? 'lista-ajuda lista-erro' : 'lista-ajuda'"
+    [attr.aria-describedby]="descricaoDaLista()"
   >
     <legend class="field__label">Em qual curso você quer ficar na lista de espera?</legend>
-    <p class="field__hint" id="lista-ajuda">
-      @if (alternativasLista().length > 1) {
-        Escolha apenas um curso para ficar na lista de espera. As alternativas são só os cursos que
-        você escolheu antes, como 1ª e 2ª opção: você escolhe no máximo dois cursos no início e, na
-        lista de espera, só pode escolher entre eles. Se não quiser participar da lista de espera,
-        marque "Não quero participar".
-      } @else {
-        Você escolheu um só curso, então a lista de espera pode ser só desse curso. Se não quiser
-        participar da lista de espera, marque "Não quero participar".
-      }
-    </p>
+    @if (alternativasLista().length > 0) {
+      <p class="field__hint" id="lista-ajuda">
+        @if (alternativasLista().length > 1) {
+          Escolha apenas um curso para ficar na lista de espera, entre a 1ª e a 2ª opção.
+        } @else {
+          Você escolheu um só curso, então a lista de espera pode ser só desse curso.
+        }
+      </p>
+    }
     @for (oferta of alternativasLista(); track oferta.id) {
       <label class="radio"
         ><input
@@ -101,16 +68,6 @@
         ><span>Apenas {{ oferta.nome }}</span></label
       >
     }
-    <label class="radio"
-      ><input
-        type="radio"
-        name="lista-de-espera"
-        [value]="NAO_PARTICIPAR"
-        [checked]="respostaLista() === NAO_PARTICIPAR"
-        (change)="escolherLista.emit(NAO_PARTICIPAR)"
-      />
-      <span class="radio__dot" aria-hidden="true"></span><span>Não quero participar</span></label
-    >
     @if (avisoLista(); as aviso) {
       <p class="field__hint">{{ aviso }}</p>
     }

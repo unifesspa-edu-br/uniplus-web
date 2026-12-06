@@ -331,14 +331,6 @@ export class CenarioDaInscricao {
     await this.clicar(passos(tela).find((b) => b.textContent?.includes(nome)) as HTMLElement);
   }
 
-  async escolherCurso(tela: HTMLElement, id: string): Promise<void> {
-    const select = tela.querySelector('#inscricao-oferta') as HTMLSelectElement;
-    select.value = id;
-    select.dispatchEvent(new Event('change'));
-    this.fixture.detectChanges();
-    await passarOTempo(0);
-  }
-
   private criarPagina(): void {
     this.fixture = TestBed.createComponent(InscricaoDoCandidatoPage);
     this.fixture.componentRef.setInput('processoId', PROCESSO);

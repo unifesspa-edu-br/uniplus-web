@@ -1,3 +1,4 @@
+import { escolherCurso, escolherSegunda } from './campo-de-curso.page.testing';
 import { HttpHeaders } from '@angular/common/http';
 import { apiFailure } from '@uniplus/shared-core/http';
 import { passarOTempo } from '@uniplus/shared-testing';
@@ -11,7 +12,6 @@ import {
   MEDICINA,
   RESPONDIDA,
 } from './inscricao-do-candidato.page.testing';
-import { NAO_PARTICIPAR } from './lista-de-espera';
 
 describe('escolha da lista de espera na inscrição', () => {
   let cenario: CenarioDaInscricao;
@@ -51,7 +51,7 @@ describe('escolha da lista de espera na inscrição', () => {
   it('trocar a primeira opção limpa a indicação e anuncia o aviso', async () => {
     preparar(MEDICINA.id);
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, ENGENHARIA.id);
+    await escolherCurso(cenario.fixture, tela, ENGENHARIA.id);
     expect(tela.querySelector('[name="lista-de-espera"]:checked')).toBeNull();
     expect(tela.textContent).toContain(
       'A indicação da lista de espera foi limpa. Escolha novamente.',
@@ -62,7 +62,7 @@ describe('escolha da lista de espera na inscrição', () => {
   it('anuncia as duas limpezas ao trocar a primeira pelo curso da segunda', async () => {
     preparar(MEDICINA.id);
     const tela = await cenario.abrir();
-    await cenario.escolherCurso(tela, DIREITO.id);
+    await escolherCurso(cenario.fixture, tela, DIREITO.id);
     const anuncio = tela.querySelector('[aria-live="polite"]')?.textContent;
     expect(anuncio).toContain('A indicação da lista de espera foi limpa.');
     expect(anuncio).toContain('A 2ª opção foi limpa');
@@ -73,10 +73,7 @@ describe('escolha da lista de espera na inscrição', () => {
   it('retirar a segunda opção limpa a indicação e avisa', async () => {
     preparar(DIREITO.id);
     const tela = await cenario.abrir();
-    const segunda = tela.querySelector('#inscricao-segunda-oferta') as HTMLSelectElement;
-    segunda.value = '';
-    segunda.dispatchEvent(new Event('change'));
-    cenario.fixture.detectChanges();
+    await escolherSegunda(cenario.fixture, tela, '');
     expect(tela.querySelector('[name="lista-de-espera"]:checked')).toBeNull();
     expect(tela.textContent).toContain('A indicação da lista de espera foi limpa.');
   });
@@ -93,27 +90,27 @@ describe('escolha da lista de espera na inscrição', () => {
     expect(tela.querySelector('[name="lista-de-espera"]:checked')).toBeNull();
   });
 
-  it.each([
-    ['curso', MEDICINA.id, MEDICINA.id],
-    ['não participação', NAO_PARTICIPAR, null],
-  ])('salva a resposta de %s', async (_nome, resposta, esperado) => {
-    preparar(null);
-    const tela = await cenario.abrir();
-    await escolher(tela, resposta);
-    await cenario.clicar(botao(tela, 'Salvar rascunho'));
-    expect(cenario.servico.salvos[0].ofertaCursoListaDeEsperaId).toBe(esperado);
-  });
+  it.each([['curso', MEDICINA.id, MEDICINA.id]])(
+    'salva a resposta de %s',
+    async (_nome, resposta, esperado) => {
+      preparar(null);
+      const tela = await cenario.abrir();
+      await escolher(tela, resposta);
+      await cenario.clicar(botao(tela, 'Salvar rascunho'));
+      expect(cenario.servico.salvos[0].ofertaCursoListaDeEsperaId).toBe(esperado);
+    },
+  );
 
-  it.each([
-    ['curso', DIREITO.id, DIREITO.id],
-    ['não participação', NAO_PARTICIPAR, null],
-  ])('envia a resposta de %s', async (_nome, resposta, esperado) => {
-    preparar(null);
-    const tela = await cenario.abrir();
-    await escolher(tela, resposta);
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
-    expect(cenario.servico.enviados[0].ofertaCursoListaDeEsperaId).toBe(esperado);
-  });
+  it.each([['curso', DIREITO.id, DIREITO.id]])(
+    'envia a resposta de %s',
+    async (_nome, resposta, esperado) => {
+      preparar(null);
+      const tela = await cenario.abrir();
+      await escolher(tela, resposta);
+      await cenario.clicar(botao(tela, 'Enviar inscrição'));
+      expect(cenario.servico.enviados[0].ofertaCursoListaDeEsperaId).toBe(esperado);
+    },
+  );
 
   it('não mostra nem envia indicação quando o edital não pede', async () => {
     preparar(null, false);
