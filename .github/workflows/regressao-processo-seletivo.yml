@@ -21,12 +21,12 @@ on:
           - api-regressao
           - tela-regressao
       processo_id_psr:
-        description: 'Identificador opcional de processo PSR 2027 já cadastrado em HML'
+        description: 'ID do processo PSR 2027 em HML (obrigatório fora de guardas-locais, ou defina vars.REGRESSAO_PROCESSO_ID_PSR)'
         required: false
         default: ''
         type: string
       processo_id_medicina:
-        description: 'Identificador opcional de processo Medicina 2027 já cadastrado em HML'
+        description: 'ID do processo Medicina 2027 em HML (obrigatório fora de guardas-locais, ou defina vars.REGRESSAO_PROCESSO_ID_MEDICINA)'
         required: false
         default: ''
         type: string
@@ -57,6 +57,18 @@ jobs:
         if: inputs.projeto == 'tela-regressao' || inputs.projeto == 'todos'
         run: npx playwright install --with-deps chromium
 
+      - name: Validar identificadores dos processos em HML
+        if: inputs.projeto != 'guardas-locais'
+        env:
+          PROCESSO_ID_PSR: ${{ inputs.processo_id_psr || vars.REGRESSAO_PROCESSO_ID_PSR }}
+          PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
+        run: |
+          if [ -z "$PROCESSO_ID_PSR" ] || [ -z "$PROCESSO_ID_MEDICINA" ]; then
+            echo "Erro: para executar '${{ inputs.projeto }}' no GitHub Actions, informe processo_id_psr e processo_id_medicina nos inputs ou nas variáveis do ambiente hml (REGRESSAO_PROCESSO_ID_PSR e REGRESSAO_PROCESSO_ID_MEDICINA)." >&2
+            echo "O modo de criação isolada a partir dos documentos v1 locais requer REGRESSAO_FONTE_V1_DIR em execução local." >&2
+            exit 1
+          fi
+
       - name: Executar suíte de regressão
         env:
           REGRESSAO_AMBIENTE: ${{ inputs.ambiente }}
@@ -64,13 +76,12 @@ jobs:
           REGRESSAO_PORTAL_URL: ${{ vars.REGRESSAO_PORTAL_URL }}
           REGRESSAO_OIDC_TOKEN_URL: ${{ vars.REGRESSAO_OIDC_TOKEN_URL }}
           REGRESSAO_OIDC_CLIENT_ID: ${{ vars.REGRESSAO_OIDC_CLIENT_ID }}
-          REGRESSAO_DOCUMENTO_EDITAL_ID: ${{ vars.REGRESSAO_DOCUMENTO_EDITAL_ID }}
           REGRESSAO_ADMIN_USUARIO: ${{ secrets.REGRESSAO_ADMIN_USUARIO }}
           REGRESSAO_ADMIN_SENHA: ${{ secrets.REGRESSAO_ADMIN_SENHA }}
           REGRESSAO_CANDIDATO_USUARIO: ${{ secrets.REGRESSAO_CANDIDATO_USUARIO }}
           REGRESSAO_CANDIDATO_SENHA: ${{ secrets.REGRESSAO_CANDIDATO_SENHA }}
-          PROCESSO_ID_PSR: ${{ inputs.processo_id_psr }}
-          PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina }}
+          PROCESSO_ID_PSR: ${{ inputs.processo_id_psr || vars.REGRESSAO_PROCESSO_ID_PSR }}
+          PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
         run: |
           if [ "${{ inputs.projeto }}" = "todos" ]; then
             npx playwright test --config=apps/regressao-e2e/playwright.config.ts
@@ -78,12 +89,12 @@ jobs:
             npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=${{ inputs.projeto }}
           fi
 
-      - name: Publicar relatório por caso
+      - name: Publicar relatório higienizado por caso
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: relatorio-regressao-${{ inputs.ambiente }}-${{ inputs.projeto }}
           path: |
-            tmp/playwright/regressao-e2e-relatorio/
-            tmp/playwright/regressao-e2e-html/
+            tmp/playwright/regressao-e2e-relatorio/relatorio.json
+            tmp/playwright/regressao-e2e-relatorio/relatorio.md
           retention-days: 14

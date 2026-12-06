@@ -4,7 +4,6 @@ import { workspaceRoot } from '@nx/devkit';
 import * as path from 'node:path';
 
 const diretorioSaida = path.join(workspaceRoot, 'tmp/playwright/regressao-e2e');
-const diretorioRelatorioHtml = path.join(workspaceRoot, 'tmp/playwright/regressao-e2e-html');
 const caminhoReporterRegressao = path.join(
   workspaceRoot,
   'apps/regressao-e2e/src/relatorio/reporter-regressao.ts',
@@ -16,14 +15,11 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [
-    ['line'],
-    ['html', { outputFolder: diretorioRelatorioHtml, open: 'never' }],
-    [caminhoReporterRegressao],
-  ],
+  reporter: [['line'], [caminhoReporterRegressao]],
   use: {
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: 'off',
+    video: 'off',
+    screenshot: 'off',
   },
   projects: [
     {
