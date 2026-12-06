@@ -99,6 +99,7 @@ describe('hidratarDraft — regra de deliberação da banca', () => {
         copiaDoTipo: expect.objectContaining({ rotulo: 'BANCA_ENTREVISTA' }),
         tipoBancaId: 'tipo-banca-1',
         regraDeDeliberacao: REGRA_LIDA,
+        consequenciaDaAusencia: null,
       },
       {
         id: 'banca-da-etapa-2',
@@ -107,6 +108,7 @@ describe('hidratarDraft — regra de deliberação da banca', () => {
         copiaDoTipo: expect.objectContaining({ rotulo: 'BANCA_CORRECAO_REDACOES' }),
         tipoBancaId: 'tipo-banca-2',
         regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
       },
     ]);
   });

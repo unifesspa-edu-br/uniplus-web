@@ -111,6 +111,7 @@ function comoComandoDeBancaRequerida(banca: BancaRequeridaDaFase): BancaRequerid
     id: banca.id,
     tipoBancaId: banca.tipoBancaId,
     categoriasDocumentoIds: [...banca.categoriasDocumentoIds],
+    consequenciaDaAusencia: banca.consequenciaDaAusencia?.codigo ?? null,
     regraDeDeliberacao: regraComoInput(banca.regraDeDeliberacao),
   };
 }
@@ -267,6 +268,7 @@ function comoComandoDeBancaDaEtapa(banca: BancaDaEtapa): BancaDaEtapaInput {
   return {
     id: banca.id,
     tipoBancaId: banca.tipoBancaId,
+    consequenciaDaAusencia: banca.consequenciaDaAusencia?.codigo ?? null,
     regraDeDeliberacao: regraComoInput(banca.regraDeDeliberacao),
   };
 }

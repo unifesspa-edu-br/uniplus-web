@@ -50,11 +50,7 @@ import { DocumentosEmEdicao } from './documentos-em-edicao.service';
 /** Os documentos que a fase exige: o seletor para acrescentar e a conferência com o que decide cada um. */
 @Component({
   selector: 'sel-documentos-da-fase',
-  providers: [
-    ConfirmacaoDaRemocaoStore,
-    DocumentosEmEdicao,
-    CatalogoDasConsequenciasDeIndeferimento,
-  ],
+  providers: [ConfirmacaoDaRemocaoStore, DocumentosEmEdicao],
   imports: [
     ComboboxComponent,
     ConfirmacaoDaRemocaoDoDocumentoComponent,

@@ -19,6 +19,10 @@ import {
 import { TIPOS_DE_BANCA, type TipoDeBancaDoCatalogo } from '../fixtures/tipos-de-banca';
 import { situacaoDoProcesso } from '../fixtures/valor-do-enum';
 import {
+  CONSEQUENCIAS_DO_DESCUMPRIMENTO,
+  VOCABULARIOS_DA_COMPROVACAO,
+} from '../fixtures/vocabularios-da-comprovacao';
+import {
   CORS,
   mockarCatalogos,
   PRODUTO_DEFINITIVO,
@@ -151,6 +155,7 @@ interface BancaEnviada {
   readonly id?: string | null;
   readonly tipoBancaId: string;
   readonly regraDeDeliberacao?: RegraEnviada | null;
+  readonly consequenciaDaAusencia?: BancaDaEtapaEnviada['consequenciaDaAusencia'];
 }
 
 /** A cópia do tipo só é feita na criação da banca: a banca que já existe mantém a que tinha. */
@@ -168,6 +173,11 @@ function copiaDaBanca(
   return bancaDaEtapaDoServidor(tipo);
 }
 
+function consequenciaLida(codigo: BancaEnviada['consequenciaDaAusencia']) {
+  const consequencia = CONSEQUENCIAS_DO_DESCUMPRIMENTO.find((opcao) => opcao.codigo === codigo);
+  return codigo && consequencia ? { codigo, rotulo: consequencia.rotulo } : null;
+}
+
 function bancaLida(
   servidor: ServidorDasBancas,
   enviada: BancaEnviada,
@@ -179,6 +189,7 @@ function bancaLida(
     id: enviada.id ?? novoId(servidor),
     posicaoNoTipo: posicao,
     regraDeDeliberacao: regraLida(enviada.regraDeDeliberacao),
+    consequenciaDaAusencia: consequenciaLida(enviada.consequenciaDaAusencia),
   };
 }
 
@@ -305,6 +316,12 @@ async function atender(route: Route, servidor: ServidorDasBancas): Promise<void>
   return escrever(route, servidor, caminho);
 }
 
+const CATALOGOS_DAS_BANCAS = [
+  ['configuracao/categorias-documento', CATEGORIAS_DE_DOCUMENTO] as const,
+  ...VOCABULARIOS_DA_REGRA,
+  ...VOCABULARIOS_DA_COMPROVACAO,
+];
+
 /**
  * Serve o processo, o cadastro de tipos de banca e as categorias de documento, e guarda o que a
  * tela grava, devolvendo-o nas leituras seguintes como a API: por código do tipo e posição.
@@ -315,10 +332,6 @@ export async function mockarServidorDasBancas(
 ): Promise<void> {
   await mockarCatalogos(page);
   await responder(page, ROTA_DOS_TIPOS_DE_BANCA, () => servidor.catalogo, CORS);
-  await responderCatalogos(
-    page,
-    [['configuracao/categorias-documento', CATEGORIAS_DE_DOCUMENTO], ...VOCABULARIOS_DA_REGRA],
-    CORS,
-  );
+  await responderCatalogos(page, CATALOGOS_DAS_BANCAS, CORS);
   await page.route(ROTA_DO_PROCESSO, (route: Route) => atender(route, servidor));
 }

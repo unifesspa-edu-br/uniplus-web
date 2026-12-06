@@ -47,6 +47,8 @@ function corresponde(
 function bancaLidaConfereComADeclarada(declarada: BancaDeclarada, lida: BancaDeclarada): boolean {
   return (
     declarada.tipoBancaId === lida.tipoBancaId &&
+    (declarada.consequenciaDaAusencia?.codigo ?? null) ===
+      (lida.consequenciaDaAusencia?.codigo ?? null) &&
     JSON.stringify(regraComoInput(declarada.regraDeDeliberacao)) ===
       JSON.stringify(regraComoInput(lida.regraDeDeliberacao)) &&
     JSON.stringify(categorias(declarada)) === JSON.stringify(categorias(lida))

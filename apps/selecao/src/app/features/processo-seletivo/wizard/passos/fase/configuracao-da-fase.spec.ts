@@ -105,6 +105,7 @@ describe('bancas requeridas e o recorte de competência', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: 'banca-hetero',
               categoriasDocumentoIds: [],
@@ -123,6 +124,7 @@ describe('bancas requeridas e o recorte de competência', () => {
           {
             id: null,
             identificadorLocal: 'banca-teste',
+            consequenciaDaAusencia: null,
             copiaDoTipo: null,
             tipoBancaId: 'banca-hetero',
             categoriasDocumentoIds: ['raca'],
@@ -131,6 +133,7 @@ describe('bancas requeridas e o recorte de competência', () => {
           {
             id: null,
             identificadorLocal: 'banca-teste',
+            consequenciaDaAusencia: null,
             copiaDoTipo: null,
             tipoBancaId: 'banca-hetero',
             categoriasDocumentoIds: [],
@@ -150,6 +153,7 @@ describe('bancas requeridas e o recorte de competência', () => {
           {
             id: null,
             identificadorLocal: 'banca-teste',
+            consequenciaDaAusencia: null,
             copiaDoTipo: null,
             tipoBancaId: 'banca-hetero',
             categoriasDocumentoIds: ['raca', 'renda'],
@@ -158,6 +162,7 @@ describe('bancas requeridas e o recorte de competência', () => {
           {
             id: null,
             identificadorLocal: 'banca-teste',
+            consequenciaDaAusencia: null,
             copiaDoTipo: null,
             tipoBancaId: 'banca-hetero',
             categoriasDocumentoIds: ['renda', 'raca'],
@@ -178,6 +183,7 @@ describe('bancas requeridas e o recorte de competência', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: 'banca-hetero',
               categoriasDocumentoIds: ['raca'],
@@ -186,6 +192,7 @@ describe('bancas requeridas e o recorte de competência', () => {
             {
               id: null,
               identificadorLocal: 'banca-teste',
+              consequenciaDaAusencia: null,
               copiaDoTipo: null,
               tipoBancaId: 'banca-hetero',
               categoriasDocumentoIds: ['renda'],
@@ -204,6 +211,7 @@ describe('bancas requeridas e o recorte de competência', () => {
           {
             id: null,
             identificadorLocal: 'banca-teste',
+            consequenciaDaAusencia: null,
             copiaDoTipo: null,
             tipoBancaId: '',
             categoriasDocumentoIds: [],
@@ -225,6 +233,7 @@ describe('bancas requeridas e o recorte de competência', () => {
     ) => ({
       id: null,
       identificadorLocal: 'banca-teste',
+      consequenciaDaAusencia: null,
       copiaDoTipo: null,
       tipoBancaId,
       categoriasDocumentoIds: [],

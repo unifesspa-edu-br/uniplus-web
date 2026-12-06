@@ -1,3 +1,4 @@
+import { ConsequenciaDaAusenciaComponent } from '../../../shared/bancas/consequencia-da-ausencia.component';
 import type { BancaDeclarada } from '../../../modelos/banca.models';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
@@ -7,9 +8,12 @@ import type {
 } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { ListaDeBancasComponent } from '../../../shared/bancas/lista-de-bancas.component';
-import { identificacaoDaBanca } from '../../../shared/bancas/lista-de-bancas';
+import {
+  alterarConsequenciaDaBanca,
+  identificacaoDaBanca,
+} from '../../../shared/bancas/lista-de-bancas';
 import type { RecusasDasBancas } from '../../../shared/bancas/recusas-das-bancas';
-import { descricaoDaRegra } from '../../../shared/deliberacao/descricao-da-regra';
+import { descricaoDaBanca } from '../../../shared/deliberacao/descricao-da-regra';
 import { errosDaBancaPorCampo } from '../../../shared/deliberacao/recusas-da-regra';
 import { RegraDeDeliberacaoComponent } from '../../../shared/deliberacao/regra-de-deliberacao.component';
 import type { RecusaOrdenada } from '../../../shared/recusas/ordem-das-recusas';
@@ -22,6 +26,7 @@ import { FaseEmEdicao } from '../fase-em-edicao';
 @Component({
   selector: 'sel-bancas-da-fase',
   imports: [
+    ConsequenciaDaAusenciaComponent,
     ListaDeBancasComponent,
     RecusasDoCampoComponent,
     ValorEmConsultaComponent,
@@ -61,7 +66,7 @@ export class BancasDaFaseComponent {
     );
     const nome = identificacaoDaBanca(this.bancas, banca, '');
     const candidatos = nomes.length === 0 ? nome : `${nome} — julga ${nomes.join(', ')}`;
-    return `${candidatos} — ${descricaoDaRegra(banca.regraDeDeliberacao)}`;
+    return `${candidatos} — ${descricaoDaBanca(banca)}`;
   }
 
   get bancas(): readonly BancaRequeridaDaFase[] {
@@ -108,6 +113,13 @@ export class BancasDaFaseComponent {
 
   protected idDasCategorias(banca: BancaDeclarada): string {
     return this.idDaFase(`bancas-${banca.identificadorLocal}-categorias`);
+  }
+
+  protected alterarConsequencia(
+    banca: BancaDeclarada,
+    valor: BancaDeclarada['consequenciaDaAusencia'],
+  ): void {
+    this.escreverBancas(alterarConsequenciaDaBanca(this.bancas, banca.identificadorLocal, valor));
   }
 
   protected declararRegra(banca: BancaDeclarada, regra: RegraDeDeliberacaoDaBanca | null): void {

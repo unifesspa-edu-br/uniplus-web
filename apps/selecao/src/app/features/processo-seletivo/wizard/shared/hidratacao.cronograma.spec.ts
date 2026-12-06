@@ -17,6 +17,7 @@ describe('hidratarDraft — cronograma e etapas', () => {
         tipoBancaId: 'tipo-banca-1',
         categoriasDocumentoIds: ['categoria-renda'],
         regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
       },
     ]);
   });

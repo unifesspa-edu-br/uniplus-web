@@ -1,4 +1,5 @@
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
+import type { BancaDeclarada } from '../../modelos/banca.models';
 import { ehColegiada } from './regra-de-deliberacao';
 
 export const SEM_REGRA_DE_DELIBERACAO = 'Sem regra de deliberação declarada';
@@ -47,4 +48,10 @@ export function descricaoDaRegra(regra: RegraDeDeliberacaoDaBanca | null): strin
     partes.push(`recurso: ${votacao(regra).join('; ')}`);
   }
   return partes.join('; ');
+}
+
+export function descricaoDaBanca(banca: BancaDeclarada): string {
+  const regra = descricaoDaRegra(banca.regraDeDeliberacao);
+  const rotulo = banca.consequenciaDaAusencia?.rotulo;
+  return rotulo ? `${regra} — Consequência da ausência: ${rotulo}` : regra;
 }

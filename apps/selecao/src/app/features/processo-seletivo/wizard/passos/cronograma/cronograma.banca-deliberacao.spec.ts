@@ -6,12 +6,14 @@ import {
 import type { FormGroup } from '@angular/forms';
 import type { TipoBancaDto } from '@uniplus/shared-data/configuracao';
 import {
+  ConsequenciaDoDescumprimentoCodigo,
   CriterioDeVotacaoCodigo,
   DesempateDaVotacaoCodigo,
   EncerramentoDaVotacaoCodigo,
   ModoDeDeliberacao,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
+import { conferirConsequenciaNaEdicaoEConsulta } from '../../shared/bancas/consequencia-da-ausencia.testing';
 
 import { COLEGIADA, comRegra } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { comRotulos } from '../../shared/deliberacao/vocabularios-da-regra.testing';
@@ -78,6 +80,21 @@ describe('CronogramaPassoComponent: regra de deliberação da banca da etapa', (
   };
   const regraDa = (etapa: FormGroup<EtapaForm>, posicao = 0) =>
     edicao.bancasDaEtapa(etapa)[posicao]?.regraDeDeliberacao;
+
+  it('mostra a consequência da etapa ao editar, suspender e consultar', () => {
+    const etapa = etapaAberta();
+    acrescentarBancaNaEtapa(edicao, etapa, ID_BANCA_HETERO);
+    const valor = {
+      codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO,
+      rotulo: 'Rótulo preservado',
+    };
+    edicao.escreverBancas(
+      etapa,
+      edicao.bancasDaEtapa(etapa).map((banca) => ({ ...banca, consequenciaDaAusencia: valor })),
+    );
+    detectar();
+    conferirConsequenciaNaEdicaoEConsulta(store, detectar, nativo, () => campo('ausencia'));
+  });
 
   it('mostra o editor da regra só para a banca que a etapa declara', () => {
     const etapa = etapaAberta();
@@ -184,6 +201,7 @@ describe('CronogramaPassoComponent: regra de deliberação da banca da etapa', (
       {
         id: null,
         identificadorLocal: 'banca',
+        consequenciaDaAusencia: null,
         copiaDoTipo: null,
         tipoBancaId: ID_BANCA_HETERO,
         regraDeDeliberacao: COLEGIADA,

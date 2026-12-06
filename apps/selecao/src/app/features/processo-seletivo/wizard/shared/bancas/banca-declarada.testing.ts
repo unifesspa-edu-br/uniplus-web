@@ -6,6 +6,7 @@ export function umaBancaDeclarada(parcial: Partial<BancaDeclarada> = {}): BancaD
     id: null,
     identificadorLocal: 'banca-1',
     tipoBancaId: 'entrevista',
+    consequenciaDaAusencia: null,
     regraDeDeliberacao: null,
     copiaDoTipo: null,
     ...parcial,

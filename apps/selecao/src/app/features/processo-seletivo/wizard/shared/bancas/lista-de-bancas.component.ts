@@ -111,6 +111,7 @@ export class ListaDeBancasComponent {
       }),
       tipoBancaId,
       copiaDoTipo: this.copiaDoTipo(tipoBancaId),
+      consequenciaDaAusencia: null,
       regraDeDeliberacao: null,
     };
   }

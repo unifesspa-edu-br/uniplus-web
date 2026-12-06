@@ -99,6 +99,7 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
       {
         id: null,
         identificadorLocal: 'banca_heteroidentificacao',
+        consequenciaDaAusencia: null,
         copiaDoTipo: {
           rotulo: 'Heteroidentificação',
           papel: null,
@@ -211,6 +212,7 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
       {
         id: null,
         identificadorLocal: 'banca-1',
+        consequenciaDaAusencia: null,
         copiaDoTipo: null,
         tipoBancaId: '',
         categoriasDocumentoIds: [],

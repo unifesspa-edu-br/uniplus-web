@@ -14,6 +14,7 @@ const bancas: readonly BancaDeclarada[] = [
   {
     id: '1',
     identificadorLocal: 'local-1',
+    consequenciaDaAusencia: null,
     tipoBancaId: 'tipo',
     regraDeDeliberacao: null,
     copiaDoTipo: null,
@@ -21,6 +22,7 @@ const bancas: readonly BancaDeclarada[] = [
   {
     id: '2',
     identificadorLocal: 'local-2',
+    consequenciaDaAusencia: null,
     tipoBancaId: 'tipo',
     regraDeDeliberacao: null,
     copiaDoTipo: null,

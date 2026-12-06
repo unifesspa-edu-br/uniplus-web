@@ -51,6 +51,18 @@ const NAO_PROCESSAVEL = {
   headers: PROBLEM_JSON,
 };
 
+function bancaDeHeteroidentificacao(regraDeDeliberacao: RegraDeDeliberacaoDaBanca) {
+  return {
+    id: null,
+    identificadorLocal: ID_BANCA_HETERO,
+    consequenciaDaAusencia: null,
+    copiaDoTipo: null,
+    tipoBancaId: ID_BANCA_HETERO,
+    categoriasDocumentoIds: [],
+    regraDeDeliberacao,
+  };
+}
+
 /** Conduz a gravação das fases até a recusa do servidor, que traz os erros pedidos. */
 export class AjudantesDeRecusasDasFases {
   constructor(private readonly tela: ContextoDoCronograma) {}
@@ -80,14 +92,7 @@ export class AjudantesDeRecusasDasFases {
   /** A primeira fase passa a requerer uma banca, com a regra de deliberação informada. */
   readonly requererBanca = (regraDeDeliberacao: RegraDeDeliberacaoDaBanca = COLEGIADA): void => {
     const [fase] = this.tela.store.draft().cronograma.fases;
-    const banca = {
-      id: null,
-      identificadorLocal: ID_BANCA_HETERO,
-      copiaDoTipo: null,
-      tipoBancaId: ID_BANCA_HETERO,
-      categoriasDocumentoIds: [],
-      regraDeDeliberacao,
-    };
+    const banca = bancaDeHeteroidentificacao(regraDeDeliberacao);
     this.tela.store.patchObjectSection('cronograma', {
       fases: [{ ...fase, bancasRequeridas: [banca] }],
     });

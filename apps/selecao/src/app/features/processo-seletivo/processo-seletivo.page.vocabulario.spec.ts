@@ -52,6 +52,7 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
         {
           id: null,
           identificadorLocal: 'banca',
+          consequenciaDaAusencia: null,
           tipoBancaId: 'tipo',
           copiaDoTipo: null,
           categoriasDocumentoIds: [],

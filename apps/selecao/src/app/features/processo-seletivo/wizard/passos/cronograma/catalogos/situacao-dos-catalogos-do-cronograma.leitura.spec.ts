@@ -20,6 +20,7 @@ import {
   MotivosDeDecisaoApi,
   OpcoesDoRecursoApi,
   RegrasCatalogoApi,
+  VocabulariosDaComprovacaoApi,
 } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
@@ -74,6 +75,7 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
     TestBed.configureTestingModule({
       providers: [
         ...CATALOGOS_DO_CRONOGRAMA,
+        { provide: VocabulariosDaComprovacaoApi, useValue: {} },
         { provide: CatalogoDosFormatosPermitidos, useValue: { carregar: vi.fn() } },
         { provide: ProcessoSeletivoStore, useValue: { emConsulta: signal(true) } },
         { provide: OpcoesDoRecursoApi, useValue: {} },

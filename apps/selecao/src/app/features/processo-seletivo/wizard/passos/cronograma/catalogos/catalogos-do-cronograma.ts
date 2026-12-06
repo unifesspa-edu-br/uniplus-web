@@ -1,5 +1,6 @@
 import { fornecerVocabularioDeTiposDeDecisao } from '@uniplus/shared-data/configuracao';
 
+import { CatalogoDasConsequenciasDeIndeferimento } from './catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from './catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDeAtos } from './catalogo-de-atos.service';
 import { CatalogoDeBancas } from './catalogo-de-bancas.service';
@@ -18,6 +19,7 @@ import { SituacaoDosCatalogosDoCronograma } from './situacao-dos-catalogos-do-cr
  */
 export const CATALOGOS_DO_CRONOGRAMA = [
   CatalogoDasOpcoesDoRecurso,
+  CatalogoDasConsequenciasDeIndeferimento,
   CatalogoDeAtos,
   CatalogoDeBancas,
   CatalogoDeDocumentos,

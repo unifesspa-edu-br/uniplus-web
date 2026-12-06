@@ -5,6 +5,7 @@ import { irAoPasso } from '../support/navega-passo';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 import { OPCOES_DO_RECURSO } from '../fixtures/opcoes-do-recurso';
 import { TIPOS_DE_BANCA } from '../fixtures/tipos-de-banca';
+import { VOCABULARIOS_DA_COMPROVACAO } from '../fixtures/vocabularios-da-comprovacao';
 import { acrescentarBanca, listaDaFase, seletorDoTipo } from '../support/passo-das-bancas';
 import { responder, responderCatalogos } from '../support/responder';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
@@ -19,6 +20,10 @@ const CORS_HEADERS = {
   'access-control-allow-methods': 'GET, OPTIONS',
   'access-control-allow-headers': 'authorization, accept',
 };
+
+const CATALOGO_DE_CONSEQUENCIAS = VOCABULARIOS_DA_COMPROVACAO.filter(([recurso]) =>
+  recurso.endsWith('/consequencias-do-descumprimento'),
+);
 
 const TIPOS_PROCESSO = [
   {
@@ -292,5 +297,13 @@ async function mockarCatalogos(page: Page): Promise<void> {
   await responder(page, /\/api\/publicacoes\/tipos-ato(\?.*)?$/, TIPOS_ATO, CORS_HEADERS);
   await responder(page, /\/api\/selecao\/regras-catalogo(\?.*)?$/, REGRAS_RECURSO, CORS_HEADERS);
   await responderCatalogos(page, OPCOES_DO_RECURSO, CORS_HEADERS);
-  await responderCatalogos(page, [TIPOS_DE_DECISAO_DA_API], CORS_HEADERS);
+  await responderVocabulariosDaFase(page);
+}
+
+async function responderVocabulariosDaFase(page: Page): Promise<void> {
+  await responderCatalogos(
+    page,
+    [TIPOS_DE_DECISAO_DA_API, ...CATALOGO_DE_CONSEQUENCIAS],
+    CORS_HEADERS,
+  );
 }

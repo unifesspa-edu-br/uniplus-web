@@ -27,6 +27,7 @@ export function bancaDaEtapaDe(banca: EtapaDoDto['bancas'][number]): BancaDaEtap
 
 function identidadeDaBanca(banca: EtapaDoDto['bancas'][number]) {
   return {
+    consequenciaDaAusencia: banca.consequenciaDaAusencia ?? null,
     id: banca.id,
     identificadorLocal: `banca-${banca.id}`,
     tipoBancaId: banca.tipoBancaOrigemId,

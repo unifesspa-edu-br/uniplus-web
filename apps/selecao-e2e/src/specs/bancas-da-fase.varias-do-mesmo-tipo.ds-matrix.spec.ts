@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { CONSEQUENCIAS_DO_DESCUMPRIMENTO } from '../fixtures/vocabularios-da-comprovacao';
 import { CATEGORIAS_DE_DOCUMENTO } from '../fixtures/catalogos-do-cronograma';
 import { bancaDaFaseDoServidor, idDaBancaGravada } from '../fixtures/cronograma-do-servidor';
 import {
@@ -18,7 +19,9 @@ import {
   botaoDeMover,
   conferirATela,
   gravarOCronograma,
+  reabrirOCronograma,
   listaDaFase,
+  listaDaFase as lista,
   seletorDoTipo,
 } from '../support/passo-das-bancas';
 
@@ -58,9 +61,26 @@ const novaBanca = (tipoBancaId: string, categoriasDocumentoIds: string[]) => ({
   tipoBancaId,
   categoriasDocumentoIds,
   regraDeDeliberacao: null,
+  consequenciaDaAusencia: null,
 });
 
+const CODIGO = CONSEQUENCIAS_DO_DESCUMPRIMENTO[0].codigo;
+
 test.describe('Várias bancas do mesmo tipo na fase — matriz DS @ds', () => {
+  test('grava e relê a consequência da ausência', async ({ page }, testInfo) => {
+    const servidor = novoServidorDasBancas();
+    await abrirOCronogramaDasBancas(page, testInfo, servidor);
+    await abrirAFase(page);
+    await acrescentarBanca(lista(page), 'Banca de entrevista');
+    await lista(page).getByLabel('Consequência da ausência').selectOption(CODIGO);
+    await gravarOCronograma(page, servidor);
+    const enviadas = servidor.fasesEnviadas;
+    expect(enviadas.at(-1)?.[0].bancasRequeridas[0].consequenciaDaAusencia).toBe(CODIGO);
+    await reabrirOCronograma(page, testInfo);
+    await abrirAFase(page);
+    await expect(lista(page).getByLabel('Consequência da ausência')).toHaveValue(CODIGO);
+  });
+
   test('duas bancas que atendem os mesmos candidatos julgam em paralelo', async ({
     page,
   }, testInfo) => {

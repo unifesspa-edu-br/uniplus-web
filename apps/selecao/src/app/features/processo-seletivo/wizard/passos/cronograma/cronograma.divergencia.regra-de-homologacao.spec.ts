@@ -23,6 +23,7 @@ const REGRA = regraDoDto(REGRA_DE_HOMOLOGACAO_DO_SERVIDOR);
 const BANCA_ACRESCENTADA = {
   id: null,
   identificadorLocal: 'nova',
+  consequenciaDaAusencia: null,
   copiaDoTipo: null,
   tipoBancaId: ID_BANCA_HETERO,
   categoriasDocumentoIds: [],

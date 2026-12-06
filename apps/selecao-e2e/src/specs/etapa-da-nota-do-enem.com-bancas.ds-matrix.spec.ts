@@ -57,7 +57,12 @@ test.describe('Etapa da nota do ENEM com bancas — matriz DS @ds', () => {
 
     await gravarOCronograma(page, servidor);
     expect(servidor.etapasEnviadas.at(-1)?.[0].bancas).toEqual([
-      { id: null, tipoBancaId: ID_DO_TIPO_IMPORTACAO_DAS_NOTAS, regraDeDeliberacao: null },
+      {
+        id: null,
+        tipoBancaId: ID_DO_TIPO_IMPORTACAO_DAS_NOTAS,
+        regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
+      },
     ]);
   });
 

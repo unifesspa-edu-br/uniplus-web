@@ -6,6 +6,7 @@ import { NOTA_DA_BANCA_AUSENTE, notaDaBanca, recusasDasBancas } from './recusas-
 
 function banca(identificadorLocal: string): BancaDeclarada {
   return {
+    consequenciaDaAusencia: null,
     id: null,
     identificadorLocal,
     tipoBancaId: 'entrevista',

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { CONSEQUENCIAS_DO_DESCUMPRIMENTO } from '../fixtures/vocabularios-da-comprovacao';
 import { bancaDaEtapaDoServidor, idDaBancaGravada } from '../fixtures/cronograma-do-servidor';
 import {
   ID_DO_TIPO_ANALISE_DOCUMENTAL,
@@ -18,7 +19,9 @@ import {
   botaoDeRetirar,
   conferirATela,
   gravarOCronograma,
+  reabrirOCronograma,
   listaDaEtapa,
+  listaDaEtapa as lista,
   seletorDoTipo,
 } from '../support/passo-das-bancas';
 
@@ -41,7 +44,25 @@ function entrevistaGravada(ordem: number, posicao: number): BancaDaEtapaLida {
   });
 }
 
+const CODIGO = CONSEQUENCIAS_DO_DESCUMPRIMENTO[0].codigo;
+
 test.describe('Várias bancas do mesmo tipo na etapa — matriz DS @ds', () => {
+  test('grava e relê a consequência da ausência', async ({ page }, testInfo) => {
+    const servidor = novoServidorDasBancas();
+    await abrirOCronogramaDasBancas(page, testInfo, servidor);
+    await abrirAFase(page);
+    await abrirAEtapa(page);
+    await acrescentarBanca(lista(page), 'Banca de entrevista');
+    await lista(page).getByLabel('Consequência da ausência').selectOption(CODIGO);
+    await gravarOCronograma(page, servidor);
+    const enviadas = servidor.etapasEnviadas;
+    expect(enviadas.at(-1)?.[0].bancas[0].consequenciaDaAusencia).toBe(CODIGO);
+    await reabrirOCronograma(page, testInfo);
+    await abrirAFase(page);
+    await abrirAEtapa(page);
+    await expect(lista(page).getByLabel('Consequência da ausência')).toHaveValue(CODIGO);
+  });
+
   test('duas bancas de entrevista são gravadas na ordem da lista, sem id e sem posição', async ({
     page,
   }, testInfo) => {
@@ -61,8 +82,18 @@ test.describe('Várias bancas do mesmo tipo na etapa — matriz DS @ds', () => {
 
     await gravarOCronograma(page, servidor);
     expect(servidor.etapasEnviadas.at(-1)?.[0].bancas).toEqual([
-      { id: null, tipoBancaId: ID_DO_TIPO_ENTREVISTA, regraDeDeliberacao: null },
-      { id: null, tipoBancaId: ID_DO_TIPO_ENTREVISTA, regraDeDeliberacao: null },
+      {
+        id: null,
+        tipoBancaId: ID_DO_TIPO_ENTREVISTA,
+        regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
+      },
+      {
+        id: null,
+        tipoBancaId: ID_DO_TIPO_ENTREVISTA,
+        regraDeDeliberacao: null,
+        consequenciaDaAusencia: null,
+      },
     ]);
   });
 
