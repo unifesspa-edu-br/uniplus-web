@@ -18,7 +18,8 @@ export class OpcaoDestacada {
   andar(passo: number): void {
     const lista = this.navegaveis();
     if (lista.length === 0) return;
-    const atual = lista.indexOf(this.valor() ?? '');
+    const valor = this.valor();
+    const atual = valor === null ? -1 : lista.indexOf(valor);
     const proximo =
       atual === -1
         ? passo > 0

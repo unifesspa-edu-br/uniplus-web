@@ -33,6 +33,12 @@ describe('ComboboxComponent', () => {
     expect(campo().getAttribute('aria-expanded')).toBe('true');
     expect(opcoes()).toHaveLength(4);
     expect(nativo.querySelectorAll('.combobox__grupo')).toHaveLength(2);
+    expect(nativo.querySelectorAll('[role=group]')).toHaveLength(2);
+    for (const grupo of nativo.querySelectorAll('[role=group]')) {
+      const id = grupo.getAttribute('aria-labelledby');
+      expect(id).toBeTruthy();
+      expect(nativo.querySelector(`[id="${id}"]`)?.classList).toContain('combobox__grupo');
+    }
   });
 
   /** Buscar e escolher no mesmo campo é o ponto do componente. */
@@ -47,6 +53,27 @@ describe('ComboboxComponent', () => {
 
     expect(opcoes(), 'o grupo inteiro entra quando o termo casa com ele').toHaveLength(2);
     expect(nativo.textContent).toContain('Contracheque');
+  });
+
+  it('apresenta grupo sem título nem referência vazia e filtra suas opções', () => {
+    const solto = TestBed.createComponent(ComboboxComponent);
+    solto.componentRef.setInput('rotulo', 'Cursos');
+    solto.componentRef.setInput('grupos', [
+      { label: '', options: [{ value: '1', label: 'Engenharia Civil' }] },
+    ]);
+    solto.detectChanges();
+    const host = solto.nativeElement as HTMLElement;
+    const input = host.querySelector('input') as HTMLInputElement;
+    input.dispatchEvent(new Event('focus'));
+    solto.detectChanges();
+    expect(host.querySelector('.combobox__grupo')).toBeNull();
+    expect(host.querySelector('[role=group]')).toBeNull();
+    expect(host.querySelector('[role=listbox] ul')?.getAttribute('role')).toBe('presentation');
+    expect(host.querySelector('[role=listbox] ul')?.hasAttribute('aria-labelledby')).toBe(false);
+    input.value = 'civ';
+    input.dispatchEvent(new Event('input'));
+    solto.detectChanges();
+    expect(host.querySelector('[role=option]')?.textContent).toContain('Engenharia Civil');
   });
 
   it('anuncia quantas opções o termo alcança', () => {
