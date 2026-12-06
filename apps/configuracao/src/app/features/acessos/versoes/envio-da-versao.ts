@@ -8,7 +8,8 @@ import {
   type ProporVersaoRequest,
   type RemoverPermissoesRequest,
 } from '@uniplus/shared-data/autorizacao';
-import { DocumentoDaVersaoService, type AoAndar } from './documento-da-versao.service';
+import { DocumentoDaVersaoService } from './documento-da-versao.service';
+import type { ProgressoDoEnvio } from '@uniplus/shared-core/http';
 
 /** O que a tela envia: um perfil novo, uma proposta de versão ou a retirada de permissões. */
 export type PlanoDeEnvio =
@@ -50,7 +51,7 @@ export class EnvioDaVersao {
   private readonly documento = inject(DocumentoDaVersaoService);
   private readonly chave = new ChaveDeSubstituicao();
 
-  async executar(plano: PlanoDeEnvio, aoAndar: AoAndar): Promise<DesfechoDoEnvio> {
+  async executar(plano: PlanoDeEnvio, aoAndar: ProgressoDoEnvio): Promise<DesfechoDoEnvio> {
     aoAndar('registrando', 0);
     const { resultado, inconclusiva } = await comChave<object>(
       this.chave,
@@ -82,7 +83,7 @@ export class EnvioDaVersao {
   private async levarDocumento(
     envio: EnvioDoDocumentoDto,
     arquivo: File,
-    aoAndar: AoAndar,
+    aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoEnvio> {
     const desfecho = await this.documento.enviar(envio, arquivo, aoAndar);
     return desfecho.ok

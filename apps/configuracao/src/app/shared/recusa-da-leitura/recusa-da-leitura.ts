@@ -1,5 +1,8 @@
 import { STATUS_HTTP, ehRecusaDefinitiva, type ProblemDetails } from '@uniplus/shared-core/http';
 
+export const TITULO_ACESSO_NEGADO = 'Acesso negado';
+export const ACESSO_NEGADO = `${TITULO_ACESSO_NEGADO}.`;
+
 /** A leitura recusada em definitivo, com o texto que a tela mostra e o status que a explica. */
 export interface RecusaDaLeitura {
   readonly texto: string;
@@ -21,6 +24,6 @@ export function recusaDe(
  */
 export function tituloDaRecusa(status: number, naoEncontrado: string): string {
   if (status === STATUS_HTTP.NAO_AUTENTICADO) return 'Sessão encerrada';
-  if (status === STATUS_HTTP.SEM_PERMISSAO) return 'Acesso negado';
+  if (status === STATUS_HTTP.SEM_PERMISSAO) return TITULO_ACESSO_NEGADO;
   return naoEncontrado;
 }
