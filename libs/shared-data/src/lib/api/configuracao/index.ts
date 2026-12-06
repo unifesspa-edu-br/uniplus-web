@@ -4,6 +4,8 @@ export {
   CriarCursoCommandGrupoAreaEnem,
   CriarPesoAreaEnemCommandGrupoCurso,
   PathsApiConfiguracaoCampiGetParametersQueryDirection,
+  FormatoDoArquivoDoModeloCodigo,
+  SituacaoDoModeloDeDocumentoCodigo,
 } from './schema';
 export {
   CampiApi,
@@ -329,3 +331,11 @@ export {
   type ComponenteDeExibicao,
   type HipoteseLegalTratamento,
 } from './vocabularios-de-configuracao.api';
+
+export { ModelosDocumentoApi, type ModelosDocumentoQuery } from './modelos-documento.api';
+export type {
+  ArquivoDoModeloDto,
+  DadosDoModeloDeDocumento,
+  InicioDoEnvioDeArquivoDto,
+  ModeloDeDocumentoDto,
+} from './modelos-documento.dto';
