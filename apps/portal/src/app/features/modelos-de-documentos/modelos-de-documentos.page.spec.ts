@@ -4,14 +4,18 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { tokenInterceptor } from '@uniplus/shared-auth/interceptors';
 import { AUTH_ALLOWED_URLS, RenovacaoDoAcesso } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
+import {
+  CONFIGURACAO_BASE_PATH,
+  type ModeloDeDocumentoPublicoDto,
+} from '@uniplus/shared-data/configuracao';
 import { ModelosDeDocumentosPage } from './modelos-de-documentos.page';
 
-const modelos = [
+const modelos: readonly ModeloDeDocumentoPublicoDto[] = [
   {
     nome: 'Declaração',
     descricao: 'Para preencher.',
     tipoDeDocumento: 'Renda',
+    codigoDoTipoDeDocumento: 'RENDA',
     arquivos: [
       { formato: 'PDF', tamanhoEmBytes: 122880, endereco: 'https://acervo.exemplo/a.pdf' },
       { formato: 'DOCX', tamanhoEmBytes: 46080, endereco: 'https://acervo.exemplo/a.docx' },
@@ -21,6 +25,7 @@ const modelos = [
     nome: 'Termo',
     descricao: 'Para assinar.',
     tipoDeDocumento: 'Termo',
+    codigoDoTipoDeDocumento: 'TERMO',
     arquivos: [{ formato: 'PDF', tamanhoEmBytes: 1024, endereco: 'https://acervo.exemplo/b.pdf' }],
   },
 ];
@@ -54,7 +59,7 @@ async function atualizar(fixture: Fixture): Promise<HTMLElement> {
   return fixture.nativeElement as HTMLElement;
 }
 
-async function comResposta(resposta: typeof modelos): Promise<HTMLElement> {
+async function comResposta(resposta: readonly ModeloDeDocumentoPublicoDto[]): Promise<HTMLElement> {
   const fixture = await abrir();
   TestBed.inject(HttpTestingController).expectOne(url).flush(resposta);
   return atualizar(fixture);
@@ -90,6 +95,26 @@ describe('ModelosDeDocumentosPage', () => {
     }
   });
 
+  it('não mostra parágrafo de descrição quando ela é nula ou vazia', async () => {
+    const tela = await comResposta([
+      { ...modelos[0], descricao: null },
+      { ...modelos[1], descricao: '' },
+    ]);
+    const itens = tela.querySelectorAll(':scope > ul > li');
+    expect(itens).toHaveLength(2);
+    expect([...itens].map((item) => item.querySelectorAll(':scope > p').length)).toEqual([1, 1]);
+  });
+
+  it('mostra modelos de tipos diferentes com o mesmo nome', async () => {
+    const tela = await comResposta([modelos[0], { ...modelos[1], nome: modelos[0].nome }]);
+    expect([...tela.querySelectorAll('h2')].map((titulo) => titulo.textContent?.trim())).toEqual([
+      'Declaração',
+      'Declaração',
+    ]);
+    expect(tela.textContent).toContain('Tipo de documento: Renda');
+    expect(tela.textContent).toContain('Tipo de documento: Termo');
+  });
+
   it('mostra um link por arquivo na ordem recebida, com formato e tamanho', async () => {
     const tela = await comResposta(modelos);
     expect([...tela.querySelectorAll('a')].map((link) => link.textContent?.trim())).toEqual([
@@ -101,6 +126,11 @@ describe('ModelosDeDocumentosPage', () => {
 
   it('aponta cada link para o endereço do respectivo formato', async () => {
     const tela = await comResposta(modelos);
+    expect(
+      [...tela.querySelectorAll('a')].every(
+        (link) => !link.hasAttribute('target') && !link.hasAttribute('download'),
+      ),
+    ).toBe(true);
     expect([...tela.querySelectorAll('a')].map((link) => link.href)).toEqual(
       modelos.flatMap((modelo) => modelo.arquivos.map((arquivo) => arquivo.endereco)),
     );

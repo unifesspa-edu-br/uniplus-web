@@ -10,10 +10,12 @@
 </div>
 } @else if (!leitura.visivel()) { @if (modelos.data(); as lista) { @if (lista.length) {
 <ul class="u-list">
-  @for (modelo of lista; track $index) {
+  @for (modelo of lista; track modelo.nome + ':' + modelo.codigoDoTipoDeDocumento) {
   <li>
     <h2 class="u-h2">{{ modelo.nome }}</h2>
+    @if (modelo.descricao) {
     <p>{{ modelo.descricao }}</p>
+    }
     <p>Tipo de documento: {{ modelo.tipoDeDocumento }}</p>
     <ul class="u-list">
       @for (arquivo of modelo.arquivos; track arquivo.formato) {

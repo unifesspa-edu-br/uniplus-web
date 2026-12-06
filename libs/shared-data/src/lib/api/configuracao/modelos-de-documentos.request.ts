@@ -9,8 +9,9 @@ export interface ArquivoDoModeloDeDocumentoDto {
 
 export interface ModeloDeDocumentoPublicoDto {
   readonly nome: string;
-  readonly descricao: string;
+  readonly descricao: string | null;
   readonly tipoDeDocumento: string;
+  readonly codigoDoTipoDeDocumento: string;
   readonly arquivos: readonly ArquivoDoModeloDeDocumentoDto[];
 }
 
