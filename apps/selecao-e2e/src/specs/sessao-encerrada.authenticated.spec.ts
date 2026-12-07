@@ -25,6 +25,15 @@ async function credenciaisNoArmazenamento(page: Page): Promise<string[]> {
   );
 }
 
+/** A conferência silenciosa da sessão usa o mesmo endereço do login, com `prompt=none`. */
+function levaAPessoaAoLogin(endereco: string): boolean {
+  const url = new URL(endereco);
+  return (
+    url.pathname.endsWith('/protocol/openid-connect/auth') &&
+    url.searchParams.get('prompt') !== 'none'
+  );
+}
+
 test.describe('Sessão encerrada', () => {
   test.beforeEach(async ({ page }) => {
     await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
@@ -50,6 +59,8 @@ test.describe('Sessão encerrada', () => {
   test('avisa, leva o foco ao botão de entrar e volta à mesma rota ao entrar novamente', async ({
     page,
   }) => {
+    const pedidos: string[] = [];
+    page.on('request', (pedido) => pedidos.push(pedido.url()));
     await page.goto(ROTA);
 
     const aviso = page.getByRole('dialog', { name: 'Sua sessão foi encerrada' });
@@ -57,23 +68,31 @@ test.describe('Sessão encerrada', () => {
     await expect(aviso).toContainText('O que você preencheu e ainda não gravou se perdeu.');
     await expect(aviso.getByRole('button', { name: 'Entrar novamente' })).toBeFocused();
     expect(await credenciaisNoArmazenamento(page)).toEqual([]);
+    expect(pedidos.filter(levaAPessoaAoLogin)).toEqual([]);
 
     const rotaAberta = page.url();
-    const login = page.waitForRequest((pedido) =>
-      pedido.url().includes('/protocol/openid-connect/auth'),
-    );
+    const login = page.waitForRequest((pedido) => levaAPessoaAoLogin(pedido.url()));
     await aviso.getByRole('button', { name: 'Entrar novamente' }).click();
 
     const destino = new URL((await login).url());
     expect(destino.searchParams.get('redirect_uri')).toBe(rotaAberta);
   });
 
-  test('"Agora não" fecha o aviso e devolve a tela à pessoa', async ({ page }) => {
+  test('"Agora não" sem página aberta leva à consulta pública de processos', async ({ page }) => {
+    await page.route('http://localhost:4202/processos', (rota) =>
+      rota.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: '<main>Consulta pública de processos</main>',
+      }),
+    );
     await page.goto(ROTA);
     const aviso = page.getByRole('dialog', { name: 'Sua sessão foi encerrada' });
 
+    const pedido = page.waitForRequest('http://localhost:4202/processos');
     await aviso.getByRole('button', { name: 'Agora não' }).click();
 
-    await expect(aviso).toBeHidden();
+    expect((await pedido).isNavigationRequest()).toBe(true);
+    await expect(page).toHaveURL('http://localhost:4202/processos');
+    await expect(page.locator('main')).toHaveText('Consulta pública de processos');
   });
 });

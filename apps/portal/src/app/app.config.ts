@@ -1,12 +1,17 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { ApplicationConfig, inject, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { appRoutes } from './app.routes';
 import { loadingInterceptor } from '@uniplus/shared-core/interceptors';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { provideRuntimeConfig } from '@uniplus/shared-data/config';
 import { authErrorInterceptor, tokenInterceptor } from '@uniplus/shared-auth/interceptors';
-import { PROVEDOR_DE_LOGIN, provideAuth } from '@uniplus/shared-auth/bootstrap';
+import {
+  IR_A_PAGINA_INICIAL_PUBLICA,
+  ROTA_DA_PAGINA_INICIAL_PUBLICA,
+  PROVEDOR_DE_LOGIN,
+  provideAuth,
+} from '@uniplus/shared-auth/bootstrap';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,6 +34,13 @@ export const appConfig: ApplicationConfig = {
     // AppConfigService. Portal pode consumir endpoints públicos de selecao
     // e ingresso, então ambos os BASE_PATHs vêm da mesma apiUrl.
     provideRuntimeConfig(),
+    {
+      provide: IR_A_PAGINA_INICIAL_PUBLICA,
+      useFactory: () => {
+        const router = inject(Router);
+        return () => void router.navigateByUrl(ROTA_DA_PAGINA_INICIAL_PUBLICA);
+      },
+    },
     provideAuth(),
     { provide: PROVEDOR_DE_LOGIN, useValue: { id: 'govbr' } },
   ],

@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { RELOGIO } from '@uniplus/shared-core/relogio';
 import { AtividadeDaPessoa } from './atividade-da-pessoa.service';
 import { AuthService } from './auth.service';
+import { IR_A_PAGINA_INICIAL_PUBLICA } from '../tokens/auth.tokens';
+import { rotaPedida } from './rota-pedida';
 
 /**
  * Conduz a pessoa quando a sessão termina: avisa e, só a pedido dela, leva ao login voltando à
@@ -13,6 +15,7 @@ import { AuthService } from './auth.service';
 export class SessaoEncerrada {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly irAPaginaInicialPublica = inject(IR_A_PAGINA_INICIAL_PUBLICA);
   private readonly atividade = inject(AtividadeDaPessoa);
   private readonly relogio = inject(RELOGIO);
   private dispensadoEm = 0;
@@ -28,7 +31,7 @@ export class SessaoEncerrada {
   }
 
   entrarNovamente(): void {
-    void this.auth.login(this.router.url);
+    void this.auth.login(rotaPedida(this.router));
   }
 
   /**
@@ -43,5 +46,6 @@ export class SessaoEncerrada {
     this._aberto.set(false);
     // A ação que dispensou já passou; só uma posterior reabre.
     this.dispensadoEm = this.relogio().getTime() + 1;
+    if (!this.router.lastSuccessfulNavigation()) this.irAPaginaInicialPublica();
   }
 }

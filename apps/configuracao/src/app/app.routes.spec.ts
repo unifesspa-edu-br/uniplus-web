@@ -25,7 +25,10 @@ describe('appRoutes — acesso pelas permissões efetivas', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
-        { provide: AuthService, useValue: { authenticated: autenticado, login } },
+        {
+          provide: AuthService,
+          useValue: { authenticated: autenticado, sessaoEncerrada: () => false, login },
+        },
         { provide: PermissoesService, useValue: permissoesStub },
       ],
     });

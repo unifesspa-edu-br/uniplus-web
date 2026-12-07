@@ -5,10 +5,13 @@ export { AuthService } from './services/auth.service';
 export { AvisoDeVencimentoDaSessao } from './services/aviso-de-vencimento-da-sessao.service';
 export type { SituacaoDoAviso } from './services/aviso-de-vencimento-da-sessao.service';
 export { SessaoEncerrada } from './services/sessao-encerrada.service';
+export { rotaPedida } from './services/rota-pedida';
 export { UserContextService } from './services/user-context.service';
 export { MotivoDoAcessoNegadoService } from './services/motivo-do-acesso-negado.service';
 export { provideAuth } from './providers/auth.provider';
 export {
+  IR_A_PAGINA_INICIAL_PUBLICA,
+  ROTA_DA_PAGINA_INICIAL_PUBLICA,
   AUTH_ALLOWED_URLS,
   AUTH_CONFIG,
   AUTORIZACAO_BASE_PATH,

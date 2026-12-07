@@ -1,3 +1,4 @@
+import { SessaoEncerrada } from '@uniplus/shared-auth/bootstrap';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterStateSnapshot, UrlTree } from '@angular/router';
@@ -8,6 +9,8 @@ import { permissaoGuard, permissaoNoModuloGuard } from './permissao.guard';
 
 describe('permissaoGuard', () => {
   const login = vi.fn();
+  const encerrada = signal(false);
+  const autenticada = signal(true);
   const garantir = vi.fn(() => Promise.resolve());
   const concedidas = new Set<string>();
   const arvore = { acessoNegado: true } as unknown as UrlTree;
@@ -16,9 +19,15 @@ describe('permissaoGuard', () => {
     login.mockReset();
     garantir.mockClear();
     concedidas.clear();
+    encerrada.set(false);
+    autenticada.set(true);
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { authenticated: signal(true), login } },
+        { provide: SessaoEncerrada, useValue: { reabrir: vi.fn() } },
+        {
+          provide: AuthService,
+          useValue: { authenticated: autenticada, sessaoEncerrada: encerrada, login },
+        },
         {
           provide: PermissoesService,
           useValue: {
@@ -60,6 +69,37 @@ describe('permissaoGuard', () => {
     expect(await executar(permissaoGuard('configuracao:campi:manter'))).toBe(arvore);
   });
 
+  it('mantém a navegação pendente se a sessão terminar durante a consulta', async () => {
+    let liberar!: () => void;
+    garantir.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          liberar = resolve;
+        }),
+    );
+    const concluiu = vi.fn();
+    void executar(permissaoGuard('configuracao:campi:manter')).then(concluiu);
+    encerrada.set(true);
+    liberar();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(concluiu).not.toHaveBeenCalled();
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  it('mantém a navegação pendente se a sessão já terminou', async () => {
+    autenticada.set(false);
+    encerrada.set(true);
+    const concluiu = vi.fn();
+    void executar(permissaoGuard('configuracao:campi:manter')).then(concluiu);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(concluiu).not.toHaveBeenCalled();
+    expect(login).not.toHaveBeenCalled();
+    expect(garantir).not.toHaveBeenCalled();
+  });
+
   it('libera o módulo a quem tem qualquer permissão dele', async () => {
     concedidas.add('publicacoes:tipos-ato:manter');
 
@@ -72,7 +112,11 @@ describe('permissaoGuard', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { authenticated: signal(false), login } },
+        { provide: SessaoEncerrada, useValue: { reabrir: vi.fn() } },
+        {
+          provide: AuthService,
+          useValue: { authenticated: signal(false), sessaoEncerrada: encerrada, login },
+        },
         { provide: PermissoesService, useValue: { garantir } },
         { provide: Router, useValue: { createUrlTree: () => arvore } },
       ],

@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { AuthService, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { aguardarPermissoesComSessao } from '@uniplus/shared-auth/guards';
 import type { CodigoDePermissao } from '@uniplus/shared-auth/bootstrap';
 
 const { autorizacao, configuracao, organizacao, publicacoes, selecao } = PERMISSAO;
@@ -134,8 +135,9 @@ export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
 /** Entrada sem destino: leva à primeira tela que a pessoa pode abrir. */
 export const entradaPelaPermissao: CanActivateFn = async () => {
   const permissoes = inject(PermissoesService);
+  const auth = inject(AuthService);
   const router = inject(Router);
-  await permissoes.garantir();
+  await aguardarPermissoesComSessao(permissoes, auth);
   const caminhos = Object.keys(PERMISSOES_DAS_TELAS) as CaminhoDeTela[];
   const primeira = caminhos.find((caminho) =>
     permissoes.temAlguma(...PERMISSOES_DAS_TELAS[caminho]),

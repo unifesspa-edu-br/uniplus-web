@@ -1,12 +1,15 @@
 export { AceitesPendentes } from '../../src/lib/services/aceites-pendentes.service';
 export { AuthService } from '../../src/lib/services/auth.service';
 export { SessaoEncerrada } from '../../src/lib/services/sessao-encerrada.service';
+export { rotaPedida } from '../../src/lib/services/rota-pedida';
 export { AvisoDeVencimentoDaSessao } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
 export type { SituacaoDoAviso } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
 export { UserContextService } from '../../src/lib/services/user-context.service';
 export { MotivoDoAcessoNegadoService } from '../../src/lib/services/motivo-do-acesso-negado.service';
 export { provideAuth } from '../../src/lib/providers/auth.provider';
 export {
+  IR_A_PAGINA_INICIAL_PUBLICA,
+  ROTA_DA_PAGINA_INICIAL_PUBLICA,
   AUTH_ALLOWED_URLS,
   AUTH_CONFIG,
   AUTORIZACAO_BASE_PATH,

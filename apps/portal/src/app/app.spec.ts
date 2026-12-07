@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import type { EstadoDaJanelaDeAceite } from '@uniplus/shared-ui/aceite';
-import { AceitesPendentes } from '@uniplus/shared-auth/bootstrap';
+import { AceitesPendentes, IR_A_PAGINA_INICIAL_PUBLICA } from '@uniplus/shared-auth/bootstrap';
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app';
 import { provideRouter } from '@angular/router';
@@ -18,7 +18,11 @@ describe('AppComponent', () => {
     estado.set({ tipo: 'fechada' });
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([]), { provide: AceitesPendentes, useValue: { estado } }],
+      providers: [
+        provideRouter([]),
+        { provide: AceitesPendentes, useValue: { estado } },
+        { provide: IR_A_PAGINA_INICIAL_PUBLICA, useValue: vi.fn() },
+      ],
     }).compileComponents();
   });
 

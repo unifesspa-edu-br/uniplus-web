@@ -31,6 +31,8 @@ export { provideAuth } from './providers/auth.provider';
 
 // Tokens
 export {
+  IR_A_PAGINA_INICIAL_PUBLICA,
+  ROTA_DA_PAGINA_INICIAL_PUBLICA,
   AUTH_ALLOWED_URLS,
   AUTH_CONFIG,
   AUTORIZACAO_BASE_PATH,

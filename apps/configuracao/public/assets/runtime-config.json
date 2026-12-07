@@ -1,4 +1,5 @@
 {
+  "portalWebUrl": "http://localhost:4202",
   "apiUrl": "http://localhost:5000",
   "oidc": {
     "issuerUrl": "http://localhost:8080/realms/unifesspa",

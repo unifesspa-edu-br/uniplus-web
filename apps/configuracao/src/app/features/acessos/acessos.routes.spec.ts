@@ -25,7 +25,10 @@ function provedoresDeSessao(concedidas: readonly string[]) {
   const temAlguma = (...codigos: string[]) => codigos.some((c) => concedidas.includes(c));
   return [
     provideRouter([]),
-    { provide: AuthService, useValue: { authenticated: () => true, login: vi.fn() } },
+    {
+      provide: AuthService,
+      useValue: { authenticated: () => true, sessaoEncerrada: () => false, login: vi.fn() },
+    },
     { provide: PermissoesService, useValue: { garantir: () => Promise.resolve(), temAlguma } },
   ];
 }

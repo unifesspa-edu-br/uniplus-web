@@ -1,10 +1,15 @@
+import { APP_INITIALIZER } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { IR_A_PAGINA_INICIAL_PUBLICA } from '@uniplus/shared-auth/bootstrap';
+import { AppConfigService } from './app-config.service';
+import { provideRuntimeConfig } from './runtime-config.provider';
 import { describe, expect, it, afterEach } from 'vitest';
 import {
   resolveRuntimeConfigPath,
   resolveGeoBasePath,
   toAuthConfig,
 } from './runtime-config.provider';
-import type { AppConfigService } from './app-config.service';
 import type { AppConfig } from './app-config.model';
 
 describe('resolveRuntimeConfigPath (Story #446/#452)', () => {
@@ -94,5 +99,27 @@ describe('toAuthConfig — allowlist do geoApiUrl', () => {
       'https://uniplus-api-hml.unifesspa.edu.br',
       'https://oidc.example/auth/realms/unifesspa',
     ]);
+  });
+});
+
+describe('destino da página pública', () => {
+  it.each([
+    ['http://localhost:4202', 'http://localhost:4202/processos'],
+    [undefined, '/portal/processos'],
+  ])('resolve o endereço %s ao chamar', (portalWebUrl, esperado) => {
+    const assign = vi.fn();
+    const get = vi.fn(() => ({ portalWebUrl }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRuntimeConfig(),
+        { provide: AppConfigService, useValue: { get } },
+        { provide: DOCUMENT, useValue: { defaultView: { location: { assign } } } },
+      ],
+    });
+    TestBed.overrideProvider(APP_INITIALIZER, { useValue: [] });
+    const ir = TestBed.inject(IR_A_PAGINA_INICIAL_PUBLICA);
+    expect(get).not.toHaveBeenCalled();
+    ir();
+    expect(assign).toHaveBeenCalledWith(esperado);
   });
 });

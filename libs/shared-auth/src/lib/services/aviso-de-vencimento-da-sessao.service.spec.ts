@@ -21,6 +21,9 @@ function preparar(segundos = 1800, limite: LimiteDaSessao = 'inatividade') {
   const login = vi.fn(async () => undefined);
   const encerrarParaEntrarDeNovo = vi.fn(async () => undefined);
   const sessaoEncerrada = vi.fn(() => false);
+  const currentNavigation = vi.fn<() => { finalUrl: { toString: () => string } } | null>(
+    () => null,
+  );
   TestBed.configureTestingModule({
     providers: [
       {
@@ -33,7 +36,7 @@ function preparar(segundos = 1800, limite: LimiteDaSessao = 'inatividade') {
           sessaoEncerrada,
         },
       },
-      { provide: Router, useValue: { url: '/processo-seletivo/novo' } },
+      { provide: Router, useValue: { url: '/processo-seletivo/novo', currentNavigation } },
     ],
   });
   const aviso = TestBed.inject(AvisoDeVencimentoDaSessao);
@@ -45,6 +48,7 @@ function preparar(segundos = 1800, limite: LimiteDaSessao = 'inatividade') {
     login,
     encerrarParaEntrarDeNovo,
     sessaoEncerrada,
+    currentNavigation,
   };
 }
 
@@ -183,6 +187,18 @@ describe('AvisoDeVencimentoDaSessao', () => {
     expect(login).toHaveBeenCalledWith('/processo-seletivo/novo');
     expect(encerrarParaEntrarDeNovo).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])(
+    'usa a rota pendente ao entrar de novo (sessão encerrada: %s)',
+    async (encerrada) => {
+      const { aviso, login, encerrarParaEntrarDeNovo, sessaoEncerrada, currentNavigation } =
+        preparar(100);
+      sessaoEncerrada.mockReturnValue(encerrada);
+      currentNavigation.mockReturnValue({ finalUrl: { toString: () => '/pedida?passo=4' } });
+      await aviso.entrarDeNovo();
+      expect(encerrada ? login : encerrarParaEntrarDeNovo).toHaveBeenCalledWith('/pedida?passo=4');
+    },
+  );
 
   it('dispensado, não reabre para o mesmo vencimento', () => {
     const { aviso } = preparar(100);
