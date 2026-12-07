@@ -34,7 +34,6 @@ const CORPO_ESPERADO = [
         tamanhoMaximoBytes: 5242880,
         prazoDeEmissao: null,
         validade: null,
-        modelo: null,
       },
     },
     cardinalidade: null,

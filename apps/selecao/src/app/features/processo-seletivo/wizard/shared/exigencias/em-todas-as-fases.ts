@@ -95,6 +95,5 @@ function criteriosParaComparacao(exigencia: ExigenciaDeDocumento) {
     validade: exigencia.validade,
     formatosPermitidos: exigencia.formatosPermitidos,
     tamanhoMaximoBytes: exigencia.tamanhoMaximoBytes,
-    modeloId: exigencia.modelo?.modeloId ?? null,
   };
 }

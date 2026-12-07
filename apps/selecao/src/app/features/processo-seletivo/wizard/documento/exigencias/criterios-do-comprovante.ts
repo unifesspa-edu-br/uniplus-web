@@ -8,12 +8,10 @@ import { baseLegalParaEnvio } from '@uniplus/shared-utils';
 import type {
   BaseLegalConfig,
   FormatosAceitos,
-  ModeloDaExigencia,
   PrazoDeEmissao,
   ReferenciaDoDocumento,
   ValidadeDoDocumento,
 } from '../../modelos/exigencias.models';
-import { comCampo } from '../edicoes/secao-do-documento';
 
 export type Fases = readonly DocumentoDaConfiguracaoCronogramaFase[];
 type Exigencia = DocumentoDaConfiguracaoExigencia;
@@ -122,21 +120,6 @@ export function formatosNoDocumento(formatos: FormatosAceitos): Formatos {
       ...(tamanhoMaximoBytes !== null && { tamanhoMaximoBytesMax: tamanhoMaximoBytes }),
     })),
   };
-}
-
-export function modeloNoEditor(exigencia: Exigencia): ModeloDaExigencia | null {
-  if (exigencia.modeloId === undefined) return null;
-  return {
-    modeloId: exigencia.modeloId,
-    nomeArquivo: exigencia.modelo?.nomeArquivo ?? '',
-    formato: exigencia.modelo?.formato ?? '',
-    hashSha256: exigencia.modelo?.hashSha256 ?? '',
-  };
-}
-
-/** O modelo citado só pelo identificador: o resumo do arquivo é só de leitura e a API o devolve. */
-export function comModelo(exigencia: Exigencia, modelo: ModeloDaExigencia | null): Exigencia {
-  return comCampo(comCampo(exigencia, 'modelo', undefined), 'modeloId', modelo?.modeloId);
 }
 
 export function baseLegalNoEditor(base: DocumentoDaConfiguracaoBaseLegal): BaseLegalConfig {

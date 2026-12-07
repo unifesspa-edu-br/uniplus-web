@@ -35,22 +35,30 @@ describe('ListaDeDocumentosComponent', () => {
   });
 
   describe('modelo do documento', () => {
-    const modelo = { nomeArquivo: 'declaracao.odt', formato: 'ODT', urlDownload: null };
+    const modelo = {
+      nome: 'Declaração',
+      arquivos: [
+        { formato: { codigo: 'PDF', rotulo: 'PDF' }, tamanhoBytes: 122880, urlDownload: '/a.pdf' },
+        { formato: { codigo: 'ODT', rotulo: 'ODT' }, tamanhoBytes: 2048, urlDownload: '/a.odt' },
+      ],
+    };
 
-    it('oferece o link de download quando o arquivo já está no acervo', () => {
-      const endereco = 'https://acervo.exemplo.test/declaracao.odt';
-      const tela = renderizar([documento({ modelo: { ...modelo, urlDownload: endereco } })]);
-
-      const link = tela.querySelector('a') as HTMLAnchorElement;
-      expect(link.getAttribute('href')).toBe(endereco);
-      expect(link.textContent).toContain('Baixar o modelo (ODT)');
-    });
-
-    it('avisa que o arquivo ainda está sendo disponibilizado, sem link quebrado', () => {
+    it('oferece um link para cada arquivo com formato, tamanho e documento', () => {
       const tela = renderizar([documento({ modelo })]);
 
+      const links = tela.querySelectorAll('a');
+      expect(links).toHaveLength(2);
+      expect(links[0].getAttribute('href')).toBe('/a.pdf');
+      expect(links[0].textContent).toContain('Baixar o modelo (PDF, 120,0 KB)');
+      expect(links[0].textContent).toContain('Comprovante de residência');
+      expect(links[1].getAttribute('href')).toBe('/a.odt');
+      expect(links[1].textContent).toContain('Baixar o modelo (ODT, 2,0 KB)');
+    });
+
+    it('não mostra link quando não há modelo', () => {
+      const tela = renderizar([documento()]);
+
       expect(tela.querySelector('a')).toBeNull();
-      expect(tela.textContent).toContain('ainda está sendo disponibilizado');
     });
   });
 

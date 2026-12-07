@@ -170,7 +170,6 @@ describe('edição das exigências de documento', () => {
           validade: null,
           formatosPermitidos: { tipo: 'qualquer' },
           tamanhoMaximoBytes: null,
-          modelo: null,
         }),
       ),
     );
@@ -187,13 +186,11 @@ describe('edição das exigências de documento', () => {
     expect(rg?.aplicabilidadeRotulo).toBeUndefined();
     expect(rg?.dadosComprovados).toEqual([]);
     expect(
-      ['prazoDeEmissao', 'validade', 'tamanhoMaximoBytes', 'modeloId', 'modelo'].filter(
-        (c) => c in (rg ?? {}),
-      ),
+      ['prazoDeEmissao', 'validade', 'tamanhoMaximoBytes'].filter((c) => c in (rg ?? {})),
     ).toEqual([]);
   });
 
-  it('leva ao documento o prazo, a validade, os formatos e o modelo que a tela declarou', () => {
+  it('leva ao documento o prazo, a validade, os formatos que a tela declarou', () => {
     const volta = idaEVolta(documentoComExigencias(), (e) =>
       comRegra(e, 0, (regra) =>
         comDocumento(regra, {
@@ -213,7 +210,6 @@ describe('edição das exigências de documento', () => {
             tipo: 'lista',
             itens: [{ formato: 'PNG', tamanhoMaximoBytes: null }],
           },
-          modelo: { modeloId: 'modelo-1', nomeArquivo: 'a.docx', formato: 'DOCX', hashSha256: 'x' },
         }),
       ),
     );
@@ -228,8 +224,6 @@ describe('edição das exigências de documento', () => {
     });
     expect(rg?.validade).toEqual({ escolha: 'NAO_EXIGE_DOCUMENTO_VALIDO' });
     expect(rg?.formatosPermitidos).toEqual({ lista: [{ formato: 'PNG' }] });
-    expect(rg?.modeloId).toBe('modelo-1');
-    expect(rg?.modelo).toBeUndefined();
   });
 
   it('o texto da condição que não é JSON vale como texto', () => {

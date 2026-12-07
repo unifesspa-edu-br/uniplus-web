@@ -143,13 +143,8 @@
     [desabilitado]="!cronograma.edicaoLiberada()"
   />
 
-  <sel-modelo-da-exigencia
-    class="doc-item__modelo"
-    [modelo]="modeloDoDocumento(identificador)"
-    [desabilitado]="!cronograma.edicaoLiberada()"
-    [idBase]="idDaFase('doc-modelo-' + identificador)"
-    [nomeDoDocumento]="doc.nome"
-    (modeloChange)="definirModelo(identificador, $event)"
+  <sel-modelo-ativo
+    [codigoDoTipo]="exigencias.exigenciaDoDocumento(identificador).tipoDocumentoCodigo"
   />
 
   <sel-consequencia-e-normas

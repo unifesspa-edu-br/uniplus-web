@@ -33,7 +33,6 @@ export interface DetalheLidoDoDocumento {
   readonly situacao: string | null;
   readonly formulario: string | null;
   readonly exigidoEm: string;
-  readonly modelo: string | null;
 }
 
 /** O que a conferência mostra de um documento exigido. */

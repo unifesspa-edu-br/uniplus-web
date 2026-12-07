@@ -45,7 +45,7 @@ function apresentarDocumento(documento: DocumentoDaApi): DocumentoAvaliado {
 }
 
 function apresentarModelo(modelo: DocumentoDaApi['modelo']): DocumentoAvaliado['modelo'] {
-  return modelo ? { ...modelo, formato: modelo.formato.rotulo } : null;
+  return modelo as unknown as DocumentoAvaliado['modelo'];
 }
 
 function apresentarFormatos(formatos: DocumentoDaApi['formatos']): DocumentoAvaliado['formatos'] {

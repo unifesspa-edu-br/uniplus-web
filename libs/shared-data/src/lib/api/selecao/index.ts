@@ -177,11 +177,6 @@ export { DocumentosEAtosDoProcessoApi } from './documentos-e-atos-do-processo.ap
 export {
   type CriarProcessoSeletivoCommand,
   type AcessoDocumentoAPublicarDto,
-  type AcessoModeloDeDocumentoDto,
-  type IniciarEnvioDoModeloDeDocumentoDto,
-  type IniciarEnvioDoModeloDeDocumentoRequest,
-  type ModeloDaExigenciaDto,
-  type ModeloDeDocumentoDto,
   type ConfiguracaoTaxaInscricaoDto,
   type DefinirTaxaInscricaoRequest,
   type DefinirProvaPresencialRequest,

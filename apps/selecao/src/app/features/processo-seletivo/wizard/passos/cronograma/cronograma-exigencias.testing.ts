@@ -15,7 +15,6 @@ const DOCUMENTO_GERAL_E_OBRIGATORIO = {
   validade: null,
   formatosPermitidos: { tipo: 'qualquer' } as const,
   tamanhoMaximoBytes: null,
-  modelo: null,
 };
 
 /** O documento geral e obrigatório da fase de avaliação, com as bases legais que o cenário declara. */

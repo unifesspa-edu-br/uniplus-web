@@ -130,7 +130,6 @@ const EXIGENCIA_PADRAO: ExigenciaDeDocumento = {
   validade: null,
   formatosPermitidos: { tipo: 'qualquer' } as const,
   tamanhoMaximoBytes: null,
-  modelo: null,
 };
 
 export function exigencia(parcial: Partial<ExigenciaDeDocumento> = {}): ExigenciaDeDocumento {

@@ -83,10 +83,6 @@ const ATIPICOS: readonly [string, DocumentoDaConfiguracao][] = [
     comExigencia({ formatosPermitidos: { qualquer: true, lista: [{ formato: 'PNG' }] } }),
   ],
   [
-    'Modelo sem o resumo do arquivo',
-    comExigencia({ modeloId: '0196b3c2-8a10-7c3e-b5d2-6f1e4a9c2d73' }),
-  ],
-  [
     'Referência de fase que o cronograma não tem',
     comExigencia({
       validade: { escolha: 'EXIGE_DOCUMENTO_VALIDO', referencia: { faseChave: 'fase_sumida' } },

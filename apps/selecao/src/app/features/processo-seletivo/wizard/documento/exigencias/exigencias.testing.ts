@@ -50,8 +50,6 @@ const EXIGENCIA_DO_DOCUMENTO_DE_IDENTIDADE = {
     lista: [{ formato: 'PDF', formatoRotulo: 'PDF', tamanhoMaximoBytesMax: 2097152 }],
   },
   tamanhoMaximoBytes: 5242880,
-  modeloId: '0196b3c2-8a10-7c3e-b5d2-6f1e4a9c2d72',
-  modelo: { nomeArquivo: 'modelo.docx', formato: 'DOCX', hashSha256: 'ab12' },
   prazoDeEmissao: {
     escolha: 'COM_PRAZO',
     escolhaRotulo: 'Com prazo',

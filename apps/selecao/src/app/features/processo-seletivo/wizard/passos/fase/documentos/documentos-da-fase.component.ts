@@ -228,7 +228,6 @@ export class DocumentosDaFaseComponent {
 
   /** O que a consulta lê de um documento além do que a conferência já resume. */
   detalheLidoDoDocumento(doc: DocumentoDefinicao, id: string): DetalheLidoDoDocumento {
-    const modelo = this.exigencias.exigenciaDoDocumento(id).modelo;
     return {
       descricao: doc.descricao,
       formatos: this.arquivoPublicadoDoDocumento(id),
@@ -237,7 +236,6 @@ export class DocumentosDaFaseComponent {
       exigidoEm: this.exigencias.valeEmTodasAsFases(id)
         ? 'Todas as fases do edital'
         : `Só em ${this.nomeDaFaseAberta()}`,
-      modelo: modelo === null ? null : `${modelo.nomeArquivo} (${modelo.formato})`,
     };
   }
 

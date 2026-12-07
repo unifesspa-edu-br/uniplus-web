@@ -1,6 +1,7 @@
 {
   "apiUrl": "http://localhost:5000",
   "configuracaoWebUrl": "http://localhost:4203",
+  "portalWebUrl": "http://localhost:4202",
   "oidc": {
     "issuerUrl": "http://localhost:8080/realms/unifesspa",
     "clientId": "selecao-web",

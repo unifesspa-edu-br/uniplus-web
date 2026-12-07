@@ -9,7 +9,6 @@ import {
   baseLegalNoEditor,
   faseCodigoDaChave,
   formatosNoEditor,
-  modeloNoEditor,
   prazoNoEditor,
   validadeNoEditor,
   type Fases,
@@ -65,7 +64,6 @@ function criteriosNoEditor(exigencia: Exigencia, fases: Fases) {
     validade: validadeNoEditor(exigencia.validade, fases),
     formatosPermitidos: formatosNoEditor(exigencia.formatosPermitidos),
     tamanhoMaximoBytes: exigencia.tamanhoMaximoBytes ?? null,
-    modelo: modeloNoEditor(exigencia),
   };
 }
 

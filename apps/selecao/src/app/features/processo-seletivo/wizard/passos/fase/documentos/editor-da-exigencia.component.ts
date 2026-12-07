@@ -3,13 +3,13 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { EditorDeCondicoesComponent } from '@uniplus/shared-inscricao/formulario';
 import { ComboboxComponent } from '@uniplus/shared-ui/components';
 
-import type { BaseLegalConfig, ModeloDaExigencia } from '../../../processo-seletivo.models';
+import type { BaseLegalConfig } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { DADO_MODALIDADE } from '../../../shared/exigencias/exigencias-documentais';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { aguardaFormulario } from '../../../shared/exigencias/formulario-da-exigencia';
 import { FaseEmEdicao } from '../fase-em-edicao';
-import { ModeloDaExigenciaComponent } from '../modelo-da-exigencia/modelo-da-exigencia.component';
+import { ModeloAtivoComponent } from './modelo-ativo.component';
 import { PrazoDeEmissaoComponent } from './prazo-de-emissao.component';
 import { ValidadeDoDocumentoComponent } from './validade-do-documento.component';
 import { ArquivoAceitoComponent } from './arquivo-aceito.component';
@@ -36,7 +36,7 @@ import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
     EixoEtapaComponent,
     EixoFormularioComponent,
     EixoRepeticaoComponent,
-    ModeloDaExigenciaComponent,
+    ModeloAtivoComponent,
     ConsequenciaENormasComponent,
   ],
   templateUrl: './editor-da-exigencia.component.html',
@@ -71,16 +71,6 @@ export class EditorDaExigenciaComponent {
    */
   escolherObrigatoriedade(id: string, valor: string): void {
     this.exigencias.escreverExigencia(id, { obrigatorio: valor === 'sim' });
-  }
-
-  /** O modelo que a exigência oferece ao candidato nesta fase; `null` quando não oferece. */
-  modeloDoDocumento(id: string): ModeloDaExigencia | null {
-    return this.exigencias.exigenciaDoDocumento(id).modelo;
-  }
-
-  /** Vincula o modelo confirmado à exigência desta fase, ou o desvincula com `null`. */
-  definirModelo(id: string, modelo: ModeloDaExigencia | null): void {
-    this.exigencias.escreverExigencia(id, { modelo });
   }
 
   recusasDaConsequencia(id: string) {

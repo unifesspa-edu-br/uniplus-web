@@ -20,7 +20,6 @@ import { condicoesNoDocumento } from './condicoes-da-exigencia';
 import {
   baseLegalNoDocumento,
   baseLegalNoEditor,
-  comModelo,
   faseChaveDoCodigo,
   formatosNoDocumento,
   prazoNoDocumento,
@@ -105,7 +104,6 @@ const APLICACOES: readonly Aplicacoes[] = [
     campo: 'tamanhoMaximoBytes',
     aplicar: (d, a) => comCampo(d, 'tamanhoMaximoBytes', a.tamanhoMaximoBytes ?? undefined),
   },
-  { campo: 'modelo', aplicar: (d, a) => comModelo(d, a.modelo) },
 ];
 
 function comBasesLegais(exigencia: Exigencia, atual: ExigenciaDeDocumento): Exigencia {

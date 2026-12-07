@@ -79,7 +79,6 @@ function criteriosIniciaisDoComprovante(restricao?: RestricaoDeArquivo): Criteri
     prazoDeEmissao: null,
     validade: null,
     ...limitesDoArquivo(restricao),
-    modelo: null,
   };
 }
 
