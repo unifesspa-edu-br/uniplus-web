@@ -20,6 +20,7 @@ const ROTA_DOS_DOCUMENTOS = new RegExp(
 );
 const ROTA_DA_LISTA = new RegExp(`/api/selecao/processos-seletivos/${PROCESSO_ID}/edital/anexos$`);
 const ROTA_DO_ARMAZENAMENTO = `${ARMAZENAMENTO}/anexos/*`;
+const TIPO_DA_LISTA = 'application/vnd.uniplus.anexo-do-edital.v1+json';
 
 interface PedidoDeIniciacao {
   readonly nomeArquivo: string;
@@ -83,8 +84,21 @@ export class EnvioDeAnexosMockado {
       return void (await route.fulfill({ status: 204, headers: CABECALHOS }));
     if (metodo === 'GET' && this.falharLeitura)
       return void (await route.fulfill({ status: 503, headers: CABECALHOS }));
+    if (metodo === 'GET') return this.lerLista(route);
     if (metodo === 'PUT') this.guardarLista(route);
     await responderCom(route, this.lista, CABECALHOS);
+  }
+
+  private async lerLista(route: Route): Promise<void> {
+    const aceitos = route.request().headers()['accept'] ?? '';
+    if (!aceitos.includes(TIPO_DA_LISTA))
+      return void (await route.fulfill({ status: 406, headers: CABECALHOS }));
+    await route.fulfill({
+      status: 200,
+      contentType: TIPO_DA_LISTA,
+      headers: CABECALHOS,
+      body: JSON.stringify(this.lista),
+    });
   }
 
   private guardarLista(route: Route): void {
