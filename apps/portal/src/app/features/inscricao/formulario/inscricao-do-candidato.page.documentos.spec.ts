@@ -9,7 +9,7 @@ import {
   TipoPaginaFormularioCodigo,
 } from '@uniplus/shared-data/selecao';
 import { passarOTempo } from '@uniplus/shared-testing';
-import { esperaDaConsulta } from './acompanhamento-da-verificacao';
+import { esperaDaConsulta } from '@uniplus/shared-core/http';
 import { ESPERA_DA_CONSULTA_MS } from './avaliacao-da-inscricao.estado';
 import {
   FORMULARIO_DE_INSCRICAO_MOCK,

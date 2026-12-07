@@ -103,3 +103,10 @@ export type {
 } from './envio-pre-assinado';
 
 export { tituloDaFalha } from './titulo-da-falha';
+
+export {
+  AcompanhamentoDaVerificacao,
+  acompanharVerificacao,
+  esperaDaConsulta,
+  faseDaSituacaoDoArquivo,
+} from './verificacao-do-arquivo';
