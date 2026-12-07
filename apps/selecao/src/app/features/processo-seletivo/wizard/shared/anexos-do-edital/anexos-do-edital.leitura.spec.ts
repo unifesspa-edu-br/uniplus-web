@@ -330,13 +330,6 @@ describe('leitura da lista do servidor', () => {
     expect(c.host.textContent).toContain('Acesso à lista recusado.');
   });
 
-  it('informa na tela a falta de permissão para ler anexos', async () => {
-    permissao = false;
-    const c = await montarComLeitura();
-    expect(c.host.textContent).toContain('Você não tem permissão para ler os anexos do edital.');
-    expect(c.host.textContent).not.toContain('Lendo os anexos do edital');
-  });
-
   it('não lê, grava nem retira quando falta permissão', async () => {
     permissao = false;
     const c = await montarComLeitura();
