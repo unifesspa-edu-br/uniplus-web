@@ -175,3 +175,28 @@ export function processoDto(
 function situacaoDoProcesso(status: string) {
   return { codigo: status.toUpperCase(), rotulo: status === 'rascunho' ? 'Rascunho' : 'Publicado' };
 }
+
+const ATO_CORRETOR_ID = '01960000-0000-7000-0000-00000000090c';
+export const DOCUMENTO_CORRETOR_ID = '01960000-0000-7000-0000-00000000090d';
+
+export const ATOS_COM_CORRECAO = [
+  {
+    ...atoDoProcesso(),
+    corrigidaPor: {
+      atoId: ATO_CORRETOR_ID,
+      tipoNome: 'Errata',
+      numero: '002/2027',
+      natureza: { codigo: 'ERRATA', rotulo: 'Errata' },
+    },
+  },
+  {
+    ...atoDoProcesso(),
+    id: ATO_CORRETOR_ID,
+    tipoCodigo: 'ERRATA',
+    tipoNome: 'Errata',
+    numero: '002/2027',
+    atoCorrigidoId: ATO_ID,
+    anexos: [],
+    documentoPrincipal: documentoDoAto(DOCUMENTO_CORRETOR_ID, 'errata.pdf', null),
+  },
+];
