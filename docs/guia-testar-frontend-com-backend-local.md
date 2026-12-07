@@ -198,8 +198,9 @@ export KEYCLOAK_ADMIN_PASSWORD=<senha do docker/.env da API>
 npm run e2e:docker:portal
 ```
 
-O comando confere o Keycloak e seu preparo, serve Seleção e Portal e executa os
-navegadores em contêiner. Depois dos testes do Portal na raiz, encerra seu servidor
+O comando confere a descoberta OIDC do Keycloak, serve Seleção e Portal e executa os
+navegadores em contêiner. O preparo do login dos testes autentica o administrador e
+busca a pessoa de teste. Depois dos testes do Portal na raiz, encerra seu servidor
 de desenvolvimento e testa a imagem do Portal sob `/portal/` na porta 4202.
 `npm run e2e:docker:selecao` executa Seleção; `npm run e2e:docker` executa ambos,
 incluindo o teste do Portal sob subpath. O ambiente da API permanece ligado.
