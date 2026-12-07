@@ -6,6 +6,7 @@ import { conferirSemPendenciasDosMotivos } from './motivos/motivos-nos-passos.te
 import { identificadorDaRegra } from './fase-passo.testing';
 import { recurso } from './configuracao-da-fase.testing';
 import { DocumentosDaFaseComponent } from './documentos/documentos-da-fase.component';
+import { responderModelos } from './documentos/modelos-documento.testing';
 import { ExigenciasDaFaseStore } from './documentos/exigencias-da-fase.store';
 import { PARAMETROS_SEM_INSTANCIA_SUPERIOR } from '../../shared/configuracao-do-recurso/parametros-do-recurso.testing';
 import { fase, ID_BANCA_HETERO, ID_CPF, montarFase, type FaseMontada } from './fase.testing';
@@ -50,6 +51,7 @@ describe('campos de texto das seções da fase', () => {
     passo.controller
       .match((pedido) => pedido.url.includes('/vocabularios/'))
       .forEach((requisicao) => requisicao.flush([]));
+    responderModelos(passo.controller);
     conferirSemPendenciasDosMotivos(passo.controller);
   });
 
