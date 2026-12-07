@@ -1,5 +1,5 @@
-import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
-import { expect, type Page } from '@playwright/test';
+import { ErroMensagemSegura, executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
+import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
@@ -64,74 +64,83 @@ async function autenticarNoPortal(
   await expect(page).toHaveURL(new RegExp(urlDestino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 }
 
+function testarComMotivoSeguro(
+  titulo: string,
+  executar: (fixtures: { page: Page; request: APIRequestContext }, info: TestInfo) => Promise<void>,
+): void {
+  test(titulo, async ({ page, request }, info) => {
+    await executarComMotivoSeguro(info, () => executar({ page, request }, info));
+  });
+}
+
 test.describe('Regressão pela tela — Inscrição completa, lista de espera, comprovante e correção', () => {
   test.describe.configure({ mode: 'serial' });
 
-  test('TELA-01 — PSR 2027: envia inscrição com lista de espera, confere comprovante emitido na tela e entra em correção', async ({
-    page,
-    request,
-  }, testInfo) => {
-    const config = carregarConfiguracaoAmbiente();
-    const cenario = obterCenarioObrigatorio('ESP-01-PSR-DUAS-OPCOES-SEGUNDA');
-    const processoId = await resolverProcessoParaExecucao(request, config, 'PSR_2027');
-    const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-    verificarResultadoDoCenario(cenario, executado);
-    const { inscricaoId, numeroDoComprovante } = exigirRecibo(executado.envio.recibo, cenario.id);
-    const dadosComprovante = exigirDadosDoComprovante(executado.comprovante);
+  testarComMotivoSeguro(
+    'TELA-01 — PSR 2027: envia inscrição com lista de espera, confere comprovante emitido na tela e entra em correção',
+    async ({ page, request }, testInfo) => {
+      const config = carregarConfiguracaoAmbiente();
+      const cenario = obterCenarioObrigatorio('ESP-01-PSR-DUAS-OPCOES-SEGUNDA');
+      const processoId = await resolverProcessoParaExecucao(request, config, 'PSR_2027');
+      const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+      verificarResultadoDoCenario(cenario, executado);
+      const { inscricaoId, numeroDoComprovante } = exigirRecibo(executado.envio.recibo, cenario.id);
+      const dadosComprovante = exigirDadosDoComprovante(executado.comprovante);
 
-    const urlComprovante = `${config.portalBaseUrl}/inscricao/comprovante/${inscricaoId}/${numeroDoComprovante}`;
-    await autenticarNoPortal(
-      page,
-      config.credenciais.usuarioCandidato,
-      config.credenciais.senhaCandidato,
-      urlComprovante,
-    );
-    await expect(page.getByRole('heading', { level: 1, name: /Comprovante/i })).toBeVisible();
-    await expect(page.getByText(dadosComprovante.numeroInscricao)).toBeVisible();
-    await expect(page.getByText(dadosComprovante.hashIntegridade)).toBeVisible();
-    await expect(page.getByText(dadosComprovante.cpfMascarado)).toBeVisible();
-    await expect(page.getByText(/Lista de espera/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Imprimir comprovante/i })).toBeVisible();
-    if (process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true') {
-      await testInfo.attach('comprovante-psr-2027', {
-        body: await page.screenshot({ fullPage: true }),
-        contentType: 'image/png',
-      });
-    }
+      const urlComprovante = `${config.portalBaseUrl}/inscricao/comprovante/${inscricaoId}/${numeroDoComprovante}`;
+      await autenticarNoPortal(
+        page,
+        config.credenciais.usuarioCandidato,
+        config.credenciais.senhaCandidato,
+        urlComprovante,
+      );
+      await expect(page.getByRole('heading', { level: 1, name: /Comprovante/i })).toBeVisible();
+      await expect(page.getByText(dadosComprovante.numeroInscricao)).toBeVisible();
+      await expect(page.getByText(dadosComprovante.hashIntegridade)).toBeVisible();
+      await expect(page.getByText(dadosComprovante.cpfMascarado)).toBeVisible();
+      await expect(page.getByText(/Lista de espera/i)).toBeVisible();
+      await expect(page.getByRole('button', { name: /Imprimir comprovante/i })).toBeVisible();
+      if (process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true') {
+        await testInfo.attach('comprovante-psr-2027', {
+          body: await page.screenshot({ fullPage: true }),
+          contentType: 'image/png',
+        });
+      }
 
-    await page.getByRole('link', { name: /Corrigir dados/i }).click();
-    await expect(page).toHaveURL(new RegExp(`/inscricao/${processoId}`));
-    await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Revisão e aceite/i })).toBeVisible();
-  });
+      await page.getByRole('link', { name: /Corrigir dados/i }).click();
+      await expect(page).toHaveURL(new RegExp(`/inscricao/${processoId}`));
+      await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Revisão e aceite/i })).toBeVisible();
+    },
+  );
 
-  test('TELA-02 — Medicina 2027: abre /inscricao/:id preenchida sem lista de espera e exibe revisão com termos', async ({
-    page,
-    request,
-  }, testInfo) => {
-    const config = carregarConfiguracaoAmbiente();
-    const cenario = obterCenarioObrigatorio('MOD-01-AC');
-    const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
-    const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-    verificarResultadoDoCenario(cenario, executado);
-    const url = `${config.portalBaseUrl}/inscricao/${processoId}`;
+  testarComMotivoSeguro(
+    'TELA-02 — Medicina 2027: abre /inscricao/:id preenchida sem lista de espera e exibe revisão com termos',
+    async ({ page, request }, testInfo) => {
+      const config = carregarConfiguracaoAmbiente();
+      const cenario = obterCenarioObrigatorio('MOD-01-AC');
+      const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
+      const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+      verificarResultadoDoCenario(cenario, executado);
+      const url = `${config.portalBaseUrl}/inscricao/${processoId}`;
 
-    await autenticarNoPortal(
-      page,
-      config.credenciais.usuarioCandidato,
-      config.credenciais.senhaCandidato,
-      url,
-    );
-    await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
-    await page.getByRole('button', { name: /^Curso$/i }).click();
-    await expect(
-      page.getByRole('combobox', { name: /Curso em que você se inscreve/i }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('radiogroup', { name: /Em qual curso você quer ficar na lista de espera/i }),
-    ).toHaveCount(0);
-    await page.getByRole('button', { name: /Revisão e aceite/i }).click();
-    await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
-    await expect(page.getByRole('checkbox').first()).toBeVisible();
-  });
+      await autenticarNoPortal(
+        page,
+        config.credenciais.usuarioCandidato,
+        config.credenciais.senhaCandidato,
+        url,
+      );
+      await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
+      await page.getByRole('button', { name: /^Curso$/i }).click();
+      await expect(
+        page.getByRole('combobox', { name: /Curso em que você se inscreve/i }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('radiogroup', { name: /Em qual curso você quer ficar na lista de espera/i }),
+      ).toHaveCount(0);
+      await page.getByRole('button', { name: /Revisão e aceite/i }).click();
+      await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
+      await expect(page.getByRole('checkbox').first()).toBeVisible();
+    },
+  );
 });

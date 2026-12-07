@@ -111,8 +111,8 @@ test('relatório não reproduz mensagens refletidas pelo servidor', async () => 
     status: 'failed',
     error: { message: 'HTTP 422 Pessoa Exemplo exemplo@email.invalid segredo' },
   };
-  const mensagem = extrairMensagem(resultado as never);
-  expect(mensagem).toBe('Falha: HTTP 422.');
+  const mensagem = extrairMensagem({ annotations: [] } as never, resultado as never);
+  expect(mensagem).toBe('Caso reprovado.');
 });
 
 for (const [codigo, motivo] of [
@@ -125,21 +125,30 @@ for (const [codigo, motivo] of [
     const { extrairMensagem } = await import('../relatorio/reporter-regressao');
     const { registrarValorSensivel } = await import('../relatorio/mascarar-pii');
     registrarValorSensivel('segredo-de-teste');
-    let mensagem = '';
-    try {
-      resolverOferta(codigo, []);
-    } catch (erro) {
-      mensagem = extrairMensagem({ status: 'failed', error: { message: String(erro) } } as never);
-    }
+    const { executarComMotivoSeguro } = await import('../relatorio/erro-mensagem-segura');
+    const annotations: { type: string; description: string }[] = [];
+    await expect(
+      executarComMotivoSeguro({ annotations } as never, async () => {
+        resolverOferta(codigo, []);
+      }),
+    ).rejects.toThrow();
+    const mensagem = extrairMensagem({ annotations } as never, { status: 'failed' } as never);
     expect(mensagem).toContain(motivo);
   });
 }
 
-test('erro desconhecido não revela texto livre', async () => {
+test('erro comum com nome de erro seguro não revela texto livre', async () => {
+  const { executarComMotivoSeguro } = await import('../relatorio/erro-mensagem-segura');
   const { extrairMensagem } = await import('../relatorio/reporter-regressao');
-  expect(extrairMensagem({ status: 'failed', error: { message: 'dados privados' } } as never)).toBe(
-    'Caso reprovado.',
-  );
+  const annotations: { type: string; description: string }[] = [];
+  const erro = new Error('ErroMensagemSegura: dados privados');
+  await expect(
+    executarComMotivoSeguro({ annotations } as never, async () => {
+      throw erro;
+    }),
+  ).rejects.toBe(erro);
+  const resultado = { status: 'failed', error: { message: erro.message } };
+  expect(extrairMensagem({ annotations } as never, resultado as never)).toBe('Caso reprovado.');
 });
 
 test('oculta dados conhecidos em códigos e campos devolvidos pelo servidor', async () => {

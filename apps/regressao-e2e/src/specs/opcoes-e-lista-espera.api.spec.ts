@@ -1,3 +1,4 @@
+import { executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
@@ -12,9 +13,11 @@ test.describe('Regressão via API — Opções de curso e indicação da lista d
     test(`${cenario.id} — ${cenario.titulo} (${cenario.cpfMascarado})`, async ({
       request,
     }, testInfo) => {
-      const config = carregarConfiguracaoAmbiente();
-      const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-      verificarResultadoDoCenario(cenario, executado);
+      await executarComMotivoSeguro(testInfo, async () => {
+        const config = carregarConfiguracaoAmbiente();
+        const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+        verificarResultadoDoCenario(cenario, executado);
+      });
     });
   }
 });
