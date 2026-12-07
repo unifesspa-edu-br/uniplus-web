@@ -2095,6 +2095,8 @@ export interface components {
             readonly politicaDeDivulgacaoConfirmada: boolean;
             readonly documentoPrincipal: components["schemas"]["DocumentoDoAtoDto"];
             readonly anexos: readonly components["schemas"]["DocumentoDoAtoDto"][];
+            readonly corrigidaPor?: null | components["schemas"]["CorrecaoDaPublicacaoDto"];
+            readonly substituidaPor?: null | components["schemas"]["SubstituicaoDaPublicacaoDto"];
         };
         readonly AtoPublicadoDto: {
             /** Format: uuid */
@@ -2665,6 +2667,19 @@ export interface components {
             readonly texto: string;
             readonly baseLegal: string;
             readonly hashVersao: string;
+        };
+        readonly CorrecaoDaPublicacaoDto: {
+            /**
+             * Format: uuid
+             * @description Identificador do ato que corrigiu diretamente esta publicação.
+             */
+            readonly atoId: string;
+            /** @description Nome do tipo do ato que corrigiu a publicação. */
+            readonly tipoNome: string;
+            /** @description Número do ato que corrigiu a publicação, quando declarado. */
+            readonly numero: null | string;
+            /** @description Retificação quando a correção criou versão de configuração; errata nos demais casos. */
+            readonly natureza: components["schemas"]["NaturezaDaCorrecao"];
         };
         readonly CpfMascaradoDto: {
             readonly valor: string;
@@ -5849,6 +5864,8 @@ export interface components {
             readonly urlDownload: null | string;
             /** @description O edital como documento principal e os anexos em seguida. O documento do ato só entra na lista depois da cópia ao acervo; antes disso a lista é vazia e urlDownload do edital é nulo. */
             readonly documentos: readonly components["schemas"]["DocumentoDoAtoCertameDto"][];
+            readonly corrigidaPor?: null | components["schemas"]["CorrecaoDaPublicacaoDto"];
+            readonly substituidaPor?: null | components["schemas"]["SubstituicaoDaPublicacaoDto"];
         };
         readonly EfeitoNaAnaliseDoDocumento: {
             readonly codigo: components["schemas"]["EfeitoNaAnaliseDoDocumentoCodigo"];
@@ -6988,6 +7005,16 @@ export interface components {
             readonly nome: string;
             readonly uf: string;
         };
+        readonly NaturezaDaCorrecao: {
+            readonly codigo: components["schemas"]["NaturezaDaCorrecaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `RETIFICACAO`: Retificação
+         *     - `ERRATA`: Errata
+         * @enum {string}
+         */
+        readonly NaturezaDaCorrecaoCodigo: NaturezaDaCorrecaoCodigo;
         readonly NaturezaLegalModalidade: {
             readonly codigo: components["schemas"]["NaturezaLegalModalidadeCodigo"];
             readonly rotulo: string;
@@ -8316,6 +8343,22 @@ export interface components {
          * @enum {string}
          */
         readonly StatusBaseLegalCodigo: StatusBaseLegalCodigo;
+        readonly SubstituicaoDaPublicacaoDto: {
+            /**
+             * Format: uuid
+             * @description Identificador do ato que substituiu esta publicação.
+             */
+            readonly atoId: string;
+            /** @description Nome do tipo do ato que substituiu a publicação. */
+            readonly tipoNome: string;
+            /** @description Número do ato que substituiu a publicação, quando declarado. */
+            readonly numero: null | string;
+            /**
+             * Format: date
+             * @description Data do ato que substituiu esta publicação.
+             */
+            readonly dataDoAto: string;
+        };
         readonly TaxaInscricaoCertameDto: {
             readonly cobra: boolean;
             readonly valor: null | string;
@@ -18731,6 +18774,10 @@ export enum MotivoDasInscricoesFechadasCodigo {
     PERIODO_NAO_INICIADO = "PERIODO_NAO_INICIADO",
     PROCESSO_SEM_INSCRICAO = "PROCESSO_SEM_INSCRICAO",
     PERIODO_NAO_CONFIRMADO = "PERIODO_NAO_CONFIRMADO"
+}
+export enum NaturezaDaCorrecaoCodigo {
+    RETIFICACAO = "RETIFICACAO",
+    ERRATA = "ERRATA"
 }
 export enum NaturezaLegalModalidadeCodigo {
     COTA_RESERVADA = "COTA_RESERVADA",
