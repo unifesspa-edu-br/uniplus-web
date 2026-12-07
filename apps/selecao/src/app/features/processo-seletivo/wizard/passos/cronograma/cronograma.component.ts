@@ -1,3 +1,4 @@
+import { ModelosGuardadosNaPublicacao } from '../fase/documentos/modelos-guardados-na-publicacao.service';
 import { RecusasDasExigencias } from '../fase/documentos/recusas-das-exigencias.service';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -60,6 +61,7 @@ import { EtapasDaFaseComponent } from './fase/etapas-da-fase.component';
   templateUrl: './cronograma.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
+    ModelosGuardadosNaPublicacao,
     {
       provide: ReleituraDosIdentificadores,
       useFactory: () =>

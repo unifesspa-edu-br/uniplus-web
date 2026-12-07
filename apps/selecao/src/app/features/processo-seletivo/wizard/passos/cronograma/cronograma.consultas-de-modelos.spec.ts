@@ -91,7 +91,7 @@ async function responderPublicacao(tela: ContextoDoCronograma): Promise<void> {
   const pedidos = tela.controller.match((pedido) =>
     pedido.url.endsWith('/api/selecao/certames/processo-publicado'),
   );
-  expect(pedidos).toHaveLength(2);
+  expect(pedidos).toHaveLength(1);
   pedidos.forEach((pedido) =>
     pedido.flush({ documentosExigidos: [{ rotulo: 'CPF', modelo: null }] }),
   );
