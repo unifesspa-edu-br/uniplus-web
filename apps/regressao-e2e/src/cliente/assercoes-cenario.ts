@@ -22,6 +22,13 @@ function verificarIntegridadeComprovante(exec: ResultadoCenarioExecutado): void 
   verificarFormatoComprovante(exec);
 }
 
+function listasIguais(acontecidas: readonly string[], esperadas: readonly string[]): boolean {
+  const ordenadas = [...acontecidas].sort();
+  return (
+    ordenadas.length === esperadas.length && ordenadas.every((item, i) => item === esperadas[i])
+  );
+}
+
 function verificarModalidades(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
   const esperadas = cenario.expectativa.modalidadesEsperadas;
   if (!esperadas) {
@@ -29,10 +36,12 @@ function verificarModalidades(cenario: CenarioRegressao, exec: ResultadoCenarioE
   }
   const ordenadas = [...esperadas].sort();
   const daAvaliacao = exec.avaliacao.modalidades?.itens.map((m) => m.codigo) ?? [];
-  expect(daAvaliacao.slice().sort().join('\0') === ordenadas.join('\0')).toBe(true);
+  expect(listasIguais(daAvaliacao, ordenadas), 'Modalidades da avaliação divergentes.').toBe(true);
   const primeiraOpcao = exec.comprovante?.escolhasDeCurso?.opcoesDeCurso.find((o) => o.ordem === 1);
   const doComprovante = primeiraOpcao?.modalidades?.map((m) => m.codigo) ?? [];
-  expect(doComprovante.slice().sort().join('\0') === ordenadas.join('\0')).toBe(true);
+  expect(listasIguais(doComprovante, ordenadas), 'Modalidades do comprovante divergentes.').toBe(
+    true,
+  );
 }
 
 function verificarFada(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
