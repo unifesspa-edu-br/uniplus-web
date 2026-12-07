@@ -265,10 +265,14 @@ test.describe('Oferta de Curso — CRUD (#389)', () => {
     await page.getByRole('button', { name: 'Criar oferta' }).click();
     expect(capturado.posts.length).toBe(0);
     await expect(page.getByText(/exige exatamente 2 turnos/i)).toBeVisible();
+    // A recusa leva o foco ao primeiro campo inválido só depois da renderização; a mensagem já
+    // estava na tela, então é o foco que mostra que o envio recusado terminou.
+    await expect(matutino).toBeFocused();
 
     const vespertino = page.getByRole('checkbox', { name: 'Vespertino' });
     await vespertino.focus();
     await page.keyboard.press('Space');
+    await expect(vespertino).toBeChecked();
     await page.getByRole('button', { name: 'Criar oferta' }).click();
 
     await expect.poll(() => capturado.posts.length).toBe(1);
