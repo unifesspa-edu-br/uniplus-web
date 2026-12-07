@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import { aguardarLiberacao } from './aguardar-liberacao';
 import { keycloakLogin } from './keycloak-login';
 import { API_URL, PERSONA, PROCESSO_ID } from './persona-da-inscricao';
 
@@ -140,12 +141,6 @@ export async function salvarRascunhoSeHouver(page: Page): Promise<void> {
   if (!(await salvar.isVisible())) return;
   await salvar.click();
   await expect(page.getByText(/rascunho/i).first()).toBeVisible();
-}
-
-function aguardarLiberacao() {
-  let liberar!: () => void;
-  const espera = new Promise<void>((resolver) => (liberar = resolver));
-  return { espera, liberar };
 }
 
 /**

@@ -4,6 +4,8 @@ import {
   simularModelosDeDocumentos,
   textoDeFalha,
   textoDeVazio,
+  textoDoLinkDocx,
+  textoDoLinkPdf,
 } from '../support/modelos-de-documentos-simulados';
 
 async function abrir(page: Page, status: number, resposta: unknown): Promise<void> {
@@ -16,12 +18,14 @@ test('consulta modelos sem login e encontra os arquivos', async ({ page }) => {
   await abrir(page, 200, modelos);
   await expect(page.getByRole('heading', { name: 'Declaração de renda familiar' })).toBeVisible();
   await expect(page.getByText('Modelo para preencher.')).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Baixar Declaração de renda familiar (PDF, 120 KB)' }),
-  ).toHaveAttribute('href', 'https://acervo.exemplo/declaracao.pdf');
-  await expect(
-    page.getByRole('link', { name: 'Baixar Declaração de renda familiar (DOCX, 45 KB)' }),
-  ).toHaveAttribute('href', 'https://acervo.exemplo/declaracao.docx');
+  await expect(page.getByRole('link', { name: textoDoLinkPdf })).toHaveAttribute(
+    'href',
+    'https://acervo.exemplo/declaracao.pdf',
+  );
+  await expect(page.getByRole('link', { name: textoDoLinkDocx })).toHaveAttribute(
+    'href',
+    'https://acervo.exemplo/declaracao.docx',
+  );
 });
 
 test('informa quando não há modelos', async ({ page }) => {

@@ -6,11 +6,14 @@ import {
   assertTextSpacingResilience,
   runAxeWcagAAAApplicable,
 } from '@uniplus/shared-e2e';
+import { aguardarLiberacao } from '../support/aguardar-liberacao';
 import {
   modelos,
   simularModelosDeDocumentos,
   textoDeFalha,
   textoDeVazio,
+  textoDoLinkDocx,
+  textoDoLinkPdf,
 } from '../support/modelos-de-documentos-simulados';
 import {
   conferirPreferenciaAplicada,
@@ -39,10 +42,7 @@ async function acessibilidade(page: Page, info: TestInfo): Promise<void> {
 }
 
 async function conferirCarregamento(page: Page, info: TestInfo): Promise<void> {
-  let liberar!: () => void;
-  const espera = new Promise<void>((resolve) => {
-    liberar = resolve;
-  });
+  const { espera, liberar } = aguardarLiberacao();
   await abrir(page, 200, modelos, espera);
   await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
   try {
@@ -62,13 +62,9 @@ async function conferirLinksPorTeclado(page: Page): Promise<void> {
       (titulo as HTMLElement).focus();
     });
   await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('link', { name: 'Baixar Declaração de renda familiar (PDF, 120 KB)' }),
-  ).toBeFocused();
+  await expect(page.getByRole('link', { name: textoDoLinkPdf })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('link', { name: 'Baixar Declaração de renda familiar (DOCX, 45 KB)' }),
-  ).toBeFocused();
+  await expect(page.getByRole('link', { name: textoDoLinkDocx })).toBeFocused();
 }
 
 test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {

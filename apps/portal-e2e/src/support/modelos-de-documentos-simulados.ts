@@ -18,6 +18,8 @@ export const modelos = [
   },
 ];
 
+export const textoDoLinkPdf = 'Baixar Declaração de renda familiar (PDF, 120 KB)';
+export const textoDoLinkDocx = 'Baixar Declaração de renda familiar (DOCX, 45 KB)';
 export const textoDeVazio = 'Ainda não há modelos de documentos disponíveis';
 export const textoDeFalha = 'O servidor não está respondendo no momento';
 const cabecalhos = { 'access-control-allow-origin': '*' };
