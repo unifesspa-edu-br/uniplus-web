@@ -23,7 +23,11 @@ describe('moverItem', () => {
   });
 
   it('troca de lugar com o vizinho quando nenhuma citação se inverte', () => {
-    const resultado = moverItem(base, 'C', -1, NOMES);
+    const resultado = moverItem(base, 'C', -1, {
+      nomes: NOMES,
+      catalogoDasDependencias: [],
+      dadosCalculadosSemDependencias: new Set(),
+    });
 
     expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.dadoCodigo, i.ordem])).toEqual([
       ['A', 0],
@@ -36,7 +40,11 @@ describe('moverItem', () => {
     ['o item que cita para antes do citado', 'B', -1 as const],
     ['o citado para depois do item que o cita', 'A', 1 as const],
   ])('recusa mover %s, explicando quem cita quem', (_caso, dadoCodigo, direcao) => {
-    const resultado = moverItem(base, dadoCodigo, direcao, NOMES);
+    const resultado = moverItem(base, dadoCodigo, direcao, {
+      nomes: NOMES,
+      catalogoDasDependencias: [],
+      dadosCalculadosSemDependencias: new Set(),
+    });
 
     expect(resultado).toEqual({
       ok: false,
@@ -65,7 +73,13 @@ describe('moverItem', () => {
       ],
     });
 
-    expect(moverItem(comGrupo, 'A', 1, NOMES)).toEqual({
+    expect(
+      moverItem(comGrupo, 'A', 1, {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }),
+    ).toEqual({
       ok: false,
       recusa: 'O grupo “Família” cita “Campo A”, que ficaria depois. Mova primeiro o campo citado.',
     });
@@ -92,7 +106,13 @@ describe('moverItem', () => {
       ],
     });
 
-    expect(moverItem(atual, 'B', -1, NOMES)).toEqual({
+    expect(
+      moverItem(atual, 'B', -1, {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }),
+    ).toEqual({
       ok: false,
       recusa: '“B” cita “Campo A”, que ficaria depois. Mova primeiro o campo citado.',
     });
@@ -105,7 +125,13 @@ describe('moverItem', () => {
       itens: [item('B', 0, 'S1', { regras: { exibicao: exibidoQuando('A') } }), item('C', 1, 'S1')],
     });
 
-    expect(moverItem(comPressuposto, 'B', 1, NOMES).ok).toBe(true);
+    expect(
+      moverItem(comPressuposto, 'B', 1, {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }).ok,
+    ).toBe(true);
   });
 });
 
@@ -117,7 +143,11 @@ describe('moverEntrada', () => {
       grupos: [grupoDeExemplo()],
     });
 
-    const resultado = moverEntrada(atual, { tipo: 'grupo', codigo: 'FAMILIA' }, -1, new Map());
+    const resultado = moverEntrada(atual, { tipo: 'grupo', codigo: 'FAMILIA' }, -1, {
+      nomes: new Map(),
+      catalogoDasDependencias: [],
+      dadosCalculadosSemDependencias: new Set(),
+    });
 
     expect(
       resultado.ok && [resultado.conteudo.grupos?.[0].ordem, resultado.conteudo.itens?.[0].ordem],
@@ -137,11 +167,23 @@ describe('removerItem', () => {
       ],
     });
 
-    expect(removerItem(atual, 'A', NOMES)).toEqual({
+    expect(
+      removerItem(atual, 'A', {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }),
+    ).toEqual({
       ok: false,
       recusa: 'Não é possível remover “Campo A”: o campo “B” cita esse campo.',
     });
-    expect(removerItem(atual, 'B', NOMES).ok).toBe(true);
+    expect(
+      removerItem(atual, 'B', {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }).ok,
+    ).toBe(true);
   });
 
   it('recusa remover o campo que a condição de um documento exigido cita', () => {
@@ -160,7 +202,13 @@ describe('removerItem', () => {
       ],
     });
 
-    expect(removerItem(atual, 'A', NOMES)).toEqual({
+    expect(
+      removerItem(atual, 'A', {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }),
+    ).toEqual({
       ok: false,
       recusa: 'Não é possível remover “Campo A”: o documento exigido LAUDO cita esse campo.',
     });

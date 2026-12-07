@@ -153,7 +153,7 @@ export class EntradasDaSecaoComponent {
 
   protected moverAEntrada(entrada: EntradaDaSecao, direcao: -1 | 1): void {
     const chave = chaveDe(entrada);
-    const resultado = moverEntrada(this.contexto().conteudo, chave, direcao, this.contexto().nomes);
+    const resultado = moverEntrada(this.contexto().conteudo, chave, direcao, this.contexto());
     aplicarEdicao(resultado, this, (conteudo) => {
       const entradas = entradasDaSecao(conteudo, this.pagina().codigo);
       const posicao = entradas.findIndex((e) => ehAEntrada(e, chave)) + 1;
@@ -179,7 +179,7 @@ export class EntradasDaSecaoComponent {
       this.anuncio.emit(travado);
       return;
     }
-    const resultado = removerItem(this.contexto().conteudo, item.dadoCodigo, this.contexto().nomes);
+    const resultado = removerItem(this.contexto().conteudo, item.dadoCodigo, this.contexto());
     aplicarEdicao(resultado, this, () => {
       this.anuncio.emit(
         `Campo “${item.apresentacao.rotulo}” removido de ${this.pagina().apresentacao.titulo}.`,

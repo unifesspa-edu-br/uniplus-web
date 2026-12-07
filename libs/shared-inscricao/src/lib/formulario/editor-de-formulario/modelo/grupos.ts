@@ -1,5 +1,4 @@
 import { formarCodigoUnicoDoNome } from '@uniplus/shared-utils';
-
 import {
   DADO_PARENTESCO,
   PROPRIO_CANDIDATO,
@@ -9,7 +8,11 @@ import { nomesDoCatalogo } from '../../editor-de-condicoes/condicoes/dados-escol
 import { recusaDaCitacaoPosterior } from './conferencia-de-ordem';
 import { citaveisAntesDe, dadosCitadosPeloCampo, todosOsCampos } from './citacoes';
 import { camposExigidosPelaCitacao } from './dependencias-de-membro';
-import { nomeDoDado } from './codigos';
+import {
+  nomeDoDado,
+  recusaPorCalculadoCitadoNoGrupo,
+  recusaPorCitacaoDoCampoNoGrupo,
+} from './codigos';
 import { LIMITES_DO_FORMULARIO, REGRAS_INICIAIS } from './constantes';
 import { ordemNoFimDaSecao, renumerar } from './ordem-das-entradas';
 import {
@@ -218,12 +221,11 @@ function mensagemDaRemocao(
   catalogo: readonly DadoDoFormulario[],
 ): string {
   const nomes = nomesDoCatalogo(catalogo);
-  const inicio = `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: o campo “${quem.campo.apresentacao.rotulo}”`;
-  const orientacao =
-    ' Antes de remover, altere a regra que cita esse dado (condição ou restrição).';
+  const nome = nomeDoDado(nomes, dadoCodigo);
+  const descricao = `o campo “${quem.campo.apresentacao.rotulo}”`;
   return quem.citado === quem.exigido
-    ? `${inicio} cita esse campo.${orientacao}`
-    : `${inicio} cita “${nomeDoDado(nomes, quem.citado)}”, calculado a partir desse campo.${orientacao}`;
+    ? recusaPorCitacaoDoCampoNoGrupo(nome, descricao)
+    : recusaPorCalculadoCitadoNoGrupo(nome, descricao, nomeDoDado(nomes, quem.citado));
 }
 
 /** Troca o campo do grupo de lugar com o vizinho. */
@@ -265,11 +267,10 @@ function citacoesDoCampo(
   campo: ItemDoFormulario,
   catalogo: ReadonlyMap<string, DadoDoFormulario>,
 ): CitacaoDoCampo[] {
+  const exigidos = (citado: string) => camposExigidosPelaCitacao(citado, catalogo, new Set());
   return dadosCitadosPeloCampo(campo)
     .filter((citado) => citado !== campo.dadoCodigo)
-    .flatMap((citado) =>
-      camposExigidosPelaCitacao(citado, catalogo).map((exigido) => ({ campo, citado, exigido })),
-    );
+    .flatMap((citado) => exigidos(citado).map((exigido) => ({ campo, citado, exigido })));
 }
 
 function campoQueCita(

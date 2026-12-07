@@ -1,4 +1,5 @@
 import type { ValoresDaTela } from './citacoes';
+import { ehDadoCalculado } from '../../editor-de-condicoes/condicoes/citacao-de-dado-calculado';
 import {
   dadosEscolhiveis,
   nomesDoCatalogo,
@@ -68,6 +69,8 @@ interface ImpedimentoProprio {
 
 /** As entradas do editor e o que se deriva delas, calculado uma vez por mudança. */
 export interface ContextoDoEditor extends EntradasDoEditor {
+  readonly catalogoDasDependencias: readonly DadoDoFormulario[];
+  readonly dadosCalculadosSemDependencias: ReadonlySet<string>;
   /** O conteúdo com os dados da inscrição conhecidos antes de tudo; serve só às citações e nunca é gravado. */
   readonly conteudoParaCitacoes: ConteudoDoFormulario;
   /** O que este formulário não pode coletar: o que outra finalidade coleta e, fora da inscrição, todo dado da inscrição. */
@@ -84,13 +87,18 @@ export interface ContextoDoEditor extends EntradasDoEditor {
   readonly dadosDosTermos: readonly DadoEscolhivel[];
 }
 
+export type ContextoDaRemocao = Pick<
+  ContextoDoEditor,
+  'nomes' | 'catalogoDasDependencias' | 'dadosCalculadosSemDependencias'
+>;
+
 export function contextoDoEditor(entradas: EntradasDoEditor): ContextoDoEditor {
   const conteudoParaCitacoes = conteudoParaCitar(entradas);
   const escolhiveis = escolhiveisDo(entradas);
   const dadosDoItem = dadosQueOItemPodeCitar(conteudoParaCitacoes, escolhiveis);
   return {
     ...entradas,
-    ...dadosDoFormulario(entradas),
+    ...dadosDoFormularioComDependencias(entradas),
     conteudoParaCitacoes,
     nomes: nomesDoCatalogo(entradas.catalogo),
     dadosDoItem,
@@ -98,6 +106,21 @@ export function contextoDoEditor(entradas: EntradasDoEditor): ContextoDoEditor {
     dadosDaSecao: dadosQueASecaoPodeCitar(conteudoParaCitacoes, escolhiveis),
     dadosDosTermos: dadosQueOsTermosPodemCitar(conteudoParaCitacoes, escolhiveis),
   };
+}
+
+function dadosDoFormularioComDependencias(entradas: EntradasDoEditor) {
+  return { ...dadosDoFormulario(entradas), ...dependenciasDoCatalogo(entradas) };
+}
+
+function dependenciasDoCatalogo(entradas: EntradasDoEditor) {
+  const catalogoDasDependencias =
+    entradas.valores.lugar?.dadosCalculadosPeloProcesso === undefined ? entradas.catalogo : [];
+  const dadosCalculadosSemDependencias = new Set(
+    catalogoDasDependencias
+      .filter((dado) => ehDadoCalculado(dado.binding) && dado.dependencias?.length === 0)
+      .map((dado) => dado.codigo),
+  );
+  return { catalogoDasDependencias, dadosCalculadosSemDependencias };
 }
 
 function dadosDoFormulario(entradas: EntradasDoEditor) {

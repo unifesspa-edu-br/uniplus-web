@@ -1,6 +1,7 @@
 import { campoNovo } from './catalogo-de-campos';
-import { comDadosConhecidosAntes, quemCita } from './citacoes';
-import { nomeDoDado } from './codigos';
+import { comDadosConhecidosAntes, quemCita, quemUsaCalculadoDe } from './citacoes';
+import { nomeDoDado, recusaPorCalculadoEmUso } from './codigos';
+import type { ContextoDaRemocao } from './contexto-do-editor';
 import { conferirOrdem } from './conferencia-de-ordem';
 import { SECAO_DADOS_BASICOS } from './constantes';
 import {
@@ -179,11 +180,11 @@ export function moverEntrada(
   conteudo: ConteudoDoFormulario,
   chave: ChaveDaEntrada,
   direcao: -1 | 1,
-  nomes: ReadonlyMap<string, string>,
+  contexto: ContextoDaRemocao,
 ): ResultadoDaEdicao {
   const troca = entradaEVizinha(conteudo, chave, direcao);
   if (troca === null) return { ok: false, recusa: 'Não é possível mover nessa direção.' };
-  return conferirOrdem(comEntradasTrocadas(conteudo, troca), nomes);
+  return conferirOrdem(conteudo, comEntradasTrocadas(conteudo, troca), contexto);
 }
 
 /** A entrada e a vizinha trocam de ordem; a renumeração fecha a numeração. */
@@ -231,9 +232,9 @@ export function moverItem(
   conteudo: ConteudoDoFormulario,
   dadoCodigo: string,
   direcao: -1 | 1,
-  nomes: ReadonlyMap<string, string>,
+  contexto: ContextoDaRemocao,
 ): ResultadoDaEdicao {
-  return moverEntrada(conteudo, { tipo: 'item', dadoCodigo }, direcao, nomes);
+  return moverEntrada(conteudo, { tipo: 'item', dadoCodigo }, direcao, contexto);
 }
 
 /**
@@ -243,20 +244,23 @@ export function moverItem(
 export function removerItem(
   conteudo: ConteudoDoFormulario,
   dadoCodigo: string,
-  nomes: ReadonlyMap<string, string>,
+  contexto: ContextoDaRemocao,
 ): ResultadoDaEdicao {
-  const recusa = recusaDaRemocaoDoItem(conteudo, dadoCodigo, nomes);
+  const recusa =
+    recusaPorCitacaoDireta(conteudo, dadoCodigo, contexto.nomes) ??
+    recusaPorCalculadoUsado(conteudo, dadoCodigo, contexto);
   if (recusa !== null) return { ok: false, recusa };
-  return {
-    ok: true,
-    conteudo: renumerar({
-      ...conteudo,
-      itens: (conteudo.itens ?? []).filter((i) => i.dadoCodigo !== dadoCodigo),
-    }),
-  };
+  return { ok: true, conteudo: semOItem(conteudo, dadoCodigo) };
 }
 
-function recusaDaRemocaoDoItem(
+function semOItem(conteudo: ConteudoDoFormulario, dadoCodigo: string): ConteudoDoFormulario {
+  return renumerar({
+    ...conteudo,
+    itens: (conteudo.itens ?? []).filter((item) => item.dadoCodigo !== dadoCodigo),
+  });
+}
+
+function recusaPorCitacaoDireta(
   conteudo: ConteudoDoFormulario,
   dadoCodigo: string,
   nomes: ReadonlyMap<string, string>,
@@ -265,4 +269,20 @@ function recusaDaRemocaoDoItem(
   return quem === undefined
     ? null
     : `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: ${quem.descricao} cita esse campo.`;
+}
+
+function recusaPorCalculadoUsado(
+  conteudo: ConteudoDoFormulario,
+  dadoCodigo: string,
+  contexto: ContextoDaRemocao,
+): string | null {
+  const quem = quemUsaCalculadoDe(conteudo, dadoCodigo, contexto);
+  if (quem === undefined) return null;
+  return recusaPorCalculadoEmUso({
+    acao: `remover “${nomeDoDado(contexto.nomes, dadoCodigo)}”`,
+    verbo: 'remover',
+    quem: quem.descricao,
+    calculado: nomeDoDado(contexto.nomes, quem.citado),
+    origem: 'desse campo',
+  });
 }

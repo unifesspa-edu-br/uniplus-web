@@ -14,7 +14,9 @@ import { type DadoEscolhivel } from '../../editor-de-condicoes/condicoes/dados-e
 import { ofertaComCitacoes } from '../../editor-de-condicoes/condicoes/oferta-com-citacoes';
 import { ehNegacao } from '../../formulario-do-candidato/interpretador/predicado';
 import { primeiraOrdemDaPagina } from './ordem-das-entradas';
-import { dependenciasColetadas } from './dependencias-de-membro';
+import { camposExigidosPelaCitacao, dependenciasColetadas } from './dependencias-de-membro';
+import type { DocumentoExigidoDoFormulario } from '../../editor-de-documentos-exigidos/documentos-exigidos';
+import type { ContextoDaRemocao } from './contexto-do-editor';
 import {
   ConteudoDoFormulario,
   ExibicaoEObrigatoriedade,
@@ -158,7 +160,7 @@ function membroCitavel(
     valores.camposAnterioresDoGrupo !== undefined &&
     valores.lugar?.pontosConhecidos != null &&
     dadoCalculadoCitavel(dado, valores.lugar) &&
-    dependenciasColetadas(dado, catalogo, valores.camposAnterioresDoGrupo)
+    dependenciasColetadas(dado, catalogo, valores.camposAnterioresDoGrupo, new Set())
   );
 }
 
@@ -296,9 +298,27 @@ function citantesDosTermos(conteudo: ConteudoDoFormulario): readonly PossivelCit
   }));
 }
 
+export function todosOsDocumentosExigidos(
+  conteudo: ConteudoDoFormulario,
+): readonly DocumentoExigidoDoFormulario[] {
+  return [
+    ...(conteudo.documentosExigidos ?? []),
+    ...(conteudo.gruposDeDocumentos ?? []).flatMap((grupo) => grupo.documentos),
+  ];
+}
+
+export function dadosCitadosPeloDocumento(
+  documento: DocumentoExigidoDoFormulario,
+): readonly string[] {
+  return [
+    ...dadosDoPredicado(documento.quando),
+    ...(documento.porOpcao ? [documento.porOpcao.dadoCodigo] : []),
+  ];
+}
+
 function citantesDosDocumentos(conteudo: ConteudoDoFormulario): readonly PossivelCitante[] {
-  return (conteudo.documentosExigidos ?? []).map((documento) => ({
-    citados: dePredicados([documento.quando]),
+  return todosOsDocumentosExigidos(conteudo).map((documento) => ({
+    citados: dadosCitadosPeloDocumento(documento),
     citante: citanteSemCampo(`o documento exigido ${documento.tipoDocumentoCodigo}`),
   }));
 }
@@ -317,4 +337,36 @@ export function quemCita(conteudo: ConteudoDoFormulario, dado: string): readonly
   return possiveisCitantes(conteudo)
     .filter((possivel) => possivel.citados.includes(dado))
     .map((possivel) => possivel.citante);
+}
+
+export interface CitanteDeCalculado extends Citante {
+  readonly citado: string;
+}
+
+export function calculadosQueDependemDe(
+  campo: string,
+  contexto: ContextoDaRemocao,
+): ReadonlySet<string> {
+  const { catalogoDasDependencias, dadosCalculadosSemDependencias } = contexto;
+  const catalogo = new Map(catalogoDasDependencias.map((dado) => [dado.codigo, dado]));
+  const dependeDoCampo = (dado: DadoDoFormulario) =>
+    ehDadoCalculado(dado.binding) &&
+    camposExigidosPelaCitacao(dado.codigo, catalogo, dadosCalculadosSemDependencias).includes(
+      campo,
+    );
+  return new Set(catalogoDasDependencias.filter(dependeDoCampo).map((dado) => dado.codigo));
+}
+
+export function quemUsaCalculadoDe(
+  conteudo: ConteudoDoFormulario,
+  campo: string,
+  contexto: ContextoDaRemocao,
+): CitanteDeCalculado | undefined {
+  const calculados = calculadosQueDependemDe(campo, contexto);
+  for (const possivel of possiveisCitantes(conteudo)) {
+    if (possivel.citante.dadoCodigo === campo) continue;
+    const citado = possivel.citados.find((c) => calculados.has(c));
+    if (citado !== undefined) return { ...possivel.citante, citado };
+  }
+  return undefined;
 }

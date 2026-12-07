@@ -46,7 +46,13 @@ it('acrescenta bloco ao final quando não há revisão', () => {
 it('recusa movimento além da primeira página', () => {
   const atual = conteudo({ paginas: [secao('S1', 0)] });
   expect(podeMoverPagina(atual, 'S1', -1)).toBe(false);
-  expect(moverPagina(atual, 'S1', -1, NOMES)).toEqual({
+  expect(
+    moverPagina(atual, 'S1', -1, {
+      nomes: NOMES,
+      catalogoDasDependencias: [],
+      dadosCalculadosSemDependencias: new Set(),
+    }),
+  ).toEqual({
     ok: false,
     recusa: 'Não há para onde mover nessa direção.',
   });
@@ -83,7 +89,13 @@ describe('moverPagina', () => {
       ],
     });
 
-    expect(moverPagina(atual, 'S2', -1, NOMES).ok).toBe(false);
+    expect(
+      moverPagina(atual, 'S2', -1, {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }).ok,
+    ).toBe(false);
   });
 
   it('recusa quando a exibição da seção passaria a citar dado posterior', () => {
@@ -92,7 +104,13 @@ describe('moverPagina', () => {
       itens: [item('A', 0, 'S1'), item('B', 1, 'S2')],
     });
 
-    expect(moverPagina(atual, 'S2', -1, NOMES).ok).toBe(false);
+    expect(
+      moverPagina(atual, 'S2', -1, {
+        nomes: NOMES,
+        catalogoDasDependencias: [],
+        dadosCalculadosSemDependencias: new Set(),
+      }).ok,
+    ).toBe(false);
   });
 
   it('leva os itens junto e os renumera na ordem nova das seções', () => {
@@ -101,7 +119,11 @@ describe('moverPagina', () => {
       itens: [item('A', 0, 'S1'), item('B', 1, 'S2')],
     });
 
-    const resultado = moverPagina(atual, 'S2', -1, NOMES);
+    const resultado = moverPagina(atual, 'S2', -1, {
+      nomes: NOMES,
+      catalogoDasDependencias: [],
+      dadosCalculadosSemDependencias: new Set(),
+    });
 
     expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.dadoCodigo, i.ordem])).toEqual([
       ['A', 1],

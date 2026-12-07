@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { conteudo, dado } from './conteudos-de-exemplo.testing';
+import { contextoDoEditor, type EntradasDoEditor } from './contexto-do-editor';
+import { SEM_TIPOS_DE_RESTRICAO } from './tipos-de-restricao';
+
+const catalogo = [
+  dado('CAMPO'),
+  dado('CONHECIDO', { binding: 'ATRIBUTO_CANDIDATO:CONHECIDO', dependencias: [] }),
+  dado('CALCULADO', { binding: 'ATRIBUTO_CANDIDATO:CALCULADO', dependencias: ['CAMPO'] }),
+  dado('INTEGRACAO', { binding: 'INTEGRACAO:EXTERNA', dependencias: [] }),
+];
+
+const entradas: EntradasDoEditor = {
+  conteudo: conteudo({}),
+  catalogo,
+  finalidade: 'INSCRICAO',
+  idBase: 'formulario',
+  disabled: false,
+  recusas: null,
+  termosDisponiveis: [],
+  dadosDaInscricao: null,
+  dadosIndisponiveis: [],
+  dadosQueExigemRespostaPorFora: [],
+  remocoesTravadas: new Map(),
+  tiposDeCampo: [],
+  valores: { comMunicipios: false },
+  tiposDeRestricao: SEM_TIPOS_DE_RESTRICAO,
+};
+
+describe('dependências no contexto do editor', () => {
+  it('expõe o catálogo e os calculados conhecidos antes de tudo no modelo', () => {
+    const contexto = contextoDoEditor(entradas);
+    expect(contexto.catalogoDasDependencias).toEqual(catalogo);
+    expect(contexto.dadosCalculadosSemDependencias).toEqual(new Set(['CONHECIDO']));
+  });
+
+  it('mantém o catálogo e o conjunto vazios no processo', () => {
+    const contexto = contextoDoEditor({
+      ...entradas,
+      valores: { comMunicipios: false, lugar: { dadosCalculadosPeloProcesso: new Set() } },
+    });
+    expect(contexto.catalogoDasDependencias).toEqual([]);
+    expect(contexto.dadosCalculadosSemDependencias).toEqual(new Set());
+  });
+});
