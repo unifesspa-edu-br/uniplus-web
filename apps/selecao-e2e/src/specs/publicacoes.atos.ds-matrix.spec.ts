@@ -102,8 +102,8 @@ async function abrirPeloAviso(page: Page): Promise<void> {
 }
 
 test('abre o documento da errata pelo aviso @ds', async ({ page }, testInfo) => {
-  await simularAcessoAoDocumentoDaErrata(page);
   await abrirPublicacoes(page, testInfo.project.name, ATOS_COM_CORRECAO);
+  await simularAcessoAoDocumentoDaErrata(page);
   expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
   await page.setViewportSize({ width: 320, height: 800 });
   expect((await medirTransbordo(page)).documento).toBeLessThanOrEqual(1);
