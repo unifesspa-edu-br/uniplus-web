@@ -8,6 +8,8 @@ Suíte sob demanda em Playwright para verificar, caso a caso, as regras de inscr
 
 No PSR 2027, a indicação do curso para a lista de espera é obrigatória e deve corresponder à 1ª ou à 2ª opção escolhida. O edital de Medicina 2027 não prevê essa indicação.
 
+Os cenários por API conferem os termos segundo as regras do formulário publicado. Um erro de desenho da tela, como mostrar um termo que essas regras escondem, só é detectado pelos testes de tela.
+
 ## Comandos locais
 
 ```bash

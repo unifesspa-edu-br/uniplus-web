@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
@@ -11,7 +12,7 @@ import type { ComprovanteInscricaoApi, ReciboDaInscricaoApi } from '../cliente/c
 function obterCenarioObrigatorio(id: string): CenarioRegressao {
   const encontrado = carregarArquivoCenarios().cenarios.find((c) => c.id === id);
   if (!encontrado) {
-    throw new Error(`Cenário obrigatório não encontrado na massa: ${id}`);
+    throw new ErroMensagemSegura(`Cenário obrigatório não encontrado na massa: ${id}`);
   }
   return encontrado;
 }
@@ -21,7 +22,9 @@ function exigirRecibo(
   cenarioId: string,
 ): ReciboDaInscricaoApi {
   if (!recibo) {
-    throw new Error(`Envio do cenário ${cenarioId} não retornou recibo de comprovante.`);
+    throw new ErroMensagemSegura(
+      `Envio do cenário ${cenarioId} não retornou recibo de comprovante.`,
+    );
   }
   return recibo;
 }
@@ -35,7 +38,9 @@ function exigirDadosDoComprovante(comprovante: ComprovanteInscricaoApi | null): 
   const hashIntegridade = comprovante?.inscricao?.envio.hashIntegridade;
   const cpfMascarado = comprovante?.candidato?.cpfMascarado;
   if (!numeroInscricao || !hashIntegridade || !cpfMascarado) {
-    throw new Error('Comprovante emitido não trouxe número, hash de integridade ou CPF mascarado.');
+    throw new ErroMensagemSegura(
+      'Comprovante emitido não trouxe número, hash de integridade ou CPF mascarado.',
+    );
   }
   return { numeroInscricao, hashIntegridade, cpfMascarado };
 }

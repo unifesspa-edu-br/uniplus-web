@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 type ValorJson = null | boolean | number | string | ValorJson[] | { [chave: string]: ValorJson };
 
 function transformarTexto(
@@ -43,7 +44,7 @@ function deslocamentoDoCronograma(documento: Record<string, ValorJson>, agora: D
   const cronograma = documento['cronograma'] as { fases: { inicio: string }[] };
   const inicio = Date.parse(cronograma?.fases?.[0]?.inicio);
   if (!Number.isFinite(inicio))
-    throw new Error('A primeira fase do cronograma não tem início válido.');
+    throw new ErroMensagemSegura('A primeira fase do cronograma não tem início válido.');
   return agora.getTime() - 600000 - inicio;
 }
 
