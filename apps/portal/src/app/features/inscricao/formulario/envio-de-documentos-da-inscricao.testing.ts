@@ -27,8 +27,6 @@ export const PRAZO_VALIDO = '2999-01-01T00:00:00Z';
 export const PRAZO_VENCIDO = '2000-01-01T00:00:00Z';
 export const FORMATO_NAO_ACEITO = 'O formato do arquivo não é aceito.';
 export const FALHA_NO_ARMAZENAMENTO = new ProblemI18nService().semResposta().title;
-export const ENDERECO_VENCIDO =
-  'O endereço de envio não é mais válido. Tente novamente para obter um novo.';
 
 export const DESTINO = {
   arquivoId: 'arquivo-1',

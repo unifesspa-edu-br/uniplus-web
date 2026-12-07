@@ -15,6 +15,8 @@ import {
   type ProblemDetails,
   abrirAcessoEmNovaAba,
   destinoExpirado,
+  falhaDoArmazenamento,
+  type EnvioFalhou,
 } from '@uniplus/shared-core/http';
 import { FileUploadComponent, type ArquivoEmEnvio } from '@uniplus/shared-ui/components';
 import type { IniciarEnvioDoModeloDeDocumentoDto } from '@uniplus/shared-data/selecao';
@@ -242,18 +244,13 @@ export class ModeloDaExigenciaComponent {
       this.atualizar({ progresso }),
     );
     if (!this.aindaVale()) return false;
-    if (!envio.ok) this.registrarFalhaNoEnvio(envio.expirada);
+    if (!envio.ok) this.registrarFalhaNoEnvio(envio);
     return envio.ok;
   }
 
-  private registrarFalhaNoEnvio(expirada: boolean): void {
-    if (expirada) this.destino = null;
-    this.falhar(
-      expirada
-        ? 'O endereço de envio não é mais válido. Tente novamente para obter um novo.'
-        : this.problemI18n.semResposta().title,
-      true,
-    );
+  private registrarFalhaNoEnvio(falha: EnvioFalhou): void {
+    if (falha.expirada) this.destino = null;
+    this.falhar(falhaDoArmazenamento(falha, this.problemI18n).mensagem, true);
   }
 
   /** O destino ainda válido do envio, ou um novo pedido ao servidor; `null` se não se obteve. */

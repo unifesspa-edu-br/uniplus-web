@@ -4,6 +4,8 @@ import {
   acompanharVerificacao,
   destinoExpirado,
   exigirEtagDoEnvio,
+  falhaDoArmazenamento,
+  type EnvioFalhou,
   isApiOk,
 } from '@uniplus/shared-core/http';
 import { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
@@ -22,8 +24,6 @@ const CONFIRMACAO_SEM_RESPOSTA =
   'A confirmação do edital anterior ficou sem resposta e pode ter sido registrada. Use "Tentar novamente" antes de escolher outro arquivo.';
 const SEM_PROCESSO =
   'O cadastro do processo precisa estar concluído antes de anexar o edital. Volte à identificação e avance.';
-const URL_DE_ENVIO_EXPIRADA =
-  'O endereço de envio não é mais válido. Tente novamente para obter um novo.';
 
 const CONFIRMACAO_INDEFINIDA =
   'Não é possível saber se o edital foi registrado; use "Tentar novamente" para repetir a mesma confirmação.';
@@ -257,7 +257,7 @@ export class EtapasDoEnvioDoEdital {
       ),
     );
     if (!envio.ok) {
-      this.falharNoEnvio(envio.expirada);
+      this.falharNoEnvio(envio);
       return false;
     }
     this.atualizarAnexo({ etag: envio.etag, progress: 100 });
@@ -266,14 +266,12 @@ export class EtapasDoEnvioDoEdital {
   }
 
   /** A assinatura recusada não volta a valer, então o caminho é pedir outra URL. */
-  private falharNoEnvio(expirada: boolean): void {
-    if (!expirada) {
-      this.falharAnexo(this.problemI18n.semResposta().title);
-      return;
+  private falharNoEnvio(falha: EnvioFalhou): void {
+    if (falha.expirada) {
+      this.iniciacaoAtual = null;
+      this.atualizarAnexo({ documentoAPublicarId: undefined, expiraEm: undefined });
     }
-    this.iniciacaoAtual = null;
-    this.atualizarAnexo({ documentoAPublicarId: undefined, expiraEm: undefined });
-    this.falharAnexo(URL_DE_ENVIO_EXPIRADA);
+    this.falharAnexo(falhaDoArmazenamento(falha, this.problemI18n).mensagem);
   }
 
   private async confirmar(processoId: string, documentoAPublicarId: string): Promise<void> {

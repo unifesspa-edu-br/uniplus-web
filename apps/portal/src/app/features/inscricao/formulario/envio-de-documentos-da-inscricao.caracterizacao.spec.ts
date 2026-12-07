@@ -1,11 +1,11 @@
 import { HttpEventType } from '@angular/common/http';
 import { concat, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ENDERECO_DE_ENVIO_VENCIDO } from '@uniplus/shared-core/http';
 import { okResult } from '@uniplus/shared-testing';
 
 import {
   ALVO,
-  ENDERECO_VENCIDO,
   FALHA_NO_ARMAZENAMENTO,
   FORMATO_NAO_ACEITO,
   OUTRO_ALVO,
@@ -73,7 +73,11 @@ describe('Envio dos documentos da inscrição: retomada da tentativa', () => {
 
       const desfecho = await envioDoProcesso().enviar(ALVO, laudo, andamento);
 
-      expect(desfecho).toEqual({ ok: false, mensagem: ENDERECO_VENCIDO, podeTentarDeNovo: true });
+      expect(desfecho).toEqual({
+        ok: false,
+        mensagem: ENDERECO_DE_ENVIO_VENCIDO,
+        podeTentarDeNovo: true,
+      });
     });
 
     it('não guarda arquivo confirmado nem conta mudança além da iniciação', async () => {

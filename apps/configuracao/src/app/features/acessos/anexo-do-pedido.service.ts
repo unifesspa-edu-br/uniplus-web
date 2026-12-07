@@ -8,6 +8,7 @@ import {
   SignedUploadClient,
   abrirAcessoComRecusa,
   enviarAoStorage,
+  exigirEtagDoEnvio,
   isApiOk,
   type ProblemDetails,
   type ResultadoEnvio,
@@ -50,10 +51,8 @@ export class AnexoDoPedidoService {
     arquivo: File,
     aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoAnexo> {
-    const envio = await this.enviar(registro, arquivo, aoAndar);
+    const envio = exigirEtagDoEnvio(await this.enviar(registro, arquivo, aoAndar));
     if (!envio.ok) return falhaDoArmazenamento(envio, this.problemas);
-    // Sem o ETag a API não tem como fixar a versão do objeto que a verificação confere.
-    if (envio.etag === null) return { ok: false, mensagem: this.problemas.semResposta().title };
     aoAndar('confirmando', 100);
     return this.confirmar(pedidoId, registro.id, envio.etag);
   }

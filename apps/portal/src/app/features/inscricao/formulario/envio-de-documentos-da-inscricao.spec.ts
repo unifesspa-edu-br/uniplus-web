@@ -122,6 +122,17 @@ describe('Envio dos documentos da inscrição', () => {
     expect(api.confirmarEnvioDeDocumento).toHaveBeenCalledTimes(1);
   });
 
+  it('ETag vazio impede a confirmação e permite tentar novamente', async () => {
+    upload.enviar.mockReturnValueOnce(
+      of({ type: HttpEventType.Response, headers: new HttpHeaders({ ETag: '' }) }),
+    );
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toMatchObject({ ok: false, podeTentarDeNovo: true });
+    expect(api.confirmarEnvioDeDocumento).not.toHaveBeenCalled();
+  });
+
   it('confirmação que falha por erro do servidor: a nova tentativa só confirma, sem repetir o envio', async () => {
     api.confirmarEnvioDeDocumento.mockReturnValueOnce(
       of(errorResult(mockProblemDetails({ status: 503, title: 'Antivírus indisponível' }))),
@@ -136,6 +147,10 @@ describe('Envio dos documentos da inscrição', () => {
     expect(api.iniciarEnvioDeDocumento).toHaveBeenCalledTimes(1);
     expect(upload.enviar).toHaveBeenCalledTimes(1);
     expect(api.confirmarEnvioDeDocumento).toHaveBeenCalledTimes(2);
+    expect(api.confirmarEnvioDeDocumento.mock.calls.map((chamada) => chamada[2])).toEqual([
+      { etag: '"abc123"' },
+      { etag: '"abc123"' },
+    ]);
   });
 
   it('conta cada chamada que avança a revisão da inscrição, inclusive remover arquivo que veio da avaliação', async () => {

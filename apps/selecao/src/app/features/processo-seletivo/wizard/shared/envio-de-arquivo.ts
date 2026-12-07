@@ -4,6 +4,8 @@ import {
   destinoExpirado,
   exigirEtagDoEnvio,
   type EnvioComEtag,
+  type EnvioFalhou,
+  falhaDoArmazenamento,
   ProblemI18nService,
 } from '@uniplus/shared-core/http';
 import type {
@@ -183,7 +185,7 @@ export class EnvioDeArquivo {
       this.registrarEnvioAoStorage(alvo, envio.etag);
       return true;
     }
-    this.informarFalhaNoStorage(alvo, envio.expirada);
+    this.informarFalhaNoStorage(alvo, envio);
     return false;
   }
 
@@ -192,16 +194,9 @@ export class EnvioDeArquivo {
     this.destino = null;
   }
 
-  private informarFalhaNoStorage(alvo: AlvoDoEnvio, expirada: boolean): void {
-    if (expirada) {
-      this.descartarDestinoVencido(alvo);
-      this.falhar(
-        alvo,
-        'O endereço de envio não é mais válido. Tente novamente para obter um novo.',
-      );
-    } else {
-      this.falhar(alvo, new ProblemI18nService().mensagemDaFalha(null));
-    }
+  private informarFalhaNoStorage(alvo: AlvoDoEnvio, falha: EnvioFalhou): void {
+    if (falha.expirada) this.descartarDestinoVencido(alvo);
+    this.falhar(alvo, falhaDoArmazenamento(falha, new ProblemI18nService()).mensagem);
   }
 
   /** A assinatura recusada não volta a valer: a retentativa pede outra URL. */
