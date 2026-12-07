@@ -1,16 +1,17 @@
 import type { APIResponse } from '@playwright/test';
 
 interface Diagnostico {
-  code?: string;
-  field?: string | null;
-  message?: string;
+  code?: unknown;
+  field?: unknown;
 }
 interface CorpoResposta {
-  code?: string;
-  message?: string;
-  detail?: string;
+  code?: unknown;
   diagnosticos?: Diagnostico[];
   errors?: Diagnostico[];
+}
+
+export function identificadorSeguro(valor: unknown): string {
+  return typeof valor === 'string' && /^[a-zA-Z0-9._:[\]-]+$/.test(valor) ? valor : '(omitido)';
 }
 
 function descreverFalha(
@@ -19,10 +20,11 @@ function descreverFalha(
   corpo: CorpoResposta,
   diagnosticos: Diagnostico[],
 ): string {
-  const detalhes = diagnosticos.map((item) =>
-    [item.code, item.field, item.message].filter(Boolean).join(' | '),
+  const detalhes = diagnosticos.map(
+    (item) => `código ${identificadorSeguro(item.code)}, campo ${identificadorSeguro(item.field)}`,
   );
-  return `${operacao}: HTTP ${status}. ${[corpo.code, corpo.message, corpo.detail, ...detalhes].filter(Boolean).join('; ')}`;
+  if (corpo.code !== undefined) detalhes.unshift(`código ${identificadorSeguro(corpo.code)}`);
+  return `${operacao}: HTTP ${status}. ${detalhes.join('; ')}`;
 }
 
 export async function conferirResposta(

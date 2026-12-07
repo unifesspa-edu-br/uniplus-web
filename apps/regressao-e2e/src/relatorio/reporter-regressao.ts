@@ -1,6 +1,5 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { stripVTControlCharacters } from 'node:util';
 import type {
   FullConfig,
   FullResult,
@@ -42,12 +41,10 @@ function traduzirResultado(status: TestResult['status']): RegistroRelatorioCaso[
   return 'REPROVADO';
 }
 
-function extrairMensagem(result: TestResult): string {
-  const bruto =
-    result.error?.message ?? (result.status === 'passed' ? 'Caso aprovado.' : result.status);
-  return higienizarTextoRelatorio(
-    stripVTControlCharacters(bruto).split('\n')[0] ?? bruto,
-  ).replaceAll('|', '\\|');
+export function extrairMensagem(result: TestResult): string {
+  if (result.status === 'passed') return 'Caso aprovado.';
+  const status = result.error?.message?.match(/\bHTTP (\d{3})\b/)?.[1];
+  return status ? `Falha: HTTP ${status}.` : `Caso ${result.status}.`;
 }
 
 function formatarLinhaMarkdown(item: RegistroRelatorioCaso): string {

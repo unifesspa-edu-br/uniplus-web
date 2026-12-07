@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { request as requisicoes, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { validarHostPermitido } from '../config/ambiente';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
-import { conferirResposta } from './respostas-publicacao';
+import { conferirResposta, identificadorSeguro } from './respostas-publicacao';
 
 const DADOS_DOCUMENTO = {
   finalidade: 'DOCUMENTO_DO_EDITAL',
@@ -49,9 +49,7 @@ function conferirRecusa(documento: DocumentoEnviado | undefined): void {
     documento &&
     ['RECUSADO', 'REENVIO_NECESSARIO'].includes(lerSituacaoDocumento(documento.status))
   ) {
-    throw new Error(
-      `Documento recusado: ${documento.motivoDaRecusa ?? ''} ${documento.mensagem ?? ''}`,
-    );
+    throw new Error(`Documento recusado: código ${identificadorSeguro(documento.motivoDaRecusa)}.`);
   }
 }
 
@@ -61,7 +59,7 @@ async function enviarArquivo(
   config: ConfiguracaoAmbienteRegressao,
 ): Promise<string> {
   validarHostPermitido('URL de envio', url, config.ambiente);
-  const contexto = await requisicoes.newContext();
+  const contexto = await requisicoes.newContext({ maxRedirects: 0 });
   try {
     return await transferirArquivo(contexto, url, tipo);
   } finally {

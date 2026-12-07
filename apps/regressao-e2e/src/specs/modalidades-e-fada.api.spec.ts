@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
 import { executarCenarioViaApi } from '../cliente/execucao-cenario';

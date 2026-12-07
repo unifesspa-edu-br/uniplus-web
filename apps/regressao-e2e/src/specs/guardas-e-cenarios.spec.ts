@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { prepararDocumento } from '../cliente/documento-configuracao';
 import { lerSituacaoDocumento } from '../cliente/documento-publicacao';
-import { carregarConfiguracaoAmbiente, validarHostPermitido } from '../config/ambiente';
+import {
+  argumentoResolucaoHosts,
+  carregarConfiguracaoAmbiente,
+  validarHostPermitido,
+} from '../config/ambiente';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
 import { higienizarTextoRelatorio, mascararCpf } from '../relatorio/mascarar-pii';
 
@@ -52,6 +56,20 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
     expect(() =>
       validarHostPermitido('URL', 'https://outro.uniplus-hml.unifesspa.edu.br', 'hml'),
     ).toThrow();
+  });
+
+  test('restringe a resolução aos hosts de cada ambiente', () => {
+    const hml = argumentoResolucaoHosts('hml');
+    expect(hml).toBe(
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE uniplus-api-hml.unifesspa.edu.br, EXCLUDE uniplus-hml.unifesspa.edu.br, EXCLUDE uniplus-oidc-hml.unifesspa.edu.br, EXCLUDE uniplus-arquivos-hml.unifesspa.edu.br',
+    );
+    expect(hml).not.toContain('EXCLUDE uniplus.unifesspa.edu.br');
+    expect(argumentoResolucaoHosts('local')).toBe(
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1, EXCLUDE [::1]',
+    );
+    for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+      expect(() => validarHostPermitido('URL', `http://${host}:4202`, 'local')).not.toThrow();
+    }
   });
 
   test('prepara uma cópia com datas deslocadas e substituições exatas', () => {

@@ -58,3 +58,59 @@ test('aceita somente a recusa esperada', () => {
   expect(recusaEsperada(envio, expectativa)).toBe(false);
   expect(descreverEnvio(envio)).toContain('campo OUTRO, código erro.outro');
 });
+
+test('omite texto livre e identificadores inválidos nas respostas de erro', async () => {
+  const { conferirResposta } = await import('../cliente/respostas-publicacao');
+  const dados = {
+    code: 'erro.validacao',
+    message: 'Pessoa Exemplo exemplo@email.invalid segredo',
+    detail: 'Pessoa Exemplo',
+    diagnosticos: [
+      { code: 'erro.campo', field: 'formulario[0].nome', message: 'exemplo@email.invalid segredo' },
+      { code: 'Pessoa Exemplo', field: 'exemplo@email.invalid' },
+    ],
+  };
+  const resposta = { json: async () => dados, ok: () => false, status: () => 422 };
+  const falha = await conferirResposta(resposta as never, 'Falha').catch(
+    (erro: Error) => erro.message,
+  );
+  expect(falha).toContain('erro.campo');
+  expect(falha).toContain('formulario[0].nome');
+  expect(falha).toContain('(omitido)');
+  for (const segredo of ['Pessoa Exemplo', 'exemplo@email.invalid', 'segredo']) {
+    expect(falha).not.toContain(segredo);
+  }
+});
+
+test('recusa host externo e permite requisição autorizada sem acesso à rede', async () => {
+  const { protegerRequisicao } = await import('../config/requisicoes-seguras');
+  const acoes: string[] = [];
+  const rota = {
+    request: () => ({ url: () => 'https://uniplus.unifesspa.edu.br' }),
+    abort: async () => {
+      acoes.push('bloqueada');
+    },
+    continue: async () => {
+      acoes.push('continuada');
+    },
+  };
+  await protegerRequisicao(rota as never, 'hml');
+  await protegerRequisicao(
+    {
+      ...rota,
+      request: () => ({ url: () => 'https://uniplus-hml.unifesspa.edu.br' }),
+    } as never,
+    'hml',
+  );
+  expect(acoes).toEqual(['bloqueada', 'continuada']);
+});
+
+test('relatório não reproduz mensagens refletidas pelo servidor', async () => {
+  const { extrairMensagem } = await import('../relatorio/reporter-regressao');
+  const resultado = {
+    status: 'failed',
+    error: { message: 'HTTP 422 Pessoa Exemplo exemplo@email.invalid segredo' },
+  };
+  const mensagem = extrairMensagem(resultado as never);
+  expect(mensagem).toBe('Falha: HTTP 422.');
+});
