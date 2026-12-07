@@ -59,8 +59,20 @@ async function primeiraCategoria(): Promise<string> {
   return categorias.corpo[0].codigo;
 }
 
-export function abrirModelos(browser: Browser, rota = ROTA): Promise<Page> {
-  return entrarComoPersona(browser, APP, PERSONA, rota);
+export async function abrirModelos(browser: Browser, rota = ROTA): Promise<Page> {
+  const pagina = await entrarComoPersona(browser, APP, PERSONA, rota);
+  await pagina.route(/\?.*X-Amz-Signature=/i, async (rotaDeEnvio) => {
+    if (rotaDeEnvio.request().method() !== 'PUT') return rotaDeEnvio.continue();
+    const resposta = await rotaDeEnvio.fetch();
+    await rotaDeEnvio.fulfill({
+      response: resposta,
+      headers: {
+        ...resposta.headers(),
+        'access-control-expose-headers': 'ETag',
+      },
+    });
+  });
+  return pagina;
 }
 
 export async function escolherArquivo(
@@ -86,10 +98,16 @@ export async function cadastrarModelo(pagina: Page, cenario: CenarioDoModelo): P
   await pagina.getByRole('option', { name: new RegExp(cenario.tipo) }).click();
   await escolherArquivo(pagina, 'Adicionar arquivo', PDF_DE_TESTE);
   await pagina.getByRole('button', { name: 'Cadastrar modelo', exact: true }).click();
+  await esperarArquivoConfirmado(pagina);
+}
+
+async function esperarArquivoConfirmado(pagina: Page): Promise<void> {
   await expect(
     pagina.getByRole('heading', { name: 'Modelo de documento', exact: true }),
   ).toBeVisible();
-  await expect(pagina.getByRole('button', { name: 'Abrir arquivo PDF' })).toBeVisible();
+  await expect(pagina.getByRole('button', { name: 'Abrir arquivo PDF' })).toBeVisible({
+    timeout: 120_000,
+  });
 }
 
 export async function lerModelo(id: string) {

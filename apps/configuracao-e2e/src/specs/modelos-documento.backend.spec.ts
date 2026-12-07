@@ -38,7 +38,7 @@ test.describe('Modelos de documento na API real', () => {
       await conferirFormatoRepetido(pagina, modeloId as string);
       await pagina.getByRole('button', { name: 'Retirar arquivo PDF' }).click();
       await confirmarDialogo(pagina, 'Retirar arquivo', 'Retirar');
-      await expect(pagina.getByText('Nenhum arquivo confirmado.').first()).toBeVisible();
+      await expect(pagina.getByText('Nenhum arquivo.').first()).toBeVisible();
       await escolherArquivo(pagina, 'Acrescentar arquivo', {
         name: 'invalido.txt',
         mimeType: 'text/plain',
@@ -49,7 +49,9 @@ test.describe('Modelos de documento na API real', () => {
       ).toBeVisible();
       await escolherArquivo(pagina, 'Acrescentar arquivo', PDF_DE_TESTE);
       await enviarArquivo(pagina);
-      await expect(pagina.getByRole('button', { name: 'Abrir arquivo PDF' })).toBeVisible();
+      await expect(pagina.getByRole('button', { name: 'Abrir arquivo PDF' })).toBeVisible({
+        timeout: 120_000,
+      });
       await pagina.getByRole('button', { name: 'Ativar modelo' }).click();
       await confirmarDialogo(pagina, 'Ativar modelo', 'Ativar');
       await expect(pagina.getByText('Situação: Ativo', { exact: true }).first()).toBeVisible();

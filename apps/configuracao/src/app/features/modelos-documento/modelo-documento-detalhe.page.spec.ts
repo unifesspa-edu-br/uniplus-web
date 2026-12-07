@@ -60,7 +60,7 @@ describe('detalhe do modelo de documento', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Enviar arquivo');
     expect(store.acrescentarArquivo).not.toHaveBeenCalled();
   });
-  it('repete o envio com falha e retira a linha quando confirmado', async () => {
+  it('repete o envio com falha e retira a linha quando o envio é aceito para verificação', async () => {
     const fixture = await montar(ModeloDocumentoDetalhePage);
     const arquivo = new File(['x'], 'novo.docx');
     store.acrescentarArquivo
@@ -78,7 +78,7 @@ describe('detalhe do modelo de documento', () => {
       expect.any(Function),
     );
     expect(fixture.nativeElement.querySelector('cfg-modelo-documento-linha-de-envio')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Arquivo confirmado.');
+    expect(fixture.nativeElement.textContent).toContain('Arquivo enviado para verificação.');
   });
 
   it('remove a linha com falha e descarta o arquivo sem chamar a API', async () => {
@@ -97,7 +97,7 @@ describe('detalhe do modelo de documento', () => {
     expect(store.retirarArquivo).not.toHaveBeenCalled();
   });
 
-  it('não oferece ações da linha durante o envio nem depois da confirmação', async () => {
+  it('não oferece ações da linha durante o envio nem depois que é aceito para verificação', async () => {
     const fixture = await montar(ModeloDocumentoDetalhePage);
     let confirmar!: (valor: { ok: true; arquivo: typeof ARQUIVO }) => void;
     store.acrescentarArquivo.mockImplementation(
