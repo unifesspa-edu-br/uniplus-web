@@ -55,7 +55,6 @@ done
 KEYCLOAK_ADMIN="${KEYCLOAK_ADMIN:-admin}"
 export KEYCLOAK_ADMIN KEYCLOAK_ADMIN_PASSWORD
 KEYCLOAK_BASE="http://localhost:8080"
-PESSOA_QUE_COMPROVA_O_PREPARO="fernanda.drumond"
 
 orientar_preparo() {
   echo "No uniplus-api, suba o ambiente com o serviço ambiente-init e confira que ele terminou com sucesso (docs/guia-testar-frontend-com-backend-local.md, seção 1)." >&2
@@ -66,34 +65,6 @@ if ! curl -fsS --max-time 10 "$KEYCLOAK_BASE/realms/unifesspa/.well-known/openid
   orientar_preparo
   exit 1
 fi
-
-if ! TOKEN_RESPONSE=$(printf '%s' "$KEYCLOAK_ADMIN_PASSWORD" | curl -sS --max-time 10 \
-  --data-urlencode 'grant_type=password' --data-urlencode 'client_id=admin-cli' \
-  --data-urlencode "username=$KEYCLOAK_ADMIN" --data-urlencode 'password@-' \
-  -w '\n%{http_code}' "$KEYCLOAK_BASE/realms/master/protocol/openid-connect/token"); then
-  echo "ERRO: não foi possível consultar a autenticação de administrador do Keycloak." >&2
-  orientar_preparo
-  exit 1
-fi
-TOKEN_STATUS="${TOKEN_RESPONSE##*$'\n'}"
-if [[ "$TOKEN_STATUS" == 401 ]] || { [[ "$TOKEN_STATUS" == 400 ]] && printf '%s' "${TOKEN_RESPONSE%$'\n'*}" | python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("error") != "invalid_grant")' 2>/dev/null; }; then
-  echo "ERRO: usuário ou senha de administrador do Keycloak incorretos; confira KEYCLOAK_ADMIN e KEYCLOAK_ADMIN_PASSWORD no docker/.env da API." >&2
-  exit 1
-fi
-if [[ "$TOKEN_STATUS" != 200 ]] || ! TOKEN=$(printf '%s' "${TOKEN_RESPONSE%$'\n'*}" | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])' 2>/dev/null) || [[ -z "$TOKEN" ]]; then
-  echo "ERRO: não foi possível obter o token de administrador do Keycloak (HTTP $TOKEN_STATUS)." >&2
-  orientar_preparo
-  exit 1
-fi
-unset TOKEN_RESPONSE
-if ! printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -fsS --max-time 10 -H @- \
-  "$KEYCLOAK_BASE/admin/realms/unifesspa/users?username=$PESSOA_QUE_COMPROVA_O_PREPARO&exact=true" 2>/dev/null \
-  | python3 -c 'import json, sys; sys.exit(not any(u.get("username") == sys.argv[1] for u in json.load(sys.stdin)))' "$PESSOA_QUE_COMPROVA_O_PREPARO" 2>/dev/null; then
-  echo "ERRO: não foi possível confirmar a pessoa de teste $PESSOA_QUE_COMPROVA_O_PREPARO no realm unifesspa." >&2
-  orientar_preparo
-  exit 1
-fi
-unset TOKEN
 
 # ─── Cleanup (trap) ───────────────────────────────────────────────────────────
 
