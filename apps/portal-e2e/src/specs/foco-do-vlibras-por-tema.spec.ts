@@ -1,37 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { simularAcessoSemSessao } from '../support/servicos-simulados-sem-login';
 
-const EMISSOR = 'http://localhost:8080/realms/unifesspa';
 const TEMAS = ['light', 'dark', 'contrast', 'auto'] as const;
-const CONFIGURACAO = {
-  apiUrl: 'http://localhost:5000',
-  oidc: {
-    issuerUrl: EMISSOR,
-    clientId: 'portal-web',
-    antecedenciaDaRenovacaoEmSegundos: 60,
-    periodoMaximoDaSessaoEmSegundos: 86400,
-  },
-};
-
-async function prepararAcessoAnonimo(page: Page): Promise<void> {
-  await page.route(/\/assets\/runtime-config\.json(\?.*)?$/, (rota) =>
-    rota.fulfill({ json: CONFIGURACAO }),
-  );
-  await prepararAutenticacao(page);
-}
-
-async function prepararAutenticacao(page: Page): Promise<void> {
-  await page.route(`${EMISSOR}/protocol/openid-connect/3p-cookies/step1.html`, (rota) =>
-    rota.fulfill({
-      contentType: 'text/html',
-      body: '<script>parent.postMessage("supported", "*");</script>',
-    }),
-  );
-  await page.route(`${EMISSOR}/protocol/openid-connect/auth?*`, (rota) => {
-    const url = new URL(rota.request().url());
-    const destino = `${url.searchParams.get('redirect_uri')}#error=login_required&state=${url.searchParams.get('state')}`;
-    return rota.fulfill({ status: 302, headers: { location: destino } });
-  });
-}
 
 async function focarPorTeclado(page: Page, botao: Locator): Promise<void> {
   for (let indice = 0; indice < 40; indice++) {
@@ -96,7 +66,7 @@ function recorte(
 
 for (const tema of TEMAS) {
   test(`foco do VLibras acompanha o tema ${tema}`, async ({ page }, info) => {
-    await prepararAcessoAnonimo(page);
+    await simularAcessoSemSessao(page);
     await page.goto('/acessibilidade');
     await expect(page.getByRole('heading', { name: 'Acessibilidade', level: 1 })).toBeVisible();
     const botao = page.locator('[vw-access-button]');

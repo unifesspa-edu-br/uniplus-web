@@ -1,5 +1,6 @@
 import { elementosCobertos } from '@uniplus/shared-e2e';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type JSHandle, type Page } from '@playwright/test';
+import { simularAcessoSemSessao } from '../support/servicos-simulados-sem-login';
 
 const JANELAS = [
   { width: 320, height: 720 },
@@ -8,38 +9,6 @@ const JANELAS = [
   { width: 1280, height: 900 },
 ];
 
-const EMISSOR = 'http://localhost:8080/realms/unifesspa';
-const CONFIGURACAO = {
-  apiUrl: 'http://localhost:5000',
-  oidc: {
-    issuerUrl: EMISSOR,
-    clientId: 'portal-web',
-    antecedenciaDaRenovacaoEmSegundos: 60,
-    periodoMaximoDaSessaoEmSegundos: 86400,
-  },
-};
-
-async function prepararAcessoAnonimo(page: Page): Promise<void> {
-  await page.route(/\/assets\/runtime-config\.json(\?.*)?$/, (rota) =>
-    rota.fulfill({ json: CONFIGURACAO }),
-  );
-  await page.route(`${EMISSOR}/protocol/openid-connect/3p-cookies/step1.html`, (rota) =>
-    rota.fulfill({
-      contentType: 'text/html',
-      body: '<script>parent.postMessage("supported", "*");</script>',
-    }),
-  );
-  await prepararAutenticacao(page);
-}
-
-async function prepararAutenticacao(page: Page): Promise<void> {
-  await page.route(`${EMISSOR}/protocol/openid-connect/auth?*`, (rota) => {
-    const url = new URL(rota.request().url());
-    const destino = `${url.searchParams.get('redirect_uri')}#error=login_required&state=${url.searchParams.get('state')}`;
-    return rota.fulfill({ status: 302, headers: { location: destino } });
-  });
-}
-
 async function conferirTexto(page: Page): Promise<void> {
   expect(
     await elementosCobertos(page, '.portal-scroll'),
@@ -47,14 +16,49 @@ async function conferirTexto(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
+async function conferirFocoCoberto(page: Page): Promise<void> {
+  expect(
+    await elementosCobertos(page, '.portal-scroll', true),
+    'Foco coberto pelos botões',
+  ).toEqual([]);
+}
+
+async function conferirSaidaComShiftTab(page: Page): Promise<void> {
+  const anterior = await page.evaluateHandle(() => document.activeElement);
+  await page.keyboard.press('Shift+Tab');
+  expect(await anterior.evaluate((el) => document.activeElement !== el)).toBe(true);
+  await conferirFocoCoberto(page);
+}
+
+async function avaliarFimDoPercurso(anterior: JSHandle<Element | null>): Promise<{
+  permaneceu: boolean;
+  terminou: boolean;
+}> {
+  return anterior.evaluate((el) => {
+    const foco = document.activeElement;
+    return {
+      permaneceu: foco === el && foco !== document.body,
+      terminou: foco === el || foco === document.body || !foco?.matches(':focus'),
+    };
+  });
+}
+
+async function avancarFoco(page: Page): Promise<boolean> {
+  const anterior = await page.evaluateHandle(() => document.activeElement);
+  await page.keyboard.press('Tab');
+  const estado = await avaliarFimDoPercurso(anterior);
+  if (estado.terminou) {
+    expect(await anterior.evaluate((el) => el?.matches('button[vw-access-button]'))).toBe(true);
+    if (estado.permaneceu) await conferirSaidaComShiftTab(page);
+    return true;
+  }
+  await conferirFocoCoberto(page);
+  return false;
+}
+
 async function conferirFoco(page: Page): Promise<void> {
   for (let indice = 0; indice < 40; indice++) {
-    await page.keyboard.press('Tab');
-    if ((await page.locator(':focus').count()) === 0) return;
-    expect(
-      await elementosCobertos(page, '.portal-scroll', true),
-      'Foco coberto pelos botões',
-    ).toEqual([]);
+    if (await avancarFoco(page)) return;
   }
   throw new Error('A navegação por Tab não chegou ao fim em 40 elementos');
 }
@@ -86,7 +90,7 @@ async function conferirPagina(page: Page): Promise<void> {
 for (const janela of JANELAS) {
   test(`botões não cobrem o conteúdo em ${janela.width}px`, async ({ page }, info) => {
     await page.setViewportSize(janela);
-    await prepararAcessoAnonimo(page);
+    await simularAcessoSemSessao(page);
     await page.goto('/acessibilidade');
     await expect(page.getByRole('heading', { name: 'Acessibilidade', level: 1 })).toBeVisible();
     await conferirPagina(page);

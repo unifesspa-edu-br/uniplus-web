@@ -11,10 +11,14 @@ const CONFIGURACAO = {
   },
 };
 export async function simularServicos(page: Page): Promise<void> {
+  await simularAcessoSemSessao(page);
+  await simularListaDeProcessos(page);
+}
+
+export async function simularAcessoSemSessao(page: Page): Promise<void> {
   await simularConfiguracaoDeExecucao(page);
   await simularCookiesOidc(page);
   await simularAutenticacaoSemSessao(page);
-  await simularListaDeProcessos(page);
 }
 
 async function simularConfiguracaoDeExecucao(page: Page): Promise<void> {
@@ -37,12 +41,16 @@ async function simularCookiesOidc(page: Page): Promise<void> {
 async function simularAutenticacaoSemSessao(page: Page): Promise<void> {
   await page.route(`${EMISSOR}/protocol/openid-connect/auth?*`, (route) => {
     const url = new URL(route.request().url());
-    return route.fulfill({
-      status: 302,
-      headers: {
-        location: `${url.searchParams.get('redirect_uri')}#error=login_required&state=${url.searchParams.get('state')}`,
-      },
-    });
+    const destino = `${url.searchParams.get('redirect_uri')}#error=login_required&state=${url.searchParams.get('state')}`;
+    // WebKit não aceita redirecionamento no fulfill; Chromium bloqueia location.replace.
+    if (page.context().browser()?.browserType().name() === 'webkit') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<script>location.replace(${JSON.stringify(destino)});</script>`,
+      });
+    }
+    return route.fulfill({ status: 302, headers: { location: destino } });
   });
 }
 
