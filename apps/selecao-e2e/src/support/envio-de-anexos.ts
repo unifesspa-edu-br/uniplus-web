@@ -10,7 +10,7 @@ import { responderCom } from './responder';
 
 const CABECALHOS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+  'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key',
   'access-control-expose-headers': 'ETag',
 };
@@ -18,6 +18,7 @@ const CABECALHOS = {
 const ROTA_DOS_DOCUMENTOS = new RegExp(
   `/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar(/[^?]*)?(\\?.*)?$`,
 );
+const ROTA_DA_LISTA = new RegExp(`/api/selecao/processos-seletivos/${PROCESSO_ID}/edital/anexos$`);
 const ROTA_DO_ARMAZENAMENTO = `${ARMAZENAMENTO}/anexos/*`;
 
 interface PedidoDeIniciacao {
@@ -44,10 +45,21 @@ export class EnvioDeAnexosMockado {
   readonly confirmados: string[] = [];
 
   recusarVerificacao = false;
+  falharLeitura = false;
+  readonly retirados: string[] = [];
+  lista: {
+    documentoId: string;
+    nome: string;
+    ordem: number;
+    nomeArquivo: string;
+    formato: { codigo: string; rotulo: string };
+    situacao: { codigo: string; rotulo: string };
+  }[] = [];
   private readonly documentosConfirmados = new Set<string>();
   private readonly pedidos = new Map<string, PedidoDeIniciacao>();
 
   async instalar(page: Page): Promise<void> {
+    await page.route(ROTA_DA_LISTA, (route) => this.atenderLista(route));
     await page.route(ROTA_DOS_DOCUMENTOS, (route) => this.atenderApi(route));
     await page.route(ROTA_DO_ARMAZENAMENTO, (route) => this.atenderStorage(route));
   }
@@ -55,17 +67,54 @@ export class EnvioDeAnexosMockado {
   private async atenderApi(route: Route): Promise<void> {
     const requisicao = route.request();
     const caminho = new URL(requisicao.url()).pathname;
-    if (requisicao.method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: CABECALHOS });
-    } else if (requisicao.method() === 'GET' && this.confirmados.length > 0) {
-      await this.listar(route);
-    } else if (requisicao.method() !== 'POST') {
-      await route.fallback();
-    } else if (caminho.endsWith('/confirmacao')) {
-      await this.confirmar(route, idDoCaminho(caminho, 2));
-    } else {
-      await this.iniciar(route);
-    }
+    const metodo = requisicao.method();
+    if (metodo === 'OPTIONS')
+      return void (await route.fulfill({ status: 204, headers: CABECALHOS }));
+    if (metodo === 'DELETE') return this.retirar(route, idDoCaminho(caminho, 1));
+    if (metodo === 'GET' && this.confirmados.length > 0) return this.listar(route);
+    if (metodo !== 'POST') return route.fallback();
+    if (caminho.endsWith('/confirmacao')) return this.confirmar(route, idDoCaminho(caminho, 2));
+    return this.iniciar(route);
+  }
+
+  private async atenderLista(route: Route): Promise<void> {
+    const metodo = route.request().method();
+    if (metodo === 'OPTIONS')
+      return void (await route.fulfill({ status: 204, headers: CABECALHOS }));
+    if (metodo === 'GET' && this.falharLeitura)
+      return void (await route.fulfill({ status: 503, headers: CABECALHOS }));
+    if (metodo === 'PUT') this.guardarLista(route);
+    await responderCom(route, this.lista, CABECALHOS);
+  }
+
+  private guardarLista(route: Route): void {
+    const corpo = route.request().postDataJSON() as {
+      anexos: { documentoId: string; nome: string }[];
+    };
+    this.lista = corpo.anexos.flatMap((item, ordem) => {
+      const anterior = this.lista.find((a) => a.documentoId === item.documentoId);
+      return anterior ? [{ ...anterior, ...item, ordem }] : [];
+    });
+  }
+
+  private adicionarNaLista(id: string, pedido: PedidoDeIniciacao): void {
+    const formato = pedido.nomeArquivo.split('.').at(-1)?.toUpperCase() ?? '';
+    const situacao = this.recusarVerificacao ? 'RECUSADO' : 'CONFIRMADO';
+    this.lista.push({
+      documentoId: id,
+      nome: pedido.nomeArquivo,
+      ordem: this.lista.length,
+      nomeArquivo: pedido.nomeArquivo,
+      formato: { codigo: formato, rotulo: formato },
+      situacao: { codigo: situacao, rotulo: situacao === 'CONFIRMADO' ? 'Confirmado' : 'Recusado' },
+    });
+  }
+
+  private async retirar(route: Route, id: string): Promise<void> {
+    this.retirados.push(id);
+    this.lista = this.lista.filter((item) => item.documentoId !== id);
+    this.documentosConfirmados.delete(id);
+    await route.fulfill({ status: 204, headers: CABECALHOS });
   }
 
   private async iniciar(route: Route): Promise<void> {
@@ -84,6 +133,7 @@ export class EnvioDeAnexosMockado {
     }
     this.confirmados.push(pedido.nomeArquivo);
     this.documentosConfirmados.add(id);
+    this.adicionarNaLista(id, pedido);
     await responderCom(route, this.documentoEmVerificacao(id, pedido), CABECALHOS);
   }
 

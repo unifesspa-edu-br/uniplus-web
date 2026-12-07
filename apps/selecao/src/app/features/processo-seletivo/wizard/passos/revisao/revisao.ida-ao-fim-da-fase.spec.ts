@@ -17,6 +17,8 @@ import {
   ROTA_CONFORMIDADE,
   ROTA_CONFORMIDADE_LEGAL,
   ROTA_PUBLICACAO,
+  ROTA_ANEXOS,
+  flushMicrotasks,
   TIPO_ATO_DTO,
 } from './revisao.testing';
 
@@ -54,6 +56,9 @@ describe('Publicação recusada com ponteiro e identificador', () => {
           useValue: { listar: () => of(apiOk([TIPO_ATO_DTO], 200, new HttpHeaders())) },
         },
       ],
+    });
+    TestBed.overrideProvider(PermissoesService, {
+      useValue: { tem: (codigo: string) => codigo === 'selecao:processos:publicar' },
     });
   });
   usarCronograma((montada) => {
@@ -107,10 +112,25 @@ describe('Publicação recusada com ponteiro e identificador', () => {
     const revisao = TestBed.createComponent(RevisaoPassoComponent);
     revisao.detectChanges();
     await tela.proximoPasso();
+    revisao.detectChanges();
+    await tela.proximoPasso();
+    tela.controller.expectOne(ROTA_ANEXOS).flush([]);
     await responderChecklist();
     const publicacao = revisao.componentInstance.persistir();
+    await flushMicrotasks();
+    tela.controller.expectOne(ROTA_ANEXOS).flush([]);
+    await flushMicrotasks();
     recusarPublicacao();
     await publicacao;
+    await flushMicrotasks();
+    expect({
+      last: tela.store.isLast(),
+      hidratando: tela.store.hidratando(),
+      id: tela.store.processoSeletivoId(),
+      permitido: TestBed.inject(PermissoesService).tem('selecao:processos:publicar'),
+      remote: tela.store.remoteSnapshot(),
+    }).toEqual({ last: true, hidratando: false, id: PROCESSO_ID, permitido: true, remote: null });
+    tela.controller.expectOne(ROTA_ANEXOS).flush([]);
     await responderChecklist();
     await irAoCampo(revisao);
     expect(tela.expansao.faseExpandida(1)).toBe(true);

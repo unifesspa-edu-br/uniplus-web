@@ -1,7 +1,13 @@
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { ListaDeAnexosDoRascunho } from '../../../shared/anexos-do-edital/lista-de-anexos-do-rascunho.service';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { AtoNormativoDto, AtosApi } from '@uniplus/shared-data/publicacoes';
-import { SnapshotVigenteDto, SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  ProcessoSeletivoDto,
+  SnapshotVigenteDto,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { firstValueFrom } from 'rxjs';
 
@@ -32,6 +38,10 @@ export type AtoPublicado =
 const PUBLICACAO_NAO_CONFIRMADA =
   'A publicação foi aceita, mas não foi possível confirmar o estado do processo. Recarregue a página para conferir.';
 
+export function processoJaPublicado(processo: ProcessoSeletivoDto | null): boolean {
+  return processo?.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO;
+}
+
 function recusado(mensagem: string): ValidacaoDoPasso {
   return { valid: false, messages: [mensagem] };
 }
@@ -42,6 +52,8 @@ function recusado(mensagem: string): ValidacaoDoPasso {
  */
 @Injectable()
 export class PublicacaoDoProcesso {
+  private readonly listaDeAnexos = inject(ListaDeAnexosDoRascunho);
+  private readonly permissoes = inject(PermissoesService);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly conferencia = inject(ConferenciaDaPublicacao);
   private readonly recusasDoServidor = inject(RecusasDaPublicacao);
@@ -73,10 +85,7 @@ export class PublicacaoDoProcesso {
    * formulário. Só `publicado` garante isso: cancelado ou encerrado não dizem se houve publicação,
    * e ler o snapshot vigente de um rascunho cancelado falharia e esconderia a transcrição que ele guarda.
    */
-  readonly jaPublicado = computed(
-    () =>
-      this.store.remoteSnapshot()?.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
-  );
+  readonly jaPublicado = computed(() => processoJaPublicado(this.store.remoteSnapshot()));
 
   /** O ato da versão vigente, quando já foi lido: é nele que estão os anexos publicados do edital. */
   readonly atoVigenteId = computed(() => {
@@ -146,6 +155,8 @@ export class PublicacaoDoProcesso {
 
   /** Publica e, com `204`, confirma o snapshot antes de devolver sucesso. */
   async persistir(): Promise<ValidacaoDoPasso> {
+    if (!this.permissoes.tem(PERMISSAO.selecao.processosPublicar))
+      return recusado('Você não tem permissão para publicar este processo.');
     const processoId = this.store.processoSeletivoId();
     if (processoId === null)
       return recusado('Conclua a identificação do processo antes de publicar.');
@@ -153,7 +164,6 @@ export class PublicacaoDoProcesso {
     const conferencia = this.conferencia.validar();
     if (!conferencia.valid) return conferencia;
 
-    // A conferência já cobre a ausência do documento; a checagem estreita o tipo para o comando.
     const documentoId = this.conferencia.documentoAPublicarId();
     if (documentoId === null) return { valid: false, messages: [] };
 
@@ -165,12 +175,27 @@ export class PublicacaoDoProcesso {
     documentoEditalId: string,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
+    const conferencia = await this.conferirAnexos(geracao);
+    if (conferencia !== null) return conferencia;
     const resultado = await this.cadastro.publicar(processoId, this.comando(documentoEditalId));
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusada(resultado);
 
     this.recusasDoServidor.limpar();
     return this.confirmada(processoId, geracao);
+  }
+
+  private async conferirAnexos(
+    geracao: number,
+  ): Promise<ValidacaoDoPasso | RespostaDescartada | null> {
+    const igual = await this.listaDeAnexos.conferirAntesDePublicar();
+    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    if (igual) return null;
+    const mensagem =
+      this.listaDeAnexos.estado() === 'falha'
+        ? 'Não foi possível ler a lista de anexos. Tente novamente antes de publicar.'
+        : 'A lista de anexos mudou. Confira a lista antes de publicar.';
+    return recusado(mensagem);
   }
 
   private comando(documentoEditalId: string) {
@@ -195,7 +220,10 @@ export class PublicacaoDoProcesso {
     readonly inconclusiva: boolean;
   }): ValidacaoDoPasso {
     const { problem } = resultado;
-    if (ehGeoIndisponivel(problem)) return recusaDoServidor(problem, [MENSAGEM_GEO_INDISPONIVEL]);
+    if (ehGeoIndisponivel(problem)) {
+      if (!resultado.inconclusiva) void this.listaDeAnexos.reler();
+      return recusaDoServidor(problem, [MENSAGEM_GEO_INDISPONIVEL]);
+    }
     if (resultado.inconclusiva) this.travarAteReler();
     const titulo = this.problemI18n.resolve(problem).title;
     if (!resultado.inconclusiva) this.registrarRecusaConclusiva(problem, titulo);
@@ -219,6 +247,7 @@ export class PublicacaoDoProcesso {
   private registrarRecusaConclusiva(problem: ProblemDetails, titulo: string): void {
     this.recusasDoServidor.registrar(problem, titulo);
     void this.conferencia.atualizar();
+    void this.listaDeAnexos.reler();
   }
 
   /**

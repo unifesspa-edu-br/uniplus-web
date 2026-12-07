@@ -59,6 +59,7 @@ type ProcessoMockado = ReturnType<typeof comPadroes>;
 
 /** O corpo de cada leitura sob o prefixo do processo; `undefined` é a resposta 404. */
 const LEITURAS_DO_PROCESSO: readonly (readonly [string, (p: ProcessoMockado) => unknown])[] = [
+  ['/edital/anexos', () => []],
   ['/documentos-a-publicar', () => [DOCUMENTO_CONFIRMADO_DO_EDITAL]],
   ['/snapshot-vigente', () => SNAPSHOT_DA_PUBLICACAO],
   ['/produtos-previstos', () => PREVISTOS_DO_PROCESSO],

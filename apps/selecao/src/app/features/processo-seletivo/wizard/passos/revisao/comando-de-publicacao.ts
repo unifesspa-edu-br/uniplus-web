@@ -27,16 +27,24 @@ export function mensagensDePublicacao(
   draft: WizardDraft,
   documentoEditalId: string | null,
   fasePorId: ReadonlyMap<string, TipoFaseDto> = SEM_CATALOGO,
+  conferirAnexos = true,
 ): string[] {
   return [
     ...mensagensDoDocumentoDoEdital(documentoEditalId),
-    ...(temFaseDeColetaInscricao(draft, fasePorId)
-      ? []
-      : mensagensDoPeriodoDeInscricao(draft.publicacao)),
+    ...periodoQuandoNecessario(draft, fasePorId),
     ...mensagensDosCamposDoAto(draft.publicacao.ato),
     ...excessosDeComprimento(draft.publicacao),
-    ...mensagensDosAnexos(draft.publicacao.anexos),
+    ...(conferirAnexos ? mensagensDosAnexos(draft.publicacao.anexos) : []),
   ];
+}
+
+function periodoQuandoNecessario(
+  draft: WizardDraft,
+  fases: ReadonlyMap<string, TipoFaseDto>,
+): string[] {
+  return temFaseDeColetaInscricao(draft, fases)
+    ? []
+    : mensagensDoPeriodoDeInscricao(draft.publicacao);
 }
 
 function mensagensDoDocumentoDoEdital(documentoEditalId: string | null): string[] {

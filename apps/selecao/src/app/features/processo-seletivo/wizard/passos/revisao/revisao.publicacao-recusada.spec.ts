@@ -19,6 +19,7 @@ import {
   flushProntidao,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   textoDaTela,
   CenarioDaRevisao,
 } from './revisao.testing';
@@ -71,6 +72,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(
         {
           type: 'about:blank',
@@ -88,6 +91,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       );
 
       const resultado = await gravacao;
+
+      await responderLeituraDosAnexos(cenario);
       await flushProntidao(cenario, ESTRUTURAL_COM_PENDENCIA, CONFORMIDADE_LEGAL_VERDE);
       fixture.detectChanges();
       expect(resultado.valid).toBe(false);
@@ -103,6 +108,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(
         {
           type: 'about:blank',
@@ -118,6 +125,7 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
         },
       );
       await gravacao;
+      await responderLeituraDosAnexos(cenario);
       await flushProntidao(cenario, ESTRUTURAL_SEM_ESCALA, CONFORMIDADE_LEGAL_VERDE);
       TestBed.tick();
 
@@ -134,6 +142,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(
         {
           type: 'about:blank',
@@ -150,6 +160,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       );
 
       const resultado = await gravacao;
+
+      await responderLeituraDosAnexos(cenario);
       await flushProntidao(cenario, CONFORMIDADE_VERDE, LEGAL_COM_REGRA_REPROVADA);
       fixture.detectChanges();
       expect(resultado.valid).toBe(false);
@@ -180,6 +192,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(
         {
           type: 'about:blank',
@@ -195,6 +209,7 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
         },
       );
       await gravacao;
+      await responderLeituraDosAnexos(cenario);
       await flushProntidaoVerde(cenario);
       fixture.detectChanges();
 
@@ -229,6 +244,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(
         {
           type: 'about:blank',
@@ -252,6 +269,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       );
 
       const resultado = await gravacao;
+
+      await responderLeituraDosAnexos(cenario);
       await flushProntidaoVerde(cenario);
       fixture.detectChanges();
       expect(resultado.valid).toBe(false);
@@ -267,6 +286,8 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
       await flushProntidaoVerde(cenario);
 
       const primeira = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       const requisicao1 = controller.expectOne(ROTA_PUBLICACAO);
       const chave1 = requisicao1.request.headers.get('Idempotency-Key');
       requisicao1.flush(
@@ -291,9 +312,12 @@ describe('RevisaoPassoComponent — publicação recusada pelo servidor', () => 
         },
       );
       await primeira;
+      await responderLeituraDosAnexos(cenario);
       await flushProntidaoVerde(cenario);
 
       const segunda = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       const requisicao2 = controller.expectOne(ROTA_PUBLICACAO);
       const chave2 = requisicao2.request.headers.get('Idempotency-Key');
       requisicao2.flush(null, { status: 204, statusText: 'No Content' });

@@ -4,34 +4,33 @@ import {
   computed,
   effect,
   inject,
+  Injector,
   input,
   signal,
   untracked,
 } from '@angular/core';
+import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
 import {
-  ProblemI18nService,
-  abrirAcessoEmNovaAba,
-  acompanharVerificacao,
-  isApiOk,
-} from '@uniplus/shared-core/http';
-import {
+  acompanharLeitura,
+  AnuncioDaConclusao,
   FalhaDeLeituraComponent,
   FileUploadComponent,
   IndicadorDaLeituraDirective,
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
-import { comSituacaoConsultada } from '../situacao-do-documento-a-publicar';
+import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
+import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
+import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
 import {
   EXTENSOES_DO_ANEXO,
   LIMITE_DE_ANEXOS,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
-  anexoConfirmado,
-  nomeInicialDoAnexo,
   estadoDoNomeDoAnexo,
   nomeNoDownload,
   tipoDeMidiaDoAnexo,
@@ -46,16 +45,6 @@ import {
   type AnexoEmConsulta,
 } from './leitura-dos-anexos-publicados';
 
-/**
- * Os anexos do edital: arquivos que acompanham o documento oficial e são publicados com ele.
- *
- * Cada anexo percorre as três fases do envio (iniciar, PUT direto ao storage, confirmar) e guarda
- * a que falhou, para a retentativa recomeçar do ponto certo. Os envios correm um de cada vez, e um
- * que falha não impede os seguintes. Só o anexo confirmado entra na publicação, e o nome de
- * exibição, editável até publicar, é o que a pessoa recebe no download.
- *
- * Depois da publicação a tela mostra, só para leitura, os anexos que a versão vigente publicou.
- */
 @Component({
   selector: 'sel-anexos-do-edital',
   standalone: true,
@@ -71,6 +60,11 @@ import {
 })
 export class AnexosDoEditalComponent {
   readonly store = inject(ProcessoSeletivoStore);
+  readonly lista = inject(ListaDeAnexosDoRascunho);
+  readonly alteracoes = inject(AlteracoesDaListaDeAnexos);
+  private readonly injector = inject(Injector);
+  private readonly anuncio = inject(AnuncioDaConclusao);
+  private readonly permissoes = inject(PermissoesService);
   private readonly servico = inject(AnexosDoEdital);
   private readonly problemI18n = inject(ProblemI18nService);
 
@@ -80,6 +74,19 @@ export class AnexosDoEditalComponent {
   readonly atoId = input<string | null>(null);
   /** As recusas da última publicação; as de `anexos[n].nome` aparecem sob o nome do anexo. */
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
+  readonly idsDosAnexosNaRecusa = input<readonly string[]>([]);
+  readonly leituraDoRascunho = acompanharLeitura({
+    falha: computed(() =>
+      this.lista.estado() === 'falha'
+        ? 'Não foi possível ler os anexos do edital. A publicação fica impedida até a lista carregar.'
+        : null,
+    ),
+    pendente: computed(() => this.lista.estado() === 'lendo'),
+    recarregar: () => {
+      void this.lista.ler();
+    },
+    destino: () => document.getElementById('anexos-edital-titulo'),
+  });
 
   readonly extensoes = EXTENSOES_DO_ANEXO;
   readonly limite = LIMITE_DE_ANEXOS;
@@ -97,33 +104,40 @@ export class AnexosDoEditalComponent {
   readonly publicados = this.leitura.publicados;
   readonly leituraDosPublicados = this.leitura.acompanhamento;
 
-  /**
-   * O envio de cada anexo, com o arquivo escolhido e onde o fluxo parou. Vive na memória do
-   * componente, e não no rascunho, porque os bytes não se guardam e a URL pré-assinada é
-   * credencial de acesso ao storage.
-   */
   private readonly memoria = new Map<string, EnvioDeArquivo>();
 
-  /** A fila única dos envios: uma nova escolha entra no fim, atrás do que já corre. */
-  private fila: Promise<void> = Promise.resolve();
-
   readonly anexos = computed(() => this.store.draft().publicacao.anexos);
-  readonly confirmados = computed(() => this.anexos().filter(anexoConfirmado));
+  readonly recusasDaLista = computed(() =>
+    this.recusas().filter((recusa) => {
+      if (!recusa.campo.startsWith('anexos')) return false;
+      const posicao = /^anexos\[(\d+)\]/.exec(recusa.campo);
+      const id = posicao ? this.idsDosAnexosNaRecusa()[Number(posicao[1])] : undefined;
+      return !id || !this.anexos().some((anexo) => anexo.documentoAPublicarId === id);
+    }),
+  );
+  readonly guardados = computed(() => this.anexos().filter((anexo) => !!anexo.noServidor));
 
   /** O envio só começa com o processo criado; a gravação em curso e a consulta o travam. */
   readonly semProcesso = computed(() => this.store.processoSeletivoId() === null);
-  readonly bloqueado = computed(() => this.semProcesso() || !this.store.aceitaEdicao());
+  readonly bloqueado = computed(
+    () =>
+      this.semProcesso() ||
+      !this.store.aceitaEdicao() ||
+      this.lista.estado() !== 'lida' ||
+      !this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
+  );
 
   /** Os anexos na forma que a lista do `ui-file-upload` exibe. */
   readonly itens = computed<readonly ArquivoEmEnvio[]>(() =>
     this.anexos().map((anexo) => ({
       id: anexo.id,
       nome: anexo.nomeArquivo,
-      fase: anexo.fase,
+      fase: this.faseDoItem(anexo),
+      detalhe: `${anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo)} · ${anexo.noServidor?.situacao.rotulo ?? anexo.fase}`,
       progresso: anexo.progress,
-      mensagem: anexo.mensagem,
+      mensagem: this.mensagemDoItem(anexo),
       podeTentarDeNovo: this.podeRetomar(anexo),
-      podeRetirar: !this.emAndamento(anexo) && this.store.aceitaEdicao(),
+      podeRetirar: !this.emAndamento(anexo) && !anexo.retirando && !this.bloqueado(),
     })),
   );
 
@@ -133,35 +147,41 @@ export class AnexosDoEditalComponent {
       const lidos = this.publicados();
       return lidos?.estado === 'lido' ? lidos.anexos.map(comoAnexoPublicado) : [];
     }
-    return this.confirmados().map((anexo) => ({
+    return this.anexos().map((anexo) => ({
       chave: anexo.id,
       documentoAPublicarId: anexo.documentoAPublicarId ?? null,
       nome: anexo.nome,
       arquivo: anexo.nomeArquivo,
-      formato: formatoDoArquivo(anexo.nomeArquivo),
+      formato: `${anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo)} · ${anexo.noServidor?.situacao.rotulo ?? anexo.fase}${anexo.mensagem ? ' · ' + anexo.mensagem : ''}`,
     }));
   });
 
   constructor() {
-    // O arquivo de um processo não vale em outro: trocar o processo em tela esquece os envios.
     effect(() => this.esquecerEnviosDoProcessoAnterior());
-    acompanharVerificacao({
-      haArquivoEmVerificacao: () => this.anexos().some((anexo) => anexo.fase === 'verificando'),
-      consultar: () => this.consultarSituacao(),
+    effect(() => {
+      const retirada = this.alteracoes.retiradaConcluida();
+      if (retirada)
+        untracked(() => {
+          this.memoria.delete(retirada.id);
+          this.anuncio.anunciar(this.alteracoes.anuncio());
+        });
     });
   }
 
-  private async consultarSituacao(): Promise<void> {
-    const processoId = this.store.processoSeletivoId();
-    if (processoId === null) return;
-    const resposta = await this.servico.listarDocumentos(
-      processoId,
-      FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL,
-    );
-    if (!isApiOk(resposta) || processoId !== this.store.processoSeletivoId()) return;
-    this.store.projetarSecao('publicacao', {
-      anexos: this.anexos().map((anexo) => comSituacaoConsultada(anexo, resposta.data)),
-    });
+  private mensagemDoItem(anexo: AnexoDoEdital): string | undefined {
+    if (this.faseDoItem(anexo) !== 'encerrado') return anexo.mensagem;
+    const situacao = anexo.noServidor?.situacao.rotulo;
+    const mensagem = anexo.mensagem ?? 'Retire este anexo e envie o arquivo de novo.';
+    return situacao ? `${situacao}. ${mensagem}` : mensagem;
+  }
+
+  private faseDoItem(anexo: AnexoDoEdital): ArquivoEmEnvio['fase'] {
+    const codigo = anexo.noServidor?.situacao.codigo;
+    return codigo === 'RECUSADO' ||
+      codigo === 'REENVIO_NECESSARIO' ||
+      (codigo === 'PENDENTE' && !anexo.envioEmAberto)
+      ? 'encerrado'
+      : anexo.fase;
   }
 
   private esquecerEnviosDoProcessoAnterior(): void {
@@ -182,12 +202,12 @@ export class AnexosDoEditalComponent {
       );
       return;
     }
-
+    if (this.bloqueado()) return;
     this.recusa.set(null);
     const novos = arquivos.map((arquivo) => this.registrar(arquivo));
     this.adicionarAnexos(novos.map(({ anexo }) => anexo));
     const ids = novos.map(({ anexo }) => anexo.id);
-    this.fila = this.fila.then(() => this.enviarEmSequencia(processoId, ids));
+    void this.enviarEmSequencia(processoId, ids, this.store.geracao());
   }
 
   private adicionarAnexos(novos: readonly AnexoDoEdital[]): void {
@@ -198,9 +218,10 @@ export class AnexosDoEditalComponent {
     const anexo: AnexoDoEdital = {
       id: crypto.randomUUID(),
       nomeArquivo: arquivo.name,
-      nome: nomeInicialDoAnexo(arquivo.name),
+      nome: arquivo.name,
       progress: 0,
       fase: 'iniciando',
+      envioEmAberto: true,
     };
     this.guardarEnvio(anexo.id, arquivo);
     return { anexo };
@@ -222,8 +243,16 @@ export class AnexosDoEditalComponent {
     );
   }
 
-  private async enviarEmSequencia(processoId: string, ids: readonly string[]): Promise<void> {
-    for (const id of ids) await this.executar(processoId, id);
+  private async enviarEmSequencia(
+    processoId: string,
+    ids: readonly string[],
+    geracao: number,
+  ): Promise<void> {
+    for (const id of ids) {
+      if (geracao !== this.store.geracao()) return;
+      await this.lista.enfileirar(() => this.executar(processoId, id));
+      if (geracao === this.store.geracao()) await this.lista.reler();
+    }
   }
 
   /**
@@ -234,8 +263,9 @@ export class AnexosDoEditalComponent {
     const processoId = this.store.processoSeletivoId();
     const anexo = this.anexos().find((item) => item.id === id);
     if (processoId === null || anexo === undefined || !this.podeRetomar(anexo)) return;
-    this.fila = this.fila.then(() => this.executar(processoId, id));
-    await this.fila;
+    const geracao = this.store.geracao();
+    await this.lista.enfileirar(() => this.executar(processoId, id));
+    if (geracao === this.store.geracao()) await this.lista.reler();
   }
 
   /**
@@ -246,8 +276,7 @@ export class AnexosDoEditalComponent {
   private podeRetomar(anexo: AnexoDoEdital): boolean {
     return (
       anexo.fase === 'erro' &&
-      this.store.aceitaEdicao() &&
-      !this.semProcesso() &&
+      !this.bloqueado() &&
       (this.memoria.has(anexo.id) || soFaltaConfirmar(anexo))
     );
   }
@@ -261,14 +290,12 @@ export class AnexosDoEditalComponent {
     if (envio === undefined) return;
 
     await envio.executar(processoId, this.alvoDe(id));
-    if (envio.foiEntregueParaVerificacao) this.memoria.delete(id);
+    if (envio.foiEntregueParaVerificacao) {
+      this.memoria.delete(id);
+      this.alterarAnexo(id, (anexo) => ({ ...anexo, envioEmAberto: false }));
+    }
   }
 
-  /**
-   * Onde o envio escreve: o anexo na lista do rascunho. A página do editor sobrevive à troca de
-   * endereço, então um envio disparado para o processo anterior continua respondendo depois que o
-   * editor já trata de outro; o envio só escreve enquanto a geração em que nasceu é a atual.
-   */
   private alvoDe(id: string): AlvoDoEnvio {
     return {
       estado: () => this.anexoDe(id),
@@ -286,16 +313,21 @@ export class AnexosDoEditalComponent {
     });
   }
 
-  /** Só sai da lista o que não está em envio; o documento já confirmado fica no servidor sem uso. */
   retirar(id: string): void {
     const anexo = this.anexoDe(id);
-    if (anexo === undefined || this.emAndamento(anexo)) return;
-
+    if (this.bloqueado() || !anexo || this.emAndamento(anexo)) return;
     this.recusa.set(null);
-    this.memoria.delete(id);
-    this.store.patchObjectSection('publicacao', {
-      anexos: this.anexos().filter((item) => item.id !== id),
-    });
+    void this.alteracoes.retirar(id);
+  }
+
+  async guardarNomes(): Promise<void> {
+    if (this.bloqueado()) return;
+    const geracao = this.store.geracao();
+    await this.alteracoes.guardarNomes();
+    if (geracao !== this.store.geracao()) return;
+    if (!this.alteracoes.impedimentos().includes('Nome ainda não guardado.')) {
+      migrarFocoAposRenderizar(this.injector, 'guardar-nomes-anexos', 'anexos-edital-titulo');
+    }
   }
 
   renomear(id: string, evento: Event): void {
@@ -304,8 +336,17 @@ export class AnexosDoEditalComponent {
   }
 
   /** As recusas do servidor ao nome do anexo e a ligação delas com o campo. */
-  estadoDoNome(anexo: AnexoDoEdital, posicao: number) {
-    return estadoDoNomeDoAnexo(anexo, posicao, this.recusas());
+  estadoDoNome(anexo: AnexoDoEdital) {
+    const posicao = this.idsDosAnexosNaRecusa().indexOf(anexo.documentoAPublicarId ?? '');
+    const publicacao =
+      posicao < 0
+        ? []
+        : this.recusas().filter(
+            (r) => r.campo === `anexos[${posicao}]` || r.campo.startsWith(`anexos[${posicao}].`),
+          );
+    const gravacao =
+      this.alteracoes.recusasPorDocumento().get(anexo.documentoAPublicarId ?? '') ?? [];
+    return estadoDoNomeDoAnexo(anexo, [...publicacao, ...gravacao]);
   }
 
   /** Como o anexo será baixado, para a dica mostrar o que o servidor entrega. */

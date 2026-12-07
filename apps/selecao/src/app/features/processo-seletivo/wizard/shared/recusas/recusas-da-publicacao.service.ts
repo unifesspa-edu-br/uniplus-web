@@ -117,6 +117,12 @@ export class RecusasDaPublicacao {
   /** O cronograma que a publicação conferiu, enquanto a resposta vale: o que as recusas apontaram. */
   readonly cronogramaDaResposta = computed(() => this.vigente()?.rascunho.cronograma ?? null);
 
+  readonly anexosDaResposta = computed(() => this.vigente()?.rascunho.publicacao.anexos ?? null);
+
+  readonly idsDosAnexosNaRecusa = computed(() =>
+    (this.anexosDaResposta() ?? []).map((anexo) => anexo.documentoAPublicarId ?? ''),
+  );
+
   /** A declaração de prova presencial conferida pela publicação. */
   readonly provaPresencialDaResposta = computed(
     () => this.vigente()?.rascunho.provaPresencial ?? null,

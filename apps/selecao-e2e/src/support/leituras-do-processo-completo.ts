@@ -19,6 +19,7 @@ const CONFORMIDADE_ESTRUTURAL = {
 };
 
 const LEITURAS_DO_PROCESSO_COMPLETO: readonly (readonly [string, unknown])[] = [
+  ['/edital/anexos', []],
   ['/documentos-a-publicar', [DOCUMENTO_DO_EDITAL]],
   ['/atos', [ATO_DO_PROCESSO]],
   ['/snapshot-vigente', SNAPSHOT_VIGENTE],

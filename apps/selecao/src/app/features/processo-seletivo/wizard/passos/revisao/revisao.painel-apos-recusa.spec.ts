@@ -17,6 +17,7 @@ import {
   flushProntidao,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
 
@@ -80,12 +81,13 @@ describe('RevisaoPassoComponent: checklist depois da publicação recusada', () 
     await flushProntidaoVerde(cenario);
   }
 
-  function recusarComCausas(
+  async function recusarComCausas(
     code: string,
     errors: readonly object[],
     extensoes: object = {},
   ): Promise<unknown> {
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     const problema = {
       type: `${PAGINAS}${code}`,
       title: 'Recusada',
@@ -96,7 +98,9 @@ describe('RevisaoPassoComponent: checklist depois da publicação recusada', () 
       ...extensoes,
     };
     controller.expectOne(ROTA_PUBLICACAO).flush(problema, RECUSA_422);
-    return gravacao;
+    const resultado = await gravacao;
+    await responderLeituraDosAnexos(cenario);
+    return resultado;
   }
 
   async function falharARelitura(): Promise<void> {
@@ -236,6 +240,8 @@ describe('RevisaoPassoComponent: checklist depois da publicação recusada', () 
     await prepararRevisao();
 
     const gravacao = componente.persistir();
+
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).error(new ProgressEvent('error'));
     await gravacao;
     await flushMicrotasks();

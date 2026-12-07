@@ -4,11 +4,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EnvironmentProviders, Provider, WritableSignal, signal } from '@angular/core';
 import { of } from 'rxjs';
 import { expect } from 'vitest';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   SituacaoDoProcessoSeletivoCodigo,
+  type AnexoDoEditalDto,
   type AtoDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
 import { TipoFaseDto } from '@uniplus/shared-data/configuracao';
@@ -22,7 +23,10 @@ import { EnvioDoEdital } from '../../shared/envio-do-edital.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { RevisaoPassoComponent } from './revisao.component';
-import { PublicacaoDoProcesso } from './servicos/publicacao-do-processo.service';
+import {
+  PublicacaoDoProcesso,
+  processoJaPublicado,
+} from './servicos/publicacao-do-processo.service';
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000009aa';
@@ -33,6 +37,7 @@ export const ROTA_CONFORMIDADE_LEGAL = `${BASE}/api/selecao/processos-seletivos/
 export const ROTA_PUBLICACAO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/publicacao`;
 export const ROTA_DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 export const ROTA_SNAPSHOT = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/snapshot-vigente`;
+export const ROTA_ANEXOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/edital/anexos`;
 export const ROTA_ATOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/atos`;
 
 export function edital(fase: FaseUpload): UploadItem {
@@ -187,11 +192,12 @@ export interface CenarioDaRevisao {
   readonly atosLidos: string[];
   /** Resposta do `GET …/atos/{id}`, trocada por teste. */
   respostaDoAto: ReturnType<AtosApi['obter']>;
+  anexosDoServidor: readonly AnexoDoEditalDto[];
 }
 
 type ApoioDoCenario = Pick<
   CenarioDaRevisao,
-  'fasePorId' | 'negadas' | 'atosLidos' | 'respostaDoAto'
+  'fasePorId' | 'negadas' | 'atosLidos' | 'respostaDoAto' | 'anexosDoServidor'
 >;
 
 function apoioDoCenario(): ApoioDoCenario {
@@ -199,6 +205,7 @@ function apoioDoCenario(): ApoioDoCenario {
     fasePorId: signal<ReadonlyMap<string, TipoFaseDto>>(new Map()),
     negadas: signal<readonly string[]>([]),
     atosLidos: [],
+    anexosDoServidor: [],
     respostaDoAto: of(apiOk(ATO_PUBLICADO, 200, new HttpHeaders())),
   };
 }
@@ -279,6 +286,27 @@ export async function criarProcesso(cenario: CenarioDaRevisao): Promise<void> {
   cenario.store.processoSeletivoId.set(PROCESSO_ID);
   await flushMicrotasks();
   cenario.fixture.detectChanges();
+  const leituras = cenario.controller.match(ROTA_ANEXOS);
+  const podeLer = deveLerAnexos(cenario);
+  expect(leituras).toHaveLength(podeLer ? 1 : 0);
+  if (podeLer) {
+    leituras[0].flush(cenario.anexosDoServidor);
+    await flushMicrotasks();
+  }
+}
+
+function deveLerAnexos(cenario: CenarioDaRevisao): boolean {
+  return (
+    !cenario.negadas().includes(PERMISSAO.selecao.processosPublicar) &&
+    !processoJaPublicado(cenario.store.remoteSnapshot()) &&
+    !cenario.store.hidratando()
+  );
+}
+
+export async function responderLeituraDosAnexos(cenario: CenarioDaRevisao): Promise<void> {
+  await flushMicrotasks();
+  cenario.controller.expectOne(ROTA_ANEXOS).flush(cenario.anexosDoServidor);
+  await flushMicrotasks();
 }
 
 /** Prepara o rascunho com tudo que a conferência local cobra, exceto a prontidão do servidor. */

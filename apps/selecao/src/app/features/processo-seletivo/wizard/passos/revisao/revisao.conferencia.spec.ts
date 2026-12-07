@@ -15,6 +15,7 @@ import {
   flushProntidaoVerde,
   montarOCenario,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
   clicarEm,
   textoDaTela,
@@ -236,6 +237,8 @@ describe('RevisaoPassoComponent — conferência', () => {
     await flushProntidaoVerde(cenario);
 
     const gravacao = componente.persistir();
+
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).flush(
       {
         type: 'about:blank',
@@ -258,6 +261,7 @@ describe('RevisaoPassoComponent — conferência', () => {
       },
     );
     await gravacao;
+    await responderLeituraDosAnexos(cenario);
     await flushProntidaoVerde(cenario);
     fixture.detectChanges();
     expect(textoDaTela(cenario)).toContain('Somente um documento confirmado');
@@ -265,6 +269,7 @@ describe('RevisaoPassoComponent — conferência', () => {
     store.geracao.update((geracao) => geracao + 1);
     await flushMicrotasks();
     fixture.detectChanges();
+    await responderLeituraDosAnexos(cenario);
 
     expect(textoDaTela(cenario)).not.toContain('Somente um documento confirmado');
   });

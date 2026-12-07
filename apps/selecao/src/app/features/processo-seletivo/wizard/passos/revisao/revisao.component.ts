@@ -19,6 +19,8 @@ import { provePassoDoWizard } from '../../passo-do-wizard';
 import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AnexoEditalComponent } from '../../shared/anexo-edital/anexo-edital.component';
+import { ListaDeAnexosDoRascunho } from '../../shared/anexos-do-edital/lista-de-anexos-do-rascunho.service';
+import { AlteracoesDaListaDeAnexos } from '../../shared/anexos-do-edital/alteracoes-da-lista-de-anexos.service';
 import { AnexosDoEditalComponent } from '../../shared/anexos-do-edital/anexos-do-edital.component';
 import { documentosPorFase } from '../../shared/documentos-exigidos';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
@@ -69,6 +71,8 @@ function contagemEmTexto(quantidade: number, singular: string, plural: string): 
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provePassoDoWizard(RevisaoPassoComponent),
+    ListaDeAnexosDoRascunho,
+    AlteracoesDaListaDeAnexos,
     ProntidaoDaPublicacao,
     ConferenciaDaPublicacao,
     PublicacaoDoProcesso,
@@ -80,6 +84,7 @@ export class RevisaoPassoComponent {
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly publicacao = inject(PublicacaoDoProcesso);
   protected readonly recusasDoServidor = inject(RecusasDaPublicacao);
+  private readonly listaDeAnexos = inject(ListaDeAnexosDoRascunho);
   private readonly permissoes = inject(PermissoesService);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
 
@@ -160,8 +165,14 @@ export class RevisaoPassoComponent {
    * Relê o checklist do servidor. A página o chama depois de gravar de novo um passo anterior
    * corrigido, para a conferência em tela refletir a correção antes de julgar de novo.
    */
-  recarregarChecklist(): Promise<void> {
-    return this.conferencia.atualizar();
+  async recarregarChecklist(): Promise<void> {
+    const enviando = this.store
+      .draft()
+      .publicacao.anexos.some((anexo) =>
+        ['iniciando', 'enviando', 'confirmando'].includes(anexo.fase),
+      );
+    if (!enviando) await this.listaDeAnexos.aguardarPendentes();
+    await this.conferencia.atualizar();
   }
 
   rotuloDeAvanco(): string {

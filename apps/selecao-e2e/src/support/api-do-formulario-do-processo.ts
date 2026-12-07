@@ -67,7 +67,9 @@ export function processoComAFaseDaInscricao(situacao: Situacao = RASCUNHO) {
 async function lerOProcesso(route: Route): Promise<void> {
   const requisicao = route.request();
   if (requisicao.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-  if (new URL(requisicao.url()).pathname.endsWith(ID_DO_PROCESSO)) {
+  const caminho = new URL(requisicao.url()).pathname;
+  if (caminho.endsWith('/edital/anexos')) return responderCom(route, [], CORS);
+  if (caminho.endsWith(ID_DO_PROCESSO)) {
     return responderCom(route, processoComAFaseDaInscricao(), CORS);
   }
   return route.fulfill({ status: 404, headers: CORS });

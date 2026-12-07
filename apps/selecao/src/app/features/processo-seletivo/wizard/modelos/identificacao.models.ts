@@ -1,4 +1,4 @@
-import type { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
+import type { AnexoDoEditalDto, OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 
 /**
  * Origem dos candidatos no rascunho: `''` é "ainda não escolhida". `OrigemCandidatosCodigo.nenhuma`
@@ -55,6 +55,9 @@ export interface AnexoDoEdital extends Omit<UploadItem, 'extension' | 'name'> {
   nomeArquivo: string;
   /** O nome com que a pessoa recebe o anexo no download, editável até publicar. */
   nome: string;
+  noServidor?: Pick<AnexoDoEditalDto, 'nome' | 'formato' | 'situacao'>;
+  envioEmAberto?: boolean;
+  retirando?: boolean;
 }
 
 /**

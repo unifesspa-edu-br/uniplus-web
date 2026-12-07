@@ -73,5 +73,7 @@ test.describe('Regra de homologação das inscrições na gravação e na public
 
     await expect.poll(() => servidor.publicado).toBe(true);
     conferirARegraEmTodosOsEnvios(servidor);
+    expect(servidor.publicacoesEnviadas).toHaveLength(1);
+    expect(servidor.publicacoesEnviadas[0]).not.toHaveProperty('anexos');
   });
 });

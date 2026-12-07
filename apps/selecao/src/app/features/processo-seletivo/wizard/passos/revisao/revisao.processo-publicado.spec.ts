@@ -26,6 +26,7 @@ import {
   flushProntidaoVerde,
   montarOCenario,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
 
@@ -129,6 +130,8 @@ describe('RevisaoPassoComponent', () => {
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
       await flushMicrotasks();
       controller.expectOne(ROTA_DETALHE).flush(PROCESSO_DTO_MINIMO);

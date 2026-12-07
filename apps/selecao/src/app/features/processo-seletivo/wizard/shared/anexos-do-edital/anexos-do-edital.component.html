@@ -1,6 +1,15 @@
 <div class="step-card upload-section anexos-edital">
-  <p class="label" id="anexos-edital-titulo">Anexos do edital</p>
+  <p class="label" id="anexos-edital-titulo" tabindex="-1">Anexos do edital</p>
 
+  @if (!publicado()) {
+    <ui-falha-de-leitura titulo="Anexos do edital" [leitura]="leituraDoRascunho" />
+    @if (lista.estado() === 'nao_lida' || lista.estado() === 'lendo') {
+      <p class="step-hint" [uiIndicadorDaLeitura]="leituraDoRascunho">Lendo os anexos do edital…</p>
+    }
+    @if (lista.estado() === 'lida' && anexos().length === 0) {
+      <p class="step-hint">Nenhum anexo no edital.</p>
+    }
+  }
   @if (store.emConsulta()) {
     @if (publicado()) {
       <ui-falha-de-leitura titulo="Anexos publicados" [leitura]="leituraDosPublicados" />
@@ -19,8 +28,6 @@
           <p class="step-hint" role="status">Os anexos aparecem quando o ato publicado for lido.</p>
         }
       }
-    } @else if (listaDeConsulta().length === 0) {
-      <p class="step-hint">Nenhum anexo no edital.</p>
     }
 
     @if (listaDeConsulta().length > 0) {
@@ -77,10 +84,32 @@
       (tentarDeNovo)="retomar($event)"
     />
 
-    @if (confirmados().length > 0) {
+    @if (recusasDaLista().length > 0) {
+      <sel-recusas-do-campo [recusas]="recusasDaLista()" />
+    }
+    @if (alteracoes.avisoDaLista().length > 0) {
+      <div role="alert">
+        @for (aviso of alteracoes.avisoDaLista(); track $index) {
+          <p>{{ aviso }}</p>
+        }
+      </div>
+    }
+    @if (alteracoes.impedimentos().includes('Nome ainda não guardado.')) {
+      <p class="field__error">Nome ainda não guardado.</p>
+      <button
+        id="guardar-nomes-anexos"
+        class="btn btn--secondary btn--sm"
+        type="button"
+        [disabled]="bloqueado()"
+        (click)="guardarNomes()"
+      >
+        Guardar de novo
+      </button>
+    }
+    @if (guardados().length > 0) {
       <ul class="anexos-edital__lista" aria-label="Nomes dos anexos">
-        @for (anexo of confirmados(); track anexo.id; let posicao = $index) {
-          @let doNome = estadoDoNome(anexo, posicao);
+        @for (anexo of guardados(); track anexo.id) {
+          @let doNome = estadoDoNome(anexo);
           <li class="anexos-edital__item">
             <div class="form-field anexos-edital__campo">
               <label class="label" [for]="'anexo-nome-' + anexo.id">
@@ -92,10 +121,11 @@
                 autocomplete="off"
                 [id]="'anexo-nome-' + anexo.id"
                 [value]="anexo.nome"
-                [disabled]="!store.aceitaEdicao()"
+                [disabled]="bloqueado() || !anexo.noServidor"
                 [attr.aria-invalid]="doNome.invalido ? 'true' : null"
                 [attr.aria-describedby]="doNome.descritoPor"
                 (input)="renomear(anexo.id, $event)"
+                (change)="guardarNomes()"
               />
               <span class="field__hint" [id]="'anexo-nome-dica-' + anexo.id">
                 Baixado como “{{ nomeBaixado(anexo) }}”.
