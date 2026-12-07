@@ -67,6 +67,18 @@ describe('DocumentoDaVersaoService', () => {
     expect(aoAndar).toHaveBeenCalledWith('confirmando', 100);
   });
 
+  it('não confirma o documento quando o armazenamento não devolve ETag', async () => {
+    armazenamento.enviar.mockReturnValue(of(new HttpResponse({ status: 200 })));
+
+    const desfecho = await servico.enviar(ENVIO, PDF, aoAndar);
+
+    expect(desfecho).toEqual({
+      ok: false,
+      mensagem: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    });
+    expect(api.confirmarDocumento).not.toHaveBeenCalled();
+  });
+
   it('diz que a falha de rede no armazenamento é do envio e não confirma', async () => {
     armazenamento.enviar.mockReturnValue(throwError(() => new Error('rede')));
 

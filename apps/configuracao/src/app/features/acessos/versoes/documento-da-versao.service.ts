@@ -9,6 +9,7 @@ import {
   SignedUploadClient,
   abrirAcessoComRecusa,
   enviarAoStorage,
+  exigirEtagDoEnvio,
   isApiOk,
   type ApiResult,
   type ProblemDetails,
@@ -44,7 +45,7 @@ export class DocumentoDaVersaoService {
     arquivo: File,
     aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoDocumento> {
-    const armazenado = await this.armazenar(envio, arquivo, aoAndar);
+    const armazenado = exigirEtagDoEnvio(await this.armazenar(envio, arquivo, aoAndar));
     if (!armazenado.ok) return falhaDoArmazenamento(armazenado, this.problemas);
     aoAndar('confirmando', 100);
     const confirmacao = await firstValueFrom(
