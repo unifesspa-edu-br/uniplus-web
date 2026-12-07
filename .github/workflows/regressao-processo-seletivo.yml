@@ -30,11 +30,6 @@ on:
         required: false
         default: ''
         type: string
-      capturar_midia_sucesso:
-        description: 'Gravar captura de tela e vídeo também em casos aprovados (falhas sempre gravam captura)'
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -87,7 +82,6 @@ jobs:
           REGRESSAO_CANDIDATO_SENHA: ${{ secrets.REGRESSAO_CANDIDATO_SENHA }}
           PROCESSO_ID_PSR: ${{ inputs.processo_id_psr || vars.REGRESSAO_PROCESSO_ID_PSR }}
           PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
-          REGRESSAO_CAPTURAR_MIDIA_SUCESSO: ${{ inputs.capturar_midia_sucesso }}
         run: |
           if [ "${{ inputs.projeto }}" = "todos" ]; then
             npx playwright test --config=apps/regressao-e2e/playwright.config.ts
@@ -95,7 +89,7 @@ jobs:
             npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=${{ inputs.projeto }}
           fi
 
-      - name: Publicar relatório higienizado e mídias de tela
+      - name: Publicar relatório higienizado
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -103,6 +97,4 @@ jobs:
           path: |
             tmp/playwright/regressao-e2e-relatorio/relatorio.json
             tmp/playwright/regressao-e2e-relatorio/relatorio.md
-            tmp/playwright/regressao-e2e/**/*.png
-            tmp/playwright/regressao-e2e/**/*.webm
           retention-days: 14

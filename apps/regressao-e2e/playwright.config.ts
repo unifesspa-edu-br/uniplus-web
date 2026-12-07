@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 import * as path from 'node:path';
+import { argumentoResolucaoHosts, normalizarAmbiente } from './src/config/ambiente';
 
 const diretorioSaida = path.join(workspaceRoot, 'tmp/playwright/regressao-e2e');
 const caminhoReporterRegressao = path.join(
@@ -19,13 +20,14 @@ export default defineConfig({
   reporter: [['line'], [caminhoReporterRegressao]],
   use: {
     trace: 'off',
-    screenshot: capturarMidiaEmSucesso ? 'on' : 'only-on-failure',
+    serviceWorkers: 'block',
+    screenshot: capturarMidiaEmSucesso ? 'on' : 'off',
     video: capturarMidiaEmSucesso ? 'on' : 'off',
   },
   projects: [
     {
       name: 'guardas-locais',
-      testMatch: /guardas-e-cenarios\.spec\.ts$/,
+      testMatch: /guardas.*\.spec\.ts$/,
     },
     { name: 'preparo', testMatch: /preparo\.setup\.ts$/ },
     {
@@ -39,6 +41,9 @@ export default defineConfig({
       testMatch: /.*\.ui\.spec\.ts$/,
       use: {
         ...devices['Desktop Chrome'],
+        launchOptions: {
+          args: [argumentoResolucaoHosts(normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']))],
+        },
       },
     },
   ],

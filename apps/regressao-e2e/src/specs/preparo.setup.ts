@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test as preparo } from '@playwright/test';
+import { test as preparo } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { CAMINHO_PROCESSOS, provisionarProcesso } from '../cliente/processo-isolado';
 

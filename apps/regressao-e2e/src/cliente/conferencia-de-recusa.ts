@@ -1,17 +1,14 @@
+import { identificadorSeguro } from './respostas-publicacao';
 import type { ExpectativaInscricao } from '../config/tipos';
 import type { ResultadoEnvioApi } from './cliente-selecao-api';
-
-function identificador(valor: string | undefined): string {
-  return valor && /^[\w.:[\]-]+$/.test(valor) ? valor : '(ausente)';
-}
 
 export function descreverEnvio(envio: ResultadoEnvioApi): string {
   const erros = envio.problema?.errors ?? [];
   const lista = erros.map(
-    (erro) => `campo ${identificador(erro.field)}, código ${identificador(erro.code)}`,
+    (erro) => `campo ${identificadorSeguro(erro.field)}, código ${identificadorSeguro(erro.code)}`,
   );
   if (lista.length === 0 && envio.problema?.code)
-    lista.push(`código ${identificador(envio.problema.code)}`);
+    lista.push(`código ${identificadorSeguro(envio.problema.code)}`);
   return `HTTP ${envio.status}; recusas: ${lista.join('; ') || 'nenhuma'}`;
 }
 

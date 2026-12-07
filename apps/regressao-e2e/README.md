@@ -35,10 +35,12 @@ Cada execução grava o relatório estruturado em `tmp/playwright/regressao-e2e-
 - `relatorio.json`
 - `relatorio.md`
 
-Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos. Traces de rede ficam desativados para não gravar credenciais ou tokens. Capturas de tela são gravadas sempre em caso de falha; para gravar capturas de tela e vídeo também em casos aprovados, defina `REGRESSAO_CAPTURAR_MIDIA_SUCESSO=true` (ou marque `capturar_midia_sucesso` no workflow manual).
+Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos. Traces de rede ficam desativados para não gravar credenciais ou tokens. Capturas de tela e vídeos ficam desativados por padrão. Para habilitá-los somente em execução local, defina `REGRESSAO_CAPTURAR_MIDIA_SUCESSO=true`. Essas mídias podem conter nome, e-mail e CPF da conta de teste e não são publicadas pelo workflow.
 
 No workflow manual do GitHub Actions (`.github/workflows/regressao-processo-seletivo.yml`), a execução de `api-regressao`, `tela-regressao` ou `todos` exige `processo_id_psr` e `processo_id_medicina` (nos inputs ou nas variáveis `REGRESSAO_PROCESSO_ID_PSR` e `REGRESSAO_PROCESSO_ID_MEDICINA` do ambiente `hml`); a criação isolada usa arquivos locais, com `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`.
 
 Para criar processos isolados, informe os caminhos `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`. Cada identificador `PROCESSO_ID_PSR` ou `PROCESSO_ID_MEDICINA` informado dispensa a criação daquele processo. Opcionalmente, `REGRESSAO_SUBSTITUICOES` aponta para um JSON que associa códigos do documento aos códigos do ambiente; apenas textos exatamente iguais são substituídos.
 
 O acesso usa autorização de dispositivo por HTTP, com o cliente público `uniplus-instalacao-roteiros`. `REGRESSAO_OIDC_CLIENT_ID` altera o cliente e `REGRESSAO_OIDC_ISSUER_URL` altera o emissor. Os endereços são restritos aos hosts locais ou de homologação autorizados.
+
+Na execução de tela, o Chromium restringe a resolução de nomes aos hosts permitidos do ambiente, inclusive nos redirecionamentos. Endereços IP literais não dependem de resolução de nomes; a guarda de requisições também recusa hosts não autorizados nas requisições interceptadas.

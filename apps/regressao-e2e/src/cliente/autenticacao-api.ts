@@ -160,7 +160,7 @@ export async function obterTokenAcesso(
 ): Promise<string> {
   const token = tokenValido(config, papel);
   if (token) return token;
-  const contexto = await requisicoes.newContext();
+  const contexto = await requisicoes.newContext({ maxRedirects: 0 });
   try {
     return await autorizarDispositivo(contexto, config, papel).catch(erroAutenticacao);
   } finally {

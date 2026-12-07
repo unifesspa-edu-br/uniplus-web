@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
 import { executarCenarioViaApi } from '../cliente/execucao-cenario';
@@ -87,10 +88,12 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
     await expect(page.getByText(dadosComprovante.cpfMascarado)).toBeVisible();
     await expect(page.getByText(/Lista de espera/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Imprimir comprovante/i })).toBeVisible();
-    await testInfo.attach('comprovante-psr-2027', {
-      body: await page.screenshot({ fullPage: true }),
-      contentType: 'image/png',
-    });
+    if (process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true') {
+      await testInfo.attach('comprovante-psr-2027', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+    }
 
     await page.getByRole('link', { name: /Corrigir dados/i }).click();
     await expect(page).toHaveURL(new RegExp(`/inscricao/${processoId}`));

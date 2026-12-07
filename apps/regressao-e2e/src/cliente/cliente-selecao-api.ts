@@ -130,6 +130,12 @@ function urlInscricao(destino: DestinoInscricao, sufixo = ''): string {
   return `${destino.apiBaseUrl}/api/selecao/processos-seletivos/${destino.processoId}/inscricao${sufixo}`;
 }
 
+function conferirRedirecionamento(status: number): void {
+  if (status >= 300 && status < 400) {
+    throw new Error(`Redirecionamento inesperado: HTTP ${status}.`);
+  }
+}
+
 export async function obterInscricaoAtual(
   request: APIRequestContext,
   destino: DestinoInscricao,
@@ -138,6 +144,7 @@ export async function obterInscricaoAtual(
   const resp = await request.get(urlInscricao(destino), {
     headers: cabecalhos(token, 'application/vnd.uniplus.inscricao.v1+json'),
   });
+  conferirRedirecionamento(resp.status());
   return resp.ok() ? ((await resp.json()) as InscricaoDtoApi) : null;
 }
 
@@ -232,6 +239,15 @@ function cabecalhosEnvio(auth: { readonly token: string; readonly etag: string }
   return cabecalhos(auth.token, 'application/vnd.uniplus.recibo-da-inscricao.v1+json', extras);
 }
 
+async function interpretarEnvio(
+  resp: import('@playwright/test').APIResponse,
+): Promise<ResultadoEnvioApi> {
+  const json = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+  return resp.ok()
+    ? { status: resp.status(), recibo: json as unknown as ReciboDaInscricaoApi }
+    : { status: resp.status(), problema: json as ProblemDetailsApi };
+}
+
 export async function submeterInscricao(
   request: APIRequestContext,
   destino: DestinoInscricao,
@@ -242,10 +258,8 @@ export async function submeterInscricao(
     headers: cabecalhosEnvio(auth),
     data: corpo,
   });
-  const json = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
-  return resp.ok()
-    ? { status: resp.status(), recibo: json as unknown as ReciboDaInscricaoApi }
-    : { status: resp.status(), problema: json as ProblemDetailsApi };
+  conferirRedirecionamento(resp.status());
+  return interpretarEnvio(resp);
 }
 
 export async function obterComprovanteInscricao(

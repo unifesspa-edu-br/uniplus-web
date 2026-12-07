@@ -7,13 +7,13 @@ import type {
 
 const AMBIENTES_PROIBIDOS = ['prd', 'prod', 'producao', 'produção', 'production'];
 
-const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly RegExp[]>> = {
-  local: [/^localhost$/i, /^127\.0\.0\.1$/, /^\[::1\]$/],
+const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly string[]>> = {
+  local: ['localhost', '127.0.0.1', '[::1]'],
   hml: [
-    /^uniplus-api-hml\.unifesspa\.edu\.br$/i,
-    /^uniplus-hml\.unifesspa\.edu\.br$/i,
-    /^uniplus-oidc-hml\.unifesspa\.edu\.br$/i,
-    /^uniplus-arquivos-hml\.unifesspa\.edu\.br$/i,
+    'uniplus-api-hml.unifesspa.edu.br',
+    'uniplus-hml.unifesspa.edu.br',
+    'uniplus-oidc-hml.unifesspa.edu.br',
+    'uniplus-arquivos-hml.unifesspa.edu.br',
   ],
 };
 
@@ -43,7 +43,7 @@ function lerVariavel(env: NodeJS.ProcessEnv, chave: string): string {
   return (env[chave] ?? '').trim();
 }
 
-function normalizarAmbiente(valorBruto: string | undefined): AmbienteRegressao {
+export function normalizarAmbiente(valorBruto: string | undefined): AmbienteRegressao {
   const valor = (valorBruto ?? 'local').trim().toLowerCase();
   if (AMBIENTES_PROIBIDOS.includes(valor)) {
     throw new Error(
@@ -58,13 +58,18 @@ function normalizarAmbiente(valorBruto: string | undefined): AmbienteRegressao {
   );
 }
 
+export function argumentoResolucaoHosts(ambiente: AmbienteRegressao): string {
+  const excecoes = HOSTS_PERMITIDOS_POR_AMBIENTE[ambiente].map((host) => `EXCLUDE ${host}`);
+  return `--host-resolver-rules=${['MAP * ~NOTFOUND', ...excecoes].join(', ')}`;
+}
+
 export function validarHostPermitido(
   nomeVariavel: string,
   url: string,
   ambiente: AmbienteRegressao,
 ): void {
   const parsed = new URL(url.trim());
-  const permitido = HOSTS_PERMITIDOS_POR_AMBIENTE[ambiente].some((re) => re.test(parsed.hostname));
+  const permitido = HOSTS_PERMITIDOS_POR_AMBIENTE[ambiente].includes(parsed.hostname);
   if (!permitido) {
     throw new Error(
       `Execução contra produção ou host não autorizado não é permitida: ${nomeVariavel} (${parsed.hostname}) não pertence à lista permitida de ${ambiente}.`,
