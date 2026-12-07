@@ -153,7 +153,7 @@ function iniciarTravaDePreparacao() {
 }
 
 async function inscreverFernanda(processoId: string): Promise<InscricaoCriada> {
-  return inscreverPersona(processoId, 'fernanda.drumond', true, ['AUDITIVA', 'VISUAL']);
+  return inscreverPersona(processoId, 'fernanda.drumond', true, ['AUDITIVA', 'DEFICIENCIA_VISUAL']);
 }
 
 async function prepararCenarioDaProjecao(): Promise<CenarioDaProjecao> {
