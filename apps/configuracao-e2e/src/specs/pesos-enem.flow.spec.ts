@@ -284,6 +284,44 @@ test.describe('Peso por Área — reflow em 320 px (WCAG 1.4.10)', () => {
     });
   }
 
+  async function conferirBotoesDoCabecalho(page: Page): Promise<void> {
+    const botoes = page.locator('section.panel cfg-pesos-enem-cabecalho button');
+    expect(await botoes.count()).toBeGreaterThan(0);
+    expect(
+      await botoes.evaluateAll((elementos) =>
+        elementos.every((botao) => {
+          const painel = botao.closest('section.panel');
+          if (!painel) return false;
+          return (
+            botao.getBoundingClientRect().right <= painel.getBoundingClientRect().right &&
+            botao.scrollWidth <= botao.clientWidth &&
+            botao.scrollHeight <= botao.clientHeight
+          );
+        }),
+      ),
+    ).toBe(true);
+  }
+
+  async function conferirCamposVisiveis(page: Page): Promise<void> {
+    const campos = page.locator('.pe-grid .num-input, .pe-grid .pe-corte');
+    expect(await campos.count()).toBeGreaterThan(0);
+    expect(
+      await campos.evaluateAll((elementos) =>
+        elementos.every((campo) => {
+          if (campo.scrollWidth > campo.clientWidth) return false;
+          if (!(campo instanceof HTMLInputElement) || !campo.placeholder) return true;
+          const estilo = getComputedStyle(campo);
+          const contexto = document.createElement('canvas').getContext('2d');
+          if (!contexto) return false;
+          contexto.font = estilo.font;
+          const larguraUtil =
+            campo.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+          return contexto.measureText(campo.placeholder).width <= larguraUtil;
+        }),
+      ),
+    ).toBe(true);
+  }
+
   test('cartão empilhado não transborda na horizontal, na leitura e na edição', async ({
     page,
   }) => {
@@ -293,10 +331,15 @@ test.describe('Peso por Área — reflow em 320 px (WCAG 1.4.10)', () => {
     await expect(page.getByText(`Pesos — ${RESOLUCAO}`)).toBeVisible();
 
     expect(await medirTransbordo(page)).toEqual({ documento: 0, paineis: 0, linhas: 0 });
+    await conferirBotoesDoCabecalho(page);
+    await conferirCamposVisiveis(page);
 
     await page.getByRole('button', { name: 'Editar parâmetros', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Salvar', exact: true })).toBeVisible();
     expect(await medirTransbordo(page)).toEqual({ documento: 0, paineis: 0, linhas: 0 });
+    await conferirBotoesDoCabecalho(page);
+    await expect(page.locator('.pe-grid input[placeholder="Sem corte"]').first()).toBeVisible();
+    await conferirCamposVisiveis(page);
   });
 });
 
