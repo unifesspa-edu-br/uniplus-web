@@ -20,10 +20,12 @@ const sucesso = { ok: true as const, data: [MARABA] };
   imports: [ValorDeMunicipioComponent],
   template: `
     <ui-valor-de-municipio rotulo="Município" [values]="[]" uf="PA" />
-    <ui-valor-de-municipio rotulo="Outro município" [values]="[]" />
+    <ui-valor-de-municipio rotulo="Outro município" [values]="[municipio]" />
   `,
 })
-class DoisCamposDeMunicipio {}
+class DoisCamposDeMunicipio {
+  readonly municipio = MARABA.codigoIbge;
+}
 
 describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (multiplo) => {
   const busca = vi.fn();
@@ -47,13 +49,13 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
   it('mostra uma única mensagem de falha e oferece nova tentativa', async () => {
     const cenario = montarCampoDeMunicipio(multiplo);
     await digitar(cenario, 'Mar');
-    const alerta = cenario.raiz.querySelector('[role="alert"]');
+    const alerta = cenario.nativo.querySelector('[role="alert"]');
     expect(alerta?.textContent).toContain('Não foi possível buscar os municípios');
-    expect(cenario.raiz.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(cenario.nativo.querySelectorAll('[role="alert"]')).toHaveLength(1);
     expect(
-      cenario.raiz.querySelector('ui-falha-de-leitura-do-campo button')?.textContent,
+      cenario.nativo.querySelector('ui-falha-de-leitura-do-campo button')?.textContent,
     ).toContain('Tentar novamente');
-    expect(cenario.raiz.querySelector('[role="status"]')?.textContent).not.toContain(
+    expect(cenario.nativo.querySelector('[role="status"]')?.textContent).not.toContain(
       'Não foi possível',
     );
   });
@@ -63,13 +65,13 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
     cenario.fixture.componentRef.setInput('descritoPor', 'ajuda erro-consumidor ajuda');
     cenario.fixture.detectChanges();
     const ids = () => cenario.campo.getAttribute('aria-describedby')?.split(/\s+/) ?? [];
-    expect(cenario.raiz.querySelector('ui-falha-de-leitura-do-campo .field__error')).toBeNull();
+    expect(cenario.nativo.querySelector('ui-falha-de-leitura-do-campo .field__error')).toBeNull();
     expect(ids()).toContain('ajuda');
     expect(ids()).toContain('erro-consumidor');
     expect(ids().filter((id) => id.startsWith('ui-falha-de-leitura-do-campo-'))).toHaveLength(0);
 
     await digitar(cenario, 'Mar');
-    const aviso = cenario.raiz.querySelector<HTMLElement>(
+    const aviso = cenario.nativo.querySelector<HTMLElement>(
       'ui-falha-de-leitura-do-campo .field__error',
     );
     expect(aviso?.id).toBeTruthy();
@@ -78,14 +80,14 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
     expect(ids()).toContain('ajuda');
     expect(ids()).toContain('erro-consumidor');
     expect(ids().filter((id) => id === 'ajuda')).toHaveLength(1);
-    expect(cenario.raiz.querySelector(`#${aviso?.id}`)).toBe(aviso);
+    expect(cenario.nativo.querySelector(`#${aviso?.id}`)).toBe(aviso);
 
     (aviso?.querySelector('button') as HTMLButtonElement).click();
     cenario.fixture.detectChanges();
     await passarOTempo(ESPERA_DA_DIGITACAO_MS);
     cenario.fixture.detectChanges();
     expect(ids()).not.toContain(aviso?.id);
-    expect(cenario.raiz.querySelector(`#${aviso?.id}`)).toBeNull();
+    expect(cenario.nativo.querySelector(`#${aviso?.id}`)).toBeNull();
     expect(ids()).toContain('ajuda');
   });
 
@@ -93,7 +95,7 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
     const cenario = montarCampoDeMunicipio(multiplo);
     cenario.campo.focus();
     await digitar(cenario, 'Mar');
-    const botao = cenario.raiz.querySelector(
+    const botao = cenario.nativo.querySelector(
       'ui-falha-de-leitura-do-campo button',
     ) as HTMLButtonElement;
     cenario.campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
@@ -112,14 +114,14 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
     expect(document.activeElement).toBe(cenario.campo);
     expect(cenario.campo.value).toBe('Mar');
     expect(cenario.campo.getAttribute('aria-expanded')).toBe('true');
-    expect(cenario.raiz.querySelector('[role="option"]')?.textContent).toContain('Marabá (PA)');
+    expect(cenario.nativo.querySelector('[role="option"]')?.textContent).toContain('Marabá (PA)');
   });
 
   it('mantém as opções abertas após nova tentativa com o mouse', async () => {
     const cenario = montarCampoDeMunicipio(multiplo);
     cenario.campo.focus();
     await digitar(cenario, 'Mar');
-    const botao = cenario.raiz.querySelector(
+    const botao = cenario.nativo.querySelector(
       'ui-falha-de-leitura-do-campo button',
     ) as HTMLButtonElement;
     botao.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -132,15 +134,15 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
     expect(document.activeElement).toBe(cenario.campo);
     expect(cenario.campo.value).toBe('Mar');
     expect(cenario.campo.getAttribute('aria-expanded')).toBe('true');
-    expect(cenario.raiz.querySelector('[role="option"]')?.textContent).toContain('Marabá (PA)');
+    expect(cenario.nativo.querySelector('[role="option"]')?.textContent).toContain('Marabá (PA)');
   });
 
   it('fecha outro combobox ao clicar na nova tentativa', async () => {
     const fixture = TestBed.createComponent(DoisCamposDeMunicipio);
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
-    const raiz = fixture.nativeElement as HTMLElement;
-    const [campo, outro] = raiz.querySelectorAll<HTMLInputElement>('input[role="combobox"]');
+    const nativo = fixture.nativeElement as HTMLElement;
+    const [campo, outro] = nativo.querySelectorAll<HTMLInputElement>('input[role="combobox"]');
     campo.focus();
     campo.value = 'Mar';
     campo.dispatchEvent(new Event('input'));
@@ -150,7 +152,7 @@ describe.each([false, true])('nova tentativa de município (múltiplo: %s)', (mu
     fixture.detectChanges();
     expect(outro.getAttribute('aria-expanded')).toBe('true');
 
-    const botao = raiz.querySelector('ui-falha-de-leitura-do-campo button') as HTMLButtonElement;
+    const botao = nativo.querySelector('ui-falha-de-leitura-do-campo button') as HTMLButtonElement;
     botao.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     fixture.detectChanges();
     expect(outro.getAttribute('aria-expanded')).toBe('false');

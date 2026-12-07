@@ -179,6 +179,12 @@ export class ComboboxComponent {
   protected readonly exibidas = computed(() =>
     this.gruposVisiveis().reduce((total, grupo) => total + grupo.options.length, 0),
   );
+  protected readonly listaVisivel = computed(() => this.aberto() && this.exibidas() > 0);
+  private readonly semOpcoes = computed(() => this.aberto() && this.exibidas() === 0);
+  protected readonly classeDoStatus = computed(() => {
+    if (this.contagemVisivel()) return 'field__hint';
+    return this.semOpcoes() && this.textoSemResultado() !== '' ? 'combobox__vazio' : 'sr-only';
+  });
 
   /** Quantas a pessoa pode escolher: é o que o leitor de tela ouve, sem as indisponíveis (WCAG 4.1.3). */
   protected readonly alcancadas = computed(() =>
@@ -189,6 +195,7 @@ export class ComboboxComponent {
   );
 
   protected readonly contagem = computed(() => {
+    if (this.semOpcoes()) return this.textoSemResultado();
     const total = this.alcancadas();
     const termo = this.busca() ?? '';
     if (termo === '') {
@@ -200,10 +207,7 @@ export class ComboboxComponent {
   });
 
   private contagemDaBusca(total: number, termo: string): string {
-    // Na busca externa, só o hospedeiro sabe por que uma lista está vazia.
-    if (total === 0 && this.exibidas() > 0) return `Nenhuma opção disponível para “${termo}”.`;
-    if (total === 0)
-      return this.buscaExterna() ? this.textoSemResultado() : `Nada encontrado para “${termo}”.`;
+    if (total === 0) return `Nenhuma opção disponível para “${termo}”.`;
     return total === 1 ? `1 opção casa com “${termo}”.` : `${total} opções casam com “${termo}”.`;
   }
 

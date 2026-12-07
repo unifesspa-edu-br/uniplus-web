@@ -90,6 +90,22 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await expect(lista(page)).toContainText('Marabá (PA)');
   });
 
+  test('anuncia busca sem município e atende WCAG 2.1 AA', async ({ page }, info) => {
+    await abrir(page, info, new ApiDaProvaPresencial());
+    await escolher(page, 'Com prova presencial');
+    await page.getByRole('combobox', { name: 'Municípios de prova' }).fill('Inexistente');
+    await expect(page.getByText('Nenhum município com esse nome.')).toBeVisible();
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 640, height: 450 });
+    await page.evaluate(() => {
+      document.documentElement.style.zoom = '2';
+    });
+    expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
+  });
+
   test('sem permissão de configurar a tela nega o acesso', async ({ page }, info) => {
     await new ApiDaProvaPresencial().instalar(page, ['selecao:processos:publicar']);
     await instalarPreferencia(page, temaDoProject(info.project.name));

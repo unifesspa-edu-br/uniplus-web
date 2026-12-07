@@ -75,6 +75,8 @@ export function montarSolto(entradas: {
   grupos: readonly UiComboboxGroup[];
   disabled?: boolean;
   contagemVisivel?: boolean;
+  buscaExterna?: boolean;
+  textoSemResultado?: string;
 }) {
   const fixture = TestBed.createComponent(ComboboxComponent);
   for (const [nome, valor] of Object.entries(entradas)) fixture.componentRef.setInput(nome, valor);

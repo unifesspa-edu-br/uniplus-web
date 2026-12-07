@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 /**
@@ -36,6 +37,7 @@ const CIDADES = [
   { id: 'c1', codigoIbge: '1504208', nome: 'Marabá', uf: 'PA', ddd: '94' },
   { id: 'c2', codigoIbge: '1505304', nome: 'Parauapebas', uf: 'PA', ddd: '94' },
 ];
+const URL_CIDADES = /\/api\/cidades(\?.*)?$/;
 
 async function jsonRoute(route: Route, body: unknown, status = 200): Promise<void> {
   // O app chama o apiUrl cross-origin com Authorization → o browser dispara um
@@ -60,7 +62,7 @@ async function mockApi(page: Page, capturado: { post?: unknown }): Promise<void>
   // ter prioridade sobre a genérica.
   await page.route(/\/api\/cep\/\d+$/, (route) => jsonRoute(route, null, 404));
   await page.route(/\/api\/cep\/68507590$/, (route) => jsonRoute(route, CEP_LOGRADOURO));
-  await page.route(/\/api\/cidades(\?.*)?$/, (route) => jsonRoute(route, CIDADES));
+  await page.route(URL_CIDADES, (route) => jsonRoute(route, CIDADES));
   await page.route(/\/api\/configuracao\/admin\/campi$/, async (route) => {
     capturado.post = route.request().postDataJSON();
     await route.fulfill({
@@ -76,6 +78,30 @@ async function abrirCadastroCampus(page: Page): Promise<void> {
   await page.goto('/campi');
   await page.getByRole('button', { name: 'Novo campus' }).first().click();
   await expect(page.locator('#cfg-campus-form')).toBeVisible();
+}
+
+async function preencherSemCep(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'preencher sem CEP' }).click();
+  const form = page.locator('#cfg-campus-form');
+  const cidade = form.getByRole('combobox', { name: /^Cidade\b/ });
+  await expect(cidade).toBeDisabled();
+  await form.getByRole('combobox', { name: /^UF\b/ }).selectOption('PA');
+  await expect(cidade).toBeEnabled();
+  return cidade;
+}
+
+async function conferirMensagemVazia(page: Page, cidade: Locator, largura: number): Promise<void> {
+  const mensagem = page
+    .locator('.combobox__vazio')
+    .filter({ hasText: 'Nenhum município com esse nome.' });
+  await cidade.scrollIntoViewIfNeeded();
+  await expect(mensagem).toBeVisible();
+  const campoBox = await cidade.boundingBox();
+  const mensagemBox = await mensagem.boundingBox();
+  if (!campoBox || !mensagemBox) throw new Error('Campo ou mensagem sem posição na tela');
+  expect(mensagemBox.y).toBeGreaterThanOrEqual(campoBox.y + campoBox.height);
+  expect(mensagemBox.x).toBeGreaterThanOrEqual(0);
+  expect(mensagemBox.x + mensagemBox.width).toBeLessThanOrEqual(largura);
 }
 
 /** Com o CEP resolvido, a UF e a cidade vêm do CEP, em campos só de leitura. */
@@ -173,13 +199,9 @@ test.describe('Endereço estruturado — fluxos do formulário (#412)', () => {
     await mockApi(page, {});
     await abrirCadastroCampus(page);
 
-    await page.getByRole('button', { name: 'preencher sem CEP' }).click();
     const form = page.locator('#cfg-campus-form');
-    const cidade = form.getByRole('combobox', { name: /^Cidade\b/ });
     // A cidade só se busca depois da UF, que limita a busca.
-    await expect(cidade).toBeDisabled();
-    await form.getByRole('combobox', { name: /^UF\b/ }).selectOption('PA');
-    await expect(cidade).toBeEnabled();
+    const cidade = await preencherSemCep(page);
 
     await cidade.fill('Mara');
     await page.getByRole('option', { name: 'Marabá (PA)' }).click();
@@ -187,6 +209,31 @@ test.describe('Endereço estruturado — fluxos do formulário (#412)', () => {
     await expect(cidade).toHaveValue('Marabá (PA)');
     await expect(form.getByRole('button', { name: 'Limpar cidade' })).toBeVisible();
   });
+
+  for (const tela of [
+    { nome: '320 px', width: 320, height: 720, zoom: '1' },
+    { nome: '1280 px', width: 1280, height: 720, zoom: '1' },
+    { nome: 'zoom de 200%', width: 640, height: 450, zoom: '2' },
+  ]) {
+    test(`cidade sem resultado exibe mensagem acessível em ${tela.nome}`, async ({ page }) => {
+      await page.setViewportSize({ width: tela.width, height: tela.height });
+      await mockApi(page, {});
+      await page.route(URL_CIDADES, (route) => jsonRoute(route, []));
+      await abrirCadastroCampus(page);
+      await page.evaluate((zoom) => (document.documentElement.style.zoom = zoom), tela.zoom);
+      const cidade = await preencherSemCep(page);
+      const resposta = page.waitForResponse(
+        (response) => URL_CIDADES.test(response.url()) && response.request().method() === 'GET',
+      );
+      await cidade.fill('Cidade inexistente');
+      expect(await (await resposta).json()).toEqual([]);
+      await conferirMensagemVazia(page, cidade, tela.width);
+      await expect(cidade).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.getByRole('listbox')).toHaveCount(0);
+      const { violations } = await runAxeWcagAA(page);
+      expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+    });
+  }
 
   test('envio em curso com a lista de cidades aberta: a cidade escolhida não muda', async ({
     page,
@@ -213,9 +260,7 @@ test.describe('Endereço estruturado — fluxos do formulário (#412)', () => {
     const form = page.locator('#cfg-campus-form');
     await form.locator('[formControlName="sigla"]').fill('MARABA');
     await form.locator('[formControlName="nome"]').fill('Campus de Marabá');
-    await page.getByRole('button', { name: 'preencher sem CEP' }).click();
-    await form.getByRole('combobox', { name: /^UF\b/ }).selectOption('PA');
-    const cidade = form.getByRole('combobox', { name: /^Cidade\b/ });
+    const cidade = await preencherSemCep(page);
     await cidade.fill('Mara');
     await page.getByRole('option', { name: 'Marabá (PA)' }).click();
     await expect(cidade).toHaveValue('Marabá (PA)');

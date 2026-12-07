@@ -95,14 +95,6 @@ describe('ComboboxComponent', () => {
     expect(contagem?.textContent).toContain('4 opções disponíveis.');
   });
 
-  it('diz quando não alcança nada, sem deixar a lista muda', () => {
-    digitar('inexistente');
-
-    expect(opcoes()).toHaveLength(0);
-    expect(nativo.textContent).toContain('Nada encontrado para “inexistente”');
-    expect(nativo.querySelector('.combobox__vazio')).not.toBeNull();
-  });
-
   /**
    * O foco fica no campo — é o que deixa continuar digitando enquanto se navega —, então
    * quem diz ao leitor de tela onde o cursor está é `aria-activedescendant`.

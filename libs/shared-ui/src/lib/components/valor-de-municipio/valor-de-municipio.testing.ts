@@ -12,7 +12,7 @@ export function montarCampoDeMunicipio(multiplo: boolean) {
   fixture.componentRef.setInput('multiplo', multiplo);
   document.body.appendChild(fixture.nativeElement);
   fixture.detectChanges();
-  const raiz = fixture.nativeElement as HTMLElement;
-  const campo = raiz.querySelector('input[role="combobox"]') as HTMLInputElement;
-  return { fixture, raiz, campo };
+  const nativo = fixture.nativeElement as HTMLElement;
+  const campo = nativo.querySelector('input[role="combobox"]') as HTMLInputElement;
+  return { fixture, nativo, campo };
 }

@@ -88,11 +88,9 @@ describe('InscricaoDoCandidatoPage', () => {
         expect(opcoes).toHaveLength(esperado ? 1 : 0);
         if (esperado) expect(opcoes[0].textContent).toContain(esperado);
       }
-      expect(tela.querySelector('#inscricao-segunda-oferta [role=listbox]')?.textContent).toContain(
-        'Nenhum curso encontrado.',
-      );
+      expect(tela.querySelector('#inscricao-segunda-oferta [role=listbox]')).toBeNull();
       expect(tela.querySelector('#inscricao-segunda-oferta [role=status]')?.textContent).toContain(
-        'Nada encontrado para “xyz”.',
+        'Nenhum curso encontrado.',
       );
     });
 
