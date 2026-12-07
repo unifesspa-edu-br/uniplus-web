@@ -154,11 +154,11 @@ function textoDaRecusa(
   nomes: ReadonlyMap<string, string>,
 ): string {
   return recusaPorCalculadoEmUso({
-    acao: `mover “${nomeDoDado(nomes, recusa.campo)}” para essa posição`,
+    acao: 'mover para essa posição',
     verbo: 'mover',
-    quem: verificacao.descricao,
+    quem: verificacao.descricao.charAt(0).toLowerCase() + verificacao.descricao.slice(1),
     calculado: nomeDoDado(nomes, recusa.calculado),
-    origem: 'desse campo',
+    origem: `de “${nomeDoDado(nomes, recusa.campo)}”, e esse campo ficaria depois de quem o usa`,
   });
 }
 

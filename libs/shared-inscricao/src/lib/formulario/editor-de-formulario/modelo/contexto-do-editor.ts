@@ -98,7 +98,7 @@ export function contextoDoEditor(entradas: EntradasDoEditor): ContextoDoEditor {
   const dadosDoItem = dadosQueOItemPodeCitar(conteudoParaCitacoes, escolhiveis);
   return {
     ...entradas,
-    ...dadosDoFormularioComDependencias(entradas),
+    ...dadosDoFormulario(entradas),
     conteudoParaCitacoes,
     nomes: nomesDoCatalogo(entradas.catalogo),
     dadosDoItem,
@@ -106,10 +106,6 @@ export function contextoDoEditor(entradas: EntradasDoEditor): ContextoDoEditor {
     dadosDaSecao: dadosQueASecaoPodeCitar(conteudoParaCitacoes, escolhiveis),
     dadosDosTermos: dadosQueOsTermosPodemCitar(conteudoParaCitacoes, escolhiveis),
   };
-}
-
-function dadosDoFormularioComDependencias(entradas: EntradasDoEditor) {
-  return { ...dadosDoFormulario(entradas), ...dependenciasDoCatalogo(entradas) };
 }
 
 function dependenciasDoCatalogo(entradas: EntradasDoEditor) {
@@ -128,15 +124,20 @@ function dadosDoFormulario(entradas: EntradasDoEditor) {
   const { conteudo, catalogo } = entradas;
   return {
     naoColetaveisAqui,
-    exigemResposta: new Set([
-      ...dadosQueExigemResposta(conteudo),
-      ...entradas.dadosQueExigemRespostaPorFora,
-    ]),
+    ...dependenciasDoCatalogo(entradas),
+    exigemResposta: dadosQueExigemRespostaNoEditor(entradas),
     desativados: new Set(catalogo.filter((dado) => !dado.ativo).map((dado) => dado.codigo)),
     paraAcrescentar: dadosParaAcrescentar(conteudo, catalogo, ESCOPO_CANDIDATO, naoColetaveisAqui),
     dadosDeMembro: dadosDeMembroParaAcrescentar(conteudo, catalogo, naoColetaveisAqui),
     noTeto: quantidadeNoTeto(conteudo) >= LIMITES_DO_FORMULARIO.itens,
   };
+}
+
+function dadosQueExigemRespostaNoEditor(entradas: EntradasDoEditor): ReadonlySet<string> {
+  return new Set([
+    ...dadosQueExigemResposta(entradas.conteudo),
+    ...entradas.dadosQueExigemRespostaPorFora,
+  ]);
 }
 
 type Escolhiveis = (

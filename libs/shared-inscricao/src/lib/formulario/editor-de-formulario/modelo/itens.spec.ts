@@ -4,6 +4,7 @@ import {
   NOMES,
   REVISAO,
   conteudo,
+  contextoDaRemocao,
   exibidoQuando,
   grupoDeExemplo,
   item,
@@ -23,11 +24,7 @@ describe('moverItem', () => {
   });
 
   it('troca de lugar com o vizinho quando nenhuma citação se inverte', () => {
-    const resultado = moverItem(base, 'C', -1, {
-      nomes: NOMES,
-      catalogoDasDependencias: [],
-      dadosCalculadosSemDependencias: new Set(),
-    });
+    const resultado = moverItem(base, 'C', -1, { ...contextoDaRemocao(), nomes: NOMES });
 
     expect(resultado.ok && resultado.conteudo.itens?.map((i) => [i.dadoCodigo, i.ordem])).toEqual([
       ['A', 0],
@@ -41,9 +38,8 @@ describe('moverItem', () => {
     ['o citado para depois do item que o cita', 'A', 1 as const],
   ])('recusa mover %s, explicando quem cita quem', (_caso, dadoCodigo, direcao) => {
     const resultado = moverItem(base, dadoCodigo, direcao, {
+      ...contextoDaRemocao(),
       nomes: NOMES,
-      catalogoDasDependencias: [],
-      dadosCalculadosSemDependencias: new Set(),
     });
 
     expect(resultado).toEqual({
@@ -73,13 +69,7 @@ describe('moverItem', () => {
       ],
     });
 
-    expect(
-      moverItem(comGrupo, 'A', 1, {
-        nomes: NOMES,
-        catalogoDasDependencias: [],
-        dadosCalculadosSemDependencias: new Set(),
-      }),
-    ).toEqual({
+    expect(moverItem(comGrupo, 'A', 1, { ...contextoDaRemocao(), nomes: NOMES })).toEqual({
       ok: false,
       recusa: 'O grupo “Família” cita “Campo A”, que ficaria depois. Mova primeiro o campo citado.',
     });
@@ -106,13 +96,7 @@ describe('moverItem', () => {
       ],
     });
 
-    expect(
-      moverItem(atual, 'B', -1, {
-        nomes: NOMES,
-        catalogoDasDependencias: [],
-        dadosCalculadosSemDependencias: new Set(),
-      }),
-    ).toEqual({
+    expect(moverItem(atual, 'B', -1, { ...contextoDaRemocao(), nomes: NOMES })).toEqual({
       ok: false,
       recusa: '“B” cita “Campo A”, que ficaria depois. Mova primeiro o campo citado.',
     });
@@ -125,13 +109,9 @@ describe('moverItem', () => {
       itens: [item('B', 0, 'S1', { regras: { exibicao: exibidoQuando('A') } }), item('C', 1, 'S1')],
     });
 
-    expect(
-      moverItem(comPressuposto, 'B', 1, {
-        nomes: NOMES,
-        catalogoDasDependencias: [],
-        dadosCalculadosSemDependencias: new Set(),
-      }).ok,
-    ).toBe(true);
+    expect(moverItem(comPressuposto, 'B', 1, { ...contextoDaRemocao(), nomes: NOMES }).ok).toBe(
+      true,
+    );
   });
 });
 
@@ -167,23 +147,11 @@ describe('removerItem', () => {
       ],
     });
 
-    expect(
-      removerItem(atual, 'A', {
-        nomes: NOMES,
-        catalogoDasDependencias: [],
-        dadosCalculadosSemDependencias: new Set(),
-      }),
-    ).toEqual({
+    expect(removerItem(atual, 'A', { ...contextoDaRemocao(), nomes: NOMES })).toEqual({
       ok: false,
       recusa: 'Não é possível remover “Campo A”: o campo “B” cita esse campo.',
     });
-    expect(
-      removerItem(atual, 'B', {
-        nomes: NOMES,
-        catalogoDasDependencias: [],
-        dadosCalculadosSemDependencias: new Set(),
-      }).ok,
-    ).toBe(true);
+    expect(removerItem(atual, 'B', { ...contextoDaRemocao(), nomes: NOMES }).ok).toBe(true);
   });
 
   it('recusa remover o campo que a condição de um documento exigido cita', () => {
@@ -202,13 +170,7 @@ describe('removerItem', () => {
       ],
     });
 
-    expect(
-      removerItem(atual, 'A', {
-        nomes: NOMES,
-        catalogoDasDependencias: [],
-        dadosCalculadosSemDependencias: new Set(),
-      }),
-    ).toEqual({
+    expect(removerItem(atual, 'A', { ...contextoDaRemocao(), nomes: NOMES })).toEqual({
       ok: false,
       recusa: 'Não é possível remover “Campo A”: o documento exigido LAUDO cita esse campo.',
     });

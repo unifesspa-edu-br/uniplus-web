@@ -37,7 +37,7 @@ const grupo = grupoDeExemplo({
   subitens: [item('ORIGEM', 0, 'S1')],
 });
 
-describe('retirada de pressuposto de dado calculado', () => {
+describe('retirada de pressuposto de campo', () => {
   it.each(citantes)('recusa quando %s usa o dado calculado', (_tipo, atual, quem) => {
     const resultado = removerPressuposto(
       { ...atual, pressupostos: ['ORIGEM'] },
