@@ -31,14 +31,10 @@
 </div>
 
 <ng-template #arquivo let-doc let-tipo="tipo">
-  <button
-    type="button"
-    class="btn btn--tertiary btn--sm"
-    [disabled]="abrindo() !== null"
-    [attr.aria-busy]="abrindo() === doc.documentoAPublicarId || null"
-    [attr.aria-label]="'Abrir ' + tipo + ' ' + nomeDoDocumento(doc) + ' (abre em nova aba)'"
-    (click)="abrir.emit(doc.documentoAPublicarId)"
-  >
-    {{ abrindo() === doc.documentoAPublicarId ? 'Abrindo…' : nomeDoDocumento(doc) }}
-  </button>
+  <sel-botao-abrir-documento
+    [documento]="doc"
+    [tipo]="tipo"
+    [abrindo]="abrindo()"
+    (abrir)="abrir.emit($event)"
+  />
 </ng-template>

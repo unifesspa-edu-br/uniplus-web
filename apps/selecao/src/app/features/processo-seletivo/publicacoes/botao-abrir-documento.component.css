@@ -1,0 +1,12 @@
+:host {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* O nome do arquivo pode ser longo e sem espaço: quebra em vez de alargar a linha. */
+.btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+}
