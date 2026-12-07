@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-06",
+  "geradoEm": "2026-12-07",
   "fontes": {
     "esquemaApi": "contracts/selecao/configuracao/v1/documento.schema.json",
     "psr": "Edital 50/2026 — PSR 2027",
@@ -49,7 +49,7 @@
         "primeira": "MED_BACH_IESB"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -92,7 +92,7 @@
         "primeira": "MED_BACH_IESB"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -135,7 +135,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -181,7 +181,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -226,7 +226,7 @@
         "primeira": "MED_BACH_IESB"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -273,7 +273,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -317,7 +317,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -362,7 +362,7 @@
         "primeira": "MED_BACH_IESB"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -405,7 +405,7 @@
         "listaDeEspera": "NENHUMA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -438,7 +438,7 @@
         "primeira": "MED_BACH_IESB"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "COR_RACA": "BRANCA",
         "EDICOES_DO_ENEM": ["2026"],
         "FORMA_CONCLUSAO_EM": "REGULAR",
@@ -469,7 +469,7 @@
         "primeira": "MED_BACH_IESB"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "COR_RACA": "BRANCA",
         "EDICOES_DO_ENEM": ["2026"],
         "FORMA_CONCLUSAO_EM": "REGULAR",
@@ -503,7 +503,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -536,7 +536,7 @@
         "listaDeEspera": "NENHUMA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -569,7 +569,7 @@
         "listaDeEspera": "NENHUMA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -603,7 +603,7 @@
         "listaDeEspera": "SEGUNDA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -638,7 +638,7 @@
         "listaDeEspera": "NENHUMA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -673,7 +673,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -708,7 +708,7 @@
         "listaDeEspera": "FORA_DAS_OPCOES"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",
@@ -742,7 +742,7 @@
         "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
-        "NACIONALIDADE": "BRASILEIRO",
+        "NACIONALIDADE": "NATO",
         "DOCUMENTO_IDENTIFICACAO": "RG",
         "RG_NUMERO": "1234567",
         "RG_ORGAO_EMISSOR": "PC",

@@ -22,7 +22,7 @@ function respostasDocumentoRg() {
 export function baseRespostas(extras = {}) {
   const documento = extras.DOCUMENTO_IDENTIFICACAO === 'CIN' ? {} : respostasDocumentoRg();
   return {
-    NACIONALIDADE: 'BRASILEIRO',
+    NACIONALIDADE: 'NATO',
     ...documento,
     COR_RACA: 'BRANCA',
     EDICOES_DO_ENEM: ['2026'],

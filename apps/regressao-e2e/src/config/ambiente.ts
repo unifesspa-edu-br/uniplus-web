@@ -14,10 +14,10 @@ const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly
 
 const PADROES_AMBIENTE = {
   local: {
-    apiBaseUrl: 'http://localhost:8080',
+    apiBaseUrl: 'http://localhost:5000',
     portalBaseUrl: 'http://localhost:4202',
-    oidcTokenUrl: 'http://localhost:8180/realms/uniplus/protocol/openid-connect/token',
-    oidcClientId: 'uniplus-portal',
+    oidcTokenUrl: 'http://localhost:8080/realms/unifesspa/protocol/openid-connect/token',
+    oidcClientId: 'portal-web',
   },
   hml: {
     apiBaseUrl: 'https://hml.uniplus.unifesspa.edu.br',
