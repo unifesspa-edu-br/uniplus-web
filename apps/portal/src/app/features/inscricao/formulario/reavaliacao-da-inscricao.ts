@@ -9,9 +9,9 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AcompanhamentoDaVerificacao } from '@uniplus/shared-core/http';
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
-import { AcompanhamentoDaVerificacao } from './acompanhamento-da-verificacao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { corpoDaAvaliacao } from './corpo-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
@@ -99,7 +99,7 @@ export class ReavaliacaoDaInscricao {
     effect(() => {
       this.avaliacao.respondidas();
       const aguardando = (formulario()?.haArquivoEmVerificacao() ?? false) && this.abaVisivel();
-      untracked(() => this.verificacao.aoAvaliar(aguardando));
+      untracked(() => this.verificacao.aoReceberSituacao(aguardando));
     });
   }
 
@@ -127,7 +127,7 @@ export class ReavaliacaoDaInscricao {
    * gravação seria descartada pela revisão. Fica para a próxima espera.
    */
   private consultarVerificacao(): void {
-    if (this.gravacao.bloqueada()) this.verificacao.aoAvaliar(true);
+    if (this.gravacao.bloqueada()) this.verificacao.aoReceberSituacao(true);
     else this.reavaliarDocumentos();
   }
 

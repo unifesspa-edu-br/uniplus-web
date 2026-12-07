@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AcompanhamentoDaVerificacao, esperaDaConsulta } from './acompanhamento-da-verificacao';
+import { AcompanhamentoDaVerificacao, esperaDaConsulta } from './verificacao-do-arquivo';
 
 describe('Acompanhamento da verificação dos arquivos', () => {
   const consultar = vi.fn();
@@ -20,13 +20,13 @@ describe('Acompanhamento da verificação dos arquivos', () => {
   it('consulta de novo a cada avaliação que ainda traz arquivo em verificação, com a espera crescente', () => {
     const acompanhamento = new AcompanhamentoDaVerificacao(consultar);
 
-    acompanhamento.aoAvaliar(true);
+    acompanhamento.aoReceberSituacao(true);
     vi.advanceTimersByTime(999);
     expect(consultar).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(consultar).toHaveBeenCalledTimes(1);
 
-    acompanhamento.aoAvaliar(true);
+    acompanhamento.aoReceberSituacao(true);
     vi.advanceTimersByTime(1999);
     expect(consultar).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(1);
@@ -36,8 +36,8 @@ describe('Acompanhamento da verificação dos arquivos', () => {
   it('para quando a avaliação traz o resultado', () => {
     const acompanhamento = new AcompanhamentoDaVerificacao(consultar);
 
-    acompanhamento.aoAvaliar(true);
-    acompanhamento.aoAvaliar(false);
+    acompanhamento.aoReceberSituacao(true);
+    acompanhamento.aoReceberSituacao(false);
     vi.advanceTimersByTime(60_000);
 
     expect(consultar).not.toHaveBeenCalled();
@@ -46,7 +46,7 @@ describe('Acompanhamento da verificação dos arquivos', () => {
   it('sair da tela cancela a consulta pendente', () => {
     const acompanhamento = new AcompanhamentoDaVerificacao(consultar);
 
-    acompanhamento.aoAvaliar(true);
+    acompanhamento.aoReceberSituacao(true);
     acompanhamento.parar();
     vi.advanceTimersByTime(60_000);
 
@@ -56,13 +56,13 @@ describe('Acompanhamento da verificação dos arquivos', () => {
   it('arquivo novo em verificação recomeça pela espera curta', () => {
     const acompanhamento = new AcompanhamentoDaVerificacao(consultar);
     for (let i = 0; i < 3; i++) {
-      acompanhamento.aoAvaliar(true);
+      acompanhamento.aoReceberSituacao(true);
       vi.advanceTimersByTime(10_000);
     }
     consultar.mockClear();
 
     acompanhamento.recomecar();
-    acompanhamento.aoAvaliar(true);
+    acompanhamento.aoReceberSituacao(true);
     vi.advanceTimersByTime(1000);
 
     expect(consultar).toHaveBeenCalledTimes(1);
