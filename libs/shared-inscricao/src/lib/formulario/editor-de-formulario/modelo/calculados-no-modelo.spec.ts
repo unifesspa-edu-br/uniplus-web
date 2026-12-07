@@ -3,7 +3,7 @@ import {
   citantesDoCalculado,
   contextoDaRemocao,
   conteudo,
-  dado,
+  CATALOGO_COM_CALCULADOS,
   exibidoQuando,
   grupoDeExemplo,
   item,
@@ -12,23 +12,7 @@ import {
 import { moverItem, removerItem } from './itens';
 import { moverPagina } from './secoes';
 
-const catalogo = [
-  dado('NASCIMENTO', { nome: 'Data de nascimento' }),
-  dado('IDADE', {
-    nome: 'Idade',
-    binding: 'ATRIBUTO_CANDIDATO:IDADE',
-    dependencias: ['NASCIMENTO'],
-  }),
-  dado('ESCOLA', { nome: 'Escola pública' }),
-  dado('ENSINO', { nome: 'Ensino médio' }),
-  dado('EGRESSO', {
-    nome: 'Egresso',
-    binding: 'ATRIBUTO_CANDIDATO:EGRESSO',
-    dependencias: ['ESCOLA', 'ENSINO'],
-  }),
-  dado('COTAS', { nome: 'Cotas', binding: 'ATRIBUTO_CANDIDATO:COTAS', dependencias: ['EGRESSO'] }),
-];
-const contexto = contextoDaRemocao(catalogo);
+const contexto = contextoDaRemocao(CATALOGO_COM_CALCULADOS);
 
 function formulario(origem: string, calculado: string) {
   return conteudo({
@@ -77,6 +61,46 @@ function formularioComCitacaoDiretaECalculada() {
   return atual;
 }
 
+const citantesDaIdade = [
+  ...citantesDoCalculado('IDADE').slice(1),
+  [
+    'documento por opção',
+    conteudo({
+      documentosExigidos: [
+        {
+          faseCodigo: 'INSCRICAO',
+          tipoDocumentoCodigo: 'COMPROVANTE',
+          obrigatorio: true,
+          quando: null,
+          porOpcao: { dadoCodigo: 'IDADE', exceto: [] },
+          consequenciaDoDescumprimento: null,
+          basesLegais: null,
+        },
+      ],
+    }),
+    'o documento exigido COMPROVANTE',
+  ] as const,
+];
+
+function formularioComCitacaoDeGrupoOuSecao(tipo: string) {
+  return conteudo({
+    paginas: [secao('S1', 0), secao('S2', 1, tipo === 'seção' ? exibidoQuando('IDADE') : null)],
+    itens: [item('NASCIMENTO', 0, 'S1'), item('OUTRO', 2, 'S2')],
+    grupos:
+      tipo === 'grupo'
+        ? [
+            grupoDeExemplo({
+              paginaCodigo: 'S2',
+              regras: {
+                exibicao: exibidoQuando('IDADE'),
+                obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
+              },
+            }),
+          ]
+        : [],
+  });
+}
+
 describe('dependências de dados calculados no modelo', () => {
   it('recusa remover campo de origem de calculado indireto', () => {
     const atual = { ...formulario('ENSINO', 'COTAS'), pressupostos: ['ESCOLA'] };
@@ -98,26 +122,7 @@ describe('dependências de dados calculados no modelo', () => {
     expect(removerItem(formulario('ESCOLA', 'IDADE'), 'ESCOLA', contexto).ok).toBe(true);
   });
 
-  it.each([
-    ...citantesDoCalculado('IDADE').slice(1),
-    [
-      'documento por opção',
-      conteudo({
-        documentosExigidos: [
-          {
-            faseCodigo: 'INSCRICAO',
-            tipoDocumentoCodigo: 'COMPROVANTE',
-            obrigatorio: true,
-            quando: null,
-            porOpcao: { dadoCodigo: 'IDADE', exceto: [] },
-            consequenciaDoDescumprimento: null,
-            basesLegais: null,
-          },
-        ],
-      }),
-      'o documento exigido COMPROVANTE',
-    ] as const,
-  ])('recusa quando %s usa calculado', (_tipo, atual, quem) => {
+  it.each(citantesDaIdade)('recusa quando %s usa calculado', (_tipo, atual, quem) => {
     const comOrigem = { ...atual, itens: [item('NASCIMENTO', 0, 'S1')] };
     expect(removerItem(comOrigem, 'NASCIMENTO', contexto)).toEqual({
       ok: false,
@@ -163,22 +168,7 @@ describe('dependências de dados calculados no modelo', () => {
     ['grupo', 'o grupo “Composição familiar”'],
     ['seção', 'a seção “S2”'],
   ])('recusa mover a origem para depois de %s que usa o calculado', (tipo, quem) => {
-    const atual = conteudo({
-      paginas: [secao('S1', 0), secao('S2', 1, tipo === 'seção' ? exibidoQuando('IDADE') : null)],
-      itens: [item('NASCIMENTO', 0, 'S1'), item('OUTRO', 2, 'S2')],
-      grupos:
-        tipo === 'grupo'
-          ? [
-              grupoDeExemplo({
-                paginaCodigo: 'S2',
-                regras: {
-                  exibicao: exibidoQuando('IDADE'),
-                  obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
-                },
-              }),
-            ]
-          : [],
-    });
+    const atual = formularioComCitacaoDeGrupoOuSecao(tipo);
     expect(moverPagina(atual, 'S1', 1, contexto)).toEqual({
       ok: false,
       recusa: `Não é possível mover para essa posição: ${quem} usa “Idade”, que é calculado a partir de “Data de nascimento”, e esse campo ficaria depois de quem o usa. Antes de mover, altere a regra que usa esse dado (condição ou restrição).`,

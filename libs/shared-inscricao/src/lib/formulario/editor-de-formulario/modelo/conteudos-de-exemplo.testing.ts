@@ -96,6 +96,23 @@ export function dado(codigo: string, extra: Partial<DadoDoFormulario> = {}): Dad
   };
 }
 
+export const CATALOGO_COM_CALCULADOS = [
+  dado('NASCIMENTO', { nome: 'Data de nascimento' }),
+  dado('IDADE', {
+    nome: 'Idade',
+    binding: 'ATRIBUTO_CANDIDATO:IDADE',
+    dependencias: ['NASCIMENTO'],
+  }),
+  dado('ESCOLA', { nome: 'Escola pública' }),
+  dado('ENSINO', { nome: 'Ensino médio' }),
+  dado('EGRESSO', {
+    nome: 'Egresso',
+    binding: 'ATRIBUTO_CANDIDATO:EGRESSO',
+    dependencias: ['ESCOLA', 'ENSINO'],
+  }),
+  dado('COTAS', { nome: 'Cotas', binding: 'ATRIBUTO_CANDIDATO:COTAS', dependencias: ['EGRESSO'] }),
+];
+
 export const membro = (codigo: string, extra: Partial<DadoDoFormulario> = {}): DadoDoFormulario =>
   dado(codigo, { escopo: 'MEMBRO_GRUPO', ...extra });
 
@@ -139,6 +156,10 @@ export function contextoDaRemocao(catalogo: readonly DadoDoFormulario[] = []) {
     catalogoDasDependencias: catalogo,
     dadosCalculadosSemDependencias: new Set<string>(),
   };
+}
+
+export function contextoComNomes() {
+  return { ...contextoDaRemocao(), nomes: NOMES };
 }
 
 export function citantesDoCalculado(dado: string) {

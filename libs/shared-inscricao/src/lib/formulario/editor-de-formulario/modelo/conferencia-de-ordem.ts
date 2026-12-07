@@ -1,5 +1,6 @@
 import {
   calculadosQueDependemDe,
+  citaveisAntesDe,
   dadosCitadosPeloCampo,
   dadosDoPredicado,
   predicadosDasRegras,
@@ -16,8 +17,8 @@ import {
 } from './tipos';
 
 /**
- * Recusa a ordem em que um item, um grupo ou uma seção cita dado coletado por item que não vem
- * antes dele. Pressupostos são conhecidos antes; dados calculados dependem dos campos que os formam.
+ * Recusa apenas a citação que o movimento tira de ordem. Pressupostos são conhecidos antes;
+ * dados calculados dependem dos campos que os formam.
  */
 interface VerificacaoDeOrdem {
   readonly chave: string;
@@ -68,14 +69,6 @@ function verificacoesDeOrdem(conteudo: ConteudoDoFormulario): readonly Verificac
   ];
 }
 
-function ficaDepoisNoConteudo(
-  conteudo: ConteudoDoFormulario,
-): (dado: string, ordem: number) => boolean {
-  const posicao = new Map((conteudo.itens ?? []).map((item) => [item.dadoCodigo, item.ordem]));
-  const pressupostos = new Set(conteudo.pressupostos ?? []);
-  return (dado, ordem) => !pressupostos.has(dado) && (posicao.get(dado) ?? -Infinity) >= ordem;
-}
-
 export function recusaDaCitacaoPosterior(
   descricao: string,
   citado: string,
@@ -96,82 +89,88 @@ function dependenciasDosCalculados(
   return dependencias;
 }
 
-type PosicoesDoFormulario = {
-  antes: ReturnType<typeof ficaDepoisNoConteudo>;
-  depois: ReturnType<typeof ficaDepoisNoConteudo>;
+type CitacaoForaDeOrdem = { verificacao: VerificacaoDeOrdem; citado: string; origem: string };
+type ConteudosComparados = {
+  antes: ConteudoDoFormulario;
+  depois: ConteudoDoFormulario;
+};
+type ComparacaoDeOrdem = {
+  verificacoesAnteriores: Map<string, VerificacaoDeOrdem>;
+  dependencias: ReadonlyMap<string, readonly string[]>;
+  conteudos: ConteudosComparados;
 };
 
-function recusaDoCalculado(
-  antes: VerificacaoDeOrdem,
-  depois: VerificacaoDeOrdem,
-  dependencias: ReadonlyMap<string, readonly string[]>,
-  posicoes: PosicoesDoFormulario,
-): { campo: string; calculado: string } | undefined {
-  for (const calculado of depois.citados) {
-    const campos = dependencias.get(calculado) ?? [];
-    if (campos.some((campo) => posicoes.antes(campo, antes.ordem))) continue;
-    const campo = campos.find((dado) => posicoes.depois(dado, depois.ordem));
-    if (campo !== undefined) return { campo, calculado };
-  }
-  return undefined;
+function verificacoesPorChave(conteudo: ConteudoDoFormulario): Map<string, VerificacaoDeOrdem> {
+  return new Map(
+    verificacoesDeOrdem(conteudo).map((verificacao) => [verificacao.chave, verificacao]),
+  );
 }
 
-function ficaIndisponivelNoConteudo(conteudo: ConteudoDoFormulario) {
-  const ficaDepois = ficaDepoisNoConteudo(conteudo);
-  const conhecidos = new Set([
-    ...(conteudo.itens ?? []).map((item) => item.dadoCodigo),
-    ...(conteudo.pressupostos ?? []),
-  ]);
-  return (dado: string, ordem: number) => !conhecidos.has(dado) || ficaDepois(dado, ordem);
-}
-
-function posicoesDosConteudos(
-  antes: ConteudoDoFormulario,
-  depois: ConteudoDoFormulario,
-): PosicoesDoFormulario {
-  return { antes: ficaIndisponivelNoConteudo(antes), depois: ficaIndisponivelNoConteudo(depois) };
-}
-
-function recusaDeOrdemDoCalculado(
+function prepararComparacaoDeOrdem(
   antes: ConteudoDoFormulario,
   depois: ConteudoDoFormulario,
   contexto: ContextoDaRemocao,
-): string | null {
-  const anteriores = new Map(verificacoesDeOrdem(antes).map((v) => [v.chave, v]));
-  const dependencias = dependenciasDosCalculados(contexto);
-  const posicoes = posicoesDosConteudos(antes, depois);
-  for (const verificacao of verificacoesDeOrdem(depois)) {
-    const anterior = anteriores.get(verificacao.chave);
-    const recusa = anterior && recusaDoCalculado(anterior, verificacao, dependencias, posicoes);
-    if (recusa !== undefined) return textoDaRecusa(recusa, verificacao, contexto.nomes);
-  }
-  return null;
+): ComparacaoDeOrdem {
+  return {
+    verificacoesAnteriores: verificacoesPorChave(antes),
+    dependencias: dependenciasDosCalculados(contexto),
+    conteudos: { antes, depois },
+  };
 }
 
-function textoDaRecusa(
-  recusa: { campo: string; calculado: string },
+function origensIndisponiveis(
+  origens: readonly string[],
+  ordens: { antes: number; depois: number },
+  conteudos: ConteudosComparados,
+): readonly string[] {
+  if (origens.some((origem) => !citaveisAntesDe(conteudos.antes, ordens.antes, null).has(origem)))
+    return [];
+  return origens.filter(
+    (origem) => !citaveisAntesDe(conteudos.depois, ordens.depois, null).has(origem),
+  );
+}
+
+function novasCitacoesDaVerificacao(
   verificacao: VerificacaoDeOrdem,
+  comparacao: ComparacaoDeOrdem,
+): CitacaoForaDeOrdem[] {
+  const anterior = comparacao.verificacoesAnteriores.get(verificacao.chave);
+  if (anterior === undefined) return [];
+  const ordens = { antes: anterior.ordem, depois: verificacao.ordem };
+  return verificacao.citados.flatMap((citado) => {
+    const origens = comparacao.dependencias.get(citado) ?? [citado];
+    const indisponiveis = origensIndisponiveis(origens, ordens, comparacao.conteudos);
+    return indisponiveis.map((origem) => ({ verificacao, citado, origem }));
+  });
+}
+
+function novasCitacoesForaDeOrdem(
+  antes: ConteudoDoFormulario,
+  depois: ConteudoDoFormulario,
+  contexto: ContextoDaRemocao,
+): CitacaoForaDeOrdem[] {
+  const comparacao = prepararComparacaoDeOrdem(antes, depois, contexto);
+  return verificacoesDeOrdem(depois).flatMap((verificacao) =>
+    novasCitacoesDaVerificacao(verificacao, comparacao),
+  );
+}
+
+function textoDaRecusaPorCalculado(
+  nova: CitacaoForaDeOrdem,
   nomes: ReadonlyMap<string, string>,
 ): string {
+  const { verificacao, citado, origem } = nova;
   return recusaPorCalculadoEmUso({
     acao: 'mover para essa posição',
     verbo: 'mover',
     quem: verificacao.descricao.charAt(0).toLowerCase() + verificacao.descricao.slice(1),
-    calculado: nomeDoDado(nomes, recusa.calculado),
-    origem: `de “${nomeDoDado(nomes, recusa.campo)}”, e esse campo ficaria depois de quem o usa`,
+    calculado: nomeDoDado(nomes, citado),
+    origem: `de “${nomeDoDado(nomes, origem)}”, e esse campo ficaria depois de quem o usa`,
   });
 }
 
-function recusaDaOrdemDireta(
-  conteudo: ConteudoDoFormulario,
-  nomes: ReadonlyMap<string, string>,
-): string | null {
-  const ficaDepois = ficaDepoisNoConteudo(conteudo);
-  for (const verificacao of verificacoesDeOrdem(conteudo)) {
-    const dado = verificacao.citados.find((citado) => ficaDepois(citado, verificacao.ordem));
-    if (dado !== undefined) return recusaDaCitacaoPosterior(verificacao.descricao, dado, nomes);
-  }
-  return null;
+function ehCitacaoDireta(citacao: CitacaoForaDeOrdem): boolean {
+  return citacao.origem === citacao.citado;
 }
 
 export function conferirOrdem(
@@ -179,8 +178,11 @@ export function conferirOrdem(
   depois: ConteudoDoFormulario,
   contexto: ContextoDaRemocao,
 ): ResultadoDaEdicao {
-  const recusa =
-    recusaDaOrdemDireta(depois, contexto.nomes) ??
-    recusaDeOrdemDoCalculado(antes, depois, contexto);
-  return recusa === null ? { ok: true, conteudo: depois } : { ok: false, recusa };
+  const novas = novasCitacoesForaDeOrdem(antes, depois, contexto);
+  const nova = novas.find(ehCitacaoDireta) ?? novas[0];
+  if (nova === undefined) return { ok: true, conteudo: depois };
+  const recusa = ehCitacaoDireta(nova)
+    ? recusaDaCitacaoPosterior(nova.verificacao.descricao, nova.citado, contexto.nomes)
+    : textoDaRecusaPorCalculado(nova, contexto.nomes);
+  return { ok: false, recusa };
 }
