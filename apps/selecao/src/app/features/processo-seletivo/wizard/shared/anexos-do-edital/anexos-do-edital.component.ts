@@ -8,26 +8,23 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProblemI18nService, isApiOk, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
+import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
 import {
-  acompanharLeitura,
   FalhaDeLeituraComponent,
   FileUploadComponent,
   IndicadorDaLeituraDirective,
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
-import { FinalidadeDoDocumentoCodigo, type DocumentoDoAtoDto } from '@uniplus/shared-data/selecao';
+import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { tituloDoPasso } from '../titulo-do-passo';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
 import {
   EXTENSOES_DO_ANEXO,
   LIMITE_DE_ANEXOS,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
   anexoConfirmado,
-  extensaoDoArquivo,
   nomeInicialDoAnexo,
   estadoDoNomeDoAnexo,
   nomeNoDownload,
@@ -36,21 +33,12 @@ import {
 import { AnexosDoEdital } from './envio-do-anexo.service';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
-
-/** Os anexos que o ato da versão vigente publicou, lidos do servidor. */
-type AnexosPublicados =
-  | { readonly estado: 'lendo' }
-  | { readonly estado: 'falha' }
-  | { readonly estado: 'lido'; readonly anexos: readonly DocumentoDoAtoDto[] };
-
-/** Uma linha da consulta, venha do rascunho ou do ato publicado. */
-interface AnexoEmConsulta {
-  readonly chave: string;
-  readonly documentoAPublicarId: string | null;
-  readonly nome: string;
-  readonly arquivo: string;
-  readonly formato: string;
-}
+import {
+  LeituraDosAnexosPublicados,
+  formatoDoArquivo,
+  comoAnexoPublicado,
+  type AnexoEmConsulta,
+} from './leitura-dos-anexos-publicados';
 
 /**
  * Os anexos do edital: arquivos que acompanham o documento oficial e são publicados com ele.
@@ -94,17 +82,14 @@ export class AnexosDoEditalComponent {
   readonly recusa = signal<string | null>(null);
   readonly abrindo = signal<string | null>(null);
   readonly erroDeAbertura = signal<string | null>(null);
-  readonly publicados = signal<AnexosPublicados | null>(null);
-  readonly leituraDosPublicados = acompanharLeitura({
-    falha: computed(() =>
-      this.publicados()?.estado === 'falha'
-        ? 'Não foi possível ler os anexos publicados deste processo.'
-        : null,
-    ),
-    pendente: computed(() => this.publicados()?.estado === 'lendo'),
-    recarregar: () => this.tentarLerPublicadosDeNovo(),
-    destino: tituloDoPasso,
-  });
+  private readonly leitura = new LeituraDosAnexosPublicados(
+    this.store,
+    this.servico,
+    this.publicado,
+    this.atoId,
+  );
+  readonly publicados = this.leitura.publicados;
+  readonly leituraDosPublicados = this.leitura.acompanhamento;
 
   /**
    * O envio de cada anexo, com o arquivo escolhido e onde o fluxo parou. Vive na memória do
@@ -115,9 +100,6 @@ export class AnexosDoEditalComponent {
 
   /** A fila única dos envios: uma nova escolha entra no fim, atrás do que já corre. */
   private fila: Promise<void> = Promise.resolve();
-
-  /** Distingue a leitura dos anexos publicados mais recente da que ficou para trás. */
-  private leituraAtual = 0;
 
   readonly anexos = computed(() => this.store.draft().publicacao.anexos);
   readonly confirmados = computed(() => this.anexos().filter(anexoConfirmado));
@@ -157,7 +139,6 @@ export class AnexosDoEditalComponent {
   constructor() {
     // O arquivo de um processo não vale em outro: trocar o processo em tela esquece os envios.
     effect(() => this.esquecerEnviosDoProcessoAnterior());
-    effect(() => this.acompanharAnexosPublicados());
   }
 
   private esquecerEnviosDoProcessoAnterior(): void {
@@ -166,20 +147,6 @@ export class AnexosDoEditalComponent {
       this.memoria.clear();
       this.recusa.set(null);
       this.erroDeAbertura.set(null);
-    });
-  }
-
-  private acompanharAnexosPublicados(): void {
-    this.store.geracao();
-    const id = this.store.processoSeletivoId();
-    const atoId = this.atoId();
-    const lerPublicados = this.publicado() && id !== null && atoId !== null;
-    untracked(() => {
-      if (!lerPublicados) {
-        this.publicados.set(null);
-        return;
-      }
-      void this.lerPublicados(id, atoId);
     });
   }
 
@@ -357,41 +324,4 @@ export class AnexosDoEditalComponent {
       this.erroDeAbertura.set(this.problemI18n.resolve(desfecho.problem).title);
     }
   }
-
-  tentarLerPublicadosDeNovo(): boolean {
-    const id = this.store.processoSeletivoId();
-    const atoId = this.atoId();
-    if (id === null || atoId === null) return false;
-    void this.lerPublicados(id, atoId);
-    return true;
-  }
-
-  /** Os anexos do ato da versão vigente, entre os atos do processo. */
-  private async lerPublicados(processoId: string, atoId: string): Promise<void> {
-    const geracao = this.store.geracao();
-    const leitura = ++this.leituraAtual;
-    this.publicados.set({ estado: 'lendo' });
-
-    const atos = await this.servico.listarAtos(processoId);
-    if (geracao !== this.store.geracao() || leitura !== this.leituraAtual) return;
-
-    const ato = isApiOk(atos) ? atos.data.find((item) => item.id === atoId) : undefined;
-    this.publicados.set(
-      ato === undefined ? { estado: 'falha' } : { estado: 'lido', anexos: ato.anexos },
-    );
-  }
-}
-
-function formatoDoArquivo(nomeArquivo: string): string {
-  return extensaoDoArquivo(nomeArquivo).toUpperCase();
-}
-
-function comoAnexoPublicado(anexo: DocumentoDoAtoDto): AnexoEmConsulta {
-  return {
-    chave: anexo.documentoAPublicarId,
-    documentoAPublicarId: anexo.documentoAPublicarId,
-    nome: anexo.nomeDeExibicao ?? anexo.nomeArquivo,
-    arquivo: anexo.nomeArquivo,
-    formato: formatoDoArquivo(anexo.nomeArquivo),
-  };
 }

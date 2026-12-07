@@ -17,6 +17,7 @@ const URL_B = 'http://localhost:9000/uniplus-selecao/anexos/b?X-Amz-Signature=b'
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 const ATO_ID = '01960000-0000-7000-0000-0000000005e1';
+const ATO_DA_RETIFICACAO = '01960000-0000-7000-0000-0000000005e2';
 const ROTA_ATOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/atos`;
 const ROTA_DOCUMENTOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar`;
 
@@ -289,11 +290,12 @@ describe('AnexosDoEditalComponent', () => {
     await tick();
     const primeira = controller.expectOne(ROTA_ATOS);
 
-    componente.tentarLerPublicadosDeNovo();
+    fixture.componentRef.setInput('atoId', ATO_DA_RETIFICACAO);
+    fixture.detectChanges();
     await tick();
     const segunda = controller.expectOne(ROTA_ATOS);
 
-    segunda.flush([{ id: ATO_ID, anexos: [] }]);
+    segunda.flush([{ id: ATO_DA_RETIFICACAO, anexos: [] }]);
     await tick();
     expect(componente.publicados()?.estado).toBe('lido');
 
