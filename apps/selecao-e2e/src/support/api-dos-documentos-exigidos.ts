@@ -47,7 +47,6 @@ const REQUISITOS: DocumentoEnviado['requisitos'] = {
     efeitoForaDoPrazo: null,
   },
   validade: null,
-  modelo: null,
 };
 
 const COMUM_AOS_DOCUMENTOS = {

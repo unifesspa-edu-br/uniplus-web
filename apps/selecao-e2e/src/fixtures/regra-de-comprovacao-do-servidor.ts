@@ -35,7 +35,6 @@ const REQUISITOS_DO_ARQUIVO = {
   tamanhoMaximoBytes: 10485760,
   prazoDeEmissao: null,
   validade: null,
-  modelo: null,
 };
 
 function indeferimentoDoDocumento(regra: DocumentoDaRegra): DocumentoDaExigencia['indeferimento'] {

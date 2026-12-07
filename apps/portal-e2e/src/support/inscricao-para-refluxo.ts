@@ -150,22 +150,31 @@ export function inscricao(enviada: boolean): InscricaoDto {
   };
 }
 
-function responder(rota: Route, enviada: boolean): Promise<void> {
+interface CenarioDaInscricao {
+  formulario?: FormularioApresentadoDoProcessoDto;
+  avaliacao?: InscricaoDto['avaliacao'];
+}
+
+function responder(rota: Route, enviada: boolean, cenario: CenarioDaInscricao): Promise<void> {
   const headers = CABECALHOS_DA_API;
   if (rota.request().method() === 'OPTIONS') return rota.fulfill({ status: 204, headers });
   const url = rota.request().url();
   const json = url.endsWith('/formularios')
-    ? [formulario]
+    ? [cenario.formulario ?? formulario]
     : url.endsWith('/avaliacoes')
-      ? avaliacao
-      : inscricao(enviada);
+      ? (cenario.avaliacao ?? avaliacao)
+      : { ...inscricao(enviada), avaliacao: cenario.avaliacao ?? avaliacao };
   return rota.fulfill({ headers, json });
 }
 
-export async function abrirInscricaoParaRefluxo(page: Page, enviada: boolean): Promise<void> {
+export async function abrirInscricaoParaRefluxo(
+  page: Page,
+  enviada: boolean,
+  cenario: CenarioDaInscricao = {},
+): Promise<void> {
   await page.route(
     /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao(?:\/(?:formularios|avaliacoes))?$/,
-    (rota) => responder(rota, enviada),
+    (rota) => responder(rota, enviada, cenario),
   );
   await abrirInscricaoSimulada(page);
 }

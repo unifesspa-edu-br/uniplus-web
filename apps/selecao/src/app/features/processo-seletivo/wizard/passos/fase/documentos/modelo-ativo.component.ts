@@ -29,7 +29,12 @@ import {
       <strong tabindex="-1">Modelo do documento</strong>
       <p>Vale o modelo ativo no momento da publicação ou da retificação do processo.</p>
       <ui-falha-de-leitura titulo="Não foi possível consultar o modelo ativo" [leitura]="leitura" />
-      @if (modelos.isLoading()) {
+      @if (!codigoDoTipo()?.trim()) {
+        <p>
+          O modelo ativo não pode ser consultado porque o tipo de documento desta exigência não foi
+          identificado.
+        </p>
+      } @else if (modelos.isLoading()) {
         <div [uiIndicadorDaLeitura]="leitura">
           <ui-spinner spinnerSize="sm" [decorativo]="true" /> Consultando o modelo ativo…
         </div>

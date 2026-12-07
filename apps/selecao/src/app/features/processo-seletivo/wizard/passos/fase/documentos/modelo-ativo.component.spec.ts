@@ -33,6 +33,14 @@ async function atualizar(fixture: ComponentFixture<ModeloAtivoComponent>): Promi
   return fixture.nativeElement as HTMLElement;
 }
 
+function tentarNovamente(tela: HTMLElement): void {
+  const botao = Array.from(tela.querySelectorAll('button')).find((b) =>
+    b.textContent?.includes('Tentar novamente'),
+  );
+  expect(botao).toBeTruthy();
+  botao?.click();
+}
+
 describe('ModeloAtivoComponent', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -52,6 +60,7 @@ describe('ModeloAtivoComponent', () => {
 
   it('mostra o modelo do código, formatos e link público', async () => {
     const fixture = await abrir('RESIDENCIA');
+    expect(fixture.nativeElement.textContent).toContain('Consultando o modelo ativo');
     TestBed.inject(HttpTestingController)
       .expectOne(URL)
       .flush([{ ...MODELO, codigoDoTipoDeDocumento: 'OUTRO', nome: 'Outro' }, MODELO]);
@@ -76,7 +85,11 @@ describe('ModeloAtivoComponent', () => {
   it('não consulta nem afirma ausência quando o código está ausente', async () => {
     const fixture = await abrir();
     TestBed.inject(HttpTestingController).expectNone(URL);
-    expect((await atualizar(fixture)).textContent).not.toContain('Não há modelo ativo');
+    const texto = (await atualizar(fixture)).textContent;
+    expect(texto).toContain(
+      'O modelo ativo não pode ser consultado porque o tipo de documento desta exigência não foi identificado.',
+    );
+    expect(texto).not.toContain('Não há modelo ativo');
   });
 
   it('informa falha sem afirmar ausência', async () => {
@@ -87,6 +100,11 @@ describe('ModeloAtivoComponent', () => {
     const tela = await atualizar(fixture);
     expect(tela.textContent).toContain('Não foi possível consultar o modelo ativo');
     expect(tela.textContent).not.toContain('Não há modelo ativo');
+    tentarNovamente(tela);
+    fixture.detectChanges();
+    await Promise.resolve();
+    TestBed.inject(HttpTestingController).expectOne(URL).flush([MODELO]);
+    expect((await atualizar(fixture)).textContent).toContain('Declaração de residência');
   });
 
   it('mostra a mensagem da recusa da API', async () => {

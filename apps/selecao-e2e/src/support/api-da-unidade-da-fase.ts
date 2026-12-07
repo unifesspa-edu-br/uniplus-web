@@ -185,6 +185,5 @@ async function atenderOProcesso(route: Route, capturado: Capturado): Promise<voi
 
 export async function mockarApi(page: Page, capturado: Capturado): Promise<void> {
   await mockarCatalogos(page);
-  await responderCatalogos(page, [['configuracao/modelos-documento', []]], CORS);
   await page.route(ROTA_DO_PROCESSO, (route: Route) => atenderOProcesso(route, capturado));
 }
