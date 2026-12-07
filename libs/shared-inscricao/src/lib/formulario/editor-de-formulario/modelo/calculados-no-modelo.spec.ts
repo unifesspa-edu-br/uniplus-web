@@ -40,6 +40,43 @@ function formulario(origem: string, calculado: string) {
   });
 }
 
+function documentoDeGrupo(origem: string) {
+  const documento = {
+    faseCodigo: 'INSCRICAO',
+    tipoDocumentoCodigo: 'COMPROVANTE',
+    obrigatorio: true,
+    quando: origem === 'quando' ? exibidoQuando('NASCIMENTO') : null,
+    porOpcao: origem === 'por opção' ? { dadoCodigo: 'NASCIMENTO', exceto: [] } : null,
+    consequenciaDoDescumprimento: null,
+    basesLegais: null,
+  };
+  const atual = conteudo({
+    itens: [item('NASCIMENTO', 0, 'S1')],
+    gruposDeDocumentos: [{ quantidadeMinima: 1, indeferimento: null, documentos: [documento] }],
+  });
+  return atual;
+}
+
+function formularioComCitacaoDiretaECalculada() {
+  const atual = conteudo({
+    paginas: [secao('S1', 0)],
+    itens: [
+      item('NASCIMENTO', 0, 'S1'),
+      item('OUTRO', 1, 'S1', {
+        regras: {
+          exibicao: [
+            [
+              { dado: 'NASCIMENTO', operador: 'IGUAL', valor: true },
+              { dado: 'IDADE', operador: 'IGUAL', valor: true },
+            ],
+          ],
+        },
+      }),
+    ],
+  });
+  return atual;
+}
+
 describe('dependências de dados calculados no modelo', () => {
   it('recusa remover campo de origem de calculado indireto', () => {
     const atual = { ...formulario('ENSINO', 'COTAS'), pressupostos: ['ESCOLA'] };
@@ -91,19 +128,7 @@ describe('dependências de dados calculados no modelo', () => {
   it.each(['quando', 'por opção'])(
     'recusa citação direta por documento de grupo em %s',
     (origem) => {
-      const documento = {
-        faseCodigo: 'INSCRICAO',
-        tipoDocumentoCodigo: 'COMPROVANTE',
-        obrigatorio: true,
-        quando: origem === 'quando' ? exibidoQuando('NASCIMENTO') : null,
-        porOpcao: origem === 'por opção' ? { dadoCodigo: 'NASCIMENTO', exceto: [] } : null,
-        consequenciaDoDescumprimento: null,
-        basesLegais: null,
-      };
-      const atual = conteudo({
-        itens: [item('NASCIMENTO', 0, 'S1')],
-        gruposDeDocumentos: [{ quantidadeMinima: 1, indeferimento: null, documentos: [documento] }],
-      });
+      const atual = documentoDeGrupo(origem);
       expect(removerItem(atual, 'NASCIMENTO', contexto)).toEqual({
         ok: false,
         recusa:
@@ -210,22 +235,7 @@ describe('dependências de dados calculados no modelo', () => {
     expect(moverItem(formulario('ESCOLA', 'EGRESSO'), 'ESCOLA', 1, contexto).ok).toBe(true);
   });
   it('prefere a citação direta ao calculado ao mover', () => {
-    const atual = conteudo({
-      paginas: [secao('S1', 0)],
-      itens: [
-        item('NASCIMENTO', 0, 'S1'),
-        item('OUTRO', 1, 'S1', {
-          regras: {
-            exibicao: [
-              [
-                { dado: 'NASCIMENTO', operador: 'IGUAL', valor: true },
-                { dado: 'IDADE', operador: 'IGUAL', valor: true },
-              ],
-            ],
-          },
-        }),
-      ],
-    });
+    const atual = formularioComCitacaoDiretaECalculada();
     expect(moverItem(atual, 'NASCIMENTO', 1, contexto)).toEqual({
       ok: false,
       recusa:

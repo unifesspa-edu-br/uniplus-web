@@ -13,6 +13,9 @@ import {
 import { moverEntrada, moverItem, removerItem } from './itens';
 import type { RestricaoDeValor } from './tipos';
 
+const contextoVazio = contextoDaRemocao();
+const contextoComNomes = () => ({ ...contextoDaRemocao(), nomes: NOMES });
+
 describe('moverItem', () => {
   const base = conteudo({
     paginas: [secao('S1', 0), REVISAO],
@@ -109,9 +112,7 @@ describe('moverItem', () => {
       itens: [item('B', 0, 'S1', { regras: { exibicao: exibidoQuando('A') } }), item('C', 1, 'S1')],
     });
 
-    expect(moverItem(comPressuposto, 'B', 1, { ...contextoDaRemocao(), nomes: NOMES }).ok).toBe(
-      true,
-    );
+    expect(moverItem(comPressuposto, 'B', 1, contextoComNomes()).ok).toBe(true);
   });
 });
 
@@ -123,11 +124,7 @@ describe('moverEntrada', () => {
       grupos: [grupoDeExemplo()],
     });
 
-    const resultado = moverEntrada(atual, { tipo: 'grupo', codigo: 'FAMILIA' }, -1, {
-      nomes: new Map(),
-      catalogoDasDependencias: [],
-      dadosCalculadosSemDependencias: new Set(),
-    });
+    const resultado = moverEntrada(atual, { tipo: 'grupo', codigo: 'FAMILIA' }, -1, contextoVazio);
 
     expect(
       resultado.ok && [resultado.conteudo.grupos?.[0].ordem, resultado.conteudo.itens?.[0].ordem],

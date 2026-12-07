@@ -27,6 +27,20 @@ const entradas: EntradasDoEditor = {
   tiposDeRestricao: SEM_TIPOS_DE_RESTRICAO,
 };
 
+function entradasComDocumentoNegado() {
+  const documento = {
+    faseCodigo: 'INSCRICAO',
+    tipoDocumentoCodigo: 'COMPROVANTE',
+    obrigatorio: true,
+    quando: exibidoQuando('CAMPO', 'DIFERENTE'),
+    consequenciaDoDescumprimento: null,
+    basesLegais: null,
+  };
+  const base = { ...entradas, conteudo: conteudo({ itens: [item('CAMPO', 0, 'S1')] }) };
+  const grupo = { quantidadeMinima: 1, indeferimento: null, documentos: [documento] };
+  return { documento, base, grupo };
+}
+
 describe('dependências no contexto do editor', () => {
   it('expõe o catálogo e os calculados conhecidos antes de tudo no modelo', () => {
     const contexto = contextoDoEditor(entradas);
@@ -45,25 +59,14 @@ describe('dependências no contexto do editor', () => {
 });
 
 it('exige resposta para o campo citado por negação em documento de grupo e em documento avulso', () => {
-  const documento = {
-    faseCodigo: 'INSCRICAO',
-    tipoDocumentoCodigo: 'COMPROVANTE',
-    obrigatorio: true,
-    quando: exibidoQuando('CAMPO', 'DIFERENTE'),
-    consequenciaDoDescumprimento: null,
-    basesLegais: null,
-  };
-  const base = { ...entradas, conteudo: conteudo({ itens: [item('CAMPO', 0, 'S1')] }) };
+  const { documento, base, grupo } = entradasComDocumentoNegado();
   const avulso = contextoDoEditor({
     ...base,
     conteudo: { ...base.conteudo, documentosExigidos: [documento] },
   });
   const emGrupo = contextoDoEditor({
     ...base,
-    conteudo: {
-      ...base.conteudo,
-      gruposDeDocumentos: [{ quantidadeMinima: 1, indeferimento: null, documentos: [documento] }],
-    },
+    conteudo: { ...base.conteudo, gruposDeDocumentos: [grupo] },
   });
   expect(avulso.exigemResposta).toEqual(new Set(['CAMPO']));
   expect(emGrupo.exigemResposta).toEqual(avulso.exigemResposta);
