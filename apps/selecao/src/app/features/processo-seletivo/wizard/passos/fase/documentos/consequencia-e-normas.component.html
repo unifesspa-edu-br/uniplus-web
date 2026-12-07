@@ -19,9 +19,9 @@
     }
   </select>
   @if (opcaoDaOrientacao(); as opcao) {
-    <span class="field__hint" [id]="idDaConsequencia() + '-orientacao'"
-      >Para documento opcional, escolha «{{ opcao.rotulo }}».</span
-    >
+    <div class="field__hint" [id]="idDaConsequencia() + '-orientacao'">
+      Para documento opcional, escolha «{{ opcao.rotulo }}».
+    </div>
   }
   <ui-ajuda-da-opcao [id]="idDaConsequencia() + '-ajuda'" [descricao]="descricao()" />
   <ui-recusa-do-campo [id]="idDaConsequencia() + '-recusas'" [recusas]="recusasDaConsequencia()" />

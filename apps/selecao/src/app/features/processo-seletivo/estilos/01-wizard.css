@@ -55,6 +55,15 @@
   line-height: var(--leading-snug);
 }
 
+.sel-processo fieldset {
+  min-width: 0;
+}
+
+/* Num grupo que encolhe, a palavra maior que a largura disponível quebra em vez de ser cortada. */
+.sel-processo fieldset :is(.checkbox, .radio) {
+  overflow-wrap: anywhere;
+}
+
 /* No celular, a margem lateral do passo acompanha a da barra de etapas. Com 40 px de cada
    lado, os cartões aninhados (quadro > cascata > origem) ficavam com menos de 200 px úteis. */
 @media (max-width: 479px) {
