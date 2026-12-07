@@ -10,25 +10,29 @@
     [id]="idBase() + '-formatos-recusas'"
     [recusas]="recusasParaExibir(recusasDaLista())"
   />
-  <label
-    ><input
-      type="radio"
-      [id]="idBase() + '-qualquer'"
-      [name]="idBase() + '-formatos'"
-      [checked]="formatos().tipo === 'qualquer'"
-      (change)="escolherQualquer()"
-    />
-    Qualquer formato</label
-  >
-  <label
-    ><input
-      type="radio"
-      [name]="idBase() + '-formatos'"
-      [checked]="formatos().tipo === 'lista'"
-      (change)="escolherLista()"
-    />
-    Somente estes formatos</label
-  >
+  <div class="field">
+    <label class="radio">
+      <input
+        type="radio"
+        [id]="idBase() + '-qualquer'"
+        [name]="idBase() + '-formatos'"
+        [checked]="formatos().tipo === 'qualquer'"
+        (change)="escolherQualquer()"
+      />
+      <span class="radio__dot" aria-hidden="true"></span>
+      Qualquer formato
+    </label>
+    <label class="radio">
+      <input
+        type="radio"
+        [name]="idBase() + '-formatos'"
+        [checked]="formatos().tipo === 'lista'"
+        (change)="escolherLista()"
+      />
+      <span class="radio__dot" aria-hidden="true"></span>
+      Somente estes formatos
+    </label>
+  </div>
   @if (formatos().tipo === 'lista') {
     @if (catalogo.situacao() === 'carregando') {
       <p>Carregando formatos...</p>
@@ -36,14 +40,15 @@
     <ui-falha-de-leitura-do-campo [leitura]="leitura" />
     @for (opcao of catalogo.formatos(); track opcao.codigo) {
       <div class="form-field">
-        <label
-          ><input
+        <label class="checkbox">
+          <input
             type="checkbox"
             [checked]="selecionado(opcao.codigo)"
             (change)="alternar(opcao.codigo, $event)"
           />
-          {{ opcao.rotulo }}</label
-        >
+          <span class="checkbox__box" aria-hidden="true"></span>
+          {{ opcao.rotulo }}
+        </label>
         @if (selecionado(opcao.codigo)) {
           <label [attr.for]="idBase() + '-' + opcao.codigo"
             >Tamanho máximo para {{ opcao.rotulo }} (MB), opcional</label

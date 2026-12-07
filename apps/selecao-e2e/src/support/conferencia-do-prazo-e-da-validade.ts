@@ -1,13 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 import type { ExigenciasGravadas } from './api-das-exigencias-do-processo';
 import { conferirAcessibilidade, tabularAte } from './cenario-das-regras-de-comprovacao';
+import { marcarOpcao } from './opcoes-do-design-system';
 
 export async function abrirDocumento(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'RG', exact: true }).click();
 }
 
 export async function preencherPrazo(page: Page): Promise<void> {
-  await page.getByLabel('Com prazo', { exact: true }).check();
+  await marcarOpcao(page, page.getByLabel('Com prazo', { exact: true }));
   await page.getByLabel('Prazo', { exact: true }).fill('30');
   await page.getByLabel('Unidade do prazo').selectOption('DIAS');
   await page.getByLabel('Data de referência', { exact: true }).selectOption('FIM_DAS_INSCRICOES');

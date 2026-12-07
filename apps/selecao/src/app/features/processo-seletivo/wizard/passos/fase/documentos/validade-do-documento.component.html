@@ -5,18 +5,21 @@
   <legend>Validade do documento</legend>
   <p class="field__hint" [id]="idBase() + '-ajuda'">A escolha é obrigatória antes de publicar.</p>
   <ui-recusa-do-campo [id]="idBase() + '-escolha-recusas'" [recusas]="recusasDoCampo('escolha')" />
-  @for (opcao of escolhas.escolhasDaValidade(); track opcao.codigo) {
-    <label
-      ><input
-        type="radio"
-        [name]="idBase() + '-escolha'"
-        [id]="idBase() + '-' + opcao.codigo"
-        [checked]="validade()?.escolha === opcao.codigo"
-        (change)="escolher(opcao.codigo)"
-      />
-      {{ opcao.rotulo }}</label
-    >
-  }
+  <div class="field">
+    @for (opcao of escolhas.escolhasDaValidade(); track opcao.codigo) {
+      <label class="radio">
+        <input
+          type="radio"
+          [name]="idBase() + '-escolha'"
+          [id]="idBase() + '-' + opcao.codigo"
+          [checked]="validade()?.escolha === opcao.codigo"
+          (change)="escolher(opcao.codigo)"
+        />
+        <span class="radio__dot" aria-hidden="true"></span>
+        {{ opcao.rotulo }}
+      </label>
+    }
+  </div>
   <ui-falha-de-leitura-do-campo [leitura]="leituraDeEscolhas" />
   @if (validade()?.escolha === 'EXIGE_DOCUMENTO_VALIDO') {
     <sel-referencia-de-data
