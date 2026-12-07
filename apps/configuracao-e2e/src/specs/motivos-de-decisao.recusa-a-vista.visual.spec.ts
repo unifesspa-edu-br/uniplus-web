@@ -57,6 +57,7 @@ test.describe('Novo motivo de decisão — a recusa leva a visão ao primeiro av
 
     const aviso = painel.locator('.uni-drawer__body > ui-alert').first();
     await expect(aviso).toBeVisible();
+    await expect(aviso).toContainText('Mesma Idempotency-Key reusada com body diferente');
     await esperarVisivelAcimaDoRodape(aviso, painel);
   });
 

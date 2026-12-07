@@ -24,8 +24,12 @@ export const ENVIO_SEM_CONFIRMACAO: Resposta = {
 
 /** Recusa sem tratamento próprio, sem bloqueio dos campos: a tela mostra só o aviso de erro. */
 export const RECUSA_DO_SERVIDOR: Resposta = {
-  status: 409,
-  corpo: problema(409, 'uniplus.selecao.motivo_de_decisao.codigo_ja_existe', 'Conflito'),
+  status: 422,
+  corpo: problema(
+    422,
+    'uniplus.idempotency.body_mismatch',
+    'Mesma Idempotency-Key reusada com body diferente',
+  ),
 };
 
 export interface CaixaNaTela {
