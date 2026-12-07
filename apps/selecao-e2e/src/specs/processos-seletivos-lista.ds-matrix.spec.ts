@@ -71,7 +71,9 @@ test.describe('Listagem de processos seletivos — matriz DS @ds', () => {
   test('não transborda horizontalmente no estado vazio', async ({ page }) => {
     await responderLista(page, []);
     await page.goto('/processo-seletivo');
-    await expect(page.getByText('Nenhum processo seletivo cadastrado')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Nenhum processo seletivo cadastrado' }),
+    ).toBeVisible();
 
     expect(await transbordo(page)).toBe(false);
   });
