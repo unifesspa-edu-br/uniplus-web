@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
+import { mockarCatalogos } from '../fixtures/catalogos-do-cronograma';
 
 /**
  * Quando o servidor recusa um pedido por falta de sessão, a pessoa vê o aviso de que a sessão
@@ -94,5 +95,54 @@ test.describe('Sessão encerrada', () => {
     expect((await pedido).isNavigationRequest()).toBe(true);
     await expect(page).toHaveURL('http://localhost:4202/processos');
     await expect(page.locator('main')).toHaveText('Consulta pública de processos');
+  });
+
+  test('"Agora não" fecha o aviso e devolve a página já aberta', async ({ page }) => {
+    await page.route('**/api/**', (rota) =>
+      rota.fulfill({
+        status: rota.request().method() === 'OPTIONS' ? 204 : 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-headers': '*',
+          'access-control-allow-methods': '*',
+        },
+        body: rota.request().method() === 'OPTIONS' ? undefined : '[]',
+        contentType: 'application/json',
+      }),
+    );
+    await mockarCatalogos(page);
+    await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
+    let sessaoExpirada = false;
+    await page.route('**/api/configuracao/tipos-processo*', (rota) =>
+      rota.request().method() === 'OPTIONS'
+        ? rota.fulfill({
+            status: 204,
+            headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+          })
+        : rota.fulfill({
+            status: sessaoExpirada ? 401 : 500,
+            contentType: 'application/problem+json',
+            headers: { 'access-control-allow-origin': '*' },
+            body: JSON.stringify({
+              title: 'Falha na consulta',
+              status: sessaoExpirada ? 401 : 500,
+            }),
+          }),
+    );
+    await page.goto(ROTA);
+    const titulo = page.getByRole('heading', { level: 1 });
+    await expect(titulo).toBeVisible();
+    const rotaAberta = page.url();
+    sessaoExpirada = true;
+    await page
+      .locator('sel-step-tipo-processo')
+      .getByRole('button', { name: 'Tentar novamente' })
+      .click();
+    const aviso = page.getByRole('dialog', { name: 'Sua sessão foi encerrada' });
+    await expect(aviso).toBeVisible();
+    await aviso.getByRole('button', { name: 'Agora não' }).click();
+    await expect(aviso).toBeHidden();
+    await expect(page).toHaveURL(rotaAberta);
+    await expect(titulo).toBeVisible();
   });
 });
