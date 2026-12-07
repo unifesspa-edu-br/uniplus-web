@@ -4,6 +4,7 @@ import {
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
+import { contarConsultasDeModelos } from './documentos/modelos-documento.testing';
 import { CatalogoDeDocumentos } from '../cronograma/catalogos/catalogo-de-documentos.service';
 import {
   identificadorDaRegra,
@@ -13,14 +14,6 @@ import {
   ID_RG,
 } from './fase-passo.testing';
 import { fase, ID_CPF, ID_HOMOLOGACAO, TIPOS_DOCUMENTO } from './fase.testing';
-
-function consultas(tela: ContextoDaFase): number {
-  const pedidos = tela.controller.match((pedido) =>
-    pedido.url.endsWith('/api/configuracao/modelos-documento'),
-  );
-  pedidos.filter((pedido) => !pedido.cancelled).forEach((pedido) => pedido.flush([]));
-  return pedidos.length;
-}
 
 function preparar(tela: ContextoDaFase): void {
   TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([
@@ -45,13 +38,13 @@ function alterarCampos(tela: ContextoDaFase): void {
   const id = identificadorDaRegra(tela.exigencias(), ID_CPF);
   tela.editor().escolherObrigatoriedade(id, 'nao');
   tela.detectar();
-  expect(consultas(tela)).toBe(0);
+  expect(contarConsultasDeModelos(tela.controller)).toBe(0);
   tela.editor().definirBasesLegais(id, [umaNorma({ referencia: 'Norma de teste' })]);
   tela.detectar();
-  expect(consultas(tela)).toBe(0);
+  expect(contarConsultasDeModelos(tela.controller)).toBe(0);
   tela.documentos().filtroDoPublico.set('todo-candidato');
   tela.detectar();
-  expect(consultas(tela)).toBe(0);
+  expect(contarConsultasDeModelos(tela.controller)).toBe(0);
 }
 
 describe('Consultas aos modelos dentro da fase', () => {
@@ -62,18 +55,18 @@ describe('Consultas aos modelos dentro da fase', () => {
 
   it('consulta apenas quando um editor é criado', () => {
     preparar(tela);
-    expect(consultas(tela)).toBe(0);
+    expect(contarConsultasDeModelos(tela.controller)).toBe(0);
     alternar(tela, ID_CPF);
-    expect(consultas(tela)).toBe(1);
+    expect(contarConsultasDeModelos(tela.controller)).toBe(1);
     alterarCampos(tela);
     alternar(tela, ID_CPF);
     alternar(tela, ID_CPF);
-    expect(consultas(tela)).toBe(1);
+    expect(contarConsultasDeModelos(tela.controller)).toBe(1);
     alternar(tela, ID_RG);
-    expect(consultas(tela)).toBe(1);
+    expect(contarConsultasDeModelos(tela.controller)).toBe(1);
     tela.abrirFase(ID_HOMOLOGACAO);
     tela.abrirFase(fase({}).tipoFaseId);
-    expect(consultas(tela)).toBe(2);
+    expect(contarConsultasDeModelos(tela.controller)).toBe(2);
   });
 
   it('não consulta modelos no processo publicado', async () => {
@@ -98,6 +91,6 @@ describe('Consultas aos modelos dentro da fase', () => {
     const detalhe = tela.nativo.querySelector('[role="group"][aria-label="Detalhe de CPF"]');
     expect(detalhe?.textContent).toContain('Sem modelo');
     expect(tela.nativo.querySelectorAll('sel-modelo-ativo')).toHaveLength(0);
-    expect(consultas(tela)).toBe(0);
+    expect(contarConsultasDeModelos(tela.controller)).toBe(0);
   });
 });
