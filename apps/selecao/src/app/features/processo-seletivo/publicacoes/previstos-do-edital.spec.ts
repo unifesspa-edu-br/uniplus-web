@@ -104,8 +104,20 @@ describe('atoQueACorrecaoCorrige', () => {
   });
 
   it('aponta a correção mais recente da cadeia, e não a original', () => {
-    const original = ato('original');
-    const errata1 = ato('errata-1', { atoCorrigidoId: 'original' });
+    const correcao = (atoId: string) => ({
+      atoId,
+      tipoNome: 'Errata',
+      numero: null,
+      natureza: {
+        codigo: 'ERRATA' as NonNullable<AtoDoProcessoDto['corrigidaPor']>['natureza']['codigo'],
+        rotulo: 'Errata',
+      },
+    });
+    const original = ato('original', { corrigidaPor: correcao('errata-1') });
+    const errata1 = ato('errata-1', {
+      atoCorrigidoId: 'original',
+      corrigidaPor: correcao('errata-2'),
+    });
     const errata2 = ato('errata-2', { atoCorrigidoId: 'errata-1' });
 
     const corrigido = atoQueACorrecaoCorrige(

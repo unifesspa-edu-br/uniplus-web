@@ -3,8 +3,13 @@
   class="btn btn--tertiary btn--sm"
   [attr.aria-disabled]="abrindo() !== null ? 'true' : null"
   [attr.aria-busy]="abrindo() === documento().documentoAPublicarId || null"
-  [attr.aria-label]="'Abrir ' + tipo() + ' ' + nomeDoDocumento(documento()) + ' (abre em nova aba)'"
+  [attr.aria-label]="
+    (texto() ?? 'Abrir ' + tipo() + ' ' + nomeDoDocumento(documento())) + ' (abre em nova aba)'
+  "
   (click)="solicitarAbertura()"
 >
-  {{ abrindo() === documento().documentoAPublicarId ? 'Abrindo…' : nomeDoDocumento(documento()) }}
+  {{
+    texto() ??
+      (abrindo() === documento().documentoAPublicarId ? 'Abrindo…' : nomeDoDocumento(documento()))
+  }}
 </button>

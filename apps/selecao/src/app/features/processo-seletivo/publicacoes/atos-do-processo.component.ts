@@ -2,9 +2,19 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import type { AtoDoProcessoDto } from '@uniplus/shared-data/selecao';
 import { EmptyStateComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import {
+  avisoDePublicacaoCorrigida,
+  avisoDePublicacaoSubstituida,
+  formatarDataBr,
+} from '@uniplus/shared-utils';
 
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { ArquivosDoAtoComponent } from './arquivos-do-ato.component';
+import { BotaoAbrirDocumentoComponent } from './botao-abrir-documento.component';
+
+function naturezaDaCorrecao(codigo: 'RETIFICACAO' | 'ERRATA'): 'retificacao' | 'errata' {
+  return codigo === 'RETIFICACAO' ? 'retificacao' : 'errata';
+}
 
 /**
  * Os atos publicados pelo processo — o edital, as retificações e os documentos avulsos —, cada um
@@ -14,7 +24,7 @@ import { ArquivosDoAtoComponent } from './arquivos-do-ato.component';
 @Component({
   selector: 'sel-atos-do-processo',
   standalone: true,
-  imports: [ArquivosDoAtoComponent, DateBrPipe, EmptyStateComponent],
+  imports: [ArquivosDoAtoComponent, BotaoAbrirDocumentoComponent, DateBrPipe, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './atos-do-processo.component.html',
   styleUrl: './atos-do-processo.component.css',
@@ -35,15 +45,6 @@ export class AtosDoProcessoComponent {
     () => new Set(this.corrigiveis().map((ato) => ato.id)),
   );
   private readonly porId = computed(() => new Map(this.atos().map((ato) => [ato.id, ato])));
-  private readonly corretorDe = computed(
-    () =>
-      new Map(
-        this.atos().flatMap((ato) =>
-          ato.atoCorrigidoId === null ? [] : [[ato.atoCorrigidoId, ato] as const],
-        ),
-      ),
-  );
-
   protected admiteCorrecao(ato: AtoDoProcessoDto): boolean {
     return this.idsCorrigiveis().has(ato.id);
   }
@@ -53,8 +54,20 @@ export class AtosDoProcessoComponent {
     return ato.atoCorrigidoId === null ? undefined : this.porId().get(ato.atoCorrigidoId);
   }
 
-  /** O ato que corrige este, quando há. */
-  protected corretorDoAto(ato: AtoDoProcessoDto): AtoDoProcessoDto | undefined {
-    return this.corretorDe().get(ato.id);
+  protected avisoDaCorrecao(correcao: NonNullable<AtoDoProcessoDto['corrigidaPor']>) {
+    return avisoDePublicacaoCorrigida(
+      naturezaDaCorrecao(correcao.natureza.codigo),
+      rotuloDoAto(correcao),
+    );
+  }
+
+  protected avisoDaSubstituicao(
+    substituicao: NonNullable<AtoDoProcessoDto['substituidaPor']>,
+  ): string {
+    return avisoDePublicacaoSubstituida(formatarDataBr(substituicao.dataDoAto));
+  }
+
+  protected documentoDoAto(id: string) {
+    return this.porId().get(id)?.documentoPrincipal;
   }
 }

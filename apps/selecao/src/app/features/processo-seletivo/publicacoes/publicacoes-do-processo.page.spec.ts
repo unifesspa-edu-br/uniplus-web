@@ -1,5 +1,8 @@
 import { By } from '@angular/platform-browser';
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  SituacaoDoProcessoSeletivoCodigo,
+  type AtoDoProcessoDto,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PublicarDocumentoComponent } from './publicar-documento.component';
@@ -27,7 +30,18 @@ describe('PublicacoesDoProcessoPage — atos publicados', () => {
   afterEach(() => pagina.controller.verify());
 
   it('liga a errata ao aviso e deixa de oferecer "Corrigir" no aviso original', async () => {
-    const aviso = ato('aviso', { numero: '01/2026' });
+    const aviso = ato('aviso', {
+      numero: '01/2026',
+      corrigidaPor: {
+        atoId: 'errata',
+        tipoNome: 'Errata',
+        numero: null,
+        natureza: {
+          codigo: 'ERRATA' as NonNullable<AtoDoProcessoDto['corrigidaPor']>['natureza']['codigo'],
+          rotulo: 'Errata',
+        },
+      },
+    });
     const errata = ato('errata', {
       tipoCodigo: 'ERRATA',
       tipoNome: 'Errata',
@@ -41,7 +55,7 @@ describe('PublicacoesDoProcessoPage — atos publicados', () => {
     expect(linhaDaErrata.textContent).toContain('Corrige: Aviso nº 01/2026');
     expect(linhaDaErrata.textContent).toContain('Motivo: Corrige a data.');
     expect(temCorrigir(linhaDaErrata)).toBe(true);
-    expect(linhaDoAviso.textContent).toContain('Corrigido por: Errata');
+    expect(linhaDoAviso.textContent).toContain('Teve errata: Errata');
     expect(temCorrigir(linhaDoAviso)).toBe(false);
   });
 
