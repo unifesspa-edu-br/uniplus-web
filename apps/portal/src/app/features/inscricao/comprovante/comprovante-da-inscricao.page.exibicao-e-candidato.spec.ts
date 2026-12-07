@@ -137,9 +137,7 @@ describe('ComprovanteDaInscricaoPage', () => {
       expect(dado(laudo, 'Exigência')).toBe('Obrigatório');
       expect(dado(laudo, 'Situação')).toBe('Atendido');
       expect(dado(laudo, 'Consequência de não atender')).toBe('Indeferimento da inscrição');
-      expect(laudo.querySelector('li')?.textContent?.replace(/\s+/g, ' ')).toContain(
-        'PDF · 2 KB',
-      );
+      expect(laudo.querySelector('li')?.textContent?.replace(/\s+/g, ' ')).toContain('PDF · 2 KB');
       expect(laudo.querySelector('code[title]')?.textContent).toBe('f0e1d2c3…ccddeeff');
       expect(laudo.querySelector('details code')?.textContent).toBe(HASH);
       expect(dado(atestado, 'Exigência')).toBe('Facultativo');
