@@ -61,7 +61,7 @@ export interface components {
             /** @description Título do ato que corrigiu a publicação. */
             readonly titulo: string;
             /** @description Retificação quando a correção criou nova versão da configuração; errata nos demais casos. */
-            readonly natureza: components["schemas"]["NaturezaDaCorrecao"];
+            readonly natureza: components["schemas"]["NaturezaDaCorrecaoDoEvento"];
             /**
              * Format: uri
              * @description Endereço do documento principal; nulo enquanto a cópia ao acervo não terminou ou o ato não foi divulgado.
@@ -95,7 +95,7 @@ export interface components {
             readonly substituidaPor?: null | components["schemas"]["SubstituicaoDoEventoResponse"];
         };
         /** @enum {string} */
-        readonly NaturezaDaCorrecao: NaturezaDaCorrecao;
+        readonly NaturezaDaCorrecaoDoEvento: NaturezaDaCorrecaoDoEvento;
         /** @enum {string} */
         readonly PapelDoDocumento: PapelDoDocumento;
         readonly PingResponse: {
@@ -261,7 +261,7 @@ export interface operations {
         };
     };
 }
-export enum NaturezaDaCorrecao {
+export enum NaturezaDaCorrecaoDoEvento {
     retificacao = "retificacao",
     errata = "errata"
 }
