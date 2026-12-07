@@ -121,7 +121,7 @@ export class VersoesDoPerfilApi {
   confirmarDocumento(
     perfilId: string,
     versaoId: string,
-    etag: string | null,
+    etag: string,
   ): Observable<ApiResult<DocumentoDaVersaoDto>> {
     return this.http.post<ApiResult<DocumentoDaVersaoDto>>(
       `${this.documento(perfilId, versaoId)}/confirmacao`,
