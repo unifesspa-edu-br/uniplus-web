@@ -22,14 +22,16 @@ let proximoId = 0;
   styles: `
     .regras-das-modalidades__lista {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2);
       margin: 0;
     }
     .regras-das-modalidades__lista dd {
       margin: 0;
     }
-    .regras-das-modalidades__lista dt {
-      overflow-wrap: break-word;
+    .regras-das-modalidades__lista dt,
+    .regras-das-modalidades__lista dd {
+      overflow-wrap: anywhere;
     }
   `,
   template: `

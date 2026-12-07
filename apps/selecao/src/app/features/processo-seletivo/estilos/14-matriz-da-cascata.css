@@ -113,6 +113,20 @@
   }
 }
 
+/* Em 320 px, a faixa dos botões flutuantes deixa 224 px ao passo.
+   O cartão do quadro, que contém a cascata, reduz o recuo lateral para dar largura à matriz. */
+@media (max-width: 479px) {
+  .step-card:has(> sel-cascata-remanejamento) {
+    padding-inline: var(--space-2);
+  }
+
+  .step-card .table-responsive .cascata-matriz tbody tr {
+    border-inline: 0;
+    border-radius: 0;
+    padding-inline: 0;
+  }
+}
+
 /* A origem é a âncora da linha: fica presa à esquerda quando a matriz precisa
    rolar na horizontal, senão o operador perde de quem é a linha que está lendo.
 
