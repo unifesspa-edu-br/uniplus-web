@@ -118,7 +118,6 @@ export class SimulacaoDoProcessoPage {
           ...documento.formatos,
           lista: documento.formatos.lista?.map((f) => f.rotulo) ?? null,
         },
-        modelo: documento.modelo as unknown as DocumentoExigido['modelo'],
       })) ?? null,
   );
 

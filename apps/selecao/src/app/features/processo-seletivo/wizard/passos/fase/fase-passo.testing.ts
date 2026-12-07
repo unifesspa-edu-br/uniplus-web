@@ -105,7 +105,15 @@ export function usarFase(aoMontar: (contexto: ContextoDaFase) => void): void {
     atual.controller
       .match((pedido) => pedido.url.includes('/vocabularios/'))
       .forEach((requisicao) => requisicao.flush([]));
+    responderModelos(atual.controller);
     responderALeituraDosMotivos(atual.controller);
     atual.controller.verify();
   });
+}
+
+function responderModelos(controller: ContextoDaFase['controller']): void {
+  controller
+    .match((pedido) => pedido.url.endsWith('/api/configuracao/modelos-documento'))
+    .filter((requisicao) => !requisicao.cancelled)
+    .forEach((requisicao) => requisicao.flush([]));
 }

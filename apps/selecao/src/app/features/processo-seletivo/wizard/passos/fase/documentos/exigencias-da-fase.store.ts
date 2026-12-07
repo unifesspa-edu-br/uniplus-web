@@ -150,6 +150,13 @@ export class ExigenciasDaFaseStore {
     return exigenciaNova(id, codigo, this.catalogoDeDocumentos.tipoDocumentoPorId().get(id));
   }
 
+  codigoDoTipo(id: string): string | undefined {
+    return (
+      this.exigenciaDoDocumento(id).tipoDocumentoCodigo ??
+      this.catalogoDeDocumentos.tipoDocumentoPorId().get(this.tipoDoDocumento(id))?.codigo
+    );
+  }
+
   /**
    * As etapas em que esta fase se subdivide, na ordem em que acontecem — vazio quando
    * a fase não tem nenhuma, que é quando o documento só pode ser da fase inteira.

@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, type TemplateRef, input } from '@angular/core';
 
+import type { ModeloDocumentalCertameDto } from '@uniplus/shared-data/selecao';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
@@ -27,14 +28,7 @@ export interface DocumentoExigido {
   /** Quantas apresentações o documento pede, no mínimo. */
   readonly quantidadeMinima?: number;
   readonly formatos: { readonly qualquer: boolean; readonly lista: readonly string[] | null };
-  readonly modelo: {
-    readonly nome: string;
-    readonly arquivos: readonly {
-      readonly formato: { readonly codigo: string; readonly rotulo: string };
-      readonly tamanhoBytes: number;
-      readonly urlDownload: string;
-    }[];
-  } | null;
+  readonly modelo: ModeloDocumentalCertameDto | null;
 }
 
 /**

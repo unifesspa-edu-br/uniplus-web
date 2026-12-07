@@ -51,14 +51,16 @@ const CAMINHO_PADRAO_DO_APP_CONFIGURACAO = '/configuracao';
  * os testes de componente.
  */
 export function resolveConfiguracaoWebUrl(cfg: AppConfig | null): string {
-  const declarada = (cfg?.configuracaoWebUrl ?? '').trim().replace(/\/+$/, '');
-  return declarada === '' ? CAMINHO_PADRAO_DO_APP_CONFIGURACAO : declarada;
+  return normalizarWebUrl(cfg?.configuracaoWebUrl, CAMINHO_PADRAO_DO_APP_CONFIGURACAO);
 }
 
 /** Onde o Portal é servido, sem barra final; ausente, em branco ou só barras cai em `/portal`. */
 export function resolvePortalWebUrl(cfg: AppConfig | null): string {
-  const declarada = (cfg?.portalWebUrl ?? '').trim().replace(/\/+$/, '');
-  return declarada === '' ? '/portal' : declarada;
+  return normalizarWebUrl(cfg?.portalWebUrl, '/portal');
+}
+
+function normalizarWebUrl(url: string | undefined, padrao: string): string {
+  return (url ?? '').trim().replace(/\/+$/, '') || padrao;
 }
 
 export function resolveOidcConfig(cfg: AppConfig): OidcRuntimeConfig {

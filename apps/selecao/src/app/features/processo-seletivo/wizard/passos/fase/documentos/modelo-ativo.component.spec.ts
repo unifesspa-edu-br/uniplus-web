@@ -1,85 +1,114 @@
-import { HttpHeaders } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { AppConfigService } from '@uniplus/shared-data/config';
-import {
-  ModelosDeDocumentoPublicosApi,
-  type ModeloPublicoDeDocumento,
-} from '@uniplus/shared-data/configuracao';
-import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { CONFIGURACAO_BASE_PATH, type ModeloPublicoDto } from '@uniplus/shared-data/configuracao';
 import { ModeloAtivoComponent } from './modelo-ativo.component';
 
-const MODELO: ModeloPublicoDeDocumento = {
+const URL = 'https://api.exemplo/api/configuracao/modelos-documento';
+const MODELO: ModeloPublicoDto = {
   nome: 'Declaração de residência',
+  descricao: null,
+  tipoDeDocumento: 'Residência',
   codigoDoTipoDeDocumento: 'RESIDENCIA',
-  formatos: ['PDF', 'DOCX'],
+  arquivos: [
+    { formato: 'PDF', tamanhoEmBytes: 1024, endereco: '/a.pdf' },
+    { formato: 'DOCX', tamanhoEmBytes: 2048, endereco: '/a.docx' },
+  ],
 };
 
-function renderizar(modelos: readonly ModeloPublicoDeDocumento[], codigo?: string, falha = false) {
-  const resposta = { ok: true as const, data: modelos, status: 200, headers: new HttpHeaders() };
-  const listar = vi.fn(() => (falha ? throwError(() => new Error()) : of(resposta)));
-  configurarTeste(listar);
+async function abrir(codigo?: string): Promise<ComponentFixture<ModeloAtivoComponent>> {
   const fixture = TestBed.createComponent(ModeloAtivoComponent);
   fixture.componentRef.setInput('codigoDoTipo', codigo);
   fixture.detectChanges();
-  return { tela: fixture.nativeElement as HTMLElement, listar };
+  await Promise.resolve();
+  return fixture;
 }
 
-function configurarTeste(listar: () => unknown): void {
-  TestBed.configureTestingModule({
-    imports: [ModeloAtivoComponent],
-    providers: [
-      { provide: ModelosDeDocumentoPublicosApi, useValue: { listar } },
-      {
-        provide: AppConfigService,
-        useValue: { config: signal({ portalWebUrl: 'https://portal.exemplo/' }) },
-      },
-    ],
-  });
+async function atualizar(fixture: ComponentFixture<ModeloAtivoComponent>): Promise<HTMLElement> {
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return fixture.nativeElement as HTMLElement;
 }
 
 describe('ModeloAtivoComponent', () => {
-  it('mostra o modelo, os formatos, a explicação e o link público do portal', () => {
-    const { tela } = renderizar([MODELO], 'RESIDENCIA');
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [ModeloAtivoComponent],
+      providers: [
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+        { provide: CONFIGURACAO_BASE_PATH, useValue: 'https://api.exemplo' },
+        {
+          provide: AppConfigService,
+          useValue: { config: signal({ portalWebUrl: 'https://portal.exemplo/' }) },
+        },
+      ],
+    }),
+  );
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('mostra o modelo do código, formatos e link público', async () => {
+    const fixture = await abrir('RESIDENCIA');
+    TestBed.inject(HttpTestingController)
+      .expectOne(URL)
+      .flush([{ ...MODELO, codigoDoTipoDeDocumento: 'OUTRO', nome: 'Outro' }, MODELO]);
+    const tela = await atualizar(fixture);
     expect(tela.textContent).toContain('Declaração de residência');
+    expect(tela.textContent).not.toContain('Outro');
     expect(tela.textContent).toContain('PDF, DOCX');
     expect(tela.textContent).toContain('publicação ou da retificação');
-    expect(tela.querySelector('a')?.getAttribute('href')).toBe(
-      'https://portal.exemplo/modelos-de-documentos',
-    );
+    const link = tela.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('https://portal.exemplo/modelos-de-documentos');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener');
+    expect(link?.textContent).toContain('(abre em nova aba)');
   });
 
-  it('escolhe pelo código quando os tipos têm o mesmo nome', () => {
-    const modelos = [
-      {
-        ...MODELO,
-        nome: 'Modelo de outro tipo',
-        codigoDoTipoDeDocumento: 'OUTRO',
-        tipoDocumento: { nome: 'Comprovante' },
-      },
-      { ...MODELO, tipoDocumento: { nome: 'Comprovante' } },
-    ];
-    const { tela } = renderizar(modelos, 'RESIDENCIA');
-    expect(tela.textContent).toContain('Declaração de residência');
-    expect(tela.textContent).not.toContain('Modelo de outro tipo');
+  it('informa quando o tipo não tem modelo ativo', async () => {
+    const fixture = await abrir('RESIDENCIA');
+    TestBed.inject(HttpTestingController).expectOne(URL).flush([]);
+    expect((await atualizar(fixture)).textContent).toContain('Não há modelo ativo');
   });
 
-  it('informa quando o tipo não tem modelo ativo', () => {
-    const { tela } = renderizar([], 'RESIDENCIA');
-    expect(tela.textContent).toContain('Não há modelo ativo');
-    expect(tela.textContent).toContain('Configuração');
+  it('não consulta nem afirma ausência quando o código está ausente', async () => {
+    const fixture = await abrir();
+    TestBed.inject(HttpTestingController).expectNone(URL);
+    expect((await atualizar(fixture)).textContent).not.toContain('Não há modelo ativo');
   });
 
-  it('não consulta quando o código está ausente', () => {
-    const { tela, listar } = renderizar([MODELO]);
-    expect(listar).not.toHaveBeenCalled();
-    expect(tela.textContent).toContain('Não há modelo ativo');
-  });
-
-  it('informa o erro da consulta sem dizer que não há modelo', () => {
-    const { tela } = renderizar([], 'RESIDENCIA', true);
+  it('informa falha sem afirmar ausência', async () => {
+    const fixture = await abrir('RESIDENCIA');
+    TestBed.inject(HttpTestingController)
+      .expectOne(URL)
+      .flush(null, { status: 503, statusText: 'Indisponível' });
+    const tela = await atualizar(fixture);
     expect(tela.textContent).toContain('Não foi possível consultar o modelo ativo');
     expect(tela.textContent).not.toContain('Não há modelo ativo');
+  });
+
+  it('mostra a mensagem da recusa da API', async () => {
+    const fixture = await abrir('RESIDENCIA');
+    TestBed.inject(HttpTestingController)
+      .expectOne(URL)
+      .flush(
+        { status: 403, code: 'acesso_negado', title: 'Consulta de modelos não permitida.' },
+        {
+          status: 403,
+          statusText: 'Forbidden',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    expect((await atualizar(fixture)).textContent).toContain('Consulta de modelos não permitida.');
+  });
+
+  it('mostra a mensagem de falta de resposta em falha de conexão', async () => {
+    const fixture = await abrir('RESIDENCIA');
+    TestBed.inject(HttpTestingController).expectOne(URL).error(new ProgressEvent('error'));
+    expect((await atualizar(fixture)).textContent).toContain(
+      'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
   });
 });

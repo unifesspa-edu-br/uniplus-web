@@ -1,5 +1,6 @@
 export { StatusArquivoEnviadoCodigo } from './schema';
 export {
+  FormatoDoArquivoDoModeloCodigo,
   BlocoSistemaCodigo,
   EscolhaDoPrazoDeEmissaoCodigo,
   EscolhaDaValidadeCodigo,
@@ -300,7 +301,6 @@ export {
   TipoDeCondicaoDeHomologacaoCodigo,
   TipoMotivoDeDecisaoCodigo,
   TipoDeCampoCodigo,
-  FormatoDeDocumentoCodigo,
   ReferenciaTipoCodigo,
   CriterioDeDistincaoDasApresentacoesCodigo,
   ConsequenciaDoDescumprimentoCodigo,

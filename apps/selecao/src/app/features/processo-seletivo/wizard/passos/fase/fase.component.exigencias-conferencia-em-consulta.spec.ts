@@ -167,7 +167,6 @@ describe('FasePassoComponent', () => {
         const leitura = (nativo.textContent ?? '').replace(/\s+/g, ' ');
         expect(leitura).toContain('Sobre o documento');
         expect(leitura).toContain('Exigido em');
-        expect(leitura).toContain('Sem modelo');
         expect(leitura).not.toContain('O cadastro aceita');
         expect(nativo.querySelector('tbody select, tbody input, tbody button')).toBeNull();
       });

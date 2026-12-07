@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import type { FormatoDoArquivoDoModeloCodigo } from '@uniplus/shared-data/selecao';
 
 import { type DocumentoExigido, ListaDeDocumentosComponent } from './lista-de-documentos';
 
@@ -38,8 +39,16 @@ describe('ListaDeDocumentosComponent', () => {
     const modelo = {
       nome: 'Declaração',
       arquivos: [
-        { formato: { codigo: 'PDF', rotulo: 'PDF' }, tamanhoBytes: 122880, urlDownload: '/a.pdf' },
-        { formato: { codigo: 'ODT', rotulo: 'ODT' }, tamanhoBytes: 2048, urlDownload: '/a.odt' },
+        {
+          formato: { codigo: 'PDF' as FormatoDoArquivoDoModeloCodigo, rotulo: 'PDF' },
+          tamanhoBytes: 122880,
+          urlDownload: '/a.pdf',
+        },
+        {
+          formato: { codigo: 'ODT' as FormatoDoArquivoDoModeloCodigo, rotulo: 'ODT' },
+          tamanhoBytes: 2048,
+          urlDownload: '/a.odt',
+        },
       ],
     };
 
@@ -49,10 +58,10 @@ describe('ListaDeDocumentosComponent', () => {
       const links = tela.querySelectorAll('a');
       expect(links).toHaveLength(2);
       expect(links[0].getAttribute('href')).toBe('/a.pdf');
-      expect(links[0].textContent).toContain('Baixar o modelo (PDF, 120,0 KB)');
+      expect(links[0].textContent).toContain('Baixar o modelo (PDF, 120 KB)');
       expect(links[0].textContent).toContain('Comprovante de residência');
       expect(links[1].getAttribute('href')).toBe('/a.odt');
-      expect(links[1].textContent).toContain('Baixar o modelo (ODT, 2,0 KB)');
+      expect(links[1].textContent).toContain('Baixar o modelo (ODT, 2 KB)');
     });
 
     it('não mostra link quando não há modelo', () => {

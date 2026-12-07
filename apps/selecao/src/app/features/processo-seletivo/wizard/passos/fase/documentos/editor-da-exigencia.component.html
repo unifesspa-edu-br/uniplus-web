@@ -143,9 +143,7 @@
     [desabilitado]="!cronograma.edicaoLiberada()"
   />
 
-  <sel-modelo-ativo
-    [codigoDoTipo]="exigencias.exigenciaDoDocumento(identificador).tipoDocumentoCodigo"
-  />
+  <sel-modelo-ativo [codigoDoTipo]="exigencias.codigoDoTipo(identificador)" />
 
   <sel-consequencia-e-normas
     [ajudaDocumento]="true"
