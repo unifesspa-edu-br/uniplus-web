@@ -17,7 +17,7 @@ import {
  *   inicializa.
  * - logout redirecionando pra raiz do host em vez do subpath (Story #447)
  *   — sem o fix, pós-logout cai no 404 do Traefik (em produção) ou na raiz
- *   errada (aqui, `http://localhost:4212/` em vez de `.../portal/`).
+ *   errada (aqui, `http://localhost:4202/` em vez de `.../portal/`).
  */
 const USER = {
   username: 'candidato',
@@ -43,7 +43,7 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
     // Confirma que o base href real (não a raiz do host) está em vigor —
     // se a Story #448 regredir, os assets 404am e o app não chega a
     // renderizar o heading abaixo.
-    await expect(page).toHaveURL(/localhost:4212\/portal\/processos/);
+    await expect(page).toHaveURL(/localhost:4202\/portal\/processos/);
     await expect(
       page.getByRole('heading', { name: 'Processos Seletivos', level: 1 }),
     ).toBeVisible();
@@ -57,13 +57,13 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
     await expect(page.locator('#kc-login')).toBeVisible();
 
     await keycloakLogin(page, USER.username, USER.password, {
-      expectRedirectTo: /localhost:4212\/portal\//,
+      expectRedirectTo: /localhost:4202\/portal\//,
     });
 
     // Regressão explícita: o Keycloak nunca deveria devolver pra raiz nua
     // do host (sem o segmento /portal/) — cobriria tanto um redirect_uri
     // mal configurado quanto um base href não reescrito.
-    await expect(page).not.toHaveURL(/^http:\/\/localhost:4212\/$/);
+    await expect(page).not.toHaveURL(/^http:\/\/localhost:4202\/$/);
     await expectUserInHeader(page, USER.displayName, USER.username);
   });
 
@@ -72,14 +72,14 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
   }) => {
     await page.goto('perfil');
     await keycloakLogin(page, USER.username, USER.password, {
-      expectRedirectTo: /localhost:4212\/portal\//,
+      expectRedirectTo: /localhost:4202\/portal\//,
     });
 
     // Nova navegação "a frio" — só autentica de novo sem interação se
     // silentCheckSsoRedirectUri (resolvido via document.baseURI, Story
     // #446/#448) apontar pro arquivo real sob /portal/assets/.
     await page.goto('processos');
-    await expect(page).toHaveURL(/localhost:4212\/portal\/processos/);
+    await expect(page).toHaveURL(/localhost:4202\/portal\/processos/);
     await expectUserInHeader(page, USER.displayName, USER.username);
   });
 
@@ -88,7 +88,7 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
   }) => {
     await page.goto('perfil');
     await keycloakLogin(page, USER.username, USER.password, {
-      expectRedirectTo: /localhost:4212\/portal\//,
+      expectRedirectTo: /localhost:4202\/portal\//,
     });
 
     // Captura a navegação real pro endpoint de logout do Keycloak — é ali
@@ -125,14 +125,14 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
     // A asserção que de fato fecha #447: o parâmetro enviado ao Keycloak
     // precisa conter o segmento /portal/, não a raiz nua do host. Antes do
     // fix (`redirectUri: window.location.origin`), esse parâmetro vinha
-    // `http://localhost:4212` sem o subpath — em produção (HML,
+    // `http://localhost:4202` sem o subpath — em produção (HML,
     // PathPrefix sem StripPrefix), essa raiz nem tem rota própria e cai
     // no 404 do Traefik.
-    expect(redirectParam).toMatch(/localhost:4212\/portal\//);
+    expect(redirectParam).toMatch(/localhost:4202\/portal\//);
 
     await logoutResponse;
     // Sinal inequívoco de navegação real (não a URL pré-logout, que já
-    // casaria trivialmente com um regex largo tipo /localhost:4212\//).
+    // casaria trivialmente com um regex largo tipo /localhost:4202\//).
     await page.waitForURL((url) => !url.pathname.includes('perfil'), { timeout: 10_000 });
 
     // Sessão de fato encerrada: rota protegida volta a exigir login.

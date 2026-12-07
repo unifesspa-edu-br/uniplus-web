@@ -74,7 +74,7 @@ const AAA_PROJECTS = AAA_VIEWPORTS.flatMap((viewport) =>
 
 export default defineConfig({
   // `./src/specs` (não `./src`) — exclui `src/specs-subpath/` (Story #449),
-  // que tem baseURL própria (portal servido sob subpath real, porta 4212)
+  // que tem baseURL própria (portal servido sob subpath real, porta 4202)
   // e roda via config dedicada (`playwright.subpath.config.ts`). Sem o
   // escopo, este config varria `specs-subpath/` também e rodava contra a
   // porta 4202 (raiz), que não serve `/portal/` — os testes falhariam por

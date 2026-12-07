@@ -37,7 +37,7 @@ const EXCLUDED_FROM_UI_LOGIN_PROJECTS =
 
 /**
  * Specs `*.backend.spec.ts` exercitam a API, o Keycloak e o storage de verdade
- * — criam registros e sobem arquivos. O CI só provisiona o Keycloak, então o
+ * — criam registros e sobem arquivos. O GitHub CI não executa E2E, então o
  * project fica atrás de `E2E_BACKEND_REAL=1` e roda sob demanda, com a stack do
  * `uniplus-api` no ar. Ver `docs/guia-testar-frontend-com-backend-local.md`.
  */

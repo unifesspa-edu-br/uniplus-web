@@ -23,7 +23,7 @@ const EXCLUDED_FROM_UI_LOGIN_PROJECTS =
 
 /**
  * Specs `*.backend.spec.ts` exercitam a API, o Keycloak e o Kafka de verdade e entram como cada
- * persona do portal pelo login real, sem `storageState`. O CI só provisiona o Keycloak, então o
+ * persona do portal pelo login real, sem `storageState`. O GitHub CI não executa E2E, então o
  * project fica atrás de `E2E_BACKEND_REAL=1`. Ver `docs/guia-testar-frontend-com-backend-local.md`.
  */
 const RODAR_CONTRA_BACKEND_REAL = process.env['E2E_BACKEND_REAL'] === '1';

@@ -1,43 +1,20 @@
 #!/usr/bin/env bash
-# Runner E2E com ciclo de vida completo.
-#
-# Sobe infraestrutura (Keycloak + PostgreSQL), serve as apps Angular,
-# executa a suíte Playwright (chromium + firefox + webkit) e derruba tudo.
-# `portal-e2e`/`all` também sobem a imagem Docker real do portal sob
-# subpath (porta 4212, APP_BASE_HREF=/portal/) e rodam a suíte de login
-# OIDC sob subpath (Story #449) — dev server nunca reproduziria isso.
-#
-# Uso:
-#   ./tools/e2e-docker/run.sh [selecao-e2e|portal-e2e|all] [--no-pull]
-#
-# Variáveis obrigatórias:
-#   KEYCLOAK_ADMIN_PASSWORD   senha do admin configurada no Keycloak
-#
-# Pré-requisitos:
-#   - Docker em execução
+# Executa os testes E2E com o Keycloak do ambiente local já preparado.
+# Serve as aplicações e executa os navegadores em contêiner. Para portal-e2e
+# e all, testa também o portal sob /portal/ na porta 4202.
+# Uso: ./tools/e2e-docker/run.sh [selecao-e2e|portal-e2e|all] [--no-pull]
+# Exige Docker e KEYCLOAK_ADMIN_PASSWORD definido.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-COMPOSE_FILE="$SCRIPT_DIR/docker-compose.e2e.yml"
 DOCKERFILE="$SCRIPT_DIR/Dockerfile"
-# Precisa acompanhar a versão de "playwright" travada em package-lock.json
-# (não "@playwright/test", que é um range solto — o binário instalado é
-# quem importa). Drift aqui derruba a suíte inteira com "Executable
-# doesn't exist" / "Please update docker image as well" — achado
-# corrigindo a validação local da Story #449.
+# A versão da imagem e do volume deve acompanhar o Playwright instalado.
 PLAYWRIGHT_VERSION="1.61.1"
 IMAGE_REMOTE="ghcr.io/unifesspa-edu-br/uniplus-e2e-runner:${PLAYWRIGHT_VERSION}"
 IMAGE_LOCAL="uniplus-e2e-runner"
-# Sufixo de versão é obrigatório: o volume nomeado sobrevive a `docker
-# compose down -v` (só derruba o que o compose gerencia) e a rebuilds da
-# imagem — sem o sufixo, uma máquina que já rodou este script antes de um
-# bump de PLAYWRIGHT_VERSION reusa o volume antigo (node_modules da versão
-# velha), reproduzindo o mesmo "Executable doesn't exist" que o bump
-# deveria corrigir. Versões
-# antigas do volume ficam órfãs — `docker volume prune` limpa quando
-# quiser.
+# O volume persiste entre execuções; a versão evita reutilizar dependências antigas.
 VOLUME_NAME="uniplus-e2e-node-modules-${PLAYWRIGHT_VERSION}"
 
 TARGET="all"
@@ -64,23 +41,59 @@ if ! docker info > /dev/null 2>&1; then
   exit 1
 fi
 
-PORTS_TO_CHECK=(8080 4200 4202)
-# 4212 só é usada pelo container do portal sob subpath (seção 3.5), que só
-# sobe para portal-e2e/all — exigi-la livre também pra selecao-e2e bloquearia
-# a run à toa por um serviço não relacionado.
-if [[ "$TARGET" == "portal-e2e" || "$TARGET" == "all" ]]; then
-  PORTS_TO_CHECK+=(4212)
-fi
+porta_em_uso() {
+  ss -tlnp "sport = :$1" 2>/dev/null | grep -q LISTEN
+}
 
-for port in "${PORTS_TO_CHECK[@]}"; do
-  if ss -tlnp "sport = :$port" 2>/dev/null | grep -q LISTEN; then
-    echo "ERRO: porta $port já está em uso."
-    echo "  Pare o serviço antes de rodar o E2E runner."
+for port in 4200 4202; do
+  if porta_em_uso "$port"; then
+    echo "ERRO: porta $port já está em uso. Libere a porta antes dos testes." >&2
     exit 1
   fi
 done
 
-export KEYCLOAK_ADMIN_PASSWORD
+KEYCLOAK_ADMIN="${KEYCLOAK_ADMIN:-admin}"
+export KEYCLOAK_ADMIN KEYCLOAK_ADMIN_PASSWORD
+KEYCLOAK_BASE="http://localhost:8080"
+PESSOA_QUE_COMPROVA_O_PREPARO="fernanda.drumond"
+
+orientar_preparo() {
+  echo "No uniplus-api, suba o ambiente com o serviço ambiente-init e confira que ele terminou com sucesso (docs/guia-testar-frontend-com-backend-local.md, seção 1)." >&2
+}
+
+if ! curl -fsS --max-time 10 "$KEYCLOAK_BASE/realms/unifesspa/.well-known/openid-configuration" > /dev/null 2>&1; then
+  echo "ERRO: descoberta OIDC do realm unifesspa indisponível em $KEYCLOAK_BASE." >&2
+  orientar_preparo
+  exit 1
+fi
+
+if ! TOKEN_RESPONSE=$(printf '%s' "$KEYCLOAK_ADMIN_PASSWORD" | curl -sS --max-time 10 \
+  --data-urlencode 'grant_type=password' --data-urlencode 'client_id=admin-cli' \
+  --data-urlencode "username=$KEYCLOAK_ADMIN" --data-urlencode 'password@-' \
+  -w '\n%{http_code}' "$KEYCLOAK_BASE/realms/master/protocol/openid-connect/token"); then
+  echo "ERRO: não foi possível consultar a autenticação de administrador do Keycloak." >&2
+  orientar_preparo
+  exit 1
+fi
+TOKEN_STATUS="${TOKEN_RESPONSE##*$'\n'}"
+if [[ "$TOKEN_STATUS" == 401 ]] || { [[ "$TOKEN_STATUS" == 400 ]] && printf '%s' "${TOKEN_RESPONSE%$'\n'*}" | python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("error") != "invalid_grant")' 2>/dev/null; }; then
+  echo "ERRO: usuário ou senha de administrador do Keycloak incorretos; confira KEYCLOAK_ADMIN e KEYCLOAK_ADMIN_PASSWORD no docker/.env da API." >&2
+  exit 1
+fi
+if [[ "$TOKEN_STATUS" != 200 ]] || ! TOKEN=$(printf '%s' "${TOKEN_RESPONSE%$'\n'*}" | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])' 2>/dev/null) || [[ -z "$TOKEN" ]]; then
+  echo "ERRO: não foi possível obter o token de administrador do Keycloak (HTTP $TOKEN_STATUS)." >&2
+  orientar_preparo
+  exit 1
+fi
+unset TOKEN_RESPONSE
+if ! printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -fsS --max-time 10 -H @- \
+  "$KEYCLOAK_BASE/admin/realms/unifesspa/users?username=$PESSOA_QUE_COMPROVA_O_PREPARO&exact=true" 2>/dev/null \
+  | python3 -c 'import json, sys; sys.exit(not any(u.get("username") == sys.argv[1] for u in json.load(sys.stdin)))' "$PESSOA_QUE_COMPROVA_O_PREPARO" 2>/dev/null; then
+  echo "ERRO: não foi possível confirmar a pessoa de teste $PESSOA_QUE_COMPROVA_O_PREPARO no realm unifesspa." >&2
+  orientar_preparo
+  exit 1
+fi
+unset TOKEN
 
 # ─── Cleanup (trap) ───────────────────────────────────────────────────────────
 
@@ -94,14 +107,15 @@ cleanup() {
   [[ -n "$SELECAO_PID" ]] && kill "$SELECAO_PID" 2>/dev/null || true
   [[ -n "$PORTAL_PID" ]] && kill "$PORTAL_PID" 2>/dev/null || true
   # nx serve spawna processos filhos que sobrevivem ao kill do PID pai
+  [[ -n "$PORTAL_SUBPATH_CID" ]] && docker rm -f "$PORTAL_SUBPATH_CID" >/dev/null 2>&1 || true
   fuser -k 4200/tcp 2>/dev/null || true
   fuser -k 4202/tcp 2>/dev/null || true
   wait "$SELECAO_PID" "$PORTAL_PID" 2>/dev/null || true
-  [[ -n "$PORTAL_SUBPATH_CID" ]] && docker rm -f "$PORTAL_SUBPATH_CID" >/dev/null 2>&1 || true
-  docker compose -f "$COMPOSE_FILE" down -v 2>/dev/null || true
   echo "→ Ambiente encerrado."
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # ─── 1. Imagem Playwright ─────────────────────────────────────────────────────
 
@@ -114,27 +128,7 @@ else
   IMAGE_NAME="$IMAGE_LOCAL"
 fi
 
-# ─── 2. Infraestrutura ────────────────────────────────────────────────────────
-
-echo "→ Subindo Keycloak..."
-docker compose -f "$COMPOSE_FILE" up -d
-
-echo -n "→ Aguardando Keycloak ficar saudável"
-DEADLINE=$(( $(date +%s) + 120 ))
-until docker compose -f "$COMPOSE_FILE" ps -q keycloak \
-    | xargs docker inspect --format '{{.State.Health.Status}}' 2>/dev/null \
-    | grep -q "^healthy$"; do
-  if [[ $(date +%s) -gt $DEADLINE ]]; then
-    echo " TIMEOUT"
-    echo "ERRO: Keycloak não ficou saudável em 120s."
-    exit 1
-  fi
-  printf '.'
-  sleep 5
-done
-echo " OK"
-
-# ─── 3. Apps Angular ──────────────────────────────────────────────────────────
+# ─── 2. Apps Angular ──────────────────────────────────────────────────────────
 
 cd "$REPO_ROOT"
 
@@ -161,35 +155,35 @@ for port in 4200 4202; do
 done
 echo " OK"
 
-# ─── 3.5. Portal sob subpath real (imagem Docker, Story #449) ────────────────
-#
-# O dev server acima (porta 4202) só serve na raiz — não exercita o
-# nginx.conf.template parametrizado por subpath (Story #448) nem o
-# redirect de logout relativo a document.baseURI (Story #447). Só a
-# imagem Docker real (docker/Dockerfile.portal), com APP_BASE_HREF
-# setado, reproduz isso. Roda em paralelo ao dev server, porta própria
-# (4212), pra não competir com o alvo `portal-e2e` (root) de forma alguma.
+# O servidor de desenvolvimento e o contêiner usam a mesma porta em momentos distintos.
+parar_portal() {
+  [[ -n "$PORTAL_PID" ]] && kill "$PORTAL_PID" 2>/dev/null || true
+  fuser -k 4202/tcp 2>/dev/null || true
+  wait "$PORTAL_PID" 2>/dev/null || true
+  PORTAL_PID=""
+  local deadline=$(( $(date +%s) + 30 ))
+  while porta_em_uso 4202; do
+    if [[ $(date +%s) -ge $deadline ]]; then
+      echo "ERRO: porta 4202 não ficou livre em 30 segundos." >&2
+      exit 1
+    fi
+    sleep 1
+  done
+}
 
-if [[ "$TARGET" == "portal-e2e" || "$TARGET" == "all" ]]; then
+subir_portal_subpath() {
+  parar_portal
   echo "→ Build da imagem do portal (subpath /portal/)..."
   docker build -q -t uniplus-portal-e2e-subpath -f "$REPO_ROOT/docker/Dockerfile.portal" "$REPO_ROOT" >/dev/null
+  echo "→ Subindo portal sob subpath (porta 4202)..."
+  PORTAL_SUBPATH_CID=$(docker run -d --rm -p 4202:8080 \
+    -e APP_BASE_HREF=/portal/ uniplus-portal-e2e-subpath)
 
-  echo "→ Subindo portal sob subpath (porta 4212)..."
-  # Bridge (não --network=host): o nginx do container escuta 8080 fixo
-  # (nginx.conf.template) — precisa de -p pra mapear pra 4212 no host.
-  # Sem chamada server-side ao Keycloak (é SPA estática), então bridge não
-  # quebra nada: o runtime-config.json é lido pelo browser, que já
-  # enxerga localhost:8080 (Keycloak) diretamente.
-  PORTAL_SUBPATH_CID=$(docker run -d --rm \
-    -p 4212:8080 \
-    -e APP_BASE_HREF=/portal/ \
-    uniplus-portal-e2e-subpath)
-
-  echo -n "→ Aguardando o container ficar pronto"
-  DEADLINE=$(( $(date +%s) + 60 ))
-  until curl -sf "http://localhost:4212/portal/" > /dev/null 2>&1; do
-    if [[ $(date +%s) -gt $DEADLINE ]]; then
-      echo " TIMEOUT (porta 4212)"
+  echo -n "→ Aguardando o contêiner ficar pronto"
+  local deadline=$(( $(date +%s) + 60 ))
+  until curl -sf "http://localhost:4202/portal/" > /dev/null 2>&1; do
+    if [[ $(date +%s) -gt $deadline ]]; then
+      echo " TIMEOUT (porta 4202)"
       echo "  Logs: docker logs $PORTAL_SUBPATH_CID"
       exit 1
     fi
@@ -198,29 +192,23 @@ if [[ "$TARGET" == "portal-e2e" || "$TARGET" == "all" ]]; then
   done
   echo " OK"
 
-  # ConfigMap de produção nunca é montado aqui — sobrescreve o placeholder
-  # (que aborta o bootstrap de propósito, ADR-0021) com o Keycloak local
-  # que a infra do runner já sobe acima.
-  # -i é obrigatório — sem stdin interativo o heredoc não chega no
-  # container via `docker exec`, e o arquivo fica vazio (achado
-  # depurando a validação local da Story #449: app trava no bootstrap
-  # com JSON vazio, sem erro óbvio no console).
-  docker exec -i "$PORTAL_SUBPATH_CID" sh -c 'cat > /usr/share/nginx/html/assets/runtime-config.json' <<'EOF'
-{"apiUrl":"http://localhost:5000","oidc":{"issuerUrl":"http://localhost:8080/realms/unifesspa","clientId":"portal-web","antecedenciaDaRenovacaoEmSegundos":60,"periodoMaximoDaSessaoEmSegundos":86400}}
-EOF
-fi
+  # O -i mantém a entrada padrão aberta para sobrescrever a configuração do contêiner.
+  docker exec -i "$PORTAL_SUBPATH_CID" sh -c 'cat > /usr/share/nginx/html/assets/runtime-config.json' \
+    < "$REPO_ROOT/apps/portal/public/assets/runtime-config.json"
+}
 
-# ─── 4. Testes E2E ────────────────────────────────────────────────────────────
+# ─── 3. Testes E2E ────────────────────────────────────────────────────────────
 
 run_e2e() {
   local app="$1"
   local config="${2:-apps/$app/playwright.config.ts}"
   echo ""
   echo "→ Executando E2E: $app (chromium + firefox + webkit) [$config]"
-  docker run --rm \
+  docker run --rm --init \
     --network=host \
     -e CI=true \
-    -e KEYCLOAK_ADMIN_PASSWORD="$KEYCLOAK_ADMIN_PASSWORD" \
+    -e KEYCLOAK_ADMIN_PASSWORD \
+    -e KEYCLOAK_ADMIN \
     -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     -v "$REPO_ROOT:/workspace" \
     -v "$VOLUME_NAME:/workspace/node_modules" \
@@ -239,11 +227,13 @@ case "$TARGET" in
   selecao-e2e) run_e2e selecao-e2e ;;
   portal-e2e)
     run_e2e portal-e2e
+    subir_portal_subpath
     run_e2e_portal_subpath
     ;;
   all)
     run_e2e selecao-e2e
     run_e2e portal-e2e
+    subir_portal_subpath
     run_e2e_portal_subpath
     ;;
 esac

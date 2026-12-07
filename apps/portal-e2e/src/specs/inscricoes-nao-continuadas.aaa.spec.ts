@@ -51,7 +51,7 @@ const RASCUNHO_NAO_INICIADO = rascunhoSemContinuar({
   cursos: [],
 });
 
-// O login é o real, com o usuário candidato do Keycloak do ambiente de E2E; só a lista de inscrições é simulada na rede,
+// O login é o real, com o usuário candidato do Keycloak do ambiente local; só a lista de inscrições é simulada na rede,
 // para o card do rascunho que não pode continuar não depender de dados que a API teria de produzir.
 // Cada cenário roda nas dezoito combinações de largura, tema e modo de fonte (um projeto cada).
 test.describe('Minhas inscrições — rascunho que não pode continuar @aaa', () => {

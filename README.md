@@ -32,17 +32,9 @@ infra, as APIs e o gateway por Docker; o `uniplus-web` roda a app escolhida com
 hot reload via Nx. O guia completo, incluindo login e testes, está em
 [`docs/tutorial-rodar-e-testar-a-aplicacao.md`](docs/tutorial-rodar-e-testar-a-aplicacao.md).
 
+Prepare e inicie o backend seguindo a [seção 1 do guia de backend local](docs/guia-testar-frontend-com-backend-local.md#1-suba-infraestrutura-apis-e-gateway).
+
 ```bash
-# Em uniplus-api (uma vez por clone)
-cp docker/.env.example docker/.env
-cp docker/docker-compose.override.example.yml docker/docker-compose.override.yml
-
-# Infra, APIs e gateway; não inicia os containers *-web, deixando 4200-4203 livres.
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.override.yml \
-  up -d --build postgres redis kafka minio apicurio keycloak \
-    uniplus-api geo-api portal-api traefik
-
 # Em uniplus-web (requer Node 22.x — veja CONTRIBUTING.md para setup com nvm)
 nvm use && npm ci
 
@@ -80,6 +72,9 @@ npm run generate:api
 # Grafo de dependencias
 npx nx graph
 ```
+
+Os comandos `npm run e2e:docker:portal`, `npm run e2e:docker:selecao` e
+`npm run e2e:docker` estão descritos no [guia de E2E em contêiner](docs/guia-testar-frontend-com-backend-local.md#e2e-em-contêiner).
 
 ### Privacidade dos resultados E2E
 
