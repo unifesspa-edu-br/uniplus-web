@@ -53,6 +53,18 @@ test.describe('Peso por Área — cadastro e edição', () => {
   test('Enter num campo leva o foco ao botão de salvar e, na falha 500, o envio segue disponível', async ({
     page,
   }) => {
+    const requisicoes: { chave: string | undefined; corpo: unknown }[] = [];
+    page.on('request', (request) => {
+      if (
+        request.method() === 'POST' &&
+        /\/api\/configuracao\/admin\/pesos-area-enem$/.test(request.url())
+      ) {
+        requisicoes.push({
+          chave: request.headers()['idempotency-key'],
+          corpo: request.postDataJSON(),
+        });
+      }
+    });
     const { liberar } = await mockApi(page, {
       respostas: [{ status: 500, corpo: PROBLEMA_500 }],
       recarga: 'igual',
@@ -65,12 +77,30 @@ test.describe('Peso por Área — cadastro e edição', () => {
     await expect(formulario.getByRole('button', { name: 'Salvando...' })).toBeFocused();
     await liberar();
     await expect(formulario.locator('ui-alert')).toBeVisible();
-    await expect(resolucao).toBeEnabled();
+    await expect(resolucao).toBeDisabled();
+    await expect(resolucao).toHaveValue('Res. 900/2026');
+    await expect(formulario.locator('ui-alert')).toContainText(
+      'O envio anterior destes dados ainda não terminou. Envie de novo para concluí-lo; os dados não podem ser alterados até lá.',
+    );
+    await expect(formulario.locator('ui-alert')).toContainText(
+      'envio sem resposta final; valores travados até o reenvio.',
+    );
     await expect(formulario.getByRole('button', CRIAR)).toBeFocused();
     await expect(formulario.getByRole('button', CRIAR)).not.toHaveAttribute(
       'aria-disabled',
       'true',
     );
+    await expect.poll(() => requisicoes.length).toBe(4);
+    const originais = requisicoes.slice();
+    expect(originais.every(({ chave }) => !!chave)).toBe(true);
+    expect(new Set(originais.map(({ chave }) => chave)).size).toBe(4);
+    await formulario.getByRole('button', CRIAR).click();
+    await expect.poll(() => requisicoes.length).toBe(8);
+    expect(
+      requisicoes.slice(4).sort((a, b) => (a.chave ?? '').localeCompare(b.chave ?? '')),
+    ).toEqual(originais.sort((a, b) => (a.chave ?? '').localeCompare(b.chave ?? '')));
+    await liberar();
+    await expect(formulario.locator('ui-alert')).toBeVisible();
   });
 
   test('recusa de campo no cadastro leva o foco ao campo recusado', async ({ page }) => {
