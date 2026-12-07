@@ -19,8 +19,23 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import {
+  avisoDePublicacaoCorrigida,
+  avisoDePublicacaoSubstituida,
+  formatarDataBr,
+} from '@uniplus/shared-utils';
 
-import type { PublicacoesDoCertame } from './publicacoes.model';
+import type {
+  DocumentoDaPublicacao,
+  PublicacaoDoCertame,
+  PublicacoesDoCertame,
+} from './publicacoes.model';
+
+interface AvisoDaPublicacao {
+  texto: string;
+  documento?: DocumentoDaPublicacao;
+  processamento?: string;
+}
 
 /**
  * Accordion "Ver publicações" de um item de Editais — a linha do tempo dos atos publicados do
@@ -73,6 +88,21 @@ export class CertamePublicacoesComponent {
 
   protected readonly botaoId = computed(() => `publicacoes-botao-${this.certameId()}`);
   protected readonly painelId = computed(() => `publicacoes-painel-${this.certameId()}`);
+
+  protected avisosDaPublicacao(publicacao: PublicacaoDoCertame): AvisoDaPublicacao[] {
+    const avisos: AvisoDaPublicacao[] = [];
+    if (publicacao.correcao) {
+      const { natureza, titulo, documento } = publicacao.correcao;
+      const texto = avisoDePublicacaoCorrigida(natureza, titulo);
+      avisos.push({ texto: texto.aviso, documento, processamento: texto.documentoEmProcessamento });
+    }
+    if (publicacao.substituicao) {
+      const { data, documento } = publicacao.substituicao;
+      const texto = avisoDePublicacaoSubstituida(formatarDataBr(data, 'short'));
+      avisos.push({ texto, documento });
+    }
+    return avisos;
+  }
 
   protected alternar(): void {
     this.aberto.update((aberto) => !aberto);

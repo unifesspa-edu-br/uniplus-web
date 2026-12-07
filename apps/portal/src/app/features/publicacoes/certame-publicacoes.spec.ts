@@ -2,47 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CertamePublicacoesComponent } from './certame-publicacoes';
+import { anexoDocx, anexoOdt, editalPdf, medicina } from './certame-publicacoes.testing';
 import type { PublicacoesDoCertame } from './publicacoes.model';
-
-const editalPdf = {
-  nome: 'edital-medicina-2027.pdf',
-  formato: 'PDF',
-  tamanho: '1,2 MB',
-  url: 'https://acervo.example/editais/2026/retificacao.pdf',
-};
-const anexoDocx = {
-  nome: 'cronograma.docx',
-  formato: 'DOCX',
-  tamanho: '84 KB',
-  url: 'https://acervo.example/editais/2026/cronograma.docx',
-};
-const anexoOdt = {
-  nome: 'quadro-de-vagas.odt',
-  formato: 'ODT',
-  tamanho: '2,5 MB',
-  url: 'https://acervo.example/editais/2026/quadro-de-vagas.odt',
-};
-
-const medicina: PublicacoesDoCertame = {
-  documentoEditalUrl: 'https://acervo.example/editais/2026/retificacao.pdf',
-  publicacoes: [
-    {
-      id: 'ato-2',
-      data: '2026-10-20',
-      titulo: 'Retificação nº YY/2026',
-      tipo: 'Retificação',
-      descricao: 'Corrige o cronograma.',
-      documentos: { principal: editalPdf, anexos: [anexoDocx, anexoOdt] },
-    },
-    {
-      id: 'ato-1',
-      data: '2026-10-11',
-      titulo: 'Edital de abertura nº XX/2026',
-      tipo: 'Edital de abertura',
-      documentos: { anexos: [] },
-    },
-  ],
-};
 
 describe('CertamePublicacoesComponent', () => {
   let fixture: ComponentFixture<CertamePublicacoesComponent>;
