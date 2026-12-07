@@ -28,7 +28,10 @@ describe('rota :id/retificacao', () => {
     function decidir(permissoes: readonly string[]): Promise<unknown> {
       TestBed.configureTestingModule({
         providers: [
-          { provide: AuthService, useValue: { authenticated: () => true } },
+          {
+            provide: AuthService,
+            useValue: { authenticated: () => true, sessaoEncerrada: () => false },
+          },
           {
             provide: PermissoesService,
             useValue: {

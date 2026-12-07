@@ -1,26 +1,47 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { describe, expect, it } from 'vitest';
+import { AuthService, PermissoesService, SessaoEncerrada } from '@uniplus/shared-auth/bootstrap';
 import { aguardarPermissoes } from './guardas-de-acesso';
 
-describe('aguardarPermissoes', () => {
-  it('libera a rota só depois de as permissões da sessão chegarem, sem exigir nenhuma', async () => {
-    let chegou = false;
-    TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: PermissoesService,
-          useValue: { garantir: () => Promise.resolve().then(() => (chegou = true)) },
-        },
-      ],
-    });
-
-    const decisao = await TestBed.runInInjectionContext(() =>
-      aguardarPermissoes({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
-    );
-
-    expect(decisao).toBe(true);
-    expect(chegou).toBe(true);
+it('mantém a navegação pendente se a sessão terminar durante a consulta', async () => {
+  const encerrada = signal(false);
+  let liberar!: () => void;
+  const garantir = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        liberar = resolve;
+      }),
+  );
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: SessaoEncerrada, useValue: { reabrir: vi.fn() } },
+      { provide: AuthService, useValue: { sessaoEncerrada: encerrada } },
+      { provide: PermissoesService, useValue: { garantir } },
+    ],
   });
+  const concluiu = vi.fn();
+  const resultado = TestBed.runInInjectionContext(() =>
+    aguardarPermissoes({} as never, {} as never),
+  ) as Promise<unknown>;
+  void resultado.then(concluiu);
+  encerrada.set(true);
+  liberar();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(concluiu).not.toHaveBeenCalled();
+});
+
+it('libera a navegação depois da consulta com sessão ativa', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: SessaoEncerrada, useValue: { reabrir: vi.fn() } },
+      { provide: AuthService, useValue: { sessaoEncerrada: signal(false) } },
+      { provide: PermissoesService, useValue: { garantir: () => Promise.resolve() } },
+    ],
+  });
+  const resultado = TestBed.runInInjectionContext(() =>
+    aguardarPermissoes({} as never, {} as never),
+  );
+  expect(await resultado).toBe(true);
 });

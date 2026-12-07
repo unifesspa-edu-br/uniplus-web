@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import type { CodigoDePermissao, ModuloDePermissao } from '@uniplus/shared-auth/bootstrap';
+import { esperaPorSessaoEncerrada } from './aguardar-decisao-sessao';
 
 /**
  * Guarda de rota pelas permissões efetivas. Sem sessão, dispara o login (401); com sessão e sem a
@@ -19,6 +20,15 @@ export function permissaoNoModuloGuard(...modulos: readonly ModuloDePermissao[])
   return decidir((permissoes) => permissoes.temNoModulo(...modulos));
 }
 
+export async function aguardarPermissoesComSessao(
+  permissoes: PermissoesService,
+  auth: AuthService,
+): Promise<void> {
+  const esperar = esperaPorSessaoEncerrada(auth);
+  await permissoes.garantir();
+  await esperar();
+}
+
 function decidir(permitido: (permissoes: PermissoesService) => boolean): CanActivateFn {
   return async (_route, state) => {
     const auth = inject(AuthService);
@@ -26,11 +36,17 @@ function decidir(permitido: (permissoes: PermissoesService) => boolean): CanActi
     const router = inject(Router);
 
     if (!auth.authenticated()) {
-      void auth.login(state.url);
-      return false;
+      return iniciarLogin(auth, state.url);
     }
 
-    await permissoes.garantir();
+    await aguardarPermissoesComSessao(permissoes, auth);
     return permitido(permissoes) ? true : router.createUrlTree(['/acesso-negado']);
   };
+}
+
+async function iniciarLogin(auth: AuthService, url: string): Promise<false> {
+  const esperar = esperaPorSessaoEncerrada(auth);
+  await esperar();
+  void auth.login(url);
+  return false;
 }

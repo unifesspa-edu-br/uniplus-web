@@ -22,7 +22,10 @@ async function decidirAcesso(concedidas: readonly string[]) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: AuthService, useValue: { authenticated: () => true, login: vi.fn() } },
+      {
+        provide: AuthService,
+        useValue: { authenticated: () => true, sessaoEncerrada: () => false, login: vi.fn() },
+      },
       {
         provide: PermissoesService,
         useValue: {

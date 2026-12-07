@@ -62,7 +62,10 @@ describe('MODELOS_FORMULARIO_ROUTES', () => {
               },
             },
           },
-          { provide: AuthService, useValue: { authenticated: () => true } },
+          {
+            provide: AuthService,
+            useValue: { authenticated: () => true, sessaoEncerrada: () => false },
+          },
         ],
       });
       await RouterTestingHarness.create().then((harness) =>

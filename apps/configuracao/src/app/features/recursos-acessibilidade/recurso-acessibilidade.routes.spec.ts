@@ -18,7 +18,10 @@ describe('rota dos recursos de acessibilidade', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
-        { provide: AuthService, useValue: { authenticated: () => true, login: vi.fn() } },
+        {
+          provide: AuthService,
+          useValue: { authenticated: () => true, sessaoEncerrada: () => false, login: vi.fn() },
+        },
         {
           provide: PermissoesService,
           useValue: {

@@ -6,6 +6,7 @@ import {
   AceitesPendentes,
   AuthService,
   MotivoDoAcessoNegadoService,
+  rotaPedida,
   SessaoEncerrada,
 } from '@uniplus/shared-auth/bootstrap';
 import {
@@ -121,7 +122,7 @@ function levarAoAcessoNegado(resposta: HttpResponse<unknown>, { router, motivo }
 
 /** Já está na página, ou o redirecionamento de um 403 anterior ainda corre: o primeiro motivo vale. */
 function jaVaiAoAcessoNegado(router: Router): boolean {
-  const destino = router.currentNavigation()?.finalUrl?.toString() ?? router.url;
+  const destino = rotaPedida(router);
   return destino.startsWith(ROTA_DE_ACESSO_NEGADO) || router.url.startsWith(ROTA_DE_ACESSO_NEGADO);
 }
 

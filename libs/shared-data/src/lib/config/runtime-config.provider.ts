@@ -5,10 +5,13 @@ import {
   Provider,
   makeEnvironmentProviders,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
   AUTH_CONFIG,
+  IR_A_PAGINA_INICIAL_PUBLICA,
+  ROTA_DA_PAGINA_INICIAL_PUBLICA,
   AUTORIZACAO_BASE_PATH,
   AuthService,
   PROFILE_BASE_PATH,
@@ -24,7 +27,7 @@ import {
   SELECAO_BASE_PATH,
 } from '@uniplus/shared-data/tokens';
 import { AppConfigService } from './app-config.service';
-import { resolveOidcConfig, type AppConfig } from './app-config.model';
+import { resolveOidcConfig, resolvePortalWebUrl, type AppConfig } from './app-config.model';
 
 /**
  * Path único do runtime-config (ADR-0021). nginx serve este arquivo
@@ -79,11 +82,21 @@ export function resolveGeoBasePath(store: AppConfigService): string {
 export function provideRuntimeConfig(): EnvironmentProviders {
   return makeEnvironmentProviders([
     INICIALIZADOR_DO_RUNTIME_CONFIG,
+    PAGINA_INICIAL_PUBLICA,
     CONFIGURACAO_DE_AUTENTICACAO,
     ...TOKENS_NA_API_URL.map(provedorDaApiUrl),
     { provide: GEO_BASE_PATH, useFactory: resolveGeoBasePath, deps: [AppConfigService] },
   ]);
 }
+
+const PAGINA_INICIAL_PUBLICA: Provider = {
+  provide: IR_A_PAGINA_INICIAL_PUBLICA,
+  useFactory: (store: AppConfigService, documento: Document) => () =>
+    documento.defaultView?.location.assign(
+      resolvePortalWebUrl(store.get()) + ROTA_DA_PAGINA_INICIAL_PUBLICA,
+    ),
+  deps: [AppConfigService, DOCUMENT],
+};
 
 const INICIALIZADOR_DO_RUNTIME_CONFIG: Provider = {
   provide: APP_INITIALIZER,

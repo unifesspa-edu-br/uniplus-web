@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { RELOGIO } from '@uniplus/shared-core/relogio';
 import type { PrazoDaCredencial } from '../models/prazo-da-credencial';
 import { AuthService } from './auth.service';
+import { rotaPedida } from './rota-pedida';
 
 /** Quanto antes do vencimento a pessoa é avisada: bem acima dos 20 segundos que o WCAG 2.2.1 exige. */
 const ANTECEDENCIA_DO_AVISO_MS = 2 * 60 * 1000;
@@ -74,7 +75,7 @@ export class AvisoDeVencimentoDaSessao {
    * cookie do provedor devolve a pessoa na sessão nova, sem encerrá-la.
    */
   async entrarDeNovo(): Promise<void> {
-    const rota = this.router.url;
+    const rota = rotaPedida(this.router);
     await this.auth.refreshToken(RENOVAR_SEMPRE);
     if (this.auth.sessaoEncerrada()) await this.auth.login(rota);
     else await this.auth.encerrarParaEntrarDeNovo(rota);

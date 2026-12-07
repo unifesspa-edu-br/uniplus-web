@@ -57,3 +57,9 @@ export interface ProvedorDeLogin {
 }
 
 export const PROVEDOR_DE_LOGIN = new InjectionToken<ProvedorDeLogin>('PROVEDOR_DE_LOGIN');
+
+export const ROTA_DA_PAGINA_INICIAL_PUBLICA = '/processos';
+
+export const IR_A_PAGINA_INICIAL_PUBLICA = new InjectionToken<() => void>(
+  'IR_A_PAGINA_INICIAL_PUBLICA',
+);

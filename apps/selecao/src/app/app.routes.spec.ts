@@ -58,7 +58,11 @@ const permissoesStub = {
 };
 const login = vi.fn();
 
-let authStub: { authenticated: typeof autenticado; login: typeof login };
+let authStub: {
+  authenticated: typeof autenticado;
+  sessaoEncerrada: () => boolean;
+  login: typeof login;
+};
 
 const ROTAS_E_PERMISSOES = [
   ['/processo-seletivo', 'selecao:processos:configurar'],
@@ -76,7 +80,7 @@ describe('appRoutes — permissões efetivas', () => {
     autenticado.set(true);
     permissoes.set([]);
     login.mockReset();
-    authStub = { authenticated: autenticado, login };
+    authStub = { authenticated: autenticado, sessaoEncerrada: () => false, login };
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
