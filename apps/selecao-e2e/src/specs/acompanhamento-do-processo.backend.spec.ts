@@ -140,11 +140,15 @@ test.describe('Acompanhamento do processo seletivo', () => {
       `/acompanhamento/processos/${INEXISTENTE}`,
     );
 
-    await expect(pagina.getByText('Processo seletivo não encontrado')).toBeVisible();
+    await expect(
+      pagina.getByRole('heading', { name: 'Processo seletivo não encontrado' }),
+    ).toBeVisible();
     await expect(pagina.getByText(AVISO)).toHaveCount(0);
 
     await pagina.goto('/acompanhamento/processos/nao-e-um-uuid');
-    await expect(pagina.getByText('Processo seletivo não encontrado')).toBeVisible();
+    await expect(
+      pagina.getByRole('heading', { name: 'Processo seletivo não encontrado' }),
+    ).toBeVisible();
     await pagina.getByRole('link', { name: 'Voltar ao painel' }).click();
     await expect(pagina).toHaveURL(/\/dashboard$/);
   });
@@ -191,7 +195,9 @@ test.describe('Acompanhamento do processo seletivo', () => {
     const alvo = `/acompanhamento/processos/${rascunho.id}`;
 
     const semPermissao = await entrarComoPersona(browser, APP, QUEM_SO_ACOMPANHA, alvo);
-    await expect(semPermissao.getByText('Processo seletivo não encontrado')).toBeVisible();
+    await expect(
+      semPermissao.getByRole('heading', { name: 'Processo seletivo não encontrado' }),
+    ).toBeVisible();
     await expect(semPermissao.getByText(rascunho.nome)).toHaveCount(0);
 
     const quemConfigura = await entrarComoPersona(browser, APP, QUEM_CONFIGURA, alvo);
