@@ -197,9 +197,11 @@ export class EntradasDaSecaoComponent {
       this.anuncio.emit(`O grupo “${rotulo}” não pode ser removido: ${travado}`);
       return;
     }
-    this.conteudoChange.emit(removerGrupo(conteudo, codigo));
-    this.anuncio.emit(`Grupo “${rotulo}” removido de ${this.pagina().apresentacao.titulo}.`);
-    this.devolverOFoco();
+    const resultado = removerGrupo(conteudo, codigo, this.contexto());
+    aplicarEdicao(resultado, this, () => {
+      this.anuncio.emit(`Grupo “${rotulo}” removido de ${this.pagina().apresentacao.titulo}.`);
+      this.devolverOFoco();
+    });
   }
 
   private devolverOFoco(): void {
