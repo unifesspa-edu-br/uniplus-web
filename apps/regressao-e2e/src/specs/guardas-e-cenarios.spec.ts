@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { prepararDocumento } from '../cliente/documento-configuracao';
+import { lerSituacaoDocumento } from '../cliente/documento-publicacao';
 import { carregarConfiguracaoAmbiente, validarHostPermitido } from '../config/ambiente';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
 import { higienizarTextoRelatorio, mascararCpf } from '../relatorio/mascarar-pii';
@@ -126,4 +127,13 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
     );
     expect(higienizarTextoRelatorio('{"password":"segredo"}')).toBe('{"password":"***"}');
   });
+});
+
+test.describe('Situação do documento', () => {
+  for (const situacao of ['EM_VERIFICACAO', 'CONFIRMADO', 'RECUSADO', 'REENVIO_NECESSARIO']) {
+    test(`lê ${situacao} em texto e em objeto`, () => {
+      expect(lerSituacaoDocumento(situacao)).toBe(situacao);
+      expect(lerSituacaoDocumento({ codigo: situacao })).toBe(situacao);
+    });
+  }
 });
