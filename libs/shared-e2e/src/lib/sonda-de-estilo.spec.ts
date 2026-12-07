@@ -41,7 +41,7 @@ describe('leitura de cor da sonda', () => {
   });
 
   it('compõe a cor com transparência sobre o fundo antes do contraste', () => {
-    const texto = sonda.parseColor('color(srgb 1 1 1 / 0.75)')!;
+    const texto = { r: 255, g: 255, b: 255, a: 0.75 };
     const fundo = { r: 0, g: 0, b: 0, a: 1 };
     const composta = sonda.blend(texto, fundo);
     expect(composta).toEqual({ r: 191.25, g: 191.25, b: 191.25, a: 1 });

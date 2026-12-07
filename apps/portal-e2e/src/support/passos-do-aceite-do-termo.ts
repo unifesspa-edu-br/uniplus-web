@@ -126,20 +126,18 @@ const focoForaDaPaginaPorTras = (): boolean => {
 
 async function percorrerAteContinuar(page: Page): Promise<void> {
   const dialogo = janela(page);
-  await page.keyboard.press('Tab');
-  await expect(
+  const ordem = [
     dialogo.getByRole('button', { name: 'Copiar código do texto do termo' }),
-  ).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(dialogo.getByRole('region', { name: /Texto do termo/ })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(dialogo.getByRole('region', { name: /Tabela do texto/ })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(dialogo.getByRole('checkbox')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(dialogo.getByRole('button', { name: 'Aceitar e continuar' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(dialogo.getByRole('button', { name: CONTINUAR })).toBeFocused();
+    dialogo.getByRole('region', { name: /Texto do termo/ }),
+    dialogo.getByRole('region', { name: /Tabela do texto/ }),
+    dialogo.getByRole('checkbox'),
+    dialogo.getByRole('button', { name: 'Aceitar e continuar' }),
+    dialogo.getByRole('button', { name: CONTINUAR }),
+  ];
+  for (const alvo of ordem) {
+    await page.keyboard.press('Tab');
+    await expect(alvo).toBeFocused();
+  }
 }
 
 export async function guardarFocoAnterior(page: Page): Promise<void> {

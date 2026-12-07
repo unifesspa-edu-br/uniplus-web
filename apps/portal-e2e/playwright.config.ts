@@ -34,6 +34,8 @@ const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID']
   ? []
   : [INSCRICOES_COM_PROCESSO_PUBLICADO];
 
+const SEM_BACKEND_REAL = process.env['E2E_BACKEND_REAL'] ? [] : [/vitrine-anonima\.spec\.ts$/];
+
 const INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO =
   /inscricao-com-recusa-e-conflito-no-envio-de-documento\.spec\.ts$/;
 
@@ -110,6 +112,7 @@ export default defineConfig({
         DEMONSTRACAO_DO_TEXTO_FORMATADO,
         ...SEM_PROCESSO_PUBLICADO,
         ...SEM_ROTEIRO_DO_PROCESSO,
+        ...SEM_BACKEND_REAL,
       ],
       use: { ...devices['Desktop Chrome'] },
     },
@@ -120,6 +123,7 @@ export default defineConfig({
         EXCLUDED_FROM_DEFAULT_PROJECTS,
         DEMONSTRACAO_DO_TEXTO_FORMATADO,
         ...SOMENTE_NO_CHROMIUM,
+        ...SEM_BACKEND_REAL,
       ],
       use: { ...devices['Desktop Firefox'] },
     },
@@ -132,6 +136,7 @@ export default defineConfig({
               EXCLUDED_FROM_DEFAULT_PROJECTS,
               DEMONSTRACAO_DO_TEXTO_FORMATADO,
               ...SOMENTE_NO_CHROMIUM,
+              ...SEM_BACKEND_REAL,
             ],
             use: { ...devices['Desktop Safari'] },
           },

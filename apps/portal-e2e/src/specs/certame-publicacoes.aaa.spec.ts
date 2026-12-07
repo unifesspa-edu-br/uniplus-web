@@ -171,7 +171,7 @@ test.describe('Painel de publicações do certame — gate AAA aplicável @aaa',
 
     await conferirPublicacoesCompletas(painel, EVENTO_COM_DOCUMENTOS.documentos[0].url);
 
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 
   test('certame com arquivo ainda sendo disponibilizado (estado degradado) passa AAA aplicável', async ({
@@ -186,7 +186,7 @@ test.describe('Painel de publicações do certame — gate AAA aplicável @aaa',
     await expect(painel.getByText('O arquivo ainda está sendo disponibilizado.')).toBeVisible();
     await expect(painel.getByRole('heading', { level: 4 })).toHaveCount(2);
 
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 
   test('certame com publicações corrigidas passa AAA aplicável', async ({ page }, testInfo) => {
@@ -194,7 +194,7 @@ test.describe('Painel de publicações do certame — gate AAA aplicável @aaa',
     await mockCertame(page, CERTAME_COM_PUBLICACOES_CORRIGIDAS);
     const painel = await abrirPainelDePublicacoes(page, theme, fontMode);
     await conferirPublicacoesCorrigidas(painel);
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 
   test('certame sem os atos registrados passa AAA aplicável', async ({ page }, testInfo) => {
@@ -206,7 +206,7 @@ test.describe('Painel de publicações do certame — gate AAA aplicável @aaa',
     await expect(painel.getByRole('heading', { name: 'Nenhuma publicação ainda' })).toBeVisible();
     await expect(painel.getByRole('listitem')).toHaveCount(0);
 
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 });
 
@@ -247,13 +247,13 @@ async function conferirPublicacoesCorrigidas(painel: Locator): Promise<void> {
   await expect(painel.getByText('Publicado novamente em 21/10/2026')).toBeVisible();
 }
 
-async function assertAcessibilidade(page: Page, fontMode: AaaFontMode): Promise<void> {
-  const results = await runAxeWcagAAAApplicable(page);
-  expect(results.violations).toEqual([]);
+async function violacoesDeAcessibilidade(page: Page, fontMode: AaaFontMode) {
+  const { violations } = await runAxeWcagAAAApplicable(page);
   await assertAaaVisualContract(page, { fontMode });
   await assertReflowContract(page);
   await assertDocumentoSemRolagemVertical(page);
   await assertTextSpacingResilience(page);
+  return violations;
 }
 
 /**

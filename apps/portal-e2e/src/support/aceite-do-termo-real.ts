@@ -53,15 +53,17 @@ async function idDaVersaoAtual(): Promise<string | null> {
   return atual.status === 200 ? atual.corpo.id : null;
 }
 
-async function publicar(): Promise<AceitePendente['versao']> {
-  const versaoVigenteEsperadaId = await idDaVersaoAtual();
-  const texto = `${TEXTO} ${crypto.randomUUID()}`;
-  const corpo = {
-    texto,
+function corpoDaNovaVersao(versaoVigenteEsperadaId: string | null) {
+  return {
+    texto: `${TEXTO} ${crypto.randomUUID()}`,
     ato: ATO,
     exigeNovoAceiteDeQuemJaTemAcesso: true,
     versaoVigenteEsperadaId,
   };
+}
+
+async function publicar(): Promise<AceitePendente['versao']> {
+  const corpo = corpoDaNovaVersao(await idDaVersaoAtual());
   const resposta = await chamarApi<AceitePendente['versao']>(
     GESTOR_DE_ACESSOS,
     'POST',
