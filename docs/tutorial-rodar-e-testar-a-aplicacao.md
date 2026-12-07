@@ -47,32 +47,10 @@ git clone https://github.com/unifesspa-edu-br/uniplus-web.git
 
 ## Passo 2 — Subir o backend (APIs + infra + Keycloak)
 
-Num clone fresco, `docker/.env` e `docker/docker-compose.override.yml` **não
-existem** (são gitignored) — copie-os dos `.example` primeiro. Depois suba
-somente a infraestrutura, as APIs e o gateway. O override atual já configura as
-APIs para o realm `unifesspa` e inclui o Traefik que atende o `apiUrl` local.
-
-```bash
-cd uniplus-api
-cp docker/.env.example docker/.env
-cp docker/docker-compose.override.example.yml docker/docker-compose.override.yml
-
-docker compose -f docker/docker-compose.yml \
-               -f docker/docker-compose.override.yml \
-               up -d --build postgres redis kafka minio apicurio keycloak \
-                 uniplus-api geo-api portal-api traefik
-```
+Prepare e inicie o backend seguindo a [seção 1 do guia de backend local](guia-testar-frontend-com-backend-local.md#1-suba-infraestrutura-apis-e-gateway).
+O override configura as APIs para o realm `unifesspa` e o gateway para o `apiUrl` local.
 
 > Setup oficial do backend (mais detalhes): `uniplus-api/docs/setup-ambiente-local.md`.
-
-Isso sobe PostgreSQL, Redis, Kafka, MinIO, **Keycloak** (que importa o realm
-`unifesspa` automaticamente), as três APIs (`uniplus-api` em :5200, `geo-api`
-em :5400 e `portal-api` em :5302) e o gateway Traefik em :5000.
-
-> **Não suba o override completo** quando quiser hot reload. Ele também inicia
-> os containers `selecao-web`, `ingresso-web`, `portal-web` e
-> `configuracao-web`, que ocupam 4200–4203. O comando acima deixa essas portas
-> livres para o Nx.
 
 Aguarde tudo ficar **healthy**:
 
@@ -114,37 +92,19 @@ gateway `http://localhost:5000` e o issuer
 Abra **http://localhost:4203** — o app redireciona para o login do Keycloak
 (realm `unifesspa`).
 
-O realm já vem semeado com usuários de teste. O `admin` tem a role
-`plataforma-admin` (exigida pelo painel). **Porém a senha semeada é temporária**
-(`Changeme!123`) — no primeiro login o Keycloak pede para trocá-la.
+O `ambiente-init` define a senha não temporária `Uni+Teste26` para as pessoas
+usuárias locais do realm `unifesspa`. O usuário `admin` tem o papel
+`plataforma-admin`, exigido pelo painel. Veja a seção 3 do
+[guia](guia-testar-frontend-com-backend-local.md#3-faça-login).
 
-Para usar uma senha **fixa e conhecida** (`E2eTest!123`, a mesma dos testes E2E),
-redefina-a uma vez via Keycloak Admin API:
+| Campo   | Valor         |
+| ------- | ------------- |
+| Usuário | `admin`       |
+| Senha   | `Uni+Teste26` |
+| Realm   | `unifesspa`   |
 
-```bash
-KC=http://localhost:8080
-TOKEN=$(curl -s "$KC/realms/master/protocol/openid-connect/token" \
-  -d grant_type=password -d client_id=admin-cli -d username=admin -d password=admin \
-  | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])')
-# id do usuário admin no realm unifesspa (UID é read-only no shell; use outro nome)
-ADMIN_ID=$(curl -s "$KC/admin/realms/unifesspa/users?username=admin&exact=true" \
-  -H "Authorization: Bearer $TOKEN" | python3 -c 'import sys,json; print(json.load(sys.stdin)[0]["id"])')
-# define senha permanente
-curl -s -X PUT "$KC/admin/realms/unifesspa/users/$ADMIN_ID/reset-password" \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"type":"password","value":"E2eTest!123","temporary":false}'
-```
-
-Credenciais de login:
-
-| Campo   | Valor                               |
-| ------- | ----------------------------------- |
-| Usuário | `admin`                             |
-| Senha   | `E2eTest!123` (após o reset acima)  |
-| Realm   | `unifesspa` (já configurado no app) |
-
-> O admin do **Keycloak** (console em `:8080`) é `admin` / `admin` no realm
-> `master` — não confundir com o usuário `admin` da aplicação no realm `unifesspa`.
+A senha do administrador do Keycloak no realm `master` é a do `docker/.env`
+da API, distinta da senha do usuário da aplicação.
 
 Logado, você cai no painel. Em **Configuração → Instituição** dá para cadastrar a
 Instituição (singleton) e, em **Configuração → Unidade**, a estrutura
@@ -171,16 +131,20 @@ teste e faz login real). Como o Keycloak já subiu no Passo 2, basta:
 ```bash
 cd uniplus-web
 npx playwright install chromium firefox   # baixa os browsers (primeira vez)
-KEYCLOAK_ADMIN=admin KEYCLOAK_ADMIN_PASSWORD=admin \
-  npx nx e2e configuracao-e2e
+export KEYCLOAK_ADMIN_PASSWORD=<senha do docker/.env da API>
+npx nx e2e configuracao-e2e
 ```
 
-> `KEYCLOAK_ADMIN_PASSWORD` é obrigatória: sem ela o `auth-setup` aborta. Num
+> `KEYCLOAK_ADMIN_PASSWORD` é a senha do administrador no `docker/.env` da API;
+> sem ela o `auth-setup` aborta. Num
 > clone fresco os browsers do Playwright ainda não estão instalados — daí o
 > `npx playwright install`.
 
 (Roda a matriz de temas × viewports. Para um recorte rápido, acrescente
 `-- --project=visual-desktop-light <arquivo>.visual.spec.ts`.)
+
+Para executar o Portal com navegadores em contêiner, use `npm run e2e:docker:portal`
+com o Keycloak da API preparado; veja os requisitos no [guia de E2E em contêiner](guia-testar-frontend-com-backend-local.md#e2e-em-contêiner).
 
 ### Backend (opcional)
 
@@ -195,20 +159,24 @@ dotnet test --filter "Category!=Integration"     # só unitários (sem Docker)
 ## Passo 6 — (opcional) sessões manuais longas
 
 O `accessTokenLifespan` do realm é 300s. Para testar manualmente sem refresh
-frequente, amplie para 30 min (reverta depois se quiser):
+frequente, amplie para 30 min (reverta depois se quiser). Use em
+`KEYCLOAK_ADMIN_PASSWORD` a senha definida no `docker/.env` da API:
 
 ```bash
-TOKEN=$(curl -s http://localhost:8080/realms/master/protocol/openid-connect/token \
-  -d grant_type=password -d client_id=admin-cli -d username=admin -d password=admin \
+export KEYCLOAK_ADMIN_PASSWORD=<senha do docker/.env da API>
+TOKEN=$(printf '%s' "$KEYCLOAK_ADMIN_PASSWORD" | curl -s http://localhost:8080/realms/master/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=admin-cli -d username=admin --data-urlencode 'password@-' \
   | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])')
-curl -s -X PUT http://localhost:8080/admin/realms/unifesspa \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -s -X PUT http://localhost:8080/admin/realms/unifesspa \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"accessTokenLifespan":1800}'
 ```
 
 ---
 
 ## Comandos úteis
+
+Para subir o backend, siga o [Passo 2](#passo-2--subir-o-backend-apis--infra--keycloak).
 
 ```bash
 # Servir aplicações (uniplus-web; todas usam o gateway Traefik :5000)
@@ -229,8 +197,9 @@ npx nx run-many --target=test --all
 npx nx lint configuracao
 npx nx run-many --target=lint --all
 
-# Testes E2E (Playwright) — exige Keycloak de pé
-KEYCLOAK_ADMIN=admin KEYCLOAK_ADMIN_PASSWORD=admin npx nx e2e configuracao-e2e
+# Testes E2E — Keycloak da API preparado e senha de administrador exportada
+npx nx e2e configuracao-e2e
+npm run e2e:docker:portal
 
 # Gerar clients de API a partir do contrato OpenAPI
 npm run generate:api
@@ -243,8 +212,6 @@ npx nx affected --target=build
 npx nx affected --target=test
 
 # Backend (uniplus-api) — a partir da raiz do repositório uniplus-api
-docker compose -f docker/docker-compose.yml -f docker/docker-compose.override.yml \
-  up -d --build postgres redis kafka minio apicurio keycloak uniplus-api geo-api portal-api traefik
 dotnet test UniPlus.slnx                          # todos os testes
 dotnet test --filter "Category!=Integration"      # só unitários (sem Docker)
 ```
@@ -253,15 +220,15 @@ dotnet test --filter "Category!=Integration"      # só unitários (sem Docker)
 
 ## Solução de problemas
 
-| Sintoma                                                            | Causa                                                              | Correção                                                            |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| Listas carregam, mas **salvar dá erro e volta pro login**          | APIs não foram iniciadas com o override atual do realm `unifesspa` | Refaça o Passo 2 com os dois arquivos compose e a lista de serviços |
-| `ERR_CONNECTION_REFUSED` em `:4203`                                | Dev server não está rodando                                        | `npx nx serve configuracao`                                         |
-| APIs `unhealthy`                                                   | Keycloak ainda subindo / parado                                    | Aguardar; conferir `docker compose ps` do `docker-keycloak-1`       |
-| Keycloak pede troca de senha no login                              | Senha semeada é temporária (`Changeme!123`)                        | Resetar para `E2eTest!123` (Passo 4)                                |
-| Build do frontend quebra                                           | Node ≠ 22                                                          | `nvm use 22`                                                        |
-| E2E falha em `auth-setup` (`KEYCLOAK_ADMIN_PASSWORD não definido`) | Variável ausente                                                   | Prefixar o comando com `KEYCLOAK_ADMIN_PASSWORD=admin`              |
-| Redireciona ao Keycloak no meio de uma ação                        | `accessTokenLifespan` curto                                        | Ampliar para 1800s (Passo 6)                                        |
+| Sintoma                                                            | Causa                                                              | Correção                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Listas carregam, mas **salvar dá erro e volta pro login**          | APIs não foram iniciadas com o override atual do realm `unifesspa` | Refaça o Passo 2 seguindo o guia de backend local             |
+| `ERR_CONNECTION_REFUSED` em `:4203`                                | Dev server não está rodando                                        | `npx nx serve configuracao`                                   |
+| APIs `unhealthy`                                                   | Keycloak ainda subindo / parado                                    | Aguardar; conferir `docker compose ps` do `docker-keycloak-1` |
+| Keycloak pede troca de senha no login                              | `ambiente-init` não concluiu o preparo                             | Confira o `ambiente-init` no Passo 2                          |
+| Build do frontend quebra                                           | Node ≠ 22                                                          | `nvm use 22`                                                  |
+| E2E falha em `auth-setup` (`KEYCLOAK_ADMIN_PASSWORD não definido`) | Variável ausente                                                   | Definir a senha de administrador do `docker/.env` da API      |
+| Redireciona ao Keycloak no meio de uma ação                        | `accessTokenLifespan` curto                                        | Ampliar para 1800s (Passo 6)                                  |
 
 ---
 

@@ -15,11 +15,11 @@ import * as path from 'node:path';
  * sem o mecanismo de rewrite de path do nginx.
  *
  * Orquestrado por `tools/e2e-docker/run.sh` (build da imagem + docker run
- * mapeando a porta 4212 + patch do runtime-config.json apontando pro
+ * mapeando a porta 4202 + patch do runtime-config.json apontando pro
  * Keycloak local) — sem `webServer` aqui porque o ciclo de vida do
  * container é gerenciado pelo script, não pelo Playwright.
  */
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4212/portal/';
+const baseURL = process.env['BASE_URL'] || 'http://localhost:4202/portal/';
 
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src/specs-subpath' }),

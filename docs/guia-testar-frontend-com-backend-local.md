@@ -181,26 +181,43 @@ setup, e é temporária.
 ## E2E automatizado
 
 As specs visuais (`apps/<app>-e2e/src/specs/*.visual.spec.ts`) **mockam** a API via
-`page.route` e não dependem do backend real — rodam com `npx nx e2e <app>-e2e`.
+`page.route` e não dependem da API real. O login exige o Keycloak local preparado
+pelo `ambiente-init` — rodam com `npx nx e2e <app>-e2e`.
+
+### E2E em contêiner
+
+Antes de executar, suba o ambiente do `uniplus-api` conforme a seção 1 e confirme
+que `ambiente-init` terminou com sucesso. Mantenha o Keycloak em
+`http://localhost:8080` e as portas 4200 e 4202 livres. Use em
+`KEYCLOAK_ADMIN_PASSWORD` a senha de administrador definida no `docker/.env` da API.
+
+```bash
+cd ../uniplus-web # a partir do uniplus-api, onde a seção 1 deixou o terminal
+nvm use && npm ci # Node 22; instala as dependências na primeira vez ou quando mudarem
+export KEYCLOAK_ADMIN_PASSWORD=<senha do docker/.env da API>
+npm run e2e:docker:portal
+```
+
+O comando confere o Keycloak e seu preparo, serve Seleção e Portal e executa os
+navegadores em contêiner. Depois dos testes do Portal na raiz, encerra seu servidor
+de desenvolvimento e testa a imagem do Portal sob `/portal/` na porta 4202.
+`npm run e2e:docker:selecao` executa Seleção; `npm run e2e:docker` executa ambos,
+incluindo o teste do Portal sob subpath. O ambiente da API permanece ligado.
 
 ### Specs contra o backend real
 
 Specs `*.backend.spec.ts` exercitam API, Keycloak e storage de verdade — criam registros e
 sobem arquivos. Ficam atrás de `E2E_BACKEND_REAL=1`: sem a variável, o project Playwright
-nem é declarado, porque o CI provisiona apenas o Keycloak.
+nem é declarado. O CI do GitHub não executa E2E.
 
 ```bash
 # 1. Stack do uniplus-api no ar (passo 1 deste guia)
-# 2. Libere a porta do redirect do app — o container serve o build antigo nela
-docker stop docker-selecao-web-1
+# 2. Sirva o app
 npx nx serve selecao --port 4200
 
 # 3. Rode as specs
-export KEYCLOAK_ADMIN_PASSWORD=<senha do Keycloak>
+export KEYCLOAK_ADMIN_PASSWORD=<senha do docker/.env da API>
 E2E_BACKEND_REAL=1 npx nx e2e selecao-e2e -- --project=selecao-backend-real
-
-# 4. Devolva o container ao terminar
-docker start docker-selecao-web-1
 ```
 
 A porta importa: o redirect do client OIDC é fixo por app (`selecao-web` → `:4200`), então
