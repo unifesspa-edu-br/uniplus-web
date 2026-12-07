@@ -16,6 +16,9 @@ import { GravacaoDoProcesso } from '../gravacao/gravacao-do-processo';
 import { AnexoEditalComponent } from './anexo-edital.component';
 import { BASE, DOCUMENTO_ID, PROCESSO_ID, documentoConfirmado } from './anexo-edital.testing';
 import { documentoEmVerificacao } from '../verificacao.testing';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { AlteracoesDaListaDeAnexos } from '../anexos-do-edital/alteracoes-da-lista-de-anexos.service';
+import { ListaDeAnexosDoRascunho } from '../anexos-do-edital/lista-de-anexos-do-rascunho.service';
 
 const documento = documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z');
 const item = {
@@ -38,6 +41,9 @@ describe('acompanhamento do edital na tela', () => {
       providers: [
         ProcessoSeletivoStore,
         ConferenciaDaPublicacao,
+        { provide: ListaDeAnexosDoRascunho, useValue: {} },
+        { provide: AlteracoesDaListaDeAnexos, useValue: {} },
+        { provide: PermissoesService, useValue: { tem: () => false } },
         { provide: ProntidaoDaPublicacao, useValue: { estrutural: () => [] } },
         { provide: CatalogoDeFases, useValue: {} },
         { provide: RecusasDaPublicacao, useValue: {} },
