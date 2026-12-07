@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { PROCESSO_PUBLICADO_COMPLETO } from '../fixtures/processo-publicado-completo';
 import {
   conferirAcessibilidade,
@@ -12,7 +12,7 @@ import {
   preencherPrazo,
   recusarValorDoPrazo,
 } from '../support/conferencia-do-prazo-e-da-validade';
-import { marcarOpcao } from '../support/opcoes-do-design-system';
+import { marcarOpcao, rotuloDaOpcao } from '../support/opcoes-do-design-system';
 
 const PRAZO_DE_TRINTA_DIAS = {
   escolha: 'COM_PRAZO',
@@ -41,6 +41,12 @@ const VALIDADE_EM_DATA_ESPECIFICA = {
   efeitoDoVencimento: 'ACEITAR_COM_AVISO',
 };
 
+async function distanciaVertical(acima: Locator, abaixo: Locator): Promise<number> {
+  const primeira = await acima.boundingBox();
+  const segunda = await abaixo.boundingBox();
+  return primeira && segunda ? segunda.y - (primeira.y + primeira.height) : -Infinity;
+}
+
 test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () => {
   test('mostra cada opção do documento em sua própria linha', async ({ page }, testInfo) => {
     await prepararCenario(page, testInfo);
@@ -53,13 +59,22 @@ test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () =
       await expect(rotulos.first()).toBeVisible();
       await expect(rotulos.last()).toBeVisible();
       await expect
-        .poll(async () => {
-          const primeira = await rotulos.first().boundingBox();
-          const segunda = await rotulos.last().boundingBox();
-          return primeira && segunda ? segunda.y - (primeira.y + primeira.height) : -Infinity;
-        })
+        .poll(() => distanciaVertical(rotulos.first(), rotulos.last()))
         .toBeGreaterThanOrEqual(0);
     }
+  });
+
+  test('mostra o tamanho do formato abaixo da opção PDF', async ({ page }, testInfo) => {
+    await prepararCenario(page, testInfo);
+    await abrirDocumento(page);
+    await marcarOpcao(page, page.getByLabel('Somente estes formatos', { exact: true }));
+    const pdf = page.getByLabel('PDF', { exact: true });
+    await marcarOpcao(page, pdf);
+    const rotuloTamanho = page.getByText('Tamanho máximo para PDF (MB), opcional', { exact: true });
+    await expect(rotuloTamanho).toBeVisible();
+    await expect
+      .poll(() => distanciaVertical(rotuloDaOpcao(page, pdf), rotuloTamanho))
+      .toBeGreaterThanOrEqual(0);
   });
 
   test('pede as escolhas e envia nulas as escolhas ainda não feitas', async ({
