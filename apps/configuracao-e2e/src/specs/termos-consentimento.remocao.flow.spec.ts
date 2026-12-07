@@ -68,7 +68,9 @@ test.describe('Termo de consentimento — remoção e lista', () => {
       'Termo removido',
     );
     await expect(tituloDaLista(page)).toBeFocused();
-    await expect(page.getByText('Nenhum termo de consentimento cadastrado')).toBeVisible({
+    await expect(
+      page.getByRole('heading', { name: 'Nenhum termo de consentimento cadastrado' }),
+    ).toBeVisible({
       timeout: 10_000,
     });
     await expect(tituloDaLista(page)).toBeFocused();
@@ -127,7 +129,9 @@ test.describe('Termo de consentimento — remoção e lista', () => {
     await tentar.click();
     await expect(tentar).toBeFocused();
     await expect(tentar).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.getByText('Nenhum termo de consentimento cadastrado')).toBeVisible({
+    await expect(
+      page.getByRole('heading', { name: 'Nenhum termo de consentimento cadastrado' }),
+    ).toBeVisible({
       timeout: 10_000,
     });
     await expect(tituloDaLista(page)).toBeFocused();

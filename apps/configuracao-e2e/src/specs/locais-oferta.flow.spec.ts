@@ -56,7 +56,9 @@ test.describe('Locais de oferta', () => {
   test('sem locais, oferece o cadastro no estado vazio', async ({ page }) => {
     await mockLista(page, [{ status: 200, corpo: [] }]);
     await page.goto('/locais-oferta');
-    await expect(page.getByText('Nenhum local de oferta cadastrado')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Nenhum local de oferta cadastrado' }),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Novo local de oferta' }).last()).toBeEnabled();
   });
 

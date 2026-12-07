@@ -80,7 +80,9 @@ test.describe('Proteção de dados do catálogo — decisões e foco', () => {
       document.body.append(outro);
       outro.focus();
     });
-    await expect(page.getByText('Nenhum item aguardando a sua decisão')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Nenhum item aguardando a sua decisão' }),
+    ).toBeVisible();
     await expect(page.locator('#foco-externo')).toBeFocused();
   });
 
