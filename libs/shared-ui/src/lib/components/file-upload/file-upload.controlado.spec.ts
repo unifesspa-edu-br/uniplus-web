@@ -100,7 +100,7 @@ describe('FileUploadComponent no modo controlado', () => {
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
 
     host
-      .querySelector<HTMLButtonElement>('button[aria-label="Tentar enviar novamente edital.pdf"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Tentar novamente: enviar edital.pdf"]')
       ?.click();
     fixture.detectChanges();
 

@@ -117,7 +117,7 @@ describe('FileUploadComponent com a lista de itens', () => {
       'Falha ao enviar o arquivo.',
     );
     const botao = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Tentar enviar novamente edital.pdf"]',
+      'button[aria-label="Tentar novamente: enviar edital.pdf"]',
     );
     botao?.click();
     fixture.detectChanges();
@@ -243,7 +243,7 @@ describe('FileUploadComponent com a lista de itens', () => {
       host.querySelector('button[aria-label="Remover edital.pdf — Modelo de RG"]'),
     ).not.toBeNull();
     expect(
-      host.querySelector('button[aria-label="Tentar enviar novamente edital.pdf — Modelo de RG"]'),
+      host.querySelector('button[aria-label="Tentar novamente: enviar edital.pdf — Modelo de RG"]'),
     ).not.toBeNull();
   });
 
@@ -258,7 +258,9 @@ describe('FileUploadComponent com a lista de itens', () => {
       itens: [item({ fase: 'erro', mensagem: 'Falhou.' })],
     });
 
-    host.querySelector<HTMLButtonElement>('button[aria-label^="Tentar enviar"]')?.click();
+    host
+      .querySelector<HTMLButtonElement>('button[aria-label^="Tentar novamente: enviar"]')
+      ?.click();
     fixture.detectChanges();
 
     expect(document.activeElement).toBe(host.querySelector('.uni-uploader__drop'));
@@ -270,7 +272,9 @@ describe('FileUploadComponent com a lista de itens', () => {
       itens: [item({ fase: 'erro', mensagem: 'Falhou.' })],
     });
 
-    host.querySelector<HTMLButtonElement>('button[aria-label^="Tentar enviar"]')?.click();
+    host
+      .querySelector<HTMLButtonElement>('button[aria-label^="Tentar novamente: enviar"]')
+      ?.click();
     fixture.detectChanges();
 
     expect(document.activeElement).toBe(host.querySelector('ul'));
@@ -312,7 +316,9 @@ describe('FileUploadComponent com host que reage aos eventos', () => {
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
 
-    host.querySelector<HTMLButtonElement>('button[aria-label^="Tentar enviar"]')?.click();
+    host
+      .querySelector<HTMLButtonElement>('button[aria-label^="Tentar novamente: enviar"]')
+      ?.click();
     fixture.detectChanges();
     await fixture.whenStable();
 
