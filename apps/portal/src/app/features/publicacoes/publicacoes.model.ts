@@ -1,3 +1,5 @@
+import type { NaturezaDaCorrecao } from '@uniplus/shared-utils';
+
 /**
  * Publicações de um certame, como o accordion "Ver publicações" e o link "Ver edital" (em
  * /processos) as mostram: só os atos publicados, cada um com os documentos no acervo público quando houver.
@@ -17,6 +19,14 @@ export interface PublicacaoDoCertame {
    * termina depois da publicação do ato.
    */
   readonly documentos: DocumentosDaPublicacao;
+  /** O documento da publicação que corrigiu esta pode ainda não estar no acervo. */
+  readonly correcao?: {
+    readonly natureza: NaturezaDaCorrecao;
+    readonly titulo: string;
+    readonly documento?: DocumentoDaPublicacao;
+  };
+  /** A nova publicação pode preceder a disponibilidade do documento no acervo. */
+  readonly substituicao?: { readonly data: string; readonly documento?: DocumentoDaPublicacao };
 }
 
 /** Um arquivo do acervo público, com o formato e o tamanho já legíveis. */

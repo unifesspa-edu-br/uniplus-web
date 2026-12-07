@@ -45,7 +45,18 @@
           <ui-tag variant="primary">{{ publicacao.tipo }}</ui-tag>
         </div>
         <h4 class="publicacao-timeline__evento-titulo">{{ publicacao.titulo }}</h4>
-        @if (publicacao.descricao) {
+        @for (aviso of avisosDaPublicacao(publicacao); track $index) {
+        <p class="publicacao-timeline__aviso">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          @if (aviso.documento; as documento) {
+          <ng-container
+            *ngTemplateOutlet="documentoLink; context: { $implicit: documento, texto: aviso.texto }"
+          />
+          } @else {
+          <span>{{ aviso.texto }} @if (aviso.processamento) { {{ aviso.processamento }} }</span>
+          }
+        </p>
+        } @if (publicacao.descricao) {
         <p class="publicacao-timeline__evento-desc">{{ publicacao.descricao }}</p>
         }
         <div class="publicacao-documentos">
@@ -107,23 +118,27 @@
   } }
 </div>
 
-<ng-template #documentoLink let-documento>
+<ng-template #documentoLink let-documento let-texto="texto">
   <a
     class="publicacao-timeline__link"
     [href]="documento.url"
     target="_blank"
     rel="noopener noreferrer"
   >
+    @if (!texto) {
     <i
       class="pi"
       [class.pi-file-pdf]="documento.formato === 'PDF'"
       [class.pi-file]="documento.formato !== 'PDF'"
       aria-hidden="true"
     ></i>
-    <span class="publicacao-timeline__link-nome">{{ documento.nome }}</span>
+    }
+    <span class="publicacao-timeline__link-nome">{{ texto || documento.nome }}</span>
+    @if (!texto) {
     <span class="publicacao-timeline__link-meta"
       >{{ ' (' + documento.formato + ', ' + documento.tamanho + ')' }}</span
     >
+    }
     <span class="sr-only">, abre em nova aba</span>
   </a>
 </ng-template>
