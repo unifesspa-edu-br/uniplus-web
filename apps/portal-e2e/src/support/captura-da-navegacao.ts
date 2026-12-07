@@ -40,11 +40,8 @@ export async function capturarNavegacao(
   const saida = process.env['A11Y_SAIDA'];
   if (!saida) return;
   const estado = enviada ? 'enviada' : 'incompleta';
+  const prefixo = join(saida, `secao-${secao}-${tema}-${estado}`);
   for (const largura of [320, 390, 1280, 1920]) {
-    await capturarNaLargura(
-      page,
-      largura,
-      join(saida, `secao-${secao}-${tema}-${estado}-${largura}px.png`),
-    );
+    await capturarNaLargura(page, largura, `${prefixo}-${largura}px.png`);
   }
 }

@@ -97,7 +97,7 @@ test.describe('Portal do Candidato — gate AAA aplicável @aaa', () => {
       CERTAMES_POPULADOS.map(({ nome }) => nome),
     );
 
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 
   test('estado vazio passa AAA aplicável', async ({ page }, testInfo) => {
@@ -111,7 +111,7 @@ test.describe('Portal do Candidato — gate AAA aplicável @aaa', () => {
     ).toBeVisible();
     await expect(page.locator('.portal-hero')).toHaveCount(0);
 
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 
   test('estado de erro passa AAA aplicável', async ({ page }, testInfo) => {
@@ -124,7 +124,7 @@ test.describe('Portal do Candidato — gate AAA aplicável @aaa', () => {
     await expect(page.getByRole('button', { name: 'Tentar novamente' })).toBeVisible();
     await expect(page.locator('.portal-hero')).toHaveCount(0);
 
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 
   test('autenticação indisponível passa AAA aplicável', async ({ page }, testInfo) => {
@@ -138,7 +138,7 @@ test.describe('Portal do Candidato — gate AAA aplicável @aaa', () => {
       prazoDaInicializacao: PRAZO_DA_AUTENTICACAO_INDISPONIVEL,
     });
     await conferirAvisoDeAutenticacao(page);
-    await assertAcessibilidade(page, fontMode);
+    expect(await violacoesDeAcessibilidade(page, fontMode)).toEqual([]);
   });
 });
 
@@ -174,13 +174,13 @@ async function abrirVitrine(
   }
 }
 
-async function assertAcessibilidade(page: Page, fontMode: AaaFontMode): Promise<void> {
-  const results = await runAxeWcagAAAApplicable(page);
-  expect(results.violations).toEqual([]);
+async function violacoesDeAcessibilidade(page: Page, fontMode: AaaFontMode) {
+  const { violations } = await runAxeWcagAAAApplicable(page);
   await assertAaaVisualContract(page, { fontMode });
   await assertReflowContract(page);
   await assertDocumentoSemRolagemVertical(page);
   await assertTextSpacingResilience(page);
+  return violations;
 }
 
 interface CertameDaVitrine {

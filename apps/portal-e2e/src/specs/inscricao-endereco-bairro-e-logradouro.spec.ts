@@ -84,7 +84,6 @@ async function conferirEdicao(page: Page, nome: string, valor: string): Promise<
   await expect(campo).toBeEditable();
   await expect(campo).not.toHaveValue('');
   await campo.fill(valor);
-  await expect(campo).toHaveValue(valor);
 }
 
 async function prepararSemNumero(page: Page): Promise<void> {
@@ -119,6 +118,8 @@ test.describe('Endereço da inscrição', () => {
     await buscarCep(page);
     await conferirEdicao(page, 'Bairro', 'Bairro Novo');
     await conferirEdicao(page, 'Logradouro', 'Rua Nova');
+    await expect(parte(page, 'Bairro')).toHaveValue('Bairro Novo');
+    await expect(parte(page, 'Logradouro')).toHaveValue('Rua Nova');
   });
 
   test('aceita endereço sem número e conclui a inscrição', async ({ page }) => {

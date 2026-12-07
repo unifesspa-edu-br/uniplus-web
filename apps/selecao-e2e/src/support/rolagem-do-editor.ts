@@ -1,4 +1,4 @@
-import { expect, type ElementHandle, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Altura de janela em que o passo aberto pelos testes passa da área de trabalho em qualquer
@@ -181,7 +181,7 @@ async function conferirVoltaAoTopoPelaTeclaHome(page: Page): Promise<void> {
 
 type Faixa = 'topo' | 'base';
 
-type CampoDoPasso = ElementHandle<HTMLElement | SVGElement>;
+type CampoDoPasso = Locator;
 
 /**
  * Quanto a área de trabalho precisa rolar para o campo ficar sob a faixa fixa: com o topo dele
@@ -220,8 +220,9 @@ async function temCaixaNaTela(campo: CampoDoPasso): Promise<boolean> {
  */
 async function escolherCampoQueAlcancaAFaixa(page: Page, faixa: Faixa): Promise<CampoDoPasso> {
   const { topo, maximo } = await medirAreaDeTrabalho(page);
-  const campos = await page.$$('.wiz-content :is(input, select, textarea):not(:disabled)');
-  for (const campo of campos) {
+  const campos = page.locator('.wiz-content :is(input, select, textarea):not(:disabled)');
+  for (let indice = 0; indice < (await campos.count()); indice++) {
+    const campo = campos.nth(indice);
     if (!(await temCaixaNaTela(campo))) continue;
     const alvo = topo + (await deslocamentoAteAFaixa(campo, faixa));
     if (alvo > 0 && alvo < maximo) return campo;

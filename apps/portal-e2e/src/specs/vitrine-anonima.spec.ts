@@ -2,11 +2,9 @@ import { expect, test, type Request } from '@playwright/test';
 
 /**
  * Quem não entrou vê a lista pública de processos: os pedidos à API seguem sem credencial e a
- * página carrega. Contra a API e o provedor de login reais, só quando o ambiente os traz.
+ * página carrega. A configuração inclui este teste somente com E2E_BACKEND_REAL definido.
  */
 test.describe('Lista pública de processos, sem login', () => {
-  test.skip(!process.env['E2E_BACKEND_REAL'], 'Precisa da API e do provedor de login reais.');
-
   test('carrega e pede a lista de certames sem credencial', async ({ page }) => {
     const pedidosDaApi: Request[] = [];
     page.on('request', (pedido) => {

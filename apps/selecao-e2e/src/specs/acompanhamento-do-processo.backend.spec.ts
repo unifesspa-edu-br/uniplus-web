@@ -36,7 +36,6 @@ async function verificarIdentificacaoEAbas(pagina: Page, nomeDoProcesso: string)
     'aria-selected',
     'true',
   );
-  await expect(pagina.getByText(AVISO)).toBeVisible();
   await expect(pagina.getByRole('tab')).toHaveText([
     'Acompanhamento',
     'Inscrições',
@@ -84,6 +83,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_SO_ACOMPANHA, url);
 
     for (let vez = 0; vez < 2; vez++) {
+      await expect(pagina.getByText(AVISO)).toBeVisible();
       await verificarIdentificacaoEAbas(pagina, cenario.nomeDoProcesso);
       await pagina.reload();
     }

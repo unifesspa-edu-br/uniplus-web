@@ -56,11 +56,10 @@ function conferirSoOCampoDaPcdComApresentacaoAgrupada(enviado: CorpoDosItens): v
   expect(comRotuloNovo[0]).not.toHaveProperty('visivel');
 }
 
-async function conferirRecusaNoCampoDaPcdSemAvancar(page: Page): Promise<void> {
+async function conferirRecusaNoCampoDaPcd(page: Page): Promise<void> {
   await expect(
     page.getByRole('article', { name: /Você tem deficiência/ }).getByText(RECUSA_DO_ROTULO),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: /Formulários/ })).toBeVisible();
 }
 
 test.describe('Formulários — gravação dos campos na forma do contrato', () => {
@@ -97,6 +96,7 @@ test.describe('Formulários — gravação dos campos na forma do contrato', () 
 
     await gravarEAvancar(page);
 
-    await conferirRecusaNoCampoDaPcdSemAvancar(page);
+    await conferirRecusaNoCampoDaPcd(page);
+    await expect(page.getByRole('heading', { level: 1, name: /Formulários/ })).toBeVisible();
   });
 });
