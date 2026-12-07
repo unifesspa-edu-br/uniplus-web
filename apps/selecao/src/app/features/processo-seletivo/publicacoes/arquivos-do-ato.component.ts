@@ -2,7 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { AtoDoProcessoDto } from '@uniplus/shared-data/selecao';
 
-import { nomeDoDocumento, rotuloDoAto } from './apresentacao-do-ato';
+import { rotuloDoAto } from './apresentacao-do-ato';
+import { BotaoAbrirDocumentoComponent } from './botao-abrir-documento.component';
 
 let proximoPrefixo = 0;
 
@@ -13,7 +14,7 @@ let proximoPrefixo = 0;
 @Component({
   selector: 'sel-arquivos-do-ato',
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, BotaoAbrirDocumentoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './arquivos-do-ato.component.html',
   styleUrl: './arquivos-do-ato.component.css',
@@ -29,5 +30,4 @@ export class ArquivosDoAtoComponent {
   readonly abrir = output<string>();
 
   protected readonly rotuloDoAto = rotuloDoAto;
-  protected readonly nomeDoDocumento = nomeDoDocumento;
 }

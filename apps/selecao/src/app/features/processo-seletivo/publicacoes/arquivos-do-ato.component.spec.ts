@@ -39,7 +39,7 @@ function render(quantidadeDeAnexos: number, abrindo: string | null = null) {
   fixture.componentRef.setInput('ato', ato);
   fixture.componentRef.setInput('abrindo', abrindo);
   fixture.detectChanges();
-  return { el: fixture.nativeElement as HTMLElement, abertos };
+  return { el: fixture.nativeElement as HTMLElement, fixture, abertos };
 }
 
 function titulos(el: HTMLElement): string[] {
@@ -81,7 +81,36 @@ describe('ArquivosDoAtoComponent', () => {
     expect(anexo.textContent?.trim()).toBe('Abrindo…');
     expect(anexo.getAttribute('aria-busy')).toBe('true');
     expect(principal.getAttribute('aria-busy')).toBeNull();
-    expect(principal.disabled).toBe(true);
+    expect(principal.getAttribute('aria-disabled')).toBe('true');
+    expect(anexo.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('mantém o foco durante a abertura e recusa novas solicitações', () => {
+    const { el, fixture, abertos } = render(1);
+    document.body.appendChild(el);
+    const [principal, anexo] = Array.from(el.querySelectorAll('button'));
+    try {
+      anexo.focus();
+      anexo.click();
+      fixture.componentRef.setInput('abrindo', 'anexo-1');
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(anexo);
+      expect(anexo.disabled).toBe(false);
+      expect(anexo.getAttribute('aria-disabled')).toBe('true');
+      anexo.click();
+      principal.click();
+      expect(abertos).toEqual(['anexo-1']);
+
+      fixture.componentRef.setInput('abrindo', null);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(anexo);
+      anexo.click();
+      expect(abertos).toEqual(['anexo-1', 'anexo-1']);
+    } finally {
+      el.remove();
+      fixture.destroy();
+    }
   });
 
   it('omite o grupo de anexos quando o ato não tem anexos', () => {
