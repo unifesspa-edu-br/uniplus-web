@@ -98,7 +98,8 @@ textarea {
 /* ---------- 3. Skip link (acessibilidade obrigatória) ---------- */
 .skip-link {
   position: fixed;
-  top: calc(var(--space-3) * -1 - 60px);
+  top: 0;
+  transform: translateY(calc(-100% - var(--space-3)));
   left: var(--space-4);
   z-index: var(--z-toast);
   padding: var(--space-3) var(--space-4);
@@ -107,11 +108,11 @@ textarea {
   text-decoration: none;
   font-weight: var(--weight-semibold);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
-  transition: top var(--duration-base) var(--ease-standard);
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 .skip-link:focus {
-  top: var(--space-3);
+  box-shadow: var(--shadow-2);
+  transform: translateY(var(--space-3));
 }
 
 /* ---------- 4. Visually-hidden (sr-only) ---------- */
