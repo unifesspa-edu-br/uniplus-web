@@ -67,7 +67,6 @@ export function montarArquivoDeCenarios() {
   validarCenariosContraDocumento(docMed, cenarios, 'MEDICINA_2027');
   return {
     versao: 1,
-    geradoEm: new Date().toISOString().slice(0, 10),
     fontes: {
       esquemaApi: 'contracts/selecao/configuracao/v1/documento.schema.json',
       psr: 'Edital 50/2026 — PSR 2027',

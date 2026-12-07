@@ -187,7 +187,7 @@ export function cenariosDeFada() {
       pessoaFicticia: 'Igor Teste Alves',
       cpfMascarado: '***.999.999-**',
       dataNascimento: '2000-02-12',
-      opcoesDeCurso: { primeira: 'FISICA_LIC_ICE', listaDeEspera: 'NENHUMA' },
+      opcoesDeCurso: { primeira: 'FISICA_LIC_ICE', listaDeEspera: 'PRIMEIRA' },
       respostas: baseRespostas({
         SOLICITA_FATOR_ATENUACAO: true,
         MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO: '1501402',

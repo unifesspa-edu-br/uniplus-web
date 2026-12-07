@@ -6,6 +6,8 @@ Suíte sob demanda em Playwright para verificar, caso a caso, as regras de inscr
 - **Bloqueia execução contra produção** antes de qualquer requisição.
 - **Nunca guarda senhas ou dados pessoais reais** no repositório (CPF sempre no formato `***.999.999-**`).
 
+No PSR 2027, a indicação do curso para a lista de espera é obrigatória e deve corresponder à 1ª ou à 2ª opção escolhida. O edital de Medicina 2027 não prevê essa indicação.
+
 ## Comandos locais
 
 ```bash
