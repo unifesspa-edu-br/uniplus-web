@@ -117,6 +117,7 @@ test.describe('Endereço da inscrição', () => {
     await abrirInscricaoComo(page, 'betina.neves');
     await buscarCep(page);
     await conferirEdicao(page, 'Bairro', 'Bairro Novo');
+    await expect(parte(page, 'Bairro')).toHaveValue('Bairro Novo');
     await conferirEdicao(page, 'Logradouro', 'Rua Nova');
     await expect(parte(page, 'Bairro')).toHaveValue('Bairro Novo');
     await expect(parte(page, 'Logradouro')).toHaveValue('Rua Nova');

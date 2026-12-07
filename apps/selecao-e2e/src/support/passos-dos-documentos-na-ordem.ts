@@ -36,6 +36,7 @@ export async function gravarEAvancar(page: Page): Promise<void> {
   const passoGravado = (await titulo.textContent()) ?? '';
   await page.getByRole('button', { name: /Gravar e avançar|Próximo/ }).click();
   await expect(titulo).not.toHaveText(passoGravado, { timeout: 30_000 });
+  await expect(page.getByText('Salvando…')).toBeHidden();
 }
 
 export async function conferirAvisoDeDocumentosPendentes(

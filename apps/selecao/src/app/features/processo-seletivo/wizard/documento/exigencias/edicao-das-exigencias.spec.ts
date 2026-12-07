@@ -186,7 +186,9 @@ describe('edição das exigências de documento', () => {
     expect(rg?.aplicabilidadeRotulo).toBeUndefined();
     expect(rg?.dadosComprovados).toEqual([]);
     expect(
-      ['prazoDeEmissao', 'validade', 'tamanhoMaximoBytes'].filter((c) => c in (rg ?? {})),
+      ['prazoDeEmissao', 'validade', 'tamanhoMaximoBytes', 'modeloId', 'modelo'].filter(
+        (c) => c in (rg ?? {}),
+      ),
     ).toEqual([]);
   });
 
