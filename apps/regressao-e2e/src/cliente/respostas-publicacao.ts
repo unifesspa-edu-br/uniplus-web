@@ -1,3 +1,4 @@
+import { higienizarTextoRelatorio } from '../relatorio/mascarar-pii';
 import type { APIResponse } from '@playwright/test';
 
 interface Diagnostico {
@@ -11,7 +12,9 @@ interface CorpoResposta {
 }
 
 export function identificadorSeguro(valor: unknown): string {
-  return typeof valor === 'string' && /^[a-zA-Z0-9._:[\]-]+$/.test(valor) ? valor : '(omitido)';
+  return typeof valor === 'string' && /^[a-zA-Z0-9._:[\]-]+$/.test(valor)
+    ? higienizarTextoRelatorio(valor)
+    : '(omitido)';
 }
 
 function descreverFalha(
@@ -35,7 +38,9 @@ export async function conferirResposta(
     Record<string, unknown>;
   const diagnosticos = [...(corpo.diagnosticos ?? []), ...(corpo.errors ?? [])];
   if (!resposta.ok() || diagnosticos.length) {
-    throw new Error(descreverFalha(resposta.status(), operacao, corpo, diagnosticos));
+    throw new Error(
+      higienizarTextoRelatorio(descreverFalha(resposta.status(), operacao, corpo, diagnosticos)),
+    );
   }
   return corpo;
 }

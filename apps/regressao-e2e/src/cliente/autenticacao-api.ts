@@ -1,3 +1,4 @@
+import { registrarToken } from '../relatorio/mascarar-pii';
 import { request as requisicoes, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { validarHostPermitido } from '../config/ambiente';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
@@ -95,6 +96,7 @@ async function guardarToken(
   const corpo = (await resposta.json()) as { access_token?: string; expires_in?: number };
   if (!corpo.access_token) throw new Error(`Resposta de autenticação (${papel}) sem token.`);
   const expira = Date.now() + Math.min(200, corpo.expires_in ?? 200) * 1000;
+  registrarToken(corpo.access_token, papel === 'candidato');
   tokens.set(chaveToken(config, papel), { token: corpo.access_token, expira });
   return corpo.access_token;
 }
