@@ -151,7 +151,9 @@ test.describe('Notas do ENEM do processo', () => {
     await simularApi(page, { snapshot: snapshotVigente({ etapaDoEnem: false }) });
     await abrir(page);
 
-    await expect(page.getByText('Este processo não tem etapa de nota do ENEM')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Este processo não tem etapa de nota do ENEM' }),
+    ).toBeVisible();
   });
 
   test('com a API fora do ar a leitura do processo falha com saída para tentar de novo', async ({

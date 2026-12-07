@@ -87,13 +87,12 @@ export function snapshotVigente(
 function configuracaoDoEnem(etapaDoEnem: boolean, edicoes: readonly string[]) {
   return {
     etapas: etapasDaConfiguracao(etapaDoEnem),
-    dadosDosFormularios: [
+    opcoesDosDados: [
       {
-        codigoDoDado: 'EDICOES_DO_ENEM',
-        valoresSelecionaveis: edicoes.map((valorCodigo, indice) => ({
-          valorCodigo,
-          ordem: indice + 1,
-        })),
+        dadoCodigo: 'EDICOES_DO_ENEM',
+        quantidadeMinimaDeEscolhas: 1,
+        quantidadeMaximaDeEscolhas: null,
+        opcoes: edicoes.map((codigo) => ({ codigo, rotulo: `ENEM ${codigo}` })),
       },
     ],
   };
