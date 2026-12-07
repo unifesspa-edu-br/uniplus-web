@@ -3,6 +3,7 @@ import {
   ProblemI18nService,
   acompanharVerificacao,
   destinoExpirado,
+  exigirEtagDoEnvio,
   isApiOk,
 } from '@uniplus/shared-core/http';
 import { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
@@ -254,11 +255,13 @@ export class EtapasDoEnvioDoEdital {
   /** Depois do envio, a URL cumpriu o papel e some da memória para não ficar credencial viva à toa. */
   private async enviar(iniciacao: Iniciacao, arquivo: File): Promise<boolean> {
     this.atualizarAnexo({ fase: 'enviando' });
-    const envio = await this.envioDoEdital.enviarArquivo(iniciacao, arquivo, (pct) =>
-      this.atualizarAnexo({ progress: pct }),
+    const envio = exigirEtagDoEnvio(
+      await this.envioDoEdital.enviarArquivo(iniciacao, arquivo, (pct) =>
+        this.atualizarAnexo({ progress: pct }),
+      ),
     );
-    if (!envio.ok || envio.etag === null || envio.etag === '') {
-      this.falharNoEnvio(!envio.ok && envio.expirada);
+    if (!envio.ok) {
+      this.falharNoEnvio(envio.expirada);
       return false;
     }
     this.atualizarAnexo({ etag: envio.etag, progress: 100 });

@@ -45,5 +45,6 @@ describe('envio de arquivo para verificação', () => {
     });
     expect(confirmar).not.toHaveBeenCalled();
     expect(estado.fase).toBe('erro');
+    expect(estado.etag).toBeUndefined();
   });
 });

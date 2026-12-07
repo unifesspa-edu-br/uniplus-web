@@ -132,6 +132,7 @@ describe('verificação do envio do edital', () => {
     await tick();
     http.expectNone(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`);
     expect(etapas.anexo()?.fase).toBe('erro');
+    expect(etapas.anexo()?.etag).toBeUndefined();
   });
 
   it('apresenta a mensagem de verificação e bloqueia a troca do edital', async () => {
