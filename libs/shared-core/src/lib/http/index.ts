@@ -90,12 +90,14 @@ export {
   baixarPeloAcesso,
   destinoExpirado,
   enviarAoStorage,
+  exigirEtagDoEnvio,
   falhaDoArmazenamento,
 } from './envio-pre-assinado';
 export type {
   DesfechoDaAbertura,
   DesfechoDoDownload,
   DestinoPreAssinado,
+  EnvioComEtag,
   EnvioFalhou,
   FaseDoEnvio,
   ProgressoDoEnvio,

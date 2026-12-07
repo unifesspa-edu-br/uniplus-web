@@ -37,6 +37,8 @@ export interface EnvioFalhou {
  */
 export type ResultadoEnvio = { readonly ok: true; readonly etag: string | null } | EnvioFalhou;
 
+export type EnvioComEtag = { readonly ok: true; readonly etag: string } | EnvioFalhou;
+
 export type FaseDoEnvio = 'registrando' | 'enviando' | 'confirmando';
 export type ProgressoDoEnvio = (fase: FaseDoEnvio, percentual: number, arquivo?: File) => void;
 
@@ -46,6 +48,14 @@ export const ENDERECO_DE_ENVIO_VENCIDO =
 export function falhaDoArmazenamento(falha: EnvioFalhou, problemas: ProblemI18nService) {
   const mensagem = falha.expirada ? ENDERECO_DE_ENVIO_VENCIDO : problemas.semResposta().title;
   return { ok: false as const, mensagem };
+}
+
+export function exigirEtagDoEnvio(envio: ResultadoEnvio): EnvioComEtag {
+  if (!envio.ok) return envio;
+  if (envio.etag === null || envio.etag === '') {
+    return { ok: false, status: 0, expirada: false };
+  }
+  return { ok: true, etag: envio.etag };
 }
 
 /**
