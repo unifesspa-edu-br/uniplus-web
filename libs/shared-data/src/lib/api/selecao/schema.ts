@@ -524,54 +524,6 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/modelos-de-documento": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get?: never;
-        readonly put?: never;
-        readonly post: operations["IniciarEnvioDeModeloDeDocumento"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/modelos-de-documento/{modeloDeDocumentoId}/confirmacao": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get?: never;
-        readonly put?: never;
-        readonly post: operations["ConfirmarEnvioDeModeloDeDocumento"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/modelos-de-documento/{modeloDeDocumentoId}/acesso": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get: operations["ObterAcessoAoModeloDeDocumento"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
     readonly "/api/selecao/motivos-de-decisao": {
         readonly parameters: {
             readonly query?: never;
@@ -1885,12 +1837,6 @@ export interface components {
             /** Format: date-time */
             readonly expiraEm: string;
         };
-        readonly AcessoModeloDeDocumentoDto: {
-            /** Format: uri */
-            readonly url: string;
-            /** Format: date-time */
-            readonly expiraEm: string;
-        };
         readonly AcoesDaInscricaoDto: {
             readonly podeContinuar: boolean;
             readonly podeCorrigir: boolean;
@@ -2061,6 +2007,13 @@ export interface components {
             /** Format: int64 */
             readonly tamanhoBytes: number;
             readonly formato: string;
+        };
+        readonly ArquivoDoModeloCertameDto: {
+            readonly formato: components["schemas"]["FormatoDoArquivoDoModelo"];
+            /** Format: int64 */
+            readonly tamanhoBytes: number;
+            /** Format: uri */
+            readonly urlDownload: string;
         };
         readonly AtendimentoCertameDto: {
             readonly condicoes: readonly components["schemas"]["CondicaoAtendimentoCertameDto"][];
@@ -4688,38 +4641,6 @@ export interface components {
              */
             readonly tamanhoMaximoBytes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
-             * Identificador do modelo de documento
-             * Format: uuid
-             * @description Identificador devolvido no envio do modelo de documento ao mesmo rascunho ou processo.
-             */
-            readonly modeloId?: string;
-            /**
-             * Modelo do documento
-             * @description Modelo de documento que a exigência oferece ao candidato, descrito na exportação. Campo só de leitura: ignorado na importação, porque o modelo é um arquivo enviado em separado.
-             */
-            readonly modelo?: {
-                /**
-                 * Nome do arquivo
-                 * @description Nome do arquivo do modelo.
-                 */
-                readonly nomeArquivo?: string;
-                /**
-                 * Formato
-                 * @description Formato do arquivo do modelo.
-                 */
-                readonly formato?: string;
-                /**
-                 * Rótulo do formato
-                 * @description Rótulo do formato do arquivo do modelo. Campo só de leitura: ignorado na importação; a referência é o código.
-                 */
-                readonly formatoRotulo?: string;
-                /**
-                 * Resumo do conteúdo
-                 * @description Resumo SHA-256 do conteúdo do modelo, em hexadecimal.
-                 */
-                readonly hashSha256?: string;
-            };
-            /**
              * Prazo de emissão
              * @description Escolha e detalhes do prazo de emissão do documento.
              */
@@ -6186,17 +6107,19 @@ export interface components {
          * @enum {string}
          */
         readonly FormaDoValorDoItemCodigo: FormaDoValorDoItemCodigo;
-        readonly FormatoDeDocumento: {
-            readonly codigo: components["schemas"]["FormatoDeDocumentoCodigo"];
+        readonly FormatoDoArquivoDoModelo: {
+            readonly codigo: components["schemas"]["FormatoDoArquivoDoModeloCodigo"];
             readonly rotulo: string;
         };
         /**
-         * @description - `DOCX`: DOCX — Documento de texto em formato DOCX.
-         *     - `ODT`: ODT — Documento de texto em formato ODT.
-         *     - `PDF`: PDF — Documento em formato PDF.
+         * @description - `PDF`: PDF
+         *     - `DOCX`: DOCX
+         *     - `XLSX`: XLSX
+         *     - `ODT`: ODT
+         *     - `ODS`: ODS
          * @enum {string}
          */
-        readonly FormatoDeDocumentoCodigo: FormatoDeDocumentoCodigo;
+        readonly FormatoDoArquivoDoModeloCodigo: FormatoDoArquivoDoModeloCodigo;
         readonly FormatoPermitido: {
             readonly codigo: components["schemas"]["FormatoPermitidoCodigo"];
             readonly rotulo: string;
@@ -6560,21 +6483,6 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly tipoDeMidia: string;
         };
-        readonly IniciarEnvioDoModeloDeDocumentoDto: {
-            /** Format: uuid */
-            readonly modeloDeDocumentoId: string;
-            /** Format: uri */
-            readonly urlUpload: string;
-            readonly contentTypeExigido: string;
-            /** Format: date-time */
-            readonly expiraEm: string;
-        };
-        readonly IniciarEnvioDoModeloDeDocumentoRequest: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly nomeArquivo: string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly formato: components["schemas"]["FormatoDeDocumentoCodigo"];
-        };
         readonly InscricaoAdministrativaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -6882,49 +6790,14 @@ export interface components {
             /** Format: int32 */
             readonly quantidadeDeclarada: null | number;
         };
-        readonly ModeloDaExigenciaDto: {
-            /** Format: uuid */
-            readonly modeloId: string;
-            readonly nomeArquivo: string;
-            readonly formato: components["schemas"]["FormatoDeDocumento"];
-            readonly hashSha256: string;
-        };
-        readonly ModeloDaExigenciaInput: {
-            /**
-             * Format: uuid
-             * @description Obrigatório; ausente ou nulo é recusado (422).
-             */
-            readonly modeloId: string;
-        };
-        readonly ModeloDeDocumentoDto: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly processoSeletivoId: string;
-            readonly nomeArquivo: string;
-            readonly formato: components["schemas"]["FormatoDeDocumento"];
-            readonly status: components["schemas"]["StatusArquivoEnviado"];
-            /** Format: date-time */
-            readonly criadoEm: string;
-            /** Format: date-time */
-            readonly expiraEm: string;
-            /** Format: int64 */
-            readonly tamanhoBytes: null | number;
-            readonly hashSha256: null | string;
-            /** Format: date-time */
-            readonly confirmadoEm: null | string;
-        };
         readonly ModeloDeOrigemDto: {
             /** Format: uuid */
             readonly id: string;
             readonly codigo: string;
         };
         readonly ModeloDocumentalCertameDto: {
-            readonly nomeArquivo: string;
-            readonly formato: components["schemas"]["FormatoDeDocumento"];
-            readonly hashSha256: string;
-            /** Format: uri */
-            readonly urlDownload: null | string;
+            readonly nome: string;
+            readonly arquivos: readonly components["schemas"]["ArquivoDoModeloCertameDto"][];
         };
         readonly ModoDeDeliberacao: {
             readonly codigo: components["schemas"]["ModoDeDeliberacaoCodigo"];
@@ -8138,7 +8011,6 @@ export interface components {
             readonly tamanhoMaximoBytes: null | number;
             readonly prazoDeEmissao: null | components["schemas"]["PrazoDeEmissaoDto"];
             readonly validade: null | components["schemas"]["ValidadeDoDocumentoDto"];
-            readonly modelo: null | components["schemas"]["ModeloDaExigenciaDto"];
         };
         readonly RequisitosDoDocumentoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). Código do formato permitido; devolva só o código de cada formato lido no GET. Informe QUALQUER ou uma lista de códigos ou objetos com formato e tamanhoMaximoBytesMax. */
@@ -8147,7 +8019,6 @@ export interface components {
             readonly tamanhoMaximoBytes?: null | number;
             readonly prazoDeEmissao?: null | components["schemas"]["PrazoDeEmissaoInput"];
             readonly validade?: null | components["schemas"]["ValidadeDoDocumentoInput"];
-            readonly modelo?: null | components["schemas"]["ModeloDaExigenciaInput"];
         };
         readonly RestricaoValorDto: {
             readonly tipo: components["schemas"]["TipoRestricaoValor"];
@@ -11771,252 +11642,6 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly IniciarEnvioDeModeloDeDocumento: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header: {
-                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
-                readonly "Idempotency-Key": string;
-            };
-            readonly path: {
-                readonly processoSeletivoId: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["IniciarEnvioDoModeloDeDocumentoRequest"];
-                readonly "text/json": components["schemas"]["IniciarEnvioDoModeloDeDocumentoRequest"];
-                readonly "application/*+json": components["schemas"]["IniciarEnvioDoModeloDeDocumentoRequest"];
-            };
-        };
-        readonly responses: {
-            /** @description Created */
-            readonly 201: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "text/plain": components["schemas"]["IniciarEnvioDoModeloDeDocumentoDto"];
-                    readonly "application/json": components["schemas"]["IniciarEnvioDoModeloDeDocumentoDto"];
-                    readonly "text/json": components["schemas"]["IniciarEnvioDoModeloDeDocumentoDto"];
-                };
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
-            readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
-            readonly 413: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ConfirmarEnvioDeModeloDeDocumento: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header: {
-                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
-                readonly "Idempotency-Key": string;
-            };
-            readonly path: {
-                readonly processoSeletivoId: string;
-                readonly modeloDeDocumentoId: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "text/plain": components["schemas"]["ModeloDeDocumentoDto"];
-                    readonly "application/json": components["schemas"]["ModeloDeDocumentoDto"];
-                    readonly "text/json": components["schemas"]["ModeloDeDocumentoDto"];
-                };
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
-            readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ObterAcessoAoModeloDeDocumento: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly processoSeletivoId: string;
-                readonly modeloDeDocumentoId: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.acesso-modelo-de-documento.v1+json": components["schemas"]["AcessoModeloDeDocumentoDto"];
-                };
-            };
-            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -18753,10 +18378,12 @@ export enum FormaDoValorDoItemCodigo {
     OPCOES = "OPCOES",
     ENDERECO = "ENDERECO"
 }
-export enum FormatoDeDocumentoCodigo {
+export enum FormatoDoArquivoDoModeloCodigo {
+    PDF = "PDF",
     DOCX = "DOCX",
+    XLSX = "XLSX",
     ODT = "ODT",
-    PDF = "PDF"
+    ODS = "ODS"
 }
 export enum FormatoPermitidoCodigo {
     PDF = "PDF",
