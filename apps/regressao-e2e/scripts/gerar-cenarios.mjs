@@ -11,10 +11,10 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CAMINHO_SAIDA = path.resolve(__dirname, '../dados/cenarios-inscricao.json');
-const DIRETORIO_FONTES_V1 = process.env['REGRESSAO_FONTE_V1_DIR']?.trim() || '';
+const CAMINHO_PSR = process.env['REGRESSAO_DOCUMENTO_PSR']?.trim() || '';
+const CAMINHO_MEDICINA = process.env['REGRESSAO_DOCUMENTO_MEDICINA']?.trim() || '';
 
-function lerDocumentoV1Obrigatorio(diretorio, nomeArquivo) {
-  const caminho = path.join(diretorio, nomeArquivo);
+function lerDocumentoV1Obrigatorio(caminho) {
   if (!fs.existsSync(caminho)) {
     throw new Error(`Documento oficial v1 não encontrado em ${caminho}.`);
   }
@@ -54,13 +54,9 @@ function validarCenariosContraDocumento(docV1, cenarios, edital) {
   }
 }
 
-export function montarArquivoDeCenarios(diretorioFontes = DIRETORIO_FONTES_V1) {
-  const docPsr = diretorioFontes
-    ? lerDocumentoV1Obrigatorio(diretorioFontes, 'psr-2027-edital-50.v1.json')
-    : null;
-  const docMed = diretorioFontes
-    ? lerDocumentoV1Obrigatorio(diretorioFontes, 'medicina-2027-edital-51.v1.json')
-    : null;
+export function montarArquivoDeCenarios() {
+  const docPsr = CAMINHO_PSR ? lerDocumentoV1Obrigatorio(CAMINHO_PSR) : null;
+  const docMed = CAMINHO_MEDICINA ? lerDocumentoV1Obrigatorio(CAMINHO_MEDICINA) : null;
   const cenarios = [
     ...cenariosDeModalidades(),
     ...cenariosDeFada(),

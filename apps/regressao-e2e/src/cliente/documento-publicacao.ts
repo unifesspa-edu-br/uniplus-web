@@ -1,0 +1,129 @@
+import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { request as requisicoes, type APIRequestContext } from '@playwright/test';
+import { validarHostPermitido } from '../config/ambiente';
+import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
+import { conferirResposta } from './respostas-publicacao';
+
+const DADOS_DOCUMENTO = {
+  finalidade: 'DOCUMENTO_DO_EDITAL',
+  nomeArquivo: 'edital.pdf',
+  tipoDeMidia: 'application/pdf',
+};
+
+interface DocumentoEnviado {
+  id: string;
+  status: { codigo: string };
+  motivoDaRecusa?: string;
+  mensagem?: string;
+}
+
+async function transferirArquivo(
+  contexto: APIRequestContext,
+  url: string,
+  tipo: string,
+): Promise<void> {
+  const arquivo = fs.readFileSync(path.resolve('apps/regressao-e2e/dados/edital-de-teste.pdf'));
+  const resposta = await contexto.put(url, {
+    data: arquivo,
+    headers: { 'Content-Type': tipo },
+    maxRedirects: 0,
+  });
+  if (!resposta.ok()) throw new Error(`Falha ao enviar documento: HTTP ${resposta.status()}.`);
+}
+
+function conferirRecusa(documento: DocumentoEnviado | undefined): void {
+  if (documento && ['RECUSADO', 'REENVIO_NECESSARIO'].includes(documento.status.codigo)) {
+    throw new Error(
+      `Documento recusado: ${documento.motivoDaRecusa ?? ''} ${documento.mensagem ?? ''}`,
+    );
+  }
+}
+
+async function enviarArquivo(
+  url: string,
+  tipo: string,
+  config: ConfiguracaoAmbienteRegressao,
+): Promise<void> {
+  validarHostPermitido('URL de envio', url, config.ambiente);
+  const contexto = await requisicoes.newContext();
+  try {
+    await transferirArquivo(contexto, url, tipo).catch(() => {
+      throw new Error('Falha ao enviar documento.');
+    });
+  } finally {
+    await contexto.dispose();
+  }
+}
+
+async function consultarDocumento(
+  request: APIRequestContext,
+  url: string,
+  token: string,
+  id: string,
+): Promise<DocumentoEnviado | undefined> {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.uniplus.documento-a-publicar.v1+json',
+  };
+  const resposta = await request.get(url, { headers });
+  if (!resposta.ok()) throw new Error(`Falha ao consultar documento: HTTP ${resposta.status()}.`);
+  const documentos = (await resposta.json()) as DocumentoEnviado[];
+  return documentos.find((item) => item.id === id);
+}
+
+async function aguardarConfirmacao(
+  request: APIRequestContext,
+  url: string,
+  token: string,
+  id: string,
+): Promise<void> {
+  const limite = Date.now() + 180000;
+  while (Date.now() < limite) {
+    const documento = await consultarDocumento(request, url, token, id);
+    if (documento?.status.codigo === 'CONFIRMADO') return;
+    conferirRecusa(documento);
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  throw new Error('Prazo de confirmação do documento esgotado.');
+}
+
+async function iniciarEnvio(
+  request: APIRequestContext,
+  url: string,
+  token: string,
+): Promise<Record<string, unknown>> {
+  const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
+  const data = DADOS_DOCUMENTO;
+  return conferirResposta(
+    await request.post(url, { headers, data }),
+    'Falha ao iniciar envio do documento',
+  );
+}
+
+async function confirmarDocumento(
+  request: APIRequestContext,
+  url: string,
+  id: string,
+  token: string,
+): Promise<void> {
+  const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
+  const resposta = await request.post(`${url}/${id}/confirmacao`, { headers });
+  await conferirResposta(resposta, 'Falha ao confirmar documento');
+}
+
+export async function publicarDocumento(
+  request: APIRequestContext,
+  config: ConfiguracaoAmbienteRegressao,
+  processoId: string,
+  token: string,
+): Promise<string> {
+  const url = `${config.apiBaseUrl}/api/selecao/processos-seletivos/${processoId}/documentos-a-publicar`;
+  const dados = await iniciarEnvio(request, url, token);
+  const id = String(dados['documentoAPublicarId']);
+  await enviarArquivo(String(dados['urlUpload']), String(dados['contentTypeExigido']), config);
+  await confirmarDocumento(request, url, id, token);
+  await aguardarConfirmacao(request, url, token, id);
+  return id;
+}

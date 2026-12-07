@@ -9,22 +9,26 @@ const AMBIENTES_PROIBIDOS = ['prd', 'prod', 'producao', 'produção', 'productio
 
 const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly RegExp[]>> = {
   local: [/^localhost$/i, /^127\.0\.0\.1$/, /^\[::1\]$/],
-  hml: [/^hml\.uniplus\.unifesspa\.edu\.br$/i, /^[a-z0-9-]+\.hml\.uniplus\.unifesspa\.edu\.br$/i],
+  hml: [
+    /^uniplus-api-hml\.unifesspa\.edu\.br$/i,
+    /^uniplus-hml\.unifesspa\.edu\.br$/i,
+    /^uniplus-oidc-hml\.unifesspa\.edu\.br$/i,
+    /^uniplus-arquivos-hml\.unifesspa\.edu\.br$/i,
+  ],
 };
 
 const PADROES_AMBIENTE = {
   local: {
     apiBaseUrl: 'http://localhost:5000',
     portalBaseUrl: 'http://localhost:4202',
-    oidcTokenUrl: 'http://localhost:8080/realms/unifesspa/protocol/openid-connect/token',
-    oidcClientId: 'portal-web',
+    oidcIssuerUrl: 'http://localhost:8080/realms/unifesspa',
+    oidcClientId: 'uniplus-instalacao-roteiros',
   },
   hml: {
-    apiBaseUrl: 'https://hml.uniplus.unifesspa.edu.br',
-    portalBaseUrl: 'https://hml.uniplus.unifesspa.edu.br/portal',
-    oidcTokenUrl:
-      'https://auth.hml.uniplus.unifesspa.edu.br/realms/uniplus/protocol/openid-connect/token',
-    oidcClientId: 'uniplus-portal',
+    apiBaseUrl: 'https://uniplus-api-hml.unifesspa.edu.br',
+    portalBaseUrl: 'https://uniplus-hml.unifesspa.edu.br/portal',
+    oidcIssuerUrl: 'https://uniplus-oidc-hml.unifesspa.edu.br/auth/realms/unifesspa',
+    oidcClientId: 'uniplus-instalacao-roteiros',
   },
 } as const;
 
@@ -100,12 +104,12 @@ function resolverUrls(ambiente: AmbienteRegressao, env: NodeJS.ProcessEnv) {
   const padroes = PADROES_AMBIENTE[ambiente];
   const apiBaseUrl = lerVariavel(env, 'REGRESSAO_API_URL') || padroes.apiBaseUrl;
   const portalBaseUrl = lerVariavel(env, 'REGRESSAO_PORTAL_URL') || padroes.portalBaseUrl;
-  const oidcTokenUrl = lerVariavel(env, 'REGRESSAO_OIDC_TOKEN_URL') || padroes.oidcTokenUrl;
+  const oidcIssuerUrl = lerVariavel(env, 'REGRESSAO_OIDC_ISSUER_URL') || padroes.oidcIssuerUrl;
   validarHostPermitido('REGRESSAO_API_URL', apiBaseUrl, ambiente);
   validarHostPermitido('REGRESSAO_PORTAL_URL', portalBaseUrl, ambiente);
-  validarHostPermitido('REGRESSAO_OIDC_TOKEN_URL', oidcTokenUrl, ambiente);
+  validarHostPermitido('REGRESSAO_OIDC_ISSUER_URL', oidcIssuerUrl, ambiente);
   const oidcClientId = lerVariavel(env, 'REGRESSAO_OIDC_CLIENT_ID') || padroes.oidcClientId;
-  return { apiBaseUrl, portalBaseUrl, oidcTokenUrl, oidcClientId };
+  return { apiBaseUrl, portalBaseUrl, oidcIssuerUrl, oidcClientId };
 }
 
 export function carregarConfiguracaoAmbiente(

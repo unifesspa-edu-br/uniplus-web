@@ -9,8 +9,8 @@ Suíte sob demanda em Playwright para verificar, caso a caso, as regras de inscr
 ## Comandos locais
 
 ```bash
-# 1. Regenerar o arquivo de cenários a partir dos documentos v1 da API
-REGRESSAO_FONTE_V1_DIR=/caminho/dos/documentos-v1 npm run e2e:regressao:gerar
+# 1. Regenerar os cenários a partir dos documentos de configuração
+REGRESSAO_DOCUMENTO_PSR=/caminho/psr.json REGRESSAO_DOCUMENTO_MEDICINA=/caminho/medicina.json npm run e2e:regressao:gerar
 
 # 2. Rodar as guardas locais (sem rede: trava de produção, falta de credenciais, integridade dos cenários)
 npm run e2e:regressao:guardas
@@ -35,4 +35,8 @@ Cada execução grava o relatório estruturado em `tmp/playwright/regressao-e2e-
 
 Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos. Traces de rede ficam desativados para não gravar credenciais ou tokens. Capturas de tela são gravadas sempre em caso de falha; para gravar capturas de tela e vídeo também em casos aprovados, defina `REGRESSAO_CAPTURAR_MIDIA_SUCESSO=true` (ou marque `capturar_midia_sucesso` no workflow manual).
 
-No workflow manual do GitHub Actions (`.github/workflows/regressao-processo-seletivo.yml`), a execução de `api-regressao`, `tela-regressao` ou `todos` exige `processo_id_psr` e `processo_id_medicina` (nos inputs ou nas variáveis `REGRESSAO_PROCESSO_ID_PSR` e `REGRESSAO_PROCESSO_ID_MEDICINA` do ambiente `hml`); o modo isolado via documentos v1 é voltado para execução local com `REGRESSAO_FONTE_V1_DIR`.
+No workflow manual do GitHub Actions (`.github/workflows/regressao-processo-seletivo.yml`), a execução de `api-regressao`, `tela-regressao` ou `todos` exige `processo_id_psr` e `processo_id_medicina` (nos inputs ou nas variáveis `REGRESSAO_PROCESSO_ID_PSR` e `REGRESSAO_PROCESSO_ID_MEDICINA` do ambiente `hml`); a criação isolada usa arquivos locais, com `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`.
+
+Para criar processos isolados, informe os caminhos `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`. Cada identificador `PROCESSO_ID_PSR` ou `PROCESSO_ID_MEDICINA` informado dispensa a criação daquele processo. Opcionalmente, `REGRESSAO_SUBSTITUICOES` aponta para um JSON que associa códigos do documento aos códigos do ambiente; apenas textos exatamente iguais são substituídos.
+
+O acesso usa autorização de dispositivo por HTTP, com o cliente público `uniplus-instalacao-roteiros`. `REGRESSAO_OIDC_CLIENT_ID` altera o cliente e `REGRESSAO_OIDC_ISSUER_URL` altera o emissor. Os endereços são restritos aos hosts locais ou de homologação autorizados.

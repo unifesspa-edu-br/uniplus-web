@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { prepararDocumento } from '../cliente/documento-configuracao';
 import { carregarConfiguracaoAmbiente, validarHostPermitido } from '../config/ambiente';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
 import { higienizarTextoRelatorio, mascararCpf } from '../relatorio/mascarar-pii';
@@ -26,18 +27,52 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
     ).toThrow(/não é permitida/i);
     expect(() =>
       validarHostPermitido(
-        'REGRESSAO_OIDC_TOKEN_URL',
-        'https://auth.uniplus.unifesspa.edu.br',
+        'REGRESSAO_OIDC_ISSUER_URL',
+        'https://uniplus-oidc.unifesspa.edu.br',
         'hml',
       ),
     ).toThrow(/não é permitida/i);
     expect(() =>
-      validarHostPermitido(
-        'REGRESSAO_PORTAL_URL',
-        'https://portal.uniplus.unifesspa.edu.br',
-        'hml',
-      ),
+      validarHostPermitido('REGRESSAO_PORTAL_URL', 'https://uniplus-api.unifesspa.edu.br', 'hml'),
     ).toThrow(/não é permitida/i);
+  });
+
+  test('aceita somente os quatro hosts de homologação', () => {
+    for (const host of [
+      'uniplus-hml',
+      'uniplus-api-hml',
+      'uniplus-oidc-hml',
+      'uniplus-arquivos-hml',
+    ]) {
+      expect(() =>
+        validarHostPermitido('URL', `https://${host}.unifesspa.edu.br`, 'hml'),
+      ).not.toThrow();
+    }
+    expect(() =>
+      validarHostPermitido('URL', 'https://outro.uniplus-hml.unifesspa.edu.br', 'hml'),
+    ).toThrow();
+  });
+
+  test('prepara uma cópia com datas deslocadas e substituições exatas', () => {
+    const original = {
+      identificacao: { nome: 'Teste', identificadorLegivel: 'teste' },
+      cronograma: { fases: [{ inicio: '2026-01-01T12:00:00Z', fim: '2026-01-02T12:00:00+00:00' }] },
+      codigos: ['ANTIGO', 'ANTIGO_EXTRA'],
+      data: '2026-01-01',
+    };
+    const copia = prepararDocumento(original, new Date('2026-05-01T12:00:00Z'), 'abc', {
+      ANTIGO: 'NOVO',
+    });
+    expect(copia['cronograma']).toEqual({
+      fases: [{ inicio: '2026-05-01T11:50:00.000Z', fim: '2026-05-02T11:50:00.000Z' }],
+    });
+    expect(copia['codigos']).toEqual(['NOVO', 'ANTIGO_EXTRA']);
+    expect(copia['data']).toBe('2026-01-01');
+    expect(copia['identificacao']).toEqual({
+      nome: 'Teste [regressão abc]',
+      identificadorLegivel: 'teste-regressao-abc',
+    });
+    expect(original.cronograma.fases[0].inicio).toBe('2026-01-01T12:00:00Z');
   });
 
   test('para antes de criar qualquer dado quando faltam credenciais', () => {
