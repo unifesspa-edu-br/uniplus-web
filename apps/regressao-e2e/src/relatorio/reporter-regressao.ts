@@ -13,6 +13,7 @@ import { higienizarTextoRelatorio } from './mascarar-pii';
 const ANOTACAO_RESUMO = 'regressao-resumo';
 
 interface MetadadosAnexo {
+  readonly envio?: string;
   readonly modalidadesGravadas?: readonly string[];
   readonly fadaGravado?: boolean | null;
   readonly listaDeEsperaGravada?: string | null;
@@ -45,10 +46,23 @@ function traduzirResultado(status: TestResult['status']): RegistroRelatorioCaso[
   return 'REPROVADO';
 }
 
-export function extrairMensagem(result: TestResult): string {
-  if (result.status === 'passed') return 'Caso aprovado.';
-  const status = result.error?.message?.match(/\bHTTP (\d{3})\b/)?.[1];
-  return status ? `Falha: HTTP ${status}.` : `Caso ${result.status}.`;
+const SITUACOES: Partial<Record<TestResult['status'], string>> = {
+  passed: 'Caso aprovado.',
+  skipped: 'Caso ignorado.',
+  timedOut: 'Caso excedeu o tempo limite.',
+  interrupted: 'Caso interrompido.',
+};
+
+export function extrairMensagem(result: TestResult, envio?: string): string {
+  const situacao = SITUACOES[result.status];
+  if (situacao) return situacao;
+  const mensagem = result.error?.message ?? '';
+  const conferencia = mensagem.match(
+    /Conferência falhou: (recibo|comprovante|modalidades|FADA|lista de espera|termos|status HTTP|recusa)\./,
+  )?.[0];
+  if (conferencia) return [conferencia, envio].filter(Boolean).join(' ');
+  const status = mensagem.match(/\bHTTP (\d{3})\b/)?.[1];
+  return status ? `Falha: HTTP ${status}.` : 'Caso reprovado.';
 }
 
 function formatarLinhaMarkdown(item: RegistroRelatorioCaso): string {
@@ -87,7 +101,7 @@ export default class ReporterRegressao implements Reporter {
       titulo: higienizarTextoRelatorio(test.title),
       ambiente: higienizarTextoRelatorio(process.env['REGRESSAO_AMBIENTE'] ?? 'local'),
       resultado: traduzirResultado(result.status),
-      mensagem: higienizarTextoRelatorio(extrairMensagem(result)),
+      mensagem: higienizarTextoRelatorio(extrairMensagem(result, meta.envio)),
       modalidadesGravadas: (meta.modalidadesGravadas ?? []).map(higienizarTextoRelatorio),
       fadaGravado: meta.fadaGravado ?? null,
       listaDeEsperaGravada: higienizarOpcional(meta.listaDeEsperaGravada),

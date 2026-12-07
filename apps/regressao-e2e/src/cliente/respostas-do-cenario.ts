@@ -45,30 +45,41 @@ function validarDadosDoCenario(cenario: CenarioRegressao, codigos: Set<string>):
   }
 }
 
-function simulacaoDasRespostas(respostas: Record<string, ValorJson>) {
+function simulacaoDasRespostas(
+  respostas: Record<string, ValorJson>,
+  referencia: string | undefined,
+  adicionais: Record<string, ValorJson>,
+) {
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Belem' }).format(new Date());
   const pressupostos = Object.fromEntries(
-    derivadosDoSistema(respostas, hoje, hoje).map((dado) => [dado.dadoCodigo, dado.valor]),
+    derivadosDoSistema(respostas, referencia, hoje).map((dado) => [dado.dadoCodigo, dado.valor]),
   );
   return {
     respostas,
-    pressupostos,
+    pressupostos: { ...pressupostos, ...adicionais },
     envio: { instante: new Date().toISOString(), fuso: 'America/Belem' },
   };
 }
 
-function avaliarRegras(
+function referenciaDaIdade(formulario: NonNullable<FormularioApresentadoDto['formulario']>) {
+  return formulario.pressupostos?.datasDeReferenciaDosDados?.find(
+    (item) => item.dado === 'FAIXA_ETARIA',
+  )?.data;
+}
+
+export function avaliarRegrasDoFormulario(
   formulario: NonNullable<FormularioApresentadoDto['formulario']>,
   respostas: Record<string, ValorJson>,
+  adicionais: Record<string, ValorJson> = {},
 ) {
   const resultado = interpretarFormulario(
     formulario.regras,
-    simulacaoDasRespostas(respostas),
+    simulacaoDasRespostas(respostas, referenciaDaIdade(formulario), adicionais),
     new Set(['NOME', 'CPF', 'EMAIL']),
   );
   if (!resultado.valida)
     throw new Error('Não foi possível interpretar as regras do formulário de inscrição.');
-  return resultado.avaliacao.campos;
+  return resultado.avaliacao;
 }
 
 function camposVisiveis(
@@ -76,8 +87,8 @@ function camposVisiveis(
   respostas: Record<string, ValorJson>,
 ): Set<string> {
   return new Set(
-    avaliarRegras(formulario, respostas)
-      .filter((campo) => campo.regras.visivel === 'VERDADEIRO')
+    avaliarRegrasDoFormulario(formulario, respostas)
+      .campos.filter((campo) => campo.regras.visivel === 'VERDADEIRO')
       .map((campo) => campo.dadoCodigo),
   );
 }

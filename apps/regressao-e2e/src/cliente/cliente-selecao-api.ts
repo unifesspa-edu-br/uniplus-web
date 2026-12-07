@@ -5,11 +5,15 @@ import type { RegrasDoFormulario } from '@uniplus/shared-inscricao/formulario';
 export interface OfertaCertameResumo {
   readonly ofertaCursoOrigemId: string;
   readonly nome: string;
+  readonly cursoNome: string;
+  readonly cursoGrau: string;
+  readonly unidadeOfertanteNome: string;
 }
 
 export interface TermoApresentadoDto {
   readonly codigo: string;
   readonly versaoId: string;
+  readonly codigoNasRegras: string;
   readonly obrigatorio?: boolean;
   readonly conteudo?: { readonly hashVersao?: string };
 }

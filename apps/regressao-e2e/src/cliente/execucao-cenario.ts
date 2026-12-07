@@ -20,7 +20,9 @@ import {
   type TermoApresentadoDto,
 } from './cliente-selecao-api';
 import { resolverProcessoParaExecucao } from './processo-isolado';
-import { montarRespostas } from './respostas-do-cenario';
+import { montarRespostas, avaliarRegrasDoFormulario } from './respostas-do-cenario';
+import { resolverOferta } from './ofertas-do-cenario';
+import { descreverEnvio } from './conferencia-de-recusa';
 
 const GUID_INEXISTENTE = '00000000-0000-0000-0000-000000000099';
 
@@ -32,37 +34,16 @@ export interface ResultadoCenarioExecutado {
   readonly termosAceitosGravados: readonly string[];
 }
 
-function ordenarOfertas(ofertas: readonly OfertaCertameResumo[]): readonly OfertaCertameResumo[] {
-  return [...ofertas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-}
-
-function resolverOfertaPorIndice(
-  ofertas: readonly OfertaCertameResumo[],
-  indice: number,
-  cenarioId: string,
-): string {
-  const escolhida = ordenarOfertas(ofertas)[indice];
-  if (!escolhida) {
-    throw new Error(
-      `O processo não possui oferta na posição ${indice + 1} exigida por ${cenarioId}.`,
-    );
-  }
-  return escolhida.ofertaCursoOrigemId;
-}
-
 function resolverOfertasDoCenario(
   cenario: CenarioRegressao,
   ofertas: readonly OfertaCertameResumo[],
 ): { readonly primeira: string; readonly segunda: string | null } {
-  const primeira = resolverOfertaPorIndice(ofertas, 0, cenario.id);
-  if (!cenario.opcoesDeCurso.segunda) {
-    return { primeira, segunda: null };
-  }
-  const segunda =
-    cenario.opcoesDeCurso.segunda === cenario.opcoesDeCurso.primeira
-      ? primeira
-      : resolverOfertaPorIndice(ofertas, 1, cenario.id);
-  return { primeira, segunda };
+  return {
+    primeira: resolverOferta(cenario.opcoesDeCurso.primeira, ofertas),
+    segunda: cenario.opcoesDeCurso.segunda
+      ? resolverOferta(cenario.opcoesDeCurso.segunda, ofertas)
+      : null,
+  };
 }
 
 function montarEscolhaListaDeEspera(
@@ -93,34 +74,42 @@ function termosDeFormulario(form: FormularioApresentadoDto): readonly TermoApres
   return form.formulario?.termos ?? [];
 }
 
-const CODIGO_TERMO_FADA = 'CIENCIA_DAS_CONDICOES_DO_FADA';
-const CODIGO_TERMO_RESERVA = 'CIENCIA_DAS_CONDICOES_DA_RESERVA_DE_VAGAS';
-
-function termoAplicavelAoCenario(
-  codigo: string,
-  cenario: CenarioRegressao,
+function avaliarTermos(
+  form: FormularioApresentadoDto,
   avaliacao: AvaliacaoDaInscricaoDto,
-): boolean {
-  if (codigo === CODIGO_TERMO_FADA) {
-    return cenario.respostas['SOLICITA_FATOR_ATENUACAO'] === true;
-  }
-  if (codigo === CODIGO_TERMO_RESERVA) {
-    return (avaliacao.modalidades?.itens ?? []).some((m) => m.codigo !== 'AC');
-  }
-  return true;
+  respostas: Readonly<Record<string, import('@uniplus/shared-inscricao/formulario').ValorJson>>,
+) {
+  if (!form.formulario) throw new Error(`Formulário ${form.codigo} não apresentado.`);
+  const modalidades = avaliacao.modalidades?.itens.map((item) => item.codigo) ?? [];
+  return avaliarRegrasDoFormulario(form.formulario, { ...respostas }, { MODALIDADE: modalidades });
 }
 
-function montarAceitesDosFormularios(
+export function montarAceitesDosFormularios(
   cenario: CenarioRegressao,
   formularios: readonly FormularioApresentadoDto[],
   avaliacao: AvaliacaoDaInscricaoDto,
+  respostas: Readonly<Record<string, import('@uniplus/shared-inscricao/formulario').ValorJson>>,
 ): readonly Record<string, unknown>[] {
-  return formularios.flatMap((form) =>
-    termosDeFormulario(form)
-      .filter((t) => termoAplicavelAoCenario(t.codigo, cenario, avaliacao))
-      .filter((t) => cenario.aceitarTermosObrigatorios || t.codigo !== cenario.omitirTermoCodigo)
-      .map((termo) => converterAceite(form.codigo, termo)),
+  return formularios.flatMap((form) => {
+    const regras = avaliarTermos(form, avaliacao, respostas);
+    return aceitarTermosVisiveis(form, regras, cenario);
+  });
+}
+
+function aceitarTermosVisiveis(
+  form: FormularioApresentadoDto,
+  regras: ReturnType<typeof avaliarTermos>,
+  cenario: CenarioRegressao,
+): readonly Record<string, unknown>[] {
+  const visiveis = new Set(
+    regras.termos.filter((item) => item.visivel === 'VERDADEIRO').map((item) => item.codigo),
   );
+  return termosDeFormulario(form)
+    .filter((termo) => visiveis.has(termo.codigoNasRegras))
+    .filter(
+      (termo) => cenario.aceitarTermosObrigatorios || termo.codigo !== cenario.omitirTermoCodigo,
+    )
+    .map((termo) => converterAceite(form.codigo, termo));
 }
 
 function descreverListaGravada(comprovante: ComprovanteInscricaoApi | null): string | null {
@@ -138,6 +127,7 @@ export function registrarResumo(testInfo: TestInfo, executado: ResultadoCenarioE
   const modalidades =
     executado.avaliacao.modalidades?.itens.map((m) => higienizarTextoRelatorio(m.codigo)) ?? [];
   const resumo = {
+    envio: descreverEnvio(executado.envio),
     modalidadesGravadas: modalidades,
     fadaGravado: executado.fadaGravado,
     listaDeEsperaGravada: descreverListaGravada(executado.comprovante),
@@ -229,6 +219,13 @@ async function avaliarInscricaoDoCenario(
   return { inscricao, formularios, ofertas, avaliacao, respostas };
 }
 
+function aceitesDaPreparacao(
+  cenario: CenarioRegressao,
+  prep: Awaited<ReturnType<typeof avaliarInscricaoDoCenario>>,
+) {
+  return montarAceitesDosFormularios(cenario, prep.formularios, prep.avaliacao, prep.respostas);
+}
+
 async function avaliarESubmeter(
   request: APIRequestContext,
   destino: DestinoInscricao,
@@ -236,7 +233,7 @@ async function avaliarESubmeter(
   cenario: CenarioRegressao,
 ): Promise<ResultadoCenarioExecutado> {
   const prep = await avaliarInscricaoDoCenario(request, destino, token, cenario);
-  const aceites = montarAceitesDosFormularios(cenario, prep.formularios, prep.avaliacao);
+  const aceites = aceitesDaPreparacao(cenario, prep);
   const corpo = montarCorpoSubmissao(cenario, prep.ofertas, aceites, prep.respostas);
   const auth = { token, etag: prep.inscricao.eTag };
   const gravado = await submeterEColetarEstadoGravado(request, destino, auth, corpo);
