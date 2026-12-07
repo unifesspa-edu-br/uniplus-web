@@ -20,7 +20,7 @@ import { publicarPelaRevisao, simularOQuadroDeVagas } from '../support/publicaca
  * A etapa cuja nota vem do ENEM também tem a seção de bancas: a tela não a esconde nem recusa a
  * banca por conta própria, e a recusa da publicação, quando a API a faz, chega com o texto dela.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e as respostas são servidos por rota.
+ * O login usa o Keycloak local preparado; o processo e as respostas são servidos por rota.
  */
 
 const NOTA_DO_ENEM = etapaDoServidor({

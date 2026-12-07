@@ -41,7 +41,7 @@ const REFERENCIAS = [
  * `consulta-como-texto.ds-matrix.spec.ts`, e os alertas de incoerência com o desempate por
  * `desempate-por-idade.ds-matrix.spec.ts`; aqui fica o que é do editor.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos são servidos por rota,
+ * O login usa o Keycloak local preparado; o processo e os catálogos são servidos por rota,
  * e toda outra consulta responde vazia.
  */
 test.describe('Formulários — editor, matriz DS @ds', () => {

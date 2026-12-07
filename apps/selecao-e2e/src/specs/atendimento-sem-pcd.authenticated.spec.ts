@@ -15,7 +15,7 @@ import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
  * deficiência perguntado no formulário não depende desta oferta (UNI-REQ-0012): só a seção
  * orienta, e o passo não trava.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos são servidos por
+ * O login usa o Keycloak local preparado; o processo e os catálogos são servidos por
  * rota. O catálogo de condições é trocado entre as cargas para reproduzir o operador que
  * cadastra a PCD em Configuração e volta ao passo.
  */

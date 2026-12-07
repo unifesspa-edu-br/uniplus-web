@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
  * e lista reordenável escondem violação de rótulo e de contraste do template
  * estático.
  *
- * O CI do frontend sobe Keycloak, mas não a API: os catálogos de regra são
+ * O login usa o Keycloak local preparado; os catálogos de regra são
  * materializados por rota, o que mantém o cenário determinístico.
  */
 test.describe('Classificação, Fator de Atenuação e desempate — matriz DS @ds', () => {

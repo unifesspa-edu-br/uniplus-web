@@ -54,7 +54,7 @@ const UNIDADES = [
  * acrescenta a mensagem ao nome acessível do campo e o anúncio por leitor de tela — e é nele que
  * uma associação quebrada apareceria.
  *
- * O CI do frontend sobe Keycloak, mas não a API: os catálogos que a tela consulta são
+ * O login usa o Keycloak local preparado; os catálogos que a tela consulta são
  * materializados por rota, o que mantém o cenário determinístico.
  */
 test.describe('Identificação — matriz DS @ds', () => {

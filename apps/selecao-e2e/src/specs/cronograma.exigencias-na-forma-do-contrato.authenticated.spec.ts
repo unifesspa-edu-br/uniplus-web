@@ -12,7 +12,7 @@ import { capturarAsExigencias } from '../support/api-das-exigencias-do-processo'
  * momento, aplicabilidade, indeferimento e requisitos agrupados — e devolvidos ao gravar o
  * Cronograma, e a recusa do servidor sobre o tipo de documento.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos são servidos por rota,
+ * O login usa o Keycloak local preparado; o processo e os catálogos são servidos por rota,
  * e o `PUT /documentos-exigidos` é capturado para conferir o comando que a tela monta.
  */
 const [FASE_DO_PROCESSO] = PROCESSO_PUBLICADO_COMPLETO.cronogramaFases;

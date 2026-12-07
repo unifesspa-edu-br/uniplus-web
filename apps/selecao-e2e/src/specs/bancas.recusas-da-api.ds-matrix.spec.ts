@@ -34,7 +34,7 @@ import { quorumDaVotacao, REGRA_COLEGIADA } from '../support/regra-da-banca';
  * vez só, junto do controle ou da banca que aponta; a de banca que saiu da tela vai ao bloco da
  * seção, com a nota que diz isso.
  *
- * O CI do frontend sobe Keycloak, mas não a API: as recusas são servidas por rota, com o texto que
+ * O login usa o Keycloak local preparado; as recusas são servidas por rota, com o texto que
  * a API devolveria. A tela não decide quantas bancas o tipo exige nem se a banca de recursos é
  * obrigatória: só mostra o que a API disse.
  */

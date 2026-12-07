@@ -56,7 +56,7 @@ const passoPeloRotulo = (rotulo: string): Passo =>
  * como texto, associado ao rótulo, e não em controle desabilitado — cujo cinza não alcança o
  * contraste de texto e que corta o valor longo. Nenhum controle inerte fica na ordem de foco.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos que os passos
+ * O login usa o Keycloak local preparado; o processo e os catálogos que os passos
  * leem são servidos por rota, e toda outra consulta de catálogo responde vazia.
  */
 test.describe('Consulta como texto — matriz DS @ds', () => {

@@ -29,7 +29,7 @@ import {
  * Várias bancas do mesmo tipo na etapa, de ponta a ponta na tela: acrescentar, retirar, mover só
  * entre as do mesmo tipo e o que segue no comando de gravação.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e as gravações são servidos por rota.
+ * O login usa o Keycloak local preparado; o processo e as gravações são servidos por rota.
  * O servidor simulado guarda o que a tela envia e o devolve por código do tipo e posição, como a
  * API, dando id à banca nova; a tela nunca envia a posição.
  */

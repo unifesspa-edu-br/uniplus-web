@@ -123,7 +123,7 @@ const REGRAS_RECURSO = [
  * sobre ela em estado recusado, porque a mensagem de erro tem papel e cor
  * próprios: no tema de contraste, é ali que uma violação passaria sem ser vista.
  *
- * O CI do frontend sobe Keycloak, mas não a API: os catálogos que a tela
+ * O login usa o Keycloak local preparado; os catálogos que a tela
  * consulta são materializados por rota, o que mantém o cenário determinístico.
  */
 test.describe('Configuração por fase — matriz DS @ds', () => {

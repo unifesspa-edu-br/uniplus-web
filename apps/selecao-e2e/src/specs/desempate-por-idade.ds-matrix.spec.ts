@@ -61,7 +61,7 @@ const DADOS_DO_CANDIDATO = [
  *
  * Cobre os alertas do passo Desempate, os do passo Formulários e o caminho de um ao outro.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o catálogo de regras e o de dados são servidos
+ * O login usa o Keycloak local preparado; o catálogo de regras e o de dados são servidos
  * por rota e toda outra consulta responde vazia. O cenário parte do rascunho novo, em que o
  * formulário nasce em "Não apura idade". A consulta não tem os alertas (não há o que corrigir
  * num processo publicado) e é coberta pelos testes do componente.

@@ -339,7 +339,7 @@ async function mockarCatalogosVazios(page: Page): Promise<void> {
 }
 
 /**
- * O CI do frontend sobe Keycloak, mas não a API. O catálogo configurável é
+ * O login usa o Keycloak local preparado. O catálogo configurável é
  * contrato do passo 1, portanto a matriz DS o materializa por rota para manter
  * o fluxo determinístico e não voltar a depender de opções hardcoded.
  */
