@@ -210,7 +210,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       abaDasInscricoes(cenario.processoSemInscricaoId),
     );
 
-    await expect(pagina.getByText('Nenhuma inscrição enviada')).toBeVisible();
+    await expect(pagina.getByRole('heading', { name: 'Nenhuma inscrição enviada' })).toBeVisible();
   });
 
   test('processo inexistente mostra "Processo seletivo não encontrado" com retorno', async ({
@@ -223,7 +223,9 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       abaDasInscricoes('01a00000-0000-7000-8000-000000000000'),
     );
 
-    await expect(pagina.getByText('Processo seletivo não encontrado')).toBeVisible();
+    await expect(
+      pagina.getByRole('heading', { name: 'Processo seletivo não encontrado' }),
+    ).toBeVisible();
     await expect(pagina.getByRole('link', { name: /Voltar/ })).toBeVisible();
   });
 
@@ -235,7 +237,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
       abaDasInscricoes(cenario.processoId),
     );
 
-    await expect(pagina.getByText('Acesso negado')).toBeVisible();
+    await expect(pagina.getByRole('heading', { name: 'Acesso negado' })).toBeVisible();
     await expect(pagina.getByRole('table')).toHaveCount(0);
     await expect(pagina.locator('main')).not.toContainText(/Erick|Drumond|\*\*\*\./);
   });
