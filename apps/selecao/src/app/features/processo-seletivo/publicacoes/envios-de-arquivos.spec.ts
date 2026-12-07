@@ -1,9 +1,12 @@
 import { HttpHeaders } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
 import { apiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import type { EnvioDoAnexo } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { documentoEmVerificacao, aguardarVerificacao } from '../wizard/shared/verificacao.testing';
+import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
 import { EnviosDeArquivos } from './envios-de-arquivos';
 
 const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
@@ -39,13 +42,19 @@ function envioControlado() {
     },
     enviarArquivo: async () => {
       chamadas.enviar += 1;
-      return { ok: true as const };
+      return { ok: true as const, etag: 'etag-do-arquivo' };
     },
     confirmar: async () => {
       chamadas.confirmar += 1;
       return {
         inconclusiva: false,
-        resultado: apiOk({ id: DOCUMENTO_ID }, 200, new HttpHeaders()),
+        resultado: apiOk(
+          documentoEmVerificacao(
+            documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+          ),
+          200,
+          new HttpHeaders(),
+        ),
       };
     },
   } as unknown as EnvioDoAnexo;
@@ -58,16 +67,27 @@ function lista(
   processoId: string | null = PROCESSO_ID,
   aoEditar: () => void = () => undefined,
 ): EnviosDeArquivos {
-  return new EnviosDeArquivos({
-    finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-    processoId: () => processoId,
-    abrirEnvio: () => envio,
-    tipoDeMidiaDe: () => 'application/pdf',
-    recusaDoFormato: 'Formato não aceito.',
-    explicar: (problema: ProblemDetails) => problema.title,
-    nomeInicial: (nome) => nome.replace(/\.pdf$/u, ''),
-    aoEditar,
-  });
+  return TestBed.runInInjectionContext(
+    () =>
+      new EnviosDeArquivos({
+        finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
+        processoId: () => processoId,
+        servicoDeAnexos: {
+          abrirEnvio: () => envio,
+          listarDocumentos: async () =>
+            apiOk(
+              [documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z')],
+              200,
+              new HttpHeaders(),
+            ),
+        },
+        tipoDeMidiaDe: () => 'application/pdf',
+        recusaDoFormato: 'Formato não aceito.',
+        explicar: (problema: ProblemDetails) => problema.title,
+        nomeInicial: (nome) => nome.replace(/\.pdf$/u, ''),
+        aoEditar,
+      }),
+  );
 }
 
 describe('EnviosDeArquivos', () => {
@@ -79,8 +99,7 @@ describe('EnviosDeArquivos', () => {
     expect(arquivos.confirmados()).toEqual([]);
     expect(arquivos.naoConfirmados()).toBe(1);
 
-    liberar();
-    await tick();
+    await aguardarVerificacao(liberar);
 
     expect(arquivos.confirmados()).toEqual([{ documentoAPublicarId: DOCUMENTO_ID, nome: 'aviso' }]);
     expect(arquivos.naoConfirmados()).toBe(0);

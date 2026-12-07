@@ -1,3 +1,4 @@
+import { verificacaoTermina } from '../verificacao.testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import {
   FinalidadeDoDocumentoCodigo,
@@ -64,6 +65,7 @@ const STATUS_CONFIRMADO = {
   codigo: StatusArquivoEnviadoCodigo.CONFIRMADO,
   rotulo: 'Confirmado',
 };
+const DADOS_DO_ARQUIVO = { motivoDaRecusa: null, mensagem: null, tamanhoBytes: 2048 };
 
 export function documentoConfirmado(id: string, hash: string, confirmadoEm: string) {
   return {
@@ -75,9 +77,9 @@ export function documentoConfirmado(id: string, hash: string, confirmadoEm: stri
     status: STATUS_CONFIRMADO,
     criadoEm: '2026-08-20T12:00:00Z',
     expiraEm: '2026-08-20T12:15:00Z',
-    tamanhoBytes: 2048,
     hashSha256: hash,
     confirmadoEm,
+    ...DADOS_DO_ARQUIVO,
   } satisfies DocumentoAPublicarDto;
 }
 
@@ -94,7 +96,7 @@ export async function percorrerOEnvio(
 
   await responderUpload(controller);
 
-  responderConfirmacao(controller);
+  await responderConfirmacao(controller);
   await tick();
 }
 
@@ -111,14 +113,16 @@ function responderInicio(controller: HttpTestingController, arquivo: File): void
   });
 }
 
-function responderConfirmacao(controller: HttpTestingController): void {
-  controller
-    .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`)
-    .flush({ id: DOCUMENTO_ID }, { status: 200, statusText: 'OK' });
+async function responderConfirmacao(controller: HttpTestingController): Promise<void> {
+  await verificacaoTermina(
+    controller,
+    controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`),
+    documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+  );
 }
 
 async function responderUpload(controller: HttpTestingController): Promise<void> {
-  controller.expectOne(URL_ASSINADA).flush(null);
+  controller.expectOne(URL_ASSINADA).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
   await tick();
 }
 

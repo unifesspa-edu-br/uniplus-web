@@ -1,3 +1,4 @@
+import { verificacaoTermina } from '../wizard/shared/verificacao.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -10,6 +11,8 @@ import {
   type ProdutoPrevistoDto,
 } from '@uniplus/shared-data/selecao';
 import { expect } from 'vitest';
+
+import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
 
 import type { ModoDaPublicacao } from './modo-da-publicacao';
 import { PublicarDocumentoComponent } from './publicar-documento.component';
@@ -184,11 +187,15 @@ export class TelaDePublicarDocumento {
   }
 
   private async selarEnvio(documentoId: string): Promise<void> {
-    this.controller.expectOne(urlDoUpload(documentoId)).flush(null);
-    await tick();
     this.controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${documentoId}/confirmacao`)
-      .flush({ id: documentoId });
+      .expectOne(urlDoUpload(documentoId))
+      .flush(null, { headers: { ETag: 'etag-do-arquivo' } });
+    await tick();
+    await verificacaoTermina(
+      this.controller,
+      this.controller.expectOne(`${ROTA_DOCUMENTOS}/${documentoId}/confirmacao`),
+      documentoConfirmado(documentoId, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
   }
 

@@ -62,7 +62,7 @@ export class AnexoEditalComponent {
         nome: item.name,
         fase: item.fase,
         progresso: item.progress,
-        mensagem: item.mensagemErro,
+        mensagem: item.mensagem,
         podeTentarDeNovo: this.etapas.podeRetomar(),
         podeRetirar: !this.etapas.anexoBloqueado(),
       },

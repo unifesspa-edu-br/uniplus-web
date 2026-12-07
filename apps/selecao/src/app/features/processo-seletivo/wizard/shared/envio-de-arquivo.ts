@@ -11,6 +11,7 @@ import type {
 
 import type { UploadItem } from '../processo-seletivo.models';
 import type { EnvioDoAnexo } from './anexos-do-edital/envio-do-anexo.service';
+import { estadoPelaSituacao } from './situacao-do-documento-a-publicar';
 
 /** O que o envio de um arquivo lê e escreve no item que a tela exibe. */
 export type EstadoDoEnvio = Pick<
@@ -19,9 +20,9 @@ export type EstadoDoEnvio = Pick<
   | 'progress'
   | 'documentoAPublicarId'
   | 'expiraEm'
-  | 'enviado'
+  | 'etag'
   | 'confirmacaoIndefinida'
-  | 'mensagemErro'
+  | 'mensagem'
 >;
 
 /** Onde o envio guarda o que acontece com o arquivo: o item da lista de quem o escolheu. */
@@ -59,7 +60,7 @@ export interface OpcoesDoEnvioDeArquivo {
 export class EnvioDeArquivo {
   private destino: IniciarEnvioDoDocumentoAPublicarDto | null = null;
   private emCurso = false;
-  private confirmado = false;
+  private entregueParaVerificacao = false;
 
   constructor(private readonly opcoes: OpcoesDoEnvioDeArquivo) {}
 
@@ -67,9 +68,9 @@ export class EnvioDeArquivo {
     return this.opcoes.arquivo;
   }
 
-  /** O arquivo foi confirmado: não há mais o que enviar nem os bytes a guardar. */
-  get foiConfirmado(): boolean {
-    return this.confirmado;
+  /** A confirmação foi aceita e os bytes não precisam mais ficar na memória. */
+  get foiEntregueParaVerificacao(): boolean {
+    return this.entregueParaVerificacao;
   }
 
   private get vale(): boolean {
@@ -123,7 +124,7 @@ export class EnvioDeArquivo {
     alvo: AlvoDoEnvio,
     tipoDeMidia: string,
   ): Promise<IniciarEnvioDoDocumentoAPublicarDto | null> {
-    this.atualizar(alvo, { fase: 'iniciando', progress: 0, mensagemErro: undefined });
+    this.atualizar(alvo, { fase: 'iniciando', progress: 0, mensagem: undefined });
     const { resultado } = await this.opcoes.envio.iniciar(
       processoId,
       this.dadosDoArquivo(tipoDeMidia),
@@ -170,13 +171,23 @@ export class EnvioDeArquivo {
       this.atualizar(alvo, { progress }),
     );
     if (!this.vale) return false;
-    if (envio.ok) this.registrarEnvioAoStorage(alvo);
-    else this.informarFalhaNoStorage(alvo, envio.expirada);
-    return envio.ok;
+    return this.receberEnvio(alvo, envio);
   }
 
-  private registrarEnvioAoStorage(alvo: AlvoDoEnvio): void {
-    this.atualizar(alvo, { enviado: true, progress: 100 });
+  private receberEnvio(
+    alvo: AlvoDoEnvio,
+    envio: Awaited<ReturnType<EnvioDoAnexo['enviarArquivo']>>,
+  ): boolean {
+    if (envio.ok && envio.etag !== null && envio.etag !== '') {
+      this.registrarEnvioAoStorage(alvo, envio.etag);
+      return true;
+    }
+    this.informarFalhaNoStorage(alvo, !envio.ok && envio.expirada);
+    return false;
+  }
+
+  private registrarEnvioAoStorage(alvo: AlvoDoEnvio, etag: string): void {
+    this.atualizar(alvo, { etag, progress: 100 });
     this.destino = null;
   }
 
@@ -203,14 +214,29 @@ export class EnvioDeArquivo {
     alvo: AlvoDoEnvio,
     documentoAPublicarId: string,
   ): Promise<void> {
+    const etag = alvo.estado()?.etag;
+    if (etag === undefined) return;
     this.atualizar(alvo, { fase: 'confirmando', progress: 100 });
-    const { resultado, inconclusiva } = await this.opcoes.envio.confirmar(
-      processoId,
-      documentoAPublicarId,
-    );
+    const envio = this.opcoes.envio;
+    const resposta = await envio.confirmar(processoId, documentoAPublicarId, etag);
     if (!this.vale) return;
-    if (isApiOk(resultado)) this.registrarConfirmacao(alvo);
+    this.receberConfirmacao(alvo, resposta);
+  }
+
+  private receberConfirmacao(
+    alvo: AlvoDoEnvio,
+    { resultado, inconclusiva }: Awaited<ReturnType<EnvioDoAnexo['confirmar']>>,
+  ): void {
+    if (isApiOk(resultado)) this.registrarConfirmacao(alvo, resultado.data);
     else this.informarFalhaNaConfirmacao(alvo, resultado.problem, inconclusiva);
+  }
+
+  private registrarConfirmacao(
+    alvo: AlvoDoEnvio,
+    documento: Parameters<typeof estadoPelaSituacao>[0],
+  ): void {
+    this.atualizar(alvo, estadoPelaSituacao(documento));
+    this.entregueParaVerificacao = true;
   }
 
   private informarFalhaNaConfirmacao(
@@ -228,16 +254,6 @@ export class EnvioDeArquivo {
     );
   }
 
-  private registrarConfirmacao(alvo: AlvoDoEnvio): void {
-    this.atualizar(alvo, {
-      fase: 'confirmado',
-      progress: 100,
-      mensagemErro: undefined,
-      confirmacaoIndefinida: false,
-    });
-    this.confirmado = true;
-  }
-
   /** Funil de toda escrita: só escreve enquanto o envio ainda interessa a quem o pediu. */
   private atualizar(alvo: AlvoDoEnvio, alteracao: Partial<EstadoDoEnvio>): void {
     if (!this.vale) return;
@@ -245,13 +261,13 @@ export class EnvioDeArquivo {
   }
 
   private falhar(alvo: AlvoDoEnvio, mensagem: string): void {
-    this.atualizar(alvo, { fase: 'erro', mensagemErro: mensagem });
+    this.atualizar(alvo, { fase: 'erro', mensagem: mensagem });
   }
 }
 
 /** O arquivo já chegou ao storage: da tentativa só resta a confirmação, que não usa os bytes. */
 export function soFaltaConfirmar(
-  estado: Pick<EstadoDoEnvio, 'enviado' | 'documentoAPublicarId'>,
+  estado: Pick<EstadoDoEnvio, 'etag' | 'documentoAPublicarId'>,
 ): boolean {
-  return estado.enviado === true && estado.documentoAPublicarId !== undefined;
+  return estado.etag !== undefined && estado.documentoAPublicarId !== undefined;
 }

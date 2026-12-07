@@ -89,7 +89,7 @@ describe('anexos na publicação', () => {
 
   it('impede publicar com anexo ainda em envio ou com falha', () => {
     expect(mensagensDosAnexos([anexo({ fase: 'erro' })])).toEqual([
-      expect.stringContaining('não foi enviado por completo'),
+      expect.stringContaining('ainda não foi confirmado'),
     ]);
   });
 

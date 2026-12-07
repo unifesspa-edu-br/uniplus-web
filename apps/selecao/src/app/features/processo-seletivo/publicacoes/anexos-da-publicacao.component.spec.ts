@@ -1,3 +1,5 @@
+import { HttpHeaders } from '@angular/common/http';
+import { apiOk } from '@uniplus/shared-core/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -13,18 +15,24 @@ describe('AnexosDaPublicacaoComponent', () => {
   let envios: EnviosDeArquivos;
 
   beforeEach(() => {
-    envios = new EnviosDeArquivos({
-      finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-      processoId: () => null,
-      abrirEnvio: () => {
-        throw new Error('o envio não é aberto sem processo');
-      },
-      tipoDeMidiaDe: () => null,
-      recusaDoFormato: 'Formato não aceito.',
-      explicar: (problema) => problema.title,
-      nomeInicial: (nomeArquivo) => nomeArquivo.replace(/\.[^.]+$/u, ''),
-      aoEditar: () => undefined,
-    });
+    envios = TestBed.runInInjectionContext(
+      () =>
+        new EnviosDeArquivos({
+          finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
+          processoId: () => null,
+          servicoDeAnexos: {
+            abrirEnvio: () => {
+              throw new Error('o envio não é aberto sem processo');
+            },
+            listarDocumentos: async () => apiOk([], 200, new HttpHeaders()),
+          },
+          tipoDeMidiaDe: () => null,
+          recusaDoFormato: 'Formato não aceito.',
+          explicar: (problema) => problema.title,
+          nomeInicial: (nomeArquivo) => nomeArquivo.replace(/\.[^.]+$/u, ''),
+          aoEditar: () => undefined,
+        }),
+    );
     envios.arquivos.set([
       {
         id: 'a1',

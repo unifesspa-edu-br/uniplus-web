@@ -1,10 +1,16 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { ProblemI18nService, destinoExpirado } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  acompanharVerificacao,
+  destinoExpirado,
+  isApiOk,
+} from '@uniplus/shared-core/http';
 import { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 
 import { UploadItem } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDoEdital } from '../envio-do-edital.service';
+import { comSituacaoConsultada, estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 
 const ENVIO_EM_ANDAMENTO =
   'Há um envio de edital em andamento. Aguarde a conclusão antes de escolher outro arquivo.';
@@ -20,18 +26,11 @@ const URL_DE_ENVIO_EXPIRADA =
 const CONFIRMACAO_INDEFINIDA =
   'Não é possível saber se o edital foi registrado; use "Tentar novamente" para repetir a mesma confirmação.';
 
-const ANEXO_CONFIRMADO: Partial<UploadItem> = {
-  fase: 'confirmado',
-  progress: 100,
-  mensagemErro: undefined,
-  confirmacaoIndefinida: false,
-};
-
 type Iniciacao = IniciarEnvioDoDocumentoAPublicarDto;
 
 /** O arquivo já chegou ao storage: da tentativa só resta a confirmação, que não usa os bytes. */
 function soFaltaConfirmar(item: UploadItem): boolean {
-  return item.enviado === true && item.documentoAPublicarId !== undefined;
+  return item.etag !== undefined && item.documentoAPublicarId !== undefined;
 }
 
 /**
@@ -48,6 +47,25 @@ export class EtapasDoEnvioDoEdital {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly envioDoEdital = inject(EnvioDoEdital);
   private readonly problemI18n = inject(ProblemI18nService);
+
+  constructor() {
+    acompanharVerificacao({
+      haArquivoEmVerificacao: () => this.anexo()?.fase === 'verificando',
+      consultar: () => this.consultarSituacao(),
+    });
+  }
+
+  private async consultarSituacao(): Promise<void> {
+    const processoId = this.store.processoSeletivoId();
+    if (processoId === null) return;
+    const resposta = await this.envioDoEdital.listarDocumentos(processoId);
+    const item = this.anexo();
+    if (!isApiOk(resposta) || item === undefined || processoId !== this.store.processoSeletivoId())
+      return;
+    this.store.projetarSecao('identificacao', {
+      uploads: [comSituacaoConsultada(item, resposta.data)],
+    });
+  }
 
   readonly uploadError = signal<string | null>(null);
 
@@ -71,7 +89,12 @@ export class EtapasDoEnvioDoEdital {
   private readonly anexoConfirmado = computed(() => this.anexo()?.fase === 'confirmado');
   private readonly anexoEmCurso = computed(() => {
     const fase = this.anexo()?.fase;
-    return fase === 'iniciando' || fase === 'enviando' || fase === 'confirmando';
+    return (
+      fase === 'iniciando' ||
+      fase === 'enviando' ||
+      fase === 'confirmando' ||
+      fase === 'verificando'
+    );
   });
 
   /**
@@ -166,6 +189,7 @@ export class EtapasDoEnvioDoEdital {
 
   /** A recusa de anexar sobre um anexo que já existe: cada confirmado vira um documento imutável a mais. */
   private recusaPorAnexoExistente(): string | null {
+    if (this.anexo()?.fase === 'verificando') return ENVIO_EM_ANDAMENTO;
     if (this.anexoConfirmado()) return EDITAL_JA_ANEXADO;
     if (this.anexo()?.confirmacaoIndefinida === true) return CONFIRMACAO_SEM_RESPOSTA;
     return null;
@@ -209,7 +233,7 @@ export class EtapasDoEnvioDoEdital {
     if (this.iniciacaoAtual !== null && !destinoExpirado(this.iniciacaoAtual)) {
       return this.iniciacaoAtual;
     }
-    this.atualizarAnexo({ fase: 'iniciando', progress: 0, mensagemErro: undefined });
+    this.atualizarAnexo({ fase: 'iniciando', progress: 0, mensagem: undefined });
     const inicio = await this.envioDoEdital.iniciarUpload(processoId, arquivo.name);
     if (!inicio.ok) {
       this.falharAnexo(this.problemI18n.resolve(inicio.problem).title);
@@ -233,11 +257,11 @@ export class EtapasDoEnvioDoEdital {
     const envio = await this.envioDoEdital.enviarArquivo(iniciacao, arquivo, (pct) =>
       this.atualizarAnexo({ progress: pct }),
     );
-    if (!envio.ok) {
-      this.falharNoEnvio(envio.expirada);
+    if (!envio.ok || envio.etag === null || envio.etag === '') {
+      this.falharNoEnvio(!envio.ok && envio.expirada);
       return false;
     }
-    this.atualizarAnexo({ enviado: true, progress: 100 });
+    this.atualizarAnexo({ etag: envio.etag, progress: 100 });
     this.iniciacaoAtual = null;
     return true;
   }
@@ -254,10 +278,15 @@ export class EtapasDoEnvioDoEdital {
   }
 
   private async confirmar(processoId: string, documentoAPublicarId: string): Promise<void> {
+    const etag = this.anexo()?.etag;
+    if (etag === undefined) return;
     this.atualizarAnexo({ fase: 'confirmando', progress: 100 });
-    const confirmacao = await this.envioDoEdital.confirmarUpload(processoId, documentoAPublicarId);
+    const envio = this.envioDoEdital;
+    const confirmacao = await envio.confirmarUpload(processoId, documentoAPublicarId, etag);
+    if (this.geracaoDoAnexo !== this.store.geracao()) return;
     if (confirmacao.ok) {
-      this.atualizarAnexo(ANEXO_CONFIRMADO);
+      this.atualizarAnexo(estadoPelaSituacao(confirmacao.dados));
+      this.arquivoEmMemoria.set(null);
       return;
     }
     this.falharNaConfirmacao(this.problemI18n.resolve(confirmacao.problem).title);
@@ -283,6 +312,6 @@ export class EtapasDoEnvioDoEdital {
   }
 
   private falharAnexo(mensagem: string): void {
-    this.atualizarAnexo({ fase: 'erro', mensagemErro: mensagem });
+    this.atualizarAnexo({ fase: 'erro', mensagem: mensagem });
   }
 }

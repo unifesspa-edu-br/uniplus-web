@@ -20,6 +20,7 @@ import type {
   PublicarProdutoDoEditalRequest,
 } from './processos-seletivos.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
+import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 /** Cliente dos documentos a publicar, dos atos e dos modelos de documento do processo seletivo. */
@@ -185,25 +186,20 @@ export class DocumentosEAtosDoProcessoApi {
     );
   }
 
-  /**
-   * Terceiro passo: a API lê o objeto no storage, confere content type,
-   * tamanho e assinatura de arquivo, calcula o hash e sela o documento como
-   * imutável. Também não recebe corpo.
-   *
-   * O segundo passo — o PUT na URL pré-assinada — não é rota do Uni+ e não
-   * devolve `ApiResult`: fica no `SignedUploadClient` de `shared-core/http`.
-   */
+  /** Confirma o objeto enviado para que a API inicie sua verificação. */
   confirmarEnvioDocumentoAPublicar(
     processoSeletivoId: string,
     documentoAPublicarId: string,
+    etag: string,
     context: HttpContext,
   ): Observable<ApiResult<DocumentoAPublicarDto>> {
-    return this.confirmarEnvio<DocumentoAPublicarDto>(
+    const url = this.rotas.doProcesso(
       processoSeletivoId,
       'documentos-a-publicar',
       documentoAPublicarId,
-      context,
+      'confirmacao',
     );
+    return this.confirmarEnvio<DocumentoAPublicarDto>(url, { etag }, context);
   }
 
   /**
@@ -233,12 +229,13 @@ export class DocumentosEAtosDoProcessoApi {
     modeloDeDocumentoId: string,
     context: HttpContext,
   ): Observable<ApiResult<ModeloDeDocumentoDto>> {
-    return this.confirmarEnvio<ModeloDeDocumentoDto>(
+    const url = this.rotas.doProcesso(
       processoSeletivoId,
       'modelos-de-documento',
       modeloDeDocumentoId,
-      context,
+      'confirmacao',
     );
+    return this.confirmarEnvio<ModeloDeDocumentoDto>(url, null, context);
   }
 
   /**
@@ -261,17 +258,14 @@ export class DocumentosEAtosDoProcessoApi {
     );
   }
 
-  /** O terceiro passo do envio é o mesmo nos dois arquivos: um POST sem corpo na `confirmacao`. */
   private confirmarEnvio<T>(
-    processoSeletivoId: string,
-    colecao: string,
-    arquivoId: string,
+    url: string,
+    corpo: components['schemas']['ConfirmacaoDoDocumentoAPublicar'] | null,
     context: HttpContext,
   ): Observable<ApiResult<T>> {
-    return this.http.post<ApiResult<T>>(
-      this.rotas.doProcesso(processoSeletivoId, colecao, arquivoId, 'confirmacao'),
-      null,
-      { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
-    );
+    return this.http.post<ApiResult<T>>(url, corpo, {
+      context,
+      headers: new HttpHeaders({ Accept: 'application/json' }),
+    });
   }
 }

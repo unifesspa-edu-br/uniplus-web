@@ -9,10 +9,11 @@ import {
   FinalidadeDoDocumentoCodigo,
   IniciarEnvioDoDocumentoAPublicarDto,
   DocumentosEAtosDoProcessoApi,
+  type DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
 
 import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
-import type { ResultadoGravacao, ResultadoIniciacao } from './gravacao/resultado-da-gravacao';
+import type { ResultadoDaGravacao, ResultadoIniciacao } from './gravacao/resultado-da-gravacao';
 import { TIPO_DE_MIDIA_DO_EDITAL } from './hidratacao';
 
 /** O envio do documento do edital em três passos: iniciar, enviar ao storage e confirmar. */
@@ -83,9 +84,15 @@ export class EnvioDoEdital {
   confirmarUpload(
     processoSeletivoId: string,
     documentoAPublicarId: string,
-  ): Promise<ResultadoGravacao> {
+    etag: string,
+  ): Promise<ResultadoDaGravacao<DocumentoAPublicarDto>> {
     return this.gravacao.gravarRetida('confirmacaoDoEdital', (contexto) =>
-      this.api.confirmarEnvioDocumentoAPublicar(processoSeletivoId, documentoAPublicarId, contexto),
+      this.api.confirmarEnvioDocumentoAPublicar(
+        processoSeletivoId,
+        documentoAPublicarId,
+        etag,
+        contexto,
+      ),
     );
   }
 }

@@ -24,13 +24,13 @@ export function impedimentosDosArquivos(arquivos: ArquivosParaPublicar): readonl
 }
 
 const ANEXO_NAO_ENVIADO_POR_COMPLETO =
-  'Há anexo que não foi enviado por completo. Aguarde o envio, tente de novo ou retire o anexo.';
+  'Há anexo que ainda não foi confirmado. Aguarde o envio e a verificação, ou retire o anexo.';
 
 function impedimentosDoPrincipal(principal: EnviosDeArquivos): readonly string[] {
   if (principal.arquivos().length === 0) return ['Envie o documento principal, em PDF.'];
   if (principal.naoConfirmados() === 0) return [];
   return [
-    'O documento principal não foi enviado por completo. Aguarde o envio, tente de novo ou retire o arquivo.',
+    'O documento principal ainda não foi confirmado. Aguarde o envio e a verificação, ou retire o arquivo.',
   ];
 }
 

@@ -23,6 +23,8 @@ describe('descreverDocumento', () => {
     tamanhoBytes: 2048,
     hashSha256: 'a'.repeat(64),
     confirmadoEm: '2026-08-20T12:05:00Z',
+    motivoDaRecusa: null,
+    mensagem: null,
   };
 
   it('começa pelo nome do arquivo', () => {
@@ -52,6 +54,8 @@ describe('classificarDocumentos', () => {
     tamanhoBytes: 2048,
     hashSha256: 'a'.repeat(64),
     confirmadoEm: '2026-08-20T12:05:00Z',
+    motivoDaRecusa: null,
+    mensagem: null,
   };
   const docx: DocumentoAPublicarDto = {
     ...pdf,

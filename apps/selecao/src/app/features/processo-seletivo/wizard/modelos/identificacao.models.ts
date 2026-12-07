@@ -14,7 +14,13 @@ export type OrigemCandidatosSelecionada =
  * (`iniciando`), arquivo direto ao storage (`enviando`) e leitura do objeto para validar e selar
  * (`confirmando`). Guardar a fase permite retomar do ponto certo depois de uma falha.
  */
-export type FaseUpload = 'iniciando' | 'enviando' | 'confirmando' | 'confirmado' | 'erro';
+export type FaseUpload =
+  | 'iniciando'
+  | 'enviando'
+  | 'confirmando'
+  | 'verificando'
+  | 'confirmado'
+  | 'erro';
 
 export interface UploadItem {
   id: string;
@@ -31,13 +37,13 @@ export interface UploadItem {
    * O arquivo já chegou ao storage. No caso "subiu e a confirmação não concluiu", repetir o PUT
    * é desperdício e pode esbarrar na URL expirada; repetir só a confirmação recupera o replay.
    */
-  enviado?: boolean;
+  etag?: string;
   /**
    * A confirmação ficou sem resposta definitiva e o documento pode já estar selado e imutável:
    * trocar o arquivo criaria um segundo edital, então só a retentativa da mesma confirmação resolve.
    */
   confirmacaoIndefinida?: boolean;
-  mensagemErro?: string;
+  mensagem?: string;
 }
 
 /**

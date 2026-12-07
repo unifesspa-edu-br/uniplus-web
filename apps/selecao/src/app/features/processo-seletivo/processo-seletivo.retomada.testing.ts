@@ -141,6 +141,7 @@ const STATUS_CONFIRMADO = {
   codigo: 'CONFIRMADO' as DocumentoAPublicarDto['status']['codigo'],
   rotulo: 'Confirmado',
 };
+const SEM_RECUSA = { motivoDaRecusa: null, mensagem: null };
 
 export function documento(overrides: Partial<DocumentoAPublicarDto> = {}): DocumentoAPublicarDto {
   return {
@@ -152,6 +153,7 @@ export function documento(overrides: Partial<DocumentoAPublicarDto> = {}): Docum
     status: STATUS_CONFIRMADO,
     tamanhoBytes: 2048,
     hashSha256: 'a'.repeat(64),
+    ...SEM_RECUSA,
     ...INSTANTES_DO_DOCUMENTO_CONFIRMADO,
     ...overrides,
   };
