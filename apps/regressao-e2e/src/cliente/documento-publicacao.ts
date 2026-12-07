@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { request as requisicoes, type APIRequestContext } from '@playwright/test';
+import { request as requisicoes, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { validarHostPermitido } from '../config/ambiente';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
 import { conferirResposta } from './respostas-publicacao';
@@ -14,16 +14,22 @@ const DADOS_DOCUMENTO = {
 
 interface DocumentoEnviado {
   id: string;
-  status: { codigo: string };
+  status: string | { codigo: string };
   motivoDaRecusa?: string;
   mensagem?: string;
+}
+
+function obterEtag(resposta: APIResponse): string {
+  const etag = resposta.headers()['etag'];
+  if (!etag) throw new Error('Falha ao enviar documento: cabeçalho ETag ausente.');
+  return etag;
 }
 
 async function transferirArquivo(
   contexto: APIRequestContext,
   url: string,
   tipo: string,
-): Promise<void> {
+): Promise<string> {
   const arquivo = fs.readFileSync(path.resolve('apps/regressao-e2e/dados/edital-de-teste.pdf'));
   const resposta = await contexto.put(url, {
     data: arquivo,
@@ -31,10 +37,18 @@ async function transferirArquivo(
     maxRedirects: 0,
   });
   if (!resposta.ok()) throw new Error(`Falha ao enviar documento: HTTP ${resposta.status()}.`);
+  return obterEtag(resposta);
+}
+
+export function lerSituacaoDocumento(status: DocumentoEnviado['status']): string {
+  return typeof status === 'string' ? status : status.codigo;
 }
 
 function conferirRecusa(documento: DocumentoEnviado | undefined): void {
-  if (documento && ['RECUSADO', 'REENVIO_NECESSARIO'].includes(documento.status.codigo)) {
+  if (
+    documento &&
+    ['RECUSADO', 'REENVIO_NECESSARIO'].includes(lerSituacaoDocumento(documento.status))
+  ) {
     throw new Error(
       `Documento recusado: ${documento.motivoDaRecusa ?? ''} ${documento.mensagem ?? ''}`,
     );
@@ -45,13 +59,11 @@ async function enviarArquivo(
   url: string,
   tipo: string,
   config: ConfiguracaoAmbienteRegressao,
-): Promise<void> {
+): Promise<string> {
   validarHostPermitido('URL de envio', url, config.ambiente);
   const contexto = await requisicoes.newContext();
   try {
-    await transferirArquivo(contexto, url, tipo).catch(() => {
-      throw new Error('Falha ao enviar documento.');
-    });
+    return await transferirArquivo(contexto, url, tipo);
   } finally {
     await contexto.dispose();
   }
@@ -82,7 +94,7 @@ async function aguardarConfirmacao(
   const limite = Date.now() + 180000;
   while (Date.now() < limite) {
     const documento = await consultarDocumento(request, url, token, id);
-    if (documento?.status.codigo === 'CONFIRMADO') return;
+    if (documento && lerSituacaoDocumento(documento.status) === 'CONFIRMADO') return;
     conferirRecusa(documento);
     await new Promise((resolve) => setTimeout(resolve, 3000));
   }
@@ -105,12 +117,19 @@ async function iniciarEnvio(
 async function confirmarDocumento(
   request: APIRequestContext,
   url: string,
-  id: string,
   token: string,
+  etag: string,
 ): Promise<void> {
   const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
-  const resposta = await request.post(`${url}/${id}/confirmacao`, { headers });
+  const resposta = await request.post(url, { headers, data: { etag } });
   await conferirResposta(resposta, 'Falha ao confirmar documento');
+}
+
+function enviarDocumentoPreparado(
+  dados: Record<string, unknown>,
+  config: ConfiguracaoAmbienteRegressao,
+): Promise<string> {
+  return enviarArquivo(String(dados['urlUpload']), String(dados['contentTypeExigido']), config);
 }
 
 export async function publicarDocumento(
@@ -122,8 +141,8 @@ export async function publicarDocumento(
   const url = `${config.apiBaseUrl}/api/selecao/processos-seletivos/${processoId}/documentos-a-publicar`;
   const dados = await iniciarEnvio(request, url, token);
   const id = String(dados['documentoAPublicarId']);
-  await enviarArquivo(String(dados['urlUpload']), String(dados['contentTypeExigido']), config);
-  await confirmarDocumento(request, url, id, token);
+  const etag = await enviarDocumentoPreparado(dados, config);
+  await confirmarDocumento(request, `${url}/${id}/confirmacao`, token, etag);
   await aguardarConfirmacao(request, url, token, id);
   return id;
 }

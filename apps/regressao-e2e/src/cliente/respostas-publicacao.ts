@@ -22,7 +22,7 @@ function descreverFalha(
   const detalhes = diagnosticos.map((item) =>
     [item.code, item.field, item.message].filter(Boolean).join(' | '),
   );
-  return `${operacao}: HTTP ${status}. ${[corpo.code, corpo.detail, ...detalhes].filter(Boolean).join('; ')}`;
+  return `${operacao}: HTTP ${status}. ${[corpo.code, corpo.message, corpo.detail, ...detalhes].filter(Boolean).join('; ')}`;
 }
 
 export async function conferirResposta(
