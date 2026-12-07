@@ -74,7 +74,7 @@ test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () =
     await abrirDocumento(page);
     await preencherPrazo(page);
     await page.getByLabel('Unidade do prazo').selectOption('MESES');
-    await page.getByLabel('Data de referência').selectOption('INICIO_DA_FASE');
+    await page.getByLabel('Data de referência', { exact: true }).selectOption('INICIO_DA_FASE');
     await page.getByLabel('Fase', { exact: true }).selectOption({ label: 'Inscrição' });
     await conferirAcessibilidade(page);
     const requisitos = await gravarExigencias(page, gravadas);
@@ -98,7 +98,7 @@ test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () =
     const gravadas = await prepararCenario(page, testInfo);
     await abrirDocumento(page);
     await page.getByLabel('Exige documento válido', { exact: true }).check();
-    await page.getByLabel('Data de referência').selectOption('DATA_ESPECIFICA');
+    await page.getByLabel('Data de referência', { exact: true }).selectOption('DATA_ESPECIFICA');
     await page.getByLabel('Data específica').fill('2027-01-30');
     await page.getByLabel('Efeito do vencimento').selectOption('ACEITAR_COM_AVISO');
     await conferirAcessibilidade(page);
