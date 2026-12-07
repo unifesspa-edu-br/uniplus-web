@@ -10,7 +10,8 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from './keycloak-login';
-import { PROCESSO_ID } from './persona-da-inscricao';
+
+export const PROCESSO_SIMULADO_ID = '0199e000-0000-7000-8000-000000000001';
 
 export const FISICA = 'Física (Licenciatura) — Campus Marabá — Marabá — Matutino';
 export const DIREITO =
@@ -64,7 +65,7 @@ const formulario: FormularioApresentadoDoProcessoDto = {
 
 const baseDaInscricao = {
   id: ID,
-  processoSeletivoId: PROCESSO_ID,
+  processoSeletivoId: PROCESSO_SIMULADO_ID,
   situacao: { codigo: 'RASCUNHO' as SituacaoInscricaoCodigo, rotulo: 'Rascunho' },
   numeroInscricao: null,
   eTag: '"inscricao:1"',
@@ -112,7 +113,7 @@ const baseDoComprovante = {
     prazoDaCorrecao: { fim: '2027-12-20T00:00:00Z', fusoHorario, aberto: true },
   },
   processo: {
-    processoSeletivoId: PROCESSO_ID,
+    processoSeletivoId: PROCESSO_SIMULADO_ID,
     nomeDoProcesso: 'Processo de teste',
     identificadorDoProcesso: 'Edital de teste',
     unidadeAdministradora: 'Unidade de teste',
@@ -181,9 +182,9 @@ async function simularApi(page: Page, estado: Estado): Promise<void> {
 export async function abrirListaSimulada(page: Page, indica = true, umaOferta = false) {
   const estado: Estado = { indica, umaOferta };
   await simularApi(page, estado);
-  await page.goto(`/inscricao/${PROCESSO_ID}`);
+  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
   });
   return () => estado.enviado;
 }
