@@ -6,9 +6,11 @@ import type {
   TipoDeCampoCodigo,
   TipoObrigatoriedadeCodigo,
 } from '@uniplus/shared-data/selecao';
-import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
-import { keycloakLogin } from './keycloak-login';
-import { CABECALHOS_DA_API, PROCESSO_SIMULADO_ID } from './lista-de-espera-simulada';
+import {
+  CABECALHOS_DA_API,
+  PROCESSO_SIMULADO_ID,
+  abrirInscricaoSimulada,
+} from './lista-de-espera-simulada';
 
 export const TITULOS_DAS_SECOES = [
   'Dados iniciais',
@@ -165,8 +167,5 @@ export async function abrirInscricaoParaRefluxo(page: Page, enviada: boolean): P
     /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao(?:\/(?:formularios|avaliacoes))?$/,
     (rota) => responder(rota, enviada),
   );
-  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
-  await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
-  });
+  await abrirInscricaoSimulada(page);
 }
