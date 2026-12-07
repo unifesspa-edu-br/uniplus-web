@@ -3,6 +3,8 @@ import type { TipoEtapaDto } from '@uniplus/shared-data/configuracao';
 import type { TipoRegraCodigo } from '@uniplus/shared-data/selecao';
 import { OPCOES_DO_RECURSO } from './opcoes-do-recurso';
 import { TIPOS_DE_BANCA } from './tipos-de-banca';
+import { VOCABULARIOS_DA_COMPROVACAO } from './vocabularios-da-comprovacao';
+import { VOCABULARIOS_DA_REGRA } from '../support/api-das-bancas';
 import { TIPOS_DE_DECISAO_DA_API } from '../support/vocabulario-de-tipos-de-decisao';
 import {
   responderCatalogos,
@@ -177,8 +179,11 @@ const CATALOGOS: readonly CatalogoMockado[] = [
   ['configuracao/tipos-documento', TIPOS_DOCUMENTO],
   ['configuracao/dados-candidato', []],
   ['publicacoes/tipos-ato', TIPOS_ATO],
+  ['selecao/motivos-de-decisao', []],
   ...OPCOES_DO_RECURSO,
   TIPOS_DE_DECISAO_DA_API,
+  ...VOCABULARIOS_DA_COMPROVACAO,
+  ...VOCABULARIOS_DA_REGRA,
 ];
 
 export async function mockarCatalogos(page: Page): Promise<void> {

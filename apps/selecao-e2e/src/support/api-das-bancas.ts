@@ -123,7 +123,7 @@ const CODIGOS_DOS_VOCABULARIOS = {
   'resultados-sem-unanimidade': ['FAVORAVEL', 'DESFAVORAVEL', 'NOVA_VOTACAO'],
 } as const;
 
-const VOCABULARIOS_DA_REGRA = Object.entries(CODIGOS_DOS_VOCABULARIOS).map(
+export const VOCABULARIOS_DA_REGRA = Object.entries(CODIGOS_DOS_VOCABULARIOS).map(
   ([recurso, codigos]) =>
     [
       `selecao/vocabularios/${recurso}`,
