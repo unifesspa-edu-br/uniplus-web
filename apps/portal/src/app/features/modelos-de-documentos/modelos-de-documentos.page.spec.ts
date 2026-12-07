@@ -4,13 +4,10 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { tokenInterceptor } from '@uniplus/shared-auth/interceptors';
 import { AUTH_ALLOWED_URLS, RenovacaoDoAcesso } from '@uniplus/shared-auth/bootstrap';
 import { ProblemI18nService, apiResultInterceptor } from '@uniplus/shared-core/http';
-import {
-  CONFIGURACAO_BASE_PATH,
-  type ModeloDeDocumentoPublicoDto,
-} from '@uniplus/shared-data/configuracao';
+import { CONFIGURACAO_BASE_PATH, type ModeloPublicoDto } from '@uniplus/shared-data/configuracao';
 import { ModelosDeDocumentosPage } from './modelos-de-documentos.page';
 
-const modelos: readonly ModeloDeDocumentoPublicoDto[] = [
+const modelos: readonly ModeloPublicoDto[] = [
   {
     nome: 'Declaração',
     descricao: 'Para preencher.',
@@ -59,7 +56,7 @@ async function atualizar(fixture: Fixture): Promise<HTMLElement> {
   return fixture.nativeElement as HTMLElement;
 }
 
-async function comResposta(resposta: readonly ModeloDeDocumentoPublicoDto[]): Promise<HTMLElement> {
+async function comResposta(resposta: readonly ModeloPublicoDto[]): Promise<HTMLElement> {
   const fixture = await abrir();
   TestBed.inject(HttpTestingController).expectOne(url).flush(resposta);
   return atualizar(fixture);
