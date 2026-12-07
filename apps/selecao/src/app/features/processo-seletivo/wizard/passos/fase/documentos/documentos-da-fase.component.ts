@@ -46,11 +46,12 @@ import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
 import { LinhaDoDocumentoComponent } from './linha-do-documento.component';
 import { DocumentosEmEdicao } from './documentos-em-edicao.service';
+import { ModelosGuardadosNaPublicacao } from './modelos-guardados-na-publicacao.service';
 
 /** Os documentos que a fase exige: o seletor para acrescentar e a conferência com o que decide cada um. */
 @Component({
   selector: 'sel-documentos-da-fase',
-  providers: [ConfirmacaoDaRemocaoStore, DocumentosEmEdicao],
+  providers: [ConfirmacaoDaRemocaoStore, DocumentosEmEdicao, ModelosGuardadosNaPublicacao],
   imports: [
     ComboboxComponent,
     ConfirmacaoDaRemocaoDoDocumentoComponent,
@@ -229,6 +230,7 @@ export class DocumentosDaFaseComponent {
   /** O que a consulta lê de um documento além do que a conferência já resume. */
   detalheLidoDoDocumento(doc: DocumentoDefinicao, id: string): DetalheLidoDoDocumento {
     return {
+      nomeGravado: this.exigencias.exigenciaDoDocumento(id).tipoDocumentoNome ?? null,
       descricao: doc.descricao,
       formatos: this.arquivoPublicadoDoDocumento(id),
       situacao: doc.situacao,

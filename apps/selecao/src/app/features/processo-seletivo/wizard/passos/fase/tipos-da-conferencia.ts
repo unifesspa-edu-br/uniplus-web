@@ -28,6 +28,7 @@ export const SEM_REPETICAO: RepeticaoDoDocumento = {
 
 /** O que a consulta lê de um documento, como texto. */
 export interface DetalheLidoDoDocumento {
+  readonly nomeGravado: string | null;
   readonly descricao: string | null;
   readonly formatos: string | null;
   readonly situacao: string | null;

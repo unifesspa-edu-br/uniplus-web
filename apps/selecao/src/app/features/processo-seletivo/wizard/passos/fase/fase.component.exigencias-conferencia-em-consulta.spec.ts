@@ -151,14 +151,24 @@ describe('FasePassoComponent', () => {
        * Processo publicado só se consulta: o resumo mostra as regras e o detalhe fica à vista como
        * texto, sem botão que abra campo nenhum.
        */
-      it('em consulta, lê o detalhe do documento como texto, sem campo nem botão', () => {
+      it('em consulta, lê o detalhe do documento como texto, sem campo nem botão', async () => {
         exigencias().alternarExigencia(ID_CPF, true);
+        exigencias().escreverExigencia(identificadorDaRegra(exigencias(), ID_CPF), {
+          tipoDocumentoNome: 'CPF',
+        });
         store.remoteSnapshot.set({
+          id: 'processo-publicado',
           situacao: {
             codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
             rotulo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
           },
         } as unknown as ProcessoSeletivoDto);
+        detectar();
+        await Promise.resolve();
+        controller
+          .expectOne((pedido) => pedido.url.endsWith('/api/selecao/certames/processo-publicado'))
+          .flush({ documentosExigidos: [{ rotulo: 'CPF', modelo: null }] });
+        await Promise.resolve();
         detectar();
 
         expect(linhas()).toHaveLength(1);
@@ -167,8 +177,27 @@ describe('FasePassoComponent', () => {
         const leitura = (nativo.textContent ?? '').replace(/\s+/g, ' ');
         expect(leitura).toContain('Sobre o documento');
         expect(leitura).toContain('Exigido em');
+        const detalhe = nativo.querySelector('[role="group"][aria-label="Detalhe de CPF"]');
+        expect(detalhe).not.toBeNull();
+        expect(detalhe?.textContent).toMatch(/sem modelo|não há modelo/i);
         expect(leitura).not.toContain('O cadastro aceita');
         expect(nativo.querySelector('tbody select, tbody input, tbody button')).toBeNull();
+      });
+
+      it('preserva o nome gravado quando o tipo é renomeado', () => {
+        exigencias().alternarExigencia(ID_CPF, true);
+        exigencias().escreverExigencia(identificadorDaRegra(exigencias(), ID_CPF), {
+          tipoDocumentoNome: 'Nome gravado',
+        });
+        TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([
+          { ...TIPOS_DOCUMENTO[0], nome: 'Nome atual' },
+        ]);
+        store.remoteSnapshot.set({
+          situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO },
+        } as ProcessoSeletivoDto);
+        detectar();
+        expect(documentos().resumos()[0].nome).toBe('Nome atual');
+        expect(documentos().resumos()[0].detalhe?.nomeGravado).toBe('Nome gravado');
       });
 
       /** O aviso compara com o cadastro vigente: serve a quem edita, e não ao que se publicou. */

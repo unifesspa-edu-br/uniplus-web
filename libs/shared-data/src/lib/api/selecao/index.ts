@@ -27,6 +27,7 @@ export {
   SituacaoDoCertameCodigo,
   certamesPublicosRequest,
   type CertameNaVitrineDto,
+  certamePublicadoRequest,
   type CertamePublicadoDto,
   type ExigenciaDocumentalCertameDto,
   type ModeloDocumentalCertameDto,
