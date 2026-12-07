@@ -28,7 +28,7 @@ const DEMONSTRACAO_DO_TEXTO_FORMATADO =
   /(termo-institucional-longo|editor-de-texto-formatado).*\.spec\.ts$/;
 
 const INSCRICOES_COM_PROCESSO_PUBLICADO =
-  /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin)|revisao-e-aceite-sem-corte-em-tela-estreita|navegacao-das-secoes-sem-corte-em-tela-estreita|etapas-da-inscricao-sem-corte-em-tela-estreita)\.spec\.ts$/;
+  /(inscricao-(ponta-a-ponta|de-quatro-candidatos-em-modalidades-diferentes|com-troca-do-rg-pela-cin|cin-validade-pela-idade|endereco-bairro-e-logradouro)|revisao-e-aceite-sem-corte-em-tela-estreita)\.spec\.ts$/;
 
 const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID']
   ? []

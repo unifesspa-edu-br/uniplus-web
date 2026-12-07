@@ -3,9 +3,7 @@ import type { FormularioApresentadoDoProcessoDto } from '@uniplus/shared-data/se
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { avaliacao, formulario, inscricao } from './inscricao-para-refluxo';
 import { keycloakLogin } from './keycloak-login';
-import { CABECALHOS_DA_API } from './lista-de-espera-simulada';
-
-const PROCESSO_ID = '0199e000-0000-7000-8000-000000000001';
+import { CABECALHOS_DA_API, PROCESSO_SIMULADO_ID } from './lista-de-espera-simulada';
 
 export const ROTULO_DOS_TIPOS = 'Quais são os seus tipos de deficiência?';
 export const AJUDA_DOS_TIPOS =
@@ -96,7 +94,7 @@ function responder(rota: Route): Promise<void> {
     ? [formularioDaReserva]
     : url.endsWith('/avaliacoes')
       ? avaliacao
-      : { ...inscricao(false), processoSeletivoId: PROCESSO_ID };
+      : { ...inscricao(false), processoSeletivoId: PROCESSO_SIMULADO_ID };
   return rota.fulfill({ headers, json });
 }
 
@@ -105,8 +103,8 @@ export async function abrirReservaSimulada(page: Page): Promise<void> {
     /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao(?:\/(?:formularios|avaliacoes))?$/,
     responder,
   );
-  await page.goto(`/inscricao/${PROCESSO_ID}`);
+  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
   });
 }

@@ -3,8 +3,7 @@ import type { FormularioApresentadoDoProcessoDto } from '@uniplus/shared-data/se
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { avaliacao, formulario, inscricao } from './inscricao-para-refluxo';
 import { keycloakLogin } from './keycloak-login';
-import { CABECALHOS_DA_API } from './lista-de-espera-simulada';
-import { PROCESSO_ID } from './persona-da-inscricao';
+import { CABECALHOS_DA_API, PROCESSO_SIMULADO_ID } from './lista-de-espera-simulada';
 
 export const ROTULO_DO_GRUPO =
   'Pessoa integrante da composição familiar com renda mensal declarada';
@@ -114,8 +113,8 @@ export async function abrirEtapasParaRefluxo(page: Page): Promise<void> {
     /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao(?:\/(?:formularios|avaliacoes))?$/,
     responder,
   );
-  await page.goto(`/inscricao/${PROCESSO_ID}`);
+  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
   });
 }

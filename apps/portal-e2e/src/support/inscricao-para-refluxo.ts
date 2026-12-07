@@ -8,8 +8,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from './keycloak-login';
-import { CABECALHOS_DA_API } from './lista-de-espera-simulada';
-import { PROCESSO_ID } from './persona-da-inscricao';
+import { CABECALHOS_DA_API, PROCESSO_SIMULADO_ID } from './lista-de-espera-simulada';
 
 export const TITULOS_DAS_SECOES = [
   'Dados iniciais',
@@ -136,7 +135,7 @@ function respostasDaInscricao(enviada: boolean): InscricaoDto['formulario'] {
 export function inscricao(enviada: boolean): InscricaoDto {
   return {
     id: '0199e000-0000-7000-8000-0000000000e1',
-    processoSeletivoId: PROCESSO_ID,
+    processoSeletivoId: PROCESSO_SIMULADO_ID,
     situacao: {
       codigo: (enviada ? 'ENVIADA' : 'RASCUNHO') as SituacaoInscricaoCodigo,
       rotulo: enviada ? 'Enviada' : 'Rascunho',
@@ -166,8 +165,8 @@ export async function abrirInscricaoParaRefluxo(page: Page, enviada: boolean): P
     /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao(?:\/(?:formularios|avaliacoes))?$/,
     (rota) => responder(rota, enviada),
   );
-  await page.goto(`/inscricao/${PROCESSO_ID}`);
+  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
   });
 }
