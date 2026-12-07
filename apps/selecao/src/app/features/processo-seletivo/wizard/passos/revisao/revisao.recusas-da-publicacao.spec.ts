@@ -1,7 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { PASSOS } from '../../processo-seletivo.data';
 import { umaFaseDoCronograma } from '../../shared/fase-do-cronograma.testing';
@@ -19,21 +18,19 @@ import {
   flushMicrotasks,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
-
 const PAGINAS = 'https://erros.exemplo.unifesspa.edu.br/erros/';
 const SEM_FIM = 'uniplus.selecao.processo_seletivo.fase_sem_definitivo_sem_data_final';
 const PRELIMINAR = 'uniplus.selecao.processo_seletivo.fase_com_preliminar_sem_definitivo';
 const GERAL = 'uniplus.selecao.processo_seletivo.cronograma_fases_vazio';
-
 interface Erro {
   readonly field?: string;
   readonly code: string;
   readonly message: string;
   readonly identificadores?: readonly { lista: string; identificador: string }[];
 }
-
 const FIM_DA_FASE: Erro = {
   field: '/cronograma/fases/0/fim',
   code: SEM_FIM,
@@ -44,12 +41,10 @@ const PRODUTOS_DA_FASE: Erro = {
   code: PRELIMINAR,
   message: 'A fase Resultado publica o preliminar sem o definitivo.',
 };
-
 const CAUSA_GERAL: Erro = {
   code: GERAL,
   message: 'O processo deve ter ao menos uma fase no cronograma.',
 };
-
 describe('RevisaoPassoComponent: recusas da publicação', () => {
   let cenario: CenarioDaRevisao;
   let fixture: ComponentFixture<RevisaoPassoComponent>;
@@ -57,25 +52,22 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
   let store: ProcessoSeletivoStore;
   let controller: HttpTestingController;
   let recusasDoServidor: RecusasDaPublicacao;
-
   usarRevisao((montado) => {
     cenario = montado;
     ({ fixture, componente, store, controller } = montado);
     recusasDoServidor = TestBed.inject(RecusasDaPublicacao);
   });
-
   const bloco = (): HTMLElement | null =>
     (fixture.nativeElement as HTMLElement).querySelector('sel-recusas-da-publicacao');
   const textoDoBloco = (): string => bloco()?.textContent?.replace(/\s+/g, ' ') ?? '';
-
   async function prepararRevisao(): Promise<void> {
     prepararCamposLocais(cenario);
     await criarProcesso(cenario);
     await flushProntidaoVerde(cenario);
   }
-
   async function publicarERecusar(erros: readonly Erro[]): Promise<void> {
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     const problema = {
       type: `${PAGINAS}uniplus.validacao`,
       title: 'A configuração não pode ser publicada',
@@ -90,10 +82,10 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
       headers: { 'Content-Type': 'application/problem+json' },
     });
     await gravacao;
+    await responderLeituraDosAnexos(cenario);
     await flushProntidaoVerde(cenario);
     fixture.detectChanges();
   }
-
   async function responderChecklist(status: number): Promise<void> {
     controller
       .match((req) => req.url.includes('/conformidade'))
@@ -104,7 +96,6 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
       );
     await flushMicrotasks();
   }
-
   const textosDosItens = (): (string | undefined)[] =>
     Array.from(bloco()?.querySelectorAll('li') ?? []).map((item) =>
       item.textContent?.replace(/\s+/g, ' '),
@@ -114,7 +105,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     fixture.destroy();
     const volta = TestBed.createComponent(RevisaoPassoComponent);
     volta.detectChanges();
-    await flushMicrotasks();
+    await responderLeituraDosAnexos(cenario);
     const texto = (): string => (volta.nativeElement as HTMLElement).textContent ?? '';
     return { volta, texto };
   }
@@ -131,6 +122,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
 
   async function publicarSemResposta(): Promise<void> {
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).error(new ProgressEvent('error'));
     await gravacao;
     fixture.detectChanges();
@@ -138,6 +130,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
 
   async function publicarComSucesso(): Promise<void> {
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
     await flushMicrotasks();
     controller.expectOne(ROTA_DETALHE).flush(PROCESSO_DTO_MINIMO);
@@ -215,6 +208,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     await publicarERecusar([FIM_DA_FASE]);
 
     void componente.recarregarChecklist();
+    await flushMicrotasks();
     fixture.detectChanges();
 
     expect(textoDoBloco()).toContain(FIM_DA_FASE.message);
@@ -226,6 +220,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     await publicarERecusar([FIM_DA_FASE]);
 
     void componente.recarregarChecklist();
+    await flushMicrotasks();
     await responderChecklist(503);
     fixture.detectChanges();
 
@@ -285,6 +280,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     await publicarERecusar([FIM_DA_FASE]);
 
     void componente.recarregarChecklist();
+    await flushMicrotasks();
     await responderRelidoDoChecklist();
 
     expect(recusasDoServidor.recusas()).toHaveLength(1);
@@ -305,6 +301,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
 
     store.geracao.update((geracao) => geracao + 1);
     TestBed.tick();
+    await responderLeituraDosAnexos(cenario);
 
     expect(recusasDoServidor.recusas()).toEqual([]);
   });

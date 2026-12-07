@@ -11,6 +11,7 @@ import {
   flushProntidaoVerde,
   montarOCenario,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
 
@@ -35,6 +36,7 @@ describe('RevisaoPassoComponent — publicação recusada com 409', () => {
     await flushProntidaoVerde(cenario);
     const antes = store.draft().publicacao;
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).flush(
       {
         type: 'about:blank',
@@ -50,6 +52,7 @@ describe('RevisaoPassoComponent — publicação recusada com 409', () => {
       },
     );
     const resultado = await gravacao;
+    await responderLeituraDosAnexos(cenario);
     await flushProntidaoVerde(cenario);
     fixture.detectChanges();
     return { resultado, antes };

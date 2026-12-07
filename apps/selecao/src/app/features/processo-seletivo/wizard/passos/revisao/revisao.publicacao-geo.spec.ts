@@ -15,6 +15,7 @@ import {
   flushMicrotasks,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
 } from './revisao.testing';
 
 const RECUSA_DE_GEO_INDISPONIVEL = {
@@ -44,6 +45,7 @@ describe('RevisaoPassoComponent — indisponibilidade do Geo na publicação', (
 
   async function falharPorGeoIndisponivel() {
     const resultado = cenario.componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     const requisicao = cenario.controller.expectOne(ROTA_PUBLICACAO);
     const chave = requisicao.request.headers.get('Idempotency-Key');
     requisicao.flush(RECUSA_DE_GEO_INDISPONIVEL, RESPOSTA_503);
@@ -52,6 +54,7 @@ describe('RevisaoPassoComponent — indisponibilidade do Geo na publicação', (
 
   async function repetirPublicacaoComSucesso(chave: string | null): Promise<unknown> {
     const repetida = cenario.componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     const repeticao = cenario.controller.expectOne(ROTA_PUBLICACAO);
     expect(chave).toBeTruthy();
     expect(repeticao.request.headers.get('Idempotency-Key')).toBe(chave);
@@ -84,6 +87,7 @@ describe('RevisaoPassoComponent — indisponibilidade do Geo na publicação', (
   it('mantém a publicação travada quando o 503 tem outro código', async () => {
     await prepararRevisao();
     const gravacao = cenario.componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     cenario.controller
       .expectOne(ROTA_PUBLICACAO)
       .flush(

@@ -17,6 +17,7 @@ import {
   flushMicrotasks,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
 
@@ -68,6 +69,8 @@ describe('RevisaoPassoComponent: o que a recusa da publicação mantém quando o
     await flushProntidaoVerde(cenario);
 
     const gravacao = componente.persistir();
+
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).flush(
       {
         type: 'about:blank',
@@ -80,6 +83,7 @@ describe('RevisaoPassoComponent: o que a recusa da publicação mantém quando o
       RECUSA_422,
     );
     await gravacao;
+    await responderLeituraDosAnexos(cenario);
     await flushProntidaoVerde(cenario);
     fixture.detectChanges();
   }
@@ -117,6 +121,7 @@ describe('RevisaoPassoComponent: o que a recusa da publicação mantém quando o
     await recusarPorFaseSemUnidade();
 
     const releitura = componente.recarregarChecklist();
+    await flushMicrotasks();
     await flushProntidaoVerde(cenario);
     await releitura;
     fixture.detectChanges();
@@ -147,6 +152,8 @@ describe('RevisaoPassoComponent: o que a recusa da publicação mantém quando o
     await recusarPorFaseSemUnidade();
 
     const segunda = componente.persistir();
+
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).error(new ProgressEvent('error'));
     await segunda;
     await flushMicrotasks();
@@ -163,6 +170,8 @@ describe('RevisaoPassoComponent: o que a recusa da publicação mantém quando o
     await recusarPorFaseSemUnidade();
 
     const segunda = componente.persistir();
+
+    await responderLeituraDosAnexos(cenario);
     fixture.detectChanges();
 
     esperarAsDuasListasDaRecusa();

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
 
 import type { AnexoDoEdital } from '../processo-seletivo.models';
 import { rascunhoInicial } from '../rascunho-inicial';
@@ -39,8 +40,19 @@ describe('temAtoDigitado', () => {
     expect(temAtoDigitado({ ...vazio, periodoInscricaoFim: '2027-02-01T10:00' })).toBe(true);
   });
 
-  it('o anexo confirmado conta', () => {
-    expect(temAtoDigitado({ ...vazio, anexos: [anexo()] })).toBe(true);
+  it('o anexo guardado não conta, mas uma mudança no nome conta', () => {
+    const guardado = anexo({
+      noServidor: {
+        nome: 'Cronograma',
+        formato: {
+          codigo: 'PDF' as NonNullable<AnexoDoEdital['noServidor']>['formato']['codigo'],
+          rotulo: 'PDF',
+        },
+        situacao: { codigo: StatusArquivoEnviadoCodigo.CONFIRMADO, rotulo: 'Confirmado' },
+      },
+    });
+    expect(temAtoDigitado({ ...vazio, anexos: [guardado] })).toBe(false);
+    expect(temAtoDigitado({ ...vazio, anexos: [{ ...guardado, nome: 'Outro' }] })).toBe(true);
   });
 
   it('o anexo em envio conta', () => {

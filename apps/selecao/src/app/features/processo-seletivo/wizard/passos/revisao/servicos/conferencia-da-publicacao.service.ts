@@ -1,3 +1,6 @@
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { ListaDeAnexosDoRascunho } from '../../../shared/anexos-do-edital/lista-de-anexos-do-rascunho.service';
+import { AlteracoesDaListaDeAnexos } from '../../../shared/anexos-do-edital/alteracoes-da-lista-de-anexos.service';
 import { computed, DestroyRef, effect, inject, Injectable } from '@angular/core';
 
 import { ValidacaoDoPasso } from '../../../processo-seletivo.models';
@@ -32,6 +35,9 @@ function recusado(mensagem: string): ValidacaoDoPasso {
  */
 @Injectable()
 export class ConferenciaDaPublicacao {
+  private readonly listaDeAnexos = inject(ListaDeAnexosDoRascunho);
+  private readonly alteracoesDosAnexos = inject(AlteracoesDaListaDeAnexos);
+  private readonly permissoes = inject(PermissoesService);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly prontidao = inject(ProntidaoDaPublicacao);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
@@ -140,13 +146,24 @@ export class ConferenciaDaPublicacao {
 
     const messages = [
       ...this.pendenciasDoChecklist(),
-      ...mensagensDePublicacao(
-        this.store.draft(),
-        this.documentoAPublicarId(),
-        this.catalogoDeFases.fasePorId(),
-      ),
+      ...this.impedimentosDosAnexos(),
+      ...this.mensagensLocais(),
     ];
     return messages.length ? { valid: false, messages } : { valid: true };
+  }
+
+  private mensagensLocais(): string[] {
+    return mensagensDePublicacao(
+      this.store.draft(),
+      this.documentoAPublicarId(),
+      this.catalogoDeFases.fasePorId(),
+      false,
+    );
+  }
+
+  private impedimentosDosAnexos(): string[] {
+    if (!this.permissoes.tem(PERMISSAO.selecao.processosPublicar)) return [];
+    return [...this.listaDeAnexos.impedimentos(), ...this.alteracoesDosAnexos.impedimentos()];
   }
 
   /** A recusa de quando não há checklist a conferir: sem processo, com falha de leitura ou ainda carregando. */

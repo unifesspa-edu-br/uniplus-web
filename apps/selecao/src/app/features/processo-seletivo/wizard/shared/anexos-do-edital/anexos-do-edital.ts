@@ -1,5 +1,3 @@
-import type { AnexoDoEditalRequest } from '@uniplus/shared-data/selecao';
-
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 
@@ -91,16 +89,6 @@ export function anexoConfirmado(anexo: AnexoDoEdital): boolean {
   return anexo.fase === 'confirmado' && anexo.documentoAPublicarId !== undefined;
 }
 
-/** Os anexos a publicar, no formato do pedido. */
-export function comoPedidoDeAnexos(
-  anexos: readonly AnexoDoEdital[],
-): readonly AnexoDoEditalRequest[] {
-  return anexos.filter(anexoConfirmado).map((anexo) => ({
-    documentoId: anexo.documentoAPublicarId as string,
-    nome: anexo.nome.trim(),
-  }));
-}
-
 const ANEXO_NAO_ENVIADO_POR_COMPLETO =
   'Há anexo do edital que ainda não foi confirmado. Aguarde o envio e a verificação, ou retire o anexo antes de publicar.';
 
@@ -132,18 +120,11 @@ export interface EstadoDoNomeDoAnexo {
   readonly descritoPor: string;
 }
 
-/**
- * As recusas de `anexos[posicao].nome` da publicação, somadas à recusa local do nome. A posição é a
- * do anexo entre os confirmados, que é a ordem em que o pedido os envia.
- */
 export function estadoDoNomeDoAnexo(
   { id, nome, nomeArquivo }: AnexoDoEdital,
-  posicao: number,
-  recusasDaPublicacao: readonly RecusaOrdenada[],
+  recusas: readonly RecusaOrdenada[],
 ): EstadoDoNomeDoAnexo {
   const erroLocal = recusaDoNomeDoAnexo(nome, nomeArquivo);
-  const campo = `anexos[${posicao}].nome`;
-  const recusas = recusasDaPublicacao.filter((recusa) => recusa.campo === campo);
   return {
     erro: erroLocal,
     recusas,

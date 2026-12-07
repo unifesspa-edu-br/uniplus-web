@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { StatusArquivoEnviadoCodigo, type AnexoDoEditalDto } from '@uniplus/shared-data/selecao';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
@@ -11,6 +12,7 @@ import {
   criarProcesso,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
 
@@ -47,7 +49,7 @@ const ANEXO_SEM_NOME: Erro = {
   message: 'O nome do anexo não serve.',
 };
 const ANEXO_REPETIDO: Erro = {
-  field: 'anexos',
+  field: 'anexos[1].documentoId',
   code: 'uniplus.selecao.anexo_do_edital.repetido',
   message: 'Há anexos repetidos.',
 };
@@ -96,6 +98,7 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
     await criarProcesso(cenario);
     await flushProntidaoVerde(cenario);
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).flush(
       {
         type: 'about:blank',
@@ -112,6 +115,7 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
       },
     );
     await gravacao;
+    await responderLeituraDosAnexos(cenario);
     await flushProntidaoVerde(cenario);
     fixture.detectChanges();
   }
@@ -208,6 +212,14 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
 
   it('põe a recusa do nome do anexo sob o nome certo, ligada por aria, e só nele', async () => {
     prepararCamposLocais(cenario);
+    cenario.anexosDoServidor = ['a1', 'a2'].map((id, ordem) => ({
+      documentoId: `d-${id}`,
+      nome: ordem ? 'Dois' : 'Um',
+      nomeArquivo: `${id}.pdf`,
+      ordem: ordem + 1,
+      formato: { codigo: 'PDF' as AnexoDoEditalDto['formato']['codigo'], rotulo: 'PDF' },
+      situacao: { codigo: StatusArquivoEnviadoCodigo.CONFIRMADO, rotulo: 'Confirmado' },
+    }));
     TestBed.inject(ProcessoSeletivoStore).patchObjectSection('publicacao', {
       anexos: [anexoConfirmado('a1', 'Um'), anexoConfirmado('a2', 'Dois')],
     });

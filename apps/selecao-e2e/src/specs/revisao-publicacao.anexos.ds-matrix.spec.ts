@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PROCESSO_ID, FASE_DE_COLETA } from '../fixtures/processo-da-revisao';
 import { mockarProcesso, mockarAtoPublicado, prepararARevisao } from '../support/api-da-revisao';
@@ -19,6 +19,7 @@ async function semViolacaoNemTransbordo(page: Page): Promise<void> {
 }
 
 async function escolherOsAnexos(page: Page): Promise<void> {
+  await expect(page.locator('#anexos-edital-arquivo')).toBeEnabled();
   await page.locator('#anexos-edital-arquivo').setInputFiles([
     { name: 'cronograma.pdf', mimeType: TIPO_PDF, buffer: Buffer.from('%PDF-1.4 cronograma') },
     { name: 'modelo-de-recurso.docx', mimeType: TIPO_DOCX, buffer: Buffer.from('modelo') },
@@ -26,11 +27,36 @@ async function escolherOsAnexos(page: Page): Promise<void> {
 }
 
 async function enviarCronograma(pagina: Page): Promise<void> {
+  await expect(pagina.locator('#anexos-edital-arquivo')).toBeEnabled();
   await pagina.locator('#anexos-edital-arquivo').setInputFiles({
     name: 'cronograma.pdf',
     mimeType: TIPO_PDF,
     buffer: Buffer.from('%PDF-1.4'),
   });
+}
+
+async function guardarNomeEReabrir(
+  page: Page,
+  envios: EnvioDeAnexosMockado,
+  testInfo: TestInfo,
+): Promise<void> {
+  await enviarCronograma(page);
+  const nome = page.getByLabel('Nome do anexo cronograma.pdf', { exact: true });
+  await expect(nome).toHaveValue('cronograma.pdf');
+  await nome.fill('Cronograma novo');
+  await nome.blur();
+  await expect.poll(() => envios.lista[0]?.nome).toBe('Cronograma novo');
+  await page.reload();
+  await irAoPasso(page, 'Revisão e publicação', testInfo);
+  await expect(nome).toHaveValue('Cronograma novo');
+}
+
+async function retirarCronograma(page: Page, envios: EnvioDeAnexosMockado): Promise<void> {
+  const id = envios.lista[0].documentoId;
+  await page.getByRole('button', { name: /Remover cronograma\.pdf/ }).click();
+  await expect(page.getByLabel('Nome do anexo cronograma.pdf', { exact: true })).toHaveCount(0);
+  expect(envios.retirados).toEqual([id]);
+  await semViolacaoNemTransbordo(page);
 }
 
 test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => {
@@ -52,8 +78,8 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
 
     const nome = page.getByLabel('Nome do anexo cronograma.pdf', { exact: true });
     const outroNome = page.getByLabel('Nome do anexo modelo-de-recurso.docx', { exact: true });
-    await expect(nome).toHaveValue('cronograma');
-    await expect(outroNome).toHaveValue('modelo-de-recurso');
+    await expect(nome).toHaveValue('cronograma.pdf');
+    await expect(outroNome).toHaveValue('modelo-de-recurso.docx');
     expect(envios.iniciados).toEqual(['cronograma.pdf', 'modelo-de-recurso.docx']);
     expect(envios.recebidos).toEqual([
       { nomeArquivo: 'cronograma.pdf', contentType: TIPO_PDF },
@@ -64,7 +90,7 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
     await nome.fill('Cronograma detalhado');
     await expect(nome).not.toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByText('Baixado como “Cronograma detalhado.pdf”.')).toBeVisible();
-    await expect(outroNome).toHaveValue('modelo-de-recurso');
+    await expect(outroNome).toHaveValue('modelo-de-recurso.docx');
 
     // O nome que o download não aceitaria é dito no campo, ligado a ele para o leitor de tela.
     await nome.fill('pasta/cronograma');
@@ -92,6 +118,33 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
       page.getByText('Este arquivo não passou na verificação de segurança.'),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: /Tentar novamente/ })).toHaveCount(0);
+  });
+
+  test('reabre a lista guardada e permite retirar um anexo', async ({ page }, testInfo) => {
+    const envios = new EnvioDeAnexosMockado();
+    await mockarProcesso(page, { cronogramaFases: [FASE_DE_COLETA] });
+    await envios.instalar(page);
+    await page.goto(`/processo-seletivo/${PROCESSO_ID}`);
+    await irAoPasso(page, 'Revisão e publicação', testInfo);
+    await guardarNomeEReabrir(page, envios, testInfo);
+    await semViolacaoNemTransbordo(page);
+    await retirarCronograma(page, envios);
+  });
+
+  test('permite tentar de novo após falha na leitura da lista', async ({ page }, testInfo) => {
+    const envios = new EnvioDeAnexosMockado();
+    envios.falharLeitura = true;
+    await mockarProcesso(page, { cronogramaFases: [FASE_DE_COLETA] });
+    await envios.instalar(page);
+    await page.goto(`/processo-seletivo/${PROCESSO_ID}`);
+    await irAoPasso(page, 'Revisão e publicação', testInfo);
+    const falha = page.locator('sel-anexos-do-edital ui-falha-de-leitura');
+    await expect(falha).toContainText('Não foi possível ler os anexos do edital');
+    await semViolacaoNemTransbordo(page);
+    envios.falharLeitura = false;
+    await falha.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(page.getByText('Nenhum anexo no edital.')).toBeVisible();
+    await semViolacaoNemTransbordo(page);
   });
 
   test('em consulta, mostra como texto os anexos que a versão vigente publicou', async ({

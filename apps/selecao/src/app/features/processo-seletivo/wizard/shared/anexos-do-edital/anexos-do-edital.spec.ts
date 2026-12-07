@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import {
   LIMITE_DE_ANEXOS,
-  comoPedidoDeAnexos,
   mensagensDosAnexos,
   nomeInicialDoAnexo,
   nomeNoDownload,
@@ -73,16 +72,6 @@ describe('formatos do anexo', () => {
 });
 
 describe('anexos na publicação', () => {
-  it('manda ao pedido só os confirmados, com o nome aparado', () => {
-    const outro = anexo({ id: 'b', documentoAPublicarId: 'b', nome: '  Modelo  ' });
-    const emEnvio = anexo({ id: 'c', fase: 'enviando', documentoAPublicarId: 'c' });
-
-    expect(comoPedidoDeAnexos([anexo(), outro, emEnvio])).toEqual([
-      { documentoId: ID, nome: 'Cronograma' },
-      { documentoId: 'b', nome: 'Modelo' },
-    ]);
-  });
-
   it('não acusa nada quando todos estão confirmados e bem nomeados', () => {
     expect(mensagensDosAnexos([anexo()])).toEqual([]);
   });

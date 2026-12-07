@@ -11,7 +11,7 @@ import type { ProcessoSeletivoPage } from '../../processo-seletivo.page';
  * a mesma coisa, com as mesmas palavras.
  */
 export const AVISO_DE_ATO_DIGITADO =
-  'O ato da publicação e os anexos que você preencheu ainda não foram publicados e não ficam guardados. Se sair agora, tudo o que foi preenchido será perdido.';
+  'O ato da publicação que você preencheu ainda não foi publicado e não fica guardado. Envio de anexo não concluído e nome de anexo não guardado também se perdem. Os anexos já guardados continuam no processo.';
 
 /**
  * Pergunta apenas quando há ato digitado a perder, para o aviso não virar ruído que se aprende a

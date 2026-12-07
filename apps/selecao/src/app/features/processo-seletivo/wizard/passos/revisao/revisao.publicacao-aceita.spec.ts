@@ -18,6 +18,7 @@ import {
   flushMicrotasks,
   flushProntidaoVerde,
   prepararCamposLocais,
+  responderLeituraDosAnexos,
   publicacaoDe,
   textoDaTela,
   CenarioDaRevisao,
@@ -42,6 +43,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+      await responderLeituraDosAnexos(cenario);
 
       const requisicaoPublicacao = controller.expectOne(ROTA_PUBLICACAO);
       expect(requisicaoPublicacao.request.method).toBe('POST');
@@ -83,6 +85,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
 
       await flushMicrotasks();
@@ -115,6 +118,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+      await responderLeituraDosAnexos(cenario);
       controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
 
       await flushMicrotasks();
@@ -181,6 +185,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
       expect(componente.validar()).toEqual({ valid: true });
 
       const gravacao = componente.persistir();
+      await responderLeituraDosAnexos(cenario);
       const requisicao = controller.expectOne(ROTA_PUBLICACAO);
       expect(requisicao.request.body).toMatchObject({
         periodoInscricaoInicio: null,
@@ -199,6 +204,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
       await flushProntidaoVerde(cenario);
 
       const gravacao = componente.persistir();
+      await responderLeituraDosAnexos(cenario);
       expect(store.salvando()).toBe(true);
 
       controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
@@ -217,6 +223,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
     await flushProntidaoVerde(cenario);
 
     const gravacao = componente.persistir();
+    await responderLeituraDosAnexos(cenario);
     controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
     await flushMicrotasks();
     controller.expectOne(ROTA_DETALHE).flush(PROCESSO_DTO_MINIMO);
