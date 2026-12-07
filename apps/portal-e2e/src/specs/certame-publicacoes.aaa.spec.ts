@@ -87,6 +87,46 @@ const CERTAME_COMPLETO: CertamePublicoResponse = {
   aviso: null,
 };
 
+const URL_DA_RETIFICACAO = 'https://acervo.example/retificacao.pdf';
+const CERTAME_COM_PUBLICACOES_CORRIGIDAS: CertamePublicoResponse = {
+  ...CERTAME_COMPLETO,
+  linhaDoTempo: [
+    {
+      ...EVENTO_COM_DOCUMENTOS,
+      corrigidaPor: {
+        atoId: 'retificacao',
+        titulo: 'Retificação fictícia',
+        natureza: 'retificacao' as NonNullable<
+          EventoDaLinhaDoTempoResponse['corrigidaPor']
+        >['natureza'],
+        documentoUrl: URL_DA_RETIFICACAO,
+      },
+    },
+    {
+      ...EVENTO_COM_DOCUMENTOS,
+      id: 'errata-original',
+      titulo: 'Aviso fictício',
+      corrigidaPor: {
+        atoId: 'errata',
+        titulo: 'Errata fictícia',
+        natureza: 'errata' as NonNullable<EventoDaLinhaDoTempoResponse['corrigidaPor']>['natureza'],
+        documentoUrl: null,
+      },
+    },
+    {
+      ...EVENTO_COM_DOCUMENTOS,
+      id: 'substituido',
+      titulo: 'Resultado fictício',
+      substituidaPor: {
+        atoId: 'novo',
+        titulo: 'Resultado atualizado',
+        data: '2026-10-21',
+        documentoUrl: null,
+      },
+    },
+  ],
+};
+
 const EVENTO_EM_PROCESSAMENTO: EventoDaLinhaDoTempoResponse = {
   ...EVENTO_COM_DOCUMENTOS,
   id: '01970000-0000-7000-0000-000000000002',
@@ -149,6 +189,14 @@ test.describe('Painel de publicações do certame — gate AAA aplicável @aaa',
     await assertAcessibilidade(page, fontMode);
   });
 
+  test('certame com publicações corrigidas passa AAA aplicável', async ({ page }, testInfo) => {
+    const { theme, fontMode } = settingsFromProjectName(testInfo.project.name);
+    await mockCertame(page, CERTAME_COM_PUBLICACOES_CORRIGIDAS);
+    const painel = await abrirPainelDePublicacoes(page, theme, fontMode);
+    await conferirPublicacoesCorrigidas(painel);
+    await assertAcessibilidade(page, fontMode);
+  });
+
   test('certame sem os atos registrados passa AAA aplicável', async ({ page }, testInfo) => {
     const { theme, fontMode } = settingsFromProjectName(testInfo.project.name);
     await mockCertame(page, CERTAME_SEM_ATOS);
@@ -184,6 +232,19 @@ async function abrirPainelDePublicacoes(
   const painel = page.getByRole('region', { name: `Ver publicações — ${CERTAME.nome}` }).first();
   await expect(painel.locator('.publicacoes-loading')).toHaveCount(0);
   return painel;
+}
+
+async function conferirPublicacoesCorrigidas(painel: Locator): Promise<void> {
+  const link = painel.getByRole('link', {
+    name: 'Retificado por Retificação fictícia, abre em nova aba',
+  });
+  await expect(link).toHaveAttribute('href', URL_DA_RETIFICACAO);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(painel.getByText('Teve errata: Errata fictícia')).toBeVisible();
+  await expect(
+    painel.getByText('O documento de Errata fictícia está em processamento.'),
+  ).toBeVisible();
+  await expect(painel.getByText('Publicado novamente em 21/10/2026')).toBeVisible();
 }
 
 async function assertAcessibilidade(page: Page, fontMode: AaaFontMode): Promise<void> {
