@@ -293,12 +293,12 @@ export async function preencherEnemEEnsinoMedio(page: Page): Promise<void> {
   await lista(page, 'Onde você cursou o ensino médio').selectOption({ label: 'Escola privada' });
 }
 
-async function conferirCaminhoDoFator(page: Page): Promise<void> {
-  const caminhoDoFator = page.getByRole('radiogroup', {
+async function conferirAusenciaDeVinculoEResidencia(page: Page): Promise<void> {
+  const perguntaDeVinculo = page.getByRole('radiogroup', {
     name: /^Por qual vínculo com a área você solicita o Fator/,
   });
   const residenciaDoFator = lista(page, 'Em qual município da área de abrangência você residiu');
-  await expect(caminhoDoFator).toHaveCount(0);
+  await expect(perguntaDeVinculo).toHaveCount(0);
   await expect(residenciaDoFator).toHaveCount(0);
 }
 
@@ -312,7 +312,7 @@ export async function preencherFator(page: Page): Promise<void> {
   await expect(municipioDoFator).toHaveCount(0);
   await escolher(page, 'Deseja solicitar o Fator de Atenuação das Desigualdades de Acesso', 'Sim');
   await expect(municipioDoFator).toBeVisible();
-  await conferirCaminhoDoFator(page);
+  await conferirAusenciaDeVinculoEResidencia(page);
   await municipioDoFator.selectOption({ label: MUNICIPIO_DO_FATOR });
 }
 
