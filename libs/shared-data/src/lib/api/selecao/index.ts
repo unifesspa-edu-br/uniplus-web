@@ -188,6 +188,8 @@ export {
   type FundamentoIsencaoCodigo,
   type FundamentoIsencaoDto,
   type AnexoDoAtoRequest,
+  type AnexoDoEditalDto,
+  type DefinirAnexosDoEditalRequest,
   type AnexoDoEditalRequest,
   type AtoDoProcessoDto,
   type AtoPublicadoDto,

@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import type {
   AcessoDocumentoAPublicarDto,
+  AnexoDoEditalDto,
+  DefinirAnexosDoEditalRequest,
   AtoDoProcessoDto,
   AtoPublicadoDto,
   CampoDivulgacaoDto,
@@ -23,6 +25,34 @@ import { SELECAO_BASE_PATH } from './tokens';
 export class DocumentosEAtosDoProcessoApi {
   private readonly http = inject(HttpClient);
   private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
+
+  listarAnexosDoEdital(
+    processoSeletivoId: string,
+  ): Observable<ApiResult<readonly AnexoDoEditalDto[]>> {
+    return this.http.get<ApiResult<readonly AnexoDoEditalDto[]>>(
+      this.rotas.doProcesso(processoSeletivoId, 'edital', 'anexos'),
+      { context: withVendorMime('anexo-do-edital', 1) },
+    );
+  }
+
+  definirAnexosDoEdital(
+    processoSeletivoId: string,
+    request: DefinirAnexosDoEditalRequest,
+  ): Observable<ApiResult<readonly AnexoDoEditalDto[]>> {
+    return this.http.put<ApiResult<readonly AnexoDoEditalDto[]>>(
+      this.rotas.doProcesso(processoSeletivoId, 'edital', 'anexos'),
+      request,
+    );
+  }
+
+  removerDocumentoAPublicar(
+    processoSeletivoId: string,
+    documentoAPublicarId: string,
+  ): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(
+      this.rotas.doProcesso(processoSeletivoId, 'documentos-a-publicar', documentoAPublicarId),
+    );
+  }
 
   /**
    * GET `/api/selecao/processos-seletivos/{id}/documentos-a-publicar` — todos os

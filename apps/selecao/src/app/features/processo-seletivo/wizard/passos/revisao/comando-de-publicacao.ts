@@ -3,10 +3,7 @@ import { valorExigido } from '../../shared/valor-exigido';
 import { DadosDoAtoRequest, PublicarProcessoSeletivoRequest } from '@uniplus/shared-data/selecao';
 
 import { WizardDraft } from '../../processo-seletivo.models';
-import {
-  comoPedidoDeAnexos,
-  mensagensDosAnexos,
-} from '../../shared/anexos-do-edital/anexos-do-edital';
+import { mensagensDosAnexos } from '../../shared/anexos-do-edital/anexos-do-edital';
 import { instanteDoCampo } from '../../shared/fuso-institucional';
 import { SEM_CATALOGO, temFaseDeColetaInscricao } from './periodo-de-inscricao';
 
@@ -156,6 +153,5 @@ export function comoComandoDePublicacao(
     ...periodoDeInscricaoDoPedido(draft, fasePorId),
     documentoEditalId,
     ato: comoDadosDoAto(publicacao.ato),
-    anexos: comoPedidoDeAnexos(publicacao.anexos),
   };
 }
