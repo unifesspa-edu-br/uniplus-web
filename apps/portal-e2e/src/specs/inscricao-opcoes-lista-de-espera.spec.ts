@@ -9,6 +9,22 @@ test('uma única oferta permite escolher esse curso', async ({ page }) => {
   await expect(grupo.getByRole('radio', { name: 'Não quero participar' })).toHaveCount(0);
 });
 
+test('edital que pede mostra a pergunta sem resposta e apresenta apenas cursos', async ({
+  page,
+}) => {
+  await abrirListaSimulada(page);
+  const primeira = page.locator('#inscricao-oferta input');
+  await primeira.focus();
+  await primeira.press('ArrowDown');
+  await primeira.press('Enter');
+  const grupo = page.getByRole('radiogroup', { name: PERGUNTA });
+  await expect(grupo).toBeVisible();
+  await expect(grupo.locator('input:checked')).toHaveCount(0);
+  await expect(grupo.getByRole('radio', { name: 'Não quero participar' })).toHaveCount(0);
+  await expect(grupo.getByRole('radio', { name: /^Apenas / })).toHaveCount(1);
+  await expect(grupo.getByRole('radio')).toHaveCount(1);
+});
+
 test('edital sem indicação não mostra a pergunta nem a linha no comprovante', async ({ page }) => {
   const enviado = await abrirListaSimulada(page, false);
   await expect(page.getByRole('radiogroup', { name: PERGUNTA })).toHaveCount(0);
