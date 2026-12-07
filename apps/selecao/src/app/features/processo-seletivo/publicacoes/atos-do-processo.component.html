@@ -24,7 +24,7 @@
             <td data-label="Documento">
               <div class="table-responsive__primary">{{ rotuloDoAto(ato) }}</div>
               <div class="atos__detalhe">Assinado por {{ ato.assinante }}</div>
-              @if (corrigidoPor(ato); as corrigido) {
+              @if (atoQueEsteCorrige(ato); as corrigido) {
                 <div class="atos__detalhe">
                   Corrige: {{ rotuloDoAto(corrigido) }}.
                   @if (ato.motivoDaCorrecao) {

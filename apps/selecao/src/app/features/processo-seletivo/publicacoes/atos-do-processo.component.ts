@@ -49,7 +49,7 @@ export class AtosDoProcessoComponent {
   }
 
   /** O ato que este corrige, para citar na linha. */
-  protected corrigidoPor(ato: AtoDoProcessoDto): AtoDoProcessoDto | undefined {
+  protected atoQueEsteCorrige(ato: AtoDoProcessoDto): AtoDoProcessoDto | undefined {
     return ato.atoCorrigidoId === null ? undefined : this.porId().get(ato.atoCorrigidoId);
   }
 
