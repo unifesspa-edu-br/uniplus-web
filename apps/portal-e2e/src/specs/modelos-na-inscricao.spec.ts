@@ -60,6 +60,8 @@ const formularioComDocumentos = {
   ...formulario,
   formulario: {
     ...formulario.formulario,
+    coleta: { ...formulario.formulario.coleta, itens: [] },
+    regras: { ...formulario.formulario.regras, paginas: [formulario.formulario.regras.paginas[0]] },
     paginas: [
       formulario.formulario.paginas[0],
       {
