@@ -1,6 +1,5 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-07",
   "fontes": {
     "esquemaApi": "contracts/selecao/configuracao/v1/documento.schema.json",
     "psr": "Edital 50/2026 — PSR 2027",
@@ -402,7 +401,7 @@
       "dataNascimento": "2000-02-12",
       "opcoesDeCurso": {
         "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "NENHUMA"
+        "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
         "NACIONALIDADE": "NATO",
@@ -533,7 +532,7 @@
       "dataNascimento": "2003-08-22",
       "opcoesDeCurso": {
         "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "NENHUMA"
+        "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
         "NACIONALIDADE": "NATO",
@@ -566,7 +565,7 @@
       "dataNascimento": "2001-09-10",
       "opcoesDeCurso": {
         "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "NENHUMA"
+        "listaDeEspera": "PRIMEIRA"
       },
       "respostas": {
         "NACIONALIDADE": "NATO",
@@ -627,8 +626,8 @@
       }
     },
     {
-      "id": "ESP-02-PSR-NAO-PARTICIPAR",
-      "titulo": "PSR 2027: duas opções distintas sem participar da lista de espera",
+      "id": "ESP-02-PSR-SEM-INDICACAO",
+      "titulo": "PSR 2027: recusa duas opções distintas sem indicação para a lista de espera",
       "edital": "PSR_2027",
       "categoria": "OPCOES_LISTA_ESPERA",
       "pessoaFicticia": "Paula Teste Ribeiro",
@@ -636,8 +635,7 @@
       "dataNascimento": "2002-03-14",
       "opcoesDeCurso": {
         "primeira": "FISICA_LIC_ICE",
-        "segunda": "MATEMATICA_LIC_ICE",
-        "listaDeEspera": "NENHUMA"
+        "segunda": "MATEMATICA_LIC_ICE"
       },
       "respostas": {
         "NACIONALIDADE": "NATO",
@@ -655,10 +653,10 @@
       },
       "aceitarTermosObrigatorios": true,
       "expectativa": {
-        "aceita": true,
-        "statusHttp": 200,
-        "modalidadesEsperadas": ["AC"],
-        "listaDeEsperaEsperada": "NENHUMA"
+        "aceita": false,
+        "statusHttp": 422,
+        "codigoErroEsperado": "uniplus.selecao.inscricao.lista_de_espera_obrigatoria",
+        "campoErroEsperado": "ofertaCursoListaDeEsperaId"
       }
     },
     {

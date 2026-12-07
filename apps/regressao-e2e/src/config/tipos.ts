@@ -30,7 +30,7 @@ export interface ExpectativaInscricao {
   readonly campoErroEsperado?: string;
   readonly modalidadesEsperadas?: readonly string[];
   readonly fadaEsperado?: boolean;
-  readonly listaDeEsperaEsperada?: 'PRIMEIRA' | 'SEGUNDA' | 'NENHUMA';
+  readonly listaDeEsperaEsperada?: 'PRIMEIRA' | 'SEGUNDA';
   readonly termosEsperados?: readonly string[];
   readonly termosAusentes?: readonly string[];
 }
@@ -53,7 +53,7 @@ export interface CenarioRegressao {
   readonly opcoesDeCurso: {
     readonly primeira: string;
     readonly segunda?: string;
-    readonly listaDeEspera?: 'PRIMEIRA' | 'SEGUNDA' | 'FORA_DAS_OPCOES' | 'NENHUMA';
+    readonly listaDeEspera?: 'PRIMEIRA' | 'SEGUNDA' | 'FORA_DAS_OPCOES';
   };
   readonly respostas: Readonly<Record<string, unknown>>;
   readonly aceitarTermosObrigatorios: boolean;
@@ -63,7 +63,6 @@ export interface CenarioRegressao {
 
 export interface ArquivoCenariosRegressao {
   readonly versao: number;
-  readonly geradoEm: string;
   readonly fontes: {
     readonly esquemaApi: string;
     readonly psr: string;

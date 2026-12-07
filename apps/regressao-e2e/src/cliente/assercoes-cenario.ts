@@ -44,7 +44,7 @@ function verificarListaDeEspera(cenario: CenarioRegressao, exec: ResultadoCenari
     return;
   }
   const ordemGravada = exec.comprovante?.escolhasDeCurso?.ordemDaOpcaoNaListaDeEspera ?? null;
-  const mapa = { PRIMEIRA: 1, SEGUNDA: 2, NENHUMA: null } as const;
+  const mapa = { PRIMEIRA: 1, SEGUNDA: 2 } as const;
   expect(ordemGravada).toBe(mapa[esperada]);
 }
 
