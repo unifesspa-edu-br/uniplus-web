@@ -95,15 +95,20 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await escolher(page, 'Com prova presencial');
     await page.getByRole('combobox', { name: 'Municípios de prova' }).fill('Inexistente');
     await expect(page.getByText('Nenhum município com esse nome.')).toBeVisible();
-    for (const width of [320, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 640, height: 450 });
-    await page.evaluate(() => {
-      document.documentElement.style.zoom = '2';
-    });
-    expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
+    await conferirAcessibilidadeEmTamanhos(page);
+  });
+
+  test('mostra busca sem resultado com município escolhido', async ({ page }, info) => {
+    await abrir(page, info, new ApiDaProvaPresencial());
+    await escolher(page, 'Com prova presencial');
+    await adicionar(page, MARABA.nome, 'Marabá (PA)');
+    await page.getByRole('combobox', { name: 'Municípios de prova' }).fill('Inexistente');
+    const aviso = page.locator('.combobox__estado-na-lista');
+    await expect(aviso).toHaveText('Nenhum município com esse nome.');
+    await expect(aviso).toBeVisible();
+    await aviso.click({ trial: true });
+    await expect(page.getByRole('option', { name: 'Marabá (PA)' })).toBeVisible();
+    await conferirAcessibilidadeEmTamanhos(page);
   });
 
   test('sem permissão de configurar a tela nega o acesso', async ({ page }, info) => {
@@ -120,7 +125,7 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('radio', { name: /Com prova presencial/ })).toBeChecked();
     await adicionarPorTeclado(page);
-    expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
+    await conferirSemViolacoes(page);
     const medida = await medirTransbordoHorizontal(page);
     expect(medida.documento).toBeLessThanOrEqual(1);
     expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
@@ -133,15 +138,32 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await abrir(page, info, new ApiDaProvaPresencial());
     await escolher(page, 'Com prova presencial');
     await adicionar(page, MARABA.nome, 'Marabá (PA)');
-    await page.setViewportSize({ width: 640, height: 450 });
-    await page.evaluate(() => {
-      document.documentElement.style.zoom = '2';
-    });
+    await aplicarZoomDe200(page);
     const medida = await medirTransbordoHorizontal(page);
     expect(medida.documento).toBeLessThanOrEqual(1);
     expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
   });
 });
+
+async function conferirAcessibilidadeEmTamanhos(page: Page): Promise<void> {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await conferirSemViolacoes(page);
+  }
+  await aplicarZoomDe200(page);
+  await conferirSemViolacoes(page);
+}
+
+async function aplicarZoomDe200(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 640, height: 450 });
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = '2';
+  });
+}
+
+async function conferirSemViolacoes(page: Page): Promise<void> {
+  expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
+}
 
 async function abrir(
   page: Page,

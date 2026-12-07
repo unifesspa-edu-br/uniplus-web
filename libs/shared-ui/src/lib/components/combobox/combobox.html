@@ -32,7 +32,9 @@
     [attr.aria-label]="rotulo()"
     [attr.aria-multiselectable]="multiplo() ? 'true' : null"
   >
-    @for (grupo of gruposVisiveis(); track grupo.label) {
+    @if (estadoDaBuscaComTermo(); as estado) {
+    <li class="combobox__estado-na-lista" aria-hidden="true">{{ estado }}</li>
+    } @for (grupo of gruposVisiveis(); track grupo.label) {
     <li role="presentation">
       @if (grupo.label) {
       <p class="combobox__grupo" [id]="grupoId(grupo.label)">{{ grupo.label }}</p>
