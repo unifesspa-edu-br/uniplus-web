@@ -13,6 +13,13 @@ import { keycloakLogin } from './keycloak-login';
 
 export const PROCESSO_SIMULADO_ID = '0199e000-0000-7000-8000-000000000001';
 
+export async function abrirInscricaoSimulada(page: Page): Promise<void> {
+  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
+  await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
+  });
+}
+
 export const FISICA = 'Física (Licenciatura) — Campus Marabá — Marabá — Matutino';
 export const DIREITO =
   'Direito (Bacharelado) — Campus Marabá — Marabá — Integral (Vespertino e Noturno)';
@@ -182,9 +189,6 @@ async function simularApi(page: Page, estado: Estado): Promise<void> {
 export async function abrirListaSimulada(page: Page, indica = true, umaOferta = false) {
   const estado: Estado = { indica, umaOferta };
   await simularApi(page, estado);
-  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
-  await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
-  });
+  await abrirInscricaoSimulada(page);
   return () => estado.enviado;
 }
