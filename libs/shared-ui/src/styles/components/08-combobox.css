@@ -3,7 +3,12 @@
   position: relative;
 }
 
-.combobox__lista {
+.combobox__estado {
+  position: relative;
+}
+
+.combobox__lista,
+.combobox__vazio {
   position: absolute;
   z-index: 20;
   top: calc(100% + var(--space-1));
@@ -21,7 +26,8 @@
 }
 
 /* O aviso de falha vem depois do campo e precisa permanecer alcançável pelo mouse. */
-.combobox-com-aviso .combobox__lista {
+.combobox-com-aviso .combobox__lista,
+.combobox-com-aviso .combobox__vazio {
   position: static;
 }
 
