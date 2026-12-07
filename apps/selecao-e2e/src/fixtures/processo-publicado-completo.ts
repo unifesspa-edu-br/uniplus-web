@@ -334,10 +334,10 @@ export const ATO_DO_PROCESSO = {
 export const DOCUMENTO_DO_EDITAL = {
   id: '01a0d640-0000-7000-8000-0000000000ac',
   processoSeletivoId: ID_DO_PROCESSO_COMPLETO,
-  finalidade: 'DOCUMENTO_DO_EDITAL',
+  finalidade: { codigo: 'DOCUMENTO_DO_EDITAL', rotulo: 'Documento do edital' },
   nomeArquivo: 'edital.pdf',
   tipoDeMidia: 'application/pdf',
-  status: 'Confirmado',
+  status: { codigo: 'CONFIRMADO', rotulo: 'Confirmado' },
   criadoEm: '2027-01-01T00:00:00Z',
   expiraEm: '2027-01-01T01:00:00Z',
   tamanhoBytes: 123456,
