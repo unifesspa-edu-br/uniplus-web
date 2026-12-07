@@ -9,6 +9,7 @@ import type {
 } from '@playwright/test/reporter';
 import type { RegistroRelatorioCaso } from '../config/tipos';
 import { higienizarTextoRelatorio } from './mascarar-pii';
+import { ANOTACAO_MOTIVO_SEGURO } from './erro-mensagem-segura';
 
 const ANOTACAO_RESUMO = 'regressao-resumo';
 
@@ -53,18 +54,11 @@ const SITUACOES: Partial<Record<TestResult['status'], string>> = {
   interrupted: 'Caso interrompido.',
 };
 
-export function extrairMensagem(result: TestResult, envio?: string): string {
+export function extrairMensagem(test: TestCase, result: TestResult): string {
   const situacao = SITUACOES[result.status];
   if (situacao) return situacao;
-  const mensagem = result.error?.message ?? '';
-  const segura = mensagem.match(/^ErroMensagemSegura: ([^\n]*)/);
-  if (segura) return higienizarTextoRelatorio(segura[1]);
-  const conferencia = mensagem.match(
-    /Conferência falhou: (recibo|comprovante|modalidades|FADA|lista de espera|termos|status HTTP|recusa)\./,
-  )?.[0];
-  if (conferencia) return [conferencia, envio].filter(Boolean).join(' ');
-  const status = mensagem.match(/\bHTTP (\d{3})\b/)?.[1];
-  return status ? `Falha: HTTP ${status}.` : 'Caso reprovado.';
+  const motivo = test.annotations.find((item) => item.type === ANOTACAO_MOTIVO_SEGURO);
+  return motivo?.description ? higienizarTextoRelatorio(motivo.description) : 'Caso reprovado.';
 }
 
 function formatarLinhaMarkdown(item: RegistroRelatorioCaso): string {
@@ -103,7 +97,7 @@ export default class ReporterRegressao implements Reporter {
       titulo: higienizarTextoRelatorio(test.title),
       ambiente: higienizarTextoRelatorio(process.env['REGRESSAO_AMBIENTE'] ?? 'local'),
       resultado: traduzirResultado(result.status),
-      mensagem: higienizarTextoRelatorio(extrairMensagem(result, meta.envio)),
+      mensagem: higienizarTextoRelatorio(extrairMensagem(test, result)),
       modalidadesGravadas: (meta.modalidadesGravadas ?? []).map(higienizarTextoRelatorio),
       fadaGravado: meta.fadaGravado ?? null,
       listaDeEsperaGravada: higienizarOpcional(meta.listaDeEsperaGravada),
