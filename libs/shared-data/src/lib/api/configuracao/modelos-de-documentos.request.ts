@@ -1,19 +1,10 @@
 import { HttpResourceRequest } from '@angular/common/http';
 import { withVendorMime } from '@uniplus/shared-core/http';
 
-export interface ArquivoDoModeloDeDocumentoDto {
-  readonly formato: 'PDF' | 'DOCX' | 'XLSX' | 'ODT' | 'ODS';
-  readonly tamanhoEmBytes: number;
-  readonly endereco: string;
-}
+import type { components } from './schema';
 
-export interface ModeloDeDocumentoPublicoDto {
-  readonly nome: string;
-  readonly descricao: string | null;
-  readonly tipoDeDocumento: string;
-  readonly codigoDoTipoDeDocumento: string;
-  readonly arquivos: readonly ArquivoDoModeloDeDocumentoDto[];
-}
+export type ModeloPublicoDto = components['schemas']['ModeloPublicoDto'];
+export type ArquivoPublicoDto = components['schemas']['ArquivoPublicoDto'];
 
 export function modelosDeDocumentosRequest(basePath: string): HttpResourceRequest {
   return {

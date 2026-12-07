@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from
 import { ProblemI18nService, useApiResource } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
-  type ModeloDeDocumentoPublicoDto,
+  type ModeloPublicoDto,
   modelosDeDocumentosRequest,
 } from '@uniplus/shared-data/configuracao';
 import {
@@ -33,15 +33,13 @@ export class ModelosDeDocumentosPage {
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly modelos = useApiResource<readonly ModeloDeDocumentoPublicoDto[]>(() =>
+  protected readonly modelos = useApiResource<readonly ModeloPublicoDto[]>(() =>
     modelosDeDocumentosRequest(this.basePath),
   );
   protected readonly textoDoDownload = textoDoDownload;
   protected readonly leitura = acompanharLeitura({
     falha: computed(() =>
-      this.modelos.problem() || this.modelos.error()
-        ? this.problemI18n.semResposta().title
-        : null,
+      this.modelos.problem() || this.modelos.error() ? this.problemI18n.semResposta().title : null,
     ),
     pendente: this.modelos.isLoading,
     recarregar: () => this.modelos.reload(),

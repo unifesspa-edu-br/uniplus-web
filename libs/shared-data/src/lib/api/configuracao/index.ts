@@ -341,6 +341,6 @@ export type {
 } from './modelos-documento.dto';
 export {
   modelosDeDocumentosRequest,
-  type ModeloDeDocumentoPublicoDto,
-  type ArquivoDoModeloDeDocumentoDto,
+  type ModeloPublicoDto,
+  type ArquivoPublicoDto,
 } from './modelos-de-documentos.request';
