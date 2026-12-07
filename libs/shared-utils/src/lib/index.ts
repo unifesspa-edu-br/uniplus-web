@@ -1,4 +1,9 @@
 export {
+  avisoDePublicacaoCorrigida,
+  avisoDePublicacaoSubstituida,
+  type NaturezaDaCorrecao,
+} from './utils/aviso-de-publicacao-corrigida';
+export {
   type BaseLegal,
   baseLegalNova,
   baseLegalParaEnvio,
