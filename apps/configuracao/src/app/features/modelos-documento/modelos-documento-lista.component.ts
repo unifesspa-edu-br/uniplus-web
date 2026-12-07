@@ -6,6 +6,7 @@ import {
   PagerComponent,
   type LeituraAcompanhada,
 } from '@uniplus/shared-ui/components';
+import { arquivosConfirmados } from './regras-do-modelo-de-documento';
 
 @Component({
   selector: 'cfg-modelos-documento-lista',
@@ -23,6 +24,10 @@ export class ModelosDocumentoListaComponent {
   readonly anterior = output<void>();
   readonly proximo = output<void>();
   protected formatos(modelo: ModeloDeDocumentoDto): string {
-    return modelo.arquivos.map((arquivo) => arquivo.formato.rotulo).join(', ') || '—';
+    return (
+      arquivosConfirmados(modelo)
+        .map((arquivo) => arquivo.formato.rotulo)
+        .join(', ') || '—'
+    );
   }
 }
