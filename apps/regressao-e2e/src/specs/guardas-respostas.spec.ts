@@ -148,7 +148,11 @@ test('preserva códigos com parte curta de nome e mascara identidade e credencia
   const { registrarToken, higienizarTextoRelatorio } = await import('../relatorio/mascarar-pii');
   const identidade = { name: 'Ana De Souza', cpf: '123.456.789-01', email: 'ana@exemplo.invalid' };
   registrarToken(`x.${Buffer.from(JSON.stringify(identidade)).toString('base64url')}.x`, true);
-  expect(higienizarTextoRelatorio('MOD_DE TERMO_DE')).toBe('MOD_DE TERMO_DE');
+  expect(higienizarTextoRelatorio('CIENCIA_DAS_CONDICOES_DO_FADA')).toBe(
+    'CIENCIA_DAS_CONDICOES_DO_FADA',
+  );
+  expect(higienizarTextoRelatorio('Ana_de_Souza')).toBe('***_***_***');
+  expect(higienizarTextoRelatorio('de da do das dos')).toBe('*** da do das dos');
   for (const valor of [
     'ANA',
     'souza',
@@ -168,6 +172,7 @@ test('higieniza códigos recebidos antes de registrar a anotação', async () =>
   const annotations: { type: string; description: string }[] = [];
   const avaliacao = { modalidades: { itens: [{ codigo: 'Pessoa' }, { codigo: 'AC' }] } };
   const executado = {
+    envio: { status: 200 },
     avaliacao,
     fadaGravado: null,
     comprovante: null,
@@ -203,4 +208,108 @@ test('o relator higieniza metadados usando credenciais do ambiente', async () =>
     if (anterior === undefined) delete process.env['REGRESSAO_ADMIN_SENHA'];
     else process.env['REGRESSAO_ADMIN_SENHA'] = anterior;
   }
+});
+
+test('usa a data de referência do formulário para a faixa etária', () => {
+  const comIdade = {
+    codigo: 'INSCRICAO',
+    formulario: {
+      coleta: { itens: [...itens, { dadoCodigo: 'NOME_SOCIAL' }] },
+      pressupostos: { datasDeReferenciaDosDados: [{ dado: 'FAIXA_ETARIA', data: '2017-12-31' }] },
+      regras: {
+        paginas: [
+          {
+            codigo: 'DADOS',
+            itens: [
+              ...itens.filter((item) => item.dadoCodigo !== 'NOME_SOCIAL'),
+              {
+                dadoCodigo: 'NOME_SOCIAL',
+                regras: {
+                  ...regra,
+                  exibicao: [[{ dado: 'FAIXA_ETARIA', operador: 'MAIOR_IGUAL', valor: 18 }]],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  } as FormularioApresentadoDto;
+  expect(montarRespostas(cenario, [comIdade], token)).not.toHaveProperty('NOME_SOCIAL');
+  const formularioAdulto = structuredClone(comIdade);
+  if (formularioAdulto.formulario?.pressupostos?.datasDeReferenciaDosDados) {
+    const datas = formularioAdulto.formulario.pressupostos.datasDeReferenciaDosDados as {
+      dado: string;
+      data: string;
+    }[];
+    datas[0].data = '2018-01-01';
+  }
+  expect(montarRespostas(cenario, [formularioAdulto], token)).toHaveProperty('NOME_SOCIAL');
+});
+
+test('encontra a oferta pelo curso, grau e unidade e recusa falta ou ambiguidade', async () => {
+  const { resolverOferta } = await import('../cliente/ofertas-do-cenario');
+  const fisica = {
+    ofertaCursoOrigemId: 'fisica',
+    nome: 'Física',
+    cursoNome: 'Física',
+    cursoGrau: 'Licenciatura',
+    unidadeOfertanteNome: 'Instituto de Ciências Exatas',
+  };
+  const matematica = { ...fisica, ofertaCursoOrigemId: 'matematica', cursoNome: 'Matemática' };
+  const errado = { ...fisica, ofertaCursoOrigemId: 'errada', cursoGrau: 'Bacharelado' };
+  expect(resolverOferta('FISICA_LIC_ICE', [matematica, errado, fisica])).toBe('fisica');
+  expect(resolverOferta('MATEMATICA_LIC_ICE', [fisica, matematica])).toBe('matematica');
+  expect(() => resolverOferta('FISICA_LIC_ICE', [errado])).toThrow(/não encontrada/);
+  expect(() => resolverOferta('FISICA_LIC_ICE', [fisica, fisica])).toThrow(/ambígua/);
+});
+
+test('aceita os termos exibidos pelas regras e modalidades avaliadas', async () => {
+  const { montarAceitesDosFormularios } = await import('../cliente/execucao-cenario');
+  const termo = { codigo: 'CONDICIONAL', codigoNasRegras: 'INSCRICAO:CONDICIONAL', versaoId: '1' };
+  const form = [
+    {
+      codigo: 'INSCRICAO',
+      formulario: {
+        coleta: { itens: [] },
+        termos: [termo],
+        regras: {
+          paginas: [],
+          termos: [
+            {
+              codigo: termo.codigoNasRegras,
+              regras: {
+                obrigatoriedade: { tipo: 'SEMPRE' },
+                exibicao: [[{ dado: 'MODALIDADE', operador: 'ALGUM_DE', valor: ['LB_EP'] }]],
+              },
+            },
+          ],
+        },
+      },
+    },
+  ] as FormularioApresentadoDto[];
+  const avaliar = (codigo: string) =>
+    montarAceitesDosFormularios(
+      cenario,
+      form,
+      { modalidades: { derivada: true, itens: [{ codigo, nome: codigo, ordem: 1 }] } },
+      {},
+    );
+  expect(avaliar('AC')).toHaveLength(0);
+  expect(avaliar('LB_EP')).toMatchObject([{ codigo: 'CONDICIONAL' }]);
+});
+
+test('oculta todas as partículas de nome e preserva códigos de termos', async () => {
+  const { registrarToken, higienizarTextoRelatorio } = await import('../relatorio/mascarar-pii');
+  const identidade = {
+    name: 'Ana da Silva dos Santos de Souza do Vale das Flores',
+    cpf: '12345678901',
+    email: 'teste@exemplo.invalid',
+  };
+  registrarToken(`x.${Buffer.from(JSON.stringify(identidade)).toString('base64url')}.x`, true);
+  expect(higienizarTextoRelatorio('de da do das dos')).toBe('*** *** *** *** ***');
+  expect(higienizarTextoRelatorio('SILVA_dos_SANTOS')).toBe('***_***_***');
+  expect(higienizarTextoRelatorio('CIENCIA_DAS_CONDICOES_DO_FADA')).toBe(
+    'CIENCIA_DAS_CONDICOES_DO_FADA',
+  );
 });

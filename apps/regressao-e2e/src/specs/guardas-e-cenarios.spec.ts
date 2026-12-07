@@ -42,12 +42,13 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
     ).toThrow(/não é permitida/i);
   });
 
-  test('aceita somente os quatro hosts de homologação', () => {
+  test('aceita somente os cinco hosts de homologação', () => {
     for (const host of [
       'uniplus-hml',
       'uniplus-api-hml',
       'uniplus-oidc-hml',
       'uniplus-arquivos-hml',
+      'geo-api-hml',
     ]) {
       expect(() =>
         validarHostPermitido('URL', `https://${host}.unifesspa.edu.br`, 'hml'),
@@ -61,7 +62,7 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
   test('restringe a resolução aos hosts de cada ambiente', () => {
     const hml = argumentoResolucaoHosts('hml');
     expect(hml).toBe(
-      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE uniplus-api-hml.unifesspa.edu.br, EXCLUDE uniplus-hml.unifesspa.edu.br, EXCLUDE uniplus-oidc-hml.unifesspa.edu.br, EXCLUDE uniplus-arquivos-hml.unifesspa.edu.br',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE uniplus-api-hml.unifesspa.edu.br, EXCLUDE uniplus-hml.unifesspa.edu.br, EXCLUDE uniplus-oidc-hml.unifesspa.edu.br, EXCLUDE uniplus-arquivos-hml.unifesspa.edu.br, EXCLUDE geo-api-hml.unifesspa.edu.br',
     );
     expect(hml).not.toContain('EXCLUDE uniplus.unifesspa.edu.br');
     expect(argumentoResolucaoHosts('local')).toBe(
@@ -70,6 +71,24 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
     for (const host of ['localhost', '127.0.0.1', '[::1]']) {
       expect(() => validarHostPermitido('URL', `http://${host}:4202`, 'local')).not.toThrow();
     }
+  });
+
+  test('exige HTTPS para qualquer destino de homologação', () => {
+    for (const host of [
+      'uniplus-api-hml',
+      'uniplus-oidc-hml',
+      'uniplus-hml',
+      'uniplus-arquivos-hml',
+      'geo-api-hml',
+    ]) {
+      expect(() =>
+        validarHostPermitido('Destino', `http://${host}.unifesspa.edu.br`, 'hml'),
+      ).toThrow(/HTTPS/);
+    }
+    expect(() => validarHostPermitido('Destino', 'http://localhost:4202', 'local')).not.toThrow();
+    expect(() =>
+      validarHostPermitido('Destino', 'https://geo-api-hml.unifesspa.edu.br', 'local'),
+    ).toThrow();
   });
 
   test('prepara uma cópia com datas deslocadas e substituições exatas', () => {

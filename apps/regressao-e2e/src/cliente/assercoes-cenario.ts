@@ -74,23 +74,40 @@ function verificarRecusa(cenario: CenarioRegressao, exec: ResultadoCenarioExecut
   expect(recusaEsperada(exec.envio, cenario.expectativa), descreverEnvio(exec.envio)).toBe(true);
 }
 
+function conferir(nome: string, acao: () => void): void {
+  try {
+    acao();
+  } catch {
+    throw new Error(`Conferência falhou: ${nome}.`);
+  }
+}
+
 function verificarAceite(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
-  expect(exec.envio.recibo?.inscricaoId).toBeTruthy();
-  verificarIntegridadeComprovante(exec);
-  verificarModalidades(cenario, exec);
-  verificarFada(cenario, exec);
-  verificarListaDeEspera(cenario, exec);
-  verificarTermos(cenario, exec);
+  conferir('recibo', () => expect(exec.envio.recibo?.inscricaoId).toBeTruthy());
+  conferir('comprovante', () => verificarIntegridadeComprovante(exec));
+  conferir('modalidades', () => verificarModalidades(cenario, exec));
+  conferir('FADA', () => verificarFada(cenario, exec));
+  conferir('lista de espera', () => verificarListaDeEspera(cenario, exec));
+  conferir('termos', () => verificarTermos(cenario, exec));
 }
 
 export function verificarResultadoDoCenario(
   cenario: CenarioRegressao,
   exec: ResultadoCenarioExecutado,
 ): void {
-  expect(exec.envio.status, descreverEnvio(exec.envio)).toBe(cenario.expectativa.statusHttp);
+  if (exec.envio.status !== cenario.expectativa.statusHttp)
+    throw new Error(`Conferência falhou: status HTTP. ${descreverEnvio(exec.envio)}`);
   if (cenario.expectativa.aceita) {
     verificarAceite(cenario, exec);
     return;
   }
-  verificarRecusa(cenario, exec);
+  conferirRecusa(cenario, exec);
+}
+
+function conferirRecusa(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
+  try {
+    verificarRecusa(cenario, exec);
+  } catch {
+    throw new Error(`Conferência falhou: recusa. ${descreverEnvio(exec.envio)}`);
+  }
 }

@@ -48,10 +48,9 @@ async function autenticarNoPortal(
 ): Promise<void> {
   await page.goto(urlDestino);
   const campoUsuario = page.locator('#username');
-  const precisaLogin = await campoUsuario
-    .waitFor({ state: 'visible', timeout: 5_000 })
-    .then(() => true)
-    .catch(() => false);
+  const autenticado = page.getByRole('heading', { level: 1, name: /^(Inscrição|Comprovante)/i });
+  await expect(campoUsuario.or(autenticado).first()).toBeVisible();
+  const precisaLogin = await campoUsuario.isVisible();
   if (precisaLogin) {
     await campoUsuario.fill(usuario);
     await page.locator('#password').fill(senha);
@@ -119,9 +118,13 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       url,
     );
     await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
-    await expect(page.getByText(/Em qual curso você quer ficar na lista de espera/i)).toHaveCount(
-      0,
-    );
+    await page.getByRole('button', { name: /^Curso$/i }).click();
+    await expect(
+      page.getByRole('combobox', { name: /Curso em que você se inscreve/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('radiogroup', { name: /Em qual curso você quer ficar na lista de espera/i }),
+    ).toHaveCount(0);
     await page.getByRole('button', { name: /Revisão e aceite/i }).click();
     await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
     await expect(page.getByRole('checkbox').first()).toBeVisible();

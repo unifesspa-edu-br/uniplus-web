@@ -45,3 +45,11 @@ test('compara valores originais mesmo quando a higienização os torna iguais', 
   expect(() => conferir(['SEGREDO_UM'], ['SEGREDO_DOIS'], ['SEGREDO_UM'])).toThrow();
   expect(() => conferir(['SEGREDO_UM'], ['SEGREDO_UM'], ['SEGREDO_DOIS'])).toThrow();
 });
+
+test('reprova termo exibido e aceito quando o cenário exige sua ausência', () => {
+  const cenario = {
+    expectativa: { aceita: true, statusHttp: 200, termosAusentes: ['CONDICIONAL'] },
+  };
+  const execucao = { ...resultado(['AC'], ['AC']), termosAceitosGravados: ['CONDICIONAL'] };
+  expect(() => verificarResultadoDoCenario(cenario as never, execucao as never)).toThrow(/termos/);
+});

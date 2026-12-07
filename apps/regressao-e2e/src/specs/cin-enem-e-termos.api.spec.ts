@@ -1,4 +1,3 @@
-import { expect } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
@@ -15,7 +14,6 @@ test.describe('Regressão via API — CIN, ENEM 2024–2026 e cinco termos de co
     }, testInfo) => {
       const config = carregarConfiguracaoAmbiente();
       const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-      expect(executado.envio.status).toBe(cenario.expectativa.statusHttp);
       verificarResultadoDoCenario(cenario, executado);
     });
   }

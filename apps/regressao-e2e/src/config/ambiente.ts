@@ -14,6 +14,7 @@ const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly
     'uniplus-hml.unifesspa.edu.br',
     'uniplus-oidc-hml.unifesspa.edu.br',
     'uniplus-arquivos-hml.unifesspa.edu.br',
+    'geo-api-hml.unifesspa.edu.br',
   ],
 };
 
@@ -63,12 +64,18 @@ export function argumentoResolucaoHosts(ambiente: AmbienteRegressao): string {
   return `--host-resolver-rules=${['MAP * ~NOTFOUND', ...excecoes].join(', ')}`;
 }
 
+function exigirProtocoloSeguro(nome: string, url: URL, ambiente: AmbienteRegressao): void {
+  if (ambiente === 'hml' && url.protocol !== 'https:')
+    throw new Error(`${nome} deve usar HTTPS em homologação.`);
+}
+
 export function validarHostPermitido(
   nomeVariavel: string,
   url: string,
   ambiente: AmbienteRegressao,
 ): void {
   const parsed = new URL(url.trim());
+  exigirProtocoloSeguro(nomeVariavel, parsed, ambiente);
   const permitido = HOSTS_PERMITIDOS_POR_AMBIENTE[ambiente].includes(parsed.hostname);
   if (!permitido) {
     throw new Error(

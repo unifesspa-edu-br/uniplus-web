@@ -1,3 +1,5 @@
+import cenarios from '../../dados/cenarios-inscricao.json';
+
 const PADRAO_CPF_FORMATADO = /\b\d{3}\.(\d{3})\.(\d{3})-\d{2}\b/g;
 const PADRAO_CPF_DIGITOS = /\b(\d{3})(\d{3})(\d{3})(\d{2})\b/g;
 const PADRAO_BEARER = /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
@@ -11,6 +13,10 @@ export function mascararCpf(texto: string): string {
 }
 
 const valoresSensiveis = new Set<string>();
+const partesDeNome = new Set<string>();
+const codigosDeTermos = new Set(
+  Object.values(cenarios.editais).flatMap((edital) => edital.termosInscricao),
+);
 
 export function registrarValorSensivel(valor: string | undefined): void {
   if (valor) valoresSensiveis.add(valor);
@@ -33,7 +39,7 @@ function registrarIdentidade(chave: string, valor: string): void {
   registrarValorSensivel(valor);
   if (chave === 'name') {
     for (const parte of valor.split(/\s+/u)) {
-      if ([...parte].length >= 3) registrarValorSensivel(parte);
+      if (parte) partesDeNome.add(parte);
     }
   }
   if (chave === 'cpf') {
@@ -57,7 +63,23 @@ function ocultarValores(texto: string): string {
     const literal = valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     texto = texto.replace(new RegExp(literal, 'gi'), () => '***');
   }
-  return texto;
+  return ocultarPartesDeNome(texto);
+}
+
+function ocultarPartesDeNome(texto: string): string {
+  return texto.replace(/[\p{L}\p{N}_]+/gu, (palavra) => {
+    if (codigosDeTermos.has(palavra)) return palavra;
+    return palavra
+      .split('_')
+      .map((parte) =>
+        [...partesDeNome].some(
+          (nome) => nome.toLocaleLowerCase('pt-BR') === parte.toLocaleLowerCase('pt-BR'),
+        )
+          ? '***'
+          : parte,
+      )
+      .join('_');
+  });
 }
 
 export function higienizarTextoRelatorio(texto: string): string {
