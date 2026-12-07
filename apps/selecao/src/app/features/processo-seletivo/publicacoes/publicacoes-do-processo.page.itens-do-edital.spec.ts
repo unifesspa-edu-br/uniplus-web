@@ -4,6 +4,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
   ImpedimentoDoProdutoCodigo,
   type ProdutoPrevistoDto,
+  type AtoDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -100,7 +101,17 @@ describe('PublicacoesDoProcessoPage — itens do edital', () => {
   });
 
   it('abre a correção do item apontando a correção mais recente da cadeia', async () => {
-    const original = ato('original');
+    const original = ato('original', {
+      corrigidaPor: {
+        atoId: 'errata',
+        tipoNome: 'Errata',
+        numero: null,
+        natureza: {
+          codigo: 'ERRATA' as NonNullable<AtoDoProcessoDto['corrigidaPor']>['natureza']['codigo'],
+          rotulo: 'Errata',
+        },
+      },
+    });
     const errata = ato('errata', { atoCorrigidoId: 'original' });
     const publicado = item('preliminar', {
       situacao: PUBLICADO,

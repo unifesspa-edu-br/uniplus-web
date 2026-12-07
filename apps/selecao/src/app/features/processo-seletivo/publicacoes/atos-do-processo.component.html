@@ -39,8 +39,36 @@
                   }
                 </div>
               }
-              @if (corretorDoAto(ato); as corretor) {
-                <div class="atos__detalhe">Corrigido por: {{ rotuloDoAto(corretor) }}.</div>
+              @if (ato.corrigidaPor; as correcao) {
+                @let aviso = avisoDaCorrecao(correcao);
+                <div class="atos__detalhe">
+                  @if (documentoDoAto(correcao.atoId); as documento) {
+                    <sel-botao-abrir-documento
+                      [documento]="documento"
+                      tipo="o documento"
+                      [texto]="aviso.aviso"
+                      [abrindo]="abrindo()"
+                      (abrir)="abrir.emit($event)"
+                    />
+                  } @else {
+                    {{ aviso.aviso }}. {{ aviso.documentoEmProcessamento }}
+                  }
+                </div>
+              }
+              @if (ato.substituidaPor; as substituicao) {
+                <div class="atos__detalhe">
+                  @if (documentoDoAto(substituicao.atoId); as documento) {
+                    <sel-botao-abrir-documento
+                      [documento]="documento"
+                      tipo="o documento"
+                      [texto]="avisoDaSubstituicao(substituicao)"
+                      [abrindo]="abrindo()"
+                      (abrir)="abrir.emit($event)"
+                    />
+                  } @else {
+                    {{ avisoDaSubstituicao(substituicao) }}
+                  }
+                </div>
               }
             </td>
 

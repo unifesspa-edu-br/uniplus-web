@@ -5,18 +5,28 @@ import { atosQueAdmitemCorrecao, idsJaCorrigidos, type AtoDaCadeia } from './cad
 function ato(id: string, sobrescritas: Partial<AtoDaCadeia> = {}): AtoDaCadeia {
   return {
     id,
-    atoCorrigidoId: null,
+    corrigidaPor: null,
     tipoCodigo: 'AVISO',
     ...sobrescritas,
   };
 }
 
+const correcao = (atoId: string): NonNullable<AtoDaCadeia['corrigidaPor']> => ({
+  atoId,
+  tipoNome: 'Errata',
+  numero: null,
+  natureza: {
+    codigo: 'ERRATA' as NonNullable<AtoDaCadeia['corrigidaPor']>['natureza']['codigo'],
+    rotulo: 'Errata',
+  },
+});
+
 describe('atosQueAdmitemCorrecao', () => {
   const nenhumCongela: ReadonlySet<string> = new Set();
 
   it('deixa de oferecer o ato original quando a correção dele já existe', () => {
-    const aviso = ato('aviso');
-    const errata = ato('errata', { tipoCodigo: 'ERRATA', atoCorrigidoId: 'aviso' });
+    const aviso = ato('aviso', { corrigidaPor: correcao('errata') });
+    const errata = ato('errata', { tipoCodigo: 'ERRATA' });
 
     const oferecidos = atosQueAdmitemCorrecao([errata, aviso], nenhumCongela);
 
@@ -24,9 +34,9 @@ describe('atosQueAdmitemCorrecao', () => {
   });
 
   it('oferece só o mais recente da cadeia, que é o que a correção seguinte aponta', () => {
-    const aviso = ato('aviso');
-    const errata1 = ato('errata-1', { tipoCodigo: 'ERRATA', atoCorrigidoId: 'aviso' });
-    const errata2 = ato('errata-2', { tipoCodigo: 'ERRATA', atoCorrigidoId: 'errata-1' });
+    const aviso = ato('aviso', { corrigidaPor: correcao('errata-1') });
+    const errata1 = ato('errata-1', { tipoCodigo: 'ERRATA', corrigidaPor: correcao('errata-2') });
+    const errata2 = ato('errata-2', { tipoCodigo: 'ERRATA' });
 
     const oferecidos = atosQueAdmitemCorrecao([errata2, errata1, aviso], nenhumCongela);
 
@@ -50,8 +60,8 @@ describe('atosQueAdmitemCorrecao', () => {
 });
 
 describe('idsJaCorrigidos', () => {
-  it('reúne os atos citados como corrigidos, sem repetir', () => {
-    const atos = [ato('a'), ato('b', { atoCorrigidoId: 'a' }), ato('c', { atoCorrigidoId: 'a' })];
+  it('reúne os atos que já foram corrigidos, mesmo quando o corretor está fora da lista', () => {
+    const atos = [ato('a', { corrigidaPor: correcao('fora') }), ato('b'), ato('c')];
 
     expect([...idsJaCorrigidos(atos)]).toEqual(['a']);
   });

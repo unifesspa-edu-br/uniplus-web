@@ -1,14 +1,14 @@
 import type { AtoDoProcessoDto } from '@uniplus/shared-data/selecao';
 
 /** O que a cadeia de correção lê de um ato do processo. */
-export type AtoDaCadeia = Pick<AtoDoProcessoDto, 'id' | 'atoCorrigidoId' | 'tipoCodigo'>;
+export type AtoDaCadeia = Pick<AtoDoProcessoDto, 'id' | 'corrigidaPor' | 'tipoCodigo'>;
 
 /**
  * Os atos que já têm correção. A cadeia é linear: cada ato é corrigido uma vez, e a correção
  * seguinte aponta o ato mais recente da cadeia.
  */
 export function idsJaCorrigidos(atos: readonly AtoDaCadeia[]): ReadonlySet<string> {
-  return new Set(atos.flatMap((ato) => (ato.atoCorrigidoId === null ? [] : [ato.atoCorrigidoId])));
+  return new Set(atos.filter((ato) => ato.corrigidaPor != null).map((ato) => ato.id));
 }
 
 /**
