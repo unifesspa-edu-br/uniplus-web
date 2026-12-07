@@ -2621,6 +2621,10 @@ export interface components {
             readonly valor: null | number;
             readonly fundamentos: readonly components["schemas"]["FundamentoIsencao"][];
         };
+        readonly ConfirmacaoDoDocumentoAPublicar: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etag: string;
+        };
         readonly ConfirmarEnvioDeDocumentoDaInscricaoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly etag: string;
@@ -3083,6 +3087,8 @@ export interface components {
             readonly hashSha256: null | string;
             /** Format: date-time */
             readonly confirmadoEm: null | string;
+            readonly motivoDaRecusa?: null | string;
+            readonly mensagem?: null | string;
         };
         /**
          * Documento de configuração do processo seletivo
@@ -8330,6 +8336,9 @@ export interface components {
         /**
          * @description - `PENDENTE`: Pendente — O envio ainda não foi confirmado.
          *     - `CONFIRMADO`: Confirmado — O conteúdo do envio foi confirmado.
+         *     - `EM_VERIFICACAO`: Em verificação — O arquivo está em verificação.
+         *     - `RECUSADO`: Recusado — O arquivo foi recusado.
+         *     - `REENVIO_NECESSARIO`: Reenvio necessário — É necessário enviar outro arquivo.
          * @enum {string}
          */
         readonly StatusArquivoEnviadoCodigo: StatusArquivoEnviadoCodigo;
@@ -9373,7 +9382,13 @@ export interface operations {
             };
             readonly cookie?: never;
         };
-        readonly requestBody?: never;
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+                readonly "text/json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+                readonly "application/*+json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+            };
+        };
         readonly responses: {
             /** @description OK */
             readonly 200: {
@@ -9424,6 +9439,15 @@ export interface operations {
             };
             /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
             readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -18915,7 +18939,10 @@ export enum SituacaoInscricaoCodigo {
 }
 export enum StatusArquivoEnviadoCodigo {
     PENDENTE = "PENDENTE",
-    CONFIRMADO = "CONFIRMADO"
+    CONFIRMADO = "CONFIRMADO",
+    EM_VERIFICACAO = "EM_VERIFICACAO",
+    RECUSADO = "RECUSADO",
+    REENVIO_NECESSARIO = "REENVIO_NECESSARIO"
 }
 export enum StatusBaseLegalCodigo {
     PENDENTE = "PENDENTE",

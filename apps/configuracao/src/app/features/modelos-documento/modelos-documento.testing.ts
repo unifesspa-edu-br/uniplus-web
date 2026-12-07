@@ -21,6 +21,7 @@ import { REGRAS_DO_ARQUIVO_DO_MODELO } from './regras-do-modelo-de-documento';
 import { EnvioPendente } from '../../shared/escrita/envio-pendente';
 import {
   FormatoDoArquivoDoModeloCodigo,
+  SituacaoDoArquivoDoModeloCodigo,
   SituacaoDoModeloDeDocumentoCodigo,
   type ModeloDeDocumentoDto,
 } from '@uniplus/shared-data/configuracao';
@@ -38,6 +39,7 @@ export const MODELO: ModeloDeDocumentoDto = {
 export const ARQUIVO = {
   id: 'arquivo-1',
   formato: { codigo: FormatoDoArquivoDoModeloCodigo.PDF, rotulo: 'PDF' },
+  situacao: { codigo: SituacaoDoArquivoDoModeloCodigo.CONFIRMADO, rotulo: 'Confirmado' },
   nomeArquivo: 'modelo.pdf',
   tamanhoBytes: 4,
   confirmadoEm: '2026-01-01T00:00:00Z',
