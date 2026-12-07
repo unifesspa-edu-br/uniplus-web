@@ -1,5 +1,11 @@
-import { dadosCitadosPeloCampo, dadosDoPredicado, predicadosDasRegras } from './citacoes';
-import { nomeDoDado } from './codigos';
+import {
+  calculadosQueDependemDe,
+  dadosCitadosPeloCampo,
+  dadosDoPredicado,
+  predicadosDasRegras,
+} from './citacoes';
+import type { ContextoDaRemocao } from './contexto-do-editor';
+import { nomeDoDado, recusaPorCalculadoEmUso } from './codigos';
 import { paginasEmOrdem, primeiraOrdemDaPagina } from './ordem-das-entradas';
 import {
   ConteudoDoFormulario,
@@ -11,10 +17,10 @@ import {
 
 /**
  * Recusa a ordem em que um item, um grupo ou uma seção cita dado coletado por item que não vem
- * antes dele. Só os itens do formulário entram na conta: o pressuposto é conhecido antes, e o
- * derivado — cuja posição depende das dependências dele — fica com a API.
+ * antes dele. Pressupostos são conhecidos antes; dados calculados dependem dos campos que os formam.
  */
 interface VerificacaoDeOrdem {
+  readonly chave: string;
   readonly ordem: number;
   readonly citados: readonly string[];
   readonly descricao: string;
@@ -22,6 +28,7 @@ interface VerificacaoDeOrdem {
 
 function verificacaoDoItem(item: ItemDoFormulario): VerificacaoDeOrdem {
   return {
+    chave: `campo:${item.dadoCodigo}`,
     ordem: item.ordem,
     citados: dadosCitadosPeloCampo(item).filter((dado) => dado !== item.dadoCodigo),
     descricao: `“${item.apresentacao.rotulo}”`,
@@ -30,6 +37,7 @@ function verificacaoDoItem(item: ItemDoFormulario): VerificacaoDeOrdem {
 
 function verificacaoDoGrupo(grupo: GrupoDoFormulario): VerificacaoDeOrdem {
   return {
+    chave: `grupo:${grupo.codigo}`,
     ordem: grupo.ordem,
     // Os campos do grupo também citam: o dado de membro não tem posição e não entra na conta.
     citados: [
@@ -45,6 +53,7 @@ function verificacaoDaSecao(
   pagina: PaginaDoFormulario,
 ): VerificacaoDeOrdem {
   return {
+    chave: `secao:${pagina.codigo}`,
     ordem: primeiraOrdemDaPagina(conteudo, pagina.ordem),
     citados: dadosDoPredicado(pagina.exibicao ?? null),
     descricao: `A seção “${pagina.apresentacao.titulo}”`,
@@ -75,16 +84,103 @@ export function recusaDaCitacaoPosterior(
   return `${descricao} cita “${nomeDoDado(nomes, citado)}”, que ficaria depois. Mova primeiro o campo citado.`;
 }
 
-export function conferirOrdem(
+function dependenciasDosCalculados(
+  contexto: ContextoDaRemocao,
+): ReadonlyMap<string, readonly string[]> {
+  const dependencias = new Map<string, string[]>();
+  for (const dado of contexto.catalogoDasDependencias) {
+    for (const calculado of calculadosQueDependemDe(dado.codigo, contexto)) {
+      dependencias.set(calculado, [...(dependencias.get(calculado) ?? []), dado.codigo]);
+    }
+  }
+  return dependencias;
+}
+
+type PosicoesDoFormulario = {
+  antes: ReturnType<typeof ficaDepoisNoConteudo>;
+  depois: ReturnType<typeof ficaDepoisNoConteudo>;
+};
+
+function recusaDoCalculado(
+  antes: VerificacaoDeOrdem,
+  depois: VerificacaoDeOrdem,
+  dependencias: ReadonlyMap<string, readonly string[]>,
+  posicoes: PosicoesDoFormulario,
+): { campo: string; calculado: string } | undefined {
+  for (const calculado of depois.citados) {
+    const campos = dependencias.get(calculado) ?? [];
+    if (campos.some((campo) => posicoes.antes(campo, antes.ordem))) continue;
+    const campo = campos.find((dado) => posicoes.depois(dado, depois.ordem));
+    if (campo !== undefined) return { campo, calculado };
+  }
+  return undefined;
+}
+
+function ficaIndisponivelNoConteudo(conteudo: ConteudoDoFormulario) {
+  const ficaDepois = ficaDepoisNoConteudo(conteudo);
+  const conhecidos = new Set([
+    ...(conteudo.itens ?? []).map((item) => item.dadoCodigo),
+    ...(conteudo.pressupostos ?? []),
+  ]);
+  return (dado: string, ordem: number) => !conhecidos.has(dado) || ficaDepois(dado, ordem);
+}
+
+function posicoesDosConteudos(
+  antes: ConteudoDoFormulario,
+  depois: ConteudoDoFormulario,
+): PosicoesDoFormulario {
+  return { antes: ficaIndisponivelNoConteudo(antes), depois: ficaIndisponivelNoConteudo(depois) };
+}
+
+function recusaDeOrdemDoCalculado(
+  antes: ConteudoDoFormulario,
+  depois: ConteudoDoFormulario,
+  contexto: ContextoDaRemocao,
+): string | null {
+  const anteriores = new Map(verificacoesDeOrdem(antes).map((v) => [v.chave, v]));
+  const dependencias = dependenciasDosCalculados(contexto);
+  const posicoes = posicoesDosConteudos(antes, depois);
+  for (const verificacao of verificacoesDeOrdem(depois)) {
+    const anterior = anteriores.get(verificacao.chave);
+    const recusa = anterior && recusaDoCalculado(anterior, verificacao, dependencias, posicoes);
+    if (recusa !== undefined) return textoDaRecusa(recusa, verificacao, contexto.nomes);
+  }
+  return null;
+}
+
+function textoDaRecusa(
+  recusa: { campo: string; calculado: string },
+  verificacao: VerificacaoDeOrdem,
+  nomes: ReadonlyMap<string, string>,
+): string {
+  return recusaPorCalculadoEmUso({
+    acao: `mover “${nomeDoDado(nomes, recusa.campo)}” para essa posição`,
+    verbo: 'mover',
+    quem: verificacao.descricao,
+    calculado: nomeDoDado(nomes, recusa.calculado),
+    origem: 'desse campo',
+  });
+}
+
+function recusaDaOrdemDireta(
   conteudo: ConteudoDoFormulario,
   nomes: ReadonlyMap<string, string>,
-): ResultadoDaEdicao {
+): string | null {
   const ficaDepois = ficaDepoisNoConteudo(conteudo);
   for (const verificacao of verificacoesDeOrdem(conteudo)) {
     const dado = verificacao.citados.find((citado) => ficaDepois(citado, verificacao.ordem));
-    if (dado !== undefined) {
-      return { ok: false, recusa: recusaDaCitacaoPosterior(verificacao.descricao, dado, nomes) };
-    }
+    if (dado !== undefined) return recusaDaCitacaoPosterior(verificacao.descricao, dado, nomes);
   }
-  return { ok: true, conteudo };
+  return null;
+}
+
+export function conferirOrdem(
+  antes: ConteudoDoFormulario,
+  depois: ConteudoDoFormulario,
+  contexto: ContextoDaRemocao,
+): ResultadoDaEdicao {
+  const recusa =
+    recusaDaOrdemDireta(depois, contexto.nomes) ??
+    recusaDeOrdemDoCalculado(antes, depois, contexto);
+  return recusa === null ? { ok: true, conteudo: depois } : { ok: false, recusa };
 }

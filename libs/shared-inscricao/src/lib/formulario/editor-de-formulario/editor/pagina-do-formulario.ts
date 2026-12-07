@@ -257,9 +257,10 @@ export class PaginaDoFormularioComponent {
   }
 
   protected mover(direcao: -1 | 1): void {
-    const { conteudo, nomes, idBase } = this.contexto();
+    const contexto = this.contexto();
+    const { conteudo, idBase } = contexto;
     const pagina = this.pagina();
-    aplicarEdicao(moverPagina(conteudo, pagina.codigo, direcao, nomes), this, (editado) => {
+    aplicarEdicao(moverPagina(conteudo, pagina.codigo, direcao, contexto), this, (editado) => {
       const paginas = paginasEmOrdem(editado);
       const posicao = paginas.findIndex((e) => e.codigo === pagina.codigo) + 1;
       this.anuncio.emit(

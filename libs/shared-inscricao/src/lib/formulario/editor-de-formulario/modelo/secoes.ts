@@ -1,3 +1,4 @@
+import type { ContextoDaRemocao } from './contexto-do-editor';
 import { conferirOrdem } from './conferencia-de-ordem';
 import { BLOCO_REVISAO_E_ACEITE, SECAO_DADOS_BASICOS, paginaNova } from './constantes';
 import { TrocaComAVizinha, entradasDaSecao, paginasEmOrdem, renumerar } from './ordem-das-entradas';
@@ -83,11 +84,11 @@ export function moverPagina(
   conteudo: ConteudoDoFormulario,
   codigo: string,
   direcao: -1 | 1,
-  nomes: ReadonlyMap<string, string>,
+  contexto: ContextoDaRemocao,
 ): ResultadoDaEdicao {
   const troca = paginaEVizinha(conteudo, codigo, direcao);
   if (troca === null) return { ok: false, recusa: 'Não há para onde mover nessa direção.' };
-  return conferirOrdem(comPaginasTrocadas(conteudo, troca), nomes);
+  return conferirOrdem(conteudo, comPaginasTrocadas(conteudo, troca), contexto);
 }
 
 function comPaginasTrocadas(

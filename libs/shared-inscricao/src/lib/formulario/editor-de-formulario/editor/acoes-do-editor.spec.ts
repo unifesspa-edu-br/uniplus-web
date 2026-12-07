@@ -82,6 +82,22 @@ describe('Ações do editor de formulário', () => {
     expect(cenario.status()).toBe('“Documentos” foi para a posição 1 de 2.');
   });
 
+  it('move um campo e informa a nova posição', () => {
+    cenario.clicar('f-item-C-subir');
+    cenario.detectar();
+    expect(cenario.emitidos.at(-1)?.itens?.find((campo) => campo.dadoCodigo === 'C')?.ordem).toBe(
+      1,
+    );
+    expect(cenario.status()).toContain('posição 2 de 3');
+  });
+
+  it('informa a recusa ao mover um campo citado', () => {
+    cenario.clicar('f-item-A-descer');
+    cenario.detectar();
+    expect(cenario.emitidos).toEqual([]);
+    expect(cenario.status()).toContain('cita');
+  });
+
   it('remove uma seção vazia e mantém a seção com campos', () => {
     comPagina('S2', 'Documentos');
     const secao = ancestral('f-pagina-S2-nome', 'section');
