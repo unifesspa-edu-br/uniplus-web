@@ -194,15 +194,19 @@ export class ComboboxComponent {
     ),
   );
 
+  protected readonly estadoDaBuscaComTermo = computed(() =>
+    this.buscaExterna() && (this.busca() ?? '') !== '' ? this.estadoDaBusca() : null,
+  );
+
   protected readonly contagem = computed(() => {
     if (this.semOpcoes()) return this.textoSemResultado();
+    const estado = this.estadoDaBuscaComTermo();
+    if (estado !== null) return estado;
     const total = this.alcancadas();
     const termo = this.busca() ?? '';
     if (termo === '') {
       return total === 1 ? '1 opção disponível.' : `${total} opções disponíveis.`;
     }
-    const estado = this.estadoDaBusca();
-    if (this.buscaExterna() && estado !== null) return estado;
     return this.contagemDaBusca(total, termo);
   });
 

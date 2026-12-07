@@ -31,6 +31,10 @@
   position: static;
 }
 
+.combobox-com-aviso .combobox__estado-na-lista {
+  display: none;
+}
+
 .combobox__lista ul {
   margin: 0;
   padding: 0;
@@ -75,7 +79,8 @@
   color: var(--color-primary);
 }
 
-.combobox__vazio {
+.combobox__vazio,
+.combobox__estado-na-lista {
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
   color: var(--text-muted);

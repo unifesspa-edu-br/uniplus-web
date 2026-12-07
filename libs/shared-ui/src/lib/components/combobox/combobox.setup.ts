@@ -36,6 +36,13 @@ export class HospedeiroDeTeste {
   readonly escolhido = signal('');
 }
 
+export function digitar<T>(fixture: ComponentFixture<T>, termo: string): void {
+  const campo = (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
+  campo.value = termo;
+  campo.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+}
+
 /** Monta o combobox num hospedeiro e devolve o que os testes precisam para operá-lo. */
 export async function montarCombobox() {
   await TestBed.configureTestingModule({ imports: [HospedeiroDeTeste] }).compileComponents();
@@ -43,11 +50,6 @@ export async function montarCombobox() {
   fixture.detectChanges();
   const nativo = fixture.nativeElement as HTMLElement;
   const campo = () => nativo.querySelector('input[role="combobox"]') as HTMLInputElement;
-  const digitar = (termo: string): void => {
-    campo().value = termo;
-    campo().dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-  };
   const teclar = (key: string): void => {
     campo().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
     fixture.detectChanges();
@@ -67,7 +69,17 @@ export async function montarCombobox() {
     campo().focus();
     fixture.detectChanges();
   };
-  return { fixture, nativo, campo, digitar, teclar, opcoes, escolherComOMouse, clicar, focar };
+  return {
+    fixture,
+    nativo,
+    campo,
+    digitar: (termo: string) => digitar(fixture, termo),
+    teclar,
+    opcoes,
+    escolherComOMouse,
+    clicar,
+    focar,
+  };
 }
 
 export function montarSolto(entradas: {
