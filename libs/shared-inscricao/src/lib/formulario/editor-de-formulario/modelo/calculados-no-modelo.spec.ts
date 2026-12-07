@@ -5,6 +5,7 @@ import {
   conteudo,
   dado,
   exibidoQuando,
+  grupoDeExemplo,
   item,
   secao,
 } from './conteudos-de-exemplo.testing';
@@ -40,6 +41,11 @@ function formulario(origem: string, calculado: string) {
 }
 
 describe('dependências de dados calculados no modelo', () => {
+  it('recusa remover campo de origem de calculado indireto', () => {
+    const atual = { ...formulario('ENSINO', 'COTAS'), pressupostos: ['ESCOLA'] };
+    expect(removerItem(atual, 'ENSINO', contexto).ok).toBe(false);
+  });
+
   it.each([
     ['NASCIMENTO', 'IDADE', 'Data de nascimento', 'Idade'],
     ['ESCOLA', 'EGRESSO', 'Escola pública', 'Egresso'],
@@ -124,7 +130,33 @@ describe('dependências de dados calculados no modelo', () => {
     expect(moverItem(formulario('NASCIMENTO', 'IDADE'), 'NASCIMENTO', 1, contexto)).toEqual({
       ok: false,
       recusa:
-        'Não é possível mover “Data de nascimento” para essa posição: “OUTRO” usa “Idade”, que é calculado a partir desse campo. Antes de mover, altere a regra que usa esse dado (condição ou restrição).',
+        'Não é possível mover para essa posição: “OUTRO” usa “Idade”, que é calculado a partir de “Data de nascimento”, e esse campo ficaria depois de quem o usa. Antes de mover, altere a regra que usa esse dado (condição ou restrição).',
+    });
+  });
+
+  it.each([
+    ['grupo', 'o grupo “Composição familiar”'],
+    ['seção', 'a seção “S2”'],
+  ])('recusa mover a origem para depois de %s que usa o calculado', (tipo, quem) => {
+    const atual = conteudo({
+      paginas: [secao('S1', 0), secao('S2', 1, tipo === 'seção' ? exibidoQuando('IDADE') : null)],
+      itens: [item('NASCIMENTO', 0, 'S1'), item('OUTRO', 2, 'S2')],
+      grupos:
+        tipo === 'grupo'
+          ? [
+              grupoDeExemplo({
+                paginaCodigo: 'S2',
+                regras: {
+                  exibicao: exibidoQuando('IDADE'),
+                  obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
+                },
+              }),
+            ]
+          : [],
+    });
+    expect(moverPagina(atual, 'S1', 1, contexto)).toEqual({
+      ok: false,
+      recusa: `Não é possível mover para essa posição: ${quem} usa “Idade”, que é calculado a partir de “Data de nascimento”, e esse campo ficaria depois de quem o usa. Antes de mover, altere a regra que usa esse dado (condição ou restrição).`,
     });
   });
 
@@ -150,7 +182,7 @@ describe('dependências de dados calculados no modelo', () => {
     expect(moverPagina(atual, 'S1', 1, contexto)).toEqual({
       ok: false,
       recusa:
-        'Não é possível mover “Ensino médio” para essa posição: “OUTRO” usa “Cotas”, que é calculado a partir desse campo. Antes de mover, altere a regra que usa esse dado (condição ou restrição).',
+        'Não é possível mover para essa posição: “OUTRO” usa “Cotas”, que é calculado a partir de “Ensino médio”, e esse campo ficaria depois de quem o usa. Antes de mover, altere a regra que usa esse dado (condição ou restrição).',
     });
   });
 

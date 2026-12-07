@@ -18,13 +18,22 @@ export function removerPressuposto(
 ): ResultadoDaEdicao {
   const recusa =
     recusaDaRetiradaDoPressuposto(conteudo, dadoCodigo, contexto.nomes) ??
-    recusaPorCalculadoUsado(conteudo, dadoCodigo, contexto, {
-      acao: `retirar “${nomeDoDado(contexto.nomes, dadoCodigo)}” dos pressupostos`,
-      verbo: 'retirar',
-      origem: 'desse dado',
-    });
+    recusaDoCalculadoDoPressuposto(conteudo, dadoCodigo, contexto);
   if (recusa !== null) return { ok: false, recusa };
   return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, dadoCodigo) };
+}
+
+function recusaDoCalculadoDoPressuposto(
+  conteudo: ConteudoDoFormulario,
+  codigo: string,
+  contexto: ContextoDaRemocao,
+): string | null {
+  const depois = conteudoSemOPressuposto(conteudo, codigo);
+  return recusaPorCalculadoUsado(depois, codigo, contexto, {
+    acao: `retirar “${nomeDoDado(contexto.nomes, codigo)}” dos pressupostos`,
+    verbo: 'retirar',
+    origem: 'desse dado',
+  });
 }
 
 function recusaDaRetiradaDoPressuposto(
