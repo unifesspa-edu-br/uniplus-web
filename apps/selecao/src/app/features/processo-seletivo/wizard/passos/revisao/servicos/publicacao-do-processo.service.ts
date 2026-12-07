@@ -3,17 +3,14 @@ import { ListaDeAnexosDoRascunho } from '../../../shared/anexos-do-edital/lista-
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { AtoNormativoDto, AtosApi } from '@uniplus/shared-data/publicacoes';
-import {
-  ProcessoSeletivoDto,
-  SnapshotVigenteDto,
-  SituacaoDoProcessoSeletivoCodigo,
-} from '@uniplus/shared-data/selecao';
+import { SnapshotVigenteDto, SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { firstValueFrom } from 'rxjs';
 
 import { ValidacaoDoPasso } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
+import { processoJaPublicado } from '../../../shared/processo-ja-publicado';
 import { ehGeoIndisponivel, MENSAGEM_GEO_INDISPONIVEL } from '../../../shared/geo-indisponivel';
 import { RecusasDaPublicacao } from '../../../shared/recusas/recusas-da-publicacao.service';
 import {
@@ -37,10 +34,6 @@ export type AtoPublicado =
 
 const PUBLICACAO_NAO_CONFIRMADA =
   'A publicação foi aceita, mas não foi possível confirmar o estado do processo. Recarregue a página para conferir.';
-
-export function processoJaPublicado(processo: ProcessoSeletivoDto | null): boolean {
-  return processo?.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO;
-}
 
 function recusado(mensagem: string): ValidacaoDoPasso {
   return { valid: false, messages: [mensagem] };
@@ -193,7 +186,7 @@ export class PublicacaoDoProcesso {
     if (igual) return null;
     const mensagem =
       this.listaDeAnexos.estado() === 'falha'
-        ? 'Não foi possível ler a lista de anexos. Tente novamente antes de publicar.'
+        ? (this.listaDeAnexos.erro() ?? this.problemI18n.semResposta().title)
         : 'A lista de anexos mudou. Confira a lista antes de publicar.';
     return recusado(mensagem);
   }

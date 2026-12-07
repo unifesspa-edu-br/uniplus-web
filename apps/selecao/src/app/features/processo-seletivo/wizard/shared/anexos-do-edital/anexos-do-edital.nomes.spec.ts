@@ -1,3 +1,14 @@
+import { provideHttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { DocumentosEAtosDoProcessoApi } from '@uniplus/shared-data/selecao';
+import { of, Subject, throwError } from 'rxjs';
+import { beforeEach, vi } from 'vitest';
+import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { AnexosDoEditalComponent } from './anexos-do-edital.component';
+import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
+import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 import { describe, expect, it } from 'vitest';
 import { StatusArquivoEnviadoCodigo, type AnexoDoEditalDto } from '@uniplus/shared-data/selecao';
 import { pedidoDaListaDeAnexos, reconciliarAnexos } from './reconciliar-anexos';
@@ -31,18 +42,6 @@ describe('nomes guardados dos anexos', () => {
     });
   });
 });
-
-import { provideHttpClient } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { DocumentosEAtosDoProcessoApi } from '@uniplus/shared-data/selecao';
-import { of, Subject, throwError } from 'rxjs';
-import { beforeEach, vi } from 'vitest';
-import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { AnexosDoEditalComponent } from './anexos-do-edital.component';
-import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
-import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
-import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 
 const gravados = [
   recebido('a', StatusArquivoEnviadoCodigo.CONFIRMADO),

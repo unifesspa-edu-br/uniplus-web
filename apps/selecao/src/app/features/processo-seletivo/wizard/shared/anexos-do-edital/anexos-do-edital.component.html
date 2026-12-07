@@ -3,7 +3,9 @@
 
   @if (!publicado()) {
     <ui-falha-de-leitura titulo="Anexos do edital" [leitura]="leituraDoRascunho" />
-    @if (lista.estado() === 'nao_lida' || lista.estado() === 'lendo') {
+    @if (!podeLerAnexos()) {
+      <p class="step-hint" role="status">Você não tem permissão para ler os anexos do edital.</p>
+    } @else if (lista.estado() === 'nao_lida' || lista.estado() === 'lendo') {
       <p class="step-hint" [uiIndicadorDaLeitura]="leituraDoRascunho">Lendo os anexos do edital…</p>
     }
     @if (lista.estado() === 'lida' && anexos().length === 0) {

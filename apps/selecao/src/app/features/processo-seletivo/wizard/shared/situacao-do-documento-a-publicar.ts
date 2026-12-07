@@ -4,7 +4,7 @@ import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 import type { UploadItem } from '../modelos/identificacao.models';
 
 export function estadoPelaSituacao(
-  documento: DocumentoAPublicarDto,
+  documento: Pick<DocumentoAPublicarDto, 'status' | 'mensagem'>,
 ): Partial<UploadItem> & Pick<UploadItem, 'fase' | 'progress'> {
   return {
     fase: faseDaSituacaoDoArquivo(documento.status.codigo) ?? 'erro',

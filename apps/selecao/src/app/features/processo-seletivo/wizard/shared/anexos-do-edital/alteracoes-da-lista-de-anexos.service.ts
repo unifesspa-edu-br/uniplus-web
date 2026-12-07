@@ -34,6 +34,10 @@ export class AlteracoesDaListaDeAnexos {
   private readonly numeracao = inject(NumeracaoDasRespostasRecusadas);
   private readonly mensagens = inject(ProblemI18nService);
   private readonly registro = signal<Registro | null>(null);
+  private readonly avisosDeRetirada = signal<{
+    geracao: number;
+    itens: ReadonlyMap<string, string>;
+  } | null>(null);
   private readonly retirada = signal<{ geracao: number; id: string; nome: string } | null>(null);
   private gravacao: { geracao: number; promessa: Promise<void> } | null = null;
   private readonly vigente = computed(() => {
@@ -54,13 +58,15 @@ export class AlteracoesDaListaDeAnexos {
   });
   readonly avisoDaLista = computed(() => {
     const registro = this.vigente();
-    if (!registro) return [];
+    const avisos = this.avisosDeRetirada();
+    const retiradas = avisos?.geracao === this.store.geracao() ? [...avisos.itens.values()] : [];
+    if (!registro) return retiradas;
     const ids = new Set(this.anexos().map((a) => a.documentoAPublicarId));
     const ausentes = [...registro.recusas].flatMap(([id, recusas]) => (ids.has(id) ? [] : recusas));
     const recusas = [...registro.recusasDaLista, ...ausentes].sort(
       (a, b) => a.resposta - b.resposta || a.ordem - b.ordem,
     );
-    return [...registro.aviso, ...recusas.map((r) => r.mensagem)];
+    return [...retiradas, ...registro.aviso, ...recusas.map((r) => r.mensagem)];
   });
   readonly retiradaConcluida = computed(() => {
     const retirada = this.retirada();
@@ -71,12 +77,11 @@ export class AlteracoesDaListaDeAnexos {
     return retirada ? `Anexo ${retirada.nome} retirado.` : '';
   });
 
+  readonly nomePendente = computed(() => !!this.vigente()?.falha || this.haNomePendente());
+
   impedimentos(): string[] {
     return [
-      ...(this.vigente()?.falha ||
-      this.anexos().some((a) => a.noServidor && a.nome !== a.noServidor.nome)
-        ? ['Nome ainda não guardado.']
-        : []),
+      ...(this.nomePendente() ? ['Nome ainda não guardado.'] : []),
       ...(this.anexos().some((a) => a.retirando) ? ['Aguarde a retirada do anexo.'] : []),
     ];
   }
@@ -211,6 +216,7 @@ export class AlteracoesDaListaDeAnexos {
       if (!isApiOk(resposta))
         return this.falhaDeRetirada(anexo.id, this.mensagens.resolve(resposta.problem).title);
     }
+    this.limparAvisoDeRetirada(anexo.id);
     this.atualizar(this.anexos().filter((item) => item.id !== anexo.id));
     this.retirada.set({ geracao, id: anexo.id, nome: anexo.nome });
     return true;
@@ -218,16 +224,20 @@ export class AlteracoesDaListaDeAnexos {
 
   private falhaDeRetirada(id: string, aviso: string): boolean {
     this.alterar(id, { retirando: false });
-    const anterior = this.vigente();
-    this.registro.set({
-      geracao: this.store.geracao(),
-      nomes: anterior?.nomes ?? new Map(),
-      recusas: anterior?.recusas ?? new Map(),
-      recusasDaLista: this.recusasDaListaAnteriores(),
-      aviso: [aviso, ...(anterior?.aviso ?? [])],
-      falha: anterior?.falha ?? false,
-    });
+    const anterior = this.avisosDeRetirada();
+    const geracao = this.store.geracao();
+    const itens = new Map(anterior?.geracao === geracao ? anterior.itens : []);
+    itens.set(id, aviso);
+    this.avisosDeRetirada.set({ geracao, itens });
     return true;
+  }
+
+  private limparAvisoDeRetirada(id: string): void {
+    const anterior = this.avisosDeRetirada();
+    if (!anterior || anterior.geracao !== this.store.geracao()) return;
+    const itens = new Map(anterior.itens);
+    itens.delete(id);
+    this.avisosDeRetirada.set({ ...anterior, itens });
   }
 
   private recusasDaListaAnteriores(): readonly RecusaOrdenada[] {

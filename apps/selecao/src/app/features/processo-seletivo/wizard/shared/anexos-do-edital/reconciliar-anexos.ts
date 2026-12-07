@@ -1,10 +1,10 @@
-import { faseDaSituacaoDoArquivo } from '@uniplus/shared-core/http';
 import type {
   AnexoDoEditalDto,
   DefinirAnexosDoEditalRequest,
   DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
 
+import { estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 
 type EstadoDoEnvio = Pick<
@@ -61,16 +61,18 @@ function estadoDoEnvio(
     const { fase, progress, mensagem, etag, confirmacaoIndefinida, envioEmAberto } = atual;
     return { fase, progress, mensagem, etag, confirmacaoIndefinida, envioEmAberto };
   }
-  return estadoGuardado(recebido, mensagem);
+  return estadoGuardado(recebido, mensagem ?? mensagemAnterior(recebido, atual));
+}
+
+function mensagemAnterior(recebido: AnexoDoEditalDto, atual: AnexoDoEdital | undefined) {
+  return atual?.noServidor?.situacao.codigo === recebido.situacao.codigo
+    ? atual.mensagem
+    : undefined;
 }
 
 function estadoGuardado(recebido: AnexoDoEditalDto, mensagem: string | undefined): EstadoDoEnvio {
   return {
-    fase: faseDaSituacaoDoArquivo(recebido.situacao.codigo) ?? 'erro',
-    progress: 100,
-    mensagem,
-    etag: undefined,
-    confirmacaoIndefinida: false,
+    ...estadoPelaSituacao({ status: recebido.situacao, mensagem: mensagem ?? null }),
     envioEmAberto: false,
   };
 }

@@ -115,7 +115,9 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
     await irAoPasso(page, 'Revisão e publicação', testInfo);
     await enviarCronograma(page);
     await expect(
-      page.getByText('Este arquivo não passou na verificação de segurança.'),
+      page.getByText('Recusado. Este arquivo não passou na verificação de segurança.', {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: /Tentar novamente/ })).toHaveCount(0);
   });
@@ -129,6 +131,7 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
     await guardarNomeEReabrir(page, envios, testInfo);
     await semViolacaoNemTransbordo(page);
     await retirarCronograma(page, envios);
+    await expect(page.getByText('Nenhum anexo no edital.')).toBeVisible();
   });
 
   test('permite tentar de novo após falha na leitura da lista', async ({ page }, testInfo) => {
@@ -139,7 +142,7 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
     await page.goto(`/processo-seletivo/${PROCESSO_ID}`);
     await irAoPasso(page, 'Revisão e publicação', testInfo);
     const falha = page.locator('sel-anexos-do-edital ui-falha-de-leitura');
-    await expect(falha).toContainText('Não foi possível ler os anexos do edital');
+    await expect(falha).toContainText('O servidor não está respondendo no momento.');
     await semViolacaoNemTransbordo(page);
     envios.falharLeitura = false;
     await falha.getByRole('button', { name: 'Tentar novamente' }).click();
