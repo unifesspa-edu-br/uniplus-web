@@ -51,7 +51,16 @@ import { ModelosGuardadosNaPublicacao } from './modelos-guardados-na-publicacao.
 /** Os documentos que a fase exige: o seletor para acrescentar e a conferência com o que decide cada um. */
 @Component({
   selector: 'sel-documentos-da-fase',
-  providers: [ConfirmacaoDaRemocaoStore, DocumentosEmEdicao, ModelosGuardadosNaPublicacao],
+  providers: [
+    ConfirmacaoDaRemocaoStore,
+    DocumentosEmEdicao,
+    {
+      provide: ModelosGuardadosNaPublicacao,
+      useFactory: () =>
+        inject(ModelosGuardadosNaPublicacao, { skipSelf: true, optional: true }) ??
+        new ModelosGuardadosNaPublicacao(),
+    },
+  ],
   imports: [
     ComboboxComponent,
     ConfirmacaoDaRemocaoDoDocumentoComponent,

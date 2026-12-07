@@ -6,6 +6,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   FalhaDeLeituraComponent,
@@ -42,6 +43,8 @@ import {
         <p>
           A publicação ainda não foi confirmada. Recarregue o processo para ver o modelo guardado.
         </p>
+      } @else if (dados.store.remoteSnapshot()?.situacao?.codigo === cancelado) {
+        <p>Não é possível confirmar o modelo da publicação.</p>
       } @else if (dados.certame.isLoading()) {
         <div [uiIndicadorDaLeitura]="leitura">
           <ui-spinner spinnerSize="sm" [decorativo]="true" /> Consultando o modelo guardado na
@@ -63,6 +66,7 @@ import {
   `,
 })
 export class ModeloGuardadoNaPublicacaoComponent {
+  protected readonly cancelado = SituacaoDoProcessoSeletivoCodigo.CANCELADO;
   readonly nomeGravado = input.required<string | null>();
   protected readonly dados = inject(ModelosGuardadosNaPublicacao);
   private readonly problemI18n = inject(ProblemI18nService);

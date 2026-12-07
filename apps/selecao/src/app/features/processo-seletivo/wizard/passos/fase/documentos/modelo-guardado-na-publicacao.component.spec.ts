@@ -21,7 +21,10 @@ const MODELO = {
   ],
 };
 const foraDeRascunho = signal(true);
-const processo = { processoForaDeRascunho: foraDeRascunho, remoteSnapshot: signal({ id: '123' }) };
+const processo = {
+  processoForaDeRascunho: foraDeRascunho,
+  remoteSnapshot: signal({ id: '123', situacao: { codigo: 'PUBLICADO' } }),
+};
 
 @Component({
   imports: [ModeloGuardadoNaPublicacaoComponent],
@@ -68,6 +71,7 @@ function responderRecusa(): void {
 describe('Modelo guardado na publicação', () => {
   beforeEach(() => {
     foraDeRascunho.set(true);
+    processo.remoteSnapshot.set({ id: '123', situacao: { codigo: 'PUBLICADO' } });
     TestBed.configureTestingModule({
       imports: [TelaDeTeste],
       providers: [
@@ -180,5 +184,14 @@ describe('Modelo guardado na publicação', () => {
       'A publicação ainda não foi confirmada. Recarregue o processo para ver o modelo guardado.',
     );
     expect(texto).not.toContain('Sem modelo');
+  });
+  it('não consulta publicação de processo cancelado sem comprovação de publicação', async () => {
+    processo.remoteSnapshot.set({ id: '123', situacao: { codigo: 'CANCELADO' } });
+    const fixture = await abrir();
+    TestBed.inject(HttpTestingController).expectNone(URL);
+    const texto = (await atualizar(fixture)).textContent;
+    expect(texto).not.toContain('Sem modelo');
+    expect(texto).not.toContain('Não foi possível consultar');
+    expect(texto).toContain('Não é possível confirmar o modelo da publicação.');
   });
 });
