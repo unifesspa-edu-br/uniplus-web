@@ -269,6 +269,7 @@
   color: var(--text-secondary);
 }
 
+.publicacao-timeline__aviso .publicacao-timeline__link,
 .publicacao-timeline__link:hover .publicacao-timeline__link-nome,
 .publicacao-timeline__link:focus-visible .publicacao-timeline__link-nome {
   text-decoration: underline;
