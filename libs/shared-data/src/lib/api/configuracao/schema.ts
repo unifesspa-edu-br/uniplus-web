@@ -2641,6 +2641,12 @@ export interface components {
          * @enum {string}
          */
         readonly AcaoQuandoIndeferidoCodigo: AcaoQuandoIndeferidoCodigo;
+        readonly AcessoArquivoDoModeloDto: {
+            /** Format: uri */
+            readonly url: string;
+            /** Format: date-time */
+            readonly expiraEm: string;
+        };
         readonly AgregadoPortavel: {
             readonly codigo: string;
             readonly grupoCodigo: string;
@@ -2704,6 +2710,9 @@ export interface components {
             readonly tamanhoBytes: null | number;
             /** Format: date-time */
             readonly confirmadoEm: null | string;
+            readonly situacao: components["schemas"]["SituacaoDoArquivoDoModelo"];
+            readonly motivoDaRecusa?: null | string;
+            readonly mensagem?: null | string;
         };
         readonly ArquivoPublicoDto: {
             readonly formato: string;
@@ -3217,6 +3226,10 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly operador: components["schemas"]["OperadorCodigo"];
             readonly valor: components["schemas"]["JsonElement"];
+        };
+        readonly ConfirmacaoDeArquivoDoModelo: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly etag: string;
         };
         readonly ConjuntoDeDocumentosDoModeloDto: {
             readonly documentosExigidos: readonly components["schemas"]["DocumentoExigidoDoModeloDto"][];
@@ -4996,6 +5009,20 @@ export interface components {
             readonly codigo: string;
             readonly visivel: components["schemas"]["TernarioCodigo"];
         };
+        readonly SituacaoDoArquivoDoModelo: {
+            readonly codigo: components["schemas"]["SituacaoDoArquivoDoModeloCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `PENDENTE`: Pendente
+         *     - `CONFIRMADO`: Confirmado
+         *     - `RETIRADO`: Retirado
+         *     - `EM_VERIFICACAO`: Em verificação
+         *     - `RECUSADO`: Recusado
+         *     - `REENVIO_NECESSARIO`: Reenvio necessário
+         * @enum {string}
+         */
+        readonly SituacaoDoArquivoDoModeloCodigo: SituacaoDoArquivoDoModeloCodigo;
         readonly SituacaoDoModeloDeDocumento: {
             readonly codigo: components["schemas"]["SituacaoDoModeloDeDocumentoCodigo"];
             readonly rotulo: string;
@@ -5603,12 +5630,14 @@ export interface operations {
                     readonly "text/json": components["schemas"]["EnvioDeArquivoDoModeloDto"];
                 };
             };
-            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            /** @description Bad Request */
             readonly 400: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
             /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
             readonly 401: {
@@ -5628,7 +5657,16 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -5646,12 +5684,14 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            /** @description Unprocessable Entity */
             readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -5668,7 +5708,13 @@ export interface operations {
             };
             readonly cookie?: never;
         };
-        readonly requestBody?: never;
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ConfirmacaoDeArquivoDoModelo"];
+                readonly "text/json": components["schemas"]["ConfirmacaoDeArquivoDoModelo"];
+                readonly "application/*+json": components["schemas"]["ConfirmacaoDeArquivoDoModelo"];
+            };
+        };
         readonly responses: {
             /** @description OK */
             readonly 200: {
@@ -5681,12 +5727,14 @@ export interface operations {
                     readonly "text/json": components["schemas"]["ArquivoDoModeloDto"];
                 };
             };
-            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            /** @description Bad Request */
             readonly 400: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
             /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
             readonly 401: {
@@ -5706,7 +5754,16 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -5715,12 +5772,23 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
             readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -5761,6 +5829,24 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     readonly ObterAcessoAoArquivoDoModeloDeDocumento: {
@@ -5781,7 +5867,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.modelo-documento.v1+json": unknown;
+                    readonly "application/vnd.uniplus.modelo-documento.v1+json": components["schemas"]["AcessoArquivoDoModeloDto"];
                 };
             };
             /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
@@ -5795,6 +5881,15 @@ export interface operations {
             };
             /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
             readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -17990,6 +18085,14 @@ export enum RegraRemanejamentoCodigo {
     SEGUE_ORDEM_DE_REMANEJAMENTO = "SEGUE_ORDEM_DE_REMANEJAMENTO",
     DESTINO_UNICO = "DESTINO_UNICO",
     CRUZADO = "CRUZADO"
+}
+export enum SituacaoDoArquivoDoModeloCodigo {
+    PENDENTE = "PENDENTE",
+    CONFIRMADO = "CONFIRMADO",
+    RETIRADO = "RETIRADO",
+    EM_VERIFICACAO = "EM_VERIFICACAO",
+    RECUSADO = "RECUSADO",
+    REENVIO_NECESSARIO = "REENVIO_NECESSARIO"
 }
 export enum SituacaoDoModeloDeDocumentoCodigo {
     ATIVO = "ATIVO",
