@@ -13,7 +13,7 @@ import {
   SpinnerComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
-import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
+import { ArquivosDoModeloComponent } from '@uniplus/shared-inscricao/formulario';
 import {
   ModelosGuardadosNaPublicacao,
   modeloGuardado,
@@ -21,20 +21,13 @@ import {
 
 @Component({
   selector: 'sel-modelo-guardado-na-publicacao',
-  imports: [FalhaDeLeituraComponent, IndicadorDaLeituraDirective, SpinnerComponent],
+  imports: [
+    FalhaDeLeituraComponent,
+    IndicadorDaLeituraDirective,
+    SpinnerComponent,
+    ArquivosDoModeloComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    a {
-      display: block;
-      width: fit-content;
-      min-height: var(--touch-min);
-      overflow-wrap: anywhere;
-    }
-    a:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-    }
-  `,
   template: `
     <section
       aria-label="Modelo guardado na publicação"
@@ -59,14 +52,7 @@ import {
           <p>Não foi possível identificar o modelo guardado deste documento na publicação.</p>
         } @else if (modelo(); as guardado) {
           <p>{{ guardado.nome }}</p>
-          @for (arquivo of guardado.arquivos; track $index) {
-            <a [href]="arquivo.urlDownload"
-              >Baixar o modelo ({{ arquivo.formato.rotulo }},
-              {{ tamanho(arquivo.tamanhoBytes) }})<span class="sr-only">
-                de {{ nomeGravado() }}: {{ guardado.nome }}</span
-              ></a
-            >
-          }
+          <insc-arquivos-do-modelo [modelo]="guardado" [documento]="nomeGravado()" />
         } @else {
           <p>Sem modelo</p>
         }
@@ -81,7 +67,6 @@ export class ModeloGuardadoNaPublicacaoComponent {
   protected readonly dados = inject(ModelosGuardadosNaPublicacao);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly tamanho = formatarTamanhoDeArquivo;
   protected readonly modelo = computed(() =>
     modeloGuardado(this.dados.certame.data()?.documentosExigidos ?? [], this.nomeGravado()),
   );

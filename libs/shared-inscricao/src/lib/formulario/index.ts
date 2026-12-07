@@ -9,3 +9,5 @@ export {
   type CodigoDaResposta,
   type ValorDaResposta,
 } from './codigos-do-contrato';
+
+export * from './lista-de-documentos/arquivos-do-modelo.component';
