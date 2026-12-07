@@ -52,7 +52,7 @@ test.describe('Documentos da fase em consulta — matriz DS @ds', () => {
 
   /**
    * O detalhe continua ao alcance em consulta, agora como texto: o que a conferência não resume
-   * (em que fases vale, o modelo do candidato) fica sob o documento, sem campo desabilitado.
+   * (em que fases vale) fica sob o documento, sem campo desabilitado.
    */
   test('lê o detalhe do documento como texto', async ({ page }) => {
     const detalhe = page.getByRole('group', { name: 'Detalhe de Autodeclaração étnico-racial' });
@@ -61,7 +61,6 @@ test.describe('Documentos da fase em consulta — matriz DS @ds', () => {
     await expect(detalhe.getByText('Sobre o documento')).toBeVisible();
     await expect(detalhe.getByText('Exigido em')).toBeVisible();
     await expect(detalhe.getByText('Só em Inscrição')).toBeVisible();
-    await expect(detalhe.getByText('Sem modelo')).toBeVisible();
     await expect(detalhe.locator('select, input, textarea, button')).toHaveCount(0);
 
     const transbordo = await medirTransbordoHorizontal(page);

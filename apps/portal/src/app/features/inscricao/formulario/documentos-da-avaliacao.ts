@@ -34,7 +34,6 @@ function apresentarDocumento(documento: DocumentoDaApi): DocumentoAvaliado {
   const { variante, exigido, atendido } = APRESENTACAO[documento.situacao.codigo];
   return {
     ...documento,
-    modelo: apresentarModelo(documento.modelo),
     formatos: apresentarFormatos(documento.formatos),
     formatosAceitos: documento.formatosAceitos.map((f) => f.codigo),
     arquivos: documento.arquivos.map(apresentarArquivo),
@@ -42,10 +41,6 @@ function apresentarDocumento(documento: DocumentoDaApi): DocumentoAvaliado {
     exigido,
     atendido,
   };
-}
-
-function apresentarModelo(modelo: DocumentoDaApi['modelo']): DocumentoAvaliado['modelo'] {
-  return modelo as unknown as DocumentoAvaliado['modelo'];
 }
 
 function apresentarFormatos(formatos: DocumentoDaApi['formatos']): DocumentoAvaliado['formatos'] {

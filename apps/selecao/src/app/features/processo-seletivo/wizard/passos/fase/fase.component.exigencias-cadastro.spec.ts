@@ -50,6 +50,13 @@ describe('FasePassoComponent', () => {
   });
 
   describe('exigências documentais da fase', () => {
+    it('resolve pelo catálogo o código de uma exigência recém-marcada', () => {
+      comCronograma(fase({}));
+      exigencias().alternarExigencia(ID_CPF, true);
+      expect(exigencias().exigenciaDoDocumento(ID_CPF).tipoDocumentoCodigo).toBeUndefined();
+      expect(exigencias().codigoDoTipo(ID_CPF)).toBe(TIPOS_DOCUMENTO[0].codigo);
+    });
+
     /**
      * O rótulo visível encurtou para caber numa linha do grid dos campos; o nome acessível
      * continua dizendo de que a observação trata.

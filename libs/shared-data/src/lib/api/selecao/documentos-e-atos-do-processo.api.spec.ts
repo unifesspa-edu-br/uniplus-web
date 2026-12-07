@@ -274,16 +274,4 @@ describe('DocumentosEAtosDoProcessoApi', () => {
     expect(isApiOk(result)).toBe(true);
     if (result.ok) expect(result.data.status).toEqual(emVerificacao.status);
   });
-
-  it('confirma o modelo de exigência sem enviar corpo', async () => {
-    const promise = firstValueFrom(
-      api.confirmarEnvioModeloDeDocumento(ID, DOCUMENTO_ID, withIdempotencyKey('modelo-conf-key')),
-    );
-    const req = controller.expectOne(
-      `${BASE}/api/selecao/processos-seletivos/${ID}/modelos-de-documento/${DOCUMENTO_ID}/confirmacao`,
-    );
-    expect(req.request.body).toBeNull();
-    req.flush({});
-    await promise;
-  });
 });
