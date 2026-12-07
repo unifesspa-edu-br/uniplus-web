@@ -35,7 +35,6 @@ function requisitosPendentes() {
     validade: null,
     formatosPermitidos: 'QUALQUER',
     tamanhoMaximoBytes: null,
-    modelo: null,
   };
 }
 

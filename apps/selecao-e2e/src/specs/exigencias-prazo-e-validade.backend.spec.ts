@@ -105,7 +105,6 @@ function requisitos(
     validade,
     formatosPermitidos: 'QUALQUER',
     tamanhoMaximoBytes: null,
-    modelo: null,
   };
 }
 
@@ -165,6 +164,10 @@ async function preparar(): Promise<void> {
     formularioDeInscricao(faseId),
   );
   expect(formulario.status).toBe(204);
+  tipoId = await tipoDoHistorico();
+}
+
+async function tipoDoHistorico(): Promise<string> {
   const catalogo = await chamarApi<{ id: string; codigo: string }[]>(
     OPERADOR_DO_ROTEIRO,
     'GET',
@@ -173,7 +176,7 @@ async function preparar(): Promise<void> {
   expect(catalogo.status).toBe(200);
   const tipo = catalogo.corpo.find((item) => item.codigo === 'HISTORICO_ENSINO_MEDIO');
   if (tipo === undefined) throw new Error('Tipo de documento do catálogo não encontrado.');
-  tipoId = tipo.id;
+  return tipo.id;
 }
 
 test.beforeAll(async () => {

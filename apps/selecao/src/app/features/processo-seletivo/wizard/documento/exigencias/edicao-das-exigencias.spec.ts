@@ -190,7 +190,7 @@ describe('edição das exigências de documento', () => {
     ).toEqual([]);
   });
 
-  it('leva ao documento o prazo, a validade, os formatos que a tela declarou', () => {
+  it('leva ao documento o prazo, a validade e os formatos que a tela declarou', () => {
     const volta = idaEVolta(documentoComExigencias(), (e) =>
       comRegra(e, 0, (regra) =>
         comDocumento(regra, {

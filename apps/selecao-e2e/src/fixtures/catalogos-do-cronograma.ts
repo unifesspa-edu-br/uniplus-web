@@ -122,6 +122,7 @@ const CATALOGOS: readonly CatalogoMockado[] = [
   ['configuracao/tipos-banca', TIPOS_DE_BANCA],
   ['configuracao/categorias-documento', CATEGORIAS_DE_DOCUMENTO],
   ['configuracao/tipos-documento', TIPOS_DOCUMENTO],
+  ['configuracao/modelos-documento', []],
   ['configuracao/tipos-etapa', []],
   ['configuracao/dados-candidato', []],
   ['publicacoes/tipos-ato', []],
@@ -140,7 +141,6 @@ const CATALOGOS: readonly CatalogoMockado[] = [
  * devolver a mesma lista para qualquer tipo mascararia um filtro quebrado.
  */
 export async function mockarCatalogos(page: Page): Promise<void> {
-  await responderCatalogos(page, [['configuracao/modelos-documento', []]], CORS_DE_LEITURA);
   await responderCatalogos(page, CATALOGOS, CORS_DE_LEITURA);
   await responderRegrasDoCatalogo(
     page,

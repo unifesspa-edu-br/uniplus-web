@@ -18,7 +18,7 @@ import type {
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
 
-/** Cliente dos documentos a publicar, e dos atos do processo seletivo. */
+/** Cliente dos documentos a publicar e dos atos do processo seletivo. */
 @Injectable({ providedIn: 'root' })
 export class DocumentosEAtosDoProcessoApi {
   private readonly http = inject(HttpClient);
