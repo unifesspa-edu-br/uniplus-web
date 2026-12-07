@@ -1,15 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CatalogoDeDocumentos } from '../cronograma/catalogos/catalogo-de-documentos.service';
 import { CONSEQUENCIA_ELIMINA, fase, ID_CPF, TIPOS_DOCUMENTO } from './fase.testing';
-import { ModeloDaExigenciaComponent } from './modelo-da-exigencia/modelo-da-exigencia.component';
 import { usarFase, type ContextoDaFase, ID_RG, umaNorma } from './fase-passo.testing';
 
 describe('FasePassoComponent', () => {
   let detectar: ContextoDaFase['detectar'];
   let nativo: ContextoDaFase['nativo'];
-  let elementoDaTela: ContextoDaFase['elementoDaTela'];
   let comCronograma: ContextoDaFase['comCronograma'];
   let exigencias: ContextoDaFase['exigencias'];
   let gatilho: ContextoDaFase['gatilho'];
@@ -24,7 +21,6 @@ describe('FasePassoComponent', () => {
     ({
       detectar,
       nativo,
-      elementoDaTela,
       comCronograma,
       exigencias,
       gatilho,
@@ -184,23 +180,6 @@ describe('FasePassoComponent', () => {
         detectar();
 
         expect(campoDeEntrega()).not.toBeNull();
-      });
-
-      it('vincula à exigência da fase o modelo que o envio confirma', () => {
-        documentos().escolherDocumento(ID_CPF);
-        documentos().acrescentarDocumento();
-        detectar();
-        const modelo = {
-          modeloId: '01960000-0000-7000-0000-00000000a0de',
-          nomeArquivo: 'declaracao.odt',
-          formato: 'ODT',
-          hashSha256: 'cd'.repeat(32),
-        };
-
-        const envio = elementoDaTela.query(By.directive(ModeloDaExigenciaComponent));
-        (envio.componentInstance as ModeloDaExigenciaComponent).modeloChange.emit(modelo);
-
-        expect(exigencias().exigenciaDoDocumento(ID_CPF).modelo).toEqual(modelo);
       });
 
       it('filtra os documentos pelo público e diz quantos sobraram', () => {

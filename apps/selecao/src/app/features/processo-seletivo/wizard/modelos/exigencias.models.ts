@@ -74,15 +74,13 @@ export type FormatosAceitos =
       }[];
     };
 
-/** Restrições e modelo do documento apresentado. */
+/** Restrições do documento apresentado. */
 export interface CriteriosDoComprovante {
   readonly prazoDeEmissao: PrazoDeEmissao | null;
   readonly validade: ValidadeDoDocumento | null;
   /** O contrato aceita a string QUALQUER ou uma lista de formatos declarados. */
   readonly formatosPermitidos: FormatosAceitos;
   readonly tamanhoMaximoBytes: number | null;
-  /** Modelo que o candidato pode baixar e devolver preenchido. */
-  readonly modelo: ModeloDaExigencia | null;
 }
 
 /**
@@ -119,18 +117,6 @@ export interface ExigenciaDeDocumento extends RegraDaExigenciaDeDocumento, Crite
    * nunca troca o declarado por outro.
    */
   readonly formularioCodigo: string | null;
-}
-
-/**
- * O modelo confirmado que a exigência referencia, como o servidor o copiou: o arquivo é imutável,
- * e o hash é o que congela no edital.
- */
-export interface ModeloDaExigencia {
-  readonly modeloId: string;
-  readonly nomeArquivo: string;
-  /** `DOCX` ou `ODT`. */
-  readonly formato: string;
-  readonly hashSha256: string;
 }
 
 /** Preserva as regras que a tela não edita, pois o envio substitui todas as regras. */

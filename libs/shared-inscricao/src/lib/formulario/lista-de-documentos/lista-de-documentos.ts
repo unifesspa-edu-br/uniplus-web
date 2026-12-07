@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, type TemplateRef, input } from '@angular/core';
 
 import { TagComponent } from '@uniplus/shared-ui/components';
+import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
 /** A exigência condicional vale só para quem está na situação que o edital descreve. */
 const APLICABILIDADE_CONDICIONAL = 'CONDICIONAL';
@@ -27,10 +28,12 @@ export interface DocumentoExigido {
   readonly quantidadeMinima?: number;
   readonly formatos: { readonly qualquer: boolean; readonly lista: readonly string[] | null };
   readonly modelo: {
-    readonly nomeArquivo: string;
-    readonly formato: string;
-    /** `null` enquanto a cópia ao acervo público não terminou: não há o que baixar ainda. */
-    readonly urlDownload: string | null;
+    readonly nome: string;
+    readonly arquivos: readonly {
+      readonly formato: { readonly codigo: string; readonly rotulo: string };
+      readonly tamanhoBytes: number;
+      readonly urlDownload: string;
+    }[];
   } | null;
 }
 
@@ -117,25 +120,14 @@ export interface DocumentoExigido {
             <p class="lista-de-documentos__meta">
               {{ aQuemSeAplica(documento) }} · {{ formatos(documento) }}
             </p>
-            <!--
-              Navegação simples ao acervo público: o arquivo é servido com o nome do download, sem
-              passar pela API — nada de fetch nem de CORS.
-            -->
             @if (documento.modelo; as modelo) {
-              @if (modelo.urlDownload; as endereco) {
-                <a class="lista-de-documentos__modelo" [href]="endereco">
+              @for (arquivo of modelo.arquivos; track arquivo.formato.codigo) {
+                <a class="lista-de-documentos__modelo" [href]="arquivo.urlDownload">
                   <i class="pi pi-download" aria-hidden="true"></i>
-                  Baixar o modelo ({{ modelo.formato }})
-                  <span class="sr-only">
-                    de {{ documento.rotulo }}:
-                    {{ modelo.nomeArquivo }}
-                  </span>
+                  Baixar o modelo ({{ arquivo.formato.rotulo }},
+                  {{ tamanho(arquivo.tamanhoBytes) }})
+                  <span class="sr-only"> de {{ documento.rotulo }}: {{ modelo.nome }} </span>
                 </a>
-              } @else {
-                <p class="lista-de-documentos__meta">
-                  <i class="pi pi-clock" aria-hidden="true"></i>
-                  O arquivo do modelo ({{ modelo.formato }}) ainda está sendo disponibilizado.
-                </p>
               }
             }
             @if (acao(); as acao) {
@@ -148,6 +140,7 @@ export interface DocumentoExigido {
   `,
 })
 export class ListaDeDocumentosComponent {
+  protected readonly tamanho = formatarTamanhoDeArquivo;
   readonly documentos = input.required<readonly DocumentoExigido[]>();
   /** O que dizer quando a lista é vazia: só quem hospeda sabe o que a ausência significa ali. */
   readonly semDocumentos = input.required<string>();

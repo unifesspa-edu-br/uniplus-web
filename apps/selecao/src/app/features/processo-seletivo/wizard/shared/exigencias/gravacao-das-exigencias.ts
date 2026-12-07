@@ -266,7 +266,6 @@ function requisitosParaEnvio(
     ...prazoEValidadeParaEnvio(documento, faseIdPorCodigo),
     formatosPermitidos: formatosParaEnvio(documento.formatosPermitidos),
     tamanhoMaximoBytes: documento.tamanhoMaximoBytes,
-    modelo: documento.modelo === null ? null : { modeloId: documento.modelo.modeloId },
   };
 }
 

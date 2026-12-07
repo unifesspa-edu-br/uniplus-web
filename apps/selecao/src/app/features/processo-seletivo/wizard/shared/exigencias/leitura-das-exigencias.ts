@@ -189,19 +189,6 @@ function criteriosDoComprovanteLidos(
     ...lerPrazoEValidade(requisitos, codigoPorFaseId),
     formatosPermitidos: lerFormatosAceitos(requisitos.formatosPermitidos),
     tamanhoMaximoBytes: requisitos.tamanhoMaximoBytes,
-    modelo: modeloDe(requisitos.modelo),
-  };
-}
-
-function modeloDe(
-  modelo: DocumentoExigidoDto['requisitos']['modelo'],
-): ExigenciaDeDocumento['modelo'] {
-  if (modelo === null) return null;
-  return {
-    modeloId: modelo.modeloId,
-    nomeArquivo: modelo.nomeArquivo,
-    formato: modelo.formato.codigo,
-    hashSha256: modelo.hashSha256,
   };
 }
 

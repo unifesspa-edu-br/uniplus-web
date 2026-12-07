@@ -50,13 +50,6 @@ export { FinalidadeDoDocumentoCodigo };
 
 /** O que o cronograma do edital declara publicar: a situação de cada item e o que o impede de sair. */
 export { ImpedimentoDoProdutoCodigo, SituacaoDoProdutoPrevistoCodigo };
-export type IniciarEnvioDoModeloDeDocumentoRequest =
-  components['schemas']['IniciarEnvioDoModeloDeDocumentoRequest'];
-export type IniciarEnvioDoModeloDeDocumentoDto =
-  components['schemas']['IniciarEnvioDoModeloDeDocumentoDto'];
-export type ModeloDeDocumentoDto = components['schemas']['ModeloDeDocumentoDto'];
-export type AcessoModeloDeDocumentoDto = components['schemas']['AcessoModeloDeDocumentoDto'];
-export type ModeloDaExigenciaDto = components['schemas']['ModeloDaExigenciaDto'];
 export type ConfiguracaoTaxaInscricaoDto = components['schemas']['ConfiguracaoTaxaInscricaoDto'];
 export type DefinirTaxaInscricaoRequest = components['schemas']['DefinirTaxaInscricaoRequest'];
 export type DefinirProvaPresencialRequest = components['schemas']['DefinirProvaPresencialRequest'];

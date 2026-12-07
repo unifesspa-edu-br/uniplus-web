@@ -1,8 +1,6 @@
 import { FormaDeComprovacaoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import type { ModeloDaExigenciaDto } from '@uniplus/shared-data/selecao';
-
 import type { ExigenciasDoRascunho } from '../../processo-seletivo.models';
 import { exigenciasDaFase, exigenciasSemGrupo } from './consulta-das-exigencias';
 import {
@@ -48,27 +46,6 @@ describe('Alcance da exigência de documento entre fases', () => {
       detalheDaApi([
         exigenciaDaApi({ faseId: ID_ISENCAO, indeferimento: { obrigatorio: true } }),
         exigenciaDaApi({ faseId: ID_HABILITACAO, indeferimento: { obrigatorio: false } }),
-      ]),
-    );
-
-    expect(lido.emTodasAsFases).toEqual([]);
-  });
-
-  /**
-   * O modelo oferecido é conteúdo da exigência: lidas como alcance global, a fase criada depois
-   * receberia o modelo de uma das fases, ou nenhum, sem que ninguém o tivesse escolhido.
-   */
-  it('não infere alcance global quando as fases oferecem modelos diferentes', () => {
-    const modelo: ModeloDaExigenciaDto = {
-      modeloId: 'modelo-1',
-      nomeArquivo: 'autodeclaracao.odt',
-      formato: { codigo: 'ODT' as ModeloDaExigenciaDto['formato']['codigo'], rotulo: 'ODT' },
-      hashSha256: 'a'.repeat(64),
-    };
-    const lido = exigenciasDe(
-      detalheDaApi([
-        exigenciaDaApi({ faseId: ID_ISENCAO, requisitos: { modelo } }),
-        exigenciaDaApi({ faseId: ID_HABILITACAO }),
       ]),
     );
 

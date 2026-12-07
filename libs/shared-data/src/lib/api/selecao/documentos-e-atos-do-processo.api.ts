@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import type {
   AcessoDocumentoAPublicarDto,
-  AcessoModeloDeDocumentoDto,
   AtoDoProcessoDto,
   AtoPublicadoDto,
   CampoDivulgacaoDto,
@@ -12,18 +11,14 @@ import type {
   FinalidadeDoDocumentoCodigo,
   IniciarEnvioDoDocumentoAPublicarDto,
   IniciarEnvioDoDocumentoAPublicarRequest,
-  IniciarEnvioDoModeloDeDocumentoDto,
-  IniciarEnvioDoModeloDeDocumentoRequest,
-  ModeloDeDocumentoDto,
   ProdutosPrevistosDoProcessoDto,
   PublicarAtoAvulsoDoProcessoRequest,
   PublicarProdutoDoEditalRequest,
 } from './processos-seletivos.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
-import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
-/** Cliente dos documentos a publicar, dos atos e dos modelos de documento do processo seletivo. */
+/** Cliente dos documentos a publicar, e dos atos do processo seletivo. */
 @Injectable({ providedIn: 'root' })
 export class DocumentosEAtosDoProcessoApi {
   private readonly http = inject(HttpClient);
@@ -193,79 +188,9 @@ export class DocumentosEAtosDoProcessoApi {
     etag: string,
     context: HttpContext,
   ): Observable<ApiResult<DocumentoAPublicarDto>> {
-    const url = this.rotas.doProcesso(
-      processoSeletivoId,
-      'documentos-a-publicar',
-      documentoAPublicarId,
-      'confirmacao',
-    );
-    return this.confirmarEnvio<DocumentoAPublicarDto>(url, { etag }, context);
-  }
-
-  /**
-   * POST `/api/selecao/processos-seletivos/{id}/modelos-de-documento` — primeiro dos três passos
-   * do envio do modelo de documento que uma exigência oferece ao candidato: cria o modelo pendente
-   * com o nome que o candidato recebe no download e o formato editável (`DOCX` ou `ODT`), e
-   * devolve a URL pré-assinada de PUT, o content type que ela exige e o instante em que expira.
-   */
-  iniciarEnvioModeloDeDocumento(
-    processoSeletivoId: string,
-    request: IniciarEnvioDoModeloDeDocumentoRequest,
-    context: HttpContext,
-  ): Observable<ApiResult<IniciarEnvioDoModeloDeDocumentoDto>> {
-    return this.http.post<ApiResult<IniciarEnvioDoModeloDeDocumentoDto>>(
-      this.rotas.doProcesso(processoSeletivoId, 'modelos-de-documento'),
-      request,
-      { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
-    );
-  }
-
-  /**
-   * Terceiro passo: a API lê o arquivo no storage, confere que é documento de texto do formato
-   * declarado e sem macro, calcula o hash e sela o modelo como imutável. Não recebe corpo.
-   */
-  confirmarEnvioModeloDeDocumento(
-    processoSeletivoId: string,
-    modeloDeDocumentoId: string,
-    context: HttpContext,
-  ): Observable<ApiResult<ModeloDeDocumentoDto>> {
-    const url = this.rotas.doProcesso(
-      processoSeletivoId,
-      'modelos-de-documento',
-      modeloDeDocumentoId,
-      'confirmacao',
-    );
-    return this.confirmarEnvio<ModeloDeDocumentoDto>(url, null, context);
-  }
-
-  /**
-   * GET `/api/selecao/processos-seletivos/{id}/modelos-de-documento/{modeloId}/acesso` — o acesso
-   * de leitura a um modelo confirmado, para conferi-lo antes da publicação. A URL vem assinada,
-   * com validade curta e emitida a cada chamada, pela mesma razão do acesso ao edital.
-   */
-  obterAcessoModeloDeDocumento(
-    processoSeletivoId: string,
-    modeloDeDocumentoId: string,
-  ): Observable<ApiResult<AcessoModeloDeDocumentoDto>> {
-    return this.http.get<ApiResult<AcessoModeloDeDocumentoDto>>(
-      this.rotas.doProcesso(
-        processoSeletivoId,
-        'modelos-de-documento',
-        modeloDeDocumentoId,
-        'acesso',
-      ),
-      { context: withVendorMime('acesso-modelo-de-documento', 1) },
-    );
-  }
-
-  private confirmarEnvio<T>(
-    url: string,
-    corpo: components['schemas']['ConfirmacaoDoDocumentoAPublicar'] | null,
-    context: HttpContext,
-  ): Observable<ApiResult<T>> {
-    return this.http.post<ApiResult<T>>(url, corpo, {
-      context,
-      headers: new HttpHeaders({ Accept: 'application/json' }),
-    });
+    const caminho = ['documentos-a-publicar', documentoAPublicarId, 'confirmacao'];
+    const url = this.rotas.doProcesso(processoSeletivoId, ...caminho);
+    const headers = new HttpHeaders({ Accept: 'application/json' });
+    return this.http.post<ApiResult<DocumentoAPublicarDto>>(url, { etag }, { context, headers });
   }
 }

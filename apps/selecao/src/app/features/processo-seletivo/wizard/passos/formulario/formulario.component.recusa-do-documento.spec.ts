@@ -73,7 +73,6 @@ const exigenciasParaEnvio = [
         tamanhoMaximoBytes: null,
         prazoDeEmissao: null,
         validade: null,
-        modelo: null,
       },
     },
   },

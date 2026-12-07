@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveConfiguracaoWebUrl, resolveOidcConfig, type AppConfig } from './app-config.model';
+import {
+  resolveConfiguracaoWebUrl,
+  resolveOidcConfig,
+  resolvePortalWebUrl,
+  type AppConfig,
+} from './app-config.model';
 
 const BASE: AppConfig = {
   apiUrl: 'http://localhost:5000',
@@ -37,6 +42,21 @@ describe('resolveConfiguracaoWebUrl', () => {
 
   it('cai no prefixo compartilhado antes de a configuração carregar', () => {
     expect(resolveConfiguracaoWebUrl(null)).toBe('/configuracao');
+  });
+});
+
+describe('resolvePortalWebUrl', () => {
+  it('remove a barra final da origem declarada', () => {
+    expect(resolvePortalWebUrl({ ...BASE, portalWebUrl: 'http://localhost:4202/' })).toBe(
+      'http://localhost:4202',
+    );
+  });
+
+  it('usa o prefixo compartilhado quando ausente, em branco ou só barras', () => {
+    expect(resolvePortalWebUrl(BASE)).toBe('/portal');
+    expect(resolvePortalWebUrl(null)).toBe('/portal');
+    expect(resolvePortalWebUrl({ ...BASE, portalWebUrl: '   ' })).toBe('/portal');
+    expect(resolvePortalWebUrl({ ...BASE, portalWebUrl: ' // ' })).toBe('/portal');
   });
 });
 

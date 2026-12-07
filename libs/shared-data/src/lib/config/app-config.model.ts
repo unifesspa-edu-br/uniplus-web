@@ -32,6 +32,11 @@ export interface AppConfig {
    * onde cada app tem porta própria, o runtime-config do app declara.
    */
   readonly configuracaoWebUrl?: string;
+  /**
+   * Origin do app web do Portal para links públicos. Opcional: ausente ou em branco cai em
+   * `/portal` no host compartilhado; ambientes com host ou porta próprios devem declará-la.
+   */
+  readonly portalWebUrl?: string;
   readonly oidc: OidcRuntimeConfig;
 }
 
@@ -48,6 +53,12 @@ const CAMINHO_PADRAO_DO_APP_CONFIGURACAO = '/configuracao';
 export function resolveConfiguracaoWebUrl(cfg: AppConfig | null): string {
   const declarada = (cfg?.configuracaoWebUrl ?? '').trim().replace(/\/+$/, '');
   return declarada === '' ? CAMINHO_PADRAO_DO_APP_CONFIGURACAO : declarada;
+}
+
+/** Onde o Portal é servido, sem barra final; ausente, em branco ou só barras cai em `/portal`. */
+export function resolvePortalWebUrl(cfg: AppConfig | null): string {
+  const declarada = (cfg?.portalWebUrl ?? '').trim().replace(/\/+$/, '');
+  return declarada === '' ? '/portal' : declarada;
 }
 
 export function resolveOidcConfig(cfg: AppConfig): OidcRuntimeConfig {

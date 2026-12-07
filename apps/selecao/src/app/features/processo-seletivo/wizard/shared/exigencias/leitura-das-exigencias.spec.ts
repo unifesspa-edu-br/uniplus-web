@@ -234,24 +234,4 @@ describe('Leitura e regravação das exigências de documentos', () => {
     expect(bases).toHaveLength(2);
     expect(bases[0].observacao).toBe('cotas');
   });
-
-  /** O `PUT` substitui a estrutura de regras inteira: o modelo que não volta no comando é desvinculado. */
-  it('regrava o modelo de documento que a exigência oferece', () => {
-    const modelo = {
-      modeloId: '01960000-0000-7000-0000-00000000a0de',
-      nomeArquivo: 'autodeclaracao.docx',
-      formato: {
-        codigo: 'DOCX' as NonNullable<
-          DocumentoExigidoDto['requisitos']['modelo']
-        >['formato']['codigo'],
-        rotulo: 'DOCX',
-      },
-      hashSha256: 'ab'.repeat(32),
-    };
-    const lido = exigenciasDe(detalheDaApi([exigenciaDaApi({ requisitos: { modelo } })]));
-
-    const regrasPrincipais = comando(lido);
-
-    expect(regrasPrincipais[0].documento?.requisitos?.modelo?.modeloId).toBe(modelo.modeloId);
-  });
 });
