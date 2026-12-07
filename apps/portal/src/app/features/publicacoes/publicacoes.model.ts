@@ -23,10 +23,10 @@ export interface PublicacaoDoCertame {
   readonly correcao?: {
     readonly natureza: NaturezaDaCorrecao;
     readonly titulo: string;
-    readonly documento?: DocumentoDaPublicacao;
+    readonly documentoUrl?: string;
   };
   /** A nova publicação pode preceder a disponibilidade do documento no acervo. */
-  readonly substituicao?: { readonly data: string; readonly documento?: DocumentoDaPublicacao };
+  readonly substituicao?: { readonly data: string; readonly documentoUrl?: string };
 }
 
 /** Um arquivo do acervo público, com o formato e o tamanho já legíveis. */

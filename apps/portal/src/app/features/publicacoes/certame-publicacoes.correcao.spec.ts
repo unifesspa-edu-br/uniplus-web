@@ -5,12 +5,7 @@ import { CertamePublicacoesComponent } from './certame-publicacoes';
 import { anexoDocx, editalPdf, medicina } from './certame-publicacoes.testing';
 import type { PublicacaoDoCertame } from './publicacoes.model';
 
-const documentoNovo = {
-  nome: 'correcao.pdf',
-  formato: 'PDF',
-  tamanho: '100 KB',
-  url: 'https://acervo.example/correcao.pdf',
-};
+const documentoUrl = 'https://acervo.example/correcao.pdf';
 
 function mostrar(alteracoes: Partial<PublicacaoDoCertame> = {}): HTMLElement {
   const fixture = TestBed.createComponent(CertamePublicacoesComponent);
@@ -28,7 +23,7 @@ function mostrar(alteracoes: Partial<PublicacaoDoCertame> = {}): HTMLElement {
 const retificacao = {
   natureza: 'retificacao' as const,
   titulo: 'Retificação fictícia',
-  documento: documentoNovo,
+  documentoUrl,
 };
 
 describe('avisos de publicações corrigidas', () => {
@@ -40,14 +35,14 @@ describe('avisos de publicações corrigidas', () => {
     expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Retificado por Retificação fictícia, abre em nova aba',
     );
-    expect(link?.href).toBe(documentoNovo.url);
+    expect(link?.href).toBe(documentoUrl);
     expect(link?.target).toBe('_blank');
     expect(link?.rel).toContain('noopener');
   });
 
   it('mostra o aviso de errata', () => {
     const host = mostrar({
-      correcao: { natureza: 'errata', titulo: 'Errata fictícia', documento: documentoNovo },
+      correcao: { natureza: 'errata', titulo: 'Errata fictícia', documentoUrl },
     });
     expect(host.querySelector('.publicacao-timeline__aviso')?.textContent).toContain(
       'Teve errata: Errata fictícia',
@@ -65,10 +60,10 @@ describe('avisos de publicações corrigidas', () => {
   });
 
   it('mostra a data da nova publicação e o link quando disponível', () => {
-    const host = mostrar({ substituicao: { data: '2026-10-21', documento: documentoNovo } });
+    const host = mostrar({ substituicao: { data: '2026-10-21', documentoUrl } });
     const link = host.querySelector<HTMLAnchorElement>('.publicacao-timeline__aviso a');
     expect(link?.textContent).toContain('Publicado novamente em 21/10/2026');
-    expect(link?.href).toBe(documentoNovo.url);
+    expect(link?.href).toBe(documentoUrl);
   });
 
   it('mostra a substituição sem link quando o documento não está disponível', () => {
@@ -94,6 +89,6 @@ describe('avisos de publicações corrigidas', () => {
     const link = host.querySelector<HTMLAnchorElement>('.publicacao-timeline__aviso a');
     expect(link?.tabIndex).toBe(0);
     expect(host.querySelector('a')).toBe(link);
-    expect(link?.href).toBe(documentoNovo.url);
+    expect(link?.href).toBe(documentoUrl);
   });
 });

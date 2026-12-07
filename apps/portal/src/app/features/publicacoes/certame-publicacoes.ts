@@ -25,15 +25,11 @@ import {
   formatarDataBr,
 } from '@uniplus/shared-utils';
 
-import type {
-  DocumentoDaPublicacao,
-  PublicacaoDoCertame,
-  PublicacoesDoCertame,
-} from './publicacoes.model';
+import type { PublicacaoDoCertame, PublicacoesDoCertame } from './publicacoes.model';
 
 interface AvisoDaPublicacao {
   texto: string;
-  documento?: DocumentoDaPublicacao;
+  documentoUrl?: string;
   processamento?: string;
 }
 
@@ -91,20 +87,32 @@ export class CertamePublicacoesComponent {
 
   protected avisosDaPublicacao(publicacao: PublicacaoDoCertame): AvisoDaPublicacao[] {
     const avisos: AvisoDaPublicacao[] = [];
-    if (publicacao.correcao) {
-      const { natureza, titulo, documento } = publicacao.correcao;
-      const texto = avisoDePublicacaoCorrigida(natureza, titulo);
-      avisos.push({ texto: texto.aviso, documento, processamento: texto.documentoEmProcessamento });
-    }
-    if (publicacao.substituicao) {
-      const { data, documento } = publicacao.substituicao;
-      const texto = avisoDePublicacaoSubstituida(formatarDataBr(data, 'short'));
-      avisos.push({ texto, documento });
-    }
+    if (publicacao.correcao) avisos.push(avisoDaCorrecao(publicacao.correcao));
+    if (publicacao.substituicao) avisos.push(avisoDaSubstituicao(publicacao.substituicao));
     return avisos;
   }
 
   protected alternar(): void {
     this.aberto.update((aberto) => !aberto);
   }
+}
+
+function avisoDaCorrecao(
+  correcao: NonNullable<PublicacaoDoCertame['correcao']>,
+): AvisoDaPublicacao {
+  const texto = avisoDePublicacaoCorrigida(correcao.natureza, correcao.titulo);
+  return {
+    texto: texto.aviso,
+    documentoUrl: correcao.documentoUrl,
+    processamento: texto.documentoEmProcessamento,
+  };
+}
+
+function avisoDaSubstituicao(
+  substituicao: NonNullable<PublicacaoDoCertame['substituicao']>,
+): AvisoDaPublicacao {
+  return {
+    texto: avisoDePublicacaoSubstituida(formatarDataBr(substituicao.data, 'short')),
+    documentoUrl: substituicao.documentoUrl,
+  };
 }
