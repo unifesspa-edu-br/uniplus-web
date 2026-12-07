@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  citantesDoCalculado,
+  contextoDaRemocao,
   conteudo,
   dado,
   exibidoQuando,
@@ -23,51 +25,12 @@ const catalogo = [
     dependencias: ['CALCULADO'],
   }),
 ];
-const contexto = {
-  nomes: new Map(catalogo.map((d) => [d.codigo, d.nome])),
-  catalogoDasDependencias: catalogo,
-  dadosCalculadosSemDependencias: new Set<string>(),
-};
+const contexto = contextoDaRemocao(catalogo);
 const regras = {
   exibicao: exibidoQuando('CALCULADO'),
   obrigatoriedade: { tipo: 'SEMPRE' as const, predicado: null },
 };
-const documento = {
-  faseCodigo: 'INSCRICAO',
-  tipoDocumentoCodigo: 'COMPROVANTE',
-  obrigatorio: true,
-  quando: exibidoQuando('CALCULADO'),
-  consequenciaDoDescumprimento: null,
-  basesLegais: null,
-};
-const citantes = [
-  ['campo', conteudo({ itens: [item('OUTRO', 1, 'S1', { regras })] }), 'o campo “OUTRO”'],
-  [
-    'seção',
-    conteudo({ paginas: [secao('Seção', 0, exibidoQuando('CALCULADO'))] }),
-    'a seção “Seção”',
-  ],
-  ['grupo', conteudo({ grupos: [grupoDeExemplo({ regras })] }), 'o grupo “Composição familiar”'],
-  [
-    'termo',
-    conteudo({
-      termos: [{ codigo: 'ACEITE', ordem: 0, termo: { termoId: '1', versaoId: '1' }, regras }],
-    }),
-    'o termo ACEITE',
-  ],
-  [
-    'documento exigido',
-    conteudo({ documentosExigidos: [documento] }),
-    'o documento exigido COMPROVANTE',
-  ],
-  [
-    'documento de grupo',
-    conteudo({
-      gruposDeDocumentos: [{ quantidadeMinima: 1, indeferimento: null, documentos: [documento] }],
-    }),
-    'o documento exigido COMPROVANTE',
-  ],
-] as const;
+const citantes = citantesDoCalculado('CALCULADO');
 const grupo = grupoDeExemplo({
   codigo: 'ORIGENS',
   rotulo: 'Origens',

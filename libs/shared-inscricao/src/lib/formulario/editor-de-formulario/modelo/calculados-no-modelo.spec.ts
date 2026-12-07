@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  citantesDoCalculado,
+  contextoDaRemocao,
   conteudo,
   dado,
   exibidoQuando,
-  grupoDeExemplo,
   item,
   secao,
 } from './conteudos-de-exemplo.testing';
@@ -26,11 +27,7 @@ const catalogo = [
   }),
   dado('COTAS', { nome: 'Cotas', binding: 'ATRIBUTO_CANDIDATO:COTAS', dependencias: ['EGRESSO'] }),
 ];
-const contexto = {
-  nomes: new Map(catalogo.map((d) => [d.codigo, d.nome])),
-  catalogoDasDependencias: catalogo,
-  dadosCalculadosSemDependencias: new Set<string>(),
-};
+const contexto = contextoDaRemocao(catalogo);
 
 function formulario(origem: string, calculado: string) {
   return conteudo({
@@ -59,80 +56,7 @@ describe('dependências de dados calculados no modelo', () => {
   });
 
   it.each([
-    [
-      'seção',
-      conteudo({ paginas: [secao('Seção', 0, exibidoQuando('IDADE'))] }),
-      'a seção “Seção”',
-    ],
-    [
-      'grupo',
-      conteudo({
-        grupos: [
-          grupoDeExemplo({
-            regras: {
-              exibicao: exibidoQuando('IDADE'),
-              obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
-            },
-          }),
-        ],
-      }),
-      'o grupo “Composição familiar”',
-    ],
-    [
-      'termo',
-      conteudo({
-        termos: [
-          {
-            codigo: 'ACEITE',
-            ordem: 0,
-            termo: { termoId: '1', versaoId: '1' },
-            regras: {
-              exibicao: exibidoQuando('IDADE'),
-              obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
-            },
-          },
-        ],
-      }),
-      'o termo ACEITE',
-    ],
-    [
-      'documento',
-      conteudo({
-        documentosExigidos: [
-          {
-            faseCodigo: 'INSCRICAO',
-            tipoDocumentoCodigo: 'COMPROVANTE',
-            obrigatorio: true,
-            quando: exibidoQuando('IDADE'),
-            consequenciaDoDescumprimento: null,
-            basesLegais: null,
-          },
-        ],
-      }),
-      'o documento exigido COMPROVANTE',
-    ],
-    [
-      'documento em grupo',
-      conteudo({
-        gruposDeDocumentos: [
-          {
-            quantidadeMinima: 1,
-            indeferimento: null,
-            documentos: [
-              {
-                faseCodigo: 'INSCRICAO',
-                tipoDocumentoCodigo: 'COMPROVANTE',
-                obrigatorio: true,
-                quando: exibidoQuando('IDADE'),
-                consequenciaDoDescumprimento: null,
-                basesLegais: null,
-              },
-            ],
-          },
-        ],
-      }),
-      'o documento exigido COMPROVANTE',
-    ],
+    ...citantesDoCalculado('IDADE').slice(1),
     [
       'documento por opção',
       conteudo({
@@ -149,7 +73,7 @@ describe('dependências de dados calculados no modelo', () => {
         ],
       }),
       'o documento exigido COMPROVANTE',
-    ],
+    ] as const,
   ])('recusa quando %s usa calculado', (_tipo, atual, quem) => {
     const comOrigem = { ...atual, itens: [item('NASCIMENTO', 0, 'S1')] };
     expect(removerItem(comOrigem, 'NASCIMENTO', contexto)).toEqual({
@@ -183,11 +107,7 @@ describe('dependências de dados calculados no modelo', () => {
   );
 
   it('mantém a remoção no processo quando o catálogo está vazio', () => {
-    const processo = {
-      ...contexto,
-      catalogoDasDependencias: [],
-      dadosCalculadosSemDependencias: new Set<string>(),
-    };
+    const processo = { ...contextoDaRemocao(), nomes: contexto.nomes };
     expect(removerItem(formulario('NASCIMENTO', 'IDADE'), 'NASCIMENTO', processo).ok).toBe(true);
   });
 
@@ -239,11 +159,7 @@ describe('dependências de dados calculados no modelo', () => {
   });
 
   it('mantém movimento no processo quando o catálogo está vazio', () => {
-    const processo = {
-      ...contexto,
-      catalogoDasDependencias: [],
-      dadosCalculadosSemDependencias: new Set<string>(),
-    };
+    const processo = { ...contextoDaRemocao(), nomes: contexto.nomes };
     expect(moverItem(formulario('NASCIMENTO', 'IDADE'), 'NASCIMENTO', 1, processo).ok).toBe(true);
   });
 

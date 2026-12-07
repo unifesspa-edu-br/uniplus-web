@@ -13,6 +13,7 @@ import {
 import { type DadoEscolhivel } from '../../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { ofertaComCitacoes } from '../../editor-de-condicoes/condicoes/oferta-com-citacoes';
 import { ehNegacao } from '../../formulario-do-candidato/interpretador/predicado';
+import { nomeDoDado, recusaPorCalculadoEmUso } from './codigos';
 import { primeiraOrdemDaPagina } from './ordem-das-entradas';
 import { camposExigidosPelaCitacao, dependenciasColetadas } from './dependencias-de-membro';
 import type { DocumentoExigidoDoFormulario } from '../../editor-de-documentos-exigidos/documentos-exigidos';
@@ -369,4 +370,19 @@ export function quemUsaCalculadoDe(
     if (citado !== undefined) return { ...possivel.citante, citado };
   }
   return undefined;
+}
+
+export function recusaPorCalculadoUsado(
+  conteudo: ConteudoDoFormulario,
+  dadoCodigo: string,
+  contexto: ContextoDaRemocao,
+  textos: { acao: string; verbo: string; origem: string },
+): string | null {
+  const quem = quemUsaCalculadoDe(conteudo, dadoCodigo, contexto);
+  if (quem === undefined) return null;
+  return recusaPorCalculadoEmUso({
+    ...textos,
+    quem: quem.descricao,
+    calculado: nomeDoDado(contexto.nomes, quem.citado),
+  });
 }

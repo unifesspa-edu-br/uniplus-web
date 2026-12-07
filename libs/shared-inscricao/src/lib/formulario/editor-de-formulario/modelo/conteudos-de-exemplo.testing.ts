@@ -132,3 +132,50 @@ export function grupoDeExemplo(extra: Partial<GrupoDoFormulario> = {}): GrupoDoF
     ...extra,
   };
 }
+
+export function contextoDaRemocao(catalogo: readonly DadoDoFormulario[] = []) {
+  return {
+    nomes: new Map(catalogo.map((dado) => [dado.codigo, dado.nome])),
+    catalogoDasDependencias: catalogo,
+    dadosCalculadosSemDependencias: new Set<string>(),
+  };
+}
+
+export function citantesDoCalculado(dado: string) {
+  return [...citantesDasRegras(dado), ...citantesDosDocumentos(dado)] as const;
+}
+
+function citantesDasRegras(dado: string) {
+  const regras: RegrasDoCampo = {
+    exibicao: exibidoQuando(dado),
+    obrigatoriedade: { tipo: 'SEMPRE', predicado: null },
+  };
+  const termo = { codigo: 'ACEITE', ordem: 0, termo: { termoId: '1', versaoId: '1' }, regras };
+  return [
+    ['campo', conteudo({ itens: [item('OUTRO', 1, 'S1', { regras })] }), 'o campo “OUTRO”'],
+    ['seção', conteudo({ paginas: [secao('Seção', 0, exibidoQuando(dado))] }), 'a seção “Seção”'],
+    ['grupo', conteudo({ grupos: [grupoDeExemplo({ regras })] }), 'o grupo “Composição familiar”'],
+    ['termo', conteudo({ termos: [termo] }), 'o termo ACEITE'],
+  ] as const;
+}
+
+function documentoComCalculado(dado: string) {
+  return {
+    faseCodigo: 'INSCRICAO',
+    tipoDocumentoCodigo: 'COMPROVANTE',
+    obrigatorio: true,
+    quando: exibidoQuando(dado),
+    consequenciaDoDescumprimento: null,
+    basesLegais: null,
+  };
+}
+
+function citantesDosDocumentos(dado: string) {
+  const documento = documentoComCalculado(dado);
+  const grupo = { quantidadeMinima: 1, indeferimento: null, documentos: [documento] };
+  const descricao = 'o documento exigido COMPROVANTE';
+  return [
+    ['documento exigido', conteudo({ documentosExigidos: [documento] }), descricao],
+    ['documento de grupo', conteudo({ gruposDeDocumentos: [grupo] }), descricao],
+  ] as const;
+}

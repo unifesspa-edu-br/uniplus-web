@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { conteudo, exibidoQuando, item, secao } from './conteudos-de-exemplo.testing';
+import {
+  contextoDaRemocao,
+  conteudo,
+  exibidoQuando,
+  item,
+  secao,
+} from './conteudos-de-exemplo.testing';
 import { acrescentarPressuposto, removerPressuposto } from './pressupostos';
 
-const contexto = {
-  nomes: new Map([['P', 'Forma de conclusão']]),
-  catalogoDasDependencias: [],
-  dadosCalculadosSemDependencias: new Set<string>(),
-};
+const contexto = { ...contextoDaRemocao(), nomes: new Map([['P', 'Forma de conclusão']]) };
 
 describe('removerPressuposto', () => {
   it('recusa retirar o pressuposto que uma regra cita', () => {
