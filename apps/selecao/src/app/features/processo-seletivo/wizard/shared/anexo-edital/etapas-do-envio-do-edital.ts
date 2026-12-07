@@ -10,6 +10,7 @@ import { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/seleca
 
 import { UploadItem } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { soFaltaConfirmar } from '../envio-de-arquivo';
 import { EnvioDoEdital } from '../envio-do-edital.service';
 import { comSituacaoConsultada, estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 
@@ -28,11 +29,6 @@ const CONFIRMACAO_INDEFINIDA =
   'Não é possível saber se o edital foi registrado; use "Tentar novamente" para repetir a mesma confirmação.';
 
 type Iniciacao = IniciarEnvioDoDocumentoAPublicarDto;
-
-/** O arquivo já chegou ao storage: da tentativa só resta a confirmação, que não usa os bytes. */
-function soFaltaConfirmar(item: UploadItem): boolean {
-  return item.etag !== undefined && item.documentoAPublicarId !== undefined;
-}
 
 /**
  * O envio do edital em três fases: iniciar, enviar ao storage e confirmar. Cada falha registra a
