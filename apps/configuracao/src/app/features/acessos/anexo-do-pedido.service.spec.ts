@@ -77,6 +77,25 @@ describe('AnexoDoPedidoService', () => {
     expect(api.confirmarAnexo).not.toHaveBeenCalled();
   });
 
+  it('ETag vazio impede a confirmação do anexo', async () => {
+    api.iniciarAnexo.mockReturnValue(of(ok(PARA_ENVIO)));
+    armazenamento.enviar.mockReturnValue(
+      of(new HttpResponse({ status: 200, headers: new HttpHeaders({ ETag: '' }) })),
+    );
+
+    const desfecho = await TestBed.inject(AnexoDoPedidoService).anexar(
+      'p1',
+      arquivo,
+      () => undefined,
+    );
+
+    expect(desfecho).toEqual({
+      ok: false,
+      mensagem: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    });
+    expect(api.confirmarAnexo).not.toHaveBeenCalled();
+  });
+
   it('devolve a mensagem da API quando o registro é recusado', async () => {
     api.iniciarAnexo.mockReturnValue(of(recusa('uniplus.autorizacao.pedido.anexo_invalido')));
 

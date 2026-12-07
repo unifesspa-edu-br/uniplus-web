@@ -1,7 +1,7 @@
 import {
   ChaveDeSubstituicao,
   type DestinoPreAssinado,
-  type ResultadoEnvio,
+  type EnvioComEtag,
   destinoExpirado,
 } from '@uniplus/shared-core/http';
 import type {
@@ -22,7 +22,6 @@ export class TentativaDeEnvio {
   readonly chaveDaConfirmacao = new ChaveDeSubstituicao();
   private destino: DestinoDoArquivo | null = null;
   private etag: string | null = null;
-  private enviado = false;
 
   constructor(
     private readonly alvo: AlvoDoEnvio,
@@ -32,7 +31,7 @@ export class TentativaDeEnvio {
 
   /** Os bytes já chegaram ao armazenamento: só a confirmação falta. */
   get bytesEnviados(): boolean {
-    return this.enviado;
+    return this.etag !== null;
   }
 
   get arquivoId(): string | null {
@@ -67,15 +66,13 @@ export class TentativaDeEnvio {
     return this.etag === null ? null : { etag: this.etag };
   }
 
-  registrarArmazenamento(armazenado: ResultadoEnvio): void {
+  registrarArmazenamento(armazenado: EnvioComEtag): void {
     if (!armazenado.ok) {
       // A assinatura recusada não volta a valer: a nova tentativa pede outra URL.
       if (armazenado.expirada) this.destino = null;
       return;
     }
-    if (armazenado.etag === null) return;
     this.etag = armazenado.etag;
-    this.enviado = true;
   }
 
   arquivoConfirmado(confirmacao: ArquivoDaApresentacaoDto): ArquivoEnviado {

@@ -3,10 +3,12 @@ import { firstValueFrom } from 'rxjs';
 import {
   type ProblemDetails,
   ProblemI18nService,
-  type ResultadoEnvio,
+  type EnvioComEtag,
+  ENDERECO_DE_ENVIO_VENCIDO,
   SignedUploadClient,
   baixarPeloAcesso,
   enviarAoStorage,
+  exigirEtagDoEnvio,
   isApiOk,
 } from '@uniplus/shared-core/http';
 import { InscricoesApi } from '@uniplus/shared-data/selecao';
@@ -32,7 +34,7 @@ const FORMATO_RECUSADO: RecusaDoEnvio = {
 };
 const ENDERECO_VENCIDO: RecusaDoEnvio = {
   ok: false,
-  mensagem: 'O endereço de envio não é mais válido. Tente novamente para obter um novo.',
+  mensagem: ENDERECO_DE_ENVIO_VENCIDO,
   podeTentarDeNovo: true,
 };
 const STATUS_DE_SERVIDOR = 500;
@@ -69,13 +71,9 @@ export class EnvioDeDocumentosDaInscricao {
  * Repetir só adianta quando a recusa do armazenamento não é do arquivo: o armazenamento que recusa o
  * conteúdo (400, 413) recusará de novo; falha de rede e de servidor passam. Nulo quando os bytes chegaram.
  */
-function recusaDoArmazenamento(
-  armazenado: ResultadoEnvio,
-  mensagem: string,
-): DesfechoDoEnvio | null {
+function recusaDoArmazenamento(armazenado: EnvioComEtag, mensagem: string): DesfechoDoEnvio | null {
   const falha = { ok: false as const, mensagem, podeTentarDeNovo: true };
-  // Sem o ETag a API não tem como fixar a versão do objeto que o verificador confere.
-  if (armazenado.ok) return armazenado.etag === null ? falha : null;
+  if (armazenado.ok) return null;
   if (armazenado.expirada) return ENDERECO_VENCIDO;
   const semRespostaOuDoServidor =
     armazenado.status === SEM_RESPOSTA || armazenado.status >= STATUS_DE_SERVIDOR;
@@ -154,12 +152,22 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
     const obtido = await this.destinoDoEnvio(tentativa, aoAndar);
     if ('recusa' in obtido) return obtido.recusa;
 
-    aoAndar('enviando', 0);
-    const armazenado = await enviarAoStorage(this.upload, obtido.destino, arquivo, (progresso) =>
-      aoAndar('enviando', progresso),
-    );
+    const armazenado = await this.armazenar(obtido.destino, arquivo, aoAndar);
     tentativa.registrarArmazenamento(armazenado);
     return recusaDoArmazenamento(armazenado, this.explicar());
+  }
+
+  private async armazenar(
+    destino: DestinoDoArquivo,
+    arquivo: File,
+    aoAndar: AoAndar,
+  ): Promise<EnvioComEtag> {
+    aoAndar('enviando', 0);
+    return exigirEtagDoEnvio(
+      await enviarAoStorage(this.upload, destino, arquivo, (progresso) =>
+        aoAndar('enviando', progresso),
+      ),
+    );
   }
 
   /**
