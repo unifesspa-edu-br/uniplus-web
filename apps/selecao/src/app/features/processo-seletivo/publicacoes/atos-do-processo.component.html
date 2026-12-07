@@ -45,13 +45,12 @@
                   @if (documentoDoAto(correcao.atoId); as documento) {
                     <sel-botao-abrir-documento
                       [documento]="documento"
-                      tipo="o documento"
                       [texto]="aviso.aviso"
                       [abrindo]="abrindo()"
                       (abrir)="abrir.emit($event)"
                     />
                   } @else {
-                    {{ aviso.aviso }}. {{ aviso.documentoEmProcessamento }}
+                    {{ aviso.semDocumento }}
                   }
                 </div>
               }
@@ -60,7 +59,6 @@
                   @if (documentoDoAto(substituicao.atoId); as documento) {
                     <sel-botao-abrir-documento
                       [documento]="documento"
-                      tipo="o documento"
                       [texto]="avisoDaSubstituicao(substituicao)"
                       [abrindo]="abrindo()"
                       (abrir)="abrir.emit($event)"

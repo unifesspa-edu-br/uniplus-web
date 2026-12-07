@@ -20,7 +20,7 @@ export const anexoOdt = {
 };
 
 export const medicina: PublicacoesDoCertame = {
-  documentoEditalUrl: 'https://acervo.example/editais/2026/retificacao.pdf',
+  documentoEditalUrl: editalPdf.url,
   publicacoes: [
     {
       id: 'ato-2',

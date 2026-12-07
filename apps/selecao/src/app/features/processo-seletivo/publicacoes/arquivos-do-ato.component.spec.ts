@@ -79,6 +79,9 @@ describe('ArquivosDoAtoComponent', () => {
     const [principal, anexo] = Array.from(el.querySelectorAll('button'));
 
     expect(anexo.textContent?.trim()).toBe('Abrindo…');
+    expect(anexo.getAttribute('aria-label')).toBe(
+      'Abrindo… o anexo anexo-1.pdf (abre em nova aba)',
+    );
     expect(anexo.getAttribute('aria-busy')).toBe('true');
     expect(principal.getAttribute('aria-busy')).toBeNull();
     expect(principal.getAttribute('aria-disabled')).toBe('true');

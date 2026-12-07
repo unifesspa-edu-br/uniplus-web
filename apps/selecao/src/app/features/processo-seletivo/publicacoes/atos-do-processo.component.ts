@@ -5,14 +5,14 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import {
   avisoDePublicacaoCorrigida,
   avisoDePublicacaoSubstituida,
-  formatarDataBr,
+  type NaturezaDaCorrecao,
 } from '@uniplus/shared-utils';
 
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { ArquivosDoAtoComponent } from './arquivos-do-ato.component';
 import { BotaoAbrirDocumentoComponent } from './botao-abrir-documento.component';
 
-function naturezaDaCorrecao(codigo: 'RETIFICACAO' | 'ERRATA'): 'retificacao' | 'errata' {
+function naturezaDaCorrecao(codigo: 'RETIFICACAO' | 'ERRATA'): NaturezaDaCorrecao {
   return codigo === 'RETIFICACAO' ? 'retificacao' : 'errata';
 }
 
@@ -64,7 +64,7 @@ export class AtosDoProcessoComponent {
   protected avisoDaSubstituicao(
     substituicao: NonNullable<AtoDoProcessoDto['substituidaPor']>,
   ): string {
-    return avisoDePublicacaoSubstituida(formatarDataBr(substituicao.dataDoAto));
+    return avisoDePublicacaoSubstituida(substituicao.dataDoAto);
   }
 
   protected documentoDoAto(id: string) {

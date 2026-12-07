@@ -19,18 +19,14 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
-import {
-  avisoDePublicacaoCorrigida,
-  avisoDePublicacaoSubstituida,
-  formatarDataBr,
-} from '@uniplus/shared-utils';
+import { avisoDePublicacaoCorrigida, avisoDePublicacaoSubstituida } from '@uniplus/shared-utils';
 
 import type { PublicacaoDoCertame, PublicacoesDoCertame } from './publicacoes.model';
 
 interface AvisoDaPublicacao {
   texto: string;
   documentoUrl?: string;
-  processamento?: string;
+  semDocumento?: string;
 }
 
 /**
@@ -104,7 +100,7 @@ function avisoDaCorrecao(
   return {
     texto: texto.aviso,
     documentoUrl: correcao.documentoUrl,
-    processamento: texto.documentoEmProcessamento,
+    semDocumento: texto.semDocumento,
   };
 }
 
@@ -112,7 +108,7 @@ function avisoDaSubstituicao(
   substituicao: NonNullable<PublicacaoDoCertame['substituicao']>,
 ): AvisoDaPublicacao {
   return {
-    texto: avisoDePublicacaoSubstituida(formatarDataBr(substituicao.data, 'short')),
+    texto: avisoDePublicacaoSubstituida(substituicao.data),
     documentoUrl: substituicao.documentoUrl,
   };
 }
