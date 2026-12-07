@@ -32,16 +32,28 @@ it('mantém a navegação pendente se a sessão terminar durante a consulta', as
   expect(concluiu).not.toHaveBeenCalled();
 });
 
-it('libera a navegação depois da consulta com sessão ativa', async () => {
+it('libera a navegação só depois de a consulta das permissões terminar', async () => {
+  let liberar!: () => void;
+  const garantir = () =>
+    new Promise<void>((resolve) => {
+      liberar = resolve;
+    });
   TestBed.configureTestingModule({
     providers: [
       { provide: SessaoEncerrada, useValue: { reabrir: vi.fn() } },
       { provide: AuthService, useValue: { sessaoEncerrada: signal(false) } },
-      { provide: PermissoesService, useValue: { garantir: () => Promise.resolve() } },
+      { provide: PermissoesService, useValue: { garantir } },
     ],
   });
+  const concluiu = vi.fn();
   const resultado = TestBed.runInInjectionContext(() =>
     aguardarPermissoes({} as never, {} as never),
-  );
+  ) as Promise<unknown>;
+  void resultado.then(concluiu);
+
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(concluiu).not.toHaveBeenCalled();
+
+  liberar();
   expect(await resultado).toBe(true);
 });
