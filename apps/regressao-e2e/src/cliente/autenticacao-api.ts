@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { registrarToken } from '../relatorio/mascarar-pii';
 import { request as requisicoes, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { validarHostPermitido } from '../config/ambiente';
@@ -31,7 +32,7 @@ async function seguirRedirecionamentos(
       maxRedirects: 0,
     });
   }
-  throw new Error('Limite de redirecionamentos da autenticação excedido.');
+  throw new ErroMensagemSegura('Limite de redirecionamentos da autenticação excedido.');
 }
 
 function actionFormulario(
@@ -40,7 +41,7 @@ function actionFormulario(
   config: ConfiguracaoAmbienteRegressao,
 ): string {
   const action = pagina.match(/<form\b[^>]*\baction\s*=\s*["']([^"']+)["']/i)?.[1];
-  if (!action) throw new Error('Formulário de autenticação não encontrado.');
+  if (!action) throw new ErroMensagemSegura('Formulário de autenticação não encontrado.');
   return conferirUrl(new URL(action.replace(/&amp;/gi, '&'), origem).href, config);
 }
 
@@ -69,7 +70,8 @@ async function iniciarAutorizacao(
     form: { client_id: config.oidcClientId, scope: 'openid' },
     maxRedirects: 0,
   });
-  if (!resposta.ok()) throw new Error(`Falha ao iniciar autenticação: HTTP ${resposta.status()}.`);
+  if (!resposta.ok())
+    throw new ErroMensagemSegura(`Falha ao iniciar autenticação: HTTP ${resposta.status()}.`);
   return (await resposta.json()) as AutorizacaoDispositivo;
 }
 
@@ -94,7 +96,8 @@ async function guardarToken(
   papel: Papel,
 ): Promise<string> {
   const corpo = (await resposta.json()) as { access_token?: string; expires_in?: number };
-  if (!corpo.access_token) throw new Error(`Resposta de autenticação (${papel}) sem token.`);
+  if (!corpo.access_token)
+    throw new ErroMensagemSegura(`Resposta de autenticação (${papel}) sem token.`);
   const expira = Date.now() + Math.min(200, corpo.expires_in ?? 200) * 1000;
   registrarToken(corpo.access_token, papel === 'candidato');
   tokens.set(chaveToken(config, papel), { token: corpo.access_token, expira });
@@ -121,7 +124,8 @@ async function trocarToken(
   const url = `${config.oidcIssuerUrl}/protocol/openid-connect/token`;
   const form = formularioToken(config, dispositivo);
   const resposta = await contexto.post(url, { form, maxRedirects: 0 });
-  if (!resposta.ok()) throw new Error(`Falha ao autenticar (${papel}): HTTP ${resposta.status()}.`);
+  if (!resposta.ok())
+    throw new ErroMensagemSegura(`Falha ao autenticar (${papel}): HTTP ${resposta.status()}.`);
   return guardarToken(resposta, config, papel);
 }
 
@@ -152,7 +156,7 @@ function tokenValido(config: ConfiguracaoAmbienteRegressao, papel: Papel): strin
 }
 
 function erroAutenticacao(): never {
-  throw new Error('Falha ao autenticar. Confira o acesso e a configuração.');
+  throw new ErroMensagemSegura('Falha ao autenticar. Confira o acesso e a configuração.');
 }
 
 export async function obterTokenAcesso(

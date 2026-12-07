@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -14,7 +15,7 @@ function lerDocumento(edital: EditalAlvo): Parameters<typeof prepararDocumento>[
   const variavel =
     edital === 'PSR_2027' ? 'REGRESSAO_DOCUMENTO_PSR' : 'REGRESSAO_DOCUMENTO_MEDICINA';
   const caminho = process.env[variavel]?.trim();
-  if (!caminho) throw new Error(`Informe ${variavel} para criar o processo isolado.`);
+  if (!caminho) throw new ErroMensagemSegura(`Informe ${variavel} para criar o processo isolado.`);
   return JSON.parse(fs.readFileSync(caminho, 'utf8')) as Parameters<typeof prepararDocumento>[0];
 }
 
@@ -28,7 +29,7 @@ function lerSubstituicoes(): Record<string, string> {
     typeof dados !== 'object' ||
     Object.values(dados).some((valor) => typeof valor !== 'string')
   )
-    throw new Error('As substituições devem ser um objeto de textos.');
+    throw new ErroMensagemSegura('As substituições devem ser um objeto de textos.');
   return dados as Record<string, string>;
 }
 
@@ -59,9 +60,10 @@ function dadosPublicacao(documentoEditalId: string) {
 
 async function obterEtag(request: APIRequestContext, url: string, token: string): Promise<string> {
   const leitura = await request.get(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!leitura.ok()) throw new Error(`Falha ao ler rascunho: HTTP ${leitura.status()}.`);
+  if (!leitura.ok())
+    throw new ErroMensagemSegura(`Falha ao ler rascunho: HTTP ${leitura.status()}.`);
   const etag = leitura.headers()['etag'];
-  if (!etag) throw new Error('Rascunho sem ETag.');
+  if (!etag) throw new ErroMensagemSegura('Rascunho sem ETag.');
   return etag;
 }
 
@@ -99,7 +101,8 @@ async function criarRascunho(
   const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
   const resposta = await request.post(url, { headers, data: documento });
   const corpo = await conferirResposta(resposta, 'Falha ao criar rascunho');
-  if (typeof corpo['id'] !== 'string') throw new Error('Rascunho criado sem identificador.');
+  if (typeof corpo['id'] !== 'string')
+    throw new ErroMensagemSegura('Rascunho criado sem identificador.');
   return corpo['id'];
 }
 
@@ -129,6 +132,6 @@ export async function resolverProcessoParaExecucao(
     Record<EditalAlvo, string>
   >;
   const id = processos[edital];
-  if (!id) throw new Error(`Processo ${edital} não foi preparado.`);
+  if (!id) throw new ErroMensagemSegura(`Processo ${edital} não foi preparado.`);
   return id;
 }

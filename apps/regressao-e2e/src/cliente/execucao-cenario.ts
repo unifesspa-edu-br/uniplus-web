@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { higienizarTextoRelatorio } from '../relatorio/mascarar-pii';
 import type { APIRequestContext, TestInfo } from '@playwright/test';
 import type { CenarioRegressao, ConfiguracaoAmbienteRegressao } from '../config/tipos';
@@ -79,7 +80,7 @@ function avaliarTermos(
   avaliacao: AvaliacaoDaInscricaoDto,
   respostas: Readonly<Record<string, import('@uniplus/shared-inscricao/formulario').ValorJson>>,
 ) {
-  if (!form.formulario) throw new Error(`Formulário ${form.codigo} não apresentado.`);
+  if (!form.formulario) throw new ErroMensagemSegura('Formulário não apresentado.');
   const modalidades = avaliacao.modalidades?.itens.map((item) => item.codigo) ?? [];
   return avaliarRegrasDoFormulario(form.formulario, { ...respostas }, { MODALIDADE: modalidades });
 }

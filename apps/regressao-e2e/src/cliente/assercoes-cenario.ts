@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { expect } from '@playwright/test';
 import type { CenarioRegressao } from '../config/tipos';
 import type { ResultadoCenarioExecutado } from './execucao-cenario';
@@ -78,7 +79,7 @@ function conferir(nome: string, acao: () => void): void {
   try {
     acao();
   } catch {
-    throw new Error(`Conferência falhou: ${nome}.`);
+    throw new ErroMensagemSegura(`Conferência falhou: ${nome}.`);
   }
 }
 

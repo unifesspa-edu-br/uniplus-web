@@ -57,6 +57,8 @@ export function extrairMensagem(result: TestResult, envio?: string): string {
   const situacao = SITUACOES[result.status];
   if (situacao) return situacao;
   const mensagem = result.error?.message ?? '';
+  const segura = mensagem.match(/^ErroMensagemSegura: ([^\n]*)/);
+  if (segura) return higienizarTextoRelatorio(segura[1]);
   const conferencia = mensagem.match(
     /Conferência falhou: (recibo|comprovante|modalidades|FADA|lista de espera|termos|status HTTP|recusa)\./,
   )?.[0];

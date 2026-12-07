@@ -1,3 +1,4 @@
+import { ErroMensagemSegura as ErroSeguro } from '../relatorio/erro-mensagem-segura';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -21,7 +22,7 @@ interface DocumentoEnviado {
 
 function obterEtag(resposta: APIResponse): string {
   const etag = resposta.headers()['etag'];
-  if (!etag) throw new Error('Falha ao enviar documento: cabeçalho ETag ausente.');
+  if (!etag) throw new ErroSeguro('Falha ao enviar documento: cabeçalho ETag ausente.');
   return etag;
 }
 
@@ -36,7 +37,7 @@ async function transferirArquivo(
     headers: { 'Content-Type': tipo },
     maxRedirects: 0,
   });
-  if (!resposta.ok()) throw new Error(`Falha ao enviar documento: HTTP ${resposta.status()}.`);
+  if (!resposta.ok()) throw new ErroSeguro(`Falha ao enviar documento: HTTP ${resposta.status()}.`);
   return obterEtag(resposta);
 }
 
@@ -78,9 +79,9 @@ async function consultarDocumento(
     Accept: 'application/vnd.uniplus.documento-a-publicar.v1+json',
   };
   const resposta = await request.get(url, { headers });
-  if (!resposta.ok()) throw new Error(`Falha ao consultar documento: HTTP ${resposta.status()}.`);
-  const documentos = (await resposta.json()) as DocumentoEnviado[];
-  return documentos.find((item) => item.id === id);
+  if (!resposta.ok())
+    throw new ErroSeguro(`Falha ao consultar documento: HTTP ${resposta.status()}.`);
+  return ((await resposta.json()) as DocumentoEnviado[]).find((item) => item.id === id);
 }
 
 async function aguardarConfirmacao(
@@ -96,7 +97,7 @@ async function aguardarConfirmacao(
     conferirRecusa(documento);
     await new Promise((resolve) => setTimeout(resolve, 3000));
   }
-  throw new Error('Prazo de confirmação do documento esgotado.');
+  throw new ErroSeguro('Prazo de confirmação do documento esgotado.');
 }
 
 async function iniciarEnvio(

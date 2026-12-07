@@ -115,6 +115,33 @@ test('relatório não reproduz mensagens refletidas pelo servidor', async () => 
   expect(mensagem).toBe('Falha: HTTP 422.');
 });
 
+for (const [codigo, motivo] of [
+  ['INVALIDO', 'Código de oferta desconhecido'],
+  ['MED_BACH_IESB', 'não encontrada'],
+  ['segredo-de-teste', '***'],
+]) {
+  test(`relata erro seguro de oferta ${codigo}`, async () => {
+    const { resolverOferta } = await import('../cliente/ofertas-do-cenario');
+    const { extrairMensagem } = await import('../relatorio/reporter-regressao');
+    const { registrarValorSensivel } = await import('../relatorio/mascarar-pii');
+    registrarValorSensivel('segredo-de-teste');
+    let mensagem = '';
+    try {
+      resolverOferta(codigo, []);
+    } catch (erro) {
+      mensagem = extrairMensagem({ status: 'failed', error: { message: String(erro) } } as never);
+    }
+    expect(mensagem).toContain(motivo);
+  });
+}
+
+test('erro desconhecido não revela texto livre', async () => {
+  const { extrairMensagem } = await import('../relatorio/reporter-regressao');
+  expect(extrairMensagem({ status: 'failed', error: { message: 'dados privados' } } as never)).toBe(
+    'Caso reprovado.',
+  );
+});
+
 test('oculta dados conhecidos em códigos e campos devolvidos pelo servidor', async () => {
   const { registrarToken } = await import('../relatorio/mascarar-pii');
   const { conferirResposta } = await import('../cliente/respostas-publicacao');
@@ -151,8 +178,9 @@ test('preserva códigos com parte curta de nome e mascara identidade e credencia
   expect(higienizarTextoRelatorio('CIENCIA_DAS_CONDICOES_DO_FADA')).toBe(
     'CIENCIA_DAS_CONDICOES_DO_FADA',
   );
-  expect(higienizarTextoRelatorio('Ana_de_Souza')).toBe('***_***_***');
-  expect(higienizarTextoRelatorio('de da do das dos')).toBe('*** da do das dos');
+  expect(higienizarTextoRelatorio('Ana_de_Souza')).toBe('Ana_de_Souza');
+  expect(higienizarTextoRelatorio('MOD_DE TERMO_DE')).toBe('MOD_DE TERMO_DE');
+  expect(higienizarTextoRelatorio('de da do das dos e')).toBe('de da do das dos e');
   for (const valor of [
     'ANA',
     'souza',
@@ -299,7 +327,7 @@ test('aceita os termos exibidos pelas regras e modalidades avaliadas', async () 
   expect(avaliar('LB_EP')).toMatchObject([{ codigo: 'CONDICIONAL' }]);
 });
 
-test('oculta todas as partículas de nome e preserva códigos de termos', async () => {
+test('preserva partículas de nome e palavras com sublinhado', async () => {
   const { registrarToken, higienizarTextoRelatorio } = await import('../relatorio/mascarar-pii');
   const identidade = {
     name: 'Ana da Silva dos Santos de Souza do Vale das Flores',
@@ -307,8 +335,8 @@ test('oculta todas as partículas de nome e preserva códigos de termos', async 
     email: 'teste@exemplo.invalid',
   };
   registrarToken(`x.${Buffer.from(JSON.stringify(identidade)).toString('base64url')}.x`, true);
-  expect(higienizarTextoRelatorio('de da do das dos')).toBe('*** *** *** *** ***');
-  expect(higienizarTextoRelatorio('SILVA_dos_SANTOS')).toBe('***_***_***');
+  expect(higienizarTextoRelatorio('de da do das dos e')).toBe('de da do das dos e');
+  expect(higienizarTextoRelatorio('SILVA_dos_SANTOS')).toBe('SILVA_dos_SANTOS');
   expect(higienizarTextoRelatorio('CIENCIA_DAS_CONDICOES_DO_FADA')).toBe(
     'CIENCIA_DAS_CONDICOES_DO_FADA',
   );

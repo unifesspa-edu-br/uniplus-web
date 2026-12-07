@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import type { OfertaCertameResumo } from './cliente-selecao-api';
 
 const CURSOS: Readonly<Record<string, string>> = {
@@ -20,10 +21,11 @@ export function resolverOferta(codigo: string, ofertas: readonly OfertaCertameRe
   const unidade = UNIDADES[partes.pop() ?? ''];
   const grau = GRAUS[partes.pop() ?? ''];
   const curso = CURSOS[partes.join('_')];
-  if (!curso || !grau || !unidade) throw new Error(`Código de oferta desconhecido: ${codigo}.`);
+  if (!curso || !grau || !unidade)
+    throw new ErroMensagemSegura(`Código de oferta desconhecido: ${codigo}.`);
   const encontradas = ofertas.filter((oferta) => corresponde(oferta, { curso, grau, unidade }));
   if (encontradas.length !== 1)
-    throw new Error(
+    throw new ErroMensagemSegura(
       `Oferta ${codigo} ${encontradas.length ? 'ambígua' : 'não encontrada'} no processo.`,
     );
   return encontradas[0].ofertaCursoOrigemId;

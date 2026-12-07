@@ -1,3 +1,4 @@
+import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import * as crypto from 'node:crypto';
 import type { APIRequestContext } from '@playwright/test';
 import type { RegrasDoFormulario } from '@uniplus/shared-inscricao/formulario';
@@ -136,7 +137,7 @@ function urlInscricao(destino: DestinoInscricao, sufixo = ''): string {
 
 function conferirRedirecionamento(status: number): void {
   if (status >= 300 && status < 400) {
-    throw new Error(`Redirecionamento inesperado: HTTP ${status}.`);
+    throw new ErroMensagemSegura(`Redirecionamento inesperado: HTTP ${status}.`);
   }
 }
 
@@ -164,7 +165,7 @@ async function cancelarEnviada(
     data: { motivo: 'Limpeza de cenário automatizado de regressão' },
   });
   if (!resp.ok()) {
-    throw new Error(`Falha ao cancelar inscrição anterior (${resp.status()}).`);
+    throw new ErroMensagemSegura(`Falha ao cancelar inscrição anterior (${resp.status()}).`);
   }
 }
 
@@ -177,7 +178,9 @@ async function excluirRascunho(
   const headers = cabecalhos(token, 'application/json', { 'If-Match': etag });
   const resp = await request.delete(urlInscricao(destino), { headers });
   if (!resp.ok()) {
-    throw new Error(`Falha ao excluir rascunho de inscrição anterior (${resp.status()}).`);
+    throw new ErroMensagemSegura(
+      `Falha ao excluir rascunho de inscrição anterior (${resp.status()}).`,
+    );
   }
 }
 
@@ -205,7 +208,7 @@ export async function iniciarInscricao(
     data: {},
   });
   if (!resp.ok()) {
-    throw new Error(`Falha ao iniciar inscrição: HTTP ${resp.status()}.`);
+    throw new ErroMensagemSegura(`Falha ao iniciar inscrição: HTTP ${resp.status()}.`);
   }
   return (await resp.json()) as InscricaoDtoApi;
 }
@@ -219,7 +222,7 @@ export async function obterFormulariosInscricao(
     headers: cabecalhos(token, 'application/vnd.uniplus.formularios-inscricao.v1+json'),
   });
   if (!resp.ok()) {
-    throw new Error(`Falha ao ler formulários da inscrição: HTTP ${resp.status()}.`);
+    throw new ErroMensagemSegura(`Falha ao ler formulários da inscrição: HTTP ${resp.status()}.`);
   }
   return (await resp.json()) as readonly FormularioApresentadoDto[];
 }
@@ -233,7 +236,7 @@ export async function avaliarRespostas(
   const headers = cabecalhos(token, 'application/vnd.uniplus.avaliacao-da-inscricao.v1+json');
   const resp = await request.post(urlInscricao(destino, '/avaliacoes'), { headers, data: corpo });
   if (!resp.ok()) {
-    throw new Error(`Falha ao avaliar respostas da inscrição: HTTP ${resp.status()}.`);
+    throw new ErroMensagemSegura(`Falha ao avaliar respostas da inscrição: HTTP ${resp.status()}.`);
   }
   return (await resp.json()) as AvaliacaoDaInscricaoDto;
 }
@@ -277,7 +280,7 @@ export async function obterComprovanteInscricao(
     headers: cabecalhos(token, 'application/vnd.uniplus.comprovante-inscricao.v1+json'),
   });
   if (!resp.ok()) {
-    throw new Error(`Falha ao ler comprovante da inscrição: HTTP ${resp.status()}.`);
+    throw new ErroMensagemSegura(`Falha ao ler comprovante da inscrição: HTTP ${resp.status()}.`);
   }
   return (await resp.json()) as ComprovanteInscricaoApi;
 }
