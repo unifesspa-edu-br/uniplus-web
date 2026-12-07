@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conteudo, dado } from './conteudos-de-exemplo.testing';
+import { conteudo, dado, exibidoQuando, item } from './conteudos-de-exemplo.testing';
 import { contextoDoEditor, type EntradasDoEditor } from './contexto-do-editor';
 import { SEM_TIPOS_DE_RESTRICAO } from './tipos-de-restricao';
 
@@ -42,4 +42,29 @@ describe('dependências no contexto do editor', () => {
     expect(contexto.catalogoDasDependencias).toEqual([]);
     expect(contexto.dadosCalculadosSemDependencias).toEqual(new Set());
   });
+});
+
+it('exige resposta para o campo citado por negação em documento de grupo e em documento avulso', () => {
+  const documento = {
+    faseCodigo: 'INSCRICAO',
+    tipoDocumentoCodigo: 'COMPROVANTE',
+    obrigatorio: true,
+    quando: exibidoQuando('CAMPO', 'DIFERENTE'),
+    consequenciaDoDescumprimento: null,
+    basesLegais: null,
+  };
+  const base = { ...entradas, conteudo: conteudo({ itens: [item('CAMPO', 0, 'S1')] }) };
+  const avulso = contextoDoEditor({
+    ...base,
+    conteudo: { ...base.conteudo, documentosExigidos: [documento] },
+  });
+  const emGrupo = contextoDoEditor({
+    ...base,
+    conteudo: {
+      ...base.conteudo,
+      gruposDeDocumentos: [{ quantidadeMinima: 1, indeferimento: null, documentos: [documento] }],
+    },
+  });
+  expect(avulso.exigemResposta).toEqual(new Set(['CAMPO']));
+  expect(emGrupo.exigemResposta).toEqual(avulso.exigemResposta);
 });

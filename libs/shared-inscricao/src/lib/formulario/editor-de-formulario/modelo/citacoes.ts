@@ -249,7 +249,7 @@ function todosOsPredicados(conteudo: ConteudoDoFormulario): readonly PredicadoNo
     ...(conteudo.paginas ?? []).map((pagina) => pagina.exibicao ?? null),
     ...(conteudo.grupos ?? []).flatMap((grupo) => predicadosDasRegras(grupo.regras)),
     ...(conteudo.termos ?? []).flatMap((termo) => predicadosDasRegras(termo.regras)),
-    ...(conteudo.documentosExigidos ?? []).map((documento) => documento.quando),
+    ...todosOsDocumentosExigidos(conteudo).map((documento) => documento.quando),
   ];
 }
 
