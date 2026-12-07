@@ -238,11 +238,11 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     });
   });
 
-  test('quem concluiu por certificação escolhe o caminho do Fator e responde o município dele', async ({
+  test('quem concluiu por certificação informa o município de residência para o Fator', async ({
     page,
   }) => {
     const pedido = 'Deseja solicitar o Fator de Atenuação das Desigualdades de Acesso';
-    const caminho = pergunta(page, 'Por qual vínculo com a área você solicita o Fator');
+    const perguntaDeVinculo = pergunta(page, 'Por qual vínculo com a área você solicita o Fator');
     const municipioDoEnsinoMedio = lista(
       page,
       'Em qual município da área de influência você cursou o ensino médio',
@@ -263,33 +263,21 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         label: 'Concluí por certificação',
       });
     });
-    await test.step('a escolha do caminho só aparece com o pedido do Fator, e cada caminho pergunta o seu município', async () => {
+    await test.step('o município de residência aparece só quando o Fator é solicitado', async () => {
       await irParaSecao(page, 'Fator de Atenuação das Desigualdades de Acesso');
       // A inscrição retomada já traz a resposta anterior: o "Não" fixa o ponto de partida.
       await escolher(page, pedido, 'Não');
-      await expect(caminho).toHaveCount(0);
-      await escolher(page, pedido, 'Sim');
-      await expect(caminho).toBeVisible();
-
-      await escolher(
-        page,
-        'Por qual vínculo com a área você solicita o Fator',
-        'Cursei pelo menos um ano do ensino médio na área',
-      );
-      await expect(municipioDoEnsinoMedio).toBeVisible();
+      await expect(perguntaDeVinculo).toHaveCount(0);
+      await expect(municipioDoEnsinoMedio).toHaveCount(0);
       await expect(municipioDeResidencia).toHaveCount(0);
-
-      await escolher(
-        page,
-        'Por qual vínculo com a área você solicita o Fator',
-        'Residi na área no período do edital',
-      );
+      await escolher(page, pedido, 'Sim');
+      await expect(perguntaDeVinculo).toHaveCount(0);
       await expect(municipioDeResidencia).toBeVisible();
       await expect(municipioDoEnsinoMedio).toHaveCount(0);
       await municipioDeResidencia.selectOption({ label: MUNICIPIO_DE_RESIDENCIA_DO_FATOR });
     });
 
-    await test.step('o envio sai e o comprovante mostra as respostas do Fator', async () => {
+    await test.step('o comprovante mostra o município de residência do Fator sem códigos internos', async () => {
       // Egressa por certificação passa a ser perguntada sobre as cotas da lei: segue sem optar por elas.
       await irParaSecao(page, 'Reserva de vagas');
       await escolher(
@@ -299,7 +287,6 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       );
       await enviarPeloTeclado(page);
       await esperarComprovanteDoEnvio(page);
-      await expect(comprovante(page)).toContainText('Residi na área no período do edital');
       await expect(comprovante(page)).toContainText(MUNICIPIO_DE_RESIDENCIA_DO_FATOR);
       await esperarSemCodigoInternoForaDasModalidades(page);
     });
