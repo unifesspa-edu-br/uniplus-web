@@ -75,3 +75,10 @@ function filtrosDaVitrine(query: CertamesPublicosQuery): Record<string, string |
     q: q.length > 0 ? q : undefined,
   };
 }
+
+export function certamePublicadoRequest(basePath: string, id: string): HttpResourceRequest {
+  return {
+    url: `${basePath}${CERTAMES_PUBLICOS_PATH}/${encodeURIComponent(id)}`,
+    context: withVendorMime('certame', 1),
+  };
+}

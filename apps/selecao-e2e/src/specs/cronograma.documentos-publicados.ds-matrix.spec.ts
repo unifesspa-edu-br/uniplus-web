@@ -10,6 +10,16 @@ import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
 
 test.beforeEach(async ({ page }) => {
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
+  await page.route('**/api/selecao/certames/*', (route) =>
+    route.fulfill({
+      json: {
+        documentosExigidos: [
+          { rotulo: NOME_DOCUMENTO, modelo: null },
+          { rotulo: 'Autodeclaração étnico-racial', modelo: null },
+        ],
+      },
+    }),
+  );
 });
 
 /**
@@ -61,6 +71,7 @@ test.describe('Documentos da fase em consulta — matriz DS @ds', () => {
     await expect(detalhe.getByText('Sobre o documento')).toBeVisible();
     await expect(detalhe.getByText('Exigido em')).toBeVisible();
     await expect(detalhe.getByText('Só em Inscrição')).toBeVisible();
+    await expect(detalhe.getByText(/sem modelo|não há modelo/i)).toBeVisible();
     await expect(detalhe.locator('select, input, textarea, button')).toHaveCount(0);
 
     const transbordo = await medirTransbordoHorizontal(page);

@@ -22,6 +22,10 @@
     @if (detalhe().formulario !== null) {
       <ui-valor-em-consulta rotulo="Formulário" [valor]="detalhe().formulario" />
     }
+    <sel-modelo-guardado-na-publicacao
+      class="form-grid__full"
+      [nomeGravado]="detalhe().nomeGravado"
+    />
     <ui-valor-em-consulta rotulo="Exigido em" [valor]="detalhe().exigidoEm" />
   </div>
 </td>
