@@ -4,7 +4,10 @@
   [attr.aria-disabled]="abrindo() !== null ? 'true' : null"
   [attr.aria-busy]="abrindo() === documento().documentoAPublicarId || null"
   [attr.aria-label]="
-    (texto() ?? 'Abrir ' + tipo() + ' ' + nomeDoDocumento(documento())) + ' (abre em nova aba)'
+    (texto() ??
+      (abrindo() === documento().documentoAPublicarId
+        ? 'Abrindo… ' + tipo() + ' ' + nomeDoDocumento(documento())
+        : 'Abrir ' + tipo() + ' ' + nomeDoDocumento(documento()))) + ' (abre em nova aba)'
   "
   (click)="solicitarAbertura()"
 >

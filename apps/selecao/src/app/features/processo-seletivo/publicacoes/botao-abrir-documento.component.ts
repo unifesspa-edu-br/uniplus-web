@@ -12,7 +12,7 @@ import { nomeDoDocumento } from './apresentacao-do-ato';
 })
 export class BotaoAbrirDocumentoComponent {
   readonly documento = input.required<DocumentoDoAtoDto>();
-  readonly tipo = input.required<string>();
+  readonly tipo = input('o documento');
   readonly texto = input<string>();
   readonly abrindo = input<string | null>(null);
   readonly abrir = output<string>();
