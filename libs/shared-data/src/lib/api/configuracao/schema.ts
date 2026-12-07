@@ -1048,6 +1048,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/configuracao/modelos-documento": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarModelosPublicos"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/configuracao/ofertas-curso": {
         readonly parameters: {
             readonly query?: never;
@@ -2688,6 +2704,13 @@ export interface components {
             readonly tamanhoBytes: null | number;
             /** Format: date-time */
             readonly confirmadoEm: null | string;
+        };
+        readonly ArquivoPublicoDto: {
+            readonly formato: string;
+            /** Format: int64 */
+            readonly tamanhoEmBytes: number;
+            /** Format: uri */
+            readonly endereco: string;
         };
         readonly AtoDaProtecaoDto: {
             readonly ato: string;
@@ -4411,6 +4434,13 @@ export interface components {
             readonly ativo: boolean;
             readonly descritivo: components["schemas"]["DescritivoDoModeloDto"];
             readonly conteudo: components["schemas"]["ConteudoDoModeloDto"];
+        };
+        readonly ModeloPublicoDto: {
+            readonly nome: string;
+            readonly descricao: null | string;
+            readonly tipoDeDocumento: string;
+            readonly codigoDoTipoDeDocumento: string;
+            readonly arquivos: readonly components["schemas"]["ArquivoPublicoDto"][];
         };
         readonly MunicipioDaBaseLegalDoFadaDto: {
             readonly codigoIbge: string;
@@ -11103,6 +11133,44 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarModelosPublicos: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: {
+                readonly "If-None-Match"?: string;
+            };
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.modelo-documento.v1+json": readonly components["schemas"]["ModeloPublicoDto"][];
+                };
+            };
+            /** @description Not Modified */
+            readonly 304: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
