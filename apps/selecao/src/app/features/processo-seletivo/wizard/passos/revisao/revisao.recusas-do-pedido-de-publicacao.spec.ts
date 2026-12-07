@@ -49,7 +49,7 @@ const ANEXO_SEM_NOME: Erro = {
   message: 'O nome do anexo não serve.',
 };
 const ANEXO_REPETIDO: Erro = {
-  field: 'anexos[1].documentoId',
+  field: 'anexos',
   code: 'uniplus.selecao.anexo_do_edital.repetido',
   message: 'Há anexos repetidos.',
 };
