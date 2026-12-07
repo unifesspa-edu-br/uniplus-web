@@ -25,6 +25,14 @@ async function escolherOsAnexos(page: Page): Promise<void> {
   ]);
 }
 
+async function enviarCronograma(pagina: Page): Promise<void> {
+  await pagina.locator('#anexos-edital-arquivo').setInputFiles({
+    name: 'cronograma.pdf',
+    mimeType: TIPO_PDF,
+    buffer: Buffer.from('%PDF-1.4'),
+  });
+}
+
 test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     await prepararARevisao(page, testInfo.project.name);
@@ -70,6 +78,20 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
     await expect(nome).not.toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByText(/O nome do anexo não pode ter/)).toHaveCount(0);
     await semViolacaoNemTransbordo(page);
+  });
+
+  test('mostra a recusa recebida após a verificação', async ({ page }, testInfo) => {
+    const envios = new EnvioDeAnexosMockado();
+    envios.recusarVerificacao = true;
+    await mockarProcesso(page, { cronogramaFases: [FASE_DE_COLETA] });
+    await envios.instalar(page);
+    await page.goto(`/processo-seletivo/${PROCESSO_ID}`);
+    await irAoPasso(page, 'Revisão e publicação', testInfo);
+    await enviarCronograma(page);
+    await expect(
+      page.getByText('Este arquivo não passou na verificação de segurança.'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Tentar novamente/ })).toHaveCount(0);
   });
 
   test('em consulta, mostra como texto os anexos que a versão vigente publicou', async ({

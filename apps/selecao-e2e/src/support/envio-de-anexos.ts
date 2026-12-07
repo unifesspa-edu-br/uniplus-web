@@ -16,7 +16,7 @@ const CABECALHOS = {
 };
 
 const ROTA_DOS_DOCUMENTOS = new RegExp(
-  `/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar(/.*)?$`,
+  `/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar(/[^?]*)?(\\?.*)?$`,
 );
 const ROTA_DO_ARMAZENAMENTO = `${ARMAZENAMENTO}/anexos/*`;
 
@@ -43,6 +43,8 @@ export class EnvioDeAnexosMockado {
   readonly recebidos: BytesRecebidos[] = [];
   readonly confirmados: string[] = [];
 
+  recusarVerificacao = false;
+  private readonly documentosConfirmados = new Set<string>();
   private readonly pedidos = new Map<string, PedidoDeIniciacao>();
 
   async instalar(page: Page): Promise<void> {
@@ -55,6 +57,8 @@ export class EnvioDeAnexosMockado {
     const caminho = new URL(requisicao.url()).pathname;
     if (requisicao.method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: CABECALHOS });
+    } else if (requisicao.method() === 'GET' && this.confirmados.length > 0) {
+      await this.listar(route);
     } else if (requisicao.method() !== 'POST') {
       await route.fallback();
     } else if (caminho.endsWith('/confirmacao')) {
@@ -79,8 +83,39 @@ export class EnvioDeAnexosMockado {
       return;
     }
     this.confirmados.push(pedido.nomeArquivo);
+    this.documentosConfirmados.add(id);
+    await responderCom(route, this.documentoEmVerificacao(id, pedido), CABECALHOS);
+  }
+
+  private documentoEmVerificacao(id: string, pedido: PedidoDeIniciacao) {
+    return {
+      ...documentoConfirmadoDoEnvio(id, pedido.nomeArquivo, pedido.tipoDeMidia),
+      status: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
+      mensagem: 'Arquivo em verificação.',
+      confirmadoEm: null,
+      hashSha256: null,
+    };
+  }
+
+  private async listar(route: Route): Promise<void> {
+    const documentos = [...this.pedidos.entries()]
+      .filter(([id]) => this.documentosConfirmados.has(id))
+      .map(([id, pedido]) => this.documentoConsultado(id, pedido));
+    await responderCom(route, documentos, CABECALHOS);
+  }
+
+  private documentoConsultado(id: string, pedido: PedidoDeIniciacao) {
     const documento = documentoConfirmadoDoEnvio(id, pedido.nomeArquivo, pedido.tipoDeMidia);
-    await responderCom(route, documento, CABECALHOS);
+    return this.recusarVerificacao
+      ? {
+          ...documento,
+          status: { codigo: 'RECUSADO', rotulo: 'Recusado' },
+          mensagem: 'Este arquivo não passou na verificação de segurança.',
+          motivoDaRecusa: 'NAO_PASSOU_NA_VERIFICACAO_DE_SEGURANCA',
+          confirmadoEm: null,
+          hashSha256: null,
+        }
+      : documento;
   }
 
   private async atenderStorage(route: Route): Promise<void> {
