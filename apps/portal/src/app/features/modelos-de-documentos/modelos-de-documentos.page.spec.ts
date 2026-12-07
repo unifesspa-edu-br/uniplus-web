@@ -145,6 +145,31 @@ describe('ModelosDeDocumentosPage', () => {
     expect(tela.querySelectorAll('li')).toHaveLength(0);
   });
 
+  it('mostra a mensagem da recusa da API', async () => {
+    const fixture = await abrir();
+    TestBed.inject(HttpTestingController)
+      .expectOne(url)
+      .flush(
+        { title: 'Consulta indisponível para este pedido', status: 403, code: 'acesso_negado' },
+        {
+          status: 403,
+          statusText: 'Forbidden',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    expect((await atualizar(fixture)).textContent).toContain(
+      'Consulta indisponível para este pedido',
+    );
+  });
+
+  it('mostra a mensagem de falta de resposta em falha de conexão', async () => {
+    const fixture = await abrir();
+    TestBed.inject(HttpTestingController).expectOne(url).error(new ProgressEvent('error'));
+    expect((await atualizar(fixture)).textContent).toContain(
+      new ProblemI18nService().semResposta().title,
+    );
+  });
+
   it('orienta a tentar novamente em caso de falha', async () => {
     const tela = await comFalha();
     expect(tela.textContent).toContain(new ProblemI18nService().semResposta().title);

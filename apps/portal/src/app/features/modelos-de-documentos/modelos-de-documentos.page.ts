@@ -38,9 +38,11 @@ export class ModelosDeDocumentosPage {
   );
   protected readonly textoDoDownload = textoDoDownload;
   protected readonly leitura = acompanharLeitura({
-    falha: computed(() =>
-      this.modelos.problem() || this.modelos.error() ? this.problemI18n.semResposta().title : null,
-    ),
+    falha: computed(() => {
+      const problema = this.modelos.problem();
+      if (problema) return this.problemI18n.resolve(problema).title;
+      return this.modelos.error() ? this.problemI18n.semResposta().title : null;
+    }),
     pendente: this.modelos.isLoading,
     recarregar: () => this.modelos.reload(),
     destino: () => this.host.nativeElement.querySelector('h1'),
