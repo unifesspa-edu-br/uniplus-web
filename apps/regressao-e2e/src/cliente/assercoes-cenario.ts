@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import type { CenarioRegressao } from '../config/tipos';
 import type { ResultadoCenarioExecutado } from './execucao-cenario';
+import { descreverEnvio, recusaEsperada } from './conferencia-de-recusa';
 
 const PADRAO_SHA256 = /^[a-f0-9]{64}$/i;
 const PADRAO_CPF_MASCARADO = /^\*\*\*\.\d{3}\.\d{3}-\*\*$/;
@@ -57,18 +58,7 @@ function verificarTermos(cenario: CenarioRegressao, exec: ResultadoCenarioExecut
 }
 
 function verificarRecusa(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
-  const problema = exec.envio.problema;
-  expect(problema).toBeDefined();
-  if (cenario.expectativa.codigoErroEsperado) {
-    const codigos = [problema?.code, ...(problema?.errors ?? []).map((e) => e.code)].filter(
-      Boolean,
-    );
-    expect(codigos).toContain(cenario.expectativa.codigoErroEsperado);
-  }
-  if (cenario.expectativa.campoErroEsperado) {
-    const campos = (problema?.errors ?? []).map((e) => e.field).filter(Boolean);
-    expect(campos).toContain(cenario.expectativa.campoErroEsperado);
-  }
+  expect(recusaEsperada(exec.envio, cenario.expectativa), descreverEnvio(exec.envio)).toBe(true);
 }
 
 function verificarAceite(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
@@ -84,7 +74,7 @@ export function verificarResultadoDoCenario(
   cenario: CenarioRegressao,
   exec: ResultadoCenarioExecutado,
 ): void {
-  expect(exec.envio.status).toBe(cenario.expectativa.statusHttp);
+  expect(exec.envio.status, descreverEnvio(exec.envio)).toBe(cenario.expectativa.statusHttp);
   if (cenario.expectativa.aceita) {
     verificarAceite(cenario, exec);
     return;

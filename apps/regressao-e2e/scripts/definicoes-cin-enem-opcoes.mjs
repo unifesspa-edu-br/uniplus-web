@@ -82,7 +82,12 @@ export function cenariosDeCinEnemETermos() {
       respostas: baseRespostas({}),
       aceitarTermosObrigatorios: false,
       omitirTermoCodigo: 'CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL',
-      expectativa: { aceita: false, statusHttp: 422 },
+      expectativa: {
+        aceita: false,
+        statusHttp: 422,
+        codigoErroEsperado: 'uniplus.selecao.inscricao.termo_nao_aceito',
+        campoErroEsperado: 'INSCRICAO:CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL',
+      },
     },
   ];
 }

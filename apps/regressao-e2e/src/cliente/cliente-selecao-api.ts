@@ -1,5 +1,6 @@
 import * as crypto from 'node:crypto';
 import type { APIRequestContext } from '@playwright/test';
+import type { RegrasDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
 export interface OfertaCertameResumo {
   readonly ofertaCursoOrigemId: string;
@@ -17,6 +18,14 @@ export interface FormularioApresentadoDto {
   readonly codigo: string;
   readonly formulario?: {
     readonly termos?: readonly TermoApresentadoDto[];
+    readonly coleta: { readonly itens: readonly { readonly dadoCodigo: string }[] };
+    readonly regras: RegrasDoFormulario;
+    readonly pressupostos?: {
+      readonly datasDeReferenciaDosDados?: readonly {
+        readonly dado: string;
+        readonly data: string;
+      }[];
+    };
   };
 }
 
