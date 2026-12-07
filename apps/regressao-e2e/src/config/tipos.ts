@@ -15,7 +15,7 @@ export interface ConfiguracaoAmbienteRegressao {
   readonly ambiente: AmbienteRegressao;
   readonly apiBaseUrl: string;
   readonly portalBaseUrl: string;
-  readonly oidcTokenUrl: string;
+  readonly oidcIssuerUrl: string;
   readonly oidcClientId: string;
   readonly modo: ModoExecucaoRegressao;
   readonly processoIdPsr?: string;

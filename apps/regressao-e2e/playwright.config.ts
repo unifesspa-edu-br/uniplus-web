@@ -27,12 +27,15 @@ export default defineConfig({
       name: 'guardas-locais',
       testMatch: /guardas-e-cenarios\.spec\.ts$/,
     },
+    { name: 'preparo', testMatch: /preparo\.setup\.ts$/ },
     {
       name: 'api-regressao',
+      dependencies: ['preparo'],
       testMatch: /.*\.api\.spec\.ts$/,
     },
     {
       name: 'tela-regressao',
+      dependencies: ['preparo'],
       testMatch: /.*\.ui\.spec\.ts$/,
       use: {
         ...devices['Desktop Chrome'],

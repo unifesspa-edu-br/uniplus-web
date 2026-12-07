@@ -70,7 +70,7 @@ jobs:
         run: |
           if [ -z "$PROCESSO_ID_PSR" ] || [ -z "$PROCESSO_ID_MEDICINA" ]; then
             echo "Erro: para executar '${{ inputs.projeto }}' no GitHub Actions, informe processo_id_psr e processo_id_medicina nos inputs ou nas variáveis do ambiente hml (REGRESSAO_PROCESSO_ID_PSR e REGRESSAO_PROCESSO_ID_MEDICINA)." >&2
-            echo "O modo de criação isolada a partir dos documentos v1 locais requer REGRESSAO_FONTE_V1_DIR em execução local." >&2
+            echo "A criação isolada requer REGRESSAO_DOCUMENTO_PSR e REGRESSAO_DOCUMENTO_MEDICINA em execução local." >&2
             exit 1
           fi
 
@@ -79,7 +79,7 @@ jobs:
           REGRESSAO_AMBIENTE: ${{ inputs.ambiente }}
           REGRESSAO_API_URL: ${{ vars.REGRESSAO_API_URL }}
           REGRESSAO_PORTAL_URL: ${{ vars.REGRESSAO_PORTAL_URL }}
-          REGRESSAO_OIDC_TOKEN_URL: ${{ vars.REGRESSAO_OIDC_TOKEN_URL }}
+          REGRESSAO_OIDC_ISSUER_URL: ${{ vars.REGRESSAO_OIDC_ISSUER_URL }}
           REGRESSAO_OIDC_CLIENT_ID: ${{ vars.REGRESSAO_OIDC_CLIENT_ID }}
           REGRESSAO_ADMIN_USUARIO: ${{ secrets.REGRESSAO_ADMIN_USUARIO }}
           REGRESSAO_ADMIN_SENHA: ${{ secrets.REGRESSAO_ADMIN_SENHA }}
