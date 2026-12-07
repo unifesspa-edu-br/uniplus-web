@@ -76,15 +76,27 @@ describe('Consultas aos modelos dentro da fase', () => {
     expect(consultas(tela)).toBe(2);
   });
 
-  it('não consulta modelos no processo publicado', () => {
+  it('não consulta modelos no processo publicado', async () => {
     preparar(tela);
+    tela.exigencias().escreverExigencia(identificadorDaRegra(tela.exigencias(), ID_CPF), {
+      tipoDocumentoNome: 'CPF',
+    });
     tela.store.remoteSnapshot.set({
+      id: 'processo-publicado',
       situacao: {
         codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
         rotulo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
       },
     } as unknown as ProcessoSeletivoDto);
     tela.detectar();
+    await Promise.resolve();
+    tela.controller
+      .expectOne((pedido) => pedido.url.endsWith('/api/selecao/certames/processo-publicado'))
+      .flush({ documentosExigidos: [{ rotulo: 'CPF', modelo: null }] });
+    await Promise.resolve();
+    tela.detectar();
+    const detalhe = tela.nativo.querySelector('[role="group"][aria-label="Detalhe de CPF"]');
+    expect(detalhe?.textContent).toContain('Sem modelo');
     expect(tela.nativo.querySelectorAll('sel-modelo-ativo')).toHaveLength(0);
     expect(consultas(tela)).toBe(0);
   });
