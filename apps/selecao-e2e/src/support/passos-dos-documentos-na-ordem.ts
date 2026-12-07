@@ -30,9 +30,12 @@ async function abrirOsCamposDoDocumento(page: Page, nome: string): Promise<void>
   if ((await alternar.getAttribute('aria-expanded')) !== 'true') await alternar.click();
 }
 
+/** Só volta no passo seguinte, ao qual a tela avança depois de concluir a gravação deste. */
 export async function gravarEAvancar(page: Page): Promise<void> {
+  const titulo = page.getByRole('heading', { level: 1 });
+  const passoGravado = (await titulo.textContent()) ?? '';
   await page.getByRole('button', { name: /Gravar e avançar|Próximo/ }).click();
-  await expect(page.getByText('Salvando…')).toBeHidden({ timeout: 30_000 });
+  await expect(titulo).not.toHaveText(passoGravado, { timeout: 30_000 });
 }
 
 export async function conferirAvisoDeDocumentosPendentes(
