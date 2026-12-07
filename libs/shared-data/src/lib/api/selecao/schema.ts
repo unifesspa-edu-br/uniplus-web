@@ -24,6 +24,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/edital/anexos": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarAnexosDoEdital"];
+        readonly put: operations["DefinirAnexosDoEdital"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/atos": {
         readonly parameters: {
             readonly query?: never;
@@ -115,6 +131,22 @@ export interface paths {
         readonly put?: never;
         readonly post: operations["ConfirmarEnvioDeDocumentoAPublicar"];
         readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/documentos-a-publicar/{documentoAPublicarId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete: operations["RemoverDocumentoAPublicar"];
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -1885,6 +1917,16 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly nome: string;
         };
+        readonly AnexoDoEditalDto: {
+            /** Format: uuid */
+            readonly documentoId: string;
+            readonly nome: string;
+            /** Format: int32 */
+            readonly ordem: number;
+            readonly nomeArquivo: string;
+            readonly formato: components["schemas"]["FormatoDeDocumento"];
+            readonly situacao: components["schemas"]["StatusArquivoEnviado"];
+        };
         readonly AnexoDoEditalRequest: {
             /**
              * Format: uuid
@@ -2830,6 +2872,9 @@ export interface components {
             readonly codigo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly versao: string;
+        };
+        readonly DefinirAnexosDoEditalRequest: {
+            readonly anexos: readonly components["schemas"]["AnexoDoEditalRequest"][];
         };
         readonly DefinirAtendimentoEspecializadoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhuma. */
@@ -4545,7 +4590,7 @@ export interface components {
             readonly chave: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Tipo de documento
-             * @description Código do tipo de documento no catálogo, de 1 a 60 caracteres. A falta não impede salvar o rascunho: o documento é válido na forma, e a regra de negócio vale quando a configuração é conferida.
+             * @description Código do tipo de documento no catálogo, de 1 a 50 caracteres. A falta não impede salvar o rascunho: o documento é válido na forma, e a regra de negócio vale quando a configuração é conferida.
              */
             readonly tipoDocumentoCodigo?: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
             /**
@@ -6107,6 +6152,17 @@ export interface components {
          * @enum {string}
          */
         readonly FormaDoValorDoItemCodigo: FormaDoValorDoItemCodigo;
+        readonly FormatoDeDocumento: {
+            readonly codigo: components["schemas"]["FormatoDeDocumentoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `DOCX`: DOCX — Documento de texto em formato DOCX.
+         *     - `ODT`: ODT — Documento de texto em formato ODT.
+         *     - `PDF`: PDF — Documento em formato PDF.
+         * @enum {string}
+         */
+        readonly FormatoDeDocumentoCodigo: FormatoDeDocumentoCodigo;
         readonly FormatoDoArquivoDoModelo: {
             readonly codigo: components["schemas"]["FormatoDoArquivoDoModeloCodigo"];
             readonly rotulo: string;
@@ -7604,7 +7660,6 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly ato: components["schemas"]["DadosDoAtoRequest"];
             readonly numero?: null | string;
-            readonly anexos?: null | readonly components["schemas"]["AnexoDoEditalRequest"][];
             /** Format: date-time */
             readonly periodoInscricaoInicio?: null | string;
             /** Format: date-time */
@@ -8703,6 +8758,157 @@ export interface operations {
             };
         };
     };
+    readonly ListarAnexosDoEdital: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.anexo-do-edital.v1+json": readonly components["schemas"]["AnexoDoEditalDto"][];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly DefinirAnexosDoEdital: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["DefinirAnexosDoEditalRequest"];
+                readonly "text/json": components["schemas"]["DefinirAnexosDoEditalRequest"];
+                readonly "application/*+json": components["schemas"]["DefinirAnexosDoEditalRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": readonly components["schemas"]["AnexoDoEditalDto"][];
+                    readonly "application/json": readonly components["schemas"]["AnexoDoEditalDto"][];
+                    readonly "text/json": readonly components["schemas"]["AnexoDoEditalDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado: releia o estado do processo e envie de novo. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarAtosDoProcesso: {
         readonly parameters: {
             readonly query?: never;
@@ -9319,6 +9525,72 @@ export interface operations {
             };
             /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
             readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RemoverDocumentoAPublicar: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly documentoAPublicarId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -18377,6 +18649,11 @@ export enum FormaDoValorDoItemCodigo {
     OPCAO = "OPCAO",
     OPCOES = "OPCOES",
     ENDERECO = "ENDERECO"
+}
+export enum FormatoDeDocumentoCodigo {
+    DOCX = "DOCX",
+    ODT = "ODT",
+    PDF = "PDF"
 }
 export enum FormatoDoArquivoDoModeloCodigo {
     PDF = "PDF",

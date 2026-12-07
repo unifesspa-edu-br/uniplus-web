@@ -206,7 +206,7 @@ describe('comoComandoDePublicacao — ano do ato', () => {
 });
 
 describe('comoComandoDePublicacao — anexos', () => {
-  it('leva os anexos confirmados com documento e nome de exibição', () => {
+  it('não inclui anexos no pedido de publicação', () => {
     const draft = draftVazio();
     draft.publicacao.ato.ano = '2027';
     draft.publicacao.anexos = [
@@ -220,8 +220,6 @@ describe('comoComandoDePublicacao — anexos', () => {
       },
     ];
 
-    expect(comoComandoDePublicacao(draft, DOCUMENTO_ID).anexos).toEqual([
-      { documentoId: 'doc-a', nome: 'Cronograma' },
-    ]);
+    expect(comoComandoDePublicacao(draft, DOCUMENTO_ID)).not.toHaveProperty('anexos');
   });
 });

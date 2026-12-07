@@ -28,6 +28,8 @@ export type IniciarEnvioDoDocumentoAPublicarDto =
   components['schemas']['IniciarEnvioDoDocumentoAPublicarDto'];
 export type DocumentoAPublicarDto = components['schemas']['DocumentoAPublicarDto'];
 export type AcessoDocumentoAPublicarDto = components['schemas']['AcessoDocumentoAPublicarDto'];
+export type AnexoDoEditalDto = components['schemas']['AnexoDoEditalDto'];
+export type DefinirAnexosDoEditalRequest = components['schemas']['DefinirAnexosDoEditalRequest'];
 export type AnexoDoEditalRequest = components['schemas']['AnexoDoEditalRequest'];
 export type AtoDoProcessoDto = components['schemas']['AtoDoProcessoDto'];
 export type DocumentoDoAtoDto = components['schemas']['DocumentoDoAtoDto'];
