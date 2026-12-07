@@ -2,6 +2,8 @@ import {
   isApiOk,
   type ProblemDetails,
   destinoExpirado,
+  exigirEtagDoEnvio,
+  type EnvioComEtag,
   ProblemI18nService,
 } from '@uniplus/shared-core/http';
 import type {
@@ -167,22 +169,21 @@ export class EnvioDeArquivo {
     destino: IniciarEnvioDoDocumentoAPublicarDto,
   ): Promise<boolean> {
     this.atualizar(alvo, { fase: 'enviando' });
-    const envio = await this.opcoes.envio.enviarArquivo(destino, this.opcoes.arquivo, (progress) =>
-      this.atualizar(alvo, { progress }),
+    const envio = exigirEtagDoEnvio(
+      await this.opcoes.envio.enviarArquivo(destino, this.opcoes.arquivo, (progress) =>
+        this.atualizar(alvo, { progress }),
+      ),
     );
     if (!this.vale) return false;
     return this.receberEnvio(alvo, envio);
   }
 
-  private receberEnvio(
-    alvo: AlvoDoEnvio,
-    envio: Awaited<ReturnType<EnvioDoAnexo['enviarArquivo']>>,
-  ): boolean {
-    if (envio.ok && envio.etag !== null && envio.etag !== '') {
+  private receberEnvio(alvo: AlvoDoEnvio, envio: EnvioComEtag): boolean {
+    if (envio.ok) {
       this.registrarEnvioAoStorage(alvo, envio.etag);
       return true;
     }
-    this.informarFalhaNoStorage(alvo, !envio.ok && envio.expirada);
+    this.informarFalhaNoStorage(alvo, envio.expirada);
     return false;
   }
 
