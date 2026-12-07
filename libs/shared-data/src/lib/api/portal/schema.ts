@@ -52,6 +52,22 @@ export interface components {
             readonly linhaDoTempo: readonly components["schemas"]["EventoDaLinhaDoTempoResponse"][];
             readonly aviso: null | string;
         };
+        readonly CorrecaoDoEventoResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do ato que corrigiu a publicação; ele pode não estar na linha do tempo.
+             */
+            readonly atoId: string;
+            /** @description Título do ato que corrigiu a publicação. */
+            readonly titulo: string;
+            /** @description Retificação quando a correção criou nova versão da configuração; errata nos demais casos. */
+            readonly natureza: components["schemas"]["NaturezaDaCorrecao"];
+            /**
+             * Format: uri
+             * @description Endereço do documento principal; nulo enquanto a cópia ao acervo não terminou ou o ato não foi divulgado.
+             */
+            readonly documentoUrl: null | string;
+        };
         readonly DocumentoDoEventoResponse: {
             readonly papel: components["schemas"]["PapelDoDocumento"];
             readonly nome: string;
@@ -75,7 +91,11 @@ export interface components {
             /** Format: uri */
             readonly documentoUrl: null | string;
             readonly documentos: readonly components["schemas"]["DocumentoDoEventoResponse"][];
+            readonly corrigidaPor?: null | components["schemas"]["CorrecaoDoEventoResponse"];
+            readonly substituidaPor?: null | components["schemas"]["SubstituicaoDoEventoResponse"];
         };
+        /** @enum {string} */
+        readonly NaturezaDaCorrecao: NaturezaDaCorrecao;
         /** @enum {string} */
         readonly PapelDoDocumento: PapelDoDocumento;
         readonly PingResponse: {
@@ -122,6 +142,25 @@ export interface components {
         };
         /** @enum {string} */
         readonly SituacaoDaInscricao: SituacaoDaInscricao;
+        readonly SubstituicaoDoEventoResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do ato que substituiu a publicação; ele pode não estar na linha do tempo.
+             */
+            readonly atoId: string;
+            /** @description Título do ato que substituiu a publicação. */
+            readonly titulo: string;
+            /**
+             * Format: date
+             * @description Data declarada no ato que substituiu a publicação.
+             */
+            readonly data: string;
+            /**
+             * Format: uri
+             * @description Endereço do documento principal; nulo enquanto a cópia ao acervo não terminou ou o ato não foi divulgado.
+             */
+            readonly documentoUrl: null | string;
+        };
         readonly TipoDoEventoResponse: {
             readonly codigo: string;
             readonly nome: string;
@@ -221,6 +260,10 @@ export interface operations {
             };
         };
     };
+}
+export enum NaturezaDaCorrecao {
+    retificacao = "retificacao",
+    errata = "errata"
 }
 export enum PapelDoDocumento {
     principal = "principal",
