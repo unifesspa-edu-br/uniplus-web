@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
  * ela declarada, porque CA-05 promete que nenhuma opção vem pré-selecionada e
  * isso não pode se confirmar só no estado cheio.
  *
- * O CI do frontend sobe Keycloak, mas não a API: os catálogos que a tela
+ * O login usa o Keycloak local preparado; os catálogos que a tela
  * consulta são materializados por rota, o que mantém o cenário determinístico.
  */
 test.describe('Cronograma — matriz DS @ds', () => {

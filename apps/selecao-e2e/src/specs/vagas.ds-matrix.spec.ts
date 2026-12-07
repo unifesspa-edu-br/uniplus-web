@@ -22,7 +22,7 @@ const RECUO_MAXIMO_NA_TELA_ESTREITA = 115;
  * acomodar. Roda em rascunho e em consulta, porque o processo publicado é o que a
  * comissão confere.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos são servidos
+ * O login usa o Keycloak local preparado; o processo e os catálogos são servidos
  * por rota, e toda outra consulta de catálogo responde vazia.
  */
 /** Na tabela (768 px ou mais) os destinos dividem a linha; em cartão cada um tem a sua. */

@@ -28,8 +28,8 @@ import {
   semNenhumCpfNaTela,
 } from '../support/passos-da-tela-de-notas-do-enem';
 
-/** Tela de notas do ENEM do processo (UNI-REQ-0174), com a API simulada: o CI do frontend sobe o
- * Keycloak, mas não a API. Os arquivos são gerados das personas fictícias do portal. */
+/** Tela de notas do ENEM do processo (UNI-REQ-0174), com a API simulada e o
+ * Keycloak do ambiente local preparado. Os arquivos são gerados das personas fictícias do portal. */
 
 test.describe('Notas do ENEM do processo', () => {
   test('sem edição os botões ficam desabilitados com o motivo, e nenhum POST sai', async ({

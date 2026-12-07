@@ -38,7 +38,7 @@ import {
  * homologa e a votação que ela usa quando julga recurso. Escolher uma não apaga a outra, e o que o
  * servidor guardou volta igual ao reabrir.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo, as gravações e as recusas são
+ * O login usa o Keycloak local preparado; o processo, as gravações e as recusas são
  * servidos por rota. A votação pela metade e a regra de votação exigida na publicação são recusas
  * da API; a tela só as mostra, junto do controle, com o texto que a API devolveu.
  */

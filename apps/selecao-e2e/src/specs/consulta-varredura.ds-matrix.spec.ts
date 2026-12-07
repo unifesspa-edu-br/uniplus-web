@@ -87,7 +87,7 @@ const ACOES_DE_EDICAO =
  * combinações de largura e tema da matriz DS. Em nenhum aparece controle de formulário nem ação
  * de edição — o valor gravado é lido como texto —, e o axe não acusa violação de WCAG 2.1 AA.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos que os passos leem
+ * O login usa o Keycloak local preparado; o processo e os catálogos que os passos leem
  * são servidos por rota, e toda outra consulta de catálogo responde vazia.
  */
 test.describe('Varredura da consulta — todos os passos, matriz DS @ds', () => {

@@ -21,7 +21,7 @@ import {
  * O processo publicado lê as bancas do que ficou congelado na publicação: o rótulo do tipo e a
  * posição da cópia. Mudar depois o nome do tipo no cadastro não muda o que a consulta mostra.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo publicado e o cadastro, já alterado, são
+ * O login usa o Keycloak local preparado; o processo publicado e o cadastro, já alterado, são
  * servidos por rota. Em consulta a tela só lê: não há controle ao alcance do Tab, então a ordem do
  * foco não se aplica; o axe, o reflow e a unicidade dos identificadores valem.
  */

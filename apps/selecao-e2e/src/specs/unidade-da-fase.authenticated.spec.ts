@@ -16,7 +16,7 @@ import { publicarPelaRevisao, simularOQuadroDeVagas } from '../support/publicaca
  * A unidade que responde por cada fase do cronograma, de ponta a ponta na tela: escolher a
  * unidade, publicar com a fase sem unidade, ser levado até a fase, corrigir e publicar.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo, os catálogos e as gravações são
+ * O login usa o Keycloak local preparado; o processo, os catálogos e as gravações são
  * servidos por rota, e o `PUT /cronograma-fases` e o `POST /publicacao` são capturados para
  * conferir o comando que a tela monta — o contrato de verdade entre as duas pontas.
  */

@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
  * tela: qualquer fase se subdivide em etapas, e cada etapa declara o que publica e que
  * recursos admite.
  *
- * O CI do frontend sobe Keycloak, mas não a API: os catálogos são materializados por
+ * O login usa o Keycloak local preparado; os catálogos são materializados por
  * rota, e o `PUT /etapas` é interceptado para conferir o comando que a tela monta — que
  * é o contrato de verdade entre as duas pontas.
  */

@@ -18,7 +18,7 @@ import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
  * base legal congelada e parâmetros em sub-objetos — e devolvidos ao gravar: o comando leva só o
  * identificador da base legal e os parâmetros agrupados.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos são servidos por rota,
+ * O login usa o Keycloak local preparado; o processo e os catálogos são servidos por rota,
  * e os `PUT` do Fator de Atenuação e do desempate são capturados para conferir o comando que a tela monta.
  */
 const FADA_LIDA = DETALHE_PUBLICADO.fada;

@@ -22,7 +22,7 @@ import {
  * Declaração dos tipos de decisão da fase e da etapa no Cronograma, de ponta a ponta na tela:
  * marcar, gravar, reabrir o processo e ler o que o servidor guardou, em consulta e em edição.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e as gravações são servidos por rota.
+ * O login usa o Keycloak local preparado; o processo e as gravações são servidos por rota.
  * O servidor simulado guarda o que a tela envia e o devolve em ordem alfabética do código, como a
  * API; recusa um código específico e aceita os demais, inclusive os que a tela não conhece.
  */

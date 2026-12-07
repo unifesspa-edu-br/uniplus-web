@@ -51,7 +51,7 @@ const REGRAS_POR_TIPO: Record<string, readonly unknown[]> = {
 };
 
 /**
- * Abre o passo Vagas do processo da Medicina 2027. O CI do frontend sobe Keycloak, mas não a API:
+ * Abre o passo Vagas do processo da Medicina 2027. O login usa o Keycloak local preparado;
  * o processo, os catálogos e a simulação são servidos por rota, e toda outra consulta responde
  * vazia.
  */

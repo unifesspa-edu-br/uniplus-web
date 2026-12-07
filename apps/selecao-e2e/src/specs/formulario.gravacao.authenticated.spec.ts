@@ -10,7 +10,7 @@ import {
  * edita não é regravado, o que edita segue com a apresentação e as regras em sub-objetos, e a
  * recusa do servidor aponta o campo pelo caminho aninhado.
  *
- * O CI do frontend sobe Keycloak, mas não a API: o processo e os catálogos são servidos por rota,
+ * O login usa o Keycloak local preparado; o processo e os catálogos são servidos por rota,
  * e o `PUT /formularios/INSCRICAO/itens` é capturado para conferir o comando que a tela monta.
  */
 const CAMPO_DA_PCD = /Você é pessoa com deficiência/;
