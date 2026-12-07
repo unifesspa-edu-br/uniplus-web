@@ -23,10 +23,8 @@ import { EnvioDoEdital } from '../../shared/envio-do-edital.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { RevisaoPassoComponent } from './revisao.component';
-import {
-  PublicacaoDoProcesso,
-  processoJaPublicado,
-} from './servicos/publicacao-do-processo.service';
+import { PublicacaoDoProcesso } from './servicos/publicacao-do-processo.service';
+import { processoJaPublicado } from '../../shared/processo-ja-publicado';
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000009aa';

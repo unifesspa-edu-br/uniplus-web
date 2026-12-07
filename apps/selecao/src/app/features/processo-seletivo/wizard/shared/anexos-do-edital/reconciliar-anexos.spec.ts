@@ -87,6 +87,21 @@ describe('conferência da lista guardada', () => {
     expect(revertido[1].noServidor?.nome).toBe('Novo b.pdf');
   });
 
+  it('conserva o motivo da recusa ao guardar o nome', () => {
+    const recusado = {
+      ...recebido('a'),
+      situacao: { codigo: StatusArquivoEnviadoCodigo.RECUSADO, rotulo: 'Recusado' },
+    };
+    const atual = {
+      ...reconciliarAnexos([recusado], [], [])[0],
+      mensagem: 'Arquivo protegido.',
+      nome: 'Novo',
+    };
+    expect(
+      aplicarRespostaDaLista([{ ...recusado, nome: 'Novo' }], [atual], [atual])[0].mensagem,
+    ).toBe('Arquivo protegido.');
+  });
+
   it('inclui todos os itens no servidor no pedido, mesmo pendentes', () => {
     const pendente = recebido('b');
     const recebidos = [

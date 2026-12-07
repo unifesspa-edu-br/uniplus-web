@@ -33,6 +33,7 @@ import {
   TAMANHO_MAXIMO_DO_ANEXO_MB,
   estadoDoNomeDoAnexo,
   nomeNoDownload,
+  campoDoAnexo,
   tipoDeMidiaDoAnexo,
 } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
@@ -76,11 +77,7 @@ export class AnexosDoEditalComponent {
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly idsDosAnexosNaRecusa = input<readonly string[]>([]);
   readonly leituraDoRascunho = acompanharLeitura({
-    falha: computed(() =>
-      this.lista.estado() === 'falha'
-        ? 'Não foi possível ler os anexos do edital. A publicação fica impedida até a lista carregar.'
-        : null,
-    ),
+    falha: computed(() => (this.lista.estado() === 'falha' ? this.lista.erro() : null)),
     pendente: computed(() => this.lista.estado() === 'lendo'),
     recarregar: () => {
       void this.lista.ler();
@@ -110,14 +107,14 @@ export class AnexosDoEditalComponent {
   readonly recusasDaLista = computed(() =>
     this.recusas().filter((recusa) => {
       if (!recusa.campo.startsWith('anexos')) return false;
-      const posicao = /^anexos\[(\d+)\]/.exec(recusa.campo);
-      const id = posicao ? this.idsDosAnexosNaRecusa()[Number(posicao[1])] : undefined;
+      const campo = campoDoAnexo(recusa.campo);
+      const id = campo ? this.idsDosAnexosNaRecusa()[campo.posicao] : undefined;
       return !id || !this.anexos().some((anexo) => anexo.documentoAPublicarId === id);
     }),
   );
   readonly guardados = computed(() => this.anexos().filter((anexo) => !!anexo.noServidor));
 
-  /** O envio só começa com o processo criado; a gravação em curso e a consulta o travam. */
+  readonly podeLerAnexos = computed(() => this.permissoes.tem(PERMISSAO.selecao.processosPublicar));
   readonly semProcesso = computed(() => this.store.processoSeletivoId() === null);
   readonly bloqueado = computed(
     () =>
@@ -127,13 +124,12 @@ export class AnexosDoEditalComponent {
       !this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
 
-  /** Os anexos na forma que a lista do `ui-file-upload` exibe. */
   readonly itens = computed<readonly ArquivoEmEnvio[]>(() =>
     this.anexos().map((anexo) => ({
       id: anexo.id,
       nome: anexo.nomeArquivo,
       fase: this.faseDoItem(anexo),
-      detalhe: `${anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo)} · ${anexo.noServidor?.situacao.rotulo ?? anexo.fase}`,
+      detalhe: this.detalheDoItem(anexo),
       progresso: anexo.progress,
       mensagem: this.mensagemDoItem(anexo),
       podeTentarDeNovo: this.podeRetomar(anexo),
@@ -141,7 +137,6 @@ export class AnexosDoEditalComponent {
     })),
   );
 
-  /** O que a consulta lista: o publicado pela versão vigente ou, antes disso, o rascunho. */
   readonly listaDeConsulta = computed<readonly AnexoEmConsulta[]>(() => {
     if (this.publicado()) {
       const lidos = this.publicados();
@@ -152,7 +147,7 @@ export class AnexosDoEditalComponent {
       documentoAPublicarId: anexo.documentoAPublicarId ?? null,
       nome: anexo.nome,
       arquivo: anexo.nomeArquivo,
-      formato: `${anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo)} · ${anexo.noServidor?.situacao.rotulo ?? anexo.fase}${anexo.mensagem ? ' · ' + anexo.mensagem : ''}`,
+      formato: [this.formatoESituacao(anexo), anexo.mensagem].filter(Boolean).join(' · '),
     }));
   });
 
@@ -166,6 +161,17 @@ export class AnexosDoEditalComponent {
           this.anuncio.anunciar(this.alteracoes.anuncio());
         });
     });
+  }
+
+  private formatoESituacao(anexo: AnexoDoEdital): string {
+    const formato = anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo);
+    return [formato, anexo.noServidor?.situacao.rotulo].filter(Boolean).join(' · ');
+  }
+
+  private detalheDoItem(anexo: AnexoDoEdital): string {
+    return this.faseDoItem(anexo) === 'encerrado'
+      ? (anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo))
+      : this.formatoESituacao(anexo);
   }
 
   private mensagemDoItem(anexo: AnexoDoEdital): string | undefined {
@@ -193,7 +199,6 @@ export class AnexosDoEditalComponent {
     });
   }
 
-  /** O ui-file-upload entrega só arquivo aprovado em formato e tamanho. */
   aoEscolherArquivos(arquivos: readonly File[]): void {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null) {
@@ -250,8 +255,7 @@ export class AnexosDoEditalComponent {
   ): Promise<void> {
     for (const id of ids) {
       if (geracao !== this.store.geracao()) return;
-      await this.lista.enfileirar(() => this.executar(processoId, id));
-      if (geracao === this.store.geracao()) await this.lista.reler();
+      await this.lista.enfileirar(() => this.enviarEReler(processoId, id, geracao));
     }
   }
 
@@ -264,8 +268,12 @@ export class AnexosDoEditalComponent {
     const anexo = this.anexos().find((item) => item.id === id);
     if (processoId === null || anexo === undefined || !this.podeRetomar(anexo)) return;
     const geracao = this.store.geracao();
-    await this.lista.enfileirar(() => this.executar(processoId, id));
-    if (geracao === this.store.geracao()) await this.lista.reler();
+    await this.lista.enfileirar(() => this.enviarEReler(processoId, id, geracao));
+  }
+
+  private async enviarEReler(processoId: string, id: string, geracao: number): Promise<void> {
+    await this.executar(processoId, id);
+    if (geracao === this.store.geracao()) await this.lista.relerNaFila();
   }
 
   /**
@@ -325,7 +333,7 @@ export class AnexosDoEditalComponent {
     const geracao = this.store.geracao();
     await this.alteracoes.guardarNomes();
     if (geracao !== this.store.geracao()) return;
-    if (!this.alteracoes.impedimentos().includes('Nome ainda não guardado.')) {
+    if (!this.alteracoes.nomePendente()) {
       migrarFocoAposRenderizar(this.injector, 'guardar-nomes-anexos', 'anexos-edital-titulo');
     }
   }
@@ -335,26 +343,26 @@ export class AnexosDoEditalComponent {
     this.alterarAnexo(id, (anexo) => ({ ...anexo, nome }));
   }
 
-  /** As recusas do servidor ao nome do anexo e a ligação delas com o campo. */
   estadoDoNome(anexo: AnexoDoEdital) {
     const posicao = this.idsDosAnexosNaRecusa().indexOf(anexo.documentoAPublicarId ?? '');
     const publicacao =
       posicao < 0
         ? []
-        : this.recusas().filter(
-            (r) => r.campo === `anexos[${posicao}]` || r.campo.startsWith(`anexos[${posicao}].`),
-          );
+        : this.recusas().filter((r) => {
+            const campo = campoDoAnexo(r.campo);
+            return (
+              campo?.posicao === posicao && (campo.resto === '' || campo.resto.startsWith('.'))
+            );
+          });
     const gravacao =
       this.alteracoes.recusasPorDocumento().get(anexo.documentoAPublicarId ?? '') ?? [];
     return estadoDoNomeDoAnexo(anexo, [...publicacao, ...gravacao]);
   }
 
-  /** Como o anexo será baixado, para a dica mostrar o que o servidor entrega. */
   nomeBaixado(anexo: AnexoDoEdital): string {
     return nomeNoDownload(anexo.nome, anexo.nomeArquivo);
   }
 
-  /** Abre o anexo numa aba nova, pedindo o acesso à API no clique. */
   async abrir(documentoAPublicarId: string): Promise<void> {
     const processoId = this.store.processoSeletivoId();
     if (processoId === null || this.abrindo() !== null) return;

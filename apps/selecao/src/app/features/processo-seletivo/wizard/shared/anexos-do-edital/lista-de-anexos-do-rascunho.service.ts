@@ -1,6 +1,6 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { acompanharVerificacao, isApiOk } from '@uniplus/shared-core/http';
+import { acompanharVerificacao, isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   DocumentosEAtosDoProcessoApi,
   FinalidadeDoDocumentoCodigo,
@@ -9,7 +9,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
-import { processoJaPublicado } from '../../passos/revisao/servicos/publicacao-do-processo.service';
+import { processoJaPublicado } from '../processo-ja-publicado';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { mensagensDosAnexos } from './anexos-do-edital';
 import { anexoNaoGuardado, mesmaListaGuardada, reconciliarAnexos } from './reconciliar-anexos';
@@ -25,6 +25,9 @@ export class ListaDeAnexosDoRascunho {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly api = inject(DocumentosEAtosDoProcessoApi);
   private readonly permissoes = inject(PermissoesService);
+  private readonly problemas = inject(ProblemI18nService);
+  private readonly erroInterno = signal<string | null>(null);
+  readonly erro = this.erroInterno.asReadonly();
   private readonly estadoInterno = signal<EstadoDaLista>('nao_lida');
   private readonly pendentes = signal(0);
   private geracaoDaFila = this.store.geracao();
@@ -53,12 +56,16 @@ export class ListaDeAnexosDoRascunho {
     this.fila = Promise.resolve();
     this.pendentes.set(0);
     this.estadoInterno.set('nao_lida');
+    this.erroInterno.set(null);
   }
 
   private podeLer(): boolean {
+    return this.store.isLast() && this.podeConsultar();
+  }
+
+  private podeConsultar(): boolean {
     return (
       this.store.processoSeletivoId() !== null &&
-      this.store.isLast() &&
       !this.store.hidratando() &&
       !processoJaPublicado(this.store.remoteSnapshot()) &&
       this.permissoes.tem(PERMISSAO.selecao.processosPublicar)
@@ -109,6 +116,10 @@ export class ListaDeAnexosDoRascunho {
     return (await this.enfileirar(() => this.executarLeitura(false))) ?? false;
   }
 
+  async relerNaFila(): Promise<boolean> {
+    return this.podeConsultar() && this.executarLeitura(false);
+  }
+
   impedimentos(): string[] {
     if (!this.permissoes.tem(PERMISSAO.selecao.processosPublicar)) return [];
     return [
@@ -147,16 +158,23 @@ export class ListaDeAnexosDoRascunho {
 
   private async obterLeitura(ignorarFalha = false): Promise<Leitura | null> {
     const id = this.store.processoSeletivoId();
+    if (id === null || !this.podeConsultar()) return null;
     const geracao = this.store.geracao();
-    if (id === null || !this.podeLer()) return null;
     try {
       const resposta = await firstValueFrom(this.api.listarAnexosDoEdital(id));
       if (geracao !== this.store.geracao()) return null;
-      if (!isApiOk(resposta)) return this.falhou(ignorarFalha);
+      if (!isApiOk(resposta))
+        return this.falhou(ignorarFalha, this.problemas.resolve(resposta.problem).title);
       return await this.completarLeitura(id, resposta.data, ignorarFalha);
-    } catch {
-      return geracao === this.store.geracao() ? this.falhou(ignorarFalha) : null;
+    } catch (erro) {
+      return this.falhaNaGeracao(geracao, ignorarFalha, erro);
     }
+  }
+
+  private falhaNaGeracao(geracao: number, ignorarFalha: boolean, erro: unknown): null {
+    return geracao === this.store.geracao()
+      ? this.falhou(ignorarFalha, this.problemas.mensagemDaFalha(erro))
+      : null;
   }
 
   private async completarLeitura(
@@ -165,21 +183,32 @@ export class ListaDeAnexosDoRascunho {
     ignorarFalha: boolean,
   ): Promise<Leitura | null> {
     const geracao = this.store.geracao();
-    const documentos = await this.documentosNaoConfirmados(id, anexos);
+    const documentos = await this.documentosNaoConfirmados(id, anexos, ignorarFalha);
     if (geracao !== this.store.geracao()) return null;
-    return documentos === null ? this.falhou(ignorarFalha) : { anexos, documentos };
+    return documentos === null ? null : { anexos, documentos };
   }
 
-  private async documentosNaoConfirmados(id: string, anexos: readonly AnexoDoEditalDto[]) {
+  private async documentosNaoConfirmados(
+    id: string,
+    anexos: readonly AnexoDoEditalDto[],
+    ignorarFalha: boolean,
+  ) {
     if (anexos.every((item) => item.situacao.codigo === 'CONFIRMADO')) return [];
     const resposta = await firstValueFrom(
       this.api.listarDocumentosAPublicar(id, FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL),
     );
-    return isApiOk(resposta) ? resposta.data : null;
+    return isApiOk(resposta)
+      ? resposta.data
+      : this.falhou(ignorarFalha, this.problemas.resolve(resposta.problem).title);
   }
 
-  private falhou(ignorarFalha: boolean): null {
-    if (!ignorarFalha) this.estadoInterno.set('falha');
+  private falhou(ignorarFalha: boolean, mensagem: string): null {
+    if (!ignorarFalha) {
+      this.erroInterno.set(
+        `Não foi possível ler os anexos do edital. ${mensagem} A publicação fica impedida até a lista carregar.`,
+      );
+      this.estadoInterno.set('falha');
+    }
     return null;
   }
 
@@ -187,6 +216,7 @@ export class ListaDeAnexosDoRascunho {
     this.store.projetarSecao('publicacao', {
       anexos: reconciliarAnexos(leitura.anexos, this.anexos(), leitura.documentos),
     });
+    this.erroInterno.set(null);
     this.estadoInterno.set('lida');
   }
 }

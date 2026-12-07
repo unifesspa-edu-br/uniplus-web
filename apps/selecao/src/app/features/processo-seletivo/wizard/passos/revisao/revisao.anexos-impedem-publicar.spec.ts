@@ -59,7 +59,28 @@ describe('Revisão dos anexos antes de publicar', () => {
       .flush({}, { status: 503, statusText: 'Indisponível' });
     expect(await resultado).toMatchObject({
       valid: false,
-      messages: [expect.stringContaining('Não foi possível ler')],
+      messages: [expect.stringContaining('O servidor não está respondendo')],
+    });
+    cenario.controller.expectNone(ROTA_PUBLICACAO);
+  });
+
+  it('mostra o título da recusa da leitura antes de publicar', async () => {
+    await preparar();
+    const resultado = cenario.componente.persistir();
+    await flushMicrotasks();
+    cenario.controller.expectOne(ROTA_ANEXOS).flush(
+      { status: 403, title: 'Lista indisponível para este processo.', code: 'recusa' },
+      {
+        status: 403,
+        statusText: 'Recusado',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    expect(await resultado).toMatchObject({
+      valid: false,
+      messages: [
+        'Não foi possível ler os anexos do edital. Lista indisponível para este processo. A publicação fica impedida até a lista carregar.',
+      ],
     });
     cenario.controller.expectNone(ROTA_PUBLICACAO);
   });

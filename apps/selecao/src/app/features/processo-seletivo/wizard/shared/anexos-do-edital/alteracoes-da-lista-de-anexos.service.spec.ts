@@ -185,6 +185,17 @@ it.each([404, 409, 422])('mantém anexo e relê após recusa %i na retirada', as
   expect(c.lista.reler).toHaveBeenCalledOnce();
 });
 
+it('limpa o aviso da retirada após nova tentativa bem-sucedida', async () => {
+  const c = cenario();
+  c.api.removerDocumentoAPublicar
+    .mockReturnValueOnce(of(falha(409)))
+    .mockReturnValueOnce(of({ ok: true }));
+  await c.servico.retirar('a');
+  expect(c.servico.avisoDaLista()).toContain('Falha 409');
+  await c.servico.retirar('a');
+  expect(c.servico.avisoDaLista()).toEqual([]);
+});
+
 it('mantém o anexo em falha de rede na retirada', async () => {
   const c = cenario();
   c.api.removerDocumentoAPublicar.mockReturnValue(throwError(() => new Error('rede')));

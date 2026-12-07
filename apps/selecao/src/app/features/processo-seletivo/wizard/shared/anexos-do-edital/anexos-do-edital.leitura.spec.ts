@@ -11,13 +11,20 @@ import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.servi
 
 const estado = signal<'nao_lida' | 'lendo' | 'falha' | 'lida'>('nao_lida');
 const retirar = vi.fn();
-const lista = { estado, ler: vi.fn(), reler: vi.fn(), enfileirar: vi.fn() };
+const lista = {
+  estado,
+  erro: signal('O servidor não está respondendo no momento.'),
+  ler: vi.fn(),
+  reler: vi.fn(),
+  enfileirar: vi.fn(),
+};
 const alteracoes = {
   retiradaConcluida: signal(null),
   anuncio: signal(''),
   avisoDaLista: signal([]),
   recusasPorDocumento: signal(new Map()),
   impedimentos: () => [],
+  nomePendente: signal(false),
   guardarNomes: vi.fn(),
   retirar,
 };
@@ -47,7 +54,7 @@ describe('leitura dos anexos na tela', () => {
     expect(host.textContent).not.toContain('Nenhum anexo no edital.');
     estado.set('falha');
     fixture.detectChanges();
-    expect(host.textContent).toContain('Não foi possível ler os anexos do edital');
+    expect(host.textContent).toContain('O servidor não está respondendo no momento.');
     expect(host.textContent).not.toContain('Nenhum anexo no edital.');
     estado.set('lida');
     fixture.detectChanges();
@@ -87,7 +94,7 @@ it.each(motivos)('mostra formato e situação %s', (codigo, rotulo, fase) => {
   const fixture = TestBed.createComponent(AnexosDoEditalComponent);
   fixture.detectChanges();
   const item = fixture.componentInstance.itens()[0];
-  expect(item.detalhe).toContain(`PDF · ${rotulo}`);
+  expect(item.detalhe).toBe(codigo === 'EM_VERIFICACAO' ? `PDF · ${rotulo}` : 'PDF');
   expect(item.podeRetirar).toBe(true);
   if (codigo !== 'EM_VERIFICACAO') expect(item.fase).toBe('encerrado');
   if (codigo === 'RECUSADO') expect(item.mensagem).toBe('Recusado. Arquivo protegido.');
@@ -287,7 +294,7 @@ describe('leitura da lista do servidor', () => {
   it.each([false, true])('não mostra lista vazia em falha nem em consulta=%s', async (consulta) => {
     api.listarAnexosDoEdital.mockReturnValue(throwError(() => new Error('rede')));
     const c = await montarComLeitura(consulta);
-    expect(c.host.textContent).toContain('Não foi possível ler os anexos do edital');
+    expect(c.host.textContent).toContain('O servidor não está respondendo no momento.');
     expect(c.host.textContent).not.toContain('Nenhum anexo no edital.');
     api.listarAnexosDoEdital.mockReturnValue(of({ ok: true, data: [] }));
     const botao = [...c.host.querySelectorAll('button')].find((b) =>
@@ -301,8 +308,33 @@ describe('leitura da lista do servidor', () => {
     await tick();
     c.fixture.detectChanges();
     expect(c.host.textContent).toContain('Nenhum anexo no edital.');
-    expect(c.host.textContent).not.toContain('Não foi possível ler os anexos do edital');
+    expect(c.host.textContent).not.toContain('O servidor não está respondendo no momento.');
     expect(document.activeElement?.id).toBe('anexos-edital-titulo');
+  });
+
+  it('mostra na tela o título da recusa da leitura', async () => {
+    api.listarAnexosDoEdital.mockReturnValue(
+      of({
+        ok: false,
+        status: 403,
+        problem: {
+          status: 403,
+          title: 'Acesso à lista recusado.',
+          code: 'teste',
+          type: '',
+          traceId: '',
+        },
+      }),
+    );
+    const c = await montarComLeitura();
+    expect(c.host.textContent).toContain('Acesso à lista recusado.');
+  });
+
+  it('informa na tela a falta de permissão para ler anexos', async () => {
+    permissao = false;
+    const c = await montarComLeitura();
+    expect(c.host.textContent).toContain('Você não tem permissão para ler os anexos do edital.');
+    expect(c.host.textContent).not.toContain('Lendo os anexos do edital');
   });
 
   it('não lê, grava nem retira quando falta permissão', async () => {
