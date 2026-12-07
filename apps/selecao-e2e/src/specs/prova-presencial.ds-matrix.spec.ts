@@ -3,6 +3,7 @@ import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PROCESSO_PUBLICADO_DA_MEDICINA } from '../fixtures/consulta-da-medicina';
 import { ApiDaProvaPresencial, MARABA, PALMAS } from '../support/api-da-prova-presencial';
 import { irAoPasso } from '../support/navega-passo';
+import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
@@ -180,9 +181,7 @@ async function abrir(
 }
 
 async function escolher(page: Page, nome: string): Promise<void> {
-  const opcao = page.getByRole('radio', { name: new RegExp(nome) });
-  await page.locator('label.radio').filter({ has: opcao }).click();
-  await expect(opcao).toBeChecked();
+  await marcarOpcao(page, page.getByRole('radio', { name: new RegExp(nome) }));
 }
 
 async function adicionar(page: Page, termo: string, nome: string): Promise<void> {

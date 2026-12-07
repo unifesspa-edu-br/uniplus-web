@@ -16,6 +16,7 @@ import { capturarAsExigencias } from './api-das-exigencias-do-processo';
 import { identificadoresDe } from './medicoes-do-passo';
 import { elementosForaDoCartao } from './limites-do-cartao';
 import { irAoPasso } from './navega-passo';
+import { marcarOpcao } from './opcoes-do-design-system';
 import { responder, responderCatalogos } from './responder';
 import { medirTransbordoHorizontal } from './rolagem-do-editor';
 import { instalarPreferencia, temaDoProject } from './tema';
@@ -51,12 +52,9 @@ async function responderDetalhe(page: Page): Promise<void> {
 export async function combinarDocumentos(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Combinar documentos' }).click();
   for (const nome of NOMES_DOS_DOCUMENTOS)
-    await page
-      .getByRole('checkbox', { name: nome, exact: true })
-      .locator('xpath=ancestor::label')
-      .click();
+    await marcarOpcao(page, page.getByRole('checkbox', { name: nome, exact: true }));
   await page.getByRole('button', { name: 'Criar grupo' }).click();
-  await page.getByRole('radio', { name: 'Quantidade mínima' }).check();
+  await marcarOpcao(page, page.getByRole('radio', { name: 'Quantidade mínima' }));
   await page.getByRole('spinbutton', { name: 'Quantidade mínima' }).fill('1');
 }
 

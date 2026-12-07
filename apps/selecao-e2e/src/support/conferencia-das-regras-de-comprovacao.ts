@@ -6,6 +6,7 @@ import {
   conferirAxe,
   tabularAte,
 } from './cenario-das-regras-de-comprovacao';
+import { marcarOpcao, rotuloDaOpcao } from './opcoes-do-design-system';
 
 const COMBINACAO_ESPERADA = {
   forma: 'QUANTIDADE_MINIMA_DE_ITENS',
@@ -27,9 +28,7 @@ export async function conferirRecusaDosFormatos(page: Page): Promise<void> {
   const formatos = page.getByRole('group', { name: 'Formatos aceitos' });
   await expect(formatos).toContainText('Formato não reconhecido.');
   await conferirAcessibilidade(page);
-  await formatos
-    .locator('label', { has: page.getByRole('checkbox', { name: 'PNG', exact: true }) })
-    .click();
+  await rotuloDaOpcao(page, page.getByRole('checkbox', { name: 'PNG', exact: true })).click();
   await expect(formatos).not.toContainText('Formato não reconhecido.');
   await conferirAcessibilidade(page);
 }
@@ -50,10 +49,10 @@ export async function gravarEConferirCombinacao(
 
 export async function escolherFormatos(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'RG', exact: true }).click();
-  await page.getByLabel('Qualquer formato').check();
-  await page.getByLabel('Somente estes formatos').check();
-  await page.getByLabel('PDF', { exact: true }).check();
-  await page.getByLabel('PNG', { exact: true }).check();
+  await marcarOpcao(page, page.getByLabel('Qualquer formato'));
+  await marcarOpcao(page, page.getByLabel('Somente estes formatos'));
+  await marcarOpcao(page, page.getByLabel('PDF', { exact: true }));
+  await marcarOpcao(page, page.getByLabel('PNG', { exact: true }));
   await page.getByLabel('Tamanho máximo da exigência (MB), opcional').fill('5');
   await page.getByLabel('Tamanho máximo para PDF (MB), opcional').fill('5');
   await page.getByLabel('Tamanho máximo para PNG (MB), opcional').fill('5');

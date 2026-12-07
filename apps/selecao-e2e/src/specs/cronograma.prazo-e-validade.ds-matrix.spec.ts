@@ -12,6 +12,7 @@ import {
   preencherPrazo,
   recusarValorDoPrazo,
 } from '../support/conferencia-do-prazo-e-da-validade';
+import { marcarOpcao } from '../support/opcoes-do-design-system';
 
 const PRAZO_DE_TRINTA_DIAS = {
   escolha: 'COM_PRAZO',
@@ -41,6 +42,26 @@ const VALIDADE_EM_DATA_ESPECIFICA = {
 };
 
 test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () => {
+  test('mostra cada opção do documento em sua própria linha', async ({ page }, testInfo) => {
+    await prepararCenario(page, testInfo);
+    await abrirDocumento(page);
+
+    for (const nome of ['Prazo de emissão', 'Validade do documento', 'Formatos aceitos']) {
+      const grupo = page.getByRole('group', { name: nome, exact: true });
+      const rotulos = grupo.locator('label').filter({ has: page.getByRole('radio') });
+      await expect(rotulos).toHaveCount(2);
+      await expect(rotulos.first()).toBeVisible();
+      await expect(rotulos.last()).toBeVisible();
+      await expect
+        .poll(async () => {
+          const primeira = await rotulos.first().boundingBox();
+          const segunda = await rotulos.last().boundingBox();
+          return primeira && segunda ? segunda.y - (primeira.y + primeira.height) : -Infinity;
+        })
+        .toBeGreaterThanOrEqual(0);
+    }
+  });
+
   test('pede as escolhas e envia nulas as escolhas ainda não feitas', async ({
     page,
   }, testInfo) => {
@@ -87,7 +108,7 @@ test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () =
     const gravadas = await prepararCenario(page, testInfo);
     await abrirDocumento(page);
     await preencherPrazo(page);
-    await page.getByLabel('Sem prazo', { exact: true }).check();
+    await marcarOpcao(page, page.getByLabel('Sem prazo', { exact: true }));
     await expect(page.getByLabel('Prazo', { exact: true })).toHaveCount(0);
     await conferirAcessibilidade(page);
     const requisitos = await gravarExigencias(page, gravadas);
@@ -97,7 +118,7 @@ test.describe('Cronograma: prazo de emissão e validade — matriz DS @ds', () =
   test('grava validade exigida em uma data específica', async ({ page }, testInfo) => {
     const gravadas = await prepararCenario(page, testInfo);
     await abrirDocumento(page);
-    await page.getByLabel('Exige documento válido', { exact: true }).check();
+    await marcarOpcao(page, page.getByLabel('Exige documento válido', { exact: true }));
     await page.getByLabel('Data de referência', { exact: true }).selectOption('DATA_ESPECIFICA');
     await page.getByLabel('Data específica').fill('2027-01-30');
     await page.getByLabel('Efeito do vencimento').selectOption('ACEITAR_COM_AVISO');

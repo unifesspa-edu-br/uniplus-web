@@ -8,6 +8,7 @@ import {
 } from '@uniplus/shared-e2e';
 import { expect } from '../fixtures/auth.fixture';
 import { irAoPasso } from '../support/navega-passo';
+import { marcarOpcao } from '../support/opcoes-do-design-system';
 import {
   escolherTipoDoProcesso,
   gravarProcesso,
@@ -161,9 +162,7 @@ async function detalhe(id: string): Promise<Detalhe> {
 }
 
 async function escolher(page: Page, nome: string): Promise<void> {
-  const opcao = page.getByRole('radio', { name: new RegExp(nome) });
-  await page.locator('label.radio').filter({ has: opcao }).click();
-  await expect(opcao).toBeChecked();
+  await marcarOpcao(page, page.getByRole('radio', { name: new RegExp(nome) }));
 }
 
 function respostaDoPut(page: Page, id: string) {
