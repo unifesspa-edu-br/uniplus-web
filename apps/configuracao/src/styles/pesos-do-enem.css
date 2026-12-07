@@ -52,6 +52,17 @@
   font-weight: var(--weight-semibold);
 }
 
+@media (max-width: 479px) {
+  .pe-grid .num-grid__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  cfg-pesos-enem-cabecalho .button-actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 @media (min-width: 1024px) {
   .pe-grid .num-grid__header {
     display: grid;

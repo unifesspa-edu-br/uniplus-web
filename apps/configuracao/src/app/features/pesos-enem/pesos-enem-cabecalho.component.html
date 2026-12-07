@@ -7,7 +7,7 @@
 <div class="button-actions">
   @if (vigente()) {
     <button
-      class="btn btn--secondary btn--sm"
+      class="btn btn--secondary btn--sm btn--quebrar-linha"
       type="button"
       [attr.aria-disabled]="cadastroIndisponivel() ? 'true' : null"
       (click)="aoCadastrar()"
@@ -16,7 +16,7 @@
     </button>
   }
   <button
-    class="btn btn--primary btn--sm"
+    class="btn btn--primary btn--sm btn--quebrar-linha"
     type="button"
     [id]="idDaEdicao()"
     [attr.aria-expanded]="editando()"
@@ -27,7 +27,7 @@
     Editar parâmetros
   </button>
   <button
-    class="btn btn--tertiary btn--sm"
+    class="btn btn--tertiary btn--sm btn--quebrar-linha"
     type="button"
     [id]="idDaRemocao()"
     [attr.aria-label]="'Remover resolução ' + resolucao()"
