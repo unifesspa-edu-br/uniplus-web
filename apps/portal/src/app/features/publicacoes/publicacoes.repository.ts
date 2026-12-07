@@ -8,6 +8,7 @@ import {
   PORTAL_BASE_PATH,
 } from '@uniplus/shared-data/portal';
 import type { CertameNaVitrineDto } from '@uniplus/shared-data/selecao';
+import type { NaturezaDaCorrecao } from '@uniplus/shared-utils';
 import { forkJoin, map, type Observable, of } from 'rxjs';
 
 import { paraDocumentos } from './documento-da-publicacao';
@@ -71,5 +72,32 @@ function paraPublicacao(evento: EventoDaLinhaDoTempoResponse): PublicacaoDoCerta
     tipo: evento.tipo.nome,
     ...(evento.descricao ? { descricao: evento.descricao } : {}),
     documentos: paraDocumentos(evento.documentos),
+    ...(evento.corrigidaPor ? { correcao: paraCorrecao(evento.corrigidaPor) } : {}),
+    ...(evento.substituidaPor ? { substituicao: paraSubstituicao(evento.substituidaPor) } : {}),
+  };
+}
+
+function paraNaturezaDaCorrecao(
+  natureza: NonNullable<EventoDaLinhaDoTempoResponse['corrigidaPor']>['natureza'],
+): NaturezaDaCorrecao {
+  return natureza;
+}
+
+function paraCorrecao(
+  correcao: NonNullable<EventoDaLinhaDoTempoResponse['corrigidaPor']>,
+): NonNullable<PublicacaoDoCertame['correcao']> {
+  return {
+    natureza: paraNaturezaDaCorrecao(correcao.natureza),
+    titulo: correcao.titulo,
+    ...(correcao.documentoUrl !== null ? { documentoUrl: correcao.documentoUrl } : {}),
+  };
+}
+
+function paraSubstituicao(
+  substituicao: NonNullable<EventoDaLinhaDoTempoResponse['substituidaPor']>,
+): NonNullable<PublicacaoDoCertame['substituicao']> {
+  return {
+    data: substituicao.data,
+    ...(substituicao.documentoUrl !== null ? { documentoUrl: substituicao.documentoUrl } : {}),
   };
 }

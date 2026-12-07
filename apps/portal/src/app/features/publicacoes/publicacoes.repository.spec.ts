@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   type CertamePublicoResponse,
+  type EventoDaLinhaDoTempoResponse,
   PapelDoDocumento,
   PORTAL_BASE_PATH,
   SituacaoDaInscricao,
@@ -159,6 +160,66 @@ describe('PublicacoesRepository', () => {
       },
     ]);
     expect(abertura.documentos).toEqual({ anexos: [] });
+  });
+
+  it('mapeia retificação com URL e errata sem URL', async () => {
+    const dados = pagina(medicina);
+    const natureza = (valor: 'retificacao' | 'errata') =>
+      valor as NonNullable<EventoDaLinhaDoTempoResponse['corrigidaPor']>['natureza'];
+    const eventos = dados.linhaDoTempo.map((evento, indice) => ({
+      ...evento,
+      corrigidaPor:
+        indice === 0
+          ? {
+              atoId: 'ato-3',
+              titulo: 'Retificação fictícia',
+              natureza: natureza('retificacao'),
+              documentoUrl: `${ACERVO}/correcao.pdf`,
+            }
+          : {
+              atoId: 'ato-4',
+              titulo: 'Errata fictícia',
+              natureza: natureza('errata'),
+              documentoUrl: null,
+            },
+    }));
+    const resultado = await buscar([medicina], () =>
+      controller.expectOne(url(medicina)).flush({ ...dados, linhaDoTempo: eventos }),
+    );
+    const publicacoes = resultado.get(medicina.processoSeletivoId)?.publicacoes ?? [];
+    expect(publicacoes[0].correcao).toEqual({
+      natureza: 'retificacao',
+      titulo: 'Retificação fictícia',
+      documentoUrl: `${ACERVO}/correcao.pdf`,
+    });
+    expect(publicacoes[1].correcao).toEqual({ natureza: 'errata', titulo: 'Errata fictícia' });
+  });
+
+  it('mapeia substituição com URL e omite os campos ausentes', async () => {
+    const dados = pagina(medicina);
+    const eventos = dados.linhaDoTempo.map((evento, indice) =>
+      indice === 0
+        ? {
+            ...evento,
+            substituidaPor: {
+              atoId: 'ato-3',
+              titulo: 'Edital substituto',
+              data: '2026-10-21',
+              documentoUrl: `${ACERVO}/novo.pdf`,
+            },
+          }
+        : { ...evento, corrigidaPor: null, substituidaPor: null },
+    );
+    const resultado = await buscar([medicina], () =>
+      controller.expectOne(url(medicina)).flush({ ...dados, linhaDoTempo: eventos }),
+    );
+    const publicacoes = resultado.get(medicina.processoSeletivoId)?.publicacoes ?? [];
+    expect(publicacoes[0].substituicao).toEqual({
+      data: '2026-10-21',
+      documentoUrl: `${ACERVO}/novo.pdf`,
+    });
+    expect(publicacoes[1]).not.toHaveProperty('correcao');
+    expect(publicacoes[1]).not.toHaveProperty('substituicao');
   });
 
   it('o aviso da linha do tempo incompleta acompanha a lista', async () => {
