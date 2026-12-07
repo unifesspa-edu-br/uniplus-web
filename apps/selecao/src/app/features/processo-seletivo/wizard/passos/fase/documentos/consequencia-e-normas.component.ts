@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ConsequenciaDoDescumprimentoCodigo } from '@uniplus/shared-data/selecao';
 import {
   NormasDoDocumentoComponent,
   type TextosDasNormas,
@@ -27,13 +28,20 @@ export class ConsequenciaENormasComponent {
   readonly bases = input.required<readonly BaseLegalConfig[]>();
   readonly opcoes = input.required<readonly OpcaoDeConsequencia[]>();
   readonly ajudaDocumento = input(false);
+  protected readonly opcaoDaOrientacao = computed(() =>
+    this.ajudaDocumento()
+      ? this.opcoes().find(
+          (opcao) => opcao.valor === ConsequenciaDoDescumprimentoCodigo.SEM_EFEITO_NO_RESULTADO,
+        )
+      : undefined,
+  );
   protected readonly descricao = computed(
     () => this.opcoes().find((opcao) => opcao.valor === this.consequencia())?.descricao,
   );
   protected readonly descritoPor = computed(
     () =>
       [
-        this.ajudaDocumento() ? this.idDaConsequencia() + '-orientacao' : null,
+        this.opcaoDaOrientacao() ? this.idDaConsequencia() + '-orientacao' : null,
         this.descricao() ? this.idDaConsequencia() + '-ajuda' : null,
         this.recusasDaConsequencia().length ? this.idDaConsequencia() + '-recusas' : null,
       ]

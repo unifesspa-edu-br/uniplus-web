@@ -18,9 +18,9 @@
       </option>
     }
   </select>
-  @if (ajudaDocumento()) {
+  @if (opcaoDaOrientacao(); as opcao) {
     <span class="field__hint" [id]="idDaConsequencia() + '-orientacao'"
-      >Para documento opcional, escolha «Sem efeito no resultado».</span
+      >Para documento opcional, escolha «{{ opcao.rotulo }}».</span
     >
   }
   <ui-ajuda-da-opcao [id]="idDaConsequencia() + '-ajuda'" [descricao]="descricao()" />
