@@ -52,6 +52,7 @@ import {
   responderALeituraDosMotivos,
   SEM_PERMISSAO_PARA_OS_MOTIVOS,
 } from '../fase/motivos/motivos-nos-passos.testing';
+import { responderModelos } from '../fase/documentos/modelos-documento.testing';
 import { FasesNoServidor } from './servicos/fases-no-servidor.service';
 import { FormularioDoCronograma } from './servicos/formulario-do-cronograma.service';
 import { GravacaoDasExigenciasDocumentais } from '../../shared/exigencias/gravacao-das-exigencias-documentais.service';
@@ -332,6 +333,7 @@ export function usarCronograma(aoMontar: (contexto: ContextoDoCronograma) => voi
   });
   afterEach(() => {
     responderALeituraDosMotivos(atual.controller);
+    responderModelos(atual.controller);
     atual.controller.verify();
   });
 }
