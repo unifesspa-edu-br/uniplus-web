@@ -19,6 +19,7 @@ import {
   type TermoApresentadoDto,
 } from './cliente-selecao-api';
 import { resolverProcessoParaExecucao } from './processo-isolado';
+import { montarRespostas } from './respostas-do-cenario';
 
 const GUID_INEXISTENTE = '00000000-0000-0000-0000-000000000099';
 
@@ -158,9 +159,9 @@ function montarCorpoSubmissao(
   cenario: CenarioRegressao,
   ofertas: { readonly primeira: string; readonly segunda: string | null },
   aceites: readonly Record<string, unknown>[],
+  respostas: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
   const espera = montarEscolhaListaDeEspera(cenario, ofertas.primeira, ofertas.segunda);
-  const respostas = { ...cenario.respostas, DATA_NASCIMENTO: cenario.dataNascimento };
   return {
     ofertaCursoId: ofertas.primeira,
     ofertaCursoSegundaOpcaoId: ofertas.segunda,
@@ -202,11 +203,11 @@ async function submeterEColetarEstadoGravado(
 }
 
 function corpoAvaliacao(
-  cenario: CenarioRegressao,
+  respostas: Readonly<Record<string, unknown>>,
   ofertas: { readonly primeira: string; readonly segunda: string | null },
 ) {
   return {
-    respostas: { ...cenario.respostas, DATA_NASCIMENTO: cenario.dataNascimento },
+    respostas,
     ofertaCursoId: ofertas.primeira,
     ofertaCursoSegundaOpcaoId: ofertas.segunda,
   };
@@ -220,9 +221,10 @@ async function avaliarInscricaoDoCenario(
 ) {
   const { inscricao, formularios } = await prepararSessaoInscricao(request, destino, token);
   const ofertas = resolverOfertasDoCenario(cenario, inscricao.escolhasDeCurso?.ofertas ?? []);
-  const corpo = corpoAvaliacao(cenario, ofertas);
+  const respostas = montarRespostas(cenario, formularios, token);
+  const corpo = corpoAvaliacao(respostas, ofertas);
   const avaliacao = await avaliarRespostas(request, destino, token, corpo);
-  return { inscricao, formularios, ofertas, avaliacao };
+  return { inscricao, formularios, ofertas, avaliacao, respostas };
 }
 
 async function avaliarESubmeter(
@@ -233,7 +235,7 @@ async function avaliarESubmeter(
 ): Promise<ResultadoCenarioExecutado> {
   const prep = await avaliarInscricaoDoCenario(request, destino, token, cenario);
   const aceites = montarAceitesDosFormularios(cenario, prep.formularios, prep.avaliacao);
-  const corpo = montarCorpoSubmissao(cenario, prep.ofertas, aceites);
+  const corpo = montarCorpoSubmissao(cenario, prep.ofertas, aceites, prep.respostas);
   const auth = { token, etag: prep.inscricao.eTag };
   const gravado = await submeterEColetarEstadoGravado(request, destino, auth, corpo);
   const termosAceitosGravados =
