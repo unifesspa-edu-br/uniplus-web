@@ -1,6 +1,6 @@
 import { campoNovo } from './catalogo-de-campos';
-import { comDadosConhecidosAntes, quemCita, quemUsaCalculadoDe } from './citacoes';
-import { nomeDoDado, recusaPorCalculadoEmUso } from './codigos';
+import { comDadosConhecidosAntes, quemCita, recusaPorCalculadoUsado } from './citacoes';
+import { nomeDoDado } from './codigos';
 import type { ContextoDaRemocao } from './contexto-do-editor';
 import { conferirOrdem } from './conferencia-de-ordem';
 import { SECAO_DADOS_BASICOS } from './constantes';
@@ -248,7 +248,11 @@ export function removerItem(
 ): ResultadoDaEdicao {
   const recusa =
     recusaPorCitacaoDireta(conteudo, dadoCodigo, contexto.nomes) ??
-    recusaPorCalculadoUsado(conteudo, dadoCodigo, contexto);
+    recusaPorCalculadoUsado(conteudo, dadoCodigo, contexto, {
+      acao: `remover “${nomeDoDado(contexto.nomes, dadoCodigo)}”`,
+      verbo: 'remover',
+      origem: 'desse campo',
+    });
   if (recusa !== null) return { ok: false, recusa };
   return { ok: true, conteudo: semOItem(conteudo, dadoCodigo) };
 }
@@ -269,20 +273,4 @@ function recusaPorCitacaoDireta(
   return quem === undefined
     ? null
     : `Não é possível remover “${nomeDoDado(nomes, dadoCodigo)}”: ${quem.descricao} cita esse campo.`;
-}
-
-function recusaPorCalculadoUsado(
-  conteudo: ConteudoDoFormulario,
-  dadoCodigo: string,
-  contexto: ContextoDaRemocao,
-): string | null {
-  const quem = quemUsaCalculadoDe(conteudo, dadoCodigo, contexto);
-  if (quem === undefined) return null;
-  return recusaPorCalculadoEmUso({
-    acao: `remover “${nomeDoDado(contexto.nomes, dadoCodigo)}”`,
-    verbo: 'remover',
-    quem: quem.descricao,
-    calculado: nomeDoDado(contexto.nomes, quem.citado),
-    origem: 'desse campo',
-  });
 }
