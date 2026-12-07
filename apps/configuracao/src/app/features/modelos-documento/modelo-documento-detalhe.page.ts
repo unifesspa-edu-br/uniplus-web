@@ -1,4 +1,4 @@
-import type { FaseDoEnvio } from '@uniplus/shared-core/http';
+import { acompanharVerificacao, type FaseDoEnvio } from '@uniplus/shared-core/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -46,6 +46,7 @@ import {
   ORIENTACAO_TROCAR_FORMATO,
   podeAtivar,
   estaAtivo,
+  haArquivoEmVerificacao,
 } from './regras-do-modelo-de-documento';
 
 @Component({
@@ -70,6 +71,7 @@ export class ModeloDocumentoDetalhePage {
   protected readonly store = inject(ModelosDocumentoStore);
   protected readonly tipos = inject(TiposParaModelosService);
   private readonly rota = inject(ActivatedRoute);
+  private readonly identificador = this.rota.snapshot.paramMap.get('id') ?? '';
   private readonly elemento = inject(ElementRef<HTMLElement>);
   protected readonly ocupado = signal(true);
   protected readonly enviado = signal(false);
@@ -101,12 +103,16 @@ export class ModeloDocumentoDetalhePage {
 
   constructor() {
     effect(() => this.sincronizarFormulario());
+    acompanharVerificacao({
+      haArquivoEmVerificacao: () => haArquivoEmVerificacao(this.store.modeloAberto()),
+      consultar: () => this.store.reconsultar(this.identificador),
+    });
     void this.iniciar();
   }
 
   private async iniciar(): Promise<void> {
     try {
-      await this.store.abrir(this.rota.snapshot.paramMap.get('id') ?? '');
+      await this.store.abrir(this.identificador);
       const modelo = this.store.modeloAberto();
       if (modelo && !this.store.acessoNegado()) {
         this.preencher(modelo);
@@ -233,7 +239,7 @@ export class ModeloDocumentoDetalhePage {
   private mostrarDesfecho(formato: string, resultado: DesfechoDoEnvioDoModelo): void {
     if (resultado.ok) {
       this.descartarEscolha();
-      this.mensagem.set('Arquivo confirmado. ' + ORIENTACAO_ACRESCENTAR_ATIVO);
+      this.mensagem.set('Arquivo enviado para verificação.');
       return;
     }
     this.atualizarItem({

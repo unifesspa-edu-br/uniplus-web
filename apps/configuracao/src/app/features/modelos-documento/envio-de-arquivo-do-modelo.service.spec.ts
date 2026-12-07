@@ -33,7 +33,9 @@ describe('envio de arquivo do modelo', () => {
       ],
     });
     api.iniciarEnvio.mockReturnValue(of(ok(inicio)));
-    storage.enviar.mockReturnValue(of(new HttpResponse({ status: 200 })));
+    storage.enviar.mockReturnValue(
+      of(new HttpResponse({ status: 200, headers: new HttpHeaders({ ETag: 'etag-do-arquivo' }) })),
+    );
     api.confirmarArquivo.mockReturnValue(of(ok(ARQUIVO)));
   });
 
@@ -50,7 +52,8 @@ describe('envio de arquivo do modelo', () => {
       nomeArquivo: 'modelo.pdf',
     });
     expect(api.iniciarEnvio.mock.calls[0][2].get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
-    expect(api.confirmarArquivo.mock.calls[0][2].get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
+    expect(api.confirmarArquivo.mock.calls[0][2]).toBe('etag-do-arquivo');
+    expect(api.confirmarArquivo.mock.calls[0][3].get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
     expect(fases).toEqual(['registrando', 'enviando', 'confirmando']);
   });
 
@@ -82,6 +85,12 @@ describe('envio de arquivo do modelo', () => {
     expect(api.confirmarArquivo).not.toHaveBeenCalled();
   });
 
+  it('não confirma quando o armazenamento não devolve ETag', async () => {
+    storage.enviar.mockReturnValue(of(new HttpResponse({ status: 200 })));
+    expect((await enviar()).ok).toBe(false);
+    expect(api.confirmarArquivo).not.toHaveBeenCalled();
+  });
+
   it('usa nova chave ao repetir o início após falha', async () => {
     api.iniciarEnvio.mockReturnValueOnce(of(falhaDeRede()));
     await enviar();
@@ -96,9 +105,9 @@ describe('envio de arquivo do modelo', () => {
     expect(api.iniciarEnvio).toHaveBeenCalledTimes(1);
     expect(storage.enviar).toHaveBeenCalledTimes(1);
     expect(api.confirmarArquivo).toHaveBeenCalledTimes(2);
-    expect(api.confirmarArquivo.mock.calls.map((chamada) => chamada.slice(0, 2))).toEqual([
-      ['m1', inicio.id],
-      ['m1', inicio.id],
+    expect(api.confirmarArquivo.mock.calls.map((chamada) => chamada.slice(0, 3))).toEqual([
+      ['m1', inicio.id, 'etag-do-arquivo'],
+      ['m1', inicio.id, 'etag-do-arquivo'],
     ]);
     expect(chave(api.confirmarArquivo, 0)).toBe(chave(api.confirmarArquivo, 1));
   });
@@ -168,5 +177,5 @@ function enviar() {
 }
 
 function chave(metodo: typeof api.iniciarEnvio, indice: number): string {
-  return metodo.mock.calls[indice][2].get(IDEMPOTENCY_KEY_TOKEN);
+  return metodo.mock.calls[indice].at(-1).get(IDEMPOTENCY_KEY_TOKEN);
 }

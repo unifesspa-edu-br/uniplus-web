@@ -1,7 +1,9 @@
 import {
   SituacaoDoModeloDeDocumentoCodigo,
+  type ArquivoDoModeloDto,
   type ModeloDeDocumentoDto,
 } from '@uniplus/shared-data/configuracao';
+import { faseDaSituacaoDoArquivo } from '@uniplus/shared-core/http';
 
 export const FORMATOS_DO_MODELO = ['PDF', 'DOCX', 'XLSX', 'ODT', 'ODS'] as const;
 export const TAMANHO_MAXIMO_DO_MODELO_MB = 10;
@@ -32,7 +34,27 @@ export const ORIENTACAO_TROCAR_FORMATO =
   'Para trocar um formato, retire o arquivo atual e envie outro neste modelo.';
 
 export function podeAtivar(modelo: ModeloDeDocumentoDto): boolean {
-  return modelo.arquivos.length > 0;
+  return arquivosConfirmados(modelo).length > 0;
+}
+
+export function arquivosParaMostrar(modelo: ModeloDeDocumentoDto): readonly ArquivoDoModeloDto[] {
+  return modelo.arquivos.filter(
+    (arquivo) => faseDaSituacaoDoArquivo(arquivo.situacao.codigo) !== null,
+  );
+}
+
+export function arquivosConfirmados(modelo: ModeloDeDocumentoDto): readonly ArquivoDoModeloDto[] {
+  return modelo.arquivos.filter(
+    (arquivo) => faseDaSituacaoDoArquivo(arquivo.situacao.codigo) === 'confirmado',
+  );
+}
+
+export function haArquivoEmVerificacao(modelo: ModeloDeDocumentoDto | null): boolean {
+  return (
+    modelo?.arquivos.some(
+      (arquivo) => faseDaSituacaoDoArquivo(arquivo.situacao.codigo) === 'verificando',
+    ) ?? false
+  );
 }
 
 export function estaAtivo(modelo: ModeloDeDocumentoDto): boolean {
@@ -40,5 +62,5 @@ export function estaAtivo(modelo: ModeloDeDocumentoDto): boolean {
 }
 
 export function podeRetirarArquivo(modelo: ModeloDeDocumentoDto): boolean {
-  return !estaAtivo(modelo) || modelo.arquivos.length > 1;
+  return !estaAtivo(modelo) || arquivosConfirmados(modelo).length > 1;
 }

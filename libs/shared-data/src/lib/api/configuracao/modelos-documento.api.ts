@@ -86,11 +86,13 @@ export class ModelosDocumentoApi {
   confirmarArquivo(
     id: string,
     arquivoId: string,
+    etag: string,
     context: HttpContext,
   ): Observable<ApiResult<ArquivoDoModeloDto>> {
+    const dados: components['schemas']['ConfirmacaoDeArquivoDoModelo'] = { etag };
     return this.http.post<ApiResult<ArquivoDoModeloDto>>(
       `${this.arquivo(id, arquivoId)}/confirmacao`,
-      null,
+      dados,
       { context },
     );
   }
@@ -102,8 +104,8 @@ export class ModelosDocumentoApi {
   acessoAoArquivo(
     id: string,
     arquivoId: string,
-  ): Observable<ApiResult<{ readonly url: string; readonly expiraEm: string }>> {
-    return this.http.get<ApiResult<{ readonly url: string; readonly expiraEm: string }>>(
+  ): Observable<ApiResult<components['schemas']['AcessoArquivoDoModeloDto']>> {
+    return this.http.get<ApiResult<components['schemas']['AcessoArquivoDoModeloDto']>>(
       `${this.arquivo(id, arquivoId)}/acesso`,
       {
         context: withVendorMime('modelo-documento', 1),

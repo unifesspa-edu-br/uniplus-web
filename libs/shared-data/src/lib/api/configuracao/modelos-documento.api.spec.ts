@@ -62,10 +62,11 @@ describe('ModelosDocumentoApi', () => {
 
   it('usa os caminhos e os métodos dos arquivos', async () => {
     const resposta = firstValueFrom(
-      api.confirmarArquivo('m/1', 'a/1', withIdempotencyKey('chave')),
+      api.confirmarArquivo('m/1', 'a/1', 'etag-do-arquivo', withIdempotencyKey('chave')),
     );
     const req = http.expectOne(`${URL}/m%2F1/arquivos/a%2F1/confirmacao`);
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ etag: 'etag-do-arquivo' });
     expect(req.request.headers.get('Idempotency-Key')).toBe('chave');
     expect(req.request.headers.get('Accept')).toBeNull();
     req.flush({ id: 'a1' });

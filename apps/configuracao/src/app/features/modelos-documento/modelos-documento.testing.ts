@@ -41,6 +41,8 @@ export const ARQUIVO = {
   formato: { codigo: FormatoDoArquivoDoModeloCodigo.PDF, rotulo: 'PDF' },
   situacao: { codigo: SituacaoDoArquivoDoModeloCodigo.CONFIRMADO, rotulo: 'Confirmado' },
   nomeArquivo: 'modelo.pdf',
+  motivoDaRecusa: null,
+  mensagem: null,
   tamanhoBytes: 4,
   confirmadoEm: '2026-01-01T00:00:00Z',
 };

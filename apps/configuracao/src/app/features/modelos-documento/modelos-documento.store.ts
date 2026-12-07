@@ -128,6 +128,15 @@ export class ModelosDocumentoStore {
     return resposta.ok;
   }
 
+  async reconsultar(id: string): Promise<void> {
+    if (!this.temPermissao()) return;
+    const modelo = this.modeloAberto();
+    if (!modelo || modelo.id !== id) return;
+    const resposta = await firstValueFrom(this.api.obter(id));
+    if (resposta.ok && this.temPermissao() && this.modeloAberto() === modelo)
+      this.modeloAberto.set(resposta.data);
+  }
+
   async criar(
     dados: DadosDoModeloDeDocumento,
     arquivos: readonly File[],
