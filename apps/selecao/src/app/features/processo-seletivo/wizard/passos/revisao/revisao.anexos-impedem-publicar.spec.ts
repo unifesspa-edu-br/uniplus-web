@@ -64,6 +64,31 @@ describe('Revisão dos anexos antes de publicar', () => {
     cenario.controller.expectNone(ROTA_PUBLICACAO);
   });
 
+  it.each([
+    ['Acesso negado', 'Acesso negado.'],
+    ['Acesso negado.', 'Acesso negado.'],
+  ])('repete ao publicar o motivo "%s" da leitura que já falhou', async (title, motivo) => {
+    await preparar();
+    const leitura = cenario.componente.persistir();
+    await flushMicrotasks();
+    cenario.controller.expectOne(ROTA_ANEXOS).flush(
+      { status: 403, title, code: 'recusa' },
+      {
+        status: 403,
+        statusText: 'Recusado',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    await leitura;
+    expect(await cenario.componente.persistir()).toMatchObject({
+      valid: false,
+      messages: [
+        `Não foi possível ler os anexos do edital. ${motivo} A publicação fica impedida até a lista carregar.`,
+      ],
+    });
+    cenario.controller.expectNone(ROTA_PUBLICACAO);
+  });
+
   it('mostra o título da recusa da leitura antes de publicar', async () => {
     await preparar();
     const resultado = cenario.componente.persistir();

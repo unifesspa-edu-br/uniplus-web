@@ -114,7 +114,6 @@ export class AnexosDoEditalComponent {
   );
   readonly guardados = computed(() => this.anexos().filter((anexo) => !!anexo.noServidor));
 
-  readonly podeLerAnexos = computed(() => this.permissoes.tem(PERMISSAO.selecao.processosPublicar));
   readonly semProcesso = computed(() => this.store.processoSeletivoId() === null);
   readonly bloqueado = computed(
     () =>

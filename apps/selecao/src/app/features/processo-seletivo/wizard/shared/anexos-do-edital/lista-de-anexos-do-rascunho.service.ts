@@ -123,15 +123,19 @@ export class ListaDeAnexosDoRascunho {
   impedimentos(): string[] {
     if (!this.permissoes.tem(PERMISSAO.selecao.processosPublicar)) return [];
     return [
-      ...(this.estado() === 'lida'
-        ? []
-        : ['A lista de anexos do edital precisa ser carregada antes de publicar.']),
+      ...this.impedimentoDaLeitura(),
       ...(this.pendentes() ? ['Aguarde a conclusão das alterações nos anexos do edital.'] : []),
       ...(this.anexos().some(anexoNaoGuardado)
         ? ['Há anexo ou nome de anexo ainda não guardado.']
         : []),
       ...mensagensDosAnexos(this.anexos()),
     ];
+  }
+
+  private impedimentoDaLeitura(): string[] {
+    if (this.estado() === 'lida') return [];
+    const falha = this.estado() === 'falha' ? this.erro() : null;
+    return [falha ?? 'A lista de anexos do edital precisa ser carregada antes de publicar.'];
   }
 
   async conferirAntesDePublicar(): Promise<boolean> {
@@ -204,8 +208,9 @@ export class ListaDeAnexosDoRascunho {
 
   private falhou(ignorarFalha: boolean, mensagem: string): null {
     if (!ignorarFalha) {
+      const motivo = /[.!?…]$/.test(mensagem) ? mensagem : `${mensagem}.`;
       this.erroInterno.set(
-        `Não foi possível ler os anexos do edital. ${mensagem} A publicação fica impedida até a lista carregar.`,
+        `Não foi possível ler os anexos do edital. ${motivo} A publicação fica impedida até a lista carregar.`,
       );
       this.estadoInterno.set('falha');
     }
