@@ -26,7 +26,9 @@ export function iniciacaoDoEnvio(documentoAPublicarId: string, tipoDeMidia: stri
 
 const DOCUMENTO_SELADO = {
   finalidade: 'ANEXO_DO_EDITAL',
-  status: 'Confirmado',
+  status: { codigo: 'CONFIRMADO', rotulo: 'Confirmado' },
+  mensagem: null,
+  motivoDaRecusa: null,
   criadoEm: '2027-01-01T00:00:00Z',
   expiraEm: PRAZO_DA_URL_ASSINADA,
   tamanhoBytes: 2048,
