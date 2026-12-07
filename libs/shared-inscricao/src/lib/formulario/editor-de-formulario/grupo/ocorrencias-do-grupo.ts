@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
-import { problemasDasOcorrencias } from '../modelo/grupos';
+import { problemasDasOcorrencias } from '../modelo/problemas-das-ocorrencias';
 import { idsDescritivos } from '../ids';
 import { type GrupoDoFormulario } from '../modelo/tipos';
 
