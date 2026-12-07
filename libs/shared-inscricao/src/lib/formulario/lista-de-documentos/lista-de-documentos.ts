@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, type TemplateRef, input } from '@an
 
 import type { ModeloDocumentalCertameDto } from '@uniplus/shared-data/selecao';
 import { TagComponent } from '@uniplus/shared-ui/components';
-import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
+import { ArquivosDoModeloComponent } from './arquivos-do-modelo.component';
 
 /** A exigência condicional vale só para quem está na situação que o edital descreve. */
 const APLICABILIDADE_CONDICIONAL = 'CONDICIONAL';
@@ -39,7 +39,7 @@ export interface DocumentoExigido {
 @Component({
   selector: 'insc-lista-de-documentos',
   standalone: true,
-  imports: [NgTemplateOutlet, TagComponent],
+  imports: [NgTemplateOutlet, TagComponent, ArquivosDoModeloComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Um cartão por documento, com a obrigatoriedade escrita na etiqueta — não só pela cor (WCAG 1.4.1).
   styles: `
@@ -78,24 +78,6 @@ export interface DocumentoExigido {
       color: var(--text-secondary);
       font-size: var(--text-sm);
     }
-    /* Sublinhado: link nu não pode depender só da cor (WCAG 1.4.1). */
-    .lista-de-documentos__modelo {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      align-self: flex-start;
-      gap: var(--space-2);
-      min-height: var(--touch-min);
-      color: var(--text-link);
-      font-weight: var(--weight-semibold);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-    }
-    .lista-de-documentos__modelo:focus-visible {
-      outline: none;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--focus-ring);
-    }
   `,
   template: `
     @if (documentos().length === 0) {
@@ -115,14 +97,11 @@ export interface DocumentoExigido {
               {{ aQuemSeAplica(documento) }} · {{ formatos(documento) }}
             </p>
             @if (documento.modelo; as modelo) {
-              @for (arquivo of modelo.arquivos; track arquivo.formato.codigo) {
-                <a class="lista-de-documentos__modelo" [href]="arquivo.urlDownload">
-                  <i class="pi pi-download" aria-hidden="true"></i>
-                  Baixar o modelo ({{ arquivo.formato.rotulo }},
-                  {{ tamanho(arquivo.tamanhoBytes) }})
-                  <span class="sr-only"> de {{ documento.rotulo }}: {{ modelo.nome }} </span>
-                </a>
-              }
+              <insc-arquivos-do-modelo
+                [modelo]="modelo"
+                [documento]="documento.rotulo"
+                [icone]="true"
+              />
             }
             @if (acao(); as acao) {
               <ng-container *ngTemplateOutlet="acao; context: { $implicit: documento }" />
@@ -134,7 +113,6 @@ export interface DocumentoExigido {
   `,
 })
 export class ListaDeDocumentosComponent {
-  protected readonly tamanho = formatarTamanhoDeArquivo;
   readonly documentos = input.required<readonly DocumentoExigido[]>();
   /** O que dizer quando a lista é vazia: só quem hospeda sabe o que a ausência significa ali. */
   readonly semDocumentos = input.required<string>();
