@@ -60,7 +60,12 @@ describe('GravacaoDoProcesso', () => {
     );
   const confirmarEdital = () =>
     gravacao.gravarRetida('confirmacaoDoEdital', (contexto) =>
-      documentosApi.confirmarEnvioDocumentoAPublicar(PROCESSO_ID, DOCUMENTO_ID, contexto),
+      documentosApi.confirmarEnvioDocumentoAPublicar(
+        PROCESSO_ID,
+        DOCUMENTO_ID,
+        'etag-do-arquivo',
+        contexto,
+      ),
     );
 
   function chaveDe(rota: string): string {

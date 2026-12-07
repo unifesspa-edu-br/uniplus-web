@@ -1,3 +1,4 @@
+import { verificacaoTermina } from '../verificacao.testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -102,7 +103,7 @@ describe('EtapasDoEnvioDoEdital', () => {
     await tick();
     controller.expectOne(URL_ASSINADA).error(new ProgressEvent('error'));
     await tick();
-    expect(etapas.anexo()?.mensagemErro).toBe(
+    expect(etapas.anexo()?.mensagem).toBe(
       'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
     );
   });
@@ -126,11 +127,13 @@ describe('EtapasDoEnvioDoEdital', () => {
       statusText: 'Created',
     });
     await tick();
-    controller.expectOne(URL_ASSINADA).flush(null);
+    controller.expectOne(URL_ASSINADA).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
-    controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`)
-      .flush({ id: DOCUMENTO_ID });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`),
+      documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
   });
 
@@ -147,7 +150,7 @@ describe('EtapasDoEnvioDoEdital', () => {
       statusText: 'Created',
     });
     await tick();
-    controller.expectOne(URL_ASSINADA).flush(null);
+    controller.expectOne(URL_ASSINADA).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
 
     const recusa = problema(503, 'uniplus.client.network_error', 'Serviço indisponível');
@@ -157,14 +160,16 @@ describe('EtapasDoEnvioDoEdital', () => {
     await tick();
 
     expect(etapas.anexo()?.fase).toBe('erro');
-    expect(etapas.anexo()?.enviado).toBe(true);
+    expect(etapas.anexo()?.etag).toBe('etag-do-arquivo');
 
     void etapas.retomar();
     await tick();
 
-    controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`)
-      .flush({ id: DOCUMENTO_ID });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`),
+      documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
 
     expect(etapas.anexo()?.fase).toBe('confirmado');
@@ -179,7 +184,7 @@ describe('EtapasDoEnvioDoEdital', () => {
     await tick();
 
     expect(etapas.anexo()?.fase).toBe('erro');
-    expect(etapas.anexo()?.mensagemErro).toBeTruthy();
+    expect(etapas.anexo()?.mensagem).toBeTruthy();
   });
 
   const SO_FALTA_CONFIRMAR = {
@@ -188,8 +193,8 @@ describe('EtapasDoEnvioDoEdital', () => {
     extension: 'pdf' as const,
     progress: 100,
     fase: 'erro' as const,
-    mensagemErro: 'Sem resposta.',
-    enviado: true,
+    mensagem: 'Sem resposta.',
+    etag: 'etag-do-arquivo',
     documentoAPublicarId: DOCUMENTO_ID,
     confirmacaoIndefinida: true,
   };
@@ -301,7 +306,7 @@ describe('EtapasDoEnvioDoEdital', () => {
       statusText: 'Created',
     });
     await tick();
-    controller.expectOne(URL_ASSINADA).flush(null);
+    controller.expectOne(URL_ASSINADA).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
 
     const inconclusiva = problema(503, 'uniplus.client.network_error', 'Sem resposta');

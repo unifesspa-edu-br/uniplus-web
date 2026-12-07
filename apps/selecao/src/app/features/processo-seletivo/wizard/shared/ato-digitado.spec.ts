@@ -14,7 +14,6 @@ function anexo(parcial: Partial<AnexoDoEdital> = {}): AnexoDoEdital {
     progress: 100,
     fase: 'confirmado',
     documentoAPublicarId: '01960000-0000-7000-0000-0000000005d1',
-    enviado: true,
     ...parcial,
   };
 }

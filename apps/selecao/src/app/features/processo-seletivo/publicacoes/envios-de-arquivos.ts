@@ -1,9 +1,10 @@
 import { computed, signal } from '@angular/core';
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import { acompanharVerificacao, isApiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import type { ArquivoEmEnvio } from '@uniplus/shared-ui/components';
 
-import type { EnvioDoAnexo } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import type { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { comSituacaoConsultada } from '../wizard/shared/situacao-do-documento-a-publicar';
 import type { AnexoConfirmado } from './pedido-do-ato';
 import {
   EnvioDeArquivo,
@@ -24,7 +25,7 @@ export interface DependenciasDosEnvios {
   readonly finalidade: FinalidadeDoDocumentoCodigo;
   /** O processo em que os arquivos são enviados; `null` enquanto não houver um. */
   readonly processoId: () => string | null;
-  readonly abrirEnvio: () => EnvioDoAnexo;
+  readonly servicoDeAnexos: Pick<AnexosDoEdital, 'abrirEnvio' | 'listarDocumentos'>;
   /** O tipo de mídia que o envio declara para o arquivo; `null` quando o formato não serve. */
   readonly tipoDeMidiaDe: (nomeArquivo: string) => string | null;
   readonly recusaDoFormato: string;
@@ -71,13 +72,32 @@ export class EnviosDeArquivos {
       nome: arquivo.nomeArquivo,
       fase: arquivo.fase,
       progresso: arquivo.progress,
-      mensagem: arquivo.mensagemErro,
+      mensagem: arquivo.mensagem,
       podeTentarDeNovo: this.podeRetomar(arquivo),
       podeRetirar: !estaEmAndamento(arquivo),
     })),
   );
 
-  constructor(private readonly dependencias: DependenciasDosEnvios) {}
+  constructor(private readonly dependencias: DependenciasDosEnvios) {
+    acompanharVerificacao({
+      haArquivoEmVerificacao: () =>
+        this.arquivos().some((arquivo) => arquivo.fase === 'verificando'),
+      consultar: () => this.consultarSituacao(),
+    });
+  }
+
+  private async consultarSituacao(): Promise<void> {
+    const processoId = this.dependencias.processoId();
+    if (processoId === null) return;
+    const resposta = await this.dependencias.servicoDeAnexos.listarDocumentos(
+      processoId,
+      this.dependencias.finalidade,
+    );
+    if (!isApiOk(resposta) || processoId !== this.dependencias.processoId()) return;
+    this.arquivos.update((atuais) =>
+      atuais.map((item) => comSituacaoConsultada(item, resposta.data)),
+    );
+  }
 
   /** O ui-file-upload entrega só arquivo aprovado em formato e tamanho. */
   escolher(arquivos: readonly File[]): void {
@@ -161,7 +181,7 @@ export class EnviosDeArquivos {
   private prepararEnvio(arquivo: File): EnvioDeArquivo {
     const geracao = this.geracao;
     return new EnvioDeArquivo({
-      envio: this.dependencias.abrirEnvio(),
+      envio: this.dependencias.servicoDeAnexos.abrirEnvio(),
       arquivo,
       finalidade: this.dependencias.finalidade,
       tipoDeMidia: this.dependencias.tipoDeMidiaDe(arquivo.name),
@@ -179,7 +199,7 @@ export class EnviosDeArquivos {
       estado: () => this.arquivoDe(id),
       atualizar: (alteracao) => this.alterar(id, (arquivo) => ({ ...arquivo, ...alteracao })),
     });
-    if (envio.foiConfirmado) this.memoria.delete(id);
+    if (envio.foiEntregueParaVerificacao) this.memoria.delete(id);
   }
 
   private arquivoDe(id: string): ArquivoDoAto | undefined {

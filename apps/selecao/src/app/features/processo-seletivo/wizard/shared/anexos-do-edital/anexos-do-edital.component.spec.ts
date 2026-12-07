@@ -1,3 +1,4 @@
+import { verificacaoTermina } from '../verificacao.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -6,6 +7,7 @@ import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { documentoConfirmado } from '../anexo-edital/anexo-edital.testing';
 import { AnexosDoEditalComponent } from './anexos-do-edital.component';
 
 const BASE = 'http://localhost:5000';
@@ -92,7 +94,7 @@ describe('AnexosDoEditalComponent', () => {
       .expectOne(ROTA_DOCUMENTOS)
       .flush(iniciacao(documentoId, url, tipo), { status: 201, statusText: 'Created' });
     await tick();
-    controller.expectOne(url).flush(null);
+    controller.expectOne(url).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
     return { confirmacao: `${ROTA_DOCUMENTOS}/${documentoId}/confirmacao` };
   }
@@ -112,24 +114,28 @@ describe('AnexosDoEditalComponent', () => {
       statusText: 'Created',
     });
     await tick();
-    controller.expectOne(URL_A).flush(null);
+    controller.expectOne(URL_A).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
     // O segundo só começa depois de o primeiro selado.
     controller.expectNone(ROTA_DOCUMENTOS);
-    controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_A}/confirmacao`)
-      .flush({ id: DOCUMENTO_A });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_A}/confirmacao`),
+      documentoConfirmado(DOCUMENTO_A, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
 
     const inicioB = controller.expectOne(ROTA_DOCUMENTOS);
     expect(inicioB.request.body).toMatchObject({ nomeArquivo: 'modelo.docx', tipoDeMidia: DOCX });
     inicioB.flush(iniciacao(DOCUMENTO_B, URL_B, DOCX), { status: 201, statusText: 'Created' });
     await tick();
-    controller.expectOne(URL_B).flush(null);
+    controller.expectOne(URL_B).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
-    controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_B}/confirmacao`)
-      .flush({ id: DOCUMENTO_B });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_B}/confirmacao`),
+      documentoConfirmado(DOCUMENTO_B, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
 
     expect(anexos().map((a) => [a.fase, a.documentoAPublicarId, a.nome])).toEqual([
@@ -196,11 +202,13 @@ describe('AnexosDoEditalComponent', () => {
       statusText: 'Created',
     });
     await tick();
-    controller.expectOne(URL_B).flush(null);
+    controller.expectOne(URL_B).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
-    controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_B}/confirmacao`)
-      .flush({ id: DOCUMENTO_B });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_B}/confirmacao`),
+      documentoConfirmado(DOCUMENTO_B, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
     expect(anexos().map((a) => a.fase)).toEqual(['erro', 'confirmado']);
   });
@@ -223,7 +231,11 @@ describe('AnexosDoEditalComponent', () => {
     void componente.retomar(anexos()[0].id);
     await tick();
     controller.expectNone(ROTA_DOCUMENTOS);
-    controller.expectOne(confirmacao).flush({ id: DOCUMENTO_A });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(confirmacao),
+      documentoConfirmado(DOCUMENTO_A, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
 
     expect(anexos()[0].fase).toBe('confirmado');
@@ -323,7 +335,11 @@ describe('AnexosDoEditalComponent', () => {
       componente.aoEscolherArquivos([arquivo('cronograma.pdf')]);
       await tick();
       const { confirmacao } = await iniciarEEnviar(DOCUMENTO_A, URL_A, 'application/pdf');
-      controller.expectOne(confirmacao).flush({ id: DOCUMENTO_A });
+      await verificacaoTermina(
+        controller,
+        controller.expectOne(confirmacao),
+        documentoConfirmado(DOCUMENTO_A, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+      );
       await tick();
       fixture.detectChanges();
     }

@@ -192,7 +192,7 @@ describe('mensagensDePublicacao', () => {
     };
 
     expect(mensagensDePublicacao(draft, DOCUMENTO_ID)).toEqual([
-      expect.stringContaining('não foi enviado por completo'),
+      expect.stringContaining('ainda não foi confirmado'),
     ]);
   });
 });

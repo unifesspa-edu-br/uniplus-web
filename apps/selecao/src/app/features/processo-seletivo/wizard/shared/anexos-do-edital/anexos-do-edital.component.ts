@@ -8,7 +8,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  abrirAcessoEmNovaAba,
+  acompanharVerificacao,
+  isApiOk,
+} from '@uniplus/shared-core/http';
 import {
   FalhaDeLeituraComponent,
   FileUploadComponent,
@@ -20,6 +25,7 @@ import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
+import { comSituacaoConsultada } from '../situacao-do-documento-a-publicar';
 import {
   EXTENSOES_DO_ANEXO,
   LIMITE_DE_ANEXOS,
@@ -115,7 +121,7 @@ export class AnexosDoEditalComponent {
       nome: anexo.nomeArquivo,
       fase: anexo.fase,
       progresso: anexo.progress,
-      mensagem: anexo.mensagemErro,
+      mensagem: anexo.mensagem,
       podeTentarDeNovo: this.podeRetomar(anexo),
       podeRetirar: !this.emAndamento(anexo) && this.store.aceitaEdicao(),
     })),
@@ -139,6 +145,23 @@ export class AnexosDoEditalComponent {
   constructor() {
     // O arquivo de um processo não vale em outro: trocar o processo em tela esquece os envios.
     effect(() => this.esquecerEnviosDoProcessoAnterior());
+    acompanharVerificacao({
+      haArquivoEmVerificacao: () => this.anexos().some((anexo) => anexo.fase === 'verificando'),
+      consultar: () => this.consultarSituacao(),
+    });
+  }
+
+  private async consultarSituacao(): Promise<void> {
+    const processoId = this.store.processoSeletivoId();
+    if (processoId === null) return;
+    const resposta = await this.servico.listarDocumentos(
+      processoId,
+      FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL,
+    );
+    if (!isApiOk(resposta) || processoId !== this.store.processoSeletivoId()) return;
+    this.store.projetarSecao('publicacao', {
+      anexos: this.anexos().map((anexo) => comSituacaoConsultada(anexo, resposta.data)),
+    });
   }
 
   private esquecerEnviosDoProcessoAnterior(): void {
@@ -238,7 +261,7 @@ export class AnexosDoEditalComponent {
     if (envio === undefined) return;
 
     await envio.executar(processoId, this.alvoDe(id));
-    if (envio.foiConfirmado) this.memoria.delete(id);
+    if (envio.foiEntregueParaVerificacao) this.memoria.delete(id);
   }
 
   /**

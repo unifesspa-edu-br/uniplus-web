@@ -305,7 +305,7 @@ export class PublicarDocumentoComponent {
       ...formato,
       finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
       processoId: () => this.processoId(),
-      abrirEnvio: () => this.envios.abrirEnvio(),
+      servicoDeAnexos: this.envios,
       explicar: (problema) => this.problemI18n.resolve(problema).title,
       nomeInicial: nomeInicialDoAnexo,
       aoEditar: () => this.recusa.set([]),

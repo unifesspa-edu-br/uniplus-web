@@ -1,7 +1,9 @@
+import { faseDaSituacaoDoArquivo } from '@uniplus/shared-core/http';
 import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 import { formatarDataBr, formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
 import type { UploadItem } from '../../processo-seletivo.models';
+import { estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 
 /**
  * Projeta o readback de um documento confirmado no shape que o passo 2 exibe, com o nome do
@@ -12,10 +14,8 @@ export function uploadItemDe(documento: DocumentoAPublicarDto): UploadItem {
     id: documento.id,
     name: documento.nomeArquivo,
     extension: 'pdf',
-    progress: 100,
-    fase: 'confirmado',
+    ...estadoPelaSituacao(documento),
     documentoAPublicarId: documento.id,
-    enviado: true,
   };
 }
 
@@ -38,14 +38,23 @@ export interface ReadbackDocumentos {
 export function classificarDocumentos(
   documentos: readonly DocumentoAPublicarDto[],
 ): ReadbackDocumentos {
-  const confirmados = documentos.filter(
-    (documento) =>
-      documento.confirmadoEm !== null && documento.tipoDeMidia === TIPO_DE_MIDIA_DO_EDITAL,
+  const pdfs = documentos.filter((documento) => documento.tipoDeMidia === TIPO_DE_MIDIA_DO_EDITAL);
+  const confirmados = pdfs.filter(
+    (documento) => faseDaSituacaoDoArquivo(documento.status.codigo) === 'confirmado',
   );
-
-  if (confirmados.length === 0) return { vinculo: null, escolha: [] };
+  if (confirmados.length === 0) return { vinculo: documentoEmAberto(pdfs), escolha: [] };
   if (confirmados.length === 1) return { vinculo: uploadItemDe(confirmados[0]), escolha: [] };
   return { vinculo: null, escolha: confirmados };
+}
+
+function documentoEmAberto(documentos: readonly DocumentoAPublicarDto[]): UploadItem | null {
+  const verificando = documentos.find(
+    (documento) => faseDaSituacaoDoArquivo(documento.status.codigo) === 'verificando',
+  );
+  const ultimo = documentos[0];
+  const recusado = ultimo !== undefined && faseDaSituacaoDoArquivo(ultimo.status.codigo) === 'erro';
+  const documento = verificando ?? (recusado ? ultimo : undefined);
+  return documento === undefined ? null : uploadItemDe(documento);
 }
 
 /**

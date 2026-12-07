@@ -1,3 +1,4 @@
+import { verificacaoTermina } from '../verificacao.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -112,7 +113,7 @@ describe('AnexoEditalComponent', () => {
           extension: 'pdf',
           progress: 40,
           fase: 'erro',
-          mensagemErro: 'Falhou.',
+          mensagem: 'Falhou.',
         },
       ],
     });
@@ -130,8 +131,8 @@ describe('AnexoEditalComponent', () => {
           extension: 'pdf',
           progress: 100,
           fase: 'erro',
-          mensagemErro: 'Sem resposta.',
-          enviado: true,
+          mensagem: 'Sem resposta.',
+          etag: 'etag-do-arquivo',
           documentoAPublicarId: DOCUMENTO_ID,
           confirmacaoIndefinida: true,
         },
@@ -143,9 +144,11 @@ describe('AnexoEditalComponent', () => {
     void etapas.retomar();
     await tick();
 
-    controller
-      .expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`)
-      .flush({ id: DOCUMENTO_ID }, { status: 200, statusText: 'OK' });
+    await verificacaoTermina(
+      controller,
+      controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/confirmacao`),
+      documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+    );
     await tick();
     expect(etapas.anexo()?.fase).toBe('confirmado');
   });

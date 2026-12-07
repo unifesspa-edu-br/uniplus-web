@@ -47,6 +47,8 @@ const documentoSeed: DocumentoAPublicarDto = {
   tamanhoBytes: 2048,
   hashSha256: 'a'.repeat(64),
   confirmadoEm: '2026-08-13T12:05:00Z',
+  motivoDaRecusa: null,
+  mensagem: null,
 };
 
 const documentoPendenteSeed: DocumentoAPublicarDto = {
@@ -61,6 +63,8 @@ const documentoPendenteSeed: DocumentoAPublicarDto = {
   tamanhoBytes: null,
   hashSha256: null,
   confirmadoEm: null,
+  motivoDaRecusa: null,
+  mensagem: null,
 };
 
 describe('DocumentosEAtosDoProcessoApi', () => {
@@ -248,6 +252,7 @@ describe('DocumentosEAtosDoProcessoApi', () => {
       api.confirmarEnvioDocumentoAPublicar(
         ID,
         DOCUMENTO_ID,
+        'etag-do-arquivo',
         withIdempotencyKey('documento-conf-key'),
       ),
     );
@@ -256,12 +261,29 @@ describe('DocumentosEAtosDoProcessoApi', () => {
     );
 
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toBeNull();
+    expect(req.request.body).toEqual({ etag: 'etag-do-arquivo' });
     expect(req.request.headers.get('Idempotency-Key')).toBe('documento-conf-key');
-    req.flush(documentoSeed);
+    const emVerificacao = {
+      ...documentoSeed,
+      status: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
+      mensagem: 'Arquivo em verificação.',
+    };
+    req.flush(emVerificacao);
 
     const result = (await promise) as ApiResult<DocumentoAPublicarDto>;
     expect(isApiOk(result)).toBe(true);
-    if (result.ok) expect(result.data.status).toEqual(arquivoConfirmado);
+    if (result.ok) expect(result.data.status).toEqual(emVerificacao.status);
+  });
+
+  it('confirma o modelo de exigência sem enviar corpo', async () => {
+    const promise = firstValueFrom(
+      api.confirmarEnvioModeloDeDocumento(ID, DOCUMENTO_ID, withIdempotencyKey('modelo-conf-key')),
+    );
+    const req = controller.expectOne(
+      `${BASE}/api/selecao/processos-seletivos/${ID}/modelos-de-documento/${DOCUMENTO_ID}/confirmacao`,
+    );
+    expect(req.request.body).toBeNull();
+    req.flush({});
+    await promise;
   });
 });

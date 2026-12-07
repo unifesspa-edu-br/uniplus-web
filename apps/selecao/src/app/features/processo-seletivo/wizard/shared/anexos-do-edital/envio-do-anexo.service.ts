@@ -10,6 +10,7 @@ import {
 } from '@uniplus/shared-core/http';
 import {
   DocumentosEAtosDoProcessoApi,
+  type FinalidadeDoDocumentoCodigo,
   type DocumentoAPublicarDto,
   type IniciarEnvioDoDocumentoAPublicarDto,
   type IniciarEnvioDoDocumentoAPublicarRequest,
@@ -56,9 +57,15 @@ export class EnvioDoAnexo {
   confirmar(
     processoSeletivoId: string,
     documentoAPublicarId: string,
+    etag: string,
   ): Promise<RespostaDoComando<DocumentoAPublicarDto>> {
-    return comChave(this.chaveConfirmacao, documentoAPublicarId, (contexto) =>
-      this.api.confirmarEnvioDocumentoAPublicar(processoSeletivoId, documentoAPublicarId, contexto),
+    return comChave(this.chaveConfirmacao, { documentoAPublicarId, etag }, (contexto) =>
+      this.api.confirmarEnvioDocumentoAPublicar(
+        processoSeletivoId,
+        documentoAPublicarId,
+        etag,
+        contexto,
+      ),
     );
   }
 }
@@ -72,6 +79,10 @@ export class AnexosDoEdital {
   /** Um envio novo, com as próprias chaves de idempotência. */
   abrirEnvio(): EnvioDoAnexo {
     return new EnvioDoAnexo(this.api, this.upload);
+  }
+
+  listarDocumentos(processoSeletivoId: string, finalidade: FinalidadeDoDocumentoCodigo) {
+    return firstValueFrom(this.api.listarDocumentosAPublicar(processoSeletivoId, finalidade));
   }
 
   /** O acesso de leitura a um anexo confirmado, emitido no pedido e com validade curta. */

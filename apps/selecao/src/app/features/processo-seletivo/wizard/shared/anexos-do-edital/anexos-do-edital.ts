@@ -102,7 +102,7 @@ export function comoPedidoDeAnexos(
 }
 
 const ANEXO_NAO_ENVIADO_POR_COMPLETO =
-  'Há anexo do edital que não foi enviado por completo. Aguarde o envio, tente de novo ou retire o anexo antes de publicar.';
+  'Há anexo do edital que ainda não foi confirmado. Aguarde o envio e a verificação, ou retire o anexo antes de publicar.';
 
 /**
  * O que impede de publicar por causa dos anexos. Cada recusa é a que o servidor faria, dita antes
