@@ -236,7 +236,7 @@ async function abrirPainelDePublicacoes(
 
 async function conferirPublicacoesCorrigidas(painel: Locator): Promise<void> {
   const link = painel.getByRole('link', {
-    name: 'Retificado por Retificação fictícia, abre em nova aba',
+    name: /^Retificado por Retificação fictícia\s*, abre em nova aba$/,
   });
   await expect(link).toHaveAttribute('href', URL_DA_RETIFICACAO);
   await expect(link).toHaveAttribute('target', '_blank');
