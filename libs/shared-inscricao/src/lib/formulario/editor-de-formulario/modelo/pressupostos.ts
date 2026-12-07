@@ -1,5 +1,6 @@
-import { quemCita } from './citacoes';
-import { nomeDoDado } from './codigos';
+import { quemCita, quemUsaCalculadoDe } from './citacoes';
+import { nomeDoDado, recusaPorCalculadoEmUso } from './codigos';
+import { ContextoDaRemocao } from './contexto-do-editor';
 import { ConteudoDoFormulario, ResultadoDaEdicao } from './tipos';
 
 export function acrescentarPressuposto(
@@ -13,9 +14,11 @@ export function acrescentarPressuposto(
 export function removerPressuposto(
   conteudo: ConteudoDoFormulario,
   dadoCodigo: string,
-  nomes: ReadonlyMap<string, string>,
+  contexto: ContextoDaRemocao,
 ): ResultadoDaEdicao {
-  const recusa = recusaDaRetiradaDoPressuposto(conteudo, dadoCodigo, nomes);
+  const recusa =
+    recusaDaRetiradaDoPressuposto(conteudo, dadoCodigo, contexto.nomes) ??
+    recusaPorCalculadoUsado(conteudo, dadoCodigo, contexto);
   if (recusa !== null) return { ok: false, recusa };
   return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, dadoCodigo) };
 }
@@ -29,6 +32,22 @@ function recusaDaRetiradaDoPressuposto(
   return quem === undefined
     ? null
     : `Não é possível retirar “${nomeDoDado(nomes, dadoCodigo)}”: ${quem.descricao} cita esse dado.`;
+}
+
+function recusaPorCalculadoUsado(
+  conteudo: ConteudoDoFormulario,
+  dadoCodigo: string,
+  contexto: ContextoDaRemocao,
+): string | null {
+  const quem = quemUsaCalculadoDe(conteudo, dadoCodigo, contexto);
+  if (quem === undefined) return null;
+  return recusaPorCalculadoEmUso({
+    acao: `retirar “${nomeDoDado(contexto.nomes, dadoCodigo)}” dos pressupostos`,
+    verbo: 'retirar',
+    quem: quem.descricao,
+    calculado: nomeDoDado(contexto.nomes, quem.citado),
+    origem: 'desse dado',
+  });
 }
 
 export function conteudoSemOPressuposto(

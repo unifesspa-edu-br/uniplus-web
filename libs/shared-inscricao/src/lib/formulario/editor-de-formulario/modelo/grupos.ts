@@ -13,6 +13,8 @@ import {
   recusaPorCalculadoCitadoNoGrupo,
   recusaPorCitacaoDoCampoNoGrupo,
 } from './codigos';
+import { ContextoDaRemocao } from './contexto-do-editor';
+import { recusaDaRemocaoDoGrupo } from './remocao-do-grupo';
 import { LIMITES_DO_FORMULARIO, REGRAS_INICIAIS } from './constantes';
 import { ordemNoFimDaSecao, renumerar } from './ordem-das-entradas';
 import {
@@ -127,12 +129,18 @@ export function comGrupo(
   };
 }
 
-/** Remove o grupo. Nada fora dele cita o grupo nem os campos dele — o grafo da API recusa —, então não há a quem recusar. */
-export function removerGrupo(conteudo: ConteudoDoFormulario, codigo: string): ConteudoDoFormulario {
-  return renumerar({
+export function removerGrupo(
+  conteudo: ConteudoDoFormulario,
+  codigo: string,
+  contexto: ContextoDaRemocao,
+): ResultadoDaEdicao {
+  const grupo = (conteudo.grupos ?? []).find((existente) => existente.codigo === codigo);
+  const restante = renumerar({
     ...conteudo,
-    grupos: (conteudo.grupos ?? []).filter((grupo) => grupo.codigo !== codigo),
+    grupos: (conteudo.grupos ?? []).filter((existente) => existente.codigo !== codigo),
   });
+  const recusa = grupo && recusaDaRemocaoDoGrupo(restante, grupo, contexto);
+  return recusa ? { ok: false, recusa } : { ok: true, conteudo: restante };
 }
 
 /** Os campos do grupo em ordem. */

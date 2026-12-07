@@ -151,8 +151,10 @@ export class PressupostosDoFormularioComponent {
 
   /** No processo, o dado que a inscrição coleta continua conhecido sem o pressuposto: as regras que o citam seguem válidas. */
   private resultadoDaRetirada(dado: string): ResultadoDaEdicao {
-    const { conteudo, dadosDaInscricao, nomes } = this.contexto();
-    if (!(dadosDaInscricao ?? []).includes(dado)) return removerPressuposto(conteudo, dado, nomes);
+    const contexto = this.contexto();
+    const { conteudo, dadosDaInscricao } = contexto;
+    if (!(dadosDaInscricao ?? []).includes(dado))
+      return removerPressuposto(conteudo, dado, contexto);
     return { ok: true, conteudo: conteudoSemOPressuposto(conteudo, dado) };
   }
 
