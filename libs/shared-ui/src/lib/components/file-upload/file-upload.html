@@ -110,7 +110,7 @@
         <button
           type="button"
           class="btn btn--tertiary btn--sm"
-          [attr.aria-label]="'Tentar enviar novamente ' + arquivo.nome + sufixoDoContexto()"
+          [attr.aria-label]="'Tentar novamente: enviar ' + arquivo.nome + sufixoDoContexto()"
           (click)="repetir(arquivo.id)"
         >
           Tentar novamente

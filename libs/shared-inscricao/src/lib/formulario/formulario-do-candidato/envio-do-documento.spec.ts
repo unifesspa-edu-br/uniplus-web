@@ -128,7 +128,7 @@ describe('Envio do arquivo de um documento exigido', () => {
     );
 
     (
-      tela.querySelector('button[aria-label^="Tentar enviar novamente"]') as HTMLButtonElement
+      tela.querySelector('button[aria-label^="Tentar novamente: enviar"]') as HTMLButtonElement
     ).click();
     await fixture.whenStable();
 
@@ -207,7 +207,7 @@ describe('Envio do arquivo de um documento exigido', () => {
       'Este PDF está protegido por senha. Envie o arquivo sem senha.',
     );
     expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
-    expect(tela.querySelector('button[aria-label^="Tentar enviar novamente"]')).toBeNull();
+    expect(tela.querySelector('button[aria-label^="Tentar novamente: enviar"]')).toBeNull();
   });
 
   it.each([
@@ -226,7 +226,7 @@ describe('Envio do arquivo de um documento exigido', () => {
     expect(item?.querySelector('button[aria-label^="Remover"]')).toBeNull();
     expect(item?.classList.contains('is-error')).toBe(false);
     expect(item?.querySelector('[role="alert"]')).toBeNull();
-    expect(item?.querySelector('button[aria-label^="Tentar enviar novamente"]')).toBeNull();
+    expect(item?.querySelector('button[aria-label^="Tentar novamente: enviar"]')).toBeNull();
   });
 
   it('o resultado da avaliação prevalece sobre o arquivo que o envio guardou em verificação', () => {

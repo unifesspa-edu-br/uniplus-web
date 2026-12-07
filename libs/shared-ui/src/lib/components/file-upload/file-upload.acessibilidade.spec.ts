@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FileUploadComponent } from './file-upload';
+import { item, montarModoControlado } from './file-upload.modo-controlado.setup';
 
 @Component({
   standalone: true,
@@ -50,5 +51,39 @@ describe('FileUploadComponent: estado lido no controle focável', () => {
     });
 
     expect(resultado.violations).toEqual([]);
+  });
+});
+
+function conferirNomes(host: HTMLElement, baixar: boolean): void {
+  const botoes = Array.from(
+    host.querySelectorAll<HTMLButtonElement>('.uni-uploader__item-actions button'),
+  );
+  expect(botoes.map((botao) => botao.textContent?.trim())).toEqual(
+    baixar ? ['Tentar novamente', 'Remover', 'Baixar', 'Remover'] : ['Tentar novamente', 'Remover'],
+  );
+  for (const botao of botoes) {
+    expect(botao.getAttribute('aria-label')?.startsWith(botao.textContent?.trim() ?? '')).toBe(
+      true,
+    );
+  }
+}
+
+describe('FileUploadComponent: nomes das ações dos arquivos', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [FileUploadComponent] });
+  });
+
+  it.each([false, true])('mantém o texto visível no nome das ações, baixar: %s', async (baixar) => {
+    const itens = [item({ fase: 'erro', mensagem: 'Falha ao enviar.' })];
+    if (baixar) itens.push(item({ id: 'a2', nome: 'outro.pdf', fase: 'confirmado' }));
+    const { host } = montarModoControlado({ itens, permitirBaixar: baixar, fieldLabel: 'Laudo' });
+    document.body.appendChild(host);
+
+    const resultado = await axe.run(host, {
+      rules: { region: { enabled: false }, 'label-content-name-mismatch': { enabled: true } },
+    });
+    expect(resultado.violations).toEqual([]);
+    conferirNomes(host, baixar);
+    host.remove();
   });
 });
