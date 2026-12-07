@@ -19,6 +19,8 @@ import {
  *   — sem o fix, pós-logout cai no 404 do Traefik (em produção) ou na raiz
  *   errada (aqui, `http://localhost:4202/` em vez de `.../portal/`).
  */
+const ROTA_PROTEGIDA = 'acompanhamento';
+
 const USER = {
   username: 'candidato',
   password: SENHA_DAS_PERSONAS,
@@ -52,7 +54,7 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
   test('login PKCE completo redireciona de volta ao subpath /portal/, não à raiz do host', async ({
     page,
   }) => {
-    await page.goto('perfil');
+    await page.goto(ROTA_PROTEGIDA);
     await page.waitForURL(/realms\/unifesspa\/protocol\/openid-connect/, { timeout: 10_000 });
     await expect(page.locator('#kc-login')).toBeVisible();
 
@@ -70,7 +72,7 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
   test('silent check-SSO reconhece a sessão em um novo carregamento, sem exigir login de novo', async ({
     page,
   }) => {
-    await page.goto('perfil');
+    await page.goto(ROTA_PROTEGIDA);
     await keycloakLogin(page, USER.username, USER.password, {
       expectRedirectTo: /localhost:4202\/portal\//,
     });
@@ -86,7 +88,7 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
   test('logout redireciona ao subpath /portal/, não à raiz do host (Story #447)', async ({
     page,
   }) => {
-    await page.goto('perfil');
+    await page.goto(ROTA_PROTEGIDA);
     await keycloakLogin(page, USER.username, USER.password, {
       expectRedirectTo: /localhost:4202\/portal\//,
     });
@@ -105,7 +107,7 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
       { timeout: 10_000 },
     );
     // Espera o round-trip completo (não só o request sair) — sem isso o
-    // `page.goto('perfil')` abaixo pode disparar antes do Keycloak
+    // `page.goto(ROTA_PROTEGIDA)` abaixo pode disparar antes do Keycloak
     // terminar de processar o logout e aplicar o redirect, cancelando a
     // navegação em curso e deixando o teste intermitente. Não trocar por
     // `waitForURL`: de escopo largo, ele casa com a própria URL pré-logout
@@ -133,10 +135,10 @@ test.describe('Autenticação OIDC sob subpath — Portal (/portal/)', () => {
     await logoutResponse;
     // Sinal inequívoco de navegação real (não a URL pré-logout, que já
     // casaria trivialmente com um regex largo tipo /localhost:4202\//).
-    await page.waitForURL((url) => !url.pathname.includes('perfil'), { timeout: 10_000 });
+    await page.waitForURL((url) => !url.pathname.includes(ROTA_PROTEGIDA), { timeout: 10_000 });
 
     // Sessão de fato encerrada: rota protegida volta a exigir login.
-    await page.goto('perfil');
+    await page.goto(ROTA_PROTEGIDA);
     await page.waitForURL(/realms\/unifesspa\/protocol\/openid-connect/, { timeout: 10_000 });
     await expect(page.locator('#kc-login')).toBeVisible();
   });
