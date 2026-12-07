@@ -6,16 +6,20 @@ import { descreverEnvio, recusaEsperada } from './conferencia-de-recusa';
 const PADRAO_SHA256 = /^[a-f0-9]{64}$/i;
 const PADRAO_CPF_MASCARADO = /^\*\*\*\.\d{3}\.\d{3}-\*\*$/;
 
+function verificarFormatoComprovante(exec: ResultadoCenarioExecutado): void {
+  expect(PADRAO_SHA256.test(exec.comprovante?.inscricao?.envio.hashIntegridade ?? '')).toBe(true);
+  expect(PADRAO_CPF_MASCARADO.test(exec.comprovante?.candidato?.cpfMascarado ?? '')).toBe(true);
+}
+
 function verificarIntegridadeComprovante(exec: ResultadoCenarioExecutado): void {
   const { comprovante, envio } = exec;
   expect(comprovante).not.toBeNull();
   const inscricao = comprovante?.inscricao;
   const recibo = envio.recibo;
   expect(inscricao?.vale).toBe(true);
-  expect(inscricao?.numero).toBe(recibo?.numeroDoComprovante);
-  expect(inscricao?.envio.numeroInscricao).toBe(recibo?.numeroInscricao);
-  expect(inscricao?.envio.hashIntegridade).toMatch(PADRAO_SHA256);
-  expect(comprovante?.candidato?.cpfMascarado).toMatch(PADRAO_CPF_MASCARADO);
+  expect(inscricao?.numero === recibo?.numeroDoComprovante).toBe(true);
+  expect(inscricao?.envio.numeroInscricao === recibo?.numeroInscricao).toBe(true);
+  verificarFormatoComprovante(exec);
 }
 
 function verificarModalidades(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
@@ -25,10 +29,10 @@ function verificarModalidades(cenario: CenarioRegressao, exec: ResultadoCenarioE
   }
   const ordenadas = [...esperadas].sort();
   const daAvaliacao = exec.avaliacao.modalidades?.itens.map((m) => m.codigo) ?? [];
-  expect([...daAvaliacao].sort()).toEqual(ordenadas);
+  expect(daAvaliacao.slice().sort().join('\0') === ordenadas.join('\0')).toBe(true);
   const primeiraOpcao = exec.comprovante?.escolhasDeCurso?.opcoesDeCurso.find((o) => o.ordem === 1);
   const doComprovante = primeiraOpcao?.modalidades?.map((m) => m.codigo) ?? [];
-  expect([...doComprovante].sort()).toEqual(ordenadas);
+  expect(doComprovante.slice().sort().join('\0') === ordenadas.join('\0')).toBe(true);
 }
 
 function verificarFada(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
@@ -50,10 +54,10 @@ function verificarListaDeEspera(cenario: CenarioRegressao, exec: ResultadoCenari
 
 function verificarTermos(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
   for (const codigo of cenario.expectativa.termosEsperados ?? []) {
-    expect(exec.termosAceitosGravados).toContain(codigo);
+    expect(exec.termosAceitosGravados.includes(codigo)).toBe(true);
   }
   for (const codigo of cenario.expectativa.termosAusentes ?? []) {
-    expect(exec.termosAceitosGravados).not.toContain(codigo);
+    expect(exec.termosAceitosGravados.includes(codigo)).toBe(false);
   }
 }
 

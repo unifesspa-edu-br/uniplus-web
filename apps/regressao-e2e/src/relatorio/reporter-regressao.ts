@@ -31,6 +31,10 @@ function lerMetadados(test: TestCase): MetadadosAnexo {
   }
 }
 
+function higienizarOpcional(valor: string | null | undefined): string | null {
+  return valor ? higienizarTextoRelatorio(valor) : null;
+}
+
 function traduzirResultado(status: TestResult['status']): RegistroRelatorioCaso['resultado'] {
   if (status === 'passed') {
     return 'APROVADO';
@@ -78,22 +82,21 @@ export default class ReporterRegressao implements Reporter {
 
   onTestEnd(test: TestCase, result: TestResult): void {
     const meta = lerMetadados(test);
-    const ambiente = process.env['REGRESSAO_AMBIENTE'] ?? 'local';
     this.registros.push({
-      id: test.id,
+      id: higienizarTextoRelatorio(test.id),
       titulo: higienizarTextoRelatorio(test.title),
-      ambiente,
+      ambiente: higienizarTextoRelatorio(process.env['REGRESSAO_AMBIENTE'] ?? 'local'),
       resultado: traduzirResultado(result.status),
-      mensagem: extrairMensagem(result),
-      modalidadesGravadas: meta.modalidadesGravadas ?? [],
+      mensagem: higienizarTextoRelatorio(extrairMensagem(result)),
+      modalidadesGravadas: (meta.modalidadesGravadas ?? []).map(higienizarTextoRelatorio),
       fadaGravado: meta.fadaGravado ?? null,
-      listaDeEsperaGravada: meta.listaDeEsperaGravada ?? null,
-      termosAceitos: meta.termosAceitos ?? [],
+      listaDeEsperaGravada: higienizarOpcional(meta.listaDeEsperaGravada),
+      termosAceitos: (meta.termosAceitos ?? []).map(higienizarTextoRelatorio),
     });
   }
 
   onEnd(_result: FullResult): void {
-    const ambiente = process.env['REGRESSAO_AMBIENTE'] ?? 'local';
+    const ambiente = higienizarTextoRelatorio(process.env['REGRESSAO_AMBIENTE'] ?? 'local');
     fs.mkdirSync(this.diretorioSaida, { recursive: true });
     fs.writeFileSync(
       path.join(this.diretorioSaida, 'relatorio.json'),
@@ -107,3 +110,5 @@ export default class ReporterRegressao implements Reporter {
     );
   }
 }
+
+export { ReporterRegressao };

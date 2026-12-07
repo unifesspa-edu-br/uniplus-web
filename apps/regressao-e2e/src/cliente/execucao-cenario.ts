@@ -1,3 +1,4 @@
+import { higienizarTextoRelatorio } from '../relatorio/mascarar-pii';
 import type { APIRequestContext, TestInfo } from '@playwright/test';
 import type { CenarioRegressao, ConfiguracaoAmbienteRegressao } from '../config/tipos';
 import { obterTokenAcesso } from './autenticacao-api';
@@ -133,13 +134,14 @@ function descreverListaGravada(comprovante: ComprovanteInscricaoApi | null): str
   return comprovante ? 'NENHUMA' : null;
 }
 
-function registrarResumo(testInfo: TestInfo, executado: ResultadoCenarioExecutado): void {
-  const modalidades = executado.avaliacao.modalidades?.itens.map((m) => m.codigo) ?? [];
+export function registrarResumo(testInfo: TestInfo, executado: ResultadoCenarioExecutado): void {
+  const modalidades =
+    executado.avaliacao.modalidades?.itens.map((m) => higienizarTextoRelatorio(m.codigo)) ?? [];
   const resumo = {
     modalidadesGravadas: modalidades,
     fadaGravado: executado.fadaGravado,
     listaDeEsperaGravada: descreverListaGravada(executado.comprovante),
-    termosAceitos: executado.termosAceitosGravados,
+    termosAceitos: executado.termosAceitosGravados.map(higienizarTextoRelatorio),
   };
   testInfo.annotations.push({ type: 'regressao-resumo', description: JSON.stringify(resumo) });
 }
