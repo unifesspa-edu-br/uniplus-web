@@ -58,7 +58,7 @@
             {{ aviso.texto }}<span class="sr-only">, abre em nova aba</span>
           </a>
           } @else {
-          <span>{{ aviso.texto }} @if (aviso.processamento) { {{ aviso.processamento }} }</span>
+          <span>{{ aviso.semDocumento ?? aviso.texto }}</span>
           }
         </p>
         } @if (publicacao.descricao) {

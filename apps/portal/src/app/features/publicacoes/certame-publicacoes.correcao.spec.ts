@@ -52,9 +52,8 @@ describe('avisos de publicações corrigidas', () => {
   it('sem documento, mostra o processamento sem link', () => {
     const host = mostrar({ correcao: { natureza: 'retificacao', titulo: 'Retificação fictícia' } });
     const aviso = host.querySelector('.publicacao-timeline__aviso');
-    expect(aviso?.textContent).toContain('Retificado por Retificação fictícia');
     expect(aviso?.textContent).toContain(
-      'O documento de Retificação fictícia está em processamento.',
+      'Retificado por Retificação fictícia. O documento de Retificação fictícia está em processamento.',
     );
     expect(aviso?.querySelector('a')).toBeNull();
   });

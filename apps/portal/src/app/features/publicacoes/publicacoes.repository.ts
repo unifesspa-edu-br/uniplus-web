@@ -8,7 +8,6 @@ import {
   PORTAL_BASE_PATH,
 } from '@uniplus/shared-data/portal';
 import type { CertameNaVitrineDto } from '@uniplus/shared-data/selecao';
-import type { NaturezaDaCorrecao } from '@uniplus/shared-utils';
 import { forkJoin, map, type Observable, of } from 'rxjs';
 
 import { paraDocumentos } from './documento-da-publicacao';
@@ -77,17 +76,11 @@ function paraPublicacao(evento: EventoDaLinhaDoTempoResponse): PublicacaoDoCerta
   };
 }
 
-function paraNaturezaDaCorrecao(
-  natureza: NonNullable<EventoDaLinhaDoTempoResponse['corrigidaPor']>['natureza'],
-): NaturezaDaCorrecao {
-  return natureza;
-}
-
 function paraCorrecao(
   correcao: NonNullable<EventoDaLinhaDoTempoResponse['corrigidaPor']>,
 ): NonNullable<PublicacaoDoCertame['correcao']> {
   return {
-    natureza: paraNaturezaDaCorrecao(correcao.natureza),
+    natureza: correcao.natureza,
     titulo: correcao.titulo,
     ...(correcao.documentoUrl !== null ? { documentoUrl: correcao.documentoUrl } : {}),
   };
