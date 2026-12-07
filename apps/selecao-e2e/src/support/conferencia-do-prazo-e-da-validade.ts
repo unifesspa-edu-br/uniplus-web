@@ -10,7 +10,7 @@ export async function preencherPrazo(page: Page): Promise<void> {
   await page.getByLabel('Com prazo', { exact: true }).check();
   await page.getByLabel('Prazo', { exact: true }).fill('30');
   await page.getByLabel('Unidade do prazo').selectOption('DIAS');
-  await page.getByLabel('Data de referência').selectOption('FIM_DAS_INSCRICOES');
+  await page.getByLabel('Data de referência', { exact: true }).selectOption('FIM_DAS_INSCRICOES');
   await page.getByLabel('Efeito fora do prazo').selectOption('RECUSAR_DOCUMENTO');
 }
 
