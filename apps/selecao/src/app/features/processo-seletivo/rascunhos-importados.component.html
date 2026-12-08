@@ -10,17 +10,7 @@
     }
     @for (falha of falhas(); track $index) {
       <div role="alert">
-        <p>{{ falha.title }}</p>
-        @if (falha.detail) {
-          <p>{{ falha.detail }}</p>
-        }
-        <p>Código: {{ falha.code }}</p>
-        @if (paginaDoProblema(falha); as pagina) {
-          <a [href]="pagina">Detalhes do erro</a>
-        }
-        @for (causa of falha.errors ?? []; track $index) {
-          <p>{{ causa.field }} {{ causa.message }} {{ causa.code }}</p>
-        }
+        <sel-falha-da-api [problema]="falha" />
       </div>
     }
     @if (falhas().length > 0) {
