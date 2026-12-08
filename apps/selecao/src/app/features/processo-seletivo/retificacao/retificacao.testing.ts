@@ -1,3 +1,14 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { PUBLICACOES_BASE_PATH, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
+import {
+  DocumentosEAtosDoProcessoApi,
+  PublicacaoDoProcessoApi,
+} from '@uniplus/shared-data/selecao';
+import { of } from 'rxjs';
+import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import type { EnvironmentProviders, Provider } from '@angular/core';
@@ -60,4 +71,46 @@ export function comEtag(etag: string): { headers: HttpHeaders } {
 /** Cede o event loop para a cadeia de `await` avançar até o desfecho. */
 export function tick(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+export function provedoresDaPagina(): (Provider | EnvironmentProviders)[] {
+  const headers = new HttpHeaders();
+  return [
+    ...provedoresDeLeitura,
+    provideRouter([]),
+    { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: PROCESSO_ID })) } },
+    { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
+    { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
+    { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
+    ...provedoresDePublicacao(headers),
+  ];
+}
+
+function provedoresDePublicacao(headers: HttpHeaders): Provider[] {
+  return [
+    {
+      provide: PublicacaoDoProcessoApi,
+      useValue: { obterSnapshotVigente: () => of(apiOk({ atoId: 'ato' }, 200, headers)) },
+    },
+    {
+      provide: DocumentosEAtosDoProcessoApi,
+      useValue: {
+        listarDocumentosAPublicar: () => of(apiOk([], 200, headers)),
+        listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
+      },
+    },
+  ];
+}
+
+export function montarPagina(provedores: (Provider | EnvironmentProviders)[] = []): void {
+  TestBed.configureTestingModule({
+    imports: [RetificacaoDoProcessoPage],
+    providers: [...provedoresDaPagina(), ...provedores],
+  });
+}
+
+export function iniciarPagina() {
+  const pagina = TestBed.createComponent(RetificacaoDoProcessoPage);
+  pagina.detectChanges();
+  return pagina;
 }
