@@ -9,7 +9,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
@@ -84,6 +84,73 @@ function enviar(): void {
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
 }
+const etapa = { chave: 'etapa', nome: 'Etapa fictícia' };
+const edicao = () => fixture.debugElement.injector.get(PublicacaoDaRetificacao).edicao;
+
+function responderConflito(comRecusa: boolean): void {
+  const errors = comRecusa
+    ? [{ field: 'motivo', code: 'invalido', message: 'Motivo recusado' }]
+    : [];
+  http
+    .expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`)
+    .flush(
+      { ...problema(409), code: 'uniplus.concorrencia.conflito', errors },
+      { status: 409, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+}
+
+function responderReleitura(comData: boolean): void {
+  const documento = documentoDaVersao('Processo', 4);
+  const configuracao = comData
+    ? { ...documento, etapas: [{ ...etapa, inicio: '2027-01-02T12:00:00Z' }] }
+    : documento;
+  http
+    .expectOne(rotaDoProcesso(PROCESSO_ID))
+    .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  http.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(configuracao, comEtag('"v4"'));
+}
+
+function abrirEtapaSemData(): void {
+  const base = edicao().base();
+  if (!base) throw new Error('Base ausente');
+  edicao().abrir({ ...base, documento: { ...base.documento, etapas: [etapa] } });
+}
+
+function digitarDataParcial(): HTMLInputElement {
+  const campo = tela().querySelector('#retificacao-etapa-0-inicio') as HTMLInputElement;
+  campo.focus();
+  expect(campo.value).toBe('');
+  Object.defineProperty(campo, 'validity', { value: { badInput: true }, configurable: true });
+  campo.dispatchEvent(new Event('keyup'));
+  return campo;
+}
+
+function conferirRecusaNoCampo(): void {
+  const campo = tela().querySelector('#retificacao-motivo');
+  expect(campo?.getAttribute('aria-invalid')).toBe('true');
+  expect(campo?.getAttribute('aria-describedby')).toContain('retificacao-motivo-recusas');
+  expect(tela().querySelector('#retificacao-motivo-recusas')?.textContent).toContain(
+    'Motivo recusado',
+  );
+  expect(tela().querySelector('#resumo-da-falha')?.textContent).toContain('Motivo recusado');
+}
+
+async function enviarComConflito(comRecusa: boolean): Promise<void> {
+  preencher();
+  enviar();
+  responderConflito(comRecusa);
+  await atualizar();
+}
+
+function conferirPublicacaoImpedida(): void {
+  botao('Publicar retificação')?.click();
+  fixture.detectChanges();
+  expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
+    'Complete a data e a hora.',
+  );
+  http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+}
+
 beforeEach(() => {
   const headers = new HttpHeaders();
   montarPagina([
@@ -123,5 +190,36 @@ describe('Concorrência na retificação', () => {
     expect(tela().textContent).toContain('Detalhe da falha');
     expect(tela().textContent).toContain(codigo);
     expect(tela().querySelector(`a[href="https://exemplo.org/${codigo}"]`)).not.toBeNull();
+  });
+  it('mostra a recusa de campo no conflito e a remove após carregar a versão atual', async () => {
+    await abrir();
+    await enviarComConflito(true);
+    conferirRecusaNoCampo();
+    botao('Carregar a versão atual')?.click();
+    responderReleitura(false);
+    await atualizar();
+    expect(tela().querySelector('#retificacao-motivo-recusas')?.textContent).not.toContain(
+      'Motivo recusado',
+    );
+    expect(tela().querySelector('#resumo-da-falha')).toBeNull();
+  });
+
+  it('preserva data vazia parcialmente digitada durante a releitura', async () => {
+    await abrir();
+    abrirEtapaSemData();
+    await enviarComConflito(false);
+    botao('Carregar a versão atual')?.click();
+    const escrita = vi.spyOn(digitarDataParcial(), 'value', 'set');
+    responderReleitura(true);
+    await atualizar();
+    expect(escrita).not.toHaveBeenCalled();
+    expect(
+      edicao()
+        .faltasDasDatas()
+        .map((falta) => falta.mensagem),
+    ).toContain('Complete a data e a hora.');
+    expect(tela().textContent).toContain('A data que você está preenchendo está incompleta.');
+    expect(tela().textContent).toContain('agora é 02/01/2027');
+    conferirPublicacaoImpedida();
   });
 });
