@@ -1,7 +1,7 @@
 import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
@@ -38,7 +38,7 @@ const problema = (status: number) => ({
   status,
 });
 let http: HttpTestingController;
-let fixture: ReturnType<typeof TestBed.createComponent<RetificacaoDoProcessoPage>>;
+let fixture: ComponentFixture<RetificacaoDoProcessoPage>;
 let resposta: ApiResult<never[]>;
 let possuiCodigo: boolean;
 let falhaDosAtos = false;
