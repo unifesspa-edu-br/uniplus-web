@@ -1,0 +1,139 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import {
+  RascunhosDeProcessosSeletivosApi,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
+import { paginaDoErro, paginaDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
+import type { ConfirmacaoDeGravacao } from '../wizard/passo-do-wizard';
+import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
+import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import { confirmacaoDaPublicacao } from '../wizard/passos/revisao/confirmacao-da-publicacao';
+import { DialogoDeConfirmacaoDaPublicacaoComponent } from '../wizard/passos/revisao/dialogo-de-confirmacao-da-publicacao.component';
+import { ProntidaoDaPublicacao } from '../wizard/passos/revisao/prontidao-da-publicacao.service';
+import { ConferenciaDaPublicacao } from '../wizard/passos/revisao/servicos/conferencia-da-publicacao.service';
+import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
+import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
+import { RascunhoAbertoService } from './rascunho-aberto.service';
+import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
+
+@Component({
+  selector: 'sel-acao-de-publicar-rascunho',
+  imports: [DialogoDeConfirmacaoDaPublicacaoComponent, RouterLink],
+  templateUrl: './acao-de-publicar-rascunho.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AcaoDePublicarRascunhoComponent {
+  readonly impedido = input(false);
+  protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
+  private readonly conferencia = inject(ConferenciaDaPublicacao);
+  private readonly publicacao = inject(PublicacaoDoProcesso);
+  private readonly prontidao = inject(ProntidaoDaPublicacao);
+  private readonly catalogo = inject(CatalogoDeFases);
+  private readonly router = inject(Router);
+  private readonly elemento: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly rascunhos = inject(RascunhosDeProcessosSeletivosApi);
+  private readonly leitura = inject(RascunhoAbertoService);
+  private readonly cadastro = inject(CadastroInicial);
+  protected readonly verificando = signal(false);
+  protected readonly falhaDaVerificacao = signal(false);
+  protected readonly problemaDaVerificacao = signal<ProblemDetails | null>(null);
+  protected readonly paginaDoProblema = paginaDoProblema;
+  protected readonly paginaDoErro = paginaDoErro;
+  protected readonly mensagens = signal<readonly string[]>([]);
+  protected readonly confirmacao = signal<ConfirmacaoDeGravacao | null>(null);
+
+  protected pedirConfirmacao(): void {
+    if (this.impedido() || this.store.salvando()) return;
+    const resultado = this.conferencia.validar();
+    if (!resultado.valid) {
+      this.mostrarMensagens(resultado.messages ?? []);
+      return;
+    }
+    this.mensagens.set([]);
+    this.confirmacao.set(this.resumoDaPublicacao());
+  }
+
+  private resumoDaPublicacao(): ConfirmacaoDeGravacao {
+    return confirmacaoDaPublicacao(
+      this.store.draft(),
+      this.prontidao.tiposAto(),
+      this.catalogo.fasePorId(),
+    );
+  }
+
+  protected cancelar(): void {
+    if (!this.store.salvando()) this.confirmacao.set(null);
+  }
+
+  protected async confirmar(): Promise<void> {
+    if (!this.confirmacao() || this.store.salvando() || this.impedido()) return;
+    try {
+      const resultado = await this.publicacao.persistir();
+      if (!resultado.valid) this.mostrarMensagens(resultado.messages ?? []);
+      else await this.router.navigate(['/processo-seletivo', this.store.processoSeletivoId()]);
+    } finally {
+      this.confirmacao.set(null);
+    }
+  }
+
+  protected async verificarPublicacao(): Promise<void> {
+    const id = this.store.processoSeletivoId();
+    if (!id || this.verificando()) return;
+    this.verificando.set(true);
+    this.falhaDaVerificacao.set(false);
+    this.problemaDaVerificacao.set(null);
+    try {
+      await this.relerRascunho(id);
+    } catch {
+      this.falhaDaVerificacao.set(true);
+    } finally {
+      this.verificando.set(false);
+    }
+  }
+
+  private async relerRascunho(id: string): Promise<void> {
+    const resultado = await firstValueFrom(this.rascunhos.obter(id));
+    if (resultado.ok) this.aplicarReleitura(resultado.headers.get('ETag'));
+    else if (resultado.status === 404) await this.verificarProcesso(id);
+    else this.problemaDaVerificacao.set(resultado.problem);
+  }
+
+  private aplicarReleitura(etag: string | null): void {
+    if (!etag) {
+      this.falhaDaVerificacao.set(true);
+      return;
+    }
+    this.leitura.conferirRevisao(etag);
+    if (!this.leitura.revisaoDivergente()) this.store.publicacaoNaoConfirmada.set(false);
+  }
+
+  private async verificarProcesso(id: string): Promise<void> {
+    const resultado = await this.cadastro.obterDetalhe(id);
+    if (
+      resultado.ok &&
+      resultado.data.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO
+    ) {
+      this.store.hidratar(resultado.data);
+      this.store.publicacaoNaoConfirmada.set(false);
+      await this.router.navigate(['/processo-seletivo', id]);
+    } else if (!resultado.ok) this.problemaDaVerificacao.set(resultado.problem);
+    else this.falhaDaVerificacao.set(true);
+  }
+
+  private mostrarMensagens(mensagens: readonly string[]): void {
+    this.mensagens.set(mensagens);
+    setTimeout(() =>
+      this.elemento.nativeElement.querySelector<HTMLElement>('#pendencias-da-publicacao')?.focus(),
+    );
+  }
+}

@@ -29,6 +29,7 @@ export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
   private readonly leitura = inject(RascunhoAbertoService);
   readonly falhaEstrutural = signal<ProblemDetails | null>(null);
   readonly falhaLegal = signal<ProblemDetails | null>(null);
+  readonly falhaDaPublicacao = signal<ProblemDetails | null>(null);
 
   obterConformidade(id: string) {
     return this.conferir(this.api.obterConformidade(id)).pipe(
@@ -50,18 +51,22 @@ export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
     );
   }
 
+  private registrarResposta(resultado: ApiResult<unknown>): void {
+    this.falhaDaPublicacao.set(resultado.ok ? null : resultado.problem);
+    if (!resultado.ok && resultado.status === 412) this.leitura.revisaoDivergente.set(true);
+  }
+
   publicar(id: string, pedido: PublicarProcessoSeletivoRequest, contexto: HttpContext) {
     const estado = this.leitura.estado();
     if (estado.tipo !== 'aberto' || estado.etag === null || this.leitura.revisaoDivergente()) {
       return of(recusaPorRascunhoDesatualizado());
     }
-    return this.api
-      .publicar(id, pedido, estado.etag, contexto)
-      .pipe(
-        map(
-          (resultado): ApiResult<void> =>
-            resultado.ok ? { ...resultado, data: undefined } : resultado,
-        ),
-      );
+    return this.api.publicar(id, pedido, estado.etag, contexto).pipe(
+      tap((resultado) => this.registrarResposta(resultado)),
+      map(
+        (resultado): ApiResult<void> =>
+          resultado.ok ? { ...resultado, data: undefined } : resultado,
+      ),
+    );
   }
 }

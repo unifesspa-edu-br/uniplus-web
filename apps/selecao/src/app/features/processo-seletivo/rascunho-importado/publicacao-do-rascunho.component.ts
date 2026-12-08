@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   Injector,
   signal,
   untracked,
@@ -20,6 +21,7 @@ import { RecusasDaPublicacao } from '../wizard/shared/recusas/recusas-da-publica
 import { comEstadoDaConferencia } from '../wizard/passos/revisao/recusas-no-campo';
 import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
 import { AtoDaPublicacaoComponent } from '../wizard/passos/revisao/secoes/ato-da-publicacao.component';
+import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
 import { RecusasDaPublicacaoComponent } from '../wizard/passos/revisao/secoes/recusas-da-publicacao.component';
 
 type Estado =
@@ -33,11 +35,13 @@ type Estado =
     AnexosDoEditalComponent,
     AtoDaPublicacaoComponent,
     RecusasDaPublicacaoComponent,
+    AcaoDePublicarRascunhoComponent,
   ],
   templateUrl: './publicacao-do-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicacaoDoRascunhoComponent {
+  readonly impedido = input(false);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly permissoes = inject(PermissoesService);
   private readonly envio = inject(EnvioDoEdital);

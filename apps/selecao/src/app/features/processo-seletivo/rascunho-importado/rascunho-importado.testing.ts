@@ -31,7 +31,8 @@ function provedorDoStore() {
       processoSeletivoId: signal(null),
       totalDePassos: 10,
       goTo: vi.fn(),
-      draft: () => ({ cronograma: {} }),
+      draft: () => ({ cronograma: {}, publicacao: { ato: {}, anexos: [] } }),
+      processoForaDeRascunho: signal(false),
       patchSection: vi.fn(),
     },
   };

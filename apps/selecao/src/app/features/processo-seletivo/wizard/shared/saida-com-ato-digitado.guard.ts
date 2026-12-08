@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import type { CanDeactivateFn } from '@angular/router';
-import type { ProcessoSeletivoPage } from '../../processo-seletivo.page';
 
 /**
  * A pergunta, uma só.
@@ -18,7 +17,9 @@ export const AVISO_DE_ATO_DIGITADO =
  * ignorar. Recarregar ou fechar a aba o roteador não enxerga: é do `beforeunload` da página.
  * Trocar de passo dentro do wizard também não perde nada.
  */
-export const saidaComAtoDigitadoGuard: CanDeactivateFn<ProcessoSeletivoPage> = (pagina) => {
+export const saidaComAtoDigitadoGuard: CanDeactivateFn<{ atoDigitadoPendente(): boolean }> = (
+  pagina,
+) => {
   if (!pagina.atoDigitadoPendente()) return true;
 
   return inject(ConfirmacaoDeSaida).confirmar(AVISO_DE_ATO_DIGITADO);
