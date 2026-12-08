@@ -3,6 +3,7 @@ import { horizontalOverflow } from '@uniplus/shared-e2e';
 import { conferirCardSemCorteHorizontal } from '../support/conferencias-dos-cartoes';
 import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
 import {
+  comAcervoDeArquivos,
   modeloSomentePdf,
   modelos,
   simularModelosDeDocumentos,
@@ -21,12 +22,12 @@ async function abrir(page: Page, status: number, resposta: unknown): Promise<voi
 async function conferirDownload(
   page: Page,
   link: Locator,
-  nome: string,
+  endereco: string,
   acionar: () => Promise<void>,
 ) {
-  const endereco = `https://acervo.exemplo/${nome}`;
+  const nome = new URL(endereco).pathname.slice(1);
   await expect(link).toHaveAttribute('href', endereco);
-  await expect(link).not.toHaveAttribute('target', /.+/);
+  await expect(link).not.toHaveAttribute('target');
   const paginas = page.context().pages().length;
   const download = page.waitForEvent('download');
   await acionar();
@@ -60,19 +61,35 @@ async function medirArquivosDoCartao(page: Page, largura: number) {
 }
 
 test('consulta modelos sem login e baixa cada arquivo', async ({ page }) => {
-  await abrir(page, 200, modelos);
-  const cartao = page.getByRole('article').filter({ hasText: 'Declaração de renda familiar' });
-  await expect(cartao.getByRole('heading', { name: 'Declaração de renda familiar' })).toBeVisible();
-  await expect(cartao.getByText('Modelo para preencher.')).toBeVisible();
-  await expect(cartao.getByText('Comprovante de renda')).toBeVisible();
-  const links = cartao.getByRole('link');
-  await expect(links).toHaveCount(2);
-  await expect(links.nth(0)).toHaveAccessibleName(textoDoLinkDocx);
-  await expect(links.nth(1)).toHaveAccessibleName(textoDoLinkPdf);
-  await expect(links.nth(0)).toHaveAccessibleDescription('45 KB');
-  await expect(links.nth(1)).toHaveAccessibleDescription('120 KB');
-  await conferirDownload(page, links.nth(0), 'declaracao.docx', () => links.nth(0).press('Enter'));
-  await conferirDownload(page, links.nth(1), 'declaracao.pdf', () => links.nth(1).click());
+  await comAcervoDeArquivos(async (enderecoDoAcervo) => {
+    const arquivos = modelos[0].arquivos.map((arquivo) => ({
+      ...arquivo,
+      endereco: `${enderecoDoAcervo}/${new URL(arquivo.endereco).pathname.slice(1)}`,
+    }));
+    await abrir(page, 200, [{ ...modelos[0], arquivos }]);
+    const cartao = page.getByRole('article').filter({ hasText: 'Declaração de renda familiar' });
+    await expect(
+      cartao.getByRole('heading', { name: 'Declaração de renda familiar' }),
+    ).toBeVisible();
+    await expect(cartao.getByText('Modelo para preencher.')).toBeVisible();
+    await expect(cartao.getByText('Comprovante de renda')).toBeVisible();
+    const links = cartao.getByRole('link');
+    await expect(links).toHaveCount(2);
+    await expect(links.nth(0)).toHaveAccessibleName(textoDoLinkDocx);
+    await expect(links.nth(1)).toHaveAccessibleName(textoDoLinkPdf);
+    await expect(links.nth(0)).toHaveAccessibleDescription('45 KB');
+    await expect(links.nth(1)).toHaveAccessibleDescription('120 KB');
+    let downloads = 0;
+    page.on('download', () => downloads++);
+    await conferirDownload(page, links.nth(0), `${enderecoDoAcervo}/declaracao.docx`, () =>
+      links.nth(0).press('Enter'),
+    );
+    expect(downloads).toBe(1);
+    await conferirDownload(page, links.nth(1), `${enderecoDoAcervo}/declaracao.pdf`, () =>
+      links.nth(1).click(),
+    );
+    expect(downloads).toBe(2);
+  });
 });
 
 test('mostra um único arquivo e tamanho menor que um KB', async ({ page }) => {
