@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { TemPermissaoDirective } from '@uniplus/shared-auth/components';
@@ -35,6 +36,7 @@ import { ID_DAS_REGRAS_DO_DETALHE } from './ids-do-dado';
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
 })
 export class DadoDetalheComponent {
+  protected readonly codigosDaSituacao = SituacaoDaAprovacaoCodigo;
   readonly aberto = model.required<boolean>();
   readonly dado = input.required<DadoCandidatoDto | null>();
   /** As regras padrão do dado em prosa, na ordem em que a API as devolve. */

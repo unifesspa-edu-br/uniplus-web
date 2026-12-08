@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -149,7 +150,7 @@ export const sucesso = () => [null, { status: 204, statusText: 'No Content' }] a
 export const criado = () => ['novo-id', { status: 201, statusText: 'Created' }] as const;
 
 const APROVACAO_PENDENTE: ItemDaProtecaoDoCatalogoDto['aprovacao'] = {
-  situacao: 'PENDENTE',
+  situacao: { codigo: SituacaoDaAprovacaoCodigo.PENDENTE, rotulo: 'Pendente' },
   ciclo: 0,
   solicitadaEm: null,
   decididaEm: null,

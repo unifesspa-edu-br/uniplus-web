@@ -82,7 +82,7 @@
       />
     </section>
     <ng-container *authTemPermissao="permissaoDeManifestar">
-      @if (d.aprovacao.situacao === 'SOLICITADA') {
+      @if (d.aprovacao.situacao.codigo === codigosDaSituacao.SOLICITADA) {
       <cfg-manifestacao-do-item [detalhe]="d" />
       }
     </ng-container>
@@ -106,7 +106,7 @@
     </button>
     @if (detalhe(); as d) {
     <ng-container *authTemPermissao="permissaoDeAprovar">
-      @if (d.aprovacao.situacao === 'SOLICITADA') {
+      @if (d.aprovacao.situacao.codigo === codigosDaSituacao.SOLICITADA) {
       <button
         type="button"
         class="btn btn--danger"

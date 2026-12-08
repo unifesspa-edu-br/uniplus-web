@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
 import {
   ChangeDetectionStrategy,
@@ -88,6 +89,7 @@ const ABAS: readonly UiSegmentedOption<Aba>[] = [
   providers: [ProtecaoDoCatalogoStore, EdicaoDaProtecaoDoCatalogo, ManifestacaoDoItem],
 })
 export class ProtecaoDoCatalogoPage {
+  protected readonly codigosDaSituacao = SituacaoDaAprovacaoCodigo;
   protected readonly decisoes = DecidirProtecaoDoCatalogoRequestDecisao;
   protected readonly edicao = inject(EdicaoDaProtecaoDoCatalogo);
   protected readonly manifestacao = inject(ManifestacaoDoItem);

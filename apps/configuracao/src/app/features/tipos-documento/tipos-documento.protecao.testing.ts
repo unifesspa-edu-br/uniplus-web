@@ -1,6 +1,6 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { ClassificacaoDeProtecaoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
-import { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
 import { laudo, pendencia, rg, type Pagina } from './tipos-documento.testing';
 
 export const DETALHE = 'dialog[aria-label="Detalhe do tipo de documento"]';
@@ -38,7 +38,10 @@ export function apoioDaProtecao(pagina: () => Pagina) {
 
 const ajuste = (tipo = laudo) =>
   pendencia(tipo, {
-    situacao: DecidirProtecaoDoCatalogoRequestDecisao.AJUSTE_RECOMENDADO,
+    situacao: {
+      codigo: SituacaoDaAprovacaoCodigo.AJUSTE_RECOMENDADO,
+      rotulo: 'Ajuste recomendado',
+    },
     classificacaoRecomendada: codigoComRotulo(
       ClassificacaoDeProtecaoCodigo.SENSIVEL,
       'Pessoal sensível',

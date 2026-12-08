@@ -70,12 +70,7 @@ export type DetalheDoTipoDeDocumentoDto = components['schemas']['DetalheDoTipoDe
 export type DetalheDoValorDoDadoDto = components['schemas']['DetalheDoValorDoDadoDto'];
 
 /** Onde um item do catálogo está no circuito de aprovação da proteção de dados. */
-export type SituacaoDaAprovacao =
-  | 'PENDENTE'
-  | 'SOLICITADA'
-  | 'APROVADA'
-  | 'AJUSTE_RECOMENDADO'
-  | 'DEVOLVIDA';
+export type SituacaoDaAprovacao = `${AprovacaoDaProtecaoDto['situacao']['codigo']}`;
 
 /** A decisão da proteção de dados sobre um item solicitado. */
 export type DecisaoDaProtecao = `${DecidirProtecaoDoCatalogoRequestDecisao}`;

@@ -1,25 +1,17 @@
-import { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
-import type { SituacaoDaAprovacao } from '@uniplus/shared-data/configuracao';
+import {
+  SituacaoDaAprovacaoCodigo,
+  type AprovacaoDaProtecaoDto,
+} from '@uniplus/shared-data/configuracao';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
-interface Rotulo {
-  readonly texto: string;
-  readonly variante: UiTagVariant;
-}
-
-const SITUACOES: Readonly<Record<SituacaoDaAprovacao, Rotulo>> = {
-  PENDENTE: { texto: 'Pendente', variante: 'warning' },
-  SOLICITADA: { texto: 'Em análise', variante: 'info' },
-  APROVADA: { texto: 'Aprovada', variante: 'success' },
-  AJUSTE_RECOMENDADO: { texto: 'Ajuste recomendado', variante: 'warning' },
-  DEVOLVIDA: { texto: 'Devolvida', variante: 'danger' },
+const VARIANTES: Readonly<Record<SituacaoDaAprovacaoCodigo, UiTagVariant>> = {
+  PENDENTE: 'warning',
+  SOLICITADA: 'info',
+  APROVADA: 'success',
+  AJUSTE_RECOMENDADO: 'warning',
+  DEVOLVIDA: 'danger',
 };
-
-/** O rótulo da situação de aprovação, ou o próprio token quando o vocabulário não o conhece. */
-export function rotuloDaSituacao(situacao: string): Rotulo {
-  return SITUACOES[situacao as SituacaoDaAprovacao] ?? { texto: situacao, variante: 'neutral' };
-}
 
 /**
  * Onde o item do catálogo está no circuito de aprovação da proteção de dados. A situação sai
@@ -32,7 +24,7 @@ export function rotuloDaSituacao(situacao: string): Rotulo {
   imports: [TagComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ui-tag [variant]="rotulo().variante">{{ rotulo().texto }}</ui-tag>
+    <ui-tag [variant]="variante()">{{ situacao().rotulo }}</ui-tag>
     @if (!emLista()) {
       @if (recomendada(); as classificacao) {
         <div class="table-responsive__meta">Classificação recomendada: {{ classificacao }}</div>
@@ -44,17 +36,16 @@ export function rotuloDaSituacao(situacao: string): Rotulo {
   `,
 })
 export class SituacaoDaAprovacaoComponent {
-  readonly situacao = input.required<string>();
+  readonly situacao = input.required<AprovacaoDaProtecaoDto['situacao']>();
   readonly classificacaoRecomendada = input<{ readonly rotulo: string } | null>(null);
   readonly justificativa = input<string | null>(null);
   /** Na célula da lista a situação ocupa uma linha só: sem a recomendação nem a justificativa, que ficam no detalhe. */
   readonly emLista = input(false);
 
-  protected readonly rotulo = computed(() => rotuloDaSituacao(this.situacao()));
+  protected readonly variante = computed(() => VARIANTES[this.situacao().codigo]);
   protected readonly recomendada = computed(() => {
     const classificacao = this.classificacaoRecomendada();
-    return this.situacao() === DecidirProtecaoDoCatalogoRequestDecisao.AJUSTE_RECOMENDADO &&
-      classificacao
+    return this.situacao().codigo === SituacaoDaAprovacaoCodigo.AJUSTE_RECOMENDADO && classificacao
       ? classificacao.rotulo
       : null;
   });

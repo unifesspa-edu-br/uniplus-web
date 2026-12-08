@@ -27,7 +27,7 @@ export const DADO = {
       finalidade: 'Classificar a reserva de vagas.',
       hipoteseLegal: valorDaApi('EXECUCAO_POLITICAS_PUBLICAS'),
       aprovacao: {
-        situacao: 'APROVADA',
+        situacao: { codigo: 'APROVADA', rotulo: 'Aprovada' },
         ciclo: 0,
         solicitadaEm: null,
         decididaEm: null,

@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { AprovacaoDaProtecaoDto } from '@uniplus/shared-data/configuracao';
 import { AlertComponent } from '@uniplus/shared-ui/components';
@@ -12,7 +13,7 @@ import { AvisoDeNovaAprovacaoComponent } from '../../shared/protecao-do-catalogo
   template: `
     @if (decisao(); as decidida) {
       <ui-alert variant="info" [heading]="tituloDaDecisao()">
-        @if (decidida.situacao === 'AJUSTE_RECOMENDADO') {
+        @if (decidida.situacao.codigo === codigosDaSituacao.AJUSTE_RECOMENDADO) {
           A classificação recomendada é
           {{ decidida.classificacaoRecomendada?.rotulo }}.
         }
@@ -20,7 +21,7 @@ import { AvisoDeNovaAprovacaoComponent } from '../../shared/protecao-do-catalogo
           <span class="cfg-justificativa">Justificativa: {{ decidida.justificativa }}</span>
         }
         Ajuste a proteção de dados abaixo e salve{{
-          decidida.situacao === 'AJUSTE_RECOMENDADO'
+          decidida.situacao.codigo === codigosDaSituacao.AJUSTE_RECOMENDADO
             ? ', ou feche e use "Aceitar recomendação" no detalhe'
             : ''
         }}.
@@ -32,11 +33,12 @@ import { AvisoDeNovaAprovacaoComponent } from '../../shared/protecao-do-catalogo
   `,
 })
 export class TipoDocumentoAvisosComponent {
+  protected readonly codigosDaSituacao = SituacaoDaAprovacaoCodigo;
   readonly decisao = input.required<AprovacaoDaProtecaoDto | null>();
   readonly avisaNovaAprovacao = input.required<boolean>();
 
   protected readonly tituloDaDecisao = computed(() =>
-    this.decisao()?.situacao === 'DEVOLVIDA'
+    this.decisao()?.situacao.codigo === SituacaoDaAprovacaoCodigo.DEVOLVIDA
       ? 'Devolvido pela proteção de dados'
       : 'Ajuste recomendado pela proteção de dados',
   );

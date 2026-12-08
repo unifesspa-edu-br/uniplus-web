@@ -4,6 +4,7 @@ import { ProblemI18nService, useApiResource, withVendorMime } from '@uniplus/sha
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   CONFIGURACAO_BASE_PATH,
+  SituacaoDaAprovacaoCodigo,
   type ItemDaProtecaoDoCatalogoDto,
 } from '@uniplus/shared-data/configuracao';
 import { LeituraDoDetalhe } from '../../shared/detalhe-do-catalogo';
@@ -21,7 +22,7 @@ export class ProtecaoDoCatalogoStore {
     return this.ativa()
       ? {
           url: `${this.basePath}/api/configuracao/admin/protecao-do-catalogo`,
-          params: new HttpParams().set('situacao', 'SOLICITADA'),
+          params: new HttpParams().set('situacao', SituacaoDaAprovacaoCodigo.SOLICITADA),
           context: withVendorMime('protecao-do-catalogo', 1),
         }
       : undefined;

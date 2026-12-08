@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -9,7 +10,7 @@ import type { AprovacaoDaProtecaoDto, AtoDaProtecaoDto } from '@uniplus/shared-d
 import { justificativaDaSituacao } from './justificativa-da-situacao';
 
 const APROVADA: AprovacaoDaProtecaoDto = {
-  situacao: 'APROVADA',
+  situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
   ciclo: 2,
   solicitadaEm: null,
   decididaEm: null,
@@ -49,7 +50,11 @@ describe('justificativa da situação do item', () => {
   });
 
   it('no ajuste e na devolução, vale a justificativa da própria aprovação', () => {
-    const devolvida = { ...APROVADA, situacao: 'DEVOLVIDA', justificativa: 'Falta a base.' };
+    const devolvida = {
+      ...APROVADA,
+      situacao: { codigo: SituacaoDaAprovacaoCodigo.DEVOLVIDA, rotulo: 'Devolvida' },
+      justificativa: 'Falta a base.',
+    };
 
     expect(justificativaDaSituacao(devolvida, [aprovacao(2, 'Ignorada.')])).toBe('Falta a base.');
   });

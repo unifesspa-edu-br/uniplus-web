@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
 import type { AprovacaoDaProtecaoDto, AtoDaProtecaoDto } from '@uniplus/shared-data/configuracao';
 
@@ -9,7 +10,8 @@ export function justificativaDaSituacao(
   aprovacao: AprovacaoDaProtecaoDto,
   atos: readonly AtoDaProtecaoDto[],
 ): string | null {
-  if (aprovacao.situacao !== 'APROVADA') return aprovacao.justificativa;
+  if (aprovacao.situacao.codigo !== SituacaoDaAprovacaoCodigo.APROVADA)
+    return aprovacao.justificativa;
   const doCiclo = atos.filter(
     (ato) =>
       ato.ato === DecidirProtecaoDoCatalogoRequestDecisao.APROVACAO &&
