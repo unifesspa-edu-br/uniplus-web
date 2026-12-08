@@ -147,6 +147,26 @@ describe('ListaDeAnexosDoRascunho', () => {
     expect(await c.servico.enfileirar(async () => 3)).toBe(3);
   });
 
+  it('descarta a recusa dos motivos que chega depois de trocar de processo', async () => {
+    const c = cenario();
+    c.passo.set(true);
+    const recusado = {
+      ...anexo('antigo'),
+      situacao: { codigo: StatusArquivoEnviadoCodigo.RECUSADO, rotulo: 'Recusado' },
+    };
+    const motivos = new Subject<never>();
+    c.api.listarAnexosDoEdital.mockReturnValueOnce(of({ ok: true, data: [recusado] }));
+    c.api.listarDocumentosAPublicar.mockReturnValueOnce(motivos);
+    const antiga = c.servico.ler();
+    await vi.waitFor(() => expect(c.api.listarDocumentosAPublicar).toHaveBeenCalledOnce());
+    c.store.geracao.set(2);
+    expect(await c.servico.ler()).toBe(true);
+    motivos.next({ ok: false, status: 503, problem: { title: 'Indisponível' } } as never);
+    expect(await antiga).toBe(false);
+    expect(c.servico.estado()).toBe('lida');
+    expect(c.servico.erro()).toBeNull();
+  });
+
   it('descarta resposta do processo anterior e não lê sem permissão', async () => {
     const c = cenario();
     c.passo.set(true);
