@@ -18,7 +18,7 @@ import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.s
   },
 })
 export class ConformidadeLegalComponent {
-  readonly comAtalhoParaOPasso = input(true);
+  readonly subsecao = input(false);
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
 

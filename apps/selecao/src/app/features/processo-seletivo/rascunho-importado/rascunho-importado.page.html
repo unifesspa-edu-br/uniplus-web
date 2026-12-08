@@ -14,16 +14,7 @@
   <a routerLink="/processo-seletivo">Lista de processos</a>
   }
 
-  <span>{{ estado.problema.title }}</span><br />
-  <span>{{ estado.problema.detail }}</span><br />
-  <span>{{ estado.problema.code }}</span><br />
-  @if (paginaDoProblema(estado.problema); as pagina) { <a [href]="pagina">Mais informações</a> }
-  @for (erro of estado.problema.errors ?? []; track $index) {
-  <span>
-    {{ erro.field }} {{ erro.code }} {{ erro.message }} @if (paginaDoErro(estado.problema,
-    erro.code); as pagina) { <a [href]="pagina">Mais informações</a> } </span
-  ><br />
-  }
+  <sel-falha-da-api [problema]="estado.problema" />
 </ui-alert>
 @if (estado.status !== 403 && estado.status !== 404) {
 <ui-falha-de-leitura titulo="Não foi possível carregar o rascunho" [leitura]="leituraDoDocumento" />
@@ -32,7 +23,7 @@
 <p><span class="badge">Rascunho</span></p>
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
-  <p>O rascunho mudou depois que você o abriu. Recarregue e confira antes de publicar.</p>
+  <p>{{ mensagemDeRascunhoDesatualizado }}</p>
   <button class="btn btn--secondary" type="button" (click)="carregar()">
     Recarregar o rascunho
   </button>
@@ -50,23 +41,11 @@
     }}.
   </p>
   }
-  <ui-falha-de-leitura
-    titulo="Não foi possível carregar o checklist de conformidade"
-    [leitura]="leituraDaProntidao"
-  />
+  <ui-falha-de-leitura [titulo]="tituloDaFalhaDaProntidao" [leitura]="leituraDaProntidao" />
   @for (problema of [operacoes.falhaEstrutural(), operacoes.falhaLegal(), ...catalogo.problemas()];
   track $index) { @if (problema) {
   <ui-alert variant="danger">
-    <span>{{ problema.title }}</span><br />
-    <span>{{ problema.detail }}</span><br />
-    <span>{{ problema.code }}</span><br />
-    @if (paginaDoProblema(problema); as pagina) { <a [href]="pagina">Mais informações</a> } @for
-    (erro of problema.errors ?? []; track $index) {
-    <span>
-      {{ erro.field }} {{ erro.code }} {{ erro.message }} @if (paginaDoErro(problema, erro.code); as
-      pagina) { <a [href]="pagina">Mais informações</a> } </span
-    ><br />
-    }
+    <sel-falha-da-api [problema]="problema" />
   </ui-alert>
   } } @if (prontidao.carregando()) {
   <p role="status">Carregando a conferência…</p>
@@ -81,7 +60,7 @@
     [navegavel]="false"
     [subsecao]="true"
   />
-  <sel-conformidade-legal [comAtalhoParaOPasso]="false" />
+  <sel-conformidade-legal [subsecao]="true" />
   }
 </section>
 <h2 id="configuracao-titulo" tabindex="-1" class="step-section__title">Configuração</h2>

@@ -1,3 +1,4 @@
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +13,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { paginaDoErro, paginaDoProblema } from '@uniplus/shared-core/http';
 import {
   carregarEsquemasDoDocumento,
   type EsquemasDoDocumento,
@@ -45,13 +45,19 @@ import {
   AVISO_DE_ATO_DIGITADO,
   ConfirmacaoDeSaida,
 } from '../wizard/shared/saida-com-ato-digitado.guard';
-import { temAtoDigitado } from '../wizard/shared/ato-digitado';
+import { atoDigitadoPendente } from '../wizard/shared/ato-digitado';
+import {
+  acompanharLeituraDaProntidao,
+  TITULO_DA_FALHA_DA_PRONTIDAO,
+} from '../wizard/passos/revisao/leitura-da-prontidao';
+import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desatualizado';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
 @Component({
   selector: 'sel-rascunho-importado',
   standalone: true,
   imports: [
+    FalhaDaApiComponent,
     RouterLink,
     VisualizacaoDoDocumentoComponent,
     AlertComponent,
@@ -78,6 +84,8 @@ import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-
   templateUrl: './rascunho-importado.page.html',
 })
 export class RascunhoImportadoPage {
+  protected readonly tituloDaFalhaDaProntidao = TITULO_DA_FALHA_DA_PRONTIDAO;
+  protected readonly mensagemDeRascunhoDesatualizado = MENSAGEM_DE_RASCUNHO_DESATUALIZADO;
   protected readonly leitura = inject(RascunhoAbertoService);
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly catalogo = inject(CatalogoDeFases);
@@ -85,9 +93,7 @@ export class RascunhoImportadoPage {
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
   protected readonly visualizacao = viewChild(VisualizacaoDoDocumentoComponent);
-  readonly atoDigitadoPendente = computed(
-    () => !this.store.processoForaDeRascunho() && temAtoDigitado(this.store.draft().publicacao),
-  );
+  readonly atoDigitadoPendente = atoDigitadoPendente(this.store);
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -96,12 +102,10 @@ export class RascunhoImportadoPage {
   private id = '';
   protected readonly esquemas = signal<EsquemasDoDocumento | null>(null);
   protected readonly falhaDosEsquemas = signal(false);
-  protected readonly paginaDoProblema = paginaDoProblema;
-  protected readonly paginaDoErro = paginaDoErro;
   private readonly erroDaLeitura = computed(() => {
     const estado = this.leitura.estado();
     return estado.tipo === 'falha' && estado.status !== 403 && estado.status !== 404
-      ? estado.problema.title
+      ? 'Tente carregar o rascunho novamente.'
       : null;
   });
   protected readonly leituraDoDocumento = acompanharLeitura({
@@ -125,12 +129,10 @@ export class RascunhoImportadoPage {
       this.catalogo.fases(),
     );
   });
-  protected readonly leituraDaProntidao = acompanharLeitura({
-    falha: this.prontidao.erro,
-    pendente: this.prontidao.carregando,
-    recarregar: () => void this.conferencia.atualizar(),
-    destino: () => document.getElementById('revisao-estrutural-titulo'),
-  });
+  protected readonly leituraDaProntidao = acompanharLeituraDaProntidao(
+    this.prontidao,
+    this.conferencia,
+  );
   protected readonly leituraDoCatalogo = acompanharLeitura({
     falha: this.catalogo.erro,
     pendente: this.catalogo.carregando,

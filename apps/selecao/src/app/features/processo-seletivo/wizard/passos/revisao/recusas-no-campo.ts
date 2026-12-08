@@ -1,3 +1,5 @@
+import { computed } from '@angular/core';
+import type { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
 import { haRecusaAtiva, type RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
 
 /** O que a tela diz de um campo: as recusas do servidor, a falta local e a ligação com o campo. */
@@ -16,6 +18,10 @@ export function comEstadoDaConferencia(
   aConferir: boolean,
 ): readonly RecusaOrdenada[] {
   return recusas.map((recusa) => ({ ...recusa, aConferir }));
+}
+
+export function recusasParaOsAnexos(recusas: RecusasDaPublicacao) {
+  return computed(() => comEstadoDaConferencia(recusas.recusas(), recusas.rascunhoAlterado()));
 }
 
 /** As recusas da última publicação a um campo, a conferir de novo quando o rascunho mudou depois delas. */

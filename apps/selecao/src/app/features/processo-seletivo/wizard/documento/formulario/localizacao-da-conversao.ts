@@ -2,6 +2,7 @@ import type {
   ConteudoDoFormulario as Conteudo,
   CaminhoDoCampo as Caminho,
 } from '@uniplus/shared-inscricao/formulario';
+import { escaparSegmento } from '../ponteiro/segmentos-do-ponteiro';
 
 function objeto(valor: unknown): valor is Readonly<Record<string, unknown>> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
@@ -28,8 +29,4 @@ export function localizacaoDaConversao(caminho: Caminho, conteudo?: Conteudo): s
     return chave;
   });
   return '/' + partes.map(escaparSegmento).join('/');
-}
-
-function escaparSegmento(parte: string): string {
-  return parte.replaceAll('~', '~0').replaceAll('/', '~1');
 }

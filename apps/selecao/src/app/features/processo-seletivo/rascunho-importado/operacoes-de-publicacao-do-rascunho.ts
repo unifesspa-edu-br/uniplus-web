@@ -8,12 +8,13 @@ import {
 import { map, of, tap, type Observable } from 'rxjs';
 import type { OperacoesDePublicacao } from '../wizard/passos/revisao/operacoes-de-publicacao';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
+import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desatualizado';
 
 function recusaPorRascunhoDesatualizado(): ApiResult<void> {
   return apiFailure(
     {
       type: 'about:blank',
-      title: 'O rascunho mudou depois que você o abriu. Recarregue e confira antes de publicar.',
+      title: MENSAGEM_DE_RASCUNHO_DESATUALIZADO,
       code: '',
       traceId: '',
       status: 412,

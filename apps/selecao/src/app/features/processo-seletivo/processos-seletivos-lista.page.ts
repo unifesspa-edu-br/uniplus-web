@@ -244,11 +244,7 @@ export class ProcessosSeletivosListaPage {
     const pagina = this.pagina();
     this.loading.set(true);
     this.api
-      .listar({
-        cursor: pagina?.cursor,
-        direction: pagina?.direction,
-        limit: pagina === undefined ? this.limite() : undefined,
-      })
+      .listar(this.paginacao.consulta())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => {
         this.receberPagina(resultado, pagina === undefined);

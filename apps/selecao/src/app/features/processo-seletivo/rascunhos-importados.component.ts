@@ -72,15 +72,10 @@ export class RascunhosImportadosComponent {
 
   protected carregar(): void {
     if (this.carregando()) return;
-    const pagina = this.paginacao.pagina();
     this.carregando.set(true);
     this.problema.set(null);
     this.api
-      .listar({
-        cursor: pagina?.cursor,
-        direction: pagina?.direction,
-        limit: pagina ? undefined : this.paginacao.limite(),
-      })
+      .listar(this.paginacao.consulta())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => this.receber(resultado));
   }

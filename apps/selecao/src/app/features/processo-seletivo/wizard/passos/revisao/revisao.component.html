@@ -87,10 +87,7 @@
     </p>
   }
 } @else {
-  <ui-falha-de-leitura
-    titulo="Não foi possível carregar o checklist de conformidade"
-    [leitura]="leituraDaProntidao"
-  />
+  <ui-falha-de-leitura [titulo]="tituloDaFalhaDaProntidao" [leitura]="leituraDaProntidao" />
   @if (prontidao.erro()) {
     <!-- A falha e a nova tentativa ficam no aviso acima; sem leitura, vale o que a resposta recusada disse do checklist. -->
     @if (conferencia.gruposEstruturais() !== null) {

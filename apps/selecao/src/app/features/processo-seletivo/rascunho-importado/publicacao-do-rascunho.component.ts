@@ -1,3 +1,4 @@
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { paginaDoErro, paginaDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
 import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
@@ -18,7 +19,7 @@ import { classificarDocumentos } from '../wizard/shared/hidratacao';
 import { AnexoEditalComponent } from '../wizard/shared/anexo-edital/anexo-edital.component';
 import { AnexosDoEditalComponent } from '../wizard/shared/anexos-do-edital/anexos-do-edital.component';
 import { RecusasDaPublicacao } from '../wizard/shared/recusas/recusas-da-publicacao.service';
-import { comEstadoDaConferencia } from '../wizard/passos/revisao/recusas-no-campo';
+import { recusasParaOsAnexos } from '../wizard/passos/revisao/recusas-no-campo';
 import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
 import { AtoDaPublicacaoComponent } from '../wizard/passos/revisao/secoes/ato-da-publicacao.component';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
@@ -31,6 +32,7 @@ type Estado =
 @Component({
   selector: 'sel-publicacao-do-rascunho',
   imports: [
+    FalhaDaApiComponent,
     AnexoEditalComponent,
     AnexosDoEditalComponent,
     AtoDaPublicacaoComponent,
@@ -49,14 +51,10 @@ export class PublicacaoDoRascunhoComponent {
   protected readonly publicacao = computed(() => this.injetor.get(PublicacaoDoProcesso));
   protected readonly recusas = inject(RecusasDaPublicacao);
   protected readonly estado = signal<Estado>({ tipo: 'carregando' });
-  protected readonly paginaDoProblema = paginaDoProblema;
-  protected readonly paginaDoErro = paginaDoErro;
   protected readonly podePublicar = computed(() =>
     this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
-  protected readonly recusasParaOsAnexos = computed(() =>
-    comEstadoDaConferencia(this.recusas.recusas(), this.recusas.rascunhoAlterado()),
-  );
+  protected readonly recusasParaOsAnexos = recusasParaOsAnexos(this.recusas);
 
   constructor() {
     effect(() => {

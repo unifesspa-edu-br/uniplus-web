@@ -23,20 +23,7 @@
     } @else {
       <div class="alert alert--danger" role="alert">
         @if (leitura.tipo === 'recusado') {
-          <p>{{ leitura.problema.title }}</p>
-          <p>{{ leitura.problema.detail }}</p>
-          <p>{{ leitura.problema.code }}</p>
-          @if (paginaDoProblema(leitura.problema); as pagina) {
-            <a [href]="pagina">Mais informações</a>
-          }
-          @for (erro of leitura.problema.errors ?? []; track $index) {
-            <p>
-              {{ erro.field }} {{ erro.code }} {{ erro.message }}
-              @if (paginaDoErro(leitura.problema, erro.code); as pagina) {
-                <a [href]="pagina">Mais informações</a>
-              }
-            </p>
-          }
+          <sel-falha-da-api [problema]="leitura.problema" />
         } @else {
           <p>Não foi possível carregar os documentos para publicação.</p>
         }
