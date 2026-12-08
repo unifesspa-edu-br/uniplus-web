@@ -13,7 +13,8 @@
     <button
       type="button"
       class="btn btn--secondary"
-      [attr.aria-disabled]="!edicao.alterada()"
+      [attr.aria-disabled]="!edicao.alterada() || publicacao.envio.bloqueiaEdicao()"
+      [disabled]="publicacao.envio.bloqueiaEdicao()"
       (click)="edicao.alterada() && edicao.descartar()"
     >
       Descartar alterações
@@ -40,3 +41,47 @@
   <ui-alert variant="warning" [dynamic]="false">Há alterações não enviadas</ui-alert>
   }
 </div>
+
+@if (processoAberto !== null && id(); as processoId) {
+<fieldset
+  [disabled]="publicacao.envio.bloqueiaEdicao()"
+  [attr.inert]="publicacao.envio.bloqueiaEdicao() ? '' : null"
+>
+  <legend class="sr-only">Dados da retificação</legend>
+  <sel-datas-da-retificacao [recusas]="publicacao.recusas()" [mostrarFaltas]="mostrarFaltas()" />
+  <sel-motivo-e-ato-da-retificacao
+    [recusas]="publicacao.recusas()"
+    [mostrarFaltas]="mostrarFaltas()"
+  />
+  <sel-arquivos-da-retificacao
+    [processoSeletivoId]="processoId"
+    [recusas]="publicacao.recusas()"
+    [mostrarFaltas]="mostrarFaltas()"
+  />
+  <sel-resumo-das-datas-alteradas />
+</fieldset>
+<sel-resumo-da-publicacao
+  [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
+  [problema]="problemaDoEnvio()"
+  [titulo]="publicacao.envio.estado().estado === 'naoConfirmado' ? 'Resposta não confirmada' : 'Não foi possível publicar a retificação'"
+/>
+<div role="status">
+  @if (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… }
+</div>
+@if (publicacao.envio.estado().estado === 'naoConfirmado') {
+<button type="button" class="btn btn--primary" (click)="publicacao.envio.repetir()">
+  Repetir o envio
+</button>
+<a [routerLink]="['/processo-seletivo', processoId, 'publicacoes']">Ver publicações</a>
+} @else {
+<button
+  type="button"
+  class="btn btn--primary"
+  [disabled]="publicacao.envio.bloqueiaEdicao() || publicacao.envio.estado().estado === 'versaoMudou'"
+  (click)="tentarPublicar()"
+>
+  Publicar retificação
+</button>
+}
+<sel-confirmacao-da-retificacao [(visivel)]="confirmacaoVisivel" (confirmado)="publicar()" />
+}
