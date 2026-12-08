@@ -42,6 +42,7 @@ export interface InscricaoAGravar {
 
 /** A recusa sem campo para apontar: o título diz o que aconteceu e o texto, o que fazer. */
 export interface RecusaGeral {
+  readonly orientacaoGerada?: boolean;
   readonly titulo: string;
   readonly texto: string;
 }

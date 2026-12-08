@@ -32,6 +32,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { AcoesDaInscricaoComponent } from './acoes-da-inscricao.component';
+import { AvisoDaSituacaoDaInscricaoComponent } from './aviso-da-situacao-da-inscricao.component';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import {
@@ -67,6 +68,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
   standalone: true,
   imports: [
     AcoesDaInscricaoComponent,
+    AvisoDaSituacaoDaInscricaoComponent,
     AlertComponent,
     EscolhaDoCursoComponent,
     FalhaDeLeituraComponent,

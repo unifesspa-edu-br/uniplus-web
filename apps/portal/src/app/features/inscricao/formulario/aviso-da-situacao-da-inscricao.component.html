@@ -1,0 +1,56 @@
+@if (estado(); as situacao) {
+  <div
+    #grupo
+    tabindex="-1"
+    role="group"
+    aria-label="Situação da inscrição"
+    [attr.aria-describedby]="descricaoId"
+  >
+    <div [id]="descricaoId">
+      @switch (situacao) {
+        @case ('incerta') {
+          <ui-alert
+            variant="warning"
+            heading="Recarregue a página para continuar"
+            [dynamic]="false"
+          >
+            Não conseguimos confirmar se a inscrição foi gravada. Recarregue a página antes de
+            continuar.
+          </ui-alert>
+        }
+        @case ('enviada') {
+          @if (inscricao(); as item) {
+            <ui-alert variant="success" heading="Sua inscrição está enviada" [dynamic]="false">
+              <p>Número da inscrição: {{ item.numero }}.</p>
+              @if (item.numeroDoComprovante !== null) {
+                <p>
+                  <a [routerLink]="caminhoDoComprovante(item)">Ver o comprovante do último envio</a>
+                </p>
+              }
+              @if (!item.acoes.podeCorrigir) {
+                <p>
+                  Não é possível corrigir esta inscrição agora. Vale o que consta no comprovante do
+                  último envio.
+                </p>
+              }
+            </ui-alert>
+          }
+        }
+        @case ('fechada') {
+          @if (inscricao(); as item) {
+            <ui-alert
+              variant="warning"
+              [heading]="
+                item.naoEnviada ? 'Inscrição não enviada' : 'Não é possível continuar a inscrição'
+              "
+              [dynamic]="false"
+            >
+              <p>{{ item.mensagem }}</p>
+              <p><a routerLink="/inscricao">Ver minhas inscrições</a></p>
+            </ui-alert>
+          }
+        }
+      }
+    </div>
+  </div>
+}

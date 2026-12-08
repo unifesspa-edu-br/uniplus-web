@@ -22,6 +22,7 @@ import {
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from './inscricao-do-candidato.testing';
 import { InscricaoDoCandidatoPage } from './inscricao-do-candidato.page';
+import { provedorDaLista } from './minhas-inscricoes.testing';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 
 /** Fernanda Drumond, persona fictícia do portal de documentação. */
@@ -87,6 +88,7 @@ describe('InscricaoDoCandidatoPage: nova tentativa da leitura', () => {
     TestBed.configureTestingModule({
       imports: [InscricaoDoCandidatoPage],
       providers: [
+        provedorDaLista(() => RASCUNHO),
         provideRouter([]),
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),

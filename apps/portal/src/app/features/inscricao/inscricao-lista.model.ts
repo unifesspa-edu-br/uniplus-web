@@ -125,3 +125,11 @@ export function itemDaLista(inscricao: MinhaInscricaoDto): ItemDaLista {
     numeroDoComprovante: inscricao.numeroDoUltimoComprovante,
   };
 }
+
+export function permiteEnviar(acoes: AcoesDaInscricaoDto | undefined): boolean {
+  return acoes?.podeContinuar === true || acoes?.podeCorrigir === true;
+}
+
+export function caminhoDoComprovante(item: ItemDaLista): readonly (string | number | null)[] {
+  return ['/inscricao', 'comprovante', item.id, item.numeroDoComprovante];
+}

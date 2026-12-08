@@ -9,9 +9,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Subscription } from 'rxjs';
+import { catchError, map, of, switchMap, type Observable, type Subscription } from 'rxjs';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { ProblemI18nService, useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  useApiResource,
+  type ApiResult,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
 import {
   type FormularioApresentadoDoProcessoDto,
   type InscricaoDto,
@@ -27,6 +32,8 @@ import {
   type OfertaDaInscricao,
   ofertasDaInscricao,
 } from '../oferta-da-inscricao';
+import { itemDaLista, permiteEnviar, type ItemDaLista } from '../inscricao-lista.model';
+import { MinhasInscricoesService } from '../minhas-inscricoes.service';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { corpoDaAvaliacao } from './corpo-da-inscricao';
 import {
@@ -76,6 +83,7 @@ interface InscricaoIniciada {
 @Injectable()
 export class LeituraDaInscricao {
   private readonly servico = inject(InscricaoDoCandidatoService);
+  private readonly lista = inject(MinhasInscricoesService);
   private readonly problemas = inject(ProblemI18nService);
   private readonly usuario = inject(UserContextService);
   private readonly avaliacao = inject(AvaliacaoDaInscricaoEstado);
@@ -99,6 +107,8 @@ export class LeituraDaInscricao {
     });
   }
 
+  readonly inscricaoNaLista = signal<ItemDaLista | null>(null);
+  readonly aceitaEnvio = computed(() => permiteEnviar(this.inscricaoNaLista()?.acoes));
   readonly processoId = signal<string | null>(null);
   private readonly iniciada = signal<InscricaoIniciada | null>(null);
   private readonly falhaDaLeitura = signal<string | null>(null);
@@ -152,15 +162,51 @@ export class LeituraDaInscricao {
     this.processoId.set(processoId);
     this.inicioEmCurso?.unsubscribe();
     this.iniciada.set(null);
+    this.inscricaoNaLista.set(null);
     this.carregada.set(null);
     this.falhaDaLeitura.set(null);
-    this.inicioEmCurso = this.servico.iniciar(processoId).subscribe({
-      next: (resultado) => {
-        if (resultado.ok) this.iniciada.set({ processoId, inscricao: resultado.data });
-        else this.falhaDaLeitura.set(this.textoDaFalha(resultado.problem));
-      },
-      error: () => this.falhaDaLeitura.set(this.problemas.semResposta().title),
-    });
+    this.inicioEmCurso = this.servico
+      .iniciar(processoId)
+      .pipe(switchMap((resultado) => this.lerInicio(resultado)))
+      .subscribe({
+        next: (inscricao) => this.concluirInicio(processoId, inscricao),
+        error: () => this.falhaDaLeitura.set(this.problemas.semResposta().title),
+      });
+  }
+
+  private lerInicio(resultado: ApiResult<InscricaoDto>): Observable<InscricaoDto | null> {
+    if (!resultado.ok) {
+      this.falhaDaLeitura.set(this.textoDaFalha(resultado.problem));
+      return of(null);
+    }
+    return this.lerSituacao(resultado.data.id, true).pipe(
+      map((lida) => (lida ? resultado.data : null)),
+    );
+  }
+
+  private concluirInicio(processoId: string, inscricao: InscricaoDto | null): void {
+    if (inscricao) this.iniciada.set({ processoId, inscricao });
+    else if (!this.falhaDaLeitura()) this.falhaDaLeitura.set(this.problemas.semResposta().title);
+  }
+
+  relerASituacao(): Observable<boolean> {
+    const inscricaoId = this.inscricao()?.id;
+    return inscricaoId ? this.lerSituacao(inscricaoId) : of(false);
+  }
+
+  private lerSituacao(inscricaoId: string, aoAbrir = false): Observable<boolean> {
+    return this.lista.listar().pipe(
+      map((resultado) => {
+        if (!resultado.ok) {
+          if (aoAbrir) this.falhaDaLeitura.set(this.textoDaFalha(resultado.problem));
+          return false;
+        }
+        const item = resultado.data.find((inscricao) => inscricao.inscricaoId === inscricaoId);
+        if (item) this.inscricaoNaLista.set(itemDaLista(item));
+        return item !== undefined;
+      }),
+      catchError(() => of(false)),
+    );
   }
 
   private textoDaFalha(problema: ProblemDetails): string {

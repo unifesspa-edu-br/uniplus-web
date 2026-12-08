@@ -2,6 +2,7 @@ import { textoDoAnuncioDeConflito } from './texto-do-anuncio-de-conflito';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, type Observable, defer, filter, map, tap } from 'rxjs';
+import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { type ApiFailure, type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   type ReciboDaInscricaoDto,
@@ -20,7 +21,7 @@ import {
   mesmoConteudoGravado,
 } from './corpo-da-inscricao';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
-import { edicoesNaoSalvas, type EdicoesNaoSalvas } from './edicoes-nao-salvas';
+import { edicoesDaTela } from './edicoes-nao-salvas';
 import { EscolhaDoCurso, type RecusasMostradas } from './escolha-do-curso';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
@@ -39,12 +40,14 @@ import {
   FormularioParaGravar,
   InscricaoAGravar,
   Operacao,
-  ORIENTACAO_DA_GRAVACAO_INCERTA,
   RecusaGeral,
-  TITULO_DA_GRAVACAO_INCERTA,
-  TITULO_DA_RECUSA,
 } from './gravacao-da-inscricao.tipo';
-import { anuncioDaRecusa, recusaGeralComCausa } from './recusa-gravacao-da-inscricao';
+import {
+  anuncioDaRecusa,
+  recusaAposLeitura,
+  recusaGeralComCausa,
+  recusarSemOndeApontar,
+} from './recusa-gravacao-da-inscricao';
 
 /**
  * Tudo o que a tela escreve na inscrição: salvar o rascunho, enviar e reler a revisão depois de uma
@@ -279,7 +282,8 @@ export class GravacaoDaInscricao {
   }
 
   private tratarFalhaDeGravacao(falha: ApiFailure, aposSalvar?: () => void): void {
-    const ambigua = falha.status === 0 || falha.status >= 500;
+    const ambigua = falha.status >= 500 || !deveRotacionarIdempotencyKey(falha.problem);
+    if (ambigua && this.operacao() === 'enviando') this.recibo.set(null);
     // O formulário volta a aceitar foco antes de as recusas o levarem ao campo recusado.
     if (!ambigua) this.operacao.set(null);
     this.exibirRecusa(falha, ambigua);
@@ -293,21 +297,11 @@ export class GravacaoDaInscricao {
     this.conflito.set(TEXTOS_DO_CONFLITO[causa]);
     const versao = this.leitura.inscricao()?.formulario.versaoFormularioId;
     const jaEnviada = this.enviada();
-    this.leitura.recarregar(this.edicoesDaTela(formulario), (inscricao) => {
+    const edicoes = edicoesDaTela(this.leitura.baseDaComparacao(), formulario, this.escolha);
+    this.leitura.recarregar(edicoes, (inscricao) => {
       const texto = TEXTOS_DO_CONFLITO[causaDoConflito(inscricao, versao, causa, jaEnviada)];
       this.conflito.set(texto);
       this.anuncio.repetir(textoDoAnuncioDeConflito(texto, this.leitura.resultadoDasEdicoes()));
-    });
-  }
-
-  private edicoesDaTela(formulario?: FormularioParaConflito): EdicoesNaoSalvas | undefined {
-    const carregada = this.leitura.baseDaComparacao();
-    if (!formulario || !carregada) return undefined;
-    return edicoesNaoSalvas(carregada, {
-      simulacao: formulario.simulacao(),
-      termosAceitos: formulario.termosAceitosPorFormulario(),
-      ofertas: this.escolha.escolhidas(),
-      respostaDaLista: this.escolha.respostaDaLista(),
     });
   }
 
@@ -318,9 +312,24 @@ export class GravacaoDaInscricao {
   private confirmarGravacao(aposSalvar?: () => void): void {
     const eTagDaTentativa = this.leitura.inscricao()?.eTag;
     this.relerAGravada(
-      (lida) => this.concluirAGravacaoIncerta(lida, eTagDaTentativa, aposSalvar),
+      (lida) => this.confirmarSituacao(lida, eTagDaTentativa, aposSalvar),
       eTagDaTentativa,
     );
+  }
+
+  private confirmarSituacao(
+    lida: boolean,
+    eTag: string | undefined,
+    aposSalvar?: () => void,
+  ): void {
+    if (!lida || this.operacao() !== 'enviando') {
+      this.concluirAGravacaoIncerta(lida, eTag, aposSalvar);
+      return;
+    }
+    this.leitura
+      .relerASituacao()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((situacao) => this.concluirAGravacaoIncerta(situacao, eTag, aposSalvar));
   }
 
   private concluirAGravacaoIncerta(
@@ -334,6 +343,8 @@ export class GravacaoDaInscricao {
       this.marcarReleituraIncerta();
       return;
     }
+    if (operacao === 'enviando')
+      this.recusaGeral.update((recusa) => recusaAposLeitura(recusa, this.leitura.aceitaEnvio()));
     this.confirmarSeETagMudou(eTagDaTentativa, operacao, aposSalvar);
   }
 
@@ -371,19 +382,10 @@ export class GravacaoDaInscricao {
     const total = recusas.porCampo.length + dasOfertas.mostradas;
     if (total > 0 || textoGeral !== null)
       this.anuncio.definir(anuncioDaRecusa(total, textoGeral !== null, ambigua));
-    else this.recusarSemOndeApontar(falha, ambigua);
-  }
-
-  private recusarSemOndeApontar(falha: ApiFailure, ambigua: boolean): void {
-    if (ambigua) {
-      this.recusaGeral.set({
-        titulo: TITULO_DA_GRAVACAO_INCERTA,
-        texto: ORIENTACAO_DA_GRAVACAO_INCERTA,
-      });
-      return;
-    }
-    const mensagem = this.problemas.resolve(falha.problem);
-    this.recusaGeral.set({ titulo: TITULO_DA_RECUSA, texto: mensagem.title });
+    else
+      this.recusaGeral.set(
+        recusarSemOndeApontar(falha, ambigua, this.problemas, this.operacao() === 'enviando'),
+      );
   }
 
   private mostrarRecusasDasOfertas(
