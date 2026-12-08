@@ -76,10 +76,15 @@ export async function conferirFocoNoEdital(pagina: Page): Promise<void> {
     .locator('button:focus');
   await expect(botao).toBeVisible();
 }
-export async function conferirPublicacao(pagina: Page): Promise<void> {
+/** A lista traz uma linha por ato: a abertura, cada retificação feita pela API e a feita na tela. */
+export async function conferirPublicacao(pagina: Page, retificacoesPelaApi: number): Promise<void> {
   await expect(pagina).toHaveURL(/\/publicacoes$/);
   await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();
-  await expect(
-    pagina.getByRole('row').filter({ hasText: 'Edital de retificação nº 72' }),
-  ).toBeVisible();
+  const publicados = pagina.getByRole('table', { name: /^Documentos publicados pelo processo/ });
+  const linhas = (inicio: RegExp) => publicados.getByRole('row', { name: inicio });
+  await expect(linhas(/^Edital de retificação nº 72 /)).toContainText(MOTIVO);
+  await expect(linhas(/^Edital de retificação Assinado/)).toHaveCount(retificacoesPelaApi);
+  await expect(linhas(/^Edital de abertura /)).toHaveCount(1);
+  // cabeçalho, abertura e retificação da tela, mais as da API: nenhum ato gravado duas vezes
+  await expect(publicados.getByRole('row')).toHaveCount(3 + retificacoesPelaApi);
 }
