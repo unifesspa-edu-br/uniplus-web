@@ -10,6 +10,7 @@ import {
   SessaoEncerrada,
 } from '@uniplus/shared-auth/bootstrap';
 import {
+  CODIGO_ACEITE_DO_TERMO_PENDENTE,
   isApiFailure,
   RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
   STATUS_HTTP,
@@ -88,7 +89,7 @@ function reagirAoSemPermissao(resposta: HttpResponse<unknown>, reacao: Reacao): 
   if (
     resultado &&
     isApiFailure(resultado) &&
-    resultado.problem.code === 'uniplus.auth.aceite_do_termo_de_confidencialidade_pendente'
+    resultado.problem.code === CODIGO_ACEITE_DO_TERMO_PENDENTE
   ) {
     reacao.injector.get(AceitesPendentes).solicitar();
     return;

@@ -20,12 +20,24 @@ export interface RascunhosDeProcessosSeletivosQuery {
   readonly limit?: number;
 }
 
+export type RascunhoCriadoResponse = components['schemas']['RascunhoCriadoResponse'];
+
 export type RascunhoPublicadoResponse = components['schemas']['RascunhoPublicadoResponse'];
 
 @Injectable({ providedIn: 'root' })
 export class RascunhosDeProcessosSeletivosApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${inject(SELECAO_BASE_PATH)}/api/selecao/rascunhos-de-processos-seletivos`;
+
+  criar(documento: string, context: HttpContext): Observable<ApiResult<RascunhoCriadoResponse>> {
+    return this.http.post<ApiResult<RascunhoCriadoResponse>>(this.base, documento, {
+      context,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      }),
+    });
+  }
 
   listar(
     query: RascunhosDeProcessosSeletivosQuery = {},

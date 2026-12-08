@@ -74,3 +74,6 @@ export type ClientProblemCode = (typeof CLIENT_PROBLEM_CODES)[keyof typeof CLIEN
 
 /** Catálogo de permissões em atualização: a chamada vale tentar de novo em instantes. */
 export const CODIGO_CATALOGO_DESATUALIZADO = 'uniplus.autorizacao.catalogo.desatualizado';
+
+export const CODIGO_ACEITE_DO_TERMO_PENDENTE =
+  'uniplus.auth.aceite_do_termo_de_confidencialidade_pendente';

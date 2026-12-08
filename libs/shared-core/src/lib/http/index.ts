@@ -38,7 +38,7 @@ export { descreverVinculo, resolverVinculo } from './resolucao-de-vinculo';
 export type { EstadoDoVinculo, ResolucaoDeVinculo } from './resolucao-de-vinculo';
 export type { Cursor, PaginationDirection } from './pagination';
 
-export { CLIENT_PROBLEM_CODES } from './problem-details';
+export { CLIENT_PROBLEM_CODES, CODIGO_ACEITE_DO_TERMO_PENDENTE } from './problem-details';
 export type {
   ClientProblemCode,
   IdentificadorDoItem,

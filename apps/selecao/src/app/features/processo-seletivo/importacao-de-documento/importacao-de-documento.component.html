@@ -1,0 +1,50 @@
+<button
+  class="btn btn--secondary"
+  type="button"
+  [disabled]="escolhaBloqueada()"
+  (click)="arquivo.click()"
+>
+  Importar documento
+</button>
+<input #arquivo type="file" accept=".json,application/json" hidden (change)="escolher($event)" />
+@if (estado(); as resultado) {
+  @switch (resultado.tipo) {
+    @case ('enviando') {
+      <p role="status">Enviando o documento…</p>
+    }
+    @case ('arquivoRecusado') {
+      <h2 #tituloResultado tabindex="-1">Arquivo recusado</h2>
+      <p role="alert">{{ resultado.mensagem }}</p>
+    }
+    @case ('recusada') {
+      <h2 #tituloResultado tabindex="-1">Resultado da importação</h2>
+      @if (resultado.semResposta) {
+        <p role="alert">
+          Não foi possível saber se o rascunho foi criado. Tente de novo: o pedido é o mesmo e não
+          se repete. Para enviar outro arquivo, recarregue a página e confira antes a lista de
+          rascunhos importados.
+        </p>
+        <button type="button" class="btn btn--secondary" (click)="enviar()">Tentar de novo</button>
+      } @else {
+        <p role="alert">O documento não foi importado.</p>
+        @if (resultado.problema.code === codigoUnidadeForaDaPermissao) {
+          <p>
+            Você não configura processos na unidade informada no documento, ou o código informado
+            não corresponde a uma unidade.
+          </p>
+        }
+      }
+      <sel-falha-da-api [problema]="resultado.problema" />
+    }
+    @case ('criada') {
+      <h2 #tituloResultado tabindex="-1">Rascunho criado.</h2>
+      <a
+        [routerLink]="['/processo-seletivo/rascunhos', resultado.importacao.rascunhoId]"
+        [state]="{ importacao: resultado.importacao }"
+        >Conferir o rascunho</a
+      >
+      <h3>Diagnóstico da importação</h3>
+      <sel-itens-do-diagnostico [diagnosticos]="resultado.importacao.diagnosticos" />
+    }
+  }
+}

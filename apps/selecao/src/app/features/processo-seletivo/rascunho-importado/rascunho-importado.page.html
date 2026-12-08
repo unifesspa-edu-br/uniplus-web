@@ -8,6 +8,7 @@
 <button class="btn btn--secondary" type="button" (click)="carregar()">Recarregar o rascunho</button>
 } @case ("falha") {
 <h1 #titulo tabindex="-1">Rascunho</h1>
+<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
 <ui-alert variant="danger">
   @if (estado.status === 404) {
   <span>Rascunho não encontrado. Se já foi publicado, está na lista de processos.</span><br />
@@ -20,6 +21,7 @@
 <ui-falha-de-leitura titulo="Não foi possível carregar o rascunho" [leitura]="leituraDoDocumento" />
 } } @case ("aberto") {
 <h1 #titulo tabindex="-1">{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
+<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
 <p><span class="badge">Rascunho</span></p>
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
