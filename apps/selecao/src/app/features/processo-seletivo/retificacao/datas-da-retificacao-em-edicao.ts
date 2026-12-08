@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import type { FaltaDoCampo } from './falta-do-campo';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
 @Injectable()
@@ -9,10 +9,14 @@ export class DatasDaRetificacaoEmEdicao {
     revisao: -1,
     campos: [],
   });
-  readonly faltas = computed<readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[]>(() => {
+  readonly faltas = computed<readonly FaltaDoCampo[]>(() => {
     const registro = this.registro();
     return registro.revisao === this.edicao.revisaoDaEdicao()
-      ? registro.campos.map((campo) => ({ campo, mensagem: 'Complete a data e a hora.' }))
+      ? registro.campos.map((campo) => ({
+          campo,
+          mensagem: 'Complete a data e a hora.',
+          mostraAntesDoEnvio: false,
+        }))
       : [];
   });
 

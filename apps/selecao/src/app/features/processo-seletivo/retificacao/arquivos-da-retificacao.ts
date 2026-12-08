@@ -1,12 +1,6 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import {
-  isApiOk,
-  ProblemI18nService,
-  type ProblemDetails,
-  type RecusaDoProblema,
-} from '@uniplus/shared-core/http';
-import { FinalidadeDoDocumentoCodigo, PublicacaoDoProcessoApi } from '@uniplus/shared-data/selecao';
+import { Injectable, Injector, computed, inject, signal } from '@angular/core';
+import { ProblemI18nService, type RecusaDoProblema } from '@uniplus/shared-core/http';
+import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
 import { EnviosDeArquivos, type ArquivoDoAto } from '../publicacoes/envios-de-arquivos';
 import {
@@ -18,33 +12,36 @@ import {
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { separarRecusasDosAnexos } from '../wizard/shared/anexos-do-edital/recusas-dos-anexos';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
-import {
-  comoAnexoPublicado,
-  type AnexoEmConsulta,
-} from '../wizard/shared/anexos-do-edital/leitura-dos-anexos-publicados';
+import type { AnexoEmConsulta } from '../wizard/shared/anexos-do-edital/leitura-dos-anexos-publicados';
+import type { FaltaDoCampo } from './falta-do-campo';
+import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
 
 export const FALTA_DO_PDF = 'Envie o PDF do edital de retificação.';
 type FormatoDoArquivo = { tipoDeMidiaDe: (nome: string) => string | null; recusaDoFormato: string };
 
 @Injectable()
 export class ArquivosDaRetificacao {
-  private readonly publicacao = inject(PublicacaoDoProcessoApi);
-  private readonly servico = new AnexosDoEdital();
+  private readonly injetor = Injector.create({
+    providers: [AnexosDoEdital, LeituraDosAnexosDaVersaoVigente],
+    parent: inject(Injector),
+  });
+  private readonly servico = this.injetor.get(AnexosDoEdital);
+  private readonly leituraDosAnexos = this.injetor.get(LeituraDosAnexosDaVersaoVigente);
   private readonly mensagens = inject(ProblemI18nService);
-  private readonly processoId = signal<string | null>(null);
-  private geracao = 0;
+  private readonly processoId = this.leituraDosAnexos.processoId;
   private ultimasRecusas: readonly RecusaDoProblema[] | null = null;
   private readonly recebidas = signal<readonly RecusaDoProblema[]>([]);
   private readonly enviados = signal<readonly { documentoAPublicarId: string; nome: string }[]>([]);
   private readonly separadas = computed(() =>
     separarRecusasDosAnexos(this.recebidas(), this.enviados()),
   );
-  readonly anexosLidos = signal<readonly AnexoEmConsulta[]>([]);
+  readonly recusasPorDocumento = computed(() => this.separadas().porDocumento);
+  readonly anexosLidos = this.leituraDosAnexos.anexosLidos;
   readonly somenteConsulta = signal(false);
-  readonly problemaDaLeitura = signal<ProblemDetails | null>(null);
-  readonly mensagemDaLeitura = signal<string | null>(null);
+  readonly problemaDaLeitura = this.leituraDosAnexos.problemaDaLeitura;
+  readonly mensagemDaLeitura = this.leituraDosAnexos.mensagemDaLeitura;
 
-  readonly leitura = signal<'inicial' | 'lendo' | 'falha' | 'lida'>('inicial');
+  readonly leitura = this.leituraDosAnexos.leitura;
   readonly herdados = signal<readonly AnexoEmConsulta[]>([]);
   readonly alterando = signal(false);
   readonly edital = this.criarEnvios(FinalidadeDoDocumentoCodigo.DOCUMENTO_DO_EDITAL, {
@@ -66,7 +63,7 @@ export class ArquivosDaRetificacao {
         }))
       : undefined,
   );
-  readonly faltas = computed<readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[]>(() =>
+  readonly faltas = computed<readonly FaltaDoCampo[]>(() =>
     this.somenteConsulta() ? [] : [...this.faltasDoEdital(), ...this.faltasDosAnexos()],
   );
   readonly preenchido = computed(() => this.edital.arquivos().length > 0 || this.alterando());
@@ -119,60 +116,18 @@ export class ArquivosDaRetificacao {
   async relerAnexosDaVersaoVigente(processoSeletivoId: string): Promise<boolean> {
     if (this.processoId() !== null && this.processoId() !== processoSeletivoId)
       this.trocarProcesso();
-    const geracao = ++this.geracao;
-    this.processoId.set(processoSeletivoId);
-    this.leitura.set('lendo');
-    this.problemaDaLeitura.set(null);
-    this.mensagemDaLeitura.set(null);
-    try {
-      return await this.consultarAnexos(processoSeletivoId, geracao);
-    } catch (erro: unknown) {
-      if (geracao === this.geracao) this.falhar(this.mensagens.mensagemDaFalha(erro));
+    const lidosAntes = this.anexosLidos();
+    const lida = await this.leituraDosAnexos.relerAnexosDaVersaoVigente(processoSeletivoId);
+    if (!lida) {
+      if (this.leitura() === 'falha') this.alterando.set(false);
       return false;
     }
-  }
-
-  private async consultarAnexos(processoId: string, geracao: number): Promise<boolean> {
-    const snapshot = await firstValueFrom(this.publicacao.obterSnapshotVigente(processoId));
-    if (geracao !== this.geracao) return false;
-    if (!isApiOk(snapshot)) {
-      this.falharComProblema(snapshot.problem);
-      return false;
-    }
-    return this.consultarAtos(processoId, geracao, snapshot.data.atoId);
-  }
-
-  private async consultarAtos(
-    processoId: string,
-    geracao: number,
-    atoId: string,
-  ): Promise<boolean> {
-    const atos = await this.servico.listarAtos(processoId);
-    if (geracao !== this.geracao) return false;
-    if (!isApiOk(atos)) {
-      this.falharComProblema(atos.problem);
-      return false;
-    }
-    const ato = atos.data.find((item) => item.id === atoId);
-    if (!ato) return this.falharAtoAusente();
-    return this.substituirAnexos(ato.anexos.map(comoAnexoPublicado));
-  }
-
-  private falharAtoAusente(): false {
-    this.falhar('O ato da versão vigente não está na lista de atos.');
-    return false;
-  }
-
-  private substituirAnexos(anexos: readonly AnexoEmConsulta[]): boolean {
-    const substituiuEdicao = this.herdadosForamEditados();
-    this.anexosLidos.set(anexos);
-    this.herdados.set(anexos);
-    this.leitura.set('lida');
+    const substituiuEdicao = this.herdadosForamEditados(lidosAntes);
+    this.herdados.set(this.anexosLidos());
     return substituiuEdicao;
   }
 
-  private herdadosForamEditados(): boolean {
-    const lidos = this.anexosLidos();
+  private herdadosForamEditados(lidos: readonly AnexoEmConsulta[]): boolean {
     const herdados = this.herdados();
     return (
       this.alterando() &&
@@ -182,17 +137,6 @@ export class ArquivosDaRetificacao {
             item.chave !== herdados[indice]?.chave || item.nome !== herdados[indice]?.nome,
         ))
     );
-  }
-
-  private falharComProblema(problema: ProblemDetails): void {
-    this.problemaDaLeitura.set(problema);
-    this.falhar(this.mensagens.resolve(problema).title);
-  }
-
-  private falhar(mensagem: string): void {
-    this.mensagemDaLeitura.set(mensagem);
-    this.alterando.set(false);
-    this.leitura.set('falha');
   }
 
   alterarAnexos(): void {
@@ -225,7 +169,6 @@ export class ArquivosDaRetificacao {
   }
 
   private trocarProcesso(): void {
-    this.geracao++;
     this.limpar();
     this.anexosLidos.set([]);
     this.herdados.set([]);
@@ -251,55 +194,58 @@ export class ArquivosDaRetificacao {
     });
   }
 
-  private faltasDoEdital(): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+  private faltasDoEdital(): FaltaDoCampo[] {
     if (this.edital.arquivos().length === 0)
-      return [{ campo: 'documentoEditalId', mensagem: FALTA_DO_PDF }];
+      return [{ campo: 'documentoEditalId', mensagem: FALTA_DO_PDF, mostraAntesDoEnvio: false }];
     return this.documentoEditalId() === null
-      ? [{ campo: 'documentoEditalId', mensagem: 'Aguarde a confirmação do envio do edital.' }]
+      ? [
+          {
+            campo: 'documentoEditalId',
+            mensagem: 'Aguarde a confirmação do envio do edital.',
+            mostraAntesDoEnvio: true,
+          },
+        ]
       : [];
   }
 
-  private faltasDosAnexos(): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+  private faltasDosAnexos(): FaltaDoCampo[] {
     if (!this.alterando()) return [];
-    const faltas: Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] = [];
+    const faltas: FaltaDoCampo[] = [];
     const excesso = excessoDeAnexos(this.herdados().length + this.novos.arquivos().length);
     if (excesso)
       faltas.push({
         campo: 'anexos',
         mensagem: excesso,
+        mostraAntesDoEnvio: true,
       });
     return [...faltas, ...this.faltasDosHerdados(), ...this.faltasDosNovos()];
   }
 
-  private faltasDosHerdados(): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+  private faltasDosHerdados(): FaltaDoCampo[] {
     return this.herdados().flatMap((item, indice) => faltaDoNome(item.nome, item.arquivo, indice));
   }
 
-  private faltasDosNovos(): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+  private faltasDosNovos(): FaltaDoCampo[] {
     return this.novos
       .arquivos()
       .flatMap((item, indice) => faltasDoNovo(item, this.herdados().length + indice));
   }
 }
 
-function faltaDoNome(
-  nome: string,
-  arquivo: string,
-  indice: number,
-): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+function faltaDoNome(nome: string, arquivo: string, indice: number): FaltaDoCampo[] {
   const erro = recusaDoNomeDoAnexo(nome, arquivo);
-  return erro ? [{ campo: `anexos[${indice}].nome`, mensagem: erro }] : [];
+  return erro
+    ? [{ campo: `anexos[${indice}].nome`, mensagem: erro, mostraAntesDoEnvio: true }]
+    : [];
 }
 
-function faltasDoNovo(
-  item: ArquivoDoAto,
-  indice: number,
-): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+function faltasDoNovo(item: ArquivoDoAto, indice: number): FaltaDoCampo[] {
   const faltas = faltaDoNome(item.nome, item.nomeArquivo, indice);
   if (item.fase !== 'confirmado' || !item.documentoAPublicarId)
     faltas.push({
       campo: `anexos[${indice}].documentoId`,
       mensagem: 'Aguarde a confirmação do envio do anexo.',
+      mostraAntesDoEnvio: true,
     });
   return faltas;
 }

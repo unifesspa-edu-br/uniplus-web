@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import type { FaltaDoCampo } from './falta-do-campo';
 import type { DadosDoAtoRequest } from '@uniplus/shared-data/selecao';
 import type { WizardDraft } from '../wizard/processo-seletivo.models';
 import {
@@ -11,7 +11,6 @@ import {
 } from '../wizard/passos/revisao/comando-de-publicacao';
 
 type Ato = WizardDraft['publicacao']['ato'];
-type Falta = Pick<RecusaDoProblema, 'campo' | 'mensagem'>;
 const EXCESSO_DO_MOTIVO = 'O motivo passa de 1000 caracteres, que é o limite do registro.';
 export const LIMITE_DO_MOTIVO = 1000;
 
@@ -38,7 +37,7 @@ export class AtoDaRetificacaoEmEdicao {
   readonly preenchido = computed(() =>
     [this.motivo(), this.numero(), ...Object.values(this.ato())].some((valor) => valor.length > 0),
   );
-  readonly faltas = computed<readonly Falta[]>(() => [
+  readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...faltasDoMotivo(this.motivo()),
     ...faltasDoNumero(this.numero()),
     ...CAMPOS_DO_ATO.flatMap((campo) => faltasDoCampoDoAto(campo, this.ato()[campo])),
@@ -59,11 +58,14 @@ export class AtoDaRetificacaoEmEdicao {
   }
 }
 
-function faltasDoMotivo(motivo: string): Falta[] {
+function faltasDoMotivo(motivo: string): FaltaDoCampo[] {
   const comprimento = normalizarMotivo(motivo).length;
-  if (comprimento === 0) return [{ campo: 'motivo', mensagem: 'Informe o motivo da retificação.' }];
+  if (comprimento === 0)
+    return [
+      { campo: 'motivo', mensagem: 'Informe o motivo da retificação.', mostraAntesDoEnvio: false },
+    ];
   const mensagem = excessoDoMotivo(motivo);
-  return mensagem === null ? [] : [{ campo: 'motivo', mensagem }];
+  return mensagem === null ? [] : [{ campo: 'motivo', mensagem, mostraAntesDoEnvio: true }];
 }
 
 export function excessoDoMotivo(motivo: string): string | null {
@@ -74,13 +76,16 @@ function normalizarMotivo(motivo: string): string {
   return motivo.trim().normalize('NFC');
 }
 
-function faltasDoNumero(numero: string): Falta[] {
+function faltasDoNumero(numero: string): FaltaDoCampo[] {
   const mensagem = excessoDeComprimento('numero', numero);
-  return mensagem === null ? [] : [{ campo: 'numero', mensagem }];
+  return mensagem === null ? [] : [{ campo: 'numero', mensagem, mostraAntesDoEnvio: true }];
 }
 
-function faltasDoCampoDoAto(campo: keyof Ato, valor: string): Falta[] {
-  return [faltaDoCampoDoAto(campo, valor), excessoDeComprimento(campo, valor)]
-    .filter((mensagem): mensagem is string => mensagem !== null)
-    .map((mensagem) => ({ campo: `ato.${campo}`, mensagem }));
+function faltasDoCampoDoAto(campo: keyof Ato, valor: string): FaltaDoCampo[] {
+  const falta = faltaDoCampoDoAto(campo, valor);
+  const excesso = excessoDeComprimento(campo, valor);
+  return [
+    ...(falta ? [{ campo: `ato.${campo}`, mensagem: falta, mostraAntesDoEnvio: false }] : []),
+    ...(excesso ? [{ campo: `ato.${campo}`, mensagem: excesso, mostraAntesDoEnvio: true }] : []),
+  ];
 }
