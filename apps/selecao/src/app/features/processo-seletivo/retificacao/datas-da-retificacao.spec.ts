@@ -54,6 +54,86 @@ function recusa(campo: string, mensagem: string): RecusaDoProblema {
 }
 
 describe('Datas da retificação', () => {
+  it('mantém a falta na fase pela chave quando a ordem muda', () => {
+    const { edicao, estado, tela } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    const fase = documento.cronograma?.fases?.[0];
+    if (!fase) throw new Error('Fase ausente');
+    const atual = { ...documento, cronograma: { fases: [{ ...fase, chave: 'outra' }, fase] } };
+    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
+    edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento: atual }, incompletas);
+    tela.detectChanges();
+    expect(entrada(tela, 'retificacao-fase-1-inicio')).toBe(campo);
+    expect(estado.faltas()[0].campo).toBe('/cronograma/fases/1/inicio');
+  });
+  it('retira a falta e informa o nome da fase que saiu', () => {
+    const { edicao, estado, tela } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    const atual = { ...documento, cronograma: { fases: [] } };
+    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
+    const retiradas = edicao.trocarBase(
+      { id: 'processo', versao: 2, etag: 'nova', documento: atual },
+      incompletas,
+    );
+    expect(retiradas).toMatchObject([{ nome: 'Inscrição', campo: 'inicio', retirada: true }]);
+    expect(estado.faltas()).toEqual([]);
+  });
+  it('avisa quando a data incompleta mudou na versão atual', () => {
+    const { edicao, estado, tela } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    const fase = documento.cronograma?.fases?.[0];
+    if (!fase) throw new Error('Fase ausente');
+    const atual = {
+      ...documento,
+      cronograma: { fases: [{ ...fase, inicio: '2027-01-04T03:00:00Z' }] },
+    };
+    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
+    const mudancas = edicao.trocarBase(
+      { id: 'processo', versao: 2, etag: 'nova', documento: atual },
+      incompletas,
+    );
+    expect(mudancas).toMatchObject([
+      { aoAbrirEra: '2027-01-01T03:00:00.000Z', agoraE: '2027-01-04T03:00:00Z', incompleta: true },
+    ]);
+    expect(estado.faltas()).toHaveLength(1);
+  });
+  it('avisa uma única vez quando a parte de data alterada e incompleta saiu', () => {
+    const { edicao, estado, tela } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    alterar(campo, '2027-01-02T00:00');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    const atual = { ...documento, cronograma: { fases: [] } };
+    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
+    const mudancas = edicao.trocarBase(
+      { id: 'processo', versao: 2, etag: 'nova', documento: atual },
+      incompletas,
+    );
+    expect(mudancas).toHaveLength(1);
+    expect(mudancas[0]).toMatchObject({
+      aoAbrirEra: '2027-01-01T03:00:00.000Z',
+      retirada: true,
+      incompleta: true,
+    });
+    expect(estado.faltas()).toEqual([]);
+  });
+  it('não avisa quando a data incompleta não mudou', () => {
+    const { edicao, estado, tela } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(documento);
+    expect(
+      edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento }, incompletas),
+    ).toEqual([]);
+    expect(estado.faltas()).toHaveLength(1);
+  });
   it('preserva todo o documento e o texto original ao desfazer', () => {
     const parte = listarDatas(documento)[0];
     const alterado = editarData(parte, 'inicio', '2027-01-02T00:00', parte)(documento);

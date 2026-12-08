@@ -1,44 +1,70 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { FaltaDoCampo } from './falta-do-campo';
-import { listarDatas, ponteiroDaParte } from './datas-da-retificacao';
+import {
+  encontrarParte,
+  listarDatas,
+  mesmaData,
+  ponteiroDaParte,
+  type CampoDaData,
+  type DatasDaParte,
+  type IdentificacaoDaData,
+} from './datas-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+
+interface DataIncompleta extends IdentificacaoDaData {
+  valorAnterior: string;
+}
 
 @Injectable()
 export class DatasDaRetificacaoEmEdicao {
   private readonly edicao = inject(RetificacaoEmEdicao);
-  private readonly registro = signal<{ revisao: number; campos: readonly string[] }>({
+  private readonly registro = signal<{ revisao: number; campos: readonly DataIncompleta[] }>({
     revisao: -1,
     campos: [],
   });
+  private readonly atuais = computed(() =>
+    this.registro().revisao === this.edicao.revisaoDaEdicao() ? this.registro().campos : [],
+  );
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => {
-    const registro = this.registro();
-    return registro.revisao === this.edicao.revisaoDaEdicao()
-      ? this.camposNaOrdem(registro.campos).map((campo) => ({
-          campo,
+    const documento = this.edicao.documento();
+    if (!documento) return [];
+    return listarDatas(documento).flatMap((parte) =>
+      this.atuais()
+        .filter((item) => encontrarParte(item.parte, [parte]))
+        .map((item) => ({
+          campo: `${ponteiroDaParte(parte)}/${item.campo}`,
           mensagem: 'Complete a data e a hora.',
           mostraAntesDoEnvio: false,
-        }))
-      : [];
-  });
-
-  private camposNaOrdem(campos: readonly string[]): readonly string[] {
-    const documento = this.edicao.documento();
-    const ordem = documento
-      ? listarDatas(documento).flatMap((parte) =>
-          ['inicio', 'fim'].map((campo) => `${ponteiroDaParte(parte)}/${campo}`),
-        )
-      : [];
-    return [...campos].sort(
-      (primeiro, segundo) =>
-        (ordem.indexOf(primeiro) < 0 ? ordem.length : ordem.indexOf(primeiro)) -
-        (ordem.indexOf(segundo) < 0 ? ordem.length : ordem.indexOf(segundo)),
+        })),
     );
+  });
+  valor(parte: DatasDaParte, campo: CampoDaData, valor: string): string {
+    return this.atuais().find((item) => mesmaData(item, { parte, campo }))?.valorAnterior ?? valor;
+  }
+  registrar(
+    parte: DatasDaParte,
+    campo: CampoDaData,
+    incompleto: boolean,
+    valorAnterior: string,
+  ): void {
+    const anterior = this.valor(parte, campo, valorAnterior);
+    const campos = this.atuais().filter((item) => !mesmaData(item, { parte, campo }));
+    this.registro.set({
+      revisao: this.edicao.revisaoDaEdicao(),
+      campos: incompleto ? [...campos, { parte, campo, valorAnterior: anterior }] : campos,
+    });
   }
 
-  registrar(campo: string, incompleto: boolean): void {
-    const revisao = this.edicao.revisaoDaEdicao();
-    const anteriores = this.registro().revisao === revisao ? this.registro().campos : [];
-    const campos = anteriores.filter((anterior) => anterior !== campo);
-    this.registro.set({ revisao, campos: incompleto ? [...campos, campo] : campos });
+  incompletasEExcluirDasPartesRetiradas(
+    documento: DocumentoDaConfiguracao,
+  ): readonly DataIncompleta[] {
+    const campos = this.atuais();
+    const partes = listarDatas(documento);
+    this.registro.set({
+      revisao: this.edicao.revisaoDaEdicao(),
+      campos: campos.filter((item) => encontrarParte(item.parte, partes)),
+    });
+    return campos;
   }
 }

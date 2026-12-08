@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import {
@@ -26,7 +27,12 @@ describe('LeituraDaVersaoVigente', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...provedoresDeLeitura, RetificacaoEmEdicao, LeituraDaVersaoVigente],
+      providers: [
+        ...provedoresDeLeitura,
+        RetificacaoEmEdicao,
+        DatasDaRetificacaoEmEdicao,
+        LeituraDaVersaoVigente,
+      ],
     });
     leitura = TestBed.inject(LeituraDaVersaoVigente);
     edicao = TestBed.inject(RetificacaoEmEdicao);

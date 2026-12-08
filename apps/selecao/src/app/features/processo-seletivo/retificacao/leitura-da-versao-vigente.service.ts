@@ -20,6 +20,7 @@ import { LeiturasEmOrdem } from '../leitura';
 import type { MotivoFalhaDeLeitura } from '../wizard/processo-seletivo.models';
 import { RetificacaoEmEdicao, type DataQueMudouNaBase } from './retificacao-em-edicao';
 import { versaoBaseDaResposta, type VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
+import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 import { problemaDeRespostaInesperada } from './problema-de-resposta-inesperada';
 
 /** Onde a leitura da versão vigente está, e o que a página deve fazer em cada caso. */
@@ -59,6 +60,7 @@ export class LeituraDaVersaoVigente {
   private readonly retificacaoApi = inject(RetificacaoDoProcessoApi);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly datas = inject(DatasDaRetificacaoEmEdicao);
   private readonly ordem = new LeiturasEmOrdem();
   private idAtual: string | null = null;
 
@@ -90,7 +92,8 @@ export class LeituraDaVersaoVigente {
   private desfechoDaReleitura(resultado: ResultadoDaBusca): ResultadoDaReleitura {
     if (resultado.resultado === 'falha') return resultado;
     if (resultado.resultado === 'naoSeRetifica') return { resultado: 'naoSeRetificaMais' };
-    const datas = this.edicao.trocarBase(resultado.base);
+    const incompletas = this.datas.incompletasEExcluirDasPartesRetiradas(resultado.base.documento);
+    const datas = this.edicao.trocarBase(resultado.base, incompletas);
     this._estado.set({ estado: 'aberta', processo: resultado.processo });
     return { resultado: 'versaoTrocada', datas };
   }

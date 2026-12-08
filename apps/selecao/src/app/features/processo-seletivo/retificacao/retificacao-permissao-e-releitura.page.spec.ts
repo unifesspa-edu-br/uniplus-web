@@ -246,6 +246,26 @@ describe('Permissão para retificar na página', () => {
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await atualizar();
   });
+  it('mantém a data incompleta e impede a publicação após carregar a versão atual', async () => {
+    await abrir();
+    preencher();
+    enviar();
+    recusar();
+    await atualizar();
+    const campo = exigir(tela().querySelector<HTMLInputElement>('#retificacao-fase-0-inicio'));
+    Object.defineProperty(campo, 'validity', { value: { badInput: true }, configurable: true });
+    campo.dispatchEvent(new Event('input'));
+    campo.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    botao('Carregar a versão atual')?.click();
+    responderAtual();
+    await atualizar();
+    expect(tela().querySelector('#retificacao-fase-0-inicio')).toBe(campo);
+    expect(tela().textContent).toContain('Complete a data e a hora.');
+    botao('Publicar retificação')?.click();
+    fixture.detectChanges();
+    expect(tela().querySelector('dialog[open]')).toBeNull();
+  });
   it('mostra a falha da releitura e permite repetir', async () => {
     await abrir();
     preencher();
