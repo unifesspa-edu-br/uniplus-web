@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { coletarPaginas, type RecusaDoProblema } from '@uniplus/shared-core/http';
 import { TiposAtoApi, type TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
@@ -58,6 +65,7 @@ export class MotivoEAtoDaRetificacaoComponent {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.edicao.dataDoAtoIncompleta.set(false));
     this.catalogo.carregar();
   }
 
@@ -110,6 +118,11 @@ export class MotivoEAtoDaRetificacaoComponent {
 
   protected atualizar(campo: Campo, evento: Event): void {
     const elemento = evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    if (campo === 'dataDoAto') {
+      const incompleta = (elemento as HTMLInputElement).validity.badInput;
+      this.edicao.dataDoAtoIncompleta.set(incompleta);
+      if (incompleta) return;
+    }
     this.edicao[campo].set(elemento.value);
   }
 }
