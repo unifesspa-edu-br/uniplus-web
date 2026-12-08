@@ -1,10 +1,16 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import { Observable, of } from 'rxjs';
+import { ApiResult, apiFailure, withVendorMime } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from './documento-da-configuracao.contrato';
+import type { components } from './schema';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
+
+export type PedidoDeRetificacao = Omit<
+  components['schemas']['RetificarProcessoSeletivoRequest'],
+  'configuracao'
+> & { readonly configuracao: DocumentoDaConfiguracao };
 
 /** Cliente da retificação do processo seletivo publicado. */
 @Injectable({ providedIn: 'root' })
@@ -27,4 +33,32 @@ export class RetificacaoDoProcessoApi {
       { params, context: withVendorMime('configuracao-de-processo-seletivo', 1) },
     );
   }
+
+  retificar(
+    processoSeletivoId: string,
+    pedido: PedidoDeRetificacao,
+    etag: string,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    if (etag === '') return of(falhaPorVersaoNaoIdentificada());
+    return this.http.post<ApiResult<void>>(
+      this.rotas.doProcesso(processoSeletivoId, 'retificacoes'),
+      pedido,
+      { context, headers: new HttpHeaders({ Accept: 'application/json', 'If-Match': etag }) },
+    );
+  }
+}
+
+function falhaPorVersaoNaoIdentificada(): ApiResult<void> {
+  return apiFailure(
+    {
+      type: 'about:blank',
+      title: 'A versão não foi identificada.',
+      status: 428,
+      code: 'uniplus.client.versao_nao_identificada',
+      traceId: '',
+    },
+    428,
+    new HttpHeaders(),
+  );
 }
