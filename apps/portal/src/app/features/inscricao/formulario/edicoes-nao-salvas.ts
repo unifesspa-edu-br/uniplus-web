@@ -1,5 +1,7 @@
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
+import type { EscolhaDoCurso } from './escolha-do-curso';
+import type { FormularioParaConflito } from './gravacao-da-inscricao.tipo';
 import type { FormularioCarregado } from './formularios-da-inscricao';
 import type { InscricaoCarregada } from './leitura-da-inscricao';
 
@@ -117,4 +119,18 @@ export function edicoesNaoSalvas(
       ofertaCursoSegundaOpcaoId: ofertas['ofertaCursoSegundaOpcaoId'],
     },
   };
+}
+
+export function edicoesDaTela(
+  carregada: InscricaoCarregada | null,
+  formulario: FormularioParaConflito | undefined,
+  escolha: EscolhaDoCurso,
+): EdicoesNaoSalvas | undefined {
+  if (!formulario || !carregada) return undefined;
+  return edicoesNaoSalvas(carregada, {
+    simulacao: formulario.simulacao(),
+    termosAceitos: formulario.termosAceitosPorFormulario(),
+    ofertas: escolha.escolhidas(),
+    respostaDaLista: escolha.respostaDaLista(),
+  });
 }

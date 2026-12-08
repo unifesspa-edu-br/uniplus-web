@@ -39,6 +39,7 @@ import {
   comFormulario,
 } from './inscricao-do-candidato.testing';
 import { InscricaoDoCandidatoPage } from './inscricao-do-candidato.page';
+import { provedorDaLista } from './minhas-inscricoes.testing';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 
@@ -354,6 +355,7 @@ export class CenarioDaInscricao {
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: 'http://api.teste' },
       { provide: InscricaoDoCandidatoService, useValue: this.servico },
+      provedorDaLista(() => this.servico.inscricao),
     ];
   }
 

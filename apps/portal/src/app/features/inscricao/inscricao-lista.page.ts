@@ -37,7 +37,12 @@ import { varianteDaSituacaoDaInscricao } from '@uniplus/shared-inscricao/situaca
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { map, type Observable } from 'rxjs';
-import { type ItemDaLista, itemDaLista } from './inscricao-lista.model';
+import {
+  caminhoDoComprovante,
+  type ItemDaLista,
+  itemDaLista,
+  permiteEnviar,
+} from './inscricao-lista.model';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
 
 /** Abaixo desta largura a lista é a forma oficial (decisão do design system). */
@@ -128,9 +133,7 @@ function caminhoDaAcao(
   tipo: TipoDeAcaoQueNavega,
   item: ItemDaLista,
 ): readonly (string | number | null)[] {
-  return tipo === 'comprovante'
-    ? ['/inscricao', 'comprovante', item.id, item.numeroDoComprovante]
-    : ['/inscricao', item.processoId];
+  return tipo === 'comprovante' ? caminhoDoComprovante(item) : ['/inscricao', item.processoId];
 }
 
 @Component({
@@ -237,10 +240,9 @@ export class InscricaoListaPage {
    */
   protected acoesDe(item: ItemDaLista): readonly AcaoDaInscricao[] {
     const { acoes } = item;
-    const comprovante =
-      acoes.podeContinuar || acoes.podeCorrigir
-        ? ACAO.comprovante
-        : { ...ACAO.comprovante, variant: 'primary' as const };
+    const comprovante = permiteEnviar(acoes)
+      ? ACAO.comprovante
+      : { ...ACAO.comprovante, variant: 'primary' as const };
     return [
       ...(acoes.podeContinuar ? [ACAO.continuar] : []),
       ...(acoes.podeCorrigir ? [ACAO.corrigir] : []),

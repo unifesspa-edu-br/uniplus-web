@@ -21,6 +21,7 @@ import {
   comCampoColetado,
 } from './inscricao-do-candidato.testing';
 import { inscricao } from './inscricao-do-candidato.page.testing';
+import { provedorDaLista } from './minhas-inscricoes.testing';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 
@@ -64,6 +65,7 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
     conta.set({ cpf: '69959836371' });
     TestBed.configureTestingModule({
       providers: [
+        provedorDaLista(() => inscricao()),
         LeituraDaInscricao,
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),

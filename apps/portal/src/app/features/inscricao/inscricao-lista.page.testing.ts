@@ -62,7 +62,7 @@ function dadosDaSituacao(situacao: SituacaoInscricaoCodigo): DadosDaSituacao {
   };
 }
 
-function acoesDe(situacao: SituacaoInscricaoCodigo, aberta: boolean): AcoesDaInscricaoDto {
+export function acoesDe(situacao: SituacaoInscricaoCodigo, aberta: boolean): AcoesDaInscricaoDto {
   const enviada = situacao === SituacaoInscricaoCodigo.ENVIADA;
   const rascunho = situacao === SituacaoInscricaoCodigo.RASCUNHO;
   return {
