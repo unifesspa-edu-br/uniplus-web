@@ -8,6 +8,7 @@ import {
   input,
   model,
   output,
+  untracked,
   viewChild,
 } from '@angular/core';
 
@@ -72,6 +73,8 @@ export class DrawerComponent implements OnDestroy {
   private readonly drawerRef = viewChild<ElementRef<HTMLDialogElement>>('drawer');
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private readonly titleRef = viewChild<ElementRef<HTMLElement>>('title');
+  /** `close()` devolve o foco na hora e entrega o evento depois, com o fechamento já concluído. */
+  private fechamentosJaConcluidos = 0;
   private lastFocusedElement: HTMLElement | null = null;
   private bodyScrollLocked = false;
   private readonly autoDrawerId = `ui-drawer-${++drawerIdSeed}`;
@@ -103,9 +106,15 @@ export class DrawerComponent implements OnDestroy {
   }
 
   protected onNativeClose(): void {
-    if (this.visible()) {
-      this.visible.set(false);
+    if (this.fechamentosJaConcluidos > 0) {
+      this.fechamentosJaConcluidos--;
+      return;
     }
+    if (this.visible()) this.visible.set(false);
+    this.concluirFechamento();
+  }
+
+  private concluirFechamento(): void {
     this.unlockBodyScroll();
     if (this.focoEstaLivre()) {
       this.lastFocusedElement?.focus();
@@ -147,11 +156,12 @@ export class DrawerComponent implements OnDestroy {
   private closeDrawer(drawer: HTMLDialogElement): void {
     if (!drawer.open) return;
     if (typeof drawer.close === 'function') {
+      this.fechamentosJaConcluidos++;
       drawer.close();
     } else {
       drawer.removeAttribute('open');
-      this.onNativeClose();
     }
+    untracked(() => this.concluirFechamento());
   }
 
   private lockBodyScroll(): void {

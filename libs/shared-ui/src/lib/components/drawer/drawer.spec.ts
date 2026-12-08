@@ -1,3 +1,4 @@
+import { Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -149,5 +150,130 @@ describe('DrawerComponent', () => {
     expect(document.activeElement).toBe(outro);
     origem.remove();
     outro.remove();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [DrawerComponent],
+  template: `
+    <button type="button" class="origem" (click)="aberto.set(true)">Abrir</button>
+    <ui-drawer [visible]="aberto()" (closed)="aoFechar()" />
+  `,
+})
+class TelaQueOuveOFechamentoComponent {
+  readonly aberto = signal(false);
+  fechamentos = 0;
+
+  aoFechar(): void {
+    this.fechamentos++;
+    this.aberto.set(false);
+  }
+}
+
+@Component({
+  standalone: true,
+  imports: [DrawerComponent],
+  template: `
+    <button type="button" class="origem" (click)="aberto.set(true)">Abrir</button>
+    <ui-drawer [(visible)]="aberto" />
+  `,
+})
+class TelaComVinculoDuploComponent {
+  readonly aberto = signal(false);
+}
+
+type Tela = TelaQueOuveOFechamentoComponent | TelaComVinculoDuploComponent;
+
+describe('DrawerComponent — acionamento logo depois de fechar', () => {
+  let tela: ComponentFixture<Tela>;
+
+  function montar(tipo: Type<Tela>): void {
+    tela = TestBed.createComponent(tipo);
+    document.body.append(tela.nativeElement);
+    tela.detectChanges();
+    simularCloseComEventoAtrasado();
+  }
+
+  function elemento<T extends HTMLElement>(seletor: string): T {
+    return tela.nativeElement.querySelector(seletor) as T;
+  }
+
+  function painel(): HTMLDialogElement {
+    return elemento<HTMLDialogElement>('dialog');
+  }
+
+  /** O navegador fecha o elemento na hora e entrega o evento `close` só depois. */
+  function simularCloseComEventoAtrasado(): void {
+    painel().close = () => painel().removeAttribute('open');
+  }
+
+  function entregarEventoAtrasado(): void {
+    painel().dispatchEvent(new Event('close'));
+    tela.detectChanges();
+  }
+
+  function acionarOrigem(): void {
+    elemento('.origem').focus();
+    elemento('.origem').click();
+    tela.detectChanges();
+  }
+
+  function fecharPorEsc(): void {
+    painel().dispatchEvent(new Event('cancel', { cancelable: true }));
+    tela.detectChanges();
+  }
+
+  function fecharPeloBotao(): void {
+    elemento('.uni-drawer__header button').click();
+    tela.detectChanges();
+  }
+
+  afterEach(() => {
+    tela.nativeElement.remove();
+    tela.destroy();
+    document.body.classList.remove('uni-drawer-open');
+  });
+
+  describe.each([
+    ['ouve o fechamento', TelaQueOuveOFechamentoComponent],
+    ['usa vínculo duplo', TelaComVinculoDuploComponent],
+  ])('na tela que %s', (_descricao, tipo: Type<Tela>) => {
+    it.each([
+      ['por Esc', fecharPorEsc],
+      ['pelo botão de fechar', fecharPeloBotao],
+    ])('reabre o painel fechado %s antes de o evento chegar', (_forma, fechar) => {
+      montar(tipo);
+      acionarOrigem();
+      fechar();
+      acionarOrigem();
+      entregarEventoAtrasado();
+
+      expect(tela.componentInstance.aberto()).toBe(true);
+      expect(painel().open).toBe(true);
+      expect(document.body.classList.contains('uni-drawer-open')).toBe(true);
+    });
+  });
+
+  it('avisa o fechamento uma única vez, com o foco de volta na origem', () => {
+    montar(TelaQueOuveOFechamentoComponent);
+    acionarOrigem();
+    painel().querySelector<HTMLButtonElement>('button')?.focus();
+    fecharPorEsc();
+    entregarEventoAtrasado();
+
+    expect((tela.componentInstance as TelaQueOuveOFechamentoComponent).fechamentos).toBe(1);
+    expect(document.activeElement).toBe(elemento('.origem'));
+    expect(document.body.classList.contains('uni-drawer-open')).toBe(false);
+  });
+
+  it('conclui o fechamento iniciado pelo navegador quando o evento chega', () => {
+    montar(TelaQueOuveOFechamentoComponent);
+    acionarOrigem();
+    painel().removeAttribute('open');
+    entregarEventoAtrasado();
+
+    expect(tela.componentInstance.aberto()).toBe(false);
+    expect((tela.componentInstance as TelaQueOuveOFechamentoComponent).fechamentos).toBe(1);
   });
 });
