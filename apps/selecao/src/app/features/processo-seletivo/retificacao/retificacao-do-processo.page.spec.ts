@@ -1,9 +1,16 @@
+import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import axe from 'axe-core';
-import { BehaviorSubject } from 'rxjs';
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import { BehaviorSubject, of } from 'rxjs';
+import { apiOk } from '@uniplus/shared-core/http';
+import { PUBLICACOES_BASE_PATH, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
+import {
+  DocumentosEAtosDoProcessoApi,
+  PublicacaoDoProcessoApi,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { definirNome } from '../wizard/documento/edicoes/identificacao.edicao';
@@ -11,6 +18,7 @@ import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import {
   ERRO_503,
+  BASE,
   OUTRO_PROCESSO_ID,
   PROCESSO_ID,
   comEtag,
@@ -37,6 +45,21 @@ describe('RetificacaoDoProcessoPage', () => {
       imports: [RetificacaoDoProcessoPage],
       providers: [
         ...provedoresDeLeitura,
+        { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
+        { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) } },
+        {
+          provide: PublicacaoDoProcessoApi,
+          useValue: {
+            obterSnapshotVigente: () => of(apiOk({ atoId: 'ato' }, 200, new HttpHeaders())),
+          },
+        },
+        {
+          provide: DocumentosEAtosDoProcessoApi,
+          useValue: {
+            listarAtosDoProcesso: () =>
+              of(apiOk([{ id: 'ato', anexos: [] }], 200, new HttpHeaders())),
+          },
+        },
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: parametros } },
       ],
