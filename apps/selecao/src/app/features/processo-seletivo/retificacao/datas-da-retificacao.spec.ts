@@ -1,0 +1,188 @@
+import { TestBed } from '@angular/core/testing';
+import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { describe, expect, it } from 'vitest';
+import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
+import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
+import { datasAlteradas, editarData, listarDatas } from './datas-da-retificacao';
+import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
+import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+
+const documento = {
+  formato: 'uniplus.selecao.configuracao',
+  versaoFormato: 1,
+  cronograma: {
+    fases: [
+      {
+        chave: 'fase',
+        tipoFaseCodigo: 'INSCRICAO',
+        tipoFaseNome: 'Inscrição',
+        noMesmoMomentoDaAnterior: false,
+        inicio: '2027-01-01T03:00:00.000Z',
+        fim: '2027-01-03T02:59:59Z',
+        outro: 'preservar',
+      },
+    ],
+  },
+  etapas: [{ chave: 'etapa', nome: 'Avaliação', inicio: '2027-02-01T03:00:00Z' }],
+} as unknown as DocumentoDaConfiguracao;
+
+function montar() {
+  TestBed.configureTestingModule({
+    imports: [DatasDaRetificacaoComponent, ResumoDasDatasAlteradasComponent],
+    providers: [RetificacaoEmEdicao, DatasDaRetificacaoEmEdicao],
+  });
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'versao', documento });
+  const tela = TestBed.createComponent(DatasDaRetificacaoComponent);
+  const resumo = TestBed.createComponent(ResumoDasDatasAlteradasComponent);
+  tela.detectChanges();
+  resumo.detectChanges();
+  return { edicao, tela, resumo, estado: TestBed.inject(DatasDaRetificacaoEmEdicao) };
+}
+function entrada(tela: ReturnType<typeof montar>['tela'], id: string): HTMLInputElement {
+  return (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+    `#${id}`,
+  ) as HTMLInputElement;
+}
+function alterar(campo: HTMLInputElement, valor: string): void {
+  campo.value = valor;
+  campo.dispatchEvent(new Event('input'));
+}
+function recusa(campo: string, mensagem: string): RecusaDoProblema {
+  return { campo, mensagem, codigo: 'codigo', pagina: null, ordem: 0, identificadores: [] };
+}
+
+describe('Datas da retificação', () => {
+  it('preserva todo o documento e o texto original ao desfazer', () => {
+    const parte = listarDatas(documento)[0];
+    const alterado = editarData(parte, 'inicio', '2027-01-02T00:00', parte)(documento);
+    expect(alterado).toEqual({
+      ...documento,
+      cronograma: {
+        fases: [{ ...documento.cronograma?.fases?.[0], inicio: '2027-01-02T03:00:00Z' }],
+      },
+    });
+    const desfeito = editarData(parte, 'inicio', '2027-01-01T00:00', parte)(alterado);
+    expect(desfeito).toEqual(documento);
+    expect(desfeito.etapas).toBe(documento.etapas);
+  });
+  it('preserva segundos e lista diferenças de fase e etapa', () => {
+    const [fase, etapa] = listarDatas(documento);
+    const primeira = editarData(fase, 'fim', '2027-01-03T23:59:59', fase)(documento);
+    const segunda = editarData(etapa, 'inicio', '2027-02-02T00:00', etapa)(primeira);
+    expect(segunda.cronograma?.fases?.[0].fim).toBe('2027-01-04T02:59:59Z');
+    expect(datasAlteradas(documento, segunda).map(({ parte, campo }) => [parte, campo])).toEqual([
+      ['fase', 'fim'],
+      ['etapa', 'inicio'],
+    ]);
+  });
+  it('aponta campo incompleto sem gravar e limpa falta ao descartar', () => {
+    const { tela, edicao, estado } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    tela.detectChanges();
+    expect(edicao.documento()).toBe(documento);
+    expect(estado.faltas()).toEqual([
+      { campo: '/cronograma/fases/0/inicio', mensagem: 'Complete a data e a hora.' },
+    ]);
+    edicao.descartar();
+    tela.detectChanges();
+    expect(estado.faltas()).toEqual([]);
+    expect(entrada(tela, 'retificacao-fase-0-inicio').value).toContain('2027-01-01');
+  });
+  it('remove a data ao esvaziar e a linha do resumo ao desfazer', () => {
+    const { tela, resumo, edicao } = montar();
+    alterar(entrada(tela, 'retificacao-fase-0-fim'), '');
+    tela.detectChanges();
+    resumo.detectChanges();
+    expect(edicao.documento()?.cronograma?.fases?.[0]).not.toHaveProperty('fim');
+    expect(resumo.nativeElement.textContent).toContain('sem data');
+    alterar(entrada(tela, 'retificacao-fase-0-fim'), '2027-01-02T23:59:59');
+    tela.detectChanges();
+    resumo.detectChanges();
+    expect(resumo.nativeElement.textContent).toContain('Nenhuma data muda');
+  });
+  it('mostra recusas do campo e do cabeçalho sem perder mensagens', () => {
+    const { tela } = montar();
+    tela.componentRef.setInput('recusas', [
+      recusa('/cronograma/fases/0/fim', 'Campo recusado'),
+      recusa('/cronograma/fases/0/outro', 'Fase recusada'),
+      recusa('/etapas', 'Etapas recusadas'),
+    ]);
+    tela.detectChanges();
+    const texto = (tela.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('Campo recusado');
+    expect(texto).toContain('Fase recusada');
+    expect(texto).toContain('Etapas recusadas');
+    expect(entrada(tela, 'retificacao-fase-0-fim').getAttribute('aria-invalid')).toBe('true');
+  });
+  it.each([undefined, null])('restaura a base sem data (%s) ao digitar e apagar', (original) => {
+    const etapa = {
+      chave: 'etapa',
+      nome: 'Avaliação',
+      ...(original === null ? { fim: null } : {}),
+    };
+    const base = { ...documento, etapas: [etapa] } as unknown as DocumentoDaConfiguracao;
+    const parte = listarDatas(base)[1];
+    const preenchido = editarData(parte, 'fim', '2027-02-02T00:00', parte)(base);
+    const apagado = editarData(parte, 'fim', '', parte)(preenchido);
+    expect(apagado).toEqual(base);
+    expect(datasAlteradas(base, apagado)).toEqual([]);
+  });
+  it('considera ausente e nulo equivalentes no resumo', () => {
+    const comNulo = { ...documento, etapas: [{ ...documento.etapas?.[0], fim: null }] };
+    expect(datasAlteradas(documento, JSON.parse(JSON.stringify(comNulo)))).toEqual([]);
+  });
+  it('mostra a falta após sair do campo e mantém a falta desde a digitação', () => {
+    const { tela, estado } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    tela.detectChanges();
+    expect(estado.faltas()).toHaveLength(1);
+    expect(campo.getAttribute('aria-invalid')).toBeNull();
+    expect(tela.nativeElement.textContent).not.toContain('Complete a data e a hora.');
+    campo.dispatchEvent(new Event('blur'));
+    tela.detectChanges();
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.getElementById(campo.getAttribute('aria-describedby') ?? '')?.textContent ??
+        tela.nativeElement.textContent,
+    ).toContain('Complete a data e a hora.');
+  });
+  it('mostra faltas quando solicitado e limpa o estado ao abrir ou fechar', () => {
+    const { tela, estado, edicao } = montar();
+    const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('input'));
+    tela.componentRef.setInput('mostrarFaltas', true);
+    tela.detectChanges();
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(tela.nativeElement.textContent).toContain('Complete a data e a hora.');
+    const revisao = edicao.revisaoDaEdicao();
+    edicao.fechar();
+    expect(edicao.revisaoDaEdicao()).toBe(revisao + 1);
+    expect(estado.faltas()).toEqual([]);
+    edicao.abrir({ id: 'processo', versao: 2, etag: 'outra', documento });
+    tela.detectChanges();
+    expect(edicao.revisaoDaEdicao()).toBe(revisao + 2);
+    expect(estado.faltas()).toEqual([]);
+    expect(entrada(tela, 'retificacao-fase-0-inicio')).not.toBe(campo);
+  });
+  it('leva o foco do resumo ao campo alterado', () => {
+    const { tela, resumo } = montar();
+    document.body.append(tela.nativeElement, resumo.nativeElement);
+    const campo = entrada(tela, 'retificacao-fase-0-fim');
+    campo.scrollIntoView = () => undefined;
+    alterar(campo, '2027-01-03T23:59:59');
+    tela.detectChanges();
+    resumo.detectChanges();
+    const botao = (resumo.nativeElement as HTMLElement).querySelector('button');
+    botao?.click();
+    expect(document.activeElement).toBe(campo);
+    tela.nativeElement.remove();
+    resumo.nativeElement.remove();
+  });
+});
