@@ -41,4 +41,11 @@ export class VersaoDoTextoComponent {
     { initialValue: true },
   );
   protected readonly semAceite = computed(() => this.tentou() && !this.marcado());
+
+  protected trazerAreaDoTextoAVista(evento: FocusEvent): void {
+    const area = evento.target as HTMLElement;
+    if (area.scrollHeight <= area.clientHeight || !area.matches(':focus-visible')) return;
+    // O Firefox pode deixar a área focada parcialmente escondida no diálogo.
+    area.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
 }

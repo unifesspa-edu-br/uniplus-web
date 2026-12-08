@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { VersaoDoTextoComponent } from './versao-do-texto.component';
 
 describe('VersaoDoTextoComponent', () => {
@@ -17,6 +17,33 @@ describe('VersaoDoTextoComponent', () => {
     fixture.detectChanges();
     return fixture;
   }
+
+  function focarArea(comRolagem: boolean, focoVisivel: boolean) {
+    const fixture = montar(new FormControl(false, { nonNullable: true }));
+    const area = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    Object.defineProperties(area, {
+      scrollHeight: { value: comRolagem ? 200 : 100 },
+      clientHeight: { value: 100 },
+      scrollIntoView: { value: vi.fn() },
+    });
+    vi.spyOn(area, 'matches').mockReturnValue(focoVisivel);
+    area.dispatchEvent(new FocusEvent('focus'));
+    return area;
+  }
+
+  it('traz a área com rolagem à vista ao receber foco visível', () => {
+    const area = focarArea(true, true);
+    expect(area.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    expect(area.matches).toHaveBeenCalledWith(':focus-visible');
+  });
+
+  it('não traz a área à vista quando o foco não é visível', () => {
+    expect(focarArea(true, false).scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('não traz a área sem rolagem à vista', () => {
+    expect(focarArea(false, true).scrollIntoView).not.toHaveBeenCalled();
+  });
 
   it('apresenta texto formatado e preserva o espaço do número', () => {
     const fixture = montar(new FormControl(false, { nonNullable: true }));
