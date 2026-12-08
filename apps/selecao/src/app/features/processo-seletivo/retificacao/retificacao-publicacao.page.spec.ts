@@ -94,6 +94,23 @@ beforeEach(async () => {
 });
 afterEach(() => http.verify());
 describe('publicação da retificação', () => {
+  it('impede publicar e mostra no resumo a data do ato incompleta', () => {
+    preencher();
+    const campo = tela().querySelector('#retificacao-dataDoAto') as HTMLInputElement;
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.value = '';
+    campo.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    confirmar();
+    expect(publicacao().ato.dataDoAto()).toBe('2027-01-15');
+    expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
+      'Complete a data do ato.',
+    );
+    expect(tela().querySelector('#resumo-das-faltas')?.textContent).not.toContain(
+      'Informe a data do ato.',
+    );
+    http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+  });
   it('acumula as faltas e destaca a confirmação sem mudanças de datas', async () => {
     registrarDataIncompleta(true);
     botao('Publicar retificação')?.click();

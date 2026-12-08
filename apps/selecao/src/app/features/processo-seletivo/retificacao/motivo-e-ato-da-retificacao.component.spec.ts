@@ -35,7 +35,61 @@ function montar() {
   return fixture;
 }
 
+function prepararData() {
+  const fixture = montar();
+  const edicao = TestBed.inject(AtoDaRetificacaoEmEdicao);
+  edicao.dataDoAto.set('2027-01-15');
+  fixture.detectChanges();
+  const campo = fixture.nativeElement.querySelector('#retificacao-dataDoAto') as HTMLInputElement;
+  return { fixture, edicao, campo };
+}
+
+/** Com a data incompleta o navegador entrega o valor vazio e marca a entrada como inválida. */
+function informarData(campo: HTMLInputElement, incompleta: boolean, valor = ''): void {
+  Object.defineProperty(campo, 'validity', { value: { badInput: incompleta }, configurable: true });
+  campo.value = valor;
+  campo.dispatchEvent(new Event('input'));
+}
+
 describe('MotivoEAtoDaRetificacaoComponent', () => {
+  it('preserva a data e mostra a falta acessível durante a digitação incompleta', () => {
+    const { fixture, edicao, campo } = prepararData();
+    informarData(campo, true);
+    fixture.detectChanges();
+    expect(edicao.dataDoAto()).toBe('2027-01-15');
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(campo.getAttribute('aria-describedby')).toContain('retificacao-dataDoAto-erros');
+    expect(fixture.nativeElement.textContent).toContain('Complete a data do ato.');
+  });
+
+  it('retira a falta quando a data fica completa', () => {
+    const { fixture, edicao, campo } = prepararData();
+    informarData(campo, true);
+    informarData(campo, false, '2027-01-16');
+    fixture.detectChanges();
+    expect(edicao.dataDoAto()).toBe('2027-01-16');
+    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+    expect(fixture.nativeElement.textContent).not.toContain('Complete a data do ato.');
+  });
+
+  it('retira a marca quando o campo é esvaziado', () => {
+    const { edicao, campo } = prepararData();
+    informarData(campo, true);
+    informarData(campo, false, '');
+    expect(edicao.dataDoAto()).toBe('');
+    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+  });
+
+  it('descarta a marca ao destruir o campo e recria com a data completa', () => {
+    const { fixture, edicao, campo } = prepararData();
+    informarData(campo, true);
+    expect(edicao.dataDoAtoIncompleta()).toBe(true);
+    fixture.destroy();
+    const recriado = TestBed.createComponent(MotivoEAtoDaRetificacaoComponent);
+    recriado.detectChanges();
+    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+    expect(recriado.nativeElement.querySelector('#retificacao-dataDoAto').value).toBe('2027-01-15');
+  });
   it('oferece apenas tipos que congelam a configuração', () => {
     const tela = montar().nativeElement as HTMLElement;
     expect(tela.querySelector('select')?.textContent).toContain('Primeiro');
