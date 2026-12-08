@@ -13,6 +13,21 @@ function exigir<T>(valor: T | null | undefined): T {
   return valor;
 }
 
+function clicarAntesDaRenderizacao(host: HTMLElement): void {
+  const botao = exigir(
+    Array.from(host.querySelectorAll('button')).find((elemento) =>
+      elemento.textContent?.includes('Aceitar e continuar'),
+    ),
+  );
+  vi.useFakeTimers();
+  const temporizador = vi.spyOn(globalThis, 'setTimeout');
+  botao.click();
+  const callback = temporizador.mock.calls.at(-1)?.[0];
+  if (typeof callback === 'function') callback();
+  temporizador.mockRestore();
+  vi.useRealTimers();
+}
+
 describe('JanelaDeAceiteComponent', () => {
   function montar(estado: EstadoDaJanelaDeAceite = apresentando) {
     const fixture = TestBed.createComponent(JanelaDeAceiteComponent);
@@ -74,6 +89,16 @@ describe('JanelaDeAceiteComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(grupo.scrollIntoView).toHaveBeenCalledWith({ block: 'end' });
     expect(grupo.querySelector('.field__error')).not.toBeNull();
+  });
+
+  it('rola somente depois de apresentar a mensagem de erro', () => {
+    const { fixture, host } = montar();
+    const grupo = exigir(host.querySelector<HTMLElement>('.ui-versao-do-texto__aceite'));
+    const mensagensNaRolagem: boolean[] = [];
+    grupo.scrollIntoView = () => mensagensNaRolagem.push(!!grupo.querySelector('.field__error'));
+    clicarAntesDaRenderizacao(host);
+    fixture.detectChanges();
+    expect(mensagensNaRolagem).toEqual([true]);
   });
 
   it('anuncia mudança e ocupa os botões durante envio', () => {

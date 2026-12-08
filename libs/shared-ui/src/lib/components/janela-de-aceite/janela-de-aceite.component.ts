@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   effect,
   inject,
   input,
@@ -76,6 +78,7 @@ export class JanelaDeAceiteComponent {
   protected readonly controle = new FormControl(false, { nonNullable: true });
   protected readonly tentou = signal(false);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly erro = viewChild('erro', { read: ElementRef<HTMLElement> });
   private versao: string | null = null;
 
@@ -101,8 +104,9 @@ export class JanelaDeAceiteComponent {
     const caixa =
       this.elemento.nativeElement.querySelector<HTMLInputElement>('input[type="checkbox"]');
     caixa?.focus();
-    setTimeout(() =>
-      caixa?.closest('.ui-versao-do-texto__aceite')?.scrollIntoView?.({ block: 'end' }),
+    afterNextRender(
+      () => caixa?.closest('.ui-versao-do-texto__aceite')?.scrollIntoView?.({ block: 'end' }),
+      { injector: this.injector },
     );
   }
 
