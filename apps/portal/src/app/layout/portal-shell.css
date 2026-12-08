@@ -64,13 +64,15 @@
 
 .portal-nav {
   display: flex;
-  gap: var(--space-5);
+  /* Em janela baixa, a navegação precisa manter a altura enquanto o documento rola. */
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
   padding-inline: var(--space-4);
   background: var(--surface-card);
   box-shadow: var(--shadow-2);
   position: relative;
   z-index: 1;
-  overflow-x: auto;
 }
 
 .portal-nav__link {
@@ -83,7 +85,8 @@
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
   text-decoration: none;
-  white-space: nowrap;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   border-bottom: 2px solid transparent;
 }
 .portal-nav__link i {
