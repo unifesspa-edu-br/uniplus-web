@@ -88,6 +88,31 @@ async function lerTextoDoTermo(page: Page, corpo: Locator): Promise<void> {
     texto,
     TRECHOS_DO_TERMO.map((trecho) => texto.getByText(trecho)),
   );
+  await voltarDaCaixaDeMarcacao(page, corpo, texto);
+}
+
+async function avancarAteFoco(
+  page: Page,
+  alvo: Locator,
+  tecla: 'Tab' | 'Shift+Tab',
+): Promise<void> {
+  for (let tentativa = 0; tentativa < 10; tentativa++) {
+    await page.keyboard.press(tecla);
+    if (await alvo.evaluate((elemento) => elemento === document.activeElement)) break;
+  }
+  await expect(alvo).toBeFocused();
+}
+
+async function voltarDaCaixaDeMarcacao(page: Page, corpo: Locator, texto: Locator): Promise<void> {
+  await avancarAteFoco(page, corpo.getByRole('checkbox'), 'Tab');
+  await avancarAteFoco(page, texto, 'Shift+Tab');
+  await chegarAoTopo(page, texto);
+  await chegarAoFim(
+    page,
+    texto,
+    TRECHOS_DO_TERMO.map((trecho) => texto.getByText(trecho)),
+  );
+  expect(await trechoVisivel(texto.getByText(TRECHOS_DO_TERMO[2]))).toBe(true);
 }
 
 async function conferirLeitura(page: Page, corpo: Locator, navegador: string): Promise<void> {
