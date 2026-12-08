@@ -48,7 +48,7 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import {
   TAMANHO_MAXIMO_DO_ANEXO_MB,
-  extensaoDoArquivo,
+  tipoDeMidiaDoPdf,
   nomeInicialDoAnexo,
   tipoDeMidiaDoAnexo,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
@@ -139,8 +139,7 @@ export class PublicarDocumentoComponent {
   protected readonly form = criarFormularioDaPublicacao();
 
   protected readonly principal = this.listaDeEnvios({
-    tipoDeMidiaDe: (nomeArquivo) =>
-      extensaoDoArquivo(nomeArquivo) === 'pdf' ? TIPO_DE_MIDIA_DO_PRINCIPAL : null,
+    tipoDeMidiaDe: tipoDeMidiaDoPdf,
     recusaDoFormato: 'O documento principal precisa ser um PDF.',
   });
 

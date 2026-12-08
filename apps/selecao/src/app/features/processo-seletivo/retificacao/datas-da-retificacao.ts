@@ -54,6 +54,20 @@ export function listarDatas(documento: DocumentoDaConfiguracao): readonly DatasD
   ];
 }
 
+export function encontrarParte(
+  procurada: Pick<DatasDaParte, 'parte' | 'chave'>,
+  partes: readonly DatasDaParte[],
+): DatasDaParte | undefined {
+  return partes.find((parte) => parte.parte === procurada.parte && parte.chave === procurada.chave);
+}
+
+export function valoresIguais(
+  primeiro: string | null | undefined,
+  segundo: string | null | undefined,
+): boolean {
+  return (primeiro ?? null) === (segundo ?? null);
+}
+
 export function ponteiroDaParte(parte: DatasDaParte): string {
   return `${parte.parte === 'fase' ? '/cronograma/fases' : '/etapas'}/${parte.posicao}`;
 }
@@ -97,12 +111,10 @@ function diferencasDaParte(
   parte: DatasDaParte,
   originais: readonly DatasDaParte[],
 ): DataAlterada[] {
-  const original = originais.find(
-    (item) => item.parte === parte.parte && item.chave === parte.chave,
-  );
+  const original = encontrarParte(parte, originais);
   if (!original) return [];
   return (['inicio', 'fim'] as const).flatMap((campo) =>
-    (original[campo] ?? null) === (parte[campo] ?? null)
+    valoresIguais(original[campo], parte[campo])
       ? []
       : [{ ...parte, campo, antes: original[campo], depois: parte[campo] }],
   );

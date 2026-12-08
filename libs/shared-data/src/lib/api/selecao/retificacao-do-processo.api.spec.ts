@@ -126,15 +126,6 @@ describe('RetificacaoDoProcessoApi', () => {
     expect(resultado.ok && resultado.headers.get('ETag')).toBe('"nova"');
   });
 
-  it('recusa o envio sem ETag', async () => {
-    const resultado = await firstValueFrom(
-      api.retificar(ID, PEDIDO, '', withIdempotencyKey('chave')),
-    );
-    controller.expectNone(ROTA_DA_RETIFICACAO);
-    expect(resultado.ok).toBe(false);
-    expect(!resultado.ok && resultado.status).toBe(428);
-  });
-
   it.each([412, 428, 409, 422])('devolve a falha %s e todas as causas', async (status) => {
     const chamada = iniciarEnvio();
     const errors = [

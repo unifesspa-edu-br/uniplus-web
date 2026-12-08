@@ -2,7 +2,6 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   isApiOk,
-  paginaDoProblema,
   ProblemI18nService,
   type ProblemDetails,
   type RecusaDoProblema,
@@ -11,15 +10,13 @@ import { FinalidadeDoDocumentoCodigo, PublicacaoDoProcessoApi } from '@uniplus/s
 
 import { EnviosDeArquivos, type ArquivoDoAto } from '../publicacoes/envios-de-arquivos';
 import {
-  extensaoDoArquivo,
-  LIMITE_DE_ANEXOS,
+  excessoDeAnexos,
   nomeInicialDoAnexo,
   recusaDoNomeDoAnexo,
   tipoDeMidiaDoAnexo,
+  tipoDeMidiaDoPdf,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { separarRecusasDosAnexos } from '../wizard/shared/anexos-do-edital/recusas-dos-anexos';
-import type { AnexoDoEdital } from '../wizard/processo-seletivo.models';
-import type { RecusaOrdenada } from '../wizard/shared/recusas/ordem-das-recusas';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
 import {
   comoAnexoPublicado,
@@ -27,6 +24,7 @@ import {
 } from '../wizard/shared/anexos-do-edital/leitura-dos-anexos-publicados';
 
 export const FALTA_DO_PDF = 'Envie o PDF do edital de retificação.';
+type FormatoDoArquivo = { tipoDeMidiaDe: (nome: string) => string | null; recusaDoFormato: string };
 
 @Injectable()
 export class ArquivosDaRetificacao {
@@ -36,8 +34,8 @@ export class ArquivosDaRetificacao {
   private readonly processoId = signal<string | null>(null);
   private geracao = 0;
   private ultimasRecusas: readonly RecusaDoProblema[] | null = null;
-  private readonly recebidas = signal<readonly RecusaOrdenada[]>([]);
-  private readonly enviados = signal<readonly AnexoDoEdital[]>([]);
+  private readonly recebidas = signal<readonly RecusaDoProblema[]>([]);
+  private readonly enviados = signal<readonly { documentoAPublicarId: string; nome: string }[]>([]);
   private readonly separadas = computed(() =>
     separarRecusasDosAnexos(this.recebidas(), this.enviados()),
   );
@@ -49,22 +47,23 @@ export class ArquivosDaRetificacao {
   readonly leitura = signal<'inicial' | 'lendo' | 'falha' | 'lida'>('inicial');
   readonly herdados = signal<readonly AnexoEmConsulta[]>([]);
   readonly alterando = signal(false);
-  readonly edital = this.criarEnvios(FinalidadeDoDocumentoCodigo.DOCUMENTO_DO_EDITAL, true);
-  readonly novos = this.criarEnvios(FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL, false);
+  readonly edital = this.criarEnvios(FinalidadeDoDocumentoCodigo.DOCUMENTO_DO_EDITAL, {
+    tipoDeMidiaDe: tipoDeMidiaDoPdf,
+    recusaDoFormato: 'O edital precisa ser um PDF.',
+  });
+  readonly novos = this.criarEnvios(FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL, {
+    tipoDeMidiaDe: tipoDeMidiaDoAnexo,
+    recusaDoFormato: 'O formato do anexo não é aceito.',
+  });
   readonly documentoEditalId = computed(() =>
     this.somenteConsulta() ? null : (this.edital.confirmados()[0]?.documentoAPublicarId ?? null),
   );
   readonly anexos = computed(() =>
     this.alterando() && !this.somenteConsulta()
-      ? [
-          ...this.herdados().map((item) => ({
-            documentoId: item.documentoAPublicarId ?? '',
-            nome: item.nome,
-          })),
-          ...this.novos
-            .arquivos()
-            .map((item) => ({ documentoId: item.documentoAPublicarId ?? '', nome: item.nome })),
-        ]
+      ? this.anexosAtuais().map((item) => ({
+          documentoId: item.documentoAPublicarId,
+          nome: item.nome,
+        }))
       : undefined,
   );
   readonly faltas = computed<readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[]>(() =>
@@ -76,30 +75,18 @@ export class ArquivosDaRetificacao {
     if (this.ultimasRecusas === recusas) return;
     this.ultimasRecusas = recusas;
     this.enviados.set(this.anexosAtuais());
-    this.recebidas.set(
-      recusas
-        .filter((item) => item.campo.startsWith('anexos['))
-        .map((item) => ({
-          ...item,
-          resposta: 0,
-          origem: 'publicacao',
-          aConferir: false,
-        })),
+    this.recebidas.set(recusas.filter((item) => item.campo.startsWith('anexos[')));
+  }
+
+  private anexosAtuais(): { documentoAPublicarId: string; nome: string }[] {
+    return [...this.herdados(), ...this.novos.confirmados()].flatMap((item) =>
+      item.documentoAPublicarId
+        ? [{ documentoAPublicarId: item.documentoAPublicarId, nome: item.nome }]
+        : [],
     );
   }
 
-  private anexosAtuais(): AnexoDoEdital[] {
-    return [
-      ...this.herdados().map(identificarHerdado),
-      ...this.novos.arquivos().map((item) => ({
-        ...item,
-        id: `novo:${item.id}`,
-        documentoAPublicarId: `novo:${item.id}`,
-      })),
-    ];
-  }
-
-  recusasDoItem(chave: string, campo: string): readonly RecusaOrdenada[] {
+  recusasDoItem(chave: string, campo: string): readonly RecusaDoProblema[] {
     return (this.separadas().porDocumento.get(chave) ?? []).filter((item) =>
       item.campo.endsWith(campo),
     );
@@ -107,17 +94,21 @@ export class ArquivosDaRetificacao {
 
   recusasDaLista() {
     const chaves = new Set(
-      this.alterando() && !this.somenteConsulta() ? this.anexosAtuais().map((item) => item.id) : [],
+      this.alterando() && !this.somenteConsulta()
+        ? this.anexosAtuais().map((item) => item.documentoAPublicarId)
+        : [],
     );
     const retiradas = this.enviados().flatMap((item) =>
-      chaves.has(item.id)
-        ? []
-        : (this.separadas().porDocumento.get(item.id) ?? []).map((recusa) => ({
-            ...recusa,
-            mensagem: `${item.nome}: ${recusa.mensagem}`,
-          })),
+      chaves.has(item.documentoAPublicarId) ? [] : this.recusasDoRetirado(item),
     );
     return [...this.separadas().daLista, ...retiradas];
+  }
+
+  private recusasDoRetirado(item: { documentoAPublicarId: string; nome: string }) {
+    return (this.separadas().porDocumento.get(item.documentoAPublicarId) ?? []).map((recusa) => ({
+      ...recusa,
+      mensagem: `${item.nome}: ${recusa.mensagem}`,
+    }));
   }
 
   async lerAnexosDaVersaoVigente(processoSeletivoId: string): Promise<void> {
@@ -204,11 +195,6 @@ export class ArquivosDaRetificacao {
     this.leitura.set('falha');
   }
 
-  readonly paginaDaFalha = computed(() => {
-    const problema = this.problemaDaLeitura();
-    return problema ? paginaDoProblema(problema) : null;
-  });
-
   alterarAnexos(): void {
     if (!this.somenteConsulta() && this.leitura() === 'lida') this.alterando.set(true);
   }
@@ -252,14 +238,13 @@ export class ArquivosDaRetificacao {
 
   private criarEnvios(
     finalidade: FinalidadeDoDocumentoCodigo,
-    somentePdf: boolean,
+    formato: FormatoDoArquivo,
   ): EnviosDeArquivos {
     return new EnviosDeArquivos({
       finalidade,
       processoId: this.processoId,
       servicoDeAnexos: this.servico,
-      tipoDeMidiaDe: (nome) => tipoDeMidia(nome, somentePdf),
-      recusaDoFormato: recusaDoFormato(somentePdf),
+      ...formato,
       explicar: (problema) => this.mensagens.resolve(problema).title,
       nomeInicial: nomeInicialDoAnexo,
       aoEditar: () => undefined,
@@ -277,10 +262,11 @@ export class ArquivosDaRetificacao {
   private faltasDosAnexos(): Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
     if (!this.alterando()) return [];
     const faltas: Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] = [];
-    if ((this.anexos()?.length ?? 0) > LIMITE_DE_ANEXOS)
+    const excesso = excessoDeAnexos(this.herdados().length + this.novos.arquivos().length);
+    if (excesso)
       faltas.push({
         campo: 'anexos',
-        mensagem: `O edital aceita no máximo ${LIMITE_DE_ANEXOS} anexos.`,
+        mensagem: excesso,
       });
     return [...faltas, ...this.faltasDosHerdados(), ...this.faltasDosNovos()];
   }
@@ -294,14 +280,6 @@ export class ArquivosDaRetificacao {
       .arquivos()
       .flatMap((item, indice) => faltasDoNovo(item, this.herdados().length + indice));
   }
-}
-
-function tipoDeMidia(nome: string, somentePdf: boolean): string | null {
-  return somentePdf && extensaoDoArquivo(nome) !== 'pdf' ? null : tipoDeMidiaDoAnexo(nome);
-}
-
-function recusaDoFormato(somentePdf: boolean): string {
-  return somentePdf ? 'O edital precisa ser um PDF.' : 'O formato do anexo não é aceito.';
 }
 
 function faltaDoNome(
@@ -324,15 +302,4 @@ function faltasDoNovo(
       mensagem: 'Aguarde a confirmação do envio do anexo.',
     });
   return faltas;
-}
-
-function identificarHerdado(item: AnexoEmConsulta): AnexoDoEdital {
-  return {
-    id: `herdado:${item.chave}`,
-    nome: item.nome,
-    nomeArquivo: item.arquivo,
-    progress: 100,
-    fase: 'confirmado',
-    documentoAPublicarId: `herdado:${item.chave}`,
-  };
 }
