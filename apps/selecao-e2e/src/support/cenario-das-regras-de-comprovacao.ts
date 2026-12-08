@@ -78,10 +78,15 @@ export async function conferirAxe(page: Page): Promise<void> {
   expect(await violacoesDeAcessibilidade(page)).toEqual([]);
 }
 
-export async function tabularAte(page: Page, destino: Locator): Promise<void> {
+/** O foco não dá a volta na página em todo navegador: para um destino anterior, `Shift+Tab`. */
+export async function tabularAte(
+  page: Page,
+  destino: Locator,
+  tecla: 'Tab' | 'Shift+Tab' = 'Tab',
+): Promise<void> {
   for (let tentativa = 0; tentativa < 300; tentativa++) {
     if (await destino.evaluate((elemento) => elemento === document.activeElement)) return;
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tecla);
   }
   throw new Error('Não foi possível alcançar o controle pelo teclado.');
 }
