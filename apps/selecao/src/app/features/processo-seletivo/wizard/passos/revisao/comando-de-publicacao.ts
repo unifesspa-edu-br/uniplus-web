@@ -9,7 +9,7 @@ import { SEM_CATALOGO, temFaseDeColetaInscricao } from './periodo-de-inscricao';
 
 /** Texto vazio vira `null` — nulo é o que os dois campos de período recebem quando não se aplicam. */
 /** O número do edital só viaja quando há texto; sem ele o campo é omitido, nunca vazio nem nulo. */
-function numeroDoPedido(texto: string): { readonly numero?: string } {
+export function numeroDoPedido(texto: string): { readonly numero?: string } {
   const limpo = texto.trim();
   return limpo === '' ? {} : { numero: limpo };
 }
@@ -78,48 +78,65 @@ export function faltaDoAnoDoAto(ano: string): string | null {
   return valor === null || valor <= 0 ? MENSAGEM_DO_ANO_EM_BRANCO : null;
 }
 
-/** Os campos do ato em branco, na ordem em que o formulário os apresenta. */
-function mensagensDosCamposDoAto(ato: WizardDraft['publicacao']['ato']): string[] {
-  const mensagens: string[] = [];
-  if (!ato.orgao.trim()) mensagens.push('Informe o órgão do ato de publicação.');
-  if (!ato.serie.trim()) mensagens.push('Informe a série do ato de publicação.');
-  const faltaDoAno = faltaDoAnoDoAto(ato.ano);
-  if (faltaDoAno !== null) mensagens.push(faltaDoAno);
-  if (!ato.dataDoAto.trim()) mensagens.push('Informe a data do ato.');
-  if (!ato.assinante.trim()) mensagens.push('Informe quem assina o ato.');
-  if (!ato.tipoAtoCodigo.trim()) mensagens.push('Selecione o tipo do ato.');
-  return mensagens;
+type Ato = WizardDraft['publicacao']['ato'];
+const MENSAGENS_DOS_CAMPOS: Record<keyof Ato, string> = {
+  orgao: 'Informe o órgão do ato de publicação.',
+  serie: 'Informe a série do ato de publicação.',
+  ano: MENSAGEM_DO_ANO_EM_BRANCO,
+  dataDoAto: 'Informe a data do ato.',
+  assinante: 'Informe quem assina o ato.',
+  tipoAtoCodigo: 'Selecione o tipo do ato.',
+};
+export const CAMPOS_DO_ATO: readonly (keyof Ato)[] = [
+  'orgao',
+  'serie',
+  'ano',
+  'dataDoAto',
+  'assinante',
+  'tipoAtoCodigo',
+];
+
+export function faltaDoCampoDoAto(campo: keyof Ato, valor: string): string | null {
+  if (campo === 'ano') return faltaDoAnoDoAto(valor);
+  return valor.trim() ? null : MENSAGENS_DOS_CAMPOS[campo];
+}
+
+function mensagensDosCamposDoAto(ato: Ato): string[] {
+  return CAMPOS_DO_ATO.flatMap((campo) => faltaDoCampoDoAto(campo, ato[campo]) ?? []);
 }
 
 /** Os comprimentos que o servidor recusa: limites de coluna, que a tela confere antes da confirmação. */
-const COMPRIMENTO_MAXIMO: readonly {
-  readonly campo: string;
-  readonly rotulo: string;
-  readonly maximo: number;
-}[] = [
-  { campo: 'numero', rotulo: 'O número do ato', maximo: 60 },
-  { campo: 'orgao', rotulo: 'O órgão do ato', maximo: 200 },
-  { campo: 'serie', rotulo: 'A série do ato', maximo: 100 },
-  { campo: 'assinante', rotulo: 'O nome de quem assina o ato', maximo: 200 },
-];
+const COMPRIMENTO_MAXIMO: Partial<
+  Record<
+    keyof Ato | 'numero',
+    {
+      readonly rotulo: string;
+      readonly maximo: number;
+    }
+  >
+> = {
+  numero: { rotulo: 'O número do ato', maximo: 60 },
+  orgao: { rotulo: 'O órgão do ato', maximo: 200 },
+  serie: { rotulo: 'A série do ato', maximo: 100 },
+  assinante: { rotulo: 'O nome de quem assina o ato', maximo: 200 },
+};
+
+export function excessoDeComprimento(campo: keyof Ato | 'numero', valor: string): string | null {
+  const limite = COMPRIMENTO_MAXIMO[campo];
+  if (limite === undefined || valor.trim().length <= limite.maximo) return null;
+  return `${limite.rotulo} passa de ${limite.maximo} caracteres, que é o limite do registro.`;
+}
 
 function excessosDeComprimento(publicacao: WizardDraft['publicacao']): readonly string[] {
-  const valores: Readonly<Record<string, string>> = {
-    numero: publicacao.numero,
-    orgao: publicacao.ato.orgao,
-    serie: publicacao.ato.serie,
-    assinante: publicacao.ato.assinante,
-  };
-
-  return COMPRIMENTO_MAXIMO.filter(
-    ({ campo, maximo }) => (valores[campo] ?? '').trim().length > maximo,
-  ).map(
-    ({ rotulo, maximo }) => `${rotulo} passa de ${maximo} caracteres, que é o limite do registro.`,
-  );
+  const campos = ['numero', 'orgao', 'serie', 'assinante'] as const;
+  return campos.flatMap((campo) => {
+    const valor = campo === 'numero' ? publicacao.numero : publicacao.ato[campo];
+    return excessoDeComprimento(campo, valor) ?? [];
+  });
 }
 
 /** Os dados do ato como o contrato os pede: sem espaços nas pontas e o ano como número. */
-function comoDadosDoAto(ato: WizardDraft['publicacao']['ato']): DadosDoAtoRequest {
+export function comoDadosDoAto(ato: WizardDraft['publicacao']['ato']): DadosDoAtoRequest {
   return {
     orgao: ato.orgao.trim(),
     serie: ato.serie.trim(),
