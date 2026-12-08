@@ -11,7 +11,8 @@ import {
 /**
  * Deixa a caixa que rola alcançável pelo teclado, e só enquanto ela rola (WCAG 2.1.1): sem
  * foco, quem não usa mouse não tem como ver o que ficou fora da caixa. Parada de tabulação
- * numa caixa que cabe inteira seria um passo a mais sem ação nenhuma.
+ * numa caixa que cabe inteira seria um passo a mais sem ação nenhuma. Se a caixa deixa de rolar
+ * com o foco nela, a parada permanece até o foco sair.
  *
  * A região leva o nome do texto indicado, que diz o que há dentro dela. A medida é refeita
  * quando a caixa ou o conteúdo dela mudam de tamanho, e a cada redimensionamento da janela.
