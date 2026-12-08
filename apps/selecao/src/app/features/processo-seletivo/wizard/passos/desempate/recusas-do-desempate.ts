@@ -1,4 +1,5 @@
 import type { CausaDeCampo } from '@uniplus/shared-core/http';
+import { comPontoFinal } from '@uniplus/shared-utils';
 
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
 import type { CriterioDesempateConfigurado } from '../../processo-seletivo.models';
@@ -145,7 +146,7 @@ function recusaDoDadoDoCriterio(erro: {
   const partes = DADO_DO_CRITERIO.exec(erro.field);
   const mensagem = erro.message?.trim();
   if (partes === null || !mensagem) return null;
-  return `Critério de desempate ${Number(partes[1]) + 1}: ${mensagem.replace(/\.$/, '')}.`;
+  return `Critério de desempate ${Number(partes[1]) + 1}: ${comPontoFinal(mensagem)}`;
 }
 
 /**

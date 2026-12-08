@@ -17,6 +17,7 @@ import {
   DadoDoCatalogoDto,
 } from '@uniplus/shared-data/configuracao';
 import { acompanharLeitura, type LeituraAcompanhada } from '@uniplus/shared-ui/components';
+import { comPontoFinal } from '@uniplus/shared-utils';
 
 /**
  * Uma leitura de apoio ao formulário (as fases, o catálogo de dados): só é pedida enquanto o
@@ -40,7 +41,7 @@ export interface AvisoDaLeitura {
 }
 
 function comConsequencia(motivo: string, consequencia: string): string {
-  return /[.!?]$/.test(motivo) ? `${motivo} ${consequencia}` : `${motivo}. ${consequencia}`;
+  return `${comPontoFinal(motivo)} ${consequencia}`;
 }
 
 interface Pedido {

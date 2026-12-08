@@ -1,10 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { acompanharCatalogo, type CatalogoAcompanhado } from '@uniplus/shared-ui/components';
 import type { GrupoAreaEnemDto } from '@uniplus/shared-data/configuracao';
+import { comPontoFinal } from '@uniplus/shared-utils';
 import { nullIfBlank } from '../../shared/formulario';
 import { CatalogoGruposAreaEnem } from '../../shared/grupos-area-enem';
 import { motivoDaFalha } from '../../shared/lista-de-referencia';
-import { comPontoFinal } from '../../shared/texto';
 
 /** O que o formulário precisa saber do vocabulário de grupos de área do ENEM. */
 export interface GruposDoFormulario {
