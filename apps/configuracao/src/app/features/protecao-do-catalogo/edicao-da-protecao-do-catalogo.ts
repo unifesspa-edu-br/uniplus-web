@@ -18,7 +18,7 @@ import {
   type DetalheDaProtecaoDoCatalogoDto,
   type ItemDaProtecaoDoCatalogoDto,
 } from '@uniplus/shared-data/configuracao';
-import { contarCaracteres } from '@uniplus/shared-utils';
+import { comPontoFinal, contarCaracteres } from '@uniplus/shared-utils';
 import { aguardarRecarga } from '../../shared/foco';
 import { marcarCausasNoControle, textoDasDemaisCausas } from '../../shared/formulario';
 import { ProtecaoDoCatalogoStore } from './protecao-do-catalogo.store';
@@ -311,7 +311,7 @@ export class EdicaoDaProtecaoDoCatalogo {
       problem.code !== MANIFESTACAO_NAO_LIDA && temManifestacaoNaoLida(problem)
         ? ' Também entrou manifestação técnica depois da leitura; leia-a antes de decidir.'
         : '';
-    const frase = mensagem.endsWith('.') ? mensagem : `${mensagem}.`;
+    const frase = comPontoFinal(mensagem);
     this.erroDaDecisao.set(
       `${frase} A lista foi atualizada; confira o item e decida de novo.${manifestacaoNova}`,
     );

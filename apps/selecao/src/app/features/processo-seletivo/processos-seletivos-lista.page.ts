@@ -34,6 +34,7 @@ import {
   TagComponent,
   type UiTagVariant,
 } from '@uniplus/shared-ui/components';
+import { comPontoFinal } from '@uniplus/shared-utils';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import { chaveDaRecusa } from './chave-da-recusa';
@@ -47,8 +48,6 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
   [SituacaoDoProcessoSeletivoCodigo.ENCERRADO]: 'neutral',
   [SituacaoDoProcessoSeletivoCodigo.CANCELADO]: 'danger',
 };
-
-const comPontoFinal = (frase: string): string => (/[.!?]$/.test(frase) ? frase : `${frase}.`);
 
 /**
  * Listagem administrativa dos Processos Seletivos.

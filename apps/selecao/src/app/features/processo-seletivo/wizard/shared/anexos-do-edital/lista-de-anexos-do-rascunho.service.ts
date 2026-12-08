@@ -7,6 +7,7 @@ import {
   type AnexoDoEditalDto,
   type DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
+import { comPontoFinal } from '@uniplus/shared-utils';
 import { firstValueFrom } from 'rxjs';
 
 import { processoJaPublicado } from '../processo-ja-publicado';
@@ -203,7 +204,7 @@ export class ListaDeAnexosDoRascunho {
 
   private falhou(ignorarFalha: boolean, mensagem: string): null {
     if (!ignorarFalha) {
-      const motivo = /[.!?…]$/.test(mensagem) ? mensagem : `${mensagem}.`;
+      const motivo = comPontoFinal(mensagem);
       this.erroInterno.set(
         `Não foi possível ler os anexos do edital. ${motivo} A publicação fica impedida até a lista carregar.`,
       );

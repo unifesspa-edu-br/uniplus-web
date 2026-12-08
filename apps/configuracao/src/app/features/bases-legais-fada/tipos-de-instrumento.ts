@@ -7,9 +7,9 @@ import {
   type UiSelectOption,
 } from '@uniplus/shared-ui/components';
 import { type TipoInstrumentoNormativoCodigo } from '@uniplus/shared-data/configuracao';
+import { comPontoFinal } from '@uniplus/shared-utils';
 import { nullIfBlank } from '../../shared/formulario';
 import { motivoDaFalha } from '../../shared/lista-de-referencia';
-import { comPontoFinal } from '../../shared/texto';
 import { CatalogoDeTiposDeInstrumento } from './catalogo-de-tipos-de-instrumento';
 
 /** O que o formulário precisa saber do vocabulário de tipos de instrumento. */

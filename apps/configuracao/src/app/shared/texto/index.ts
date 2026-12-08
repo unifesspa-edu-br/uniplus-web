@@ -1,1 +1,0 @@
-export { comPontoFinal } from './texto';
