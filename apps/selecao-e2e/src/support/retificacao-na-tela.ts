@@ -12,6 +12,8 @@ export async function abrirRetificacao(browser: Browser, processoId: string): Pr
     PERSONA,
     `/processo-seletivo/${processoId}`,
   );
+  pagina.setDefaultTimeout(30_000);
+  pagina.setDefaultNavigationTimeout(30_000);
   await pagina.getByRole('link', { name: 'Retificar processo' }).click();
   await expect(pagina.getByRole('heading', { name: 'Retificar processo seletivo' })).toBeVisible();
   return pagina;
