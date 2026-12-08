@@ -116,7 +116,7 @@ export class SimulacaoDoProcessoPage {
         aplicabilidade: documento.aplicabilidade.codigo,
         formatos: {
           ...documento.formatos,
-          lista: documento.formatos.lista?.map((f) => f.rotulo) ?? null,
+          lista: documento.formatos.lista?.map((f) => f.codigo) ?? null,
         },
       })) ?? null,
   );
