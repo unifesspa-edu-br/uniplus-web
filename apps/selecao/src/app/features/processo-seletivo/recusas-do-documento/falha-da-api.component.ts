@@ -17,11 +17,16 @@ import { CausasNoDocumentoComponent } from './causas-no-documento.component';
     @if (paginaDoProblema(problema()); as pagina) {
       <ui-link-detalhes-do-erro [pagina]="pagina" />
     }
-    <sel-causas-no-documento [causas]="problema().errors ?? []" [problema]="problema()" />
+    <sel-causas-no-documento
+      [causas]="problema().errors ?? []"
+      [problema]="problema()"
+      [nomeDoCampo]="nomeDoCampo()"
+    />
     <ng-content />
   `,
 })
 export class FalhaDaApiComponent {
   readonly problema = input.required<ProblemDetails>();
+  readonly nomeDoCampo = input<(campo: string) => string | null | undefined>(() => null);
   protected readonly paginaDoProblema = paginaDoProblema;
 }
