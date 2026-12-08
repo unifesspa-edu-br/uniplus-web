@@ -12,6 +12,7 @@ import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
  */
 @Injectable()
 export class RetificacaoEmEdicao {
+  readonly revisaoDaEdicao = signal(0);
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
   readonly documento = signal<DocumentoDaConfiguracao | null>(null);
 
@@ -29,6 +30,7 @@ export class RetificacaoEmEdicao {
 
   /** Começa a edição sobre uma versão lida, descartando o que havia. */
   abrir(base: VersaoBaseDaRetificacao): void {
+    this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.base.set(base);
     this.documento.set(base.documento);
     this.reservas.set(reservasDaBase(base));
@@ -47,12 +49,14 @@ export class RetificacaoEmEdicao {
   descartar(): void {
     const base = this.base();
     if (base === null) return;
+    this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.documento.set(base.documento);
     this.reservas.set(reservasDaBase(base));
   }
 
   /** Esquece base e documento, quando a página passa a outro processo. */
   fechar(): void {
+    this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.base.set(null);
     this.documento.set(null);
     this.reservas.set(null);
