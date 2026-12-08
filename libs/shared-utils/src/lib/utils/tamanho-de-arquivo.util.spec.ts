@@ -18,6 +18,14 @@ describe('formatarTamanhoDeArquivo', () => {
     expect(formatarTamanhoDeArquivo(1073741824)).toBe('1024 MB');
   });
 
+  it('usa KB como unidade mínima sem expor bytes', () => {
+    const opcoes = { unidadeMinima: 'KB' } as const;
+    expect(
+      [1, 51, 52, 836, 1023, 0].map((bytes) => formatarTamanhoDeArquivo(bytes, opcoes)),
+    ).toEqual(['< 0,1 KB', '< 0,1 KB', '0,1 KB', '0,8 KB', '1 KB', '0 KB']);
+    expect(formatarTamanhoDeArquivo(836)).toBe('836 B');
+  });
+
   it('recusa o que não é número finito', () => {
     expect(formatarTamanhoDeArquivo(null)).toBe('tamanho indisponível');
     expect(formatarTamanhoDeArquivo(Number.NaN)).toBe('tamanho indisponível');
