@@ -32,22 +32,32 @@ export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
   readonly falhaDaPublicacao = signal<ProblemDetails | null>(null);
 
   obterConformidade(id: string) {
-    return this.conferir(this.api.obterConformidade(id)).pipe(
-      tap((resultado) => this.falhaEstrutural.set(resultado.ok ? null : resultado.problem)),
+    return this.conferir(id, this.api.obterConformidade(id)).pipe(
+      tap((resultado) => {
+        if (this.estaAberto(id)) this.falhaEstrutural.set(resultado.ok ? null : resultado.problem);
+      }),
     );
   }
 
   obterConformidadeLegal(id: string, dataReferencia?: string) {
-    return this.conferir(this.api.obterConformidadeLegal(id, dataReferencia)).pipe(
-      tap((resultado) => this.falhaLegal.set(resultado.ok ? null : resultado.problem)),
+    return this.conferir(id, this.api.obterConformidadeLegal(id, dataReferencia)).pipe(
+      tap((resultado) => {
+        if (this.estaAberto(id)) this.falhaLegal.set(resultado.ok ? null : resultado.problem);
+      }),
     );
   }
 
-  private conferir<T>(resposta: Observable<ApiResult<T>>): Observable<ApiResult<T>> {
+  private estaAberto(id: string): boolean {
+    return this.leitura.estado().tipo === 'aberto' && this.leitura.idDoRascunho() === id;
+  }
+
+  private conferir<T>(id: string, resposta: Observable<ApiResult<T>>): Observable<ApiResult<T>> {
     return resposta.pipe(
-      tap((resultado) =>
-        this.leitura.conferirRevisao(resultado.headers.get('X-Revisao-Do-Rascunho')),
-      ),
+      tap((resultado) => {
+        if (this.estaAberto(id)) {
+          this.leitura.conferirRevisao(resultado.headers.get('X-Revisao-Do-Rascunho'));
+        }
+      }),
     );
   }
 

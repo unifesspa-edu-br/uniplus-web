@@ -9,7 +9,7 @@ import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.s
 import { PublicacaoDoProcesso } from '../servicos/publicacao-do-processo.service';
 import { AtoDaPublicacaoComponent } from './ato-da-publicacao.component';
 
-it('mantém a fase e esconde o atalho quando desabilitado', () => {
+it('oculta as fases sem unidade quando o atalho está desabilitado', () => {
   TestBed.configureTestingModule({
     providers: [
       ProcessoSeletivoStore,
@@ -35,7 +35,11 @@ it('mantém a fase e esconde o atalho quando desabilitado', () => {
   const tela = TestBed.createComponent(AtoDaPublicacaoComponent);
   tela.componentRef.setInput('comAtalhoParaOPasso', false);
   tela.detectChanges();
-  const texto = (tela.nativeElement as HTMLElement).textContent ?? '';
-  expect(texto).toContain('Inscrição');
-  expect(texto).not.toContain('Ir para a fase');
+  const elemento = tela.nativeElement as HTMLElement;
+  expect(elemento.querySelector('#revisao-fase-sem-unidade')).toBeNull();
+  tela.componentRef.setInput('comAtalhoParaOPasso', true);
+  tela.detectChanges();
+  expect(elemento.querySelector('#revisao-fase-sem-unidade ~ ul')?.textContent).toContain(
+    'Ir para a fase Inscrição',
+  );
 });

@@ -13,6 +13,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { paginaDoErro, paginaDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
+import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import type { ConfirmacaoDeGravacao } from '../wizard/passo-do-wizard';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
@@ -45,6 +46,7 @@ export class AcaoDePublicarRascunhoComponent {
   private readonly leitura = inject(RascunhoAbertoService);
   private readonly cadastro = inject(CadastroInicial);
   protected readonly verificando = signal(false);
+  protected readonly rascunhoAindaExiste = signal(false);
   protected readonly falhaDaVerificacao = signal(false);
   protected readonly problemaDaVerificacao = signal<ProblemDetails | null>(null);
   protected readonly paginaDoProblema = paginaDoProblema;
@@ -78,12 +80,28 @@ export class AcaoDePublicarRascunhoComponent {
   protected async confirmar(): Promise<void> {
     if (!this.confirmacao() || this.store.salvando() || this.impedido()) return;
     try {
-      const resultado = await this.publicacao.persistir();
-      if (!resultado.valid) this.mostrarMensagens(resultado.messages ?? []);
-      else await this.router.navigate(['/processo-seletivo', this.store.processoSeletivoId()]);
+      await this.publicar();
     } finally {
       this.confirmacao.set(null);
     }
+  }
+
+  protected async repetirPublicacao(): Promise<void> {
+    if (!this.store.publicacaoNaoConfirmada() || this.store.salvando() || this.impedido()) return;
+    await this.publicar();
+  }
+
+  private async publicar(): Promise<void> {
+    const resultado = await this.publicacao.persistir();
+    const problema = this.operacoes.falhaDaPublicacao();
+    if (problema && deveRotacionarIdempotencyKey(problema)) {
+      this.store.publicacaoNaoConfirmada.set(false);
+    }
+    if (!resultado.valid && !this.publicacao.jaPublicado()) {
+      this.mostrarMensagens(
+        (resultado.messages ?? []).filter((mensagem) => mensagem !== problema?.title),
+      );
+    } else await this.router.navigate(['/processo-seletivo', this.store.processoSeletivoId()]);
   }
 
   protected async verificarPublicacao(): Promise<void> {
@@ -91,6 +109,7 @@ export class AcaoDePublicarRascunhoComponent {
     if (!id || this.verificando()) return;
     this.verificando.set(true);
     this.falhaDaVerificacao.set(false);
+    this.rascunhoAindaExiste.set(false);
     this.problemaDaVerificacao.set(null);
     try {
       await this.relerRascunho(id);
@@ -114,7 +133,7 @@ export class AcaoDePublicarRascunhoComponent {
       return;
     }
     this.leitura.conferirRevisao(etag);
-    if (!this.leitura.revisaoDivergente()) this.store.publicacaoNaoConfirmada.set(false);
+    this.rascunhoAindaExiste.set(!this.leitura.revisaoDivergente());
   }
 
   private async verificarProcesso(id: string): Promise<void> {

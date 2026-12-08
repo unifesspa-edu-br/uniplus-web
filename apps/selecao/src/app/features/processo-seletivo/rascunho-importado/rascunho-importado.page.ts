@@ -184,8 +184,9 @@ export class RascunhoImportadoPage {
   private iniciarConferencia(): void {
     const estado = this.leitura.estado();
     if (estado.tipo !== 'aberto' || this.catalogo.carregando()) return;
-    const data = this.conferencia.dataReferenciaLegal();
-    untracked(() => void this.prontidao.recarregar(this.id, data));
+    untracked(
+      () => void this.prontidao.recarregar(this.id, this.conferencia.dataReferenciaLegal()),
+    );
   }
   protected async carregarEsquemas(): Promise<void> {
     this.falhaDosEsquemas.set(false);

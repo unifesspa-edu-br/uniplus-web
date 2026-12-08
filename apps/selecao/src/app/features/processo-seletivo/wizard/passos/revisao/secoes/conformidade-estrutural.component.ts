@@ -23,6 +23,7 @@ import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.s
 })
 export class ConformidadeEstruturalComponent {
   readonly comAtalhoParaOPasso = input(true);
+  readonly pontoDisponivel = input(true);
   readonly pontoSelecionado = output<string>();
   protected ponto(codigo: string): string | null {
     const indice = codigo.indexOf(':/');
