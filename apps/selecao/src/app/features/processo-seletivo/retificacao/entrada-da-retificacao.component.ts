@@ -3,11 +3,8 @@ import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 
-const LINK_LIBERADO = false;
-
 /**
- * O link fica oculto até a parte que envia a retificação entrar (issue web#1508); a página e a rota
- * já existem. Leva o processo publicado à retificação. Aparece só quando a API confirmou a publicação e a
+ * Leva o processo publicado à retificação. Aparece só quando a API confirmou a publicação e a
  * pessoa tem a permissão efetiva de configurar; o servidor segue decidindo em cada requisição.
  */
 @Component({
@@ -35,7 +32,6 @@ export class EntradaDaRetificacaoComponent {
 
   protected readonly oferecida = computed(
     () =>
-      LINK_LIBERADO &&
       this.processoId() !== null &&
       this.situacao() === SituacaoDoProcessoSeletivoCodigo.PUBLICADO &&
       !this.publicacaoNaoConfirmada() &&

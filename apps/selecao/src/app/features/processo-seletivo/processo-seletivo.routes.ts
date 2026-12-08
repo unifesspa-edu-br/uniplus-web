@@ -4,6 +4,7 @@ import { permissaoGuard } from '@uniplus/shared-auth/guards';
 import { ROTA_REUSE_KEY } from '../../editor-route-reuse.strategy';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { ProcessosSeletivosListaPage } from './processos-seletivos-lista.page';
+import { saidaDaRetificacaoGuard } from './retificacao/saida-da-retificacao.guard';
 import { saidaComAtoDigitadoGuard } from './wizard/shared/saida-com-ato-digitado.guard';
 import { saidaDoRascunhoGuard } from './rascunho-importado/saida-do-rascunho.guard';
 
@@ -77,6 +78,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     // A retificação do processo publicado edita em memória e não guarda nada: não reaproveita a
     // tela do editor. Só configurar, como a retificação não pede aprovação de outra pessoa.
     path: ':id/retificacao',
+    canDeactivate: [saidaDaRetificacaoGuard],
     canActivate: CONFIGURAR_PROCESSO,
     loadComponent: () =>
       import('./retificacao/retificacao-do-processo.page').then((m) => m.RetificacaoDoProcessoPage),
