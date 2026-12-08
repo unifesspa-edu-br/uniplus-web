@@ -39,6 +39,42 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
   });
 
   describe('persistir()', () => {
+    it.each(['publicado', 'rascunho', 'formato sem código'])(
+      'descarta a releitura de outro processo: %s',
+      async (tipo) => {
+        prepararCamposLocais(cenario);
+        await criarProcesso(cenario);
+        await flushProntidaoVerde(cenario);
+        const gravacao = componente.persistir();
+        await responderLeituraDosAnexos(cenario);
+        controller
+          .expectOne(ROTA_PUBLICACAO)
+          .flush(null, { status: 204, statusText: 'No Content' });
+        await flushMicrotasks();
+        store.geracao.update((geracao) => geracao + 1);
+        const anterior = store.remoteSnapshot();
+        const regra = exigenciaDaApi({ requisitos: { formatosPermitidos: [{ formato: {} }] } });
+        const detalhe = {
+          ...PROCESSO_DTO_MINIMO,
+          situacao:
+            tipo === 'rascunho'
+              ? {
+                  ...PROCESSO_DTO_MINIMO.situacao,
+                  codigo: SituacaoDoProcessoSeletivoCodigo.RASCUNHO,
+                }
+              : PROCESSO_DTO_MINIMO.situacao,
+          ...(tipo === 'formato sem código' ? { regrasDeComprovacao: [regra] } : {}),
+        };
+        controller.expectOne(ROTA_DETALHE).flush(detalhe);
+        controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+        expect(await gravacao).toEqual({ valid: false, messages: [] });
+        expect(store.remoteSnapshot()).toBe(anterior);
+        expect(store.publicacaoNaoConfirmada()).toBe(false);
+        expect(store.falhaDeLeitura()).toBeNull();
+        expect(publicacaoDe(cenario).snapshotConfirmado()).toBeNull();
+      },
+    );
+
     it('informa falha de leitura quando o detalhe publicado tem formato sem código', async () => {
       const erros = vi
         .spyOn(TestBed.inject(ErrorHandler), 'handleError')
