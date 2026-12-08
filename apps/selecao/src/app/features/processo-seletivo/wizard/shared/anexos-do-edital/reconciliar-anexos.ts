@@ -95,6 +95,31 @@ export function pedidoDaListaDeAnexos(
   };
 }
 
+export type Deslocamento = -1 | 1;
+
+/** Os anexos guardados com o escolhido uma posição acima ou abaixo; `null` quando não há para onde. */
+export function trocarPosicao(
+  anexos: readonly AnexoDoEdital[],
+  id: string,
+  deslocamento: Deslocamento,
+): AnexoDoEdital[] | null {
+  const guardados = anexos.filter((anexo) => anexo.noServidor && anexo.documentoAPublicarId);
+  const origem = guardados.findIndex((anexo) => anexo.id === id);
+  const destino = origem + deslocamento;
+  if (origem < 0 || destino < 0 || destino >= guardados.length) return null;
+  [guardados[origem], guardados[destino]] = [guardados[destino], guardados[origem]];
+  return guardados;
+}
+
+/** Trocar a ordem não grava nome ainda pendente: cada anexo segue com o nome que o servidor tem. */
+export function pedidoDaNovaOrdem(
+  ordenados: readonly AnexoDoEdital[],
+): DefinirAnexosDoEditalRequest {
+  return pedidoDaListaDeAnexos(
+    ordenados.map((anexo) => ({ ...anexo, nome: anexo.noServidor?.nome ?? anexo.nome })),
+  );
+}
+
 /** Aplica a resposta sem substituir um nome digitado depois da montagem do pedido. */
 export function aplicarRespostaDaLista(
   recebidos: readonly AnexoDoEditalDto[],

@@ -1,0 +1,36 @@
+@let item = anexo();
+@let nome = item.nome || item.nomeArquivo;
+@let idSubir = 'anexo-subir-' + item.id;
+@let idDescer = 'anexo-descer-' + item.id;
+
+<span class="field__hint">Anexo {{ posicao() }} de {{ total() }}</span>
+@if (podePublicar()) {
+  <button
+    class="btn btn--tertiary btn--sm"
+    type="button"
+    [id]="idSubir"
+    [attr.aria-label]="'Subir o anexo ' + nome"
+    [attr.aria-disabled]="indisponivel(-1) || null"
+    [attr.aria-describedby]="posicao() === 1 ? idSubir + '-motivo' : null"
+    (click)="mover(-1, idSubir)"
+  >
+    Subir
+  </button>
+  <button
+    class="btn btn--tertiary btn--sm"
+    type="button"
+    [id]="idDescer"
+    [attr.aria-label]="'Descer o anexo ' + nome"
+    [attr.aria-disabled]="indisponivel(1) || null"
+    [attr.aria-describedby]="posicao() === total() ? idDescer + '-motivo' : null"
+    (click)="mover(1, idDescer)"
+  >
+    Descer
+  </button>
+  @if (posicao() === 1) {
+    <span class="sr-only" [id]="idSubir + '-motivo'">Indisponível: é o primeiro anexo.</span>
+  }
+  @if (posicao() === total()) {
+    <span class="sr-only" [id]="idDescer + '-motivo'">Indisponível: é o último anexo.</span>
+  }
+}

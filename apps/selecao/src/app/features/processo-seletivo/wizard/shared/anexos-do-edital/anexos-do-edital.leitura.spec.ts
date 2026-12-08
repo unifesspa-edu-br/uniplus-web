@@ -25,6 +25,7 @@ const alteracoes = {
   recusasPorDocumento: signal(new Map()),
   impedimentos: () => [],
   nomePendente: signal(false),
+  trocandoOrdem: signal(false),
   guardarNomes: vi.fn(),
   retirar,
 };
