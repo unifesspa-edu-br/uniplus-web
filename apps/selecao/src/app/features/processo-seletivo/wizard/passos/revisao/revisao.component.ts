@@ -36,6 +36,7 @@ import { ConformidadeEstruturalComponent } from './secoes/conformidade-estrutura
 import { ConformidadeLegalComponent } from './secoes/conformidade-legal.component';
 import { ConferenciaDaPublicacao } from './servicos/conferencia-da-publicacao.service';
 import { PublicacaoDoProcesso } from './servicos/publicacao-do-processo.service';
+import { envioEmAndamento } from '../../shared/anexos-do-edital/anexos-do-edital';
 
 const TAMANHO_DO_HASH_ABREVIADO = 12;
 
@@ -166,11 +167,7 @@ export class RevisaoPassoComponent {
    * corrigido, para a conferência em tela refletir a correção antes de julgar de novo.
    */
   async recarregarChecklist(): Promise<void> {
-    const enviando = this.store
-      .draft()
-      .publicacao.anexos.some((anexo) =>
-        ['iniciando', 'enviando', 'confirmando'].includes(anexo.fase),
-      );
+    const enviando = this.store.draft().publicacao.anexos.some(envioEmAndamento);
     if (!enviando) await this.listaDeAnexos.aguardarPendentes();
     await this.conferencia.atualizar();
   }

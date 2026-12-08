@@ -35,6 +35,7 @@ import {
   nomeNoDownload,
   campoDoAnexo,
   tipoDeMidiaDoAnexo,
+  envioEmAndamento,
 } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
@@ -132,7 +133,7 @@ export class AnexosDoEditalComponent {
       progresso: anexo.progress,
       mensagem: this.mensagemDoItem(anexo),
       podeTentarDeNovo: this.podeRetomar(anexo),
-      podeRetirar: !this.emAndamento(anexo) && !anexo.retirando && !this.bloqueado(),
+      podeRetirar: !envioEmAndamento(anexo) && !anexo.retirando && !this.bloqueado(),
     })),
   );
 
@@ -162,14 +163,19 @@ export class AnexosDoEditalComponent {
     });
   }
 
+  private formatoDoAnexo({ noServidor, nomeArquivo }: AnexoDoEdital): string {
+    return noServidor?.formato.rotulo ?? formatoDoArquivo(nomeArquivo);
+  }
+
   private formatoESituacao(anexo: AnexoDoEdital): string {
-    const formato = anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo);
-    return [formato, anexo.noServidor?.situacao.rotulo].filter(Boolean).join(' · ');
+    return [this.formatoDoAnexo(anexo), anexo.noServidor?.situacao.rotulo]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   private detalheDoItem(anexo: AnexoDoEdital): string {
     return this.faseDoItem(anexo) === 'encerrado'
-      ? (anexo.noServidor?.formato.rotulo ?? formatoDoArquivo(anexo.nomeArquivo))
+      ? this.formatoDoAnexo(anexo)
       : this.formatoESituacao(anexo);
   }
 
@@ -288,10 +294,6 @@ export class AnexosDoEditalComponent {
     );
   }
 
-  private emAndamento(anexo: AnexoDoEdital): boolean {
-    return anexo.fase === 'iniciando' || anexo.fase === 'enviando' || anexo.fase === 'confirmando';
-  }
-
   private async executar(processoId: string, id: string): Promise<void> {
     const envio = this.memoria.get(id);
     if (envio === undefined) return;
@@ -322,7 +324,7 @@ export class AnexosDoEditalComponent {
 
   retirar(id: string): void {
     const anexo = this.anexoDe(id);
-    if (this.bloqueado() || !anexo || this.emAndamento(anexo)) return;
+    if (this.bloqueado() || !anexo || envioEmAndamento(anexo)) return;
     this.recusa.set(null);
     void this.alteracoes.retirar(id);
   }
