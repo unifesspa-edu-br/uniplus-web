@@ -68,7 +68,7 @@ async function preencherPeriodo(page: Page): Promise<void> {
   await expect(page.locator('#rev-data-do-ato')).toHaveValue('2027-01-01');
   await expect(page.locator('#rev-periodo-inicio')).toHaveValue('2027-05-05T08:00');
   await expect(page.locator('#rev-periodo-fim')).toHaveValue('2027-10-10T11:00');
-  await tabularAte(page, page.getByRole('button', { name: 'Atualizar checklist' }));
+  await tabularAte(page, page.getByRole('button', { name: 'Atualizar checklist' }), 'Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(page.getByText('Nenhuma pendência estrutural.')).toBeVisible();
 }
