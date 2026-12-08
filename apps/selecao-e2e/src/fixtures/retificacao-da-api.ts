@@ -33,7 +33,7 @@ export interface Versao {
 }
 export interface Ato {
   id: string;
-  substituidaPor?: unknown;
+  corrigidaPor: unknown;
   anexos: { documentoAPublicarId: string; nomeDeExibicao: string | null }[];
 }
 interface InicioDoDocumento {
