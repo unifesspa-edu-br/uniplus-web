@@ -1,19 +1,10 @@
-import { signal } from '@angular/core';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { apiOk } from '@uniplus/shared-core/http';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { TiposAtoApi } from '@uniplus/shared-data/publicacoes';
-import {
-  DocumentosEAtosDoProcessoApi,
-  PublicacaoDoProcessoApi,
-  SituacaoDoProcessoSeletivoCodigo,
-} from '@uniplus/shared-data/selecao';
-import { BehaviorSubject, of } from 'rxjs';
+import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listarDatas } from './datas-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
@@ -24,13 +15,13 @@ import {
   comEtag,
   documentoDaVersao,
   processoNaSituacao,
-  provedoresDeLeitura,
+  montarPagina,
+  iniciarPagina,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
 } from './retificacao.testing';
 
-const headers = new HttpHeaders();
 let parametros: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 let http: HttpTestingController;
 let fixture: ReturnType<typeof TestBed.createComponent<RetificacaoDoProcessoPage>>;
@@ -92,32 +83,13 @@ const pedido = () => http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes
 
 beforeEach(async () => {
   parametros = new BehaviorSubject(convertToParamMap({ id: PROCESSO_ID }));
-  TestBed.configureTestingModule({
-    imports: [RetificacaoDoProcessoPage],
-    providers: [
-      ...provedoresDeLeitura,
-      { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
-      { provide: ConfirmacaoDeSaida, useValue: { confirmar: () => true } },
-      provideRouter([]),
-      { provide: ActivatedRoute, useValue: { paramMap: parametros } },
-      { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
-      {
-        provide: PublicacaoDoProcessoApi,
-        useValue: { obterSnapshotVigente: () => of(apiOk({ atoId: 'ato' }, 200, headers)) },
-      },
-      {
-        provide: DocumentosEAtosDoProcessoApi,
-        useValue: {
-          listarDocumentosAPublicar: () => of(apiOk([], 200, new HttpHeaders())),
-          listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
-        },
-      },
-    ],
-  });
+  montarPagina([
+    { provide: ConfirmacaoDeSaida, useValue: { confirmar: () => true } },
+    { provide: ActivatedRoute, useValue: { paramMap: parametros } },
+  ]);
   http = TestBed.inject(HttpTestingController);
   vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-  fixture = TestBed.createComponent(RetificacaoDoProcessoPage);
-  fixture.detectChanges();
+  fixture = iniciarPagina();
   await abrir(PROCESSO_ID);
 });
 afterEach(() => http.verify());

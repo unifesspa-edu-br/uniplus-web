@@ -2,16 +2,14 @@ import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { Router } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
-import { TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
-  PublicacaoDoProcessoApi,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editarData, listarDatas } from './datas-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
@@ -23,7 +21,8 @@ import {
   comEtag,
   documentoDaVersao,
   processoNaSituacao,
-  provedoresDeLeitura,
+  montarPagina,
+  iniciarPagina,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -60,8 +59,7 @@ async function atualizar(): Promise<void> {
   fixture.detectChanges();
 }
 async function abrir(): Promise<void> {
-  fixture = TestBed.createComponent(RetificacaoDoProcessoPage);
-  fixture.detectChanges();
+  fixture = iniciarPagina();
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
@@ -122,38 +120,24 @@ beforeEach(() => {
   possuiCodigo = true;
   resposta = apiOk([], 200, headers);
   listar = vi.fn(() => of(resposta));
-  TestBed.configureTestingModule({
-    imports: [RetificacaoDoProcessoPage],
-    providers: [
-      ...provedoresDeLeitura,
-      provideRouter([]),
-      {
-        provide: ActivatedRoute,
-        useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id: PROCESSO_ID })) },
+  montarPagina([
+    {
+      provide: PermissoesService,
+      useValue: { estado: signal('carregada'), tem: () => possuiCodigo, recarregar: vi.fn() },
+    },
+    {
+      provide: DocumentosEAtosDoProcessoApi,
+      useValue: {
+        listarDocumentosAPublicar: listar,
+        listarAtosDoProcesso: () =>
+          of(
+            falhaDosAtos
+              ? apiFailure(problema(403), 403, headers)
+              : apiOk([{ id: 'ato', anexos: [] }], 200, headers),
+          ),
       },
-      {
-        provide: PermissoesService,
-        useValue: { estado: signal('carregada'), tem: () => possuiCodigo, recarregar: vi.fn() },
-      },
-      { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
-      {
-        provide: PublicacaoDoProcessoApi,
-        useValue: { obterSnapshotVigente: () => of(apiOk({ atoId: 'ato' }, 200, headers)) },
-      },
-      {
-        provide: DocumentosEAtosDoProcessoApi,
-        useValue: {
-          listarDocumentosAPublicar: listar,
-          listarAtosDoProcesso: () =>
-            of(
-              falhaDosAtos
-                ? apiFailure(problema(403), 403, headers)
-                : apiOk([{ id: 'ato', anexos: [] }], 200, headers),
-            ),
-        },
-      },
-    ],
-  });
+    },
+  ]);
   http = TestBed.inject(HttpTestingController);
   vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 });
