@@ -135,7 +135,7 @@ describe('FileUploadComponent', () => {
     pickFile(fixture, MIME_SPOOFED());
 
     expect(component.selectedFile()).toBeNull();
-    expect(component.errors()[0]).toContain('Tipo de arquivo não permitido');
+    expect(component.errors()[0]).toContain('Este arquivo não está em um formato aceito.');
   });
 
   it('rejeita arquivo cuja extensão não está em accept (mesmo com MIME válido)', () => {
@@ -144,7 +144,7 @@ describe('FileUploadComponent', () => {
     pickFile(fixture, PNG_WITH_GIF_EXTENSION());
 
     expect(component.selectedFile()).toBeNull();
-    expect(component.errors()[0]).toContain('Tipo de arquivo não permitido');
+    expect(component.errors()[0]).toContain('Este arquivo não está em um formato aceito.');
   });
 
   it('rejeita arquivo sem nenhuma extensão', () => {
@@ -153,7 +153,7 @@ describe('FileUploadComponent', () => {
     pickFile(fixture, NO_EXTENSION());
 
     expect(component.selectedFile()).toBeNull();
-    expect(component.errors()[0]).toContain('Tipo de arquivo não permitido');
+    expect(component.errors()[0]).toContain('Este arquivo não está em um formato aceito.');
   });
 
   it('aceita arquivo com extensão em maiúsculas (case-insensitive)', () => {
@@ -172,7 +172,7 @@ describe('FileUploadComponent', () => {
     pickFile(fixture, GIF_FILE());
 
     expect(component.selectedFile()).toBeNull();
-    expect(component.errors()[0]).toContain('Tipo de arquivo não permitido');
+    expect(component.errors()[0]).toContain('Este arquivo não está em um formato aceito.');
   });
 
   it('respeita o accept configurado pelo consumidor (.pdf apenas)', () => {
@@ -185,7 +185,7 @@ describe('FileUploadComponent', () => {
 
     expect(component.selectedFile()).toBeNull();
     expect(component.errors()[0]).toBe(
-      'Tipo de arquivo não permitido. Envie arquivos nos formatos: .pdf',
+      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
     );
   });
 
@@ -207,7 +207,7 @@ describe('FileUploadComponent', () => {
     const { fixture, component } = setup();
 
     pickFile(fixture, GIF_FILE());
-    expect(component.errors()[0]).toContain('.pdf,.jpg,.jpeg,.png');
+    expect(component.errors()[0]).toContain('PDF, JPG, JPEG ou PNG');
 
     fixture.componentRef.setInput('acceptedFileTypes', '.pdf');
     fixture.componentRef.setInput('allowedMimeTypes', ['application/pdf']);
@@ -215,7 +215,7 @@ describe('FileUploadComponent', () => {
     pickFile(fixture, GIF_FILE());
 
     expect(component.errors()[0]).toBe(
-      'Tipo de arquivo não permitido. Envie arquivos nos formatos: .pdf',
+      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
     );
   });
 
@@ -312,7 +312,7 @@ describe('FileUploadComponent', () => {
     dropFile(fixture, GIF_FILE());
 
     expect(component.selectedFile()).toBe(valid);
-    expect(component.errors()[0]).toContain('Tipo de arquivo não permitido');
+    expect(component.errors()[0]).toContain('Este arquivo não está em um formato aceito.');
   });
 
   it('gera IDs únicos por instância para isolar `for`/`aria-describedby` em multi-upload', () => {

@@ -28,7 +28,7 @@ describe('FileUploadComponent no modo controlado', () => {
 
     expect(escolhidos[0].map((f) => f.name)).toEqual(['a.pdf']);
     const alertas = Array.from(host.querySelectorAll('[role="alert"]')).map((a) => a.textContent);
-    expect(alertas[0]).toContain('foto.gif: Tipo de arquivo não permitido');
+    expect(alertas[0]).toContain('foto.gif: Este arquivo não está em um formato aceito.');
     expect(alertas[1]).toContain('grande.pdf: Arquivo excede o tamanho máximo de 10MB.');
   });
 
