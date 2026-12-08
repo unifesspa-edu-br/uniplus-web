@@ -1,0 +1,177 @@
+<section aria-labelledby="retificacao-arquivos-titulo">
+  <h2 id="retificacao-arquivos-titulo">Edital de retificação e anexos</h2>
+  <ui-file-upload
+    fieldLabel="Edital de retificação"
+    idDoCampo="retificacao-edital"
+    nomeDaLista="Edital de retificação"
+    acceptedFileTypes=".pdf"
+    acceptLabel="PDF"
+    [maxSizeMb]="tamanho"
+    [maxFiles]="1"
+    [isRequired]="true"
+    [itens]="arquivos.edital.itens()"
+    [mensagemExterna]="invalido('documentoEditalId') ? 'Confira o edital de retificação.' : null"
+    [descritoPor]="
+      invalido('documentoEditalId') ? 'retificacao-edital-faltas retificacao-edital-recusas' : null
+    "
+    (arquivosEscolhidos)="arquivos.edital.escolher($event)"
+    (itemRetirado)="arquivos.edital.retirar($event)"
+    (tentarDeNovo)="arquivos.edital.retomar($event)"
+  />
+  <div id="retificacao-edital-faltas">
+    @for (falta of faltasDe('documentoEditalId'); track $index) {
+      <p class="field__error">{{ falta.mensagem }}</p>
+    }
+  </div>
+  <ui-recusa-do-campo id="retificacao-edital-recusas" [recusas]="recusasDe('documentoEditalId')" />
+
+  <fieldset aria-describedby="retificacao-anexos-faltas retificacao-anexos-recusas">
+    <legend>Anexos</legend>
+    <label
+      ><input
+        type="radio"
+        name="retificacao-anexos"
+        [checked]="!arquivos.alterando()"
+        (change)="arquivos.manterAnexos()"
+      />
+      Manter os anexos da versão vigente</label
+    >
+    @if (arquivos.leitura() === 'lendo') {
+      <p role="status">Lendo os anexos da versão vigente.</p>
+    }
+    <ui-falha-de-leitura titulo="Não foi possível carregar os anexos" [leitura]="acompanhamento" />
+    @if (arquivos.leitura() === 'falha') {
+      <p>{{ arquivos.mensagemDaLeitura() }}</p>
+      @if (arquivos.problemaDaLeitura(); as problema) {
+        @if (problema.detail) {
+          <p>{{ problema.detail }}</p>
+        }
+        <p>Código: {{ problema.code }}</p>
+        @if (arquivos.paginaDaFalha(); as pagina) {
+          <a [href]="pagina" target="_blank" rel="noopener noreferrer">Entenda este erro</a>
+        }
+      }
+    }
+    @if (arquivos.leitura() === 'lida') {
+      <label
+        ><input
+          type="radio"
+          name="retificacao-anexos"
+          [checked]="arquivos.alterando()"
+          (change)="arquivos.alterarAnexos()"
+        />
+        Alterar os anexos</label
+      >
+    }
+  </fieldset>
+  <div id="retificacao-anexos-faltas">
+    @for (falta of faltasDe('anexos'); track $index) {
+      <p class="field__error">{{ falta.mensagem }}</p>
+    }
+  </div>
+  <ui-recusa-do-campo
+    id="retificacao-anexos-recusas"
+    [recusas]="[...recusasDe('anexos'), ...arquivos.recusasDaLista()]"
+  />
+
+  @if (arquivos.alterando()) {
+    <ul aria-label="Anexos mantidos">
+      @for (anexo of arquivos.herdados(); track anexo.chave; let indice = $index) {
+        @let campoNome = 'anexos[' + indice + '].nome';
+        @let campoDocumento = 'anexos[' + indice + '].documentoId';
+        <li>
+          <label [for]="'retificacao-herdado-' + indice">Nome do anexo {{ anexo.arquivo }}</label>
+          <input
+            class="input"
+            [id]="'retificacao-herdado-' + indice"
+            [value]="anexo.nome"
+            [attr.aria-invalid]="
+              faltasDe(campoNome).length ||
+              faltasDe(campoDocumento).length ||
+              arquivos.recusasDoItem('herdado:' + anexo.chave, '.nome').length ||
+              arquivos.recusasDoItem('herdado:' + anexo.chave, '.documentoId').length
+                ? 'true'
+                : null
+            "
+            [attr.aria-describedby]="'retificacao-herdado-erros-' + indice"
+            (input)="arquivos.renomearHerdado(anexo.chave, valor($event))"
+          />
+          <div [id]="'retificacao-herdado-erros-' + indice">
+            @for (falta of faltasDe(campoNome); track $index) {
+              <p class="field__error">{{ falta.mensagem }}</p>
+            }
+            <ui-recusa-do-campo
+              [recusas]="arquivos.recusasDoItem('herdado:' + anexo.chave, '.nome')"
+            />
+            <ui-recusa-do-campo
+              [recusas]="arquivos.recusasDoItem('herdado:' + anexo.chave, '.documentoId')"
+            />
+          </div>
+          <button
+            type="button"
+            class="btn btn--tertiary"
+            (click)="arquivos.retirarHerdado(anexo.chave)"
+          >
+            Retirar {{ anexo.arquivo }}
+          </button>
+        </li>
+      }
+    </ul>
+    <ui-file-upload
+      fieldLabel="Adicionar anexos"
+      nomeDaLista="Novos anexos"
+      [acceptedFileTypes]="extensoes"
+      acceptLabel="PDF, DOCX ou ODT"
+      [validarSoPelaExtensao]="true"
+      [maxSizeMb]="tamanho"
+      [multiple]="true"
+      [maxFiles]="limite - arquivos.herdados().length"
+      [itens]="arquivos.novos.itens()"
+      (arquivosEscolhidos)="arquivos.novos.escolher($event)"
+      (itemRetirado)="arquivos.novos.retirar($event)"
+      (tentarDeNovo)="arquivos.novos.retomar($event)"
+    />
+    <ul aria-label="Nomes dos novos anexos">
+      @for (anexo of arquivos.novos.arquivos(); track anexo.id; let indice = $index) {
+        @let posicao = arquivos.herdados().length + indice;
+        @let campoNome = 'anexos[' + posicao + '].nome';
+        @let campoDocumento = 'anexos[' + posicao + '].documentoId';
+        <li>
+          <label [for]="'retificacao-novo-' + anexo.id"
+            >Nome do anexo {{ anexo.nomeArquivo }}</label
+          >
+          <input
+            class="input"
+            [id]="'retificacao-novo-' + anexo.id"
+            [value]="anexo.nome"
+            [attr.aria-invalid]="
+              faltasDe(campoNome).length ||
+              faltasDe(campoDocumento).length ||
+              arquivos.recusasDoItem('novo:' + anexo.id, '.nome').length ||
+              arquivos.recusasDoItem('novo:' + anexo.id, '.documentoId').length
+                ? 'true'
+                : null
+            "
+            [attr.aria-describedby]="'retificacao-novo-erros-' + anexo.id"
+            (input)="arquivos.novos.renomear(anexo.id, valor($event))"
+          />
+          <div [id]="'retificacao-novo-erros-' + anexo.id">
+            @for (falta of faltasDe(campoNome); track $index) {
+              <p class="field__error">{{ falta.mensagem }}</p>
+            }
+            @for (falta of faltasDe(campoDocumento); track $index) {
+              <p class="field__error">{{ falta.mensagem }}</p>
+            }
+            <ui-recusa-do-campo [recusas]="arquivos.recusasDoItem('novo:' + anexo.id, '.nome')" />
+            <ui-recusa-do-campo
+              [recusas]="arquivos.recusasDoItem('novo:' + anexo.id, '.documentoId')"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+    @if (arquivos.anexos()?.length === 0) {
+      <p>A versão nova ficará sem anexos.</p>
+    }
+  }
+</section>
