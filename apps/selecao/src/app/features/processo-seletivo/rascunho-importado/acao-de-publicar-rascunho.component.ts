@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  effect,
   inject,
   input,
   signal,
@@ -56,6 +57,16 @@ export class AcaoDePublicarRascunhoComponent {
   protected readonly mensagens = signal<readonly string[]>([]);
   protected readonly confirmacao = signal<ConfirmacaoDeGravacao | null>(null);
 
+  constructor() {
+    effect(() => {
+      this.store.geracao();
+      this.verificando.set(false);
+      this.falhaDaVerificacao.set(false);
+      this.rascunhoAindaExiste.set(false);
+      this.problemaDaVerificacao.set(null);
+    });
+  }
+
   protected problemaParaExibicao(problema: ProblemDetails): ProblemDetails {
     return this.operacoes.envio().tipo === 'recusada' ? { ...problema, errors: [] } : problema;
   }
@@ -105,7 +116,9 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   private async publicar(pedido?: PublicarProcessoSeletivoRequest): Promise<void> {
+    const geracao = this.store.geracao();
     const resultado = await this.publicacao.persistir(pedido);
+    if (geracao !== this.store.geracao()) return;
     const problema = this.operacoes.problemaDaPublicacao();
     if (!resultado.valid && !this.publicacao.jaPublicado()) {
       this.mostrarMensagens(this.mensagensDaPublicacao(resultado.messages ?? [], problema));
@@ -126,23 +139,33 @@ export class AcaoDePublicarRascunhoComponent {
   protected async verificarPublicacao(): Promise<void> {
     const id = this.store.processoSeletivoId();
     if (!id || this.verificando()) return;
+    const geracao = this.store.geracao();
+    this.iniciarVerificacao();
+    try {
+      await this.relerRascunho(id, geracao);
+    } catch {
+      if (this.verificacaoAtual(id, geracao)) this.falhaDaVerificacao.set(true);
+    } finally {
+      if (this.verificacaoAtual(id, geracao)) this.verificando.set(false);
+    }
+  }
+
+  private iniciarVerificacao(): void {
     this.verificando.set(true);
     this.falhaDaVerificacao.set(false);
     this.rascunhoAindaExiste.set(false);
     this.problemaDaVerificacao.set(null);
-    try {
-      await this.relerRascunho(id);
-    } catch {
-      this.falhaDaVerificacao.set(true);
-    } finally {
-      this.verificando.set(false);
-    }
   }
 
-  private async relerRascunho(id: string): Promise<void> {
+  private verificacaoAtual(id: string, geracao: number): boolean {
+    return this.store.geracao() === geracao && this.store.processoSeletivoId() === id;
+  }
+
+  private async relerRascunho(id: string, geracao: number): Promise<void> {
     const resultado = await firstValueFrom(this.rascunhos.obter(id));
+    if (!this.verificacaoAtual(id, geracao)) return;
     if (resultado.ok) this.aplicarReleitura(resultado.headers.get('ETag'));
-    else if (resultado.status === 404) await this.verificarProcesso(id);
+    else if (resultado.status === 404) await this.verificarProcesso(id, geracao);
     else this.problemaDaVerificacao.set(resultado.problem);
   }
 
@@ -155,8 +178,9 @@ export class AcaoDePublicarRascunhoComponent {
     this.rascunhoAindaExiste.set(!this.leitura.revisaoDivergente());
   }
 
-  private async verificarProcesso(id: string): Promise<void> {
+  private async verificarProcesso(id: string, geracao: number): Promise<void> {
     const resultado = await this.cadastro.obterDetalhe(id);
+    if (!this.verificacaoAtual(id, geracao)) return;
     if (
       resultado.ok &&
       resultado.data.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO

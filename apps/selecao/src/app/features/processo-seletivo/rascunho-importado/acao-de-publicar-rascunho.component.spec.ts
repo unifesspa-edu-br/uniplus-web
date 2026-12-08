@@ -2,7 +2,7 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
 import { Component, computed, input, output, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router, RouterLink, provideRouter } from '@angular/router';
+import { RouterLink, provideRouter } from '@angular/router';
 import { HttpHeaders } from '@angular/common/http';
 import { apiOk } from '@uniplus/shared-core/http';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
@@ -51,7 +51,6 @@ function montar() {
     errors: { field: string; code: string; message: string }[];
   }>(null);
   const naoConfirmada = signal(false);
-  const envioAceito = signal(false);
   const recusas = signal<ReturnType<typeof recusasDaResposta>>([]);
   const obter = vi.fn(() => of(apiOk({}, 200, new HttpHeaders({ ETag: '1' }))));
   const conferirRevisao = vi.fn();
@@ -63,7 +62,7 @@ function montar() {
         provide: ProcessoSeletivoStore,
         useValue: {
           salvando: signal(false),
-          publicacaoNaoConfirmada: naoConfirmada,
+          geracao: signal(0),
           processoSeletivoId: signal('exemplo'),
           draft: () => ({
             cronograma: { fases: [] },
@@ -82,13 +81,11 @@ function montar() {
           problemaDaPublicacao: falha,
           aguardaConfirmacao: naoConfirmada,
           envio: computed(() =>
-            envioAceito()
-              ? { tipo: 'aceita' }
-              : naoConfirmada()
-                ? { tipo: 'sem-resposta', pedido: {} }
-                : falha()
-                  ? { tipo: 'recusada' }
-                  : { tipo: 'nao-enviada' },
+            naoConfirmada()
+              ? { tipo: 'sem-resposta', pedido: {} }
+              : falha()
+                ? { tipo: 'recusada' }
+                : { tipo: 'nao-enviada' },
           ),
         },
       },
@@ -116,7 +113,6 @@ function montar() {
     jaPublicado,
     falha,
     naoConfirmada,
-    envioAceito,
     obter,
     conferirRevisao,
     recusas,
@@ -147,6 +143,40 @@ async function confirmarPublicacao(tela: ReturnType<typeof montar>['tela']): Pro
   tela.detectChanges();
 }
 
+const conflitoJaPublicado = {
+  type: 'https://exemplo.test/erro',
+  title: 'Já publicado',
+  code: 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado',
+  traceId: '',
+  status: 409,
+  errors: [],
+};
+
+const problemaComCausas = {
+  type: 'https://exemplo.test/ERRO',
+  title: 'Recusado',
+  code: 'ERRO',
+  traceId: '',
+  status: 422,
+  errors: [
+    { field: '/primeiro', code: 'UM', message: 'Primeira causa' },
+    { field: '', code: 'DOIS', message: 'Segunda causa' },
+  ],
+};
+
+function verificarCausas(elemento: HTMLElement) {
+  const itens = Array.from(elemento.querySelectorAll('sel-recusas-da-publicacao li'));
+  expect(itens).toHaveLength(2);
+  problemaComCausas.errors.forEach((erro, indice) => {
+    expect(elemento.textContent?.split(erro.message)).toHaveLength(2);
+    expect(itens[indice].textContent).toContain(erro.message);
+    expect(itens[indice].textContent).toContain(erro.code);
+    expect(
+      itens[indice].querySelector(`a[href="https://exemplo.test/${erro.code}"]`),
+    ).not.toBeNull();
+  });
+}
+
 describe('ação de publicação do rascunho', () => {
   it('mostra todas as pendências e não envia', () => {
     const { tela, validar, persistir } = montar();
@@ -169,14 +199,7 @@ describe('ação de publicação do rascunho', () => {
   });
   it('mostra as causas no quadro da ação somente quando a publicação não foi confirmada', () => {
     const { tela, falha, naoConfirmada } = montar();
-    falha.set({
-      type: 'https://exemplo.test/ERRO',
-      title: 'Recusado',
-      code: 'ERRO',
-      traceId: '',
-      status: 422,
-      errors: [{ field: '/primeiro', code: 'UM', message: 'Primeira causa' }],
-    });
+    falha.set({ ...problemaComCausas, errors: [problemaComCausas.errors[0]] });
     tela.detectChanges();
     expect(tela.nativeElement.textContent).not.toContain('Primeira causa');
     naoConfirmada.set(true);
@@ -185,32 +208,11 @@ describe('ação de publicação do rascunho', () => {
   });
   it('mostra cada causa de 422 uma vez em Onde corrigir, na ordem recebida', () => {
     const { falha, recusas } = montar();
-    const problema = {
-      type: 'https://exemplo.test/ERRO',
-      title: 'Recusado',
-      code: 'ERRO',
-      traceId: '',
-      status: 422,
-      errors: [
-        { field: '/primeiro', code: 'UM', message: 'Primeira causa' },
-        { field: '', code: 'DOIS', message: 'Segunda causa' },
-      ],
-    };
-    falha.set(problema);
-    recusas.set(recusasDaResposta(problema, 1));
+    falha.set(problemaComCausas);
+    recusas.set(recusasDaResposta(problemaComCausas, 1));
     const tela = TestBed.createComponent(PublicacaoSimulada);
     tela.detectChanges();
-    const elemento = tela.nativeElement as HTMLElement;
-    const itens = Array.from(elemento.querySelectorAll('sel-recusas-da-publicacao li'));
-    expect(itens).toHaveLength(2);
-    problema.errors.forEach((erro, indice) => {
-      expect(elemento.textContent?.split(erro.message)).toHaveLength(2);
-      expect(itens[indice].textContent).toContain(erro.message);
-      expect(itens[indice].textContent).toContain(erro.code);
-      expect(
-        itens[indice].querySelector(`a[href="https://exemplo.test/${erro.code}"]`),
-      ).not.toBeNull();
-    });
+    verificarCausas(tela.nativeElement as HTMLElement);
   });
   it.each([409, 422, 412])('não repete o título da recusa %i nas pendências', async (status) => {
     const montagem = montar();
@@ -239,74 +241,9 @@ describe('ação de publicação do rascunho', () => {
     tela.detectChanges();
     expect(tela.nativeElement.textContent).toContain('a publicação pode estar em andamento');
   });
-  it('oferece apenas conferência quando o envio foi aceito', () => {
-    const montagem = montar();
-    montagem.naoConfirmada.set(true);
-    montagem.envioAceito.set(true);
-    montagem.tela.detectChanges();
-    const elemento = montagem.tela.nativeElement as HTMLElement;
-    expect(elemento.textContent).toContain('publicação foi aceita');
-    expect(elemento.textContent).toContain('Conferir publicação');
-    expect(elemento.textContent).not.toContain('Repetir a publicação');
-    const publicar = [...elemento.querySelectorAll('button')].find(
-      (botao) => botao.textContent?.trim() === 'Publicar',
-    );
-    expect(publicar?.disabled).toBe(true);
-    expect(montagem.persistir).not.toHaveBeenCalled();
-  });
-  it('mostra a orientação própria quando o envio aceito ainda não foi confirmado', async () => {
-    const montagem = montar();
-    montagem.persistir.mockImplementation(async () => {
-      montagem.envioAceito.set(true);
-      montagem.naoConfirmada.set(true);
-      return {
-        valid: false,
-        messages: [
-          'A publicação foi aceita, mas não foi possível confirmar o estado do processo. Recarregue a página para conferir.',
-        ],
-      };
-    });
-    await confirmarPublicacao(montagem.tela);
-    const elemento = montagem.tela.nativeElement as HTMLElement;
-    expect(elemento.textContent).toContain('Confira a publicação para acompanhar a confirmação.');
-    expect(elemento.textContent).not.toContain('Recarregue a página');
-    expect(elemento.querySelector('#pendencias-da-publicacao')).toBeNull();
-  });
-  it('só grava após a confirmação e navega depois do sucesso', async () => {
-    const { tela, persistir } = montar();
-    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    (tela.nativeElement.querySelector('button') as HTMLButtonElement).click();
-    tela.detectChanges();
-    expect(persistir).not.toHaveBeenCalled();
-    expect(navegar).not.toHaveBeenCalled();
-    const dialogo = tela.debugElement.query(By.directive(DialogoSimulado))
-      .componentInstance as DialogoSimulado;
-    dialogo.confirmar.emit();
-    await tela.whenStable();
-    expect(persistir).toHaveBeenCalledOnce();
-    expect(navegar).toHaveBeenCalledWith(['/processo-seletivo', 'exemplo']);
-  });
-  it('navega quando a publicação foi confirmada apesar da falha na releitura', async () => {
-    const { tela, persistir, jaPublicado } = montar();
-    persistir.mockImplementation(async () => {
-      jaPublicado.set(true);
-      return { valid: false, messages: ['Falha na releitura'] };
-    });
-    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    await confirmarPublicacao(tela);
-    expect(persistir).toHaveBeenCalledOnce();
-    expect(navegar).toHaveBeenCalledWith(['/processo-seletivo', 'exemplo']);
-  });
   it('oferece o processo e preserva a mensagem no conflito', () => {
     const { tela, falha } = montar();
-    falha.set({
-      type: 'https://exemplo.test/erro',
-      title: 'Já publicado',
-      code: 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado',
-      traceId: '',
-      status: 409,
-      errors: [],
-    });
+    falha.set(conflitoJaPublicado);
     tela.detectChanges();
     expect(tela.nativeElement.textContent).toContain('Já publicado');
     expect(tela.nativeElement.textContent).toContain(

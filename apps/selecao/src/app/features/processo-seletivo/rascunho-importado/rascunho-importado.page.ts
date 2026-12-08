@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -144,19 +145,25 @@ export class RascunhoImportadoPage {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.descartarAoDestruir());
     avisarAoFecharAJanelaEnquanto(computed(() => this.avisoDeSaida() !== null));
     this.carregarEsquemas();
     this.catalogo.carregar();
     effect(() => this.posicionarNaRevisao());
     effect(() => this.atualizarCronograma());
     effect(() => this.iniciarConferencia());
-    effect(() => {
-      this.leitura.estado();
-      this.titulo()?.nativeElement.focus();
-    });
+    effect(() => this.focarTitulo());
     this.rota.paramMap
       .pipe(takeUntilDestroyed())
       .subscribe((parametros) => this.abrirRascunho(parametros.get('id') ?? ''));
+  }
+  private descartarAoDestruir(): void {
+    this.operacoes.esquecerEnvio();
+    this.store.reset();
+  }
+  private focarTitulo(): void {
+    this.leitura.estado();
+    this.titulo()?.nativeElement.focus();
   }
   private abrirRascunho(id: string): void {
     if (!this.podeAbrirRascunho(id)) return;
@@ -177,13 +184,12 @@ export class RascunhoImportadoPage {
   podeSair(): boolean {
     const aviso = this.avisoDeSaida();
     if (aviso && !this.confirmacaoDeSaida.confirmar(aviso)) return false;
-    this.operacoes.esquecerEnvio();
     return true;
   }
   private avisoDeSaida(): string | null {
     const tipo = this.operacoes.envio().tipo;
     if (this.store.processoForaDeRascunho() || tipo === 'aceita') return null;
-    if (tipo === 'enviando' || tipo === 'repetindo' || tipo === 'sem-resposta') {
+    if (this.store.salvando() || this.operacoes.aguardaConfirmacao()) {
       return AVISO_DE_PUBLICACAO_NAO_CONFIRMADA;
     }
     return this.atoDigitadoPendente() ? AVISO_DE_ATO_DIGITADO : null;

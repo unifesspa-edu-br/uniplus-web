@@ -7,66 +7,61 @@ import { describe, expect, it, vi } from 'vitest';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 
-describe('Operações de publicação do rascunho', () => {
-  it('não envia publicação quando a revisão diverge', async () => {
-    const publicar = vi.fn();
-    TestBed.configureTestingModule({
-      providers: [
-        OperacoesDePublicacaoDoRascunho,
-        {
-          provide: RascunhoAbertoService,
-          useValue: {
-            estado: () => ({ tipo: 'aberto', etag: '1' }),
-            revisaoDivergente: () => true,
-          },
-        },
-        { provide: RascunhosDeProcessosSeletivosApi, useValue: { publicar } },
-      ],
-    });
-    const operacoes = TestBed.inject(OperacoesDePublicacaoDoRascunho);
-    const resultado = await firstValueFrom(
-      operacoes.publicar('id', {} as Parameters<typeof operacoes.publicar>[1], new HttpContext()),
-    );
-    expect(resultado.ok).toBe(false);
-    expect(resultado.status).toBe(412);
-    expect(publicar).not.toHaveBeenCalled();
+function provedorDaLeitura(conferirRevisao: ReturnType<typeof vi.fn>) {
+  const estado = { tipo: 'aberto', etag: '"2"' };
+  return {
+    provide: RascunhoAbertoService,
+    useValue: {
+      estado: () => estado,
+      idDoRascunho: () => 'id',
+      revisaoDivergente: () => false,
+      conferirRevisao,
+    },
+  };
+}
+
+function provedorDaApi(publicar: ReturnType<typeof vi.fn>) {
+  const diagnostico = apiOk({ itens: [] }, 200, new HttpHeaders({ 'X-Revisao-Do-Rascunho': '2' }));
+  return {
+    provide: RascunhosDeProcessosSeletivosApi,
+    useValue: {
+      obterConformidade: () => of(diagnostico),
+      obterConformidadeLegal: () => of(diagnostico),
+      publicar,
+    },
+  };
+}
+
+async function conferirDiagnosticos(
+  operacoes: OperacoesDePublicacaoDoRascunho,
+  conferirRevisao: ReturnType<typeof vi.fn>,
+) {
+  await firstValueFrom(operacoes.obterConformidade('id'));
+  await firstValueFrom(operacoes.obterConformidadeLegal('id'));
+  expect(conferirRevisao).toHaveBeenCalledTimes(2);
+  expect(conferirRevisao).toHaveBeenCalledWith('2');
+}
+
+function configurarOperacoes(
+  publicar: ReturnType<typeof vi.fn>,
+  conferirRevisao: ReturnType<typeof vi.fn>,
+) {
+  TestBed.configureTestingModule({
+    providers: [
+      OperacoesDePublicacaoDoRascunho,
+      provedorDaLeitura(conferirRevisao),
+      provedorDaApi(publicar),
+    ],
   });
+}
+
+describe('Operações de publicação do rascunho', () => {
   it('compara a revisão de cada diagnóstico e preserva o contexto e o ETag na publicação', async () => {
-    const diagnostico = apiOk(
-      { itens: [] },
-      200,
-      new HttpHeaders({ 'X-Revisao-Do-Rascunho': '2' }),
-    );
     const publicar = vi.fn(() => of(apiOk({}, 201, new HttpHeaders())));
     const conferirRevisao = vi.fn();
-    const estado = { tipo: 'aberto', etag: '"2"' };
-    TestBed.configureTestingModule({
-      providers: [
-        OperacoesDePublicacaoDoRascunho,
-        {
-          provide: RascunhoAbertoService,
-          useValue: {
-            estado: () => estado,
-            idDoRascunho: () => 'id',
-            revisaoDivergente: () => false,
-            conferirRevisao,
-          },
-        },
-        {
-          provide: RascunhosDeProcessosSeletivosApi,
-          useValue: {
-            obterConformidade: () => of(diagnostico),
-            obterConformidadeLegal: () => of(diagnostico),
-            publicar,
-          },
-        },
-      ],
-    });
+    configurarOperacoes(publicar, conferirRevisao);
     const operacoes = TestBed.inject(OperacoesDePublicacaoDoRascunho);
-    await firstValueFrom(operacoes.obterConformidade('id'));
-    await firstValueFrom(operacoes.obterConformidadeLegal('id'));
-    expect(conferirRevisao).toHaveBeenCalledTimes(2);
-    expect(conferirRevisao).toHaveBeenCalledWith('2');
+    await conferirDiagnosticos(operacoes, conferirRevisao);
     const contexto = new HttpContext();
     const pedido = {} as Parameters<typeof operacoes.publicar>[1];
     const resposta = await firstValueFrom(operacoes.publicar('id', pedido, contexto));

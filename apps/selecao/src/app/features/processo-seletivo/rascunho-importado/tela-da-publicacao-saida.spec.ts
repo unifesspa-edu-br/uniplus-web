@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
-import { PROCESSO_DTO_MINIMO } from '../wizard/passos/revisao/revisao.testing';
 import {
   aceitar,
   conferirAviso,
+  conferirRascunhoAusente,
+  responderDetalhe,
   simularConfirmacao,
   atualizar,
   botao,
@@ -19,20 +20,18 @@ import {
 } from './apoio-da-tela-de-publicacao.testing';
 
 describe('conferência e saída da publicação', () => {
-  it('9: conferir encontra processo publicado e navega sem perguntar', async () => {
+  it('conferir encontra processo publicado e navega sem perguntar', async () => {
     const tela = await prepararPublicacao();
     const pergunta = vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar');
     await recusar(tela, await enviar(tela));
-    botao(tela, 'Conferir publicação').click();
-    tela.http.expectOne(rascunho).flush({}, { status: 404, statusText: 'Ausente' });
-    await atualizar(tela);
-    tela.http.expectOne(processo).flush({ ...PROCESSO_DTO_MINIMO, id: 'exemplo' });
+    await conferirRascunhoAusente(tela);
+    responderDetalhe(tela, true);
     await atualizar(tela);
     expect(tela.router.url).toBe('/processo-seletivo/exemplo');
     expect(pergunta).not.toHaveBeenCalled();
   });
 
-  it('10: localidades permite editar o ato e enviar nova chave e corpo', async () => {
+  it('localidades permite editar o ato e enviar nova chave e corpo', async () => {
     const tela = await prepararPublicacao();
     const primeiro = await enviar(tela);
     await recusar(tela, primeiro, 503, 'uniplus.selecao.conferencia_endereco_geo.geo_indisponivel');
@@ -46,7 +45,7 @@ describe('conferência e saída da publicação', () => {
     segundo.flush({}, { status: 422, statusText: 'Recusa' });
   });
 
-  it('11: outra revisão mantém corpo, chave e ETag da repetição', async () => {
+  it('outra revisão mantém corpo, chave e ETag da repetição', async () => {
     const tela = await prepararPublicacao();
     const primeiro = await enviar(tela);
     await recusar(tela, primeiro);
@@ -60,7 +59,7 @@ describe('conferência e saída da publicação', () => {
   });
 
   it.each(['/saida', '/processo-seletivo/rascunhos/outro'])(
-    '13: recusar saída para %s mantém o envio',
+    'recusar saída para %s mantém o envio',
     async (destino) => {
       const tela = await prepararPublicacao();
       const pergunta = simularConfirmacao(false);
@@ -78,7 +77,7 @@ describe('conferência e saída da publicação', () => {
   );
 
   it.each(['/saida', '/processo-seletivo/rascunhos/outro'])(
-    '13: aceitar saída para %s ignora resposta atrasada',
+    'aceitar saída para %s ignora resposta atrasada',
     async (destino) => {
       const tela = await prepararPublicacao();
       const pergunta = simularConfirmacao(true);
@@ -94,7 +93,7 @@ describe('conferência e saída da publicação', () => {
     },
   );
 
-  it('14: sai de publicação aceita sem perguntar', async () => {
+  it('sai de publicação aceita sem perguntar', async () => {
     const tela = await prepararPublicacao();
     const pergunta = vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar');
     await aceitar(tela, await enviar(tela), false);
