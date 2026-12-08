@@ -11,7 +11,7 @@ import { resolverEsquema, rotuloDoContrato } from './rotulos-do-contrato';
 import { VisualizacaoDoDocumentoComponent } from './visualizacao-do-documento.component';
 
 function conferirPropriedades(
-  elemento: HTMLElement,
+  identificadores: readonly string[],
   valor: unknown,
   esquema: EsquemaDoDocumento,
   contexto: { esquemas: EsquemasDoDocumento; ponteiro: string },
@@ -24,8 +24,10 @@ function conferirPropriedades(
       : (resolvido.properties?.[nome] ?? {});
     if (nome === 'id' && resolverEsquema(declaracao, contexto.esquemas).readOnly) continue;
     const ponteiro = `${contexto.ponteiro}/${nome.replaceAll('~', '~0').replaceAll('/', '~1')}`;
-    expect(elemento.querySelector(`[id$="${idDoPonteiro(ponteiro)}"]`)).not.toBeNull();
-    conferirPropriedades(elemento, filho, declaracao, { ...contexto, ponteiro });
+    expect(
+      identificadores.some((identificador) => identificador.endsWith(idDoPonteiro(ponteiro))),
+    ).toBe(true);
+    conferirPropriedades(identificadores, filho, declaracao, { ...contexto, ponteiro });
   }
 }
 
@@ -40,10 +42,12 @@ describe('Visualização do documento', () => {
     const elemento = tela.nativeElement as HTMLElement;
     const itens = apresentarDocumento(documento, esquemas);
     expect(elemento.querySelectorAll('details')).toHaveLength(itens.length + 1);
-    expect(elemento.textContent).toContain('<b>Conteúdo</b>');
+    const texto = elemento.textContent;
+    expect(texto).toContain('<b>Conteúdo</b>');
     expect(elemento.querySelector('b')).toBeNull();
-    for (const item of itens) expect(elemento.textContent).toContain(item.rotulo);
-    conferirPropriedades(elemento, documento, esquemas['DocumentoDaConfiguracao'], {
+    for (const item of itens) expect(texto).toContain(item.rotulo);
+    const identificadores = Array.from(elemento.querySelectorAll('[id]'), (item) => item.id);
+    conferirPropriedades(identificadores, documento, esquemas['DocumentoDaConfiguracao'], {
       esquemas,
       ponteiro: '',
     });
