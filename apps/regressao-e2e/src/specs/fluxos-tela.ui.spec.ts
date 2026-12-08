@@ -97,7 +97,9 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       await expect(page.getByRole('heading', { level: 1, name: /Comprovante/i })).toBeVisible();
       await expect(page.getByText(dadosComprovante.numeroInscricao)).toBeVisible();
       await expect(page.getByText(dadosComprovante.hashIntegridade)).toBeVisible();
-      await expect(page.getByText(dadosComprovante.cpfMascarado)).toBeVisible();
+      await expect(
+        page.getByText(dadosComprovante.cpfMascarado).filter({ visible: true }),
+      ).toBeVisible();
       await expect(page.getByText(/Lista de espera/i)).toBeVisible();
       await expect(page.getByRole('button', { name: /Imprimir comprovante/i })).toBeVisible();
       if (process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true') {
@@ -131,10 +133,9 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
         url,
       );
       await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
-      await page.getByRole('button', { name: /^Curso$/i }).click();
-      await expect(
-        page.getByRole('combobox', { name: /Curso em que você se inscreve/i }),
-      ).toBeVisible();
+      // Com uma só oferta não há passo de escolha: o curso aparece escrito no topo.
+      await expect(page.getByText(/^Curso: Medicina/)).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Curso$/i })).toHaveCount(0);
       await expect(
         page.getByRole('radiogroup', { name: /Em qual curso você quer ficar na lista de espera/i }),
       ).toHaveCount(0);
