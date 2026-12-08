@@ -17,11 +17,12 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import {
-  EXTENSOES_DO_ANEXO,
   LIMITE_DE_ANEXOS,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
-import { ArquivosDaRetificacao, FALTA_DO_PDF } from './arquivos-da-retificacao';
+import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
+import { AnexosDaPublicacaoComponent } from '../publicacoes/anexos-da-publicacao.component';
+import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 
 @Component({
@@ -29,6 +30,7 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
   standalone: true,
   imports: [
     FileUploadComponent,
+    AnexosDaPublicacaoComponent,
     RecusaDoCampoComponent,
     FalhaDeLeituraComponent,
     FalhaDaApiComponent,
@@ -41,7 +43,6 @@ export class ArquivosDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
   protected readonly arquivos = inject(ArquivosDaRetificacao);
-  protected readonly extensoes = EXTENSOES_DO_ANEXO;
   protected readonly limite = LIMITE_DE_ANEXOS;
   protected readonly tamanho = TAMANHO_MAXIMO_DO_ANEXO_MB;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -71,12 +72,17 @@ export class ArquivosDaRetificacaoComponent {
     return this.recusas().filter((recusa) => recusa.campo === campo);
   }
 
-  protected faltasDe(campo: string): readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+  protected faltasDe(campo: string): readonly FaltaDoCampo[] {
+    return faltasDoCampo(this.arquivos.faltas(), campo, this.mostrarFaltas());
+  }
+
+  protected faltasDeConfirmacao(): readonly FaltaDoCampo[] {
     return this.arquivos
       .faltas()
       .filter(
         (falta) =>
-          falta.campo === campo && (this.mostrarFaltas() || falta.mensagem !== FALTA_DO_PDF),
+          /^anexos\[\d+\]\.documentoId$/.test(falta.campo) &&
+          (this.mostrarFaltas() || falta.mostraAntesDoEnvio),
       );
   }
 

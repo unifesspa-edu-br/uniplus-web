@@ -204,7 +204,7 @@ describe('arquivos da retificação', () => {
       fixture.nativeElement.querySelector('#retificacao-anexos-recusas').textContent,
     ).toContain('Regulamento: Nome recusado');
     expect(
-      fixture.nativeElement.querySelector('ul[aria-label="Nomes dos novos anexos"]').textContent,
+      fixture.nativeElement.querySelector('sel-anexos-da-publicacao').textContent,
     ).not.toContain('Nome recusado');
   });
 
@@ -231,7 +231,7 @@ describe('arquivos da retificação', () => {
     ]);
     fixture.detectChanges();
     expect(
-      fixture.nativeElement.querySelector('ul[aria-label="Nomes dos novos anexos"]').textContent,
+      fixture.nativeElement.querySelector('sel-anexos-da-publicacao').textContent,
     ).not.toContain('Documento recusado');
     expect(
       fixture.nativeElement.querySelector('#retificacao-anexos-recusas').textContent,

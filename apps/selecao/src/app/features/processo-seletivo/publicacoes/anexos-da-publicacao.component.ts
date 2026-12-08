@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { FileUploadComponent } from '@uniplus/shared-ui/components';
+import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import { FileUploadComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 
 import {
   EXTENSOES_DO_ANEXO,
@@ -17,7 +18,7 @@ import type { ArquivoDoAto, EnviosDeArquivos } from './envios-de-arquivos';
  */
 @Component({
   selector: 'sel-anexos-da-publicacao',
-  imports: [FileUploadComponent],
+  imports: [FileUploadComponent, RecusaDoCampoComponent],
   templateUrl: './anexos-da-publicacao.component.html',
   styleUrl: './anexos-da-publicacao.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,9 +27,13 @@ import type { ArquivoDoAto, EnviosDeArquivos } from './envios-de-arquivos';
 export class AnexosDaPublicacaoComponent {
   readonly envios = input.required<EnviosDeArquivos>();
   readonly desabilitado = input(false);
+  readonly limite = input(LIMITE_DE_ANEXOS);
+  readonly recusasPorDocumento = input<ReadonlyMap<string, readonly RecusaDoProblema[]>>(new Map());
 
   protected readonly extensoesDoAnexo = EXTENSOES_DO_ANEXO;
-  protected readonly limiteDeAnexos = LIMITE_DE_ANEXOS;
+  protected recusasDoArquivo(arquivo: ArquivoDoAto): readonly RecusaDoProblema[] {
+    return this.recusasPorDocumento().get(arquivo.documentoAPublicarId ?? '') ?? [];
+  }
   protected readonly tamanhoMaximoMb = TAMANHO_MAXIMO_DO_ANEXO_MB;
 
   protected renomear(arquivo: ArquivoDoAto, evento: Event): void {

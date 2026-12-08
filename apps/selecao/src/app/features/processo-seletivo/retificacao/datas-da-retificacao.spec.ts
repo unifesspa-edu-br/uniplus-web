@@ -85,7 +85,11 @@ describe('Datas da retificação', () => {
     tela.detectChanges();
     expect(edicao.documento()).toBe(documento);
     expect(estado.faltas()).toEqual([
-      { campo: '/cronograma/fases/0/inicio', mensagem: 'Complete a data e a hora.' },
+      {
+        campo: '/cronograma/fases/0/inicio',
+        mensagem: 'Complete a data e a hora.',
+        mostraAntesDoEnvio: false,
+      },
     ]);
     edicao.descartar();
     tela.detectChanges();
