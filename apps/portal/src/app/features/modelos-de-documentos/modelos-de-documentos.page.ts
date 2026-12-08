@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ProblemI18nService, useApiResource } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
@@ -11,14 +13,19 @@ import {
   IndicadorDaLeituraDirective,
   PageHeaderComponent,
   SpinnerComponent,
+  TextInputComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
-import { textoDoDownload } from './texto-do-download';
+import { CartaoDoModeloComponent } from './cartao-do-modelo.component';
+import { filtrarPorNomeOuTipo, prepararModelosParaALista } from './modelos-na-lista';
 
 @Component({
   selector: 'ptl-modelos-de-documentos',
   standalone: true,
   imports: [
+    CartaoDoModeloComponent,
+    ReactiveFormsModule,
+    TextInputComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
@@ -27,7 +34,6 @@ import { textoDoDownload } from './texto-do-download';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './modelos-de-documentos.page.html',
-  styleUrl: './modelos-de-documentos.page.css',
 })
 export class ModelosDeDocumentosPage {
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
@@ -36,7 +42,24 @@ export class ModelosDeDocumentosPage {
   protected readonly modelos = useApiResource<readonly ModeloPublicoDto[]>(() =>
     modelosDeDocumentosRequest(this.basePath),
   );
-  protected readonly textoDoDownload = textoDoDownload;
+  protected readonly busca = new FormControl('', { nonNullable: true });
+  protected readonly termo = toSignal(this.busca.valueChanges, { initialValue: '' });
+  protected readonly lista = computed(() => prepararModelosParaALista(this.modelos.data() ?? []));
+  protected readonly encontrados = computed(() => filtrarPorNomeOuTipo(this.lista(), this.termo()));
+  protected readonly buscaComResultados = computed(
+    () => !!this.termo().trim() && this.encontrados().length > 0,
+  );
+  protected readonly textoDaContagem = computed(() => {
+    if (!this.buscaComResultados()) return '';
+    const quantidade = this.encontrados().length;
+    return `${quantidade} ${quantidade === 1 ? 'modelo encontrado' : 'modelos encontrados'}`;
+  });
+
+  protected limparBusca(): void {
+    this.busca.setValue('');
+    this.host.nativeElement.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+  }
+
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => {
       const problema = this.modelos.problem();

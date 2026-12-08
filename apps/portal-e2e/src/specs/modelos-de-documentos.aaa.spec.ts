@@ -62,9 +62,11 @@ async function conferirLinksPorTeclado(page: Page): Promise<void> {
       (titulo as HTMLElement).focus();
     });
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: textoDoLinkPdf })).toBeFocused();
+  await expect(page.getByRole('searchbox', { name: 'Buscar por nome ou tipo' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: textoDoLinkDocx })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: textoDoLinkPdf })).toBeFocused();
 }
 
 test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
@@ -81,6 +83,14 @@ test.describe('Modelos de documentos — gate AAA aplicável @aaa', () => {
       body: await page.screenshot(),
       contentType: 'image/png',
     });
+  });
+
+  test('busca sem resultado é acessível', async ({ page }, info) => {
+    await abrir(page, 200, modelos);
+    await conferirPreferenciaAplicada(page, preferenciaDoProjeto(info.project.name));
+    await page.getByRole('searchbox', { name: 'Buscar por nome ou tipo' }).fill('inexistente');
+    await expect(page.getByRole('heading', { name: 'Nenhum modelo encontrado' })).toBeVisible();
+    await acessibilidade(page, info);
   });
 
   test('estado vazio é anunciado', async ({ page }, info) => {
