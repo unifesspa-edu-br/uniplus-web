@@ -43,8 +43,8 @@ const link = (fixture: ComponentFixture<unknown>) =>
   (fixture.nativeElement as HTMLElement).querySelector('a');
 
 describe('EntradaDaRetificacaoComponent', () => {
-  it('não mostra "Retificar processo" nem para o processo publicado, com a permissão e a publicação confirmada', () => {
-    expect(link(montar({}))).toBeNull();
+  it('oferece a retificação para processo publicado com permissão e publicação confirmada', () => {
+    expect(link(montar({}))?.textContent).toContain('Retificar processo');
   });
 
   it('não oferece sem a permissão de configurar', () => {

@@ -13,9 +13,9 @@
     <button
       type="button"
       class="btn btn--secondary"
-      [attr.aria-disabled]="!edicao.alterada() || publicacao.envio.bloqueiaEdicao()"
+      [attr.aria-disabled]="!saida.preenchido()"
       [disabled]="publicacao.envio.bloqueiaEdicao()"
-      (click)="edicao.alterada() && edicao.descartar()"
+      (click)="saida.preenchido() && descarteVisivel.set(true)"
     >
       Descartar alterações
     </button>
@@ -46,7 +46,7 @@
 </button>
 } }
 <div role="status">
-  @if (edicao.alterada()) {
+  @if (saida.preenchido() && !publicacao.envio.bloqueiaEdicao()) {
   <ui-alert variant="warning" [dynamic]="false">Há alterações não enviadas</ui-alert>
   }
 </div>
@@ -117,4 +117,12 @@
 </p>
 }
 <sel-confirmacao-da-retificacao [(visivel)]="confirmacaoVisivel" (confirmado)="publicar()" />
+} @if (processoAberto !== null) {
+<ui-confirm-dialog
+  [(visible)]="descarteVisivel"
+  heading="Descartar alterações"
+  message="As alterações preenchidas serão perdidas. Deseja descartá-las?"
+  confirmLabel="Descartar alterações"
+  (confirmed)="descartar()"
+/>
 }
