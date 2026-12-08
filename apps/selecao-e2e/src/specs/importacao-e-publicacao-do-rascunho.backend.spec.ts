@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { test, expect, type Browser, type Page, type Response } from '@playwright/test';
+import { arquivoComTexto } from '../support/arquivo-da-importacao';
 import { publicarEConferir } from '../fixtures/publicacao-do-rascunho';
 import { acharNaListagem, chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
 
@@ -40,10 +41,6 @@ function documentoForaDoFormato(texto: string): string {
   documento['propriedadeDesconhecida'] = true;
   documento.identificacao['outraPropriedadeDesconhecida'] = true;
   return JSON.stringify(documento, null, 2);
-}
-
-function arquivoComTexto(texto: string) {
-  return { name: 'documento.json', mimeType: 'application/json', buffer: Buffer.from(texto) };
 }
 
 function respostaDaImportacao(resposta: Response): boolean {
