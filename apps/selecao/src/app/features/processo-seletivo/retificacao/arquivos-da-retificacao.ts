@@ -1,4 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { formularioDosAnexos, grupoDoAnexo } from './formulario-dos-anexos';
 import { ProblemI18nService, type RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
@@ -38,8 +41,28 @@ export class ArquivosDaRetificacao {
   readonly mensagemDaLeitura = this.leituraDosAnexos.mensagemDaLeitura;
 
   readonly leitura = this.leituraDosAnexos.leitura;
-  readonly herdados = signal<readonly AnexoEmConsulta[]>([]);
-  readonly alterando = signal(false);
+  readonly formulario = formularioDosAnexos();
+  private readonly valorDoFormulario = toSignal(
+    this.formulario.valueChanges.pipe(map(() => this.formulario.getRawValue())),
+    { initialValue: this.formulario.getRawValue() },
+  );
+  readonly herdados = computed(() =>
+    this.valorDoFormulario().herdados.map(({ anexo, nome }) => ({ ...anexo, nome })),
+  );
+  readonly alterando = computed(() => this.valorDoFormulario().escolha === 'alterar');
+
+  constructor() {
+    this.formulario.controls.escolha.valueChanges.subscribe((escolha) => {
+      if (escolha === 'manter') this.restaurarHerdados(this.anexosLidos());
+    });
+  }
+
+  private restaurarHerdados(anexos: readonly AnexoEmConsulta[]): void {
+    const herdados = this.formulario.controls.herdados;
+    herdados.clear({ emitEvent: false });
+    for (const anexo of anexos) herdados.push(grupoDoAnexo(anexo), { emitEvent: false });
+    herdados.updateValueAndValidity();
+  }
   readonly edital = this.criarEnvios(FinalidadeDoDocumentoCodigo.DOCUMENTO_DO_EDITAL, {
     tipoDeMidiaDe: tipoDeMidiaDoPdf,
     recusaDoFormato: 'O edital precisa ser um PDF.',
@@ -115,11 +138,11 @@ export class ArquivosDaRetificacao {
     const lidosAntes = this.anexosLidos();
     const lida = await this.leituraDosAnexos.relerAnexosDaVersaoVigente(processoSeletivoId);
     if (!lida) {
-      if (this.leitura() === 'falha') this.alterando.set(false);
+      if (this.leitura() === 'falha') this.formulario.controls.escolha.setValue('manter');
       return false;
     }
     const substituiuEdicao = this.herdadosForamEditados(lidosAntes);
-    this.herdados.set(this.anexosLidos());
+    this.restaurarHerdados(this.anexosLidos());
     return substituiuEdicao;
   }
 
@@ -135,39 +158,25 @@ export class ArquivosDaRetificacao {
     );
   }
 
-  alterarAnexos(): void {
-    if (!this.somenteConsulta() && this.leitura() === 'lida') this.alterando.set(true);
-  }
-
-  manterAnexos(): void {
-    if (this.somenteConsulta()) return;
-    this.alterando.set(false);
-    this.herdados.set(this.anexosLidos());
-  }
-
   retirarHerdado(chave: string): void {
     if (this.somenteConsulta()) return;
-    this.herdados.update((atuais) => atuais.filter((item) => item.chave !== chave));
-  }
-
-  renomearHerdado(chave: string, nome: string): void {
-    if (this.somenteConsulta()) return;
-    this.herdados.update((atuais) =>
-      atuais.map((item) => (item.chave === chave ? { ...item, nome } : item)),
+    const herdados = this.formulario.controls.herdados;
+    const indice = herdados.controls.findIndex(
+      (grupo) => grupo.controls.anexo.value.chave === chave,
     );
+    if (indice >= 0) herdados.removeAt(indice);
   }
 
   limpar(): void {
     this.edital.descartar();
     this.novos.descartar();
-    this.herdados.set(this.anexosLidos());
-    this.alterando.set(false);
+    this.formulario.controls.escolha.setValue('manter');
   }
 
   private trocarProcesso(): void {
     this.limpar();
     this.leituraDosAnexos.reiniciar();
-    this.herdados.set([]);
+    this.restaurarHerdados([]);
     this.ultimasRecusas = null;
     this.enviados.set([]);
     this.recebidas.set([]);

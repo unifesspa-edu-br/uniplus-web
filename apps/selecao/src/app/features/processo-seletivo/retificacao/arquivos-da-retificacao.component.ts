@@ -8,6 +8,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import {
   FileUploadComponent,
@@ -34,6 +35,7 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
   selector: 'sel-arquivos-da-retificacao',
   standalone: true,
   imports: [
+    ReactiveFormsModule,
     FileUploadComponent,
     AnexosDaPublicacaoComponent,
     RecusaDoCampoComponent,
@@ -96,9 +98,5 @@ export class ArquivosDaRetificacaoComponent {
 
   protected invalido(campo: string): boolean {
     return this.recusasDe(campo).length > 0 || this.faltasDe(campo).length > 0;
-  }
-
-  protected valor(evento: Event): string {
-    return (evento.target as HTMLInputElement).value;
   }
 }

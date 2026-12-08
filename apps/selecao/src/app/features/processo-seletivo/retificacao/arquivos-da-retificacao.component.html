@@ -37,8 +37,8 @@
           type="radio"
           name="retificacao-anexos"
           [id]="identificador('anexos')"
-          [checked]="!arquivos.alterando()"
-          (change)="arquivos.manterAnexos()"
+          [formControl]="arquivos.formulario.controls.escolha"
+          value="manter"
         />
         Manter os anexos da versão vigente</label
       >
@@ -59,8 +59,8 @@
         ><input
           type="radio"
           name="retificacao-anexos"
-          [checked]="arquivos.alterando()"
-          (change)="arquivos.alterarAnexos()"
+          [formControl]="arquivos.formulario.controls.escolha"
+          value="alterar"
         />
         Alterar os anexos</label
       >
@@ -94,7 +94,7 @@
           <input
             class="input"
             [id]="identificadorDoAnexo(indice)"
-            [value]="anexo.nome"
+            [formControl]="arquivos.formulario.controls.herdados.at(indice).controls.nome"
             [attr.aria-invalid]="
               faltasDe(campoNome).length ||
               faltasDe(campoDocumento).length ||
@@ -104,7 +104,6 @@
                 : null
             "
             [attr.aria-describedby]="'retificacao-herdado-erros-' + indice"
-            (input)="arquivos.renomearHerdado(anexo.chave, valor($event))"
           />
           <div [id]="'retificacao-herdado-erros-' + indice">
             @for (falta of faltasDe(campoNome); track $index) {

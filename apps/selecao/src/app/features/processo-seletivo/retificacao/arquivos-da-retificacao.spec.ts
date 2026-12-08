@@ -45,7 +45,7 @@ describe('arquivos da retificação', () => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
     expect(arquivos.anexos()).toBeUndefined();
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     expect(arquivos.anexos()).toEqual([{ documentoId: 'documento-1', nome: 'Regulamento' }]);
     arquivos.retirarHerdado('documento-1');
     expect(arquivos.anexos()).toEqual([]);
@@ -64,14 +64,12 @@ describe('arquivos da retificação', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Não foi possível ler os anexos');
     expect(fixture.nativeElement.textContent).not.toContain('Alterar os anexos');
-    arquivos.alterarAnexos();
-    expect(arquivos.anexos()).toBeUndefined();
   });
 
   it('acumula faltas do edital e dos anexos, mesmo sem confirmação', async () => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     arquivos.edital.arquivos.set([
       { id: 'edital', nome: 'edital', nomeArquivo: 'edital.pdf', progress: 0, fase: 'iniciando' },
     ]);
@@ -93,7 +91,7 @@ describe('arquivos da retificação', () => {
     await fixture.whenStable();
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     fixture.componentRef.setInput('recusas', [
       {
         campo: 'anexos[0].nome',
@@ -118,25 +116,54 @@ describe('arquivos da retificação', () => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
     expect(arquivos.preenchido()).toBe(false);
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     expect(arquivos.preenchido()).toBe(true);
     arquivos.limpar();
     expect(arquivos.preenchido()).toBe(false);
     expect(arquivos.anexos()).toBeUndefined();
     expect(arquivos.documentoEditalId()).toBeNull();
     expect(arquivos.leitura()).toBe('lida');
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     expect(arquivos.anexos()).toEqual([{ documentoId: 'documento-1', nome: 'Regulamento' }]);
   });
   it('restaura os anexos lidos ao voltar a manter', async () => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
-    arquivos.renomearHerdado('documento-1', 'Outro nome');
+    arquivos.formulario.controls.escolha.setValue('alterar');
+    arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('Outro nome');
     arquivos.retirarHerdado('documento-1');
-    arquivos.manterAnexos();
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('manter');
+    arquivos.formulario.controls.escolha.setValue('alterar');
     expect(arquivos.anexos()).toEqual([{ documentoId: 'documento-1', nome: 'Regulamento' }]);
+  });
+
+  it('marca manter depois de descartar', async () => {
+    const fixture = TestBed.createComponent(ArquivosDaRetificacaoComponent);
+    fixture.componentRef.setInput('processoSeletivoId', 'processo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const arquivos = TestBed.inject(ArquivosDaRetificacao);
+    arquivos.formulario.controls.escolha.setValue('alterar');
+    fixture.detectChanges();
+    arquivos.limpar();
+    fixture.detectChanges();
+    const manter = fixture.nativeElement.querySelector('#retificacao-anexos') as HTMLInputElement;
+    expect(manter.checked).toBe(true);
+  });
+
+  it('usa o nome digitado depois de reler os anexos', async () => {
+    const fixture = TestBed.createComponent(ArquivosDaRetificacaoComponent);
+    fixture.componentRef.setInput('processoSeletivoId', 'processo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const arquivos = TestBed.inject(ArquivosDaRetificacao);
+    arquivos.formulario.controls.escolha.setValue('alterar');
+    await arquivos.relerAnexosDaVersaoVigente('processo');
+    fixture.detectChanges();
+    const campo = fixture.nativeElement.querySelector('#retificacao-herdado-0') as HTMLInputElement;
+    campo.value = 'Nome atualizado';
+    campo.dispatchEvent(new Event('input'));
+    expect(arquivos.anexos()).toEqual([{ documentoId: 'documento-1', nome: 'Nome atualizado' }]);
   });
 
   it('mostra detalhes da falha devolvida pela API e identifica ato ausente', async () => {
@@ -187,7 +214,7 @@ describe('arquivos da retificação', () => {
     await fixture.whenStable();
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     fixture.componentRef.setInput('recusas', [
       {
         campo: 'anexos[0].nome',
@@ -219,7 +246,7 @@ describe('arquivos da retificação', () => {
     await fixture.whenStable();
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     arquivos.novos.arquivos.set([
       { id: 'novo', nome: 'Anexo', nomeArquivo: 'anexo.pdf', progress: 0, fase: 'iniciando' },
     ]);

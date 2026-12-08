@@ -1,3 +1,4 @@
+import { grupoDoAnexo } from './formulario-dos-anexos';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
@@ -212,17 +213,16 @@ describe('resumo da publicação', () => {
     tela().remove();
   });
 });
-
 function prepararAnexosDoResumo(): void {
-  arquivos.herdados.set([
-    {
+  arquivos.formulario.controls.herdados.push(
+    grupoDoAnexo({
       chave: 'anterior',
       nome: '',
       arquivo: 'anterior.pdf',
       formato: 'PDF',
       documentoAPublicarId: 'anterior',
-    },
-  ]);
+    }),
+  );
   arquivos.novos.arquivos.set([
     { id: 'novo', nome: '', nomeArquivo: 'novo.pdf', progress: 0, fase: 'iniciando' },
   ]);
@@ -287,8 +287,8 @@ function prepararAnexos(pagina: PaginaDeRetificacao, fase: 'iniciando' | 'confir
   publicacao.edicao.datas
     .grupo(listarDatas(atual)[0])
     .controls.inicio.setValue({ texto: '', incompleta: true });
-  publicacao.arquivos.alterarAnexos();
-  publicacao.arquivos.renomearHerdado('anterior', '');
+  publicacao.arquivos.formulario.controls.escolha.setValue('alterar');
+  publicacao.arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('');
   definirAnexoNovo(publicacao.arquivos, fase);
   pagina.detectChanges();
 }

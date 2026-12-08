@@ -108,7 +108,7 @@ describe('RetificacaoDoProcessoPage', () => {
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
     expect(await violacoes()).toEqual([]);
 
-    publicacao.arquivos.alterando.set(true);
+    publicacao.arquivos.formulario.controls.escolha.setValue('alterar');
     botao('Descartar alterações')?.click();
     fixture.detectChanges();
     const dialogo = fixture.debugElement.queryAll(By.directive(ConfirmDialogComponent)).at(-1);

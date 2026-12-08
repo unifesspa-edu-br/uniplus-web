@@ -1,3 +1,4 @@
+import { grupoDoAnexo } from './formulario-dos-anexos';
 import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -309,7 +310,7 @@ describe('Permissão para retificar na página', () => {
       await abrir();
       preencher();
       const arquivos = fixture.debugElement.injector.get(PublicacaoDaRetificacao).arquivos;
-      arquivos.alterando.set(alterando);
+      arquivos.formulario.controls.escolha.setValue(alterando ? 'alterar' : 'manter');
       enviar();
       recusar();
       await atualizar();
@@ -335,16 +336,16 @@ describe('Permissão para retificar na página', () => {
     await abrir();
     preencher();
     const arquivos = fixture.debugElement.injector.get(PublicacaoDaRetificacao).arquivos;
-    arquivos.alterando.set(true);
-    arquivos.herdados.set([
-      {
+    arquivos.formulario.controls.escolha.setValue('alterar');
+    arquivos.formulario.controls.herdados.push(
+      grupoDoAnexo({
         chave: 'anexo',
         documentoAPublicarId: 'documento',
         nome: 'Anexo',
         arquivo: 'anexo.pdf',
         formato: 'PDF',
-      },
-    ]);
+      }),
+    );
     enviar();
     recusar();
     await atualizar();
