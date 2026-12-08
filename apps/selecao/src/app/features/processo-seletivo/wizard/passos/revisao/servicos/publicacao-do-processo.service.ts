@@ -220,7 +220,7 @@ export class PublicacaoDoProcesso {
     processoId: string,
     geracao: number,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    const confirmado = await this.confirmarPublicacao(processoId);
+    const confirmado = await this.confirmarPublicacao(processoId, geracao);
     if (geracao !== this.store.geracao() || this.store.falhaDeLeitura() !== null)
       return RESPOSTA_DESCARTADA;
     return confirmado ? { valid: true } : recusado(PUBLICACAO_NAO_CONFIRMADA);
@@ -266,8 +266,9 @@ export class PublicacaoDoProcesso {
    * wizard a somente leitura, e por isso não espera pelo snapshot: o processo pode já estar
    * publicado, mesmo que a leitura do snapshot falhe.
    */
-  private async confirmarPublicacao(processoId: string): Promise<boolean> {
+  private async confirmarPublicacao(processoId: string, geracao: number): Promise<boolean> {
     const [detalhe, snapshot] = await this.releituraDaPublicacao(processoId);
+    if (geracao !== this.store.geracao()) return false;
 
     if (!detalhe.ok || detalhe.data.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.RASCUNHO) {
       return this.semConfirmacao();
