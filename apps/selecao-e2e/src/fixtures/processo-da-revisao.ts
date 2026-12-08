@@ -60,10 +60,10 @@ export const PREVISTOS_DO_PROCESSO = {
 export const DOCUMENTO_CONFIRMADO_DO_EDITAL = {
   id: DOCUMENTO_ID,
   processoSeletivoId: PROCESSO_ID,
-  finalidade: 'DOCUMENTO_DO_EDITAL',
+  finalidade: { codigo: 'DOCUMENTO_DO_EDITAL', rotulo: 'Documento do edital' },
   nomeArquivo: 'edital.pdf',
   tipoDeMidia: 'application/pdf',
-  status: 'Confirmado',
+  status: { codigo: 'CONFIRMADO', rotulo: 'Confirmado' },
   criadoEm: '2027-01-01T00:00:00Z',
   expiraEm: '2027-01-01T01:00:00Z',
   tamanhoBytes: 123456,
