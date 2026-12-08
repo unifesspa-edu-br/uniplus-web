@@ -7,13 +7,10 @@ import {
   RecusaDoCampoComponent,
 } from '@uniplus/shared-ui/components';
 import { LeituraDeCatalogo } from '../wizard/passos/cronograma/catalogos/leitura-de-catalogo';
-import { excessoDeComprimento } from '../wizard/passos/revisao/comando-de-publicacao';
 import { rotuloDoTipoDeAto } from '../wizard/passos/revisao/itens-do-ato';
-import {
-  AtoDaRetificacaoEmEdicao,
-  excessoDoMotivo,
-  LIMITE_DO_MOTIVO,
-} from './ato-da-retificacao-em-edicao';
+import { AtoDaRetificacaoEmEdicao, LIMITE_DO_MOTIVO } from './ato-da-retificacao-em-edicao';
+
+import { faltasDoCampo } from './falta-do-campo';
 
 type Campo =
   | 'motivo'
@@ -82,11 +79,9 @@ export class MotivoEAtoDaRetificacaoComponent {
   }
 
   protected faltasDoCampo(campo: Campo): readonly string[] {
-    return this.edicao
-      .faltas()
-      .filter((falta) => falta.campo === this.nomeDoCampo(campo))
-      .filter((falta) => this.mostrarFaltas() || this.excessoDoCampo(campo) === falta.mensagem)
-      .map((falta) => falta.mensagem);
+    return faltasDoCampo(this.edicao.faltas(), this.nomeDoCampo(campo), this.mostrarFaltas()).map(
+      (falta) => falta.mensagem,
+    );
   }
 
   protected temErro(campo: Campo): boolean {
@@ -113,10 +108,5 @@ export class MotivoEAtoDaRetificacaoComponent {
   protected atualizar(campo: Campo, evento: Event): void {
     const elemento = evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
     this.edicao[campo].set(elemento.value);
-  }
-
-  private excessoDoCampo(campo: Campo): string | null {
-    if (campo === 'motivo') return excessoDoMotivo(this.edicao.motivo());
-    return excessoDeComprimento(campo, this.edicao[campo]());
   }
 }

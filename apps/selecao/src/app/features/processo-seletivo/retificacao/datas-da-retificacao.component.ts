@@ -14,6 +14,7 @@ import {
   type DatasDaParte,
 } from './datas-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
 import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 
 @Component({
@@ -52,14 +53,11 @@ export class DatasDaRetificacaoComponent {
     );
   }
 
-  protected faltasEm(endereco: string): readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[] {
+  protected faltasEm(endereco: string): readonly FaltaDoCampo[] {
     const visitados = this.camposVisitados();
-    if (
-      !this.mostrarFaltas() &&
-      (visitados.revisao !== this.edicao.revisaoDaEdicao() || !visitados.campos.includes(endereco))
-    )
-      return [];
-    return this.faltas().filter((falta) => falta.campo === endereco);
+    const visitado =
+      visitados.revisao === this.edicao.revisaoDaEdicao() && visitados.campos.includes(endereco);
+    return faltasDoCampo(this.faltas(), endereco, this.mostrarFaltas() || visitado);
   }
 
   protected visitar(endereco: string): void {
