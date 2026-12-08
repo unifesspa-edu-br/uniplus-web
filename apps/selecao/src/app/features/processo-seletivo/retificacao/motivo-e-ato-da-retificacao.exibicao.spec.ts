@@ -41,7 +41,7 @@ describe('exibição do motivo e do ato', () => {
 
   it('mostra excesso e recusas junto aos campos antes da tentativa', () => {
     const fixture = montar();
-    TestBed.inject(AtoDaRetificacaoEmEdicao).numero.set('x'.repeat(61));
+    TestBed.inject(AtoDaRetificacaoEmEdicao).formulario.controls.numero.setValue('x'.repeat(61));
     fixture.componentRef.setInput('recusas', [
       recusa('motivo', 'Motivo recusado'),
       recusa('ato.tipoAtoCodigo', 'Tipo recusado'),
@@ -68,7 +68,7 @@ describe('exibição do motivo e do ato', () => {
     ) as HTMLTextAreaElement;
     motivo.value = 'Correção do calendário';
     motivo.dispatchEvent(new Event('input'));
-    expect(edicao.motivo()).toBe('Correção do calendário');
+    expect(edicao.formulario.controls.motivo.value).toBe('Correção do calendário');
     fixture.detectChanges();
     edicao.limpar();
     fixture.detectChanges();
@@ -78,7 +78,9 @@ describe('exibição do motivo e do ato', () => {
   it('seleciona o tipo quando o catálogo chega depois do valor', () => {
     const catalogo = new Subject<ReturnType<typeof resposta>>();
     const fixture = montar(() => catalogo);
-    TestBed.inject(AtoDaRetificacaoEmEdicao).tipoAtoCodigo.set('UM');
+    TestBed.inject(
+      AtoDaRetificacaoEmEdicao,
+    ).formulario.controls.ato.controls.tipoAtoCodigo.setValue('UM');
     fixture.detectChanges();
     catalogo.next(resposta());
     fixture.detectChanges();

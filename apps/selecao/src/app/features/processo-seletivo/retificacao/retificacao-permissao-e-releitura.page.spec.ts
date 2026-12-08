@@ -70,13 +70,16 @@ async function abrir(): Promise<void> {
 }
 function preencher(): void {
   const { ato, arquivos } = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
-  ato.motivo.set('Correção das datas');
-  ato.tipoAtoCodigo.set('PORTARIA');
-  ato.orgao.set('Reitoria');
-  ato.serie.set('1');
-  ato.ano.set('2027');
-  ato.dataDoAto.set('2027-01-15');
-  ato.assinante.set('Reitoria');
+  ato.formulario.controls.motivo.setValue('Correção das datas');
+  ato.formulario.controls.ato.controls.tipoAtoCodigo.setValue('PORTARIA');
+  ato.formulario.controls.ato.controls.orgao.setValue('Reitoria');
+  ato.formulario.controls.ato.controls.serie.setValue('1');
+  ato.formulario.controls.ato.controls.ano.setValue('2027');
+  ato.formulario.controls.ato.controls.dataDoAto.setValue({
+    texto: '2027-01-15',
+    incompleta: false,
+  });
+  ato.formulario.controls.ato.controls.assinante.setValue('Reitoria');
   arquivos.edital.arquivos.set([
     {
       id: 'edital',
@@ -189,15 +192,19 @@ describe('Permissão para retificar na página', () => {
     releitura.anexosSubstituidos.set(true);
     botao('Descartar alterações')?.click();
     fixture.detectChanges();
-    expect(fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo()).toBe(
-      'Correção das datas',
-    );
+    expect(
+      fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.formulario.controls.motivo
+        .value,
+    ).toBe('Correção das datas');
     const botoes = tela().querySelectorAll<HTMLButtonElement>(
       '[data-testid="confirm-dialog-confirm"]',
     );
     botoes[botoes.length - 1]?.click();
     await atualizar();
-    expect(fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo()).toBe('');
+    expect(
+      fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.formulario.controls.motivo
+        .value,
+    ).toBe('');
     expect(releitura.anexosSubstituidos()).toBe(false);
     expect(botao('Carregar a versão atual')).toBeDefined();
     botao('Carregar a versão atual')?.click();
@@ -220,9 +227,10 @@ describe('Permissão para retificar na página', () => {
     expect(tela().textContent).toContain('ao abrir era');
     expect(tela().textContent).toContain('você informou');
     expect(listarDatas(exigir(edicao.documento()))[0].inicio).toContain('2027-01-03T12:00:00');
-    expect(fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo()).toBe(
-      'Correção das datas',
-    );
+    expect(
+      fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.formulario.controls.motivo
+        .value,
+    ).toBe('Correção das datas');
     enviar();
     const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
     expect(pedido.request.headers.get('If-Match')).toBe('"v4"');

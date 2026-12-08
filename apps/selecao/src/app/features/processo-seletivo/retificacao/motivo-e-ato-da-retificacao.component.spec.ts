@@ -38,7 +38,10 @@ function montar() {
 function prepararData() {
   const fixture = montar();
   const edicao = TestBed.inject(AtoDaRetificacaoEmEdicao);
-  edicao.dataDoAto.set('2027-01-15');
+  edicao.formulario.controls.ato.controls.dataDoAto.setValue({
+    texto: '2027-01-15',
+    incompleta: false,
+  });
   fixture.detectChanges();
   const campo = fixture.nativeElement.querySelector('#retificacao-dataDoAto') as HTMLInputElement;
   return { fixture, edicao, campo };
@@ -56,7 +59,7 @@ describe('MotivoEAtoDaRetificacaoComponent', () => {
     const { fixture, edicao, campo } = prepararData();
     informarData(campo, true);
     fixture.detectChanges();
-    expect(edicao.dataDoAto()).toBe('2027-01-15');
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.texto).toBe('2027-01-15');
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     expect(campo.getAttribute('aria-describedby')).toContain('retificacao-dataDoAto-erros');
     expect(fixture.nativeElement.textContent).toContain('Complete a data do ato.');
@@ -67,8 +70,8 @@ describe('MotivoEAtoDaRetificacaoComponent', () => {
     informarData(campo, true);
     informarData(campo, false, '2027-01-16');
     fixture.detectChanges();
-    expect(edicao.dataDoAto()).toBe('2027-01-16');
-    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.texto).toBe('2027-01-16');
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.incompleta).toBe(false);
     expect(fixture.nativeElement.textContent).not.toContain('Complete a data do ato.');
   });
 
@@ -76,18 +79,41 @@ describe('MotivoEAtoDaRetificacaoComponent', () => {
     const { edicao, campo } = prepararData();
     informarData(campo, true);
     informarData(campo, false, '');
-    expect(edicao.dataDoAto()).toBe('');
-    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.texto).toBe('');
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.incompleta).toBe(false);
+  });
+
+  it('limpa a data do ato digitada pela metade ao descartar', () => {
+    const fixture = montar();
+    const edicao = TestBed.inject(AtoDaRetificacaoEmEdicao);
+    const campo = fixture.nativeElement.querySelector('#retificacao-dataDoAto') as HTMLInputElement;
+    let incompleta = true;
+    Object.defineProperty(campo, 'validity', {
+      get: () => ({ badInput: incompleta }),
+      configurable: true,
+    });
+    Object.defineProperty(campo, 'value', {
+      get: () => '',
+      set: (valor: string) => {
+        if (valor === '') incompleta = false;
+      },
+      configurable: true,
+    });
+    campo.dispatchEvent(new Event('blur'));
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.incompleta).toBe(true);
+    edicao.limpar();
+    expect(campo.validity.badInput).toBe(false);
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.incompleta).toBe(false);
   });
 
   it('descarta a marca ao destruir o campo e recria com a data completa', () => {
     const { fixture, edicao, campo } = prepararData();
     informarData(campo, true);
-    expect(edicao.dataDoAtoIncompleta()).toBe(true);
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.incompleta).toBe(true);
     fixture.destroy();
     const recriado = TestBed.createComponent(MotivoEAtoDaRetificacaoComponent);
     recriado.detectChanges();
-    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+    expect(edicao.formulario.controls.ato.controls.dataDoAto.value.incompleta).toBe(false);
     expect(recriado.nativeElement.querySelector('#retificacao-dataDoAto').value).toBe('2027-01-15');
   });
   it('oferece apenas tipos que congelam a configuração', () => {

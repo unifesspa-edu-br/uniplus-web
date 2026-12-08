@@ -6,6 +6,8 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { DataDigitadaDirective } from './data-digitada.directive';
 import { coletarPaginas, type RecusaDoProblema } from '@uniplus/shared-core/http';
 import { TiposAtoApi, type TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
@@ -33,7 +35,12 @@ type Campo =
 @Component({
   selector: 'sel-motivo-e-ato-da-retificacao',
   standalone: true,
-  imports: [FalhaDeLeituraComponent, RecusaDoCampoComponent],
+  imports: [
+    FalhaDeLeituraComponent,
+    RecusaDoCampoComponent,
+    ReactiveFormsModule,
+    DataDigitadaDirective,
+  ],
   templateUrl: './motivo-e-ato-da-retificacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,11 +54,31 @@ export class MotivoEAtoDaRetificacaoComponent {
   private readonly api = inject(TiposAtoApi);
   protected readonly tipos = signal<readonly TipoAtoPublicadoDto[]>([]);
   protected readonly campos = [
-    { nome: 'orgao', rotulo: nomeDoCampoDaRetificacao('ato.orgao'), tipo: 'text' },
-    { nome: 'serie', rotulo: nomeDoCampoDaRetificacao('ato.serie'), tipo: 'text' },
-    { nome: 'ano', rotulo: nomeDoCampoDaRetificacao('ato.ano'), tipo: 'text' },
-    { nome: 'dataDoAto', rotulo: nomeDoCampoDaRetificacao('ato.dataDoAto'), tipo: 'date' },
-    { nome: 'assinante', rotulo: nomeDoCampoDaRetificacao('ato.assinante'), tipo: 'text' },
+    {
+      nome: 'orgao',
+      rotulo: nomeDoCampoDaRetificacao('ato.orgao'),
+      controle: this.edicao.formulario.controls.ato.controls.orgao,
+    },
+    {
+      nome: 'serie',
+      rotulo: nomeDoCampoDaRetificacao('ato.serie'),
+      controle: this.edicao.formulario.controls.ato.controls.serie,
+    },
+    {
+      nome: 'ano',
+      rotulo: nomeDoCampoDaRetificacao('ato.ano'),
+      controle: this.edicao.formulario.controls.ato.controls.ano,
+    },
+    {
+      nome: 'dataDoAto',
+      rotulo: nomeDoCampoDaRetificacao('ato.dataDoAto'),
+      controle: this.edicao.formulario.controls.ato.controls.dataDoAto,
+    },
+    {
+      nome: 'assinante',
+      rotulo: nomeDoCampoDaRetificacao('ato.assinante'),
+      controle: this.edicao.formulario.controls.ato.controls.assinante,
+    },
   ] as const;
   private readonly catalogo = new LeituraDeCatalogo({
     buscar: () => coletarPaginas((cursor) => this.api.listar({ cursor })),
@@ -65,7 +92,7 @@ export class MotivoEAtoDaRetificacaoComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.edicao.dataDoAtoIncompleta.set(false));
+    inject(DestroyRef).onDestroy(() => this.edicao.voltarADataDoAtoCompleta());
     this.catalogo.carregar();
   }
 
@@ -114,15 +141,5 @@ export class MotivoEAtoDaRetificacaoComponent {
 
   protected rotuloDoTipo(tipo: TipoAtoPublicadoDto): string {
     return rotuloDoTipoDeAto([tipo], tipo.codigo);
-  }
-
-  protected atualizar(campo: Campo, evento: Event): void {
-    const elemento = evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-    if (campo === 'dataDoAto') {
-      const incompleta = (elemento as HTMLInputElement).validity.badInput;
-      this.edicao.dataDoAtoIncompleta.set(incompleta);
-      if (incompleta) return;
-    }
-    this.edicao[campo].set(elemento.value);
   }
 }
