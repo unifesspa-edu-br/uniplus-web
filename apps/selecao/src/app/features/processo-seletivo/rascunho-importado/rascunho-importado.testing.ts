@@ -1,3 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { RascunhoAbertoService } from './rascunho-aberto.service';
+import { RascunhoImportadoPage } from './rascunho-importado.page';
 import { signal } from '@angular/core';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
@@ -10,13 +15,13 @@ import { ProntidaoDaPublicacao } from '../wizard/passos/revisao/prontidao-da-pub
 import { ConferenciaDaPublicacao } from '../wizard/passos/revisao/servicos/conferencia-da-publicacao.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 
-export function provedoresDaPagina() {
+export function provedoresDaPagina(validar: ReturnType<typeof vi.fn> = vi.fn(), carregando = true) {
   return [
     provedorDoStore(),
     ...provedoresDaPublicacao(),
-    provedorDoCatalogo(),
+    provedorDoCatalogo(carregando),
     provedorDaProntidao(),
-    provedorDaConferencia(),
+    provedorDaConferencia(validar),
     provedorDasOperacoes(),
   ];
 }
@@ -27,35 +32,39 @@ function provedorDasOperacoes() {
     useValue: {
       falhaEstrutural: signal(null),
       falhaLegal: signal(null),
+      problemaDaPublicacao: signal(null),
       aguardaConfirmacao: signal(false),
       envio: signal({ tipo: 'nao-enviada' }),
-      esquecerEnvio: () => undefined,
+      esquecerEnvio: vi.fn(),
     },
   };
 }
 
 function provedorDoStore() {
+  return { provide: ProcessoSeletivoStore, useValue: storeSimulado() };
+}
+
+function storeSimulado() {
   return {
-    provide: ProcessoSeletivoStore,
-    useValue: {
-      processoSeletivoId: signal(null),
-      publicacaoNaoConfirmada: signal(false),
-      totalDePassos: 10,
-      goTo: vi.fn(),
-      draft: () => ({ cronograma: {}, publicacao: { ato: {}, anexos: [] } }),
-      processoForaDeRascunho: signal(false),
-      patchSection: vi.fn(),
-    },
+    processoSeletivoId: signal(null),
+    geracao: signal(0),
+    salvando: signal(false),
+    reset: vi.fn(),
+    totalDePassos: 10,
+    goTo: vi.fn(),
+    draft: () => ({ cronograma: {}, publicacao: { ato: {}, anexos: [] } }),
+    processoForaDeRascunho: signal(false),
+    patchSection: vi.fn(),
   };
 }
 
-function provedorDoCatalogo() {
+function provedorDoCatalogo(carregando: boolean) {
   return {
     provide: CatalogoDeFases,
     useValue: {
       fases: signal([]),
       problemas: signal([]),
-      carregando: signal(true),
+      carregando: signal(carregando),
       erro: signal(null),
       carregar: vi.fn(),
       recarregar: vi.fn(),
@@ -75,13 +84,46 @@ function provedoresDaPublicacao() {
 function provedorDaProntidao() {
   return {
     provide: ProntidaoDaPublicacao,
-    useValue: { erro: signal(null), carregando: signal(false) },
+    useValue: { erro: signal(null), carregando: signal(false), recarregar: vi.fn() },
   };
 }
 
-function provedorDaConferencia() {
+function provedorDaConferencia(validar: ReturnType<typeof vi.fn>) {
   return {
     provide: ConferenciaDaPublicacao,
-    useValue: { gruposEstruturais: signal(null), atualizar: vi.fn() },
+    useValue: {
+      gruposEstruturais: signal(null),
+      atualizar: vi.fn(),
+      dataReferenciaLegal: vi.fn(),
+      validar,
+    },
   };
+}
+
+export function montarPagina(estado: unknown) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'exemplo' })) } },
+    ],
+  });
+  configurarLeituraDaPagina(estado);
+  const tela = TestBed.createComponent(RascunhoImportadoPage);
+  document.body.append(tela.nativeElement);
+  tela.detectChanges();
+  return tela;
+}
+
+function configurarLeituraDaPagina(estado: unknown) {
+  TestBed.overrideComponent(RascunhoImportadoPage, {
+    set: {
+      providers: [
+        ...provedoresDaPagina(),
+        {
+          provide: RascunhoAbertoService,
+          useValue: { estado, carregar: vi.fn(), revisaoDivergente: signal(false) },
+        },
+      ],
+    },
+  });
 }

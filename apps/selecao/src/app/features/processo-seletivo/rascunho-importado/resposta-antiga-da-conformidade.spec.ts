@@ -21,6 +21,19 @@ describe('Resposta antiga da conformidade', () => {
   );
 
   it.each(['estrutural', 'legal'] as const)(
+    'ignora resposta %s de outro rascunho',
+    async (tipo) => {
+      const respostas = preparar();
+      const resultado = solicitar(tipo, respostas.operacoes);
+      respostas.leitura.carregar('outro');
+      const falha = recusa();
+      respostas.antiga.next(falha);
+      expect(await resultado).toMatchObject({ ok: false, problem: falha.problem });
+      verificarSemEfeitos(respostas.leitura, respostas.operacoes);
+    },
+  );
+
+  it.each(['estrutural', 'legal'] as const)(
     'ignora resposta %s quando existe pedido mais recente do mesmo tipo',
     async (tipo) => {
       const respostas = preparar();

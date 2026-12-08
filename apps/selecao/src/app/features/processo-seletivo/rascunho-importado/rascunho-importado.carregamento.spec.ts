@@ -5,19 +5,14 @@ import { of } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
-import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
-import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
-import { ProntidaoDaPublicacao } from '../wizard/passos/revisao/prontidao-da-publicacao.service';
-import { ConferenciaDaPublicacao } from '../wizard/passos/revisao/servicos/conferencia-da-publicacao.service';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
-import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { PublicacaoDoRascunhoComponent } from './publicacao-do-rascunho.component';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
-import { provedoresDaPagina } from './rascunho-importado.testing';
+import { montarPagina, provedoresDaPagina } from './rascunho-importado.testing';
 
 const carregador = vi.hoisted(() => vi.fn());
 vi.mock('@uniplus/shared-data/selecao', async (original) => ({
@@ -29,70 +24,28 @@ it('permite tentar novamente o carregamento dos rótulos', async () => {
   carregador
     .mockRejectedValueOnce(new Error('Falha'))
     .mockResolvedValueOnce({ DocumentoDaConfiguracao: {} });
-  const estado = signal({ tipo: 'aberto', documento: { formato: 'exemplo', versaoFormato: 1 } });
-  TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      {
-        provide: ActivatedRoute,
-        useValue: { paramMap: of(convertToParamMap({ id: 'exemplo' })) },
-      },
-    ],
-  });
-  TestBed.overrideComponent(RascunhoImportadoPage, {
-    set: {
-      providers: [
-        ...provedoresDaPagina(),
-        {
-          provide: RascunhoAbertoService,
-          useValue: { estado, carregar: vi.fn(), revisaoDivergente: signal(false) },
-        },
-      ],
-    },
-  });
-  const tela = TestBed.createComponent(RascunhoImportadoPage);
+  const tela = montarPaginaComRotulos();
   await tela.whenStable();
   tela.detectChanges();
-  expect(
-    (tela.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
-  ).toContain('Não foi possível');
+  verificarAlertaDeCarregamento(tela.nativeElement as HTMLElement);
   (tela.nativeElement as HTMLElement).querySelector('button')?.click();
   await tela.whenStable();
   tela.detectChanges();
   expect(carregador).toHaveBeenCalledTimes(2);
-  expect(
-    (tela.nativeElement as HTMLElement).querySelector('sel-visualizacao-do-documento'),
-  ).not.toBeNull();
+  verificarDocumentoExibido(tela.nativeElement as HTMLElement);
 });
 
-function provedorDoStoreParaPublicacao() {
-  return {
-    provide: ProcessoSeletivoStore,
-    useValue: {
-      processoSeletivoId: signal(null),
-      totalDePassos: 10,
-      goTo: vi.fn(),
-      draft: () => ({ cronograma: {}, publicacao: { ato: {}, anexos: [] } }),
-      processoForaDeRascunho: signal(false),
-      patchSection: vi.fn(),
-      salvando: signal(false),
-      publicacaoNaoConfirmada: signal(false),
-    },
-  };
+function verificarDocumentoExibido(elemento: HTMLElement) {
+  expect(elemento.querySelector('sel-visualizacao-do-documento')).not.toBeNull();
 }
 
-function provedoresParaPublicacao(validar: ReturnType<typeof vi.fn>) {
-  return [
-    ...provedoresDosServicos(),
-    provedorDasOperacoes(),
-    provedorDoStoreParaPublicacao(),
-    provedorDoCatalogo(),
-    provedorDaConferencia(validar),
-    {
-      provide: ProntidaoDaPublicacao,
-      useValue: { erro: signal(null), carregando: signal(false), recarregar: vi.fn() },
-    },
-  ];
+function verificarAlertaDeCarregamento(elemento: HTMLElement) {
+  expect(elemento.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível');
+}
+
+function montarPaginaComRotulos() {
+  const estado = signal({ tipo: 'aberto', documento: { formato: 'exemplo', versaoFormato: 1 } });
+  return montarPagina(estado);
 }
 
 function provedoresDosServicos() {
@@ -105,45 +58,6 @@ function provedoresDosServicos() {
       useValue: { listarDocumentos: vi.fn().mockResolvedValue({ ok: false, status: 403 }) },
     },
   ];
-}
-
-function provedorDasOperacoes() {
-  return {
-    provide: OperacoesDePublicacaoDoRascunho,
-    useValue: {
-      falhaEstrutural: signal(null),
-      falhaLegal: signal(null),
-      problemaDaPublicacao: signal(null),
-      envio: signal({ tipo: 'nao-enviada' }),
-      aguardaConfirmacao: signal(false),
-    },
-  };
-}
-
-function provedorDoCatalogo() {
-  return {
-    provide: CatalogoDeFases,
-    useValue: {
-      fases: signal([]),
-      problemas: signal([]),
-      carregando: signal(false),
-      erro: signal(null),
-      carregar: vi.fn(),
-      recarregar: vi.fn(),
-    },
-  };
-}
-
-function provedorDaConferencia(validar: ReturnType<typeof vi.fn>) {
-  return {
-    provide: ConferenciaDaPublicacao,
-    useValue: {
-      gruposEstruturais: signal(null),
-      atualizar: vi.fn(),
-      dataReferenciaLegal: vi.fn(),
-      validar,
-    },
-  };
 }
 
 function montarPaginaParaPublicacao(validar: ReturnType<typeof vi.fn>) {
@@ -172,7 +86,7 @@ function configurarProvedoresDaPagina(validar: ReturnType<typeof vi.fn>) {
   };
   TestBed.overrideComponent(RascunhoImportadoPage, {
     set: {
-      providers: [...provedoresDaPagina(), ...provedoresParaPublicacao(validar), leitura],
+      providers: [...provedoresDaPagina(validar, false), ...provedoresDosServicos(), leitura],
     },
   });
 }

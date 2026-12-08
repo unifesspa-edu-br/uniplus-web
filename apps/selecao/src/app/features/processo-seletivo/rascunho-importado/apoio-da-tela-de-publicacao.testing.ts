@@ -148,6 +148,8 @@ export async function prepararPublicacao() {
 export async function enviar(tela: Tela) {
   botao(tela, 'Publicar').click();
   tela.fixture.detectChanges();
+  tela.http.expectNone(`${rascunho}/publicacao`);
+  expect(tela.router.url).toBe('/processo-seletivo/rascunhos/exemplo');
   botao(tela, 'Publicar processo').click();
   await aguardar();
   tela.http.expectOne(`${processo}/edital/anexos`).flush([]);
@@ -160,36 +162,28 @@ export async function atualizar(tela: Tela) {
   tela.fixture.detectChanges();
 }
 
-export async function recusar(tela: Tela, pedido: TestRequest, status = 503, code = 'ERRO') {
+function responderFalha(pedido: TestRequest, titulo: string, status = 503, code = 'ERRO') {
   pedido.flush(
-    {
-      type: 'about:blank',
-      title: 'Falha na publicação',
-      detail: 'Detalhe da falha',
-      code,
-      status,
-      traceId: '',
-    },
+    { type: 'about:blank', title: titulo, detail: 'Detalhe da falha', code, status, traceId: '' },
     { status, statusText: 'Falha', headers: { 'Content-Type': 'application/problem+json' } },
   );
+}
+
+export async function recusar(tela: Tela, pedido: TestRequest, status = 503, code = 'ERRO') {
+  responderFalha(pedido, 'Falha na publicação', status, code);
   await atualizar(tela);
 }
 
-function responderDetalhe(tela: Tela, sucesso: boolean) {
+export function responderDetalhe(tela: Tela, sucesso: boolean) {
   const resposta = tela.http.expectOne(processo);
   if (sucesso) resposta.flush({ ...PROCESSO_DTO_MINIMO, id: identificador });
-  else
-    resposta.flush(
-      { title: 'Falha do detalhe', status: 503 },
-      { status: 503, statusText: 'Falha' },
-    );
+  else responderFalha(resposta, 'Falha do detalhe');
 }
 
 function responderVersao(tela: Tela, sucesso: boolean) {
   const resposta = tela.http.expectOne(`${processo}/snapshot-vigente`);
   if (sucesso) resposta.flush(SNAPSHOT_DTO);
-  else
-    resposta.flush({ title: 'Falha da versão', status: 503 }, { status: 503, statusText: 'Falha' });
+  else responderFalha(resposta, 'Falha da versão');
 }
 
 export async function aceitar(tela: Tela, pedido: TestRequest, detalhe = true, snapshot = true) {
@@ -201,16 +195,13 @@ export async function aceitar(tela: Tela, pedido: TestRequest, detalhe = true, s
 }
 
 export function falhaDoDetalhe(tela: Tela) {
-  tela.http.expectOne(processo).flush(
-    {
-      type: 'about:blank',
-      title: 'Detalhe indisponível',
-      code: 'ERRO',
-      traceId: '',
-      status: 503,
-    },
-    { status: 503, statusText: 'Falha', headers: { 'Content-Type': 'application/problem+json' } },
-  );
+  responderFalha(tela.http.expectOne(processo), 'Detalhe indisponível');
+}
+
+export async function conferirRascunhoAusente(tela: Tela) {
+  botao(tela, 'Conferir publicação').click();
+  tela.http.expectOne(rascunho).flush({}, { status: 404, statusText: 'Ausente' });
+  await atualizar(tela);
 }
 
 export function recarregarRascunho(tela: Tela) {
