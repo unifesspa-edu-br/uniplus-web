@@ -107,7 +107,7 @@
       </button>
     }
     @if (guardados().length > 0) {
-      <ul class="anexos-edital__lista" aria-label="Nomes dos anexos">
+      <ol class="anexos-edital__lista" aria-label="Nomes dos anexos">
         @for (anexo of guardados(); track anexo.id) {
           @let doNome = estadoDoNome(anexo);
           <li class="anexos-edital__item">
@@ -156,9 +156,15 @@
                 {{ abrindo() === documentoId ? 'Abrindo…' : 'Conferir' }}
               </button>
             }
+            <sel-ordem-do-anexo
+              [anexo]="anexo"
+              [posicao]="$index + 1"
+              [total]="guardados().length"
+              [bloqueado]="bloqueado()"
+            />
           </li>
         }
-      </ul>
+      </ol>
     }
   }
 

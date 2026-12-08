@@ -36,8 +36,10 @@ import {
   campoDoAnexo,
   tipoDeMidiaDoAnexo,
   envioEmAndamento,
+  faseDoItem,
 } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
+import { OrdemDoAnexoComponent } from './ordem-do-anexo.component';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 import {
@@ -55,6 +57,7 @@ import {
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     RecusasDoCampoComponent,
+    OrdemDoAnexoComponent,
   ],
   templateUrl: './anexos-do-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,7 +131,7 @@ export class AnexosDoEditalComponent {
     this.anexos().map((anexo) => ({
       id: anexo.id,
       nome: anexo.nomeArquivo,
-      fase: this.faseDoItem(anexo),
+      fase: faseDoItem(anexo),
       detalhe: this.detalheDoItem(anexo),
       progresso: anexo.progress,
       mensagem: this.mensagemDoItem(anexo),
@@ -174,25 +177,16 @@ export class AnexosDoEditalComponent {
   }
 
   private detalheDoItem(anexo: AnexoDoEdital): string {
-    return this.faseDoItem(anexo) === 'encerrado'
+    return faseDoItem(anexo) === 'encerrado'
       ? this.formatoDoAnexo(anexo)
       : this.formatoESituacao(anexo);
   }
 
   private mensagemDoItem(anexo: AnexoDoEdital): string | undefined {
-    if (this.faseDoItem(anexo) !== 'encerrado') return anexo.mensagem;
+    if (faseDoItem(anexo) !== 'encerrado') return anexo.mensagem;
     const situacao = anexo.noServidor?.situacao.rotulo;
     const mensagem = anexo.mensagem ?? 'Retire este anexo e envie o arquivo de novo.';
     return situacao ? `${situacao}. ${mensagem}` : mensagem;
-  }
-
-  private faseDoItem(anexo: AnexoDoEdital): ArquivoEmEnvio['fase'] {
-    const codigo = anexo.noServidor?.situacao.codigo;
-    return codigo === 'RECUSADO' ||
-      codigo === 'REENVIO_NECESSARIO' ||
-      (codigo === 'PENDENTE' && !anexo.envioEmAberto)
-      ? 'encerrado'
-      : anexo.fase;
   }
 
   private esquecerEnviosDoProcessoAnterior(): void {

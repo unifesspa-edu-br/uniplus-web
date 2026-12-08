@@ -14,7 +14,14 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
-import { aplicarRespostaDaLista, pedidoDaListaDeAnexos } from './reconciliar-anexos';
+import {
+  aplicarRespostaDaLista,
+  pedidoDaListaDeAnexos,
+  pedidoDaNovaOrdem,
+  reconciliarAnexos,
+  trocarPosicao,
+  type Deslocamento,
+} from './reconciliar-anexos';
 import { separarRecusasDosAnexos } from './recusas-dos-anexos';
 
 type Registro = {
@@ -25,6 +32,8 @@ type Registro = {
   recusasDaLista: readonly RecusaOrdenada[];
   falha: boolean;
 };
+
+type OrdemRecusada = { geracao: number; pedida: readonly string[]; aviso: string };
 
 @Injectable()
 export class AlteracoesDaListaDeAnexos {
@@ -39,6 +48,9 @@ export class AlteracoesDaListaDeAnexos {
     itens: ReadonlyMap<string, string>;
   } | null>(null);
   private readonly retirada = signal<{ geracao: number; id: string; nome: string } | null>(null);
+  private readonly geracaoDaTroca = signal<number | null>(null);
+  private readonly ordemRecusada = signal<OrdemRecusada | null>(null);
+  readonly trocandoOrdem = computed(() => this.geracaoDaTroca() === this.store.geracao());
   private gravacao: { geracao: number; promessa: Promise<void> } | null = null;
   private readonly vigente = computed(() => {
     const registro = this.registro();
@@ -60,13 +72,14 @@ export class AlteracoesDaListaDeAnexos {
     const registro = this.vigente();
     const avisos = this.avisosDeRetirada();
     const retiradas = avisos?.geracao === this.store.geracao() ? [...avisos.itens.values()] : [];
-    if (!registro) return retiradas;
+    const anteriores = [...this.avisoDaOrdem(), ...retiradas];
+    if (!registro) return anteriores;
     const ids = new Set(this.anexos().map((a) => a.documentoAPublicarId));
     const ausentes = [...registro.recusas].flatMap(([id, recusas]) => (ids.has(id) ? [] : recusas));
     const recusas = [...registro.recusasDaLista, ...ausentes].sort(
       (a, b) => a.resposta - b.resposta || a.ordem - b.ordem,
     );
-    return [...retiradas, ...registro.aviso, ...recusas.map((r) => r.mensagem)];
+    return [...anteriores, ...registro.aviso, ...recusas.map((r) => r.mensagem)];
   });
   readonly retiradaConcluida = computed(() => {
     const retirada = this.retirada();
@@ -180,6 +193,71 @@ export class AlteracoesDaListaDeAnexos {
       aviso: [aviso, ...(anterior?.aviso ?? [])],
       falha: true,
     });
+  }
+
+  /** Grava a nova ordem e só então a mostra; devolve se o servidor a guardou. */
+  async mover(idLocalDoAnexo: string, deslocamento: Deslocamento): Promise<boolean> {
+    if (this.trocandoOrdem() || !this.podeEditar()) return false;
+    const geracao = this.store.geracao();
+    this.geracaoDaTroca.set(geracao);
+    this.ordemRecusada.set(null);
+    try {
+      const guardou = await this.lista.enfileirar(() =>
+        this.gravarOrdem(idLocalDoAnexo, deslocamento),
+      );
+      if (guardou === false && geracao === this.store.geracao()) await this.lista.reler();
+      return guardou === true && geracao === this.store.geracao();
+    } finally {
+      if (this.geracaoDaTroca() === geracao) this.geracaoDaTroca.set(null);
+    }
+  }
+
+  /** `null` quando não havia o que gravar ou o processo em tela já é outro. */
+  private async gravarOrdem(id: string, deslocamento: Deslocamento): Promise<boolean | null> {
+    const processoId = this.store.processoSeletivoId();
+    const ordenados = trocarPosicao(this.anexos(), id, deslocamento);
+    if (!processoId || !ordenados || !this.podeEditar()) return null;
+    const geracao = this.store.geracao();
+    try {
+      const resposta = await this.enviarOrdem(processoId, ordenados);
+      return geracao === this.store.geracao() ? this.aplicarOrdem(resposta, ordenados) : null;
+    } catch (erro) {
+      if (geracao !== this.store.geracao()) return null;
+      return this.recusarOrdem(ordenados, this.mensagens.mensagemDaFalha(erro));
+    }
+  }
+
+  private enviarOrdem(processoId: string, ordenados: readonly AnexoDoEdital[]) {
+    const pedido = pedidoDaNovaOrdem(ordenados);
+    return firstValueFrom(this.api.definirAnexosDoEdital(processoId, pedido));
+  }
+
+  private aplicarOrdem(
+    resposta: ApiResult<readonly AnexoDoEditalDto[]>,
+    ordenados: readonly AnexoDoEdital[],
+  ): boolean {
+    if (!isApiOk(resposta))
+      return this.recusarOrdem(ordenados, this.mensagens.resolve(resposta.problem).title);
+    this.atualizar(reconciliarAnexos(resposta.data, this.anexos(), []));
+    return true;
+  }
+
+  private recusarOrdem(ordenados: readonly AnexoDoEdital[], motivo: string): false {
+    this.ordemRecusada.set({
+      geracao: this.store.geracao(),
+      pedida: ordenados.map((anexo) => anexo.id),
+      aviso: `A nova ordem dos anexos não foi guardada. ${motivo}`,
+    });
+    return false;
+  }
+
+  /** Some quando a releitura mostra que o servidor ficou com a ordem pedida. */
+  private avisoDaOrdem(): string[] {
+    const recusada = this.ordemRecusada();
+    if (!recusada || recusada.geracao !== this.store.geracao()) return [];
+    const atual = this.anexos();
+    const guardada = recusada.pedida.every((id, posicao) => atual[posicao]?.id === id);
+    return guardada ? [] : [recusada.aviso];
   }
 
   async retirar(idLocalDoAnexo: string): Promise<void> {

@@ -1,3 +1,5 @@
+import type { ArquivoEmEnvio } from '@uniplus/shared-ui/components';
+
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 
@@ -27,6 +29,16 @@ export const EXTENSOES_DO_ANEXO = [...TIPO_DE_MIDIA_POR_EXTENSAO.keys()]
 
 export function envioEmAndamento({ fase }: AnexoDoEdital): boolean {
   return fase === 'iniciando' || fase === 'enviando' || fase === 'confirmando';
+}
+
+/** A fase que a lista de envio mostra: `encerrado` é o anexo que só resta retirar. */
+export function faseDoItem(anexo: AnexoDoEdital): ArquivoEmEnvio['fase'] {
+  const codigo = anexo.noServidor?.situacao.codigo;
+  return codigo === 'RECUSADO' ||
+    codigo === 'REENVIO_NECESSARIO' ||
+    (codigo === 'PENDENTE' && !anexo.envioEmAberto)
+    ? 'encerrado'
+    : anexo.fase;
 }
 
 /** A extensão do arquivo em minúsculas e sem o ponto; vazia quando não há. */
