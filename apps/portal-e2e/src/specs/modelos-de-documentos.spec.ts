@@ -43,6 +43,22 @@ async function caixaVisivel(elemento: Locator) {
   return caixa;
 }
 
+async function medirArquivosDoCartao(page: Page, largura: number) {
+  await page.setViewportSize({ width: largura, height: 720 });
+  await abrir(page, 200, modelos);
+  const cartao = page.getByRole('article');
+  const lista = await caixaVisivel(cartao.locator('.cartao-com-arquivos__lista'));
+  const arquivos = cartao.locator('.cartao-com-arquivos__arquivo');
+  await expect(arquivos).toHaveCount(2);
+  const caixas = [];
+  for (const arquivo of await arquivos.all()) {
+    const botao = await caixaVisivel(arquivo.getByRole('link'));
+    const tamanho = await caixaVisivel(arquivo.locator('.cartao-com-arquivos__tamanho'));
+    caixas.push({ botao, tamanho });
+  }
+  return { lista, caixas };
+}
+
 test('consulta modelos sem login e baixa cada arquivo', async ({ page }) => {
   await abrir(page, 200, modelos);
   const cartao = page.getByRole('article').filter({ hasText: 'Declaração de renda familiar' });
@@ -139,15 +155,8 @@ test('mantém os textos, botões e tamanhos dentro do cartão a 320 px', async (
 
 for (const largura of [320, 767]) {
   test(`empilha o tamanho abaixo do botão em ${largura} px`, async ({ page }) => {
-    await page.setViewportSize({ width: largura, height: 720 });
-    await abrir(page, 200, modelos);
-    const cartao = page.getByRole('article');
-    const lista = await caixaVisivel(cartao.locator('.cartao-com-arquivos__lista'));
-    const arquivos = cartao.locator('.cartao-com-arquivos__arquivo');
-    await expect(arquivos).toHaveCount(2);
-    for (const arquivo of await arquivos.all()) {
-      const botao = await caixaVisivel(arquivo.getByRole('link'));
-      const tamanho = await caixaVisivel(arquivo.locator('.cartao-com-arquivos__tamanho'));
+    const { lista, caixas } = await medirArquivosDoCartao(page, largura);
+    for (const { botao, tamanho } of caixas) {
       expect(Math.abs(botao.x - lista.x)).toBeLessThanOrEqual(2);
       expect(Math.abs(botao.width - lista.width)).toBeLessThanOrEqual(2);
       expect(tamanho.y).toBeGreaterThanOrEqual(botao.y + botao.height - 1);
@@ -160,15 +169,8 @@ for (const largura of [320, 767]) {
 
 for (const largura of [768, 1366]) {
   test(`mantém o tamanho ao lado do botão em ${largura} px`, async ({ page }) => {
-    await page.setViewportSize({ width: largura, height: 720 });
-    await abrir(page, 200, modelos);
-    const cartao = page.getByRole('article');
-    const lista = await caixaVisivel(cartao.locator('.cartao-com-arquivos__lista'));
-    const arquivos = cartao.locator('.cartao-com-arquivos__arquivo');
-    await expect(arquivos).toHaveCount(2);
-    for (const arquivo of await arquivos.all()) {
-      const botao = await caixaVisivel(arquivo.getByRole('link'));
-      const tamanho = await caixaVisivel(arquivo.locator('.cartao-com-arquivos__tamanho'));
+    const { lista, caixas } = await medirArquivosDoCartao(page, largura);
+    for (const { botao, tamanho } of caixas) {
       expect(botao.width).toBeLessThan(lista.width - 2);
       expect(tamanho.x).toBeGreaterThanOrEqual(botao.x + botao.width - 1);
       expect(tamanho.y + tamanho.height).toBeGreaterThan(botao.y);
