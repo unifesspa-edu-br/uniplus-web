@@ -35,7 +35,7 @@ function opcoesDeCurso(cursos: readonly CursoEscolhido[]): MinhaInscricaoDto['op
   }));
 }
 
-function motivoInformado(
+export function motivoInformado(
   motivo: RascunhoSemContinuar['motivo'],
 ): MinhaInscricaoDto['motivoDasInscricoesFechadas'] {
   return {
@@ -108,4 +108,31 @@ export async function simularMinhasInscricoes(
   inscricoes: readonly MinhaInscricaoDto[],
 ): Promise<void> {
   await page.route(CAMINHO_DA_LISTA, (rota) => responderLista(rota, inscricoes));
+}
+
+export const INSCRICAO_SIMULADA_ID = '0199e000-0000-7000-8000-0000000000e1';
+export const PROCESSO_SIMULADO_ID = '0199e000-0000-7000-8000-000000000001';
+
+const IDENTIFICACAO_SIMULADA = {
+  inscricaoId: INSCRICAO_SIMULADA_ID,
+  processoSeletivoId: PROCESSO_SIMULADO_ID,
+  nomeDoProcesso: 'Processo de teste',
+  opcoesDeCurso: [],
+  canceladaEm: null,
+  motivoDoCancelamento: null,
+  motivoDasInscricoesFechadas: null,
+};
+
+/** Inscrição do processo simulado, com ações e identificadores do contrato. */
+export function inscricaoSimulada(enviada = false): MinhaInscricaoDto {
+  return {
+    ...IDENTIFICACAO_SIMULADA,
+    numeroInscricao: enviada ? '2027-000001' : null,
+    situacao: {
+      codigo: (enviada ? 'ENVIADA' : 'RASCUNHO') as SituacaoInscricaoCodigo,
+      rotulo: enviada ? 'Enviada' : 'Rascunho',
+    },
+    acoes: { ...SEM_ACOES, podeContinuar: !enviada, podeCorrigir: enviada },
+    numeroDoUltimoComprovante: enviada ? 7 : null,
+  };
 }
