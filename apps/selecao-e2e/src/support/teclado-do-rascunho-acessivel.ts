@@ -25,7 +25,8 @@ async function escrever(page: Page, seletor: string, valor: string): Promise<voi
 /**
  * A ordem de dia e mês e o relógio de 12 ou 24 horas do campo nativo seguem o idioma da máquina.
  * Por isso as datas têm dia igual ao mês e os horários ficam antes do meio-dia, com o `A` que o
- * relógio de 12 horas exige e o de 24 horas ignora.
+ * relógio de 12 horas exige e o de 24 horas ignora. Só o Chromium precisa avançar com seta
+ * após a data e os minutos; o Firefox avança sozinho.
  */
 async function informarData(
   page: Page,
@@ -41,9 +42,10 @@ async function informarData(
 }
 
 async function informarHoraDaManha(page: Page, horaEMinuto: string): Promise<void> {
-  await page.keyboard.press('ArrowRight');
+  const chromium = page.context().browser()?.browserType().name() === 'chromium';
+  if (chromium) await page.keyboard.press('ArrowRight');
   await page.keyboard.type(horaEMinuto);
-  await page.keyboard.press('ArrowRight');
+  if (chromium) await page.keyboard.press('ArrowRight');
   await page.keyboard.type('A');
 }
 
