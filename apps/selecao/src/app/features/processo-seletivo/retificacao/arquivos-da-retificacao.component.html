@@ -89,21 +89,19 @@
       @for (anexo of arquivos.herdados(); track anexo.chave; let indice = $index) {
         @let campoNome = 'anexos[' + indice + '].nome';
         @let campoDocumento = 'anexos[' + indice + '].documentoId';
+        @let comProblema =
+          faltasDe(campoNome).length ||
+          faltasDe(campoDocumento).length ||
+          arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.nome').length ||
+          arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.documentoId').length;
         <li>
           <label [for]="identificadorDoAnexo(indice)">Nome do anexo {{ anexo.arquivo }}</label>
           <input
             class="input"
             [id]="identificadorDoAnexo(indice)"
             [formControl]="arquivos.formulario.controls.herdados.at(indice).controls.nome"
-            [attr.aria-invalid]="
-              faltasDe(campoNome).length ||
-              faltasDe(campoDocumento).length ||
-              arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.nome').length ||
-              arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.documentoId').length
-                ? 'true'
-                : null
-            "
-            [attr.aria-describedby]="'retificacao-herdado-erros-' + indice"
+            [attr.aria-invalid]="comProblema ? 'true' : null"
+            [attr.aria-describedby]="comProblema ? 'retificacao-herdado-erros-' + indice : null"
           />
           <div [id]="'retificacao-herdado-erros-' + indice">
             @for (falta of faltasDe(campoNome); track $index) {

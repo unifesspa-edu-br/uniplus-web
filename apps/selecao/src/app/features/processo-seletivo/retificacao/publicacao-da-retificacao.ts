@@ -1,4 +1,4 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal } from '@angular/core';
 import { recusasDoProblema } from '@uniplus/shared-core/http';
 import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
@@ -19,7 +19,7 @@ export class PublicacaoDaRetificacao {
     ...this.ato.faltas(),
     ...this.arquivos.faltas(),
   ]);
-  readonly recusas = computed(() => {
+  readonly recusas = linkedSignal(() => {
     const estado = this.envio.estado();
     return estado.estado === 'recusado' || estado.estado === 'versaoMudou'
       ? recusasDoProblema(estado.problema).deCampo
@@ -41,6 +41,7 @@ export class PublicacaoDaRetificacao {
     };
   }
   limpar(): void {
+    this.recusas.set([]);
     this.ato.limpar();
     this.arquivos.limpar();
   }
