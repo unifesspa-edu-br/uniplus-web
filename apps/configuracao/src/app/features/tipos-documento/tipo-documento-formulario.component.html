@@ -119,29 +119,6 @@
         }
       </label>
 
-      @let erroEquivalente = erroDoCampo('tipoEquivalente');
-      <label class="field form-grid__full" [class.is-error]="erroEquivalente">
-        <span class="field__label">Tipo equivalente</span>
-        <input
-          class="input cfg-input-uppercase"
-          type="text"
-          formControlName="tipoEquivalente"
-          [attr.aria-invalid]="erroEquivalente ? 'true' : null"
-          [attr.aria-describedby]="
-            erroEquivalente
-              ? 'cfg-tdoc-equivalente-dica cfg-tdoc-equivalente-erro'
-              : 'cfg-tdoc-equivalente-dica'
-          "
-        />
-        <span class="field__hint" id="cfg-tdoc-equivalente-dica">
-          Código de outro tipo equivalente (apenas rótulo classificatório, sem vínculo). Não pode
-          ser igual ao próprio código.
-        </span>
-        @if (erroEquivalente) {
-          <span class="field__error" id="cfg-tdoc-equivalente-erro">{{ erroEquivalente }}</span>
-        }
-      </label>
-
       <fieldset class="field form-grid__full">
         <legend class="field__label">Formatos aceitos</legend>
         <div class="cfg-tipo-documento-formatos">

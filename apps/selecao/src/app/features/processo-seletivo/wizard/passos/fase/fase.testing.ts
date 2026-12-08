@@ -132,7 +132,7 @@ export const TIPOS_DOCUMENTO = [
     categoria: 'IDENTIFICACAO',
     formatosAceitos: 'pdf,jpg',
     tamanhoMaximoMb: 10,
-    tipoEquivalente: null,
+
     classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
     finalidadeTratamento: 'Conferir a identidade do candidato.',
     hipoteseLegal: codigoComRotulo(

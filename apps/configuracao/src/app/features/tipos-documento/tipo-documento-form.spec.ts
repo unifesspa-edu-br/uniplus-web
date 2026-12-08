@@ -15,7 +15,7 @@ const dadosParaComando = {
   codigo: ' NOVO ',
   nome: ' Nome ',
   descricao: '  ',
-  tipoEquivalente: '',
+
   finalidadeTratamento: ' Finalidade ',
 };
 
@@ -36,7 +36,7 @@ describe('formulário de tipo de documento', () => {
       codigo: 'X'.repeat(51),
       nome: 'x',
       descricao: 'x'.repeat(1001),
-      tipoEquivalente: 'X'.repeat(51),
+
       finalidadeTratamento: 'x'.repeat(501),
     });
     const erros = (nome: keyof typeof form.controls) =>
@@ -44,7 +44,7 @@ describe('formulário de tipo de documento', () => {
     expect(erros('codigo')).toContain('maxlength');
     expect(erros('nome')).toEqual(['minlength']);
     expect(erros('descricao')).toEqual(['maxlength']);
-    expect(erros('tipoEquivalente')).toEqual(['maxlength']);
+
     expect(erros('finalidadeTratamento')).toEqual(['maxlength']);
   });
 
@@ -60,16 +60,6 @@ describe('formulário de tipo de documento', () => {
       tamanho.setValue(valor);
       expect(tamanho.valid, String(valor)).toBe(valido);
     }
-  });
-
-  it('o tipo equivalente invalida o grupo só na grafia exata do código', () => {
-    const form = criarFormularioDeTipoDocumento();
-    form.patchValue({ codigo: 'RG', tipoEquivalente: 'rg' });
-    expect(form.hasError('tipoEquivalenteIgualAoCodigo')).toBe(false);
-    form.patchValue({ tipoEquivalente: 'RG' });
-    expect(form.hasError('tipoEquivalenteIgualAoCodigo')).toBe(true);
-    form.patchValue({ tipoEquivalente: 'CIN' });
-    expect(form.hasError('tipoEquivalenteIgualAoCodigo')).toBe(false);
   });
 
   it('carrega o tipo no formulário e apara os textos nos comandos', () => {
@@ -92,7 +82,7 @@ describe('formulário de tipo de documento', () => {
       codigo: ' NOVO ',
       nome: 'Nome',
       descricao: null,
-      tipoEquivalente: null,
+
       finalidadeTratamento: 'Finalidade',
       formatosAceitos: 'pdf,jpg',
     });
@@ -103,10 +93,10 @@ describe('formulário de tipo de documento', () => {
     const valores = valoresDoTipoDocumento({
       ...rg,
       descricao: null,
-      tipoEquivalente: null,
+
       formatosAceitos: null,
     });
-    expect(valores).toMatchObject({ descricao: '', tipoEquivalente: '', formatoPdf: false });
+    expect(valores).toMatchObject({ descricao: '', formatoPdf: false });
   });
 
   describe('formatos aceitos', () => {
@@ -142,7 +132,7 @@ describe('formulário de tipo de documento', () => {
 
   it('liga o campo recusado pelo servidor ao controle, ignorando o desconhecido', () => {
     expect(controleDoCampoDoServidor('TamanhoMaximoMb')).toBe('tamanhoMaximoMb');
-    expect(controleDoCampoDoServidor('tipoEquivalente')).toBe('tipoEquivalente');
+
     expect(controleDoCampoDoServidor('Desconhecido')).toBeNull();
   });
 });

@@ -114,19 +114,6 @@ describe('TiposDocumentoPage — recusas do servidor ao salvar', () => {
     expect(p.erros).not.toHaveBeenCalled();
   });
 
-  it.each([
-    'uniplus.configuracao.tipo_documento.tipo_equivalente_igual_codigo',
-    'uniplus.configuracao.tipo_documento.tipo_equivalente_tamanho',
-  ])('a recusa do tipo equivalente (%s) aparece no campo e o foca', async (codigo) => {
-    p = await montarPagina([]);
-    await p.abrirCadastro();
-    (await p.enviar()).flush(...recusaDeCampo('tipoEquivalente', 'Equivalente recusado.', codigo));
-    await p.propagar();
-    await p.propagar();
-    expect(p.campo('tipoEquivalente').getAttribute('aria-invalid')).toBe('true');
-    expect(document.activeElement).toBe(p.campo('tipoEquivalente'));
-  });
-
   it('o código duplicado (409) vai ao campo, renova a chave e mantém o formulário aberto', async () => {
     p = await montarPagina([rg]);
     await p.abrirCadastro();

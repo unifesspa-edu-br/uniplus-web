@@ -1,10 +1,4 @@
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import {
   classificacaoEscolhida,
   hipoteseEscolhida,
@@ -50,7 +44,7 @@ export interface TipoDocumentoForm {
   categoria: FormControl<string>;
   nome: FormControl<string>;
   descricao: FormControl<string>;
-  tipoEquivalente: FormControl<string>;
+
   formatoPdf: FormControl<boolean>;
   formatoJpeg: FormControl<boolean>;
   formatoPng: FormControl<boolean>;
@@ -73,41 +67,25 @@ const TAMANHO_MAXIMO_MB_MINIMO = 1;
 
 const MENSAGEM_DE_FORMATO = textoDoFormatoDoCodigo(LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO);
 const MENSAGEM_DO_TAMANHO_MINIMO = 'Deve ser um inteiro positivo (≥ 1).';
-const MENSAGEM_DA_AUTO_EQUIVALENCIA = 'O tipo equivalente não pode ser igual ao próprio código.';
-
-/** Erro do grupo: o tipo equivalente repete o código do próprio tipo. */
-const IGUAL_AO_CODIGO = 'tipoEquivalenteIgualAoCodigo';
 
 const CAMPOS: ReadonlySet<string> = new Set<keyof TipoDocumentoForm>([
   'codigo',
   'categoria',
   'nome',
   'descricao',
-  'tipoEquivalente',
+
   'tamanhoMaximoMb',
   'classificacaoProtecao',
   'hipoteseLegal',
   'finalidadeTratamento',
 ]);
 
-/**
- * O tipo equivalente repetir o código do próprio tipo é recusado pelo servidor (comparação
- * ordinal com o código já em caixa alta). O erro fica no grupo, e não no campo, porque depende dos
- * dois valores e o código também muda por sugestão, sem evento.
- */
-function tipoEquivalenteDiferenteDoCodigo(grupo: AbstractControl): ValidationErrors | null {
-  const equivalente = String(grupo.get('tipoEquivalente')?.value ?? '').trim();
-  const codigo = String(grupo.get('codigo')?.value ?? '')
-    .trim()
-    .toLocaleUpperCase('pt-BR');
-  return equivalente.length > 0 && equivalente === codigo ? { [IGUAL_AO_CODIGO]: true } : null;
-}
-
 export function criarFormularioDeTipoDocumento(): FormGroup<TipoDocumentoForm> {
-  return new FormGroup<TipoDocumentoForm>(
-    { ...controlesDoDocumento(), ...controlesDeFormato(), ...controlesDaProtecao() },
-    { validators: [tipoEquivalenteDiferenteDoCodigo] },
-  );
+  return new FormGroup<TipoDocumentoForm>({
+    ...controlesDoDocumento(),
+    ...controlesDeFormato(),
+    ...controlesDaProtecao(),
+  });
 }
 
 const textoOpcional = (maximo: number): FormControl<string> =>
@@ -141,7 +119,6 @@ function controlesDoDocumento() {
     categoria: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     nome: controleDoNome(),
     descricao: textoOpcional(DESCRICAO_TAMANHO_MAXIMO),
-    tipoEquivalente: textoOpcional(50),
   };
 }
 
@@ -177,7 +154,7 @@ export function valoresEmBrancoDoTipoDocumento(): ValoresDoTipoDocumento {
     categoria: '',
     nome: '',
     descricao: '',
-    tipoEquivalente: '',
+
     ...desserializarFormatosAceitos(null),
     tamanhoMaximoMb: null,
     classificacaoProtecao: '',
@@ -192,7 +169,7 @@ export function valoresDoTipoDocumento(tipo: TipoDocumentoDto): ValoresDoTipoDoc
     categoria: tipo.categoria,
     nome: tipo.nome,
     descricao: tipo.descricao ?? '',
-    tipoEquivalente: tipo.tipoEquivalente ?? '',
+
     ...desserializarFormatosAceitos(tipo.formatosAceitos),
     tamanhoMaximoMb: tipo.tamanhoMaximoMb,
     classificacaoProtecao: tipo.classificacaoProtecao.codigo,
@@ -214,7 +191,7 @@ export function comandoDeCriacao(form: FormGroup<TipoDocumentoForm>): CriarTipoD
     descricao: nullIfBlank(valor.descricao),
     formatosAceitos: serializarFormatosAceitos(valor),
     tamanhoMaximoMb: valor.tamanhoMaximoMb,
-    tipoEquivalente: nullIfBlank(valor.tipoEquivalente),
+
     classificacaoProtecao: classificacaoEscolhida(valor.classificacaoProtecao),
     hipoteseLegal: hipoteseEscolhida(valor.hipoteseLegal),
     finalidadeTratamento: valor.finalidadeTratamento.trim(),
@@ -272,16 +249,4 @@ export function mensagemDoCampo(controle: AbstractControl): string | null {
 /** A mensagem do código, com a regra de formato do cadastro. */
 export function mensagemDoCodigo(controle: FormControl<string>): string | null {
   return mensagemDeErroDoCampoComFormato(controle, MENSAGEM_DE_FORMATO);
-}
-
-/**
- * A mensagem do tipo equivalente: a do campo, ou a da auto-equivalência assim que a pessoa mexeu
- * no código ou nele.
- */
-export function mensagemDoTipoEquivalente(form: FormGroup<TipoDocumentoForm>): string | null {
-  const { codigo, tipoEquivalente } = form.controls;
-  const doCampo = mensagemDoCampo(tipoEquivalente);
-  if (doCampo !== null || !form.hasError(IGUAL_AO_CODIGO)) return doCampo;
-  const mexeu = tipoEquivalente.touched || tipoEquivalente.dirty || codigo.dirty || codigo.touched;
-  return mexeu ? MENSAGEM_DA_AUTO_EQUIVALENCIA : null;
 }

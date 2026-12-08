@@ -63,7 +63,6 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
         'RG',
         'Documento de identificação civil.',
         'Identificação',
-        'CIN',
         'pdf,jpg',
         '10 MB',
         'Pessoal',
@@ -132,7 +131,7 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
         (d: HTMLElement) => d.textContent?.replace(/\s+/gu, ''),
       );
       expect(linhas).toContain('Tamanhomáximo—');
-      expect(linhas).toContain('Tipoequivalente—');
+      expect(linhas).not.toContain('Tipoequivalente');
     });
 
     it('ao editar o tipo devolvido, o formulário explica a decisão e não oferece o aceite', async () => {

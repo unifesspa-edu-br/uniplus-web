@@ -22,7 +22,7 @@ const tipo = (id: string, protecaoAprovada: boolean): TipoDocumentoDto => ({
   categoria: 'SAUDE',
   formatosAceitos: null,
   tamanhoMaximoMb: null,
-  tipoEquivalente: null,
+
   classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.SENSIVEL, 'Sensível'),
   finalidadeTratamento: 'Conferir o laudo do candidato.',
   hipoteseLegal: codigoComRotulo(HipoteseLegalTratamentoCodigo.TUTELA_DA_SAUDE, 'Tutela da saúde'),

@@ -21,7 +21,6 @@ const limitesDosCampos = [
   ['codigo', 51, 'Informe no máximo 50 caracteres.'],
   ['nome', 201, 'Informe no máximo 200 caracteres.'],
   ['descricao', 1001, 'Informe no máximo 1000 caracteres.'],
-  ['tipoEquivalente', 51, 'Informe no máximo 50 caracteres.'],
   ['finalidadeTratamento', 501, 'Informe no máximo 500 caracteres.'],
 ] as const;
 
@@ -119,39 +118,14 @@ describe('TiposDocumentoPage — formulário', () => {
       expect(document.activeElement).toBe(p.campo('codigo'));
     });
   });
-  describe('tipo equivalente', () => {
-    it('igual ao próprio código é recusado no cliente, e o foco vai ao campo', async () => {
-      p = await montarPagina([]);
-      await p.abrirCadastro();
-      p.preencher('codigo', 'RG');
-      p.preencher('tipoEquivalente', 'RG');
-      await p.enviarSemRequisicao();
-      expect(mensagem('tipoEquivalente')).toBe(
-        'O tipo equivalente não pode ser igual ao próprio código.',
-      );
-      expect(document.activeElement).toBe(p.campo('tipoEquivalente'));
-    });
-    it('a recusa aparece assim que o código passa a repetir o equivalente', async () => {
-      p = await montarPagina([]);
-      await p.abrirCadastro();
-      p.preencher('tipoEquivalente', 'DECLARACAO_DE_RENDA');
-      p.preencher('codigo', 'DECLARACAO_DE_RENDA');
-      await p.propagar();
-      expect(mensagem('tipoEquivalente')).toContain('não pode ser igual');
-      p.preencher('codigo', 'DECLARACAO_RENDA');
-      await p.propagar();
-      expect(mensagem('tipoEquivalente')).toBeUndefined();
-    });
-    it('diferente do código não gera erro e o envio segue', async () => {
-      p = await montarPagina([]);
-      await p.abrirCadastro();
-      p.preencher('codigo', 'RG');
-      p.preencher('tipoEquivalente', 'CIN');
-      const post = await p.enviar();
-      expect(post.request.body).toMatchObject({ codigo: 'RG', tipoEquivalente: 'CIN' });
-      post.flush(...criado());
-      await p.recarregarCom([rg]);
-    });
+  it('cria o documento sem o campo de tipo equivalente', async () => {
+    p = await montarPagina([]);
+    await p.abrirCadastro();
+    expect(p.elemento('ui-drawer').querySelector('[formControlName="tipoEquivalente"]')).toBeNull();
+    const post = await p.enviar();
+    expect(post.request.body).not.toHaveProperty('tipoEquivalente');
+    post.flush(...criado());
+    await p.recarregarCom([rg]);
   });
   describe('tamanho máximo', () => {
     it.each(['0', '-5'])(

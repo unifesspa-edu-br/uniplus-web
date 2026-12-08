@@ -70,7 +70,7 @@ export const TIPOS = [
     categoria: 'IDENTIFICACAO',
     formatosAceitos: 'pdf,jpg',
     tamanhoMaximoMb: 10,
-    tipoEquivalente: 'CIN',
+
     criadoEm: '2026-06-10T12:00:00Z',
     protecaoAprovada: true,
     ...PROTECAO,
@@ -83,7 +83,7 @@ export const TIPOS = [
     categoria: 'SAUDE',
     formatosAceitos: 'pdf,jpg,png,tiff',
     tamanhoMaximoMb: null,
-    tipoEquivalente: null,
+
     criadoEm: '2026-06-11T12:00:00Z',
     protecaoAprovada: false,
     ...PROTECAO,
