@@ -231,6 +231,15 @@ describe('RascunhosImportadosComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('[role="alert"]')).toHaveLength(1);
   });
 
+  it('anuncia o assunto dos rascunhos durante a nova tentativa', () => {
+    const pendente = new Subject<ReturnType<typeof falha>>();
+    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(pendente);
+    const fixture = montar();
+    tentarNovamente(fixture.nativeElement as HTMLElement);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Recarregando rascunhos importados…');
+  });
+
   it('mantém o botão focável durante a leitura e anuncia outra falha', async () => {
     const resposta = new Subject<ReturnType<typeof falha>>();
     listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(resposta);

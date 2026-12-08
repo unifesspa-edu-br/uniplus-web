@@ -26,7 +26,7 @@
         Tentar de novo
       </button>
     }
-    <ui-situacao-da-nova-tentativa [fase]="leitura.fase()" assunto="rascunhos importados" />
+    <ui-situacao-da-nova-tentativa [fase]="leitura.fase()" [assunto]="leitura.assunto" />
     @if (itens().length > 0) {
       <div class="table-responsive">
         <table>
