@@ -11,7 +11,9 @@ export async function abrirOAssistente(page: Page, processoId: string): Promise<
 
 export async function abrirAFaseDeInscricao(page: Page, testInfo: TestInfo): Promise<void> {
   await irAoPasso(page, 'Cronograma', testInfo);
-  await page.locator('.fase-alternar').filter({ hasText: 'Inscrição' }).first().click();
+  const fase = page.locator('.fase-alternar').filter({ hasText: 'Inscrição' }).first();
+  await expect(fase).toBeVisible({ timeout: 5_000 });
+  if ((await fase.getAttribute('aria-expanded')) !== 'true') await fase.click();
   await expect(page.getByLabel('Documento a exigir')).toBeVisible();
 }
 
@@ -25,8 +27,10 @@ export async function exigirDocumentoComNorma(page: Page, nome: string): Promise
   await page.getByLabel('Identificação da norma').first().selectOption({ label: 'Resolvida' });
 }
 
-async function abrirOsCamposDoDocumento(page: Page, nome: string): Promise<void> {
+export async function abrirOsCamposDoDocumento(page: Page, nome: string): Promise<void> {
   const alternar = page.locator('.doc-conferencia__alternar').filter({ hasText: nome });
+  await expect(alternar).toHaveCount(1);
+  await expect(alternar).toBeVisible();
   if ((await alternar.getAttribute('aria-expanded')) !== 'true') await alternar.click();
 }
 
