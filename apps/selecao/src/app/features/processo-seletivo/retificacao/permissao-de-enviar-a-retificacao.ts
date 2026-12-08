@@ -11,6 +11,7 @@ import {
   DocumentosEAtosDoProcessoApi,
   type DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
+import { problemaDeRespostaInesperada } from './problema-de-resposta-inesperada';
 
 export const TEXTO_SEM_PERMISSAO_DE_ENVIAR_A_RETIFICACAO =
   'Você pode preencher e conferir esta retificação, mas não enviá-la: o envio exige a permissão de publicar o processo na unidade responsável. O que você preencher não é gravado nem passa para outra pessoa.';
@@ -109,11 +110,5 @@ function desfecho(
 }
 
 function problemaInesperado(status = 0): ProblemDetails {
-  return {
-    type: 'about:blank',
-    title: 'Não foi possível conferir a permissão.',
-    status,
-    code: CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE,
-    traceId: '',
-  };
+  return problemaDeRespostaInesperada('Não foi possível conferir a permissão.', status);
 }

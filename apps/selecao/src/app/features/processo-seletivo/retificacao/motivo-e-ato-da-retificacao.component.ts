@@ -9,7 +9,11 @@ import {
 import { LeituraDeCatalogo } from '../wizard/passos/cronograma/catalogos/leitura-de-catalogo';
 import { excessoDeComprimento } from '../wizard/passos/revisao/comando-de-publicacao';
 import { rotuloDoTipoDeAto } from '../wizard/passos/revisao/itens-do-ato';
-import { AtoDaRetificacaoEmEdicao, excessoDoMotivo } from './ato-da-retificacao-em-edicao';
+import {
+  AtoDaRetificacaoEmEdicao,
+  excessoDoMotivo,
+  LIMITE_DO_MOTIVO,
+} from './ato-da-retificacao-em-edicao';
 
 type Campo =
   | 'motivo'
@@ -31,6 +35,7 @@ type Campo =
 export class MotivoEAtoDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
+  protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
   protected readonly edicao = inject(AtoDaRetificacaoEmEdicao);
   private readonly api = inject(TiposAtoApi);
   protected readonly tipos = signal<readonly TipoAtoPublicadoDto[]>([]);

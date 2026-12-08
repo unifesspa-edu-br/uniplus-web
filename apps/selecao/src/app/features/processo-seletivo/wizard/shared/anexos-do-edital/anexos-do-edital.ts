@@ -40,6 +40,16 @@ export function tipoDeMidiaDoAnexo(nomeArquivo: string): string | null {
   return TIPO_DE_MIDIA_POR_EXTENSAO.get(extensaoDoArquivo(nomeArquivo)) ?? null;
 }
 
+export function tipoDeMidiaDoPdf(nomeArquivo: string): string | null {
+  return extensaoDoArquivo(nomeArquivo) === 'pdf' ? 'application/pdf' : null;
+}
+
+export function excessoDeAnexos(quantidade: number): string | null {
+  return quantidade > LIMITE_DE_ANEXOS
+    ? `O edital aceita no máximo ${LIMITE_DE_ANEXOS} anexos.`
+    : null;
+}
+
 /** O nome com que o anexo começa: o do arquivo, sem a extensão, que o servidor acrescenta. */
 export function nomeInicialDoAnexo(nomeArquivo: string): string {
   const ponto = nomeArquivo.lastIndexOf('.');
@@ -101,10 +111,9 @@ const ANEXO_NAO_ENVIADO_POR_COMPLETO =
  * de o operador confirmar o único clique do wizard que não se desfaz.
  */
 export function mensagensDosAnexos(anexos: readonly AnexoDoEdital[]): string[] {
+  const excesso = excessoDeAnexos(anexos.length);
   return [
-    ...(anexos.length > LIMITE_DE_ANEXOS
-      ? [`O edital aceita no máximo ${LIMITE_DE_ANEXOS} anexos.`]
-      : []),
+    ...(excesso ? [excesso] : []),
     ...(anexos.some((anexo) => !anexoConfirmado(anexo)) ? [ANEXO_NAO_ENVIADO_POR_COMPLETO] : []),
     ...anexos.filter(anexoConfirmado).flatMap(recusaDoNomeComoMensagem),
   ];

@@ -13,6 +13,7 @@ import {
 type Ato = WizardDraft['publicacao']['ato'];
 type Falta = Pick<RecusaDoProblema, 'campo' | 'mensagem'>;
 const EXCESSO_DO_MOTIVO = 'O motivo passa de 1000 caracteres, que é o limite do registro.';
+export const LIMITE_DO_MOTIVO = 1000;
 
 @Injectable()
 export class AtoDaRetificacaoEmEdicao {
@@ -32,7 +33,8 @@ export class AtoDaRetificacaoEmEdicao {
     dataDoAto: this.dataDoAto(),
     assinante: this.assinante(),
   }));
-  readonly comprimentoDoMotivo = computed(() => this.motivo().trim().normalize('NFC').length);
+  readonly motivoNormalizado = computed(() => normalizarMotivo(this.motivo()));
+  readonly comprimentoDoMotivo = computed(() => this.motivoNormalizado().length);
   readonly preenchido = computed(() =>
     [this.motivo(), this.numero(), ...Object.values(this.ato())].some((valor) => valor.length > 0),
   );
@@ -44,7 +46,7 @@ export class AtoDaRetificacaoEmEdicao {
 
   declaracao(): { motivo: string; ato: DadosDoAtoRequest; numero?: string } {
     return {
-      motivo: this.motivo().trim().normalize('NFC'),
+      motivo: this.motivoNormalizado(),
       ato: comoDadosDoAto(this.ato()),
       ...numeroDoPedido(this.numero()),
     };
@@ -58,14 +60,18 @@ export class AtoDaRetificacaoEmEdicao {
 }
 
 function faltasDoMotivo(motivo: string): Falta[] {
-  const comprimento = motivo.trim().normalize('NFC').length;
+  const comprimento = normalizarMotivo(motivo).length;
   if (comprimento === 0) return [{ campo: 'motivo', mensagem: 'Informe o motivo da retificação.' }];
   const mensagem = excessoDoMotivo(motivo);
   return mensagem === null ? [] : [{ campo: 'motivo', mensagem }];
 }
 
 export function excessoDoMotivo(motivo: string): string | null {
-  return motivo.trim().normalize('NFC').length > 1000 ? EXCESSO_DO_MOTIVO : null;
+  return normalizarMotivo(motivo).length > LIMITE_DO_MOTIVO ? EXCESSO_DO_MOTIVO : null;
+}
+
+function normalizarMotivo(motivo: string): string {
+  return motivo.trim().normalize('NFC');
 }
 
 function faltasDoNumero(numero: string): Falta[] {

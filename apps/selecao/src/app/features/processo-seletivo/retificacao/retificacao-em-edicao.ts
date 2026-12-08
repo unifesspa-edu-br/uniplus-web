@@ -8,7 +8,9 @@ import { campoDoInstante } from '../wizard/shared/fuso-institucional';
 import {
   datasAlteradas,
   editarData,
+  encontrarParte,
   listarDatas,
+  valoresIguais,
   type DataAlterada,
   type DatasDaParte,
 } from './datas-da-retificacao';
@@ -102,20 +104,6 @@ export class RetificacaoEmEdicao {
 
 function reservasDaBase(base: VersaoBaseDaRetificacao): ReservasDeChaves {
   return { original: base.documento, criadas: [] };
-}
-
-function encontrarParte(
-  alteracao: DataAlterada,
-  partes: readonly DatasDaParte[],
-): DatasDaParte | undefined {
-  return partes.find((parte) => parte.parte === alteracao.parte && parte.chave === alteracao.chave);
-}
-
-function valoresIguais(
-  primeiro: string | null | undefined,
-  segundo: string | null | undefined,
-): boolean {
-  return (primeiro ?? null) === (segundo ?? null);
 }
 
 function mudancaNaBase(

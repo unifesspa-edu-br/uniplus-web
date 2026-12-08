@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import {
   ChaveDeSubstituicao,
+  comChave,
   isApiOk,
   type ApiFailure,
   type ProblemDetails,
@@ -13,11 +13,9 @@ export type EstadoDoEnvioDaRetificacao =
   | { readonly estado: 'enviando' }
   | {
       readonly estado: 'naoConfirmado';
-      readonly titulo: string;
-      readonly detalhe: string | undefined;
-      readonly codigo: string;
+      readonly problema: ProblemDetails;
     }
-  | { readonly estado: 'versaoMudou'; readonly falha: ApiFailure }
+  | { readonly estado: 'versaoMudou'; readonly problema: ProblemDetails }
   | { readonly estado: 'recusado'; readonly problema: ProblemDetails }
   | { readonly estado: 'concluido'; readonly etag: string | null };
 
@@ -30,7 +28,7 @@ interface EnvioGuardado {
 @Injectable()
 export class EnvioDaRetificacao {
   private readonly api = inject(RetificacaoDoProcessoApi);
-  private readonly chave = new ChaveDeSubstituicao();
+  private chave = new ChaveDeSubstituicao();
   private readonly estadoInterno = signal<EstadoDoEnvioDaRetificacao>({ estado: 'parado' });
   private envioGuardado: EnvioGuardado | null = null;
   private geracao = 0;
@@ -59,43 +57,35 @@ export class EnvioDaRetificacao {
   reiniciar(): void {
     this.geracao++;
     this.envioGuardado = null;
-    this.chave.renovar();
+    this.chave = new ChaveDeSubstituicao();
     this.estadoInterno.set({ estado: 'parado' });
   }
 
   private async executar(envio: EnvioGuardado): Promise<void> {
     const geracao = ++this.geracao;
     this.estadoInterno.set({ estado: 'enviando' });
-    const contexto = this.chave.contextoPara(envio.pedido);
-    const resposta = await firstValueFrom(
-      this.api.retificar(envio.processoSeletivoId, envio.pedido, envio.etag, contexto),
+    const { resultado: resposta, inconclusiva } = await comChave(
+      this.chave,
+      envio.pedido,
+      (contexto) =>
+        this.api.retificar(envio.processoSeletivoId, envio.pedido, envio.etag, contexto),
     );
     if (geracao !== this.geracao) return;
-    if (!isApiOk(resposta)) return this.tratarFalha(resposta);
-    this.chave.renovar();
+    if (!isApiOk(resposta)) return this.tratarFalha(resposta, inconclusiva);
     this.envioGuardado = null;
     this.estadoInterno.set({ estado: 'concluido', etag: resposta.headers.get('ETag') });
   }
 
-  private tratarFalha(falha: ApiFailure): void {
-    if (this.chave.recusada(falha)) {
-      this.estadoInterno.set(falhaNaoConfirmada(falha.problem));
+  private tratarFalha(falha: ApiFailure, inconclusiva: boolean): void {
+    if (inconclusiva) {
+      this.estadoInterno.set({ estado: 'naoConfirmado', problema: falha.problem });
       return;
     }
     this.envioGuardado = null;
     this.estadoInterno.set(
       falha.problem.status === 412
-        ? { estado: 'versaoMudou', falha }
+        ? { estado: 'versaoMudou', problema: falha.problem }
         : { estado: 'recusado', problema: falha.problem },
     );
   }
-}
-
-function falhaNaoConfirmada(problema: ProblemDetails): EstadoDoEnvioDaRetificacao {
-  return {
-    estado: 'naoConfirmado',
-    titulo: problema.title,
-    detalhe: problema.detail,
-    codigo: problema.code,
-  };
 }

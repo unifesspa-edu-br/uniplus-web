@@ -9,7 +9,7 @@
       [attr.aria-describedby]="descricaoDoCampo('motivo')"
     ></textarea>
     <p id="retificacao-motivo-contador" aria-live="polite">
-      {{ edicao.comprimentoDoMotivo() }} de 1000 caracteres
+      {{ edicao.comprimentoDoMotivo() }} de {{ limiteDoMotivo }} caracteres
     </p>
     <div id="retificacao-motivo-erros">
       @for (falta of faltasDoCampo('motivo'); track $index) {
