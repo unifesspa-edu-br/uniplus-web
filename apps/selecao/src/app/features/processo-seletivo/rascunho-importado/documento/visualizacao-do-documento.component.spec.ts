@@ -5,6 +5,7 @@ import {
   type EsquemasDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
+import { escaparSegmento } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import { exemploDoContrato } from '../../wizard/documento/exemplos.testing';
 import { apresentarDocumento, idDoPonteiro } from './apresentacao-do-documento';
 import { resolverEsquema, rotuloDoContrato } from './rotulos-do-contrato';
@@ -23,7 +24,7 @@ function conferirPropriedades(
       ? (resolvido.items ?? {})
       : (resolvido.properties?.[nome] ?? {});
     if (nome === 'id' && resolverEsquema(declaracao, contexto.esquemas).readOnly) continue;
-    const ponteiro = `${contexto.ponteiro}/${nome.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+    const ponteiro = `${contexto.ponteiro}/${escaparSegmento(nome)}`;
     expect(
       identificadores.some((identificador) => identificador.endsWith(idDoPonteiro(ponteiro))),
     ).toBe(true);

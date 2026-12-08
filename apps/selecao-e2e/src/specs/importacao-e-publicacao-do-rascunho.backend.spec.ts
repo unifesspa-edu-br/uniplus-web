@@ -2,12 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { test, expect, type Browser, type Page, type Response } from '@playwright/test';
 import { arquivoComTexto } from '../support/arquivo-da-importacao';
-import { publicarEConferir } from '../fixtures/publicacao-do-rascunho';
+import {
+  procurarNasPaginas,
+  publicarEConferir,
+  rascunhos,
+} from '../fixtures/publicacao-do-rascunho';
 import { acharNaListagem, chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
 
 const PESSOA = 'betina.neves';
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
-const ENDERECO = '/api/selecao/rascunhos-de-processos-seletivos';
 const ARQUIVO = process.env['E2E_DOCUMENTO_DA_IMPORTACAO'];
 const CODIGO = 'uniplus.selecao.documento_da_configuracao.campo_desconhecido';
 
@@ -44,7 +47,7 @@ function documentoForaDoFormato(texto: string): string {
 }
 
 function respostaDaImportacao(resposta: Response): boolean {
-  return new URL(resposta.url()).pathname === ENDERECO && resposta.request().method() === 'POST';
+  return new URL(resposta.url()).pathname === rascunhos && resposta.request().method() === 'POST';
 }
 
 async function escolherArquivo(pagina: Page, texto: string): Promise<Response> {
@@ -67,7 +70,7 @@ async function escolherArquivoPeloTeclado(pagina: Page, texto: string): Promise<
 async function verificarArquivoCortado(pagina: Page, texto: string): Promise<void> {
   const pedidos: string[] = [];
   pagina.on('request', (pedido) => {
-    if (new URL(pedido.url()).pathname === ENDERECO && pedido.method() === 'POST')
+    if (new URL(pedido.url()).pathname === rascunhos && pedido.method() === 'POST')
       pedidos.push(pedido.url());
   });
   await pagina
@@ -89,7 +92,7 @@ async function verificarRecusa(pagina: Page, texto: string, nome: string): Promi
   }
   const encontrado = await acharNaListagem<{ nome: string }>(
     PESSOA,
-    `${ENDERECO}?limit=100`,
+    `${rascunhos}?limit=100`,
     (item) => item.nome === nome,
   );
   expect(encontrado).toBeUndefined();
@@ -116,32 +119,21 @@ async function verificarCriacao(pagina: Page, texto: string, nome: string): Prom
 }
 
 async function verificarRascunhoNaLista(pagina: Page, nome: string, id: string): Promise<void> {
+  const resposta = pagina.waitForResponse(
+    (item) => new URL(item.url()).pathname === rascunhos && item.request().method() === 'GET',
+  );
   await pagina.goto('/processo-seletivo');
   const lista = pagina.getByRole('region', { name: 'Rascunhos importados' });
-  await procurarNaLista(pagina, nome);
+  const link = lista.getByRole('link', { name: nome, exact: true });
+  await procurarNasPaginas(lista, link, await resposta, rascunhos);
   await expect(lista.getByRole('link', { name: nome, exact: true })).toHaveAttribute(
     'href',
     `/processo-seletivo/rascunhos/${id}`,
   );
 }
 
-async function procurarNaLista(pagina: Page, nome: string): Promise<void> {
-  const lista = pagina.getByRole('region', { name: 'Rascunhos importados' });
-  await expect(lista).toHaveAttribute('aria-busy', 'false');
-  const link = lista.getByRole('link', { name: nome, exact: true });
-  const proximo = lista.getByRole('button', { name: 'Próximo', exact: true });
-  while ((await link.count()) === 0 && (await proximo.isEnabled())) {
-    const resposta = pagina.waitForResponse(
-      (item) => new URL(item.url()).pathname === ENDERECO && item.request().method() === 'GET',
-    );
-    await proximo.click();
-    expect((await resposta).status()).toBe(200);
-    await expect(lista).toHaveAttribute('aria-busy', 'false');
-  }
-}
-
 async function excluirRascunho(id: string): Promise<void> {
-  const caminho = `${ENDERECO}/${id}`;
+  const caminho = `${rascunhos}/${id}`;
   const leitura = await chamarApi(PESSOA, 'GET', caminho);
   // Publicado permanece no ambiente descartável; cada execução usa nome e identificador próprios.
   if (leitura.status === 404) return;

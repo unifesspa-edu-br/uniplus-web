@@ -65,7 +65,7 @@
 <button
   class="btn btn--primary"
   type="button"
-  [disabled]="impedido() || store.salvando() || operacoes.aguardaConfirmacao()"
+  [disabled]="publicacaoImpedida()"
   (click)="pedirConfirmacao()"
 >
   Publicar

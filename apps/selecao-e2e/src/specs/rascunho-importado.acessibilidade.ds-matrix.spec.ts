@@ -1,18 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { escolherArquivoDaImportacao } from '../support/arquivo-da-importacao';
-import { conferirAxe } from '../support/cenario-das-regras-de-comprovacao';
+import { conferirAcessibilidade } from '../support/cenario-das-regras-de-comprovacao';
 import { abrirLista } from '../support/lista-de-rascunhos';
 import { NOME, prepararRascunho } from '../support/api-do-rascunho-acessivel';
 import { abrirConfirmacao } from '../support/publicacao-do-rascunho-acessivel';
-import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
-
-async function conferirAcessibilidade(page: Page): Promise<void> {
-  await conferirAxe(page);
-  const medida = await medirTransbordoHorizontal(page);
-  expect(medida.documento).toBeLessThanOrEqual(1);
-  expect(medida.areaDeTrabalho).toBeLessThanOrEqual(1);
-}
 
 async function abrirRascunho(page: Page): Promise<void> {
   await page.goto(`/processo-seletivo/rascunhos/${PROCESSO_ID}`);

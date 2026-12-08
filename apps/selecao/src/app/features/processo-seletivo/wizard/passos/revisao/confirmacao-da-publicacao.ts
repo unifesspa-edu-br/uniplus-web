@@ -11,7 +11,7 @@ function periodoDeInscricao(
   fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): string {
   if (temFaseDeColetaInscricao(draft, fasePorId)) {
-    return `janela da fase ${janelaDaInscricao(draft, fasePorId)?.nome ?? ''} do cronograma`;
+    return `datas da fase ${janelaDaInscricao(draft, fasePorId)?.nome ?? ''} do cronograma`;
   }
   const { periodoInscricaoInicio, periodoInscricaoFim } = draft.publicacao;
   return `${periodoInscricaoInicio} até ${periodoInscricaoFim}`;

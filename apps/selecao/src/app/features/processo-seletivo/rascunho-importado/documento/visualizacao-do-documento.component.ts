@@ -8,10 +8,9 @@ import {
   inject,
   input,
 } from '@angular/core';
-import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import type { DocumentoDaConfiguracao, EsquemasDoDocumento } from '@uniplus/shared-data/selecao';
 import { segmentosDoPonteiro } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import { idDoPonteiro, apresentarDocumento } from './apresentacao-do-documento';
-import type { EsquemasDoDocumento } from '@uniplus/shared-data/selecao';
 
 let sequenciaDaVisualizacao = 0;
 
