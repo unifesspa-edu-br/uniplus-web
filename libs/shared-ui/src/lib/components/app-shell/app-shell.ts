@@ -1,13 +1,5 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  HostListener,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { A11yMenuComponent } from '../a11y-menu/a11y-menu';
 import { BackToTopComponent } from '../back-to-top/back-to-top';
@@ -253,10 +245,5 @@ export class AppShellComponent {
 
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
-  }
-
-  @HostListener('document:keydown.escape')
-  protected onEscape(): void {
-    this.closeMobileMenu();
   }
 }
