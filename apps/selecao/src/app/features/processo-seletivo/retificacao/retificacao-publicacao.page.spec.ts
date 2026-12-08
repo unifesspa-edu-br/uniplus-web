@@ -1,5 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -24,7 +24,7 @@ import {
 
 let parametros: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 let http: HttpTestingController;
-let fixture: ReturnType<typeof TestBed.createComponent<RetificacaoDoProcessoPage>>;
+let fixture: ComponentFixture<RetificacaoDoProcessoPage>;
 const tela = () => fixture.nativeElement as HTMLElement;
 const publicacao = () => fixture.debugElement.injector.get(PublicacaoDaRetificacao);
 const botao = (texto: string) =>

@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { dadosDoCampo } from './campos-da-retificacao';
@@ -239,7 +239,7 @@ function mostrarProblema(detalhes: object): void {
   fixture.detectChanges();
 }
 
-type PaginaDeRetificacao = ReturnType<typeof TestBed.createComponent<RetificacaoDoProcessoPage>>;
+type PaginaDeRetificacao = ComponentFixture<RetificacaoDoProcessoPage>;
 const cabecalhos = new HttpHeaders();
 const documentoAnterior = {
   documentoAPublicarId: 'anterior',
