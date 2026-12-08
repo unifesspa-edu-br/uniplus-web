@@ -62,6 +62,19 @@ async function comResposta(resposta: readonly ModeloPublicoDto[]): Promise<HTMLE
   return atualizar(fixture);
 }
 
+async function buscar(
+  termo: string,
+): Promise<{ fixture: Fixture; tela: HTMLElement; campo: HTMLInputElement }> {
+  const fixture = await abrir();
+  TestBed.inject(HttpTestingController).expectOne(url).flush(modelos);
+  const tela = await atualizar(fixture);
+  const campo = tela.querySelector('input[type="search"]') as HTMLInputElement;
+  campo.value = termo;
+  campo.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+  return { fixture, tela, campo };
+}
+
 async function comFalha(): Promise<HTMLElement> {
   const fixture = await abrir();
   TestBed.inject(HttpTestingController)
@@ -97,9 +110,9 @@ describe('ModelosDeDocumentosPage', () => {
       { ...modelos[0], descricao: null },
       { ...modelos[1], descricao: '' },
     ]);
-    const itens = tela.querySelectorAll(':scope > ul > li');
+    const itens = tela.querySelectorAll('ui-card');
     expect(itens).toHaveLength(2);
-    expect([...itens].map((item) => item.querySelectorAll(':scope > p').length)).toEqual([1, 1]);
+    expect([...itens].map((item) => item.querySelectorAll('.card__desc').length)).toEqual([0, 0]);
   });
 
   it('mostra modelos de tipos diferentes com o mesmo nome', async () => {
@@ -112,31 +125,86 @@ describe('ModelosDeDocumentosPage', () => {
     expect(tela.textContent).toContain('Tipo de documento: Termo');
   });
 
-  it('mostra um link por arquivo na ordem recebida, com formato e tamanho', async () => {
+  it('mostra DOCX antes de PDF com nome e descrição do tamanho', async () => {
     const tela = await comResposta(modelos);
-    expect([...tela.querySelectorAll('a')].map((link) => link.textContent?.trim())).toEqual([
-      'Baixar Declaração (PDF, 120 KB)',
-      'Baixar Declaração (DOCX, 45 KB)',
-      'Baixar Termo (PDF, 1 KB)',
+    const links = [...tela.querySelectorAll('a')];
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Baixar DOCX — Declaração',
+      'Baixar PDF — Declaração',
+      'Baixar PDF — Termo',
     ]);
+    expect(
+      links.map(
+        (link) => tela.querySelector(`#${link.getAttribute('aria-describedby')}`)?.textContent,
+      ),
+    ).toEqual(['45 KB', '120 KB', '1 KB']);
   });
 
   it('aponta cada link para o endereço do respectivo formato', async () => {
     const tela = await comResposta(modelos);
+    const links = [...tela.querySelectorAll('a')];
     expect(
-      [...tela.querySelectorAll('a')].every(
-        (link) => !link.hasAttribute('target') && !link.hasAttribute('download'),
-      ),
+      links.every((link) => !link.hasAttribute('target') && !link.hasAttribute('download')),
     ).toBe(true);
-    expect([...tela.querySelectorAll('a')].map((link) => link.href)).toEqual(
-      modelos.flatMap((modelo) => modelo.arquivos.map((arquivo) => arquivo.endereco)),
-    );
+    expect(links.map((link) => link.href)).toEqual([
+      modelos[0].arquivos[1].endereco,
+      modelos[0].arquivos[0].endereco,
+      modelos[1].arquivos[0].endereco,
+    ]);
   });
 
   it('mostra somente o link do formato disponível', async () => {
     const tela = await comResposta([modelos[1]]);
     expect(tela.querySelectorAll('a')).toHaveLength(1);
-    expect(tela.querySelector('a')?.textContent).toContain('Termo (PDF, 1 KB)');
+    expect(tela.querySelector('a')?.textContent).toContain('Baixar PDF — Termo');
+    expect(tela.textContent).toContain('1 KB');
+  });
+
+  it('anuncia a contagem ao buscar sem nova consulta', async () => {
+    const { tela } = await buscar('renda');
+    expect(tela.querySelector('[role="status"][aria-atomic="true"]')?.textContent).toContain(
+      '1 modelo encontrado',
+    );
+    expect(tela.querySelectorAll('ptl-cartao-do-modelo')).toHaveLength(1);
+  });
+
+  it('informa busca sem resultado e oferece uma única ação para limpar', async () => {
+    const { tela } = await buscar('inexistente');
+    expect(tela.textContent).toContain('Nenhum modelo encontrado');
+    expect(
+      [...tela.querySelectorAll('button')].filter((botao) =>
+        botao.textContent?.includes('Limpar busca'),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('devolve o foco à busca ao limpar um termo sem resultado', async () => {
+    const { fixture, tela, campo } = await buscar('inexistente');
+    tela.querySelector('ui-empty-state button')?.dispatchEvent(new MouseEvent('click'));
+    fixture.detectChanges();
+    expect(campo.value).toBe('');
+    expect(document.activeElement).toBe(campo);
+  });
+
+  it('oferece uma única ação para limpar a busca com resultados', async () => {
+    const { tela } = await buscar('renda');
+    expect(
+      [...tela.querySelectorAll('button')].filter((botao) =>
+        botao.textContent?.includes('Limpar busca'),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('não apresenta busca enquanto carrega ou na lista vazia', async () => {
+    const fixture = await abrir();
+    expect(fixture.nativeElement.querySelector('input[type="search"]')).toBeNull();
+    TestBed.inject(HttpTestingController).expectOne(url).flush([]);
+    expect((await atualizar(fixture)).querySelector('input[type="search"]')).toBeNull();
+  });
+
+  it('não apresenta busca em falha', async () => {
+    const tela = await comFalha();
+    expect(tela.querySelector('input[type="search"]')).toBeNull();
   });
 
   it('mostra mensagem de vazio e nenhum modelo quando a lista está vazia', async () => {

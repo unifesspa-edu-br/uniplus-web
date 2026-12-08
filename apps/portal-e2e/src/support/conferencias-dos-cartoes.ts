@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** As partes de texto do card, na ordem em que a pessoa deve lê-las. */
-const PARTES_DO_CARD = 'h2, ui-tag, p, ul.inscricao-cursos';
+/** As partes de texto do card da inscrição, na ordem em que a pessoa deve lê-las. */
+const PARTES_DO_CARD_DA_INSCRICAO = 'h2, ui-tag, p, ul.inscricao-cursos';
 
 interface AreaVisivel {
   readonly esquerda: number;
@@ -90,9 +90,18 @@ async function cortesDe(elemento: Locator, area: AreaVisivel): Promise<string[]>
  * Nenhum texto do card fica cortado: nem por rolagem interna do próprio elemento, nem por sair da
  * largura que o contêiner de rolagem do portal mostra, nem por um ancestral que recorta o excesso.
  */
-export async function conferirCardSemCorteHorizontal(page: Page, card: Locator): Promise<void> {
+export async function conferirCardSemCorteHorizontal(
+  page: Page,
+  card: Locator,
+  partes: string = PARTES_DO_CARD_DA_INSCRICAO,
+): Promise<void> {
   const area = await areaVisivelDoPortal(page);
-  const elementos = await card.locator(PARTES_DO_CARD).locator('xpath=descendant-or-self::*').all();
+  const elementos = await card
+    .locator(partes)
+    .locator(
+      "xpath=descendant-or-self::*[not(ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' sr-only ')])]",
+    )
+    .all();
   const cortes = await Promise.all(elementos.map((elemento) => cortesDe(elemento, area)));
   expect(cortes.flat()).toEqual([]);
 }
@@ -110,7 +119,7 @@ export async function conferirOrdemNaArvoreDeAcessibilidade(
   card: Locator,
   trechosEmOrdem: readonly string[],
 ): Promise<void> {
-  const partes = card.locator(PARTES_DO_CARD);
+  const partes = card.locator(PARTES_DO_CARD_DA_INSCRICAO);
   for (const parte of await partes.all()) {
     await expect(parte).toBeVisible();
   }

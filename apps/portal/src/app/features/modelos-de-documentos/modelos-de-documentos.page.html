@@ -1,31 +1,32 @@
 <ui-page-header heading="Modelos de documentos" [level]="1" />
+<p class="sr-only" role="status" aria-atomic="true">{{ textoDaContagem() }}</p>
 <ui-falha-de-leitura
   titulo="Não foi possível carregar os modelos de documentos"
   [leitura]="leitura"
 />
 @if (modelos.isLoading()) {
 <div [uiIndicadorDaLeitura]="leitura">
-  <ui-spinner spinnerSize="sm" [decorativo]="true" />
-  Carregando modelos de documentos…
+  <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando modelos de documentos…
 </div>
-} @else if (!leitura.visivel()) { @if (modelos.data(); as lista) { @if (lista.length) {
-<ul class="u-list">
-  @for (modelo of lista; track modelo.nome + ':' + modelo.codigoDoTipoDeDocumento) {
-  <li>
-    <h2 class="u-h2">{{ modelo.nome }}</h2>
-    @if (modelo.descricao) {
-    <p>{{ modelo.descricao }}</p>
-    }
-    <p>Tipo de documento: {{ modelo.tipoDeDocumento }}</p>
-    <ul class="u-list">
-      @for (arquivo of modelo.arquivos; track arquivo.formato) {
-      <li><a [href]="arquivo.endereco">{{ textoDoDownload(modelo.nome, arquivo) }}</a></li>
-      }
-    </ul>
-  </li>
+} @else if (!leitura.visivel()) { @if (modelos.data(); as dados) { @if (dados.length) {
+<div class="cartao-com-arquivos__busca">
+  <ui-text-input fieldLabel="Buscar por nome ou tipo" inputType="search" [formControl]="busca" />
+  @if (buscaComResultados()) {
+  <button type="button" class="btn btn--secondary" (click)="limparBusca()">Limpar busca</button> }
+</div>
+@if (encontrados().length) {
+<ul class="cartao-com-arquivos__modelos" role="list">
+  @for (modelo of encontrados(); track modelo.codigoDoTipoDeDocumento + ':' + modelo.nome) {
+  <li><ptl-cartao-do-modelo [modelo]="modelo" /></li>
   }
 </ul>
 } @else {
+<ui-empty-state heading="Nenhum modelo encontrado"
+  ><button type="button" class="btn btn--secondary" (click)="limparBusca()">
+    Limpar busca
+  </button></ui-empty-state
+>
+} } @else {
 <ui-empty-state
   heading="Ainda não há modelos de documentos disponíveis"
   description="Volte em breve para consultar os modelos."

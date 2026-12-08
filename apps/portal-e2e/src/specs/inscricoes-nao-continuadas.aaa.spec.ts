@@ -8,7 +8,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   conferirCardSemCorteHorizontal,
   conferirOrdemNaArvoreDeAcessibilidade,
-} from '../support/conferencias-do-card-da-inscricao';
+} from '../support/conferencias-dos-cartoes';
 import { keycloakLogin, resetPasswords } from '../support/keycloak-login';
 import {
   rascunhoSemContinuar,
