@@ -34,8 +34,17 @@
   <ui-spinner spinnerSize="sm" [decorativo]="true" />
   Carregando a versão vigente…
 </p>
-}
-
+} @if (permissao.estado().estado === 'semPermissao') {
+<ui-alert variant="warning">{{ textoSemPermissao }}</ui-alert>
+} @else if (permissao.estado(); as estadoDaPermissao) { @if (estadoDaPermissao.estado ===
+'impedido') {
+<sel-falha-da-api [problema]="estadoDaPermissao.problema" />
+} @else if (estadoDaPermissao.estado === 'naoConfirmado') {
+<ui-alert variant="warning">{{ textoNaoConfirmado }}</ui-alert>
+<button type="button" class="btn btn--secondary" (click)="permissao.tentarDeNovo()">
+  Tentar de novo
+</button>
+} }
 <div role="status">
   @if (edicao.alterada()) {
   <ui-alert variant="warning" [dynamic]="false">Há alterações não enviadas</ui-alert>
@@ -60,6 +69,7 @@
   />
   <sel-resumo-das-datas-alteradas />
 </fieldset>
+<sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" />
 <sel-resumo-da-publicacao
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
   [problema]="problemaDoEnvio()"
@@ -68,8 +78,23 @@
 <div role="status">
   @if (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… }
 </div>
-@if (publicacao.envio.estado().estado === 'naoConfirmado') {
-<button type="button" class="btn btn--primary" (click)="publicacao.envio.repetir()">
+@if (publicacao.envio.estado().estado === 'versaoMudou' && !releitura.naoSeRetificaMais()) {
+<button
+  type="button"
+  class="btn btn--secondary"
+  [disabled]="releitura.relendo()"
+  (click)="releitura.carregar()"
+>
+  Carregar a versão atual
+</button>
+} @if (publicacao.envio.estado().estado === 'naoConfirmado') {
+<button
+  type="button"
+  class="btn btn--primary"
+  [attr.aria-disabled]="!permissao.podeEnviar() ? 'true' : null"
+  [attr.aria-describedby]="!permissao.podeEnviar() ? 'permissao-para-publicar' : null"
+  (click)="permissao.podeEnviar() && publicacao.envio.repetir()"
+>
   Repetir o envio
 </button>
 <a [routerLink]="['/processo-seletivo', processoId, 'publicacoes']">Ver publicações</a>
@@ -77,11 +102,19 @@
 <button
   type="button"
   class="btn btn--primary"
-  [disabled]="publicacao.envio.bloqueiaEdicao() || publicacao.envio.estado().estado === 'versaoMudou'"
+  [disabled]="permissao.podeEnviar() && (publicacao.envio.bloqueiaEdicao() || publicacao.envio.estado().estado === 'versaoMudou')"
+  [attr.aria-disabled]="!permissao.podeEnviar() ? 'true' : null"
+  [attr.aria-describedby]="!permissao.podeEnviar() ? 'permissao-para-publicar' : null"
   (click)="tentarPublicar()"
 >
   Publicar retificação
 </button>
+} @if (!permissao.podeEnviar()) {
+<p id="permissao-para-publicar">
+  @switch (permissao.estado().estado) { @case ('semPermissao') { {{ textoSemPermissao }} } @case
+  ('naoConfirmado') { {{ textoNaoConfirmado }} } @case ('impedido') { Não foi possível autorizar a
+  publicação. Confira a falha acima. } @default { Conferindo a permissão para publicar. } }
+</p>
 }
 <sel-confirmacao-da-retificacao [(visivel)]="confirmacaoVisivel" (confirmado)="publicar()" />
 }

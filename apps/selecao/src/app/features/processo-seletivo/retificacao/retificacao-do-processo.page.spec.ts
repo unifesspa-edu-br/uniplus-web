@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -45,6 +47,7 @@ describe('RetificacaoDoProcessoPage', () => {
       imports: [RetificacaoDoProcessoPage],
       providers: [
         ...provedoresDeLeitura,
+        { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
         { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
         { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) } },
         {
@@ -56,6 +59,7 @@ describe('RetificacaoDoProcessoPage', () => {
         {
           provide: DocumentosEAtosDoProcessoApi,
           useValue: {
+            listarDocumentosAPublicar: () => of(apiOk([], 200, new HttpHeaders())),
             listarAtosDoProcesso: () =>
               of(apiOk([{ id: 'ato', anexos: [] }], 200, new HttpHeaders())),
           },
