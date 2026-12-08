@@ -17,6 +17,7 @@ import {
 import {
   abrirRetificacao,
   conferirPublicacao,
+  conferirFocoNoEdital,
   dataIncompleta,
   deixarDataIncompleta,
   faseDeInscricao,
@@ -172,6 +173,7 @@ test.describe('Retificação do processo publicado com a API', () => {
     test.setTimeout(660_000);
     const cenario = await novoCenario();
     const pagina = await abrirRetificacao(browser, cenario.processoId);
+    await conferirFocoNoEdital(pagina);
     await mudarFim(pagina, cenario, -1);
     await preencherAto(pagina);
     await publicar(pagina);
