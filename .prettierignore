@@ -9,6 +9,7 @@
 # do gerador (4 espaços, aspas duplas). Reformatar aqui só causa diff/churn a
 # cada regeneração, sem ganho: o arquivo nunca é escrito à mão.
 libs/shared-data/src/lib/api/*/schema.ts
+libs/shared-data/src/lib/api/selecao/documento-da-configuracao.esquemas.json
 
 # Corpus de casos do formulário, copiado do uniplus-api por
 # libs/shared-inscricao/scripts/sincronizar-casos-do-formulario.sh: fica idêntico à

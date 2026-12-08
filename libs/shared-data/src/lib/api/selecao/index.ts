@@ -350,3 +350,13 @@ export type {
 } from './vocabularios-da-deliberacao.api';
 
 export { DesempateDaVotacaoCodigo, ResultadoSemUnanimidadeCodigo } from './schema';
+
+export {
+  RascunhosDeProcessosSeletivosApi,
+  type RascunhoPublicadoResponse,
+} from './rascunhos-de-processos-seletivos.api';
+export {
+  carregarEsquemasDoDocumento,
+  type EsquemaDoDocumento,
+  type EsquemasDoDocumento,
+} from './esquemas-do-documento';

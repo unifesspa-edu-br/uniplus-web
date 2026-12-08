@@ -35,4 +35,6 @@ for module in "${modules[@]}"; do
   echo "  ✓ $out_file"
 done
 
+node "$SCRIPT_DIR/extrair-esquemas-do-documento.mjs"
+
 echo "Concluído."

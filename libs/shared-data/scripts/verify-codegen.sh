@@ -5,13 +5,14 @@
 # motivos não relacionados ao codegen — o gate é sempre "o gerado bate com o
 # que está committed?".
 #
-# Sai com código != 0 se algum `schema.ts` divergir do committed.
+# Sai com código != 0 se algum arquivo gerado divergir do committed.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 generated=(
   "libs/shared-data/src/lib/api/selecao/schema.ts"
+  "libs/shared-data/src/lib/api/selecao/documento-da-configuracao.esquemas.json"
   "libs/shared-data/src/lib/api/ingresso/schema.ts"
   "libs/shared-data/src/lib/api/organizacao/schema.ts"
   "libs/shared-data/src/lib/api/configuracao/schema.ts"
@@ -31,7 +32,7 @@ for file in "${generated[@]}"; do
   if ! git show "HEAD:$file" >"$committed" 2>/dev/null; then
     # Se o arquivo gerado não existe em HEAD significa que ele foi removido
     # (ou nunca committed) — o contrato do codegen-api-check é que todo
-    # schema gerado precisa estar committed. Tratamos como drift duro.
+    # arquivo gerado precisa estar committed. Tratamos como drift duro.
     echo "DRIFT: $file não existe em HEAD — o gerado deve estar committed." >&2
     drift=1
     continue
@@ -45,8 +46,8 @@ for file in "${generated[@]}"; do
 done
 
 if (( drift )); then
-  echo "Codegen drift detectado. Rode \`nx run shared-data:codegen-api\` e commite os schemas atualizados." >&2
+  echo "Codegen drift detectado. Rode \`nx run shared-data:codegen-api\` e commite os arquivos gerados atualizados." >&2
   exit 1
 fi
 
-echo "Sem drift — os schemas committed batem com o regenerado."
+echo "Sem drift — os arquivos gerados committed batem com o regenerado."

@@ -39,10 +39,12 @@
         "{workspaceRoot}/libs/shared-data/openapi/publicacoes.openapi.json",
         "{workspaceRoot}/libs/shared-data/openapi/portal.openapi.json",
         "{workspaceRoot}/libs/shared-data/openapi/autorizacao.openapi.json",
-        "{projectRoot}/scripts/generate-api-clients.sh"
+        "{projectRoot}/scripts/generate-api-clients.sh",
+        "{projectRoot}/scripts/extrair-esquemas-do-documento.mjs"
       ],
       "outputs": [
         "{projectRoot}/src/lib/api/selecao/schema.ts",
+        "{projectRoot}/src/lib/api/selecao/documento-da-configuracao.esquemas.json",
         "{projectRoot}/src/lib/api/ingresso/schema.ts",
         "{projectRoot}/src/lib/api/organizacao/schema.ts",
         "{projectRoot}/src/lib/api/configuracao/schema.ts",

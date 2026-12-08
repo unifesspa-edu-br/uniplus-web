@@ -1,0 +1,2651 @@
+{
+  "DocumentoDaConfiguracao": {
+    "title": "Documento de configuração do processo seletivo",
+    "type": "object",
+    "properties": {
+      "formato": {
+        "title": "Formato do documento"
+      },
+      "versaoFormato": {
+        "title": "Versão do formato"
+      },
+      "id": {
+        "title": "Id do processo",
+        "type": "string",
+        "format": "uuid",
+        "readOnly": true
+      },
+      "versao": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Versão",
+        "type": "integer",
+        "readOnly": true
+      },
+      "publicadoEm": {
+        "title": "Publicado em",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante",
+        "readOnly": true
+      },
+      "identificacao": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoIdentificacao"
+      },
+      "coleta": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoColeta"
+      },
+      "formularios": {
+        "title": "Formulários",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoFormulario"
+        }
+      },
+      "opcoesDeCurso": {
+        "title": "Opções de curso",
+        "type": "object",
+        "properties": {
+          "numero": {
+            "title": "Número de opções"
+          },
+          "indicaCursoDaListaDeEspera": {
+            "title": "Indicação de curso da lista de espera",
+            "type": "boolean"
+          }
+        }
+      },
+      "distribuicaoVagas": {
+        "title": "Distribuição de vagas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoDistribuicaoDeVagas"
+        }
+      },
+      "ordemDeRemanejamento": {
+        "title": "Cascata de remanejamento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoOrdemDeRemanejamento"
+      },
+      "cronograma": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCronograma"
+      },
+      "etapas": {
+        "title": "Etapas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoEtapas"
+        }
+      },
+      "taxaDeInscricao": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoTaxaDeInscricao"
+      },
+      "divulgacao": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoDivulgacao"
+      },
+      "tiposDeAto": {
+        "title": "Tipos de ato congelados",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "codigo": {
+              "title": "Código do tipo de ato",
+              "type": "string"
+            },
+            "unicoPorObjeto": {
+              "title": "Único por objeto",
+              "type": "boolean"
+            },
+            "ehResultado": {
+              "title": "É resultado",
+              "type": "boolean"
+            },
+            "congelaConfiguracao": {
+              "title": "Congela a configuração",
+              "type": "boolean"
+            }
+          }
+        },
+        "readOnly": true
+      },
+      "documentosExigidos": {
+        "title": "Documentos exigidos",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigencias"
+      },
+      "classificacao": {
+        "title": "Classificação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoClassificacao"
+      },
+      "atendimento": {
+        "title": "Atendimento especializado",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoAtendimento"
+      },
+      "fada": {
+        "title": "Fator de Atenuação das Desigualdades de Acesso (FADA)",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoFada"
+      },
+      "importacao": {
+        "title": "Importação do resultado",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoImportacao"
+      },
+      "provaPresencial": {
+        "title": "Prova presencial",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoProvaPresencial"
+      },
+      "cadastroDeReserva": {
+        "title": "Cadastro de reserva por chamada",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoCadastroDeReserva"
+        }
+      },
+      "manifestacaoDeInteresse": {
+        "title": "Manifestação de interesse",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoManifestacaoDeInteresse"
+      },
+      "motivosDeDecisao": {
+        "title": "Motivos de decisão",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoMotivo"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoAtendimento": {
+    "title": "Atendimento especializado",
+    "type": "object",
+    "properties": {
+      "condicoes": {
+        "title": "Condições",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoAtendimentoCondicao"
+        }
+      },
+      "recursos": {
+        "title": "Recursos",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoAtendimentoRecurso"
+        }
+      },
+      "tiposDeficiencia": {
+        "title": "Tipos de deficiência",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoAtendimentoTipoDeficiencia"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoAtendimentoCondicao": {
+    "title": "Condição de atendimento",
+    "type": "object",
+    "properties": {
+      "condicaoCodigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "condicaoNome": {
+        "title": "Nome",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoAtendimentoRecurso": {
+    "title": "Recurso de acessibilidade",
+    "type": "object",
+    "properties": {
+      "recursoCodigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "recursoNome": {
+        "title": "Nome",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoAtendimentoTipoDeficiencia": {
+    "title": "Tipo de deficiência",
+    "type": "object",
+    "properties": {
+      "tipoDeficienciaCodigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "tipoDeficienciaNome": {
+        "title": "Nome",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoBancas": {
+    "title": "Banca requerida",
+    "type": "object",
+    "properties": {
+      "id": {
+        "title": "Identificador interno da parte",
+        "type": "string",
+        "format": "uuid",
+        "readOnly": true
+      },
+      "chave": {
+        "title": "Chave da banca",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "tipoBancaCodigo": {
+        "title": "Tipo de banca",
+        "type": "string"
+      },
+      "tipoBancaNome": {
+        "title": "Nome do tipo de banca",
+        "type": "string",
+        "readOnly": true
+      },
+      "consequenciaDaAusencia": {
+        "title": "Consequência da ausência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento"
+      },
+      "consequenciaDaAusenciaRotulo": {
+        "title": "Rótulo da consequência da ausência",
+        "type": "string",
+        "readOnly": true
+      },
+      "categoriasDocumentoCodigos": {
+        "title": "Candidatos atendidos",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+        }
+      },
+      "categoriasDocumentoNomes": {
+        "title": "Nomes dos candidatos atendidos",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "readOnly": true
+      },
+      "regraDeDeliberacao": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancasRegraDeDeliberacao"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoBancasRegraDeDeliberacao": {
+    "title": "Regra de deliberação da banca",
+    "type": "object",
+    "properties": {
+      "modo": {
+        "title": "Modo de deliberação"
+      },
+      "modoRotulo": {
+        "title": "Rótulo do modo de deliberação",
+        "type": "string",
+        "readOnly": true
+      },
+      "integrantes": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Integrantes titulares",
+        "type": "integer"
+      },
+      "suplentes": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Suplentes",
+        "type": "integer"
+      },
+      "quorum": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Quórum",
+        "type": "integer"
+      },
+      "criterio": {
+        "title": "Critério de votação"
+      },
+      "criterioRotulo": {
+        "title": "Rótulo do critério de votação",
+        "type": "string",
+        "readOnly": true
+      },
+      "desempate": {
+        "title": "Desempate"
+      },
+      "desempateRotulo": {
+        "title": "Rótulo do desempate",
+        "type": "string",
+        "readOnly": true
+      },
+      "encerramento": {
+        "title": "Encerramento da votação"
+      },
+      "encerramentoRotulo": {
+        "title": "Rótulo do encerramento da votação",
+        "type": "string",
+        "readOnly": true
+      },
+      "semUnanimidade": {
+        "title": "Resultado sem unanimidade"
+      },
+      "semUnanimidadeRotulo": {
+        "title": "Rótulo do resultado sem unanimidade",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCadastroDeReserva": {
+    "title": "Cadastro de reserva de uma chamada",
+    "type": "object",
+    "properties": {
+      "numeroDaChamada": {
+        "title": "Número da chamada",
+        "type": "integer",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits"
+      },
+      "pessoasDaReservaPorVaga": {
+        "title": "Pessoas da reserva por vaga",
+        "type": "integer",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits"
+      },
+      "participacaoDaReserva": {
+        "title": "Participação da reserva"
+      },
+      "participacaoDaReservaRotulo": {
+        "title": "Rótulo da participação da reserva",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoClassificacao": {
+    "title": "Classificação",
+    "type": "object",
+    "properties": {
+      "regraCalculo": {
+        "title": "Regra de cálculo",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "regraArredondamento": {
+        "title": "Regra de arredondamento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "casasArredondamento": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Casas de arredondamento",
+        "type": "integer"
+      },
+      "escalaNotaFinal": {
+        "title": "Escala da nota final",
+        "type": "number"
+      },
+      "regraOrdemAlocacao": {
+        "title": "Regra de ordem de alocação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "baseadoEmEnem": {
+        "title": "Baseado no Enem",
+        "type": "boolean"
+      },
+      "regrasEliminacao": {
+        "title": "Regras de eliminação",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoEliminacao"
+        }
+      },
+      "criteriosDeDesempate": {
+        "title": "Critérios de desempate",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoDesempate"
+        }
+      },
+      "resolucaoPesoAreaEnem": {
+        "title": "Resolução do peso por área do Enem",
+        "type": "string"
+      },
+      "quadroPesoAreaEnem": {
+        "title": "Quadro de pesos por área do Enem",
+        "type": "array",
+        "readOnly": true,
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoPesosPorArea"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoColeta": {
+    "title": "Coleta de dados",
+    "type": "object",
+    "properties": {
+      "referenciaTemporalDosDados": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados"
+      },
+      "calculosDosDados": {
+        "title": "Regras de derivação",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "codigoDoDado": {
+              "title": "Dado derivado",
+              "type": "string"
+            },
+            "regras": {
+              "title": "Regras",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "contribui": {
+                    "title": "Valor contribuído",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "quando": {
+                    "title": "Quando vale",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "opcoesDosDados": {
+        "title": "Opções dos dados",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dadoCodigo": {
+              "title": "Código do dado",
+              "type": "string"
+            },
+            "opcoes": {
+              "title": "Opções",
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioOpcao"
+              }
+            },
+            "quantidadeMinimaDeEscolhas": {
+              "title": "Quantidade mínima de escolhas",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "quantidadeMaximaDeEscolhas": {
+              "title": "Quantidade máxima de escolhas",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados": {
+    "title": "Referência temporal dos dados",
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "title": "Tipo de referência"
+      },
+      "tipoRotulo": {
+        "title": "Rótulo do tipo de referência",
+        "type": "string",
+        "readOnly": true
+      },
+      "data": {
+        "title": "Data específica",
+        "type": "string",
+        "format": "date"
+      },
+      "faseChave": {
+        "title": "Fase de referência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoComunsAlvoDoProcedimentoDeRecurso": {
+    "title": "Alvo do procedimento de recurso",
+    "type": "object",
+    "properties": {
+      "itemDeAvaliacaoChave": {
+        "title": "Item de avaliação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "areaDoEnem": {
+        "title": "Área do ENEM"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoComunsChave": {
+    "title": "Chave local",
+    "type": "string"
+  },
+  "DocumentoDaConfiguracaoComunsCodigoDeCadastro": {
+    "title": "Código de cadastro",
+    "type": "string"
+  },
+  "DocumentoDaConfiguracaoComunsCodigoDeCatalogo": {
+    "title": "Código estável de catálogo",
+    "type": "string"
+  },
+  "DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento": {
+    "title": "Consequência do descumprimento"
+  },
+  "DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo": {
+    "title": "Número decimal de etapa e prazo",
+    "type": "number"
+  },
+  "DocumentoDaConfiguracaoComunsIdentificadorDaConta": {
+    "title": "Identificador da conta",
+    "type": "string"
+  },
+  "DocumentoDaConfiguracaoComunsInstante": {
+    "title": "Instante",
+    "type": "string",
+    "format": "date-time"
+  },
+  "DocumentoDaConfiguracaoComunsInteiroDe32Bits": {
+    "title": "Número inteiro de 32 bits",
+    "type": "integer"
+  },
+  "DocumentoDaConfiguracaoComunsProcedimentoDeRecurso": {
+    "title": "Procedimento de recurso",
+    "type": "object",
+    "properties": {
+      "tipoDeDecisao": {
+        "title": "Tipo de decisão",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsTipoDeDecisao"
+      },
+      "tipoDeDecisaoRotulo": {
+        "title": "Rótulo do tipo de decisão",
+        "type": "string",
+        "readOnly": true
+      },
+      "alvo": {
+        "title": "Alvo",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsAlvoDoProcedimentoDeRecurso"
+      },
+      "regra": {
+        "title": "Regra do procedimento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra",
+        "properties": {
+          "codigo": {
+            "title": "Código da regra do procedimento"
+          }
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoComunsPropriedadesDoRecurso": {
+    "title": "Propriedades do recurso",
+    "type": "object",
+    "properties": {
+      "regraCodigo": {
+        "title": "Código da regra",
+        "type": "string"
+      },
+      "regraVersao": {
+        "title": "Versão da regra",
+        "type": "string"
+      },
+      "prazoValor": {
+        "title": "Prazo de interposição",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      },
+      "prazoUnidade": {
+        "title": "Unidade do prazo"
+      },
+      "prazoUnidadeRotulo": {
+        "title": "Rótulo da unidade do prazo",
+        "type": "string",
+        "readOnly": true
+      },
+      "publicacaoDeReferenciaAtoCodigo": {
+        "title": "Ato âncora do prazo",
+        "type": "string"
+      },
+      "admiteInstanciaSuperior": {
+        "title": "Admite instância superior",
+        "type": "boolean"
+      },
+      "prazoSegundaInstanciaValor": {
+        "title": "Prazo da 2ª instância",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      },
+      "prazoSegundaInstanciaUnidade": {
+        "title": "Unidade do prazo da 2ª instância"
+      },
+      "prazoSegundaInstanciaUnidadeRotulo": {
+        "title": "Rótulo da unidade do prazo da 2ª instância",
+        "type": "string",
+        "readOnly": true
+      },
+      "efeitoSuspensivo": {
+        "title": "Efeito suspensivo na 1ª instância"
+      },
+      "efeitoSuspensivoRotulo": {
+        "title": "Rótulo do efeito suspensivo",
+        "type": "string",
+        "readOnly": true
+      },
+      "formularioCodigo": {
+        "title": "Formulário do recurso",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "quemPodeRecorrer": {
+        "title": "Quem pode recorrer"
+      },
+      "quemPodeRecorrerRotulo": {
+        "title": "Rótulo de quem pode recorrer",
+        "type": "string",
+        "readOnly": true
+      },
+      "guardaDaVaga": {
+        "title": "Guarda da vaga"
+      },
+      "guardaDaVagaRotulo": {
+        "title": "Rótulo da guarda da vaga",
+        "type": "string",
+        "readOnly": true
+      },
+      "procedimentosDeRecurso": {
+        "title": "Procedimentos de recurso",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsProcedimentoDeRecurso"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoComunsPublicacaoPrevista": {
+    "title": "Ato publicado pela fase",
+    "type": "object",
+    "properties": {
+      "atoCodigo": {
+        "title": "Tipo de ato",
+        "type": "string"
+      },
+      "atoNome": {
+        "title": "Nome do tipo de ato",
+        "type": "string",
+        "readOnly": true
+      },
+      "papel": {
+        "title": "Papel do ato"
+      },
+      "papelRotulo": {
+        "title": "Rótulo do papel do ato",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoComunsReferenciaDeRegra": {
+    "title": "Referência a uma regra do catálogo",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código da regra",
+        "type": "string"
+      },
+      "versao": {
+        "title": "Versão da regra",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoComunsSemParametros": {
+    "title": "Regra sem parâmetros",
+    "type": "object",
+    "properties": {}
+  },
+  "DocumentoDaConfiguracaoComunsTipoDeDecisao": {
+    "title": "Tipo de decisão"
+  },
+  "DocumentoDaConfiguracaoComunsTiposDeDecisao": {
+    "title": "Tipos de decisão",
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsTipoDeDecisao"
+    }
+  },
+  "DocumentoDaConfiguracaoCondicoesBaseLegal": {
+    "title": "Base legal",
+    "type": "object",
+    "properties": {
+      "referencia": {
+        "title": "Referência",
+        "type": "string"
+      },
+      "abrangencia": {
+        "title": "Abrangência"
+      },
+      "abrangenciaRotulo": {
+        "title": "Rótulo da abrangência",
+        "type": "string",
+        "readOnly": true
+      },
+      "situacao": {
+        "title": "Situação"
+      },
+      "situacaoRotulo": {
+        "title": "Rótulo da situação",
+        "type": "string",
+        "readOnly": true
+      },
+      "observacao": {
+        "title": "Observação",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCondicoesCondicao": {
+    "title": "Condição de aplicação",
+    "type": "object",
+    "properties": {
+      "codigoDoDado": {
+        "title": "Dado",
+        "type": "string"
+      },
+      "operador": {
+        "title": "Operador"
+      },
+      "operadorRotulo": {
+        "title": "Rótulo do operador",
+        "type": "string",
+        "readOnly": true
+      },
+      "valor": {
+        "title": "Valor"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCondicoesCondicoesAlternativas": {
+    "title": "Alternativas de condições",
+    "type": "array",
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicao"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCondicoesObrigatoriedade": {
+    "title": "Obrigatoriedade",
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "title": "Tipo da obrigatoriedade"
+      },
+      "tipoRotulo": {
+        "title": "Rótulo do tipo da obrigatoriedade",
+        "type": "string",
+        "readOnly": true
+      },
+      "quando": {
+        "title": "Condições",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          }
+        ]
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCronograma": {
+    "title": "Cronograma",
+    "type": "object",
+    "properties": {
+      "fases": {
+        "title": "Fases",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoCronogramaFase"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCronogramaCodigoDoTipoDeFase": {
+    "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+  },
+  "DocumentoDaConfiguracaoCronogramaFase": {
+    "title": "Fase do cronograma",
+    "type": "object",
+    "properties": {
+      "id": {
+        "title": "Identificador interno da parte",
+        "type": "string",
+        "format": "uuid",
+        "readOnly": true
+      },
+      "chave": {
+        "title": "Chave da fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "tipoFaseCodigo": {
+        "title": "Tipo de fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCronogramaCodigoDoTipoDeFase"
+      },
+      "tipoFaseNome": {
+        "title": "Nome do tipo de fase",
+        "type": "string",
+        "readOnly": true
+      },
+      "noMesmoMomentoDaAnterior": {
+        "title": "No mesmo momento da fase anterior",
+        "type": "boolean"
+      },
+      "inicio": {
+        "title": "Início da fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+      },
+      "fim": {
+        "title": "Fim da fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+      },
+      "referenciaTemporalDosDados": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoColetaReferenciaTemporalDosDados"
+      },
+      "unidadeResponsavelCodigo": {
+        "title": "Unidade responsável pela fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCatalogo"
+      },
+      "unidadeResponsavelNome": {
+        "title": "Nome da unidade responsável",
+        "type": "string",
+        "readOnly": true
+      },
+      "unidadeResponsavelSigla": {
+        "title": "Sigla da unidade responsável",
+        "type": "string",
+        "readOnly": true
+      },
+      "publicacoesPrevistas": {
+        "title": "Atos que a fase publica",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsPublicacaoPrevista"
+        }
+      },
+      "bancasRequeridas": {
+        "title": "Bancas requeridas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancas"
+        }
+      },
+      "regraRecurso": {
+        "title": "Regra de recurso",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCronogramaRegraRecurso"
+      },
+      "tiposDeDecisao": {
+        "title": "Tipos de decisão da fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsTiposDeDecisao"
+      },
+      "tiposDeDecisaoRotulos": {
+        "title": "Rótulos dos tipos de decisão da fase",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "readOnly": true
+      },
+      "regraDeHomologacao": {
+        "title": "Regra de homologação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoHomologacao"
+      },
+      "assinantes": {
+        "title": "Assinantes da fase",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsIdentificadorDaConta"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoCronogramaRegraRecurso": {
+    "title": "Regra de recurso",
+    "type": "object",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsPropriedadesDoRecurso"
+      }
+    ]
+  },
+  "DocumentoDaConfiguracaoDesempate": {
+    "title": "Critério de desempate",
+    "type": "object",
+    "properties": {
+      "regra": {
+        "title": "Regra do critério",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "parametros": {
+        "title": "Parâmetros",
+        "type": "object"
+      }
+    },
+    "allOf": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "DocumentoDaConfiguracaoDesempateCondicaoDoDesempate": {
+    "title": "Condição do desempate",
+    "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicao"
+  },
+  "DocumentoDaConfiguracaoDesempateParametrosIdoso": {
+    "title": "Parâmetros da regra",
+    "type": "object",
+    "properties": {
+      "idadeMinima": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Idade mínima",
+        "type": "integer"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDesempateParametrosMaiorNotaAreaEnem": {
+    "title": "Parâmetros da regra",
+    "type": "object",
+    "properties": {
+      "areas": {
+        "title": "Áreas",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDesempateParametrosMaiorNotaEtapa": {
+    "title": "Parâmetros da regra",
+    "type": "object",
+    "properties": {
+      "etapaChave": {
+        "title": "Etapa citada",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDistribuicaoDeVagas": {
+    "title": "Distribuição de vagas por oferta de curso",
+    "type": "object",
+    "properties": {
+      "ofertaCursoCodigo": {
+        "title": "Oferta de curso",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "vagasOfertadasBase": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Vagas ofertadas base",
+        "type": "integer"
+      },
+      "percentualDaReservaLegal": {
+        "title": "Percentual da reserva legal",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "regraDistribuicao": {
+        "title": "Regra de distribuição",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "regraAjuste": {
+        "title": "Regra de ajuste",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+          }
+        ]
+      },
+      "ajusteDoQuadro": {
+        "title": "Ajuste do quadro",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoDistribuicaoDeVagasAjusteDoQuadro"
+          }
+        ]
+      },
+      "referenciaDemograficaCodigo": {
+        "title": "Referência demográfica",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "modalidades": {
+        "title": "Modalidades",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoDistribuicaoDeVagasModalidade"
+        }
+      },
+      "cursoNome": {
+        "title": "Nome do curso",
+        "type": "string",
+        "readOnly": true
+      },
+      "cursoGrau": {
+        "title": "Grau do curso",
+        "type": "string",
+        "readOnly": true
+      },
+      "unidadeOfertanteNome": {
+        "title": "Unidade ofertante",
+        "type": "string",
+        "readOnly": true
+      },
+      "cidadeDoLocalDeOferta": {
+        "title": "Cidade do local de oferta",
+        "type": "string",
+        "readOnly": true
+      },
+      "regimeDeTurno": {
+        "title": "Regime de turno",
+        "type": "string",
+        "readOnly": true
+      },
+      "turnos": {
+        "title": "Turnos",
+        "type": "array",
+        "readOnly": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "quadro": {
+        "title": "Quadro de vagas",
+        "type": "array",
+        "readOnly": true,
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoDistribuicaoDeVagasVagasDaModalidade"
+        }
+      },
+      "totalDeVagasDoEdital": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Total de vagas do edital",
+        "type": "integer",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDistribuicaoDeVagasAjusteDoQuadro": {
+    "title": "Ajuste do quadro",
+    "type": "object",
+    "properties": {
+      "$tipo": {
+        "title": "Tipo de ajuste"
+      },
+      "modalidadeCodigo": {
+        "title": "Modalidade reduzida",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "modalidadeCodigos": {
+        "title": "Modalidades reduzidas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDistribuicaoDeVagasModalidade": {
+    "title": "Modalidade da oferta",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código da modalidade",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "quantidadeDeclarada": {
+        "title": "Quantidade declarada",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "nome": {
+        "title": "Nome da modalidade",
+        "type": "string",
+        "readOnly": true
+      },
+      "descricao": {
+        "title": "Descrição da modalidade",
+        "type": [
+          "string",
+          "null"
+        ],
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDistribuicaoDeVagasVagasDaModalidade": {
+    "title": "Vagas de uma modalidade",
+    "type": "object",
+    "properties": {
+      "modalidadeCodigo": {
+        "title": "Código da modalidade",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "quantidade": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Quantidade",
+        "type": "integer"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoDivulgacao": {
+    "title": "Política de divulgação",
+    "type": "object",
+    "properties": {
+      "camposPublicos": {
+        "title": "Campos públicos",
+        "type": "array",
+        "items": {}
+      },
+      "justificativa": {
+        "title": "Justificativa",
+        "type": "string"
+      },
+      "regraNomeAbreviado": {
+        "title": "Regra do nome abreviado",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEliminacao": {
+    "title": "Regra de eliminação",
+    "type": "object",
+    "properties": {
+      "regra": {
+        "title": "Regra de eliminação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "parametros": {
+        "title": "Parâmetros",
+        "type": "object"
+      }
+    },
+    "allOf": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "DocumentoDaConfiguracaoEliminacaoParametrosAusenciaNaEtapa": {
+    "title": "Parâmetros da regra",
+    "type": "object",
+    "properties": {
+      "etapaChave": {
+        "title": "Etapa citada",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEliminacaoParametrosCorteEmArea": {
+    "title": "Parâmetros da regra",
+    "type": "object",
+    "properties": {
+      "areaCodigo": {
+        "title": "Área",
+        "type": "string"
+      },
+      "minimo": {
+        "title": "Mínimo",
+        "type": "number"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEliminacaoParametrosNotaMinimaEtapa": {
+    "title": "Parâmetros da regra",
+    "type": "object",
+    "properties": {
+      "etapaChave": {
+        "title": "Etapa citada",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "notaMinima": {
+        "title": "Nota mínima",
+        "type": "number"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEtapas": {
+    "title": "Etapa de avaliação",
+    "type": "object",
+    "properties": {
+      "id": {
+        "title": "Identificador interno da parte",
+        "type": "string",
+        "format": "uuid",
+        "readOnly": true
+      },
+      "chave": {
+        "title": "Chave da etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "nome": {
+        "title": "Nome da etapa",
+        "type": "string"
+      },
+      "carater": {
+        "title": "Caráter da etapa"
+      },
+      "caraterRotulo": {
+        "title": "Rótulo do caráter",
+        "type": "string",
+        "readOnly": true
+      },
+      "tipoEtapaCodigo": {
+        "title": "Tipo de etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "tipoEtapaNome": {
+        "title": "Nome do tipo de etapa",
+        "type": "string",
+        "readOnly": true
+      },
+      "peso": {
+        "title": "Peso",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      },
+      "notaMinima": {
+        "title": "Nota mínima",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      },
+      "notaMaxima": {
+        "title": "Nota máxima",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      },
+      "passoDoLancamento": {
+        "title": "Passo do lançamento",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      },
+      "formaDeAvaliacao": {
+        "title": "Forma de avaliação"
+      },
+      "formaDeAvaliacaoRotulo": {
+        "title": "Rótulo da forma de avaliação",
+        "type": "string",
+        "readOnly": true
+      },
+      "regraDeApuracaoDaAvaliacao": {
+        "title": "Regra de consolidação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "itensDeAvaliacao": {
+        "title": "Itens de avaliação",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoEtapasItemDeAvaliacao"
+        }
+      },
+      "escalaDeAtendimento": {
+        "title": "Escala de atendimento",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoEtapasNivelDeAtendimento"
+        }
+      },
+      "faseChave": {
+        "title": "Fase da etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "inicio": {
+        "title": "Início da etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+      },
+      "fim": {
+        "title": "Fim da etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+      },
+      "publicacoesPrevistas": {
+        "title": "Atos que a etapa publica",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsPublicacaoPrevista"
+        }
+      },
+      "bancas": {
+        "title": "Bancas da etapa",
+        "type": "array",
+        "items": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancas"
+            }
+          ],
+          "properties": {
+            "categoriasDocumentoCodigos": {
+              "title": "Candidatos atendidos"
+            },
+            "categoriasDocumentoNomes": {
+              "title": "Nomes dos candidatos atendidos"
+            }
+          }
+        }
+      },
+      "recursos": {
+        "title": "Recursos da etapa",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoEtapasRecursoDaEtapa"
+        }
+      },
+      "tiposDeDecisao": {
+        "title": "Tipos de decisão da etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsTiposDeDecisao"
+      },
+      "tiposDeDecisaoRotulos": {
+        "title": "Rótulos dos tipos de decisão da etapa",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEtapasItemDeAvaliacao": {
+    "title": "Item de avaliação",
+    "type": "object",
+    "properties": {
+      "id": {
+        "title": "Identificador interno da parte",
+        "type": "string",
+        "format": "uuid",
+        "readOnly": true
+      },
+      "chave": {
+        "title": "Chave do item",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "rotulo": {
+        "title": "Rótulo",
+        "type": "string"
+      },
+      "pontuacaoMaxima": {
+        "title": "Pontuação máxima",
+        "type": "number",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsDecimalDeEtapaEPrazo"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEtapasNivelDeAtendimento": {
+    "title": "Nível de atendimento",
+    "type": "object",
+    "properties": {
+      "chave": {
+        "title": "Chave do nível",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "rotulo": {
+        "title": "Rótulo do nível",
+        "type": "string"
+      },
+      "fracao": {
+        "title": "Fração",
+        "type": "number"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoEtapasRecursoDaEtapa": {
+    "title": "Recurso da etapa",
+    "type": "object",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsPropriedadesDoRecurso"
+      }
+    ]
+  },
+  "DocumentoDaConfiguracaoExigencias": {
+    "title": "Documentos exigidos",
+    "type": "object",
+    "properties": {
+      "exigencias": {
+        "title": "Exigências",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasExigencia"
+        }
+      },
+      "regrasDeComprovacao": {
+        "title": "Regras de comprovação",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoRegrasDeComprovacao"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoExigenciasDataDeReferenciaDoDocumento": {
+    "title": "Data de referência",
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "title": "Tipo"
+      },
+      "tipoRotulo": {
+        "title": "Rótulo do tipo",
+        "type": "string",
+        "readOnly": true
+      },
+      "data": {
+        "title": "Data",
+        "type": "string",
+        "format": "date"
+      },
+      "faseChave": {
+        "title": "Fase da referência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoExigenciasExigencia": {
+    "title": "Exigência de documento",
+    "type": "object",
+    "properties": {
+      "id": {
+        "title": "Identificador interno da parte",
+        "type": "string",
+        "format": "uuid",
+        "readOnly": true
+      },
+      "chave": {
+        "title": "Chave da exigência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "tipoDocumentoCodigo": {
+        "title": "Tipo de documento",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+          }
+        ]
+      },
+      "tipoDocumentoNome": {
+        "title": "Nome do tipo de documento",
+        "type": "string",
+        "readOnly": true
+      },
+      "tipoDocumentoCategoria": {
+        "title": "Categoria do tipo de documento",
+        "type": "string",
+        "readOnly": true
+      },
+      "classificacaoProtecao": {
+        "title": "Classificação de proteção",
+        "readOnly": true
+      },
+      "finalidadeTratamento": {
+        "title": "Finalidade do tratamento",
+        "type": "string",
+        "readOnly": true
+      },
+      "hipoteseLegal": {
+        "title": "Hipótese legal",
+        "type": "string",
+        "readOnly": true
+      },
+      "dadosComprovados": {
+        "title": "Dados comprovados",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "faseChave": {
+        "title": "Fase em que é exigido",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "etapaChave": {
+        "title": "Etapa em que é exigido",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "formularioCodigo": {
+        "title": "Formulário da exigência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "aplicabilidade": {
+        "title": "Aplicabilidade"
+      },
+      "aplicabilidadeRotulo": {
+        "title": "Rótulo da aplicabilidade",
+        "type": "string",
+        "readOnly": true
+      },
+      "obrigatorio": {
+        "title": "Obrigatório",
+        "type": "boolean"
+      },
+      "consequenciaDoDescumprimento": {
+        "title": "Consequência do descumprimento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento"
+      },
+      "consequenciaDoDescumprimentoRotulo": {
+        "title": "Rótulo da consequência do descumprimento",
+        "type": "string",
+        "readOnly": true
+      },
+      "condicoes": {
+        "title": "Condição de gatilho",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+      },
+      "basesLegais": {
+        "title": "Bases legais",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesBaseLegal"
+        }
+      },
+      "formatosPermitidos": {
+        "title": "Formatos permitidos",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasFormatosPermitidos"
+      },
+      "tamanhoMaximoBytes": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Tamanho máximo",
+        "type": "integer"
+      },
+      "prazoDeEmissao": {
+        "title": "Prazo de emissão",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasPrazoDeEmissao"
+      },
+      "validade": {
+        "title": "Validade do documento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasValidade"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoExigenciasFormatosPermitidos": {
+    "title": "Formatos permitidos",
+    "type": "object",
+    "properties": {
+      "qualquer": {
+        "title": "Qualquer formato",
+        "type": "boolean"
+      },
+      "lista": {
+        "title": "Lista de formatos",
+        "type": "array",
+        "items": {
+          "title": "Formato aceito",
+          "type": "object",
+          "properties": {
+            "formato": {
+              "title": "Formato"
+            },
+            "formatoRotulo": {
+              "title": "Rótulo do formato",
+              "type": "string",
+              "readOnly": true
+            },
+            "tamanhoMaximoBytesMax": {
+              "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+              "title": "Tamanho máximo",
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoExigenciasPrazoDeEmissao": {
+    "title": "Prazo de emissão",
+    "type": "object",
+    "properties": {
+      "escolha": {
+        "title": "Escolha"
+      },
+      "escolhaRotulo": {
+        "title": "Rótulo da escolha",
+        "type": "string",
+        "readOnly": true
+      },
+      "valor": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Valor",
+        "type": "integer"
+      },
+      "unidade": {
+        "title": "Unidade"
+      },
+      "unidadeRotulo": {
+        "title": "Rótulo da unidade",
+        "type": "string",
+        "readOnly": true
+      },
+      "referencia": {
+        "title": "Referência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasDataDeReferenciaDoDocumento"
+      },
+      "efeitoForaDoPrazo": {
+        "title": "Efeito fora do prazo"
+      },
+      "efeitoForaDoPrazoRotulo": {
+        "title": "Rótulo do efeito fora do prazo",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoExigenciasValidade": {
+    "title": "Validade do documento",
+    "type": "object",
+    "properties": {
+      "escolha": {
+        "title": "Escolha"
+      },
+      "escolhaRotulo": {
+        "title": "Rótulo da escolha",
+        "type": "string",
+        "readOnly": true
+      },
+      "referencia": {
+        "title": "Referência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasDataDeReferenciaDoDocumento"
+      },
+      "efeitoDoVencimento": {
+        "title": "Efeito do vencimento"
+      },
+      "efeitoDoVencimentoRotulo": {
+        "title": "Rótulo do efeito do vencimento",
+        "type": "string",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoFada": {
+    "title": "Fator de Atenuação das Desigualdades de Acesso (FADA)",
+    "type": "object",
+    "properties": {
+      "aplica": {
+        "title": "Aplica o FADA",
+        "type": "boolean"
+      },
+      "regra": {
+        "title": "Regra do FADA",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "fator": {
+        "title": "Fator",
+        "type": "number"
+      },
+      "teto": {
+        "title": "Teto",
+        "type": "number"
+      },
+      "codigoDoDadoDeElegibilidade": {
+        "title": "Dado de elegibilidade",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "baseLegalCodigo": {
+        "title": "Base legal",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "tipoInstrumento": {
+        "title": "Tipo do instrumento",
+        "type": "string",
+        "readOnly": true
+      },
+      "identificacao": {
+        "title": "Identificação",
+        "type": "string",
+        "readOnly": true
+      },
+      "descricao": {
+        "title": "Descrição",
+        "type": "string",
+        "readOnly": true
+      },
+      "municipios": {
+        "title": "Municípios",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoFadaMunicipio"
+        },
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoFadaMunicipio": {
+    "title": "Município",
+    "type": "object",
+    "properties": {
+      "codigoIbge": {
+        "title": "Código IBGE",
+        "type": "string"
+      },
+      "nome": {
+        "title": "Nome",
+        "type": "string"
+      },
+      "uf": {
+        "title": "UF",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoFormulario": {
+    "title": "Formulário do processo",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "obrigatorio": {
+        "title": "Obrigatório",
+        "type": "boolean"
+      },
+      "faseChave": {
+        "title": "Fase do formulário",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "titulo": {
+        "title": "Título",
+        "type": "string"
+      },
+      "inicioDoEnvio": {
+        "title": "Início do envio",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+      },
+      "fimDoEnvio": {
+        "title": "Fim do envio",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+      },
+      "consequenciaDaFaltaDeEnvio": {
+        "title": "Consequência da falta de envio",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento"
+      },
+      "consequenciaDaFaltaDeEnvioRotulo": {
+        "title": "Rótulo da consequência da falta de envio",
+        "type": "string",
+        "readOnly": true
+      },
+      "modeloOrigemCodigo": {
+        "title": "Modelo de origem",
+        "type": "string",
+        "readOnly": true
+      },
+      "modeloOrigemNome": {
+        "title": "Nome do modelo de origem",
+        "type": "string",
+        "readOnly": true
+      },
+      "paginas": {
+        "title": "Páginas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoFormularioPagina"
+        }
+      },
+      "itens": {
+        "title": "Itens",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormulario"
+        }
+      },
+      "grupos": {
+        "title": "Grupos",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoFormularioGrupo"
+        }
+      },
+      "termos": {
+        "title": "Termos de consentimento",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoFormularioTermoExigido"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoFormularioGrupo": {
+    "title": "Grupo repetível",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "paginaCodigo": {
+        "title": "Página",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "ordem": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Ordem",
+        "type": "integer"
+      },
+      "rotulo": {
+        "title": "Rótulo",
+        "type": "string"
+      },
+      "minimo": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Mínimo de ocorrências",
+        "type": "integer"
+      },
+      "maximo": {
+        "title": "Máximo de ocorrências",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "incluiCandidato": {
+        "title": "Inclui o candidato",
+        "type": "boolean"
+      },
+      "exibicao": {
+        "title": "Exibição",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          }
+        ]
+      },
+      "obrigatoriedade": {
+        "title": "Obrigatoriedade",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesObrigatoriedade"
+      },
+      "subitens": {
+        "title": "Subitens",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormulario",
+          "properties": {
+            "paginaCodigo": {
+              "title": "Página do subitem",
+              "type": "null"
+            },
+            "impedimento": {
+              "title": "Impedimento do subitem",
+              "type": "null"
+            }
+          }
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoFormularioPagina": {
+    "title": "Página do formulário",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "tipo": {
+        "title": "Tipo"
+      },
+      "tipoRotulo": {
+        "title": "Rótulo do tipo da página",
+        "type": "string",
+        "readOnly": true
+      },
+      "bloco": {
+        "title": "Bloco de sistema"
+      },
+      "blocoRotulo": {
+        "title": "Rótulo do bloco de sistema",
+        "type": "string",
+        "readOnly": true
+      },
+      "titulo": {
+        "title": "Título",
+        "type": "string"
+      },
+      "descricao": {
+        "title": "Descrição",
+        "type": "string"
+      },
+      "aviso": {
+        "title": "Aviso",
+        "type": "string"
+      },
+      "exibicao": {
+        "title": "Exibição",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          }
+        ]
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoFormularioTermoExigido": {
+    "title": "Termo exigido pelo formulário",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "termoCodigo": {
+        "title": "Termo",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "versaoNumero": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Versão do termo",
+        "type": "integer"
+      },
+      "exibicao": {
+        "title": "Exibição",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          }
+        ]
+      },
+      "obrigatoriedade": {
+        "title": "Obrigatoriedade",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesObrigatoriedade"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoHomologacao": {
+    "title": "Regra de homologação das inscrições",
+    "type": "object",
+    "properties": {
+      "resultadoAtoCodigo": {
+        "title": "Resultado que publica a lista",
+        "type": "string"
+      },
+      "alternativas": {
+        "title": "Alternativas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoHomologacaoAlternativa"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoHomologacaoAlternativa": {
+    "title": "Alternativa de condições",
+    "type": "object",
+    "properties": {
+      "condicoes": {
+        "title": "Condições",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoHomologacaoCondicao"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoHomologacaoCondicao": {
+    "title": "Condição de homologação",
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "title": "Tipo da condição",
+        "type": "string"
+      },
+      "tipoRotulo": {
+        "title": "Rótulo do tipo da condição",
+        "type": "string",
+        "readOnly": true
+      },
+      "edicaoDoExame": {
+        "title": "Edição do exame",
+        "type": "integer"
+      },
+      "motivoDesfavoravelCodigo": {
+        "title": "Motivo desfavorável",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoMotivoCodigoDoMotivo"
+      },
+      "enquadramento": {
+        "title": "Enquadramento",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          }
+        ]
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoIdentificacao": {
+    "title": "Identificação do processo",
+    "type": "object",
+    "properties": {
+      "nome": {
+        "title": "Nome do processo",
+        "type": "string"
+      },
+      "tipoProcessoCodigo": {
+        "title": "Tipo de processo",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "tipoProcessoNome": {
+        "title": "Nome do tipo de processo",
+        "type": "string",
+        "readOnly": true
+      },
+      "unidadeAdministradoraCodigo": {
+        "title": "Unidade administradora",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCatalogo"
+      },
+      "unidadeAdministradoraNome": {
+        "title": "Nome da unidade administradora",
+        "type": "string",
+        "readOnly": true
+      },
+      "unidadeAdministradoraSigla": {
+        "title": "Sigla da unidade administradora",
+        "type": "string",
+        "readOnly": true
+      },
+      "origemCandidatos": {
+        "title": "Origem dos candidatos"
+      },
+      "origemCandidatosRotulo": {
+        "title": "Rótulo da origem dos candidatos",
+        "type": "string",
+        "readOnly": true
+      },
+      "localidadeCodigoIbge": {
+        "title": "Localidade do processo",
+        "type": "string"
+      },
+      "localidadeNome": {
+        "title": "Nome da localidade",
+        "type": "string",
+        "readOnly": true
+      },
+      "localidadeUf": {
+        "title": "UF da localidade",
+        "type": "string",
+        "readOnly": true
+      },
+      "identificadorLegivel": {
+        "title": "Identificador legível",
+        "type": "string"
+      },
+      "algoritmoContagemPrazo": {
+        "title": "Convenção de contagem de prazo",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoImportacao": {
+    "title": "Importação do resultado",
+    "type": "object",
+    "properties": {
+      "relatorios": {
+        "title": "Relatórios",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoImportacaoRelatorio"
+        }
+      },
+      "primeiraFaseDepoisDaImportacaoChave": {
+        "title": "Primeira fase depois da importação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoImportacaoRelatorio": {
+    "title": "Relatório importado",
+    "type": "object",
+    "properties": {
+      "leiauteCodigo": {
+        "title": "Leiaute",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCatalogo"
+      },
+      "leiauteVersao": {
+        "title": "Versão do leiaute",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoItemDoFormulario": {
+    "title": "Item do formulário",
+    "type": "object",
+    "properties": {
+      "codigoDoDado": {
+        "title": "Dado",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "paginaCodigo": {
+        "title": "Página",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+          }
+        ]
+      },
+      "ordem": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Ordem",
+        "type": "integer"
+      },
+      "rotulo": {
+        "title": "Rótulo",
+        "type": "string"
+      },
+      "ajuda": {
+        "title": "Ajuda",
+        "type": "string"
+      },
+      "pedirConfirmacao": {
+        "title": "Pedir confirmação",
+        "type": "boolean"
+      },
+      "obrigatoriedade": {
+        "title": "Obrigatoriedade",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesObrigatoriedade"
+      },
+      "exibicao": {
+        "title": "Precondição",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          }
+        ]
+      },
+      "restricoes": {
+        "title": "Restrições de valor",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoRestricaoDeValor"
+        }
+      },
+      "impedimento": {
+        "title": "Impedimento",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioImpedimento"
+          }
+        ]
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoItemDoFormularioCodigoDaOpcao": {
+    "title": "Código da opção",
+    "type": "string"
+  },
+  "DocumentoDaConfiguracaoItemDoFormularioCodigoLocal": {
+    "title": "Código local",
+    "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+  },
+  "DocumentoDaConfiguracaoItemDoFormularioImpedimento": {
+    "title": "Impedimento de inscrição",
+    "type": "object",
+    "properties": {
+      "quando": {
+        "title": "Quando impede",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+      },
+      "mensagem": {
+        "title": "Mensagem",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoItemDoFormularioOpcao": {
+    "title": "Opção declarada",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoDaOpcao"
+      },
+      "rotulo": {
+        "title": "Rótulo",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoManifestacaoDeInteresse": {
+    "title": "Manifestação de interesse",
+    "type": "string"
+  },
+  "DocumentoDaConfiguracaoMotivo": {
+    "title": "Motivo de decisão do processo",
+    "type": "object",
+    "oneOf": [
+      {},
+      {}
+    ],
+    "properties": {
+      "faseChave": {
+        "title": "Fase da decisão",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "etapaChave": {
+        "title": "Etapa da decisão",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "tipoDeDecisaoCodigo": {
+        "title": "Tipo de decisão",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsTipoDeDecisao"
+      },
+      "tipoDeDecisaoCodigoRotulo": {
+        "title": "Rótulo do tipo de decisão",
+        "type": "string",
+        "readOnly": true
+      },
+      "codigo": {
+        "title": "Código do motivo",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoMotivoCodigoDoMotivo"
+      },
+      "descricao": {
+        "title": "Descrição do motivo",
+        "type": "string",
+        "readOnly": true
+      },
+      "subclassificacao": {
+        "title": "Subclassificação",
+        "type": "string",
+        "readOnly": true
+      },
+      "sentido": {
+        "title": "Sentido do motivo",
+        "readOnly": true
+      },
+      "sentidoRotulo": {
+        "title": "Rótulo do sentido",
+        "type": "string",
+        "readOnly": true
+      },
+      "justificativaDaInclusao": {
+        "title": "Justificativa da inclusão",
+        "type": "string"
+      },
+      "versaoDoEditalDeEntrada": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Versão do edital de entrada",
+        "type": "integer",
+        "readOnly": true
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoMotivoCodigoDoMotivo": {
+    "title": "Código do motivo",
+    "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+  },
+  "DocumentoDaConfiguracaoOrdemDeRemanejamento": {
+    "title": "Ordem de remanejamento",
+    "type": "object",
+    "properties": {
+      "regra": {
+        "title": "Regra de remanejamento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "destinoFinalCodigo": {
+        "title": "Modalidade de destino final",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+      },
+      "destinos": {
+        "title": "Destinos",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "modalidadeOrigemCodigo": {
+              "title": "Modalidade de origem",
+              "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+            },
+            "modalidadeDestinoCodigo": {
+              "title": "Modalidade de destino",
+              "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+            }
+          }
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoPesosPorArea": {
+    "title": "Grupo de pesos por área",
+    "type": "object",
+    "properties": {
+      "grupoAreaEnemCodigo": {
+        "title": "Grupo",
+        "type": "string"
+      },
+      "grupoAreaEnemRotulo": {
+        "title": "Rótulo do grupo",
+        "type": "string"
+      },
+      "baseLegal": {
+        "title": "Base legal",
+        "type": "string"
+      },
+      "areas": {
+        "title": "Áreas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoPesosPorAreaAreaDePeso"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoPesosPorAreaAreaDePeso": {
+    "title": "Área do Enem",
+    "type": "object",
+    "properties": {
+      "codigo": {
+        "title": "Código",
+        "type": "string"
+      },
+      "rotulo": {
+        "title": "Rótulo",
+        "type": "string"
+      },
+      "peso": {
+        "title": "Peso",
+        "type": "number"
+      },
+      "corte": {
+        "title": "Corte",
+        "type": "number"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoProvaPresencial": {
+    "title": "Prova presencial",
+    "type": "object",
+    "properties": {
+      "temProvaPresencial": {
+        "title": "Tem prova presencial",
+        "type": "boolean"
+      },
+      "municipios": {
+        "title": "Municípios de prova",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoProvaPresencialMunicipio"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoProvaPresencialMunicipio": {
+    "title": "Município de prova",
+    "type": "object",
+    "properties": {
+      "codigoIbge": {
+        "title": "Código IBGE",
+        "type": "string"
+      },
+      "nome": {
+        "title": "Nome do município",
+        "type": "string",
+        "readOnly": true
+      },
+      "uf": {
+        "title": "UF",
+        "type": "string"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoRegrasDeComprovacao": {
+    "title": "Regra de comprovação",
+    "type": "object",
+    "properties": {
+      "forma": {
+        "title": "Forma de comprovação"
+      },
+      "formaRotulo": {
+        "title": "Rótulo da forma de comprovação",
+        "type": "string",
+        "readOnly": true
+      },
+      "exigenciaChave": {
+        "title": "Exigência documental",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "quantidadeMinima": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "title": "Quantidade mínima",
+        "type": "integer"
+      },
+      "consequenciaDoDescumprimento": {
+        "title": "Consequência",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento"
+      },
+      "consequenciaDoDescumprimentoRotulo": {
+        "title": "Rótulo da consequência do descumprimento",
+        "type": "string",
+        "readOnly": true
+      },
+      "basesLegais": {
+        "title": "Bases legais",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesBaseLegal"
+        }
+      },
+      "criterioDeDistincao": {
+        "title": "Critério de distinção"
+      },
+      "criterioDeDistincaoRotulo": {
+        "title": "Rótulo do critério de distinção",
+        "type": "string",
+        "readOnly": true
+      },
+      "dataReferencia": {
+        "title": "Data de referência",
+        "type": "string",
+        "format": "date"
+      },
+      "ocorrenciasEsperadas": {
+        "title": "Ocorrências esperadas",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "grupoDoFormularioParaRepeticao": {
+        "title": "Grupo do formulário para repetição",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
+      },
+      "itens": {
+        "title": "Itens",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoRegrasDeComprovacao"
+        }
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoRestricaoDeValor": {
+    "title": "Restrição de valor",
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "title": "Tipo da restrição"
+      },
+      "tipoRotulo": {
+        "title": "Rótulo do tipo da restrição",
+        "type": "string",
+        "readOnly": true
+      },
+      "minimo": {
+        "title": "Mínimo",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "maximo": {
+        "title": "Máximo",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "entradas": {
+        "title": "Entradas de opções permitidas",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "quando": {
+              "title": "Quando vale",
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+                }
+              ]
+            },
+            "valores": {
+              "title": "Valores permitidos",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "codigosDosDados": {
+        "title": "Dados de origem",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "dataMinima": {
+        "title": "Data mínima",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoRestricaoDeValorLimiteDeData"
+          }
+        ]
+      },
+      "dataMaxima": {
+        "title": "Data máxima",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoRestricaoDeValorLimiteDeData"
+          }
+        ]
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoRestricaoDeValorLimiteDeData": {
+    "title": "Limite de data",
+    "type": "object",
+    "properties": {
+      "referenciaDaData": {
+        "title": "Referência da data"
+      },
+      "data": {
+        "title": "Data",
+        "type": "string",
+        "format": "date"
+      },
+      "anos": {
+        "title": "Anos",
+        "type": "integer"
+      },
+      "dias": {
+        "title": "Dias",
+        "type": "integer"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoTaxaDeInscricao": {
+    "title": "Taxa de inscrição e isenção",
+    "type": "object",
+    "properties": {
+      "cobra": {
+        "title": "Cobra taxa",
+        "type": "boolean"
+      },
+      "valor": {
+        "title": "Valor da taxa",
+        "type": "number"
+      },
+      "fundamentos": {
+        "title": "Fundamentos de isenção",
+        "type": "array",
+        "items": {}
+      },
+      "fundamentosRotulos": {
+        "title": "Rótulos dos fundamentos de isenção",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "readOnly": true
+      }
+    }
+  }
+}
