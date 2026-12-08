@@ -9,7 +9,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
-  paginaDoProblema,
   useCursorObsoletoRecovery,
   type ApiResult,
   type ProblemDetails,
@@ -25,12 +24,13 @@ import {
   TagComponent,
 } from '@uniplus/shared-ui/components';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
+import { FalhaDaApiComponent } from './recusas-do-documento/falha-da-api.component';
 import { instanteLegivel } from './wizard/shared/fuso-institucional';
 
 @Component({
   selector: 'sel-rascunhos-importados',
   standalone: true,
-  imports: [RouterLink, ListFooterComponent, TagComponent],
+  imports: [RouterLink, ListFooterComponent, TagComponent, FalhaDaApiComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rascunhos-importados.component.html',
 })
@@ -56,7 +56,6 @@ export class RascunhosImportadosComponent {
   protected readonly carregando = signal(false);
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly instanteLegivel = instanteLegivel;
-  protected readonly paginaDoProblema = paginaDoProblema;
 
   constructor() {
     useCursorObsoletoRecovery({
