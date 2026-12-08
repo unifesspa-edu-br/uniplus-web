@@ -82,6 +82,13 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     data: { breadcrumb: 'Retificação' },
   },
   {
+    path: 'rascunhos/:id',
+    canActivate: CONFIGURAR_PROCESSO,
+    loadComponent: () =>
+      import('./rascunho-importado/rascunho-importado.page').then((m) => m.RascunhoImportadoPage),
+    data: { breadcrumb: 'Rascunho' },
+  },
+  {
     path: ':id',
     canActivate: CONFIGURAR_PROCESSO,
     component: ProcessoSeletivoPage,

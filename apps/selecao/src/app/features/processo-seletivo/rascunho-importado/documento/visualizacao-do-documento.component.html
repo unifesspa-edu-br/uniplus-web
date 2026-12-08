@@ -1,0 +1,46 @@
+@for (item of itens(); track item.id) {
+  <details>
+    <summary>{{ item.rotulo }}</summary>
+    <div [id]="prefixo + item.id" tabindex="-1">
+      <ng-container *ngTemplateOutlet="valor; context: { $implicit: item }" />
+    </div>
+  </details>
+}
+<ng-template #valor let-item>
+  @if (item.valor !== null) {
+    <p>{{ item.valor }}</p>
+  } @else if (item.listaSimples) {
+    <div class="table-responsive" role="region" tabindex="0" [attr.aria-label]="item.rotulo">
+      <table>
+        <caption>
+          {{
+            item.rotulo
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entrada of item.itens; track entrada.id) {
+            <tr [id]="prefixo + entrada.id" tabindex="-1">
+              <th scope="row">{{ entrada.rotulo }}</th>
+              <td>{{ entrada.valor }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <dl>
+      @for (entrada of item.itens; track entrada.id) {
+        <div [id]="prefixo + entrada.id" tabindex="-1">
+          <dt>{{ entrada.rotulo }}</dt>
+          <dd><ng-container *ngTemplateOutlet="valor; context: { $implicit: entrada }" /></dd>
+        </div>
+      }
+    </dl>
+  }
+</ng-template>
