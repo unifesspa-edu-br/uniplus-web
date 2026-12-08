@@ -30,6 +30,7 @@ import {
   IconButtonComponent,
   IndicadorDaLeituraDirective,
   ListFooterComponent,
+  LinkDetalhesDoErroComponent,
   SpinnerComponent,
   TagComponent,
   type UiTagVariant,
@@ -74,6 +75,7 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     ListFooterComponent,
+    LinkDetalhesDoErroComponent,
     SpinnerComponent,
     TagComponent,
   ],
@@ -109,9 +111,7 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
 
     @if (falhaDasDuas(); as falha) {
       @if (paginaDoProblema(falha); as pagina) {
-        <a [href]="pagina" target="_blank" rel="noopener noreferrer"
-          >Detalhes do erro<span class="sr-only">, abre em nova aba</span></a
-        >
+        <ui-link-detalhes-do-erro [pagina]="pagina" />
       }
     }
     <sel-rascunhos-importados [falhaJaAvisada]="falhaDasDuas()" />

@@ -36,6 +36,26 @@ function falharProcessos(cenario: CenarioDaListaDeProcessos): void {
 }
 
 describe('Falhas das leituras da lista', () => {
+  it('mostra o link da recusa compartilhada com página documentada', async () => {
+    const type = 'https://exemplo.org/erros/servico.indisponivel';
+    const listar = vi.fn(() => of({ ...resposta(), problem: { ...recusa, type } }));
+    const cenario = CenarioDaListaDeProcessos.preparar({ listar });
+    cenario.controller
+      .expectOne((pedido) => pedido.url === URL_LISTA)
+      .flush(
+        { ...recusa, type, traceId: 'processos' },
+        {
+          status: 503,
+          statusText: 'Indisponível',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    await cenario.propagar();
+    expect(cenario.tela().querySelector('ui-link-detalhes-do-erro a')?.getAttribute('href')).toBe(
+      type,
+    );
+  });
+
   it('reúne a mesma recusa e mantém detalhe e código', async () => {
     const cenario = CenarioDaListaDeProcessos.preparar({ listar: vi.fn(() => of(resposta())) });
     falharProcessos(cenario);
