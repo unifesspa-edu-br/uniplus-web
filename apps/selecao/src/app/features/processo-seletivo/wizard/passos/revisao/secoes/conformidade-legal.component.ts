@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import { ehEnderecoNavegavel } from '../endereco-navegavel';
@@ -18,6 +18,7 @@ import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.s
   },
 })
 export class ConformidadeLegalComponent {
+  readonly comAtalhoParaOPasso = input(true);
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
 

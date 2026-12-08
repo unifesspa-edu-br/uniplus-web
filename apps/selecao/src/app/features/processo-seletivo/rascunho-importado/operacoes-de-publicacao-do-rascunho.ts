@@ -1,0 +1,67 @@
+import { HttpContext, HttpHeaders } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { apiFailure, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  RascunhosDeProcessosSeletivosApi,
+  type PublicarProcessoSeletivoRequest,
+} from '@uniplus/shared-data/selecao';
+import { map, of, tap, type Observable } from 'rxjs';
+import type { OperacoesDePublicacao } from '../wizard/passos/revisao/operacoes-de-publicacao';
+import { RascunhoAbertoService } from './rascunho-aberto.service';
+
+function recusaPorRascunhoDesatualizado(): ApiResult<void> {
+  return apiFailure(
+    {
+      type: 'about:blank',
+      title: 'O rascunho mudou depois que você o abriu. Recarregue e confira antes de publicar.',
+      code: '',
+      traceId: '',
+      status: 412,
+    },
+    412,
+    new HttpHeaders(),
+  );
+}
+
+@Injectable()
+export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
+  private readonly api = inject(RascunhosDeProcessosSeletivosApi);
+  private readonly leitura = inject(RascunhoAbertoService);
+  readonly falhaEstrutural = signal<ProblemDetails | null>(null);
+  readonly falhaLegal = signal<ProblemDetails | null>(null);
+
+  obterConformidade(id: string) {
+    return this.conferir(this.api.obterConformidade(id)).pipe(
+      tap((resultado) => this.falhaEstrutural.set(resultado.ok ? null : resultado.problem)),
+    );
+  }
+
+  obterConformidadeLegal(id: string, dataReferencia?: string) {
+    return this.conferir(this.api.obterConformidadeLegal(id, dataReferencia)).pipe(
+      tap((resultado) => this.falhaLegal.set(resultado.ok ? null : resultado.problem)),
+    );
+  }
+
+  private conferir<T>(resposta: Observable<ApiResult<T>>): Observable<ApiResult<T>> {
+    return resposta.pipe(
+      tap((resultado) =>
+        this.leitura.conferirRevisao(resultado.headers.get('X-Revisao-Do-Rascunho')),
+      ),
+    );
+  }
+
+  publicar(id: string, pedido: PublicarProcessoSeletivoRequest, contexto: HttpContext) {
+    const estado = this.leitura.estado();
+    if (estado.tipo !== 'aberto' || estado.etag === null || this.leitura.revisaoDivergente()) {
+      return of(recusaPorRascunhoDesatualizado());
+    }
+    return this.api
+      .publicar(id, pedido, estado.etag, contexto)
+      .pipe(
+        map(
+          (resultado): ApiResult<void> =>
+            resultado.ok ? { ...resultado, data: undefined } : resultado,
+        ),
+      );
+  }
+}

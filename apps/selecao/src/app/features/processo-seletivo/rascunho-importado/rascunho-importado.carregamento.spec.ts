@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
+import { provedoresDaPagina } from './rascunho-importado.testing';
 
 const carregador = vi.hoisted(() => vi.fn());
 vi.mock('@uniplus/shared-data/selecao', async (original) => ({
@@ -28,7 +29,13 @@ it('permite tentar novamente o carregamento dos rótulos', async () => {
   });
   TestBed.overrideComponent(RascunhoImportadoPage, {
     set: {
-      providers: [{ provide: RascunhoAbertoService, useValue: { estado, carregar: vi.fn() } }],
+      providers: [
+        ...provedoresDaPagina(),
+        {
+          provide: RascunhoAbertoService,
+          useValue: { estado, carregar: vi.fn(), revisaoDivergente: signal(false) },
+        },
+      ],
     },
   });
   const tela = TestBed.createComponent(RascunhoImportadoPage);

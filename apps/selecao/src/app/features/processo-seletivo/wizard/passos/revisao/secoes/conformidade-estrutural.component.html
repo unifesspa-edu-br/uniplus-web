@@ -1,5 +1,9 @@
 <div class="step-section__header">
-  <h2 id="revisao-estrutural-titulo" tabindex="-1">Checklist estrutural</h2>
+  @if (comAtalhoParaOPasso()) {
+    <h2 id="revisao-estrutural-titulo" tabindex="-1">Checklist estrutural</h2>
+  } @else {
+    <h3 id="revisao-estrutural-titulo" tabindex="-1">Checklist estrutural</h3>
+  }
   <!-- Indisponível durante a recarga (dois cliques pedem a mesma coisa), sem sair da ordem de foco. -->
   @if (!store.emConsulta()) {
     <button
@@ -50,6 +54,18 @@
             <span class="revisao-item__estado">{{ item.ok ? 'Conforme' : 'Pendente' }}</span>
             <div class="revisao-item__meta">
               <span class="revisao-item__name" [id]="item.idDaMensagem">{{ item.mensagem }}</span>
+              @if (!comAtalhoParaOPasso()) {
+                <span class="revisao-item__onde">{{ rotuloDaDimensao(grupo.dimensao) }}</span>
+                @if (ponto(item.codigo); as ponteiro) {
+                  <button
+                    class="btn btn--sm btn--ghost"
+                    type="button"
+                    (click)="pontoSelecionado.emit(ponteiro)"
+                  >
+                    Ver ponto da configuração: {{ ponteiro }}
+                  </button>
+                }
+              }
               <!-- O que fazer e onde quando o botão não basta: sem isto, a pendência que
                    nenhum passo resolve aparece sem saída, e a que passa por mais de um
                    lugar leva a um passo sem dizer o resto da correção. -->
