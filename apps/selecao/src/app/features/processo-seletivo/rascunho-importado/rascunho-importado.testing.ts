@@ -17,11 +17,21 @@ export function provedoresDaPagina() {
     provedorDoCatalogo(),
     provedorDaProntidao(),
     provedorDaConferencia(),
-    {
-      provide: OperacoesDePublicacaoDoRascunho,
-      useValue: { falhaEstrutural: signal(null), falhaLegal: signal(null) },
-    },
+    provedorDasOperacoes(),
   ];
+}
+
+function provedorDasOperacoes() {
+  return {
+    provide: OperacoesDePublicacaoDoRascunho,
+    useValue: {
+      falhaEstrutural: signal(null),
+      falhaLegal: signal(null),
+      aguardaConfirmacao: signal(false),
+      envio: signal({ tipo: 'nao-enviada' }),
+      esquecerEnvio: () => undefined,
+    },
+  };
 }
 
 function provedorDoStore() {

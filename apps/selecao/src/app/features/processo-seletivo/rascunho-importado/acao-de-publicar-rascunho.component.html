@@ -8,7 +8,7 @@
     </ul>
   </div>
 }
-@if (operacoes.falhaDaPublicacao(); as problema) {
+@if (operacoes.problemaDaPublicacao(); as problema) {
   @if (problema.status !== 412) {
     <div class="alert alert--danger" role="alert">
       <sel-falha-da-api [problema]="problemaParaExibicao(problema)">
@@ -21,9 +21,9 @@
     </div>
   }
 }
-@if (store.publicacaoNaoConfirmada()) {
+@if (operacoes.aguardaConfirmacao()) {
   <div class="alert alert--warning" role="alert">
-    @if (operacoes.envioAceito()) {
+    @if (operacoes.envio().tipo === 'aceita') {
       <p>A publicação foi aceita. Confira a publicação para acompanhar a confirmação.</p>
     } @else {
       <p>Publicação não confirmada. Confira a publicação ou repita o envio.</p>
@@ -45,7 +45,7 @@
     >
       Conferir publicação
     </button>
-    @if (!operacoes.envioAceito()) {
+    @if (operacoes.envio().tipo === 'sem-resposta') {
       <button
         class="btn btn--secondary"
         type="button"
@@ -60,7 +60,7 @@
 <button
   class="btn btn--primary"
   type="button"
-  [disabled]="impedido() || store.salvando() || store.publicacaoNaoConfirmada()"
+  [disabled]="impedido() || store.salvando() || operacoes.aguardaConfirmacao()"
   (click)="pedirConfirmacao()"
 >
   Publicar

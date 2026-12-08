@@ -113,7 +113,9 @@ function provedorDasOperacoes() {
     useValue: {
       falhaEstrutural: signal(null),
       falhaLegal: signal(null),
-      falhaDaPublicacao: signal(null),
+      problemaDaPublicacao: signal(null),
+      envio: signal({ tipo: 'nao-enviada' }),
+      aguardaConfirmacao: signal(false),
     },
   };
 }

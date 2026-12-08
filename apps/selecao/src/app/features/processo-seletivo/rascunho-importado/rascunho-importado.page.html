@@ -23,7 +23,7 @@
 <p><span class="badge">Rascunho</span></p>
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
-  @if (store.publicacaoNaoConfirmada()) { @if (operacoes.envioAceito()) {
+  @if (operacoes.aguardaConfirmacao()) { @if (operacoes.envio().tipo === 'aceita') {
   <p>O rascunho mudou. Confira a publicação para acompanhar a confirmação.</p>
   } @else {
   <p>O rascunho mudou. Confira a publicação ou repita o envio pendente.</p>
