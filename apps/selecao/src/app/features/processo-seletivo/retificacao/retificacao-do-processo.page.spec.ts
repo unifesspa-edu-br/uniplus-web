@@ -15,8 +15,12 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
+import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
+import { By } from '@angular/platform-browser';
 import { definirNome } from '../wizard/documento/edicoes/identificacao.edicao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
+import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import {
   ERRO_503,
@@ -39,9 +43,11 @@ describe('RetificacaoDoProcessoPage', () => {
   let controller: HttpTestingController;
   let fixture: ComponentFixture<RetificacaoDoProcessoPage>;
   let navegar: ReturnType<typeof vi.spyOn>;
+  const confirmarSaida = vi.fn(() => true);
   const host = () => fixture.nativeElement as HTMLElement;
 
   beforeEach(() => {
+    confirmarSaida.mockReset().mockReturnValue(true);
     parametros = new BehaviorSubject(convertToParamMap({ id: PROCESSO_ID }));
     TestBed.configureTestingModule({
       imports: [RetificacaoDoProcessoPage],
@@ -64,6 +70,7 @@ describe('RetificacaoDoProcessoPage', () => {
               of(apiOk([{ id: 'ato', anexos: [] }], 200, new HttpHeaders())),
           },
         },
+        { provide: ConfirmacaoDeSaida, useValue: { confirmar: confirmarSaida } },
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: parametros } },
       ],
@@ -126,15 +133,33 @@ describe('RetificacaoDoProcessoPage', () => {
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('true');
 
     edicao().aplicar((d) => definirNome(d, 'Medicina 2028'));
+    const publicacao = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
+    publicacao.ato.motivo.set('Correção');
     fixture.detectChanges();
     expect(aviso()).toContain('Há alterações não enviadas');
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
     expect(await violacoes()).toEqual([]);
 
+    publicacao.arquivos.alterando.set(true);
     botao('Descartar alterações')?.click();
+    fixture.detectChanges();
+    const dialogo = fixture.debugElement.queryAll(By.directive(ConfirmDialogComponent)).at(-1);
+    dialogo?.componentInstance.confirmed.emit();
     fixture.detectChanges();
     expect(aviso()).not.toContain('Há alterações não enviadas');
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('true');
+    expect(publicacao.ato.motivo()).toBe('');
+    expect(publicacao.arquivos.alterando()).toBe(false);
+  });
+
+  it('avisa e deixa descartar quando só o motivo foi preenchido', async () => {
+    await responder(PROCESSO_ID, PUBLICADO, 'Medicina 2027');
+    const publicacao = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
+    publicacao.ato.motivo.set('Correção');
+    fixture.detectChanges();
+
+    expect(host().textContent).toContain('Há alterações não enviadas');
+    expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
   });
 
   it('trocar o :id descarta a edição e lê o novo processo', async () => {
@@ -149,6 +174,29 @@ describe('RetificacaoDoProcessoPage', () => {
     expect(host().textContent).toContain('Direito 2027');
     expect(edicao().alterada()).toBe(false);
     expect(edicao().base()?.id).toBe(OUTRO_PROCESSO_ID);
+  });
+
+  it('mantém a edição e restaura o endereço ao desistir da troca', async () => {
+    await responder(PROCESSO_ID, PUBLICADO, 'Medicina 2027');
+    edicao().aplicar((documento) => definirNome(documento, 'Medicina 2028'));
+    confirmarSaida.mockReturnValue(false);
+    parametros.next(convertToParamMap({ id: OUTRO_PROCESSO_ID }));
+    expect(edicao().alterada()).toBe(true);
+    expect(navegar).toHaveBeenCalledWith(['/processo-seletivo', PROCESSO_ID, 'retificacao'], {
+      replaceUrl: true,
+    });
+  });
+
+  it('avisa ao fechar a aba enquanto há edição', async () => {
+    await responder(PROCESSO_ID, PUBLICADO, 'Medicina 2027');
+    const eventoInicial = new Event('beforeunload', { cancelable: true });
+    globalThis.dispatchEvent(eventoInicial);
+    expect(eventoInicial.defaultPrevented).toBe(false);
+    fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo.set('Correção');
+    fixture.detectChanges();
+    const evento = new Event('beforeunload', { cancelable: true });
+    globalThis.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
   });
 
   it('sem permissão, mostra a recusa e o caminho de volta, sem edição', async () => {

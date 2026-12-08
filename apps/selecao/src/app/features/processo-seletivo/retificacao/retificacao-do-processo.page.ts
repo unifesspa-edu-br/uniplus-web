@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AlertComponent,
+  ConfirmDialogComponent,
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
   PageHeaderComponent,
@@ -42,6 +43,8 @@ import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
 import { ConfirmacaoDaRetificacaoComponent } from './confirmacao-da-retificacao.component';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
+import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
+import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
 const TITULO_DA_FALHA: Record<string, string> = {
   idInvalido: 'Endereço inválido',
@@ -60,6 +63,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
   imports: [
     RouterLink,
     AlertComponent,
+    ConfirmDialogComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     PageHeaderComponent,
@@ -74,6 +78,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     AvisoDaReleituraComponent,
   ],
   providers: [
+    SaidaDaRetificacao,
     RetificacaoEmEdicao,
     LeituraDaVersaoVigente,
     DatasDaRetificacaoEmEdicao,
@@ -90,6 +95,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
   styleUrl: './retificacao-do-processo.page.css',
 })
 export class RetificacaoDoProcessoPage {
+  protected readonly saida = inject(SaidaDaRetificacao);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -104,6 +110,7 @@ export class RetificacaoDoProcessoPage {
   protected readonly id = signal<string | null>(null);
   protected readonly mostrarFaltas = signal(false);
   protected readonly confirmacaoVisivel = signal(false);
+  protected readonly descarteVisivel = signal(false);
   protected readonly problemaDoEnvio = computed(() => {
     const estado = this.publicacao.envio.estado();
     return 'problema' in estado ? estado.problema : null;
@@ -149,6 +156,7 @@ export class RetificacaoDoProcessoPage {
       const id = parametros.get('id');
       if (id !== null) this.abrirProcesso(id);
     });
+    avisarAoFecharAJanelaEnquanto(this.saida.pendente);
     this.acompanharEnvio();
     effect(() => this.publicacao.arquivos.somenteConsulta.set(!this.permissao.podeEnviar()));
     effect(() => {
@@ -159,13 +167,36 @@ export class RetificacaoDoProcessoPage {
   }
   private abrirProcesso(id: string): void {
     if (this.id() === id) return;
-    this.publicacao.limpar();
-    this.mostrarFaltas.set(false);
-    this.confirmacaoVisivel.set(false);
+    const anterior = this.id();
+    if (anterior !== null && !this.confirmarSaida()) {
+      void this.router.navigate(['/processo-seletivo', anterior, 'retificacao'], {
+        replaceUrl: true,
+      });
+      return;
+    }
+    this.limparAoTrocarProcesso();
     this.id.set(id);
     this.releitura.trocarProcesso(id);
     this.permissao.conferir(id);
     void this.leitura.ler(id);
+  }
+
+  private limparAoTrocarProcesso(): void {
+    this.publicacao.limpar();
+    this.mostrarFaltas.set(false);
+    this.confirmacaoVisivel.set(false);
+    this.descarteVisivel.set(false);
+  }
+
+  confirmarSaida(): boolean {
+    return this.saida.confirmar();
+  }
+
+  protected descartar(): void {
+    if (this.publicacao.envio.bloqueiaEdicao()) return;
+    this.edicao.descartar();
+    this.publicacao.limpar();
+    this.mostrarFaltas.set(false);
   }
 
   private acompanharEnvio(): void {

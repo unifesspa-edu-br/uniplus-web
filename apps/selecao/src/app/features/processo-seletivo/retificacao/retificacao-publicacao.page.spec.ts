@@ -3,6 +3,7 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { apiOk } from '@uniplus/shared-core/http';
 import { TiposAtoApi } from '@uniplus/shared-data/publicacoes';
@@ -84,6 +85,7 @@ beforeEach(async () => {
     providers: [
       ...provedoresDeLeitura,
       { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
+      { provide: ConfirmacaoDeSaida, useValue: { confirmar: () => true } },
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { paramMap: parametros } },
       { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
