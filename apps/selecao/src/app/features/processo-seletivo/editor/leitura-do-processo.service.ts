@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { ErrorHandler, Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ProblemI18nService, isApiOk } from '@uniplus/shared-core/http';
 import {
@@ -9,7 +9,7 @@ import {
   DocumentosEAtosDoProcessoApi,
 } from '@uniplus/shared-data/selecao';
 
-import type { MotivoFalhaDeLeitura } from '../wizard/processo-seletivo.models';
+import { encerrarLeituraComFalha } from '../wizard/leituras-do-servidor';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import { classificarDocumentos } from '../wizard/shared/hidratacao';
@@ -18,6 +18,9 @@ import { CatalogosDeClassificacao } from '../wizard/passos/classificacao/catalog
 import { ehIdentificadorDoProcesso } from '../identificador-do-processo';
 import { ConducaoDoWizard } from './conducao-do-wizard.service';
 import { motivoDaFalhaDeLeitura } from './motivo-da-falha-de-leitura';
+
+const FALHA_AO_MONTAR_O_PROCESSO =
+  'O servidor devolveu o processo seletivo, mas esta tela não conseguiu ler o conteúdo.';
 
 /**
  * Dona única da troca de processo no editor: lê o que o servidor tem e limpa o que a tela guardava
@@ -34,33 +37,43 @@ export class LeituraDoProcesso {
   private readonly cadastro = inject(CadastroInicial);
   private readonly catalogosDeClassificacao = inject(CatalogosDeClassificacao);
   private readonly conducao = inject(ConducaoDoWizard);
+  private readonly errorHandler = inject(ErrorHandler);
 
   /** Vez da leitura em curso; as respostas de vezes anteriores são descartadas. */
   private leituraEmCurso = 0;
 
   /**
-   * Retomada por endereço: lê o detalhe oficial e o readback dos documentos
+   * Retomada por endereço: lê o detalhe oficial e os documentos registrados
    * do edital. Falha de leitura nunca vira rascunho vazio: abrir um cadastro novo sob o id de
    * outro processo levaria o operador a preencher tudo de novo e, na identificação, a criar uma
    * duplicata.
    */
   async retomar(id: string): Promise<void> {
     // Com a página reusada, trocar de processo antes de a leitura anterior responder deixa duas em
-    // voo. Se a mais antiga chegar por último, o endereço mostraria B com os dados de A, e um
-    // anexo enviado ali iria para o processo errado. Cada leitura carimba sua vez e desiste ao
+    // andamento. Se a mais antiga chegar por último, o endereço mostraria B com os dados de A, e um
+    // anexo enviado ali iria para o processo errado. Cada leitura identifica sua vez e desiste ao
     // descobrir que foi superada.
     const leitura = ++this.leituraEmCurso;
     const superada = (): boolean => leitura !== this.leituraEmCurso;
 
     if (!this.validarIdentificador(id)) return;
     this.prepararEditorParaLeitura();
-    await this.lerProcesso(id, superada);
+    await this.lerProcesso(id, superada).catch((erro: unknown) => {
+      this.errorHandler.handleError(erro);
+      if (!superada()) this.encerrarLeituraIlegivel();
+    });
+  }
+
+  private encerrarLeituraIlegivel(): void {
+    this.limparEditor();
+    encerrarLeituraComFalha(this.store, 'falhaTemporaria', FALHA_AO_MONTAR_O_PROCESSO);
   }
 
   /** Encerra também o carregamento anterior quando o novo endereço é inválido. */
   private validarIdentificador(id: string): boolean {
     if (ehIdentificadorDoProcesso(id)) return true;
-    this.encerrarLeituraComFalha(
+    encerrarLeituraComFalha(
+      this.store,
       'idInvalido',
       'O endereço não aponta para um identificador de processo válido.',
     );
@@ -78,16 +91,15 @@ export class LeituraDoProcesso {
     const detalhe = await firstValueFrom(this.api.obter(id));
     if (superada()) return;
     if (!isApiOk(detalhe)) {
-      this.encerrarLeituraComFalha(
+      encerrarLeituraComFalha(
+        this.store,
         motivoDaFalhaDeLeitura(detalhe.problem.status),
         this.problemI18n.resolve(detalhe.problem).title,
       );
       return;
     }
     await this.restaurarProcesso(id, detalhe.data, superada);
-    if (superada()) return;
-
-    this.store.hidratando.set(false);
+    if (!superada()) this.store.hidratando.set(false);
   }
 
   /** Põe o detalhe no editor e restaura o que ele não traz: o edital e os passos concluídos. */
@@ -102,12 +114,7 @@ export class LeituraDoProcesso {
     await this.derivarPassosConcluidos(detalhe, superada);
   }
 
-  private encerrarLeituraComFalha(motivo: MotivoFalhaDeLeitura, mensagem: string): void {
-    this.store.hidratando.set(false);
-    this.store.falhaDeLeitura.set({ motivo, mensagem });
-  }
-
-  /** Invalida a leitura em voo e limpa o editor: o operador voltou ao cadastro novo. */
+  /** Invalida a leitura em andamento e limpa o editor: o operador voltou ao cadastro novo. */
   abandonar(): void {
     this.leituraEmCurso += 1;
     this.limparEditor();

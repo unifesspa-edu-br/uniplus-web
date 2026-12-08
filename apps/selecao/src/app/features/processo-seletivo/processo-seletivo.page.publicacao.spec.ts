@@ -1,4 +1,5 @@
 import { ApplicationRef } from '@angular/core';
+import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { TestBed } from '@angular/core/testing';
 import { REGRAS_INICIAIS, type ConteudoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 import {
@@ -11,6 +12,35 @@ import { configurarPagina, montarPagina } from './processo-seletivo.page.testing
 
 describe('ProcessoSeletivoPage — publicação: pendências do rascunho', () => {
   beforeEach(configurarPagina);
+
+  it('foca a nova tentativa quando a leitura falha após publicar', async () => {
+    const { fixture, store } = montarPagina();
+    const conducao = fixture.debugElement.injector.get(ConducaoDoWizard);
+    store.goTo(store.totalDePassos - 1);
+    fixture.detectChanges();
+    vi.spyOn(conducao, 'passoNo').mockReturnValue({
+      validar: () => ({ valid: true }),
+      persistir: async () => {
+        store.falhaDeLeitura.set({ motivo: 'falhaTemporaria', mensagem: 'Falha temporária' });
+        return { valid: false, messages: [] };
+      },
+    });
+    conducao.pedirConfirmacao({
+      titulo: 'Publicar',
+      aviso: '',
+      itens: [],
+      rotuloDeConfirmar: 'Publicar',
+    });
+    fixture.detectChanges();
+    await conducao.confirmarGravacao();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    const botao = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+      (item) => item.textContent?.includes('Tentar novamente'),
+    );
+    expect(botao).toBeDefined();
+    expect(document.activeElement).toBe(botao);
+  });
 
   it('recusa publicar rascunho vazio alcançado por salto de passo', async () => {
     const { fixture, page, store } = montarPagina();

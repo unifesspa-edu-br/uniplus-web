@@ -1,8 +1,8 @@
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 
 /**
- * Resposta de um passo cuja gravação terminou depois de o editor passar a outro processo. A
- * página a trata como descarte calado: não há o que exibir nem o que concluir.
+ * Resposta descartada quando o editor passou a outro processo ou há uma falha de leitura visível.
+ * A página não exibe mensagem de gravação nem conclui o passo.
  */
 export const RESPOSTA_DESCARTADA = Object.freeze({
   valid: false,

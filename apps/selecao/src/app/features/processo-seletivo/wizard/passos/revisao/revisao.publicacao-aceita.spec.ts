@@ -1,6 +1,8 @@
-import { ComponentFixture } from '@angular/core/testing';
+import { ErrorHandler } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { exigenciaDaApi } from '../../shared/exigencias/exigencias.testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import { FaseDoCronograma } from '../../processo-seletivo.models';
@@ -37,6 +39,38 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
   });
 
   describe('persistir()', () => {
+    it('informa falha de leitura quando o detalhe publicado tem formato sem código', async () => {
+      const erros = vi
+        .spyOn(TestBed.inject(ErrorHandler), 'handleError')
+        .mockImplementation(() => undefined);
+      prepararCamposLocais(cenario);
+      await criarProcesso(cenario);
+      await flushProntidaoVerde(cenario);
+      const gravacao = componente.persistir();
+      await responderLeituraDosAnexos(cenario);
+      controller.expectOne(ROTA_PUBLICACAO).flush(null, { status: 204, statusText: 'No Content' });
+      await flushMicrotasks();
+      const regra = exigenciaDaApi({
+        requisitos: {
+          formatosPermitidos: [{ formato: { rotulo: 'Imagem' }, tamanhoMaximoBytesMax: null }],
+        },
+      });
+      controller
+        .expectOne(ROTA_DETALHE)
+        .flush({ ...PROCESSO_DTO_MINIMO, regrasDeComprovacao: [regra] });
+      controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+      expect(await gravacao).toEqual({ valid: false, messages: [] });
+      expect(store.falhaDeLeitura()).toEqual({
+        motivo: 'falhaTemporaria',
+        mensagem:
+          'A publicação foi aceita, mas esta tela não conseguiu ler o conteúdo do processo. Não é preciso publicar de novo.',
+      });
+      expect(store.edicaoPermitida()).toBe(false);
+      expect(store.salvando()).toBe(false);
+      expect(store.publicacaoNaoConfirmada()).toBe(false);
+      expect(erros).toHaveBeenCalled();
+    });
+
     it('publica, relê /{id} e /snapshot-vigente, e hidrata o store como publicado', async () => {
       prepararCamposLocais(cenario);
       await criarProcesso(cenario);
@@ -76,7 +110,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
 
     /**
      * O `POST` já publicou de verdade quando esta releitura roda — se o
-     * snapshot falhar por um blip transitório, o processo continua
+     * snapshot falhar temporariamente, o processo continua
      * publicado no servidor, e o rascunho não pode seguir parecendo editável.
      */
     it('hidrata o detalhe publicado mesmo quando a releitura do snapshot falha', async () => {
@@ -142,7 +176,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
      * A fase acrescentada nesta sessão (`acrescentarFase()` do passo
      * Cronograma) nasce com `congelados: null` — só uma releitura do
      * servidor preenche esse campo, e `persistir()` do Cronograma reconcilia
-     * só as etapas. Sem o fallback pelo catálogo, o comando mandaria o
+     * só as etapas. Sem recorrer ao catálogo, o comando mandaria o
      * período preenchido onde o servidor exige `null`, e a publicação mais
      * comum (processo com inscrição própria) recusaria com 422
      * `PeriodoInscricaoNaoInformavel`.

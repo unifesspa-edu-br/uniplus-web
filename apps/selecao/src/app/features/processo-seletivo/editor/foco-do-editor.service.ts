@@ -67,12 +67,18 @@ export class FocoDoEditor {
 
   /** Foca o título "Processo publicado" — só existe quando `persistir()` da Revisão confirmou o snapshot. */
   focarConfirmacaoDePublicacao(): void {
+    this.focarDepoisDaRenderizacao('.revisao-publicado-titulo');
+  }
+
+  focarNovaTentativaDaLeitura(): void {
+    this.focarDepoisDaRenderizacao('#tentar-leitura-do-processo');
+  }
+
+  private focarDepoisDaRenderizacao(seletor: string): void {
     // `setTimeout`, não `queueMicrotask`: o bloco só entra no DOM depois que o Angular processa
-    // `snapshotConfirmado()`, o que acontece depois da fila de microtarefas.
+    // a mudança de estado, o que acontece depois da fila de microtarefas.
     setTimeout(() => {
-      this.elementoDoEditor
-        .querySelector<HTMLElement>('.revisao-publicado-titulo')
-        ?.focus({ preventScroll: true });
+      this.elementoDoEditor.querySelector<HTMLElement>(seletor)?.focus({ preventScroll: true });
     });
   }
 
