@@ -8,12 +8,14 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { RolagemFocavelDirective } from '../rolagem-focavel/rolagem-focavel.directive';
 
 let dialogIdSeed = 0;
 
 @Component({
   selector: 'ui-dialog',
   standalone: true,
+  imports: [RolagemFocavelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog
@@ -42,7 +44,7 @@ let dialogIdSeed = 0;
             &times;
           </button>
         </div>
-        <div class="uni-dialog__body">
+        <div class="uni-dialog__body" [uiRolagemFocavel]="headingId">
           <ng-content />
         </div>
         @if (hasFooter()) {
@@ -92,15 +94,15 @@ export class DialogComponent {
   protected readonly headingId = `ui-dialog-heading-${++dialogIdSeed}`;
 
   constructor() {
+    this.acompanharVisibilidade();
+  }
+
+  private acompanharVisibilidade(): void {
     effect(() => {
       const dialog = this.dialogRef()?.nativeElement;
       if (!dialog) return;
-
-      if (this.visible()) {
-        this.openDialog(dialog);
-      } else {
-        this.closeDialog(dialog);
-      }
+      if (this.visible()) this.openDialog(dialog);
+      else this.closeDialog(dialog);
     });
   }
 

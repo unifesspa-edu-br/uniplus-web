@@ -139,4 +139,45 @@ describe('DialogComponent', () => {
     fixture.detectChanges();
     expect(elementoDialogo().classList.contains('uni-dialog--largo')).toBe(true);
   });
+  it('torna o corpo com rolagem uma região nomeada ao abrir', async () => {
+    fixture.detectChanges();
+    const corpo = fixture.nativeElement.querySelector('.uni-dialog__body') as HTMLElement;
+    Object.defineProperty(corpo, 'clientHeight', { configurable: true, value: 100 });
+    Object.defineProperty(corpo, 'scrollHeight', { configurable: true, value: 200 });
+    componente.visible.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+    expect(corpo.getAttribute('tabindex')).toBe('0');
+    expect(corpo.getAttribute('role')).toBe('region');
+    expect(corpo.getAttribute('aria-labelledby')).toBe(
+      elementoDialogo().getAttribute('aria-labelledby'),
+    );
+  });
+
+  it('não adiciona parada de tabulação quando o corpo cabe', async () => {
+    componente.visible.set(true);
+    fixture.detectChanges();
+    const corpo = fixture.nativeElement.querySelector('.uni-dialog__body') as HTMLElement;
+    await fixture.whenStable();
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+    expect(corpo.hasAttribute('tabindex')).toBe(false);
+    expect(corpo.hasAttribute('role')).toBe(false);
+  });
+
+  it('atualiza a região quando o conteúdo cresce com o diálogo aberto', async () => {
+    componente.visible.set(true);
+    fixture.detectChanges();
+    const corpo = fixture.nativeElement.querySelector('.uni-dialog__body') as HTMLElement;
+    await fixture.whenStable();
+    Object.defineProperty(corpo, 'clientHeight', { configurable: true, value: 100 });
+    Object.defineProperty(corpo, 'scrollHeight', { configurable: true, value: 200 });
+    corpo.appendChild(document.createElement('p'));
+    await new Promise<void>((resolver) => setTimeout(resolver, 0));
+    fixture.detectChanges();
+    expect(corpo.getAttribute('tabindex')).toBe('0');
+    expect(corpo.getAttribute('role')).toBe('region');
+  });
 });
