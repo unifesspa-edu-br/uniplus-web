@@ -30,7 +30,6 @@ import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
 import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
-import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 import { MotivoEAtoDaRetificacaoComponent } from './motivo-e-ato-da-retificacao.component';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.component';
@@ -83,7 +82,6 @@ const TITULO_DA_FALHA: Record<string, string> = {
     SaidaDaRetificacao,
     RetificacaoEmEdicao,
     LeituraDaVersaoVigente,
-    DatasDaRetificacaoEmEdicao,
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,
     LeituraDosAnexosDaVersaoVigente,

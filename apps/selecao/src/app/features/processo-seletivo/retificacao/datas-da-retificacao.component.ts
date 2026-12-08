@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { DataDigitadaDirective } from './data-digitada.directive';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import { segmentosDoPonteiro } from '../wizard/documento/ponteiro/segmentos-do-ponteiro';
-import { instanteEmUtc } from '../wizard/documento/instante-em-utc';
-import { campoDoInstante } from '../wizard/shared/fuso-institucional';
 import {
-  editarData,
-  encontrarParte,
   listarDatas,
   ponteiroDaParte,
   type CampoDaData,
@@ -15,12 +13,11 @@ import {
 import { identificadorDaData, rotuloDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
-import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 
 @Component({
   selector: 'sel-datas-da-retificacao',
   standalone: true,
-  imports: [RecusaDoCampoComponent],
+  imports: [RecusaDoCampoComponent, ReactiveFormsModule, DataDigitadaDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datas-da-retificacao.component.html',
   styleUrl: './datas-da-retificacao.component.css',
@@ -28,24 +25,22 @@ import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 export class DatasDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
-  private readonly camposVisitados = signal<{ revisao: number; campos: readonly string[] }>({
-    revisao: -1,
-    campos: [],
-  });
-  readonly estado = inject(DatasDaRetificacaoEmEdicao);
-  readonly faltas = this.estado.faltas;
   protected readonly edicao = inject(RetificacaoEmEdicao);
   protected readonly partes = computed(() => {
+    this.edicao.revisaoDaEdicao();
     const documento = this.edicao.documento();
-    const revisao = this.edicao.revisaoDaEdicao();
-    return documento === null ? [] : listarDatas(documento).map((parte) => ({ ...parte, revisao }));
+    return documento === null
+      ? []
+      : listarDatas(documento).map((parte) => ({
+          ...parte,
+          grupo: this.edicao.datas.grupo(parte),
+        }));
   });
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly rotuloDaData = rotuloDaData;
   protected readonly campos = ['inicio', 'fim'] as const;
   protected readonly identificador = identificadorDaData;
   protected readonly ponteiro = ponteiroDaParte;
-  protected readonly campoDoInstante = campoDoInstante;
 
   protected recusasEm(endereco: string, outrosCampos = false): readonly RecusaDoProblema[] {
     const alvo = segmentosDoPonteiro(endereco);
@@ -57,36 +52,8 @@ export class DatasDaRetificacaoComponent {
 
   protected faltasEm(parte: DatasDaParte, campo: CampoDaData): readonly FaltaDoCampo[] {
     const endereco = `${ponteiroDaParte(parte)}/${campo}`;
-    const chave = `${parte.parte}:${parte.chave}:${campo}`;
-    const visitados = this.camposVisitados();
-    const visitado =
-      visitados.revisao === this.edicao.revisaoDaEdicao() && visitados.campos.includes(chave);
-    return faltasDoCampo(this.faltas(), endereco, this.mostrarFaltas() || visitado);
-  }
-
-  protected visitar(parte: DatasDaParte, campo: CampoDaData): void {
-    const chave = `${parte.parte}:${parte.chave}:${campo}`;
-    const revisao = this.edicao.revisaoDaEdicao();
-    const registro = this.camposVisitados();
-    const campos = registro.revisao === revisao ? registro.campos : [];
-    this.camposVisitados.set({ revisao, campos: [...campos, chave] });
-  }
-
-  protected alterar(parte: DatasDaParte, campo: CampoDaData, evento: Event): void {
-    const entrada = evento.target as HTMLInputElement;
-    const valor = entrada.value.replace(/\.000$/, '');
-    const incompleto =
-      entrada.validity.badInput || (valor !== '' && instanteEmUtc(valor) === undefined);
-    const data = parte[campo];
-    this.estado.registrar(parte, campo, incompleto, data ? campoDoInstante(data) : '');
-    if (incompleto) return;
-    this.aplicar(parte, campo, valor);
-  }
-
-  private aplicar(parte: DatasDaParte, campo: CampoDaData, valor: string): void {
-    const base = this.edicao.base();
-    const original = base && encontrarParte(parte, listarDatas(base.documento));
-    if (original) this.edicao.aplicar(editarData(parte, campo, valor, original));
+    const visitado = this.edicao.datas.grupo(parte).controls[campo].touched;
+    return faltasDoCampo(this.edicao.faltasDasDatas(), endereco, this.mostrarFaltas() || visitado);
   }
 }
 

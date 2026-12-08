@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
-import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 import { datasAlteradas, editarData, listarDatas } from './datas-da-retificacao';
 import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
@@ -30,7 +29,7 @@ const documento = {
 function montar() {
   TestBed.configureTestingModule({
     imports: [DatasDaRetificacaoComponent, ResumoDasDatasAlteradasComponent],
-    providers: [RetificacaoEmEdicao, DatasDaRetificacaoEmEdicao],
+    providers: [RetificacaoEmEdicao],
   });
   const edicao = TestBed.inject(RetificacaoEmEdicao);
   edicao.abrir({ id: 'processo', versao: 1, etag: 'versao', documento });
@@ -38,7 +37,7 @@ function montar() {
   const resumo = TestBed.createComponent(ResumoDasDatasAlteradasComponent);
   tela.detectChanges();
   resumo.detectChanges();
-  return { edicao, tela, resumo, estado: TestBed.inject(DatasDaRetificacaoEmEdicao) };
+  return { edicao, tela, resumo, estado: edicao };
 }
 function entrada(tela: ReturnType<typeof montar>['tela'], id: string): HTMLInputElement {
   return (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
@@ -57,34 +56,37 @@ describe('Datas da retificação', () => {
   it('mantém a falta na fase pela chave quando a ordem muda', () => {
     const { edicao, estado, tela } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     const fase = documento.cronograma?.fases?.[0];
     if (!fase) throw new Error('Fase ausente');
     const atual = { ...documento, cronograma: { fases: [{ ...fase, chave: 'outra' }, fase] } };
-    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
-    edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento: atual }, incompletas);
+    edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento: atual });
     tela.detectChanges();
     expect(entrada(tela, 'retificacao-fase-1-inicio')).toBe(campo);
-    expect(estado.faltas()[0].campo).toBe('/cronograma/fases/1/inicio');
+    expect(estado.faltasDasDatas()[0].campo).toBe('/cronograma/fases/1/inicio');
   });
   it('retira a falta e informa o nome da fase que saiu', () => {
     const { edicao, estado, tela } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     const atual = { ...documento, cronograma: { fases: [] } };
-    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
-    const retiradas = edicao.trocarBase(
-      { id: 'processo', versao: 2, etag: 'nova', documento: atual },
-      incompletas,
-    );
+    const retiradas = edicao.trocarBase({
+      id: 'processo',
+      versao: 2,
+      etag: 'nova',
+      documento: atual,
+    });
     expect(retiradas).toMatchObject([{ nome: 'Inscrição', campo: 'inicio', retirada: true }]);
-    expect(estado.faltas()).toEqual([]);
+    expect(estado.faltasDasDatas()).toEqual([]);
   });
   it('avisa quando a data incompleta mudou na versão atual', () => {
     const { edicao, estado, tela } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     const fase = documento.cronograma?.fases?.[0];
@@ -93,46 +95,87 @@ describe('Datas da retificação', () => {
       ...documento,
       cronograma: { fases: [{ ...fase, inicio: '2027-01-04T03:00:00Z' }] },
     };
-    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
-    const mudancas = edicao.trocarBase(
-      { id: 'processo', versao: 2, etag: 'nova', documento: atual },
-      incompletas,
-    );
+    const mudancas = edicao.trocarBase({
+      id: 'processo',
+      versao: 2,
+      etag: 'nova',
+      documento: atual,
+    });
     expect(mudancas).toMatchObject([
       { aoAbrirEra: '2027-01-01T03:00:00.000Z', agoraE: '2027-01-04T03:00:00Z', incompleta: true },
     ]);
-    expect(estado.faltas()).toHaveLength(1);
+    expect(estado.faltasDasDatas()).toHaveLength(1);
   });
   it('avisa uma única vez quando a parte de data alterada e incompleta saiu', () => {
     const { edicao, estado, tela } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
     alterar(campo, '2027-01-02T00:00');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     const atual = { ...documento, cronograma: { fases: [] } };
-    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(atual);
-    const mudancas = edicao.trocarBase(
-      { id: 'processo', versao: 2, etag: 'nova', documento: atual },
-      incompletas,
-    );
+    const mudancas = edicao.trocarBase({
+      id: 'processo',
+      versao: 2,
+      etag: 'nova',
+      documento: atual,
+    });
     expect(mudancas).toHaveLength(1);
     expect(mudancas[0]).toMatchObject({
       aoAbrirEra: '2027-01-01T03:00:00.000Z',
       retirada: true,
       incompleta: true,
     });
-    expect(estado.faltas()).toEqual([]);
+    expect(estado.faltasDasDatas()).toEqual([]);
   });
   it('não avisa quando a data incompleta não mudou', () => {
     const { edicao, estado, tela } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
-    const incompletas = estado.incompletasEExcluirDasPartesRetiradas(documento);
-    expect(
-      edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento }, incompletas),
-    ).toEqual([]);
-    expect(estado.faltas()).toHaveLength(1);
+    expect(edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento })).toEqual([]);
+    expect(estado.faltasDasDatas()).toHaveLength(1);
+  });
+  it('mantém o objeto da base ao abrir e reler sem edição', () => {
+    const { edicao } = montar();
+    expect(edicao.documento()).toBe(documento);
+    const atual = { ...documento };
+    edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento: atual });
+    expect(edicao.documento()).toBe(atual);
+  });
+  it('atualiza o campo não editado ao reler', () => {
+    const { edicao, tela } = montar();
+    const fase = documento.cronograma?.fases?.[0];
+    if (!fase) throw new Error('Fase ausente');
+    const atual = {
+      ...documento,
+      cronograma: { fases: [{ ...fase, inicio: '2027-01-04T03:00:00Z' }] },
+    };
+    edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento: atual });
+    tela.detectChanges();
+    expect(entrada(tela, 'retificacao-fase-0-inicio').value).toContain('2027-01-04');
+  });
+  it('preserva o campo pela metade na releitura e o recria ao descartar', () => {
+    const { edicao, tela } = montar();
+    const campo = entrada(tela, 'retificacao-etapa-0-fim');
+    campo.value = '';
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('blur'));
+    const escrita = vi.spyOn(campo, 'value', 'set');
+    const atual = {
+      ...documento,
+      etapas: [{ ...documento.etapas?.[0], fim: '2027-02-04T03:00:00Z' }],
+    } as DocumentoDaConfiguracao;
+    edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento: atual });
+    tela.detectChanges();
+    expect(escrita).not.toHaveBeenCalled();
+    expect(entrada(tela, 'retificacao-etapa-0-fim')).toBe(campo);
+    edicao.descartar();
+    tela.detectChanges();
+    expect(entrada(tela, 'retificacao-etapa-0-fim')).not.toBe(campo);
+    expect(entrada(tela, 'retificacao-etapa-0-fim').value).toContain('2027-02-04');
+    expect(edicao.faltasDasDatas()).toEqual([]);
   });
   it('preserva todo o documento e o texto original ao desfazer', () => {
     const parte = listarDatas(documento)[0];
@@ -160,11 +203,12 @@ describe('Datas da retificação', () => {
   it('aponta campo incompleto sem gravar e limpa falta ao descartar', () => {
     const { tela, edicao, estado } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     tela.detectChanges();
     expect(edicao.documento()).toBe(documento);
-    expect(estado.faltas()).toEqual([
+    expect(estado.faltasDasDatas()).toEqual([
       {
         campo: '/cronograma/fases/0/inicio',
         mensagem: 'Complete a data e a hora.',
@@ -173,7 +217,7 @@ describe('Datas da retificação', () => {
     ]);
     edicao.descartar();
     tela.detectChanges();
-    expect(estado.faltas()).toEqual([]);
+    expect(estado.faltasDasDatas()).toEqual([]);
     expect(entrada(tela, 'retificacao-fase-0-inicio').value).toContain('2027-01-01');
   });
   it('remove a data ao esvaziar e a linha do resumo ao desfazer', () => {
@@ -222,10 +266,11 @@ describe('Datas da retificação', () => {
   it('mostra a falta após sair do campo e mantém a falta desde a digitação', () => {
     const { tela, estado } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     tela.detectChanges();
-    expect(estado.faltas()).toHaveLength(1);
+    expect(estado.faltasDasDatas()).toHaveLength(1);
     expect(campo.getAttribute('aria-invalid')).toBeNull();
     expect(tela.nativeElement.textContent).not.toContain('Complete a data e a hora.');
     campo.dispatchEvent(new Event('blur'));
@@ -239,6 +284,7 @@ describe('Datas da retificação', () => {
   it('mostra faltas quando solicitado e limpa o estado ao abrir ou fechar', () => {
     const { tela, estado, edicao } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');
+    campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     tela.componentRef.setInput('mostrarFaltas', true);
@@ -248,11 +294,11 @@ describe('Datas da retificação', () => {
     const revisao = edicao.revisaoDaEdicao();
     edicao.fechar();
     expect(edicao.revisaoDaEdicao()).toBe(revisao + 1);
-    expect(estado.faltas()).toEqual([]);
+    expect(estado.faltasDasDatas()).toEqual([]);
     edicao.abrir({ id: 'processo', versao: 2, etag: 'outra', documento });
     tela.detectChanges();
     expect(edicao.revisaoDaEdicao()).toBe(revisao + 2);
-    expect(estado.faltas()).toEqual([]);
+    expect(estado.faltasDasDatas()).toEqual([]);
     expect(entrada(tela, 'retificacao-fase-0-inicio')).not.toBe(campo);
   });
   it('leva o foco do resumo ao campo alterado', () => {
