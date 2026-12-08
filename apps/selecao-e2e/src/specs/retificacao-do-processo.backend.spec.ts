@@ -103,10 +103,16 @@ async function conferirAnexos(
   expect(atual.id).not.toBe(original.id);
   expect(atual.anexos).toEqual(original.anexos);
   expect(anteriores).toHaveLength(originais.length + 1);
+  const correcao = {
+    atoId: atual.id,
+    numero: '72',
+    natureza: { codigo: 'RETIFICACAO', rotulo: 'Retificação' },
+  };
   for (const ato of originais) {
-    const dados = { ...ato };
-    delete dados.substituidaPor;
-    expect(anteriores.find((item) => item.id === ato.id)).toEqual(expect.objectContaining(dados));
+    // Só o ato retificado muda: passa a apontar quem o corrigiu.
+    const corrigidaPor =
+      ato.id === original.id ? expect.objectContaining(correcao) : ato.corrigidaPor;
+    expect(anteriores.find((item) => item.id === ato.id)).toEqual({ ...ato, corrigidaPor });
   }
 }
 
