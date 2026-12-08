@@ -5,6 +5,7 @@ import { ROTA_REUSE_KEY } from '../../editor-route-reuse.strategy';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { ProcessosSeletivosListaPage } from './processos-seletivos-lista.page';
 import { saidaComAtoDigitadoGuard } from './wizard/shared/saida-com-ato-digitado.guard';
+import { saidaDoRascunhoGuard } from './rascunho-importado/saida-do-rascunho.guard';
 
 /**
  * A lista de processos é aberta também a quem só consulta inscrições (a guarda da rota-mãe admite as
@@ -84,7 +85,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
   {
     path: 'rascunhos/:id',
     canActivate: CONFIGURAR_PROCESSO,
-    canDeactivate: [saidaComAtoDigitadoGuard],
+    canDeactivate: [saidaDoRascunhoGuard],
     loadComponent: () =>
       import('./rascunho-importado/rascunho-importado.page').then((m) => m.RascunhoImportadoPage),
     data: { breadcrumb: 'Rascunho' },

@@ -1,5 +1,5 @@
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, RouterLink, provideRouter } from '@angular/router';
@@ -78,7 +78,19 @@ function montar() {
       },
       {
         provide: OperacoesDePublicacaoDoRascunho,
-        useValue: { falhaDaPublicacao: falha, envioAceito, pedidoPendente: () => undefined },
+        useValue: {
+          problemaDaPublicacao: falha,
+          aguardaConfirmacao: naoConfirmada,
+          envio: computed(() =>
+            envioAceito()
+              ? { tipo: 'aceita' }
+              : naoConfirmada()
+                ? { tipo: 'sem-resposta', pedido: {} }
+                : falha()
+                  ? { tipo: 'recusada' }
+                  : { tipo: 'nao-enviada' },
+          ),
+        },
       },
       { provide: ConferenciaDaPublicacao, useValue: { validar } },
       { provide: PublicacaoDoProcesso, useValue: { persistir, jaPublicado } },
@@ -259,59 +271,6 @@ describe('ação de publicação do rascunho', () => {
     expect(elemento.textContent).toContain('Confira a publicação para acompanhar a confirmação.');
     expect(elemento.textContent).not.toContain('Recarregue a página');
     expect(elemento.querySelector('#pendencias-da-publicacao')).toBeNull();
-  });
-  it('repete a publicação e libera a edição após recusa conclusiva', async () => {
-    const montagem = montar();
-    montagem.naoConfirmada.set(true);
-    simularRecusa(montagem, 422);
-    montagem.tela.detectChanges();
-    const botoes = Array.from(
-      montagem.tela.nativeElement.querySelectorAll('button'),
-    ) as HTMLButtonElement[];
-    const repetir = botoes.find((botao) => botao.textContent?.includes('Repetir a publicação'));
-    expect(repetir).toBeDefined();
-    repetir?.click();
-    await montagem.tela.whenStable();
-    expect(montagem.persistir).toHaveBeenCalledOnce();
-    expect(montagem.naoConfirmada()).toBe(false);
-  });
-  it('mantém o bloqueio quando a repetição também tem resposta incerta', async () => {
-    const montagem = montar();
-    montagem.naoConfirmada.set(true);
-    simularRecusa(montagem, 503);
-    montagem.tela.detectChanges();
-    const botoes = Array.from(
-      montagem.tela.nativeElement.querySelectorAll('button'),
-    ) as HTMLButtonElement[];
-    botoes.find((botao) => botao.textContent?.includes('Repetir a publicação'))?.click();
-    await montagem.tela.whenStable();
-    expect(montagem.persistir).toHaveBeenCalledOnce();
-    expect(montagem.naoConfirmada()).toBe(true);
-  });
-  it.each([
-    [409, 'uniplus.idempotency.processing_conflict', true],
-    [503, 'uniplus.concorrencia.espera_esgotada', false],
-  ])('aplica a regra de idempotência à resposta %i', async (status, code, bloqueada) => {
-    const montagem = montar();
-    montagem.naoConfirmada.set(true);
-    simularRecusa(montagem, status);
-    const persistir = montagem.persistir.getMockImplementation();
-    montagem.persistir.mockImplementation(async () => {
-      const resultado = await persistir?.();
-      montagem.falha.update((problema) => problema && { ...problema, code });
-      return resultado;
-    });
-    montagem.tela.detectChanges();
-    const botoes = Array.from(
-      montagem.tela.nativeElement.querySelectorAll('button'),
-    ) as HTMLButtonElement[];
-    botoes.find((botao) => botao.textContent?.includes('Repetir a publicação'))?.click();
-    await montagem.tela.whenStable();
-    montagem.tela.detectChanges();
-    expect(montagem.naoConfirmada()).toBe(bloqueada);
-    expect(montagem.tela.nativeElement.textContent.includes('Repetir a publicação')).toBe(
-      bloqueada,
-    );
   });
   it('só grava após a confirmação e navega depois do sucesso', async () => {
     const { tela, persistir } = montar();

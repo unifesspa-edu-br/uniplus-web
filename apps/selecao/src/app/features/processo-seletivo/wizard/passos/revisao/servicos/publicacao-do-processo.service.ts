@@ -26,6 +26,7 @@ import { encerrarLeituraComFalha } from '../../../leituras-do-servidor';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import { processoJaPublicado } from '../../../shared/processo-ja-publicado';
 import { ehGeoIndisponivel, MENSAGEM_GEO_INDISPONIVEL } from '../../../shared/geo-indisponivel';
+import { publicacaoSemRespostaConclusiva } from '../../../shared/publicacao-sem-resposta';
 import { RecusasDaPublicacao } from '../../../shared/recusas/recusas-da-publicacao.service';
 import {
   gravarNoPasso,
@@ -208,7 +209,7 @@ export class PublicacaoDoProcesso {
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const resultado = await this.cadastro.publicar(processoId, pedido);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (!resultado.ok) return this.recusada(resultado);
+    if (!resultado.ok) return this.recusada(resultado.problem);
 
     this.recusasDoServidor.limpar();
     return this.confirmada(processoId, geracao);
@@ -245,28 +246,13 @@ export class PublicacaoDoProcesso {
     return confirmado ? { valid: true } : recusado(PUBLICACAO_NAO_CONFIRMADA);
   }
 
-  private recusada(resultado: {
-    readonly problem: ProblemDetails;
-    readonly inconclusiva: boolean;
-  }): ValidacaoDoPasso {
-    const { problem } = resultado;
-    if (ehGeoIndisponivel(problem)) {
-      if (!resultado.inconclusiva) void this.listaDeAnexos.reler();
-      return recusaDoServidor(problem, [MENSAGEM_GEO_INDISPONIVEL]);
-    }
-    if (resultado.inconclusiva) this.travarAteReler();
+  private recusada(problem: ProblemDetails): ValidacaoDoPasso {
+    const semResposta = publicacaoSemRespostaConclusiva(problem);
+    this.store.publicacaoNaoConfirmada.set(semResposta);
+    if (ehGeoIndisponivel(problem)) return recusaDoServidor(problem, [MENSAGEM_GEO_INDISPONIVEL]);
     const titulo = this.problemI18n.resolve(problem).title;
-    if (!resultado.inconclusiva) this.registrarRecusaConclusiva(problem, titulo);
+    if (!semResposta) this.registrarRecusaConclusiva(problem, titulo);
     return recusaDoServidor(problem, [titulo]);
-  }
-
-  /**
-   * Sem resposta conclusiva o comando pode já ter sido executado. Editar um campo antes de tentar
-   * de novo giraria a chave de idempotência e deixaria a nova tentativa concorrer com a primeira,
-   * por isso a tela segue travada até uma releitura dizer o que o servidor tem.
-   */
-  private travarAteReler(): void {
-    this.store.publicacaoNaoConfirmada.set(true);
   }
 
   /**

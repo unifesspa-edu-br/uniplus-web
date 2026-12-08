@@ -53,6 +53,9 @@ import {
 import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desatualizado';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
+const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
+  'A publicação deste rascunho ainda não foi confirmada. Se sair, não será possível repetir este envio; confira se o processo foi publicado antes de publicar de novo.';
+
 @Component({
   selector: 'sel-rascunho-importado',
   standalone: true,
@@ -141,7 +144,7 @@ export class RascunhoImportadoPage {
   });
 
   constructor() {
-    avisarAoFecharAJanelaEnquanto(this.atoDigitadoPendente);
+    avisarAoFecharAJanelaEnquanto(computed(() => this.avisoDeSaida() !== null));
     this.carregarEsquemas();
     this.catalogo.carregar();
     effect(() => this.posicionarNaRevisao());
@@ -160,17 +163,30 @@ export class RascunhoImportadoPage {
     if (this.id && id !== this.id) {
       this.injetor.get(CadastroInicial).descartarCadastroEmAndamento();
       this.store.reset();
-      this.operacoes.limparPublicacao();
+      this.operacoes.esquecerEnvio();
     }
     this.id = id;
     this.store.processoSeletivoId.set(id);
     this.carregar();
   }
   private podeAbrirRascunho(id: string): boolean {
-    if (!this.id || id === this.id || !this.atoDigitadoPendente()) return true;
-    if (this.confirmacaoDeSaida.confirmar(AVISO_DE_ATO_DIGITADO)) return true;
+    if (!this.id || id === this.id || this.podeSair()) return true;
     void this.router.navigate(['/processo-seletivo', 'rascunhos', this.id], { replaceUrl: true });
     return false;
+  }
+  podeSair(): boolean {
+    const aviso = this.avisoDeSaida();
+    if (aviso && !this.confirmacaoDeSaida.confirmar(aviso)) return false;
+    this.operacoes.esquecerEnvio();
+    return true;
+  }
+  private avisoDeSaida(): string | null {
+    const tipo = this.operacoes.envio().tipo;
+    if (this.store.processoForaDeRascunho() || tipo === 'aceita') return null;
+    if (tipo === 'enviando' || tipo === 'repetindo' || tipo === 'sem-resposta') {
+      return AVISO_DE_PUBLICACAO_NAO_CONFIRMADA;
+    }
+    return this.atoDigitadoPendente() ? AVISO_DE_ATO_DIGITADO : null;
   }
   private posicionarNaRevisao(): void {
     if (this.leitura.estado().tipo !== 'aberto') return;
@@ -200,6 +216,6 @@ export class RascunhoImportadoPage {
     }
   }
   protected carregar(): void {
-    if (!this.store.publicacaoNaoConfirmada()) this.leitura.carregar(this.id);
+    if (!this.operacoes.aguardaConfirmacao()) this.leitura.carregar(this.id);
   }
 }

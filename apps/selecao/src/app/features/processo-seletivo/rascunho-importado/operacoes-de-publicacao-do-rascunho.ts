@@ -1,12 +1,12 @@
 import { HttpContext, HttpHeaders } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { computed, Injectable, inject, signal } from '@angular/core';
 import { apiFailure, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   RascunhosDeProcessosSeletivosApi,
   type PublicarProcessoSeletivoRequest,
 } from '@uniplus/shared-data/selecao';
 import { map, of, tap, type Observable } from 'rxjs';
-import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import { publicacaoSemRespostaConclusiva } from '../wizard/shared/publicacao-sem-resposta';
 import type { OperacoesDePublicacao } from '../wizard/passos/revisao/operacoes-de-publicacao';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desatualizado';
@@ -25,25 +25,35 @@ function recusaPorRascunhoDesatualizado(): ApiResult<void> {
   );
 }
 
-type EnvioPendente = {
-  id: string;
-  pedido: PublicarProcessoSeletivoRequest;
-  etag: string;
-  contexto: HttpContext;
-};
+function semConteudo(resultado: ApiResult<unknown>): ApiResult<void> {
+  return resultado.ok ? { ...resultado, data: undefined } : resultado;
+}
+
+type EnvioGuardado = { readonly pedido: PublicarProcessoSeletivoRequest; readonly etag: string };
+export type EnvioDaPublicacao =
+  | { readonly tipo: 'nao-enviada' }
+  | (EnvioGuardado & { readonly tipo: 'enviando' | 'repetindo' })
+  | (EnvioGuardado & { readonly tipo: 'sem-resposta'; readonly problema: ProblemDetails })
+  | { readonly tipo: 'recusada'; readonly problema: ProblemDetails }
+  | { readonly tipo: 'aceita' };
 
 @Injectable()
 export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
   private readonly api = inject(RascunhosDeProcessosSeletivosApi);
   private readonly leitura = inject(RascunhoAbertoService);
-  private envioPendente: EnvioPendente | null = null;
-  private geracao = 0;
   private pedidoEstrutural = 0;
   private pedidoLegal = 0;
-  readonly envioAceito = signal(false);
+  private readonly estadoDoEnvio = signal<EnvioDaPublicacao>({ tipo: 'nao-enviada' });
+  readonly envio = this.estadoDoEnvio.asReadonly();
+  readonly aguardaConfirmacao = computed(() =>
+    ['enviando', 'repetindo', 'sem-resposta', 'aceita'].includes(this.envio().tipo),
+  );
+  readonly problemaDaPublicacao = computed(() => {
+    const envio = this.envio();
+    return envio.tipo === 'recusada' || envio.tipo === 'sem-resposta' ? envio.problema : null;
+  });
   readonly falhaEstrutural = signal<ProblemDetails | null>(null);
   readonly falhaLegal = signal<ProblemDetails | null>(null);
-  readonly falhaDaPublicacao = signal<ProblemDetails | null>(null);
 
   obterConformidade(id: string) {
     const estado = this.leitura.estado();
@@ -77,26 +87,16 @@ export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
     );
   }
 
-  private registrarResposta(resultado: ApiResult<unknown>): void {
-    this.falhaDaPublicacao.set(resultado.ok ? null : resultado.problem);
-    if (!resultado.ok && resultado.status === 412) this.leitura.revisaoDivergente.set(true);
-  }
-
-  pedidoPendente(): PublicarProcessoSeletivoRequest | undefined {
-    return this.envioPendente?.pedido;
-  }
-
-  limparPublicacao(): void {
-    this.geracao += 1;
-    this.envioPendente = null;
-    this.envioAceito.set(false);
-    this.falhaDaPublicacao.set(null);
+  esquecerEnvio(): void {
+    this.estadoDoEnvio.set({ tipo: 'nao-enviada' });
   }
 
   publicar(id: string, pedido: PublicarProcessoSeletivoRequest, contexto: HttpContext) {
-    if (this.envioPendente && this.envioPendente.id !== id) this.limparPublicacao();
-    if (this.envioAceito()) return of(recusaPorRascunhoDesatualizado());
-    if (this.envioPendente) return this.enviar(this.envioPendente);
+    const anterior = this.envio();
+    if (anterior.tipo === 'aceita') return of(recusaPorRascunhoDesatualizado());
+    if (anterior.tipo === 'sem-resposta' && anterior.pedido === pedido) {
+      return this.enviar(id, { tipo: 'repetindo', pedido, etag: anterior.etag }, contexto);
+    }
     return this.iniciarEnvio(id, pedido, contexto);
   }
 
@@ -105,26 +105,35 @@ export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
     if (estado.tipo !== 'aberto' || !estado.etag || this.leitura.revisaoDivergente()) {
       return of(recusaPorRascunhoDesatualizado());
     }
-    return this.enviar({ id, pedido: structuredClone(pedido), etag: estado.etag, contexto });
-  }
-
-  private enviar(envio: EnvioPendente): Observable<ApiResult<void>> {
-    const geracao = this.geracao;
-    return this.api.publicar(envio.id, envio.pedido, envio.etag, envio.contexto).pipe(
-      tap((resultado) => {
-        if (geracao === this.geracao) this.registrarEnvio(envio, resultado);
-      }),
-      map(
-        (resultado): ApiResult<void> =>
-          resultado.ok ? { ...resultado, data: undefined } : resultado,
-      ),
+    return this.enviar(
+      id,
+      { tipo: 'enviando', pedido: structuredClone(pedido), etag: estado.etag },
+      contexto,
     );
   }
 
-  private registrarEnvio(envio: EnvioPendente, resultado: ApiResult<unknown>): void {
-    this.registrarResposta(resultado);
-    this.envioAceito.set(resultado.ok);
-    this.envioPendente =
-      !resultado.ok && !deveRotacionarIdempotencyKey(resultado.problem) ? envio : null;
+  private enviar(
+    id: string,
+    envio: EnvioGuardado & { tipo: 'enviando' | 'repetindo' },
+    contexto: HttpContext,
+  ): Observable<ApiResult<void>> {
+    this.estadoDoEnvio.set(envio);
+    return this.api.publicar(id, envio.pedido, envio.etag, contexto).pipe(
+      tap((resultado) => {
+        if (this.envio() === envio) this.registrarEnvio(envio, resultado);
+      }),
+      map(semConteudo),
+    );
+  }
+
+  private registrarEnvio(envio: EnvioGuardado, resultado: ApiResult<unknown>): void {
+    if (resultado.ok) return this.estadoDoEnvio.set({ tipo: 'aceita' });
+    const problema = resultado.problem;
+    if (resultado.status === 412) this.leitura.revisaoDivergente.set(true);
+    this.estadoDoEnvio.set(
+      publicacaoSemRespostaConclusiva(problema)
+        ? { ...envio, tipo: 'sem-resposta', problema }
+        : { tipo: 'recusada', problema },
+    );
   }
 }

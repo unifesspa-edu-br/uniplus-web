@@ -14,7 +14,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
-import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import type { PublicarProcessoSeletivoRequest } from '@uniplus/shared-data/selecao';
 import type { ConfirmacaoDeGravacao } from '../wizard/passo-do-wizard';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
@@ -57,11 +57,11 @@ export class AcaoDePublicarRascunhoComponent {
   protected readonly confirmacao = signal<ConfirmacaoDeGravacao | null>(null);
 
   protected problemaParaExibicao(problema: ProblemDetails): ProblemDetails {
-    return this.store.publicacaoNaoConfirmada() ? problema : { ...problema, errors: [] };
+    return this.operacoes.envio().tipo === 'recusada' ? { ...problema, errors: [] } : problema;
   }
 
   protected pedirConfirmacao(): void {
-    if (this.impedido() || this.store.salvando() || this.store.publicacaoNaoConfirmada()) return;
+    if (this.impedido() || this.store.salvando() || this.operacoes.aguardaConfirmacao()) return;
     const resultado = this.conferencia.validar();
     if (!resultado.valid) {
       this.mostrarMensagens(resultado.messages ?? []);
@@ -88,7 +88,7 @@ export class AcaoDePublicarRascunhoComponent {
       !this.confirmacao() ||
       this.store.salvando() ||
       this.impedido() ||
-      this.store.publicacaoNaoConfirmada()
+      this.operacoes.aguardaConfirmacao()
     )
       return;
     try {
@@ -99,22 +99,14 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected async repetirPublicacao(): Promise<void> {
-    if (
-      !this.store.publicacaoNaoConfirmada() ||
-      this.store.salvando() ||
-      this.operacoes.envioAceito()
-    )
-      return;
-    await this.publicar(true);
+    const envio = this.operacoes.envio();
+    if (envio.tipo !== 'sem-resposta' || this.store.salvando()) return;
+    await this.publicar(envio.pedido);
   }
 
-  private async publicar(repeticao = false): Promise<void> {
-    const pedido = repeticao ? this.operacoes.pedidoPendente() : undefined;
+  private async publicar(pedido?: PublicarProcessoSeletivoRequest): Promise<void> {
     const resultado = await this.publicacao.persistir(pedido);
-    const problema = this.operacoes.falhaDaPublicacao();
-    if (problema && deveRotacionarIdempotencyKey(problema)) {
-      this.store.publicacaoNaoConfirmada.set(false);
-    }
+    const problema = this.operacoes.problemaDaPublicacao();
     if (!resultado.valid && !this.publicacao.jaPublicado()) {
       this.mostrarMensagens(this.mensagensDaPublicacao(resultado.messages ?? [], problema));
     } else await this.router.navigate(['/processo-seletivo', this.store.processoSeletivoId()]);
@@ -127,7 +119,7 @@ export class AcaoDePublicarRascunhoComponent {
     return mensagens.filter(
       (mensagem) =>
         mensagem !== problema?.title &&
-        !(this.operacoes.envioAceito() && mensagem === PUBLICACAO_NAO_CONFIRMADA),
+        !(this.operacoes.envio().tipo === 'aceita' && mensagem === PUBLICACAO_NAO_CONFIRMADA),
     );
   }
 
@@ -170,7 +162,6 @@ export class AcaoDePublicarRascunhoComponent {
       resultado.data.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO
     ) {
       this.store.hidratar(resultado.data);
-      this.store.publicacaoNaoConfirmada.set(false);
       await this.router.navigate(['/processo-seletivo', id]);
     } else if (!resultado.ok) this.problemaDaVerificacao.set(resultado.problem);
     else this.falhaDaVerificacao.set(true);

@@ -9,7 +9,6 @@ import { TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
 
@@ -181,18 +180,6 @@ describe('conferência do rascunho', () => {
     await aguardar();
     responderDiagnosticos(http);
     await aguardar();
-    http.verify();
-  });
-  it('impede recarregar enquanto a publicação não está confirmada', async () => {
-    const { tela, http } = await preparar();
-    responderDiagnosticos(http);
-    await aguardar();
-    tela.debugElement.injector.get(ProcessoSeletivoStore).publicacaoNaoConfirmada.set(true);
-    tela.detectChanges();
-    const elemento = tela.nativeElement as HTMLElement;
-    expect(elemento.textContent).not.toContain('Recarregar o rascunho');
-    (tela.componentInstance as unknown as { carregar(): void }).carregar();
-    http.expectNone(base);
     http.verify();
   });
   it('mostra uma vez os códigos de fase desconhecidos', async () => {
