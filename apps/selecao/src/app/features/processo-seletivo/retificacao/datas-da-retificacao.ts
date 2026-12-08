@@ -71,9 +71,6 @@ export function valoresIguais(
 export function ponteiroDaParte(parte: DatasDaParte): string {
   return `${parte.parte === 'fase' ? '/cronograma/fases' : '/etapas'}/${parte.posicao}`;
 }
-export function identificadorDaData(parte: DatasDaParte, campo: CampoDaData): string {
-  return `retificacao-${parte.parte}-${parte.posicao}-${campo}`;
-}
 function valorDaEdicao(
   valor: string,
   original: string | null | undefined,
