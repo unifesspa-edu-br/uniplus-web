@@ -9,6 +9,9 @@ import {
   prepararAcessosDaSimulacao,
   rodarRoteiroDeProcesso,
   chamarApi,
+  garantirOperadorDoRoteiro,
+  OPERADOR_DO_ROTEIRO,
+  type RespostaDaApi,
 } from '@uniplus/shared-e2e';
 
 export const PERSONA = 'helena.rezende';
@@ -71,7 +74,45 @@ export function criarProcesso(): Promise<string> {
 export async function prepararCatalogos(): Promise<void> {
   await prepararAcessosDaSimulacao();
   await aprovarCatalogoInicial();
+  await garantirOperadorDoRoteiro();
+  await garantirTipoDeAtoDaRetificacao();
 }
+
+const TIPO_DE_ATO_DA_RETIFICACAO = {
+  codigo: 'EDITAL_RETIFICACAO',
+  nome: 'Edital de retificação',
+  congelaConfiguracao: true,
+  unicoPorObjeto: false,
+  efeitoIrreversivel: false,
+  ehResultado: false,
+  publicavelComoAvulso: false,
+  exigeAtoCorrigido: false,
+  vigenciaInicio: '2026-01-01',
+  vigenciaFim: null,
+  baseLegal: null,
+};
+
+async function garantirTipoDeAtoDaRetificacao(): Promise<void> {
+  const resposta = await chamarApi(
+    OPERADOR_DO_ROTEIRO,
+    'POST',
+    '/api/publicacoes/admin/tipos-ato',
+    {
+      corpo: TIPO_DE_ATO_DA_RETIFICACAO,
+    },
+  );
+  const corpo = resposta.corpo as { code?: unknown } | null;
+  if (resposta.status === 409 && corpo?.code === 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta')
+    return;
+  conferirStatus(resposta, 201);
+}
+
+function conferirStatus(resposta: RespostaDaApi, esperado: number): void {
+  const { code, detail, errors } = (resposta.corpo ?? {}) as Record<string, unknown>;
+  const recusa = JSON.stringify({ code, detail, errors });
+  expect(resposta.status, `Resposta da API: ${recusa}`).toBe(esperado);
+}
+
 export class ApiDaRetificacao {
   private readonly base: string;
   constructor(processoId: string) {
@@ -81,7 +122,7 @@ export class ApiDaRetificacao {
     const resposta = await chamarApi<Configuracao>(PERSONA, 'GET', `${this.base}/configuracao`, {
       cabecalhos: { accept: 'application/vnd.uniplus.configuracao-de-processo-seletivo.v1+json' },
     });
-    expect(resposta.status).toBe(200);
+    conferirStatus(resposta, 200);
     const etag = resposta.cabecalhos.get('etag');
     if (!etag) throw new Error('A configuração chegou sem ETag.');
     return { documento: resposta.corpo, etag };
@@ -90,7 +131,7 @@ export class ApiDaRetificacao {
     const resposta = await chamarApi<Ato[]>(PERSONA, 'GET', `${this.base}/atos`, {
       cabecalhos: { accept: 'application/vnd.uniplus.ato-do-processo.v1+json' },
     });
-    expect(resposta.status).toBe(200);
+    conferirStatus(resposta, 200);
     return resposta.corpo;
   }
   async enviarDocumento(finalidade = 'DOCUMENTO_DO_EDITAL'): Promise<string> {
@@ -107,7 +148,7 @@ export class ApiDaRetificacao {
       `${this.base}/documentos-a-publicar`,
       { corpo: { ...PEDIDO_DE_DOCUMENTO, finalidade } },
     );
-    expect(inicio.status).toBe(201);
+    conferirStatus(inicio, 201);
     return inicio.corpo;
   }
   private async confirmarDocumento(id: string, etag: string): Promise<void> {
@@ -117,7 +158,7 @@ export class ApiDaRetificacao {
       `${this.base}/documentos-a-publicar/${id}/confirmacao`,
       { corpo: { etag } },
     );
-    expect(resposta.status).toBe(200);
+    conferirStatus(resposta, 200);
     await expect.poll(() => this.situacaoDoDocumento(id), { timeout: 60_000 }).toBe('CONFIRMADO');
   }
   private async situacaoDoDocumento(id: string): Promise<string | undefined> {
@@ -127,7 +168,7 @@ export class ApiDaRetificacao {
       `${this.base}/documentos-a-publicar`,
       { cabecalhos: { accept: 'application/vnd.uniplus.documento-a-publicar.v1+json' } },
     );
-    expect(resposta.status).toBe(200);
+    conferirStatus(resposta, 200);
     const documentos = resposta.corpo;
     const status = documentos.find((documento) => documento.id === id)?.status;
     return typeof status === 'string' ? status : status?.codigo;
@@ -141,7 +182,7 @@ export class ApiDaRetificacao {
       cabecalhos: { 'if-match': versao.etag },
       corpo: pedidoDaRetificacao(versao, documentoEditalId, anexos),
     });
-    expect(resposta.status).toBe(204);
+    conferirStatus(resposta, 204);
   }
 }
 export function dadosDoAto() {
