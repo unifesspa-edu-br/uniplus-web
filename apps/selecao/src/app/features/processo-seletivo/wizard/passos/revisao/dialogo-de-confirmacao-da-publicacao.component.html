@@ -1,0 +1,50 @@
+<ui-dialog
+  [visible]="confirmacao() !== null"
+  [heading]="confirmacao()?.titulo ?? ''"
+  [dismissible]="!salvando()"
+  [describedBy]="confirmacao() ? 'confirmacao-gravacao-aviso' : null"
+  [restoreFocus]="restaurarFoco()"
+  (closed)="cancelar.emit()"
+>
+  @if (confirmacao(); as confirmacao) {
+    <div class="alert alert--warning" role="status">
+      <span class="alert__icon" aria-hidden="true">!</span>
+      <div class="alert__body">
+        <p class="alert__title">Atenção!</p>
+        <p id="confirmacao-gravacao-aviso" class="alert__msg">{{ confirmacao.aviso }}</p>
+      </div>
+    </div>
+    <dl class="confirmacao-lista">
+      @for (item of confirmacao.itens; track item.rotulo) {
+        <div class="confirmacao-lista__linha">
+          <dt class="confirmacao-lista__rotulo">{{ item.rotulo }}</dt>
+          <dd class="confirmacao-lista__valor">{{ item.valor }}</dd>
+        </div>
+      }
+    </dl>
+  }
+  <ng-container uiDialogFooter>
+    <button
+      class="btn btn--tertiary"
+      type="button"
+      [disabled]="salvando()"
+      (click)="cancelar.emit()"
+    >
+      Voltar e corrigir
+    </button>
+    <!-- Mantém um controle focalizável durante a gravação; quem recebe a confirmação impede repetições. -->
+    <button
+      class="btn btn--primary"
+      type="button"
+      [attr.aria-busy]="salvando() || null"
+      [attr.aria-disabled]="salvando() || null"
+      (click)="confirmar.emit()"
+    >
+      @if (salvando()) {
+        Gravando…
+      } @else {
+        {{ confirmacao()?.rotuloDeConfirmar }}
+      }
+    </button>
+  </ng-container>
+</ui-dialog>

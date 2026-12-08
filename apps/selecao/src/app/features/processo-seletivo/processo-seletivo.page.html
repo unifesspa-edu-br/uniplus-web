@@ -212,57 +212,10 @@ leituraDoProcesso.visivel()) {
   </div>
 </div>
 }
-<!-- O diálogo permanece no DOM e é a visibilidade que muda. Destruí-lo por um
-     @if pularia o caminho de fechamento do componente, que é quem devolve o
-     foco ao botão que abriu a confirmação. -->
-<ui-dialog
-  [visible]="confirmacaoPendente() !== null"
-  [heading]="confirmacaoPendente()?.titulo ?? ''"
-  [dismissible]="!store.salvando()"
-  [describedBy]="confirmacaoPendente() ? 'confirmacao-gravacao-aviso' : null"
-  [restoreFocus]="restaurarFocoAoFechar()"
-  (closed)="cancelarGravacao()"
->
-  @if (confirmacaoPendente(); as confirmacao) {
-  <div class="alert alert--warning" role="status">
-    <span class="alert__icon" aria-hidden="true">!</span>
-    <div class="alert__body">
-      <p class="alert__title">Atenção!</p>
-      <p id="confirmacao-gravacao-aviso" class="alert__msg">{{ confirmacao.aviso }}</p>
-    </div>
-  </div>
-  <dl class="confirmacao-lista">
-    @for (item of confirmacao.itens; track item.rotulo) {
-    <div class="confirmacao-lista__linha">
-      <dt class="confirmacao-lista__rotulo">{{ item.rotulo }}</dt>
-      <dd class="confirmacao-lista__valor">{{ item.valor }}</dd>
-    </div>
-    }
-  </dl>
-  }
-  <ng-container uiDialogFooter>
-    <button
-      class="btn btn--tertiary"
-      type="button"
-      [disabled]="store.salvando()"
-      (click)="cancelarGravacao()"
-    >
-      Voltar e corrigir
-    </button>
-    <!-- Continua habilitado enquanto grava, e de propósito: é o único controle
-         que resta no diálogo nesse estado, e desabilitá-lo deixaria a janela
-         aberta sem destino de foco nem de Tab. O acionamento repetido é
-         inofensivo — `confirmarGravacao()` sai cedo com a gravação em curso —
-         e `aria-busy` com `aria-disabled` dizem ao leitor de tela que ele está
-         ocupado e não aceita nova ação. -->
-    <button
-      class="btn btn--primary"
-      type="button"
-      [attr.aria-busy]="store.salvando() || null"
-      [attr.aria-disabled]="store.salvando() || null"
-      (click)="confirmarGravacao()"
-    >
-      @if (store.salvando()) { Gravando… } @else { {{ confirmacaoPendente()?.rotuloDeConfirmar }} }
-    </button>
-  </ng-container>
-</ui-dialog>
+<sel-dialogo-de-confirmacao-da-publicacao
+  [confirmacao]="confirmacaoPendente()"
+  [salvando]="store.salvando()"
+  [restaurarFoco]="restaurarFocoAoFechar()"
+  (cancelar)="cancelarGravacao()"
+  (confirmar)="confirmarGravacao()"
+/>

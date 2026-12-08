@@ -19,11 +19,13 @@
       <ui-recusa-do-campo [recusas]="[item.recusa]" />
       <p class="field__hint">
         Apontada na última resposta que recusou a publicação.
-        @if (item.recusa.campo !== semCampo && !item.comCampo) {
+        @if (!comAtalhoParaOPasso() && item.recusa.campo !== semCampo) {
+          Ponto do documento: {{ item.recusa.campo }}
+        } @else if (item.recusa.campo !== semCampo && !item.comCampo) {
           {{ item.ondeCorrigir ?? 'Sem campo nesta tela.' }}
         }
       </p>
-      @if (item.comCampo) {
+      @if (comAtalhoParaOPasso() && item.comCampo) {
         <button
           class="btn btn--tertiary"
           type="button"

@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,6 +55,7 @@ import { PublicacaoDoProcesso } from '../servicos/publicacao-do-processo.service
   },
 })
 export class AtoDaPublicacaoComponent {
+  readonly comAtalhoParaOPasso = input(true);
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);

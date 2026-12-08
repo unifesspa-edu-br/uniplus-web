@@ -49,7 +49,7 @@ function periodoQuandoNecessario(
 
 function mensagensDoDocumentoDoEdital(documentoEditalId: string | null): string[] {
   return documentoEditalId === null
-    ? ['Escolha o documento do edital confirmado que será publicado, na Identificação.']
+    ? ['Escolha o documento do edital confirmado que será publicado.']
     : [];
 }
 

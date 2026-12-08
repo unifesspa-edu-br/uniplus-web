@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import { ReferenciaAoSuporteComponent } from '@uniplus/shared-ui/components';
 
 import { rotuloDoPassoNaTela } from '../../../shared/referencia-da-tela';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { orientacaoDependeDoPasso } from '../destino-das-pendencias';
 import { rotuloDaDimensao } from '../grupos-da-revisao';
 import { ProntidaoDaPublicacao } from '../prontidao-da-publicacao.service';
 import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.service';
@@ -21,11 +22,13 @@ import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.s
   },
 })
 export class ConformidadeEstruturalComponent {
+  readonly comAtalhoParaOPasso = input(true);
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
 
   protected readonly rotuloDaDimensao = rotuloDaDimensao;
+  protected readonly orientacaoDependeDoPasso = orientacaoDependeDoPasso;
   protected readonly passoDaRevisao = rotuloDoPassoNaTela('Revisão e publicação');
 
   /** Dois cliques seguidos pedem a mesma leitura: o segundo espera a primeira. */

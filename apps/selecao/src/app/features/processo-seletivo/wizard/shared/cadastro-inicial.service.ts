@@ -25,6 +25,7 @@ import {
   DefinirIdentificadorLegivelRequest,
 } from '@uniplus/shared-data/selecao';
 
+import { OPERACOES_DE_PUBLICACAO } from '../passos/revisao/operacoes-de-publicacao';
 import { CadastroDeFormularios } from './cadastro-de-formularios';
 import type {
   ResultadoCriacao,
@@ -50,6 +51,7 @@ export class CadastroInicial extends CadastroDeFormularios {
   private readonly vagasApi = inject(VagasDoProcessoApi);
   private readonly classificacaoApi = inject(ClassificacaoDoProcessoApi);
   private readonly publicacaoApi = inject(PublicacaoDoProcessoApi);
+  private readonly operacoesDePublicacao = inject(OPERACOES_DE_PUBLICACAO);
 
   /**
    * Comando de uma criação sem resposta definitiva (rede ou 5xx). O servidor pode tê-la
@@ -313,7 +315,7 @@ export class CadastroInicial extends CadastroDeFormularios {
     request: PublicarProcessoSeletivoRequest,
   ): Promise<ResultadoGravacaoComInconclusiva> {
     return this.gravacao.gravar('publicacao', request, (contexto) =>
-      this.publicacaoApi.publicar(processoSeletivoId, request, contexto),
+      this.operacoesDePublicacao.publicar(processoSeletivoId, request, contexto),
     );
   }
 

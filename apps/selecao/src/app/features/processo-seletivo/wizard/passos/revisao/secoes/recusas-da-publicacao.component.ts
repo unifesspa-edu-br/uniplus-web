@@ -1,5 +1,5 @@
 import { nomeDoIrAoCampo } from '../../../shared/recusas/nome-do-ir-ao-campo';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -34,6 +34,7 @@ import { ondeCorrigirARecusaDoPedido } from '../onde-corrigir-a-recusa';
   },
 })
 export class RecusasDaPublicacaoComponent {
+  readonly comAtalhoParaOPasso = input(true);
   private readonly store = inject(ProcessoSeletivoStore);
   protected readonly recusasDoServidor = inject(RecusasDaPublicacao);
 

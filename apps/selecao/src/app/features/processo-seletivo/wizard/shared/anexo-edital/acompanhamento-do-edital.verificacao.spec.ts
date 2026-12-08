@@ -92,7 +92,7 @@ describe('acompanhamento do edital na tela', () => {
     const documentoId = TestBed.inject(ConferenciaDaPublicacao).documentoAPublicarId();
     expect(documentoId).toBeNull();
     expect(mensagensDePublicacao(store.draft(), documentoId)).toContain(
-      'Escolha o documento do edital confirmado que será publicado, na Identificação.',
+      'Escolha o documento do edital confirmado que será publicado.',
     );
   });
 

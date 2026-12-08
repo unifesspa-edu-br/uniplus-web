@@ -20,7 +20,6 @@ import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AnexoEditalComponent } from '../../shared/anexo-edital/anexo-edital.component';
 import { ListaDeAnexosDoRascunho } from '../../shared/anexos-do-edital/lista-de-anexos-do-rascunho.service';
-import { AlteracoesDaListaDeAnexos } from '../../shared/anexos-do-edital/alteracoes-da-lista-de-anexos.service';
 import { AnexosDoEditalComponent } from '../../shared/anexos-do-edital/anexos-do-edital.component';
 import { documentosPorFase } from '../../shared/documentos-exigidos';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
@@ -36,6 +35,7 @@ import { ConformidadeEstruturalComponent } from './secoes/conformidade-estrutura
 import { ConformidadeLegalComponent } from './secoes/conformidade-legal.component';
 import { ConferenciaDaPublicacao } from './servicos/conferencia-da-publicacao.service';
 import { PublicacaoDoProcesso } from './servicos/publicacao-do-processo.service';
+import { PROVIDERS_DA_PUBLICACAO } from './providers-da-publicacao';
 import { envioEmAndamento } from '../../shared/anexos-do-edital/anexos-do-edital';
 
 const TAMANHO_DO_HASH_ABREVIADO = 12;
@@ -70,14 +70,7 @@ function contagemEmTexto(quantidade: number, singular: string, plural: string): 
   ],
   templateUrl: './revisao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    provePassoDoWizard(RevisaoPassoComponent),
-    ListaDeAnexosDoRascunho,
-    AlteracoesDaListaDeAnexos,
-    ProntidaoDaPublicacao,
-    ConferenciaDaPublicacao,
-    PublicacaoDoProcesso,
-  ],
+  providers: [provePassoDoWizard(RevisaoPassoComponent), ...PROVIDERS_DA_PUBLICACAO],
 })
 export class RevisaoPassoComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
