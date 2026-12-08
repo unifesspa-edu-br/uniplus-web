@@ -21,7 +21,9 @@ export class PublicacaoDaRetificacao {
   ]);
   readonly recusas = computed(() => {
     const estado = this.envio.estado();
-    return estado.estado === 'recusado' ? recusasDoProblema(estado.problema).deCampo : [];
+    return estado.estado === 'recusado' || estado.estado === 'versaoMudou'
+      ? recusasDoProblema(estado.problema).deCampo
+      : [];
   });
   readonly alteracoes = this.edicao.alteracoes;
   readonly nomeDoCampo = (campo: string): string | null =>
