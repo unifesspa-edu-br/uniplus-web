@@ -40,7 +40,9 @@ export class AtoDaRetificacaoEmEdicao {
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...faltasDoMotivo(this.motivo()),
     ...faltasDoNumero(this.numero()),
-    ...CAMPOS_DO_ATO.flatMap((campo) => faltasDoCampoDoAto(campo, this.ato()[campo])),
+    ...(
+      ['tipoAtoCodigo', ...CAMPOS_DO_ATO.filter((campo) => campo !== 'tipoAtoCodigo')] as const
+    ).flatMap((campo) => faltasDoCampoDoAto(campo, this.ato()[campo])),
   ]);
 
   declaracao(): { motivo: string; ato: DadosDoAtoRequest; numero?: string } {

@@ -20,9 +20,13 @@ export class LeituraDosAnexosDaVersaoVigente {
   readonly mensagemDaLeitura = signal<string | null>(null);
   readonly leitura = signal<'inicial' | 'lendo' | 'falha' | 'lida'>('inicial');
 
-  async lerAnexosDaVersaoVigente(processoSeletivoId: string): Promise<void> {
-    if (this.processoId() === processoSeletivoId && this.leitura() === 'lida') return;
-    await this.relerAnexosDaVersaoVigente(processoSeletivoId);
+  reiniciar(): void {
+    this.geracao++;
+    this.processoId.set(null);
+    this.anexosLidos.set([]);
+    this.problemaDaLeitura.set(null);
+    this.mensagemDaLeitura.set(null);
+    this.leitura.set('inicial');
   }
 
   async relerAnexosDaVersaoVigente(processoSeletivoId: string): Promise<boolean> {

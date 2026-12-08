@@ -3,8 +3,7 @@
     <ul>
       @for (data of releitura.datasQueMudaram(); track $index) {
         <li>
-          {{ data.parte === 'fase' ? 'Fase' : 'Etapa' }} {{ data.nome }},
-          {{ data.campo === 'inicio' ? 'início' : 'fim' }}:
+          {{ nomeDaParte(data) }}, {{ nomeDaData(data.campo) }}:
           @if (data.retirada) {
             saiu da versão atual; você informou {{ legivel(data.voceInformou) }}.
           } @else {

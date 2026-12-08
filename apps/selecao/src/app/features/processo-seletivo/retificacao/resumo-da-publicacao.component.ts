@@ -1,9 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { ProblemDetails, RecusaDoProblema } from '@uniplus/shared-core/http';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
-import { listarDatas, identificadorDaData, ponteiroDaParte } from './datas-da-retificacao';
+import { dadosDoCampo } from './campos-da-retificacao';
+import type { FaltaDoCampo } from './falta-do-campo';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 
 @Component({
@@ -51,7 +52,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
   `,
 })
 export class ResumoDaPublicacaoComponent {
-  readonly faltas = input<readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[]>([]);
+  readonly faltas = input<readonly FaltaDoCampo[]>([]);
   readonly problema = input<ProblemDetails | null>(null);
   readonly titulo = input('Não foi possível publicar a retificação');
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
@@ -71,28 +72,13 @@ export class ResumoDaPublicacaoComponent {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
   }
   protected focar(campo: string): void {
-    const documento = this.publicacao.edicao.documento();
-    const parte =
-      documento &&
-      listarDatas(documento).find((item) => campo.startsWith(ponteiroDaParte(item) + '/'));
-    const data = campo.endsWith('/inicio') ? 'inicio' : 'fim';
-    const anexo = /^anexos\[(\d+)\]/.exec(campo);
-    const id = parte ? identificadorDaData(parte, data) : this.idDoCampo(campo, anexo?.[1]);
-    const elemento =
-      this.documento.getElementById(id) ??
-      this.documento.querySelector<HTMLElement>('[name="retificacao-anexos"]');
+    const id = dadosDoCampo(
+      campo,
+      this.publicacao.edicao.documento(),
+      this.publicacao.arquivos,
+    )?.id;
+    const elemento = id ? this.documento.getElementById(id) : null;
     elemento?.focus();
     elemento?.scrollIntoView?.({ block: 'nearest' });
-  }
-  private idDoCampo(campo: string, indice: string | undefined): string {
-    if (campo === 'documentoEditalId') return 'retificacao-edital';
-    if (indice !== undefined) return this.idDoAnexo(Number(indice), campo);
-    return `retificacao-${campo.replace('ato.', '')}`;
-  }
-  private idDoAnexo(indice: number, campo: string): string {
-    const herdados = this.publicacao.arquivos.herdados().length;
-    if (indice < herdados) return `retificacao-herdado-${indice}`;
-    const arquivo = this.publicacao.arquivos.novos.arquivos()[indice - herdados];
-    return campo.endsWith('.nome') && arquivo ? `pub-anexo-nome-${arquivo.id}` : 'pub-anexos';
   }
 }

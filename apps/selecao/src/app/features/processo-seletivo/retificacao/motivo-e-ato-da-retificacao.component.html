@@ -1,8 +1,8 @@
 <div>
   <div class="field">
-    <label for="retificacao-motivo">Motivo da retificação</label>
+    <label [for]="identificador('motivo')">Motivo da retificação</label>
     <textarea
-      id="retificacao-motivo"
+      [id]="identificador('motivo')"
       [value]="edicao.motivo()"
       (input)="atualizar('motivo', $event)"
       [attr.aria-invalid]="temErro('motivo') ? 'true' : null"
@@ -19,9 +19,9 @@
     <ui-recusa-do-campo id="retificacao-motivo-recusas" [recusas]="recusasDoCampo('motivo')" />
   </div>
   <div class="field">
-    <label for="retificacao-numero">Número do edital (opcional)</label>
+    <label [for]="identificador('numero')">Número do edital (opcional)</label>
     <input
-      id="retificacao-numero"
+      [id]="identificador('numero')"
       [value]="edicao.numero()"
       (input)="atualizar('numero', $event)"
       [attr.aria-invalid]="temErro('numero') ? 'true' : null"
@@ -39,9 +39,9 @@
     <ui-recusa-do-campo id="retificacao-ato-recusas" [recusas]="recusasDoAto()" />
     <ui-falha-de-leitura titulo="Não foi possível carregar os tipos de ato" [leitura]="leitura" />
     <div class="field">
-      <label for="retificacao-tipoAtoCodigo">Tipo de ato</label>
+      <label [for]="identificador('ato.tipoAtoCodigo')">Tipo de ato</label>
       <select
-        id="retificacao-tipoAtoCodigo"
+        [id]="identificador('ato.tipoAtoCodigo')"
         (change)="atualizar('tipoAtoCodigo', $event)"
         [attr.aria-invalid]="temErro('tipoAtoCodigo') ? 'true' : null"
         [attr.aria-describedby]="descricaoDoCampo('tipoAtoCodigo')"
@@ -65,9 +65,9 @@
     </div>
     @for (campo of campos; track campo.nome) {
       <div class="field">
-        <label [for]="'retificacao-' + campo.nome">{{ campo.rotulo }}</label>
+        <label [for]="identificador(nomeDoCampo(campo.nome))">{{ campo.rotulo }}</label>
         <input
-          [id]="'retificacao-' + campo.nome"
+          [id]="identificador(nomeDoCampo(campo.nome))"
           [type]="campo.tipo"
           [value]="edicao[campo.nome]()"
           (input)="atualizar(campo.nome, $event)"

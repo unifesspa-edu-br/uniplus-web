@@ -43,6 +43,12 @@ export class RetificacaoEmEdicao {
    */
   readonly reservas = signal<ReservasDeChaves | null>(null);
 
+  readonly alteracoes = computed(() => {
+    const base = this.base();
+    const documento = this.documento();
+    return base && documento ? datasAlteradas(base.documento, documento) : [];
+  });
+
   /** O documento difere da base. Edição desfeita volta a `false`. */
   readonly alterada = computed(() => {
     const base = this.base();
@@ -58,9 +64,7 @@ export class RetificacaoEmEdicao {
   }
 
   trocarBase(novaBase: VersaoBaseDaRetificacao): readonly DataQueMudouNaBase[] {
-    const base = this.base();
-    const documento = this.documento();
-    const alteracoes = base && documento ? datasAlteradas(base.documento, documento) : [];
+    const alteracoes = this.alteracoes();
     const partes = listarDatas(novaBase.documento);
     const mudancas = alteracoes.flatMap((alteracao) => mudancaNaBase(alteracao, partes));
     this.abrir(novaBase);

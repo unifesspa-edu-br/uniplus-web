@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, model, output } from '@angular/core';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
+import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 
@@ -22,8 +23,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
         <ul>
           @for (alteracao of publicacao.alteracoes(); track $index) {
             <li>
-              {{ alteracao.parte === 'fase' ? 'Fase' : 'Etapa' }} {{ alteracao.nome }},
-              {{ alteracao.campo === 'inicio' ? 'início' : 'fim' }}:
+              {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
               {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}
             </li>
           }
@@ -50,5 +50,7 @@ export class ConfirmacaoDaRetificacaoComponent {
   readonly visivel = model(false);
   readonly confirmado = output<void>();
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  protected readonly nomeDaParte = nomeDaParte;
+  protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;
 }

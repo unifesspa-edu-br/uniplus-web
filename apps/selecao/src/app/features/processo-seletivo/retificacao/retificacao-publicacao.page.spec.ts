@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { apiOk } from '@uniplus/shared-core/http';
+import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
@@ -127,7 +128,26 @@ describe('publicação da retificação', () => {
       'Nenhuma data muda nesta retificação',
     );
   });
+  it('lista todas as faltas na ordem dos campos exibidos', () => {
+    publicacao().datas.registrar('/etapas/0/inicio', true);
+    expect(
+      publicacao()
+        .faltas()
+        .map(({ campo, mensagem }) => ({ campo, mensagem })),
+    ).toEqual([
+      { campo: '/etapas/0/inicio', mensagem: 'Complete a data e a hora.' },
+      { campo: 'motivo', mensagem: 'Informe o motivo da retificação.' },
+      { campo: 'ato.tipoAtoCodigo', mensagem: 'Selecione o tipo do ato.' },
+      { campo: 'ato.orgao', mensagem: 'Informe o órgão do ato de publicação.' },
+      { campo: 'ato.serie', mensagem: 'Informe a série do ato de publicação.' },
+      { campo: 'ato.ano', mensagem: 'Informe o ano do ato de publicação.' },
+      { campo: 'ato.dataDoAto', mensagem: 'Informe a data do ato.' },
+      { campo: 'ato.assinante', mensagem: 'Informe quem assina o ato.' },
+      { campo: 'documentoEditalId', mensagem: 'Envie o PDF do edital de retificação.' },
+    ]);
+  });
   it('envia o corpo e ETag e navega após o sucesso', async () => {
+    const avisar = vi.spyOn(TestBed.inject(NotificationService), 'success');
     preencher();
     confirmar();
     const requisicao = pedido();
@@ -147,6 +167,8 @@ describe('publicação da retificação', () => {
     });
     requisicao.flush(null, { status: 204, statusText: 'No Content' });
     await atualizar();
+    expect(avisar).toHaveBeenCalledOnce();
+    expect(avisar).toHaveBeenCalledWith('Retificação publicada', 'Ela já aparece em Publicações.');
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith([
       '/processo-seletivo',
       PROCESSO_ID,
@@ -217,7 +239,9 @@ describe('publicação da retificação', () => {
     await atualizar();
     expect(publicacao().ato.motivo()).toBe('Correção das datas');
     expect(botao('Publicar retificação')?.disabled).toBe(true);
+    const confirmacao = vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar');
     parametros.next(convertToParamMap({ id: OUTRO_PROCESSO_ID }));
+    expect(confirmacao).toHaveBeenCalledTimes(1);
     fixture.detectChanges();
     await abrir(OUTRO_PROCESSO_ID);
     expect(publicacao().ato.motivo()).toBe('');

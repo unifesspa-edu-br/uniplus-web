@@ -3,7 +3,7 @@
   @if (!arquivos.somenteConsulta()) {
     <ui-file-upload
       fieldLabel="Edital de retificação"
-      idDoCampo="retificacao-edital"
+      [idDoCampo]="identificador('documentoEditalId')"
       nomeDaLista="Edital de retificação"
       acceptedFileTypes=".pdf"
       acceptLabel="PDF"
@@ -36,6 +36,7 @@
         ><input
           type="radio"
           name="retificacao-anexos"
+          [id]="identificador('anexos')"
           [checked]="!arquivos.alterando()"
           (change)="arquivos.manterAnexos()"
         />
@@ -89,10 +90,10 @@
         @let campoNome = 'anexos[' + indice + '].nome';
         @let campoDocumento = 'anexos[' + indice + '].documentoId';
         <li>
-          <label [for]="'retificacao-herdado-' + indice">Nome do anexo {{ anexo.arquivo }}</label>
+          <label [for]="identificadorDoAnexo(indice)">Nome do anexo {{ anexo.arquivo }}</label>
           <input
             class="input"
-            [id]="'retificacao-herdado-' + indice"
+            [id]="identificadorDoAnexo(indice)"
             [value]="anexo.nome"
             [attr.aria-invalid]="
               faltasDe(campoNome).length ||
