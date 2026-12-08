@@ -8,49 +8,11 @@ interface DocumentoPreparado {
   nome: string;
 }
 
-interface Fase {
-  tipoFaseCodigo: string;
-  inicio: string;
-  fim: string;
+async function conferirPeriodoDoCronograma(pagina: Page): Promise<void> {
+  await expect(pagina.getByText('O período de inscrição vem da janela da fase')).toBeVisible();
 }
 
-function periodoDoDocumento(texto: string): Fase {
-  const documento = JSON.parse(texto) as { cronograma: { fases: Fase[] } };
-  const fase = documento.cronograma.fases.find((item) => item.tipoFaseCodigo === 'INSCRICAO');
-  if (!fase?.inicio || !fase.fim)
-    throw new Error('O cronograma não contém o período de inscrição.');
-  return fase;
-}
-
-function dataLocal(data: string): string {
-  const partes = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'America/Belem',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  }).format(new Date(data));
-  return partes.replace(' ', 'T');
-}
-
-async function preencherPeriodo(pagina: Page, texto: string): Promise<void> {
-  const inicio = pagina.getByLabel('Início do período de inscrição');
-  const derivado = pagina.getByText('O período de inscrição vem da janela da fase');
-  await expect(inicio.or(derivado)).toBeVisible();
-  if (await inicio.isVisible()) {
-    const fase = periodoDoDocumento(texto);
-    await inicio.fill(dataLocal(fase.inicio));
-    await pagina.getByLabel('Fim do período de inscrição').fill(dataLocal(fase.fim));
-    await pagina.getByRole('button', { name: 'Atualizar checklist' }).click();
-  } else {
-    await expect(derivado).toBeVisible();
-  }
-}
-
-async function preencherAto(pagina: Page, texto: string): Promise<void> {
+async function preencherAto(pagina: Page): Promise<void> {
   await expect(pagina.locator('#rev-tipo-ato option[value="EDITAL_ABERTURA"]')).toHaveCount(1);
   await pagina.getByLabel('Tipo de ato').selectOption('EDITAL_ABERTURA');
   await pagina.getByLabel('Órgão', { exact: true }).fill('CEPS');
@@ -59,7 +21,7 @@ async function preencherAto(pagina: Page, texto: string): Promise<void> {
   await pagina.getByLabel('Data do ato').fill('2026-12-08');
   await pagina.getByLabel('Assinante').fill('Reitoria de teste');
   await pagina.getByLabel('Número do ato (opcional)').fill('50');
-  await preencherPeriodo(pagina, texto);
+  await conferirPeriodoDoCronograma(pagina);
 }
 
 async function conferirConformidade(pagina: Page): Promise<void> {
@@ -228,7 +190,7 @@ export async function publicarEConferir(
   await expect(pagina.getByRole('heading', { name: 'Publicação', exact: true })).toBeVisible();
   await conferirDocumento(pagina, documento.texto);
   await enviarEdital(pagina);
-  await preencherAto(pagina, documento.texto);
+  await preencherAto(pagina);
   await conferirConformidade(pagina);
   await publicar(pagina, id);
   await conferirGestao(pagina, documento.nome, id);
