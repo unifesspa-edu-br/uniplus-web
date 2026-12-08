@@ -22,7 +22,10 @@ import { confirmacaoDaPublicacao } from '../wizard/passos/revisao/confirmacao-da
 import { DialogoDeConfirmacaoDaPublicacaoComponent } from '../wizard/passos/revisao/dialogo-de-confirmacao-da-publicacao.component';
 import { ProntidaoDaPublicacao } from '../wizard/passos/revisao/prontidao-da-publicacao.service';
 import { ConferenciaDaPublicacao } from '../wizard/passos/revisao/servicos/conferencia-da-publicacao.service';
-import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
+import {
+  PUBLICACAO_NAO_CONFIRMADA,
+  PublicacaoDoProcesso,
+} from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
@@ -58,7 +61,7 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected pedirConfirmacao(): void {
-    if (this.impedido() || this.store.salvando()) return;
+    if (this.impedido() || this.store.salvando() || this.store.publicacaoNaoConfirmada()) return;
     const resultado = this.conferencia.validar();
     if (!resultado.valid) {
       this.mostrarMensagens(resultado.messages ?? []);
@@ -81,7 +84,13 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected async confirmar(): Promise<void> {
-    if (!this.confirmacao() || this.store.salvando() || this.impedido()) return;
+    if (
+      !this.confirmacao() ||
+      this.store.salvando() ||
+      this.impedido() ||
+      this.store.publicacaoNaoConfirmada()
+    )
+      return;
     try {
       await this.publicar();
     } finally {
@@ -90,21 +99,36 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected async repetirPublicacao(): Promise<void> {
-    if (!this.store.publicacaoNaoConfirmada() || this.store.salvando() || this.impedido()) return;
-    await this.publicar();
+    if (
+      !this.store.publicacaoNaoConfirmada() ||
+      this.store.salvando() ||
+      this.operacoes.envioAceito()
+    )
+      return;
+    await this.publicar(true);
   }
 
-  private async publicar(): Promise<void> {
-    const resultado = await this.publicacao.persistir();
+  private async publicar(repeticao = false): Promise<void> {
+    const pedido = repeticao ? this.operacoes.pedidoPendente() : undefined;
+    const resultado = await this.publicacao.persistir(pedido);
     const problema = this.operacoes.falhaDaPublicacao();
     if (problema && deveRotacionarIdempotencyKey(problema)) {
       this.store.publicacaoNaoConfirmada.set(false);
     }
     if (!resultado.valid && !this.publicacao.jaPublicado()) {
-      this.mostrarMensagens(
-        (resultado.messages ?? []).filter((mensagem) => mensagem !== problema?.title),
-      );
+      this.mostrarMensagens(this.mensagensDaPublicacao(resultado.messages ?? [], problema));
     } else await this.router.navigate(['/processo-seletivo', this.store.processoSeletivoId()]);
+  }
+
+  private mensagensDaPublicacao(
+    mensagens: readonly string[],
+    problema: ProblemDetails | null,
+  ): readonly string[] {
+    return mensagens.filter(
+      (mensagem) =>
+        mensagem !== problema?.title &&
+        !(this.operacoes.envioAceito() && mensagem === PUBLICACAO_NAO_CONFIRMADA),
+    );
   }
 
   protected async verificarPublicacao(): Promise<void> {

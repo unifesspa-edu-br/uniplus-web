@@ -23,10 +23,16 @@
 <p><span class="badge">Rascunho</span></p>
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
+  @if (store.publicacaoNaoConfirmada()) { @if (operacoes.envioAceito()) {
+  <p>O rascunho mudou. Confira a publicação para acompanhar a confirmação.</p>
+  } @else {
+  <p>O rascunho mudou. Confira a publicação ou repita o envio pendente.</p>
+  } } @else {
   <p>{{ mensagemDeRascunhoDesatualizado }}</p>
   <button class="btn btn--secondary" type="button" (click)="carregar()">
     Recarregar o rascunho
   </button>
+  }
 </div>
 }
 <section class="step-section" aria-labelledby="conferencia-titulo">
@@ -69,13 +75,10 @@
   titulo="Não foi possível carregar a configuração"
   [leitura]="leituraDosEsquemas"
 />
+<p>Recarregue a configuração antes de publicar.</p>
 } @else if (esquemas(); as contrato) {
 <sel-visualizacao-do-documento [documento]="estado.documento" [esquemas]="contrato" />
 } @else {
-<p role="status">Carregando configuração…</p>
-} @if (falhaDosEsquemas()) {
-<p>Recarregue a configuração antes de publicar.</p>
-} @else if (!esquemas()) {
 <p role="status">Aguarde o carregamento da configuração antes de publicar.</p>
 }
 <sel-publicacao-do-rascunho

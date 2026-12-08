@@ -160,6 +160,7 @@ export class RascunhoImportadoPage {
     if (this.id && id !== this.id) {
       this.injetor.get(CadastroInicial).descartarCadastroEmAndamento();
       this.store.reset();
+      this.operacoes.limparPublicacao();
     }
     this.id = id;
     this.store.processoSeletivoId.set(id);
@@ -199,6 +200,6 @@ export class RascunhoImportadoPage {
     }
   }
   protected carregar(): void {
-    this.leitura.carregar(this.id);
+    if (!this.store.publicacaoNaoConfirmada()) this.leitura.carregar(this.id);
   }
 }

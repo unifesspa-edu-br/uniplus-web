@@ -17,6 +17,7 @@ const pedido = {} as PublicarProcessoSeletivoRequest;
 
 function montar() {
   const divergente = signal(false);
+  const etag = signal('"7"');
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(withInterceptors([apiResultInterceptor])),
@@ -25,7 +26,7 @@ function montar() {
       {
         provide: RascunhoAbertoService,
         useValue: {
-          estado: () => ({ tipo: 'aberto', etag: '"7"' }),
+          estado: () => ({ tipo: 'aberto', etag: etag() }),
           revisaoDivergente: divergente,
         },
       },
@@ -36,11 +37,11 @@ function montar() {
   const operacoes = TestBed.inject(OperacoesDePublicacaoDoRascunho);
   const gravacao = TestBed.inject(GravacaoDoProcesso);
   const http = TestBed.inject(HttpTestingController);
-  const publicar = () =>
-    gravacao.gravar('publicacao', pedido, (contexto) =>
-      operacoes.publicar('exemplo', pedido, contexto),
+  const publicar = (corpo = pedido) =>
+    gravacao.gravar('publicacao', corpo, (contexto) =>
+      operacoes.publicar('exemplo', corpo, contexto),
     );
-  return { http, publicar, divergente, operacoes };
+  return { http, publicar, divergente, operacoes, etag };
 }
 
 describe('contrato da publicação do rascunho', () => {
@@ -83,6 +84,52 @@ describe('contrato da publicação do rascunho', () => {
     expect(repeticao.request.body).toEqual(corpo);
     repeticao.flush(null, { status: 204, statusText: 'Sucesso' });
     expect((await segunda).ok).toBe(true);
+    http.verify();
+  });
+  it('repete a intenção original mesmo com revisão e corpo alterados', async () => {
+    const { http, publicar, divergente, etag } = montar();
+    const corpo = { documentoEditalId: 'primeiro' } as PublicarProcessoSeletivoRequest;
+    const primeira = publicar(corpo);
+    const requisicao = http.expectOne(endereco);
+    const chave = requisicao.request.headers.get('Idempotency-Key');
+    requisicao.flush({ title: 'Indisponível', status: 503 }, { status: 503, statusText: 'Falha' });
+    await primeira;
+    divergente.set(true);
+    etag.set('"8"');
+    const segunda = publicar({ documentoEditalId: 'outro' } as PublicarProcessoSeletivoRequest);
+    const repeticao = http.expectOne(endereco);
+    expect(repeticao.request.headers.get('Idempotency-Key')).toBe(chave);
+    expect(repeticao.request.headers.get('If-Match')).toBe('"7"');
+    expect(repeticao.request.body).toEqual(corpo);
+    repeticao.flush(null, { status: 412, statusText: 'Mudou' });
+    await segunda;
+    http.verify();
+  });
+  it('não envia outro POST depois de aceitar a publicação', async () => {
+    const { http, publicar, operacoes } = montar();
+    const primeira = publicar();
+    http.expectOne(endereco).flush(null, { status: 204, statusText: 'Sucesso' });
+    expect((await primeira).ok).toBe(true);
+    expect(operacoes.envioAceito()).toBe(true);
+    expect((await publicar()).ok).toBe(false);
+    http.expectNone(endereco);
+    http.verify();
+  });
+  it('esquece o envio pendente ao trocar de rascunho', async () => {
+    const { http, publicar, operacoes } = montar();
+    const primeira = publicar();
+    const requisicao = http.expectOne(endereco);
+    const chave = requisicao.request.headers.get('Idempotency-Key');
+    requisicao.flush({ title: 'Indisponível', status: 503 }, { status: 503, statusText: 'Falha' });
+    await primeira;
+    operacoes.limparPublicacao();
+    expect(operacoes.pedidoPendente()).toBeUndefined();
+    expect(operacoes.envioAceito()).toBe(false);
+    const segunda = publicar({ documentoEditalId: 'outro' } as PublicarProcessoSeletivoRequest);
+    const proxima = http.expectOne(endereco);
+    expect(proxima.request.headers.get('Idempotency-Key')).not.toBe(chave);
+    proxima.flush(null, { status: 204, statusText: 'Sucesso' });
+    await segunda;
     http.verify();
   });
   it('preserva a chave após conflito de processamento na repetição', async () => {

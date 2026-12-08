@@ -51,6 +51,7 @@ function montar() {
     errors: { field: string; code: string; message: string }[];
   }>(null);
   const naoConfirmada = signal(false);
+  const envioAceito = signal(false);
   const recusas = signal<ReturnType<typeof recusasDaResposta>>([]);
   const obter = vi.fn(() => of(apiOk({}, 200, new HttpHeaders({ ETag: '1' }))));
   const conferirRevisao = vi.fn();
@@ -75,7 +76,10 @@ function montar() {
           }),
         },
       },
-      { provide: OperacoesDePublicacaoDoRascunho, useValue: { falhaDaPublicacao: falha } },
+      {
+        provide: OperacoesDePublicacaoDoRascunho,
+        useValue: { falhaDaPublicacao: falha, envioAceito, pedidoPendente: () => undefined },
+      },
       { provide: ConferenciaDaPublicacao, useValue: { validar } },
       { provide: PublicacaoDoProcesso, useValue: { persistir, jaPublicado } },
       { provide: ProntidaoDaPublicacao, useValue: { tiposAto: () => [] } },
@@ -100,6 +104,7 @@ function montar() {
     jaPublicado,
     falha,
     naoConfirmada,
+    envioAceito,
     obter,
     conferirRevisao,
     recusas,
@@ -221,6 +226,39 @@ describe('ação de publicação do rascunho', () => {
     expect(naoConfirmada()).toBe(true);
     tela.detectChanges();
     expect(tela.nativeElement.textContent).toContain('a publicação pode estar em andamento');
+  });
+  it('oferece apenas conferência quando o envio foi aceito', () => {
+    const montagem = montar();
+    montagem.naoConfirmada.set(true);
+    montagem.envioAceito.set(true);
+    montagem.tela.detectChanges();
+    const elemento = montagem.tela.nativeElement as HTMLElement;
+    expect(elemento.textContent).toContain('publicação foi aceita');
+    expect(elemento.textContent).toContain('Conferir publicação');
+    expect(elemento.textContent).not.toContain('Repetir a publicação');
+    const publicar = [...elemento.querySelectorAll('button')].find(
+      (botao) => botao.textContent?.trim() === 'Publicar',
+    );
+    expect(publicar?.disabled).toBe(true);
+    expect(montagem.persistir).not.toHaveBeenCalled();
+  });
+  it('mostra a orientação própria quando o envio aceito ainda não foi confirmado', async () => {
+    const montagem = montar();
+    montagem.persistir.mockImplementation(async () => {
+      montagem.envioAceito.set(true);
+      montagem.naoConfirmada.set(true);
+      return {
+        valid: false,
+        messages: [
+          'A publicação foi aceita, mas não foi possível confirmar o estado do processo. Recarregue a página para conferir.',
+        ],
+      };
+    });
+    await confirmarPublicacao(montagem.tela);
+    const elemento = montagem.tela.nativeElement as HTMLElement;
+    expect(elemento.textContent).toContain('Confira a publicação para acompanhar a confirmação.');
+    expect(elemento.textContent).not.toContain('Recarregue a página');
+    expect(elemento.querySelector('#pendencias-da-publicacao')).toBeNull();
   });
   it('repete a publicação e libera a edição após recusa conclusiva', async () => {
     const montagem = montar();
