@@ -137,3 +137,11 @@ function sufixoDoDeslocamento(minutos: number): string {
   const resto = String(absoluto % 60).padStart(2, '0');
   return `${sinal}${horas}:${resto}`;
 }
+
+/** Instante legível com segundos quando eles são relevantes. */
+export function instanteLegivelComSegundos(instanteIso: string): string {
+  const instante = new Date(instanteIso);
+  if (Number.isNaN(instante.getTime())) return instanteIso;
+  const segundos = partesNoFuso(instante).segundo ?? '00';
+  return `${instanteLegivel(instanteIso)}${segundos === '00' ? '' : `:${segundos}`}`;
+}

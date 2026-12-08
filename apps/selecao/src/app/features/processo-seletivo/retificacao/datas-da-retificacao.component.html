@@ -1,0 +1,45 @@
+<section aria-labelledby="retificacao-datas-titulo">
+  <h2 id="retificacao-datas-titulo">Datas das fases e etapas</h2>
+  <p>Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados.</p>
+  <ui-recusa-do-campo [recusas]="recusasEm('/cronograma/fases')" />
+  <ui-recusa-do-campo [recusas]="recusasEm('/etapas')" />
+  @for (parte of partes(); track parte.parte + '-' + parte.posicao + '-' + parte.revisao) {
+    <fieldset>
+      <legend>{{ parte.parte === 'fase' ? 'Fase' : 'Etapa' }}: {{ parte.nome }}</legend>
+      <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
+      @for (campo of campos; track campo) {
+        <div class="campo">
+          <label [for]="identificador(parte, campo)">{{
+            campo === 'inicio' ? 'Início' : 'Fim'
+          }}</label>
+          <input
+            type="datetime-local"
+            step="1"
+            [id]="identificador(parte, campo)"
+            [value]="parte[campo] ? campoDoInstante(parte[campo]!) : ''"
+            [attr.aria-describedby]="
+              recusasEm(ponteiro(parte) + '/' + campo).length ||
+              faltasEm(ponteiro(parte) + '/' + campo).length
+                ? identificador(parte, campo) + '-recusas'
+                : null
+            "
+            [attr.aria-invalid]="
+              recusasEm(ponteiro(parte) + '/' + campo).length ||
+              faltasEm(ponteiro(parte) + '/' + campo).length
+                ? 'true'
+                : null
+            "
+            (input)="alterar(parte, campo, $event)"
+            (blur)="visitar(ponteiro(parte) + '/' + campo)"
+          />
+          <div [id]="identificador(parte, campo) + '-recusas'">
+            <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />
+            @for (falta of faltasEm(ponteiro(parte) + '/' + campo); track $index) {
+              <p class="field__error">{{ falta.mensagem }}</p>
+            }
+          </div>
+        </div>
+      }
+    </fieldset>
+  }
+</section>
