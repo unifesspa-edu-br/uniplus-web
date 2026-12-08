@@ -17,8 +17,8 @@ import { identificadorDaRegra, usarFase, type ContextoDaFase } from './fase-pass
 const MEGABYTE = 1024 * 1024;
 const FORMATOS_DO_CATALOGO = ['PDF', 'PNG'].map((codigo) => ({ codigo, rotulo: codigo }));
 const FORMATOS_RECEBIDOS = [
-  { formato: 'PDF', tamanhoMaximoBytesMax: 4 * MEGABYTE },
-  { formato: 'PNG', tamanhoMaximoBytesMax: 5 * MEGABYTE },
+  { formato: { codigo: 'PDF', rotulo: 'PDF' }, tamanhoMaximoBytesMax: 4 * MEGABYTE },
+  { formato: { codigo: 'PNG', rotulo: 'PNG' }, tamanhoMaximoBytesMax: 5 * MEGABYTE },
 ];
 const REQUISITOS_ENVIADOS = {
   tamanhoMaximoBytes: 5 * MEGABYTE,

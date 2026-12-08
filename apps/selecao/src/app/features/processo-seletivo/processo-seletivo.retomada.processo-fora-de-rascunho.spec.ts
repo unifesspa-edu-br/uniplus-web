@@ -1,9 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  FormatoPermitidoCodigo,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
+import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { okResult } from '@uniplus/shared-testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { todasAsExigencias } from './wizard/shared/exigencias/consulta-das-exigencias';
+import {
+  exigenciaDaApi,
+  type FormatosPermitidosDaResposta,
+} from './wizard/shared/exigencias/exigencias.testing';
 import {
   MONTAGEM_LENTA,
   detalhe,
@@ -35,6 +44,38 @@ describe('ProcessoSeletivoPage — processo fora de rascunho', MONTAGEM_LENTA, (
         ),
       ),
     });
+
+  it('abre processo publicado com os formatos recebidos do servidor', async () => {
+    const formatos: FormatosPermitidosDaResposta = [
+      {
+        formato: codigoComRotulo(FormatoPermitidoCodigo.PDF, 'PDF'),
+        tamanhoMaximoBytesMax: 10485760,
+      },
+    ];
+    const regra = exigenciaDaApi({ requisitos: { formatosPermitidos: formatos } });
+    const documentoDaRegra = regra.documento;
+    if (!documentoDaRegra) throw new Error('Documento ausente');
+    const cenario = montar({
+      obter: vi.fn(() =>
+        of(
+          okResult(
+            detalhe({
+              situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO, rotulo: 'Publicado' },
+              documentosExigidos: [documentoDaRegra],
+              regrasDeComprovacao: [regra],
+            }),
+          ),
+        ),
+      ),
+    });
+    await propagar();
+    expect(cenario.store.hidratando()).toBe(false);
+    expect(cenario.store.falhaDeLeitura()).toBeNull();
+    expect(todasAsExigencias(cenario.store.draft().documentos)[0].formatosPermitidos).toEqual({
+      tipo: 'lista',
+      itens: [{ formato: 'PDF', tamanhoMaximoBytes: 10485760 }],
+    });
+  });
 
   it('não promete gravação no rótulo do avanço', async () => {
     const cenario = publicado();
