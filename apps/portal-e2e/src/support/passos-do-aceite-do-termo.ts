@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
+import { focoForaDaPaginaPorTras, SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from './keycloak-login';
 
 export const TITULO = 'Termo de Confidencialidade e Responsabilidade';
@@ -118,11 +118,6 @@ async function andarAte(page: Page, tecla: 'Tab' | 'Shift+Tab', alvo: Locator): 
 }
 
 const estaComOFoco = (elemento: Element): boolean => elemento === document.activeElement;
-
-const focoForaDaPaginaPorTras = (): boolean => {
-  const ativo = document.activeElement;
-  return ativo === null || ativo === document.body || ativo.closest('dialog') !== null;
-};
 
 async function percorrerAteContinuar(page: Page): Promise<void> {
   const dialogo = janela(page);
