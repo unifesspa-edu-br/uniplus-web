@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { stripVTControlCharacters } from 'node:util';
+import type { FormatoPermitidoCodigo } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from './credenciais';
 import { OPERADOR_DO_ROTEIRO, garantirOperadorDoRoteiro } from './simulacao-real';
 
@@ -75,6 +76,10 @@ export interface DocumentoExigidoAjustado {
   readonly codigoDoTipo: string;
   readonly formularioCodigo: string;
   readonly faseCodigo: string;
+  readonly formatosPermitidos?: readonly {
+    readonly formato: `${FormatoPermitidoCodigo}`;
+    readonly tamanhoMaximoBytesMax: number | null;
+  }[];
 }
 
 export interface AjustesDoRoteiro {
@@ -106,7 +111,7 @@ api() {
           [.documentosExigidos[] | . as $pedido |
             ($fases.cronogramaFases | map(select(.codigo == $pedido.faseCodigo))[0].id // error("Fase não encontrada")) as $fase |
             ($tipos | map(select(.codigo == $pedido.codigoDoTipo))[0].id // error("Tipo de documento não encontrado")) as $tipo |
-            {forma:"DOCUMENTO",documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:"GERAL",condicoes:[]},indeferimento:{obrigatorio:true,consequenciaDoDescumprimento:"ELIMINA_DO_PROCESSO",basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:"QUALQUER",tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
+            {forma:"DOCUMENTO",documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:"GERAL",condicoes:[]},indeferimento:{obrigatorio:true,consequenciaDoDescumprimento:"ELIMINA_DO_PROCESSO",basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
         set -- "$1" "$2" "$(jq -c --argjson regras "$regras" '. + $regras' <<< "$3")"
     fi
     api_do_roteiro "$@"
