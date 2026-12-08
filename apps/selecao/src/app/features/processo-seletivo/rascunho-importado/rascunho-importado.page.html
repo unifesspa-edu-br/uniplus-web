@@ -1,26 +1,88 @@
 @if (leitura.estado(); as estado) { @switch (estado.tipo) { @case ("carregando") {
 <p role="status">Carregando rascunho…</p>
 } @case ("falha") {
-<h1>Rascunho</h1>
-@if (estado.status === 404) {
-<p>Rascunho não encontrado. Se já foi publicado, está na lista de processos.</p>
-<a routerLink="/processo-seletivo">Lista de processos</a>
-}
+<h1 #titulo tabindex="-1">Rascunho</h1>
+<ui-alert variant="danger">
+  @if (estado.status === 404) {
+  <span>Rascunho não encontrado. Se já foi publicado, está na lista de processos.</span><br />
+  <a routerLink="/processo-seletivo">Lista de processos</a>
+  }
 
-<p>{{ estado.problema.title }}</p>
-<p>{{ estado.problema.detail }}</p>
-<p>{{ estado.problema.code }}</p>
-@if (paginaDoProblema(estado.problema); as pagina) { <a [href]="pagina">Mais informações</a> } @for
-(erro of estado.problema.errors ?? []; track $index) {
-<p>{{ erro.field }} {{ erro.code }} {{ erro.message }}</p>
-} @if (estado.status !== 403 && estado.status !== 404) {
-<button type="button" (click)="carregar()">Tentar de novo</button> } } @case ("aberto") {
-<h1>{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
-<p>Rascunho</p>
-<h2>Configuração</h2>
+  <span>{{ estado.problema.title }}</span><br />
+  <span>{{ estado.problema.detail }}</span><br />
+  <span>{{ estado.problema.code }}</span><br />
+  @if (paginaDoProblema(estado.problema); as pagina) { <a [href]="pagina">Mais informações</a> }
+  @for (erro of estado.problema.errors ?? []; track $index) {
+  <span>
+    {{ erro.field }} {{ erro.code }} {{ erro.message }} @if (paginaDoErro(estado.problema,
+    erro.code); as pagina) { <a [href]="pagina">Mais informações</a> } </span
+  ><br />
+  }
+</ui-alert>
+@if (estado.status !== 403 && estado.status !== 404) {
+<ui-falha-de-leitura titulo="Não foi possível carregar o rascunho" [leitura]="leituraDoDocumento" />
+} } @case ("aberto") {
+<h1 #titulo tabindex="-1">{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
+<p><span class="badge">Rascunho</span></p>
+@if (leitura.revisaoDivergente()) {
+<div class="alert alert--warning" role="alert">
+  <p>O rascunho mudou depois que você o abriu. Recarregue e confira antes de publicar.</p>
+  <button class="btn btn--secondary" type="button" (click)="carregar()">
+    Recarregar o rascunho
+  </button>
+</div>
+}
+<section class="step-section" aria-labelledby="conferencia-titulo">
+  <h2 id="conferencia-titulo" class="step-section__title">Conferência</h2>
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar os tipos de fase"
+    [leitura]="leituraDoCatalogo"
+  />
+  @if (fases().codigosDesconhecidos.length > 0 && !catalogo.carregando() && !catalogo.erro()) {
+  <p class="alert alert--warning" role="alert">
+    Não é possível publicar. Tipos de fase desconhecidos: {{ fases().codigosDesconhecidos.join(', ')
+    }}.
+  </p>
+  }
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar o checklist de conformidade"
+    [leitura]="leituraDaProntidao"
+  />
+  @for (problema of [operacoes.falhaEstrutural(), operacoes.falhaLegal(), ...catalogo.problemas()];
+  track $index) { @if (problema) {
+  <ui-alert variant="danger">
+    <span>{{ problema.title }}</span><br />
+    <span>{{ problema.detail }}</span><br />
+    <span>{{ problema.code }}</span><br />
+    @if (paginaDoProblema(problema); as pagina) { <a [href]="pagina">Mais informações</a> } @for
+    (erro of problema.errors ?? []; track $index) {
+    <span>
+      {{ erro.field }} {{ erro.code }} {{ erro.message }} @if (paginaDoErro(problema, erro.code); as
+      pagina) { <a [href]="pagina">Mais informações</a> } </span
+    ><br />
+    }
+  </ui-alert>
+  } } @if (prontidao.carregando()) {
+  <p role="status">Carregando a conferência…</p>
+  } @if (conferencia.gruposEstruturais() !== null) {
+  <sel-conformidade-estrutural
+    [comAtalhoParaOPasso]="false"
+    (pontoSelecionado)="visualizacao()?.focarPonto($event)"
+  />
+  <sel-avisos-da-revisao
+    [avisos]="conferencia.avisosDaRevisao()"
+    [navegavel]="false"
+    [subsecao]="true"
+  />
+  <sel-conformidade-legal [comAtalhoParaOPasso]="false" />
+  }
+</section>
+<h2 id="configuracao-titulo" tabindex="-1" class="step-section__title">Configuração</h2>
 @if (falhaDosEsquemas()) {
-<p role="alert">Não foi possível carregar os rótulos da configuração.</p>
-<button type="button" (click)="carregarEsquemas()">Tentar de novo</button>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar a configuração"
+  [leitura]="leituraDosEsquemas"
+/>
 } @else if (esquemas(); as contrato) {
 <sel-visualizacao-do-documento [documento]="estado.documento" [esquemas]="contrato" />
 } @else {

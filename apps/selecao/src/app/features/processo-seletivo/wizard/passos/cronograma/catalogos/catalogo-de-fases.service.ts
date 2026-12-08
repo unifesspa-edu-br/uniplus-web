@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { coletarPaginas } from '@uniplus/shared-core/http';
+import { coletarPaginas, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   TipoFaseDto,
   TiposDeFaseApi,
@@ -23,6 +23,7 @@ export class CatalogoDeFases {
 
   readonly fases = signal<readonly TipoFaseDto[]>([]);
   readonly precedencias = signal<readonly PrecedenciaFaseDto[]>([]);
+  readonly problemas = signal<readonly ProblemDetails[]>([]);
 
   /** Tipo de fase por id — o que a linha do tempo lê para saber o que exigir. */
   readonly fasePorId = computed<ReadonlyMap<string, TipoFaseDto>>(
@@ -50,6 +51,10 @@ export class CatalogoDeFases {
         precedencias: coletarPaginas((cursor) => this.precedenciasApi.listar({ cursor })),
       }).pipe(
         map(({ fases, precedencias }) => {
+          this.problemas.set([
+            ...(fases.ok ? [] : [fases.problem]),
+            ...(precedencias.ok ? [] : [precedencias.problem]),
+          ]);
           if (!fases.ok) return fases;
           if (!precedencias.ok) return precedencias;
           return { ...fases, data: { fases: fases.data, precedencias: precedencias.data } };

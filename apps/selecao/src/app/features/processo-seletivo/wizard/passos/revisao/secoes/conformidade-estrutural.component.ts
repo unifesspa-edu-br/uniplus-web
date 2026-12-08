@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
 import { ReferenciaAoSuporteComponent } from '@uniplus/shared-ui/components';
 
@@ -23,6 +23,11 @@ import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.s
 })
 export class ConformidadeEstruturalComponent {
   readonly comAtalhoParaOPasso = input(true);
+  readonly pontoSelecionado = output<string>();
+  protected ponto(codigo: string): string | null {
+    const indice = codigo.indexOf(':/');
+    return indice < 0 ? null : codigo.slice(indice + 1);
+  }
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);

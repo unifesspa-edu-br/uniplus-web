@@ -14,11 +14,17 @@ import type { AvisoDaRevisao } from './grupos-da-revisao';
   template: `
     @if (avisos().length > 0) {
       <section class="step-section" aria-labelledby="revisao-avisos-titulo">
-        <h2 id="revisao-avisos-titulo" class="step-section__title">Avisos para conferir</h2>
+        @if (subsecao()) {
+          <h3 id="revisao-avisos-titulo" class="step-section__title">Avisos para conferir</h3>
+        } @else {
+          <h2 id="revisao-avisos-titulo" class="step-section__title">Avisos para conferir</h2>
+        }
 
         <p class="alert alert--info" role="status">
-          Estes avisos não impedem a publicação. Confira se cada um é o que o edital quer; se não
-          for, ajuste no passo indicado.
+          Estes avisos não impedem a publicação. Confira se cada um é o que o edital quer.
+          @if (navegavel()) {
+            Se não for, ajuste no passo indicado.
+          }
         </p>
 
         <ul class="revisao-grupo__itens">
@@ -54,5 +60,6 @@ export class AvisosDaRevisaoComponent {
   readonly avisos = input.required<readonly AvisoDaRevisao[]>();
   /** Falso em consulta: o processo não se edita mais, e o atalho levaria a um passo sem o que fazer. */
   readonly navegavel = input(true);
+  readonly subsecao = input(false);
   readonly irParaPasso = output<number>();
 }

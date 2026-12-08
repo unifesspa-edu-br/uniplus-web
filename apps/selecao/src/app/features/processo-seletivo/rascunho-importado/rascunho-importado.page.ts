@@ -1,36 +1,154 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { paginaDoProblema } from '@uniplus/shared-core/http';
+import { paginaDoErro, paginaDoProblema } from '@uniplus/shared-core/http';
 import {
   carregarEsquemasDoDocumento,
   type EsquemasDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
+import {
+  acompanharLeitura,
+  AlertComponent,
+  FalhaDeLeituraComponent,
+} from '@uniplus/shared-ui/components';
+import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
+import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
+import { GravacaoDoProcesso } from '../wizard/shared/gravacao/gravacao-do-processo';
+import { NumeracaoDasRespostasRecusadas } from '../wizard/shared/recusas/numeracao-das-respostas-recusadas';
+import { RecusasDaPublicacao } from '../wizard/shared/recusas/recusas-da-publicacao.service';
+import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import { PROVIDERS_DA_PUBLICACAO } from '../wizard/passos/revisao/providers-da-publicacao';
+import { OPERACOES_DE_PUBLICACAO } from '../wizard/passos/revisao/operacoes-de-publicacao';
+import { ProntidaoDaPublicacao } from '../wizard/passos/revisao/prontidao-da-publicacao.service';
+import { ConferenciaDaPublicacao } from '../wizard/passos/revisao/servicos/conferencia-da-publicacao.service';
+import { ConformidadeEstruturalComponent } from '../wizard/passos/revisao/secoes/conformidade-estrutural.component';
+import { ConformidadeLegalComponent } from '../wizard/passos/revisao/secoes/conformidade-legal.component';
+import { AvisosDaRevisaoComponent } from '../wizard/passos/revisao/avisos-da-revisao.component';
+import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
+import { fasesDoDocumento } from './fases-do-documento';
 
 @Component({
   selector: 'sel-rascunho-importado',
   standalone: true,
-  imports: [RouterLink, VisualizacaoDoDocumentoComponent],
-  providers: [RascunhoAbertoService],
+  imports: [
+    RouterLink,
+    VisualizacaoDoDocumentoComponent,
+    AlertComponent,
+    FalhaDeLeituraComponent,
+    ConformidadeEstruturalComponent,
+    ConformidadeLegalComponent,
+    AvisosDaRevisaoComponent,
+  ],
+  providers: [
+    RascunhoAbertoService,
+    ProcessoSeletivoStore,
+    CadastroInicial,
+    GravacaoDoProcesso,
+    NumeracaoDasRespostasRecusadas,
+    RecusasDaPublicacao,
+    CatalogoDeFases,
+    ...PROVIDERS_DA_PUBLICACAO,
+    OperacoesDePublicacaoDoRascunho,
+    { provide: OPERACOES_DE_PUBLICACAO, useExisting: OperacoesDePublicacaoDoRascunho },
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rascunho-importado.page.html',
 })
 export class RascunhoImportadoPage {
   protected readonly leitura = inject(RascunhoAbertoService);
+  protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly catalogo = inject(CatalogoDeFases);
+  protected readonly prontidao = inject(ProntidaoDaPublicacao);
+  protected readonly conferencia = inject(ConferenciaDaPublicacao);
+  protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
+  protected readonly visualizacao = viewChild(VisualizacaoDoDocumentoComponent);
+  private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
   private readonly rota = inject(ActivatedRoute);
   private id = '';
   protected readonly esquemas = signal<EsquemasDoDocumento | null>(null);
   protected readonly falhaDosEsquemas = signal(false);
   protected readonly paginaDoProblema = paginaDoProblema;
+  protected readonly paginaDoErro = paginaDoErro;
+  private readonly erroDaLeitura = computed(() => {
+    const estado = this.leitura.estado();
+    return estado.tipo === 'falha' && estado.status !== 403 && estado.status !== 404
+      ? estado.problema.title
+      : null;
+  });
+  protected readonly leituraDoDocumento = acompanharLeitura({
+    falha: this.erroDaLeitura,
+    pendente: computed(() => this.leitura.estado().tipo === 'carregando'),
+    recarregar: () => this.carregar(),
+    destino: () => this.titulo()?.nativeElement,
+  });
+  protected readonly leituraDosEsquemas = acompanharLeitura({
+    falha: computed(() =>
+      this.falhaDosEsquemas() ? 'Não foi possível carregar os rótulos da configuração.' : null,
+    ),
+    pendente: computed(() => !this.falhaDosEsquemas() && this.esquemas() === null),
+    recarregar: () => void this.carregarEsquemas(),
+    destino: () => document.getElementById('configuracao-titulo'),
+  });
+  protected readonly fases = computed(() => {
+    const estado = this.leitura.estado();
+    return fasesDoDocumento(
+      estado.tipo === 'aberto' ? (estado.documento.cronograma?.fases ?? []) : [],
+      this.catalogo.fases(),
+    );
+  });
+  protected readonly leituraDaProntidao = acompanharLeitura({
+    falha: this.prontidao.erro,
+    pendente: this.prontidao.carregando,
+    recarregar: () => void this.conferencia.atualizar(),
+    destino: () => document.getElementById('revisao-estrutural-titulo'),
+  });
+  protected readonly leituraDoCatalogo = acompanharLeitura({
+    falha: this.catalogo.erro,
+    pendente: this.catalogo.carregando,
+    recarregar: () => this.catalogo.recarregar(),
+    destino: () => document.getElementById('conferencia-titulo'),
+  });
 
   constructor() {
     this.carregarEsquemas();
+    this.catalogo.carregar();
+    effect(() => this.atualizarCronograma());
+    effect(() => this.iniciarConferencia());
+    effect(() => {
+      this.leitura.estado();
+      this.titulo()?.nativeElement.focus();
+    });
     this.rota.paramMap.pipe(takeUntilDestroyed()).subscribe((parametros) => {
       this.id = parametros.get('id') ?? '';
+      this.store.processoSeletivoId.set(this.id);
       this.carregar();
     });
+  }
+  private atualizarCronograma(): void {
+    const estado = this.leitura.estado();
+    if (estado.tipo !== 'aberto' || this.catalogo.carregando() || this.catalogo.erro()) return;
+    const fases = this.fases().fases;
+    untracked(() =>
+      this.store.patchSection('cronograma', { ...this.store.draft().cronograma, fases }),
+    );
+  }
+  private iniciarConferencia(): void {
+    const estado = this.leitura.estado();
+    if (estado.tipo !== 'aberto' || this.catalogo.carregando()) return;
+    const data = this.conferencia.dataReferenciaLegal();
+    untracked(() => void this.prontidao.recarregar(this.id, data));
   }
   protected async carregarEsquemas(): Promise<void> {
     this.falhaDosEsquemas.set(false);

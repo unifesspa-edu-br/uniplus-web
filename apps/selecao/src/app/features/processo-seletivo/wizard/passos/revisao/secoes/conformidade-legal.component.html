@@ -1,4 +1,8 @@
-<h2 id="revisao-legal-titulo" class="step-section__title">Conformidade legal</h2>
+@if (comAtalhoParaOPasso()) {
+  <h2 id="revisao-legal-titulo" class="step-section__title">Conformidade legal</h2>
+} @else {
+  <h3 id="revisao-legal-titulo" class="step-section__title">Conformidade legal</h3>
+}
 
 <!-- A conformidade legal vale para uma data: a norma vigente naquele dia. -->
 @if (prontidao.legal(); as legal) {
