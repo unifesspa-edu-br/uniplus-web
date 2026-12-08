@@ -94,7 +94,9 @@ describe('AnexoEditalComponent', () => {
     escolher(new File(['x'], 'edital.docx', { type: 'application/msword' }));
     detectar();
 
-    expect(alerta()).toContain('Tipo de arquivo não permitido');
+    expect(alerta()).toContain(
+      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
+    );
   });
 
   it('recusa PDF acima de 20 MB sem chamar a API', () => {
