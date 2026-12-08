@@ -19,11 +19,28 @@ async function posicao(corpo: Locator): Promise<number> {
   return corpo.evaluate((elemento) => elemento.scrollTop);
 }
 
+/** A rolagem é suave: a tecla seguinte só vale depois que a posição para de mudar. */
+async function apertarSeta(
+  page: Page,
+  caixa: Locator,
+  tecla: 'ArrowUp' | 'ArrowDown',
+): Promise<number> {
+  await page.keyboard.press(tecla);
+  let anterior = -1;
+  await expect
+    .poll(async () => {
+      const atual = await posicao(caixa);
+      const parou = atual === anterior;
+      anterior = atual;
+      return parou;
+    })
+    .toBe(true);
+  return anterior;
+}
+
 async function chegarAoTopo(page: Page, corpo: Locator): Promise<void> {
   for (let tentativa = 0; tentativa < 200 && (await posicao(corpo)) > 1; tentativa++) {
-    const anterior = await posicao(corpo);
-    await page.keyboard.press('ArrowUp');
-    await expect.poll(() => posicao(corpo)).toBeLessThan(anterior);
+    await apertarSeta(page, corpo, 'ArrowUp');
   }
   expect(await posicao(corpo)).toBeLessThanOrEqual(1);
 }
@@ -45,20 +62,15 @@ async function anotarVisiveis(trechos: Locator[], vistos: Set<number>): Promise<
   }
 }
 
-async function avancar(page: Page, corpo: Locator): Promise<number> {
-  const anterior = await posicao(corpo);
-  await page.keyboard.press('ArrowDown');
-  await expect.poll(() => posicao(corpo)).toBeGreaterThan(anterior);
-  return posicao(corpo);
-}
-
 async function chegarAoFim(page: Page, corpo: Locator, trechos: Locator[]): Promise<void> {
   const fim = await corpo.evaluate((elemento) => elemento.scrollHeight - elemento.clientHeight);
   const vistos = new Set<number>();
   let intermediarios = 0;
   await anotarVisiveis(trechos, vistos);
-  for (let tentativa = 0; tentativa < 200 && (await posicao(corpo)) < fim - 1; tentativa++) {
-    const atual = await avancar(page, corpo);
+  // Com a caixa no fim, a seta seguinte rola o que a contém e mostra o que ela ainda cortava.
+  const falta = async () => vistos.size < trechos.length || (await posicao(corpo)) < fim - 1;
+  for (let tentativa = 0; tentativa < 200 && (await falta()); tentativa++) {
+    const atual = await apertarSeta(page, corpo, 'ArrowDown');
     if (atual > 1 && atual < fim - 1) intermediarios++;
     await anotarVisiveis(trechos, vistos);
   }
@@ -78,8 +90,10 @@ async function lerTextoDoTermo(page: Page, corpo: Locator): Promise<void> {
   );
 }
 
-async function conferirLeitura(page: Page, corpo: Locator): Promise<void> {
+async function conferirLeitura(page: Page, corpo: Locator, navegador: string): Promise<void> {
   const copiar = corpo.getByRole('button', { name: 'Copiar código do texto do termo' });
+  // O Firefox para antes na própria caixa que rola; o Chromium vai direto ao controle.
+  if (navegador === 'firefox') await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(copiar).toBeFocused();
   await chegarAoTopo(page, corpo);
@@ -92,21 +106,28 @@ async function conferirLeitura(page: Page, corpo: Locator): Promise<void> {
   await lerTextoDoTermo(page, corpo);
 }
 
-async function conferirConformeLargura(page: Page, corpo: Locator, projeto: string): Promise<void> {
+async function conferirConformeLargura(
+  page: Page,
+  corpo: Locator,
+  { projeto, navegador }: { projeto: string; navegador: string },
+): Promise<void> {
   const rola = await corpo.evaluate((elemento) => elemento.scrollHeight > elemento.clientHeight);
   if (projeto === 'aceite-do-termo-1920') {
     expect(rola).toBe(false);
     return;
   }
   expect(rola).toBe(true);
-  await conferirLeitura(page, corpo);
+  await conferirLeitura(page, corpo, navegador);
 }
 
-test('permite ler todo o corpo com as setas', async ({ page }, info) => {
+test('permite ler todo o corpo com as setas', async ({ page, browserName }, info) => {
   test.setTimeout(120_000);
   await simularAceiteDoTermo(page);
   await entrar(page);
   const corpo = janela(page).locator('.uni-dialog__body');
   await expect(corpo).toBeVisible();
-  await conferirConformeLargura(page, corpo, info.project.name);
+  await conferirConformeLargura(page, corpo, {
+    projeto: info.project.name,
+    navegador: browserName,
+  });
 });
