@@ -98,6 +98,7 @@ function conferirFoco(elemento: HTMLElement): void {
     item.textContent?.includes('Ver ponto'),
   );
   expect(botao).toBeDefined();
+  expect(botao?.classList.contains('btn--quebrar-linha')).toBe(true);
   botao?.click();
   expect((document.activeElement as HTMLElement).id).toContain('identificacao%2Fnome');
   expect(document.activeElement?.closest('details')?.open).toBe(true);

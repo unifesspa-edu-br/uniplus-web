@@ -23,6 +23,7 @@
 .confirmacao-lista__rotulo {
   color: var(--text-secondary);
   font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .confirmacao-lista__valor {

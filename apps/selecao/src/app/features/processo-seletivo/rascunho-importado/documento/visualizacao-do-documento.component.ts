@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { RolagemFocavelDirective } from '@uniplus/shared-ui/components';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,9 +18,10 @@ let sequenciaDaVisualizacao = 0;
 @Component({
   selector: 'sel-visualizacao-do-documento',
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, RolagemFocavelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visualizacao-do-documento.component.html',
+  host: { class: 'visualizacao-do-documento' },
 })
 export class VisualizacaoDoDocumentoComponent {
   readonly documento = input.required<DocumentoDaConfiguracao>();
