@@ -9,7 +9,7 @@ interface DocumentoPreparado {
 }
 
 async function conferirPeriodoDoCronograma(pagina: Page): Promise<void> {
-  await expect(pagina.getByText('O período de inscrição vem da janela da fase')).toBeVisible();
+  await expect(pagina.getByText('O período de inscrição segue as datas da fase')).toBeVisible();
 }
 
 async function preencherAto(pagina: Page): Promise<void> {
@@ -38,9 +38,14 @@ async function conferirConformidade(pagina: Page): Promise<void> {
   await expect(painel.locator('.revisao-item--pending')).toHaveCount(0);
 }
 
-async function enviarEdital(pagina: Page): Promise<void> {
+function caminhoDoEdital(): string {
   const arquivo = process.env['E2E_EDITAL_EM_PDF'];
   if (!arquivo) throw new Error('Informe em E2E_EDITAL_EM_PDF o caminho do edital em PDF.');
+  return arquivo;
+}
+
+async function enviarEdital(pagina: Page): Promise<void> {
+  const arquivo = caminhoDoEdital();
   await pagina.locator('#f-file').setInputFiles(arquivo);
   await expect(pagina.getByRole('button', { name: 'Abrir o edital' })).toBeVisible({
     timeout: 120_000,
@@ -62,7 +67,7 @@ async function publicar(pagina: Page, id: string): Promise<void> {
 }
 
 const processos = '/api/selecao/processos-seletivos';
-const rascunhos = '/api/selecao/rascunhos-de-processos-seletivos';
+export const rascunhos = '/api/selecao/rascunhos-de-processos-seletivos';
 
 function esperarResposta(pagina: Page, caminho: string): Promise<Response> {
   return pagina.waitForResponse(
@@ -98,7 +103,7 @@ async function esperarPagina(
   return true;
 }
 
-async function procurarNasPaginas(
+export async function procurarNasPaginas(
   lista: Locator,
   alvo: Locator,
   resposta: Response,
@@ -154,8 +159,7 @@ async function conferirEditalPublico(portal: Page, nome: string): Promise<void> 
   const edital = await portal.request.get(String(await link.getAttribute('href')));
   expect(edital.status()).toBe(200);
   expect(edital.headers()['content-type']).toContain('application/pdf');
-  const arquivo = process.env['E2E_EDITAL_EM_PDF'];
-  if (!arquivo) throw new Error('Informe em E2E_EDITAL_EM_PDF o caminho do edital em PDF.');
+  const arquivo = caminhoDoEdital();
   const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
   expect(hash(await edital.body())).toBe(hash(await readFile(arquivo)));
 }

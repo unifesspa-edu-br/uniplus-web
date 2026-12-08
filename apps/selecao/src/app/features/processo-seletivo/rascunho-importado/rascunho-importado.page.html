@@ -17,9 +17,8 @@
 
   <sel-falha-da-api [problema]="estado.problema" />
 </ui-alert>
-@if (estado.status !== 403 && estado.status !== 404) {
 <ui-falha-de-leitura titulo="Não foi possível carregar o rascunho" [leitura]="leituraDoDocumento" />
-} } @case ("aberto") {
+} @case ("aberto") {
 <h1 #titulo tabindex="-1">{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
 <sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
 <p><span class="badge">Rascunho</span></p>

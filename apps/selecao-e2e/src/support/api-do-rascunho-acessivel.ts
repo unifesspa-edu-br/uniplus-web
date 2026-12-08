@@ -1,3 +1,4 @@
+import { rascunhos } from '../fixtures/publicacao-do-rascunho';
 import type { Page, Route } from '@playwright/test';
 import { DOCUMENTO_CONFIRMADO_DO_EDITAL, PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import {
@@ -78,9 +79,8 @@ async function responderEnvio(route: Route, corpo: unknown, status: number): Pro
 
 async function atenderEnvio(route: Route, opcoes: OpcoesDaApi): Promise<void> {
   const caminho = new URL(route.request().url()).pathname;
-  const importacao = caminho === '/api/selecao/rascunhos-de-processos-seletivos';
-  const publicacao =
-    caminho === `/api/selecao/rascunhos-de-processos-seletivos/${PROCESSO_ID}/publicacao`;
+  const importacao = caminho === rascunhos;
+  const publicacao = caminho === `${rascunhos}/${PROCESSO_ID}/publicacao`;
   if (!importacao && !publicacao) return route.abort('connectionrefused');
   if (opcoes.importar && importacao) {
     return responderEnvio(route, { id: PROCESSO_ID, revisao: 1, diagnosticos: CAUSAS }, 201);
@@ -112,7 +112,7 @@ function configurarApi(
 }
 
 const ROTA_DO_RASCUNHO = new RegExp(
-  `/api/selecao/rascunhos-de-processos-seletivos(?:/${PROCESSO_ID}(?:/(?:conformidade|conformidade-legal|publicacao))?)?(?:\\?.*)?$`,
+  `${rascunhos}(?:/${PROCESSO_ID}(?:/(?:conformidade|conformidade-legal|publicacao))?)?(?:\\?.*)?$`,
 );
 
 export async function prepararRascunho(

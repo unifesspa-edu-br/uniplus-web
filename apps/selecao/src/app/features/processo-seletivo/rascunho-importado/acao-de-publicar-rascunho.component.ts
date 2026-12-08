@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   inject,
   input,
   signal,
@@ -11,10 +12,10 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   RascunhosDeProcessosSeletivosApi,
+  type PublicarProcessoSeletivoRequest,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
-import type { PublicarProcessoSeletivoRequest } from '@uniplus/shared-data/selecao';
 import type { ConfirmacaoDeGravacao } from '../wizard/passo-do-wizard';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
@@ -49,6 +50,9 @@ export class AcaoDePublicarRascunhoComponent {
   private readonly rascunhos = inject(RascunhosDeProcessosSeletivosApi);
   private readonly leitura = inject(RascunhoAbertoService);
   private readonly cadastro = inject(CadastroInicial);
+  protected readonly publicacaoImpedida = computed(
+    () => this.impedido() || this.store.salvando() || this.operacoes.aguardaConfirmacao(),
+  );
   protected readonly verificando = signal(false);
   protected readonly rascunhoAindaExiste = signal(false);
   protected readonly falhaDaVerificacao = signal(false);
@@ -61,7 +65,7 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected pedirConfirmacao(): void {
-    if (this.impedido() || this.store.salvando() || this.operacoes.aguardaConfirmacao()) return;
+    if (this.publicacaoImpedida()) return;
     const resultado = this.conferencia.validar();
     if (!resultado.valid) {
       this.mostrarMensagens(resultado.messages ?? []);
@@ -84,13 +88,7 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected async confirmar(): Promise<void> {
-    if (
-      !this.confirmacao() ||
-      this.store.salvando() ||
-      this.impedido() ||
-      this.operacoes.aguardaConfirmacao()
-    )
-      return;
+    if (!this.confirmacao() || this.publicacaoImpedida()) return;
     try {
       await this.publicar();
     } finally {
