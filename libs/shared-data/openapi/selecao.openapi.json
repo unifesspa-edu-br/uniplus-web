@@ -21047,6 +21047,16 @@
             "type": "integer",
             "minimum": 1
           },
+          "formatosHerdados": {
+            "title": "Formatos herdados do tipo",
+            "type": "boolean",
+            "description": "Se a exig\u00EAncia segue o padr\u00E3o de formatos do tipo de documento at\u00E9 o congelamento."
+          },
+          "tamanhoHerdado": {
+            "title": "Tamanho herdado do tipo",
+            "type": "boolean",
+            "description": "Se a exig\u00EAncia segue o limite de tamanho do tipo de documento at\u00E9 o congelamento."
+          },
           "prazoDeEmissao": {
             "title": "Prazo de emiss\u00E3o",
             "description": "Escolha e detalhes do prazo de emiss\u00E3o do documento.",
@@ -31459,19 +31469,19 @@
                 "$ref": "#/components/schemas/ValidadeDoDocumentoDto"
               }
             ]
+          },
+          "formatosHerdados": {
+            "type": "boolean"
+          },
+          "tamanhoHerdado": {
+            "type": "boolean"
           }
         }
       },
       "RequisitosDoDocumentoInput": {
-        "required": [
-          "formatosPermitidos"
-        ],
         "type": "object",
         "properties": {
-          "formatosPermitidos": {
-            "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422). C\u00F3digo do formato permitido; devolva s\u00F3 o c\u00F3digo de cada formato lido no GET. Informe QUALQUER ou uma lista de c\u00F3digos ou objetos com formato e tamanhoMaximoBytesMax.",
-            "$ref": "#/components/schemas/JsonElement"
-          },
+          "formatosPermitidos": {},
           "tamanhoMaximoBytes": {
             "type": [
               "null",
@@ -31498,6 +31508,14 @@
                 "$ref": "#/components/schemas/ValidadeDoDocumentoInput"
               }
             ]
+          },
+          "formatosHerdados": {
+            "type": "boolean",
+            "default": false
+          },
+          "tamanhoHerdado": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

@@ -2680,7 +2680,7 @@ export interface components {
             readonly pedirConfirmacao: boolean;
         };
         readonly AprovacaoDaProtecaoDto: {
-            readonly situacao: string;
+            readonly situacao: components["schemas"]["SituacaoDaAprovacao"];
             /** Format: int32 */
             readonly ciclo: number;
             /** Format: date-time */
@@ -2934,10 +2934,13 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly categoria: string;
             readonly descricao?: null | string;
-            readonly formatosAceitos?: null | string;
-            /** Format: int32 */
-            readonly tamanhoMaximoMb?: null | number;
-            readonly tipoEquivalente?: null | string;
+            /** @description Formatos separados por vírgula, por exemplo PDF ou JPEG, PNG. */
+            readonly formatosAceitos: string;
+            /**
+             * Format: int32
+             * @description Tamanho máximo do arquivo em bytes.
+             */
+            readonly tamanhoMaximoBytes: number;
             readonly classificacaoProtecao?: null | components["schemas"]["ClassificacaoDeProtecaoCodigo"];
             readonly finalidadeTratamento?: null | string;
             readonly hipoteseLegal?: null | components["schemas"]["HipoteseLegalTratamentoCodigo"];
@@ -3550,10 +3553,13 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly categoria: string;
             readonly descricao?: null | string;
-            readonly formatosAceitos?: null | string;
-            /** Format: int32 */
-            readonly tamanhoMaximoMb?: null | number;
-            readonly tipoEquivalente?: null | string;
+            /** @description Formatos separados por vírgula, por exemplo PDF ou JPEG, PNG. */
+            readonly formatosAceitos: string;
+            /**
+             * Format: int32
+             * @description Tamanho máximo do arquivo em bytes.
+             */
+            readonly tamanhoMaximoBytes: number;
             readonly classificacaoProtecao?: null | components["schemas"]["ClassificacaoDeProtecaoCodigo"];
             readonly finalidadeTratamento?: null | string;
             readonly hipoteseLegal?: null | components["schemas"]["HipoteseLegalTratamentoCodigo"];
@@ -3865,9 +3871,10 @@ export interface components {
         };
         readonly DetalheDoTipoDeDocumentoDto: {
             readonly categoria: string;
-            readonly formatosAceitos: null | string;
+            readonly formatosAceitos: string;
             /** Format: int32 */
-            readonly tamanhoMaximoMb: null | number;
+            readonly tamanhoMaximoBytes: number;
+            readonly tamanhoMaximoFormatado: string;
         };
         readonly DetalheDoValorDoDadoDto: {
             readonly codigo: string;
@@ -5009,6 +5016,19 @@ export interface components {
             readonly codigo: string;
             readonly visivel: components["schemas"]["TernarioCodigo"];
         };
+        readonly SituacaoDaAprovacao: {
+            readonly codigo: components["schemas"]["SituacaoDaAprovacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `PENDENTE`: Pendente
+         *     - `SOLICITADA`: Solicitada
+         *     - `APROVADA`: Aprovada
+         *     - `AJUSTE_RECOMENDADO`: Ajuste recomendado
+         *     - `DEVOLVIDA`: Devolvida
+         * @enum {string}
+         */
+        readonly SituacaoDaAprovacaoCodigo: SituacaoDaAprovacaoCodigo;
         readonly SituacaoDoArquivoDoModelo: {
             readonly codigo: components["schemas"]["SituacaoDoArquivoDoModeloCodigo"];
             readonly rotulo: string;
@@ -5266,10 +5286,10 @@ export interface components {
             readonly nome: string;
             readonly descricao: null | string;
             readonly categoria: string;
-            readonly formatosAceitos: null | string;
+            readonly formatosAceitos: string;
             /** Format: int32 */
-            readonly tamanhoMaximoMb: null | number;
-            readonly tipoEquivalente: null | string;
+            readonly tamanhoMaximoBytes: number;
+            readonly tamanhoMaximoFormatado: string;
             readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecao"];
             readonly finalidadeTratamento: string;
             readonly hipoteseLegal: components["schemas"]["HipoteseLegalTratamento"];
@@ -18085,6 +18105,13 @@ export enum RegraRemanejamentoCodigo {
     SEGUE_ORDEM_DE_REMANEJAMENTO = "SEGUE_ORDEM_DE_REMANEJAMENTO",
     DESTINO_UNICO = "DESTINO_UNICO",
     CRUZADO = "CRUZADO"
+}
+export enum SituacaoDaAprovacaoCodigo {
+    PENDENTE = "PENDENTE",
+    SOLICITADA = "SOLICITADA",
+    APROVADA = "APROVADA",
+    AJUSTE_RECOMENDADO = "AJUSTE_RECOMENDADO",
+    DEVOLVIDA = "DEVOLVIDA"
 }
 export enum SituacaoDoArquivoDoModeloCodigo {
     PENDENTE = "PENDENTE",

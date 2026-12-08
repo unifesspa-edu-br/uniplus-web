@@ -1588,6 +1588,14 @@
         "title": "Tamanho máximo",
         "type": "integer"
       },
+      "formatosHerdados": {
+        "title": "Formatos herdados do tipo",
+        "type": "boolean"
+      },
+      "tamanhoHerdado": {
+        "title": "Tamanho herdado do tipo",
+        "type": "boolean"
+      },
       "prazoDeEmissao": {
         "title": "Prazo de emissão",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoExigenciasPrazoDeEmissao"
