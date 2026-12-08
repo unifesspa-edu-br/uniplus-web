@@ -219,6 +219,26 @@ describe('AppShellComponent', () => {
     expect(dialog?.id).toBe(botaoAbrirMenu?.getAttribute('aria-controls'));
   });
 
+  it('deixa o Esc para a gaveta, que fecha e devolve o foco ao botão do menu', async () => {
+    const { fixture, host } = await montarShell();
+    document.body.appendChild(host);
+    const botao = host.querySelector('.sidebar-toggle--compacto') as HTMLButtonElement;
+    botao.focus();
+    botao.click();
+    fixture.detectChanges();
+    const gaveta = host.querySelector('dialog.uni-drawer') as HTMLDialogElement;
+
+    gaveta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(host.querySelector('dialog.uni-drawer')).toBe(gaveta);
+
+    gaveta.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
+    expect(host.querySelector('dialog.uni-drawer')).toBeNull();
+    expect(document.activeElement).toBe(botao);
+    host.remove();
+  });
+
   it('não duplica a navegação da sidebar numa topbar redundante', async () => {
     const { fixture, host } = await montarShell();
     fixture.componentRef.setInput('navGroups', groups);
