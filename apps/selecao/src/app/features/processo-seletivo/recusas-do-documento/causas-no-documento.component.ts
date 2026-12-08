@@ -22,7 +22,9 @@ interface CausaNoDocumento {
             @if (item.causa.field === '') {
               <p>Documento inteiro</p>
             } @else if (item.causa.field !== null && item.causa.field !== undefined) {
-              <p class="causa-no-documento__ponto">Ponto do documento: {{ item.causa.field }}</p>
+              <p class="causa-no-documento__ponto">
+                Ponto do documento: {{ nomeDoCampo()(item.causa.field) ?? item.causa.field }}
+              </p>
             }
             @if (item.causa.posicaoNoArquivo; as posicao) {
               <p>
@@ -43,6 +45,7 @@ interface CausaNoDocumento {
 export class CausasNoDocumentoComponent {
   readonly causas = input.required<readonly CausaNoDocumento[]>();
   readonly problema = input<Pick<ProblemDetails, 'type' | 'code'> | null>(null);
+  readonly nomeDoCampo = input<(campo: string) => string | null | undefined>(() => null);
   protected readonly itens = computed(() => {
     const problema = this.problema();
     return this.causas().map((causa) => ({
