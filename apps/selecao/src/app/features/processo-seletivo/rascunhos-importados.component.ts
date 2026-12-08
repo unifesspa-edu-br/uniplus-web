@@ -2,8 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  effect,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,10 +22,13 @@ import {
   type RascunhoDeProcessoSeletivoResumoDto,
 } from '@uniplus/shared-data/selecao';
 import {
+  acompanharLeitura,
+  SituacaoDaNovaTentativaComponent,
   DEFAULT_PAGE_SIZE_OPTIONS,
   ListFooterComponent,
   TagComponent,
 } from '@uniplus/shared-ui/components';
+import { chaveDaRecusa } from './chave-da-recusa';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
 import { FalhaDaApiComponent } from './recusas-do-documento/falha-da-api.component';
 import { instanteLegivel } from './wizard/shared/fuso-institucional';
@@ -30,7 +36,13 @@ import { instanteLegivel } from './wizard/shared/fuso-institucional';
 @Component({
   selector: 'sel-rascunhos-importados',
   standalone: true,
-  imports: [RouterLink, ListFooterComponent, TagComponent, FalhaDaApiComponent],
+  imports: [
+    RouterLink,
+    ListFooterComponent,
+    TagComponent,
+    FalhaDaApiComponent,
+    SituacaoDaNovaTentativaComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rascunhos-importados.component.html',
 })
@@ -38,6 +50,7 @@ export class RascunhosImportadosComponent {
   private readonly api = inject(RascunhosDeProcessosSeletivosApi);
   private readonly unidadesApi = inject(UnidadesApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elemento = inject(ElementRef<HTMLElement>);
   protected readonly paginacao = new PaginacaoPorCursor();
   protected readonly itens = signal<readonly RascunhoDeProcessoSeletivoResumoDto[]>([]);
   protected readonly unidades = signal<ReadonlyMap<string, UnidadeDto>>(new Map());
@@ -45,19 +58,57 @@ export class RascunhosImportadosComponent {
   private readonly falhasUnidades = signal<ReadonlyMap<string, readonly ProblemDetails[]>>(
     new Map(),
   );
-  private readonly unidadesEmLeitura = new Set<string>();
-  protected readonly falhas = computed(() => [
-    ...this.falhasLista(),
-    ...[...this.falhasUnidades().values()].flat(),
-  ]);
+  private readonly unidadesEmLeitura = signal<ReadonlySet<string>>(new Set());
+  readonly falhaJaAvisada = input<ProblemDetails | null>(null);
+  readonly falhaAtualDaLista = signal<ProblemDetails | null>(null);
+  protected readonly falhas = computed(() => {
+    const avisada = this.falhaJaAvisada();
+    const lista = this.falhasLista().filter(
+      (falha) => !avisada || chaveDaRecusa(falha) !== chaveDaRecusa(avisada),
+    );
+    const todas = [...lista, ...[...this.falhasUnidades().values()].flat()];
+    return [...new Map(todas.map((falha) => [chaveDaRecusa(falha), falha])).values()];
+  });
+  readonly carregando = signal(false);
+  private readonly pendente = computed(
+    () => this.carregando() || this.unidadesEmLeitura().size > 0,
+  );
+  protected readonly leitura = acompanharLeitura({
+    falha: computed(() => (this.falhas().length ? 'Falha na leitura' : null)),
+    pendente: this.pendente,
+    recarregar: () => this.tentarNovamente(),
+    destino: () => document.getElementById('rascunhos-importados-titulo'),
+    recusada: computed(() => this.falhaJaAvisada() !== null && this.falhas().length === 0),
+    assunto: 'rascunhos importados',
+  });
   protected readonly listaMudou = signal(false);
   private readonly problema = signal<ProblemDetails | null>(null);
   private tentandoNovamente = false;
-  protected readonly carregando = signal(false);
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly instanteLegivel = instanteLegivel;
 
   constructor() {
+    this.cuidarDoFoco();
+    this.recuperarCursor();
+    this.carregar();
+  }
+
+  private cuidarDoFoco(): void {
+    effect(() => {
+      if (
+        !this.falhaJaAvisada() ||
+        this.leitura.visivel() ||
+        this.itens().length ||
+        this.listaMudou()
+      )
+        return;
+      if (this.elemento.nativeElement.contains(document.activeElement)) {
+        document.getElementById('sel-processos-seletivos-title')?.focus();
+      }
+    });
+  }
+
+  private recuperarCursor(): void {
     useCursorObsoletoRecovery({
       problem: this.problema,
       pagina: this.paginacao.pagina,
@@ -67,7 +118,6 @@ export class RascunhosImportadosComponent {
       },
       aoRecuperar: () => undefined,
     });
-    this.carregar();
   }
 
   protected carregar(): void {
@@ -86,6 +136,7 @@ export class RascunhosImportadosComponent {
       this.receberFalhaLista(resultado.problem);
       return;
     }
+    this.falhaAtualDaLista.set(null);
     if (resultado.data.length === 0 && this.paginacao.pagina()) return this.voltarAoInicio();
     if (this.tentandoNovamente) this.falhasLista.set([]);
     this.tentandoNovamente = false;
@@ -96,6 +147,7 @@ export class RascunhosImportadosComponent {
 
   private receberFalhaLista(problema: ProblemDetails): void {
     this.tentandoNovamente = false;
+    this.falhaAtualDaLista.set(problema);
     this.falhasLista.update((falhas) => [...falhas, problema]);
     this.problema.set(problema);
   }
@@ -112,8 +164,8 @@ export class RascunhosImportadosComponent {
   }
 
   private carregarUnidade(identificador: string): void {
-    if (this.unidadesEmLeitura.has(identificador)) return;
-    this.unidadesEmLeitura.add(identificador);
+    if (this.unidadesEmLeitura().has(identificador)) return;
+    this.unidadesEmLeitura.update((atuais) => new Set(atuais).add(identificador));
     this.unidadesApi
       .obter(identificador)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -121,7 +173,11 @@ export class RascunhosImportadosComponent {
   }
 
   private receberUnidade(identificador: string, resultado: ApiResult<UnidadeDto>): void {
-    this.unidadesEmLeitura.delete(identificador);
+    this.unidadesEmLeitura.update((atuais) => {
+      const proximas = new Set(atuais);
+      proximas.delete(identificador);
+      return proximas;
+    });
     const falhas = new Map(this.falhasUnidades());
     if (resultado.ok) {
       this.unidades.update((unidades) => new Map(unidades).set(identificador, resultado.data));
@@ -132,12 +188,14 @@ export class RascunhosImportadosComponent {
     this.falhasUnidades.set(falhas);
   }
 
-  protected tentarNovamente(): void {
+  tentarNovamente(): boolean {
+    if (this.pendente()) return false;
     for (const identificador of this.falhasUnidades().keys()) this.carregarUnidade(identificador);
     if (this.falhasLista().length > 0) {
       this.tentandoNovamente = true;
       this.carregar();
     }
+    return true;
   }
 
   protected navegar(direcao: 'anterior' | 'proximo'): void {

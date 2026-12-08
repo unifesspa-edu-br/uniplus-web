@@ -24,8 +24,17 @@ const PERMISSOES_PADRAO: readonly string[] = ['selecao:processos:configurar'];
 /** Permissões de quem está autenticado — o atalho de cadastro depende delas. */
 export const concedidas = signal<readonly string[]>(PERMISSOES_PADRAO);
 const permissoesStub = { tem: (codigo: string) => concedidas().includes(codigo) };
-const rascunhosStub = {
-  listar: () => of({ ok: true, data: [], status: 200, headers: new HttpHeaders() }),
+const unidadesStub = {
+  obter: () =>
+    of({
+      ok: true,
+      data: { id: 'unidade-1', sigla: 'UNI', nome: 'Unidade' },
+      status: 200,
+      headers: new HttpHeaders(),
+    }),
+};
+const rascunhosStub: Pick<RascunhosDeProcessosSeletivosApi, 'listar'> = {
+  listar: () => of({ ok: true as const, data: [], status: 200, headers: new HttpHeaders() }),
 };
 
 const PROCESSO_EM_RASCUNHO: ProcessoSeletivoResumoDto = {
@@ -46,17 +55,23 @@ export function processo(
   return { ...PROCESSO_EM_RASCUNHO, ...overrides };
 }
 
-function configurarOTestBed(): void {
+const provedoresComuns = [
+  provideHttpClient(withInterceptors([apiResultInterceptor])),
+  provideHttpClientTesting(),
+  provideRouter([]),
+  { provide: SELECAO_BASE_PATH, useValue: BASE },
+  { provide: PermissoesService, useValue: permissoesStub },
+  { provide: UnidadesApi, useValue: unidadesStub },
+];
+
+function configurarOTestBed(
+  rascunhos: Pick<RascunhosDeProcessosSeletivosApi, 'listar'> = rascunhosStub,
+): void {
   TestBed.configureTestingModule({
     imports: [ProcessosSeletivosListaPage],
     providers: [
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
-      provideHttpClientTesting(),
-      provideRouter([]),
-      { provide: SELECAO_BASE_PATH, useValue: BASE },
-      { provide: PermissoesService, useValue: permissoesStub },
-      { provide: RascunhosDeProcessosSeletivosApi, useValue: rascunhosStub },
-      { provide: UnidadesApi, useValue: {} },
+      ...provedoresComuns,
+      { provide: RascunhosDeProcessosSeletivosApi, useValue: rascunhos },
     ],
   });
 }
@@ -74,9 +89,11 @@ export class CenarioDaListaDeProcessos {
     this.appRef = TestBed.inject(ApplicationRef);
   }
 
-  static preparar(): CenarioDaListaDeProcessos {
+  static preparar(
+    rascunhos: Pick<RascunhosDeProcessosSeletivosApi, 'listar'> = rascunhosStub,
+  ): CenarioDaListaDeProcessos {
     concedidas.set(PERMISSOES_PADRAO);
-    configurarOTestBed();
+    configurarOTestBed(rascunhos);
     const cenario = new CenarioDaListaDeProcessos();
     cenario.fixture.detectChanges();
     return cenario;

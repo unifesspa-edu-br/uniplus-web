@@ -1,10 +1,12 @@
-@if (itens().length > 0 || falhas().length > 0 || listaMudou()) {
+@if (itens().length > 0 || leitura.visivel() || listaMudou()) {
   <section
     class="panel"
     aria-labelledby="rascunhos-importados-titulo"
     [attr.aria-busy]="carregando()"
   >
-    <div class="panel-head"><h2 id="rascunhos-importados-titulo">Rascunhos importados</h2></div>
+    <div class="panel-head">
+      <h2 id="rascunhos-importados-titulo" tabindex="-1">Rascunhos importados</h2>
+    </div>
     @if (listaMudou()) {
       <p role="status">A lista mudou. Você voltou à primeira página.</p>
     }
@@ -13,16 +15,17 @@
         <sel-falha-da-api [problema]="falha" />
       </div>
     }
-    @if (falhas().length > 0) {
+    @if (leitura.visivel()) {
       <button
         type="button"
         class="btn btn--secondary"
-        (click)="tentarNovamente()"
-        [disabled]="carregando()"
+        (click)="leitura.tentar()"
+        [attr.aria-disabled]="leitura.pendente() ? 'true' : null"
       >
         Tentar de novo
       </button>
     }
+    <ui-situacao-da-nova-tentativa [fase]="leitura.fase()" assunto="rascunhos importados" />
     @if (itens().length > 0) {
       <div class="table-responsive">
         <table>

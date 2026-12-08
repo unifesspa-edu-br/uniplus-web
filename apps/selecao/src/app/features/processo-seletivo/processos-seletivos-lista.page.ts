@@ -5,12 +5,18 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  paginaDoProblema,
+  ProblemI18nService,
+  type ApiResult,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
 import {
   ProcessosSeletivosApi,
   ProcessoSeletivoResumoDto,
@@ -30,6 +36,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
+import { chaveDaRecusa } from './chave-da-recusa';
 import { ImportacaoDeDocumentoComponent } from './importacao-de-documento/importacao-de-documento.component';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
 import { RascunhosImportadosComponent } from './rascunhos-importados.component';
@@ -40,6 +47,8 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
   [SituacaoDoProcessoSeletivoCodigo.ENCERRADO]: 'neutral',
   [SituacaoDoProcessoSeletivoCodigo.CANCELADO]: 'danger',
 };
+
+const comPontoFinal = (frase: string): string => (/[.!?]$/.test(frase) ? frase : `${frase}.`);
 
 /**
  * Listagem administrativa dos Processos Seletivos.
@@ -91,11 +100,22 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
     }
 
     <ui-falha-de-leitura
-      titulo="Não foi possível carregar os processos seletivos"
+      [titulo]="
+        falhaDasDuas()
+          ? 'Não foi possível carregar os processos seletivos e os rascunhos importados'
+          : 'Não foi possível carregar os processos seletivos'
+      "
       [leitura]="leitura"
     />
 
-    <sel-rascunhos-importados />
+    @if (falhaDasDuas(); as falha) {
+      @if (paginaDoProblema(falha); as pagina) {
+        <a [href]="pagina" target="_blank" rel="noopener noreferrer"
+          >Detalhes do erro<span class="sr-only">, abre em nova aba</span></a
+        >
+      }
+    }
+    <sel-rascunhos-importados [falhaJaAvisada]="falhaDasDuas()" />
 
     <section class="panel" aria-labelledby="sel-processos-seletivos-title">
       <div class="panel-head">
@@ -213,6 +233,8 @@ export class ProcessosSeletivosListaPage {
   private readonly api = inject(ProcessosSeletivosApi);
   private readonly permissoes = inject(PermissoesService);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly rascunhos = viewChild(RascunhosImportadosComponent);
+  protected readonly paginaDoProblema = paginaDoProblema;
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly paginacao = new PaginacaoPorCursor();
@@ -221,11 +243,24 @@ export class ProcessosSeletivosListaPage {
   protected readonly limite = this.paginacao.limite;
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly loading = signal(false);
-  protected readonly erro = signal<string | null>(null);
+  private readonly falha = signal<ProblemDetails | null>(null);
+  protected readonly falhaDasDuas = computed(() => {
+    const falha = this.falha();
+    const outra = this.rascunhos()?.falhaAtualDaLista();
+    return falha && outra && !falha.errors?.length && chaveDaRecusa(falha) === chaveDaRecusa(outra)
+      ? falha
+      : null;
+  });
+  protected readonly erro = computed(() => {
+    const falha = this.falha();
+    return falha ? this.mensagemDa(falha) : null;
+  });
 
   protected readonly leitura = acompanharLeitura({
     falha: this.erro,
-    pendente: this.loading,
+    pendente: computed(
+      () => this.loading() || (this.falhaDasDuas() !== null && !!this.rascunhos()?.carregando()),
+    ),
     recarregar: () => this.tentarNovamente(),
     destino: () => document.getElementById('sel-processos-seletivos-title'),
   });
@@ -263,7 +298,7 @@ export class ProcessosSeletivosListaPage {
   ): void {
     this.loading.set(false);
     if (!resultado.ok) {
-      this.erro.set(this.problemI18n.resolve(resultado.problem).title);
+      this.falha.set(resultado.problem);
       if (primeiraPagina) {
         this.itens.set([]);
         this.paginacao.atualizar(null);
@@ -274,9 +309,16 @@ export class ProcessosSeletivosListaPage {
   }
 
   private atualizarPagina(itens: readonly ProcessoSeletivoResumoDto[], link: string | null): void {
-    this.erro.set(null);
+    this.falha.set(null);
     this.itens.set(itens);
     this.paginacao.atualizar(link);
+  }
+
+  private mensagemDa(falha: ProblemDetails): string {
+    const causas = (falha.errors ?? []).map((causa) => causa.message);
+    const frases = [this.problemI18n.resolve(falha).title, falha.detail, ...causas];
+    const lidas = frases.filter((frase): frase is string => !!frase).map(comPontoFinal);
+    return [...lidas, `Código: ${falha.code}`].join(' ');
   }
 
   protected proximaPagina(): void {
@@ -293,7 +335,9 @@ export class ProcessosSeletivosListaPage {
 
   protected tentarNovamente(): boolean {
     if (this.loading()) return false;
+    const rascunhos = this.falhaDasDuas() ? this.rascunhos() : undefined;
     this.carregarPagina();
+    rascunhos?.tentarNovamente();
     return true;
   }
 

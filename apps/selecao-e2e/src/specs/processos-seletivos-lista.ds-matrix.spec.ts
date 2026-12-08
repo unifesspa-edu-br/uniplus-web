@@ -4,9 +4,11 @@ import type { AxeResults } from 'axe-core';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 import { conferirUltimaLinhaEPaginacao } from '../support/passos-da-lista-de-processos';
+import { responderListaDeRascunhosVazia } from '../support/lista-de-rascunhos';
 
 test.beforeEach(async ({ page }) => {
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
+  await responderListaDeRascunhosVazia(page);
 });
 
 const CORS_HEADERS = {
@@ -110,6 +112,23 @@ test.describe('Listagem de processos seletivos — matriz DS @ds', () => {
     await conferirUltimaLinhaEPaginacao(page);
   });
 
+  test('reúne as falhas das duas leituras sem transbordo ou violações', async ({ page }) => {
+    await responderLista(page, null);
+    await responderLista(
+      page,
+      null,
+      undefined,
+      /\/api\/selecao\/rascunhos-de-processos-seletivos(\?.*)?$/,
+    );
+    await page.goto('/processo-seletivo');
+    await expect(page.getByRole('alert')).toHaveCount(1);
+    await expect(
+      page.getByText('Não foi possível carregar os processos seletivos e os rascunhos importados'),
+    ).toBeVisible();
+    expect(await transbordo(page)).toBe(false);
+    expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+  });
+
   test('mantém um único landmark main', async ({ page }) => {
     await responderLista(page, PROCESSOS);
     await page.goto('/processo-seletivo');
@@ -152,8 +171,9 @@ async function responderLista(
   page: Page,
   itens: readonly unknown[] | null,
   link?: string,
+  rota = ROTA_LISTA,
 ): Promise<void> {
-  await page.route(ROTA_LISTA, async (route: Route) => {
+  await page.route(rota, async (route: Route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: CORS_HEADERS });
       return;
