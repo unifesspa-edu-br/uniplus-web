@@ -50,9 +50,14 @@ export class DataDigitadaDirective implements ControlValueAccessor {
     this.aoAlterar(this.atual);
   }
 
+  @HostListener('keyup')
+  conferir(): void {
+    if (this.elemento.validity.badInput !== this.atual.incompleta) this.ler();
+  }
+
   @HostListener('blur')
   visitar(): void {
-    if (this.elemento.validity.badInput !== this.atual.incompleta) this.ler();
+    this.conferir();
     this.aoVisitar();
   }
 }

@@ -37,6 +37,14 @@ describe('DataDigitadaDirective', () => {
     expect(controle.value).toEqual({ texto: '2027-01-15', incompleta: true });
   });
 
+  it('detecta data incompleta na tecla sem marcar o campo como visitado', () => {
+    const { campo, controle } = montar();
+    informarEntradaIncompleta(campo);
+    campo.dispatchEvent(new Event('keyup'));
+    expect(controle.value).toEqual({ texto: '', incompleta: true });
+    expect(controle.touched).toBe(false);
+  });
+
   it('detecta data incompleta ao sair do campo vazio sem evento input', () => {
     const { campo, controle } = montar();
     informarEntradaIncompleta(campo);
