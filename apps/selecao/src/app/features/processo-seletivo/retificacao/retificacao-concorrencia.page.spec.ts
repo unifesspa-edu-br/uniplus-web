@@ -85,11 +85,47 @@ function enviar(): void {
   fixture.detectChanges();
 }
 const etapa = { chave: 'etapa', nome: 'Etapa fictícia' };
+const recusasDosCampos = [
+  {
+    field: '/etapas/0/inicio',
+    id: 'retificacao-etapa-0-inicio',
+    erro: 'retificacao-etapa-0-inicio-recusas',
+    message: 'Data da etapa recusada',
+  },
+  {
+    field: 'motivo',
+    id: 'retificacao-motivo',
+    erro: 'retificacao-motivo-recusas',
+    message: 'Motivo recusado',
+  },
+  {
+    field: 'ato.dataDoAto',
+    id: 'retificacao-dataDoAto',
+    erro: 'retificacao-dataDoAto-recusas',
+    message: 'Data do ato recusada',
+  },
+  {
+    field: 'documentoEditalId',
+    id: 'retificacao-edital',
+    erro: 'retificacao-edital-recusas',
+    message: 'Edital recusado',
+  },
+  {
+    field: 'anexos[0].nome',
+    id: 'retificacao-herdado-0',
+    erro: 'retificacao-herdado-erros-0',
+    message: 'Nome do anexo recusado',
+  },
+];
 const edicao = () => fixture.debugElement.injector.get(PublicacaoDaRetificacao).edicao;
 
-function responderConflito(comRecusa: boolean): void {
+function responderConflito(comRecusa: boolean, todos = false): void {
   const errors = comRecusa
-    ? [{ field: 'motivo', code: 'invalido', message: 'Motivo recusado' }]
+    ? (todos ? recusasDosCampos : recusasDosCampos.slice(1, 2)).map(({ field, message }) => ({
+        field,
+        code: 'invalido',
+        message,
+      }))
     : [];
   http
     .expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`)
@@ -135,10 +171,10 @@ function conferirRecusaNoCampo(): void {
   expect(tela().querySelector('#resumo-da-falha')?.textContent).toContain('Motivo recusado');
 }
 
-async function enviarComConflito(comRecusa: boolean): Promise<void> {
+async function enviarComConflito(comRecusa: boolean, todos = false): Promise<void> {
   preencher();
   enviar();
-  responderConflito(comRecusa);
+  responderConflito(comRecusa, todos);
   await atualizar();
 }
 
@@ -151,6 +187,70 @@ function conferirPublicacaoImpedida(): void {
   http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
 }
 
+async function confirmarDescarte(): Promise<void> {
+  botao('Descartar alterações')?.click();
+  fixture.detectChanges();
+  const botoes = tela().querySelectorAll<HTMLButtonElement>(
+    '[data-testid="confirm-dialog-confirm"]',
+  );
+  botoes[botoes.length - 1]?.click();
+  await atualizar();
+}
+
+function conferirRecusas(ativas: boolean): void {
+  for (const recusa of recusasDosCampos) conferirRecusa(recusa, ativas);
+}
+
+function conferirRecusa(recusa: (typeof recusasDosCampos)[number], ativa: boolean): void {
+  const campo = tela().querySelector(`#${recusa.id}`);
+  const mensagem = tela().querySelector(`#${recusa.erro}`)?.textContent ?? '';
+  const descricao = campo?.getAttribute('aria-describedby') ?? '';
+  expect.soft(campo, recusa.message).not.toBeNull();
+  expect.soft(campo?.getAttribute('aria-invalid') === 'true', recusa.message).toBe(ativa);
+  expect.soft(descricao.includes(recusa.erro), recusa.message).toBe(ativa);
+  expect.soft(mensagem.includes(recusa.message), recusa.message).toBe(ativa);
+}
+
+function conferirConflitoAposDescarte(): void {
+  const resumo = tela().querySelector('#resumo-da-falha');
+  for (const texto of [
+    'Falha completa',
+    'Detalhe da falha',
+    'uniplus.concorrencia.conflito',
+    ...recusasDosCampos.map((item) => item.message),
+  ])
+    expect(resumo?.textContent).toContain(texto);
+  expect(botao('Carregar a versão atual')).toBeDefined();
+  expect(botao('Publicar retificação')?.disabled).toBe(true);
+  http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+}
+
+const anexoHerdado = {
+  documentoAPublicarId: 'anexo',
+  nomeArquivo: 'regulamento.pdf',
+  nomeDeExibicao: 'Regulamento',
+  tipoDeMidia: 'application/pdf',
+  hashSha256: null,
+};
+
+async function conferirDescarteComAnexo(): Promise<void> {
+  await confirmarDescarte();
+  conferirConflitoAposDescarte();
+  fixture.debugElement.injector
+    .get(PublicacaoDaRetificacao)
+    .arquivos.formulario.controls.escolha.setValue('alterar');
+  await atualizar();
+  conferirRecusas(false);
+}
+
+async function conferirNovoEnvio(): Promise<void> {
+  botao('Carregar a versão atual')?.click();
+  responderReleitura(false);
+  await atualizar();
+  await enviarComConflito(true);
+  conferirRecusaNoCampo();
+}
+
 beforeEach(() => {
   const headers = new HttpHeaders();
   montarPagina([
@@ -159,7 +259,8 @@ beforeEach(() => {
       provide: DocumentosEAtosDoProcessoApi,
       useValue: {
         listarDocumentosAPublicar: () => of(apiOk([], 200, headers)),
-        listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
+        listarAtosDoProcesso: () =>
+          of(apiOk([{ id: 'ato', anexos: [anexoHerdado] }], 200, headers)),
       },
     },
   ]);
@@ -202,6 +303,18 @@ describe('Concorrência na retificação', () => {
       'Motivo recusado',
     );
     expect(tela().querySelector('#resumo-da-falha')).toBeNull();
+  });
+
+  it('esquece a recusa do campo ao descartar e mostra outra no próximo envio', async () => {
+    await abrir();
+    abrirEtapaSemData();
+    fixture.debugElement.injector
+      .get(PublicacaoDaRetificacao)
+      .arquivos.formulario.controls.escolha.setValue('alterar');
+    await enviarComConflito(true, true);
+    conferirRecusas(true);
+    await conferirDescarteComAnexo();
+    await conferirNovoEnvio();
   });
 
   it('preserva data vazia parcialmente digitada durante a releitura', async () => {
