@@ -41,7 +41,8 @@ export class ArquivosDaRetificacao {
   private readonly separadas = computed(() =>
     separarRecusasDosAnexos(this.recebidas(), this.enviados()),
   );
-  private readonly anexosLidos = signal<readonly AnexoEmConsulta[]>([]);
+  readonly anexosLidos = signal<readonly AnexoEmConsulta[]>([]);
+  readonly somenteConsulta = signal(false);
   readonly problemaDaLeitura = signal<ProblemDetails | null>(null);
   readonly mensagemDaLeitura = signal<string | null>(null);
 
@@ -50,11 +51,11 @@ export class ArquivosDaRetificacao {
   readonly alterando = signal(false);
   readonly edital = this.criarEnvios(FinalidadeDoDocumentoCodigo.DOCUMENTO_DO_EDITAL, true);
   readonly novos = this.criarEnvios(FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL, false);
-  readonly documentoEditalId = computed(
-    () => this.edital.confirmados()[0]?.documentoAPublicarId ?? null,
+  readonly documentoEditalId = computed(() =>
+    this.somenteConsulta() ? null : (this.edital.confirmados()[0]?.documentoAPublicarId ?? null),
   );
   readonly anexos = computed(() =>
-    this.alterando()
+    this.alterando() && !this.somenteConsulta()
       ? [
           ...this.herdados().map((item) => ({
             documentoId: item.documentoAPublicarId ?? '',
@@ -66,10 +67,9 @@ export class ArquivosDaRetificacao {
         ]
       : undefined,
   );
-  readonly faltas = computed<readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[]>(() => [
-    ...this.faltasDoEdital(),
-    ...this.faltasDosAnexos(),
-  ]);
+  readonly faltas = computed<readonly Pick<RecusaDoProblema, 'campo' | 'mensagem'>[]>(() =>
+    this.somenteConsulta() ? [] : [...this.faltasDoEdital(), ...this.faltasDosAnexos()],
+  );
   readonly preenchido = computed(() => this.edital.arquivos().length > 0 || this.alterando());
 
   guardarRecusas(recusas: readonly RecusaDoProblema[]): void {
@@ -106,7 +106,9 @@ export class ArquivosDaRetificacao {
   }
 
   recusasDaLista() {
-    const chaves = new Set(this.alterando() ? this.anexosAtuais().map((item) => item.id) : []);
+    const chaves = new Set(
+      this.alterando() && !this.somenteConsulta() ? this.anexosAtuais().map((item) => item.id) : [],
+    );
     const retiradas = this.enviados().flatMap((item) =>
       chaves.has(item.id)
         ? []
@@ -120,6 +122,10 @@ export class ArquivosDaRetificacao {
 
   async lerAnexosDaVersaoVigente(processoSeletivoId: string): Promise<void> {
     if (this.processoId() === processoSeletivoId && this.leitura() === 'lida') return;
+    await this.relerAnexosDaVersaoVigente(processoSeletivoId);
+  }
+
+  async relerAnexosDaVersaoVigente(processoSeletivoId: string): Promise<boolean> {
     if (this.processoId() !== null && this.processoId() !== processoSeletivoId)
       this.trocarProcesso();
     const geracao = ++this.geracao;
@@ -128,25 +134,63 @@ export class ArquivosDaRetificacao {
     this.problemaDaLeitura.set(null);
     this.mensagemDaLeitura.set(null);
     try {
-      await this.consultarAnexos(processoSeletivoId, geracao);
+      return await this.consultarAnexos(processoSeletivoId, geracao);
     } catch (erro: unknown) {
       if (geracao === this.geracao) this.falhar(this.mensagens.mensagemDaFalha(erro));
+      return false;
     }
   }
 
-  private async consultarAnexos(processoId: string, geracao: number): Promise<void> {
+  private async consultarAnexos(processoId: string, geracao: number): Promise<boolean> {
     const snapshot = await firstValueFrom(this.publicacao.obterSnapshotVigente(processoId));
-    if (geracao !== this.geracao) return;
-    if (!isApiOk(snapshot)) return this.falharComProblema(snapshot.problem);
+    if (geracao !== this.geracao) return false;
+    if (!isApiOk(snapshot)) {
+      this.falharComProblema(snapshot.problem);
+      return false;
+    }
+    return this.consultarAtos(processoId, geracao, snapshot.data.atoId);
+  }
+
+  private async consultarAtos(
+    processoId: string,
+    geracao: number,
+    atoId: string,
+  ): Promise<boolean> {
     const atos = await this.servico.listarAtos(processoId);
-    if (geracao !== this.geracao) return;
-    if (!isApiOk(atos)) return this.falharComProblema(atos.problem);
-    const ato = atos.data.find((item) => item.id === snapshot.data.atoId);
-    if (!ato) return this.falhar('O ato da versão vigente não está na lista de atos.');
-    const anexos = ato.anexos.map(comoAnexoPublicado);
+    if (geracao !== this.geracao) return false;
+    if (!isApiOk(atos)) {
+      this.falharComProblema(atos.problem);
+      return false;
+    }
+    const ato = atos.data.find((item) => item.id === atoId);
+    if (!ato) return this.falharAtoAusente();
+    return this.substituirAnexos(ato.anexos.map(comoAnexoPublicado));
+  }
+
+  private falharAtoAusente(): false {
+    this.falhar('O ato da versão vigente não está na lista de atos.');
+    return false;
+  }
+
+  private substituirAnexos(anexos: readonly AnexoEmConsulta[]): boolean {
+    const substituiuEdicao = this.herdadosForamEditados();
     this.anexosLidos.set(anexos);
     this.herdados.set(anexos);
     this.leitura.set('lida');
+    return substituiuEdicao;
+  }
+
+  private herdadosForamEditados(): boolean {
+    const lidos = this.anexosLidos();
+    const herdados = this.herdados();
+    return (
+      this.alterando() &&
+      (lidos.length !== herdados.length ||
+        lidos.some(
+          (item, indice) =>
+            item.chave !== herdados[indice]?.chave || item.nome !== herdados[indice]?.nome,
+        ))
+    );
   }
 
   private falharComProblema(problema: ProblemDetails): void {
@@ -166,19 +210,22 @@ export class ArquivosDaRetificacao {
   });
 
   alterarAnexos(): void {
-    if (this.leitura() === 'lida') this.alterando.set(true);
+    if (!this.somenteConsulta() && this.leitura() === 'lida') this.alterando.set(true);
   }
 
   manterAnexos(): void {
+    if (this.somenteConsulta()) return;
     this.alterando.set(false);
     this.herdados.set(this.anexosLidos());
   }
 
   retirarHerdado(chave: string): void {
+    if (this.somenteConsulta()) return;
     this.herdados.update((atuais) => atuais.filter((item) => item.chave !== chave));
   }
 
   renomearHerdado(chave: string, nome: string): void {
+    if (this.somenteConsulta()) return;
     this.herdados.update((atuais) =>
       atuais.map((item) => (item.chave === chave ? { ...item, nome } : item)),
     );

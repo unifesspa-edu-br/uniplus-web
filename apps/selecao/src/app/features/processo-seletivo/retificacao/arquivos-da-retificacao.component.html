@@ -1,23 +1,27 @@
 <section aria-labelledby="retificacao-arquivos-titulo">
   <h2 id="retificacao-arquivos-titulo">Edital de retificação e anexos</h2>
-  <ui-file-upload
-    fieldLabel="Edital de retificação"
-    idDoCampo="retificacao-edital"
-    nomeDaLista="Edital de retificação"
-    acceptedFileTypes=".pdf"
-    acceptLabel="PDF"
-    [maxSizeMb]="tamanho"
-    [maxFiles]="1"
-    [isRequired]="true"
-    [itens]="arquivos.edital.itens()"
-    [mensagemExterna]="invalido('documentoEditalId') ? 'Confira o edital de retificação.' : null"
-    [descritoPor]="
-      invalido('documentoEditalId') ? 'retificacao-edital-faltas retificacao-edital-recusas' : null
-    "
-    (arquivosEscolhidos)="arquivos.edital.escolher($event)"
-    (itemRetirado)="arquivos.edital.retirar($event)"
-    (tentarDeNovo)="arquivos.edital.retomar($event)"
-  />
+  @if (!arquivos.somenteConsulta()) {
+    <ui-file-upload
+      fieldLabel="Edital de retificação"
+      idDoCampo="retificacao-edital"
+      nomeDaLista="Edital de retificação"
+      acceptedFileTypes=".pdf"
+      acceptLabel="PDF"
+      [maxSizeMb]="tamanho"
+      [maxFiles]="1"
+      [isRequired]="true"
+      [itens]="arquivos.edital.itens()"
+      [mensagemExterna]="invalido('documentoEditalId') ? 'Confira o edital de retificação.' : null"
+      [descritoPor]="
+        invalido('documentoEditalId')
+          ? 'retificacao-edital-faltas retificacao-edital-recusas'
+          : null
+      "
+      (arquivosEscolhidos)="arquivos.edital.escolher($event)"
+      (itemRetirado)="arquivos.edital.retirar($event)"
+      (tentarDeNovo)="arquivos.edital.retomar($event)"
+    />
+  }
   <div id="retificacao-edital-faltas">
     @for (falta of faltasDe('documentoEditalId'); track $index) {
       <p class="field__error">{{ falta.mensagem }}</p>
@@ -27,15 +31,17 @@
 
   <fieldset aria-describedby="retificacao-anexos-faltas retificacao-anexos-recusas">
     <legend>Anexos</legend>
-    <label
-      ><input
-        type="radio"
-        name="retificacao-anexos"
-        [checked]="!arquivos.alterando()"
-        (change)="arquivos.manterAnexos()"
-      />
-      Manter os anexos da versão vigente</label
-    >
+    @if (!arquivos.somenteConsulta()) {
+      <label
+        ><input
+          type="radio"
+          name="retificacao-anexos"
+          [checked]="!arquivos.alterando()"
+          (change)="arquivos.manterAnexos()"
+        />
+        Manter os anexos da versão vigente</label
+      >
+    }
     @if (arquivos.leitura() === 'lendo') {
       <p role="status">Lendo os anexos da versão vigente.</p>
     }
@@ -52,7 +58,7 @@
         }
       }
     }
-    @if (arquivos.leitura() === 'lida') {
+    @if (arquivos.leitura() === 'lida' && !arquivos.somenteConsulta()) {
       <label
         ><input
           type="radio"
@@ -74,7 +80,15 @@
     [recusas]="[...recusasDe('anexos'), ...arquivos.recusasDaLista()]"
   />
 
-  @if (arquivos.alterando()) {
+  @if (arquivos.somenteConsulta() && arquivos.leitura() === 'lida') {
+    <ul aria-label="Anexos da versão vigente">
+      @for (anexo of arquivos.anexosLidos(); track anexo.chave) {
+        <li>{{ anexo.nome }} — {{ anexo.arquivo }}</li>
+      }
+    </ul>
+  }
+
+  @if (arquivos.alterando() && !arquivos.somenteConsulta()) {
     <ul aria-label="Anexos mantidos">
       @for (anexo of arquivos.herdados(); track anexo.chave; let indice = $index) {
         @let campoNome = 'anexos[' + indice + '].nome';
