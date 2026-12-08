@@ -3,6 +3,7 @@ leituraDoProcesso.visivel()) {
 <div class="panel ps-estado">
   <ui-falha-de-leitura
     titulo="Não foi possível carregar o processo seletivo"
+    idBotao="tentar-leitura-do-processo"
     [leitura]="leituraDoProcesso"
   />
   @if (falha !== null && falha.motivo !== 'falhaTemporaria') {

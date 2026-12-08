@@ -89,7 +89,7 @@ export class ConducaoDoWizard {
   }
 
   /**
-   * Single-flight: o passo 2 grava na API, e um duplo clique criaria dois processos com chaves de
+   * Impede gravações simultâneas: o passo 2 grava na API, e um duplo clique criaria dois processos com chaves de
    * idempotência diferentes. `operacaoEmAndamento()` cobre também o intervalo de `publicar()` entre
    * um passo terminar e o próximo começar, em que `salvando()` fica `false` por um instante.
    *
@@ -169,6 +169,7 @@ export class ConducaoDoWizard {
     const sucesso = await this.gravarEAvancar(passo, { confirmadaPeloOperador: true });
     this.restaurarFocoAoFechar.set(!sucesso);
     if (sucesso && this.store.isLast()) this.foco.focarConfirmacaoDePublicacao();
+    else if (this.store.falhaDeLeitura() !== null) this.foco.focarNovaTentativaDaLeitura();
   }
 
   /**

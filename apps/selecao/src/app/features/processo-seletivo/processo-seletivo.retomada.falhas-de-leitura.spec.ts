@@ -1,11 +1,14 @@
 import { errorResult, mockProblemDetails, okResult } from '@uniplus/shared-testing';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
+import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { exigenciaDaApi } from './wizard/shared/exigencias/exigencias.testing';
 import {
   PROCESSO_ID,
+  OUTRO_ID,
   MONTAGEM_LENTA,
   detalhe,
   montar,
@@ -14,6 +17,51 @@ import {
 
 describe('ProcessoSeletivoPage — falhas de leitura', MONTAGEM_LENTA, () => {
   beforeEach(() => TestBed.resetTestingModule());
+
+  it('mostra falha ao receber conteúdo ilegível e comunica o erro original', async () => {
+    const regra = exigenciaDaApi({ requisitos: { formatosPermitidos: [{ formato: {} }] } });
+    const cenario = montar({
+      obter: vi.fn(() => of(okResult(detalhe({ regrasDeComprovacao: [regra] })))),
+    });
+    const tratar = vi
+      .spyOn(TestBed.inject(ErrorHandler), 'handleError')
+      .mockImplementation(() => undefined);
+    await propagar();
+    cenario.fixture.detectChanges();
+    expect(cenario.store.hidratando()).toBe(false);
+    expect(cenario.store.falhaDeLeitura()?.motivo).toBe('falhaTemporaria');
+    expect(cenario.host.textContent).toContain(
+      'O servidor devolveu o processo seletivo, mas esta tela não conseguiu ler o conteúdo.',
+    );
+    expect(cenario.host.textContent).not.toContain('Carregando o processo seletivo');
+    expect(cenario.host.textContent).toContain('Tentar novamente');
+    expect(tratar).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Formato de arquivo inválido.' }),
+    );
+  });
+
+  it('registra falha de leitura superada sem exibi-la na tela', async () => {
+    const paramMap = new BehaviorSubject<{ get: (k: string) => string | null }>({
+      get: () => PROCESSO_ID,
+    });
+    const pendente = new Subject<never>();
+    const erro = new Error('Falha anterior');
+    const obter = vi.fn((id: string) =>
+      id === PROCESSO_ID ? pendente : of(okResult(detalhe({ id }))),
+    );
+    const cenario = montar({ paramMap, obter });
+    const tratar = vi
+      .spyOn(TestBed.inject(ErrorHandler), 'handleError')
+      .mockImplementation(() => undefined);
+    paramMap.next({ get: () => OUTRO_ID });
+    await propagar();
+    pendente.error(erro);
+    await propagar();
+    expect(cenario.store.processoSeletivoId()).toBe(OUTRO_ID);
+    expect(cenario.store.hidratando()).toBe(false);
+    expect(cenario.store.falhaDeLeitura()).toBeNull();
+    expect(tratar).toHaveBeenCalledWith(erro);
+  });
 
   /**
    * Um id inexistente não pode virar cadastro novo — o operador

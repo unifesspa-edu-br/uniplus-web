@@ -2,6 +2,7 @@ import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-prese
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import type { ProcessoSeletivoStore } from './processo-seletivo.store';
+import type { MotivoFalhaDeLeitura } from './processo-seletivo.models';
 import { comOsFormulariosGravados } from './passos/formulario/formularios-do-rascunho';
 import { edicoesDoEnemDe, maximoDeEdicoesDoEnemDe } from './passos/classificacao/edicoes-do-enem';
 import { desempateDe, hidratarDraft } from './shared/hidratacao';
@@ -94,4 +95,13 @@ export function registrarRegrasDasModalidades(
   dto: ProcessoSeletivoDto,
 ): void {
   store.regrasDasModalidades.set(regrasDasModalidadesOfertadas(dto));
+}
+
+export function encerrarLeituraComFalha(
+  store: ProcessoSeletivoStore,
+  motivo: MotivoFalhaDeLeitura,
+  mensagem: string,
+): void {
+  store.hidratando.set(false);
+  store.falhaDeLeitura.set({ motivo, mensagem });
 }

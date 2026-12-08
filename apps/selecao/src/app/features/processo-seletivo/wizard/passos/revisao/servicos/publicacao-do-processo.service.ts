@@ -1,14 +1,27 @@
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { ListaDeAnexosDoRascunho } from '../../../shared/anexos-do-edital/lista-de-anexos-do-rascunho.service';
-import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import {
+  computed,
+  effect,
+  ErrorHandler,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { AtoNormativoDto, AtosApi } from '@uniplus/shared-data/publicacoes';
-import { SnapshotVigenteDto, SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  ProcessoSeletivoDto,
+  SnapshotVigenteDto,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { firstValueFrom } from 'rxjs';
 
 import { ValidacaoDoPasso } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { encerrarLeituraComFalha } from '../../../leituras-do-servidor';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import { processoJaPublicado } from '../../../shared/processo-ja-publicado';
 import { ehGeoIndisponivel, MENSAGEM_GEO_INDISPONIVEL } from '../../../shared/geo-indisponivel';
@@ -32,6 +45,9 @@ export type AtoPublicado =
   | { readonly estado: 'lido'; readonly ato: AtoNormativoDto }
   | { readonly estado: 'falha' };
 
+const PUBLICADO_SEM_LEITURA =
+  'A publicação foi aceita, mas esta tela não conseguiu ler o conteúdo do processo. Não é preciso publicar de novo.';
+
 const PUBLICACAO_NAO_CONFIRMADA =
   'A publicação foi aceita, mas não foi possível confirmar o estado do processo. Recarregue a página para conferir.';
 
@@ -48,6 +64,7 @@ export class PublicacaoDoProcesso {
   private readonly listaDeAnexos = inject(ListaDeAnexosDoRascunho);
   private readonly permissoes = inject(PermissoesService);
   private readonly store = inject(ProcessoSeletivoStore);
+  private readonly erros = inject(ErrorHandler);
   private readonly conferencia = inject(ConferenciaDaPublicacao);
   private readonly recusasDoServidor = inject(RecusasDaPublicacao);
   private readonly cadastro = inject(CadastroInicial);
@@ -204,7 +221,8 @@ export class PublicacaoDoProcesso {
     geracao: number,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const confirmado = await this.confirmarPublicacao(processoId);
-    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    if (geracao !== this.store.geracao() || this.store.falhaDeLeitura() !== null)
+      return RESPOSTA_DESCARTADA;
     return confirmado ? { valid: true } : recusado(PUBLICACAO_NAO_CONFIRMADA);
   }
 
@@ -225,7 +243,7 @@ export class PublicacaoDoProcesso {
 
   /**
    * Sem resposta conclusiva o comando pode já ter sido executado. Editar um campo antes de tentar
-   * de novo giraria a chave de idempotência e deixaria o retry correr contra a primeira tentativa,
+   * de novo giraria a chave de idempotência e deixaria a nova tentativa concorrer com a primeira,
    * por isso a tela segue travada até uma releitura dizer o que o servidor tem.
    */
   private travarAteReler(): void {
@@ -255,11 +273,22 @@ export class PublicacaoDoProcesso {
       return this.semConfirmacao();
     }
 
-    this.store.hidratar(detalhe.data);
+    if (!this.montarProcessoPublicado(detalhe.data)) return false;
     if (!snapshot.ok) return false;
 
     this.snapshotConfirmado.set(snapshot.data);
     return detalhe.data.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO;
+  }
+
+  private montarProcessoPublicado(detalhe: ProcessoSeletivoDto): boolean {
+    try {
+      this.store.hidratar(detalhe);
+      return true;
+    } catch (erro: unknown) {
+      this.erros.handleError(erro);
+      encerrarLeituraComFalha(this.store, 'falhaTemporaria', PUBLICADO_SEM_LEITURA);
+      return false;
+    }
   }
 
   private releituraDaPublicacao(processoId: string) {
