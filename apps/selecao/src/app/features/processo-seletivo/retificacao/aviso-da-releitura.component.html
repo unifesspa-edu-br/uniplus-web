@@ -1,0 +1,36 @@
+@if (releitura.datasQueMudaram().length || releitura.anexosSubstituidos()) {
+  <ui-alert variant="warning" heading="Confira as alterações após carregar a versão atual">
+    <ul>
+      @for (data of releitura.datasQueMudaram(); track $index) {
+        <li>
+          {{ data.parte === 'fase' ? 'Fase' : 'Etapa' }} {{ data.nome }},
+          {{ data.campo === 'inicio' ? 'início' : 'fim' }}:
+          @if (data.retirada) {
+            saiu da versão atual; você informou {{ legivel(data.voceInformou) }}.
+          } @else {
+            ao abrir era {{ legivel(data.aoAbrirEra) }}, agora é {{ legivel(data.agoraE) }}, você
+            informou {{ legivel(data.voceInformou) }}.
+          }
+        </li>
+      }
+    </ul>
+    @if (releitura.anexosSubstituidos()) {
+      <p>A lista de anexos que você editou foi substituída pela lista da versão atual.</p>
+    }
+  </ui-alert>
+}
+@if (releitura.falha(); as falha) {
+  <sel-falha-da-api [problema]="falha" />
+}
+@if (releitura.naoSeRetificaMais()) {
+  <ui-alert variant="warning"
+    >Este processo não pode mais ser retificado.
+    <a [routerLink]="enderecoDaConsulta()">Voltar à consulta do processo</a>.</ui-alert
+  >
+}
+@if (releitura.anexosNaoLidosAposEdicao()) {
+  <ui-alert variant="warning"
+    >A lista de anexos da versão atual não pôde ser lida. A escolha voltou para manter os anexos.
+    Confira antes de publicar.</ui-alert
+  >
+}

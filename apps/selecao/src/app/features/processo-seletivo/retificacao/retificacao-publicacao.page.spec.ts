@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -81,6 +83,7 @@ beforeEach(async () => {
     imports: [RetificacaoDoProcessoPage],
     providers: [
       ...provedoresDeLeitura,
+      { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { paramMap: parametros } },
       { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
@@ -91,6 +94,7 @@ beforeEach(async () => {
       {
         provide: DocumentosEAtosDoProcessoApi,
         useValue: {
+          listarDocumentosAPublicar: () => of(apiOk([], 200, new HttpHeaders())),
           listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
         },
       },

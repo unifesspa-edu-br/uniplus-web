@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, model, output } from '@angular/core';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
-import { instanteLegivelComSegundos } from '../wizard/shared/fuso-institucional';
+import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 
 @Component({
@@ -50,7 +50,5 @@ export class ConfirmacaoDaRetificacaoComponent {
   readonly visivel = model(false);
   readonly confirmado = output<void>();
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
-  protected legivel(valor: string | null | undefined): string {
-    return valor == null ? 'sem data' : instanteLegivelComSegundos(valor);
-  }
+  protected readonly legivel = dataLegivelDaRetificacao;
 }

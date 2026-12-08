@@ -19,6 +19,12 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
+import {
+  PermissaoDeEnviarARetificacao,
+  TEXTO_SEM_PERMISSAO_DE_ENVIAR_A_RETIFICACAO,
+  TEXTO_PERMISSAO_DE_ENVIAR_NAO_CONFIRMADA,
+} from './permissao-de-enviar-a-retificacao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
@@ -34,6 +40,8 @@ import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.c
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
 import { ConfirmacaoDaRetificacaoComponent } from './confirmacao-da-retificacao.component';
+import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
+import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
 
 const TITULO_DA_FALHA: Record<string, string> = {
   idInvalido: 'Endereço inválido',
@@ -62,6 +70,8 @@ const TITULO_DA_FALHA: Record<string, string> = {
     ResumoDasDatasAlteradasComponent,
     ResumoDaPublicacaoComponent,
     ConfirmacaoDaRetificacaoComponent,
+    FalhaDaApiComponent,
+    AvisoDaReleituraComponent,
   ],
   providers: [
     RetificacaoEmEdicao,
@@ -72,6 +82,8 @@ const TITULO_DA_FALHA: Record<string, string> = {
     LeituraDosAnexosDaVersaoVigente,
     EnvioDaRetificacao,
     PublicacaoDaRetificacao,
+    PermissaoDeEnviarARetificacao,
+    ReleituraDaRetificacao,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './retificacao-do-processo.page.html',
@@ -85,6 +97,10 @@ export class RetificacaoDoProcessoPage {
   protected readonly edicao = inject(RetificacaoEmEdicao);
 
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  protected readonly permissao = inject(PermissaoDeEnviarARetificacao);
+  protected readonly textoSemPermissao = TEXTO_SEM_PERMISSAO_DE_ENVIAR_A_RETIFICACAO;
+  protected readonly textoNaoConfirmado = TEXTO_PERMISSAO_DE_ENVIAR_NAO_CONFIRMADA;
+  protected readonly releitura = inject(ReleituraDaRetificacao);
   protected readonly id = signal<string | null>(null);
   protected readonly mostrarFaltas = signal(false);
   protected readonly confirmacaoVisivel = signal(false);
@@ -134,6 +150,7 @@ export class RetificacaoDoProcessoPage {
       if (id !== null) this.abrirProcesso(id);
     });
     this.acompanharEnvio();
+    effect(() => this.publicacao.arquivos.somenteConsulta.set(!this.permissao.podeEnviar()));
     effect(() => {
       if (this.leitura.estado().estado === 'voltarAConsulta') {
         untracked(() => void this.router.navigate(this.enderecoDaConsulta(), { replaceUrl: true }));
@@ -146,6 +163,8 @@ export class RetificacaoDoProcessoPage {
     this.mostrarFaltas.set(false);
     this.confirmacaoVisivel.set(false);
     this.id.set(id);
+    this.releitura.trocarProcesso(id);
+    this.permissao.conferir(id);
     void this.leitura.ler(id);
   }
 
@@ -165,11 +184,7 @@ export class RetificacaoDoProcessoPage {
   }
 
   protected tentarPublicar(): void {
-    if (
-      this.publicacao.envio.bloqueiaEdicao() ||
-      this.publicacao.envio.estado().estado === 'versaoMudou'
-    )
-      return;
+    if (!this.podeTentarPublicar()) return;
     this.mostrarFaltas.set(true);
     if (this.publicacao.faltas().length) {
       queueMicrotask(() =>
@@ -180,10 +195,18 @@ export class RetificacaoDoProcessoPage {
     this.confirmacaoVisivel.set(true);
   }
 
+  private podeTentarPublicar(): boolean {
+    return (
+      this.permissao.podeEnviar() &&
+      !this.publicacao.envio.bloqueiaEdicao() &&
+      this.publicacao.envio.estado().estado !== 'versaoMudou'
+    );
+  }
+
   protected publicar(): void {
     const pedido = this.publicacao.pedido();
     const base = this.edicao.base();
-    if (pedido && base && this.publicacao.faltas().length === 0)
+    if (this.permissao.podeEnviar() && pedido && base && this.publicacao.faltas().length === 0)
       void this.publicacao.envio.enviar(base.id, pedido, base.etag);
   }
 }
