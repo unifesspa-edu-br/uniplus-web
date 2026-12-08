@@ -1,0 +1,5 @@
+.mensagem-do-rascunho,
+.causa-no-documento__ponto,
+.visualizacao-do-documento {
+  overflow-wrap: anywhere;
+}

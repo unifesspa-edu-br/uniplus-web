@@ -22,7 +22,7 @@ interface CausaNoDocumento {
             @if (item.causa.field === '') {
               <p>Documento inteiro</p>
             } @else if (item.causa.field !== null && item.causa.field !== undefined) {
-              <p>Ponto do documento: {{ item.causa.field }}</p>
+              <p class="causa-no-documento__ponto">Ponto do documento: {{ item.causa.field }}</p>
             }
             @if (item.causa.posicaoNoArquivo; as posicao) {
               <p>

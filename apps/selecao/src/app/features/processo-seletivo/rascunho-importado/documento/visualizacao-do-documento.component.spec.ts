@@ -67,7 +67,7 @@ describe('Visualização do documento', () => {
     tela.destroy();
   });
 
-  it('oferece tabela com nome e região rolável pelo teclado', () => {
+  it('oferece tabela com nome e região rolável pelo teclado', async () => {
     const tela = TestBed.createComponent(VisualizacaoDoDocumentoComponent);
     tela.componentRef.setInput('documento', {
       formato: 'uniplus.selecao.configuracao',
@@ -79,10 +79,20 @@ describe('Visualização do documento', () => {
     });
     tela.detectChanges();
     const elemento = tela.nativeElement as HTMLElement;
-    const regiao = elemento.querySelector('[role="region"]');
-    expect(regiao?.getAttribute('tabindex')).toBe('0');
-    expect(regiao?.getAttribute('aria-label')).toBe('Categorias');
-    expect(regiao?.querySelector('caption')?.textContent).toContain('Categorias');
+    const regiao = elemento.querySelector('.table-responsive') as HTMLElement;
+    const legenda = regiao.querySelector('caption');
+    await tela.whenStable();
+    Object.defineProperty(regiao, 'scrollWidth', { configurable: true, value: 600 });
+    Object.defineProperty(regiao, 'clientWidth', { configurable: true, value: 400 });
+    window.dispatchEvent(new Event('resize'));
+    tela.detectChanges();
+    expect(elemento.classList.contains('visualizacao-do-documento')).toBe(true);
+    expect(regiao.getAttribute('tabindex')).toBe('0');
+    expect(regiao.getAttribute('role')).toBe('region');
+    expect(regiao.getAttribute('aria-labelledby')).toBe(legenda?.id);
+    expect(legenda?.textContent).toContain('Categorias');
+    expect(regiao.querySelector('td')?.getAttribute('data-label')).toBe('Valor');
+    expect(regiao.querySelector('th[scope="row"]')?.getAttribute('data-label')).toBe('Item');
     expect(regiao?.querySelector('th[scope="col"]')).not.toBeNull();
     expect(regiao?.querySelector('th[scope="row"]')).not.toBeNull();
   });

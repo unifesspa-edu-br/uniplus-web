@@ -44,7 +44,7 @@
     [leitura]="leituraDoCatalogo"
   />
   @if (fases().codigosDesconhecidos.length > 0 && !catalogo.carregando() && !catalogo.erro()) {
-  <p class="alert alert--warning" role="alert">
+  <p class="alert alert--warning mensagem-do-rascunho" role="alert">
     Não é possível publicar. Tipos de fase desconhecidos: {{ fases().codigosDesconhecidos.join(', ')
     }}.
   </p>

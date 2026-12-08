@@ -58,7 +58,7 @@
                 <span class="revisao-item__onde">{{ rotuloDaDimensao(grupo.dimensao) }}</span>
                 @if (ponto(item.codigo); as ponteiro) {
                   <button
-                    class="btn btn--sm btn--ghost"
+                    class="btn btn--sm btn--ghost btn--quebrar-linha"
                     type="button"
                     [disabled]="!pontoDisponivel()"
                     (click)="pontoSelecionado.emit(ponteiro)"

@@ -1,5 +1,10 @@
 @if (mensagens().length > 0) {
-  <div id="pendencias-da-publicacao" class="alert alert--danger" role="alert" tabindex="-1">
+  <div
+    id="pendencias-da-publicacao"
+    class="alert alert--danger mensagem-do-rascunho"
+    role="alert"
+    tabindex="-1"
+  >
     <p>Confira as pendências antes de publicar:</p>
     <ul>
       @for (mensagem of mensagens(); track $index) {
