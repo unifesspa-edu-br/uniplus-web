@@ -43,6 +43,10 @@ No workflow manual do GitHub Actions (`.github/workflows/regressao-processo-sele
 
 Para criar processos isolados, informe os caminhos `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`. Cada identificador `PROCESSO_ID_PSR` ou `PROCESSO_ID_MEDICINA` informado dispensa a criação daquele processo. Opcionalmente, `REGRESSAO_SUBSTITUICOES` aponta para um JSON que associa códigos do documento aos códigos do ambiente; apenas textos exatamente iguais são substituídos.
 
+O cenário `TELA-03`, exclusivo de homologação no projeto `tela-regressao`, exige `REGRESSAO_DOCUMENTO_PSR` mesmo quando se informa `PROCESSO_ID_PSR`. Ele escolhe um tipo exigido pelo documento sem modelo ativo, cadastra e ativa um modelo PDF pela configuração, publica um novo PSR isolado e confere, na gestão, o download da cópia guardada na publicação byte a byte. Se todos os tipos exigidos já tiverem modelo ativo, o cenário falha sem substituí-los. Cada execução deixa um processo publicado; o modelo criado é inativado ao final, inclusive em caso de falha.
+
+Para manter modelos, informe opcionalmente `REGRESSAO_CADASTROS_USUARIO` e `REGRESSAO_CADASTROS_SENHA` juntos. Sem essas variáveis, usa-se a conta administrativa da suíte. As credenciais seguem as mesmas regras de proteção do relatório e os endereços da configuração e da gestão usam a origem de `REGRESSAO_PORTAL_URL`.
+
 O acesso usa autorização de dispositivo por HTTP, com o cliente público `uniplus-instalacao-roteiros`. `REGRESSAO_OIDC_CLIENT_ID` altera o cliente e `REGRESSAO_OIDC_ISSUER_URL` altera o emissor. Os endereços são restritos aos hosts locais ou de homologação autorizados.
 
 Na execução de tela, o Chromium restringe a resolução de nomes aos hosts permitidos do ambiente, inclusive nos redirecionamentos. Endereços IP literais não dependem de resolução de nomes; a guarda de requisições também recusa hosts não autorizados nas requisições interceptadas.
