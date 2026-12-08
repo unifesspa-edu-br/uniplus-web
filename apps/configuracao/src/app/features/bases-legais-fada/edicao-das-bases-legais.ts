@@ -8,6 +8,7 @@ import {
   ProblemI18nService,
   distribuirCausas,
   textoDasCausas,
+  textoDaRecusaOuTitulo,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -237,7 +238,7 @@ export class EdicaoDasBasesLegais {
   private concluirRemocao(base: BaseLegalDoFadaDto, result: ApiResult<void>): void {
     if (!result.ok) {
       const titulo = this.problemI18n.resolve(result.problem).title;
-      this.erroRemocao.set(titulo);
+      this.erroRemocao.set(textoDaRecusaOuTitulo(result.problem, titulo));
       if (result.problem.status >= 500) {
         this.notifications.errorFromProblem(result.problem, { title: titulo });
       }
