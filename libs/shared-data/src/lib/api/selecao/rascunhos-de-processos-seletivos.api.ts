@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import { ApiResult, withVendorMime, janelaDaPagina } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from './documento-da-configuracao.contrato';
 import type {
   ConformidadeLegalProcessoSeletivoDto,
@@ -11,12 +11,30 @@ import type {
 import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
+export type RascunhoDeProcessoSeletivoResumoDto =
+  components['schemas']['RascunhoDeProcessoSeletivoResumoDto'];
+
+export interface RascunhosDeProcessosSeletivosQuery {
+  readonly cursor?: string;
+  readonly direction?: 'next' | 'prev';
+  readonly limit?: number;
+}
+
 export type RascunhoPublicadoResponse = components['schemas']['RascunhoPublicadoResponse'];
 
 @Injectable({ providedIn: 'root' })
 export class RascunhosDeProcessosSeletivosApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${inject(SELECAO_BASE_PATH)}/api/selecao/rascunhos-de-processos-seletivos`;
+
+  listar(
+    query: RascunhosDeProcessosSeletivosQuery = {},
+  ): Observable<ApiResult<readonly RascunhoDeProcessoSeletivoResumoDto[]>> {
+    return this.http.get<ApiResult<readonly RascunhoDeProcessoSeletivoResumoDto[]>>(this.base, {
+      params: janelaDaPagina(new HttpParams(), query),
+      context: withVendorMime('resumo-de-rascunho-de-processo-seletivo', 1),
+    });
+  }
 
   private endereco(id: string, parte = ''): string {
     return `${this.base}/${encodeURIComponent(id)}${parte ? `/${parte}` : ''}`;

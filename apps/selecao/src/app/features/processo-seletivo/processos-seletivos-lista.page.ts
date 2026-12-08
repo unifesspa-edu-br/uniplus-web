@@ -10,14 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import {
-  ProblemI18nService,
-  type ApiResult,
-  extractNextCursor,
-  extractPrevCursor,
-  type Cursor,
-  CursorPagina,
-} from '@uniplus/shared-core/http';
+import { ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 import {
   ProcessosSeletivosApi,
   ProcessoSeletivoResumoDto,
@@ -37,8 +30,8 @@ import {
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
-/** Itens por página iniciais; o operador troca pelo seletor do rodapé. */
-const PAGE_SIZE = 50;
+import { PaginacaoPorCursor } from './paginacao-por-cursor';
+import { RascunhosImportadosComponent } from './rascunhos-importados.component';
 
 const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = {
   [SituacaoDoProcessoSeletivoCodigo.RASCUNHO]: 'warning',
@@ -64,6 +57,7 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
   standalone: true,
   imports: [
     RouterLink,
+    RascunhosImportadosComponent,
     IconButtonComponent,
     DateBrPipe,
     EmptyStateComponent,
@@ -94,6 +88,8 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
       titulo="Não foi possível carregar os processos seletivos"
       [leitura]="leitura"
     />
+
+    <sel-rascunhos-importados />
 
     <section class="panel" aria-labelledby="sel-processos-seletivos-title">
       <div class="panel-head">
@@ -213,16 +209,10 @@ export class ProcessosSeletivosListaPage {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** `undefined` é a primeira página — sem cursor e sem `direction`. */
-  private readonly pagina = signal<CursorPagina | undefined>(undefined);
-
+  private readonly paginacao = new PaginacaoPorCursor();
+  private readonly pagina = this.paginacao.pagina;
   private readonly itens = signal<readonly ProcessoSeletivoResumoDto[]>([]);
-  private readonly cursores = signal<{
-    readonly prev: Cursor | null;
-    readonly next: Cursor | null;
-  }>({ prev: null, next: null });
-
-  protected readonly limite = signal<number>(PAGE_SIZE);
+  protected readonly limite = this.paginacao.limite;
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly loading = signal(false);
   protected readonly erro = signal<string | null>(null);
@@ -235,8 +225,8 @@ export class ProcessosSeletivosListaPage {
   });
 
   protected readonly processos = this.itens.asReadonly();
-  protected readonly prevCursor = computed(() => this.cursores().prev);
-  protected readonly nextCursor = computed(() => this.cursores().next);
+  protected readonly prevCursor = this.paginacao.anterior;
+  protected readonly nextCursor = this.paginacao.proximo;
 
   /**
    * As ações que configuram o processo (novo, abrir, publicações, notas do ENEM) só aparecem para
@@ -274,7 +264,7 @@ export class ProcessosSeletivosListaPage {
       this.erro.set(this.problemI18n.resolve(resultado.problem).title);
       if (primeiraPagina) {
         this.itens.set([]);
-        this.cursores.set({ prev: null, next: null });
+        this.paginacao.atualizar(null);
       }
       return;
     }
@@ -284,34 +274,19 @@ export class ProcessosSeletivosListaPage {
   private atualizarPagina(itens: readonly ProcessoSeletivoResumoDto[], link: string | null): void {
     this.erro.set(null);
     this.itens.set(itens);
-    this.cursores.set({ prev: extractPrevCursor(link), next: extractNextCursor(link) });
+    this.paginacao.atualizar(link);
   }
 
   protected proximaPagina(): void {
-    const proximo = this.nextCursor();
-
-    if (proximo !== null && !this.loading()) {
-      this.pagina.set({ cursor: proximo, direction: 'next' });
-      this.carregarPagina();
-    }
+    if (!this.loading() && this.paginacao.avancar()) this.carregarPagina();
   }
 
   protected paginaAnterior(): void {
-    const anterior = this.prevCursor();
-
-    if (anterior !== null && !this.loading()) {
-      this.pagina.set({ cursor: anterior, direction: 'prev' });
-      this.carregarPagina();
-    }
+    if (!this.loading() && this.paginacao.voltar()) this.carregarPagina();
   }
 
   protected aoTrocarLimite(valor: number | null): void {
-    if (valor !== null && valor !== this.limite() && !this.loading()) {
-      this.limite.set(valor);
-      // O cursor carrega a janela antiga: trocar o limite recomeça da primeira página.
-      this.pagina.set(undefined);
-      this.carregarPagina();
-    }
+    if (!this.loading() && this.paginacao.trocarLimite(valor)) this.carregarPagina();
   }
 
   protected tentarNovamente(): boolean {

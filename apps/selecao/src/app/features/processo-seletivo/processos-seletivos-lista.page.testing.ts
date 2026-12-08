@@ -1,15 +1,19 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef, signal } from '@angular/core';
+import { HttpHeaders } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import {
   ProcessoSeletivoResumoDto,
   SELECAO_BASE_PATH,
   SituacaoDoProcessoSeletivoCodigo,
+  RascunhosDeProcessosSeletivosApi,
 } from '@uniplus/shared-data/selecao';
+import { of } from 'rxjs';
 
 import { ProcessosSeletivosListaPage } from './processos-seletivos-lista.page';
 
@@ -21,6 +25,9 @@ const PERMISSOES_PADRAO: readonly string[] = ['selecao:processos:configurar'];
 /** Permissões de quem está autenticado — o atalho de cadastro depende delas. */
 export const concedidas = signal<readonly string[]>(PERMISSOES_PADRAO);
 const permissoesStub = { tem: (codigo: string) => concedidas().includes(codigo) };
+const rascunhosStub = {
+  listar: () => of({ ok: true, data: [], status: 200, headers: new HttpHeaders() }),
+};
 
 const PROCESSO_EM_RASCUNHO: ProcessoSeletivoResumoDto = {
   id: '019f41cf-69fd-759a-ac6d-09acabc1b027',
@@ -49,6 +56,8 @@ function configurarOTestBed(): void {
       provideRouter([]),
       { provide: SELECAO_BASE_PATH, useValue: BASE },
       { provide: PermissoesService, useValue: permissoesStub },
+      { provide: RascunhosDeProcessosSeletivosApi, useValue: rascunhosStub },
+      { provide: UnidadesApi, useValue: {} },
     ],
   });
 }
