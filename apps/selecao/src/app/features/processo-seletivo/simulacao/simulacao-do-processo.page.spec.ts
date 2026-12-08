@@ -2,10 +2,14 @@ import {
   BlocoSistemaCodigo,
   TipoPaginaFormularioCodigo,
   AplicabilidadeCodigo,
+  FormatoPermitidoCodigo,
 } from '@uniplus/shared-data/selecao';
+import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { SimulacaoDeFormularioComponent } from '@uniplus/shared-inscricao/formulario';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
@@ -53,16 +57,7 @@ const FORMULARIO_DA_HABILITACAO: FormularioApresentadoDoProcessoDto = {
       obrigatorio: true,
       formatos: {
         qualquer: false,
-        lista: [
-          {
-            codigo: 'PDF' as NonNullable<
-              NonNullable<
-                FormularioApresentadoDoProcessoDto['comprovacaoDocumental']
-              >[number]['formatos']['lista']
-            >[number]['codigo'],
-            rotulo: 'PDF',
-          },
-        ],
+        lista: [codigoComRotulo(FormatoPermitidoCodigo.JPEG, 'Imagem JPEG')],
       },
       prazoDeEmissao: null,
       validade: null,
@@ -110,6 +105,13 @@ describe('SimulacaoDoProcessoPage', () => {
     const tela = fixture.nativeElement as HTMLElement;
     expect(tela.querySelector('h1')?.textContent).toContain('HABILITACAO');
     expect(tela.textContent).toContain('Histórico escolar');
+  });
+
+  it('entrega o código do formato ao componente de simulação', () => {
+    const fixture = montarComFormulario();
+    const simulacao = fixture.debugElement.query(By.directive(SimulacaoDeFormularioComponent))
+      .componentInstance as SimulacaoDeFormularioComponent;
+    expect(simulacao.documentos()?.[0].formatos.lista).toEqual(['JPEG']);
   });
 
   it('a recusa do servidor na conferência lista todas as recusas, cada uma com a sua mensagem e o seu campo', () => {
