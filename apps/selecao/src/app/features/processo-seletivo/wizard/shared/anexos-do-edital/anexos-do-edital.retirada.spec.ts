@@ -18,6 +18,7 @@ const alteracoes = {
   avisoDaLista: signal([]),
   recusasPorDocumento: signal(new Map()),
   impedimentos: () => [],
+  nomePendente: () => false,
   guardarNomes: vi.fn(),
   retirar,
 };

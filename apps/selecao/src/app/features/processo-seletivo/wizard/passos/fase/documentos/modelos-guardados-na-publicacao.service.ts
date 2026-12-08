@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { useApiResource } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
@@ -36,12 +36,13 @@ function mesmaPublicacao(
 export class ModelosGuardadosNaPublicacao {
   readonly store = inject(ProcessoSeletivoStore);
   private readonly basePath = inject(SELECAO_BASE_PATH);
+  readonly processoCancelado = computed(
+    () =>
+      this.store.remoteSnapshot()?.situacao?.codigo === SituacaoDoProcessoSeletivoCodigo.CANCELADO,
+  );
   readonly certame = useApiResource<CertamePublicadoDto>(() => {
     const id = this.store.remoteSnapshot()?.id;
-    return this.store.remoteSnapshot()?.situacao?.codigo !==
-      SituacaoDoProcessoSeletivoCodigo.CANCELADO &&
-      this.store.processoForaDeRascunho() &&
-      id
+    return !this.processoCancelado() && this.store.processoForaDeRascunho() && id
       ? certamePublicadoRequest(this.basePath, id)
       : undefined;
   });

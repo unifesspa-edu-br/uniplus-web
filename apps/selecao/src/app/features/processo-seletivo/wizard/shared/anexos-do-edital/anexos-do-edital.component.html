@@ -94,7 +94,7 @@
         }
       </div>
     }
-    @if (alteracoes.impedimentos().includes('Nome ainda não guardado.')) {
+    @if (alteracoes.nomePendente()) {
       <p class="field__error">Nome ainda não guardado.</p>
       <button
         id="guardar-nomes-anexos"

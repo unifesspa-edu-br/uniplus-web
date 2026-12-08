@@ -25,6 +25,10 @@ export const EXTENSOES_DO_ANEXO = [...TIPO_DE_MIDIA_POR_EXTENSAO.keys()]
   .map((e) => `.${e}`)
   .join(',');
 
+export function envioEmAndamento({ fase }: AnexoDoEdital): boolean {
+  return fase === 'iniciando' || fase === 'enviando' || fase === 'confirmando';
+}
+
 /** A extensão do arquivo em minúsculas e sem o ponto; vazia quando não há. */
 export function extensaoDoArquivo(nomeArquivo: string): string {
   const ponto = nomeArquivo.lastIndexOf('.');
