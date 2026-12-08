@@ -20,7 +20,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
       @if (publicacao.alteracoes().length === 0) {
         <p><strong>Nenhuma data muda nesta retificação</strong></p>
       } @else {
-        <ul>
+        <ul class="u-list">
           @for (alteracao of publicacao.alteracoes(); track $index) {
             <li>
               {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
@@ -34,7 +34,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
           <p><strong>A versão nova ficará sem anexos</strong></p>
         } @else {
           <p>Anexos da nova versão:</p>
-          <ul>
+          <ul class="u-list">
             @for (anexo of anexos; track $index) {
               <li>{{ anexo.nome }}</li>
             }

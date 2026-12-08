@@ -53,6 +53,20 @@ function recusa(campo: string, mensagem: string): RecusaDoProblema {
 }
 
 describe('Datas da retificação', () => {
+  it('apresenta o título da seção e os títulos dos grupos de datas', () => {
+    const { tela } = montar();
+    const elemento = tela.nativeElement as HTMLElement;
+    expect(elemento.querySelector('section h2.form-section__title')?.textContent).toContain(
+      'Datas das fases e etapas',
+    );
+    const grupos = Array.from(elemento.querySelectorAll('fieldset'));
+    expect(grupos).toHaveLength(2);
+    expect(
+      grupos.map((grupo) =>
+        grupo.querySelector('legend > h3.form-section__title')?.textContent?.trim(),
+      ),
+    ).toEqual(['Fase: Inscrição', 'Etapa: Avaliação']);
+  });
   it('mantém a falta na fase pela chave quando a ordem muda', () => {
     const { edicao, estado, tela } = montar();
     const campo = entrada(tela, 'retificacao-fase-0-inicio');

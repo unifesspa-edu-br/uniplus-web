@@ -15,11 +15,17 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
   template: `
     @if (faltas().length) {
       <section tabindex="-1" id="resumo-das-faltas" aria-labelledby="titulo-das-faltas">
-        <h2 id="titulo-das-faltas">Confira os campos antes de publicar</h2>
-        <ul>
+        <h2 class="form-section__title" id="titulo-das-faltas">
+          Confira os campos antes de publicar
+        </h2>
+        <ul class="u-list">
           @for (falta of faltas(); track $index) {
             <li>
-              <button type="button" class="btn btn--tertiary" (click)="focar(falta.campo)">
+              <button
+                type="button"
+                class="btn btn--tertiary btn--quebrar-linha"
+                (click)="focar(falta.campo)"
+              >
                 {{ nome(falta.campo) }}: {{ falta.mensagem }}
               </button>
             </li>
@@ -29,13 +35,13 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
     }
     @if (problema(); as falha) {
       <section tabindex="-1" id="resumo-da-falha" aria-labelledby="titulo-da-falha">
-        <h2 id="titulo-da-falha">{{ titulo() }}</h2>
+        <h2 class="form-section__title" id="titulo-da-falha">{{ titulo() }}</h2>
         <sel-falha-da-api [problema]="falha" [nomeDoCampo]="publicacao.nomeDoCampo">
           @if (cicloNaoDeclarado()) {
             <p>Esta tela ainda não declara ciclos novos.</p>
           }
           @if (checklist().length) {
-            <ul>
+            <ul class="u-list">
               @for (item of checklist(); track $index) {
                 <li>
                   {{ item.regraCodigo }}: {{ item.descricaoHumana }} — {{ item.baseLegal }}
