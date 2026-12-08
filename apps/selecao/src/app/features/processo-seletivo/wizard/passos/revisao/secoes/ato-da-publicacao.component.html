@@ -2,7 +2,7 @@
   Documento e ato de publicação
 </h2>
 
-@if (conferencia.fasesSemUnidadeDaRecusa().length > 0) {
+@if (comAtalhoParaOPasso() && conferencia.fasesSemUnidadeDaRecusa().length > 0) {
   <div class="alert alert--danger" role="alert">
     <p id="revisao-fase-sem-unidade">
       Toda fase do cronograma precisa de unidade responsável para publicar.

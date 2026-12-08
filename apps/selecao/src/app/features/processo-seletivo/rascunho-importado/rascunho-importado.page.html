@@ -1,5 +1,11 @@
 @if (leitura.estado(); as estado) { @switch (estado.tipo) { @case ("carregando") {
 <p role="status">Carregando rascunho…</p>
+} @case ("sem-revisao") {
+<h1 #titulo tabindex="-1">Rascunho</h1>
+<ui-alert variant="danger">
+  Não foi possível carregar o rascunho por completo. Recarregue antes de publicar.
+</ui-alert>
+<button class="btn btn--secondary" type="button" (click)="carregar()">Recarregar o rascunho</button>
 } @case ("falha") {
 <h1 #titulo tabindex="-1">Rascunho</h1>
 <ui-alert variant="danger">
@@ -67,6 +73,7 @@
   } @if (conferencia.gruposEstruturais() !== null) {
   <sel-conformidade-estrutural
     [comAtalhoParaOPasso]="false"
+    [pontoDisponivel]="!!visualizacao()"
     (pontoSelecionado)="visualizacao()?.focarPonto($event)"
   />
   <sel-avisos-da-revisao
@@ -87,8 +94,12 @@
 <sel-visualizacao-do-documento [documento]="estado.documento" [esquemas]="contrato" />
 } @else {
 <p role="status">Carregando configuração…</p>
+} @if (falhaDosEsquemas()) {
+<p>Recarregue a configuração antes de publicar.</p>
+} @else if (!esquemas()) {
+<p role="status">Aguarde o carregamento da configuração antes de publicar.</p>
 }
 <sel-publicacao-do-rascunho
-  [impedido]="leitura.revisaoDivergente() || catalogo.carregando() || !!catalogo.erro() || fases().codigosDesconhecidos.length > 0"
+  [impedido]="!esquemas() || leitura.revisaoDivergente() || catalogo.carregando() || !!catalogo.erro() || fases().codigosDesconhecidos.length > 0"
 />
 } } }

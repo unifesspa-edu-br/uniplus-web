@@ -65,6 +65,8 @@ describe('contrato da publicação do rascunho', () => {
     const primeira = publicar();
     const requisicao = http.expectOne(endereco);
     const chave = requisicao.request.headers.get('Idempotency-Key');
+    const etag = requisicao.request.headers.get('If-Match');
+    const corpo = requisicao.request.body;
     requisicao.flush(
       { type: 'about:blank', title: 'Indisponível', code: 'ERRO', status: 503, traceId: '' },
       {
@@ -77,8 +79,49 @@ describe('contrato da publicação do rascunho', () => {
     const segunda = publicar();
     const repeticao = http.expectOne(endereco);
     expect(repeticao.request.headers.get('Idempotency-Key')).toBe(chave);
+    expect(repeticao.request.headers.get('If-Match')).toBe(etag);
+    expect(repeticao.request.body).toEqual(corpo);
     repeticao.flush(null, { status: 204, statusText: 'Sucesso' });
     expect((await segunda).ok).toBe(true);
+    http.verify();
+  });
+  it('preserva a chave após conflito de processamento na repetição', async () => {
+    const { http, publicar } = montar();
+    const primeira = publicar();
+    const requisicao = http.expectOne(endereco);
+    const chave = requisicao.request.headers.get('Idempotency-Key');
+    requisicao.flush(
+      { type: 'about:blank', title: 'Indisponível', code: 'ERRO', status: 503, traceId: '' },
+      {
+        status: 503,
+        statusText: 'Indisponível',
+        headers: new HttpHeaders({ 'Content-Type': 'application/problem+json' }),
+      },
+    );
+    await primeira;
+    const segunda = publicar();
+    const repeticao = http.expectOne(endereco);
+    expect(repeticao.request.headers.get('Idempotency-Key')).toBe(chave);
+    repeticao.flush(
+      {
+        type: 'about:blank',
+        title: 'Em processamento',
+        code: 'uniplus.idempotency.processing_conflict',
+        status: 409,
+        traceId: '',
+      },
+      {
+        status: 409,
+        statusText: 'Conflito',
+        headers: new HttpHeaders({ 'Content-Type': 'application/problem+json' }),
+      },
+    );
+    await segunda;
+    const terceira = publicar();
+    const proxima = http.expectOne(endereco);
+    expect(proxima.request.headers.get('Idempotency-Key')).toBe(chave);
+    proxima.flush(null, { status: 204, statusText: 'Sucesso' });
+    await terceira;
     http.verify();
   });
   it('bloqueia nova publicação depois de uma resposta 412', async () => {

@@ -60,6 +60,7 @@
                   <button
                     class="btn btn--sm btn--ghost"
                     type="button"
+                    [disabled]="!pontoDisponivel()"
                     (click)="pontoSelecionado.emit(ponteiro)"
                   >
                     Ver ponto da configuração: {{ ponteiro }}

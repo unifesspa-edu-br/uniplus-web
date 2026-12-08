@@ -46,6 +46,7 @@ describe('Operações de publicação do rascunho', () => {
           provide: RascunhoAbertoService,
           useValue: {
             estado: () => ({ tipo: 'aberto', etag: '"2"' }),
+            idDoRascunho: () => 'id',
             revisaoDivergente: () => false,
             conferirRevisao,
           },

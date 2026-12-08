@@ -9,7 +9,8 @@ import {
 
 type Estado =
   | { tipo: 'carregando' }
-  | { tipo: 'aberto'; documento: DocumentoDaConfiguracao; etag: string | null }
+  | { tipo: 'aberto'; documento: DocumentoDaConfiguracao; etag: string }
+  | { tipo: 'sem-revisao' }
   | { tipo: 'falha'; status: number; problema: ProblemDetails };
 
 @Injectable()
@@ -18,11 +19,12 @@ export class RascunhoAbertoService {
   private readonly api = inject(RascunhosDeProcessosSeletivosApi);
   private chamada = Subscription.EMPTY;
   readonly estado = signal<Estado>({ tipo: 'carregando' });
+  readonly idDoRascunho = signal<string | null>(null);
   readonly revisaoDivergente = signal(false);
 
   conferirRevisao(revisao: string | null): void {
     const estado = this.estado();
-    if (estado.tipo !== 'aberto' || revisao === null || estado.etag === null) return;
+    if (estado.tipo !== 'aberto' || revisao === null) return;
     const normalizar = (valor: string) => valor.trim().replace(/^"|"$/g, '');
     if (normalizar(revisao) !== normalizar(estado.etag)) this.revisaoDivergente.set(true);
   }
@@ -31,11 +33,12 @@ export class RascunhoAbertoService {
     resultado: import('@uniplus/shared-core/http').ApiResult<DocumentoDaConfiguracao>,
   ): void {
     if (resultado.ok) {
-      this.estado.set({
-        tipo: 'aberto',
-        documento: resultado.data,
-        etag: resultado.headers.get('ETag'),
-      });
+      const etag = resultado.headers.get('ETag');
+      if (!etag) {
+        this.estado.set({ tipo: 'sem-revisao' });
+        return;
+      }
+      this.estado.set({ tipo: 'aberto', documento: resultado.data, etag });
     } else {
       this.estado.set({ tipo: 'falha', status: resultado.status, problema: resultado.problem });
     }
@@ -43,6 +46,7 @@ export class RascunhoAbertoService {
 
   carregar(id: string): void {
     this.chamada.unsubscribe();
+    this.idDoRascunho.set(id);
     this.revisaoDivergente.set(false);
     this.estado.set({ tipo: 'carregando' });
     this.chamada = this.api

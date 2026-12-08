@@ -17,18 +17,20 @@
       @if (paginaDoProblema(problema); as pagina) {
         <a [href]="pagina">Mais informações</a>
       }
-      @if (problema.status === 409) {
+      @if (problema.code === 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado') {
         <a [routerLink]="['/processo-seletivo', store.processoSeletivoId()]"
           >Ver processo seletivo</a
         >
       }
-      @for (erro of problema.errors ?? []; track $index) {
-        <p>
-          {{ erro.field }} {{ erro.code }} {{ erro.message }}
-          @if (paginaDoErro(problema, erro.code); as pagina) {
-            <a [href]="pagina">Mais informações</a>
-          }
-        </p>
+      @if (store.publicacaoNaoConfirmada()) {
+        @for (erro of problema.errors ?? []; track $index) {
+          <p>
+            {{ erro.field }} {{ erro.code }} {{ erro.message }}
+            @if (paginaDoErro(problema, erro.code); as pagina) {
+              <a [href]="pagina">Mais informações</a>
+            }
+          </p>
+        }
       }
     </div>
   }
@@ -36,6 +38,9 @@
 @if (store.publicacaoNaoConfirmada()) {
   <div class="alert alert--warning" role="alert">
     <p>Publicação não confirmada. Confira a situação antes de publicar outra vez.</p>
+    @if (rascunhoAindaExiste()) {
+      <p>O rascunho ainda existe e a publicação pode estar em andamento.</p>
+    }
     @if (problemaDaVerificacao(); as problema) {
       <p>{{ problema.title }} {{ problema.detail }} {{ problema.code }}</p>
       @if (paginaDoProblema(problema); as pagina) {
@@ -56,10 +61,18 @@
     <button
       class="btn btn--secondary"
       type="button"
-      [disabled]="verificando()"
+      [disabled]="verificando() || store.salvando()"
       (click)="verificarPublicacao()"
     >
       Conferir publicação
+    </button>
+    <button
+      class="btn btn--secondary"
+      type="button"
+      [disabled]="impedido() || store.salvando() || verificando()"
+      (click)="repetirPublicacao()"
+    >
+      Repetir a publicação
     </button>
   </div>
 }

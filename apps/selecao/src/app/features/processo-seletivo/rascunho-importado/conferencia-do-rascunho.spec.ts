@@ -104,12 +104,43 @@ function conferirFoco(elemento: HTMLElement): void {
 }
 
 describe('conferência do rascunho', () => {
+  it('impede a confirmação e permite recarregar quando a leitura vem sem ETag', async () => {
+    TestBed.configureTestingModule({ providers: provedores });
+    const tela = TestBed.createComponent(RascunhoImportadoPage);
+    const http = TestBed.inject(HttpTestingController);
+    tela.detectChanges();
+    http.expectOne(base).flush(documento);
+    tela.detectChanges();
+    await aguardar();
+    tela.detectChanges();
+    const elemento = tela.nativeElement as HTMLElement;
+    expect(elemento.textContent).toContain('Não foi possível carregar o rascunho');
+    expect(elemento.querySelector('sel-publicacao-do-rascunho')).toBeNull();
+    const botao = [...elemento.querySelectorAll('button')].find((item) =>
+      item.textContent?.includes('Recarregar o rascunho'),
+    );
+    expect(botao).toBeDefined();
+    botao?.click();
+    http.expectOne(base).flush(documento, { headers: { ETag: '"1"' } });
+    tela.detectChanges();
+    await aguardar();
+    responderDiagnosticos(http);
+    await aguardar();
+    tela.detectChanges();
+    expect(elemento.querySelector('sel-publicacao-do-rascunho')).not.toBeNull();
+    http.verify();
+  });
   it('usa as rotas do rascunho e oferece o ponto informado', async () => {
     const { tela, http } = await preparar();
     responderDiagnosticos(http);
     await aguardar();
     await tela.whenStable();
-    tela.detectChanges();
+    await expect
+      .poll(() => {
+        tela.detectChanges();
+        return (tela.nativeElement as HTMLElement).querySelector('sel-visualizacao-do-documento');
+      })
+      .not.toBeNull();
     const elemento = tela.nativeElement as HTMLElement;
     expect(elemento.textContent).toContain('Confira o nome');
     expect(elemento.textContent).toContain('O rascunho mudou depois que você o abriu');
