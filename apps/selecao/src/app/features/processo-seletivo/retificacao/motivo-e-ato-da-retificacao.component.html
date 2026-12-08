@@ -1,0 +1,89 @@
+<div>
+  <div class="field">
+    <label for="retificacao-motivo">Motivo da retificação</label>
+    <textarea
+      id="retificacao-motivo"
+      [value]="edicao.motivo()"
+      (input)="atualizar('motivo', $event)"
+      [attr.aria-invalid]="temErro('motivo') ? 'true' : null"
+      [attr.aria-describedby]="descricaoDoCampo('motivo')"
+    ></textarea>
+    <p id="retificacao-motivo-contador" aria-live="polite">
+      {{ edicao.comprimentoDoMotivo() }} de 1000 caracteres
+    </p>
+    <div id="retificacao-motivo-erros">
+      @for (falta of faltasDoCampo('motivo'); track $index) {
+        <p class="field__error">{{ falta }}</p>
+      }
+    </div>
+    <ui-recusa-do-campo id="retificacao-motivo-recusas" [recusas]="recusasDoCampo('motivo')" />
+  </div>
+  <div class="field">
+    <label for="retificacao-numero">Número do edital (opcional)</label>
+    <input
+      id="retificacao-numero"
+      [value]="edicao.numero()"
+      (input)="atualizar('numero', $event)"
+      [attr.aria-invalid]="temErro('numero') ? 'true' : null"
+      [attr.aria-describedby]="descricaoDoCampo('numero')"
+    />
+    <div id="retificacao-numero-erros">
+      @for (falta of faltasDoCampo('numero'); track $index) {
+        <p class="field__error">{{ falta }}</p>
+      }
+    </div>
+    <ui-recusa-do-campo id="retificacao-numero-recusas" [recusas]="recusasDoCampo('numero')" />
+  </div>
+  <fieldset aria-describedby="retificacao-ato-recusas">
+    <legend>Dados do ato</legend>
+    <ui-recusa-do-campo id="retificacao-ato-recusas" [recusas]="recusasDoAto()" />
+    <ui-falha-de-leitura titulo="Não foi possível carregar os tipos de ato" [leitura]="leitura" />
+    <div class="field">
+      <label for="retificacao-tipoAtoCodigo">Tipo de ato</label>
+      <select
+        id="retificacao-tipoAtoCodigo"
+        (change)="atualizar('tipoAtoCodigo', $event)"
+        [attr.aria-invalid]="temErro('tipoAtoCodigo') ? 'true' : null"
+        [attr.aria-describedby]="descricaoDoCampo('tipoAtoCodigo')"
+      >
+        <option value="" [selected]="edicao.tipoAtoCodigo() === ''">Selecione</option>
+        @for (tipo of tipos(); track tipo.codigo) {
+          <option [value]="tipo.codigo" [selected]="edicao.tipoAtoCodigo() === tipo.codigo">
+            {{ rotuloDoTipo(tipo) }}
+          </option>
+        }
+      </select>
+      <div id="retificacao-tipoAtoCodigo-erros">
+        @for (falta of faltasDoCampo('tipoAtoCodigo'); track $index) {
+          <p class="field__error">{{ falta }}</p>
+        }
+      </div>
+      <ui-recusa-do-campo
+        id="retificacao-tipoAtoCodigo-recusas"
+        [recusas]="recusasDoCampo('ato.tipoAtoCodigo')"
+      />
+    </div>
+    @for (campo of campos; track campo.nome) {
+      <div class="field">
+        <label [for]="'retificacao-' + campo.nome">{{ campo.rotulo }}</label>
+        <input
+          [id]="'retificacao-' + campo.nome"
+          [type]="campo.tipo"
+          [value]="edicao[campo.nome]()"
+          (input)="atualizar(campo.nome, $event)"
+          [attr.aria-invalid]="temErro(campo.nome) ? 'true' : null"
+          [attr.aria-describedby]="descricaoDoCampo(campo.nome)"
+        />
+        <div [id]="'retificacao-' + campo.nome + '-erros'">
+          @for (falta of faltasDoCampo(campo.nome); track $index) {
+            <p class="field__error">{{ falta }}</p>
+          }
+        </div>
+        <ui-recusa-do-campo
+          [id]="'retificacao-' + campo.nome + '-recusas'"
+          [recusas]="recusasDoCampo(nomeDoCampo(campo.nome))"
+        />
+      </div>
+    }
+  </fieldset>
+</div>
