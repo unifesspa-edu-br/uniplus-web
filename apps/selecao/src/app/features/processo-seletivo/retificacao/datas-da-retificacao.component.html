@@ -5,7 +5,7 @@
   <ui-recusa-do-campo [recusas]="recusasEm('/etapas')" />
   @for (parte of partes(); track parte.parte + '-' + parte.posicao + '-' + parte.revisao) {
     <fieldset>
-      <legend>{{ parte.parte === 'fase' ? 'Fase' : 'Etapa' }}: {{ parte.nome }}</legend>
+      <legend>{{ nomeDaParte(parte, ': ') }}</legend>
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
       @for (campo of campos; track campo) {
         <div class="campo">

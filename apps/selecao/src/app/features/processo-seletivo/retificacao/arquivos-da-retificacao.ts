@@ -1,4 +1,4 @@
-import { Injectable, Injector, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { ProblemI18nService, type RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
@@ -21,12 +21,8 @@ type FormatoDoArquivo = { tipoDeMidiaDe: (nome: string) => string | null; recusa
 
 @Injectable()
 export class ArquivosDaRetificacao {
-  private readonly injetor = Injector.create({
-    providers: [AnexosDoEdital, LeituraDosAnexosDaVersaoVigente],
-    parent: inject(Injector),
-  });
-  private readonly servico = this.injetor.get(AnexosDoEdital);
-  private readonly leituraDosAnexos = this.injetor.get(LeituraDosAnexosDaVersaoVigente);
+  private readonly servico = inject(AnexosDoEdital);
+  private readonly leituraDosAnexos = inject(LeituraDosAnexosDaVersaoVigente);
   private readonly mensagens = inject(ProblemI18nService);
   private readonly processoId = this.leituraDosAnexos.processoId;
   private ultimasRecusas: readonly RecusaDoProblema[] | null = null;
@@ -170,10 +166,8 @@ export class ArquivosDaRetificacao {
 
   private trocarProcesso(): void {
     this.limpar();
-    this.anexosLidos.set([]);
+    this.leituraDosAnexos.reiniciar();
     this.herdados.set([]);
-    this.leitura.set('inicial');
-    this.processoId.set(null);
     this.ultimasRecusas = null;
     this.enviados.set([]);
     this.recebidas.set([]);

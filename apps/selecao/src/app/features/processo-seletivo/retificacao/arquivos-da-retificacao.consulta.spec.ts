@@ -7,6 +7,8 @@ import {
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.component';
 
@@ -47,6 +49,8 @@ beforeEach(() => {
     providers: [
       provideHttpClient(),
       ArquivosDaRetificacao,
+      AnexosDoEdital,
+      LeituraDosAnexosDaVersaoVigente,
       { provide: PublicacaoDoProcessoApi, useValue: snapshot },
       { provide: DocumentosEAtosDoProcessoApi, useValue: atos },
     ],

@@ -43,6 +43,8 @@ import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
 import { ConfirmacaoDaRetificacaoComponent } from './confirmacao-da-retificacao.component';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
+import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { NotificationService } from '@uniplus/shared-core/notifications';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
@@ -85,6 +87,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,
     LeituraDosAnexosDaVersaoVigente,
+    AnexosDoEdital,
     EnvioDaRetificacao,
     PublicacaoDaRetificacao,
     PermissaoDeEnviarARetificacao,
@@ -96,6 +99,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
 })
 export class RetificacaoDoProcessoPage {
   protected readonly saida = inject(SaidaDaRetificacao);
+  private readonly notificacoes = inject(NotificationService);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -195,7 +199,8 @@ export class RetificacaoDoProcessoPage {
   protected descartar(): void {
     if (this.publicacao.envio.bloqueiaEdicao()) return;
     this.edicao.descartar();
-    this.publicacao.limpar();
+    this.publicacao.limpar(this.publicacao.envio.estado().estado === 'versaoMudou');
+    this.releitura.limparAvisos();
     this.mostrarFaltas.set(false);
   }
 
@@ -203,9 +208,10 @@ export class RetificacaoDoProcessoPage {
     effect(() => {
       const estado = this.publicacao.envio.estado().estado;
       if (estado === 'concluido') {
-        untracked(
-          () => void this.router.navigate(['/processo-seletivo', this.id(), 'publicacoes']),
-        );
+        untracked(() => {
+          this.notificacoes.success('Retificação publicada', 'Ela já aparece em Publicações.');
+          void this.router.navigate(['/processo-seletivo', this.id(), 'publicacoes']);
+        });
       } else if (estado === 'recusado' || estado === 'versaoMudou' || estado === 'naoConfirmado') {
         queueMicrotask(() =>
           this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha')?.focus(),
@@ -226,13 +232,12 @@ export class RetificacaoDoProcessoPage {
     this.confirmacaoVisivel.set(true);
   }
 
-  private podeTentarPublicar(): boolean {
-    return (
+  protected readonly podeTentarPublicar = computed(
+    () =>
       this.permissao.podeEnviar() &&
       !this.publicacao.envio.bloqueiaEdicao() &&
-      this.publicacao.envio.estado().estado !== 'versaoMudou'
-    );
-  }
+      this.publicacao.envio.estado().estado !== 'versaoMudou',
+  );
 
   protected publicar(): void {
     const pedido = this.publicacao.pedido();

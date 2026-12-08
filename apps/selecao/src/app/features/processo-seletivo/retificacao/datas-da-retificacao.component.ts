@@ -7,12 +7,12 @@ import { campoDoInstante } from '../wizard/shared/fuso-institucional';
 import {
   editarData,
   encontrarParte,
-  identificadorDaData,
   listarDatas,
   ponteiroDaParte,
   type CampoDaData,
   type DatasDaParte,
 } from './datas-da-retificacao';
+import { identificadorDaData, nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
 import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
@@ -40,6 +40,8 @@ export class DatasDaRetificacaoComponent {
     const revisao = this.edicao.revisaoDaEdicao();
     return documento === null ? [] : listarDatas(documento).map((parte) => ({ ...parte, revisao }));
   });
+  protected readonly nomeDaParte = nomeDaParte;
+  protected readonly nomeDaData = nomeDaData;
   protected readonly campos = ['inicio', 'fim'] as const;
   protected readonly identificador = identificadorDaData;
   protected readonly ponteiro = ponteiroDaParte;

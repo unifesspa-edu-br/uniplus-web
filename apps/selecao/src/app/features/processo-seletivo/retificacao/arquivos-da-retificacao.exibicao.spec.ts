@@ -6,6 +6,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { beforeEach, expect, it } from 'vitest';
+import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.component';
 
@@ -15,6 +17,8 @@ beforeEach(() => {
     providers: [
       provideHttpClient(),
       ArquivosDaRetificacao,
+      AnexosDoEdital,
+      LeituraDosAnexosDaVersaoVigente,
       {
         provide: PublicacaoDoProcessoApi,
         useValue: { obterSnapshotVigente: () => of({ ok: true, data: { atoId: 'ato' } }) },

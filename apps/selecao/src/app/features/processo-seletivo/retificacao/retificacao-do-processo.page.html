@@ -67,8 +67,8 @@
     [recusas]="publicacao.recusas()"
     [mostrarFaltas]="mostrarFaltas()"
   />
-  <sel-resumo-das-datas-alteradas />
 </fieldset>
+<sel-resumo-das-datas-alteradas />
 <sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" />
 <sel-resumo-da-publicacao
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
@@ -102,7 +102,7 @@
 <button
   type="button"
   class="btn btn--primary"
-  [disabled]="permissao.podeEnviar() && (publicacao.envio.bloqueiaEdicao() || publicacao.envio.estado().estado === 'versaoMudou')"
+  [disabled]="permissao.podeEnviar() && !podeTentarPublicar()"
   [attr.aria-disabled]="!permissao.podeEnviar() ? 'true' : null"
   [attr.aria-describedby]="!permissao.podeEnviar() ? 'permissao-para-publicar' : null"
   (click)="tentarPublicar()"

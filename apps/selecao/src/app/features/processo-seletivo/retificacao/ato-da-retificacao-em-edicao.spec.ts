@@ -8,12 +8,12 @@ describe('AtoDaRetificacaoEmEdicao', () => {
     expect(edicao.faltas().map((falta) => falta.campo)).toEqual([
       'motivo',
       'numero',
+      'ato.tipoAtoCodigo',
       'ato.orgao',
       'ato.serie',
       'ato.ano',
       'ato.dataDoAto',
       'ato.assinante',
-      'ato.tipoAtoCodigo',
     ]);
   });
   it('mede o motivo normalizado e não corta o texto', () => {

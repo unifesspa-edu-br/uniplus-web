@@ -1,12 +1,8 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
-import {
-  datasAlteradas,
-  identificadorDaData,
-  type CampoDaData,
-  type DatasDaParte,
-} from './datas-da-retificacao';
+import { type CampoDaData, type DatasDaParte } from './datas-da-retificacao';
+import { identificadorDaData, nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
 @Component({
@@ -40,8 +36,7 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
             ) {
               <li>
                 <button type="button" class="ligacao" (click)="focar(alteracao, alteracao.campo)">
-                  {{ alteracao.parte === 'fase' ? 'Fase' : 'Etapa' }}: {{ alteracao.nome }} —
-                  {{ alteracao.campo === 'inicio' ? 'início' : 'fim' }}</button
+                  {{ nomeDaParte(alteracao, ': ') }} — {{ nomeDaData(alteracao.campo) }}</button
                 >: {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}
               </li>
             }
@@ -60,10 +55,8 @@ export class ResumoDasDatasAlteradasComponent {
     entrada?.focus();
     entrada?.scrollIntoView({ block: 'nearest' });
   }
-  protected readonly alteracoes = computed(() => {
-    const base = this.edicao.base();
-    const documento = this.edicao.documento();
-    return base && documento ? datasAlteradas(base.documento, documento) : [];
-  });
+  protected readonly alteracoes = this.edicao.alteracoes;
+  protected readonly nomeDaParte = nomeDaParte;
+  protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;
 }

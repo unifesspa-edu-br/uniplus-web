@@ -15,6 +15,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editarData, listarDatas } from './datas-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
@@ -193,6 +194,32 @@ describe('Permissão para retificar na página', () => {
     expect(tela().querySelector('ui-file-upload')).toBeNull();
     botao('Publicar retificação')?.click();
     expect(tela().querySelector('dialog[open]')).toBeNull();
+  });
+  it('mantém a versão alterada ao descartar e carrega a versão atual', async () => {
+    await abrir();
+    preencher();
+    enviar();
+    recusar();
+    await atualizar();
+    const releitura = fixture.debugElement.injector.get(ReleituraDaRetificacao);
+    releitura.anexosSubstituidos.set(true);
+    botao('Descartar alterações')?.click();
+    fixture.detectChanges();
+    expect(fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo()).toBe(
+      'Correção das datas',
+    );
+    const botoes = tela().querySelectorAll<HTMLButtonElement>(
+      '[data-testid="confirm-dialog-confirm"]',
+    );
+    botoes[botoes.length - 1]?.click();
+    await atualizar();
+    expect(fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo()).toBe('');
+    expect(releitura.anexosSubstituidos()).toBe(false);
+    expect(botao('Carregar a versão atual')).toBeDefined();
+    botao('Carregar a versão atual')?.click();
+    responderAtual();
+    await atualizar();
+    expect(botao('Carregar a versão atual')).toBeUndefined();
   });
   it('carrega a versão atual e usa ETag e chave novos no envio seguinte', async () => {
     await abrir();

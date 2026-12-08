@@ -10,6 +10,7 @@ import { LeituraDeCatalogo } from '../wizard/passos/cronograma/catalogos/leitura
 import { rotuloDoTipoDeAto } from '../wizard/passos/revisao/itens-do-ato';
 import { AtoDaRetificacaoEmEdicao, LIMITE_DO_MOTIVO } from './ato-da-retificacao-em-edicao';
 
+import { identificadorDoCampo } from './campos-da-retificacao';
 import { faltasDoCampo } from './falta-do-campo';
 
 type Campo =
@@ -32,6 +33,7 @@ type Campo =
 export class MotivoEAtoDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
+  protected readonly identificador = identificadorDoCampo;
   protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
   protected readonly edicao = inject(AtoDaRetificacaoEmEdicao);
   private readonly api = inject(TiposAtoApi);
