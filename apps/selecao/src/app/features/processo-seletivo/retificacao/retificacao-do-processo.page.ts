@@ -22,6 +22,19 @@ import {
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
+import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
+import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
+import { MotivoEAtoDaRetificacaoComponent } from './motivo-e-ato-da-retificacao.component';
+import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
+import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.component';
+import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
+import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
+import { EnvioDaRetificacao } from './envio-da-retificacao.service';
+import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
+import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
+import { ConfirmacaoDaRetificacaoComponent } from './confirmacao-da-retificacao.component';
+
 const TITULO_DA_FALHA: Record<string, string> = {
   idInvalido: 'Endereço inválido',
   naoEncontrado: 'Processo seletivo não encontrado',
@@ -43,8 +56,23 @@ const TITULO_DA_FALHA: Record<string, string> = {
     IndicadorDaLeituraDirective,
     PageHeaderComponent,
     SpinnerComponent,
+    DatasDaRetificacaoComponent,
+    MotivoEAtoDaRetificacaoComponent,
+    ArquivosDaRetificacaoComponent,
+    ResumoDasDatasAlteradasComponent,
+    ResumoDaPublicacaoComponent,
+    ConfirmacaoDaRetificacaoComponent,
   ],
-  providers: [RetificacaoEmEdicao, LeituraDaVersaoVigente],
+  providers: [
+    RetificacaoEmEdicao,
+    LeituraDaVersaoVigente,
+    DatasDaRetificacaoEmEdicao,
+    AtoDaRetificacaoEmEdicao,
+    ArquivosDaRetificacao,
+    LeituraDosAnexosDaVersaoVigente,
+    EnvioDaRetificacao,
+    PublicacaoDaRetificacao,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './retificacao-do-processo.page.html',
   styleUrl: './retificacao-do-processo.page.css',
@@ -56,7 +84,14 @@ export class RetificacaoDoProcessoPage {
   protected readonly leitura = inject(LeituraDaVersaoVigente);
   protected readonly edicao = inject(RetificacaoEmEdicao);
 
-  private readonly id = signal<string | null>(null);
+  protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  protected readonly id = signal<string | null>(null);
+  protected readonly mostrarFaltas = signal(false);
+  protected readonly confirmacaoVisivel = signal(false);
+  protected readonly problemaDoEnvio = computed(() => {
+    const estado = this.publicacao.envio.estado();
+    return 'problema' in estado ? estado.problema : null;
+  });
 
   protected readonly enderecoDaConsulta = computed(() => {
     const id = this.id();
@@ -96,14 +131,59 @@ export class RetificacaoDoProcessoPage {
   constructor() {
     this.rota.paramMap.pipe(takeUntilDestroyed()).subscribe((parametros) => {
       const id = parametros.get('id');
-      if (id === null) return;
-      this.id.set(id);
-      void this.leitura.ler(id);
+      if (id !== null) this.abrirProcesso(id);
     });
+    this.acompanharEnvio();
     effect(() => {
       if (this.leitura.estado().estado === 'voltarAConsulta') {
         untracked(() => void this.router.navigate(this.enderecoDaConsulta(), { replaceUrl: true }));
       }
     });
+  }
+  private abrirProcesso(id: string): void {
+    if (this.id() === id) return;
+    this.publicacao.limpar();
+    this.mostrarFaltas.set(false);
+    this.confirmacaoVisivel.set(false);
+    this.id.set(id);
+    void this.leitura.ler(id);
+  }
+
+  private acompanharEnvio(): void {
+    effect(() => {
+      const estado = this.publicacao.envio.estado().estado;
+      if (estado === 'concluido') {
+        untracked(
+          () => void this.router.navigate(['/processo-seletivo', this.id(), 'publicacoes']),
+        );
+      } else if (estado === 'recusado' || estado === 'versaoMudou' || estado === 'naoConfirmado') {
+        queueMicrotask(() =>
+          this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha')?.focus(),
+        );
+      }
+    });
+  }
+
+  protected tentarPublicar(): void {
+    if (
+      this.publicacao.envio.bloqueiaEdicao() ||
+      this.publicacao.envio.estado().estado === 'versaoMudou'
+    )
+      return;
+    this.mostrarFaltas.set(true);
+    if (this.publicacao.faltas().length) {
+      queueMicrotask(() =>
+        this.host.nativeElement.querySelector<HTMLElement>('#resumo-das-faltas')?.focus(),
+      );
+      return;
+    }
+    this.confirmacaoVisivel.set(true);
+  }
+
+  protected publicar(): void {
+    const pedido = this.publicacao.pedido();
+    const base = this.edicao.base();
+    if (pedido && base && this.publicacao.faltas().length === 0)
+      void this.publicacao.envio.enviar(base.id, pedido, base.etag);
   }
 }
