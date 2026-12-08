@@ -6,6 +6,7 @@ import { instanteEmUtc } from '../wizard/documento/instante-em-utc';
 import { campoDoInstante } from '../wizard/shared/fuso-institucional';
 import {
   editarData,
+  encontrarParte,
   identificadorDaData,
   listarDatas,
   ponteiroDaParte,
@@ -81,11 +82,7 @@ export class DatasDaRetificacaoComponent {
 
   private aplicar(parte: DatasDaParte, campo: CampoDaData, valor: string): void {
     const base = this.edicao.base();
-    const original =
-      base &&
-      listarDatas(base.documento).find(
-        (item) => item.parte === parte.parte && item.chave === parte.chave,
-      );
+    const original = base && encontrarParte(parte, listarDatas(base.documento));
     if (original) this.edicao.aplicar(editarData(parte, campo, valor, original));
   }
 }

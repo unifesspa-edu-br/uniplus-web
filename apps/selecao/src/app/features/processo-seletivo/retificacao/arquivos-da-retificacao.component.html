@@ -47,15 +47,10 @@
     }
     <ui-falha-de-leitura titulo="Não foi possível carregar os anexos" [leitura]="acompanhamento" />
     @if (arquivos.leitura() === 'falha') {
-      <p>{{ arquivos.mensagemDaLeitura() }}</p>
       @if (arquivos.problemaDaLeitura(); as problema) {
-        @if (problema.detail) {
-          <p>{{ problema.detail }}</p>
-        }
-        <p>Código: {{ problema.code }}</p>
-        @if (arquivos.paginaDaFalha(); as pagina) {
-          <a [href]="pagina" target="_blank" rel="noopener noreferrer">Entenda este erro</a>
-        }
+        <sel-falha-da-api [problema]="problema" />
+      } @else {
+        <p>{{ arquivos.mensagemDaLeitura() }}</p>
       }
     }
     @if (arquivos.leitura() === 'lida' && !arquivos.somenteConsulta()) {
@@ -102,8 +97,8 @@
             [attr.aria-invalid]="
               faltasDe(campoNome).length ||
               faltasDe(campoDocumento).length ||
-              arquivos.recusasDoItem('herdado:' + anexo.chave, '.nome').length ||
-              arquivos.recusasDoItem('herdado:' + anexo.chave, '.documentoId').length
+              arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.nome').length ||
+              arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.documentoId').length
                 ? 'true'
                 : null
             "
@@ -115,10 +110,10 @@
               <p class="field__error">{{ falta.mensagem }}</p>
             }
             <ui-recusa-do-campo
-              [recusas]="arquivos.recusasDoItem('herdado:' + anexo.chave, '.nome')"
+              [recusas]="arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.nome')"
             />
             <ui-recusa-do-campo
-              [recusas]="arquivos.recusasDoItem('herdado:' + anexo.chave, '.documentoId')"
+              [recusas]="arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.documentoId')"
             />
           </div>
           <button
@@ -161,8 +156,8 @@
             [attr.aria-invalid]="
               faltasDe(campoNome).length ||
               faltasDe(campoDocumento).length ||
-              arquivos.recusasDoItem('novo:' + anexo.id, '.nome').length ||
-              arquivos.recusasDoItem('novo:' + anexo.id, '.documentoId').length
+              arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.nome').length ||
+              arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.documentoId').length
                 ? 'true'
                 : null
             "
@@ -176,15 +171,17 @@
             @for (falta of faltasDe(campoDocumento); track $index) {
               <p class="field__error">{{ falta.mensagem }}</p>
             }
-            <ui-recusa-do-campo [recusas]="arquivos.recusasDoItem('novo:' + anexo.id, '.nome')" />
             <ui-recusa-do-campo
-              [recusas]="arquivos.recusasDoItem('novo:' + anexo.id, '.documentoId')"
+              [recusas]="arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.nome')"
+            />
+            <ui-recusa-do-campo
+              [recusas]="arquivos.recusasDoItem(anexo.documentoAPublicarId ?? '', '.documentoId')"
             />
           </div>
         </li>
       }
     </ul>
-    @if (arquivos.anexos()?.length === 0) {
+    @if (arquivos.herdados().length === 0 && arquivos.novos.arquivos().length === 0) {
       <p>A versão nova ficará sem anexos.</p>
     }
   }

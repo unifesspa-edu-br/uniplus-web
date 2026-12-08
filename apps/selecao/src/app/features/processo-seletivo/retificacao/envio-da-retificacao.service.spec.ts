@@ -94,7 +94,7 @@ describe('EnvioDaRetificacao', () => {
       const primeira = envio.enviar('processo', pedido, ETAG);
       recusar(0, problema(status, codigo));
       await primeira;
-      expect(envio.estado()).toMatchObject({ estado: 'naoConfirmado', codigo });
+      expect(envio.estado()).toMatchObject({ estado: 'naoConfirmado', problema: { code: codigo } });
       expect(envio.bloqueiaEdicao()).toBe(true);
       pedido.motivo = 'Alterado depois do envio';
       await envio.enviar('outro', pedido, 'outra');
@@ -123,7 +123,7 @@ describe('EnvioDaRetificacao', () => {
     const falha = problema(412);
     recusar(0, falha);
     await primeira;
-    expect(envio.estado()).toMatchObject({ estado: 'versaoMudou', falha: { problem: falha } });
+    expect(envio.estado()).toMatchObject({ estado: 'versaoMudou', problema: falha });
   });
 
   it('preserva as duas causas de 422 e renova a chave', async () => {

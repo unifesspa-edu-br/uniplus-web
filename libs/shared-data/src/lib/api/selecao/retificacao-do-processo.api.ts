@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { ApiResult, apiFailure, withVendorMime } from '@uniplus/shared-core/http';
+import { Observable } from 'rxjs';
+import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from './documento-da-configuracao.contrato';
 import type { components } from './schema';
 import { rotasDoProcesso } from './rotas-do-processo';
@@ -40,25 +40,10 @@ export class RetificacaoDoProcessoApi {
     etag: string,
     context: HttpContext,
   ): Observable<ApiResult<void>> {
-    if (etag === '') return of(falhaPorVersaoNaoIdentificada());
     return this.http.post<ApiResult<void>>(
       this.rotas.doProcesso(processoSeletivoId, 'retificacoes'),
       pedido,
       { context, headers: new HttpHeaders({ Accept: 'application/json', 'If-Match': etag }) },
     );
   }
-}
-
-function falhaPorVersaoNaoIdentificada(): ApiResult<void> {
-  return apiFailure(
-    {
-      type: 'about:blank',
-      title: 'A versão não foi identificada.',
-      status: 428,
-      code: 'uniplus.client.versao_nao_identificada',
-      traceId: '',
-    },
-    428,
-    new HttpHeaders(),
-  );
 }

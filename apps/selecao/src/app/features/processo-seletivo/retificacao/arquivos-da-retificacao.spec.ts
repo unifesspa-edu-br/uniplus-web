@@ -208,7 +208,7 @@ describe('arquivos da retificação', () => {
     ).not.toContain('Nome recusado');
   });
 
-  it('associa a recusa a um novo anexo ainda sem documento', async () => {
+  it('mantém na lista a recusa que não identifica um documento enviado', async () => {
     const fixture = TestBed.createComponent(ArquivosDaRetificacaoComponent);
     fixture.componentRef.setInput('processoSeletivoId', 'processo');
     fixture.detectChanges();
@@ -232,11 +232,14 @@ describe('arquivos da retificação', () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector('ul[aria-label="Nomes dos novos anexos"]').textContent,
+    ).not.toContain('Documento recusado');
+    expect(
+      fixture.nativeElement.querySelector('#retificacao-anexos-recusas').textContent,
     ).toContain('Documento recusado');
     arquivos.novos.arquivos.set([]);
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector('#retificacao-anexos-recusas').textContent,
-    ).toContain('Anexo: Documento recusado');
+    ).toContain('Documento recusado');
   });
 });

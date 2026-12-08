@@ -22,11 +22,17 @@ import {
   TAMANHO_MAXIMO_DO_ANEXO_MB,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { ArquivosDaRetificacao, FALTA_DO_PDF } from './arquivos-da-retificacao';
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 
 @Component({
   selector: 'sel-arquivos-da-retificacao',
   standalone: true,
-  imports: [FileUploadComponent, RecusaDoCampoComponent, FalhaDeLeituraComponent],
+  imports: [
+    FileUploadComponent,
+    RecusaDoCampoComponent,
+    FalhaDeLeituraComponent,
+    FalhaDaApiComponent,
+  ],
   templateUrl: './arquivos-da-retificacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
