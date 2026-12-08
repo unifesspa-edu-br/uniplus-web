@@ -1,3 +1,4 @@
+import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { expect, test, type Page } from '@playwright/test';
 import {
   assertReflowContract,
@@ -218,9 +219,11 @@ test.describe('Retificação do processo publicado com a API', () => {
     await publicar(pagina);
     await conferirRecusa(pagina, cenario);
     expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
-    await pagina.getByRole('radio', { name: 'Alterar os anexos' }).check();
+    await marcarOpcao(pagina, pagina.getByRole('radio', { name: 'Alterar os anexos' }));
     expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
     await pagina.setViewportSize({ width: 320, height: 720 });
     await assertReflowContract(pagina);
+    await expect(fimDaFase(pagina, cenario.indice)).toHaveCSS('padding-left', '8px');
+    await expect(fimDaFase(pagina, cenario.indice)).toHaveCSS('padding-right', '8px');
   });
 });

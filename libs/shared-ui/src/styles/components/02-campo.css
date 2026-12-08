@@ -52,6 +52,11 @@ ui-recusa-do-campo .field__error {
   border-radius: var(--radius-sm);
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
+@media (max-width: 479px) {
+  .input[type='datetime-local'] {
+    padding-inline: var(--space-2);
+  }
+}
 .input::placeholder,
 .textarea::placeholder {
   color: var(--text-placeholder);

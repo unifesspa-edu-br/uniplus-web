@@ -53,6 +53,7 @@
 
 @if (processoAberto !== null && id(); as processoId) {
 <fieldset
+  class="min-w-0"
   [disabled]="publicacao.envio.bloqueiaEdicao()"
   [attr.inert]="publicacao.envio.bloqueiaEdicao() ? '' : null"
 >

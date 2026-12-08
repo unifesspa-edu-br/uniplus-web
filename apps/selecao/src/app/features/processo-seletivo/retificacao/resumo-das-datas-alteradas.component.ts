@@ -24,12 +24,12 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
   ],
   template: `
     <section aria-labelledby="retificacao-resumo-titulo">
-      <h2 id="retificacao-resumo-titulo">O que muda</h2>
+      <h2 class="form-section__title" id="retificacao-resumo-titulo">O que muda</h2>
       <div aria-live="polite" aria-atomic="true">
         @if (alteracoes().length === 0) {
           <p>Nenhuma data muda.</p>
         } @else {
-          <ul>
+          <ul class="u-list">
             @for (
               alteracao of alteracoes();
               track alteracao.parte + '-' + alteracao.posicao + '-' + alteracao.campo

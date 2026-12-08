@@ -1,40 +1,51 @@
-<section aria-labelledby="retificacao-datas-titulo">
-  <h2 id="retificacao-datas-titulo">Datas das fases e etapas</h2>
-  <p>Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados.</p>
+<section class="form-section" aria-labelledby="retificacao-datas-titulo">
+  <h2 class="form-section__title" id="retificacao-datas-titulo">Datas das fases e etapas</h2>
+  <div class="mb-4">
+    <p>
+      Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados.
+    </p>
+  </div>
   <ui-recusa-do-campo [recusas]="recusasEm('/cronograma/fases')" />
   <ui-recusa-do-campo [recusas]="recusasEm('/etapas')" />
   @for (parte of partes(); track parte.grupo) {
-    <fieldset>
-      <legend>{{ nomeDaParte(parte, ': ') }}</legend>
+    <fieldset class="form-section min-w-0">
+      <legend>
+        <h3 class="form-section__title">{{ nomeDaParte(parte, ': ') }}</h3>
+      </legend>
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
-      @for (campo of campos; track campo) {
-        <div class="campo">
-          <label [for]="identificador(parte, campo)">{{ rotuloDaData(campo) }}</label>
-          <input
-            type="datetime-local"
-            step="1"
-            [id]="identificador(parte, campo)"
-            selDataDigitada
-            [formControl]="parte.grupo.controls[campo]"
-            [attr.aria-describedby]="
-              recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
-                ? identificador(parte, campo) + '-recusas'
-                : null
-            "
-            [attr.aria-invalid]="
-              recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
-                ? 'true'
-                : null
-            "
-          />
-          <div [id]="identificador(parte, campo) + '-recusas'">
-            <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />
-            @for (falta of faltasEm(parte, campo); track $index) {
-              <p class="field__error">{{ falta.mensagem }}</p>
-            }
+      <div class="form-grid">
+        @for (campo of campos; track campo) {
+          <div class="field">
+            <label class="field__label" [for]="identificador(parte, campo)">{{
+              rotuloDaData(campo)
+            }}</label>
+            <input
+              class="input"
+              type="datetime-local"
+              step="1"
+              [id]="identificador(parte, campo)"
+              selDataDigitada
+              [formControl]="parte.grupo.controls[campo]"
+              [attr.aria-describedby]="
+                recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
+                  ? identificador(parte, campo) + '-recusas'
+                  : null
+              "
+              [attr.aria-invalid]="
+                recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
+                  ? 'true'
+                  : null
+              "
+            />
+            <div [id]="identificador(parte, campo) + '-recusas'">
+              <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />
+              @for (falta of faltasEm(parte, campo); track $index) {
+                <p class="field__error">{{ falta.mensagem }}</p>
+              }
+            </div>
           </div>
-        </div>
-      }
+        }
+      </div>
     </fieldset>
   }
 </section>

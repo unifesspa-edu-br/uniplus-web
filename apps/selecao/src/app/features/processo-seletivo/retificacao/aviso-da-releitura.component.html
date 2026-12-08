@@ -1,6 +1,6 @@
 @if (releitura.datasQueMudaram().length || releitura.anexosSubstituidos()) {
   <ui-alert variant="warning" heading="Confira as alterações após carregar a versão atual">
-    <ul>
+    <ul class="u-list">
       @for (data of releitura.datasQueMudaram(); track $index) {
         <li>
           {{ nomeDaParte(data) }}, {{ nomeDaData(data.campo) }}:

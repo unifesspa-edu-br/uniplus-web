@@ -20,7 +20,6 @@ import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
   imports: [RecusaDoCampoComponent, ReactiveFormsModule, DataDigitadaDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datas-da-retificacao.component.html',
-  styleUrl: './datas-da-retificacao.component.css',
 })
 export class DatasDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
