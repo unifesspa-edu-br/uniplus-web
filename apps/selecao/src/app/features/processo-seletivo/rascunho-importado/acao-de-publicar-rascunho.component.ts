@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  effect,
   inject,
   input,
   signal,
@@ -56,16 +55,6 @@ export class AcaoDePublicarRascunhoComponent {
   protected readonly problemaDaVerificacao = signal<ProblemDetails | null>(null);
   protected readonly mensagens = signal<readonly string[]>([]);
   protected readonly confirmacao = signal<ConfirmacaoDeGravacao | null>(null);
-
-  constructor() {
-    effect(() => {
-      this.store.geracao();
-      this.verificando.set(false);
-      this.falhaDaVerificacao.set(false);
-      this.rascunhoAindaExiste.set(false);
-      this.problemaDaVerificacao.set(null);
-    });
-  }
 
   protected problemaParaExibicao(problema: ProblemDetails): ProblemDetails {
     return this.operacoes.envio().tipo === 'recusada' ? { ...problema, errors: [] } : problema;
@@ -144,9 +133,9 @@ export class AcaoDePublicarRascunhoComponent {
     try {
       await this.relerRascunho(id, geracao);
     } catch {
-      if (this.verificacaoAtual(id, geracao)) this.falhaDaVerificacao.set(true);
+      if (this.store.geracao() === geracao) this.falhaDaVerificacao.set(true);
     } finally {
-      if (this.verificacaoAtual(id, geracao)) this.verificando.set(false);
+      if (this.store.geracao() === geracao) this.verificando.set(false);
     }
   }
 
@@ -157,13 +146,9 @@ export class AcaoDePublicarRascunhoComponent {
     this.problemaDaVerificacao.set(null);
   }
 
-  private verificacaoAtual(id: string, geracao: number): boolean {
-    return this.store.geracao() === geracao && this.store.processoSeletivoId() === id;
-  }
-
   private async relerRascunho(id: string, geracao: number): Promise<void> {
     const resultado = await firstValueFrom(this.rascunhos.obter(id));
-    if (!this.verificacaoAtual(id, geracao)) return;
+    if (this.store.geracao() !== geracao) return;
     if (resultado.ok) this.aplicarReleitura(resultado.headers.get('ETag'));
     else if (resultado.status === 404) await this.verificarProcesso(id, geracao);
     else this.problemaDaVerificacao.set(resultado.problem);
@@ -180,7 +165,7 @@ export class AcaoDePublicarRascunhoComponent {
 
   private async verificarProcesso(id: string, geracao: number): Promise<void> {
     const resultado = await this.cadastro.obterDetalhe(id);
-    if (!this.verificacaoAtual(id, geracao)) return;
+    if (this.store.geracao() !== geracao) return;
     if (
       resultado.ok &&
       resultado.data.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.PUBLICADO

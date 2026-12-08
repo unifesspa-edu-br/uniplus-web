@@ -101,12 +101,7 @@ function provedorDaConferencia(validar: ReturnType<typeof vi.fn>) {
 }
 
 export function montarPagina(estado: unknown) {
-  TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'exemplo' })) } },
-    ],
-  });
+  configurarRota();
   configurarLeituraDaPagina(estado);
   const tela = TestBed.createComponent(RascunhoImportadoPage);
   document.body.append(tela.nativeElement);
@@ -114,16 +109,26 @@ export function montarPagina(estado: unknown) {
   return tela;
 }
 
+export function configurarRota() {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'exemplo' })) } },
+    ],
+  });
+}
+
+export function simularLeitura(estado: unknown) {
+  return {
+    provide: RascunhoAbertoService,
+    useValue: { estado, carregar: vi.fn(), revisaoDivergente: signal(false) },
+  };
+}
+
 function configurarLeituraDaPagina(estado: unknown) {
   TestBed.overrideComponent(RascunhoImportadoPage, {
     set: {
-      providers: [
-        ...provedoresDaPagina(),
-        {
-          provide: RascunhoAbertoService,
-          useValue: { estado, carregar: vi.fn(), revisaoDivergente: signal(false) },
-        },
-      ],
+      providers: [...provedoresDaPagina(), simularLeitura(estado)],
     },
   });
 }

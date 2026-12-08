@@ -1,7 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
@@ -10,9 +8,13 @@ import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import { PublicacaoDoRascunhoComponent } from './publicacao-do-rascunho.component';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
-import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
-import { montarPagina, provedoresDaPagina } from './rascunho-importado.testing';
+import {
+  configurarRota,
+  montarPagina,
+  provedoresDaPagina,
+  simularLeitura,
+} from './rascunho-importado.testing';
 
 const carregador = vi.hoisted(() => vi.fn());
 vi.mock('@uniplus/shared-data/selecao', async (original) => ({
@@ -61,12 +63,7 @@ function provedoresDosServicos() {
 }
 
 function montarPaginaParaPublicacao(validar: ReturnType<typeof vi.fn>) {
-  TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'exemplo' })) } },
-    ],
-  });
+  configurarRota();
   configurarProvedoresDaPagina(validar);
   substituirComponentesDeApoio();
   const tela = TestBed.createComponent(RascunhoImportadoPage);
@@ -76,17 +73,13 @@ function montarPaginaParaPublicacao(validar: ReturnType<typeof vi.fn>) {
 
 function configurarProvedoresDaPagina(validar: ReturnType<typeof vi.fn>) {
   const estado = signal({ tipo: 'aberto', documento: { formato: 'exemplo', versaoFormato: 1 } });
-  const leitura = {
-    provide: RascunhoAbertoService,
-    useValue: {
-      estado,
-      carregar: vi.fn(),
-      revisaoDivergente: signal(false),
-    },
-  };
   TestBed.overrideComponent(RascunhoImportadoPage, {
     set: {
-      providers: [...provedoresDaPagina(validar, false), ...provedoresDosServicos(), leitura],
+      providers: [
+        ...provedoresDaPagina(validar, false),
+        ...provedoresDosServicos(),
+        simularLeitura(estado),
+      ],
     },
   });
 }

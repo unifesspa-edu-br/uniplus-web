@@ -7,7 +7,6 @@ import {
   effect,
   ElementRef,
   inject,
-  Injector,
   signal,
   untracked,
   viewChild,
@@ -101,7 +100,6 @@ export class RascunhoImportadoPage {
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly injetor = inject(Injector);
   private readonly confirmacaoDeSaida = inject(ConfirmacaoDeSaida);
   private id = '';
   protected readonly esquemas = signal<EsquemasDoDocumento | null>(null);
@@ -145,7 +143,7 @@ export class RascunhoImportadoPage {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.descartarAoDestruir());
+    inject(DestroyRef).onDestroy(() => this.descartarRascunho());
     avisarAoFecharAJanelaEnquanto(computed(() => this.avisoDeSaida() !== null));
     this.carregarEsquemas();
     this.catalogo.carregar();
@@ -157,7 +155,7 @@ export class RascunhoImportadoPage {
       .pipe(takeUntilDestroyed())
       .subscribe((parametros) => this.abrirRascunho(parametros.get('id') ?? ''));
   }
-  private descartarAoDestruir(): void {
+  private descartarRascunho(): void {
     this.operacoes.esquecerEnvio();
     this.store.reset();
   }
@@ -168,9 +166,7 @@ export class RascunhoImportadoPage {
   private abrirRascunho(id: string): void {
     if (!this.podeAbrirRascunho(id)) return;
     if (this.id && id !== this.id) {
-      this.injetor.get(CadastroInicial).descartarCadastroEmAndamento();
-      this.store.reset();
-      this.operacoes.esquecerEnvio();
+      this.descartarRascunho();
     }
     this.id = id;
     this.store.processoSeletivoId.set(id);

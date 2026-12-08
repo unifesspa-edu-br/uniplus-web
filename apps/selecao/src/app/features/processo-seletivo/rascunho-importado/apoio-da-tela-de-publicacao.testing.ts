@@ -145,14 +145,19 @@ export async function prepararPublicacao() {
   return tela;
 }
 
-export async function enviar(tela: Tela) {
+export async function iniciarLeituraDosAnexos(tela: Tela) {
   botao(tela, 'Publicar').click();
   tela.fixture.detectChanges();
   tela.http.expectNone(`${rascunho}/publicacao`);
   expect(tela.router.url).toBe('/processo-seletivo/rascunhos/exemplo');
   botao(tela, 'Publicar processo').click();
   await aguardar();
-  tela.http.expectOne(`${processo}/edital/anexos`).flush([]);
+  return tela.http.expectOne(`${processo}/edital/anexos`);
+}
+
+export async function enviar(tela: Tela) {
+  const anexos = await iniciarLeituraDosAnexos(tela);
+  anexos.flush([]);
   await aguardar();
   return tela.http.expectOne(`${rascunho}/publicacao`);
 }
@@ -192,10 +197,6 @@ export async function aceitar(tela: Tela, pedido: TestRequest, detalhe = true, s
   responderDetalhe(tela, detalhe);
   responderVersao(tela, snapshot);
   await atualizar(tela);
-}
-
-export function falhaDoDetalhe(tela: Tela) {
-  responderFalha(tela.http.expectOne(processo), 'Detalhe indisponível');
 }
 
 export async function conferirRascunhoAusente(tela: Tela) {
