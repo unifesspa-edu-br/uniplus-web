@@ -27,6 +27,7 @@
     role="region"
     tabindex="0"
     [attr.aria-label]="'Texto do termo de confidencialidade e responsabilidade, versão ' + v.numero"
+    (focus)="trazerAreaDoTextoAVista($event)"
   >
     <ui-texto-formatado
       [texto]="textoApresentado()"
