@@ -12,7 +12,7 @@ import {
   type CampoDaData,
   type DatasDaParte,
 } from './datas-da-retificacao';
-import { identificadorDaData, nomeDaData, nomeDaParte } from './campos-da-retificacao';
+import { identificadorDaData, rotuloDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
 import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
@@ -41,7 +41,7 @@ export class DatasDaRetificacaoComponent {
     return documento === null ? [] : listarDatas(documento).map((parte) => ({ ...parte, revisao }));
   });
   protected readonly nomeDaParte = nomeDaParte;
-  protected readonly nomeDaData = nomeDaData;
+  protected readonly rotuloDaData = rotuloDaData;
   protected readonly campos = ['inicio', 'fim'] as const;
   protected readonly identificador = identificadorDaData;
   protected readonly ponteiro = ponteiroDaParte;
@@ -55,27 +55,30 @@ export class DatasDaRetificacaoComponent {
     );
   }
 
-  protected faltasEm(endereco: string): readonly FaltaDoCampo[] {
+  protected faltasEm(parte: DatasDaParte, campo: CampoDaData): readonly FaltaDoCampo[] {
+    const endereco = `${ponteiroDaParte(parte)}/${campo}`;
+    const chave = `${parte.parte}:${parte.chave}:${campo}`;
     const visitados = this.camposVisitados();
     const visitado =
-      visitados.revisao === this.edicao.revisaoDaEdicao() && visitados.campos.includes(endereco);
+      visitados.revisao === this.edicao.revisaoDaEdicao() && visitados.campos.includes(chave);
     return faltasDoCampo(this.faltas(), endereco, this.mostrarFaltas() || visitado);
   }
 
-  protected visitar(endereco: string): void {
+  protected visitar(parte: DatasDaParte, campo: CampoDaData): void {
+    const chave = `${parte.parte}:${parte.chave}:${campo}`;
     const revisao = this.edicao.revisaoDaEdicao();
     const registro = this.camposVisitados();
     const campos = registro.revisao === revisao ? registro.campos : [];
-    this.camposVisitados.set({ revisao, campos: [...campos, endereco] });
+    this.camposVisitados.set({ revisao, campos: [...campos, chave] });
   }
 
   protected alterar(parte: DatasDaParte, campo: CampoDaData, evento: Event): void {
     const entrada = evento.target as HTMLInputElement;
-    const endereco = `${ponteiroDaParte(parte)}/${campo}`;
     const valor = entrada.value.replace(/\.000$/, '');
     const incompleto =
       entrada.validity.badInput || (valor !== '' && instanteEmUtc(valor) === undefined);
-    this.estado.registrar(endereco, incompleto);
+    const data = parte[campo];
+    this.estado.registrar(parte, campo, incompleto, data ? campoDoInstante(data) : '');
     if (incompleto) return;
     this.aplicar(parte, campo, valor);
   }

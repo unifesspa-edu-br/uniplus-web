@@ -89,7 +89,7 @@ describe('Troca da base da retificação', () => {
       },
       etapas: [{ ...exigir(documento.etapas)[0], inicio: informado }],
     });
-    expect(edicao.revisaoDaEdicao()).toBe(revisao + 1);
+    expect(edicao.revisaoDaEdicao()).toBe(revisao);
   });
 
   it('informa a data de uma fase retirada', () => {

@@ -1,6 +1,6 @@
 <div>
   <div class="field">
-    <label [for]="identificador('motivo')">Motivo da retificação</label>
+    <label [for]="identificador('motivo')">{{ nomeDoCampoDaRetificacao('motivo') }}</label>
     <textarea
       [id]="identificador('motivo')"
       [value]="edicao.motivo()"
@@ -19,7 +19,7 @@
     <ui-recusa-do-campo id="retificacao-motivo-recusas" [recusas]="recusasDoCampo('motivo')" />
   </div>
   <div class="field">
-    <label [for]="identificador('numero')">Número do edital (opcional)</label>
+    <label [for]="identificador('numero')">{{ nomeDoCampoDaRetificacao('numero') }}</label>
     <input
       [id]="identificador('numero')"
       [value]="edicao.numero()"
@@ -39,7 +39,9 @@
     <ui-recusa-do-campo id="retificacao-ato-recusas" [recusas]="recusasDoAto()" />
     <ui-falha-de-leitura titulo="Não foi possível carregar os tipos de ato" [leitura]="leitura" />
     <div class="field">
-      <label [for]="identificador('ato.tipoAtoCodigo')">Tipo de ato</label>
+      <label [for]="identificador('ato.tipoAtoCodigo')">{{
+        nomeDoCampoDaRetificacao('ato.tipoAtoCodigo')
+      }}</label>
       <select
         [id]="identificador('ato.tipoAtoCodigo')"
         (change)="atualizar('tipoAtoCodigo', $event)"

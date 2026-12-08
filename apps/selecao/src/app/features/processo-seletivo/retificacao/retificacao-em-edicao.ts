@@ -10,9 +10,11 @@ import {
   editarData,
   encontrarParte,
   listarDatas,
+  mesmaData,
   valoresIguais,
   type DataAlterada,
   type DatasDaParte,
+  type IdentificacaoDaData,
 } from './datas-da-retificacao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
@@ -25,6 +27,7 @@ export interface DataQueMudouNaBase {
   readonly agoraE: string | null | undefined;
   readonly voceInformou: string | null | undefined;
   readonly retirada: boolean;
+  readonly incompleta?: boolean;
 }
 
 /**
@@ -63,11 +66,16 @@ export class RetificacaoEmEdicao {
     this.reservas.set(reservasDaBase(base));
   }
 
-  trocarBase(novaBase: VersaoBaseDaRetificacao): readonly DataQueMudouNaBase[] {
+  trocarBase(
+    novaBase: VersaoBaseDaRetificacao,
+    incompletas: readonly IdentificacaoDaData[] = [],
+  ): readonly DataQueMudouNaBase[] {
     const alteracoes = this.alteracoes();
     const partes = listarDatas(novaBase.documento);
-    const mudancas = alteracoes.flatMap((alteracao) => mudancaNaBase(alteracao, partes));
-    this.abrir(novaBase);
+    const mudancas = compararDatas(this.base(), alteracoes, incompletas, partes);
+    this.base.set(novaBase);
+    this.documento.set(novaBase.documento);
+    this.reservas.set(reservasDaBase(novaBase));
     for (const alteracao of alteracoes) this.reaplicarData(alteracao, partes);
     return mudancas;
   }
@@ -110,7 +118,7 @@ function reservasDaBase(base: VersaoBaseDaRetificacao): ReservasDeChaves {
   return { original: base.documento, criadas: [] };
 }
 
-function mudancaNaBase(
+function mudancaDaDataAlterada(
   alteracao: DataAlterada,
   partes: readonly DatasDaParte[],
 ): DataQueMudouNaBase[] {
@@ -119,6 +127,15 @@ function mudancaNaBase(
   if (parte && (valoresIguais(alteracao.antes, agora) || valoresIguais(alteracao.depois, agora)))
     return [];
   return [descreverMudanca(alteracao, parte)];
+}
+
+function mudancaDaDataIncompleta(
+  alteracao: DataAlterada,
+  partes: readonly DatasDaParte[],
+): DataQueMudouNaBase[] {
+  const parte = encontrarParte(alteracao, partes);
+  if (parte && valoresIguais(alteracao.antes, parte[alteracao.campo])) return [];
+  return [{ ...descreverMudanca(alteracao, parte), incompleta: true }];
 }
 
 function descreverMudanca(
@@ -135,4 +152,44 @@ function descreverMudanca(
     voceInformou: alteracao.depois,
     retirada: !parte,
   };
+}
+
+function compararDatas(
+  base: VersaoBaseDaRetificacao | null,
+  alteracoes: readonly DataAlterada[],
+  incompletas: readonly IdentificacaoDaData[],
+  partes: readonly DatasDaParte[],
+): DataQueMudouNaBase[] {
+  const datasIncompletas = prepararDatasIncompletas(base, incompletas);
+  const completas = excluirDatasIncompletas(alteracoes, datasIncompletas);
+  return [
+    ...completas.flatMap((alteracao) => mudancaDaDataAlterada(alteracao, partes)),
+    ...datasIncompletas.flatMap((alteracao) => mudancaDaDataIncompleta(alteracao, partes)),
+  ];
+}
+
+function prepararDatasIncompletas(
+  base: VersaoBaseDaRetificacao | null,
+  incompletas: readonly IdentificacaoDaData[],
+): DataAlterada[] {
+  const anteriores = base ? listarDatas(base.documento) : [];
+  return incompletas.flatMap(({ parte, campo }) => {
+    const anterior = encontrarParte(parte, anteriores);
+    return anterior ? [{ ...anterior, campo, antes: anterior[campo], depois: undefined }] : [];
+  });
+}
+
+function excluirDatasIncompletas(
+  alteracoes: readonly DataAlterada[],
+  incompletas: readonly DataAlterada[],
+): readonly DataAlterada[] {
+  return alteracoes.filter(
+    (alteracao) =>
+      !incompletas.some((incompleta) =>
+        mesmaData(
+          { parte: alteracao, campo: alteracao.campo },
+          { parte: incompleta, campo: incompleta.campo },
+        ),
+      ),
+  );
 }

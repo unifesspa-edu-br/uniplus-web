@@ -186,7 +186,7 @@ export class RetificacaoDoProcessoPage {
   }
 
   private limparAoTrocarProcesso(): void {
-    this.publicacao.limpar();
+    this.publicacao.reiniciar();
     this.mostrarFaltas.set(false);
     this.confirmacaoVisivel.set(false);
     this.descarteVisivel.set(false);
@@ -199,7 +199,8 @@ export class RetificacaoDoProcessoPage {
   protected descartar(): void {
     if (this.publicacao.envio.bloqueiaEdicao()) return;
     this.edicao.descartar();
-    this.publicacao.limpar(this.publicacao.envio.estado().estado === 'versaoMudou');
+    if (this.publicacao.envio.estado().estado === 'versaoMudou') this.publicacao.limpar();
+    else this.publicacao.reiniciar();
     this.releitura.limparAvisos();
     this.mostrarFaltas.set(false);
   }

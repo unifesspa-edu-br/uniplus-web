@@ -5,10 +5,22 @@
         <li>
           {{ nomeDaParte(data) }}, {{ nomeDaData(data.campo) }}:
           @if (data.retirada) {
-            saiu da versão atual; você informou {{ legivel(data.voceInformou) }}.
+            saiu da versão atual.
+            @if (
+              !data.incompleta && data.voceInformou !== null && data.voceInformou !== undefined
+            ) {
+              Você informou {{ legivel(data.voceInformou) }}.
+            }
           } @else {
-            ao abrir era {{ legivel(data.aoAbrirEra) }}, agora é {{ legivel(data.agoraE) }}, você
-            informou {{ legivel(data.voceInformou) }}.
+            @if (data.incompleta) {
+              ao abrir era {{ legivel(data.aoAbrirEra) }}, agora é {{ legivel(data.agoraE) }}.
+            } @else {
+              ao abrir era {{ legivel(data.aoAbrirEra) }}, agora é {{ legivel(data.agoraE) }}, você
+              informou {{ legivel(data.voceInformou) }}.
+            }
+          }
+          @if (data.incompleta) {
+            A data que você está preenchendo está incompleta.
           }
         </li>
       }
