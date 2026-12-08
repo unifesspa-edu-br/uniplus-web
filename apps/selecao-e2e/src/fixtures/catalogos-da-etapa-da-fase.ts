@@ -126,7 +126,9 @@ const TIPOS_DOCUMENTO = [
     categoria: 'RENDA',
 
     ativo: true,
-    formatosAceitos: null,
+    formatosAceitos: ['PDF'],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
     protecaoAprovada: true,
     criadoEm: '2026-08-30T12:00:00Z',
   },

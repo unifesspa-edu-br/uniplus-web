@@ -1,3 +1,4 @@
+import { Validators } from '@angular/forms';
 import { LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO } from './tipo-documento-form';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -20,6 +21,7 @@ import {
   comandoDeAtualizacao,
   comandoDeCriacao,
   controleDoCampoDoServidor,
+  formatosDesconhecidos,
   criarFormularioDeTipoDocumento,
   valoresDoTipoDocumento,
   valoresEmBrancoDoTipoDocumento,
@@ -76,6 +78,7 @@ export class EdicaoDosTiposDocumento {
   readonly aceitando = computed(() => this.escrita() === 'aceitando');
 
   readonly aberto = signal(false);
+  readonly formatosLegados = signal<readonly string[]>([]);
   readonly erro = signal<string | null>(null);
   readonly confirmando = signal(false);
   readonly erroRemocao = signal<string | null>(null);
@@ -156,15 +159,20 @@ export class EdicaoDosTiposDocumento {
   );
 
   abrirCadastro(): void {
-    this.abrirFormulario(null, valoresEmBrancoDoTipoDocumento(), null);
+    this.abrirFormulario(null, valoresEmBrancoDoTipoDocumento(), null, []);
   }
 
   abrirEdicao(tipo: TipoDocumentoDto): void {
-    this.abrirFormulario(tipo.id, valoresDoTipoDocumento(tipo), {
-      classificacaoProtecao: tipo.classificacaoProtecao.codigo,
-      hipoteseLegal: tipo.hipoteseLegal.codigo,
-      finalidadeTratamento: tipo.finalidadeTratamento,
-    });
+    this.abrirFormulario(
+      tipo.id,
+      valoresDoTipoDocumento(tipo),
+      {
+        classificacaoProtecao: tipo.classificacaoProtecao.codigo,
+        hipoteseLegal: tipo.hipoteseLegal.codigo,
+        finalidadeTratamento: tipo.finalidadeTratamento,
+      },
+      formatosDesconhecidos(tipo.formatosAceitos),
+    );
   }
 
   fechar(): void {
@@ -237,16 +245,29 @@ export class EdicaoDosTiposDocumento {
     id: string | null,
     valores: ValoresDoTipoDocumento,
     protecao: ProtecaoDoItem | null,
+    formatos: readonly string[],
   ): void {
     if (this.gravando()) return;
-    this.resultado.set('');
-    this.tipoEmEdicaoId.set(id);
-    this.protecaoOriginal.set(protecao);
-    this.ligacaoDoCodigo.reiniciar();
+    this.configurarFormatosLegados(formatos);
+    this.iniciarContextoDaEdicao(id, protecao);
     const pendente = abrirNoFormulario(this.form, this.envio, id ?? 'novo', valores);
     this.limparRecusasDoEnvio();
     if (pendente) this.erro.set(AVISO_DO_ENVIO_PENDENTE);
     this.aberto.set(true);
+  }
+
+  private configurarFormatosLegados(formatos: readonly string[]): void {
+    this.formatosLegados.set(formatos);
+    this.form.controls.confirmarSubstituicaoDosFormatos.setValidators(
+      formatos.length ? Validators.requiredTrue : null,
+    );
+  }
+
+  private iniciarContextoDaEdicao(id: string | null, protecao: ProtecaoDoItem | null): void {
+    this.resultado.set('');
+    this.tipoEmEdicaoId.set(id);
+    this.protecaoOriginal.set(protecao);
+    this.ligacaoDoCodigo.reiniciar();
   }
 
   /** A única trava de gravação: com uma escrita (ou a recarga dela) em curso, nada parte nem se apaga. */

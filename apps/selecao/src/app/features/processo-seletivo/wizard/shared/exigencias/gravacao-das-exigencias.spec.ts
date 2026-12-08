@@ -194,20 +194,30 @@ describe('regrasDeComprovacaoParaEnvio — do rascunho para o comando', () => {
     ]);
   });
 
-  it('formato e tamanho vêm do cadastro do tipo de documento', () => {
-    const regrasDeComprovacao = comando(rascunho(exigencia()));
-    expect(regrasDeComprovacao[0].documento?.requisitos?.formatosPermitidos).toEqual([
-      { formato: 'PDF', tamanhoMaximoBytesMax: null },
-      { formato: 'JPEG', tamanhoMaximoBytesMax: null },
-      { formato: 'PNG', tamanhoMaximoBytesMax: null },
-    ]);
-    expect(regrasDeComprovacao[0].documento?.requisitos?.tamanhoMaximoBytes).toBe(5 * 1024 * 1024);
+  it('mantém os limites do cadastro no rascunho e envia sua herança', () => {
+    const documento = exigencia();
+    expect(documento.formatosPermitidos).toEqual({
+      tipo: 'lista',
+      itens: ['PDF', 'JPEG', 'PNG'].map((formato) => ({ formato, tamanhoMaximoBytes: null })),
+    });
+    expect(documento.tamanhoMaximoBytes).toBe(5 * 1024 * 1024);
+    expect(comando(rascunho(documento))[0].documento?.requisitos).toMatchObject({
+      formatosPermitidos: null,
+      tamanhoMaximoBytes: null,
+      formatosHerdados: true,
+      tamanhoHerdado: true,
+    });
   });
-
-  it('tipo sem restrição declarada aceita qualquer formato, sem teto', () => {
-    const regrasDeComprovacao = comando(rascunho(exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO')));
-    expect(regrasDeComprovacao[0].documento?.requisitos?.formatosPermitidos).toBe('QUALQUER');
-    expect(regrasDeComprovacao[0].documento?.requisitos?.tamanhoMaximoBytes).toBeNull();
+  it('mantém o rascunho sem restrição e envia a herança dos limites', () => {
+    const documento = exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO');
+    expect(documento.formatosPermitidos).toEqual({ tipo: 'qualquer' });
+    expect(documento.tamanhoMaximoBytes).toBeNull();
+    expect(comando(rascunho(documento))[0].documento?.requisitos).toMatchObject({
+      formatosPermitidos: null,
+      tamanhoMaximoBytes: null,
+      formatosHerdados: true,
+      tamanhoHerdado: true,
+    });
   });
 
   it('a obrigatoriedade e a consequência acompanham a exigência', () => {

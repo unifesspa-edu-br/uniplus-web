@@ -165,7 +165,7 @@ describe('FasePassoComponent', () => {
       detectar();
 
       const declarada = exigencias().exigenciaDoDocumento(ID_CPF);
-      // O cadastro diz "pdf,jpg"; o contrato da exigência fala PDF e JPEG.
+      // O cadastro e a exigência usam os mesmos códigos de formato.
       expect(declarada.formatosPermitidos).toEqual({
         tipo: 'lista',
         itens: ['PDF', 'JPEG'].map((formato) => ({ formato, tamanhoMaximoBytes: null })),
@@ -173,7 +173,7 @@ describe('FasePassoComponent', () => {
       expect(declarada.tamanhoMaximoBytes).toBe(10 * 1024 * 1024);
     });
 
-    it('a conversão para o comando preserva o que veio do cadastro', () => {
+    it('mantém os limites do cadastro no rascunho e envia sua herança', () => {
       comCronograma(fase({}));
       documentos().escolherDocumento(ID_CPF);
       documentos().acrescentarDocumento();
@@ -186,13 +186,18 @@ describe('FasePassoComponent', () => {
         formulariosPorFase: new Map([['AVALIACAO', ['AVALIACAO']]]),
       }).regras;
 
-      expect(regrasDeComprovacao[0].documento?.requisitos?.formatosPermitidos).toEqual([
-        { formato: 'PDF', tamanhoMaximoBytesMax: null },
-        { formato: 'JPEG', tamanhoMaximoBytesMax: null },
-      ]);
-      expect(regrasDeComprovacao[0].documento?.requisitos?.tamanhoMaximoBytes).toBe(
-        10 * 1024 * 1024,
-      );
+      const declarada = exigencias().exigenciaDoDocumento(ID_CPF);
+      expect(declarada.formatosPermitidos).toEqual({
+        tipo: 'lista',
+        itens: ['PDF', 'JPEG'].map((formato) => ({ formato, tamanhoMaximoBytes: null })),
+      });
+      expect(declarada.tamanhoMaximoBytes).toBe(10 * 1024 * 1024);
+      expect(regrasDeComprovacao[0].documento?.requisitos).toMatchObject({
+        formatosPermitidos: null,
+        tamanhoMaximoBytes: null,
+        formatosHerdados: true,
+        tamanhoHerdado: true,
+      });
     });
 
     it('não inventa restrição para tipo cujo cadastro não declara nenhuma', () => {

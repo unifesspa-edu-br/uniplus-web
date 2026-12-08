@@ -1,3 +1,4 @@
+import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 import type { CategoriaDocumentoDto, TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 
 import type { DocumentoDefinicao, DocumentoGrupo } from '../../processo-seletivo.models';
@@ -48,15 +49,12 @@ function definicaoDoDocumento(tipo: TipoDocumentoDto): DocumentoDefinicao {
   };
 }
 
-/** Os formatos e o tamanho que o cadastro declara, só com as partes presentes; `null` sem nenhuma. */
 function formatosDe(tipo: TipoDocumentoDto): string | null {
-  const formatos = tipo.formatosAceitos?.trim() ?? '';
-  const tamanho = tipo.tamanhoMaximoMb;
   const partes = [
-    formatos === '' ? null : `Formatos aceitos: ${formatos}.`,
-    tamanho !== null && tamanho !== undefined && tamanho > 0
-      ? `Até ${tamanho.toLocaleString('pt-BR')} MB.`
+    tipo.formatosAceitos?.length ? `Formatos aceitos: ${tipo.formatosAceitos.join(', ')}.` : null,
+    tipo.tamanhoMaximoBytes != null
+      ? `Até ${formatarTamanhoDeArquivo(tipo.tamanhoMaximoBytes)}.`
       : null,
   ].filter((parte) => parte !== null);
-  return partes.length === 0 ? null : partes.join(' ');
+  return partes.length ? partes.join(' ') : null;
 }

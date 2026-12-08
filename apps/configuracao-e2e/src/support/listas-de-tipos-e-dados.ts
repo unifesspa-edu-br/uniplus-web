@@ -134,7 +134,12 @@ const DETALHE_DO_DADO = {
 const DETALHE_DO_TIPO = {
   descricao: 'Laudo que complementa o pedido de atendimento especializado.',
   dado: null,
-  tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf,jpg,png,tiff', tamanhoMaximoMb: 10 },
+  tipoDocumento: {
+    categoria: 'SAUDE',
+    formatosAceitos: ['PDF', 'JPEG', 'PNG'],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
+  },
 };
 
 /** O detalhe do item aguardando a decisão, sem manifestação vigente. */

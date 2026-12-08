@@ -18494,13 +18494,16 @@
             ]
           },
           "formatosAceitos": {
-            "type": "string",
-            "description": "Formatos separados por v\u00EDrgula, por exemplo PDF ou JPEG, PNG."
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatoDoTipoDeDocumentoCodigo"
+            },
+            "description": "C\u00F3digos dos formatos aceitos: PDF, JPEG, PNG, DOCX, ODT, XLSX ou ODS."
           },
           "tamanhoMaximoBytes": {
             "type": "integer",
-            "description": "Tamanho m\u00E1ximo do arquivo em bytes.",
-            "format": "int32"
+            "description": "Tamanho m\u00E1ximo do arquivo em bytes, de 1 byte at\u00E9 20 MB.",
+            "format": "int64"
           },
           "classificacaoProtecao": {
             "oneOf": [
@@ -20671,13 +20674,16 @@
             ]
           },
           "formatosAceitos": {
-            "type": "string",
-            "description": "Formatos separados por v\u00EDrgula, por exemplo PDF ou JPEG, PNG."
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatoDoTipoDeDocumentoCodigo"
+            },
+            "description": "C\u00F3digos dos formatos aceitos: PDF, JPEG, PNG, DOCX, ODT, XLSX ou ODS."
           },
           "tamanhoMaximoBytes": {
             "type": "integer",
-            "description": "Tamanho m\u00E1ximo do arquivo em bytes.",
-            "format": "int32"
+            "description": "Tamanho m\u00E1ximo do arquivo em bytes, de 1 byte at\u00E9 20 MB.",
+            "format": "int64"
           },
           "classificacaoProtecao": {
             "oneOf": [
@@ -21976,11 +21982,14 @@
             "type": "string"
           },
           "formatosAceitos": {
-            "type": "string"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatoDoTipoDeDocumentoCodigo"
+            }
           },
           "tamanhoMaximoBytes": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64"
           },
           "tamanhoMaximoFormatado": {
             "type": "string"
@@ -22810,6 +22819,19 @@
         ],
         "type": "string",
         "description": "- \u0060PDF\u0060: PDF\n- \u0060DOCX\u0060: DOCX\n- \u0060XLSX\u0060: XLSX\n- \u0060ODT\u0060: ODT\n- \u0060ODS\u0060: ODS"
+      },
+      "FormatoDoTipoDeDocumentoCodigo": {
+        "enum": [
+          "PDF",
+          "JPEG",
+          "PNG",
+          "DOCX",
+          "ODT",
+          "XLSX",
+          "ODS"
+        ],
+        "type": "string",
+        "description": "- \u0060PDF\u0060: Documento PDF\n- \u0060JPEG\u0060: Imagem JPEG\n- \u0060PNG\u0060: Imagem PNG\n- \u0060DOCX\u0060: Documento Word\n- \u0060ODT\u0060: Documento OpenDocument\n- \u0060XLSX\u0060: Planilha Excel\n- \u0060ODS\u0060: Planilha OpenDocument"
       },
       "FormatoPedagogico": {
         "required": [
@@ -25817,7 +25839,8 @@
       "RequisitosDoDocumentoDoModeloDto": {
         "required": [
           "prazoDeEmissao",
-          "validade"
+          "validade",
+          "formatosPermitidos"
         ],
         "type": "object",
         "properties": {
@@ -25840,6 +25863,15 @@
                 "$ref": "#/components/schemas/ValidadeDoDocumentoDoModeloDto"
               }
             ]
+          },
+          "formatosPermitidos": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -25865,6 +25897,16 @@
                 "$ref": "#/components/schemas/ValidadeDoDocumentoDoModeloInput"
               }
             ]
+          },
+          "formatosPermitidos": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Formatos pr\u00F3prios da exig\u00EAncia ao aplicar o modelo. A Sele\u00E7\u00E3o confere os c\u00F3digos e, se ausentes, usa o padr\u00E3o do tipo."
           }
         }
       },
@@ -26755,11 +26797,14 @@
             "type": "string"
           },
           "formatosAceitos": {
-            "type": "string"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatoDoTipoDeDocumentoCodigo"
+            }
           },
           "tamanhoMaximoBytes": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64"
           },
           "tamanhoMaximoFormatado": {
             "type": "string"

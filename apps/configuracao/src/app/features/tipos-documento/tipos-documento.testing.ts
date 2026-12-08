@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
@@ -66,8 +67,9 @@ export const rg: TipoDocumentoDto = {
   nome: 'Registro Geral',
   descricao: 'Documento de identificação civil.',
   categoria: 'IDENTIFICACAO',
-  formatosAceitos: 'pdf,jpg',
-  tamanhoMaximoMb: 10,
+  formatosAceitos: [Formato.PDF, Formato.JPEG],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
 
   ...PROTECAO_PREENCHIDA,
   classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
@@ -99,8 +101,9 @@ export const laudo: TipoDocumentoDto = {
   nome: 'Laudo médico — PcD',
   descricao: null,
   categoria: 'SAUDE',
-  formatosAceitos: null,
-  tamanhoMaximoMb: null,
+  formatosAceitos: [Formato.PDF],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
 
   criadoEm: '2026-06-11T12:00:00Z',
 };
@@ -112,7 +115,7 @@ export const diploma: TipoDocumentoDto = {
   codigo: 'DIPLOMA_GRADUACAO',
   nome: 'Diploma de graduação',
   categoria: 'TITULACAO_EXPERIENCIA',
-  formatosAceitos: 'pdf',
+  formatosAceitos: [Formato.PDF],
   criadoEm: '2026-08-30T12:00:00Z',
 };
 
@@ -311,6 +314,8 @@ export class PaginaDosTiposDocumento {
     await this.acionar(this.novo());
     this.preencher('nome', 'Declaração de renda');
     this.preencher('categoria', 'RENDA');
+    this.elemento<HTMLInputElement>('#cfg-tdoc-formato-PDF').click();
+    this.preencher('tamanhoMaximoMb', '10');
     this.preencher('classificacaoProtecao', PROTECAO_PREENCHIDA.classificacaoProtecao);
     await this.propagar();
     this.preencher('hipoteseLegal', PROTECAO_PREENCHIDA.hipoteseLegal);

@@ -43,7 +43,8 @@ export function marcarRecusaDoServidor(
 export function descartarRecusasDoServidor(controle: AbstractControl): void {
   if (controle instanceof FormGroup || controle instanceof FormArray) {
     Object.values(controle.controls).forEach(descartarRecusasDoServidor);
-  } else if (controle.hasError('backend')) {
+  }
+  if (controle.hasError('backend')) {
     controle.updateValueAndValidity({ emitEvent: false });
   }
 }

@@ -1,41 +1,76 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatosDeclarados } from './arquivo-da-exigencia';
+import { limitesDoArquivo } from './arquivo-da-exigencia';
 import { exigenciaNova } from './exigencias-documentais';
 import { ID_CONTRACHEQUE, comando, rascunho } from './exigencias.testing';
 
-describe('teto de tamanho', () => {
-  /**
-   * O contrato recebe o teto como `int32`; o cadastro não limita o valor em MB. Acima do que
-   * o campo comporta, a gravação da estrutura de regras inteira voltaria 400 por causa de um documento.
-   */
-  it('omite o teto que não cabe no inteiro de 32 bits', () => {
-    const regrasPrincipais = comando(
-      rascunho(exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO', { tamanhoMaximoMb: 4096 })),
-    );
-    expect(regrasPrincipais[0].documento?.requisitos?.tamanhoMaximoBytes).toBeNull();
+describe('limites herdados do catálogo', () => {
+  it('preserva o tamanho do catálogo em bytes e a origem de cada limite', () => {
+    const documento = exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO', {
+      formatosAceitos: ['PDF'],
+      tamanhoMaximoBytes: 512 * 1024,
+    });
+    const regras = comando(rascunho(documento));
+    expect(regras[0].documento?.requisitos).toMatchObject({
+      tamanhoMaximoBytes: null,
+      formatosHerdados: true,
+      tamanhoHerdado: true,
+    });
   });
 
-  it('mantém o teto que cabe', () => {
-    const regrasPrincipais = comando(
-      rascunho(exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO', { tamanhoMaximoMb: 5 })),
-    );
-    expect(regrasPrincipais[0].documento?.requisitos?.tamanhoMaximoBytes).toBe(5 * 1024 * 1024);
+  it('mostra o tamanho grande do catálogo e envia herança sem número', () => {
+    const tamanho = 2_147_483_648;
+    const documento = exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO', {
+      tamanhoMaximoBytes: tamanho,
+    });
+    expect(documento.tamanhoMaximoBytes).toBe(tamanho);
+    expect(comando(rascunho(documento))[0].documento?.requisitos).toMatchObject({
+      tamanhoMaximoBytes: null,
+      tamanhoHerdado: true,
+    });
+  });
+
+  it('pede herança mesmo quando o catálogo não declara restrições', () => {
+    const documento = exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO');
+    expect(comando(rascunho(documento))[0].documento?.requisitos).toMatchObject({
+      formatosPermitidos: null,
+      tamanhoMaximoBytes: null,
+      formatosHerdados: true,
+      tamanhoHerdado: true,
+    });
+  });
+
+  it('solicita os dois limites herdados mesmo sem tamanho no catálogo', () => {
+    const documento = exigenciaNova(ID_CONTRACHEQUE, 'HABILITACAO', { formatosAceitos: ['PDF'] });
+    const regras = comando(rascunho(documento));
+    expect(regras[0].documento?.requisitos).toMatchObject({
+      tamanhoMaximoBytes: null,
+      formatosHerdados: true,
+      tamanhoHerdado: true,
+    });
   });
 });
 
-describe('formatosDeclarados', () => {
-  it('traduz as grafias do cadastro para o vocabulário do contrato', () => {
-    expect(formatosDeclarados('PDF, jpg; PNG').tokens).toEqual(['PDF', 'JPEG', 'PNG']);
+describe('formatos herdados', () => {
+  it('preserva os códigos do catálogo', () => {
+    expect(
+      limitesDoArquivo({ formatosAceitos: ['PDF', 'JPEG', 'PNG'] }).formatosPermitidos,
+    ).toEqual({
+      tipo: 'lista',
+      itens: ['PDF', 'JPEG', 'PNG'].map((formato) => ({ formato, tamanhoMaximoBytes: null })),
+    });
   });
 
-  it('reporta o formato que o contrato não expressa em vez de descartá-lo', () => {
-    const { tokens, naoExpressos } = formatosDeclarados('PDF, TIFF');
-    expect(tokens).toEqual(['PDF']);
-    expect(naoExpressos).toEqual(['TIFF']);
+  it('preserva formatos de documento fora dos formatos de envio', () => {
+    expect(limitesDoArquivo({ formatosAceitos: ['DOCX'] }).formatosPermitidos).toEqual({
+      tipo: 'lista',
+      itens: [{ formato: 'DOCX', tamanhoMaximoBytes: null }],
+    });
   });
 
   it('cadastro sem restrição não declara formato nenhum', () => {
-    expect(formatosDeclarados(null).tokens).toEqual([]);
+    expect(limitesDoArquivo({ formatosAceitos: null }).formatosPermitidos).toEqual({
+      tipo: 'qualquer',
+    });
   });
 });

@@ -189,6 +189,10 @@ function criteriosDoComprovanteLidos(
     ...lerPrazoEValidade(requisitos, codigoPorFaseId),
     formatosPermitidos: lerFormatosAceitos(requisitos.formatosPermitidos),
     tamanhoMaximoBytes: requisitos.tamanhoMaximoBytes,
+    ...(requisitos.formatosHerdados !== undefined && {
+      formatosHerdados: requisitos.formatosHerdados,
+    }),
+    ...(requisitos.tamanhoHerdado !== undefined && { tamanhoHerdado: requisitos.tamanhoHerdado }),
   };
 }
 

@@ -119,30 +119,68 @@
         }
       </label>
 
-      <fieldset class="field form-grid__full">
-        <legend class="field__label">Formatos aceitos</legend>
+      @let erroFormatos = erroDoCampo('formatosAceitos');
+      <fieldset
+        class="field form-grid__full"
+        formGroupName="formatosAceitos"
+        [class.is-error]="erroFormatos"
+        [attr.aria-describedby]="
+          erroFormatos ? 'cfg-tdoc-formatos-dica cfg-tdoc-formatos-erro' : 'cfg-tdoc-formatos-dica'
+        "
+      >
+        <legend class="field__label is-required">Formatos aceitos</legend>
+        <span class="field__hint" id="cfg-tdoc-formatos-dica">Selecione ao menos um formato.</span>
         <div class="cfg-tipo-documento-formatos">
           @for (opcao of formatos; track opcao.key) {
             <label class="checkbox">
-              <input type="checkbox" [formControlName]="opcao.key" />
+              <input
+                type="checkbox"
+                [formControlName]="opcao.key"
+                [id]="'cfg-tdoc-formato-' + opcao.key"
+                [attr.aria-invalid]="erroFormatos ? 'true' : null"
+                [attr.aria-describedby]="erroFormatos ? 'cfg-tdoc-formatos-erro' : null"
+              />
               <span class="checkbox__box"></span>
               {{ opcao.label }}
             </label>
           }
         </div>
-        <span class="field__hint">
-          Orientativo — extensões de arquivo aceitas para o upload deste documento.
-        </span>
+        @if (erroFormatos) {
+          <span class="field__error" id="cfg-tdoc-formatos-erro">{{ erroFormatos }}</span>
+        }
       </fieldset>
+
+      @if (formatosLegados().length) {
+        @let erroSubstituicao = erroDoCampo('confirmarSubstituicaoDosFormatos');
+        <div class="field form-grid__full" [class.is-error]="erroSubstituicao">
+          <label class="checkbox">
+            <input
+              type="checkbox"
+              formControlName="confirmarSubstituicaoDosFormatos"
+              [attr.aria-invalid]="erroSubstituicao ? 'true' : null"
+              [attr.aria-describedby]="erroSubstituicao ? 'cfg-tdoc-substituicao-erro' : null"
+            />
+            <span class="checkbox__box" aria-hidden="true"></span>
+            Substituir formatos desconhecidos ({{ formatosLegados().join(', ') }}) pelos formatos
+            marcados
+          </label>
+          @if (erroSubstituicao) {
+            <span class="field__error" id="cfg-tdoc-substituicao-erro"
+              >Confirme a substituição para salvar.</span
+            >
+          }
+        </div>
+      }
 
       @let erroTamanho = erroDoCampo('tamanhoMaximoMb');
       <label class="field" [class.is-error]="erroTamanho">
-        <span class="field__label">Tamanho máximo (MB)</span>
+        <span class="field__label is-required">Tamanho máximo (MB)</span>
         <input
           class="input"
           type="number"
-          min="1"
-          step="1"
+          [min]="tamanhoMinimoMb"
+          step="any"
+          aria-required="true"
           formControlName="tamanhoMaximoMb"
           [attr.aria-invalid]="erroTamanho ? 'true' : null"
           [attr.aria-describedby]="
@@ -150,7 +188,7 @@
           "
         />
         <span class="field__hint" id="cfg-tdoc-tamanho-dica"
-          >Quando informado, deve ser um inteiro positivo (≥ 1).</span
+          >Informe o limite em MB, até {{ tamanhoMaximoMb }} MB. Para 512 KB, use 0,5 MB.</span
         >
         @if (erroTamanho) {
           <span class="field__error" id="cfg-tdoc-tamanho-erro">{{ erroTamanho }}</span>

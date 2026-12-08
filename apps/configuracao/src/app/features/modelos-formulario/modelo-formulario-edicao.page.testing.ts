@@ -207,7 +207,7 @@ export const modelo: ModeloFormularioView = {
             consequenciaDoDescumprimento: null,
             basesLegais: [],
           },
-          requisitos: { prazoDeEmissao: null, validade: null },
+          requisitos: { prazoDeEmissao: null, validade: null, formatosPermitidos: null },
           porOpcao: null,
         },
       ],

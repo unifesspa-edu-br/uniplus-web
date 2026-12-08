@@ -52,6 +52,8 @@ async function tipoSolicitado(nome: string, codigo: string): Promise<string> {
         codigo,
         nome,
         categoria: categorias.corpo[0]?.codigo,
+        formatosAceitos: ['PDF'],
+        tamanhoMaximoBytes: 10 * 1024 * 1024,
         classificacaoProtecao: 'INTERNO',
         hipoteseLegal: 'CUMPRIMENTO_OBRIGACAO_LEGAL',
         finalidadeTratamento: 'Conferência de documento complementar do atendimento especializado.',

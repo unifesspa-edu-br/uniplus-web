@@ -63,6 +63,7 @@ function manterOuPrimeira(
           [posicao]="$index + 1"
           [fases]="fases()"
           [tipos]="tipos()"
+          [formatosOferecidos]="formatos()"
           [consequenciasOferecidas]="consequencias()"
           [dados]="dados()"
           [citaveis]="citaveis()"
@@ -130,6 +131,7 @@ export class EditorDeDocumentosExigidosComponent {
   readonly fases = input.required<readonly OpcaoDoDocumento[]>();
   /** Os tipos de documento do cadastro, pelo código. */
   readonly tipos = input.required<readonly OpcaoDoDocumento[]>();
+  readonly formatos = input<readonly OpcaoDoDocumento[]>([]);
   /** As consequências do indeferimento que a API oferece. */
   readonly consequencias = input.required<readonly ConsequenciaDoDescumprimento[]>();
   /** Os dados que a condição pode citar: os que o modelo coleta, deriva ou conhece antes. */

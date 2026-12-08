@@ -81,6 +81,8 @@ export interface CriteriosDoComprovante {
   /** O contrato aceita a string QUALQUER ou uma lista de formatos declarados. */
   readonly formatosPermitidos: FormatosAceitos;
   readonly tamanhoMaximoBytes: number | null;
+  readonly formatosHerdados?: boolean;
+  readonly tamanhoHerdado?: boolean;
 }
 
 /**

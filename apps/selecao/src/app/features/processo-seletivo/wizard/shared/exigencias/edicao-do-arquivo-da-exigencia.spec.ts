@@ -28,6 +28,13 @@ describe('edição do arquivo da exigência', () => {
     expect(tamanhoDoFormatoInvalido(null, 1024)).toBe(false);
   });
 
+  it('aceita 20 MB e recusa valores maiores no geral e por formato', () => {
+    const limite = 20 * 1024 * 1024;
+    expect(tamanhoDoFormatoInvalido(limite, null)).toBe(false);
+    expect(tamanhoDoFormatoInvalido(limite + 1, null)).toBe(true);
+    expect(tamanhoDoFormatoInvalido(limite + 1, limite + 2)).toBe(true);
+  });
+
   it('mantém uma única entrada ao selecionar o mesmo formato novamente', () => {
     const formatos = selecionarFormato(aceitarQualquerFormato(), 'PDF');
     expect(selecionarFormato(formatos, 'PDF')).toEqual(formatos);
@@ -37,6 +44,6 @@ describe('edição do arquivo da exigência', () => {
     expect(tamanhoDoFormatoInvalido(0, null)).toBe(true);
     expect(tamanhoDoFormatoInvalido(1.5, null)).toBe(true);
     expect(tamanhoDoFormatoInvalido(2_147_483_648, null)).toBe(true);
-    expect(tamanhoDoFormatoInvalido(2_147_483_647, null)).toBe(false);
+    expect(tamanhoDoFormatoInvalido(20 * 1024 * 1024, null)).toBe(false);
   });
 });

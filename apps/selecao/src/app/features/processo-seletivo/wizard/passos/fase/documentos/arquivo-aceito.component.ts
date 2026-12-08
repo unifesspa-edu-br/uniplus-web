@@ -1,3 +1,4 @@
+import { BYTES_POR_MEGABYTE, mensagemDoLimiteDeDocumento } from '@uniplus/shared-utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import {
   acompanharLeitura,
@@ -12,19 +14,20 @@ import {
   RecusaDoCampoComponent,
 } from '@uniplus/shared-ui/components';
 import type { RecusaDaExigencia } from '../../../shared/exigencias/gravacao-das-exigencias-documentais.service';
+import { FormatoPermitidoCodigo } from '@uniplus/shared-data/selecao';
 import type { FormatosAceitos } from '../../../processo-seletivo.models';
 import {
+  acimaDoLimiteDeDocumento,
   aceitarQualquerFormato,
   definirTamanhoDoFormato,
   retirarFormato,
   selecionarFormato,
   tamanhoDoFormatoInvalido,
+  tamanhoMaiorQueExigencia,
 } from '../../../shared/exigencias/edicao-do-arquivo-da-exigencia';
 import { CatalogoDosFormatosPermitidos } from '../../cronograma/catalogos/catalogo-dos-formatos-permitidos.service';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { RecusasDasExigencias } from './recusas-das-exigencias.service';
-
-const BYTES_POR_MEGABYTE = 1024 * 1024;
 
 @Component({
   selector: 'sel-arquivo-aceito',
@@ -48,6 +51,7 @@ export class ArquivoAceitoComponent {
   readonly faseCodigo = input<string>();
   readonly idBase = input.required<string>();
   readonly desabilitado = input(false);
+  protected readonly faltaFormatoMarcado = signal(false);
   private readonly caminho = 'documento.requisitos.formatosPermitidos';
   private readonly caminhoDoTamanho = 'documento.requisitos.tamanhoMaximoBytes';
 
@@ -96,10 +100,12 @@ export class ArquivoAceitoComponent {
   alternar(formato: string, evento: Event): void {
     const marcado = (evento.target as HTMLInputElement).checked;
     const formatos = this.formatos();
+    this.faltaFormatoMarcado.set(false);
     this.gravarFormatos(
       marcado ? selecionarFormato(formatos, formato) : retirarFormato(formatos, formato),
       this.caminho,
     );
+    (evento.target as HTMLInputElement).checked = this.selecionado(formato);
   }
 
   caminhoDoFormato(formato: string): string {
@@ -135,10 +141,41 @@ export class ArquivoAceitoComponent {
     );
   }
 
+  protected readonly formatosQueExigemEscolha = computed(() =>
+    this.formatosHerdados() ? this.exigencias.formatosForaDoContrato(this.documentoId()) : [],
+  );
+
+  protected confirmarFormatosProprios(): void {
+    this.gravarFormatos(this.formatos(), this.caminho);
+  }
+
+  private formatosCompativeis(formatos: FormatosAceitos): FormatosAceitos {
+    if (formatos.tipo !== 'lista') return formatos;
+    const permitidos: readonly string[] = Object.values(FormatoPermitidoCodigo);
+    const visiveis = this.catalogo.formatos().map((opcao) => opcao.codigo);
+    return {
+      tipo: 'lista',
+      itens: formatos.itens.filter(
+        (item) =>
+          permitidos.includes(item.formato) &&
+          visiveis.includes(item.formato as FormatoPermitidoCodigo),
+      ),
+    };
+  }
+
+  formatosHerdados(): boolean {
+    return this.exigencias.exigenciaDoDocumento(this.documentoId()).formatosHerdados === true;
+  }
+
+  tamanhoHerdado(): boolean {
+    return this.exigencias.exigenciaDoDocumento(this.documentoId()).tamanhoHerdado === true;
+  }
+
   definirTamanhoDaExigencia(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     this.exigencias.escreverExigencia(this.documentoId(), {
       tamanhoMaximoBytes: this.emBytes(valor),
+      tamanhoHerdado: valor === '',
     });
     this.recusas?.limparCampo(this.documentoId(), this.caminhoDoTamanho, this.faseCodigo());
   }
@@ -153,16 +190,44 @@ export class ArquivoAceitoComponent {
   }
 
   tamanhoDaExigenciaInvalido(): boolean {
-    return tamanhoDoFormatoInvalido(this.tamanho(), null);
+    return !this.tamanhoHerdado() && tamanhoDoFormatoInvalido(this.tamanho(), null);
   }
 
   tamanhoInvalido(formato: string): boolean {
     return tamanhoDoFormatoInvalido(this.tamanhoDoFormato(formato), this.tamanho());
   }
 
+  readonly acimaDoLimite = acimaDoLimiteDeDocumento;
+
+  mensagemDoLimite(tamanho: number | null): string {
+    return mensagemDoLimiteDeDocumento((tamanho ?? 0) / BYTES_POR_MEGABYTE);
+  }
+
+  formatoAcimaDaExigencia(formato: string): boolean {
+    return tamanhoMaiorQueExigencia(this.tamanhoDoFormato(formato), this.tamanho());
+  }
+
   private gravarFormatos(formatosPermitidos: FormatosAceitos, campo: string): void {
-    this.exigencias.escreverExigencia(this.documentoId(), { formatosPermitidos });
+    const compativeis = this.formatosCompativeis(formatosPermitidos);
+    if (this.listaHerdadaSemFormatos(compativeis)) {
+      this.faltaFormatoMarcado.set(true);
+      return;
+    }
+    this.faltaFormatoMarcado.set(false);
+    this.exigencias.escreverExigencia(this.documentoId(), {
+      formatosPermitidos: compativeis,
+      formatosHerdados: false,
+    });
     this.recusas?.limparCampo(this.documentoId(), campo, this.faseCodigo());
+  }
+
+  private listaHerdadaSemFormatos(formatos: FormatosAceitos): boolean {
+    return (
+      this.formatosHerdados() &&
+      this.formatos().tipo === 'lista' &&
+      formatos.tipo === 'lista' &&
+      formatos.itens.length === 0
+    );
   }
 
   private emBytes(valor: string): number | null {

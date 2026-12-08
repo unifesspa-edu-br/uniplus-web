@@ -64,6 +64,10 @@ function criteriosNoEditor(exigencia: Exigencia, fases: Fases) {
     validade: validadeNoEditor(exigencia.validade, fases),
     formatosPermitidos: formatosNoEditor(exigencia.formatosPermitidos),
     tamanhoMaximoBytes: exigencia.tamanhoMaximoBytes ?? null,
+    ...(exigencia.formatosHerdados !== undefined && {
+      formatosHerdados: exigencia.formatosHerdados,
+    }),
+    ...(exigencia.tamanhoHerdado !== undefined && { tamanhoHerdado: exigencia.tamanhoHerdado }),
   };
 }
 

@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
@@ -48,7 +49,12 @@ const detalhe: DetalheDaProtecaoDoCatalogoDto = {
   },
   descricao: 'Laudo complementar.',
   dado: null,
-  tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf', tamanhoMaximoMb: 10 },
+  tipoDocumento: {
+    categoria: 'SAUDE',
+    formatosAceitos: [Formato.PDF],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
+  },
   atos: [],
   manifestacoesVigentes: [],
 };

@@ -78,10 +78,12 @@ function validadeDoModelo(validade: ValidadeDoModelo): ValidadeDoDocumento {
 function requisitosDoModelo({
   prazoDeEmissao,
   validade,
+  formatosPermitidos,
 }: RequisitosDoModelo): RequisitosDoDocumento {
   return {
     prazoDeEmissao: prazoDeEmissao && prazoDoModelo(prazoDeEmissao),
     validade: validade && validadeDoModelo(validade),
+    ...(formatosPermitidos && { formatosPermitidos }),
   };
 }
 
@@ -133,10 +135,11 @@ function requisitosParaOModelo(
   requisitos: RequisitosDoDocumento | null | undefined,
 ): RequisitosParaOModelo | null {
   if (!requisitos) return null;
-  const { prazoDeEmissao, validade } = requisitos;
+  const { prazoDeEmissao, validade, formatosPermitidos } = requisitos;
   return {
     prazoDeEmissao: prazoDeEmissao && prazoParaOModelo(prazoDeEmissao),
     validade: validade && validadeParaOModelo(validade),
+    ...(formatosPermitidos && { formatosPermitidos }),
   };
 }
 

@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -20,8 +21,9 @@ const tipo = (id: string, protecaoAprovada: boolean): TipoDocumentoDto => ({
   nome: id,
   descricao: null,
   categoria: 'SAUDE',
-  formatosAceitos: null,
-  tamanhoMaximoMb: null,
+  formatosAceitos: [Formato.PDF],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
 
   classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.SENSIVEL, 'Sensível'),
   finalidadeTratamento: 'Conferir o laudo do candidato.',

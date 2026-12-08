@@ -42,7 +42,14 @@ export async function criarTipoDoModelo(): Promise<CenarioDoModelo> {
   const tipo = `Tipo E2E ${sufixo}`;
   const categoria = await primeiraCategoria();
   const criado = await chamarApi<string>(PERSONA, 'POST', `${ADMIN}/tipos-documento`, {
-    corpo: { codigo: `E2E_${sufixo.toUpperCase()}`, nome: tipo, categoria, ...PROTECAO_DO_TIPO },
+    corpo: {
+      codigo: `E2E_${sufixo.toUpperCase()}`,
+      nome: tipo,
+      categoria,
+      formatosAceitos: ['PDF', 'DOCX'],
+      tamanhoMaximoBytes: 10 * 1024 * 1024,
+      ...PROTECAO_DO_TIPO,
+    },
   });
   expect(criado.status, JSON.stringify(criado.corpo)).toBe(201);
   return { nome, tipo, tipoId: criado.corpo };

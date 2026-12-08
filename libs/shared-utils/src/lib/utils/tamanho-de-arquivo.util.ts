@@ -1,5 +1,5 @@
 const BYTES_POR_KB = 1024;
-const BYTES_POR_MB = BYTES_POR_KB * 1024;
+export const BYTES_POR_MEGABYTE = BYTES_POR_KB * 1024;
 
 /**
  * Tamanho legível em pt-BR (B, KB ou MB, com até uma casa decimal); sem número, "tamanho indisponível".
@@ -15,7 +15,7 @@ export function formatarTamanhoDeArquivo(
 
   const tamanhoEmKbArredondado = Math.round((bytes / BYTES_POR_KB) * 10) / 10;
   if (tamanhoEmKbArredondado < BYTES_POR_KB) return `${numeroDoTamanho(tamanhoEmKbArredondado)} KB`;
-  return `${numeroDoTamanho(bytes / BYTES_POR_MB)} MB`;
+  return `${numeroDoTamanho(bytes / BYTES_POR_MEGABYTE)} MB`;
 }
 
 function numeroDoTamanho(valor: number): string {

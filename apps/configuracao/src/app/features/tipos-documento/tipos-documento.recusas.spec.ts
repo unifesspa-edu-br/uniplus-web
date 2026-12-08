@@ -77,7 +77,7 @@ describe('TiposDocumentoPage — recusas do servidor ao salvar', () => {
     ],
     ['descricao', 'descricao', 'uniplus.configuracao.tipo_documento.descricao_tamanho'],
     [
-      'tamanhoMaximoMb',
+      'tamanhoMaximoBytes',
       'tamanhoMaximoMb',
       'uniplus.configuracao.tipo_documento.tamanho_maximo_invalido',
     ],

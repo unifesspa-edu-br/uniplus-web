@@ -42,6 +42,7 @@ export interface ValidadeDoDocumento {
 export interface RequisitosDoDocumento {
   readonly prazoDeEmissao: null | PrazoDeEmissaoDoDocumento;
   readonly validade: null | ValidadeDoDocumento;
+  readonly formatosPermitidos?: null | readonly string[];
 }
 
 /**

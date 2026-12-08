@@ -21043,7 +21043,7 @@
           "tamanhoMaximoBytes": {
             "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
             "title": "Tamanho m\u00E1ximo",
-            "description": "Tamanho m\u00E1ximo do arquivo, em bytes, para os formatos sem limite pr\u00F3prio.",
+            "description": "Tamanho m\u00E1ximo do arquivo, em bytes, at\u00E9 20 MB, para os formatos sem limite pr\u00F3prio.",
             "type": "integer",
             "minimum": 1
           },
@@ -21108,7 +21108,7 @@
                 "tamanhoMaximoBytesMax": {
                   "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
                   "title": "Tamanho m\u00E1ximo",
-                  "description": "Tamanho m\u00E1ximo do arquivo nesse formato, em bytes.",
+                  "description": "Tamanho m\u00E1ximo do arquivo nesse formato, em bytes, at\u00E9 20 MB.",
                   "type": "integer",
                   "minimum": 1
                 }
@@ -31487,6 +31487,7 @@
               "null",
               "integer"
             ],
+            "description": "Tamanho m\u00E1ximo em bytes, de 1 byte at\u00E9 20 MB; ausente ou nulo, herda o tamanho do tipo.",
             "format": "int32"
           },
           "prazoDeEmissao": {
@@ -31511,10 +31512,12 @@
           },
           "formatosHerdados": {
             "type": "boolean",
+            "description": "Para continuar herdando os formatos do tipo, envie true ou omita formatosPermitidos.",
             "default": false
           },
           "tamanhoHerdado": {
             "type": "boolean",
+            "description": "Para continuar herdando o tamanho do tipo, envie true ou omita tamanhoMaximoBytes.",
             "default": false
           }
         }

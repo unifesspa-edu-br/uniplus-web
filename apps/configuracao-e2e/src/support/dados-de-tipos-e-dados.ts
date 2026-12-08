@@ -74,8 +74,9 @@ export const TIPOS = [
     nome: 'Registro Geral',
     descricao: 'Documento de identificação civil.',
     categoria: 'IDENTIFICACAO',
-    formatosAceitos: 'pdf,jpg',
-    tamanhoMaximoMb: 10,
+    formatosAceitos: ['PDF', 'JPEG'],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
 
     criadoEm: '2026-06-10T12:00:00Z',
     protecaoAprovada: true,
@@ -87,8 +88,9 @@ export const TIPOS = [
     nome: 'Laudo médico complementar',
     descricao: null,
     categoria: 'SAUDE',
-    formatosAceitos: 'pdf,jpg,png,tiff',
-    tamanhoMaximoMb: null,
+    formatosAceitos: ['PDF', 'JPEG', 'PNG'],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
 
     criadoEm: '2026-06-11T12:00:00Z',
     protecaoAprovada: false,

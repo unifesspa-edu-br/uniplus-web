@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type {
   ClassificacaoDeProtecaoCodigo,
+  FormatoDoTipoDeDocumentoCodigo as Formato,
   HipoteseLegalTratamentoCodigo,
   TipoDocumentoDto,
 } from '@uniplus/shared-data/configuracao';
@@ -62,9 +63,9 @@ export const rgSeed: TipoDocumentoDto = {
   nome: 'Registro Geral',
   descricao: 'Documento de identificação civil.',
   categoria: 'IDENTIFICACAO',
-  formatosAceitos: 'pdf,jpg',
-  tamanhoMaximoMb: 10,
-
+  formatosAceitos: ['PDF' as Formato.PDF, 'JPEG' as Formato.JPEG],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
   ...PROTECAO_SEED,
   criadoEm: '2026-06-10T12:00:00Z',
 };
@@ -75,9 +76,9 @@ export const laudoSeed: TipoDocumentoDto = {
   nome: 'Laudo médico — PcD',
   descricao: null,
   categoria: 'SAUDE',
-  formatosAceitos: null,
-  tamanhoMaximoMb: null,
-
+  formatosAceitos: ['PDF' as Formato.PDF],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
   ...PROTECAO_SEED,
   criadoEm: '2026-06-11T12:00:00Z',
 };

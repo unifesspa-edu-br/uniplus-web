@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
   linkedSignal,
   output,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
 import { AjudaDaOpcaoComponent } from '@uniplus/shared-ui/components';
 
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
@@ -39,7 +42,12 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
 @Component({
   selector: 'insc-documento-exigido',
   standalone: true,
-  imports: [AjudaDaOpcaoComponent, EditorDeCondicoesComponent, NormasDoDocumentoComponent],
+  imports: [
+    AjudaDaOpcaoComponent,
+    EditorDeCondicoesComponent,
+    NormasDoDocumentoComponent,
+    ReactiveFormsModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="editor-formulario__item" [attr.aria-labelledby]="idDe('titulo')">
@@ -163,6 +171,31 @@ export const SEM_RECUSAS: RecusasDoDocumento = {
         </div>
       </div>
 
+      @if (formatosOferecidos().length) {
+        <fieldset
+          class="field"
+          [disabled]="disabled()"
+          [attr.aria-describedby]="idDe('formatos-ajuda')"
+        >
+          <legend class="field__label">Formatos próprios do modelo</legend>
+          <p class="field__hint" [id]="idDe('formatos-ajuda')">
+            Com todos desmarcados, vale o que o tipo de documento aceita. O envio recebe PDF, JPEG e
+            PNG; se o tipo aceitar algum outro formato, marque os formatos aqui.
+          </p>
+          @for (formato of formatosVisiveis(); track formato.codigo) {
+            <label class="checkbox">
+              <input
+                type="checkbox"
+                [id]="idDe('formato-' + formato.codigo)"
+                [formControl]="formatos.controls[formato.codigo]"
+              />
+              <span class="checkbox__box" aria-hidden="true"></span>
+              {{ formato.nome }}
+            </label>
+          }
+        </fieldset>
+      }
+
       <insc-editor-de-condicoes
         legenda="Exigido só de quem atende a condição"
         textoSemCondicao="Exigido de todo candidato."
@@ -195,6 +228,7 @@ export class DocumentoExigidoComponent {
   readonly posicao = input.required<number>();
   readonly fases = input.required<readonly OpcaoDoDocumento[]>();
   readonly tipos = input.required<readonly OpcaoDoDocumento[]>();
+  readonly formatosOferecidos = input<readonly OpcaoDoDocumento[]>([]);
   /** As consequências do descumprimento que a API oferece, com o rótulo dela. */
   readonly consequenciasOferecidas = input.required<readonly ConsequenciaDoDescumprimento[]>();
   readonly dados = input.required<readonly DadoEscolhivel[]>();
@@ -211,6 +245,60 @@ export class DocumentoExigidoComponent {
     source: () => this.documento().quando,
     computation: recopiarSeMudouPorFora,
   });
+
+  protected readonly formatos = new FormRecord<FormControl<boolean>>({});
+
+  constructor() {
+    effect(() => this.sincronizarFormatos());
+    effect(() => {
+      this.formatosOferecidos();
+      if (this.disabled()) this.formatos.disable({ emitEvent: false });
+      else this.formatos.enable({ emitEvent: false });
+    });
+    this.formatos.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.emitirFormatos());
+  }
+
+  protected readonly formatosVisiveis = computed(() => {
+    const oferecidos = this.formatosOferecidos();
+    const selecionados = this.documento().requisitos?.formatosPermitidos ?? [];
+    const antigos = selecionados.filter(
+      (codigo) => !oferecidos.some((item) => item.codigo === codigo),
+    );
+    return [
+      ...oferecidos,
+      ...antigos.map((codigo) => ({ codigo, nome: `${codigo} (não disponível para envio)` })),
+    ];
+  });
+
+  private sincronizarFormatos(): void {
+    const oferecidos = this.formatosVisiveis();
+    const selecionados = this.documento().requisitos?.formatosPermitidos ?? [];
+    for (const codigo of Object.keys(this.formatos.controls)) {
+      if (!oferecidos.some((formato) => formato.codigo === codigo))
+        this.formatos.removeControl(codigo, { emitEvent: false });
+    }
+    for (const { codigo } of oferecidos) {
+      if (!this.formatos.controls[codigo])
+        this.formatos.addControl(codigo, new FormControl(false, { nonNullable: true }), {
+          emitEvent: false,
+        });
+      this.formatos.controls[codigo].setValue(selecionados.includes(codigo), { emitEvent: false });
+    }
+  }
+
+  private emitirFormatos(): void {
+    const selecionados = Object.entries(this.formatos.getRawValue())
+      .filter(([, marcado]) => marcado)
+      .map(([codigo]) => codigo);
+    this.trocar({
+      requisitos: {
+        prazoDeEmissao: null,
+        validade: null,
+        ...this.documento().requisitos,
+        formatosPermitidos: selecionados.length ? selecionados : null,
+      },
+    });
+  }
 
   protected readonly basesLegais = computed(() => this.documento().basesLegais ?? []);
   protected readonly problemas = computed(() => {

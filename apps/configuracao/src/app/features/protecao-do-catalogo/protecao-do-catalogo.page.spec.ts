@@ -136,7 +136,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     expect(texto).toContain('Conferir o laudo do candidato com deficiência.');
     expect(texto).toContain('O que é o item');
     expect(texto).toContain('Laudo que complementa o pedido de atendimento especializado.');
-    expect(texto).toContain('pdf,jpg');
+    expect(texto).toContain('PDF,JPEG');
     expect(texto).toContain('10 MB');
     expect(texto).toContain('Solicitada');
     expect(texto).toContain('Código no sistema: LAUDO_MEDICO_COMPLEMENTAR');

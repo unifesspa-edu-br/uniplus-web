@@ -264,8 +264,12 @@ function requisitosParaEnvio(
 ): ItemDocumentoExigidoInput['requisitos'] {
   return {
     ...prazoEValidadeParaEnvio(documento, faseIdPorCodigo),
-    formatosPermitidos: formatosParaEnvio(documento.formatosPermitidos),
-    tamanhoMaximoBytes: documento.tamanhoMaximoBytes,
+    formatosPermitidos: documento.formatosHerdados
+      ? null
+      : formatosParaEnvio(documento.formatosPermitidos),
+    tamanhoMaximoBytes: documento.tamanhoHerdado ? null : documento.tamanhoMaximoBytes,
+    formatosHerdados: documento.formatosHerdados ?? false,
+    tamanhoHerdado: documento.tamanhoHerdado ?? false,
   };
 }
 

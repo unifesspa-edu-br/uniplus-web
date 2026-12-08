@@ -1,3 +1,4 @@
+import { BYTES_POR_MEGABYTE, TAMANHO_MAXIMO_DE_DOCUMENTO_MB } from '@uniplus/shared-utils';
 import type { FormatosAceitos } from '../../processo-seletivo.models';
 
 export function aceitarQualquerFormato(): FormatosAceitos {
@@ -29,6 +30,14 @@ export function definirTamanhoDoFormato(
   };
 }
 
+export function acimaDoLimiteDeDocumento(tamanho: number | null): boolean {
+  return tamanho !== null && tamanho > TAMANHO_MAXIMO_DE_DOCUMENTO_MB * BYTES_POR_MEGABYTE;
+}
+
+export function tamanhoMaiorQueExigencia(tamanho: number | null, limite: number | null): boolean {
+  return tamanho !== null && limite !== null && tamanho > limite;
+}
+
 export function tamanhoDoFormatoInvalido(
   tamanhoDoFormato: number | null,
   tamanhoDaExigencia: number | null,
@@ -37,7 +46,7 @@ export function tamanhoDoFormatoInvalido(
   return (
     !Number.isInteger(tamanhoDoFormato) ||
     tamanhoDoFormato <= 0 ||
-    tamanhoDoFormato > 2_147_483_647 ||
-    (tamanhoDaExigencia !== null && tamanhoDoFormato > tamanhoDaExigencia)
+    acimaDoLimiteDeDocumento(tamanhoDoFormato) ||
+    tamanhoMaiorQueExigencia(tamanhoDoFormato, tamanhoDaExigencia)
   );
 }

@@ -4686,7 +4686,7 @@ export interface components {
             readonly formatosPermitidos?: components["schemas"]["DocumentoDaConfiguracaoExigenciasFormatosPermitidos"];
             /**
              * Tamanho máximo
-             * @description Tamanho máximo do arquivo, em bytes, para os formatos sem limite próprio.
+             * @description Tamanho máximo do arquivo, em bytes, até 20 MB, para os formatos sem limite próprio.
              */
             readonly tamanhoMaximoBytes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
@@ -4738,7 +4738,7 @@ export interface components {
                 readonly formatoRotulo?: string;
                 /**
                  * Tamanho máximo
-                 * @description Tamanho máximo do arquivo nesse formato, em bytes.
+                 * @description Tamanho máximo do arquivo nesse formato, em bytes, até 20 MB.
                  */
                 readonly tamanhoMaximoBytesMax?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             }[];
@@ -8099,13 +8099,22 @@ export interface components {
         };
         readonly RequisitosDoDocumentoInput: {
             readonly formatosPermitidos?: unknown;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Tamanho máximo em bytes, de 1 byte até 20 MB; ausente ou nulo, herda o tamanho do tipo.
+             */
             readonly tamanhoMaximoBytes?: null | number;
             readonly prazoDeEmissao?: null | components["schemas"]["PrazoDeEmissaoInput"];
             readonly validade?: null | components["schemas"]["ValidadeDoDocumentoInput"];
-            /** @default false */
+            /**
+             * @description Para continuar herdando os formatos do tipo, envie true ou omita formatosPermitidos.
+             * @default false
+             */
             readonly formatosHerdados: boolean;
-            /** @default false */
+            /**
+             * @description Para continuar herdando o tamanho do tipo, envie true ou omita tamanhoMaximoBytes.
+             * @default false
+             */
             readonly tamanhoHerdado: boolean;
         };
         readonly RestricaoValorDto: {

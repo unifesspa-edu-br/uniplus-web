@@ -300,6 +300,7 @@ export {
   TipoObrigatoriedadeCodigo,
   UnidadeDoPrazoDeEmissaoCodigo,
 } from './schema';
+export { FormatoDoTipoDeDocumentoCodigo } from './schema';
 export { TiposDeDecisaoApi, type TipoDeDecisao } from './tipos-de-decisao.api';
 export {
   criarVocabulario,

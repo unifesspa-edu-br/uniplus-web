@@ -39,6 +39,33 @@ describe('textoDaRecusa', () => {
     expect(texto).toBe(`${CAUSA} ${outra}`);
   });
 
+  it('identifica cada documento com formato recusado e orienta a correção', () => {
+    const mensagem = 'O formato não é aceito. Corrija os formatos no modelo.';
+    const problema = {
+      ...problemaCom(),
+      errors: [0, 1].map((indice) => ({
+        field: `modelo.conjuntoDeDocumentos.documentosExigidos[${indice}].requisitos.formatosPermitidos`,
+        code: 'uniplus.formato.incompativel',
+        message: mensagem,
+      })),
+    };
+    const texto = textoDaRecusa(problema, i18nCom('Recusado.'));
+    expect(texto).toContain('Documento 1');
+    expect(texto).toContain('Documento 2');
+    expect(texto.match(/Corrija os formatos no modelo/g)).toHaveLength(2);
+  });
+
+  it('distingue as posições de documentos em grupos diferentes', () => {
+    const errors = [0, 1].map((grupo) => ({
+      field: `modelo.conjuntoDeDocumentos.gruposDeDocumentos[${grupo}].documentos[0].requisitos.formatosPermitidos`,
+      code: 'uniplus.formato.incompativel',
+      message: 'Formato incompatível.',
+    }));
+    const texto = textoDaRecusa({ ...problemaCom(), errors }, i18nCom('Recusado.'));
+    expect(texto).toContain('Grupo 1, documento 1');
+    expect(texto).toContain('Grupo 2, documento 1');
+  });
+
   it('mostra uma vez só o título igual ao detalhe', () => {
     const texto = textoDaRecusa(
       { ...problemaCom(), detail: 'Recusado pelo servidor.' },

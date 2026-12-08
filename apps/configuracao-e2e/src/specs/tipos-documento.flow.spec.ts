@@ -95,6 +95,8 @@ test.describe('Tipo de Documento — CRUD (#392)', () => {
     await page.locator('[formControlName="nome"]').fill('Declaração de liderança');
     await page.locator('[formControlName="categoria"]').selectOption('OUTROS');
     await preencherProtecao(page);
+    await page.getByRole('checkbox', { name: 'Documento PDF', exact: true }).press('Space');
+    await page.locator('[formControlName="tamanhoMaximoMb"]').fill('10');
     await page.getByRole('button', { name: 'Criar tipo de documento' }).click();
 
     await expect.poll(() => capturado.posts.length).toBe(1);
@@ -148,6 +150,8 @@ test.describe('Tipo de Documento — validação (#392)', () => {
     await page.locator('[formControlName="nome"]').fill('Registro Geral (dup)');
     await page.locator('[formControlName="categoria"]').selectOption('IDENTIFICACAO');
     await preencherProtecao(page);
+    await page.getByRole('checkbox', { name: 'Documento PDF', exact: true }).press('Space');
+    await page.locator('[formControlName="tamanhoMaximoMb"]').fill('10');
     await page.getByRole('button', { name: 'Criar tipo de documento' }).click();
 
     await expect(page.getByText(CODIGO_DUPLICADO_PROBLEM.title)).toBeVisible();
@@ -164,6 +168,8 @@ test.describe('Tipo de Documento — validação (#392)', () => {
     await page.locator('[formControlName="nome"]').fill('Declaração');
     await page.locator('[formControlName="categoria"]').selectOption('OUTROS');
     await preencherProtecao(page);
+    await page.getByRole('checkbox', { name: 'Documento PDF', exact: true }).press('Space');
+    await page.locator('[formControlName="tamanhoMaximoMb"]').fill('10');
     const tamanho = page.locator('[formControlName="tamanhoMaximoMb"]');
     await tamanho.fill('0');
     await tamanho.blur();
@@ -245,6 +251,8 @@ test.describe('Tipo de Documento — navegação por teclado (#392)', () => {
     await page.locator('[formControlName="nome"]').fill('Declaração via teclado');
     await page.locator('[formControlName="categoria"]').selectOption('OUTROS');
     await preencherProtecao(page);
+    await page.getByRole('checkbox', { name: 'Documento PDF', exact: true }).press('Space');
+    await page.locator('[formControlName="tamanhoMaximoMb"]').fill('10');
 
     await page.getByRole('button', { name: 'Criar tipo de documento' }).focus();
     await page.keyboard.press('Enter');

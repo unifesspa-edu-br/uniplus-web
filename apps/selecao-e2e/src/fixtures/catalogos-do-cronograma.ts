@@ -84,8 +84,9 @@ export const TIPOS_DOCUMENTO = [
     nome: NOME_DOCUMENTO,
     descricao: 'Pedido de uso do nome social nos documentos emitidos pela universidade.',
     categoria: 'IDENTIFICACAO',
-    formatosAceitos: 'pdf',
-    tamanhoMaximoMb: 10,
+    formatosAceitos: ['PDF'],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
 
     protecaoAprovada: true,
     criadoEm: '2026-08-30T12:00:00Z',

@@ -1,4 +1,4 @@
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { TAMANHO_MAXIMO_DE_DOCUMENTO_MB, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { AprovacaoDaProtecaoDto } from '@uniplus/shared-data/configuracao';
@@ -18,6 +18,7 @@ import type { CategoriasDoFormulario } from './categorias-do-formulario';
 import { TipoDocumentoAvisosComponent } from './tipo-documento-avisos.component';
 import {
   LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO,
+  TAMANHO_MAXIMO_MB_MINIMO,
   FORMATOS_ACEITOS_OPCOES,
   TipoDocumentoForm,
   mensagemDoCampo,
@@ -42,6 +43,7 @@ export class TipoDocumentoFormularioComponent {
   protected readonly ajudaDoCodigo = textoDoFormatoDoCodigo(LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO);
   readonly aberto = model.required<boolean>();
   readonly avisoDoNome = input('');
+  readonly formatosLegados = input<readonly string[]>([]);
   readonly form = input.required<FormGroup<TipoDocumentoForm>>();
   readonly modo = input.required<'criar' | 'editar'>();
   readonly erro = input.required<string | null>();
@@ -55,6 +57,8 @@ export class TipoDocumentoFormularioComponent {
   readonly salvar = output<void>();
   readonly cancelar = output<void>();
 
+  protected readonly tamanhoMinimoMb = TAMANHO_MAXIMO_MB_MINIMO;
+  protected readonly tamanhoMaximoMb = TAMANHO_MAXIMO_DE_DOCUMENTO_MB;
   protected readonly formatos = FORMATOS_ACEITOS_OPCOES;
   protected readonly classificacoes = CLASSIFICACOES_DE_PROTECAO;
   protected readonly titulo = computed(() =>
