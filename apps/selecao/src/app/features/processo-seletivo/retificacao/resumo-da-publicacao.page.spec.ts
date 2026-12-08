@@ -279,12 +279,14 @@ function responderLeitura(): void {
 }
 function prepararAnexos(pagina: PaginaDeRetificacao, fase: 'iniciando' | 'confirmado'): void {
   const publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
-  publicacao.edicao.documento.update(
+  publicacao.edicao.aplicar(
     (atual) => atual && { ...atual, etapas: [{ chave: 'etapa', nome: 'Etapa fictícia' }] },
   );
   const atual = publicacao.edicao.documento();
   if (!atual) throw new Error('Documento ausente');
-  publicacao.datas.registrar(listarDatas(atual)[0], 'inicio', true, '');
+  publicacao.edicao.datas
+    .grupo(listarDatas(atual)[0])
+    .controls.inicio.setValue({ texto: '', incompleta: true });
   publicacao.arquivos.alterarAnexos();
   publicacao.arquivos.renomearHerdado('anterior', '');
   definirAnexoNovo(publicacao.arquivos, fase);

@@ -1,4 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 
 import { reservasComAsChavesDe, type ReservasDeChaves } from '../wizard/documento/chaves-tomadas';
@@ -16,6 +18,7 @@ import {
   type DatasDaParte,
   type IdentificacaoDaData,
 } from './datas-da-retificacao';
+import { FormularioDasDatas } from './formulario-das-datas';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -38,7 +41,20 @@ export interface DataQueMudouNaBase {
 export class RetificacaoEmEdicao {
   readonly revisaoDaEdicao = signal(0);
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
-  readonly documento = signal<DocumentoDaConfiguracao | null>(null);
+  private readonly documentoInterno = signal<DocumentoDaConfiguracao | null>(null);
+  readonly documento = this.documentoInterno.asReadonly();
+  readonly datas = new FormularioDasDatas((parte, campo, texto) =>
+    this.editarData(parte, campo, texto),
+  );
+  private readonly valorDasDatas = toSignal(
+    this.datas.formulario.valueChanges.pipe(map(() => this.datas.formulario.getRawValue())),
+    { initialValue: this.datas.formulario.getRawValue() },
+  );
+  readonly faltasDasDatas = computed(() => {
+    this.valorDasDatas();
+    const documento = this.documento();
+    return documento ? this.datas.faltas(listarDatas(documento)) : [];
+  });
 
   /**
    * As chaves da versão base e as das partes criadas na edição: uma parte nova não reaproveita a
@@ -62,21 +78,22 @@ export class RetificacaoEmEdicao {
   abrir(base: VersaoBaseDaRetificacao): void {
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.base.set(base);
-    this.documento.set(base.documento);
+    this.documentoInterno.set(base.documento);
     this.reservas.set(reservasDaBase(base));
+    this.datas.redefinir(listarDatas(base.documento));
   }
 
-  trocarBase(
-    novaBase: VersaoBaseDaRetificacao,
-    incompletas: readonly IdentificacaoDaData[] = [],
-  ): readonly DataQueMudouNaBase[] {
+  trocarBase(novaBase: VersaoBaseDaRetificacao): readonly DataQueMudouNaBase[] {
+    const documento = this.documento();
+    const incompletas = documento ? this.datas.incompletas(listarDatas(documento)) : [];
     const alteracoes = this.alteracoes();
     const partes = listarDatas(novaBase.documento);
     const mudancas = compararDatas(this.base(), alteracoes, incompletas, partes);
     this.base.set(novaBase);
-    this.documento.set(novaBase.documento);
+    this.documentoInterno.set(novaBase.documento);
     this.reservas.set(reservasDaBase(novaBase));
     for (const alteracao of alteracoes) this.reaplicarData(alteracao, partes);
+    this.datas.acompanhar(listarDatas(this.documento() ?? novaBase.documento));
     return mudancas;
   }
 
@@ -84,13 +101,25 @@ export class RetificacaoEmEdicao {
     const parte = encontrarParte(alteracao, partes);
     if (!parte || valoresIguais(alteracao.depois, parte[alteracao.campo])) return;
     const valor = alteracao.depois ? campoDoInstante(alteracao.depois) : '';
-    this.aplicar(editarData(parte, alteracao.campo, valor, parte));
+    this.aplicarSemSincronizar(editarData(parte, alteracao.campo, valor, parte));
   }
 
   /** Aplica uma edição pura ao documento; sem base aberta, não há o que editar. */
   aplicar(edicao: EdicaoDoDocumento): void {
+    this.aplicarSemSincronizar(edicao);
+    const documento = this.documento();
+    if (documento) this.datas.acompanhar(listarDatas(documento));
+  }
+
+  private editarData(parte: DatasDaParte, campo: DataAlterada['campo'], texto: string): void {
+    const base = this.base();
+    const original = base && encontrarParte(parte, listarDatas(base.documento));
+    if (original) this.aplicar(editarData(parte, campo, texto, original));
+  }
+
+  private aplicarSemSincronizar(edicao: EdicaoDoDocumento): void {
     if (this.base() === null) return;
-    this.documento.update((atual) => (atual === null ? atual : edicao(atual)));
+    this.documentoInterno.update((atual) => (atual === null ? atual : edicao(atual)));
     const editado = this.documento();
     if (editado !== null)
       this.reservas.update((atuais) => atuais && reservasComAsChavesDe(atuais, editado));
@@ -101,16 +130,18 @@ export class RetificacaoEmEdicao {
     const base = this.base();
     if (base === null) return;
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
-    this.documento.set(base.documento);
+    this.documentoInterno.set(base.documento);
     this.reservas.set(reservasDaBase(base));
+    this.datas.redefinir(listarDatas(base.documento));
   }
 
   /** Esquece base e documento, quando a página passa a outro processo. */
   fechar(): void {
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.base.set(null);
-    this.documento.set(null);
+    this.documentoInterno.set(null);
     this.reservas.set(null);
+    this.datas.redefinir([]);
   }
 }
 

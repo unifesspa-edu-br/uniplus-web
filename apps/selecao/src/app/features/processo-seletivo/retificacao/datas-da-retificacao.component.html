@@ -3,7 +3,7 @@
   <p>Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados.</p>
   <ui-recusa-do-campo [recusas]="recusasEm('/cronograma/fases')" />
   <ui-recusa-do-campo [recusas]="recusasEm('/etapas')" />
-  @for (parte of partes(); track parte.parte + '-' + parte.chave + '-' + parte.revisao) {
+  @for (parte of partes(); track parte.grupo) {
     <fieldset>
       <legend>{{ nomeDaParte(parte, ': ') }}</legend>
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
@@ -14,7 +14,8 @@
             type="datetime-local"
             step="1"
             [id]="identificador(parte, campo)"
-            [value]="estado.valor(parte, campo, parte[campo] ? campoDoInstante(parte[campo]!) : '')"
+            selDataDigitada
+            [formControl]="parte.grupo.controls[campo]"
             [attr.aria-describedby]="
               recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
                 ? identificador(parte, campo) + '-recusas'
@@ -25,8 +26,6 @@
                 ? 'true'
                 : null
             "
-            (input)="alterar(parte, campo, $event)"
-            (blur)="visitar(parte, campo)"
           />
           <div [id]="identificador(parte, campo) + '-recusas'">
             <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />

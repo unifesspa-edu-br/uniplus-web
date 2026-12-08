@@ -2,7 +2,6 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DatasDaRetificacaoEmEdicao } from './datas-da-retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import {
@@ -23,12 +22,7 @@ describe('Releitura da versão vigente', () => {
   let controller: HttpTestingController;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ...provedoresDeLeitura,
-        RetificacaoEmEdicao,
-        DatasDaRetificacaoEmEdicao,
-        LeituraDaVersaoVigente,
-      ],
+      providers: [...provedoresDeLeitura, RetificacaoEmEdicao, LeituraDaVersaoVigente],
     });
     leitura = TestBed.inject(LeituraDaVersaoVigente);
     edicao = TestBed.inject(RetificacaoEmEdicao);

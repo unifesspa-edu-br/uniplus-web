@@ -68,13 +68,13 @@ function preencher(): void {
 }
 function registrarDataIncompleta(incompleta: boolean): void {
   const edicao = publicacao().edicao;
-  edicao.documento.update(
+  edicao.aplicar(
     (documento) =>
       documento && { ...documento, etapas: [{ chave: 'etapa', nome: 'Etapa fictícia' }] },
   );
   const documento = edicao.documento();
   if (!documento) throw new Error('Documento ausente');
-  publicacao().datas.registrar(listarDatas(documento)[0], 'inicio', incompleta, '');
+  edicao.datas.grupo(listarDatas(documento)[0]).controls.inicio.setValue({ texto: '', incompleta });
 }
 function confirmar(): void {
   botao('Publicar retificação')?.click();
@@ -97,6 +97,33 @@ beforeEach(async () => {
 });
 afterEach(() => http.verify());
 describe('publicação da retificação', () => {
+  it('impede publicar data vazia preenchida pela metade sem evento input', () => {
+    preencher();
+    const edicao = publicacao().edicao;
+    edicao.aplicar((documento) => ({
+      ...documento,
+      etapas: [{ chave: 'etapa', nome: 'Etapa fictícia' }],
+    }));
+    fixture.detectChanges();
+    const campo = tela().querySelector('#retificacao-etapa-0-inicio') as HTMLInputElement;
+    expect(campo.value).toBe('');
+    Object.defineProperty(campo, 'validity', { value: { badInput: true } });
+    campo.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    confirmar();
+    expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
+      'Complete a data e a hora.',
+    );
+    http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+  });
+  it('bloqueia os campos durante o envio', () => {
+    preencher();
+    confirmar();
+    fixture.detectChanges();
+    const conjunto = tela().querySelector('fieldset[disabled][inert]');
+    expect(conjunto).not.toBeNull();
+    pedido().flush(null, { status: 204, statusText: 'No Content' });
+  });
   it('impede publicar e mostra no resumo a data do ato incompleta', () => {
     preencher();
     const campo = tela().querySelector('#retificacao-dataDoAto') as HTMLInputElement;
