@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -50,7 +51,13 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     });
 
     it('abre o drawer só de leitura com todos os campos que a consulta devolve', async () => {
-      p = await montarPagina([rg], { pendencias: [pendencia(rg, { situacao: 'SOLICITADA' })] });
+      p = await montarPagina([rg], {
+        pendencias: [
+          pendencia(rg, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.SOLICITADA, rotulo: 'Solicitada' },
+          }),
+        ],
+      });
       await abrirDetalhe();
       p.http.expectOne(ATOS(rg.id)).flush([]);
       await p.propagar();
@@ -68,7 +75,7 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
         'Pessoal',
         'Execução de políticas públicas',
         'Conferir o documento do candidato.',
-        'Em análise',
+        'Solicitada',
         'Cadastrado em',
         '10/06/2026',
       ]) {
@@ -80,7 +87,13 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     });
 
     it('"Editar" fecha o detalhe e abre a edição do mesmo tipo', async () => {
-      p = await montarPagina([rg], { pendencias: [pendencia(rg, { situacao: 'APROVADA' })] });
+      p = await montarPagina([rg], {
+        pendencias: [
+          pendencia(rg, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
+          }),
+        ],
+      });
       await abrirDetalhe();
       p.http.expectOne(ATOS(rg.id)).flush([]);
       expect(rodape()).toEqual(['Fechar', 'Editar']);
@@ -110,7 +123,10 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     it('no tipo devolvido mostra a justificativa e oferece "Editar", sem "Aceitar recomendação"', async () => {
       p = await montarPagina([laudo], {
         pendencias: [
-          pendencia(laudo, { situacao: 'DEVOLVIDA', justificativa: 'O laudo traz dado de saúde.' }),
+          pendencia(laudo, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.DEVOLVIDA, rotulo: 'Devolvida' },
+            justificativa: 'O laudo traz dado de saúde.',
+          }),
         ],
       });
       await abrirDetalhe(laudo);
@@ -122,7 +138,13 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     });
 
     it('o tipo sem tamanho máximo, descrição e equivalente mostra o travessão', async () => {
-      p = await montarPagina([laudo], { pendencias: [pendencia(laudo, { situacao: 'APROVADA' })] });
+      p = await montarPagina([laudo], {
+        pendencias: [
+          pendencia(laudo, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
+          }),
+        ],
+      });
       await abrirDetalhe(laudo);
       p.http.expectOne(ATOS(laudo.id)).flush([]);
       await p.propagar();
@@ -137,7 +159,10 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     it('ao editar o tipo devolvido, o formulário explica a decisão e não oferece o aceite', async () => {
       p = await montarPagina([laudo], {
         pendencias: [
-          pendencia(laudo, { situacao: 'DEVOLVIDA', justificativa: 'O laudo traz dado de saúde.' }),
+          pendencia(laudo, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.DEVOLVIDA, rotulo: 'Devolvida' },
+            justificativa: 'O laudo traz dado de saúde.',
+          }),
         ],
       });
       await p.abrirEdicao(laudo);
@@ -169,7 +194,13 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     });
 
     it('lê os atos só ao abrir o drawer e os mostra em ordem', async () => {
-      p = await montarPagina([rg], { pendencias: [pendencia(rg, { situacao: 'APROVADA' })] });
+      p = await montarPagina([rg], {
+        pendencias: [
+          pendencia(rg, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
+          }),
+        ],
+      });
       p.http.expectNone(ATOS(rg.id));
       await abrirDetalhe();
       p.http.expectOne(ATOS(rg.id)).flush([
@@ -196,7 +227,13 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
     });
 
     it('sem atos diz que o item ainda não passou pela proteção de dados', async () => {
-      p = await montarPagina([rg], { pendencias: [pendencia(rg, { situacao: 'PENDENTE' })] });
+      p = await montarPagina([rg], {
+        pendencias: [
+          pendencia(rg, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.PENDENTE, rotulo: 'Pendente' },
+          }),
+        ],
+      });
       await abrirDetalhe();
       p.http.expectOne(ATOS(rg.id)).flush([]);
       await p.propagar();
@@ -208,13 +245,18 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
   describe('situação na lista', () => {
     it('diz a situação como texto, e a negativa não traz a classificação na linha', async () => {
       p = await montarPagina([rg, laudo, diploma], {
-        pendencias: [ajuste(), pendencia(diploma, { situacao: 'SOLICITADA' })],
+        pendencias: [
+          ajuste(),
+          pendencia(diploma, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.SOLICITADA, rotulo: 'Solicitada' },
+          }),
+        ],
       });
 
       expect(texto()).toContain('Aprovada');
       expect(texto()).toContain('Ajuste recomendado');
       expect(texto()).not.toContain('Classificação recomendada');
-      expect(texto()).toContain('Em análise');
+      expect(texto()).toContain('Solicitada');
     });
 
     it('quando a leitura da situação falha, não diz "Aprovada" e avisa que não leu', async () => {
@@ -226,9 +268,13 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
 
     it('releitura que falha depois de uma boa não devolve "Aprovada" ao tipo', async () => {
       p = await montarPagina([laudo], {
-        pendencias: [pendencia(laudo, { situacao: 'SOLICITADA' })],
+        pendencias: [
+          pendencia(laudo, {
+            situacao: { codigo: SituacaoDaAprovacaoCodigo.SOLICITADA, rotulo: 'Solicitada' },
+          }),
+        ],
       });
-      expect(texto()).toContain('Em análise');
+      expect(texto()).toContain('Solicitada');
 
       p.store.aprovacao.carregar();
       p.atenderProtecao('falha');

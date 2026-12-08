@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { Signal, computed, effect, untracked } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import type { AprovacaoDaProtecaoDto } from '@uniplus/shared-data/configuracao';
@@ -79,7 +80,8 @@ function esvaziarHipoteseAlterada(
 function decisaoEmEdicao(origem: OrigemDaProtecao): AprovacaoDaProtecaoDto | null {
   const id = origem.tipoEmEdicaoId();
   const situacao = id === null || !origem.emEdicao() ? null : origem.aprovacao.aprovacaoDe(id);
-  return situacao?.situacao === 'AJUSTE_RECOMENDADO' || situacao?.situacao === 'DEVOLVIDA'
+  return situacao?.situacao.codigo === SituacaoDaAprovacaoCodigo.AJUSTE_RECOMENDADO ||
+    situacao?.situacao.codigo === SituacaoDaAprovacaoCodigo.DEVOLVIDA
     ? situacao
     : null;
 }
@@ -88,8 +90,10 @@ function voltaAPendente(origem: OrigemDaProtecao): boolean {
   const id = origem.tipoEmEdicaoId();
   const original = origem.original();
   if (id === null || original === null || !origem.emEdicao()) return false;
-  const situacao = origem.aprovacao.aprovacaoDe(id)?.situacao;
+  const situacao = origem.aprovacao.aprovacaoDe(id)?.situacao.codigo;
   return (
-    situacao !== undefined && situacao !== 'PENDENTE' && protecaoMudou(original, origem.valores())
+    situacao !== undefined &&
+    situacao !== SituacaoDaAprovacaoCodigo.PENDENTE &&
+    protecaoMudou(original, origem.valores())
   );
 }

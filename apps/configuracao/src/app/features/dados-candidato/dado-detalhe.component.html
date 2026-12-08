@@ -131,7 +131,9 @@
         Fechar
       </button>
       <ng-container *authTemPermissao="permissaoDeManter">
-        @if (f.definicao.protecao.aprovacao.situacao === 'AJUSTE_RECOMENDADO') {
+        @if (
+          f.definicao.protecao.aprovacao.situacao.codigo === codigosDaSituacao.AJUSTE_RECOMENDADO
+        ) {
           <button
             type="button"
             class="btn btn--secondary"

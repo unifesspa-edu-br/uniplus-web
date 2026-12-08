@@ -20,7 +20,7 @@ export const ITEM = {
   finalidadeTratamento: 'Conferir o laudo do candidato com deficiência.',
   hipoteseLegal: valorDaApi('EXECUCAO_POLITICAS_PUBLICAS'),
   aprovacao: {
-    situacao: 'SOLICITADA',
+    situacao: { codigo: 'SOLICITADA', rotulo: 'Solicitada' },
     solicitadaEm: '2026-11-01T12:00:00Z',
     decididaEm: null,
     classificacaoRecomendada: null,

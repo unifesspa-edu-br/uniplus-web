@@ -5,6 +5,7 @@ export {
   CriarPesoAreaEnemCommandGrupoCurso,
   PathsApiConfiguracaoCampiGetParametersQueryDirection,
   FormatoDoArquivoDoModeloCodigo,
+  SituacaoDaAprovacaoCodigo,
   SituacaoDoArquivoDoModeloCodigo,
   SituacaoDoModeloDeDocumentoCodigo,
 } from './schema';

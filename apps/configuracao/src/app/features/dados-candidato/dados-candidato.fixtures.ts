@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   EscopoDadoCodigo,
@@ -17,7 +18,7 @@ import {
 } from '@uniplus/shared-data/configuracao';
 
 const APROVADA = {
-  situacao: 'APROVADA',
+  situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
   solicitadaEm: null,
   decididaEm: null,
   classificacaoRecomendada: null,
@@ -98,20 +99,32 @@ export const comValoresDeclarados = (
   definicao: { ...dado.definicao, valores: { fonte, declarados } },
 });
 
+const ROTULOS_DE_APROVACAO = {
+  PENDENTE: 'Pendente',
+  SOLICITADA: 'Solicitada',
+  APROVADA: 'Aprovada',
+  AJUSTE_RECOMENDADO: 'Ajuste recomendado',
+  DEVOLVIDA: 'Devolvida',
+} satisfies Record<SituacaoDaAprovacaoCodigo, string>;
+
 export const comAprovacao = (
   dado: DadoCandidatoDto,
-  situacao: string,
+  situacao: keyof typeof ROTULOS_DE_APROVACAO,
   classificacaoRecomendada: string | null = null,
   justificativa: string | null = null,
 ): DadoCandidatoDto =>
   comProtecao(dado, {
     aprovacao: {
       ...APROVADA,
-      situacao,
+      situacao: situacaoDoDado(situacao),
       classificacaoRecomendada: classificacaoDaRecomendacao(classificacaoRecomendada),
       justificativa,
     },
   });
+
+function situacaoDoDado(situacao: keyof typeof ROTULOS_DE_APROVACAO) {
+  return codigoComRotulo(SituacaoDaAprovacaoCodigo[situacao], ROTULOS_DE_APROVACAO[situacao]);
+}
 
 function classificacaoDaRecomendacao(codigo: string | null) {
   if (!codigo) return null;
@@ -249,5 +262,8 @@ export const pendencia = (dado: DadoCandidatoDto) => ({
   classificacaoProtecao: dado.definicao.protecao.classificacao,
   finalidadeTratamento: dado.definicao.protecao.finalidade,
   hipoteseLegal: dado.definicao.protecao.hipoteseLegal,
-  aprovacao: { ...APROVADA, situacao: 'PENDENTE' },
+  aprovacao: {
+    ...APROVADA,
+    situacao: { codigo: SituacaoDaAprovacaoCodigo.PENDENTE, rotulo: 'Pendente' },
+  },
 });

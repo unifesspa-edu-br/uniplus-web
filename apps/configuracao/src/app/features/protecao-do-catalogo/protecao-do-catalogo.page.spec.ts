@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { ClassificacaoDeProtecaoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
@@ -137,7 +138,7 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     expect(texto).toContain('Laudo que complementa o pedido de atendimento especializado.');
     expect(texto).toContain('pdf,jpg');
     expect(texto).toContain('10 MB');
-    expect(texto).toContain('Em análise');
+    expect(texto).toContain('Solicitada');
     expect(texto).toContain('Código no sistema: LAUDO_MEDICO_COMPLEMENTAR');
     expect(texto.indexOf('Código no sistema')).toBeGreaterThan(texto.indexOf('O que é o item'));
     expect(texto.indexOf('O que é o item')).toBeGreaterThan(texto.indexOf('Proposta de proteção'));
@@ -183,7 +184,10 @@ describe('ProtecaoDoCatalogoPage — fila, detalhe e aprovação', () => {
     const tela = await carregar([laudo]);
     await abrir(tela, laudo, {
       ...detalheDoLaudo,
-      aprovacao: { ...SOLICITADA, situacao: 'APROVADA' },
+      aprovacao: {
+        ...SOLICITADA,
+        situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
+      },
     });
 
     expect(botaoDoRodape(tela, 'Aprovar')).toBeUndefined();

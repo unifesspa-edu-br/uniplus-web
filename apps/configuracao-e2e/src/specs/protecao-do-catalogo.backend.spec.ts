@@ -25,7 +25,7 @@ interface TipoGravado {
 interface ItemDaProtecao {
   readonly codigo: string;
   readonly aprovacao: {
-    readonly situacao: string;
+    readonly situacao: { readonly codigo: string; readonly rotulo: string };
     readonly classificacaoRecomendada: { readonly codigo: string } | null;
   };
 }
@@ -53,7 +53,8 @@ async function tipoNaApi(codigo: string): Promise<SituacaoDoTipo | undefined> {
     (i) => i.codigo === codigo,
   );
   return {
-    situacao: item?.aprovacao.situacao ?? (tipo.protecaoAprovada ? 'APROVADA' : 'DESCONHECIDA'),
+    situacao:
+      item?.aprovacao.situacao.codigo ?? (tipo.protecaoAprovada ? 'APROVADA' : 'DESCONHECIDA'),
     classificacao: tipo.classificacaoProtecao.codigo,
     recomendada: item?.aprovacao.classificacaoRecomendada?.codigo ?? null,
   };

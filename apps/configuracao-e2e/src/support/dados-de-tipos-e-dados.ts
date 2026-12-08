@@ -14,7 +14,7 @@ import type { JsonDaApi } from '@uniplus/shared-e2e';
  * personas fictícias do portal.
  */
 export const APROVADA = {
-  situacao: 'APROVADA',
+  situacao: { codigo: 'APROVADA' as const, rotulo: 'Aprovada' },
   ciclo: 1,
   solicitadaEm: null,
   decididaEm: null,
@@ -27,15 +27,21 @@ export const APROVADA = {
 };
 export const AJUSTE = {
   ...APROVADA,
-  situacao: 'AJUSTE_RECOMENDADO' satisfies `${DecidirProtecaoDoCatalogoRequestDecisao}`,
+  situacao: { codigo: 'AJUSTE_RECOMENDADO' as const, rotulo: 'Ajuste recomendado' },
   classificacaoRecomendada: {
     codigo: 'SENSIVEL' as ClassificacaoDeProtecaoCodigo.SENSIVEL,
     rotulo: 'Sensível',
   },
   justificativa: 'O dado revela a identidade de gênero.',
 };
-export const PENDENTE = { ...APROVADA, situacao: 'PENDENTE' };
-export const SOLICITADA = { ...APROVADA, situacao: 'SOLICITADA' };
+export const PENDENTE = {
+  ...APROVADA,
+  situacao: { codigo: 'PENDENTE' as const, rotulo: 'Pendente' },
+};
+export const SOLICITADA = {
+  ...APROVADA,
+  situacao: { codigo: 'SOLICITADA' as const, rotulo: 'Solicitada' },
+};
 
 export const PROTECAO = {
   classificacaoProtecao: {

@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { Signal, WritableSignal, computed, effect, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -227,7 +228,7 @@ function valoresDoFormulario(form: DefinicaoForm): Signal<DefinicaoEmEdicao> {
 function exigeNovaAprovacao(atual: DadoCandidatoDto | null, digitado: DefinicaoEmEdicao): boolean {
   return (
     atual !== null &&
-    atual.definicao.protecao.aprovacao.situacao !== 'PENDENTE' &&
+    atual.definicao.protecao.aprovacao.situacao.codigo !== SituacaoDaAprovacaoCodigo.PENDENTE &&
     protecaoMudou(valoresDaDefinicao(atual), digitado)
   );
 }

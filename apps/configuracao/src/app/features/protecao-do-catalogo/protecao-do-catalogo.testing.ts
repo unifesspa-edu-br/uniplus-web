@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -43,7 +44,7 @@ export const CODIGO_DE_PROCESSAMENTO = 'uniplus.idempotency.processing_conflict'
 
 /** A aprovação solicitada no ciclo 2, sem manifestação. */
 export const SOLICITADA: AprovacaoDaProtecaoDto = {
-  situacao: 'SOLICITADA',
+  situacao: { codigo: SituacaoDaAprovacaoCodigo.SOLICITADA, rotulo: 'Solicitada' },
   ciclo: 2,
   solicitadaEm: '2026-11-01T12:00:00Z',
   decididaEm: null,

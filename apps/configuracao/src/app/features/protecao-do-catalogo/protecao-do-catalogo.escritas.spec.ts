@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -34,7 +35,7 @@ const detalhe: DetalheDaProtecaoDoCatalogoDto = {
     'Execução de políticas públicas',
   ),
   aprovacao: {
-    situacao: 'SOLICITADA',
+    situacao: { codigo: SituacaoDaAprovacaoCodigo.SOLICITADA, rotulo: 'Solicitada' },
     ciclo: 1,
     solicitadaEm: '2026-11-01T12:00:00Z',
     decididaEm: null,

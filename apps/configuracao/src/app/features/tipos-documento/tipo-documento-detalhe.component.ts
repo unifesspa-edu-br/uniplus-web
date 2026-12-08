@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { TemPermissaoDirective } from '@uniplus/shared-auth/components';
@@ -29,6 +30,7 @@ import {
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
 })
 export class TipoDocumentoDetalheComponent {
+  protected readonly codigosDaSituacao = SituacaoDaAprovacaoCodigo;
   readonly aberto = model.required<boolean>();
   readonly tipo = input.required<TipoDocumentoDto | null>();
   readonly categoria = input.required<ResolucaoDeVinculo | null>();

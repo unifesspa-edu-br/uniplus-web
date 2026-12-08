@@ -1,3 +1,4 @@
+import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, switchMap } from 'rxjs';
@@ -27,7 +28,7 @@ const PERMISSOES_DE_LEITURA: readonly CodigoDePermissao[] = [
 ];
 
 const APROVADA: AprovacaoDaProtecaoDto = {
-  situacao: 'APROVADA',
+  situacao: { codigo: SituacaoDaAprovacaoCodigo.APROVADA, rotulo: 'Aprovada' },
   ciclo: 0,
   solicitadaEm: null,
   decididaEm: null,
@@ -71,7 +72,7 @@ export class AprovacaoDoCatalogo {
   readonly solicitaveis = computed(() =>
     this._itens().filter(
       (item) =>
-        item.aprovacao.situacao === 'PENDENTE' &&
+        item.aprovacao.situacao.codigo === SituacaoDaAprovacaoCodigo.PENDENTE &&
         this.permissoes.tem(PERMISSAO_DE_MANTER[item.tipo]),
     ),
   );
