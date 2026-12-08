@@ -79,5 +79,7 @@ export async function conferirFocoNoEdital(pagina: Page): Promise<void> {
 export async function conferirPublicacao(pagina: Page): Promise<void> {
   await expect(pagina).toHaveURL(/\/publicacoes$/);
   await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();
-  await expect(pagina.getByRole('row').filter({ hasText: MOTIVO })).toBeVisible();
+  await expect(
+    pagina.getByRole('row').filter({ hasText: 'Edital de retificação nº 72' }),
+  ).toBeVisible();
 }
