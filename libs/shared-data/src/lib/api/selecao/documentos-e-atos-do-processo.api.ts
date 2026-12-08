@@ -72,12 +72,13 @@ export class DocumentosEAtosDoProcessoApi {
   listarDocumentosAPublicar(
     processoSeletivoId: string,
     finalidade?: FinalidadeDoDocumentoCodigo,
+    contexto?: HttpContext,
   ): Observable<ApiResult<readonly DocumentoAPublicarDto[]>> {
     const params =
       finalidade === undefined ? new HttpParams() : new HttpParams().set('finalidade', finalidade);
     return this.http.get<ApiResult<readonly DocumentoAPublicarDto[]>>(
       this.rotas.doProcesso(processoSeletivoId, 'documentos-a-publicar'),
-      { params, context: withVendorMime('documento-a-publicar', 1) },
+      { params, context: withVendorMime('documento-a-publicar', 1, contexto) },
     );
   }
 
