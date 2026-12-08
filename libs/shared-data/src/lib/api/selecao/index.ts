@@ -354,6 +354,7 @@ export { DesempateDaVotacaoCodigo, ResultadoSemUnanimidadeCodigo } from './schem
 export {
   RascunhosDeProcessosSeletivosApi,
   type RascunhoPublicadoResponse,
+  type RascunhoCriadoResponse,
   type RascunhoDeProcessoSeletivoResumoDto,
   type RascunhosDeProcessosSeletivosQuery,
 } from './rascunhos-de-processos-seletivos.api';

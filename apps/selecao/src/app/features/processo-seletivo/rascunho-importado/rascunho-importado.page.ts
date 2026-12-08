@@ -17,6 +17,7 @@ import {
   carregarEsquemasDoDocumento,
   type EsquemasDoDocumento,
 } from '@uniplus/shared-data/selecao';
+import { DiagnosticoDaImportacaoComponent } from './diagnostico-da-importacao.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
 import {
@@ -62,6 +63,7 @@ const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
   imports: [
     FalhaDaApiComponent,
     RouterLink,
+    DiagnosticoDaImportacaoComponent,
     VisualizacaoDoDocumentoComponent,
     AlertComponent,
     FalhaDeLeituraComponent,

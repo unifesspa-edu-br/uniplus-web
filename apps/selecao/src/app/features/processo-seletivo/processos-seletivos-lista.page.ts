@@ -30,6 +30,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
+import { ImportacaoDeDocumentoComponent } from './importacao-de-documento/importacao-de-documento.component';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
 import { RascunhosImportadosComponent } from './rascunhos-importados.component';
 
@@ -58,6 +59,7 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
   imports: [
     RouterLink,
     RascunhosImportadosComponent,
+    ImportacaoDeDocumentoComponent,
     IconButtonComponent,
     DateBrPipe,
     EmptyStateComponent,
@@ -83,6 +85,10 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
         </a>
       }
     </div>
+
+    @if (podeConfigurarProcesso()) {
+      <sel-importacao-de-documento />
+    }
 
     <ui-falha-de-leitura
       titulo="Não foi possível carregar os processos seletivos"
