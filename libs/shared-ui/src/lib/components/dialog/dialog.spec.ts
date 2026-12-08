@@ -26,6 +26,72 @@ describe('DialogComponent', () => {
     return evento;
   }
 
+  function simularCloseComEventoAtrasado(): void {
+    elementoDialogo().close = () => elementoDialogo().removeAttribute('open');
+  }
+
+  function abrir(): void {
+    componente.visible.set(true);
+    fixture.detectChanges();
+  }
+
+  function fecharPorEsc(): void {
+    esc();
+    fixture.detectChanges();
+  }
+
+  it('conclui imediatamente e preserva a reabertura diante do evento atrasado', () => {
+    abrir();
+    simularCloseComEventoAtrasado();
+    let fechamentos = 0;
+    componente.closed.subscribe(() => fechamentos++);
+    fecharPorEsc();
+    expect(fechamentos).toBe(1);
+    abrir();
+    elementoDialogo().dispatchEvent(new Event('close'));
+    expect(componente.visible()).toBe(true);
+    expect(elementoDialogo().open).toBe(true);
+    expect(fechamentos).toBe(1);
+  });
+
+  it('ignora dois eventos pendentes após dois fechamentos', () => {
+    abrir();
+    simularCloseComEventoAtrasado();
+    let fechamentos = 0;
+    componente.closed.subscribe(() => fechamentos++);
+    fecharPorEsc();
+    abrir();
+    fecharPorEsc();
+    abrir();
+    elementoDialogo().dispatchEvent(new Event('close'));
+    elementoDialogo().dispatchEvent(new Event('close'));
+    expect(componente.visible()).toBe(true);
+    expect(elementoDialogo().open).toBe(true);
+    expect(fechamentos).toBe(2);
+  });
+
+  it('conclui uma vez quando close dispara o evento imediatamente', () => {
+    abrir();
+    let fechamentos = 0;
+    componente.closed.subscribe(() => fechamentos++);
+    elementoDialogo().close = () => {
+      elementoDialogo().removeAttribute('open');
+      elementoDialogo().dispatchEvent(new Event('close'));
+    };
+    fecharPorEsc();
+    expect(fechamentos).toBe(1);
+  });
+
+  it('conclui fechamento iniciado pelo navegador', () => {
+    abrir();
+    let fechamentos = 0;
+    componente.closed.subscribe(() => fechamentos++);
+    elementoDialogo().removeAttribute('open');
+    elementoDialogo().dispatchEvent(new Event('close'));
+    expect(componente.visible()).toBe(false);
+    expect(fechamentos).toBe(1);
+  });
+
   it('fecha por Esc e pelo botão quando é dispensável', () => {
     componente.visible.set(true);
     fixture.detectChanges();
