@@ -6,11 +6,8 @@ import type {
   TipoDeCampoCodigo,
   TipoObrigatoriedadeCodigo,
 } from '@uniplus/shared-data/selecao';
-import {
-  CABECALHOS_DA_API,
-  PROCESSO_SIMULADO_ID,
-  abrirInscricaoSimulada,
-} from './lista-de-espera-simulada';
+import { CABECALHOS_DA_API, abrirInscricaoSimulada } from './lista-de-espera-simulada';
+import { INSCRICAO_SIMULADA_ID, PROCESSO_SIMULADO_ID } from './minhas-inscricoes-simuladas';
 
 export const TITULOS_DAS_SECOES = [
   'Dados iniciais',
@@ -136,7 +133,7 @@ function respostasDaInscricao(enviada: boolean): InscricaoDto['formulario'] {
 
 export function inscricao(enviada: boolean): InscricaoDto {
   return {
-    id: '0199e000-0000-7000-8000-0000000000e1',
+    id: INSCRICAO_SIMULADA_ID,
     processoSeletivoId: PROCESSO_SIMULADO_ID,
     situacao: {
       codigo: (enviada ? 'ENVIADA' : 'RASCUNHO') as SituacaoInscricaoCodigo,
@@ -176,5 +173,5 @@ export async function abrirInscricaoParaRefluxo(
     /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao(?:\/(?:formularios|avaliacoes))?$/,
     (rota) => responder(rota, enviada, cenario),
   );
-  await abrirInscricaoSimulada(page);
+  await abrirInscricaoSimulada(page, enviada);
 }

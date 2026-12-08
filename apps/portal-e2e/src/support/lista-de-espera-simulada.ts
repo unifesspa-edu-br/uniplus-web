@@ -10,10 +10,17 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from './keycloak-login';
+import {
+  INSCRICAO_SIMULADA_ID,
+  PROCESSO_SIMULADO_ID,
+  inscricaoSimulada,
+  simularMinhasInscricoes,
+} from './minhas-inscricoes-simuladas';
 
-export const PROCESSO_SIMULADO_ID = '0199e000-0000-7000-8000-000000000001';
+export { PROCESSO_SIMULADO_ID } from './minhas-inscricoes-simuladas';
 
-export async function abrirInscricaoSimulada(page: Page): Promise<void> {
+export async function abrirInscricaoSimulada(page: Page, enviada = false): Promise<void> {
+  await simularMinhasInscricoes(page, [inscricaoSimulada(enviada)]);
   await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}`);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
     expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_SIMULADO_ID}`),
@@ -24,7 +31,7 @@ export const FISICA = 'Física (Licenciatura) — Campus Marabá — Marabá —
 export const DIREITO =
   'Direito (Bacharelado) — Campus Marabá — Marabá — Integral (Vespertino e Noturno)';
 export const PERGUNTA = 'Em qual curso você quer ficar na lista de espera?';
-const ID = '0199e000-0000-7000-8000-0000000000e1';
+const ID = INSCRICAO_SIMULADA_ID;
 const ofertas = [FISICA, DIREITO].map((nome, i) => ({
   ofertaCursoOrigemId: `oferta-${i + 1}`,
   nome,
@@ -134,7 +141,7 @@ const baseDoComprovante = {
   formulario: { secoes: [], derivados: [], termosAceitos: [], documentos: [] },
 };
 
-function comprovante(indica: boolean, ordem: 1 | 2 | null): ComprovanteDaInscricaoDto {
+export function comprovante(indica: boolean, ordem: 1 | 2 | null): ComprovanteDaInscricaoDto {
   return {
     ...baseDoComprovante,
     escolhasDeCurso: {
