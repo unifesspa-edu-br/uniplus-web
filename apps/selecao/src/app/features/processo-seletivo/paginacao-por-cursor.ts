@@ -11,6 +11,15 @@ export class PaginacaoPorCursor {
   readonly anterior = computed(() => this.cursores().anterior);
   readonly proximo = computed(() => this.cursores().proximo);
 
+  consulta() {
+    const pagina = this.pagina();
+    return {
+      cursor: pagina?.cursor,
+      direction: pagina?.direction,
+      limit: pagina === undefined ? this.limite() : undefined,
+    };
+  }
+
   atualizar(link: string | null): void {
     this.cursores.set({ anterior: extractPrevCursor(link), proximo: extractNextCursor(link) });
   }

@@ -26,6 +26,10 @@ export function segmentosDoPonteiro(ponteiro: string): ResultadoDaLeituraDoPonte
   return { lido: true, segmentos: segmentosCodificados.map(decodificarSegmento) };
 }
 
+export function escaparSegmento(segmento: string): string {
+  return segmento.replaceAll('~', '~0').replaceAll('/', '~1');
+}
+
 function decodificarSegmento(segmento: string): string {
   return segmento.replaceAll('~1', '/').replaceAll('~0', '~');
 }

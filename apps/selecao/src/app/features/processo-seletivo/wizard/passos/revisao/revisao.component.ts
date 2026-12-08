@@ -1,6 +1,5 @@
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
-  acompanharLeitura,
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
 } from '@uniplus/shared-ui/components';
@@ -27,7 +26,8 @@ import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidad
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { AvisosDaRevisaoComponent } from './avisos-da-revisao.component';
 import { confirmacaoDaPublicacao } from './confirmacao-da-publicacao';
-import { comEstadoDaConferencia } from './recusas-no-campo';
+import { recusasParaOsAnexos } from './recusas-no-campo';
+import { acompanharLeituraDaProntidao, TITULO_DA_FALHA_DA_PRONTIDAO } from './leitura-da-prontidao';
 import { ProntidaoDaPublicacao } from './prontidao-da-publicacao.service';
 import { AtoDaPublicacaoComponent } from './secoes/ato-da-publicacao.component';
 import { RecusasDaPublicacaoComponent } from './secoes/recusas-da-publicacao.component';
@@ -83,21 +83,15 @@ export class RevisaoPassoComponent {
   private readonly catalogoDeFases = inject(CatalogoDeFases);
 
   protected readonly permissaoDePublicar = PERMISSAO.selecao.processosPublicar;
+  protected readonly tituloDaFalhaDaProntidao = TITULO_DA_FALHA_DA_PRONTIDAO;
 
-  protected readonly leituraDaProntidao = acompanharLeitura({
-    falha: this.prontidao.erro,
-    pendente: this.prontidao.carregando,
-    recarregar: () => void this.conferencia.atualizar(),
-    destino: () => document.getElementById('revisao-estrutural-titulo'),
-  });
+  protected readonly leituraDaProntidao = acompanharLeituraDaProntidao(
+    this.prontidao,
+    this.conferencia,
+  );
 
   /** As recusas da publicação, a conferir de novo quando o rascunho mudou depois delas. */
-  protected readonly recusasParaOsAnexos = computed(() =>
-    comEstadoDaConferencia(
-      this.recusasDoServidor.recusas(),
-      this.recusasDoServidor.rascunhoAlterado(),
-    ),
-  );
+  protected readonly recusasParaOsAnexos = recusasParaOsAnexos(this.recusasDoServidor);
 
   /** Só quem publica vê o campo de anexo; a orientação de anexar não serve a quem não o vê. */
   protected readonly podePublicar = computed(() => this.permissoes.tem(this.permissaoDePublicar));

@@ -1,10 +1,10 @@
-import { effect, inject, untracked, DestroyRef, computed, Injectable } from '@angular/core';
+import { effect, inject, untracked, DestroyRef, Injectable } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
-import { temAtoDigitado } from '../wizard/shared/ato-digitado';
+import { atoDigitadoPendente } from '../wizard/shared/ato-digitado';
 import {
   AVISO_DE_ATO_DIGITADO,
   ConfirmacaoDeSaida,
@@ -26,9 +26,7 @@ export class EnderecoDoEditor {
    * resultado da publicação é desconhecido, a edição fica bloqueada mas o processo pode ainda estar
    * em rascunho, e o ato digitado continua a perder.
    */
-  readonly atoDigitadoPendente: Signal<boolean> = computed(
-    () => !this.store.processoForaDeRascunho() && temAtoDigitado(this.store.draft().publicacao),
-  );
+  readonly atoDigitadoPendente: Signal<boolean> = atoDigitadoPendente(this.store);
 
   /** Deve ser chamado no construtor da página: os efeitos e a assinatura seguem o ciclo de vida dela. */
   acompanhar(): void {

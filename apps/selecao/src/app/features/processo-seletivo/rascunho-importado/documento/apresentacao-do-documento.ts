@@ -1,5 +1,6 @@
 import type { EsquemaDoDocumento, EsquemasDoDocumento } from '@uniplus/shared-data/selecao';
 import { formatarDataBr } from '@uniplus/shared-utils';
+import { escaparSegmento } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import { instanteLegivel } from '../../wizard/shared/fuso-institucional';
 import { resolverEsquema, rotuloDoContrato } from './rotulos-do-contrato';
 
@@ -11,9 +12,6 @@ export interface ItemDoDocumento {
   readonly itens: readonly ItemDoDocumento[];
 }
 
-function segmento(valor: string): string {
-  return valor.replaceAll('~', '~0').replaceAll('/', '~1');
-}
 export function idDoPonteiro(ponteiro: string): string {
   return `documento-${encodeURIComponent(ponteiro)}`;
 }
@@ -89,7 +87,7 @@ function criarItem(
   declaracao: EsquemaDoDocumento,
   contexto: ContextoDaApresentacao,
 ): ItemDoDocumento {
-  const ponteiro = `${contexto.ponteiro}/${segmento(nome)}`;
+  const ponteiro = `${contexto.ponteiro}/${escaparSegmento(nome)}`;
   const esquema = resolverEsquema(declaracao, contexto.esquemas);
   const composto = valor !== null && typeof valor === 'object';
   const itens = composto ? filhos(valor, esquema, { ...contexto, ponteiro }) : [];

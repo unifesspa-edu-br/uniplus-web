@@ -1,3 +1,4 @@
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { Component, input, output, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -88,7 +89,7 @@ function montar() {
     ],
   });
   TestBed.overrideComponent(AcaoDePublicarRascunhoComponent, {
-    set: { imports: [DialogoSimulado, RouterLink] },
+    set: { imports: [DialogoSimulado, RouterLink, FalhaDaApiComponent] },
   });
   const tela = TestBed.createComponent(AcaoDePublicarRascunhoComponent);
   tela.detectChanges();

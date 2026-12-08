@@ -1,3 +1,4 @@
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpHeaders } from '@angular/common/http';
@@ -74,7 +75,16 @@ async function montar(status: number, permissao = true) {
     ],
   });
   TestBed.overrideComponent(PublicacaoDoRascunhoComponent, {
-    set: { imports: [AnexoSimulado, AnexosSimulados, AtoSimulado, RecusasSimuladas, AcaoSimulada] },
+    set: {
+      imports: [
+        AnexoSimulado,
+        AnexosSimulados,
+        AtoSimulado,
+        RecusasSimuladas,
+        AcaoSimulada,
+        FalhaDaApiComponent,
+      ],
+    },
   });
   const tela = TestBed.createComponent(PublicacaoDoRascunhoComponent);
   tela.detectChanges();

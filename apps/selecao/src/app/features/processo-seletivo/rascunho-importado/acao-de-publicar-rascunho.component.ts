@@ -1,3 +1,4 @@
+import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +13,7 @@ import {
   RascunhosDeProcessosSeletivosApi,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
-import { paginaDoErro, paginaDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import type { ConfirmacaoDeGravacao } from '../wizard/passo-do-wizard';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
@@ -28,7 +29,7 @@ import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-ra
 
 @Component({
   selector: 'sel-acao-de-publicar-rascunho',
-  imports: [DialogoDeConfirmacaoDaPublicacaoComponent, RouterLink],
+  imports: [DialogoDeConfirmacaoDaPublicacaoComponent, RouterLink, FalhaDaApiComponent],
   templateUrl: './acao-de-publicar-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -49,10 +50,12 @@ export class AcaoDePublicarRascunhoComponent {
   protected readonly rascunhoAindaExiste = signal(false);
   protected readonly falhaDaVerificacao = signal(false);
   protected readonly problemaDaVerificacao = signal<ProblemDetails | null>(null);
-  protected readonly paginaDoProblema = paginaDoProblema;
-  protected readonly paginaDoErro = paginaDoErro;
   protected readonly mensagens = signal<readonly string[]>([]);
   protected readonly confirmacao = signal<ConfirmacaoDeGravacao | null>(null);
+
+  protected problemaParaExibicao(problema: ProblemDetails): ProblemDetails {
+    return this.store.publicacaoNaoConfirmada() ? problema : { ...problema, errors: [] };
+  }
 
   protected pedirConfirmacao(): void {
     if (this.impedido() || this.store.salvando()) return;
