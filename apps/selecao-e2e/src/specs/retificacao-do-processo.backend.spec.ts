@@ -147,7 +147,7 @@ test.describe('Retificação do processo publicado com a API', () => {
       pagina.getByRole('radio', { name: 'Manter os anexos da versão vigente' }),
     ).toBeChecked();
     await publicar(pagina);
-    await conferirPublicacao(pagina);
+    await conferirPublicacao(pagina, 1);
     await conferirDocumento(cenario, fim);
     await conferirAnexos(cenario, original, originais);
   });
@@ -164,7 +164,7 @@ test.describe('Retificação do processo publicado com a API', () => {
     await expect(pagina.getByLabel('Motivo da retificação')).toHaveValue(MOTIVO);
     await fimDaFase(pagina, cenario.indice).fill(deslocarData(antecipado, 2));
     await publicar(pagina);
-    await conferirPublicacao(pagina);
+    await conferirPublicacao(pagina, 0);
   });
 
   test('conserva os dados ao carregar a versão atual e publica a terceira versão', async ({
@@ -198,7 +198,7 @@ test.describe('Retificação do processo publicado com a API', () => {
     expect(await dataIncompleta(inicio)).toBe(true);
     await inicio.fill(inicioOriginal);
     await publicar(pagina);
-    await conferirPublicacao(pagina);
+    await conferirPublicacao(pagina, 1);
     expect((await cenario.api.versao()).documento.versao).toBe(3);
   });
 
