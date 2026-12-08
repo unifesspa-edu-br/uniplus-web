@@ -70,7 +70,7 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
         'RG',
         'Documento de identificação civil.',
         'Identificação',
-        'pdf,jpg',
+        'PDF,JPEG',
         '10 MB',
         'Pessoal',
         'Execução de políticas públicas',
@@ -137,7 +137,7 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
       expect(painel()).not.toContain('Classificação recomendada');
     });
 
-    it('o tipo sem tamanho máximo, descrição e equivalente mostra o travessão', async () => {
+    it('mostra o tamanho formatado e usa o travessão na descrição ausente', async () => {
       p = await montarPagina([laudo], {
         pendencias: [
           pendencia(laudo, {
@@ -152,7 +152,7 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
       const linhas = [...p.fixture.nativeElement.querySelectorAll(`${DETALHE} dl div`)].map(
         (d: HTMLElement) => d.textContent?.replace(/\s+/gu, ''),
       );
-      expect(linhas).toContain('Tamanhomáximo—');
+      expect(linhas).toContain('Tamanhomáximo10MB');
       expect(linhas).not.toContain('Tipoequivalente');
     });
 

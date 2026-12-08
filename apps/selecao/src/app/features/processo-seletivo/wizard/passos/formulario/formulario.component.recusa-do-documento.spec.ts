@@ -70,6 +70,8 @@ const exigenciasParaEnvio = [
       indeferimento: { obrigatorio: true, consequenciaDoDescumprimento: null, basesLegais: [] },
       requisitos: {
         formatosPermitidos: 'QUALQUER',
+        formatosHerdados: false,
+        tamanhoHerdado: false,
         tamanhoMaximoBytes: null,
         prazoDeEmissao: null,
         validade: null,

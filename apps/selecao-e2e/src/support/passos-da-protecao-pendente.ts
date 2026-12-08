@@ -34,6 +34,8 @@ function requisitosPendentes() {
     prazoDeEmissao: null,
     validade: null,
     formatosPermitidos: 'QUALQUER',
+    formatosHerdados: false,
+    tamanhoHerdado: false,
     tamanhoMaximoBytes: null,
   };
 }

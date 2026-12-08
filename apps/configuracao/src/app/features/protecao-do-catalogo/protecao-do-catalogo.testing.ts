@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
@@ -84,7 +85,12 @@ export const detalheDoLaudo: DetalheDaProtecaoDoCatalogoDto = {
   ...laudo,
   descricao: 'Laudo que complementa o pedido de atendimento especializado.',
   dado: null,
-  tipoDocumento: { categoria: 'SAUDE', formatosAceitos: 'pdf,jpg', tamanhoMaximoMb: 10 },
+  tipoDocumento: {
+    categoria: 'SAUDE',
+    formatosAceitos: [Formato.PDF, Formato.JPEG],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
+  },
   atos: [],
   manifestacoesVigentes: [],
 };

@@ -39,6 +39,8 @@ test.describe('Configuração do processo com item de catálogo pendente', () =>
       '/api/configuracao/admin/tipos-documento',
       {
         corpo: {
+          formatosAceitos: ['PDF'],
+          tamanhoMaximoBytes: 10 * 1024 * 1024,
           codigo: `COMPROVANTE_PENDENTE_${sufixo}`,
           nome,
           categoria: 'IDENTIFICACAO',

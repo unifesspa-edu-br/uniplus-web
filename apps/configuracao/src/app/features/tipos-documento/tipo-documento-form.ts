@@ -8,8 +8,14 @@ import {
   TipoDocumentoDto,
   type AtualizarTipoDocumentoCommand,
   type CriarTipoDocumentoCommand,
+  FormatoDoTipoDeDocumentoCodigo,
 } from '@uniplus/shared-data/configuracao';
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import {
+  BYTES_POR_MEGABYTE,
+  mensagemDoLimiteDeDocumento,
+  TAMANHO_MAXIMO_DE_DOCUMENTO_MB,
+  textoDoFormatoDoCodigo,
+} from '@uniplus/shared-utils';
 import {
   controlNameFromBackendField,
   mensagemDeErroDoCampoComFormato,
@@ -19,25 +25,23 @@ import {
 
 export const LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO = 50;
 
-export type FormatoAceitoChave = 'formatoPdf' | 'formatoJpeg' | 'formatoPng' | 'formatoTiff';
+const ROTULOS_DOS_FORMATOS: Record<FormatoDoTipoDeDocumentoCodigo, string> = {
+  PDF: 'Documento PDF',
+  JPEG: 'Imagem JPEG',
+  PNG: 'Imagem PNG',
+  DOCX: 'Documento Word',
+  ODT: 'Documento OpenDocument',
+  XLSX: 'Planilha Excel',
+  ODS: 'Planilha OpenDocument',
+};
+export const FORMATOS_ACEITOS_OPCOES = Object.values(FormatoDoTipoDeDocumentoCodigo).map((key) => ({
+  key,
+  label: ROTULOS_DOS_FORMATOS[key],
+}));
 
-interface FormatoAceitoOpcao {
-  readonly key: FormatoAceitoChave;
-  readonly extensao: string;
-  readonly label: string;
-}
-
-/**
- * Roster fechado de formatos de arquivo aceitos (caixas do formulário), serializados para a
- * string orientativa `"pdf,jpg,png"` que o servidor guarda em `formatosAceitos`. A extensão `jpg`
- * (não `jpeg`) é a oficial de serialização.
- */
-export const FORMATOS_ACEITOS_OPCOES: readonly FormatoAceitoOpcao[] = [
-  { key: 'formatoPdf', extensao: 'pdf', label: 'PDF' },
-  { key: 'formatoJpeg', extensao: 'jpg', label: 'JPEG' },
-  { key: 'formatoPng', extensao: 'png', label: 'PNG' },
-  { key: 'formatoTiff', extensao: 'tiff', label: 'TIFF' },
-];
+type FormatoAceitoChave = FormatoDoTipoDeDocumentoCodigo;
+type ControlesDosFormatos = Record<FormatoAceitoChave, FormControl<boolean>>;
+type ValoresDosFormatos = Record<FormatoAceitoChave, boolean>;
 
 export interface TipoDocumentoForm {
   codigo: FormControl<string>;
@@ -45,10 +49,8 @@ export interface TipoDocumentoForm {
   nome: FormControl<string>;
   descricao: FormControl<string>;
 
-  formatoPdf: FormControl<boolean>;
-  formatoJpeg: FormControl<boolean>;
-  formatoPng: FormControl<boolean>;
-  formatoTiff: FormControl<boolean>;
+  formatosAceitos: FormGroup<ControlesDosFormatos>;
+  confirmarSubstituicaoDosFormatos: FormControl<boolean>;
   tamanhoMaximoMb: FormControl<number | null>;
   classificacaoProtecao: FormControl<string>;
   hipoteseLegal: FormControl<string>;
@@ -62,11 +64,10 @@ const NOME_TAMANHO_MINIMO = 2;
 export const NOME_TAMANHO_MAXIMO = 200;
 export const DESCRICAO_TAMANHO_MAXIMO = 1000;
 export const FINALIDADE_TAMANHO_MAXIMO = 500;
-/** O servidor só exige `> 0` no tamanho máximo; não há teto superior no contrato. */
-const TAMANHO_MAXIMO_MB_MINIMO = 1;
+export const TAMANHO_MAXIMO_MB_MINIMO = 1 / BYTES_POR_MEGABYTE;
 
 const MENSAGEM_DE_FORMATO = textoDoFormatoDoCodigo(LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO);
-const MENSAGEM_DO_TAMANHO_MINIMO = 'Deve ser um inteiro positivo (≥ 1).';
+const MENSAGEM_DO_TAMANHO_MINIMO = 'Informe um tamanho de pelo menos 1 byte.';
 
 const CAMPOS: ReadonlySet<string> = new Set<keyof TipoDocumentoForm>([
   'codigo',
@@ -74,6 +75,7 @@ const CAMPOS: ReadonlySet<string> = new Set<keyof TipoDocumentoForm>([
   'nome',
   'descricao',
 
+  'formatosAceitos',
   'tamanhoMaximoMb',
   'classificacaoProtecao',
   'hipoteseLegal',
@@ -83,7 +85,9 @@ const CAMPOS: ReadonlySet<string> = new Set<keyof TipoDocumentoForm>([
 export function criarFormularioDeTipoDocumento(): FormGroup<TipoDocumentoForm> {
   return new FormGroup<TipoDocumentoForm>({
     ...controlesDoDocumento(),
-    ...controlesDeFormato(),
+    formatosAceitos: controleDosFormatos(),
+    confirmarSubstituicaoDosFormatos: caixa(),
+    tamanhoMaximoMb: controleDoTamanho(),
     ...controlesDaProtecao(),
   });
 }
@@ -122,16 +126,23 @@ function controlesDoDocumento() {
   };
 }
 
-function controlesDeFormato() {
-  return {
-    formatoPdf: caixa(),
-    formatoJpeg: caixa(),
-    formatoPng: caixa(),
-    formatoTiff: caixa(),
-    tamanhoMaximoMb: new FormControl<number | null>(null, {
-      validators: [Validators.min(TAMANHO_MAXIMO_MB_MINIMO)],
-    }),
-  };
+function controleDosFormatos(): FormGroup<ControlesDosFormatos> {
+  const controles = Object.fromEntries(
+    Object.values(FormatoDoTipoDeDocumentoCodigo).map((codigo) => [codigo, caixa()]),
+  ) as ControlesDosFormatos;
+  return new FormGroup(controles, {
+    validators: (grupo) => (Object.values(grupo.value).some(Boolean) ? null : { required: true }),
+  });
+}
+
+function controleDoTamanho(): FormControl<number | null> {
+  return new FormControl<number | null>(null, {
+    validators: [
+      Validators.required,
+      Validators.min(TAMANHO_MAXIMO_MB_MINIMO),
+      Validators.max(TAMANHO_MAXIMO_DE_DOCUMENTO_MB),
+    ],
+  });
 }
 
 function controlesDaProtecao() {
@@ -155,7 +166,8 @@ export function valoresEmBrancoDoTipoDocumento(): ValoresDoTipoDocumento {
     nome: '',
     descricao: '',
 
-    ...desserializarFormatosAceitos(null),
+    formatosAceitos: desserializarFormatosAceitos([]),
+    confirmarSubstituicaoDosFormatos: false,
     tamanhoMaximoMb: null,
     classificacaoProtecao: '',
     hipoteseLegal: '',
@@ -170,8 +182,9 @@ export function valoresDoTipoDocumento(tipo: TipoDocumentoDto): ValoresDoTipoDoc
     nome: tipo.nome,
     descricao: tipo.descricao ?? '',
 
-    ...desserializarFormatosAceitos(tipo.formatosAceitos),
-    tamanhoMaximoMb: tipo.tamanhoMaximoMb,
+    formatosAceitos: desserializarFormatosAceitos(tipo.formatosAceitos),
+    confirmarSubstituicaoDosFormatos: false,
+    tamanhoMaximoMb: tipo.tamanhoMaximoBytes / BYTES_POR_MEGABYTE,
     classificacaoProtecao: tipo.classificacaoProtecao.codigo,
     hipoteseLegal: tipo.hipoteseLegal.codigo,
     finalidadeTratamento: tipo.finalidadeTratamento,
@@ -179,6 +192,7 @@ export function valoresDoTipoDocumento(tipo: TipoDocumentoDto): ValoresDoTipoDoc
 }
 
 export function controleDoCampoDoServidor(field: string): keyof TipoDocumentoForm | null {
+  if (field.toLowerCase() === 'tamanhomaximobytes') return 'tamanhoMaximoMb';
   return controlNameFromBackendField<keyof TipoDocumentoForm>(field, CAMPOS);
 }
 
@@ -189,8 +203,8 @@ export function comandoDeCriacao(form: FormGroup<TipoDocumentoForm>): CriarTipoD
     nome: valor.nome.trim(),
     categoria: valor.categoria.trim(),
     descricao: nullIfBlank(valor.descricao),
-    formatosAceitos: serializarFormatosAceitos(valor),
-    tamanhoMaximoMb: valor.tamanhoMaximoMb,
+    formatosAceitos: serializarFormatosAceitos(valor.formatosAceitos),
+    tamanhoMaximoBytes: Math.round((valor.tamanhoMaximoMb ?? 0) * BYTES_POR_MEGABYTE),
 
     classificacaoProtecao: classificacaoEscolhida(valor.classificacaoProtecao),
     hipoteseLegal: hipoteseEscolhida(valor.hipoteseLegal),
@@ -205,35 +219,27 @@ export function comandoDeAtualizacao(
   return { id, ...comandoDeCriacao(form) };
 }
 
-/** Serializa as caixas marcadas para a string orientativa `"pdf,jpg,png"`. */
-export function serializarFormatosAceitos(
-  valor: Record<FormatoAceitoChave, boolean>,
-): string | null {
-  const extensoes = FORMATOS_ACEITOS_OPCOES.filter((opcao) => valor[opcao.key]).map(
-    (opcao) => opcao.extensao,
-  );
-  return extensoes.length > 0 ? extensoes.join(',') : null;
+export function serializarFormatosAceitos(valor: ValoresDosFormatos): FormatoAceitoChave[] {
+  return FORMATOS_ACEITOS_OPCOES.filter(({ key }) => valor[key]).map(({ key }) => key);
 }
 
-function extensoesDosFormatos(valor: string | null | undefined): Set<string> {
-  return new Set(
-    (valor ?? '')
-      .split(',')
-      .map((item) => item.trim().toLocaleLowerCase('pt-BR'))
-      .filter((item) => item.length > 0),
-  );
+export function formatosDesconhecidos(valor: readonly string[]): readonly string[] {
+  const conhecidos = new Set<string>(Object.values(FormatoDoTipoDeDocumentoCodigo));
+  return valor.filter((codigo) => !conhecidos.has(codigo));
 }
 
-/** Desserializa a string guardada (ex.: `"pdf,jpg,png"`) para o estado das quatro caixas. */
 export function desserializarFormatosAceitos(
-  valor: string | null | undefined,
-): Record<FormatoAceitoChave, boolean> {
-  const extensoes = extensoesDosFormatos(valor);
+  valor: readonly FormatoAceitoChave[],
+): ValoresDosFormatos {
+  const extensoes = new Set(valor);
   return {
-    formatoPdf: extensoes.has('pdf'),
-    formatoJpeg: extensoes.has('jpg') || extensoes.has('jpeg'),
-    formatoPng: extensoes.has('png'),
-    formatoTiff: extensoes.has('tiff') || extensoes.has('tif'),
+    PDF: extensoes.has(FormatoDoTipoDeDocumentoCodigo.PDF),
+    JPEG: extensoes.has(FormatoDoTipoDeDocumentoCodigo.JPEG),
+    PNG: extensoes.has(FormatoDoTipoDeDocumentoCodigo.PNG),
+    DOCX: extensoes.has(FormatoDoTipoDeDocumentoCodigo.DOCX),
+    ODT: extensoes.has(FormatoDoTipoDeDocumentoCodigo.ODT),
+    XLSX: extensoes.has(FormatoDoTipoDeDocumentoCodigo.XLSX),
+    ODS: extensoes.has(FormatoDoTipoDeDocumentoCodigo.ODS),
   };
 }
 
@@ -242,6 +248,9 @@ export function mensagemDoCampo(controle: AbstractControl): string | null {
   const exibe = controle.touched || controle.dirty;
   if (exibe && controle.errors?.['min'] && !controle.errors['backend']) {
     return MENSAGEM_DO_TAMANHO_MINIMO;
+  }
+  if (exibe && controle.errors?.['max'] && !controle.errors['backend']) {
+    return mensagemDoLimiteDeDocumento(controle.errors['max'].actual);
   }
   return mensagemDeErroDoCampoComFormato(controle, 'Valor inválido.');
 }

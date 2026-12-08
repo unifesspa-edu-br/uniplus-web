@@ -83,6 +83,8 @@ async function preencherCadastro(formulario: Locator): Promise<void> {
   await campo(formulario, 'codigo').fill('DECL_RENDA');
   await campo(formulario, 'nome').fill('Declaração de renda');
   await campo(formulario, 'categoria').selectOption('RENDA');
+  await formulario.getByRole('checkbox', { name: 'Documento PDF', exact: true }).press('Space');
+  await campo(formulario, 'tamanhoMaximoMb').fill('10');
   await campo(formulario, 'classificacaoProtecao').selectOption('PESSOAL');
   await campo(formulario, 'hipoteseLegal').selectOption({
     label: 'Execução de políticas públicas',

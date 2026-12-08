@@ -16,6 +16,16 @@ describe('validarParaEnvio', () => {
     expect(recusasDoControle(campo)).toEqual([]);
   });
 
+  it('permite reenviar depois de recusa no grupo de formatos e edição de outro campo', () => {
+    const formatosAceitos = new FormGroup({ pdf: new FormControl(true) });
+    const nome = new FormControl('Documento');
+    const formulario = new FormGroup({ formatosAceitos, nome });
+    marcarRecusaDoServidor(formatosAceitos, 'formatos', 'Formatos recusados');
+    nome.setValue('Outro documento');
+    expect(validarParaEnvio(formulario)).toBe(true);
+    expect(recusasDoControle(formatosAceitos)).toEqual([]);
+  });
+
   it('marca os campos quando a validação local falha', () => {
     const campo = new FormControl('', { nonNullable: true, validators: Validators.required });
     expect(validarParaEnvio(new FormGroup({ campo }))).toBe(false);

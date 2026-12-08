@@ -104,6 +104,8 @@ function requisitos(
     prazoDeEmissao,
     validade,
     formatosPermitidos: 'QUALQUER',
+    formatosHerdados: false,
+    tamanhoHerdado: false,
     tamanhoMaximoBytes: null,
   };
 }
@@ -123,13 +125,21 @@ function documento(prazo: PrazoNoTransporte, validade: ValidadeNoTransporte | nu
   };
 }
 
-async function gravar(prazo: PrazoNoTransporte, validade: ValidadeNoTransporte | null = null) {
+async function gravar(
+  prazo: PrazoNoTransporte,
+  validade: ValidadeNoTransporte | null = null,
+  herdarLimites = false,
+) {
+  const exigencia = documento(prazo, validade);
+  const limitesHerdados = herdarLimites
+    ? { formatosPermitidos: null, formatosHerdados: true, tamanhoHerdado: true }
+    : {};
   const regra: RegraNoTransporte = {
     forma: 'DOCUMENTO',
     cardinalidade: null,
     indeferimento: null,
     itens: null,
-    documento: documento(prazo, validade),
+    documento: { ...exigencia, requisitos: { ...exigencia.requisitos, ...limitesHerdados } },
   };
   return chamarApi(
     OPERADOR_DO_ROTEIRO,
@@ -229,6 +239,17 @@ test('grava a escolha sem prazo', async () => {
     unidade: null,
     referencia: null,
     efeitoForaDoPrazo: null,
+  });
+});
+
+test('uma exigência sem limites próprios herda o PDF e o tamanho do histórico escolar', async () => {
+  expect((await gravar(SEM_PRAZO, null, true)).status).toBe(204);
+  const requisitos = await lerRequisitos();
+  expect(requisitos).toMatchObject({
+    formatosPermitidos: [{ formato: { codigo: 'PDF', rotulo: 'PDF' } }],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    formatosHerdados: true,
+    tamanhoHerdado: true,
   });
 });
 

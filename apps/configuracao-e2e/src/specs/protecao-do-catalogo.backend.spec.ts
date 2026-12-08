@@ -74,6 +74,8 @@ async function cadastrarTipo(pagina: Page, nome: string, codigo: string): Promis
   await form
     .locator('textarea[formcontrolname="finalidadeTratamento"]')
     .fill('Conferência de documento complementar do atendimento especializado.');
+  await pagina.getByRole('checkbox', { name: 'Documento PDF', exact: true }).press('Space');
+  await pagina.locator('[formControlName="tamanhoMaximoMb"]').fill('10');
   await pagina.getByRole('button', { name: 'Criar tipo de documento' }).click();
   await expect.poll(async () => (await tipoNaApi(codigo))?.situacao).toBe('PENDENTE');
 }

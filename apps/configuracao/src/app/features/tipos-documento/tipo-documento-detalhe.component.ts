@@ -50,8 +50,4 @@ export class TipoDocumentoDetalheComponent {
   ];
   protected readonly permissaoDeManter = PERMISSAO.configuracao.tiposDocumentoManter;
   protected readonly formatarData = formatarDataBr;
-
-  protected tamanhoLabel(valor: number | null): string {
-    return valor === null ? '—' : `${valor} MB`;
-  }
 }

@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import {
   ClassificacaoDeProtecaoCodigo,
   HipoteseLegalTratamentoCodigo,
@@ -130,8 +131,9 @@ export const TIPOS_DOCUMENTO = [
     nome: 'CPF',
     descricao: null,
     categoria: 'IDENTIFICACAO',
-    formatosAceitos: 'pdf,jpg',
-    tamanhoMaximoMb: 10,
+    formatosAceitos: [Formato.PDF, Formato.JPEG],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    tamanhoMaximoFormatado: '10 MB',
 
     classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
     finalidadeTratamento: 'Conferir a identidade do candidato.',

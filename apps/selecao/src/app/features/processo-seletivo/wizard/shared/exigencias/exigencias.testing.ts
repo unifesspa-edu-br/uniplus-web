@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { AplicabilidadeCodigo, FormaDeComprovacaoCodigo } from '@uniplus/shared-data/selecao';
 import type {
   FormatoPermitidoCodigo,
@@ -43,7 +44,10 @@ export const FORMULARIOS_POR_FASE: ReadonlyMap<string, readonly string[]> = new 
 ]);
 
 /** O cadastro de tipos de documento, de onde saem formato aceito e tamanho máximo. */
-export const RESTRICAO_RG = { formatosAceitos: 'PDF,JPEG,PNG', tamanhoMaximoMb: 5 };
+export const RESTRICAO_RG = {
+  formatosAceitos: [Formato.PDF, Formato.JPEG, Formato.PNG],
+  tamanhoMaximoBytes: 5 * 1024 * 1024,
+};
 
 export function exigencia(patch: Partial<ExigenciaDeDocumento> = {}): ExigenciaDeDocumento {
   return { ...exigenciaNova(ID_RG, 'HABILITACAO', RESTRICAO_RG), ...patch };

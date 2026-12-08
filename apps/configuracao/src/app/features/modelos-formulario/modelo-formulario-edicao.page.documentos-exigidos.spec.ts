@@ -79,6 +79,15 @@ describe('ModeloFormularioEdicaoPage', () => {
     expect(novo).toMatchObject({ faseCodigo: 'INSCRICAO', quando: null });
   });
 
+  it('declara formatos próprios na exigência do modelo', async () => {
+    await carregar();
+    await acoes().clicar(idDoDocumento(0, 'formato-PDF'));
+
+    const { documentosExigidos } = await acoes().gravar();
+
+    expect(documentosExigidos[0].requisitos?.formatosPermitidos).toEqual(['PDF']);
+  });
+
   it('marca junto da condição o dado do candidato que o modelo não coleta, antes de enviar', async () => {
     const tela = await carregar(modeloComDocumentos([{ ...LAUDO, quando: GESTANTE }]));
 

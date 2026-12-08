@@ -38,6 +38,8 @@ const INDEFERIMENTO: DocumentoEnviado['indeferimento'] = {
 
 const REQUISITOS: DocumentoEnviado['requisitos'] = {
   formatosPermitidos: 'QUALQUER',
+  formatosHerdados: false,
+  tamanhoHerdado: false,
   tamanhoMaximoBytes: null,
   prazoDeEmissao: {
     escolha: 'SEM_PRAZO',

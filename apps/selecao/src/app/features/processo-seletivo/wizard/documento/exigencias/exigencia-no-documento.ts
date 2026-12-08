@@ -104,6 +104,14 @@ const APLICACOES: readonly Aplicacoes[] = [
     campo: 'tamanhoMaximoBytes',
     aplicar: (d, a) => comCampo(d, 'tamanhoMaximoBytes', a.tamanhoMaximoBytes ?? undefined),
   },
+  {
+    campo: 'formatosHerdados',
+    aplicar: (d, a) => comCampo(d, 'formatosHerdados', a.formatosHerdados),
+  },
+  {
+    campo: 'tamanhoHerdado',
+    aplicar: (d, a) => comCampo(d, 'tamanhoHerdado', a.tamanhoHerdado),
+  },
 ];
 
 function comBasesLegais(exigencia: Exigencia, atual: ExigenciaDeDocumento): Exigencia {

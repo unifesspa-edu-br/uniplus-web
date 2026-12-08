@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -203,7 +204,7 @@ describe('FasePassoComponent', () => {
       /** O aviso compara com o cadastro vigente: serve a quem edita, e não ao que se publicou. */
       it('em consulta, não mistura o aviso do cadastro vigente com os formatos publicados', () => {
         TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([
-          { ...TIPOS_DOCUMENTO[0], formatosAceitos: 'pdf,tiff' },
+          { ...TIPOS_DOCUMENTO[0], formatosAceitos: [Formato.PDF, Formato.DOCX] },
         ]);
         exigencias().alternarExigencia(ID_CPF, true);
         store.remoteSnapshot.set({
@@ -251,8 +252,9 @@ describe('FasePassoComponent', () => {
           {
             ...TIPOS_DOCUMENTO[0],
             descricao: 'Documento oficial com foto',
-            formatosAceitos: 'pdf',
-            tamanhoMaximoMb: 5,
+            formatosAceitos: [Formato.PDF],
+            tamanhoMaximoBytes: 5 * 1024 * 1024,
+            tamanhoMaximoFormatado: '5 MB',
           },
         ]);
         store.remoteSnapshot.set({

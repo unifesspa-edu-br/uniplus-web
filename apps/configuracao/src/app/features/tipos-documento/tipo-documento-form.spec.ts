@@ -1,5 +1,7 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { describe, expect, it } from 'vitest';
 import {
+  mensagemDoCampo,
   comandoDeAtualizacao,
   comandoDeCriacao,
   controleDoCampoDoServidor,
@@ -27,6 +29,8 @@ describe('formulário de tipo de documento', () => {
     form.patchValue({ codigo: 'RG', categoria: 'IDENTIFICACAO', nome: 'Registro Geral' });
     expect(form.invalid).toBe(true);
     form.patchValue(PROTECAO_PREENCHIDA);
+    expect(form.valid).toBe(false);
+    form.patchValue({ formatosAceitos: { PDF: true }, tamanhoMaximoMb: 10 });
     expect(form.valid).toBe(true);
   });
 
@@ -48,11 +52,12 @@ describe('formulário de tipo de documento', () => {
     expect(erros('finalidadeTratamento')).toEqual(['maxlength']);
   });
 
-  it('aceita o tamanho máximo vazio ou positivo e recusa menos de 1', () => {
+  it('exige tamanho máximo e aceita uma fração de MB', () => {
     const form = criarFormularioDeTipoDocumento();
     const tamanho = form.controls.tamanhoMaximoMb;
     for (const [valor, valido] of [
-      [null, true],
+      [null, false],
+      [0.5, true],
       [1, true],
       [0, false],
       [-3, false],
@@ -62,14 +67,24 @@ describe('formulário de tipo de documento', () => {
     }
   });
 
+  it('aceita 20 MB e informa o valor acima do limite em português', () => {
+    const tamanho = criarFormularioDeTipoDocumento().controls.tamanhoMaximoMb;
+    tamanho.setValue(20);
+    expect(tamanho.valid).toBe(true);
+    tamanho.setValue(1234.5);
+    tamanho.markAsTouched();
+    expect(tamanho.invalid).toBe(true);
+    expect(mensagemDoCampo(tamanho)).toBe(
+      'O tamanho máximo informado (1.234,5 MB) passa do limite de 20 MB que o sistema aceita.',
+    );
+  });
+
   it('carrega o tipo no formulário e apara os textos nos comandos', () => {
     const form = criarFormularioDeTipoDocumento();
     form.reset(valoresDoTipoDocumento(rg));
     expect(form.getRawValue()).toMatchObject({
       codigo: 'RG',
-      formatoPdf: true,
-      formatoJpeg: true,
-      formatoPng: false,
+      formatosAceitos: { PDF: true, JPEG: true, PNG: false },
       tamanhoMaximoMb: 10,
     });
   });
@@ -84,54 +99,48 @@ describe('formulário de tipo de documento', () => {
       descricao: null,
 
       finalidadeTratamento: 'Finalidade',
-      formatosAceitos: 'pdf,jpg',
+      formatosAceitos: ['PDF', 'JPEG'],
+      tamanhoMaximoBytes: 10 * 1024 * 1024,
     });
     expect(comandoDeAtualizacao('1', form)).toMatchObject({ id: '1', codigo: ' NOVO ' });
   });
 
-  it('um tipo sem descrição, equivalente e formatos volta a campos vazios', () => {
-    const valores = valoresDoTipoDocumento({
-      ...rg,
-      descricao: null,
-
-      formatosAceitos: null,
-    });
-    expect(valores).toMatchObject({ descricao: '', formatoPdf: false });
+  it('um tipo sem descrição volta com o texto vazio e conserva os formatos', () => {
+    const valores = valoresDoTipoDocumento({ ...rg, descricao: null });
+    expect(valores).toMatchObject({ descricao: '', formatosAceitos: { PDF: true } });
   });
 
   describe('formatos aceitos', () => {
-    it('serializa na ordem fixa e devolve null sem nenhuma caixa marcada', () => {
-      const todos = { formatoPdf: true, formatoJpeg: true, formatoPng: true, formatoTiff: true };
-      expect(serializarFormatosAceitos(todos)).toBe('pdf,jpg,png,tiff');
-      expect(
-        serializarFormatosAceitos({
-          ...todos,
-          formatoPdf: false,
-          formatoJpeg: false,
-          formatoPng: false,
-          formatoTiff: false,
-        }),
-      ).toBeNull();
+    it('serializa os sete formatos em ordem fixa', () => {
+      const todos = {
+        PDF: true,
+        JPEG: true,
+        PNG: true,
+        DOCX: true,
+        ODT: true,
+        XLSX: true,
+        ODS: true,
+      };
+      expect(serializarFormatosAceitos(todos)).toEqual(Object.values(Formato));
     });
 
-    it('desserializa ignorando caixa, espaços, sinônimos e vazios', () => {
-      expect(desserializarFormatosAceitos(' PDF , jpeg,, tif ')).toEqual({
-        formatoPdf: true,
-        formatoJpeg: true,
-        formatoPng: false,
-        formatoTiff: true,
-      });
-      expect(desserializarFormatosAceitos(null)).toEqual({
-        formatoPdf: false,
-        formatoJpeg: false,
-        formatoPng: false,
-        formatoTiff: false,
+    it('reconhece os códigos e conserva os formatos de documentos', () => {
+      expect(
+        desserializarFormatosAceitos([Formato.PDF, Formato.JPEG, Formato.DOCX, Formato.XLSX]),
+      ).toEqual({
+        PDF: true,
+        JPEG: true,
+        PNG: false,
+        DOCX: true,
+        ODT: false,
+        XLSX: true,
+        ODS: false,
       });
     });
   });
 
   it('liga o campo recusado pelo servidor ao controle, ignorando o desconhecido', () => {
-    expect(controleDoCampoDoServidor('TamanhoMaximoMb')).toBe('tamanhoMaximoMb');
+    expect(controleDoCampoDoServidor('TamanhoMaximoBytes')).toBe('tamanhoMaximoMb');
 
     expect(controleDoCampoDoServidor('Desconhecido')).toBeNull();
   });

@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from './schema';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -29,8 +30,9 @@ const tipoDocumentoSeed: TipoDocumentoDto = {
   nome: 'Registro Geral',
   descricao: 'Documento de identificação civil.',
   categoria: 'IDENTIFICACAO',
-  formatosAceitos: 'pdf,jpg,png',
-  tamanhoMaximoMb: 10,
+  formatosAceitos: [Formato.PDF, Formato.JPEG, Formato.PNG],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
 
   classificacaoProtecao: valorDeTeste(ClassificacaoDeProtecaoCodigo.PESSOAL),
   finalidadeTratamento: 'Conferir a identidade do candidato.',
@@ -44,8 +46,8 @@ const criarCommand: CriarTipoDocumentoCommand = {
   nome: 'Registro Geral',
   categoria: 'IDENTIFICACAO',
   descricao: 'Documento de identificação civil.',
-  formatosAceitos: 'pdf,jpg,png',
-  tamanhoMaximoMb: 10,
+  formatosAceitos: [Formato.PDF, Formato.JPEG, Formato.PNG],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
 };
 
 describe('TiposDocumentoApi', () => {

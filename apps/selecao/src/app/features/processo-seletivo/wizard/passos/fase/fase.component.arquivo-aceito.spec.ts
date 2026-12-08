@@ -21,6 +21,8 @@ const FORMATOS_RECEBIDOS = [
   { formato: { codigo: 'PNG', rotulo: 'PNG' }, tamanhoMaximoBytesMax: 5 * MEGABYTE },
 ];
 const REQUISITOS_ENVIADOS = {
+  formatosHerdados: false,
+  tamanhoHerdado: false,
   tamanhoMaximoBytes: 5 * MEGABYTE,
   formatosPermitidos: ['PDF', 'PNG'].map((formato) => ({
     formato,
@@ -121,7 +123,7 @@ describe('Formatos aceitos na fase', () => {
     expect(campo('sel-arquivo-aceito input[id$="-PNG"]')).toBeTruthy();
   });
 
-  it('envia os formatos e os tamanhos escolhidos', async () => {
+  it('envia os formatos e tamanhos escolhidos sem herança', async () => {
     escolherFormatos();
     const gravacao = TestBed.inject(CadastroInicial).definirDocumentosExigidos(
       PROCESSO_ID,
@@ -169,5 +171,38 @@ describe('Formatos aceitos na fase', () => {
     expect(campo('sel-arquivo-aceito input[id$="-PDF"]').value).toBe('4');
     expect(campo('sel-arquivo-aceito input[id$="-PNG"]').value).toBe('5');
     expect(campo('sel-arquivo-aceito input[id$="-tamanho"]').value).toBe('5');
+  });
+
+  it('envia apenas PDF ao editar seu tamanho em tipo que também aceita Word', async () => {
+    const exigencia = {
+      ...exigenciaNova(ID_CPF, 'AVALIACAO'),
+      formatosHerdados: true,
+      formatosPermitidos: {
+        tipo: 'lista' as const,
+        itens: [
+          { formato: 'PDF', tamanhoMaximoBytes: null },
+          { formato: 'DOCX', tamanhoMaximoBytes: null },
+        ],
+      },
+    };
+    tela.store.patchSection('documentos', comExigenciaSemGrupo(exigenciasVazias(), exigencia));
+    tela.detectar();
+    tela.documentos().alternarEdicao(identificadorDaRegra(tela.exigencias(), ID_CPF), true);
+    tela.detectar();
+    alterar(campo('sel-arquivo-aceito input[id$="-PDF"]'), '2');
+    const gravacao = TestBed.inject(CadastroInicial).definirDocumentosExigidos(
+      PROCESSO_ID,
+      regrasParaEnvio(),
+      'Cronograma',
+    );
+    const pedido = tela.controller.expectOne(
+      `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-exigidos`,
+    );
+    expect(pedido.request.body[0].documento.requisitos).toMatchObject({
+      formatosHerdados: false,
+      formatosPermitidos: [{ formato: 'PDF', tamanhoMaximoBytesMax: 2 * MEGABYTE }],
+    });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await gravacao;
   });
 });

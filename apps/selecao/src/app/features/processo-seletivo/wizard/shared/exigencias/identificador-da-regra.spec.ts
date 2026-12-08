@@ -27,11 +27,10 @@ const CORPO_ESPERADO = [
         basesLegais: [],
       },
       requisitos: {
-        formatosPermitidos: ['PDF', 'JPEG', 'PNG'].map((formato) => ({
-          formato,
-          tamanhoMaximoBytesMax: null,
-        })),
-        tamanhoMaximoBytes: 5242880,
+        formatosPermitidos: null,
+        tamanhoMaximoBytes: null,
+        formatosHerdados: true,
+        tamanhoHerdado: true,
         prazoDeEmissao: null,
         validade: null,
       },
@@ -66,8 +65,14 @@ describe('identificador da regra no rascunho', () => {
     );
   });
 
-  it('envia somente os campos do contrato', () => {
-    const recebido = comando(rascunho(exigencia()));
+  it('envia somente os campos do contrato e identifica os limites herdados', () => {
+    const documento = exigencia();
+    expect(documento.formatosPermitidos).toEqual({
+      tipo: 'lista',
+      itens: ['PDF', 'JPEG', 'PNG'].map((formato) => ({ formato, tamanhoMaximoBytes: null })),
+    });
+    expect(documento.tamanhoMaximoBytes).toBe(5 * 1024 * 1024);
+    const recebido = comando(rascunho(documento));
     expect(recebido).toEqual(CORPO_ESPERADO);
   });
 });

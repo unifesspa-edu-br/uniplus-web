@@ -1,3 +1,4 @@
+import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -129,22 +130,22 @@ describe('TiposDocumentoPage — formulário', () => {
   });
   describe('tamanho máximo', () => {
     it.each(['0', '-5'])(
-      '%s é recusado no cliente com a regra do inteiro positivo',
+      '%s é recusado no cliente com a regra do tamanho mínimo',
       async (valor) => {
         p = await montarPagina([]);
         await p.abrirCadastro();
         p.preencher('tamanhoMaximoMb', valor);
         await p.enviarSemRequisicao();
-        expect(mensagem('tamanhoMaximoMb')).toBe('Deve ser um inteiro positivo (≥ 1).');
+        expect(mensagem('tamanhoMaximoMb')).toBe('Informe um tamanho de pelo menos 1 byte.');
         expect(document.activeElement).toBe(p.campo('tamanhoMaximoMb'));
       },
     );
-    it('positivo ou vazio é aceito e viaja no comando', async () => {
+    it('envia uma fração de MB como bytes', async () => {
       p = await montarPagina([]);
       await p.abrirCadastro();
-      p.preencher('tamanhoMaximoMb', '10');
+      p.preencher('tamanhoMaximoMb', '0.5');
       const post = await p.enviar();
-      expect(post.request.body.tamanhoMaximoMb).toBe(10);
+      expect(post.request.body.tamanhoMaximoBytes).toBe(512 * 1024);
       post.flush(...criado());
       await p.recarregarCom([rg]);
     });
@@ -167,28 +168,59 @@ describe('TiposDocumentoPage — formulário', () => {
     expect(mensagem('nome')).toBe('Informe ao menos 2 caracteres.');
   });
   describe('formatos aceitos', () => {
-    it('serializa as caixas marcadas para "pdf,jpg,png"', async () => {
+    it('serializa as caixas marcadas em códigos', async () => {
       p = await montarPagina([]);
       await p.abrirCadastro();
-      for (const rotulo of ['PDF', 'JPEG', 'PNG']) formato(rotulo).click();
+      for (const rotulo of ['Imagem JPEG', 'Imagem PNG']) formato(rotulo).click();
       const post = await p.enviar();
-      expect(post.request.body.formatosAceitos).toBe('pdf,jpg,png');
+      expect(post.request.body.formatosAceitos).toEqual(['PDF', 'JPEG', 'PNG']);
       expect(post.request.body).toMatchObject(PROTECAO_PREENCHIDA);
       post.flush(...criado());
       await p.recarregarCom([rg]);
     });
-    it('nenhum formato marcado vai como null', async () => {
+    it('exige ao menos um formato e associa o erro às caixas', async () => {
       p = await montarPagina([]);
       await p.abrirCadastro();
-      const post = await p.enviar();
-      expect(post.request.body.formatosAceitos).toBeNull();
-      post.flush(...criado());
+      formato('Documento PDF').click();
+      await p.enviarSemRequisicao();
+      expect(formato('Documento PDF').getAttribute('aria-describedby')).toBe(
+        'cfg-tdoc-formatos-erro',
+      );
+      expect(p.elemento('#cfg-tdoc-formatos-erro').textContent).toContain('Campo obrigatório');
+      expect(document.activeElement).toBe(formato('Documento PDF'));
+    });
+    it('somente substitui um formato desconhecido depois de confirmação explícita', async () => {
+      const legado = { ...rg, formatosAceitos: [Formato.PDF, 'TIFF' as Formato] };
+      p = await montarPagina([legado]);
+      await p.abrirEdicao(legado);
+      p.preencher('nome', 'Registro Geral revisado');
+      await p.enviarSemRequisicao();
+      const confirmar = p.campo('confirmarSubstituicaoDosFormatos');
+      expect(confirmar.closest('label')?.textContent).toContain('TIFF');
+      expect(confirmar.getAttribute('aria-invalid')).toBe('true');
+      confirmar.click();
+      const put = await p.enviar(`${ESCRITA}/${legado.id}`);
+      expect(put.request.body.formatosAceitos).toEqual(['PDF']);
+      put.flush(...sucesso());
+      await p.recarregarCom([rg]);
+    });
+    it('preserva e permite desmarcar um formato de documento gravado', async () => {
+      const legado = { ...rg, formatosAceitos: [Formato.PDF, Formato.DOCX] };
+      p = await montarPagina([legado]);
+      await p.abrirEdicao(legado);
+      expect(formato('Documento Word').checked).toBe(true);
+      formato('Documento Word').click();
+      const put = await p.enviar(`${ESCRITA}/${legado.id}`);
+      expect(put.request.body.formatosAceitos).toEqual(['PDF']);
+      put.flush(...sucesso());
       await p.recarregarCom([rg]);
     });
     it('ao abrir a edição, marca as caixas da string guardada', async () => {
       p = await montarPagina([rg]);
       await p.abrirEdicao(rg);
-      const marcadas = ['PDF', 'JPEG', 'PNG', 'TIFF'].map((rotulo) => formato(rotulo).checked);
+      const marcadas = ['Documento PDF', 'Imagem JPEG', 'Imagem PNG', 'Documento Word'].map(
+        (rotulo) => formato(rotulo).checked,
+      );
       expect(marcadas).toEqual([true, true, false, false]);
     });
   });

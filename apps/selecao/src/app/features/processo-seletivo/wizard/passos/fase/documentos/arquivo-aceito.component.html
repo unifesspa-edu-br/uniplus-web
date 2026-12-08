@@ -1,11 +1,28 @@
 <fieldset
   [disabled]="desabilitado()"
   [attr.aria-describedby]="
-    (listaVazia() ? idBase() + '-formatos-erro ' : '') +
+    (listaVazia() || faltaFormatoMarcado() ? idBase() + '-formatos-erro ' : '') +
     (recusasDaLista().length ? idBase() + '-formatos-recusas' : '')
   "
 >
   <legend>Formatos aceitos</legend>
+  @if (formatosQueExigemEscolha().length) {
+    <p class="field__hint">
+      O envio da Seleção não aceita {{ formatosQueExigemEscolha().join(', ') }}. Escolha os formatos
+      da exigência para poder gravar.
+    </p>
+    @if (formatos().tipo === 'lista' && !listaVazia()) {
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        (click)="confirmarFormatosProprios()"
+      >
+        Usar os formatos marcados
+      </button>
+    }
+  } @else if (formatosHerdados()) {
+    <p class="field__hint">Formatos herdados do tipo de documento.</p>
+  }
   <ui-recusa-do-campo
     [id]="idBase() + '-formatos-recusas'"
     [recusas]="recusasParaExibir(recusasDaLista())"
@@ -79,14 +96,24 @@
           />
           @if (tamanhoInvalido(opcao.codigo)) {
             <p class="field__error" [id]="idBase() + '-' + opcao.codigo + '-erro'">
-              Informe um tamanho válido que não ultrapasse o tamanho máximo da exigência.
+              @if (acimaDoLimite(tamanhoDoFormato(opcao.codigo))) {
+                {{ mensagemDoLimite(tamanhoDoFormato(opcao.codigo)) }}
+              }
+              @if (
+                !acimaDoLimite(tamanhoDoFormato(opcao.codigo)) ||
+                formatoAcimaDaExigencia(opcao.codigo)
+              ) {
+                Informe um tamanho válido que não ultrapasse o tamanho máximo da exigência.
+              }
             </p>
           }
         }
       </div>
     }
-    @if (listaVazia()) {
-      <p class="field__error" [id]="idBase() + '-formatos-erro'">Selecione ao menos um formato.</p>
+    @if (listaVazia() || faltaFormatoMarcado()) {
+      <p class="field__error" role="alert" [id]="idBase() + '-formatos-erro'">
+        Selecione ao menos um formato.
+      </p>
     }
   }
   <div class="form-field">
@@ -114,9 +141,18 @@
       [recusas]="recusasParaExibir(recusasDoTamanho())"
     />
     @if (tamanhoDaExigenciaInvalido()) {
-      <p class="field__error" [id]="idBase() + '-tamanho-erro'">Informe um tamanho válido.</p>
+      <p class="field__error" [id]="idBase() + '-tamanho-erro'">
+        @if (acimaDoLimite(tamanho())) {
+          {{ mensagemDoLimite(tamanho()) }}
+        } @else {
+          Informe um tamanho válido.
+        }
+      </p>
     }
     <p class="field__hint" [id]="idBase() + '-ajuda'">
+      @if (tamanhoHerdado()) {
+        Tamanho herdado do tipo de documento.
+      }
       O tamanho máximo de cada formato não pode ultrapassar o tamanho máximo da exigência.
     </p>
   </div>

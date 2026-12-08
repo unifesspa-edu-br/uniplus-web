@@ -15,7 +15,7 @@ import {
   valendoEmTodasAsFases,
   type ContextoDoAlcance,
 } from '../../../shared/exigencias/alcance-das-exigencias';
-import { formatosDeclarados } from '../../../shared/exigencias/arquivo-da-exigencia';
+import { FormatoPermitidoCodigo } from '@uniplus/shared-data/selecao';
 import {
   exigenciasDaFase,
   exigenciasLocalizadasDaFase,
@@ -199,7 +199,8 @@ export class ExigenciasDaFaseStore {
    */
   formatosForaDoContrato(id: string): readonly string[] {
     const tipo = this.catalogoDeDocumentos.tipoDocumentoPorId().get(this.tipoDoDocumento(id));
-    return formatosDeclarados(tipo?.formatosAceitos).naoExpressos;
+    const permitidos: ReadonlySet<string> = new Set(Object.values(FormatoPermitidoCodigo));
+    return (tipo?.formatosAceitos ?? []).filter((formato) => !permitidos.has(formato));
   }
 
   /** O aviso desses formatos, pronto: edição e consulta dizem a mesma coisa, de uma só origem. */
@@ -207,7 +208,7 @@ export class ExigenciasDaFaseStore {
     const foraDoContrato = this.formatosForaDoContrato(id);
     return foraDoContrato.length === 0
       ? null
-      : `O cadastro aceita ${foraDoContrato.join(', ')}, que a exigência não sabe declarar — o candidato só poderá entregar os demais.`;
+      : `O cadastro aceita ${foraDoContrato.join(', ')}, que o envio da Seleção não aceita.`;
   }
 
   /**

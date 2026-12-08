@@ -2934,11 +2934,11 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly categoria: string;
             readonly descricao?: null | string;
-            /** @description Formatos separados por vírgula, por exemplo PDF ou JPEG, PNG. */
-            readonly formatosAceitos: string;
+            /** @description Códigos dos formatos aceitos: PDF, JPEG, PNG, DOCX, ODT, XLSX ou ODS. */
+            readonly formatosAceitos: readonly components["schemas"]["FormatoDoTipoDeDocumentoCodigo"][];
             /**
-             * Format: int32
-             * @description Tamanho máximo do arquivo em bytes.
+             * Format: int64
+             * @description Tamanho máximo do arquivo em bytes, de 1 byte até 20 MB.
              */
             readonly tamanhoMaximoBytes: number;
             readonly classificacaoProtecao?: null | components["schemas"]["ClassificacaoDeProtecaoCodigo"];
@@ -3553,11 +3553,11 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly categoria: string;
             readonly descricao?: null | string;
-            /** @description Formatos separados por vírgula, por exemplo PDF ou JPEG, PNG. */
-            readonly formatosAceitos: string;
+            /** @description Códigos dos formatos aceitos: PDF, JPEG, PNG, DOCX, ODT, XLSX ou ODS. */
+            readonly formatosAceitos: readonly components["schemas"]["FormatoDoTipoDeDocumentoCodigo"][];
             /**
-             * Format: int32
-             * @description Tamanho máximo do arquivo em bytes.
+             * Format: int64
+             * @description Tamanho máximo do arquivo em bytes, de 1 byte até 20 MB.
              */
             readonly tamanhoMaximoBytes: number;
             readonly classificacaoProtecao?: null | components["schemas"]["ClassificacaoDeProtecaoCodigo"];
@@ -3871,8 +3871,8 @@ export interface components {
         };
         readonly DetalheDoTipoDeDocumentoDto: {
             readonly categoria: string;
-            readonly formatosAceitos: string;
-            /** Format: int32 */
+            readonly formatosAceitos: readonly components["schemas"]["FormatoDoTipoDeDocumentoCodigo"][];
+            /** Format: int64 */
             readonly tamanhoMaximoBytes: number;
             readonly tamanhoMaximoFormatado: string;
         };
@@ -4142,6 +4142,17 @@ export interface components {
          * @enum {string}
          */
         readonly FormatoDoArquivoDoModeloCodigo: FormatoDoArquivoDoModeloCodigo;
+        /**
+         * @description - `PDF`: Documento PDF
+         *     - `JPEG`: Imagem JPEG
+         *     - `PNG`: Imagem PNG
+         *     - `DOCX`: Documento Word
+         *     - `ODT`: Documento OpenDocument
+         *     - `XLSX`: Planilha Excel
+         *     - `ODS`: Planilha OpenDocument
+         * @enum {string}
+         */
+        readonly FormatoDoTipoDeDocumentoCodigo: FormatoDoTipoDeDocumentoCodigo;
         readonly FormatoPedagogico: {
             readonly codigo: components["schemas"]["FormatoPedagogicoCodigo"];
             readonly rotulo: string;
@@ -4980,10 +4991,13 @@ export interface components {
         readonly RequisitosDoDocumentoDoModeloDto: {
             readonly prazoDeEmissao: null | components["schemas"]["PrazoDeEmissaoDoModeloDto"];
             readonly validade: null | components["schemas"]["ValidadeDoDocumentoDoModeloDto"];
+            readonly formatosPermitidos: null | readonly string[];
         };
         readonly RequisitosDoDocumentoDoModeloInput: {
             readonly prazoDeEmissao?: null | components["schemas"]["PrazoDeEmissaoDoModeloInput"];
             readonly validade?: null | components["schemas"]["ValidadeDoDocumentoDoModeloInput"];
+            /** @description Formatos próprios da exigência ao aplicar o modelo. A Seleção confere os códigos e, se ausentes, usa o padrão do tipo. */
+            readonly formatosPermitidos?: null | readonly string[];
         };
         readonly ResolucaoDoDadoDto: {
             readonly origem: components["schemas"]["OrigemDado"];
@@ -5286,8 +5300,8 @@ export interface components {
             readonly nome: string;
             readonly descricao: null | string;
             readonly categoria: string;
-            readonly formatosAceitos: string;
-            /** Format: int32 */
+            readonly formatosAceitos: readonly components["schemas"]["FormatoDoTipoDeDocumentoCodigo"][];
+            /** Format: int64 */
             readonly tamanhoMaximoBytes: number;
             readonly tamanhoMaximoFormatado: string;
             readonly classificacaoProtecao: components["schemas"]["ClassificacaoDeProtecao"];
@@ -18005,6 +18019,15 @@ export enum FormatoDoArquivoDoModeloCodigo {
     DOCX = "DOCX",
     XLSX = "XLSX",
     ODT = "ODT",
+    ODS = "ODS"
+}
+export enum FormatoDoTipoDeDocumentoCodigo {
+    PDF = "PDF",
+    JPEG = "JPEG",
+    PNG = "PNG",
+    DOCX = "DOCX",
+    ODT = "ODT",
+    XLSX = "XLSX",
     ODS = "ODS"
 }
 export enum FormatoPedagogicoCodigo {

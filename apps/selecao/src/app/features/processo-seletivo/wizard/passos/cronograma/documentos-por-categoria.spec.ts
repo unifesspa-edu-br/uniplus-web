@@ -11,43 +11,50 @@ describe('documentos por categoria do cadastro', () => {
     return documentosPorCategoria(tipos, [])[0].docs[0];
   }
 
-  /** Sem formato, o limite aparece sozinho; o texto não traz "Formatos aceitos: ." vazio. */
-  it('monta o texto do cadastro só com as partes presentes', () => {
-    expect(docsDe({ formatosAceitos: null, tamanhoMaximoMb: 10 }).formatos).toBe('Até 10 MB.');
-    expect(docsDe({ formatosAceitos: 'pdf', tamanhoMaximoMb: null }).formatos).toBe(
-      'Formatos aceitos: pdf.',
-    );
-    expect(docsDe({ formatosAceitos: ' ', tamanhoMaximoMb: null }).formatos).toBeNull();
+  it('apresenta a lista de códigos recebida do catálogo', () => {
+    const doc = docsDe({ formatosAceitos: ['PDF', 'DOCX'], tamanhoMaximoBytes: 524288 });
+    expect(doc.formatos).toBe('Formatos aceitos: PDF, DOCX. Até 512 KB.');
   });
 
-  /** O contrato admite o tamanho como texto: vazio ou não numérico não vira "Até  MB.". */
-  it('ignora o tamanho que não é um número positivo', () => {
-    expect(docsDe({ formatosAceitos: 'pdf', tamanhoMaximoMb: '' }).formatos).toBe(
-      'Formatos aceitos: pdf.',
-    );
-    expect(docsDe({ formatosAceitos: 'pdf', tamanhoMaximoMb: 'abc' }).formatos).toBe(
-      'Formatos aceitos: pdf.',
-    );
-    expect(docsDe({ formatosAceitos: null, tamanhoMaximoMb: '10' }).formatos).toBe('Até 10 MB.');
+  it('usa os formatos e o tamanho em KB do catálogo', () => {
+    const doc = docsDe({ formatosAceitos: ['JPEG', 'PNG'], tamanhoMaximoBytes: 524288 });
+    expect(doc.formatos).toBe('Formatos aceitos: JPEG, PNG. Até 512 KB.');
   });
 
-  /** O limite é texto para o usuário: o decimal sai com vírgula. */
-  it('escreve o tamanho fracionário com vírgula decimal', () => {
-    expect(docsDe({ formatosAceitos: null, tamanhoMaximoMb: 2.5 }).formatos).toBe('Até 2,5 MB.');
-  });
-
-  /** Sem descrição, formato nem tamanho, não há o que orientar: nada a renderizar. */
-  it('não tem orientação quando o cadastro não declara nada', () => {
-    const doc = docsDe({ descricao: ' ', formatosAceitos: null, tamanhoMaximoMb: null });
-
-    expect(doc.orientacao).toBeNull();
-  });
-
-  /** Descrição em branco não é descrição: a consulta lê "Sem descrição" e a edição cai nos formatos. */
-  it('trata a descrição em branco como ausente', () => {
-    const doc = docsDe({ descricao: '   ', formatosAceitos: 'pdf', tamanhoMaximoMb: null });
-
+  it('usa os limites como orientação quando a descrição está vazia', () => {
+    const doc = docsDe({
+      descricao: '   ',
+      formatosAceitos: ['PDF'],
+      tamanhoMaximoBytes: 2621440,
+    });
     expect(doc.descricao).toBeNull();
-    expect(doc.orientacao).toBe('Formatos aceitos: pdf.');
+    expect(doc.orientacao).toBe('Formatos aceitos: PDF. Até 2,5 MB.');
+  });
+
+  it('formata bytes com vírgula e omite partes ausentes', () => {
+    expect(docsDe({ formatosAceitos: ['PDF'], tamanhoMaximoBytes: 2621440 }).formatos).toBe(
+      'Formatos aceitos: PDF. Até 2,5 MB.',
+    );
+    expect(docsDe({ formatosAceitos: null, tamanhoMaximoBytes: 2621440 }).formatos).toBe(
+      'Até 2,5 MB.',
+    );
+    expect(docsDe({ formatosAceitos: ['PDF'], tamanhoMaximoBytes: null }).formatos).toBe(
+      'Formatos aceitos: PDF.',
+    );
+    expect(docsDe({ formatosAceitos: null, tamanhoMaximoBytes: null }).formatos).toBeNull();
+  });
+
+  it('preserva a descrição do catálogo como orientação quando existe', () => {
+    const doc = docsDe({
+      descricao: ' Documento principal ',
+      formatosAceitos: ['PDF'],
+      tamanhoMaximoBytes: 10485760,
+    });
+    expect(doc.orientacao).toBe('Documento principal');
+  });
+
+  it('não tem orientação quando descrição e limites estão ausentes', () => {
+    const doc = docsDe({ descricao: ' ', formatosAceitos: null, tamanhoMaximoBytes: null });
+    expect(doc.orientacao).toBeNull();
   });
 });

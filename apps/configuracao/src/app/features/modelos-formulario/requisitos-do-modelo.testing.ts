@@ -10,6 +10,7 @@ import {
 /** Os requisitos como a leitura os devolve: cada escolha com o código e o rótulo. */
 export const REQUISITOS_DO_LAUDO: ModeloFormularioView['conteudo']['conjuntoDeDocumentos']['documentosExigidos'][number]['requisitos'] =
   {
+    formatosPermitidos: null,
     prazoDeEmissao: {
       escolha: { codigo: EscolhaDoPrazoDeEmissaoCodigo.COM_PRAZO, rotulo: 'Com prazo' },
       valor: 90,

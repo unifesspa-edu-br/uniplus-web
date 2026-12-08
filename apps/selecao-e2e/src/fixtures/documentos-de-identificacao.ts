@@ -20,8 +20,9 @@ export const REGRAS_DE_IDENTIFICACAO = NOMES_DOS_DOCUMENTOS.map((nome, indice) =
 export const TIPOS_DE_IDENTIFICACAO = REGRAS_DE_IDENTIFICACAO.map((regra) => ({
   ...regra.documento?.tipoDocumento,
   descricao: null,
-  formatosAceitos: 'pdf',
-  tamanhoMaximoMb: 10,
+  formatosAceitos: ['PDF'],
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+  tamanhoMaximoFormatado: '10 MB',
 
   protecaoAprovada: true,
   criadoEm: '2026-08-30T12:00:00Z',

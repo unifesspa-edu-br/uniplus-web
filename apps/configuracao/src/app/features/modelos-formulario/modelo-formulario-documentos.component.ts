@@ -8,6 +8,7 @@ import {
   type ModalidadesOferecidas,
   type DocumentoExigidoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
+import { FormatoPermitidoCodigo } from '@uniplus/shared-data/selecao';
 import type { EdicaoDoConteudoDoModelo } from './edicao-do-conteudo-do-modelo';
 import type { ModeloFormularioEdicaoStore } from './modelo-formulario-edicao.store';
 
@@ -36,6 +37,10 @@ export class ModeloFormularioDocumentosComponent {
   readonly comMunicipios = input.required<boolean>();
   readonly documentosChange = output<readonly DocumentoExigidoDoFormulario[]>();
 
+  protected readonly formatos = Object.values(FormatoPermitidoCodigo).map((codigo) => ({
+    codigo,
+    nome: codigo,
+  }));
   readonly documentosExigidos = computed(() => this.conteudo().documentosExigidos ?? []);
   readonly dadosCitaveis = computed(() => dadosCitaveisPelosTermos(this.conteudo()));
   readonly dadosDosDocumentos = computed(() =>
