@@ -65,8 +65,8 @@ describe('consulta e releitura dos arquivos', () => {
     await fixture.whenStable();
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
-    arquivos.renomearHerdado('primeiro', 'Editado');
+    arquivos.formulario.controls.escolha.setValue('alterar');
+    arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('Editado');
     arquivos.edital.arquivos.set([edital]);
     arquivos.novos.arquivos.set([novo]);
     arquivos.somenteConsulta.set(true);
@@ -79,8 +79,6 @@ describe('consulta e releitura dos arquivos', () => {
     expect(fixture.nativeElement.querySelector('input')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Retirar');
     arquivos.retirarHerdado('primeiro');
-    arquivos.renomearHerdado('primeiro', 'Outro');
-    arquivos.manterAnexos();
     arquivos.somenteConsulta.set(false);
     fixture.detectChanges();
     expect(arquivos.documentoEditalId()).toBe('edital-confirmado');
@@ -94,10 +92,11 @@ describe('consulta e releitura dos arquivos', () => {
   it.each(['renomear', 'retirar'])('informa substituição ao %s anexo herdado', async (acao) => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     arquivos.edital.arquivos.set([edital]);
     arquivos.novos.arquivos.set([novo]);
-    if (acao === 'renomear') arquivos.renomearHerdado('primeiro', 'Editado');
+    if (acao === 'renomear')
+      arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('Editado');
     else arquivos.retirarHerdado('primeiro');
     atos.listarAtosDoProcesso.mockReturnValue(
       of({ ok: true, data: [{ id: 'ato', anexos: [anexo('segundo', 'Segundo')] }] }),
@@ -125,7 +124,7 @@ describe('consulta e releitura dos arquivos', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
-    arquivos.alterarAnexos();
+    arquivos.formulario.controls.escolha.setValue('alterar');
     arquivos.edital.arquivos.set([edital]);
     arquivos.novos.arquivos.set([novo]);
     snapshot.obterSnapshotVigente.mockReturnValue(throwError(() => new Error('falha')));

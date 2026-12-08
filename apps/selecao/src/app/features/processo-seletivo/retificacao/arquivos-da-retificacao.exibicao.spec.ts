@@ -40,7 +40,7 @@ it('mostra o nome do arquivo confirmado como será baixado', async () => {
   await tela.whenStable();
   const arquivos = TestBed.inject(ArquivosDaRetificacao);
   await arquivos.lerAnexosDaVersaoVigente('processo');
-  arquivos.alterarAnexos();
+  arquivos.formulario.controls.escolha.setValue('alterar');
   arquivos.novos.arquivos.set([
     {
       id: 'novo',
@@ -62,7 +62,7 @@ it('mostra a confirmação pendente no nível da lista', async () => {
   await tela.whenStable();
   const arquivos = TestBed.inject(ArquivosDaRetificacao);
   await arquivos.lerAnexosDaVersaoVigente('processo');
-  arquivos.alterarAnexos();
+  arquivos.formulario.controls.escolha.setValue('alterar');
   arquivos.novos.arquivos.set([
     { id: 'novo', nome: 'Anexo', nomeArquivo: 'anexo.pdf', progress: 0, fase: 'iniciando' },
   ]);
