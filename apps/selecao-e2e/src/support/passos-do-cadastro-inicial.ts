@@ -123,6 +123,6 @@ export async function enviarArquivoInvalido(page: Page): Promise<void> {
   });
 
   await expect(page.locator('sel-anexo-edital ui-file-upload').getByRole('alert')).toContainText(
-    'Tipo de arquivo não permitido',
+    'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
   );
 }
