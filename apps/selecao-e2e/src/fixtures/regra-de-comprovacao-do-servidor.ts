@@ -31,7 +31,7 @@ const PROTECAO_DO_DOCUMENTO: DocumentoDaExigencia['tipoDocumento']['protecao'] =
 };
 
 const REQUISITOS_DO_ARQUIVO = {
-  formatosPermitidos: [{ formato: 'PDF', tamanhoMaximoBytesMax: null }],
+  formatosPermitidos: [{ formato: valorDoEnum('PDF', 'PDF'), tamanhoMaximoBytesMax: null }],
   tamanhoMaximoBytes: 10485760,
   prazoDeEmissao: null,
   validade: null,

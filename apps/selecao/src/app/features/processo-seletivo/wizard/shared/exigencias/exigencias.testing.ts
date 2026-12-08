@@ -1,9 +1,12 @@
 import { AplicabilidadeCodigo, FormaDeComprovacaoCodigo } from '@uniplus/shared-data/selecao';
 import type {
+  FormatoPermitidoCodigo,
   DocumentoExigidoDto,
   RegraDeComprovacaoDto,
   ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
+
+import type { CodigoComRotulo } from '@uniplus/shared-ui/components';
 
 import { regrasDeComprovacaoParaEnvio } from './gravacao-das-exigencias';
 import { comExigenciaSemGrupo, exigenciaNova } from './exigencias-documentais';
@@ -100,6 +103,13 @@ export function detalheDaApi(
     regrasDeComprovacao: regrasDeComprovacao,
   } as unknown as ProcessoSeletivoDto;
 }
+
+export type FormatosPermitidosDaResposta =
+  | 'QUALQUER'
+  | readonly {
+      readonly formato: CodigoComRotulo<FormatoPermitidoCodigo>;
+      readonly tamanhoMaximoBytesMax: number | null;
+    }[];
 
 export interface AlteracoesDoDocumentoDaApi {
   readonly chave?: string;
