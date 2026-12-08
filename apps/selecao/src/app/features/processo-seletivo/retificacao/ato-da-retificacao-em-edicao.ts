@@ -23,6 +23,7 @@ export class AtoDaRetificacaoEmEdicao {
   readonly serie = signal('');
   readonly ano = signal('');
   readonly dataDoAto = signal('');
+  readonly dataDoAtoIncompleta = signal(false);
   readonly assinante = signal('');
   readonly ato = computed<Ato>(() => ({
     tipoAtoCodigo: this.tipoAtoCodigo(),
@@ -34,16 +35,28 @@ export class AtoDaRetificacaoEmEdicao {
   }));
   readonly motivoNormalizado = computed(() => normalizarMotivo(this.motivo()));
   readonly comprimentoDoMotivo = computed(() => this.motivoNormalizado().length);
-  readonly preenchido = computed(() =>
-    [this.motivo(), this.numero(), ...Object.values(this.ato())].some((valor) => valor.length > 0),
+  readonly preenchido = computed(
+    () =>
+      this.dataDoAtoIncompleta() ||
+      [this.motivo(), this.numero(), ...Object.values(this.ato())].some(
+        (valor) => valor.length > 0,
+      ),
   );
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...faltasDoMotivo(this.motivo()),
     ...faltasDoNumero(this.numero()),
     ...(
       ['tipoAtoCodigo', ...CAMPOS_DO_ATO.filter((campo) => campo !== 'tipoAtoCodigo')] as const
-    ).flatMap((campo) => faltasDoCampoDoAto(campo, this.ato()[campo])),
+    ).flatMap((campo) => this.faltasDoCampo(campo)),
   ]);
+
+  private faltasDoCampo(campo: keyof Ato): FaltaDoCampo[] {
+    if (campo === 'dataDoAto' && this.dataDoAtoIncompleta())
+      return [
+        { campo: 'ato.dataDoAto', mensagem: 'Complete a data do ato.', mostraAntesDoEnvio: true },
+      ];
+    return faltasDoCampoDoAto(campo, this.ato()[campo]);
+  }
 
   declaracao(): { motivo: string; ato: DadosDoAtoRequest; numero?: string } {
     return {
@@ -54,6 +67,7 @@ export class AtoDaRetificacaoEmEdicao {
   }
 
   limpar(): void {
+    this.dataDoAtoIncompleta.set(false);
     this.motivo.set('');
     this.numero.set('');
     for (const campo of CAMPOS_DO_ATO) this[campo].set('');

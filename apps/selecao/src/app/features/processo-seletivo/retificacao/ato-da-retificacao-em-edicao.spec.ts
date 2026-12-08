@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 
 describe('AtoDaRetificacaoEmEdicao', () => {
+  it('considera a data incompleta preenchida e a limpa ao descartar', () => {
+    const edicao = new AtoDaRetificacaoEmEdicao();
+    edicao.dataDoAtoIncompleta.set(true);
+    expect(edicao.preenchido()).toBe(true);
+    expect(edicao.faltas().filter((falta) => falta.campo === 'ato.dataDoAto')).toEqual([
+      { campo: 'ato.dataDoAto', mensagem: 'Complete a data do ato.', mostraAntesDoEnvio: true },
+    ]);
+    edicao.limpar();
+    expect(edicao.dataDoAtoIncompleta()).toBe(false);
+    expect(edicao.preenchido()).toBe(false);
+  });
   it('acumula todas as faltas na ordem', () => {
     const edicao = new AtoDaRetificacaoEmEdicao();
     edicao.numero.set('x'.repeat(61));
