@@ -20,6 +20,10 @@ type Leitura = {
   documentos: readonly DocumentoAPublicarDto[];
 };
 
+function todosConfirmados(anexos: readonly AnexoDoEditalDto[]): boolean {
+  return anexos.every((item) => item.situacao.codigo === 'CONFIRMADO');
+}
+
 @Injectable()
 export class ListaDeAnexosDoRascunho {
   private readonly store = inject(ProcessoSeletivoStore);
@@ -186,24 +190,15 @@ export class ListaDeAnexosDoRascunho {
     anexos: readonly AnexoDoEditalDto[],
     ignorarFalha: boolean,
   ): Promise<Leitura | null> {
+    if (todosConfirmados(anexos)) return { anexos, documentos: [] };
     const geracao = this.store.geracao();
-    const documentos = await this.documentosNaoConfirmados(id, anexos, ignorarFalha);
-    if (geracao !== this.store.geracao()) return null;
-    return documentos === null ? null : { anexos, documentos };
-  }
-
-  private async documentosNaoConfirmados(
-    id: string,
-    anexos: readonly AnexoDoEditalDto[],
-    ignorarFalha: boolean,
-  ) {
-    if (anexos.every((item) => item.situacao.codigo === 'CONFIRMADO')) return [];
     const resposta = await firstValueFrom(
       this.api.listarDocumentosAPublicar(id, FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL),
     );
-    return isApiOk(resposta)
-      ? resposta.data
-      : this.falhou(ignorarFalha, this.problemas.resolve(resposta.problem).title);
+    if (geracao !== this.store.geracao()) return null;
+    if (!isApiOk(resposta))
+      return this.falhou(ignorarFalha, this.problemas.resolve(resposta.problem).title);
+    return { anexos, documentos: resposta.data };
   }
 
   private falhou(ignorarFalha: boolean, mensagem: string): null {
