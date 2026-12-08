@@ -132,3 +132,98 @@ describe('RolagemFocavelDirective', () => {
     expect(caixa.getAttribute('tabindex')).toBe('0');
   });
 });
+
+async function montarCaixaRolando() {
+  const montagem = await montar();
+  definirMedidas(montagem.caixa, {
+    scrollWidth: 600,
+    clientWidth: 400,
+    scrollHeight: 500,
+    clientHeight: 256,
+  });
+  await montagem.remedir();
+  return montagem;
+}
+
+async function atualizar(fixture: ReturnType<typeof TestBed.createComponent>): Promise<void> {
+  await new Promise<void>((resolver) => setTimeout(resolver, 0));
+  fixture.detectChanges();
+  await fixture.whenStable();
+}
+
+async function conferirMudancaDeTamanho(caixa: HTMLElement, remedir: () => Promise<void>) {
+  definirMedidas(caixa, { scrollWidth: 400, clientWidth: 400, scrollHeight: 0, clientHeight: 0 });
+  await remedir();
+  expect(caixa.hasAttribute('tabindex')).toBe(false);
+  definirMedidas(caixa, { scrollWidth: 600, clientWidth: 400, scrollHeight: 0, clientHeight: 0 });
+  await remedir();
+  expect(caixa.getAttribute('tabindex')).toBe('0');
+}
+
+describe('controles dentro da caixa que rola', () => {
+  it('dispensa a parada com botão habilitado', async () => {
+    const { caixa, fixture } = await montarCaixaRolando();
+    caixa.append(document.createElement('button'));
+    await atualizar(fixture);
+    expect(caixa.hasAttribute('tabindex')).toBe(false);
+    expect(caixa.hasAttribute('role')).toBe(false);
+    expect(caixa.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('mantém a parada com apenas botão desabilitado', async () => {
+    const { caixa, fixture } = await montarCaixaRolando();
+    const botao = document.createElement('button');
+    botao.disabled = true;
+    caixa.append(botao);
+    await atualizar(fixture);
+    expect(caixa.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('mantém a parada com apenas textarea', async () => {
+    const { caixa, fixture } = await montarCaixaRolando();
+    caixa.append(document.createElement('textarea'));
+    await atualizar(fixture);
+    expect(caixa.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('devolve a parada quando o botão é desabilitado', async () => {
+    const { caixa, fixture } = await montarCaixaRolando();
+    const botao = document.createElement('button');
+    caixa.append(botao);
+    await atualizar(fixture);
+    expect(caixa.hasAttribute('tabindex')).toBe(false);
+    botao.disabled = true;
+    await atualizar(fixture);
+    expect(caixa.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('acompanha tamanho e inclusão e remoção de controle', async () => {
+    const { caixa, fixture, remedir } = await montarCaixaRolando();
+    const botao = document.createElement('button');
+    caixa.append(botao);
+    await atualizar(fixture);
+    expect(caixa.hasAttribute('tabindex')).toBe(false);
+    botao.remove();
+    await atualizar(fixture);
+    expect(caixa.getAttribute('tabindex')).toBe('0');
+    await conferirMudancaDeTamanho(caixa, remedir);
+  });
+
+  it('não repete a medição indefinidamente ao alterar atributos da caixa', async () => {
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = observe;
+        disconnect = vi.fn();
+      },
+    );
+    const { caixa, fixture } = await montarCaixaRolando();
+    caixa.append(document.createElement('button'));
+    await atualizar(fixture);
+    await atualizar(fixture);
+    const chamadas = observe.mock.calls.length;
+    await atualizar(fixture);
+    expect(observe).toHaveBeenCalledTimes(chamadas);
+  });
+});

@@ -8,36 +8,29 @@ import {
   signal,
 } from '@angular/core';
 
+const CONTROLES_DE_ONDE_AS_SETAS_ROLAM_A_CAIXA = 'button, a[href], summary, input[type="checkbox"]';
+
 /**
- * Deixa a caixa que rola alcançável pelo teclado, e só enquanto ela rola (WCAG 2.1.1): sem
- * foco, quem não usa mouse não tem como ver o que ficou fora da caixa. Parada de tabulação
- * numa caixa que cabe inteira seria um passo a mais sem ação nenhuma. Se a caixa deixa de rolar
- * com o foco nela, a parada permanece até o foco sair.
- *
- * A região leva o nome do texto indicado, que diz o que há dentro dela. A medida é refeita
- * quando a caixa ou o conteúdo dela mudam de tamanho, e a cada redimensionamento da janela.
- *
- * ```html
- * <p id="legenda">…</p>
- * <div class="table-responsive" uiRolagemFocavel="legenda"><table>…</table></div>
- * ```
+ * Oferece uma parada de tabulação nomeada quando a caixa rola e não contém controle
+ * alcançável por Tab a partir do qual as setas possam rolá-la. Se a parada deixar de
+ * ser necessária enquanto a caixa está focada, ela permanece até o foco sair.
  */
 @Directive({
   selector: '[uiRolagemFocavel]',
   standalone: true,
   host: {
-    '[attr.tabindex]': 'rola() || focado() ? 0 : null',
+    '[attr.tabindex]': 'precisaDeParada() || focado() ? 0 : null',
     '(focus)': 'aoFocar()',
     '(blur)': 'aoDesfocar()',
-    '[attr.role]': "rola() ? 'region' : null",
-    '[attr.aria-labelledby]': 'rola() ? uiRolagemFocavel() : null',
+    '[attr.role]': "precisaDeParada() ? 'region' : null",
+    '[attr.aria-labelledby]': 'precisaDeParada() ? uiRolagemFocavel() : null',
   },
 })
 export class RolagemFocavelDirective {
   /** `id` do texto que nomeia a região. */
   readonly uiRolagemFocavel = input.required<string>();
 
-  protected readonly rola = signal(false);
+  protected readonly precisaDeParada = signal(false);
   protected readonly focado = signal(false);
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -73,11 +66,21 @@ export class RolagemFocavelDirective {
       tamanho?.disconnect();
       this.observarDimensoes(tamanho);
     });
-    mudanca.observe(this.elemento, { childList: true, subtree: true, characterData: true });
+    this.observarAlteracoes(mudanca);
     this.observarDimensoes(tamanho);
     this.destroyRef.onDestroy(() => {
       mudanca.disconnect();
       tamanho?.disconnect();
+    });
+  }
+
+  private observarAlteracoes(mudanca: MutationObserver): void {
+    mudanca.observe(this.elemento, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'hidden', 'inert', 'tabindex', 'href'],
     });
   }
 
@@ -89,6 +92,18 @@ export class RolagemFocavelDirective {
 
   private medir(): void {
     const { scrollWidth, clientWidth, scrollHeight, clientHeight } = this.elemento;
-    this.rola.set(scrollWidth > clientWidth || scrollHeight > clientHeight);
+    const ultrapassa = scrollWidth > clientWidth || scrollHeight > clientHeight;
+    this.precisaDeParada.set(ultrapassa && !this.temControleQueDispensaAParada());
+  }
+
+  private temControleQueDispensaAParada(): boolean {
+    return Array.from(
+      this.elemento.querySelectorAll<HTMLElement>(CONTROLES_DE_ONDE_AS_SETAS_ROLAM_A_CAIXA),
+    ).some(
+      (controle) =>
+        !controle.matches(':disabled, [tabindex="-1"]') &&
+        controle.closest('[hidden], [inert]') === null &&
+        (controle.checkVisibility?.({ visibilityProperty: true }) ?? true),
+    );
   }
 }
