@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { instanteLegivelComSegundos } from '../wizard/shared/fuso-institucional';
+import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
 import {
   datasAlteradas,
   identificadorDaData,
@@ -65,7 +65,5 @@ export class ResumoDasDatasAlteradasComponent {
     const documento = this.edicao.documento();
     return base && documento ? datasAlteradas(base.documento, documento) : [];
   });
-  protected legivel(instante: string | null | undefined): string {
-    return instante == null ? 'sem data' : instanteLegivelComSegundos(instante);
-  }
+  protected readonly legivel = dataLegivelDaRetificacao;
 }

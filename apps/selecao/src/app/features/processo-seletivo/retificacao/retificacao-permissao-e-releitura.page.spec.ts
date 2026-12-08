@@ -1,0 +1,317 @@
+import { HttpHeaders } from '@angular/common/http';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
+import { TiposAtoApi } from '@uniplus/shared-data/publicacoes';
+import {
+  DocumentosEAtosDoProcessoApi,
+  PublicacaoDoProcessoApi,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
+import { BehaviorSubject, of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { editarData, listarDatas } from './datas-da-retificacao';
+import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
+import {
+  PROCESSO_ID,
+  comEtag,
+  documentoDaVersao,
+  processoNaSituacao,
+  provedoresDeLeitura,
+  rotaDaConfiguracao,
+  rotaDoProcesso,
+  tick,
+} from './retificacao.testing';
+
+const headers = new HttpHeaders();
+const problema = (status: number) => ({
+  type: 'about:blank',
+  title: 'Falha completa',
+  detail: 'Detalhe da falha',
+  code: 'falha',
+  traceId: '',
+  status,
+});
+let http: HttpTestingController;
+let fixture: ReturnType<typeof TestBed.createComponent<RetificacaoDoProcessoPage>>;
+let resposta: ApiResult<never[]>;
+let possuiCodigo: boolean;
+let falhaDosAtos = false;
+const documentoComData = (inicio: string) => ({
+  ...documentoDaVersao('Processo'),
+  cronograma: {
+    fases: [{ chave: 'inscricao', tipoFaseCodigo: 'INSCRICAO', tipoFaseNome: 'Inscrição', inicio }],
+  },
+});
+let listar: ReturnType<typeof vi.fn>;
+const tela = () => fixture.nativeElement as HTMLElement;
+const botao = (texto: string) =>
+  [...tela().querySelectorAll('button')].find((item) => item.textContent?.includes(texto));
+async function atualizar(): Promise<void> {
+  await tick();
+  fixture.detectChanges();
+  await tick();
+  fixture.detectChanges();
+}
+async function abrir(): Promise<void> {
+  fixture = TestBed.createComponent(RetificacaoDoProcessoPage);
+  fixture.detectChanges();
+  http
+    .expectOne(rotaDoProcesso(PROCESSO_ID))
+    .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  http
+    .expectOne(rotaDaConfiguracao(PROCESSO_ID))
+    .flush(documentoComData('2027-01-01T12:00:00Z'), comEtag('"v3"'));
+  await atualizar();
+}
+function preencher(): void {
+  const { ato, arquivos } = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
+  ato.motivo.set('Correção das datas');
+  ato.tipoAtoCodigo.set('PORTARIA');
+  ato.orgao.set('Reitoria');
+  ato.serie.set('1');
+  ato.ano.set('2027');
+  ato.dataDoAto.set('2027-01-15');
+  ato.assinante.set('Reitoria');
+  arquivos.edital.arquivos.set([
+    {
+      id: 'edital',
+      nome: 'Edital',
+      nomeArquivo: 'edital.pdf',
+      progress: 100,
+      fase: 'confirmado',
+      documentoAPublicarId: 'documento',
+    },
+  ]);
+  fixture.detectChanges();
+}
+function enviar(): void {
+  botao('Publicar retificação')?.click();
+  fixture.detectChanges();
+  tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+  fixture.detectChanges();
+}
+function recusar(): string | null {
+  const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+  const chave = pedido.request.headers.get('Idempotency-Key');
+  pedido.flush(problema(412), {
+    status: 412,
+    statusText: 'Erro',
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+  return chave;
+}
+function responderAtual(situacao = SituacaoDoProcessoSeletivoCodigo.PUBLICADO): void {
+  http.expectOne(rotaDoProcesso(PROCESSO_ID)).flush(processoNaSituacao(PROCESSO_ID, situacao));
+  http
+    .expectOne(rotaDaConfiguracao(PROCESSO_ID))
+    .flush(documentoComData('2027-01-02T12:00:00Z'), comEtag('"v4"'));
+}
+function exigir<T>(valor: T | null | undefined): T {
+  if (valor == null) throw new Error('Dado de teste ausente');
+  return valor;
+}
+beforeEach(() => {
+  falhaDosAtos = false;
+  possuiCodigo = true;
+  resposta = apiOk([], 200, headers);
+  listar = vi.fn(() => of(resposta));
+  TestBed.configureTestingModule({
+    imports: [RetificacaoDoProcessoPage],
+    providers: [
+      ...provedoresDeLeitura,
+      provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id: PROCESSO_ID })) },
+      },
+      {
+        provide: PermissoesService,
+        useValue: { estado: signal('carregada'), tem: () => possuiCodigo, recarregar: vi.fn() },
+      },
+      { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
+      {
+        provide: PublicacaoDoProcessoApi,
+        useValue: { obterSnapshotVigente: () => of(apiOk({ atoId: 'ato' }, 200, headers)) },
+      },
+      {
+        provide: DocumentosEAtosDoProcessoApi,
+        useValue: {
+          listarDocumentosAPublicar: listar,
+          listarAtosDoProcesso: () =>
+            of(
+              falhaDosAtos
+                ? apiFailure(problema(403), 403, headers)
+                : apiOk([{ id: 'ato', anexos: [] }], 200, headers),
+            ),
+        },
+      },
+    ],
+  });
+  http = TestBed.inject(HttpTestingController);
+  vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+});
+afterEach(() => http.verify());
+describe('Permissão para retificar na página', () => {
+  it('oferece envio quando a permissão é confirmada', async () => {
+    await abrir();
+    expect(tela().querySelector('ui-file-upload')).not.toBeNull();
+    expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBeNull();
+  });
+  it.each([404, 403])('apresenta a resposta %i sem oferecer envio', async (status) => {
+    resposta = apiFailure(problema(status), status, headers);
+    await abrir();
+    expect(tela().querySelector('ui-file-upload')).toBeNull();
+    expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBe('true');
+    expect(botao('Publicar retificação')?.disabled).toBe(false);
+    botao('Publicar retificação')?.click();
+    fixture.detectChanges();
+    expect(tela().querySelector('dialog[open]')).toBeNull();
+    expect(tela().textContent).toContain(
+      status === 403 ? 'Detalhe da falha' : 'Você pode preencher',
+    );
+  });
+  it('permite tentar de novo após falha de rede', async () => {
+    resposta = apiFailure(problema(0), 0, headers);
+    await abrir();
+    expect(tela().textContent).toContain('Não foi possível conferir se você pode publicar');
+    resposta = apiOk([], 200, headers);
+    botao('Tentar de novo')?.click();
+    await atualizar();
+    expect(listar).toHaveBeenCalledTimes(2);
+    expect(tela().querySelector('ui-file-upload')).not.toBeNull();
+  });
+  it('não consulta documentos nem oferece envio sem o código', async () => {
+    possuiCodigo = false;
+    await abrir();
+    expect(listar).not.toHaveBeenCalled();
+    expect(tela().querySelector('ui-file-upload')).toBeNull();
+    botao('Publicar retificação')?.click();
+    expect(tela().querySelector('dialog[open]')).toBeNull();
+  });
+  it('carrega a versão atual e usa ETag e chave novos no envio seguinte', async () => {
+    await abrir();
+    preencher();
+    const edicao = fixture.debugElement.injector.get(RetificacaoEmEdicao);
+    const parte = listarDatas(exigir(edicao.documento()))[0];
+    edicao.aplicar(editarData(parte, 'inicio', '2027-01-03T09:00', parte));
+    enviar();
+    const chave = recusar();
+    await atualizar();
+    botao('Carregar a versão atual')?.click();
+    responderAtual();
+    await atualizar();
+    expect(tela().textContent).toContain('ao abrir era');
+    expect(tela().textContent).toContain('você informou');
+    expect(listarDatas(exigir(edicao.documento()))[0].inicio).toContain('2027-01-03T12:00:00');
+    expect(fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo()).toBe(
+      'Correção das datas',
+    );
+    enviar();
+    const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+    expect(pedido.request.headers.get('If-Match')).toBe('"v4"');
+    expect(pedido.request.headers.get('Idempotency-Key')).not.toBe(chave);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await atualizar();
+  });
+  it('mostra a falha da releitura e permite repetir', async () => {
+    await abrir();
+    preencher();
+    enviar();
+    recusar();
+    await atualizar();
+    botao('Carregar a versão atual')?.click();
+    http.expectOne(rotaDoProcesso(PROCESSO_ID)).flush(problema(503), {
+      status: 503,
+      statusText: 'Erro',
+      headers: { 'Content-Type': 'application/problem+json' },
+    });
+    http
+      .expectOne(rotaDaConfiguracao(PROCESSO_ID))
+      .flush(documentoDaVersao('Processo'), comEtag('"v3"'));
+    await atualizar();
+    expect(tela().textContent).toContain('Detalhe da falha');
+    botao('Carregar a versão atual')?.click();
+    responderAtual();
+    await atualizar();
+    expect(botao('Carregar a versão atual')).toBeUndefined();
+  });
+  it('explica quando o processo não pode mais ser retificado', async () => {
+    await abrir();
+    preencher();
+    enviar();
+    recusar();
+    await atualizar();
+    botao('Carregar a versão atual')?.click();
+    responderAtual(SituacaoDoProcessoSeletivoCodigo.RASCUNHO);
+    await atualizar();
+    expect(tela().textContent).toContain('Este processo não pode mais ser retificado');
+    expect(tela().querySelector(`a[href="/processo-seletivo/${PROCESSO_ID}"]`)).not.toBeNull();
+  });
+  it('permite enviar mantendo anexos quando a leitura de atos falha', async () => {
+    falhaDosAtos = true;
+    await abrir();
+    preencher();
+    expect(tela().textContent).toContain('Detalhe da falha');
+    enviar();
+    const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+    expect(pedido.request.body.anexos).toBeUndefined();
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await atualizar();
+  });
+  it.each([false, true])(
+    'permite publicar mantendo anexos após falha na releitura (alterando: %s)',
+    async (alterando) => {
+      await abrir();
+      preencher();
+      const arquivos = fixture.debugElement.injector.get(PublicacaoDaRetificacao).arquivos;
+      arquivos.alterando.set(alterando);
+      enviar();
+      recusar();
+      await atualizar();
+      falhaDosAtos = true;
+      botao('Carregar a versão atual')?.click();
+      responderAtual();
+      await atualizar();
+      expect(arquivos.alterando()).toBe(false);
+      expect(tela().textContent).toContain('Detalhe da falha');
+      if (alterando) {
+        expect(tela().textContent).toContain('A escolha voltou para manter os anexos');
+        expect(tela().textContent).toContain('Confira antes de publicar');
+      }
+      enviar();
+      const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
+      expect(pedido.request.body.anexos).toBeUndefined();
+      expect(pedido.request.headers.get('If-Match')).toBe('"v4"');
+      pedido.flush(null, { status: 204, statusText: 'No Content' });
+      await atualizar();
+    },
+  );
+  it('avisa quando a lista editada é substituída na releitura', async () => {
+    await abrir();
+    preencher();
+    const arquivos = fixture.debugElement.injector.get(PublicacaoDaRetificacao).arquivos;
+    arquivos.alterando.set(true);
+    arquivos.herdados.set([
+      {
+        chave: 'anexo',
+        documentoAPublicarId: 'documento',
+        nome: 'Anexo',
+        arquivo: 'anexo.pdf',
+        formato: 'PDF',
+      },
+    ]);
+    enviar();
+    recusar();
+    await atualizar();
+    botao('Carregar a versão atual')?.click();
+    responderAtual();
+    await atualizar();
+    expect(tela().textContent).toContain('A lista de anexos que você editou foi substituída');
+  });
+});
