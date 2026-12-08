@@ -1,0 +1,144 @@
+import type { Page, Route } from '@playwright/test';
+import { DOCUMENTO_CONFIRMADO_DO_EDITAL, PROCESSO_ID } from '../fixtures/processo-da-revisao';
+import {
+  CORS_HEADERS,
+  corpoDaConformidade,
+  corpoDaConformidadeLegal,
+  prepararARevisao,
+} from './api-da-revisao';
+import { responderCatalogos, responderCom } from './responder';
+
+export const NOME = 'Seleção de exemplo';
+const UNIDADE_ID = '01960000-0000-7000-0000-000000000906';
+const UNIDADE = { id: UNIDADE_ID, sigla: 'EX', nome: 'Unidade de exemplo' };
+const CABECALHOS = {
+  ...CORS_HEADERS,
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': '*',
+  'access-control-expose-headers': 'ETag, X-Revisao-Do-Rascunho, Link',
+  ETag: '"1"',
+  'X-Revisao-Do-Rascunho': '1',
+};
+const CAUSAS = [
+  { field: '/primeiro', code: 'UM', message: 'Primeira causa' },
+  { field: '/segundo', code: 'DOIS', message: 'Segunda causa' },
+];
+const documento = {
+  formato: 'uniplus.selecao.configuracao',
+  versaoFormato: 1,
+  identificacao: { nome: NOME },
+};
+
+const pendencia = {
+  codigo: 'recusa:/identificacao/nome',
+  dimensao: 'identificacao',
+  mensagem: 'Confira o nome',
+  ok: false,
+};
+const resumo = [
+  {
+    id: PROCESSO_ID,
+    nome: NOME,
+    revisao: 1,
+    unidadeAdministradoraOrigemId: UNIDADE_ID,
+    atualizadoEm: '2027-01-01T12:00:00Z',
+  },
+];
+const recusa = {
+  type: 'https://exemplo.test/recusa',
+  title: 'Documento recusado',
+  status: 422,
+  code: 'RECUSADO',
+  errors: CAUSAS,
+};
+
+const respostas: Record<string, unknown> = {
+  '/conformidade-legal': corpoDaConformidadeLegal([]),
+  [`/rascunhos-de-processos-seletivos/${PROCESSO_ID}`]: documento,
+  '/rascunhos-de-processos-seletivos': resumo,
+};
+
+function conteudo(caminho: string, pendencias: boolean): unknown {
+  if (caminho.endsWith('/conformidade')) {
+    return corpoDaConformidade(pendencias ? [pendencia] : [], []);
+  }
+  return Object.entries(respostas).find(([final]) => caminho.endsWith(final))?.[1];
+}
+
+type OpcoesDaApi = { pendencias: boolean; statusPublicacao: number; importar: boolean };
+
+async function responderEnvio(route: Route, corpo: unknown, status: number): Promise<void> {
+  await route.fulfill({
+    status,
+    headers: CABECALHOS,
+    contentType: status === 201 ? 'application/json' : 'application/problem+json',
+    body: JSON.stringify(corpo),
+  });
+}
+
+async function atenderEnvio(route: Route, opcoes: OpcoesDaApi): Promise<void> {
+  const caminho = new URL(route.request().url()).pathname;
+  const importacao = caminho === '/api/selecao/rascunhos-de-processos-seletivos';
+  const publicacao =
+    caminho === `/api/selecao/rascunhos-de-processos-seletivos/${PROCESSO_ID}/publicacao`;
+  if (!importacao && !publicacao) return route.abort('connectionrefused');
+  if (opcoes.importar && importacao) {
+    return responderEnvio(route, { id: PROCESSO_ID, revisao: 1, diagnosticos: CAUSAS }, 201);
+  }
+  const status = publicacao ? opcoes.statusPublicacao : 422;
+  const corpo = status === 503 ? { title: 'Serviço indisponível', status } : recusa;
+  return responderEnvio(route, corpo, status);
+}
+
+async function atender(route: Route, opcoes: OpcoesDaApi): Promise<void> {
+  const pedido = route.request();
+  if (pedido.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CABECALHOS });
+  if (pedido.method() === 'POST') return atenderEnvio(route, opcoes);
+  if (pedido.method() !== 'GET') return route.abort('connectionrefused');
+  const corpo = conteudo(new URL(pedido.url()).pathname, opcoes.pendencias);
+  if (corpo === undefined) return route.abort('connectionrefused');
+  return responderCom(route, corpo, CABECALHOS);
+}
+
+function configurarApi(
+  pendencias: boolean,
+  opcoes: { statusPublicacao?: number; importar?: boolean },
+): OpcoesDaApi {
+  return {
+    pendencias,
+    statusPublicacao: opcoes.statusPublicacao ?? 422,
+    importar: opcoes.importar ?? false,
+  };
+}
+
+const ROTA_DO_RASCUNHO = new RegExp(
+  `/api/selecao/rascunhos-de-processos-seletivos(?:/${PROCESSO_ID}(?:/(?:conformidade|conformidade-legal|publicacao))?)?(?:\\?.*)?$`,
+);
+
+export async function prepararRascunho(
+  page: Page,
+  projeto: string,
+  pendencias = false,
+  opcoes: { statusPublicacao?: number; importar?: boolean } = {},
+): Promise<void> {
+  await prepararARevisao(page, projeto);
+  const configuracao = configurarApi(pendencias, opcoes);
+  await page.route(ROTA_DO_RASCUNHO, (route) => atender(route, configuracao));
+  await responderLeituras(page);
+}
+
+async function responderLeituras(page: Page): Promise<void> {
+  const processo = `selecao/processos-seletivos/${PROCESSO_ID}`;
+  await responderCatalogos(
+    page,
+    [
+      ['selecao/processos-seletivos', []],
+      ['configuracao/tipos-de-fase', []],
+      ['configuracao/precedencias-fase', []],
+      [`${processo}/edital/anexos`, []],
+      [`organizacao/unidades/${UNIDADE_ID}`, UNIDADE],
+      [`${processo}/documentos-a-publicar`, [DOCUMENTO_CONFIRMADO_DO_EDITAL]],
+    ],
+    CABECALHOS,
+  );
+}

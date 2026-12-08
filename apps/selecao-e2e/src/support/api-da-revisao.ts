@@ -64,24 +64,17 @@ const LEITURAS_DO_PROCESSO: readonly (readonly [string, (p: ProcessoMockado) => 
   ['/snapshot-vigente', () => SNAPSHOT_DA_PUBLICACAO],
   ['/produtos-previstos', () => PREVISTOS_DO_PROCESSO],
   ['/atos', () => [atoDoProcesso()]],
-  [
-    '/conformidade-legal',
-    (p) => ({
-      processoSeletivoId: PROCESSO_ID,
-      dataReferencia: '2027-01-01',
-      regras: p.conformidadeLegalRegras,
-      avisos: [],
-    }),
-  ],
-  [
-    '/conformidade',
-    (p) => ({
-      processoSeletivoId: PROCESSO_ID,
-      itens: p.conformidadeItens,
-      avisos: p.conformidadeAvisos,
-    }),
-  ],
+  ['/conformidade-legal', (p) => corpoDaConformidadeLegal(p.conformidadeLegalRegras)],
+  ['/conformidade', (p) => corpoDaConformidade(p.conformidadeItens, p.conformidadeAvisos)],
 ];
+
+export function corpoDaConformidadeLegal(regras: readonly unknown[]) {
+  return { processoSeletivoId: PROCESSO_ID, dataReferencia: '2027-01-01', regras, avisos: [] };
+}
+
+export function corpoDaConformidade(itens: readonly unknown[], avisos: readonly unknown[]) {
+  return { processoSeletivoId: PROCESSO_ID, itens, avisos };
+}
 
 function corpoDaLeitura(caminho: string, processo: ProcessoMockado): unknown {
   const leitura = LEITURAS_DO_PROCESSO.find(([sufixo]) => caminho.endsWith(sufixo));
