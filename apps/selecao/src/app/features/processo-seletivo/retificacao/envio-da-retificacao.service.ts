@@ -83,9 +83,18 @@ export class EnvioDaRetificacao {
     }
     this.envioGuardado = null;
     this.estadoInterno.set(
-      falha.problem.status === 412
+      versaoMudou(falha.problem)
         ? { estado: 'versaoMudou', problema: falha.problem }
         : { estado: 'recusado', problema: falha.problem },
     );
   }
+}
+
+function versaoMudou(problema: ProblemDetails): boolean {
+  const codigos = [
+    'uniplus.selecao.versao_configuracao.numero_duplicado',
+    'uniplus.selecao.processo_seletivo.conflito_de_concorrencia',
+    'uniplus.concorrencia.conflito',
+  ];
+  return problema.status === 412 || (problema.status === 409 && codigos.includes(problema.code));
 }
