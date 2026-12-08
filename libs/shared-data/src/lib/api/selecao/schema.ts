@@ -4690,6 +4690,16 @@ export interface components {
              */
             readonly tamanhoMaximoBytes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
+             * Formatos herdados do tipo
+             * @description Se a exigência segue o padrão de formatos do tipo de documento até o congelamento.
+             */
+            readonly formatosHerdados?: boolean;
+            /**
+             * Tamanho herdado do tipo
+             * @description Se a exigência segue o limite de tamanho do tipo de documento até o congelamento.
+             */
+            readonly tamanhoHerdado?: boolean;
+            /**
              * Prazo de emissão
              * @description Escolha e detalhes do prazo de emissão do documento.
              */
@@ -8084,14 +8094,19 @@ export interface components {
             readonly tamanhoMaximoBytes: null | number;
             readonly prazoDeEmissao: null | components["schemas"]["PrazoDeEmissaoDto"];
             readonly validade: null | components["schemas"]["ValidadeDoDocumentoDto"];
+            readonly formatosHerdados?: boolean;
+            readonly tamanhoHerdado?: boolean;
         };
         readonly RequisitosDoDocumentoInput: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). Código do formato permitido; devolva só o código de cada formato lido no GET. Informe QUALQUER ou uma lista de códigos ou objetos com formato e tamanhoMaximoBytesMax. */
-            readonly formatosPermitidos: components["schemas"]["JsonElement"];
+            readonly formatosPermitidos?: unknown;
             /** Format: int32 */
             readonly tamanhoMaximoBytes?: null | number;
             readonly prazoDeEmissao?: null | components["schemas"]["PrazoDeEmissaoInput"];
             readonly validade?: null | components["schemas"]["ValidadeDoDocumentoInput"];
+            /** @default false */
+            readonly formatosHerdados: boolean;
+            /** @default false */
+            readonly tamanhoHerdado: boolean;
         };
         readonly RestricaoValorDto: {
             readonly tipo: components["schemas"]["TipoRestricaoValor"];
