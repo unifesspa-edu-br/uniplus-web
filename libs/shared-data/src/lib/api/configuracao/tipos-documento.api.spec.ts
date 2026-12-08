@@ -31,7 +31,7 @@ const tipoDocumentoSeed: TipoDocumentoDto = {
   categoria: 'IDENTIFICACAO',
   formatosAceitos: 'pdf,jpg,png',
   tamanhoMaximoMb: 10,
-  tipoEquivalente: 'CIN',
+
   classificacaoProtecao: valorDeTeste(ClassificacaoDeProtecaoCodigo.PESSOAL),
   finalidadeTratamento: 'Conferir a identidade do candidato.',
   hipoteseLegal: valorDeTeste(HipoteseLegalTratamentoCodigo.EXECUCAO_POLITICAS_PUBLICAS),
@@ -46,7 +46,6 @@ const criarCommand: CriarTipoDocumentoCommand = {
   descricao: 'Documento de identificação civil.',
   formatosAceitos: 'pdf,jpg,png',
   tamanhoMaximoMb: 10,
-  tipoEquivalente: 'CIN',
 };
 
 describe('TiposDocumentoApi', () => {

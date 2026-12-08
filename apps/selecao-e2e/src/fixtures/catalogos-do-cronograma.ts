@@ -86,7 +86,7 @@ export const TIPOS_DOCUMENTO = [
     categoria: 'IDENTIFICACAO',
     formatosAceitos: 'pdf',
     tamanhoMaximoMb: 10,
-    tipoEquivalente: null,
+
     protecaoAprovada: true,
     criadoEm: '2026-08-30T12:00:00Z',
   },

@@ -124,7 +124,7 @@ const TIPOS_DOCUMENTO = [
     nome: 'Contracheque',
     descricao: null,
     categoria: 'RENDA',
-    tipoEquivalente: null,
+
     ativo: true,
     formatosAceitos: null,
     protecaoAprovada: true,

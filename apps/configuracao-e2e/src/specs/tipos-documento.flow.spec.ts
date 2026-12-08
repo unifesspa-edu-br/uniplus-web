@@ -112,29 +112,6 @@ test.describe('Tipo de Documento — CRUD (#392)', () => {
     await expect.poll(() => capturado.deletedIds.length).toBe(1);
   });
 
-  test('CA-05: tipo equivalente igual ao código é rejeitado sem chamar o backend', async ({
-    page,
-  }) => {
-    const capturado = novoCapturado();
-    await mockApi(page, capturado, []);
-    await abrirPagina(page);
-
-    await page.getByRole('button', { name: 'Novo tipo' }).first().click();
-    await page.locator('[formControlName="codigo"]').fill('RG');
-    await page.locator('[formControlName="tipoEquivalente"]').fill('RG');
-    await page.locator('[formControlName="tipoEquivalente"]').blur();
-
-    await expect(
-      page.getByText('O tipo equivalente não pode ser igual ao próprio código.'),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Criar tipo de documento' }).click();
-    await expect(page.locator('[formControlName="tipoEquivalente"]')).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    );
-    expect(capturado.posts).toHaveLength(0);
-  });
-
   test('CA-08: modal de remoção não exibe bloqueio por referência de outro módulo', async ({
     page,
   }) => {

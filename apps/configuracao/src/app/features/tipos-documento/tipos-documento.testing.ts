@@ -67,7 +67,7 @@ export const rg: TipoDocumentoDto = {
   categoria: 'IDENTIFICACAO',
   formatosAceitos: 'pdf,jpg',
   tamanhoMaximoMb: 10,
-  tipoEquivalente: 'CIN',
+
   ...PROTECAO_PREENCHIDA,
   classificacaoProtecao: codigoComRotulo(ClassificacaoDeProtecaoCodigo.PESSOAL, 'Pessoal'),
   hipoteseLegal: codigoComRotulo(
@@ -100,7 +100,7 @@ export const laudo: TipoDocumentoDto = {
   categoria: 'SAUDE',
   formatosAceitos: null,
   tamanhoMaximoMb: null,
-  tipoEquivalente: null,
+
   criadoEm: '2026-06-11T12:00:00Z',
 };
 

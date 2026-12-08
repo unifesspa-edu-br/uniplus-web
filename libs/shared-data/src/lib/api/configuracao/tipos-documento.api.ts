@@ -19,10 +19,7 @@ export interface TiposDocumentoQuery {
 
 /**
  * Cliente Angular standalone do recurso Tipo de Documento (módulo
- * Configuração). Cadastro classificatório puro — sem FK para outras
- * entidades cadastrais; `tipoEquivalente` é só um rótulo textual (não
- * referência), congelado por snapshot na configuração de exigência
- * documental do edital (congelamento dos parâmetros na publicação, UNI-REQ-0019; fora desta tela).
+ * Configuração).
  *
  * `categoria` guarda o **código** de uma categoria do cadastro, e não um token
  * de vocabulário fechado: o catálogo cresce sem deploy, então o rótulo vem de

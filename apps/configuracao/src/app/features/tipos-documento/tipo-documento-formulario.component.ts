@@ -22,7 +22,6 @@ import {
   TipoDocumentoForm,
   mensagemDoCampo,
   mensagemDoCodigo,
-  mensagemDoTipoEquivalente,
 } from './tipo-documento-form';
 
 @Component({
@@ -70,7 +69,7 @@ export class TipoDocumentoFormularioComponent {
   protected erroDoCampo(nome: keyof TipoDocumentoForm): string | null {
     const form = this.form();
     if (nome === 'codigo') return mensagemDoCodigo(form.controls.codigo);
-    if (nome === 'tipoEquivalente') return mensagemDoTipoEquivalente(form);
+
     return mensagemDoCampo(form.controls[nome]);
   }
 

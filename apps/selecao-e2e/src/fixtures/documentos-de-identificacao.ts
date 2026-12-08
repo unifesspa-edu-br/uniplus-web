@@ -22,7 +22,7 @@ export const TIPOS_DE_IDENTIFICACAO = REGRAS_DE_IDENTIFICACAO.map((regra) => ({
   descricao: null,
   formatosAceitos: 'pdf',
   tamanhoMaximoMb: 10,
-  tipoEquivalente: null,
+
   protecaoAprovada: true,
   criadoEm: '2026-08-30T12:00:00Z',
 }));

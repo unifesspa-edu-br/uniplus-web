@@ -64,7 +64,7 @@ export const rgSeed: TipoDocumentoDto = {
   categoria: 'IDENTIFICACAO',
   formatosAceitos: 'pdf,jpg',
   tamanhoMaximoMb: 10,
-  tipoEquivalente: 'CIN',
+
   ...PROTECAO_SEED,
   criadoEm: '2026-06-10T12:00:00Z',
 };
@@ -77,7 +77,7 @@ export const laudoSeed: TipoDocumentoDto = {
   categoria: 'SAUDE',
   formatosAceitos: null,
   tamanhoMaximoMb: null,
-  tipoEquivalente: null,
+
   ...PROTECAO_SEED,
   criadoEm: '2026-06-11T12:00:00Z',
 };

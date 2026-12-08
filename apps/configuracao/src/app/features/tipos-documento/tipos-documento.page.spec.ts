@@ -51,7 +51,7 @@ describe('TiposDocumentoPage — leitura', () => {
     p = await montarPagina([rg, laudo]);
 
     expect(textoDaPagina()).toContain('Registro Geral');
-    expect(textoDaPagina()).toContain('Equiv.: CIN');
+    expect(textoDaPagina()).not.toContain('Equiv.:');
     expect(p.store.categoriaChips()).toHaveLength(CATEGORIAS.length + 1);
     const colunas = [...p.fixture.nativeElement.querySelectorAll('.panel thead th')].map((th) =>
       (th as HTMLElement).textContent?.trim(),
