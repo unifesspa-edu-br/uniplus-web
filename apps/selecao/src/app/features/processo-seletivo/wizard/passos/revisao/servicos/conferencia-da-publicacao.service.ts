@@ -104,7 +104,7 @@ export class ConferenciaDaPublicacao {
     return upload && upload.fase === 'confirmado' ? (upload.documentoAPublicarId ?? null) : null;
   });
 
-  /** Mais de um documento confirmado aguardando a escolha, que é feita na Identificação. */
+  /** Mais de um documento confirmado aguardando a escolha do oficial. */
   readonly precisaEscolherDocumento = computed(() => this.store.documentosParaEscolha().length > 0);
 
   /** As fases do rascunho sem unidade responsável, quando é isso que a recusa cita. */
@@ -210,7 +210,7 @@ export class ConferenciaDaPublicacao {
 
   private pendenciaDoDocumento(): string | null {
     return this.precisaEscolherDocumento()
-      ? 'Há mais de um documento confirmado. Escolha o oficial na Identificação antes de publicar.'
+      ? 'Há mais de um documento confirmado. Escolha o oficial antes de publicar.'
       : null;
   }
 

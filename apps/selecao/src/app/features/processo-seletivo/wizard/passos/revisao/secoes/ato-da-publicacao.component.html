@@ -11,7 +11,7 @@
       @for (fase of conferencia.fasesSemUnidadeDaRecusa(); track fase.codigo) {
         <li>
           {{ fase.nome }}
-          @if (!store.emConsulta()) {
+          @if (comAtalhoParaOPasso() && !store.emConsulta()) {
             <button
               class="btn btn--sm btn--ghost"
               type="button"

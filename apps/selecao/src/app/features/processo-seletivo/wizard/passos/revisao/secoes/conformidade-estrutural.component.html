@@ -54,14 +54,18 @@
                    nenhum passo resolve aparece sem saída, e a que passa por mais de um
                    lugar leva a um passo sem dizer o resto da correção. -->
               @if (item.orientacao; as orientacao) {
-                <span class="revisao-item__onde" [id]="orientacao.id">{{ orientacao.texto }}</span>
+                @if (comAtalhoParaOPasso() || !orientacaoDependeDoPasso(item.codigo)) {
+                  <span class="revisao-item__onde" [id]="orientacao.id">{{
+                    orientacao.texto
+                  }}</span>
+                }
               }
               @if (item.referencia; as referencia) {
                 <ui-referencia-ao-suporte [referencia]="referencia" [passo]="passoDaRevisao" />
               }
             </div>
             @if (item.passo; as passo) {
-              @if (!store.emConsulta()) {
+              @if (comAtalhoParaOPasso() && !store.emConsulta()) {
                 <!-- O botão é descrito pela pendência que resolve: vários itens podem levar
                    ao mesmo passo, e "Ir para Vagas" sozinho não diz qual. -->
                 @let descritoPor =

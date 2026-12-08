@@ -92,9 +92,7 @@ describe('mensagensDePublicacao', () => {
 
     const mensagens = mensagensDePublicacao(draft, null);
 
-    expect(mensagens).toContain(
-      'Escolha o documento do edital confirmado que será publicado, na Identificação.',
-    );
+    expect(mensagens).toContain('Escolha o documento do edital confirmado que será publicado.');
     expect(mensagens.some((m) => m.includes('início do período'))).toBe(true);
     expect(mensagens.some((m) => m.includes('fim do período'))).toBe(true);
     expect(mensagens.some((m) => m.includes('órgão'))).toBe(true);

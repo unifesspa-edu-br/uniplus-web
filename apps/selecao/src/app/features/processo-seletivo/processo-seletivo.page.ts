@@ -1,3 +1,4 @@
+import { DialogoDeConfirmacaoDaPublicacaoComponent } from './wizard/passos/revisao/dialogo-de-confirmacao-da-publicacao.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +17,6 @@ import {
   AlertComponent,
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
-  DialogComponent,
   SpinnerComponent,
   StepsResponsivoComponent,
   type StepItem,
@@ -71,10 +71,10 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
   standalone: true,
   host: { class: 'sel-processo' },
   imports: [
+    DialogoDeConfirmacaoDaPublicacaoComponent,
     RouterLink,
     AlertComponent,
     EntradaDaRetificacaoComponent,
-    DialogComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     ResumoDoErroDoPassoComponent,

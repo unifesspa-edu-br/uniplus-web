@@ -214,3 +214,18 @@ export function destinoDoItem(codigo: string, dimensao: string): DestinoDoItem |
   const passo = PASSO_POR_DIMENSAO.get(dimensao);
   return passo === undefined ? null : { passo };
 }
+
+const ORIENTACOES_DOS_PASSOS = new Set([
+  'classificacao_resolucao_peso_area_enem_ausente',
+  CODIGO_ESCALA_DA_NOTA_FINAL_NAO_DECLARADA,
+  'classificacao_edicao_enem_nao_declarada',
+  'formulario_chamadas_sem_obrigatorio',
+  'classificacao_grupo_area_enem_da_oferta_fora_do_quadro',
+  'distribuicao_vagas_oferta_sem_grupo_area_enem',
+  'desempate_area_enem_sem_quadro',
+  'desempate_area_enem_fora_do_quadro',
+]);
+
+export function orientacaoDependeDoPasso(codigo: string): boolean {
+  return ORIENTACOES_DOS_PASSOS.has(codigo);
+}
