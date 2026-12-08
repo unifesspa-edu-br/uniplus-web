@@ -25,7 +25,9 @@ import {
   selector: '[uiRolagemFocavel]',
   standalone: true,
   host: {
-    '[attr.tabindex]': 'rola() ? 0 : null',
+    '[attr.tabindex]': 'rola() || focado() ? 0 : null',
+    '(focus)': 'aoFocar()',
+    '(blur)': 'aoDesfocar()',
     '[attr.role]': "rola() ? 'region' : null",
     '[attr.aria-labelledby]': 'rola() ? uiRolagemFocavel() : null',
   },
@@ -35,6 +37,7 @@ export class RolagemFocavelDirective {
   readonly uiRolagemFocavel = input.required<string>();
 
   protected readonly rola = signal(false);
+  protected readonly focado = signal(false);
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
@@ -43,7 +46,7 @@ export class RolagemFocavelDirective {
     afterNextRender(() => {
       this.medir();
       this.remedirAoRedimensionarJanela();
-      this.remedirAoRedimensionarCaixaOuConteudo();
+      this.observarConteudo();
     });
   }
 
@@ -53,14 +56,34 @@ export class RolagemFocavelDirective {
     this.destroyRef.onDestroy(() => window.removeEventListener('resize', remedir));
   }
 
-  private remedirAoRedimensionarCaixaOuConteudo(): void {
-    if (typeof ResizeObserver === 'undefined') return;
-    const observador = new ResizeObserver(() => this.medir());
-    observador.observe(this.elemento);
-    for (const filho of Array.from(this.elemento.children)) {
-      observador.observe(filho);
-    }
-    this.destroyRef.onDestroy(() => observador.disconnect());
+  protected aoFocar(): void {
+    this.focado.set(true);
+  }
+
+  protected aoDesfocar(): void {
+    this.focado.set(false);
+    this.medir();
+  }
+
+  private observarConteudo(): void {
+    const tamanho =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.medir());
+    const mudanca = new MutationObserver(() => {
+      tamanho?.disconnect();
+      this.observarDimensoes(tamanho);
+    });
+    mudanca.observe(this.elemento, { childList: true, subtree: true, characterData: true });
+    this.observarDimensoes(tamanho);
+    this.destroyRef.onDestroy(() => {
+      mudanca.disconnect();
+      tamanho?.disconnect();
+    });
+  }
+
+  private observarDimensoes(observador: ResizeObserver | null): void {
+    observador?.observe(this.elemento);
+    this.elemento.querySelectorAll('*').forEach((filho) => observador?.observe(filho));
+    this.medir();
   }
 
   private medir(): void {

@@ -55,7 +55,7 @@ async function montar() {
     fixture.detectChanges();
     await fixture.whenStable();
   };
-  return { caixa, remedir };
+  return { caixa, remedir, fixture };
 }
 
 describe('RolagemFocavelDirective', () => {
@@ -97,5 +97,38 @@ describe('RolagemFocavelDirective', () => {
 
     expect(caixa.hasAttribute('tabindex')).toBe(false);
     expect(caixa.hasAttribute('role')).toBe(false);
+  });
+  it('preserva o foco até a caixa deixar de estar focada', async () => {
+    const { caixa, remedir, fixture } = await montar();
+    document.body.append(caixa);
+    definirMedidas(caixa, { scrollWidth: 600, clientWidth: 400, scrollHeight: 0, clientHeight: 0 });
+    await remedir();
+    caixa.focus();
+    definirMedidas(caixa, { scrollWidth: 400, clientWidth: 400, scrollHeight: 0, clientHeight: 0 });
+    await remedir();
+    expect(caixa.getAttribute('tabindex')).toBe('0');
+    caixa.blur();
+    fixture.detectChanges();
+    expect(caixa.hasAttribute('tabindex')).toBe(false);
+    caixa.remove();
+  });
+
+  it('observa descendentes adicionados e mede alterações de conteúdo', async () => {
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = observe;
+        disconnect = vi.fn();
+      },
+    );
+    const { caixa, fixture } = await montar();
+    definirMedidas(caixa, { scrollWidth: 600, clientWidth: 400, scrollHeight: 0, clientHeight: 0 });
+    const filho = document.createElement('span');
+    caixa.querySelector('table')?.append(filho);
+    await new Promise<void>((resolver) => setTimeout(resolver, 0));
+    expect(observe).toHaveBeenCalledWith(filho);
+    fixture.detectChanges();
+    expect(caixa.getAttribute('tabindex')).toBe('0');
   });
 });
