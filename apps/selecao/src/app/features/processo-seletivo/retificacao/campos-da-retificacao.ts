@@ -42,7 +42,7 @@ export function dadosDoCampo(
   campo: string,
   documento: DocumentoDaConfiguracao | null,
   arquivos: ArquivosDaRetificacao,
-): { nome: string; id: string } | null {
+): { nome: string; id: string; idAlternativo?: string } | null {
   if (CAMPOS[campo]) return CAMPOS[campo];
   const data = dadosDaData(campo, documento);
   if (data) return data;
@@ -72,7 +72,7 @@ function dadosDoAnexo(indice: number, campo: string, arquivos: ArquivosDaRetific
       : campo === 'nome' && arquivo
         ? `pub-anexo-nome-${arquivo.id}`
         : 'pub-anexos';
-  return { nome: campo === 'nome' ? 'Nome do anexo' : 'Anexo', id };
+  return { nome: campo === 'nome' ? 'Nome do anexo' : 'Anexo', id, idAlternativo: 'pub-anexos' };
 }
 
 export function nomeDoCampoDaRetificacao(campo: string): string {

@@ -72,13 +72,23 @@ export class ResumoDaPublicacaoComponent {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
   }
   protected focar(campo: string): void {
-    const id = dadosDoCampo(
-      campo,
-      this.publicacao.edicao.documento(),
-      this.publicacao.arquivos,
-    )?.id;
-    const elemento = id ? this.documento.getElementById(id) : null;
+    const dados = dadosDoCampo(campo, this.publicacao.edicao.documento(), this.publicacao.arquivos);
+    const campoEncontrado =
+      dados &&
+      (this.documento.getElementById(dados.id) ??
+        (dados.idAlternativo ? this.documento.getElementById(dados.idAlternativo) : null));
+    const elemento = this.destinoDoFoco(campoEncontrado);
     elemento?.focus();
     elemento?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  private destinoDoFoco(elemento: HTMLElement | null): HTMLElement | null {
+    if (!(elemento instanceof HTMLInputElement) || elemento.type !== 'file') return elemento;
+    const envio = elemento.closest('ui-file-upload');
+    return (
+      envio?.querySelector<HTMLElement>('button:not(:disabled)') ??
+      envio?.querySelector<HTMLElement>('[tabindex]') ??
+      null
+    );
   }
 }

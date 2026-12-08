@@ -62,6 +62,18 @@ export async function publicar(pagina: Page): Promise<void> {
   await pagina.getByRole('button', { name: 'Publicar retificação', exact: true }).click();
   await pagina.getByRole('dialog').getByRole('button', { name: 'Publicar retificação' }).click();
 }
+export async function conferirFocoNoEdital(pagina: Page): Promise<void> {
+  await pagina.getByRole('button', { name: 'Publicar retificação', exact: true }).click();
+  await pagina
+    .locator('#resumo-das-faltas')
+    .getByRole('button', { name: /Edital de retificação/ })
+    .click();
+  const botao = pagina
+    .locator('ui-file-upload')
+    .filter({ has: pagina.locator('#retificacao-edital') })
+    .locator('button:focus');
+  await expect(botao).toBeVisible();
+}
 export async function conferirPublicacao(pagina: Page): Promise<void> {
   await expect(pagina).toHaveURL(/\/publicacoes$/);
   await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();
