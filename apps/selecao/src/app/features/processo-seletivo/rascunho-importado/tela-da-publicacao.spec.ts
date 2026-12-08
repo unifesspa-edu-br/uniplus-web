@@ -4,7 +4,7 @@ import {
   atualizar,
   botao,
   enviar,
-  falhaDoDetalhe,
+  responderDetalhe,
   conferirRascunhoAusente,
   recarregarRascunho,
   prepararPublicacao,
@@ -66,9 +66,9 @@ describe('publicação do rascunho pela tela', () => {
     const tela = await prepararPublicacao();
     await recusar(tela, await enviar(tela));
     await conferirRascunhoAusente(tela);
-    falhaDoDetalhe(tela);
+    responderDetalhe(tela, false);
     await atualizar(tela);
-    expect(tela.elemento.textContent).toContain('Detalhe indisponível');
+    expect(tela.elemento.textContent).toContain('Falha do detalhe');
     expect(botao(tela, 'Publicar').disabled).toBe(true);
   });
 });

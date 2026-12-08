@@ -64,31 +64,19 @@ function responderProblema(requisicao: TestRequest, status: number, code: string
   );
 }
 
-async function iniciarSemResposta(montagem: ReturnType<typeof montar>) {
-  const primeiro = montagem.publicar();
-  responderProblema(montagem.http.expectOne(endereco), 503, 'ERRO');
-  await primeiro;
+async function iniciarComFalha(montagem: ReturnType<typeof montar>, codigo = 'ERRO') {
+  const resultado = montagem.publicar();
+  const requisicao = montagem.http.expectOne(endereco);
+  const chave = requisicao.request.headers.get('Idempotency-Key');
+  responderProblema(requisicao, 503, codigo);
+  await resultado;
+  return chave;
+}
+
+function pedidoSemResposta(montagem: ReturnType<typeof montar>) {
   const envio = montagem.operacoes.envio();
   if (envio.tipo !== 'sem-resposta') throw new Error('Envio deve estar sem resposta');
   return envio.pedido;
-}
-
-async function iniciarComFalha(montagem: ReturnType<typeof montar>) {
-  const resultado = montagem.publicar();
-  const requisicao = montagem.http.expectOne(endereco);
-  const chave = requisicao.request.headers.get('Idempotency-Key');
-  responderProblema(requisicao, 503, 'ERRO');
-  await resultado;
-  return chave;
-}
-
-async function iniciarComEsperaEsgotada(montagem: ReturnType<typeof montar>) {
-  const resultado = montagem.publicar();
-  const requisicao = montagem.http.expectOne(endereco);
-  const chave = requisicao.request.headers.get('Idempotency-Key');
-  responderProblema(requisicao, 503, 'uniplus.concorrencia.espera_esgotada');
-  await resultado;
-  return chave;
 }
 
 function respostaDaRecusa(status: number) {
@@ -109,22 +97,21 @@ function respostaDaRecusa(status: number) {
   };
 }
 
-async function repetirComConflito(montagem: ReturnType<typeof montar>, chave: string | null) {
-  const envio = montagem.operacoes.envio();
-  if (envio.tipo !== 'sem-resposta') throw new Error('Envio deve estar sem resposta');
-  const resultado = montagem.publicar(envio.pedido);
+function iniciarRepeticao(montagem: ReturnType<typeof montar>, chave: string | null) {
+  const resultado = montagem.publicar(pedidoSemResposta(montagem));
   const requisicao = montagem.http.expectOne(endereco);
   expect(requisicao.request.headers.get('Idempotency-Key')).toBe(chave);
+  return { resultado, requisicao };
+}
+
+async function repetirComConflito(montagem: ReturnType<typeof montar>, chave: string | null) {
+  const { resultado, requisicao } = iniciarRepeticao(montagem, chave);
   responderProblema(requisicao, 409, 'uniplus.idempotency.processing_conflict');
   await resultado;
 }
 
 async function concluirRepeticao(montagem: ReturnType<typeof montar>, chave: string | null) {
-  const envio = montagem.operacoes.envio();
-  if (envio.tipo !== 'sem-resposta') throw new Error('Envio deve estar sem resposta');
-  const resultado = montagem.publicar(envio.pedido);
-  const requisicao = montagem.http.expectOne(endereco);
-  expect(requisicao.request.headers.get('Idempotency-Key')).toBe(chave);
+  const { resultado, requisicao } = iniciarRepeticao(montagem, chave);
   requisicao.flush(null, { status: 204, statusText: 'Sucesso' });
   await resultado;
 }
@@ -165,11 +152,7 @@ describe('contrato da publicação do rascunho', () => {
   });
   it('preserva a chave após conflito de processamento na repetição', async () => {
     const montagem = montar();
-    const primeira = montagem.publicar();
-    const requisicao = montagem.http.expectOne(endereco);
-    const chave = requisicao.request.headers.get('Idempotency-Key');
-    responderProblema(requisicao, 503, 'ERRO');
-    await primeira;
+    const chave = await iniciarComFalha(montagem);
     await repetirComConflito(montagem, chave);
     await concluirRepeticao(montagem, chave);
     montagem.http.verify();
@@ -231,7 +214,7 @@ describe('modelo de estados da publicação', () => {
   it('espera esgotada permite outro envio com chave nova', async () => {
     const montagem = montar();
     const { http, publicar, operacoes } = montagem;
-    const chave = await iniciarComEsperaEsgotada(montagem);
+    const chave = await iniciarComFalha(montagem, 'uniplus.concorrencia.espera_esgotada');
     expect(operacoes.envio().tipo).toBe('recusada');
     expect(operacoes.aguardaConfirmacao()).toBe(false);
     const segundo = publicar();
@@ -246,7 +229,8 @@ describe('modelo de estados da publicação', () => {
     [503, 'uniplus.selecao.conferencia_endereco_geo.geo_indisponivel', 'recusada'],
   ])('repetição com status %i e código %s', async (status, code, esperado) => {
     const montagem = montar();
-    const pedido = await iniciarSemResposta(montagem);
+    await iniciarComFalha(montagem);
+    const pedido = pedidoSemResposta(montagem);
     const repeticao = montagem.publicar(pedido);
     expect(montagem.operacoes.envio().tipo).toBe('repetindo');
     responderProblema(montagem.http.expectOne(endereco), status, code);

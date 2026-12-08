@@ -5,6 +5,7 @@ import {
   atualizar,
   botao,
   enviar,
+  iniciarLeituraDosAnexos,
   prepararPublicacao,
   processo,
   rascunho,
@@ -18,11 +19,7 @@ describe('operações de publicação descartadas ao sair', () => {
     async (destino) => {
       const tela = await prepararPublicacao();
       const pergunta = simularConfirmacao(true);
-      botao(tela, 'Publicar').click();
-      tela.fixture.detectChanges();
-      botao(tela, 'Publicar processo').click();
-      await aguardar();
-      const anexos = tela.http.expectOne(`${processo}/edital/anexos`);
+      const anexos = await iniciarLeituraDosAnexos(tela);
       await tela.router.navigateByUrl(destino);
       await atualizar(tela);
       expect(pergunta).toHaveBeenCalled();
@@ -36,11 +33,7 @@ describe('operações de publicação descartadas ao sair', () => {
   it('continua a publicação quando a saída durante leitura dos anexos é recusada', async () => {
     const tela = await prepararPublicacao();
     simularConfirmacao(false);
-    botao(tela, 'Publicar').click();
-    tela.fixture.detectChanges();
-    botao(tela, 'Publicar processo').click();
-    await aguardar();
-    const anexos = tela.http.expectOne(`${processo}/edital/anexos`);
+    const anexos = await iniciarLeituraDosAnexos(tela);
     await tela.router.navigateByUrl('/saida');
     anexos.flush([]);
     await aguardar();
