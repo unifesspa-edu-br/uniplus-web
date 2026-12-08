@@ -1,0 +1,86 @@
+@if (itens().length > 0 || falhas().length > 0 || listaMudou()) {
+  <section
+    class="panel"
+    aria-labelledby="rascunhos-importados-titulo"
+    [attr.aria-busy]="carregando()"
+  >
+    <div class="panel-head"><h2 id="rascunhos-importados-titulo">Rascunhos importados</h2></div>
+    @if (listaMudou()) {
+      <p role="status">A lista mudou. Você voltou à primeira página.</p>
+    }
+    @for (falha of falhas(); track $index) {
+      <div role="alert">
+        <p>{{ falha.title }}</p>
+        @if (falha.detail) {
+          <p>{{ falha.detail }}</p>
+        }
+        <p>Código: {{ falha.code }}</p>
+        @if (paginaDoProblema(falha); as pagina) {
+          <a [href]="pagina">Detalhes do erro</a>
+        }
+        @for (causa of falha.errors ?? []; track $index) {
+          <p>{{ causa.field }} {{ causa.message }} {{ causa.code }}</p>
+        }
+      </div>
+    }
+    @if (falhas().length > 0) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="tentarNovamente()"
+        [disabled]="carregando()"
+      >
+        Tentar de novo
+      </button>
+    }
+    @if (itens().length > 0) {
+      <div class="table-responsive">
+        <table>
+          <caption class="sr-only">
+            Rascunhos importados, com unidade e data de atualização
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">Unidade</th>
+              <th scope="col">Última atualização</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of itens(); track item.id) {
+              <tr>
+                <td data-label="Nome">
+                  <a [routerLink]="['/processo-seletivo/rascunhos', item.id]">{{
+                    item.nome ?? 'Sem nome'
+                  }}</a>
+                </td>
+                <td data-label="Unidade">
+                  @if (unidades().get(item.unidadeAdministradoraOrigemId); as unidade) {
+                    {{ unidade.sigla }} — {{ unidade.nome }}
+                  } @else {
+                    Não disponível
+                  }
+                </td>
+                <td data-label="Última atualização">{{ instanteLegivel(item.atualizadoEm) }}</td>
+                <td data-label="Situação"><ui-tag variant="neutral">Rascunho</ui-tag></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <ui-list-footer
+        navigationLabel="Paginação de rascunhos importados"
+        [pageSizeOptions]="opcoesLimite"
+        [pageSize]="paginacao.limite()"
+        (pageSizeChange)="trocarLimite($event)"
+        [hasRows]="true"
+        [hasPrevious]="paginacao.anterior() !== null"
+        [hasNext]="paginacao.proximo() !== null"
+        [isDisabled]="carregando()"
+        (previous)="navegar('anterior')"
+        (next)="navegar('proximo')"
+      />
+    }
+  </section>
+}

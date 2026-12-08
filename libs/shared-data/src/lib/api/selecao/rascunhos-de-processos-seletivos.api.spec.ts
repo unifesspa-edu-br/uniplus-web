@@ -27,6 +27,30 @@ describe('RascunhosDeProcessosSeletivosApi', () => {
   });
   afterEach(() => controle.verify());
 
+  it('lista com cursor, direção e limite e conserva o cabeçalho Link', async () => {
+    const chamada = firstValueFrom(api.listar({ cursor: 'opaco', direction: 'prev', limit: 20 }));
+    const pedido = controle.expectOne((requisicao) =>
+      requisicao.url.endsWith('/rascunhos-de-processos-seletivos'),
+    );
+    expect(pedido.request.params.get('cursor')).toBe('opaco');
+    expect(pedido.request.params.get('direction')).toBe('prev');
+    expect(pedido.request.params.get('limit')).toBeNull();
+    expect(pedido.request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.resumo-de-rascunho-de-processo-seletivo.v1+json',
+    );
+    pedido.flush([], { headers: { Link: '</colecao?cursor=seguinte>; rel="next"' } });
+    expect((await chamada).headers.get('Link')).toContain('cursor=seguinte');
+  });
+  it('envia o limite na primeira página', async () => {
+    const chamada = firstValueFrom(api.listar({ limit: 20 }));
+    const pedido = controle.expectOne((requisicao) =>
+      requisicao.url.endsWith('/rascunhos-de-processos-seletivos'),
+    );
+    expect(pedido.request.params.get('limit')).toBe('20');
+    pedido.flush([]);
+    expect((await chamada).ok).toBe(true);
+  });
+
   it('lê o documento e conserva o ETag', async () => {
     const chamada = firstValueFrom(api.obter('01960000-0000-7000-0000-000000000515'));
     const pedido = controle.expectOne(ROTA);
