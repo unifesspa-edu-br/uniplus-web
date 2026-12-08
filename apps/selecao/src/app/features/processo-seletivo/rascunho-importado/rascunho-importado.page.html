@@ -1,0 +1,28 @@
+@if (leitura.estado(); as estado) { @switch (estado.tipo) { @case ("carregando") {
+<p role="status">Carregando rascunho…</p>
+} @case ("falha") {
+<h1>Rascunho</h1>
+@if (estado.status === 404) {
+<p>Rascunho não encontrado. Se já foi publicado, está na lista de processos.</p>
+<a routerLink="/processo-seletivo">Lista de processos</a>
+}
+
+<p>{{ estado.problema.title }}</p>
+<p>{{ estado.problema.detail }}</p>
+<p>{{ estado.problema.code }}</p>
+@if (paginaDoProblema(estado.problema); as pagina) { <a [href]="pagina">Mais informações</a> } @for
+(erro of estado.problema.errors ?? []; track $index) {
+<p>{{ erro.field }} {{ erro.code }} {{ erro.message }}</p>
+} @if (estado.status !== 403 && estado.status !== 404) {
+<button type="button" (click)="carregar()">Tentar de novo</button> } } @case ("aberto") {
+<h1>{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
+<p>Rascunho</p>
+<h2>Configuração</h2>
+@if (falhaDosEsquemas()) {
+<p role="alert">Não foi possível carregar os rótulos da configuração.</p>
+<button type="button" (click)="carregarEsquemas()">Tentar de novo</button>
+} @else if (esquemas(); as contrato) {
+<sel-visualizacao-do-documento [documento]="estado.documento" [esquemas]="contrato" />
+} @else {
+<p role="status">Carregando configuração…</p>
+} } } }
