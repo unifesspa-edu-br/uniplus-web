@@ -4,7 +4,26 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { reservasComAsChavesDe, type ReservasDeChaves } from '../wizard/documento/chaves-tomadas';
 import type { EdicaoDoDocumento } from '../wizard/documento/edicoes/secao-do-documento';
 import { versoesDiferentes } from '../wizard/shared/comparacao-de-versoes-do-processo';
+import { campoDoInstante } from '../wizard/shared/fuso-institucional';
+import {
+  datasAlteradas,
+  editarData,
+  listarDatas,
+  type DataAlterada,
+  type DatasDaParte,
+} from './datas-da-retificacao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
+
+export interface DataQueMudouNaBase {
+  readonly parte: DataAlterada['parte'];
+  readonly chave: string;
+  readonly nome: string;
+  readonly campo: DataAlterada['campo'];
+  readonly aoAbrirEra: string | null | undefined;
+  readonly agoraE: string | null | undefined;
+  readonly voceInformou: string | null | undefined;
+  readonly retirada: boolean;
+}
 
 /**
  * O documento que a pessoa edita numa retificação, em memória, e a versão de que ele parte. Nada
@@ -36,6 +55,24 @@ export class RetificacaoEmEdicao {
     this.reservas.set(reservasDaBase(base));
   }
 
+  trocarBase(novaBase: VersaoBaseDaRetificacao): readonly DataQueMudouNaBase[] {
+    const base = this.base();
+    const documento = this.documento();
+    const alteracoes = base && documento ? datasAlteradas(base.documento, documento) : [];
+    const partes = listarDatas(novaBase.documento);
+    const mudancas = alteracoes.flatMap((alteracao) => mudancaNaBase(alteracao, partes));
+    this.abrir(novaBase);
+    for (const alteracao of alteracoes) this.reaplicarData(alteracao, partes);
+    return mudancas;
+  }
+
+  private reaplicarData(alteracao: DataAlterada, partes: readonly DatasDaParte[]): void {
+    const parte = encontrarParte(alteracao, partes);
+    if (!parte || valoresIguais(alteracao.depois, parte[alteracao.campo])) return;
+    const valor = alteracao.depois ? campoDoInstante(alteracao.depois) : '';
+    this.aplicar(editarData(parte, alteracao.campo, valor, parte));
+  }
+
   /** Aplica uma edição pura ao documento; sem base aberta, não há o que editar. */
   aplicar(edicao: EdicaoDoDocumento): void {
     if (this.base() === null) return;
@@ -65,4 +102,45 @@ export class RetificacaoEmEdicao {
 
 function reservasDaBase(base: VersaoBaseDaRetificacao): ReservasDeChaves {
   return { original: base.documento, criadas: [] };
+}
+
+function encontrarParte(
+  alteracao: DataAlterada,
+  partes: readonly DatasDaParte[],
+): DatasDaParte | undefined {
+  return partes.find((parte) => parte.parte === alteracao.parte && parte.chave === alteracao.chave);
+}
+
+function valoresIguais(
+  primeiro: string | null | undefined,
+  segundo: string | null | undefined,
+): boolean {
+  return (primeiro ?? null) === (segundo ?? null);
+}
+
+function mudancaNaBase(
+  alteracao: DataAlterada,
+  partes: readonly DatasDaParte[],
+): DataQueMudouNaBase[] {
+  const parte = encontrarParte(alteracao, partes);
+  const agora = parte?.[alteracao.campo];
+  if (parte && (valoresIguais(alteracao.antes, agora) || valoresIguais(alteracao.depois, agora)))
+    return [];
+  return [descreverMudanca(alteracao, parte)];
+}
+
+function descreverMudanca(
+  alteracao: DataAlterada,
+  parte: DatasDaParte | undefined,
+): DataQueMudouNaBase {
+  return {
+    parte: alteracao.parte,
+    chave: alteracao.chave,
+    nome: parte?.nome ?? alteracao.nome,
+    campo: alteracao.campo,
+    aoAbrirEra: alteracao.antes,
+    agoraE: parte?.[alteracao.campo],
+    voceInformou: alteracao.depois,
+    retirada: !parte,
+  };
 }
