@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+} from '@angular/core';
 import { acompanharLeitura, FalhaDeLeituraComponent } from '@uniplus/shared-ui/components';
 import { ConfirmacaoDeRemocaoComponent } from '../../shared/confirmacao-de-remocao';
 import { CalendariosListaComponent } from './calendarios-lista.component';
@@ -23,6 +30,7 @@ const PREFIXO_DA_ACAO: Readonly<Record<AcionadorDaConfirmacao['acao'], string>> 
 export class CalendarioDiasUteisListPage {
   protected readonly store = inject(CalendariosStore);
   protected readonly edicao = inject(EdicaoDosCalendarios);
+  private readonly injector = inject(Injector);
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly leitura = acompanharLeitura({
     falha: this.store.mensagemDeErro,
@@ -38,7 +46,9 @@ export class CalendarioDiasUteisListPage {
    */
   protected aoFecharAConfirmacao(): void {
     const acionador = this.edicao.consumirAcionadorAposRecusa();
-    if (acionador !== null) this.focarAposRecusa(acionador);
+    if (acionador !== null) {
+      afterNextRender(() => this.focarAposRecusa(acionador), { injector: this.injector });
+    }
   }
 
   /** O botão da linha, se a releitura o manteve habilitado; senão o título da lista. */

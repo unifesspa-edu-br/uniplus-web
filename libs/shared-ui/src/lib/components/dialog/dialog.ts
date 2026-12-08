@@ -7,6 +7,7 @@ import {
   model,
   output,
   viewChild,
+  untracked,
 } from '@angular/core';
 import { RolagemFocavelDirective } from '../rolagem-focavel/rolagem-focavel.directive';
 
@@ -90,6 +91,8 @@ export class DialogComponent {
 
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
+  /** `close()` devolve o foco na hora e entrega o evento depois, com o fechamento já concluído. */
+  private fechamentosJaConcluidos = 0;
   private lastFocusedElement: HTMLElement | null = null;
   protected readonly headingId = `ui-dialog-heading-${++dialogIdSeed}`;
 
@@ -116,12 +119,16 @@ export class DialogComponent {
   }
 
   protected onNativeClose(): void {
-    if (this.visible()) {
-      this.visible.set(false);
+    if (this.fechamentosJaConcluidos > 0) {
+      this.fechamentosJaConcluidos--;
+      return;
     }
-    if (this.restoreFocus()) {
-      this.lastFocusedElement?.focus();
-    }
+    if (this.visible()) this.visible.set(false);
+    this.concluirFechamento();
+  }
+
+  private concluirFechamento(): void {
+    if (this.restoreFocus()) this.lastFocusedElement?.focus();
     this.lastFocusedElement = null;
     this.closed.emit();
   }
@@ -141,10 +148,11 @@ export class DialogComponent {
   private closeDialog(dialog: HTMLDialogElement): void {
     if (!dialog.open) return;
     if (typeof dialog.close === 'function') {
+      this.fechamentosJaConcluidos++;
       dialog.close();
     } else {
       dialog.removeAttribute('open');
-      this.onNativeClose();
     }
+    untracked(() => this.concluirFechamento());
   }
 }
