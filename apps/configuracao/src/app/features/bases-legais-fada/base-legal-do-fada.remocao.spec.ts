@@ -26,14 +26,11 @@ describe('BaseLegalDoFadaPage — remoção e foco depois da escrita', () => {
   afterEach(() => p.http.verify());
 
   describe('ao remover', () => {
-    const lerMensagem = (): string | undefined =>
-      p.elemento('cfg-confirmacao-de-remocao .field__error').textContent?.trim();
-
     it('recusa 404 mantém o diálogo, a mensagem e o foco no botão, sem toast', async () => {
       (await p.confirmarRemocao(portaria)).flush(...problema(404, NAO_ENCONTRADA));
       await p.propagar();
 
-      expect(lerMensagem()).toBe(NAO_ENCONTRADA.title);
+      expect(p.mensagemDoDialogoDeRemocao()).toBe(NAO_ENCONTRADA.title);
       expect(p.edicao.confirmando()).toBe(true);
       expect(p.confirmar().getAttribute('aria-disabled')).toBeNull();
       expect(document.activeElement).toBe(p.confirmar());
@@ -54,7 +51,7 @@ describe('BaseLegalDoFadaPage — remoção e foco depois da escrita', () => {
       (await p.confirmarRemocao(portaria)).flush(...problema(403, corpoDaFalha(403)));
       await p.propagar();
 
-      expect(lerMensagem()).toBe('Falha');
+      expect(p.mensagemDoDialogoDeRemocao()).toBe('Falha');
       expect(p.erros).not.toHaveBeenCalled();
     });
 
@@ -62,7 +59,7 @@ describe('BaseLegalDoFadaPage — remoção e foco depois da escrita', () => {
       (await p.confirmarRemocao(portaria)).flush(...problema(500, corpoDaFalha(500)));
       await p.propagar();
 
-      expect(lerMensagem()).toBe('Falha');
+      expect(p.mensagemDoDialogoDeRemocao()).toBe('Falha');
       expect(p.erros).toHaveBeenCalledTimes(1);
       expect(document.activeElement).toBe(p.confirmar());
       p.cancelarDaConfirmacao().click();

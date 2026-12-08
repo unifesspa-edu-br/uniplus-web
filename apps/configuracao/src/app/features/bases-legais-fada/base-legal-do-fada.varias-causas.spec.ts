@@ -19,6 +19,14 @@ import {
 } from './base-legal-do-fada.testing';
 
 const CONFLITO_COM_CAUSAS = recusaComCausas('descricao');
+/** Fora do formulário não há campo: as causas de campo entram no texto junto das demais. */
+const TEXTO_DE_TODAS_AS_CAUSAS = [...MENSAGENS_DO_CAMPO, TEXTO_DAS_CAUSAS_SEM_LUGAR].join(' ');
+
+function verificarAvisoDeFalhaDoServidor(p: Pagina): void {
+  expect(p.erros).toHaveBeenCalledWith(expect.objectContaining({ status: 500 }), {
+    title: TITULO_DA_FALHA_DO_SERVIDOR,
+  });
+}
 
 describe('BaseLegalDoFadaPage — várias causas na mesma recusa ao salvar', () => {
   let p: Pagina;
@@ -80,5 +88,54 @@ describe('BaseLegalDoFadaPage — várias causas na mesma recusa ao salvar', () 
 
     expect(mensagensDoControle(p.edicao.form.controls.descricao)).toEqual([]);
     expect(p.edicao.erro()).toBe(TITULO_DA_FALHA_DO_SERVIDOR);
+  });
+});
+
+describe('BaseLegalDoFadaPage — várias causas na remoção e na leitura', () => {
+  let p: Pagina;
+
+  beforeEach(async () => {
+    p = await montarPagina([portaria, decreto]);
+  });
+  afterEach(() => p.http.verify());
+
+  it.each([422, 409])(
+    'mostra todas as causas de %i no diálogo de remoção, sem repetir',
+    async (status) => {
+      (await p.confirmarRemocao(portaria)).flush(...problema(status, recusaComCausas('descricao')));
+      await p.propagar();
+
+      expect(p.mensagemDoDialogoDeRemocao()).toBe(TEXTO_DE_TODAS_AS_CAUSAS);
+      expect(p.erros).not.toHaveBeenCalled();
+    },
+  );
+
+  it('mostra só o título de 500 no diálogo de remoção e no aviso', async () => {
+    (await p.confirmarRemocao(portaria)).flush(
+      ...problema(500, falhaDoServidorComCausa('descricao')),
+    );
+    await p.propagar();
+
+    expect(p.mensagemDoDialogoDeRemocao()).toBe(TITULO_DA_FALHA_DO_SERVIDOR);
+    verificarAvisoDeFalhaDoServidor(p);
+  });
+
+  it.each([422, 409])(
+    'mostra todas as causas de %i no alerta da lista, sem repetir',
+    async (status) => {
+      await p.recarregarComRecusa(status, recusaComCausas('descricao'));
+
+      expect(p.elemento('ui-alert').textContent).toContain(TEXTO_DE_TODAS_AS_CAUSAS);
+      expect(p.store.mensagemDeErro()).toBe(TEXTO_DE_TODAS_AS_CAUSAS);
+      expect(p.erros).not.toHaveBeenCalled();
+    },
+  );
+
+  it('mostra só o título de 500 no alerta da lista e no aviso', async () => {
+    await p.recarregarComRecusa(500, falhaDoServidorComCausa('descricao'));
+
+    expect(p.elemento('ui-alert').textContent).toContain(TITULO_DA_FALHA_DO_SERVIDOR);
+    expect(p.store.mensagemDeErro()).toBe(TITULO_DA_FALHA_DO_SERVIDOR);
+    verificarAvisoDeFalhaDoServidor(p);
   });
 });

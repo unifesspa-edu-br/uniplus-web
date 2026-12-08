@@ -4,6 +4,7 @@ import {
   CursorPagina,
   ProblemI18nService,
   cursorToString,
+  textoDaRecusaOuTitulo,
   useApiResource,
   withVendorMime,
 } from '@uniplus/shared-core/http';
@@ -67,7 +68,7 @@ export class BaseLegalDoFadaStore {
     }
     const problem = this.lista.problem();
     if (problem) {
-      return this.problemI18n.resolve(problem).title;
+      return textoDaRecusaOuTitulo(problem, this.problemI18n.resolve(problem).title);
     }
     return this.lista.error() ? this.problemI18n.semResposta().title : null;
   });

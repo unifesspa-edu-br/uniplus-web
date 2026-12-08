@@ -148,6 +148,13 @@ export class PaginaDaBaseLegal {
     await this.propagar();
   }
 
+  async recarregarComRecusa(status: number, corpo: object): Promise<void> {
+    this.store.recarregar();
+    await this.propagar();
+    this.http.expectOne((r) => r.url === LISTA).flush(...problema(status, corpo));
+    await this.propagar();
+  }
+
   /** O controle nativo do campo: o `select` que o `ui-select` do tipo guarda por dentro, ou o próprio campo. */
   campo(nome: string): HTMLInputElement | HTMLSelectElement {
     const campo = this.elemento<HTMLInputElement>(`[formcontrolname="${nome}"]`);
@@ -178,6 +185,8 @@ export class PaginaDaBaseLegal {
 
   confirmar = (): HTMLButtonElement => this.botaoDoDialogo('confirm');
   cancelarDaConfirmacao = (): HTMLButtonElement => this.botaoDoDialogo('cancel');
+  mensagemDoDialogoDeRemocao = (): string | undefined =>
+    this.elemento('cfg-confirmacao-de-remocao .field__error').textContent?.trim();
 
   /** Clica de verdade em "Nova base legal", preenche o mínimo e escolhe Marabá como município. */
   async abrirCadastro(): Promise<void> {
