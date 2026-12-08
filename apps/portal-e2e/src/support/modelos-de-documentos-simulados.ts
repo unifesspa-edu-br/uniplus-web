@@ -1,3 +1,6 @@
+import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
 import { expect, type Page } from '@playwright/test';
 import { simularServicos } from './servicos-simulados-sem-login';
 
@@ -39,7 +42,6 @@ export async function simularModelosDeDocumentos(
   espera: Promise<void> = Promise.resolve(),
 ): Promise<void> {
   await simularServicos(page);
-  await simularAcervo(page);
   await page.route('**/api/configuracao/modelos-documento', async (route) => {
     expect(route.request().headers()['authorization']).toBeUndefined();
     await espera;
@@ -47,12 +49,35 @@ export async function simularModelosDeDocumentos(
   });
 }
 
-async function simularAcervo(page: Page): Promise<void> {
-  await page.route('https://acervo.exemplo/**', (route) => {
-    const nome = new URL(route.request().url()).pathname.split('/').pop();
-    return route.fulfill({
-      body: 'Arquivo fictício',
-      headers: { ...cabecalhos, 'content-disposition': `attachment; filename="${nome}"` },
-    });
+function servirArquivo(pedido: IncomingMessage, resposta: ServerResponse): void {
+  const nome = pedido.url?.slice(1) ?? '';
+  const tipo = nome.endsWith('.pdf')
+    ? 'application/pdf'
+    : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  resposta.writeHead(200, {
+    'content-type': tipo,
+    'content-disposition': `attachment; filename="${nome}"`,
   });
+  resposta.end('Arquivo de teste');
+}
+
+async function encerrarServidor(servidor: Server): Promise<void> {
+  servidor.closeAllConnections();
+  await new Promise<void>((resolver, rejeitar) =>
+    servidor.close((erro) => (erro ? rejeitar(erro) : resolver())),
+  );
+}
+
+// O WebKit só inicia o download quando o arquivo vem de um servidor HTTP de verdade.
+export async function comAcervoDeArquivos(
+  usar: (enderecoDoAcervo: string) => Promise<void>,
+): Promise<void> {
+  const servidor = createServer(servirArquivo).listen(0, '127.0.0.1');
+  try {
+    await once(servidor, 'listening');
+    const { port } = servidor.address() as AddressInfo;
+    await usar(`http://127.0.0.1:${port}`);
+  } finally {
+    await encerrarServidor(servidor);
+  }
 }
