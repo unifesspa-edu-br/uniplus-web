@@ -23,7 +23,11 @@
 }
 @if (store.publicacaoNaoConfirmada()) {
   <div class="alert alert--warning" role="alert">
-    <p>Publicação não confirmada. Confira a situação antes de publicar outra vez.</p>
+    @if (operacoes.envioAceito()) {
+      <p>A publicação foi aceita. Confira a publicação para acompanhar a confirmação.</p>
+    } @else {
+      <p>Publicação não confirmada. Confira a publicação ou repita o envio.</p>
+    }
     @if (rascunhoAindaExiste()) {
       <p>O rascunho ainda existe e a publicação pode estar em andamento.</p>
     }
@@ -41,14 +45,16 @@
     >
       Conferir publicação
     </button>
-    <button
-      class="btn btn--secondary"
-      type="button"
-      [disabled]="impedido() || store.salvando() || verificando()"
-      (click)="repetirPublicacao()"
-    >
-      Repetir a publicação
-    </button>
+    @if (!operacoes.envioAceito()) {
+      <button
+        class="btn btn--secondary"
+        type="button"
+        [disabled]="store.salvando() || verificando()"
+        (click)="repetirPublicacao()"
+      >
+        Repetir a publicação
+      </button>
+    }
   </div>
 }
 <button

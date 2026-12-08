@@ -13,6 +13,7 @@ import { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { AtoNormativoDto, AtosApi } from '@uniplus/shared-data/publicacoes';
 import {
   ProcessoSeletivoDto,
+  PublicarProcessoSeletivoRequest,
   SnapshotVigenteDto,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
@@ -48,7 +49,7 @@ export type AtoPublicado =
 const PUBLICADO_SEM_LEITURA =
   'A publicação foi aceita, mas esta tela não conseguiu ler o conteúdo do processo. Não é preciso publicar de novo.';
 
-const PUBLICACAO_NAO_CONFIRMADA =
+export const PUBLICACAO_NAO_CONFIRMADA =
   'A publicação foi aceita, mas não foi possível confirmar o estado do processo. Recarregue a página para conferir.';
 
 function recusado(mensagem: string): ValidacaoDoPasso {
@@ -164,20 +165,30 @@ export class PublicacaoDoProcesso {
   }
 
   /** Publica e, com `204`, confirma o snapshot antes de devolver sucesso. */
-  async persistir(): Promise<ValidacaoDoPasso> {
+  async persistir(pedidoPendente?: PublicarProcessoSeletivoRequest): Promise<ValidacaoDoPasso> {
     if (!this.permissoes.tem(PERMISSAO.selecao.processosPublicar))
       return recusado('Você não tem permissão para publicar este processo.');
     const processoId = this.store.processoSeletivoId();
     if (processoId === null)
       return recusado('Conclua a identificação do processo antes de publicar.');
 
+    if (pedidoPendente) return this.repetir(processoId, pedidoPendente);
+    return this.iniciarPublicacao(processoId);
+  }
+
+  private iniciarPublicacao(processoId: string): Promise<ValidacaoDoPasso> | ValidacaoDoPasso {
     const conferencia = this.conferencia.validar();
     if (!conferencia.valid) return conferencia;
-
     const documentoId = this.conferencia.documentoAPublicarId();
     if (documentoId === null) return { valid: false, messages: [] };
 
     return gravarNoPasso(this.store, () => this.publicar(processoId, documentoId));
+  }
+
+  private repetir(processoId: string, pedido: PublicarProcessoSeletivoRequest) {
+    return gravarNoPasso(this.store, () =>
+      this.enviarPublicacao(processoId, pedido, this.store.geracao()),
+    );
   }
 
   private async publicar(
@@ -187,7 +198,15 @@ export class PublicacaoDoProcesso {
     const geracao = this.store.geracao();
     const conferencia = await this.conferirAnexos(geracao);
     if (conferencia !== null) return conferencia;
-    const resultado = await this.cadastro.publicar(processoId, this.comando(documentoEditalId));
+    return this.enviarPublicacao(processoId, this.comando(documentoEditalId), geracao);
+  }
+
+  private async enviarPublicacao(
+    processoId: string,
+    pedido: PublicarProcessoSeletivoRequest,
+    geracao: number,
+  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
+    const resultado = await this.cadastro.publicar(processoId, pedido);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusada(resultado);
 

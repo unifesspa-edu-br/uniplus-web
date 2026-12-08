@@ -39,13 +39,14 @@ describe('Operações de publicação do rascunho', () => {
     );
     const publicar = vi.fn(() => of(apiOk({}, 201, new HttpHeaders())));
     const conferirRevisao = vi.fn();
+    const estado = { tipo: 'aberto', etag: '"2"' };
     TestBed.configureTestingModule({
       providers: [
         OperacoesDePublicacaoDoRascunho,
         {
           provide: RascunhoAbertoService,
           useValue: {
-            estado: () => ({ tipo: 'aberto', etag: '"2"' }),
+            estado: () => estado,
             idDoRascunho: () => 'id',
             revisaoDivergente: () => false,
             conferirRevisao,

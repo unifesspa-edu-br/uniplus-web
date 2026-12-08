@@ -29,6 +29,7 @@ function provedorDoStore() {
     provide: ProcessoSeletivoStore,
     useValue: {
       processoSeletivoId: signal(null),
+      publicacaoNaoConfirmada: signal(false),
       totalDePassos: 10,
       goTo: vi.fn(),
       draft: () => ({ cronograma: {}, publicacao: { ato: {}, anexos: [] } }),
