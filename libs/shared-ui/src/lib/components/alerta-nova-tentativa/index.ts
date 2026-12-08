@@ -10,3 +10,4 @@ export {
   type LeituraAcompanhada,
   type OpcoesDaLeitura,
 } from './leitura-acompanhada';
+export { SituacaoDaNovaTentativaComponent } from './situacao-da-nova-tentativa';

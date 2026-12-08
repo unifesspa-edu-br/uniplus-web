@@ -6,6 +6,7 @@ export {
   FalhaDeLeituraComponent,
   FalhaDeLeituraDoCampoComponent,
   IndicadorDaLeituraDirective,
+  SituacaoDaNovaTentativaComponent,
   acompanharCatalogo,
   acompanharLeitura,
   destinoAcessivel,

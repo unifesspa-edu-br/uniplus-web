@@ -1,7 +1,8 @@
 import { HttpHeaders } from '@angular/common/http';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
@@ -129,7 +130,7 @@ describe('RascunhosImportadosComponent', () => {
     expect(fixture.nativeElement.querySelector('tbody tr')).not.toBeNull();
   });
 
-  it('mostra a falha e permite tentar de novo', () => {
+  it('mostra a falha e permite tentar de novo', async () => {
     listar
       .mockReturnValueOnce(of(falha(503, 'uniplus.indisponivel')))
       .mockReturnValue(of(sucesso([])));
@@ -141,7 +142,9 @@ describe('RascunhosImportadosComponent', () => {
       'https://api.example/uniplus.indisponivel',
     );
     tela.querySelector('button')?.click();
-    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    TestBed.inject(ApplicationRef).tick();
     expect(tela.querySelector('section')).toBeNull();
   });
 
@@ -175,5 +178,136 @@ describe('RascunhosImportadosComponent', () => {
     fixture.detectChanges();
     expect(listar).toHaveBeenLastCalledWith({ cursor: undefined, direction: undefined, limit: 50 });
     expect(fixture.nativeElement.textContent).toContain(codigo);
+  });
+  it('não repete a mesma recusa após três novas tentativas', () => {
+    listar.mockReturnValue(of(falha(503, 'indisponivel')));
+    const fixture = montar();
+    const tela = fixture.nativeElement as HTMLElement;
+    for (let indice = 0; indice < 3; indice++) {
+      tentarNovamente(tela);
+      fixture.detectChanges();
+    }
+    expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(1);
+  });
+
+  it('não repete a mesma recusa de unidade após três novas tentativas', () => {
+    listar.mockReturnValue(of(sucesso([item])));
+    obter.mockReturnValue(of(falha(503, 'indisponivel')));
+    const fixture = montar();
+    const tela = fixture.nativeElement as HTMLElement;
+    for (let indice = 0; indice < 3; indice++) {
+      tentarNovamente(tela);
+      fixture.detectChanges();
+    }
+    expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(1);
+  });
+
+  it('reúne recusas iguais de unidades e preserva detalhes diferentes', () => {
+    const outro = { ...item, id: 'outro', unidadeAdministradoraOrigemId: 'unidade-2' };
+    listar.mockReturnValue(of(sucesso([item, outro])));
+    obter.mockReturnValue(of(falha(503, 'indisponivel')));
+    const fixture = montar();
+    const tela = fixture.nativeElement as HTMLElement;
+    expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(1);
+  });
+
+  it('preserva recusas com detalhes diferentes de duas unidades', () => {
+    const outro = { ...item, id: 'outro', unidadeAdministradoraOrigemId: 'unidade-2' };
+    listar.mockReturnValue(of(sucesso([item, outro])));
+    obter.mockImplementation((id: string) => {
+      const resultado = falha(503, 'indisponivel');
+      return of({ ...resultado, problem: { ...resultado.problem, detail: id } });
+    });
+    const tela = montar().nativeElement as HTMLElement;
+    expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(2);
+  });
+
+  it('a falha já avisada oculta apenas a lista e preserva a unidade', () => {
+    listar.mockReturnValue(of(sucesso([item])));
+    obter.mockReturnValue(of(falha(503, 'indisponivel')));
+    const fixture = montar();
+    fixture.componentRef.setInput('falhaJaAvisada', falha(503, 'indisponivel').problem);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('[role="alert"]')).toHaveLength(1);
+  });
+
+  it('mantém o botão focável durante a leitura e anuncia outra falha', async () => {
+    const resposta = new Subject<ReturnType<typeof falha>>();
+    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(resposta);
+    const fixture = montar();
+    const tela = fixture.nativeElement as HTMLElement;
+    const botao = tela.querySelector('button') as HTMLButtonElement;
+    botao.click();
+    fixture.detectChanges();
+    expect(botao.disabled).toBe(false);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    resposta.next(falha(503, 'indisponivel'));
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    fixture.detectChanges();
+    expect(tela.querySelector('[role="status"]')?.textContent).toContain('também falhou');
+  });
+  it('leva o foco para fora do corpo quando a seção desaparece', async () => {
+    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(of(sucesso([])));
+    const principal = document.createElement('main');
+    principal.tabIndex = -1;
+    document.body.append(principal);
+    const fixture = montar();
+    principal.append(fixture.nativeElement as HTMLElement);
+    const botao = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    botao.focus();
+    botao.click();
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    fixture.detectChanges();
+    expect(document.activeElement).not.toBe(document.body);
+    fixture.destroy();
+    principal.remove();
+  });
+
+  it('mantém o botão até a unidade concluir e leva o foco ao título', async () => {
+    const unidade = new Subject<
+      | ReturnType<typeof falha>
+      | {
+          ok: true;
+          data: { id: string; sigla: string; nome: string };
+          status: number;
+          headers: HttpHeaders;
+        }
+    >();
+    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(of(sucesso([item])));
+    obter.mockReturnValue(unidade);
+    const fixture = montar();
+    document.body.append(fixture.nativeElement as HTMLElement);
+    const botao = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    botao.focus();
+    botao.click();
+    TestBed.inject(ApplicationRef).tick();
+    expect(fixture.nativeElement.querySelector('button')).toBe(botao);
+    unidade.next({
+      ok: true,
+      data: { id: 'unidade-1', sigla: 'UNI', nome: 'Unidade' },
+      status: 200,
+      headers: new HttpHeaders(),
+    });
+    TestBed.inject(ApplicationRef).tick();
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    TestBed.inject(ApplicationRef).tick();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('h2'));
+    fixture.destroy();
+    (fixture.nativeElement as HTMLElement).remove();
+  });
+  it('oculta a falha da lista já avisada sem ocultar a falha igual da unidade', () => {
+    const recusa = falha(503, 'indisponivel');
+    listar
+      .mockReturnValueOnce(of(sucesso([item], '</colecao?cursor=proximo>; rel="next"')))
+      .mockReturnValue(of(recusa));
+    obter.mockReturnValue(of(recusa));
+    const fixture = montar();
+    (fixture.nativeElement.querySelector('[data-pager="next"]') as HTMLButtonElement).click();
+    fixture.componentRef.setInput('falhaJaAvisada', recusa.problem);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(fixture.nativeElement.textContent).toContain('indisponivel');
   });
 });
