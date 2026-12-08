@@ -3,8 +3,7 @@
     <label [for]="identificador('motivo')">{{ nomeDoCampoDaRetificacao('motivo') }}</label>
     <textarea
       [id]="identificador('motivo')"
-      [value]="edicao.motivo()"
-      (input)="atualizar('motivo', $event)"
+      [formControl]="edicao.formulario.controls.motivo"
       [attr.aria-invalid]="temErro('motivo') ? 'true' : null"
       [attr.aria-describedby]="descricaoDoCampo('motivo')"
     ></textarea>
@@ -22,8 +21,7 @@
     <label [for]="identificador('numero')">{{ nomeDoCampoDaRetificacao('numero') }}</label>
     <input
       [id]="identificador('numero')"
-      [value]="edicao.numero()"
-      (input)="atualizar('numero', $event)"
+      [formControl]="edicao.formulario.controls.numero"
       [attr.aria-invalid]="temErro('numero') ? 'true' : null"
       [attr.aria-describedby]="descricaoDoCampo('numero')"
     />
@@ -44,13 +42,13 @@
       }}</label>
       <select
         [id]="identificador('ato.tipoAtoCodigo')"
-        (change)="atualizar('tipoAtoCodigo', $event)"
+        [formControl]="edicao.formulario.controls.ato.controls.tipoAtoCodigo"
         [attr.aria-invalid]="temErro('tipoAtoCodigo') ? 'true' : null"
         [attr.aria-describedby]="descricaoDoCampo('tipoAtoCodigo')"
       >
-        <option value="" [selected]="edicao.tipoAtoCodigo() === ''">Selecione</option>
+        <option value="">Selecione</option>
         @for (tipo of tipos(); track tipo.codigo) {
-          <option [value]="tipo.codigo" [selected]="edicao.tipoAtoCodigo() === tipo.codigo">
+          <option [value]="tipo.codigo">
             {{ rotuloDoTipo(tipo) }}
           </option>
         }
@@ -68,14 +66,24 @@
     @for (campo of campos; track campo.nome) {
       <div class="field">
         <label [for]="identificador(nomeDoCampo(campo.nome))">{{ campo.rotulo }}</label>
-        <input
-          [id]="identificador(nomeDoCampo(campo.nome))"
-          [type]="campo.tipo"
-          [value]="edicao[campo.nome]()"
-          (input)="atualizar(campo.nome, $event)"
-          [attr.aria-invalid]="temErro(campo.nome) ? 'true' : null"
-          [attr.aria-describedby]="descricaoDoCampo(campo.nome)"
-        />
+        @if (campo.nome === 'dataDoAto') {
+          <input
+            type="date"
+            selDataDigitada
+            [id]="identificador(nomeDoCampo(campo.nome))"
+            [formControl]="campo.controle"
+            [attr.aria-invalid]="temErro(campo.nome) ? 'true' : null"
+            [attr.aria-describedby]="descricaoDoCampo(campo.nome)"
+          />
+        } @else {
+          <input
+            type="text"
+            [id]="identificador(nomeDoCampo(campo.nome))"
+            [formControl]="campo.controle"
+            [attr.aria-invalid]="temErro(campo.nome) ? 'true' : null"
+            [attr.aria-describedby]="descricaoDoCampo(campo.nome)"
+          />
+        }
         <div [id]="'retificacao-' + campo.nome + '-erros'">
           @for (falta of faltasDoCampo(campo.nome); track $index) {
             <p class="field__error">{{ falta }}</p>

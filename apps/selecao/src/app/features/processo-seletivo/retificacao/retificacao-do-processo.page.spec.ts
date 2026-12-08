@@ -102,7 +102,7 @@ describe('RetificacaoDoProcessoPage', () => {
 
     edicao().aplicar((d) => definirNome(d, 'Medicina 2028'));
     const publicacao = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
-    publicacao.ato.motivo.set('Correção');
+    publicacao.ato.formulario.controls.motivo.setValue('Correção');
     fixture.detectChanges();
     expect(aviso()).toContain('Há alterações não enviadas');
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
@@ -116,14 +116,14 @@ describe('RetificacaoDoProcessoPage', () => {
     fixture.detectChanges();
     expect(aviso()).not.toContain('Há alterações não enviadas');
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('true');
-    expect(publicacao.ato.motivo()).toBe('');
+    expect(publicacao.ato.formulario.controls.motivo.value).toBe('');
     expect(publicacao.arquivos.alterando()).toBe(false);
   });
 
   it('avisa e deixa descartar quando só o motivo foi preenchido', async () => {
     await responder(PROCESSO_ID, PUBLICADO, 'Medicina 2027');
     const publicacao = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
-    publicacao.ato.motivo.set('Correção');
+    publicacao.ato.formulario.controls.motivo.setValue('Correção');
     fixture.detectChanges();
 
     expect(host().textContent).toContain('Há alterações não enviadas');
@@ -160,7 +160,9 @@ describe('RetificacaoDoProcessoPage', () => {
     const eventoInicial = new Event('beforeunload', { cancelable: true });
     globalThis.dispatchEvent(eventoInicial);
     expect(eventoInicial.defaultPrevented).toBe(false);
-    fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.motivo.set('Correção');
+    fixture.debugElement.injector
+      .get(PublicacaoDaRetificacao)
+      .ato.formulario.controls.motivo.setValue('Correção');
     fixture.detectChanges();
     const evento = new Event('beforeunload', { cancelable: true });
     globalThis.dispatchEvent(evento);

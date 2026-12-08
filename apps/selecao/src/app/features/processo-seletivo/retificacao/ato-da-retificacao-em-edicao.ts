@@ -1,4 +1,8 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import type { DataDigitada } from './data-digitada.directive';
 import type { FaltaDoCampo } from './falta-do-campo';
 import type { DadosDoAtoRequest } from '@uniplus/shared-data/selecao';
 import type { WizardDraft } from '../wizard/processo-seletivo.models';
@@ -16,42 +20,48 @@ export const LIMITE_DO_MOTIVO = 1000;
 
 @Injectable()
 export class AtoDaRetificacaoEmEdicao {
-  readonly motivo = signal('');
-  readonly numero = signal('');
-  readonly tipoAtoCodigo = signal('');
-  readonly orgao = signal('');
-  readonly serie = signal('');
-  readonly ano = signal('');
-  readonly dataDoAto = signal('');
-  readonly dataDoAtoIncompleta = signal(false);
-  readonly assinante = signal('');
+  readonly formulario = new FormGroup({
+    motivo: new FormControl('', { nonNullable: true }),
+    numero: new FormControl('', { nonNullable: true }),
+    ato: new FormGroup({
+      tipoAtoCodigo: new FormControl('', { nonNullable: true }),
+      orgao: new FormControl('', { nonNullable: true }),
+      serie: new FormControl('', { nonNullable: true }),
+      ano: new FormControl('', { nonNullable: true }),
+      dataDoAto: new FormControl<DataDigitada>(
+        { texto: '', incompleta: false },
+        { nonNullable: true },
+      ),
+      assinante: new FormControl('', { nonNullable: true }),
+    }),
+  });
+  private readonly valor = toSignal(
+    this.formulario.valueChanges.pipe(map(() => this.formulario.getRawValue())),
+    { initialValue: this.formulario.getRawValue() },
+  );
   readonly ato = computed<Ato>(() => ({
-    tipoAtoCodigo: this.tipoAtoCodigo(),
-    orgao: this.orgao(),
-    serie: this.serie(),
-    ano: this.ano(),
-    dataDoAto: this.dataDoAto(),
-    assinante: this.assinante(),
+    ...this.valor().ato,
+    dataDoAto: this.valor().ato.dataDoAto.texto,
   }));
-  readonly motivoNormalizado = computed(() => normalizarMotivo(this.motivo()));
+  readonly motivoNormalizado = computed(() => normalizarMotivo(this.valor().motivo));
   readonly comprimentoDoMotivo = computed(() => this.motivoNormalizado().length);
   readonly preenchido = computed(
     () =>
-      this.dataDoAtoIncompleta() ||
-      [this.motivo(), this.numero(), ...Object.values(this.ato())].some(
+      this.valor().ato.dataDoAto.incompleta ||
+      [this.valor().motivo, this.valor().numero, ...Object.values(this.ato())].some(
         (valor) => valor.length > 0,
       ),
   );
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
-    ...faltasDoMotivo(this.motivo()),
-    ...faltasDoNumero(this.numero()),
+    ...faltasDoMotivo(this.valor().motivo),
+    ...faltasDoNumero(this.valor().numero),
     ...(
       ['tipoAtoCodigo', ...CAMPOS_DO_ATO.filter((campo) => campo !== 'tipoAtoCodigo')] as const
     ).flatMap((campo) => this.faltasDoCampo(campo)),
   ]);
 
   private faltasDoCampo(campo: keyof Ato): FaltaDoCampo[] {
-    if (campo === 'dataDoAto' && this.dataDoAtoIncompleta())
+    if (campo === 'dataDoAto' && this.valor().ato.dataDoAto.incompleta)
       return [
         { campo: 'ato.dataDoAto', mensagem: 'Complete a data do ato.', mostraAntesDoEnvio: true },
       ];
@@ -62,15 +72,17 @@ export class AtoDaRetificacaoEmEdicao {
     return {
       motivo: this.motivoNormalizado(),
       ato: comoDadosDoAto(this.ato()),
-      ...numeroDoPedido(this.numero()),
+      ...numeroDoPedido(this.valor().numero),
     };
   }
 
+  voltarADataDoAtoCompleta(): void {
+    const controle = this.formulario.controls.ato.controls.dataDoAto;
+    controle.setValue({ ...controle.value, incompleta: false });
+  }
+
   limpar(): void {
-    this.dataDoAtoIncompleta.set(false);
-    this.motivo.set('');
-    this.numero.set('');
-    for (const campo of CAMPOS_DO_ATO) this[campo].set('');
+    this.formulario.reset();
   }
 }
 

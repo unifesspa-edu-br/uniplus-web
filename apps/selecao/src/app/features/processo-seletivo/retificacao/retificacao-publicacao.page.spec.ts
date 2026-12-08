@@ -44,13 +44,16 @@ async function abrir(id: string): Promise<void> {
 }
 function preencher(): void {
   const { ato, arquivos } = publicacao();
-  ato.motivo.set('Correção das datas');
-  ato.tipoAtoCodigo.set('PORTARIA');
-  ato.orgao.set('Reitoria');
-  ato.serie.set('1');
-  ato.ano.set('2027');
-  ato.dataDoAto.set('2027-01-15');
-  ato.assinante.set('Reitoria');
+  ato.formulario.controls.motivo.setValue('Correção das datas');
+  ato.formulario.controls.ato.controls.tipoAtoCodigo.setValue('PORTARIA');
+  ato.formulario.controls.ato.controls.orgao.setValue('Reitoria');
+  ato.formulario.controls.ato.controls.serie.setValue('1');
+  ato.formulario.controls.ato.controls.ano.setValue('2027');
+  ato.formulario.controls.ato.controls.dataDoAto.setValue({
+    texto: '2027-01-15',
+    incompleta: false,
+  });
+  ato.formulario.controls.ato.controls.assinante.setValue('Reitoria');
   arquivos.edital.arquivos.set([
     {
       id: 'edital',
@@ -102,7 +105,9 @@ describe('publicação da retificação', () => {
     campo.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     confirmar();
-    expect(publicacao().ato.dataDoAto()).toBe('2027-01-15');
+    expect(publicacao().ato.formulario.controls.ato.controls.dataDoAto.value.texto).toBe(
+      '2027-01-15',
+    );
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
       'Complete a data do ato.',
     );
@@ -237,14 +242,14 @@ describe('publicação da retificação', () => {
       { status: 412, statusText: 'Precondition Failed' },
     );
     await atualizar();
-    expect(publicacao().ato.motivo()).toBe('Correção das datas');
+    expect(publicacao().ato.formulario.controls.motivo.value).toBe('Correção das datas');
     expect(botao('Publicar retificação')?.disabled).toBe(true);
     const confirmacao = vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar');
     parametros.next(convertToParamMap({ id: OUTRO_PROCESSO_ID }));
     expect(confirmacao).toHaveBeenCalledTimes(1);
     fixture.detectChanges();
     await abrir(OUTRO_PROCESSO_ID);
-    expect(publicacao().ato.motivo()).toBe('');
+    expect(publicacao().ato.formulario.controls.motivo.value).toBe('');
     expect(publicacao().arquivos.documentoEditalId()).toBeNull();
   });
 });
