@@ -84,6 +84,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
   {
     path: 'rascunhos/:id',
     canActivate: CONFIGURAR_PROCESSO,
+    canDeactivate: [saidaComAtoDigitadoGuard],
     loadComponent: () =>
       import('./rascunho-importado/rascunho-importado.page').then((m) => m.RascunhoImportadoPage),
     data: { breadcrumb: 'Rascunho' },

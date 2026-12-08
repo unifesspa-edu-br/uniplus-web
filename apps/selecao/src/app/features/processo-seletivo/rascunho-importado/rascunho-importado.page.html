@@ -87,4 +87,8 @@
 <sel-visualizacao-do-documento [documento]="estado.documento" [esquemas]="contrato" />
 } @else {
 <p role="status">Carregando configuração…</p>
-} <sel-publicacao-do-rascunho /> } } }
+}
+<sel-publicacao-do-rascunho
+  [impedido]="leitura.revisaoDivergente() || catalogo.carregando() || !!catalogo.erro() || fases().codigosDesconhecidos.length > 0"
+/>
+} } }

@@ -14,6 +14,7 @@
           <sel-recusas-da-publicacao [comAtalhoParaOPasso]="false" />
         }
         <sel-ato-da-publicacao [comAtalhoParaOPasso]="false" />
+        <sel-acao-de-publicar-rascunho [impedido]="impedido()" />
       </section>
     } @else if (leitura.tipo === 'carregando') {
       <p role="status">Carregando documentos para publicação…</p>

@@ -1,0 +1,79 @@
+@if (mensagens().length > 0) {
+  <div id="pendencias-da-publicacao" class="alert alert--danger" role="alert" tabindex="-1">
+    <p>Confira as pendências antes de publicar:</p>
+    <ul>
+      @for (mensagem of mensagens(); track $index) {
+        <li>{{ mensagem }}</li>
+      }
+    </ul>
+  </div>
+}
+@if (operacoes.falhaDaPublicacao(); as problema) {
+  @if (problema.status !== 412) {
+    <div class="alert alert--danger" role="alert">
+      <p>{{ problema.title }}</p>
+      <p>{{ problema.detail }}</p>
+      <p>{{ problema.code }}</p>
+      @if (paginaDoProblema(problema); as pagina) {
+        <a [href]="pagina">Mais informações</a>
+      }
+      @if (problema.status === 409) {
+        <a [routerLink]="['/processo-seletivo', store.processoSeletivoId()]"
+          >Ver processo seletivo</a
+        >
+      }
+      @for (erro of problema.errors ?? []; track $index) {
+        <p>
+          {{ erro.field }} {{ erro.code }} {{ erro.message }}
+          @if (paginaDoErro(problema, erro.code); as pagina) {
+            <a [href]="pagina">Mais informações</a>
+          }
+        </p>
+      }
+    </div>
+  }
+}
+@if (store.publicacaoNaoConfirmada()) {
+  <div class="alert alert--warning" role="alert">
+    <p>Publicação não confirmada. Confira a situação antes de publicar outra vez.</p>
+    @if (problemaDaVerificacao(); as problema) {
+      <p>{{ problema.title }} {{ problema.detail }} {{ problema.code }}</p>
+      @if (paginaDoProblema(problema); as pagina) {
+        <a [href]="pagina">Mais informações</a>
+      }
+      @for (erro of problema.errors ?? []; track $index) {
+        <p>
+          {{ erro.field }} {{ erro.code }} {{ erro.message }}
+          @if (paginaDoErro(problema, erro.code); as pagina) {
+            <a [href]="pagina">Mais informações</a>
+          }
+        </p>
+      }
+    }
+    @if (falhaDaVerificacao()) {
+      <p>Não foi possível conferir a publicação.</p>
+    }
+    <button
+      class="btn btn--secondary"
+      type="button"
+      [disabled]="verificando()"
+      (click)="verificarPublicacao()"
+    >
+      Conferir publicação
+    </button>
+  </div>
+}
+<button
+  class="btn btn--primary"
+  type="button"
+  [disabled]="impedido() || store.salvando() || store.publicacaoNaoConfirmada()"
+  (click)="pedirConfirmacao()"
+>
+  Publicar
+</button>
+<sel-dialogo-de-confirmacao-da-publicacao
+  [confirmacao]="confirmacao()"
+  [salvando]="store.salvando()"
+  (cancelar)="cancelar()"
+  (confirmar)="confirmar()"
+/>

@@ -27,6 +27,11 @@ class RecusasSimuladas {
   readonly comAtalhoParaOPasso = input(true);
 }
 
+@Component({ selector: 'sel-acao-de-publicar-rascunho', template: '' })
+class AcaoSimulada {
+  readonly impedido = input(false);
+}
+
 const problema = {
   type: 'https://exemplo.test/RECUSADO',
   title: 'Acesso recusado',
@@ -69,7 +74,7 @@ async function montar(status: number, permissao = true) {
     ],
   });
   TestBed.overrideComponent(PublicacaoDoRascunhoComponent, {
-    set: { imports: [AnexoSimulado, AnexosSimulados, AtoSimulado, RecusasSimuladas] },
+    set: { imports: [AnexoSimulado, AnexosSimulados, AtoSimulado, RecusasSimuladas, AcaoSimulada] },
   });
   const tela = TestBed.createComponent(PublicacaoDoRascunhoComponent);
   tela.detectChanges();

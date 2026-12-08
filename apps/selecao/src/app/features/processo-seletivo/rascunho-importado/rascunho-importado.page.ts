@@ -5,12 +5,13 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { paginaDoErro, paginaDoProblema } from '@uniplus/shared-core/http';
 import {
   carregarEsquemasDoDocumento,
@@ -40,6 +41,12 @@ import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-ra
 import { fasesDoDocumento } from './fases-do-documento';
 import { PublicacaoDoRascunhoComponent } from './publicacao-do-rascunho.component';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
+import {
+  AVISO_DE_ATO_DIGITADO,
+  ConfirmacaoDeSaida,
+} from '../wizard/shared/saida-com-ato-digitado.guard';
+import { temAtoDigitado } from '../wizard/shared/ato-digitado';
+import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
 @Component({
   selector: 'sel-rascunho-importado',
@@ -78,8 +85,14 @@ export class RascunhoImportadoPage {
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
   protected readonly visualizacao = viewChild(VisualizacaoDoDocumentoComponent);
+  readonly atoDigitadoPendente = computed(
+    () => !this.store.processoForaDeRascunho() && temAtoDigitado(this.store.draft().publicacao),
+  );
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
   private readonly rota = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly injetor = inject(Injector);
+  private readonly confirmacaoDeSaida = inject(ConfirmacaoDeSaida);
   private id = '';
   protected readonly esquemas = signal<EsquemasDoDocumento | null>(null);
   protected readonly falhaDosEsquemas = signal(false);
@@ -126,6 +139,7 @@ export class RascunhoImportadoPage {
   });
 
   constructor() {
+    avisarAoFecharAJanelaEnquanto(this.atoDigitadoPendente);
     this.carregarEsquemas();
     this.catalogo.carregar();
     effect(() => this.posicionarNaRevisao());
@@ -140,9 +154,20 @@ export class RascunhoImportadoPage {
       .subscribe((parametros) => this.abrirRascunho(parametros.get('id') ?? ''));
   }
   private abrirRascunho(id: string): void {
+    if (!this.podeAbrirRascunho(id)) return;
+    if (this.id && id !== this.id) {
+      this.injetor.get(CadastroInicial).descartarCadastroEmAndamento();
+      this.store.reset();
+    }
     this.id = id;
     this.store.processoSeletivoId.set(id);
     this.carregar();
+  }
+  private podeAbrirRascunho(id: string): boolean {
+    if (!this.id || id === this.id || !this.atoDigitadoPendente()) return true;
+    if (this.confirmacaoDeSaida.confirmar(AVISO_DE_ATO_DIGITADO)) return true;
+    void this.router.navigate(['/processo-seletivo', 'rascunhos', this.id], { replaceUrl: true });
+    return false;
   }
   private posicionarNaRevisao(): void {
     if (this.leitura.estado().tipo !== 'aberto') return;
