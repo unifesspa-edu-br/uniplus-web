@@ -10,7 +10,7 @@ import { LeituraDeCatalogo } from '../wizard/passos/cronograma/catalogos/leitura
 import { rotuloDoTipoDeAto } from '../wizard/passos/revisao/itens-do-ato';
 import { AtoDaRetificacaoEmEdicao, LIMITE_DO_MOTIVO } from './ato-da-retificacao-em-edicao';
 
-import { identificadorDoCampo } from './campos-da-retificacao';
+import { identificadorDoCampo, nomeDoCampoDaRetificacao } from './campos-da-retificacao';
 import { faltasDoCampo } from './falta-do-campo';
 
 type Campo =
@@ -34,16 +34,17 @@ export class MotivoEAtoDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
   protected readonly identificador = identificadorDoCampo;
+  protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
   protected readonly edicao = inject(AtoDaRetificacaoEmEdicao);
   private readonly api = inject(TiposAtoApi);
   protected readonly tipos = signal<readonly TipoAtoPublicadoDto[]>([]);
   protected readonly campos = [
-    { nome: 'orgao', rotulo: 'Órgão', tipo: 'text' },
-    { nome: 'serie', rotulo: 'Série', tipo: 'text' },
-    { nome: 'ano', rotulo: 'Ano', tipo: 'text' },
-    { nome: 'dataDoAto', rotulo: 'Data do ato', tipo: 'date' },
-    { nome: 'assinante', rotulo: 'Assinante', tipo: 'text' },
+    { nome: 'orgao', rotulo: nomeDoCampoDaRetificacao('ato.orgao'), tipo: 'text' },
+    { nome: 'serie', rotulo: nomeDoCampoDaRetificacao('ato.serie'), tipo: 'text' },
+    { nome: 'ano', rotulo: nomeDoCampoDaRetificacao('ato.ano'), tipo: 'text' },
+    { nome: 'dataDoAto', rotulo: nomeDoCampoDaRetificacao('ato.dataDoAto'), tipo: 'date' },
+    { nome: 'assinante', rotulo: nomeDoCampoDaRetificacao('ato.assinante'), tipo: 'text' },
   ] as const;
   private readonly catalogo = new LeituraDeCatalogo({
     buscar: () => coletarPaginas((cursor) => this.api.listar({ cursor })),
@@ -53,7 +54,7 @@ export class MotivoEAtoDaRetificacaoComponent {
     falha: this.catalogo.erro,
     pendente: this.catalogo.carregando,
     recarregar: () => this.catalogo.recarregar(),
-    destino: () => document.getElementById('retificacao-tipoAtoCodigo'),
+    destino: () => document.getElementById(identificadorDoCampo('ato.tipoAtoCodigo')),
   });
 
   constructor() {

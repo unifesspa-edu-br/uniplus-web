@@ -2,9 +2,9 @@
   <h2 id="retificacao-arquivos-titulo">Edital de retificação e anexos</h2>
   @if (!arquivos.somenteConsulta()) {
     <ui-file-upload
-      fieldLabel="Edital de retificação"
+      [fieldLabel]="nomeDoCampoDaRetificacao('documentoEditalId')"
       [idDoCampo]="identificador('documentoEditalId')"
-      nomeDaLista="Edital de retificação"
+      [nomeDaLista]="nomeDoCampoDaRetificacao('documentoEditalId')"
       acceptedFileTypes=".pdf"
       acceptLabel="PDF"
       [maxSizeMb]="tamanho"
@@ -30,7 +30,7 @@
   <ui-recusa-do-campo id="retificacao-edital-recusas" [recusas]="recusasDe('documentoEditalId')" />
 
   <fieldset aria-describedby="retificacao-anexos-faltas retificacao-anexos-recusas">
-    <legend>Anexos</legend>
+    <legend>{{ nomeDoCampoDaRetificacao('anexos') }}</legend>
     @if (!arquivos.somenteConsulta()) {
       <label
         ><input

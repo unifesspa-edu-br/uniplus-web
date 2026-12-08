@@ -15,6 +15,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { listarDatas } from './datas-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
@@ -71,6 +72,16 @@ function preencher(): void {
   ]);
   fixture.detectChanges();
 }
+function registrarDataIncompleta(incompleta: boolean): void {
+  const edicao = publicacao().edicao;
+  edicao.documento.update(
+    (documento) =>
+      documento && { ...documento, etapas: [{ chave: 'etapa', nome: 'Etapa fictícia' }] },
+  );
+  const documento = edicao.documento();
+  if (!documento) throw new Error('Documento ausente');
+  publicacao().datas.registrar(listarDatas(documento)[0], 'inicio', incompleta, '');
+}
 function confirmar(): void {
   botao('Publicar retificação')?.click();
   fixture.detectChanges();
@@ -112,7 +123,7 @@ beforeEach(async () => {
 afterEach(() => http.verify());
 describe('publicação da retificação', () => {
   it('acumula as faltas e destaca a confirmação sem mudanças de datas', async () => {
-    publicacao().datas.registrar('/etapas/0/inicio', true);
+    registrarDataIncompleta(true);
     botao('Publicar retificação')?.click();
     await atualizar();
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
@@ -120,7 +131,7 @@ describe('publicação da retificação', () => {
     );
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain('Informe o motivo');
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain('Envie o PDF');
-    publicacao().datas.registrar('/etapas/0/inicio', false);
+    registrarDataIncompleta(false);
     preencher();
     botao('Publicar retificação')?.click();
     fixture.detectChanges();
@@ -129,7 +140,7 @@ describe('publicação da retificação', () => {
     );
   });
   it('lista todas as faltas na ordem dos campos exibidos', () => {
-    publicacao().datas.registrar('/etapas/0/inicio', true);
+    registrarDataIncompleta(true);
     expect(
       publicacao()
         .faltas()

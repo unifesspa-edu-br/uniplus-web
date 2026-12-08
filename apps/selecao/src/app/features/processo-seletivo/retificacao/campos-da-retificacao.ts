@@ -26,8 +26,11 @@ export function identificadorDaData(parte: DatasDaParte, campo: CampoDaData): st
 export function nomeDaParte(parte: Pick<DatasDaParte, 'parte' | 'nome'>, separador = ' '): string {
   return `${parte.parte === 'fase' ? 'Fase' : 'Etapa'}${separador}${parte.nome}`;
 }
+export function rotuloDaData(campo: CampoDaData): string {
+  return campo === 'inicio' ? 'Início' : 'Fim';
+}
 export function nomeDaData(campo: CampoDaData): string {
-  return campo === 'inicio' ? 'início' : 'fim';
+  return rotuloDaData(campo).toLocaleLowerCase('pt-BR');
 }
 export function identificadorDoCampo(campo: string): string {
   return CAMPOS[campo]?.id ?? '';
@@ -70,4 +73,8 @@ function dadosDoAnexo(indice: number, campo: string, arquivos: ArquivosDaRetific
         ? `pub-anexo-nome-${arquivo.id}`
         : 'pub-anexos';
   return { nome: campo === 'nome' ? 'Nome do anexo' : 'Anexo', id };
+}
+
+export function nomeDoCampoDaRetificacao(campo: string): string {
+  return CAMPOS[campo]?.nome ?? '';
 }

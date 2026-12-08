@@ -18,6 +18,17 @@ export interface DatasDaParte {
   readonly inicio: string | null | undefined;
   readonly fim: string | null | undefined;
 }
+export interface IdentificacaoDaData {
+  readonly parte: DatasDaParte;
+  readonly campo: CampoDaData;
+}
+export function mesmaData(primeira: IdentificacaoDaData, segunda: IdentificacaoDaData): boolean {
+  return (
+    primeira.campo === segunda.campo &&
+    primeira.parte.parte === segunda.parte.parte &&
+    primeira.parte.chave === segunda.parte.chave
+  );
+}
 export interface DataAlterada extends DatasDaParte {
   readonly campo: CampoDaData;
   readonly antes: string | null | undefined;

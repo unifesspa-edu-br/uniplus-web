@@ -40,9 +40,12 @@ export class PublicacaoDaRetificacao {
       ...(anexos === undefined ? {} : { anexos }),
     };
   }
-  limpar(preservarVersaoMudou = false): void {
+  limpar(): void {
     this.ato.limpar();
     this.arquivos.limpar();
-    if (!preservarVersaoMudou) this.envio.reiniciar();
+  }
+  reiniciar(): void {
+    this.limpar();
+    this.envio.reiniciar();
   }
 }

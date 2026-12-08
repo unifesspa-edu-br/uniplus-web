@@ -1,0 +1,52 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
+import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
+
+describe('Aviso da releitura', () => {
+  it.each([
+    { retirada: false, incompleta: true },
+    { retirada: true, incompleta: true },
+    { retirada: false, incompleta: false },
+  ])('explica a data na releitura: %o', ({ retirada, incompleta }) => {
+    TestBed.configureTestingModule({
+      imports: [AvisoDaReleituraComponent],
+      providers: [
+        {
+          provide: ReleituraDaRetificacao,
+          useValue: {
+            datasQueMudaram: signal([
+              {
+                parte: 'fase',
+                nome: 'Inscrição',
+                campo: 'inicio',
+                aoAbrirEra: '2027-01-01T03:00:00Z',
+                agoraE: '2027-01-02T03:00:00Z',
+                voceInformou: incompleta ? undefined : '2027-01-03T03:00:00Z',
+                retirada,
+                incompleta,
+              },
+            ]),
+            anexosSubstituidos: signal(false),
+            falha: signal(null),
+            naoSeRetificaMais: signal(false),
+            anexosNaoLidosAposEdicao: signal(false),
+          },
+        },
+      ],
+    });
+    const tela = TestBed.createComponent(AvisoDaReleituraComponent);
+    tela.componentRef.setInput('enderecoDaConsulta', ['/']);
+    tela.detectChanges();
+    const texto = (tela.nativeElement.querySelector('li').textContent as string)
+      .replace(/\s+/g, ' ')
+      .trim();
+    const frase = retirada
+      ? 'saiu da versão atual. A data que você está preenchendo está incompleta.'
+      : incompleta
+        ? 'ao abrir era 01/01/2027 às 00:00, agora é 02/01/2027 às 00:00. A data que você está preenchendo está incompleta.'
+        : 'ao abrir era 01/01/2027 às 00:00, agora é 02/01/2027 às 00:00, você informou 03/01/2027 às 00:00.';
+    expect(texto).toBe(`Fase Inscrição, início: ${frase}`);
+  });
+});

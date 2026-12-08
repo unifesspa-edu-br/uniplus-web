@@ -20,7 +20,11 @@ import {
   LIMITE_DE_ANEXOS,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
-import { identificadorDoAnexo, identificadorDoCampo } from './campos-da-retificacao';
+import {
+  identificadorDoAnexo,
+  identificadorDoCampo,
+  nomeDoCampoDaRetificacao,
+} from './campos-da-retificacao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { AnexosDaPublicacaoComponent } from '../publicacoes/anexos-da-publicacao.component';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
@@ -44,6 +48,7 @@ export class ArquivosDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
   protected readonly identificador = identificadorDoCampo;
+  protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly identificadorDoAnexo = identificadorDoAnexo;
   protected readonly arquivos = inject(ArquivosDaRetificacao);
   protected readonly limite = LIMITE_DE_ANEXOS;
