@@ -24,12 +24,25 @@ export function validarArquivo(file: File, regras: RegrasDoArquivo): ResultadoDa
     return { ok: false, reason: `Arquivo excede o tamanho máximo de ${regras.tamanhoMaximoMb}MB.` };
   }
   if (!tipoMimeAceito(file, regras) || !extensaoAceita(file, regras)) {
-    return {
-      ok: false,
-      reason: `Tipo de arquivo não permitido. Envie arquivos nos formatos: ${regras.extensoesAceitas}`,
-    };
+    const listaLegivelExtensoesAceitas = transformaListaExtensoesEmTextoLegivel(
+      regras.extensoesAceitas,
+    );
+    const mensagem = 'Este arquivo não está em um formato aceito.';
+    return retornaResultadoDeValidacao(listaLegivelExtensoesAceitas, mensagem);
   }
   return { ok: true };
+}
+
+function retornaResultadoDeValidacao(
+  listaLegivelExtensoesAceitas: string,
+  mensagem: string,
+): ResultadoDaValidacao {
+  return {
+    ok: false,
+    reason: listaLegivelExtensoesAceitas
+      ? `${mensagem} Envie um arquivo em ${listaLegivelExtensoesAceitas} ou converta o arquivo atual para um desses formatos.`
+      : mensagem,
+  };
 }
 
 function tipoMimeAceito(file: File, regras: RegrasDoArquivo): boolean {
@@ -46,4 +59,12 @@ function extensaoAceita(file: File, regras: RegrasDoArquivo): boolean {
     .split(',')
     .map((aceita) => aceita.trim().toLowerCase())
     .includes(extensao);
+}
+
+function transformaListaExtensoesEmTextoLegivel(extensoesAceitas: string): string {
+  const formatos = extensoesAceitas
+    .split(',')
+    .map((extensao) => extensao.trim().replace(/^\./, '').toUpperCase())
+    .filter(Boolean);
+  return new Intl.ListFormat('pt-BR', { type: 'disjunction' }).format(formatos);
 }
