@@ -1,4 +1,8 @@
 import { signal } from '@angular/core';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
+import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
+import { RecusasDaPublicacao } from '../wizard/shared/recusas/recusas-da-publicacao.service';
 import { vi } from 'vitest';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
@@ -9,12 +13,10 @@ import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-ra
 export function provedoresDaPagina() {
   return [
     provedorDoStore(),
+    ...provedoresDaPublicacao(),
     provedorDoCatalogo(),
-    { provide: ProntidaoDaPublicacao, useValue: { erro: signal(null), carregando: signal(false) } },
-    {
-      provide: ConferenciaDaPublicacao,
-      useValue: { gruposEstruturais: signal(null), atualizar: vi.fn() },
-    },
+    provedorDaProntidao(),
+    provedorDaConferencia(),
     {
       provide: OperacoesDePublicacaoDoRascunho,
       useValue: { falhaEstrutural: signal(null), falhaLegal: signal(null) },
@@ -27,6 +29,8 @@ function provedorDoStore() {
     provide: ProcessoSeletivoStore,
     useValue: {
       processoSeletivoId: signal(null),
+      totalDePassos: 10,
+      goTo: vi.fn(),
       draft: () => ({ cronograma: {} }),
       patchSection: vi.fn(),
     },
@@ -44,5 +48,28 @@ function provedorDoCatalogo() {
       carregar: vi.fn(),
       recarregar: vi.fn(),
     },
+  };
+}
+
+function provedoresDaPublicacao() {
+  return [
+    { provide: PermissoesService, useValue: { tem: () => false } },
+    { provide: EnvioDoEdital, useValue: {} },
+    { provide: PublicacaoDoProcesso, useValue: {} },
+    { provide: RecusasDaPublicacao, useValue: {} },
+  ];
+}
+
+function provedorDaProntidao() {
+  return {
+    provide: ProntidaoDaPublicacao,
+    useValue: { erro: signal(null), carregando: signal(false) },
+  };
+}
+
+function provedorDaConferencia() {
+  return {
+    provide: ConferenciaDaPublicacao,
+    useValue: { gruposEstruturais: signal(null), atualizar: vi.fn() },
   };
 }

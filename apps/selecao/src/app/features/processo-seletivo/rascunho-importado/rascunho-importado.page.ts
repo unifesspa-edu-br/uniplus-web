@@ -38,6 +38,8 @@ import { ConformidadeLegalComponent } from '../wizard/passos/revisao/secoes/conf
 import { AvisosDaRevisaoComponent } from '../wizard/passos/revisao/avisos-da-revisao.component';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { fasesDoDocumento } from './fases-do-documento';
+import { PublicacaoDoRascunhoComponent } from './publicacao-do-rascunho.component';
+import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
 
 @Component({
   selector: 'sel-rascunho-importado',
@@ -50,9 +52,11 @@ import { fasesDoDocumento } from './fases-do-documento';
     ConformidadeEstruturalComponent,
     ConformidadeLegalComponent,
     AvisosDaRevisaoComponent,
+    PublicacaoDoRascunhoComponent,
   ],
   providers: [
     RascunhoAbertoService,
+    EnvioDoEdital,
     ProcessoSeletivoStore,
     CadastroInicial,
     GravacaoDoProcesso,
@@ -124,17 +128,25 @@ export class RascunhoImportadoPage {
   constructor() {
     this.carregarEsquemas();
     this.catalogo.carregar();
+    effect(() => this.posicionarNaRevisao());
     effect(() => this.atualizarCronograma());
     effect(() => this.iniciarConferencia());
     effect(() => {
       this.leitura.estado();
       this.titulo()?.nativeElement.focus();
     });
-    this.rota.paramMap.pipe(takeUntilDestroyed()).subscribe((parametros) => {
-      this.id = parametros.get('id') ?? '';
-      this.store.processoSeletivoId.set(this.id);
-      this.carregar();
-    });
+    this.rota.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((parametros) => this.abrirRascunho(parametros.get('id') ?? ''));
+  }
+  private abrirRascunho(id: string): void {
+    this.id = id;
+    this.store.processoSeletivoId.set(id);
+    this.carregar();
+  }
+  private posicionarNaRevisao(): void {
+    if (this.leitura.estado().tipo !== 'aberto') return;
+    untracked(() => this.store.goTo(this.store.totalDePassos - 1));
   }
   private atualizarCronograma(): void {
     const estado = this.leitura.estado();

@@ -1,0 +1,50 @@
+@if (podePublicar()) {
+  @if (estado(); as leitura) {
+    @if (leitura.tipo === 'permitido') {
+      <section class="step-section" aria-labelledby="publicacao-do-rascunho-titulo">
+        <h2 id="publicacao-do-rascunho-titulo" class="step-section__title">Publicação</h2>
+        <sel-anexo-edital />
+        <sel-anexos-do-edital
+          [publicado]="publicacao().jaPublicado()"
+          [atoId]="publicacao().atoVigenteId()"
+          [recusas]="recusasParaOsAnexos()"
+          [idsDosAnexosNaRecusa]="recusas.idsDosAnexosNaRecusa()"
+        />
+        @if (recusas.recusas().length > 0) {
+          <sel-recusas-da-publicacao [comAtalhoParaOPasso]="false" />
+        }
+        <sel-ato-da-publicacao [comAtalhoParaOPasso]="false" />
+      </section>
+    } @else if (leitura.tipo === 'carregando') {
+      <p role="status">Carregando documentos para publicação…</p>
+    } @else if (leitura.tipo === 'recusado' && leitura.status === 404) {
+      <p>Você pode conferir este rascunho, mas não publicar nesta unidade.</p>
+    } @else {
+      <div class="alert alert--danger" role="alert">
+        @if (leitura.tipo === 'recusado') {
+          <p>{{ leitura.problema.title }}</p>
+          <p>{{ leitura.problema.detail }}</p>
+          <p>{{ leitura.problema.code }}</p>
+          @if (paginaDoProblema(leitura.problema); as pagina) {
+            <a [href]="pagina">Mais informações</a>
+          }
+          @for (erro of leitura.problema.errors ?? []; track $index) {
+            <p>
+              {{ erro.field }} {{ erro.code }} {{ erro.message }}
+              @if (paginaDoErro(leitura.problema, erro.code); as pagina) {
+                <a [href]="pagina">Mais informações</a>
+              }
+            </p>
+          }
+        } @else {
+          <p>Não foi possível carregar os documentos para publicação.</p>
+        }
+        @if (leitura.tipo === 'falha' || (leitura.tipo === 'recusado' && leitura.status !== 403)) {
+          <button class="btn btn--secondary" type="button" (click)="tentarNovamente()">
+            Tentar de novo
+          </button>
+        }
+      </div>
+    }
+  }
+}
