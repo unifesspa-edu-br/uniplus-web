@@ -32,7 +32,9 @@ export interface Versao {
   etag: string;
 }
 export interface Ato {
-  anexos: { documentoAPublicarId: string; nome: string }[];
+  id: string;
+  substituidaPor?: unknown;
+  anexos: { documentoAPublicarId: string; nomeDeExibicao: string | null }[];
 }
 interface InicioDoDocumento {
   documentoAPublicarId: string;
@@ -133,6 +135,26 @@ export class ApiDaRetificacao {
     });
     conferirStatus(resposta, 200);
     return resposta.corpo;
+  }
+  async atoVigente(): Promise<Ato> {
+    const atoId = await this.identificadorDoAtoVigente();
+    const ato = (await this.atos()).find((item) => item.id === atoId);
+    if (!ato) throw new Error('Ato da versão vigente não encontrado.');
+    return ato;
+  }
+  private async identificadorDoAtoVigente(): Promise<string> {
+    const resposta = await chamarApi<{ atoId: string }>(
+      PERSONA,
+      'GET',
+      `${this.base}/snapshot-vigente`,
+      {
+        cabecalhos: {
+          accept: 'application/vnd.uniplus.snapshot-vigente-processo-seletivo.v1+json',
+        },
+      },
+    );
+    conferirStatus(resposta, 200);
+    return resposta.corpo.atoId;
   }
   async enviarDocumento(finalidade = 'DOCUMENTO_DO_EDITAL'): Promise<string> {
     const dados = await this.iniciarDocumento(finalidade);

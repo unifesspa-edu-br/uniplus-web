@@ -52,15 +52,28 @@ async function mudarFim(pagina: Page, cenario: Cenario, dias: number): Promise<s
 }
 async function conferirRecusa(pagina: Page, cenario: Cenario): Promise<void> {
   const campo = fimDaFase(pagina, cenario.indice);
+  const frase = "O término das inscrições da fase 'Inscrição' não é antecipado.";
+  const codigo = 'uniplus.selecao.retificacao.termino_da_inscricao_antecipado';
+  const endereco = `https://unifesspa-edu-br.github.io/uniplus-developers/erros/${codigo}`;
+  const resumo = pagina.locator('#resumo-da-falha');
   await expect(
-    pagina.getByRole('heading', { name: 'Não foi possível publicar a retificação' }),
+    resumo.getByRole('heading', { name: 'Não foi possível publicar a retificação' }),
   ).toBeVisible();
   await expect(campo).toHaveAttribute('aria-invalid', 'true');
   await expect(campo).toHaveAttribute('aria-describedby', /.+/);
   const id = await campo.getAttribute('aria-describedby');
-  const mensagem = (await pagina.locator(`[id="${id}"]`).innerText()).trim();
-  expect(mensagem.length).toBeGreaterThan(0);
-  await expect(pagina.locator('#resumo-da-falha')).toContainText(mensagem);
+  const recusa = pagina.locator(`[id="${id}"]`);
+  await expect(recusa).toContainText(frase);
+  await expect(recusa).toContainText(codigo);
+  const item = resumo
+    .getByRole('listitem')
+    .filter({ hasText: 'Ponto do documento: Fase Inscrição, fim' });
+  await expect(item).toContainText(frase);
+  await expect(item).toContainText(codigo);
+  await expect(item.getByRole('link', { name: /Entenda a recusa/ })).toHaveAttribute(
+    'href',
+    endereco,
+  );
 }
 function prorrogarPelaApi(versao: Versao, indice: number): void {
   const fase = versao.documento.cronograma.fases[indice];
@@ -81,12 +94,20 @@ async function conferirDocumento(cenario: Cenario, fim: string): Promise<void> {
 }
 async function conferirAnexos(
   cenario: Cenario,
+  original: Awaited<ReturnType<ApiDaRetificacao['atoVigente']>>,
   originais: Awaited<ReturnType<ApiDaRetificacao['atos']>>,
 ): Promise<void> {
-  const atuais = await cenario.api.atos();
-  expect(originais[0]?.anexos.length).toBeGreaterThan(0);
-  expect(atuais[0]?.anexos).toEqual(originais[0]?.anexos);
-  expect(atuais.slice(1)).toEqual(originais);
+  const atual = await cenario.api.atoVigente();
+  const anteriores = await cenario.api.atos();
+  expect(original.anexos.length).toBeGreaterThan(0);
+  expect(atual.id).not.toBe(original.id);
+  expect(atual.anexos).toEqual(original.anexos);
+  expect(anteriores).toHaveLength(originais.length + 1);
+  for (const ato of originais) {
+    const dados = { ...ato };
+    delete dados.substituidaPor;
+    expect(anteriores.find((item) => item.id === ato.id)).toEqual(expect.objectContaining(dados));
+  }
 }
 
 test.describe('Retificação do processo publicado com a API', () => {
@@ -111,9 +132,13 @@ test.describe('Retificação do processo publicado com a API', () => {
       { documentoId: anexo, nome: 'Anexo fictício' },
     ]);
     cenario.versao = await cenario.api.versao();
+    const original = await cenario.api.atoVigente();
     const originais = await cenario.api.atos();
-    expect(originais[0]?.anexos).toContainEqual(
-      expect.objectContaining({ documentoAPublicarId: anexo, nome: 'Anexo fictício' }),
+    expect(original.anexos).toContainEqual(
+      expect.objectContaining({
+        documentoAPublicarId: anexo,
+        nomeDeExibicao: 'Anexo fictício.pdf',
+      }),
     );
     const pagina = await abrirRetificacao(browser, cenario.processoId);
     const fim = await mudarFim(pagina, cenario, 1);
@@ -124,7 +149,7 @@ test.describe('Retificação do processo publicado com a API', () => {
     await publicar(pagina);
     await conferirPublicacao(pagina);
     await conferirDocumento(cenario, fim);
-    await conferirAnexos(cenario, originais);
+    await conferirAnexos(cenario, original, originais);
   });
 
   test('apresenta a recusa ao antecipar inscrições e permite corrigir', async ({ browser }) => {
@@ -159,9 +184,17 @@ test.describe('Retificação do processo publicado com a API', () => {
     const inicioOriginal = await inicio.inputValue();
     await deixarDataIncompleta(inicio);
     await pagina.getByRole('button', { name: 'Carregar a versão atual' }).click();
+    await expect(pagina.getByRole('button', { name: 'Carregar a versão atual' })).toBeHidden();
     await expect(fimDaFase(pagina, cenario.indice)).toHaveValue(digitado);
     await expect(pagina.getByLabel('Motivo da retificação')).toHaveValue(MOTIVO);
-    await expect(pagina.getByText('Complete a data e a hora.')).toBeVisible();
+    await expect(
+      pagina.locator(`#retificacao-fase-${cenario.indice}-inicio-recusas`),
+    ).toContainText('Complete a data e a hora.');
+    await expect(
+      pagina.locator('#resumo-das-faltas').getByRole('button', {
+        name: 'Fase Inscrição, início: Complete a data e a hora.',
+      }),
+    ).toBeVisible();
     expect(await dataIncompleta(inicio)).toBe(true);
     await inicio.fill(inicioOriginal);
     await publicar(pagina);
