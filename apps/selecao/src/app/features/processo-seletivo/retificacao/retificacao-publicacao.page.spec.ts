@@ -84,6 +84,27 @@ function confirmar(): void {
 }
 const pedido = () => http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
 
+function prepararFase(): void {
+  publicacao().edicao.aplicar((documento) => ({
+    ...documento,
+    cronograma: {
+      fases: [{ chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false }],
+    },
+  }));
+}
+function conferirControlesBloqueados(conjunto: Element | null): void {
+  const controles = [...tela().querySelectorAll('input, select, textarea')];
+  expect(controles.every((controle) => conjunto?.contains(controle))).toBe(true);
+  for (const seletor of [
+    '#retificacao-fase-0-inicio',
+    '#retificacao-motivo',
+    '#retificacao-dataDoAto',
+    'input[name="retificacao-anexos"]',
+  ]) {
+    expect(conjunto?.querySelector(seletor)).not.toBeNull();
+  }
+}
+
 beforeEach(async () => {
   parametros = new BehaviorSubject(convertToParamMap({ id: PROCESSO_ID }));
   montarPagina([
@@ -117,11 +138,13 @@ describe('publicação da retificação', () => {
     http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
   });
   it('bloqueia os campos durante o envio', () => {
+    prepararFase();
     preencher();
     confirmar();
     fixture.detectChanges();
     const conjunto = tela().querySelector('fieldset[disabled][inert]');
     expect(conjunto).not.toBeNull();
+    conferirControlesBloqueados(conjunto);
     pedido().flush(null, { status: 204, statusText: 'No Content' });
   });
   it('impede publicar e mostra no resumo a data do ato incompleta', () => {
