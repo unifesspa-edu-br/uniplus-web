@@ -8,6 +8,8 @@ import {
   inject,
   input,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -23,6 +25,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
+  focarEmAlgum,
   SituacaoDaNovaTentativaComponent,
   DEFAULT_PAGE_SIZE_OPTIONS,
   ListFooterComponent,
@@ -50,6 +53,8 @@ export class RascunhosImportadosComponent {
   private readonly api = inject(RascunhosDeProcessosSeletivosApi);
   private readonly unidadesApi = inject(UnidadesApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly botaoTentarDeNovo =
+    viewChild<ElementRef<HTMLButtonElement>>('botaoTentarDeNovo');
   private readonly elemento = inject(ElementRef<HTMLElement>);
   protected readonly paginacao = new PaginacaoPorCursor();
   protected readonly itens = signal<readonly RascunhoDeProcessoSeletivoResumoDto[]>([]);
@@ -88,12 +93,13 @@ export class RascunhosImportadosComponent {
   protected readonly instanteLegivel = instanteLegivel;
 
   constructor() {
-    this.cuidarDoFoco();
+    this.cuidarDoFocoAoSumirSecao();
+    this.cuidarDoFocoAoSumirBotao();
     this.recuperarCursor();
     this.carregar();
   }
 
-  private cuidarDoFoco(): void {
+  private cuidarDoFocoAoSumirSecao(): void {
     effect(() => {
       if (
         !this.falhaJaAvisada() ||
@@ -103,9 +109,26 @@ export class RascunhosImportadosComponent {
       )
         return;
       if (this.elemento.nativeElement.contains(document.activeElement)) {
-        document.getElementById('sel-processos-seletivos-title')?.focus();
+        this.focarTituloDosProcessos();
       }
     });
+  }
+
+  private cuidarDoFocoAoSumirBotao(): void {
+    effect(() => {
+      if (!this.falhaJaAvisada()) return;
+      untracked(() => {
+        if (
+          !this.leitura.visivel() &&
+          this.botaoTentarDeNovo()?.nativeElement === document.activeElement
+        )
+          this.focarTituloDosProcessos();
+      });
+    });
+  }
+
+  private focarTituloDosProcessos(): void {
+    focarEmAlgum(document.getElementById('sel-processos-seletivos-title'));
   }
 
   private recuperarCursor(): void {

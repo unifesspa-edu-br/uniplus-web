@@ -7,6 +7,21 @@ import {
   processo,
 } from './processos-seletivos-lista.page.testing';
 
+const item = {
+  id: 'rascunho-1',
+  nome: 'Rascunho',
+  unidadeAdministradoraOrigemId: 'unidade-1',
+  revisao: 1,
+  atualizadoEm: '2026-12-10T03:00:00Z',
+  _links: { self: '/rascunho', conformidade: '/conformidade', conformidade_legal: '/legal' },
+};
+const sucesso = {
+  ok: true as const,
+  data: [item],
+  status: 200,
+  headers: new HttpHeaders({ Link: '</colecao?cursor=proximo>; rel="next"' }),
+};
+
 const recusa = {
   type: 'about:blank',
   title: 'Serviço indisponível',
@@ -35,7 +50,75 @@ function falharProcessos(cenario: CenarioDaListaDeProcessos): void {
     );
 }
 
+function nosRascunhos(cenario: CenarioDaListaDeProcessos, seletor: string): HTMLElement {
+  return cenario.tela().querySelector(`sel-rascunhos-importados ${seletor}`) as HTMLElement;
+}
+
+async function recusarSegundaPaginaDosRascunhos(
+  novaTentativa?: Subject<ReturnType<typeof resposta>>,
+): Promise<CenarioDaListaDeProcessos> {
+  const listar = vi.fn().mockReturnValueOnce(of(sucesso)).mockReturnValueOnce(of(resposta()));
+  if (novaTentativa) listar.mockReturnValue(novaTentativa);
+  const cenario = CenarioDaListaDeProcessos.preparar({ listar });
+  nosRascunhos(cenario, '[data-pager="next"]').click();
+  await cenario.propagar();
+  return cenario;
+}
+
+function botaoTentarDeNovoDosRascunhos(cenario: CenarioDaListaDeProcessos): HTMLButtonElement {
+  const botoes = cenario
+    .tela()
+    .querySelectorAll<HTMLButtonElement>('sel-rascunhos-importados button');
+  return [...botoes].find((botao) =>
+    botao.textContent?.includes('Tentar de novo'),
+  ) as HTMLButtonElement;
+}
+
 describe('Falhas das leituras da lista', () => {
+  it('leva o foco ao título quando o botão em foco dos rascunhos desaparece', async () => {
+    const cenario = await recusarSegundaPaginaDosRascunhos();
+    const botao = botaoTentarDeNovoDosRascunhos(cenario);
+    botao.focus();
+    expect(document.activeElement).toBe(botao);
+    falharProcessos(cenario);
+    await cenario.propagar();
+    expect(botao.isConnected).toBe(false);
+    expect(document.activeElement).toBe(
+      cenario.tela().querySelector('#sel-processos-seletivos-title'),
+    );
+  });
+
+  it.each(['[data-pager="next"]', 'tbody a'])(
+    'preserva o foco em %s quando o botão desaparece',
+    async (seletor) => {
+      const cenario = await recusarSegundaPaginaDosRascunhos();
+      const destino = nosRascunhos(cenario, seletor);
+      destino.focus();
+      expect(document.activeElement).toBe(destino);
+      falharProcessos(cenario);
+      await cenario.propagar();
+      expect(document.activeElement).toBe(destino);
+    },
+  );
+
+  it('leva o foco ao título dos rascunhos quando a nova tentativa repete a recusa', async () => {
+    const pendente = new Subject<ReturnType<typeof resposta>>();
+    const cenario = await recusarSegundaPaginaDosRascunhos(pendente);
+    const botao = botaoTentarDeNovoDosRascunhos(cenario);
+    botao.focus();
+    botao.click();
+    await cenario.propagar();
+    falharProcessos(cenario);
+    await cenario.propagar();
+    pendente.next(resposta());
+    await cenario.propagar();
+    await cenario.fixture.whenStable();
+    await cenario.propagar();
+    expect(document.activeElement).toBe(
+      cenario.tela().querySelector('#rascunhos-importados-titulo'),
+    );
+  });
+
   it('mostra o link da recusa compartilhada com página documentada', async () => {
     const type = 'https://exemplo.org/erros/servico.indisponivel';
     const listar = vi.fn(() => of({ ...resposta(), problem: { ...recusa, type } }));
@@ -229,16 +312,9 @@ describe('Falhas das leituras da lista', () => {
   it.each([true, false])(
     'mostra os rascunhos e preserva aria-busy quando processos falham: %s',
     async (falham) => {
-      const item = {
-        id: 'rascunho-1',
-        nome: 'Rascunho de seleção',
-        unidadeAdministradoraOrigemId: 'unidade-1',
-        revisao: 1,
-        atualizadoEm: '2026-12-10T03:00:00Z',
-        _links: { self: '/rascunho', conformidade: '/conformidade', conformidade_legal: '/legal' },
-      };
+      const itemDaLista = { ...item, nome: 'Rascunho de seleção' };
       const listar = vi.fn(() =>
-        of({ ok: true as const, data: [item], status: 200, headers: new HttpHeaders() }),
+        of({ ok: true as const, data: [itemDaLista], status: 200, headers: new HttpHeaders() }),
       );
       const cenario = CenarioDaListaDeProcessos.preparar({ listar });
       if (falham) {
@@ -255,20 +331,6 @@ describe('Falhas das leituras da lista', () => {
     },
   );
   it('não reúne uma falha de cursor após recuperação automática', async () => {
-    const item = {
-      id: 'rascunho-1',
-      nome: 'Rascunho',
-      unidadeAdministradoraOrigemId: 'unidade-1',
-      revisao: 1,
-      atualizadoEm: '2026-12-10T03:00:00Z',
-      _links: { self: '/rascunho', conformidade: '/conformidade', conformidade_legal: '/legal' },
-    };
-    const sucesso = {
-      ok: true as const,
-      data: [item],
-      status: 200,
-      headers: new HttpHeaders({ Link: '</colecao?cursor=proximo>; rel="next"' }),
-    };
     const cursor = {
       ...resposta(),
       status: 410,

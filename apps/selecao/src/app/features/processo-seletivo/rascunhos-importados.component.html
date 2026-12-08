@@ -17,6 +17,7 @@
     }
     @if (leitura.visivel()) {
       <button
+        #botaoTentarDeNovo
         type="button"
         class="btn btn--secondary"
         (click)="leitura.tentar()"
