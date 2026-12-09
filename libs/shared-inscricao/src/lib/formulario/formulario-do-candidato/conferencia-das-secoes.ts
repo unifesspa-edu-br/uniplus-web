@@ -166,14 +166,12 @@ export class ConferenciaDasSecoes {
     }
   }
 
-  /** O controle só existe depois de a tela desenhar o campo. */
+  /** O foco só espera a tela desenhar o campo quando ele ainda não está nela. */
   private irAoCampoPendente(chave: string, pendencia: PendenciaDoPasso): void {
     const { navegacao } = this.fontes;
-    navegacao.irAoPasso(
-      chave,
-      () => navegacao.controleDe(pendencia.campo, pendencia.naConfirmacao),
-      true,
-    );
+    const controle = (): HTMLElement | null =>
+      navegacao.controleDe(pendencia.campo, pendencia.naConfirmacao);
+    navegacao.irAoPasso(chave, controle, controle() === null);
   }
 
   /**
