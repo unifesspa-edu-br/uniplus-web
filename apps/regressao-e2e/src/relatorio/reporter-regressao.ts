@@ -12,6 +12,7 @@ import { higienizarTextoRelatorio } from './mascarar-pii';
 import { ANOTACAO_MOTIVO_SEGURO } from './erro-mensagem-segura';
 
 const ANOTACAO_RESUMO = 'regressao-resumo';
+export const ANOTACAO_DESTINO_RECUSADO = 'regressao-destino-recusado';
 
 interface MetadadosAnexo {
   readonly envio?: string;
@@ -55,6 +56,9 @@ const SITUACOES: Partial<Record<TestResult['status'], string>> = {
 };
 
 export function extrairMensagem(test: TestCase, result: TestResult): string {
+  if (test.annotations.some((item) => item.type === ANOTACAO_DESTINO_RECUSADO)) {
+    return 'Destino não autorizado recusado.';
+  }
   const situacao = SITUACOES[result.status];
   if (situacao) return situacao;
   const motivo = test.annotations.find((item) => item.type === ANOTACAO_MOTIVO_SEGURO);

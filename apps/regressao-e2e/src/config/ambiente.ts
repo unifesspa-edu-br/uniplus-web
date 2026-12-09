@@ -6,6 +6,7 @@ import type {
 } from './tipos';
 
 const AMBIENTES_PROIBIDOS = ['prd', 'prod', 'producao', 'produção', 'production'];
+export const HOST_PROXY_LOCAL = '127.0.0.1';
 
 const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly string[]>> = {
   local: ['localhost', '127.0.0.1', '[::1]'],
@@ -60,7 +61,8 @@ export function normalizarAmbiente(valorBruto: string | undefined): AmbienteRegr
 }
 
 export function argumentoResolucaoHosts(ambiente: AmbienteRegressao): string {
-  const excecoes = HOSTS_PERMITIDOS_POR_AMBIENTE[ambiente].map((host) => `EXCLUDE ${host}`);
+  const hosts = new Set([...HOSTS_PERMITIDOS_POR_AMBIENTE[ambiente], HOST_PROXY_LOCAL]);
+  const excecoes = [...hosts].map((host) => `EXCLUDE ${host}`);
   return `--host-resolver-rules=${['MAP * ~NOTFOUND', ...excecoes].join(', ')}`;
 }
 
