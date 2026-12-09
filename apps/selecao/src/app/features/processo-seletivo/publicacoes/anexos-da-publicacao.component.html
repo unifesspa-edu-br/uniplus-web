@@ -22,7 +22,7 @@
 />
 
 @if (envios().selados().length > 0) {
-  <ul class="pub__nomes" aria-label="Nomes dos anexos">
+  <ul class="pub__nomes wrap-anywhere" aria-label="Nomes dos anexos">
     @for (anexo of envios().selados(); track anexo.id) {
       @let erroDoNome = recusaDoNome(anexo);
       @let recusas = recusasDoArquivo(anexo);

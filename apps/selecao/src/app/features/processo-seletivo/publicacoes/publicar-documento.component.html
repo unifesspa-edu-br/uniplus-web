@@ -18,7 +18,7 @@
               : 'Falta completar o documento'
           }}
         </p>
-        <ul class="pub__mensagens u-list">
+        <ul class="pub__mensagens u-list wrap-anywhere">
           @for (mensagem of recusa().length > 0 ? recusa() : impedimentos(); track $index) {
             <li>{{ mensagem }}</li>
           }
