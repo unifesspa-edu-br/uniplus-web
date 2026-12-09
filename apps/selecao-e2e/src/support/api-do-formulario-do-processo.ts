@@ -116,3 +116,23 @@ export async function mockarFormularioDoProcesso(page: Page): Promise<GravacoesD
   await page.route(ROTA_DOS_ITENS, (route) => gravarOsItens(route, gravacoes));
   return gravacoes;
 }
+
+const RECUSA_DA_REMOCAO = {
+  type: 'about:blank',
+  title: 'A remoção foi recusada.',
+  status: 422,
+  code: 'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
+};
+
+export async function mockarRecusaDaRemocao(page: Page): Promise<void> {
+  await page.route(
+    /\/api\/selecao\/admin\/processos-seletivos\/.*\/formularios\/INSCRICAO$/,
+    async (route) => {
+      if (route.request().method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: CORS });
+        return;
+      }
+      await recusar(route, RECUSA_DA_REMOCAO);
+    },
+  );
+}
