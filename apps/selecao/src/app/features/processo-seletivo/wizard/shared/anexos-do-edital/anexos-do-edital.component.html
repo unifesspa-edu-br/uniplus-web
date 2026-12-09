@@ -39,15 +39,16 @@
               <span class="field__hint">{{ anexo.arquivo }} · {{ anexo.formato }}</span>
             </div>
             @if (anexo.documentoAPublicarId; as documentoId) {
+              @let textoDeAbrir = abrindo() === documentoId ? 'Abrindo…' : 'Abrir';
               <button
                 class="btn btn--tertiary btn--sm"
                 type="button"
                 [disabled]="abrindo() !== null"
                 [attr.aria-busy]="abrindo() === documentoId || null"
-                [attr.aria-label]="'Abrir o anexo ' + anexo.nome + ' (abre em nova aba)'"
+                [attr.aria-label]="textoDeAbrir + ' o anexo ' + anexo.nome + ' (abre em nova aba)'"
                 (click)="abrir(documentoId)"
               >
-                {{ abrindo() === documentoId ? 'Abrindo…' : 'Abrir' }}
+                {{ textoDeAbrir }}
               </button>
             }
           </li>
@@ -145,15 +146,18 @@
               }
             </div>
             @if (anexo.documentoAPublicarId; as documentoId) {
+              @let textoDeConferir = abrindo() === documentoId ? 'Abrindo…' : 'Conferir';
               <button
                 class="btn btn--tertiary btn--sm"
                 type="button"
                 [disabled]="abrindo() !== null"
                 [attr.aria-busy]="abrindo() === documentoId || null"
-                [attr.aria-label]="'Conferir o anexo ' + anexo.nomeArquivo + ' (abre em nova aba)'"
+                [attr.aria-label]="
+                  textoDeConferir + ' o anexo ' + anexo.nomeArquivo + ' (abre em nova aba)'
+                "
                 (click)="abrir(documentoId)"
               >
-                {{ abrindo() === documentoId ? 'Abrindo…' : 'Conferir' }}
+                {{ textoDeConferir }}
               </button>
             }
             @if (lista.podePublicar()) {
