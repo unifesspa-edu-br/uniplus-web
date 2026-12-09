@@ -79,3 +79,15 @@ function aguardarGravacao(page: Page) {
 export async function registrarEstado(page: Page, info: TestInfo, nome: string): Promise<void> {
   await page.screenshot({ fullPage: true, path: info.outputPath(`${nome}.png`) });
 }
+
+export async function recusarGravacaoDaLista(page: Page, problema: object): Promise<void> {
+  await page.route('**/edital/anexos', async (rota) => {
+    if (rota.request().method() !== 'PUT') return rota.fallback();
+    await rota.fulfill({
+      status: 422,
+      contentType: 'application/problem+json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(problema),
+    });
+  });
+}

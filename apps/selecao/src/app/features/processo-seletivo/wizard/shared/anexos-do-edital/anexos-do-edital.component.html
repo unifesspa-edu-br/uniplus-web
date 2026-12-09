@@ -88,11 +88,11 @@
       <sel-recusas-do-campo [recusas]="recusasDaLista()" />
     }
     @if (alteracoes.avisoDaLista().length > 0) {
-      <div role="alert">
+      <ui-alert class="my-4" variant="danger">
         @for (aviso of alteracoes.avisoDaLista(); track $index) {
-          <p>{{ aviso }}</p>
+          <span class="block mt-1 first:mt-0">{{ aviso }}</span>
         }
-      </div>
+      </ui-alert>
     }
     @if (alteracoes.nomePendente()) {
       <p class="field__error">Nome ainda não guardado.</p>
