@@ -1,4 +1,4 @@
-import { valoresDaOferta } from './valores-da-oferta.testing';
+import { camposDosDetalhes, valoresDaOferta } from './valores-da-oferta.testing';
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CursoDto } from '@uniplus/shared-data/configuracao';
@@ -35,11 +35,17 @@ describe('OfertasCursoPage — listagem', () => {
     p = await montarPagina([
       mesmaOferta('x', { regimeDeFuncionamento: valoresDaOferta.alternancia }),
     ]);
-    const texto = p.fixture.nativeElement.textContent as string;
-    expect(texto).toContain(valoresDaOferta.alternancia.rotulo);
-    expect(texto).toContain(valoresDaOferta.programa.rotulo);
-    expect(texto).not.toContain(valoresDaOferta.alternancia.codigo);
-    expect(texto).not.toContain(valoresDaOferta.funcionamento.codigo);
+    p.elemento<HTMLButtonElement>('button.table-responsive__alvo').click();
+    await p.propagar();
+    const dialogo = p.elemento('dialog[open]');
+    const campos = camposDosDetalhes(dialogo);
+    const valor = (rotulo: string) => campos.find(([nome]) => nome === rotulo)?.[1];
+    const programa = p.elemento('td[data-label="Programa"]').textContent ?? '';
+    expect(valor('Regime de funcionamento')).toBe(valoresDaOferta.alternancia.rotulo);
+    expect(valor('Regime de turno')).toBe(valoresDaOferta.regime.rotulo);
+    expect(programa).toContain(valoresDaOferta.programa.rotulo);
+    expect(dialogo.textContent).not.toContain(valoresDaOferta.alternancia.codigo);
+    expect(dialogo.textContent + programa).not.toContain(valoresDaOferta.funcionamento.codigo);
   });
 
   it('mostra a coluna Grau logo após Curso, com o grau de cada curso', async () => {
@@ -67,7 +73,7 @@ describe('OfertasCursoPage — listagem', () => {
     const legenda = p.elemento('table > caption');
     expect(legenda.classList.contains('sr-only')).toBe(true);
     expect(legenda.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Ofertas de curso, com código, local de oferta, unidade ofertante, regimes de funcionamento e turno, e vagas e-MEC',
+      'Ofertas de curso, com código, local de oferta, unidade ofertante, programa e vagas e-MEC',
     );
   });
 
@@ -175,6 +181,22 @@ describe('OfertasCursoPage — listagem', () => {
       p.http.expectOne((r) => r.url === LISTA).flush([], comTotal('0'));
       await p.propagar();
       expect(indicador()).toBe('Total de ofertas cadastradas: 0');
+    });
+
+    it('ao fechar os detalhes, mantém a página atual sem nova consulta', async () => {
+      p = await montarPagina();
+      await recarregarPrimeira('120', true);
+      p.store.proximaPagina();
+      await p.propagar();
+      p.http.expectOne((r) => r.url === LISTA).flush([mesmaOferta('b')]);
+      await p.propagar();
+      p.elemento<HTMLButtonElement>('button.table-responsive__alvo').click();
+      await p.propagar();
+      p.elemento<HTMLButtonElement>('.uni-dialog__footer button').click();
+      await p.propagar();
+      expect(p.elemento('tbody tr').getAttribute('data-oferta-id')).toBe('b');
+      expect(p.elemento<HTMLDialogElement>('ui-dialog dialog').open).toBe(false);
+      p.http.expectNone((r) => r.url === LISTA);
     });
 
     it('a troca de página não pede nem altera o total', async () => {

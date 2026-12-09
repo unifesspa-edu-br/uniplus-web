@@ -37,3 +37,10 @@ export const vocabulariosDaOferta = {
   ],
   'turnos-oferta': valoresDaOferta.turnos,
 } as const;
+
+export function camposDosDetalhes(dialogo: Element): (string | undefined)[][] {
+  return [...dialogo.querySelectorAll('dl > div')].map((item) => [
+    item.querySelector('dt')?.textContent?.trim(),
+    item.querySelector('dd')?.textContent?.trim(),
+  ]);
+}

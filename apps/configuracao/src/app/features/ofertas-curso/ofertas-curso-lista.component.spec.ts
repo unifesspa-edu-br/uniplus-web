@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LinhaDaOferta } from './linhas-da-oferta';
 import { OfertasCursoListaComponent } from './ofertas-curso-lista.component';
 import { oferta } from './ofertas-curso.testing';
+import { camposDosDetalhes, valoresDaOferta } from './valores-da-oferta.testing';
 
 const linha = {
   oferta,
@@ -12,6 +13,16 @@ const linha = {
   local: { estado: 'resolvido', rotulo: 'Campus sede — Marabá' },
   identificador: 'Engenharia Civil · IGE',
 } as unknown as LinhaDaOferta;
+
+const outraOferta: OfertaCursoDto = {
+  ...oferta,
+  id: 'outra-oferta',
+  formatoPedagogico: valoresDaOferta.ead,
+  regimeDeFuncionamento: valoresDaOferta.intensivo,
+  regimeDeTurno: valoresDaOferta.integral,
+  turnos: [valoresDaOferta.turnos[1]],
+};
+const outraLinha: LinhaDaOferta = { ...linha, oferta: outraOferta, identificador: 'Outra oferta' };
 
 describe('OfertasCursoListaComponent', () => {
   let fixture: ComponentFixture<OfertasCursoListaComponent>;
@@ -44,18 +55,13 @@ describe('OfertasCursoListaComponent', () => {
     fixture.detectChanges();
   };
   const raiz = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const botoesDeAcao = (): HTMLButtonElement[] =>
-    Array.from(
-      raiz().querySelectorAll(
-        '.table-responsive__actions  button',
-      ) as NodeListOf<HTMLButtonElement>,
-    );
-  const botaoNovaOfertaCurso = (): HTMLButtonElement[] =>
-    Array.from(raiz().querySelectorAll('#cfg-ofertas-novo') as NodeListOf<HTMLButtonElement>);
+  const botoes = (): HTMLButtonElement[] => [
+    ...raiz().querySelectorAll<HTMLButtonElement>('button:not(ui-dialog button)'),
+  ];
   const indisponivel = (botao: HTMLButtonElement): boolean =>
     botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true';
   const porNome = (nome: string): HTMLButtonElement => {
-    const encontrado = botoesDeAcao().find((item) => item.getAttribute('aria-label') === nome);
+    const encontrado = botoes().find((item) => item.getAttribute('aria-label') === nome);
     if (!encontrado) throw new Error(`Botão ausente: ${nome}.`);
     return encontrado;
   };
@@ -68,23 +74,21 @@ describe('OfertasCursoListaComponent', () => {
   it('com a remoção em curso, todo botão fica indisponível e o título anuncia', () => {
     montar([linha], { removendo: true, gravando: true });
 
-    expect(botoesDeAcao().length).toBeGreaterThanOrEqual(3);
-    expect(botoesDeAcao().filter((b) => !indisponivel(b))).toEqual([]);
+    expect(botoes().length).toBeGreaterThanOrEqual(3);
+    expect(botoes().filter((b) => !indisponivel(b))).toEqual([]);
     expect(raiz().querySelector('.list-state__loading')?.textContent).toContain('Removendo');
   });
 
   it('no estado vazio, com a escrita em curso, os dois "Nova oferta" ficam indisponíveis', () => {
     montar([], { removendo: true, gravando: true });
-    const cadastros = botaoNovaOfertaCurso().filter((b) =>
-      b.textContent?.includes('Nova oferta de curso'),
-    );
-    expect(cadastros).toHaveLength(1);
+    const cadastros = botoes().filter((b) => b.textContent?.includes('Nova oferta de curso'));
+    expect(cadastros).toHaveLength(2);
     expect(cadastros.every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
   });
 
   it('sem escrita em curso os acionadores seguem disponíveis', () => {
     montar([linha]);
-    expect(botoesDeAcao().filter(indisponivel)).toEqual([]);
+    expect(botoes().filter(indisponivel)).toEqual([]);
   });
 
   it('mostra o total só quando a API o informa', () => {
@@ -149,6 +153,111 @@ describe('OfertasCursoListaComponent', () => {
     const carregamento = raiz().querySelector('.list-state__loading');
     expect(carregamento?.textContent).toContain('Carregando');
     expect(carregamento?.querySelector('.spinner--sm')).not.toBeNull();
+  });
+
+  describe('detalhes da oferta', () => {
+    const codigo = (): HTMLButtonElement =>
+      raiz().querySelectorAll<HTMLButtonElement>('.table-responsive__alvo')[1];
+    const dialogo = (): HTMLDialogElement => raiz().querySelector('dialog') as HTMLDialogElement;
+    const abrir = (): void => {
+      codigo().focus();
+      codigo().click();
+      fixture.detectChanges();
+    };
+    beforeEach(() => document.body.appendChild(raiz()));
+    afterEach(() => raiz().remove());
+
+    it('mantém Programa e retira da tabela os quatro cabeçalhos de detalhes', () => {
+      montar([linha, outraLinha]);
+      const cabecalhos = [...raiz().querySelectorAll('th')].map((th) => th.textContent?.trim());
+      expect(cabecalhos).toContain('Programa');
+      for (const titulo of [
+        'Modalidade de ensino',
+        'Regime de funcionamento',
+        'Regime de turno',
+        'Turnos',
+      ]) {
+        expect(cabecalhos).not.toContain(titulo);
+      }
+    });
+
+    it('abre pelo código os detalhes da oferta selecionada', () => {
+      montar([linha, outraLinha]);
+      codigo().click();
+      fixture.detectChanges();
+      expect(dialogo().open).toBe(true);
+      expect(dialogo().querySelector('h3')?.textContent).toBe('Detalhes da oferta de curso');
+      const campos = camposDosDetalhes(dialogo());
+      expect(campos).toEqual([
+        ['Modalidade de ensino', 'EAD'],
+        ['Regime de funcionamento', 'Intensivo'],
+        ['Regime de turno', 'Integral'],
+        ['Turnos', 'Vespertino'],
+      ]);
+    });
+
+    it('abre o diálogo uma única vez por clique', () => {
+      montar([linha, outraLinha]);
+      const observador = new MutationObserver(() => undefined);
+      observador.observe(dialogo(), { attributes: true, attributeFilter: ['open'] });
+      abrir();
+      expect(observador.takeRecords()).toHaveLength(1);
+      observador.disconnect();
+    });
+
+    it('permite focar e acionar o botão do código', () => {
+      montar([linha, outraLinha]);
+      expect(codigo().tagName).toBe('BUTTON');
+      expect(codigo().getAttribute('tabindex')).not.toBe('-1');
+      expect(codigo().getAttribute('aria-label')).toContain(String(outraOferta.codigo));
+      codigo().focus();
+      expect(document.activeElement).toBe(codigo());
+      codigo().click();
+      fixture.detectChanges();
+      expect(dialogo().open).toBe(true);
+    });
+
+    it('editar e remover emitem a oferta sem abrir os detalhes', () => {
+      montar([linha, outraLinha]);
+      const editados: OfertaCursoDto[] = [];
+      const removidos: OfertaCursoDto[] = [];
+      fixture.componentInstance.editar.subscribe((item) => editados.push(item));
+      fixture.componentInstance.remover.subscribe((item) => removidos.push(item));
+      editar().click();
+      fixture.detectChanges();
+      expect(dialogo().open).toBe(false);
+      remover().click();
+      fixture.detectChanges();
+      expect(dialogo().open).toBe(false);
+      expect([editados, removidos]).toEqual([[oferta], [oferta]]);
+    });
+
+    it.each(['carregando', 'gravando'])('desabilita o botão e não abre durante %s', (estado) => {
+      montar([linha, outraLinha], { [estado]: true });
+      expect(codigo().disabled).toBe(true);
+      codigo().click();
+      fixture.detectChanges();
+      expect(dialogo().open).toBe(false);
+    });
+
+    it.each(['Fechar', 'Escape'])(
+      'fecha por %s e devolve o foco ao botão do código',
+      async (modo) => {
+        montar([linha, outraLinha]);
+        abrir();
+        await Promise.resolve();
+        expect(document.activeElement).not.toBe(codigo());
+        if (modo === 'Fechar') {
+          (dialogo().querySelector('.uni-dialog__footer button') as HTMLButtonElement).click();
+        } else {
+          dialogo().dispatchEvent(new Event('cancel', { cancelable: true }));
+        }
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(dialogo().open).toBe(false);
+        expect(document.activeElement).toBe(codigo());
+      },
+    );
   });
 
   describe('foco depois de uma escrita', () => {

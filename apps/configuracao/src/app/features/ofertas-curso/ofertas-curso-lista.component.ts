@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { OfertaCursoDto } from '@uniplus/shared-data/configuracao';
 import {
   DEFAULT_PAGE_SIZE_OPTIONS,
+  DadoDirective,
   DialogComponent,
   EmptyStateComponent,
   IconButtonComponent,
   ListFooterComponent,
+  ListaDeDadosComponent,
   LookupAlertComponent,
   LookupLabelComponent,
   SpinnerComponent,
@@ -30,14 +32,15 @@ import { ID_DO_TITULO_DA_LISTA } from './vinculos-da-oferta';
     EmptyStateComponent,
     IconButtonComponent,
     ListFooterComponent,
+    ListaDeDadosComponent,
     LookupAlertComponent,
     LookupLabelComponent,
     SpinnerComponent,
+    DadoDirective,
     DialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ofertas-curso-lista.component.html',
-  styleUrl: './ofertas-curso-lista.component.css',
 })
 export class OfertasCursoListaComponent {
   readonly linhas = input.required<readonly LinhaDaOferta[]>();
@@ -67,8 +70,8 @@ export class OfertasCursoListaComponent {
   protected readonly regimeDeFuncionamento = rotuloDoRegimeDeFuncionamento;
   protected readonly turnos = rotuloDosTurnos;
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
-  protected readonly ofertaEmConsulta = signal<OfertaCursoDto | null>(null);
-  protected readonly exibirOfertaCurso = signal(false);
+  protected readonly ofertaEmDetalhes = signal<OfertaCursoDto | null>(null);
+  protected readonly detalhesAbertos = signal(false);
 
   private readonly foco = devolverFocoDaLista({
     gravando: this.gravando,
@@ -94,20 +97,12 @@ export class OfertasCursoListaComponent {
     this.remover.emit(oferta);
   }
 
-  protected consultar(oferta: OfertaCursoDto): void {
-    this.ofertaEmConsulta.set(oferta);
-    this.exibirOfertaCurso.set(true);
+  protected abrirDetalhes(oferta: OfertaCursoDto): void {
+    this.ofertaEmDetalhes.set(oferta);
+    this.detalhesAbertos.set(true);
   }
 
-  protected aoAcionarLinha(event: KeyboardEvent, oferta: OfertaCursoDto): void {
-    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' '))
-      return;
-    event.preventDefault();
-    this.consultar(oferta);
-  }
-
-  protected fecharConsulta(): void {
-    this.exibirOfertaCurso.set(false);
-    this.ofertaEmConsulta.set(null);
+  protected fecharDetalhes(): void {
+    this.detalhesAbertos.set(false);
   }
 }
