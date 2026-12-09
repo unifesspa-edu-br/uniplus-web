@@ -117,12 +117,11 @@ export async function mockarFormularioDoProcesso(page: Page): Promise<GravacoesD
   return gravacoes;
 }
 
-const RECUSA_DA_REMOCAO = {
-  type: 'about:blank',
-  title: 'A remoção foi recusada.',
-  status: 422,
-  code: 'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
-};
+const RECUSA_DA_REMOCAO = problema(
+  422,
+  'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
+  'A remoção foi recusada.',
+);
 
 export async function mockarRecusaDaRemocao(page: Page): Promise<void> {
   await page.route(

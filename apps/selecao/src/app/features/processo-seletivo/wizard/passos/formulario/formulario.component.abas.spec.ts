@@ -1,31 +1,27 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { OperadorCodigo } from '@uniplus/shared-data/configuracao';
 
+import { pedirRemocaoAteODelete, responderRecusaDeRemocao } from './formulario-recusas.testing';
 import { conteudoDoFormulario } from './formulario-do-processo';
-import { RemocaoDoFormulario } from './servicos/remocao-do-formulario.service';
 import { CamposPressupostosDoFormulario } from './servicos/campos-pressupostos-do-formulario.service';
 import {
-  GRAVADO,
   HABILITACAO_GRAVADA,
-  PROBLEM_JSON,
-  PROCESSO,
-  PROCESSO_ID,
-  proximoPasso,
   ROTA_HABILITACAO,
-  ROTA_PROCESSO,
   usarPasso,
   type ContextoDoPasso,
 } from './formulario-passo.testing';
 
 describe('FormularioPassoComponent: um formulário por código', () => {
+  let contexto: ContextoDoPasso;
   let fixture: ContextoDoPasso['fixture'];
   let store: ContextoDoPasso['store'];
   let controller: ContextoDoPasso['controller'];
   let host: ContextoDoPasso['host'];
   let comHabilitacao: ContextoDoPasso['comHabilitacao'];
 
-  usarPasso((contexto) => {
-    ({ fixture, store, controller, host, comHabilitacao } = contexto);
+  usarPasso((c) => {
+    contexto = c;
+    ({ fixture, store, controller, host, comHabilitacao } = c);
   });
 
   describe('com mais de um formulário', () => {
@@ -101,30 +97,12 @@ describe('FormularioPassoComponent: um formulário por código', () => {
     });
 
     it('a recusa da remoção aparece em texto na aba, que continua, e a remoção trava o passo enquanto está no ar', async () => {
-      fixture.debugElement.injector.get(RemocaoDoFormulario).pedir('HABILITACAO');
-      const remocao = fixture.componentInstance.confirmarRemocao();
-      controller
-        .expectOne(ROTA_PROCESSO)
-        .flush({ ...PROCESSO, formularios: [GRAVADO, HABILITACAO_GRAVADA] });
-      await proximoPasso();
+      const { remocao } = await pedirRemocaoAteODelete(contexto);
       expect(
         store.operacaoEmAndamento(),
         'um PUT da aba depois do DELETE recriaria o formulário',
       ).toBe(true);
-      controller
-        .expectOne((r) => r.method === 'DELETE' && r.url === ROTA_HABILITACAO)
-        .flush(
-          {
-            type: 'about:blank',
-            title: 'A remoção foi recusada.',
-            status: 422,
-            code: 'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
-            traceId: '00000000000000000000000000000004',
-          },
-          { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
-        );
-      await remocao;
-      fixture.detectChanges();
+      await responderRecusaDeRemocao(contexto, remocao);
 
       expect(host.querySelector('#form-1-recusa-remocao')?.textContent).toContain(
         'A remoção foi recusada.',
@@ -138,12 +116,7 @@ describe('FormularioPassoComponent: um formulário por código', () => {
     });
 
     it('removido o penúltimo formulário, sem abas, o foco vai ao título do painel que sobra', async () => {
-      fixture.debugElement.injector.get(RemocaoDoFormulario).pedir('HABILITACAO');
-      const remocao = fixture.componentInstance.confirmarRemocao();
-      controller
-        .expectOne(ROTA_PROCESSO)
-        .flush({ ...PROCESSO, id: PROCESSO_ID, formularios: [GRAVADO, HABILITACAO_GRAVADA] });
-      await proximoPasso();
+      const { remocao } = await pedirRemocaoAteODelete(contexto);
       controller
         .expectOne((r) => r.method === 'DELETE' && r.url === ROTA_HABILITACAO)
         .flush(null, { status: 204, statusText: 'No Content' });
