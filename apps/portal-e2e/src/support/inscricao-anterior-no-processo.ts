@@ -35,14 +35,16 @@ async function conferirAusenciaDeInscricaoEnviada(
 
 export async function verificarInscricaoAnterior(page: Page, pessoa: Pessoa): Promise<void> {
   await page.goto(`/inscricao/${PROCESSO_ID}`);
+  await keycloakLogin(page, pessoa.usuario, pessoa.senha, {
+    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
+  });
+  // A tela do processo também pede a lista; fora dela, a resposta esperada é só a da tela seguinte.
+  await page.goto('about:blank');
   const respostaDaLista = page.waitForResponse(
     (resposta) =>
       /\/api\/selecao\/minhas-inscricoes(?:\?.*)?$/.test(resposta.url()) &&
       resposta.request().method() === 'GET',
   );
-  await keycloakLogin(page, pessoa.usuario, pessoa.senha, {
-    expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
-  });
   await page.goto('/inscricao');
   await conferirAusenciaDeInscricaoEnviada(await respostaDaLista, pessoa);
 }
