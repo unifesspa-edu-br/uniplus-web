@@ -12,6 +12,7 @@ import {
 import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
 import {
   acompanharLeitura,
+  AlertComponent,
   AnuncioDaConclusao,
   FalhaDeLeituraComponent,
   FileUploadComponent,
@@ -53,6 +54,7 @@ import {
   selector: 'sel-anexos-do-edital',
   standalone: true,
   imports: [
+    AlertComponent,
     FileUploadComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,

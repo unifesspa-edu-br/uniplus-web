@@ -44,6 +44,18 @@ async function montar() {
   return { host, botao, ordem, estabilizar };
 }
 
+function conferirAlerta(host: HTMLElement): void {
+  const alerta = host.querySelector('ui-alert .alert--danger');
+  expect(alerta).not.toBeNull();
+  if (!alerta) throw new Error('Alerta não encontrado');
+  expect(TestBed.inject(AlteracoesDaListaDeAnexos).avisoDaLista()).toHaveLength(2);
+  expect(
+    [...alerta.querySelectorAll('.alert__msg > span')].map((s) => s.textContent?.trim()),
+  ).toEqual(TestBed.inject(AlteracoesDaListaDeAnexos).avisoDaLista());
+  expect(host.querySelectorAll('[role=alert]')).toHaveLength(1);
+  expect(alerta.parentElement?.closest('[aria-live]')).toBeNull();
+}
+
 describe('ordem dos anexos do edital', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -105,6 +117,16 @@ describe('ordem dos anexos do edital', () => {
     expect(c.host.querySelector('[role="alert"]')?.textContent).toContain(
       'Não foi possível confirmar se a nova ordem foi guardada.',
     );
+  });
+
+  it('apresenta os avisos ordenados em um único alerta de perigo', async () => {
+    api.definirAnexosDoEdital.mockReturnValue(throwError(() => new Error('rede')));
+    const c = await montar();
+    expect(c.host.querySelector('ui-alert')).toBeNull();
+    c.botao('anexo-descer-a')?.click();
+    await c.estabilizar();
+    await c.estabilizar();
+    conferirAlerta(c.host);
   });
 
   it('não mostra a lista nem as ações a quem não pode publicar', async () => {

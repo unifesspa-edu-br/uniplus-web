@@ -4,8 +4,10 @@ import { mockarProcesso, prepararARevisao } from '../support/api-da-revisao';
 import { EnvioDeAnexosMockado } from '../support/envio-de-anexos';
 import { semViolacaoNemTransbordo } from '../support/medicoes-do-passo';
 import { irAoPasso } from '../support/navega-passo';
+import { prepararAnexos, recusarGravacaoDaLista } from '../support/ordem-dos-anexos';
 
 const ARQUIVO = `${'cronograma_'.repeat(10)}final.pdf`;
+const PALAVRA = 'documento_'.repeat(25);
 
 async function abrirRevisao(page: Page, info: TestInfo): Promise<void> {
   await prepararARevisao(page, info.project.name);
@@ -58,5 +60,44 @@ for (const { largura, texto } of [
     await page.setViewportSize({ width: largura, height: 900 });
     await ampliarTexto(page, texto);
     await conferirNomeLongo(page);
+  });
+}
+
+const RECUSA_COM_PALAVRA_LONGA = {
+  type: 'about:blank',
+  title: PALAVRA,
+  status: 422,
+  code: 'recusa',
+  traceId: '',
+  errors: [{ code: 'recusa', message: 'Confira os anexos.' }],
+};
+
+async function conferirAlerta(page: Page): Promise<void> {
+  const alerta = page.locator('sel-anexos-do-edital ui-alert');
+  await expect(alerta).toBeVisible();
+  await expect(alerta).toContainText(PALAVRA);
+  const envio = page.locator('sel-anexos-do-edital ui-file-upload');
+  const caixaEnvio = await envio.boundingBox();
+  const caixaAlerta = await alerta.boundingBox();
+  if (!caixaAlerta || !caixaEnvio) throw new Error('Caixa não encontrada');
+  expect(caixaAlerta.y).toBeGreaterThanOrEqual(caixaEnvio.y + caixaEnvio.height);
+  const spans = alerta.locator('.alert__msg > span');
+  expect(await spans.count()).toBeGreaterThan(1);
+  const caixas = await spans.evaluateAll((itens) =>
+    itens.map((item) => item.getBoundingClientRect().y),
+  );
+  expect(caixas.every((y, i) => i === 0 || y > caixas[i - 1])).toBe(true);
+  await semViolacaoNemTransbordo(page);
+}
+
+for (const largura of [320, 3840]) {
+  test(`aviso de gravação recusada em ${largura} px @ds`, async ({ page }, info) => {
+    await prepararARevisao(page, info.project.name);
+    await page.setViewportSize({ width: largura, height: 900 });
+    await prepararAnexos(page);
+    await expect(page.locator('sel-anexos-do-edital ui-alert')).toHaveCount(0);
+    await recusarGravacaoDaLista(page, RECUSA_COM_PALAVRA_LONGA);
+    await page.getByRole('button', { name: 'Descer o anexo cronograma.pdf' }).click();
+    await conferirAlerta(page);
   });
 }

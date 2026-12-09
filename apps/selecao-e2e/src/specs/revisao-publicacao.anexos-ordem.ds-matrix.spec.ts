@@ -7,6 +7,7 @@ import { irAoPasso } from '../support/navega-passo';
 import {
   conferirOrdem,
   prepararAnexos,
+  recusarGravacaoDaLista,
   registrarEstado,
   trocarPeloTeclado,
 } from '../support/ordem-dos-anexos';
@@ -83,15 +84,7 @@ test.describe('Ordem dos anexos do edital, matriz DS @ds', () => {
   test('mantém a ordem e avisa quando a gravação é recusada', async ({ page }, info) => {
     const envios = await prepararAnexos(page);
     const ordemAnterior = envios.lista.map((anexo) => anexo.documentoId);
-    await page.route('**/edital/anexos', async (rota) => {
-      if (rota.request().method() !== 'PUT') return rota.fallback();
-      await rota.fulfill({
-        status: 422,
-        contentType: 'application/problem+json',
-        headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify(RECUSA),
-      });
-    });
+    await recusarGravacaoDaLista(page, RECUSA);
     await page.getByRole('button', { name: 'Descer o anexo cronograma.pdf' }).click();
     await expect(
       page.getByRole('alert').filter({
