@@ -6,6 +6,7 @@ import {
   test,
   type APIRequestContext,
   type APIResponse,
+  type Locator,
   type Page,
   type Response,
 } from '@playwright/test';
@@ -71,13 +72,17 @@ function eGravacaoDoRascunho(respostaDaGravacao: Response): boolean {
   );
 }
 
+function regiaoDeAvisoDaPagina(page: Page): Locator {
+  return page.locator(
+    'ptl-inscricao-do-candidato-page > insc-regiao-de-aviso.sr-only[aria-live="polite"]',
+  );
+}
+
 async function conferirGravacaoDoRascunhoEmAndamento(page: Page): Promise<void> {
   await expect(
     page.getByRole('button', { name: 'Salvando o rascunho…', exact: true }),
   ).toBeVisible();
-  await expect(
-    page.locator('ptl-inscricao-do-candidato-page > p.sr-only[aria-live="polite"]'),
-  ).toBeEmpty();
+  await expect(regiaoDeAvisoDaPagina(page)).toBeEmpty();
 }
 
 async function conferirGravacaoDoRascunhoConcluida(
@@ -86,9 +91,7 @@ async function conferirGravacaoDoRascunhoConcluida(
 ): Promise<void> {
   expect(respostaDaGravacao.status(), 'A gravação do rascunho deve ser aceita.').toBe(200);
   await expect(page.getByRole('button', { name: 'Salvar rascunho', exact: true })).toBeVisible();
-  await expect(
-    page.locator('ptl-inscricao-do-candidato-page > p.sr-only[aria-live="polite"]'),
-  ).toHaveText('Rascunho salvo.');
+  await expect(regiaoDeAvisoDaPagina(page)).toHaveText('Rascunho salvo.');
 }
 
 async function salvarRascunhoDaInscricao(page: Page): Promise<Response> {
