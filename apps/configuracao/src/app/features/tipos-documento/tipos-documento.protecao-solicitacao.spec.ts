@@ -1,15 +1,8 @@
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  PROTECAO_URL,
-  Pagina,
-  diploma,
-  laudo,
-  montarPagina,
-  pendencia,
-  problema,
-} from './tipos-documento.testing';
+import { PROTECAO_URL, Pagina, montarPagina, problema } from './tipos-documento.testing';
+import { diploma, laudo, pendencia } from './tipos-documento.exemplos.testing';
 import {
   CAUSAS_SEM_LUGAR_NA_TELA,
   MENSAGENS_DO_CAMPO,

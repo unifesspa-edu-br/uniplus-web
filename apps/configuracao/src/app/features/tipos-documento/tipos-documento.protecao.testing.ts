@@ -1,7 +1,8 @@
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import { ClassificacaoDeProtecaoCodigo } from '@uniplus/shared-data/configuracao';
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
-import { laudo, pendencia, rg, type Pagina } from './tipos-documento.testing';
+import { type Pagina } from './tipos-documento.testing';
+import { laudo, pendencia, rg } from './tipos-documento.exemplos.testing';
 
 export const DETALHE = 'dialog[aria-label="Detalhe do tipo de documento"]';
 

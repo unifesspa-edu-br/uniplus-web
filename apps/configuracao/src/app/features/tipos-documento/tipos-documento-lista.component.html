@@ -74,7 +74,8 @@
                   type="button"
                   class="table-responsive__alvo"
                   [attr.aria-label]="'Ver o detalhe de ' + linha.tipo.nome"
-                  (click)="detalhar.emit(linha.tipo)"
+                  [attr.aria-disabled]="carregando() ? 'true' : null"
+                  (click)="carregando() ? null : detalhar.emit(linha.tipo)"
                 >
                   {{ linha.tipo.nome }}
                 </button>
@@ -160,7 +161,7 @@
     [pageSizeOptions]="opcoesLimite"
     [pageSize]="limite()"
     (pageSizeChange)="trocarLimite.emit($event)"
-    [hasRows]="linhas().length > 0"
+    [hasRows]="linhas().length > 0 || temFiltro() || !!erro()"
     [hasPrevious]="temAnterior()"
     [hasNext]="temProximo()"
     [isDisabled]="indisponivel()"

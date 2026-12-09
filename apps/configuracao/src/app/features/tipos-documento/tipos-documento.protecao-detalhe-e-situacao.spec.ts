@@ -6,15 +6,8 @@ import {
 import { codigoComRotulo } from '@uniplus/shared-testing/contrato';
 import { DecidirProtecaoDoCatalogoRequestDecisao } from '@uniplus/shared-data/configuracao';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  ESCRITA,
-  Pagina,
-  diploma,
-  laudo,
-  montarPagina,
-  pendencia,
-  rg,
-} from './tipos-documento.testing';
+import { ESCRITA, LISTA, Pagina, montarPagina } from './tipos-documento.testing';
+import { diploma, laudo, pendencia, rg } from './tipos-documento.exemplos.testing';
 import { apoioDaProtecao, DETALHE } from './tipos-documento.protecao.testing';
 
 const ATOS = (id: string): string => `${ESCRITA}/${id}/protecao/atos`;
@@ -84,6 +77,27 @@ describe('TiposDocumentoPage — detalhe e aprovação da proteção de dados', 
       expect(
         p.fixture.nativeElement.querySelector(`${DETALHE} input, ${DETALHE} textarea`),
       ).toBeNull();
+    });
+
+    it('mantém o detalhe ausente da lista, atualiza ao voltar e troca de tipo', async () => {
+      p = await montarPagina([rg, laudo]);
+      await abrirDetalhe(rg);
+      p.http.expectOne(ATOS(rg.id)).flush([]);
+      p.store.recarregar();
+      await p.propagar();
+      p.http.expectOne((r) => r.url === LISTA).flush([laudo]);
+      await p.propagar();
+      expect(p.store.detalhe()).toEqual(rg);
+      expect(painel()).toContain(rg.nome);
+      expect(rodape()).toContain('Editar');
+      const atualizado = { ...rg, nome: 'Registro atualizado' };
+      p.store.recarregar();
+      await p.propagar();
+      p.http.expectOne((r) => r.url === LISTA).flush([atualizado, laudo]);
+      await p.propagar();
+      expect(p.store.detalhe()).toEqual(atualizado);
+      p.store.abrirDetalhe(laudo);
+      expect(p.store.detalhe()).toEqual(laudo);
     });
 
     it('"Editar" fecha o detalhe e abre a edição do mesmo tipo', async () => {

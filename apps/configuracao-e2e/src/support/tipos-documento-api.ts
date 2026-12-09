@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { normalizarParaBusca } from '@uniplus/shared-utils';
 import type {
   ClassificacaoDeProtecaoCodigo,
   FormatoDoTipoDeDocumentoCodigo as Formato,
@@ -155,13 +156,26 @@ async function mockCriacao(
 
 async function mockLeitura(page: Page, lista: readonly TipoDocumentoDto[]): Promise<void> {
   await page.route(/\/api\/configuracao\/tipos-documento(\?.*)?$/, (route) =>
-    jsonRoute(route, lista),
+    jsonRoute(route, filtrarTipos(lista, new URL(route.request().url()))),
   );
   await page.route(/\/api\/configuracao\/categorias-documento(\?.*)?$/, (route) =>
     jsonRoute(route, categoriasSeed),
   );
   await page.route(/\/api\/configuracao\/admin\/protecao-do-catalogo(\?.*)?$/, (route) =>
     jsonRoute(route, []),
+  );
+}
+
+export function filtrarTipos<T extends Pick<TipoDocumentoDto, 'categoria' | 'codigo' | 'nome'>>(
+  lista: readonly T[],
+  url: URL,
+): readonly T[] {
+  const categoria = url.searchParams.get('categoria');
+  const busca = normalizarParaBusca(url.searchParams.get('q') ?? '');
+  return lista.filter(
+    (tipo) =>
+      (!categoria || tipo.categoria === categoria) &&
+      [tipo.codigo, tipo.nome].some((valor) => normalizarParaBusca(valor).includes(busca)),
   );
 }
 

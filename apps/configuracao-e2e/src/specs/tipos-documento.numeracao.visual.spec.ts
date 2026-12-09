@@ -3,6 +3,7 @@ import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { join } from 'node:path';
 import { TIPOS } from '../support/dados-de-tipos-e-dados';
 import { json, prepararPagina, semRolagemHorizontal } from '../support/listas-de-tipos-e-dados';
+import { filtrarTipos } from '../support/tipos-documento-api';
 
 const LARGURAS = [320, 768, 1366, 1920, 3840];
 const PRIMEIRA_PAGINA = [
@@ -28,16 +29,20 @@ const PROXIMA_PAGINA =
 
 async function responderLista(route: Route): Promise<void> {
   if (route.request().method() === 'OPTIONS') return json(route, null);
-  const segunda = new URL(route.request().url()).searchParams.get('cursor') === 'SEGUNDA';
+  const url = new URL(route.request().url());
+  const busca = url.searchParams.has('q');
+  const segunda = url.searchParams.get('cursor') === 'SEGUNDA';
+  const pagina = segunda ? SEGUNDA_PAGINA : PRIMEIRA_PAGINA;
+  const encontrados = filtrarTipos([...PRIMEIRA_PAGINA, ...SEGUNDA_PAGINA], url);
   await route.fulfill({
     status: 200,
     contentType: 'application/json',
     headers: {
       'access-control-allow-origin': '*',
       'access-control-expose-headers': 'Link',
-      ...(segunda ? {} : { Link: PROXIMA_PAGINA }),
+      ...(segunda || busca ? {} : { Link: PROXIMA_PAGINA }),
     },
-    body: JSON.stringify(segunda ? SEGUNDA_PAGINA : PRIMEIRA_PAGINA),
+    body: JSON.stringify(busca ? encontrados : pagina),
   });
 }
 
