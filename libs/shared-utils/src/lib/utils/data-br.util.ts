@@ -25,6 +25,10 @@ export interface HoraDeParede {
 
 /** Data-hora com designador de zona explícito (`Z` ou `±hh:mm`). */
 const DATA_HORA_COM_ZONA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+export function temFormatoDataHoraComFuso(texto: string): boolean {
+  return DATA_HORA_COM_ZONA.test(texto);
+}
+
 const DATA_HORA_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
 const DATA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATA_BR_COM_HIFEN = /^(\d{2})-(\d{2})-(\d{4})$/;
@@ -295,7 +299,7 @@ interface EntradaLida {
 }
 
 function lerEntrada(texto: string, fuso: string): EntradaLida | null {
-  if (DATA_HORA_COM_ZONA.test(texto)) return lerInstanteComZona(texto, fuso);
+  if (temFormatoDataHoraComFuso(texto)) return lerInstanteComZona(texto, fuso);
   const local = DATA_HORA_LOCAL.exec(texto);
   return local ? lerHoraDeParede(local, fuso) : lerDataSemHora(texto);
 }

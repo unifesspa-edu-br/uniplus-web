@@ -7,7 +7,15 @@ import {
   validarHostPermitido,
 } from '../config/ambiente';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
-import { higienizarTextoRelatorio, mascararCpf } from '../relatorio/mascarar-pii';
+import { higienizarTextoRelatorio } from '../relatorio/mascarar-pii';
+
+const HOSTS_HML = [
+  'uniplus-hml',
+  'uniplus-api-hml',
+  'uniplus-oidc-hml',
+  'uniplus-arquivos-hml',
+  'geo-api-hml',
+];
 
 const CREDENCIAIS_VALIDAS: NodeJS.ProcessEnv = {
   REGRESSAO_ADMIN_USUARIO: 'admin.teste',
@@ -43,13 +51,7 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
   });
 
   test('aceita somente os cinco hosts de homologação', () => {
-    for (const host of [
-      'uniplus-hml',
-      'uniplus-api-hml',
-      'uniplus-oidc-hml',
-      'uniplus-arquivos-hml',
-      'geo-api-hml',
-    ]) {
+    for (const host of HOSTS_HML) {
       expect(() =>
         validarHostPermitido('URL', `https://${host}.unifesspa.edu.br`, 'hml'),
       ).not.toThrow();
@@ -74,13 +76,7 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
   });
 
   test('exige HTTPS para qualquer destino de homologação', () => {
-    for (const host of [
-      'uniplus-api-hml',
-      'uniplus-oidc-hml',
-      'uniplus-hml',
-      'uniplus-arquivos-hml',
-      'geo-api-hml',
-    ]) {
+    for (const host of HOSTS_HML) {
       expect(() =>
         validarHostPermitido('Destino', `http://${host}.unifesspa.edu.br`, 'hml'),
       ).toThrow(/HTTPS/);
@@ -156,8 +152,12 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
     }
   });
 
+  test('mascara por inteiro JWT que contém nove dígitos consecutivos', () => {
+    expect(higienizarTextoRelatorio('eyJabc123456789def.carga.assinatura')).toBe('***jwt***');
+  });
+
   test('mascara CPF, tokens Bearer, JWTs soltos e senhas de textos de relatório', () => {
-    expect(mascararCpf('CPF 123.456.789-01')).toBe('CPF ***.456.789-**');
+    expect(higienizarTextoRelatorio('CPF 123.456.789-01')).toBe('CPF ***.456.789-**');
     expect(higienizarTextoRelatorio('Header Bearer abc.def.ghi')).toBe('Header Bearer ***');
     expect(higienizarTextoRelatorio('Token eyJhbGciOi.eyJzdWIiOi.assinatura123')).toBe(
       'Token ***jwt***',

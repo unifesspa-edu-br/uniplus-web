@@ -28,6 +28,7 @@ export default [
           assertFunctionNames: [
             'expect',
             'verificarResultadoDoCenario',
+            'executarEConferirCenario',
             'verificarModeloNaPublicacao',
           ],
         },

@@ -9,26 +9,21 @@ import type {
 } from '@playwright/test/reporter';
 import type { RegistroRelatorioCaso } from '../config/tipos';
 import { higienizarTextoRelatorio } from './mascarar-pii';
+import { normalizarAmbiente } from '../config/ambiente';
+import { DIRETORIO_SAIDA } from '../config/caminhos';
+import { ANOTACAO_RESUMO, type ResumoCenario } from './resumo-cenario';
 import { ANOTACAO_MOTIVO_SEGURO } from './erro-mensagem-segura';
 
-const ANOTACAO_RESUMO = 'regressao-resumo';
 export const ANOTACAO_DESTINO_RECUSADO = 'regressao-destino-recusado';
+const PASTA_RELATORIO = 'regressao-e2e-relatorio';
 
-interface MetadadosAnexo {
-  readonly envio?: string;
-  readonly modalidadesGravadas?: readonly string[];
-  readonly fadaGravado?: boolean | null;
-  readonly listaDeEsperaGravada?: string | null;
-  readonly termosAceitos?: readonly string[];
-}
-
-function lerMetadados(test: TestCase): MetadadosAnexo {
+function lerMetadados(test: TestCase): ResumoCenario {
   const anotacao = test.annotations.find((item) => item.type === ANOTACAO_RESUMO);
   if (!anotacao?.description) {
     return {};
   }
   try {
-    return JSON.parse(anotacao.description) as MetadadosAnexo;
+    return JSON.parse(anotacao.description) as ResumoCenario;
   } catch {
     return {};
   }
@@ -83,14 +78,18 @@ function montarMarkdown(ambiente: string, itens: readonly RegistroRelatorioCaso[
   return `${[...cabecalho, ...itens.map(formatarLinhaMarkdown)].join('\n')}\n`;
 }
 
+function ambienteDoRelatorio(): string {
+  return higienizarTextoRelatorio(normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']));
+}
+
 export default class ReporterRegressao implements Reporter {
   private readonly registros: RegistroRelatorioCaso[] = [];
-  private diretorioSaida = path.resolve(process.cwd(), 'tmp/playwright/regressao-e2e-relatorio');
+  private diretorioSaida = path.resolve(DIRETORIO_SAIDA, '..', PASTA_RELATORIO);
 
   onBegin(config: FullConfig): void {
     this.diretorioSaida = path.join(
       path.dirname(config.projects[0]?.outputDir ?? process.cwd()),
-      'regressao-e2e-relatorio',
+      PASTA_RELATORIO,
     );
   }
 
@@ -99,7 +98,7 @@ export default class ReporterRegressao implements Reporter {
     this.registros.push({
       id: higienizarTextoRelatorio(test.id),
       titulo: higienizarTextoRelatorio(test.title),
-      ambiente: higienizarTextoRelatorio(process.env['REGRESSAO_AMBIENTE'] ?? 'local'),
+      ambiente: ambienteDoRelatorio(),
       resultado: traduzirResultado(result.status),
       mensagem: higienizarTextoRelatorio(extrairMensagem(test, result)),
       modalidadesGravadas: (meta.modalidadesGravadas ?? []).map(higienizarTextoRelatorio),
@@ -110,7 +109,7 @@ export default class ReporterRegressao implements Reporter {
   }
 
   onEnd(_result: FullResult): void {
-    const ambiente = higienizarTextoRelatorio(process.env['REGRESSAO_AMBIENTE'] ?? 'local');
+    const ambiente = ambienteDoRelatorio();
     fs.mkdirSync(this.diretorioSaida, { recursive: true });
     fs.writeFileSync(
       path.join(this.diretorioSaida, 'relatorio.json'),

@@ -1,3 +1,4 @@
+import { identidadeDoToken } from '@uniplus/shared-e2e';
 import { ErroMensagemSegura as ErroSeguro } from '../relatorio/erro-mensagem-segura';
 import '@angular/compiler';
 import {
@@ -9,19 +10,20 @@ import base from '../../dados/respostas-base.json';
 import type { CenarioRegressao } from '../config/tipos';
 import type { FormularioApresentadoDto } from './cliente-selecao-api';
 
-function lerToken(token: string): Record<string, unknown> {
+const FUSO_HORARIO = 'America/Belem';
+const DADOS_DA_CONTA = ['NOME', 'CPF', 'EMAIL'];
+
+function lerToken(token: string): ReturnType<typeof identidadeDoToken> {
   try {
-    return JSON.parse(
-      Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8'),
-    ) as Record<string, unknown>;
+    return identidadeDoToken(token);
   } catch {
     throw new ErroSeguro('Não foi possível ler o token da pessoa candidata.');
   }
 }
 
-function identidadeDoToken(token: string): Record<string, ValorJson> {
+function dadosDaContaCandidata(token: string): Record<string, ValorJson> {
   const dados = lerToken(token);
-  if (['name', 'cpf', 'email'].some((chave) => typeof dados[chave] !== 'string' || !dados[chave]))
+  if ([dados.name, dados.cpf, dados.email].some((valor) => typeof valor !== 'string' || !valor))
     throw new ErroSeguro('O token da pessoa candidata não contém nome, CPF e e-mail válidos.');
   return {
     NOME: dados['name'] as string,
@@ -41,7 +43,7 @@ function validarDadosDoCenario(cenario: CenarioRegressao, codigos: Set<string>):
   for (const codigo of [...Object.keys(cenario.respostas), 'DATA_NASCIMENTO']) {
     if (!codigos.has(codigo))
       throw new ErroSeguro(`Cenário ${cenario.id} cita dado ausente no formulário: ${codigo}.`);
-    if (['NOME', 'CPF', 'EMAIL'].includes(codigo))
+    if (DADOS_DA_CONTA.includes(codigo))
       throw new ErroSeguro(`Cenário ${cenario.id} não pode substituir o dado da conta: ${codigo}.`);
   }
 }
@@ -51,14 +53,14 @@ function simulacaoDasRespostas(
   referencia: string | undefined,
   adicionais: Record<string, ValorJson>,
 ) {
-  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Belem' }).format(new Date());
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_HORARIO }).format(new Date());
   const pressupostos = Object.fromEntries(
     derivadosDoSistema(respostas, referencia, hoje).map((dado) => [dado.dadoCodigo, dado.valor]),
   );
   return {
     respostas,
     pressupostos: { ...pressupostos, ...adicionais },
-    envio: { instante: new Date().toISOString(), fuso: 'America/Belem' },
+    envio: { instante: new Date().toISOString(), fuso: FUSO_HORARIO },
   };
 }
 
@@ -76,7 +78,7 @@ export function avaliarRegrasDoFormulario(
   const resultado = interpretarFormulario(
     formulario.regras,
     simulacaoDasRespostas(respostas, referenciaDaIdade(formulario), adicionais),
-    new Set(['NOME', 'CPF', 'EMAIL']),
+    new Set(DADOS_DA_CONTA),
   );
   if (!resultado.valida)
     throw new ErroSeguro('Não foi possível interpretar as regras do formulário de inscrição.');
@@ -99,7 +101,7 @@ function respostasCompletas(cenario: CenarioRegressao, token: string): Record<st
     ...base,
     ...cenario.respostas,
     DATA_NASCIMENTO: cenario.dataNascimento,
-    ...identidadeDoToken(token),
+    ...dadosDaContaCandidata(token),
   } as Record<string, ValorJson>;
 }
 

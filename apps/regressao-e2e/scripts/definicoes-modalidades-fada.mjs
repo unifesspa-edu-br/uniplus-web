@@ -1,5 +1,5 @@
 import {
-  baseRespostas,
+  CPF_MASCARADO,
   TERMO_BANCO_CENTRAL,
   TERMO_FADA,
   TERMO_RESERVA,
@@ -13,10 +13,10 @@ function criarCenarioModalidade(cfg) {
     edital: cfg.edital,
     categoria: 'MODALIDADES',
     pessoaFicticia: cfg.pessoa,
-    cpfMascarado: '***.999.999-**',
+    cpfMascarado: CPF_MASCARADO,
     dataNascimento: '2001-04-15',
     opcoesDeCurso: cfg.opcoesDeCurso,
-    respostas: baseRespostas(cfg.respostas),
+    respostas: { ...cfg.respostas },
     aceitarTermosObrigatorios: true,
     expectativa: {
       aceita: true,
@@ -132,17 +132,17 @@ export function cenariosDeFada() {
       edital: 'PSR_2027',
       categoria: 'FADA',
       pessoaFicticia: 'Gabriela Teste Rocha',
-      cpfMascarado: '***.999.999-**',
+      cpfMascarado: CPF_MASCARADO,
       dataNascimento: '2002-07-20',
       opcoesDeCurso: { primeira: 'FISICA_LIC_ICE', listaDeEspera: 'PRIMEIRA' },
-      respostas: baseRespostas({
+      respostas: {
         ONDE_CURSOU_EM: 'SOMENTE_PUBLICA',
         CONCORRER_EP: true,
         QUILOMBOLA: false,
         BAIXA_RENDA: false,
         SOLICITA_FATOR_ATENUACAO: true,
         MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO: '1504208',
-      }),
+      },
       aceitarTermosObrigatorios: true,
       expectativa: {
         aceita: true,
@@ -159,16 +159,16 @@ export function cenariosDeFada() {
       edital: 'MEDICINA_2027',
       categoria: 'FADA',
       pessoaFicticia: 'Henrique Teste Dias',
-      cpfMascarado: '***.999.999-**',
+      cpfMascarado: CPF_MASCARADO,
       dataNascimento: '1999-11-05',
       opcoesDeCurso: { primeira: 'MED_BACH_IESB' },
-      respostas: baseRespostas({
+      respostas: {
         FORMA_CONCLUSAO_EM: 'ENCCEJA',
         ONDE_CURSOU_EM: 'CERTIFICACAO',
         CONCORRER_EP: false,
         SOLICITA_FATOR_ATENUACAO: true,
         MUNICIPIO_RESIDENCIA_FATOR_ATENUACAO: '1506138',
-      }),
+      },
       aceitarTermosObrigatorios: true,
       expectativa: {
         aceita: true,
@@ -185,13 +185,13 @@ export function cenariosDeFada() {
       edital: 'PSR_2027',
       categoria: 'FADA',
       pessoaFicticia: 'Igor Teste Alves',
-      cpfMascarado: '***.999.999-**',
+      cpfMascarado: CPF_MASCARADO,
       dataNascimento: '2000-02-12',
       opcoesDeCurso: { primeira: 'FISICA_LIC_ICE', listaDeEspera: 'PRIMEIRA' },
-      respostas: baseRespostas({
+      respostas: {
         SOLICITA_FATOR_ATENUACAO: true,
         MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO: '1501402',
-      }),
+      },
       aceitarTermosObrigatorios: true,
       expectativa: {
         aceita: false,

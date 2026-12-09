@@ -1,3 +1,4 @@
+import { CAMINHO_PDF_TESTE } from '../dados/carregar-cenarios';
 import { ErroMensagemSegura as ErroSeguro } from '../relatorio/erro-mensagem-segura';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
@@ -31,7 +32,7 @@ async function transferirArquivo(
   url: string,
   tipo: string,
 ): Promise<string> {
-  const arquivo = fs.readFileSync(path.resolve('apps/regressao-e2e/dados/edital-de-teste.pdf'));
+  const arquivo = fs.readFileSync(path.resolve(CAMINHO_PDF_TESTE));
   const resposta = await contexto.put(url, {
     data: arquivo,
     headers: { 'Content-Type': tipo },

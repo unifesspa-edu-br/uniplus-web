@@ -11,15 +11,20 @@ export interface CredenciaisRegressao {
   readonly senhaCandidato: string;
 }
 
-export interface ConfiguracaoAmbienteRegressao {
+export type OpcaoDeCurso = 'PRIMEIRA' | 'SEGUNDA';
+
+export interface ModoEProcessos {
+  readonly modo: ModoExecucaoRegressao;
+  readonly processoIdPsr?: string;
+  readonly processoIdMedicina?: string;
+}
+
+export interface ConfiguracaoAmbienteRegressao extends ModoEProcessos {
   readonly ambiente: AmbienteRegressao;
   readonly apiBaseUrl: string;
   readonly portalBaseUrl: string;
   readonly oidcIssuerUrl: string;
   readonly oidcClientId: string;
-  readonly modo: ModoExecucaoRegressao;
-  readonly processoIdPsr?: string;
-  readonly processoIdMedicina?: string;
   readonly credenciais: CredenciaisRegressao;
 }
 
@@ -30,7 +35,7 @@ export interface ExpectativaInscricao {
   readonly campoErroEsperado?: string;
   readonly modalidadesEsperadas?: readonly string[];
   readonly fadaEsperado?: boolean;
-  readonly listaDeEsperaEsperada?: 'PRIMEIRA' | 'SEGUNDA';
+  readonly listaDeEsperaEsperada?: OpcaoDeCurso;
   readonly termosEsperados?: readonly string[];
   readonly termosAusentes?: readonly string[];
 }
@@ -53,12 +58,21 @@ export interface CenarioRegressao {
   readonly opcoesDeCurso: {
     readonly primeira: string;
     readonly segunda?: string;
-    readonly listaDeEspera?: 'PRIMEIRA' | 'SEGUNDA' | 'FORA_DAS_OPCOES';
+    readonly listaDeEspera?: OpcaoDeCurso | 'FORA_DAS_OPCOES';
   };
   readonly respostas: Readonly<Record<string, unknown>>;
   readonly aceitarTermosObrigatorios: boolean;
   readonly omitirTermoCodigo?: string;
   readonly expectativa: ExpectativaInscricao;
+}
+
+export interface MetadadosEdital {
+  readonly numero: string;
+  readonly numeroOpcoesDeCurso: number;
+  readonly indicaCursoDaListaDeEspera: boolean;
+  readonly edicoesEnem: readonly string[];
+  readonly municipiosFadaTotal: number;
+  readonly termosInscricao: readonly string[];
 }
 
 export interface ArquivoCenariosRegressao {
@@ -68,24 +82,7 @@ export interface ArquivoCenariosRegressao {
     readonly psr: string;
     readonly medicina: string;
   };
-  readonly editais: {
-    readonly PSR_2027: {
-      readonly numero: string;
-      readonly numeroOpcoesDeCurso: number;
-      readonly indicaCursoDaListaDeEspera: boolean;
-      readonly edicoesEnem: readonly string[];
-      readonly municipiosFadaTotal: number;
-      readonly termosInscricao: readonly string[];
-    };
-    readonly MEDICINA_2027: {
-      readonly numero: string;
-      readonly numeroOpcoesDeCurso: number;
-      readonly indicaCursoDaListaDeEspera: boolean;
-      readonly edicoesEnem: readonly string[];
-      readonly municipiosFadaTotal: number;
-      readonly termosInscricao: readonly string[];
-    };
-  };
+  readonly editais: Readonly<Record<EditalAlvo, MetadadosEdital>>;
   readonly cenarios: readonly CenarioRegressao[];
 }
 
@@ -100,3 +97,5 @@ export interface RegistroRelatorioCaso {
   readonly listaDeEsperaGravada: string | null;
   readonly termosAceitos: readonly string[];
 }
+
+export const ORDEM_LISTA_DE_ESPERA = { PRIMEIRA: 1, SEGUNDA: 2 } as const;

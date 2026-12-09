@@ -3,6 +3,7 @@ import type {
   ConfiguracaoAmbienteRegressao,
   CredenciaisRegressao,
   ModoExecucaoRegressao,
+  ModoEProcessos,
 } from './tipos';
 
 const AMBIENTES_PROIBIDOS = ['prd', 'prod', 'producao', 'produção', 'production'];
@@ -101,11 +102,7 @@ function exigirCredenciais(env: NodeJS.ProcessEnv): CredenciaisRegressao {
   };
 }
 
-function resolverModo(env: NodeJS.ProcessEnv): {
-  readonly modo: ModoExecucaoRegressao;
-  readonly processoIdPsr?: string;
-  readonly processoIdMedicina?: string;
-} {
+function resolverModo(env: NodeJS.ProcessEnv): ModoEProcessos {
   const processoIdPsr =
     lerVariavel(env, 'PROCESSO_ID_PSR') || lerVariavel(env, 'PROCESSO_ID') || undefined;
   const processoIdMedicina = lerVariavel(env, 'PROCESSO_ID_MEDICINA') || undefined;

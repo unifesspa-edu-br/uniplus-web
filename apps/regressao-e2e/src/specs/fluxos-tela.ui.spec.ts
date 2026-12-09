@@ -1,14 +1,16 @@
+import type { ComprovanteDaInscricaoDto, ReciboDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import { escapeRegExp, keycloakLogin } from '@uniplus/shared-e2e';
 import { ErroMensagemSegura, executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
+import { PRAZO_LOGIN_MS } from '../cliente/modelo-publicacao-tela';
 import { executarCenarioViaApi } from '../cliente/execucao-cenario';
 import { resolverProcessoParaExecucao } from '../cliente/processo-isolado';
 import { conferirCodigosDosTermos } from '../cliente/termos-da-tela';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
 import type { CenarioRegressao } from '../config/tipos';
-import type { ComprovanteInscricaoApi, ReciboDaInscricaoApi } from '../cliente/cliente-selecao-api';
 
 function obterCenarioObrigatorio(id: string): CenarioRegressao {
   const encontrado = carregarArquivoCenarios().cenarios.find((c) => c.id === id);
@@ -19,9 +21,9 @@ function obterCenarioObrigatorio(id: string): CenarioRegressao {
 }
 
 function exigirRecibo(
-  recibo: ReciboDaInscricaoApi | undefined,
+  recibo: ReciboDaInscricaoDto | undefined,
   cenarioId: string,
-): ReciboDaInscricaoApi {
+): ReciboDaInscricaoDto {
   if (!recibo) {
     throw new ErroMensagemSegura(
       `Envio do cenário ${cenarioId} não retornou recibo de comprovante.`,
@@ -30,7 +32,7 @@ function exigirRecibo(
   return recibo;
 }
 
-function exigirDadosDoComprovante(comprovante: ComprovanteInscricaoApi | null): {
+function exigirDadosDoComprovante(comprovante: ComprovanteDaInscricaoDto | null): {
   readonly numeroInscricao: string;
   readonly hashIntegridade: string;
   readonly cpfMascarado: string;
@@ -55,14 +57,16 @@ async function autenticarNoPortal(
   await page.goto(urlDestino);
   const campoUsuario = page.locator('#username');
   const autenticado = page.getByRole('heading', { level: 1, name: /^(Inscrição|Comprovante)/i });
+  const destino = new RegExp(escapeRegExp(urlDestino));
   await expect(campoUsuario.or(autenticado).first()).toBeVisible();
   const precisaLogin = await campoUsuario.isVisible();
   if (precisaLogin) {
-    await campoUsuario.fill(usuario);
-    await page.locator('#password').fill(senha);
-    await page.locator('#kc-login').click();
+    await keycloakLogin(page, usuario, senha, {
+      expectRedirectTo: destino,
+      prazoMs: PRAZO_LOGIN_MS,
+    });
   }
-  await expect(page).toHaveURL(new RegExp(urlDestino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await expect(page).toHaveURL(destino);
 }
 
 test.describe('Regressão pela tela — Inscrição completa, lista de espera, comprovante e correção', () => {

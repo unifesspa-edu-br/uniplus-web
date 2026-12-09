@@ -1,6 +1,6 @@
 import { identificadorSeguro } from './respostas-publicacao';
 import type { ExpectativaInscricao } from '../config/tipos';
-import type { ResultadoEnvioApi } from './cliente-selecao-api';
+import type { ErroEnvio, ResultadoEnvioApi } from './cliente-selecao-api';
 
 export function descreverEnvio(envio: ResultadoEnvioApi): string {
   const erros = envio.problema?.errors ?? [];
@@ -16,10 +16,7 @@ function corresponde(campo: string | undefined, esperado: string | undefined): b
   return !esperado || campo === esperado || Boolean(campo?.endsWith(`:${esperado}`));
 }
 
-function correspondeAoEsperado(
-  erro: { field?: string; code?: string },
-  expectativa: ExpectativaInscricao,
-): boolean {
+function correspondeAoEsperado(erro: ErroEnvio, expectativa: ExpectativaInscricao): boolean {
   return (
     corresponde(erro.field, expectativa.campoErroEsperado) &&
     corresponde(erro.code, expectativa.codigoErroEsperado)

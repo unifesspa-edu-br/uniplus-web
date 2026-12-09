@@ -6,9 +6,10 @@ import {
   type PlaywrightWorkerArgs,
   type LaunchOptions,
   type Browser,
+  type BrowserContext,
 } from '@playwright/test';
-import { carregarConfiguracaoAmbiente, normalizarAmbiente, validarHostPermitido } from './ambiente';
-import { iniciarProxySeguro } from './proxy-seguro';
+import { carregarConfiguracaoAmbiente, normalizarAmbiente } from './ambiente';
+import { iniciarProxySeguro, validarDestinoDoProxy } from './proxy-seguro';
 import type { AmbienteRegressao } from './tipos';
 import { ANOTACAO_DESTINO_RECUSADO } from '../relatorio/reporter-regressao';
 
@@ -18,22 +19,23 @@ function registrarRecusaDeDestino(): void {
   recusasDeDestino++;
 }
 
-export function conferirDestino(url: string, ambiente: AmbienteRegressao): void {
-  const destino = new URL(url);
-  if (!['http:', 'https:'].includes(destino.protocol)) throw new Error('Protocolo não permitido.');
-  validarHostPermitido('Requisição da tela', url, ambiente);
-}
-
 export async function protegerRequisicao(route: Route, ambiente: AmbienteRegressao): Promise<void> {
   try {
     const url = route.request().url();
-    conferirDestino(url, ambiente);
+    validarDestinoDoProxy(url, ambiente);
   } catch {
     registrarRecusaDeDestino();
     await route.abort('blockedbyclient');
     return;
   }
   await route.continue();
+}
+
+export async function protegerContexto(
+  contexto: BrowserContext,
+  ambiente: AmbienteRegressao,
+): Promise<void> {
+  await contexto.route('**/*', (rota) => protegerRequisicao(rota, ambiente));
 }
 
 const argumentosProxySeguro = [
@@ -110,7 +112,7 @@ export const test = base.extend<{ higienizarFalhas: void }>({
   },
   page: async ({ page, context }, use) => {
     const { ambiente } = carregarConfiguracaoAmbiente();
-    await context.route('**/*', (route) => protegerRequisicao(route, ambiente));
+    await protegerContexto(context, ambiente);
     await use(page);
   },
 });

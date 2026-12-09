@@ -1,7 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 
 import { SENHA_DAS_PERSONAS } from './credenciais';
-import { keycloakLogin } from './keycloak-login';
+import { escapeRegExp, keycloakLogin } from './keycloak-login';
 
 /**
  * Apoio das specs `*.backend.spec.ts`, que rodam contra a API, o Keycloak e o Kafka de verdade
@@ -35,6 +35,8 @@ export interface RespostaDaApi<T = unknown> {
 interface IdentidadeDoToken {
   readonly sub: string;
   readonly email: string;
+  readonly name?: string;
+  readonly cpf?: string;
 }
 
 /** Folga antes do vencimento em que o token deixa de ser reaproveitado. */
@@ -180,7 +182,7 @@ export async function entrarComoPersona(
 ): Promise<Page> {
   const pagina = await paginaSemSessao(browser, appBaseUrl);
   await pagina.goto(rotaProtegida);
-  const expectRedirectTo = new RegExp(appBaseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const expectRedirectTo = new RegExp(escapeRegExp(appBaseUrl));
   await keycloakLogin(pagina, username, SENHA_DAS_PERSONAS, { expectRedirectTo });
   return pagina;
 }

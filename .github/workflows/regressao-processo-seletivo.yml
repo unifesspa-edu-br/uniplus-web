@@ -40,6 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: hml
+    env:
+      PROCESSO_ID_PSR: ${{ inputs.processo_id_psr || vars.REGRESSAO_PROCESSO_ID_PSR }}
+      PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -59,9 +62,6 @@ jobs:
 
       - name: Validar identificadores dos processos em HML
         if: inputs.projeto != 'guardas-locais'
-        env:
-          PROCESSO_ID_PSR: ${{ inputs.processo_id_psr || vars.REGRESSAO_PROCESSO_ID_PSR }}
-          PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
         run: |
           if [ -z "$PROCESSO_ID_PSR" ] || [ -z "$PROCESSO_ID_MEDICINA" ]; then
             echo "Erro: para executar '${{ inputs.projeto }}' no GitHub Actions, informe processo_id_psr e processo_id_medicina nos inputs ou nas variáveis do ambiente hml (REGRESSAO_PROCESSO_ID_PSR e REGRESSAO_PROCESSO_ID_MEDICINA)." >&2
@@ -81,14 +81,12 @@ jobs:
           REGRESSAO_ADMIN_SENHA: ${{ secrets.REGRESSAO_ADMIN_SENHA }}
           REGRESSAO_CANDIDATO_USUARIO: ${{ secrets.REGRESSAO_CANDIDATO_USUARIO }}
           REGRESSAO_CANDIDATO_SENHA: ${{ secrets.REGRESSAO_CANDIDATO_SENHA }}
-          PROCESSO_ID_PSR: ${{ inputs.processo_id_psr || vars.REGRESSAO_PROCESSO_ID_PSR }}
-          PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
         run: |
-          if [ "${{ inputs.projeto }}" = "todos" ]; then
-            npx playwright test --config=apps/regressao-e2e/playwright.config.ts --grep-invert TELA-03
-          else
-            npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=${{ inputs.projeto }} --grep-invert TELA-03
+          projeto=()
+          if [ "${{ inputs.projeto }}" != "todos" ]; then
+            projeto=(--project=${{ inputs.projeto }})
           fi
+          npx playwright test --config=apps/regressao-e2e/playwright.config.ts "${projeto[@]}" --grep-invert TELA-03
 
       - name: Publicar relatório higienizado
         if: always()

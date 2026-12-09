@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
 import {
   cenariosDeCinEnemETermos,
   cenariosDeFada,
@@ -21,12 +22,16 @@ function lerDocumentoV1Obrigatorio(caminho) {
   return JSON.parse(fs.readFileSync(caminho, 'utf-8'));
 }
 
+function formularioInscricao(docV1) {
+  return docV1.formularios?.find((f) => f.codigo === 'INSCRICAO');
+}
+
 function extrairMetadadosEdital(docV1, padrao) {
   if (!docV1) {
     return padrao;
   }
   const opcoesEnem = docV1.coleta?.opcoesDosDados?.find((d) => d.dadoCodigo === 'EDICOES_DO_ENEM');
-  const formInscricao = docV1.formularios?.find((f) => f.codigo === 'INSCRICAO');
+  const formInscricao = formularioInscricao(docV1);
   return {
     numero: padrao.numero,
     numeroOpcoesDeCurso: docV1.opcoesDeCurso?.numero ?? padrao.numeroOpcoesDeCurso,
@@ -41,7 +46,7 @@ function validarCenariosContraDocumento(docV1, cenarios, edital) {
   if (!docV1) {
     return;
   }
-  const form = docV1.formularios?.find((f) => f.codigo === 'INSCRICAO');
+  const form = formularioInscricao(docV1);
   const dadosPermitidos = new Set((form?.itens ?? []).map((i) => i.codigoDoDado));
   for (const cenario of cenarios.filter((c) => c.edital === edital)) {
     for (const chave of Object.keys(cenario.respostas)) {
@@ -97,6 +102,8 @@ export function montarArquivoDeCenarios() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arquivo = montarArquivoDeCenarios();
   fs.mkdirSync(path.dirname(CAMINHO_SAIDA), { recursive: true });
-  fs.writeFileSync(CAMINHO_SAIDA, `${JSON.stringify(arquivo, null, 2)}\n`, 'utf-8');
+  const opcoes = await resolveConfig(CAMINHO_SAIDA);
+  const conteudo = await format(JSON.stringify(arquivo), { ...opcoes, filepath: CAMINHO_SAIDA });
+  fs.writeFileSync(CAMINHO_SAIDA, conteudo, 'utf-8');
   console.log(`Cenários gerados em ${CAMINHO_SAIDA} (${arquivo.cenarios.length} casos).`);
 }

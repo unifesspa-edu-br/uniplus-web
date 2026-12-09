@@ -7,6 +7,15 @@ export const PDF_MINIMO = Buffer.from(
   'utf-8',
 );
 
+export class ErroEnvioArquivo extends Error {
+  constructor(
+    readonly status: number | null,
+    mensagem: string,
+  ) {
+    super(mensagem);
+  }
+}
+
 /**
  * Envia os bytes direto ao armazenamento pela URL assinada, com o content type que entrou na
  * assinatura, e devolve o ETag que a API pede na confirmação.
@@ -18,14 +27,30 @@ export async function enviarPelaUrlAssinada(
 ): Promise<string> {
   const subida = await fetch(urlUpload, {
     method: 'PUT',
+    redirect: 'manual',
     headers: { 'content-type': contentType },
     body: bytes,
   });
   if (!subida.ok) throw await erroDoEnvio(subida);
-  return subida.headers.get('etag') ?? '';
+  return etagDaResposta(subida);
+}
+
+function etagDaResposta(subida: Response): string {
+  return exigirEtag(
+    subida.headers.get('etag'),
+    () => new ErroEnvioArquivo(null, 'Envio ao armazenamento: cabeçalho ETag ausente.'),
+  );
 }
 
 async function erroDoEnvio(resposta: Response): Promise<Error> {
   const detalhe = (await resposta.text()).slice(0, 300);
-  return new Error(`Envio ao armazenamento: ${resposta.status} ${detalhe}`);
+  return new ErroEnvioArquivo(
+    resposta.status,
+    `Envio ao armazenamento: ${resposta.status} ${detalhe}`,
+  );
+}
+
+export function exigirEtag(etag: string | null | undefined, erro: () => Error): string {
+  if (!etag) throw erro();
+  return etag;
 }
