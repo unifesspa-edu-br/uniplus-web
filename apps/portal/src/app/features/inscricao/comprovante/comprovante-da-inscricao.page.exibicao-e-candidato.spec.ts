@@ -32,7 +32,7 @@ describe('ComprovanteDaInscricaoPage', () => {
     it('mostra o processo, o número da inscrição e o instante do envio no fuso, com o nome dele', async () => {
       const tela = await cenario.abrir();
 
-      expect(tela.querySelector('.secao-de-documento__titulo')?.textContent).toContain(
+      expect(tela.querySelectorAll('.secao-de-documento__titulo')[1]?.textContent).toContain(
         'Medicina 2027',
       );
       expect(dado(tela, 'Número da inscrição')).toBe('2027-000042');
