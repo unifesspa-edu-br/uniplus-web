@@ -70,7 +70,7 @@
     [hidden]="aba.codigo !== abaAtiva()"
   >
     @if (aba.recusaDaRemocao; as recusa) {
-      <p class="alert alert--danger" role="alert" [id]="aba.idBase + '-recusa-remocao'">
+      <p class="alert alert--danger" [id]="aba.idBase + '-recusa-remocao'">
         O formulário {{ aba.nome }} não foi removido. {{ recusa }}
       </p>
     }

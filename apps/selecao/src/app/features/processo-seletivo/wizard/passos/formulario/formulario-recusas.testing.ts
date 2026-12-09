@@ -1,0 +1,154 @@
+import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
+import { RemocaoDoFormulario } from './servicos/remocao-do-formulario.service';
+import {
+  GRAVADO,
+  HABILITACAO_GRAVADA,
+  INSCRICAO_COPIADA,
+  PROCESSO,
+  PROCESSO_COM_DERIVACOES,
+  PROBLEM_JSON,
+  ROTA_HABILITACAO,
+  ROTA_APLICACAO,
+  relato,
+  FASE_INSCRICAO,
+  FASE_HABILITACAO,
+  pagina,
+  ROTA_PROCESSO,
+  proximoPasso,
+  type ContextoDoPasso,
+} from './formulario-passo.testing';
+
+const FASES = [
+  { id: 'F-INSCRICAO', codigo: 'INSCRICAO', coletaInscricao: true },
+  { id: 'F-HABILITACAO', codigo: 'HABILITACAO', coletaInscricao: false },
+];
+const RECUSA = { type: 'about:blank', title: 'Recusado.', status: 422 };
+const ERRO = { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON };
+const RECUSA_REMOCAO = {
+  ...RECUSA,
+  title: 'A remoção foi recusada.',
+  code: 'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
+};
+const COPIA = {
+  ...HABILITACAO_GRAVADA,
+  faseId: 'F-HABILITACAO',
+  modeloOrigem: { id: 'hab', codigo: 'HAB' },
+  paginas: [pagina('REVISAO_E_ACEITE', 0, BlocoSistemaCodigo.REVISAO_E_ACEITE)],
+  coleta: { itens: [], grupos: [] },
+};
+
+async function atualizar(c: ContextoDoPasso): Promise<void> {
+  c.fixture.detectChanges();
+  await Promise.resolve();
+}
+
+async function recusarRemocao(c: ContextoDoPasso): Promise<void> {
+  c.fixture.debugElement.injector.get(RemocaoDoFormulario).pedir('HABILITACAO');
+  const remocao = c.fixture.componentInstance.confirmarRemocao();
+  c.controller
+    .expectOne(ROTA_PROCESSO)
+    .flush({ ...PROCESSO, formularios: [GRAVADO, HABILITACAO_GRAVADA] });
+  await proximoPasso();
+  c.controller
+    .expectOne((r) => r.method === 'DELETE' && r.url === ROTA_HABILITACAO)
+    .flush(RECUSA_REMOCAO, ERRO);
+  await remocao;
+  await atualizar(c);
+}
+
+async function concluirAplicacao(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  const post = c.controller.expectOne(ROTA_APLICACAO);
+  if (recusa) post.flush(RECUSA, ERRO);
+  else post.flush(relato('INSCRICAO'));
+  if (recusa) return;
+  await proximoPasso();
+  c.controller.expectOne(ROTA_PROCESSO).flush({
+    ...PROCESSO_COM_DERIVACOES,
+    formularios: [INSCRICAO_COPIADA],
+  });
+}
+
+async function aplicarModelo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  const aplicacao = c.escolherEAplicar('INSCRICAO', 'insc');
+  c.controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
+  await proximoPasso();
+  await concluirAplicacao(c, recusa);
+  await aplicacao;
+  await atualizar(c);
+}
+
+async function pedirModeloPeloBotao(c: ContextoDoPasso): Promise<void> {
+  c.host.querySelector<HTMLButtonElement>('#form-1-aplicar-modelo')?.click();
+  await atualizar(c);
+}
+
+function prepararCopiaEmAberto(c: ContextoDoPasso): void {
+  c.store.aplicacoesDeModeloEmAberto.set(
+    new Map([['INSCRICAO', { modeloId: 'insc', modeloNome: 'Inscrição', copiaConfirmada: false }]]),
+  );
+}
+
+async function responderCopia(c: ContextoDoPasso): Promise<void> {
+  await proximoPasso();
+  c.controller.expectOne(ROTA_PROCESSO).flush({
+    ...PROCESSO_COM_DERIVACOES,
+    cronogramaFases: FASES,
+    formularios: [GRAVADO, COPIA],
+  });
+}
+
+async function responderAcrescimo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  c.controller.expectOne(ROTA_PROCESSO).flush({
+    ...PROCESSO_COM_DERIVACOES,
+    cronogramaFases: FASES,
+  });
+  await proximoPasso();
+  c.controller.expectOne(ROTA_HABILITACAO).flush(null, { status: 204, statusText: 'No Content' });
+  await proximoPasso();
+  const post = c.controller.expectOne(ROTA_APLICACAO);
+  if (recusa) post.flush(RECUSA, ERRO);
+  else post.flush(relato('HABILITACAO'));
+  if (!recusa) await responderCopia(c);
+}
+
+function modeloDeHabilitacao(c: ContextoDoPasso) {
+  const modelo = c
+    .servicoDeModelos()
+    .modelos()
+    .find((item) => item.id === 'hab');
+  if (!modelo) throw new Error('Modelo não encontrado');
+  return modelo;
+}
+
+async function acrescentarComModelo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  const modelo = modeloDeHabilitacao(c);
+  const acrescimo = c.fixture.componentInstance.acrescentar({
+    faseCodigo: 'HABILITACAO',
+    codigo: 'HABILITACAO',
+    modelo,
+  });
+  await responderAcrescimo(c, recusa);
+  await acrescimo;
+  await atualizar(c);
+}
+
+function prepararAcrescimo(c: ContextoDoPasso): void {
+  c.comModelosCarregados();
+  c.store.patchObjectSection('cronograma', { fases: [FASE_INSCRICAO, FASE_HABILITACAO] });
+  c.store.patchObjectSection('formulario', {
+    formularios: c.store.draft().formulario.formularios.slice(0, 1),
+  });
+  c.fixture.detectChanges();
+}
+
+export function apoioDeRecusas(c: ContextoDoPasso) {
+  return {
+    atualizar: atualizar.bind(null, c),
+    recusarRemocao: recusarRemocao.bind(null, c),
+    aplicarModelo: aplicarModelo.bind(null, c),
+    pedirModeloPeloBotao: pedirModeloPeloBotao.bind(null, c),
+    prepararCopiaEmAberto: prepararCopiaEmAberto.bind(null, c),
+    acrescentarComModelo: acrescentarComModelo.bind(null, c),
+    prepararAcrescimo: prepararAcrescimo.bind(null, c),
+  };
+}
