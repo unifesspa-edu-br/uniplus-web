@@ -101,3 +101,25 @@ for (const largura of [320, 3840]) {
     await conferirAlerta(page);
   });
 }
+
+test('anuncia a abertura do anexo enquanto aguarda o acesso @ds', async ({ page }, info) => {
+  await prepararARevisao(page, info.project.name);
+  await prepararAnexos(page);
+  let liberar: () => void = () => undefined;
+  const espera = new Promise<void>((resolve) => {
+    liberar = resolve;
+  });
+  await page.route(/\/documentos-a-publicar\/[^/]+\/acesso$/, async (rota) => {
+    if (rota.request().method() !== 'OPTIONS') await espera;
+    await rota.fallback();
+  });
+  try {
+    await page.getByRole('button', { name: /Conferir o anexo cronograma\.pdf/ }).click();
+    await expect(
+      page.getByRole('button', { name: /^Abrindo… o anexo cronograma\.pdf.*abre em nova aba/ }),
+    ).toBeVisible();
+    await semViolacaoNemTransbordo(page);
+  } finally {
+    liberar();
+  }
+});
