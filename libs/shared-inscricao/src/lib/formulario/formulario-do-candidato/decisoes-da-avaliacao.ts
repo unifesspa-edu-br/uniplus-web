@@ -1,6 +1,6 @@
 import { computed, linkedSignal, type Signal } from '@angular/core';
 
-import { proximoAviso, type AvisoAoLeitorDeTela } from '../aviso-ao-leitor-de-tela';
+import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/components';
 import { anunciarMudancaDaAvaliacao, type DecisaoDaAvaliacao } from './anuncios-do-formulario';
 import {
   aguardaVerificacaoDeObrigatorio,

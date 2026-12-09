@@ -11,5 +11,3 @@ export {
 } from './codigos-do-contrato';
 
 export * from './lista-de-documentos/arquivos-do-modelo.component';
-
-export * from './aviso-ao-leitor-de-tela';

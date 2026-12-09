@@ -1,5 +1,5 @@
 export function observarAvisos(tela: HTMLElement): string[] {
-  const regioes = tela.querySelectorAll('insc-regiao-de-aviso');
+  const regioes = tela.querySelectorAll('ui-regiao-de-aviso');
   if (!regioes.length) throw new Error('Região de aviso não encontrada');
   const textos: string[] = [];
   const observador = new MutationObserver((mutacoes) => {

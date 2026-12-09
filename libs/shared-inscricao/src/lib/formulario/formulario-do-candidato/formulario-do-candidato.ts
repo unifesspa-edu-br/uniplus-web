@@ -23,7 +23,7 @@ import {
 import { StepsResponsivoComponent } from '@uniplus/shared-ui/components';
 import { StepsComponent } from '@uniplus/shared-ui/components';
 import { anuncioDosCampos } from './anuncios-do-formulario';
-import { proximoAviso, RegiaoDeAvisoComponent } from '../aviso-ao-leitor-de-tela';
+import { proximoAviso, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import {
   ConferenciaDasSecoes,

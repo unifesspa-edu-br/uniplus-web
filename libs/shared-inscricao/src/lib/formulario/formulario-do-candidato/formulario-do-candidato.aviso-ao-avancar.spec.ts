@@ -5,7 +5,7 @@ describe('aviso ao avançar', () => {
   it('anuncia novamente a mesma pendência ao tentar avançar duas vezes', () => {
     const cenario = CenarioDoFormularioDoCandidato.preparar();
     cenario.montar(FORMULARIO_DE_DUAS_SECOES, { exigirSecaoValida: true });
-    const regiao = cenario.tela.querySelector('insc-regiao-de-aviso') as HTMLElement;
+    const regiao = cenario.tela.querySelector('ui-regiao-de-aviso') as HTMLElement;
     const escritas = new MutationObserver(() => undefined);
     escritas.observe(regiao, { childList: true, subtree: true });
 

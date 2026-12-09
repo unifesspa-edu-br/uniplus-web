@@ -17,7 +17,6 @@ import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
   AGUARDE_A_VERIFICACAO,
   FormularioDoCandidatoComponent,
-  RegiaoDeAvisoComponent,
   localizarCampo,
   type PassoPrefixado,
   type ValorJson,
@@ -28,6 +27,7 @@ import {
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
   PageHeaderComponent,
+  RegiaoDeAvisoComponent,
   SpinnerComponent,
   StepsComponent,
 } from '@uniplus/shared-ui/components';
