@@ -74,7 +74,7 @@ function eGravacaoDoRascunho(respostaDaGravacao: Response): boolean {
 
 function regiaoDeAvisoDaPagina(page: Page): Locator {
   return page.locator(
-    'ptl-inscricao-do-candidato-page > insc-regiao-de-aviso.sr-only[aria-live="polite"]',
+    'ptl-inscricao-do-candidato-page > ui-regiao-de-aviso.sr-only[aria-live="polite"]',
   );
 }
 

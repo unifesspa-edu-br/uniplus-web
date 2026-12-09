@@ -9,7 +9,7 @@ import {
   ok,
   problema,
 } from './inscricao-do-candidato.page.testing';
-import { observarAvisos } from './avisos-da-pagina.testing';
+import { observarAvisos } from '@uniplus/shared-testing';
 
 describe('anúncio do conflito', () => {
   let cenario: CenarioDaInscricao;

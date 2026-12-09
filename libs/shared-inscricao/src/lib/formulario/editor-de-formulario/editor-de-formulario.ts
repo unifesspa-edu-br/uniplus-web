@@ -15,11 +15,7 @@ import {
 
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 import { BUSCA_DE_MUNICIPIOS } from '@uniplus/shared-ui/components';
-import {
-  proximoAviso,
-  RegiaoDeAvisoComponent,
-  type AvisoAoLeitorDeTela,
-} from '../aviso-ao-leitor-de-tela';
+import { AnunciadorAoLeitorDeTela, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
 import { AcrescentarNoFimComponent } from './editor/acrescentar-no-fim';
 import { PaginaDoFormularioComponent } from './editor/pagina-do-formulario';
 import { PressupostosDoFormularioComponent } from './editor/pressupostos-do-formulario';
@@ -86,13 +82,13 @@ import {
       <p class="field__error" role="alert">{{ aviso }}</p>
     }
 
-    <insc-regiao-de-aviso [aviso]="anuncio()" />
+    <ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
     <p
       class="editor-formulario__anuncio"
       aria-hidden="true"
-      [class.is-vazio]="anuncio().texto === ''"
+      [class.is-vazio]="anuncio.aviso().texto === ''"
     >
-      {{ anuncio().texto }}
+      {{ anuncio.aviso().texto }}
     </p>
 
     <p role="status">
@@ -102,7 +98,7 @@ import {
     <insc-pressupostos-do-formulario
       [contexto]="contexto()"
       (conteudoChange)="emitir($event)"
-      (anuncio)="dizer($event)"
+      (anuncio)="anuncio.dizer($event)"
     />
 
     @for (pagina of paginas(); track pagina.codigo; let posicao = $index) {
@@ -114,7 +110,7 @@ import {
         (alternar)="alternarPagina(pagina)"
         (camposEditados)="camposEditados = $event"
         (conteudoChange)="emitir($event)"
-        (anuncio)="dizer($event)"
+        (anuncio)="anuncio.dizer($event)"
       />
     }
 
@@ -127,7 +123,7 @@ import {
     <insc-acrescentar-no-fim
       [contexto]="contexto()"
       (conteudoChange)="emitir($event)"
-      (anuncio)="dizer($event)"
+      (anuncio)="anuncio.dizer($event)"
     />
   `,
 })
@@ -183,7 +179,7 @@ export class EditorDeFormularioComponent {
   protected camposEditados: CamposEditadosDoFormulario = [];
 
   protected readonly limites = LIMITES_DO_FORMULARIO;
-  protected readonly anuncio = signal<AvisoAoLeitorDeTela>(proximoAviso(''));
+  protected readonly anuncio = new AnunciadorAoLeitorDeTela();
   /** As páginas que o usuário recolheu, pelo código — que acompanha a página quando ela é movida. */
   private readonly paginasRecolhidas = signal<ReadonlySet<string>>(new Set());
 
@@ -224,10 +220,6 @@ export class EditorDeFormularioComponent {
   private pontosDaCitacao(): ReadonlySet<string> | null {
     if (this.pontosConhecidos() !== null) return this.pontosConhecidos();
     return pontosConhecidosDaInscricao(this.finalidade(), this.tiposDeFase());
-  }
-
-  protected dizer(texto: string): void {
-    this.anuncio.update((atual) => proximoAviso(texto, atual));
   }
 
   protected emitir(conteudo: ConteudoDoFormulario): void {

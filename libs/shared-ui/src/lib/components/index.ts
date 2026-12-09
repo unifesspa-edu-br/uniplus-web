@@ -136,3 +136,4 @@ export { LinkDetalhesDoErroComponent } from './link-detalhes-do-erro/link-detalh
 
 export { AlternadorListaCardsComponent } from './alternador-lista-cards/alternador-lista-cards';
 export type { UiListaOuCards } from './alternador-lista-cards/alternador-lista-cards';
+export * from './aviso-ao-leitor-de-tela';

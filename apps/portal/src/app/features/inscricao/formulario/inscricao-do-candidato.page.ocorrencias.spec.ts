@@ -18,7 +18,7 @@ import {
   MEDICINA,
   RESPONDIDA,
 } from './inscricao-do-candidato.page.testing';
-import { observarAvisos } from './avisos-da-pagina.testing';
+import { observarAvisos } from '@uniplus/shared-testing';
 
 describe('ocorrências de anúncio na inscrição', () => {
   let cenario: CenarioDaInscricao;
@@ -80,7 +80,7 @@ describe('ocorrências de anúncio na inscrição', () => {
     const textos = observarAvisos(tela);
     cenario.servico.salvar = () => new Subject<ApiResult<InscricaoDto>>();
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
-    expect(tela.querySelector('insc-regiao-de-aviso')?.textContent).toBe('');
+    expect(tela.querySelector('ui-regiao-de-aviso')?.textContent).toBe('');
     expect(textos).toEqual([]);
   });
 });

@@ -23,7 +23,7 @@ import {
   campoDe,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
-import { observarAvisos } from './avisos-da-pagina.testing';
+import { observarAvisos } from '@uniplus/shared-testing';
 
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;

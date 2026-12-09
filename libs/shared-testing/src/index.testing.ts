@@ -22,3 +22,4 @@ export {
   TIPOS_DE_CAMPO_SIMULADOS,
   rotuloSimuladoDoTipoDeCampo,
 } from './lib/tipos-de-campo-simulados.testing';
+export * from './lib/avisos-da-pagina.testing';

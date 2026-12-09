@@ -12,7 +12,7 @@ import { distribuirRecusas } from './modelo/recusas';
 const MOTIVO = 'Uma exigência documental cita este campo.';
 
 function observar(cenario: CenarioDoEditorDeFormulario): MutationObserver {
-  const regiao = cenario.tela.querySelector('insc-regiao-de-aviso');
+  const regiao = cenario.tela.querySelector('ui-regiao-de-aviso');
   if (!regiao) throw new Error('Região de aviso não encontrada');
   const observador = new MutationObserver(() => undefined);
   observador.observe(regiao, { childList: true, characterData: true, subtree: true });
@@ -141,7 +141,7 @@ describe('EditorDeFormularioComponent: avisos repetidos', () => {
     cenario.clicar('f-item-B-subir');
     cenario.detectar();
     const visivel = cenario.tela.querySelector('.editor-formulario__anuncio');
-    const regioes = cenario.tela.querySelectorAll('insc-regiao-de-aviso[aria-live]');
+    const regioes = cenario.tela.querySelectorAll('ui-regiao-de-aviso[aria-live]');
     expect(regioes).toHaveLength(1);
     expect(visivel?.getAttribute('aria-hidden')).toBe('true');
     expect(visivel?.textContent?.trim()).toBe(

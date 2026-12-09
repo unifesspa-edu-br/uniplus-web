@@ -16,7 +16,7 @@ import type { AvisoAoLeitorDeTela } from './aviso-ao-leitor-de-tela';
  * seria lido em dois momentos.
  */
 @Component({
-  selector: 'insc-regiao-de-aviso',
+  selector: 'ui-regiao-de-aviso',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
