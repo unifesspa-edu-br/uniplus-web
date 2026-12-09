@@ -90,6 +90,14 @@ describe('TiposDocumentoPage — página após salvar', () => {
     expect(p.edicao.aberto()).toBe(true);
   });
 
+  it('sem tamanho na leitura, o campo abre vazio e o salvar não envia requisição', async () => {
+    p = await montarPagina([{ ...rg, tamanhoMaximoBytes: undefined as never }]);
+    await p.abrirEdicao(rg);
+
+    expect(p.edicao.form.controls.tamanhoMaximoMb.value).toBeNull();
+    await p.enviarSemRequisicao();
+  });
+
   it('criar continua voltando à primeira página (fora do escopo)', async () => {
     await irParaSegundaPagina();
     await p.abrirCadastro();
