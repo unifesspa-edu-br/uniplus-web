@@ -50,6 +50,7 @@
         </caption>
         <thead>
           <tr>
+            <th scope="col">Nº</th>
             <th scope="col">Código</th>
             <th scope="col">Nome</th>
             <th scope="col">Categoria</th>
@@ -62,8 +63,9 @@
           </tr>
         </thead>
         <tbody>
-          @for (linha of linhas(); track linha.tipo.id) {
+          @for (linha of linhas(); track linha.tipo.id; let indice = $index) {
             <tr [attr.data-tipo-documento-id]="linha.tipo.id">
+              <td data-label="Nº">{{ indice + 1 }}</td>
               <td data-label="Código">
                 <code>{{ linha.tipo.codigo }}</code>
               </td>
