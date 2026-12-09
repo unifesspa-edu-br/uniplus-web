@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { prepararARevisao } from '../support/api-da-revisao';
+import { semViolacaoNemTransbordo } from '../support/medicoes-do-passo';
 import {
   conferirOrdem,
   prepararAnexos,
   registrarEstado,
-  semViolacaoNemTransbordo,
   trocarPeloTeclado,
 } from '../support/ordem-dos-anexos';
 

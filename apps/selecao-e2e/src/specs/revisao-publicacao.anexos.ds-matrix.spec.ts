@@ -1,22 +1,12 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PROCESSO_ID, FASE_DE_COLETA } from '../fixtures/processo-da-revisao';
 import { mockarProcesso, mockarAtoPublicado, prepararARevisao } from '../support/api-da-revisao';
 import { EnvioDeAnexosMockado } from '../support/envio-de-anexos';
-import { identificadoresDe, medirTransbordo } from '../support/medicoes-do-passo';
+import { semViolacaoNemTransbordo } from '../support/medicoes-do-passo';
 import { irAoPasso } from '../support/navega-passo';
 
 const TIPO_PDF = 'application/pdf';
 const TIPO_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-async function semViolacaoNemTransbordo(page: Page): Promise<void> {
-  const resultado = await runAxeWcagAA(page);
-  expect(identificadoresDe(resultado)).toEqual([]);
-
-  const medida = await medirTransbordo(page);
-  expect(medida.documento).toBeLessThanOrEqual(1);
-  expect(medida.scroller).toBeLessThanOrEqual(1);
-}
 
 async function escolherOsAnexos(page: Page): Promise<void> {
   await expect(page.locator('#anexos-edital-arquivo')).toBeEnabled();

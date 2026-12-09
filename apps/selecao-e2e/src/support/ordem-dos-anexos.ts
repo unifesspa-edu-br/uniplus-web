@@ -1,16 +1,7 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
-import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { mockarProcesso } from './api-da-revisao';
 import { EnvioDeAnexosMockado } from './envio-de-anexos';
-import { identificadoresDe, medirTransbordo } from './medicoes-do-passo';
-
-export async function semViolacaoNemTransbordo(page: Page): Promise<void> {
-  expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
-  const medida = await medirTransbordo(page);
-  expect(medida.documento).toBeLessThanOrEqual(1);
-  expect(medida.scroller).toBeLessThanOrEqual(1);
-}
 
 export async function abrirRevisaoPeloTeclado(page: Page): Promise<void> {
   if ((page.viewportSize()?.width ?? 0) < 768) {

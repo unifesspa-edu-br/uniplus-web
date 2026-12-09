@@ -1,25 +1,22 @@
 import { verificacaoTermina } from '../verificacao.testing';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   ProcessoSeletivoDto,
-  SELECAO_BASE_PATH,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { EnvioDoEdital } from '../envio-do-edital.service';
-import { GravacaoDoProcesso } from '../gravacao/gravacao-do-processo';
 import { AnexoEditalComponent } from './anexo-edital.component';
 import {
-  BASE,
   DOCUMENTO_ID,
+  DOIS_DOCUMENTOS_CONFIRMADOS,
   PROCESSO_ID,
   ROTA_DOCUMENTOS,
   URL_LEITURA,
+  abaFalsa,
+  configurarAnexoEdital,
   documentoConfirmado,
   pdf,
   percorrerOEnvio,
@@ -27,18 +24,6 @@ import {
   tick,
 } from './anexo-edital.testing';
 import { EtapasDoEnvioDoEdital } from './etapas-do-envio-do-edital';
-
-/** Aba nova o bastante para o teste: guarda o endereço recebido e o fechamento. */
-function abaFalsa() {
-  return {
-    location: { href: '' },
-    opener: {} as unknown,
-    fechada: false,
-    close(this: { fechada: boolean }) {
-      this.fechada = true;
-    },
-  } as unknown as Window & { location: { href: string }; opener: unknown; fechada: boolean };
-}
 
 describe('AnexoEditalComponent', () => {
   let componente: AnexoEditalComponent;
@@ -49,17 +34,7 @@ describe('AnexoEditalComponent', () => {
   let detectar: () => void;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AnexoEditalComponent],
-      providers: [
-        ProcessoSeletivoStore,
-        EnvioDoEdital,
-        GravacaoDoProcesso,
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
-        provideHttpClientTesting(),
-        { provide: SELECAO_BASE_PATH, useValue: BASE },
-      ],
-    }).compileComponents();
+    await configurarAnexoEdital();
 
     const fixture = TestBed.createComponent(AnexoEditalComponent);
     componente = fixture.componentInstance;
@@ -332,14 +307,7 @@ describe('AnexoEditalComponent', () => {
    * onde ser lida.
    */
   it('exibe a recusa da abertura também na escolha entre confirmados', async () => {
-    store.documentosParaEscolha.set([
-      documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
-      documentoConfirmado(
-        '01960000-0000-7000-0000-0000000005de',
-        'b'.repeat(64),
-        '2026-08-20T12:12:00Z',
-      ),
-    ]);
+    store.documentosParaEscolha.set(DOIS_DOCUMENTOS_CONFIRMADOS);
     detectar();
 
     expect(etapas.anexo()).toBeUndefined();

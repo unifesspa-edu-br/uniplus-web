@@ -5,6 +5,7 @@ import { errorResult, mockProblemDetails, okResult } from '@uniplus/shared-testi
 import { BehaviorSubject, from, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { nomeAnunciado } from './wizard/shared/anexo-edital/anexo-edital.testing';
 import {
   PROCESSO_ID,
   MONTAGEM_LENTA,
@@ -114,8 +115,8 @@ describe('ProcessoSeletivoPage — edital na retomada', MONTAGEM_LENTA, () => {
     const rotulos = Array.from(
       cenario.host.querySelectorAll('.ps-doc-escolha button') as NodeListOf<HTMLButtonElement>,
     )
-      .map((b) => b.getAttribute('aria-label'))
-      .filter((rotulo): rotulo is string => rotulo?.startsWith('Usar o documento') ?? false);
+      .map(nomeAnunciado)
+      .filter((rotulo) => rotulo.startsWith('Usar este documento'));
 
     expect(rotulos).toHaveLength(2);
     expect(rotulos[0]).not.toBe(rotulos[1]);

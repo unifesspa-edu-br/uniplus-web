@@ -48,24 +48,25 @@
         </p>
         <ul class="ps-doc-escolha">
           @for (documento of store.documentosParaEscolha(); track documento.id) {
+            @let resumo = descrever(documento);
+            @let textoDeAbrir = abrindoDocumento() === documento.id ? 'Abrindo…' : 'Abrir';
             <li>
               <button
                 type="button"
                 class="btn btn--secondary btn--sm"
-                [attr.aria-label]="'Usar o documento confirmado em ' + descrever(documento)"
                 (click)="escolherDocumentoConfirmado(documento)"
               >
-                <span>Usar este documento</span>
-                <span class="ps-doc-escolha__meta">{{ descrever(documento) }}</span>
+                <span>Usar este documento</span>{{ ' ' }}
+                <span class="ps-doc-escolha__meta">{{ resumo }}</span>
               </button>
               <button
                 type="button"
                 class="btn btn--tertiary btn--sm"
-                [attr.aria-label]="'Abrir o documento confirmado em ' + descrever(documento)"
+                [attr.aria-label]="textoDeAbrir + ' o documento ' + resumo"
                 [disabled]="abrindoDocumento() !== null"
                 (click)="abrirDocumento(documento.id)"
               >
-                {{ abrindoDocumento() === documento.id ? 'Abrindo…' : 'Abrir' }}
+                {{ textoDeAbrir }}
               </button>
             </li>
           }
