@@ -95,7 +95,7 @@ describe('AnexoEditalComponent', () => {
     detectar();
 
     expect(alerta()).toContain(
-      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
+      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF.',
     );
   });
 

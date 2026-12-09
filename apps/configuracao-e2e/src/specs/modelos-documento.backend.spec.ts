@@ -45,7 +45,10 @@ test.describe('Modelos de documento na API real', () => {
         buffer: Buffer.from('Texto'),
       });
       await expect(
-        pagina.getByRole('alert').filter({ hasText: 'Tipo de arquivo não permitido' }),
+        pagina.getByRole('alert').filter({
+          hasText:
+            'Este arquivo não está em um formato aceito. Envie um arquivo em PDF, DOCX, XLSX, ODT ou ODS, ou converta o arquivo atual para um desses formatos.',
+        }),
       ).toBeVisible();
       await escolherArquivo(pagina, 'Acrescentar arquivo', PDF_DE_TESTE);
       await enviarArquivo(pagina);
