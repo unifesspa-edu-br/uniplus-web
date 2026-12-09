@@ -11,7 +11,7 @@ import {
   valoresDoTipoDocumento,
   valoresEmBrancoDoTipoDocumento,
 } from './tipo-documento-form';
-import { PROTECAO_PREENCHIDA, rg } from './tipos-documento.testing';
+import { PROTECAO_PREENCHIDA, rg } from './tipos-documento.exemplos.testing';
 
 const dadosParaComando = {
   codigo: ' NOVO ',

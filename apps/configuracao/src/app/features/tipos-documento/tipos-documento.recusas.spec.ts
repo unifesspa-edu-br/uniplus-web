@@ -15,9 +15,9 @@ import {
   montarPagina,
   problema,
   recusaDeCampo,
-  rg,
   sucesso,
 } from './tipos-documento.testing';
+import { rg } from './tipos-documento.exemplos.testing';
 
 const RECUSA_DE_FORMATO = recusaDeCampo(
   'codigo',

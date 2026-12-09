@@ -13,6 +13,9 @@ import {
   ProblemI18nService,
   ResolucaoDeVinculo,
   cursorToString,
+  comBusca,
+  janelaDaPagina,
+  paramsDosFiltros,
   resolverVinculo,
   useApiResource,
   withVendorMime,
@@ -23,17 +26,15 @@ import {
   CONFIGURACAO_BASE_PATH,
   TipoDocumentoDto,
 } from '@uniplus/shared-data/configuracao';
-import { DEFAULT_PAGE_SIZE } from '@uniplus/shared-ui/components';
-import type { UiFilterChipOption, UiFiltroAtivo } from '@uniplus/shared-ui/components';
+import {
+  DEFAULT_PAGE_SIZE,
+  type UiFilterChipOption,
+  type UiFiltroAtivo,
+} from '@uniplus/shared-ui/components';
+import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
 import { CatalogoCategoriasDocumento } from '../../shared/categorias-documento';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 import { AprovacaoDoCatalogo } from '../../shared/protecao-do-catalogo';
-
-/**
- * Valor do chip que recolhe os registros cuja categoria saiu do cadastro. Não colide com código
- * de categoria.
- */
-const FILTRO_FORA_DO_CATALOGO = '*fora-do-cadastro*';
 
 /** A situação da aprovação na linha: a lida, `ilegivel` quando a leitura falhou, `null` enquanto não chegou. */
 export type SituacaoNaLinha = AprovacaoDaProtecaoDto | 'ilegivel' | null;
@@ -46,8 +47,8 @@ export interface LinhaDoTipoDocumento {
 }
 
 /**
- * Estado da leitura de tipos de documento: consulta, paginação, busca e filtro por categoria no
- * cliente (o contrato só pagina por cursor), o detalhe aberto e os catálogos que rotulam a lista.
+ * Estado da leitura de tipos de documento: consulta, paginação, busca e filtro por categoria na API,
+ * o detalhe aberto e os catálogos que rotulam a lista.
  */
 @Injectable()
 export class TiposDocumentoStore {
@@ -57,9 +58,19 @@ export class TiposDocumentoStore {
   readonly categorias = inject(CatalogoCategoriasDocumento);
   readonly aprovacao = inject(AprovacaoDoCatalogo);
 
+  readonly termoBusca = signal('');
+  readonly filtroCategoria = linkedSignal({
+    source: () =>
+      this.categorias.pendente() || this.categorias.comErro() ? null : this.categorias.porCodigo(),
+    computation: (categorias, anterior): string => {
+      const atual = anterior?.value ?? '';
+      return categorias === null || categorias.has(atual) ? atual : '';
+    },
+  });
   readonly limite = signal<number>(DEFAULT_PAGE_SIZE);
-  private readonly pagina = linkedSignal<number, CursorPagina | undefined>({
-    source: () => this.limite(),
+  private readonly buscaAplicada = buscaAposPausaNaDigitacao(this.termoBusca);
+  private readonly pagina = linkedSignal<string, CursorPagina | undefined>({
+    source: () => JSON.stringify([this.buscaAplicada(), this.filtroCategoria(), this.limite()]),
     computation: () => undefined,
   });
 
@@ -71,68 +82,17 @@ export class TiposDocumentoStore {
 
   private readonly navegacao = navegacaoPorCursor(this.lista, this.pagina);
 
-  readonly termoBusca = signal('');
   readonly tipos = this.navegacao.itens;
   readonly anterior = this.navegacao.anterior;
   readonly proximo = this.navegacao.proximo;
 
-  private readonly buscados = computed(() => {
-    const termo = this.termoBusca().trim().toLocaleLowerCase('pt-BR');
-    if (termo.length === 0) return this.tipos();
-    return this.tipos().filter(
-      (tipo) =>
-        tipo.codigo.toLocaleLowerCase('pt-BR').includes(termo) ||
-        tipo.nome.toLocaleLowerCase('pt-BR').includes(termo),
-    );
-  });
-
-  /**
-   * Códigos de categoria que a página exibe mas o catálogo não conhece (categoria removida do
-   * cadastro depois de já ter classificado um tipo). Só faz sentido perguntar isso do catálogo
-   * inteiro: sem ele, todo registro pareceria órfão.
-   */
-  private readonly codigosForaDoCatalogo = computed<ReadonlySet<string>>(() => {
-    if (this.categorias.pendente() || this.categorias.comErro()) return new Set<string>();
-    const conhecidos = this.categorias.porCodigo();
-    return new Set(
-      this.tipos()
-        .map((tipo) => tipo.categoria)
-        .filter((codigo) => !conhecidos.has(codigo)),
-    );
-  });
-
-  /**
-   * Chips de categoria com o contador do conjunto já filtrado pela busca. As opções vêm do
-   * cadastro, não de um roster escrito à mão; o chip extra recolhe os registros cuja categoria
-   * saiu do cadastro, para nenhum ficar fora de toda navegação por categoria.
-   */
-  readonly categoriaChips = computed<readonly UiFilterChipOption[]>(() => {
-    const registros = this.buscados();
-    const contagem = this.contarPorCategoria(registros);
-    const chips: UiFilterChipOption[] = [
-      { value: '', label: 'Todas', count: registros.length },
-      ...this.categorias.opcoes().map((categoria) => ({
-        value: categoria.codigo,
-        label: categoria.nome,
-        count: contagem.get(categoria.codigo) ?? 0,
-      })),
-    ];
-    const foraDoCadastro = this.chipForaDoCadastro(registros);
-    if (foraDoCadastro) chips.push(foraDoCadastro);
-    return chips;
-  });
-
-  /**
-   * Chip selecionado, reconciliado com os chips que existem: se a categoria escolhida sai do
-   * cadastro, a tabela não pode seguir filtrada por um chip que sumiu da barra.
-   */
-  readonly filtroCategoria = linkedSignal<readonly UiFilterChipOption[], string>({
-    source: () => this.categoriaChips(),
-    computation: (chips, previous) => {
-      const atual = previous?.value ?? '';
-      return chips.some((chip) => chip.value === atual) ? atual : '';
-    },
-  });
+  readonly categoriaChips = computed<readonly UiFilterChipOption[]>(() => [
+    { value: '', label: 'Todas' },
+    ...this.categorias.opcoes().map((categoria) => ({
+      value: categoria.codigo,
+      label: categoria.nome,
+    })),
+  ]);
 
   readonly filtrosAtivos = computed<readonly UiFiltroAtivo[]>(() => {
     const categoria = this.filtroCategoria();
@@ -141,19 +101,8 @@ export class TiposDocumentoStore {
     return [{ nome: 'Categoria', valor: chip?.label ?? categoria }];
   });
 
-  readonly tiposFiltrados = computed(() => {
-    const categoria = this.filtroCategoria();
-    const registros = this.buscados();
-    if (categoria === '') return registros;
-    if (categoria === FILTRO_FORA_DO_CATALOGO) {
-      const orfaos = this.codigosForaDoCatalogo();
-      return registros.filter((tipo) => orfaos.has(tipo.categoria));
-    }
-    return registros.filter((tipo) => tipo.categoria === categoria);
-  });
-
   readonly linhas = computed<readonly LinhaDoTipoDocumento[]>(() =>
-    this.tiposFiltrados().map((tipo) => ({
+    this.tipos().map((tipo) => ({
       tipo,
       categoria: this.categoriaDoTipo(tipo.categoria),
       situacao: this.situacaoDe(tipo.id),
@@ -161,7 +110,7 @@ export class TiposDocumentoStore {
   );
 
   readonly temFiltro = computed(
-    () => this.termoBusca().trim().length > 0 || this.filtroCategoria() !== '',
+    () => this.buscaAplicada().length > 0 || this.filtroCategoria() !== '',
   );
 
   private readonly recuperandoDeCursorObsoleto = recuperarDeCursorObsoleto({
@@ -186,10 +135,14 @@ export class TiposDocumentoStore {
 
   readonly detalheAberto = signal(false);
   private readonly detalheId = signal<string | null>(null);
-  /** O tipo aberto no detalhe, lido da lista: a releitura depois de uma escrita o atualiza. */
-  readonly detalhe = computed(() => {
-    const id = this.detalheId();
-    return id === null ? null : (this.tipos().find((tipo) => tipo.id === id) ?? null);
+  /**
+   * O tipo aberto no detalhe, atualizado a cada releitura. Quando a lista filtrada deixa de
+   * trazê-lo, o painel mantém o último registro visto, para não ficar sem conteúdo nem ações.
+   */
+  readonly detalhe = linkedSignal({
+    source: () => ({ id: this.detalheId(), tipos: this.tipos() }),
+    computation: ({ id, tipos }, anterior): TipoDocumentoDto | null =>
+      tipos.find((tipo) => tipo.id === id) ?? (anterior?.value?.id === id ? anterior.value : null),
   });
   readonly categoriaDoDetalhe = computed(() => {
     const tipo = this.detalhe();
@@ -260,24 +213,6 @@ export class TiposDocumentoStore {
     );
   }
 
-  private chipForaDoCadastro(registros: readonly TipoDocumentoDto[]): UiFilterChipOption | null {
-    const orfaos = this.codigosForaDoCatalogo();
-    if (orfaos.size === 0) return null;
-    return {
-      value: FILTRO_FORA_DO_CATALOGO,
-      label: 'Fora do cadastro',
-      count: registros.filter((tipo) => orfaos.has(tipo.categoria)).length,
-    };
-  }
-
-  private contarPorCategoria(registros: readonly TipoDocumentoDto[]): Map<string, number> {
-    const contagem = new Map<string, number>();
-    for (const registro of registros) {
-      contagem.set(registro.categoria, (contagem.get(registro.categoria) ?? 0) + 1);
-    }
-    return contagem;
-  }
-
   private situacaoDe(id: string): SituacaoNaLinha {
     const situacao = this.aprovacao.aprovacaoDe(id);
     if (situacao !== null) return situacao;
@@ -286,9 +221,11 @@ export class TiposDocumentoStore {
 
   private montarParams(): HttpParams {
     const pagina = this.pagina();
-    if (pagina === undefined) return new HttpParams().set('limit', String(this.limite()));
-    return new HttpParams()
-      .set('cursor', cursorToString(pagina.cursor))
-      .set('direction', pagina.direction);
+    const categoria = this.filtroCategoria() || undefined;
+    return janelaDaPagina(comBusca(paramsDosFiltros({ categoria }), this.buscaAplicada()), {
+      cursor: pagina ? cursorToString(pagina.cursor) : undefined,
+      direction: pagina?.direction,
+      limit: this.limite(),
+    });
   }
 }

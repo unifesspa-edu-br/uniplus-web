@@ -1,22 +1,22 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ligarRelogioControlado } from '@uniplus/shared-testing';
 import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
-import { LISTA, Pagina, diploma, laudo, montarPagina, rg } from './tipos-documento.testing';
+import { LISTA, Pagina, montarPagina } from './tipos-documento.testing';
+import { diploma, laudo, rg } from './tipos-documento.exemplos.testing';
 
 describe('TiposDocumentoPage — leitura', () => {
   let p: Pagina;
-  afterEach(() => p.encerrar());
+  beforeEach(() => ligarRelogioControlado());
+  afterEach(() => {
+    p.encerrar();
+    vi.useRealTimers();
+  });
 
   const linhas = (): HTMLElement[] => [...p.fixture.nativeElement.querySelectorAll('tbody tr')];
   const numeros = (): (string | undefined)[] =>
     linhas().map((linha) =>
       linha.querySelector('td[data-label="Número na página"]')?.textContent?.trim(),
     );
-  const digitarBusca = async (valor: string): Promise<void> => {
-    const busca = p.elemento<HTMLInputElement>('input[type="search"]');
-    busca.value = valor;
-    busca.dispatchEvent(new Event('input'));
-    await p.propagar();
-  };
   const chip = (rotulo: string): HTMLButtonElement => {
     const achado = [...p.fixture.nativeElement.querySelectorAll('ui-filter-chips button')].find(
       (botao) => (botao as HTMLElement).textContent?.includes(rotulo),
@@ -72,9 +72,13 @@ describe('TiposDocumentoPage — leitura', () => {
 
   it('recalcula a numeração ao buscar e limpar a busca', async () => {
     p = await montarPagina([rg, laudo, diploma]);
-    await digitarBusca('LAUDO');
+    await p.digitarBusca('LAUDO');
+    p.http.expectOne((r) => r.params.get('q') === 'LAUDO').flush([laudo]);
+    await p.propagar();
     expect(numeros()).toEqual(['1']);
-    await digitarBusca('');
+    await p.digitarBusca('');
+    p.http.expectOne((r) => r.url === LISTA && !r.params.has('q')).flush([rg, laudo, diploma]);
+    await p.propagar();
     expect(numeros()).toEqual(['1', '2', '3']);
   });
 
@@ -82,8 +86,14 @@ describe('TiposDocumentoPage — leitura', () => {
     p = await montarPagina([rg, laudo, diploma]);
     chip('Saúde').click();
     await p.propagar();
+    p.http.expectOne((r) => r.params.get('categoria') === 'SAUDE').flush([laudo]);
+    await p.propagar();
     expect(numeros()).toEqual(['1']);
     chip('Todas').click();
+    await p.propagar();
+    p.http
+      .expectOne((r) => r.url === LISTA && !r.params.has('categoria'))
+      .flush([rg, laudo, diploma]);
     await p.propagar();
     expect(numeros()).toEqual(['1', '2', '3']);
   });

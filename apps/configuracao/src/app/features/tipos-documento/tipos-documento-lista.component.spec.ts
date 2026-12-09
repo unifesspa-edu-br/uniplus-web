@@ -4,7 +4,8 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TiposDocumentoListaComponent } from './tipos-documento-lista.component';
-import { PERMISSAO_DE_MANTER, laudo, rg } from './tipos-documento.testing';
+import { PERMISSAO_DE_MANTER } from './tipos-documento.testing';
+import { laudo, rg } from './tipos-documento.exemplos.testing';
 import type { LinhaDoTipoDocumento } from './tipos-documento.store';
 
 const linhaDe = (tipo: TipoDocumentoDto): LinhaDoTipoDocumento => ({
@@ -129,6 +130,38 @@ describe('TiposDocumentoListaComponent', () => {
     raiz().remove();
   });
 
+  it('mantém o nome focado e recusa o acionamento durante a recarga', () => {
+    montar([rg]);
+    document.body.appendChild(raiz());
+    const nome = porNome('Ver o detalhe de Registro Geral');
+    const detalhes: TipoDocumentoDto[] = [];
+    fixture.componentInstance.detalhar.subscribe((tipo) => detalhes.push(tipo));
+    nome.focus();
+    atualizar('carregando', true);
+    expect(document.activeElement).toBe(nome);
+    expect(nome.getAttribute('aria-disabled')).toBe('true');
+    nome.click();
+    expect(detalhes).toEqual([]);
+    atualizar('carregando', false);
+    atualizar('gravando', true);
+    nome.click();
+    expect(detalhes).toEqual([rg]);
+    raiz().remove();
+  });
+
+  it('preserva o seletor focado quando a leitura falha sem filtro', () => {
+    montar([rg]);
+    document.body.appendChild(raiz());
+    const seletor = raiz().querySelector('ui-list-footer select') as HTMLSelectElement;
+    seletor.focus();
+    fixture.componentRef.setInput('linhas', []);
+    fixture.componentRef.setInput('erro', 'Falha de leitura');
+    fixture.detectChanges();
+    expect(raiz().querySelector('ui-list-footer select')).toBe(seletor);
+    expect(document.activeElement).toBe(seletor);
+    raiz().remove();
+  });
+
   it('marca o título da lista como destino de foco programático', () => {
     montar([rg]);
     expect(raiz().querySelector('#cfg-tipos-documento-list-title')?.getAttribute('tabindex')).toBe(
@@ -166,6 +199,11 @@ describe('TiposDocumentoListaComponent', () => {
   it('o estado vazio some com a falha de leitura', () => {
     montar([], { erro: 'Falha.' });
     expect(raiz().textContent).not.toContain('Nenhum tipo de documento');
+  });
+
+  it('mantém o seletor de itens por página quando o filtro não encontra linhas', () => {
+    montar([], { temFiltro: true });
+    expect(raiz().querySelector('ui-list-footer select')).not.toBeNull();
   });
 
   it('o pager aparece com página anterior ou próxima e emite a navegação', () => {

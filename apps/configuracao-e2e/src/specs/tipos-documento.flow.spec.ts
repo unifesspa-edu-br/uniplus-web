@@ -51,16 +51,8 @@ async function abrirPagina(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Tipo de Documento', level: 1 })).toBeVisible();
 }
 
-/**
- * Locator de um chip de categoria pelo rótulo. `ui-filter-chips` sempre
- * inclui o contador como texto visível dentro do próprio botão (ex.: "Saúde
- * 1", "Todas 2") — o nome acessível nunca é só o rótulo isolado. A regex
- * ancorada no início casa o rótulo seguido do contador sem colidir com
- * outros botões da página que contenham o mesmo texto.
- */
 function chipLocator(page: Page, rotulo: string) {
-  const escapado = rotulo.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-  return page.getByRole('button', { name: new RegExp(`^${escapado}\\b`, 'u') });
+  return page.locator('ui-filter-chips').getByRole('button', { name: rotulo, exact: true });
 }
 
 test.describe('Tipo de Documento — CRUD (#392)', () => {
@@ -68,7 +60,7 @@ test.describe('Tipo de Documento — CRUD (#392)', () => {
     await mockConfiguracaoRuntimeConfig(page);
   });
 
-  test('CA-01: fluxo completo — criar, listar, filtrar por categoria e remover', async ({
+  test('CA-01: fluxo completo — criar, listar, buscar, filtrar por categoria e remover', async ({
     page,
   }) => {
     const capturado = novoCapturado();
@@ -78,15 +70,24 @@ test.describe('Tipo de Documento — CRUD (#392)', () => {
     await expect(page.getByText('RG', { exact: true })).toBeVisible();
     await expect(page.getByText('Laudo médico — PcD')).toBeVisible();
 
-    // Filtro por categoria (chip "Saúde 1" — ui-filter-chips inclui o contador no nome acessível)
+    // Filtro por categoria
     await abrirFiltros(page);
     await chipLocator(page, 'Saúde').click();
     await expect(linhasDaLista(page)).toHaveCount(1);
     await expect(page.getByText('Laudo médico — PcD')).toBeVisible();
     await expect(chipLocator(page, 'Saúde')).toHaveAttribute('aria-pressed', 'true');
 
-    // Volta para "Todas 2"
+    // Volta para todas as categorias
     await chipLocator(page, 'Todas').click();
+    await expect(linhasDaLista(page)).toHaveCount(2);
+    const busca = page.locator('input[type="search"]');
+    await busca.fill('medico');
+    await expect(linhasDaLista(page)).toHaveCount(1);
+    await expect(page.getByText('Laudo médico — PcD')).toBeVisible();
+    await busca.fill('RG');
+    await expect(linhasDaLista(page)).toHaveCount(1);
+    await expect(page.getByText('RG', { exact: true })).toBeVisible();
+    await busca.fill('');
     await expect(linhasDaLista(page)).toHaveCount(2);
 
     // Criar

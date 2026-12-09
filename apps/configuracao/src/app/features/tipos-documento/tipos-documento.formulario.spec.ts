@@ -2,19 +2,21 @@ import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  CATEGORIAS,
   CATEGORIAS_URL,
   ESCRITA,
   Pagina,
-  PROTECAO_PREENCHIDA,
-  antigoComProtecaoSensivel as antigo,
   criado,
-  diploma,
   montarPagina,
-  orfao,
-  rg,
   sucesso,
 } from './tipos-documento.testing';
+import {
+  CATEGORIAS,
+  PROTECAO_PREENCHIDA,
+  antigoComProtecaoSensivel as antigo,
+  diploma,
+  orfao,
+  rg,
+} from './tipos-documento.exemplos.testing';
 
 const dadosDaEdicao = { id: rg.id, codigo: 'RG', nome: 'Registro Geral revisado' };
 
@@ -267,7 +269,6 @@ describe('TiposDocumentoPage — formulário', () => {
       await p.acionarNovo();
       expect(opcoesDaCategoria().map((o) => o.value)).toContain('DOCUMENTO_MILITAR');
       expect(p.store.categoriaChips().map((c) => c.label)).toContain('Documento militar');
-      expect(p.store.categoriaChips().map((c) => c.label)).not.toContain('Fora do cadastro');
     });
     it('editar um tipo de categoria removida preserva o código no select e explica', async () => {
       p = await montarPagina([orfao]);

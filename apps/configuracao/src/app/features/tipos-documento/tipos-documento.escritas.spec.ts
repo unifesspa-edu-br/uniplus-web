@@ -5,13 +5,12 @@ import {
   Pagina,
   TITULO_DA_LISTA,
   criado,
-  laudo,
   montarPagina,
   problema,
   recusaDeCampo,
-  rg,
   sucesso,
 } from './tipos-documento.testing';
+import { laudo, rg } from './tipos-documento.exemplos.testing';
 
 const NAO_ENCONTRADO = {
   code: 'uniplus.configuracao.tipo_documento.nao_encontrado',

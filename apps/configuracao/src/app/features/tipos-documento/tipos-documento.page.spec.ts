@@ -1,45 +1,33 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ligarRelogioControlado } from '@uniplus/shared-testing';
+import { DEFAULT_PAGE_SIZE } from '@uniplus/shared-ui/components';
 import {
-  CATEGORIAS,
   PROTECAO_URL,
   ESCRITA,
   LISTA,
+  COM_PROXIMA_PAGINA,
   Pagina,
-  diploma,
-  laudo,
   montarPagina,
-  orfao,
   problema,
-  rg,
   sucesso,
 } from './tipos-documento.testing';
+import { CATEGORIAS, diploma, laudo, orfao, rg } from './tipos-documento.exemplos.testing';
 
 describe('TiposDocumentoPage — leitura', () => {
   let p: Pagina;
-  afterEach(() => p.encerrar());
+  beforeEach(() => ligarRelogioControlado());
+  afterEach(() => {
+    p.encerrar();
+    vi.useRealTimers();
+  });
 
   const textoDaPagina = (): string => p.fixture.nativeElement.textContent.replace(/\s+/gu, ' ');
-  const chip = (rotulo: string): HTMLButtonElement => {
-    const achado = [...p.fixture.nativeElement.querySelectorAll('ui-filter-chips button')].find(
-      (b) => (b as HTMLElement).textContent?.includes(rotulo),
-    );
-    expect(achado, rotulo).toBeTruthy();
-    return achado as HTMLButtonElement;
-  };
-  const digitarBusca = async (valor: string): Promise<void> => {
-    const busca = p.elemento<HTMLInputElement>('input[type="search"]');
-    busca.value = valor;
-    busca.dispatchEvent(new Event('input'));
-    await p.propagar();
-  };
-  const linhas = (): HTMLElement[] => [...p.fixture.nativeElement.querySelectorAll('tbody tr')];
-
   it('lê a lista com o vendor MIME do recurso e o limite da tela', async () => {
     p = await montarPagina([]);
     p.store.recarregar();
     await p.propagar();
     const req = p.http.expectOne((r) => r.url === LISTA);
-    expect(req.request.params.get('limit')).toBe('25');
+    expect(req.request.params.get('limit')).toBe(String(DEFAULT_PAGE_SIZE));
     expect(req.request.headers.get('Accept')).toBe(
       'application/vnd.uniplus.tipo-documento.v1+json',
     );
@@ -77,42 +65,6 @@ describe('TiposDocumentoPage — leitura', () => {
     );
   });
 
-  it('o chip de categoria filtra a lista e o contador acompanha o conjunto da busca', async () => {
-    p = await montarPagina([rg, laudo]);
-    chip('Saúde').click();
-    await p.propagar();
-
-    expect(linhas()).toHaveLength(1);
-    expect(linhas()[0].textContent).toContain('LAUDO_MEDICO');
-    expect(p.store.categoriaChips().find((c) => c.value === 'SAUDE')?.count).toBe(1);
-    expect(p.store.filtrosAtivos()).toEqual([{ nome: 'Categoria', valor: 'Saúde' }]);
-  });
-
-  it('a busca filtra por código e por nome', async () => {
-    p = await montarPagina([rg, laudo]);
-    await digitarBusca('LAUDO');
-    expect(linhas()).toHaveLength(1);
-    expect(linhas()[0].textContent).toContain('Laudo médico — PcD');
-
-    await digitarBusca('registro');
-    expect(linhas()).toHaveLength(1);
-    expect(linhas()[0].textContent).toContain('RG');
-  });
-
-  it('sem resultado para a busca, oferece "Limpar filtros", que a esvazia', async () => {
-    p = await montarPagina([rg]);
-    await digitarBusca('XYZNOTFOUND');
-    expect(textoDaPagina()).toContain('Nenhum tipo de documento encontrado');
-    const limpar = [...p.fixture.nativeElement.querySelectorAll('button')].find((b) =>
-      (b as HTMLElement).textContent?.includes('Limpar filtros'),
-    ) as HTMLButtonElement;
-    limpar.click();
-    await p.propagar();
-
-    expect(p.store.termoBusca()).toBe('');
-    expect(linhas()).toHaveLength(1);
-  });
-
   it('sem registros nem filtro, convida ao primeiro cadastro', async () => {
     p = await montarPagina([]);
     expect(p.store.temFiltro()).toBe(false);
@@ -125,35 +77,16 @@ describe('TiposDocumentoPage — leitura', () => {
     expect(textoDaPagina()).not.toContain('TITULACAO_EXPERIENCIA');
   });
 
-  it('todo tipo carregado aparece em pelo menos um chip de categoria', async () => {
-    p = await montarPagina([rg, laudo, diploma, orfao]);
-    const especificos = p.store.categoriaChips().filter((c) => c.value !== '');
-    for (const tipo of [rg, laudo, diploma, orfao]) {
-      const cobre = especificos.filter((c) => {
-        p.store.filtroCategoria.set(c.value);
-        return p.store.tiposFiltrados().some((item) => item.id === tipo.id);
-      });
-      expect(cobre.length, `${tipo.codigo} ficou fora de todos os chips`).toBeGreaterThan(0);
-    }
-  });
-
-  it('categoria fora do cadastro mantém a linha, sem token cru, e fica alcançável pelo chip próprio', async () => {
+  it('categoria removida mantém a linha com rótulo não identificado', async () => {
     p = await montarPagina([orfao]);
-
     expect(textoDaPagina()).toContain('Certidão militar');
-    const celula = p.elemento('td[data-label="Categoria"]');
-    expect(celula.textContent?.trim()).toBe('Não identificado');
-    const fora = p.store.categoriaChips().find((c) => c.label === 'Fora do cadastro');
-    expect(fora?.count).toBe(1);
-    p.store.filtroCategoria.set(fora?.value ?? '');
-    expect(p.store.tiposFiltrados()).toHaveLength(1);
+    expect(p.elemento('td[data-label="Categoria"]').textContent?.trim()).toBe('Não identificado');
   });
 
-  it('enquanto o catálogo não chega, a coluna diz que carrega e nenhum registro é órfão', async () => {
+  it('enquanto o catálogo não chega, a coluna diz que carrega', async () => {
     p = await montarPagina([diploma], { categorias: 'pendente' });
 
     expect(p.elemento('td[data-label="Categoria"]').textContent?.trim()).toBe('Carregando…');
-    expect(p.store.categoriaChips().map((c) => c.label)).not.toContain('Fora do cadastro');
     p.atenderCategorias();
   });
 
@@ -241,29 +174,11 @@ describe('TiposDocumentoPage — leitura', () => {
     expect(document.activeElement).toBe(p.elemento('#cfg-tipos-documento-list-title'));
   });
 
-  it('limpa o chip selecionado quando a categoria sai do cadastro', async () => {
-    p = await montarPagina([rg, laudo]);
-    chip('Saúde').click();
-    await p.propagar();
-    expect(linhas()).toHaveLength(1);
-
-    p.store.categorias.recarregar();
-    p.atenderCategorias(CATEGORIAS.filter((c) => c.codigo !== 'SAUDE'));
-    await p.propagar();
-
-    expect(p.store.filtroCategoria()).toBe('');
-    expect(linhas()).toHaveLength(2);
-  });
-
   it('segue pelo cursor e volta à primeira página ao recarregar', async () => {
     p = await montarPagina([rg]);
     p.store.recarregar();
     await p.propagar();
-    p.http
-      .expectOne((r) => r.url === LISTA)
-      .flush([rg], {
-        headers: { Link: '</api/tipos-documento?cursor=abc&direction=next>; rel="next"' },
-      });
+    p.http.expectOne((r) => r.url === LISTA).flush([rg], COM_PROXIMA_PAGINA);
     await p.propagar();
 
     p.store.proximaPagina();
@@ -285,16 +200,17 @@ describe('TiposDocumentoPage — leitura', () => {
 
   it('troca o limite na primeira página, sem cursor, e preserva busca e categoria', async () => {
     p = await montarPagina([rg, laudo]);
-    chip('Saúde').click();
-    await digitarBusca('laudo');
+    p.store.filtroCategoria.set('SAUDE');
+    await p.propagar();
+    p.http.expectOne((r) => r.params.get('categoria') === 'SAUDE').flush([laudo]);
+    await p.propagar();
+    await p.digitarBusca('laudo');
+    p.http.expectOne((r) => r.params.get('q') === 'laudo').flush([laudo]);
+    await p.propagar();
 
     p.store.recarregar();
     await p.propagar();
-    p.http
-      .expectOne((r) => r.url === LISTA)
-      .flush([rg, laudo], {
-        headers: { Link: '</api/tipos-documento?cursor=abc&direction=next>; rel="next"' },
-      });
+    p.http.expectOne((r) => r.url === LISTA).flush([rg, laudo], COM_PROXIMA_PAGINA);
     await p.propagar();
     p.store.proximaPagina();
     await p.propagar();
@@ -309,6 +225,9 @@ describe('TiposDocumentoPage — leitura', () => {
     const primeira = p.http.expectOne((r) => r.url === LISTA);
     expect(primeira.request.params.get('limit')).toBe('100');
     expect(primeira.request.params.has('cursor')).toBe(false);
+    expect(primeira.request.params.has('direction')).toBe(false);
+    expect(primeira.request.params.get('q')).toBe('laudo');
+    expect(primeira.request.params.get('categoria')).toBe('SAUDE');
     expect(p.store.termoBusca()).toBe('laudo');
     expect(p.store.filtroCategoria()).toBe('SAUDE');
     primeira.flush([laudo], {
@@ -319,7 +238,7 @@ describe('TiposDocumentoPage — leitura', () => {
     p.store.proximaPagina();
     await p.propagar();
     const proxima = p.http.expectOne((r) => r.params.get('cursor') === 'pagina-2');
-    expect(p.store.limite()).toBe(100);
+    expect(proxima.request.params.has('limit')).toBe(false);
     proxima.flush([laudo]);
     await p.propagar();
   });

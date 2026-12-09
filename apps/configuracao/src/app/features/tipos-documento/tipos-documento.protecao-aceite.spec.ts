@@ -6,10 +6,10 @@ import {
   LISTA,
   Pagina,
   TITULO_DA_LISTA,
-  laudo,
   montarPagina,
   sucesso,
 } from './tipos-documento.testing';
+import { laudo } from './tipos-documento.exemplos.testing';
 import { apoioDaProtecao } from './tipos-documento.protecao.testing';
 
 const ACEITE = (id: string): string => `${ESCRITA}/${id}/aceite-da-recomendacao`;
