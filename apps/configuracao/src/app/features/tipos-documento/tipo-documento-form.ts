@@ -182,7 +182,7 @@ export function valoresDoTipoDocumento(tipo: TipoDocumentoDto): ValoresDoTipoDoc
     nome: tipo.nome,
     descricao: tipo.descricao ?? '',
 
-    formatosAceitos: desserializarFormatosAceitos(tipo.formatosAceitos),
+    formatosAceitos: desserializarFormatosAceitos(tipo.formatosAceitos ?? []),
     confirmarSubstituicaoDosFormatos: false,
     tamanhoMaximoMb: tipo.tamanhoMaximoBytes / BYTES_POR_MEGABYTE,
     classificacaoProtecao: tipo.classificacaoProtecao.codigo,

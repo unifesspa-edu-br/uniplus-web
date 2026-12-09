@@ -201,6 +201,11 @@ export class TiposDocumentoStore {
     }
   }
 
+  /** Relê a página em que a lista está, com a busca e o filtro intactos: a edição não muda a posição. */
+  recarregarPaginaAtual(): void {
+    this.lista.reload();
+  }
+
   /**
    * O que a coluna exibe: distingue carregando, catálogo recusado e código fora do cadastro, em
    * vez de devolver o token em caixa alta, que pareceria dado legítimo.

@@ -171,7 +171,7 @@ export class EdicaoDosTiposDocumento {
         hipoteseLegal: tipo.hipoteseLegal.codigo,
         finalidadeTratamento: tipo.finalidadeTratamento,
       },
-      formatosDesconhecidos(tipo.formatosAceitos),
+      formatosDesconhecidos(tipo.formatosAceitos ?? []),
     );
   }
 
@@ -298,7 +298,7 @@ export class EdicaoDosTiposDocumento {
     this.resultado.set(`${desfecho}.`);
     this.notifications.success(desfecho);
     this.aberto.set(false);
-    this.recarregar();
+    this.recarregar(modo === 'editar');
   }
 
   private concluirRemocao(tipo: TipoDocumentoDto, result: ApiResult<void>): void {
@@ -336,10 +336,12 @@ export class EdicaoDosTiposDocumento {
     return titulo;
   }
 
-  private recarregar(): void {
+  /** A edição relê a página atual; criar, remover e aceitar voltam à primeira. */
+  private recarregar(naPaginaAtual = false): void {
     this.recarga.iniciar();
     this.store.aprovacao.carregar();
-    this.store.recarregar();
+    if (naPaginaAtual) this.store.recarregarPaginaAtual();
+    else this.store.recarregar();
   }
 
   /**
