@@ -122,7 +122,7 @@ export class CenarioDoEditorDeFormulario {
   }
 
   status(): string {
-    return this.tela.querySelector('[role="status"]')?.textContent?.trim() ?? '';
+    return this.tela.querySelector('insc-regiao-de-aviso')?.textContent?.trim() ?? '';
   }
 
   clicar(id: string): void {

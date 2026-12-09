@@ -1,6 +1,6 @@
 import { computed, linkedSignal, type WritableSignal } from '@angular/core';
 
-import { proximoAviso, type AvisoAoLeitorDeTela } from './aviso-ao-leitor-de-tela';
+import { proximoAviso, type AvisoAoLeitorDeTela } from '../aviso-ao-leitor-de-tela';
 import { VERDADEIRO } from './interpretador/logica';
 import { anunciarMudancaDosDocumentos } from './anuncio-dos-documentos';
 import type { ItemDeComprovacao } from './regras-de-documentos';
