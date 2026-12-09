@@ -9,18 +9,46 @@
   <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando modelos de documentos…
 </div>
 } @else if (!leitura.visivel()) { @if (modelos.data(); as dados) { @if (dados.length) {
-<div class="cartao-com-arquivos__busca">
-  <ui-text-input fieldLabel="Buscar por nome ou tipo" inputType="search" [formControl]="busca" />
-  @if (buscaComResultados()) {
-  <button type="button" class="btn btn--secondary" (click)="limparBusca()">Limpar busca</button> }
+<div class="cartao-com-arquivos__toolbar">
+  @if (!isCompacto()) {
+  <ui-segmented
+    accessibleName="Alternar entre lista e cards"
+    [choices]="opcoesDeVisao"
+    [selectedValue]="visao()"
+    (selectedValueChange)="escolherVisao($event)"
+  />
+  }
 </div>
-@if (encontrados().length) {
+<ui-filter-bar
+  ariaLabel="Buscar modelos de documentos"
+  searchPlaceholder="Buscar por nome ou tipo..."
+  searchAriaLabel="Buscar por nome ou tipo"
+  [(searchValue)]="termoBusca"
+>
+  @if (buscaComResultados()) {
+  <button
+    uiFilterBarActions
+    type="button"
+    class="btn btn--tertiary btn--sm"
+    (click)="limparBusca()"
+  >
+    Limpar busca
+  </button>
+  }
+</ui-filter-bar>
+@if (encontrados().length) { @if (visaoEfetiva() === 'lista') {
+<ul class="cartao-com-arquivos__modelos-lista" role="list">
+  @for (modelo of encontrados(); track modelo.codigoDoTipoDeDocumento + ':' + modelo.nome) {
+  <li><ptl-cartao-do-modelo [modelo]="modelo" modo="lista" /></li>
+  }
+</ul>
+} @else {
 <ul class="cartao-com-arquivos__modelos" role="list">
   @for (modelo of encontrados(); track modelo.codigoDoTipoDeDocumento + ':' + modelo.nome) {
   <li><ptl-cartao-do-modelo [modelo]="modelo" /></li>
   }
 </ul>
-} @else {
+} } @else {
 <ui-empty-state heading="Nenhum modelo encontrado"
   ><button type="button" class="btn btn--secondary" (click)="limparBusca()">
     Limpar busca

@@ -1,25 +1,24 @@
-.cartao-com-arquivos__modelos,
+.cartao-com-arquivos__modelos-lista,
 .cartao-com-arquivos__lista {
   display: flex;
   flex-direction: column;
 }
 .cartao-com-arquivos__modelos {
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  align-items: stretch;
+  gap: var(--space-5);
 }
-.cartao-com-arquivos__lista {
+.cartao-com-arquivos__modelos-lista {
   gap: var(--space-4);
 }
-.cartao-com-arquivos__busca {
+.cartao-com-arquivos__toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-end;
   margin-top: var(--space-5);
-  margin-bottom: var(--space-4);
-}
-.cartao-com-arquivos__busca ui-text-input {
-  flex: 1 1 16rem;
-  min-width: 0;
+  margin-bottom: var(--space-3);
 }
 .cartao-com-arquivos__modelos .card {
   overflow-wrap: anywhere;
@@ -34,6 +33,24 @@
   gap: var(--space-1);
   min-width: 0;
 }
+.cartao-com-arquivos__item-lista {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cartao-com-arquivos__item-lista .edital-row__title,
+.cartao-com-arquivos__item-lista .edital-row__desc {
+  margin: 0;
+}
+.cartao-com-arquivos__modelos-lista .cartao-com-arquivos__lista {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+  width: 100%;
+}
 .cartao-com-arquivos__arquivo .btn {
   width: 100%;
   min-width: 0;
@@ -44,7 +61,7 @@
   white-space: nowrap;
 }
 @media (min-width: 768px) {
-  .cartao-com-arquivos__lista {
+  .cartao-com-arquivos__modelos .cartao-com-arquivos__lista {
     flex-direction: row;
     flex-wrap: wrap;
     column-gap: var(--space-6);

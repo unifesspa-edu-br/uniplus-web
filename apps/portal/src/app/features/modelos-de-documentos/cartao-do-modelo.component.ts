@@ -1,17 +1,32 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { CardComponent, TagComponent } from '@uniplus/shared-ui/components';
 import type { ModeloNaLista } from './modelos-na-lista';
 
 @Component({
   selector: 'ptl-cartao-do-modelo',
   standalone: true,
-  imports: [CardComponent, TagComponent],
+  imports: [CardComponent, NgTemplateOutlet, TagComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ui-card>
-      <h2 class="card__title">{{ modelo().nome }}</h2>
+    @if (modo() === 'lista') {
+      <article class="edital-row cartao-com-arquivos__item-lista">
+        <ng-container [ngTemplateOutlet]="conteudo" />
+      </article>
+    } @else {
+      <ui-card>
+        <ng-container [ngTemplateOutlet]="conteudo" />
+      </ui-card>
+    }
+
+    <ng-template #conteudo>
+      <h2 [class.card__title]="modo() === 'cards'" [class.edital-row__title]="modo() === 'lista'">
+        {{ modelo().nome }}
+      </h2>
       @if (modelo().descricao) {
-        <p class="card__desc">{{ modelo().descricao }}</p>
+        <p [class.card__desc]="modo() === 'cards'" [class.edital-row__desc]="modo() === 'lista'">
+          {{ modelo().descricao }}
+        </p>
       }
       <div>
         <ui-tag variant="neutral"
@@ -35,9 +50,10 @@ import type { ModeloNaLista } from './modelos-na-lista';
           </li>
         }
       </ul>
-    </ui-card>
+    </ng-template>
   `,
 })
 export class CartaoDoModeloComponent {
   readonly modelo = input.required<ModeloNaLista>();
+  readonly modo = input<'lista' | 'cards'>('cards');
 }
