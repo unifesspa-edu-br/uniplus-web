@@ -18,6 +18,18 @@ ptl-root {
   min-height: 100%;
 }
 
+@media screen and (max-width: 479px) {
+  body .uni-back-to-top {
+    width: 40px;
+    height: 40px;
+    right: 4px;
+  }
+
+  body div[vw]:not(.active):not([style*='left: 0']) {
+    translate: 6px 0;
+  }
+}
+
 /* Host da rota como coluna flex travada no viewport: o shell ocupa o espaço que
    sobra depois dos avisos acima dele (como o de autenticação indisponível) e cuida
    da rolagem (conteúdo e navegação). O `100dvh` acompanha a barra de URL retrátil

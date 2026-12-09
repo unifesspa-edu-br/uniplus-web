@@ -175,3 +175,10 @@
   gap: var(--space-2);
   min-width: 0;
 }
+
+@media screen and (max-width: 479px) {
+  .formulario-candidato__ocorrencia,
+  .formulario-candidato__termo {
+    padding-inline: var(--space-2);
+  }
+}
