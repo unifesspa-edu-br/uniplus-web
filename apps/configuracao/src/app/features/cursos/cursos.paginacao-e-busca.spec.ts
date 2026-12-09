@@ -4,7 +4,8 @@ import { CursoDto } from '@uniplus/shared-data/configuracao';
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CURSOS_URL, cursoSeed, montarCursosPage } from './cursos.listagem.testing';
-import { CursosStore, ESPERA_DA_BUSCA_MS } from './cursos.store';
+import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
+import { CursosStore } from './cursos.store';
 
 describe('CursosPage — paginação e busca', () => {
   let store!: CursosStore;
@@ -185,7 +186,7 @@ describe('CursosPage — paginação e busca', () => {
     await flushLista([cursoSeed]);
 
     store.termoBusca.set('x'.repeat(201));
-    await passarOTempo(ESPERA_DA_BUSCA_MS);
+    await passarOTempo(ESPERA_DA_DIGITACAO_MS);
     await propagate();
 
     const req = controller.expectOne((r) => r.url === CURSOS_URL && r.params.has('q'));
@@ -216,7 +217,7 @@ describe('CursosPage — paginação e busca', () => {
     store.termoBusca.set('adm');
     store.termoBusca.set('administ');
     appRef.tick();
-    await passarOTempo(ESPERA_DA_BUSCA_MS - 1);
+    await passarOTempo(ESPERA_DA_DIGITACAO_MS - 1);
     controller.expectNone((r) => r.url === CURSOS_URL && r.params.has('q'));
 
     await passarOTempo(1);
@@ -235,7 +236,7 @@ describe('CursosPage — paginação e busca', () => {
     await flushLista([cursoSeed]);
 
     store.termoBusca.set('eng');
-    await passarOTempo(ESPERA_DA_BUSCA_MS);
+    await passarOTempo(ESPERA_DA_DIGITACAO_MS);
     await propagate();
 
     const p1 = controller.expectOne((r) => r.url === CURSOS_URL && r.params.get('q') === 'eng');

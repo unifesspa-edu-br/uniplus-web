@@ -8,8 +8,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import {
   CursorPagina,
   ProblemI18nService,
@@ -21,13 +19,8 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CONFIGURACAO_BASE_PATH, CursoDto } from '@uniplus/shared-data/configuracao';
 import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE_SIZE_OPTIONS } from '@uniplus/shared-ui/components';
 import { CatalogoGruposAreaEnem } from '../../shared/grupos-area-enem';
+import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
-
-/**
- * Debounce da busca textual — uma request por rajada de digitação, não por tecla (mesmo padrão de
- * Unidades). No Angular 21.x o caminho oficial é a interop `toObservable → debounceTime → toSignal`.
- */
-export const ESPERA_DA_BUSCA_MS = 300;
 
 /**
  * Estado da listagem de cursos: busca no servidor, limite, paginação e recarga.
@@ -48,14 +41,7 @@ export class CursosStore {
    * Termo aplicado à busca server-side (`?q=`) — debounced. O backend filtra por código/nome; o
    * cliente não filtra em memória (o filtro só valeria para a página carregada).
    */
-  private readonly buscaAplicada = toSignal(
-    toObservable(this.termoBusca).pipe(
-      map((termo) => termo.trim()),
-      debounceTime(ESPERA_DA_BUSCA_MS),
-      distinctUntilChanged(),
-    ),
-    { initialValue: '' },
-  );
+  private readonly buscaAplicada = buscaAposPausaNaDigitacao(this.termoBusca);
 
   /** Há busca ativa? Distingue "sem cursos" de "busca sem resultado" no estado vazio. */
   readonly temBusca = computed(() => this.buscaAplicada().length > 0);
