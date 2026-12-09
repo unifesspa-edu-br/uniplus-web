@@ -43,6 +43,7 @@ describe('TiposDocumentoListaComponent', () => {
       temFiltro: false,
       temAnterior: false,
       temProximo: false,
+      limite: 25,
       podeSolicitar: true,
       leituras: [],
     };

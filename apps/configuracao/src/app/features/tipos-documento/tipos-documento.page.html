@@ -38,6 +38,7 @@
   [temFiltro]="store.temFiltro()"
   [temAnterior]="store.anterior() !== null"
   [temProximo]="store.proximo() !== null"
+  [limite]="store.limite()"
   [podeSolicitar]="aprovacao.solicitaveis().length > 0"
   [leituras]="leiturasDaLista"
   (cadastrar)="cadastrar()"
@@ -48,6 +49,7 @@
   (limparFiltros)="store.limparFiltros()"
   (anterior)="store.paginaAnterior()"
   (proximo)="store.proximaPagina()"
+  (trocarLimite)="store.aoTrocarLimite($event)"
 />
 <cfg-tipo-documento-detalhe
   [(aberto)]="store.detalheAberto"

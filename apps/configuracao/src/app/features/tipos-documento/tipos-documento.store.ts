@@ -23,13 +23,11 @@ import {
   CONFIGURACAO_BASE_PATH,
   TipoDocumentoDto,
 } from '@uniplus/shared-data/configuracao';
+import { DEFAULT_PAGE_SIZE } from '@uniplus/shared-ui/components';
 import type { UiFilterChipOption, UiFiltroAtivo } from '@uniplus/shared-ui/components';
 import { CatalogoCategoriasDocumento } from '../../shared/categorias-documento';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 import { AprovacaoDoCatalogo } from '../../shared/protecao-do-catalogo';
-
-/** Tamanho da janela de cada página (cursor pagination, ADR-0026). */
-const PAGE_SIZE = 50;
 
 /**
  * Valor do chip que recolhe os registros cuja categoria saiu do cadastro. Não colide com código
@@ -59,7 +57,11 @@ export class TiposDocumentoStore {
   readonly categorias = inject(CatalogoCategoriasDocumento);
   readonly aprovacao = inject(AprovacaoDoCatalogo);
 
-  private readonly pagina = signal<CursorPagina | undefined>(undefined);
+  readonly limite = signal<number>(DEFAULT_PAGE_SIZE);
+  private readonly pagina = linkedSignal<number, CursorPagina | undefined>({
+    source: () => this.limite(),
+    computation: () => undefined,
+  });
 
   private readonly lista = useApiResource<readonly TipoDocumentoDto[]>(() => ({
     url: `${this.basePath}/api/configuracao/tipos-documento`,
@@ -229,6 +231,10 @@ export class TiposDocumentoStore {
     this.navegacao.irParaAnterior();
   }
 
+  aoTrocarLimite(valor: number | null): void {
+    if (valor !== null && valor !== this.limite()) this.limite.set(valor);
+  }
+
   tentarNovamente(): void {
     if (!this.carregando()) this.lista.reload();
   }
@@ -280,7 +286,7 @@ export class TiposDocumentoStore {
 
   private montarParams(): HttpParams {
     const pagina = this.pagina();
-    if (pagina === undefined) return new HttpParams().set('limit', String(PAGE_SIZE));
+    if (pagina === undefined) return new HttpParams().set('limit', String(this.limite()));
     return new HttpParams()
       .set('cursor', cursorToString(pagina.cursor))
       .set('direction', pagina.direction);
