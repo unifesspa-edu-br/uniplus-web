@@ -3,7 +3,7 @@ import { apiFailure } from './api-result';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockProblemDetails } from './api-result.testing';
-import { ProblemI18nService } from './problem-i18n.service';
+import { ehFalhaDoCliente, ProblemI18nService } from './problem-i18n.service';
 
 describe('ProblemI18nService', () => {
   let service: ProblemI18nService;
@@ -11,6 +11,16 @@ describe('ProblemI18nService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(ProblemI18nService);
+  });
+
+  it('identifica falhas do cliente sem confundir recusa do servidor', () => {
+    expect(ehFalhaDoCliente(mockProblemDetails({ status: 0 }))).toBe(true);
+    expect(
+      ehFalhaDoCliente(
+        mockProblemDetails({ status: 504, code: 'uniplus.client.unexpected_response' }),
+      ),
+    ).toBe(true);
+    expect(ehFalhaDoCliente(mockProblemDetails({ status: 422, code: 'recusa' }))).toBe(false);
   });
 
   it.each([400, 422, 500, 503])('mostra apenas o título da API no status %s', (status) => {
