@@ -162,9 +162,11 @@ export class EnvioDeAnexosMockado {
   }
 
   private async listar(route: Route): Promise<void> {
+    const finalidade = new URL(route.request().url()).searchParams.get('finalidade');
     const documentos = [...this.pedidos.entries()]
       .filter(([id]) => this.documentosConfirmados.has(id))
-      .map(([id, pedido]) => this.documentoConsultado(id, pedido));
+      .map(([id, pedido]) => this.documentoConsultado(id, pedido))
+      .filter((documento) => finalidade === null || documento.finalidade === finalidade);
     await responderCom(route, documentos, CABECALHOS);
   }
 
