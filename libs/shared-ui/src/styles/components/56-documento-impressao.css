@@ -136,6 +136,11 @@
   .secao-de-documento:not(:has(.secao-de-documento)) {
     break-inside: avoid;
   }
+  /* Respostas podem ocupar várias folhas; deixe o cartão externo e seus blocos internos fluírem. */
+  .comprovante__respostas,
+  .comprovante__respostas > .secao-de-documento__corpo > .secao-de-documento {
+    break-inside: auto;
+  }
   .secao-de-documento--interna {
     padding: 2mm 0 0;
   }
