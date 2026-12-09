@@ -7,6 +7,12 @@
   list-style: none;
 }
 
+/* O rótulo e a dica repetem o nome do arquivo, que pode não ter espaço onde quebrar (WCAG 1.4.10). */
+.field__label,
+.field__hint {
+  overflow-wrap: anywhere;
+}
+
 :host {
   display: flex;
   flex-direction: column;
