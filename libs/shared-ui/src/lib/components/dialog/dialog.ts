@@ -7,8 +7,8 @@ import {
   model,
   output,
   viewChild,
-  untracked,
 } from '@angular/core';
+import { FechamentoDeDialogo } from '../fechamento-de-dialogo/fechamento-de-dialogo';
 import { RolagemFocavelDirective } from '../rolagem-focavel/rolagem-focavel.directive';
 
 let dialogIdSeed = 0;
@@ -29,7 +29,7 @@ let dialogIdSeed = 0;
       [attr.aria-describedby]="describedBy()"
       [attr.closedby]="dismissible() ? null : 'none'"
       (cancel)="close($event)"
-      (close)="onNativeClose()"
+      (close)="fechamento.tratarAvisoDeFechamento()"
     >
       <div class="uni-dialog__panel">
         <div class="uni-dialog__header">
@@ -91,8 +91,9 @@ export class DialogComponent {
 
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
-  /** `close()` devolve o foco na hora e entrega o evento depois, com o fechamento já concluído. */
-  private fechamentosJaConcluidos = 0;
+  protected readonly fechamento = new FechamentoDeDialogo(this.visible, () =>
+    this.concluirFechamento(),
+  );
   private lastFocusedElement: HTMLElement | null = null;
   protected readonly headingId = `ui-dialog-heading-${++dialogIdSeed}`;
 
@@ -105,7 +106,7 @@ export class DialogComponent {
       const dialog = this.dialogRef()?.nativeElement;
       if (!dialog) return;
       if (this.visible()) this.openDialog(dialog);
-      else this.closeDialog(dialog);
+      else this.fechamento.fechar(dialog);
     });
   }
 
@@ -116,15 +117,6 @@ export class DialogComponent {
     event?.preventDefault();
     if (!this.dismissible()) return;
     this.visible.set(false);
-  }
-
-  protected onNativeClose(): void {
-    if (this.fechamentosJaConcluidos > 0) {
-      this.fechamentosJaConcluidos--;
-      return;
-    }
-    if (this.visible()) this.visible.set(false);
-    this.concluirFechamento();
   }
 
   private concluirFechamento(): void {
@@ -143,16 +135,5 @@ export class DialogComponent {
       dialog.setAttribute('open', '');
     }
     queueMicrotask(() => this.closeButtonRef()?.nativeElement.focus());
-  }
-
-  private closeDialog(dialog: HTMLDialogElement): void {
-    if (!dialog.open) return;
-    if (typeof dialog.close === 'function') {
-      this.fechamentosJaConcluidos++;
-      dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-    }
-    untracked(() => this.concluirFechamento());
   }
 }
