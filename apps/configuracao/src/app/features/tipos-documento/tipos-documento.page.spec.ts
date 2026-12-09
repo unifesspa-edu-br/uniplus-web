@@ -57,6 +57,7 @@ describe('TiposDocumentoPage — leitura', () => {
       (th as HTMLElement).textContent?.trim(),
     );
     expect(colunas).toEqual([
+      'Nº',
       'Código',
       'Nome',
       'Categoria',
