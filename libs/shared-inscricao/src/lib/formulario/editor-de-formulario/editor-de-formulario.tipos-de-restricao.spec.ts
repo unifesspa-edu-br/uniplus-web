@@ -130,11 +130,11 @@ describe('EditorDeFormularioComponent: tipos de restrição que a API oferece', 
 
   it('mantém o aviso de carregamento no DOM e esvazia seu texto ao terminar', () => {
     comTipos({ ...SEM_TIPOS_DE_RESTRICAO, carregando: true });
-    const aviso = cenario.tela.querySelectorAll('[role="status"]')[1];
+    const aviso = cenario.tela.querySelectorAll('[role="status"]')[0];
 
     expect(aviso?.textContent?.trim()).toBe('Carregando os tipos de restrição.');
     comTipos(TIPOS_DE_RESTRICAO_DA_API);
-    expect(cenario.tela.querySelectorAll('[role="status"]')[1]).toBe(aviso);
+    expect(cenario.tela.querySelectorAll('[role="status"]')[0]).toBe(aviso);
     expect(aviso?.textContent?.trim()).toBe('');
   });
 
