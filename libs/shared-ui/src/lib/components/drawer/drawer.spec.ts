@@ -63,6 +63,22 @@ describe('DrawerComponent', () => {
     expect(dialog.open).toBe(true);
   });
 
+  it('impede o cancelamento durante um envio em andamento', () => {
+    let fechamentos = 0;
+    fixture.componentInstance.closed.subscribe(() => fechamentos++);
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('closable', false);
+    fixture.detectChanges();
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement as HTMLDialogElement;
+    const cancelamento = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancelamento);
+    fixture.detectChanges();
+    expect(cancelamento.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.visible()).toBe(true);
+    expect(dialog.open).toBe(true);
+    expect(fechamentos).toBe(0);
+  });
+
   it('pede ao navegador que não o feche quando closable é false', () => {
     const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement as HTMLDialogElement;
     expect(dialog.hasAttribute('closedby')).toBe(false);
@@ -245,8 +261,11 @@ describe('DrawerComponent — acionamento logo depois de fechar', () => {
     ])('reabre o painel fechado %s antes de o evento chegar', (_forma, fechar) => {
       montar(tipo);
       acionarOrigem();
+      elemento<HTMLButtonElement>('.uni-drawer__header button').focus();
       fechar();
-      acionarOrigem();
+      expect(document.activeElement).toBe(elemento('.origem'));
+      (document.activeElement as HTMLButtonElement).click();
+      tela.detectChanges();
       entregarEventoAtrasado();
 
       expect(tela.componentInstance.aberto()).toBe(true);
