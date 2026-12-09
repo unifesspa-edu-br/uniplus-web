@@ -2,12 +2,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { prepararARevisao } from '../support/api-da-revisao';
 import { CAUSA_DA_ESCALA_PENDENTE } from '../support/api-da-publicacao-com-escala-pendente';
+import { semViolacaoNemTransbordo } from '../support/medicoes-do-passo';
 import { irAoPasso } from '../support/navega-passo';
 import {
   conferirOrdem,
   prepararAnexos,
   registrarEstado,
-  semViolacaoNemTransbordo,
   trocarPeloTeclado,
 } from '../support/ordem-dos-anexos';
 

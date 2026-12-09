@@ -1,12 +1,20 @@
 import { verificacaoTermina } from '../verificacao.testing';
-import { HttpTestingController } from '@angular/common/http/testing';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   FinalidadeDoDocumentoCodigo,
   StatusArquivoEnviadoCodigo,
+  SELECAO_BASE_PATH,
   type DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
 import { expect } from 'vitest';
 
+import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { EnvioDoEdital } from '../envio-do-edital.service';
+import { GravacaoDoProcesso } from '../gravacao/gravacao-do-processo';
+import { AnexoEditalComponent } from './anexo-edital.component';
 import { EtapasDoEnvioDoEdital } from './etapas-do-envio-do-edital';
 
 export const BASE = 'http://localhost:5000';
@@ -18,6 +26,32 @@ export const URL_ASSINADA =
 export const ROTA_DOCUMENTOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar`;
 export const URL_LEITURA =
   'http://localhost:9000/uniplus-selecao/editais/confirmado.pdf?X-Amz-Signature=leitura';
+
+export async function configurarAnexoEdital(): Promise<void> {
+  await TestBed.configureTestingModule({
+    imports: [AnexoEditalComponent],
+    providers: [
+      ProcessoSeletivoStore,
+      EnvioDoEdital,
+      GravacaoDoProcesso,
+      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClientTesting(),
+      { provide: SELECAO_BASE_PATH, useValue: BASE },
+    ],
+  }).compileComponents();
+}
+
+/** Aba nova o bastante para o teste: guarda o endereço recebido e o fechamento. */
+export function abaFalsa() {
+  return {
+    location: { href: '' },
+    opener: {} as unknown,
+    fechada: false,
+    close(this: { fechada: boolean }) {
+      this.fechada = true;
+    },
+  } as unknown as Window & { location: { href: string }; opener: unknown; fechada: boolean };
+}
 
 /** Um PDF mínimo: a assinatura importa para a recusa client-side. */
 export function pdf(nome = 'edital.pdf', bytes = 2048): File {
@@ -83,6 +117,15 @@ export function documentoConfirmado(id: string, hash: string, confirmadoEm: stri
   } satisfies DocumentoAPublicarDto;
 }
 
+export const DOIS_DOCUMENTOS_CONFIRMADOS = [
+  documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+  documentoConfirmado(
+    '01960000-0000-7000-0000-0000000005de',
+    'b'.repeat(64),
+    '2026-08-20T12:12:00Z',
+  ),
+];
+
 /** Percorre as três fases até o documento selado. */
 export async function percorrerOEnvio(
   etapas: EtapasDoEnvioDoEdital,
@@ -129,4 +172,8 @@ async function responderUpload(controller: HttpTestingController): Promise<void>
 async function iniciarAnexo(etapas: EtapasDoEnvioDoEdital, arquivo: File): Promise<void> {
   void etapas.anexar(arquivo);
   await tick();
+}
+
+export function nomeAnunciado(botao: HTMLButtonElement): string {
+  return (botao.getAttribute('aria-label') ?? botao.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
