@@ -38,7 +38,7 @@ function carga(
 
 describe('EscolhaDoCurso', () => {
   const carregada = signal<CargaMinima | null>(null);
-  let repetir: ReturnType<typeof vi.fn>;
+  let dizer: ReturnType<typeof vi.fn>;
 
   function escolha(dados: CargaMinima): EscolhaDoCurso {
     carregada.set(dados);
@@ -47,12 +47,12 @@ describe('EscolhaDoCurso', () => {
 
   beforeEach(() => {
     carregada.set(null);
-    repetir = vi.fn();
+    dizer = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         EscolhaDoCurso,
         { provide: LeituraDaInscricao, useValue: { carregada, resultadoDasEdicoes: signal(null) } },
-        { provide: AnuncioDaInscricao, useValue: { repetir } },
+        { provide: AnuncioDaInscricao, useValue: { dizer } },
       ],
     });
   });
@@ -238,6 +238,6 @@ describe('EscolhaDoCurso', () => {
 
     expect(curso.segundaOfertaEscolhida()).toBeNull();
     expect(curso.avisoDaSegundaLimpa()).toContain('é o mesmo curso da nova 1ª opção');
-    expect(repetir).toHaveBeenCalledWith(curso.avisoDaSegundaLimpa());
+    expect(dizer).toHaveBeenCalledWith(curso.avisoDaSegundaLimpa());
   });
 });

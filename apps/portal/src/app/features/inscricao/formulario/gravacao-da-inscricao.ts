@@ -168,13 +168,13 @@ export class GravacaoDaInscricao {
     this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, revisao);
     const rascunho = inscricao.situacao.codigo === SituacaoInscricaoCodigo.RASCUNHO;
     this.rascunhoSalvo.set(rascunho);
-    this.anuncio.definir(confirmacaoDaGravacao(inscricao));
+    this.anuncio.dizer(confirmacaoDaGravacao(inscricao));
     this.operacao.set(null);
   }
 
   private concluirOEnvio(recibo: ReciboDaInscricaoDto): void {
     this.recibo.set(recibo);
-    this.anuncio.definir(`Inscrição enviada. Número ${recibo.numeroInscricao}.`);
+    this.anuncio.dizer(`Inscrição enviada. Número ${recibo.numeroInscricao}.`);
     // O formulário só se libera com o ETag novo: antes disso, uma correção sairia com o velho.
     this.conferencia
       .relerAGravada()
@@ -246,7 +246,7 @@ export class GravacaoDaInscricao {
     this.recusaGeral.set(null);
     this.errosDoServidor.set([]);
     this.escolha.limparRecusas();
-    this.anuncio.definir('');
+    this.anuncio.limpar();
   }
 
   /** Libera o formulário ao fim, exceto na falha ambígua, que só o libera quando a releitura termina. */
@@ -297,7 +297,7 @@ export class GravacaoDaInscricao {
     this.leitura.recarregar(edicoes, (inscricao) => {
       const texto = TEXTOS_DO_CONFLITO[causaDoConflito(inscricao, versao, causa, jaEnviada)];
       this.conflito.set(texto);
-      this.anuncio.repetir(textoDoAnuncioDeConflito(texto, this.leitura.resultadoDasEdicoes()));
+      this.anuncio.dizer(textoDoAnuncioDeConflito(texto, this.leitura.resultadoDasEdicoes()));
     });
   }
 
@@ -360,7 +360,7 @@ export class GravacaoDaInscricao {
     this.rascunhoSalvo.set(tentativa.operacao === 'salvando' && rascunho);
     const naLista = this.leitura.inscricaoNaLista()?.situacao.codigo;
     if (tentativa.operacao === 'salvando' || naLista !== SituacaoInscricaoCodigo.ENVIADA)
-      this.anuncio.definir(confirmacaoDaGravacao(inscricao));
+      this.anuncio.dizer(confirmacaoDaGravacao(inscricao));
     if (tentativa.operacao === 'salvando' && rascunho) aposSalvar?.();
   }
 
@@ -382,7 +382,7 @@ export class GravacaoDaInscricao {
     if (textoGeral !== null) this.recusaGeral.set(recusaGeralComCausa(textoGeral, ambigua));
     const total = recusas.porCampo.length + dasOfertas.mostradas;
     if (total > 0 || textoGeral !== null)
-      this.anuncio.definir(anuncioDaRecusa(total, textoGeral !== null, ambigua));
+      this.anuncio.dizer(anuncioDaRecusa(total, textoGeral !== null, ambigua));
     else
       this.recusaGeral.set(
         recusarSemOndeApontar(falha, ambigua, this.problemas, this.operacao() === 'enviando'),

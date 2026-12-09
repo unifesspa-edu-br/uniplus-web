@@ -237,12 +237,12 @@ export class EscolhaDoCurso {
     }
     const avisoSegunda = this.limparASegundaQueNaoValeMais(valor);
     const aviso = [avisoLista, avisoSegunda].filter(Boolean).join(' ');
-    if (aviso) this.anuncio.repetir(aviso);
+    if (aviso) this.anuncio.dizer(aviso);
   }
 
   escolherSegundaOferta(valor: string | null): void {
     const aviso = valor !== this.segundaOfertaEscolhida() ? this.limparListaDeEspera() : null;
-    if (aviso) this.anuncio.repetir(aviso);
+    if (aviso) this.anuncio.dizer(aviso);
     this.segundaOfertaEscolhida.set(valor);
     this.erroDaSegundaOferta.set(null);
     this.avisoDaSegundaLimpa.set(null);

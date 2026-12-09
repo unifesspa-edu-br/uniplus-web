@@ -23,6 +23,7 @@ import {
   campoDe,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
+import { observarAvisos } from './avisos-da-pagina.testing';
 
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;
@@ -226,7 +227,7 @@ describe('InscricaoDoCandidatoPage', () => {
   it('anuncia o envio uma vez pela região viva da página', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-    const textos = observarAnuncios(tela);
+    const textos = observarAvisos(tela);
 
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
@@ -369,15 +370,3 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
   });
 });
-
-function observarAnuncios(tela: HTMLElement): string[] {
-  const regiao = tela.querySelector('p.sr-only[aria-live="polite"]');
-  if (!regiao) throw new Error('Região de anúncio não encontrada');
-  const textos: string[] = [];
-  new MutationObserver((mutacoes) => {
-    mutacoes.forEach((_, indice) => {
-      textos.push(mutacoes[indice + 1]?.oldValue ?? regiao.textContent ?? '');
-    });
-  }).observe(regiao, { characterData: true, characterDataOldValue: true, subtree: true });
-  return textos;
-}

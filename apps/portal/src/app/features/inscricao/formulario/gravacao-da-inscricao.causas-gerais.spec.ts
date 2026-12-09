@@ -99,7 +99,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
     gravacao.salvar(formulario);
 
     expect(gravacao.recusaGeral()?.texto).toBe('O período de inscrição terminou.');
-    expect(TestBed.inject(AnuncioDaInscricao).aviso()).toBe(
+    expect(TestBed.inject(AnuncioDaInscricao).aviso().texto).toBe(
       'A inscrição não foi gravada. Leia a mensagem de recusa e tente de novo.',
     );
   });
@@ -127,7 +127,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
       titulo: 'Não conseguimos confirmar a gravação',
       texto: 'O período de inscrição terminou. Confira as respostas e tente de novo.',
     });
-    expect(TestBed.inject(AnuncioDaInscricao).aviso()).toBe(
+    expect(TestBed.inject(AnuncioDaInscricao).aviso().texto).toBe(
       'Não conseguimos confirmar a gravação. Leia a mensagem de recusa e tente de novo.',
     );
   });
@@ -156,7 +156,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
       gravacao.salvar(formulario);
 
       expect(gravacao.recusaGeral()?.texto).toBe('O período de inscrição terminou.');
-      expect(TestBed.inject(AnuncioDaInscricao).aviso()).toBe(
+      expect(TestBed.inject(AnuncioDaInscricao).aviso().texto).toBe(
         'Uma resposta foi recusada. Corrija e tente de novo. Leia também a mensagem de recusa.',
       );
     });
@@ -169,7 +169,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
       gravacao.salvar(formulario);
 
       expect(gravacao.recusaGeral()?.titulo).toBe('Não conseguimos confirmar a gravação');
-      expect(TestBed.inject(AnuncioDaInscricao).aviso()).toBe(
+      expect(TestBed.inject(AnuncioDaInscricao).aviso().texto).toBe(
         'Não conseguimos confirmar a gravação. Leia a mensagem de recusa e tente de novo.',
       );
     });
@@ -200,7 +200,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
 
       gravacao.salvar(formulario);
 
-      expect(TestBed.inject(AnuncioDaInscricao).aviso()).toBe(
+      expect(TestBed.inject(AnuncioDaInscricao).aviso().texto).toBe(
         '2 respostas foram recusadas. Corrija e tente de novo. Leia também a mensagem de recusa.',
       );
     });

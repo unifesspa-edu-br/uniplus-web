@@ -116,7 +116,7 @@ describe('GravacaoDaInscricao: o salvar do rascunho', () => {
     c.gravacao.conflito.set('conflito antigo');
     c.gravacao.recusaGeral.set({ titulo: 'Antiga', texto: 'Recusa antiga' });
     c.gravacao.errosDoServidor.set([{ campo: 'respostas.nome', mensagem: 'Antiga' }]);
-    c.anuncio.definir('Aviso antigo');
+    c.anuncio.dizer('Aviso antigo');
 
     c.gravacao.salvar(c.formulario);
 
@@ -126,7 +126,7 @@ describe('GravacaoDaInscricao: o salvar do rascunho', () => {
     expect(c.gravacao.recusaGeral()).toBeNull();
     expect(c.gravacao.errosDoServidor()).toEqual([]);
     expect(c.escolha.limparRecusas).toHaveBeenCalledTimes(1);
-    expect(c.anuncio.aviso()).toBe('');
+    expect(c.anuncio.aviso().texto).toBe('');
   });
 
   it('adota a inscrição gravada, aplica a avaliação da revisão do pedido e anuncia o rascunho', () => {
@@ -140,7 +140,7 @@ describe('GravacaoDaInscricao: o salvar do rascunho', () => {
 
     expect(c.leitura.adotar).toHaveBeenCalledWith(salva);
     expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(salva.avaliacao, 3);
-    expect(c.anuncio.aviso()).toBe('Rascunho salvo.');
+    expect(c.anuncio.aviso().texto).toBe('Rascunho salvo.');
     expect(c.gravacao.operacao()).toBeNull();
   });
 
@@ -276,7 +276,7 @@ describe('GravacaoDaInscricao: o envio', () => {
     c.gravacao.enviar(c.formulario);
 
     expect(c.gravacao.recibo()).toEqual(RECIBO);
-    expect(c.anuncio.aviso()).toBe('Inscrição enviada. Número 2027-000001.');
+    expect(c.anuncio.aviso().texto).toBe('Inscrição enviada. Número 2027-000001.');
     expect(c.gravacao.operacao()).toBe('enviando');
     expect(c.leitura.adotar).not.toHaveBeenCalled();
 
@@ -361,7 +361,7 @@ describe.each([
     expect(c.leitura.adotar).toHaveBeenCalledWith(relida);
     expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(relida.avaliacao, 3);
     expect(c.gravacao.recusaGeral()).toBeNull();
-    expect(c.anuncio.aviso()).toBe('Rascunho salvo.');
+    expect(c.anuncio.aviso().texto).toBe('Rascunho salvo.');
     expect(c.gravacao.operacao()).toBeNull();
   });
 
@@ -372,7 +372,7 @@ describe.each([
 
     c.gravacao.salvar(c.formulario);
 
-    expect(c.anuncio.aviso()).toBe('Inscrição enviada. Número 2027-000001.');
+    expect(c.anuncio.aviso().texto).toBe('Inscrição enviada. Número 2027-000001.');
   });
 
   it('ETag igual: nada foi gravado, a tela fica como está e a recusa neutra permanece', () => {

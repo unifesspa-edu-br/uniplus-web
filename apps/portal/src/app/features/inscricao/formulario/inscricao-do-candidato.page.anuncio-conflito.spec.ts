@@ -9,6 +9,7 @@ import {
   ok,
   problema,
 } from './inscricao-do-candidato.page.testing';
+import { observarAvisos } from './avisos-da-pagina.testing';
 
 describe('anúncio do conflito', () => {
   let cenario: CenarioDaInscricao;
@@ -17,7 +18,7 @@ describe('anúncio do conflito', () => {
 
   it('anuncia uma vez o texto final com a orientação para as edições divergentes', async () => {
     const tela = await cenario.abrir();
-    const textos = observarAnuncios(tela);
+    const textos = observarAvisos(tela);
     prepararConflitoComEdicao(tela, cenario);
 
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
@@ -29,7 +30,7 @@ describe('anúncio do conflito', () => {
 
   it('anuncia novamente um conflito com o mesmo texto após reler a revisão', async () => {
     const tela = await cenario.abrir();
-    const textos = observarAnuncios(tela);
+    const textos = observarAvisos(tela);
     const gravacao = cenario.fixture.debugElement.injector.get(GravacaoDaInscricao);
     cenario.servico.obter = () => ok(cenario.servico.inscricao);
 
@@ -38,21 +39,9 @@ describe('anúncio do conflito', () => {
 
     const texto =
       'Recarregamos a inscrição. Outra janela alterou suas respostas. Confira e tente novamente.';
-    expect(textos).toEqual([texto, '', texto]);
+    expect(textos).toEqual([texto, texto]);
   });
 });
-
-function observarAnuncios(tela: HTMLElement): string[] {
-  const regiao = tela.querySelector('p.sr-only[aria-live="polite"]');
-  if (!regiao) throw new Error('Região de anúncio não encontrada');
-  const textos: string[] = [];
-  new MutationObserver((mutacoes) => {
-    mutacoes.forEach((_, indice) => {
-      textos.push(mutacoes[indice + 1]?.oldValue ?? regiao.textContent ?? '');
-    });
-  }).observe(regiao, { characterData: true, characterDataOldValue: true, subtree: true });
-  return textos;
-}
 
 function prepararConflitoComEdicao(tela: HTMLElement, cenario: CenarioDaInscricao): void {
   campoDe(tela, 'NOME').value = 'Resposta da tela';

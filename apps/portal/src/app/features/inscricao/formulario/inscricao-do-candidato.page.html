@@ -10,7 +10,7 @@
   [level]="1"
 />
 
-<p class="sr-only" aria-live="polite">{{ anuncio.aviso() }}</p>
+<insc-regiao-de-aviso [aviso]="anuncio.aviso()" />
 
 <ui-falha-de-leitura titulo="Não foi possível abrir a inscrição" [leitura]="acompanhamento" />
 
