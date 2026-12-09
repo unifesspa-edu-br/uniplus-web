@@ -1,10 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, Injector, input } from '@angular/core';
-import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+} from '@angular/core';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { focarAposRenderizarSeSemFoco } from '../foco-apos-renderizar';
-import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 import type { Deslocamento } from './reconciliar-anexos';
 
 /**
@@ -19,35 +25,33 @@ import type { Deslocamento } from './reconciliar-anexos';
   host: { class: 'anexos-edital__ordem' },
 })
 export class OrdemDoAnexoComponent {
-  readonly alteracoes = inject(AlteracoesDaListaDeAnexos);
-  private readonly permissoes = inject(PermissoesService);
+  readonly troca = inject(TrocaDeOrdemDosAnexos);
   private readonly anuncio = inject(AnuncioDaConclusao);
   private readonly injector = inject(Injector);
 
   readonly anexo = input.required<AnexoDoEdital>();
-  /** Começa em 1. */
-  readonly posicao = input.required<number>();
-  readonly total = input.required<number>();
   readonly bloqueado = input(false);
-
-  podePublicar(): boolean {
-    return this.permissoes.tem(PERMISSAO.selecao.processosPublicar);
-  }
+  readonly posicaoNaLista = computed(() => this.troca.posicaoDoAnexo(this.anexo().id));
+  readonly nomeExibido = computed(() => this.anexo().nome || this.anexo().nomeArquivo);
 
   indisponivel(deslocamento: Deslocamento): boolean {
-    const destino = this.posicao() + deslocamento;
     return (
-      this.bloqueado() || this.alteracoes.trocandoOrdem() || destino < 1 || destino > this.total()
+      this.bloqueado() ||
+      this.troca.trocando() ||
+      !this.troca.podeMover(this.anexo().id, deslocamento)
     );
   }
 
   async mover(deslocamento: Deslocamento, idDoBotao: string): Promise<void> {
     if (this.indisponivel(deslocamento)) return;
-    const { id, nome, nomeArquivo } = this.anexo();
-    const destino = this.posicao() + deslocamento;
-    const total = this.total();
-    if (await this.alteracoes.mover(id, deslocamento)) {
-      this.anuncio.anunciar(`${nome || nomeArquivo} agora é o anexo ${destino} de ${total}.`);
+    const id = this.anexo().id;
+    if (await this.troca.mover(id, deslocamento)) {
+      const posicao = this.posicaoNaLista();
+      if (posicao) {
+        this.anuncio.anunciar(
+          `${this.nomeExibido()} agora é o anexo ${posicao.posicao} de ${posicao.total}.`,
+        );
+      }
     }
     focarAposRenderizarSeSemFoco(this.injector, idDoBotao);
   }

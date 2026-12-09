@@ -82,16 +82,26 @@ export function anexoNaoGuardado(anexo: AnexoDoEdital): boolean {
   return !!anexo.envioEmAberto || !anexo.noServidor || anexo.nome !== anexo.noServidor.nome;
 }
 
+type AnexoGuardado = AnexoDoEdital & {
+  noServidor: NonNullable<AnexoDoEdital['noServidor']>;
+  documentoAPublicarId: string;
+};
+
+export function anexosGuardados(anexos: readonly AnexoDoEdital[]): AnexoGuardado[] {
+  return anexos.filter(
+    (anexo): anexo is AnexoGuardado => !!anexo.noServidor && !!anexo.documentoAPublicarId,
+  );
+}
+
 /** O PUT descreve todos os documentos guardados, inclusive os ainda não confirmados. */
 export function pedidoDaListaDeAnexos(
   anexos: readonly AnexoDoEdital[],
 ): DefinirAnexosDoEditalRequest {
   return {
-    anexos: anexos.flatMap((anexo) =>
-      anexo.noServidor && anexo.documentoAPublicarId
-        ? [{ documentoId: anexo.documentoAPublicarId, nome: anexo.nome.trim() }]
-        : [],
-    ),
+    anexos: anexosGuardados(anexos).map((anexo) => ({
+      documentoId: anexo.documentoAPublicarId,
+      nome: anexo.nome.trim(),
+    })),
   };
 }
 
@@ -102,8 +112,8 @@ export function trocarPosicao(
   anexos: readonly AnexoDoEdital[],
   id: string,
   deslocamento: Deslocamento,
-): AnexoDoEdital[] | null {
-  const guardados = anexos.filter((anexo) => anexo.noServidor && anexo.documentoAPublicarId);
+): AnexoGuardado[] | null {
+  const guardados = anexosGuardados(anexos);
   const origem = guardados.findIndex((anexo) => anexo.id === id);
   const destino = origem + deslocamento;
   if (origem < 0 || destino < 0 || destino >= guardados.length) return null;
@@ -135,6 +145,16 @@ export function aplicarRespostaDaLista(
       nome: atual.nome === enviado.nome ? (anexo.noServidor?.nome ?? anexo.nome) : atual.nome,
     };
   });
+}
+
+export function mesmaOrdemDosAnexos(
+  anexos: readonly AnexoDoEdital[],
+  ids: readonly string[],
+): boolean {
+  const guardados = anexosGuardados(anexos);
+  return (
+    guardados.length === ids.length && ids.every((id, posicao) => guardados[posicao]?.id === id)
+  );
 }
 
 /** Compara a lista em tela com a leitura mais recente antes da publicação. */

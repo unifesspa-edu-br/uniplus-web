@@ -8,10 +8,17 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AnexosDoEditalComponent } from './anexos-do-edital.component';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 
 const estado = signal<'nao_lida' | 'lendo' | 'falha' | 'lida'>('nao_lida');
 const retirar = vi.fn();
-const lista = { estado, ler: vi.fn(), reler: vi.fn(), enfileirar: vi.fn() };
+const lista = {
+  estado,
+  ler: vi.fn(),
+  reler: vi.fn(),
+  enfileirar: vi.fn(),
+  podePublicar: () => true,
+};
 const alteracoes = {
   retiradaConcluida: signal(null),
   anuncio: signal(''),
@@ -104,6 +111,7 @@ describe('retirada guardada no servidor', () => {
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,
+        TrocaDeOrdemDosAnexos,
         NumeracaoDasRespostasRecusadas,
         provideHttpClient(),
         { provide: DocumentosEAtosDoProcessoApi, useValue: api },

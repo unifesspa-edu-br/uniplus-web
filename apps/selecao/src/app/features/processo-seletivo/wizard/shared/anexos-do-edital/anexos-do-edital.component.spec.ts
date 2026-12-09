@@ -13,6 +13,7 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { DocumentosEAtosDoProcessoApi, type AnexoDoEditalDto } from '@uniplus/shared-data/selecao';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { documentoConfirmado } from '../anexo-edital/anexo-edital.testing';
@@ -84,6 +85,7 @@ describe('AnexosDoEditalComponent', () => {
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,
+        TrocaDeOrdemDosAnexos,
         NumeracaoDasRespostasRecusadas,
         { provide: PermissoesService, useValue: { tem: () => true } },
         provideHttpClient(withInterceptors([apiResultInterceptor])),

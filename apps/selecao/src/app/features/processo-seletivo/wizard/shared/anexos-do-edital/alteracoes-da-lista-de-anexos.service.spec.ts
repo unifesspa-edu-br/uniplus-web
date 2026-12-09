@@ -13,6 +13,7 @@ import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 
 function dto(id: string, nome = id): AnexoDoEditalDto {
@@ -63,8 +64,14 @@ function cenario() {
   const store = criarStore();
   const api = { definirAnexosDoEdital: vi.fn(), removerDocumentoAPublicar: vi.fn() };
   const lista = {
+    podeEditar: () => store.edicaoPermitida(),
+    podeGravarALista: () => store.edicaoPermitida(),
+    anexos: () => store.draft().publicacao.anexos,
+    atualizar: (anexos: readonly AnexoDoEdital[]) =>
+      store.projetarSecao('publicacao', { anexos: [...anexos] }),
     enfileirar: async <T>(fn: () => Promise<T>) => fn(),
     reler: vi.fn(async () => true),
+    relerNaFila: vi.fn(async () => true),
   };
   configurar(store, api, lista);
   const servico = TestBed.inject(AlteracoesDaListaDeAnexos);
@@ -76,6 +83,7 @@ function configurar(store: ReturnType<typeof criarStore>, api: object, lista: ob
   TestBed.configureTestingModule({
     providers: [
       AlteracoesDaListaDeAnexos,
+      TrocaDeOrdemDosAnexos,
       NumeracaoDasRespostasRecusadas,
       ProblemI18nService,
       { provide: ProcessoSeletivoStore, useValue: store },
@@ -141,7 +149,7 @@ it('guarda todas as recusas em duas posições e na lista, mesmo intercaladas', 
   expect(c.servico.avisoDaLista()).toEqual(['Falha 422', 'anexos', 'anexos[8].nome']);
   c.mudar('a', 'outra');
   expect(c.servico.recusasPorDocumento().get('a')?.[0].aConferir).toBe(true);
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
 });
 
 it.each([503, 403, 404, 413])('mantém nome e impede publicação após falha %i', async (status) => {
@@ -151,7 +159,7 @@ it.each([503, 403, 404, 413])('mantém nome e impede publicação após falha %i
   await c.servico.guardarNomes();
   expect(c.store.draft().publicacao.anexos[0].nome).toBe('novo');
   expect(c.servico.impedimentos()).toContain('Nome ainda não guardado.');
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
 });
 
 it('relê após falha de rede na gravação', async () => {
@@ -159,7 +167,7 @@ it('relê após falha de rede na gravação', async () => {
   c.mudar('a', 'novo');
   c.api.definirAnexosDoEdital.mockReturnValue(throwError(() => new Error('rede')));
   await c.servico.guardarNomes();
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
   expect(c.servico.impedimentos()).not.toEqual([]);
 });
 
@@ -172,7 +180,7 @@ it('retira com 204 e expõe o item retirado para limpar a memória e anunciar', 
   expect(c.store.draft().publicacao.anexos.map((a) => a.id)).toEqual(['b']);
   expect(c.servico.retiradaConcluida()?.id).toBe('a');
   expect(c.servico.anuncio()).toBe('Anexo a retirado.');
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
 });
 
 it.each([404, 409, 422])('mantém anexo e relê após recusa %i na retirada', async (status) => {
@@ -182,7 +190,7 @@ it.each([404, 409, 422])('mantém anexo e relê após recusa %i na retirada', as
   expect(c.store.draft().publicacao.anexos[0].retirando).toBe(false);
   expect(c.servico.avisoDaLista()).toEqual([`Falha ${status}`]);
   expect(c.servico.impedimentos()).toEqual([]);
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
 });
 
 it('limpa o aviso da retirada após nova tentativa bem-sucedida', async () => {
@@ -202,7 +210,7 @@ it('mantém o anexo em falha de rede na retirada', async () => {
   await c.servico.retirar('a');
   expect(c.store.draft().publicacao.anexos).toHaveLength(2);
   expect(c.servico.avisoDaLista()).not.toEqual([]);
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
 });
 
 it('retira localmente anexo sem documento e relê', async () => {
@@ -213,7 +221,7 @@ it('retira localmente anexo sem documento e relê', async () => {
   await c.servico.retirar('a');
   expect(c.api.removerDocumentoAPublicar).not.toHaveBeenCalled();
   expect(c.store.draft().publicacao.anexos).toEqual([]);
-  expect(c.lista.reler).toHaveBeenCalledOnce();
+  expect(c.lista.relerNaFila).toHaveBeenCalledOnce();
 });
 
 it('descarta resposta após troca de processo', async () => {
@@ -252,7 +260,8 @@ it('libera após retirar o único anexo com nome pendente e reler', async () => 
   await c.servico.guardarNomes();
   await c.servico.retirar('a');
   expect(c.servico.impedimentos()).toEqual([]);
-  expect(c.lista.reler).toHaveBeenCalledTimes(2);
+  expect(c.lista.relerNaFila).toHaveBeenCalledTimes(2);
+  expect(c.lista.reler).not.toHaveBeenCalled();
 });
 
 it('mantém o bloqueio se a leitura após retirada falha e permite recuperar', async () => {
@@ -260,16 +269,14 @@ it('mantém o bloqueio se a leitura após retirada falha e permite recuperar', a
   c.mudar('a', 'novo');
   c.api.definirAnexosDoEdital.mockReturnValue(of(falha(503)));
   c.api.removerDocumentoAPublicar.mockReturnValue(of({ ok: true }));
-  c.lista.reler
-    .mockResolvedValueOnce(true)
-    .mockResolvedValueOnce(false)
-    .mockResolvedValueOnce(true);
+  c.lista.relerNaFila.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
   await c.servico.guardarNomes();
   await c.servico.retirar('a');
   expect(c.servico.impedimentos()).toContain('Nome ainda não guardado.');
   await c.servico.guardarNomes();
   expect(c.servico.impedimentos()).toEqual([]);
-  expect(c.lista.reler).toHaveBeenCalledTimes(3);
+  expect(c.lista.relerNaFila).toHaveBeenCalledTimes(2);
+  expect(c.lista.reler).toHaveBeenCalledOnce();
 });
 
 it('inclui no aviso as recusas de documento que deixou de existir em ordem', async () => {

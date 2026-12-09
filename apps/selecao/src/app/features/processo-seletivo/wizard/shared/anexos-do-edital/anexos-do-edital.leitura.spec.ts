@@ -8,10 +8,12 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AnexosDoEditalComponent } from './anexos-do-edital.component';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 
 const estado = signal<'nao_lida' | 'lendo' | 'falha' | 'lida'>('nao_lida');
 const retirar = vi.fn();
 const lista = {
+  podePublicar: () => true,
   estado,
   erro: signal('O servidor não está respondendo no momento.'),
   ler: vi.fn(),
@@ -42,6 +44,10 @@ beforeEach(() => {
       { provide: SELECAO_BASE_PATH, useValue: 'http://localhost:5000' },
       { provide: ListaDeAnexosDoRascunho, useValue: lista },
       { provide: AlteracoesDaListaDeAnexos, useValue: alteracoes },
+      {
+        provide: TrocaDeOrdemDosAnexos,
+        useValue: { trocando: signal(false), posicaoDoAnexo: () => null, podeMover: () => false },
+      },
     ],
   });
 });
@@ -251,6 +257,7 @@ describe('leitura da lista do servidor', () => {
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,
+        TrocaDeOrdemDosAnexos,
         NumeracaoDasRespostasRecusadas,
         provideHttpClient(),
         { provide: DocumentosEAtosDoProcessoApi, useValue: api },
