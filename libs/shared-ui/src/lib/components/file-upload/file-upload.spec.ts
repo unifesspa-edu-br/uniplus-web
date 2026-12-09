@@ -185,8 +185,9 @@ describe('FileUploadComponent', () => {
 
     expect(component.selectedFile()).toBeNull();
     expect(component.errors()[0]).toBe(
-      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
+      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF.',
     );
+    expect(component.errors()[0]).not.toContain('foto.png');
   });
 
   it('respeita o maxSizeMb configurado pelo consumidor', () => {
@@ -215,7 +216,7 @@ describe('FileUploadComponent', () => {
     pickFile(fixture, GIF_FILE());
 
     expect(component.errors()[0]).toBe(
-      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
+      'Este arquivo não está em um formato aceito. Envie um arquivo em PDF.',
     );
   });
 

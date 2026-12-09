@@ -109,7 +109,7 @@ describe('Envio do arquivo de um documento exigido', () => {
 
     expect(envio.enviar).not.toHaveBeenCalled();
     expect(tela.querySelector('[role="alert"]')?.textContent).toContain(
-      'foto.png: Este arquivo não está em um formato aceito. Envie um arquivo em PDF ou converta o arquivo atual para um desses formatos.',
+      'foto.png: Este arquivo não está em um formato aceito. Envie um arquivo em PDF.',
     );
   });
 
