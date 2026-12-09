@@ -1,7 +1,7 @@
 <div class="formulario-candidato">
-  <p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
+  <insc-regiao-de-aviso [aviso]="anuncio()" />
   <!-- Fora da seção dela: a resposta que muda a avaliação é dada em outra seção. -->
-  <p class="sr-only" aria-live="polite">{{ anuncioDaAvaliacao() }}</p>
+  <insc-regiao-de-aviso [aviso]="anuncioDaAvaliacao()" />
 
   @if (recusa(); as erro) {
   <ui-alert variant="danger" heading="As regras do formulário não podem ser interpretadas">
