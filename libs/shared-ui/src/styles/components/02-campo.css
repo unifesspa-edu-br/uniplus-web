@@ -34,6 +34,9 @@
 ui-recusa-do-campo .field__error {
   flex-wrap: wrap;
   column-gap: var(--space-3);
+}
+ui-recusa-do-campo .field__error,
+.uni-uploader .field__error {
   overflow-wrap: anywhere;
 }
 
