@@ -137,7 +137,7 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
 
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(tela.querySelector(TITULO_ACADEMICO));
-    expect(tela.querySelector('p.sr-only[aria-live="polite"]')?.textContent).toBe(
+    expect(tela.querySelector('insc-regiao-de-aviso')?.textContent).toBe(
       'Formulário 2 de 2: Dados acadêmicos.',
     );
   });

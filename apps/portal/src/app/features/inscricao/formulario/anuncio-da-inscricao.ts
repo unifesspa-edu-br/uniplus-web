@@ -1,24 +1,17 @@
-import { Injectable, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { type AvisoAoLeitorDeTela, proximoAviso } from '@uniplus/shared-inscricao/formulario';
 
-/**
- * O que o leitor de tela ouve na região viva da inscrição: o resultado de salvar e enviar, a recusa e
- * o aviso de que a 2ª opção foi limpa. Provido pela página, porque a região é uma só.
- */
+/** O resultado das ações da inscrição, anunciado pela região única da página. */
 @Injectable()
 export class AnuncioDaInscricao {
-  private readonly injector = inject(Injector);
+  private readonly estado = signal<AvisoAoLeitorDeTela>(proximoAviso(''));
+  readonly aviso = this.estado.asReadonly();
 
-  private readonly texto = signal('');
-  readonly aviso = this.texto.asReadonly();
-
-  /** Troca o texto da região viva. */
-  definir(mensagem: string): void {
-    this.texto.set(mensagem);
+  dizer(texto: string): void {
+    this.estado.update((atual) => proximoAviso(texto, atual));
   }
 
-  /** Repete o aviso para o leitor de tela mesmo quando o texto é o mesmo da tentativa anterior. */
-  repetir(mensagem: string): void {
-    this.texto.set('');
-    afterNextRender(() => this.texto.set(mensagem), { injector: this.injector });
+  limpar(): void {
+    this.estado.update((atual) => proximoAviso('', atual));
   }
 }

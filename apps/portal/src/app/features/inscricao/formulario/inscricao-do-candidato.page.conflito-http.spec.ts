@@ -79,7 +79,7 @@ describe('Resposta HTTP de conflito da inscrição', () => {
     const alerta = tela.querySelector('ui-alert[heading="A inscrição foi atualizada"]');
     expect(alerta?.textContent).toContain(mensagem);
     expect(alerta?.querySelector('[role="alert"], [aria-live]')).toBeNull();
-    expect(tela.querySelector('p.sr-only[aria-live="polite"]')?.textContent).toBe(mensagem);
+    expect(tela.querySelector('insc-regiao-de-aviso')?.textContent).toBe(mensagem);
     expect(tela.textContent).not.toContain('Não conseguimos confirmar a gravação');
   });
 });

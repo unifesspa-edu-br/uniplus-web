@@ -17,6 +17,7 @@ import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
   AGUARDE_A_VERIFICACAO,
   FormularioDoCandidatoComponent,
+  RegiaoDeAvisoComponent,
   localizarCampo,
   type PassoPrefixado,
   type ValorJson,
@@ -76,6 +77,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
     EscolhaDoCursoComponent,
     FalhaDeLeituraComponent,
     FormularioDoCandidatoComponent,
+    RegiaoDeAvisoComponent,
     IndicadorDaLeituraDirective,
     PageHeaderComponent,
     RouterLink,
@@ -322,13 +324,16 @@ export class InscricaoDoCandidatoPage implements OnInit {
   protected readonly valoresDoGrupoDoAviso = valoresDoGrupoDoAviso;
   protected readonly valorGravadoDoAviso = valorGravadoDoAviso;
 
-  /** Troca de formulário: o foco vai ao título dele e a região viva anuncia a posição. */
+  /**
+   * Troca de formulário: o foco vai ao título dele e a área de aviso ao leitor de tela anuncia a
+   * posição.
+   */
   protected escolherFormulario(indice: number): void {
     const formularios = this.formularios();
     const destino = formularios[indice];
     if (destino === undefined) return;
     this.preenchimento.irAoFormulario(destino.codigo, () => this.focarOTitulo(destino.codigo));
-    this.anuncio.repetir(`Formulário ${indice + 1} de ${formularios.length}: ${destino.titulo}.`);
+    this.anuncio.dizer(`Formulário ${indice + 1} de ${formularios.length}: ${destino.titulo}.`);
   }
 
   private focarOTitulo(codigo: string): void {
