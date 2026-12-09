@@ -40,10 +40,31 @@ function enviarRequisicaoHttp(
     (resposta) => encaminharRespostaHttp(resposta, saida),
   );
   requisicao.on('error', () => saida.destroy());
+  acompanharInterrupcaoHttp(entrada, saida, requisicao);
   entrada.pipe(requisicao);
 }
 
+function acompanharInterrupcaoHttp(
+  entrada: http.IncomingMessage,
+  saida: http.ServerResponse,
+  requisicao: http.ClientRequest,
+): void {
+  entrada.on('error', () => requisicao.destroy());
+  entrada.on('aborted', () => requisicao.destroy());
+  saida.on('error', () => requisicao.destroy());
+  saida.on('close', () => {
+    if (!saida.writableFinished) requisicao.destroy();
+  });
+}
+
 function encaminharRespostaHttp(resposta: http.IncomingMessage, saida: http.ServerResponse): void {
+  resposta.on('error', () => saida.destroy());
+  resposta.on('close', () => {
+    if (!resposta.complete) saida.destroy();
+  });
+  saida.on('close', () => {
+    if (!saida.writableFinished) resposta.destroy();
+  });
   saida.writeHead(resposta.statusCode ?? 502, resposta.headers);
   resposta.pipe(saida);
 }
@@ -68,6 +89,12 @@ function abrirConexaoRemota(destino: URL, cliente: Duplex, inicial: Buffer): voi
   const remoto = net.connect(Number(destino.port || 443), destino.hostname.replace(/^\[|\]$/g, ''));
   remoto.on('error', () => cliente.destroy());
   cliente.on('error', () => remoto.destroy());
+  remoto.on('close', () => {
+    if (!remoto.readableEnded) cliente.destroy();
+  });
+  cliente.on('close', () => {
+    if (!cliente.readableEnded) remoto.destroy();
+  });
   remoto.on('connect', () => estabelecerTunel(cliente, remoto, inicial));
 }
 
