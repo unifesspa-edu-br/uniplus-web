@@ -29,8 +29,7 @@
   gap: var(--space-1);
 }
 
-.sel-processo .anexos-edital__nome,
-.sel-processo .anexos-edital__dados .field__hint {
+.anexos-edital {
   overflow-wrap: anywhere;
 }
 
