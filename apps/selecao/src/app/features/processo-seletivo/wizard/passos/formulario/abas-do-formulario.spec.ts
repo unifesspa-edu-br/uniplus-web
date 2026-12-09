@@ -92,7 +92,7 @@ describe('as abas do passo Formulários', () => {
     const [aba] = abasDoFormulario(entrada([laudo()], { textos }));
 
     expect(aba.recusada).toBe(true);
-    expect(aba.recusaDaRemocao).toBe('Não pode.');
+    expect(aba.recusaDaRemocao).toBe(`O formulário ${aba.nome} não foi removido. Não pode.`);
     expect(aba.modelos.map((modelo) => modelo.id)).toEqual(['b']);
     expect(aba.modeloEscolhido).toBe('');
   });

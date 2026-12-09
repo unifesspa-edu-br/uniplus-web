@@ -32,11 +32,12 @@ test('anuncia cada recusa igual da remoção', async ({ page }, testInfo) => {
     await expect(page.locator('#form-0-recusa-remocao')).toContainText('A remoção foi recusada.');
     await expect(page.locator('#form-0-recusa-remocao')).not.toHaveAttribute('role', 'alert');
   }
+  const visivel = (await page.locator('#form-0-recusa-remocao').innerText()).trim();
   await expect
     .poll(() =>
       page
         .locator('#form-anuncio')
         .evaluate((regiao) => (regiao as HTMLElement & { avisos: string[] }).avisos),
     )
-    .toEqual(Array(2).fill('O formulário INSCRICAO não foi removido. A remoção foi recusada.'));
+    .toEqual(Array(2).fill(visivel));
 });

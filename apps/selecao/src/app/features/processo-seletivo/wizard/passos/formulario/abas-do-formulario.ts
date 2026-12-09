@@ -86,7 +86,7 @@ function abaDo(formulario: FormularioNoRascunho, entrada: EntradaDasAbas) {
   const declarado = comoDeclarado(formulario, faseDaAba.fase, decisao);
   const ehInscricao = ehDaInscricao(declarado, faseDaAba.faseEscolhida);
   return {
-    ...identificacaoDaAba(declarado, faseDaAba.nomeDaFase, ehInscricao),
+    ...identificacaoERecusas(declarado, faseDaAba.nomeDaFase, ehInscricao, entrada.textos),
     ...faseDaAba,
     ...decisao,
     ...textosDaAba(entrada.textos, formulario, faseDaAba.faseEscolhida, decisao.obrigatorio),
@@ -94,6 +94,16 @@ function abaDo(formulario: FormularioNoRascunho, entrada: EntradaDasAbas) {
     ...dadosDaAba(entrada, formulario, ehInscricao),
     ...conteudoDaAba(entrada, formulario),
   };
+}
+
+function identificacaoERecusas(
+  formulario: FormularioNoRascunho,
+  nomeDaFase: string | null,
+  ehInscricao: boolean,
+  textos: TextosDasAbas,
+) {
+  const identificacao = identificacaoDaAba(formulario, nomeDaFase, ehInscricao);
+  return { ...identificacao, ...recusasDaAba(textos, formulario.codigo, identificacao.nome) };
 }
 
 /** Os ids da aba: o lugar do formulário no rascunho dá o trecho estável, que não muda com o código. */
@@ -185,14 +195,15 @@ function textosDaAba(
   const { codigo } = formulario;
   return {
     recusas: textos.recusasDaGravacao.get(codigo) ?? null,
-    ...recusasDaAba(textos, codigo),
     ...modelosDaAba(textos, codigo, fase, obrigatorio),
     resumoDaAplicacao: textos.resumosDaAplicacao.get(codigo) ?? null,
   };
 }
 
-function recusasDaAba(textos: TextosDasAbas, codigo: string) {
-  const recusaDaRemocao = textos.recusasDaRemocao.get(codigo) ?? null;
+function recusasDaAba(textos: TextosDasAbas, codigo: string, nome: string) {
+  const motivo = textos.recusasDaRemocao.get(codigo);
+  const recusaDaRemocao =
+    motivo === undefined ? null : `O formulário ${nome} não foi removido. ${motivo}`;
   const recusaDaAplicacao = textos.recusasDaAplicacao.get(codigo) ?? null;
   const recusada = [recusaDaRemocao, recusaDaAplicacao].some((recusa) => recusa !== null);
   return {

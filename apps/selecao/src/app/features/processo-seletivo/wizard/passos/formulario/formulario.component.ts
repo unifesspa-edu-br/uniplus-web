@@ -293,7 +293,7 @@ export class FormularioPassoComponent {
     const desfecho = await this.remocao.confirmar();
     if (desfecho === null) return;
 
-    this.anuncio.dizer(anuncioDaRemocao(desfecho));
+    this.anuncio.dizer(anuncioDaRemocao(desfecho, this.abas()));
     if (desfecho.recusa !== null) return;
     this.gravacao.esquecerRecusasDa(desfecho.codigo);
     this.selecionarAba('');

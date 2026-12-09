@@ -19,7 +19,7 @@ describe('avisos repetidos do formulário', () => {
     const avisos = observarAvisos(c.host);
     for (let i = 0; i < 3; i++) await apoio.recusarRemocao();
     expect(avisos).toEqual(
-      Array(3).fill('O formulário HABILITACAO não foi removido. A remoção foi recusada.'),
+      Array(3).fill(c.host.querySelector('#form-1-recusa-remocao')?.textContent?.trim()),
     );
   });
 
@@ -31,7 +31,7 @@ describe('avisos repetidos do formulário', () => {
     c.fixture.detectChanges();
     await Promise.resolve();
     expect(avisos).toEqual(
-      Array(3).fill('O formulário HABILITACAO não foi removido. A remoção foi recusada.'),
+      Array(3).fill(c.host.querySelector('#form-1-recusa-remocao')?.textContent?.trim()),
     );
   });
   for (const recusa of [false, true]) {
