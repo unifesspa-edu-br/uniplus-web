@@ -113,6 +113,7 @@ export { DocumentoComponent } from './documento/documento';
 export {
   SecaoDeDocumentoComponent,
   type UiLarguraDaSecao,
+  type UiQuebraDePaginaDaSecao,
   type UiNivelDaSecao,
 } from './documento/secao-de-documento';
 export { CodigoDeVerificacaoComponent } from './codigo-de-verificacao/codigo-de-verificacao';

@@ -24,7 +24,12 @@ import { SecaoDeDocumentoComponent } from './secao-de-documento';
         </ui-lista-de-dados>
       </ui-secao-de-documento>
     </ui-secao-de-documento>
-    <ui-secao-de-documento id="inteira" titulo="Inteira" largura="inteira" />
+    <ui-secao-de-documento
+      id="inteira"
+      titulo="Inteira"
+      largura="inteira"
+      quebraDePagina="permitida"
+    />
   `,
 })
 class SecoesDeTeste {
@@ -54,6 +59,18 @@ describe('SecaoDeDocumentoComponent', () => {
 
     expect(inteira(tela, 'com-grupo')).toBe(true);
     expect(inteira(tela, 'inteira')).toBe(true);
+  });
+
+  it('permite a quebra quando solicitada e evita por padrão', () => {
+    const fixture = TestBed.createComponent(SecoesDeTeste);
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+    expect(
+      tela.querySelector('#inteira')?.classList.contains('secao-de-documento--quebra-permitida'),
+    ).toBe(true);
+    expect(
+      tela.querySelector('#pares')?.classList.contains('secao-de-documento--quebra-permitida'),
+    ).toBe(false);
   });
 
   it('o título fica no nível pedido, e a seção de dentro um nível abaixo', () => {

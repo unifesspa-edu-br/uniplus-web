@@ -1,6 +1,6 @@
 @let c = comprovante();
 <ui-secao-de-documento titulo="Candidato" largura="inteira">
-  <ui-lista-de-dados [colunas]="2">
+  <ui-lista-de-dados variante="em-linha">
     @if (c.candidato.usaNomeSocial) {
       <ng-template uiDado rotulo="Uso do nome social" valor="Sim"></ng-template>
     }
@@ -121,13 +121,13 @@
 </ui-secao-de-documento>
 
 @if (c.formulario.secoes.length > 0 || c.formulario.derivados.length > 0) {
-  <ui-secao-de-documento
-    titulo="Respostas da inscrição"
-    largura="inteira"
-    class="comprovante__respostas"
-  >
+  <ui-secao-de-documento titulo="Respostas da inscrição" largura="inteira">
     @for (secao of c.formulario.secoes; track $index) {
-      <ui-secao-de-documento [titulo]="secao.titulo ?? 'Outras informações'" [nivel]="3">
+      <ui-secao-de-documento
+        [titulo]="secao.titulo ?? 'Outras informações'"
+        [nivel]="3"
+        quebraDePagina="permitida"
+      >
         @if (secao.itens.length > 0) {
           <insc-itens-do-comprovante [itens]="secao.itens" />
         }
@@ -143,7 +143,7 @@
       </ui-secao-de-documento>
     }
     @if (c.formulario.derivados.length > 0) {
-      <ui-secao-de-documento titulo="Calculado pelo sistema" [nivel]="3">
+      <ui-secao-de-documento titulo="Calculado pelo sistema" [nivel]="3" quebraDePagina="permitida">
         <insc-itens-do-comprovante [itens]="c.formulario.derivados" />
       </ui-secao-de-documento>
     }

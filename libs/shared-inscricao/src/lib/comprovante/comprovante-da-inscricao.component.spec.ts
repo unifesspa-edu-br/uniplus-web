@@ -2,7 +2,11 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import type {
+  ExibicaoDoValorDoItemCodigo,
+  FormaDoValorDoItemCodigo,
+  ComprovanteDaInscricaoDto,
+} from '@uniplus/shared-data/selecao';
 import { cpfRevelavel } from '@uniplus/shared-utils';
 
 import { ComprovanteDaInscricaoComponent } from './comprovante-da-inscricao.component';
@@ -39,6 +43,8 @@ function montar(alteracoes: Partial<ComprovanteDaInscricaoDto['inscricao']> = {}
   return { fixture, tela: fixture.nativeElement as HTMLElement };
 }
 
+const SECAO_DE_DADOS = { codigo: 'DADOS', titulo: 'Dados', itens: [], grupos: [] };
+
 const MODALIDADES = [
   { codigo: 'ZZ_TESTE', nome: 'Modalidade de teste Alfa', ordem: 0 },
   { codigo: 'ZZ_SEM_NOME', nome: '', ordem: 1 },
@@ -59,6 +65,90 @@ function comprovanteComModalidades(
 }
 
 describe('ComprovanteDaInscricaoComponent', () => {
+  it('começa pelo cartão do candidato', () => {
+    expect(montar().tela.querySelector('h2')?.textContent?.trim()).toBe('Candidato');
+  });
+
+  it('os cartões principais ocupam a largura inteira, inclusive os condicionais', () => {
+    const { fixture, tela } = montar();
+    const base = comprovanteBase();
+    fixture.componentInstance.comprovante.set({
+      ...base,
+      inscricao: {
+        ...base.inscricao,
+        cancelamento: { canceladaEm: '2026-11-08T01:32:05Z', motivo: null, aviso: '' },
+      },
+      formulario: {
+        secoes: [SECAO_DE_DADOS],
+        derivados: [],
+        termosAceitos: [
+          { codigo: 'T', nome: 'Termo', versaoId: 'v', hashVersao: 'h', formularioCodigo: 'I' },
+        ],
+        documentos: [
+          {
+            nome: 'Laudo',
+            integrante: null,
+            obrigatorio: true,
+            situacao: 'Atendido',
+            consequenciaDoDescumprimento: null,
+            arquivos: [],
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    const titulos = [...tela.querySelectorAll('h2')];
+    expect(titulos.map((titulo) => titulo.textContent?.trim())).toEqual(
+      expect.arrayContaining([
+        'Candidato',
+        'Medicina 2027',
+        'Cancelamento',
+        'Inscrição',
+        'Modalidades de concorrência',
+        'Respostas da inscrição',
+        'Documentos enviados',
+        'Termos aceitos',
+        'Código de verificação',
+        'Prazo para correção',
+      ]),
+    );
+    expect(
+      titulos.every((titulo) =>
+        titulo.parentElement?.classList.contains('secao-de-documento--inteira'),
+      ),
+    ).toBe(true);
+  });
+
+  it('permite a quebra das seções de respostas e dos cálculos', () => {
+    const { fixture, tela } = montar();
+    const base = comprovanteBase();
+    fixture.componentInstance.comprovante.set({
+      ...base,
+      formulario: {
+        ...base.formulario,
+        secoes: [SECAO_DE_DADOS],
+        derivados: [
+          {
+            rotulo: 'Resultado',
+            descricao: '',
+            tipo: { codigo: 'TEXTO' as FormaDoValorDoItemCodigo, rotulo: 'Texto' },
+            componente: { codigo: 'PADRAO' as ExibicaoDoValorDoItemCodigo, rotulo: 'Padrão' },
+            valor: 'Sim',
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    const titulos = [...tela.querySelectorAll('h3')];
+    for (const nome of ['Dados', 'Calculado pelo sistema']) {
+      expect(
+        titulos
+          .find((titulo) => titulo.textContent?.trim() === nome)
+          ?.parentElement?.classList.contains('secao-de-documento--quebra-permitida'),
+      ).toBe(true);
+    }
+  });
+
   it('mostra o processo, o número da inscrição e o instante do envio no fuso da API', () => {
     const { tela } = montar();
     const texto = tela.textContent ?? '';

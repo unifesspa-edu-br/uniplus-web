@@ -87,11 +87,16 @@
   }
   /*
    * No papel o corpo é fluxo de blocos, e não grade: a grade não se parte bem entre páginas.
-   * Só a seção sem seção dentro fica inteira numa página; a que agrupa outras se parte entre elas.
+   * A seção sem seção dentro fica inteira, salvo quando permite quebra; a que agrupa outras se parte entre elas.
    */
   .documento__corpo,
+  .secao-de-documento,
   .secao-de-documento__corpo {
     display: block;
+  }
+  /* Em bloco, e não em grade, o título que não se separa do conteúdo vale na quebra de página. */
+  .secao-de-documento__titulo + .secao-de-documento__corpo {
+    margin-block-start: 3mm;
   }
   /*
    * Marca d'água: o elemento fixo se repete em todas as folhas sem ocupar espaço. Fica por cima do
@@ -133,13 +138,8 @@
     border-radius: 0;
     background: transparent;
   }
-  .secao-de-documento:not(:has(.secao-de-documento)) {
+  .secao-de-documento:not(:has(.secao-de-documento), .secao-de-documento--quebra-permitida) {
     break-inside: avoid;
-  }
-  /* Respostas podem ocupar várias folhas; deixe o cartão externo e seus blocos internos fluírem. */
-  .comprovante__respostas,
-  .comprovante__respostas > .secao-de-documento__corpo > .secao-de-documento {
-    break-inside: auto;
   }
   .secao-de-documento--interna {
     padding: 2mm 0 0;
@@ -160,6 +160,9 @@
   }
   .documento .lista-de-dados {
     gap: 2mm;
+  }
+  .documento .lista-de-dados--em-linha {
+    column-gap: 6mm;
   }
   .documento .dado {
     gap: 0.5mm;
