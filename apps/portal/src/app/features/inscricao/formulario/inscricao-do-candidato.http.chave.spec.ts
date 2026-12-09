@@ -49,9 +49,11 @@ describe('InscricaoDoCandidatoHttp: Idempotency-Key do envio', () => {
     desfecho: Desfecho,
     request = REQUEST,
     processo = PROCESSO,
+    eTag = '"i:1"',
   ): Promise<string> => {
-    const resultado = firstValueFrom(servico.submeter(processo, structuredClone(request), '"i:1"'));
+    const resultado = firstValueFrom(servico.submeter(processo, structuredClone(request), eTag));
     const req = controller.expectOne(envioDe(processo));
+    expect(req.request.headers.get('If-Match')).toBe(eTag);
     const chave = req.request.headers.get('Idempotency-Key') ?? '';
     expect(chave).not.toBe('');
     if (desfecho === 'sem_resposta') {
@@ -78,6 +80,15 @@ describe('InscricaoDoCandidatoHttp: Idempotency-Key do envio', () => {
     const repeticao = await enviar('sucesso');
 
     expect(repeticao).toBe(primeira);
+  });
+
+  it('troca a chave para a mesma inscrição com outra versão', async () => {
+    const falha = { status: 500, code: 'uniplus.teste.falha' };
+    const primeira = await enviar(falha);
+    const repeticao = await enviar(falha);
+    const novaVersao = await enviar(falha, REQUEST, PROCESSO, '"i:2"');
+    expect(repeticao).toBe(primeira);
+    expect(novaVersao).not.toBe(primeira);
   });
 
   it('troca a chave quando a espera pela vez do processo se esgotou, porque a API guardou a recusa', async () => {

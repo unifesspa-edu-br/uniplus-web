@@ -18,8 +18,8 @@ export class InscricaoDoCandidatoHttp extends InscricaoDoCandidatoService {
   private readonly api = inject(InscricoesApi);
 
   /**
-   * A chave se repete enquanto o resultado não chega, para o reenvio não gerar outro comprovante, mas só
-   * vale para o mesmo processo e corpo: a API recusa a mesma chave com outro corpo (`body_mismatch`).
+   * A chave identifica processo, corpo e versão: uma versão nova não pode receber o comprovante
+   * guardado para uma tentativa anterior.
    */
   private readonly chaveDoEnvio = new ChaveDeSubstituicao();
 
@@ -51,7 +51,7 @@ export class InscricaoDoCandidatoHttp extends InscricaoDoCandidatoService {
     request: InscricaoRequest,
     eTag: string,
   ): Observable<ApiResult<ReciboDaInscricaoDto>> {
-    const contexto = this.chaveDoEnvio.contextoPara([processoId, request]);
+    const contexto = this.chaveDoEnvio.contextoPara([processoId, request, eTag]);
     return this.api.submeter(processoId, request, eTag, contexto).pipe(
       tap((resultado) => {
         if (resultado.ok) this.chaveDoEnvio.renovar();

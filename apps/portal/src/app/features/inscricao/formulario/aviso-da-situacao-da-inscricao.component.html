@@ -20,8 +20,10 @@
         }
         @case ('enviada') {
           @if (inscricao(); as item) {
-            <ui-alert variant="success" heading="Sua inscrição está enviada" [dynamic]="false">
-              <p>Número da inscrição: {{ item.numero }}.</p>
+            <ui-alert variant="success" heading="Inscrição enviada" [dynamic]="false">
+              @if (item.numero) {
+                <p>Número da inscrição: {{ item.numero }}</p>
+              }
               @if (item.numeroDoComprovante !== null) {
                 <p>
                   <a [routerLink]="caminhoDoComprovante(item)">Ver o comprovante do último envio</a>

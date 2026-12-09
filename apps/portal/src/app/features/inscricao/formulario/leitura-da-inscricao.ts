@@ -63,7 +63,7 @@ export interface InscricaoCarregada {
 }
 
 /** Por que a página precisa ser recarregada, quando precisa. */
-export type MotivoDoRecarregar = 'envio' | 'incerta';
+export type MotivoDoRecarregar = 'envio' | 'incerta' | 'espera';
 
 type EstadoDaLeitura = 'carregando' | 'erro' | 'pronto';
 

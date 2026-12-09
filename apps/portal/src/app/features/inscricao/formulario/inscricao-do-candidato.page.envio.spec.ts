@@ -10,6 +10,8 @@ import {
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from './inscricao-do-candidato.testing';
+import { MinhasInscricoesService } from '../minhas-inscricoes.service';
+import { itemSimulado } from './minhas-inscricoes.testing';
 import {
   ok,
   problema,
@@ -255,12 +257,36 @@ describe('InscricaoDoCandidatoPage', () => {
 
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
-    expect(tela.querySelector('[aria-live]')?.textContent).toBe(
-      'Inscrição enviada. Número 2027-000001.',
-    );
+    const grupo = tela.querySelector('[role="group"][aria-label="Situação da inscrição"]');
+    expect(document.activeElement).toBe(grupo);
+    const descricao = tela.querySelector(`#${grupo?.getAttribute('aria-describedby')}`);
+    expect(descricao?.textContent).toContain('Inscrição enviada');
+    expect(descricao?.textContent).toContain('2027-000001');
+    expect(tela.querySelector('[aria-live]')?.textContent).toBe('');
     expect(tela.textContent).toContain('Sua inscrição já foi enviada');
     expect(tela.textContent).not.toContain('não foi gravada');
     expect(tela.textContent).not.toContain('Não conseguimos confirmar a gravação');
+  });
+
+  it('anuncia a confirmação quando a lista ainda mostra um rascunho aberto', async () => {
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    const rascunho = itemSimulado(cenario.servico.inscricao);
+    vi.spyOn(TestBed.inject(MinhasInscricoesService), 'listar').mockReturnValue(ok([rascunho]));
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.teste');
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Enviada' },
+      numeroInscricao: '2027-000001',
+      eTag: '"inscricao-1:2"',
+    });
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(tela.querySelector('[aria-label="Situação da inscrição"]')).toBeNull();
+    expect(tela.querySelector('[aria-live]')?.textContent).toBe(
+      'Inscrição enviada. Número 2027-000001.',
+    );
   });
 
   it('o envio que fica sem resposta relê a inscrição, e o reenvio sai com o ETag gravado', async () => {

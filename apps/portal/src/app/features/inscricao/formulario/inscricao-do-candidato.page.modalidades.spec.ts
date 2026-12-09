@@ -1,8 +1,9 @@
 import { escolherCurso } from './campo-de-curso.page.testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { passarOTempo } from '@uniplus/shared-testing';
-import { ESPERA_DA_CONSULTA_MS } from './avaliacao-da-inscricao.estado';
+import { AvaliacaoDaInscricaoEstado, ESPERA_DA_CONSULTA_MS } from './avaliacao-da-inscricao.estado';
+import { LeituraDaInscricao } from './leitura-da-inscricao';
 import {
   MEDICINA,
   DIREITO,
@@ -162,5 +163,72 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(modalidades).toContain('Cotas da tela');
     expect(modalidades).not.toContain('Gravada antiga');
     expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
+  });
+
+  it('preserva as respostas e a avaliação da tela após espera esgotada com a mesma versão', async () => {
+    cenario.servico.formularios = [COM_MODALIDADES];
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      avaliacao: concorrendoEm('Gravada antiga'),
+    });
+    cenario.servico.avaliar = () => ok(concorrendoEm('Cotas da tela'));
+    const tela = await cenario.abrir();
+    const nome = campoDe(tela, 'NOME');
+    nome.value = 'Ariel Drumond';
+    nome.dispatchEvent(new Event('input'));
+    cenario.fixture.detectChanges();
+    await passarOTempo(ESPERA_DA_CONSULTA_MS);
+    const adotar = vi.spyOn(
+      cenario.fixture.debugElement.injector.get(LeituraDaInscricao),
+      'adotar',
+    );
+    const aplicar = vi.spyOn(
+      cenario.fixture.debugElement.injector.get(AvaliacaoDaInscricaoEstado),
+      'aplicarDaGravacao',
+    );
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(cenario.servico.enviados).toHaveLength(1);
+    expect(adotar).not.toHaveBeenCalled();
+    expect(aplicar).not.toHaveBeenCalled();
+    expect(nome.value).toBe('Ariel Drumond');
+    await irAsModalidades(tela);
+    expect(tela.querySelector('insc-modalidades-da-inscricao')?.textContent).toContain(
+      'Cotas da tela',
+    );
+    expect(tela.querySelector('insc-modalidades-da-inscricao')?.textContent).not.toContain(
+      'Gravada antiga',
+    );
+  });
+
+  it('adota a inscrição e a avaliação de outra versão após espera esgotada', async () => {
+    cenario.servico.formularios = [COM_MODALIDADES];
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, avaliacao: concorrendoEm('Anterior') });
+    const tela = await cenario.abrir();
+    const leitura = cenario.fixture.debugElement.injector.get(LeituraDaInscricao);
+    const adotar = vi.spyOn(leitura, 'adotar');
+    const aplicar = vi.spyOn(
+      cenario.fixture.debugElement.injector.get(AvaliacaoDaInscricaoEstado),
+      'aplicarDaGravacao',
+    );
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      eTag: '"nova"',
+      avaliacao: concorrendoEm('Versão nova'),
+    });
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
+
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    expect(cenario.servico.enviados).toHaveLength(1);
+    expect(adotar).toHaveBeenCalledOnce();
+    expect(aplicar).toHaveBeenCalledOnce();
+    expect(leitura.inscricao()?.eTag).toBe('"nova"');
+    await irAsModalidades(tela);
+    expect(tela.querySelector('insc-modalidades-da-inscricao')?.textContent).toContain(
+      'Versão nova',
+    );
   });
 });
