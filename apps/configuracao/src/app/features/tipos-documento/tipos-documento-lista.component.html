@@ -155,15 +155,16 @@
     }
   }
 
-  @if (temAnterior() || temProximo()) {
-    <ui-pager
-      statusText="Navegação por páginas"
-      navigationLabel="Paginação de tipos de documento"
-      [hasPrevious]="temAnterior()"
-      [hasNext]="temProximo()"
-      [isDisabled]="indisponivel()"
-      (previous)="anterior.emit()"
-      (next)="proximo.emit()"
-    />
-  }
+  <ui-list-footer
+    navigationLabel="Paginação de tipos de documento"
+    [pageSizeOptions]="opcoesLimite"
+    [pageSize]="limite()"
+    (pageSizeChange)="trocarLimite.emit($event)"
+    [hasRows]="linhas().length > 0"
+    [hasPrevious]="temAnterior()"
+    [hasNext]="temProximo()"
+    [isDisabled]="indisponivel()"
+    (previous)="anterior.emit()"
+    (next)="proximo.emit()"
+  />
 </section>

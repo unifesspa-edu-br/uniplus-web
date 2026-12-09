@@ -3,11 +3,12 @@ import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { TemPermissaoDirective } from '@uniplus/shared-auth/components';
 import { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 import {
+  DEFAULT_PAGE_SIZE_OPTIONS,
   EmptyStateComponent,
   IconButtonComponent,
   LookupAlertComponent,
   LookupLabelComponent,
-  PagerComponent,
+  ListFooterComponent,
   SpinnerComponent,
   TagComponent,
   type CatalogoAcompanhado,
@@ -23,7 +24,7 @@ import type { LinhaDoTipoDocumento } from './tipos-documento.store';
     IconButtonComponent,
     LookupAlertComponent,
     LookupLabelComponent,
-    PagerComponent,
+    ListFooterComponent,
     SituacaoDaAprovacaoComponent,
     SpinnerComponent,
     TagComponent,
@@ -40,6 +41,7 @@ export class TiposDocumentoListaComponent {
   readonly temFiltro = input.required<boolean>();
   readonly temAnterior = input.required<boolean>();
   readonly temProximo = input.required<boolean>();
+  readonly limite = input.required<number>();
   readonly podeSolicitar = input.required<boolean>();
   readonly leituras = input.required<readonly CatalogoAcompanhado[]>();
   readonly cadastrar = output<void>();
@@ -50,6 +52,9 @@ export class TiposDocumentoListaComponent {
   readonly limparFiltros = output<void>();
   readonly anterior = output<void>();
   readonly proximo = output<void>();
+  readonly trocarLimite = output<number | null>();
+
+  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
 
   protected readonly permissaoDeManter = PERMISSAO.configuracao.tiposDocumentoManter;
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());

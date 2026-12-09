@@ -39,7 +39,7 @@ describe('TiposDocumentoPage — leitura', () => {
     p.store.recarregar();
     await p.propagar();
     const req = p.http.expectOne((r) => r.url === LISTA);
-    expect(req.request.params.get('limit')).toBe('50');
+    expect(req.request.params.get('limit')).toBe('25');
     expect(req.request.headers.get('Accept')).toBe(
       'application/vnd.uniplus.tipo-documento.v1+json',
     );
@@ -281,6 +281,47 @@ describe('TiposDocumentoPage — leitura', () => {
     primeira.flush([rg]);
     await p.propagar();
     expect(p.store.tipos()).toEqual([rg]);
+  });
+
+  it('troca o limite na primeira página, sem cursor, e preserva busca e categoria', async () => {
+    p = await montarPagina([rg, laudo]);
+    chip('Saúde').click();
+    await digitarBusca('laudo');
+
+    p.store.recarregar();
+    await p.propagar();
+    p.http
+      .expectOne((r) => r.url === LISTA)
+      .flush([rg, laudo], {
+        headers: { Link: '</api/tipos-documento?cursor=abc&direction=next>; rel="next"' },
+      });
+    await p.propagar();
+    p.store.proximaPagina();
+    await p.propagar();
+    p.http.expectOne((r) => r.params.get('cursor') === 'abc').flush([laudo]);
+    await p.propagar();
+
+    const seletor = p.elemento<HTMLSelectElement>('ui-list-footer select');
+    seletor.value = '100';
+    seletor.dispatchEvent(new Event('change'));
+    await p.propagar();
+
+    const primeira = p.http.expectOne((r) => r.url === LISTA);
+    expect(primeira.request.params.get('limit')).toBe('100');
+    expect(primeira.request.params.has('cursor')).toBe(false);
+    expect(p.store.termoBusca()).toBe('laudo');
+    expect(p.store.filtroCategoria()).toBe('SAUDE');
+    primeira.flush([laudo], {
+      headers: { Link: '</api/tipos-documento?cursor=pagina-2&direction=next>; rel="next"' },
+    });
+    await p.propagar();
+
+    p.store.proximaPagina();
+    await p.propagar();
+    const proxima = p.http.expectOne((r) => r.params.get('cursor') === 'pagina-2');
+    expect(p.store.limite()).toBe(100);
+    proxima.flush([laudo]);
+    await p.propagar();
   });
 
   it('a falha 5xx da leitura avisa por toast; a 4xx só mostra o alerta', async () => {
