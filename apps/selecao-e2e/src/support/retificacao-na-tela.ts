@@ -88,33 +88,3 @@ export async function conferirPublicacao(pagina: Page, retificacoesPelaApi: numb
   // cabeçalho, abertura e retificação da tela, mais as da API: nenhum ato gravado duas vezes
   await expect(publicados.getByRole('row')).toHaveCount(3 + retificacoesPelaApi);
 }
-
-/** Nome de arquivo longo e sem espaço, que o rótulo e a dica do anexo repetem (web#2115). */
-export const ARQUIVO_DE_NOME_LONGO =
-  'relacao-de-candidatos-aprovados-na-primeira-chamada-do-processo-seletivo-2027-versao-final-revisada.pdf';
-
-/** Escolhe um anexo novo de nome longo e espera o campo do nome, que só existe com o envio selado. */
-export async function anexarArquivoDeNomeLongo(pagina: Page): Promise<void> {
-  await pagina.locator('#pub-anexos').setInputFiles({
-    name: ARQUIVO_DE_NOME_LONGO,
-    mimeType: 'application/pdf',
-    buffer: PDF_MINIMO,
-  });
-  const campo = pagina.getByLabel(`Nome do anexo ${ARQUIVO_DE_NOME_LONGO}`, { exact: true });
-  await expect(campo).toBeVisible({ timeout: 60_000 });
-}
-
-/** O rótulo e a dica do anexo novo ficam dentro da largura do campo, sem rolagem lateral. */
-export async function conferirQueONomeLongoCabe(pagina: Page): Promise<void> {
-  const passou = await pagina.evaluate(
-    () =>
-      Array.from(
-        document.querySelectorAll('.pub__nomes .field__label, .pub__nomes .field__hint'),
-      ).filter((texto) => {
-        const limite = texto.closest('.field')?.getBoundingClientRect().right ?? 0;
-        return texto.getBoundingClientRect().right > limite + 1;
-      }).length,
-  );
-  expect(passou).toBe(0);
-  await expect(pagina.getByText(`Baixado como “${ARQUIVO_DE_NOME_LONGO}”.`)).toBeVisible();
-}

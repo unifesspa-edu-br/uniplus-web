@@ -25,6 +25,7 @@ const TIPO_DA_LISTA = 'application/vnd.uniplus.anexo-do-edital.v1+json';
 interface PedidoDeIniciacao {
   readonly nomeArquivo: string;
   readonly tipoDeMidia: string;
+  readonly finalidade: string;
 }
 
 /** O PUT que o storage recebeu: de qual arquivo e com qual content type. */
@@ -151,9 +152,18 @@ export class EnvioDeAnexosMockado {
     await responderCom(route, this.documentoEmVerificacao(id, pedido), CABECALHOS);
   }
 
+  private documentoDoEnvio(id: string, pedido: PedidoDeIniciacao) {
+    return documentoConfirmadoDoEnvio(
+      id,
+      pedido.nomeArquivo,
+      pedido.tipoDeMidia,
+      pedido.finalidade,
+    );
+  }
+
   private documentoEmVerificacao(id: string, pedido: PedidoDeIniciacao) {
     return {
-      ...documentoConfirmadoDoEnvio(id, pedido.nomeArquivo, pedido.tipoDeMidia),
+      ...this.documentoDoEnvio(id, pedido),
       status: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
       mensagem: 'Arquivo em verificação.',
       confirmadoEm: null,
@@ -171,7 +181,7 @@ export class EnvioDeAnexosMockado {
   }
 
   private documentoConsultado(id: string, pedido: PedidoDeIniciacao) {
-    const documento = documentoConfirmadoDoEnvio(id, pedido.nomeArquivo, pedido.tipoDeMidia);
+    const documento = this.documentoDoEnvio(id, pedido);
     return this.recusarVerificacao
       ? {
           ...documento,

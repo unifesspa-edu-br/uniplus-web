@@ -1,3 +1,9 @@
+import { ampliarPara200PorCento } from '../support/ampliacao';
+import {
+  sobraHorizontalDe,
+  anexarArquivoDeNomeLongo,
+  conferirQueONomeLongoCabe,
+} from '../support/anexo-de-nome-longo';
 import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -17,8 +23,6 @@ import {
 } from '../fixtures/retificacao-da-api';
 import {
   abrirRetificacao,
-  anexarArquivoDeNomeLongo,
-  conferirQueONomeLongoCabe,
   conferirPublicacao,
   conferirFocoNoEdital,
   dataIncompleta,
@@ -225,10 +229,14 @@ test.describe('Retificação do processo publicado com a API', () => {
     expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
     await pagina.setViewportSize({ width: 320, height: 720 });
     await assertReflowContract(pagina);
-    await anexarArquivoDeNomeLongo(pagina);
-    await assertReflowContract(pagina);
+    const retificacao = pagina.locator('sel-retificacao-do-processo');
+    const sobraSemAnexo = await sobraHorizontalDe(retificacao);
+    await anexarArquivoDeNomeLongo(pagina, 60_000);
     await conferirQueONomeLongoCabe(pagina);
+    expect(await sobraHorizontalDe(retificacao)).toBe(sobraSemAnexo);
     await expect(fimDaFase(pagina, cenario.indice)).toHaveCSS('padding-left', '8px');
     await expect(fimDaFase(pagina, cenario.indice)).toHaveCSS('padding-right', '8px');
+    await ampliarPara200PorCento(pagina);
+    await conferirQueONomeLongoCabe(pagina);
   });
 });

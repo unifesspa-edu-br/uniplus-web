@@ -25,7 +25,6 @@ export function iniciacaoDoEnvio(documentoAPublicarId: string, tipoDeMidia: stri
 }
 
 const DOCUMENTO_SELADO = {
-  finalidade: 'ANEXO_DO_EDITAL',
   status: { codigo: 'CONFIRMADO', rotulo: 'Confirmado' },
   mensagem: null,
   motivoDaRecusa: null,
@@ -41,6 +40,7 @@ export function documentoConfirmadoDoEnvio(
   documentoAPublicarId: string,
   nomeArquivo: string,
   tipoDeMidia: string,
+  finalidade: string,
 ) {
   return {
     ...DOCUMENTO_SELADO,
@@ -48,5 +48,6 @@ export function documentoConfirmadoDoEnvio(
     processoSeletivoId: PROCESSO_ID,
     nomeArquivo,
     tipoDeMidia,
+    finalidade,
   };
 }
