@@ -21,6 +21,17 @@ export default [
   },
   {
     files: ['**/*.ts', '**/*.js', '**/*.mjs'],
-    rules: {},
+    rules: {
+      'playwright/expect-expect': [
+        'error',
+        {
+          assertFunctionNames: [
+            'expect',
+            'verificarResultadoDoCenario',
+            'verificarModeloNaPublicacao',
+          ],
+        },
+      ],
+    },
   },
 ];

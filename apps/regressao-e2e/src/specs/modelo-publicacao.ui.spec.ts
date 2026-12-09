@@ -81,7 +81,7 @@ async function verificarNaGestao(
   await conferirModelo(page, tipo, nome);
 }
 
-async function executar(exec: Execucao): Promise<void> {
+async function verificarModeloNaPublicacao(exec: Execucao): Promise<void> {
   const config = carregarConfiguracaoAmbiente();
   const cadastro = credenciaisDeCadastro(config);
   const token = await obterTokenAcesso(exec.request, cadastro, 'admin');
@@ -110,10 +110,8 @@ test('TELA-03 — modelo de documento guardado na publicação', async ({
   browser,
   request,
 }, info) => {
-  test.skip(
-    process.env['REGRESSAO_AMBIENTE']?.trim().toLowerCase() !== 'hml',
-    'Cenário exclusivo de homologação.',
-  );
   test.setTimeout(600000);
-  await executarComMotivoSeguro(info, () => executar({ page, browser, request }));
+  await executarComMotivoSeguro(info, () =>
+    verificarModeloNaPublicacao({ page, browser, request }),
+  );
 });

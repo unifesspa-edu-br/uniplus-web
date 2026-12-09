@@ -221,6 +221,11 @@ test('higieniza códigos recebidos antes de registrar a anotação', async () =>
   expect(JSON.parse(annotations[0].description).modalidadesGravadas).toContain('AC');
 });
 
+function restaurarSenhaAdmin(anterior: string | undefined): void {
+  if (anterior === undefined) delete process.env['REGRESSAO_ADMIN_SENHA'];
+  else process.env['REGRESSAO_ADMIN_SENHA'] = anterior;
+}
+
 test('o relator higieniza metadados usando credenciais do ambiente', async () => {
   const { ReporterRegressao } = await import('../relatorio/reporter-regressao');
   const reporter = new ReporterRegressao();
@@ -242,8 +247,7 @@ test('o relator higieniza metadados usando credenciais do ambiente', async () =>
     const registros = (reporter as unknown as { registros: unknown[] }).registros;
     expect(JSON.stringify(registros)).not.toContain('SenhaRelatorio456');
   } finally {
-    if (anterior === undefined) delete process.env['REGRESSAO_ADMIN_SENHA'];
-    else process.env['REGRESSAO_ADMIN_SENHA'] = anterior;
+    restaurarSenhaAdmin(anterior);
   }
 });
 
@@ -274,13 +278,11 @@ test('usa a data de referência do formulário para a faixa etária', () => {
   } as FormularioApresentadoDto;
   expect(montarRespostas(cenario, [comIdade], token)).not.toHaveProperty('NOME_SOCIAL');
   const formularioAdulto = structuredClone(comIdade);
-  if (formularioAdulto.formulario?.pressupostos?.datasDeReferenciaDosDados) {
-    const datas = formularioAdulto.formulario.pressupostos.datasDeReferenciaDosDados as {
-      dado: string;
-      data: string;
-    }[];
-    datas[0].data = '2018-01-01';
-  }
+  const datas = formularioAdulto.formulario?.pressupostos?.datasDeReferenciaDosDados as {
+    dado: string;
+    data: string;
+  }[];
+  datas[0].data = '2018-01-01';
   expect(montarRespostas(cenario, [formularioAdulto], token)).toHaveProperty('NOME_SOCIAL');
 });
 

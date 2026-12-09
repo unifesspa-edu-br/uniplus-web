@@ -9,6 +9,7 @@ const caminhoReporterRegressao = path.join(
   workspaceRoot,
   'apps/regressao-e2e/src/relatorio/reporter-regressao.ts',
 );
+const ambiente = normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']);
 const capturarMidiaEmSucesso = process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true';
 
 export default defineConfig({
@@ -39,10 +40,11 @@ export default defineConfig({
       name: 'tela-regressao',
       dependencies: ['preparo'],
       testMatch: /.*\.ui\.spec\.ts$/,
+      testIgnore: ambiente === 'hml' ? [] : /modelo-publicacao\.ui\.spec\.ts$/,
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: {
-          args: [argumentoResolucaoHosts(normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']))],
+          args: [argumentoResolucaoHosts(ambiente)],
         },
       },
     },

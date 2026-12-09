@@ -1,5 +1,5 @@
 import { ErroMensagemSegura, executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
-import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
@@ -64,21 +64,14 @@ async function autenticarNoPortal(
   await expect(page).toHaveURL(new RegExp(urlDestino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 }
 
-function testarComMotivoSeguro(
-  titulo: string,
-  executar: (fixtures: { page: Page; request: APIRequestContext }, info: TestInfo) => Promise<void>,
-): void {
-  test(titulo, async ({ page, request }, info) => {
-    await executarComMotivoSeguro(info, () => executar({ page, request }, info));
-  });
-}
-
 test.describe('Regressão pela tela — Inscrição completa, lista de espera, comprovante e correção', () => {
   test.describe.configure({ mode: 'serial' });
 
-  testarComMotivoSeguro(
-    'TELA-01 — PSR 2027: envia inscrição com lista de espera, confere comprovante emitido na tela e entra em correção',
-    async ({ page, request }, testInfo) => {
+  test('TELA-01 — PSR 2027: envia inscrição com lista de espera, confere comprovante emitido na tela e entra em correção', async ({
+    page,
+    request,
+  }, testInfo) => {
+    await executarComMotivoSeguro(testInfo, async () => {
       const config = carregarConfiguracaoAmbiente();
       const cenario = obterCenarioObrigatorio('ESP-01-PSR-DUAS-OPCOES-SEGUNDA');
       const processoId = await resolverProcessoParaExecucao(request, config, 'PSR_2027');
@@ -113,12 +106,14 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       await expect(page).toHaveURL(new RegExp(`/inscricao/${processoId}`));
       await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
       await expect(page.getByRole('button', { name: /Revisão e aceite/i })).toBeVisible();
-    },
-  );
+    });
+  });
 
-  testarComMotivoSeguro(
-    'TELA-02 — Medicina 2027: abre /inscricao/:id preenchida sem lista de espera e exibe revisão com termos',
-    async ({ page, request }, testInfo) => {
+  test('TELA-02 — Medicina 2027: abre /inscricao/:id preenchida sem lista de espera e exibe revisão com termos', async ({
+    page,
+    request,
+  }, testInfo) => {
+    await executarComMotivoSeguro(testInfo, async () => {
       const config = carregarConfiguracaoAmbiente();
       const cenario = obterCenarioObrigatorio('MOD-01-AC');
       const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
@@ -142,6 +137,6 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       await page.getByRole('button', { name: /Revisão e aceite/i }).click();
       await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
       await expect(page.getByRole('checkbox').first()).toBeVisible();
-    },
-  );
+    });
+  });
 });
