@@ -175,6 +175,11 @@ export function valoresEmBrancoDoTipoDocumento(): ValoresDoTipoDocumento {
   };
 }
 
+/** Leitura sem o tamanho (registro legado) abre o campo vazio, para a validação exigir o valor. */
+function megabytesDe(bytes: number | null | undefined): number | null {
+  return typeof bytes === 'number' && Number.isFinite(bytes) ? bytes / BYTES_POR_MEGABYTE : null;
+}
+
 export function valoresDoTipoDocumento(tipo: TipoDocumentoDto): ValoresDoTipoDocumento {
   return {
     codigo: tipo.codigo,
@@ -184,7 +189,7 @@ export function valoresDoTipoDocumento(tipo: TipoDocumentoDto): ValoresDoTipoDoc
 
     formatosAceitos: desserializarFormatosAceitos(tipo.formatosAceitos ?? []),
     confirmarSubstituicaoDosFormatos: false,
-    tamanhoMaximoMb: tipo.tamanhoMaximoBytes / BYTES_POR_MEGABYTE,
+    tamanhoMaximoMb: megabytesDe(tipo.tamanhoMaximoBytes),
     classificacaoProtecao: tipo.classificacaoProtecao.codigo,
     hipoteseLegal: tipo.hipoteseLegal.codigo,
     finalidadeTratamento: tipo.finalidadeTratamento,
