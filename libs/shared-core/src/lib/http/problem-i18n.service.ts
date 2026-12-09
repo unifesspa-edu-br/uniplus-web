@@ -28,7 +28,7 @@ export class ProblemI18nService {
   }
 }
 
-function ehFalhaDoCliente(problem: ProblemDetails): boolean {
+export function ehFalhaDoCliente(problem: ProblemDetails): boolean {
   return (
     problem.status === 0 ||
     Object.values(CLIENT_PROBLEM_CODES).some((code) => code === problem.code)
