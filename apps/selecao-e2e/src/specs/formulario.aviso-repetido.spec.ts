@@ -30,6 +30,7 @@ test('anuncia cada recusa igual da remoção', async ({ page }, testInfo) => {
     await page.locator('#form-0-remover').click();
     await page.getByRole('dialog').getByRole('button', { name: 'Remover formulário' }).click();
     await expect(page.locator('#form-0-recusa-remocao')).toContainText('A remoção foi recusada.');
+    await expect(page.locator('#form-0-recusa-remocao')).not.toHaveAttribute('role', 'alert');
   }
   await expect
     .poll(() =>
