@@ -101,10 +101,13 @@ describe('edições do ENEM na inscrição', () => {
 
   it('salva sem escolha, mas não permite enviar', async () => {
     const tela = await cenario.abrir();
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos).toHaveLength(1);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toHaveLength(0);
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
+    expect(document.activeElement).toBe(tela.querySelector('[data-campo="EDICOES_DO_ENEM"] input'));
   });
 
   it('mostra na revisão os rótulos da versão da inscrição', async () => {

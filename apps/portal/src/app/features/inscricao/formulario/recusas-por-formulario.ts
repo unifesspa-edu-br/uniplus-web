@@ -128,8 +128,7 @@ export function recusasPorFormulario(
   referencias: ReferenciasDasRecusas,
 ): RecusasPorFormulario {
   const ligados = erros.map((erro) => ligar(erro, referencias));
-  const gerais = ligados.filter((erro) => erro.campo === '');
-  const localizados = ligados.filter((erro) => erro.campo !== '');
+  const [gerais, localizados] = separarRecusas(ligados);
   const porFormulario = agruparPorFormulario(localizados);
   return {
     itens: ligados,
@@ -148,4 +147,13 @@ function agruparPorFormulario(itens: readonly RecusaNoFormulario[]): Map<string,
     ]);
   }
   return porFormulario;
+}
+
+function separarRecusas(
+  itens: readonly RecusaNoFormulario[],
+): [RecusaNoFormulario[], RecusaNoFormulario[]] {
+  const gerais: RecusaNoFormulario[] = [];
+  const localizados: RecusaNoFormulario[] = [];
+  for (const erro of itens) (erro.campo === '' ? gerais : localizados).push(erro);
+  return [gerais, localizados];
 }

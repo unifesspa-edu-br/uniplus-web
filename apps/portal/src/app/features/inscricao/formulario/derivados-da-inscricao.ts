@@ -52,14 +52,6 @@ export function idadeDaInscricao(enviada: boolean, valor: unknown): number | nul
   return enviada ? (typeof valor === 'number' ? valor : null) : undefined;
 }
 
-/** Os dados calculados de todos os formulários, cada um uma vez. */
-export function derivadosSemRepeticao(
-  porFormulario: ReadonlyMap<string, readonly DerivadoNaTela[]>,
-): DerivadoNaTela[] {
-  const todos = [...porFormulario.values()].flat();
-  return todos.filter((d, i) => todos.findIndex((o) => o.dadoCodigo === d.dadoCodigo) === i);
-}
-
 /** O que o formulário recebe como pressupostos: os dados calculados que ele cita, pelo código. */
 export function pressupostosDe(
   derivados: readonly DerivadoNaTela[],

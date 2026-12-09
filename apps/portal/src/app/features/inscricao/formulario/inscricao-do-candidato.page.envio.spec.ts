@@ -56,20 +56,16 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(eTags).toEqual(['"inscricao-1:2"']);
   });
 
-  it('com pendência o botão de enviar fica inativo, sem contagem, e não envia', async () => {
+  it('com pendência o envio leva ao campo e não envia', async () => {
     const tela = await cenario.abrir();
-
     const enviar = botao(tela, 'Enviar inscrição');
-    expect(indisponivel(enviar)).toBe(true);
-    const motivo = tela.querySelector('#inscricao-motivo-envio');
-    expect(motivo).toBeNull();
-    expect(enviar.getAttribute('aria-describedby')).toBe('inscricao-pendencias-envio');
-    expect(tela.querySelector('#inscricao-pendencias-envio')?.textContent).toContain(
-      'campos a corrigir',
-    );
-
+    expect(indisponivel(enviar)).toBe(false);
     await cenario.clicar(enviar);
     expect(cenario.servico.enviados).toEqual([]);
+    expect(document.activeElement).toBe(campoDe(tela, 'NOME'));
+    expect(
+      tela.querySelector('insc-formulario-do-candidato [aria-live="polite"]')?.textContent,
+    ).toContain('a corrigir na seção');
   });
 
   it('com o formulário válido o envio fica ativo e sem motivo', async () => {
@@ -88,10 +84,8 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
 
     expect(botao(tela, 'Salvar rascunho')).toBeUndefined();
-    const aviso = tela.querySelector('#inscricao-correcao');
-    expect(aviso?.textContent).toContain('envie de novo: cada envio gera um novo comprovante');
-    expect(botao(tela, 'Enviar inscrição').getAttribute('aria-describedby')).toBe(
-      'inscricao-correcao',
+    expect(tela.querySelector('ui-page-header')?.textContent).toContain(
+      'envie de novo: cada envio gera um novo comprovante',
     );
   });
 

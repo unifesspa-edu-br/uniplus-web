@@ -4,7 +4,7 @@
     !leitura.aceitaEnvio() && leitura.estado() === 'pronto'
       ? ''
       : gravacao.enviada()
-      ? 'Revise as respostas e envie de novo para corrigir a inscrição.'
+      ? 'Sua inscrição já foi enviada. Para corrigi-la, envie de novo: cada envio gera um novo comprovante.'
       : 'Responda em passos. Você pode salvar o rascunho e voltar depois para concluir.'
   "
   [level]="1"
@@ -96,9 +96,20 @@
 </ui-alert>
 } @if (gravacao.recusaGeral(); as recusa) {
 <ui-alert variant="danger" [heading]="recusa.titulo">{{ recusa.texto }}</ui-alert>
-} @for (recusa of preenchimento.recusasGerais(); track $index) {
+} @if (!leitura.aceitaEnvio()) { @for (recusa of preenchimento.recusasGerais(); track $index) {
 <ui-alert variant="danger" heading="A inscrição não foi gravada">{{ recusa.mensagem }}</ui-alert>
-} @if (leitura.aceitaEnvio()) { @if (escolha.ofertas().length === 1) {
+} } @if (leitura.aceitaEnvio()) {
+<ptl-pendencias-da-inscricao
+  [motivo]="motivoDoEnvioBloqueado()"
+  [semCurso]="escolha.semCurso() || escolha.faltaLista()"
+  [recusas]="preenchimento.resumoDasRecusas()"
+  [pendencias]="preenchimento.pendencias()"
+  [comVariosFormularios]="formularios().length > 1"
+  (irAoCurso)="irAoCurso()"
+  (irARecusa)="irARecusa($event)"
+  (irAPendencia)="irAPendencia($event)"
+/>
+@if (escolha.ofertas().length === 1) {
 <p class="inscricao-curso">
   <span class="inscricao-curso__rotulo">Curso:</span> {{ escolha.ofertas()[0].nome }}
 </p>
@@ -174,39 +185,17 @@ indice = $index) {
     </insc-formulario-do-candidato>
   </fieldset>
 </div>
-} @if (derivados().length > 0) {
-<section class="inscricao-derivados" aria-labelledby="inscricao-derivados-titulo">
-  <h2 id="inscricao-derivados-titulo" class="inscricao-derivados__titulo">
-    Calculado a partir das suas respostas
-  </h2>
-  <dl class="inscricao-derivados__lista">
-    @for (derivado of derivados(); track derivado.dadoCodigo) {
-    <div>
-      <dt>{{ derivado.rotulo }}</dt>
-      <dd>{{ derivado.exibicao }}</dd>
-    </div>
-    }
-  </dl>
-  <p class="field__hint">O sistema confirma estes dados quando a inscrição é enviada.</p>
-</section>
 } @if (gravacao.rascunhoSalvo()) {
 <ui-alert variant="success" heading="Rascunho salvo" [dynamic]="false">
   Suas respostas foram salvas. Você pode continuar preenchendo ou sair desta página.
 </ui-alert>
 }
 <ptl-acoes-da-inscricao
-  [motivoDoEnvioBloqueado]="motivoDoEnvioBloqueado()"
-  [faltaCorrigir]="faltaCorrigir()"
-  [recusas]="preenchimento.resumoDasRecusas()"
-  [comVariosFormularios]="formularios().length > 1"
-  [semCurso]="escolha.semCurso() || escolha.faltaLista()"
   [enviada]="gravacao.enviada()"
   [bloqueada]="gravacao.bloqueada()"
   [operacao]="gravacao.operacao()"
   (salvar)="salvar()"
   (salvarESair)="salvarESair()"
   (enviar)="enviar()"
-  (irAoCurso)="irAoCurso()"
-  (irARecusa)="irARecusa($event)"
 />
 } } }

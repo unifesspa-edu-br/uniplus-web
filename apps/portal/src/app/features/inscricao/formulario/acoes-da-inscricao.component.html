@@ -1,57 +1,5 @@
 <section class="inscricao-fechamento" aria-labelledby="inscricao-fechamento-titulo">
   <h2 id="inscricao-fechamento-titulo" class="sr-only">Concluir a inscrição</h2>
-  @if (enviada()) {
-    <p class="inscricao-fechamento__aviso" id="inscricao-correcao">
-      Sua inscrição já foi enviada. Para corrigi-la, envie de novo: cada envio gera um novo
-      comprovante.
-    </p>
-  }
-  @if (motivoDoEnvioBloqueado(); as motivo) {
-    <div class="inscricao-motivo" id="inscricao-motivo-envio">
-      <p class="inscricao-motivo__texto inscricao-fechamento__aviso">{{ motivo }}</p>
-      @if (semCurso()) {
-        <ul class="inscricao-motivo__lista">
-          <li>
-            <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCurso.emit()">
-              Escolher o curso
-            </button>
-          </li>
-        </ul>
-      }
-    </div>
-  }
-  @if (recusas().length > 0) {
-    <section class="inscricao-motivo" aria-labelledby="inscricao-recusas-titulo">
-      <h3 id="inscricao-recusas-titulo" class="inscricao-motivo__texto">
-        {{
-          recusas().length === 1
-            ? 'O servidor recusou 1 resposta'
-            : 'O servidor recusou ' + recusas().length + ' respostas'
-        }}
-      </h3>
-      <ul class="inscricao-motivo__lista inscricao-motivo__lista--coluna">
-        @for (recusa of recusas(); track $index) {
-          <li>
-            @if (recusa.destino.tipo === 'sem-localizacao') {
-              Resposta recusada: {{ recusa.mensagem }}
-            } @else {
-              <button
-                type="button"
-                class="btn btn--tertiary btn--sm btn--quebrar-linha"
-                (click)="irARecusa.emit(recusa)"
-              >
-                @if (comVariosFormularios()) {
-                  {{ recusa.formularioTitulo }}<span class="sr-only">:</span> —
-                }
-                {{ recusa.rotulo }}<span class="sr-only">:</span>
-                {{ recusa.mensagem }}
-              </button>
-            }
-          </li>
-        }
-      </ul>
-    </section>
-  }
   <div class="inscricao-acoes">
     @if (!enviada()) {
       <button
@@ -76,24 +24,12 @@
     <button
       type="button"
       class="btn btn--primary"
-      [attr.aria-disabled]="envioIndisponivel() ? 'true' : null"
+      [attr.aria-disabled]="bloqueada() ? 'true' : null"
       [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"
-      [attr.aria-describedby]="descricaoDoEnvio()"
       (click)="pedirParaEnviar()"
     >
       {{ operacao() === 'enviando' ? 'Enviando…' : 'Enviar inscrição' }}
     </button>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ avisoDaGravacao() }}</p>
-  @if (faltaCorrigir()) {
-    <span class="sr-only" id="inscricao-pendencias-envio">
-      Há campos a corrigir. Volte às seções pelo indicador de passos. Ao tentar avançar de uma seção
-      com pendência, o foco vai ao primeiro campo pendente e o leitor de tela diz o que falta.
-    </span>
-  }
-  @if (semCurso() && !bloqueada()) {
-    <span class="sr-only" id="inscricao-ir-ao-curso">
-      Ao acionar, você será levado ao passo do curso para resolver a pendência.
-    </span>
-  }
 </section>

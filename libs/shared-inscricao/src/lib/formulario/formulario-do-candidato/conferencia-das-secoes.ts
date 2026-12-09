@@ -17,11 +17,11 @@ import {
 } from './pendencias-do-passo';
 import type { RespostasDoFormulario } from './respostas-do-formulario';
 
-/** Quantas pendências uma seção tem. */
+/** As pendências de uma seção. */
 export interface PendenciaDaSecao {
   readonly chave: string;
   readonly titulo: string;
-  readonly quantidade: number;
+  readonly itens: readonly PendenciaDoPasso[];
 }
 
 /** O que a conferência pede à tela: dizer algo ao leitor de tela e barrar o avanço do passo de quem hospeda. */
@@ -70,7 +70,7 @@ export class ConferenciaDasSecoes {
     this.pendenciasCompletas().map(({ passo, pendencias }) => ({
       chave: passo.chave,
       titulo: passo.titulo,
-      quantidade: pendencias.length,
+      itens: pendencias,
     })),
   );
 
@@ -157,8 +157,12 @@ export class ConferenciaDasSecoes {
   }
 
   private concluirTodasSemPendencia(): void {
-    while (this.fontes.navegacao.concluir(this.fontes.passos())) {
-      // Concluir pode mostrar outra seção, que também é concluída.
+    this.concluirAte(() => false);
+  }
+
+  private concluirAte(condicao: () => boolean): void {
+    while (!condicao() && this.fontes.navegacao.concluir(this.fontes.passos())) {
+      // Concluir pode revelar outra seção ou campo.
     }
   }
 
@@ -191,6 +195,46 @@ export class ConferenciaDasSecoes {
       if (this.barraNoPasso(chave)) return true;
     }
     return false;
+  }
+
+  /**
+   * Concluir uma seção pode criar pendência numa já conferida: a primeira é a de como ficariam todas as
+   * seções concluídas. Sem pendência, ainda barra a seção que espera a verificação dos documentos.
+   */
+  irAPrimeiraPendencia(): void {
+    const primeira = this.pendenciasCompletas()[0];
+    if (!primeira) {
+      this.fontes.passos().some((passo) => this.barraNoPasso(passo.chave));
+      return;
+    }
+    const { chave } = primeira.passo;
+    this.concluirAteAparecer(chave, primeira.pendencias[0]);
+    this.barraNoPasso(chave);
+  }
+
+  irAPendencia(chave: string, item: PendenciaDoPasso): void {
+    const secao = this.concluirAteAparecer(chave, item);
+    if (!secao) return;
+    this.fontes.navegacao.concluir([secao]);
+    this.irAoCampoPendente(chave, item);
+  }
+
+  private concluirAteAparecer(
+    chave: string,
+    item: PendenciaDoPasso,
+  ): PassoDoFormulario | undefined {
+    this.concluirAte(() => this.secaoComPendencia(chave, item) !== undefined);
+    return this.secaoComPendencia(chave, item);
+  }
+
+  private secaoComPendencia(chave: string, item: PendenciaDoPasso): PassoDoFormulario | undefined {
+    const secao = this.fontes.passos().find((p) => p.chave === chave);
+    const temAPendencia =
+      secao !== undefined &&
+      this.pendenciasDoPasso(secao).some(
+        (atual) => atual.campo === item.campo && atual.naConfirmacao === item.naConfirmacao,
+      );
+    return temAPendencia ? secao : undefined;
   }
 
   private barraNoPasso(chave: string): boolean {

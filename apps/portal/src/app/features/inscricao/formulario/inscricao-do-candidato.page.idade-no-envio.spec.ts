@@ -99,7 +99,7 @@ describe('Inscrição: idade no dia do envio', () => {
     });
     const t = await c.abrir();
     if (responderSim) await responder(t, 'Sim');
-    expect(indisponivel(botao(t, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botao(t, 'Enviar inscrição'))).toBe(false);
     await c.clicar(botao(t, 'Enviar inscrição'));
     expect(c.servico.enviados).toEqual([]);
     await preencherValidade(t);
@@ -132,6 +132,8 @@ describe('Inscrição: idade no dia do envio', () => {
     nascimento.dispatchEvent(new Event('input'));
     await c.atenderOFormulario();
     expect(pergunta(t)).not.toBeNull();
+    expect(t.querySelector('.inscricao-derivados')).toBeNull();
+    expect(t.textContent).not.toContain('Calculado a partir das suas respostas');
     expect(anuncio(t)).toContain('Apareceu: A sua CIN tem data de validade?');
     expect(document.activeElement).toBe(nascimento);
     nascimento.value = '1966-12-11';

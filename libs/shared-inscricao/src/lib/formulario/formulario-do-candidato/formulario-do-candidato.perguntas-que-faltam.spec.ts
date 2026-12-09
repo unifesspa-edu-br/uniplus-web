@@ -277,9 +277,9 @@ describe('FormularioDoCandidatoComponent: perguntas que faltam', () => {
     expect(cenario.tela.querySelector('[aria-live="polite"]')?.textContent).toBe(
       'Há 2 itens a corrigir na seção Dados.',
     );
-    expect(cenario.fixture.componentInstance.pendenciasPorSecao().map((s) => s.quantidade)).toEqual(
-      [2],
-    );
+    expect(
+      cenario.fixture.componentInstance.pendenciasPorSecao().map((s) => s.itens.length),
+    ).toEqual([2]);
   });
 
   describe('aviso de pergunta nova', () => {

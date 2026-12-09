@@ -20,10 +20,9 @@ async function conferirNaLargura(page: Page, largura: number): Promise<void> {
   expect(resultado.violations).toEqual([]);
 }
 
-async function conferirEstadoDoEnvio(page: Page, enviada: boolean): Promise<void> {
+async function conferirEstadoDoEnvio(page: Page): Promise<void> {
   const botao = page.getByRole('button', { name: 'Enviar inscrição' });
-  if (enviada) await expect(botao).not.toHaveAttribute('aria-disabled', 'true');
-  else await expect(botao).toHaveAttribute('aria-disabled', 'true');
+  await expect(botao).not.toHaveAttribute('aria-disabled', 'true');
 }
 
 async function percorrerSecoes(page: Page, tema: TemaDaMatriz, enviada: boolean): Promise<void> {
@@ -45,7 +44,7 @@ for (const tema of ['light', 'dark', 'contrast'] satisfies TemaDaMatriz[]) {
       await abrirInscricaoParaRefluxo(page, enviada);
       await conferirPreferenciaAplicada(page, preferencia);
       await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeVisible();
-      await conferirEstadoDoEnvio(page, enviada);
+      await conferirEstadoDoEnvio(page);
       await percorrerSecoes(page, tema, enviada);
     });
   }

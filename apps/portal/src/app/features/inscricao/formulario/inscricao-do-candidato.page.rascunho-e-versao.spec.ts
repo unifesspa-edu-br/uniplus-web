@@ -198,7 +198,9 @@ describe('InscricaoDoCandidatoPage', () => {
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
 
     expect(botao(tela, 'Salvar rascunho')).toBeUndefined();
-    expect(tela.querySelector('#inscricao-correcao')).not.toBeNull();
+    expect(tela.querySelector('ui-page-header')?.textContent).toContain(
+      'cada envio gera um novo comprovante',
+    );
     expect(campoDe(tela, 'NOME').value).toBe('Resposta preservada');
     expect(tela.querySelector('[aria-live="polite"].sr-only')?.textContent).toContain(
       'envie novamente',

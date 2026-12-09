@@ -2,6 +2,7 @@ import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { CAMILA, PERSONA } from '../support/persona-da-inscricao';
+import { abrirPendencias } from '../support/pendencias-da-inscricao';
 import {
   escolher,
   irParaSecao,
@@ -33,6 +34,19 @@ async function conferirMensagem(campo: Locator, mensagem: string): Promise<void>
   await expect(campo.locator('..').getByRole('alert').filter({ hasText: mensagem })).toBeVisible();
 }
 
+async function conferirEnvioBloqueado(page: Page): Promise<void> {
+  let envios = 0;
+  const contar = (request: { method(): string; url(): string }): void => {
+    if (request.method() === 'POST' && /\/inscricao\/envio$/.test(request.url())) envios++;
+  };
+  page.on('request', contar);
+  await page.getByRole('button', { name: 'Enviar inscrição' }).click();
+  await abrirPendencias(page);
+  await expect(page.locator('#inscricao-pendencias-lista')).toContainText('Endereço');
+  expect(envios).toBe(0);
+  page.off('request', contar);
+}
+
 async function conferirPendencias(page: Page): Promise<void> {
   await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Dados do candidato/ })).toBeVisible();
@@ -42,7 +56,7 @@ async function conferirPendencias(page: Page): Promise<void> {
     'Informe o logradouro (rua, avenida ou similar).',
   );
   await expect(parte(page, 'Bairro')).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeDisabled();
+  await conferirEnvioBloqueado(page);
 }
 
 async function salvarEReabrir(page: Page): Promise<void> {
@@ -56,14 +70,14 @@ async function salvarEReabrir(page: Page): Promise<void> {
 
 async function conferirAusenciasSeparadas(page: Page): Promise<void> {
   await parte(page, 'Bairro').fill('Bairro Exemplo');
-  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeDisabled();
+  await conferirEnvioBloqueado(page);
   await conferirMensagem(
     parte(page, 'Logradouro'),
     'Informe o logradouro (rua, avenida ou similar).',
   );
   await parte(page, 'Logradouro').fill('Rua Exemplo');
   await parte(page, 'Bairro').fill('   ');
-  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeDisabled();
+  await conferirEnvioBloqueado(page);
   await conferirMensagem(parte(page, 'Bairro'), 'Informe o bairro.');
 }
 
@@ -105,6 +119,8 @@ test.describe('Endereço da inscrição', () => {
     await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeEnabled();
     await parte(page, 'Bairro').fill('');
     await parte(page, 'Logradouro').fill('   ');
+    await abrirPendencias(page);
+    await expect(page.locator('#inscricao-pendencias-lista')).toContainText('Endereço');
     await conferirPendencias(page);
     const resultado = await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] });
     expect(resultado.violations).toEqual([]);

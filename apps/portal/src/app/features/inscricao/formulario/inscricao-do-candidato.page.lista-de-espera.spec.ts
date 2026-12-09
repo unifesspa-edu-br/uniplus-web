@@ -57,11 +57,14 @@ describe('lista de espera na inscrição', () => {
       escolhasDeCurso: { ...anterior.escolhasDeCurso, indicaCursoDaListaDeEspera: true },
     };
     const tela = await cenario.abrir();
+    expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain('lista de espera');
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).toBeNull();
     await cenario.irAoPasso(tela, 'Dados pessoais');
     const enviar = botao(tela, 'Enviar inscrição');
     expect(enviar.getAttribute('aria-disabled')).toBeNull();
-    expect(enviar.getAttribute('aria-describedby')).toContain('inscricao-ir-ao-curso');
-    expect(tela.querySelector('#inscricao-ir-ao-curso')?.textContent).toContain('passo do curso');
+    expect(tela.querySelector('#inscricao-motivo-envio button')?.textContent).toContain(
+      'Escolher o curso',
+    );
     await cenario.clicar(enviar);
     await passarOTempo(0);
     expect(cenario.servico.enviados).toHaveLength(0);

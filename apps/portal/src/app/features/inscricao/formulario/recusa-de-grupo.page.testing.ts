@@ -102,9 +102,9 @@ export async function conferirRecusaNaTela(
   espera: EsperaDaRecusa,
 ): Promise<void> {
   const resumo = tela.querySelector('#inscricao-recusas-titulo')?.parentElement;
-  expect(resumo?.textContent).toContain(`${espera.resumo}: Renda inválida.`);
   const botao = resumo?.querySelector<HTMLButtonElement>('button');
   if (!espera.destino) return conferirRecusaGeral(cenario, tela, botao);
+  expect(resumo?.textContent).toContain(`${espera.resumo}: Renda inválida.`);
   expect(botao).toBeTruthy();
   await cenario.clicar(botao as HTMLButtonElement);
   conferirDestino(tela, espera);
@@ -124,9 +124,9 @@ function conferirRecusaGeral(
 ): void {
   expect(botao).toBeNull();
   expect(document.activeElement).toBe(focoAntesDaRecusa.get(cenario));
-  expect(tela.querySelector('ui-alert[variant="danger"]')?.textContent).toContain(
-    'Renda inválida.',
-  );
+  expect(
+    tela.querySelector('#inscricao-recusas-titulo + ul [role="alert"]')?.textContent,
+  ).toContain('Resposta recusada: Renda inválida.');
 }
 
 function conferirMensagem(

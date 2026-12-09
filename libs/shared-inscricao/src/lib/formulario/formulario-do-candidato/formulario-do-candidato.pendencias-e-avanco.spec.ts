@@ -161,8 +161,16 @@ describe('FormularioDoCandidatoComponent', () => {
       cenario.montar(FORMULARIO_DE_DUAS_SECOES);
 
       expect(cenario.fixture.componentInstance.pendenciasPorSecao()).toEqual([
-        { chave: expect.any(String), titulo: 'Contato', quantidade: 1 },
-        { chave: expect.any(String), titulo: 'Nome', quantidade: 1 },
+        {
+          chave: expect.any(String),
+          titulo: 'Contato',
+          itens: [expect.objectContaining({ rotulo: expect.any(String) })],
+        },
+        {
+          chave: expect.any(String),
+          titulo: 'Nome',
+          itens: [expect.objectContaining({ rotulo: expect.any(String) })],
+        },
       ]);
     });
   });
@@ -290,13 +298,24 @@ describe('FormularioDoCandidatoComponent', () => {
     );
   }
 
+  it('revela e foca a pendência escolhida ainda oculta', async () => {
+    const tela = montarFormularioComBolsaOpcional();
+    const componente = cenario.fixture.componentInstance;
+    const secao = componente.pendenciasPorSecao()[0];
+    expect(tela.textContent).not.toContain('Justificativa');
+    componente.conferencia.irAPendencia(secao.chave, secao.itens[0]);
+    cenario.fixture.detectChanges();
+    await cenario.fixture.whenStable();
+    expect(document.activeElement).toBe(tela.querySelector('[data-campo="JUSTIFICATIVA"] input'));
+  });
+
   it('ao avançar, revela a pendência do opcional em branco e foca o campo', async () => {
     const tela = montarFormularioComBolsaOpcional();
     expect(tela.textContent).not.toContain('Justificativa');
     // O motivo do envio já conta o obrigatório que concluir vai mostrar, antes do clique.
-    expect(cenario.fixture.componentInstance.pendenciasPorSecao().map((s) => s.quantidade)).toEqual(
-      [1],
-    );
+    expect(
+      cenario.fixture.componentInstance.pendenciasPorSecao().map((s) => s.itens.length),
+    ).toEqual([1]);
     cenario.clicar(cenario.botao('Avançar para'));
     cenario.fixture.detectChanges();
     await cenario.fixture.whenStable();

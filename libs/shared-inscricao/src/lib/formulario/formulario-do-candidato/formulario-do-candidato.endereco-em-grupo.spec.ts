@@ -65,7 +65,7 @@ describe('endereço em ocorrência', () => {
     const tela = cenario.montar(formulario, { inicial, exigirSecaoValida: true });
     document.body.appendChild(tela);
     const secoes = cenario.fixture.componentInstance.pendenciasPorSecao();
-    expect(secoes[0].quantidade).toBe(1);
+    expect(secoes[0].itens.length).toBe(1);
     cenario.clicar(cenario.botao('Concluir'));
     cenario.fixture.detectChanges();
     await cenario.fixture.whenStable();
