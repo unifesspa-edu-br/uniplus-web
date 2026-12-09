@@ -17,6 +17,8 @@ import {
 } from '../fixtures/retificacao-da-api';
 import {
   abrirRetificacao,
+  anexarArquivoDeNomeLongo,
+  conferirQueONomeLongoCabe,
   conferirPublicacao,
   conferirFocoNoEdital,
   dataIncompleta,
@@ -223,6 +225,9 @@ test.describe('Retificação do processo publicado com a API', () => {
     expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
     await pagina.setViewportSize({ width: 320, height: 720 });
     await assertReflowContract(pagina);
+    await anexarArquivoDeNomeLongo(pagina);
+    await assertReflowContract(pagina);
+    await conferirQueONomeLongoCabe(pagina);
     await expect(fimDaFase(pagina, cenario.indice)).toHaveCSS('padding-left', '8px');
     await expect(fimDaFase(pagina, cenario.indice)).toHaveCSS('padding-right', '8px');
   });
