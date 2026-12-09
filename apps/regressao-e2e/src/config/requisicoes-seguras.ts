@@ -1,6 +1,14 @@
 import { higienizarTextoRelatorio } from '../relatorio/mascarar-pii';
-import { request, test as base, type Route } from '@playwright/test';
-import { carregarConfiguracaoAmbiente, validarHostPermitido } from './ambiente';
+import {
+  request,
+  test as base,
+  type Route,
+  type PlaywrightWorkerArgs,
+  type LaunchOptions,
+  type Browser,
+} from '@playwright/test';
+import { carregarConfiguracaoAmbiente, normalizarAmbiente, validarHostPermitido } from './ambiente';
+import { iniciarProxySeguro } from './proxy-seguro';
 import type { AmbienteRegressao } from './tipos';
 
 export function conferirDestino(url: string, ambiente: AmbienteRegressao): void {
@@ -20,7 +28,55 @@ export async function protegerRequisicao(route: Route, ambiente: AmbienteRegress
   await route.continue();
 }
 
+const argumentosProxySeguro = [
+  '--proxy-bypass-list=<-loopback>',
+  '--disable-quic',
+  '--disable-http2',
+  '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+];
+
+function iniciarNavegadorComProxy(
+  playwright: PlaywrightWorkerArgs['playwright'],
+  launchOptions: LaunchOptions,
+  servidor: string,
+): Promise<Browser> {
+  return playwright.chromium.launch({
+    ...launchOptions,
+    proxy: { server: servidor },
+    args: [...(launchOptions.args ?? []), ...argumentosProxySeguro],
+  });
+}
+
+async function usarNavegadorComProxy(
+  playwright: PlaywrightWorkerArgs['playwright'],
+  launchOptions: LaunchOptions,
+  servidor: string,
+  use: (browser: Browser) => Promise<void>,
+): Promise<void> {
+  const browser = await iniciarNavegadorComProxy(playwright, launchOptions, servidor);
+  try {
+    await use(browser);
+  } finally {
+    await browser.close();
+  }
+}
+
 export const test = base.extend<{ higienizarFalhas: void }>({
+  browser: [
+    async ({ playwright, launchOptions }, use, workerInfo) => {
+      const ambiente =
+        workerInfo.project.name === 'guardas-locais'
+          ? 'local'
+          : normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']);
+      const proxy = await iniciarProxySeguro(ambiente);
+      try {
+        await usarNavegadorComProxy(playwright, launchOptions, proxy.servidor, use);
+      } finally {
+        await proxy.fechar();
+      }
+    },
+    { scope: 'worker' },
+  ],
   higienizarFalhas: [
     async ({ request: _request }, use, testInfo) => {
       await use();

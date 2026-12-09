@@ -5,6 +5,7 @@ import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
 import { executarCenarioViaApi } from '../cliente/execucao-cenario';
 import { resolverProcessoParaExecucao } from '../cliente/processo-isolado';
+import { conferirCodigosDosTermos } from '../cliente/termos-da-tela';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
 import type { CenarioRegressao } from '../config/tipos';
 import type { ComprovanteInscricaoApi, ReciboDaInscricaoApi } from '../cliente/cliente-selecao-api';
@@ -136,7 +137,15 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       ).toHaveCount(0);
       await page.getByRole('button', { name: /Revisão e aceite/i }).click();
       await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
-      await expect(page.getByRole('checkbox').first()).toBeVisible();
+      const termos = page.locator('article.formulario-candidato__termo:visible');
+      const codigos = await termos.evaluateAll((artigos) =>
+        artigos.map((artigo) => (artigo.getAttribute('data-campo') ?? '').split(':').pop() ?? ''),
+      );
+      conferirCodigosDosTermos(
+        codigos,
+        cenario.expectativa.termosEsperados ?? [],
+        cenario.expectativa.termosAusentes ?? [],
+      );
     });
   });
 });

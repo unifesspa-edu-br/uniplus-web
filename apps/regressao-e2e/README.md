@@ -16,7 +16,7 @@ Os cenários por API conferem os termos segundo as regras do formulário publica
 # 1. Regenerar os cenários a partir dos documentos de configuração
 REGRESSAO_DOCUMENTO_PSR=/caminho/psr.json REGRESSAO_DOCUMENTO_MEDICINA=/caminho/medicina.json npm run e2e:regressao:gerar
 
-# 2. Rodar as guardas locais (sem rede: trava de produção, falta de credenciais, integridade dos cenários)
+# 2. Rodar as guardas locais (sem acesso remoto; o teste de redirecionamento usa o Chromium e servidores locais)
 npm run e2e:regressao:guardas
 
 # 3. Rodar os cenários de API contra HML (usando processos já cadastrados)
@@ -37,9 +37,11 @@ Cada execução grava o relatório estruturado em `tmp/playwright/regressao-e2e-
 - `relatorio.json`
 - `relatorio.md`
 
-Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos. Traces de rede ficam desativados para não gravar credenciais ou tokens. Capturas de tela e vídeos ficam desativados por padrão. Para habilitá-los somente em execução local, defina `REGRESSAO_CAPTURAR_MIDIA_SUCESSO=true`. Essas mídias podem conter nome, e-mail e CPF da conta de teste e não são publicadas pelo workflow.
+Cada linha registra resultado (`APROVADO`, `REPROVADO` ou `IGNORADO`), mensagem higienizada, modalidades gravadas, FADA, indicação da lista de espera e termos aceitos. Traces de rede ficam desativados para não gravar credenciais ou tokens. Capturas de tela e vídeos ficam desativados por padrão. Para habilitá-los somente em execução local, defina `REGRESSAO_CAPTURAR_MIDIA_SUCESSO=true`. Essas mídias mostram os dados da pessoa de teste, como nome, e-mail e CPF. Use a opção apenas com pessoas fictícias, nunca com dados de uma pessoa real. O workflow mantém a opção desligada.
 
 No workflow manual do GitHub Actions (`.github/workflows/regressao-processo-seletivo.yml`), a execução de `api-regressao`, `tela-regressao` ou `todos` exige `processo_id_psr` e `processo_id_medicina` (nos inputs ou nas variáveis `REGRESSAO_PROCESSO_ID_PSR` e `REGRESSAO_PROCESSO_ID_MEDICINA` do ambiente `hml`); a criação isolada usa arquivos locais, com `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`.
+
+As opções `tela-regressao` e `todos` do workflow não incluem `TELA-03`. Para executá-lo, informe `REGRESSAO_DOCUMENTO_PSR`, as credenciais e `REGRESSAO_AMBIENTE=hml` no ambiente local, e rode `npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=tela-regressao --grep TELA-03`.
 
 Para criar processos isolados, informe os caminhos `REGRESSAO_DOCUMENTO_PSR` e `REGRESSAO_DOCUMENTO_MEDICINA`. Cada identificador `PROCESSO_ID_PSR` ou `PROCESSO_ID_MEDICINA` informado dispensa a criação daquele processo. Opcionalmente, `REGRESSAO_SUBSTITUICOES` aponta para um JSON que associa códigos do documento aos códigos do ambiente; apenas textos exatamente iguais são substituídos.
 
@@ -49,4 +51,4 @@ Para manter modelos, informe opcionalmente `REGRESSAO_CADASTROS_USUARIO` e `REGR
 
 O acesso usa autorização de dispositivo por HTTP, com o cliente público `uniplus-instalacao-roteiros`. `REGRESSAO_OIDC_CLIENT_ID` altera o cliente e `REGRESSAO_OIDC_ISSUER_URL` altera o emissor. Os endereços são restritos aos hosts locais ou de homologação autorizados.
 
-Na execução de tela, o Chromium restringe a resolução de nomes aos hosts permitidos do ambiente, inclusive nos redirecionamentos. Endereços IP literais não dependem de resolução de nomes; a guarda de requisições também recusa hosts não autorizados nas requisições interceptadas.
+Na execução de tela, o Chromium usa um proxy local que valida o destino de cada conexão, inclusive nos redirecionamentos para endereços IP literais. A resolução de nomes e a guarda de requisições também restringem os destinos permitidos.
