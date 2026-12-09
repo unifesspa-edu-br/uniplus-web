@@ -64,11 +64,10 @@ function textos(entradas: readonly [string, string][]): string {
 }
 
 /**
- * "Apareceu: X. Saiu: Y." quando as perguntas do mesmo passo mudam com uma resposta; nada ao trocar de
- * passo. Se o que apareceu é de resposta obrigatória, avisa também que há pergunta nova a responder.
+ * "Apareceu: X. Saiu: Y." quando as perguntas do passo mudam com uma resposta. Se o que apareceu é de
+ * resposta obrigatória, avisa também que há pergunta nova a responder.
  */
-export function anunciarCampos(anteriores: CamposDoPasso, atuais: CamposDoPasso): string {
-  if (anteriores.chave !== atuais.chave) return '';
+function anunciarCampos(anteriores: CamposDoPasso, atuais: CamposDoPasso): string {
   const apareceram = camposAusentesEm(anteriores.campos, atuais.campos);
   const sairam = camposAusentesEm(atuais.campos, anteriores.campos);
   return [
@@ -78,6 +77,18 @@ export function anunciarCampos(anteriores: CamposDoPasso, atuais: CamposDoPasso)
   ]
     .filter((parte) => parte !== '')
     .join(' ');
+}
+
+/**
+ * O anúncio ao recalcular o passo: nada na primeira montagem nem ao trocar de passo; no mesmo passo, o
+ * que apareceu e saiu, e sem mudança nos campos o texto já dito fica até a próxima mudança.
+ */
+export function anuncioDaMudancaDeCampos(
+  atuais: CamposDoPasso,
+  anterior?: { readonly source: CamposDoPasso; readonly value: string },
+): string {
+  if (!anterior || anterior.source.chave !== atuais.chave) return '';
+  return anunciarCampos(anterior.source, atuais) || anterior.value;
 }
 
 /** O que a avaliação da API decidiu e pode mudar com uma resposta: as modalidades e os documentos. */

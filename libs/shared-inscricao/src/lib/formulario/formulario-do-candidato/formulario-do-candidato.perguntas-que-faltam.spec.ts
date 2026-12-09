@@ -309,13 +309,18 @@ describe('FormularioDoCandidatoComponent: perguntas que faltam', () => {
     it('não repete o aviso quando a pessoa responde a pergunta que apareceu', () => {
       cenario.montar(FORMULARIO_DE_ENDERECO_COM_ALDEIA);
       cenario.clicar(cenario.opcao('Aldeia'));
+      const regiao = cenario.tela.querySelector('[aria-live="polite"]') as Element;
+      const escritas = new MutationObserver(() => undefined);
+      escritas.observe(regiao, { childList: true, characterData: true, subtree: true });
 
       cenario.digitar(
         cenario.tela.querySelector('[data-campo="NOME_ALDEIA"] input') as HTMLInputElement,
         'Aldeia Nova',
       );
 
-      expect(avisoDaRegiaoViva()).toBe('');
+      expect(escritas.takeRecords()).toHaveLength(0);
+      expect(avisoDaRegiaoViva()).toContain('Apareceu: Nome da aldeia.');
+      escritas.disconnect();
     });
 
     it('não diz que há pergunta nova quando só some pergunta', () => {
