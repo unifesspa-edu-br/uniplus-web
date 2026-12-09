@@ -72,3 +72,30 @@ describe('mensagem do controle com recusas do servidor', () => {
     expect(mensagemDeErroDoControle(controle)).toBe('Única.');
   });
 });
+
+describe('mensagem de espaços internos', () => {
+  it('não mostra a mensagem antes de tocar o controle', () => {
+    const controle = new FormControl('MAR ABA');
+    controle.setErrors({ espacosInternos: true });
+    expect(mensagemDeErroDoControle(controle)).toBe(null);
+  });
+
+  it('mostra a mensagem ao tocar o controle', () => {
+    expect(mensagemDeErroDoControle(tocado({ espacosInternos: true }))).toBe(
+      'O texto tem espaços no meio, que não são permitidos. Remova-os e tente salvar de novo.',
+    );
+  });
+
+  it('mostra o tamanho máximo antes dos espaços internos', () => {
+    const erros = { maxlength: { requiredLength: 20 }, espacosInternos: true };
+    expect(mensagemDeErroDoControle(tocado(erros))).toBe('Informe no máximo 20 caracteres.');
+  });
+
+  it('mostra a recusa do servidor antes do tamanho e dos espaços internos', () => {
+    const erros = { maxlength: { requiredLength: 20 }, espacosInternos: true };
+    const controle = tocado(erros);
+    marcarRecusaDoServidor(controle, 'c', 'Recusado.');
+    controle.setErrors({ ...controle.errors, ...erros });
+    expect(mensagemDeErroDoControle(controle)).toBe('Recusado.');
+  });
+});

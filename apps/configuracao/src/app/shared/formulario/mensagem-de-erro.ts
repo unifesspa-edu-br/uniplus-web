@@ -16,16 +16,16 @@ export function mensagemDasRecusasDoServidor(control: AbstractControl): string |
  * uma recusa, as mensagens seguem juntas, na ordem em que a API as devolveu.
  */
 export function mensagemDeErroDoControle(control: AbstractControl): string | null {
-  const deveExibir = control.touched || control.dirty;
-  if (!deveExibir || control.errors === null) {
-    return null;
-  }
+  if ((!control.touched && !control.dirty) || control.errors === null) return null;
   if (control.errors['backend']) {
     return mensagemDasRecusasDoServidor(control);
   }
   if (control.errors['required']) return 'Campo obrigatório.';
   if (control.errors['maxlength']) {
     return `Informe no máximo ${control.errors['maxlength'].requiredLength} caracteres.`;
+  }
+  if (control.errors['espacosInternos']) {
+    return 'O texto tem espaços no meio, que não são permitidos. Remova-os e tente salvar de novo.';
   }
   return 'Valor inválido.';
 }
