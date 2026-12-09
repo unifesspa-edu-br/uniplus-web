@@ -1,13 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
-import {
-  PROCESSO_ID,
-  DOCUMENTO_CORRETOR_ID,
-  ATOS_COM_CORRECAO,
-} from '../fixtures/processo-da-revisao';
-import { CORS_HEADERS, mockarProcesso, prepararARevisao } from '../support/api-da-revisao';
+import { DOCUMENTO_CORRETOR_ID, ATOS_COM_CORRECAO } from '../fixtures/processo-da-revisao';
+import { CORS_HEADERS } from '../support/api-da-revisao';
+import { abrirPublicacoes } from '../support/publicacoes';
 import { identificadoresDe, medirTransbordo } from '../support/medicoes-do-passo';
-import { responderCatalogos } from '../support/responder';
 
 /**
  * Documentos publicados pelo processo: o ato tem a data do ato (um dia, sem instante) e o
@@ -18,33 +14,18 @@ import { responderCatalogos } from '../support/responder';
 const DATA_DO_ATO = '15/01/2027';
 const FUSOS_EXTREMOS = ['Pacific/Pago_Pago', 'Pacific/Kiritimati'] as const;
 
-async function prepararCatalogosDePublicacoes(page: Page): Promise<void> {
-  await responderCatalogos(
-    page,
-    [
-      ['selecao/campos-divulgacao', []],
-      ['configuracao/tipos-de-fase', []],
-    ],
-    CORS_HEADERS,
-  );
-}
-
 async function simularAtos(page: Page, atos: readonly unknown[]): Promise<void> {
   await page.route(/\/atos(\?.*)?$/, (route) =>
     route.fulfill({ headers: CORS_HEADERS, json: atos }),
   );
 }
 
-async function abrirPublicacoes(
+async function abrirPublicacoesComAtos(
   page: Page,
   nomeDoProject: string,
   atos?: readonly unknown[],
 ): Promise<void> {
-  await prepararARevisao(page, nomeDoProject);
-  await prepararCatalogosDePublicacoes(page);
-  await mockarProcesso(page, { status: 'publicado' });
-  if (atos) await simularAtos(page, atos);
-  await page.goto(`/processo-seletivo/${PROCESSO_ID}/publicacoes`);
+  await abrirPublicacoes(page, nomeDoProject, atos ? () => simularAtos(page, atos) : undefined);
   // Abaixo de 768 px a tabela vira pilha de cartões e perde o papel de tabela: o elemento fica.
   await expect(linha(page)).toBeVisible();
 }
@@ -53,7 +34,7 @@ const linha = (page: Page) => page.locator('tbody tr').first();
 
 test.describe('Publicações do processo — data do ato e instante da publicação @ds', () => {
   test('distingue as colunas "Data do ato" e "Publicado em"', async ({ page }, testInfo) => {
-    await abrirPublicacoes(page, testInfo.project.name);
+    await abrirPublicacoesComAtos(page, testInfo.project.name);
 
     await expect(page.locator('th[scope="col"]', { hasText: 'Data do ato' })).toHaveCount(1);
     await expect(page.locator('th[scope="col"]', { hasText: 'Publicado em' })).toHaveCount(1);
@@ -66,7 +47,7 @@ test.describe('Publicações do processo — data do ato e instante da publicaç
       test.use({ timezoneId: fuso });
 
       test('a data do ato não anda um dia com o fuso de quem lê', async ({ page }, testInfo) => {
-        await abrirPublicacoes(page, testInfo.project.name);
+        await abrirPublicacoesComAtos(page, testInfo.project.name);
 
         await expect(linha(page).locator('td[data-label="Data do ato"]')).toHaveText(DATA_DO_ATO);
       });
@@ -74,7 +55,7 @@ test.describe('Publicações do processo — data do ato e instante da publicaç
   }
 
   test('não viola WCAG 2.1 AA nem transborda', async ({ page }, testInfo) => {
-    await abrirPublicacoes(page, testInfo.project.name);
+    await abrirPublicacoesComAtos(page, testInfo.project.name);
 
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
     const medida = await medirTransbordo(page);
@@ -102,7 +83,7 @@ async function abrirPeloAviso(page: Page): Promise<void> {
 }
 
 test('abre o documento da errata pelo aviso @ds', async ({ page }, testInfo) => {
-  await abrirPublicacoes(page, testInfo.project.name, ATOS_COM_CORRECAO);
+  await abrirPublicacoesComAtos(page, testInfo.project.name, ATOS_COM_CORRECAO);
   await simularAcessoAoDocumentoDaErrata(page);
   expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
   await page.setViewportSize({ width: 320, height: 800 });
