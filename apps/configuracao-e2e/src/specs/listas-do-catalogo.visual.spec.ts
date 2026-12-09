@@ -22,7 +22,15 @@ test.describe('Listas de tipos de documento e de dados do candidato — linha cl
     await expect(page.getByRole('heading', { name: 'Tipo de Documento', level: 1 })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', tema(testInfo));
     await conferirLista(page, testInfo, {
-      colunas: ['Código', 'Nome', 'Categoria', 'Formatos aceitos', 'Sensibilidade', 'Situação'],
+      colunas: [
+        'Nº',
+        'Código',
+        'Nome',
+        'Categoria',
+        'Formatos aceitos',
+        'Sensibilidade',
+        'Situação',
+      ],
       anotacao: 'altura-das-linhas-tipos-documento',
     });
 
