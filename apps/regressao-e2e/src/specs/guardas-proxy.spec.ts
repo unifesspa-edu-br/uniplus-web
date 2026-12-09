@@ -22,6 +22,40 @@ function conectar(porta: number): net.Socket {
   return socket;
 }
 
+function aguardarDados(socket: net.Socket, esperado: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let dados = '';
+    const limpar = () => {
+      clearTimeout(prazo);
+      socket.off('data', aoReceber);
+      socket.off('close', aoFechar);
+      socket.off('error', aoFalhar);
+    };
+    const aoReceber = (trecho: Buffer) => {
+      dados += trecho.toString();
+      if (dados.includes(esperado)) {
+        limpar();
+        resolve(dados);
+      }
+    };
+    const aoFechar = () => {
+      limpar();
+      reject(new Error(`Conexão encerrada antes de receber: ${esperado}`));
+    };
+    const aoFalhar = (erro: Error) => {
+      limpar();
+      reject(erro);
+    };
+    const prazo = setTimeout(() => {
+      limpar();
+      reject(new Error(`Tempo esgotado ao aguardar: ${esperado}`));
+    }, 5000);
+    socket.on('data', aoReceber);
+    socket.once('close', aoFechar);
+    socket.once('error', aoFalhar);
+  });
+}
+
 function exigirSocket(socket: net.Socket | undefined): net.Socket {
   if (!socket) throw new Error('Conexão remota indisponível.');
   return socket;
@@ -63,8 +97,8 @@ test('interrupções HTTP nas duas pontas encerram a conexão sem derrubar o pro
     cliente.write(
       `GET http://127.0.0.1:${portaOrigem}/resposta HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n`,
     );
-    const [dados] = (await once(cliente, 'data')) as [Buffer];
-    expect(dados.toString()).toContain('parcial');
+    const dados = await aguardarDados(cliente, 'parcial');
+    expect(dados).toContain('parcial');
     const fechado = once(cliente, 'close');
     remoto?.destroy();
     await fechado;
@@ -98,8 +132,8 @@ test('interrupções CONNECT nas duas pontas encerram o túnel sem derrubar o pr
       remoto = undefined;
       const cliente = conectar(portaProxy);
       cliente.write(`CONNECT 127.0.0.1:${portaOrigem} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n`);
-      const [dados] = (await once(cliente, 'data')) as [Buffer];
-      expect(dados.toString()).toContain('200 Connection Established');
+      const dados = await aguardarDados(cliente, '200 Connection Established');
+      expect(dados).toContain('200 Connection Established');
       await expect.poll(() => remoto !== undefined).toBe(true);
       await interromperTunel(lado, cliente, exigirSocket(remoto));
     }
