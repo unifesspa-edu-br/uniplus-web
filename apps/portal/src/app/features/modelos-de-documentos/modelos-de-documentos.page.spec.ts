@@ -168,6 +168,48 @@ describe('ModelosDeDocumentosPage', () => {
     expect(tela.querySelectorAll('ptl-cartao-do-modelo')).toHaveLength(1);
   });
 
+  it('preserva termo, resultados e links ao alternar entre Cards e Lista', async () => {
+    const { fixture, tela, campo } = await buscar('renda');
+    const cards = tela.querySelector<HTMLButtonElement>('ui-segmented button[aria-pressed="true"]');
+    expect(cards?.textContent).toContain('Cards');
+    expect(tela.querySelectorAll('ui-card')).toHaveLength(1);
+
+    const lista = [...tela.querySelectorAll<HTMLButtonElement>('ui-segmented button')].find((b) =>
+      b.textContent?.includes('Lista'),
+    );
+    lista?.focus();
+    expect(document.activeElement).toBe(lista);
+    lista?.click();
+    fixture.detectChanges();
+
+    expect(lista?.getAttribute('aria-pressed')).toBe('true');
+    expect(campo.value).toBe('renda');
+    expect(
+      tela.querySelectorAll('.cartao-com-arquivos__modelos-lista ptl-cartao-do-modelo'),
+    ).toHaveLength(1);
+    expect(tela.querySelector('.cartao-com-arquivos__modelos-lista')?.textContent).toContain(
+      'Declaração',
+    );
+    expect(tela.querySelector('.cartao-com-arquivos__modelos-lista a')?.getAttribute('href')).toBe(
+      modelos[0].arquivos[1].endereco,
+    );
+  });
+
+  it('permite limpar uma busca sem resultados em Lista e restaura todos os modelos', async () => {
+    const { fixture, tela } = await buscar('inexistente');
+    [...tela.querySelectorAll<HTMLButtonElement>('ui-segmented button')]
+      .find((b) => b.textContent?.includes('Lista'))
+      ?.click();
+    fixture.detectChanges();
+    (tela.querySelector('ui-empty-state button') as HTMLButtonElement)?.click();
+    fixture.detectChanges();
+
+    expect(tela.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe('');
+    expect(
+      tela.querySelectorAll('.cartao-com-arquivos__modelos-lista ptl-cartao-do-modelo'),
+    ).toHaveLength(modelos.length);
+  });
+
   it('informa busca sem resultado e oferece uma única ação para limpar', async () => {
     const { tela } = await buscar('inexistente');
     expect(tela.textContent).toContain('Nenhum modelo encontrado');

@@ -1,6 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { mediaQuerySignal } from '@uniplus/shared-core/dom';
 import { ProblemI18nService, useApiResource } from '@uniplus/shared-core/http';
 import {
   CONFIGURACAO_BASE_PATH,
@@ -10,26 +16,35 @@ import {
 import {
   EmptyStateComponent,
   FalhaDeLeituraComponent,
+  FilterBarComponent,
   IndicadorDaLeituraDirective,
   PageHeaderComponent,
   SpinnerComponent,
-  TextInputComponent,
+  SegmentedComponent,
+  type UiSegmentedOption,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 import { CartaoDoModeloComponent } from './cartao-do-modelo.component';
 import { filtrarPorNomeOuTipo, prepararModelosParaALista } from './modelos-na-lista';
+
+type VisaoDosModelos = 'lista' | 'cards';
+
+const OPCOES_DE_VISAO: readonly UiSegmentedOption<VisaoDosModelos>[] = [
+  { value: 'lista', label: 'Lista', icon: 'pi-list' },
+  { value: 'cards', label: 'Cards', icon: 'pi-th-large' },
+];
 
 @Component({
   selector: 'ptl-modelos-de-documentos',
   standalone: true,
   imports: [
     CartaoDoModeloComponent,
-    ReactiveFormsModule,
-    TextInputComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
+    FilterBarComponent,
     IndicadorDaLeituraDirective,
     PageHeaderComponent,
+    SegmentedComponent,
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,12 +57,19 @@ export class ModelosDeDocumentosPage {
   protected readonly modelos = useApiResource<readonly ModeloPublicoDto[]>(() =>
     modelosDeDocumentosRequest(this.basePath),
   );
-  protected readonly busca = new FormControl('', { nonNullable: true });
-  protected readonly termo = toSignal(this.busca.valueChanges, { initialValue: '' });
+  protected readonly termoBusca = signal('');
+  protected readonly opcoesDeVisao = OPCOES_DE_VISAO;
+  protected readonly visao = signal<VisaoDosModelos>('cards');
+  protected readonly isCompacto = mediaQuerySignal('(max-width: 599.98px)');
+  protected readonly visaoEfetiva = computed<VisaoDosModelos>(() =>
+    this.isCompacto() ? 'lista' : this.visao(),
+  );
   protected readonly lista = computed(() => prepararModelosParaALista(this.modelos.data() ?? []));
-  protected readonly encontrados = computed(() => filtrarPorNomeOuTipo(this.lista(), this.termo()));
+  protected readonly encontrados = computed(() =>
+    filtrarPorNomeOuTipo(this.lista(), this.termoBusca()),
+  );
   protected readonly buscaComResultados = computed(
-    () => !!this.termo().trim() && this.encontrados().length > 0,
+    () => !!this.termoBusca().trim() && this.encontrados().length > 0,
   );
   protected readonly textoDaContagem = computed(() => {
     if (!this.buscaComResultados()) return '';
@@ -56,8 +78,12 @@ export class ModelosDeDocumentosPage {
   });
 
   protected limparBusca(): void {
-    this.busca.setValue('');
+    this.termoBusca.set('');
     this.host.nativeElement.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+  }
+
+  protected escolherVisao(visao: VisaoDosModelos | null): void {
+    if (visao !== null) this.visao.set(visao);
   }
 
   protected readonly leitura = acompanharLeitura({
