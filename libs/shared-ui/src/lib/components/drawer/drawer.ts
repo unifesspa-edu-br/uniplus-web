@@ -8,9 +8,9 @@ import {
   input,
   model,
   output,
-  untracked,
   viewChild,
 } from '@angular/core';
+import { FechamentoDeDialogo } from '../fechamento-de-dialogo/fechamento-de-dialogo';
 
 let drawerIdSeed = 0;
 let openDrawerCount = 0;
@@ -28,7 +28,7 @@ let openDrawerCount = 0;
       [attr.aria-label]="ariaLabel()"
       [attr.closedby]="closable() ? null : 'none'"
       (cancel)="close($event)"
-      (close)="onNativeClose()"
+      (close)="fechamento.tratarAvisoDeFechamento()"
     >
       <div class="uni-drawer__panel">
         <div class="uni-drawer__header">
@@ -73,8 +73,9 @@ export class DrawerComponent implements OnDestroy {
   private readonly drawerRef = viewChild<ElementRef<HTMLDialogElement>>('drawer');
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private readonly titleRef = viewChild<ElementRef<HTMLElement>>('title');
-  /** `close()` devolve o foco na hora e entrega o evento depois, com o fechamento já concluído. */
-  private fechamentosJaConcluidos = 0;
+  protected readonly fechamento = new FechamentoDeDialogo(this.visible, () =>
+    this.concluirFechamento(),
+  );
   private lastFocusedElement: HTMLElement | null = null;
   private bodyScrollLocked = false;
   private readonly autoDrawerId = `ui-drawer-${++drawerIdSeed}`;
@@ -88,7 +89,7 @@ export class DrawerComponent implements OnDestroy {
       if (this.visible()) {
         this.openDrawer(drawer);
       } else {
-        this.closeDrawer(drawer);
+        this.fechamento.fechar(drawer);
       }
     });
   }
@@ -103,15 +104,6 @@ export class DrawerComponent implements OnDestroy {
       return;
     }
     this.visible.set(false);
-  }
-
-  protected onNativeClose(): void {
-    if (this.fechamentosJaConcluidos > 0) {
-      this.fechamentosJaConcluidos--;
-      return;
-    }
-    if (this.visible()) this.visible.set(false);
-    this.concluirFechamento();
   }
 
   private concluirFechamento(): void {
@@ -151,17 +143,6 @@ export class DrawerComponent implements OnDestroy {
     if (!drawer.open) return;
     const alvo = this.focoInicial() === 'titulo' ? this.titleRef() : this.closeButtonRef();
     alvo?.nativeElement.focus();
-  }
-
-  private closeDrawer(drawer: HTMLDialogElement): void {
-    if (!drawer.open) return;
-    if (typeof drawer.close === 'function') {
-      this.fechamentosJaConcluidos++;
-      drawer.close();
-    } else {
-      drawer.removeAttribute('open');
-    }
-    untracked(() => this.concluirFechamento());
   }
 
   private lockBodyScroll(): void {
