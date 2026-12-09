@@ -51,3 +51,16 @@ export const TITULO_DA_RECUSA = 'A inscrição não foi gravada';
 export const ANUNCIO_DA_RECUSA_GERAL = `${TITULO_DA_RECUSA}. Leia a mensagem de recusa e tente de novo.`;
 export const TITULO_DA_GRAVACAO_INCERTA = 'Não conseguimos confirmar a gravação';
 export const ORIENTACAO_DA_GRAVACAO_INCERTA = 'Confira as respostas e tente de novo.';
+
+export interface TentativaDeGravacao {
+  readonly operacao: Operacao;
+  readonly eTag: string;
+  readonly correcao: boolean;
+  readonly numeroDoComprovante: number | null;
+}
+
+export interface SituacaoRelida {
+  readonly inscricao: InscricaoDto | null;
+  readonly numeroDoComprovante: number | null;
+  readonly aceitaEnvio: boolean;
+}

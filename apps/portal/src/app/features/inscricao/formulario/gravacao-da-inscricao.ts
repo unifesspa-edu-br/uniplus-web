@@ -20,6 +20,7 @@ import {
   corpoDaGravacao,
   mesmoConteudoGravado,
 } from './corpo-da-inscricao';
+import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { edicoesDaTela } from './edicoes-nao-salvas';
 import { EscolhaDoCurso, type RecusasMostradas } from './escolha-do-curso';
@@ -41,10 +42,14 @@ import {
   InscricaoAGravar,
   Operacao,
   RecusaGeral,
+  TentativaDeGravacao,
 } from './gravacao-da-inscricao.tipo';
 import {
   anuncioDaRecusa,
-  recusaAposLeitura,
+  RECUSA_ESPERA_ESGOTADA,
+  RECUSA_ESPERA_SEM_SITUACAO,
+  esperaEsgotada,
+  resultadoDaGravacaoSemResposta,
   recusaGeralComCausa,
   recusarSemOndeApontar,
 } from './recusa-gravacao-da-inscricao';
@@ -60,6 +65,7 @@ export class GravacaoDaInscricao {
   private readonly problemas = inject(ProblemI18nService);
   private readonly documentos = inject(EnvioDeDocumentosDaInscricao);
   private readonly leitura = inject(LeituraDaInscricao);
+  private readonly conferencia = inject(ConferenciaDaGravacao);
   private readonly escolha = inject(EscolhaDoCurso);
   private readonly avaliacao = inject(AvaliacaoDaInscricaoEstado);
   private readonly anuncio = inject(AnuncioDaInscricao);
@@ -170,10 +176,13 @@ export class GravacaoDaInscricao {
     this.recibo.set(recibo);
     this.anuncio.definir(`Inscrição enviada. Número ${recibo.numeroInscricao}.`);
     // O formulário só se libera com o ETag novo: antes disso, uma correção sairia com o velho.
-    this.relerAGravada((lida) => {
-      this.operacao.set(null);
-      if (!lida) this.leitura.motivoDoRecarregar.set('envio');
-    });
+    this.conferencia
+      .relerAGravada()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((lida) => {
+        this.operacao.set(null);
+        if (!lida) this.leitura.motivoDoRecarregar.set('envio');
+      });
   }
 
   /**
@@ -240,28 +249,6 @@ export class GravacaoDaInscricao {
     this.anuncio.definir('');
   }
 
-  /**
-   * O envio devolve o recibo, não a inscrição: sem reler, a próxima correção sairia com o ETag velho.
-   * `aoTerminar` diz se a releitura trouxe a inscrição. Com `eTagDaTentativa`, a releitura só substitui
-   * a inscrição e a avaliação da tela se o ETag mudou: com o mesmo, nada foi gravado, e a avaliação
-   * gravada descreve respostas mais antigas que as da tela.
-   */
-  private relerAGravada(aoTerminar: (lida: boolean) => void, eTagDaTentativa?: string): void {
-    const processoId = this.leitura.processoId();
-    if (processoId === null) return;
-    const revisao = this.avaliacao.revisao();
-    this.servico
-      .obter(processoId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => {
-        if (resultado.ok && resultado.data.eTag !== eTagDaTentativa) {
-          this.leitura.adotar(resultado.data);
-          this.avaliacao.aplicarDaGravacao(resultado.data.avaliacao, revisao);
-        }
-        aoTerminar(resultado.ok);
-      });
-  }
-
   /** Libera o formulário ao fim, exceto na falha ambígua, que só o libera quando a releitura termina. */
   private tratarRecusa(
     falha: ApiFailure,
@@ -270,6 +257,10 @@ export class GravacaoDaInscricao {
   ): void {
     if (CONFLITOS.has(falha.problem.code)) {
       this.tratarConflito(falha, formulario);
+      return;
+    }
+    if (esperaEsgotada(falha, this.operacao())) {
+      this.tratarEsperaEsgotada();
       return;
     }
     this.tratarFalhaDeGravacao(falha, aposSalvar);
@@ -283,11 +274,16 @@ export class GravacaoDaInscricao {
 
   private tratarFalhaDeGravacao(falha: ApiFailure, aposSalvar?: () => void): void {
     const ambigua = falha.status >= 500 || !deveRotacionarIdempotencyKey(falha.problem);
+    const operacao = this.operacao();
+    const tentativa =
+      ambigua && operacao
+        ? this.conferencia.tentativa(operacao, this.recibo()?.numeroDoComprovante ?? null)
+        : null;
     if (ambigua && this.operacao() === 'enviando') this.recibo.set(null);
     // O formulário volta a aceitar foco antes de as recusas o levarem ao campo recusado.
     if (!ambigua) this.operacao.set(null);
     this.exibirRecusa(falha, ambigua);
-    if (ambigua) this.confirmarGravacao(aposSalvar);
+    if (tentativa) this.confirmarGravacao(tentativa, aposSalvar);
   }
 
   private recarregarPorConflito(
@@ -305,67 +301,72 @@ export class GravacaoDaInscricao {
     });
   }
 
-  /**
-   * A gravação pode ter acontecido sem a resposta chegar: o formulário só se libera com o ETag relido.
-   * Uma mudança de ETag atualiza a tela; se a releitura falha, o aviso orienta a recarregar.
-   */
-  private confirmarGravacao(aposSalvar?: () => void): void {
-    const eTagDaTentativa = this.leitura.inscricao()?.eTag;
-    this.relerAGravada(
-      (lida) => this.confirmarSituacao(lida, eTagDaTentativa, aposSalvar),
-      eTagDaTentativa,
-    );
+  private tratarEsperaEsgotada(): void {
+    this.recusaGeral.set(RECUSA_ESPERA_ESGOTADA);
+    this.conferencia
+      .relerComSituacao('enviando', this.leitura.inscricao()?.eTag)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((lida) => this.concluirEsperaEsgotada(lida));
   }
 
-  private confirmarSituacao(
-    lida: boolean,
-    eTag: string | undefined,
-    aposSalvar?: () => void,
-  ): void {
-    if (!lida || this.operacao() !== 'enviando') {
-      this.concluirAGravacaoIncerta(lida, eTag, aposSalvar);
-      return;
-    }
-    this.leitura
-      .relerASituacao()
+  private concluirEsperaEsgotada(lida: boolean): void {
+    this.operacao.set(null);
+    if (lida) return;
+    this.leitura.motivoDoRecarregar.set('espera');
+    this.recusaGeral.set(RECUSA_ESPERA_SEM_SITUACAO);
+  }
+
+  private confirmarGravacao(tentativa: TentativaDeGravacao, aposSalvar?: () => void): void {
+    this.conferencia
+      .relerComSituacao(tentativa.operacao, tentativa.eTag)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((situacao) => this.concluirAGravacaoIncerta(situacao, eTag, aposSalvar));
+      .subscribe((lida) => this.concluirAGravacaoIncerta(lida, tentativa, aposSalvar));
   }
 
   private concluirAGravacaoIncerta(
     lida: boolean,
-    eTagDaTentativa: string | undefined,
+    tentativa: TentativaDeGravacao,
     aposSalvar?: () => void,
   ): void {
-    const operacao = this.operacao();
     this.operacao.set(null);
     if (!lida) {
       this.marcarReleituraIncerta();
       return;
     }
-    if (operacao === 'enviando')
-      this.recusaGeral.update((recusa) => recusaAposLeitura(recusa, this.leitura.aceitaEnvio()));
-    this.confirmarSeETagMudou(eTagDaTentativa, operacao, aposSalvar);
+    this.aplicarResultadoDaReleitura(tentativa, aposSalvar);
+  }
+
+  private aplicarResultadoDaReleitura(
+    tentativa: TentativaDeGravacao,
+    aposSalvar?: () => void,
+  ): void {
+    const inscricao = this.leitura.inscricao();
+    const resultado = resultadoDaGravacaoSemResposta(
+      tentativa,
+      this.conferencia.situacaoRelida(),
+      this.recusaGeral(),
+    );
+    this.recusaGeral.set(resultado.recusa);
+    if (resultado.confirmada && inscricao)
+      this.aplicarConfirmacao(inscricao, tentativa, aposSalvar);
+  }
+
+  private aplicarConfirmacao(
+    inscricao: InscricaoDto,
+    tentativa: TentativaDeGravacao,
+    aposSalvar?: () => void,
+  ): void {
+    const rascunho = inscricao.situacao.codigo === SituacaoInscricaoCodigo.RASCUNHO;
+    this.rascunhoSalvo.set(tentativa.operacao === 'salvando' && rascunho);
+    const naLista = this.leitura.inscricaoNaLista()?.situacao.codigo;
+    if (tentativa.operacao === 'salvando' || naLista !== SituacaoInscricaoCodigo.ENVIADA)
+      this.anuncio.definir(confirmacaoDaGravacao(inscricao));
+    if (tentativa.operacao === 'salvando' && rascunho) aposSalvar?.();
   }
 
   private marcarReleituraIncerta(): void {
     this.leitura.motivoDoRecarregar.set('incerta');
     this.recusaGeral.set(null);
-  }
-
-  private confirmarSeETagMudou(
-    eTagDaTentativa: string | undefined,
-    operacao: Operacao | null,
-    aposSalvar?: () => void,
-  ): void {
-    const relida = this.leitura.inscricao();
-    if (!relida || relida.eTag === eTagDaTentativa) return;
-    const rascunho = relida.situacao.codigo === SituacaoInscricaoCodigo.RASCUNHO;
-    if (operacao === 'enviando' && rascunho) return;
-    this.recusaGeral.set(null);
-    this.rascunhoSalvo.set(operacao === 'salvando' && rascunho);
-    this.anuncio.definir(confirmacaoDaGravacao(relida));
-    if (operacao === 'salvando' && rascunho) aposSalvar?.();
   }
 
   /**

@@ -9,6 +9,7 @@ import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
+import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import type { FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
@@ -44,6 +45,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
     obter.mockReset();
     TestBed.configureTestingModule({
       providers: [
+        ConferenciaDaGravacao,
         GravacaoDaInscricao,
         AnuncioDaInscricao,
         { provide: InscricaoDoCandidatoService, useValue: { salvar, obter } },
@@ -51,9 +53,12 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
           provide: LeituraDaInscricao,
           useValue: {
             processoId: () => 'processo-1',
+            inscricaoNaLista: () => null,
+            aceitaEnvio: () => true,
             inscricao: () =>
               ({
                 eTag: 'v1',
+                situacao: { codigo: 'RASCUNHO', rotulo: 'Rascunho' },
                 formulario: { respostas: {}, grupos: {} },
                 escolhasDeCurso: { ofertaCursoListaDeEsperaId: null },
               }) as unknown as InscricaoDto,

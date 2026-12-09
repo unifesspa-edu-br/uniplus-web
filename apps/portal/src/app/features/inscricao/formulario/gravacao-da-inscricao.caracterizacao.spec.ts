@@ -1,16 +1,17 @@
-import { HttpHeaders } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { type ApiResult, apiOk } from '@uniplus/shared-core/http';
+import { type ApiResult } from '@uniplus/shared-core/http';
 import { type InscricaoDto, SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
+import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
+import { gravadaComSucesso, okDe } from './gravacao-da-inscricao.testing';
 import type { FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from './inscricao-do-candidato.testing';
 import { RECIBO, RESPONDIDA, inscricao, ok, problema } from './inscricao-do-candidato.page.testing';
@@ -29,6 +30,8 @@ function prepararAGravacao() {
   const leitura = {
     processoId,
     inscricao: gravada,
+    inscricaoNaLista: signal(null),
+    aceitaEnvio: () => true,
     carregada: signal(null),
     baseDaComparacao: signal(null),
     formularios: signal([{ formulario: FORMULARIO_DE_INSCRICAO_MOCK }]),
@@ -53,6 +56,7 @@ function prepararAGravacao() {
   const formulario: FormularioParaGravar = { simulacao, termosAceitosPorFormulario, concluirTodas };
   TestBed.configureTestingModule({
     providers: [
+      ConferenciaDaGravacao,
       GravacaoDaInscricao,
       AnuncioDaInscricao,
       { provide: InscricaoDoCandidatoService, useValue: servico },
@@ -78,19 +82,6 @@ function prepararAGravacao() {
   };
 }
 type Cenario = ReturnType<typeof prepararAGravacao>;
-
-const okDe = (data: InscricaoDto): ApiResult<InscricaoDto> => apiOk(data, 200, new HttpHeaders());
-
-const gravadaComSucesso = (
-  eTag: string,
-  situacao = SituacaoInscricaoCodigo.RASCUNHO,
-): InscricaoDto =>
-  inscricao({
-    ...RESPONDIDA,
-    eTag,
-    situacao: { codigo: situacao, rotulo: 'Situação de teste' },
-    numeroInscricao: '2027-000001',
-  });
 
 describe('GravacaoDaInscricao: o salvar do rascunho', () => {
   let c: Cenario;

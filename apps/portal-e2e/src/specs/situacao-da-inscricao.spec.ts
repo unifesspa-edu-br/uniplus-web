@@ -22,7 +22,7 @@ async function armazenamento(page: Page) {
 
 async function conferirAvisoEnviada(page: Page) {
   const aviso = page.getByRole('group', { name: 'Situação da inscrição' });
-  await expect(aviso).toContainText('Sua inscrição está enviada');
+  await expect(aviso).toContainText('Inscrição enviada');
   await expect(aviso).toBeFocused();
   await expect(
     aviso.getByRole('link', { name: 'Ver o comprovante do último envio' }),
@@ -119,6 +119,7 @@ async function simularEnvioAbortado(page: Page) {
     if (rota.request().method() === 'OPTIONS')
       return rota.fulfill({ status: 204, headers: CABECALHOS_DA_API });
     await simularMinhasInscricoes(page, [inscricaoSimulada(true)]);
+    await simularInicioEnviado(page);
     return rota.abort('connectionreset');
   });
 }

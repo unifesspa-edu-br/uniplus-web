@@ -45,6 +45,7 @@ import {
 import { DiaDoEnvio } from './dia-do-envio';
 import { EscolhaDoCurso, PASSO_DO_CURSO } from './escolha-do-curso';
 import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
+import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { tituloDoFormulario } from './formularios-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
@@ -86,6 +87,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
     AvaliacaoDaInscricaoEstado,
     LeituraDaInscricao,
     EscolhaDoCurso,
+    ConferenciaDaGravacao,
     GravacaoDaInscricao,
     ReavaliacaoDaInscricao,
     DiaDoEnvio,

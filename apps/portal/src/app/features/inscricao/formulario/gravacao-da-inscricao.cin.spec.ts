@@ -18,6 +18,7 @@ import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
+import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import type { FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import {
@@ -65,6 +66,7 @@ function prepararAGravacao() {
   const formulario: FormularioParaGravar = { simulacao, termosAceitosPorFormulario, concluirTodas };
   TestBed.configureTestingModule({
     providers: [
+      ConferenciaDaGravacao,
       GravacaoDaInscricao,
       AnuncioDaInscricao,
       { provide: InscricaoDoCandidatoService, useValue: servico },

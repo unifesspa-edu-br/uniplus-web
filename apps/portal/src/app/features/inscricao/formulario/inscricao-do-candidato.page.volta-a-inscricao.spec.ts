@@ -11,11 +11,6 @@ import {
 import { MinhasInscricoesService } from '../minhas-inscricoes.service';
 import { apiFailure, ProblemI18nService } from '@uniplus/shared-core/http';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
-import {
-  recusaAposLeitura,
-  recusarSemOndeApontar,
-  recusaGeralComCausa,
-} from './recusa-gravacao-da-inscricao';
 import { InscricaoDoCandidatoHttp } from './inscricao-do-candidato.http';
 import { itemSimulado } from './minhas-inscricoes.testing';
 import {
@@ -137,13 +132,14 @@ describe('retorno à inscrição', () => {
     expect(tela.textContent).toContain('Recusa da lista');
   });
 
-  it('remove a orientação de processamento sem apagar uma causa da API', () => {
-    const falha = problema(409, 'uniplus.idempotency.processing_conflict');
-    const recusa = recusarSemOndeApontar(falha, true, TestBed.inject(ProblemI18nService), true);
-    expect(recusaAposLeitura(recusa, false)).toBeNull();
-    expect(recusaAposLeitura(recusaGeralComCausa(recusa.texto, false), false)?.texto).toBe(
-      recusa.texto,
-    );
+  it('mantém a causa da API quando o processamento termina com envio fechado', async () => {
+    const tela = await abrirRespondida();
+    cenario.servico.recusaDoEnvio = recusaDeCampoDesconhecido();
+    lista(fechada());
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(botao(tela, 'Enviar inscrição')).toBeUndefined();
+    expect(tela.textContent).toContain('Campo recusado.');
+    expect(tela.textContent).not.toContain('Para repetir o mesmo envio');
   });
 
   it('não sugere reenviar processamento pendente quando a inscrição encerrou', async () => {
@@ -194,7 +190,7 @@ describe('retorno à inscrição', () => {
       listar.mockReturnValueOnce(causa === 'falha' ? of(problema(503, 'uniplus.teste')) : ok([]));
       listar.mockImplementation(() => ok([itemSimulado(cenario.servico.inscricao)]));
       const tela = await cenario.abrir();
-      expect(tela.textContent).not.toContain('Sua inscrição está enviada');
+      expect(tela.textContent).not.toContain('Inscrição enviada');
       expect(tela.textContent).not.toContain('Inscrição não enviada');
       expect(botao(tela, 'Enviar inscrição')).toBeUndefined();
       await cenario.clicar(botao(tela, 'Tentar novamente'));
@@ -205,6 +201,7 @@ describe('retorno à inscrição', () => {
 
   async function enviarUmaVez(): Promise<HTMLElement> {
     const tela = await abrirRespondida();
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, situacao: ENVIADA });
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
     return tela;
@@ -220,6 +217,28 @@ describe('retorno à inscrição', () => {
     expect(tela.querySelector('a[href$="/2"]')).toBeNull();
   });
 
+  it('não confirma correção incerta com versão nova e mesmo comprovante', async () => {
+    const tela = await enviarUmaVez();
+    cenario.servico.recusaDoEnvio = problema(0, 'uniplus.client.network_error');
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, situacao: ENVIADA, eTag: '"nova"' });
+    lista({ ...itemSimulado(cenario.servico.inscricao), numeroDoUltimoComprovante: 2 });
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(comprovante(tela)?.getAttribute('href')).toBe('/inscricao/comprovante/inscricao-1/2');
+    expect(tela.textContent).toContain(
+      'Não conseguimos confirmar esta correção. Confira o comprovante do último envio.',
+    );
+  });
+
+  it('confirma correção incerta com comprovante novo', async () => {
+    const tela = await enviarUmaVez();
+    cenario.servico.recusaDoEnvio = problema(0, 'uniplus.client.network_error');
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, situacao: ENVIADA, eTag: '"nova"' });
+    lista({ ...itemSimulado(cenario.servico.inscricao), numeroDoUltimoComprovante: 3 });
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(comprovante(tela)?.getAttribute('href')).toBe('/inscricao/comprovante/inscricao-1/3');
+    expect(tela.textContent).not.toContain('Não conseguimos confirmar esta correção');
+  });
+
   it('não mostra recibo antigo se a releitura da correção incerta falha', async () => {
     const tela = await enviarUmaVez();
     cenario.servico.recusaDoEnvio = problema(0, 'uniplus.client.network_error');
@@ -230,20 +249,51 @@ describe('retorno à inscrição', () => {
     expect(comprovante(tela)).toBeNull();
   });
 
+  it('relê a inscrição após espera esgotada e preserva o recibo', async () => {
+    const tela = await enviarUmaVez();
+    const listar = vi.spyOn(TestBed.inject(MinhasInscricoesService), 'listar');
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(listar).toHaveBeenCalledTimes(1);
+    expect(tela.textContent).toContain(
+      'Este envio não foi gravado. Outra operação estava em andamento.',
+    );
+    expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
+  });
+
+  it('informa falha ao consultar a situação após espera esgotada', async () => {
+    const tela = await abrirRespondida();
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
+    lista(fechada()).mockReturnValue(of(problema(503, 'uniplus.teste')));
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(tela.textContent).toContain(
+      'Este envio não foi gravado. Outra operação estava em andamento. Não conseguimos consultar a situação atual. Recarregue a página antes de continuar.',
+    );
+    expect(tela.textContent).not.toContain('Não conseguimos confirmar se a inscrição foi gravada');
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+  });
+
+  it('mantém a incerteza em um 503 genérico', async () => {
+    const tela = await abrirRespondida();
+    cenario.servico.recusaDoEnvio = problema(503, 'uniplus.teste.falha');
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
+  });
+
+  it('orienta revisar quando processamento pendente encontra outra versão', async () => {
+    const tela = await abrirRespondida();
+    cenario.servico.recusaDoEnvio = problema(409, 'uniplus.idempotency.processing_conflict');
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, eTag: '"nova"' });
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(tela.textContent).not.toContain('Para repetir o mesmo envio');
+    expect(tela.textContent).toContain('Revise');
+  });
+
   it('preserva o recibo anterior após recusa definitiva da correção', async () => {
     const tela = await enviarUmaVez();
     cenario.servico.recusaDoEnvio = problema(422, 'uniplus.teste');
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
-  });
-
-  it('mantém recusa de campo desconhecido quando a releitura fecha o envio', async () => {
-    const tela = await abrirRespondida();
-    cenario.servico.recusaDoEnvio = recusaDeCampoDesconhecido();
-    lista(fechada());
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
-    expect(botao(tela, 'Enviar inscrição')).toBeUndefined();
-    expect(tela.textContent).toContain('Campo recusado.');
   });
 
   it('relê envio incerto como enviada e mostra o comprovante', async () => {
@@ -258,6 +308,11 @@ describe('retorno à inscrição', () => {
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(comprovante(tela)?.getAttribute('href')).toBe('/inscricao/comprovante/inscricao-1/1');
     expect(document.activeElement).toBe(aviso(tela));
+    const descricao = aviso(tela)?.getAttribute('aria-describedby');
+    expect(tela.querySelector(`[id="${descricao}"]`)?.textContent).toContain('Inscrição enviada');
+    expect(tela.querySelector('[aria-live="polite"]')?.textContent).not.toContain(
+      'Inscrição enviada',
+    );
     expect(cenario.servico.enviados).toHaveLength(1);
   });
 
@@ -323,15 +378,5 @@ describe('retorno à inscrição', () => {
     await cenario.atenderOFormulario();
     expect(tela.textContent).toContain('Inscrição enviada');
     expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
-  });
-
-  it('trata resposta 2xx ilegível como incerta e relê a lista', async () => {
-    const tela = await abrirRespondida();
-    const listar = vi.spyOn(TestBed.inject(MinhasInscricoesService), 'listar');
-    cenario.servico.recusaDoEnvio = problema(200, 'uniplus.client.unexpected_response');
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
-    expect(listar).toHaveBeenCalledTimes(1);
-    expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
-    expect(tela.textContent).not.toContain('A inscrição não foi gravada');
   });
 });
