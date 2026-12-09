@@ -65,11 +65,14 @@ export async function esperarComprovanteDoEnvio(page: Page): Promise<void> {
 /** O documento do comprovante fica no conteúdo principal da página. */
 export const comprovante = (page: Page): Locator => page.getByRole('main');
 
+export const secaoDoComprovante = (page: Page, titulo: string): Locator =>
+  comprovante(page).locator('ui-secao-de-documento', {
+    has: page.getByRole('heading', { name: titulo, exact: true }),
+  });
+
 /** A seção do comprovante com as modalidades em que o envio concorre. */
 export const modalidadesDoComprovante = (page: Page): Locator =>
-  comprovante(page).locator('ui-secao-de-documento', {
-    has: page.getByRole('heading', { name: 'Modalidades de concorrência' }),
-  });
+  secaoDoComprovante(page, 'Modalidades de concorrência');
 
 /**
  * Ancestrais do comprovante que, na mídia corrente, cortam o que passa da própria altura. Na

@@ -9,7 +9,7 @@ import { ListaDeDadosComponent } from './lista-de-dados';
   standalone: true,
   imports: [DadoDirective, ListaDeDadosComponent],
   template: `
-    <ui-lista-de-dados>
+    <ui-lista-de-dados variante="em-linha">
       <ng-template uiDado rotulo="Bolsista" [valor]="true"></ng-template>
       <ng-template uiDado rotulo="Observação" [valor]="null"></ng-template>
       <ng-template uiDado rotulo="Situação"><strong>Válido</strong></ng-template>
@@ -25,6 +25,10 @@ function montar(): HTMLElement {
 }
 
 describe('ListaDeDadosComponent e DadoDirective', () => {
+  it('aplica a variante em linha', () => {
+    expect(montar().querySelector('dl')?.classList.contains('lista-de-dados--em-linha')).toBe(true);
+  });
+
   it('o dl só contém pares div > dt + dd, como a lista de descrição exige', () => {
     const dl = montar().querySelector('dl') as HTMLDListElement;
 

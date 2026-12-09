@@ -24,6 +24,7 @@ ui-lista-de-dados {
     column-gap: var(--space-6);
   }
 }
+.lista-de-dados--em-linha,
 .lista-de-dados--destaque {
   display: flex;
   flex-wrap: wrap;

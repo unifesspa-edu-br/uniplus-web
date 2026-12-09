@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import {
+  conferirDadosEmLinha,
+  conferirLarguraDosCartoes,
+  conferirTelaEstreita,
+  conferirQuebraDasRespostas,
+} from '../support/leiaute-do-comprovante';
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { verificarInscricoesAnteriores } from '../support/inscricao-anterior-no-processo';
 import { keycloakLogin } from '../support/keycloak-login';
@@ -144,6 +150,13 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         /^AC — Ampla concorrência$/i,
       ]);
     });
+    await test.step('o comprovante acomoda os dados e permite a quebra das respostas', () =>
+      comJanelaDeAltura(page, 800, async () => {
+        await conferirDadosEmLinha(page);
+        await conferirLarguraDosCartoes(page);
+        await conferirTelaEstreita(page);
+        await conferirQuebraDasRespostas(page);
+      }));
     await test.step('o comprovante sai inteiro na impressão, com o cabeçalho institucional e sem o do portal', () =>
       // Janela mais baixa que o comprovante, mas acima de 500 px: abaixo disso o shell libera a
       // rolagem da página (janela baixa) e nenhum ancestral corta, então a precondição ficaria vazia.
