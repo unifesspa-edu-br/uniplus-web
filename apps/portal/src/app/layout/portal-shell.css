@@ -335,3 +335,11 @@
     padding-right: 80px;
   }
 }
+
+@media screen and (max-width: 479px) {
+  .portal-main,
+  .portal-footer__top,
+  .portal-footer__bottom {
+    padding-right: 3rem;
+  }
+}
