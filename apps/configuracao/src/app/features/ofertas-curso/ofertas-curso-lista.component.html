@@ -48,7 +48,15 @@
             @let oferta = linha.oferta;
             <tr [attr.data-oferta-id]="oferta.id">
               <td data-label="Código">
-                <code>{{ oferta.codigo }}</code>
+                <button
+                  type="button"
+                  class="table-responsive__alvo"
+                  [attr.aria-label]="'Ver os detalhes da oferta de curso ' + oferta.codigo"
+                  [disabled]="indisponivel()"
+                  (click)="abrirDetalhes(oferta)"
+                >
+                  <code>{{ oferta.codigo }}</code>
+                </button>
               </td>
               <td data-label="Curso"><ui-lookup-label [resolucao]="linha.curso" /></td>
               <td data-label="Grau">{{ linha.grau }}</td>
@@ -59,14 +67,6 @@
               </td>
               <td data-label="Vagas e-MEC">{{ oferta.vagasAnuaisAutorizadas ?? '—' }}</td>
               <td class="table-responsive__actions" data-label="Ações">
-                <ui-icon-button
-                  icon="pi-eye"
-                  [accessibleName]="'Visualizar oferta de curso ' + linha.identificador"
-                  tooltip="Visualizar oferta de curso"
-                  [isDisabled]="indisponivel()"
-                  (click)="consultar(oferta)"
-                  (keydown)="aoAcionarLinha($event, oferta)"
-                />
                 <ui-icon-button
                   icon="pi-pencil"
                   [accessibleName]="'Editar oferta de curso ' + linha.identificador"
@@ -119,30 +119,28 @@
 
 <ui-dialog
   heading="Detalhes da oferta de curso"
-  [(visible)]="exibirOfertaCurso"
-  (closed)="fecharConsulta()"
+  [(visible)]="detalhesAbertos"
+  (closed)="ofertaEmDetalhes.set(null)"
 >
-  @if (ofertaEmConsulta(); as oferta) {
-    <dl class="oferta-curso-detalhe-lista">
-      <div>
-        <dt class="coisa">Modalidade de ensino</dt>
-        <dd>{{ formato(oferta.formatoPedagogico) }}</dd>
-      </div>
-      <div>
-        <dt>Regime de funcionamento</dt>
-        <dd>{{ regimeDeFuncionamento(oferta.regimeDeFuncionamento) }}</dd>
-      </div>
-      <div>
-        <dt>Regime de turno</dt>
-        <dd>{{ regimeDeTurno(oferta.regimeDeTurno) }}</dd>
-      </div>
-      <div>
-        <dt>Turnos</dt>
-        <dd>{{ turnos(oferta.turnos) }}</dd>
-      </div>
-    </dl>
+  @if (ofertaEmDetalhes(); as oferta) {
+    <ui-lista-de-dados>
+      <ng-template
+        uiDado
+        rotulo="Modalidade de ensino"
+        [valor]="formato(oferta.formatoPedagogico)"
+      />
+      <ng-template
+        uiDado
+        rotulo="Regime de funcionamento"
+        [valor]="regimeDeFuncionamento(oferta.regimeDeFuncionamento)"
+      />
+      <ng-template uiDado rotulo="Regime de turno" [valor]="regimeDeTurno(oferta.regimeDeTurno)" />
+      <ng-template uiDado rotulo="Turnos" [valor]="turnos(oferta.turnos)" />
+    </ui-lista-de-dados>
   }
-  <div uiDialogFooter>
-    <button type="button" class="btn btn--secondary" (click)="fecharConsulta()">Fechar</button>
-  </div>
+  <ng-container uiDialogFooter>
+    <button type="button" class="btn btn--tertiary btn--rect" (click)="fecharDetalhes()">
+      Fechar
+    </button>
+  </ng-container>
 </ui-dialog>
