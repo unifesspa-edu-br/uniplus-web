@@ -1,4 +1,24 @@
 @let c = comprovante();
+<ui-secao-de-documento titulo="Candidato" largura="inteira">
+  <ui-lista-de-dados [colunas]="2">
+    @if (c.candidato.usaNomeSocial) {
+      <ng-template uiDado rotulo="Uso do nome social" valor="Sim"></ng-template>
+    }
+    @if (c.candidato.nomeSocial; as social) {
+      <ng-template uiDado rotulo="Nome social" [valor]="social"></ng-template>
+      <ng-template uiDado rotulo="Nome civil" [valor]="c.candidato.nomeCivil"></ng-template>
+    } @else {
+      <ng-template uiDado rotulo="Nome" [valor]="c.candidato.nomeCivil"></ng-template>
+    }
+    <ng-template uiDado rotulo="CPF">
+      @if (cpf(); as revelavel) {
+        <ui-dado-revelavel rotulo="CPF" [dado]="revelavel" />
+      } @else {
+        {{ c.candidato.cpfMascarado }}
+      }
+    </ng-template>
+  </ui-lista-de-dados>
+</ui-secao-de-documento>
 <ui-secao-de-documento [titulo]="c.processo.nomeDoProcesso" largura="inteira">
   <p class="u-body-sm u-no-print">Universidade Federal do Sul e Sudeste do Pará</p>
   <p class="u-body-sm">
@@ -46,7 +66,7 @@
 </ui-secao-de-documento>
 
 @if (c.inscricao.cancelamento; as cancelamento) {
-  <ui-secao-de-documento titulo="Cancelamento">
+  <ui-secao-de-documento titulo="Cancelamento" largura="inteira">
     <ui-lista-de-dados>
       <ng-template uiDado rotulo="Cancelada em">
         <time [attr.datetime]="cancelamento.canceladaEm">{{ canceladaEm() }}</time>
@@ -59,7 +79,7 @@
 }
 
 @if (mostrarOpcoes()) {
-  <ui-secao-de-documento titulo="Inscrição">
+  <ui-secao-de-documento titulo="Inscrição" largura="inteira">
     <ui-lista-de-dados>
       @for (opcao of opcoes(); track opcao.rotulo) {
         <ng-template uiDado [rotulo]="opcao.rotulo" [valor]="opcao.exibicao"></ng-template>
@@ -100,29 +120,12 @@
   }
 </ui-secao-de-documento>
 
-<ui-secao-de-documento titulo="Candidato">
-  <ui-lista-de-dados>
-    @if (c.candidato.usaNomeSocial) {
-      <ng-template uiDado rotulo="Uso do nome social" valor="Sim"></ng-template>
-    }
-    @if (c.candidato.nomeSocial; as social) {
-      <ng-template uiDado rotulo="Nome social" [valor]="social"></ng-template>
-      <ng-template uiDado rotulo="Nome civil" [valor]="c.candidato.nomeCivil"></ng-template>
-    } @else {
-      <ng-template uiDado rotulo="Nome" [valor]="c.candidato.nomeCivil"></ng-template>
-    }
-    <ng-template uiDado rotulo="CPF">
-      @if (cpf(); as revelavel) {
-        <ui-dado-revelavel rotulo="CPF" [dado]="revelavel" />
-      } @else {
-        {{ c.candidato.cpfMascarado }}
-      }
-    </ng-template>
-  </ui-lista-de-dados>
-</ui-secao-de-documento>
-
 @if (c.formulario.secoes.length > 0 || c.formulario.derivados.length > 0) {
-  <ui-secao-de-documento titulo="Respostas da inscrição">
+  <ui-secao-de-documento
+    titulo="Respostas da inscrição"
+    largura="inteira"
+    class="comprovante__respostas"
+  >
     @for (secao of c.formulario.secoes; track $index) {
       <ui-secao-de-documento [titulo]="secao.titulo ?? 'Outras informações'" [nivel]="3">
         @if (secao.itens.length > 0) {
