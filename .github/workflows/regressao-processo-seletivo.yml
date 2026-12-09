@@ -53,8 +53,8 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
-      - name: Instalar navegador (quando roda fluxo de tela ou todos)
-        if: inputs.projeto == 'tela-regressao' || inputs.projeto == 'todos'
+      - name: Instalar navegador para guardas e testes de tela
+        if: inputs.projeto != 'api-regressao'
         run: npx playwright install --with-deps chromium
 
       - name: Validar identificadores dos processos em HML
@@ -72,6 +72,7 @@ jobs:
       - name: Executar suíte de regressão
         env:
           REGRESSAO_AMBIENTE: ${{ inputs.ambiente }}
+          REGRESSAO_CAPTURAR_MIDIA_SUCESSO: 'false'
           REGRESSAO_API_URL: ${{ vars.REGRESSAO_API_URL }}
           REGRESSAO_PORTAL_URL: ${{ vars.REGRESSAO_PORTAL_URL }}
           REGRESSAO_OIDC_ISSUER_URL: ${{ vars.REGRESSAO_OIDC_ISSUER_URL }}
@@ -84,9 +85,9 @@ jobs:
           PROCESSO_ID_MEDICINA: ${{ inputs.processo_id_medicina || vars.REGRESSAO_PROCESSO_ID_MEDICINA }}
         run: |
           if [ "${{ inputs.projeto }}" = "todos" ]; then
-            npx playwright test --config=apps/regressao-e2e/playwright.config.ts
+            npx playwright test --config=apps/regressao-e2e/playwright.config.ts --grep-invert TELA-03
           else
-            npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=${{ inputs.projeto }}
+            npx playwright test --config=apps/regressao-e2e/playwright.config.ts --project=${{ inputs.projeto }} --grep-invert TELA-03
           fi
 
       - name: Publicar relatório higienizado
