@@ -1,3 +1,6 @@
+import { computed, linkedSignal, type WritableSignal } from '@angular/core';
+
+import { proximoAviso, type AvisoAoLeitorDeTela } from './aviso-ao-leitor-de-tela';
 import { VERDADEIRO } from './interpretador/logica';
 import { anunciarMudancaDosDocumentos } from './anuncio-dos-documentos';
 import type { ItemDeComprovacao } from './regras-de-documentos';
@@ -85,10 +88,20 @@ function anunciarCampos(anteriores: CamposDoPasso, atuais: CamposDoPasso): strin
  */
 export function anuncioDaMudancaDeCampos(
   atuais: CamposDoPasso,
-  anterior?: { readonly source: CamposDoPasso; readonly value: string },
-): string {
-  if (!anterior || anterior.source.chave !== atuais.chave) return '';
-  return anunciarCampos(anterior.source, atuais) || anterior.value;
+  anterior?: { readonly source: CamposDoPasso; readonly value: AvisoAoLeitorDeTela },
+): AvisoAoLeitorDeTela {
+  if (!anterior || anterior.source.chave !== atuais.chave) return proximoAviso('', anterior?.value);
+  const texto = anunciarCampos(anterior.source, atuais);
+  return texto === '' ? anterior.value : proximoAviso(texto, anterior.value);
+}
+
+export function anuncioDosCampos(
+  passoAtual: () => PassoDoFormulario | null,
+): WritableSignal<AvisoAoLeitorDeTela> {
+  return linkedSignal<CamposDoPasso, AvisoAoLeitorDeTela>({
+    source: computed(() => camposDoPasso(passoAtual())),
+    computation: anuncioDaMudancaDeCampos,
+  });
 }
 
 /** O que a avaliação da API decidiu e pode mudar com uma resposta: as modalidades e os documentos. */

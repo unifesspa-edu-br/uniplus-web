@@ -1,5 +1,6 @@
 import { computed, linkedSignal, type Signal } from '@angular/core';
 
+import { proximoAviso, type AvisoAoLeitorDeTela } from './aviso-ao-leitor-de-tela';
 import { anunciarMudancaDaAvaliacao, type DecisaoDaAvaliacao } from './anuncios-do-formulario';
 import {
   aguardaVerificacaoDeObrigatorio,
@@ -92,7 +93,7 @@ export class DecisoesDaAvaliacao {
    * A mesma resposta pode mudar as modalidades e os documentos: os dois vão no mesmo anúncio, e só o que
    * mudou desta vez entra nele — o anúncio de antes não volta a ser lido.
    */
-  readonly anuncio = linkedSignal<DecisaoDaAvaliacao, string>({
+  readonly anuncio = linkedSignal<DecisaoDaAvaliacao, AvisoAoLeitorDeTela>({
     source: computed(() => ({
       modalidades: this.conjuntoConhecido(),
       modalidadesDaSegundaOpcao: this.conjuntoConhecidoDaSegundaOpcao(),
@@ -102,7 +103,9 @@ export class DecisoesDaAvaliacao {
       ),
     })),
     computation: (atual, anterior) =>
-      anterior ? anunciarMudancaDaAvaliacao(atual, anterior.source) : '',
+      anterior
+        ? proximoAviso(anunciarMudancaDaAvaliacao(atual, anterior.source), anterior.value)
+        : proximoAviso(''),
   });
 
   constructor(private readonly fontes: FontesDasDecisoes) {}

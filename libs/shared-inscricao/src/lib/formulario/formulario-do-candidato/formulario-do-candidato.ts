@@ -9,7 +9,6 @@ import {
   Injector,
   inject,
   input,
-  linkedSignal,
   output,
   viewChild,
 } from '@angular/core';
@@ -23,11 +22,9 @@ import {
 } from '../lista-de-documentos/lista-de-documentos';
 import { StepsResponsivoComponent } from '@uniplus/shared-ui/components';
 import { StepsComponent } from '@uniplus/shared-ui/components';
-import {
-  anuncioDaMudancaDeCampos,
-  type CamposDoPasso,
-  camposDoPasso,
-} from './anuncios-do-formulario';
+import { anuncioDosCampos } from './anuncios-do-formulario';
+import { proximoAviso } from './aviso-ao-leitor-de-tela';
+import { RegiaoDeAvisoComponent } from './regiao-de-aviso';
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import {
   ConferenciaDasSecoes,
@@ -97,6 +94,7 @@ export type { PendenciaDaSecao } from './conferencia-das-secoes';
     GrupoDoCandidatoComponent,
     ListaDeDocumentosComponent,
     ModalidadesDaInscricaoComponent,
+    RegiaoDeAvisoComponent,
     FatorDeAtenuacaoDaInscricaoComponent,
     StepsComponent,
     StepsResponsivoComponent,
@@ -342,10 +340,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   /** A chave do passo prefixado em que o candidato está, ou `null` numa seção do formulário. */
   readonly passoPrefixadoAtual = computed(() => this.navegacao.prefixadoAtual()?.chave ?? null);
 
-  protected readonly anuncio = linkedSignal<CamposDoPasso, string>({
-    source: computed(() => camposDoPasso(this.navegacao.passoAtual())),
-    computation: anuncioDaMudancaDeCampos,
-  });
+  protected readonly anuncio = anuncioDosCampos(() => this.navegacao.passoAtual());
 
   constructor() {
     acompanharFocoDoCampo(
@@ -390,8 +385,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   }
 
   dizer(texto: string): void {
-    this.anuncio();
-    this.anuncio.set(texto);
+    this.anuncio.update((atual) => proximoAviso(texto, atual));
   }
   barrarAvanco(chavePrefixada: string): void {
     this.avancoBarrado.emit(chavePrefixada);
