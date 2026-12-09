@@ -166,8 +166,10 @@ describe('endereço de ocorrência na inscrição', () => {
     const primeira = tela.querySelector('[data-campo="FAMILIA.um.ENDERECO"]') as HTMLElement;
     const segunda = tela.querySelector('[data-campo="FAMILIA.dois.ENDERECO"]') as HTMLElement;
     apagar(cenario, segunda, 'bairro');
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
-    await cenario.clicar(botao(tela, 'Avançar para'));
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(cenario.servico.enviados).toHaveLength(0);
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
     conferirMensagem(segunda, 'bairro', 'Informe o bairro.');
     expect(document.activeElement).toBe(campo(segunda, 'bairro'));
     expect(campo(primeira, 'bairro').getAttribute('aria-invalid')).not.toBe('true');
@@ -202,11 +204,11 @@ describe('endereço da inscrição', () => {
     const tela = await cenario.abrir();
     apagar(cenario, tela, 'bairro');
     apagar(cenario, tela, 'logradouro');
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('#inscricao-motivo-envio')).toBeNull();
-    await cenario.clicar(botao(tela, 'Avançar para'));
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
     conferirMensagem(tela, 'bairro', 'Informe o bairro.');
     conferirMensagem(tela, 'logradouro', 'Informe o logradouro (rua, avenida ou similar).');
     expect(document.activeElement).toBe(campo(tela, 'bairro'));
@@ -272,6 +274,23 @@ describe('endereço da inscrição', () => {
     );
     conferirMensagem(tela, 'bairro', 'Informe o bairro do seu endereço.');
     expect(document.activeElement).toBe(campo(tela, 'logradouro'));
+  });
+
+  it('mantém a ordem das recusas de campo e sem localização no resumo', async () => {
+    cenario.servico.recusaDoEnvio = falha([
+      causaDaParte('logradouro', true),
+      { field: 'DESCONHECIDO', code: 'uniplus.validacao', message: 'Recusa geral.' },
+      causaDaParte('bairro', true),
+    ]);
+    const tela = await cenario.abrir();
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    const itens = [...tela.querySelectorAll('#inscricao-recusas-titulo + ul li')];
+    expect(itens.map((item) => item.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      expect.stringContaining('Recusa de logradouro.'),
+      'Resposta recusada: Recusa geral.',
+      expect.stringContaining('Recusa de bairro.'),
+    ]);
+    expect(tela.querySelectorAll('#inscricao-recusas-titulo + ul [role="alert"]')).toHaveLength(1);
   });
 
   it.each([

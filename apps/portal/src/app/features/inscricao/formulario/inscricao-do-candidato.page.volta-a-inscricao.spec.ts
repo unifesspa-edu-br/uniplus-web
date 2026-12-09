@@ -177,6 +177,7 @@ describe('retorno à inscrição', () => {
   it('mostra a situação do rascunho encerrado e focaliza o aviso', async () => {
     lista(fechada());
     const tela = await cenario.abrir();
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).toBeNull();
     expect(tela.textContent).toContain('O prazo de inscrições foi encerrado.');
     expect(tela.textContent).toContain('Inscrição não enviada');
     expect(document.activeElement).toBe(aviso(tela));

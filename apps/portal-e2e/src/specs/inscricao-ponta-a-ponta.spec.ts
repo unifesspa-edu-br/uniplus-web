@@ -3,6 +3,7 @@ import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { verificarInscricoesAnteriores } from '../support/inscricao-anterior-no-processo';
 import { keycloakLogin } from '../support/keycloak-login';
+import { abrirPendencias } from '../support/pendencias-da-inscricao';
 import {
   EDICAO_DO_ENEM,
   HELENA,
@@ -91,15 +92,15 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       });
       await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
     });
-    await test.step('o envio com obrigatório em branco não sai: fica inativo, aponta a seção e liga o campo à mensagem', async () => {
+    await test.step('o envio com obrigatório em branco não sai: aponta a seção e liga o campo à mensagem', async () => {
       await irParaSecao(page, 'Dados do candidato');
       await campo(page, 'Nome da mãe').fill('');
       const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
-      await expect(enviar).toBeDisabled();
-      await expect(enviar).toHaveAccessibleDescription(
-        /^Há campos a corrigir\. Volte às seções pelo indicador de passos\./,
-      );
+      await enviar.click();
       const mae = campo(page, 'Nome da mãe');
+      await expect(mae).toBeFocused();
+      await abrirPendencias(page);
+      await expect(page.locator('#inscricao-pendencias-lista')).toContainText('Nome da mãe');
       await avancarParaProximaSecao(page);
       await irParaSecao(page, 'Dados do candidato');
       await expect(mae).toHaveAttribute('aria-invalid', 'true');

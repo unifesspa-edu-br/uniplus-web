@@ -210,7 +210,7 @@ describe('InscricaoDoCandidatoPage', () => {
   const AGUARDE =
     'Aguarde a verificação completa dos documentos obrigatórios para enviar a inscrição.';
 
-  it('documento obrigatório em verificação mantém o envio da inscrição inativo, com o aviso de aguardar', async () => {
+  it('documento obrigatório em verificação bloqueia o envio e abre a seção', async () => {
     cenario.servico.formularios = [COM_DOCUMENTOS];
     cenario.servico.inscricao = inscricao({
       ...RESPONDIDA,
@@ -219,7 +219,13 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
 
     expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain(AGUARDE);
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    expect(cenario.servico.enviados).toHaveLength(0);
+    expect(tela.querySelector('.formulario-candidato__secao h3')?.textContent).toContain(
+      'Documentos',
+    );
+    expect(document.activeElement).toBe(tela.querySelector('.formulario-candidato__secao h3'));
+    expect(tela.textContent).toContain(AGUARDE);
   });
 
   it('consulta a verificação com espera crescente até o resultado e então libera o envio', async () => {

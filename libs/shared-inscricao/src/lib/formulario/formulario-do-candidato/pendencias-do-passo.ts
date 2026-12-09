@@ -108,7 +108,7 @@ function partesPendentes(
 ): PendenciaDoPasso[] {
   if (campo.apresentacao.tipoDeCampo.codigo !== 'ENDERECO') return [];
   return partesQueFaltamNoEndereco(resposta).map((parte) =>
-    pendenciaDe(`${caminho}.${parte}`, rotulo, true),
+    pendenciaDe(`${caminho}.${parte}`, `${rotulo} (${parte})`, true),
   );
 }
 

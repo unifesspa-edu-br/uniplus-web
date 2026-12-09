@@ -1,0 +1,54 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+:host:empty {
+  display: none;
+}
+
+.inscricao-motivo__aviso {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.inscricao-motivo {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-inline-start: 4px solid var(--color-danger-solid);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.inscricao-motivo__texto {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.inscricao-motivo__lista {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inscricao-motivo__lista > li {
+  min-width: 0;
+}
+
+.inscricao-motivo__lista--coluna {
+  display: grid;
+}
+
+@media screen and (max-width: 479px) {
+  .inscricao-motivo {
+    padding-inline: var(--space-2);
+  }
+}

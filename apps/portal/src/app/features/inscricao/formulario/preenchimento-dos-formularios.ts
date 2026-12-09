@@ -14,6 +14,7 @@ import type { StepItem } from '@uniplus/shared-ui/components';
 import type {
   ErroDoServidor,
   FormularioDoCandidatoComponent,
+  PendenciaDaSecao,
   SimulacaoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 
@@ -29,14 +30,17 @@ import type { FormularioParaReavaliar } from './reavaliacao-da-inscricao';
 type Instancia = FormularioDoCandidatoComponent;
 
 /** Uma pendência de seção, com o formulário a que a seção pertence. */
-interface PendenciaDoFormulario {
+export type PendenciaDoFormulario = PendenciaDaSecao['itens'][number] & {
+  readonly chave: string;
+  readonly titulo: string;
   readonly formularioCodigo: string;
-  readonly quantidade: number;
-}
+  readonly formularioTitulo: string;
+};
 
 /** Uma recusa do envio com o formulário dela, para o resumo de erros. */
 export interface RecusaDoResumo extends RecusaNoFormulario {
   readonly formularioTitulo: string;
+  readonly chave: string;
 }
 
 const SEM_RECUSAS: readonly ErroDoServidor[] = [];
@@ -96,9 +100,15 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
 
   readonly pendencias = computed<readonly PendenciaDoFormulario[]>(() =>
     this.instancias().flatMap((i) =>
-      i
-        .pendenciasPorSecao()
-        .map((p) => ({ quantidade: p.quantidade, formularioCodigo: codigoDe(i) })),
+      i.pendenciasPorSecao().flatMap((p) =>
+        p.itens.map((item) => ({
+          ...item,
+          chave: p.chave,
+          titulo: p.titulo,
+          formularioCodigo: codigoDe(i),
+          formularioTitulo: this.titulosDosFormularios().get(codigoDe(i)) ?? '',
+        })),
+      ),
     ),
   );
 
@@ -172,10 +182,17 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
   /** As recusas do envio que ainda valem, com o formulário e o nome do campo, para o resumo de erros. */
   readonly resumoDasRecusas = computed<readonly RecusaDoResumo[]>(() => {
     const titulos = this.titulosDosFormularios();
-    return this.recusasVigentes().map((r) => ({
-      ...r,
-      formularioTitulo: titulos.get(r.formularioCodigo) ?? '',
-    }));
+    const repeticoes = new Map<string, number>();
+    return this.recusasVigentes().map((r) => {
+      const base = JSON.stringify([r.campo, r.mensagem]);
+      const numero = repeticoes.get(base) ?? 0;
+      repeticoes.set(base, numero + 1);
+      return {
+        ...r,
+        chave: JSON.stringify([r.campo, r.mensagem, numero]),
+        formularioTitulo: titulos.get(r.formularioCodigo) ?? '',
+      };
+    });
   });
 
   private readonly titulosDosFormularios = computed(
@@ -248,7 +265,16 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
       return 0;
     }
     this.irAoFormulario(pendencias[0].formularioCodigo);
-    return pendencias.reduce((soma, p) => soma + p.quantidade, 0);
+    return pendencias.length;
+  }
+
+  irAPrimeiraPendencia(): void {
+    const primeira = this.instancias().find(
+      (instancia) =>
+        instancia.pendenciasPorSecao().length > 0 || instancia.aguardaVerificacaoDosDocumentos(),
+    );
+    if (primeira)
+      this.irAoFormulario(codigoDe(primeira), (i) => i.conferencia.irAPrimeiraPendencia());
   }
 
   private recusasEntregues(): boolean {

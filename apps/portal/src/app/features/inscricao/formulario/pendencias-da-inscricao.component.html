@@ -1,0 +1,85 @@
+@if (motivo(); as motivo) {
+  <div class="inscricao-motivo" id="inscricao-motivo-envio">
+    <p class="inscricao-motivo__texto inscricao-motivo__aviso">{{ motivo }}</p>
+    @if (semCurso()) {
+      <ul class="inscricao-motivo__lista">
+        <li>
+          <button type="button" class="btn btn--tertiary btn--sm" (click)="irAoCurso.emit()">
+            Escolher o curso
+          </button>
+        </li>
+      </ul>
+    }
+  </div>
+}
+@if (recusas().length > 0) {
+  <section class="inscricao-motivo" aria-labelledby="inscricao-recusas-titulo">
+    <h2 id="inscricao-recusas-titulo" class="inscricao-motivo__texto">
+      {{
+        recusas().length === 1
+          ? 'O servidor recusou 1 resposta'
+          : 'O servidor recusou ' + recusas().length + ' respostas'
+      }}
+    </h2>
+    <ul class="inscricao-motivo__lista inscricao-motivo__lista--coluna">
+      @for (recusa of recusas(); track recusa.chave) {
+        <li>
+          @if (recusa.destino.tipo === 'sem-localizacao') {
+            <span role="alert">Resposta recusada: {{ recusa.mensagem }}</span>
+          } @else {
+            <button
+              type="button"
+              class="btn btn--tertiary btn--sm btn--quebrar-linha"
+              (click)="irARecusa.emit(recusa)"
+            >
+              @if (comVariosFormularios()) {
+                {{ recusa.formularioTitulo }}<span class="sr-only">:</span> —
+              }
+              {{ recusa.rotulo }}<span class="sr-only">:</span> {{ recusa.mensagem }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (pendencias().length > 0) {
+  <ui-recolhivel
+    id="inscricao-pendencias-titulo"
+    [titulo]="
+      pendencias().length === 1
+        ? 'Falta 1 resposta'
+        : 'Faltam ' + pendencias().length + ' respostas'
+    "
+  >
+    <ul
+      id="inscricao-pendencias-lista"
+      class="inscricao-motivo__lista inscricao-motivo__lista--coluna"
+    >
+      @for (
+        pendencia of pendencias();
+        track pendencia.formularioCodigo +
+          '|' +
+          pendencia.chave +
+          '|' +
+          pendencia.campo +
+          '|' +
+          pendencia.naConfirmacao
+      ) {
+        <li>
+          <button
+            type="button"
+            class="btn btn--tertiary btn--sm btn--quebrar-linha"
+            (click)="irAPendencia.emit(pendencia)"
+          >
+            @if (comVariosFormularios()) {
+              {{ pendencia.formularioTitulo }} —
+            }
+            {{ pendencia.titulo }}: {{ pendencia.rotulo }}
+          </button>
+        </li>
+      }
+    </ul>
+  </ui-recolhivel>
+}

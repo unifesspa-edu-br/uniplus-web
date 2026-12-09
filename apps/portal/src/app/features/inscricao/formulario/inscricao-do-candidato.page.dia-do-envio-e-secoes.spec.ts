@@ -106,7 +106,7 @@ describe('InscricaoDoCandidatoPage', () => {
 
     expect(motivo).toBeNull();
     expect(botao(tela, 'Salvar rascunho')).toBeDefined();
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toEqual([]);
   });

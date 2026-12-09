@@ -146,22 +146,22 @@ describe('recusa de ocorrência no resumo da inscrição', () => {
   it('mostra mensagem geral ao remover a própria ocorrência recusada', async () => {
     const tela = await abrirComRecusa(cenario, 'FAMILIA[1].id');
     await cenario.clicar(botao(tela, 'Remover Integrante 2'));
-    expect(tela.querySelector('ui-alert[variant="danger"]')?.textContent).toContain(
-      'Renda inválida.',
-    );
-    const resumo = tela.querySelector('#inscricao-recusas-titulo')?.parentElement;
-    expect(resumo?.textContent).toContain('Resposta recusada: Renda inválida.');
-    expect(resumo?.querySelector('button')).toBeNull();
+    expect(
+      tela.querySelector('#inscricao-recusas-titulo + ul [role="alert"]')?.textContent,
+    ).toContain('Renda inválida.');
+    expect(
+      tela.querySelector('#inscricao-recusas-titulo')?.parentElement?.querySelector('button'),
+    ).toBeNull();
   });
 
   it('mostra ocorrência inexistente como mensagem geral sem navegação', async () => {
     const tela = await abrirComRecusa(cenario, 'grupos.FAMILIA[2].id');
-    expect(tela.querySelector('ui-alert[variant="danger"]')?.textContent).toContain(
-      'Renda inválida.',
-    );
-    const resumo = tela.querySelector('#inscricao-recusas-titulo')?.parentElement;
-    expect(resumo?.textContent).toContain('Resposta recusada: Renda inválida.');
-    expect(resumo?.querySelector('button')).toBeNull();
+    expect(
+      tela.querySelector('#inscricao-recusas-titulo + ul [role="alert"]')?.textContent,
+    ).toContain('Renda inválida.');
+    expect(
+      tela.querySelector('#inscricao-recusas-titulo')?.parentElement?.querySelector('button'),
+    ).toBeNull();
   });
 
   it('mostra caminho antigo desconhecido junto ao grupo', async () => {

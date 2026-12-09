@@ -82,7 +82,7 @@ async function tentarEnviarSemValidade(page: Page): Promise<void> {
   await irParaSecao(page, 'Dados do candidato');
   await campo(page, VALIDADE).fill('');
   const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
-  await expect(enviar).toHaveAttribute('aria-disabled', 'true');
+  await expect(enviar).not.toHaveAttribute('aria-disabled', 'true');
   await enviar.focus();
   await page.keyboard.press('Enter');
   await expect(tituloDoComprovante(page)).toBeHidden();

@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type TestInfo } from '@playwright/test';
 import { escolher } from '../support/preenchimento-da-inscricao';
+import { abrirPendencias } from '../support/pendencias-da-inscricao';
 import {
   abrirReservaSimulada,
   AJUDA_DOS_TIPOS,
@@ -62,11 +63,15 @@ test('sem tipo marcado a inscrição não pode ser enviada', async ({ page }) =>
   await expect(
     page.getByRole('group', { name: /Quais são os seus tipos de deficiência.*obrigatório/ }),
   ).toBeVisible();
-  await expect(enviar).toBeDisabled();
-  await expect(enviar).toHaveAccessibleDescription(/Há campos a corrigir/);
+  await expect(enviar).toBeEnabled();
   await enviar.focus();
   await page.keyboard.press('Enter');
   expect(envios).toBe(0);
+  await expect(caixa).toBeFocused();
+  await abrirPendencias(page);
+  await expect(page.locator('#inscricao-pendencias-lista')).toContainText(
+    'Quais são os seus tipos de deficiência',
+  );
   await opcao.click();
   await expect(caixa).toBeChecked();
   await expect(enviar).toBeEnabled();

@@ -31,13 +31,14 @@ import {
   StepsComponent,
 } from '@uniplus/shared-ui/components';
 
+import type { PendenciaDoFormulario } from './preenchimento-dos-formularios';
+import { PendenciasDaInscricaoComponent } from './pendencias-da-inscricao.component';
 import { AcoesDaInscricaoComponent } from './acoes-da-inscricao.component';
 import { AvisoDaSituacaoDaInscricaoComponent } from './aviso-da-situacao-da-inscricao.component';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import {
   derivadosDoFormulario,
-  derivadosSemRepeticao,
   diaDoEnvio,
   idadeDaInscricao,
   pressupostosDe,
@@ -69,6 +70,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
   standalone: true,
   imports: [
     AcoesDaInscricaoComponent,
+    PendenciasDaInscricaoComponent,
     AvisoDaSituacaoDaInscricaoComponent,
     AlertComponent,
     EscolhaDoCursoComponent,
@@ -179,9 +181,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
     },
     { equal: (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]) },
   );
-  protected readonly derivados = computed(() =>
-    derivadosSemRepeticao(this.derivadosPorFormulario()),
-  );
   protected readonly pressupostos = computed<
     ReadonlyMap<string, Readonly<Record<string, ValorJson>>>
   >(
@@ -215,9 +214,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
     return partes.length > 0 ? partes.join(' ') : null;
   });
 
-  protected readonly faltaCorrigir = computed(() =>
-    this.preenchimento.pendencias().some((secao) => secao.quantidade > 0),
-  );
+  protected readonly faltaCorrigir = computed(() => this.preenchimento.pendencias().length > 0);
 
   protected readonly avaliacaoNaTela = computed(() =>
     this.escolha.comOpcoesDeCurso(this.avaliacao.naTela()),
@@ -350,14 +347,20 @@ export class InscricaoDoCandidatoPage implements OnInit {
     });
   }
 
+  protected irAPendencia(pendencia: PendenciaDoFormulario): void {
+    this.preenchimento.irAoFormulario(pendencia.formularioCodigo, (i) =>
+      i.conferencia.irAPendencia(pendencia.chave, pendencia),
+    );
+  }
+
   protected enviar(): void {
+    if (this.gravacao.bloqueada() || !this.preenchimento.pronto()) return;
     if (this.escolha.semCurso() || this.escolha.faltaLista()) return this.recusarCursoAusente();
-    if (
-      this.preenchimento.pronto() &&
-      this.motivoDoEnvioBloqueado() === null &&
-      !this.faltaCorrigir()
-    )
-      this.gravacao.enviar(this.preenchimento);
+    if (this.faltaCorrigir() || this.preenchimento.aguardaVerificacaoDosDocumentos()) {
+      this.preenchimento.irAPrimeiraPendencia();
+      return;
+    }
+    this.gravacao.enviar(this.preenchimento);
   }
 
   /** O campo só existe depois de o passo aparecer: a escolha do foco espera por ele. */

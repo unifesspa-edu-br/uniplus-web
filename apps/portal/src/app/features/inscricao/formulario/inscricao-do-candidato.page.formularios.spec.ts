@@ -223,12 +223,14 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
 
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     const motivo = tela.querySelector('#inscricao-motivo-envio');
     expect(motivo).toBeNull();
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(cenario.servico.enviados).toEqual([]);
+    expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
+    expect(document.activeElement).toBe(campoDe(tela, 'INSTITUICAO_DE_ORIGEM'));
   });
 
   it('a recusa de um campo do segundo formulário abre esse formulário, leva o foco ao campo e guarda as respostas', async () => {
