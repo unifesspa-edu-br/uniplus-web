@@ -62,7 +62,7 @@ test.describe('Guardas de segurança e integridade dos cenários', () => {
   test('restringe a resolução aos hosts de cada ambiente', () => {
     const hml = argumentoResolucaoHosts('hml');
     expect(hml).toBe(
-      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE uniplus-api-hml.unifesspa.edu.br, EXCLUDE uniplus-hml.unifesspa.edu.br, EXCLUDE uniplus-oidc-hml.unifesspa.edu.br, EXCLUDE uniplus-arquivos-hml.unifesspa.edu.br, EXCLUDE geo-api-hml.unifesspa.edu.br',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE uniplus-api-hml.unifesspa.edu.br, EXCLUDE uniplus-hml.unifesspa.edu.br, EXCLUDE uniplus-oidc-hml.unifesspa.edu.br, EXCLUDE uniplus-arquivos-hml.unifesspa.edu.br, EXCLUDE geo-api-hml.unifesspa.edu.br, EXCLUDE 127.0.0.1',
     );
     expect(hml).not.toContain('EXCLUDE uniplus.unifesspa.edu.br');
     expect(argumentoResolucaoHosts('local')).toBe(

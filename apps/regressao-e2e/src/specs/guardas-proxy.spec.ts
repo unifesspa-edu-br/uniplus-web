@@ -2,7 +2,15 @@ import { expect, test } from '@playwright/test';
 import * as http from 'node:http';
 import * as net from 'node:net';
 import { once } from 'node:events';
-import { iniciarProxySeguro } from '../config/proxy-seguro';
+import { iniciarProxySeguro, validarDestinoDoProxy } from '../config/proxy-seguro';
+import { argumentoResolucaoHosts, HOST_PROXY_LOCAL } from '../config/ambiente';
+
+test('a resolução de HML permite o endereço do proxy sem permitir destinos locais', () => {
+  const regras = argumentoResolucaoHosts('hml').split(', ');
+  expect(regras).toContain(`EXCLUDE ${HOST_PROXY_LOCAL}`);
+  expect(regras).toContain('--host-resolver-rules=MAP * ~NOTFOUND');
+  expect(() => validarDestinoDoProxy(`https://${HOST_PROXY_LOCAL}/`, 'hml')).toThrow();
+});
 
 async function escutar(servidor: net.Server | http.Server): Promise<number> {
   servidor.listen(0, '127.0.0.1');

@@ -115,6 +115,17 @@ test('relatório não reproduz mensagens refletidas pelo servidor', async () => 
   expect(mensagem).toBe('Caso reprovado.');
 });
 
+test('relatório identifica uma recusa de destino mesmo quando o caso passa', async () => {
+  const { extrairMensagem, ANOTACAO_DESTINO_RECUSADO } = await import(
+    '../relatorio/reporter-regressao'
+  );
+  const mensagem = extrairMensagem(
+    { annotations: [{ type: ANOTACAO_DESTINO_RECUSADO }] } as never,
+    { status: 'passed' } as never,
+  );
+  expect(mensagem).toBe('Destino não autorizado recusado.');
+});
+
 for (const [codigo, motivo] of [
   ['INVALIDO', 'Código de oferta desconhecido'],
   ['MED_BACH_IESB', 'não encontrada'],

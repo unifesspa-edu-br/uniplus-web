@@ -10,6 +10,13 @@ import {
 import { carregarConfiguracaoAmbiente, normalizarAmbiente, validarHostPermitido } from './ambiente';
 import { iniciarProxySeguro } from './proxy-seguro';
 import type { AmbienteRegressao } from './tipos';
+import { ANOTACAO_DESTINO_RECUSADO } from '../relatorio/reporter-regressao';
+
+let recusasDeDestino = 0;
+
+function registrarRecusaDeDestino(): void {
+  recusasDeDestino++;
+}
 
 export function conferirDestino(url: string, ambiente: AmbienteRegressao): void {
   const destino = new URL(url);
@@ -22,6 +29,7 @@ export async function protegerRequisicao(route: Route, ambiente: AmbienteRegress
     const url = route.request().url();
     conferirDestino(url, ambiente);
   } catch {
+    registrarRecusaDeDestino();
     await route.abort('blockedbyclient');
     return;
   }
@@ -68,7 +76,7 @@ export const test = base.extend<{ higienizarFalhas: void }>({
         workerInfo.project.name === 'guardas-locais'
           ? 'local'
           : normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']);
-      const proxy = await iniciarProxySeguro(ambiente);
+      const proxy = await iniciarProxySeguro(ambiente, registrarRecusaDeDestino);
       try {
         await usarNavegadorComProxy(playwright, launchOptions, proxy.servidor, use);
       } finally {
@@ -79,7 +87,11 @@ export const test = base.extend<{ higienizarFalhas: void }>({
   ],
   higienizarFalhas: [
     async ({ request: _request }, use, testInfo) => {
+      const recusasIniciais = recusasDeDestino;
       await use();
+      if (recusasDeDestino > recusasIniciais) {
+        testInfo.annotations.push({ type: ANOTACAO_DESTINO_RECUSADO });
+      }
       for (const erro of testInfo.errors) {
         if (erro.message) erro.message = higienizarTextoRelatorio(erro.message);
         if (erro.stack) erro.stack = higienizarTextoRelatorio(erro.stack);
