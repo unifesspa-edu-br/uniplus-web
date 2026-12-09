@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
 import { simularServicos } from './servicos-simulados-sem-login';
 
 export const modelos = [
@@ -42,10 +42,20 @@ export async function simularModelosDeDocumentos(
   espera: Promise<void> = Promise.resolve(),
 ): Promise<void> {
   await simularServicos(page);
+  await registrarRotaDeModelos(page, { status, resposta, espera }, (rota) => {
+    expect(rota.request().headers()['authorization']).toBeUndefined();
+  });
+}
+
+export async function registrarRotaDeModelos(
+  page: Page,
+  opcoes: { status: number; resposta: unknown; espera?: Promise<void> },
+  conferirPedido?: (rota: Route) => void,
+): Promise<void> {
   await page.route('**/api/configuracao/modelos-documento', async (route) => {
-    expect(route.request().headers()['authorization']).toBeUndefined();
-    await espera;
-    await route.fulfill({ status, json: resposta, headers: cabecalhos });
+    conferirPedido?.(route);
+    await opcoes.espera;
+    await route.fulfill({ status: opcoes.status, json: opcoes.resposta, headers: cabecalhos });
   });
 }
 
