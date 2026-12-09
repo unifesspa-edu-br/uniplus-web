@@ -92,8 +92,22 @@ async function prepararNovaTentativa(): Promise<Fixture> {
   return fixture;
 }
 
+function conferirResultadosEmCards(tela: HTMLElement): void {
+  const cartoes = tela.querySelectorAll('.cartao-com-arquivos__modelos ptl-cartao-do-modelo');
+  const links = [...tela.querySelectorAll<HTMLAnchorElement>('.cartao-com-arquivos__modelos a')];
+  expect(cartoes).toHaveLength(1);
+  expect(tela.querySelector('.cartao-com-arquivos__modelos')?.textContent).toContain('Declaração');
+  expect(links.map((link) => link.href)).toEqual([
+    modelos[0].arquivos[1].endereco,
+    modelos[0].arquivos[0].endereco,
+  ]);
+}
+
 describe('ModelosDeDocumentosPage', () => {
-  beforeEach(montar);
+  beforeEach(() => {
+    localStorage.clear();
+    montar();
+  });
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('mostra nome, descrição e tipo de cada modelo', async () => {
@@ -168,42 +182,28 @@ describe('ModelosDeDocumentosPage', () => {
     expect(tela.querySelectorAll('ptl-cartao-do-modelo')).toHaveLength(1);
   });
 
-  it('preserva termo, resultados e links ao alternar entre Cards e Lista', async () => {
+  it('preserva termo, resultados e links ao alternar de Lista para Cards', async () => {
     const { fixture, tela, campo } = await buscar('renda');
-    const cards = tela.querySelector<HTMLButtonElement>('ui-segmented button[aria-pressed="true"]');
-    expect(cards?.textContent).toContain('Cards');
-    expect(tela.querySelectorAll('ui-card')).toHaveLength(1);
-
-    const lista = [...tela.querySelectorAll<HTMLButtonElement>('ui-segmented button')].find((b) =>
-      b.textContent?.includes('Lista'),
+    const lista = tela.querySelector<HTMLButtonElement>('ui-segmented button[aria-pressed="true"]');
+    expect(lista?.textContent).toContain('Lista');
+    expect(tela.querySelectorAll('.cartao-com-arquivos__modelos-lista a')).toHaveLength(2);
+    const cards = [...tela.querySelectorAll<HTMLButtonElement>('ui-segmented button')].find((b) =>
+      b.textContent?.includes('Cards'),
     );
-    lista?.focus();
-    expect(document.activeElement).toBe(lista);
-    lista?.click();
+    cards?.focus();
+    expect(document.activeElement).toBe(cards);
+    cards?.click();
     fixture.detectChanges();
-
-    expect(lista?.getAttribute('aria-pressed')).toBe('true');
+    expect(cards?.getAttribute('aria-pressed')).toBe('true');
     expect(campo.value).toBe('renda');
-    expect(
-      tela.querySelectorAll('.cartao-com-arquivos__modelos-lista ptl-cartao-do-modelo'),
-    ).toHaveLength(1);
-    expect(tela.querySelector('.cartao-com-arquivos__modelos-lista')?.textContent).toContain(
-      'Declaração',
-    );
-    expect(tela.querySelector('.cartao-com-arquivos__modelos-lista a')?.getAttribute('href')).toBe(
-      modelos[0].arquivos[1].endereco,
-    );
+    conferirResultadosEmCards(tela);
+    expect(localStorage.getItem('uniplus.portal.modelos-de-documentos-visao')).toBe('cards');
   });
 
   it('permite limpar uma busca sem resultados em Lista e restaura todos os modelos', async () => {
     const { fixture, tela } = await buscar('inexistente');
-    [...tela.querySelectorAll<HTMLButtonElement>('ui-segmented button')]
-      .find((b) => b.textContent?.includes('Lista'))
-      ?.click();
-    fixture.detectChanges();
     (tela.querySelector('ui-empty-state button') as HTMLButtonElement)?.click();
     fixture.detectChanges();
-
     expect(tela.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe('');
     expect(
       tela.querySelectorAll('.cartao-com-arquivos__modelos-lista ptl-cartao-do-modelo'),

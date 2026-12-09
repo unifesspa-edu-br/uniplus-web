@@ -132,3 +132,6 @@ export { AnteriorESeguinteComponent } from './anterior-e-seguinte/anterior-e-seg
 export { rotuloDosFormatos, validarArquivo } from './file-upload/validacao-de-arquivo';
 
 export { LinkDetalhesDoErroComponent } from './link-detalhes-do-erro/link-detalhes-do-erro.component';
+
+export { AlternadorListaCardsComponent } from './alternador-lista-cards/alternador-lista-cards';
+export type { UiListaOuCards } from './alternador-lista-cards/alternador-lista-cards';

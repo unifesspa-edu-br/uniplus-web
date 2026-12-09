@@ -10,18 +10,14 @@
 </div>
 } @else if (!leitura.visivel()) { @if (modelos.data(); as dados) { @if (dados.length) {
 <div class="cartao-com-arquivos__toolbar">
-  @if (!isCompacto()) {
-  <ui-segmented
-    accessibleName="Alternar entre lista e cards"
-    [choices]="opcoesDeVisao"
-    [selectedValue]="visao()"
-    (selectedValueChange)="escolherVisao($event)"
+  <ui-alternador-lista-cards
+    #alternador
+    chaveDeArmazenamento="uniplus.portal.modelos-de-documentos-visao"
   />
-  }
 </div>
 <ui-filter-bar
   ariaLabel="Buscar modelos de documentos"
-  searchPlaceholder="Buscar por nome ou tipo..."
+  searchPlaceholder="Nome ou tipo..."
   searchAriaLabel="Buscar por nome ou tipo"
   [(searchValue)]="termoBusca"
 >
@@ -36,19 +32,16 @@
   </button>
   }
 </ui-filter-bar>
-@if (encontrados().length) { @if (visaoEfetiva() === 'lista') {
-<ul class="cartao-com-arquivos__modelos-lista" role="list">
-  @for (modelo of encontrados(); track modelo.codigoDoTipoDeDocumento + ':' + modelo.nome) {
-  <li><ptl-cartao-do-modelo [modelo]="modelo" modo="lista" /></li>
-  }
-</ul>
-} @else {
-<ul class="cartao-com-arquivos__modelos" role="list">
+@if (encontrados().length) {
+<ul
+  [class]="alternador.modo() === 'lista' ? 'cartao-com-arquivos__modelos-lista' : 'cartao-com-arquivos__modelos'"
+  role="list"
+>
   @for (modelo of encontrados(); track modelo.codigoDoTipoDeDocumento + ':' + modelo.nome) {
   <li><ptl-cartao-do-modelo [modelo]="modelo" /></li>
   }
 </ul>
-} } @else {
+} @else {
 <ui-empty-state heading="Nenhum modelo encontrado"
   ><button type="button" class="btn btn--secondary" (click)="limparBusca()">
     Limpar busca

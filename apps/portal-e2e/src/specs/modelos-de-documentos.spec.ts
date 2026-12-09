@@ -44,9 +44,10 @@ async function caixaVisivel(elemento: Locator) {
   return caixa;
 }
 
-async function medirArquivosDoCartao(page: Page, largura: number) {
+async function medirArquivosDoCartao(page: Page, largura: number, modo?: 'Lista' | 'Cards') {
   await page.setViewportSize({ width: largura, height: 720 });
   await abrir(page, 200, modelos);
+  if (modo) await page.getByRole('button', { name: modo, exact: true }).click();
   const cartao = page.getByRole('article');
   const lista = await caixaVisivel(cartao.locator('.cartao-com-arquivos__lista'));
   const arquivos = cartao.locator('.cartao-com-arquivos__arquivo');
@@ -170,9 +171,13 @@ test('mantém os textos, botões e tamanhos dentro do cartão a 320 px', async (
   expect(await horizontalOverflow(page)).toEqual([]);
 });
 
-for (const largura of [320, 767]) {
-  test(`empilha o tamanho abaixo do botão em ${largura} px`, async ({ page }) => {
-    const { lista, caixas } = await medirArquivosDoCartao(page, largura);
+for (const { caso, largura, modo } of [
+  { caso: '320 px', largura: 320 },
+  { caso: '767 px', largura: 767 },
+  { caso: '767 px em Cards', largura: 767, modo: 'Cards' as const },
+]) {
+  test(`empilha o tamanho abaixo do botão em ${caso}`, async ({ page }) => {
+    const { lista, caixas } = await medirArquivosDoCartao(page, largura, modo);
     for (const { botao, tamanho } of caixas) {
       expect(Math.abs(botao.x - lista.x)).toBeLessThanOrEqual(2);
       expect(Math.abs(botao.width - lista.width)).toBeLessThanOrEqual(2);
@@ -184,9 +189,13 @@ for (const largura of [320, 767]) {
   });
 }
 
-for (const largura of [768, 1366]) {
-  test(`mantém o tamanho ao lado do botão em ${largura} px`, async ({ page }) => {
-    const { lista, caixas } = await medirArquivosDoCartao(page, largura);
+const larguraEModo = [768, 1366].flatMap((largura) =>
+  (['Lista', 'Cards'] as const).map((modo) => ({ largura, modo })),
+);
+
+for (const { largura, modo } of larguraEModo) {
+  test(`mantém o tamanho ao lado do botão em ${modo} a ${largura} px`, async ({ page }) => {
+    const { lista, caixas } = await medirArquivosDoCartao(page, largura, modo);
     for (const { botao, tamanho } of caixas) {
       expect(botao.width).toBeLessThan(lista.width - 2);
       expect(tamanho.x).toBeGreaterThanOrEqual(botao.x + botao.width - 1);
@@ -195,6 +204,16 @@ for (const largura of [768, 1366]) {
     }
   });
 }
+
+test('põe os modelos lado a lado em Cards a 768 px', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 720 });
+  await abrir(page, 200, [...modelos, modeloSomentePdf]);
+  await page.getByRole('button', { name: 'Cards', exact: true }).click();
+  const primeiro = await caixaVisivel(page.getByRole('article').nth(0));
+  const segundo = await caixaVisivel(page.getByRole('article').nth(1));
+  expect(Math.abs(segundo.y - primeiro.y)).toBeLessThanOrEqual(2);
+  expect(segundo.x).toBeGreaterThanOrEqual(primeiro.x + primeiro.width);
+});
 
 test('informa quando não há modelos', async ({ page }) => {
   await abrir(page, 200, []);

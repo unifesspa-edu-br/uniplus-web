@@ -61,6 +61,12 @@ async function conferirLinksPorTeclado(page: Page): Promise<void> {
       titulo.setAttribute('tabindex', '-1');
       (titulo as HTMLElement).focus();
     });
+  if ((page.viewportSize()?.width ?? 0) >= 600) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Lista', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Cards', exact: true })).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(page.getByRole('searchbox', { name: 'Buscar por nome ou tipo' })).toBeFocused();
   await page.keyboard.press('Tab');
