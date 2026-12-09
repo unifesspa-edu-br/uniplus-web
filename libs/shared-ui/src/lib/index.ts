@@ -24,6 +24,7 @@ export {
   type ArquivoEmEnvio,
   type FaseDoArquivo,
 } from './components/file-upload/file-upload';
+export { rotuloDosFormatos } from './components/file-upload/validacao-de-arquivo';
 export { FilterBarComponent } from './components/filter-bar/filter-bar';
 export {
   FilterChipsComponent,
