@@ -5,7 +5,8 @@ import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { ProblemI18nService, useApiResource, withVendorMime } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ORGANIZACAO_BASE_PATH, UnidadeDto } from '@uniplus/shared-data/organizacao';
-import { ATRASO_DA_BUSCA_EM_MS, TAMANHO_DA_PAGINA } from './unidades.store';
+import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
+import { TAMANHO_DA_PAGINA } from './unidades.store';
 
 /**
  * As unidades que o campo "unidade superior" do formulário oferece. Tem busca própria no
@@ -72,7 +73,7 @@ export class OpcoesDaUnidadeSuperior {
     toObservable(this.termo)
       .pipe(
         map((termo) => termo.trim()),
-        debounceTime(ATRASO_DA_BUSCA_EM_MS),
+        debounceTime(ESPERA_DA_DIGITACAO_MS),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
       )

@@ -1,7 +1,7 @@
 import { VENDOR_MIME_TOKEN } from '@uniplus/shared-core/http';
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ATRASO_DA_BUSCA_EM_MS } from './unidades.store';
+import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
 import {
   CenarioDaPaginaDeUnidades,
   LISTA,
@@ -38,7 +38,7 @@ describe('UnidadesPage — leitura', () => {
   };
   const buscarPor = async (termo: string): Promise<void> => {
     await digitarNaBusca(termo);
-    await passarOTempo(ATRASO_DA_BUSCA_EM_MS);
+    await passarOTempo(ESPERA_DA_DIGITACAO_MS);
     await p.propagar();
   };
   const pagina = (sentido: 'prev' | 'next'): HTMLButtonElement =>
@@ -134,7 +134,7 @@ describe('UnidadesPage — leitura', () => {
       expect(aoMenosUmaVez('Instituto de Ciências Exatas')).toBe(false);
 
       await digitarNaBusca('exatas');
-      await passarOTempo(ATRASO_DA_BUSCA_EM_MS - 1);
+      await passarOTempo(ESPERA_DA_DIGITACAO_MS - 1);
       p.http.expectNone((r) => r.url === LISTA && r.params.has('q'));
       await passarOTempo(1);
       await p.propagar();
@@ -207,7 +207,7 @@ describe('UnidadesPage — leitura', () => {
         .expectOne((r) => r.url === LISTA && r.params.get('q') === 'zzz' && !r.params.has('tipo'))
         .flush([]);
       await p.propagar();
-      await passarOTempo(ATRASO_DA_BUSCA_EM_MS);
+      await passarOTempo(ESPERA_DA_DIGITACAO_MS);
       await p.propagar();
       p.http
         .expectOne((r) => r.url === LISTA && !r.params.has('q') && !r.params.has('tipo'))

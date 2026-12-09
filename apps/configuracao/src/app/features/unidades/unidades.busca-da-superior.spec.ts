@@ -1,7 +1,7 @@
 import { VENDOR_MIME_TOKEN } from '@uniplus/shared-core/http';
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ATRASO_DA_BUSCA_EM_MS } from './unidades.store';
+import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
 import {
   CenarioDaPaginaDeUnidades,
   ESCRITA,
@@ -32,7 +32,7 @@ describe('UnidadesPage — buscas do formulário', () => {
     it('a abertura consulta limit=100 sem q, e a busca digitada vai ao servidor depois do debounce', async () => {
       await p.abrirCadastro();
       await p.digitar(campoDaSuperior(), 'fora');
-      await passarOTempo(ATRASO_DA_BUSCA_EM_MS - 1);
+      await passarOTempo(ESPERA_DA_DIGITACAO_MS - 1);
       p.http.expectNone((r) => r.url === LISTA);
       await passarOTempo(1);
       await p.propagar();

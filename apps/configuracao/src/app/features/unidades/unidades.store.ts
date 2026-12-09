@@ -8,8 +8,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import {
   CursorPagina,
   ProblemI18nService,
@@ -19,14 +17,12 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ORGANIZACAO_BASE_PATH, UnidadeDto } from '@uniplus/shared-data/organizacao';
+import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 import { montarArvore } from './arvore-de-unidades';
 
 /** Tamanho da janela de cada página (cursor pagination, ADR-0026). */
 export const TAMANHO_DA_PAGINA = 100;
-
-/** Debounce da busca textual: uma requisição por pausa na digitação, não por tecla. */
-export const ATRASO_DA_BUSCA_EM_MS = 300;
 
 /** Estado da listagem de unidades: busca e tipo no servidor, paginação e recarga. */
 @Injectable()
@@ -39,14 +35,7 @@ export class UnidadesStore {
   /** O ordinal do tipo em texto, como o chip do filtro o entrega; vazio é "Todas". */
   readonly tipoFiltro = signal('');
 
-  private readonly buscaAplicada = toSignal(
-    toObservable(this.termoBusca).pipe(
-      map((termo) => termo.trim()),
-      debounceTime(ATRASO_DA_BUSCA_EM_MS),
-      distinctUntilChanged(),
-    ),
-    { initialValue: '' },
-  );
+  private readonly buscaAplicada = buscaAposPausaNaDigitacao(this.termoBusca);
 
   /** Há filtro aplicado? Distingue "sem unidades" de "filtro sem resultado". */
   readonly temFiltro = computed(
@@ -73,7 +62,7 @@ export class UnidadesStore {
 
   /**
    * A árvore do que foi carregado. Com filtro ativo, a unidade cujo pai ficou fora do resultado
-   * aparece como raiz.
+   * aparece no primeiro nível.
    */
   readonly arvore = computed(() => montarArvore(this.unidades()));
 
