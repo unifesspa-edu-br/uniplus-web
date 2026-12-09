@@ -4,13 +4,14 @@ import {
   type ModeloDeDocumentoDto,
 } from '@uniplus/shared-data/configuracao';
 import { faseDaSituacaoDoArquivo } from '@uniplus/shared-core/http';
+import { rotuloDosFormatos } from '@uniplus/shared-ui/components';
 
 export const FORMATOS_DO_MODELO = ['PDF', 'DOCX', 'XLSX', 'ODT', 'ODS'] as const;
 export const TAMANHO_MAXIMO_DO_MODELO_MB = 10;
-export const ROTULO_DOS_FORMATOS = `${FORMATOS_DO_MODELO.slice(0, -1).join(', ')} ou ${FORMATOS_DO_MODELO.at(-1)}`;
 export const EXTENSOES_DO_MODELO = FORMATOS_DO_MODELO.map(
   (formato) => `.${formato.toLowerCase()}`,
 ).join(',');
+export const ROTULO_DOS_FORMATOS = rotuloDosFormatos(EXTENSOES_DO_MODELO);
 export const REGRAS_DO_ARQUIVO_DO_MODELO = {
   tamanhoMaximoMb: TAMANHO_MAXIMO_DO_MODELO_MB,
   extensoesAceitas: EXTENSOES_DO_MODELO,

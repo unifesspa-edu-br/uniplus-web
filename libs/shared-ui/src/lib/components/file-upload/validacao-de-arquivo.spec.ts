@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validarArquivo, type RegrasDoArquivo } from './validacao-de-arquivo';
+import { rotuloDosFormatos, validarArquivo, type RegrasDoArquivo } from './validacao-de-arquivo';
 
 describe('validação de formato de arquivo', () => {
   const regras: RegrasDoArquivo = {
@@ -32,7 +32,31 @@ describe('validação de formato de arquivo', () => {
     });
   });
 
+  it('aceita extensão sem diferenciar maiúsculas e ignora entradas vazias', () => {
+    const extensoesAceitas = ' , .PdF, ';
+    expect(
+      validarArquivo(new File(['conteúdo'], 'arquivo.PDF'), {
+        ...regras,
+        extensoesAceitas,
+      }),
+    ).toEqual({ ok: true });
+  });
+
   it('aceita um arquivo no formato permitido sem mensagem', () => {
     expect(validarArquivo(new File(['conteúdo'], 'arquivo.pdf'), regras)).toEqual({ ok: true });
+  });
+});
+
+describe('rótulo dos formatos', () => {
+  it('formata vários formatos e ignora espaços e entradas vazias', () => {
+    expect(rotuloDosFormatos(' .pdf, , .Docx, xlsx, ')).toBe('PDF, DOCX ou XLSX');
+  });
+
+  it('formata um único formato', () => {
+    expect(rotuloDosFormatos(' .pdf ')).toBe('PDF');
+  });
+
+  it('retorna texto vazio quando não há formatos', () => {
+    expect(rotuloDosFormatos(' , , ')).toBe('');
   });
 });

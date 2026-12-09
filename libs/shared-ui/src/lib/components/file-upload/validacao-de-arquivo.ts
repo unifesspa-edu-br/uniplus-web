@@ -39,20 +39,35 @@ function extensaoAceita(file: File, regras: RegrasDoArquivo): boolean {
   const ponto = file.name.lastIndexOf('.');
   if (ponto < 0) return false;
   const extensao = file.name.slice(ponto).toLowerCase();
-  return regras.extensoesAceitas
+  return separarExtensoes(regras.extensoesAceitas).some(
+    (aceita) => aceita.toLowerCase() === extensao,
+  );
+}
+
+function separarExtensoes(extensoesAceitas: string): string[] {
+  return extensoesAceitas
     .split(',')
-    .map((aceita) => aceita.trim().toLowerCase())
-    .includes(extensao);
+    .map((extensao) => extensao.trim())
+    .filter(Boolean);
+}
+
+function formatosDasExtensoes(extensoesAceitas: string): string[] {
+  return separarExtensoes(extensoesAceitas)
+    .map((extensao) => extensao.replace(/^\./, '').toUpperCase())
+    .filter(Boolean);
+}
+
+export function rotuloDosFormatos(extensoesAceitas: string): string {
+  return new Intl.ListFormat('pt-BR', { type: 'disjunction' }).format(
+    formatosDasExtensoes(extensoesAceitas),
+  );
 }
 
 function montaMensagemDeFormatoNaoAceito(extensoesAceitas: string): string {
-  const formatos = extensoesAceitas
-    .split(',')
-    .map((extensao) => extensao.trim().replace(/^\./, '').toUpperCase())
-    .filter(Boolean);
+  const formatos = formatosDasExtensoes(extensoesAceitas);
   const mensagem = 'Este arquivo não está em um formato aceito.';
   if (formatos.length === 0) return mensagem;
-  const lista = new Intl.ListFormat('pt-BR', { type: 'disjunction' }).format(formatos);
+  const lista = rotuloDosFormatos(extensoesAceitas);
   if (formatos.length === 1) return `${mensagem} Envie um arquivo em ${lista}.`;
   return `${mensagem} Envie um arquivo em ${lista}, ou converta o arquivo atual para um desses formatos.`;
 }

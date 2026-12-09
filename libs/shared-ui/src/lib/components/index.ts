@@ -129,6 +129,6 @@ export { ReferenciaAoSuporteComponent } from './referencia-ao-suporte/referencia
 
 export { AnteriorESeguinteComponent } from './anterior-e-seguinte/anterior-e-seguinte.component';
 
-export { validarArquivo } from './file-upload/validacao-de-arquivo';
+export { rotuloDosFormatos, validarArquivo } from './file-upload/validacao-de-arquivo';
 
 export { LinkDetalhesDoErroComponent } from './link-detalhes-do-erro/link-detalhes-do-erro.component';
