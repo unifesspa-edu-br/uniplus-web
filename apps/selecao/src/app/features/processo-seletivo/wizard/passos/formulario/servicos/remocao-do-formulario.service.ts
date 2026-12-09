@@ -14,9 +14,12 @@ export interface DesfechoDaRemocao {
   readonly recusa: string | null;
 }
 
-export function anuncioDaRemocao(desfecho: DesfechoDaRemocao): string {
+export function anuncioDaRemocao(
+  desfecho: DesfechoDaRemocao,
+  abas: readonly { codigo: string; recusaDaRemocao: string | null }[],
+): string {
   return desfecho.recusa !== null
-    ? `O formulário ${desfecho.codigo} não foi removido. ${desfecho.recusa}`
+    ? (abas.find((aba) => aba.codigo === desfecho.codigo)?.recusaDaRemocao ?? desfecho.recusa)
     : `Formulário ${desfecho.codigo} removido.`;
 }
 

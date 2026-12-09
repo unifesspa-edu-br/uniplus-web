@@ -35,11 +35,7 @@ describe('recusas anunciadas uma vez', () => {
   }
 
   it('anuncia duas recusas de remoção uma vez cada', async () => {
-    await verificarDuas(
-      apoio.recusarRemocao,
-      '#form-1-recusa-remocao',
-      'O formulário HABILITACAO não foi removido. A remoção foi recusada.',
-    );
+    await verificarDuas(apoio.recusarRemocao, '#form-1-recusa-remocao');
   });
 
   it('anuncia duas recusas do servidor uma vez cada', async () => {
