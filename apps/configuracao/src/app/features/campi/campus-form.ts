@@ -20,6 +20,10 @@ import {
 /** Código de wire do 409 de sigla duplicada. */
 export const CAMPUS_SIGLA_JA_EXISTE_CODE = 'uniplus.configuracao.campus.sigla_ja_existe';
 
+function semEspacosInternos(value: string): boolean {
+  return !/\S\s+\S/u.test(value);
+}
+
 export interface CampusForm {
   sigla: FormControl<string>;
   nome: FormControl<string>;
@@ -44,7 +48,9 @@ const CONTROLES_DO_SERVIDOR: ReadonlySet<string> = new Set<keyof CampusForm>([
 
 export function criarFormularioDeCampus(): FormGroup<CampusForm> {
   return new FormGroup<CampusForm>({
-    sigla: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(20)),
+    sigla: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(20), (control) =>
+      semEspacosInternos(control.value) ? null : { espacosInternos: true },
+    ),
     nome: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
     codigoEmec: controleDeTexto(Validators.maxLength(20)),
     endereco: new FormControl<EnderecoEstruturado | null>(null, {
