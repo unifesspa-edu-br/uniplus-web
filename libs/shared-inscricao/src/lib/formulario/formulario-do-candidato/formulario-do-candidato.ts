@@ -23,7 +23,11 @@ import {
 } from '../lista-de-documentos/lista-de-documentos';
 import { StepsResponsivoComponent } from '@uniplus/shared-ui/components';
 import { StepsComponent } from '@uniplus/shared-ui/components';
-import { anunciarCampos, type CamposDoPasso, camposDoPasso } from './anuncios-do-formulario';
+import {
+  anuncioDaMudancaDeCampos,
+  type CamposDoPasso,
+  camposDoPasso,
+} from './anuncios-do-formulario';
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import {
   ConferenciaDasSecoes,
@@ -340,7 +344,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
 
   protected readonly anuncio = linkedSignal<CamposDoPasso, string>({
     source: computed(() => camposDoPasso(this.navegacao.passoAtual())),
-    computation: (atuais, anterior) => (anterior ? anunciarCampos(anterior.source, atuais) : ''),
+    computation: anuncioDaMudancaDeCampos,
   });
 
   constructor() {
