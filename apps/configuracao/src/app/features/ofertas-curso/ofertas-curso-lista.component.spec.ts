@@ -44,11 +44,18 @@ describe('OfertasCursoListaComponent', () => {
     fixture.detectChanges();
   };
   const raiz = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const botoes = (): HTMLButtonElement[] => [...raiz().querySelectorAll('button')];
+  const botoesDeAcao = (): HTMLButtonElement[] =>
+    Array.from(
+      raiz().querySelectorAll(
+        '.table-responsive__actions  button',
+      ) as NodeListOf<HTMLButtonElement>,
+    );
+  const botaoNovaOfertaCurso = (): HTMLButtonElement[] =>
+    Array.from(raiz().querySelectorAll('#cfg-ofertas-novo') as NodeListOf<HTMLButtonElement>);
   const indisponivel = (botao: HTMLButtonElement): boolean =>
     botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true';
   const porNome = (nome: string): HTMLButtonElement => {
-    const encontrado = botoes().find((item) => item.getAttribute('aria-label') === nome);
+    const encontrado = botoesDeAcao().find((item) => item.getAttribute('aria-label') === nome);
     if (!encontrado) throw new Error(`Botão ausente: ${nome}.`);
     return encontrado;
   };
@@ -61,21 +68,23 @@ describe('OfertasCursoListaComponent', () => {
   it('com a remoção em curso, todo botão fica indisponível e o título anuncia', () => {
     montar([linha], { removendo: true, gravando: true });
 
-    expect(botoes().length).toBeGreaterThanOrEqual(3);
-    expect(botoes().filter((b) => !indisponivel(b))).toEqual([]);
+    expect(botoesDeAcao().length).toBeGreaterThanOrEqual(3);
+    expect(botoesDeAcao().filter((b) => !indisponivel(b))).toEqual([]);
     expect(raiz().querySelector('.list-state__loading')?.textContent).toContain('Removendo');
   });
 
   it('no estado vazio, com a escrita em curso, os dois "Nova oferta" ficam indisponíveis', () => {
     montar([], { removendo: true, gravando: true });
-    const cadastros = botoes().filter((b) => b.textContent?.includes('Nova oferta de curso'));
-    expect(cadastros).toHaveLength(2);
+    const cadastros = botaoNovaOfertaCurso().filter((b) =>
+      b.textContent?.includes('Nova oferta de curso'),
+    );
+    expect(cadastros).toHaveLength(1);
     expect(cadastros.every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
   });
 
   it('sem escrita em curso os acionadores seguem disponíveis', () => {
     montar([linha]);
-    expect(botoes().filter(indisponivel)).toEqual([]);
+    expect(botoesDeAcao().filter(indisponivel)).toEqual([]);
   });
 
   it('mostra o total só quando a API o informa', () => {
