@@ -15449,6 +15449,10 @@ export interface operations {
     readonly ListarTiposDeDocumento: {
         readonly parameters: {
             readonly query?: {
+                /** @description Busca no código ou nome, sem diferenciar maiúsculas e acentos. Até 200 caracteres, sem contar espaços nas pontas. */
+                readonly q?: string;
+                /** @description Código exato da categoria gravada no tipo; não precisa existir no cadastro de categorias. */
+                readonly categoria?: string;
                 /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                 readonly cursor?: string;
                 /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
@@ -15502,7 +15506,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Texto pesquisado com mais de 200 caracteres, sem contar os espaços das pontas (uniplus.consulta.busca_muito_longa), código de categoria malformado (uniplus.configuracao.tipo_documento.categoria_formato_invalido) ou outro parâmetro de consulta inválido. */
             readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
