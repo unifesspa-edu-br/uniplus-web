@@ -32,6 +32,7 @@ function cenario() {
   const draft = signal({ publicacao: { anexos: [] as AnexoDoEdital[] } });
   const store = {
     geracao,
+    edicaoPermitida: signal(true),
     processoSeletivoId: id,
     isLast: passo,
     hidratando: signal(false),
@@ -61,6 +62,37 @@ describe('ListaDeAnexosDoRascunho', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     vi.useRealTimers();
+  });
+
+  it('só permite gravar uma lista lida com permissão', async () => {
+    const c = cenario();
+    expect(c.servico.podeGravarALista()).toBe(false);
+    c.passo.set(true);
+    const resposta = new Subject<{ ok: true; data: AnexoDoEditalDto[] }>();
+    c.api.listarAnexosDoEdital.mockReturnValueOnce(resposta);
+    const leitura = c.servico.ler();
+    expect(c.servico.podeGravarALista()).toBe(false);
+    await Promise.resolve();
+    resposta.next({ ok: true, data: [anexo('a')] });
+    await leitura;
+    expect(c.servico.podeGravarALista()).toBe(true);
+    c.permissao.set(false);
+    expect(c.servico.podeGravarALista()).toBe(false);
+    c.permissao.set(true);
+    c.api.listarAnexosDoEdital.mockReturnValueOnce(throwError(() => new Error('falha')));
+    await c.servico.reler();
+    expect(c.servico.estado()).toBe('falha');
+    expect(c.servico.podeGravarALista()).toBe(false);
+  });
+
+  it('marca falha quando não pode consultar ao reler na fila', async () => {
+    const c = cenario();
+    c.passo.set(true);
+    await c.servico.ler();
+    c.store.hidratando.set(true);
+    expect(await c.servico.relerNaFila()).toBe(false);
+    expect(c.servico.estado()).toBe('falha');
+    expect(c.servico.erro()).toContain('consulta não está disponível');
   });
 
   it('lê a lista e recusa a publicação quando ela muda', async () => {

@@ -19,7 +19,6 @@ import {
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
-import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -40,6 +39,7 @@ import {
 } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
 import { OrdemDoAnexoComponent } from './ordem-do-anexo.component';
+import { anexosGuardados } from './reconciliar-anexos';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 import {
@@ -69,7 +69,6 @@ export class AnexosDoEditalComponent {
   readonly alteracoes = inject(AlteracoesDaListaDeAnexos);
   private readonly injector = inject(Injector);
   private readonly anuncio = inject(AnuncioDaConclusao);
-  private readonly permissoes = inject(PermissoesService);
   private readonly servico = inject(AnexosDoEdital);
   private readonly problemI18n = inject(ProblemI18nService);
 
@@ -116,7 +115,7 @@ export class AnexosDoEditalComponent {
       return !id || !this.anexos().some((anexo) => anexo.documentoAPublicarId === id);
     }),
   );
-  readonly guardados = computed(() => this.anexos().filter((anexo) => !!anexo.noServidor));
+  readonly guardados = computed(() => anexosGuardados(this.anexos()));
 
   readonly semProcesso = computed(() => this.store.processoSeletivoId() === null);
   readonly bloqueado = computed(
@@ -124,7 +123,7 @@ export class AnexosDoEditalComponent {
       this.semProcesso() ||
       !this.store.aceitaEdicao() ||
       this.lista.estado() !== 'lida' ||
-      !this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
+      !this.lista.podePublicar(),
   );
 
   readonly itens = computed<readonly ArquivoEmEnvio[]>(() =>

@@ -121,7 +121,7 @@
                 autocomplete="off"
                 [id]="'anexo-nome-' + anexo.id"
                 [value]="anexo.nome"
-                [disabled]="bloqueado() || !anexo.noServidor"
+                [disabled]="bloqueado()"
                 [attr.aria-invalid]="doNome.invalido ? 'true' : null"
                 [attr.aria-describedby]="doNome.descritoPor"
                 (input)="renomear(anexo.id, $event)"
@@ -156,12 +156,9 @@
                 {{ abrindo() === documentoId ? 'Abrindo…' : 'Conferir' }}
               </button>
             }
-            <sel-ordem-do-anexo
-              [anexo]="anexo"
-              [posicao]="$index + 1"
-              [total]="guardados().length"
-              [bloqueado]="bloqueado()"
-            />
+            @if (lista.podePublicar()) {
+              <sel-ordem-do-anexo [anexo]="anexo" [bloqueado]="bloqueado()" />
+            }
           </li>
         }
       </ol>

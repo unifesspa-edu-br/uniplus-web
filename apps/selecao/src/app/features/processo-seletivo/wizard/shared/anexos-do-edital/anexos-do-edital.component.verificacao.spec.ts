@@ -5,6 +5,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 import { SELECAO_BASE_PATH, StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,6 +41,7 @@ describe('consulta da situação dos anexos do edital', () => {
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,
+        TrocaDeOrdemDosAnexos,
         NumeracaoDasRespostasRecusadas,
         { provide: PermissoesService, useValue: { tem: () => true } },
         provideHttpClient(withInterceptors([apiResultInterceptor])),

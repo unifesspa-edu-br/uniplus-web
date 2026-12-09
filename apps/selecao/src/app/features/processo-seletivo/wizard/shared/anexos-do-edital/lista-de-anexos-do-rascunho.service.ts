@@ -11,9 +11,13 @@ import { comPontoFinal } from '@uniplus/shared-utils';
 import { firstValueFrom } from 'rxjs';
 
 import { processoJaPublicado } from '../processo-ja-publicado';
+import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { mensagensDosAnexos } from './anexos-do-edital';
 import { anexoNaoGuardado, mesmaListaGuardada, reconciliarAnexos } from './reconciliar-anexos';
+
+export const AVISO_LISTA_SEM_CONFERENCIA =
+  'Não foi enviado: a lista de anexos não pôde ser conferida com o servidor. Carregue a lista de novo e repita; o que você digitou foi mantido.';
 
 type EstadoDaLista = 'nao_lida' | 'lendo' | 'falha' | 'lida';
 type Leitura = {
@@ -68,17 +72,33 @@ export class ListaDeAnexosDoRascunho {
     return this.store.isLast() && this.podeConsultar();
   }
 
+  podePublicar(): boolean {
+    return this.permissoes.tem(PERMISSAO.selecao.processosPublicar);
+  }
+
   private podeConsultar(): boolean {
     return (
       this.store.processoSeletivoId() !== null &&
       !this.store.hidratando() &&
       !processoJaPublicado(this.store.remoteSnapshot()) &&
-      this.permissoes.tem(PERMISSAO.selecao.processosPublicar)
+      this.podePublicar()
     );
   }
 
-  private anexos() {
+  podeEditar(): boolean {
+    return this.store.edicaoPermitida() && this.podePublicar();
+  }
+
+  podeGravarALista(): boolean {
+    return this.podeEditar() && this.estado() === 'lida';
+  }
+
+  anexos() {
     return this.store.draft().publicacao.anexos;
+  }
+
+  atualizar(anexos: readonly AnexoDoEdital[]): void {
+    this.store.projetarSecao('publicacao', { anexos: [...anexos] });
   }
 
   async enfileirar<T>(tarefa: () => Promise<T>): Promise<T | undefined> {
@@ -122,11 +142,13 @@ export class ListaDeAnexosDoRascunho {
   }
 
   async relerNaFila(): Promise<boolean> {
-    return this.podeConsultar() && this.executarLeitura(false);
+    if (this.podeConsultar()) return this.executarLeitura(false);
+    this.falhou(false, 'A consulta não está disponível');
+    return false;
   }
 
   impedimentos(): string[] {
-    if (!this.permissoes.tem(PERMISSAO.selecao.processosPublicar)) return [];
+    if (!this.podePublicar()) return [];
     return [
       ...this.impedimentoDaLeitura(),
       ...(this.pendentes() ? ['Aguarde a conclusão das alterações nos anexos do edital.'] : []),
