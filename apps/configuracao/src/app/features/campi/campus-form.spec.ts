@@ -49,6 +49,10 @@ describe('formulário de campus', () => {
     expect(form.invalid).toBe(true);
   });
 
+  it('apara as pontas da sigla no comando de criação', () => {
+    expect(comandoDeCriacao({ ...CAMPUS_EM_BRANCO, sigla: ' MARABA ' }).sigla).toBe('MARABA');
+  });
+
   it('só os campos digitados correspondem a uma recusa do servidor', () => {
     expect(controleDoCampoDoServidor('CodigoEmec')).toBe('codigoEmec');
     expect(controleDoCampoDoServidor('Endereco.Cep')).toBeNull();

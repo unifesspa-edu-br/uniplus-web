@@ -64,14 +64,6 @@ export class CampusFormularioComponent {
   }
 
   protected erroDoCampo(nome: keyof CampusForm): string | null {
-    const controle = this.form().controls[nome];
-    if (
-      nome === 'sigla' &&
-      controle.hasError('espacosInternos') &&
-      (controle.touched || controle.dirty)
-    ) {
-      return 'Espaços internos não são permitidos na sigla.';
-    }
-    return mensagemDeErroDoControle(controle);
+    return mensagemDeErroDoControle(this.form().controls[nome]);
   }
 }
