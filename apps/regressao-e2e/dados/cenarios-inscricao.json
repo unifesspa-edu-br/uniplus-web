@@ -44,23 +44,8 @@
       "pessoaFicticia": "Ana Teste Silva",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-04-15",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB" },
+      "respostas": {},
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": true,
@@ -87,25 +72,8 @@
       "pessoaFicticia": "Bruno Teste Souza",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-04-15",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": true,
-        "TIPO_DEFICIENCIA": ["FISICA"],
-        "CONCORRER_PCD": true
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB" },
+      "respostas": { "PCD": true, "TIPO_DEFICIENCIA": ["FISICA"], "CONCORRER_PCD": true },
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": true,
@@ -129,23 +97,10 @@
       "pessoaFicticia": "Carla Teste Oliveira",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-04-15",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
         "COR_RACA": "PARDA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
         "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false,
         "CONCORRER_EP": true,
         "QUILOMBOLA": false,
         "CONCORRER_PPI": true,
@@ -175,23 +130,9 @@
       "pessoaFicticia": "Diego Teste Santos",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-04-15",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
         "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false,
         "CONCORRER_EP": true,
         "QUILOMBOLA": true,
         "CONCORRER_Q": true,
@@ -221,21 +162,9 @@
       "pessoaFicticia": "Elena Teste Costa",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-04-15",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB"
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
         "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
-        "SOLICITA_FATOR_ATENUACAO": false,
         "PCD": true,
         "TIPO_DEFICIENCIA": ["FIBROMIALGIA"],
         "CONCORRER_PCD": true,
@@ -267,23 +196,9 @@
       "pessoaFicticia": "Fabio Teste Lima",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-04-15",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
         "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false,
         "CONCORRER_EP": true,
         "QUILOMBOLA": false,
         "BAIXA_RENDA": false
@@ -311,26 +226,13 @@
       "pessoaFicticia": "Gabriela Teste Rocha",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2002-07-20",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
         "ONDE_CURSOU_EM": "SOMENTE_PUBLICA",
-        "SOLICITA_FATOR_ATENUACAO": true,
-        "PCD": false,
         "CONCORRER_EP": true,
         "QUILOMBOLA": false,
         "BAIXA_RENDA": false,
+        "SOLICITA_FATOR_ATENUACAO": true,
         "MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO": "1504208"
       },
       "aceitarTermosObrigatorios": true,
@@ -357,23 +259,12 @@
       "pessoaFicticia": "Henrique Teste Dias",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "1999-11-05",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB"
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
         "FORMA_CONCLUSAO_EM": "ENCCEJA",
         "ONDE_CURSOU_EM": "CERTIFICACAO",
-        "SOLICITA_FATOR_ATENUACAO": true,
-        "PCD": false,
         "CONCORRER_EP": false,
+        "SOLICITA_FATOR_ATENUACAO": true,
         "MUNICIPIO_RESIDENCIA_FATOR_ATENUACAO": "1506138"
       },
       "aceitarTermosObrigatorios": true,
@@ -399,23 +290,9 @@
       "pessoaFicticia": "Igor Teste Alves",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2000-02-12",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
         "SOLICITA_FATOR_ATENUACAO": true,
-        "PCD": false,
         "MUNICIPIO_ENSINO_MEDIO_FATOR_ATENUACAO": "1501402"
       },
       "aceitarTermosObrigatorios": true,
@@ -433,17 +310,8 @@
       "pessoaFicticia": "Julia Teste Mendes",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "1980-06-10",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB"
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false,
         "DOCUMENTO_IDENTIFICACAO": "CIN",
         "CIN_ORGAO_EMISSOR": "PC",
         "DOCUMENTO_IDENTIFICACAO_UF": "PA",
@@ -464,17 +332,8 @@
       "pessoaFicticia": "Kleber Teste Nunes",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "1960-01-15",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB"
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB" },
       "respostas": {
-        "NACIONALIDADE": "NATO",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false,
         "DOCUMENTO_IDENTIFICACAO": "CIN",
         "CIN_ORGAO_EMISSOR": "PC",
         "DOCUMENTO_IDENTIFICACAO_UF": "PA",
@@ -497,30 +356,10 @@
       "pessoaFicticia": "Laura Teste Pires",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2003-08-22",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2024", "2025", "2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
+      "respostas": { "EDICOES_DO_ENEM": ["2024", "2025", "2026"] },
       "aceitarTermosObrigatorios": true,
-      "expectativa": {
-        "aceita": true,
-        "statusHttp": 200,
-        "modalidadesEsperadas": ["AC"]
-      }
+      "expectativa": { "aceita": true, "statusHttp": 200, "modalidadesEsperadas": ["AC"] }
     },
     {
       "id": "ENEM-02-SEM-EDICAO",
@@ -530,30 +369,10 @@
       "pessoaFicticia": "Marcos Teste Barros",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2003-08-22",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": [],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
+      "respostas": { "EDICOES_DO_ENEM": [] },
       "aceitarTermosObrigatorios": true,
-      "expectativa": {
-        "aceita": false,
-        "statusHttp": 422,
-        "campoErroEsperado": "EDICOES_DO_ENEM"
-      }
+      "expectativa": { "aceita": false, "statusHttp": 422, "campoErroEsperado": "EDICOES_DO_ENEM" }
     },
     {
       "id": "TERMOS-01-SEM-ACEITE-OBRIGATORIO",
@@ -563,24 +382,8 @@
       "pessoaFicticia": "Nadia Teste Castro",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-09-10",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "listaDeEspera": "PRIMEIRA"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "listaDeEspera": "PRIMEIRA" },
+      "respostas": {},
       "aceitarTermosObrigatorios": false,
       "omitirTermoCodigo": "CONCORDANCIA_COM_AS_NORMAS_DO_EDITAL",
       "expectativa": {
@@ -603,20 +406,7 @@
         "segunda": "MATEMATICA_LIC_ICE",
         "listaDeEspera": "SEGUNDA"
       },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "respostas": {},
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": true,
@@ -633,24 +423,8 @@
       "pessoaFicticia": "Paula Teste Ribeiro",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2002-03-14",
-      "opcoesDeCurso": {
-        "primeira": "FISICA_LIC_ICE",
-        "segunda": "MATEMATICA_LIC_ICE"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "opcoesDeCurso": { "primeira": "FISICA_LIC_ICE", "segunda": "MATEMATICA_LIC_ICE" },
+      "respostas": {},
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": false,
@@ -672,20 +446,7 @@
         "segunda": "FISICA_LIC_ICE",
         "listaDeEspera": "PRIMEIRA"
       },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "respostas": {},
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": false,
@@ -707,20 +468,7 @@
         "segunda": "MATEMATICA_LIC_ICE",
         "listaDeEspera": "FORA_DAS_OPCOES"
       },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "respostas": {},
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": false,
@@ -737,24 +485,8 @@
       "pessoaFicticia": "Tiago Teste Freitas",
       "cpfMascarado": "***.999.999-**",
       "dataNascimento": "2001-12-01",
-      "opcoesDeCurso": {
-        "primeira": "MED_BACH_IESB",
-        "listaDeEspera": "PRIMEIRA"
-      },
-      "respostas": {
-        "NACIONALIDADE": "NATO",
-        "DOCUMENTO_IDENTIFICACAO": "RG",
-        "RG_NUMERO": "1234567",
-        "RG_ORGAO_EMISSOR": "PC",
-        "RG_UF": "PA",
-        "RG_DATA_EMISSAO": "2018-05-10",
-        "COR_RACA": "BRANCA",
-        "EDICOES_DO_ENEM": ["2026"],
-        "FORMA_CONCLUSAO_EM": "REGULAR",
-        "ONDE_CURSOU_EM": "PRIVADA",
-        "SOLICITA_FATOR_ATENUACAO": false,
-        "PCD": false
-      },
+      "opcoesDeCurso": { "primeira": "MED_BACH_IESB", "listaDeEspera": "PRIMEIRA" },
+      "respostas": {},
       "aceitarTermosObrigatorios": true,
       "expectativa": {
         "aceita": false,

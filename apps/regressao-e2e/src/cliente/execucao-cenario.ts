@@ -1,3 +1,11 @@
+import type { ValorJson } from '@uniplus/shared-inscricao/formulario';
+import type {
+  AvaliacaoDaInscricaoDto,
+  ComprovanteDaInscricaoDto,
+  InscricaoDto,
+} from '@uniplus/shared-data/selecao';
+import { ORDEM_LISTA_DE_ESPERA } from '../config/tipos';
+import { ANOTACAO_RESUMO, type ResumoCenario } from '../relatorio/resumo-cenario';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { higienizarTextoRelatorio } from '../relatorio/mascarar-pii';
 import type { APIRequestContext, TestInfo } from '@playwright/test';
@@ -11,34 +19,34 @@ import {
   obterFormulariosInscricao,
   obterInscricaoAtual,
   submeterInscricao,
-  type AvaliacaoDaInscricaoDto,
-  type ComprovanteInscricaoApi,
+  type AutenticacaoEnvio,
   type DestinoInscricao,
   type FormularioApresentadoDto,
-  type InscricaoDtoApi,
-  type OfertaCertameResumo,
   type ResultadoEnvioApi,
-  type TermoApresentadoDto,
+  type OfertaDoProcesso,
+  type TermoDoFormulario,
 } from './cliente-selecao-api';
 import { resolverProcessoParaExecucao } from './processo-isolado';
 import { montarRespostas, avaliarRegrasDoFormulario } from './respostas-do-cenario';
 import { resolverOferta } from './ofertas-do-cenario';
 import { descreverEnvio } from './conferencia-de-recusa';
 
+type OfertasEscolhidas = { readonly primeira: string; readonly segunda: string | null };
+
 const GUID_INEXISTENTE = '00000000-0000-0000-0000-000000000099';
 
 export interface ResultadoCenarioExecutado {
   readonly envio: ResultadoEnvioApi;
   readonly avaliacao: AvaliacaoDaInscricaoDto;
-  readonly comprovante: ComprovanteInscricaoApi | null;
+  readonly comprovante: ComprovanteDaInscricaoDto | null;
   readonly fadaGravado: boolean | null;
   readonly termosAceitosGravados: readonly string[];
 }
 
 function resolverOfertasDoCenario(
   cenario: CenarioRegressao,
-  ofertas: readonly OfertaCertameResumo[],
-): { readonly primeira: string; readonly segunda: string | null } {
+  ofertas: readonly OfertaDoProcesso[],
+): OfertasEscolhidas {
   return {
     primeira: resolverOferta(cenario.opcoesDeCurso.primeira, ofertas),
     segunda: cenario.opcoesDeCurso.segunda
@@ -62,7 +70,7 @@ function montarEscolhaListaDeEspera(
   return escolha === 'FORA_DAS_OPCOES' ? GUID_INEXISTENTE : null;
 }
 
-function converterAceite(formularioCodigo: string, termo: TermoApresentadoDto) {
+function converterAceite(formularioCodigo: string, termo: TermoDoFormulario) {
   return {
     formularioCodigo,
     codigo: termo.codigo,
@@ -71,14 +79,14 @@ function converterAceite(formularioCodigo: string, termo: TermoApresentadoDto) {
   };
 }
 
-function termosDeFormulario(form: FormularioApresentadoDto): readonly TermoApresentadoDto[] {
+function termosDeFormulario(form: FormularioApresentadoDto): readonly TermoDoFormulario[] {
   return form.formulario?.termos ?? [];
 }
 
 function avaliarTermos(
   form: FormularioApresentadoDto,
   avaliacao: AvaliacaoDaInscricaoDto,
-  respostas: Readonly<Record<string, import('@uniplus/shared-inscricao/formulario').ValorJson>>,
+  respostas: Readonly<Record<string, ValorJson>>,
 ) {
   if (!form.formulario) throw new ErroMensagemSegura('Formulário não apresentado.');
   const modalidades = avaliacao.modalidades?.itens.map((item) => item.codigo) ?? [];
@@ -89,7 +97,7 @@ export function montarAceitesDosFormularios(
   cenario: CenarioRegressao,
   formularios: readonly FormularioApresentadoDto[],
   avaliacao: AvaliacaoDaInscricaoDto,
-  respostas: Readonly<Record<string, import('@uniplus/shared-inscricao/formulario').ValorJson>>,
+  respostas: Readonly<Record<string, ValorJson>>,
 ): readonly Record<string, unknown>[] {
   return formularios.flatMap((form) => {
     const regras = avaliarTermos(form, avaliacao, respostas);
@@ -113,12 +121,12 @@ function aceitarTermosVisiveis(
     .map((termo) => converterAceite(form.codigo, termo));
 }
 
-function descreverListaGravada(comprovante: ComprovanteInscricaoApi | null): string | null {
+function descreverListaGravada(comprovante: ComprovanteDaInscricaoDto | null): string | null {
   const ordem = comprovante?.escolhasDeCurso?.ordemDaOpcaoNaListaDeEspera ?? null;
-  if (ordem === 1) {
+  if (ordem === ORDEM_LISTA_DE_ESPERA.PRIMEIRA) {
     return 'PRIMEIRA';
   }
-  if (ordem === 2) {
+  if (ordem === ORDEM_LISTA_DE_ESPERA.SEGUNDA) {
     return 'SEGUNDA';
   }
   return comprovante ? 'NENHUMA' : null;
@@ -127,14 +135,14 @@ function descreverListaGravada(comprovante: ComprovanteInscricaoApi | null): str
 export function registrarResumo(testInfo: TestInfo, executado: ResultadoCenarioExecutado): void {
   const modalidades =
     executado.avaliacao.modalidades?.itens.map((m) => higienizarTextoRelatorio(m.codigo)) ?? [];
-  const resumo = {
+  const resumo: ResumoCenario = {
     envio: descreverEnvio(executado.envio),
     modalidadesGravadas: modalidades,
     fadaGravado: executado.fadaGravado,
     listaDeEsperaGravada: descreverListaGravada(executado.comprovante),
     termosAceitos: executado.termosAceitosGravados.map(higienizarTextoRelatorio),
   };
-  testInfo.annotations.push({ type: 'regressao-resumo', description: JSON.stringify(resumo) });
+  testInfo.annotations.push({ type: ANOTACAO_RESUMO, description: JSON.stringify(resumo) });
 }
 
 async function prepararSessaoInscricao(
@@ -150,21 +158,19 @@ async function prepararSessaoInscricao(
 
 function montarCorpoSubmissao(
   cenario: CenarioRegressao,
-  ofertas: { readonly primeira: string; readonly segunda: string | null },
+  ofertas: OfertasEscolhidas,
   aceites: readonly Record<string, unknown>[],
   respostas: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
   const espera = montarEscolhaListaDeEspera(cenario, ofertas.primeira, ofertas.segunda);
   return {
-    ofertaCursoId: ofertas.primeira,
-    ofertaCursoSegundaOpcaoId: ofertas.segunda,
+    ...corpoAvaliacao(respostas, ofertas),
     ofertaCursoListaDeEsperaId: espera,
-    respostas,
     aceites,
   };
 }
 
-function extrairFadaGravado(gravada: InscricaoDtoApi | null): boolean | null {
+function extrairFadaGravado(gravada: InscricaoDto | null): boolean | null {
   const fadaValor = gravada?.formulario?.respostas?.['SOLICITA_FATOR_ATENUACAO'];
   return typeof fadaValor === 'boolean' ? fadaValor : null;
 }
@@ -188,17 +194,14 @@ async function lerEstadoGravado(
 async function submeterEColetarEstadoGravado(
   request: APIRequestContext,
   destino: DestinoInscricao,
-  auth: { readonly token: string; readonly etag: string },
+  auth: AutenticacaoEnvio,
   corpo: Record<string, unknown>,
 ) {
   const envio = await submeterInscricao(request, destino, auth, corpo);
   return lerEstadoGravado(request, destino, auth.token, envio);
 }
 
-function corpoAvaliacao(
-  respostas: Readonly<Record<string, unknown>>,
-  ofertas: { readonly primeira: string; readonly segunda: string | null },
-) {
+function corpoAvaliacao(respostas: Readonly<Record<string, unknown>>, ofertas: OfertasEscolhidas) {
   return {
     respostas,
     ofertaCursoId: ofertas.primeira,

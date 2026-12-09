@@ -2,9 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 import * as path from 'node:path';
+import { DIRETORIO_SAIDA } from './src/config/caminhos';
 import { argumentoResolucaoHosts, normalizarAmbiente } from './src/config/ambiente';
 
-const diretorioSaida = path.join(workspaceRoot, 'tmp/playwright/regressao-e2e');
+const diretorioSaida = path.join(workspaceRoot, DIRETORIO_SAIDA);
 const caminhoReporterRegressao = path.join(
   workspaceRoot,
   'apps/regressao-e2e/src/relatorio/reporter-regressao.ts',

@@ -1,5 +1,5 @@
+import type { OfertaDoProcesso } from './cliente-selecao-api';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
-import type { OfertaCertameResumo } from './cliente-selecao-api';
 
 const CURSOS: Readonly<Record<string, string>> = {
   FISICA: 'Física',
@@ -16,14 +16,9 @@ function normalizar(valor: string): string {
   return valor.normalize('NFD').replace(/\p{M}/gu, '').trim().toUpperCase();
 }
 
-export function resolverOferta(codigo: string, ofertas: readonly OfertaCertameResumo[]): string {
-  const partes = codigo.split('_');
-  const unidade = UNIDADES[partes.pop() ?? ''];
-  const grau = GRAUS[partes.pop() ?? ''];
-  const curso = CURSOS[partes.join('_')];
-  if (!curso || !grau || !unidade)
-    throw new ErroMensagemSegura(`Código de oferta desconhecido: ${codigo}.`);
-  const encontradas = ofertas.filter((oferta) => corresponde(oferta, { curso, grau, unidade }));
+export function resolverOferta(codigo: string, ofertas: readonly OfertaDoProcesso[]): string {
+  const dados = dadosDaOferta(codigo);
+  const encontradas = ofertas.filter((oferta) => corresponde(oferta, dados));
   if (encontradas.length !== 1)
     throw new ErroMensagemSegura(
       `Oferta ${codigo} ${encontradas.length ? 'ambígua' : 'não encontrada'} no processo.`,
@@ -31,8 +26,18 @@ export function resolverOferta(codigo: string, ofertas: readonly OfertaCertameRe
   return encontradas[0].ofertaCursoOrigemId;
 }
 
+function dadosDaOferta(codigo: string) {
+  const partes = codigo.split('_');
+  const unidade = UNIDADES[partes.pop() ?? ''];
+  const grau = GRAUS[partes.pop() ?? ''];
+  const curso = CURSOS[partes.join('_')];
+  if (!curso || !grau || !unidade)
+    throw new ErroMensagemSegura(`Código de oferta desconhecido: ${codigo}.`);
+  return { curso, grau, unidade };
+}
+
 function corresponde(
-  oferta: OfertaCertameResumo,
+  oferta: OfertaDoProcesso,
   dados: { curso: string; grau: string; unidade: string },
 ): boolean {
   return (

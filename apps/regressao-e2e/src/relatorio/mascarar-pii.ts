@@ -1,14 +1,7 @@
-const PADRAO_CPF_FORMATADO = /\b\d{3}\.(\d{3})\.(\d{3})-\d{2}\b/g;
-const PADRAO_CPF_DIGITOS = /\b(\d{3})(\d{3})(\d{3})(\d{2})\b/g;
+import { escapeRegExp, identidadeDoToken, mascararDocumentos } from '@uniplus/shared-e2e';
 const PADRAO_BEARER = /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
 const PADRAO_JWT = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g;
 const PADRAO_SEGREDO = /("(?:password|senha|access_token|client_secret)"\s*:\s*")[^"]*(")/gi;
-
-export function mascararCpf(texto: string): string {
-  return texto
-    .replace(PADRAO_CPF_FORMATADO, '***.$1.$2-**')
-    .replace(PADRAO_CPF_DIGITOS, '***.$2.$3-**');
-}
 
 const valoresSensiveis = new Set<string>();
 const partesDeNome = new Set<string>();
@@ -22,8 +15,8 @@ export function registrarToken(token: string, candidato: boolean): void {
   registrarValorSensivel(token);
   if (!candidato) return;
   try {
-    const dados = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8'));
-    for (const chave of ['name', 'email', 'cpf']) {
+    const dados = identidadeDoToken(token);
+    for (const chave of ['name', 'email', 'cpf'] as const) {
       if (typeof dados[chave] === 'string') registrarIdentidade(chave, dados[chave]);
     }
   } catch {
@@ -57,7 +50,7 @@ function valoresDoAmbiente(): string[] {
 function ocultarValores(texto: string): string {
   const valores = [...valoresSensiveis, ...valoresDoAmbiente()].sort((a, b) => b.length - a.length);
   for (const valor of valores) {
-    const literal = valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const literal = escapeRegExp(valor);
     texto = texto.replace(new RegExp(literal, 'gi'), () => '***');
   }
   return ocultarPartesDeNome(texto);
@@ -70,8 +63,10 @@ function ocultarPartesDeNome(texto: string): string {
 }
 
 export function higienizarTextoRelatorio(texto: string): string {
-  return mascararCpf(ocultarValores(texto))
-    .replace(PADRAO_BEARER, 'Bearer ***')
-    .replace(PADRAO_JWT, '***jwt***')
-    .replace(PADRAO_SEGREDO, '$1***$2');
+  return mascararDocumentos(
+    ocultarValores(texto)
+      .replace(PADRAO_BEARER, 'Bearer ***')
+      .replace(PADRAO_JWT, '***jwt***')
+      .replace(PADRAO_SEGREDO, '$1***$2'),
+  );
 }

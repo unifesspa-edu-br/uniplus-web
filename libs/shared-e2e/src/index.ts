@@ -1,4 +1,5 @@
 export {
+  escapeRegExp,
   resetPasswords,
   keycloakLogin,
   keycloakLogout,
@@ -52,7 +53,7 @@ export {
   proporVersao,
 } from './lib/versoes-de-perfil-reais';
 export { garantirConcessao } from './lib/concessoes-reais';
-export { PDF_MINIMO, enviarPelaUrlAssinada } from './lib/envio-de-arquivo';
+export { PDF_MINIMO, enviarPelaUrlAssinada, ErroEnvioArquivo } from './lib/envio-de-arquivo';
 export { SENHA_DAS_PERSONAS } from './lib/credenciais';
 export type { RespostaDaApi } from './lib/backend-real';
 export type { JsonDaApi } from './lib/json-da-api';
@@ -81,3 +82,7 @@ export type {
   DocumentoExigidoAjustado,
   OpcoesDoProcessoComDocumentos,
 } from './lib/roteiro-da-api';
+
+export { mascararDocumentos } from './lib/mascarar-resultados';
+
+export { exigirEtag } from './lib/envio-de-arquivo';

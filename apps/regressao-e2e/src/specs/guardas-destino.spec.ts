@@ -1,13 +1,8 @@
+import { escutarServidor } from './escutar-servidor';
 import { expect } from '@playwright/test';
 import { validarDestinoDoProxy } from '../config/proxy-seguro';
 import * as http from 'node:http';
 import { test } from '../config/requisicoes-seguras';
-
-function obterPorta(servidor: http.Server): number {
-  const endereco = servidor.address();
-  if (!endereco || typeof endereco === 'string') throw new Error('Porta indisponível.');
-  return endereco.port;
-}
 
 test('valida cada destino HTTP e CONNECT, inclusive IP literal e produção', () => {
   expect(() =>
@@ -31,11 +26,7 @@ test('bloqueia redirecionamento para IP não permitido antes de chegar ao destin
     recebidas++;
     res.end('indevido');
   });
-  await new Promise<void>((resolve, reject) => {
-    proibido.once('error', reject);
-    proibido.listen(0, '127.0.0.2', resolve);
-  });
-  const portaProibida = obterPorta(proibido);
+  const portaProibida = await escutarServidor(proibido, '127.0.0.2');
   const origem = http.createServer((req, res) => {
     origens++;
     res
@@ -44,11 +35,7 @@ test('bloqueia redirecionamento para IP não permitido antes de chegar ao destin
       })
       .end();
   });
-  await new Promise<void>((resolve, reject) => {
-    origem.once('error', reject);
-    origem.listen(0, '127.0.0.1', resolve);
-  });
-  const porta = obterPorta(origem);
+  const porta = await escutarServidor(origem);
   const page = await browser.newPage();
   try {
     await page.goto(`http://127.0.0.1:${porta}/`).catch(() => null);

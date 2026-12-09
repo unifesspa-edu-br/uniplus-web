@@ -1,10 +1,24 @@
+import { ANOTACAO_RESUMO } from '../relatorio/resumo-cenario';
 import { expect, test } from '@playwright/test';
 import { montarRespostas } from '../cliente/respostas-do-cenario';
 import { descreverEnvio, recusaEsperada } from '../cliente/conferencia-de-recusa';
 import type { FormularioApresentadoDto } from '../cliente/cliente-selecao-api';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
 
-const token = `x.${Buffer.from(JSON.stringify({ name: 'Pessoa Exemplo', cpf: '00000000000', email: 'exemplo@example.invalid' })).toString('base64url')}.x`;
+function tokenFalso(identidade: object): string {
+  return `x.${Buffer.from(JSON.stringify(identidade)).toString('base64url')}.x`;
+}
+
+function conferirCodigosPreservados(higienizar: (valor: string) => string): void {
+  for (const codigo of ['CIENCIA_DAS_CONDICOES_DO_FADA', 'de da do das dos e'])
+    expect(higienizar(codigo)).toBe(codigo);
+}
+
+const token = tokenFalso({
+  name: 'Pessoa Exemplo',
+  cpf: '00000000000',
+  email: 'exemplo@example.invalid',
+});
 const regra = { obrigatoriedade: { tipo: 'SEMPRE' } };
 const itens = [
   { dadoCodigo: 'NOME', regras: regra },
@@ -19,12 +33,12 @@ const itens = [
   },
   { dadoCodigo: 'COR_RACA', regras: regra },
 ];
-const formulario: FormularioApresentadoDto[] = [
+const formulario = [
   {
     codigo: 'INSCRICAO',
     formulario: { coleta: { itens }, regras: { paginas: [{ codigo: 'DADOS', itens }] } },
   },
-];
+] as unknown as FormularioApresentadoDto[];
 const cenario = {
   ...carregarArquivoCenarios().cenarios[0],
   id: 'TESTE',
@@ -194,13 +208,10 @@ test('oculta dados conhecidos em códigos e campos devolvidos pelo servidor', as
 test('preserva códigos com parte curta de nome e mascara identidade e credenciais', async () => {
   const { registrarToken, higienizarTextoRelatorio } = await import('../relatorio/mascarar-pii');
   const identidade = { name: 'Ana De Souza', cpf: '123.456.789-01', email: 'ana@exemplo.invalid' };
-  registrarToken(`x.${Buffer.from(JSON.stringify(identidade)).toString('base64url')}.x`, true);
-  expect(higienizarTextoRelatorio('CIENCIA_DAS_CONDICOES_DO_FADA')).toBe(
-    'CIENCIA_DAS_CONDICOES_DO_FADA',
-  );
+  registrarToken(tokenFalso(identidade), true);
+  conferirCodigosPreservados(higienizarTextoRelatorio);
   expect(higienizarTextoRelatorio('Ana_de_Souza')).toBe('Ana_de_Souza');
   expect(higienizarTextoRelatorio('MOD_DE TERMO_DE')).toBe('MOD_DE TERMO_DE');
-  expect(higienizarTextoRelatorio('de da do das dos e')).toBe('de da do das dos e');
   for (const valor of [
     'ANA',
     'souza',
@@ -251,7 +262,7 @@ test('o relator higieniza metadados usando credenciais do ambiente', async () =>
       {
         id: 'id',
         title: 'caso',
-        annotations: [{ type: 'regressao-resumo', description: meta }],
+        annotations: [{ type: ANOTACAO_RESUMO, description: meta }],
       } as never,
       { status: 'passed' } as never,
     );
@@ -286,7 +297,7 @@ test('usa a data de referência do formulário para a faixa etária', () => {
         ],
       },
     },
-  } as FormularioApresentadoDto;
+  } as unknown as FormularioApresentadoDto;
   expect(montarRespostas(cenario, [comIdade], token)).not.toHaveProperty('NOME_SOCIAL');
   const formularioAdulto = structuredClone(comIdade);
   const datas = formularioAdulto.formulario?.pressupostos?.datasDeReferenciaDosDados as {
@@ -305,6 +316,9 @@ test('encontra a oferta pelo curso, grau e unidade e recusa falta ou ambiguidade
     cursoNome: 'Física',
     cursoGrau: 'Licenciatura',
     unidadeOfertanteNome: 'Instituto de Ciências Exatas',
+    cidadeDoLocalDeOferta: '',
+    regimeDeTurno: '',
+    turnos: [],
   };
   const matematica = { ...fisica, ofertaCursoOrigemId: 'matematica', cursoNome: 'Matemática' };
   const errado = { ...fisica, ofertaCursoOrigemId: 'errada', cursoGrau: 'Bacharelado' };
@@ -337,12 +351,12 @@ test('aceita os termos exibidos pelas regras e modalidades avaliadas', async () 
         },
       },
     },
-  ] as FormularioApresentadoDto[];
+  ] as unknown as FormularioApresentadoDto[];
   const avaliar = (codigo: string) =>
     montarAceitesDosFormularios(
       cenario,
       form,
-      { modalidades: { derivada: true, itens: [{ codigo, nome: codigo, ordem: 1 }] } },
+      { modalidades: { derivada: true, itens: [{ codigo, nome: codigo, ordem: 1 }] } } as never,
       {},
     );
   expect(avaliar('AC')).toHaveLength(0);
@@ -356,10 +370,7 @@ test('preserva partículas de nome e palavras com sublinhado', async () => {
     cpf: '12345678901',
     email: 'teste@exemplo.invalid',
   };
-  registrarToken(`x.${Buffer.from(JSON.stringify(identidade)).toString('base64url')}.x`, true);
-  expect(higienizarTextoRelatorio('de da do das dos e')).toBe('de da do das dos e');
+  registrarToken(tokenFalso(identidade), true);
   expect(higienizarTextoRelatorio('SILVA_dos_SANTOS')).toBe('SILVA_dos_SANTOS');
-  expect(higienizarTextoRelatorio('CIENCIA_DAS_CONDICOES_DO_FADA')).toBe(
-    'CIENCIA_DAS_CONDICOES_DO_FADA',
-  );
+  conferirCodigosPreservados(higienizarTextoRelatorio);
 });

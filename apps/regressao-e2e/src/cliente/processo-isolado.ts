@@ -1,3 +1,4 @@
+import { DIRETORIO_SAIDA } from '../config/caminhos';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
@@ -5,39 +6,18 @@ import * as path from 'node:path';
 import type { APIRequestContext } from '@playwright/test';
 import type { ConfiguracaoAmbienteRegressao, EditalAlvo } from '../config/tipos';
 import { obterTokenAcesso } from './autenticacao-api';
-import { prepararDocumento } from './documento-configuracao';
+import { lerDocumento, lerSubstituicoes, prepararDocumento } from './documento-configuracao';
 import { publicarDocumento } from './documento-publicacao';
 import { conferirResposta } from './respostas-publicacao';
 
-export const CAMINHO_PROCESSOS = path.resolve('tmp/playwright/regressao-e2e/processos.json');
-
-function lerDocumento(edital: EditalAlvo): Parameters<typeof prepararDocumento>[0] {
-  const variavel =
-    edital === 'PSR_2027' ? 'REGRESSAO_DOCUMENTO_PSR' : 'REGRESSAO_DOCUMENTO_MEDICINA';
-  const caminho = process.env[variavel]?.trim();
-  if (!caminho) throw new ErroMensagemSegura(`Informe ${variavel} para criar o processo isolado.`);
-  return JSON.parse(fs.readFileSync(caminho, 'utf8')) as Parameters<typeof prepararDocumento>[0];
-}
-
-function lerSubstituicoes(): Record<string, string> {
-  const caminho = process.env['REGRESSAO_SUBSTITUICOES']?.trim();
-  if (!caminho) return {};
-  const dados = JSON.parse(fs.readFileSync(caminho, 'utf8')) as Record<string, unknown>;
-  if (
-    !dados ||
-    Array.isArray(dados) ||
-    typeof dados !== 'object' ||
-    Object.values(dados).some((valor) => typeof valor !== 'string')
-  )
-    throw new ErroMensagemSegura('As substituições devem ser um objeto de textos.');
-  return dados as Record<string, string>;
-}
+export const CAMINHO_PROCESSOS = path.resolve(DIRETORIO_SAIDA, 'processos.json');
 
 const numerosUtilizados = new Set<number>();
 
 function numeroDaPublicacao(): number {
-  let numero = crypto.randomInt(9000, 10000);
-  while (numerosUtilizados.has(numero)) numero = crypto.randomInt(9000, 10000);
+  const sortear = () => crypto.randomInt(9000, 10000);
+  let numero = sortear();
+  while (numerosUtilizados.has(numero)) numero = sortear();
   numerosUtilizados.add(numero);
   return numero;
 }
@@ -106,12 +86,16 @@ async function criarRascunho(
   return corpo['id'];
 }
 
+function processoCadastrado(config: ConfiguracaoAmbienteRegressao, edital: EditalAlvo) {
+  return edital === 'PSR_2027' ? config.processoIdPsr : config.processoIdMedicina;
+}
+
 export async function provisionarProcesso(
   request: APIRequestContext,
   config: ConfiguracaoAmbienteRegressao,
   edital: EditalAlvo,
 ): Promise<string> {
-  const existente = edital === 'PSR_2027' ? config.processoIdPsr : config.processoIdMedicina;
+  const existente = processoCadastrado(config, edital);
   if (existente) return existente;
   const token = await obterTokenAcesso(request, config, 'admin');
   const url = `${config.apiBaseUrl}/api/selecao/rascunhos-de-processos-seletivos`;
@@ -126,7 +110,7 @@ export async function resolverProcessoParaExecucao(
   config: ConfiguracaoAmbienteRegressao,
   edital: EditalAlvo,
 ): Promise<string> {
-  const existente = edital === 'PSR_2027' ? config.processoIdPsr : config.processoIdMedicina;
+  const existente = processoCadastrado(config, edital);
   if (existente) return existente;
   const processos = JSON.parse(fs.readFileSync(CAMINHO_PROCESSOS, 'utf8')) as Partial<
     Record<EditalAlvo, string>

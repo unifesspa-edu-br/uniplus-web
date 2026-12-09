@@ -178,14 +178,15 @@ export async function keycloakLogin(
   page: Page,
   username: string,
   password: string,
-  options: { readonly expectRedirectTo?: RegExp } = {},
+  options: { readonly expectRedirectTo?: RegExp; readonly prazoMs?: number } = {},
 ): Promise<void> {
   const expectRedirectTo = options.expectRedirectTo ?? DEFAULT_REDIRECT_PATTERN;
+  const prazoMs = options.prazoMs ?? 10_000;
 
-  await page.waitForSelector('#kc-login', { timeout: 10_000 });
+  await page.waitForSelector('#kc-login', { timeout: prazoMs });
   await preencherCredenciais(page, username, password);
   await trocarSenhaTemporaria(page, password);
-  await aguardarRetornoAoApp(page, expectRedirectTo);
+  await aguardarRetornoAoApp(page, expectRedirectTo, prazoMs);
 }
 
 async function preencherCredenciais(page: Page, username: string, password: string): Promise<void> {
@@ -214,8 +215,12 @@ async function trocarSenhaTemporaria(page: Page, password: string): Promise<void
  * qualquer rota da app. A regra `playwright/no-networkidle` não está
  * habilitada no lint config de `shared-e2e` (lib), apenas nos apps E2E.
  */
-async function aguardarRetornoAoApp(page: Page, expectRedirectTo: RegExp): Promise<void> {
-  await page.waitForURL(expectRedirectTo, { timeout: 10_000 });
+async function aguardarRetornoAoApp(
+  page: Page,
+  expectRedirectTo: RegExp,
+  prazoMs: number,
+): Promise<void> {
+  await page.waitForURL(expectRedirectTo, { timeout: prazoMs });
   await page.waitForLoadState('networkidle');
 }
 
@@ -337,7 +342,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function escapeRegExp(value: string): string {
+export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 

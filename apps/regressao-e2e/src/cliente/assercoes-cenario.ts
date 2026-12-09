@@ -1,5 +1,9 @@
+import { ORDEM_LISTA_DE_ESPERA } from '../config/tipos';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
-import { expect } from '@playwright/test';
+import { expect, type APIRequestContext, type TestInfo } from '@playwright/test';
+import { carregarConfiguracaoAmbiente } from '../config/ambiente';
+import { executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
+import { executarCenarioViaApi } from './execucao-cenario';
 import type { CenarioRegressao } from '../config/tipos';
 import type { ResultadoCenarioExecutado } from './execucao-cenario';
 import { descreverEnvio, recusaEsperada } from './conferencia-de-recusa';
@@ -58,8 +62,7 @@ function verificarListaDeEspera(cenario: CenarioRegressao, exec: ResultadoCenari
     return;
   }
   const ordemGravada = exec.comprovante?.escolhasDeCurso?.ordemDaOpcaoNaListaDeEspera ?? null;
-  const mapa = { PRIMEIRA: 1, SEGUNDA: 2 } as const;
-  expect(ordemGravada).toBe(mapa[esperada]);
+  expect(ordemGravada).toBe(ORDEM_LISTA_DE_ESPERA[esperada]);
 }
 
 function verificarTermos(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
@@ -111,4 +114,16 @@ function conferirRecusa(cenario: CenarioRegressao, exec: ResultadoCenarioExecuta
   } catch {
     throw new Error(`Conferência falhou: recusa. ${descreverEnvio(exec.envio)}`);
   }
+}
+
+export async function executarEConferirCenario(
+  request: APIRequestContext,
+  cenario: CenarioRegressao,
+  testInfo: TestInfo,
+): Promise<void> {
+  await executarComMotivoSeguro(testInfo, async () => {
+    const config = carregarConfiguracaoAmbiente();
+    const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+    verificarResultadoDoCenario(cenario, executado);
+  });
 }

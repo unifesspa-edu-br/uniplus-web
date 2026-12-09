@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
-import { test, protegerRequisicao } from '../config/requisicoes-seguras';
+import { test, protegerContexto } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { obterTokenAcesso } from '../cliente/autenticacao-api';
 import { provisionarProcesso } from '../cliente/processo-isolado';
@@ -59,7 +59,7 @@ async function consultarPublicado(
   const id = await novoPsr(exec.request, config);
   const contexto = await exec.browser.newContext({ acceptDownloads: true });
   try {
-    await contexto.route('**/*', (rota) => protegerRequisicao(rota, config.ambiente));
+    await protegerContexto(contexto, config.ambiente);
     await verificarNaGestao(await contexto.newPage(), config, id, { tipo, nome });
   } finally {
     await contexto.close();

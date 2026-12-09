@@ -2,7 +2,7 @@ import { chromium, expect, type FullConfig, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { keycloakLogin, resetPasswords } from './keycloak-login';
+import { escapeRegExp, keycloakLogin, resetPasswords } from './keycloak-login';
 
 /**
  * Configuração do setup de autenticação E2E reutilizável.
@@ -61,7 +61,7 @@ export async function setupKeycloakAuth(options: KeycloakAuthSetupOptions): Prom
 async function entrarNoApp(page: Page, options: KeycloakAuthSetupOptions): Promise<void> {
   // A URL esperada pós-login deriva do appBaseUrl para permitir ambientes
   // diferentes de localhost.
-  const baseUrlPattern = new RegExp(escapeRegex(options.appBaseUrl));
+  const baseUrlPattern = new RegExp(escapeRegExp(options.appBaseUrl));
   const protectedRoute = options.protectedRoute ?? '/dashboard';
   await options.preparePage?.(page);
   await page.goto(`${options.appBaseUrl}${protectedRoute}`);
@@ -85,8 +85,4 @@ export function createGlobalSetup(
 
     await setupKeycloakAuth({ ...options, appBaseUrl: baseURL });
   };
-}
-
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

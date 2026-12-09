@@ -32,6 +32,7 @@ export {
   type TrechoMascarado,
 } from './utils/cpf.util';
 export {
+  temFormatoDataHoraComFuso,
   dataGregorianaValida,
   deslocamentoDoFusoEmMinutos,
   deslocarDia,

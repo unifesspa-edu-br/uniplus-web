@@ -1,23 +1,19 @@
-import * as fs from 'node:fs';
+import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
+import '@angular/compiler';
+import { parseLink } from '@uniplus/shared-core/http';
+import { lerDocumento, lerSubstituicoes } from './documento-configuracao';
 import * as crypto from 'node:crypto';
 import { expect, type APIRequestContext } from '@playwright/test';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
-import { conferirDestino } from '../config/requisicoes-seguras';
+import { validarDestinoDoProxy } from '../config/proxy-seguro';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 
-export interface TipoModelo {
-  id: string;
-  codigo: string;
-  nome: string;
-}
+export type TipoModelo = Pick<TipoDocumentoDto, 'id' | 'codigo' | 'nome'>;
 type Config = ConfiguracaoAmbienteRegressao;
 
 function codigosExigidos(): Set<string> {
-  const caminho = process.env['REGRESSAO_DOCUMENTO_PSR']?.trim();
-  if (!caminho)
-    throw new ErroMensagemSegura('Informe REGRESSAO_DOCUMENTO_PSR para o cenário de modelo.');
-  const documento = JSON.parse(fs.readFileSync(caminho, 'utf8')) as Documento;
-  const trocas = substituicoes();
+  const documento = lerDocumento('PSR_2027') as Documento;
+  const trocas = lerSubstituicoes();
   const secao = documento.documentosExigidos;
   const chaves = chavesCitadas(secao?.regrasDeComprovacao ?? []);
   const itens = (secao?.exigencias ?? []).filter((item) => chaves.has(item.chave));
@@ -43,50 +39,59 @@ function chavesCitadas(regras: Regra[]): Set<string> {
   );
 }
 
-function substituicoes(): Record<string, string> {
-  const arquivo = process.env['REGRESSAO_SUBSTITUICOES']?.trim();
-  return arquivo ? (JSON.parse(fs.readFileSync(arquivo, 'utf8')) as Record<string, string>) : {};
+const MENSAGENS_CATALOGO = {
+  consulta: 'Falha ao consultar catálogo',
+  invalida: 'Consulta retornou uma lista inválida.',
+};
+const MENSAGENS_TIPOS = {
+  consulta: 'Falha ao consultar tipos',
+  invalida: 'Catálogo de tipos inválido.',
+};
+
+async function consultarPagina<T>(
+  request: APIRequestContext,
+  url: string,
+  token: string,
+  mensagens: { consulta: string; invalida: string },
+) {
+  const headers = { Authorization: `Bearer ${token}` };
+  const resposta = await request.get(url, { headers, maxRedirects: 0 });
+  if (!resposta.ok())
+    throw new ErroMensagemSegura(`${mensagens.consulta}: HTTP ${resposta.status()}.`);
+  const corpo: unknown = await resposta.json();
+  if (!Array.isArray(corpo)) throw new ErroMensagemSegura(mensagens.invalida);
+  const proxima = parseLink(resposta.headers()['link'] ?? '').get('next')?.uri;
+  return { itens: corpo as T[], proxima };
 }
 
 async function listar<T>(request: APIRequestContext, url: string, token: string): Promise<T[]> {
-  const resposta = await request.get(url, {
-    headers: { Authorization: `Bearer ${token}` },
-    maxRedirects: 0,
-  });
-  if (!resposta.ok())
-    throw new ErroMensagemSegura(`Falha ao consultar catálogo: HTTP ${resposta.status()}.`);
-  const corpo: unknown = await resposta.json();
-  if (!Array.isArray(corpo)) throw new ErroMensagemSegura('Consulta retornou uma lista inválida.');
-  return corpo as T[];
+  const pagina = await consultarPagina<T>(request, url, token, MENSAGENS_CATALOGO);
+  return pagina.itens;
 }
 
-async function tiposDoCatalogo(request: APIRequestContext, config: Config, token: string) {
+export async function tiposDoCatalogo(request: APIRequestContext, config: Config, token: string) {
   const base = `${config.apiBaseUrl}/api/configuracao/tipos-documento`;
   let url = `${base}?limit=100`;
   const tipos: TipoModelo[] = [];
   const visitados = new Set<string>();
   while (url && !visitados.has(url)) {
     visitados.add(url);
-    const pagina = await paginaDeTipos(request, url, token);
-    tipos.push(...pagina.tipos);
+    const pagina = await consultarPagina<TipoModelo>(request, url, token, MENSAGENS_TIPOS);
+    tipos.push(...pagina.itens);
     url = pagina.proxima ? new URL(pagina.proxima, base).href : '';
-    if (url) conferirDestino(url, config.ambiente);
+    if (url) validarDestinoDoProxy(url, config.ambiente);
   }
   if (url) throw new ErroMensagemSegura('Paginação de tipos repetida.');
   return tipos;
 }
 
-async function paginaDeTipos(request: APIRequestContext, url: string, token: string) {
-  const resposta = await request.get(url, {
-    headers: { Authorization: `Bearer ${token}` },
-    maxRedirects: 0,
-  });
-  if (!resposta.ok())
-    throw new ErroMensagemSegura(`Falha ao consultar tipos: HTTP ${resposta.status()}.`);
-  const corpo: unknown = await resposta.json();
-  if (!Array.isArray(corpo)) throw new ErroMensagemSegura('Catálogo de tipos inválido.');
-  const proxima = resposta.headers()['link']?.match(/<([^>]+)>\s*;\s*rel="?next"?/i)?.[1];
-  return { tipos: corpo as TipoModelo[], proxima };
+function baseModelosAdministrativos(config: Config): string {
+  return `${config.apiBaseUrl}/api/configuracao/admin/modelos-documento`;
+}
+
+function urlModelosAtivos(config: Config, tipoId: string, limite: number): string {
+  const base = baseModelosAdministrativos(config);
+  return `${base}?tipoDeDocumentoId=${encodeURIComponent(tipoId)}&situacao=ATIVO&limit=${limite}`;
 }
 
 export async function escolherTipo(request: APIRequestContext, config: Config, token: string) {
@@ -96,7 +101,7 @@ export async function escolherTipo(request: APIRequestContext, config: Config, t
   );
   if (!tipos.length) throw new ErroMensagemSegura('Nenhum tipo exigido pelo PSR está no catálogo.');
   for (const tipo of tipos) {
-    const url = `${config.apiBaseUrl}/api/configuracao/admin/modelos-documento?tipoDeDocumentoId=${encodeURIComponent(tipo.id)}&situacao=ATIVO&limit=1`;
+    const url = urlModelosAtivos(config, tipo.id, 1);
     if (!(await listar(request, url, token)).length) return tipo;
   }
   throw new ErroMensagemSegura(
@@ -128,9 +133,9 @@ export async function inativarCriado(
   token: string,
   { tipoId, nome }: { tipoId: string; nome: string },
 ): Promise<void> {
-  const base = `${config.apiBaseUrl}/api/configuracao/admin/modelos-documento`;
-  const filtro = `tipoDeDocumentoId=${encodeURIComponent(tipoId)}&situacao=ATIVO&limit=100`;
-  const ativos = await listar<{ id: string; nome: string }>(request, `${base}?${filtro}`, token);
+  const base = baseModelosAdministrativos(config);
+  const url = urlModelosAtivos(config, tipoId, 100);
+  const ativos = await listar<{ id: string; nome: string }>(request, url, token);
   for (const { id } of ativos.filter((modelo) => modelo.nome === nome))
     await enviarInativacao(request, `${base}/${encodeURIComponent(id)}`, {
       Authorization: `Bearer ${token}`,

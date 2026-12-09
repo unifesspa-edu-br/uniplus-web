@@ -3,6 +3,7 @@ import * as net from 'node:net';
 import type { Duplex } from 'node:stream';
 import { HOST_PROXY_LOCAL, validarHostPermitido } from './ambiente';
 import type { AmbienteRegressao } from './tipos';
+import { portaDoServidor } from './servidor-local';
 
 interface ContextoProxy {
   ambiente: AmbienteRegressao;
@@ -159,10 +160,9 @@ export async function iniciarProxySeguro(
   const contexto = { ambiente, registrarRecusa };
   const proxy = http.createServer((entrada, saida) => encaminharHttp(entrada, saida, contexto));
   await prepararProxy(proxy, sockets, contexto);
-  const endereco = proxy.address();
-  if (!endereco || typeof endereco === 'string') throw new Error('Falha ao iniciar proxy.');
+  const porta = portaDoServidor(proxy, 'Falha ao iniciar proxy.');
   return {
-    servidor: `http://${HOST_PROXY_LOCAL}:${endereco.port}`,
+    servidor: `http://${HOST_PROXY_LOCAL}:${porta}`,
     fechar: () => fecharProxy(proxy, sockets),
   };
 }

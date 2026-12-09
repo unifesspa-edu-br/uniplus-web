@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { ArquivoCenariosRegressao, CenarioRegressao, EditalAlvo } from '../config/tipos';
+import type { ArquivoCenariosRegressao, CenarioRegressao } from '../config/tipos';
 
 const CAMINHO_PADRAO = path.resolve(__dirname, '../../dados/cenarios-inscricao.json');
 
@@ -22,9 +22,4 @@ export function filtrarCenariosPorCategoria(
   return cenarios.filter((item) => categorias.includes(item.categoria));
 }
 
-export function filtrarCenariosPorEdital(
-  cenarios: readonly CenarioRegressao[],
-  edital: EditalAlvo,
-): readonly CenarioRegressao[] {
-  return cenarios.filter((item) => item.edital === edital);
-}
+export const CAMINHO_PDF_TESTE = 'apps/regressao-e2e/dados/edital-de-teste.pdf';

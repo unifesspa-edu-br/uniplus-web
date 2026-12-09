@@ -1,3 +1,4 @@
+import { escutarServidor } from './escutar-servidor';
 import { expect, test } from '@playwright/test';
 import * as http from 'node:http';
 import * as net from 'node:net';
@@ -11,14 +12,6 @@ test('a resolução de HML permite o endereço do proxy sem permitir destinos lo
   expect(regras).toContain('--host-resolver-rules=MAP * ~NOTFOUND');
   expect(() => validarDestinoDoProxy(`https://${HOST_PROXY_LOCAL}/`, 'hml')).toThrow();
 });
-
-async function escutar(servidor: net.Server | http.Server): Promise<number> {
-  servidor.listen(0, '127.0.0.1');
-  await once(servidor, 'listening');
-  const endereco = servidor.address();
-  if (!endereco || typeof endereco === 'string') throw new Error('Porta indisponível.');
-  return endereco.port;
-}
 
 function portaDoProxy(proxy: { servidor: string }): number {
   return Number(new URL(proxy.servidor).port);
@@ -97,7 +90,7 @@ test('interrupções HTTP nas duas pontas encerram a conexão sem derrubar o pro
       res.write('parcial');
     }
   });
-  const portaOrigem = await escutar(origem);
+  const portaOrigem = await escutarServidor(origem);
   const proxy = await iniciarProxySeguro('local');
   const portaProxy = portaDoProxy(proxy);
   try {
@@ -132,7 +125,7 @@ test('interrupções CONNECT nas duas pontas encerram o túnel sem derrubar o pr
     remoto = socket;
     socket.on('error', () => undefined);
   });
-  const portaOrigem = await escutar(origem);
+  const portaOrigem = await escutarServidor(origem);
   const proxy = await iniciarProxySeguro('local');
   const portaProxy = portaDoProxy(proxy);
   try {
