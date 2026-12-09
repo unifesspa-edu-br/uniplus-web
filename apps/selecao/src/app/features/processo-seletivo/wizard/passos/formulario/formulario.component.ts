@@ -22,6 +22,8 @@ import {
   type ConteudoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 import {
+  AnunciadorAoLeitorDeTela,
+  RegiaoDeAvisoComponent,
   BUSCA_DE_MUNICIPIOS,
   ConfirmDialogComponent,
   FalhaDeLeituraComponent,
@@ -40,7 +42,7 @@ import { mensagensDoFormulario } from './validacao-do-formulario';
 import { AplicacaoNoServidor } from './servicos/aplicacao-no-servidor.service';
 import { AplicacaoDeModelo } from './servicos/aplicacao-de-modelo.service';
 import { GravacaoDosFormularios } from './servicos/gravacao-dos-formularios.service';
-import { RemocaoDoFormulario } from './servicos/remocao-do-formulario.service';
+import { anuncioDaRemocao, RemocaoDoFormulario } from './servicos/remocao-do-formulario.service';
 import { CamposPressupostosDoFormulario } from './servicos/campos-pressupostos-do-formulario.service';
 import { EdicaoDosFormularios } from './servicos/edicao-dos-formularios.service';
 import { FasesDosFormularios } from './servicos/fases-dos-formularios.service';
@@ -74,6 +76,7 @@ import { anuncioDoAcrescimo } from './dados-calculados-no-processo';
   selector: 'sel-step-formulario',
   standalone: true,
   imports: [
+    RegiaoDeAvisoComponent,
     ConfirmDialogComponent,
     ConfiguracaoDosDadosComponent,
     DocumentosDoFormularioComponent,
@@ -132,8 +135,7 @@ export class FormularioPassoComponent {
     recarregar: () => this.consequencias.recarregar(),
     destino: tituloDoPasso,
   });
-  /** O que o leitor de tela ouve depois de acrescentar ou remover um formulário, ou de aplicar um modelo. */
-  protected readonly anuncio = signal('');
+  protected readonly anuncio = new AnunciadorAoLeitorDeTela();
   protected readonly remocao = inject(RemocaoDoFormulario);
   protected readonly aplicacao = inject(AplicacaoDeModelo);
   private readonly gravacao = inject(GravacaoDosFormularios);
@@ -271,7 +273,7 @@ export class FormularioPassoComponent {
   async acrescentar(pedido: FormularioAAcrescentar): Promise<void> {
     const novo = this.edicao.acrescentar(pedido);
     this.selecionarAba(pedido.codigo);
-    this.anuncio.set(anuncioDoAcrescimo(pedido.codigo, pedido.modelo !== null));
+    this.anuncio.dizer(anuncioDoAcrescimo(pedido.codigo, pedido.modelo !== null));
     this.focarAba(this.formularios().length - 1);
     if (pedido.modelo === null) return;
     const texto = await this.aplicacao.aplicarAoAcrescentar(
@@ -280,7 +282,7 @@ export class FormularioPassoComponent {
       pedido.modelo,
       () => this.campos.reconciliar(),
     );
-    if (texto !== null) this.anuncio.set(texto);
+    if (texto !== null) this.anuncio.dizer(texto);
   }
 
   /**
@@ -291,20 +293,17 @@ export class FormularioPassoComponent {
     const desfecho = await this.remocao.confirmar();
     if (desfecho === null) return;
 
-    if (desfecho.recusa !== null) {
-      this.anuncio.set(`O formulário ${desfecho.codigo} não foi removido. ${desfecho.recusa}`);
-      return;
-    }
+    this.anuncio.dizer(anuncioDaRemocao(desfecho));
+    if (desfecho.recusa !== null) return;
     this.gravacao.esquecerRecusasDa(desfecho.codigo);
     this.selecionarAba('');
-    this.anuncio.set(`Formulário ${desfecho.codigo} removido.`);
     this.focarAba(this.abas()[0]?.posicao ?? 0);
   }
 
   /** Aplica o modelo confirmado: a reconciliação devolve ao formulário o que o processo pressupõe. */
   async confirmarAplicacao(): Promise<void> {
     const texto = await this.aplicacao.confirmar(() => this.campos.reconciliar());
-    if (texto !== null) this.anuncio.set(texto);
+    if (texto !== null) this.anuncio.dizer(texto);
   }
 
   /**

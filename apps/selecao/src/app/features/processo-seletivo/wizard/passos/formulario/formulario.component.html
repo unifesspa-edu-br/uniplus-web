@@ -23,7 +23,7 @@
   }
 }
 
-<p class="sr-only" role="status" aria-live="polite" id="form-anuncio">{{ anuncio() }}</p>
+<ui-regiao-de-aviso id="form-anuncio" [aviso]="anuncio.aviso()" />
 
 <div class="form-abas">
   <!-- O tablist só contém abas: acrescentar formulário é outro controle, logo depois dele. Com um
@@ -77,7 +77,7 @@
 
     <!-- Partir de um modelo substitui o formulário: só em rascunho, e a consulta só lê a origem. -->
     @if (!store.emConsulta()) {
-      <sel-modelo-do-formulario [aba]="aba" (anunciou)="anuncio.set($event)" />
+      <sel-modelo-do-formulario [aba]="aba" (anunciou)="anuncio.dizer($event)" />
     }
 
     <sel-cabecalho-do-formulario

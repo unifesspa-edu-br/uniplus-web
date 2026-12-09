@@ -14,6 +14,12 @@ export interface DesfechoDaRemocao {
   readonly recusa: string | null;
 }
 
+export function anuncioDaRemocao(desfecho: DesfechoDaRemocao): string {
+  return desfecho.recusa !== null
+    ? `O formulário ${desfecho.codigo} não foi removido. ${desfecho.recusa}`
+    : `Formulário ${desfecho.codigo} removido.`;
+}
+
 /**
  * A remoção de um formulário: a confirmação pendente, a remoção no servidor
  * — que não espera a gravação do passo — e a recusa, que fica em texto na aba que não saiu.
