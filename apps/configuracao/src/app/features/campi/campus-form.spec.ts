@@ -41,6 +41,14 @@ describe('formulário de campus', () => {
     expect(form.controls.nome.hasError('required')).toBe(true);
   });
 
+  it('recusa espaços internos na sigla', () => {
+    const form = criarFormularioDeCampus();
+    form.controls.sigla.setValue('MAR ABA');
+
+    expect(form.controls.sigla.hasError('espacosInternos')).toBe(true);
+    expect(form.invalid).toBe(true);
+  });
+
   it('só os campos digitados correspondem a uma recusa do servidor', () => {
     expect(controleDoCampoDoServidor('CodigoEmec')).toBe('codigoEmec');
     expect(controleDoCampoDoServidor('Endereco.Cep')).toBeNull();
