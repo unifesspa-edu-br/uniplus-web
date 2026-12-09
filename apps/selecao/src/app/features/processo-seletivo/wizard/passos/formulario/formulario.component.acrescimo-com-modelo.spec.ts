@@ -1,93 +1,50 @@
-import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import {
+  acrescentarComModelo as acrescentarComModeloEAguardar,
+  ateOCabecalho,
+  iniciarAcrescimo,
+  iniciarAcrescimoComModelo,
+  prepararCopiaEmAberto,
+  prepararModelosEFases,
+  responderCopia,
+} from './formulario-recusas.testing';
 import { formularioDoCodigo } from './formularios-do-rascunho';
 import { AplicacaoDeModelo } from './servicos/aplicacao-de-modelo.service';
 import {
-  FASE_HABILITACAO,
-  FASE_INSCRICAO,
-  HABILITACAO_GRAVADA,
-  GRAVADO,
-  PROBLEM_JSON,
-  PROCESSO_COM_DERIVACOES,
-  pagina,
-  proximoPasso,
   relato,
   ROTA_APLICACAO,
-  ROTA_HABILITACAO,
-  ROTA_PROCESSO,
   usarPasso,
   type ContextoDoPasso,
 } from './formulario-passo.testing';
 
-const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
-const FASES = [
-  { id: 'F-INSCRICAO', codigo: 'INSCRICAO', coletaInscricao: true },
-  { id: 'F-HABILITACAO', codigo: 'HABILITACAO', coletaInscricao: false },
-];
-
 describe('FormularioPassoComponent: acrescentar formulário partindo de um modelo', () => {
+  let contexto: ContextoDoPasso;
   let fixture: ContextoDoPasso['fixture'];
   let store: ContextoDoPasso['store'];
   let controller: ContextoDoPasso['controller'];
   let host: ContextoDoPasso['host'];
   let servicoDeModelos: ContextoDoPasso['servicoDeModelos'];
-  let comModelosCarregados: ContextoDoPasso['comModelosCarregados'];
 
-  usarPasso((contexto) => {
-    ({ fixture, store, controller, host, servicoDeModelos, comModelosCarregados } = contexto);
+  usarPasso((c) => {
+    contexto = c;
+    ({ fixture, store, controller, host, servicoDeModelos } = c);
   });
 
   beforeEach(() => {
-    comModelosCarregados();
-    store.patchObjectSection('cronograma', { fases: [FASE_INSCRICAO, FASE_HABILITACAO] });
+    prepararModelosEFases(contexto);
     fixture.detectChanges();
   });
 
-  const acrescentarComModelo = (): Promise<void> => {
-    const modelo = servicoDeModelos()
-      .modelos()
-      .find((item) => item.id === 'hab');
-    if (modelo === undefined) throw new Error('O modelo de habilitação não foi carregado.');
-    return fixture.componentInstance.acrescentar({
-      faseCodigo: 'HABILITACAO',
-      codigo: 'HABILITACAO',
-      modelo,
-    });
-  };
-
+  const acrescentarComModelo = () => iniciarAcrescimoComModelo(contexto);
   const anuncio = (): string => host.querySelector('#form-anuncio')?.textContent ?? '';
-  const cabecalho = () =>
-    controller.expectOne((r) => r.method === 'PUT' && r.url === ROTA_HABILITACAO);
-
-  async function ateOCabecalho(): Promise<void> {
-    controller
-      .expectOne(ROTA_PROCESSO)
-      .flush({ ...PROCESSO_COM_DERIVACOES, cronogramaFases: FASES });
-    await proximoPasso();
-    cabecalho().flush(null, SEM_CONTEUDO);
-    await proximoPasso();
-  }
 
   it('o formulário nasce como a cópia do modelo, gravado, e a região viva anuncia o resultado', async () => {
-    const copiada = {
-      ...HABILITACAO_GRAVADA,
-      faseId: 'F-HABILITACAO',
-      modeloOrigem: { id: 'hab', codigo: 'HAB' },
-      paginas: [pagina('REVISAO_E_ACEITE', 0, BlocoSistemaCodigo.REVISAO_E_ACEITE)],
-      coleta: { itens: [], grupos: [] },
-    };
-
     const acrescimo = acrescentarComModelo();
     expect(store.operacaoEmAndamento(), 'um segundo pedido esperaria a cópia').toBe(true);
-    await ateOCabecalho();
+    await ateOCabecalho(contexto);
     controller.expectOne(ROTA_APLICACAO).flush(relato('HABILITACAO'));
-    await proximoPasso();
-    controller.expectOne(ROTA_PROCESSO).flush({
-      ...PROCESSO_COM_DERIVACOES,
-      cronogramaFases: FASES,
-      formularios: [GRAVADO, copiada],
-    });
+    await responderCopia(contexto);
     await acrescimo;
     fixture.detectChanges();
 
@@ -99,21 +56,8 @@ describe('FormularioPassoComponent: acrescentar formulário partindo de um model
     expect(anuncio()).not.toContain('com o modelo escolhido');
   });
 
-  async function acrescentarModeloRecusado(): Promise<void> {
-    const acrescimo = acrescentarComModelo();
-    await ateOCabecalho();
-    controller
-      .expectOne(ROTA_APLICACAO)
-      .flush(
-        { type: 'about:blank', title: 'O modelo não serve a este processo.', status: 422 },
-        { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
-      );
-    await acrescimo;
-    fixture.detectChanges();
-  }
-
   it('a cópia recusada deixa o formulário criado sem ela, com a recusa em texto e a aplicação na aba', async () => {
-    await acrescentarModeloRecusado();
+    await acrescentarComModeloEAguardar(contexto, true);
 
     expect(formularioDoCodigo(store.draft().formulario, 'HABILITACAO')?.modeloOrigemCodigo).toBe(
       null,
@@ -131,11 +75,7 @@ describe('FormularioPassoComponent: acrescentar formulário partindo de um model
   });
 
   it('a cópia em aberto noutro formulário recusa a criação com cópia, sem chamar a API', async () => {
-    store.aplicacoesDeModeloEmAberto.set(
-      new Map([
-        ['INSCRICAO', { modeloId: 'insc', modeloNome: 'Inscrição', copiaConfirmada: false }],
-      ]),
-    );
+    prepararCopiaEmAberto(contexto);
 
     await acrescentarComModelo();
     fixture.detectChanges();
@@ -164,11 +104,7 @@ describe('FormularioPassoComponent: acrescentar formulário partindo de um model
   });
 
   it('sem modelo, nada é aplicado e o formulário só é criado ao gravar o passo', async () => {
-    await fixture.componentInstance.acrescentar({
-      faseCodigo: 'HABILITACAO',
-      codigo: 'HABILITACAO',
-      modelo: null,
-    });
+    await iniciarAcrescimo(contexto, null);
     fixture.detectChanges();
 
     expect(formularioDoCodigo(store.draft().formulario, 'HABILITACAO')?.gravado).toBe(false);

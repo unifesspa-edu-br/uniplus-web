@@ -1,4 +1,6 @@
+import { beforeEach } from 'vitest';
 import { BlocoSistemaCodigo } from '@uniplus/shared-data/selecao';
+import { RECUSA_REMOCAO } from './formulario-gravado.testing';
 import { RemocaoDoFormulario } from './servicos/remocao-do-formulario.service';
 import {
   GRAVADO,
@@ -15,21 +17,17 @@ import {
   pagina,
   ROTA_PROCESSO,
   proximoPasso,
+  usarPasso,
   type ContextoDoPasso,
 } from './formulario-passo.testing';
 
-const FASES = [
+export const FASES = [
   { id: 'F-INSCRICAO', codigo: 'INSCRICAO', coletaInscricao: true },
   { id: 'F-HABILITACAO', codigo: 'HABILITACAO', coletaInscricao: false },
 ];
 const RECUSA = { type: 'about:blank', title: 'Recusado.', status: 422 };
 const ERRO = { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON };
-const RECUSA_REMOCAO = {
-  ...RECUSA,
-  title: 'A remoção foi recusada.',
-  code: 'uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel',
-};
-const COPIA = {
+export const COPIA = {
   ...HABILITACAO_GRAVADA,
   faseId: 'F-HABILITACAO',
   modeloOrigem: { id: 'hab', codigo: 'HAB' },
@@ -42,13 +40,17 @@ async function atualizar(c: ContextoDoPasso): Promise<void> {
   await Promise.resolve();
 }
 
-async function recusarRemocao(c: ContextoDoPasso): Promise<void> {
+export async function pedirRemocaoAteODelete(c: ContextoDoPasso) {
   c.fixture.debugElement.injector.get(RemocaoDoFormulario).pedir('HABILITACAO');
   const remocao = c.fixture.componentInstance.confirmarRemocao();
   c.controller
     .expectOne(ROTA_PROCESSO)
     .flush({ ...PROCESSO, formularios: [GRAVADO, HABILITACAO_GRAVADA] });
   await proximoPasso();
+  return { remocao };
+}
+
+export async function responderRecusaDeRemocao(c: ContextoDoPasso, remocao: Promise<void>) {
   c.controller
     .expectOne((r) => r.method === 'DELETE' && r.url === ROTA_HABILITACAO)
     .flush(RECUSA_REMOCAO, ERRO);
@@ -56,10 +58,19 @@ async function recusarRemocao(c: ContextoDoPasso): Promise<void> {
   await atualizar(c);
 }
 
-async function concluirAplicacao(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+async function recusarRemocao(c: ContextoDoPasso): Promise<void> {
+  const { remocao } = await pedirRemocaoAteODelete(c);
+  await responderRecusaDeRemocao(c, remocao);
+}
+
+function responderAplicacao(c: ContextoDoPasso, recusa: boolean, codigo: string): void {
   const post = c.controller.expectOne(ROTA_APLICACAO);
   if (recusa) post.flush(RECUSA, ERRO);
-  else post.flush(relato('INSCRICAO'));
+  else post.flush(relato(codigo));
+}
+
+async function concluirAplicacao(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  responderAplicacao(c, recusa, 'INSCRICAO');
   if (recusa) return;
   await proximoPasso();
   c.controller.expectOne(ROTA_PROCESSO).flush({
@@ -82,13 +93,13 @@ async function pedirModeloPeloBotao(c: ContextoDoPasso): Promise<void> {
   await atualizar(c);
 }
 
-function prepararCopiaEmAberto(c: ContextoDoPasso): void {
+export function prepararCopiaEmAberto(c: ContextoDoPasso): void {
   c.store.aplicacoesDeModeloEmAberto.set(
     new Map([['INSCRICAO', { modeloId: 'insc', modeloNome: 'Inscrição', copiaConfirmada: false }]]),
   );
 }
 
-async function responderCopia(c: ContextoDoPasso): Promise<void> {
+export async function responderCopia(c: ContextoDoPasso): Promise<void> {
   await proximoPasso();
   c.controller.expectOne(ROTA_PROCESSO).flush({
     ...PROCESSO_COM_DERIVACOES,
@@ -97,21 +108,25 @@ async function responderCopia(c: ContextoDoPasso): Promise<void> {
   });
 }
 
-async function responderAcrescimo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+export async function ateOCabecalho(c: ContextoDoPasso): Promise<void> {
   c.controller.expectOne(ROTA_PROCESSO).flush({
     ...PROCESSO_COM_DERIVACOES,
     cronogramaFases: FASES,
   });
   await proximoPasso();
-  c.controller.expectOne(ROTA_HABILITACAO).flush(null, { status: 204, statusText: 'No Content' });
+  c.controller
+    .expectOne((r) => r.method === 'PUT' && r.url === ROTA_HABILITACAO)
+    .flush(null, { status: 204, statusText: 'No Content' });
   await proximoPasso();
-  const post = c.controller.expectOne(ROTA_APLICACAO);
-  if (recusa) post.flush(RECUSA, ERRO);
-  else post.flush(relato('HABILITACAO'));
+}
+
+async function responderAcrescimo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  await ateOCabecalho(c);
+  responderAplicacao(c, recusa, 'HABILITACAO');
   if (!recusa) await responderCopia(c);
 }
 
-function modeloDeHabilitacao(c: ContextoDoPasso) {
+export function modeloDeHabilitacao(c: ContextoDoPasso) {
   const modelo = c
     .servicoDeModelos()
     .modelos()
@@ -120,21 +135,35 @@ function modeloDeHabilitacao(c: ContextoDoPasso) {
   return modelo;
 }
 
-async function acrescentarComModelo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
-  const modelo = modeloDeHabilitacao(c);
-  const acrescimo = c.fixture.componentInstance.acrescentar({
-    faseCodigo: 'HABILITACAO',
-    codigo: 'HABILITACAO',
-    modelo,
-  });
+export async function acrescentarComModelo(c: ContextoDoPasso, recusa: boolean): Promise<void> {
+  const acrescimo = iniciarAcrescimoComModelo(c);
   await responderAcrescimo(c, recusa);
   await acrescimo;
   await atualizar(c);
 }
 
-function prepararAcrescimo(c: ContextoDoPasso): void {
+export function iniciarAcrescimoComModelo(c: ContextoDoPasso): Promise<void> {
+  return iniciarAcrescimo(c, modeloDeHabilitacao(c));
+}
+
+export function iniciarAcrescimo(
+  c: ContextoDoPasso,
+  modelo: ReturnType<typeof modeloDeHabilitacao> | null,
+): Promise<void> {
+  return c.fixture.componentInstance.acrescentar({
+    faseCodigo: 'HABILITACAO',
+    codigo: 'HABILITACAO',
+    modelo,
+  });
+}
+
+export function prepararModelosEFases(c: ContextoDoPasso): void {
   c.comModelosCarregados();
   c.store.patchObjectSection('cronograma', { fases: [FASE_INSCRICAO, FASE_HABILITACAO] });
+}
+
+function prepararAcrescimo(c: ContextoDoPasso): void {
+  prepararModelosEFases(c);
   c.store.patchObjectSection('formulario', {
     formularios: c.store.draft().formulario.formularios.slice(0, 1),
   });
@@ -151,4 +180,15 @@ export function apoioDeRecusas(c: ContextoDoPasso) {
     acrescentarComModelo: acrescentarComModelo.bind(null, c),
     prepararAcrescimo: prepararAcrescimo.bind(null, c),
   };
+}
+
+export function usarPassoComHabilitacao(
+  aoMontar: (c: ContextoDoPasso, apoio: ReturnType<typeof apoioDeRecusas>) => void,
+): void {
+  let contexto: ContextoDoPasso;
+  usarPasso((c) => (contexto = c));
+  beforeEach(() => {
+    contexto.comHabilitacao();
+    aoMontar(contexto, apoioDeRecusas(contexto));
+  });
 }
