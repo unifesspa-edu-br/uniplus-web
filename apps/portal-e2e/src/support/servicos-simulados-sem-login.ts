@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 const EMISSOR = 'http://localhost:8080/realms/unifesspa';
+const ENDERECO_DE_AUTORIZACAO = `${EMISSOR}/protocol/openid-connect/auth?*`;
 const CONFIGURACAO = {
   apiUrl: 'http://localhost:5000',
   oidc: {
@@ -39,7 +40,7 @@ async function simularCookiesOidc(page: Page): Promise<void> {
 }
 
 async function simularAutenticacaoSemSessao(page: Page): Promise<void> {
-  await page.route(`${EMISSOR}/protocol/openid-connect/auth?*`, (route) => {
+  await page.route(ENDERECO_DE_AUTORIZACAO, (route) => {
     const url = new URL(route.request().url());
     const destino = `${url.searchParams.get('redirect_uri')}#error=login_required&state=${url.searchParams.get('state')}`;
     // WebKit não aceita redirecionamento no fulfill; Chromium bloqueia location.replace.
@@ -52,6 +53,10 @@ async function simularAutenticacaoSemSessao(page: Page): Promise<void> {
     }
     return route.fulfill({ status: 302, headers: { location: destino } });
   });
+}
+
+export async function retirarSimulacaoDeAutenticacaoSemSessao(page: Page): Promise<void> {
+  await page.unroute(ENDERECO_DE_AUTORIZACAO);
 }
 
 async function simularListaDeProcessos(page: Page): Promise<void> {
