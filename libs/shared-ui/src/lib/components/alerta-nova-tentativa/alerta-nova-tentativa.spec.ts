@@ -7,7 +7,12 @@ import { AlertaNovaTentativaComponent } from './alerta-nova-tentativa';
 @Component({
   standalone: true,
   imports: [AlertaNovaTentativaComponent],
-  template: `<ui-alerta-nova-tentativa titulo="Falha" mensagem="Falhou" fase="inicial">
+  template: `<ui-alerta-nova-tentativa
+    titulo="Falha"
+    mensagem="Falhou"
+    fase="inicial"
+    idMensagem="msg-com-detalhe"
+  >
     <p class="detalhe">Detalhe</p>
   </ui-alerta-nova-tentativa>`,
 })
@@ -19,6 +24,17 @@ it('anuncia conteúdo projetado fora das ações', () => {
   const detalhe = (fixture.nativeElement as HTMLElement).querySelector('.detalhe') as HTMLElement;
   expect(detalhe.closest('[role="alert"]')).not.toBeNull();
   expect(detalhe.closest('[alertaAcoes]')).toBeNull();
+});
+
+it('mantém a mensagem como parágrafo, com o complemento depois e fora dele', () => {
+  const fixture = TestBed.createComponent(AlertaComDetalhe);
+  fixture.detectChanges();
+  const raiz = fixture.nativeElement as HTMLElement;
+  const mensagem = raiz.querySelector('#msg-com-detalhe') as HTMLElement;
+  expect(mensagem.tagName).toBe('P');
+  expect(mensagem.closest('[role="alert"]')).not.toBeNull();
+  expect(mensagem.nextElementSibling?.classList.contains('detalhe')).toBe(true);
+  expect(raiz.querySelectorAll('p p, p ul')).toHaveLength(0);
 });
 
 describe('AlertaNovaTentativaComponent', () => {
