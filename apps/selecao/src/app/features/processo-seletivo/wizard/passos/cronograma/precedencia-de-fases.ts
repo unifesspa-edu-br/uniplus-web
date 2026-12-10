@@ -67,18 +67,25 @@ function momentoDeCadaFase(fases: readonly FaseDoCronograma[]): ReadonlyMap<stri
 
 function motivoDaViolacao(
   aresta: PrecedenciaFaseDto,
-  [antecessora, sucessora]: ParDeFases,
+  par: ParDeFases,
   momentos: ReadonlyMap<string, number>,
 ): ViolacaoDePrecedencia['motivo'] | null {
+  const [antecessora, sucessora] = par;
   if (momentos.get(antecessora.codigo) === momentos.get(sucessora.codigo)) return 'mesmoMomento';
   if (antecessora.ordem >= sucessora.ordem) return 'ordem';
 
-  const sobrepoe =
+  return sobreposicaoNaoPermitida(aresta, par) ? 'sobreposicao' : null;
+}
+
+function sobreposicaoNaoPermitida(aresta: PrecedenciaFaseDto, par: ParDeFases): boolean {
+  if (par.some((fase) => periodoInvertido(fase.inicio, fase.fim))) return false;
+  const [antecessora, sucessora] = par;
+  return (
     !aresta.permiteSobreposicao &&
-    antecessora.fim !== null &&
-    sucessora.inicio !== null &&
-    instanteDe(antecessora.fim) > instanteDe(sucessora.inicio);
-  return sobrepoe ? 'sobreposicao' : null;
+    !!antecessora.fim &&
+    !!sucessora.inicio &&
+    instanteDe(antecessora.fim) > instanteDe(sucessora.inicio)
+  );
 }
 
 /**
@@ -179,4 +186,8 @@ function percorrerCadeia(inicial: string, troca: TrocaDeOrdens, estado: EstadoDa
  */
 export function instanteDe(valor: string): number {
   return Date.parse(valor);
+}
+
+export function periodoInvertido(inicio: string | null, fim: string | null): boolean {
+  return !!inicio && !!fim && instanteDe(inicio) > instanteDe(fim);
 }

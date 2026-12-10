@@ -138,16 +138,13 @@ function campoDoRecurso(campo: string): CampoDaRecusaDaFase | null {
 }
 
 /**
- * O Fim da fase está à vista: o período é obrigatório, a publicação exige o Fim, ou há Fim ou
- * recusa a ele. O Fim que existe nunca fica escondido, nem na fase que a tela não sabe descrever.
+ * O Fim aparece nas fases descritas e também quando há valor ou recusa numa fase não descrita.
  */
 export function fimDaFaseNaTela(
   exigencias: ExigenciasDaFase | null,
   haFimOuRecusa: boolean,
 ): boolean {
-  return (
-    haFimOuRecusa || exigencias?.janelaObrigatoria === true || exigencias?.fimObrigatorio === true
-  );
+  return exigencias !== null || haFimOuRecusa;
 }
 
 export function marcaDoMesmoMomentoNaTela(
@@ -160,13 +157,12 @@ export function marcaDoMesmoMomentoNaTela(
 
 /**
  * O campo da linha do tempo da fase tem controle na tela. A fase que a tela não sabe descrever não
- * mostra a unidade nem o início: só existem quando se sabe o que a fase exige. O início aparece só
- * com o período obrigatório. O Fim tem sempre onde receber a recusa, porque `fimDaFaseNaTela` o
- * mostra quando há recusa a ele, mesmo sem saber o que a fase exige. Os demais campos da fase têm
- * controle sempre que a fase está aberta; a marca também aparece na primeira quando ligada ou recusada.
+ * mostra a unidade nem o início: só existem quando se sabe o que a fase exige. O Fim tem sempre
+ * onde receber a recusa, porque `fimDaFaseNaTela` o mostra quando há recusa a ele, mesmo sem saber
+ * o que a fase exige. Os demais campos da fase têm controle sempre que a fase está aberta; a marca
+ * também aparece na primeira quando ligada ou recusada.
  */
 export function campoNaTela(campo: string, exigencias: ExigenciasDaFase | null): boolean {
-  if (campo === 'unidadeResponsavelId') return exigencias !== null;
-  if (campo === 'inicio') return exigencias?.janelaObrigatoria === true;
+  if (campo === 'unidadeResponsavelId' || campo === 'inicio') return exigencias !== null;
   return true;
 }

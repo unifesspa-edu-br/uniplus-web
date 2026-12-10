@@ -216,8 +216,8 @@ describe('CronogramaPassoComponent: modalidades ofertadas e consulta', () => {
       const leitura = (nativo.textContent ?? '').replace(/\s+/g, ' ');
       expect(leitura).toContain('Fim');
       expect(leitura).toContain('10/03/2026 18:00');
-      expect(leitura).toContain('O início desta fase não consta do edital');
-      expect(leitura).not.toContain('Início');
+      expect(leitura).toContain('A unidade responsável define na execução');
+      expect(leitura).toContain('Início');
     });
 
     it('lê o Fim guardado da fase que o catálogo e o processo não descrevem', () => {

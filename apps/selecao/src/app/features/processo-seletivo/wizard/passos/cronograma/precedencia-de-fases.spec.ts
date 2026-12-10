@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { renumerar } from '../../shared/descricao-da-fase';
-import { trocaFechaCiclo, violacoesDePrecedencia } from './precedencia-de-fases';
+import { periodoInvertido, trocaFechaCiclo, violacoesDePrecedencia } from './precedencia-de-fases';
 import { fase, aresta } from './cronograma-do-certame.testing';
+
+describe('período invertido', () => {
+  it.each([
+    [null, '2026-03-01T00:00:00Z', false],
+    ['2026-03-01T00:00:00Z', null, false],
+    ['', '2026-03-01T00:00:00Z', false],
+    ['2026-03-01T00:00:00Z', '', false],
+    ['2026-03-01T00:00:00Z', '2026-03-01T00:00:00Z', false],
+    ['2026-03-01T03:00:00Z', '2026-03-01T00:00:00-03:00', false],
+    ['2026-03-01T00:00:00-03:00', '2026-03-01T02:00:00Z', true],
+  ])('compara %s e %s', (inicio, fim, esperado) => {
+    expect(periodoInvertido(inicio, fim)).toBe(esperado);
+  });
+});
 
 describe('precedência entre fases', () => {
   it('acusa a ordem invertida quando as duas fases estão no cronograma', () => {
@@ -110,6 +124,33 @@ describe('precedência entre fases', () => {
 
     expect(violacoes).toHaveLength(1);
     expect(violacoes[0].motivo).toBe('sobreposicao');
+  });
+
+  it.each(['antecessora', 'sucessora'])('ignora sobreposição com %s invertida', (invertida) => {
+    const anterior = fase({
+      codigo: 'INSCRICAO',
+      ordem: 1,
+      inicio: '2026-03-01T00:00:00Z',
+      fim: '2026-03-20T00:00:00Z',
+    });
+    const seguinte = fase({
+      codigo: 'HOMOLOGACAO_INSCRICOES',
+      tipoFaseId: 'id-2',
+      ordem: 2,
+      inicio: '2026-03-15T00:00:00Z',
+      fim: '2026-03-25T00:00:00Z',
+    });
+    const fases =
+      invertida === 'antecessora'
+        ? [{ ...anterior, inicio: '2026-03-21T00:00:00Z' }, seguinte]
+        : [anterior, { ...seguinte, fim: '2026-03-14T00:00:00Z' }];
+    expect(violacoesDePrecedencia(fases, [aresta({})])).toEqual([]);
+    expect(
+      violacoesDePrecedencia(
+        fases.map((item) => ({ ...item, ordem: 3 - item.ordem })),
+        [aresta({})],
+      )[0].motivo,
+    ).toBe('ordem');
   });
 
   it('aceita as mesmas janelas quando a aresta permite sobreposição', () => {

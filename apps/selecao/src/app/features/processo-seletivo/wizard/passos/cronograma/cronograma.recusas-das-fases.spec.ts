@@ -200,7 +200,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
   });
 
-  it('resume o início recusado quando o período da fase não é obrigatório na tela', async () => {
+  it('mostra no campo o início recusado quando o período da fase não é obrigatório', async () => {
     comFases(ID_RESULTADO);
     comEtapasEmFases(['RESULTADO_FINAL']);
 
@@ -208,8 +208,8 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
       { field: 'fases[0].inicio', code: 'uniplus.x', message: 'Início inválido.' },
     ]);
 
-    expect(bloco('cr-inicio-erro-0')).toBeNull();
-    expect(resultado.messages).toEqual([textoNoResumo('Início inválido.', 'uniplus.x')]);
+    expect(bloco('cr-inicio-erro-0')).toContain('Início inválido.');
+    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
   });
 
   it('mostra no campo o fim recusado, mesmo quando o período da fase não é obrigatório', async () => {

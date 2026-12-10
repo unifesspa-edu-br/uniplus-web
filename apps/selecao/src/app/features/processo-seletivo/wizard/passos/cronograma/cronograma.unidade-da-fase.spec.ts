@@ -315,10 +315,10 @@ describe('CronogramaPassoComponent: unidade responsável da fase', () => {
       expansao.alternarFase(0);
       detectar();
 
-      expect(nativo.querySelector('#cr-inicio-0')).toBeNull();
-      expect(nativo.querySelector('#cr-fim-0')).toBeNull();
+      expect(nativo.querySelector('#cr-inicio-0')).not.toBeNull();
+      expect(nativo.querySelector('#cr-fim-0')).not.toBeNull();
       expect(nativo.textContent).toContain(
-        'A data desta fase não consta do edital: a unidade responsável a define na execução.',
+        'Início e fim podem ficar vazios: a unidade responsável os define na execução.',
       );
     });
   });
