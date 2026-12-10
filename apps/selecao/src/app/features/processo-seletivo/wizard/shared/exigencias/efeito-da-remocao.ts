@@ -1,5 +1,4 @@
 import type { ExigenciasDoRascunho, RegraDeComprovacao } from '../../processo-seletivo.models';
-import { documentosDe } from './consulta-das-exigencias';
 import { semAExigencia } from './exigencias-documentais';
 
 export type EfeitoDaRemocao =
@@ -46,9 +45,7 @@ export function efeitoDaRemocao(
 }
 
 function efeitoNoGrupo(grupo: RegraDeComprovacao, restante: RegraDeComprovacao): EfeitoDaRemocao {
-  const documentos = documentosDe(restante.itens ?? []).map(
-    (documento) => documento.tipoDocumentoId,
-  );
+  const documentos = identificadoresDosDocumentos(restante.itens ?? []);
   if (restante.itens?.length === 1 && documentos.length === 1) {
     return {
       tipo: 'grupoComUmDocumento',
@@ -58,6 +55,16 @@ function efeitoNoGrupo(grupo: RegraDeComprovacao, restante: RegraDeComprovacao):
     };
   }
   return efeitoDaQuantidade(grupo, restante, documentos);
+}
+
+function identificadoresDosDocumentos(regras: readonly RegraDeComprovacao[]): string[] {
+  return regras.flatMap((regra) =>
+    regra.forma === 'DOCUMENTO'
+      ? regra.documento === null
+        ? []
+        : [regra.identificadorNoRascunho]
+      : identificadoresDosDocumentos(regra.itens ?? []),
+  );
 }
 
 function efeitoDaQuantidade(

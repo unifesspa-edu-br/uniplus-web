@@ -33,9 +33,7 @@ export class ConfirmacaoDaRemocaoStore {
           : [];
     return identificadores
       .map(
-        (identificador) =>
-          this.exigencias.documentosDaFase().find((documento) => documento.id === identificador)
-            ?.nome ?? identificador,
+        (identificador) => this.exigencias.nomesDasExigencias().get(identificador) ?? identificador,
       )
       .join(', ');
   }

@@ -194,6 +194,28 @@ describe('gravação das exigências documentais', () => {
       expect(aguardando()).toBe(false);
     });
 
+    it('associa a recusa à segunda exigência do mesmo tipo', async () => {
+      documentos = rascunho(exigencia(), exigencia());
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: {
+          code: '',
+          errors: [
+            {
+              field: 'regrasDeComprovacao[1].documento.indeferimento.obrigatorio',
+              code: 'erro',
+              message: 'Confira',
+            },
+          ],
+        },
+      });
+      const resultado = await gravar();
+      expect(resultado.recusas?.[0].identificadorDaRegra).toBe(
+        documentos.regrasDeComprovacao[1].identificadorNoRascunho,
+      );
+    });
+
     it('preserva a referência da recusa do servidor ao dizer o que já foi gravado', async () => {
       obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
       const recusa = recusaComReferencia(422, 'Recusa').corpo;

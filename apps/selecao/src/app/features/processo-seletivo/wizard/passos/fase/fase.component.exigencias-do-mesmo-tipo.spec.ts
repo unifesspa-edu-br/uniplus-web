@@ -1,3 +1,4 @@
+import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import { fase, ID_CPF } from './fase.testing';
 import { umaNorma, usarFase, type ContextoDaFase } from './fase-passo.testing';
@@ -32,6 +33,42 @@ describe('Exigências do mesmo tipo na fase', () => {
     expect(tela.documentos().emEdicao(primeira)).toBe(false);
     expect(tela.documentos().emEdicao(segunda)).toBe(true);
     expect(document.activeElement?.id).toBe(`fase-AVALIACAO-doc-linha-${segunda}`);
+  });
+
+  it('identifica cada exigência na linha, no botão e na confirmação sem violações axe', async () => {
+    tela.comCronograma(fase({}));
+    const primeira = acrescentar();
+    acrescentar();
+    tela.detectar();
+    const nomes = tela
+      .documentos()
+      .resumos()
+      .map((resumo) => resumo.nome);
+    expect(nomes[0]).toContain('(1º de 2)');
+    expect(nomes[1]).toContain('(2º de 2)');
+    expect(tela.linhas()[0].textContent).toContain(nomes[0]);
+    expect(tela.nativo.querySelector(`[aria-label="Remover ${nomes[1]}"]`)).not.toBeNull();
+    tela.documentos().removerDocumento(primeira, tela.nativo);
+    tela.detectar();
+    expect(tela.nativo.textContent).toContain(`A exigência do documento ${nomes[0]} será removida`);
+    const resultado = await axe.run(tela.nativo, {
+      rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
+    });
+    expect(resultado.violations).toEqual([]);
+  });
+
+  it('distingue exigências repetidas ao escolher documentos para um grupo', () => {
+    tela.comCronograma(fase({}));
+    acrescentar();
+    acrescentar();
+    const combinar = [...tela.nativo.querySelectorAll('button')].find((botao) =>
+      botao.textContent?.includes('Combinar documentos'),
+    );
+    combinar?.click();
+    tela.detectar();
+    const grupo = tela.nativo.querySelector('sel-edicao-de-grupos');
+    expect(grupo?.textContent).toContain('CPF (1º de 2)');
+    expect(grupo?.textContent).toContain('CPF (2º de 2)');
   });
 
   it('mantém público, entrega, formulário e norma independentes ao editar e remover', () => {
@@ -74,6 +111,14 @@ describe('Exigências do mesmo tipo na fase', () => {
       ],
     });
     const antes = tela.exigencias().exigenciaDoDocumento(segunda);
+    tela.detectar();
+    const nomes = tela
+      .documentos()
+      .resumos()
+      .map((resumo) => resumo.nome);
+    tela.documentos().removerDocumento(primeira, tela.nativo);
+    tela.detectar();
+    expect(tela.nativo.textContent).toContain(`um só documento: ${nomes[1]}`);
     tela.exigencias().alternarExigencia(primeira, false);
     expect(
       tela

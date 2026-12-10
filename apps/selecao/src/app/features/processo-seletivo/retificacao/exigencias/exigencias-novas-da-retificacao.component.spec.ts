@@ -26,7 +26,7 @@ import { BASE, baseDaRetificacao, provedoresDeLeitura } from '../retificacao.tes
 import { VersoesAnteriores } from './versoes-anteriores.service';
 import { ExigenciasNovasDaRetificacaoComponent } from './exigencias-novas-da-retificacao.component';
 
-function montar() {
+function montar(tipoPublicado = 'OUTRO') {
   const processo = dtoComCronograma({
     cronogramaFases: [faseDoServidor()],
     etapas: [],
@@ -68,7 +68,7 @@ function montar() {
     ...base,
     documento: comDocumentosExigidos(
       {
-        exigencias: [{ chave: 'publicada', faseChave: 'fase', tipoDocumentoCodigo: 'OUTRO' }],
+        exigencias: [{ chave: 'publicada', faseChave: 'fase', tipoDocumentoCodigo: tipoPublicado }],
       },
       [{ chave: 'fase', tipoFaseCodigo: 'HOMOLOGACAO_INSCRICOES' }],
     ),
@@ -92,6 +92,18 @@ function conferirDocumentos(edicao: RetificacaoEmEdicao): void {
 }
 
 describe('Editor de exigências novas da retificação', () => {
+  it('inclui outra exigência do tipo já publicado com chave distinta', () => {
+    const { tela, edicao } = montar('CPF');
+    tela.debugElement.injector.get(FaseEmEdicao).faseAberta.set('tipo-fase-homologacao');
+    tela.detectChanges();
+    const editor = tela.debugElement.query(By.directive(DocumentosDaFaseComponent))
+      .componentInstance as DocumentosDaFaseComponent;
+    editor.escolherDocumento(TIPOS_DOCUMENTO[0].id);
+    editor.acrescentarDocumento();
+    tela.detectChanges();
+    conferirDocumentos(edicao);
+  });
+
   it('inclui documento no rascunho da retificação sem alterar o publicado', () => {
     const { tela, edicao, http } = montar();
     const injetor = tela.debugElement.injector;
