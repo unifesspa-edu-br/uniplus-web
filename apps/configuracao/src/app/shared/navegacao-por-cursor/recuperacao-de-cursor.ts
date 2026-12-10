@@ -28,11 +28,15 @@ export function recuperarDeCursorObsoleto(opcoes: OpcoesDaRecuperacaoDeCursor): 
     pagina,
     reiniciarPagina: () => pagina.set(undefined),
     aoRecuperar: (recusado) =>
-      notificacoes.info(
+      avisarRecomecoDaListagem(
+        notificacoes,
         recusado && ehCursorDePaginacaoExpirado(recusado)
           ? 'A listagem ficou aberta tempo demais e a consulta expirou.'
           : 'A paginação foi reiniciada porque a consulta mudou.',
-        'Recarregamos a listagem do começo.',
       ),
   });
+}
+
+export function avisarRecomecoDaListagem(notificacoes: NotificationService, motivo: string): void {
+  notificacoes.info(motivo, 'Recarregamos a listagem do começo.');
 }

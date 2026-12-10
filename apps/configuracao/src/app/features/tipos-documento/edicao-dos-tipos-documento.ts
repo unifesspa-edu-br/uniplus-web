@@ -1,5 +1,4 @@
 import { Validators } from '@angular/forms';
-import { LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO } from './tipo-documento-form';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, map } from 'rxjs';
@@ -17,6 +16,7 @@ import type { ProtecaoDoItem } from '../../shared/protecao-do-catalogo';
 import { categoriasDoFormulario } from './categorias-do-formulario';
 import { protecaoNoFormulario } from './protecao-no-formulario';
 import {
+  LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO,
   ValoresDoTipoDocumento,
   comandoDeAtualizacao,
   comandoDeCriacao,
@@ -171,7 +171,7 @@ export class EdicaoDosTiposDocumento {
         hipoteseLegal: tipo.hipoteseLegal.codigo,
         finalidadeTratamento: tipo.finalidadeTratamento,
       },
-      formatosDesconhecidos(tipo.formatosAceitos ?? []),
+      formatosDesconhecidos(tipo.formatosAceitos),
     );
   }
 
@@ -298,7 +298,7 @@ export class EdicaoDosTiposDocumento {
     this.resultado.set(`${desfecho}.`);
     this.notifications.success(desfecho);
     this.aberto.set(false);
-    this.recarregar(modo === 'editar');
+    this.recarregarAposSalvar(modo);
   }
 
   private concluirRemocao(tipo: TipoDocumentoDto, result: ApiResult<void>): void {
@@ -336,12 +336,23 @@ export class EdicaoDosTiposDocumento {
     return titulo;
   }
 
-  /** A edição relê a página atual; criar, remover e aceitar voltam à primeira. */
-  private recarregar(naPaginaAtual = false): void {
+  private acompanharReleitura(): void {
     this.recarga.iniciar();
     this.store.aprovacao.carregar();
-    if (naPaginaAtual) this.store.recarregarPaginaAtual();
-    else this.store.recarregar();
+  }
+
+  private recarregar(): void {
+    this.acompanharReleitura();
+    this.store.recarregar();
+  }
+
+  private recarregarAposSalvar(modo: ModoFormulario): void {
+    if (modo === 'criar') {
+      this.recarregar();
+      return;
+    }
+    this.acompanharReleitura();
+    this.store.recarregarPaginaAtual();
   }
 
   /**
