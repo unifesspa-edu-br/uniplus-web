@@ -4,6 +4,7 @@ import { dadosDoAto, PERSONA, type Versao } from '../fixtures/retificacao-da-api
 
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
 export const MOTIVO = 'Prorrogação fictícia das inscrições';
+const NUMERO_DO_EDITAL = '72';
 
 export async function abrirRetificacao(browser: Browser, processoId: string): Promise<Page> {
   const pagina = await entrarComoPersona(
@@ -43,7 +44,7 @@ export function dataIncompleta(campo: Locator): Promise<boolean> {
 export async function preencherAto(pagina: Page): Promise<void> {
   const ato = dadosDoAto();
   await pagina.getByLabel('Motivo da retificação').fill(MOTIVO);
-  await pagina.getByLabel('Número do edital (opcional)').fill('72');
+  await pagina.getByLabel('Número do edital (opcional)').fill(NUMERO_DO_EDITAL);
   await pagina.getByLabel('Tipo de ato').selectOption(ato.tipoAtoCodigo);
   await pagina.getByLabel('Órgão').fill(ato.orgao);
   await pagina.getByLabel('Série').fill(ato.serie);
@@ -56,9 +57,24 @@ async function enviarEdital(pagina: Page): Promise<void> {
   await pagina
     .locator('#retificacao-edital')
     .setInputFiles({ name: 'retificacao.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO });
-  await expect(
-    pagina.getByRole('list', { name: 'Arquivos: Edital de retificação' }).locator('.is-success'),
-  ).toBeVisible({ timeout: 60_000 });
+  await expect(editalEnviado(pagina)).toBeVisible({ timeout: 60_000 });
+}
+function editalEnviado(pagina: Page): Locator {
+  return pagina
+    .getByRole('list', { name: 'Arquivos: Edital de retificação' })
+    .locator('.is-success');
+}
+export async function conferirAtoPreservado(pagina: Page): Promise<void> {
+  const ato = dadosDoAto();
+  await expect(pagina.getByLabel('Motivo da retificação')).toHaveValue(MOTIVO);
+  await expect(pagina.getByLabel('Número do edital (opcional)')).toHaveValue(NUMERO_DO_EDITAL);
+  await expect(pagina.getByLabel('Tipo de ato')).toHaveValue(ato.tipoAtoCodigo);
+  await expect(pagina.getByLabel('Órgão')).toHaveValue(ato.orgao);
+  await expect(pagina.getByLabel('Série')).toHaveValue(ato.serie);
+  await expect(pagina.getByLabel('Ano', { exact: true })).toHaveValue(String(ato.ano));
+  await expect(pagina.getByLabel('Data do ato')).toHaveValue(ato.dataDoAto);
+  await expect(pagina.getByLabel('Assinante')).toHaveValue(ato.assinante);
+  await expect(editalEnviado(pagina)).toBeVisible();
 }
 export async function publicar(pagina: Page): Promise<void> {
   await pagina.getByRole('button', { name: 'Publicar retificação', exact: true }).click();
@@ -78,13 +94,18 @@ export async function conferirFocoNoEdital(pagina: Page): Promise<void> {
 }
 /** A lista traz uma linha por ato: a abertura, cada retificação feita pela API e a feita na tela. */
 export async function conferirPublicacao(pagina: Page, retificacoesPelaApi: number): Promise<void> {
-  await expect(pagina).toHaveURL(/\/publicacoes$/);
-  await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();
+  await conferirTelaDePublicacoes(pagina);
   const publicados = pagina.getByRole('table', { name: /^Documentos publicados pelo processo/ });
   const linhas = (inicio: RegExp) => publicados.getByRole('row', { name: inicio });
-  await expect(linhas(/^Edital de retificação nº 72 /)).toContainText(MOTIVO);
+  await expect(linhas(new RegExp(`^Edital de retificação nº ${NUMERO_DO_EDITAL} `))).toContainText(
+    MOTIVO,
+  );
   await expect(linhas(/^Edital de retificação Assinado/)).toHaveCount(retificacoesPelaApi);
   await expect(linhas(/^Edital de abertura /)).toHaveCount(1);
   // cabeçalho, abertura e retificação da tela, mais as da API: nenhum ato gravado duas vezes
   await expect(publicados.getByRole('row')).toHaveCount(3 + retificacoesPelaApi);
+}
+export async function conferirTelaDePublicacoes(pagina: Page): Promise<void> {
+  await expect(pagina).toHaveURL(/\/publicacoes$/);
+  await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();
 }
