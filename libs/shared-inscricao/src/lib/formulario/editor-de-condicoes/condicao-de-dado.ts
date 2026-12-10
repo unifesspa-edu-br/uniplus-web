@@ -1,5 +1,13 @@
 import { MOTIVO_DA_PROTECAO_PENDENTE } from './motivo-da-protecao-pendente';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+  untracked,
+} from '@angular/core';
 
 import { ComboboxComponent, type UiComboboxGroup } from '@uniplus/shared-ui/components';
 import { ValorDeMunicipioComponent } from '@uniplus/shared-ui/components';
@@ -27,8 +35,9 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
  * para "é um de", duas respostas fechadas para sim-ou-não, seleção para categórico e campo
  * numérico para o resto. O município, que não vem em lista, é escolhido pela busca no Geo.
  *
- * O componente não guarda estado: recebe a condição e devolve a condição inteira a cada
- * mudança. Os campos extras que a condição trouxer (a cláusula, por exemplo) seguem junto.
+ * O componente guarda o dado restrito com que a condição chegou, para permitir escolhê-lo
+ * novamente mesmo quando deixa de constar no catálogo. Devolve a condição inteira a cada
+ * mudança, preservando os campos extras (a cláusula, por exemplo).
  *
  * Acessibilidade: todo controle tem rótulo associado; o que a condição alcança é anunciado
  * como `status`; o erro informado pelo hospedeiro é anunciado como `alert` e ligado ao
@@ -52,13 +61,11 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
         @if (permiteSemDado()) {
           <option value="" [selected]="condicao().dado === ''">Escolha o dado</option>
         }
-        @for (dado of dados(); track dado.codigo) {
+        @for (dado of dadosDisponiveis(); track dado.codigo) {
           <option
             [value]="dado.codigo"
             [selected]="dado.codigo === condicao().dado"
-            [disabled]="
-              dado.soSeMantemOndeJaCitado !== undefined && dado.codigo !== condicao().dado
-            "
+            [disabled]="!podeEscolher(dado)"
           >
             {{ dado.nome
             }}{{
@@ -250,9 +257,36 @@ export class CondicaoDeDadoComponent {
   protected readonly respostasBooleanas = RESPOSTAS_BOOLEANAS;
   protected readonly comparaComLista = comparaComLista;
 
+  private readonly dadoPreservado = linkedSignal({
+    source: () => ({ idBase: this.idBase(), dados: this.dados() }),
+    computation: ({ idBase, dados }, anterior): DadoEscolhivel | undefined => {
+      if (anterior?.source.idBase === idBase && anterior.value !== undefined) return anterior.value;
+      const codigo = untracked(() => this.condicao().dado);
+      return dados.find(
+        (dado) => dado.codigo === codigo && dado.soSeMantemOndeJaCitado !== undefined,
+      );
+    },
+  });
+
+  protected readonly dadosDisponiveis = computed(() => {
+    const dados = this.dados();
+    const preservado = this.dadoPreservado();
+    return preservado && !dados.some((dado) => dado.codigo === preservado.codigo)
+      ? [...dados, preservado]
+      : dados;
+  });
+
   protected readonly dadoAtual = computed(() =>
-    this.dados().find((dado) => dado.codigo === this.condicao().dado),
+    this.dadosDisponiveis().find((dado) => dado.codigo === this.condicao().dado),
   );
+
+  protected podeEscolher(dado: DadoEscolhivel): boolean {
+    return (
+      dado.soSeMantemOndeJaCitado === undefined ||
+      dado.codigo === this.condicao().dado ||
+      dado.codigo === this.dadoPreservado()?.codigo
+    );
+  }
 
   protected readonly operadores = computed(() => {
     const dado = this.dadoAtual();
@@ -315,11 +349,11 @@ export class CondicaoDeDadoComponent {
    */
   protected escolherDado(codigo: string): void {
     const atual = this.condicao();
-    const dado = this.dados().find((candidato) => candidato.codigo === codigo);
+    const dado = this.dadosDisponiveis().find((candidato) => candidato.codigo === codigo);
 
     if (codigo === '') {
       this.condicaoChange.emit({ ...atual, dado: '', operador: '', valor: '' });
-    } else if (dado !== undefined) {
+    } else if (dado !== undefined && this.podeEscolher(dado)) {
       const operador = operadorPadrao(dado);
       this.condicaoChange.emit({ ...atual, dado: codigo, operador, valor: '' });
     }
