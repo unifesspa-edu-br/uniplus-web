@@ -1,3 +1,9 @@
+import {
+  botaoImportarDocumentoCorrigido,
+  escolherDocumentoCorrigido,
+  simularImportacaoCorrigida,
+  conferirResultadoDaImportacaoCorrigida,
+} from '../support/importacao-do-documento-corrigido';
 import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { expect, test, type Page } from '@playwright/test';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
@@ -9,16 +15,30 @@ test('lista, rascunho e publicação mantêm os controles visíveis a 200% @ds',
   page,
 }, info) => {
   await prepararRascunho(page, info.project.name);
+  await simularImportacaoCorrigida(page);
   await page.setViewportSize({ width: 640, height: 450 });
+  await conferirListaEmZoom(page);
+  await page.getByRole('link', { name: NOME }).click();
+  await expect(page).toHaveURL(`/processo-seletivo/rascunhos/${PROCESSO_ID}`);
+  await conferirPublicacaoEmZoom(page);
+  await conferirImportacaoCorrigidaEmZoom(page);
+  await conferirExclusaoEmZoom(page);
+});
+
+async function conferirListaEmZoom(page: Page) {
   await abrirLista(page);
   await aplicarZoom(page);
   await conferirLista(page);
   await conferirLeiaute(page);
-  await page.getByRole('link', { name: NOME }).click();
-  await expect(page).toHaveURL(`/processo-seletivo/rascunhos/${PROCESSO_ID}`);
-  await conferirPublicacaoEmZoom(page);
-  await conferirExclusaoEmZoom(page);
-});
+}
+
+async function conferirImportacaoCorrigidaEmZoom(page: Page) {
+  await expect(botaoImportarDocumentoCorrigido(page)).toBeVisible();
+  await conferirLeiaute(page);
+  await escolherDocumentoCorrigido(page, '{}');
+  await conferirResultadoDaImportacaoCorrigida(page);
+  await conferirLeiaute(page);
+}
 
 async function conferirExclusaoEmZoom(page: Page) {
   const excluir = botaoExcluir(page);

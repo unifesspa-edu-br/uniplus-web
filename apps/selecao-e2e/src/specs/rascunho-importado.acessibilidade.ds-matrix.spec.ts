@@ -1,3 +1,9 @@
+import {
+  botaoImportarDocumentoCorrigido,
+  escolherDocumentoCorrigido,
+  simularImportacaoCorrigida,
+  conferirResultadoDaImportacaoCorrigida,
+} from '../support/importacao-do-documento-corrigido';
 import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { expect, test, type Page } from '@playwright/test';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
@@ -79,6 +85,19 @@ test.describe('Acessibilidade do rascunho importado — matriz DS @ds', () => {
     await abrirRascunho(page);
     await abrirConfirmacao(page);
     await expect(page.getByRole('button', { name: 'Publicar processo' })).toBeVisible();
+    await conferirAcessibilidade(page);
+  });
+
+  test('a importação do documento corrigido e seu resultado são acessíveis', async ({
+    page,
+  }, info) => {
+    await prepararRascunho(page, info.project.name);
+    await simularImportacaoCorrigida(page);
+    await abrirRascunho(page);
+    await expect(botaoImportarDocumentoCorrigido(page)).toBeVisible();
+    await conferirAcessibilidade(page);
+    await escolherDocumentoCorrigido(page, '{}');
+    await conferirResultadoDaImportacaoCorrigida(page);
     await conferirAcessibilidade(page);
   });
 

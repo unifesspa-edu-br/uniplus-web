@@ -1,3 +1,8 @@
+import { conferirDocumento } from '../fixtures/conferencia-do-documento';
+import {
+  documentoCorrigido,
+  escolherDocumentoCorrigido,
+} from '../support/importacao-do-documento-corrigido';
 import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -236,10 +241,74 @@ async function conferirExclusaoNaLista(pagina: Page, nome: string, id: string, l
   expect((await chamarApi(PESSOA, 'GET', `${rascunhos}/${id}`)).status).toBe(404);
 }
 
+async function importarCorrecao(pagina: Page, texto: string, id: string): Promise<Response> {
+  const resposta = pagina.waitForResponse(
+    (item) =>
+      new URL(item.url()).pathname === `${rascunhos}/${id}` && item.request().method() === 'PUT',
+  );
+  await escolherDocumentoCorrigido(pagina, texto);
+  return resposta;
+}
+
+async function conferirRascunhoNaoPublicado(pagina: Page, id: string): Promise<void> {
+  await expect(pagina.getByText('Rascunho', { exact: true })).toBeVisible();
+  await expect(pagina.getByRole('button', { name: 'Publicar', exact: true })).toBeVisible();
+  expect((await chamarApi(PESSOA, 'GET', `${rascunhos}/${id}`)).status).toBe(200);
+  expect((await chamarApi(PESSOA, 'GET', `/api/selecao/processos-seletivos/${id}`)).status).toBe(
+    404,
+  );
+}
+
+async function conferirCorrecao(
+  pagina: Page,
+  texto: string,
+  nome: string,
+  id: string,
+): Promise<void> {
+  expect((await importarCorrecao(pagina, texto, id)).status()).toBe(200);
+  await expect(pagina.getByRole('heading', { name: nome, level: 1 })).toBeVisible();
+  await expect(
+    pagina.getByRole('heading', { name: 'Documento corrigido importado' }),
+  ).toBeFocused();
+  await conferirDocumento(pagina, texto);
+  await conferirRascunhoNaoPublicado(pagina, id);
+}
+
+async function conferirRecusaDaCorrecao(
+  pagina: Page,
+  texto: string,
+  nome: string,
+  id: string,
+): Promise<void> {
+  expect((await importarCorrecao(pagina, documentoForaDoFormato(texto), id)).status()).toBe(422);
+  await expect(
+    pagina.getByRole('heading', { name: 'Resultado da importação do documento corrigido' }),
+  ).toBeFocused();
+  for (const ponto of ['/propriedadeDesconhecida', '/identificacao/outraPropriedadeDesconhecida']) {
+    await verificarPontoDaRecusa(pagina, ponto);
+  }
+  await expect(pagina.getByRole('heading', { name: nome, level: 1 })).toBeVisible();
+  await conferirRascunhoNaoPublicado(pagina, id);
+}
+
 test.describe('Importação do documento de processo seletivo', () => {
   test('recusa arquivos inválidos, importa e publica o rascunho', async ({ browser }) => {
     test.setTimeout(900_000);
     expect(await executarImportacao(browser)).toBe(1);
+  });
+
+  test('importa documento corrigido e recusa documento fora do formato', async ({ browser }) => {
+    test.setTimeout(900_000);
+    await comImportacao(browser, async (pagina, documento) => {
+      const resposta = await escolherArquivoPeloTeclado(pagina, documento.texto);
+      expect(resposta.status()).toBe(201);
+      const { id } = (await resposta.json()) as { id: string };
+      await abrirEConferirDocumentoImportado(pagina, documento.nome, documento.texto, id);
+      const nome = `${documento.nome} corrigido`;
+      const texto = documentoCorrigido(documento.texto, nome);
+      await conferirCorrecao(pagina, texto, nome, id);
+      await conferirRecusaDaCorrecao(pagina, texto, nome, id);
+    });
   });
 
   test('cancela e confirma a exclusão do processo importado pelo teclado', async ({ browser }) => {
@@ -256,3 +325,15 @@ test.describe('Importação do documento de processo seletivo', () => {
     });
   });
 });
+
+async function abrirEConferirDocumentoImportado(
+  pagina: Page,
+  nome: string,
+  texto: string,
+  id: string,
+) {
+  await verificarRascunhoNaLista(pagina, nome, id);
+  await pagina.getByRole('link', { name: nome, exact: true }).click();
+  await conferirDocumento(pagina, texto);
+  await pagina.reload();
+}

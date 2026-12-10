@@ -1,3 +1,9 @@
+import { arquivoComTexto } from '../support/arquivo-da-importacao';
+import {
+  botaoImportarDocumentoCorrigido,
+  simularImportacaoCorrigida,
+  conferirResultadoDaImportacaoCorrigida,
+} from '../support/importacao-do-documento-corrigido';
 import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { expect, test, type Page } from '@playwright/test';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
@@ -77,4 +83,29 @@ test('abre e cancela a exclusão usando somente o teclado @ds', async ({ page },
   await expect(page).toHaveURL(`/processo-seletivo/rascunhos/${PROCESSO_ID}`);
   await abrirExclusaoPeloTeclado(page);
   await cancelarExclusaoPeloTeclado(page);
+});
+
+async function escolherDocumentoCorrigidoPeloTeclado(page: Page) {
+  const importar = botaoImportarDocumentoCorrigido(page);
+  await tabularAte(page, importar);
+  await conferirFocoVisivel(page);
+  await page.keyboard.press('Tab');
+  await expect(botaoExcluir(page)).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(importar).toBeFocused();
+  const escolha = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await (await escolha).setFiles(arquivoComTexto('{}'));
+  await conferirResultadoDaImportacaoCorrigida(page);
+}
+
+test('importa documento corrigido usando o teclado e foca o resultado @ds', async ({
+  page,
+}, info) => {
+  await prepararRascunho(page, info.project.name);
+  await simularImportacaoCorrigida(page);
+  await abrirLista(page);
+  await tabularAte(page, page.getByRole('link', { name: NOME }));
+  await page.keyboard.press('Enter');
+  await escolherDocumentoCorrigidoPeloTeclado(page);
 });
