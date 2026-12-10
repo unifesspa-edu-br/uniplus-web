@@ -21,7 +21,7 @@ export function chavesTomadas(
   return new Set([
     ...doMesmoTipo,
     ...referenciasAChave(documento),
-    ...chavesDoOriginal(reservas?.original),
+    ...chavesDoDocumento(reservas?.original),
     ...(reservas?.criadas ?? []),
   ]);
 }
@@ -34,11 +34,11 @@ function referenciasAChave(valor: unknown): string[] {
   );
 }
 
-function chavesDoOriginal(valor: unknown): string[] {
-  if (Array.isArray(valor)) return valor.flatMap(chavesDoOriginal);
+export function chavesDoDocumento(valor: unknown): string[] {
+  if (Array.isArray(valor)) return valor.flatMap(chavesDoDocumento);
   if (typeof valor !== 'object' || valor === null) return [];
   return Object.entries(valor).flatMap(([nome, filho]) =>
-    nome === 'chave' && typeof filho === 'string' ? [filho] : chavesDoOriginal(filho),
+    nome === 'chave' && typeof filho === 'string' ? [filho] : chavesDoDocumento(filho),
   );
 }
 
@@ -50,7 +50,7 @@ export function reservasComAsChavesDe(
   reservas: ReservasDeChaves,
   documento: DocumentoDaConfiguracao,
 ): ReservasDeChaves {
-  const conhecidas = new Set([...chavesDoOriginal(reservas.original), ...reservas.criadas]);
-  const novas = new Set(chavesDoOriginal(documento).filter((chave) => !conhecidas.has(chave)));
+  const conhecidas = new Set([...chavesDoDocumento(reservas.original), ...reservas.criadas]);
+  const novas = new Set(chavesDoDocumento(documento).filter((chave) => !conhecidas.has(chave)));
   return novas.size === 0 ? reservas : { ...reservas, criadas: [...reservas.criadas, ...novas] };
 }

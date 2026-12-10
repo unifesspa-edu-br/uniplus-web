@@ -1,3 +1,4 @@
+import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import type {
   CondicaoGatilhoConfig,
   ExigenciaDeDocumento,
@@ -73,4 +74,27 @@ export function condicoesDaExigencia(
   if (documento.aplicabilidade === APLICABILIDADE_GERAL) return [];
   const modalidadesRestritas = modalidadesParaGravacao(documento, modalidadesOfertadas);
   return comRestricaoDeModalidades(documento.condicoes, modalidadesRestritas);
+}
+
+/** Os códigos dos formulários que o servidor tem em cada fase do cronograma gravado. */
+export function formulariosPorFase(processo: ProcessoSeletivoDto): ReadonlyMap<string, string[]> {
+  const codigoDaFase = new Map(processo.cronogramaFases.map((fase) => [fase.id, fase.codigo]));
+  const porFase = new Map(processo.cronogramaFases.map((fase) => [fase.codigo, [] as string[]]));
+  for (const formulario of processo.formularios) {
+    const codigo = formulario.faseId === null ? undefined : codigoDaFase.get(formulario.faseId);
+    if (codigo !== undefined) porFase.get(codigo)?.push(formulario.codigo);
+  }
+  return porFase;
+}
+
+export function processoVivoDasExigencias(
+  processo: ProcessoSeletivoDto,
+  modalidadesOfertadas: readonly string[],
+): ProcessoVivoDasExigencias {
+  return {
+    faseIdPorCodigo: new Map(processo.cronogramaFases.map((fase) => [fase.codigo, fase.id])),
+    etapaIdPorChave: new Map(processo.etapas.map((etapa) => [etapa.chave, etapa.id])),
+    formulariosPorFase: formulariosPorFase(processo),
+    modalidadesOfertadas,
+  };
 }

@@ -38,7 +38,7 @@ import {
 } from './documentos-sem-tipo-de-referencia';
 import { algumDocumentoAguardaFormulario } from './documentos-aguardando-formulario';
 import { regrasDeComprovacaoParaEnvio, type OrigemDaRegraEnviada } from './gravacao-das-exigencias';
-import type { ProcessoVivoDasExigencias } from './preparo-da-gravacao';
+import { processoVivoDasExigencias, type ProcessoVivoDasExigencias } from './preparo-da-gravacao';
 import { modalidadesDaExigencia } from './modalidades-da-exigencia';
 
 export interface RecusaDaExigencia {
@@ -103,17 +103,6 @@ function recusaPorCampos(
 
 const SEGUE: DesfechoDosCampos = { recusa: null, aguardaFormulario: false };
 const PROCESSO_MUDOU: DesfechoDosCampos = { recusa: { valid: true }, aguardaFormulario: false };
-
-/** Os códigos dos formulários que o servidor tem em cada fase do cronograma gravado. */
-function formulariosPorFase(processo: ProcessoSeletivoDto): ReadonlyMap<string, string[]> {
-  const codigoDaFase = new Map(processo.cronogramaFases.map((fase) => [fase.id, fase.codigo]));
-  const porFase = new Map(processo.cronogramaFases.map((fase) => [fase.codigo, [] as string[]]));
-  for (const formulario of processo.formularios) {
-    const codigo = formulario.faseId === null ? undefined : codigoDaFase.get(formulario.faseId);
-    if (codigo !== undefined) porFase.get(codigo)?.push(formulario.codigo);
-  }
-  return porFase;
-}
 
 /** Diz ao operador o que já ficou gravado antes da recusa; o que vale sem recusa fica como está. */
 function dizendoOQueFoiGravado(
@@ -194,18 +183,18 @@ export class GravacaoDasExigenciasDocumentais {
 
   /** Confere o rascunho contra as fases gravadas; devolve a recusa ou null quando pode gravar. */
   private recusaDoRascunho(processo: ProcessoSeletivoDto): ResultadoDaGravacaoDasExigencias | null {
-    const { faseIdPorCodigo } = this.processoGravado(processo);
+    const { faseIdPorCodigo } = processoVivoDasExigencias(
+      processo,
+      this.store.modalidadesDoProcesso(),
+    );
     const documentos = this.store.draft().documentos;
-    if (algumDocumentoSemFase(documentos, faseIdPorCodigo)) {
+    if (algumDocumentoSemFase(documentos, faseIdPorCodigo))
       return { valid: false, messages: [MENSAGEM_DOCUMENTO_SEM_FASE] };
-    }
-    if (algumDocumentoSemFormulario(documentos, faseIdPorCodigo)) {
+    if (algumDocumentoSemFormulario(documentos, faseIdPorCodigo))
       return { valid: false, messages: [MENSAGEM_DOCUMENTO_SEM_FORMULARIO] };
-    }
     const semTipo = recusasDaReferenciaSemTipo(documentos);
-    if (semTipo.length > 0) {
+    if (semTipo.length > 0)
       return { valid: false, messages: [MENSAGEM_REFERENCIA_SEM_TIPO], recusas: semTipo };
-    }
     return null;
   }
 
@@ -215,7 +204,7 @@ export class GravacaoDasExigenciasDocumentais {
     geracao: number,
     passo: RotuloDePasso,
   ): Promise<ResultadoDaGravacaoDasExigencias> {
-    const gravado = this.processoGravado(processo);
+    const gravado = processoVivoDasExigencias(processo, this.store.modalidadesDoProcesso());
     const campos = await this.garantirOsCampos(processoId, processo, geracao, passo);
     if (campos.recusa !== null) return campos.recusa;
     if (campos.aguardaFormulario || this.documentoAguardaFormulario(gravado)) {
@@ -313,20 +302,6 @@ export class GravacaoDasExigenciasDocumentais {
     return todasAsExigencias(this.store.draft().documentos).some(
       (exigencia) => modalidadesDaExigencia(exigencia) !== null,
     );
-  }
-
-  /**
-   * O que o servidor tem do processo para conferir cada documento: o id de cada fase e o formulário
-   * de cada fase, lidos agora. O formulário do rascunho pode ainda não estar gravado, e o servidor
-   * só aceita o documento de um formulário que ele já tenha.
-   */
-  private processoGravado(processo: ProcessoSeletivoDto): ProcessoVivoDasExigencias {
-    return {
-      faseIdPorCodigo: new Map(processo.cronogramaFases.map((f) => [f.codigo, f.id])),
-      modalidadesOfertadas: this.store.modalidadesDoProcesso(),
-      etapaIdPorChave: new Map(processo.etapas.map((etapa) => [etapa.chave, etapa.id])),
-      formulariosPorFase: formulariosPorFase(processo),
-    };
   }
 
   /** Os dados que as exigências e as regras de derivação citam. */

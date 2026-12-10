@@ -9,8 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { MOTIVO_DA_PROTECAO_PENDENTE } from '@uniplus/shared-inscricao/formulario';
-import { ComboboxComponent, type UiComboboxGroup } from '@uniplus/shared-ui/components';
+import { ComboboxComponent } from '@uniplus/shared-ui/components';
 
 import type { DocumentoDefinicao, ExigenciaDeDocumento } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -47,6 +46,8 @@ import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
 import { LinhaDoDocumentoComponent } from './linha-do-documento.component';
 import { DocumentosEmEdicao } from './documentos-em-edicao.service';
 import { ModelosGuardadosNaPublicacao } from './modelos-guardados-na-publicacao.service';
+import { ExigenciasJaPublicadas } from './exigencias-ja-publicadas';
+import { opcoesDeDocumentosDaFase } from './opcoes-de-documentos-da-fase';
 
 /** Os documentos que a fase exige: o seletor para acrescentar e a conferência com o que decide cada um. */
 @Component({
@@ -78,6 +79,7 @@ export class DocumentosDaFaseComponent {
   protected readonly cronograma = inject(FormularioDoCronograma);
   private readonly catalogoDeDocumentos = inject(CatalogoDeDocumentos);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
+  protected readonly exigenciasJaPublicadas = inject(ExigenciasJaPublicadas, { optional: true });
   protected readonly exigencias = inject(ExigenciasDaFaseStore);
   protected readonly confirmacao = inject(ConfirmacaoDaRemocaoStore);
   private readonly gatilho = inject(GatilhoDasExigenciasStore);
@@ -96,33 +98,21 @@ export class DocumentosDaFaseComponent {
   /** O documento escolhido no seletor, ainda não acrescentado. */
   readonly documentoAAcrescentar = signal('');
 
-  /**
-   * O que o campo ainda oferece: o catálogo menos o que esta fase já exige, agrupado pela
-   * categoria do cadastro.
-   *
-   * A busca é do próprio campo — setenta e quatro tipos em nove categorias não se acham
-   * rolando uma lista, e quem monta o edital sabe o nome do documento.
-   */
-  readonly documentosDisponiveis = computed<readonly UiComboboxGroup[]>(() => {
-    const jaExigidos = new Set(this.exigencias.documentosDaFase().map((doc) => doc.id));
-    const aguardandoProtecao = this.catalogoDeDocumentos.tiposAguardandoProtecao();
-
-    return this.catalogoDeDocumentos
-      .documentosPorCategoria()
-      .map((grupo) => ({
-        label: grupo.label,
-        options: grupo.docs
-          .filter((doc) => !jaExigidos.has(doc.id))
-          .map((doc) => this.opcaoDoDocumento(doc, aguardandoProtecao)),
-      }))
-      .filter((grupo) => grupo.options.length > 0);
+  readonly documentosDisponiveis = computed(() => {
+    const publicados =
+      this.exigenciasJaPublicadas?.().get(this.faseEmEdicao.faseDoRascunho()?.codigo ?? '') ?? [];
+    const indisponiveis = new Set(
+      this.exigencias.documentosDaFase().map((documento) => documento.id),
+    );
+    for (const tipo of this.catalogoDeDocumentos.tiposDocumento()) {
+      if (publicados.includes(tipo.codigo)) indisponiveis.add(tipo.id);
+    }
+    return opcoesDeDocumentosDaFase(
+      this.catalogoDeDocumentos.documentosPorCategoria(),
+      indisponiveis,
+      this.catalogoDeDocumentos.tiposAguardandoProtecao(),
+    );
   });
-
-  private opcaoDoDocumento(doc: DocumentoDefinicao, aguardandoProtecao: ReadonlySet<string>) {
-    return aguardandoProtecao.has(doc.id)
-      ? { value: doc.id, label: `${doc.nome} — ${MOTIVO_DA_PROTECAO_PENDENTE}`, disabled: true }
-      : { value: doc.id, label: doc.nome };
-  }
 
   /** Quantos documentos o catálogo ainda oferece a esta fase. */
   readonly documentosAlcancados = computed(() =>

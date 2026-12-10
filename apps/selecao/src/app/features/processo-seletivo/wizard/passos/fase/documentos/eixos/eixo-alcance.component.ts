@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { ProcessoSeletivoStore } from '../../../../processo-seletivo.store';
 import { ExigenciasDaFaseStore } from '../exigencias-da-fase.store';
 import { FaseEmEdicao } from '../../fase-em-edicao';
+import { ExigenciasJaPublicadas } from '../exigencias-ja-publicadas';
 
 @Component({
   selector: 'sel-eixo-alcance',
@@ -13,6 +14,7 @@ import { FaseEmEdicao } from '../../fase-em-edicao';
 })
 export class EixoAlcanceComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly exigenciasJaPublicadas = inject(ExigenciasJaPublicadas, { optional: true });
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly faseEmEdicao = inject(FaseEmEdicao);

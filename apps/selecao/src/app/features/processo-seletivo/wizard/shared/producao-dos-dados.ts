@@ -348,6 +348,26 @@ function dependenciasDoDado(dado: string, producao: ProducaoDosDados): readonly 
   ];
 }
 
+export function coletadoPelosFormularios(codigo: string, producao: ProducaoDosDados): boolean {
+  return verificarColeta(codigo, producao, new Set());
+}
+
+function verificarColeta(
+  codigo: string,
+  producao: ProducaoDosDados,
+  visitados: Set<string>,
+): boolean {
+  if (visitados.has(codigo)) return false;
+  const dado = producao.catalogo.get(codigo);
+  if (!dado) return false;
+  if (ehColetavel(dado))
+    return producao.formularios.some((formulario) => formulario.dados.has(codigo));
+  const dependencias = dependenciasDoDado(codigo, producao);
+  if (dependencias.length === 0) return false;
+  const proximos = new Set(visitados).add(codigo);
+  return dependencias.every((dependencia) => verificarColeta(dependencia, producao, proximos));
+}
+
 function membroDoAgregado(dado: Pick<DadoComFase, 'binding'>): string | null {
   return dado.binding.startsWith('RESUMO_DE_GRUPO:')
     ? dado.binding.slice('RESUMO_DE_GRUPO:'.length)

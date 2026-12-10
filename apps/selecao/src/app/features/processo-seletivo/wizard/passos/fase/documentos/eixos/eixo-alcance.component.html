@@ -14,11 +14,13 @@ primeiro diz "todas".
   <option value="fase" [selected]="!exigencias.valeEmTodasAsFases(documentoId())">
     Só em {{ nomeDaFaseAberta() }}
   </option>
-  <option
-    value="todas"
-    [disabled]="exigencias.estaEmGrupo(documentoId())"
-    [selected]="exigencias.valeEmTodasAsFases(documentoId())"
-  >
-    Todas as fases do edital
-  </option>
+  @if (!exigenciasJaPublicadas) {
+    <option
+      value="todas"
+      [disabled]="exigencias.estaEmGrupo(documentoId())"
+      [selected]="exigencias.valeEmTodasAsFases(documentoId())"
+    >
+      Todas as fases do edital
+    </option>
+  }
 </select>
