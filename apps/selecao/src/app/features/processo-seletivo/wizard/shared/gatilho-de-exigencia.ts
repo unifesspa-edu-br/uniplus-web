@@ -37,6 +37,7 @@ import {
   type NomesDaOrientacao,
 } from './orientacao-da-recusa-do-dado';
 import {
+  coletadoPelosFormularios,
   ehCampoDeMembro,
   oProcessoResolve,
   recusaDeFaseDoGatilho,
@@ -133,6 +134,7 @@ export function dominiosDoGatilho(
 /** O que o processo sabe ao oferecer os dados de um gatilho. */
 export interface OfertaDoGatilho {
   readonly producao: ProducaoDosDados;
+  readonly somenteColetados?: boolean;
   readonly dominiosDinamicos: ReadonlyMap<string, readonly string[]>;
   /** Como a tela nomeia os valores de cada dado (modalidades como "código — nome"). */
   readonly rotulosDinamicos?: ReadonlyMap<string, ReadonlyMap<string, string>>;
@@ -175,9 +177,18 @@ function calculadoConhecido(
 function ehCitavelNaFase(
   dado: DadoComFase,
   lugar: LugarDaExigencia,
-  { producao, camposDaRepeticao = new Set<string>() }: OfertaDoGatilho,
+  { producao, camposDaRepeticao = new Set<string>(), somenteColetados = false }: OfertaDoGatilho,
 ): boolean {
+  if (somenteColetados && !coletadoPelosFormularios(dado.codigo, producao)) return false;
   if (ehCampoDeMembro(dado) && !camposDaRepeticao.has(dado.codigo)) return false;
+  return ehDadoConhecidoNaFase(dado, lugar, producao);
+}
+
+function ehDadoConhecidoNaFase(
+  dado: DadoComFase,
+  lugar: LugarDaExigencia,
+  producao: ProducaoDosDados,
+): boolean {
   if (ehDadoCalculado(dado.binding))
     return (
       calculadoConhecido(dado, lugar.faseCodigo, producao) &&

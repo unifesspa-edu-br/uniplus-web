@@ -3,7 +3,10 @@ import { rotulosDeModalidade } from '@uniplus/shared-inscricao/formulario';
 import { Injectable, computed, inject } from '@angular/core';
 import { type UiComboboxGroup } from '@uniplus/shared-ui/components';
 
-import { type CondicaoGatilhoConfig } from '../../../processo-seletivo.models';
+import {
+  type CondicaoGatilhoConfig,
+  type ExigenciaDeDocumento,
+} from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import {
   clausulasDoGatilho,
@@ -12,6 +15,7 @@ import {
   dadosParaGatilho,
   recusasDeFaseDoGatilho,
   type DadoEscolhivel,
+  type OfertaDoGatilho,
 } from '../../../shared/gatilho-de-exigencia';
 import { type NomesDaOrientacao } from '../../../shared/orientacao-da-recusa-do-dado';
 import {
@@ -37,6 +41,7 @@ import type { RepeticaoDoDocumento } from '../tipos-da-conferencia';
 import { SEM_REPETICAO } from '../tipos-da-conferencia';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { repeticaoDoDocumentoNaFase } from './repeticao-do-documento-na-fase';
+import { ExigenciasJaPublicadas } from './exigencias-ja-publicadas';
 
 const SEM_ERROS: Readonly<Record<number, string>> = {};
 
@@ -51,6 +56,7 @@ const SEM_ERROS: Readonly<Record<number, string>> = {};
  */
 @Injectable()
 export class GatilhoDasExigenciasStore {
+  private readonly exigenciasJaPublicadas = inject(ExigenciasJaPublicadas, { optional: true });
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly catalogoDeDados = inject(CatalogoDeDados);
@@ -140,16 +146,28 @@ export class GatilhoDasExigenciasStore {
     const exigencia = this.exigencias.exigenciaDoDocumento(id);
     const grupo = this.exigencias.repeticaoDeclarada(id)?.grupo ?? null;
     const doGrupo = camposDaRepeticao(grupo, producao);
-    const erros = errosDasRecusas(recusasDeFaseDoGatilho(exigencia, producao, nomes, doGrupo));
-    const dados = dadosDoGatilhoNaFase(this.dadosDoFormulario(), exigencia, {
+    const oferta = this.ofertaDoGatilho(exigencia, producao, doGrupo);
+    const dados = dadosDoGatilhoNaFase(this.dadosDoFormulario(), exigencia, oferta);
+    return {
+      dados,
+      erros: errosDasRecusas(recusasDeFaseDoGatilho(exigencia, producao, nomes, doGrupo)),
+    };
+  }
+
+  private ofertaDoGatilho(
+    exigencia: ExigenciaDeDocumento,
+    producao: ProducaoDosDados,
+    camposDaRepeticao: ReadonlySet<string>,
+  ): OfertaDoGatilho {
+    return {
       producao,
       dominiosDinamicos: this.dominiosDoGatilho(),
       rotulosDinamicos: this.rotulosDoGatilho(),
       citados: exigencia.condicoes.map((condicao) => condicao.dado),
       condicoes: exigencia.condicoes,
-      camposDaRepeticao: doGrupo,
-    });
-    return { dados, erros };
+      camposDaRepeticao,
+      somenteColetados: this.exigenciasJaPublicadas !== null,
+    };
   }
 
   /**

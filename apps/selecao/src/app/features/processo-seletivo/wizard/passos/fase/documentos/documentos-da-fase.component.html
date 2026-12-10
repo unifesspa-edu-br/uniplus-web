@@ -1,4 +1,10 @@
-<h3 class="form-section__title">Documentos exigidos nesta fase</h3>
+<h3 class="form-section__title">
+  {{
+    exigenciasJaPublicadas
+      ? 'Documentos incluídos nesta retificação'
+      : 'Documentos exigidos nesta fase'
+  }}
+</h3>
 @if (!store.emConsulta()) {
   <p class="field__hint">
     Acrescente o que o candidato precisa entregar em {{ nomeDaFaseAberta() }}. As modalidades que
