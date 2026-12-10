@@ -28,6 +28,13 @@ const SEM_PROCESSO =
 const CONFIRMACAO_INDEFINIDA =
   'Não é possível saber se o edital foi registrado; use "Tentar novamente" para repetir a mesma confirmação.';
 
+export function editalEmEnvio(item: UploadItem | undefined): boolean {
+  return (
+    item !== undefined &&
+    ['iniciando', 'enviando', 'confirmando', 'verificando'].includes(item.fase)
+  );
+}
+
 type Iniciacao = IniciarEnvioDoDocumentoAPublicarDto;
 
 /**
@@ -84,15 +91,7 @@ export class EtapasDoEnvioDoEdital {
     () => this.store.draft().identificacao.uploads[0],
   );
   private readonly anexoConfirmado = computed(() => this.anexo()?.fase === 'confirmado');
-  private readonly anexoEmCurso = computed(() => {
-    const fase = this.anexo()?.fase;
-    return (
-      fase === 'iniciando' ||
-      fase === 'enviando' ||
-      fase === 'confirmando' ||
-      fase === 'verificando'
-    );
-  });
+  private readonly anexoEmCurso = computed(() => editalEmEnvio(this.anexo()));
 
   /**
    * O anexo fica indisponível enquanto qualquer gravação está em curso, depois de confirmado, e

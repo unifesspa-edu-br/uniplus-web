@@ -1,0 +1,49 @@
+@if (estado(); as atual) {
+  @if (atual.tipo === 'recusado') {
+    <div class="alert alert--danger" role="alert">
+      <sel-falha-da-api [problema]="atual.problema">
+        @if (
+          atual.problema.status === 428 &&
+          atual.problema.code === 'uniplus.selecao.precondicao_requerida'
+        ) {
+          <button class="btn btn--secondary" type="button" (click)="recarregar.emit()">
+            Recarregar o processo importado
+          </button>
+        }
+        @if (atual.problema.status === 503 && atual.problema.code === codigoEspera) {
+          <button
+            class="btn btn--secondary"
+            type="button"
+            [attr.aria-disabled]="indisponivel()"
+            (click)="repetir(botaoExcluir)"
+          >
+            Repetir a exclusão
+          </button>
+        }
+        @if (atual.problema.status === 409 && atual.problema.code === codigoJaPublicado) {
+          <sel-link-do-processo-ja-publicado [id]="id()" />
+        }
+      </sel-falha-da-api>
+    </div>
+  }
+}
+<div role="status">{{ excluindo() ? 'Excluindo o processo importado…' : '' }}</div>
+<button
+  #botaoExcluir
+  class="btn btn--danger"
+  type="button"
+  [attr.aria-disabled]="indisponivel()"
+  (click)="pedirConfirmacao()"
+>
+  Excluir
+</button>
+<ui-confirm-dialog
+  [visible]="estado().tipo === 'confirmando'"
+  heading="Excluir o processo importado?"
+  message="O processo importado e os arquivos anexados a ele serão apagados. Não há como recuperá-los."
+  confirmLabel="Excluir"
+  cancelLabel="Cancelar"
+  confirmVariant="danger"
+  (cancelled)="cancelar()"
+  (confirmed)="confirmar()"
+/>

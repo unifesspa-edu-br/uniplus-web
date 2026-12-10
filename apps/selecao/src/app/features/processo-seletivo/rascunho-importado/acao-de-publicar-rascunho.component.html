@@ -17,10 +17,8 @@
   @if (problema.status !== 412) {
     <div class="alert alert--danger" role="alert">
       <sel-falha-da-api [problema]="problemaParaExibicao(problema)">
-        @if (problema.code === 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado') {
-          <a [routerLink]="['/processo-seletivo', store.processoSeletivoId()]"
-            >Ver processo seletivo</a
-          >
+        @if (problema.code === codigoJaPublicado) {
+          <sel-link-do-processo-ja-publicado [id]="store.processoSeletivoId()" />
         }
       </sel-falha-da-api>
     </div>

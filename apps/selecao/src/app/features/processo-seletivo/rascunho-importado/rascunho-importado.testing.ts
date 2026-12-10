@@ -1,3 +1,4 @@
+import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -17,6 +18,7 @@ import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-ra
 
 export function provedoresDaPagina(validar: ReturnType<typeof vi.fn> = vi.fn(), carregando = true) {
   return [
+    { provide: RascunhosDeProcessosSeletivosApi, useValue: { excluir: vi.fn() } },
     provedorDoStore(),
     ...provedoresDaPublicacao(),
     provedorDoCatalogo(carregando),
@@ -44,15 +46,20 @@ function provedorDoStore() {
   return { provide: ProcessoSeletivoStore, useValue: storeSimulado() };
 }
 
+function draftSimulado() {
+  return { identificacao: { uploads: [] }, cronograma: {}, publicacao: { ato: {}, anexos: [] } };
+}
+
 function storeSimulado() {
   return {
     processoSeletivoId: signal(null),
     geracao: signal(0),
     salvando: signal(false),
+    operacaoEmAndamento: signal(false),
     reset: vi.fn(),
     totalDePassos: 10,
     goTo: vi.fn(),
-    draft: () => ({ cronograma: {}, publicacao: { ato: {}, anexos: [] } }),
+    draft: draftSimulado,
     processoForaDeRascunho: signal(false),
     patchSection: vi.fn(),
   };

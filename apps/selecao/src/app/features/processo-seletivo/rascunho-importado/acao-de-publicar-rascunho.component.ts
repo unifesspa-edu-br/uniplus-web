@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   RascunhosDeProcessosSeletivosApi,
@@ -32,16 +32,25 @@ import {
   PublicacaoDoProcesso,
 } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
+import {
+  CODIGO_JA_PUBLICADO,
+  LinkDoProcessoJaPublicadoComponent,
+} from './link-do-processo-ja-publicado.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 
 @Component({
   selector: 'sel-acao-de-publicar-rascunho',
-  imports: [DialogoDeConfirmacaoDaPublicacaoComponent, RouterLink, FalhaDaApiComponent],
+  imports: [
+    DialogoDeConfirmacaoDaPublicacaoComponent,
+    LinkDoProcessoJaPublicadoComponent,
+    FalhaDaApiComponent,
+  ],
   templateUrl: './acao-de-publicar-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AcaoDePublicarRascunhoComponent {
+  protected readonly codigoJaPublicado = CODIGO_JA_PUBLICADO;
   readonly impedido = input(false);
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);

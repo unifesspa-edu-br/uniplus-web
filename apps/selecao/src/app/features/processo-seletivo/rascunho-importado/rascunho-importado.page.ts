@@ -19,6 +19,7 @@ import {
   type EsquemasDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { DiagnosticoDaImportacaoComponent } from './diagnostico-da-importacao.component';
+import { ExclusaoDoRascunhoComponent } from './exclusao-do-rascunho.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
 import {
@@ -72,6 +73,7 @@ const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
     ConformidadeLegalComponent,
     AvisosDaRevisaoComponent,
     PublicacaoDoRascunhoComponent,
+    ExclusaoDoRascunhoComponent,
   ],
   providers: [
     RascunhoAbertoService,
@@ -99,6 +101,7 @@ export class RascunhoImportadoPage {
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
+  private readonly exclusao = viewChild(ExclusaoDoRascunhoComponent);
   protected readonly visualizacao = viewChild(VisualizacaoDoDocumentoComponent);
   readonly atoDigitadoPendente = atoDigitadoPendente(this.store);
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
@@ -188,11 +191,19 @@ export class RascunhoImportadoPage {
   }
   private avisoDeSaida(): string | null {
     const tipo = this.operacoes.envio().tipo;
-    if (this.store.processoForaDeRascunho() || tipo === 'aceita') return null;
-    if (this.store.salvando() || this.operacoes.aguardaConfirmacao()) {
+    if (this.saidaSemAviso(tipo)) return null;
+    if (
+      !this.exclusao()?.excluindo() &&
+      (this.store.salvando() || this.operacoes.aguardaConfirmacao())
+    ) {
       return AVISO_DE_PUBLICACAO_NAO_CONFIRMADA;
     }
     return this.atoDigitadoPendente() ? AVISO_DE_ATO_DIGITADO : null;
+  }
+  private saidaSemAviso(tipo: string): boolean {
+    return (
+      !!this.exclusao()?.excluido() || this.store.processoForaDeRascunho() || tipo === 'aceita'
+    );
   }
   private posicionarNaRevisao(): void {
     if (this.leitura.estado().tipo !== 'aberto') return;
@@ -222,6 +233,7 @@ export class RascunhoImportadoPage {
     }
   }
   protected carregar(): void {
-    if (!this.operacoes.aguardaConfirmacao()) this.leitura.carregar(this.id);
+    if (!this.store.salvando() && !this.operacoes.aguardaConfirmacao())
+      this.leitura.carregar(this.id);
   }
 }
