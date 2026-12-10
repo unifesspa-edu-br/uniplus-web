@@ -252,19 +252,19 @@ export class ExigenciasDaFaseStore {
       return;
     }
 
-    this.acrescentarExigencia(id, fase.codigo, exigencias);
+    this.acrescentarExigencia(id);
   }
 
-  private acrescentarExigencia(
-    id: string,
-    faseCodigo: string,
-    exigencias: ExigenciasDoRascunho,
-  ): void {
+  acrescentarExigencia(id: string): string | null {
+    const fase = this.faseDoRascunho();
+    if (fase === null) return null;
     const tipo = this.catalogoDeDocumentos.tipoDocumentoPorId().get(id);
-    this.store.patchSection(
-      'documentos',
-      comExigenciaSemGrupo(exigencias, exigenciaNova(id, faseCodigo, tipo)),
+    const documentos = comExigenciaSemGrupo(
+      this.store.draft().documentos,
+      exigenciaNova(id, fase.codigo, tipo),
     );
+    this.store.patchSection('documentos', documentos);
+    return documentos.regrasDeComprovacao.at(-1)?.identificadorNoRascunho ?? null;
   }
 
   private removerExigencia(id: string, faseCodigo: string, exigencias: ExigenciasDoRascunho): void {

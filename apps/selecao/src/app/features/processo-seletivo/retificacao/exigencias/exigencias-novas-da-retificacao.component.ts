@@ -1,12 +1,5 @@
 import { FALHA_DA_CONVERSAO } from './textos-das-exigencias';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { ProcessoSeletivoStore } from '../../wizard/processo-seletivo.store';
 import { rascunhoInicial } from '../../wizard/rascunho-inicial';
 import { hidratarDraft } from '../../wizard/shared/hidratacao';
@@ -22,21 +15,13 @@ import { FaseEmEdicao } from '../../wizard/passos/fase/fase-em-edicao';
 import { DocumentosDaFaseComponent } from '../../wizard/passos/fase/documentos/documentos-da-fase.component';
 import { ExigenciasDaFaseStore } from '../../wizard/passos/fase/documentos/exigencias-da-fase.store';
 import { GatilhoDasExigenciasStore } from '../../wizard/passos/fase/documentos/gatilho-das-exigencias.store';
-import { ExigenciasJaPublicadas } from '../../wizard/passos/fase/documentos/exigencias-ja-publicadas';
+import { InclusaoNaRetificacao } from '../../wizard/passos/fase/documentos/inclusao-na-retificacao';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
-import { tiposPublicadosPorFase } from './tipos-publicados-por-fase';
 import { ConversaoDasExigenciasNovas } from './conversao-das-exigencias-novas.service';
 import { substituirNovasExigencias } from './alteracoes-das-exigencias';
 import { RecusasDaPublicacao } from '../../wizard/shared/recusas/recusas-da-publicacao.service';
 import { NumeracaoDasRespostasRecusadas } from '../../wizard/shared/recusas/numeracao-das-respostas-recusadas';
-
-function publicadas() {
-  const edicao = inject(RetificacaoEmEdicao);
-  return computed(() =>
-    tiposPublicadosPorFase(edicao.base()?.documento, edicao.alteracoesDasExigencias()),
-  );
-}
 
 @Component({
   selector: 'sel-exigencias-novas-da-retificacao',
@@ -54,7 +39,7 @@ function publicadas() {
     RecusasDaPublicacao,
     NumeracaoDasRespostasRecusadas,
     RecusasDaPublicacaoNoCronograma,
-    { provide: ExigenciasJaPublicadas, useFactory: publicadas },
+    { provide: InclusaoNaRetificacao, useValue: true },
   ],
   templateUrl: './exigencias-novas-da-retificacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

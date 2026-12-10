@@ -12,7 +12,7 @@ import { provideApiDosTiposDeDecisao } from '../../wizard/shared/decisoes-da-fas
 import { dtoComCronograma } from '../../wizard/shared/hidratacao.testing';
 import { faseDoServidor } from '../../wizard/shared/cronograma-do-servidor.testing';
 import { comDocumentosExigidos } from '../../wizard/documento/exigencias/exigencias.testing';
-import { ExigenciasJaPublicadas } from '../../wizard/passos/fase/documentos/exigencias-ja-publicadas';
+import { InclusaoNaRetificacao } from '../../wizard/passos/fase/documentos/inclusao-na-retificacao';
 import { retirarExigencia } from './alteracoes-das-exigencias';
 import { DocumentosDaFaseComponent } from '../../wizard/passos/fase/documentos/documentos-da-fase.component';
 import { ProcessoSeletivoStore } from '../../wizard/processo-seletivo.store';
@@ -124,16 +124,23 @@ describe('Editor de exigências novas da retificação', () => {
     }
   });
 
-  it('atualiza os tipos publicados sem recriar o editor', () => {
+  it('mantém o tipo publicado disponível na retificação', () => {
     const { tela, edicao } = montar();
-    expect(
-      tela.debugElement.injector.get(ExigenciasJaPublicadas)().get('HOMOLOGACAO_INSCRICOES'),
-    ).toEqual(['OUTRO']);
-    edicao.alterarExigencias((atuais) => retirarExigencia(atuais, 'publicada'));
+    const injetor = tela.debugElement.injector;
+    expect(injetor.get(InclusaoNaRetificacao)).toBe(true);
+    injetor.get(FaseEmEdicao).faseAberta.set('tipo-fase-homologacao');
+    const catalogo = injetor.get(CatalogoDeDocumentos);
+    catalogo.tiposDocumento.set([{ ...TIPOS_DOCUMENTO[0], codigo: 'OUTRO' }]);
     tela.detectChanges();
-    expect(
-      tela.debugElement.injector.get(ExigenciasJaPublicadas)().get('HOMOLOGACAO_INSCRICOES'),
-    ).toEqual([]);
+    const editor = tela.debugElement.query(By.directive(DocumentosDaFaseComponent))
+      .componentInstance as DocumentosDaFaseComponent;
+    expect(editor.documentosDisponiveis().flatMap((grupo) => grupo.options)).toContainEqual(
+      expect.objectContaining({ value: TIPOS_DOCUMENTO[0].id }),
+    );
+    edicao.alterarExigencias((atuais) => retirarExigencia(atuais, 'publicada'));
+    expect(editor.documentosDisponiveis().flatMap((grupo) => grupo.options)).toContainEqual(
+      expect.objectContaining({ value: TIPOS_DOCUMENTO[0].id }),
+    );
   });
 
   it('preserva a fase escolhida ao recriar e limpa ao descartar', () => {
