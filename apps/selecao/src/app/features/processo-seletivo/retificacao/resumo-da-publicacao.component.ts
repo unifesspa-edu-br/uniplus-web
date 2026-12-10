@@ -1,7 +1,7 @@
 import { eCampoDeCiclo, indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ehFalhaDoCliente, type ProblemDetails } from '@uniplus/shared-core/http';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
 import type { FaltaDoCampo } from './falta-do-campo';
@@ -102,7 +102,6 @@ export class ResumoDaPublicacaoComponent {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
   }
   protected falhaComOsTextosDasExigencias(falha: ProblemDetails): ProblemDetails {
-    if (ehFalhaDoCliente(falha)) return { ...falha, code: '' };
     return {
       ...falha,
       errors: falha.errors?.map((erro) => {

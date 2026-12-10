@@ -1,4 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { TestBed } from '@angular/core/testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -111,7 +112,7 @@ describe('Releitura da versão vigente', () => {
     expect(await relendo).toMatchObject({
       resultado: 'falha',
       problema: {
-        title: 'A configuração vigente chegou sem a identificação da versão. Tente novamente.',
+        title: MENSAGEM_SEM_RESPOSTA,
       },
     });
     expect(edicao.base()).toBe(base);

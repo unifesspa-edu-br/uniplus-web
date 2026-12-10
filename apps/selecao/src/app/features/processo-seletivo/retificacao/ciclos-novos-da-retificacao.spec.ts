@@ -118,7 +118,7 @@ describe('Ciclos na página', () => {
     http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`).flush(
       {
         title: 'Confira',
-        code: 'recusa',
+        code: 'uniplus.selecao.recusa',
         status: 422,
         errors: [
           {
@@ -168,7 +168,7 @@ describe('Ciclos na página', () => {
     primeira.flush(
       {
         title: 'Confira',
-        code: 'recusa',
+        code: 'uniplus.selecao.recusa',
         status: 422,
         errors: [
           {

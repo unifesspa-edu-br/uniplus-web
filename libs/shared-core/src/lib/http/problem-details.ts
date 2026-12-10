@@ -60,6 +60,8 @@ export interface LegalReference {
   readonly url?: string;
 }
 
+export const PREFIXO_DOS_CODIGOS_DO_CLIENTE = 'uniplus.client.';
+
 /**
  * Códigos sintéticos gerados pelo cliente quando não há `ProblemDetails` real
  * (falha de rede, body fora do contrato). Mantidos no namespace `uniplus.client.*`

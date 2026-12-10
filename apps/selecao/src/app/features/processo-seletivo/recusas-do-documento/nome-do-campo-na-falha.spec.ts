@@ -6,9 +6,9 @@ describe('nome do campo na falha da API', () => {
   it('traduz campos conhecidos e preserva os demais e suas recusas', () => {
     const tela = TestBed.createComponent(FalhaDaApiComponent);
     tela.componentRef.setInput('problema', {
-      type: 'https://exemplo.org/erros/problema',
+      type: 'https://exemplo.org/erros/uniplus.selecao.problema',
       title: 'Confira os dados',
-      code: 'problema',
+      code: 'uniplus.selecao.problema',
       status: 422,
       errors: [
         { field: '/cronograma/fases/1/fim', code: 'primeira', message: 'Data recusada' },

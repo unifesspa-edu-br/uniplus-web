@@ -39,10 +39,10 @@ const legal = {
   avisos: [],
 };
 const recusa = {
-  type: 'https://exemplo.test/falha',
+  type: 'https://exemplo.test/uniplus.selecao.falha',
   title: 'Conformidade indisponível',
   detail: 'Detalhe integral',
-  code: 'falha',
+  code: 'uniplus.selecao.falha',
   traceId: '',
   status: 503,
 };
@@ -165,8 +165,10 @@ describe('conferência do rascunho', () => {
     tela.detectChanges();
     const elemento = tela.nativeElement as HTMLElement;
     expect(elemento.textContent).toContain('Detalhe integral');
-    expect(elemento.textContent).toContain('falha');
-    expect(elemento.querySelector('a[href="https://exemplo.test/falha"]')).not.toBeNull();
+    expect(elemento.textContent).toContain('uniplus.selecao.falha');
+    expect(
+      elemento.querySelector('a[href="https://exemplo.test/uniplus.selecao.falha"]'),
+    ).not.toBeNull();
     http.verify();
   });
   it('relê o documento e os diagnósticos ao recarregar uma revisão divergente', async () => {

@@ -1,3 +1,4 @@
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { HttpHeaders } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -50,7 +51,11 @@ function prepararFalhasEmPaginasDiferentes(): void {
     .mockReturnValueOnce(of(sucesso([item], '</colecao?cursor=proximo>; rel="next"')))
     .mockReturnValue(of(sucesso([outro])));
   obter.mockImplementation((id: string) =>
-    of(id === 'unidade-1' ? falha(503, 'unidade.indisponivel') : falha(403, 'unidade.negada')),
+    of(
+      id === 'unidade-1'
+        ? falha(503, 'uniplus.unidade.indisponivel')
+        : falha(403, 'uniplus.unidade.negada'),
+    ),
   );
 }
 
@@ -130,6 +135,14 @@ describe('RascunhosImportadosComponent', () => {
     expect(fixture.nativeElement.querySelector('tbody tr')).not.toBeNull();
   });
 
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.erro', 'Falha na leitura'],
+  ])('escolhe o texto da lista: %s', (code, esperado) => {
+    listar.mockReturnValue(of(falha(503, code)));
+    expect(montar().nativeElement.textContent).toContain(esperado);
+  });
+
   it('mostra a falha e permite tentar de novo', async () => {
     listar
       .mockReturnValueOnce(of(falha(503, 'uniplus.indisponivel')))
@@ -154,15 +167,15 @@ describe('RascunhosImportadosComponent', () => {
     (fixture.nativeElement.querySelector('[data-pager="next"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     const tela = fixture.nativeElement as HTMLElement;
-    expect(tela.textContent).toContain('unidade.indisponivel');
-    expect(tela.textContent).toContain('unidade.negada');
+    expect(tela.textContent).toContain('uniplus.unidade.indisponivel');
+    expect(tela.textContent).toContain('uniplus.unidade.negada');
     recuperarUnidades();
     tentarNovamente(tela);
     fixture.detectChanges();
     expect(obter).toHaveBeenCalledWith('unidade-1');
     expect(obter.mock.calls.filter(([id]) => id === 'unidade-1')).toHaveLength(2);
-    expect(tela.textContent).not.toContain('unidade.indisponivel');
-    expect(tela.textContent).not.toContain('unidade.negada');
+    expect(tela.textContent).not.toContain('uniplus.unidade.indisponivel');
+    expect(tela.textContent).not.toContain('uniplus.unidade.negada');
   });
 
   it.each([
@@ -180,7 +193,7 @@ describe('RascunhosImportadosComponent', () => {
     expect(fixture.nativeElement.textContent).toContain(codigo);
   });
   it('não repete a mesma recusa após três novas tentativas', () => {
-    listar.mockReturnValue(of(falha(503, 'indisponivel')));
+    listar.mockReturnValue(of(falha(503, 'uniplus.selecao.indisponivel')));
     const fixture = montar();
     const tela = fixture.nativeElement as HTMLElement;
     for (let indice = 0; indice < 3; indice++) {
@@ -192,7 +205,7 @@ describe('RascunhosImportadosComponent', () => {
 
   it('não repete a mesma recusa de unidade após três novas tentativas', () => {
     listar.mockReturnValue(of(sucesso([item])));
-    obter.mockReturnValue(of(falha(503, 'indisponivel')));
+    obter.mockReturnValue(of(falha(503, 'uniplus.selecao.indisponivel')));
     const fixture = montar();
     const tela = fixture.nativeElement as HTMLElement;
     for (let indice = 0; indice < 3; indice++) {
@@ -205,17 +218,27 @@ describe('RascunhosImportadosComponent', () => {
   it('reúne recusas iguais de unidades e preserva detalhes diferentes', () => {
     const outro = { ...item, id: 'outro', unidadeAdministradoraOrigemId: 'unidade-2' };
     listar.mockReturnValue(of(sucesso([item, outro])));
-    obter.mockReturnValue(of(falha(503, 'indisponivel')));
+    obter.mockReturnValue(of(falha(503, 'uniplus.selecao.indisponivel')));
     const fixture = montar();
     const tela = fixture.nativeElement as HTMLElement;
     expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(1);
+  });
+
+  it('reúne falhas externas diferentes de duas unidades em um aviso', () => {
+    const outro = { ...item, id: 'outro', unidadeAdministradoraOrigemId: 'unidade-2' };
+    listar.mockReturnValue(of(sucesso([item, outro])));
+    obter.mockImplementation((id: string) => of(falha(500, `externo.${id}`)));
+    const tela = montar().nativeElement as HTMLElement;
+    expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(tela.textContent?.split(MENSAGEM_SEM_RESPOSTA)).toHaveLength(2);
+    expect(tela.textContent).not.toContain('Falha na leitura');
   });
 
   it('preserva recusas com detalhes diferentes de duas unidades', () => {
     const outro = { ...item, id: 'outro', unidadeAdministradoraOrigemId: 'unidade-2' };
     listar.mockReturnValue(of(sucesso([item, outro])));
     obter.mockImplementation((id: string) => {
-      const resultado = falha(503, 'indisponivel');
+      const resultado = falha(503, 'uniplus.selecao.indisponivel');
       return of({ ...resultado, problem: { ...resultado.problem, detail: id } });
     });
     const tela = montar().nativeElement as HTMLElement;
@@ -224,16 +247,21 @@ describe('RascunhosImportadosComponent', () => {
 
   it('a falha já avisada oculta apenas a lista e preserva a unidade', () => {
     listar.mockReturnValue(of(sucesso([item])));
-    obter.mockReturnValue(of(falha(503, 'indisponivel')));
+    obter.mockReturnValue(of(falha(503, 'uniplus.selecao.indisponivel')));
     const fixture = montar();
-    fixture.componentRef.setInput('falhaJaAvisada', falha(503, 'indisponivel').problem);
+    fixture.componentRef.setInput(
+      'falhaJaAvisada',
+      falha(503, 'uniplus.selecao.indisponivel').problem,
+    );
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('[role="alert"]')).toHaveLength(1);
   });
 
   it('anuncia o assunto dos rascunhos durante a nova tentativa', () => {
     const pendente = new Subject<ReturnType<typeof falha>>();
-    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(pendente);
+    listar
+      .mockReturnValueOnce(of(falha(503, 'uniplus.selecao.indisponivel')))
+      .mockReturnValue(pendente);
     const fixture = montar();
     tentarNovamente(fixture.nativeElement as HTMLElement);
     fixture.detectChanges();
@@ -242,7 +270,9 @@ describe('RascunhosImportadosComponent', () => {
 
   it('mantém o botão focável durante a leitura e anuncia outra falha', async () => {
     const resposta = new Subject<ReturnType<typeof falha>>();
-    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(resposta);
+    listar
+      .mockReturnValueOnce(of(falha(503, 'uniplus.selecao.indisponivel')))
+      .mockReturnValue(resposta);
     const fixture = montar();
     const tela = fixture.nativeElement as HTMLElement;
     const botao = tela.querySelector('button') as HTMLButtonElement;
@@ -250,14 +280,16 @@ describe('RascunhosImportadosComponent', () => {
     fixture.detectChanges();
     expect(botao.disabled).toBe(false);
     expect(botao.getAttribute('aria-disabled')).toBe('true');
-    resposta.next(falha(503, 'indisponivel'));
+    resposta.next(falha(503, 'uniplus.selecao.indisponivel'));
     fixture.detectChanges();
     await new Promise((resolver) => setTimeout(resolver, 0));
     fixture.detectChanges();
     expect(tela.querySelector('[role="status"]')?.textContent).toContain('também falhou');
   });
   it('leva o foco para fora do corpo quando a seção desaparece', async () => {
-    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(of(sucesso([])));
+    listar
+      .mockReturnValueOnce(of(falha(503, 'uniplus.selecao.indisponivel')))
+      .mockReturnValue(of(sucesso([])));
     const principal = document.createElement('main');
     principal.tabIndex = -1;
     document.body.append(principal);
@@ -284,7 +316,9 @@ describe('RascunhosImportadosComponent', () => {
           headers: HttpHeaders;
         }
     >();
-    listar.mockReturnValueOnce(of(falha(503, 'indisponivel'))).mockReturnValue(of(sucesso([item])));
+    listar
+      .mockReturnValueOnce(of(falha(503, 'uniplus.selecao.indisponivel')))
+      .mockReturnValue(of(sucesso([item])));
     obter.mockReturnValue(unidade);
     const fixture = montar();
     document.body.append(fixture.nativeElement as HTMLElement);
@@ -307,7 +341,7 @@ describe('RascunhosImportadosComponent', () => {
     (fixture.nativeElement as HTMLElement).remove();
   });
   it('oculta a falha da lista já avisada sem ocultar a falha igual da unidade', () => {
-    const recusa = falha(503, 'indisponivel');
+    const recusa = falha(503, 'uniplus.selecao.indisponivel');
     listar
       .mockReturnValueOnce(of(sucesso([item], '</colecao?cursor=proximo>; rel="next"')))
       .mockReturnValue(of(recusa));
@@ -317,6 +351,6 @@ describe('RascunhosImportadosComponent', () => {
     fixture.componentRef.setInput('falhaJaAvisada', recusa.problem);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('[role="alert"]')).toHaveLength(1);
-    expect(fixture.nativeElement.textContent).toContain('indisponivel');
+    expect(fixture.nativeElement.textContent).toContain('uniplus.selecao.indisponivel');
   });
 });

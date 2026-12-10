@@ -9,7 +9,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ProblemDetails,
+  ProblemI18nService,
+  textoDoServidorPodeSerExibido,
+  tituloDaFalhaParaExibir,
+} from '@uniplus/shared-core/http';
 import { AtoNormativoDto, AtosApi } from '@uniplus/shared-data/publicacoes';
 import {
   ProcessoSeletivoDto,
@@ -250,7 +255,7 @@ export class PublicacaoDoProcesso {
     const semResposta = publicacaoSemRespostaConclusiva(problem);
     this.store.publicacaoNaoConfirmada.set(semResposta);
     if (ehGeoIndisponivel(problem)) return recusaDoServidor(problem, [MENSAGEM_GEO_INDISPONIVEL]);
-    const titulo = this.problemI18n.resolve(problem).title;
+    const titulo = tituloDaFalhaParaExibir(problem);
     if (!semResposta) this.registrarRecusaConclusiva(problem, titulo);
     return recusaDoServidor(problem, [titulo]);
   }
@@ -261,7 +266,10 @@ export class PublicacaoDoProcesso {
    * reler o checklist agora não diz se a publicação chegou a ser executada.
    */
   private registrarRecusaConclusiva(problem: ProblemDetails, titulo: string): void {
-    this.recusasDoServidor.registrar(problem, titulo);
+    const paraRegistro = textoDoServidorPodeSerExibido(problem)
+      ? problem
+      : { ...problem, errors: [], pendencias: [], obrigatoriedadesReprovadas: [] };
+    this.recusasDoServidor.registrar(paraRegistro, titulo);
     void this.conferencia.atualizar();
     void this.listaDeAnexos.reler();
   }

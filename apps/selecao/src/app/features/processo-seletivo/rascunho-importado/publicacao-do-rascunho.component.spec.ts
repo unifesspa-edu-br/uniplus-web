@@ -1,3 +1,4 @@
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -34,21 +35,21 @@ class AcaoSimulada {
 }
 
 const problema = {
-  type: 'https://exemplo.test/RECUSADO',
+  type: 'https://exemplo.test/uniplus.selecao.recusado',
   title: 'Acesso recusado',
   detail: 'Detalhe completo',
-  code: 'RECUSADO',
+  code: 'uniplus.selecao.recusado',
   status: 403,
   traceId: '',
 };
 
-async function montar(status: number, permissao = true) {
+async function montar(status: number, permissao = true, code = problema.code) {
   const listarDocumentos = vi
     .fn()
     .mockResolvedValue(
       status === 200
         ? { ok: true, data: [], headers: new HttpHeaders() }
-        : { ok: false, status, problem: { ...problema, status } },
+        : { ok: false, status, problem: { ...problema, status, code } },
     );
   const projetarSecao = vi.fn();
   const documentosParaEscolha = signal([]);
@@ -94,6 +95,14 @@ async function montar(status: number, permissao = true) {
 }
 
 describe('permissão para publicação do rascunho', () => {
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.recusado', problema.title],
+  ])('escolhe o texto da falha: %s', async (code, esperado) => {
+    const { tela } = await montar(503, true, code);
+    expect(tela.nativeElement.textContent).toContain(esperado);
+  });
+
   it('mostra as seções e preenche os documentos ao receber 200', async () => {
     const { tela, projetarSecao } = await montar(200);
     const elemento = tela.nativeElement as HTMLElement;
@@ -109,12 +118,18 @@ describe('permissão para publicação do rascunho', () => {
       'Você pode conferir este rascunho, mas não publicar nesta unidade.',
     );
   });
+  it('mostra a mensagem padrão para 404 de fora do Uni+', async () => {
+    const { tela } = await montar(404, true, 'externo.erro');
+    expect(tela.nativeElement.textContent).toContain(MENSAGEM_SEM_RESPOSTA);
+    expect(tela.nativeElement.textContent).not.toContain('não publicar nesta unidade');
+    expect(tela.nativeElement.textContent).not.toContain(problema.title);
+  });
   it('mostra a recusa completa ao receber 403', async () => {
     const { tela } = await montar(403);
     expect(tela.nativeElement.textContent).toContain('Detalhe completo');
-    expect(tela.nativeElement.textContent).toContain('RECUSADO');
+    expect(tela.nativeElement.textContent).toContain('uniplus.selecao.recusado');
     expect(
-      tela.nativeElement.querySelector('a[href="https://exemplo.test/RECUSADO"]'),
+      tela.nativeElement.querySelector('a[href="https://exemplo.test/uniplus.selecao.recusado"]'),
     ).not.toBeNull();
   });
   it.each([0, 500])('permite tentar novamente após falha %s', async (status) => {

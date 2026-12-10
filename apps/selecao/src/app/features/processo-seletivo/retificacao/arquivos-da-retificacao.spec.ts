@@ -1,3 +1,4 @@
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -40,7 +41,25 @@ beforeEach(() => {
   });
 });
 
+function problemaNaConsulta(code: string) {
+  return { title: 'Falha na consulta', code, type: 'about:blank', status: 503, traceId: '' };
+}
+
 describe('arquivos da retificação', () => {
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.consulta.falhou', 'Falha na consulta'],
+  ])('escolhe o texto da leitura: %s', async (code, esperado) => {
+    const problem = problemaNaConsulta(code);
+    snapshot.obterSnapshotVigente.mockReturnValue(of({ ok: false, problem }));
+    const fixture = TestBed.createComponent(ArquivosDaRetificacaoComponent);
+    fixture.componentRef.setInput('processoSeletivoId', 'processo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(esperado);
+  });
+
   it('mantém por padrão e conserva a identidade dos anexos ao alterar', async () => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
@@ -170,8 +189,8 @@ describe('arquivos da retificação', () => {
     const problema = {
       title: 'Falha na consulta',
       detail: 'Detalhe da consulta',
-      code: 'consulta.falhou',
-      type: 'https://exemplo.org/erros/consulta.falhou',
+      code: 'uniplus.consulta.falhou',
+      type: 'https://exemplo.org/erros/uniplus.consulta.falhou',
       status: 500,
       traceId: '',
     };
@@ -183,7 +202,7 @@ describe('arquivos da retificação', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Falha na consulta');
     expect(fixture.nativeElement.textContent).toContain('Detalhe da consulta');
-    expect(fixture.nativeElement.textContent).toContain('consulta.falhou');
+    expect(fixture.nativeElement.textContent).toContain('uniplus.consulta.falhou');
     expect(fixture.nativeElement.querySelector('a')?.href).toBe(problema.type);
     snapshot.obterSnapshotVigente.mockReturnValue(of({ ok: true, data: { atoId: 'ausente' } }));
     await TestBed.inject(ArquivosDaRetificacao).lerAnexosDaVersaoVigente('processo');

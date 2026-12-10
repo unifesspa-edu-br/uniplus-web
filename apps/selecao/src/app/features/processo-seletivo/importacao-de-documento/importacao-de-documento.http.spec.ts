@@ -9,6 +9,7 @@ import { provideRouter, Router } from '@angular/router';
 import { AceitesPendentes } from '@uniplus/shared-auth/bootstrap';
 import {
   apiResultInterceptor,
+  MENSAGEM_SEM_RESPOSTA,
   RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
 } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
@@ -124,6 +125,16 @@ async function verificarAcessibilidade(fixture: Fixture) {
 }
 
 describe('importação de documento', () => {
+  it.each([
+    ['externo.erro', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.erro', 'Recusado'],
+  ])('escolhe o texto da importação: %s', async (code, esperado) => {
+    const { fixture, http } = montar();
+    escolher(fixture);
+    responderComProblema(await esperarPedido(http), 503, code);
+    await esperarTexto(fixture, esperado);
+  });
+
   it('envia a string exata com os cabeçalhos JSON e chave', async () => {
     const { fixture, http } = montar();
     escolher(fixture);
@@ -167,11 +178,11 @@ describe('importação de documento', () => {
   it('mostra a falha junto da mensagem de envio incerto', async () => {
     const { fixture, http } = montar();
     escolher(fixture);
-    responderComProblema(await esperarPedido(http), 503, 'indisponivel');
+    responderComProblema(await esperarPedido(http), 503, 'uniplus.selecao.indisponivel');
     await esperarTexto(fixture, 'Não foi possível saber se o rascunho foi criado');
     expect(fixture.nativeElement.textContent).toContain('Tentar de novo');
     expect(fixture.nativeElement.textContent).toContain('Recusado');
-    expect(fixture.nativeElement.textContent).toContain('indisponivel');
+    expect(fixture.nativeElement.textContent).toContain('uniplus.selecao.indisponivel');
   });
 
   it('solicita aceite pendente e mostra a recusa sem navegar', async () => {
@@ -229,7 +240,7 @@ describe('importação de documento', () => {
     const { fixture, http } = montar();
     escolher(fixture);
     const errors = criarCausas();
-    responderComProblema(await esperarPedido(http), 422, 'recusado', errors);
+    responderComProblema(await esperarPedido(http), 422, 'uniplus.selecao.recusado', errors);
     await esperarTexto(fixture, 'Erro tres');
     expect(causasDaTela(fixture)).toEqual([
       ['Ponto do documento: /um', 'um', 'https://exemplo.test/um'],
@@ -242,10 +253,10 @@ describe('importação de documento', () => {
   it('apresenta o código e a página da recusa de arquivo grande', async () => {
     const { fixture, http } = montar();
     escolher(fixture);
-    responderComProblema(await esperarPedido(http), 413, 'arquivo_grande');
-    await esperarTexto(fixture, 'arquivo_grande');
+    responderComProblema(await esperarPedido(http), 413, 'uniplus.selecao.arquivo_grande');
+    await esperarTexto(fixture, 'uniplus.selecao.arquivo_grande');
     expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe(
-      'https://exemplo.test/arquivo_grande',
+      'https://exemplo.test/uniplus.selecao.arquivo_grande',
     );
   });
 

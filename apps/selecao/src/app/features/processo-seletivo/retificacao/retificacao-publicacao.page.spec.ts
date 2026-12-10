@@ -254,7 +254,7 @@ describe('publicação da retificação', () => {
         type: 'about:blank',
         traceId: '',
         title: 'Confira os dados',
-        code: 'recusa',
+        code: 'uniplus.selecao.recusa',
         status: 422,
         errors: [
           { field: 'motivo', code: 'motivo_invalido', message: 'Motivo recusado' },

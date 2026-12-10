@@ -40,7 +40,10 @@
 'impedido') {
 <sel-falha-da-api [problema]="estadoDaPermissao.problema" />
 } @else if (estadoDaPermissao.estado === 'naoConfirmado') {
-<ui-alert variant="warning">{{ textoNaoConfirmado }}</ui-alert>
+<ui-alert variant="warning">
+  {{ textoNaoConfirmado }}
+  <sel-falha-da-api [problema]="estadoDaPermissao.problema" />
+</ui-alert>
 <button type="button" class="btn btn--secondary" (click)="permissao.tentarDeNovo()">
   Tentar de novo
 </button>

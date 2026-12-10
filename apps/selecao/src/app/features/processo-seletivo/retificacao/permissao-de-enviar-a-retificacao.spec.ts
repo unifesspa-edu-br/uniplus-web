@@ -21,7 +21,7 @@ import { PermissaoDeEnviarARetificacao } from './permissao-de-enviar-a-retificac
 
 type Resposta = ApiResult<readonly DocumentoAPublicarDto[]>;
 
-function problema(status: number, code = 'recusa'): ProblemDetails {
+function problema(status: number, code = 'uniplus.selecao.recusa'): ProblemDetails {
   return {
     type: 'about:blank',
     title: 'Recusa',
@@ -119,6 +119,13 @@ describe('PermissaoDeEnviarARetificacao', () => {
     expect(permissao.estado()).toEqual({ estado: 'semPermissao' });
   });
 
+  it('não confirma a permissão para 404 de fora do Uni+', () => {
+    iniciar();
+    const falha = problema(404, 'externo.erro');
+    recusar(0, falha);
+    expect(permissao.estado()).toEqual({ estado: 'naoConfirmado', problema: falha });
+  });
+
   it.each([403, 401, 422])('preserva a recusa completa de status %i', (status) => {
     iniciar();
     const falha = { ...problema(status), pendencias: ['Termo pendente'] };
@@ -129,7 +136,7 @@ describe('PermissaoDeEnviarARetificacao', () => {
 
   it.each([0, 500, 503])('não confirma e preserva o problema de status %i', (status) => {
     iniciar();
-    const falha = problema(status);
+    const falha = problema(status, status === 0 ? CLIENT_PROBLEM_CODES.NETWORK_ERROR : undefined);
     recusar(0, falha);
     expect(permissao.estado()).toEqual({ estado: 'naoConfirmado', problema: falha });
   });

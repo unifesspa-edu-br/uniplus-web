@@ -2,7 +2,9 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { catchError, defaultIfEmpty, defer, of, take } from 'rxjs';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
-  CLIENT_PROBLEM_CODES,
+  ehFalhaDoServidor,
+  problemaInesperado,
+  textoDoServidorPodeSerExibido,
   comRecusaDePermissaoTratadaNaChamada,
   type ApiResult,
   type ProblemDetails,
@@ -11,7 +13,6 @@ import {
   DocumentosEAtosDoProcessoApi,
   type DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
-import { problemaDeRespostaInesperada } from './problema-de-resposta-inesperada';
 
 export const TEXTO_SEM_PERMISSAO_DE_ENVIAR_A_RETIFICACAO =
   'Você pode preencher e conferir esta retificação, mas não enviá-la: o envio exige a permissão de publicar o processo na unidade responsável. O que você preencher não é gravado nem passa para outra pessoa.';
@@ -67,7 +68,7 @@ export class PermissaoDeEnviarARetificacao {
   ) {
     this.estadoInterno.set({ estado: 'conferindo' });
     if (estado === 'indisponivel') {
-      this.estadoInterno.set({ estado: 'naoConfirmado', problema: problemaInesperado() });
+      this.estadoInterno.set({ estado: 'naoConfirmado', problema: problemaInesperado(0) });
     } else if (estado === 'carregada' && !temPermissao) {
       this.estadoInterno.set({ estado: 'semPermissao' });
     } else if (estado === 'carregada') {
@@ -96,19 +97,15 @@ export class PermissaoDeEnviarARetificacao {
 function desfecho(
   resposta: ApiResult<readonly DocumentoAPublicarDto[]> | null,
 ): EstadoDaPermissaoDeEnviarARetificacao {
-  if (resposta === null) return { estado: 'naoConfirmado', problema: problemaInesperado() };
+  if (resposta === null) return { estado: 'naoConfirmado', problema: problemaInesperado(0) };
   if (resposta.ok) {
     return resposta.status === 200 && Array.isArray(resposta.data)
       ? { estado: 'pode' }
       : { estado: 'naoConfirmado', problema: problemaInesperado(resposta.status) };
   }
   const { status, problem: problema } = resposta;
-  if (problema.code === CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE || status === 0 || status >= 500) {
+  if (!textoDoServidorPodeSerExibido(problema) || ehFalhaDoServidor(status)) {
     return { estado: 'naoConfirmado', problema };
   }
   return status === 404 ? { estado: 'semPermissao' } : { estado: 'impedido', problema };
-}
-
-function problemaInesperado(status = 0): ProblemDetails {
-  return problemaDeRespostaInesperada('Não foi possível conferir a permissão.', status);
 }

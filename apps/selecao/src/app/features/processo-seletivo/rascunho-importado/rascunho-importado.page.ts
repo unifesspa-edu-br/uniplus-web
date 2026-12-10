@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { textoDoServidorPodeSerExibido } from '@uniplus/shared-core/http';
 import {
   carregarEsquemasDoDocumento,
   type EsquemasDoDocumento,
@@ -89,6 +90,7 @@ const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
   templateUrl: './rascunho-importado.page.html',
 })
 export class RascunhoImportadoPage {
+  protected readonly textoDoServidorPodeSerExibido = textoDoServidorPodeSerExibido;
   protected readonly tituloDaFalhaDaProntidao = TITULO_DA_FALHA_DA_PRONTIDAO;
   protected readonly mensagemDeRascunhoDesatualizado = MENSAGEM_DE_RASCUNHO_DESATUALIZADO;
   protected readonly leitura = inject(RascunhoAbertoService);

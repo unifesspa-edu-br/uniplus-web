@@ -1,3 +1,4 @@
+import { FORMATO_DO_CODIGO } from './erro-do-uniplus';
 import { CLIENT_PROBLEM_CODES, type ProblemDetails } from './problem-details';
 
 /**
@@ -13,7 +14,6 @@ export type ReferenciaAoSuporte =
     }
   | { readonly origem: 'tela'; readonly codigo: string };
 
-const FORMATO_DO_CODIGO = /^[a-z]+(\.[a-z_]+)+$/;
 const FORMATO_DO_IDENTIFICADOR = /^[0-9a-f]{32}$/i;
 const CODIGOS_DO_CLIENTE: readonly string[] = Object.values(CLIENT_PROBLEM_CODES);
 

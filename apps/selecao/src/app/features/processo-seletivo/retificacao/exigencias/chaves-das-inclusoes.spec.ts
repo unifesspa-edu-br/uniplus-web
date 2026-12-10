@@ -89,7 +89,7 @@ describe('chaves das inclusões', () => {
       type: 'about:blank',
       traceId: '',
       title: 'Confira',
-      code: 'recusa',
+      code: 'uniplus.selecao.recusa',
       status: 422,
       errors: [{ field: recusas[0].recusa.campo, code: 'outro', message: '' }],
     });
