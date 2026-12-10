@@ -56,9 +56,14 @@ describe('AlertComponent', () => {
   it('o conteúdo do slot de ações fica na caixa do alerta, fora da região viva', () => {
     const raiz = montar();
     const acao = raiz.querySelector('button') as HTMLElement;
+    const regiao = raiz.querySelector('[role="alert"]');
 
     expect(acao.closest('.alert')).not.toBeNull();
     expect(acao.closest('[role="alert"]')).toBeNull();
+    expect(regiao?.textContent).toContain('Falhou');
+    expect(regiao?.textContent).toContain('A mensagem.');
+    expect(regiao?.textContent).not.toContain('Agir');
+    expect(regiao?.getAttribute('aria-live')).toBe('assertive');
   });
 
   it('sem a região dinâmica, o aviso não é uma região viva', () => {
