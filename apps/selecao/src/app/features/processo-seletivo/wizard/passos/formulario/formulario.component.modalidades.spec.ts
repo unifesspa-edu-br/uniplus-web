@@ -11,13 +11,22 @@ import {
 import { CatalogosDoFormulario } from './servicos/catalogos-do-formulario.service';
 import { PCD_NO_CATALOGO, usarPasso, type ContextoDoPasso } from './formulario-passo.testing';
 
+function dadosOferecidosPeloEditor(contexto: ContextoDoPasso) {
+  const editor = contexto.fixture.debugElement
+    .query(By.css('insc-item-do-formulario'))
+    .query(By.directive(EditorDeCondicoesComponent));
+  return (editor.componentInstance as EditorDeCondicoesComponent).dados();
+}
+
+function ofereceODado(contexto: ContextoDoPasso, codigo: string): boolean {
+  return dadosOferecidosPeloEditor(contexto).some((dado) => dado.codigo === codigo);
+}
+
 describe('modalidades nas condições do formulário do processo', () => {
   let contexto: ContextoDoPasso;
   usarPasso((atual) => {
     contexto = atual;
-    contexto.store.patchObjectSection('formulario', {
-      derivacao: [{ codigoDado: 'MODALIDADE', regras: [] }],
-    });
+    contexto.store.oferta.derivacoesDaOferta.set([{ codigoDado: 'MODALIDADE', regras: [] }]);
     const catalogo = contexto.fixture.debugElement.injector.get(CatalogosDoFormulario);
     catalogo.catalogo.update((dados) => [
       ...dados,
@@ -33,20 +42,29 @@ describe('modalidades nas condições do formulário do processo', () => {
           fonteValores: VALORES_MODALIDADE,
         },
       }),
+      ...['OPTOU_PELAS_COTAS_DA_LEI', 'RENDA_PER_CAPITA'].map((codigo) =>
+        dadoComOperadores({
+          ...PCD_NO_CATALOGO,
+          dado: {
+            ...PCD_NO_CATALOGO.dado,
+            codigo,
+            nome: codigo,
+            binding: `REGRA_DE_CALCULO:${codigo}`,
+            origem: ORIGEM_CALCULADA,
+          },
+        }),
+      ),
     ]);
   });
 
-  it('oferece os valores das ofertas na condição', () => {
+  it('oferece modalidade calculada pela oferta sem regra declarada no rascunho', () => {
     contexto.store.patchObjectSection('vagas', {
       ofertas: [
         distribuicao({ modalidades: [{ id: '1', codigo: 'AC', nome: 'Ampla concorrência' }] }),
       ],
     });
     contexto.fixture.detectChanges();
-    const editor = contexto.fixture.debugElement
-      .query(By.css('insc-item-do-formulario'))
-      .query(By.directive(EditorDeCondicoesComponent));
-    const dados = (editor.componentInstance as EditorDeCondicoesComponent).dados();
+    const dados = dadosOferecidosPeloEditor(contexto);
     expect(dados.find((dado) => dado.codigo === 'MODALIDADE')?.rotulos?.get('AC')).toBe(
       'AC — Ampla concorrência',
     );
@@ -55,31 +73,30 @@ describe('modalidades nas condições do formulário do processo', () => {
   it('não oferece modalidade quando o processo não tem ofertas', () => {
     contexto.store.patchObjectSection('vagas', { ofertas: [] });
     contexto.fixture.detectChanges();
-    const editor = contexto.fixture.debugElement
-      .query(By.css('insc-item-do-formulario'))
-      .query(By.directive(EditorDeCondicoesComponent));
-    expect(
-      (editor.componentInstance as EditorDeCondicoesComponent)
-        .dados()
-        .some((dado) => dado.codigo === 'MODALIDADE'),
-    ).toBe(false);
+    expect(ofereceODado(contexto, 'MODALIDADE')).toBe(false);
   });
 
   it('não oferece modalidade quando o processo não a calcula', () => {
-    contexto.store.patchObjectSection('formulario', { derivacao: [] });
+    contexto.store.oferta.derivacoesDaOferta.set([]);
     contexto.store.patchObjectSection('vagas', {
       ofertas: [
         distribuicao({ modalidades: [{ id: '1', codigo: 'AC', nome: 'Ampla concorrência' }] }),
       ],
     });
     contexto.fixture.detectChanges();
-    const editor = contexto.fixture.debugElement
-      .query(By.css('insc-item-do-formulario'))
-      .query(By.directive(EditorDeCondicoesComponent));
-    expect(
-      (editor.componentInstance as EditorDeCondicoesComponent)
-        .dados()
-        .some((dado) => dado.codigo === 'MODALIDADE'),
-    ).toBe(false);
+    expect(ofereceODado(contexto, 'MODALIDADE')).toBe(false);
+  });
+
+  it('oferece a opção pelas cotas da lei calculada pela oferta', () => {
+    contexto.store.oferta.derivacoesDaOferta.set([
+      { codigoDado: 'OPTOU_PELAS_COTAS_DA_LEI', regras: [] },
+    ]);
+    contexto.fixture.detectChanges();
+    expect(ofereceODado(contexto, 'OPTOU_PELAS_COTAS_DA_LEI')).toBe(true);
+  });
+
+  it('não oferece renda por pessoa da família sem cálculo pelo processo', () => {
+    contexto.fixture.detectChanges();
+    expect(ofereceODado(contexto, 'RENDA_PER_CAPITA')).toBe(false);
   });
 });

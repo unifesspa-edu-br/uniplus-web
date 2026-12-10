@@ -6,7 +6,6 @@ import type { MotivoFalhaDeLeitura } from './processo-seletivo.models';
 import { comOsFormulariosGravados } from './passos/formulario/formularios-do-rascunho';
 import { edicoesDoEnemDe, maximoDeEdicoesDoEnemDe } from './passos/classificacao/edicoes-do-enem';
 import { desempateDe, hidratarDraft } from './shared/hidratacao';
-import { regrasDasModalidadesOfertadas } from './shared/regras-das-modalidades';
 
 /**
  * Projeta o detalhe oficial sobre o rascunho e marca o processo como já criado: os campos
@@ -39,7 +38,7 @@ export function registrarGravadoLido(store: ProcessoSeletivoStore, dto: Processo
   store.classificacao.quantidadeMaximaDeEdicoesGravada.set(maximoDeEdicoesDoEnemDe(dto));
   store.classificacao.criteriosDesempateGravados.set(desempateDe(dto));
   registrarCronogramaEFormularios(store, dto);
-  registrarRegrasDasModalidades(store, dto);
+  store.oferta.registrarLida(dto);
   registrarVagasGravadas(store, dto);
   store.cascataNoServidor.set(dto.cascata != null);
   store.identificadorGravado.set(dto.identificadorLegivel ?? null);
@@ -88,13 +87,6 @@ export function registrarVagasGravadas(
 ): void {
   store.opcoesDeCursoGravadas.set(dto.opcoesDeCurso?.numero ?? null);
   store.vagasGravadasDefasadas.set(false);
-}
-
-export function registrarRegrasDasModalidades(
-  store: ProcessoSeletivoStore,
-  dto: ProcessoSeletivoDto,
-): void {
-  store.regrasDasModalidades.set(regrasDasModalidadesOfertadas(dto));
 }
 
 export function encerrarLeituraComFalha(

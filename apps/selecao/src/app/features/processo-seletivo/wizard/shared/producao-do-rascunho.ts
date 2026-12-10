@@ -1,3 +1,4 @@
+import type { ConfiguracaoDerivacaoDto } from '@uniplus/shared-data/selecao';
 import type {
   FormularioDeInscricao,
   FormularioDoProcessoNoRascunho,
@@ -19,11 +20,12 @@ export function producaoDoRascunho(
   formulario: FormularioDeInscricao,
   fases: readonly FaseNoCronograma[],
   catalogo: readonly DadoComFase[],
+  derivacoesDaOferta: readonly ConfiguracaoDerivacaoDto[],
 ): ProducaoDosDados {
   return {
     fases,
     formularios: formulariosQueColetam(formulario, fases),
-    derivacoes: derivacoesDoRascunho(formulario),
+    derivacoes: derivacoesDoProcesso(formulario, derivacoesDaOferta),
     catalogo: new Map(catalogo.map((dado) => [dado.codigo, dado])),
     grupos: gruposDoRascunho(formulario),
   };
@@ -64,9 +66,12 @@ function dadosColetadosPeloFormulario(
     : new Set(todosOsCampos(conteudo).map((campo) => campo.dadoCodigo));
 }
 
-function derivacoesDoRascunho(formulario: FormularioDeInscricao): ProducaoDosDados['derivacoes'] {
+function derivacoesDoProcesso(
+  formulario: FormularioDeInscricao,
+  derivacoesDaOferta: readonly ConfiguracaoDerivacaoDto[],
+): ProducaoDosDados['derivacoes'] {
   return new Map(
-    formulario.derivacao.map((config) => [
+    [...derivacoesDaOferta, ...formulario.derivacao].map((config) => [
       config.codigoDado,
       dadosCitadosPelaDerivacao(config.regras).filter((dado) => dado !== config.codigoDado),
     ]),

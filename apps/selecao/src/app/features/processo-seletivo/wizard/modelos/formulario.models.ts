@@ -14,8 +14,7 @@ export interface ReferenciaTemporalConfig {
 }
 
 /**
- * Como um dado derivado é calculado a partir dos coletados. A tela semeia as regras de modalidade
- * a partir do recorte declarado; o resto é carregado como veio.
+ * Como um dado derivado é calculado a partir dos coletados.
  */
 export interface DerivacaoDeDado {
   readonly codigoDado: string;
