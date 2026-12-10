@@ -12,6 +12,8 @@ import type { PendenciaDoFormulario, RecusaDoResumo } from './preenchimento-dos-
 })
 export class PendenciasDaInscricaoComponent {
   readonly motivo = input<string | null>(null);
+  /** Antes de o candidato tentar enviar, o motivo só orienta: não tem a cor de erro. */
+  readonly comoErro = input(false);
   readonly semCurso = input(false);
   readonly pendencias = input<readonly PendenciaDoFormulario[]>([]);
   readonly irAPendencia = output<PendenciaDoFormulario>();

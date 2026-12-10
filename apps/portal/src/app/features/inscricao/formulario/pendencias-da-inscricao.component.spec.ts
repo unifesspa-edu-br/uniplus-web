@@ -72,6 +72,18 @@ describe('pendências da inscrição', () => {
     expect(recusa).toHaveBeenCalledWith(recusas[1]);
     fixture.destroy();
   });
+  it('mostra o motivo como orientação até o candidato tentar enviar', () => {
+    const fixture = TestBed.createComponent(PendenciasDaInscricaoComponent);
+    fixture.componentRef.setInput('motivo', 'Escolha o curso.');
+    fixture.detectChanges();
+    const motivo = (fixture.nativeElement as HTMLElement).querySelector('#inscricao-motivo-envio');
+    expect(motivo?.classList).toContain('inscricao-motivo--orientacao');
+    expect(motivo?.textContent).toContain('Escolha o curso.');
+    fixture.componentRef.setInput('comoErro', true);
+    fixture.detectChanges();
+    expect(motivo?.classList).not.toContain('inscricao-motivo--orientacao');
+    fixture.destroy();
+  });
   it('apresenta recusas intercaladas na ordem e navega às seções pendentes', () => {
     const fixture = TestBed.createComponent(PendenciasDaInscricaoComponent);
     const localizada = (campo: string) => ({

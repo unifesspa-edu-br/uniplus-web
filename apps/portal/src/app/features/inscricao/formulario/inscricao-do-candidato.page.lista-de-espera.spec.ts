@@ -51,7 +51,10 @@ describe('lista de espera na inscrição', () => {
       escolhasDeCurso: { ...anterior.escolhasDeCurso, indicaCursoDaListaDeEspera: true },
     };
     const tela = await cenario.abrir();
-    expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain('lista de espera');
+    const motivo = () => tela.querySelector('#inscricao-motivo-envio');
+    expect(motivo()?.textContent).toContain('lista de espera');
+    expect(motivo()?.classList).toContain('inscricao-motivo--orientacao');
+    expect(tela.querySelector('#lista-erro')).toBeNull();
     expect(tela.querySelector('#inscricao-pendencias-titulo')).toBeNull();
     await cenario.irAoPasso(tela, 'Dados pessoais');
     await cenario.irAoUltimoPasso(tela);
@@ -64,6 +67,7 @@ describe('lista de espera na inscrição', () => {
       'Falta responder à pergunta da lista de espera.',
     );
     expect(document.activeElement).toBe(tela.querySelector('[name="lista-de-espera"]'));
+    expect(motivo()?.classList).not.toContain('inscricao-motivo--orientacao');
   });
 
   it('ao enviar sem resposta da lista de espera, foca a pergunta e não envia', async () => {
