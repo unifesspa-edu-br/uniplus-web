@@ -9,11 +9,11 @@ import { CausasNoDocumentoComponent } from './causas-no-documento.component';
   imports: [CausasNoDocumentoComponent, LinkDetalhesDoErroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p>{{ problema().title }}</p>
+    <p class="quebra-palavra-longa">{{ problema().title }}</p>
     @if (problema().detail; as detalhe) {
-      <p>{{ detalhe }}</p>
+      <p class="quebra-palavra-longa">{{ detalhe }}</p>
     }
-    <p>Código: {{ problema().code }}</p>
+    <p class="quebra-palavra-longa">Código: {{ problema().code }}</p>
     @if (paginaDoProblema(problema()); as pagina) {
       <ui-link-detalhes-do-erro [pagina]="pagina" />
     }

@@ -41,6 +41,20 @@ describe('FalhaDaApiComponent', () => {
     expect(tela.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('permite quebrar textos longos sem espaços', () => {
+    const fixture = TestBed.createComponent(FalhaDaApiComponent);
+    const longo = 'uniplus.' + 'x'.repeat(100);
+    fixture.componentRef.setInput('problema', { ...problema, code: longo });
+    fixture.detectChanges();
+    const paragrafos = (fixture.nativeElement as HTMLElement).querySelectorAll(':scope > p');
+    expect(paragrafos[2]?.textContent).toBe(`Código: ${longo}`);
+    expect(Array.from(paragrafos, (p) => p.classList.contains('quebra-palavra-longa'))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
   it('mostra o conteúdo projetado ao final', () => {
     const fixture = TestBed.createComponent(TelaDeTesteComponent);
     fixture.detectChanges();
