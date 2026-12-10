@@ -1333,6 +1333,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{id}/andamento-fases": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterAndamentoDasFases"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos": {
         readonly parameters: {
             readonly query?: never;
@@ -1911,6 +1927,27 @@ export interface components {
             /** Format: uuid */
             readonly itemDeAvaliacaoId?: null | string;
             readonly areaDoEnem?: null | string;
+        };
+        readonly AndamentoDaFase: {
+            readonly codigo: components["schemas"]["AndamentoDaFaseCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `POR_COMECAR`: Por começar
+         *     - `EM_ANDAMENTO`: Em andamento
+         *     - `CONCLUIDA`: Concluída
+         * @enum {string}
+         */
+        readonly AndamentoDaFaseCodigo: AndamentoDaFaseCodigo;
+        readonly AndamentoDaFaseDto: {
+            readonly chave: string;
+            readonly tipoFaseCodigo: string;
+            readonly andamento: components["schemas"]["AndamentoDaFase"];
+        };
+        readonly AndamentoFasesDto: {
+            /** Format: int32 */
+            readonly numeroDaVersao: number;
+            readonly fases: readonly components["schemas"]["AndamentoDaFaseDto"][];
         };
         readonly AnexoDoAtoRequest: {
             /**
@@ -16728,6 +16765,73 @@ export interface operations {
             };
         };
     };
+    readonly ObterAndamentoDasFases: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.andamento-fases-do-processo.v1+json": components["schemas"]["AndamentoFasesDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarPublicacoesPrevistasDoProcesso: {
         readonly parameters: {
             readonly query?: never;
@@ -18440,6 +18544,11 @@ export enum PathsApiSelecaoRascunhosDeProcessosSeletivosGetParametersQueryDirect
 export enum PathsApiSelecaoRegrasCatalogoGetParametersQueryDirection {
     next = "next",
     prev = "prev"
+}
+export enum AndamentoDaFaseCodigo {
+    POR_COMECAR = "POR_COMECAR",
+    EM_ANDAMENTO = "EM_ANDAMENTO",
+    CONCLUIDA = "CONCLUIDA"
 }
 export enum AplicabilidadeCodigo {
     GERAL = "GERAL",
