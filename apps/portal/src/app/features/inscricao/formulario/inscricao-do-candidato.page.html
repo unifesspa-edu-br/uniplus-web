@@ -89,6 +89,7 @@
 } } @if (leitura.aceitaEnvio()) {
 <ptl-pendencias-da-inscricao
   [motivo]="motivoDoEnvioBloqueado()"
+  [comoErro]="tentouEnviar()"
   [semCurso]="escolha.semCurso() || escolha.faltaLista()"
   [recusas]="preenchimento.resumoDasRecusas()"
   [pendencias]="preenchimento.pendencias()"

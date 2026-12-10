@@ -1,5 +1,9 @@
 @if (motivo(); as motivo) {
-  <div class="inscricao-motivo" id="inscricao-motivo-envio">
+  <div
+    class="inscricao-motivo"
+    id="inscricao-motivo-envio"
+    [class.inscricao-motivo--orientacao]="!comoErro()"
+  >
     <p class="inscricao-motivo__texto inscricao-motivo__aviso">{{ motivo }}</p>
     @if (semCurso()) {
       <ul class="inscricao-motivo__lista">

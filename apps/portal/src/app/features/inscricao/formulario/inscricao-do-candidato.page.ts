@@ -8,6 +8,7 @@ import {
   inject,
   input,
   type OnInit,
+  signal,
   untracked,
   viewChild,
   viewChildren,
@@ -216,6 +217,9 @@ export class InscricaoDoCandidatoPage implements OnInit {
     return partes.length > 0 ? partes.join(' ') : null;
   });
 
+  /** O motivo do envio bloqueado só vira aviso de erro depois que o candidato tenta enviar. */
+  protected readonly tentouEnviar = signal(false);
+
   protected readonly faltaCorrigir = computed(() => this.preenchimento.pendencias().length > 0);
 
   protected readonly avaliacaoNaTela = computed(() =>
@@ -365,6 +369,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   protected enviar(): void {
     if (this.gravacao.bloqueada() || !this.preenchimento.pronto()) return;
+    this.tentouEnviar.set(true);
     if (this.escolha.semCurso() || this.escolha.faltaLista()) return this.recusarCursoAusente();
     if (this.faltaCorrigir() || this.preenchimento.aguardaVerificacaoDosDocumentos()) {
       this.preenchimento.irAPrimeiraPendencia();
