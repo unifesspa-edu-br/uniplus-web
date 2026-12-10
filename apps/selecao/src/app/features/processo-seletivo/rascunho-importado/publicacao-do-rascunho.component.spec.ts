@@ -115,7 +115,7 @@ describe('permissão para publicação do rascunho', () => {
   it('informa a falta de permissão na unidade ao receber 404', async () => {
     const { tela } = await montar(404);
     expect(tela.nativeElement.textContent).toContain(
-      'Você pode conferir este rascunho, mas não publicar nesta unidade.',
+      'Você pode conferir este processo importado, mas não publicar nesta unidade.',
     );
   });
   it('mostra a mensagem padrão para 404 de fora do Uni+', async () => {

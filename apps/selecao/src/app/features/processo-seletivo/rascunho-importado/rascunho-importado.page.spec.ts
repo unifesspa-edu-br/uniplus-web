@@ -53,7 +53,7 @@ describe('falhas de leitura', () => {
     const problema = { ...problemaDeLeitura(404), code };
     const tela = montarPagina(signal({ tipo: 'falha', status: 404, problema }));
     const elemento = tela.nativeElement as HTMLElement;
-    expect(elemento.textContent?.includes('Rascunho não encontrado')).toBe(esperado);
+    expect(elemento.textContent?.includes('Processo importado não encontrado')).toBe(esperado);
     expect(!!elemento.querySelector('a[href="/processo-seletivo"]')).toBe(esperado);
     expect(elemento.textContent).toContain(esperado ? problema.title : MENSAGEM_SEM_RESPOSTA);
   });
@@ -69,7 +69,7 @@ describe('falhas de leitura', () => {
     expect(
       elemento.querySelector('a[href="https://exemplo.test/uniplus.selecao.codigo"]'),
     ).not.toBeNull();
-    if (status === 404) expect(elemento.textContent).toContain('Rascunho não encontrado');
+    if (status === 404) expect(elemento.textContent).toContain('Processo importado não encontrado');
     if (status !== 403 && status !== 404)
       expect(elemento.querySelector('button')?.textContent).toContain('Tentar novamente');
     else expect(elemento.querySelector('button')).toBeNull();

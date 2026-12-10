@@ -148,7 +148,7 @@ describe('importação de documento', () => {
     expect(alerta.textContent).toContain(
       status === 422
         ? 'O documento não foi importado.'
-        : 'Não foi possível saber se o rascunho foi criado',
+        : 'Não foi possível saber se o processo foi importado',
     );
     expect(alerta.textContent).toContain('Recusado');
     expect(alerta.textContent).toContain('uniplus.selecao.erro');
@@ -204,7 +204,7 @@ describe('importação de documento', () => {
     const { fixture, http } = montar();
     escolher(fixture);
     responderComProblema(await esperarPedido(http), 503, 'uniplus.selecao.indisponivel');
-    await esperarTexto(fixture, 'Não foi possível saber se o rascunho foi criado');
+    await esperarTexto(fixture, 'Não foi possível saber se o processo foi importado');
     expect(fixture.nativeElement.textContent).toContain('Tentar de novo');
     expect(fixture.nativeElement.textContent).toContain('Recusado');
     expect(fixture.nativeElement.textContent).toContain('uniplus.selecao.indisponivel');
@@ -245,7 +245,7 @@ describe('importação de documento', () => {
     ];
     responderComRascunhoCriado(await esperarPedido(http), diagnosticos);
     await vi.waitFor(() => expect(navegar).toHaveBeenCalledOnce());
-    expect(success).toHaveBeenCalledExactlyOnceWith('Rascunho criado.');
+    expect(success).toHaveBeenCalledExactlyOnceWith('Processo importado.');
     expect(navegar).toHaveBeenCalledWith(['/processo-seletivo/rascunhos', 'exemplo'], {
       state: { importacao: { rascunhoId: 'exemplo', diagnosticos } },
     });

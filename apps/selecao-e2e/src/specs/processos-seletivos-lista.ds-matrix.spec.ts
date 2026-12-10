@@ -123,7 +123,7 @@ test.describe('Listagem de processos seletivos — matriz DS @ds', () => {
     await page.goto('/processo-seletivo');
     await expect(page.getByRole('alert')).toHaveCount(1);
     await expect(
-      page.getByText('Não foi possível carregar os processos seletivos e os rascunhos importados'),
+      page.getByText('Não foi possível carregar os processos seletivos e os processos importados'),
     ).toBeVisible();
     expect(await transbordo(page)).toBe(false);
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);

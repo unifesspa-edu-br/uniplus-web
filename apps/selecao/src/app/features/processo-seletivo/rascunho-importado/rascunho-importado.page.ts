@@ -57,7 +57,7 @@ import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desat
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
 const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
-  'A publicação deste rascunho ainda não foi confirmada. Se sair, não será possível repetir este envio; confira se o processo foi publicado antes de publicar de novo.';
+  'A publicação deste processo importado ainda não foi confirmada. Se sair, não será possível repetir este envio; confira se o processo foi publicado antes de publicar de novo.';
 
 @Component({
   selector: 'sel-rascunho-importado',
@@ -114,7 +114,7 @@ export class RascunhoImportadoPage {
   private readonly erroDaLeitura = computed(() => {
     const estado = this.leitura.estado();
     return estado.tipo === 'falha' && estado.status !== 403 && estado.status !== 404
-      ? 'Tente carregar o rascunho novamente.'
+      ? 'Tente carregar o processo importado novamente.'
       : null;
   });
   protected readonly leituraDoDocumento = acompanharLeitura({

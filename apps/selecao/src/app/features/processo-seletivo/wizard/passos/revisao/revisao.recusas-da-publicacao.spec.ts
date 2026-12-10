@@ -182,12 +182,13 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
   it('avisa que o rascunho mudou e que é preciso publicar de novo, mantendo as recusas', async () => {
     await prepararRevisao();
     await publicarERecusar([FIM_DA_FASE]);
-    expect(textoDoBloco()).not.toContain('O rascunho foi alterado');
-
+    expect(textoDoBloco()).not.toContain('A configuração foi alterada');
     store.patchObjectSection('cronograma', { fases: [umaFaseDoCronograma()] });
     fixture.detectChanges();
 
-    expect(textoDoBloco()).toContain('O rascunho foi alterado depois dessa resposta do servidor');
+    expect(textoDoBloco()).toContain(
+      'A configuração foi alterada depois dessa resposta do servidor',
+    );
     expect(textoDoBloco()).toContain('É preciso publicar de novo');
     expect(textoDoBloco()).toContain(FIM_DA_FASE.message);
     expect(bloco()?.querySelector('button')).toBeNull();
@@ -200,7 +201,9 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     store.patchObjectSection('identificacao', { nome: 'Nome corrigido' });
     fixture.detectChanges();
 
-    expect(textoDoBloco()).toContain('O rascunho foi alterado depois dessa resposta do servidor');
+    expect(textoDoBloco()).toContain(
+      'A configuração foi alterada depois dessa resposta do servidor',
+    );
   });
 
   it('mostra as recusas enquanto o checklist recarrega', async () => {

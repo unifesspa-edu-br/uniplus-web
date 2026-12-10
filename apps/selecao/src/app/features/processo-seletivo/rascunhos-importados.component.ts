@@ -93,7 +93,7 @@ export class RascunhosImportadosComponent {
     recarregar: () => this.tentarNovamente(),
     destino: () => document.getElementById('rascunhos-importados-titulo'),
     recusada: computed(() => this.falhaJaAvisada() !== null && this.falhas().length === 0),
-    assunto: 'rascunhos importados',
+    assunto: 'processos importados',
   });
   protected readonly listaMudou = signal(false);
   private readonly problema = signal<ProblemDetails | null>(null);

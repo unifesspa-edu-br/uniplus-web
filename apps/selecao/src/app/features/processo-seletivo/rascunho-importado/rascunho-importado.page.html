@@ -1,23 +1,29 @@
 @if (leitura.estado(); as estado) { @switch (estado.tipo) { @case ("carregando") {
-<p role="status">Carregando rascunho…</p>
+<p role="status">Carregando processo importado…</p>
 } @case ("sem-revisao") {
-<h1 #titulo tabindex="-1">Rascunho</h1>
+<h1 #titulo tabindex="-1">Processo importado</h1>
 <ui-alert variant="danger">
-  Não foi possível carregar o rascunho por completo. Recarregue antes de publicar.
+  Não foi possível carregar o processo importado por completo. Recarregue antes de publicar.
 </ui-alert>
-<button class="btn btn--secondary" type="button" (click)="carregar()">Recarregar o rascunho</button>
+<button class="btn btn--secondary" type="button" (click)="carregar()">
+  Recarregar o processo importado
+</button>
 } @case ("falha") {
-<h1 #titulo tabindex="-1">Rascunho</h1>
+<h1 #titulo tabindex="-1">Processo importado</h1>
 <sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
 <ui-alert variant="danger">
   @if (estado.status === 404 && textoDoServidorPodeSerExibido(estado.problema)) {
-  <span>Rascunho não encontrado. Se já foi publicado, está na lista de processos.</span><br />
+  <span>Processo importado não encontrado. Se já foi publicado, está na lista de processos.</span
+  ><br />
   <a routerLink="/processo-seletivo">Lista de processos</a>
   }
 
   <sel-falha-da-api [problema]="estado.problema" />
 </ui-alert>
-<ui-falha-de-leitura titulo="Não foi possível carregar o rascunho" [leitura]="leituraDoDocumento" />
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar o processo importado"
+  [leitura]="leituraDoDocumento"
+/>
 } @case ("aberto") {
 <h1 #titulo tabindex="-1">{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
 <sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
@@ -25,13 +31,13 @@
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
   @if (operacoes.aguardaConfirmacao()) { @if (operacoes.envio().tipo === 'aceita') {
-  <p>O rascunho mudou. Confira a publicação para acompanhar a confirmação.</p>
+  <p>O processo importado mudou. Confira a publicação para acompanhar a confirmação.</p>
   } @else {
-  <p>O rascunho mudou. Confira a publicação ou repita o envio pendente.</p>
+  <p>O processo importado mudou. Confira a publicação ou repita o envio pendente.</p>
   } } @else {
   <p>{{ mensagemDeRascunhoDesatualizado }}</p>
   <button class="btn btn--secondary" type="button" (click)="carregar()">
-    Recarregar o rascunho
+    Recarregar o processo importado
   </button>
   }
 </div>

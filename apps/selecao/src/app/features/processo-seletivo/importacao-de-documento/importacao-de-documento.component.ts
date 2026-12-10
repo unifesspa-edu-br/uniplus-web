@@ -107,7 +107,7 @@ export class ImportacaoDeDocumentoComponent {
   private registrarCriacao({ id, diagnosticos }: RascunhoCriadoResponse): void {
     const importacao = { rascunhoId: id, diagnosticos };
     this.estado.set({ tipo: 'criada', importacao });
-    this.injetor.get(NotificationService).success('Rascunho criado.');
+    this.injetor.get(NotificationService).success('Processo importado.');
     void this.router
       .navigate(['/processo-seletivo/rascunhos', id], { state: { importacao } })
       .catch(() => false);

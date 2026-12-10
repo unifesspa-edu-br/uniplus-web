@@ -21,9 +21,9 @@
       <ui-alert variant="danger">
         @if (resultado.semResposta) {
           <p>
-            Não foi possível saber se o rascunho foi criado. Tente de novo: o pedido é o mesmo e não
-            se repete. Para enviar outro arquivo, recarregue a página e confira antes a lista de
-            rascunhos importados.
+            Não foi possível saber se o processo foi importado. Tente de novo: o pedido é o mesmo e
+            não se repete. Para enviar outro arquivo, recarregue a página e confira antes a lista de
+            processos importados.
           </p>
         } @else {
           <p>O documento não foi importado.</p>
@@ -43,11 +43,11 @@
       </ui-alert>
     }
     @case ('criada') {
-      <h2 #tituloResultado tabindex="-1">Rascunho criado.</h2>
+      <h2 #tituloResultado tabindex="-1">Processo importado.</h2>
       <a
         [routerLink]="['/processo-seletivo/rascunhos', resultado.importacao.rascunhoId]"
         [state]="{ importacao: resultado.importacao }"
-        >Conferir o rascunho</a
+        >Conferir o processo importado</a
       >
       <h3>Diagnóstico da importação</h3>
       <sel-itens-do-diagnostico [diagnosticos]="resultado.importacao.diagnosticos" />

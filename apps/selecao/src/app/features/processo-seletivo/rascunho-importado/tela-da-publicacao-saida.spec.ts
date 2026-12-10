@@ -52,7 +52,7 @@ describe('conferência e saída da publicação', () => {
     botao(tela, 'Conferir publicação').click();
     tela.http.expectOne(rascunho).flush({}, { headers: { ETag: '"8"' } });
     await atualizar(tela);
-    expect(tela.elemento.textContent).not.toContain('Recarregar o rascunho');
+    expect(tela.elemento.textContent).not.toContain('Recarregar o processo importado');
     const segundo = await repetir(tela);
     mesmaIntencao(primeiro, segundo);
     await recusar(tela, segundo, 412);

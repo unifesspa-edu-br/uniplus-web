@@ -217,7 +217,7 @@ export async function conferirRascunhoAusente(tela: Tela) {
 }
 
 export function recarregarRascunho(tela: Tela) {
-  botao(tela, 'Recarregar o rascunho').click();
+  botao(tela, 'Recarregar o processo importado').click();
   tela.http.expectOne(rascunho).flush(documento, { headers: { ETag: '"8"' } });
 }
 
@@ -241,6 +241,6 @@ export function simularConfirmacao(aceitar: boolean) {
 
 export function conferirAviso(pergunta: ReturnType<typeof simularConfirmacao>) {
   expect(pergunta).toHaveBeenCalledWith(
-    expect.stringContaining('publicação deste rascunho ainda não foi confirmada'),
+    expect.stringContaining('publicação deste processo importado ainda não foi confirmada'),
   );
 }
