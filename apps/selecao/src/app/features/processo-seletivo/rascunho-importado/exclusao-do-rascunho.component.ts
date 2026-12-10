@@ -19,6 +19,7 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { gravarNoPasso, respostaFoiDescartada } from '../wizard/shared/gravacao/gravacao-no-passo';
 import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.component';
+import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { outraAcaoEmAndamento } from './outra-acao-em-andamento';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
@@ -36,6 +37,7 @@ type Estado =
 export class ExclusaoDoRascunhoComponent {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly leitura = inject(RascunhoAbertoService);
+  private readonly documentoGuardado = inject(DocumentoCorrigidoGuardado);
   private readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
   private readonly api = inject(RascunhosDeProcessosSeletivosApi);
   private readonly router = inject(Router);
@@ -45,7 +47,12 @@ export class ExclusaoDoRascunhoComponent {
   readonly excluido = computed(() => this.estado().tipo === 'excluido');
   readonly excluindo = computed(() => this.estado().tipo === 'excluindo');
   protected readonly id = this.store.processoSeletivoId;
-  protected readonly indisponivel = outraAcaoEmAndamento(this.store, this.leitura, this.operacoes);
+  protected readonly indisponivel = outraAcaoEmAndamento(
+    this.store,
+    this.leitura,
+    this.operacoes,
+    this.documentoGuardado,
+  );
 
   protected pedirConfirmacao(): void {
     if (!this.indisponivel()) this.estado.set({ tipo: 'confirmando' });
@@ -86,7 +93,7 @@ export class ExclusaoDoRascunhoComponent {
     await this.router.navigate(['/processo-seletivo']);
   }
   private recusar(problema: ProblemDetails): void {
-    if (problema.status === 412) this.leitura.revisaoDivergente.set(true);
+    this.leitura.registrarRecusa(problema.status ?? 0);
     this.estado.set({ tipo: 'recusado', problema });
   }
 }

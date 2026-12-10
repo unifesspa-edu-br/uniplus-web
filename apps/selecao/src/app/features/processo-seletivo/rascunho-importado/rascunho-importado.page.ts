@@ -18,8 +18,10 @@ import {
   carregarEsquemasDoDocumento,
   type EsquemasDoDocumento,
 } from '@uniplus/shared-data/selecao';
+import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { DiagnosticoDaImportacaoComponent } from './diagnostico-da-importacao.component';
 import { ExclusaoDoRascunhoComponent } from './exclusao-do-rascunho.component';
+import { ImportacaoDoDocumentoCorrigidoComponent } from './importacao-do-documento-corrigido.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
 import {
@@ -74,9 +76,11 @@ const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
     AvisosDaRevisaoComponent,
     PublicacaoDoRascunhoComponent,
     ExclusaoDoRascunhoComponent,
+    ImportacaoDoDocumentoCorrigidoComponent,
   ],
   providers: [
     RascunhoAbertoService,
+    DocumentoCorrigidoGuardado,
     EnvioDoEdital,
     ProcessoSeletivoStore,
     CadastroInicial,
@@ -101,6 +105,7 @@ export class RascunhoImportadoPage {
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
+  private readonly documentoGuardado = inject(DocumentoCorrigidoGuardado);
   private readonly exclusao = viewChild(ExclusaoDoRascunhoComponent);
   protected readonly visualizacao = viewChild(VisualizacaoDoDocumentoComponent);
   readonly atoDigitadoPendente = atoDigitadoPendente(this.store);
@@ -111,6 +116,17 @@ export class RascunhoImportadoPage {
   private id = '';
   protected readonly esquemas = signal<EsquemasDoDocumento | null>(null);
   protected readonly falhaDosEsquemas = signal(false);
+  protected readonly documentoCorrigido = signal(false);
+  protected readonly publicacaoImpedida = computed(
+    () =>
+      !this.esquemas() ||
+      this.leitura.atualizando() ||
+      this.leitura.revisaoDivergente() ||
+      this.documentoGuardado.lendo() ||
+      this.catalogo.carregando() ||
+      !!this.catalogo.erro() ||
+      this.fases().codigosDesconhecidos.length > 0,
+  );
   private readonly erroDaLeitura = computed(() => {
     const estado = this.leitura.estado();
     return estado.tipo === 'falha' && estado.status !== 403 && estado.status !== 404
@@ -163,6 +179,8 @@ export class RascunhoImportadoPage {
       .subscribe((parametros) => this.abrirRascunho(parametros.get('id') ?? ''));
   }
   private descartarRascunho(): void {
+    this.documentoGuardado.descartar();
+    this.documentoCorrigido.set(false);
     this.operacoes.esquecerEnvio();
     this.store.reset();
   }
@@ -192,11 +210,11 @@ export class RascunhoImportadoPage {
   private avisoDeSaida(): string | null {
     const tipo = this.operacoes.envio().tipo;
     if (this.saidaSemAviso(tipo)) return null;
-    if (
-      !this.exclusao()?.excluindo() &&
-      (this.store.salvando() || this.operacoes.aguardaConfirmacao())
-    ) {
+    if (!this.exclusao()?.excluindo() && this.operacoes.aguardaConfirmacao()) {
       return AVISO_DE_PUBLICACAO_NAO_CONFIRMADA;
+    }
+    if (!this.exclusao()?.excluindo() && this.store.salvando()) {
+      return 'Há uma gravação em andamento. Se sair agora, confira o processo importado depois.';
     }
     return this.atoDigitadoPendente() ? AVISO_DE_ATO_DIGITADO : null;
   }

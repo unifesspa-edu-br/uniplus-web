@@ -2,15 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { RecusaDoDocumentoEnviadoComponent } from './recusa-do-documento-enviado.component';
 
+const problema = {
+  status: 403,
+  code: 'uniplus.selecao.rascunho_de_processo_seletivo.unidade_fora_da_permissao',
+  title: 'Recusa',
+  type: 'about:blank',
+};
+
 describe('Recusa do documento enviado', () => {
   it('explica a unidade fora da permissão somente para o código correspondente', () => {
     const tela = TestBed.createComponent(RecusaDoDocumentoEnviadoComponent);
-    const problema = {
-      status: 403,
-      code: 'uniplus.selecao.rascunho_de_processo_seletivo.unidade_fora_da_permissao',
-      title: 'Recusa',
-      type: 'about:blank',
-    };
     tela.componentRef.setInput('problema', problema);
     tela.detectChanges();
     expect(tela.nativeElement.textContent).toContain(

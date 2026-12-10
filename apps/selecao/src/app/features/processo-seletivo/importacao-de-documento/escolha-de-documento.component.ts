@@ -16,7 +16,9 @@ import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
       class="btn btn--secondary"
       type="button"
       [disabled]="bloqueada()"
-      (click)="arquivo.click()"
+      [attr.aria-disabled]="indisponivel()"
+      [attr.aria-describedby]="descricao()"
+      (click)="abrir(arquivo)"
     >
       {{ rotulo() }}
     </button>
@@ -33,15 +35,21 @@ export class EscolhaDeDocumentoComponent {
   private readonly destruicao = inject(DestroyRef);
   readonly rotulo = input.required<string>();
   readonly bloqueada = input.required<boolean>();
+  readonly indisponivel = input(false);
+  readonly descricao = input<string | null>(null);
   readonly iniciada = output<void>();
   readonly lido = output<string>();
   readonly arquivoRecusado = output<string>();
+
+  protected abrir(arquivo: HTMLInputElement): void {
+    if (!this.indisponivel()) arquivo.click();
+  }
 
   protected async escolher(evento: Event): Promise<void> {
     const entrada = evento.target as HTMLInputElement;
     const arquivo = entrada.files?.[0];
     entrada.value = '';
-    if (!arquivo || this.bloqueada()) return;
+    if (!arquivo || this.bloqueada() || this.indisponivel()) return;
     this.iniciada.emit();
     const leitura = await lerDocumentoEscolhido(arquivo);
     if (this.destruicao.destroyed) return;

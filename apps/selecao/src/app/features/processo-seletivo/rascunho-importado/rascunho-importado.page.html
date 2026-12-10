@@ -10,7 +10,8 @@
 </button>
 } @case ("falha") {
 <h1 #titulo tabindex="-1">Processo importado</h1>
-<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
+@if (!documentoCorrigido()) {
+<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" /> }
 <ui-alert variant="danger">
   @if (estado.status === 404 && textoDoServidorPodeSerExibido(estado.problema)) {
   <span>Processo importado não encontrado. Se já foi publicado, está na lista de processos.</span
@@ -26,7 +27,8 @@
 />
 } @case ("aberto") {
 <h1 #titulo tabindex="-1">{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
-<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" />
+@if (!documentoCorrigido()) {
+<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" /> }
 <p><span class="badge">Rascunho</span></p>
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
@@ -88,8 +90,10 @@
 } @else {
 <p role="status">Aguarde o carregamento da configuração antes de publicar.</p>
 }
-<sel-publicacao-do-rascunho
-  [impedido]="!esquemas() || leitura.revisaoDivergente() || catalogo.carregando() || !!catalogo.erro() || fases().codigosDesconhecidos.length > 0"
+<sel-publicacao-do-rascunho [impedido]="publicacaoImpedida()" />
+<sel-importacao-do-documento-corrigido
+  (recarregar)="carregar()"
+  (corrigido)="documentoCorrigido.set(true)"
 />
 <sel-exclusao-do-rascunho (recarregar)="carregar()" />
 } } }

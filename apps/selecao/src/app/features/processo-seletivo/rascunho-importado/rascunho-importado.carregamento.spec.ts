@@ -5,6 +5,7 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
+import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { PublicacaoDoRascunhoComponent } from './publicacao-do-rascunho.component';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
 import { VisualizacaoDoDocumentoComponent } from './documento/visualizacao-do-documento.component';
@@ -139,4 +140,18 @@ it('bloqueia a ação de publicar até a configuração estar disponível', asyn
   );
   rejeitar(new Error('Falha'));
   await verificarFalhaELiberacao(tela, botao, validar);
+});
+
+it('impede publicar enquanto o arquivo é lido', async () => {
+  carregador.mockResolvedValueOnce({ DocumentoDaConfiguracao: {} });
+  const validar = vi.fn(() => ({ valid: false, messages: [] }));
+  const tela = montarPaginaParaPublicacao(validar);
+  await tela.whenStable();
+  tela.debugElement.injector.get(DocumentoCorrigidoGuardado).iniciarLeitura();
+  tela.detectChanges();
+  const botao = obterBotao(
+    tela.nativeElement as HTMLElement,
+    'sel-acao-de-publicar-rascunho button',
+  );
+  verificarBloqueio(botao, validar);
 });

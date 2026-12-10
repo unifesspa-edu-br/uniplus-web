@@ -44,13 +44,17 @@ describe('Escolha de documento', () => {
     expect(recusado).toHaveBeenCalledWith('Arquivo recusado');
     expect(lido).not.toHaveBeenCalled();
   });
-  it('não emite após a destruição durante a leitura', async () => {
+  function adiarLeitura() {
     let concluir: (resultado: { ok: true; texto: string }) => void = () => undefined;
     vi.mocked(lerDocumentoEscolhido).mockReturnValue(
       new Promise((resolve) => {
         concluir = resolve;
       }),
     );
+    return concluir;
+  }
+  it('não emite após a destruição durante a leitura', async () => {
+    const concluir = adiarLeitura();
     const tela = montar();
     const lido = vi.fn();
     const recusado = vi.fn();

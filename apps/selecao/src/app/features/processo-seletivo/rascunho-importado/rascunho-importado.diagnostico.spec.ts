@@ -41,7 +41,13 @@ function substituirProvedores(estado: (typeof estados)[number]) {
         ...provedoresDaPagina(),
         {
           provide: RascunhoAbertoService,
-          useValue: { estado: signal(estado), carregar: vi.fn(), revisaoDivergente: signal(false) },
+          useValue: {
+            estado: signal(estado),
+            carregar: vi.fn(),
+            revisaoDivergente: signal(false),
+            atualizando: signal(false),
+            registrarRecusa: vi.fn(),
+          },
         },
       ],
     },
