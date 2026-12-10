@@ -5,6 +5,7 @@ import {
   provideHttpClientTesting,
   TestRequest,
 } from '@angular/common/http/testing';
+import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -18,6 +19,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
+import { TipoProcessoPassoComponent } from './wizard/passos/tipo-processo/tipo-processo.component';
+import { IdentificacaoPassoComponent } from './wizard/passos/identificacao/identificacao.component';
+import { PagamentoPassoComponent } from './wizard/passos/pagamento/pagamento.component';
+import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
+import { FormulaPassoComponent } from './wizard/passos/formula/formula.component';
+import { FadaPassoComponent } from './wizard/passos/fada/fada.component';
+import { DesempatePassoComponent } from './wizard/passos/desempate/desempate.component';
+import { EliminacaoPassoComponent } from './wizard/passos/eliminacao/eliminacao.component';
+import { AtendimentoPassoComponent } from './wizard/passos/atendimento/atendimento.component';
+import { ProvaPresencialPassoComponent } from './wizard/passos/prova-presencial/prova-presencial.component';
+import { FormularioPassoComponent } from './wizard/passos/formulario/formulario.component';
+import { RevisaoPassoComponent } from './wizard/passos/revisao/revisao.component';
 import { VagasPassoComponent } from './wizard/passos/vagas/vagas.component';
 import { CascataRemanejamentoComponent } from './wizard/passos/vagas/cascata-remanejamento.component';
 import { EstadoDoPassoDeVagas } from './wizard/passos/vagas/servicos/estado-do-passo-de-vagas';
@@ -29,6 +42,26 @@ import {
   ROTA_FUNDAMENTOS,
 } from './wizard/passos/pagamento/pagamento.testing';
 import { DISTRIBUICAO, dtoComCronograma } from './wizard/shared/hidratacao.testing';
+
+const PASSOS_SEM_TELA: readonly Type<unknown>[] = [
+  TipoProcessoPassoComponent,
+  IdentificacaoPassoComponent,
+  PagamentoPassoComponent,
+  CronogramaPassoComponent,
+  FormulaPassoComponent,
+  FadaPassoComponent,
+  DesempatePassoComponent,
+  EliminacaoPassoComponent,
+  AtendimentoPassoComponent,
+  ProvaPresencialPassoComponent,
+  FormularioPassoComponent,
+  RevisaoPassoComponent,
+];
+
+function desenharSomenteOPassoDeVagas(): void {
+  // Desenhar os outros passos consome tempo, mas este fluxo não usa suas telas.
+  for (const passo of PASSOS_SEM_TELA) TestBed.overrideTemplate(passo, '');
+}
 
 const DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 const DISTRIBUICAO_URL = `${DETALHE}/distribuicao-vagas`;
@@ -49,7 +82,7 @@ describe('Fechamento da distribuição de vagas pela página', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -64,7 +97,9 @@ describe('Fechamento da distribuição de vagas pela página', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    desenharSomenteOPassoDeVagas();
+    await TestBed.compileComponents();
   });
 
   function montar() {
