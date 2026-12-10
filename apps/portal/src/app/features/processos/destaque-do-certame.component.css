@@ -44,7 +44,6 @@
   line-height: var(--leading-tight);
   /* CA-01: quebra em várias linhas sem cortar nem vazar */
   overflow-wrap: anywhere;
-  word-break: break-word;
   max-width: 100%;
 }
 
