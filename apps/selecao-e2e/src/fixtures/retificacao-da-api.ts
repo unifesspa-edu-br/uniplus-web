@@ -65,10 +65,11 @@ function ambienteDoProcesso(): NodeJS.ProcessEnv {
     INICIO_INSCRICAO: `${deslocarData(hojeEmBelem(), 2)}T00:00:00-03:00`,
   };
 }
-export function criarProcesso(): Promise<string> {
+export function criarProcesso(roteiro?: string): Promise<string> {
+  const caminho = caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO');
   return rodarRoteiroDeProcesso(
-    caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO'),
-    [],
+    roteiro ? 'bash' : caminho,
+    roteiro ? ['-c', roteiro, 'bash', caminho] : [],
     ambienteDoProcesso(),
     600_000,
   );
@@ -109,7 +110,7 @@ async function garantirTipoDeAtoDaRetificacao(): Promise<void> {
   conferirStatus(resposta, 201);
 }
 
-function conferirStatus(resposta: RespostaDaApi, esperado: number): void {
+export function conferirStatus(resposta: RespostaDaApi, esperado: number): void {
   const { code, detail, errors } = (resposta.corpo ?? {}) as Record<string, unknown>;
   const recusa = JSON.stringify({ code, detail, errors });
   expect(resposta.status, `Resposta da API: ${recusa}`).toBe(esperado);
