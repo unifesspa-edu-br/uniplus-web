@@ -75,10 +75,19 @@ describe('resumo da publicação', () => {
           useFactory: () => {
             arquivos = TestBed.inject(ArquivosDaRetificacao);
             return {
-              edicao: { documento: () => documento },
+              documentoDasRecusas: () => documento,
+              recusasDasExigencias: () => [],
               arquivos,
+              dadosDoCampo: (campo: string) =>
+                dadosDoCampo(campo, documento, arquivos, {
+                  tipos: [],
+                  contexto: { fases: [], exigencias: [] },
+                }),
               nomeDoCampo: (campo: string) =>
-                dadosDoCampo(campo, documento, arquivos)?.nome ?? null,
+                dadosDoCampo(campo, documento, arquivos, {
+                  tipos: [],
+                  contexto: { fases: [], exigencias: [] },
+                })?.nome ?? null,
             };
           },
         },

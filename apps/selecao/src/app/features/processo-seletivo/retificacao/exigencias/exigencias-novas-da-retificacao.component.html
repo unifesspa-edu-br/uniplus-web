@@ -1,0 +1,39 @@
+<p>
+  Nas condições aparecem só os dados que os formulários publicados já coletam. A retificação não
+  altera os formulários.
+</p>
+<div class="form-field">
+  <label class="label" for="fase-das-novas-exigencias">Fase dos documentos incluídos</label>
+  <select
+    id="fase-das-novas-exigencias"
+    class="select"
+    [value]="fase.faseAberta()"
+    (change)="escolherFase($event)"
+  >
+    <option value="">Selecione uma fase</option>
+    @for (item of fase.fasesNoSeletor(); track item.tipoFaseId) {
+      <option [value]="item.tipoFaseId">{{ item.nome }}</option>
+    }
+  </select>
+</div>
+@if (erro()) {
+  <div role="alert">
+    {{ mensagemDaFalha }}
+  </div>
+}
+@if (situacao.erro()) {
+  <p>Não foi possível carregar os cadastros necessários para incluir documentos.</p>
+  <button
+    type="button"
+    class="btn btn--secondary btn--quebrar-linha"
+    (click)="situacao.recarregar()"
+  >
+    Tentar de novo
+  </button>
+} @else if (situacao.carregando()) {
+  <p role="status">Carregando cadastros…</p>
+} @else if (fase.faseAberta()) {
+  <div class="sel-processo">
+    <sel-documentos-da-fase />
+  </div>
+}

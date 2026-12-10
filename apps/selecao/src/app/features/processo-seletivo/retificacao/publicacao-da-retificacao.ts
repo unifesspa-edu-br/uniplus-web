@@ -1,9 +1,10 @@
 import { indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { Injectable, computed, inject, linkedSignal } from '@angular/core';
-import { recusasDoProblema } from '@uniplus/shared-core/http';
+import { recusasDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
+import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { dadosDoCampo } from './campos-da-retificacao';
 import type { FaltaDoCampo } from './falta-do-campo';
 import { EnvioDaRetificacao } from './envio-da-retificacao.service';
@@ -13,28 +14,47 @@ import {
   identificadorDoCiclo,
 } from './ciclos-novos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
+import { recusasPorExigencia } from './exigencias/recusas-por-exigencia';
 
 @Injectable()
 export class PublicacaoDaRetificacao {
   readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly catalogo = inject(CatalogoDeDocumentos);
+  readonly conversao = inject(ConversaoDasExigenciasNovas);
   readonly ato = inject(AtoDaRetificacaoEmEdicao);
   readonly arquivos = inject(ArquivosDaRetificacao);
   readonly envio = inject(EnvioDaRetificacao);
   readonly ciclos = inject(CiclosNovosDaRetificacao);
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...this.edicao.faltasDasDatas(),
+    ...this.conversao.faltas(),
     ...this.ato.faltas(),
     ...this.arquivos.faltas(),
   ]);
   readonly recusas = linkedSignal(() => {
     const estado = this.envio.estado();
-    return temProblemaDaPublicacao(estado)
+    return temProblema(estado)
       ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema)).deCampo
       : [];
   });
   readonly alteracoes = this.edicao.alteracoes;
-  readonly nomeDoCampo = (campo: string): string | null =>
-    dadosDoCampo(campo, this.edicao.documento(), this.arquivos)?.nome ?? null;
+  readonly recusasDasExigencias = computed(() =>
+    recusasPorExigencia(this.recusas(), this.envio.documentoEnviado(), this.tituloDaFalha()),
+  );
+  private readonly tituloDaFalha = computed(() => {
+    const estado = this.envio.estado();
+    return temProblema(estado) ? estado.problema.title : '';
+  });
+  readonly documentoDasRecusas = computed(
+    () => this.envio.documentoEnviado() ?? this.edicao.documento(),
+  );
+  readonly dadosDoCampo = (campo: string) =>
+    dadosDoCampo(campo, this.documentoDasRecusas(), this.arquivos, {
+      tipos: this.catalogo.tiposDocumento(),
+      contexto: this.edicao.contextoDoNomeDasExigencias(),
+    });
+  readonly nomeDoCampo = (campo: string): string | null => this.dadosDoCampo(campo)?.nome ?? null;
   pedido(): PedidoDeRetificacao | null {
     const configuracao = this.edicao.documento();
     const documentoEditalId = this.arquivos.documentoEditalId();
@@ -80,4 +100,10 @@ function temProblemaDaPublicacao(
   { estado: 'recusado' | 'versaoMudou' }
 > {
   return estado.estado === 'recusado' || estado.estado === 'versaoMudou';
+}
+
+function temProblema(
+  estado: ReturnType<EnvioDaRetificacao['estado']>,
+): estado is Extract<ReturnType<EnvioDaRetificacao['estado']>, { problema: ProblemDetails }> {
+  return temProblemaDaPublicacao(estado) || estado.estado === 'naoConfirmado';
 }

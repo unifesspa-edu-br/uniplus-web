@@ -1,10 +1,9 @@
 import { eCampoDeCiclo, indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import { ehFalhaDoCliente, type ProblemDetails } from '@uniplus/shared-core/http';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
-import { dadosDoCampo } from './campos-da-retificacao';
 import type { FaltaDoCampo } from './falta-do-campo';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 
@@ -37,7 +36,25 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
     @if (problema(); as falha) {
       <section tabindex="-1" id="resumo-da-falha" aria-labelledby="titulo-da-falha">
         <h2 class="form-section__title" id="titulo-da-falha">{{ titulo() }}</h2>
-        <sel-falha-da-api [problema]="falha" [nomeDoCampo]="publicacao.nomeDoCampo">
+        <sel-falha-da-api
+          [problema]="falhaComOsTextosDasExigencias(falha)"
+          [nomeDoCampo]="publicacao.nomeDoCampo"
+        >
+          @if (publicacao.recusasDasExigencias().length) {
+            <ul class="u-list">
+              @for (item of publicacao.recusasDasExigencias(); track $index) {
+                <li>
+                  <button
+                    type="button"
+                    class="btn btn--tertiary btn--quebrar-linha"
+                    (click)="focar(item.recusa.campo)"
+                  >
+                    {{ nome(item.recusa.campo) }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
           @for (campo of camposDosCiclos(); track $index) {
             <button
               type="button"
@@ -84,6 +101,18 @@ export class ResumoDaPublicacaoComponent {
   protected nome(campo: string): string {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
   }
+  protected falhaComOsTextosDasExigencias(falha: ProblemDetails): ProblemDetails {
+    if (ehFalhaDoCliente(falha)) return { ...falha, code: '' };
+    return {
+      ...falha,
+      errors: falha.errors?.map((erro) => {
+        const recusa = this.publicacao
+          .recusasDasExigencias()
+          .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
+        return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
+      }),
+    };
+  }
   protected focar(campo: string): void {
     const campoEncontrado = this.encontrarCampo(campo);
     const elemento = this.destinoDoFoco(campoEncontrado);
@@ -93,12 +122,18 @@ export class ResumoDaPublicacaoComponent {
 
   private encontrarCampo(campo: string): HTMLElement | null {
     const idDoCiclo = indiceDoCiclo(campo) !== null ? this.publicacao.destinoDoCiclo(campo) : null;
-    const dados = dadosDoCampo(campo, this.publicacao.edicao.documento(), this.publicacao.arquivos);
     return (
       (idDoCiclo ? this.documento.getElementById(idDoCiclo) : null) ??
-      (dados ? this.documento.getElementById(dados.id) : null) ??
-      (dados?.idAlternativo ? this.documento.getElementById(dados.idAlternativo) : null) ??
+      this.elementoDoCampo(campo) ??
       this.resumoDoCiclo(campo)
+    );
+  }
+
+  private elementoDoCampo(campo: string): HTMLElement | null {
+    const dados = this.publicacao.dadosDoCampo(campo);
+    return (
+      (dados ? this.documento.getElementById(dados.id) : null) ??
+      (dados?.idAlternativo ? this.documento.getElementById(dados.idAlternativo) : null)
     );
   }
 

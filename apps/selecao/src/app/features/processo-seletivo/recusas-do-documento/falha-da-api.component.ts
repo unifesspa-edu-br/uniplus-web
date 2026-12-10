@@ -13,7 +13,9 @@ import { CausasNoDocumentoComponent } from './causas-no-documento.component';
     @if (problema().detail; as detalhe) {
       <p class="quebra-palavra-longa">{{ detalhe }}</p>
     }
-    <p class="quebra-palavra-longa">Código: {{ problema().code }}</p>
+    @if (problema().code) {
+      <p class="quebra-palavra-longa">Código: {{ problema().code }}</p>
+    }
     @if (paginaDoProblema(problema()); as pagina) {
       <ui-link-detalhes-do-erro [pagina]="pagina" />
     }

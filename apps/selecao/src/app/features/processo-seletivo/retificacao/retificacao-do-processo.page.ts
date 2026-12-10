@@ -51,6 +51,12 @@ import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
+import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
+import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
+import { VersoesAnteriores } from './exigencias/versoes-anteriores.service';
+import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
+
 const TITULO_DA_FALHA: Record<string, string> = {
   idInvalido: 'Endereço inválido',
   naoEncontrado: 'Processo seletivo não encontrado',
@@ -75,9 +81,11 @@ const TITULO_DA_FALHA: Record<string, string> = {
     SpinnerComponent,
     DatasDaRetificacaoComponent,
     CiclosNovosDaRetificacaoComponent,
+    ExigenciasDaRetificacaoComponent,
     MotivoEAtoDaRetificacaoComponent,
     ArquivosDaRetificacaoComponent,
     ResumoDasDatasAlteradasComponent,
+    ResumoDasExigenciasAlteradasComponent,
     ResumoDaPublicacaoComponent,
     ConfirmacaoDaRetificacaoComponent,
     FalhaDaApiComponent,
@@ -88,6 +96,9 @@ const TITULO_DA_FALHA: Record<string, string> = {
     SaidaDaRetificacao,
     CiclosNovosDaRetificacao,
     RetificacaoEmEdicao,
+    VersoesAnteriores,
+    ConversaoDasExigenciasNovas,
+    CatalogoDeDocumentos,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,
@@ -105,6 +116,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
 export class RetificacaoDoProcessoPage {
   protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   protected readonly saida = inject(SaidaDaRetificacao);
+  private readonly catalogo = inject(CatalogoDeDocumentos);
   private readonly notificacoes = inject(NotificationService);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -172,6 +184,12 @@ export class RetificacaoDoProcessoPage {
 
   protected readonly versao = computed(() => this.edicao.base()?.versao ?? null);
 
+  private readonly retornoAConsulta = effect(() => {
+    if (this.leitura.estado().estado === 'voltarAConsulta') {
+      untracked(() => void this.router.navigate(this.enderecoDaConsulta(), { replaceUrl: true }));
+    }
+  });
+
   constructor() {
     this.rota.paramMap.pipe(takeUntilDestroyed()).subscribe((parametros) => {
       const id = parametros.get('id');
@@ -180,12 +198,8 @@ export class RetificacaoDoProcessoPage {
     avisarAoFecharAJanelaEnquanto(this.saida.pendente);
     this.acompanharEnvio();
     this.acompanharPreliminares();
+    this.acompanharCatalogo();
     effect(() => this.publicacao.arquivos.somenteConsulta.set(!this.permissao.podeEnviar()));
-    effect(() => {
-      if (this.leitura.estado().estado === 'voltarAConsulta') {
-        untracked(() => void this.router.navigate(this.enderecoDaConsulta(), { replaceUrl: true }));
-      }
-    });
   }
   private acompanharPreliminares(): void {
     effect(() => {
@@ -201,6 +215,13 @@ export class RetificacaoDoProcessoPage {
       lista.focus();
     }
   }
+  private acompanharCatalogo(): void {
+    effect(() => {
+      if (this.edicao.base()?.documento.documentosExigidos?.exigencias?.length)
+        untracked(() => this.catalogo.carregar());
+    });
+  }
+
   private abrirProcesso(id: string): void {
     if (this.id() === id) return;
     const anterior = this.id();

@@ -1,0 +1,60 @@
+<section class="form-section" aria-labelledby="exigencias-da-retificacao-titulo">
+  <h2 class="form-section__title" id="exigencias-da-retificacao-titulo">Documentos exigidos</h2>
+  <button
+    type="button"
+    id="alterar-documentos-exigidos"
+    class="btn btn--secondary btn--quebrar-linha"
+    [attr.aria-expanded]="aberta()"
+    aria-controls="exigencias-da-retificacao"
+    (click)="alternar()"
+  >
+    Alterar documentos exigidos
+  </button>
+  <div aria-live="polite"><ui-recusa-do-campo [recusas]="recusasDaSecao()" /></div>
+  @if (aberta()) {
+    <div id="exigencias-da-retificacao">
+      <p>
+        {{ avisoDoArquivoRetirado }}
+      </p>
+      <p>
+        Uma fase já concluída não pode ser alterada. Se você tentar alterá-la, o envio será recusado
+        e a recusa aparecerá no documento.
+      </p>
+      <p>
+        Um documento já publicado não é alterado. Para mudar a regra dele, retire-o e inclua outro.
+      </p>
+      <div role="status">
+        @if (versoes.estado(); as estado) {
+          @if (estado.estado === 'lendo') {
+            Carregando versões anteriores…
+          }
+          @if (estado.estado === 'falha') {
+            {{ estado.mensagem }}
+          }
+        }
+      </div>
+      @if (versoes.estado().estado === 'falha') {
+        <button type="button" class="btn btn--secondary btn--quebrar-linha" (click)="versoes.ler()">
+          Tentar de novo
+        </button>
+      }
+      @if (
+        versoes.estado().estado === 'lido' &&
+        leitura.estado().estado === 'aberta' &&
+        permissao.podeEnviar()
+      ) {
+        @for (identificacao of [identificacaoDoEditor()]; track identificacao) {
+          <sel-exigencias-novas-da-retificacao />
+        }
+      }
+      @for (fase of edicao.base()?.documento?.cronograma?.fases ?? []; track fase.chave) {
+        <sel-lista-das-exigencias-da-fase
+          [fase]="fase"
+          [retiradasAntes]="retiradasAntes()"
+          [tipos]="catalogo.tiposDocumento()"
+          [recusasRecebidas]="recusas()"
+        />
+      }
+    </div>
+  }
+</section>

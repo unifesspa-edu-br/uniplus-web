@@ -1,0 +1,111 @@
+<section class="form-section quebra-palavra-longa">
+  <div role="status" aria-live="polite">{{ anuncio() }}</div>
+  <h3 class="form-section__title">{{ nomeDaFase(fase()) }}</h3>
+  @for (exigencia of publicadas(); track exigencia.chave) {
+    <div
+      [id]="identificador(exigencia.chave)"
+      role="group"
+      [attr.aria-label]="rotuloDoDestino(exigencia)"
+      tabindex="-1"
+    >
+      <strong>{{ nome(exigencia) }}</strong>
+      <div aria-live="polite"><ui-recusa-do-campo [recusas]="recusas(exigencia.chave)" /></div>
+      <p>Estado: {{ retirada(exigencia.chave) ? 'retirado' : 'publicado' }}</p>
+      <p>A quem se aplica: {{ publico(exigencia) }}</p>
+      <p>Arquivo: {{ arquivo(exigencia) }}</p>
+      @if (composicao(exigencia.chave)) {
+        <p>{{ composicao(exigencia.chave) }}</p>
+      }
+      @if (repeticao(exigencia.chave)) {
+        <p>{{ repeticao(exigencia.chave) }}</p>
+      }
+      <p>Coleta: {{ coleta(exigencia) }}</p>
+      @for (base of exigencia.basesLegais ?? []; track $index) {
+        <p>Norma: {{ base.referencia }}</p>
+      }
+      <p>Entrega: {{ exigencia.obrigatorio ? 'Obrigatória' : 'Facultativa' }}</p>
+      @if (exigencia.consequenciaDoDescumprimentoRotulo) {
+        <p>Se não for entregue: {{ exigencia.consequenciaDoDescumprimentoRotulo }}</p>
+      }
+      @if (permissao.podeEnviar()) {
+        <button
+          type="button"
+          class="btn btn--secondary btn--quebrar-linha"
+          [attr.data-exigencia]="exigencia.chave"
+          [attr.aria-label]="
+            (retirada(exigencia.chave) ? 'Desfazer a retirada de ' : 'Retirar ') +
+            nomeParaAcao(exigencia)
+          "
+          (click)="alternarRetirada(exigencia)"
+        >
+          {{ retirada(exigencia.chave) ? 'Desfazer a retirada' : 'Retirar' }}
+        </button>
+      }
+    </div>
+  }
+  @for (exigencia of novas(); track exigencia.chave) {
+    <div
+      [id]="identificador(exigencia.chave)"
+      role="group"
+      [attr.aria-label]="rotuloDoDestino(exigencia)"
+      tabindex="-1"
+    >
+      <p>{{ nome(exigencia) }} — incluído</p>
+      <div aria-live="polite"><ui-recusa-do-campo [recusas]="recusas(exigencia.chave)" /></div>
+    </div>
+  }
+  @if (anteriores().length) {
+    <h4>Retirados em retificações anteriores</h4>
+    @for (item of anteriores(); track item.restauracao.exigencias[0].chave) {
+      <div>
+        <p>{{ nomes(item) }} — {{ restaurada(item) ? 'restaurado' : 'retirado' }}</p>
+        @for (exigencia of item.restauracao.exigencias; track exigencia.chave) {
+          <div
+            [id]="identificador(exigencia.chave)"
+            role="group"
+            [attr.aria-label]="rotuloDoDestino(exigencia)"
+            tabindex="-1"
+            aria-live="polite"
+          >
+            @if (recusas(exigencia.chave).length) {
+              <p>{{ nome(exigencia) }}</p>
+            }
+            <ui-recusa-do-campo [recusas]="recusas(exigencia.chave)" />
+          </div>
+        }
+        @if (item.voltaForaDoGrupo) {
+          <p>
+            Este documento volta fora do grupo em que estava. A consequência definida para o grupo
+            não o acompanha.
+          </p>
+        }
+        @if (permissao.podeEnviar()) {
+          <button
+            #botaoDeRestauracao
+            type="button"
+            class="btn btn--secondary btn--quebrar-linha"
+            [attr.aria-label]="
+              (restaurada(item)
+                ? 'Desfazer a restauração de '
+                : item.restauracao.exigencias.length > 1
+                  ? 'Restaurar o grupo: '
+                  : 'Restaurar ') + nomesParaAcao(item)
+            "
+            (click)="alternarRestauracao(item, botaoDeRestauracao)"
+          >
+            {{
+              restaurada(item)
+                ? 'Desfazer a restauração'
+                : item.restauracao.exigencias.length > 1
+                  ? 'Restaurar o grupo'
+                  : 'Restaurar'
+            }}
+          </button>
+        }
+      </div>
+    }
+  }
+  @if (!publicadas().length && !novas().length && !anteriores().length) {
+    <p>Nenhum documento nesta fase.</p>
+  }
+</section>

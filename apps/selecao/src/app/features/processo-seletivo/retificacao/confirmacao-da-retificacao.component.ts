@@ -5,11 +5,12 @@ import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
 import { identidadeDoCiclo } from './ciclos-novos-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
 
 @Component({
   selector: 'sel-confirmacao-da-retificacao',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [ConfirmDialogComponent, ResumoDasExigenciasAlteradasComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-confirm-dialog
@@ -39,13 +40,14 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
           <p>Novos ciclos de recurso:</p>
           <ul class="u-list">
             @for (ciclo of publicacao.ciclos.marcados(); track identidadeDoCiclo(ciclo)) {
-              <li>{{ ciclo.rotulo }}</li>
+              <li class="quebra-palavra-longa">{{ ciclo.rotulo }}</li>
             }
           </ul>
         } @else {
           <p>Nenhum ciclo novo</p>
         }
       }
+      <sel-resumo-das-exigencias-alteradas />
       @if (publicacao.arquivos.anexos(); as anexos) {
         @if (anexos.length === 0) {
           <p><strong>A versão nova ficará sem anexos</strong></p>
@@ -53,7 +55,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
           <p>Anexos da nova versão:</p>
           <ul class="u-list">
             @for (anexo of anexos; track $index) {
-              <li>{{ anexo.nome }}</li>
+              <li class="quebra-palavra-longa">{{ anexo.nome }}</li>
             }
           </ul>
         }

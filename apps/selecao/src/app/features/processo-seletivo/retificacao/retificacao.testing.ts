@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { PUBLICACOES_BASE_PATH, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
@@ -78,6 +79,7 @@ export function provedoresDaPagina(): (Provider | EnvironmentProviders)[] {
   const headers = new HttpHeaders();
   return [
     ...provedoresDeLeitura,
+    { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
     provideRouter([]),
     { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: PROCESSO_ID })) } },
     { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
