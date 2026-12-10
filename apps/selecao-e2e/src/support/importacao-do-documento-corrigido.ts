@@ -18,8 +18,10 @@ export function documentoCorrigido(texto: string, nome: string): string {
 }
 
 export async function escolherDocumentoCorrigido(pagina: Page, texto: string): Promise<void> {
+  const importar = botaoImportarDocumentoCorrigido(pagina);
+  await expect(importar).toBeEnabled();
   const escolha = pagina.waitForEvent('filechooser');
-  await botaoImportarDocumentoCorrigido(pagina).click();
+  await importar.click();
   await (await escolha).setFiles(arquivoComTexto(texto));
 }
 
