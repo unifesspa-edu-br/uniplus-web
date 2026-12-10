@@ -123,13 +123,21 @@ export class PaginaDosTiposDocumento {
     this.fixture.detectChanges();
   };
 
-  readonly digitarBusca = async (valor: string): Promise<void> => {
+  readonly iniciarBusca = async (valor: string): Promise<void> => {
     const busca = this.elemento<HTMLInputElement>('input[type="search"]');
     busca.value = valor;
     busca.dispatchEvent(new Event('input'));
     await this.propagar();
+  };
+
+  readonly esperarBusca = async (): Promise<void> => {
     await passarOTempo(ESPERA_DA_DIGITACAO_MS);
     await this.propagar();
+  };
+
+  readonly digitarBusca = async (valor: string): Promise<void> => {
+    await this.iniciarBusca(valor);
+    await this.esperarBusca();
   };
 
   readonly elemento = <T extends HTMLElement>(seletor: string): T => {

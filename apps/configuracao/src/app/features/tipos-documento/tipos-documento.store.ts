@@ -33,7 +33,11 @@ import {
 } from '@uniplus/shared-ui/components';
 import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
 import { CatalogoCategoriasDocumento } from '../../shared/categorias-documento';
-import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
+import {
+  avisarRecomecoDaListagem,
+  navegacaoPorCursor,
+  recuperarDeCursorObsoleto,
+} from '../../shared/navegacao-por-cursor';
 import { AprovacaoDoCatalogo } from '../../shared/protecao-do-catalogo';
 
 /** A situação da aprovação na linha: a lida, `ilegivel` quando a leitura falhou, `null` enquanto não chegou. */
@@ -74,11 +78,15 @@ export class TiposDocumentoStore {
     computation: () => undefined,
   });
 
-  private readonly lista = useApiResource<readonly TipoDocumentoDto[]>(() => ({
-    url: `${this.basePath}/api/configuracao/tipos-documento`,
-    params: this.montarParams(),
-    context: withVendorMime('tipo-documento', 1),
-  }));
+  private readonly releituraPedida = signal(0);
+  private readonly lista = useApiResource<readonly TipoDocumentoDto[]>(() => {
+    this.releituraPedida();
+    return {
+      url: `${this.basePath}/api/configuracao/tipos-documento`,
+      params: this.montarParams(),
+      context: withVendorMime('tipo-documento', 1),
+    };
+  });
 
   private readonly navegacao = navegacaoPorCursor(this.lista, this.pagina);
 
@@ -119,9 +127,22 @@ export class TiposDocumentoStore {
     notificacoes: this.notifications,
   });
 
-  /** Inclui o intervalo entre o cursor recusado e a nova leitura. */
+  private readonly paginaComCursorVeioVazia = computed(() => {
+    const resposta = this.lista.value();
+    return (
+      this.pagina() !== undefined &&
+      this.lista.status() === 'resolved' &&
+      resposta?.ok === true &&
+      resposta.data.length === 0
+    );
+  });
+
+  /** Inclui o intervalo entre o cursor recusado ou a página vazia e a nova leitura. */
   readonly carregando = computed(
-    () => this.lista.isLoading() || this.recuperandoDeCursorObsoleto(),
+    () =>
+      this.lista.isLoading() ||
+      this.recuperandoDeCursorObsoleto() ||
+      this.paginaComCursorVeioVazia(),
   );
 
   readonly mensagemDeErro = computed<string | null>(() => {
@@ -157,6 +178,7 @@ export class TiposDocumentoStore {
     // O catálogo é do injector raiz: a primeira tela do cadastro que o pedir paga a requisição.
     this.categorias.garantirCarregado();
     this.aprovacao.carregar();
+    effect(() => this.recomecarSePaginaVazia());
     effect(() => {
       const problem = this.lista.problem();
       if (problem && problem.status >= 500) {
@@ -164,6 +186,15 @@ export class TiposDocumentoStore {
         untracked(() => this.notifications.errorFromProblem(problem, { title: titulo }));
       }
     });
+  }
+
+  private recomecarSePaginaVazia(): void {
+    if (this.paginaComCursorVeioVazia()) {
+      this.pagina.set(undefined);
+      untracked(() =>
+        avisarRecomecoDaListagem(this.notifications, 'A página consultada ficou sem itens.'),
+      );
+    }
   }
 
   abrirDetalhe(tipo: TipoDocumentoDto): void {
@@ -189,21 +220,21 @@ export class TiposDocumentoStore {
   }
 
   tentarNovamente(): void {
-    if (!this.carregando()) this.lista.reload();
+    if (!this.carregando()) this.recarregarPaginaAtual();
   }
 
   /** Volta à primeira página, para a lista refletir o que acabou de ser gravado. */
   recarregar(): void {
     if (this.pagina() === undefined) {
-      this.lista.reload();
+      this.recarregarPaginaAtual();
     } else {
       this.pagina.set(undefined);
     }
   }
 
-  /** Relê a página em que a lista está, com a busca e o filtro intactos: a edição não muda a posição. */
+  /** Pede outra consulta mesmo com uma em curso, que pode ter partido antes do que foi gravado. */
   recarregarPaginaAtual(): void {
-    this.lista.reload();
+    this.releituraPedida.update((valor) => valor + 1);
   }
 
   /**
