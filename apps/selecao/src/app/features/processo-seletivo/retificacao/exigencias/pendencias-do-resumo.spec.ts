@@ -89,6 +89,9 @@ it('não apresenta violações axe com recusa visível', async () => {
   ]);
   tela.detectChanges();
   expect(tela.nativeElement.textContent).toContain('Confira o documento.');
+  const incluida = tela.nativeElement.querySelector('[aria-label*="2º de 2"]');
+  expect(incluida?.textContent).toContain('A quem se aplica:');
+  expect(incluida?.textContent).toContain('Confira o documento.');
   const resultado = await axe.run(tela.nativeElement, {
     rules: {
       region: { enabled: false },

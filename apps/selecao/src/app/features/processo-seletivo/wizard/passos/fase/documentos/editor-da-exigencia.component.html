@@ -1,8 +1,7 @@
-@let doc = resumo().documento;
 @let identificador = resumo().id;
 <div class="doc-item__row">
   <div class="doc-item__info">
-    <span class="doc-item__name">{{ doc.nome }}</span>
+    <span class="doc-item__name">{{ resumo().nome }}</span>
     @if (resumo().orientacao; as orientacao) {
       <span class="doc-item__desc">{{ orientacao }}</span>
     }
@@ -14,7 +13,7 @@
     class="btn btn--tertiary"
     type="button"
     [disabled]="!cronograma.edicaoLiberada()"
-    [attr.aria-label]="'Remover ' + doc.nome"
+    [attr.aria-label]="'Remover ' + resumo().nome"
     (click)="remover.emit()"
   >
     Remover

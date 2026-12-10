@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 
 import type { BaseLegalConfig, RegraDeComprovacao } from '../../../processo-seletivo.models';
-import { documentosDe } from '../../../shared/exigencias/consulta-das-exigencias';
+import {
+  documentosDe,
+  exigenciasLocalizadasDaFase,
+} from '../../../shared/exigencias/consulta-das-exigencias';
+import { nomesDasExigencias } from '../../../shared/exigencias/nomes-das-exigencias';
+import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { FaseEmEdicao } from '../fase-em-edicao';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDasFormasDeComprovacao } from '../../cronograma/catalogos/catalogo-das-formas-de-comprovacao.service';
@@ -25,6 +31,8 @@ export class EdicaoDeGruposComponent {
   protected readonly catalogo = inject(CatalogoDasFormasDeComprovacao);
   protected readonly cronograma = inject(FormularioDoCronograma);
   private readonly documentos = inject(CatalogoDeDocumentos);
+  private readonly processo = inject(ProcessoSeletivoStore);
+  private readonly fase = inject(FaseEmEdicao);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly aberto = signal(false);
   protected readonly escolhidos = signal<ReadonlySet<string>>(new Set());
@@ -106,16 +114,22 @@ export class EdicaoDeGruposComponent {
   }
 
   protected nomes(regras: readonly RegraDeComprovacao[]): readonly DocumentoDoGrupo[] {
+    const nomes = nomesDasExigencias(
+      exigenciasLocalizadasDaFase(
+        this.processo.draft().documentos,
+        this.fase.faseDoRascunho()?.codigo ?? '',
+      ),
+      (tipo) => this.documentos.tipoDocumentoPorId().get(tipo)?.nome ?? tipo,
+    );
     return regras.map((regra) => ({
       identificador: regra.identificadorNoRascunho,
-      nome: documentosDe([regra])
-        .map(
-          (documento) =>
-            this.documentos.tipoDocumentoPorId().get(documento.tipoDocumentoId)?.nome ??
-            documento.tipoDocumentoId,
-        )
-        .join(', '),
+      nome: this.nomesDaRegra(regra, nomes).join(', '),
     }));
+  }
+
+  private nomesDaRegra(regra: RegraDeComprovacao, nomes: ReadonlyMap<string, string>): string[] {
+    if (regra.forma === 'DOCUMENTO') return [nomes.get(regra.identificadorNoRascunho) ?? ''];
+    return (regra.itens ?? []).flatMap((item) => this.nomesDaRegra(item, nomes));
   }
 
   protected atualizarConsequencia(grupo: RegraDeComprovacao, consequencia: string): void {

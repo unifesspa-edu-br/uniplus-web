@@ -1,3 +1,4 @@
+import { sufixoDaPosicao } from '../../wizard/shared/exigencias/nomes-das-exigencias';
 import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 import type {
   DocumentoDaConfiguracaoCronogramaFase,
@@ -81,5 +82,5 @@ function posicaoDaExigencia(
   );
   const chaves = [...new Set(iguais.map((item) => item.chave))];
   const indice = chaves.indexOf(exigencia.chave);
-  return chaves.length > 1 && indice >= 0 ? ` (${indice + 1}º de ${chaves.length})` : '';
+  return sufixoDaPosicao(indice, chaves.length);
 }

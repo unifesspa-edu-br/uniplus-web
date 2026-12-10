@@ -176,7 +176,7 @@ export class DocumentosDaFaseComponent {
     const exigencia = this.exigencias.exigenciaDoDocumento(id);
     return {
       id,
-      nome: doc.nome,
+      nome: this.exigencias.nomesDasExigencias().get(id) ?? doc.nome,
       documento: doc,
       ...this.publicoDoResumo(exigencia),
       entrega: exigencia.obrigatorio ? 'Obrigatória' : 'Facultativa',

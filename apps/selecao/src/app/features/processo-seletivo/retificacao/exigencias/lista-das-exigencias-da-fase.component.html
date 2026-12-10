@@ -51,6 +51,7 @@
       tabindex="-1"
     >
       <p>{{ nome(exigencia) }} — incluído</p>
+      <p>A quem se aplica: {{ publico(exigencia) }}</p>
       <div aria-live="polite"><ui-recusa-do-campo [recusas]="recusas(exigencia.chave)" /></div>
     </div>
   }

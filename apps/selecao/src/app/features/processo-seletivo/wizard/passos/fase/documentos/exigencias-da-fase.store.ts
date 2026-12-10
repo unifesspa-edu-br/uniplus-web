@@ -1,3 +1,4 @@
+import { nomesDasExigencias } from '../../../shared/exigencias/nomes-das-exigencias';
 import { Injectable, computed, inject } from '@angular/core';
 
 import {
@@ -66,6 +67,13 @@ export class ExigenciasDaFaseStore {
     );
     return [...declaradas, ...herdadas];
   });
+
+  readonly nomesDasExigencias = computed(() =>
+    nomesDasExigencias(
+      this.declaracoesDaFase(),
+      (tipo) => this.catalogoDeDocumentos.tipoDocumentoPorId().get(tipo)?.nome ?? tipo,
+    ),
+  );
 
   private declaracao(id: string): ExigenciaLocalizada | undefined {
     return (

@@ -30,7 +30,7 @@ describe('efeito da remoção', () => {
   it('mantém o mínimo quando ainda cabe na combinação', () => {
     expect(efeitoDaRemocao(grupo(3, 2), 'regra-2')).toEqual({
       tipo: 'semEfeitoNoGrupo',
-      documentos: ['documento-0', 'documento-1'],
+      documentos: ['regra-0', 'regra-1'],
     });
   });
 
@@ -44,7 +44,7 @@ describe('efeito da remoção', () => {
     const efeito = efeitoDaRemocao(grupo(2, 2), 'regra-1');
     expect(efeito).toEqual({
       tipo: 'grupoComUmDocumento',
-      documento: 'documento-0',
+      documento: 'regra-0',
       de: 2,
       para: 1,
     });

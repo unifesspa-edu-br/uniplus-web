@@ -38,6 +38,19 @@ describe('composição dos grupos', () => {
     expect(depois.regrasDeComprovacao[1].itens).toHaveLength(2);
   });
 
+  it('retira uma exigência repetida sem mudar a outra no grupo', () => {
+    const antes = rascunho(exigencia(), exigencia({ obrigatorio: false }));
+    const [primeira, segunda] = antes.regrasDeComprovacao;
+    const grupo = criarGrupo(
+      antes,
+      [primeira.identificadorNoRascunho, segunda.identificadorNoRascunho],
+      'grupo',
+    );
+    const resultado = retirarDoGrupo(grupo, 'grupo', primeira.identificadorNoRascunho);
+    expect(resultado.regrasDeComprovacao[0].itens).toEqual([segunda]);
+    expect(resultado.regrasDeComprovacao[1]).toEqual(primeira);
+  });
+
   it('recusa documentos de momentos diferentes', () => {
     const antes = rascunho(exigencia(), exigencia({ etapaChave: 'etapa' }));
     const identificadores = antes.regrasDeComprovacao.map((regra) => regra.identificadorNoRascunho);
