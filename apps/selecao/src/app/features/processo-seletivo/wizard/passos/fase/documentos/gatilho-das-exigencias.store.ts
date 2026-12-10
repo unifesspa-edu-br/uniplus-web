@@ -107,6 +107,7 @@ export class GatilhoDasExigenciasStore {
       this.store.draft().formulario,
       fasesNoCronograma(this.fasesDoCronograma(), this.catalogoDeFases.fasePorId()),
       comEscopoPeloCodigo(this.catalogoDeDados.dados()),
+      this.store.oferta.derivacoesDaOferta(),
     ),
   );
 

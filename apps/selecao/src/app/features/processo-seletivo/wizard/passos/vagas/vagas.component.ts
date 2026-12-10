@@ -105,7 +105,7 @@ export class VagasPassoComponent {
   private readonly regraDaDistribuicao = viewChild(RegraDaDistribuicaoComponent);
 
   /** Quem concorre em cada modalidade ofertada, pela regra que o processo congelou. */
-  protected readonly regrasDasModalidades = this.store.regrasDasModalidades;
+  protected readonly regrasDasModalidades = this.store.oferta.regrasDasModalidades;
 
   /** Carregando e erro só servem a quem edita: a consulta lê o gravado e diz o que não leu. */
   protected readonly carregandoParaEditar = computed(

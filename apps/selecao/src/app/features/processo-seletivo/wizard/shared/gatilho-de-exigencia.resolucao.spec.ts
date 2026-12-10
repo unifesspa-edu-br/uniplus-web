@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { dadosDoGatilhoNaFase, recusasDeFaseDoGatilho } from './gatilho-de-exigencia';
+import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
+import { formularioCom } from '../passos/formulario/formulario-de-inscricao.testing';
+import { producaoDoRascunho } from './producao-do-rascunho';
+import { FASES } from './producao-dos-dados.testing';
 import { exigencia } from './gatilho-de-exigencia.testing';
 import type { DadoComFase, ProducaoDosDados } from './producao-dos-dados';
 import {
@@ -24,6 +28,29 @@ function verificarRecusa(dado: DadoComFase, producaoDosDados: ProducaoDosDados):
 }
 
 describe('a resolução dos dados citados na exigência do cronograma', () => {
+  it('permite citar na fase a opção pelas cotas calculada pela oferta', () => {
+    const dado = { ...PERFIL, codigo: 'OPTOU_PELAS_COTAS_DA_LEI' };
+    const processo = producaoDoRascunho(
+      formularioCom(conteudoInicial()),
+      FASES,
+      [dado],
+      [{ codigoDado: dado.codigo, regras: [] }],
+    );
+    const oferta = { producao: processo, dominiosDinamicos: new Map() };
+    expect(
+      dadosDoGatilhoNaFase([dado], na('INSCRICAO'), oferta).map((item) => item.codigo),
+    ).toEqual([dado.codigo]);
+    expect(
+      recusasDeFaseDoGatilho(
+        exigencia({
+          condicoes: [{ clausula: 1, dado: dado.codigo, operador: 'IGUAL', valor: 'true' }],
+        }),
+        processo,
+        NOMES,
+      ),
+    ).toEqual([]);
+  });
+
   it('não oferece o dado calculado cuja regra o processo não declara', () => {
     const dados = dadosDoGatilhoNaFase([PERFIL], na('INSCRICAO'), {
       producao: producao(),

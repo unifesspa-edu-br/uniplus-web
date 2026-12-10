@@ -97,7 +97,7 @@ export class RevisaoPassoComponent {
   protected readonly podePublicar = computed(() => this.permissoes.tem(this.permissaoDePublicar));
 
   /** Quem concorre em cada modalidade ofertada, pela regra que o processo congelou. */
-  protected readonly regrasDasModalidades = this.store.regrasDasModalidades;
+  protected readonly regrasDasModalidades = this.store.oferta.regrasDasModalidades;
 
   /**
    * Os documentos exigidos por fase, com a situação da base legal que a publicação confere: a

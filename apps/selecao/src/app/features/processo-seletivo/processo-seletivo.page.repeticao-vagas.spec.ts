@@ -156,7 +156,7 @@ describe('Fechamento da distribuição de vagas pela página', () => {
 
   function estado(m: ReturnType<typeof montar>) {
     return {
-      regras: m.store.regrasDasModalidades(),
+      regras: m.store.oferta.regrasDasModalidades(),
       opcoes: m.store.opcoesDeCursoGravadas(),
       defasadas: m.store.vagasGravadasDefasadas(),
       recusa: m.estado.recusaDaApiNasOpcoes(),

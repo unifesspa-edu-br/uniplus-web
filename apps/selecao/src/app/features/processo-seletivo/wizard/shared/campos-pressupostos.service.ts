@@ -74,8 +74,8 @@ function recusadoPeloServidor(motivo: string, problema: ProblemDetails): CamposP
  * derivações que o processo configura para os dados citados.
  *
  * A modalidade do candidato e a opção pelas cotas da lei saem das modalidades ofertadas, no
- * servidor, e as regras delas não chegam ao assistente: o que elas citam vem com o modelo de
- * inscrição, e a publicação recusa a regra que cita o que o processo não coleta nem deriva.
+ * servidor: o que as regras delas citam vem com o modelo de inscrição, e a publicação recusa a
+ * regra que cita o que o processo não coleta nem deriva.
  */
 export function dadosCitadosPelasModalidadesOfertadas(
   servidor: ProcessoSeletivoDto,
