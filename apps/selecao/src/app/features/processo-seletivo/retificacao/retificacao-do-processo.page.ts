@@ -1,3 +1,5 @@
+import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
+import { cicloNovoNaoDeclarado } from './recusa-de-ciclo-novo';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -82,6 +84,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     AvisoDaReleituraComponent,
   ],
   providers: [
+    LeituraDosPreliminaresAbertos,
     SaidaDaRetificacao,
     CiclosNovosDaRetificacao,
     RetificacaoEmEdicao,
@@ -100,6 +103,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
   styleUrl: './retificacao-do-processo.page.css',
 })
 export class RetificacaoDoProcessoPage {
+  protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   protected readonly saida = inject(SaidaDaRetificacao);
   private readonly notificacoes = inject(NotificationService);
   private readonly rota = inject(ActivatedRoute);
@@ -150,6 +154,17 @@ export class RetificacaoDoProcessoPage {
     recusada: computed(() => this.recusa() !== null),
   });
 
+  protected readonly leituraDosPreliminares = acompanharLeitura({
+    falha: computed(
+      () => this.preliminares.falha()?.detail ?? this.preliminares.falha()?.title ?? null,
+    ),
+    pendente: this.preliminares.lendo,
+    recarregar: () => this.preliminares.tentarDeNovo(),
+    destino: () => this.host.nativeElement.querySelector('h1'),
+  });
+
+  private readonly focoDoCicloPendente = signal(false);
+
   protected readonly processo = computed(() => {
     const estado = this.leitura.estado();
     return estado.estado === 'aberta' ? estado.processo : null;
@@ -164,12 +179,27 @@ export class RetificacaoDoProcessoPage {
     });
     avisarAoFecharAJanelaEnquanto(this.saida.pendente);
     this.acompanharEnvio();
+    this.acompanharPreliminares();
     effect(() => this.publicacao.arquivos.somenteConsulta.set(!this.permissao.podeEnviar()));
     effect(() => {
       if (this.leitura.estado().estado === 'voltarAConsulta') {
         untracked(() => void this.router.navigate(this.enderecoDaConsulta(), { replaceUrl: true }));
       }
     });
+  }
+  private acompanharPreliminares(): void {
+    effect(() => {
+      if (this.focoDoCicloPendente() && this.preliminares.conferida())
+        queueMicrotask(() => this.focarListaPendente());
+    });
+  }
+  private focarListaPendente(): void {
+    if (!this.focoDoCicloPendente()) return;
+    const lista = this.host.nativeElement.querySelector<HTMLElement>('#retificacao-ciclos-novos');
+    if (lista) {
+      this.focoDoCicloPendente.set(false);
+      lista.focus();
+    }
   }
   private abrirProcesso(id: string): void {
     if (this.id() === id) return;
@@ -189,7 +219,8 @@ export class RetificacaoDoProcessoPage {
 
   private limparAoTrocarProcesso(): void {
     this.publicacao.reiniciar();
-    this.publicacao.ciclos.receber([]);
+    this.focoDoCicloPendente.set(false);
+    this.preliminares.limpar();
     this.mostrarFaltas.set(false);
     this.confirmacaoVisivel.set(false);
     this.descarteVisivel.set(false);
@@ -204,31 +235,39 @@ export class RetificacaoDoProcessoPage {
     this.edicao.descartar();
     if (this.publicacao.envio.estado().estado === 'versaoMudou') this.publicacao.limpar();
     else this.publicacao.reiniciar();
+    this.preliminares.marcasRetiradas.set(false);
+    this.focoDoCicloPendente.set(false);
     this.releitura.limparAvisos();
     this.mostrarFaltas.set(false);
   }
 
   private acompanharEnvio(): void {
     effect(() => {
-      const estado = this.publicacao.envio.estado().estado;
+      const envio = this.publicacao.envio.estado();
+      const estado = envio.estado;
       if (estado === 'concluido') {
         untracked(() => {
           this.notificacoes.success('Retificação publicada', 'Ela já aparece em Publicações.');
           void this.router.navigate(['/processo-seletivo', this.id(), 'publicacoes']);
         });
       } else if (estado === 'recusado' || estado === 'versaoMudou' || estado === 'naoConfirmado') {
-        queueMicrotask(() => this.focarRecusa());
+        this.tratarRecusa(envio);
       }
     });
   }
 
-  private focarRecusa(): void {
-    const codigo = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
-    const recusaDosCiclos = this.publicacao.recusas().some((recusa) => recusa.codigo === codigo);
-    const lista =
-      recusaDosCiclos &&
-      this.host.nativeElement.querySelector<HTMLElement>('#retificacao-ciclos-novos');
-    (lista || this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha'))?.focus();
+  private tratarRecusa(envio: ReturnType<PublicacaoDaRetificacao['envio']['estado']>): void {
+    const recusaDoCiclo = envio.estado === 'recusado' && cicloNovoNaoDeclarado(envio.problema);
+    this.focoDoCicloPendente.set(recusaDoCiclo);
+    if (recusaDoCiclo) untracked(() => this.preliminares.tentarDeNovo());
+    queueMicrotask(() => this.focarRecusa(recusaDoCiclo));
+  }
+
+  private focarRecusa(recusaDoCiclo: boolean): void {
+    if (recusaDoCiclo && !this.focoDoCicloPendente()) return;
+    if (recusaDoCiclo) this.focarListaPendente();
+    if (!recusaDoCiclo || this.focoDoCicloPendente())
+      this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha')?.focus();
   }
 
   protected tentarPublicar(): void {

@@ -1,5 +1,6 @@
+import { indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { Injectable, computed, inject, linkedSignal } from '@angular/core';
-import { recusasDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
+import { recusasDoProblema } from '@uniplus/shared-core/http';
 import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
@@ -27,8 +28,8 @@ export class PublicacaoDaRetificacao {
   ]);
   readonly recusas = linkedSignal(() => {
     const estado = this.envio.estado();
-    return estado.estado === 'recusado' || estado.estado === 'versaoMudou'
-      ? recusasDoProblema(this.problemaComCampo(estado.problema)).deCampo
+    return temProblemaDaPublicacao(estado)
+      ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema)).deCampo
       : [];
   });
   readonly alteracoes = this.edicao.alteracoes;
@@ -49,29 +50,16 @@ export class PublicacaoDaRetificacao {
     };
   }
   cicloDaRecusa(campo: string): string | null {
-    const indice = /^ciclosNovos\[(\d+)\]$/.exec(campo);
+    const indice = indiceDoCiclo(campo);
     const estado = this.envio.estado();
-    if (!indice || (estado.estado !== 'recusado' && estado.estado !== 'versaoMudou')) return null;
-    const ciclo = estado.pedido.ciclosNovos?.[Number(indice[1])];
+    if (indice === null || !temProblemaDaPublicacao(estado)) return null;
+    const ciclo = estado.pedido.ciclosNovos?.[indice];
     return ciclo ? identidadeDoCiclo(ciclo) : null;
   }
   destinoDoCiclo(campo: string): string | null {
     const identidade = this.cicloDaRecusa(campo);
     const item = this.ciclos.disponiveis().find((ciclo) => identidadeDoCiclo(ciclo) === identidade);
     return item ? identificadorDoCiclo(item) : null;
-  }
-  private problemaComCampo(problema: ProblemDetails): ProblemDetails {
-    const codigo = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
-    const errors = (problema.errors ?? []).map((erro) =>
-      erro.code === codigo && !erro.field ? { ...erro, field: 'ciclosNovos' } : erro,
-    );
-    if (problema.code === codigo && !errors.some((erro) => erro.code === codigo))
-      errors.push({
-        field: 'ciclosNovos',
-        code: codigo,
-        message: problema.detail ?? problema.title,
-      });
-    return { ...problema, errors };
   }
   limpar(): void {
     this.recusas.set([]);
@@ -83,4 +71,13 @@ export class PublicacaoDaRetificacao {
     this.limpar();
     this.envio.reiniciar();
   }
+}
+
+function temProblemaDaPublicacao(
+  estado: ReturnType<EnvioDaRetificacao['estado']>,
+): estado is Extract<
+  ReturnType<EnvioDaRetificacao['estado']>,
+  { estado: 'recusado' | 'versaoMudou' }
+> {
+  return estado.estado === 'recusado' || estado.estado === 'versaoMudou';
 }

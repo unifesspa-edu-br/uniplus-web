@@ -1,3 +1,4 @@
+import { CAMPO_CICLOS_NOVOS } from './recusa-de-ciclo-novo';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import {
@@ -57,7 +58,7 @@ export class CiclosNovosDaRetificacaoComponent {
   protected readonly identificador = identificadorDoCiclo;
   protected readonly identidade = identidadeDoCiclo;
   protected recusasDaLista() {
-    return this.publicacao.recusas().filter((recusa) => recusa.campo === 'ciclosNovos');
+    return this.publicacao.recusas().filter((recusa) => recusa.campo === CAMPO_CICLOS_NOVOS);
   }
   protected recusasDoItem(item: CicloNovoDisponivel) {
     return this.publicacao

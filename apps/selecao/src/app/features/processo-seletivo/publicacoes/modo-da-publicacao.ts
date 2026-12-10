@@ -1,7 +1,7 @@
 import type { AtoDoProcessoDto, ProdutoPrevistoDto } from '@uniplus/shared-data/selecao';
 
 import { rotuloDoAto } from './apresentacao-do-ato';
-import type { PoliticaParaConfirmar } from './previstos-do-edital';
+import { nomeDoProduto, type PoliticaParaConfirmar } from './previstos-do-edital';
 
 /**
  * O que o formulário publica: um documento novo, a correção de um ato já publicado ou um item que
@@ -45,5 +45,5 @@ export function tituloDa(modo: ModoDaPublicacao | null): string {
   const corrigido = atoDaCorrecao(modo);
   if (corrigido !== null) return `Corrigir ${rotuloDoAto(corrigido)}`;
   const item = itemDo(modo);
-  return item === null ? 'Publicar documento' : `Publicar ${item.tipoNome ?? item.tipoCodigo}`;
+  return item === null ? 'Publicar documento' : `Publicar ${nomeDoProduto(item)}`;
 }

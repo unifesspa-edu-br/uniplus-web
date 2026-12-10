@@ -17,6 +17,7 @@ import {
   politicaParaConfirmar,
   type PoliticaParaConfirmar,
   rotuloDoPapel,
+  nomeDoProduto,
 } from './previstos-do-edital';
 import type { PrevistosLidos } from './publicacoes-do-processo.service';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
@@ -61,9 +62,7 @@ export class PrevistosNoEditalComponent {
     return fasesDePrevistos(consulta, nomeDaFase, 'Etapas fora de uma fase');
   });
 
-  protected nomeDoItem(item: ProdutoPrevistoDto): string {
-    return item.tipoNome ?? item.tipoCodigo;
-  }
+  protected readonly nomeDoItem = nomeDoProduto;
 
   /** O ato que a correção do item aponta, quando o item admite ser corrigido agora. */
   protected corrigivel(item: ProdutoPrevistoDto): AtoDoProcessoDto | null {

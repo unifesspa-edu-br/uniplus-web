@@ -59,6 +59,19 @@
 >
   <legend class="sr-only">Dados da retificação</legend>
   <sel-datas-da-retificacao [recusas]="publicacao.recusas()" [mostrarFaltas]="mostrarFaltas()" />
+  <ui-falha-de-leitura
+    titulo="Não foi possível conferir os resultados com recurso aberto"
+    [leitura]="leituraDosPreliminares"
+  />
+  @if (preliminares.marcasRetiradas()) {
+  <ui-alert variant="warning"
+    >Algumas marcações foram retiradas porque os resultados não estão mais na lista.</ui-alert
+  >
+  } @if (!preliminares.conferida() && publicacao.ciclos.disponiveis().length) {
+  <ui-alert variant="warning"
+    >A lista exibida ainda não foi conferida para a versão base atual.</ui-alert
+  >
+  }
   <sel-ciclos-novos-da-retificacao />
   <sel-motivo-e-ato-da-retificacao
     [recusas]="publicacao.recusas()"

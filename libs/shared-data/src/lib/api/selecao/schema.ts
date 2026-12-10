@@ -2415,6 +2415,12 @@ export interface components {
             /** @description Obrigatório; ausente ou desconhecido é recusado (422). */
             readonly papel: components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
         };
+        readonly CicloNovoNaRetificacaoDto: {
+            readonly faseChave: null | string;
+            readonly etapaChave: null | string;
+            readonly atoCodigo: string;
+            readonly papel: components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
+        };
         /**
          * @description - `INSCRICOES`: Inscrições — Enviadas e não canceladas
          *     - `INSCRITOS`: Inscritos — Pessoas distintas com inscrição enviada e não cancelada
@@ -7611,6 +7617,7 @@ export interface components {
             readonly correcoes: readonly components["schemas"]["AtoDoProcessoDto"][];
             readonly podePublicar: boolean;
             readonly impedimento: null | components["schemas"]["ImpedimentoDoProdutoDto"];
+            readonly cicloNovoNaRetificacao: null | components["schemas"]["CicloNovoNaRetificacaoDto"];
         };
         readonly ProdutosPrevistosDoProcessoDto: {
             /** Format: int32 */

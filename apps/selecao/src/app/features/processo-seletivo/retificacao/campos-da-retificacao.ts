@@ -1,3 +1,4 @@
+import { CAMPO_CICLOS_NOVOS, indiceDoCiclo } from './recusa-de-ciclo-novo';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import {
@@ -8,7 +9,7 @@ import {
 } from './datas-da-retificacao';
 
 const CAMPOS: Record<string, { nome: string; id: string }> = {
-  ciclosNovos: { nome: 'Novos ciclos de recurso', id: 'retificacao-ciclos-novos' },
+  [CAMPO_CICLOS_NOVOS]: { nome: 'Novos ciclos de recurso', id: 'retificacao-ciclos-novos' },
   motivo: { nome: 'Motivo da retificação', id: 'retificacao-motivo' },
   numero: { nome: 'Número do edital (opcional)', id: 'retificacao-numero' },
   'ato.tipoAtoCodigo': { nome: 'Tipo de ato', id: 'retificacao-tipoAtoCodigo' },
@@ -45,7 +46,7 @@ export function dadosDoCampo(
   arquivos: ArquivosDaRetificacao,
 ): { nome: string; id: string; idAlternativo?: string } | null {
   if (CAMPOS[campo]) return CAMPOS[campo];
-  if (/^ciclosNovos\[\d+\]$/.test(campo)) return CAMPOS['ciclosNovos'];
+  if (indiceDoCiclo(campo) !== null) return CAMPOS[CAMPO_CICLOS_NOVOS];
   const data = dadosDaData(campo, documento);
   if (data) return data;
   const anexo = /^anexos\[(\d+)\]\.(nome|documentoId)$/.exec(campo);

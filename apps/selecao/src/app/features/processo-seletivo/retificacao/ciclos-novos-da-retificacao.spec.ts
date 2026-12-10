@@ -1,10 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
-import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  DocumentosEAtosDoProcessoApi,
+  PapelDaPublicacaoPrevistaCodigo,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { NEVER } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CiclosNovosDaRetificacao, identificadorDoCiclo } from './ciclos-novos-da-retificacao';
+import { pedidoDeRetificacao } from './preliminares.testing';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
   PROCESSO_ID,
@@ -18,17 +23,16 @@ import {
   tick,
 } from './retificacao.testing';
 
-type Papel = NonNullable<PedidoDeRetificacao['ciclosNovos']>[number]['papel'];
 const primeiro = {
   faseChave: 'fase',
   atoCodigo: 'RESULTADO',
-  papel: 'PRELIMINAR' as Papel,
+  papel: PapelDaPublicacaoPrevistaCodigo.PRELIMINAR,
   rotulo: 'Resultado — fase',
 };
 const segundo = {
   etapaChave: 'etapa',
   atoCodigo: 'RESULTADO',
-  papel: 'PRELIMINAR' as Papel,
+  papel: PapelDaPublicacaoPrevistaCodigo.PRELIMINAR,
   rotulo: 'Resultado — etapa',
 };
 
@@ -107,22 +111,7 @@ describe('Ciclos na página', () => {
     const { pagina, http, publicacao, tela } = await abrir();
     publicacao.ciclos.receber([primeiro, segundo]);
     publicacao.ciclos.marcar(primeiro, true);
-    const pedido = {
-      configuracao: documentoDaVersao('Processo'),
-      motivo: 'Correção',
-      documentoEditalId: 'documento',
-      ato: {
-        tipoAtoCodigo: 'PORTARIA',
-        orgao: 'Reitoria',
-        serie: '1',
-        ano: 2027,
-        dataDoAto: '2027-01-15',
-        assinante: 'Reitoria',
-      },
-      ciclosNovos: [
-        { faseChave: primeiro.faseChave, atoCodigo: primeiro.atoCodigo, papel: primeiro.papel },
-      ],
-    };
+    const pedido = { ...pedidoDeRetificacao(), ciclosNovos: [primeiro] };
     void publicacao.envio.enviar(PROCESSO_ID, pedido, '"v3"');
     publicacao.ciclos.marcar(primeiro, false);
     publicacao.ciclos.marcar(segundo, true);
@@ -168,19 +157,11 @@ describe('Ciclos na página', () => {
   it.each([true, false])('foca a recusa sem campo com lista disponível: %s', async (disponivel) => {
     const { pagina, http, publicacao, tela } = await abrir();
     if (disponivel) publicacao.ciclos.receber([primeiro]);
-    const pedido: PedidoDeRetificacao = {
-      configuracao: documentoDaVersao('Processo'),
-      motivo: 'Correção',
-      documentoEditalId: 'documento',
-      ato: {
-        tipoAtoCodigo: 'PORTARIA',
-        orgao: 'Reitoria',
-        serie: '1',
-        ano: 2027,
-        dataDoAto: '2027-01-15',
-        assinante: 'Reitoria',
-      },
-    };
+    vi.spyOn(
+      TestBed.inject(DocumentosEAtosDoProcessoApi),
+      'obterProdutosPrevistos',
+    ).mockReturnValue(NEVER);
+    const pedido = pedidoDeRetificacao();
     void publicacao.envio.enviar(PROCESSO_ID, pedido, '"v3"');
     const primeira = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
     const chave = primeira.request.headers.get('Idempotency-Key');
