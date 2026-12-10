@@ -6,12 +6,12 @@ export function sufixoDaPosicao(indice: number, total: number): string {
 
 export function nomesDasExigencias(
   declaracoes: readonly ExigenciaLocalizada[],
-  nomeDoTipo: (tipo: string) => string,
+  nomeDoTipo: (identificador: string) => string,
 ): ReadonlyMap<string, string> {
   return new Map(
     declaracoes.map((item) => [
       item.identificadorNoRascunho,
-      nomeDoTipo(item.documento.tipoDocumentoId) + posicaoNaFase(item, declaracoes),
+      nomeDoTipo(item.identificadorNoRascunho) + posicaoNaFase(item, declaracoes),
     ]),
   );
 }

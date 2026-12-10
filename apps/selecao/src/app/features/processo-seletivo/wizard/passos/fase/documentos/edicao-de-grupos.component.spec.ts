@@ -15,6 +15,7 @@ import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { CONSEQUENCIA_SEM_EFEITO } from '../fase.testing';
 import { EdicaoDeGruposComponent } from './edicao-de-grupos.component';
+import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { RecusasDasExigencias } from './recusas-das-exigencias.service';
 import { GruposDeDocumentosStore } from './grupos-de-documentos.store';
 
@@ -46,6 +47,8 @@ function provedoresDaFase(liberada: boolean) {
     {
       provide: FaseEmEdicao,
       useValue: {
+        espelho: { versao: signal(0) },
+        fasesDoCronograma: signal([{ codigo: 'HABILITACAO' }]),
         faseDoRascunho: signal({ codigo: 'HABILITACAO', produtos: [], congelados: null }),
       },
     },
@@ -80,6 +83,7 @@ function montar(liberada = true) {
     providers: [
       { provide: ProcessoSeletivoStore, useValue: processo },
       RecusasDasExigencias,
+      ExigenciasDaFaseStore,
       ...provedoresDaFase(liberada),
     ],
   });

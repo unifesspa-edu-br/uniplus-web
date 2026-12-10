@@ -1,15 +1,11 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 
 import type { BaseLegalConfig, RegraDeComprovacao } from '../../../processo-seletivo.models';
-import {
-  documentosDe,
-  exigenciasLocalizadasDaFase,
-} from '../../../shared/exigencias/consulta-das-exigencias';
-import { nomesDasExigencias } from '../../../shared/exigencias/nomes-das-exigencias';
+import { documentosDe } from '../../../shared/exigencias/consulta-das-exigencias';
+import { avisoDeMudancaDeAlcance } from '../../../shared/exigencias/alcance-das-exigencias';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import { FaseEmEdicao } from '../fase-em-edicao';
+import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
-import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDasFormasDeComprovacao } from '../../cronograma/catalogos/catalogo-das-formas-de-comprovacao.service';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
 import { CriterioDeDistincaoComponent } from './criterio-de-distincao.component';
@@ -30,9 +26,8 @@ export class EdicaoDeGruposComponent {
   protected readonly recusas = inject(RecusasDasExigencias, { optional: true });
   protected readonly catalogo = inject(CatalogoDasFormasDeComprovacao);
   protected readonly cronograma = inject(FormularioDoCronograma);
-  private readonly documentos = inject(CatalogoDeDocumentos);
   private readonly processo = inject(ProcessoSeletivoStore);
-  private readonly fase = inject(FaseEmEdicao);
+  private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly aberto = signal(false);
   protected readonly escolhidos = signal<ReadonlySet<string>>(new Set());
@@ -102,8 +97,12 @@ export class EdicaoDeGruposComponent {
   }
 
   protected retirar(grupo: RegraDeComprovacao, identificador: string, destino: HTMLElement): void {
+    const tipo = this.exigencias.tipoDoDocumento(identificador);
+    const nome = this.exigencias.nomeDoTipoDaExigencia(identificador);
+    const antes = this.processo.draft().documentos;
     this.grupos.retirar(grupo.identificadorNoRascunho, identificador);
-    this.aviso.set('Documento retirado do grupo.');
+    const aviso = avisoDeMudancaDeAlcance(antes, this.processo.draft().documentos, tipo, nome);
+    this.aviso.set(['Documento retirado do grupo.', aviso].filter(Boolean).join(' '));
     destino.focus();
   }
 
@@ -114,13 +113,7 @@ export class EdicaoDeGruposComponent {
   }
 
   protected nomes(regras: readonly RegraDeComprovacao[]): readonly DocumentoDoGrupo[] {
-    const nomes = nomesDasExigencias(
-      exigenciasLocalizadasDaFase(
-        this.processo.draft().documentos,
-        this.fase.faseDoRascunho()?.codigo ?? '',
-      ),
-      (tipo) => this.documentos.tipoDocumentoPorId().get(tipo)?.nome ?? tipo,
-    );
+    const nomes = this.exigencias.nomesDasExigencias();
     return regras.map((regra) => ({
       identificador: regra.identificadorNoRascunho,
       nome: this.nomesDaRegra(regra, nomes).join(', '),

@@ -6,6 +6,7 @@ import {
   type EfeitoDaRemocao,
 } from '../../../shared/exigencias/efeito-da-remocao';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
+import { NOME_DO_DOCUMENTO_FORA_DO_CADASTRO } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 
 @Injectable()
 export class ConfirmacaoDaRemocaoStore {
@@ -33,7 +34,9 @@ export class ConfirmacaoDaRemocaoStore {
           : [];
     return identificadores
       .map(
-        (identificador) => this.exigencias.nomesDasExigencias().get(identificador) ?? identificador,
+        (identificador) =>
+          this.exigencias.nomesDasExigencias().get(identificador) ??
+          NOME_DO_DOCUMENTO_FORA_DO_CADASTRO,
       )
       .join(', ');
   }

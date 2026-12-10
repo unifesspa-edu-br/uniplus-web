@@ -4,6 +4,7 @@ import { rotulosDasModalidades } from '../../../modalidades-do-processo';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { descreverFase } from '../../../shared/descricao-da-fase';
 import { dadosParaLerOGatilho } from '../../../shared/documentos-exigidos';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
@@ -129,7 +130,7 @@ export class FasesDosFormularios {
       consequencias: this.consequencias.consequencias(),
       dadoPorCodigo: this.dadosParaLer(rotulos),
       nomeDoTipo: (id: string, nomeGuardado: string | undefined) =>
-        tipoPorId.get(id)?.nome ?? nomeGuardado ?? id,
+        nomeDoTipoDeDocumento(tipoPorId.get(id)?.nome, nomeGuardado),
     };
   });
 }

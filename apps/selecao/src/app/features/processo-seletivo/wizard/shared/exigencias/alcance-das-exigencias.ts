@@ -28,6 +28,32 @@ export function comAlcanceDeTodasAsFases(
   );
 }
 
+export function semAlcanceDeTodasAsFases(
+  exigencias: ExigenciasDoRascunho,
+  tipos: readonly string[],
+  fases: readonly string[],
+): ExigenciasDoRascunho {
+  const removidos = exigencias.emTodasAsFases.filter((tipo) => tipos.includes(tipo));
+  if (removidos.length === 0) return exigencias;
+  const base = { ...exigencias, emTodasAsFases: removidos };
+  const materializadas = comAlcanceDeTodasAsFases(base, fases);
+  return {
+    ...materializadas,
+    emTodasAsFases: exigencias.emTodasAsFases.filter((tipo) => !removidos.includes(tipo)),
+  };
+}
+
+export function avisoDeMudancaDeAlcance(
+  antes: ExigenciasDoRascunho,
+  depois: ExigenciasDoRascunho,
+  tipo: string,
+  nome: string,
+): string {
+  return antes.emTodasAsFases.includes(tipo) && !depois.emTodasAsFases.includes(tipo)
+    ? `${nome} agora é configurado em cada fase, porque esta fase passou a ter mais de uma exigência dele.`
+    : '';
+}
+
 function materializarDocumento(
   exigencias: ExigenciasDoRascunho,
   id: string,

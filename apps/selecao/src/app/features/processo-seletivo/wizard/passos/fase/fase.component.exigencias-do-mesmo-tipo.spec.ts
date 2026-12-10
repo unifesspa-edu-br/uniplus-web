@@ -1,6 +1,6 @@
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
-import { fase, ID_CPF } from './fase.testing';
+import { fase, ID_CPF, ID_HOMOLOGACAO } from './fase.testing';
 import { umaNorma, usarFase, type ContextoDaFase } from './fase-passo.testing';
 
 describe('Exigências do mesmo tipo na fase', () => {
@@ -51,6 +51,22 @@ describe('Exigências do mesmo tipo na fase', () => {
     tela.documentos().removerDocumento(primeira, tela.nativo);
     tela.detectar();
     expect(tela.nativo.textContent).toContain(`A exigência do documento ${nomes[0]} será removida`);
+    const resultado = await axe.run(tela.nativo, {
+      rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
+    });
+    expect(resultado.violations).toEqual([]);
+  });
+
+  it('nomeia as regiões de modelo dos dois editores sem violações axe', async () => {
+    tela.comCronograma(fase({}));
+    acrescentar();
+    acrescentar();
+    tela.detectar();
+    const regioes = [...tela.nativo.querySelectorAll('sel-modelo-ativo section')];
+    expect(regioes.map((regiao) => regiao.getAttribute('aria-label'))).toEqual([
+      'Modelo do documento: CPF (1º de 2)',
+      'Modelo do documento: CPF (2º de 2)',
+    ]);
     const resultado = await axe.run(tela.nativo, {
       rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
     });
@@ -127,5 +143,89 @@ describe('Exigências do mesmo tipo na fase', () => {
         .map((item) => item.identificadorNoRascunho),
     ).toEqual([segunda]);
     expect(tela.exigencias().exigenciaDoDocumento(segunda)).toEqual(antes);
+  });
+  it('preserva a exigência global ao acrescentar outra e explica a opção indisponível', async () => {
+    tela.comCronograma(fase({}));
+    const primeira = acrescentar();
+    tela.exigencias().valerEmTodasAsFases(primeira);
+    acrescentar();
+    tela.detectar();
+    expect(tela.store.draft().documentos.emTodasAsFases).not.toContain(ID_CPF);
+    expect(tela.exigencias().declaracoesDaFase()).toHaveLength(2);
+    expect(
+      [...tela.nativo.querySelectorAll('[role="status"]')].some(
+        (regiao) =>
+          regiao.textContent?.includes('agora é configurado em cada fase') &&
+          !regiao.classList.contains('sr-only') &&
+          !regiao.hasAttribute('hidden'),
+      ),
+    ).toBe(true);
+    const opcao = tela.nativo.querySelector<HTMLOptionElement>('option[value="todas"]');
+    expect(opcao?.disabled).toBe(true);
+    const seletor = opcao?.closest('select');
+    const descricao = seletor?.getAttribute('aria-describedby');
+    expect(descricao && document.getElementById(descricao)?.textContent).toContain(
+      'há mais de uma exigência',
+    );
+    const resultado = await axe.run(seletor?.closest('sel-eixo-alcance') as HTMLElement, {
+      rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
+    });
+    expect(resultado.violations).toEqual([]);
+  });
+  it('preserva a herdada quando a fase foi criada depois da escolha global', () => {
+    tela.comCronograma(fase({}));
+    const primeira = acrescentar();
+    tela.exigencias().escreverExigencia(primeira, { obrigatorio: false });
+    tela.exigencias().valerEmTodasAsFases(primeira);
+    const cronograma = tela.store.draft().cronograma;
+    const nova = fase({ tipoFaseId: ID_HOMOLOGACAO, codigo: 'HOMOLOGACAO_INSCRICOES', ordem: 2 });
+    tela.store.patchSection('cronograma', { ...cronograma, fases: [...cronograma.fases, nova] });
+    tela.abrirFase(ID_HOMOLOGACAO);
+    acrescentar();
+    const declaracoes = tela.exigencias().declaracoesDaFase();
+    expect(declaracoes).toHaveLength(2);
+    expect(declaracoes[0].documento.obrigatorio).toBe(false);
+    expect(tela.store.draft().documentos.regrasDeComprovacao).toHaveLength(3);
+  });
+
+  it('materializa o alcance antes de retirar do grupo um documento do mesmo tipo', () => {
+    tela.comCronograma(fase({}));
+    const primeira = acrescentar();
+    acrescentar();
+    const documentos = tela.store.draft().documentos;
+    const [solta, item] = documentos.regrasDeComprovacao;
+    tela.store.patchSection('documentos', {
+      ...documentos,
+      emTodasAsFases: [ID_CPF],
+      regrasDeComprovacao: [
+        solta,
+        {
+          ...item,
+          identificadorNoRascunho: 'grupo',
+          forma: 'TODOS_OS_ITENS',
+          documento: null,
+          itens: [item, { ...item, identificadorNoRascunho: 'outro' }],
+        },
+      ],
+    });
+    tela.detectar();
+    [...tela.nativo.querySelectorAll('button')]
+      .find((botao) => botao.textContent?.includes('Combinar documentos'))
+      ?.click();
+    tela.detectar();
+    tela.nativo.querySelector<HTMLButtonElement>('sel-grupo-de-documentos li button')?.click();
+    tela.detectar();
+    const aviso = tela.nativo.querySelector('sel-edicao-de-grupos [role="status"]');
+    expect(aviso?.textContent).toContain('Documento retirado do grupo.');
+    expect(aviso?.textContent).toContain('CPF agora é configurado em cada fase');
+    expect(aviso?.classList.contains('sr-only')).toBe(false);
+    expect(tela.store.draft().documentos.emTodasAsFases).not.toContain(ID_CPF);
+    expect(
+      tela
+        .exigencias()
+        .declaracoesDaFase()
+        .filter((d) => d.grupo === null),
+    ).toHaveLength(2);
+    expect(tela.exigencias().exigenciaDoDocumento(primeira)).toEqual(solta.documento);
   });
 });

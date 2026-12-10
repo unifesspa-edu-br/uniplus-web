@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ExigenciasDoRascunho } from '../../processo-seletivo.models';
-import { exigenciaCopiadaParaFase, valendoEmTodasAsFases } from './alcance-das-exigencias';
+import {
+  exigenciaCopiadaParaFase,
+  semAlcanceDeTodasAsFases,
+  valendoEmTodasAsFases,
+} from './alcance-das-exigencias';
 import {
   ID_HABILITACAO,
   ID_ISENCAO,
@@ -111,5 +115,28 @@ describe('valendoEmTodasAsFases', () => {
 
     const fases = comando(estendido).map((regra) => regra.documento?.momento?.faseId);
     expect(fases).toContain('fase-fora');
+  });
+});
+
+describe('semAlcanceDeTodasAsFases', () => {
+  it('materializa as fases antes de retirar somente o alcance pedido', () => {
+    const original = {
+      ...rascunho(exigencia({ faseCodigo: 'ISENCAO', obrigatorio: false })),
+      emTodasAsFases: [ID_RG, 'OUTRO'],
+    };
+    const resultado = semAlcanceDeTodasAsFases(original, [ID_RG], ['ISENCAO', 'HABILITACAO']);
+    expect(resultado.emTodasAsFases).toEqual(['OUTRO']);
+    expect(resultado.regrasDeComprovacao.map((regra) => regra.documento?.faseCodigo)).toEqual([
+      'ISENCAO',
+      'HABILITACAO',
+    ]);
+    expect(
+      resultado.regrasDeComprovacao.every((regra) => regra.documento?.obrigatorio === false),
+    ).toBe(true);
+  });
+
+  it('mantém o objeto quando nenhum tipo tem alcance global', () => {
+    const original = rascunho(exigencia());
+    expect(semAlcanceDeTodasAsFases(original, [ID_RG], ['ISENCAO'])).toBe(original);
   });
 });
