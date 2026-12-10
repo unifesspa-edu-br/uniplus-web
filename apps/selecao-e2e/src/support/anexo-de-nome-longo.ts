@@ -71,3 +71,16 @@ export async function conferirQueONomeLongoCabe(pagina: Page): Promise<void> {
   await expect(pagina.getByText(DICA_DO_ANEXO)).toBeVisible();
   await expect(campoDoAnexo(pagina)).toBeVisible();
 }
+
+export async function elementosForaDaArea(area: Locator): Promise<string[]> {
+  return area.evaluate((conteiner) => {
+    const limite = conteiner.getBoundingClientRect().left + conteiner.clientWidth;
+    return Array.from(conteiner.querySelectorAll<HTMLElement>('*'))
+      .filter((elemento) => elemento.getBoundingClientRect().right > limite + 1)
+      .reverse()
+      .slice(0, 30)
+      .map(
+        (elemento) => `${elemento.tagName.toLowerCase()}#${elemento.id} [${elemento.className}]`,
+      );
+  });
+}
