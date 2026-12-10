@@ -90,6 +90,12 @@ function problema(status: number, fields: string[] = []) {
   };
 }
 
+function nomeRepetido() {
+  const resposta = problema(422, ['anexos[1].nome']);
+  resposta.problem.errors[0].code = 'uniplus.selecao.ato_do_processo.anexo_nome_repetido';
+  return resposta;
+}
+
 describe('gravação de nomes na tela', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -146,6 +152,37 @@ describe('gravação de nomes na tela', () => {
     expect(c.host.textContent).toContain('Recusa anexos');
     expect(c.host.textContent).toContain('Nome ainda não guardado.');
     expect((c.host.querySelector('#anexo-nome-a') as HTMLInputElement).value).toBe('Novo');
+  });
+
+  it('remove o alerta e a recusa ao voltar ao nome gravado sem novo envio', async () => {
+    api.definirAnexosDoEdital.mockReturnValue(of(nomeRepetido()));
+    const c = await montar();
+    mudarNome(c.host, 'b', 'a');
+    await tick();
+    c.fixture.detectChanges();
+    expect(c.host.querySelector('ui-alert')?.textContent).toContain('Falha 422');
+    expect(c.host.querySelector('#anexo-nome-recusa-b')?.textContent).toContain('Recusa');
+    mudarNome(c.host, 'b', gravados[1].nome);
+    await tick();
+    c.fixture.detectChanges();
+    expect(c.host.querySelector('ui-alert')).toBeNull();
+    expect(c.host.querySelector('#anexo-nome-recusa-b')).toBeNull();
+    expect(api.definirAnexosDoEdital).toHaveBeenCalledOnce();
+  });
+
+  it('remove o alerta e a recusa quando a volta ao nome gravado precede a resposta', async () => {
+    const resposta = new Subject<ReturnType<typeof problema>>();
+    api.definirAnexosDoEdital.mockReturnValue(resposta);
+    const c = await montar();
+    mudarNome(c.host, 'b', 'a');
+    await tick();
+    mudarNome(c.host, 'b', gravados[1].nome);
+    resposta.next(nomeRepetido());
+    await tick();
+    c.fixture.detectChanges();
+    expect(c.host.querySelector('ui-alert')).toBeNull();
+    expect(c.host.querySelector('#anexo-nome-recusa-b')).toBeNull();
+    expect(api.definirAnexosDoEdital).toHaveBeenCalledOnce();
   });
 
   it('relê uma só vez após falha ao guardar', async () => {

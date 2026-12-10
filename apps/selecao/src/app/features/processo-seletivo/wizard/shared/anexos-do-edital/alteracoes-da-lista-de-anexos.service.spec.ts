@@ -252,6 +252,51 @@ it('recupera a falha ao voltar ao nome guardado após releitura', async () => {
   expect(c.api.definirAnexosDoEdital).toHaveBeenCalledOnce();
 });
 
+it('limpa o alerta e a recusa quando a gravação seguinte é aceita', async () => {
+  const c = cenario();
+  const recusa = falha(422, [{ field: 'anexos[1].nome', code: 'nome', message: 'Nome repetido' }]);
+  c.api.definirAnexosDoEdital
+    .mockReturnValueOnce(of(recusa))
+    .mockReturnValueOnce(of({ ok: true, data: [dto('a'), dto('b', 'novo')] }));
+  c.mudar('b', 'a');
+  await c.servico.guardarNomes();
+  expect(c.servico.avisoDaLista()).toEqual(['Falha 422']);
+  expect(c.servico.recusasPorDocumento().get('b')).toHaveLength(1);
+  c.mudar('b', 'novo');
+  await c.servico.guardarNomes();
+  expect(c.servico.avisoDaLista()).toEqual([]);
+  expect(c.servico.recusasPorDocumento().size).toBe(0);
+});
+
+it('mantém o alerta em nova recusa após reverter um de dois nomes alterados', async () => {
+  const c = cenario();
+  const recusa = falha(422, [{ field: 'anexos[1].nome', code: 'nome', message: 'Nome repetido' }]);
+  c.api.definirAnexosDoEdital.mockReturnValue(of(recusa));
+  c.mudar('a', 'igual');
+  c.mudar('b', 'igual');
+  await c.servico.guardarNomes();
+  c.mudar('a', 'a');
+  await c.servico.guardarNomes();
+  expect(c.api.definirAnexosDoEdital).toHaveBeenCalledTimes(2);
+  expect(c.servico.avisoDaLista()).toEqual(['Falha 422']);
+  expect(c.servico.recusasPorDocumento().get('b')?.[0].aConferir).toBe(false);
+});
+
+it('mantém alerta e recusa ao voltar ao nome gravado se a releitura falha', async () => {
+  const c = cenario();
+  c.api.definirAnexosDoEdital.mockReturnValue(
+    of(falha(422, [{ field: 'anexos[1].nome', code: 'nome', message: 'Nome repetido' }])),
+  );
+  c.mudar('b', 'a');
+  await c.servico.guardarNomes();
+  c.mudar('b', 'b');
+  c.lista.reler.mockResolvedValueOnce(false);
+  await c.servico.guardarNomes();
+  expect(c.servico.avisoDaLista()).toEqual(['Falha 422']);
+  expect(c.servico.recusasPorDocumento().get('b')).toHaveLength(1);
+  expect(c.api.definirAnexosDoEdital).toHaveBeenCalledOnce();
+});
+
 it('libera após retirar o único anexo com nome pendente e reler', async () => {
   const c = cenario();
   c.mudar('a', 'novo');
