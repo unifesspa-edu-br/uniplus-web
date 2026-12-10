@@ -41,7 +41,7 @@ describe('lista de espera na inscrição', () => {
     const tela = await cenario.abrir();
     const grupo = tela.querySelector('[role="radiogroup"][aria-describedby="lista-ajuda"]');
     expect(grupo?.querySelector('legend')?.textContent).toContain(
-      'Em qual curso você quer ficar na lista de espera?',
+      'Caso não seja classificado(a) na 1ª chamada, em qual curso você deseja ficar na lista de espera, com futura manifestação de interesse?',
     );
     expect(grupo?.textContent).toContain(`Apenas ${MEDICINA.nome}`);
     expect(grupo?.querySelectorAll('input[type=radio]').length).toBe(1);

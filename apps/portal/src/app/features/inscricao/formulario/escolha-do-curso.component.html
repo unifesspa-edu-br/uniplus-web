@@ -45,7 +45,10 @@
     [attr.aria-invalid]="erroLista() ? 'true' : null"
     [attr.aria-describedby]="descricaoDaLista()"
   >
-    <legend class="field__label">Em qual curso você quer ficar na lista de espera?</legend>
+    <legend class="field__label">
+      Caso não seja classificado(a) na 1ª chamada, em qual curso você deseja ficar na lista de
+      espera, com futura manifestação de interesse?
+    </legend>
     @if (alternativasLista().length > 0) {
       <p class="field__hint" id="lista-ajuda">
         @if (alternativasLista().length > 1) {
