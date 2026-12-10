@@ -50,7 +50,9 @@ test.beforeAll(async () => {
 });
 
 test.use({ video: 'off', screenshot: 'off', trace: 'off' });
-test.describe.configure({ retries: 0 });
+// Os dois testes usam o processo criado no preparo: em trabalhadores separados, cada um o criaria
+// e os dois disputariam o mesmo aceite de termo.
+test.describe.configure({ mode: 'default', retries: 0 });
 
 async function segurarGravacaoDoRascunho(page: Page): Promise<() => void> {
   let liberarGravacaoDoRascunho!: () => void;
