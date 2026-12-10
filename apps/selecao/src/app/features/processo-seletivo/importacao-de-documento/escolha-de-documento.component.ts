@@ -1,0 +1,51 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
+
+@Component({
+  selector: 'sel-escolha-de-documento',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button
+      class="btn btn--secondary"
+      type="button"
+      [disabled]="bloqueada()"
+      (click)="arquivo.click()"
+    >
+      {{ rotulo() }}
+    </button>
+    <input
+      #arquivo
+      type="file"
+      accept=".json,application/json"
+      hidden
+      (change)="escolher($event)"
+    />
+  `,
+})
+export class EscolhaDeDocumentoComponent {
+  private readonly destruicao = inject(DestroyRef);
+  readonly rotulo = input.required<string>();
+  readonly bloqueada = input.required<boolean>();
+  readonly iniciada = output<void>();
+  readonly lido = output<string>();
+  readonly arquivoRecusado = output<string>();
+
+  protected async escolher(evento: Event): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const arquivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!arquivo || this.bloqueada()) return;
+    this.iniciada.emit();
+    const leitura = await lerDocumentoEscolhido(arquivo);
+    if (this.destruicao.destroyed) return;
+    if (leitura.ok) this.lido.emit(leitura.texto);
+    else this.arquivoRecusado.emit(leitura.mensagem);
+  }
+}

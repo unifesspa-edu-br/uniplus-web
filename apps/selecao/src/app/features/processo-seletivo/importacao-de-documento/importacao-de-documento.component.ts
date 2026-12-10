@@ -25,13 +25,10 @@ import {
   RascunhosDeProcessosSeletivosApi,
   type RascunhoCriadoResponse,
 } from '@uniplus/shared-data/selecao';
-import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
+import { RecusaDoDocumentoEnviadoComponent } from '../recusas-do-documento/recusa-do-documento-enviado.component';
 import { ItensDoDiagnosticoComponent } from '../rascunho-importado/itens-do-diagnostico.component';
 import type { ImportacaoConcluida } from '../rascunho-importado/importacao-concluida';
-import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
-
-const CODIGO_UNIDADE_FORA_DA_PERMISSAO =
-  'uniplus.selecao.rascunho_de_processo_seletivo.unidade_fora_da_permissao';
+import { EscolhaDeDocumentoComponent } from './escolha-de-documento.component';
 
 type EstadoDaImportacao =
   | { tipo: 'parada' | 'enviando' }
@@ -42,7 +39,13 @@ type EstadoDaImportacao =
 @Component({
   selector: 'sel-importacao-de-documento',
   standalone: true,
-  imports: [RouterLink, AlertComponent, FalhaDaApiComponent, ItensDoDiagnosticoComponent],
+  imports: [
+    RouterLink,
+    AlertComponent,
+    RecusaDoDocumentoEnviadoComponent,
+    ItensDoDiagnosticoComponent,
+    EscolhaDeDocumentoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './importacao-de-documento.component.html',
 })
@@ -59,29 +62,21 @@ export class ImportacaoDeDocumentoComponent {
     const estado = this.estado();
     return estado.tipo === 'enviando' || (estado.tipo === 'recusada' && estado.semResposta);
   });
-  protected readonly codigoUnidadeForaDaPermissao = CODIGO_UNIDADE_FORA_DA_PERMISSAO;
 
   constructor() {
     effect(() => this.titulo()?.nativeElement.focus());
   }
 
-  protected async escolher(evento: Event): Promise<void> {
-    const entrada = evento.target as HTMLInputElement;
-    const arquivo = entrada.files?.[0];
-    entrada.value = '';
-    if (!arquivo || this.escolhaBloqueada()) return;
+  protected iniciarLeitura(): void {
     this.estado.set({ tipo: 'enviando' });
-    await this.lerEEnviar(arquivo);
   }
 
-  private async lerEEnviar(arquivo: File): Promise<void> {
-    const leitura = await lerDocumentoEscolhido(arquivo);
-    if (this.destruicao.destroyed) return;
-    if (!leitura.ok) {
-      this.estado.set({ tipo: 'arquivoRecusado', mensagem: leitura.mensagem });
-      return;
-    }
-    this.texto = leitura.texto;
+  protected recusarArquivo(mensagem: string): void {
+    this.estado.set({ tipo: 'arquivoRecusado', mensagem });
+  }
+
+  protected async enviarDocumento(texto: string): Promise<void> {
+    this.texto = texto;
     await this.efetuarEnvio();
   }
 
