@@ -15,6 +15,7 @@ import { ComboboxComponent } from '@uniplus/shared-ui/components';
 import type { DocumentoDefinicao, ExigenciaDeDocumento } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { descreverArquivo } from '../../../shared/documentos-exigidos';
+import { avisoDeMudancaDeAlcance } from '../../../shared/exigencias/alcance-das-exigencias';
 import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import {
   agrupadosPorFormulario,
@@ -112,10 +113,14 @@ export class DocumentosDaFaseComponent {
   acrescentarDocumento(): void {
     const id = this.documentoAAcrescentar();
     if (id === '') return;
-
+    const antes = this.store.draft().documentos;
     const identificador = this.exigencias.acrescentarExigencia(id);
     if (identificador === null) return;
     this.avisoDaRemocao.set('');
+    const nome = this.exigencias.nomeDoTipoDaExigencia(identificador);
+    this.avisoDoAlcance.set(
+      avisoDeMudancaDeAlcance(antes, this.store.draft().documentos, id, nome),
+    );
     this.alternarEdicao(identificador, true);
     this.documentoAAcrescentar.set('');
     this.focarDocumento(identificador);
@@ -133,8 +138,9 @@ export class DocumentosDaFaseComponent {
     this.documentoAAcrescentar.set(id);
   }
 
-  /** O aviso de que o documento saiu da fase; vazio até a primeira remoção e ao trocar de fase. */
+  /** Avisos sobre alterações nos documentos da fase. */
   readonly avisoDaRemocao = linkedSignal({ source: this.faseAberta, computation: () => '' });
+  readonly avisoDoAlcance = linkedSignal({ source: this.faseAberta, computation: () => '' });
 
   readonly hospedeiroDoSeletor = viewChild('seletorDeDocumento', { read: ElementRef });
 

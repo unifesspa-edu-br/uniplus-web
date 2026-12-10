@@ -21,7 +21,13 @@ function montarGrupos(): GruposDeDocumentosStore {
     providers: [
       GruposDeDocumentosStore,
       { provide: ProcessoSeletivoStore, useValue: { draft, patchSection } },
-      { provide: FaseEmEdicao, useValue: { faseDoRascunho: signal({ codigo: 'HABILITACAO' }) } },
+      {
+        provide: FaseEmEdicao,
+        useValue: {
+          faseDoRascunho: signal({ codigo: 'HABILITACAO' }),
+          fasesDoCronograma: signal([{ codigo: 'HABILITACAO' }]),
+        },
+      },
     ],
   });
   return TestBed.inject(GruposDeDocumentosStore);

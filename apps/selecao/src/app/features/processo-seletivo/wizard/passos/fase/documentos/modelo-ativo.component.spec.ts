@@ -22,6 +22,7 @@ const MODELO: ModeloPublicoDto = {
 async function abrir(codigo?: string): Promise<ComponentFixture<ModeloAtivoComponent>> {
   const fixture = TestBed.createComponent(ModeloAtivoComponent);
   fixture.componentRef.setInput('codigoDoTipo', codigo);
+  fixture.componentRef.setInput('nomeDaExigencia', 'Residência (1º de 2)');
   fixture.detectChanges();
   await Promise.resolve();
   return fixture;
@@ -57,6 +58,14 @@ describe('ModeloAtivoComponent', () => {
     }),
   );
   afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('identifica a região pelo nome da exigência', async () => {
+    const fixture = await abrir();
+    const tela = await atualizar(fixture);
+    expect(tela.querySelector('section')?.getAttribute('aria-label')).toBe(
+      'Modelo do documento: Residência (1º de 2)',
+    );
+  });
 
   it('mostra o modelo do código, formatos e link público', async () => {
     const fixture = await abrir('RESIDENCIA');

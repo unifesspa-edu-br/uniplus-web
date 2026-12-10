@@ -8,6 +8,7 @@ import {
   exigenciasSemGrupo,
   todasAsExigencias,
 } from '../../../shared/exigencias/consulta-das-exigencias';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 
 export function documentosDeclarados(
   faseCodigo: string,
@@ -39,7 +40,7 @@ function documentoForaDoCadastro(id: string, exigencias: ExigenciasDoRascunho): 
     'Este tipo saiu do cadastro depois de ser exigido aqui. Continua valendo enquanto estiver na lista.';
   return {
     id,
-    nome: declarada?.tipoDocumentoNome ?? 'Documento fora do cadastro ativo',
+    nome: nomeDoTipoDeDocumento(undefined, declarada?.tipoDocumentoNome),
     descricao: null,
     formatos: null,
     orientacao: `${situacao} Remova-o se não for mais pedido.`,

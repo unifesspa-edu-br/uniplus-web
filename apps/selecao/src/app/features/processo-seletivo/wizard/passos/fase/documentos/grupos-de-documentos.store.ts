@@ -2,10 +2,12 @@ import { Injectable, computed, inject } from '@angular/core';
 
 import type { ExigenciasDoRascunho, RegraDeComprovacao } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { semAlcanceDeTodasAsFases } from '../../../shared/exigencias/alcance-das-exigencias';
 import { documentosDe } from '../../../shared/exigencias/consulta-das-exigencias';
 import {
   criarGrupo,
   editarGrupo,
+  encontrarItemRetiravel,
   incluirNoGrupo,
   retirarDoGrupo,
   trocarCriterioDeDistincao,
@@ -62,7 +64,17 @@ export class GruposDeDocumentosStore {
   }
 
   retirar(identificador: string, item: string): void {
-    this.atualizar((exigencias) => retirarDoGrupo(exigencias, identificador, item));
+    this.atualizar((exigencias) => {
+      const retirado = encontrarItemRetiravel(exigencias.regrasDeComprovacao, identificador, item);
+      if (retirado === undefined) return exigencias;
+      const tipos =
+        retirado.forma === 'DOCUMENTO'
+          ? documentosDe([retirado]).map((doc) => doc.tipoDocumentoId)
+          : [];
+      const fases = this.fase.fasesDoCronograma().map((fase) => fase.codigo);
+      const comAlcancePorFase = semAlcanceDeTodasAsFases(exigencias, tipos, fases);
+      return retirarDoGrupo(comAlcancePorFase, identificador, item);
+    });
   }
 
   editar(

@@ -1,4 +1,5 @@
 import { nomesDasExigencias } from '../../../shared/exigencias/nomes-das-exigencias';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { Injectable, computed, inject } from '@angular/core';
 
 import {
@@ -13,6 +14,7 @@ import {
   comAlcanceDeTodasAsFases,
   exigenciaCopiadaParaFase,
   restritoAsFases,
+  semAlcanceDeTodasAsFases,
   valendoEmTodasAsFases,
   type ContextoDoAlcance,
 } from '../../../shared/exigencias/alcance-das-exigencias';
@@ -69,11 +71,15 @@ export class ExigenciasDaFaseStore {
   });
 
   readonly nomesDasExigencias = computed(() =>
-    nomesDasExigencias(
-      this.declaracoesDaFase(),
-      (tipo) => this.catalogoDeDocumentos.tipoDocumentoPorId().get(tipo)?.nome ?? tipo,
-    ),
+    nomesDasExigencias(this.declaracoesDaFase(), (id) => this.nomeDoTipoDaExigencia(id)),
   );
+
+  nomeDoTipoDaExigencia(id: string): string {
+    return nomeDoTipoDeDocumento(
+      this.catalogoDeDocumentos.tipoDocumentoPorId().get(this.tipoDoDocumento(id))?.nome,
+      this.exigenciaDoDocumento(id).tipoDocumentoNome,
+    );
+  }
 
   private declaracao(id: string): ExigenciaLocalizada | undefined {
     return (
@@ -268,7 +274,11 @@ export class ExigenciasDaFaseStore {
     if (fase === null) return null;
     const tipo = this.catalogoDeDocumentos.tipoDocumentoPorId().get(id);
     const documentos = comExigenciaSemGrupo(
-      this.store.draft().documentos,
+      semAlcanceDeTodasAsFases(
+        this.store.draft().documentos,
+        [id],
+        this.fasesDoCronograma().map((item) => item.codigo),
+      ),
       exigenciaNova(id, fase.codigo, tipo),
     );
     this.store.patchSection('documentos', documentos);

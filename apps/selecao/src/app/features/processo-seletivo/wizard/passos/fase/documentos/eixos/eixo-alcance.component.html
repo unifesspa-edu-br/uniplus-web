@@ -9,6 +9,9 @@ primeiro diz "todas".
   class="select"
   [attr.id]="idDaFase('doc-alcance-' + documentoId())"
   [disabled]="!cronograma.edicaoLiberada()"
+  [attr.aria-describedby]="
+    repetido(documentoId()) ? idDaFase('doc-alcance-aviso-' + documentoId()) : null
+  "
   (change)="escolherAlcanceDoDocumento(documentoId(), $any($event.target).value)"
 >
   <option value="fase" [selected]="!exigencias.valeEmTodasAsFases(documentoId())">
@@ -17,10 +20,17 @@ primeiro diz "todas".
   @if (!inclusaoNaRetificacao) {
     <option
       value="todas"
-      [disabled]="exigencias.estaEmGrupo(documentoId())"
+      [disabled]="exigencias.estaEmGrupo(documentoId()) || repetido(documentoId())"
       [selected]="exigencias.valeEmTodasAsFases(documentoId())"
     >
       Todas as fases do edital
     </option>
   }
 </select>
+
+@if (repetido(documentoId())) {
+  <p [attr.id]="idDaFase('doc-alcance-aviso-' + documentoId())">
+    “Todas as fases do edital” não está disponível: há mais de uma exigência deste tipo de documento
+    na mesma fase.
+  </p>
+}

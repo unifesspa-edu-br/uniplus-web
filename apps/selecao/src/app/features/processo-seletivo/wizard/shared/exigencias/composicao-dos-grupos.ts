@@ -212,16 +212,24 @@ function semItem(grupo: RegraDeComprovacao, item: RegraDeComprovacao): RegraDeCo
   return { ...grupo, itens, quantidadeMinima };
 }
 
-export function retirarDoGrupo(
-  exigencias: ExigenciasDoRascunho,
+export function encontrarItemRetiravel(
+  regras: readonly RegraDeComprovacao[],
   identificadorDoGrupo: string,
   identificadorDoItem: string,
+): RegraDeComprovacao | undefined {
+  const grupo = encontrarGrupo(regras, identificadorDoGrupo);
+  if ((grupo?.itens?.length ?? 0) <= 1) return undefined;
+  return grupo?.itens?.find((regra) => regra.identificadorNoRascunho === identificadorDoItem);
+}
+
+export function retirarDoGrupo(
+  exigencias: ExigenciasDoRascunho,
+  grupoId: string,
+  itemId: string,
 ): ExigenciasDoRascunho {
-  const grupo = encontrarGrupo(exigencias.regrasDeComprovacao, identificadorDoGrupo);
-  const item = grupo?.itens?.find((regra) => regra.identificadorNoRascunho === identificadorDoItem);
-  if (grupo === undefined || item === undefined || (grupo.itens?.length ?? 0) <= 1)
-    return exigencias;
-  const regras = alterarGrupo(exigencias.regrasDeComprovacao, identificadorDoGrupo, (atual) =>
+  const item = encontrarItemRetiravel(exigencias.regrasDeComprovacao, grupoId, itemId);
+  if (item === undefined) return exigencias;
+  const regras = alterarGrupo(exigencias.regrasDeComprovacao, grupoId, (atual) =>
     semItem(atual, item),
   );
   return { ...exigencias, regrasDeComprovacao: [...regras, item] };

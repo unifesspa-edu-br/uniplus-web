@@ -1,6 +1,7 @@
 import { FormularioDoCronograma } from '../../../cronograma/servicos/formulario-do-cronograma.service';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
+import { temMaisDeUmaDoTipoNaMesmaFase } from '../../../../shared/exigencias/em-todas-as-fases';
 import { ProcessoSeletivoStore } from '../../../../processo-seletivo.store';
 import { ExigenciasDaFaseStore } from '../exigencias-da-fase.store';
 import { FaseEmEdicao } from '../../fase-em-edicao';
@@ -20,6 +21,13 @@ export class EixoAlcanceComponent {
   private readonly faseEmEdicao = inject(FaseEmEdicao);
 
   readonly documentoId = input.required<string>();
+
+  protected repetido(id: string): boolean {
+    return temMaisDeUmaDoTipoNaMesmaFase(
+      this.store.draft().documentos.regrasDeComprovacao,
+      this.exigencias.tipoDoDocumento(id),
+    );
+  }
 
   protected readonly idDaFase = this.faseEmEdicao.idDaFase;
   protected readonly nomeDaFaseAberta = this.faseEmEdicao.nomeDaFaseAberta;

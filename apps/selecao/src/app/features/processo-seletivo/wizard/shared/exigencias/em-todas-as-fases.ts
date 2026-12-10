@@ -45,6 +45,15 @@ function exigenciasIndependentesPorTipo(regrasDeComprovacao: readonly RegraDeCom
   return porTipo;
 }
 
+export function temMaisDeUmaDoTipoNaMesmaFase(
+  regras: readonly RegraDeComprovacao[],
+  tipo: string,
+): boolean {
+  const declaracoes = exigenciasIndependentesPorTipo(regras).get(tipo) ?? [];
+  const fases = declaracoes.map(({ documento }) => documento.faseCodigo);
+  return new Set(fases).size < fases.length;
+}
+
 /** A declaração precisa aparecer uma única vez em cada fase e ter o mesmo conteúdo. */
 function temMesmaDeclaracaoEmCadaFase(
   exigencias: readonly DeclaracaoDaExigencia[],
