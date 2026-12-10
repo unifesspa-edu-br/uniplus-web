@@ -30,7 +30,8 @@ export async function abrirInscricaoSimulada(page: Page, enviada = false): Promi
 export const FISICA = 'Física (Licenciatura) — Campus Marabá — Marabá — Matutino';
 export const DIREITO =
   'Direito (Bacharelado) — Campus Marabá — Marabá — Integral (Vespertino e Noturno)';
-export const PERGUNTA = 'Em qual curso você quer ficar na lista de espera?';
+export const PERGUNTA =
+  'Caso não seja classificado(a) na 1ª chamada, em qual curso você deseja ficar na lista de espera, com futura manifestação de interesse?';
 const ID = INSCRICAO_SIMULADA_ID;
 const ofertas = [FISICA, DIREITO].map((nome, i) => ({
   ofertaCursoOrigemId: `oferta-${i + 1}`,

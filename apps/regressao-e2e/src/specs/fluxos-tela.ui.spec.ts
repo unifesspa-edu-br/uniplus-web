@@ -112,7 +112,9 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       await expect(page.getByText(/^Curso: Medicina/)).toBeVisible();
       await expect(page.getByRole('button', { name: /^Curso$/i })).toHaveCount(0);
       await expect(
-        page.getByRole('radiogroup', { name: /Em qual curso você quer ficar na lista de espera/i }),
+        page.getByRole('radiogroup', {
+          name: /Caso não seja classificado\(a\) na 1ª chamada, em qual curso você deseja ficar na lista de espera/i,
+        }),
       ).toHaveCount(0);
       await page.getByRole('button', { name: /Revisão e aceite/i }).click();
       await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
