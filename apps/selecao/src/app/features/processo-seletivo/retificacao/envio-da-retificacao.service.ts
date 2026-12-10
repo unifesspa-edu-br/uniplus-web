@@ -15,8 +15,16 @@ export type EstadoDoEnvioDaRetificacao =
       readonly estado: 'naoConfirmado';
       readonly problema: ProblemDetails;
     }
-  | { readonly estado: 'versaoMudou'; readonly problema: ProblemDetails }
-  | { readonly estado: 'recusado'; readonly problema: ProblemDetails }
+  | {
+      readonly estado: 'versaoMudou';
+      readonly problema: ProblemDetails;
+      readonly pedido: PedidoDeRetificacao;
+    }
+  | {
+      readonly estado: 'recusado';
+      readonly problema: ProblemDetails;
+      readonly pedido: PedidoDeRetificacao;
+    }
   | { readonly estado: 'concluido'; readonly etag: string | null };
 
 interface EnvioGuardado {
@@ -71,12 +79,12 @@ export class EnvioDaRetificacao {
         this.api.retificar(envio.processoSeletivoId, envio.pedido, envio.etag, contexto),
     );
     if (geracao !== this.geracao) return;
-    if (!isApiOk(resposta)) return this.tratarFalha(resposta, inconclusiva);
+    if (!isApiOk(resposta)) return this.tratarFalha(resposta, inconclusiva, envio.pedido);
     this.envioGuardado = null;
     this.estadoInterno.set({ estado: 'concluido', etag: resposta.headers.get('ETag') });
   }
 
-  private tratarFalha(falha: ApiFailure, inconclusiva: boolean): void {
+  private tratarFalha(falha: ApiFailure, inconclusiva: boolean, pedido: PedidoDeRetificacao): void {
     if (inconclusiva) {
       this.estadoInterno.set({ estado: 'naoConfirmado', problema: falha.problem });
       return;
@@ -84,8 +92,8 @@ export class EnvioDaRetificacao {
     this.envioGuardado = null;
     this.estadoInterno.set(
       versaoMudou(falha.problem)
-        ? { estado: 'versaoMudou', problema: falha.problem }
-        : { estado: 'recusado', problema: falha.problem },
+        ? { estado: 'versaoMudou', problema: falha.problem, pedido }
+        : { estado: 'recusado', problema: falha.problem, pedido },
     );
   }
 }

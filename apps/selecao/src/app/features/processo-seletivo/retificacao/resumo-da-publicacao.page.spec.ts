@@ -189,7 +189,7 @@ describe('resumo da publicação', () => {
         : { errors: [{ code: codigo, message: 'Declare o ciclo.' }] },
     );
     expect(tela().textContent).toContain('Declare o ciclo.');
-    expect(tela().textContent).toContain('Esta tela ainda não declara ciclos novos');
+    expect(tela().textContent).not.toContain('Esta tela ainda não declara ciclos novos');
     tela().remove();
   });
 

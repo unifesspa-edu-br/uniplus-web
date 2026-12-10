@@ -30,6 +30,7 @@ export class SaidaDaRetificacao {
       this.publicacao.edicao.alterada() ||
       this.publicacao.edicao.faltasDasDatas().length > 0 ||
       this.publicacao.ato.preenchido() ||
+      this.publicacao.ciclos.marcados().length > 0 ||
       this.publicacao.arquivos.preenchido(),
   );
 

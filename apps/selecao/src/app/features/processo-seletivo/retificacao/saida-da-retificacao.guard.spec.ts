@@ -12,6 +12,7 @@ const alterada = signal(false);
 const faltas = signal<readonly string[]>([]);
 const ato = signal(false);
 const arquivos = signal(false);
+const ciclos = signal<readonly string[]>([]);
 const confirmar = vi.fn(() => false);
 
 describe('Saída da retificação', () => {
@@ -22,6 +23,7 @@ describe('Saída da retificação', () => {
     faltas.set([]);
     ato.set(false);
     arquivos.set(false);
+    ciclos.set([]);
     confirmar.mockClear();
     TestBed.configureTestingModule({
       providers: [
@@ -35,6 +37,7 @@ describe('Saída da retificação', () => {
             edicao: { alterada, faltasDasDatas: faltas },
             ato: { preenchido: ato },
             arquivos: { preenchido: arquivos },
+            ciclos: { marcados: ciclos },
           },
         },
       ],
@@ -48,17 +51,21 @@ describe('Saída da retificação', () => {
     expect(saida.confirmar()).toBe(true);
     expect(confirmar).not.toHaveBeenCalled();
   });
-  it.each(['data', 'incompleta', 'ato', 'arquivo', 'enviando'])('pergunta quando há %s', (caso) => {
-    if (caso === 'data') alterada.set(true);
-    if (caso === 'incompleta') faltas.set(['inicio']);
-    if (caso === 'ato') ato.set(true);
-    if (caso === 'arquivo') arquivos.set(true);
-    if (caso === 'enviando') envio.set('enviando');
-    expect(TestBed.inject(SaidaDaRetificacao).confirmar()).toBe(false);
-    expect(confirmar).toHaveBeenCalledWith(
-      'A retificação que você preencheu ainda não foi publicada e não fica guardada. Sair mesmo assim?',
-    );
-  });
+  it.each(['data', 'incompleta', 'ato', 'arquivo', 'ciclo', 'enviando'])(
+    'pergunta quando há %s',
+    (caso) => {
+      if (caso === 'data') alterada.set(true);
+      if (caso === 'incompleta') faltas.set(['inicio']);
+      if (caso === 'ato') ato.set(true);
+      if (caso === 'arquivo') arquivos.set(true);
+      if (caso === 'ciclo') ciclos.set(['ciclo']);
+      if (caso === 'enviando') envio.set('enviando');
+      expect(TestBed.inject(SaidaDaRetificacao).confirmar()).toBe(false);
+      expect(confirmar).toHaveBeenCalledWith(
+        'A retificação que você preencheu ainda não foi publicada e não fica guardada. Sair mesmo assim?',
+      );
+    },
+  );
   it('explica a perda quando falta permissão', () => {
     ato.set(true);
     permitido.set(false);

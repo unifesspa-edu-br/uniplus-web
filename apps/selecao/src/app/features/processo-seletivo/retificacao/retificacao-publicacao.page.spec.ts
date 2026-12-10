@@ -274,7 +274,7 @@ describe('publicação da retificação', () => {
     await atualizar();
     expect(tela().querySelector('#resumo-da-falha')?.textContent).toContain('Motivo recusado');
     expect(tela().querySelector('#resumo-da-falha')?.textContent).toContain('Órgão recusado');
-    expect(tela().querySelector('#resumo-da-falha')?.textContent).toContain(
+    expect(tela().querySelector('#resumo-da-falha')?.textContent).not.toContain(
       'Esta tela ainda não declara ciclos novos',
     );
     expect(tela().querySelector('#retificacao-motivo-recusas')?.textContent).toContain(

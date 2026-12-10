@@ -137,7 +137,7 @@ describe('EnvioDaRetificacao', () => {
     };
     recusar(0, falha);
     await primeira;
-    expect(envio.estado()).toEqual({ estado: 'recusado', problema: falha });
+    expect(envio.estado()).toEqual({ estado: 'recusado', problema: falha, pedido: PEDIDO });
     const segunda = envio.enviar('processo', PEDIDO, ETAG);
     expect(chave(1)).not.toBe(chave(0));
     concluir(1);

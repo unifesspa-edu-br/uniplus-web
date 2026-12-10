@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, model, output } from '@angu
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
+import { identidadeDoCiclo } from './ciclos-novos-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 
 @Component({
@@ -29,6 +30,18 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
           }
         </ul>
       }
+      @if (publicacao.ciclos.disponiveis().length) {
+        @if (publicacao.ciclos.marcados().length) {
+          <p>Novos ciclos de recurso:</p>
+          <ul class="u-list">
+            @for (ciclo of publicacao.ciclos.marcados(); track identidadeDoCiclo(ciclo)) {
+              <li>{{ ciclo.rotulo }}</li>
+            }
+          </ul>
+        } @else {
+          <p>Nenhum ciclo novo</p>
+        }
+      }
       @if (publicacao.arquivos.anexos(); as anexos) {
         @if (anexos.length === 0) {
           <p><strong>A versão nova ficará sem anexos</strong></p>
@@ -50,6 +63,7 @@ export class ConfirmacaoDaRetificacaoComponent {
   readonly visivel = model(false);
   readonly confirmado = output<void>();
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  protected readonly identidadeDoCiclo = identidadeDoCiclo;
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;
