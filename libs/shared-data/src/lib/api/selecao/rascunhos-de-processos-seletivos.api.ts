@@ -21,6 +21,7 @@ export interface RascunhosDeProcessosSeletivosQuery {
 }
 
 export type RascunhoCriadoResponse = components['schemas']['RascunhoCriadoResponse'];
+export type RascunhoSubstituidoResponse = components['schemas']['RascunhoSubstituidoResponse'];
 
 export type RascunhoPublicadoResponse = components['schemas']['RascunhoPublicadoResponse'];
 
@@ -56,6 +57,22 @@ export class RascunhosDeProcessosSeletivosApi {
     return this.http.delete<ApiResult<void>>(this.endereco(id), {
       context,
       headers: new HttpHeaders({ 'If-Match': etag }),
+    });
+  }
+
+  substituir(
+    id: string,
+    documento: string,
+    etag: string,
+    context: HttpContext,
+  ): Observable<ApiResult<RascunhoSubstituidoResponse>> {
+    return this.http.put<ApiResult<RascunhoSubstituidoResponse>>(this.endereco(id), documento, {
+      context,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'If-Match': etag,
+      }),
     });
   }
 

@@ -238,7 +238,6 @@ export {
   DocumentoDaConfiguracaoOpcoesDeCursoNumero,
   DocumentoDaConfiguracaoTaxaDeInscricaoFundamentos,
   type DocumentoDaConfiguracao,
-  type RascunhoSubstituidoResponse,
   type DocumentoDaConfiguracaoAtendimento,
   type DocumentoDaConfiguracaoFada,
   type DocumentoDaConfiguracaoOrdemDeRemanejamento,
@@ -355,6 +354,7 @@ export {
   RascunhosDeProcessosSeletivosApi,
   type RascunhoPublicadoResponse,
   type RascunhoCriadoResponse,
+  type RascunhoSubstituidoResponse,
   type RascunhoDeProcessoSeletivoResumoDto,
   type RascunhosDeProcessosSeletivosQuery,
 } from './rascunhos-de-processos-seletivos.api';
