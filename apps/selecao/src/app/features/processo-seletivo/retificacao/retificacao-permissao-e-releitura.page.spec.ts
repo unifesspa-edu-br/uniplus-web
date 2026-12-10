@@ -170,6 +170,16 @@ describe('Permissão para retificar na página', () => {
       status === 403 ? 'Detalhe da falha' : 'Você pode preencher',
     );
   });
+  it('anuncia a recusa 403 e mantém a explicação da publicação', async () => {
+    resposta = apiFailure(problema(403), 403, headers);
+    await abrir();
+    const falha = tela().querySelector('sel-falha-da-api');
+    expect(falha?.closest('ui-alert [role="alert"]')?.textContent).toContain('Detalhe da falha');
+    expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBe('true');
+    expect(tela().querySelector('#permissao-para-publicar')?.textContent).toContain(
+      'Confira a falha acima.',
+    );
+  });
   it.each([
     ['uniplus.selecao.falha', 'Falha completa'],
     ['externo.erro', MENSAGEM_SEM_RESPOSTA],

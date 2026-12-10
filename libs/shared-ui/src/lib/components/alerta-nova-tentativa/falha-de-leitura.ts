@@ -6,6 +6,8 @@ import type { LeituraAcompanhada } from './leitura-acompanhada';
 /**
  * O aviso de falha de uma leitura acompanhada. Decide a visibilidade por dentro: a tela o põe
  * sempre no modelo, sem `@if` em volta, e ele só desenha a caixa quando há falha ou tentativa.
+ * O conteúdo projetado fica dentro da região anunciada e complementa a mensagem. Só aceita texto e
+ * link, sem botão nem `role="status"`: o espaço de ações é do próprio componente.
  */
 @Component({
   selector: 'ui-falha-de-leitura',
@@ -24,7 +26,8 @@ import type { LeituraAcompanhada } from './leitura-acompanhada';
         [idBotao]="idBotao()"
         [idMensagem]="idMensagem()"
         (tentar)="leitura().tentar()"
-      />
+        ><ng-content
+      /></ui-alerta-nova-tentativa>
     }
   `,
 })

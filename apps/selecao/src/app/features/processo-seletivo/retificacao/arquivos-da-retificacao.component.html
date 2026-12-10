@@ -63,14 +63,15 @@
         <ui-falha-de-leitura
           titulo="Não foi possível carregar os anexos"
           [leitura]="acompanhamento"
-        />
-        @if (arquivos.leitura() === 'falha') {
-          @if (arquivos.problemaDaLeitura(); as problema) {
-            <sel-falha-da-api [problema]="problema" />
-          } @else {
-            <p>{{ arquivos.mensagemDaLeitura() }}</p>
+        >
+          @if (arquivos.leitura() === 'falha') {
+            @if (arquivos.problemaDaLeitura(); as problema) {
+              <sel-falha-da-api [problema]="problema" />
+            } @else {
+              <p>{{ arquivos.mensagemDaLeitura() }}</p>
+            }
           }
-        }
+        </ui-falha-de-leitura>
         @if (arquivos.leitura() === 'lida' && !arquivos.somenteConsulta()) {
           <label class="radio"
             ><input

@@ -19,6 +19,7 @@ import {
   RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
+import { AlertComponent } from '@uniplus/shared-ui/components';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   RascunhosDeProcessosSeletivosApi,
@@ -41,7 +42,7 @@ type EstadoDaImportacao =
 @Component({
   selector: 'sel-importacao-de-documento',
   standalone: true,
-  imports: [RouterLink, FalhaDaApiComponent, ItensDoDiagnosticoComponent],
+  imports: [RouterLink, AlertComponent, FalhaDaApiComponent, ItensDoDiagnosticoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './importacao-de-documento.component.html',
 })

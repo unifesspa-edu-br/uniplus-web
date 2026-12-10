@@ -41,6 +41,36 @@ class LeiturasComponent {
   });
 }
 
+@Component({
+  standalone: true,
+  imports: [FalhaDeLeituraComponent],
+  template: `<ui-falha-de-leitura titulo="Falha" idMensagem="mensagem" [leitura]="leitura">
+    <p class="detalhe">Detalhe da API</p>
+  </ui-falha-de-leitura>`,
+})
+class LeituraComDetalhe {
+  readonly falha = signal<string | null>('Falhou');
+  readonly leitura = acompanharCatalogo({
+    assunto: 'lista',
+    falha: this.falha,
+    pendente: signal(false),
+    recarregar: () => undefined,
+    destino: () => null,
+  });
+}
+
+it('anuncia o conteúdo projetado sem incluí-lo na mensagem nem nos controles', () => {
+  const fixture = TestBed.createComponent(LeituraComDetalhe);
+  fixture.detectChanges();
+  const raiz = fixture.nativeElement as HTMLElement;
+  const detalhe = raiz.querySelector('.detalhe') as HTMLElement;
+  expect(detalhe.closest('[role="alert"]')).not.toBeNull();
+  expect(detalhe.closest('button, ui-situacao-da-nova-tentativa, #mensagem')).toBeNull();
+  fixture.componentInstance.falha.set(null);
+  fixture.detectChanges();
+  expect(raiz.querySelector('.detalhe')).toBeNull();
+});
+
 describe('avisos de falha de leitura acompanhada', () => {
   let fixture: ComponentFixture<LeiturasComponent>;
   let raiz: HTMLElement;
