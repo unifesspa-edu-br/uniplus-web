@@ -290,7 +290,7 @@ describe('FasePassoComponent', () => {
       expect(nativo.textContent).toContain('Esta fase ainda não exige documento nenhum.');
     });
 
-    it('acrescenta o documento escolhido e o tira do seletor', () => {
+    it('acrescenta o documento escolhido e o mantém no seletor', () => {
       comCronograma(fase({}));
 
       documentos().escolherDocumento(ID_CPF);
@@ -306,7 +306,7 @@ describe('FasePassoComponent', () => {
         documentos()
           .documentosDisponiveis()
           .flatMap((grupo) => grupo.options),
-      ).not.toContainEqual(expect.objectContaining({ value: ID_CPF }));
+      ).toContainEqual(expect.objectContaining({ value: ID_CPF }));
       // O seletor volta ao estado neutro: o próximo documento começa do zero.
       expect(documentos().documentoAAcrescentar()).toBe('');
     });

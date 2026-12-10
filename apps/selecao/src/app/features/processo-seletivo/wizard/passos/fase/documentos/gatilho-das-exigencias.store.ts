@@ -41,7 +41,7 @@ import type { RepeticaoDoDocumento } from '../tipos-da-conferencia';
 import { SEM_REPETICAO } from '../tipos-da-conferencia';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { repeticaoDoDocumentoNaFase } from './repeticao-do-documento-na-fase';
-import { ExigenciasJaPublicadas } from './exigencias-ja-publicadas';
+import { InclusaoNaRetificacao } from './inclusao-na-retificacao';
 
 const SEM_ERROS: Readonly<Record<number, string>> = {};
 
@@ -56,7 +56,7 @@ const SEM_ERROS: Readonly<Record<number, string>> = {};
  */
 @Injectable()
 export class GatilhoDasExigenciasStore {
-  private readonly exigenciasJaPublicadas = inject(ExigenciasJaPublicadas, { optional: true });
+  private readonly inclusaoNaRetificacao = inject(InclusaoNaRetificacao, { optional: true });
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly catalogoDeDados = inject(CatalogoDeDados);
@@ -166,7 +166,7 @@ export class GatilhoDasExigenciasStore {
       citados: exigencia.condicoes.map((condicao) => condicao.dado),
       condicoes: exigencia.condicoes,
       camposDaRepeticao,
-      somenteColetados: this.exigenciasJaPublicadas !== null,
+      somenteColetados: this.inclusaoNaRetificacao !== null,
     };
   }
 

@@ -1,8 +1,7 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CatalogoDeDocumentos } from '../cronograma/catalogos/catalogo-de-documentos.service';
-import { ExigenciasJaPublicadas } from './documentos/exigencias-ja-publicadas';
+import { InclusaoNaRetificacao } from './documentos/inclusao-na-retificacao';
 import { ContextoDaFase } from './fase-passo.testing';
 import { responderModelos } from './documentos/modelos-documento.testing';
 import { responderALeituraDosMotivos } from './motivos/motivos-nos-passos.testing';
@@ -13,8 +12,8 @@ async function montar(publicadas: boolean): Promise<ContextoDaFase> {
     TestBed.configureTestingModule({
       providers: [
         {
-          provide: ExigenciasJaPublicadas,
-          useValue: signal(new Map([['AVALIACAO', [TIPOS_DOCUMENTO[0].codigo]]])),
+          provide: InclusaoNaRetificacao,
+          useValue: true,
         },
       ],
     });
@@ -48,7 +47,7 @@ describe('documentos já publicados', () => {
     'ajusta o editor quando há exigências externas: %s',
     async (publicadas) => {
       tela = await montar(publicadas);
-      expect(opcoes(tela).includes(ID_CPF)).toBe(!publicadas);
+      expect(opcoes(tela)).toContain(ID_CPF);
       expect(tela.nativo.textContent).toContain(
         publicadas ? 'Documentos incluídos nesta retificação' : 'Documentos exigidos nesta fase',
       );
@@ -63,9 +62,9 @@ describe('documentos já publicados', () => {
     },
   );
 
-  it('restringe apenas os tipos publicados na fase aberta', async () => {
+  it('oferece os tipos nas duas fases durante a retificação', async () => {
     tela = await montar(true);
-    expect(opcoes(tela)).not.toContain(ID_CPF);
+    expect(opcoes(tela)).toContain(ID_CPF);
     tela.abrirFase(ID_HOMOLOGACAO);
     tela.detectar();
     expect(opcoes(tela)).toContain(ID_CPF);

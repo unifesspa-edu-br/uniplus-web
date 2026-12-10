@@ -14,7 +14,7 @@ primeiro diz "todas".
   <option value="fase" [selected]="!exigencias.valeEmTodasAsFases(documentoId())">
     Só em {{ nomeDaFaseAberta() }}
   </option>
-  @if (!exigenciasJaPublicadas) {
+  @if (!inclusaoNaRetificacao) {
     <option
       value="todas"
       [disabled]="exigencias.estaEmGrupo(documentoId())"

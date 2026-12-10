@@ -48,7 +48,7 @@ import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
 import { LinhaDoDocumentoComponent } from './linha-do-documento.component';
 import { DocumentosEmEdicao } from './documentos-em-edicao.service';
 import { ModelosGuardadosNaPublicacao } from './modelos-guardados-na-publicacao.service';
-import { ExigenciasJaPublicadas } from './exigencias-ja-publicadas';
+import { InclusaoNaRetificacao } from './inclusao-na-retificacao';
 import { opcoesDeDocumentosDaFase } from './opcoes-de-documentos-da-fase';
 
 /** Os documentos que a fase exige: o seletor para acrescentar e a conferência com o que decide cada um. */
@@ -82,7 +82,7 @@ export class DocumentosDaFaseComponent {
   private readonly catalogoDeDocumentos = inject(CatalogoDeDocumentos);
   private readonly injector = inject(Injector);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
-  protected readonly exigenciasJaPublicadas = inject(ExigenciasJaPublicadas, { optional: true });
+  protected readonly inclusaoNaRetificacao = inject(InclusaoNaRetificacao, { optional: true });
   protected readonly exigencias = inject(ExigenciasDaFaseStore);
   protected readonly confirmacao = inject(ConfirmacaoDaRemocaoStore);
   private readonly gatilho = inject(GatilhoDasExigenciasStore);
@@ -101,25 +101,11 @@ export class DocumentosDaFaseComponent {
   /** O documento escolhido no seletor, ainda não acrescentado. */
   readonly documentoAAcrescentar = signal('');
 
-  readonly documentosDisponiveis = computed(() => {
-    const publicados =
-      this.exigenciasJaPublicadas?.().get(this.faseEmEdicao.faseDoRascunho()?.codigo ?? '') ?? [];
-    const indisponiveis = new Set(
-      this.exigencias.documentosDaFase().map((documento) => documento.id),
-    );
-    for (const tipo of this.catalogoDeDocumentos.tiposDocumento()) {
-      if (publicados.includes(tipo.codigo)) indisponiveis.add(tipo.id);
-    }
-    return opcoesDeDocumentosDaFase(
+  readonly documentosDisponiveis = computed(() =>
+    opcoesDeDocumentosDaFase(
       this.catalogoDeDocumentos.documentosPorCategoria(),
-      indisponiveis,
       this.catalogoDeDocumentos.tiposAguardandoProtecao(),
-    );
-  });
-
-  /** Quantos documentos o catálogo ainda oferece a esta fase. */
-  readonly documentosAlcancados = computed(() =>
-    this.documentosDisponiveis().reduce((total, grupo) => total + grupo.options.length, 0),
+    ),
   );
 
   /** Acrescenta à fase o documento escolhido, e devolve o seletor ao estado neutro. */
@@ -127,12 +113,9 @@ export class DocumentosDaFaseComponent {
     const id = this.documentoAAcrescentar();
     if (id === '') return;
 
-    this.exigencias.alternarExigencia(id, true);
+    const identificador = this.exigencias.acrescentarExigencia(id);
+    if (identificador === null) return;
     this.avisoDaRemocao.set('');
-    const declaracao = this.exigencias
-      .declaracoesDaFase()
-      .find((item) => item.documento.tipoDocumentoId === id);
-    const identificador = declaracao?.identificadorNoRascunho ?? id;
     this.alternarEdicao(identificador, true);
     this.documentoAAcrescentar.set('');
     this.focarDocumento(identificador);

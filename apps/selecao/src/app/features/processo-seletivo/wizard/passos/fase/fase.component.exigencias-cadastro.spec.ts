@@ -79,21 +79,16 @@ describe('FasePassoComponent', () => {
       expect(normalizar(rotulo?.querySelector('.sr-only')?.textContent)).toBe('sobre a norma');
     });
 
-    /**
-     * A busca deixou de ser um campo à parte: quem filtra é o próprio campo de escolha
-     * (`ui-combobox`, coberto no spec dele). O que a fase ainda responde é o que sobra do
-     * catálogo para oferecer.
-     */
-    it('tira do catálogo oferecido o que a fase já exige', () => {
+    it('mantém no catálogo o tipo que a fase já exige', () => {
       comCronograma(fase({}));
-      const antes = documentos().documentosAlcancados();
-
       documentos().escolherDocumento(ID_CPF);
       documentos().acrescentarDocumento();
       detectar();
-
-      expect(documentos().documentosAlcancados()).toBe(antes - 1);
-      expect(documentos().documentoAAcrescentar(), 'o campo volta ao estado neutro').toBe('');
+      const opcoes = documentos()
+        .documentosDisponiveis()
+        .flatMap((grupo) => grupo.options);
+      expect(opcoes).toContainEqual(expect.objectContaining({ value: ID_CPF }));
+      expect(documentos().documentoAAcrescentar()).toBe('');
     });
 
     it('mostra indisponível, com o motivo, o tipo cuja proteção de dados aguarda aprovação', () => {

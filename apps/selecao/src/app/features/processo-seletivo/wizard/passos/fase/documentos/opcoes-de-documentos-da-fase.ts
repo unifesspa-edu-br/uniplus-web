@@ -4,15 +4,12 @@ import type { DocumentoDefinicao, DocumentoGrupo } from '../../../processo-selet
 
 export function opcoesDeDocumentosDaFase(
   grupos: readonly DocumentoGrupo[],
-  indisponiveis: ReadonlySet<string>,
   aguardandoProtecao: ReadonlySet<string>,
 ): readonly UiComboboxGroup[] {
   return grupos
     .map((grupo) => ({
       label: grupo.label,
-      options: grupo.docs
-        .filter((documento) => !indisponiveis.has(documento.id))
-        .map((documento) => opcaoDoDocumento(documento, aguardandoProtecao)),
+      options: grupo.docs.map((documento) => opcaoDoDocumento(documento, aguardandoProtecao)),
     }))
     .filter((grupo) => grupo.options.length > 0);
 }
