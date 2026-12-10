@@ -223,6 +223,17 @@ describe('PortalShellComponent — rolagem e impressão', () => {
     expect(cabecalho?.querySelector('ui-marca-institucional.topbar__marca')).not.toBeNull();
     expect(cabecalho?.textContent).not.toContain('U+');
   });
+
+  it('rotula a marca da Unifesspa para o VLibras sinalizar pelo alt da imagem', async () => {
+    const fixture = await montar();
+    const imagens = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'header.portal-topbar a.topbar__link-marca img',
+    );
+    expect(imagens.length).toBeGreaterThan(0);
+    for (const img of Array.from(imagens)) {
+      expect(img.getAttribute('alt')).toContain('Unifesspa');
+    }
+  });
 });
 
 /**
