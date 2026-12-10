@@ -35,6 +35,30 @@ const segundo = {
   papel: PapelDaPublicacaoPrevistaCodigo.PRELIMINAR,
   rotulo: 'Resultado — etapa',
 };
+const recusaDeCicloEspecifico = {
+  title: 'Confira',
+  code: 'uniplus.selecao.recusa',
+  status: 422,
+  errors: [
+    {
+      field: 'ciclosNovos[0]',
+      code: 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado',
+      message: 'Declare o ciclo',
+    },
+  ],
+};
+
+function recusarCicloEspecifico(http: HttpTestingController, publicacao: PublicacaoDaRetificacao) {
+  vi.spyOn(TestBed.inject(DocumentosEAtosDoProcessoApi), 'obterProdutosPrevistos').mockReturnValue(
+    NEVER,
+  );
+  void publicacao.envio.enviar(PROCESSO_ID, pedidoDeRetificacao(), '"v3"');
+  http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`).flush(recusaDeCicloEspecifico, {
+    status: 422,
+    statusText: 'Erro',
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+}
 
 describe('Ciclos novos da retificação', () => {
   it('mantém marcas pela identidade e informa quando uma deixa de existir', () => {
@@ -208,6 +232,58 @@ describe('Ciclos na página', () => {
       expect(segunda.request.headers.get('Idempotency-Key')).not.toBe(chave);
       segunda.flush(null, { status: 204, statusText: 'No Content' });
     }
+    http.verify();
+    pagina.destroy();
+    tela.remove();
+  });
+
+  it('foca o resumo para recusa de ciclo específico com lista disponível', async () => {
+    const { pagina, http, publicacao, tela } = await abrir();
+    publicacao.ciclos.receber([primeiro]);
+    recusarCicloEspecifico(http, publicacao);
+    await tick();
+    pagina.detectChanges();
+    await tick();
+    expect(document.activeElement?.id).toBe('resumo-da-falha');
+    http.verify();
+    pagina.destroy();
+    tela.remove();
+  });
+
+  it('foca o resumo e relê os preliminares quando há outra recusa junto ao ciclo', async () => {
+    const { pagina, http, publicacao, tela } = await abrir();
+    publicacao.ciclos.receber([primeiro]);
+    const reler = vi
+      .spyOn(TestBed.inject(DocumentosEAtosDoProcessoApi), 'obterProdutosPrevistos')
+      .mockReturnValue(NEVER);
+    void publicacao.envio.enviar(PROCESSO_ID, pedidoDeRetificacao(), '"v3"');
+    http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`).flush(
+      {
+        title: 'Confira',
+        code: 'uniplus.selecao.recusa',
+        status: 422,
+        errors: [
+          {
+            code: 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado',
+            message: 'Declare o ciclo',
+          },
+          { field: 'motivo', code: 'motivo', message: 'Confira o motivo' },
+        ],
+      },
+      { status: 422, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    await tick();
+    pagina.detectChanges();
+    await tick();
+    expect(document.activeElement?.id).toBe('resumo-da-falha');
+    expect(reler).toHaveBeenCalled();
+    expect(
+      (
+        await axe.run(tela.querySelector('#resumo-da-falha') as HTMLElement, {
+          rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
+        })
+      ).violations,
+    ).toEqual([]);
     http.verify();
     pagina.destroy();
     tela.remove();

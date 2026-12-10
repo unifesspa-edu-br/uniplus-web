@@ -34,9 +34,15 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
       </section>
     }
     @if (problema(); as falha) {
-      <section tabindex="-1" id="resumo-da-falha" aria-labelledby="titulo-da-falha">
+      <section
+        tabindex="-1"
+        id="resumo-da-falha"
+        aria-labelledby="titulo-da-falha"
+        aria-describedby="descricao-da-falha"
+      >
         <h2 class="form-section__title" id="titulo-da-falha">{{ titulo() }}</h2>
         <sel-falha-da-api
+          id="descricao-da-falha"
           [problema]="falhaComOsTextosDasExigencias(falha)"
           [nomeDoCampo]="publicacao.nomeDoCampo"
         >

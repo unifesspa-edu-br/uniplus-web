@@ -60,6 +60,40 @@ describe('arquivos da retificação', () => {
     expect(fixture.nativeElement.textContent).toContain(esperado);
   });
 
+  it.each([true, false])(
+    'anuncia a falha dos anexos na mesma caixa: problema %s',
+    async (comProblema) => {
+      snapshot.obterSnapshotVigente.mockReturnValue(
+        comProblema
+          ? of({ ok: false, problem: problemaNaConsulta('uniplus.consulta.falhou') })
+          : throwError(() => new Error('falha')),
+      );
+      const fixture = TestBed.createComponent(ArquivosDaRetificacaoComponent);
+      fixture.componentRef.setInput('processoSeletivoId', 'processo');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      if (!comProblema)
+        await TestBed.inject(ArquivosDaRetificacao).lerAnexosDaVersaoVigente('processo');
+      fixture.detectChanges();
+      const raiz = fixture.nativeElement as HTMLElement;
+      const caixa = raiz.querySelector('ui-falha-de-leitura') as HTMLElement;
+      expect(caixa.querySelectorAll('[role="alert"]')).toHaveLength(1);
+      expect(caixa.querySelector('[role="alert"]')?.textContent).toContain(
+        comProblema ? 'Falha na consulta' : 'Não foi possível ler os anexos',
+      );
+      if (!comProblema)
+        expect(caixa.querySelector('[role="alert"]')?.textContent).toContain(
+          TestBed.inject(ArquivosDaRetificacao).mensagemDaLeitura(),
+        );
+      expect(raiz.querySelectorAll('sel-falha-da-api')).toHaveLength(comProblema ? 1 : 0);
+      expect(caixa.querySelector('[role="alert"] [role="alert"]')).toBeNull();
+      caixa.querySelector<HTMLButtonElement>('button')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(caixa.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    },
+  );
+
   it('mantém por padrão e conserva a identidade dos anexos ao alterar', async () => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');

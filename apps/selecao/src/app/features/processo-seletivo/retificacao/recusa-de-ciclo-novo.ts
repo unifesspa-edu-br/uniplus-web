@@ -28,6 +28,15 @@ export function cicloNovoNaoDeclarado(problema: ProblemDetails): boolean {
   );
 }
 
+export function recusaSoDaListaDeCiclosNovos(problema: ProblemDetails): boolean {
+  return (
+    cicloNovoNaoDeclarado(problema) &&
+    (problemaComCampoDeCiclo(problema).errors ?? []).every(
+      (erro) => erro.field === CAMPO_CICLOS_NOVOS,
+    )
+  );
+}
+
 function recusaSemCampo(problema: ProblemDetails) {
   return {
     field: CAMPO_CICLOS_NOVOS,

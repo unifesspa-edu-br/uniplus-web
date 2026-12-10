@@ -38,7 +38,7 @@
 <ui-alert variant="warning">{{ textoSemPermissao }}</ui-alert>
 } @else if (permissao.estado(); as estadoDaPermissao) { @if (estadoDaPermissao.estado ===
 'impedido') {
-<sel-falha-da-api [problema]="estadoDaPermissao.problema" />
+<ui-alert variant="warning"><sel-falha-da-api [problema]="estadoDaPermissao.problema" /></ui-alert>
 } @else if (estadoDaPermissao.estado === 'naoConfirmado') {
 <ui-alert variant="warning">
   {{ textoNaoConfirmado }}

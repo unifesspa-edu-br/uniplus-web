@@ -14,6 +14,9 @@ const MENSAGEM_PADRAO = 'A lista não foi carregada.';
  * primeiro quadro, depois do botão, fora da região `role="alert"` do aviso: o texto muda dentro do
  * mesmo nó, e o leitor de tela anuncia o que a pessoa vê. A fase vem de `acompanharNovaTentativa`.
  *
+ * O conteúdo projetado fica dentro da região anunciada e complementa a mensagem. Só aceita texto e
+ * link, sem botão nem `role="status"`: o espaço de ações é do próprio componente.
+ *
  * O botão fica com `aria-disabled`, e não `disabled`, enquanto a leitura corre: continua focável,
  * e o foco não cai no body no meio da nova tentativa. A guarda contra o clique repetido é de quem
  * trata `tentar` (a mesma de `acompanharNovaTentativa`).
@@ -26,6 +29,7 @@ const MENSAGEM_PADRAO = 'A lista não foi carregada.';
   template: `
     <ui-alert [variant]="variante()" [heading]="titulo()">
       <span [attr.id]="idMensagem()">{{ texto() }}</span>
+      <ng-content />
       <div alertaAcoes class="list-state__retry">
         <button
           type="button"

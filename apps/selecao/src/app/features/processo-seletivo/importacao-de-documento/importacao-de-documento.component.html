@@ -18,23 +18,29 @@
     }
     @case ('recusada') {
       <h2 #tituloResultado tabindex="-1">Resultado da importação</h2>
-      @if (resultado.semResposta) {
-        <p role="alert">
-          Não foi possível saber se o rascunho foi criado. Tente de novo: o pedido é o mesmo e não
-          se repete. Para enviar outro arquivo, recarregue a página e confira antes a lista de
-          rascunhos importados.
-        </p>
-        <button type="button" class="btn btn--secondary" (click)="enviar()">Tentar de novo</button>
-      } @else {
-        <p role="alert">O documento não foi importado.</p>
-        @if (resultado.problema.code === codigoUnidadeForaDaPermissao) {
+      <ui-alert variant="danger">
+        @if (resultado.semResposta) {
           <p>
-            Você não configura processos na unidade informada no documento, ou o código informado
-            não corresponde a uma unidade.
+            Não foi possível saber se o rascunho foi criado. Tente de novo: o pedido é o mesmo e não
+            se repete. Para enviar outro arquivo, recarregue a página e confira antes a lista de
+            rascunhos importados.
           </p>
+        } @else {
+          <p>O documento não foi importado.</p>
+          @if (resultado.problema.code === codigoUnidadeForaDaPermissao) {
+            <p>
+              Você não configura processos na unidade informada no documento, ou o código informado
+              não corresponde a uma unidade.
+            </p>
+          }
         }
-      }
-      <sel-falha-da-api [problema]="resultado.problema" />
+        <sel-falha-da-api [problema]="resultado.problema" />
+        @if (resultado.semResposta) {
+          <button alertaAcoes type="button" class="btn btn--secondary" (click)="enviar()">
+            Tentar de novo
+          </button>
+        }
+      </ui-alert>
     }
     @case ('criada') {
       <h2 #tituloResultado tabindex="-1">Rascunho criado.</h2>

@@ -1,5 +1,5 @@
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
-import { cicloNovoNaoDeclarado } from './recusa-de-ciclo-novo';
+import { cicloNovoNaoDeclarado, recusaSoDaListaDeCiclosNovos } from './recusa-de-ciclo-novo';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -279,15 +279,17 @@ export class RetificacaoDoProcessoPage {
 
   private tratarRecusa(envio: ReturnType<PublicacaoDaRetificacao['envio']['estado']>): void {
     const recusaDoCiclo = envio.estado === 'recusado' && cicloNovoNaoDeclarado(envio.problema);
-    this.focoDoCicloPendente.set(recusaDoCiclo);
+    const recusaSoDaLista =
+      envio.estado === 'recusado' && recusaSoDaListaDeCiclosNovos(envio.problema);
+    this.focoDoCicloPendente.set(recusaSoDaLista);
     if (recusaDoCiclo) untracked(() => this.preliminares.tentarDeNovo());
-    queueMicrotask(() => this.focarRecusa(recusaDoCiclo));
+    queueMicrotask(() => this.focarRecusa(recusaSoDaLista));
   }
 
-  private focarRecusa(recusaDoCiclo: boolean): void {
-    if (recusaDoCiclo && !this.focoDoCicloPendente()) return;
-    if (recusaDoCiclo) this.focarListaPendente();
-    if (!recusaDoCiclo || this.focoDoCicloPendente())
+  private focarRecusa(recusaSoDaLista: boolean): void {
+    if (recusaSoDaLista && !this.focoDoCicloPendente()) return;
+    if (recusaSoDaLista) this.focarListaPendente();
+    if (!recusaSoDaLista || this.focoDoCicloPendente())
       this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha')?.focus();
   }
 

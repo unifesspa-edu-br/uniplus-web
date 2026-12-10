@@ -1,7 +1,25 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AlertaNovaTentativaComponent } from './alerta-nova-tentativa';
+
+@Component({
+  standalone: true,
+  imports: [AlertaNovaTentativaComponent],
+  template: `<ui-alerta-nova-tentativa titulo="Falha" mensagem="Falhou" fase="inicial">
+    <p class="detalhe">Detalhe</p>
+  </ui-alerta-nova-tentativa>`,
+})
+class AlertaComDetalhe {}
+
+it('anuncia conteúdo projetado fora das ações', () => {
+  const fixture = TestBed.createComponent(AlertaComDetalhe);
+  fixture.detectChanges();
+  const detalhe = (fixture.nativeElement as HTMLElement).querySelector('.detalhe') as HTMLElement;
+  expect(detalhe.closest('[role="alert"]')).not.toBeNull();
+  expect(detalhe.closest('[alertaAcoes]')).toBeNull();
+});
 
 describe('AlertaNovaTentativaComponent', () => {
   let fixture: ComponentFixture<AlertaNovaTentativaComponent>;

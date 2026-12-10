@@ -17,6 +17,18 @@ describe('Aviso da releitura', () => {
     expect(tela.nativeElement.textContent).toContain(esperado);
   });
 
+  it('anuncia a falha da releitura uma única vez', () => {
+    prepararFalha('uniplus.selecao.erro');
+    const tela = TestBed.createComponent(AvisoDaReleituraComponent);
+    tela.componentRef.setInput('enderecoDaConsulta', ['/']);
+    tela.detectChanges();
+    const raiz = tela.nativeElement as HTMLElement;
+    expect(raiz.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(raiz.querySelector('[role="alert"] sel-falha-da-api')?.textContent).toContain(
+      'Falha na releitura',
+    );
+  });
+
   it.each([
     { retirada: false, incompleta: true },
     { retirada: true, incompleta: true },

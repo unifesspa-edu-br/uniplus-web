@@ -135,6 +135,29 @@ describe('importação de documento', () => {
     await esperarTexto(fixture, esperado);
   });
 
+  it.each([422, 503])('anuncia a recusa %i em uma única região', async (status) => {
+    const { fixture, http } = montar();
+    escolher(fixture);
+    responderComProblema(await esperarPedido(http), status, 'uniplus.selecao.erro');
+    await esperarTexto(fixture, 'Recusado');
+    const raiz = fixture.nativeElement as HTMLElement;
+    const alertas = raiz.querySelectorAll('[role="alert"]');
+    expect(alertas).toHaveLength(1);
+    const alerta = alertas[0];
+    expect(alerta.closest('ui-alert')?.getAttribute('variant')).toBe('danger');
+    expect(alerta.textContent).toContain(
+      status === 422
+        ? 'O documento não foi importado.'
+        : 'Não foi possível saber se o rascunho foi criado',
+    );
+    expect(alerta.textContent).toContain('Recusado');
+    expect(alerta.textContent).toContain('uniplus.selecao.erro');
+    expect(alerta.querySelector('h2, button')).toBeNull();
+    expect(raiz.querySelector('h2')).not.toBeNull();
+    if (status === 503)
+      expect(raiz.querySelector('ui-alert button')?.textContent).toContain('Tentar de novo');
+  });
+
   it('envia a string exata com os cabeçalhos JSON e chave', async () => {
     const { fixture, http } = montar();
     escolher(fixture);

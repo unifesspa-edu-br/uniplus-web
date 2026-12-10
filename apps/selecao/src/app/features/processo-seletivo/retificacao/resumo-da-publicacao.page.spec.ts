@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MENSAGEM_SEM_RESPOSTA, type ProblemDetails } from '@uniplus/shared-core/http';
 import { beforeEach, describe, expect, it } from 'vitest';
+import axe from 'axe-core';
 import { dadosDoCampo } from './campos-da-retificacao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
@@ -104,6 +105,31 @@ describe('resumo da publicação', () => {
   ])('escolhe o texto da publicação: %s', (code, esperado) => {
     mostrarProblema({ code, status: 503 });
     expect(tela().querySelector('sel-falha-da-api')?.textContent).toContain(esperado);
+    tela().remove();
+  });
+
+  it('nomeia o resumo focável sem região viva', () => {
+    mostrarProblema({});
+    const resumo = tela().querySelector('#resumo-da-falha') as HTMLElement;
+    expect(resumo.getAttribute('role')).not.toBe('alert');
+    expect(resumo.hasAttribute('aria-live')).toBe(false);
+    expect(resumo.tabIndex).toBe(-1);
+    expect(resumo.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(resumo.querySelector('#' + resumo.getAttribute('aria-labelledby'))).not.toBeNull();
+    tela().remove();
+  });
+
+  it('associa ao resumo a descrição acessível da falha', async () => {
+    mostrarProblema({ detail: 'Detalhe da falha' });
+    const resumo = tela().querySelector('#resumo-da-falha') as HTMLElement;
+    const descricao = resumo.querySelector('#' + resumo.getAttribute('aria-describedby'));
+    expect(descricao).not.toBeNull();
+    expect(descricao?.textContent).toContain('Confira os dados');
+    expect(descricao?.textContent).toContain('Detalhe da falha');
+    expect(resumo.querySelectorAll('#descricao-da-falha')).toHaveLength(1);
+    expect(resumo.querySelector('[role="alert"], [aria-live]')).toBeNull();
+    const resultado = await axe.run(resumo);
+    expect(resultado.violations).toEqual([]);
     tela().remove();
   });
 
