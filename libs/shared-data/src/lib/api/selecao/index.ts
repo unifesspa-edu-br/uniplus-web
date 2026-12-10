@@ -363,3 +363,5 @@ export {
   type EsquemaDoDocumento,
   type EsquemasDoDocumento,
 } from './esquemas-do-documento';
+
+export { PapelDaPublicacaoPrevistaCodigo } from './schema';

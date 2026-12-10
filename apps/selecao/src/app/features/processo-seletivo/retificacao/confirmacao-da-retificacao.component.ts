@@ -1,3 +1,4 @@
+import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { ChangeDetectionStrategy, Component, inject, model, output } from '@angular/core';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
@@ -18,6 +19,9 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
       confirmLabel="Publicar retificação"
       (confirmed)="confirmado.emit()"
     >
+      @if (!preliminares.conferida()) {
+        <p>A lista de resultados com recurso aberto não foi conferida.</p>
+      }
       @if (publicacao.alteracoes().length === 0) {
         <p><strong>Nenhuma data muda nesta retificação</strong></p>
       } @else {
@@ -60,6 +64,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
   `,
 })
 export class ConfirmacaoDaRetificacaoComponent {
+  protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   readonly visivel = model(false);
   readonly confirmado = output<void>();
   protected readonly publicacao = inject(PublicacaoDaRetificacao);

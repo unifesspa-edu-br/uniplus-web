@@ -74,7 +74,7 @@ import {
 } from './modo-da-publicacao';
 import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
 import { pedidoDoAto, pedidoDoItem, type DadosDoItem } from './pedido-do-ato';
-import { rotuloDoPapel } from './previstos-do-edital';
+import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 
 const TAMANHO_MAXIMO_DO_PRINCIPAL_MB = TAMANHO_MAXIMO_DO_ANEXO_MB;
@@ -191,6 +191,7 @@ export class PublicarDocumentoComponent {
   );
 
   protected readonly rotuloDoPapel = rotuloDoPapel;
+  protected readonly nomeDoProduto = nomeDoProduto;
 
   protected readonly semTipoParaCorrecao = computed(
     () => this.modo()?.tipo === 'correcao' && this.opcoesDeTipo().length === 0,

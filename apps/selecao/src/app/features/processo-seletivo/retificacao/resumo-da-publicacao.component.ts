@@ -1,3 +1,4 @@
+import { eCampoDeCiclo, indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
@@ -76,12 +77,9 @@ export class ResumoDaPublicacaoComponent {
   protected readonly camposDosCiclos = computed(() => {
     const problema = this.problema();
     if (!problema) return [];
-    const codigo = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
-    const campos = (problema.errors ?? [])
-      .filter((erro) => erro.code === codigo || /^ciclosNovos(?:\[\d+\])?$/.test(erro.field ?? ''))
-      .map((erro) => erro.field || 'ciclosNovos');
-    if (problema.code === codigo && !campos.includes('ciclosNovos')) campos.push('ciclosNovos');
-    return campos;
+    return (problemaComCampoDeCiclo(problema).errors ?? []).flatMap(({ field }) =>
+      field && eCampoDeCiclo(field) ? [field] : [],
+    );
   });
   protected nome(campo: string): string {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
@@ -94,16 +92,18 @@ export class ResumoDaPublicacaoComponent {
   }
 
   private encontrarCampo(campo: string): HTMLElement | null {
-    const idDoCiclo = campo.startsWith('ciclosNovos[')
-      ? this.publicacao.destinoDoCiclo(campo)
-      : null;
+    const idDoCiclo = indiceDoCiclo(campo) !== null ? this.publicacao.destinoDoCiclo(campo) : null;
     const dados = dadosDoCampo(campo, this.publicacao.edicao.documento(), this.publicacao.arquivos);
     return (
       (idDoCiclo ? this.documento.getElementById(idDoCiclo) : null) ??
       (dados ? this.documento.getElementById(dados.id) : null) ??
       (dados?.idAlternativo ? this.documento.getElementById(dados.idAlternativo) : null) ??
-      (campo.startsWith('ciclosNovos') ? this.documento.getElementById('resumo-da-falha') : null)
+      this.resumoDoCiclo(campo)
     );
+  }
+
+  private resumoDoCiclo(campo: string): HTMLElement | null {
+    return eCampoDeCiclo(campo) ? this.documento.getElementById('resumo-da-falha') : null;
   }
 
   private destinoDoFoco(elemento: HTMLElement | null): HTMLElement | null {

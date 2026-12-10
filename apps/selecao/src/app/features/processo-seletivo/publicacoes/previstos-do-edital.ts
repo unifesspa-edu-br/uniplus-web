@@ -111,3 +111,17 @@ export function politicaParaConfirmar(
     justificativa: justificativa === '' ? null : justificativa,
   };
 }
+
+export function itensDaConsulta(
+  consulta: ProdutosPrevistosDoProcessoDto,
+): readonly ProdutoPrevistoDto[] {
+  const etapas = [...consulta.fases.flatMap((fase) => fase.etapas), ...consulta.etapasSemFase];
+  return [
+    ...consulta.fases.flatMap((fase) => fase.produtos),
+    ...etapas.flatMap((etapa) => etapa.produtos),
+  ];
+}
+
+export function nomeDoProduto(item: Pick<ProdutoPrevistoDto, 'tipoNome' | 'tipoCodigo'>): string {
+  return item.tipoNome ?? item.tipoCodigo;
+}

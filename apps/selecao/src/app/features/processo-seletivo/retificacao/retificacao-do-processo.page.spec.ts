@@ -1,3 +1,4 @@
+import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
@@ -109,6 +110,9 @@ describe('RetificacaoDoProcessoPage', () => {
     expect(await violacoes()).toEqual([]);
 
     publicacao.arquivos.formulario.controls.escolha.setValue('alterar');
+    fixture.debugElement.injector.get(LeituraDosPreliminaresAbertos).marcasRetiradas.set(true);
+    fixture.detectChanges();
+    expect(host().textContent).toContain('Algumas marcações foram retiradas');
     botao('Descartar alterações')?.click();
     fixture.detectChanges();
     const dialogo = fixture.debugElement.queryAll(By.directive(ConfirmDialogComponent)).at(-1);
@@ -118,6 +122,7 @@ describe('RetificacaoDoProcessoPage', () => {
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('true');
     expect(publicacao.ato.formulario.controls.motivo.value).toBe('');
     expect(publicacao.arquivos.alterando()).toBe(false);
+    expect(host().textContent).not.toContain('Algumas marcações foram retiradas');
   });
 
   it('avisa e deixa descartar quando só o motivo foi preenchido', async () => {

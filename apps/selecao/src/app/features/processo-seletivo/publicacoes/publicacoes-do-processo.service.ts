@@ -1,3 +1,4 @@
+import { itensDaConsulta } from './previstos-do-edital';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ProblemI18nService, coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
@@ -82,12 +83,7 @@ export class PublicacoesDoProcesso {
   private readonly atosDosItens = computed(() => {
     const leitura = this.previstos();
     if (leitura.estado !== 'lido') return new Set<string>();
-    const { fases, etapasSemFase } = leitura.dados.consulta;
-    const etapas = [...fases.flatMap((fase) => fase.etapas), ...etapasSemFase];
-    const itens = [
-      ...fases.flatMap((fase) => fase.produtos),
-      ...etapas.flatMap((etapa) => etapa.produtos),
-    ];
+    const itens = itensDaConsulta(leitura.dados.consulta);
     return new Set(
       itens
         .flatMap((item) => [item.ato, ...item.correcoes])

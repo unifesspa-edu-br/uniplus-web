@@ -88,6 +88,7 @@ export const aviso: AtoDoProcessoDto = {
 };
 
 const ITEM_PADRAO: Omit<ProdutoPrevistoDto, 'id'> = {
+  cicloNovoNaRetificacao: null,
   tipoCodigo: 'RESULTADO_HOMOLOGACAO',
   tipoNome: 'Resultado da homologação',
   papel: {

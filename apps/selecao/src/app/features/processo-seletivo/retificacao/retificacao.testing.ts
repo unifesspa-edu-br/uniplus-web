@@ -20,6 +20,7 @@ import {
   type SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 
+import { previstos } from '../publicacoes/publicacoes-do-processo.page.testing';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export const BASE = 'http://localhost:5000';
@@ -92,14 +93,23 @@ function provedoresDePublicacao(headers: HttpHeaders): Provider[] {
       provide: PublicacaoDoProcessoApi,
       useValue: { obterSnapshotVigente: () => of(apiOk({ atoId: 'ato' }, 200, headers)) },
     },
-    {
-      provide: DocumentosEAtosDoProcessoApi,
-      useValue: {
-        listarDocumentosAPublicar: () => of(apiOk([], 200, headers)),
-        listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
-      },
-    },
+    provedorDeDocumentos(headers),
   ];
+}
+
+export function consultaDePrevistos(headers: HttpHeaders) {
+  return of(apiOk({ ...previstos(), numeroDaVersao: 3 }, 200, headers));
+}
+
+function provedorDeDocumentos(headers: HttpHeaders): Provider {
+  return {
+    provide: DocumentosEAtosDoProcessoApi,
+    useValue: {
+      obterProdutosPrevistos: () => consultaDePrevistos(headers),
+      listarDocumentosAPublicar: () => of(apiOk([], 200, headers)),
+      listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
+    },
+  };
 }
 
 export function montarPagina(provedores: (Provider | EnvironmentProviders)[] = []): void {
