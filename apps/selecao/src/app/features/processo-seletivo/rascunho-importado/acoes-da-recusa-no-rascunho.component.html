@@ -1,0 +1,18 @@
+@if (problema().status === 428 && problema().code === 'uniplus.selecao.precondicao_requerida') {
+  <button class="btn btn--secondary" type="button" (click)="recarregar.emit()">
+    Recarregar o processo importado
+  </button>
+}
+@if (problema().status === 503 && problema().code === codigoEspera) {
+  <button
+    class="btn btn--secondary"
+    type="button"
+    [attr.aria-disabled]="indisponivel()"
+    (click)="pedirRepeticao()"
+  >
+    {{ rotuloDeRepetir() }}
+  </button>
+}
+@if (problema().status === 409 && problema().code === codigoJaPublicado) {
+  <sel-link-do-processo-ja-publicado [id]="id()" />
+}

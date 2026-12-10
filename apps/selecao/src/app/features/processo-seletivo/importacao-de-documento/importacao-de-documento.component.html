@@ -1,12 +1,10 @@
-<button
-  class="btn btn--secondary"
-  type="button"
-  [disabled]="escolhaBloqueada()"
-  (click)="arquivo.click()"
->
-  Importar documento
-</button>
-<input #arquivo type="file" accept=".json,application/json" hidden (change)="escolher($event)" />
+<sel-escolha-de-documento
+  rotulo="Importar documento"
+  [bloqueada]="escolhaBloqueada()"
+  (iniciada)="iniciarLeitura()"
+  (lido)="enviarDocumento($event)"
+  (arquivoRecusado)="recusarArquivo($event)"
+/>
 @if (estado(); as resultado) {
   @switch (resultado.tipo) {
     @case ('enviando') {
@@ -27,14 +25,11 @@
           </p>
         } @else {
           <p>O documento não foi importado.</p>
-          @if (resultado.problema.code === codigoUnidadeForaDaPermissao) {
-            <p>
-              Você não configura processos na unidade informada no documento, ou o código informado
-              não corresponde a uma unidade.
-            </p>
-          }
         }
-        <sel-falha-da-api [problema]="resultado.problema" />
+        <sel-recusa-do-documento-enviado
+          [problema]="resultado.problema"
+          [exibirOrientacao]="!resultado.semResposta"
+        />
         @if (resultado.semResposta) {
           <button alertaAcoes type="button" class="btn btn--secondary" (click)="enviar()">
             Tentar de novo

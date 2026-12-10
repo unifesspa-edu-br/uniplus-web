@@ -2,27 +2,14 @@
   @if (atual.tipo === 'recusado') {
     <div class="alert alert--danger" role="alert">
       <sel-falha-da-api [problema]="atual.problema">
-        @if (
-          atual.problema.status === 428 &&
-          atual.problema.code === 'uniplus.selecao.precondicao_requerida'
-        ) {
-          <button class="btn btn--secondary" type="button" (click)="recarregar.emit()">
-            Recarregar o processo importado
-          </button>
-        }
-        @if (atual.problema.status === 503 && atual.problema.code === codigoEspera) {
-          <button
-            class="btn btn--secondary"
-            type="button"
-            [attr.aria-disabled]="indisponivel()"
-            (click)="repetir(botaoExcluir)"
-          >
-            Repetir a exclusão
-          </button>
-        }
-        @if (atual.problema.status === 409 && atual.problema.code === codigoJaPublicado) {
-          <sel-link-do-processo-ja-publicado [id]="id()" />
-        }
+        <sel-acoes-da-recusa-no-rascunho
+          [problema]="atual.problema"
+          [indisponivel]="indisponivel()"
+          [id]="id()"
+          rotuloDeRepetir="Repetir a exclusão"
+          (recarregar)="recarregar.emit()"
+          (repetir)="repetir(botaoExcluir)"
+        />
       </sel-falha-da-api>
     </div>
   }
