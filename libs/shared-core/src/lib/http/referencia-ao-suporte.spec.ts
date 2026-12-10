@@ -29,6 +29,13 @@ describe('referenciaDaRecusa', () => {
     });
   });
 
+  it.each(['uniplus.client.gravacao_sem_resposta', 'externo.erro'])(
+    'leva ao suporte o código válido %s',
+    (codigo) => {
+      expect(referenciaDaRecusa(problema(codigo, ''))).toMatchObject({ codigoDoErro: codigo });
+    },
+  );
+
   it.each([
     ['vazio', ''],
     ['sem ponto', 'semponto'],

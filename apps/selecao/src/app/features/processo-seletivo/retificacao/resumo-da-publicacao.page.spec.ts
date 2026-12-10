@@ -1,7 +1,7 @@
 import { grupoDoAnexo } from './formulario-dos-anexos';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { type ProblemDetails } from '@uniplus/shared-core/http';
+import { MENSAGEM_SEM_RESPOSTA, type ProblemDetails } from '@uniplus/shared-core/http';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { dadosDoCampo } from './campos-da-retificacao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
@@ -96,6 +96,15 @@ describe('resumo da publicação', () => {
     fixture = TestBed.createComponent(TelaDeResumo);
     document.body.appendChild(tela());
     fixture.detectChanges();
+  });
+
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.recusa', 'Confira os dados'],
+  ])('escolhe o texto da publicação: %s', (code, esperado) => {
+    mostrarProblema({ code, status: 503 });
+    expect(tela().querySelector('sel-falha-da-api')?.textContent).toContain(esperado);
+    tela().remove();
   });
 
   it.each([
@@ -225,7 +234,7 @@ function mostrarProblema(detalhes: object): void {
     type: 'about:blank',
     traceId: '',
     title: 'Confira os dados',
-    code: 'recusa',
+    code: 'uniplus.selecao.recusa',
     status: 422,
     ...detalhes,
   });

@@ -5,7 +5,12 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  MENSAGEM_SEM_RESPOSTA,
+  apiFailure,
+  apiOk,
+  type ApiResult,
+} from '@uniplus/shared-core/http';
 import {
   DocumentosEAtosDoProcessoApi,
   SituacaoDoProcessoSeletivoCodigo,
@@ -34,7 +39,7 @@ const problema = (status: number) => ({
   type: 'about:blank',
   title: 'Falha completa',
   detail: 'Detalhe da falha',
-  code: 'falha',
+  code: 'uniplus.selecao.falha',
   traceId: '',
   status,
 });
@@ -165,8 +170,19 @@ describe('Permissão para retificar na página', () => {
       status === 403 ? 'Detalhe da falha' : 'Você pode preencher',
     );
   });
+  it.each([
+    ['uniplus.selecao.falha', 'Falha completa'],
+    ['externo.erro', MENSAGEM_SEM_RESPOSTA],
+  ])('mostra o texto da falha 500 ao conferir permissão: %s', async (code, esperado) => {
+    resposta = apiFailure({ ...problema(500), code }, 500, headers);
+    await abrir();
+    const aviso = tela().querySelector('sel-falha-da-api');
+    expect(aviso?.textContent).toContain(esperado);
+    expect(aviso?.closest('[role="alert"]')).not.toBeNull();
+    if (code === 'externo.erro') expect(aviso?.textContent).not.toContain('Falha completa');
+  });
   it('permite tentar de novo após falha de rede', async () => {
-    resposta = apiFailure(problema(0), 0, headers);
+    resposta = apiFailure({ ...problema(0), code: 'uniplus.client.network_error' }, 0, headers);
     await abrir();
     expect(tela().textContent).toContain('Não foi possível conferir se você pode publicar');
     resposta = apiOk([], 200, headers);

@@ -1,3 +1,4 @@
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
@@ -18,6 +19,11 @@ import {
 } from './retificacao.testing';
 
 const { PUBLICADO, RASCUNHO, ENCERRADO, CANCELADO } = SituacaoDoProcessoSeletivoCodigo;
+const ERRO_EXTERNO = {
+  ...ERRO_503,
+  status: 500,
+  headers: { 'Content-Type': 'application/problem+json' },
+};
 
 describe('LeituraDaVersaoVigente', () => {
   let leitura: LeituraDaVersaoVigente;
@@ -110,6 +116,16 @@ describe('LeituraDaVersaoVigente', () => {
     await lendo;
 
     expect(leitura.estado()).toMatchObject({ estado: 'falha', motivo: 'falhaTemporaria' });
+  });
+
+  it('oculta título externo ao falhar a leitura', async () => {
+    const lendo = leitura.ler(PROCESSO_ID);
+    controller
+      .expectOne(rotaDoProcesso(PROCESSO_ID))
+      .flush({ title: 'Título externo', code: 'externo.erro', status: 500 }, ERRO_EXTERNO);
+    controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(null, ERRO_503);
+    await lendo;
+    expect(leitura.estado()).toMatchObject({ estado: 'falha', mensagem: MENSAGEM_SEM_RESPOSTA });
   });
 
   it('configuração sem ETag é falha que admite repetir', async () => {

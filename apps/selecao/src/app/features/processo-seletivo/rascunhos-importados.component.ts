@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   useCursorObsoletoRecovery,
+  textoDoServidorPodeSerExibido,
   type ApiResult,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
@@ -35,6 +36,14 @@ import { chaveDaRecusa } from './chave-da-recusa';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
 import { FalhaDaApiComponent } from './recusas-do-documento/falha-da-api.component';
 import { instanteLegivel } from './wizard/shared/fuso-institucional';
+
+function semAvisosRepetidos(falhas: readonly ProblemDetails[]): readonly ProblemDetails[] {
+  // Fora do Uni+, todas mostram a mesma mensagem: um aviso só.
+  const porAviso = falhas.map(
+    (falha) => [textoDoServidorPodeSerExibido(falha) ? chaveDaRecusa(falha) : null, falha] as const,
+  );
+  return [...new Map(porAviso).values()];
+}
 
 @Component({
   selector: 'sel-rascunhos-importados',
@@ -72,7 +81,7 @@ export class RascunhosImportadosComponent {
       (falha) => !avisada || chaveDaRecusa(falha) !== chaveDaRecusa(avisada),
     );
     const todas = [...lista, ...[...this.falhasUnidades().values()].flat()];
-    return [...new Map(todas.map((falha) => [chaveDaRecusa(falha), falha])).values()];
+    return semAvisosRepetidos(todas);
   });
   readonly carregando = signal(false);
   private readonly pendente = computed(

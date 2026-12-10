@@ -167,14 +167,24 @@ export async function atualizar(tela: Tela) {
   tela.fixture.detectChanges();
 }
 
-function responderFalha(pedido: TestRequest, titulo: string, status = 503, code = 'ERRO') {
+function responderFalha(
+  pedido: TestRequest,
+  titulo: string,
+  status = 503,
+  code = 'uniplus.selecao.erro',
+) {
   pedido.flush(
     { type: 'about:blank', title: titulo, detail: 'Detalhe da falha', code, status, traceId: '' },
     { status, statusText: 'Falha', headers: { 'Content-Type': 'application/problem+json' } },
   );
 }
 
-export async function recusar(tela: Tela, pedido: TestRequest, status = 503, code = 'ERRO') {
+export async function recusar(
+  tela: Tela,
+  pedido: TestRequest,
+  status = 503,
+  code = 'uniplus.selecao.erro',
+) {
   responderFalha(pedido, 'Falha na publicação', status, code);
   await atualizar(tela);
 }

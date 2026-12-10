@@ -1,3 +1,4 @@
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -5,6 +6,17 @@ import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 
 describe('Aviso da releitura', () => {
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.erro', 'Falha na releitura'],
+  ])('escolhe o texto da releitura: %s', (code, esperado) => {
+    prepararFalha(code);
+    const tela = TestBed.createComponent(AvisoDaReleituraComponent);
+    tela.componentRef.setInput('enderecoDaConsulta', ['/']);
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toContain(esperado);
+  });
+
   it.each([
     { retirada: false, incompleta: true },
     { retirada: true, incompleta: true },
@@ -50,3 +62,25 @@ describe('Aviso da releitura', () => {
     expect(texto).toBe(`Fase Inscrição, início: ${frase}`);
   });
 });
+
+function prepararFalha(code: string): void {
+  TestBed.configureTestingModule({
+    providers: [{ provide: ReleituraDaRetificacao, useValue: releituraComFalha(code) }],
+  });
+}
+
+function releituraComFalha(code: string) {
+  return {
+    datasQueMudaram: signal([]),
+    anexosSubstituidos: signal(false),
+    falha: signal({
+      code,
+      title: 'Falha na releitura',
+      type: 'about:blank',
+      status: 503,
+      traceId: '',
+    }),
+    naoSeRetificaMais: signal(false),
+    anexosNaoLidosAposEdicao: signal(false),
+  };
+}

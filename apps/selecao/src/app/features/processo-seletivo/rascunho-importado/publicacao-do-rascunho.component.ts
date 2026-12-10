@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import { textoDoServidorPodeSerExibido, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
@@ -43,6 +43,7 @@ type Estado =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicacaoDoRascunhoComponent {
+  protected readonly textoDoServidorPodeSerExibido = textoDoServidorPodeSerExibido;
   readonly impedido = input(false);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly permissoes = inject(PermissoesService);

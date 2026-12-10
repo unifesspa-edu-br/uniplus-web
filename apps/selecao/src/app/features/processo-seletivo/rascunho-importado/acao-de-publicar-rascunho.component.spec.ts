@@ -4,9 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterLink, provideRouter } from '@angular/router';
 import { HttpHeaders } from '@angular/common/http';
-import { apiOk } from '@uniplus/shared-core/http';
+import { MENSAGEM_SEM_RESPOSTA, apiOk, type ApiResult } from '@uniplus/shared-core/http';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
-import { of } from 'rxjs';
+import { of, type Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
@@ -52,7 +52,9 @@ function montar() {
   }>(null);
   const naoConfirmada = signal(false);
   const recusas = signal<ReturnType<typeof recusasDaResposta>>([]);
-  const obter = vi.fn(() => of(apiOk({}, 200, new HttpHeaders({ ETag: '1' }))));
+  const obter = vi.fn<() => Observable<ApiResult<unknown>>>(() =>
+    of(apiOk({}, 200, new HttpHeaders({ ETag: '1' }))),
+  );
   const conferirRevisao = vi.fn();
   TestBed.configureTestingModule({
     providers: [
@@ -124,7 +126,7 @@ function simularRecusa(montagem: ReturnType<typeof montar>, status: number): voi
     montagem.falha.set({
       type: 'about:blank',
       title: 'Título da recusa',
-      code: 'ERRO',
+      code: 'uniplus.selecao.erro',
       traceId: '',
       status,
       errors: [],
@@ -153,9 +155,9 @@ const conflitoJaPublicado = {
 };
 
 const problemaComCausas = {
-  type: 'https://exemplo.test/ERRO',
+  type: 'https://exemplo.test/uniplus.selecao.erro',
   title: 'Recusado',
-  code: 'ERRO',
+  code: 'uniplus.selecao.erro',
   traceId: '',
   status: 422,
   errors: [
@@ -178,6 +180,53 @@ function verificarCausas(elemento: HTMLElement) {
 }
 
 describe('ação de publicação do rascunho', () => {
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.erro', 'Título da recusa'],
+  ])('escolhe o texto do envio: %s', async (code, esperado) => {
+    const montagem = montar();
+    montagem.persistir.mockImplementation(async () => {
+      montagem.falha.set({ ...problemaComCausas, code, status: 503, title: 'Título da recusa' });
+      return { valid: false, messages: [esperado] };
+    });
+    await confirmarPublicacao(montagem.tela);
+    expect(montagem.tela.nativeElement.textContent.split(esperado)).toHaveLength(2);
+  });
+
+  it.each([
+    ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
+    ['uniplus.selecao.erro', 'Título da recusa'],
+  ])('escolhe o texto da verificação: %s', async (code, esperado) => {
+    const { tela, naoConfirmada, obter } = montar();
+    naoConfirmada.set(true);
+    obter.mockReturnValueOnce(
+      of({
+        ok: false,
+        status: 503,
+        problem: { ...problemaComCausas, code, status: 503, title: 'Título da recusa' },
+        headers: new HttpHeaders(),
+      }),
+    );
+    tela.detectChanges();
+    (tela.nativeElement.querySelector('button') as HTMLButtonElement).click();
+    await tela.whenStable();
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toContain(esperado);
+  });
+
+  it('mostra a mensagem padrão ao conferir resposta 200 sem ETag', async () => {
+    const { tela, naoConfirmada, obter, conferirRevisao } = montar();
+    naoConfirmada.set(true);
+    obter.mockReturnValueOnce(of(apiOk({}, 200, new HttpHeaders())));
+    tela.detectChanges();
+    (tela.nativeElement.querySelector('button') as HTMLButtonElement).click();
+    await tela.whenStable();
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toContain(MENSAGEM_SEM_RESPOSTA);
+    expect(tela.nativeElement.textContent).not.toContain('Não foi possível conferir a publicação.');
+    expect(conferirRevisao).not.toHaveBeenCalled();
+  });
+
   it('mostra todas as pendências e não envia', () => {
     const { tela, validar, persistir } = montar();
     validar.mockReturnValue({
@@ -229,6 +278,21 @@ describe('ação de publicação do rascunho', () => {
       status === 412 ? 0 : 1,
     );
   });
+  it.each([400, 500])('oculta o título externo da publicação %i', async (status) => {
+    const montagem = montar();
+    montagem.persistir.mockImplementation(async () => {
+      montagem.falha.set({ ...problemaComCausas, code: 'externo.erro', status });
+      return { valid: false, messages: [MENSAGEM_SEM_RESPOSTA] };
+    });
+    await confirmarPublicacao(montagem.tela);
+    const elemento = montagem.tela.nativeElement as HTMLElement;
+    expect(elemento.textContent).not.toContain(problemaComCausas.title);
+    expect(elemento.querySelector('#pendencias-da-publicacao')?.textContent ?? '').not.toContain(
+      MENSAGEM_SEM_RESPOSTA,
+    );
+    expect(elemento.textContent?.split(MENSAGEM_SEM_RESPOSTA)).toHaveLength(2);
+  });
+
   it('mantém o bloqueio após reler a mesma revisão', async () => {
     const { tela, naoConfirmada, obter, conferirRevisao } = montar();
     naoConfirmada.set(true);

@@ -18,7 +18,11 @@
       </section>
     } @else if (leitura.tipo === 'carregando') {
       <p role="status">Carregando documentos para publicação…</p>
-    } @else if (leitura.tipo === 'recusado' && leitura.status === 404) {
+    } @else if (
+      leitura.tipo === 'recusado' &&
+      leitura.status === 404 &&
+      textoDoServidorPodeSerExibido(leitura.problema)
+    ) {
       <p>Você pode conferir este rascunho, mas não publicar nesta unidade.</p>
     } @else {
       <div class="alert alert--danger" role="alert">

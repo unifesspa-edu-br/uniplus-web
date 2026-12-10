@@ -23,7 +23,7 @@ function problemaDeRede(): ProblemDetails {
   return problemaDoCliente('', 0, CLIENT_PROBLEM_CODES.NETWORK_ERROR);
 }
 
-function problemaInesperado(status: number): ProblemDetails {
+export function problemaInesperado(status: number): ProblemDetails {
   return problemaDoCliente('', status, CLIENT_PROBLEM_CODES.UNEXPECTED_RESPONSE);
 }
 

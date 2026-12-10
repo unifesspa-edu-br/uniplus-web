@@ -15,7 +15,11 @@ import {
   type PublicarProcessoSeletivoRequest,
   SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  problemaInesperado,
+  tituloDaFalhaParaExibir,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
 import type { ConfirmacaoDeGravacao } from '../wizard/passo-do-wizard';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
@@ -118,7 +122,7 @@ export class AcaoDePublicarRascunhoComponent {
   ): readonly string[] {
     return mensagens.filter(
       (mensagem) =>
-        mensagem !== problema?.title &&
+        (!problema || mensagem !== tituloDaFalhaParaExibir(problema)) &&
         !(this.operacoes.envio().tipo === 'aceita' && mensagem === PUBLICACAO_NAO_CONFIRMADA),
     );
   }
@@ -154,7 +158,7 @@ export class AcaoDePublicarRascunhoComponent {
 
   private aplicarReleitura(etag: string | null): void {
     if (!etag) {
-      this.falhaDaVerificacao.set(true);
+      this.problemaDaVerificacao.set(problemaInesperado(200));
       return;
     }
     this.leitura.conferirRevisao(etag);

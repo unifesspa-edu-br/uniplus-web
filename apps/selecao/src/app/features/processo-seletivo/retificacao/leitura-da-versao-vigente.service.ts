@@ -1,7 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
-  ProblemI18nService,
+  problemaInesperado,
+  tituloDaFalhaParaExibir,
   isApiOk,
   type ApiResult,
   type ProblemDetails,
@@ -20,7 +21,6 @@ import { LeiturasEmOrdem } from '../leitura';
 import type { MotivoFalhaDeLeitura } from '../wizard/processo-seletivo.models';
 import { RetificacaoEmEdicao, type DataQueMudouNaBase } from './retificacao-em-edicao';
 import { versaoBaseDaResposta, type VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
-import { problemaDeRespostaInesperada } from './problema-de-resposta-inesperada';
 
 /** Onde a leitura da versão vigente está, e o que a página deve fazer em cada caso. */
 export type EstadoDaLeituraDaVersaoVigente =
@@ -40,9 +40,6 @@ const SITUACOES_QUE_ADMITEM_RETIFICACAO: readonly SituacaoDoProcessoSeletivoCodi
   SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
 ];
 
-const SEM_VERSAO_IDENTIFICADA =
-  'A configuração vigente chegou sem a identificação da versão. Tente novamente.';
-
 type ResultadoDaBusca =
   | { resultado: 'base'; processo: ProcessoSeletivoDto; base: VersaoBaseDaRetificacao }
   | { resultado: 'naoSeRetifica' }
@@ -57,7 +54,6 @@ type ResultadoDaBusca =
 export class LeituraDaVersaoVigente {
   private readonly processosApi = inject(ProcessosSeletivosApi);
   private readonly retificacaoApi = inject(RetificacaoDoProcessoApi);
-  private readonly problemI18n = inject(ProblemI18nService);
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly ordem = new LeiturasEmOrdem();
   private idAtual: string | null = null;
@@ -127,7 +123,7 @@ export class LeituraDaVersaoVigente {
     return {
       estado: 'falha',
       motivo: motivoDaFalhaDeLeitura(problema.status),
-      mensagem: this.problemI18n.resolve(problema).title,
+      mensagem: tituloDaFalhaParaExibir(problema),
     };
   }
 }
@@ -144,9 +140,5 @@ function conferir(
   const base = versaoBaseDaResposta(id, configuracao);
   return base
     ? { resultado: 'base', processo: situacao.data, base }
-    : { resultado: 'falha', problema: problemaSemVersao() };
-}
-
-function problemaSemVersao(): ProblemDetails {
-  return problemaDeRespostaInesperada(SEM_VERSAO_IDENTIFICADA, 0);
+    : { resultado: 'falha', problema: problemaInesperado(0) };
 }
