@@ -23,16 +23,18 @@ export interface RecusaDoCampo {
     @for (recusa of recusas(); track $index) {
       <p class="field__error">
         <span>{{ recusa.mensagem }}</span>
-        <span
-          >Código:
-          <code>
-            @for (parte of partesDoCodigo(recusa.codigo); track $index) {
-              <span [textContent]="parte"></span>
-              @if (!$last) {
-                <wbr />
-              }
-            }</code
-        ></span>
+        @if (recusa.codigo) {
+          <span
+            >Código:
+            <code>
+              @for (parte of partesDoCodigo(recusa.codigo); track $index) {
+                <span [textContent]="parte"></span>
+                @if (!$last) {
+                  <wbr />
+                }
+              }</code
+          ></span>
+        }
         @if (recusa.pagina !== null) {
           <a [href]="recusa.pagina" target="_blank" rel="noopener noreferrer">
             Entenda a recusa

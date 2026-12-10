@@ -35,6 +35,10 @@ export function ehFalhaDoCliente(problem: ProblemDetails): boolean {
   );
 }
 
+export function ehFalhaDoServidor(status: number): boolean {
+  return status >= 500;
+}
+
 function ehApiFailure(erro: unknown): erro is import('./api-result').ApiFailure {
   return (
     typeof erro === 'object' &&

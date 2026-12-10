@@ -1,7 +1,10 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import type {
+  DocumentoDaConfiguracao,
+  DocumentoDaConfiguracaoExigencia,
+} from '@uniplus/shared-data/selecao';
 
 import { reservasComAsChavesDe, type ReservasDeChaves } from '../wizard/documento/chaves-tomadas';
 import type { EdicaoDoDocumento } from '../wizard/documento/edicoes/secao-do-documento';
@@ -19,6 +22,12 @@ import {
   type IdentificacaoDaData,
 } from './datas-da-retificacao';
 import { FormularioDasDatas } from './formulario-das-datas';
+import {
+  ALTERACOES_DAS_EXIGENCIAS_VAZIAS,
+  type AlteracoesDasExigencias,
+} from './exigencias/alteracoes-das-exigencias';
+import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
+import { acrescentarExigenciasAoContexto } from './exigencias/nome-da-exigencia';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -40,9 +49,27 @@ export interface DataQueMudouNaBase {
 @Injectable()
 export class RetificacaoEmEdicao {
   readonly revisaoDaEdicao = signal(0);
+  readonly faseDasExigenciasNovas = signal('');
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
   private readonly documentoInterno = signal<DocumentoDaConfiguracao | null>(null);
-  readonly documento = this.documentoInterno.asReadonly();
+  private readonly exigenciasInternas = signal<AlteracoesDasExigencias>(
+    ALTERACOES_DAS_EXIGENCIAS_VAZIAS,
+  );
+  readonly alteracoesDasExigencias = this.exigenciasInternas.asReadonly();
+  readonly documento = computed(() => {
+    const documento = this.documentoInterno();
+    return documento && documentoComAsExigencias(documento, this.alteracoesDasExigencias());
+  });
+  private readonly exigenciasRetiradasAntes = signal<readonly DocumentoDaConfiguracaoExigencia[]>(
+    [],
+  );
+  readonly contextoDoNomeDasExigencias = computed(() => {
+    const base = this.base()?.documento;
+    return contextoDosNomes(base, this.documento(), this.exigenciasRetiradasAntes());
+  });
+  registrarExigenciasRetiradasAntes(exigencias: readonly DocumentoDaConfiguracaoExigencia[]): void {
+    this.exigenciasRetiradasAntes.set(exigencias);
+  }
   readonly datas = new FormularioDasDatas((parte, campo, texto) =>
     this.editarData(parte, campo, texto),
   );
@@ -77,7 +104,10 @@ export class RetificacaoEmEdicao {
   /** Começa a edição sobre uma versão lida, descartando o que havia. */
   abrir(base: VersaoBaseDaRetificacao): void {
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
+    this.exigenciasRetiradasAntes.set([]);
     this.base.set(base);
+    this.exigenciasInternas.set(ALTERACOES_DAS_EXIGENCIAS_VAZIAS);
+    this.faseDasExigenciasNovas.set('');
     this.documentoInterno.set(base.documento);
     this.reservas.set(reservasDaBase(base));
     this.datas.redefinir(listarDatas(base.documento));
@@ -89,12 +119,20 @@ export class RetificacaoEmEdicao {
     const alteracoes = this.alteracoes();
     const partes = listarDatas(novaBase.documento);
     const mudancas = compararDatas(this.base(), alteracoes, incompletas, partes);
+    this.exigenciasRetiradasAntes.set([]);
     this.base.set(novaBase);
     this.documentoInterno.set(novaBase.documento);
-    this.reservas.set(reservasDaBase(novaBase));
+    this.atualizarBaseDasReservas(novaBase);
     for (const alteracao of alteracoes) this.reaplicarData(alteracao, partes);
     this.datas.acompanhar(listarDatas(this.documento() ?? novaBase.documento));
     return mudancas;
+  }
+
+  private atualizarBaseDasReservas(base: VersaoBaseDaRetificacao): void {
+    this.reservas.update((atuais) => ({
+      original: base.documento,
+      criadas: atuais?.criadas ?? [],
+    }));
   }
 
   private reaplicarData(alteracao: DataAlterada, partes: readonly DatasDaParte[]): void {
@@ -102,6 +140,10 @@ export class RetificacaoEmEdicao {
     if (!parte || valoresIguais(alteracao.depois, parte[alteracao.campo])) return;
     const valor = alteracao.depois ? campoDoInstante(alteracao.depois) : '';
     this.aplicarSemSincronizar(editarData(parte, alteracao.campo, valor, parte));
+  }
+
+  alterarExigencias(alterar: (atuais: AlteracoesDasExigencias) => AlteracoesDasExigencias): void {
+    if (this.base()) this.exigenciasInternas.update(alterar);
   }
 
   /** Aplica uma edição pura ao documento; sem base aberta, não há o que editar. */
@@ -131,6 +173,8 @@ export class RetificacaoEmEdicao {
     if (base === null) return;
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.documentoInterno.set(base.documento);
+    this.exigenciasInternas.set(ALTERACOES_DAS_EXIGENCIAS_VAZIAS);
+    this.faseDasExigenciasNovas.set('');
     this.reservas.set(reservasDaBase(base));
     this.datas.redefinir(listarDatas(base.documento));
   }
@@ -138,8 +182,11 @@ export class RetificacaoEmEdicao {
   /** Esquece base e documento, quando a página passa a outro processo. */
   fechar(): void {
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
+    this.exigenciasRetiradasAntes.set([]);
     this.base.set(null);
     this.documentoInterno.set(null);
+    this.exigenciasInternas.set(ALTERACOES_DAS_EXIGENCIAS_VAZIAS);
+    this.faseDasExigenciasNovas.set('');
     this.reservas.set(null);
     this.datas.redefinir([]);
   }
@@ -223,4 +270,19 @@ function excluirDatasIncompletas(
         ),
       ),
   );
+}
+
+function contextoDosNomes(
+  base: DocumentoDaConfiguracao | undefined,
+  editado: DocumentoDaConfiguracao | null,
+  anteriores: readonly DocumentoDaConfiguracaoExigencia[],
+) {
+  return acrescentarExigenciasAoContexto(
+    { fases: base?.cronograma?.fases ?? [], exigencias: exigenciasDe(base) },
+    [...exigenciasDe(editado), ...anteriores],
+  );
+}
+
+function exigenciasDe(documento: DocumentoDaConfiguracao | null | undefined) {
+  return documento?.documentosExigidos?.exigencias ?? [];
 }

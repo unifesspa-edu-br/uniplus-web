@@ -42,6 +42,7 @@ export class EnvioDaRetificacao {
   private geracao = 0;
 
   readonly estado = this.estadoInterno.asReadonly();
+  readonly documentoEnviado = signal<PedidoDeRetificacao['configuracao'] | null>(null);
   readonly bloqueiaEdicao = computed(() => {
     const estado = this.estado().estado;
     return estado === 'enviando' || estado === 'naoConfirmado';
@@ -54,6 +55,7 @@ export class EnvioDaRetificacao {
   ): Promise<void> {
     if (this.bloqueiaEdicao()) return;
     this.envioGuardado = { processoSeletivoId, pedido: structuredClone(pedido), etag };
+    this.documentoEnviado.set(this.envioGuardado.pedido.configuracao);
     await this.executar(this.envioGuardado);
   }
 
@@ -65,6 +67,7 @@ export class EnvioDaRetificacao {
   reiniciar(): void {
     this.geracao++;
     this.envioGuardado = null;
+    this.documentoEnviado.set(null);
     this.chave = new ChaveDeSubstituicao();
     this.estadoInterno.set({ estado: 'parado' });
   }

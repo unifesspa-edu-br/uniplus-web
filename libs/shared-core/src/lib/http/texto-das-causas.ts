@@ -1,4 +1,5 @@
 import type { ProblemDetails, ProblemValidationError } from './problem-details';
+import { ehFalhaDoServidor } from './problem-i18n.service';
 
 /**
  * As mensagens das causas em um só texto, na ordem recebida e sem repetir o mesmo texto;
@@ -27,5 +28,5 @@ export function textoDaRecusaOuTitulo(
   problema: Pick<ProblemDetails, 'status' | 'errors'>,
   titulo: string,
 ): string {
-  return problema.status >= 500 ? titulo : textoDasCausasOuTitulo(problema, titulo);
+  return ehFalhaDoServidor(problema.status) ? titulo : textoDasCausasOuTitulo(problema, titulo);
 }

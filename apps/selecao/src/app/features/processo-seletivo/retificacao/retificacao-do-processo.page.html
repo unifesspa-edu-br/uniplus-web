@@ -58,6 +58,7 @@
   [attr.inert]="publicacao.envio.bloqueiaEdicao() ? '' : null"
 >
   <legend class="sr-only">Dados da retificação</legend>
+  <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
   <sel-datas-da-retificacao [recusas]="publicacao.recusas()" [mostrarFaltas]="mostrarFaltas()" />
   <ui-falha-de-leitura
     titulo="Não foi possível conferir os resultados com recurso aberto"
@@ -84,6 +85,7 @@
   />
 </fieldset>
 <sel-resumo-das-datas-alteradas />
+<sel-resumo-das-exigencias-alteradas />
 <sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" />
 <sel-resumo-da-publicacao
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
