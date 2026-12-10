@@ -229,7 +229,7 @@ async function confirmarExclusao(pagina: Page, nome: string, id: string) {
 }
 
 async function conferirExclusaoNaLista(pagina: Page, nome: string, id: string, listagem: Response) {
-  const lista = pagina.getByRole('region', { name: 'Rascunhos importados' });
+  const lista = pagina.getByRole('region', { name: 'Processos importados' });
   const link = lista.getByRole('link', { name: nome, exact: true });
   await procurarNasPaginas(lista, link, listagem, rascunhos);
   await expect(link).toHaveCount(0);
