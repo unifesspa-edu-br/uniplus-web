@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   computed,
+  effect,
   type Injector,
   type Signal,
   type WritableSignal,
@@ -67,6 +68,13 @@ export class NavegacaoDosPassos {
     this.concluidas = aCadaPartida(partida, () => new Set(inicial()?.paginasConcluidas ?? []));
     this.blocosConcluidos = aCadaPartida(partida, () => new Set<string>());
     this.escolhida = aCadaPartida(partida, () => ({ chave: null as string | null, indice: 0 }));
+    effect(() => {
+      const { chave, indice } = this.escolhida();
+      const chaves = this.chaves();
+      if (chave === null || chaves.includes(chave)) return;
+      const indiceValido = Math.max(0, Math.min(indice, chaves.length - 1));
+      this.escolhida.set({ chave: chaves[indiceValido] ?? null, indice: indiceValido });
+    });
   }
 
   concluido(passo: PassoDoFormulario): boolean {

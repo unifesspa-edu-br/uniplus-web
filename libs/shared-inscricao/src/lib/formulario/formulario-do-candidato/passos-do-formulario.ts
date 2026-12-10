@@ -73,7 +73,9 @@ export function passosDo(
   avaliacao: AvaliacaoDoFormulario,
 ): PassoDoFormulario[] {
   const conteudo = conteudoVisivel(formulario, avaliacao);
-  const secoes = secoesVisiveis(formulario, avaliacao).map((s) => passoDaSecao(s, conteudo));
+  const secoes = secoesVisiveis(formulario, avaliacao)
+    .map((s) => passoDaSecao(s, conteudo))
+    .filter((passo) => passo.bloco !== null || passo.campos.length > 0 || passo.grupos.length > 0);
   return [...passoDosOutrosDados(formulario, conteudo), ...secoes];
 }
 
