@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   computed,
   inject,
   linkedSignal,
@@ -14,6 +15,7 @@ import { ComboboxComponent } from '@uniplus/shared-ui/components';
 import type { DocumentoDefinicao, ExigenciaDeDocumento } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { descreverArquivo } from '../../../shared/documentos-exigidos';
+import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import {
   agrupadosPorFormulario,
   formulariosEscolhiveis,
@@ -78,6 +80,7 @@ export class DocumentosDaFaseComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly cronograma = inject(FormularioDoCronograma);
   private readonly catalogoDeDocumentos = inject(CatalogoDeDocumentos);
+  private readonly injector = inject(Injector);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   protected readonly exigenciasJaPublicadas = inject(ExigenciasJaPublicadas, { optional: true });
   protected readonly exigencias = inject(ExigenciasDaFaseStore);
@@ -129,8 +132,18 @@ export class DocumentosDaFaseComponent {
     const declaracao = this.exigencias
       .declaracoesDaFase()
       .find((item) => item.documento.tipoDocumentoId === id);
-    this.alternarEdicao(declaracao?.identificadorNoRascunho ?? id, true);
+    const identificador = declaracao?.identificadorNoRascunho ?? id;
+    this.alternarEdicao(identificador, true);
     this.documentoAAcrescentar.set('');
+    this.focarDocumento(identificador);
+  }
+
+  private focarDocumento(identificador: string): void {
+    focarAposRenderizar(
+      this.injector,
+      this.idDaFase('doc-linha-' + identificador),
+      this.idDaFase('doc-filtro'),
+    );
   }
 
   escolherDocumento(id: string): void {
