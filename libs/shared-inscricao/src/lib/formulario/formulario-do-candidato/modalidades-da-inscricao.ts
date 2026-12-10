@@ -49,6 +49,11 @@ import { blocosDasOpcoes } from './modalidades-por-opcao-de-curso';
       min-width: 0;
       max-width: 100%;
     }
+    /* O rótulo que quebra em mais de uma linha começa à esquerda, como os que cabem em uma. */
+    .modalidades-da-inscricao__atalhos .btn {
+      justify-content: start;
+      text-align: start;
+    }
     .modalidades-da-inscricao__opcao {
       display: grid;
       gap: var(--space-3);
