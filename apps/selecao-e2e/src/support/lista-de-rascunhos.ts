@@ -13,6 +13,6 @@ export async function abrirLista(page: Page): Promise<void> {
 }
 
 export async function conferirLista(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: 'Rascunhos importados' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Processos importados' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Importar documento' })).toBeVisible();
 }

@@ -114,7 +114,7 @@ async function verificarCriacao(pagina: Page, texto: string, nome: string): Prom
   const { id } = (await resposta.json()) as { id: string };
   expect(id).toMatch(/^[0-9a-f-]{36}$/i);
   const avisos = pagina.getByRole('region', { name: 'Notificações do sistema' });
-  await expect(avisos.getByText('Rascunho criado.', { exact: true })).toBeVisible();
+  await expect(avisos.getByText('Processo importado.', { exact: true })).toBeVisible();
   await expect(pagina).toHaveURL(new RegExp(`/processo-seletivo/rascunhos/${id}$`));
   await expect(pagina.getByRole('heading', { name: 'Diagnóstico da importação' })).toBeVisible();
   await verificarRascunhoNaLista(pagina, nome, id);
@@ -129,7 +129,7 @@ function esperarListagem(pagina: Page) {
 async function verificarRascunhoNaLista(pagina: Page, nome: string, id: string): Promise<void> {
   const resposta = esperarListagem(pagina);
   await pagina.goto('/processo-seletivo');
-  const lista = pagina.getByRole('region', { name: 'Rascunhos importados' });
+  const lista = pagina.getByRole('region', { name: 'Processos importados' });
   const link = lista.getByRole('link', { name: nome, exact: true });
   await procurarNasPaginas(lista, link, await resposta, rascunhos);
   await expect(lista.getByRole('link', { name: nome, exact: true })).toHaveAttribute(

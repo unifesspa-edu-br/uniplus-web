@@ -135,7 +135,7 @@ async function conferirGestao(pagina: Page, nome: string, id: string): Promise<v
     'href',
     `/processo-seletivo/${id}`,
   );
-  const listaRascunhos = pagina.getByRole('region', { name: 'Rascunhos importados' });
+  const listaRascunhos = pagina.getByRole('region', { name: 'Processos importados' });
   const link = listaRascunhos.getByRole('link', { name: nome, exact: true });
   await procurarNasPaginas(listaRascunhos, link, respostaRascunhos, rascunhos);
   await expect(link).toHaveCount(0);

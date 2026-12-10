@@ -103,7 +103,7 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
     <ui-falha-de-leitura
       [titulo]="
         falhaDasDuas()
-          ? 'Não foi possível carregar os processos seletivos e os rascunhos importados'
+          ? 'Não foi possível carregar os processos seletivos e os processos importados'
           : 'Não foi possível carregar os processos seletivos'
       "
       [leitura]="leitura"

@@ -32,7 +32,7 @@
       <p>Publicação não confirmada. Confira a publicação ou repita o envio.</p>
     }
     @if (rascunhoAindaExiste()) {
-      <p>O rascunho ainda existe e a publicação pode estar em andamento.</p>
+      <p>O processo importado ainda existe e a publicação pode estar em andamento.</p>
     }
     @if (problemaDaVerificacao(); as problema) {
       <sel-falha-da-api [problema]="problema" />

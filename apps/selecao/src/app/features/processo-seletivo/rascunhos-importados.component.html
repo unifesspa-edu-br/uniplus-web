@@ -5,7 +5,7 @@
     [attr.aria-busy]="carregando()"
   >
     <div class="panel-head">
-      <h2 id="rascunhos-importados-titulo" tabindex="-1">Rascunhos importados</h2>
+      <h2 id="rascunhos-importados-titulo" tabindex="-1">Processos importados</h2>
     </div>
     @if (listaMudou()) {
       <p role="status">A lista mudou. Você voltou à primeira página.</p>
@@ -31,7 +31,7 @@
       <div class="table-responsive">
         <table>
           <caption class="sr-only">
-            Rascunhos importados, com unidade e data de atualização
+            Processos importados, com unidade e data de atualização
           </caption>
           <thead>
             <tr>
@@ -64,7 +64,7 @@
         </table>
       </div>
       <ui-list-footer
-        navigationLabel="Paginação de rascunhos importados"
+        navigationLabel="Paginação de processos importados"
         [pageSizeOptions]="opcoesLimite"
         [pageSize]="paginacao.limite()"
         (pageSizeChange)="trocarLimite($event)"

@@ -265,7 +265,7 @@ describe('RascunhosImportadosComponent', () => {
     const fixture = montar();
     tentarNovamente(fixture.nativeElement as HTMLElement);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Recarregando rascunhos importados…');
+    expect(fixture.nativeElement.textContent).toContain('Recarregando processos importados…');
   });
 
   it('mantém o botão focável durante a leitura e anuncia outra falha', async () => {

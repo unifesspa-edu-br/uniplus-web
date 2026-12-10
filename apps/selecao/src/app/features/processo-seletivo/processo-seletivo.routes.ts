@@ -90,7 +90,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     canDeactivate: [saidaDoRascunhoGuard],
     loadComponent: () =>
       import('./rascunho-importado/rascunho-importado.page').then((m) => m.RascunhoImportadoPage),
-    data: { breadcrumb: 'Rascunho' },
+    data: { breadcrumb: 'Processo importado' },
   },
   {
     path: ':id',

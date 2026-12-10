@@ -115,10 +115,10 @@ describe('conferência do rascunho', () => {
     await aguardar();
     tela.detectChanges();
     const elemento = tela.nativeElement as HTMLElement;
-    expect(elemento.textContent).toContain('Não foi possível carregar o rascunho');
+    expect(elemento.textContent).toContain('Não foi possível carregar o processo importado');
     expect(elemento.querySelector('sel-publicacao-do-rascunho')).toBeNull();
     const botao = [...elemento.querySelectorAll('button')].find((item) =>
-      item.textContent?.includes('Recarregar o rascunho'),
+      item.textContent?.includes('Recarregar o processo importado'),
     );
     expect(botao).toBeDefined();
     botao?.click();
@@ -144,7 +144,7 @@ describe('conferência do rascunho', () => {
       .not.toBeNull();
     const elemento = tela.nativeElement as HTMLElement;
     expect(elemento.textContent).toContain('Confira o nome');
-    expect(elemento.textContent).toContain('O rascunho mudou depois que você o abriu');
+    expect(elemento.textContent).toContain('O processo importado mudou depois que você o abriu');
     expect(elemento.textContent).toContain('Ver ponto da configuração: /identificacao/nome');
     conferirFoco(elemento);
     const cadastro = tela.debugElement.injector.get(CadastroInicial);
@@ -177,7 +177,7 @@ describe('conferência do rascunho', () => {
     await aguardar();
     tela.detectChanges();
     const botoes = [...(tela.nativeElement as HTMLElement).querySelectorAll('button')];
-    botoes.find((botao) => botao.textContent?.includes('Recarregar o rascunho'))?.click();
+    botoes.find((botao) => botao.textContent?.includes('Recarregar o processo importado'))?.click();
     http.expectOne(base).flush(documento, { headers: { ETag: '"1"' } });
     tela.detectChanges();
     await aguardar();

@@ -149,7 +149,7 @@ describe('Falhas das leituras da lista', () => {
       tela.querySelectorAll('ui-falha-de-leitura button, sel-rascunhos-importados button'),
     ).toHaveLength(1);
     expect(tela.textContent).toContain(
-      'Não foi possível carregar os processos seletivos e os rascunhos importados',
+      'Não foi possível carregar os processos seletivos e os processos importados',
     );
     expect(tela.textContent).toContain(
       'Serviço indisponível. Tente mais tarde. Código: servico.indisponivel',
@@ -235,7 +235,7 @@ describe('Falhas das leituras da lista', () => {
     await cenario.propagar();
     expect(cenario.tela().querySelectorAll('[role="alert"]')).toHaveLength(1);
     expect(cenario.tela().textContent).toContain(
-      'os processos seletivos e os rascunhos importados',
+      'os processos seletivos e os processos importados',
     );
     expect(cenario.tela().textContent).toContain(problem.code);
     expect(
@@ -258,7 +258,7 @@ describe('Falhas das leituras da lista', () => {
     await cenario.propagar();
     expect(cenario.tela().querySelectorAll('[role="alert"]')).toHaveLength(1);
     expect(cenario.tela().textContent).not.toContain(
-      'os processos seletivos e os rascunhos importados',
+      'os processos seletivos e os processos importados',
     );
   });
   it('leva o foco quando a recusa dos rascunhos passa a ser a da página', async () => {
@@ -282,7 +282,7 @@ describe('Falhas das leituras da lista', () => {
     await new Promise((resolver) => setTimeout(resolver, 0));
     await cenario.propagar();
     expect(document.activeElement).not.toBe(document.body);
-    expect(document.body.textContent).not.toContain('Leitura concluída: rascunhos importados');
+    expect(document.body.textContent).not.toContain('Leitura concluída: processos importados');
     cenario.fixture.destroy();
     principal.remove();
   });
@@ -303,7 +303,7 @@ describe('Falhas das leituras da lista', () => {
       falharProcessos(cenario);
       await cenario.propagar();
       expect(document.activeElement).toBe(destino);
-      expect(document.body.textContent).not.toContain('Leitura concluída: rascunhos importados');
+      expect(document.body.textContent).not.toContain('Leitura concluída: processos importados');
       cenario.fixture.destroy();
       cenario.tela().remove();
     },
@@ -359,7 +359,7 @@ describe('Falhas das leituras da lista', () => {
     await cenario.propagar();
     expect(listar).toHaveBeenCalledTimes(3);
     expect(cenario.tela().textContent).not.toContain(
-      'os processos seletivos e os rascunhos importados',
+      'os processos seletivos e os processos importados',
     );
   });
 });
