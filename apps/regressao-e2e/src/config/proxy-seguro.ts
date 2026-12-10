@@ -1,13 +1,14 @@
 import * as http from 'node:http';
 import * as net from 'node:net';
 import type { Duplex } from 'node:stream';
-import { HOST_PROXY_LOCAL, validarHostPermitido } from './ambiente';
+import { HOST_PROXY_LOCAL, origensPermitidas, validarDestinoDaTela } from './ambiente';
 import type { AmbienteRegressao } from './tipos';
-import { portaDoServidor } from './servidor-local';
+import { escutarServidor, fecharServidor, portaDoServidor } from './servidor-local';
 
 interface ContextoProxy {
   ambiente: AmbienteRegressao;
   registrarRecusa: () => void;
+  origens: ReadonlySet<string>;
 }
 
 interface ProxySeguro {
@@ -15,13 +16,8 @@ interface ProxySeguro {
   fechar: () => Promise<void>;
 }
 
-export function validarDestinoDoProxy(url: string, ambiente: AmbienteRegressao): URL {
-  const destino = new URL(url);
-  if (!['http:', 'https:'].includes(destino.protocol) || destino.username || destino.password) {
-    throw new Error('Destino inválido.');
-  }
-  validarHostPermitido('Destino da tela', destino.href, ambiente);
-  return destino;
+function validarDestinoProxy(url: string, contexto: ContextoProxy): URL {
+  return validarDestinoDaTela(url, contexto.ambiente, contexto.origens);
 }
 
 function encaminharHttp(
@@ -31,7 +27,7 @@ function encaminharHttp(
 ): void {
   let destino: URL;
   try {
-    destino = validarDestinoDoProxy(entrada.url ?? '', contexto.ambiente);
+    destino = validarDestinoProxy(entrada.url ?? '', contexto);
     if (destino.protocol !== 'http:') throw new Error('Protocolo inválido.');
   } catch {
     recusarHttp(saida, contexto);
@@ -45,15 +41,49 @@ function recusarHttp(saida: http.ServerResponse, contexto: ContextoProxy): void 
   saida.writeHead(403).end();
 }
 
+function eCabecalhoAteIntermediario(nome: string, conexao: string[]): boolean {
+  return (
+    conexao.includes(nome) ||
+    nome.startsWith('proxy-') ||
+    ['connection', 'keep-alive', 'te', 'trailer', 'transfer-encoding', 'upgrade'].includes(nome)
+  );
+}
+
+function cabecalhosPermitidos(
+  entrada: http.IncomingMessage,
+  destino: URL,
+): http.OutgoingHttpHeaders {
+  const cabecalhos: http.OutgoingHttpHeaders = { ...entrada.headers };
+  const conexao =
+    entrada.headers.connection?.split(',').map((item) => item.trim().toLowerCase()) ?? [];
+  for (const nome of Object.keys(cabecalhos)) {
+    if (eCabecalhoAteIntermediario(nome, conexao)) delete cabecalhos[nome];
+  }
+  cabecalhos.host = destino.host;
+  return cabecalhos;
+}
+
+function hostnameParaConexao(destino: URL): string {
+  return destino.hostname.replace(/^\[|\]$/g, '');
+}
+
+function opcoesHttp(entrada: http.IncomingMessage, destino: URL): http.RequestOptions {
+  return {
+    hostname: hostnameParaConexao(destino),
+    port: destino.port,
+    path: destino.pathname + destino.search,
+    method: entrada.method,
+    headers: cabecalhosPermitidos(entrada, destino),
+  };
+}
+
 function enviarRequisicaoHttp(
   entrada: http.IncomingMessage,
   saida: http.ServerResponse,
   destino: URL,
 ): void {
-  const requisicao = http.request(
-    destino,
-    { method: entrada.method, headers: { ...entrada.headers, host: destino.host } },
-    (resposta) => encaminharRespostaHttp(resposta, saida),
+  const requisicao = http.request(opcoesHttp(entrada, destino), (resposta) =>
+    encaminharRespostaHttp(resposta, saida),
   );
   requisicao.on('error', () => saida.destroy());
   acompanharInterrupcaoHttp(entrada, saida, requisicao);
@@ -93,12 +123,23 @@ function conectarTunel(
 ): void {
   let destino: URL;
   try {
-    destino = validarDestinoDoProxy(`https://${entrada.url ?? ''}`, contexto.ambiente);
+    destino = destinoDoTunel(entrada.url ?? '', contexto);
   } catch {
     recusarTunel(cliente, contexto);
     return;
   }
   abrirConexaoRemota(destino, cliente, inicial);
+}
+
+function destinoDoTunel(endereco: string, contexto: ContextoProxy): URL {
+  for (const protocolo of ['https', 'http']) {
+    try {
+      return validarDestinoProxy(`${protocolo}://${endereco}`, contexto);
+    } catch {
+      continue;
+    }
+  }
+  throw new Error('Destino do túnel não autorizado.');
 }
 
 function recusarTunel(cliente: Duplex, contexto: ContextoProxy): void {
@@ -107,7 +148,10 @@ function recusarTunel(cliente: Duplex, contexto: ContextoProxy): void {
 }
 
 function abrirConexaoRemota(destino: URL, cliente: Duplex, inicial: Buffer): void {
-  const remoto = net.connect(Number(destino.port || 443), destino.hostname.replace(/^\[|\]$/g, ''));
+  const remoto = net.connect(
+    Number(destino.port || (destino.protocol === 'https:' ? 443 : 80)),
+    hostnameParaConexao(destino),
+  );
   remoto.on('error', () => cliente.destroy());
   cliente.on('error', () => remoto.destroy());
   remoto.on('close', () => {
@@ -125,13 +169,6 @@ function estabelecerTunel(cliente: Duplex, remoto: net.Socket, inicial: Buffer):
   cliente.pipe(remoto).pipe(cliente);
 }
 
-function fecharProxy(proxy: http.Server, sockets: Set<net.Socket>): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    for (const socket of sockets) socket.destroy();
-    proxy.close((erro) => (erro ? reject(erro) : resolve()));
-  });
-}
-
 function acompanharSocket(socket: net.Socket, sockets: Set<net.Socket>): void {
   sockets.add(socket);
   socket.on('close', () => sockets.delete(socket));
@@ -146,23 +183,28 @@ async function prepararProxy(
   proxy.on('connect', (entrada, cliente, inicial) =>
     conectarTunel(entrada, cliente, inicial, contexto),
   );
-  await new Promise<void>((resolve, reject) => {
-    proxy.once('error', reject);
-    proxy.listen(0, HOST_PROXY_LOCAL, resolve);
-  });
+  await escutarServidor(proxy);
+}
+
+function descreverProxy(proxy: http.Server, sockets: Set<net.Socket>): ProxySeguro {
+  const porta = portaDoServidor(proxy, 'Falha ao iniciar proxy.');
+  return {
+    servidor: `http://${HOST_PROXY_LOCAL}:${porta}`,
+    fechar: async () => {
+      for (const socket of sockets) socket.destroy();
+      await fecharServidor(proxy);
+    },
+  };
 }
 
 export async function iniciarProxySeguro(
   ambiente: AmbienteRegressao,
   registrarRecusa: () => void = () => undefined,
+  origens: ReadonlySet<string> = origensPermitidas(ambiente),
 ): Promise<ProxySeguro> {
   const sockets = new Set<net.Socket>();
-  const contexto = { ambiente, registrarRecusa };
+  const contexto = { ambiente, registrarRecusa, origens };
   const proxy = http.createServer((entrada, saida) => encaminharHttp(entrada, saida, contexto));
   await prepararProxy(proxy, sockets, contexto);
-  const porta = portaDoServidor(proxy, 'Falha ao iniciar proxy.');
-  return {
-    servidor: `http://${HOST_PROXY_LOCAL}:${porta}`,
-    fechar: () => fecharProxy(proxy, sockets),
-  };
+  return descreverProxy(proxy, sockets);
 }

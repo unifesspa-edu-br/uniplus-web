@@ -1,15 +1,23 @@
+import { temFormatoDataHoraComFuso } from '@uniplus/shared-utils';
 import * as fs from 'node:fs';
 import type { EditalAlvo } from '../config/tipos';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import type { ValorJson } from '@uniplus/shared-inscricao/formulario';
+
+export function substituirCodigo(
+  valor: string,
+  substituicoes: Readonly<Record<string, string>>,
+): string {
+  return substituicoes[valor] ?? valor;
+}
 
 function transformarTexto(
   valor: string,
   deslocamento: number,
   substituicoes: Readonly<Record<string, string>>,
 ): string {
-  const texto = substituicoes[valor] ?? valor;
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(texto)) {
+  const texto = substituirCodigo(valor, substituicoes);
+  if (temFormatoDataHoraComFuso(texto)) {
     return new Date(Date.parse(texto) + deslocamento).toISOString();
   }
   return texto;

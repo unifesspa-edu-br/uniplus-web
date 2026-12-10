@@ -7,7 +7,7 @@ import type {
   FormularioApresentadoDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
-import * as crypto from 'node:crypto';
+import { cabecalhosLeitura, cabecalhosEscrita } from './cabecalhos';
 import type { APIRequestContext } from '@playwright/test';
 import type { RegrasDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
@@ -38,14 +38,6 @@ export interface DestinoInscricao {
   readonly processoId: string;
 }
 
-function cabecalhos(
-  token: string,
-  accept: string,
-  extras?: Readonly<Record<string, string>>,
-): Record<string, string> {
-  return { Authorization: `Bearer ${token}`, Accept: accept, ...extras };
-}
-
 function urlInscricao(destino: DestinoInscricao, sufixo = ''): string {
   return `${destino.apiBaseUrl}/api/selecao/processos-seletivos/${destino.processoId}/inscricao${sufixo}`;
 }
@@ -62,7 +54,7 @@ export async function obterInscricaoAtual(
   token: string,
 ): Promise<InscricaoDto | null> {
   const resp = await request.get(urlInscricao(destino), {
-    headers: cabecalhos(token, 'application/vnd.uniplus.inscricao.v1+json'),
+    headers: cabecalhosLeitura(token, 'application/vnd.uniplus.inscricao.v1+json'),
   });
   conferirRedirecionamento(resp.status());
   return resp.ok() ? ((await resp.json()) as InscricaoDto) : null;
@@ -74,9 +66,8 @@ async function cancelarEnviada(
   token: string,
   etag: string,
 ): Promise<void> {
-  const extras = { 'If-Match': etag, 'Idempotency-Key': crypto.randomUUID() };
   const resp = await request.post(urlInscricao(destino, '/cancelamento'), {
-    headers: cabecalhos(token, 'application/json', extras),
+    headers: cabecalhosEscrita(token, 'application/json', etag),
     data: { motivo: 'Limpeza de cenário automatizado de regressão' },
   });
   if (!resp.ok()) {
@@ -90,7 +81,7 @@ async function excluirRascunho(
   token: string,
   etag: string,
 ): Promise<void> {
-  const headers = cabecalhos(token, 'application/json', { 'If-Match': etag });
+  const headers = { ...cabecalhosLeitura(token, 'application/json'), 'If-Match': etag };
   const resp = await request.delete(urlInscricao(destino), { headers });
   if (!resp.ok()) {
     throw new ErroMensagemSegura(
@@ -119,7 +110,7 @@ export async function iniciarInscricao(
   token: string,
 ): Promise<InscricaoDto> {
   const resp = await request.post(urlInscricao(destino), {
-    headers: cabecalhos(token, 'application/vnd.uniplus.inscricao.v1+json'),
+    headers: cabecalhosLeitura(token, 'application/vnd.uniplus.inscricao.v1+json'),
     data: {},
   });
   if (!resp.ok()) {
@@ -134,7 +125,7 @@ export async function obterFormulariosInscricao(
   token: string,
 ): Promise<readonly FormularioApresentadoDto[]> {
   const resp = await request.get(urlInscricao(destino, '/formularios'), {
-    headers: cabecalhos(token, 'application/vnd.uniplus.formularios-inscricao.v1+json'),
+    headers: cabecalhosLeitura(token, 'application/vnd.uniplus.formularios-inscricao.v1+json'),
   });
   if (!resp.ok()) {
     throw new ErroMensagemSegura(`Falha ao ler formulários da inscrição: HTTP ${resp.status()}.`);
@@ -142,13 +133,15 @@ export async function obterFormulariosInscricao(
   return (await resp.json()) as readonly FormularioApresentadoDto[];
 }
 
+const TIPO_AVALIACAO = 'application/vnd.uniplus.avaliacao-da-inscricao.v1+json';
+
 export async function avaliarRespostas(
   request: APIRequestContext,
   destino: DestinoInscricao,
   token: string,
   corpo: Record<string, unknown>,
 ): Promise<AvaliacaoDaInscricaoDto> {
-  const headers = cabecalhos(token, 'application/vnd.uniplus.avaliacao-da-inscricao.v1+json');
+  const headers = cabecalhosLeitura(token, TIPO_AVALIACAO);
   const resp = await request.post(urlInscricao(destino, '/avaliacoes'), { headers, data: corpo });
   if (!resp.ok()) {
     throw new ErroMensagemSegura(`Falha ao avaliar respostas da inscrição: HTTP ${resp.status()}.`);
@@ -157,8 +150,11 @@ export async function avaliarRespostas(
 }
 
 function cabecalhosEnvio(auth: AutenticacaoEnvio) {
-  const extras = { 'If-Match': auth.etag, 'Idempotency-Key': crypto.randomUUID() };
-  return cabecalhos(auth.token, 'application/vnd.uniplus.recibo-da-inscricao.v1+json', extras);
+  return cabecalhosEscrita(
+    auth.token,
+    'application/vnd.uniplus.recibo-da-inscricao.v1+json',
+    auth.etag,
+  );
 }
 
 async function interpretarEnvio(
@@ -192,7 +188,7 @@ export async function obterComprovanteInscricao(
 ): Promise<ComprovanteDaInscricaoDto> {
   const url = `${apiBaseUrl}/api/selecao/inscricoes/${recibo.inscricaoId}/comprovantes/${recibo.numeroDoComprovante}`;
   const resp = await request.get(url, {
-    headers: cabecalhos(token, 'application/vnd.uniplus.comprovante-inscricao.v1+json'),
+    headers: cabecalhosLeitura(token, 'application/vnd.uniplus.comprovante-inscricao.v1+json'),
   });
   if (!resp.ok()) {
     throw new ErroMensagemSegura(`Falha ao ler comprovante da inscrição: HTTP ${resp.status()}.`);

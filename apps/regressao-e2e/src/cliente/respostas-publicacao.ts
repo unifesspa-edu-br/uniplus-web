@@ -17,15 +17,20 @@ export function identificadorSeguro(valor: unknown): string {
     : '(omitido)';
 }
 
+export function identificarRecusa(item: Diagnostico): { campo: string; codigo: string } {
+  return { campo: identificadorSeguro(item.field), codigo: identificadorSeguro(item.code) };
+}
+
 function descreverFalha(
   status: number,
   operacao: string,
   corpo: CorpoResposta,
   diagnosticos: Diagnostico[],
 ): string {
-  const detalhes = diagnosticos.map(
-    (item) => `código ${identificadorSeguro(item.code)}, campo ${identificadorSeguro(item.field)}`,
-  );
+  const detalhes = diagnosticos.map((item) => {
+    const { codigo, campo } = identificarRecusa(item);
+    return `código ${codigo}, campo ${campo}`;
+  });
   if (corpo.code !== undefined) detalhes.unshift(`código ${identificadorSeguro(corpo.code)}`);
   return `${operacao}: HTTP ${status}. ${detalhes.join('; ')}`;
 }

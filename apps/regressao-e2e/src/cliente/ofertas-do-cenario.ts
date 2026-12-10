@@ -1,3 +1,4 @@
+import { normalizarParaBusca } from '@uniplus/shared-utils';
 import type { OfertaDoProcesso } from './cliente-selecao-api';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 
@@ -11,10 +12,6 @@ const UNIDADES: Readonly<Record<string, string>> = {
   ICE: 'Instituto de Ciências Exatas',
   IESB: 'Instituto de Estudos em Saúde e Biológicas',
 };
-
-function normalizar(valor: string): string {
-  return valor.normalize('NFD').replace(/\p{M}/gu, '').trim().toUpperCase();
-}
 
 export function resolverOferta(codigo: string, ofertas: readonly OfertaDoProcesso[]): string {
   const dados = dadosDaOferta(codigo);
@@ -41,8 +38,8 @@ function corresponde(
   dados: { curso: string; grau: string; unidade: string },
 ): boolean {
   return (
-    normalizar(oferta.cursoNome) === normalizar(dados.curso) &&
-    normalizar(oferta.cursoGrau) === normalizar(dados.grau) &&
-    normalizar(oferta.unidadeOfertanteNome) === normalizar(dados.unidade)
+    normalizarParaBusca(oferta.cursoNome) === normalizarParaBusca(dados.curso) &&
+    normalizarParaBusca(oferta.cursoGrau) === normalizarParaBusca(dados.grau) &&
+    normalizarParaBusca(oferta.unidadeOfertanteNome) === normalizarParaBusca(dados.unidade)
   );
 }

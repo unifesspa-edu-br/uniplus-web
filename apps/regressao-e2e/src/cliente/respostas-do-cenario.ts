@@ -1,3 +1,4 @@
+import { diaNoFuso, FUSO_INSTITUCIONAL } from '@uniplus/shared-utils';
 import { identidadeDoToken } from '@uniplus/shared-e2e';
 import { ErroMensagemSegura as ErroSeguro } from '../relatorio/erro-mensagem-segura';
 import '@angular/compiler';
@@ -10,8 +11,8 @@ import base from '../../dados/respostas-base.json';
 import type { CenarioRegressao } from '../config/tipos';
 import type { FormularioApresentadoDto } from './cliente-selecao-api';
 
-const FUSO_HORARIO = 'America/Belem';
-const DADOS_DA_CONTA = ['NOME', 'CPF', 'EMAIL'];
+const CAMPOS_DA_CONTA = { NOME: 'name', CPF: 'cpf', EMAIL: 'email' } as const;
+const DADOS_DA_CONTA = Object.keys(CAMPOS_DA_CONTA);
 
 function lerToken(token: string): ReturnType<typeof identidadeDoToken> {
   try {
@@ -23,13 +24,15 @@ function lerToken(token: string): ReturnType<typeof identidadeDoToken> {
 
 function dadosDaContaCandidata(token: string): Record<string, ValorJson> {
   const dados = lerToken(token);
-  if ([dados.name, dados.cpf, dados.email].some((valor) => typeof valor !== 'string' || !valor))
+  if (
+    Object.values(CAMPOS_DA_CONTA).some(
+      (campo) => typeof dados[campo] !== 'string' || !dados[campo],
+    )
+  )
     throw new ErroSeguro('O token da pessoa candidata não contém nome, CPF e e-mail válidos.');
-  return {
-    NOME: dados['name'] as string,
-    CPF: dados['cpf'] as string,
-    EMAIL: dados['email'] as string,
-  };
+  return Object.fromEntries(
+    Object.entries(CAMPOS_DA_CONTA).map(([codigo, campo]) => [codigo, dados[campo] as string]),
+  );
 }
 
 function obterFormulario(formularios: readonly FormularioApresentadoDto[]) {
@@ -53,14 +56,14 @@ function simulacaoDasRespostas(
   referencia: string | undefined,
   adicionais: Record<string, ValorJson>,
 ) {
-  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_HORARIO }).format(new Date());
+  const hoje = diaNoFuso(new Date());
   const pressupostos = Object.fromEntries(
     derivadosDoSistema(respostas, referencia, hoje).map((dado) => [dado.dadoCodigo, dado.valor]),
   );
   return {
     respostas,
     pressupostos: { ...pressupostos, ...adicionais },
-    envio: { instante: new Date().toISOString(), fuso: FUSO_HORARIO },
+    envio: { instante: new Date().toISOString(), fuso: FUSO_INSTITUCIONAL },
   };
 }
 

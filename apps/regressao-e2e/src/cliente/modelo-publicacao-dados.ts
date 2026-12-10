@@ -1,11 +1,12 @@
 import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
+import { PRAZO_DISPONIBILIDADE_ARQUIVO_MS } from './prazos';
 import '@angular/compiler';
 import { parseLink } from '@uniplus/shared-core/http';
-import { lerDocumento, lerSubstituicoes } from './documento-configuracao';
-import * as crypto from 'node:crypto';
+import { lerDocumento, lerSubstituicoes, substituirCodigo } from './documento-configuracao';
+import { cabecalhosLeitura, cabecalhosEscrita } from './cabecalhos';
 import { expect, type APIRequestContext } from '@playwright/test';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
-import { validarDestinoDoProxy } from '../config/proxy-seguro';
+import { validarDestino } from '../config/ambiente';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 
 export type TipoModelo = Pick<TipoDocumentoDto, 'id' | 'codigo' | 'nome'>;
@@ -18,7 +19,9 @@ function codigosExigidos(): Set<string> {
   const chaves = chavesCitadas(secao?.regrasDeComprovacao ?? []);
   const itens = (secao?.exigencias ?? []).filter((item) => chaves.has(item.chave));
   return new Set(
-    itens.flatMap(({ tipoDocumentoCodigo: codigo }) => (codigo ? [trocas[codigo] ?? codigo] : [])),
+    itens.flatMap(({ tipoDocumentoCodigo: codigo }) =>
+      codigo ? [substituirCodigo(codigo, trocas)] : [],
+    ),
   );
 }
 
@@ -47,6 +50,10 @@ const MENSAGENS_TIPOS = {
   consulta: 'Falha ao consultar tipos',
   invalida: 'Catálogo de tipos inválido.',
 };
+const ESPERA_MODELO_PUBLICO = {
+  timeout: PRAZO_DISPONIBILIDADE_ARQUIVO_MS,
+  message: 'O modelo ativado não chegou à lista pública.',
+};
 
 async function consultarPagina<T>(
   request: APIRequestContext,
@@ -54,7 +61,7 @@ async function consultarPagina<T>(
   token: string,
   mensagens: { consulta: string; invalida: string },
 ) {
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = cabecalhosLeitura(token);
   const resposta = await request.get(url, { headers, maxRedirects: 0 });
   if (!resposta.ok())
     throw new ErroMensagemSegura(`${mensagens.consulta}: HTTP ${resposta.status()}.`);
@@ -79,7 +86,7 @@ export async function tiposDoCatalogo(request: APIRequestContext, config: Config
     const pagina = await consultarPagina<TipoModelo>(request, url, token, MENSAGENS_TIPOS);
     tipos.push(...pagina.itens);
     url = pagina.proxima ? new URL(pagina.proxima, base).href : '';
-    if (url) validarDestinoDoProxy(url, config.ambiente);
+    if (url) url = validarDestino('Paginação', url, config.ambiente).href;
   }
   if (url) throw new ErroMensagemSegura('Paginação de tipos repetida.');
   return tipos;
@@ -121,7 +128,7 @@ export async function esperarNaListaPublica(
     .poll(
       async () =>
         (await listar<{ nome: string }>(request, url, token)).some((item) => item.nome === nome),
-      { timeout: 180000, message: 'O modelo ativado não chegou à lista pública.' },
+      ESPERA_MODELO_PUBLICO,
     )
     .toBe(true);
 }
@@ -137,18 +144,12 @@ export async function inativarCriado(
   const url = urlModelosAtivos(config, tipoId, 100);
   const ativos = await listar<{ id: string; nome: string }>(request, url, token);
   for (const { id } of ativos.filter((modelo) => modelo.nome === nome))
-    await enviarInativacao(request, `${base}/${encodeURIComponent(id)}`, {
-      Authorization: `Bearer ${token}`,
-    });
+    await enviarInativacao(request, `${base}/${encodeURIComponent(id)}`, token);
 }
 
-async function enviarInativacao(
-  request: APIRequestContext,
-  url: string,
-  headers: Record<string, string>,
-) {
+async function enviarInativacao(request: APIRequestContext, url: string, token: string) {
   const resposta = await request.post(`${url}/inativacao`, {
-    headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() },
+    headers: cabecalhosEscrita(token),
     maxRedirects: 0,
   });
   if (!resposta.ok())

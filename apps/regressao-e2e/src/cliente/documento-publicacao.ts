@@ -1,10 +1,14 @@
+import '@angular/compiler';
+import { codigoDaResposta } from '@uniplus/shared-inscricao/formulario';
+import { PRAZO_DISPONIBILIDADE_ARQUIVO_MS } from './prazos';
+import { enviarPelaUrlAssinada, ErroEnvioArquivo } from '@uniplus/shared-e2e';
 import { CAMINHO_PDF_TESTE } from '../dados/carregar-cenarios';
 import { ErroMensagemSegura as ErroSeguro } from '../relatorio/erro-mensagem-segura';
-import * as crypto from 'node:crypto';
+import { cabecalhosLeitura, cabecalhosEscrita } from './cabecalhos';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { request as requisicoes, type APIRequestContext, type APIResponse } from '@playwright/test';
-import { validarHostPermitido } from '../config/ambiente';
+import { type APIRequestContext } from '@playwright/test';
+import { validarDestino } from '../config/ambiente';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
 import { conferirResposta, identificadorSeguro } from './respostas-publicacao';
 
@@ -21,29 +25,8 @@ interface DocumentoEnviado {
   mensagem?: string;
 }
 
-function obterEtag(resposta: APIResponse): string {
-  const etag = resposta.headers()['etag'];
-  if (!etag) throw new ErroSeguro('Falha ao enviar documento: cabeçalho ETag ausente.');
-  return etag;
-}
-
-async function transferirArquivo(
-  contexto: APIRequestContext,
-  url: string,
-  tipo: string,
-): Promise<string> {
-  const arquivo = fs.readFileSync(path.resolve(CAMINHO_PDF_TESTE));
-  const resposta = await contexto.put(url, {
-    data: arquivo,
-    headers: { 'Content-Type': tipo },
-    maxRedirects: 0,
-  });
-  if (!resposta.ok()) throw new ErroSeguro(`Falha ao enviar documento: HTTP ${resposta.status()}.`);
-  return obterEtag(resposta);
-}
-
 export function lerSituacaoDocumento(status: DocumentoEnviado['status']): string {
-  return typeof status === 'string' ? status : status.codigo;
+  return codigoDaResposta(status);
 }
 
 function conferirRecusa(documento: DocumentoEnviado | undefined): void {
@@ -60,13 +43,17 @@ async function enviarArquivo(
   tipo: string,
   config: ConfiguracaoAmbienteRegressao,
 ): Promise<string> {
-  validarHostPermitido('URL de envio', url, config.ambiente);
-  const contexto = await requisicoes.newContext({ maxRedirects: 0 });
-  try {
-    return await transferirArquivo(contexto, url, tipo);
-  } finally {
-    await contexto.dispose();
-  }
+  const destino = validarDestino('URL de envio', url, config.ambiente).href;
+  const arquivo = fs.readFileSync(path.resolve(CAMINHO_PDF_TESTE));
+  return enviarPelaUrlAssinada(destino, tipo, arquivo).catch((erro: unknown) => {
+    throw erroSeguroDoEnvio(erro);
+  });
+}
+
+function erroSeguroDoEnvio(erro: unknown): unknown {
+  if (!(erro instanceof ErroEnvioArquivo)) return erro;
+  const detalhe = erro.status === null ? 'cabeçalho ETag ausente' : `HTTP ${erro.status}`;
+  return new ErroSeguro(`Falha ao enviar documento: ${detalhe}.`);
 }
 
 async function consultarDocumento(
@@ -75,10 +62,7 @@ async function consultarDocumento(
   token: string,
   id: string,
 ): Promise<DocumentoEnviado | undefined> {
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: 'application/vnd.uniplus.documento-a-publicar.v1+json',
-  };
+  const headers = cabecalhosLeitura(token, 'application/vnd.uniplus.documento-a-publicar.v1+json');
   const resposta = await request.get(url, { headers });
   if (!resposta.ok())
     throw new ErroSeguro(`Falha ao consultar documento: HTTP ${resposta.status()}.`);
@@ -91,7 +75,7 @@ async function aguardarConfirmacao(
   token: string,
   id: string,
 ): Promise<void> {
-  const limite = Date.now() + 180000;
+  const limite = Date.now() + PRAZO_DISPONIBILIDADE_ARQUIVO_MS;
   while (Date.now() < limite) {
     const documento = await consultarDocumento(request, url, token, id);
     if (documento && lerSituacaoDocumento(documento.status) === 'CONFIRMADO') return;
@@ -106,7 +90,7 @@ async function iniciarEnvio(
   url: string,
   token: string,
 ): Promise<Record<string, unknown>> {
-  const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
+  const headers = cabecalhosEscrita(token);
   const data = DADOS_DOCUMENTO;
   return conferirResposta(
     await request.post(url, { headers, data }),
@@ -120,7 +104,7 @@ async function confirmarDocumento(
   token: string,
   etag: string,
 ): Promise<void> {
-  const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
+  const headers = cabecalhosEscrita(token);
   const resposta = await request.post(url, { headers, data: { etag } });
   await conferirResposta(resposta, 'Falha ao confirmar documento');
 }
