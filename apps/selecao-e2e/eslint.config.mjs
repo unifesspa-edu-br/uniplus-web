@@ -6,7 +6,13 @@ export default [
   ...baseConfig,
   {
     files: ['**/*.ts', '**/*.js'],
-    // Override or add rules here
-    rules: {},
+    rules: {
+      // Funções que conferem o resultado: sem declará-las, a regra acusa
+      // "Test has no assertions" no teste que assere dentro delas.
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionNames: ['publicarComCiclo', 'conferirCicloDois'] },
+      ],
+    },
   },
 ];
