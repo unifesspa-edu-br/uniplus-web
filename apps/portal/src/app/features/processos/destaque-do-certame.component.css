@@ -9,7 +9,15 @@
   background: var(--surface-banner);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: var(--space-7) var(--space-6);
+  padding: var(--space-5) var(--space-4);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 480px) {
+  .portal-hero {
+    padding: var(--space-7) var(--space-6);
+  }
 }
 
 @media (min-width: 900px) {
@@ -22,8 +30,10 @@
 .portal-hero__content {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .portal-hero__title {
@@ -32,6 +42,10 @@
   font-weight: var(--weight-bold);
   color: var(--text-heading);
   line-height: var(--leading-tight);
+  /* CA-01: quebra em várias linhas sem cortar nem vazar */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .portal-hero__desc {
@@ -42,12 +56,28 @@
      --text-primary é a alternativa mais escura já pensada pra texto de corpo. */
   color: var(--text-primary);
   line-height: var(--leading-relaxed);
+  overflow-wrap: anywhere;
 }
 
 .portal-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+  width: 100%;
+  max-width: 100%;
+}
+
+/* CA-02: filhos podem encolher; em telas muito estreitas empilham */
+.portal-hero__actions > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 359px) {
+  .portal-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 /* Sobre o fundo tingido do hero (--surface-banner) a borda do secundário acompanha a
