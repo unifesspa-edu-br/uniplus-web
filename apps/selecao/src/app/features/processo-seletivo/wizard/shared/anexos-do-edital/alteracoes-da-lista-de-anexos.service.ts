@@ -130,8 +130,15 @@ export class AlteracoesDaListaDeAnexos {
   private baixarFalhaAposLeitura(leu: boolean, geracao: number): void {
     const registro = this.vigente();
     if (leu && geracao === this.store.geracao() && registro && !this.haNomePendente()) {
-      this.registro.set({ ...registro, falha: false });
+      this.registro.set(this.mudouONomeEnviado(registro) ? null : { ...registro, falha: false });
     }
+  }
+
+  private mudouONomeEnviado({ nomes }: Registro): boolean {
+    return this.lista.anexos().some((anexo) => {
+      const enviado = nomes.get(anexo.documentoAPublicarId ?? '');
+      return enviado !== undefined && enviado !== anexo.nome;
+    });
   }
 
   private async gravar(geracao: number): Promise<boolean> {
