@@ -8,6 +8,7 @@ import {
 } from './datas-da-retificacao';
 
 const CAMPOS: Record<string, { nome: string; id: string }> = {
+  ciclosNovos: { nome: 'Novos ciclos de recurso', id: 'retificacao-ciclos-novos' },
   motivo: { nome: 'Motivo da retificação', id: 'retificacao-motivo' },
   numero: { nome: 'Número do edital (opcional)', id: 'retificacao-numero' },
   'ato.tipoAtoCodigo': { nome: 'Tipo de ato', id: 'retificacao-tipoAtoCodigo' },
@@ -44,6 +45,7 @@ export function dadosDoCampo(
   arquivos: ArquivosDaRetificacao,
 ): { nome: string; id: string; idAlternativo?: string } | null {
   if (CAMPOS[campo]) return CAMPOS[campo];
+  if (/^ciclosNovos\[\d+\]$/.test(campo)) return CAMPOS['ciclosNovos'];
   const data = dadosDaData(campo, documento);
   if (data) return data;
   const anexo = /^anexos\[(\d+)\]\.(nome|documentoId)$/.exec(campo);

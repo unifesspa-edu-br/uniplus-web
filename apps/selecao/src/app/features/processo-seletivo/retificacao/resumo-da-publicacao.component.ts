@@ -37,8 +37,14 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
       <section tabindex="-1" id="resumo-da-falha" aria-labelledby="titulo-da-falha">
         <h2 class="form-section__title" id="titulo-da-falha">{{ titulo() }}</h2>
         <sel-falha-da-api [problema]="falha" [nomeDoCampo]="publicacao.nomeDoCampo">
-          @if (cicloNaoDeclarado()) {
-            <p>Esta tela ainda não declara ciclos novos.</p>
+          @for (campo of camposDosCiclos(); track $index) {
+            <button
+              type="button"
+              class="btn btn--tertiary btn--quebrar-linha"
+              (click)="focar(campo)"
+            >
+              Conferir {{ nome(campo) }}
+            </button>
           }
           @if (checklist().length) {
             <ul class="u-list">
@@ -67,25 +73,37 @@ export class ResumoDaPublicacaoComponent {
     const problema = this.problema();
     return problema ? checklistDaResposta(problema).obrigatoriedadesReprovadas : [];
   });
-  protected readonly cicloNaoDeclarado = computed(() => {
+  protected readonly camposDosCiclos = computed(() => {
     const problema = this.problema();
+    if (!problema) return [];
     const codigo = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
-    return (
-      problema?.code === codigo || (problema?.errors ?? []).some((erro) => erro.code === codigo)
-    );
+    const campos = (problema.errors ?? [])
+      .filter((erro) => erro.code === codigo || /^ciclosNovos(?:\[\d+\])?$/.test(erro.field ?? ''))
+      .map((erro) => erro.field || 'ciclosNovos');
+    if (problema.code === codigo && !campos.includes('ciclosNovos')) campos.push('ciclosNovos');
+    return campos;
   });
   protected nome(campo: string): string {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
   }
   protected focar(campo: string): void {
-    const dados = dadosDoCampo(campo, this.publicacao.edicao.documento(), this.publicacao.arquivos);
-    const campoEncontrado =
-      dados &&
-      (this.documento.getElementById(dados.id) ??
-        (dados.idAlternativo ? this.documento.getElementById(dados.idAlternativo) : null));
+    const campoEncontrado = this.encontrarCampo(campo);
     const elemento = this.destinoDoFoco(campoEncontrado);
     elemento?.focus();
     elemento?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  private encontrarCampo(campo: string): HTMLElement | null {
+    const idDoCiclo = campo.startsWith('ciclosNovos[')
+      ? this.publicacao.destinoDoCiclo(campo)
+      : null;
+    const dados = dadosDoCampo(campo, this.publicacao.edicao.documento(), this.publicacao.arquivos);
+    return (
+      (idDoCiclo ? this.documento.getElementById(idDoCiclo) : null) ??
+      (dados ? this.documento.getElementById(dados.id) : null) ??
+      (dados?.idAlternativo ? this.documento.getElementById(dados.idAlternativo) : null) ??
+      (campo.startsWith('ciclosNovos') ? this.documento.getElementById('resumo-da-falha') : null)
+    );
   }
 
   private destinoDoFoco(elemento: HTMLElement | null): HTMLElement | null {

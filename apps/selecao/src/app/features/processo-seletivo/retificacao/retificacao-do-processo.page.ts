@@ -44,6 +44,8 @@ import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
 import { NotificationService } from '@uniplus/shared-core/notifications';
+import { CiclosNovosDaRetificacao } from './ciclos-novos-da-retificacao';
+import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao.component';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 
@@ -70,6 +72,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     PageHeaderComponent,
     SpinnerComponent,
     DatasDaRetificacaoComponent,
+    CiclosNovosDaRetificacaoComponent,
     MotivoEAtoDaRetificacaoComponent,
     ArquivosDaRetificacaoComponent,
     ResumoDasDatasAlteradasComponent,
@@ -80,6 +83,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
   ],
   providers: [
     SaidaDaRetificacao,
+    CiclosNovosDaRetificacao,
     RetificacaoEmEdicao,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,
@@ -185,6 +189,7 @@ export class RetificacaoDoProcessoPage {
 
   private limparAoTrocarProcesso(): void {
     this.publicacao.reiniciar();
+    this.publicacao.ciclos.receber([]);
     this.mostrarFaltas.set(false);
     this.confirmacaoVisivel.set(false);
     this.descarteVisivel.set(false);
@@ -212,11 +217,18 @@ export class RetificacaoDoProcessoPage {
           void this.router.navigate(['/processo-seletivo', this.id(), 'publicacoes']);
         });
       } else if (estado === 'recusado' || estado === 'versaoMudou' || estado === 'naoConfirmado') {
-        queueMicrotask(() =>
-          this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha')?.focus(),
-        );
+        queueMicrotask(() => this.focarRecusa());
       }
     });
+  }
+
+  private focarRecusa(): void {
+    const codigo = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
+    const recusaDosCiclos = this.publicacao.recusas().some((recusa) => recusa.codigo === codigo);
+    const lista =
+      recusaDosCiclos &&
+      this.host.nativeElement.querySelector<HTMLElement>('#retificacao-ciclos-novos');
+    (lista || this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha'))?.focus();
   }
 
   protected tentarPublicar(): void {
