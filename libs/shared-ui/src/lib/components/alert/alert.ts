@@ -25,7 +25,7 @@ export type UiAlertVariant = 'success' | 'warning' | 'danger' | 'info';
           @if (heading()) {
             <p class="alert__title">{{ heading() }}</p>
           }
-          <p class="alert__msg"><ng-content /></p>
+          <div class="alert__msg"><ng-content /></div>
         </div>
         <ng-content select="[alertaAcoes]" />
       </div>

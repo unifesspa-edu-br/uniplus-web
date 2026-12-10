@@ -175,6 +175,8 @@ describe('Permissão para retificar na página', () => {
     await abrir();
     const falha = tela().querySelector('sel-falha-da-api');
     expect(falha?.closest('ui-alert [role="alert"]')?.textContent).toContain('Detalhe da falha');
+    expect(tela().querySelectorAll('p p')).toHaveLength(0);
+    expect(tela().querySelectorAll('p ul')).toHaveLength(0);
     expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBe('true');
     expect(tela().querySelector('#permissao-para-publicar')?.textContent).toContain(
       'Confira a falha acima.',

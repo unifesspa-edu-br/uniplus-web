@@ -18,6 +18,13 @@ class AnfitriaComponent {
   dinamico = true;
 }
 
+@Component({
+  standalone: true,
+  imports: [AlertComponent],
+  template: '<ui-alert><p>A</p><ul><li>B</li></ul></ui-alert>',
+})
+class AnfitriaComConteudoComponent {}
+
 describe('AlertComponent', () => {
   function montar(dinamico = true): HTMLElement {
     const fixture = TestBed.createComponent(AnfitriaComponent);
@@ -25,6 +32,18 @@ describe('AlertComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('acomoda parágrafo e lista na região viva sem aninhamento inválido', () => {
+    const fixture = TestBed.createComponent(AnfitriaComConteudoComponent);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const mensagem = raiz.querySelector('.alert__msg');
+
+    expect(mensagem?.tagName).toBe('DIV');
+    expect(mensagem?.closest('[role="alert"]')).not.toBeNull();
+    expect(raiz.querySelectorAll('p p')).toHaveLength(0);
+    expect(raiz.querySelectorAll('p ul')).toHaveLength(0);
+  });
 
   it('a região viva cobre o título e a mensagem, com anúncio assertivo no perigo', () => {
     const regiao = montar().querySelector('[role="alert"]');

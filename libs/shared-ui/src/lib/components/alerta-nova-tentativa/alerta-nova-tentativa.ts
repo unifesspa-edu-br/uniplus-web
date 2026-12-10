@@ -28,7 +28,7 @@ const MENSAGEM_PADRAO = 'A lista não foi carregada.';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-alert [variant]="variante()" [heading]="titulo()">
-      <span [attr.id]="idMensagem()">{{ texto() }}</span>
+      <p [attr.id]="idMensagem()">{{ texto() }}</p>
       <ng-content />
       <div alertaAcoes class="list-state__retry">
         <button

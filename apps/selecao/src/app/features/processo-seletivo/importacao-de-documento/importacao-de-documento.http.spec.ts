@@ -153,6 +153,8 @@ describe('importação de documento', () => {
     expect(alerta.textContent).toContain('Recusado');
     expect(alerta.textContent).toContain('uniplus.selecao.erro');
     expect(alerta.querySelector('h2, button')).toBeNull();
+    expect(alerta.querySelectorAll('p p')).toHaveLength(0);
+    expect(alerta.querySelectorAll('p ul')).toHaveLength(0);
     expect(raiz.querySelector('h2')).not.toBeNull();
     if (status === 503)
       expect(raiz.querySelector('ui-alert button')?.textContent).toContain('Tentar de novo');
@@ -270,6 +272,8 @@ describe('importação de documento', () => {
       ['Ponto do documento: /dois', 'dois', 'https://exemplo.test/dois'],
       ['Ponto do documento: /tres', 'tres', 'https://exemplo.test/tres'],
     ]);
+    expect(fixture.nativeElement.querySelectorAll('p p')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelectorAll('p ul')).toHaveLength(0);
     await verificarAcessibilidade(fixture);
   });
 

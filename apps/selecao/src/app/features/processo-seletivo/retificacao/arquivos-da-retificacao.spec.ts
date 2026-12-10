@@ -87,6 +87,8 @@ describe('arquivos da retificação', () => {
         );
       expect(raiz.querySelectorAll('sel-falha-da-api')).toHaveLength(comProblema ? 1 : 0);
       expect(caixa.querySelector('[role="alert"] [role="alert"]')).toBeNull();
+      expect(caixa.querySelectorAll('p p')).toHaveLength(0);
+      expect(caixa.querySelectorAll('p ul')).toHaveLength(0);
       caixa.querySelector<HTMLButtonElement>('button')?.click();
       await fixture.whenStable();
       fixture.detectChanges();

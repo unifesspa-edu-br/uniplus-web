@@ -24,6 +24,8 @@ describe('Aviso da releitura', () => {
     tela.detectChanges();
     const raiz = tela.nativeElement as HTMLElement;
     expect(raiz.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(raiz.querySelectorAll('p p')).toHaveLength(0);
+    expect(raiz.querySelectorAll('p ul')).toHaveLength(0);
     expect(raiz.querySelector('[role="alert"] sel-falha-da-api')?.textContent).toContain(
       'Falha na releitura',
     );
@@ -72,6 +74,8 @@ describe('Aviso da releitura', () => {
         ? 'ao abrir era 01/01/2027 às 00:00, agora é 02/01/2027 às 00:00. A data que você está preenchendo está incompleta.'
         : 'ao abrir era 01/01/2027 às 00:00, agora é 02/01/2027 às 00:00, você informou 03/01/2027 às 00:00.';
     expect(texto).toBe(`Fase Inscrição, início: ${frase}`);
+    expect(tela.nativeElement.querySelectorAll('p p')).toHaveLength(0);
+    expect(tela.nativeElement.querySelectorAll('p ul')).toHaveLength(0);
   });
 });
 
