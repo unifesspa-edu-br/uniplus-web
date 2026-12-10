@@ -85,4 +85,5 @@
 <sel-publicacao-do-rascunho
   [impedido]="!esquemas() || leitura.revisaoDivergente() || catalogo.carregando() || !!catalogo.erro() || fases().codigosDesconhecidos.length > 0"
 />
+<sel-exclusao-do-rascunho (recarregar)="carregar()" />
 } } }

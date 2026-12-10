@@ -52,6 +52,13 @@ export class RascunhosDeProcessosSeletivosApi {
     return `${this.base}/${encodeURIComponent(id)}${parte ? `/${parte}` : ''}`;
   }
 
+  excluir(id: string, etag: string, context: HttpContext): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(this.endereco(id), {
+      context,
+      headers: new HttpHeaders({ 'If-Match': etag }),
+    });
+  }
+
   obter(id: string): Observable<ApiResult<DocumentoDaConfiguracao>> {
     return this.http.get<ApiResult<DocumentoDaConfiguracao>>(this.endereco(id), {
       context: withVendorMime('rascunho-de-processo-seletivo', 1),

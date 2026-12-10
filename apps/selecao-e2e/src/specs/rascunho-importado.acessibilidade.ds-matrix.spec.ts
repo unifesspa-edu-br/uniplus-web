@@ -1,3 +1,4 @@
+import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { expect, test, type Page } from '@playwright/test';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { escolherArquivoDaImportacao } from '../support/arquivo-da-importacao';
@@ -78,6 +79,17 @@ test.describe('Acessibilidade do rascunho importado — matriz DS @ds', () => {
     await abrirRascunho(page);
     await abrirConfirmacao(page);
     await expect(page.getByRole('button', { name: 'Publicar processo' })).toBeVisible();
+    await conferirAcessibilidade(page);
+  });
+
+  test('o botão e a confirmação de exclusão são acessíveis', async ({ page }, info) => {
+    await prepararRascunho(page, info.project.name);
+    await abrirRascunho(page);
+    const excluir = botaoExcluir(page);
+    await expect(excluir).toBeVisible();
+    await conferirAcessibilidade(page);
+    await excluir.click();
+    await expect(dialogoDeExclusao(page)).toBeVisible();
     await conferirAcessibilidade(page);
   });
 

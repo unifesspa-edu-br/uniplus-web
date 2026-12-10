@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
+import { expect, test, type Page } from '@playwright/test';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { abrirLista } from '../support/lista-de-rascunhos';
@@ -45,4 +46,35 @@ test('abre o rascunho e recebe a recusa da publicação usando somente o teclado
   await page.keyboard.press('Enter');
   expect((await pedido).headers()['if-match']).toBe('"1"');
   await expect(page.getByText('Primeira causa')).toBeVisible();
+});
+
+async function abrirExclusaoPeloTeclado(page: Page) {
+  await tabularAte(page, botaoExcluir(page));
+  await conferirFocoVisivel(page);
+  await page.keyboard.press('Enter');
+  await expect(dialogoDeExclusao(page)).toBeVisible();
+  await conferirFocoNoDialogo(page);
+}
+
+async function cancelarExclusaoPeloTeclado(page: Page) {
+  await page.keyboard.press('Escape');
+  await expect(dialogoDeExclusao(page)).toBeHidden();
+  await expect(botaoExcluir(page)).toBeFocused();
+  await conferirFocoVisivel(page);
+  await page.keyboard.press('Enter');
+  await expect(dialogoDeExclusao(page)).toBeVisible();
+  await tabularAte(page, dialogoDeExclusao(page).getByRole('button', { name: 'Cancelar' }));
+  await page.keyboard.press('Enter');
+  await expect(dialogoDeExclusao(page)).toBeHidden();
+  await expect(botaoExcluir(page)).toBeFocused();
+}
+
+test('abre e cancela a exclusão usando somente o teclado @ds', async ({ page }, info) => {
+  await prepararRascunho(page, info.project.name);
+  await abrirLista(page);
+  await tabularAte(page, page.getByRole('link', { name: NOME }));
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`/processo-seletivo/rascunhos/${PROCESSO_ID}`);
+  await abrirExclusaoPeloTeclado(page);
+  await cancelarExclusaoPeloTeclado(page);
 });

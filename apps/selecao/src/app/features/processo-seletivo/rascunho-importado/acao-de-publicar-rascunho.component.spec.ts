@@ -2,7 +2,7 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
 import { Component, computed, input, output, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterLink, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { HttpHeaders } from '@angular/common/http';
 import { MENSAGEM_SEM_RESPOSTA, apiOk, type ApiResult } from '@uniplus/shared-core/http';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
@@ -17,6 +17,7 @@ import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicac
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
+import { LinkDoProcessoJaPublicadoComponent } from './link-do-processo-ja-publicado.component';
 import {
   RecusasDaPublicacao,
   recusasDaResposta,
@@ -104,7 +105,7 @@ function montar() {
     ],
   });
   TestBed.overrideComponent(AcaoDePublicarRascunhoComponent, {
-    set: { imports: [DialogoSimulado, RouterLink, FalhaDaApiComponent] },
+    set: { imports: [DialogoSimulado, LinkDoProcessoJaPublicadoComponent, FalhaDaApiComponent] },
   });
   const tela = TestBed.createComponent(AcaoDePublicarRascunhoComponent);
   tela.detectChanges();

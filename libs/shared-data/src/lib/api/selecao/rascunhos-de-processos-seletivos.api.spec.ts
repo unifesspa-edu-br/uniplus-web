@@ -1,4 +1,9 @@
-import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpContext,
+  HttpHeaders,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
@@ -94,6 +99,19 @@ describe('RascunhosDeProcessosSeletivosApi', () => {
     );
     expect((await chamada).headers.get('X-Revisao-Do-Rascunho')).toBe('1');
   });
+  it('exclui com a revisão e sem chave ou corpo', async () => {
+    const chamada = firstValueFrom(
+      api.excluir('01960000-0000-7000-0000-000000000515', '"1"', new HttpContext()),
+    );
+    const pedido = controle.expectOne(ROTA);
+    expect(pedido.request.method).toBe('DELETE');
+    expect(pedido.request.headers.get('If-Match')).toBe('"1"');
+    expect(pedido.request.headers.has('Idempotency-Key')).toBe(false);
+    expect(pedido.request.body).toBeNull();
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    expect((await chamada).status).toBe(204);
+  });
+
   it('publica com precondição e chave de idempotência', async () => {
     const corpo: PublicarProcessoSeletivoRequest = {
       numero: '001/2027',

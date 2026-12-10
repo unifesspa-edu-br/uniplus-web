@@ -1,3 +1,4 @@
+import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { test, expect, type Browser, type Page, type Response } from '@playwright/test';
@@ -8,6 +9,7 @@ import {
   rascunhos,
 } from '../fixtures/publicacao-do-rascunho';
 import { acharNaListagem, chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
+import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 
 const PESSOA = 'betina.neves';
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
@@ -118,10 +120,14 @@ async function verificarCriacao(pagina: Page, texto: string, nome: string): Prom
   await verificarRascunhoNaLista(pagina, nome, id);
 }
 
-async function verificarRascunhoNaLista(pagina: Page, nome: string, id: string): Promise<void> {
-  const resposta = pagina.waitForResponse(
+function esperarListagem(pagina: Page) {
+  return pagina.waitForResponse(
     (item) => new URL(item.url()).pathname === rascunhos && item.request().method() === 'GET',
   );
+}
+
+async function verificarRascunhoNaLista(pagina: Page, nome: string, id: string): Promise<void> {
+  const resposta = esperarListagem(pagina);
   await pagina.goto('/processo-seletivo');
   const lista = pagina.getByRole('region', { name: 'Rascunhos importados' });
   const link = lista.getByRole('link', { name: nome, exact: true });
@@ -157,31 +163,96 @@ function acompanharCriacoes(pagina: Page, respostas: Response[]): void {
   });
 }
 
-async function executarImportacao(browser: Browser): Promise<number> {
+type FluxoDeImportacao = (
+  pagina: Page,
+  documento: Awaited<ReturnType<typeof prepararDocumento>>,
+  respostas: Response[],
+) => Promise<void>;
+
+async function limparImportacao(pagina: Page, respostas: Response[]) {
+  try {
+    await excluirRascunhosCriados(respostas);
+  } finally {
+    await pagina.context().close();
+  }
+}
+
+async function comImportacao(browser: Browser, executar: FluxoDeImportacao): Promise<number> {
   const documento = await prepararDocumento();
   const pagina = await entrarComoPersona(browser, APLICACAO, PESSOA, '/processo-seletivo');
-  const respostasCriadas: Response[] = [];
-  acompanharCriacoes(pagina, respostasCriadas);
+  const respostas: Response[] = [];
+  acompanharCriacoes(pagina, respostas);
   try {
+    await executar(pagina, documento, respostas);
+    return respostas.length;
+  } finally {
+    await limparImportacao(pagina, respostas);
+  }
+}
+
+async function executarImportacao(browser: Browser): Promise<number> {
+  return comImportacao(browser, async (pagina, documento, respostas) => {
     await verificarArquivoCortado(pagina, documento.texto);
     await verificarRecusa(pagina, documento.texto, documento.nome);
     await verificarCriacao(pagina, documento.texto, documento.nome);
-    const { id } = (await respostasCriadas[0].json()) as { id: string };
+    const { id } = (await respostas[0].json()) as { id: string };
     await pagina.goto(`/processo-seletivo/rascunhos/${id}`);
     await publicarEConferir(pagina, documento, id);
-    return respostasCriadas.length;
-  } finally {
-    try {
-      await excluirRascunhosCriados(respostasCriadas);
-    } finally {
-      await pagina.context().close();
-    }
-  }
+  });
+}
+
+async function cancelarExclusao(pagina: Page, id: string) {
+  const excluir = botaoExcluir(pagina);
+  const dialogo = dialogoDeExclusao(pagina);
+  await tabularAte(pagina, excluir);
+  await pagina.keyboard.press('Enter');
+  await expect(dialogo).toBeVisible();
+  await tabularAte(pagina, dialogo.getByRole('button', { name: 'Cancelar' }));
+  await pagina.keyboard.press('Enter');
+  await expect(dialogo).toBeHidden();
+  await expect(excluir).toBeFocused();
+  expect((await chamarApi(PESSOA, 'GET', `${rascunhos}/${id}`)).status).toBe(200);
+}
+
+async function confirmarExclusao(pagina: Page, nome: string, id: string) {
+  await pagina.keyboard.press('Enter');
+  await expect(dialogoDeExclusao(pagina)).toBeVisible();
+  await tabularAte(
+    pagina,
+    dialogoDeExclusao(pagina).getByRole('button', { name: 'Excluir', exact: true }),
+  );
+  const listagem = esperarListagem(pagina);
+  await pagina.keyboard.press('Enter');
+  await expect(pagina).toHaveURL(/\/processo-seletivo$/);
+  await expect(pagina.getByText('Processo importado excluído.', { exact: true })).toBeVisible();
+  await conferirExclusaoNaLista(pagina, nome, id, await listagem);
+}
+
+async function conferirExclusaoNaLista(pagina: Page, nome: string, id: string, listagem: Response) {
+  const lista = pagina.getByRole('region', { name: 'Rascunhos importados' });
+  const link = lista.getByRole('link', { name: nome, exact: true });
+  await procurarNasPaginas(lista, link, listagem, rascunhos);
+  await expect(link).toHaveCount(0);
+  expect((await chamarApi(PESSOA, 'GET', `${rascunhos}/${id}`)).status).toBe(404);
 }
 
 test.describe('Importação do documento de processo seletivo', () => {
   test('recusa arquivos inválidos, importa e publica o rascunho', async ({ browser }) => {
     test.setTimeout(900_000);
     expect(await executarImportacao(browser)).toBe(1);
+  });
+
+  test('cancela e confirma a exclusão do processo importado pelo teclado', async ({ browser }) => {
+    test.setTimeout(900_000);
+    await comImportacao(browser, async (pagina, documento) => {
+      const resposta = await escolherArquivoPeloTeclado(pagina, documento.texto);
+      expect(resposta.status()).toBe(201);
+      const { id } = (await resposta.json()) as { id: string };
+      await expect(pagina).toHaveURL(new RegExp(`/processo-seletivo/rascunhos/${id}$`));
+      await verificarRascunhoNaLista(pagina, documento.nome, id);
+      await pagina.getByRole('link', { name: documento.nome, exact: true }).click();
+      await cancelarExclusao(pagina, id);
+      await confirmarExclusao(pagina, documento.nome, id);
+    });
   });
 });

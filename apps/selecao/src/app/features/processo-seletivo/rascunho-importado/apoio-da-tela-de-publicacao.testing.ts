@@ -50,6 +50,7 @@ const rotas = [
     component: RascunhoImportadoPage,
     canDeactivate: [saidaDoRascunhoGuard],
   },
+  { path: 'processo-seletivo', component: DestinoDeTeste },
   { path: 'processo-seletivo/:id', component: DestinoDeTeste },
   { path: 'saida', component: DestinoDeTeste },
 ];
