@@ -20,26 +20,18 @@ describe('Ações da recusa no rascunho', () => {
     tela.detectChanges();
     return tela;
   }
+  function abrirRecusa(tela: ReturnType<typeof montar>, status: number, code: string) {
+    tela.componentRef.setInput('problema', { status, code, title: 'Recusa', type: 'about:blank' });
+    tela.detectChanges();
+  }
   it.each(casos)(
     'mostra ação só com situação %s e código correspondente',
     (status, code, texto) => {
       const tela = montar(status, code);
       expect(tela.nativeElement.textContent).toContain(texto);
-      tela.componentRef.setInput('problema', {
-        status,
-        code: 'outro',
-        title: 'Recusa',
-        type: 'about:blank',
-      });
-      tela.detectChanges();
+      abrirRecusa(tela, status, 'outro');
       expect(tela.nativeElement.textContent).not.toContain(texto);
-      tela.componentRef.setInput('problema', {
-        status: 400,
-        code,
-        title: 'Recusa',
-        type: 'about:blank',
-      });
-      tela.detectChanges();
+      abrirRecusa(tela, 400, code);
       expect(tela.nativeElement.textContent).not.toContain(texto);
     },
   );
@@ -60,13 +52,7 @@ describe('Ações da recusa no rascunho', () => {
     tela.componentInstance.repetir.subscribe(repetir);
     tela.nativeElement.querySelector('button').click();
     expect(recarregar).toHaveBeenCalledOnce();
-    tela.componentRef.setInput('problema', {
-      status: 503,
-      code: casos[1][1],
-      title: 'Recusa',
-      type: 'about:blank',
-    });
-    tela.detectChanges();
+    abrirRecusa(tela, 503, casos[1][1]);
     tela.nativeElement.querySelector('button').click();
     expect(repetir).toHaveBeenCalledOnce();
   });

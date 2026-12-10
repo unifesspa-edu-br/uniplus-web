@@ -15,7 +15,48 @@ const documento: DocumentoDaConfiguracao = {
   versaoFormato: 1,
 };
 
+function montarServicoComRespostaPendente(resposta: Subject<ApiResult<DocumentoDaConfiguracao>>) {
+  const obter = vi
+    .fn()
+    .mockReturnValueOnce(of(apiOk(documento, 200, new HttpHeaders({ ETag: '"1"' }))))
+    .mockReturnValueOnce(resposta);
+  TestBed.configureTestingModule({
+    providers: [
+      RascunhoAbertoService,
+      { provide: RascunhosDeProcessosSeletivosApi, useValue: { obter } },
+    ],
+  });
+  return TestBed.inject(RascunhoAbertoService);
+}
+
 describe('Rascunho aberto', () => {
+  it('atualizar mantém o documento aberto e sinaliza a releitura até a resposta', async () => {
+    const resposta = new Subject<ApiResult<DocumentoDaConfiguracao>>();
+    const servico = montarServicoComRespostaPendente(resposta);
+    servico.carregar('exemplo');
+    const atualizacao = servico.atualizar('exemplo');
+    expect(servico.estado().tipo).toBe('aberto');
+    expect(servico.atualizando()).toBe(true);
+    resposta.next(apiOk(documento, 200, new HttpHeaders({ ETag: '"2"' })));
+    resposta.complete();
+    await atualizacao;
+    expect(servico.atualizando()).toBe(false);
+    expect(servico.estado()).toEqual({ tipo: 'aberto', documento, etag: '"2"' });
+  });
+
+  it('registra divergência somente na recusa 412', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        RascunhoAbertoService,
+        { provide: RascunhosDeProcessosSeletivosApi, useValue: {} },
+      ],
+    });
+    const servico = TestBed.inject(RascunhoAbertoService);
+    servico.registrarRecusa(404);
+    expect(servico.revisaoDivergente()).toBe(false);
+    servico.registrarRecusa(412);
+    expect(servico.revisaoDivergente()).toBe(true);
+  });
   it.each([404, 403, 500, 0])('preserva a recusa de leitura %s', (status) => {
     const problema = { type: 'about:blank', title: 'Falha', code: 'recusa', traceId: '', status };
     TestBed.configureTestingModule({

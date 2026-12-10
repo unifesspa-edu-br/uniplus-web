@@ -99,7 +99,12 @@ function montar() {
       { provide: RascunhosDeProcessosSeletivosApi, useValue: { obter } },
       {
         provide: RascunhoAbertoService,
-        useValue: { conferirRevisao, revisaoDivergente: signal(false) },
+        useValue: {
+          conferirRevisao,
+          revisaoDivergente: signal(false),
+          atualizando: signal(false),
+          registrarRecusa: vi.fn(),
+        },
       },
       { provide: CadastroInicial, useValue: { obterDetalhe: vi.fn() } },
     ],

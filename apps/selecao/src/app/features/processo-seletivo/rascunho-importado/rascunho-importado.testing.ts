@@ -2,6 +2,7 @@ import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
 import { signal } from '@angular/core';
@@ -18,6 +19,7 @@ import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-ra
 
 export function provedoresDaPagina(validar: ReturnType<typeof vi.fn> = vi.fn(), carregando = true) {
   return [
+    DocumentoCorrigidoGuardado,
     { provide: RascunhosDeProcessosSeletivosApi, useValue: { excluir: vi.fn() } },
     provedorDoStore(),
     ...provedoresDaPublicacao(),
@@ -128,7 +130,13 @@ export function configurarRota() {
 export function simularLeitura(estado: unknown) {
   return {
     provide: RascunhoAbertoService,
-    useValue: { estado, carregar: vi.fn(), revisaoDivergente: signal(false) },
+    useValue: {
+      estado,
+      carregar: vi.fn(),
+      revisaoDivergente: signal(false),
+      atualizando: signal(false),
+      registrarRecusa: vi.fn(),
+    },
   };
 }
 

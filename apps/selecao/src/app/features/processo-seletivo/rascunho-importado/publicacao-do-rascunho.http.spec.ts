@@ -9,7 +9,7 @@ import {
   TestRequest,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { signal, type Signal } from '@angular/core';
+import { signal, type Signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
@@ -25,14 +25,21 @@ import { RascunhoAbertoService } from './rascunho-aberto.service';
 const endereco = 'http://localhost/api/selecao/rascunhos-de-processos-seletivos/exemplo/publicacao';
 const pedido = {} as PublicarProcessoSeletivoRequest;
 
-function provedores(etag: Signal<string>, divergente: Signal<boolean>) {
+function provedores(etag: Signal<string>, divergente: WritableSignal<boolean>) {
   return [
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     { provide: SELECAO_BASE_PATH, useValue: 'http://localhost' },
     {
       provide: RascunhoAbertoService,
-      useValue: { estado: () => ({ tipo: 'aberto', etag: etag() }), revisaoDivergente: divergente },
+      useValue: {
+        estado: () => ({ tipo: 'aberto', etag: etag() }),
+        revisaoDivergente: divergente,
+        atualizando: signal(false),
+        registrarRecusa: (status: number) => {
+          if (status === 412) divergente.set(true);
+        },
+      },
     },
     GravacaoDoProcesso,
     OperacoesDePublicacaoDoRascunho,

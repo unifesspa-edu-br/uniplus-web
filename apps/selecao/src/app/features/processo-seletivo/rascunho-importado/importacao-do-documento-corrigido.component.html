@@ -1,0 +1,79 @@
+@if (estado(); as atual) {
+  @if (atual.tipo === 'arquivoRecusado') {
+    <h2 #tituloResultado tabindex="-1">Arquivo recusado</h2>
+    <p class="alert alert--danger" role="alert">{{ atual.mensagem }}</p>
+  }
+  @if (atual.tipo === 'recusado') {
+    <h2 #tituloResultado tabindex="-1">Resultado da importação do documento corrigido</h2>
+    <div class="alert alert--danger" role="alert">
+      <sel-recusa-do-documento-enviado [problema]="atual.problema">
+        <sel-acoes-da-recusa-no-rascunho
+          [problema]="atual.problema"
+          [indisponivel]="indisponivel()"
+          [id]="id()"
+          rotuloDeRepetir="Repetir o envio"
+          (recarregar)="recarregar.emit()"
+          (repetir)="enviar()"
+        />
+      </sel-recusa-do-documento-enviado>
+      @if (deveConferir(atual.problema)) {
+        <button class="btn btn--secondary" type="button" (click)="recarregar.emit()">
+          Recarregar para conferir
+        </button>
+      }
+    </div>
+  }
+  @if (atual.tipo === 'retido') {
+    <p role="status">{{ atual.aviso }}</p>
+    <button
+      class="btn btn--secondary"
+      type="button"
+      [attr.aria-disabled]="indisponivel()"
+      (click)="enviar()"
+    >
+      Enviar o arquivo guardado
+    </button>
+    <button
+      class="btn btn--secondary"
+      type="button"
+      [attr.aria-disabled]="indisponivel()"
+      (click)="descartarArquivo()"
+    >
+      Descartar o arquivo
+    </button>
+  }
+  @if (documentoGuardado.lendo()) {
+    <p role="status">Lendo o arquivo…</p>
+  }
+  @if (atual.tipo === 'enviando') {
+    <p role="status">Enviando o documento corrigido…</p>
+  }
+  @if (atual.tipo === 'relendo') {
+    <p role="status">Atualizando o processo importado…</p>
+  }
+  @if (atual.tipo === 'corrigido' || atual.tipo === 'corrigidoSemReleitura') {
+    <h2 #tituloResultado tabindex="-1">Documento corrigido importado</h2>
+    @if (atual.tipo === 'corrigidoSemReleitura') {
+      <p class="alert alert--danger" role="alert">
+        O documento foi substituído, mas não foi possível reler o processo importado.
+      </p>
+      <button class="btn btn--secondary" type="button" (click)="recarregar.emit()">
+        Recarregar para conferir
+      </button>
+    }
+    <sel-itens-do-diagnostico [diagnosticos]="atual.diagnosticos" />
+  }
+}
+<p id="descricao-da-importacao-corrigida">
+  Substitui por inteiro o documento do processo importado; o que não estiver no arquivo é removido.
+  Não publica.
+</p>
+<sel-escolha-de-documento
+  rotulo="Importar documento corrigido"
+  [bloqueada]="false"
+  [indisponivel]="indisponivel()"
+  descricao="descricao-da-importacao-corrigida"
+  (iniciada)="iniciarLeitura()"
+  (lido)="receberDocumento($event)"
+  (arquivoRecusado)="recusarArquivo($event)"
+/>

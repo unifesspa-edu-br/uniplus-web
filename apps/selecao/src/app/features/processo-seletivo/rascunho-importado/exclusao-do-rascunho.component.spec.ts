@@ -9,6 +9,7 @@ import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { aguardar } from './apoio-da-tela-de-publicacao.testing';
+import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { ExclusaoDoRascunhoComponent } from './exclusao-do-rascunho.component';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
@@ -51,12 +52,17 @@ describe('Exclusão do processo importado', () => {
       useValue: {
         estado: signal({ tipo: 'aberto', etag: '"1"' }),
         revisaoDivergente: divergente,
+        atualizando: signal(false),
+        registrarRecusa: (status: number) => {
+          if (status === 412) divergente.set(true);
+        },
       },
     };
   }
   function configurarExclusao() {
     TestBed.configureTestingModule({
       providers: [
+        DocumentoCorrigidoGuardado,
         provideRouter([]),
         provedorDoStore(),
         provedorDaLeitura(),
@@ -236,4 +242,13 @@ describe('Exclusão do processo importado', () => {
       expect(tela.root.querySelector('dialog')?.open).toBe(false);
     },
   );
+  it('impede excluir enquanto o arquivo é lido', () => {
+    const guardado = TestBed.inject(DocumentoCorrigidoGuardado);
+    guardado.iniciarLeitura();
+    const tela = montar();
+    abrir(tela);
+    expect(tela.botao.getAttribute('aria-disabled')).toBe('true');
+    expect(excluir).not.toHaveBeenCalled();
+    expect(tela.root.querySelector('dialog')?.open).toBe(false);
+  });
 });

@@ -15,6 +15,8 @@ function provedorDaLeitura(conferirRevisao: ReturnType<typeof vi.fn>) {
       estado: () => estado,
       idDoRascunho: () => 'id',
       revisaoDivergente: () => false,
+      atualizando: () => false,
+      registrarRecusa: vi.fn(),
       conferirRevisao,
     },
   };

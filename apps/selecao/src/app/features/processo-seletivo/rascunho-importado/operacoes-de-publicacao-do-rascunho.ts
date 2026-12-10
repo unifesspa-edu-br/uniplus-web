@@ -129,7 +129,7 @@ export class OperacoesDePublicacaoDoRascunho implements OperacoesDePublicacao {
   private registrarEnvio(envio: EnvioGuardado, resultado: ApiResult<unknown>): void {
     if (resultado.ok) return this.estadoDoEnvio.set({ tipo: 'aceita' });
     const problema = resultado.problem;
-    if (resultado.status === 412) this.leitura.revisaoDivergente.set(true);
+    this.leitura.registrarRecusa(resultado.status);
     this.estadoDoEnvio.set(
       publicacaoSemRespostaConclusiva(problema)
         ? { ...envio, tipo: 'sem-resposta', problema }
