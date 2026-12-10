@@ -30,14 +30,7 @@ describe('lista de espera na inscrição', () => {
   });
 
   it('mostra legenda, ajuda e alternativas sem marcação com uma oferta', async () => {
-    const anterior = inscricao(RESPONDIDA);
-    cenario.servico.inscricao = {
-      ...anterior,
-      escolhasDeCurso: {
-        ...anterior.escolhasDeCurso,
-        indicaCursoDaListaDeEspera: true,
-      },
-    };
+    cenario.servico.inscricao = inscricao({ ...RESPONDIDA, indicaCursoDaListaDeEspera: true });
     const tela = await cenario.abrir();
     const grupo = tela.querySelector('[role="radiogroup"][aria-describedby="lista-ajuda"]');
     expect(grupo?.querySelector('legend')?.textContent).toContain(

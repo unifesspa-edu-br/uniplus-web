@@ -1,6 +1,6 @@
 import type { ComprovanteDaInscricaoDto, ReciboDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { ErroMensagemSegura, executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
-import { expect } from '@playwright/test';
+import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
 import { carregarConfiguracaoAmbiente, capturarMidiaEmSucesso } from '../config/ambiente';
 import { executarEVerificarCenario } from '../cliente/assercoes-cenario';
@@ -8,7 +8,7 @@ import { entrarPelaTela } from '../cliente/entrada-tela';
 import { resolverProcessoParaExecucao } from '../cliente/processo-isolado';
 import { conferirCodigosDosTermos } from '../cliente/termos-da-tela';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
-import type { CenarioRegressao } from '../config/tipos';
+import type { CenarioRegressao, ExpectativaInscricao } from '../config/tipos';
 
 function obterCenarioObrigatorio(id: string): CenarioRegressao {
   const encontrado = carregarArquivoCenarios().cenarios.find((c) => c.id === id);
@@ -44,6 +44,34 @@ function exigirDadosDoComprovante(comprovante: ComprovanteDaInscricaoDto | null)
     );
   }
   return { numeroInscricao, hashIntegridade, cpfMascarado };
+}
+
+async function abrirMedicina(page: Page, request: APIRequestContext, testInfo: TestInfo) {
+  const config = carregarConfiguracaoAmbiente();
+  const cenario = obterCenarioObrigatorio('MOD-01-AC');
+  const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
+  await executarEVerificarCenario(request, config, cenario, testInfo);
+  await entrarPelaTela(page, {
+    url: `${config.portalBaseUrl}/inscricao/${processoId}`,
+    usuario: config.credenciais.usuarioCandidato,
+    senha: config.credenciais.senhaCandidato,
+    modo: 'portal',
+  });
+  return cenario.expectativa;
+}
+
+async function conferirTermos(page: Page, expectativa: ExpectativaInscricao): Promise<void> {
+  await page.getByRole('button', { name: /Revisão e aceite/i }).click();
+  await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
+  const termos = page.locator('article.formulario-candidato__termo:visible');
+  const codigos = await termos.evaluateAll((artigos) =>
+    artigos.map((artigo) => (artigo.getAttribute('data-campo') ?? '').split(':').pop() ?? ''),
+  );
+  conferirCodigosDosTermos(
+    codigos,
+    expectativa.termosEsperados ?? [],
+    expectativa.termosAusentes ?? [],
+  );
 }
 
 test.describe('Regressão pela tela — Inscrição completa, lista de espera, comprovante e correção', () => {
@@ -95,38 +123,12 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
     request,
   }, testInfo) => {
     await executarComMotivoSeguro(testInfo, async () => {
-      const config = carregarConfiguracaoAmbiente();
-      const cenario = obterCenarioObrigatorio('MOD-01-AC');
-      const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
-      await executarEVerificarCenario(request, config, cenario, testInfo);
-      const url = `${config.portalBaseUrl}/inscricao/${processoId}`;
-
-      await entrarPelaTela(page, {
-        url,
-        usuario: config.credenciais.usuarioCandidato,
-        senha: config.credenciais.senhaCandidato,
-        modo: 'portal',
-      });
+      const expectativa = await abrirMedicina(page, request, testInfo);
       await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
-      // Com uma só oferta não há passo de escolha: o curso aparece escrito no topo.
       await expect(page.getByText(/^Curso: Medicina/)).toBeVisible();
       await expect(page.getByRole('button', { name: /^Curso$/i })).toHaveCount(0);
-      await expect(
-        page.getByRole('radiogroup', {
-          name: /Caso não seja classificado\(a\) na 1ª chamada, em qual curso você deseja ficar na lista de espera/i,
-        }),
-      ).toHaveCount(0);
-      await page.getByRole('button', { name: /Revisão e aceite/i }).click();
-      await expect(page.getByRole('heading', { name: /Revisão e aceite/i })).toBeVisible();
-      const termos = page.locator('article.formulario-candidato__termo:visible');
-      const codigos = await termos.evaluateAll((artigos) =>
-        artigos.map((artigo) => (artigo.getAttribute('data-campo') ?? '').split(':').pop() ?? ''),
-      );
-      conferirCodigosDosTermos(
-        codigos,
-        cenario.expectativa.termosEsperados ?? [],
-        cenario.expectativa.termosAusentes ?? [],
-      );
+      await expect(page.getByRole('radiogroup', { name: /lista de espera/i })).toHaveCount(0);
+      await conferirTermos(page, expectativa);
     });
   });
 });
