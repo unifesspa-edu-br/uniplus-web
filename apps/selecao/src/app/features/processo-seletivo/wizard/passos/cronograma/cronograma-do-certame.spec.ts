@@ -77,7 +77,7 @@ describe('o que impede gravar o cronograma', () => {
     expect(problemas).toContainEqual('A fase Avaliação precisa de data e hora de início e de fim.');
   });
 
-  it('fim antes do início é recusado', () => {
+  it('deixa a API recusar o fim anterior ao início', () => {
     const invertida = fase({
       tipoFaseId: AVALIACAO.id,
       codigo: 'AVALIACAO',
@@ -87,7 +87,7 @@ describe('o que impede gravar o cronograma', () => {
 
     const problemas = problemasDe([invertida], [etapaValida], catalogoDeFases, []);
 
-    expect(problemas).toContainEqual('Na fase Avaliação, o fim não pode vir antes do início.');
+    expect(problemas).toEqual([]);
   });
 
   /**

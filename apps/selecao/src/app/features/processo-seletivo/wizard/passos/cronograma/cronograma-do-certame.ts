@@ -10,6 +10,7 @@ import {
 import { problemasDasEtapas } from './problemas-das-etapas';
 import {
   instanteDe,
+  periodoInvertido,
   violacoesDePrecedencia,
   type ViolacaoDePrecedencia,
 } from './precedencia-de-fases';
@@ -124,9 +125,6 @@ function problemasDaJanelaDaFase(
   if (faltando.length > 0) {
     problemas.push(`A fase ${nome} precisa de data e hora de ${faltando.join(' e de ')}.`);
   }
-  if (fase.inicio !== null && fase.fim !== null && Date.parse(fase.fim) < Date.parse(fase.inicio)) {
-    problemas.push(`Na fase ${nome}, o fim não pode vir antes do início.`);
-  }
   return problemas;
 }
 
@@ -151,10 +149,6 @@ function textoDaViolacao(violacao: ViolacaoDePrecedencia): string {
  * Fase sem janela declarada não é conferida: não há o que conter, e exigir data da fase por
  * causa da etapa inventaria uma obrigação que o cadastro não faz. A etapa nesse caso responde
  * só pela própria coerência.
- *
- * <b>Esta regra vive só aqui, no cliente.</b> `EtapaProcesso` não valida datas, então um
- * chamador que vá direto à API ainda consegue gravar etapa fora da janela — decisão consciente
- * de escopo, registrada como pendência.
  */
 function problemasDasJanelasDasEtapas(
   fases: readonly FaseDoCronograma[],
@@ -189,7 +183,7 @@ function problemasDaJanelaDaEtapa(
   const janela = emInstantes(etapa.inicio, etapa.fim);
   if (janela.inicio === null && janela.fim === null) return [];
   const nome = etapa.nome.trim() === '' ? 'sem nome' : `"${etapa.nome.trim()}"`;
-  if (janela.inicio !== null && janela.fim !== null && janela.fim < janela.inicio) {
+  if (periodoInvertido(etapa.inicio, etapa.fim)) {
     return [`Na etapa ${nome}, o fim não pode vir antes do início.`];
   }
   if (fase === undefined) return [];
@@ -203,6 +197,8 @@ function problemasDeJanelaForaDaFase(
   fasePorId: ReadonlyMap<string, TipoFaseDto>,
 ): readonly string[] {
   const fase = emInstantes(faseDoCronograma.inicio, faseDoCronograma.fim);
+  // O período invertido da fase é recusado pela API: barrar a etapa aqui impediria o envio.
+  if (periodoInvertido(faseDoCronograma.inicio, faseDoCronograma.fim)) return [];
   const nomeDaFase = descreverFase(faseDoCronograma, fasePorId).nome;
   return problemasDosLimitesDaJanela(nomeDaEtapa, etapa, fase, nomeDaFase);
 }

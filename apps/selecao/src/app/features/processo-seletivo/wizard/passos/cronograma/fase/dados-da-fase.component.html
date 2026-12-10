@@ -92,9 +92,7 @@
       [attr.id]="'cr-inicio-' + item.indice"
       formControlName="inicio"
       [attr.min]="pisoDeData(item.grupo.controls.inicio.value)"
-      [attr.aria-describedby]="
-        'cr-fuso-' + item.indice + (doInicio.length > 0 ? ' cr-inicio-erro-' + item.indice : '')
-      "
+      [attr.aria-describedby]="idsQueDescrevem('inicio')"
       [attr.aria-invalid]="haRecusaAtiva(doInicio) ? 'true' : null"
     />
     @if (doInicio.length > 0) {
@@ -116,8 +114,7 @@
       [attr.id]="'cr-fim-' + item.indice"
       formControlName="fim"
       [attr.min]="pisoDeData(item.grupo.controls.fim.value, item.grupo.controls.inicio.value)"
-      [attr.aria-required]="item.exigencias?.fimObrigatorio ? 'true' : null"
-      [attr.aria-describedby]="idsQueDescrevemOFim()"
+      [attr.aria-describedby]="idsQueDescrevem('fim')"
       [attr.aria-invalid]="haRecusaAtiva(doFim) ? 'true' : null"
     />
     @if (doFim.length > 0) {
@@ -134,12 +131,13 @@
     Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados.
   </p>
 }
-@if (item.exigencias !== null && !comInicio) {
-  <p class="field__hint form-grid__full" [attr.id]="'cr-sem-inicio-' + item.indice">
-    @if (comFim) {
-      O início desta fase não consta do edital: a unidade responsável o define na execução.
+@if (datasPodemFicarVazias()) {
+  <p class="field__hint form-grid__full" [attr.id]="'cr-datas-na-execucao-' + item.indice">
+    @if (item.exigencias?.fimObrigatorio) {
+      O início pode ficar vazio: a unidade responsável o define na execução. O fim pode ficar vazio
+      no rascunho, mas a publicação o exige.
     } @else {
-      A data desta fase não consta do edital: a unidade responsável a define na execução.
+      Início e fim podem ficar vazios: a unidade responsável os define na execução.
     }
   </p>
 }

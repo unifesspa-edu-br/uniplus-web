@@ -43,30 +43,25 @@
       seVazio="Sem unidade responsável"
       [valor]="item.unidade"
     />
-    @let comInicio = item.exigencias.janelaObrigatoria;
-    @let comFim = fimNaConsulta();
-    @if (comInicio) {
-      <ui-valor-em-consulta
-        rotulo="Início"
-        [valor]="edicao.dataHoraLida(item.grupo.controls.inicio.value)"
-      />
-    }
-    @if (comFim) {
-      <ui-valor-em-consulta
-        rotulo="Fim"
-        dica="Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados."
-        [valor]="edicao.dataHoraLida(item.grupo.controls.fim.value)"
-      />
-    }
-    @if (!comInicio) {
-      <p class="field__hint form-grid__full">
-        @if (comFim) {
-          O início desta fase não consta do edital: a unidade responsável o define na execução.
-        } @else {
-          A data desta fase não consta do edital: a unidade responsável a define na execução.
-        }
-      </p>
-    }
+    <ui-valor-em-consulta
+      rotulo="Início"
+      [seVazio]="
+        item.exigencias.janelaObrigatoria
+          ? 'Não informado'
+          : 'A unidade responsável define na execução'
+      "
+      [valor]="edicao.dataHoraLida(item.grupo.controls.inicio.value)"
+    />
+    <ui-valor-em-consulta
+      rotulo="Fim"
+      dica="Data e hora no horário de Belém, que é o fuso em que os prazos deste processo são contados."
+      [seVazio]="
+        item.exigencias.janelaObrigatoria || item.exigencias.fimObrigatorio
+          ? 'Não informado'
+          : 'A unidade responsável define na execução'
+      "
+      [valor]="edicao.dataHoraLida(item.grupo.controls.fim.value)"
+    />
 
     @if (item.indice > 0) {
       <ui-valor-em-consulta

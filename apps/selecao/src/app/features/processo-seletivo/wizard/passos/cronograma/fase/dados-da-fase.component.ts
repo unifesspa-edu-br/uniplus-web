@@ -66,6 +66,11 @@ export class DadosDaFaseComponent {
     fimDaFaseNaTela(this.fase().exigencias, this.fimJaVisto()),
   );
 
+  protected readonly datasPodemFicarVazias = computed(() => {
+    const { exigencias } = this.fase();
+    return exigencias !== null && !exigencias.janelaObrigatoria;
+  });
+
   private readonly estadoDaMarca = computed(() => {
     const item = this.fase();
     return {
@@ -90,13 +95,12 @@ export class DadosDaFaseComponent {
       : 'Fim';
   }
 
-  /** Os textos que descrevem o Fim: o fuso, o início definido na execução e a recusa, quando há. */
-  protected idsQueDescrevemOFim(): string {
+  /** O fuso, o aviso de datas opcionais e a recusa do campo, quando presentes. */
+  protected idsQueDescrevem(campo: 'inicio' | 'fim'): string {
     const item = this.fase();
     const ids = [`cr-fuso-${item.indice}`];
-    if (item.exigencias !== null && !campoNaTela('inicio', item.exigencias))
-      ids.push(`cr-sem-inicio-${item.indice}`);
-    if (this.recusasDoCampo(item, 'fim').length > 0) ids.push(`cr-fim-erro-${item.indice}`);
+    if (this.datasPodemFicarVazias()) ids.push(`cr-datas-na-execucao-${item.indice}`);
+    if (this.recusasDoCampo(item, campo).length > 0) ids.push(`cr-${campo}-erro-${item.indice}`);
     return ids.join(' ');
   }
 }

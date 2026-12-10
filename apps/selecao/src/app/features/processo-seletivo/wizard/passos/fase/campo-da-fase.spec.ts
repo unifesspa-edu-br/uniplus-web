@@ -171,7 +171,7 @@ describe('o Fim e o início da fase na tela', () => {
     ['período obrigatório', { janelaObrigatoria: true }, false, true],
     ['Fim obrigatório para publicar', { fimObrigatorio: true }, false, true],
     ['Fim já existente ou recusado', {}, true, true],
-    ['nenhum motivo', {}, false, false],
+    ['período opcional', {}, false, true],
   ])('o Fim aparece por %s? %s', (_motivo, parcial, haFimOuRecusa, esperado) => {
     expect(fimDaFaseNaTela(exigencias(parcial), haFimOuRecusa)).toBe(esperado);
   });
@@ -191,8 +191,9 @@ describe('o Fim e o início da fase na tela', () => {
     expect(campoNaTela('unidadeResponsavelId', null)).toBe(false);
   });
 
-  it('o início só aparece com o período obrigatório', () => {
-    expect(campoNaTela('inicio', exigencias({ fimObrigatorio: true }))).toBe(false);
+  it('o início aparece quando a fase é descrita', () => {
+    expect(campoNaTela('inicio', exigencias({ fimObrigatorio: true }))).toBe(true);
+    expect(campoNaTela('inicio', null)).toBe(false);
     expect(campoNaTela('inicio', exigencias({ janelaObrigatoria: true }))).toBe(true);
   });
 });

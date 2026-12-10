@@ -10,10 +10,10 @@ import { AjudantesDeRecusasDasFases } from './cronograma-recusas-das-fases.testi
 const SEM_PERIODO = { inicio: null, fim: null };
 const SEM_INICIO_COM_FIM = { inicio: null, fim: '2026-03-10T18:00:00-03:00' };
 const FIM_SEM_DEFINITIVO = 'uniplus.selecao.processo_seletivo.fase_sem_definitivo_sem_data_final';
-const INICIO_NA_EXECUCAO =
-  'O início desta fase não consta do edital: a unidade responsável o define na execução.';
-const DATA_NA_EXECUCAO =
-  'A data desta fase não consta do edital: a unidade responsável a define na execução.';
+const AVISO_COM_FIM_EXIGIDO =
+  'O início pode ficar vazio: a unidade responsável o define na execução. O fim pode ficar vazio no rascunho, mas a publicação o exige.';
+const AVISO_AMBOS_OPCIONAIS =
+  'Início e fim podem ficar vazios: a unidade responsável os define na execução.';
 
 describe('CronogramaPassoComponent: Fim da fase', () => {
   let componente: ContextoDoCronograma['componente'];
@@ -67,16 +67,16 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
       abrir({ produtos, ...SEM_PERIODO });
 
       expect(rotuloDoFim()).toBe('Fim (obrigatório para publicar)');
-      expect(fim()?.getAttribute('aria-required')).toBe('true');
+      expect(fim()?.getAttribute('aria-required')).toBeNull();
       expect(fim()?.value).toBe('');
     });
 
-    it('diz que o início é definido na execução quando só o Fim é indicado', () => {
+    it('avisa que a publicação exige o Fim, e que o início pode ficar vazio', () => {
       abrir({ produtos: [], ...SEM_PERIODO });
 
-      expect(nativo.querySelector('#cr-inicio-0')).toBeNull();
-      expect(nativo.querySelector('#cr-sem-inicio-0')?.textContent).toContain(INICIO_NA_EXECUCAO);
-      expect(fim()?.getAttribute('aria-describedby')).toBe('cr-fuso-0 cr-sem-inicio-0');
+      expect(nativo.querySelector('#cr-inicio-0')).not.toBeNull();
+      expect(texto()).toContain(AVISO_COM_FIM_EXIGIDO);
+      expect(fim()?.getAttribute('aria-describedby')).toBe('cr-fuso-0 cr-datas-na-execucao-0');
     });
 
     it('não marca o Fim como inválido por estar vazio: ele só é indicado', () => {
@@ -103,12 +103,12 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
   });
 
   describe('a fase publica resultado definitivo', () => {
-    it('não mostra o Fim quando a fase não o tem e o período não é obrigatório', () => {
+    it('mostra os campos vazios quando o período não é obrigatório', () => {
       abrir({ produtos: [DEFINITIVO], ...SEM_PERIODO });
 
-      expect(fim()).toBeNull();
-      expect(nativo.querySelector('#cr-inicio-0')).toBeNull();
-      expect(texto()).toContain(DATA_NA_EXECUCAO);
+      expect(fim()?.value).toBe('');
+      expect(nativo.querySelector<HTMLInputElement>('#cr-inicio-0')?.value).toBe('');
+      expect(texto()).toContain(AVISO_AMBOS_OPCIONAIS);
     });
 
     it('mostra o Fim que a fase já tem, sem indicar obrigatoriedade', () => {
@@ -117,7 +117,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
       expect(rotuloDoFim()).toBe('Fim');
       expect(fim()?.getAttribute('aria-required')).toBeNull();
       expect(fim()?.value).toBe('2026-03-10T18:00');
-      expect(texto()).toContain(INICIO_NA_EXECUCAO);
+      expect(texto()).toContain(AVISO_AMBOS_OPCIONAIS);
     });
 
     it('mantém o campo enquanto a pessoa apaga o valor', () => {
@@ -141,7 +141,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
       expect(bloco('cr-fim-erro-0')).toContain('uniplus.x');
       expect(fim()?.getAttribute('aria-invalid')).toBe('true');
       expect(fim()?.getAttribute('aria-describedby')).toBe(
-        'cr-fuso-0 cr-sem-inicio-0 cr-fim-erro-0',
+        'cr-fuso-0 cr-datas-na-execucao-0 cr-fim-erro-0',
       );
     });
   });
@@ -157,7 +157,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
 
       publicacoes().escolherPapel(0, 'DEFINITIVO');
       detectar();
-      expect(fim()).toBeNull();
+      expect(rotuloDoFim()).toBe('Fim');
 
       publicacoes().escolherPapel(0, '');
       detectar();
@@ -167,7 +167,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
     it('com mais de uma publicação, basta uma ser definitiva para dispensar a indicação', () => {
       abrir({ produtos: [PRELIMINAR, DEFINITIVO], ...SEM_PERIODO });
 
-      expect(fim()).toBeNull();
+      expect(rotuloDoFim()).toBe('Fim');
     });
 
     it('guarda o Fim já preenchido quando o definitivo passa a ser declarado', () => {
@@ -195,7 +195,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
       expect(fim()?.getAttribute('aria-describedby')).toBe('cr-fuso-0');
       expect(nativo.querySelector('#cr-inicio-0')).toBeNull();
       expect(nativo.querySelector('#cr-unidade-0')).toBeNull();
-      expect(nativo.querySelector('#cr-sem-inicio-0')).toBeNull();
+      expect(nativo.querySelector('#cr-datas-na-execucao-0')).toBeNull();
     });
 
     it('mostra a recusa do Fim, com a mensagem e o código', async () => {
