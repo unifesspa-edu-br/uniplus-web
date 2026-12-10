@@ -32,6 +32,31 @@ describe('RascunhosDeProcessosSeletivosApi', () => {
   });
   afterEach(() => controle.verify());
 
+  it('substituir envia PUT com If-Match e corpo em texto JSON', async () => {
+    const texto = '{ "nome": "Exemplo" }';
+    const chamada = firstValueFrom(
+      api.substituir('01960000-0000-7000-0000-000000000515', texto, '"2"', new HttpContext()),
+    );
+    const pedido = controle.expectOne(ROTA);
+    expect(pedido.request.method).toBe('PUT');
+    expect(pedido.request.body).toBe(texto);
+    expect(pedido.request.headers.get('If-Match')).toBe('"2"');
+    expect(pedido.request.headers.get('Accept')).toBe('application/json');
+    expect(pedido.request.headers.get('Content-Type')).toBe('application/json');
+    pedido.flush({ diagnosticos: [] });
+    await chamada;
+  });
+
+  it('substituir não envia Idempotency-Key', async () => {
+    const chamada = firstValueFrom(
+      api.substituir('01960000-0000-7000-0000-000000000515', '{}', '"2"', new HttpContext()),
+    );
+    const pedido = controle.expectOne(ROTA);
+    expect(pedido.request.headers.has('Idempotency-Key')).toBe(false);
+    pedido.flush({ diagnosticos: [] });
+    await chamada;
+  });
+
   it('lista com cursor, direção e limite e conserva o cabeçalho Link', async () => {
     const chamada = firstValueFrom(api.listar({ cursor: 'opaco', direction: 'prev', limit: 20 }));
     const pedido = controle.expectOne((requisicao) =>
