@@ -1,7 +1,7 @@
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { registrarToken } from '../relatorio/mascarar-pii';
 import { request as requisicoes, type APIRequestContext, type APIResponse } from '@playwright/test';
-import { validarHostPermitido } from '../config/ambiente';
+import { validarDestino } from '../config/ambiente';
 import type { ConfiguracaoAmbienteRegressao } from '../config/tipos';
 
 type Papel = 'admin' | 'candidato';
@@ -15,8 +15,7 @@ function dadosLogin(config: ConfiguracaoAmbienteRegressao, papel: Papel) {
 }
 
 function conferirUrl(url: string, config: ConfiguracaoAmbienteRegressao): string {
-  validarHostPermitido('Endereço de autenticação', url, config.ambiente);
-  return url;
+  return validarDestino('Endereço de autenticação', url, config.ambiente).href;
 }
 
 async function seguirRedirecionamentos(

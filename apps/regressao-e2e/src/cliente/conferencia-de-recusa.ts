@@ -1,12 +1,13 @@
-import { identificadorSeguro } from './respostas-publicacao';
+import { identificadorSeguro, identificarRecusa } from './respostas-publicacao';
 import type { ExpectativaInscricao } from '../config/tipos';
 import type { ErroEnvio, ResultadoEnvioApi } from './cliente-selecao-api';
 
 export function descreverEnvio(envio: ResultadoEnvioApi): string {
   const erros = envio.problema?.errors ?? [];
-  const lista = erros.map(
-    (erro) => `campo ${identificadorSeguro(erro.field)}, código ${identificadorSeguro(erro.code)}`,
-  );
+  const lista = erros.map((erro) => {
+    const { campo, codigo } = identificarRecusa(erro);
+    return `campo ${campo}, código ${codigo}`;
+  });
   if (lista.length === 0 && envio.problema?.code)
     lista.push(`código ${identificadorSeguro(envio.problema.code)}`);
   return `HTTP ${envio.status}; recusas: ${lista.join('; ') || 'nenhuma'}`;

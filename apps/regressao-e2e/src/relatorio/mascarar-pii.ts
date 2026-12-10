@@ -1,3 +1,4 @@
+import { formatCpfProgressive } from '@uniplus/shared-utils';
 import { escapeRegExp, identidadeDoToken, mascararDocumentos } from '@uniplus/shared-e2e';
 const PADRAO_BEARER = /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
 const PADRAO_JWT = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g;
@@ -35,8 +36,7 @@ function registrarIdentidade(chave: string, valor: string): void {
   if (chave === 'cpf') {
     const digitos = valor.replace(/\D/g, '');
     registrarValorSensivel(digitos);
-    if (digitos.length === 11)
-      registrarValorSensivel(digitos.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'));
+    if (digitos.length === 11) registrarValorSensivel(formatCpfProgressive(digitos));
   }
 }
 

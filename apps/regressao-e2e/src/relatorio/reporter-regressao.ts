@@ -9,7 +9,7 @@ import type {
 } from '@playwright/test/reporter';
 import type { RegistroRelatorioCaso } from '../config/tipos';
 import { higienizarTextoRelatorio } from './mascarar-pii';
-import { normalizarAmbiente } from '../config/ambiente';
+import { lerAmbiente } from '../config/ambiente';
 import { DIRETORIO_SAIDA } from '../config/caminhos';
 import { ANOTACAO_RESUMO, type ResumoCenario } from './resumo-cenario';
 import { ANOTACAO_MOTIVO_SEGURO } from './erro-mensagem-segura';
@@ -79,7 +79,7 @@ function montarMarkdown(ambiente: string, itens: readonly RegistroRelatorioCaso[
 }
 
 function ambienteDoRelatorio(): string {
-  return higienizarTextoRelatorio(normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']));
+  return higienizarTextoRelatorio(lerAmbiente());
 }
 
 export default class ReporterRegressao implements Reporter {

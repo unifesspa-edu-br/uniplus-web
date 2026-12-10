@@ -1,10 +1,11 @@
+import { conferirCodigosDosTermos } from './termos-da-tela';
 import { ORDEM_LISTA_DE_ESPERA } from '../config/tipos';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import { expect, type APIRequestContext, type TestInfo } from '@playwright/test';
 import { carregarConfiguracaoAmbiente } from '../config/ambiente';
 import { executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
-import { executarCenarioViaApi } from './execucao-cenario';
-import type { CenarioRegressao } from '../config/tipos';
+import { codigosDasModalidades, executarCenarioViaApi } from './execucao-cenario';
+import type { CenarioRegressao, ConfiguracaoAmbienteRegressao } from '../config/tipos';
 import type { ResultadoCenarioExecutado } from './execucao-cenario';
 import { descreverEnvio, recusaEsperada } from './conferencia-de-recusa';
 
@@ -40,7 +41,7 @@ function verificarModalidades(cenario: CenarioRegressao, exec: ResultadoCenarioE
     return;
   }
   const ordenadas = [...esperadas].sort();
-  const daAvaliacao = exec.avaliacao.modalidades?.itens.map((m) => m.codigo) ?? [];
+  const daAvaliacao = codigosDasModalidades(exec.avaliacao);
   expect(listasIguais(daAvaliacao, ordenadas), 'Modalidades da avaliação divergentes.').toBe(true);
   const primeiraOpcao = exec.comprovante?.escolhasDeCurso?.opcoesDeCurso.find((o) => o.ordem === 1);
   const doComprovante = primeiraOpcao?.modalidades?.map((m) => m.codigo) ?? [];
@@ -66,12 +67,11 @@ function verificarListaDeEspera(cenario: CenarioRegressao, exec: ResultadoCenari
 }
 
 function verificarTermos(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
-  for (const codigo of cenario.expectativa.termosEsperados ?? []) {
-    expect(exec.termosAceitosGravados.includes(codigo)).toBe(true);
-  }
-  for (const codigo of cenario.expectativa.termosAusentes ?? []) {
-    expect(exec.termosAceitosGravados.includes(codigo)).toBe(false);
-  }
+  conferirCodigosDosTermos(
+    exec.termosAceitosGravados,
+    cenario.expectativa.termosEsperados ?? [],
+    cenario.expectativa.termosAusentes ?? [],
+  );
 }
 
 function verificarRecusa(cenario: CenarioRegressao, exec: ResultadoCenarioExecutado): void {
@@ -116,6 +116,17 @@ function conferirRecusa(cenario: CenarioRegressao, exec: ResultadoCenarioExecuta
   }
 }
 
+export async function executarEVerificarCenario(
+  request: APIRequestContext,
+  config: ConfiguracaoAmbienteRegressao,
+  cenario: CenarioRegressao,
+  testInfo: TestInfo,
+): Promise<ResultadoCenarioExecutado> {
+  const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
+  verificarResultadoDoCenario(cenario, executado);
+  return executado;
+}
+
 export async function executarEConferirCenario(
   request: APIRequestContext,
   cenario: CenarioRegressao,
@@ -123,7 +134,6 @@ export async function executarEConferirCenario(
 ): Promise<void> {
   await executarComMotivoSeguro(testInfo, async () => {
     const config = carregarConfiguracaoAmbiente();
-    const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-    verificarResultadoDoCenario(cenario, executado);
+    await executarEVerificarCenario(request, config, cenario, testInfo);
   });
 }

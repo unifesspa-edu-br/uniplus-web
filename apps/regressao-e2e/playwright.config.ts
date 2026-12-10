@@ -3,15 +3,19 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 import * as path from 'node:path';
 import { DIRETORIO_SAIDA } from './src/config/caminhos';
-import { argumentoResolucaoHosts, normalizarAmbiente } from './src/config/ambiente';
+import {
+  argumentoResolucaoHosts,
+  lerAmbiente,
+  capturarMidiaEmSucesso,
+} from './src/config/ambiente';
 
 const diretorioSaida = path.join(workspaceRoot, DIRETORIO_SAIDA);
 const caminhoReporterRegressao = path.join(
   workspaceRoot,
   'apps/regressao-e2e/src/relatorio/reporter-regressao.ts',
 );
-const ambiente = normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']);
-const capturarMidiaEmSucesso = process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true';
+const ambiente = lerAmbiente();
+const capturarMidia = capturarMidiaEmSucesso();
 
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src/specs' }),
@@ -23,8 +27,8 @@ export default defineConfig({
   use: {
     trace: 'off',
     serviceWorkers: 'block',
-    screenshot: capturarMidiaEmSucesso ? 'on' : 'off',
-    video: capturarMidiaEmSucesso ? 'on' : 'off',
+    screenshot: capturarMidia ? 'on' : 'off',
+    video: capturarMidia ? 'on' : 'off',
   },
   projects: [
     {

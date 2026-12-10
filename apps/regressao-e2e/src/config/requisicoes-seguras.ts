@@ -8,8 +8,8 @@ import {
   type Browser,
   type BrowserContext,
 } from '@playwright/test';
-import { carregarConfiguracaoAmbiente, normalizarAmbiente } from './ambiente';
-import { iniciarProxySeguro, validarDestinoDoProxy } from './proxy-seguro';
+import { carregarConfiguracaoAmbiente, lerAmbiente, validarDestinoDaTela } from './ambiente';
+import { iniciarProxySeguro } from './proxy-seguro';
 import type { AmbienteRegressao } from './tipos';
 import { ANOTACAO_DESTINO_RECUSADO } from '../relatorio/reporter-regressao';
 
@@ -22,7 +22,7 @@ function registrarRecusaDeDestino(): void {
 export async function protegerRequisicao(route: Route, ambiente: AmbienteRegressao): Promise<void> {
   try {
     const url = route.request().url();
-    validarDestinoDoProxy(url, ambiente);
+    validarDestinoDaTela(url, ambiente);
   } catch {
     registrarRecusaDeDestino();
     await route.abort('blockedbyclient');
@@ -57,7 +57,7 @@ function iniciarNavegadorComProxy(
   });
 }
 
-async function usarNavegadorComProxy(
+export async function usarNavegadorComProxy(
   playwright: PlaywrightWorkerArgs['playwright'],
   launchOptions: LaunchOptions,
   servidor: string,
@@ -73,11 +73,8 @@ async function usarNavegadorComProxy(
 
 export const test = base.extend<{ higienizarFalhas: void }>({
   browser: [
-    async ({ playwright, launchOptions }, use, workerInfo) => {
-      const ambiente =
-        workerInfo.project.name === 'guardas-locais'
-          ? 'local'
-          : normalizarAmbiente(process.env['REGRESSAO_AMBIENTE']);
+    async ({ playwright, launchOptions }, use) => {
+      const ambiente = lerAmbiente();
       const proxy = await iniciarProxySeguro(ambiente, registrarRecusaDeDestino);
       try {
         await usarNavegadorComProxy(playwright, launchOptions, proxy.servidor, use);

@@ -9,38 +9,53 @@ import type {
 const AMBIENTES_PROIBIDOS = ['prd', 'prod', 'producao', 'produção', 'production'];
 export const HOST_PROXY_LOCAL = '127.0.0.1';
 
+const ORIGENS_PADRAO = {
+  local: {
+    api: 'http://localhost:5000',
+    portal: 'http://localhost:4202',
+    oidc: 'http://localhost:8080',
+    arquivos: 'http://localhost:9000',
+  },
+  hml: {
+    api: 'https://uniplus-api-hml.unifesspa.edu.br',
+    portal: 'https://uniplus-hml.unifesspa.edu.br',
+    oidc: 'https://uniplus-oidc-hml.unifesspa.edu.br',
+    arquivos: 'https://uniplus-arquivos-hml.unifesspa.edu.br',
+    geo: 'https://geo-api-hml.unifesspa.edu.br',
+  },
+} as const;
+
 const HOSTS_PERMITIDOS_POR_AMBIENTE: Readonly<Record<AmbienteRegressao, readonly string[]>> = {
   local: ['localhost', '127.0.0.1', '[::1]'],
-  hml: [
-    'uniplus-api-hml.unifesspa.edu.br',
-    'uniplus-hml.unifesspa.edu.br',
-    'uniplus-oidc-hml.unifesspa.edu.br',
-    'uniplus-arquivos-hml.unifesspa.edu.br',
-    'geo-api-hml.unifesspa.edu.br',
-  ],
+  hml: Object.values(ORIGENS_PADRAO.hml).map((origem) => new URL(origem).hostname),
 };
 
 const PADROES_AMBIENTE = {
   local: {
-    apiBaseUrl: 'http://localhost:5000',
-    portalBaseUrl: 'http://localhost:4202',
-    oidcIssuerUrl: 'http://localhost:8080/realms/unifesspa',
-    oidcClientId: 'uniplus-instalacao-roteiros',
+    apiBaseUrl: ORIGENS_PADRAO.local.api,
+    portalBaseUrl: ORIGENS_PADRAO.local.portal,
+    oidcIssuerUrl: `${ORIGENS_PADRAO.local.oidc}/realms/unifesspa`,
   },
   hml: {
-    apiBaseUrl: 'https://uniplus-api-hml.unifesspa.edu.br',
-    portalBaseUrl: 'https://uniplus-hml.unifesspa.edu.br/portal',
-    oidcIssuerUrl: 'https://uniplus-oidc-hml.unifesspa.edu.br/auth/realms/unifesspa',
-    oidcClientId: 'uniplus-instalacao-roteiros',
+    apiBaseUrl: ORIGENS_PADRAO.hml.api,
+    portalBaseUrl: `${ORIGENS_PADRAO.hml.portal}/portal`,
+    oidcIssuerUrl: `${ORIGENS_PADRAO.hml.oidc}/auth/realms/unifesspa`,
   },
 } as const;
 
-const CHAVES_CREDENCIAIS = [
-  'REGRESSAO_ADMIN_USUARIO',
-  'REGRESSAO_ADMIN_SENHA',
-  'REGRESSAO_CANDIDATO_USUARIO',
-  'REGRESSAO_CANDIDATO_SENHA',
-] as const;
+const VARIAVEL_DO_SERVICO: Record<keyof typeof ORIGENS_PADRAO.local, string> = {
+  api: 'REGRESSAO_API_URL',
+  portal: 'REGRESSAO_PORTAL_URL',
+  oidc: 'REGRESSAO_OIDC_ISSUER_URL',
+  arquivos: 'REGRESSAO_ARQUIVOS_URL',
+};
+
+const CHAVES_CREDENCIAIS = {
+  usuarioAdmin: 'REGRESSAO_ADMIN_USUARIO',
+  senhaAdmin: 'REGRESSAO_ADMIN_SENHA',
+  usuarioCandidato: 'REGRESSAO_CANDIDATO_USUARIO',
+  senhaCandidato: 'REGRESSAO_CANDIDATO_SENHA',
+} as const;
 
 function lerVariavel(env: NodeJS.ProcessEnv, chave: string): string {
   return (env[chave] ?? '').trim();
@@ -59,6 +74,14 @@ export function normalizarAmbiente(valorBruto: string | undefined): AmbienteRegr
   throw new Error(
     `Ambiente inválido "${valorBruto ?? ''}". Use REGRESSAO_AMBIENTE=local ou REGRESSAO_AMBIENTE=hml.`,
   );
+}
+
+export function lerAmbiente(env: NodeJS.ProcessEnv = process.env): AmbienteRegressao {
+  return normalizarAmbiente(env['REGRESSAO_AMBIENTE']);
+}
+
+export function capturarMidiaEmSucesso(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true';
 }
 
 export function argumentoResolucaoHosts(ambiente: AmbienteRegressao): string {
@@ -87,18 +110,84 @@ export function validarHostPermitido(
   }
 }
 
+function enderecoConfigurado(
+  env: NodeJS.ProcessEnv,
+  servico: keyof typeof VARIAVEL_DO_SERVICO,
+  padrao: string,
+): string {
+  return lerVariavel(env, VARIAVEL_DO_SERVICO[servico]) || padrao;
+}
+
+function origemLocal(servico: keyof typeof VARIAVEL_DO_SERVICO, env: NodeJS.ProcessEnv): string {
+  const endereco = enderecoConfigurado(env, servico, ORIGENS_PADRAO.local[servico]);
+  return urlConferida('Origem', VARIAVEL_DO_SERVICO[servico], endereco, 'local').origin;
+}
+
+function exigirUrlValida(nome: string, url: URL): void {
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
+    throw new Error(`${nome}: destino inválido.`);
+}
+
+function urlConferida(
+  nome: string,
+  nomeHost: string,
+  endereco: string,
+  ambiente: AmbienteRegressao,
+): URL {
+  const url = new URL(endereco.trim());
+  exigirUrlValida(nome, url);
+  validarHostPermitido(nomeHost, url.href, ambiente);
+  return url;
+}
+
+export function origensPermitidas(
+  ambiente: AmbienteRegressao,
+  env: NodeJS.ProcessEnv = process.env,
+): Set<string> {
+  if (ambiente === 'hml') return new Set(Object.values(ORIGENS_PADRAO.hml));
+  const servicos = Object.keys(ORIGENS_PADRAO.local) as (keyof typeof ORIGENS_PADRAO.local)[];
+  return new Set(servicos.map((servico) => origemLocal(servico, env)));
+}
+
+function montarDestino(origem: string, destino: URL): URL {
+  const resultado = new URL(origem);
+  resultado.pathname = destino.pathname;
+  resultado.search = destino.search;
+  return resultado;
+}
+
+export function validarDestino(
+  nome: string,
+  url: string,
+  ambiente: AmbienteRegressao,
+  origens: ReadonlySet<string> = origensPermitidas(ambiente),
+): URL {
+  const destino = urlConferida(nome, nome, url, ambiente);
+  const origem = [...origens].find((permitida) => permitida === destino.origin);
+  if (!origem) throw new Error(`${nome}: origem não autorizada.`);
+  return montarDestino(origem, destino);
+}
+
+export function validarDestinoDaTela(
+  url: string,
+  ambiente: AmbienteRegressao,
+  origens?: ReadonlySet<string>,
+): URL {
+  return validarDestino('Destino da tela', url, ambiente, origens);
+}
+
 function exigirCredenciais(env: NodeJS.ProcessEnv): CredenciaisRegressao {
-  const faltantes = CHAVES_CREDENCIAIS.filter((chave) => !lerVariavel(env, chave));
+  const faltantes = Object.values(CHAVES_CREDENCIAIS).filter((chave) => !lerVariavel(env, chave));
   if (faltantes.length > 0) {
     throw new Error(
       `Faltam as credenciais das pessoas de teste nas variáveis de ambiente: ${faltantes.join(', ')}.`,
     );
   }
   return {
-    usuarioAdmin: lerVariavel(env, 'REGRESSAO_ADMIN_USUARIO'),
-    senhaAdmin: lerVariavel(env, 'REGRESSAO_ADMIN_SENHA'),
-    usuarioCandidato: lerVariavel(env, 'REGRESSAO_CANDIDATO_USUARIO'),
-    senhaCandidato: lerVariavel(env, 'REGRESSAO_CANDIDATO_SENHA'),
+    usuarioAdmin: lerVariavel(env, CHAVES_CREDENCIAIS.usuarioAdmin),
+    senhaAdmin: lerVariavel(env, CHAVES_CREDENCIAIS.senhaAdmin),
+    usuarioCandidato: lerVariavel(env, CHAVES_CREDENCIAIS.usuarioCandidato),
+    senhaCandidato: lerVariavel(env, CHAVES_CREDENCIAIS.senhaCandidato),
   };
 }
 
@@ -113,20 +202,22 @@ function resolverModo(env: NodeJS.ProcessEnv): ModoEProcessos {
 
 function resolverUrls(ambiente: AmbienteRegressao, env: NodeJS.ProcessEnv) {
   const padroes = PADROES_AMBIENTE[ambiente];
-  const apiBaseUrl = lerVariavel(env, 'REGRESSAO_API_URL') || padroes.apiBaseUrl;
-  const portalBaseUrl = lerVariavel(env, 'REGRESSAO_PORTAL_URL') || padroes.portalBaseUrl;
-  const oidcIssuerUrl = lerVariavel(env, 'REGRESSAO_OIDC_ISSUER_URL') || padroes.oidcIssuerUrl;
-  validarHostPermitido('REGRESSAO_API_URL', apiBaseUrl, ambiente);
-  validarHostPermitido('REGRESSAO_PORTAL_URL', portalBaseUrl, ambiente);
-  validarHostPermitido('REGRESSAO_OIDC_ISSUER_URL', oidcIssuerUrl, ambiente);
-  const oidcClientId = lerVariavel(env, 'REGRESSAO_OIDC_CLIENT_ID') || padroes.oidcClientId;
+  const apiBaseUrl = enderecoConfigurado(env, 'api', padroes.apiBaseUrl);
+  const portalBaseUrl = enderecoConfigurado(env, 'portal', padroes.portalBaseUrl);
+  const oidcIssuerUrl = enderecoConfigurado(env, 'oidc', padroes.oidcIssuerUrl);
+  const origens = origensPermitidas(ambiente, env);
+  validarDestino(VARIAVEL_DO_SERVICO.api, apiBaseUrl, ambiente, origens);
+  validarDestino(VARIAVEL_DO_SERVICO.portal, portalBaseUrl, ambiente, origens);
+  validarDestino(VARIAVEL_DO_SERVICO.oidc, oidcIssuerUrl, ambiente, origens);
+  const oidcClientId =
+    lerVariavel(env, 'REGRESSAO_OIDC_CLIENT_ID') || 'uniplus-instalacao-roteiros';
   return { apiBaseUrl, portalBaseUrl, oidcIssuerUrl, oidcClientId };
 }
 
 export function carregarConfiguracaoAmbiente(
   env: NodeJS.ProcessEnv = process.env,
 ): ConfiguracaoAmbienteRegressao {
-  const ambiente = normalizarAmbiente(env['REGRESSAO_AMBIENTE']);
+  const ambiente = lerAmbiente(env);
   const urls = resolverUrls(ambiente, env);
   const credenciais = exigirCredenciais(env);
   const modoInfo = resolverModo(env);

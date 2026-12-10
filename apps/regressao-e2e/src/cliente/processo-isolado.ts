@@ -1,3 +1,5 @@
+import { cabecalhosLeitura, cabecalhosEscrita } from './cabecalhos';
+import { exigirEtag } from '@uniplus/shared-e2e';
 import { DIRETORIO_SAIDA } from '../config/caminhos';
 import { ErroMensagemSegura } from '../relatorio/erro-mensagem-segura';
 import * as crypto from 'node:crypto';
@@ -39,12 +41,10 @@ function dadosPublicacao(documentoEditalId: string) {
 }
 
 async function obterEtag(request: APIRequestContext, url: string, token: string): Promise<string> {
-  const leitura = await request.get(url, { headers: { Authorization: `Bearer ${token}` } });
+  const leitura = await request.get(url, { headers: cabecalhosLeitura(token) });
   if (!leitura.ok())
     throw new ErroMensagemSegura(`Falha ao ler rascunho: HTTP ${leitura.status()}.`);
-  const etag = leitura.headers()['etag'];
-  if (!etag) throw new ErroMensagemSegura('Rascunho sem ETag.');
-  return etag;
+  return exigirEtag(leitura.headers()['etag'], () => new ErroMensagemSegura('Rascunho sem ETag.'));
 }
 
 async function publicarRascunho(
@@ -53,10 +53,9 @@ async function publicarRascunho(
   token: string,
   documentoId: string,
 ): Promise<void> {
-  const headers = { Authorization: `Bearer ${token}` };
   const etag = await obterEtag(request, url, token);
   const resposta = await request.post(`${url}/publicacao`, {
-    headers: { ...headers, 'If-Match': etag, 'Idempotency-Key': crypto.randomUUID() },
+    headers: cabecalhosEscrita(token, undefined, etag),
     data: dadosPublicacao(documentoId),
   });
   await conferirResposta(resposta, 'Falha ao publicar processo');
@@ -78,7 +77,7 @@ async function criarRascunho(
   edital: EditalAlvo,
 ): Promise<string> {
   const documento = prepararDocumentoDoEdital(edital);
-  const headers = { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() };
+  const headers = cabecalhosEscrita(token);
   const resposta = await request.post(url, { headers, data: documento });
   const corpo = await conferirResposta(resposta, 'Falha ao criar rascunho');
   if (typeof corpo['id'] !== 'string')

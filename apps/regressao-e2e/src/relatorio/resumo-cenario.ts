@@ -1,9 +1,10 @@
+import type { RegistroRelatorioCaso } from '../config/tipos';
+
 export const ANOTACAO_RESUMO = 'regressao-resumo';
 
-export interface ResumoCenario {
-  readonly envio?: string;
-  readonly modalidadesGravadas?: readonly string[];
-  readonly fadaGravado?: boolean | null;
-  readonly listaDeEsperaGravada?: string | null;
-  readonly termosAceitos?: readonly string[];
-}
+export type ResumoCenario = Partial<
+  Pick<
+    RegistroRelatorioCaso,
+    'modalidadesGravadas' | 'fadaGravado' | 'listaDeEsperaGravada' | 'termosAceitos'
+  >
+> & { readonly envio?: string };

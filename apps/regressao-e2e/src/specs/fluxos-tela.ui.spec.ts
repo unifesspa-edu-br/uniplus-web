@@ -1,12 +1,10 @@
 import type { ComprovanteDaInscricaoDto, ReciboDaInscricaoDto } from '@uniplus/shared-data/selecao';
-import { escapeRegExp, keycloakLogin } from '@uniplus/shared-e2e';
 import { ErroMensagemSegura, executarComMotivoSeguro } from '../relatorio/erro-mensagem-segura';
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { test } from '../config/requisicoes-seguras';
-import { carregarConfiguracaoAmbiente } from '../config/ambiente';
-import { verificarResultadoDoCenario } from '../cliente/assercoes-cenario';
-import { PRAZO_LOGIN_MS } from '../cliente/modelo-publicacao-tela';
-import { executarCenarioViaApi } from '../cliente/execucao-cenario';
+import { carregarConfiguracaoAmbiente, capturarMidiaEmSucesso } from '../config/ambiente';
+import { executarEVerificarCenario } from '../cliente/assercoes-cenario';
+import { entrarPelaTela } from '../cliente/entrada-tela';
 import { resolverProcessoParaExecucao } from '../cliente/processo-isolado';
 import { conferirCodigosDosTermos } from '../cliente/termos-da-tela';
 import { carregarArquivoCenarios } from '../dados/carregar-cenarios';
@@ -48,27 +46,6 @@ function exigirDadosDoComprovante(comprovante: ComprovanteDaInscricaoDto | null)
   return { numeroInscricao, hashIntegridade, cpfMascarado };
 }
 
-async function autenticarNoPortal(
-  page: Page,
-  usuario: string,
-  senha: string,
-  urlDestino: string,
-): Promise<void> {
-  await page.goto(urlDestino);
-  const campoUsuario = page.locator('#username');
-  const autenticado = page.getByRole('heading', { level: 1, name: /^(Inscrição|Comprovante)/i });
-  const destino = new RegExp(escapeRegExp(urlDestino));
-  await expect(campoUsuario.or(autenticado).first()).toBeVisible();
-  const precisaLogin = await campoUsuario.isVisible();
-  if (precisaLogin) {
-    await keycloakLogin(page, usuario, senha, {
-      expectRedirectTo: destino,
-      prazoMs: PRAZO_LOGIN_MS,
-    });
-  }
-  await expect(page).toHaveURL(destino);
-}
-
 test.describe('Regressão pela tela — Inscrição completa, lista de espera, comprovante e correção', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -80,18 +57,17 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       const config = carregarConfiguracaoAmbiente();
       const cenario = obterCenarioObrigatorio('ESP-01-PSR-DUAS-OPCOES-SEGUNDA');
       const processoId = await resolverProcessoParaExecucao(request, config, 'PSR_2027');
-      const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-      verificarResultadoDoCenario(cenario, executado);
+      const executado = await executarEVerificarCenario(request, config, cenario, testInfo);
       const { inscricaoId, numeroDoComprovante } = exigirRecibo(executado.envio.recibo, cenario.id);
       const dadosComprovante = exigirDadosDoComprovante(executado.comprovante);
 
       const urlComprovante = `${config.portalBaseUrl}/inscricao/comprovante/${inscricaoId}/${numeroDoComprovante}`;
-      await autenticarNoPortal(
-        page,
-        config.credenciais.usuarioCandidato,
-        config.credenciais.senhaCandidato,
-        urlComprovante,
-      );
+      await entrarPelaTela(page, {
+        url: urlComprovante,
+        usuario: config.credenciais.usuarioCandidato,
+        senha: config.credenciais.senhaCandidato,
+        modo: 'portal',
+      });
       await expect(page.getByRole('heading', { level: 1, name: /Comprovante/i })).toBeVisible();
       await expect(page.getByText(dadosComprovante.numeroInscricao)).toBeVisible();
       await expect(page.getByText(dadosComprovante.hashIntegridade)).toBeVisible();
@@ -100,7 +76,7 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       ).toBeVisible();
       await expect(page.getByText(/Lista de espera/i)).toBeVisible();
       await expect(page.getByRole('button', { name: /Imprimir comprovante/i })).toBeVisible();
-      if (process.env['REGRESSAO_CAPTURAR_MIDIA_SUCESSO'] === 'true') {
+      if (capturarMidiaEmSucesso()) {
         await testInfo.attach('comprovante-psr-2027', {
           body: await page.screenshot({ fullPage: true }),
           contentType: 'image/png',
@@ -122,16 +98,15 @@ test.describe('Regressão pela tela — Inscrição completa, lista de espera, c
       const config = carregarConfiguracaoAmbiente();
       const cenario = obterCenarioObrigatorio('MOD-01-AC');
       const processoId = await resolverProcessoParaExecucao(request, config, 'MEDICINA_2027');
-      const executado = await executarCenarioViaApi(request, config, cenario, testInfo);
-      verificarResultadoDoCenario(cenario, executado);
+      await executarEVerificarCenario(request, config, cenario, testInfo);
       const url = `${config.portalBaseUrl}/inscricao/${processoId}`;
 
-      await autenticarNoPortal(
-        page,
-        config.credenciais.usuarioCandidato,
-        config.credenciais.senhaCandidato,
+      await entrarPelaTela(page, {
         url,
-      );
+        usuario: config.credenciais.usuarioCandidato,
+        senha: config.credenciais.senhaCandidato,
+        modo: 'portal',
+      });
       await expect(page.getByRole('heading', { level: 1, name: /Inscrição/i })).toBeVisible();
       // Com uma só oferta não há passo de escolha: o curso aparece escrito no topo.
       await expect(page.getByText(/^Curso: Medicina/)).toBeVisible();

@@ -43,6 +43,10 @@ export interface ResultadoCenarioExecutado {
   readonly termosAceitosGravados: readonly string[];
 }
 
+export function codigosDasModalidades(avaliacao: AvaliacaoDaInscricaoDto): string[] {
+  return avaliacao.modalidades?.itens.map((item) => item.codigo) ?? [];
+}
+
 function resolverOfertasDoCenario(
   cenario: CenarioRegressao,
   ofertas: readonly OfertaDoProcesso[],
@@ -89,7 +93,7 @@ function avaliarTermos(
   respostas: Readonly<Record<string, ValorJson>>,
 ) {
   if (!form.formulario) throw new ErroMensagemSegura('Formulário não apresentado.');
-  const modalidades = avaliacao.modalidades?.itens.map((item) => item.codigo) ?? [];
+  const modalidades = codigosDasModalidades(avaliacao);
   return avaliarRegrasDoFormulario(form.formulario, { ...respostas }, { MODALIDADE: modalidades });
 }
 
@@ -133,8 +137,7 @@ function descreverListaGravada(comprovante: ComprovanteDaInscricaoDto | null): s
 }
 
 export function registrarResumo(testInfo: TestInfo, executado: ResultadoCenarioExecutado): void {
-  const modalidades =
-    executado.avaliacao.modalidades?.itens.map((m) => higienizarTextoRelatorio(m.codigo)) ?? [];
+  const modalidades = codigosDasModalidades(executado.avaliacao).map(higienizarTextoRelatorio);
   const resumo: ResumoCenario = {
     envio: descreverEnvio(executado.envio),
     modalidadesGravadas: modalidades,
