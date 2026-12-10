@@ -1459,6 +1459,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/rascunhos-de-processos-seletivos/{id}/cadastro": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["CadastrarProcessoDoRascunho"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/rascunhos-de-processos-seletivos/{id}/publicacao": {
         readonly parameters: {
             readonly query?: never;
@@ -7558,6 +7574,10 @@ export interface components {
             readonly regraVersao: string;
             readonly alvo?: null | components["schemas"]["AlvoDoProcedimentoDeRecursoInput"];
         };
+        readonly ProcessoCadastradoDoRascunhoResponse: {
+            /** Format: uuid */
+            readonly id: string;
+        };
         readonly ProcessoDaInscricaoDto: {
             /** Format: uuid */
             readonly id: string;
@@ -7598,6 +7618,7 @@ export interface components {
             readonly regrasDeComprovacao: readonly components["schemas"]["RegraDeComprovacaoDto"][];
             readonly referenciaTemporalDados: null | components["schemas"]["ReferenciaTemporalDadosDto"];
             readonly regrasDerivacao: readonly components["schemas"]["ConfiguracaoDerivacaoDto"][];
+            readonly derivacoesDaOferta: readonly components["schemas"]["ConfiguracaoDerivacaoDto"][];
             readonly formularios: readonly components["schemas"]["FormularioDto"][];
             readonly opcoesDosDados: readonly components["schemas"]["OpcoesDoDadoDto"][];
             readonly configuracaoDivulgacao: null | components["schemas"]["ConfiguracaoDivulgacaoDto"];
@@ -17297,7 +17318,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description O rascunho já foi publicado e virou o processo seletivo de mesmo identificador (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado). */
+            /** @description O rascunho já virou processo de mesmo identificador, publicado (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado) ou em rascunho (uniplus.selecao.rascunho_de_processo_seletivo.ja_cadastrado). */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -17410,7 +17431,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description O rascunho já foi publicado e virou o processo seletivo de mesmo identificador (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado). */
+            /** @description O rascunho já virou processo de mesmo identificador, publicado (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado) ou em rascunho (uniplus.selecao.rascunho_de_processo_seletivo.ja_cadastrado). */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -17606,6 +17627,118 @@ export interface operations {
             };
         };
     };
+    readonly CadastrarProcessoDoRascunho: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    /** @description Endereço do processo criado. */
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["ProcessoCadastradoDoRascunhoResponse"];
+                    readonly "application/json": components["schemas"]["ProcessoCadastradoDoRascunhoResponse"];
+                    readonly "text/json": components["schemas"]["ProcessoCadastradoDoRascunhoResponse"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O rascunho já virou processo publicado (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado) ou em rascunho (uniplus.selecao.rascunho_de_processo_seletivo.ja_cadastrado), o identificador legível está em uso ou há conflito de idempotência. */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly PublicarRascunhoDeProcessoSeletivo: {
         readonly parameters: {
             readonly query?: never;
@@ -17677,7 +17810,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description O rascunho já virou processo (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado), o identificador legível já é de outro certame (uniplus.selecao.processo_seletivo.identificador_legivel_em_uso), o objeto já tem ato vivo do tipo ou outra requisição com a mesma Idempotency-Key ainda está em processamento. */
+            /** @description O rascunho já virou processo (uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado ou uniplus.selecao.rascunho_de_processo_seletivo.ja_cadastrado), o identificador legível já é de outro certame (uniplus.selecao.processo_seletivo.identificador_legivel_em_uso), o objeto já tem ato vivo do tipo ou outra requisição com a mesma Idempotency-Key ainda está em processamento. */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
