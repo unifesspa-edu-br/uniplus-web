@@ -229,7 +229,9 @@ async function confirmarExclusao(pagina: Page, nome: string, id: string) {
   const listagem = esperarListagem(pagina);
   await pagina.keyboard.press('Enter');
   await expect(pagina).toHaveURL(/\/processo-seletivo$/);
-  await expect(pagina.getByText('Processo importado excluído.', { exact: true })).toBeVisible();
+  const aviso = pagina.getByTestId('notification-host-title');
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toHaveText('Processo importado excluído.');
   await conferirExclusaoNaLista(pagina, nome, id, await listagem);
 }
 
@@ -251,7 +253,7 @@ async function importarCorrecao(pagina: Page, texto: string, id: string): Promis
 }
 
 async function conferirRascunhoNaoPublicado(pagina: Page, id: string): Promise<void> {
-  await expect(pagina.getByText('Rascunho', { exact: true })).toBeVisible();
+  await expect(pagina.locator('.badge').filter({ hasText: /^Rascunho$/ })).toBeVisible();
   await expect(pagina.getByRole('button', { name: 'Publicar', exact: true })).toBeVisible();
   expect((await chamarApi(PESSOA, 'GET', `${rascunhos}/${id}`)).status).toBe(200);
   expect((await chamarApi(PESSOA, 'GET', `/api/selecao/processos-seletivos/${id}`)).status).toBe(

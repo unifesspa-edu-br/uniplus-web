@@ -87,6 +87,7 @@ test('abre e cancela a exclusão usando somente o teclado @ds', async ({ page },
 
 async function escolherDocumentoCorrigidoPeloTeclado(page: Page) {
   const importar = botaoImportarDocumentoCorrigido(page);
+  await expect(importar).toBeEnabled();
   await tabularAte(page, importar);
   await conferirFocoVisivel(page);
   await page.keyboard.press('Tab');
