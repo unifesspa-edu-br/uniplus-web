@@ -11,7 +11,7 @@ export type GrupoAreaEnemDto = components['schemas']['GrupoAreaEnemDto'];
 /**
  * Cliente Angular standalone do vocabulário fechado de Grupo de área do ENEM
  * (módulo Configuração) — os grupos de curso do Anexo I da Resolução nº
- * 805/2024/Consepe. Cursos e Pesos por Área gravam o grupo pelo código e
+ * 966/2026/Consepe. Cursos e Pesos por Área gravam o grupo pelo código e
  * mostram o rótulo; o front não duplica a lista.
  *
  * API thin (ADR-0013): tipos do `schema.ts` gerado; resposta envelopada em
