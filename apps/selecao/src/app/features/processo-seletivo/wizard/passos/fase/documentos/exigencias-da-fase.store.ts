@@ -36,7 +36,11 @@ import { formularioDaExigencia } from '../../../shared/exigencias/formulario-da-
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { documentosDeclarados, modeloParaTodasAsFases } from './documentos-declarados';
-import { declaracaoHerdada, semDeclaracaoDaFase } from './declaracoes-da-fase';
+import {
+  declaracaoDaExigencia,
+  declaracaoHerdada,
+  semDeclaracaoDaFase,
+} from './declaracoes-da-fase';
 
 /**
  * As exigências documentais da fase aberta: como cada documento está declarado na estrutura de regras do
@@ -82,10 +86,7 @@ export class ExigenciasDaFaseStore {
   }
 
   private declaracao(id: string): ExigenciaLocalizada | undefined {
-    return (
-      this.declaracoesDaFase().find((item) => item.identificadorNoRascunho === id) ??
-      this.declaracoesDaFase().find((item) => item.documento.tipoDocumentoId === id)
-    );
+    return declaracaoDaExigencia(this.declaracoesDaFase(), id);
   }
 
   estaEmGrupo(id: string): boolean {

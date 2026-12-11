@@ -59,3 +59,28 @@ function identificadorDaDeclaracao(
     ''
   );
 }
+
+/**
+ * A declaração que a tela chama por `id`: a de identificador igual ou, entre as do mesmo tipo de
+ * documento, a solta antes da que compõe um grupo. A exigência que a fase só herda de "Todas as
+ * fases do edital" é chamada pelo tipo do documento e só ganha identificador na regra depois que a
+ * edição a materializa.
+ */
+export function declaracaoDaExigencia(
+  declaracoes: readonly ExigenciaLocalizada[],
+  id: string,
+): ExigenciaLocalizada | undefined {
+  const doTipo = declaracoes.filter((item) => item.documento.tipoDocumentoId === id);
+  return (
+    declaracoes.find((item) => item.identificadorNoRascunho === id) ??
+    doTipo.find((item) => item.grupo === null) ??
+    doTipo[0]
+  );
+}
+
+export function identificadorDaExigencia(
+  declaracoes: readonly ExigenciaLocalizada[],
+  id: string,
+): string {
+  return declaracaoDaExigencia(declaracoes, id)?.identificadorNoRascunho ?? id;
+}

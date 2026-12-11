@@ -9,6 +9,7 @@ import {
 import { ProcessoSeletivoStore } from '../../../../processo-seletivo.store';
 import { ExigenciasDaFaseStore } from '../exigencias-da-fase.store';
 import { FaseEmEdicao } from '../../fase-em-edicao';
+import { identificadorDaExigencia } from '../declaracoes-da-fase';
 
 /**
  * O formulário em cujo bloco de comprovação o candidato apresenta o documento. Na fase que
@@ -55,7 +56,11 @@ export class EixoFormularioComponent {
     if (fase === null || codigo === '') return;
 
     this.exigencias.editarDeclaracao(id, (exigencias) =>
-      comFormularioDaExigencia(exigencias, id, codigo),
+      comFormularioDaExigencia(
+        exigencias,
+        identificadorDaExigencia(this.exigencias.declaracoesDaFase(), id),
+        codigo,
+      ),
     );
   }
 }
