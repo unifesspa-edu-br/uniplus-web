@@ -6,7 +6,7 @@ import {
   ROTA_DISTRIBUICAO_TESTE,
   ROTA_PROCESSO_LIDO_TESTE,
 } from './vagas.cascata.testing';
-import { distribuicaoComCascata, tick } from './vagas.testing';
+import { comReleitura, distribuicaoComCascata, tick } from './vagas.testing';
 
 const CAUSAS = [
   { code: 'codigo', message: 'Código recusado.', field: 'regraCodigo' },
@@ -47,7 +47,7 @@ describe('Recusa da regra de remanejamento', () => {
     passo.controller
       .expectOne(ROTA_CASCATA_TESTE)
       .flush({ ...RECUSA, title: 'Título', errors: CAUSAS }, OPCAO_422);
-    return (await gravacao).messages ?? [];
+    return (await comReleitura(passo.controller, gravacao)).messages ?? [];
   }
 
   it('mostra as causas da regra no seletor e as demais no resumo', async () => {
@@ -72,7 +72,9 @@ describe('Recusa da regra de remanejamento', () => {
     passo.controller
       .expectOne(ROTA_CASCATA_TESTE)
       .flush({ ...RECUSA, title: 'T', errors }, OPCAO_422);
-    expect((await gravacao).messages?.join(' ')).toContain('Código recusado.');
+    expect((await comReleitura(passo.controller, gravacao)).messages?.join(' ')).toContain(
+      'Código recusado.',
+    );
     expect(passo.recusaDaRegraNaTela().texto).toBe('Código recusado.');
   });
 
