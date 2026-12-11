@@ -185,9 +185,11 @@
           [idBase]="idBase() + '-fator'"
           (irASecao)="navegacao.irASecao($event)"
         />
-        } @for (termo of passo.termos; track termo.termo.codigo) {
+        } @for (termo of passo.termos; track termo.termo.codigo) { @let problemaDoTermo =
+        revisao.problemaDoTermo(passo, termo);
         <article
           class="formulario-candidato__termo"
+          [class.formulario-candidato__termo--pendente]="problemaDoTermo"
           [attr.data-campo]="termo.termo.codigoNasRegras"
           [attr.aria-labelledby]="idBase() + '-termo-' + termo.termo.codigo"
         >
@@ -198,20 +200,18 @@
             <input
               type="checkbox"
               [checked]="dados.aceitos().has(termo.termo.codigo)"
-              [attr.aria-invalid]="revisao.problemaDoTermo(passo, termo) ? 'true' : null"
+              [attr.aria-invalid]="problemaDoTermo ? 'true' : null"
               [attr.aria-describedby]="
-                            revisao.problemaDoTermo(passo, termo)
-                              ? idBase() + '-termo-' + termo.termo.codigo + '-erro'
-                              : null
-                          "
+                problemaDoTermo ? idBase() + '-termo-' + termo.termo.codigo + '-erro' : null
+              "
               (change)="alternarAceite(termo.termo, $event)"
             />
             <span class="checkbox__box" aria-hidden="true"></span>
             Li e aceito{{ termo.avaliado.obrigatorio === 'VERDADEIRO' ? ' (obrigatório)' : '' }}
           </label>
-          @if (revisao.problemaDoTermo(passo, termo); as problema) {
+          @if (problemaDoTermo) {
           <span class="field__error" [id]="idBase() + '-termo-' + termo.termo.codigo + '-erro'">
-            {{ problema }}
+            {{ problemaDoTermo }}
           </span>
           }
         </article>

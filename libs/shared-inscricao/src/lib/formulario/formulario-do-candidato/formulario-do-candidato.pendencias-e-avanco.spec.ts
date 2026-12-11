@@ -2,6 +2,7 @@ import { CenarioDoFormularioDoCandidato } from './formulario-do-candidato.testin
 import {
   CODIGO_DA_SECAO_DE_DADOS,
   FORMULARIO_COM_TERMO_DE_VERACIDADE,
+  FORMULARIO_COM_TERMOS_OBRIGATORIOS_E_OPCIONAL,
   FORMULARIO_DE_DUAS_SECOES,
   FORMULARIO_DE_ENDERECO_COM_ALDEIA,
   apresentacaoDaPagina,
@@ -44,6 +45,34 @@ describe('FormularioDoCandidatoComponent', () => {
 
     cenario.clicar(tela.querySelector('.formulario-candidato__termo input') as HTMLInputElement);
     expect(tela.textContent).not.toContain('Aceite o termo para concluir.');
+  });
+
+  it('só os cards dos termos obrigatórios sem aceite ficam destacados, e cada um sai ao ser aceito', () => {
+    const tela = cenario.montar(FORMULARIO_COM_TERMOS_OBRIGATORIOS_E_OPCIONAL);
+    const cards = Array.from(tela.querySelectorAll('.formulario-candidato__termo'));
+    const destacados = (): (string | null)[] =>
+      cards
+        .filter((card) => card.classList.contains('formulario-candidato__termo--pendente'))
+        .map((card) => card.getAttribute('data-campo'));
+    const caixaDe = (indice: number): HTMLInputElement =>
+      cards[indice].querySelector('input') as HTMLInputElement;
+    expect(destacados()).toEqual([]);
+
+    cenario.clicar(cenario.botao('Concluir a seção'));
+    expect(destacados()).toEqual(['Inscricao:VERACIDADE', 'Inscricao:LGPD']);
+    const descricao = caixaDe(0).getAttribute('aria-describedby') ?? '';
+    expect(caixaDe(0).getAttribute('aria-invalid')).toBe('true');
+    expect(tela.querySelector(`[id="${descricao}"]`)?.textContent).toContain(
+      'Aceite o termo para concluir.',
+    );
+    expect(caixaDe(2).hasAttribute('aria-invalid')).toBe(false);
+
+    cenario.clicar(caixaDe(0));
+    expect(destacados()).toEqual(['Inscricao:LGPD']);
+    expect(caixaDe(0).hasAttribute('aria-invalid')).toBe(false);
+
+    cenario.clicar(caixaDe(1));
+    expect(destacados()).toEqual([]);
   });
 
   it('o termo aceito na retomada volta marcado, e desmarcá-lo emite a lista sem ele', () => {
