@@ -38,12 +38,21 @@ describe('FormularioDoCandidatoComponent', () => {
 
   it('o termo obrigatório não aceito mostra a pendência ao concluir a revisão', () => {
     const tela = cenario.montar(FORMULARIO_COM_TERMO_DE_VERACIDADE);
+    expect(tela.querySelector('.formulario-candidato__termo ui-alert')).toBeNull();
 
     cenario.clicar(cenario.botao('Concluir a seção'));
-    expect(tela.textContent).toContain('Aceite o termo para concluir.');
+    const alerta = tela.querySelector('.formulario-candidato__termo ui-alert');
+    const caixa = tela.querySelector('.formulario-candidato__termo input');
+    expect(alerta?.textContent).toContain('Aceite o termo para concluir.');
+    expect(alerta?.querySelector('.alert--danger')).not.toBeNull();
+    expect(caixa?.getAttribute('aria-invalid')).toBe('true');
+    expect(alerta?.querySelector('[id]')?.id).toBe(caixa?.getAttribute('aria-describedby'));
 
     cenario.clicar(tela.querySelector('.formulario-candidato__termo input') as HTMLInputElement);
     expect(tela.textContent).not.toContain('Aceite o termo para concluir.');
+    expect(
+      tela.querySelector('.formulario-candidato__termo input')?.hasAttribute('aria-invalid'),
+    ).toBe(false);
   });
 
   it('o termo aceito na retomada volta marcado, e desmarcá-lo emite a lista sem ele', () => {
