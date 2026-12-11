@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { CertameNaVitrineDto } from '@uniplus/shared-data/selecao';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Locator, test, type Page } from '@playwright/test';
 
 const origem = new URL(process.env['BASE_URL'] || 'http://localhost:4202').origin;
 const emissor = `${origem}/realms/unifesspa`;
@@ -29,6 +29,16 @@ const encerrado: CertameNaVitrineDto = {
   situacao: {
     codigo: 'ENCERRADAS' as CertameNaVitrineDto['situacao']['codigo'],
     rotulo: 'Encerrado',
+  },
+};
+
+const comInscricoesAbertas: CertameNaVitrineDto = {
+  ...emBreve,
+  nome: 'Processo Seletivo Especial de Medicina para Ingresso na Universidade Federal do Sul e Sudeste do Pará',
+  inscricoesDe: '2030-10-10T12:00:00Z',
+  situacao: {
+    codigo: 'INSCRICOES_ABERTAS' as CertameNaVitrineDto['situacao']['codigo'],
+    rotulo: 'Inscrições abertas',
   },
 };
 
@@ -65,14 +75,14 @@ async function simularAutenticacao(page: Page): Promise<void> {
   });
 }
 
-async function simularCertames(page: Page): Promise<void> {
+async function simularCertames(page: Page, destaque = emBreve): Promise<void> {
   await page.route(/\/api\/selecao\/certames(\?.*)?$/, (rota) =>
     rota.request().method() === 'OPTIONS'
       ? rota.fulfill({ status: 204, headers: cors })
       : rota.fulfill({
           headers: cors,
           contentType: 'application/vnd.uniplus.certame.v1+json',
-          body: JSON.stringify([encerrado, emBreve]),
+          body: JSON.stringify([encerrado, destaque]),
         }),
   );
   await page.route(/\/api\/portal\/certames\/[^/?]+(\?.*)?$/, (rota) =>
@@ -112,3 +122,35 @@ for (const largura of [320, 390, 768, 1280]) {
     });
   });
 }
+
+function verificarLimitesHorizontais(destaque: Locator): Promise<boolean> {
+  return destaque.evaluate((card) => {
+    const limites = card.getBoundingClientRect();
+    const conteudos = card.querySelectorAll('h2, p, ui-tag, a');
+    return Array.from(conteudos).every((conteudo) => {
+      const texto = document.createRange();
+      texto.selectNodeContents(conteudo);
+      return [conteudo.getBoundingClientRect(), ...texto.getClientRects()].every(
+        ({ left, right }) => left >= limites.left && right <= limites.right,
+      );
+    });
+  });
+}
+
+test('mantém o título e as duas ações do destaque dentro do card com fonte ampliada', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 859 });
+  await page.clock.install({ time: new Date('2030-10-17T12:00:00Z') });
+  await simularServicos(page);
+  await simularAutenticacao(page);
+  await simularCertames(page, comInscricoesAbertas);
+  await page.goto('/processos');
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  const destaque = page.getByRole('region', { name: comInscricoesAbertas.nome });
+  await expect(destaque.getByRole('link', { name: 'Inscrever-me agora' })).toBeVisible();
+  await expect(destaque.getByRole('link', { name: 'Ver todos os editais' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(() => verificarLimitesHorizontais(destaque)).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
