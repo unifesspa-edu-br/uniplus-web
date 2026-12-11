@@ -20,6 +20,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { DiagnosticoDaImportacaoComponent } from './diagnostico-da-importacao.component';
+import { CadastroDoProcessoDoRascunhoComponent } from './cadastro-do-processo-do-rascunho.component';
 import { ExclusaoDoRascunhoComponent } from './exclusao-do-rascunho.component';
 import { ImportacaoDoDocumentoCorrigidoComponent } from './importacao-do-documento-corrigido.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
@@ -61,6 +62,9 @@ import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-
 const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
   'A publicação deste processo importado ainda não foi confirmada. Se sair, não será possível repetir este envio; confira se o processo foi publicado antes de publicar de novo.';
 
+const AVISO_DE_CADASTRO_NAO_CONFIRMADO =
+  'O cadastro deste processo importado ainda não foi confirmado. Se sair, confira se o processo foi cadastrado antes de tentar novamente.';
+
 @Component({
   selector: 'sel-rascunho-importado',
   standalone: true,
@@ -76,6 +80,7 @@ const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
     AvisosDaRevisaoComponent,
     PublicacaoDoRascunhoComponent,
     ExclusaoDoRascunhoComponent,
+    CadastroDoProcessoDoRascunhoComponent,
     ImportacaoDoDocumentoCorrigidoComponent,
   ],
   providers: [
@@ -106,6 +111,7 @@ export class RascunhoImportadoPage {
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
   private readonly documentoGuardado = inject(DocumentoCorrigidoGuardado);
+  private readonly cadastro = viewChild(CadastroDoProcessoDoRascunhoComponent);
   private readonly exclusao = viewChild(ExclusaoDoRascunhoComponent);
   protected readonly visualizacao = viewChild(VisualizacaoDoDocumentoComponent);
   readonly atoDigitadoPendente = atoDigitadoPendente(this.store);
@@ -210,17 +216,28 @@ export class RascunhoImportadoPage {
   private avisoDeSaida(): string | null {
     const tipo = this.operacoes.envio().tipo;
     if (this.saidaSemAviso(tipo)) return null;
+    return (
+      this.avisoDeOperacaoEmCurso() ?? (this.atoDigitadoPendente() ? AVISO_DE_ATO_DIGITADO : null)
+    );
+  }
+  private avisoDeOperacaoEmCurso(): string | null {
+    if (this.cadastro()?.cadastrando()) {
+      return AVISO_DE_CADASTRO_NAO_CONFIRMADO;
+    }
     if (!this.exclusao()?.excluindo() && this.operacoes.aguardaConfirmacao()) {
       return AVISO_DE_PUBLICACAO_NAO_CONFIRMADA;
     }
     if (!this.exclusao()?.excluindo() && this.store.salvando()) {
       return 'Há uma gravação em andamento. Se sair agora, confira o processo importado depois.';
     }
-    return this.atoDigitadoPendente() ? AVISO_DE_ATO_DIGITADO : null;
+    return null;
   }
   private saidaSemAviso(tipo: string): boolean {
     return (
-      !!this.exclusao()?.excluido() || this.store.processoForaDeRascunho() || tipo === 'aceita'
+      !!this.cadastro()?.cadastrado() ||
+      !!this.exclusao()?.excluido() ||
+      this.store.processoForaDeRascunho() ||
+      tipo === 'aceita'
     );
   }
   private posicionarNaRevisao(): void {

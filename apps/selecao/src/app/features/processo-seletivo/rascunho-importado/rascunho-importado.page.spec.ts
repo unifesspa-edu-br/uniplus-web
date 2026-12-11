@@ -33,6 +33,7 @@ it('apresenta título e situação do rascunho', async () => {
   expect([...elemento.querySelectorAll('h2')].map((titulo) => titulo.textContent?.trim())).toEqual([
     'Conferência',
     'Configuração',
+    'Cadastro do processo',
   ]);
 });
 
