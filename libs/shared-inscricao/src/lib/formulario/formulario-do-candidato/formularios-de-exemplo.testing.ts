@@ -160,6 +160,33 @@ export const FORMULARIO_COM_TERMO_DE_VERACIDADE: FormularioDoCandidato = {
   },
 };
 
+function termoDeExemplo(codigo: string, ordem: number): FormularioDoCandidato['termos'][number] {
+  return {
+    codigo,
+    codigoNasRegras: `Inscricao:${codigo}`,
+    ordem,
+    conteudo: { nome: codigo, texto: 'Declaro.', baseLegal: 'Lei' },
+  };
+}
+
+/** Dois termos obrigatórios, VERACIDADE e LGPD, e um opcional, DIVULGACAO. */
+export const FORMULARIO_COM_TERMOS_OBRIGATORIOS_E_OPCIONAL: FormularioDoCandidato = {
+  ...FORMULARIO_COM_TERMO_DE_VERACIDADE,
+  termos: [
+    termoDeExemplo('VERACIDADE', 0),
+    termoDeExemplo('LGPD', 1),
+    termoDeExemplo('DIVULGACAO', 2),
+  ],
+  regras: {
+    paginas: [],
+    termos: [
+      { codigo: 'Inscricao:VERACIDADE', regras: { obrigatoriedade: { tipo: 'SEMPRE' } } },
+      { codigo: 'Inscricao:LGPD', regras: { obrigatoriedade: { tipo: 'SEMPRE' } } },
+      { codigo: 'Inscricao:DIVULGACAO', regras: { obrigatoriedade: { tipo: 'NUNCA' } } },
+    ],
+  },
+};
+
 export const FORMULARIO_DE_DUAS_SECOES: FormularioDoCandidato = {
   paginas: [
     {
