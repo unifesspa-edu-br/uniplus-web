@@ -34,6 +34,7 @@ import { RevisaoPassoComponent } from './wizard/passos/revisao/revisao.component
 import { VagasPassoComponent } from './wizard/passos/vagas/vagas.component';
 import { CascataRemanejamentoComponent } from './wizard/passos/vagas/cascata-remanejamento.component';
 import { EstadoDoPassoDeVagas } from './wizard/passos/vagas/servicos/estado-do-passo-de-vagas';
+import { ROTA_PROCESSO_LIDO_TESTE } from './wizard/passos/vagas/vagas.cascata.testing';
 import { distribuicao, declararUmaOpcaoJaGravada } from './wizard/passos/vagas/vagas.testing';
 import {
   BASE,
@@ -166,7 +167,7 @@ describe('Fechamento da distribuição de vagas pela página', () => {
   }
 
   async function leitura(m: ReturnType<typeof montar>) {
-    const pedido = await pedidoEsperado(m, DETALHE);
+    const pedido = await pedidoEsperado(m, ROTA_PROCESSO_LIDO_TESTE);
     pedido.flush(SNAPSHOT);
   }
 
@@ -260,6 +261,7 @@ describe('Fechamento da distribuição de vagas pela página', () => {
   async function caminhoRepetido(m: ReturnType<typeof montar>, recurso: 'opcoes' | 'cascata') {
     const { pedido, avancar } = await chegarAoRecurso(m, recurso);
     pedido.error(new ProgressEvent('error'));
+    if (recurso === 'cascata') await leitura(m);
     await avancar.mock.results[0].value;
     m.fixture.detectChanges();
     expect(botao(m).textContent).toContain('Repetir a gravação');
