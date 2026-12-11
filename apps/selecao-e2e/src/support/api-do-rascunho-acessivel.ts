@@ -49,7 +49,7 @@ const recusa = {
   type: 'https://exemplo.test/recusa',
   title: 'Documento recusado',
   status: 422,
-  code: 'RECUSADO',
+  code: 'uniplus.selecao.documento_da_configuracao.recusado',
   errors: CAUSAS,
 };
 
