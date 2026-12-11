@@ -23,6 +23,9 @@ export interface RascunhosDeProcessosSeletivosQuery {
 export type RascunhoCriadoResponse = components['schemas']['RascunhoCriadoResponse'];
 export type RascunhoSubstituidoResponse = components['schemas']['RascunhoSubstituidoResponse'];
 
+export type ProcessoCadastradoDoRascunhoResponse =
+  components['schemas']['ProcessoCadastradoDoRascunhoResponse'];
+
 export type RascunhoPublicadoResponse = components['schemas']['RascunhoPublicadoResponse'];
 
 @Injectable({ providedIn: 'root' })
@@ -51,6 +54,18 @@ export class RascunhosDeProcessosSeletivosApi {
 
   private endereco(id: string, parte = ''): string {
     return `${this.base}/${encodeURIComponent(id)}${parte ? `/${parte}` : ''}`;
+  }
+
+  cadastrarProcesso(
+    id: string,
+    etag: string,
+    context: HttpContext,
+  ): Observable<ApiResult<ProcessoCadastradoDoRascunhoResponse>> {
+    return this.http.post<ApiResult<ProcessoCadastradoDoRascunhoResponse>>(
+      this.endereco(id, 'cadastro'),
+      null,
+      { context, headers: new HttpHeaders({ Accept: 'application/json', 'If-Match': etag }) },
+    );
   }
 
   excluir(id: string, etag: string, context: HttpContext): Observable<ApiResult<void>> {
