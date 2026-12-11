@@ -4,7 +4,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PesoAreaEnemDto } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AREAS, GRUPOS, RES_805, linhas750, linhas805 } from './pesos-enem-exemplos.testing';
+import { AREAS, GRUPOS, RES_966, linhas750, linhas966 } from './pesos-enem-exemplos.testing';
 import { problem } from './pesos-enem-respostas.testing';
 import { digitarNumeroInvalidoESair, PaginaDeTeste } from './pesos-enem.testing';
 
@@ -36,7 +36,7 @@ describe('PesosEnemPage — lista de grupos', () => {
       statusText: 'Service Unavailable',
       headers: { 'content-type': 'application/problem+json' },
     });
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -48,7 +48,7 @@ describe('PesosEnemPage — lista de grupos', () => {
     // cadastro, que monta um grupo por item da lista, fica bloqueado.
     expect(
       Array.from(raiz.querySelectorAll('.cell-label--group-label'), (el) => el.textContent?.trim()),
-    ).toEqual(linhas805.map((l) => l.grupoCurso.rotulo));
+    ).toEqual(linhas966.map((l) => l.grupoCurso.rotulo));
     expect(raiz.querySelector('ui-empty-state')).toBeNull();
     const cadastrar = Array.from(raiz.querySelectorAll<HTMLButtonElement>('button')).filter(
       (botao) => botao.textContent?.trim() === 'Cadastrar nova resolução',
@@ -59,11 +59,11 @@ describe('PesosEnemPage — lista de grupos', () => {
     expect(t.criacao.aberto()).toBe(false);
 
     // A edição em linha funciona: ela usa as linhas e as áreas, não a lista de grupos.
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     expect(t.edicao.form()?.controls.map((g) => g.controls.grupoCurso.value.codigo)).toEqual(
-      linhas805.map((l) => l.grupoCurso.codigo),
+      linhas966.map((l) => l.grupoCurso.codigo),
     );
     t.edicao.cancelar();
     await t.atualizarAplicacao();
@@ -90,12 +90,12 @@ describe('PesosEnemPage — lista de grupos', () => {
       statusText: 'Service Unavailable',
       headers: { 'content-type': 'application/problem+json' },
     });
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
     // Edição em linha aberta, com texto inválido num corte e o operador fora do campo.
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     const corte = t.inputDaEdicao('corte', 0, 0);
@@ -112,7 +112,7 @@ describe('PesosEnemPage — lista de grupos', () => {
 
     // Antes de a tentativa responder: linhas, edição e erro continuam na tela.
     const grupos = t.expectGrupos();
-    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas805.length);
+    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas966.length);
     expect(raiz.querySelector('#grid-pe-bar')).not.toBeNull();
     expect(raiz.querySelector(`[id="${corte.id}"]`)).toBe(corte);
     expect(erroDoCorte()).toBe('Número inválido.');
@@ -141,19 +141,19 @@ describe('PesosEnemPage — lista de grupos', () => {
       statusText: 'Service Unavailable',
       headers: { 'content-type': 'application/problem+json' },
     });
-    t.expectListagem().flush([...ordemDaApi(linhas805), ...ordemDaApi(linhas750)]);
+    t.expectListagem().flush([...ordemDaApi(linhas966), ...ordemDaApi(linhas750)]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
     const raiz = t.fixture.nativeElement as HTMLElement;
     const rotulos = (): (string | undefined)[] =>
       Array.from(raiz.querySelectorAll('.cell-label--group-label'), (el) => el.textContent?.trim());
-    const naOrdemDaApi = ordemDaApi(linhas805).map((l) => l.grupoCurso.rotulo);
+    const naOrdemDaApi = ordemDaApi(linhas966).map((l) => l.grupoCurso.rotulo);
 
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
-    // Edição (Res. 805) e leitura (Res. 750) na ordem da API.
+    // Edição (Res. 966) e leitura (Res. 750) na ordem da API.
     expect(rotulos()).toEqual([...naOrdemDaApi, ...naOrdemDaApi]);
 
     // Os grupos chegam no meio da edição: nada se reordena, nem a edição nem a leitura.

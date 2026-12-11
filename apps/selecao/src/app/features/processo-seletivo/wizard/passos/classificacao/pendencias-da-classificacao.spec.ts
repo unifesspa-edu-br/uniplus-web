@@ -7,7 +7,7 @@ import {
   pendenciasDaClassificacaoBase,
 } from './classificacao-para-comando';
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 
 function classificacaoBase(): WizardDraft['classificacao'] {
   return {

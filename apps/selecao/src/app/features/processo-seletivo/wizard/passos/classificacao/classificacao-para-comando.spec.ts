@@ -129,7 +129,7 @@ describe('comoComandoDeClassificacao — bimodalidade (INV-B8)', () => {
   });
 });
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 
 describe('exigeResolucaoPesoAreaEnem — espelha o servidor', () => {
   it('é verdadeiro só com ENEM e média ponderada local', () => {

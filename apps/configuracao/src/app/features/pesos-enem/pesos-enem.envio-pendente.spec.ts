@@ -1,7 +1,7 @@
 import type { TestRequest } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AVISO_DO_ENVIO_PENDENTE } from '../../shared/escrita';
-import { RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import {
   NAO_PROCESSAVEL,
   PROBLEMA_PESO_EXCEDE_MAXIMO,
@@ -35,13 +35,13 @@ describe('PesosEnemPage — envio sem resposta final', () => {
   }
 
   async function salvarSemRespostaNaPrimeira(): Promise<TestRequest> {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     areaDo(t.formularioDaEdicao().controls[0], 'MATEMATICA').controls.peso.setValue(3);
     t.edicao.salvar();
     await t.atualizarAplicacao();
-    const [primeira, ...demais] = linhas805.map((linha) =>
+    const [primeira, ...demais] = linhas966.map((linha) =>
       t.controller.expectOne((r) => r.method === 'PUT' && r.url.endsWith(`/${linha.id}`)),
     );
     primeira?.flush(...indisponivel());
@@ -58,7 +58,7 @@ describe('PesosEnemPage — envio sem resposta final', () => {
 
   async function reabrirEdicaoDaResolucao(): Promise<void> {
     t.edicao.cancelar();
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
   }
 
@@ -88,7 +88,7 @@ describe('PesosEnemPage — envio sem resposta final', () => {
   }
 
   async function abrirEdicaoComPeso(peso: number): Promise<void> {
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     areaDo(t.formularioDaEdicao().controls[0], 'MATEMATICA').controls.peso.setValue(peso);
     t.edicao.salvar();

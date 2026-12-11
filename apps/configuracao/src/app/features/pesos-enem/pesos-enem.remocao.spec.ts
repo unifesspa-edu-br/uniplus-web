@@ -1,11 +1,11 @@
 import { TestRequest } from '@angular/common/http/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ESCRITA, RES_750, RES_805, linhas750, linhas805 } from './pesos-enem-exemplos.testing';
+import { ESCRITA, RES_750, RES_966, linhas750, linhas966 } from './pesos-enem-exemplos.testing';
 import { SEM_CORPO, recusa } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste, indisponivel } from './pesos-enem.testing';
 
-const TODAS = [...linhas805, ...linhas750];
+const TODAS = [...linhas966, ...linhas750];
 
 describe('PesosEnemPage — remoção pela interface', () => {
   let t: PaginaDeTeste;
@@ -37,7 +37,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   }
 
   it('mantém o diálogo aberto, anuncia o andamento e deixa os acionadores indisponíveis', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
 
     expect(envios).toHaveLength(4);
     expect(t.gravacao.removendo()).toBe(true);
@@ -46,7 +46,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
     expect(confirmar().getAttribute('aria-busy')).toBe('true');
     expect(document.activeElement).toBe(confirmar());
     expect(t.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-      `Removendo a resolução ${RES_805}.`,
+      `Removendo a resolução ${RES_966}.`,
     );
     for (const botao of [
       t.botao('Editar parâmetros'),
@@ -65,7 +65,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('não fecha por Cancelar, X nem Esc, e o segundo clique não envia', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
 
     expect(cancelar().matches(':disabled')).toBe(true);
     expect(
@@ -82,28 +82,28 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('com a recarga atrasada, mantém as ações indisponíveis e, ao chegar sem o item, leva o foco ao título', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios.forEach((envio) => envio.flush(null, SEM_CORPO));
     await t.propagar();
 
     expect(t.remocao.confirmando()).toBe(false);
     expect(t.gravacao.gravando()).toBe(true);
     expect(indisponivel(t.botao('Editar parâmetros'))).toBe(true);
-    expect(t.elementoDaPagina.textContent).toContain(`Pesos — ${RES_805}`);
+    expect(t.elementoDaPagina.textContent).toContain(`Pesos — ${RES_966}`);
 
     await t.recarregarCom(linhas750);
     await t.propagar();
 
-    expect(t.elementoDaPagina.textContent).not.toContain(`Pesos — ${RES_805}`);
+    expect(t.elementoDaPagina.textContent).not.toContain(`Pesos — ${RES_966}`);
     expect(t.gravacao.gravando()).toBe(false);
     expect(document.activeElement).toBe(titulo());
     expect(t.elemento('span.sr-only[role="status"]').textContent).toContain(
-      `Resolução ${RES_805} removida.`,
+      `Resolução ${RES_966} removida.`,
     );
   });
 
   it('o 404 mantém o diálogo com a recusa, sem toast, e ao fechar o foco vai ao título', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios.forEach((envio) =>
       envio.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado')),
     );
@@ -129,7 +129,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('o 500 mantém o diálogo com a recusa e avisa por toast', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios.forEach((envio) => envio.flush(...recusa(500, 'uniplus.internal.unexpected')));
     await t.propagar();
 
@@ -142,7 +142,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('a falha parcial fecha o diálogo, avisa e recarrega', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios[0]?.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado'));
     envios.slice(1).forEach((envio) => envio.flush(null, SEM_CORPO));
     await t.propagar();
@@ -154,22 +154,22 @@ describe('PesosEnemPage — remoção pela interface', () => {
       '3 de 4 grupos foram removidos. Os demais não puderam ser removidos; confira a lista.',
     ]);
     expect(erros).not.toHaveBeenCalled();
-    await t.recarregarCom([...linhas805.slice(0, 1), ...linhas750]);
+    await t.recarregarCom([...linhas966.slice(0, 1), ...linhas750]);
   });
 
   it('a falha parcial devolve o foco ao botão de remover da resolução, que segue na lista', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios[0]?.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado'));
     envios.slice(1).forEach((envio) => envio.flush(null, SEM_CORPO));
     await t.propagar();
-    await t.recarregarCom([...linhas805.slice(0, 1), ...linhas750]);
+    await t.recarregarCom([...linhas966.slice(0, 1), ...linhas750]);
     await t.propagar();
 
-    expect(document.activeElement).toBe(remover(RES_805));
+    expect(document.activeElement).toBe(remover(RES_966));
   });
 
   it('a falha parcial leva o foco ao título quando a recarga já não traz a resolução', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios[0]?.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado'));
     envios.slice(1).forEach((envio) => envio.flush(null, SEM_CORPO));
     await t.propagar();
@@ -180,7 +180,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('com 404 num grupo e 500 em outro, o aviso de erro sai pelo 500', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios[0]?.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado'));
     envios[1]?.flush(...recusa(500, 'uniplus.internal.unexpected'));
     envios.slice(2).forEach((envio) => envio.flush(null, SEM_CORPO));
@@ -193,7 +193,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('a falha parcial por erro de servidor também avisa por toast de erro', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios[0]?.flush(...recusa(500, 'uniplus.internal.unexpected'));
     envios.slice(1).forEach((envio) => envio.flush(null, SEM_CORPO));
     await t.propagar();
@@ -201,11 +201,11 @@ describe('PesosEnemPage — remoção pela interface', () => {
     expect(t.remocao.confirmando()).toBe(false);
     expect(avisos).toHaveBeenCalledTimes(1);
     expect(erros).toHaveBeenCalledTimes(1);
-    await t.recarregarCom([...linhas805.slice(0, 1), ...linhas750]);
+    await t.recarregarCom([...linhas966.slice(0, 1), ...linhas750]);
   });
 
   it('reconfirmar depois de a resolução sair da lista fecha o diálogo, limpa o alvo e leva o foco ao título', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios.forEach((envio) =>
       envio.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado')),
     );
@@ -225,7 +225,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('com a recarga falha, libera as ações e permite nova leitura', async () => {
-    const envios = await confirmarRemocao(RES_805);
+    const envios = await confirmarRemocao(RES_966);
     envios.forEach((envio) => envio.flush(null, SEM_CORPO));
     await t.propagar();
     t.expectListagem().flush(...recusa(503, 'uniplus.internal.unexpected'));
@@ -241,12 +241,12 @@ describe('PesosEnemPage — remoção pela interface', () => {
   });
 
   it('cancelar o pedido devolve o foco ao botão que abriu o diálogo', async () => {
-    await t.acionar(remover(RES_805));
+    await t.acionar(remover(RES_966));
     await t.acionar(cancelar());
     await t.propagar();
 
     expect(t.remocao.confirmando()).toBe(false);
     expect(t.remocao.resolucaoAlvo()).toBeNull();
-    expect(document.activeElement).toBe(remover(RES_805));
+    expect(document.activeElement).toBe(remover(RES_966));
   });
 });

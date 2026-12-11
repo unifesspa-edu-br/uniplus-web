@@ -176,7 +176,7 @@ test.describe('Peso por Área — cadastro e edição', () => {
     await expect(formulario).toBeHidden();
     await expect(cadastrar(page)).not.toHaveAttribute('aria-disabled', 'true');
     await expect(cadastrar(page)).toBeFocused();
-    await expect(page.getByText('Pesos — Res. 805/2024')).toBeVisible();
+    await expect(page.getByText('Pesos — Res. 966/2026')).toBeVisible();
   });
 
   test('edição pendente trava a grade, mantém o foco em Salvar e recusa novo clique, Enter e Espaço', async ({

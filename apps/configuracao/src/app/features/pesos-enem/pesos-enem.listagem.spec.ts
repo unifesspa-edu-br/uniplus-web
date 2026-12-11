@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AREAS, GRUPOS, RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { AREAS, GRUPOS, RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import { ERRO_500, problem } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste } from './pesos-enem.testing';
 
@@ -31,11 +31,11 @@ describe('PesosEnemPage — falhas da listagem', () => {
 
     botaoRetry.click();
     await t.atualizarAplicacao();
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
 
     expect(t.store.mensagemDeErro()).toBeNull();
-    expect(t.store.resolucoes()).toEqual([RES_805]);
+    expect(t.store.resolucoes()).toEqual([RES_966]);
   });
 
   it('PesosEnemPage_ListagemFalhaComReferenciasCarregando_MostraSoOAlerta', async () => {
@@ -72,7 +72,7 @@ describe('PesosEnemPage — falhas da listagem', () => {
     t.fixture.detectChanges();
     expect(document.activeElement?.id).toBe('cfg-pesos-enem-registros-tentar');
 
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     await t.atualizarAplicacao();

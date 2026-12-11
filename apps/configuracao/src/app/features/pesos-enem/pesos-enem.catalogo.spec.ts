@@ -15,7 +15,7 @@ import {
   GRUPOS,
   GRUPOS_URL,
   LIST_URL,
-  linhas805,
+  linhas966,
 } from './pesos-enem-exemplos.testing';
 
 describe('PesosEnemPage — grupos de área vindos do catálogo compartilhado', () => {
@@ -54,7 +54,7 @@ describe('PesosEnemPage — grupos de área vindos do catálogo compartilhado', 
     const fixture = TestBed.createComponent(PesosEnemPage);
     fixture.detectChanges();
     controller.expectOne(AREAS_URL).flush([...AREAS]);
-    controller.expectOne((r) => r.url === LIST_URL).flush([...linhas805]);
+    controller.expectOne((r) => r.url === LIST_URL).flush([...linhas966]);
     await Promise.resolve();
     TestBed.inject(ApplicationRef).tick();
     const raiz = fixture.nativeElement as HTMLElement;
@@ -63,7 +63,7 @@ describe('PesosEnemPage — grupos de área vindos do catálogo compartilhado', 
     controller.expectOne(GRUPOS_URL).flush([...GRUPOS]);
     await Promise.resolve();
     TestBed.inject(ApplicationRef).tick();
-    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas805.length);
+    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas966.length);
   });
 
   it('PesosEnemPage_GruposJaCarregadosPorOutraTela_NaoPedeDeNovo', async () => {
@@ -75,7 +75,7 @@ describe('PesosEnemPage — grupos de área vindos do catálogo compartilhado', 
     const fixture = TestBed.createComponent(PesosEnemPage);
     fixture.detectChanges();
     controller.expectOne(AREAS_URL).flush([...AREAS]);
-    controller.expectOne((r) => r.url === LIST_URL).flush([...linhas805]);
+    controller.expectOne((r) => r.url === LIST_URL).flush([...linhas966]);
     await Promise.resolve();
     TestBed.inject(ApplicationRef).tick();
 
@@ -104,7 +104,7 @@ describe('PesosEnemPage — grupos de área vindos do catálogo compartilhado', 
     const fixture = TestBed.createComponent(PesosEnemPage);
     fixture.detectChanges();
     controller.expectOne(AREAS_URL).flush([...AREAS]);
-    controller.expectOne((r) => r.url === LIST_URL).flush([...linhas805]);
+    controller.expectOne((r) => r.url === LIST_URL).flush([...linhas966]);
     const recarga = controller.expectOne(GRUPOS_URL);
     await Promise.resolve();
     TestBed.inject(ApplicationRef).tick();

@@ -148,7 +148,7 @@ export const LEITURAS: Record<string, Record<string, string>> = {
   },
   Desempate: { 'Regra do critério': 'DESEMPATE_MAIOR_IDADE — Costume administrativo' },
   Eliminação: {
-    'Regra de eliminação 1': 'ELIMINACAO_ZERO_EM_AREA — Resolução 805/2020, art. 5º',
+    'Regra de eliminação 1': 'ELIMINACAO_ZERO_EM_AREA — Resolução 966/2026, art. 5º',
     'Regra de eliminação 2': 'ELIMINACAO_AUSENCIA_NA_ETAPA — Edital do processo',
     Etapa: 'Entrevista',
   },

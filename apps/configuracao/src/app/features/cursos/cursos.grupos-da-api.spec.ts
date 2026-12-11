@@ -215,7 +215,7 @@ describe('CursosPage — grupo de área do ENEM vindo da API', () => {
           {
             field: 'grupoAreaEnem',
             code: 'uniplus.configuracao.curso.grupo_area_enem_invalido',
-            message: 'Grupo de área do ENEM fora dos grupos da Resolução nº 805/2024/Consepe.',
+            message: 'Grupo de área do ENEM fora dos grupos da Resolução nº 966/2026/Consepe.',
           },
         ],
       }),
@@ -230,7 +230,7 @@ describe('CursosPage — grupo de área do ENEM vindo da API', () => {
 
     const campo = selectDoGrupo().closest('label') as HTMLElement;
     expect(campo.querySelector('.field__error')?.textContent?.trim()).toBe(
-      'Grupo de área do ENEM fora dos grupos da Resolução nº 805/2024/Consepe.',
+      'Grupo de área do ENEM fora dos grupos da Resolução nº 966/2026/Consepe.',
     );
     expect(selectDoGrupo().getAttribute('aria-invalid')).toBe('true');
     // O erro é anunciado e descreve o select (WCAG 3.3.1).

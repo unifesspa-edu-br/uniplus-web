@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BASE, LIST_URL, RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { BASE, LIST_URL, RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import { problem } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste, areaDo } from './pesos-enem.testing';
 
@@ -214,11 +214,11 @@ describe('PesosEnemPage — cadastro com sucesso parcial', () => {
   });
 
   it('PesosEnemPage_ResolucaoDuplicada_MapeiaErroNoCampo', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     t.criacao.abrir();
     t.criacao.form.patchValue({
-      resolucao: RES_805,
-      baseLegalGlobal: 'Res. 805/2024 Anexo I',
+      resolucao: RES_966,
+      baseLegalGlobal: 'Res. 966/2026 Anexo I',
     });
     t.criacao.criar();
     await t.atualizarAplicacao();

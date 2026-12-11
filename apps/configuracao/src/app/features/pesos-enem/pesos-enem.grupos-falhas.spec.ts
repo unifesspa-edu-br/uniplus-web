@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { PesoAreaEnemDto } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CatalogoGruposAreaEnem } from '../../shared/grupos-area-enem';
-import { AREAS, GRUPOS, RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { AREAS, GRUPOS, RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import { problem } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste } from './pesos-enem.testing';
 
@@ -24,7 +24,7 @@ describe('PesosEnemPage — falhas e recargas das listas', () => {
       statusText: 'Service Unavailable',
       headers: { 'content-type': 'application/problem+json' },
     });
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     const raiz = t.fixture.nativeElement as HTMLElement;
@@ -36,9 +36,9 @@ describe('PesosEnemPage — falhas e recargas das listas', () => {
     areas.flush([...AREAS]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
-    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas805.length);
+    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas966.length);
 
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     expect(raiz.querySelector('#grid-pe-bar')).not.toBeNull();
@@ -57,10 +57,10 @@ describe('PesosEnemPage — falhas e recargas das listas', () => {
       statusText: 'Service Unavailable',
       headers: { 'content-type': 'application/problem+json' },
     });
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     const raiz = t.fixture.nativeElement as HTMLElement;
@@ -72,7 +72,7 @@ describe('PesosEnemPage — falhas e recargas das listas', () => {
     t.fixture.detectChanges();
     const recarga = t.expectGrupos();
     expect(raiz.querySelector('#grid-pe-bar')).not.toBeNull();
-    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas805.length);
+    expect(raiz.querySelectorAll('.cell-label--group-label')).toHaveLength(linhas966.length);
 
     recarga.flush([]);
     await t.atualizarAplicacao();
@@ -81,7 +81,7 @@ describe('PesosEnemPage — falhas e recargas das listas', () => {
   });
 
   it('PesosEnemPage_RecargaDosGruposVoltaVazia_SegueComAListaAnteriorECadastroLiberado', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     expect(t.store.podeCadastrar()).toBe(true);
 
     TestBed.inject(CatalogoGruposAreaEnem).recarregar();
@@ -97,7 +97,7 @@ describe('PesosEnemPage — falhas e recargas das listas', () => {
   });
 
   it('PesosEnemPage_ListaDeGruposVaziaComLinhas_MostraAsLinhasNaOrdemDaApi', async () => {
-    const foraDeOrdem = [linhas805[2], linhas805[0], linhas805[3], linhas805[1]].filter(
+    const foraDeOrdem = [linhas966[2], linhas966[0], linhas966[3], linhas966[1]].filter(
       (l): l is PesoAreaEnemDto => l !== undefined,
     );
     await t.carregarUmaPagina(foraDeOrdem, AREAS, []);

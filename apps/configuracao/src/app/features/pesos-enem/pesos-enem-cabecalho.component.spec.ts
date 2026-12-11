@@ -19,7 +19,7 @@ describe('PesosEnemCabecalhoComponent', () => {
 
   function montar(entradas: Record<string, unknown> = {}): void {
     const padrao = {
-      resolucao: 'Res. 805/2024',
+      resolucao: 'Res. 966/2026',
       vigente: true,
       editando: false,
       gravando: false,
@@ -80,6 +80,6 @@ describe('PesosEnemCabecalhoComponent', () => {
     montar({ editando: true });
 
     expect(botoes()[1].getAttribute('aria-expanded')).toBe('true');
-    expect(botoes()[2].getAttribute('aria-label')).toBe('Remover resolução Res. 805/2024');
+    expect(botoes()[2].getAttribute('aria-label')).toBe('Remover resolução Res. 966/2026');
   });
 });

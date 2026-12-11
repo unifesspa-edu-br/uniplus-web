@@ -1,7 +1,7 @@
 import { TestRequest } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AVISO_DO_ENVIO_PENDENTE } from '../../shared/escrita';
-import { GRUPOS, linha, linhas805 } from './pesos-enem-exemplos.testing';
+import { GRUPOS, linha, linhas966 } from './pesos-enem-exemplos.testing';
 import { CRIADO, SEM_CORPO, recusa } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste } from './pesos-enem.testing';
 
@@ -43,9 +43,9 @@ describe('PesosEnemPage — foco após o cadastro e conflito de processamento', 
 
   describe('cadastro concluído', () => {
     it('com a nova resolução vigente na recarga, o foco vai ao título da página', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await cadastrarComSucesso();
-      await t.recarregarCom([...linhas900, ...linhas805]);
+      await t.recarregarCom([...linhas900, ...linhas966]);
 
       expect(t.elementoDaPagina.textContent).toContain(`Pesos — ${RES_900}`);
       expect(document.activeElement).toBe(titulo());
@@ -61,7 +61,7 @@ describe('PesosEnemPage — foco após o cadastro e conflito de processamento', 
     });
 
     it('com a recarga falha, a lista anterior segue e o foco fica no botão de cadastro, já disponível', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await cadastrarComSucesso();
       await t.propagar();
       t.expectListagem().flush(...recusa(503, 'uniplus.internal.unexpected'));
@@ -76,7 +76,7 @@ describe('PesosEnemPage — foco após o cadastro e conflito de processamento', 
 
   describe('conflito de processamento (processing_conflict)', () => {
     it('no cadastro, vai ao banner sem marcar campo e o reenvio usa a mesma chave', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirCadastro();
       const primeiro = await t.enviarCadastro();
       const primeirasChaves = chaves(primeiro);
@@ -90,11 +90,11 @@ describe('PesosEnemPage — foco após o cadastro e conflito de processamento', 
       expect(chaves(reenvio)).toEqual(primeirasChaves);
       reenvio.forEach((envio, indice) => envio.flush(`novo-id-${indice}`, CRIADO));
       await t.propagar();
-      await t.recarregarCom([...linhas900, ...linhas805]);
+      await t.recarregarCom([...linhas900, ...linhas966]);
     });
 
     it('na edição, vai ao banner sem marcar campo e o reenvio usa a mesma chave', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirEdicao();
       const primeiro = await t.enviarEdicao();
       const primeirasChaves = chaves(primeiro);

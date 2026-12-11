@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ESCRITA, RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { ESCRITA, RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import { CRIADO, SEM_CORPO, recusa } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste, indisponivel } from './pesos-enem.testing';
 
@@ -29,7 +29,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
   describe('cadastro pendente', () => {
     beforeEach(async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
     });
 
     it('deixa o formulário somente leitura, com foco no botão, sem fechar por Cancelar, X nem Esc', async () => {
@@ -58,7 +58,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       expect(t.criacao.aberto()).toBe(true);
 
       await responderCadastro(envios);
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
       expect(t.criacao.aberto()).toBe(false);
     });
 
@@ -73,7 +73,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       expect(clique.defaultPrevented).toBe(true);
       t.controller.expectNone((r) => r.method === 'POST');
       await responderCadastro(envios);
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
     });
 
     it('o cadastro não se apresenta como edição nem como remoção, mesmo na espera pela recarga', async () => {
@@ -88,7 +88,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       expect(t.gravacao.gravando()).toBe(true);
       expect(indisponivel(t.botao('Editar parâmetros'))).toBe(true);
       expect(t.botao('Editar parâmetros').textContent).not.toContain('Salvando');
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
       expect(t.gravacao.gravando()).toBe(false);
     });
 
@@ -116,7 +116,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       submeter();
       const reenvio = t.controller.match((r) => r.url === ESCRITA && r.method === 'POST');
       await responderCadastro(reenvio);
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
     });
 
     it('recusa de campo leva o foco ao campo recusado e a mensagem fica visível', async () => {
@@ -178,7 +178,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
   describe('campo desabilitado por regra de negócio', () => {
     it.each(['sucesso', 'recusa'] as const)('continua desabilitado após %s', async (desfecho) => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirCadastro();
       t.criacao.form.controls.baseLegalGlobal.disable();
       const envios = await t.enviarCadastro();
@@ -192,13 +192,13 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
       expect(t.criacao.form.controls.baseLegalGlobal.disabled).toBe(true);
       expect(t.criacao.form.controls.resolucao.enabled).toBe(true);
-      if (desfecho === 'sucesso') await t.recarregarCom([...linhas805]);
+      if (desfecho === 'sucesso') await t.recarregarCom([...linhas966]);
     });
   });
 
   describe('edição em linha pendente', () => {
     beforeEach(async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirEdicao();
     });
 
@@ -218,7 +218,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
       await t.propagar();
-      expect(t.edicao.emEdicao()).toBe(RES_805);
+      expect(t.edicao.emEdicao()).toBe(RES_966);
 
       envios.forEach((envio) => envio.flush(null, SEM_CORPO));
       await t.propagar();
@@ -238,8 +238,8 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
     it('deixa indisponíveis editar, remover e cadastrar enquanto grava, sem abrir nada', async () => {
       const envios = await t.enviarEdicao();
-      const editar = t.elemento<HTMLButtonElement>('#pe-editar-res-805-2024');
-      const remover = t.elemento<HTMLButtonElement>('#pe-remover-res-805-2024');
+      const editar = t.elemento<HTMLButtonElement>('#pe-editar-res-966-2026');
+      const remover = t.elemento<HTMLButtonElement>('#pe-remover-res-966-2026');
       const cadastrar = t.botao('Cadastrar nova resolução');
 
       for (const botao of [editar, remover, cadastrar]) {
@@ -260,7 +260,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       await t.propagar();
       await t.propagar();
 
-      expect(document.activeElement).toBe(t.elemento('#pe-editar-res-805-2024'));
+      expect(document.activeElement).toBe(t.elemento('#pe-editar-res-966-2026'));
     });
 
     it('cancelar devolve o foco ao botão que abriu a edição', async () => {
@@ -268,7 +268,7 @@ describe('PesosEnemPage — escritas pela interface', () => {
       await t.propagar();
 
       expect(t.edicao.emEdicao()).toBeNull();
-      expect(document.activeElement).toBe(t.elemento('#pe-editar-res-805-2024'));
+      expect(document.activeElement).toBe(t.elemento('#pe-editar-res-966-2026'));
     });
 
     it('a recusa de um campo leva o foco a ele e o botão de salvar volta a ficar disponível', async () => {
@@ -316,14 +316,14 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
   describe('escritas concorrentes', () => {
     it('salvar durante o cadastro, cadastrar durante a edição e remover durante qualquer uma não geram requisição', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirCadastro();
       const envios = await t.enviarCadastro();
 
       t.criacao.criar();
-      t.edicao.pedirEdicao(RES_805);
+      t.edicao.pedirEdicao(RES_966);
       t.edicao.salvar();
-      t.remocao.pedir(RES_805);
+      t.remocao.pedir(RES_966);
       t.remocao.confirmar();
       t.controller.expectNone(
         (r) => r.method === 'POST' || r.method === 'PUT' || r.method === 'DELETE',
@@ -332,11 +332,11 @@ describe('PesosEnemPage — escritas pela interface', () => {
       expect(t.remocao.confirmando()).toBe(false);
 
       await responderCadastro(envios);
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
     });
 
     it('confirmar sem ter pedido a remoção não envia nada', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       t.remocao.confirmar();
       t.controller.expectNone((r) => r.method === 'DELETE');
     });
@@ -344,19 +344,19 @@ describe('PesosEnemPage — escritas pela interface', () => {
 
   describe('recarga depois da escrita', () => {
     it('mantém as ações indisponíveis até a lista refletir o que foi gravado', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirCadastro();
       await responderCadastro(await t.enviarCadastro());
 
       expect(t.gravacao.criando()).toBe(false);
       expect(t.gravacao.gravando()).toBe(true);
       expect(indisponivel(t.botao('Editar parâmetros'))).toBe(true);
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
       expect(indisponivel(t.botao('Editar parâmetros'))).toBe(false);
     });
 
     it('libera as ações e permite nova leitura se a recarga após o cadastro falhar', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirCadastro();
       await responderCadastro(await t.enviarCadastro());
       await t.propagar();
@@ -367,12 +367,12 @@ describe('PesosEnemPage — escritas pela interface', () => {
       const tentar = t.elemento<HTMLButtonElement>('#cfg-pesos-enem-registros-tentar');
       expect(tentar.getAttribute('aria-disabled')).toBeNull();
       await t.acionar(tentar);
-      await t.recarregarCom([...linhas805]);
+      await t.recarregarCom([...linhas966]);
       expect(t.store.mensagemDeErro()).toBeNull();
     });
 
     it('"Tentar novamente" da listagem fica indisponível enquanto grava', async () => {
-      await t.carregarUmaPagina([...linhas805]);
+      await t.carregarUmaPagina([...linhas966]);
       await t.abrirEdicao();
       t.store.recarregar();
       await t.propagar();

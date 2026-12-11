@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BASE, RES_750, RES_805, linhas750, linhas805 } from './pesos-enem-exemplos.testing';
+import { BASE, RES_750, RES_966, linhas750, linhas966 } from './pesos-enem-exemplos.testing';
 import { problem } from './pesos-enem-respostas.testing';
 import { PaginaDeTeste } from './pesos-enem.testing';
 
@@ -13,13 +13,13 @@ describe('PesosEnemPage — remoção', () => {
   afterEach(() => t.verificar());
 
   it('PesosEnemPage_ConfirmarRemocao_Remove4LinhasERecarrega', async () => {
-    await t.carregarUmaPagina([...linhas805, ...linhas750]);
-    t.remocao.pedir(RES_805);
+    await t.carregarUmaPagina([...linhas966, ...linhas750]);
+    t.remocao.pedir(RES_966);
     t.remocao.confirmar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     for (const req of requests) {
       expect(req.request.method).toBe('DELETE');
@@ -41,17 +41,17 @@ describe('PesosEnemPage — remoção', () => {
     // com o mesmo texto de resolução faria o panel novo renderizar "já em
     // edição" com o form antigo — e Salvar tentaria PUT em linhas que não
     // existem mais.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
-    expect(t.edicao.emEdicao()).toBe(RES_805);
+    expect(t.edicao.emEdicao()).toBe(RES_966);
 
-    t.remocao.pedir(RES_805);
+    t.remocao.pedir(RES_966);
     t.remocao.confirmar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     for (const req of requests) {
       req.flush(null, { status: 204, statusText: 'No Content' });
@@ -66,19 +66,19 @@ describe('PesosEnemPage — remoção', () => {
   });
 
   it('PesosEnemPage_RemocaoParcial_ExibeAvisoERecarrega', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const remocaoButtonEl = t.fixture.nativeElement.querySelector(
       '.button-actions > .btn--tertiary',
     ) as HTMLButtonElement;
     expect(remocaoButtonEl).toBeTruthy();
-    expect(remocaoButtonEl.getAttribute('aria-label')).toBe('Remover resolução ' + RES_805);
+    expect(remocaoButtonEl.getAttribute('aria-label')).toBe('Remover resolução ' + RES_966);
     expect(remocaoButtonEl.textContent).toContain('Remover resolução');
-    t.remocao.pedir(RES_805);
+    t.remocao.pedir(RES_966);
     t.remocao.confirmar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(null, { status: 204, statusText: 'No Content' });
     requests[1]?.flush(null, { status: 204, statusText: 'No Content' });
@@ -112,8 +112,8 @@ describe('PesosEnemPage — remoção', () => {
     await t.carregarUmaPagina([]);
     t.criacao.abrir();
     t.criacao.form.patchValue({
-      resolucao: RES_805,
-      baseLegalGlobal: 'Res. 805/2024 Anexo I',
+      resolucao: RES_966,
+      baseLegalGlobal: 'Res. 966/2026 Anexo I',
     });
     t.criacao.criar();
     await t.atualizarAplicacao();
@@ -126,8 +126,8 @@ describe('PesosEnemPage — remoção', () => {
     await t.atualizarAplicacao();
 
     expect(t.criacao.aberto()).toBe(false);
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
-    expect(t.store.resolucoes()).toEqual([RES_805]);
+    expect(t.store.resolucoes()).toEqual([RES_966]);
   });
 });

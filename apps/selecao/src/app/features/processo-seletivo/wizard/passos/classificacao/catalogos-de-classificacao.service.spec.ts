@@ -55,7 +55,7 @@ const POR_TIPO: Record<string, readonly RegraCatalogoDto[]> = {
   ],
 };
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 
 function linhaDePeso(resolucao: string, grupo: string) {
   return {

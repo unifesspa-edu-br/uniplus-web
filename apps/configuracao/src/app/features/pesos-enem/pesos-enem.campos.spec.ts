@@ -1,7 +1,7 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AREAS, RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { AREAS, RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import {
   PaginaDeTeste,
   areaDo,
@@ -21,8 +21,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   afterEach(() => t.verificar());
 
   it('PesosEnemPage_PesoZero_Valido_PesoNegativo_InvalidaForm', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const grupo = t.edicao.form()?.controls[0];
@@ -42,8 +42,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_CorteNegativo_InvalidaForm', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const redacao = areaDo(t.edicao.form()?.controls[3], 'REDACAO');
@@ -53,7 +53,7 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_CamposTemRotuloAcessivelCompleto', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const raiz = t.fixture.nativeElement as HTMLElement;
 
     // Modo leitura: label associado ao input nomeia área e grupo.
@@ -82,8 +82,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_EdicaoEmLinha_PesoECorteTemRotuloVisivel', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -108,8 +108,8 @@ describe('PesosEnemPage — campos numéricos', () => {
 
   it('PesosEnemPage_EdicaoEmLinha_NumeroInvalidoNoCorteBloqueiaEnvio', async () => {
     // Sem a recusa, o texto não numérico virava null e o PUT apagava o corte sem aviso.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -143,8 +143,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_CasasDecimaisAlemDoGravado_SaoRecusadas', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const grupo = t.edicao.form()?.controls[0];
@@ -170,8 +170,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_EdicaoEmLinha_CalculaErroDeCadaCampoUmaVezPorPassada', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -207,8 +207,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   it('PesosEnemPage_DigitandoSeparadorDecimal_NaoAcusaAteSairDoCampo', async () => {
     // "2," e "2." são estados intermediários com badInput no navegador: acusá-los
     // durante a digitação dispararia o alerta a cada separador digitado.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -252,8 +252,8 @@ describe('PesosEnemPage — campos numéricos', () => {
   it('PesosEnemPage_EdicaoEmLinha_DigitandoSeparadorNoPeso_NaoAcusaNada', async () => {
     // No peso (obrigatório), o texto incompleto vira valor vazio: sem a chave
     // silenciosa, "Campo obrigatório." apareceria a cada separador digitado.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -292,9 +292,9 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_CodigoERotulo_NaoSaoEditaveis', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     t.criacao.abrir();
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
 
@@ -305,7 +305,7 @@ describe('PesosEnemPage — campos numéricos', () => {
   });
 
   it('PesosEnemPage_Corte_CadaAreaTemCampoENenhumTextoRestringeARedacao', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     t.criacao.abrir();
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
