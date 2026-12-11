@@ -92,6 +92,7 @@ describe('Salvar rascunho e sair', () => {
         eTag: '"novo"',
         situacao: { codigo: situacao, rotulo: 'Situação de teste' },
       });
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       expect(cenario.fixture.debugElement.injector.get(GravacaoDaInscricao).rascunhoSalvo()).toBe(
         false,
@@ -121,6 +122,7 @@ describe('Salvar rascunho e sair', () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.fixture.debugElement.injector.get(GravacaoDaInscricao).rascunhoSalvo()).toBe(
       false,

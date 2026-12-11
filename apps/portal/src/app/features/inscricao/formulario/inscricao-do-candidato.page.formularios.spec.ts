@@ -6,7 +6,6 @@ import { apiFailure } from '@uniplus/shared-core/http';
 import type { AvaliacaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
 
 import { LeituraDaInscricao } from './leitura-da-inscricao';
-
 import {
   DOIS_FORMULARIOS,
   FORMULARIO_ACADEMICO,
@@ -19,9 +18,9 @@ import {
   RESPONDIDA,
   SEM_DOCUMENTOS,
   botao,
+  botaoDeEnvio,
   campoDe,
   DIREITO,
-  indisponivel,
   MEDICINA,
   inscricao,
   problema,
@@ -126,7 +125,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
 
   it('o título de cada formulário é um título de segundo nível', async () => {
     const tela = await cenario.abrir();
-
     expect(tela.querySelector(TITULO_ACADEMICO)?.tagName).toBe('H2');
   });
 
@@ -134,7 +132,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     const tela = await cenario.abrir();
 
     await escolher(tela, 1);
-
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(tela.querySelector(TITULO_ACADEMICO));
     expect(tela.querySelector('ui-regiao-de-aviso')?.textContent).toBe(
@@ -148,7 +145,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
 
     cenario.fixture.debugElement.injector.get(LeituraDaInscricao).recarregar();
     await cenario.atenderOFormulario();
-
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
   });
 
@@ -183,7 +179,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
 
     await escolher(tela, 0);
     await escolher(tela, 1);
-
     expect(campoDe(tela, 'INSTITUICAO_DE_ORIGEM').value).toBe('Escola Municipal Cora Coralina');
     expect(campoDe(tela, 'NOME').value).toBe('Fernanda Laura Nicole Drumond');
   });
@@ -192,8 +187,8 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA_NOS_DOIS);
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
-
     expect(cenario.servico.enviados).toHaveLength(1);
     const [envio] = cenario.servico.enviados;
     expect(envio.respostas).toMatchObject({
@@ -212,7 +207,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     await escolher(tela, 1);
 
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
-
     expect(cenario.servico.salvos[0].aceites?.map((a) => a.formularioCodigo)).toEqual([
       'INSCRICAO',
       'DADOS_ACADEMICOS',
@@ -222,15 +216,23 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
   it('com o segundo formulário incompleto o envio é impedido', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     const motivo = tela.querySelector('#inscricao-motivo-envio');
     expect(motivo).toBeNull();
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
-
+    await cenario.irAoUltimoPasso(tela);
     expect(cenario.servico.enviados).toEqual([]);
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(campoDe(tela, 'INSTITUICAO_DE_ORIGEM'));
+  });
+
+  it('ao enviar com instituição pendente em outro formulário, foca o campo sem enviar', async () => {
+    cenario.servico.formularios = [FORMULARIO_ACADEMICO, DOIS_FORMULARIOS[0]];
+    cenario.servico.inscricao = inscricao(RESPONDIDA);
+    const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botaoDeEnvio(tela));
+    expect(cenario.servico.enviados).toEqual([]);
+    expect(document.activeElement).toBe(campoDe(tela, 'INSTITUICAO_DE_ORIGEM'));
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
   });
 
   it('a recusa de um campo do segundo formulário abre esse formulário, leva o foco ao campo e guarda as respostas', async () => {
@@ -241,8 +243,8 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     );
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
-
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(campoDe(tela, 'INSTITUICAO_DE_ORIGEM'));
     expect(campoDe(tela, 'NOME').value).toBe('Fernanda Laura Nicole Drumond');
@@ -265,6 +267,7 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
       const tela = await cenario.abrir();
       await escolherCurso(cenario.fixture, tela, DIREITO.id);
 
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
       expect(aberto(tela, TITULO_ACADEMICO)).toBe(false);
@@ -285,6 +288,7 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
       'Instituição não aceita.',
     );
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     const escolha = (): Element | null | undefined =>
       tela.querySelectorAll(`${ESCOLHA_DE_FORMULARIO} li`)[1];
@@ -294,7 +298,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     instituicao.value = 'Escola Municipal Cora Coralina';
     instituicao.dispatchEvent(new Event('input'));
     await cenario.atenderOFormulario();
-
     expect(tela.querySelector('#inscricao-recusas-titulo')).toBeNull();
     expect(escolha()?.classList).not.toContain('is-error');
   });
@@ -306,12 +309,12 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
       'Instituição não aceita.',
     );
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     await escolher(tela, 0);
 
     const erro = tela.querySelector('#inscricao-recusas-titulo')?.closest('section');
     await cenario.clicar(erro?.querySelector('li button') as HTMLElement);
-
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(campoDe(tela, 'INSTITUICAO_DE_ORIGEM'));
   });
@@ -331,7 +334,6 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     await cenario.clicar(passos.find((b) => b.textContent?.includes('Modalidades')) as HTMLElement);
 
     await cenario.clicar(botao(tela, 'Instituição de origem'));
-
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(campoDe(tela, 'INSTITUICAO_DE_ORIGEM'));
   });
@@ -341,6 +343,7 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
     cenario.servico.recusaDoEnvio = recusaDoEnvio(TERMO_ACADEMICO, 'Aceite o termo vigente.');
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const termo = tela.querySelector(`[data-campo="${TERMO_ACADEMICO}"]`);
@@ -357,9 +360,8 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
       'insc-formulario-do-candidato nav:is([aria-label="Passos da inscrição"], [aria-label="Seções do formulário"]) button',
     );
     await cenario.clicar(secoes[2]);
-
+    expect(botao(tela, 'Enviar inscrição')).toBeUndefined();
     await cenario.clicar(botao(tela, 'Avançar para Dados acadêmicos'));
-
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
     expect(document.activeElement).toBe(tela.querySelector(TITULO_ACADEMICO));
   });
@@ -378,7 +380,6 @@ describe('InscricaoDoCandidatoPage: um formulário obrigatório', () => {
 
   it('não oferece a escolha de formulário nem a indicação de posição', async () => {
     const tela = await cenario.abrir();
-
     expect(tela.querySelector(ESCOLHA_DE_FORMULARIO)).toBeNull();
     expect(tela.textContent).not.toContain('Inscrição —');
   });
@@ -388,6 +389,7 @@ describe('InscricaoDoCandidatoPage: um formulário obrigatório', () => {
     cenario.servico.recusaDoEnvio = recusaDoEnvio('NOME', 'Nome não aceito.');
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const resumo = tela.querySelector('#inscricao-recusas-titulo')?.closest('section');

@@ -188,6 +188,7 @@ describe('InscricaoDoCandidatoPage', () => {
     );
     cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(cenario.servico.enviados).toHaveLength(1);
@@ -220,6 +221,7 @@ describe('InscricaoDoCandidatoPage', () => {
     });
     cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(cenario.servico.enviados).toHaveLength(1);

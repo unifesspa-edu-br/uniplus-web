@@ -1,3 +1,4 @@
+import { FORMULARIO_ACADEMICO, RESPONDIDA_NOS_DOIS } from './formularios-da-inscricao.testing';
 import { HttpHeaders } from '@angular/common/http';
 import { apiFailure } from '@uniplus/shared-core/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +13,7 @@ import {
 import {
   CenarioDaInscricao,
   botao,
-  indisponivel,
+  botaoDeEnvio,
   inscricao,
 } from './inscricao-do-candidato.page.testing';
 
@@ -166,8 +167,7 @@ describe('endereço de ocorrência na inscrição', () => {
     const primeira = tela.querySelector('[data-campo="FAMILIA.um.ENDERECO"]') as HTMLElement;
     const segunda = tela.querySelector('[data-campo="FAMILIA.dois.ENDERECO"]') as HTMLElement;
     apagar(cenario, segunda, 'bairro');
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.irAoUltimoPasso(tela);
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
     conferirMensagem(segunda, 'bairro', 'Informe o bairro.');
@@ -179,9 +179,30 @@ describe('endereço de ocorrência na inscrição', () => {
     ).toMatchObject({ bairro: null });
   });
 
+  it('ao enviar com endereço pendente em outro formulário, foca a ocorrência sem enviar', async () => {
+    cenario.servico.formularios = [...cenario.servico.formularios, FORMULARIO_ACADEMICO];
+    cenario.servico.inscricao = {
+      ...cenario.servico.inscricao,
+      formulario: {
+        ...cenario.servico.inscricao.formulario,
+        respostas: RESPONDIDA_NOS_DOIS.respostas ?? {},
+        aceites: RESPONDIDA_NOS_DOIS.aceites ?? [],
+      },
+    };
+    const tela = await cenario.abrir();
+    const segunda = tela.querySelector('[data-campo="FAMILIA.dois.ENDERECO"]') as HTMLElement;
+    apagar(cenario, segunda, 'bairro');
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botaoDeEnvio(tela));
+    expect(cenario.servico.enviados).toHaveLength(0);
+    conferirMensagem(segunda, 'bairro', 'Informe o bairro.');
+    expect(document.activeElement).toBe(campo(segunda, 'bairro'));
+  });
+
   it.each([false, true])('encaminha recusa da API à ocorrência (sufixo: %s)', async (sufixo) => {
     cenario.servico.recusaDoEnvio = recusa('bairro', sufixo, 'FAMILIA.dois.ENDERECO');
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     const segunda = tela.querySelector('[data-campo="FAMILIA.dois.ENDERECO"]') as HTMLElement;
     conferirMensagem(segunda, 'bairro', 'Recusa de bairro.');
@@ -204,11 +225,31 @@ describe('endereço da inscrição', () => {
     const tela = await cenario.abrir();
     apagar(cenario, tela, 'bairro');
     apagar(cenario, tela, 'logradouro');
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.irAoUltimoPasso(tela);
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('#inscricao-motivo-envio')).toBeNull();
     expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
+    conferirMensagem(tela, 'bairro', 'Informe o bairro.');
+    conferirMensagem(tela, 'logradouro', 'Informe o logradouro (rua, avenida ou similar).');
+    expect(document.activeElement).toBe(campo(tela, 'bairro'));
+  });
+
+  it('ao enviar com endereço pendente em outro formulário, foca o bairro sem enviar', async () => {
+    cenario.servico.formularios = [...cenario.servico.formularios, FORMULARIO_ACADEMICO];
+    cenario.servico.inscricao = {
+      ...cenario.servico.inscricao,
+      formulario: {
+        ...cenario.servico.inscricao.formulario,
+        respostas: { ...RESPONDIDA_NOS_DOIS.respostas, ENDERECO: endereco },
+        aceites: RESPONDIDA_NOS_DOIS.aceites ?? [],
+      },
+    };
+    const tela = await cenario.abrir();
+    apagar(cenario, tela, 'bairro');
+    apagar(cenario, tela, 'logradouro');
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botaoDeEnvio(tela));
+    expect(cenario.servico.enviados).toHaveLength(0);
     conferirMensagem(tela, 'bairro', 'Informe o bairro.');
     conferirMensagem(tela, 'logradouro', 'Informe o logradouro (rua, avenida ou similar).');
     expect(document.activeElement).toBe(campo(tela, 'bairro'));
@@ -244,6 +285,7 @@ describe('endereço da inscrição', () => {
     async (parte) => {
       cenario.servico.recusaDoEnvio = recusa(parte, true);
       const tela = await cenario.abrir();
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       expect(cenario.servico.enviados).toHaveLength(1);
       conferirMensagem(tela, parte, `Recusa de ${parte}.`);
@@ -266,6 +308,7 @@ describe('endereço da inscrição', () => {
       { ...causaDaParte('bairro', true), message: 'Informe o bairro do seu endereço.' },
     ]);
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     conferirMensagem(
       tela,
@@ -283,6 +326,7 @@ describe('endereço da inscrição', () => {
       causaDaParte('bairro', true),
     ]);
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     const itens = [...tela.querySelectorAll('#inscricao-recusas-titulo + ul li')];
     expect(itens.map((item) => item.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
@@ -308,6 +352,7 @@ describe('endereço da inscrição', () => {
       },
     ]);
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     const enderecoNaTela = tela.querySelector('[data-campo="ENDERECO"]') as HTMLElement;
     expect(enderecoNaTela.textContent).toContain('Endereço recusado.');

@@ -3,7 +3,16 @@ import { aguardarLiberacao } from './aguardar-liberacao';
 import { keycloakLogin } from './keycloak-login';
 import { API_URL, PERSONA, PROCESSO_ID } from './persona-da-inscricao';
 
+export async function irAoUltimoPasso(page: Page): Promise<void> {
+  const formularios = page.getByRole('navigation', { name: 'Formulários da inscrição' });
+  if (await formularios.isVisible()) await formularios.getByRole('button').last().click();
+  const passos = page.getByRole('navigation', { name: /Passos da inscrição|Seções do formulário/ });
+  await passos.getByRole('button').last().click();
+  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeVisible();
+}
+
 export async function enviarPeloTeclado(page: Page): Promise<void> {
+  await irAoUltimoPasso(page);
   const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
   // O botão só se ativa com o formulário válido; o foco só se fixa nele depois disso.
   await expect(enviar).toBeEnabled();

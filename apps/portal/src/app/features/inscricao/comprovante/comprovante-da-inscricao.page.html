@@ -1,3 +1,9 @@
+<ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
+@if (envio()) {
+<ui-alert class="u-no-print" variant="success" [heading]="tituloDaConfirmacao" [dynamic]="false">
+  {{ textoDaConfirmacao() }}
+</ui-alert>
+}
 <insc-comprovante-do-envio
   titulo="Comprovante de inscrição"
   descricao="Guarde este comprovante. Ele registra o que você enviou nesta inscrição."

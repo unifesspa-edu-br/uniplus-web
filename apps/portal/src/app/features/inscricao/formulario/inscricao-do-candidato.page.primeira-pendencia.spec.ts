@@ -93,6 +93,10 @@ describe('primeira pendência da inscrição', () => {
   });
 
   it('ao enviar abre o primeiro formulário pendente, foca o primeiro campo e anuncia uma vez', async () => {
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA_NOS_DOIS,
+      respostas: { INSTITUICAO_DE_ORIGEM: 'Escola de teste' },
+    });
     const tela = await cenario.abrir();
     await escolher(tela, 1);
     const anuncios: string[] = [];
@@ -107,6 +111,7 @@ describe('primeira pendência da inscrição', () => {
     regioes.forEach((regiao) =>
       observador.observe(regiao, { childList: true, characterData: true, subtree: true }),
     );
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     observador.disconnect();
     expect(aberto(tela, '#inscricao-INSCRICAO-formulario')).toBe(true);
@@ -169,7 +174,7 @@ describe('primeira pendência da inscrição', () => {
     await abrirPendencias(tela);
     const lista = tela.querySelector('#inscricao-pendencias-lista');
     expect(lista?.textContent).not.toMatch(/curso|lista de espera/i);
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.clicar(tela.querySelector('#inscricao-motivo-envio button') as HTMLButtonElement);
     expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain('Escolha o curso');
     expect(tela.querySelector('#inscricao-pendencias-lista')?.textContent).toContain('Nome');
     expect(document.activeElement).toBe(tela.querySelector('#inscricao-oferta input'));

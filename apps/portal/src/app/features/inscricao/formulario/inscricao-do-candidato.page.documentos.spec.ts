@@ -219,6 +219,7 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
 
     expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain(AGUARDE);
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('.formulario-candidato__secao h3')?.textContent).toContain(

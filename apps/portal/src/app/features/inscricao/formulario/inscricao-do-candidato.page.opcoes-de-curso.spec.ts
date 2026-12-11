@@ -190,6 +190,7 @@ describe('InscricaoDoCandidatoPage', () => {
 
       expect(select2(tela).value).toBe(ENGENHARIA.nome);
       expect(tela.querySelector('#inscricao-segunda-oferta-aviso')).toBeNull();
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       expect(cenario.servico.enviados[0].ofertaCursoId).toBe(MEDICINA.id);
       expect(cenario.servico.enviados[0].ofertaCursoSegundaOpcaoId).toBe(ENGENHARIA.id);
@@ -223,6 +224,7 @@ describe('InscricaoDoCandidatoPage', () => {
       const tela = await cenario.abrir();
       await cenario.irAoPasso(tela, 'Dados pessoais');
 
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
       expect(tela.querySelector('#inscricao-segunda-oferta-erro')?.textContent).toContain(
@@ -257,6 +259,7 @@ describe('InscricaoDoCandidatoPage', () => {
       });
       const tela = await cenario.abrir();
 
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       await escolherCurso(cenario.fixture, tela, MEDICINA.id);
 
@@ -277,6 +280,7 @@ describe('InscricaoDoCandidatoPage', () => {
       });
       const tela = await cenario.abrir();
 
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
       expect(tela.querySelector('#inscricao-segunda-oferta-erro')?.textContent).toContain(

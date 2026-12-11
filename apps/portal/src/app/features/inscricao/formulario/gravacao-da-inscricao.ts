@@ -174,7 +174,6 @@ export class GravacaoDaInscricao {
 
   private concluirOEnvio(recibo: ReciboDaInscricaoDto): void {
     this.recibo.set(recibo);
-    this.anuncio.dizer(`Inscrição enviada. Número ${recibo.numeroInscricao}.`);
     // O formulário só se libera com o ETag novo: antes disso, uma correção sairia com o velho.
     this.conferencia
       .relerAGravada()

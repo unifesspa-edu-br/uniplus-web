@@ -1,3 +1,4 @@
+import { irAoUltimoPasso } from '../support/passos-da-inscricao';
 import { expect, test } from '@playwright/test';
 import { abrirListaSimulada, FISICA, DIREITO, PERGUNTA } from '../support/lista-de-espera-simulada';
 
@@ -28,6 +29,7 @@ test('edital que pede mostra a pergunta sem resposta e apresenta apenas cursos',
 test('edital sem indicação não mostra a pergunta nem a linha no comprovante', async ({ page }) => {
   const enviado = await abrirListaSimulada(page, false);
   await expect(page.getByRole('radiogroup', { name: PERGUNTA })).toHaveCount(0);
+  await irAoUltimoPasso(page);
   await page.getByRole('button', { name: 'Enviar inscrição' }).click();
   await expect.poll(() => enviado()).toBeDefined();
   expect(enviado()?.ofertaCursoListaDeEsperaId ?? null).toBeNull();

@@ -1,3 +1,4 @@
+import type { EnvioConfirmado } from '../envio-confirmado';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,7 +12,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { RespostaExibidaComponent } from '@uniplus/shared-inscricao/resposta-da-inscricao';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
@@ -80,7 +81,6 @@ import { respostasFixasDaConta } from './respostas-da-conta';
     RegiaoDeAvisoComponent,
     IndicadorDaLeituraDirective,
     PageHeaderComponent,
-    RouterLink,
     RespostaExibidaComponent,
     SpinnerComponent,
     StepsComponent,
@@ -242,7 +242,12 @@ export class InscricaoDoCandidatoPage implements OnInit {
       const recibo = this.gravacao.recibo();
       if (recibo === null) return;
       const destino = ['/inscricao', 'comprovante', recibo.inscricaoId, recibo.numeroDoComprovante];
-      untracked(() => void this.router.navigate(destino));
+      untracked(
+        () =>
+          void this.router.navigate(destino, {
+            info: { envioConfirmado: recibo } satisfies EnvioConfirmado,
+          }),
+      );
     });
   }
 

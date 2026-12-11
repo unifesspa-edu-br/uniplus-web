@@ -90,6 +90,11 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
       this.instancias().length === this.leitura.formularios().length,
   );
 
+  readonly noUltimoPasso = computed(() => {
+    const ultimo = this.instancias().at(-1);
+    return this.pronto() && !!ultimo && codigoDe(ultimo) === this.ativo() && ultimo.naUltimaSecao();
+  });
+
   readonly simulacao = computed<SimulacaoDoFormulario>(() =>
     juntarSimulacoes(this.instancias().map((i) => i.simulacao())),
   );

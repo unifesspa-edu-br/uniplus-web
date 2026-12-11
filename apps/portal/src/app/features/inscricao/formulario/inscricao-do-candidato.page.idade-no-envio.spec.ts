@@ -1,3 +1,4 @@
+import { FORMULARIO_ACADEMICO, RESPONDIDA_NOS_DOIS } from './formularios-da-inscricao.testing';
 import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import { passarOTempo } from '@uniplus/shared-testing';
 import {
@@ -6,6 +7,7 @@ import {
   inscricao,
   RESPONDIDA,
   botao,
+  botaoDeEnvio,
   indisponivel,
   CPF_DA_CONTA,
 } from './inscricao-do-candidato.page.testing';
@@ -99,13 +101,32 @@ describe('Inscrição: idade no dia do envio', () => {
     });
     const t = await c.abrir();
     if (responderSim) await responder(t, 'Sim');
-    expect(indisponivel(botao(t, 'Enviar inscrição'))).toBe(false);
-    await c.clicar(botao(t, 'Enviar inscrição'));
+    await c.irAoUltimoPasso(t);
+    expect(botao(t, 'Enviar inscrição')).toBeUndefined();
     expect(c.servico.enviados).toEqual([]);
     await preencherValidade(t);
-    expect(indisponivel(botao(t, 'Enviar inscrição'))).toBe(false);
+    await c.irAoUltimoPasso(t);
+    expect(indisponivel(botaoDeEnvio(t))).toBe(false);
     await c.clicar(botao(t, 'Enviar inscrição'));
     expect(c.servico.enviados).toHaveLength(1);
+  });
+
+  it('ao enviar com validade pendente em outro formulário, foca o campo sem enviar', async () => {
+    c.servico.formularios = [FORMULARIO_COM_CIN, FORMULARIO_ACADEMICO];
+    c.servico.inscricao = inscricao({
+      ...RESPONDIDA_NOS_DOIS,
+      respostas: {
+        ...RESPONDIDA_NOS_DOIS.respostas,
+        DATA_NASCIMENTO: '1966-12-11',
+        DOCUMENTO: 'CIN',
+      },
+    });
+    const t = await c.abrir();
+    await c.irAoUltimoPasso(t);
+    await c.clicar(botaoDeEnvio(t));
+    expect(c.servico.enviados).toEqual([]);
+    expect(document.activeElement).toBe(campoDe(t, 'VALIDADE_CIN'));
+    expect(t.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
   });
 
   it('salva e envia somente as respostas e dados esperados', async () => {
@@ -118,6 +139,7 @@ describe('Inscrição: idade no dia do envio', () => {
     c.servico.inscricao = inscricao({ ...RESPONDIDA, respostas });
     const t = await c.abrir();
     await c.clicar(botao(t, 'Salvar rascunho'));
+    await c.irAoUltimoPasso(t);
     await c.clicar(botao(t, 'Enviar inscrição'));
     const esperado = corpoEsperado(respostas);
     expect(c.servico.salvos).toEqual([esperado]);

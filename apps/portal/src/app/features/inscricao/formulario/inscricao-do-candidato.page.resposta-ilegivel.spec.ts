@@ -23,6 +23,7 @@ describe('resposta ilegível', () => {
     const tela = await cenario.abrir();
     const listar = vi.spyOn(TestBed.inject(MinhasInscricoesService), 'listar');
     cenario.servico.recusaDoEnvio = problema(200, 'uniplus.client.unexpected_response');
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(listar).toHaveBeenCalledTimes(1);
     expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
@@ -39,6 +40,7 @@ describe('resposta ilegível', () => {
       cenario.servico.recusaDoEnvio = problema(409, 'uniplus.idempotency.processing_conflict');
       if (mudou)
         cenario.servico.inscricao = inscricao({ ...RESPONDIDA, situacao: enviada, eTag: 'v2' });
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       expect(tela.textContent).toContain(
         'Não conseguimos confirmar esta correção. Confira o comprovante do último envio.',

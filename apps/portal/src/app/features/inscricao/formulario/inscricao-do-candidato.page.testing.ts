@@ -28,7 +28,6 @@ import {
   BUSCA_DE_MUNICIPIOS,
   LEITURA_DE_MUNICIPIO_POR_CODIGO,
 } from '@uniplus/shared-ui/components';
-
 import type { OfertaDaInscricao } from '../oferta-da-inscricao';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import {
@@ -42,28 +41,23 @@ import { InscricaoDoCandidatoPage } from './inscricao-do-candidato.page';
 import { provedorDaLista } from './minhas-inscricoes.testing';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
-
 /** Fernanda Drumond, persona fictícia do portal de documentação. */
 export const CPF_DA_CONTA = '69959836371';
 export const NOME_DA_CONTA = 'Fernanda Laura Nicole Drumond';
 export const PROCESSO = '0199e000-0000-7000-8000-0000000000d1';
-
 export const MEDICINA: OfertaDaInscricao = { id: 'oferta-1', nome: 'Medicina — Marabá' };
 export const DIREITO: OfertaDaInscricao = { id: 'oferta-2', nome: 'Direito — Marabá' };
 export const ENGENHARIA: OfertaDaInscricao = {
   id: 'oferta-3',
   nome: 'Engenharia da Computação — Marabá',
 };
-
 export const ok = <T>(data: T): Observable<ApiResult<T>> => of(apiOk(data, 200, new HttpHeaders()));
-
 export const problema = (status: number, code: string) =>
   apiFailure(
     { type: 'about:blank', title: 'Recusa', status, code, traceId: '' },
     status,
     new HttpHeaders(),
   );
-
 export const RECIBO: ReciboDaInscricaoDto = {
   inscricaoId: '0199e000-0000-7000-8000-0000000000e1',
   numeroInscricao: '2027-000001',
@@ -258,6 +252,12 @@ export const botao = (tela: HTMLElement, texto: string): HTMLButtonElement =>
     b.textContent?.trim().startsWith(texto),
   ) as HTMLButtonElement;
 
+export function botaoDeEnvio(tela: HTMLElement): HTMLButtonElement {
+  const enviar = botao(tela, 'Enviar inscrição');
+  if (!enviar) throw new Error('Botão Enviar inscrição não encontrado');
+  return enviar;
+}
+
 export const indisponivel = (botao: HTMLElement | undefined): boolean =>
   botao?.getAttribute('aria-disabled') === 'true';
 
@@ -330,6 +330,18 @@ export class CenarioDaInscricao {
 
   async irAoPasso(tela: HTMLElement, nome: string): Promise<void> {
     await this.clicar(passos(tela).find((b) => b.textContent?.includes(nome)) as HTMLElement);
+  }
+
+  async irAoUltimoPasso(tela: HTMLElement): Promise<void> {
+    const formularios = tela.querySelectorAll<HTMLButtonElement>(
+      'nav[aria-label="Formulários da inscrição"] button',
+    );
+    const ultimoFormulario = formularios.item(formularios.length - 1);
+    if (ultimoFormulario) await this.clicar(ultimoFormulario);
+    const botoes = passos(tela).filter((passo) => !passo.closest('[hidden]'));
+    const ultimo = botoes.at(-1);
+    if (!ultimo) throw new Error('Último passo não encontrado');
+    await this.clicar(ultimo);
   }
 
   private criarPagina(): void {

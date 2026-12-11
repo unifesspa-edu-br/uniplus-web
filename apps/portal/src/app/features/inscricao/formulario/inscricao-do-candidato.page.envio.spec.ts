@@ -1,3 +1,5 @@
+import { DOIS_FORMULARIOS, RESPONDIDA_NOS_DOIS } from './formularios-da-inscricao.testing';
+import { observarAvisos } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -19,11 +21,11 @@ import {
   inscricao,
   RESPONDIDA,
   botao,
+  botaoDeEnvio,
   indisponivel,
   campoDe,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
-import { observarAvisos } from '@uniplus/shared-testing';
 
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;
@@ -44,6 +46,7 @@ describe('InscricaoDoCandidatoPage', () => {
       situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Situação de teste' },
       eTag: '"inscricao-1:2"',
     });
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const eTags: string[] = [];
@@ -57,11 +60,9 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(eTags).toEqual(['"inscricao-1:2"']);
   });
 
-  it('com pendência o envio leva ao campo e não envia', async () => {
+  it('com pendência o avanço leva ao campo e não envia', async () => {
     const tela = await cenario.abrir();
-    const enviar = botao(tela, 'Enviar inscrição');
-    expect(indisponivel(enviar)).toBe(false);
-    await cenario.clicar(enviar);
+    await cenario.irAoUltimoPasso(tela);
     expect(cenario.servico.enviados).toEqual([]);
     expect(document.activeElement).toBe(campoDe(tela, 'NOME'));
     expect(
@@ -69,11 +70,26 @@ describe('InscricaoDoCandidatoPage', () => {
     ).toContain('a corrigir na seção');
   });
 
+  it('ao enviar com nome pendente em outro formulário, foca o campo sem enviar', async () => {
+    cenario.servico.formularios = DOIS_FORMULARIOS;
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA_NOS_DOIS,
+      respostas: { ...RESPONDIDA_NOS_DOIS.respostas, NOME: '' },
+    });
+    const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botaoDeEnvio(tela));
+    expect(cenario.servico.enviados).toEqual([]);
+    expect(document.activeElement).toBe(campoDe(tela, 'NOME'));
+    expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
+  });
+
   it('com o formulário válido o envio fica ativo e sem motivo', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
 
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
+    await cenario.irAoUltimoPasso(tela);
+    expect(indisponivel(botaoDeEnvio(tela))).toBe(false);
     expect(tela.querySelector('#inscricao-motivo-envio')).toBeNull();
   });
 
@@ -95,6 +111,7 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
     expect(botao(tela, 'Salvar rascunho')).toBeDefined();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(botao(tela, 'Salvar rascunho')).toBeUndefined();
@@ -104,6 +121,7 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const termo = FORMULARIO_DE_INSCRICAO_MOCK.formulario.termos[0];
@@ -157,6 +175,7 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const nome = tela.querySelector('[data-campo="NOME"]');
@@ -170,20 +189,16 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(document.activeElement).toBe(campoDe(tela, 'NOME'));
   });
 
-  it('o envio feito mostra o número do recibo e leva ao comprovante emitido', async () => {
+  it('o envio confirmado encaminha o recibo ao comprovante emitido', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
-
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
-
-    expect(tela.textContent).toContain('Sua inscrição recebeu o número 2027-000001');
-    expect(tela.querySelector('[aria-live]')?.textContent).toBe(
-      'Inscrição enviada. Número 2027-000001.',
-    );
-    const link = Array.from(tela.querySelectorAll('a')).find(
-      (a) => a.textContent?.trim() === 'Ver o comprovante',
-    );
-    expect(link?.getAttribute('href')).toBe(`/inscricao/comprovante/${RECIBO.inscricaoId}/2`);
+    expect(navegar).toHaveBeenCalledWith(['/inscricao', 'comprovante', RECIBO.inscricaoId, 2], {
+      info: { envioConfirmado: RECIBO },
+    });
+    expect(tela.querySelector('ui-alert[heading="Inscrição enviada"]')).toBeNull();
   });
 
   it('o envio confirmado abre o comprovante da inscrição enviada', async () => {
@@ -191,10 +206,13 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(navegar).toHaveBeenCalledTimes(1);
-    expect(navegar).toHaveBeenCalledWith(['/inscricao', 'comprovante', RECIBO.inscricaoId, 2]);
+    expect(navegar).toHaveBeenCalledWith(['/inscricao', 'comprovante', RECIBO.inscricaoId, 2], {
+      info: { envioConfirmado: RECIBO },
+    });
   });
 
   it('o envio recusado pela validação fica no formulário, sem abrir o comprovante', async () => {
@@ -206,6 +224,7 @@ describe('InscricaoDoCandidatoPage', () => {
       'uniplus.selecao.inscricao.item_obrigatorio_ausente',
     );
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(navegar).not.toHaveBeenCalled();
@@ -218,25 +237,21 @@ describe('InscricaoDoCandidatoPage', () => {
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
     cenario.servico.recusaDoEnvio = problema(503, 'uniplus.teste');
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(navegar).not.toHaveBeenCalled();
     expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
   });
 
-  it('anuncia o envio uma vez pela região viva da página', async () => {
+  it('não anuncia a confirmação antiga no formulário após o envio', async () => {
     cenario.servico.inscricao = inscricao(RESPONDIDA);
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     const textos = observarAvisos(tela);
-
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
-
-    const alerta = tela.querySelector('ui-alert[heading="Inscrição enviada"]');
-    const texto = 'Inscrição enviada. Número 2027-000001.';
-    expect(alerta).not.toBeNull();
-    expect(alerta?.matches('[role="alert"], [aria-live]')).toBe(false);
-    expect(alerta?.querySelector('[role="alert"], [aria-live]')).toBeNull();
-    expect(textos).toEqual([texto]);
+    expect(tela.querySelector('ui-alert[heading="Inscrição enviada"]')).toBeNull();
+    expect(textos).not.toContain('Inscrição enviada. Número 2027-000001.');
   });
 
   it('a falha sem resposta cujo envio o servidor gravou não diz que a inscrição não foi gravada', async () => {
@@ -250,6 +265,7 @@ describe('InscricaoDoCandidatoPage', () => {
       eTag: '"inscricao-1:2"',
     });
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const grupo = tela.querySelector('[role="group"][aria-label="Situação da inscrição"]');
@@ -276,6 +292,7 @@ describe('InscricaoDoCandidatoPage', () => {
       eTag: '"inscricao-1:2"',
     });
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(tela.querySelector('[aria-label="Situação da inscrição"]')).toBeNull();
@@ -293,6 +310,7 @@ describe('InscricaoDoCandidatoPage', () => {
       situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Situação de teste' },
       eTag: '"inscricao-1:2"',
     });
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const eTags: string[] = [];
@@ -312,6 +330,7 @@ describe('InscricaoDoCandidatoPage', () => {
     const releitura = new Subject<ApiResult<InscricaoDto>>();
     cenario.servico.obter = () => releitura;
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(indisponivel(botao(tela, 'Enviando'))).toBe(true);
     expect(botao(tela, 'Enviando').getAttribute('aria-busy')).toBe('true');
@@ -321,7 +340,7 @@ describe('InscricaoDoCandidatoPage', () => {
     );
     cenario.fixture.detectChanges();
 
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
+    expect(indisponivel(botaoDeEnvio(tela))).toBe(false);
   });
 
   it('a releitura que falha depois do envio manda recarregar a página e não deixa enviar com o ETag velho', async () => {
@@ -329,10 +348,11 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
     cenario.servico.obter = () => of(problema(503, 'uniplus.teste'));
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(tela.textContent).toContain('Recarregue a página antes de corrigir');
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botaoDeEnvio(tela))).toBe(true);
     botao(tela, 'Enviar inscrição').click();
     expect(cenario.servico.enviados).toHaveLength(1);
   });
@@ -344,6 +364,7 @@ describe('InscricaoDoCandidatoPage', () => {
     const releitura = new Subject<ApiResult<InscricaoDto>>();
     cenario.servico.obter = () => releitura;
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(indisponivel(botao(tela, 'Enviando'))).toBe(true);
     expect(botao(tela, 'Enviando').getAttribute('aria-busy')).toBe('true');
@@ -353,7 +374,7 @@ describe('InscricaoDoCandidatoPage', () => {
     );
     cenario.fixture.detectChanges();
 
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
+    expect(indisponivel(botaoDeEnvio(tela))).toBe(false);
   });
 
   it('a releitura que falha depois de uma falha sem resposta manda recarregar a página', async () => {
@@ -362,11 +383,12 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.recusaDoEnvio = problema(503, 'uniplus.teste');
     cenario.servico.obter = () => of(problema(503, 'uniplus.teste'));
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(tela.textContent).toContain('Não conseguimos confirmar se a inscrição foi gravada');
     expect(tela.textContent).not.toContain('foi enviada');
     expect(tela.textContent).not.toContain('A inscrição não foi gravada');
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(true);
+    expect(indisponivel(botaoDeEnvio(tela))).toBe(true);
   });
 });

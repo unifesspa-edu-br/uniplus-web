@@ -3,6 +3,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { AcoesDaInscricaoComponent } from './acoes-da-inscricao.component';
 
 describe('ações da inscrição', () => {
+  it('oculta o envio antes do último passo e a seção vazia na correção', () => {
+    const { fixture, tela } = montar({ noUltimoPasso: false });
+    expect(tela.querySelector('.btn--primary')).toBeNull();
+    expect(tela.querySelectorAll('.inscricao-acoes button')).toHaveLength(2);
+    fixture.componentRef.setInput('enviada', true);
+    fixture.detectChanges();
+    expect(tela.querySelector('.inscricao-fechamento')?.hasAttribute('hidden')).toBe(true);
+    expect(tela.querySelector('[role="status"]')).not.toBeNull();
+    fixture.componentRef.setInput('noUltimoPasso', true);
+    fixture.detectChanges();
+    expect(tela.querySelector('.btn--primary')).not.toBeNull();
+    fixture.destroy();
+  });
+
   it('não envia durante a gravação', () => {
     const { fixture, botao, emitir } = montar({ bloqueada: true });
     expect(botao.getAttribute('aria-disabled')).toBe('true');
@@ -13,6 +27,7 @@ describe('ações da inscrição', () => {
 
   function montar(entradas: Record<string, unknown>) {
     const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
+    fixture.componentRef.setInput('noUltimoPasso', true);
     Object.entries(entradas).forEach(([nome, valor]) => fixture.componentRef.setInput(nome, valor));
     const emitir = vi.fn();
     fixture.componentInstance.enviar.subscribe(emitir);

@@ -41,6 +41,7 @@ import {
   conferirRecusaDoCampo,
   conferirTeclasDuranteGravacao,
   enviarPeloTeclado,
+  irAoUltimoPasso,
   esperarComprovanteDoEnvio,
   esperarOEditalNaVitrine,
   gravarNomeSocialNaConta,
@@ -307,6 +308,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
   }) => {
     const gravacao = await segurarGravacao(page, 'inscricao/envio', 'POST');
     await abrirInscricaoComo(page, PERSONA.usuario);
+    await irAoUltimoPasso(page);
     const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
     await expect(enviar).not.toHaveAttribute('aria-disabled', 'true');
     await enviar.focus();

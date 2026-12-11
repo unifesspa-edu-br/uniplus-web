@@ -43,9 +43,10 @@ for (const tema of ['light', 'dark', 'contrast'] satisfies TemaDaMatriz[]) {
       await instalarPreferencia(page, preferencia);
       await abrirInscricaoParaRefluxo(page, enviada);
       await conferirPreferenciaAplicada(page, preferencia);
+      await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toHaveCount(0);
+      await percorrerSecoes(page, tema, enviada);
       await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeVisible();
       await conferirEstadoDoEnvio(page);
-      await percorrerSecoes(page, tema, enviada);
     });
   }
 }

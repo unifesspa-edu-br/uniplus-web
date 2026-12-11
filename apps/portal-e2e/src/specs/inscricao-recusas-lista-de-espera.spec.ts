@@ -1,3 +1,4 @@
+import { irAoUltimoPasso } from '../support/passos-da-inscricao';
 import { expect, test } from '@playwright/test';
 import {
   abrirListaSimulada,
@@ -38,6 +39,7 @@ for (const [codigo, mensagem] of recusas) {
     const grupo = page.getByRole('radiogroup', { name: PERGUNTA });
     const opcao = grupo.getByRole('radio', { name: `Apenas ${FISICA}` });
     await grupo.getByText(`Apenas ${FISICA}`, { exact: true }).click();
+    await irAoUltimoPasso(page);
     await page.getByRole('button', { name: 'Enviar inscrição' }).click();
     await expect(grupo).toContainText(mensagem);
     await expect(grupo).toHaveAccessibleDescription(
