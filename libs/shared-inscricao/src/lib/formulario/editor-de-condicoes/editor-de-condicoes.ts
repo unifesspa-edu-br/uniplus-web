@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 import { CondicaoDeDadoComponent } from './condicao-de-dado';
 import {
@@ -53,28 +53,31 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
           role="group"
           [attr.aria-label]="clausulas().length > 1 ? 'Alternativa ' + ($index + 1) : null"
         >
-          @for (posicionada of clausula.condicoes; track posicionada.indice) {
-            <div class="editor-condicoes__condicao">
-              <insc-condicao-de-dado
-                [condicao]="posicionada.condicao"
-                [dados]="dados()"
-                [idBase]="idBase() + '-' + posicionada.indice"
-                [disabled]="disabled()"
-                [rotuloDosValores]="rotuloDosValores()"
-                [erro]="erros()[posicionada.indice] ?? ''"
-                (condicaoChange)="trocar(posicionada.indice, $event)"
-              >
-                <button
-                  class="btn btn--tertiary btn--sm"
-                  type="button"
+          <!-- Um só item: recria as condições a cada remoção, para cada uma recalcular o dado guardado. -->
+          @for (remocoes of [remocoesFeitas()]; track remocoes) {
+            @for (posicionada of clausula.condicoes; track posicionada.indice) {
+              <div class="editor-condicoes__condicao">
+                <insc-condicao-de-dado
+                  [condicao]="posicionada.condicao"
+                  [dados]="dados()"
+                  [idBase]="idBase() + '-' + posicionada.indice"
                   [disabled]="disabled()"
-                  [attr.aria-label]="'Remover a condição sobre ' + posicionada.condicao.dado"
-                  (click)="removerCondicao(posicionada.indice)"
+                  [rotuloDosValores]="rotuloDosValores()"
+                  [erro]="erros()[posicionada.indice] ?? ''"
+                  (condicaoChange)="trocar(posicionada.indice, $event)"
                 >
-                  Remover condição
-                </button>
-              </insc-condicao-de-dado>
-            </div>
+                  <button
+                    class="btn btn--tertiary btn--sm"
+                    type="button"
+                    [disabled]="disabled()"
+                    [attr.aria-label]="'Remover a condição sobre ' + posicionada.condicao.dado"
+                    (click)="removerCondicao(posicionada.indice)"
+                  >
+                    Remover condição
+                  </button>
+                </insc-condicao-de-dado>
+              </div>
+            }
           }
 
           <div class="editor-condicoes__acoes">
@@ -114,6 +117,9 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
   `,
 })
 export class EditorDeCondicoesComponent {
+  /** Busca recalcular o dado guardado de cada condição após uma remoção, a partir dela mesma. */
+  protected readonly remocoesFeitas = signal(0);
+
   /** Todas as condições do predicado, inclusive as do controle externo que o editor não mostra. */
   readonly condicoes = input.required<readonly CondicaoEmClausula[]>();
   readonly dados = input.required<readonly DadoEscolhivel[]>();
@@ -172,10 +178,12 @@ export class EditorDeCondicoesComponent {
   }
 
   protected removerCondicao(indice: number): void {
+    this.remocoesFeitas.update((total) => total + 1);
     this.condicoesChange.emit(semCondicaoEm(this.condicoes(), indice));
   }
 
   protected removerAlternativa(numero: number): void {
+    this.remocoesFeitas.update((total) => total + 1);
     this.condicoesChange.emit(semClausulaEm(this.condicoes(), numero));
   }
 }
