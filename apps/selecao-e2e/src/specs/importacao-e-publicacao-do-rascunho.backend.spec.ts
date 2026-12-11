@@ -1,11 +1,15 @@
+import {
+  escolherArquivo,
+  prepararDocumento,
+  respostaDaImportacao,
+  type DocumentoDeTeste,
+} from '../support/documento-da-importacao';
 import { conferirDocumento } from '../fixtures/conferencia-do-documento';
 import {
   documentoCorrigido,
   escolherDocumentoCorrigido,
 } from '../support/importacao-do-documento-corrigido';
 import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
-import { readFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
 import { test, expect, type Browser, type Page, type Response } from '@playwright/test';
 import { arquivoComTexto } from '../support/arquivo-da-importacao';
 import {
@@ -18,49 +22,13 @@ import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 
 const PESSOA = 'betina.neves';
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
-const ARQUIVO = process.env['E2E_DOCUMENTO_DA_IMPORTACAO'];
 const CODIGO = 'uniplus.selecao.documento_da_configuracao.campo_desconhecido';
-
-interface DocumentoDeTeste {
-  identificacao: Record<string, unknown>;
-  [propriedade: string]: unknown;
-}
-
-async function lerDocumento(): Promise<DocumentoDeTeste> {
-  if (!ARQUIVO) {
-    throw new Error('Informe em E2E_DOCUMENTO_DA_IMPORTACAO o caminho do documento a importar.');
-  }
-  const documento = JSON.parse(await readFile(ARQUIVO, 'utf8')) as Partial<DocumentoDeTeste>;
-  if (!documento.identificacao) {
-    throw new Error('O documento precisa conter uma identificação.');
-  }
-  return documento as DocumentoDeTeste;
-}
-
-async function prepararDocumento(): Promise<{ texto: string; nome: string }> {
-  const documento = await lerDocumento();
-  const identificador = randomUUID();
-  const nome = `Teste de ponta a ponta ${identificador}`;
-  documento.identificacao['nome'] = nome;
-  documento.identificacao['identificadorLegivel'] = `teste-${identificador}`;
-  return { texto: JSON.stringify(documento, null, 2), nome };
-}
 
 function documentoForaDoFormato(texto: string): string {
   const documento = JSON.parse(texto) as DocumentoDeTeste;
   documento['propriedadeDesconhecida'] = true;
   documento.identificacao['outraPropriedadeDesconhecida'] = true;
   return JSON.stringify(documento, null, 2);
-}
-
-function respostaDaImportacao(resposta: Response): boolean {
-  return new URL(resposta.url()).pathname === rascunhos && resposta.request().method() === 'POST';
-}
-
-async function escolherArquivo(pagina: Page, texto: string): Promise<Response> {
-  const resposta = pagina.waitForResponse(respostaDaImportacao);
-  await pagina.locator('input[type=file]').setInputFiles(arquivoComTexto(texto));
-  return resposta;
 }
 
 async function escolherArquivoPeloTeclado(pagina: Page, texto: string): Promise<Response> {

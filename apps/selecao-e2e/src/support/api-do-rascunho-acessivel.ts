@@ -81,6 +81,8 @@ async function atenderEnvio(route: Route, opcoes: OpcoesDaApi): Promise<void> {
   const caminho = new URL(route.request().url()).pathname;
   const importacao = caminho === rascunhos;
   const publicacao = caminho === `${rascunhos}/${PROCESSO_ID}/publicacao`;
+  const cadastro = caminho === `${rascunhos}/${PROCESSO_ID}/cadastro`;
+  if (cadastro) return responderEnvio(route, recusa, 422);
   if (!importacao && !publicacao) return route.abort('connectionrefused');
   if (opcoes.importar && importacao) {
     return responderEnvio(route, { id: PROCESSO_ID, revisao: 1, diagnosticos: CAUSAS }, 201);
@@ -112,7 +114,7 @@ function configurarApi(
 }
 
 const ROTA_DO_RASCUNHO = new RegExp(
-  `${rascunhos}(?:/${PROCESSO_ID}(?:/(?:conformidade|conformidade-legal|publicacao))?)?(?:\\?.*)?$`,
+  `${rascunhos}(?:/${PROCESSO_ID}(?:/(?:conformidade|conformidade-legal|publicacao|cadastro))?)?(?:\\?.*)?$`,
 );
 
 export async function prepararRascunho(
