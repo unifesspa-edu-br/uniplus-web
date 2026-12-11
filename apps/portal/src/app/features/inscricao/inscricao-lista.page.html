@@ -66,9 +66,11 @@
       }
       <ng-container *ngTemplateOutlet="cursosDaInscricao; context: { $implicit: inscricao }" />
     </div>
+    @if (acoesDe(inscricao).length > 0) {
     <div class="inscricao-lista-item__rodape">
       <ng-container *ngTemplateOutlet="acoesDaInscricao; context: { $implicit: inscricao }" />
     </div>
+    }
   </li>
   }
 </ul>
@@ -82,9 +84,11 @@
     <p>{{ inscricao.mensagem }}</p>
     }
     <ng-container *ngTemplateOutlet="cursosDaInscricao; context: { $implicit: inscricao }" />
+    @if (acoesDe(inscricao).length > 0) {
     <div class="card__footer inscricao-card__rodape">
       <ng-container *ngTemplateOutlet="acoesDaInscricao; context: { $implicit: inscricao }" />
     </div>
+    }
   </article>
   }
 </div>
@@ -177,15 +181,16 @@
     >
       {{ acao.label }}
     </ui-button>
+    } @if (acaoDestrutivaDe(inscricao); as destrutiva) {
+    <ui-button
+      class="inscricao-acao-destrutiva"
+      variant="danger"
+      buttonSize="sm"
+      [full]="isCompacto()"
+      (click)="executar(destrutiva, inscricao)"
+    >
+      {{ destrutiva.label }}
+    </ui-button>
     }
   </div>
-  @if (acaoDestrutivaDe(inscricao); as destrutiva) {
-  <button
-    type="button"
-    class="btn btn--tertiary btn--sm inscricao-acao-destrutiva"
-    (click)="executar(destrutiva, inscricao)"
-  >
-    {{ destrutiva.label }}
-  </button>
-  }
 </ng-template>
