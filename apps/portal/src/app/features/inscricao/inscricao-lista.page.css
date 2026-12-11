@@ -103,6 +103,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  max-width: 100%;
+}
+
+.inscricao-acoes .btn {
+  max-width: 100%;
+  line-height: var(--leading-snug);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Em tela estreita cada ação ocupa a largura toda, uma abaixo da outra. */
@@ -112,17 +121,25 @@
     align-items: stretch;
     align-self: stretch;
   }
+
+  .inscricao-acoes ui-button {
+    width: 100%;
+  }
 }
 
-/* A ação que desfaz a inscrição é um link em cor de perigo, em linha própria, com alvo de toque inteiro. */
+/* A ação de risco vem depois das demais, com separação visual e botão oficial de perigo. */
 .inscricao-acao-destrutiva {
-  min-height: var(--touch-min);
-  padding-inline: 0;
-  color: var(--color-danger-600);
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
 }
 
-.inscricao-acao-destrutiva.btn--tertiary:hover:not([disabled]):not(:disabled) {
-  color: var(--color-danger-700);
+@media (max-width: 599.98px) {
+  .inscricao-acao-destrutiva {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    padding-block-start: var(--space-2);
+    border-inline-start: 0;
+  }
 }
 
 .inscricao-cursos {
