@@ -11,6 +11,7 @@ import {
 import { MinhasInscricoesService } from '../minhas-inscricoes.service';
 import { apiFailure, ProblemI18nService } from '@uniplus/shared-core/http';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
+import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { InscricaoDoCandidatoHttp } from './inscricao-do-candidato.http';
 import { itemSimulado } from './minhas-inscricoes.testing';
 import {
@@ -89,7 +90,7 @@ describe('retorno à inscrição', () => {
     expect(comprovante(tela)?.getAttribute('href')).toBe('/inscricao/comprovante/inscricao-1/7');
     expect(document.activeElement).toBe(aviso(tela));
     expect(cenario.servico.enviados).toHaveLength(0);
-    expect(botao(tela, 'Enviar inscrição')).toBeDefined();
+    expect(botao(tela, 'Enviar inscrição')).toBeUndefined();
   });
 
   it('focaliza apenas quando a situação ou o comprovante muda', async () => {
@@ -99,6 +100,7 @@ describe('retorno à inscrição', () => {
     const leitura = cenario.fixture.debugElement.injector.get(LeituraDaInscricao);
     const item = leitura.inscricaoNaLista();
     if (!item) throw new Error('Inscrição não encontrada');
+    await cenario.irAoUltimoPasso(tela);
     botao(tela, 'Enviar inscrição').focus();
     leitura.inscricaoNaLista.set({ ...item });
     await cenario.atenderOFormulario();
@@ -136,6 +138,7 @@ describe('retorno à inscrição', () => {
     const tela = await abrirRespondida();
     cenario.servico.recusaDoEnvio = recusaDeCampoDesconhecido();
     lista(fechada());
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(botao(tela, 'Enviar inscrição')).toBeUndefined();
     expect(tela.textContent).toContain('Campo recusado.');
@@ -146,6 +149,7 @@ describe('retorno à inscrição', () => {
     const tela = await abrirRespondida();
     cenario.servico.recusaDoEnvio = problema(409, 'uniplus.idempotency.processing_conflict');
     lista(fechada());
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).toContain('Inscrição não enviada');
     expect(tela.textContent).not.toContain('O envio anterior ainda está sendo processado');
@@ -170,6 +174,7 @@ describe('retorno à inscrição', () => {
     cenario.servico.inscricao = inscricao({ ...RESPONDIDA, eTag: '"inscricao-1:9"' });
     const enviar = vi.spyOn(cenario.servico, 'submeter');
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(enviar).toHaveBeenCalledWith(expect.any(String), expect.any(Object), '"inscricao-1:9"');
   });
@@ -203,8 +208,8 @@ describe('retorno à inscrição', () => {
   async function enviarUmaVez(): Promise<HTMLElement> {
     const tela = await abrirRespondida();
     cenario.servico.inscricao = inscricao({ ...RESPONDIDA, situacao: ENVIADA });
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
-    expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
     return tela;
   }
 
@@ -259,13 +264,14 @@ describe('retorno à inscrição', () => {
     expect(tela.textContent).toContain(
       'Este envio não foi gravado. Outra operação estava em andamento.',
     );
-    expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
+    expect(cenario.fixture.debugElement.injector.get(GravacaoDaInscricao).recibo()).toEqual(RECIBO);
   });
 
   it('informa falha ao consultar a situação após espera esgotada', async () => {
     const tela = await abrirRespondida();
     cenario.servico.recusaDoEnvio = problema(503, 'uniplus.concorrencia.espera_esgotada');
     lista(fechada()).mockReturnValue(of(problema(503, 'uniplus.teste')));
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).toContain(
       'Este envio não foi gravado. Outra operação estava em andamento. Não conseguimos consultar a situação atual. Recarregue a página antes de continuar.',
@@ -277,6 +283,7 @@ describe('retorno à inscrição', () => {
   it('mantém a incerteza em um 503 genérico', async () => {
     const tela = await abrirRespondida();
     cenario.servico.recusaDoEnvio = problema(503, 'uniplus.teste.falha');
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).toContain('Não conseguimos confirmar a gravação');
   });
@@ -285,6 +292,7 @@ describe('retorno à inscrição', () => {
     const tela = await abrirRespondida();
     cenario.servico.recusaDoEnvio = problema(409, 'uniplus.idempotency.processing_conflict');
     cenario.servico.inscricao = inscricao({ ...RESPONDIDA, eTag: '"nova"' });
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).not.toContain('Para repetir o mesmo envio');
     expect(tela.textContent).toContain('Revise');
@@ -294,7 +302,7 @@ describe('retorno à inscrição', () => {
     const tela = await enviarUmaVez();
     cenario.servico.recusaDoEnvio = problema(422, 'uniplus.teste');
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
-    expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
+    expect(cenario.fixture.debugElement.injector.get(GravacaoDaInscricao).recibo()).toEqual(RECIBO);
   });
 
   it('relê envio incerto como enviada e mostra o comprovante', async () => {
@@ -306,6 +314,7 @@ describe('retorno à inscrição', () => {
       numeroInscricao: '2027-000001',
       eTag: '"inscricao-1:2"',
     });
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(comprovante(tela)?.getAttribute('href')).toBe('/inscricao/comprovante/inscricao-1/1');
     expect(document.activeElement).toBe(aviso(tela));
@@ -321,6 +330,7 @@ describe('retorno à inscrição', () => {
     const tela = await abrirRespondida();
     cenario.servico.recusaDoEnvio = problema(0, 'uniplus.client.network_error');
     lista(fechada());
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).toContain('Inscrição não enviada');
     expect(tela.textContent?.toLowerCase()).not.toContain('tente de novo');
@@ -333,6 +343,7 @@ describe('retorno à inscrição', () => {
     vi.spyOn(TestBed.inject(MinhasInscricoesService), 'listar').mockReturnValue(
       of(problema(503, 'uniplus.teste')),
     );
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).toContain('Não conseguimos confirmar se a inscrição foi gravada');
     expect(document.activeElement).toBe(aviso(tela));
@@ -347,6 +358,7 @@ describe('retorno à inscrição', () => {
     Object.defineProperty(cenario.servico, 'submeter', { value: http.submeter.bind(http) });
     const tela = await abrirRespondida();
     const pedidos = TestBed.inject(HttpTestingController);
+    await cenario.irAoUltimoPasso(tela);
     botao(tela, 'Enviar inscrição').click();
     const primeiro = pedidos.expectOne((r) => r.url.endsWith('/inscricao/envio'));
     primeiro.flush(
@@ -377,7 +389,7 @@ describe('retorno à inscrição', () => {
     expect(segundo.request.headers.get('Idempotency-Key')).toBeTruthy();
     segundo.flush(RECIBO);
     await cenario.atenderOFormulario();
-    expect(tela.textContent).toContain('Inscrição enviada');
-    expect(tela.querySelector('a[href$="/2"]')).not.toBeNull();
+    expect(tela.textContent).not.toContain('Inscrição realizada com sucesso!');
+    expect(cenario.fixture.debugElement.injector.get(GravacaoDaInscricao).recibo()).toEqual(RECIBO);
   });
 });

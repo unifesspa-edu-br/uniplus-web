@@ -1,4 +1,8 @@
-<section class="inscricao-fechamento" aria-labelledby="inscricao-fechamento-titulo">
+<section
+  class="inscricao-fechamento"
+  aria-labelledby="inscricao-fechamento-titulo"
+  [hidden]="enviada() && !noUltimoPasso()"
+>
   <h2 id="inscricao-fechamento-titulo" class="sr-only">Concluir a inscrição</h2>
   <div class="inscricao-acoes">
     @if (!enviada()) {
@@ -21,15 +25,17 @@
         {{ salvandoESaindo() ? 'Salvando e saindo…' : 'Salvar rascunho e sair' }}
       </button>
     }
-    <button
-      type="button"
-      class="btn btn--primary"
-      [attr.aria-disabled]="bloqueada() ? 'true' : null"
-      [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"
-      (click)="pedirParaEnviar()"
-    >
-      {{ operacao() === 'enviando' ? 'Enviando…' : 'Enviar inscrição' }}
-    </button>
+    @if (noUltimoPasso()) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [attr.aria-disabled]="bloqueada() ? 'true' : null"
+        [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"
+        (click)="pedirParaEnviar()"
+      >
+        {{ operacao() === 'enviando' ? 'Enviando…' : 'Enviar inscrição' }}
+      </button>
+    }
   </div>
-  <p class="sr-only" role="status" aria-live="polite">{{ avisoDaGravacao() }}</p>
 </section>
+<p class="sr-only" role="status" aria-live="polite">{{ avisoDaGravacao() }}</p>

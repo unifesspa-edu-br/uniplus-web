@@ -1,3 +1,4 @@
+import { irAoUltimoPasso } from '../support/passos-da-inscricao';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -88,6 +89,7 @@ test('relê o envio abortado e abre o último comprovante pelo teclado', async (
   const envios = contarEnvios(page);
   await simularEnvioAbortado(page);
   await simularComprovante(page);
+  await irAoUltimoPasso(page);
   await page.getByRole('button', { name: 'Enviar inscrição' }).click();
   await conferirAvisoEnviada(page);
   await abrirComprovantePeloTeclado(page);

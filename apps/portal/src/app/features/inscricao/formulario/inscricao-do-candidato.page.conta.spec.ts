@@ -87,6 +87,7 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(campoDe(tela, 'NATURALIDADE_MUNICIPIO').value).toBe('Salvador (BA)');
     expect(cenario.leituraDeMunicipio).not.toHaveBeenCalled();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados[0].respostas?.['NATURALIDADE_MUNICIPIO']).toBe('2927408');
   });
@@ -233,6 +234,7 @@ describe('InscricaoDoCandidatoPage', () => {
     });
     const tela = await cenario.abrir();
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     const social = tela.querySelector('[data-campo="NOME_SOCIAL"]');

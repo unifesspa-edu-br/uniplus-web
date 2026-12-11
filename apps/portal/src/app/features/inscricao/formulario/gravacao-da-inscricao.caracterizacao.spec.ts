@@ -269,14 +269,14 @@ describe('GravacaoDaInscricao: o envio', () => {
     expect(c.gravacao.operacao()).toBe('enviando');
   });
 
-  it('guarda o recibo, anuncia o número e só libera a tela depois da releitura', () => {
+  it('guarda o recibo e só libera a tela depois da releitura', () => {
     const releitura = new Subject<ApiResult<InscricaoDto>>();
     c.servico.obter.mockReturnValue(releitura);
 
     c.gravacao.enviar(c.formulario);
 
     expect(c.gravacao.recibo()).toEqual(RECIBO);
-    expect(c.anuncio.aviso().texto).toBe('Inscrição enviada. Número 2027-000001.');
+    expect(c.anuncio.aviso().texto).toBe('');
     expect(c.gravacao.operacao()).toBe('enviando');
     expect(c.leitura.adotar).not.toHaveBeenCalled();
 

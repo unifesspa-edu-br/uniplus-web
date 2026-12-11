@@ -81,10 +81,9 @@ async function recusarValidadeVazia(page: Page): Promise<void> {
 async function tentarEnviarSemValidade(page: Page): Promise<void> {
   await irParaSecao(page, 'Dados do candidato');
   await campo(page, VALIDADE).fill('');
-  const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
-  await expect(enviar).not.toHaveAttribute('aria-disabled', 'true');
-  await enviar.focus();
-  await page.keyboard.press('Enter');
+  await avancarParaProximaSecao(page);
+  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toHaveCount(0);
+  await expect(campo(page, VALIDADE)).toBeFocused();
   await expect(tituloDoComprovante(page)).toBeHidden();
 }
 

@@ -107,6 +107,7 @@ describe('escolha da lista de espera na inscrição', () => {
       preparar(null);
       const tela = await cenario.abrir();
       await escolher(tela, resposta);
+      await cenario.irAoUltimoPasso(tela);
       await cenario.clicar(botao(tela, 'Enviar inscrição'));
       expect(cenario.servico.enviados[0].ofertaCursoListaDeEsperaId).toBe(esperado);
     },
@@ -116,6 +117,7 @@ describe('escolha da lista de espera na inscrição', () => {
     preparar(null, false);
     const tela = await cenario.abrir();
     expect(tela.querySelector('[name="lista-de-espera"]')).toBeNull();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados[0].ofertaCursoListaDeEsperaId).toBeNull();
   });
@@ -143,6 +145,7 @@ describe('escolha da lista de espera na inscrição', () => {
     );
     const tela = await cenario.abrir();
     await cenario.irAoPasso(tela, 'Dados pessoais');
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     await passarOTempo(0);
     expect(tela.querySelector('#lista-erro')?.textContent).toContain(mensagem);

@@ -65,6 +65,7 @@ describe('foco na recusa da lista de espera', () => {
     prepararInscricaoComListaDeEspera(cenario, resposta);
     prepararRecusaDaListaDeEspera(cenario);
     const tela = await cenario.abrir();
+    if (acao === 'Enviar inscrição') await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, acao));
     await passarOTempo(0);
     const grupo = tela.querySelector('fieldset[role="radiogroup"]');

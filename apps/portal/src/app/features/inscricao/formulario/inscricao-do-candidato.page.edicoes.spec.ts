@@ -1,3 +1,4 @@
+import { FORMULARIO_ACADEMICO, RESPONDIDA_NOS_DOIS } from './formularios-da-inscricao.testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { TipoDeCampoCodigo } from '@uniplus/shared-data/selecao';
@@ -10,8 +11,8 @@ import {
 } from './inscricao-do-candidato.testing';
 import {
   botao,
+  botaoDeEnvio,
   CenarioDaInscricao,
-  indisponivel,
   inscricao,
   RESPONDIDA,
 } from './inscricao-do-candidato.page.testing';
@@ -95,19 +96,31 @@ describe('edições do ENEM na inscrição', () => {
     await cenario.clicar(campo.querySelector('input[type="checkbox"]') as HTMLElement);
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['EDICOES_DO_ENEM']).toEqual(['2024']);
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados[0].respostas?.['EDICOES_DO_ENEM']).toEqual(['2024']);
   });
 
   it('salva sem escolha, mas não permite enviar', async () => {
     const tela = await cenario.abrir();
-    expect(indisponivel(botao(tela, 'Enviar inscrição'))).toBe(false);
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos).toHaveLength(1);
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.irAoUltimoPasso(tela);
     expect(cenario.servico.enviados).toHaveLength(0);
     expect(tela.querySelector('#inscricao-pendencias-titulo')).not.toBeNull();
     expect(document.activeElement).toBe(tela.querySelector('[data-campo="EDICOES_DO_ENEM"] input'));
+  });
+
+  it('ao enviar sem edição em outro formulário, foca a escolha sem enviar', async () => {
+    cenario.servico.formularios = [...cenario.servico.formularios, FORMULARIO_ACADEMICO];
+    cenario.servico.inscricao = inscricao(RESPONDIDA_NOS_DOIS);
+    const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botaoDeEnvio(tela));
+    expect(cenario.servico.enviados).toHaveLength(0);
+    const campo = tela.querySelector('[data-campo="EDICOES_DO_ENEM"]');
+    expect(document.activeElement).toBe(campo?.querySelector('input'));
+    expect(campo?.querySelector('.field__error')?.textContent?.trim()).toBeTruthy();
   });
 
   it('mostra na revisão os rótulos da versão da inscrição', async () => {
@@ -122,6 +135,7 @@ describe('edições do ENEM na inscrição', () => {
   it('apresenta juntas as recusas indexadas e a de quantidade, com foco e descrição', async () => {
     prepararRecusa(cenario);
     const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     const campo = tela.querySelector('[data-campo="EDICOES_DO_ENEM"]') as HTMLElement;
     const controle = campo.querySelector('input') as HTMLInputElement;
@@ -146,6 +160,7 @@ describe('edições do ENEM na inscrição', () => {
     await cenario.clicar(controles[0]);
     await cenario.clicar(controles[1]);
     await cenario.clicar(controles[0]);
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(cenario.servico.enviados[0].respostas?.['EDICOES_DO_ENEM']).toEqual(['2024']);
   });

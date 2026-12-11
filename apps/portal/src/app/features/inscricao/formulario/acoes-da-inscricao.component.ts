@@ -18,6 +18,7 @@ import type { Operacao } from './gravacao-da-inscricao.tipo';
   styleUrl: './acoes-da-inscricao.component.css',
 })
 export class AcoesDaInscricaoComponent {
+  readonly noUltimoPasso = input.required<boolean>();
   readonly enviada = input(false);
   /** Uma gravação ou releitura em andamento, ou a página que precisa ser recarregada. */
   readonly bloqueada = input(false);

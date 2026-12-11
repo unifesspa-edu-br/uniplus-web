@@ -47,6 +47,7 @@ describe('Resposta HTTP de conflito da inscrição', () => {
     });
     cenario.servico.inscricao = inscricao({ ...RESPONDIDA, eTag: '"novo"' });
 
+    if (resposta.status !== 412) await cenario.irAoUltimoPasso(tela);
     botao(tela, resposta.status === 412 ? 'Salvar rascunho' : 'Enviar inscrição').click();
     const pedido = TestBed.inject(HttpTestingController).expectOne((r) =>
       resposta.status === 412

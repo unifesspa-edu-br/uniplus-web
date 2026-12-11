@@ -286,13 +286,16 @@ describe('InscricaoDoCandidatoPage', () => {
   });
 
   describe('gravação em curso', () => {
-    const emCurso = async (): Promise<{
+    const emCurso = async (
+      noUltimoPasso = false,
+    ): Promise<{
       tela: HTMLElement;
       salvar: HTMLButtonElement;
       resposta: Subject<ApiResult<InscricaoDto>>;
     }> => {
       cenario.servico.inscricao = inscricao(RESPONDIDA);
       const tela = await cenario.abrir();
+      if (noUltimoPasso) await cenario.irAoUltimoPasso(tela);
       const resposta = new Subject<ApiResult<InscricaoDto>>();
       cenario.servico.salvar = (_: string, request: InscricaoRequest) => {
         cenario.servico.salvos.push(request);
@@ -317,7 +320,7 @@ describe('InscricaoDoCandidatoPage', () => {
     });
 
     it('não parte outra gravação por clique, nem em Salvar nem em Enviar', async () => {
-      const { tela, salvar } = await emCurso();
+      const { tela, salvar } = await emCurso(true);
 
       salvar.click();
       botao(tela, 'Enviar inscrição').click();

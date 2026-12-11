@@ -18,19 +18,7 @@
 <div class="inscricao-carregando" [uiIndicadorDaLeitura]="acompanhamento" aria-busy="true">
   <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando a inscrição...
 </div>
-} @case ('pronto') { @if (gravacao.recibo(); as enviado) {
-<ui-alert variant="success" heading="Inscrição enviada" [dynamic]="false">
-  Sua inscrição recebeu o número <strong>{{ enviado.numeroInscricao }}</strong>. Você pode
-  corrigi-la até o fim do período de inscrição.
-  <p>
-    <a
-      [routerLink]="['/inscricao', 'comprovante', enviado.inscricaoId, enviado.numeroDoComprovante]"
-      >Ver o comprovante</a
-    >
-  </p>
-  <p><a routerLink="/inscricao">Ver minhas inscrições</a></p>
-</ui-alert>
-}
+} @case ('pronto') {
 <ptl-aviso-da-situacao-da-inscricao
   [inscricao]="gravacao.recibo() ? null : leitura.inscricaoNaLista()"
   [semConfirmacao]="leitura.motivoDoRecarregar() === 'incerta'"
@@ -191,6 +179,7 @@ indice = $index) {
 </ui-alert>
 }
 <ptl-acoes-da-inscricao
+  [noUltimoPasso]="preenchimento.noUltimoPasso()"
   [enviada]="gravacao.enviada()"
   [bloqueada]="gravacao.bloqueada()"
   [operacao]="gravacao.operacao()"

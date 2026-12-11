@@ -40,7 +40,8 @@ async function conferirEnvioBloqueado(page: Page): Promise<void> {
     if (request.method() === 'POST' && /\/inscricao\/envio$/.test(request.url())) envios++;
   };
   page.on('request', contar);
-  await page.getByRole('button', { name: 'Enviar inscrição' }).click();
+  await avancarParaProximaSecao(page);
+  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toHaveCount(0);
   await abrirPendencias(page);
   await expect(page.locator('#inscricao-pendencias-lista')).toContainText('Endereço');
   expect(envios).toBe(0);
@@ -116,7 +117,7 @@ test.describe('Endereço da inscrição', () => {
 
   test('recusa bairro e logradouro em branco e permite salvar rascunho', async ({ page }) => {
     await prepararInscricao(page);
-    await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toHaveCount(0);
     await parte(page, 'Bairro').fill('');
     await parte(page, 'Logradouro').fill('   ');
     await abrirPendencias(page);

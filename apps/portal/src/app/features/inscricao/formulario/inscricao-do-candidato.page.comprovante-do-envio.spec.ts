@@ -38,10 +38,13 @@ describe('Comprovante do envio da inscrição', () => {
     const tela = await cenario.abrir();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
 
+    await cenario.irAoUltimoPasso(tela);
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
 
     expect(navegar).toHaveBeenCalledOnce();
-    expect(navegar).toHaveBeenCalledWith(rotaDoComprovante);
+    expect(navegar).toHaveBeenCalledWith(rotaDoComprovante, {
+      info: { envioConfirmado: reciboDoEnvio },
+    });
     for (const itemDoReciboPadrao of Object.values(RECIBO)) {
       expect(navegar.mock.calls[0][0]).not.toContain(itemDoReciboPadrao);
     }

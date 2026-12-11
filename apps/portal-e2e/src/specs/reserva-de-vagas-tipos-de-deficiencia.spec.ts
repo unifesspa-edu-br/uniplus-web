@@ -1,3 +1,4 @@
+import { irAoUltimoPasso } from '../support/passos-da-inscricao';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type TestInfo } from '@playwright/test';
@@ -57,15 +58,14 @@ test('sem tipo marcado a inscrição não pode ser enviada', async ({ page }) =>
   const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
   await opcao.click();
   await expect(caixa).toBeChecked();
-  await expect(enviar).toBeEnabled();
+  await expect(enviar).toHaveCount(0);
   await opcao.click();
   await expect(caixa).not.toBeChecked();
   await expect(
     page.getByRole('group', { name: /Quais são os seus tipos de deficiência.*obrigatório/ }),
   ).toBeVisible();
-  await expect(enviar).toBeEnabled();
-  await enviar.focus();
-  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: /Avançar para/ }).click();
+  await expect(enviar).toHaveCount(0);
   expect(envios).toBe(0);
   await expect(caixa).toBeFocused();
   await abrirPendencias(page);
@@ -74,6 +74,7 @@ test('sem tipo marcado a inscrição não pode ser enviada', async ({ page }) =>
   );
   await opcao.click();
   await expect(caixa).toBeChecked();
+  await irAoUltimoPasso(page);
   await expect(enviar).toBeEnabled();
 });
 
