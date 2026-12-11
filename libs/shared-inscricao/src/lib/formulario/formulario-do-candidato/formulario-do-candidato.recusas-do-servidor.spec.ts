@@ -136,9 +136,13 @@ describe('FormularioDoCandidatoComponent', () => {
     ]);
     cenario.fixture.detectChanges();
 
-    expect(tela.querySelector('.formulario-candidato__termo .field__error')?.textContent).toContain(
-      'Aceite a versão vigente do termo.',
-    );
+    const alerta = tela.querySelector('.formulario-candidato__termo ui-alert');
+    const caixa = tela.querySelector('.formulario-candidato__termo input');
+    expect(alerta?.textContent).toContain('Aceite a versão vigente do termo.');
+    expect(alerta?.querySelector('.alert--danger .alert__icon')?.textContent).toContain('!');
+    expect(alerta?.querySelector('[role="alert"], [aria-live]')).toBeNull();
+    expect(caixa?.getAttribute('aria-invalid')).toBe('true');
+    expect(alerta?.querySelector('[id]')?.id).toBe(caixa?.getAttribute('aria-describedby'));
   });
 
   it('aceitar o termo recusado desfaz a recusa dele, citada pelo código nas regras', () => {
@@ -150,7 +154,7 @@ describe('FormularioDoCandidatoComponent', () => {
 
     cenario.clicar(tela.querySelector('[data-campo="Inscricao:VERACIDADE"] input') as HTMLElement);
 
-    expect(tela.querySelector('.formulario-candidato__termo .field__error')).toBeNull();
+    expect(tela.querySelector('.formulario-candidato__termo ui-alert')).toBeNull();
   });
 
   it('a recusa do servidor avisa no topo da seção que tem o campo recusado', () => {

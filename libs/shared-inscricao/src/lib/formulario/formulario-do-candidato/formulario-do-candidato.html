@@ -210,9 +210,9 @@
             Li e aceito{{ termo.avaliado.obrigatorio === 'VERDADEIRO' ? ' (obrigatório)' : '' }}
           </label>
           @if (revisao.problemaDoTermo(passo, termo); as problema) {
-          <span class="field__error" [id]="idBase() + '-termo-' + termo.termo.codigo + '-erro'">
-            {{ problema }}
-          </span>
+          <ui-alert variant="danger" [dynamic]="false">
+            <span [id]="idBase() + '-termo-' + termo.termo.codigo + '-erro'">{{ problema }}</span>
+          </ui-alert>
           }
         </article>
         } @empty {
