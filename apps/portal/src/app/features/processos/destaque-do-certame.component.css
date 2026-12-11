@@ -9,7 +9,7 @@
   background: var(--surface-banner);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-5) min(var(--space-4), 5%);
   max-width: 100%;
   box-sizing: border-box;
 }
@@ -36,13 +36,16 @@
   max-width: 100%;
 }
 
+.portal-hero__content > ui-tag {
+  overflow-wrap: anywhere;
+}
+
 .portal-hero__title {
   margin: 0;
   font-size: var(--text-3xl);
   font-weight: var(--weight-bold);
   color: var(--text-heading);
   line-height: var(--leading-tight);
-  /* CA-01: quebra em várias linhas sem cortar nem vazar */
   overflow-wrap: anywhere;
   max-width: 100%;
 }
@@ -66,10 +69,15 @@
   max-width: 100%;
 }
 
-/* CA-02: filhos podem encolher; em telas muito estreitas empilham */
-.portal-hero__actions > * {
+.portal-hero__actions > .btn {
   min-width: 0;
   max-width: 100%;
+}
+
+@media (width < 480px) {
+  .portal-hero__actions > .btn {
+    padding-inline: min(var(--btn-px), 8%);
+  }
 }
 
 @media (max-width: 359px) {

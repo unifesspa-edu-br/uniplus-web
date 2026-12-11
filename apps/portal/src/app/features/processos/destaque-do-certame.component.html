@@ -16,12 +16,17 @@
     }
     <div class="portal-hero__actions">
       @if (recebeInscricao(item)) {
-        <a class="btn btn--primary btn--lg" [routerLink]="['/inscricao', item.processoSeletivoId]">
+        <a
+          class="btn btn--primary btn--lg btn--quebrar-linha"
+          [routerLink]="['/inscricao', item.processoSeletivoId]"
+        >
           <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
           Inscrever-me agora
         </a>
       }
-      <a class="btn btn--secondary btn--lg" href="#certames-lista">Ver todos os editais</a>
+      <a class="btn btn--secondary btn--lg btn--quebrar-linha" href="#certames-lista"
+        >Ver todos os editais</a
+      >
     </div>
   </div>
   <div class="portal-hero__art" aria-hidden="true">
