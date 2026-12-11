@@ -217,7 +217,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
     return partes.length > 0 ? partes.join(' ') : null;
   });
 
-  /** O motivo do envio bloqueado só vira aviso de erro depois que o candidato tenta enviar. */
+  /** O motivo do envio bloqueado só vira aviso de erro depois que o candidato tenta enviar ou avançar sem o curso. */
   protected readonly tentouEnviar = signal(false);
 
   protected readonly faltaCorrigir = computed(() => this.preenchimento.pendencias().length > 0);
@@ -282,6 +282,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   /** O curso é obrigatório: mostra a recusa no passo Curso, com o foco no campo. */
   protected recusarCursoAusente(): void {
+    this.tentouEnviar.set(true);
     if (this.escolha.semCurso()) this.escolha.recusarCursoAusente();
     else if (this.escolha.faltaLista()) this.escolha.recusarListaAusente();
   }
