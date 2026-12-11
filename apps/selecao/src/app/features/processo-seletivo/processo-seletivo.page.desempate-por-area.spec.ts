@@ -26,7 +26,7 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
     const INDICE_DO_DESEMPATE = ROTULOS_DOS_PASSOS.indexOf('Desempate');
     const INDICE_DA_ELIMINACAO = ROTULOS_DOS_PASSOS.indexOf('Eliminação');
 
-    const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+    const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
     const DETALHE_COM_QUADRO = {
       id: 'processo-1',
       classificacao: {

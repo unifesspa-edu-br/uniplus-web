@@ -15,10 +15,10 @@ const AREAS = [
 const GRUPOS = [{ codigo: 'TECNOLOGICA', rotulo: 'Tecnológica' }];
 const LINHA = {
   id: '01960000-0000-7000-0000-0000000000a1',
-  resolucao: 'Res. 805/2024',
+  resolucao: 'Res. 966/2026',
   grupoCurso: GRUPOS[0],
   areas: AREAS.map((area) => ({ ...area, peso: 1, corte: null })),
-  baseLegal: 'Res. 805/2024 Anexo I',
+  baseLegal: 'Res. 966/2026 Anexo I',
   criadoEm: '2026-06-24T12:00:00Z',
 };
 const TOLERANCIA = 1;

@@ -37,8 +37,8 @@ const REGRAS_ORDEM_ALOCACAO = [
   ),
 ];
 const REGRAS_ELIMINACAO = [
-  regra('ELIMINACAO_ZERO_EM_AREA', 'REGRA_ELIMINACAO', 'Resolução 805/2020, art. 5º'),
-  regra('ELIMINACAO_CORTE_EM_AREA', 'REGRA_ELIMINACAO', 'Resolução 805/2024, art. 6º'),
+  regra('ELIMINACAO_ZERO_EM_AREA', 'REGRA_ELIMINACAO', 'Resolução 966/2026, art. 5º'),
+  regra('ELIMINACAO_CORTE_EM_AREA', 'REGRA_ELIMINACAO', 'Resolução 966/2026, art. 6º'),
   regra('ELIMINACAO_AUSENCIA_NA_ETAPA', 'REGRA_ELIMINACAO', 'Edital do processo'),
 ];
 const REGRAS_DO_FADA = [
@@ -60,7 +60,7 @@ const BASES_LEGAIS_DO_FADA: readonly JsonDaApi<BaseLegalDoFadaDto>[] = [
     criadoEm: '2026-01-01T00:00:00Z',
   },
 ];
-export const RESOLUCAO_PESO_AREA = 'Resolução nº 805/2024/Consepe';
+export const RESOLUCAO_PESO_AREA = 'Resolução nº 966/2026/Consepe';
 
 /** A lista oficial que o cadastro de Peso por Área publica, na ordem das colunas. */
 export const AREAS_ENEM = [

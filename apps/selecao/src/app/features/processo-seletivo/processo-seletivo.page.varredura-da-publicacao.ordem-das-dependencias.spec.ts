@@ -12,7 +12,7 @@ import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
 import { CadastroInicial } from './wizard/shared/cadastro-inicial.service';
 import { quadroCongelado } from './wizard/shared/quadro-de-pesos';
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 const QUADRO_GRAVADO = quadroCongelado([
   {
     grupoAreaEnem: { codigo: 'G', rotulo: 'Grupo' },

@@ -76,7 +76,7 @@ function dadosDoGatilhoPorCodigo(
 
 function contextoDasExigencias(
   fases: readonly FaseDoCronograma[],
-  store: Pick<ProcessoSeletivoStore, 'draft' | 'modalidadesDoProcesso'>,
+  store: Pick<ProcessoSeletivoStore, 'draft' | 'modalidadesDoProcesso' | 'oferta'>,
   catalogos: CatalogosDasExigencias,
 ): ContextoDasExigencias {
   const ofertadas = [...new Set(store.modalidadesDoProcesso())];
@@ -107,13 +107,14 @@ function nomesEFases(fases: readonly FaseDoCronograma[], catalogos: CatalogosDas
 
 function producaoDasExigencias(
   fases: readonly FaseDoCronograma[],
-  store: Pick<ProcessoSeletivoStore, 'draft'>,
+  store: Pick<ProcessoSeletivoStore, 'draft' | 'oferta'>,
   catalogos: CatalogosDasExigencias,
 ): ProducaoDosDados {
   return producaoDoRascunho(
     store.draft().formulario,
     fasesNoCronograma(fases, catalogos.fasePorId()),
     comEscopoPeloCodigo(catalogos.dados()),
+    store.oferta.derivacoesDaOferta(),
   );
 }
 
@@ -144,7 +145,7 @@ function problemasDeFaseDaExigencia(
  */
 export function exigenciasDeclaradas(
   fases: readonly FaseDoCronograma[],
-  store: Pick<ProcessoSeletivoStore, 'draft' | 'modalidadesDoProcesso'>,
+  store: Pick<ProcessoSeletivoStore, 'draft' | 'modalidadesDoProcesso' | 'oferta'>,
   catalogos: CatalogosDasExigencias,
 ): readonly ExigenciaDeclarada[] {
   const contexto = contextoDasExigencias(fases, store, catalogos);

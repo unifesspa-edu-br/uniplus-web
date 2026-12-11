@@ -42,7 +42,7 @@ describe('FormularioPassoComponent: campos citados por outras partes do processo
 
   function modalidadeQueCitaPcd(): void {
     const regraDeAplicabilidade = [[{ dado: 'PCD', operador: 'IGUAL', valor: true }]];
-    store.registrarRegrasDasModalidades({
+    store.oferta.registrarLida({
       distribuicaoVagas: [
         {
           modalidades: [

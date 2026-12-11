@@ -126,6 +126,7 @@ export class FormularioPassoComponent {
       this.store.draft().formulario,
       this.dados.catalogo(),
       this.fases.fasesDoCronograma(),
+      this.store.oferta.derivacoesDaOferta(),
     ),
   );
   protected readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
@@ -347,7 +348,7 @@ export class FormularioPassoComponent {
   readonly camposSemUso = computed(() => {
     return camposSemUsoDeclarado(
       this.store.draft(),
-      this.store.regrasDasModalidades(),
+      this.store.oferta.regrasDasModalidades(),
       this.fases.fasesDaInscricao(),
     ).map((campo) =>
       campo.apresentacao.rotulo.trim() === '' ? campo.dadoCodigo : campo.apresentacao.rotulo,

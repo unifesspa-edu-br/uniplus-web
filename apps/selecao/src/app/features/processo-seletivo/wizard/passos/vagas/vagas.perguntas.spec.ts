@@ -344,7 +344,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
 
     await expect(gravacao).resolves.toEqual({ valid: true });
     controller.expectNone((r) => r.method === 'PUT');
-    expect(store.regrasDasModalidades().map((modalidade) => modalidade.codigo)).toEqual([
+    expect(store.oferta.regrasDasModalidades().map((modalidade) => modalidade.codigo)).toEqual([
       'AC',
       'AC_PCD',
     ]);

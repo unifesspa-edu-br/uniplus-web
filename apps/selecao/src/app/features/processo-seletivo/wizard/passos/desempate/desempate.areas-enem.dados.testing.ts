@@ -2,7 +2,7 @@ import type { CriterioDesempateConfigurado } from '../../processo-seletivo.model
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000008aa';
-export const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+export const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 export const OUTRA_RESOLUCAO = 'Resolução nº 900/2026/Consepe';
 export const ROTA_PESOS = '/api/configuracao/pesos-area-enem';
 export const ROTA_AREAS = '/api/configuracao/pesos-area-enem/areas';

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BASE, RES_805, linhas805, pesoDe } from './pesos-enem-exemplos.testing';
+import { BASE, RES_966, linhas966, pesoDe } from './pesos-enem-exemplos.testing';
 import { problem } from './pesos-enem-respostas.testing';
 import { areaDo, erroDaArea, PaginaDeTeste } from './pesos-enem.testing';
 
@@ -13,8 +13,8 @@ describe('PesosEnemPage — envio da edição em linha', () => {
   afterEach(() => t.verificar());
 
   it('PesosEnemPage_Salvar_CoordenaQuatroChamadasComIdempotencyKeyDistintas', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const form = t.edicao.form();
@@ -23,7 +23,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     const chaves = new Set<string | null>();
     for (const req of requests) {
@@ -37,15 +37,15 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     expect(t.edicao.emEdicao()).toBeNull();
     expect(
       pesoDe(
-        t.store.registros().find((l) => l.id === linhas805[0]?.id),
+        t.store.registros().find((l) => l.id === linhas966[0]?.id),
         'MATEMATICA',
       ),
     ).toBe(3.0);
   });
 
   it('PesosEnemPage_Salvar_CorteForaDaRedacaoVaiNoItemDaArea', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     areaDo(t.edicao.form()?.controls[0], 'MATEMATICA').controls.corte.setValue(450);
@@ -53,7 +53,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     const corpo = requests[0]?.request.body as {
       areas: { codigo: string; peso: number; corte: number | null }[];
@@ -74,8 +74,8 @@ describe('PesosEnemPage — envio da edição em linha', () => {
   it('PesosEnemPage_CorteVazioNaEdicao_ViajaComoSemCorte', async () => {
     // O corte é opcional: limpar o campo é "sem corte", não erro de campo
     // obrigatório — o PUT leva corte null para a área.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const redacao = areaDo(t.edicao.form()?.controls[0], 'REDACAO');
@@ -87,7 +87,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     t.edicao.salvar();
     await t.atualizarAplicacao();
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     const corpo = requests[0]?.request.body as {
       areas: { codigo: string; corte: number | null }[];
@@ -102,8 +102,8 @@ describe('PesosEnemPage — envio da edição em linha', () => {
   it('PesosEnemPage_IdempotencyKey_PreservadaEmRetryComMesmoCorpo', async () => {
     // Um retry idêntico (corpo inalterado) reusa a mesma key — cobre o
     // caso de falha transitória (rede/5xx) e de retry sem correção alguma.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     areaDo(t.edicao.form()?.controls[0], 'MATEMATICA').controls.peso.setValue(3.0);
@@ -111,7 +111,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     await t.atualizarAplicacao();
 
     const requests1 = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     const chaveOriginal = requests1[0]?.request.headers.get('Idempotency-Key');
     requests1[0]?.flush(problem(500, 'uniplus.internal.unexpected', 'Erro interno'), {
@@ -131,7 +131,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     t.edicao.salvar();
     await t.atualizarAplicacao();
     const retry = t.controller.expectOne(
-      `${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[0]?.id}`,
+      `${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[0]?.id}`,
     );
     expect(retry.request.headers.get('Idempotency-Key')).toBe(chaveOriginal);
     retry.flush(null, { status: 204, statusText: 'No Content' });
@@ -148,15 +148,15 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     // store; reenviar corpo diferente sob a mesma key nesse caso
     // conflitaria como corpo divergente. Comparar o payload evita depender
     // de saber qual caminho ocorreu: corrigir o valor renova a key.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests1 = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     const chaveOriginal = requests1[0]?.request.headers.get('Idempotency-Key');
     requests1[0]?.flush(
@@ -182,7 +182,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     t.edicao.salvar();
     await t.atualizarAplicacao();
     const retry = t.controller.expectOne(
-      `${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[0]?.id}`,
+      `${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[0]?.id}`,
     );
     expect(retry.request.headers.get('Idempotency-Key')).not.toBe(chaveOriginal);
     retry.flush(null, { status: 204, statusText: 'No Content' });
@@ -195,14 +195,14 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     // Regressão: status 0/5xx é transitório — não pode pinar um erro sintético em
     // campo nenhum, que invalidaria o form e bloquearia o retry até o usuário editar
     // algum campo só para limpá-lo.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(problem(500, 'uniplus.internal.unexpected', 'Erro interno'), {
       status: 500,
@@ -222,7 +222,7 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     t.edicao.salvar();
     await t.atualizarAplicacao();
     const retry = t.controller.expectOne(
-      `${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[0]?.id}`,
+      `${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[0]?.id}`,
     );
     retry.flush(null, { status: 204, statusText: 'No Content' });
     await t.atualizarAplicacao();
@@ -233,14 +233,14 @@ describe('PesosEnemPage — envio da edição em linha', () => {
     // Regressão: numa falha parcial, a linha que já teve sucesso não pode
     // continuar editável — senão uma edição local não reenviada seria
     // gravada em `registros` como se estivesse persistida.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(null, { status: 204, statusText: 'No Content' });
     requests[1]?.flush(
@@ -261,6 +261,6 @@ describe('PesosEnemPage — envio da edição em linha', () => {
 
     const grupoSalvo = t.edicao.form()?.controls[0];
     expect(grupoSalvo?.disabled).toBe(true);
-    expect(t.edicao.estadoLinhas().get(linhas805[0]?.id ?? '')).toBe('ok');
+    expect(t.edicao.estadoLinhas().get(linhas966[0]?.id ?? '')).toBe('ok');
   });
 });

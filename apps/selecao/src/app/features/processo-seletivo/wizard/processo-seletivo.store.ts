@@ -5,14 +5,13 @@ import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import type { DocumentoAPublicarDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import type { StepStatus } from '@uniplus/shared-ui/components';
 import { ROTULOS_DOS_PASSOS } from './processo-seletivo.data';
-import type { RegraDaModalidadeOfertada } from './shared/regras-das-modalidades';
+import { OfertaNoServidor } from './oferta-no-servidor';
 import type { AplicacaoEmAberto } from './passos/formulario/modelo-de-formulario';
 import { ErroDoPasso, FalhaDeLeitura, WizardDraft } from './processo-seletivo.models';
 import { ClassificacaoNoServidor } from './classificacao-no-servidor';
 import {
   hidratarProcesso,
   registrarGravadoLido,
-  registrarRegrasDasModalidades,
   registrarVagasGravadas,
 } from './leituras-do-servidor';
 import {
@@ -78,12 +77,8 @@ export class ProcessoSeletivoStore {
     () =>
       new Set((this.remoteSnapshot()?.cronogramaFases ?? []).map((fase) => fase.tipoFase.origemId)),
   );
-  /**
-   * As modalidades ofertadas com a regra de aplicabilidade que o servidor congelou ao gravar o
-   * quadro de vagas. Acompanha cada leitura do servidor, inclusive a que segue a gravação do
-   * quadro, que não mexe no `remoteSnapshot`.
-   */
-  readonly regrasDasModalidades = signal<readonly RegraDaModalidadeOfertada[]>([]);
+  /** Oferta lida do servidor, inclusive após a gravação das vagas. */
+  readonly oferta = new OfertaNoServidor();
   /**
    * O número de opções de curso como o servidor o tem, na leitura mais recente do processo. Dele
    * sai a ordem das gravações do passo Vagas: o servidor recusa a distribuição com menos ofertas
@@ -392,9 +387,5 @@ export class ProcessoSeletivoStore {
 
   registrarVagasGravadas(dto: ProcessoSeletivoDto): void {
     registrarVagasGravadas(this, dto);
-  }
-
-  registrarRegrasDasModalidades(dto: ProcessoSeletivoDto): void {
-    registrarRegrasDasModalidades(this, dto);
   }
 }

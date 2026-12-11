@@ -80,9 +80,19 @@ export class GravacaoDasVagas {
     if (recusa !== null) return recusa;
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     const gravouACascata = await this.persistirCascata(processoId, cascata);
+    return this.acompanharAposCascata(processoId, geracao, gravouACascata);
+  }
+
+  private async acompanharAposCascata(
+    processoId: string,
+    geracao: number,
+    gravouACascata: ValidacaoDoPasso,
+  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
+    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!gravouACascata.valid) return this.cascataNaoGravada(gravouACascata);
-    return this.acompanharAsRegrasDasModalidades(processoId);
+    return acompanhamento;
   }
 
   limparRecusas(cascata: CascataRemanejamentoComponent | undefined): void {
@@ -249,7 +259,7 @@ export class GravacaoDasVagas {
     if (geracao !== this.store.geracao()) return { valid: true };
 
     if (!isApiOk(detalhe)) return this.falhaAoRelerModalidades(detalhe.problem);
-    this.store.registrarRegrasDasModalidades(detalhe.data);
+    this.store.oferta.registrarLida(detalhe.data);
     this.store.registrarVagasGravadas(detalhe.data);
     if (!this.derivaAModalidade()) return { valid: true };
 

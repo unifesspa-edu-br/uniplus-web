@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PesosEnemEdicaoComponent } from './pesos-enem-edicao.component';
 import { criarGrupoDeEdicao } from './pesos-enem-form';
-import { AREAS, linhas805 } from './pesos-enem-exemplos.testing';
+import { AREAS, linhas966 } from './pesos-enem-exemplos.testing';
 import { FormArray } from '@angular/forms';
 
 describe('PesosEnemEdicaoComponent', () => {
@@ -20,9 +20,9 @@ describe('PesosEnemEdicaoComponent', () => {
 
   function montar(entradas: Record<string, unknown> = {}): void {
     const padrao = {
-      resolucao: 'Res. 805/2024',
+      resolucao: 'Res. 966/2026',
       areas: AREAS,
-      form: new FormArray(linhas805.map((linha) => criarGrupoDeEdicao(linha, AREAS))),
+      form: new FormArray(linhas966.map((linha) => criarGrupoDeEdicao(linha, AREAS))),
       estadoLinhas: new Map(),
       erro: null,
       gravando: false,

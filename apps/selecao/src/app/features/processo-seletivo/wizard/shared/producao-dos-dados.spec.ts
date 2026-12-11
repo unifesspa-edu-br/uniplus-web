@@ -181,6 +181,34 @@ describe('a produção dos dados no rascunho', () => {
     regras: REGRAS_INICIAIS,
   });
 
+  it('a regra da oferta torna o dado calculado', () => {
+    const lida = producaoDoRascunho(
+      formularioCom(conteudoInicial()),
+      FASES,
+      [PERFIL],
+      [{ codigoDado: 'PERFIL', regras: [] }],
+    );
+    expect(oProcessoResolve(PERFIL, lida)).toBe(true);
+  });
+
+  it('a regra do rascunho prevalece sobre a regra da oferta para o mesmo dado', () => {
+    const rascunho = formularioCom(conteudoInicial(), {
+      derivacao: [
+        {
+          codigoDado: 'PERFIL',
+          regras: [{ quando: [[{ dado: 'PCD', operador: 'IGUAL', valor: true }]] }],
+        },
+      ],
+    });
+    const lida = producaoDoRascunho(
+      rascunho,
+      FASES,
+      [PERFIL, PCD],
+      [{ codigoDado: 'PERFIL', regras: [] }],
+    );
+    expect(lida.derivacoes.get('PERFIL')).toEqual(['PCD']);
+  });
+
   it('lê a fase de cada formulário e os dados que a regra de derivação cita', () => {
     const rascunho = formularioCom(
       conteudoInicial(),
@@ -200,7 +228,7 @@ describe('a produção dos dados no rascunho', () => {
       ],
     );
 
-    const lida = producaoDoRascunho(rascunho, FASES, [PCD, LAUDO_RECENTE, PERFIL]);
+    const lida = producaoDoRascunho(rascunho, FASES, [PCD, LAUDO_RECENTE, PERFIL], []);
 
     expect(recusaDeFaseDoGatilho('PERFIL', na('INSCRICAO'), lida)?.faseCodigo).toBe('HABILITACAO');
     expect(recusaDeFaseDoGatilho('PERFIL', na('HABILITACAO'), lida)).toBeNull();
@@ -223,7 +251,7 @@ describe('a produção dos dados no rascunho', () => {
       ),
     ]);
 
-    const lida = producaoDoRascunho(rascunho, FASES, [PCD, SEM_RENDA_MEMBRO_FAMILIA]);
+    const lida = producaoDoRascunho(rascunho, FASES, [PCD, SEM_RENDA_MEMBRO_FAMILIA], []);
 
     expect(lida.grupos.get('FAMILIA')).toEqual({
       codigo: 'FAMILIA',

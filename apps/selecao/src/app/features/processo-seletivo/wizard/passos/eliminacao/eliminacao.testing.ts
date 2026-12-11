@@ -23,7 +23,7 @@ import { EliminacaoPassoComponent } from './eliminacao.component';
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000007aa';
 export const ROTA_CLASSIFICACAO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/classificacao`;
-export const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+export const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 export const ROTA_DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 
 /** O detalhe relido de um processo sem classificação nem opções declaradas. */

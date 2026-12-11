@@ -25,24 +25,24 @@ const ID = '01960000-0000-7000-0000-0000000000f1';
 
 const seed: PesoAreaEnemDto = {
   id: ID,
-  resolucao: 'Res. 805/2024',
+  resolucao: 'Res. 966/2026',
   grupoCurso: { codigo: 'TECNOLOGICA', rotulo: 'Tecnológica' },
   areas: [
     { codigo: 'REDACAO', rotulo: 'Redação', peso: 2, corte: 400 },
     { codigo: 'MATEMATICA', rotulo: 'Matemática e suas Tecnologias', peso: 3, corte: null },
   ],
-  baseLegal: 'Res. 805/2024 Anexo I',
+  baseLegal: 'Res. 966/2026 Anexo I',
   criadoEm: '2026-06-24T12:00:00Z',
 };
 
 const criarCommand: CriarPesoAreaEnemCommand = {
-  resolucao: 'Res. 805/2024',
+  resolucao: 'Res. 966/2026',
   grupoCurso: CriarPesoAreaEnemCommandGrupoCurso.TECNOLOGICA,
   areas: [
     { codigo: 'REDACAO', peso: 2, corte: 400 },
     { codigo: 'MATEMATICA', peso: 3, corte: null },
   ],
-  baseLegal: 'Res. 805/2024 Anexo I',
+  baseLegal: 'Res. 966/2026 Anexo I',
 };
 
 const atualizarCommand: AtualizarPesoAreaEnemCommand = {
@@ -51,7 +51,7 @@ const atualizarCommand: AtualizarPesoAreaEnemCommand = {
     { codigo: 'REDACAO', peso: 2, corte: 400 },
     { codigo: 'MATEMATICA', peso: 3, corte: null },
   ],
-  baseLegal: 'Res. 805/2024 Anexo I',
+  baseLegal: 'Res. 966/2026 Anexo I',
 };
 
 describe('PesosEnemApi', () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import {
   NAO_PROCESSAVEL,
   PROBLEMA_PESO_EXCEDE_MAXIMO,
@@ -26,8 +26,8 @@ describe('Pendências dos pesos do ENEM', () => {
 
   it('impede remover resolução com criação pendente e permite outra resolução', async () => {
     await prepararCriacaoPendente(t);
-    const criadas = linhas805.map((linha) => ({ ...linha, resolucao: 'Res. 900/2026' }));
-    await t.recarregarCom([...criadas, ...linhas805]);
+    const criadas = linhas966.map((linha) => ({ ...linha, resolucao: 'Res. 900/2026' }));
+    await t.recarregarCom([...criadas, ...linhas966]);
     t.remocao.pedir('Res. 900/2026');
     t.remocao.confirmar();
     await t.atualizarAplicacao();
@@ -41,10 +41,10 @@ describe('Pendências dos pesos do ENEM', () => {
   it('reabre a edição com foco no aviso e apresenta grupo e valores travados', async () => {
     await prepararEdicaoComGrupoPendente(t);
     t.edicao.cancelar();
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     expect(document.activeElement).toBe(conferirAvisoDoGrupoPendente(t));
-    t.remocao.pedir(RES_805);
+    t.remocao.pedir(RES_966);
     t.remocao.confirmar();
     expect(t.remocao.erro()).toContain('Reenvie os dados ou aguarde');
     t.controller.expectNone((r) => r.method === 'DELETE');

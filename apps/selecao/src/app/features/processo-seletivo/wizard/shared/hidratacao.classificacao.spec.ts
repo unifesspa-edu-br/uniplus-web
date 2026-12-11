@@ -152,18 +152,18 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
     const enem = {
       ...CLASSIFICACAO,
       baseadoEmEnem: true,
-      resolucaoPesoAreaEnem: 'Resolução nº 805/2024/Consepe',
+      resolucaoPesoAreaEnem: 'Resolução nº 966/2026/Consepe',
       quadroPesoAreaEnem: [
         {
           grupoAreaEnem: { codigo: 'SAUDE_E_BIOLOGICAS', rotulo: 'Saúde e Biológicas' },
-          baseLegal: 'Resolução nº 805/2024/Consepe – Anexo I',
+          baseLegal: 'Resolução nº 966/2026/Consepe – Anexo I',
           areas: [{ codigo: 'REDACAO', rotulo: 'Redação', peso: 2, corte: 400 }],
         },
       ],
     };
     const { classificacao } = hidratarDraft(DRAFT, dtoComCronograma({ classificacao: enem }));
 
-    expect(classificacao.resolucaoPesoAreaEnem).toBe('Resolução nº 805/2024/Consepe');
+    expect(classificacao.resolucaoPesoAreaEnem).toBe('Resolução nº 966/2026/Consepe');
   });
 
   it('projeta a escala da nota final como o campo a lê, e vazia quando o processo não a declarou', () => {

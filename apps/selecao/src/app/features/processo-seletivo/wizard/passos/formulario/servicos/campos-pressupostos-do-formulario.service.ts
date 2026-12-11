@@ -50,7 +50,7 @@ export class CamposPressupostosDoFormulario {
     quemCitaNoProcesso(
       citantesDoRascunho(
         this.store.draft(),
-        this.store.regrasDasModalidades(),
+        this.store.oferta.regrasDasModalidades(),
         this.fases.fasesDaInscricao(),
       ),
       this.nomesDosCitantes(),

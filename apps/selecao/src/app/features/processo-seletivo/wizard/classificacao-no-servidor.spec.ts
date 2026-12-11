@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import { ClassificacaoNoServidor } from './classificacao-no-servidor';
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 
 const QUADRO = [
   {
     grupoAreaEnem: { codigo: 'SAUDE_E_BIOLOGICAS', rotulo: 'Saúde e Biológicas' },
-    baseLegal: 'Resolução nº 805/2024/Consepe – Anexo I',
+    baseLegal: 'Resolução nº 966/2026/Consepe – Anexo I',
     areas: [{ codigo: 'REDACAO', rotulo: 'Redação', peso: 2, corte: 400 }],
   },
 ];

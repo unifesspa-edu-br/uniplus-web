@@ -23,7 +23,7 @@ import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-d
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
 
 export const BASE = 'http://localhost:5000';
-export const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+export const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 export const OUTRA_RESOLUCAO = 'Resolução nº 12/2020/Consepe';
 export const ROTA_PESOS = '/api/configuracao/pesos-area-enem';
 export const ROTA_AREAS = '/api/configuracao/pesos-area-enem/areas';
