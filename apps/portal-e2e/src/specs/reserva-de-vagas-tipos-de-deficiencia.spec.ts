@@ -58,20 +58,19 @@ test('sem tipo marcado a inscrição não pode ser enviada', async ({ page }) =>
   const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
   await opcao.click();
   await expect(caixa).toBeChecked();
-  await expect(enviar).toHaveCount(0);
+  await expect(enviar).toBeEnabled();
   await opcao.click();
   await expect(caixa).not.toBeChecked();
   await expect(
     page.getByRole('group', { name: /Quais são os seus tipos de deficiência.*obrigatório/ }),
   ).toBeVisible();
-  await page.getByRole('button', { name: /Avançar para/ }).click();
-  await expect(enviar).toHaveCount(0);
-  expect(envios).toBe(0);
+  await enviar.click();
   await expect(caixa).toBeFocused();
   await abrirPendencias(page);
   await expect(page.locator('#inscricao-pendencias-lista')).toContainText(
     'Quais são os seus tipos de deficiência',
   );
+  expect(envios).toBe(0);
   await opcao.click();
   await expect(caixa).toBeChecked();
   await irAoUltimoPasso(page);

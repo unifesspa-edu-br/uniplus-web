@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirListaSimulada, DIREITO } from '../support/lista-de-espera-simulada';
-import { irAoUltimoPasso } from '../support/passos-da-inscricao';
 import {
   conferirPreferenciaAplicada,
   instalarPreferencia,
@@ -17,7 +16,10 @@ for (const tema of ['light', 'dark', 'contrast'] satisfies TemaDaMatriz[]) {
     await conferirPreferenciaAplicada(page, preferencia);
     await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toHaveCount(0);
     await page.getByText(`Apenas ${DIREITO}`, { exact: true }).click();
-    await irAoUltimoPasso(page);
+    await page
+      .getByRole('navigation', { name: 'Passo anterior e seguinte' })
+      .getByRole('button', { name: 'Avançar para Revisão e aceite' })
+      .click();
     await page.getByRole('button', { name: 'Enviar inscrição' }).click();
     const aviso = page.getByText('Inscrição realizada com sucesso!', { exact: true });
     await expect(aviso).toBeVisible();
