@@ -59,8 +59,14 @@ describe('falhas das ações sobre o termo — chave de idempotência e avisos',
     expect(cena.fixture.nativeElement.textContent).toContain(
       'O rascunho foi modificado concorrentemente',
     );
-    expect(cena.avisos()).toEqual([]);
+    const regiaoDoAviso = cena.fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
     const recarregar = cena.botao('Recarregar dados');
+    expect(regiaoDoAviso.textContent).toContain('Não foi possível concluir a ação');
+    expect(regiaoDoAviso.textContent).toContain('O rascunho foi modificado concorrentemente');
+    expect(regiaoDoAviso.textContent).not.toContain('Recarregar dados');
+    expect(recarregar.closest('[role="alert"]')).toBeNull();
+    expect(recarregar.closest('.alert')).not.toBeNull();
+    expect(cena.avisos()).toEqual([]);
     recarregar.focus();
     recarregar.click();
     await cena.propagar();
