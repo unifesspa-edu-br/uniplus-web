@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aguardar,
   botao,
+  confirmarNoDialogo,
   prepararPublicacao,
   rascunho,
   simularConfirmacao,
@@ -11,7 +12,7 @@ import {
 function confirmarExclusao(tela: Tela) {
   botao(tela, 'Excluir').click();
   tela.fixture.detectChanges();
-  tela.elemento.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+  confirmarNoDialogo(tela, 'Excluir o processo importado?');
   tela.fixture.detectChanges();
 }
 

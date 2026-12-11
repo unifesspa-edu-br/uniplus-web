@@ -139,6 +139,16 @@ export async function preencherAto(tela: Awaited<ReturnType<typeof montarTela>>)
 }
 
 export type Tela = Awaited<ReturnType<typeof montarTela>>;
+export function confirmarNoDialogo(tela: Tela, titulo: string) {
+  const dialogo = [...tela.elemento.querySelectorAll('dialog')].find((item) =>
+    item.textContent?.includes(titulo),
+  );
+  const confirmar =
+    dialogo?.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]') ?? null;
+  expect(confirmar, `Confirmação do diálogo ${titulo}`).not.toBeNull();
+  confirmar?.click();
+}
+
 export async function prepararPublicacao() {
   const tela = await montarTela();
   await carregarTela(tela);

@@ -91,6 +91,7 @@
 <p role="status">Aguarde o carregamento da configuração antes de publicar.</p>
 }
 <sel-publicacao-do-rascunho [impedido]="publicacaoImpedida()" />
+<sel-cadastro-do-processo-do-rascunho (recarregar)="carregar()" />
 <sel-importacao-do-documento-corrigido
   (recarregar)="carregar()"
   (corrigido)="documentoCorrigido.set(true)"

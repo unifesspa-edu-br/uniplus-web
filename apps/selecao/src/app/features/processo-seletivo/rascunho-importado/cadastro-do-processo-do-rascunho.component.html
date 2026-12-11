@@ -1,0 +1,72 @@
+<section class="step-section" aria-labelledby="cadastro-do-processo-titulo">
+  <h2 id="cadastro-do-processo-titulo" class="step-section__title">Cadastro do processo</h2>
+  @if (estado(); as atual) {
+    @if (atual.tipo === 'recusado') {
+      @if (atual.desfechoIncerto) {
+        <div class="alert alert--warning" role="alert">
+          <p>
+            O cadastro não foi confirmado. Ele pode ter sido concluído; repita o cadastro ou
+            recarregue para conferir.
+          </p>
+          <button
+            class="btn btn--secondary"
+            type="button"
+            [attr.aria-disabled]="indisponivel()"
+            (click)="repetir(botaoCadastrar)"
+          >
+            Repetir o cadastro
+          </button>
+          <button class="btn btn--secondary" type="button" (click)="recarregar.emit()">
+            Recarregar para conferir
+          </button>
+        </div>
+      } @else if (atual.problema; as problema) {
+        <div class="alert alert--danger" role="alert">
+          <sel-falha-da-api [problema]="problema">
+            <sel-acoes-da-recusa-no-rascunho
+              [problema]="problema"
+              [indisponivel]="indisponivel()"
+              [id]="id()"
+              rotuloDeRepetir="Repetir o cadastro"
+              (recarregar)="recarregar.emit()"
+              (repetir)="repetir(botaoCadastrar)"
+            />
+            @if (problema.status === 409 && problema.code === codigoJaCadastrado) {
+              <sel-link-do-processo-ja-publicado [id]="id()" />
+            }
+            @if (problema.status === 404) {
+              <a routerLink="/processo-seletivo">Lista de processos</a>
+            }
+          </sel-falha-da-api>
+        </div>
+      }
+    }
+  }
+  @if (outraAcao()) {
+    <p id="cadastro-outra-acao">Aguarde a outra ação terminar.</p>
+  }
+  <div role="status" [attr.aria-busy]="cadastrando()">
+    {{ cadastrando() ? 'Cadastrando o processo…' : '' }}
+  </div>
+  <button
+    #botaoCadastrar
+    class="btn btn--primary"
+    type="button"
+    [attr.aria-disabled]="indisponivel()"
+    [attr.aria-describedby]="outraAcao() ? 'cadastro-outra-acao' : null"
+    (click)="pedirConfirmacao()"
+  >
+    Cadastrar processo
+  </button>
+  <ui-confirm-dialog
+    [visible]="estado().tipo === 'confirmando'"
+    heading="Cadastrar o processo?"
+    [message]="
+      atoPendente() ? avisoDoAto : 'O processo será cadastrado e ainda não será publicado.'
+    "
+    confirmLabel="Cadastrar"
+    cancelLabel="Cancelar"
+    (cancelled)="cancelar()"
+    (confirmed)="confirmar()"
+  />
+</section>
