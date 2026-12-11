@@ -6,7 +6,7 @@ const CORS_HEADERS = {
   'access-control-allow-headers': 'authorization, content-type, accept, idempotency-key',
 };
 
-export const RESOLUCAO = 'Res. 805/2024';
+export const RESOLUCAO = 'Res. 966/2026';
 export const RESOLUCAO_NOVA = 'Res. 900/2026';
 const AREAS = [
   { codigo: 'REDACAO', rotulo: 'Redação' },

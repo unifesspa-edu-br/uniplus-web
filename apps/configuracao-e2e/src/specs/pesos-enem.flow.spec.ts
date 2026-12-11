@@ -15,7 +15,7 @@ const CORS_HEADERS = {
   'access-control-allow-headers': 'authorization, content-type, accept, idempotency-key',
 };
 
-const RESOLUCAO = 'Res. 805/2024';
+const RESOLUCAO = 'Res. 966/2026';
 
 /** As cinco áreas como a API as devolve (código, rótulo oficial, ordem oficial). */
 const AREAS = [
@@ -45,7 +45,7 @@ function linha(id: string, grupoCurso: (typeof GRUPOS)[number]): Record<string, 
       peso: area.codigo === 'MATEMATICA' ? 2.5 : 1,
       corte: area.codigo === 'REDACAO' ? 400 : null,
     })),
-    baseLegal: 'Res. 805/2024 Anexo I',
+    baseLegal: 'Res. 966/2026 Anexo I',
     criadoEm: '2026-06-24T12:00:00Z',
   };
 }

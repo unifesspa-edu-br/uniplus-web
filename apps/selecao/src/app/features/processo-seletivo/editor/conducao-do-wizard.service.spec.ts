@@ -13,7 +13,7 @@ import { ReleituraDoSnapshot } from '../wizard/shared/releitura-do-snapshot.serv
 import { ConducaoDoWizard } from './conducao-do-wizard.service';
 import { FocoDoEditor } from './foco-do-editor.service';
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 const REFERENCIA: ReferenciaAoSuporte = {
   origem: 'servidor',
   codigoDoErro: 'uniplus.selecao.exemplo',

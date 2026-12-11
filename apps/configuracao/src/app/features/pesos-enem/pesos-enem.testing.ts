@@ -25,8 +25,8 @@ import {
   GRUPOS,
   GRUPOS_URL,
   LIST_URL,
-  RES_805,
-  linhas805,
+  RES_966,
+  linhas966,
 } from './pesos-enem-exemplos.testing';
 import {
   ERRO_500,
@@ -237,7 +237,7 @@ export class PaginaDeTeste {
   }
 
   async abrirEdicao(): Promise<void> {
-    await this.acionar(this.elemento(`#pe-editar-${'res-805-2024'}`));
+    await this.acionar(this.elemento(`#pe-editar-${'res-966-2026'}`));
   }
 
   /** Salva a edição com o foco no botão e devolve os quatro PUT. */
@@ -252,13 +252,13 @@ export class PaginaDeTeste {
     return formulario;
   }
 
-  /** Abre a edição de RES_805 e salva pelo modelo; devolve o primeiro PUT e os demais. */
+  /** Abre a edição de RES_966 e salva pelo modelo; devolve o primeiro PUT e os demais. */
   async enviarEdicaoPeloModelo(): Promise<RequisicoesDaEdicao> {
-    this.edicao.pedirEdicao(RES_805);
+    this.edicao.pedirEdicao(RES_966);
     await this.atualizarAplicacao();
     this.edicao.salvar();
     await this.atualizarAplicacao();
-    const [primeira, ...demais] = linhas805.map((linha) =>
+    const [primeira, ...demais] = linhas966.map((linha) =>
       this.controller.expectOne(`${ESCRITA}/${linha.id}`),
     );
     if (primeira === undefined) throw new Error('a resolução de exemplo não tem linhas');
@@ -339,7 +339,7 @@ export class PaginaDeTeste {
 
   inputDaEdicao(campo: 'peso' | 'corte', grupo: number, area: number): HTMLInputElement {
     const input = this.elementoDaPagina.querySelector<HTMLInputElement>(
-      `#pe-res-805-2024-g${grupo}-a${area}-${campo}`,
+      `#pe-res-966-2026-g${grupo}-a${area}-${campo}`,
     );
     if (!input) throw new Error(`input de ${campo} (g${grupo}, a${area}) ausente`);
     return input;

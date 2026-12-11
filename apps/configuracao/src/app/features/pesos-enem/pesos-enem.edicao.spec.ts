@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BASE,
   RES_750,
-  RES_805,
+  RES_966,
   linhas750,
-  linhas805,
+  linhas966,
   pesoDe,
 } from './pesos-enem-exemplos.testing';
 import { problem } from './pesos-enem-respostas.testing';
@@ -21,11 +21,11 @@ describe('PesosEnemPage — edição em linha', () => {
   afterEach(() => t.verificar());
 
   it('PesosEnemPage_EnterEdit_HabilitaInputsERevelaBarra', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
-    expect(t.edicao.emEdicao()).toBe(RES_805);
+    expect(t.edicao.emEdicao()).toBe(RES_966);
     const form = t.edicao.form();
     expect(form).not.toBeNull();
     expect(form?.controls).toHaveLength(4);
@@ -42,11 +42,11 @@ describe('PesosEnemPage — edição em linha', () => {
     // Regressão: a API pode devolver as 4 linhas em qualquer ordem (ex.: id de
     // inserção); o modo edição deve seguir a MESMA ordem do modo leitura
     // (a da lista de grupos), não a ordem crua da resposta.
-    const foraDeOrdem = [linhas805[3], linhas805[1], linhas805[0], linhas805[2]].filter(
+    const foraDeOrdem = [linhas966[3], linhas966[1], linhas966[0], linhas966[2]].filter(
       (l): l is PesoAreaEnemDto => l !== undefined,
     );
     await t.carregarUmaPagina(foraDeOrdem);
-    t.edicao.pedirEdicao(RES_805);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const ordemObtida = t.edicao.form()?.controls.map((g) => g.controls.grupoCurso.value.codigo);
@@ -59,8 +59,8 @@ describe('PesosEnemPage — edição em linha', () => {
   });
 
   it('PesosEnemPage_Cancelar_ReverteSemChamarApiEDevolveFoco', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     areaDo(t.edicao.form()?.controls[0], 'LINGUAGENS').controls.peso.setValue(3);
@@ -73,15 +73,15 @@ describe('PesosEnemPage — edição em linha', () => {
     // garante isso: qualquer request não esperada falharia o teste).
     expect(
       pesoDe(
-        t.store.registros().find((l) => l.id === linhas805[0]?.id),
+        t.store.registros().find((l) => l.id === linhas966[0]?.id),
         'LINGUAGENS',
       ),
     ).toBe(1);
   });
 
   it('PesosEnemPage_Esc_FechaModoEdicaoERestauraValores', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     const grid = t.fixture.nativeElement.querySelector('.pe-grid') as HTMLElement;
@@ -97,8 +97,8 @@ describe('PesosEnemPage — edição em linha', () => {
     // Esc enquanto o PUT estava em voo limpava editForm()/
     // estadoLinhasEdicao() antes da resposta chegar, e o sucesso posterior
     // não tinha mais onde aplicar os valores salvos.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     t.edicao.salvar();
@@ -109,11 +109,11 @@ describe('PesosEnemPage — edição em linha', () => {
     t.fixture.detectChanges();
 
     // Esc não teve efeito: a sessão continua aberta.
-    expect(t.edicao.emEdicao()).toBe(RES_805);
+    expect(t.edicao.emEdicao()).toBe(RES_966);
     expect(t.edicao.form()).not.toBeNull();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     for (const req of requests) {
       req.flush(null, { status: 204, statusText: 'No Content' });
@@ -130,8 +130,8 @@ describe('PesosEnemPage — edição em linha', () => {
     // tardia (que reaplica editForm()/estadoLinhasEdicao() e pode chamar
     // cancelarEdicao()) fechasse ou corrompesse a sessão nova que o usuário
     // já tinha aberto.
-    await t.carregarUmaPagina([...linhas805, ...linhas750]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966, ...linhas750]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     t.edicao.salvar();
@@ -140,10 +140,10 @@ describe('PesosEnemPage — edição em linha', () => {
     // Tenta trocar para outra resolução enquanto o envio está em voo.
     t.edicao.pedirEdicao(RES_750);
     await t.atualizarAplicacao();
-    expect(t.edicao.emEdicao()).toBe(RES_805);
+    expect(t.edicao.emEdicao()).toBe(RES_966);
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     for (const req of requests) {
       req.flush(null, { status: 204, statusText: 'No Content' });
@@ -161,8 +161,8 @@ describe('PesosEnemPage — edição em linha', () => {
     // usuário cancela em vez de reenviar o pendente, o modo leitura não pode
     // voltar a mostrar o valor pré-edição das 3 linhas que JÁ foram salvas —
     // isso ficaria desatualizado até um reload manual da página.
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     areaDo(t.edicao.form()?.controls[0], 'MATEMATICA').controls.peso.setValue(3.0);
@@ -170,7 +170,7 @@ describe('PesosEnemPage — edição em linha', () => {
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(null, { status: 204, statusText: 'No Content' });
     requests[1]?.flush(
@@ -195,7 +195,7 @@ describe('PesosEnemPage — edição em linha', () => {
     expect(t.edicao.emEdicao()).toBeNull();
     expect(
       pesoDe(
-        t.store.registros().find((l) => l.id === linhas805[0]?.id),
+        t.store.registros().find((l) => l.id === linhas966[0]?.id),
         'MATEMATICA',
       ),
     ).toBe(3.0);
@@ -207,8 +207,8 @@ describe('PesosEnemPage — edição em linha', () => {
     // persistidas na sessão anterior desatualizadas em registros() até um
     // reload manual — mesmo bug do Cancelar, mas pelo caminho de troca de
     // sessão.
-    await t.carregarUmaPagina([...linhas805, ...linhas750]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966, ...linhas750]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
 
     areaDo(t.edicao.form()?.controls[0], 'MATEMATICA').controls.peso.setValue(3.0);
@@ -216,7 +216,7 @@ describe('PesosEnemPage — edição em linha', () => {
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(null, { status: 204, statusText: 'No Content' });
     requests[1]?.flush(
@@ -243,15 +243,15 @@ describe('PesosEnemPage — edição em linha', () => {
     expect(t.edicao.emEdicao()).toBe(RES_750);
     expect(
       pesoDe(
-        t.store.registros().find((l) => l.id === linhas805[0]?.id),
+        t.store.registros().find((l) => l.id === linhas966[0]?.id),
         'MATEMATICA',
       ),
     ).toBe(3.0);
   });
 
   it('PesosEnemPage_TrocarResolucaoEmEdicaoSuja_PedeConfirmacao', async () => {
-    await t.carregarUmaPagina([...linhas805, ...linhas750]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966, ...linhas750]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     areaDo(t.edicao.form()?.controls[0], 'LINGUAGENS').controls.peso.setValue(9);
     areaDo(t.edicao.form()?.controls[0], 'LINGUAGENS').controls.peso.markAsDirty();
@@ -261,7 +261,7 @@ describe('PesosEnemPage — edição em linha', () => {
     await t.atualizarAplicacao();
 
     expect(confirmSpy).toHaveBeenCalled();
-    expect(t.edicao.emEdicao()).toBe(RES_805);
+    expect(t.edicao.emEdicao()).toBe(RES_966);
 
     confirmSpy.mockReturnValue(true);
     t.edicao.pedirEdicao(RES_750);
@@ -272,20 +272,20 @@ describe('PesosEnemPage — edição em linha', () => {
   });
 
   it('PesosEnemPage_AbrirEdicao_FocaOPrimeiroCampoEditavel', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     await t.atualizarAplicacao();
 
     const focado = document.activeElement as HTMLInputElement | null;
-    expect(focado?.id).toBe('pe-res-805-2024-g0-a0-peso');
+    expect(focado?.id).toBe('pe-res-966-2026-g0-a0-peso');
     expect(focado?.readOnly).toBe(false);
   });
 
   it('PesosEnemPage_SalvarComSucesso_DevolveOFocoAoBotaoDeEditar', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     t.edicao.salvar();
@@ -293,7 +293,7 @@ describe('PesosEnemPage — edição em linha', () => {
     t.fixture.detectChanges();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     for (const req of requests) {
       req.flush(null, { status: 204, statusText: 'No Content' });
@@ -303,6 +303,6 @@ describe('PesosEnemPage — edição em linha', () => {
     await t.atualizarAplicacao();
 
     expect(t.edicao.emEdicao()).toBeNull();
-    expect(document.activeElement?.id).toBe('pe-editar-res-805-2024');
+    expect(document.activeElement?.id).toBe('pe-editar-res-966-2026');
   });
 });

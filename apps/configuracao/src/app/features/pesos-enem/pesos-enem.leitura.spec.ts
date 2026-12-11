@@ -5,11 +5,11 @@ import {
   GRUPOS,
   LIST_URL,
   RES_750,
-  RES_805,
+  RES_966,
   grupo,
   linha,
   linhas750,
-  linhas805,
+  linhas966,
 } from './pesos-enem-exemplos.testing';
 import { PaginaDeTeste } from './pesos-enem.testing';
 
@@ -23,7 +23,7 @@ describe('PesosEnemPage — leitura', () => {
   afterEach(() => t.verificar());
 
   it('PesosEnemPage_TextoDeApoio_DescreveOCadastroSemRotuloInterno', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     t.fixture.detectChanges();
 
     const texto = (t.fixture.nativeElement.textContent as string).replace(/\s+/g, ' ');
@@ -49,7 +49,7 @@ describe('PesosEnemPage — leitura', () => {
     t.expectAreas().flush([...AREAS]);
     t.expectGrupos().flush([...GRUPOS]);
     const pagina1 = t.expectListagem();
-    pagina1.flush([...linhas805], {
+    pagina1.flush([...linhas966], {
       headers: { Link: `<${LIST_URL}?cursor=abc&direction=next>; rel="next"` },
     });
     await t.atualizarAplicacao();
@@ -58,22 +58,22 @@ describe('PesosEnemPage — leitura', () => {
     pagina2.flush([...linhas750]);
     await t.atualizarAplicacao();
 
-    expect(t.store.resolucoes()).toEqual([RES_805, RES_750]);
-    expect(t.store.porResolucao().get(RES_805)).toHaveLength(4);
+    expect(t.store.resolucoes()).toEqual([RES_966, RES_750]);
+    expect(t.store.porResolucao().get(RES_966)).toHaveLength(4);
     expect(t.store.porResolucao().get(RES_750)).toHaveLength(4);
   });
 
   it('PesosEnemPage_ResolucoesOrdenadasPorDataDesc_MaisRecentePrimeiro', async () => {
-    await t.carregarUmaPagina([...linhas750, ...linhas805]);
-    expect(t.store.resolucoes()).toEqual([RES_805, RES_750]);
+    await t.carregarUmaPagina([...linhas750, ...linhas966]);
+    expect(t.store.resolucoes()).toEqual([RES_966, RES_750]);
   });
 
   it('PesosEnemPage_ModoLeitura_ExibeTagsVigenteEAnterior', async () => {
-    await t.carregarUmaPagina([...linhas805, ...linhas750]);
+    await t.carregarUmaPagina([...linhas966, ...linhas750]);
     const texto = t.fixture.nativeElement.textContent as string;
     expect(texto).toContain('Vigente');
     expect(texto).toContain('Anterior');
-    expect(texto).toContain(RES_805);
+    expect(texto).toContain(RES_966);
     expect(texto).toContain(RES_750);
   });
 
@@ -81,7 +81,7 @@ describe('PesosEnemPage — leitura', () => {
     await t.carregarUmaPagina([
       linha({
         id: '01960000-0000-7000-0000-0000000000d1',
-        resolucao: RES_805,
+        resolucao: RES_966,
         grupoCurso: { codigo: 'TECNOLOGICA', rotulo: '' },
       }),
     ]);
@@ -98,7 +98,7 @@ describe('PesosEnemPage — leitura', () => {
     await t.carregarUmaPagina([
       linha({
         id: '01960000-0000-7000-0000-0000000000d2',
-        resolucao: RES_805,
+        resolucao: RES_966,
         grupoCurso: { codigo: 'OUTRO', rotulo: '  ' },
       }),
     ]);
@@ -115,7 +115,7 @@ describe('PesosEnemPage — leitura', () => {
     const areas = AREAS.map((area) =>
       area.codigo === 'MATEMATICA' ? { ...area, rotulo: ' ' } : area,
     );
-    await t.carregarUmaPagina([...linhas805], areas);
+    await t.carregarUmaPagina([...linhas966], areas);
 
     const cabecalhos = Array.from(
       t.fixture.nativeElement.querySelectorAll('.num-cell--head') as NodeListOf<HTMLDivElement>,
@@ -130,7 +130,7 @@ describe('PesosEnemPage — leitura', () => {
       { codigo: '', rotulo: 'Vazio' },
       { codigo: '   ', rotulo: 'Espaços' },
     ] as unknown as readonly AreaPesoAreaEnemDto[];
-    await t.carregarUmaPagina([...linhas805], [...AREAS, ...invalidas]);
+    await t.carregarUmaPagina([...linhas966], [...AREAS, ...invalidas]);
 
     expect(t.store.areas().map((a) => a.codigo)).toEqual(AREAS.map((a) => a.codigo));
     const cabecalhos = Array.from(
@@ -150,7 +150,7 @@ describe('PesosEnemPage — leitura', () => {
   it('PesosEnemPage_AreaEGrupoComEspacosNoCodigo_MantemOCodigoComoVeio', async () => {
     const areas = AREAS.map((a, i) => (i === 0 ? { ...a, codigo: ` ${a.codigo} ` } : a));
     const grupos = GRUPOS.map((g, i) => (i === 0 ? { ...g, codigo: ` ${g.codigo} ` } : g));
-    await t.carregarUmaPagina([...linhas805], areas, grupos);
+    await t.carregarUmaPagina([...linhas966], areas, grupos);
 
     t.criacao.abrir();
     await t.atualizarAplicacao();
@@ -165,7 +165,7 @@ describe('PesosEnemPage — leitura', () => {
     await t.carregarUmaPagina([
       linha({
         id: '01960000-0000-7000-0000-0000000000d3',
-        resolucao: RES_805,
+        resolucao: RES_966,
         grupoCurso: { codigo: ' ', rotulo: ' ' },
       }),
     ]);
@@ -185,7 +185,7 @@ describe('PesosEnemPage — leitura', () => {
   });
 
   it('PesosEnemPage_Colunas_VemDasAreasDaApiNaOrdemDela', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
 
     const cabecalho = Array.from(
       t.fixture.nativeElement.querySelectorAll(
@@ -203,7 +203,7 @@ describe('PesosEnemPage — leitura', () => {
       { codigo: 'MATEMATICA', rotulo: 'Matemática e suas Tecnologias' },
       { codigo: 'REDACAO', rotulo: 'Redação' },
     ];
-    await t.carregarUmaPagina([...linhas805], duas);
+    await t.carregarUmaPagina([...linhas966], duas);
 
     const cabecalho = Array.from(
       t.fixture.nativeElement.querySelectorAll(
@@ -214,7 +214,7 @@ describe('PesosEnemPage — leitura', () => {
   });
 
   it('PesosEnemPage_ModoLeitura_MostraCorteAbaixoDoPesoSoQuandoExiste', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
 
     const cortes = Array.from(
       t.fixture.nativeElement.querySelectorAll('.pe-corte') as NodeListOf<HTMLSpanElement>,
@@ -224,7 +224,7 @@ describe('PesosEnemPage — leitura', () => {
   });
 
   it('PesosEnemPage_ModoLeitura_FormataCorteEmPtBr', async () => {
-    const comCorteFracionado = linhas805.map((l) => ({
+    const comCorteFracionado = linhas966.map((l) => ({
       ...l,
       areas: l.areas.map((area) => (area.codigo === 'REDACAO' ? { ...area, corte: 450.5 } : area)),
     }));
@@ -237,26 +237,26 @@ describe('PesosEnemPage — leitura', () => {
   });
 
   it('PesosEnemPage_ModoLeitura_CorteDescreveOPeso', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const raiz = t.fixture.nativeElement as HTMLElement;
 
-    const pesoRedacao = raiz.querySelector<HTMLInputElement>('#pe-res-805-2024-g0-a0-leitura');
+    const pesoRedacao = raiz.querySelector<HTMLInputElement>('#pe-res-966-2026-g0-a0-leitura');
     const idDescricao = pesoRedacao?.getAttribute('aria-describedby') ?? '';
     expect(idDescricao).not.toBe('');
     expect(raiz.querySelector(`[id="${idDescricao}"]`)?.textContent?.trim()).toBe('Corte: 400');
 
     // Área sem corte não aponta descrição inexistente.
-    const pesoMatematica = raiz.querySelector<HTMLInputElement>('#pe-res-805-2024-g0-a4-leitura');
+    const pesoMatematica = raiz.querySelector<HTMLInputElement>('#pe-res-966-2026-g0-a4-leitura');
     expect(pesoMatematica?.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('PesosEnemPage_ModoLeitura_LinhasNaOrdemDosGruposDaApiComORotuloDaLinha', async () => {
     const outroGrupo = linha({
       id: '01960000-0000-7000-0000-0000000000a5',
-      resolucao: RES_805,
+      resolucao: RES_966,
       grupoCurso: { codigo: 'GRUPO_FORA_DA_LISTA', rotulo: 'Grupo fora da lista' },
     });
-    await t.carregarUmaPagina([outroGrupo, ...linhas805], AREAS, [
+    await t.carregarUmaPagina([outroGrupo, ...linhas966], AREAS, [
       grupo('HUMANISTICA_II'),
       grupo('TECNOLOGICA'),
       grupo('SAUDE_E_BIOLOGICAS'),
@@ -278,7 +278,7 @@ describe('PesosEnemPage — leitura', () => {
   });
 
   it('PesosEnemPage_Textos_AtribuemAResolucaoAoConsepeENaoAoInep', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     t.criacao.abrir();
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
@@ -297,7 +297,7 @@ describe('PesosEnemPage — leitura', () => {
     t.fixture.detectChanges();
     const areas = t.expectAreas();
     t.expectGrupos().flush([...GRUPOS]);
-    t.expectListagem().flush([...linhas805]);
+    t.expectListagem().flush([...linhas966]);
     await t.atualizarAplicacao();
     t.fixture.detectChanges();
     const raiz = t.fixture.nativeElement as HTMLElement;
@@ -315,7 +315,7 @@ describe('PesosEnemPage — leitura', () => {
     const construtor = vi.spyOn(Intl, 'NumberFormat');
     const toLocaleString = vi.spyOn(Number.prototype, 'toLocaleString');
     try {
-      const comCorteFracionado = linhas805.map((l) => ({
+      const comCorteFracionado = linhas966.map((l) => ({
         ...l,
         areas: l.areas.map((area) =>
           area.codigo === 'REDACAO' ? { ...area, corte: 450.5 } : area,

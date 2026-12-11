@@ -1,6 +1,6 @@
 import { TestRequest } from '@angular/common/http/testing';
 import { expect } from 'vitest';
-import { RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import {
   NAO_PROCESSAVEL,
   PROBLEMA_PESO_EXCEDE_MAXIMO,
@@ -24,7 +24,7 @@ export async function prepararCriacaoPendente(t: PaginaDeTeste): Promise<void> {
 
 export function removerResolucaoSemPendencia(t: PaginaDeTeste): void {
   t.remocao.descartar();
-  t.remocao.pedir(RES_805);
+  t.remocao.pedir(RES_966);
   t.remocao.confirmar();
   const exclusoes = t.controller.match((r) => r.method === 'DELETE');
   expect(exclusoes).toHaveLength(4);
@@ -32,8 +32,8 @@ export function removerResolucaoSemPendencia(t: PaginaDeTeste): void {
 }
 
 export async function prepararEdicaoComGrupoPendente(t: PaginaDeTeste): Promise<TestRequest> {
-  await t.carregarUmaPagina([...linhas805]);
-  t.edicao.pedirEdicao(RES_805);
+  await t.carregarUmaPagina([...linhas966]);
+  t.edicao.pedirEdicao(RES_966);
   await t.atualizarAplicacao();
   areaDo(t.formularioDaEdicao().controls[0], 'MATEMATICA').controls.peso.setValue(3);
   t.edicao.salvar();
@@ -48,7 +48,7 @@ export async function prepararEdicaoComGrupoPendente(t: PaginaDeTeste): Promise<
 }
 
 export function conferirAvisoDoGrupoPendente(t: PaginaDeTeste): HTMLElement {
-  const aviso = t.elemento('#pe-res-805-2024-g0-a0-peso-aviso');
+  const aviso = t.elemento('#pe-res-966-2026-g0-a0-peso-aviso');
   expect(aviso.textContent).toContain('Tecnológica');
   expect(aviso.textContent).toContain('envio sem resposta final');
   expect(aviso.textContent).toContain('Matemática e suas Tecnologias: peso 3');

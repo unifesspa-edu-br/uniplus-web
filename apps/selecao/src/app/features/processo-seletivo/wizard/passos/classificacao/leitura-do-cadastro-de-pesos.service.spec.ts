@@ -14,7 +14,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { LeituraDoCadastroDePesos } from './leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from './catalogos-de-classificacao.service';
 
-const RESOLUCAO = 'Resolução nº 805/2024/Consepe';
+const RESOLUCAO = 'Resolução nº 966/2026/Consepe';
 
 /** Um grupo da resolução com as áreas dadas, como o cadastro de Peso por Área o devolve. */
 function linha(grupo: string, areas: readonly string[]) {

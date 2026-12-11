@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { agruparPorResolucao, resolucoesDaMaisRecente, slug } from './pesos-enem-agrupamento';
-import { RES_750, RES_805, grupo, linha } from './pesos-enem-exemplos.testing';
+import { RES_750, RES_966, grupo, linha } from './pesos-enem-exemplos.testing';
 
 describe('agrupamento das resoluções', () => {
   it('ordena as linhas pela ordem dos grupos da API e manda o grupo desconhecido ao fim', () => {
     const linhas = [
-      linha({ id: '1', resolucao: RES_805, grupoCurso: grupo('SAUDE_E_BIOLOGICAS') }),
-      linha({ id: '2', resolucao: RES_805, grupoCurso: { codigo: 'NOVO', rotulo: 'Novo' } }),
-      linha({ id: '3', resolucao: RES_805, grupoCurso: grupo('TECNOLOGICA') }),
+      linha({ id: '1', resolucao: RES_966, grupoCurso: grupo('SAUDE_E_BIOLOGICAS') }),
+      linha({ id: '2', resolucao: RES_966, grupoCurso: { codigo: 'NOVO', rotulo: 'Novo' } }),
+      linha({ id: '3', resolucao: RES_966, grupoCurso: grupo('TECNOLOGICA') }),
     ];
     const ordem = new Map([
       ['TECNOLOGICA', 0],
@@ -16,7 +16,7 @@ describe('agrupamento das resoluções', () => {
 
     const agrupadas = agruparPorResolucao(linhas, ordem);
 
-    expect(agrupadas.get(RES_805)?.map((l) => l.id)).toEqual(['3', '1', '2']);
+    expect(agrupadas.get(RES_966)?.map((l) => l.id)).toEqual(['3', '1', '2']);
   });
 
   it('põe a resolução mais recente primeiro e desempata pelo identificador', () => {
@@ -32,18 +32,18 @@ describe('agrupamento das resoluções', () => {
           }),
         ],
       ],
-      [RES_805, [linha({ id: 'b', resolucao: RES_805, grupoCurso: grupo('TECNOLOGICA') })]],
+      [RES_966, [linha({ id: 'b', resolucao: RES_966, grupoCurso: grupo('TECNOLOGICA') })]],
       [
-        'Res. 900/2026',
-        [linha({ id: 'c', resolucao: 'Res. 900/2026', grupoCurso: grupo('TECNOLOGICA') })],
+        'Res. 970/2026',
+        [linha({ id: 'c', resolucao: 'Res. 970/2026', grupoCurso: grupo('TECNOLOGICA') })],
       ],
     ]);
 
-    expect(resolucoesDaMaisRecente(mapa)).toEqual(['Res. 900/2026', RES_805, RES_750]);
+    expect(resolucoesDaMaisRecente(mapa)).toEqual(['Res. 970/2026', RES_966, RES_750]);
   });
 
   it('o slug tira acento e símbolos para servir de id', () => {
-    expect(slug('Res. 805/2024')).toBe('res-805-2024');
+    expect(slug('Res. 966/2026')).toBe('res-966-2026');
     expect(slug('Câmara Única')).toBe('camara-unica');
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BASE, RES_805, linhas805 } from './pesos-enem-exemplos.testing';
+import { BASE, RES_966, linhas966 } from './pesos-enem-exemplos.testing';
 import { problem, recusa422 } from './pesos-enem-respostas.testing';
 import { areaDo, erroDaArea, PaginaDeTeste } from './pesos-enem.testing';
 
@@ -13,14 +13,14 @@ describe('PesosEnemPage — recusas do servidor', () => {
   afterEach(() => t.verificar());
 
   it('PesosEnemPage_ErroDoBackendPorArea_VaiAoCampoDaArea', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(
       problem(
@@ -100,14 +100,14 @@ describe('PesosEnemPage — recusas do servidor', () => {
   });
 
   it('PesosEnemPage_ErroDoBackendComPrefixoOuMaiuscula_VaiAoCampoCerto', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(
       problem(422, 'uniplus.configuracao.peso_area_enem.corte_excede_maximo', 'Recusa', [
@@ -135,14 +135,14 @@ describe('PesosEnemPage — recusas do servidor', () => {
   });
 
   it('PesosEnemPage_VariosErrosNoMesmoCampo_MostraTodos', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     requests[0]?.flush(
       problem(422, 'uniplus.configuracao.peso_area_enem.area_fora_do_dominio', 'Recusa', [
@@ -168,14 +168,14 @@ describe('PesosEnemPage — recusas do servidor', () => {
   });
 
   it('PesosEnemPage_SairDoCampoComTab_NaoApagaOErroDoBackend', async () => {
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     recusa422(requests[0], [
       {
@@ -202,14 +202,14 @@ describe('PesosEnemPage — recusas do servidor', () => {
     // A edição em linha não mostra nem edita a base legal: o erro dela não pode ficar
     // num controle escondido (trava o formulário sem mensagem) nem num campo que não é
     // o dele (o operador mexeria no lugar errado e reenviaria o mesmo pedido).
-    await t.carregarUmaPagina([...linhas805]);
-    t.edicao.pedirEdicao(RES_805);
+    await t.carregarUmaPagina([...linhas966]);
+    t.edicao.pedirEdicao(RES_966);
     await t.atualizarAplicacao();
     t.edicao.salvar();
     await t.atualizarAplicacao();
 
     const requests = [0, 1, 2, 3].map((i) =>
-      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas805[i]?.id}`),
+      t.controller.expectOne(`${BASE}/api/configuracao/admin/pesos-area-enem/${linhas966[i]?.id}`),
     );
     recusa422(requests[0], [
       {

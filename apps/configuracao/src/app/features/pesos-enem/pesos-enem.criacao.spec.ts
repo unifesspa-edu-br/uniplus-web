@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AREAS, GRUPOS, grupo, linhas805 } from './pesos-enem-exemplos.testing';
+import { AREAS, GRUPOS, grupo, linhas966 } from './pesos-enem-exemplos.testing';
 import {
   NAO_PROCESSAVEL,
   PROBLEMA_PESO_EXCEDE_MAXIMO,
@@ -69,7 +69,7 @@ describe('PesosEnemPage — cadastro de resolução', () => {
     expect(chaves.size).toBe(4);
     await t.atualizarAplicacao();
     expect(t.criacao.aberto()).toBe(false);
-    t.expectListagem().flush(linhas805.map((l) => ({ ...l, resolucao: 'Res. 900/2026' })));
+    t.expectListagem().flush(linhas966.map((l) => ({ ...l, resolucao: 'Res. 900/2026' })));
     await t.atualizarAplicacao();
   });
 

@@ -52,7 +52,7 @@ export function linha(
       peso: PESOS_PADRAO[area.codigo] ?? 1,
       corte: area.codigo === 'REDACAO' ? 400 : null,
     })),
-    baseLegal: 'Res. 805/2024 Anexo I',
+    baseLegal: 'Res. 966/2026 Anexo I',
     criadoEm: '2026-06-24T12:00:00Z',
     ...overrides,
   };
@@ -66,28 +66,28 @@ export function pesoDe(
   return dto?.areas.find((area) => area.codigo === codigo)?.peso;
 }
 
-export const RES_805 = 'Res. 805/2024';
+export const RES_966 = 'Res. 966/2026';
 export const RES_750 = 'Res. 750/2022';
 
-export const linhas805: readonly PesoAreaEnemDto[] = [
+export const linhas966: readonly PesoAreaEnemDto[] = [
   linha({
     id: '01960000-0000-7000-0000-0000000000a1',
-    resolucao: RES_805,
+    resolucao: RES_966,
     grupoCurso: grupo('TECNOLOGICA'),
   }),
   linha({
     id: '01960000-0000-7000-0000-0000000000a2',
-    resolucao: RES_805,
+    resolucao: RES_966,
     grupoCurso: grupo('HUMANISTICA_I'),
   }),
   linha({
     id: '01960000-0000-7000-0000-0000000000a3',
-    resolucao: RES_805,
+    resolucao: RES_966,
     grupoCurso: grupo('HUMANISTICA_II'),
   }),
   linha({
     id: '01960000-0000-7000-0000-0000000000a4',
-    resolucao: RES_805,
+    resolucao: RES_966,
     grupoCurso: grupo('SAUDE_E_BIOLOGICAS'),
   }),
 ];

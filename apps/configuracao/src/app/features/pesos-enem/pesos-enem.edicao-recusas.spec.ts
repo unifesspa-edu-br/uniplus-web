@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { linhas805 } from './pesos-enem-exemplos.testing';
+import { linhas966 } from './pesos-enem-exemplos.testing';
 import {
   NAO_ENCONTRADO,
   NAO_PROCESSAVEL,
@@ -27,7 +27,7 @@ describe('PesosEnemPage — recusas no envio da edição', () => {
   // Durante o envio os campos ficam desabilitados: uma edição feita depois de o corpo partir não
   // pode aparecer como gravada. O estado dos controles não muda; o fieldset da grade os desabilita.
   it('PesosEnemPage_Salvar_DesabilitaInputsDuranteEnvioEReabilitaSoALinhaComFalha', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const { primeira, demais } = await t.enviarEdicaoPeloModelo();
     t.conferirCamposDaGradeDesabilitados();
     expect(t.linhasEmEdicaoDesabilitadas()).toEqual([false, false, false, false]);
@@ -41,7 +41,7 @@ describe('PesosEnemPage — recusas no envio da edição', () => {
   });
 
   it('PesosEnemPage_RecusaSemErrorsNaEdicao_VaiAoBannerSemMarcarCampo', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const { primeira, demais } = await t.enviarEdicaoPeloModelo();
     flushProblema(primeira, NAO_ENCONTRADO, PROBLEMA_LINHA_NAO_ENCONTRADA);
     demais.forEach(confirmarSemCorpo);
@@ -55,7 +55,7 @@ describe('PesosEnemPage — recusas no envio da edição', () => {
   });
 
   it('PesosEnemPage_RecusaSemCampoNaEdicao_BannerEhRegiaoViva', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const { primeira, demais } = await t.enviarEdicaoPeloModelo();
     flushProblema(primeira, NAO_ENCONTRADO, PROBLEMA_LINHA_NAO_ENCONTRADA);
     demais.forEach(confirmarSemCorpo);
@@ -68,7 +68,7 @@ describe('PesosEnemPage — recusas no envio da edição', () => {
   // A API guarda a recusa 4xx: reenviar o mesmo corpo com a mesma chave devolveria a mesma
   // recusa, mesmo depois de a causa externa ter sido resolvida.
   it('PesosEnemPage_EdicaoEmLinha_RecusaDefinitivaSemErrors_ReenvioIgualSaiComChaveNova', async () => {
-    await t.carregarUmaPagina([...linhas805]);
+    await t.carregarUmaPagina([...linhas966]);
     const { primeira, demais } = await t.enviarEdicaoPeloModelo();
     const chaveOriginal = primeira.request.headers.get('Idempotency-Key');
     flushProblema(primeira, PROIBIDO, problem(403, 'uniplus.auth.forbidden', 'Sem permissão'));
