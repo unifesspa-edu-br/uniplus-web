@@ -21,7 +21,7 @@
   [value]="fixa()?.exibicao"
   [attr.aria-describedby]="descritoPor()"
 />
-} } @case ('escolha') {
+} } } @case ('escolha') {
 <fieldset
   class="formulario-candidato__escolhas"
   [attr.role]="multipla() ? null : 'radiogroup'"
@@ -69,11 +69,15 @@
       [name]="id()"
       [checked]="resposta() === true"
       [attr.aria-invalid]="problemas().length > 0 ? 'true' : null"
+      [attr.aria-describedby]="ajudaDaOpcaoSim() ? idDaOrientacao('SIM') : null"
       (change)="responder(true)"
     />
     <span class="radio__dot" aria-hidden="true"></span>
     Sim
   </label>
+  @if (ajudaDaOpcaoSim(); as ajuda) {
+  <span class="formulario-candidato__orientacao" [id]="idDaOrientacao('SIM')">{{ ajuda }}</span>
+  }
   <label class="radio">
     <input
       type="radio"
