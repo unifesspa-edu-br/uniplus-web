@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { ANCORA_DE_ENVIO } from './destino-da-ancora';
 import type { Operacao } from './gravacao-da-inscricao.tipo';
 
 /** Os botões de gravação preservam o foco durante a operação. */
@@ -18,6 +19,7 @@ import type { Operacao } from './gravacao-da-inscricao.tipo';
   styleUrl: './acoes-da-inscricao.component.css',
 })
 export class AcoesDaInscricaoComponent {
+  protected readonly ancoraDeEnvio = ANCORA_DE_ENVIO;
   readonly noUltimoPasso = input.required<boolean>();
   readonly enviada = input(false);
   /** Uma gravação ou releitura em andamento, ou a página que precisa ser recarregada. */

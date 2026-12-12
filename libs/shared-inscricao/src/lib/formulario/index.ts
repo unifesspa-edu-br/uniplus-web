@@ -11,3 +11,5 @@ export {
 } from './codigos-do-contrato';
 
 export * from './lista-de-documentos/arquivos-do-modelo.component';
+
+export { ancoraDaSecao } from './formulario-do-candidato/ancoras-das-secoes';
