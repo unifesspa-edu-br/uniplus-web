@@ -131,6 +131,14 @@
     text-align: right;
     overflow-wrap: anywhere;
   }
+  /* Conteúdo de componentes dentro da célula também precisa poder encolher. Sem isso, o
+     tamanho mínimo intrínseco de uma lista de arquivos ou de um controle mantém o cartão mais
+     largo que a viewport, mesmo quando o texto da célula pode quebrar. */
+  .table-responsive td > *,
+  .table-responsive tbody th[scope='row'][data-label] > * {
+    min-width: 0;
+    max-width: 100%;
+  }
   .table-responsive td::before,
   .table-responsive tbody th[scope='row'][data-label]::before {
     content: attr(data-label);

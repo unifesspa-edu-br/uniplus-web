@@ -3,6 +3,7 @@ import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { DOCUMENTO_CORRETOR_ID, ATOS_COM_CORRECAO } from '../fixtures/processo-da-revisao';
 import { CORS_HEADERS } from '../support/api-da-revisao';
 import { abrirPublicacoes } from '../support/publicacoes';
+import { ampliarPara200PorCento } from '../support/ampliacao';
 import { identificadoresDe, medirTransbordo } from '../support/medicoes-do-passo';
 
 /**
@@ -60,6 +61,20 @@ test.describe('Publicações do processo — data do ato e instante da publicaç
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
     const medida = await medirTransbordo(page);
     expect(medida.documento).toBeLessThanOrEqual(1);
+  });
+
+  test('a lista cabe numa janela de 640 px com o texto ampliado a 200%', async ({
+    page,
+  }, testInfo) => {
+    await abrirPublicacoesComAtos(page, testInfo.project.name);
+    await ampliarPara200PorCento(page);
+
+    const medida = await page.locator('.table-responsive').evaluate((element) => ({
+      largura: element.clientWidth,
+      conteudo: element.scrollWidth,
+    }));
+    expect(medida.conteudo - medida.largura).toBeLessThanOrEqual(1);
+    expect((await medirTransbordo(page)).documento).toBeLessThanOrEqual(1);
   });
 });
 
