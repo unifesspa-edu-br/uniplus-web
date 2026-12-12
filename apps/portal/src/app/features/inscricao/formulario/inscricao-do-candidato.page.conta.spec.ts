@@ -138,6 +138,8 @@ describe('InscricaoDoCandidatoPage', () => {
       true,
     );
     expect(textos.some((texto) => texto.includes(mensagem))).toBe(true);
+    expect(descricoes.at(-1)).toBe(social.querySelector('p')?.id);
+    expect(textos.at(-1)?.trim()).toBe('Nenhum nome social cadastrado no seu perfil.');
   };
 
   it('o nome social da conta entra na resposta e não se edita', async () => {

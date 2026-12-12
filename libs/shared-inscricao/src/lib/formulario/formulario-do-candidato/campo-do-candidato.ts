@@ -52,7 +52,8 @@ import { problemasDasEscolhas } from './validacao-das-escolhas';
     '[attr.tabindex]': 'nomeSocialFixo() ? -1 : null',
     '[attr.role]': "nomeSocialFixo() ? 'group' : null",
     '[attr.aria-labelledby]': "nomeSocialFixo() ? id() + '-rotulo' : null",
-    '[attr.aria-describedby]': 'nomeSocialFixo() ? descritoPor() : null',
+    '[attr.aria-describedby]':
+      "nomeSocialFixo() ? (descritoPor() ? descritoPor() + ' ' : '') + id() : null",
   },
   templateUrl: './campo-do-candidato.html',
 })

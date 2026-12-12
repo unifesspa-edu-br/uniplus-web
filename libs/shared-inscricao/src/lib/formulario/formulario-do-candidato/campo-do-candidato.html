@@ -1,4 +1,4 @@
-@switch (controle()) { @case ('fixa') { @if (campo().dadoCodigo === 'NOME_SOCIAL') {
+@switch (controle()) { @case ('fixa') { @if (nomeSocialFixo()) {
 <span class="field__label" [id]="id() + '-rotulo'">{{ apresentacao().rotulo }}</span>
 <p [id]="id()">{{ fixa()?.exibicao || 'Nenhum nome social cadastrado no seu perfil.' }}</p>
 } @else {

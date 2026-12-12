@@ -32,6 +32,10 @@ describe('nome social como texto', () => {
     expect(grupo.getAttribute('tabindex')).toBe('-1');
     expect(campo.querySelector('input, a')).toBeNull();
     expect(campo.querySelector('p')?.textContent).toContain(esperado);
+    const descricoes = (grupo.getAttribute('aria-describedby') as string).split(' ');
+    const paragrafo = campo.querySelector('p') as HTMLElement;
+    expect(descricoes.at(-1)).toBe(paragrafo.id);
+    expect(paragrafo.textContent).toContain(esperado);
     expect(
       campo.querySelector(`#${grupo.getAttribute('aria-describedby')?.split(' ')[0]}`)?.textContent,
     ).toContain('Ajuda do campo.');
