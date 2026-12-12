@@ -27,7 +27,9 @@ describe('nome social como texto', () => {
       respostasFixas: { NOME_SOCIAL: { valor: valor || null, exibicao: valor } },
     });
     const campo = tela.querySelector('[data-campo="NOME_SOCIAL"]') as HTMLElement;
-    const grupo = campo.querySelector('[role="group"]') as HTMLElement;
+    const grupo = campo;
+    expect(grupo.getAttribute('role')).toBe('group');
+    expect(grupo.getAttribute('tabindex')).toBe('-1');
     expect(campo.querySelector('input, a')).toBeNull();
     expect(campo.querySelector('p')?.textContent).toContain(esperado);
     expect(
