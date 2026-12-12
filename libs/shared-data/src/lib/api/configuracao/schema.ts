@@ -3091,6 +3091,7 @@ export interface components {
             readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
             readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
+            readonly ajudaDaOpcaoSim?: null | string;
             /** Format: int32 */
             readonly quantidadeMinimaDeEscolhas?: null | number;
             /** Format: int32 */

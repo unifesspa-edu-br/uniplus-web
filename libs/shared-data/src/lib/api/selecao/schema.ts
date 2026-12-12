@@ -2342,6 +2342,7 @@ export interface components {
             readonly apresentacao: components["schemas"]["ApresentacaoDoCampoDto"];
             readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
+            readonly ajudaDaOpcaoSim?: null | string;
             /** Format: int32 */
             readonly quantidadeMinimaDeEscolhas?: null | number;
             /** Format: int32 */
@@ -6081,7 +6082,7 @@ export interface components {
         /**
          * @description - `PADRAO`: Padrão — O valor aparece conforme sua forma.
          *     - `CPF`: CPF — O CPF aparece mascarado.
-         *     - `IDENTIFICADOR`: Identificador — O identificador aparece mascarado.
+         *     - `IDENTIFICADOR`: Identificador — A forma do identificador depende de quem lê.
          *     - `MOEDA`: Valor em reais — O valor aparece em reais, como R$ 1.234,56.
          *     - `SITUACAO`: Situação — A tela mostra o rótulo numa etiqueta, sem mudar a forma do valor.
          * @enum {string}
