@@ -79,6 +79,10 @@ export class CampoDoCandidatoComponent {
   readonly confirmada = output<string>();
 
   protected readonly campo = computed(() => this.noPasso().campo);
+  protected readonly ajudaDaOpcaoSim = computed(() => {
+    const ajuda = this.campo().ajudaDaOpcaoSim;
+    return ajuda?.trim() ? ajuda : null;
+  });
   protected readonly apresentacao = computed(() => this.campo().apresentacao);
   protected readonly obrigatorio = computed(
     () => this.noPasso().avaliado.regras.obrigatorio === 'VERDADEIRO',

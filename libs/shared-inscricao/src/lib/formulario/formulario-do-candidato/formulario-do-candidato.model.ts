@@ -32,6 +32,7 @@ export interface CampoApresentado {
   readonly apresentacao: ApresentacaoDoCampo<ValorDeEnumDaResposta>;
   readonly formato?: ValorDeEnumDaResposta<CodigoDoFormato> | null;
   readonly valoresSelecionaveis?: readonly ValorSelecionavel[] | null;
+  readonly ajudaDaOpcaoSim?: string | null;
   readonly quantidadeMinimaDeEscolhas?: number | null;
   readonly quantidadeMaximaDeEscolhas?: number | null;
 }
