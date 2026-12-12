@@ -78,7 +78,7 @@ interface PortalFooterGroup {
           rel="noopener noreferrer"
           aria-label="Unifesspa (abre em nova aba)"
         >
-          <ui-marca-institucional class="topbar__marca" [rotulada]="false" fundo="tema" />
+          <ui-marca-institucional class="topbar__marca" [rotulada]="true" fundo="tema" />
         </a>
         <a class="topbar__titles" routerLink="/processos">
           <span class="topbar__title">Uni+</span>
