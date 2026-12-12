@@ -58,6 +58,8 @@ interface ConteudoVisivel {
   readonly termos: readonly TermoNoPasso[];
 }
 
+export const PREFIXO_DO_PASSO_DA_SECAO = 'secao-';
+
 const VISIVEL = 'VERDADEIRO';
 const OCULTO = 'FALSO';
 
@@ -156,7 +158,7 @@ function naPagina<T extends { avaliado: { paginaCodigo: string } }>(
 function passoDaSecao(secao: PaginaApresentada, conteudo: ConteudoVisivel): PassoDoFormulario {
   const paginas = secao.codigoNasRegras ? [secao.codigoNasRegras] : [];
   return {
-    chave: `secao-${secao.codigo}`,
+    chave: `${PREFIXO_DO_PASSO_DA_SECAO}${secao.codigo}`,
     titulo: secao.apresentacao.titulo,
     descricao: secao.apresentacao.descricao,
     aviso: secao.apresentacao.aviso,

@@ -28,6 +28,7 @@
     @if (noUltimoPasso()) {
       <button
         type="button"
+        [id]="ancoraDeEnvio"
         class="btn btn--primary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
         [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"

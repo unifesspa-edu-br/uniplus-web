@@ -1,3 +1,4 @@
+import { AberturaPorAncora } from './abertura-por-ancora';
 import type { EnvioConfirmado } from '../envio-confirmado';
 import {
   ChangeDetectionStrategy,
@@ -97,6 +98,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
     ReavaliacaoDaInscricao,
     DiaDoEnvio,
     PreenchimentoDosFormularios,
+    AberturaPorAncora,
   ],
   templateUrl: './inscricao-do-candidato.page.html',
   styleUrl: './inscricao-do-candidato.page.css',
@@ -228,6 +230,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   constructor() {
     this.preenchimento.acompanhar(this.instancias);
+    inject(AberturaPorAncora).acompanhar(this.instancias);
     this.reavaliacao.acompanhar(
       computed(() => (this.preenchimento.pronto() ? this.preenchimento : undefined)),
     );
