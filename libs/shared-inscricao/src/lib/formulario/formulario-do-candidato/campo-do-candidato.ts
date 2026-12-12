@@ -47,7 +47,13 @@ import { problemasDasEscolhas } from './validacao-das-escolhas';
     ReactiveFormsModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'field' },
+  host: {
+    class: 'field',
+    '[attr.tabindex]': 'nomeSocialFixo() ? -1 : null',
+    '[attr.role]': "nomeSocialFixo() ? 'group' : null",
+    '[attr.aria-labelledby]': "nomeSocialFixo() ? id() + '-rotulo' : null",
+    '[attr.aria-describedby]': 'nomeSocialFixo() ? descritoPor() : null',
+  },
   templateUrl: './campo-do-candidato.html',
 })
 export class CampoDoCandidatoComponent {
@@ -79,6 +85,9 @@ export class CampoDoCandidatoComponent {
   readonly confirmada = output<string>();
 
   protected readonly campo = computed(() => this.noPasso().campo);
+  protected readonly nomeSocialFixo = computed(
+    () => this.fixa() !== null && this.campo().dadoCodigo === 'NOME_SOCIAL',
+  );
   protected readonly ajudaDaOpcaoSim = computed(() => {
     const ajuda = this.campo().ajudaDaOpcaoSim;
     return ajuda?.trim() ? ajuda : null;

@@ -36,6 +36,9 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
 
     const cpf = campoDe(tela, 'CPF');
+    const host = tela.querySelector('[data-campo="CPF"]');
+    expect(host?.hasAttribute('role')).toBe(false);
+    expect(host?.hasAttribute('tabindex')).toBe(false);
     expect(cpf.readOnly).toBe(true);
     expect(cpf.value).toBe('***.598.363-**');
 
@@ -119,27 +122,41 @@ describe('InscricaoDoCandidatoPage', () => {
   const desejaDe = (tela: HTMLElement): HTMLInputElement[] =>
     Array.from(tela.querySelectorAll<HTMLInputElement>('[data-campo="DESEJA_NOME_SOCIAL"] input'));
 
+  const conferirNomeSocial = (tela: HTMLElement, texto: string): void => {
+    const social = tela.querySelector('[data-campo="NOME_SOCIAL"]');
+    expect(social?.querySelector('input')).toBeNull();
+    expect(social?.querySelector('p')?.textContent?.trim()).toBe(texto);
+  };
+
+  const conferirAcessibilidadeDoNomeSocial = (social: HTMLElement, mensagem: string): void => {
+    expect(social.getAttribute('role')).toBe('group');
+    const rotulo = social.getAttribute('aria-labelledby');
+    expect(rotulo && document.getElementById(rotulo)?.textContent?.trim()).toBe('Nome social');
+    const descricoes = social.getAttribute('aria-describedby')?.split(' ') ?? [];
+    const textos = descricoes.map((id) => document.getElementById(id)?.textContent ?? '');
+    expect(textos.some((texto) => texto.includes('Cadastre o nome social em Meu perfil.'))).toBe(
+      true,
+    );
+    expect(textos.some((texto) => texto.includes(mensagem))).toBe(true);
+  };
+
   it('o nome social da conta entra na resposta e não se edita', async () => {
     cenario.conta.update((c) => ({ ...c, nomeSocial: 'Ariel Drumond' }));
     cenario.servico.formularios = [COM_NOME_SOCIAL];
     cenario.servico.inscricao = inscricao({ respostas: { DESEJA_NOME_SOCIAL: true } });
     const tela = await cenario.abrir();
 
-    const social = campoDe(tela, 'NOME_SOCIAL');
-    expect(social.readOnly).toBe(true);
-    expect(social.value).toBe('Ariel Drumond');
+    conferirNomeSocial(tela, 'Ariel Drumond');
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBe('Ariel Drumond');
   });
 
-  it('a conta sem nome social deixa o campo vazio e travado, sem enviar valor', async () => {
+  it('a conta sem nome social exibe a orientação, sem enviar valor', async () => {
     cenario.servico.formularios = [COM_NOME_SOCIAL];
     cenario.servico.inscricao = inscricao({ respostas: { DESEJA_NOME_SOCIAL: true } });
     const tela = await cenario.abrir();
 
-    const social = campoDe(tela, 'NOME_SOCIAL');
-    expect(social.readOnly).toBe(true);
-    expect(social.value).toBe('');
+    conferirNomeSocial(tela, 'Nenhum nome social cadastrado no seu perfil.');
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBeNull();
   });
@@ -152,7 +169,7 @@ describe('InscricaoDoCandidatoPage', () => {
     });
     const tela = await cenario.abrir();
 
-    expect(campoDe(tela, 'NOME_SOCIAL').value).toBe('Ariel Drumond');
+    conferirNomeSocial(tela, 'Ariel Drumond');
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBe('Ariel Drumond');
   });
@@ -188,7 +205,7 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBeNull();
   });
 
-  it('a recusa do envio sem nome social na conta aparece no campo travado, com a orientação', async () => {
+  it('a recusa do envio sem nome social na conta aparece no campo, com a orientação', async () => {
     const mensagem =
       'Você marcou que deseja usar nome social, mas sua conta não tem nome social cadastrado. Cadastre o nome social em Meu perfil ou desmarque a opção.';
     const { coleta } = COM_NOME_SOCIAL.formulario;
@@ -241,7 +258,9 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(social?.querySelector('.field__error')?.textContent).toContain(mensagem);
     expect(social?.querySelector('.field__error')?.textContent).not.toContain('Responda');
     expect(social?.querySelector('.field__hint')?.textContent).toContain('Meu perfil');
-    expect(campoDe(tela, 'NOME_SOCIAL').readOnly).toBe(true);
+    conferirNomeSocial(tela, 'Nenhum nome social cadastrado no seu perfil.');
+    expect(document.activeElement).toBe(social);
+    conferirAcessibilidadeDoNomeSocial(social as HTMLElement, mensagem);
   });
 
   it('o titular revela o CPF da conta para conferir, sem nova consulta', async () => {

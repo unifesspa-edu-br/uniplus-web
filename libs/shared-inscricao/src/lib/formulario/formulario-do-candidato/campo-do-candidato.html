@@ -1,8 +1,6 @@
 @switch (controle()) { @case ('fixa') { @if (campo().dadoCodigo === 'NOME_SOCIAL') {
-<div role="group" [attr.aria-labelledby]="id() + '-rotulo'" [attr.aria-describedby]="descritoPor()">
-  <span class="field__label" [id]="id() + '-rotulo'">{{ apresentacao().rotulo }}</span>
-  <p [id]="id()">{{ fixa()?.exibicao || 'Nenhum nome social cadastrado no seu perfil.' }}</p>
-</div>
+<span class="field__label" [id]="id() + '-rotulo'">{{ apresentacao().rotulo }}</span>
+<p [id]="id()">{{ fixa()?.exibicao || 'Nenhum nome social cadastrado no seu perfil.' }}</p>
 } @else {
 <label class="field__label" [for]="id()">{{ apresentacao().rotulo }}</label>
 @if (fixa()?.revelavel; as revelavel) {
