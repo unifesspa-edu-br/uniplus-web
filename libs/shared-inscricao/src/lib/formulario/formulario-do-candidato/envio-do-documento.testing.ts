@@ -1,7 +1,5 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { vi } from 'vitest';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import type { AlvoDoEnvio, ArquivoEnviado, EnvioDeDocumentos } from './envio-de-documentos';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
@@ -66,7 +64,9 @@ async function escolherArquivos(
   fixture: ComponentFixture<EnvioDoDocumentoComponent>,
   ...arquivos: File[]
 ): Promise<void> {
-  fixture.debugElement.query(By.directive(FileUploadComponent)).componentInstance.onDrop(arquivos);
+  fixture.debugElement
+    .query((no) => no.componentInstance instanceof FileUploadComponent)
+    .componentInstance.onDrop(arquivos);
   await fixture.whenStable();
   fixture.detectChanges();
 }
