@@ -73,6 +73,10 @@ function tentar(): void {
   botao('Enviar retificação').click();
   tela.detectChanges();
 }
+function integrantes(): number | undefined {
+  return publicacao().edicao.documento()?.cronograma?.fases?.[0].bancasRequeridas?.[0]
+    .regraDeDeliberacao?.integrantes;
+}
 function conferirBloqueio(controle: HTMLInputElement): void {
   const analisar = vi.spyOn(publicacao().analise, 'conferir');
   tentar();
@@ -132,6 +136,21 @@ describe('entradas inválidas na página', () => {
     ).toBe(2);
     conferirBloqueio(controle);
   });
+  it.each(['', '1,5', '-1'])('bloqueia número exato inválido %s e permite corrigir', (valor) => {
+    campo('composicao-banca-escolha-exato').click();
+    tela.detectChanges();
+    const controle = campo('regra-banca-integrantes');
+    digitar(controle, valor);
+    expect(integrantes()).toBe(2);
+    expect(elemento().textContent).toContain('Informe um número inteiro válido.');
+    expect(controle.getAttribute('aria-invalid')).toBe('true');
+    expect(publicacao().edicao.entradasInvalidas.primeira()?.id).toBe(controle.id);
+    conferirBloqueio(controle);
+    digitar(controle, '3');
+    expect(elemento().textContent).not.toContain('Informe um número inteiro válido.');
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+    expect(integrantes()).toBe(3);
+  });
   it('bloqueia prazo não numérico sem alterar o documento', () => {
     const controle = campo('recurso-prazo-interposicao-valor');
     digitar(controle, 'abc');
@@ -168,6 +187,20 @@ describe('entradas inválidas na página', () => {
   it('limpa a faixa ao escolher número exato', () => {
     digitar(campo('composicao-banca-minimo'), 'abc');
     campo('composicao-banca-escolha-exato').click();
+    tela.detectChanges();
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+  });
+  it('limpa o exato inválido ao escolher faixa ou retirar a banca', () => {
+    campo('composicao-banca-escolha-exato').click();
+    tela.detectChanges();
+    digitar(campo('regra-banca-integrantes'), '');
+    campo('composicao-banca-escolha-faixa').click();
+    tela.detectChanges();
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+    campo('composicao-banca-escolha-exato').click();
+    tela.detectChanges();
+    digitar(campo('regra-banca-integrantes'), '');
+    elemento().querySelector<HTMLButtonElement>('button[aria-label^="Retirar a "]')?.click();
     tela.detectChanges();
     expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
   });

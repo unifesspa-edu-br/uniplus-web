@@ -5,11 +5,13 @@ import type { DocumentoDaConfiguracaoBanca } from '@uniplus/shared-data/selecao'
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 
 function montar() {
   TestBed.configureTestingModule({
     imports: [ComposicaoDaBancaComponent],
     providers: [
+      RetificacaoEmEdicao,
       {
         provide: ModalidadesApi,
         useValue: {
@@ -41,7 +43,11 @@ function montar() {
     tela.componentRef.setInput('banca', banca);
   });
   tela.detectChanges();
-  return { tela, atual: () => banca };
+  return {
+    tela,
+    atual: () => banca,
+    entradas: TestBed.inject(RetificacaoEmEdicao).entradasInvalidas,
+  };
 }
 
 function mudar(
@@ -58,6 +64,33 @@ function mudar(
 }
 
 describe('composição da banca', () => {
+  it('limpa o erro quando a banca recebe uma faixa externamente', () => {
+    const { tela, atual, entradas } = montar();
+    mudar(tela, '#banca-exato', '');
+    tela.componentRef.setInput('banca', {
+      ...atual(),
+      regraDeDeliberacao: { faixaDeIntegrantes: { minimo: 2, maximo: 4 } },
+    });
+    tela.detectChanges();
+    expect(entradas.temAlguma()).toBe(false);
+  });
+  it.each(['', '1,5', '-1'])('rejeita número exato inválido %s e aceita correção', (valor) => {
+    const { tela, atual, entradas } = montar();
+    mudar(tela, '#banca-exato', valor);
+    const campo = (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '#banca-exato',
+    );
+    expect(campo?.getAttribute('aria-invalid')).toBe('true');
+    expect(campo?.getAttribute('aria-describedby')).toContain('banca-erro-exato');
+    expect(tela.nativeElement.textContent).toContain('Informe um número inteiro válido.');
+    expect(entradas.primeira()?.id).toBe('banca-exato');
+    expect(atual().regraDeDeliberacao?.integrantes).toBe(3);
+    mudar(tela, '#banca-exato', '4');
+    expect(entradas.temAlguma()).toBe(false);
+    expect(campo?.getAttribute('aria-invalid')).toBeNull();
+    expect(tela.nativeElement.textContent).not.toContain('Informe um número inteiro válido.');
+    expect(atual().regraDeDeliberacao?.integrantes).toBe(4);
+  });
   it('alterna faixas sem perder campos e mostra o mínimo somente para leitura', () => {
     const { tela, atual } = montar();
     expect(tela.nativeElement.textContent).toContain(

@@ -1,6 +1,14 @@
 import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type {
   DocumentoDaConfiguracaoBanca,
   FormaDeAtribuicaoAosAvaliadores,
@@ -20,6 +28,11 @@ import {
 type Banca = DocumentoDaConfiguracaoBanca;
 type Edicao = (banca: Banca) => Banca;
 
+function lerInteiro(valor: string): number {
+  const numero = Number(valor);
+  return /^\d+$/.test(valor) && Number.isSafeInteger(numero) ? numero : NaN;
+}
+
 @Component({
   selector: 'sel-composicao-da-banca',
   imports: [RecusasDoCampoComponent, ModalidadesDaConvocacaoComponent],
@@ -34,22 +47,32 @@ export class ComposicaoDaBancaComponent {
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly alterada = output<Edicao>();
   private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
+  protected readonly erroExato = signal('');
   protected readonly erroLimite = signal('');
   protected readonly errosDaFaixa = signal({ minimo: '', maximo: '' });
+
+  constructor() {
+    effect(() => {
+      if (this.banca().regraDeDeliberacao?.faixaDeIntegrantes) this.limparExato();
+    });
+  }
 
   protected editar(edicao: Edicao): void {
     if (!this.desabilitada()) this.alterada.emit(edicao);
   }
 
   protected escolherFaixa(): void {
+    if (this.desabilitada()) return;
     const regra = this.banca().regraDeDeliberacao;
     const valor = regra?.integrantes ?? 1;
+    this.limparExato();
     this.editar((banca) =>
       trocarParaFaixa(banca, regra?.faixaDeIntegrantes ?? { minimo: valor, maximo: valor }),
     );
   }
 
   protected escolherExato(): void {
+    if (this.desabilitada()) return;
     const regra = this.banca().regraDeDeliberacao;
     this.limparFaixa();
     this.editar((banca) =>
@@ -58,21 +81,23 @@ export class ComposicaoDaBancaComponent {
   }
 
   protected exato(valor: string): void {
-    if (/^\d+$/.test(valor) && Number.isSafeInteger(Number(valor)))
-      this.editar((banca) => trocarParaExato(banca, Number(valor)));
+    if (this.desabilitada()) return;
+    const numero = lerInteiro(valor);
+    const mensagem = Number.isNaN(numero) ? 'Informe um número inteiro válido.' : '';
+    this.erroExato.set(mensagem);
+    this.registrar('exato', mensagem);
+    if (!mensagem) this.editar((banca) => trocarParaExato(banca, numero));
   }
 
   protected faixa(campo: 'minimo' | 'maximo', valor: string): void {
     if (this.desabilitada()) return;
-    const mensagem =
-      /^\d+$/.test(valor) && Number.isSafeInteger(Number(valor))
-        ? ''
-        : 'Informe um número inteiro válido.';
+    const numero = lerInteiro(valor);
+    const mensagem = Number.isNaN(numero) ? 'Informe um número inteiro válido.' : '';
     this.errosDaFaixa.update((erros) => ({ ...erros, [campo]: mensagem }));
     this.registrar(campo, mensagem);
     if (mensagem) return;
     const faixa = this.banca().regraDeDeliberacao?.faixaDeIntegrantes ?? { minimo: 1, maximo: 1 };
-    this.editar((banca) => trocarParaFaixa(banca, { ...faixa, [campo]: Number(valor) }));
+    this.editar((banca) => trocarParaFaixa(banca, { ...faixa, [campo]: numero }));
   }
 
   protected vice(valor: boolean): void {
@@ -81,7 +106,7 @@ export class ComposicaoDaBancaComponent {
 
   protected limite(valor: string): void {
     if (this.desabilitada()) return;
-    const numero = valor === '' ? undefined : /^\d+$/.test(valor) ? Number(valor) : NaN;
+    const numero = valor === '' ? undefined : lerInteiro(valor);
     const resultado = definirLimiteDeCadastrosPorAvaliador(this.banca(), numero);
     this.erroLimite.set(resultado.motivo ?? '');
     this.registrar('limite', resultado.motivo ?? '');
@@ -91,9 +116,17 @@ export class ComposicaoDaBancaComponent {
 
   private registrar(campo: string, mensagem: string): void {
     const entradas = this.edicao?.entradasInvalidas;
-    const id = `${this.idBase()}-${campo}`;
+    const id =
+      campo === 'exato'
+        ? (this.idIntegrantes() ?? `${this.idBase()}-exato`)
+        : `${this.idBase()}-${campo}`;
     if (mensagem) entradas?.marcar(id, mensagem);
     else entradas?.limpar(id);
+  }
+
+  private limparExato(): void {
+    this.registrar('exato', '');
+    this.erroExato.set('');
   }
 
   private limparFaixa(): void {
