@@ -1,9 +1,11 @@
+import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
 import { EntradasInvalidasDaRetificacao } from '../entradas-invalidas-da-retificacao';
 import { idsDosParametros } from '../../wizard/shared/configuracao-do-recurso/ids-dos-parametros';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   Injector,
   input,
@@ -92,6 +94,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();
   readonly catalogoCarregado = input.required<boolean>();
   private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly rotulos = inject(RotulosDoCatalogo);
   protected readonly manterValorInvalido = !!inject(EntradasInvalidasDaRetificacao, {
     optional: true,
   });
@@ -124,6 +127,8 @@ export class ParteDeBancasDaRetificacaoComponent {
       rotulo: tipo.codigo.rotulo,
     })),
   );
+  protected readonly nomesDosTipos = this.rotulos.mapa;
+  protected readonly nomeDoCatalogo = nomeDoCatalogo;
   protected readonly tomadas = computed(() => {
     const documento = this.documento();
     return documento
@@ -159,6 +164,14 @@ export class ParteDeBancasDaRetificacaoComponent {
   protected readonly conferencia = computed(
     () => this.etapa()?.carater === CaraterDaEtapa.CONFERENCIA,
   );
+  constructor() {
+    effect(() =>
+      this.rotulos.adicionar(
+        this.tipos().map((tipo) => ({ codigo: tipo.id, rotulo: tipo.rotulo })),
+      ),
+    );
+  }
+
   protected tipoDisponivel(codigo: string): boolean {
     return this.tipos().some((tipo) => tipo.id === codigo);
   }
@@ -275,7 +288,10 @@ export class ParteDeBancasDaRetificacaoComponent {
       this.edicao.entradasInvalidas.limpar(id);
       return false;
     }
-    this.edicao.entradasInvalidas.marcar(id, 'O valor não foi aceito. Informe um número válido.');
+    this.edicao.entradasInvalidas.marcar(
+      id,
+      'Informe um número com até quatro casas decimais para o prazo.',
+    );
     return true;
   }
 

@@ -109,7 +109,7 @@ it('recusa formato incompatível', () => {
   expect(
     incorporarConfiguracaoPreparada(documento(), documento({ versaoFormato: 2 as unknown as 1 })),
   ).toEqual({
-    recusas: ['Formato ou versão incompatível.'],
+    recusas: ['Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.'],
   });
 });
 
@@ -127,7 +127,11 @@ it('recusa chave repetida', () => {
       documento(),
       documento({ etapas: [{ chave: 'a' }, { chave: 'a' }] }),
     ),
-  ).toEqual({ recusas: ['O documento contém chave repetida.'] });
+  ).toEqual({
+    recusas: [
+      'Dois itens usam o mesmo identificador interno. Corrija o arquivo e envie novamente.',
+    ],
+  });
 });
 
 it('reúne as recusas independentes na sequência', () => {
@@ -139,9 +143,9 @@ it('reúne as recusas independentes na sequência', () => {
   });
   expect(incorporarConfiguracaoPreparada(base, preparada)).toEqual({
     recusas: [
-      'Formato ou versão incompatível.',
+      'Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.',
       'O documento pertence a outro processo.',
-      'O documento contém chave repetida.',
+      'Dois itens usam o mesmo identificador interno. Corrija o arquivo e envie novamente.',
     ],
   });
 });
@@ -158,7 +162,9 @@ it('recusa chave de inclusão editada e preserva a edição', () => {
   const edicao = documento({ etapas: [{ chave: 'editada' }] });
   const anterior = structuredClone(edicao);
   expect(incorporar(base, edicao, documento({ etapas: [{ chave: 'editada' }] }))).toEqual({
-    recusas: ['O documento contém chave em conflito com a edição.'],
+    recusas: [
+      'Uma informação do arquivo entra em conflito com a edição atual. Confira o arquivo e a edição antes de continuar.',
+    ],
   });
   expect(edicao).toEqual(anterior);
 });
@@ -171,8 +177,8 @@ it('soma conflito de etapa legível à estrutura inválida de outra seção', ()
   } as unknown as Partial<DocumentoDaConfiguracao>);
   expect(incorporar(documento(), edicao, preparada)).toEqual({
     recusas: [
-      'O documento possui estrutura inválida.',
-      'O documento contém chave em conflito com a edição.',
+      'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.',
+      'Uma informação do arquivo entra em conflito com a edição atual. Confira o arquivo e a edição antes de continuar.',
     ],
   });
 });
@@ -192,7 +198,9 @@ it('preserva inclusões editadas ao incorporar novas partes', () => {
 it('recusa lista com forma inválida', () => {
   const preparada = { ...documento(), etapas: {} } as unknown as DocumentoDaConfiguracao;
   expect(incorporar(documento(), documento(), preparada)).toEqual({
-    recusas: ['O documento possui estrutura inválida.'],
+    recusas: [
+      'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.',
+    ],
   });
 });
 
@@ -203,7 +211,10 @@ it('soma formato incompatível e estrutura inválida', () => {
     etapas: {},
   } as unknown as DocumentoDaConfiguracao;
   expect(incorporar(documento(), documento(), preparada)).toEqual({
-    recusas: ['Formato ou versão incompatível.', 'O documento possui estrutura inválida.'],
+    recusas: [
+      'Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.',
+      'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.',
+    ],
   });
 });
 
@@ -225,7 +236,9 @@ it.each([
 ])('recusa tipo primitivo incompatível em %o', (partes) => {
   const preparada = documento(partes as unknown as Partial<DocumentoDaConfiguracao>);
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento possui estrutura inválida.'],
+    recusas: [
+      'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.',
+    ],
   });
 });
 
@@ -239,10 +252,10 @@ it('soma identidade, formato e duplicidade legíveis à estrutura inválida', ()
   } as unknown as Partial<DocumentoDaConfiguracao>);
   expect(incorporarConfiguracaoPreparada(base, preparada)).toEqual({
     recusas: [
-      'Formato ou versão incompatível.',
+      'Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.',
       'O documento pertence a outro processo.',
-      'O documento possui estrutura inválida.',
-      'O documento contém chave repetida.',
+      'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.',
+      'Dois itens usam o mesmo identificador interno. Corrija o arquivo e envie novamente.',
     ],
   });
 });
@@ -254,8 +267,8 @@ it('soma referência ausente quando a parte ilegível é independente', () => {
   } as unknown as Partial<DocumentoDaConfiguracao>);
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
     recusas: [
-      'O documento possui estrutura inválida.',
-      'O documento contém referência não encontrada.',
+      'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.',
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
     ],
   });
 });
@@ -273,6 +286,8 @@ it('recusa conflito em banca incorporável, mas aceita coincidência em fase pub
   });
   expect('documento' in incorporar(base, edicao, descartada)).toBe(true);
   expect(incorporar(base, edicao, incorporavel)).toEqual({
-    recusas: ['O documento contém chave em conflito com a edição.'],
+    recusas: [
+      'Uma informação do arquivo entra em conflito com a edição atual. Confira o arquivo e a edição antes de continuar.',
+    ],
   });
 });

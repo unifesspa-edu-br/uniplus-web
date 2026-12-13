@@ -35,7 +35,7 @@
           type="button"
           class="btn btn--secondary"
           [disabled]="desabilitada() || posicao === 0"
-          [attr.aria-label]="'Subir ' + item.texto"
+          [attr.aria-label]="'Subir o item ' + (posicao + 1) + ': ' + item.texto"
           (click)="mover(item.chave, posicao - 1)"
         >
           Subir
@@ -44,7 +44,7 @@
           type="button"
           class="btn btn--secondary"
           [disabled]="desabilitada() || ultimo"
-          [attr.aria-label]="'Descer ' + item.texto"
+          [attr.aria-label]="'Descer o item ' + (posicao + 1) + ': ' + item.texto"
           (click)="mover(item.chave, posicao + 1)"
         >
           Descer
@@ -53,7 +53,7 @@
           type="button"
           class="btn btn--secondary"
           [disabled]="desabilitada()"
-          [attr.aria-label]="'Retirar ' + item.texto"
+          [attr.aria-label]="'Retirar o item ' + (posicao + 1) + ': ' + item.texto"
           (click)="retirar(item.chave)"
         >
           Retirar

@@ -2,7 +2,7 @@ type LeituraDoDocumento = { ok: true; texto: string } | { ok: false; mensagem: s
 
 export async function lerDocumentoEscolhido(arquivo: File): Promise<LeituraDoDocumento> {
   if (arquivo.size > 2 * 1024 * 1024)
-    return { ok: false, mensagem: 'O arquivo ultrapassa o limite de 2 MiB.' };
+    return { ok: false, mensagem: 'O arquivo é muito grande. Escolha um arquivo de até 2 MB.' };
   let bytes: ArrayBuffer;
   try {
     bytes = await lerBytes(arquivo);

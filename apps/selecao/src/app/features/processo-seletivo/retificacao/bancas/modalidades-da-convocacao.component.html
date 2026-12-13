@@ -15,7 +15,9 @@
         [id]="idBase() + '-modalidade-escolhida-' + codigo"
         checked
         (change)="modalidade(codigo, escolhida.checked)"
-      /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{ codigo }}</label>
+      /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{
+        nomeDoCatalogo(nomes(), codigo)
+      }}</label>
     </div>
   }
   @for (opcao of modalidades(); track opcao.codigo) {

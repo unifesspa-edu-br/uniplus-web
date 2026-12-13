@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
 import { ModalidadesApi, type ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { acompanharLeitura, FalhaDeLeituraDoCampoComponent } from '@uniplus/shared-ui/components';
+import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
 
 @Component({
@@ -27,7 +28,10 @@ export class ModalidadesDaConvocacaoComponent {
   readonly desabilitada = input(false);
   readonly descricaoDasRecusas = input('');
   readonly valorChange = output<readonly string[]>();
+  private readonly rotulos = inject(RotulosDoCatalogo);
   protected readonly modalidades = signal<readonly ModalidadeDto[]>([]);
+  protected readonly nomes = this.rotulos.mapa;
+  protected readonly nomeDoCatalogo = nomeDoCatalogo;
   private readonly falha = signal<string | null>(null);
   private readonly pendente = signal(false);
   private readonly anfitriao = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -61,12 +65,19 @@ export class ModalidadesDaConvocacaoComponent {
       .pipe(takeUntilDestroyed(this.destruicao))
       .subscribe({
         next: (resultado) => {
-          if (isApiOk(resultado)) this.modalidades.set(resultado.data);
+          if (isApiOk(resultado)) this.receberModalidades(resultado.data);
           else this.registrarFalha();
           this.pendente.set(false);
         },
         error: () => this.registrarFalha(),
       });
+  }
+
+  private receberModalidades(modalidades: readonly ModalidadeDto[]): void {
+    this.modalidades.set(modalidades);
+    this.rotulos.adicionar(
+      modalidades.map((item) => ({ codigo: item.codigo, rotulo: `${item.codigo} — ${item.nome}` })),
+    );
   }
 
   private registrarFalha(): void {
