@@ -75,6 +75,7 @@
     @for (arquivo of lista; track arquivo.id) {
     <li
       class="uni-uploader__item"
+      [attr.data-arquivo]="arquivo.id"
       [class.is-error]="arquivo.fase === 'erro'"
       [class.is-success]="arquivo.fase === 'confirmado'"
     >
@@ -96,7 +97,15 @@
         </div>
         }
         <div class="uni-uploader__item-meta" aria-hidden="true">{{ textoDaFase(arquivo) }}</div>
-        @if (arquivo.fase === 'erro') {
+        @if (arquivo.recusa; as recusa) {
+        <ui-recusa-do-campo
+          [id]="idDoErroDoArquivo(arquivo.id) + '-remocao'"
+          [recusas]="[recusa]"
+          [attr.data-recusa]="arquivo.id"
+          role="alert"
+          tabindex="-1"
+        />
+        } @if (arquivo.fase === 'erro') {
         <small class="field__error" role="alert" [id]="idDoErroDoArquivo(arquivo.id)"
           ><span class="sr-only">{{ arquivo.nome }}: </span>{{ arquivo.mensagem || 'O envio não foi
           concluído.' }}</small
@@ -129,6 +138,8 @@
           type="button"
           class="btn btn--tertiary btn--sm"
           [attr.aria-label]="'Remover ' + arquivo.nome + sufixoDoContexto()"
+          [attr.aria-describedby]="arquivo.recusa ? idDoErroDoArquivo(arquivo.id) + '-remocao' : null"
+          [attr.data-remover]="arquivo.id"
           (click)="retirar(arquivo.id)"
         >
           Remover

@@ -1,3 +1,5 @@
+import type { RecusaDoCampo } from '../recusa-do-campo/recusa-do-campo';
+
 /** Onde o envio de um arquivo está: o componente só exibe, quem envia informa. */
 export type FaseDoArquivo =
   | 'iniciando'
@@ -24,6 +26,7 @@ export interface ArquivoEmEnvio {
   readonly podeRetirar?: boolean;
   /** Descreve o arquivo no lugar do tamanho, quando quem envia sabe mais do que ele (formato, data do envio). */
   readonly detalhe?: string;
+  readonly recusa?: RecusaDoCampo;
 }
 
 const PASSO_ANUNCIADO = 25;
