@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type APIRequestContext, type APIResponse, type Response } from '@playwright/test';
 import { PDF_MINIMO } from '@uniplus/shared-e2e';
+import { obterAutorizacao } from './passos-da-inscricao';
 import { API_URL } from './persona-da-inscricao';
 
 const enderecoDosEnviosDeDocumentos = (processoId: string): string =>
@@ -21,8 +22,7 @@ type DestinoDoArquivoDoComprovante = {
 export async function obterAutorizacaoEExigenciaDoComprovante(
   respostaDaGravacaoDoRascunho: Response,
 ): Promise<{ autorizacao: string; exigenciaId: string }> {
-  const autorizacao = (await respostaDaGravacaoDoRascunho.request().allHeaders())['authorization'];
-  if (!autorizacao?.startsWith('Bearer ')) throw new Error('A sessão não enviou autorização.');
+  const autorizacao = await obterAutorizacao(respostaDaGravacaoDoRascunho);
   const exigenciaId = await obterExigenciaDoComprovante(respostaDaGravacaoDoRascunho);
   return { autorizacao, exigenciaId };
 }

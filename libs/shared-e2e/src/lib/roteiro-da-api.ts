@@ -90,6 +90,7 @@ export interface AjustesDoRoteiro {
 export interface OpcoesDoProcessoComDocumentos {
   readonly nome: string;
   readonly identificador: string;
+  readonly fimDaInscricaoEmMinutos?: number;
   readonly documentos: readonly DocumentoExigidoAjustado[];
 }
 
@@ -152,7 +153,10 @@ export function criarProcessoComDocumentosNaInscricao(
   const identificador = `${opcoes.identificador}-${randomUUID()}`;
   return rodarRoteiroComAjustes(
     caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO'),
-    { documentosExigidos: opcoes.documentos },
+    {
+      documentosExigidos: opcoes.documentos,
+      fimDaInscricaoEmMinutos: opcoes.fimDaInscricaoEmMinutos,
+    },
     ambienteDoProcesso(opcoes, identificador),
     600_000,
   );
