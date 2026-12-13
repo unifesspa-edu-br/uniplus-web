@@ -108,7 +108,7 @@ it.each([
     cronograma: { fases: [fase] },
     documentosExigidos: { exigencias: [retirada, mantida], regrasDeComprovacao: [] },
   };
-  responderAndamento(http, PROCESSO_ID, 1);
+  responderAndamento(http, PROCESSO_ID, 1, ['fase']);
   http.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(documento, comEtag('"v1"'));
   await atualizar(tela);
   const publicacao = tela.debugElement.injector.get(PublicacaoDaRetificacao);

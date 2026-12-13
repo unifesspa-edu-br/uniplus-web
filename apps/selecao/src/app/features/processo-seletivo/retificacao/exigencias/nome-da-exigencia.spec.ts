@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import { PermissaoDeEnviarARetificacao } from '../permissao-de-enviar-a-retificacao';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { baseDaRetificacao } from '../retificacao.testing';
+import { andamentoFicticio, baseDaRetificacao } from '../retificacao.testing';
+import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { ListaDasExigenciasDaFaseComponent } from './lista-das-exigencias-da-fase.component';
 
 it('distingue o mesmo documento em duas fases e na mesma fase', async () => {
@@ -11,6 +12,15 @@ it('distingue o mesmo documento em duas fases e na mesma fase', async () => {
     imports: [ListaDasExigenciasDaFaseComponent],
     providers: [
       RetificacaoEmEdicao,
+      {
+        provide: LeituraDaVersaoVigente,
+        useValue: andamentoFicticio(
+          new Map([
+            ['inscricao', 'EM_ANDAMENTO'],
+            ['habilitacao', 'EM_ANDAMENTO'],
+          ]),
+        ),
+      },
       {
         provide: PermissaoDeEnviarARetificacao,
         useValue: { podeEnviar: signal(true) },

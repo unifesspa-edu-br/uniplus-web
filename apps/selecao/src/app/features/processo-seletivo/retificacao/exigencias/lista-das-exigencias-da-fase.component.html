@@ -1,6 +1,9 @@
 <section class="form-section quebra-palavra-longa">
   <div role="status" aria-live="polite">{{ anuncio() }}</div>
   <h3 class="form-section__title">{{ nomeDaFase(fase()) }}</h3>
+  @if (somenteConsulta()) {
+    <p>{{ mensagemDaConsulta() }}</p>
+  }
   @for (exigencia of publicadas(); track exigencia.chave) {
     <div
       [id]="identificador(exigencia.chave)"
@@ -36,6 +39,7 @@
             (retirada(exigencia.chave) ? 'Desfazer a retirada de ' : 'Retirar ') +
             nomeParaAcao(exigencia)
           "
+          [disabled]="somenteConsultaDaExigencia(exigencia)"
           (click)="alternarRetirada(exigencia)"
         >
           {{ retirada(exigencia.chave) ? 'Desfazer a retirada' : 'Retirar' }}
@@ -92,6 +96,7 @@
                   ? 'Restaurar o grupo: '
                   : 'Restaurar ') + nomesParaAcao(item)
             "
+            [disabled]="restauracaoEmConsulta(item)"
             (click)="alternarRestauracao(item, botaoDeRestauracao)"
           >
             {{

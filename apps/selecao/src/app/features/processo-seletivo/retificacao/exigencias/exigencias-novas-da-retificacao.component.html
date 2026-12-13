@@ -33,7 +33,11 @@
 } @else if (situacao.carregando()) {
   <p role="status">Carregando cadastros…</p>
 } @else if (fase.faseAberta()) {
-  <div class="sel-processo">
+  @if (somenteConsulta()) {
+    <p>{{ mensagemDaConsulta() }}</p>
+  }
+  <fieldset class="sel-processo" [disabled]="somenteConsulta()">
+    <legend class="sr-only">Documentos incluídos nesta fase</legend>
     <sel-documentos-da-fase />
-  </div>
+  </fieldset>
 }

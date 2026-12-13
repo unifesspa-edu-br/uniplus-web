@@ -5,7 +5,8 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import { PermissaoDeEnviarARetificacao } from '../permissao-de-enviar-a-retificacao';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { baseDaRetificacao } from '../retificacao.testing';
+import { andamentoFicticio, baseDaRetificacao } from '../retificacao.testing';
+import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { ListaDasExigenciasDaFaseComponent } from './lista-das-exigencias-da-fase.component';
 
 const fase = { chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false };
@@ -21,11 +22,15 @@ const grupo = {
   voltaForaDoGrupo: false,
 };
 
-function preparar(podeEnviar = true) {
+function preparar(podeEnviar = true, andamento = 'EM_ANDAMENTO') {
   TestBed.configureTestingModule({
     imports: [ListaDasExigenciasDaFaseComponent],
     providers: [
       RetificacaoEmEdicao,
+      {
+        provide: LeituraDaVersaoVigente,
+        useValue: andamentoFicticio(new Map([['fase', andamento]])),
+      },
       { provide: PermissaoDeEnviarARetificacao, useValue: { podeEnviar: signal(podeEnviar) } },
     ],
   });
@@ -81,6 +86,16 @@ describe('Lista das exigências da fase', () => {
     expect(botao.getAttribute('aria-label')).toContain(botao.textContent?.trim());
     expect(edicao.alteracoesDasExigencias().restauracoes).toHaveLength(1);
     botao.click();
+    expect(edicao.alteracoesDasExigencias().restauracoes).toHaveLength(0);
+  });
+  it('impede retirada e restauração de fase concluída também pelos handlers', () => {
+    const { tela, edicao, documento } = preparar(true, 'CONCLUIDA');
+    const botoes = [...tela.nativeElement.querySelectorAll('button')] as HTMLButtonElement[];
+    expect(botoes.every((botao) => botao.disabled)).toBe(true);
+    expect(tela.nativeElement.textContent).toContain('Fase concluída: só consulta.');
+    tela.componentInstance['alternarRetirada'](exigencia);
+    tela.componentInstance['alternarRestauracao'](grupo, botoes[1]);
+    expect(edicao.documento()).toBe(documento);
     expect(edicao.alteracoesDasExigencias().restauracoes).toHaveLength(0);
   });
   it('permite apenas consulta sem permissão', () => {

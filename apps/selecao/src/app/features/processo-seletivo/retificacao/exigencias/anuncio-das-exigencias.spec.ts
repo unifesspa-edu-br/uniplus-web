@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { PermissaoDeEnviarARetificacao } from '../permissao-de-enviar-a-retificacao';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { baseDaRetificacao } from '../retificacao.testing';
+import { andamentoFicticio, baseDaRetificacao } from '../retificacao.testing';
+import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { ListaDasExigenciasDaFaseComponent } from './lista-das-exigencias-da-fase.component';
 
 describe('Anúncio das exigências', () => {
@@ -12,6 +13,10 @@ describe('Anúncio das exigências', () => {
       imports: [ListaDasExigenciasDaFaseComponent],
       providers: [
         RetificacaoEmEdicao,
+        {
+          provide: LeituraDaVersaoVigente,
+          useValue: andamentoFicticio(new Map([['fase', 'EM_ANDAMENTO']])),
+        },
         { provide: PermissaoDeEnviarARetificacao, useValue: { podeEnviar: signal(true) } },
       ],
     });
