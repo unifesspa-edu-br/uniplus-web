@@ -163,6 +163,20 @@ it('recusa chave de inclusão editada e preserva a edição', () => {
   expect(edicao).toEqual(anterior);
 });
 
+it('soma conflito de etapa legível à estrutura inválida de outra seção', () => {
+  const edicao = documento({ etapas: [{ chave: 'editada' }] });
+  const preparada = documento({
+    etapas: [{ chave: 'editada' }],
+    motivosDeDecisao: {},
+  } as unknown as Partial<DocumentoDaConfiguracao>);
+  expect(incorporar(documento(), edicao, preparada)).toEqual({
+    recusas: [
+      'O documento possui estrutura inválida.',
+      'O documento contém chave em conflito com a edição.',
+    ],
+  });
+});
+
 it('preserva inclusões editadas ao incorporar novas partes', () => {
   const resultado = incorporar(
     documento(),
