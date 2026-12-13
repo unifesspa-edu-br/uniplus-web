@@ -20,6 +20,11 @@
           [recusas]="recusasDaConferencia(parte)"
         />
         <p>O prazo vem dos formulários cujos dados ela confere.</p>
+        @if (parte.inicio || parte.fim) {
+          <button type="button" [disabled]="consulta(parte)" (click)="retirarDatas(parte)">
+            Retirar as datas desta etapa
+          </button>
+        }
         <sel-origem-da-conferencia
           [parte]="parte"
           [recusas]="recusas()"

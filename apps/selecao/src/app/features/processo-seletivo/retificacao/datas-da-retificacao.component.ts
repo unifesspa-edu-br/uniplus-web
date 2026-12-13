@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { faseEmConsulta } from './consulta-da-fase';
+import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
+import { retirarDatasDaEtapa } from './datas-da-retificacao';
 import { DataDigitadaDirective } from './data-digitada.directive';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
@@ -42,6 +45,7 @@ export class DatasDaRetificacaoComponent {
   readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   readonly mostrarFaltas = input(false);
   protected readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly partes = computed(() => {
     this.edicao.revisaoDaEdicao();
     const documento = this.edicao.documento();
@@ -63,6 +67,15 @@ export class DatasDaRetificacaoComponent {
       parte.parte === 'etapa' &&
       this.edicao.documento()?.etapas?.[parte.posicao]?.carater === CaraterDaEtapa.CONFERENCIA
     );
+  }
+
+  protected consulta(parte: DatasDaParte): boolean {
+    const etapa = this.edicao.documento()?.etapas?.[parte.posicao];
+    return faseEmConsulta(this.andamento, etapa?.faseChave ?? '');
+  }
+
+  protected retirarDatas(parte: DatasDaParte): void {
+    if (!this.consulta(parte)) this.edicao.aplicar(retirarDatasDaEtapa(parte.chave));
   }
 
   protected recusasEm(endereco: string, outrosCampos = false): readonly RecusaDoProblema[] {
