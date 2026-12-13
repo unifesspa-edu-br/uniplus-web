@@ -18,6 +18,7 @@ import { ItensDeConferenciaComponent } from './itens-de-conferencia.component';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import { recusasDoTipoDaBanca } from './recusas-do-tipo-da-banca';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
+import { SessaoEDeclaracaoComponent } from './sessao-e-declaracao.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
 import { ListaDeBancasComponent } from '../../wizard/shared/bancas/lista-de-bancas.component';
@@ -70,6 +71,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
     AutoridadeERecursoComponent,
     ListaDeBancasComponent,
     ComposicaoDaBancaComponent,
+    SessaoEDeclaracaoComponent,
     ItensDeConferenciaComponent,
     RecusasDoCampoComponent,
     ConsequenciaDaAusenciaComponent,

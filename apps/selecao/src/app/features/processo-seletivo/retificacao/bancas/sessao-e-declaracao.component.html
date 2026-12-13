@@ -1,0 +1,111 @@
+<fieldset
+  [disabled]="desabilitada()"
+  [attr.aria-describedby]="identificadorBase() + '-recusas-forma'"
+>
+  <legend class="label">Forma da sessão</legend>
+  <div>
+    <input
+      type="radio"
+      [id]="identificadorBase() + '-presencial'"
+      [name]="identificadorBase() + '-forma'"
+      [checked]="banca().formaDaSessao?.forma === 'PRESENCIAL'"
+      (change)="escolher('PRESENCIAL')"
+    />
+    <label [for]="identificadorBase() + '-presencial'">Sessão presencial</label>
+  </div>
+  <div>
+    <input
+      type="radio"
+      [id]="identificadorBase() + '-videoconferencia'"
+      [name]="identificadorBase() + '-forma'"
+      [checked]="banca().formaDaSessao?.forma === 'VIDEOCONFERENCIA'"
+      (change)="escolher('VIDEOCONFERENCIA')"
+    />
+    <label [for]="identificadorBase() + '-videoconferencia'">Videoconferência</label>
+  </div>
+  <div>
+    <input
+      type="radio"
+      [id]="identificadorBase() + '-indefinida'"
+      [name]="identificadorBase() + '-forma'"
+      [checked]="!banca().formaDaSessao"
+      (change)="escolher()"
+    />
+    <label [for]="identificadorBase() + '-indefinida'">Não definida</label>
+  </div>
+  @if (banca().formaDaSessao?.forma === 'PRESENCIAL') {
+    <div class="form-field">
+      <label class="label" [for]="identificadorBase() + '-local'">Local da sessão</label>
+      <input
+        #local
+        class="input"
+        [id]="identificadorBase() + '-local'"
+        [value]="banca().formaDaSessao?.local ?? ''"
+        [attr.aria-describedby]="identificadorBase() + '-recusas-forma'"
+        [attr.aria-invalid]="recusasDoCampo('forma').length ? 'true' : null"
+        (input)="dado('local', local.value)"
+      />
+    </div>
+  }
+  @if (banca().formaDaSessao?.forma === 'VIDEOCONFERENCIA') {
+    <div class="form-field">
+      <label class="label" [for]="identificadorBase() + '-endereco'"
+        >Endereço institucional da sessão</label
+      >
+      <p [id]="identificadorBase() + '-ajuda-endereco'">O endereço deve começar com https://.</p>
+      <input
+        #endereco
+        class="input"
+        [id]="identificadorBase() + '-endereco'"
+        [value]="banca().formaDaSessao?.enderecoInstitucional ?? ''"
+        [attr.aria-describedby]="
+          identificadorBase() + '-ajuda-endereco ' + identificadorBase() + '-recusas-forma'
+        "
+        [attr.aria-invalid]="recusasDoCampo('forma').length ? 'true' : null"
+        (input)="dado('enderecoInstitucional', endereco.value)"
+      />
+    </div>
+  }
+  <sel-recusas-do-campo
+    data-recusa-sessao="forma"
+    [id]="identificadorBase() + '-recusas-forma'"
+    tabindex="-1"
+    [attr.data-ordem-da-recusa]="recusasDoCampo('forma')[0]?.ordem ?? null"
+    [recusas]="recusasDoCampo('forma')"
+  />
+</fieldset>
+<div class="form-field">
+  <label class="label" [for]="identificadorBase() + '-liberacao'"
+    >Liberar a declaração a partir de</label
+  >
+  <p [id]="identificadorBase() + '-ajuda-liberacao'">
+    Data e hora no horário de Brasília. Sem data, a emissão da declaração fica indisponível.
+  </p>
+  <input
+    class="input"
+    type="datetime-local"
+    step="1"
+    selDataDigitada
+    [formControl]="data"
+    [id]="identificadorBase() + '-liberacao'"
+    [attr.aria-describedby]="
+      identificadorBase() + '-ajuda-liberacao ' + identificadorBase() + '-recusas-liberacao'
+    "
+    [attr.aria-invalid]="recusasDoCampo('liberacao').length ? 'true' : null"
+  />
+  <sel-recusas-do-campo
+    data-recusa-sessao="liberacao"
+    [id]="identificadorBase() + '-recusas-liberacao'"
+    tabindex="-1"
+    [attr.data-ordem-da-recusa]="recusasDoCampo('liberacao')[0]?.ordem ?? null"
+    [recusas]="recusasDoCampo('liberacao')"
+  />
+  <button
+    type="button"
+    [id]="identificadorBase() + '-retirar'"
+    [disabled]="desabilitada()"
+    (click)="retirar()"
+  >
+    Retirar liberação
+  </button>
+</div>

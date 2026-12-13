@@ -242,6 +242,9 @@ export class BancasDaRetificacaoComponent {
   }
 
   private seletorDaRecusa(codigo: string): string {
+    if (codigo === 'banca.forma_da_sessao_incoerente') return '[data-recusa-sessao="forma"]';
+    if (codigo === 'banca.liberacao_da_declaracao_incoerente')
+      return '[data-recusa-sessao="liberacao"]';
     if (codigo === 'banca.limite_de_cadastros_invalido') return '[data-recusa-composicao="limite"]';
     if (codigo.startsWith('banca.faixa_') || codigo === 'banca.integrantes_exatos_com_faixa')
       return '[data-recusa-composicao="composicao"]';
@@ -290,6 +293,8 @@ function controleDoRecurso(
 }
 
 function sufixoDosCamposNovos(diferenca: DiferencaDasBancas): string {
+  const sessao = sufixoDaSessao(diferenca);
+  if (sessao) return sessao;
   if (diferenca.estado === 'publicacao') return `responsavel-${diferenca.posicaoDoRecurso ?? 0}`;
   if (diferenca.estado === 'divisao') return 'divisao';
   if (
@@ -300,6 +305,15 @@ function sufixoDosCamposNovos(diferenca: DiferencaDasBancas): string {
   return diferenca.parte.tipo === 'fase'
     ? 'abertura'
     : `abertura-${diferenca.posicaoDoRecurso ?? 0}`;
+}
+
+function sufixoDaSessao(diferenca: DiferencaDasBancas): string {
+  if (diferenca.banca && diferenca.estado === 'alterada') {
+    const campo = diferenca.campos[0]?.campo;
+    if (campo === 'formaDaSessao') return `sessao-${diferenca.banca.chave}-indefinida`;
+    if (campo === 'dataDeLiberacao') return `sessao-${diferenca.banca.chave}-liberacao`;
+  }
+  return '';
 }
 
 function identificadorDaConferencia(

@@ -45,6 +45,13 @@
       track bancaDoDocumento.chave
     ) {
       @if (bancaDoDocumento.chave === banca.identificadorLocal) {
+        <sel-sessao-e-declaracao
+          [banca]="bancaDoDocumento"
+          [identificadorBase]="id() + '-sessao-' + banca.identificadorLocal"
+          [desabilitada]="somenteConsulta()"
+          [recusas]="recusasPorBanca().get(banca.identificadorLocal) ?? []"
+          (alterada)="editarComposicao(banca.identificadorLocal, $event)"
+        />
         <sel-composicao-da-banca
           [banca]="bancaDoDocumento"
           [idIntegrantes]="id() + '-regra-' + banca.identificadorLocal + '-integrantes'"

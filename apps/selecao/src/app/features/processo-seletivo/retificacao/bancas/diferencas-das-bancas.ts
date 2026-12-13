@@ -8,6 +8,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { diferencasDaConferencia } from './diferencas-da-conferencia';
 import { parametros } from './recurso-da-retificacao';
+import { camposDaSessaoEDeclaracao } from './diferencas-da-sessao-e-declaracao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Recurso = DocumentoDaConfiguracaoRegraRecurso | DocumentoDaConfiguracaoRecursoDaEtapa;
@@ -197,6 +198,7 @@ function diferencaDaBanca(
 
 function camposDaBanca(anterior: Banca, atual: Banca): CampoAlterado[] {
   return [
+    ...camposDaSessaoEDeclaracao(anterior, atual),
     ...compararCampos(anterior, atual, CAMPOS_DA_BANCA),
     ...compararCampos(
       anterior.regraDeDeliberacao ?? {},
