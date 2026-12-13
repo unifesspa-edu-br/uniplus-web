@@ -15,6 +15,7 @@ import {
   iniciarPagina,
   montarPagina,
   processoNaSituacao,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -50,6 +51,7 @@ function responderVersao(nova: boolean, comBanca = false): void {
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, nova ? 4 : 3);
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush({ ...documento, etapas }, comEtag(nova ? '"v4"' : '"v3"'));

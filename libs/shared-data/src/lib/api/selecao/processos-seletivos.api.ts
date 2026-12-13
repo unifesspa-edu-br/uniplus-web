@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime, janelaDaPagina } from '@uniplus/shared-core/http';
 import type {
+  AndamentoFasesDto,
   CriarProcessoSeletivoCommand,
   DefinirIdentificadorLegivelRequest,
   DefinirAtendimentoEspecializadoRequest,
@@ -97,6 +98,15 @@ export class ProcessosSeletivosApi {
     return this.http.get<ApiResult<ProcessoSeletivoDto>>(this.rotas.doProcesso(id), {
       context: withVendorMime('processo-seletivo', 1),
     });
+  }
+
+  obterAndamentoDasFases(id: string): Observable<ApiResult<AndamentoFasesDto>> {
+    return this.http.get<ApiResult<AndamentoFasesDto>>(
+      this.rotas.doProcesso(id, 'andamento-fases'),
+      {
+        context: withVendorMime('andamento-fases-do-processo', 1),
+      },
+    );
   }
 
   /** POST `/api/selecao/processos-seletivos` — criação idempotente. */

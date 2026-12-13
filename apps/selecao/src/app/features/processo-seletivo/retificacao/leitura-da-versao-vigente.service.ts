@@ -11,6 +11,7 @@ import {
   ProcessosSeletivosApi,
   RetificacaoDoProcessoApi,
   SituacaoDoProcessoSeletivoCodigo,
+  type AndamentoFasesDto,
   type DocumentoDaConfiguracao,
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
@@ -41,7 +42,12 @@ const SITUACOES_QUE_ADMITEM_RETIFICACAO: readonly SituacaoDoProcessoSeletivoCodi
 ];
 
 type ResultadoDaBusca =
-  | { resultado: 'base'; processo: ProcessoSeletivoDto; base: VersaoBaseDaRetificacao }
+  | {
+      resultado: 'base';
+      processo: ProcessoSeletivoDto;
+      base: VersaoBaseDaRetificacao;
+      andamento: AndamentoFasesDto;
+    }
   | { resultado: 'naoSeRetifica' }
   | { resultado: 'falha'; problema: ProblemDetails };
 
@@ -60,11 +66,28 @@ export class LeituraDaVersaoVigente {
 
   private readonly _estado = signal<EstadoDaLeituraDaVersaoVigente>({ estado: 'lendo' });
   readonly estado = this._estado.asReadonly();
+  private readonly andamento = signal<
+    ReadonlyMap<string, AndamentoFasesDto['fases'][number]['andamento']['codigo']>
+  >(new Map());
+  readonly andamentoDasFases = this.andamento.asReadonly();
+
+  faseConcluida(chave: string): boolean {
+    return this.andamento().get(chave) === 'CONCLUIDA';
+  }
+
+  andamentoConhecido(chave: string): boolean {
+    return this.andamento().has(chave);
+  }
+
+  private guardarAndamento(dto: AndamentoFasesDto): void {
+    this.andamento.set(new Map(dto.fases.map((fase) => [fase.chave, fase.andamento.codigo])));
+  }
 
   async ler(id: string): Promise<void> {
     const vigente = this.ordem.iniciar();
     this.idAtual = id;
     this.edicao.fechar();
+    this.andamento.set(new Map());
     if (!ehIdentificadorDoProcesso(id)) {
       this._estado.set(this.falhaDeEndereco());
       return;
@@ -87,6 +110,7 @@ export class LeituraDaVersaoVigente {
     if (resultado.resultado === 'falha') return resultado;
     if (resultado.resultado === 'naoSeRetifica') return { resultado: 'naoSeRetificaMais' };
     const troca = this.edicao.trocarBase(resultado.base);
+    this.guardarAndamento(resultado.andamento);
     this._estado.set({ estado: 'aberta', processo: resultado.processo });
     return { resultado: 'versaoTrocada', ...troca };
   }
@@ -97,17 +121,19 @@ export class LeituraDaVersaoVigente {
   }
 
   private async buscar(id: string): Promise<ResultadoDaBusca> {
-    const [situacao, configuracao] = await Promise.all([
+    const [situacao, configuracao, andamento] = await Promise.all([
       firstValueFrom(this.processosApi.obter(id)),
       firstValueFrom(this.retificacaoApi.lerConfiguracaoDaVersao(id)),
+      firstValueFrom(this.processosApi.obterAndamentoDasFases(id)),
     ]);
-    return conferir(id, situacao, configuracao);
+    return conferir(id, situacao, configuracao, andamento);
   }
 
   private desfechoDe(resultado: ResultadoDaBusca): EstadoDaLeituraDaVersaoVigente {
     if (resultado.resultado === 'falha') return this.falhaDe(resultado.problema);
     if (resultado.resultado === 'naoSeRetifica') return { estado: 'voltarAConsulta' };
     this.edicao.abrir(resultado.base);
+    this.guardarAndamento(resultado.andamento);
     return { estado: 'aberta', processo: resultado.processo };
   }
 
@@ -132,13 +158,33 @@ function conferir(
   id: string,
   situacao: ApiResult<ProcessoSeletivoDto>,
   configuracao: ApiResult<DocumentoDaConfiguracao>,
+  andamento: ApiResult<AndamentoFasesDto>,
 ): ResultadoDaBusca {
   if (!isApiOk(situacao)) return { resultado: 'falha', problema: situacao.problem };
+  if (!isApiOk(andamento)) return { resultado: 'falha', problema: andamento.problem };
   if (!SITUACOES_QUE_ADMITEM_RETIFICACAO.includes(situacao.data.situacao.codigo))
     return { resultado: 'naoSeRetifica' };
   if (!isApiOk(configuracao)) return { resultado: 'falha', problema: configuracao.problem };
-  const base = versaoBaseDaResposta(id, configuracao);
-  return base
-    ? { resultado: 'base', processo: situacao.data, base }
-    : { resultado: 'falha', problema: problemaInesperado(0) };
+  return conferirVersao(versaoBaseDaResposta(id, configuracao), situacao.data, andamento.data);
+}
+
+function conferirVersao(
+  base: VersaoBaseDaRetificacao | null,
+  processo: ProcessoSeletivoDto,
+  andamento: AndamentoFasesDto,
+): ResultadoDaBusca {
+  if (!base) return { resultado: 'falha', problema: problemaInesperado(0) };
+  if (base.versao !== andamento.numeroDaVersao) return falhaDeVersaoAlterada();
+  return { resultado: 'base', processo, base, andamento };
+}
+
+function falhaDeVersaoAlterada(): ResultadoDaBusca {
+  return {
+    resultado: 'falha',
+    problema: {
+      ...problemaInesperado(0),
+      code: 'uniplus.versao_alterada',
+      title: 'A versão mudou durante a leitura. Recarregue a página para tentar novamente.',
+    },
+  };
 }

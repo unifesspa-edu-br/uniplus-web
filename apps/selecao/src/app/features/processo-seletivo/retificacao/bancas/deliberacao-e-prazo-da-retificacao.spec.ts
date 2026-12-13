@@ -15,7 +15,11 @@ import { recusasDoProblema } from '@uniplus/shared-core/http';
 import { recusasDasBancasNoDocumento } from './recusas-das-bancas-no-documento';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { BancasDaRetificacaoComponent } from './bancas-da-retificacao.component';
-import { comRegra, comRecurso } from './controles-da-retificacao.testing';
+import {
+  comRegra,
+  comRecurso,
+  leituraComFaseEmAndamento,
+} from './controles-da-retificacao.testing';
 import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
 
 const documento = {
@@ -110,6 +114,7 @@ function prepararProvedores() {
   TestBed.configureTestingModule({
     providers: [
       RetificacaoEmEdicao,
+      leituraComFaseEmAndamento(),
       provideTiposDeDecisaoDaApi(),
       { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
       catalogoDeBancas(),

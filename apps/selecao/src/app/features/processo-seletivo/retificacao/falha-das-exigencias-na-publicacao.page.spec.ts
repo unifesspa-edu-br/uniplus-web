@@ -16,6 +16,7 @@ import {
   processoNaSituacao,
   montarPagina,
   iniciarPagina,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -33,6 +34,7 @@ it('impede o envio e apresenta a falta com a seção fechada', async () => {
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, 3);
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush(documentoDaVersao('Processo', 3), comEtag('"v3"'));

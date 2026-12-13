@@ -18,6 +18,7 @@ import {
   iniciarPagina,
   montarPagina,
   processoNaSituacao,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -82,6 +83,7 @@ describe('Ciclos na página', () => {
     http
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+    responderAndamento(http, PROCESSO_ID, 3);
     http
       .expectOne(rotaDaConfiguracao(PROCESSO_ID))
       .flush(documentoDaVersao('Processo'), comEtag('"v3"'));

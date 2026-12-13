@@ -1,4 +1,16 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
+
+export function leituraComFaseEmAndamento() {
+  const andamento = new Map([['fase', 'EM_ANDAMENTO']]);
+  return {
+    provide: LeituraDaVersaoVigente,
+    useValue: {
+      andamentoConhecido: (chave: string) => andamento.has(chave),
+      faseConcluida: (chave: string) => andamento.get(chave) === 'CONCLUIDA',
+    },
+  };
+}
 
 export function comRecurso(
   documento: DocumentoDaConfiguracao,

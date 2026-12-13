@@ -17,6 +17,7 @@ import {
   processoNaSituacao,
   montarPagina,
   iniciarPagina,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -39,6 +40,7 @@ async function abrir(id: string): Promise<void> {
   http
     .expectOne(rotaDoProcesso(id))
     .flush(processoNaSituacao(id, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, id, 3);
   http.expectOne(rotaDaConfiguracao(id)).flush(documentoDaVersao('Processo', 3), comEtag('"v3"'));
   await atualizar();
 }

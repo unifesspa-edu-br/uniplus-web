@@ -12,6 +12,7 @@ import {
   documentoDaVersao,
   processoNaSituacao,
   provedoresDeLeitura,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
 } from './retificacao.testing';
@@ -32,6 +33,7 @@ describe('Releitura da versão vigente', () => {
   afterEach(() => controller.verify());
   function responder(id: string, situacao = PUBLICADO, etag = '"v3"'): void {
     controller.expectOne(rotaDoProcesso(id)).flush(processoNaSituacao(id, situacao));
+    responderAndamento(controller, id, 3);
     controller
       .expectOne(rotaDaConfiguracao(id))
       .flush(documentoDaVersao('Processo', 3), comEtag(etag));
@@ -61,6 +63,7 @@ describe('Releitura da versão vigente', () => {
     controller
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush(processoNaSituacao(PROCESSO_ID, PUBLICADO));
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(problema, {
       status: 503,
       statusText: 'Erro',
@@ -112,6 +115,7 @@ describe('Releitura da versão vigente', () => {
     controller
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush(processoNaSituacao(PROCESSO_ID, PUBLICADO));
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(documentoDaVersao('Processo'));
     expect(await relendo).toMatchObject({
       resultado: 'falha',

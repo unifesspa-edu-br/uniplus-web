@@ -169,6 +169,7 @@ export type {
 } from './processos-seletivos.contrato';
 export type { RegraCatalogoDto, RegrasCatalogoQuery } from './regras-catalogo.api';
 export { ProcessosSeletivosApi, type ProcessosSeletivosQuery } from './processos-seletivos.api';
+export type { AndamentoFasesDto } from './processos-seletivos.contrato';
 export { CronogramaDoProcessoApi } from './cronograma-do-processo.api';
 export { RetificacaoDoProcessoApi, type PedidoDeRetificacao } from './retificacao-do-processo.api';
 export { VagasDoProcessoApi } from './vagas-do-processo.api';

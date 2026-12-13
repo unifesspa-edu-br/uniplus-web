@@ -1,5 +1,8 @@
 <section [attr.aria-labelledby]="id() + '-titulo'">
   <h3 [id]="id() + '-titulo'">{{ lugar().tipo === 'fase' ? 'Fase' : 'Etapa' }}: {{ nome() }}</h3>
+  @if (somenteConsulta()) {
+    <p>{{ mensagemDaConsulta() }}</p>
+  }
   <ng-template #detalhe let-banca>
     <div class="form-field">
       <label class="label" [for]="id() + '-tipo-' + banca.identificadorLocal">Tipo da banca</label>

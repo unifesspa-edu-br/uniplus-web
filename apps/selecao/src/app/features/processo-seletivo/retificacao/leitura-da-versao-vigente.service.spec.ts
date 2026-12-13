@@ -14,6 +14,7 @@ import {
   documentoDaVersao,
   processoNaSituacao,
   provedoresDeLeitura,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
 } from './retificacao.testing';
@@ -43,6 +44,7 @@ describe('LeituraDaVersaoVigente', () => {
 
   function responder(id: string, situacao: SituacaoDoProcessoSeletivoCodigo, etag = '"v3"'): void {
     controller.expectOne(rotaDoProcesso(id)).flush(processoNaSituacao(id, situacao));
+    responderAndamento(controller, id, 3);
     controller
       .expectOne(rotaDaConfiguracao(id))
       .flush(documentoDaVersao('Medicina 2027'), comEtag(etag));
@@ -51,12 +53,14 @@ describe('LeituraDaVersaoVigente', () => {
   function falhar(statusDaSituacao: number, statusDaConfiguracao = statusDaSituacao): void {
     const erro = (status: number) => ({ status, statusText: 'Erro' });
     controller.expectOne(rotaDoProcesso(PROCESSO_ID)).flush(null, erro(statusDaSituacao));
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(null, erro(statusDaConfiguracao));
   }
 
   it('lê a situação e a configuração juntas, só com GET, e abre a edição sobre a versão vigente', async () => {
     const lendo = leitura.ler(PROCESSO_ID);
     const situacao = controller.expectOne(rotaDoProcesso(PROCESSO_ID));
+    responderAndamento(controller, PROCESSO_ID, 4);
     const configuracao = controller.expectOne(rotaDaConfiguracao(PROCESSO_ID));
     expect(situacao.request.method).toBe('GET');
     expect(configuracao.request.method).toBe('GET');
@@ -86,6 +90,7 @@ describe('LeituraDaVersaoVigente', () => {
     controller
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush(processoNaSituacao(PROCESSO_ID, RASCUNHO));
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller
       .expectOne(rotaDaConfiguracao(PROCESSO_ID))
       .flush(null, { status: 404, statusText: 'x' });
@@ -112,6 +117,7 @@ describe('LeituraDaVersaoVigente', () => {
     controller
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush(processoNaSituacao(PROCESSO_ID, PUBLICADO));
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(null, ERRO_503);
     await lendo;
 
@@ -123,6 +129,7 @@ describe('LeituraDaVersaoVigente', () => {
     controller
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush({ title: 'Título externo', code: 'externo.erro', status: 500 }, ERRO_EXTERNO);
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(null, ERRO_503);
     await lendo;
     expect(leitura.estado()).toMatchObject({ estado: 'falha', mensagem: MENSAGEM_SEM_RESPOSTA });
@@ -133,6 +140,7 @@ describe('LeituraDaVersaoVigente', () => {
     controller
       .expectOne(rotaDoProcesso(PROCESSO_ID))
       .flush(processoNaSituacao(PROCESSO_ID, PUBLICADO));
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(documentoDaVersao('Medicina 2027'));
     await lendo;
 

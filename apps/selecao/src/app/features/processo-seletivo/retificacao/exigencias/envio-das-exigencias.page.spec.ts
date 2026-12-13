@@ -21,6 +21,7 @@ import {
   iniciarPagina,
   montarPagina,
   processoNaSituacao,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -107,6 +108,7 @@ it.each([
     cronograma: { fases: [fase] },
     documentosExigidos: { exigencias: [retirada, mantida], regrasDeComprovacao: [] },
   };
+  responderAndamento(http, PROCESSO_ID, 1);
   http.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(documento, comEtag('"v1"'));
   await atualizar(tela);
   const publicacao = tela.debugElement.injector.get(PublicacaoDaRetificacao);
@@ -207,6 +209,7 @@ it('reconverte a inclusão após trocar a base com a seção fechada antes de en
   });
   http.expectOne(rotaDoProcesso(PROCESSO_ID)).flush(processo);
   const documento = { ...documentoDaVersao('Processo fictício', 1), cronograma: { fases: [fase] } };
+  responderAndamento(http, PROCESSO_ID, 1);
   http.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(documento, comEtag('"v1"'));
   await atualizar(tela);
   const publicacao = tela.debugElement.injector.get(PublicacaoDaRetificacao);
@@ -284,6 +287,7 @@ it('envia documentos e ciclo juntos e oferece foco para ambas as recusas', async
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, 1);
   http.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(
     {
       ...documentoDaVersao('Processo fictício', 1),

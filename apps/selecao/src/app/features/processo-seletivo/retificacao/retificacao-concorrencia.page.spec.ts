@@ -19,6 +19,7 @@ import {
   processoNaSituacao,
   montarPagina,
   iniciarPagina,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -48,6 +49,7 @@ async function abrir(): Promise<void> {
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, 3);
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush(documentoDaVersao('Processo'), comEtag('"v3"'));
@@ -143,6 +145,7 @@ function responderReleitura(comData: boolean): void {
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, 4);
   http.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(configuracao, comEtag('"v4"'));
 }
 

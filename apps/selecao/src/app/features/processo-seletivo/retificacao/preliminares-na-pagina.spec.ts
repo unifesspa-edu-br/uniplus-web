@@ -21,6 +21,7 @@ import {
   iniciarPagina,
   montarPagina,
   processoNaSituacao,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -44,6 +45,7 @@ async function abrir(obter: ReturnType<typeof vi.fn>) {
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, 3);
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush(documentoDaVersao('Processo'), comEtag('"v3"'));

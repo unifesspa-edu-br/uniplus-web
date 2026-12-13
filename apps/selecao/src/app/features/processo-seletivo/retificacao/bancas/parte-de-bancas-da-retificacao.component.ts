@@ -45,6 +45,7 @@ import {
 } from '../../wizard/documento/edicoes/motivos.edicao';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import {
   alterarRecurso,
   entradaNumericaInvalida,
@@ -75,6 +76,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();
   readonly catalogoCarregado = input.required<boolean>();
   private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   private readonly injetor = inject(Injector);
   private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   protected readonly documento = this.edicao.documento;
@@ -138,10 +140,19 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   protected somenteConsulta(): boolean {
-    return false;
+    const chave = this.fase()?.chave ?? this.etapa()?.faseChave ?? '';
+    return !this.andamento?.andamentoConhecido(chave) || this.andamento.faseConcluida(chave);
+  }
+
+  protected mensagemDaConsulta(): string {
+    const chave = this.fase()?.chave ?? this.etapa()?.faseChave ?? '';
+    return this.andamento?.faseConcluida(chave)
+      ? 'Fase concluída: só consulta.'
+      : 'Andamento da fase indisponível: só consulta.';
   }
 
   protected atualizarLista(novas: readonly BancaDeclarada[]): void {
+    if (this.somenteConsulta()) return;
     const anteriores = this.bancas();
     const retirada = anteriores.find(
       (banca) => !novas.some((nova) => nova.identificadorLocal === banca.identificadorLocal),
@@ -150,6 +161,10 @@ export class ParteDeBancasDaRetificacaoComponent {
       (banca) =>
         !anteriores.some((anterior) => anterior.identificadorLocal === banca.identificadorLocal),
     );
+    this.atualizarBancas(retirada, incluida);
+  }
+
+  private atualizarBancas(retirada?: BancaDeclarada, incluida?: BancaDeclarada): void {
     if (retirada)
       this.edicao.aplicar((documento) =>
         removerBanca(documento, this.lugar(), retirada.identificadorLocal),
@@ -169,6 +184,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   protected alterar(banca: BancaDeclarada, valor: BancaDeclarada): void {
+    if (this.somenteConsulta()) return;
     this.edicao.aplicar((documento) =>
       alterarBanca(documento, this.lugar(), banca.identificadorLocal, (atual) =>
         this.bancaAtualizada(atual, valor),
@@ -187,11 +203,13 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   protected mudarTipo(banca: BancaDeclarada, evento: Event): void {
+    if (this.somenteConsulta()) return;
     this.alterar(banca, { ...banca, tipoBancaId: (evento.target as HTMLSelectElement).value });
     focarAposRenderizar(this.injetor, `${this.id()}-tipo-${banca.identificadorLocal}`);
   }
 
   protected escolher(motivo: MotivoNoDocumento): void {
+    if (this.somenteConsulta()) return;
     const novo = motivoDoDocumento(motivo);
     if (novo)
       this.edicao.aplicar((documento) => {
@@ -201,6 +219,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   protected retirar(motivo: IdentidadeDoMotivo): void {
+    if (this.somenteConsulta()) return;
     this.edicao.aplicar((documento) => retirarMotivo(documento, motivo));
   }
 
@@ -219,6 +238,7 @@ export class ParteDeBancasDaRetificacaoComponent {
       recurso: DocumentoDaConfiguracaoPropriedadesDoRecurso,
     ) => DocumentoDaConfiguracaoPropriedadesDoRecurso,
   ): void {
+    if (this.somenteConsulta()) return;
     const lugar = this.lugar();
     this.edicao.aplicar((documento) =>
       lugar.tipo === 'fase'
