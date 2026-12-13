@@ -215,7 +215,7 @@ export class RetificacaoEmEdicao {
   private editarData(parte: DatasDaParte, campo: DataAlterada['campo'], texto: string): void {
     const base = this.base();
     const original = base && encontrarParte(parte, listarDatas(base.documento));
-    if (original) this.aplicar(editarData(parte, campo, texto, original));
+    this.aplicar(editarData(parte, campo, texto, original ?? parte));
   }
 
   private aplicarSemSincronizar(edicao: EdicaoDoDocumento): void {
