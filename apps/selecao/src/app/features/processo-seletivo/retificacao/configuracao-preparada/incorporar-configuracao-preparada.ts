@@ -72,7 +72,9 @@ function recusasDasPartesLegiveis(
   if (!preparada) return [];
   return [
     ...recusasDosVinculos(preparada, partes, edicao),
-    ...conflitosComEdicao(base, edicao, incorporarPartes(base, partes).inclusoes),
+    ...conflitosComEdicao(base, edicao, incorporarPartes(base, partes).inclusoes).map(
+      textoDoConflito,
+    ),
   ];
 }
 
@@ -93,7 +95,11 @@ function incorporarDocumentoLegivel(
 ): ResultadoDaIncorporacao {
   const incorporacao = incorporarPartes(edicao, preparada);
   const recusas = reunirRecusas(base, preparada, incorporacao.documento, incorporacao.inclusoes);
-  recusas.push(...conflitosComEdicao(base, edicao, incorporarPartes(base, preparada).inclusoes));
+  recusas.push(
+    ...conflitosComEdicao(base, edicao, incorporarPartes(base, preparada).inclusoes).map(
+      textoDoConflito,
+    ),
+  );
   if (recusas.length) return { recusas };
   return resultadoAceito(base, preparada, incorporacao);
 }
@@ -138,4 +144,8 @@ function recusasDeReferencia(inclusoes: Inclusoes, aceita: DocumentoDaConfigurac
     { length: referenciasNaoResolvidas(inclusoes, aceita) },
     () => 'O documento contém referência não encontrada.',
   );
+}
+
+function textoDoConflito(): string {
+  return 'O documento contém chave em conflito com a edição.';
 }

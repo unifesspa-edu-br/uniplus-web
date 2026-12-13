@@ -68,7 +68,7 @@ describe('Troca da base da retificação', () => {
       cronograma: { ...exigir(nova.documento.cronograma), fases: [fases[1], fases[0]] },
     };
     const revisao = edicao.revisaoDaEdicao();
-    const conflitos = edicao.trocarBase({ ...nova, documento });
+    const conflitos = edicao.trocarBase({ ...nova, documento }).datas;
     expect(conflitos).toEqual([
       {
         parte: 'fase',
@@ -89,7 +89,18 @@ describe('Troca da base da retificação', () => {
       },
       etapas: [{ ...exigir(documento.etapas)[0], inicio: informado }],
     });
-    expect(edicao.revisaoDaEdicao()).toBe(revisao);
+    expect(edicao.revisaoDaEdicao()).toBe(revisao + 1);
+  });
+
+  it('retorna a inclusão em conflito com a nova versão', () => {
+    const base = baseDaRetificacao();
+    edicao.abrir(base);
+    edicao.aplicar((documento) => ({ ...documento, etapas: [{ chave: 'nova', nome: 'Editada' }] }));
+    const documento = { ...base.documento, etapas: [{ chave: 'nova', nome: 'Publicada' }] };
+    expect(edicao.trocarBase({ ...base, documento }).inclusoesEmConflito).toEqual([
+      { parte: 'etapa', chave: 'nova', nome: 'Editada' },
+    ]);
+    expect(edicao.documento()?.etapas).toEqual(documento.etapas);
   });
 
   it('informa a data de uma fase retirada', () => {
@@ -100,7 +111,7 @@ describe('Troca da base da retificação', () => {
       ...nova.documento,
       cronograma: { fases: [exigir(exigir(nova.documento.cronograma).fases)[1]] },
     };
-    expect(edicao.trocarBase({ ...nova, documento })).toEqual([
+    expect(edicao.trocarBase({ ...nova, documento }).datas).toEqual([
       {
         parte: 'fase',
         chave: 'primeira',
@@ -118,7 +129,7 @@ describe('Troca da base da retificação', () => {
     edicao.abrir(baseComFases());
     informar('primeira');
     const nova = baseComFases(informado);
-    expect(edicao.trocarBase(nova)).toEqual([]);
+    expect(edicao.trocarBase(nova)).toEqual({ datas: [], inclusoesEmConflito: [] });
     expect(edicao.documento()).toBe(nova.documento);
     expect(edicao.alterada()).toBe(false);
   });

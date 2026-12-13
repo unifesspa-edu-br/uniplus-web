@@ -2,39 +2,96 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { Inclusoes } from './partes-incorporadas';
 
 type Documento = DocumentoDaConfiguracao;
+export interface InclusaoEmConflito {
+  readonly parte: 'fase' | 'etapa' | 'formulario' | 'exigencia';
+  readonly chave: string;
+  readonly nome: string;
+}
 
-function chaves(documento: Partial<Documento>): string[][] {
+function partes(inclusoes: Inclusoes): InclusaoEmConflito[] {
+  return [...locais(inclusoes), ...documentos(inclusoes)];
+}
+
+function locais(inclusoes: Inclusoes): InclusaoEmConflito[] {
   return [
-    (documento.cronograma?.fases ?? []).map((item) => item.chave),
-    (documento.etapas ?? []).map((item) => item.chave),
-    (documento.formularios ?? []).map((item) => item.codigo),
-    (documento.documentosExigidos?.exigencias ?? []).map((item) => item.chave),
-    [
-      ...(documento.cronograma?.fases ?? []).flatMap((item) => item.bancasRequeridas ?? []),
-      ...(documento.etapas ?? []).flatMap((item) => item.bancas ?? []),
-    ].map((item) => item.chave),
+    ...inclusoes.fases.map((item) => ({
+      parte: 'fase' as const,
+      chave: item.chave,
+      nome: item.tipoFaseNome || item.tipoFaseCodigo || item.chave,
+    })),
+    ...inclusoes.etapas.map((item) => ({
+      parte: 'etapa' as const,
+      chave: item.chave,
+      nome: item.nome || item.chave,
+    })),
   ];
 }
 
-function chavesDasInclusoes(inclusoes: Inclusoes): string[][] {
-  return chaves({
-    cronograma: { fases: inclusoes.fases },
-    etapas: inclusoes.etapas,
-    formularios: inclusoes.formularios,
-    documentosExigidos: { exigencias: inclusoes.exigencias },
-  });
+function documentos(inclusoes: Inclusoes): InclusaoEmConflito[] {
+  return [
+    ...inclusoes.formularios.map((item) => ({
+      parte: 'formulario' as const,
+      chave: item.codigo,
+      nome: item.titulo || item.codigo,
+    })),
+    ...inclusoes.exigencias.map((item) => ({
+      parte: 'exigencia' as const,
+      chave: item.chave,
+      nome: item.tipoDocumentoNome || item.chave,
+    })),
+  ];
+}
+
+function chaves(documento: Documento): Set<string>[] {
+  return [
+    new Set((documento.cronograma?.fases ?? []).map((item) => item.chave)),
+    new Set((documento.etapas ?? []).map((item) => item.chave)),
+    new Set((documento.formularios ?? []).map((item) => item.codigo)),
+    new Set((documento.documentosExigidos?.exigencias ?? []).map((item) => item.chave)),
+    new Set(
+      [
+        ...(documento.cronograma?.fases ?? []).flatMap((item) => item.bancasRequeridas ?? []),
+        ...(documento.etapas ?? []).flatMap((item) => item.bancas ?? []),
+      ].map((item) => item.chave),
+    ),
+  ];
+}
+
+function bancasDaParte(inclusoes: Inclusoes, parte: InclusaoEmConflito): readonly string[] {
+  if (parte.parte === 'fase')
+    return (
+      inclusoes.fases
+        .find((item) => item.chave === parte.chave)
+        ?.bancasRequeridas?.map((item) => item.chave) ?? []
+    );
+  if (parte.parte === 'etapa')
+    return (
+      inclusoes.etapas
+        .find((item) => item.chave === parte.chave)
+        ?.bancas?.map((item) => item.chave) ?? []
+    );
+  return [];
 }
 
 export function conflitosComEdicao(
   base: Documento,
   edicao: Documento,
   inclusoes: Inclusoes,
-): string[] {
-  const publicadas = chaves(base);
-  const editadas = chaves(edicao);
-  return chavesDasInclusoes(inclusoes).flatMap((grupo, indice) =>
-    grupo
-      .filter((chave) => editadas[indice].includes(chave) && !publicadas[indice].includes(chave))
-      .map(() => 'O documento contém chave em conflito com a edição.'),
+): InclusaoEmConflito[] {
+  const conflita = verificarChaves(base, edicao);
+  const indices = { fase: 0, etapa: 1, formulario: 2, exigencia: 3 };
+  return partes(inclusoes).filter(
+    (parte) =>
+      conflita(parte.chave, indices[parte.parte]) ||
+      bancasDaParte(inclusoes, parte).some((chave) => conflita(chave, 4)),
   );
 }
+
+function verificarChaves(base: Documento, edicao: Documento) {
+  const publicadas = chaves(base);
+  const editadas = chaves(edicao);
+  return (chave: string, indice: number) =>
+    editadas[indice].has(chave) && !publicadas[indice].has(chave);
+}
+
+export { partes as descreverInclusoes };

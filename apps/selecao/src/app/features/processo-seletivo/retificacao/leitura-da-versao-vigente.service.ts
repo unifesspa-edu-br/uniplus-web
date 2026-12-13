@@ -19,7 +19,7 @@ import { motivoDaFalhaDeLeitura } from '../editor/motivo-da-falha-de-leitura';
 import { ehIdentificadorDoProcesso } from '../identificador-do-processo';
 import { LeiturasEmOrdem } from '../leitura';
 import type { MotivoFalhaDeLeitura } from '../wizard/processo-seletivo.models';
-import { RetificacaoEmEdicao, type DataQueMudouNaBase } from './retificacao-em-edicao';
+import { RetificacaoEmEdicao, type ResultadoDaTrocaDeBase } from './retificacao-em-edicao';
 import { versaoBaseDaResposta, type VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 /** Onde a leitura da versão vigente está, e o que a página deve fazer em cada caso. */
@@ -30,7 +30,7 @@ export type EstadoDaLeituraDaVersaoVigente =
   | { readonly estado: 'aberta'; readonly processo: ProcessoSeletivoDto };
 
 export type ResultadoDaReleitura =
-  | { readonly resultado: 'versaoTrocada'; readonly datas: readonly DataQueMudouNaBase[] }
+  | ({ readonly resultado: 'versaoTrocada' } & ResultadoDaTrocaDeBase)
   | { readonly resultado: 'naoSeRetificaMais' }
   | { readonly resultado: 'falha'; readonly problema: ProblemDetails }
   | { readonly resultado: 'descartada' };
@@ -86,9 +86,9 @@ export class LeituraDaVersaoVigente {
   private desfechoDaReleitura(resultado: ResultadoDaBusca): ResultadoDaReleitura {
     if (resultado.resultado === 'falha') return resultado;
     if (resultado.resultado === 'naoSeRetifica') return { resultado: 'naoSeRetificaMais' };
-    const datas = this.edicao.trocarBase(resultado.base);
+    const troca = this.edicao.trocarBase(resultado.base);
     this._estado.set({ estado: 'aberta', processo: resultado.processo });
-    return { resultado: 'versaoTrocada', datas };
+    return { resultado: 'versaoTrocada', ...troca };
   }
 
   /** Repete a leitura do processo em tela. */

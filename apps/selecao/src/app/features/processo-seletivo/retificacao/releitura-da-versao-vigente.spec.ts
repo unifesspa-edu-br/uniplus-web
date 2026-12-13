@@ -89,7 +89,11 @@ describe('Releitura da versão vigente', () => {
     await abrir();
     const relendo = leitura.relerVersaoAtual();
     responder(PROCESSO_ID, PUBLICADO, '"nova"');
-    expect(await relendo).toEqual({ resultado: 'versaoTrocada', datas: [] });
+    expect(await relendo).toEqual({
+      resultado: 'versaoTrocada',
+      datas: [],
+      inclusoesEmConflito: [],
+    });
     expect(edicao.base()?.etag).toBe('"nova"');
     expect(leitura.estado()).toMatchObject({ estado: 'aberta', processo: { id: PROCESSO_ID } });
   });
