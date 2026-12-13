@@ -8,7 +8,12 @@
   <ui-recusa-do-campo [recusas]="recusasEm('/cronograma/fases')" />
   <ui-recusa-do-campo [recusas]="recusasEm('/etapas')" />
   @for (parte of partes(); track parte.grupo) {
-    <fieldset class="form-section min-w-0" [id]="'retificacao-parte-' + parte.chave" tabindex="-1">
+    <fieldset
+      class="form-section min-w-0"
+      [id]="'retificacao-parte-' + parte.chave"
+      tabindex="-1"
+      [attr.data-ordem-da-recusa]="recusasEm(ponteiro(parte) + '/faseCodigo')[0]?.ordem ?? null"
+    >
       <legend>
         <h3 class="form-section__title">{{ nomeDaParte(parte, ': ') }}</h3>
       </legend>
@@ -48,6 +53,9 @@
                 type="datetime-local"
                 step="1"
                 [id]="identificador(parte, campo)"
+                [attr.data-ordem-da-recusa]="
+                  recusasEm(ponteiro(parte) + '/' + campo)[0]?.ordem ?? null
+                "
                 selDataDigitada
                 [formControl]="parte.grupo.controls[campo]"
                 [attr.aria-describedby]="

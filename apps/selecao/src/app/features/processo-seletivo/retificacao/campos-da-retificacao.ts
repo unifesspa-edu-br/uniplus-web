@@ -65,10 +65,18 @@ export function dadosDoCampo(
   if (indiceDoCiclo(campo) !== null) return CAMPOS[CAMPO_CICLOS_NOVOS];
   if (campo === '/documentosExigidos' || campo.startsWith('/documentosExigidos/'))
     return dadosDaExigencia(campo, documento, nomes);
-  const data = dadosDaData(campo, documento);
+  const data = dadosDaData(campo, documento) ?? dadosDaEtapa(campo, documento);
   if (data) return data;
   const anexo = /^anexos\[(\d+)\]\.(nome|documentoId)$/.exec(campo);
   return anexo ? dadosDoAnexo(Number(anexo[1]), anexo[2], arquivos) : null;
+}
+function dadosDaEtapa(campo: string, documento: DocumentoDaConfiguracao | null) {
+  const parte =
+    documento &&
+    listarDatas(documento).find(
+      (item) => item.parte === 'etapa' && campo === `${ponteiroDaParte(item)}/faseCodigo`,
+    );
+  return parte ? { nome: nomeDaParte(parte), id: `retificacao-parte-${parte.chave}` } : null;
 }
 const NOMES_DAS_EXIGENCIAS: Record<string, string> = {
   obrigatorio: 'entrega obrigatória',

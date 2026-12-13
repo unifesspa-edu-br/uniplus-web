@@ -88,9 +88,9 @@ export class PublicacaoDaRetificacao {
   readonly recusas = linkedSignal(() => {
     const estado = this.envio.estado();
     return temProblema(estado)
-      ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema)).deCampo.filter(
-          (recusa) => recusa.codigo !== CODIGO_FORMULARIO_OBRIGATORIO,
-        )
+      ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema))
+          .deCampo.filter((recusa) => recusa.codigo !== CODIGO_FORMULARIO_OBRIGATORIO)
+          .map((recusa) => detalheDaBancaNova(recusa, estado.problema))
       : [];
   });
   readonly alteracoes = this.edicao.alteracoes;
@@ -210,6 +210,19 @@ export class PublicacaoDaRetificacao {
     this.limpar();
     this.envio.reiniciar();
   }
+}
+
+function detalheDaBancaNova(
+  recusa: import('@uniplus/shared-core/http').RecusaDoProblema,
+  problema: ProblemDetails,
+) {
+  const codigos = [
+    'uniplus.selecao.retificacao.banca_nova_em_fase_concluida',
+    'Retificacao.BancaNovaEmFaseConcluida',
+  ];
+  if (!codigos.includes(recusa.codigo) || !problema.detail) return recusa;
+  const textos = [recusa.mensagem, problema.title, problema.detail].filter(Boolean);
+  return { ...recusa, mensagem: [...new Set(textos)].join(' — ') };
 }
 
 function periodoDaAnalise(pedido: PedidoDeRetificacao) {
