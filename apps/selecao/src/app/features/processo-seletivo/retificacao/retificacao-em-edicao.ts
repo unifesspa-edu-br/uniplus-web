@@ -29,6 +29,7 @@ import {
 import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
 import { acrescentarExigenciasAoContexto } from './exigencias/nome-da-exigencia';
 import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
+import { reaplicarEdicoesDeBancasERecursos } from './configuracao-preparada/reaplicacao-de-bancas-e-recursos';
 import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
@@ -127,10 +128,18 @@ export class RetificacaoEmEdicao {
     const alteracoes = this.alteracoes();
     const partes = listarDatas(novaBase.documento);
     const datas = compararDatas(this.base(), alteracoes, incompletas, partes);
-    const inclusoesEmConflito = this.reaplicarInclusoes(novaBase);
+    const edicoes = this.prepararEdicoes(novaBase);
+    const inclusoesEmConflito = [...this.reaplicarInclusoes(novaBase), ...edicoes.conflitos];
+    this.documentoInterno.update((documento) => documento && edicoes.aplicar(documento));
     this.reaplicarDatas(alteracoes);
     this.sincronizarTela();
     return { datas, inclusoesEmConflito };
+  }
+
+  private prepararEdicoes(novaBase: VersaoBaseDaRetificacao) {
+    const base = this.base()?.documento;
+    const editado = this.documentoInterno();
+    return reaplicarEdicoesDeBancasERecursos(base, novaBase.documento, editado);
   }
 
   private reaplicarInclusoes(novaBase: VersaoBaseDaRetificacao): readonly InclusaoEmConflito[] {

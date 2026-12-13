@@ -3,7 +3,7 @@ import type { Inclusoes } from './partes-incorporadas';
 
 type Documento = DocumentoDaConfiguracao;
 export interface InclusaoEmConflito {
-  readonly parte: 'fase' | 'etapa' | 'formulario' | 'exigencia';
+  readonly parte: 'fase' | 'etapa' | 'formulario' | 'exigencia' | 'banca' | 'recurso';
   readonly chave: string;
   readonly nome: string;
 }
@@ -79,7 +79,7 @@ export function conflitosComEdicao(
   inclusoes: Inclusoes,
 ): InclusaoEmConflito[] {
   const conflita = verificarChaves(base, edicao);
-  const indices = { fase: 0, etapa: 1, formulario: 2, exigencia: 3 };
+  const indices = { fase: 0, etapa: 1, formulario: 2, exigencia: 3, banca: 4, recurso: 5 };
   return partes(inclusoes).filter(
     (parte) =>
       conflita(parte.chave, indices[parte.parte]) ||
