@@ -6,11 +6,17 @@ import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
 import { identidadeDoCiclo } from './ciclos-novos-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
+import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
+import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
 
 @Component({
   selector: 'sel-confirmacao-da-retificacao',
   standalone: true,
-  imports: [ConfirmDialogComponent, ResumoDasExigenciasAlteradasComponent],
+  imports: [
+    ConfirmDialogComponent,
+    ResumoDasExigenciasAlteradasComponent,
+    ResumoDasBancasAlteradasComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-confirm-dialog
@@ -48,6 +54,7 @@ import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-e
         }
       }
       <sel-resumo-das-exigencias-alteradas />
+      <sel-resumo-das-bancas-alteradas (selecionado)="selecionarBanca($event)" />
       @if (publicacao.arquivos.anexos(); as anexos) {
         @if (anexos.length === 0) {
           <p><strong>A versão nova ficará sem anexos</strong></p>
@@ -69,6 +76,11 @@ export class ConfirmacaoDaRetificacaoComponent {
   protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   readonly visivel = model(false);
   readonly confirmado = output<void>();
+  readonly bancaSelecionada = output<DiferencaDasBancas>();
+  protected selecionarBanca(diferenca: DiferencaDasBancas): void {
+    this.visivel.set(false);
+    this.bancaSelecionada.emit(diferenca);
+  }
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   protected readonly identidadeDoCiclo = identidadeDoCiclo;
   protected readonly nomeDaParte = nomeDaParte;

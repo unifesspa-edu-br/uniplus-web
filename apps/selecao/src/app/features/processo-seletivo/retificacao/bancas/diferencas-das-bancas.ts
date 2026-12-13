@@ -1,0 +1,219 @@
+import type {
+  DocumentoDaConfiguracao,
+  DocumentoDaConfiguracaoBanca,
+  DocumentoDaConfiguracaoPropriedadesDoRecurso,
+} from '@uniplus/shared-data/selecao';
+import { parametros } from './recurso-da-retificacao';
+
+type Banca = DocumentoDaConfiguracaoBanca;
+type Recurso = DocumentoDaConfiguracaoPropriedadesDoRecurso;
+type Parte = {
+  tipo: 'fase' | 'etapa';
+  chave: string;
+  faseChave: string;
+  nome: string;
+  bancas: readonly Banca[];
+  recursos: readonly Recurso[];
+};
+
+export interface CampoAlterado {
+  readonly campo: string;
+  readonly antes: unknown;
+  readonly depois: unknown;
+}
+
+export interface DiferencaDasBancas {
+  readonly parte: Parte;
+  readonly estado: 'incluida' | 'retirada' | 'alterada' | 'recurso';
+  readonly banca?: Banca;
+  readonly posicaoDoRecurso?: number;
+  readonly campos: readonly CampoAlterado[];
+}
+
+const CAMPOS_DA_BANCA = [
+  'tipoBancaCodigo',
+  'consequenciaDaAusencia',
+  'limiteDeCadastrosPorAvaliador',
+  'formaDeAtribuicaoAosAvaliadores',
+  'modalidadesDaConvocacao',
+] as const;
+const CAMPOS_DA_REGRA = [
+  'modo',
+  'integrantes',
+  'faixaDeIntegrantes',
+  'temVicePresidente',
+  'suplentes',
+  'quorum',
+  'criterio',
+  'desempate',
+  'encerramento',
+  'semUnanimidade',
+] as const;
+
+export function diferencasDasBancas(
+  base: DocumentoDaConfiguracao,
+  editado: DocumentoDaConfiguracao,
+): DiferencaDasBancas[] {
+  const anteriores = partes(base);
+  const atuais = partes(editado);
+  return ordenarPartes(anteriores, atuais).flatMap((parte) =>
+    compararParte(parte, anteriores, atuais),
+  );
+}
+
+function partes(documento: DocumentoDaConfiguracao): Parte[] {
+  return [...partesDasFases(documento), ...partesDasEtapas(documento)];
+}
+
+function partesDasFases(documento: DocumentoDaConfiguracao): Parte[] {
+  return (documento.cronograma?.fases ?? []).map(
+    (fase): Parte => ({
+      tipo: 'fase',
+      chave: fase.chave,
+      faseChave: fase.chave,
+      nome: fase.tipoFaseNome ?? 'Fase sem nome',
+      bancas: fase.bancasRequeridas ?? [],
+      recursos: fase.regraRecurso ? [fase.regraRecurso] : [],
+    }),
+  );
+}
+
+function partesDasEtapas(documento: DocumentoDaConfiguracao): Parte[] {
+  return (documento.etapas ?? []).map(
+    (etapa): Parte => ({
+      tipo: 'etapa',
+      chave: etapa.chave,
+      faseChave: etapa.faseChave ?? '',
+      nome: etapa.nome ?? etapa.tipoEtapaNome ?? 'Etapa sem nome',
+      bancas: etapa.bancas ?? [],
+      recursos: etapa.recursos ?? [],
+    }),
+  );
+}
+
+function ordenarPartes(anteriores: Parte[], atuais: Parte[]): Parte[] {
+  return reunirEmOrdem(
+    anteriores,
+    atuais,
+    (primeira, segunda) => primeira.tipo === segunda.tipo && primeira.chave === segunda.chave,
+  );
+}
+
+function reunirEmOrdem<T>(
+  antes: readonly T[],
+  depois: readonly T[],
+  mesmo: (a: T, b: T) => boolean,
+): T[] {
+  const resultado = [...depois];
+  antes.forEach((item, indice) => {
+    if (resultado.some((atual) => mesmo(item, atual))) return;
+    resultado.splice(posicaoDaRetirada(antes.slice(indice + 1), resultado, mesmo), 0, item);
+  });
+  return resultado;
+}
+
+function posicaoDaRetirada<T>(
+  seguintes: readonly T[],
+  resultado: T[],
+  mesmo: (a: T, b: T) => boolean,
+): number {
+  const seguinte = seguintes.find((proximo) => resultado.some((atual) => mesmo(proximo, atual)));
+  return seguinte === undefined
+    ? resultado.length
+    : resultado.findIndex((atual) => mesmo(seguinte, atual));
+}
+
+function encontrarParte(parte: Parte, partes: Parte[]): Parte | undefined {
+  return partes.find((item) => item.tipo === parte.tipo && item.chave === parte.chave);
+}
+
+function compararParte(parte: Parte, anteriores: Parte[], atuais: Parte[]): DiferencaDasBancas[] {
+  const antes = encontrarParte(parte, anteriores);
+  const depois = encontrarParte(parte, atuais);
+  return [
+    ...compararBancas(parte, antes?.bancas ?? [], depois?.bancas ?? []),
+    ...compararRecursos(parte, antes?.recursos ?? [], depois?.recursos ?? []),
+  ];
+}
+
+function compararBancas(parte: Parte, antes: readonly Banca[], depois: readonly Banca[]) {
+  const ordenadas = reunirEmOrdem(
+    antes,
+    depois,
+    (primeira, segunda) => primeira.chave === segunda.chave,
+  );
+  return ordenadas.flatMap((banca) => diferencaDaBanca(parte, banca, antes, depois));
+}
+
+function diferencaDaBanca(
+  parte: Parte,
+  banca: Banca,
+  antes: readonly Banca[],
+  depois: readonly Banca[],
+): DiferencaDasBancas[] {
+  const anterior = antes.find((item) => item.chave === banca.chave);
+  const atual = depois.find((item) => item.chave === banca.chave);
+  if (!anterior || !atual)
+    return [{ parte, banca, estado: anterior ? 'retirada' : 'incluida', campos: [] }];
+  const campos = camposDaBanca(anterior, atual);
+  return campos.length ? [{ parte, banca: atual, estado: 'alterada', campos }] : [];
+}
+
+function camposDaBanca(anterior: Banca, atual: Banca): CampoAlterado[] {
+  return [
+    ...compararCampos(anterior, atual, CAMPOS_DA_BANCA),
+    ...compararCampos(
+      anterior.regraDeDeliberacao ?? {},
+      atual.regraDeDeliberacao ?? {},
+      CAMPOS_DA_REGRA,
+    ),
+  ];
+}
+
+function compararCampos<T extends object>(
+  antes: T,
+  depois: T,
+  campos: readonly (keyof T)[],
+): CampoAlterado[] {
+  return campos
+    .filter((campo) => !iguais(antes[campo], depois[campo]))
+    .map((campo) => ({
+      campo: String(campo),
+      antes: antes[campo],
+      depois: depois[campo],
+    }));
+}
+
+function iguais(antes: unknown, depois: unknown): boolean {
+  if (antes == null && depois == null) return true;
+  if (Array.isArray(antes) && Array.isArray(depois))
+    return JSON.stringify([...antes].sort()) === JSON.stringify([...depois].sort());
+  if (typeof antes === 'object' && typeof depois === 'object' && antes && depois)
+    return mesmaFaixa(antes, depois);
+  return antes === depois;
+}
+
+function mesmaFaixa(antes: object, depois: object): boolean {
+  if (!('minimo' in antes && 'maximo' in antes && 'minimo' in depois && 'maximo' in depois))
+    return false;
+  return antes.minimo === depois.minimo && antes.maximo === depois.maximo;
+}
+
+function compararRecursos(
+  parte: Parte,
+  antes: readonly Recurso[],
+  depois: readonly Recurso[],
+): DiferencaDasBancas[] {
+  return depois.flatMap((recurso, posicaoDoRecurso) => {
+    const anterior = antes[posicaoDoRecurso];
+    if (!anterior) return [];
+    const campos = compararParametros(anterior, recurso);
+    return campos.length ? [{ parte, estado: 'recurso' as const, posicaoDoRecurso, campos }] : [];
+  });
+}
+
+function compararParametros(antes: Recurso, depois: Recurso): CampoAlterado[] {
+  const anterior = parametros(antes);
+  const atual = parametros(depois);
+  return compararCampos(anterior, atual, Object.keys(anterior) as (keyof typeof anterior)[]);
+}

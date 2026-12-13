@@ -64,7 +64,7 @@
   <sel-carregar-configuracao-preparada />
   <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
   <sel-datas-da-retificacao [recusas]="publicacao.recusas()" [mostrarFaltas]="mostrarFaltas()" />
-  <sel-bancas-da-retificacao [recusasPorBanca]="publicacao.recusasDasBancas()" />
+  <sel-bancas-da-retificacao #bancas [recusasPorBanca]="publicacao.recusasDasBancas()" />
   <ui-falha-de-leitura
     titulo="Não foi possível conferir os resultados com recurso aberto"
     [leitura]="leituraDosPreliminares"
@@ -91,6 +91,7 @@
 </fieldset>
 <sel-resumo-das-datas-alteradas />
 <sel-resumo-das-exigencias-alteradas />
+<sel-resumo-das-bancas-alteradas (selecionado)="bancas.focarDiferenca($event)" />
 <sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" (descartar)="descartar()" />
 <sel-resumo-da-publicacao
   [recusasDasBancasRetiradas]="publicacao.recusasDasBancasRetiradas()"
@@ -139,7 +140,11 @@
   publicação. Confira a falha acima. } @default { Conferindo a permissão para publicar. } }
 </p>
 }
-<sel-confirmacao-da-retificacao [(visivel)]="confirmacaoVisivel" (confirmado)="publicar()" />
+<sel-confirmacao-da-retificacao
+  [(visivel)]="confirmacaoVisivel"
+  (confirmado)="publicar()"
+  (bancaSelecionada)="bancas.focarDiferenca($event)"
+/>
 } @if (processoAberto !== null) {
 <ui-confirm-dialog
   [(visible)]="descarteVisivel"
