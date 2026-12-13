@@ -32,7 +32,6 @@ import {
 } from './permissao-de-enviar-a-retificacao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
-
 import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
 import { MotivoEAtoDaRetificacaoComponent } from './motivo-e-ato-da-retificacao.component';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
@@ -40,6 +39,7 @@ import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.compon
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
 import { EnvioDaRetificacao } from './envio-da-retificacao.service';
+import { AnaliseDaRetificacao } from './analise-da-retificacao.service';
 import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
@@ -53,7 +53,6 @@ import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 import { focarPrimeiraRecusa } from './foco-da-primeira-recusa';
-
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
@@ -117,6 +116,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     LeituraDosAnexosDaVersaoVigente,
     AnexosDoEdital,
     EnvioDaRetificacao,
+    AnaliseDaRetificacao,
     PublicacaoDaRetificacao,
     PermissaoDeEnviarARetificacao,
     ReleituraDaRetificacao,
@@ -145,7 +145,6 @@ export class RetificacaoDoProcessoPage {
   });
   protected readonly leitura = inject(LeituraDaVersaoVigente);
   protected readonly edicao = inject(RetificacaoEmEdicao);
-
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   protected readonly permissao = inject(PermissaoDeEnviarARetificacao);
   protected readonly textoSemPermissao = TEXTO_SEM_PERMISSAO_DE_ENVIAR_A_RETIFICACAO;
@@ -160,12 +159,10 @@ export class RetificacaoDoProcessoPage {
     const estado = this.publicacao.envio.estado();
     return 'problema' in estado ? estado.problema : null;
   });
-
   protected readonly enderecoDaConsulta = computed(() => {
     const id = this.id();
     return id === null ? ['/processo-seletivo'] : ['/processo-seletivo', id];
   });
-
   private readonly falha = computed(() => {
     const estado = this.leitura.estado();
     return estado.estado === 'falha' ? estado : null;
@@ -188,7 +185,6 @@ export class RetificacaoDoProcessoPage {
     destino: () => this.host.nativeElement.querySelector('h1'),
     recusada: computed(() => this.recusa() !== null),
   });
-
   protected readonly leituraDosPreliminares = acompanharLeitura({
     falha: computed(
       () => this.preliminares.falha()?.detail ?? this.preliminares.falha()?.title ?? null,
@@ -197,14 +193,11 @@ export class RetificacaoDoProcessoPage {
     recarregar: () => this.preliminares.tentarDeNovo(),
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
-
   private readonly focoDoCicloPendente = signal(false);
-
   protected readonly processo = computed(() => {
     const estado = this.leitura.estado();
     return estado.estado === 'aberta' ? estado.processo : null;
   });
-
   protected readonly versao = computed(() => this.edicao.base()?.versao ?? null);
 
   private readonly retornoAConsulta = effect(() => {
@@ -342,7 +335,19 @@ export class RetificacaoDoProcessoPage {
       );
       return;
     }
-    this.confirmacaoVisivel.set(true);
+    void this.conferirAntesDePublicar();
+  }
+
+  private async conferirAntesDePublicar(): Promise<void> {
+    const corpo = this.publicacao.corpoDaAnalise();
+    const base = this.edicao.base();
+    if (!corpo || !base) return;
+    await this.publicacao.analise.conferir(base.id, corpo, base.etag);
+    const atual = this.publicacao.corpoDaAnalise();
+    const baseAtual = this.edicao.base();
+    if (!atual || !baseAtual || baseAtual.id !== base.id || baseAtual.etag !== base.etag) return;
+    if (this.publicacao.concluirAnalise(base.id, atual, base.etag))
+      this.confirmacaoVisivel.set(true);
   }
 
   protected readonly podeTentarPublicar = computed(
@@ -350,13 +355,20 @@ export class RetificacaoDoProcessoPage {
       this.permissao.podeEnviar() &&
       this.releitura.inclusoesEmConflito().length === 0 &&
       !this.publicacao.envio.bloqueiaEdicao() &&
+      !this.publicacao.analise.conferindo() &&
       this.publicacao.envio.estado().estado !== 'versaoMudou',
   );
 
   protected publicar(): void {
     const pedido = this.publicacao.pedido();
     const base = this.edicao.base();
-    if (this.permissao.podeEnviar() && pedido && base && this.publicacao.faltas().length === 0)
-      void this.publicacao.envio.enviar(base.id, pedido, base.etag);
+    const corpo = this.publicacao.corpoDaAnalise();
+    if (!this.permissao.podeEnviar() || !pedido || !base || !corpo) return;
+    if (this.publicacao.faltas().length) return;
+    if (!this.publicacao.analise.valida(base.id, corpo, base.etag)) {
+      void this.conferirAntesDePublicar();
+      return;
+    }
+    void this.publicacao.envio.enviar(base.id, pedido, base.etag);
   }
 }

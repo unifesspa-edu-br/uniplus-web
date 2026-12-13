@@ -15,6 +15,7 @@ import { faseDoServidor } from '../../wizard/shared/cronograma-do-servidor.testi
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
 import {
+  responderAnalise,
   PROCESSO_ID,
   comEtag,
   documentoDaVersao,
@@ -123,6 +124,8 @@ it.each([
   [...elemento.querySelectorAll('button')]
     .find((item) => item.textContent?.includes('Enviar retificação'))
     ?.click();
+  tela.detectChanges();
+  await responderAnalise(http);
   tela.detectChanges();
   expect(elemento.querySelector('dialog')?.textContent).toContain('Documento fictício');
   elemento.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
@@ -254,6 +257,7 @@ it('reconverte a inclusão após trocar a base com a seção fechada antes de en
   await atualizar(tela);
   expect(publicacao.conversao.faltas()).toEqual([]);
   publicar?.click();
+  await responderAnalise(http);
   tela.detectChanges();
   elemento.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
@@ -316,6 +320,8 @@ it('envia documentos e ciclo juntos e oferece foco para ambas as recusas', async
   [...elemento.querySelectorAll('button')]
     .find((botao) => botao.textContent?.includes('Enviar retificação'))
     ?.click();
+  tela.detectChanges();
+  await responderAnalise(http);
   tela.detectChanges();
   expect(elemento.querySelector('dialog')?.textContent).toContain('Documento fictício');
   expect(elemento.querySelector('dialog')?.textContent).toContain('Resultado fictício');

@@ -12,6 +12,7 @@ import { CiclosNovosDaRetificacao, identificadorDoCiclo } from './ciclos-novos-d
 import { pedidoDeRetificacao } from './preliminares.testing';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
+  responderAnalise,
   PROCESSO_ID,
   comEtag,
   documentoDaVersao,
@@ -318,6 +319,7 @@ describe('Ciclos na página', () => {
     [...tela.querySelectorAll('button')]
       .find((botao) => botao.textContent?.includes('Enviar retificação'))
       ?.click();
+    await responderAnalise(http);
     pagina.detectChanges();
     expect(tela.querySelector('dialog')?.textContent).toContain('Nenhum ciclo novo');
     publicacao.ciclos.marcar(primeiro, true);

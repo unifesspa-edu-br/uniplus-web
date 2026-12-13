@@ -64,6 +64,15 @@ export class EnvioDaRetificacao {
     await this.executar(this.envioGuardado);
   }
 
+  recusarConferencia(problema: ProblemDetails, pedido: PedidoDeRetificacao): void {
+    this.documentoEnviado.set(pedido.configuracao);
+    this.estadoInterno.set(
+      problema.status === 412
+        ? { estado: 'versaoMudou', problema, pedido }
+        : { estado: 'recusado', problema, pedido },
+    );
+  }
+
   reiniciar(): void {
     this.geracao++;
     this.envioGuardado = null;

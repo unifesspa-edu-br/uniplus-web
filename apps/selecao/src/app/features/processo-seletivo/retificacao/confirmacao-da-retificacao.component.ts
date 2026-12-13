@@ -28,6 +28,18 @@ import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
       confirmLabel="Enviar retificação"
       (confirmed)="confirmado.emit()"
     >
+      <p>
+        <strong
+          >A conferência não cobre o edital, o número do ato, os anexos nem o motivo: o envio
+          confere esses dados.</strong
+        >
+      </p>
+      <p>Partes alteradas:</p>
+      <ul class="u-list">
+        @for (parte of publicacao.analise.resultado()?.partesAlteradas ?? []; track $index) {
+          <li>{{ parte.nome }}</li>
+        }
+      </ul>
       @if (!preliminares.conferida()) {
         <p>A lista de resultados com recurso aberto não foi conferida.</p>
       }

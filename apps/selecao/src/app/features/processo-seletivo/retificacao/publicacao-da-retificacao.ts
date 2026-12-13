@@ -9,6 +9,11 @@ import { dadosDoCampo } from './campos-da-retificacao';
 import type { FaltaDoCampo } from './falta-do-campo';
 import { EnvioDaRetificacao } from './envio-da-retificacao.service';
 import {
+  AnaliseDaRetificacao,
+  problemaDaAnalise,
+  problemaDasRecusas,
+} from './analise-da-retificacao.service';
+import {
   CiclosNovosDaRetificacao,
   identidadeDoCiclo,
   identificadorDoCiclo,
@@ -35,6 +40,7 @@ export class PublicacaoDaRetificacao {
   readonly ato = inject(AtoDaRetificacaoEmEdicao);
   readonly arquivos = inject(ArquivosDaRetificacao);
   readonly envio = inject(EnvioDaRetificacao);
+  readonly analise = inject(AnaliseDaRetificacao);
   readonly ciclos = inject(CiclosNovosDaRetificacao);
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...this.edicao.faltasDasDatas(),
@@ -111,6 +117,31 @@ export class PublicacaoDaRetificacao {
       ...(ciclosNovos.length ? { ciclosNovos } : {}),
     };
   }
+  corpoDaAnalise() {
+    const pedido = this.pedido();
+    if (!pedido) return null;
+    const tipo = pedido.ato?.tipoAtoCodigo;
+    return {
+      configuracao: pedido.configuracao,
+      ciclosNovos: pedido.ciclosNovos ?? [],
+      ...periodoDaAnalise(pedido),
+      ...(tipo ? { ato: { tipoAtoCodigo: tipo } } : {}),
+    };
+  }
+  concluirAnalise(
+    id: string,
+    corpo: NonNullable<ReturnType<PublicacaoDaRetificacao['corpoDaAnalise']>>,
+    etag: string,
+  ): boolean {
+    const pedido = this.pedido();
+    if (!pedido || !this.analise.corresponde(id, corpo, etag)) return false;
+    const problema = this.analise.problema();
+    const resultado = this.analise.resultado();
+    if (problema) this.envio.recusarConferencia(problemaDaAnalise(problema), pedido);
+    else if (resultado?.errors.length)
+      this.envio.recusarConferencia(problemaDasRecusas(resultado), pedido);
+    return this.analise.valida(id, corpo, etag);
+  }
   cicloDaRecusa(campo: string): string | null {
     const indice = indiceDoCiclo(campo);
     const estado = this.envio.estado();
@@ -133,6 +164,17 @@ export class PublicacaoDaRetificacao {
     this.limpar();
     this.envio.reiniciar();
   }
+}
+
+function periodoDaAnalise(pedido: PedidoDeRetificacao) {
+  return {
+    ...(pedido.periodoInscricaoInicio == null
+      ? {}
+      : { periodoInscricaoInicio: pedido.periodoInscricaoInicio }),
+    ...(pedido.periodoInscricaoFim == null
+      ? {}
+      : { periodoInscricaoFim: pedido.periodoInscricaoFim }),
+  };
 }
 
 function temProblemaDaPublicacao(

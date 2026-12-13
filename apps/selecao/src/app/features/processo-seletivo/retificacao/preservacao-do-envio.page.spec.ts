@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
+  responderAnalise,
   PROCESSO_ID,
   comEtag,
   documentoDaVersao,
@@ -59,10 +60,12 @@ function preencher(): void {
   ]);
   fixture.detectChanges();
 }
-function confirmar(): void {
+async function confirmar(): Promise<void> {
   [...tela().querySelectorAll('button')]
     .find((botao) => botao.textContent?.includes('Enviar retificação'))
     ?.click();
+  fixture.detectChanges();
+  await responderAnalise(http);
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -102,7 +105,7 @@ it('preserva ato, arquivos e inclusões depois de 412', async () => {
   const edital = arquivos.edital.arquivos();
   const anexos = arquivos.novos.arquivos();
   const documento = edicao.documento();
-  confirmar();
+  await confirmar();
   pedido().flush(
     { title: 'Versão mudou', code: 'versao', status: 412 },
     { status: 412, statusText: 'Precondition Failed' },
@@ -118,7 +121,7 @@ it('preserva ato, arquivos e inclusões depois de 412', async () => {
 
 it('mantém o sucesso e apresenta a falha da releitura', async () => {
   preencher();
-  confirmar();
+  await confirmar();
   pedido().flush(null, { status: 204, statusText: 'No Content' });
   await atualizar();
   http

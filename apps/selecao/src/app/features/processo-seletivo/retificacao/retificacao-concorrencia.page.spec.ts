@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
+  responderAnalise,
   PROCESSO_ID,
   comEtag,
   documentoDaVersao,
@@ -80,8 +81,10 @@ function preencher(): void {
   ]);
   fixture.detectChanges();
 }
-function enviar(): void {
+async function enviar(): Promise<void> {
   botao('Enviar retificação')?.click();
+  fixture.detectChanges();
+  await responderAnalise(http);
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -176,7 +179,7 @@ function conferirRecusaNoCampo(): void {
 
 async function enviarComConflito(comRecusa: boolean, todos = false): Promise<void> {
   preencher();
-  enviar();
+  await enviar();
   responderConflito(comRecusa, todos);
   await atualizar();
 }
@@ -279,7 +282,7 @@ describe('Concorrência na retificação', () => {
   ])('apresenta a recusa 409 %s e oferece releitura quando necessário', async (codigo, mudou) => {
     await abrir();
     preencher();
-    enviar();
+    await enviar();
     const falha = { ...problema(409), code: codigo, type: `https://exemplo.org/${codigo}` };
     http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`).flush(falha, {
       status: 409,
