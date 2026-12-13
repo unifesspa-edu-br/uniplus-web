@@ -9,7 +9,8 @@ function tipoCompativel(valor: unknown, tipo: EsquemaDoDocumento['type']): boole
   if (tipo === 'array') return Array.isArray(valor);
   if (tipo === 'object')
     return valor !== null && typeof valor === 'object' && !Array.isArray(valor);
-  return !Array.isArray(valor) && (valor === null || typeof valor !== 'object');
+  if (tipo === 'integer') return typeof valor === 'number' && Number.isInteger(valor);
+  return typeof valor === tipo;
 }
 
 function camposCompativeis(valor: unknown, forma: EsquemaDoDocumento): boolean {
@@ -41,3 +42,14 @@ function corresponde(valor: unknown, forma: EsquemaDoDocumento): boolean {
 export function formaLegivel(valor: unknown): boolean {
   return corresponde(valor, formas['DocumentoDaConfiguracao']);
 }
+
+export function partesLegiveis(documento: Documento): Documento {
+  const propriedades = formas['DocumentoDaConfiguracao'].properties ?? {};
+  return Object.fromEntries(
+    Object.entries(documento).filter(([nome, valor]) =>
+      propriedades[nome] ? corresponde(valor, propriedades[nome]) : true,
+    ),
+  );
+}
+
+type Documento = import('@uniplus/shared-data/selecao').DocumentoDaConfiguracao;

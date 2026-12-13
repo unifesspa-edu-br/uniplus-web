@@ -2,7 +2,7 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { chavesRepetidas } from './chaves-repetidas';
 import { referenciasNaoResolvidas } from './referencias-nao-resolvidas';
 import { formatoCompativel } from './formato-compativel';
-import { formaLegivel } from './forma-legivel';
+import { formaLegivel, partesLegiveis } from './forma-legivel';
 import { conflitosComEdicao } from './conflitos-com-edicao';
 import { incorporarPartes } from './partes-incorporadas';
 import type { Inclusoes } from './partes-incorporadas';
@@ -24,7 +24,7 @@ export function incorporarConfiguracaoPreparada(
   try {
     const formatoInvalido = !preparada || !formatoCompativel(preparada);
     if (!formaLegivel(preparada) || !formaLegivel(base) || !formaLegivel(edicao)) {
-      return recusarEstruturaInvalida(formatoInvalido);
+      return recusarEstruturaInvalida(base, edicao, preparada, formatoInvalido);
     }
     return incorporarDocumentoLegivel(base, edicao, preparada);
   } catch {
@@ -32,13 +32,44 @@ export function incorporarConfiguracaoPreparada(
   }
 }
 
-function recusarEstruturaInvalida(formatoInvalido: boolean): ResultadoDaIncorporacao {
-  return {
-    recusas: [
-      ...(formatoInvalido ? ['Formato ou versão incompatível.'] : []),
-      'O documento possui estrutura inválida.',
-    ],
-  };
+function recusarEstruturaInvalida(
+  base: DocumentoDaConfiguracao,
+  edicao: DocumentoDaConfiguracao,
+  preparada: DocumentoDaConfiguracao,
+  formatoInvalido: boolean,
+): ResultadoDaIncorporacao {
+  const partes = preparada && typeof preparada === 'object' ? partesLegiveis(preparada) : {};
+  const recusas = formatoInvalido ? ['Formato ou versão incompatível.'] : [];
+  const identidadeInvalida = identidadeDiferente(base ?? {}, preparada ?? {});
+  if (identidadeInvalida) recusas.push('O documento pertence a outro processo.');
+  recusas.push('O documento possui estrutura inválida.');
+  recusas.push(...chavesRepetidas(partes).map(() => 'O documento contém chave repetida.'));
+  recusas.push(...recusasDasPartesLegiveis(base, edicao, preparada, partes));
+  return { recusas };
+}
+
+const partesComVinculos = [
+  'cronograma',
+  'etapas',
+  'formularios',
+  'documentosExigidos',
+  'motivosDeDecisao',
+];
+
+function recusasDasPartesLegiveis(
+  base: DocumentoDaConfiguracao,
+  edicao: DocumentoDaConfiguracao,
+  preparada: DocumentoDaConfiguracao,
+  partes: DocumentoDaConfiguracao,
+): string[] {
+  if (!formaLegivel(base) || !formaLegivel(edicao) || typeof preparada !== 'object') return [];
+  if (!preparada) return [];
+  if (partesComVinculos.some((nome) => nome in preparada && !(nome in partes))) return [];
+  const incorporacao = incorporarPartes(edicao, partes);
+  return [
+    ...recusasDeReferencia(incorporacao.inclusoes, incorporacao.documento),
+    ...conflitosComEdicao(base, edicao, incorporarPartes(base, partes).inclusoes),
+  ];
 }
 
 function incorporarDocumentoLegivel(
@@ -48,7 +79,7 @@ function incorporarDocumentoLegivel(
 ): ResultadoDaIncorporacao {
   const incorporacao = incorporarPartes(edicao, preparada);
   const recusas = reunirRecusas(base, preparada, incorporacao.documento, incorporacao.inclusoes);
-  recusas.push(...conflitosComEdicao(base, edicao, preparada));
+  recusas.push(...conflitosComEdicao(base, edicao, incorporarPartes(base, preparada).inclusoes));
   if (recusas.length) return { recusas };
   return resultadoAceito(base, preparada, incorporacao);
 }
@@ -71,7 +102,7 @@ function identidadeDiferente(
 ): boolean {
   const anterior = base.identificacao?.identificadorLegivel;
   const recebida = preparada.identificacao?.identificadorLegivel;
-  return anterior !== undefined && recebida !== undefined && anterior !== recebida;
+  return typeof anterior === 'string' && typeof recebida === 'string' && anterior !== recebida;
 }
 
 function reunirRecusas(

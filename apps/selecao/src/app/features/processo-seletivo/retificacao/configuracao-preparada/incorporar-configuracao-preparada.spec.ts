@@ -202,3 +202,63 @@ it('isola o resultado da base e da edição', () => {
   expect(base.etapas?.[0].chave).toBe('base');
   expect(edicao.etapas?.[0].chave).toBe('base');
 });
+
+it.each([
+  { etapas: [{ chave: 123 }] },
+  { etapas: [{ chave: 'nova', faseChave: 123 }] },
+  { etapas: [{ chave: 'nova', peso: 'dez' }] },
+  { formularios: [{ codigo: 'NOVO', obrigatorio: 'sim' }] },
+])('recusa tipo primitivo incompatível em %o', (partes) => {
+  const preparada = documento(partes as unknown as Partial<DocumentoDaConfiguracao>);
+  expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+    recusas: ['O documento possui estrutura inválida.'],
+  });
+});
+
+it('soma identidade, formato e duplicidade legíveis à estrutura inválida', () => {
+  const base = documento({ identificacao: { identificadorLegivel: 'um' } });
+  const preparada = documento({
+    formato: 'outro',
+    identificacao: { identificadorLegivel: 'outro' },
+    etapas: {},
+    formularios: [{ codigo: 'IGUAL' }, { codigo: 'IGUAL' }],
+  } as unknown as Partial<DocumentoDaConfiguracao>);
+  expect(incorporarConfiguracaoPreparada(base, preparada)).toEqual({
+    recusas: [
+      'Formato ou versão incompatível.',
+      'O documento pertence a outro processo.',
+      'O documento possui estrutura inválida.',
+      'O documento contém chave repetida.',
+    ],
+  });
+});
+
+it('soma referência ausente quando a parte ilegível é independente', () => {
+  const preparada = documento({
+    identificacao: { nome: 123 },
+    etapas: [{ chave: 'nova', faseChave: 'ausente' }],
+  } as unknown as Partial<DocumentoDaConfiguracao>);
+  expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+    recusas: [
+      'O documento possui estrutura inválida.',
+      'O documento contém referência não encontrada.',
+    ],
+  });
+});
+
+it('recusa conflito em banca incorporável, mas aceita coincidência em fase publicada', () => {
+  const fase = { chave: 'publicada', tipoFaseCodigo: 'ANALISE', noMesmoMomentoDaAnterior: false };
+  const banca = { chave: 'editada', tipoBancaCodigo: 'ANALISE' };
+  const base = documento({ cronograma: { fases: [fase] } });
+  const edicao = documento({
+    cronograma: { fases: [fase, { ...fase, chave: 'edicao', bancasRequeridas: [banca] }] },
+  });
+  const descartada = documento({ cronograma: { fases: [{ ...fase, bancasRequeridas: [banca] }] } });
+  const incorporavel = documento({
+    cronograma: { fases: [{ ...fase, chave: 'nova', bancasRequeridas: [banca] }] },
+  });
+  expect('documento' in incorporar(base, edicao, descartada)).toBe(true);
+  expect(incorporar(base, edicao, incorporavel)).toEqual({
+    recusas: ['O documento contém chave em conflito com a edição.'],
+  });
+});

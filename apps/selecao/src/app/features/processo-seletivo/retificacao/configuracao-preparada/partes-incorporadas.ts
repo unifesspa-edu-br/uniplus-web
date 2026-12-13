@@ -107,9 +107,9 @@ export function incorporarPartes(
   preparada: Documento,
 ): { documento: Documento; incorporado: string[]; inclusoes: Inclusoes } {
   const { fases, etapas, pertence } = locaisNovos(base, preparada);
-  const codigos = codigosDeFormulario([...fases, ...etapas]);
-  const formularios = formulariosNovos(base, preparada, pertence, codigos);
   const { exigencias, regras } = documentosNovos(base, preparada, pertence);
+  const codigos = codigosDeFormulario([...fases, ...etapas, ...exigencias]);
+  const formularios = formulariosNovos(base, preparada, pertence, codigos);
   const motivos = (preparada.motivosDeDecisao ?? []).filter(pertence);
   const inclusoes = { fases, etapas, formularios, exigencias, regras, motivos };
   return composicaoDasInclusoes(base, inclusoes);

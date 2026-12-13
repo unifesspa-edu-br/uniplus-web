@@ -1,4 +1,5 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import type { Inclusoes } from './partes-incorporadas';
 
 type Documento = DocumentoDaConfiguracao;
 
@@ -15,14 +16,23 @@ function chaves(documento: Documento): string[][] {
   ];
 }
 
+function chavesDasInclusoes(inclusoes: Inclusoes): string[][] {
+  return chaves({
+    cronograma: { fases: inclusoes.fases },
+    etapas: inclusoes.etapas,
+    formularios: inclusoes.formularios,
+    documentosExigidos: { exigencias: inclusoes.exigencias },
+  });
+}
+
 export function conflitosComEdicao(
   base: Documento,
   edicao: Documento,
-  preparada: Documento,
+  inclusoes: Inclusoes,
 ): string[] {
   const publicadas = chaves(base);
   const editadas = chaves(edicao);
-  return chaves(preparada).flatMap((grupo, indice) =>
+  return chavesDasInclusoes(inclusoes).flatMap((grupo, indice) =>
     grupo
       .filter((chave) => editadas[indice].includes(chave) && !publicadas[indice].includes(chave))
       .map(() => 'O documento contém chave em conflito com a edição.'),
