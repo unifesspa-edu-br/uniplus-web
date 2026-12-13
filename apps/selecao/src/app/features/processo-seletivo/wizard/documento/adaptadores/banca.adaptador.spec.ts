@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { ModoDeDeliberacao } from '@uniplus/shared-data/selecao';
+import { regraNova } from '../../shared/deliberacao/regra-de-deliberacao';
+import { bancaParaDocumento, bancaParaModelo } from './banca.adaptador';
+
+const banca = {
+  chave: 'banca-1',
+  tipoBancaCodigo: 'TIPO',
+  regraDeDeliberacao: { integrantes: 3, suplentes: 2, quorum: 2, temVicePresidente: true },
+};
+const regra = {
+  ...regraNova(ModoDeDeliberacao.COLEGIADA_COM_VOTACAO),
+  suplentes: '',
+};
+
+describe('adaptador da banca sem modo anterior', () => {
+  it('nao registra uma lista de modalidades vazia quando ela estava ausente', () => {
+    const atual = { chave: 'banca-2', tipoBancaCodigo: 'TIPO' };
+    const resultado = bancaParaDocumento(atual, {
+      ...bancaParaModelo(atual),
+      modalidadesDaConvocacao: [],
+    });
+    expect(resultado).toEqual(atual);
+  });
+
+  it('preserva valores preenchidos ao escolher o modo com campos vazios', () => {
+    expect(bancaParaModelo(banca).regraDeDeliberacao).toBeNull();
+    const resultado = bancaParaDocumento(banca, {
+      ...bancaParaModelo(banca),
+      regraDeDeliberacao: regra,
+    });
+    expect(resultado.regraDeDeliberacao).toEqual({
+      ...banca.regraDeDeliberacao,
+      modo: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO,
+    });
+  });
+
+  it('preserva integrantes ao escolher o modo com a regra inicial da tela', () => {
+    const resultado = bancaParaDocumento(banca, {
+      ...bancaParaModelo(banca),
+      regraDeDeliberacao: regraNova(ModoDeDeliberacao.COLEGIADA_COM_VOTACAO),
+    });
+    expect(resultado.regraDeDeliberacao).toMatchObject({ integrantes: 3, suplentes: 0, quorum: 2 });
+  });
+
+  it('grava valores digitados e remove valores apagados depois da escolha do modo', () => {
+    const escolhida = bancaParaDocumento(banca, {
+      ...bancaParaModelo(banca),
+      regraDeDeliberacao: { ...regra, integrantes: '5', suplentes: '1', quorum: '4' },
+    });
+    expect(escolhida.regraDeDeliberacao).toMatchObject({ integrantes: 5, suplentes: 1, quorum: 4 });
+    const modelo = bancaParaModelo(escolhida);
+    if (!modelo.regraDeDeliberacao) throw new Error('Regra ausente');
+    const apagada = bancaParaDocumento(escolhida, {
+      ...modelo,
+      regraDeDeliberacao: {
+        ...modelo.regraDeDeliberacao,
+        integrantes: '',
+        suplentes: '',
+        quorum: '',
+      },
+    });
+    expect(apagada.regraDeDeliberacao).not.toHaveProperty('integrantes');
+    expect(apagada.regraDeDeliberacao).not.toHaveProperty('suplentes');
+    expect(apagada.regraDeDeliberacao).not.toHaveProperty('quorum');
+  });
+});
