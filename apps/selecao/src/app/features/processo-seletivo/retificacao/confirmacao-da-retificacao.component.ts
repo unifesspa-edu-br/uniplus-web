@@ -106,18 +106,23 @@ export class ConfirmacaoDaRetificacaoComponent {
   }
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   protected readonly partesAlteradas = computed(() => {
-    const partes = this.publicacao.analise.resultado()?.partesAlteradas ?? [];
+    const partes = this.partesDaAnalise();
     return partes.map((parte) => ({
       nome: parte.nome,
       datas: this.publicacao.alteracoes().filter((data) => pertenceAParte(parte.ponteiro, data)),
     }));
   });
   protected readonly datasSemParte = computed(() => {
-    const partes = this.publicacao.analise.resultado()?.partesAlteradas ?? [];
+    const partes = this.partesDaAnalise();
     return this.publicacao
       .alteracoes()
       .filter((data) => !partes.some((parte) => pertenceAParte(parte.ponteiro, data)));
   });
+  private partesDaAnalise() {
+    return this.publicacao.analiseAtual()
+      ? (this.publicacao.analise.resultado()?.partesAlteradas ?? [])
+      : [];
+  }
   private readonly edicao = inject(RetificacaoEmEdicao);
   protected haFormularioRetirado(): boolean {
     const base = this.edicao.base()?.documento;

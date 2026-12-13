@@ -76,6 +76,19 @@ export class DatasDaRetificacaoComponent {
     return faseEmConsulta(this.andamento, etapa?.faseChave ?? '', this.edicao.base()?.documento);
   }
 
+  protected inicioFixo(parte: DatasDaParte): boolean {
+    if (parte.parte !== 'fase') return false;
+    const base = this.edicao.base()?.documento;
+    if (
+      !base ||
+      !listarDatas(base).some((item) => item.parte === parte.parte && item.chave === parte.chave)
+    )
+      return false;
+    const chave = parte.chave;
+    if (faseEmConsulta(this.andamento, chave, base)) return true;
+    return this.andamento?.andamentoDasFases?.().get(chave) === 'EM_ANDAMENTO';
+  }
+
   protected retirarDatas(parte: DatasDaParte): void {
     if (!this.consulta(parte)) this.edicao.aplicar(retirarDatasDaEtapa(parte.chave));
   }

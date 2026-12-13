@@ -79,6 +79,11 @@ export class PublicacaoDaRetificacao {
   readonly envio = inject(EnvioDaRetificacao);
   readonly analise = inject(AnaliseDaRetificacao);
   readonly ciclos = inject(CiclosNovosDaRetificacao);
+  readonly analiseAtual = computed(() => {
+    const base = this.edicao.base();
+    const corpo = this.corpoDaAnalise();
+    return !!base && !!corpo && this.analise.corresponde(base.id, corpo, base.etag);
+  });
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...this.edicao.faltasDasDatas(),
     ...this.conversao.faltas(),

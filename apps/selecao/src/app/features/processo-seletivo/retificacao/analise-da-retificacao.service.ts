@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class AnaliseDaRetificacao {
   private readonly api = inject(RetificacaoDoProcessoApi);
-  private impressao: string | null = null;
+  private readonly impressao = signal<string | null>(null);
   private geracao = 0;
   readonly conferindo = signal(false);
   readonly resultado = signal<AnaliseDaRetificacaoResponse | null>(null);
@@ -28,13 +28,13 @@ export class AnaliseDaRetificacao {
   }
 
   corresponde(id: string, corpo: AnaliseDaRetificacaoRequest, etag: string): boolean {
-    return this.impressao === JSON.stringify([id, corpo, etag]);
+    return this.impressao() === JSON.stringify([id, corpo, etag]);
   }
 
   async conferir(id: string, corpo: AnaliseDaRetificacaoRequest, etag: string): Promise<void> {
     const geracao = ++this.geracao;
     const copia = structuredClone(corpo);
-    this.impressao = JSON.stringify([id, copia, etag]);
+    this.impressao.set(JSON.stringify([id, copia, etag]));
     this.iniciar();
     try {
       const resposta = await firstValueFrom(this.api.analisar(id, copia, etag));

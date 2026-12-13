@@ -53,13 +53,16 @@
                 type="datetime-local"
                 step="1"
                 [id]="identificador(parte, campo)"
+                [readOnly]="campo === 'inicio' && inicioFixo(parte)"
                 [attr.data-ordem-da-recusa]="
                   recusasEm(ponteiro(parte) + '/' + campo)[0]?.ordem ?? null
                 "
                 selDataDigitada
                 [formControl]="parte.grupo.controls[campo]"
                 [attr.aria-describedby]="
-                  recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
+                  (campo === 'inicio' && inicioFixo(parte)) ||
+                  recusasEm(ponteiro(parte) + '/' + campo).length ||
+                  faltasEm(parte, campo).length
                     ? identificador(parte, campo) + '-recusas'
                     : null
                 "
@@ -70,6 +73,9 @@
                 "
               />
               <div [id]="identificador(parte, campo) + '-recusas'">
+                @if (campo === 'inicio' && inicioFixo(parte)) {
+                  <p>O início de uma fase que já começou não muda.</p>
+                }
                 <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />
                 @for (falta of faltasEm(parte, campo); track $index) {
                   <p class="field__error">{{ falta.mensagem }}</p>

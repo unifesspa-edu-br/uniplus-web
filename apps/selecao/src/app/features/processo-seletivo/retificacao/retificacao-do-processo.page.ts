@@ -144,7 +144,8 @@ export class RetificacaoDoProcessoPage {
     return (
       [...this.publicacao.recusasDasBancas().values()].some(
         (recusas) => recusas[0]?.ordem === primeira.ordem,
-      ) && this.haRecusaDeBancaPresente()
+      ) &&
+      !this.publicacao.recusasDasBancasRetiradas().some((recusa) => recusa.ordem === primeira.ordem)
     );
   });
   protected readonly leitura = inject(LeituraDaVersaoVigente);
@@ -159,7 +160,7 @@ export class RetificacaoDoProcessoPage {
   protected readonly envioConcluido = signal(false);
   protected readonly confirmacaoVisivel = signal(false);
   protected readonly problemaDaAnalise = computed(() => {
-    const problema = this.publicacao.analise.problema();
+    const problema = this.publicacao.analiseAtual() ? this.publicacao.analise.problema() : null;
     return problema ? problemaDaAnalise(problema) : null;
   });
   protected readonly descarteVisivel = signal(false);
@@ -324,13 +325,6 @@ export class RetificacaoDoProcessoPage {
     const campo = dados && this.host.nativeElement.querySelector<HTMLElement>(`#${dados.id}`);
     campo?.focus();
     return !!campo;
-  }
-  private haRecusaDeBancaPresente(): boolean {
-    const recusas = [...this.publicacao.recusasDasBancas().values()];
-    const retiradas = this.publicacao.recusasDasBancasRetiradas();
-    return recusas
-      .flat()
-      .some((recusa) => !retiradas.some((retirada) => retirada.ordem === recusa.ordem));
   }
   private focarRecusa(recusaSoDaLista: boolean): void {
     if (recusaSoDaLista && !this.focoDoCicloPendente()) return;
