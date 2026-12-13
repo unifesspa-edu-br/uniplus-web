@@ -30,6 +30,9 @@ import {
 } from '../retificacao.testing';
 import { VersoesAnteriores } from './versoes-anteriores.service';
 import { ExigenciasNovasDaRetificacaoComponent } from './exigencias-novas-da-retificacao.component';
+import { ResumoDasExigenciasAlteradasComponent } from './resumo-das-exigencias-alteradas.component';
+import { faseEmConsulta } from '../consulta-da-fase';
+import { fasesDaRetificacao } from '../fases-da-retificacao';
 
 function montar(tipoPublicado = 'OUTRO', andamento = 'EM_ANDAMENTO') {
   const processo = dtoComCronograma({
@@ -106,7 +109,76 @@ function incluirFaseNaEdicao(edicao: RetificacaoEmEdicao): void {
   edicao.aplicar(() => base.documento);
 }
 
+const faseNova = {
+  chave: 'nova',
+  tipoFaseCodigo: 'HABILITACAO',
+  tipoFaseNome: 'Habilitação',
+  noMesmoMomentoDaAnterior: false,
+};
+
+function acrescentarFaseNova(edicao: RetificacaoEmEdicao): void {
+  edicao.aplicar((documento) => ({
+    ...documento,
+    cronograma: {
+      fases: [...(documento.cronograma?.fases ?? []), faseNova],
+    },
+  }));
+}
+
+function incluirDocumentoNaFaseNova(tela: ReturnType<typeof montar>['tela']): void {
+  tela.debugElement.injector.get(FaseEmEdicao).faseAberta.set('nova');
+  tela.detectChanges();
+  const editor = tela.debugElement.query(By.directive(DocumentosDaFaseComponent))
+    .componentInstance as DocumentosDaFaseComponent;
+  editor.escolherDocumento(TIPOS_DOCUMENTO[0].id);
+  editor.acrescentarDocumento();
+  tela.detectChanges();
+}
+
+function conferirConsultaDasFases(edicao: RetificacaoEmEdicao): void {
+  const base = edicao.base()?.documento;
+  if (!base) throw new Error('Base ausente');
+  const leitura = TestBed.inject(LeituraDaVersaoVigente);
+  expect(faseEmConsulta(leitura, 'fase', base)).toBe(true);
+  expect(faseEmConsulta(leitura, 'nova', base)).toBe(false);
+}
+
 describe('Editor de exigências novas da retificação', () => {
+  it('inclui exigência da fase nova no documento e no resumo', () => {
+    const { tela, edicao } = montar();
+    acrescentarFaseNova(edicao);
+    tela.detectChanges();
+    incluirDocumentoNaFaseNova(tela);
+    expect(edicao.documento()?.documentosExigidos?.exigencias?.[1].faseChave).toBe('nova');
+    const resumo = TestBed.createComponent(ResumoDasExigenciasAlteradasComponent);
+    resumo.detectChanges();
+    expect(resumo.nativeElement.textContent).toContain('Habilitação');
+  });
+
+  it('usa as mesmas fases no seletor, na consulta e no resumo', () => {
+    const { tela, edicao } = montar('OUTRO', 'CONCLUIDA');
+    acrescentarFaseNova(edicao);
+    tela.detectChanges();
+    const base = edicao.base()?.documento;
+    if (!base) throw new Error('Base ausente');
+    const fases = fasesDaRetificacao(base, edicao.documento());
+    const opcoes = [...tela.nativeElement.querySelectorAll('select option')].slice(1);
+    expect(opcoes.map((item) => (item as HTMLOptionElement).textContent?.trim())).toEqual(
+      fases.map((fase) => fase.tipoFaseNome ?? fase.tipoFaseCodigo ?? fase.chave),
+    );
+    conferirConsultaDasFases(edicao);
+    expect(edicao.contextoDoNomeDasExigencias().fases).toEqual(fases);
+  });
+  it('oferece a fase nova junto da publicada na ordem do documento', () => {
+    const { tela, edicao } = montar();
+    acrescentarFaseNova(edicao);
+    tela.detectChanges();
+    const opcoes = [...tela.nativeElement.querySelectorAll('select option')].map((opcao) =>
+      (opcao as HTMLOptionElement).textContent?.trim(),
+    );
+    expect(opcoes).toEqual(['Selecione uma fase', 'HOMOLOGACAO_INSCRICOES', 'Habilitação']);
+  });
+
   it('permite incluir exigência em fase nova sem andamento', () => {
     const { tela, edicao } = montar('OUTRO', 'ausente');
     vi.spyOn(TestBed.inject(LeituraDaVersaoVigente), 'andamentoConhecido').mockReturnValue(false);

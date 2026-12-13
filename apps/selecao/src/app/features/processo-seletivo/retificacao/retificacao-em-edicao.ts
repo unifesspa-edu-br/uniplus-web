@@ -1,4 +1,5 @@
 import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
+import { fasesDaRetificacao } from './fases-da-retificacao';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -338,7 +339,7 @@ function contextoDosNomes(
   anteriores: readonly DocumentoDaConfiguracaoExigencia[],
 ) {
   return acrescentarExigenciasAoContexto(
-    { fases: base?.cronograma?.fases ?? [], exigencias: exigenciasDe(base) },
+    { fases: fasesDaRetificacao(base, editado), exigencias: exigenciasDe(base) },
     [...exigenciasDe(editado), ...anteriores],
   );
 }
