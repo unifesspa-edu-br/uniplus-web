@@ -1,4 +1,5 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
 import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 
 type Documento = DocumentoDaConfiguracao;
@@ -21,26 +22,8 @@ const PARTES: readonly [Parte, string][] = [
   ['manifestacaoDeInteresse', 'Manifestação de interesse'],
 ];
 
-const CAMPOS_DESCRITIVOS = [
-  'id',
-  'tipoFaseNome',
-  'unidadeResponsavelNome',
-  'unidadeResponsavelSigla',
-  'modeloOrigemCodigo',
-  'modeloOrigemNome',
-];
-
-function camposDaComparacao(valor: unknown): unknown {
-  if (Array.isArray(valor)) return valor.map(camposDaComparacao);
-  if (valor === null || typeof valor !== 'object') return valor;
-  const campos = Object.entries(valor).filter(
-    ([nome]) => !CAMPOS_DESCRITIVOS.includes(nome) && !nome.endsWith('Rotulo'),
-  );
-  return Object.fromEntries(campos.map(([nome, campo]) => [nome, camposDaComparacao(campo)]));
-}
-
 function diferente(anterior: unknown, recebido: unknown): boolean {
-  return versoesDiferentes(camposDaComparacao(anterior), camposDaComparacao(recebido));
+  return versoesDiferentes(anterior, recebido);
 }
 
 function alteradas<T>(
@@ -84,6 +67,8 @@ function documentosAlterados(base: Documento, preparada: Documento): string[] {
 }
 
 export function partesDeixadasDeFora(base: Documento, preparada: Documento): string[] {
+  base = semCamposSomenteDeLeitura(base);
+  preparada = semCamposSomenteDeLeitura(preparada);
   const partes = PARTES.flatMap(([campo, nome]) =>
     preparada[campo] !== undefined && diferente(base[campo], preparada[campo]) ? [nome] : [],
   );
