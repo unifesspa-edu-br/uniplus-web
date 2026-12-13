@@ -33,6 +33,7 @@ const documento = {
   tamanhoMaximoBytes: 2097152,
   quantidadeMinima: 1,
   arquivos: [],
+  acoes: { podeEnviarArquivo: true },
 };
 const avaliacaoComDocumentos = {
   ...avaliacao,
