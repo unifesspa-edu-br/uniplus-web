@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  ElementRef,
+  Injector,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import {
   fornecerVocabularioDeTiposDeDecisao,
   VOCABULARIO_DE_TIPOS_DE_DECISAO,
@@ -11,6 +23,7 @@ import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cro
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { VocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retificacao.component';
 
 @Component({
@@ -26,7 +39,14 @@ import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retifi
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="retificacao-bancas-titulo">
-      <h2 id="retificacao-bancas-titulo" class="form-section__title">Bancas e recurso</h2>
+      <div role="status" aria-live="polite">
+        @if (recusasPorBanca().size) {
+          Há recusas nas bancas.
+        }
+      </div>
+      <h2 tabindex="-1" id="retificacao-bancas-titulo" class="form-section__title">
+        Bancas e recurso
+      </h2>
       <button
         type="button"
         class="btn btn--secondary"
@@ -46,6 +66,7 @@ import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retifi
           }
           @for (fase of fases(); track $index) {
             <sel-parte-de-bancas-da-retificacao
+              [recusasPorBanca]="recusasPorBanca()"
               [fase]="fase"
               [catalogo]="motivos()"
               [catalogoCarregado]="motivosCarregados()"
@@ -53,6 +74,7 @@ import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retifi
           }
           @for (etapa of etapas(); track $index) {
             <sel-parte-de-bancas-da-retificacao
+              [recusasPorBanca]="recusasPorBanca()"
               [etapa]="etapa"
               [catalogo]="motivos()"
               [catalogoCarregado]="motivosCarregados()"
@@ -70,7 +92,10 @@ import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retifi
   `,
 })
 export class BancasDaRetificacaoComponent {
+  readonly recusasPorBanca = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly bancas = inject(CatalogoDeBancas);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   private readonly recursos = inject(CatalogoDasOpcoesDoRecurso);
@@ -116,6 +141,31 @@ export class BancasDaRetificacaoComponent {
   );
 
   private iniciou = false;
+
+  constructor() {
+    effect(() => {
+      const recusas = this.recusasPorBanca();
+      if (!recusas.size) return;
+      this.aberta.set(true);
+      if (!this.iniciou) {
+        this.iniciou = true;
+        untracked(() => this.carregarCatalogos());
+      }
+      afterNextRender(() => this.focarPrimeiraRecusa(recusas), { injector: this.injector });
+    });
+  }
+
+  private focarPrimeiraRecusa(recusas: ReadonlyMap<string, readonly RecusaOrdenada[]>): void {
+    const elementos = this.elemento.nativeElement.querySelectorAll<HTMLElement>(
+      'sel-recusas-do-campo[data-chave-da-banca]',
+    );
+    const primeiro = [...elementos].sort(
+      (primeiro, segundo) =>
+        (recusas.get(primeiro.dataset['chaveDaBanca'] ?? '')?.[0]?.ordem ?? Infinity) -
+        (recusas.get(segundo.dataset['chaveDaBanca'] ?? '')?.[0]?.ordem ?? Infinity),
+    )[0];
+    primeiro?.focus();
+  }
 
   protected alternar(): void {
     this.aberta.update((aberta) => !aberta);

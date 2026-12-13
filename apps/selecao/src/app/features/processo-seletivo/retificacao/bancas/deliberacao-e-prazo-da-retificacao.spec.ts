@@ -11,6 +11,8 @@ import { provideTiposDeDecisaoDaApi } from '../../wizard/shared/decisoes-da-fase
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
+import { recusasDoProblema } from '@uniplus/shared-core/http';
+import { recusasDasBancasNoDocumento } from './recusas-das-bancas-no-documento';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { BancasDaRetificacaoComponent } from './bancas-da-retificacao.component';
 import { comRegra, comRecurso } from './controles-da-retificacao.testing';
@@ -250,10 +252,61 @@ describe('Deliberação pela tela', () => {
       ...base.cronograma?.fases?.[0].bancasRequeridas?.[0].regraDeDeliberacao,
       integrantes: 6,
     });
-    const esperado = structuredClone(base);
-    const regra = esperado.cronograma?.fases?.[0].bancasRequeridas?.[0].regraDeDeliberacao;
-    if (!regra) throw new Error('Regra ausente');
-    regra.integrantes = 6;
-    expect(edicao.documento()).toEqual(esperado);
+    expect(edicao.documento()).toEqual(documentoComIntegrantes(base));
   });
 });
+
+const problemaDeBanca = {
+  code: 'recusa',
+  title: 'Falha',
+  status: 422,
+  type: 'about:blank',
+  traceId: '',
+};
+
+function mapaDeRecusas(mensagem: string) {
+  const field = '/cronograma/fases/0/bancasRequeridas/0/integrantes';
+  const errors = [{ field, code: 'erro', message: mensagem }];
+  const recusas = recusasDoProblema({ ...problemaDeBanca, errors }).deCampo;
+  return recusasDasBancasNoDocumento(recusas, documento, 'Falha');
+}
+
+describe('Foco nas recusas das bancas', () => {
+  it('reabre a seção e foca a primeira recusa quando chega outra resposta', () => {
+    const { tela } = montar();
+    const raiz: HTMLElement = tela.nativeElement;
+    document.body.appendChild(raiz);
+    tela.componentRef.setInput('recusasPorBanca', mapaDeRecusas('Primeira'));
+    tela.detectChanges();
+    fecharBancas(tela, raiz);
+    tela.componentRef.setInput('recusasPorBanca', mapaDeRecusas('Nova recusa'));
+    tela.detectChanges();
+    const recusa = raiz.querySelector<HTMLElement>('[data-chave-da-banca]');
+    expect(recusa?.textContent).toContain('Nova recusa');
+    expect(document.activeElement).toBe(recusa);
+    raiz.remove();
+  });
+});
+
+function fecharBancas(
+  tela: ReturnType<typeof TestBed.createComponent<BancasDaRetificacaoComponent>>,
+  raiz: HTMLElement,
+) {
+  raiz.querySelector<HTMLButtonElement>('button')?.click();
+  tela.detectChanges();
+  expect(raiz.querySelector('[data-chave-da-banca]')).toBeNull();
+}
+
+function documentoComIntegrantes(base: DocumentoDaConfiguracao) {
+  const fase = base.cronograma?.fases?.[0];
+  const bancaOriginal = fase?.bancasRequeridas?.[0];
+  if (!fase || !bancaOriginal?.regraDeDeliberacao) throw new Error('Regra ausente');
+  const bancaEsperada = {
+    ...bancaOriginal,
+    regraDeDeliberacao: { ...bancaOriginal.regraDeDeliberacao, integrantes: 6 },
+  };
+  return {
+    ...base,
+    cronograma: { ...base.cronograma, fases: [{ ...fase, bancasRequeridas: [bancaEsperada] }] },
+  };
+}

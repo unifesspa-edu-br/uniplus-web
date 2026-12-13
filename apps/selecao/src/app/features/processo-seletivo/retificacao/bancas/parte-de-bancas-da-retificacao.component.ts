@@ -43,6 +43,7 @@ import {
   motivosDoLugar,
   retirarMotivo,
 } from '../../wizard/documento/edicoes/motivos.edicao';
+import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import {
   alterarRecurso,
@@ -68,6 +69,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParteDeBancasDaRetificacaoComponent {
+  readonly recusasPorBanca = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   readonly fase = input<Fase>();
   readonly etapa = input<DocumentoDaConfiguracaoEtapa>();
   readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();

@@ -15,6 +15,10 @@ import {
 } from './ciclos-novos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
+import {
+  recusasDasBancasNoDocumento,
+  recusasDasBancasRetiradas,
+} from './bancas/recusas-das-bancas-no-documento';
 import { recusasPorExigencia } from './exigencias/recusas-por-exigencia';
 
 @Injectable()
@@ -41,6 +45,16 @@ export class PublicacaoDaRetificacao {
   readonly alteracoes = this.edicao.alteracoes;
   readonly recusasDasExigencias = computed(() =>
     recusasPorExigencia(this.recusas(), this.envio.documentoEnviado(), this.tituloDaFalha()),
+  );
+  readonly recusasDasBancas = computed(() =>
+    recusasDasBancasNoDocumento(
+      this.recusas(),
+      this.envio.documentoEnviado(),
+      this.tituloDaFalha(),
+    ),
+  );
+  readonly recusasDasBancasRetiradas = computed(() =>
+    recusasDasBancasRetiradas(this.recusasDasBancas(), this.edicao.documento()),
   );
   private readonly tituloDaFalha = computed(() => {
     const estado = this.envio.estado();

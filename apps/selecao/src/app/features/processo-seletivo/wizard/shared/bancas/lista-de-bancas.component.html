@@ -39,7 +39,12 @@
           <p>O recurso deste tipo se encerra na 1ª instância.</p>
         }
         @if (recusasPorBanca().get(banca.identificadorLocal); as recusasDaBanca) {
-          <sel-recusas-do-campo [id]="idDaBanca(banca) + '-recusas'" [recusas]="recusasDaBanca" />
+          <sel-recusas-do-campo
+            [id]="idDaBanca(banca) + '-recusas'"
+            [attr.data-chave-da-banca]="banca.identificadorLocal"
+            tabindex="-1"
+            [recusas]="recusasDaBanca"
+          />
         }
         @if (detalhe(); as template) {
           <ng-container *ngTemplateOutlet="template; context: { $implicit: banca }" />

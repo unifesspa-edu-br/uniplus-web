@@ -287,7 +287,14 @@ export class RetificacaoDoProcessoPage {
       envio.estado === 'recusado' && recusaSoDaListaDeCiclosNovos(envio.problema);
     this.focoDoCicloPendente.set(recusaSoDaLista);
     if (recusaDoCiclo) untracked(() => this.preliminares.tentarDeNovo());
+    if (untracked(() => this.haRecusaDeBancaPresente())) return;
     queueMicrotask(() => this.focarRecusa(recusaSoDaLista));
+  }
+
+  private haRecusaDeBancaPresente(): boolean {
+    const recusas = [...this.publicacao.recusasDasBancas().values()];
+    const quantidade = recusas.reduce((total, itens) => total + itens.length, 0);
+    return quantidade > this.publicacao.recusasDasBancasRetiradas().length;
   }
 
   private focarRecusa(recusaSoDaLista: boolean): void {
