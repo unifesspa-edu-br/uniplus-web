@@ -90,7 +90,7 @@
 </fieldset>
 <sel-resumo-das-datas-alteradas />
 <sel-resumo-das-exigencias-alteradas />
-<sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" />
+<sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" (descartar)="descartar()" />
 <sel-resumo-da-publicacao
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
   [problema]="problemaDoEnvio()"
