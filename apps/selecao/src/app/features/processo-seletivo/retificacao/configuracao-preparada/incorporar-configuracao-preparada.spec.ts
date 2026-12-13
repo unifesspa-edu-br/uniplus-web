@@ -1,7 +1,14 @@
 import { expect, it } from 'vitest';
 import { FormaDeComprovacaoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
-import { incorporarConfiguracaoPreparada } from './incorporar-configuracao-preparada';
+import { incorporarConfiguracaoPreparada as incorporar } from './incorporar-configuracao-preparada';
+
+function incorporarConfiguracaoPreparada(
+  base: DocumentoDaConfiguracao,
+  preparada: DocumentoDaConfiguracao,
+) {
+  return incorporar(base, base, preparada);
+}
 
 function documento(partes: Partial<DocumentoDaConfiguracao> = {}): DocumentoDaConfiguracao {
   return { formato: 'uniplus.selecao.configuracao', versaoFormato: 1, ...partes };
@@ -142,4 +149,43 @@ it('não altera a base', () => {
   const anterior = structuredClone(base);
   incorporarConfiguracaoPreparada(base, documento({ etapas: [{ chave: 'nova' }] }));
   expect(base).toEqual(anterior);
+});
+
+it('recusa chave de inclusão editada e preserva a edição', () => {
+  const base = documento();
+  const edicao = documento({ etapas: [{ chave: 'editada' }] });
+  const anterior = structuredClone(edicao);
+  expect(incorporar(base, edicao, documento({ etapas: [{ chave: 'editada' }] }))).toEqual({
+    recusas: ['O documento contém chave em conflito com a edição.'],
+  });
+  expect(edicao).toEqual(anterior);
+});
+
+it('preserva inclusões editadas ao incorporar novas partes', () => {
+  const resultado = incorporar(
+    documento(),
+    documento({ etapas: [{ chave: 'editada' }] }),
+    documento({ etapas: [{ chave: 'nova' }] }),
+  );
+  expect('documento' in resultado && resultado.documento.etapas).toEqual([
+    { chave: 'editada' },
+    { chave: 'nova' },
+  ]);
+});
+
+it('recusa lista com forma inválida', () => {
+  const preparada = { ...documento(), etapas: {} } as unknown as DocumentoDaConfiguracao;
+  expect(incorporar(documento(), documento(), preparada)).toEqual({
+    recusas: ['Formato ou versão incompatível.'],
+  });
+});
+
+it('isola o resultado da base e da edição', () => {
+  const base = documento({ etapas: [{ chave: 'base' }] });
+  const edicao = structuredClone(base);
+  const resultado = incorporar(base, edicao, documento());
+  if (!('documento' in resultado)) throw new Error('Carga recusada');
+  Object.assign(resultado.documento.etapas?.[0] ?? {}, { chave: 'alterada' });
+  expect(base.etapas?.[0].chave).toBe('base');
+  expect(edicao.etapas?.[0].chave).toBe('base');
 });

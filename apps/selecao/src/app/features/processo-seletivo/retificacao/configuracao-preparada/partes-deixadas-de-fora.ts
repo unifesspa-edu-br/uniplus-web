@@ -1,4 +1,5 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import type { Inclusoes } from './partes-incorporadas';
 import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
 import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 
@@ -66,11 +67,58 @@ function documentosAlterados(base: Documento, preparada: Documento): string[] {
   return [...(formularios ? ['Formulários'] : []), ...(exigencias ? ['Exigências'] : [])];
 }
 
-export function partesDeixadasDeFora(base: Documento, preparada: Documento): string[] {
+function partesDescartadasDiferentes<T>(
+  base: readonly T[],
+  preparada: readonly T[],
+  incluidas: readonly T[],
+): boolean {
+  return preparada.some(
+    (item) => !incluidas.includes(item) && !base.some((antigo) => !diferente(antigo, item)),
+  );
+}
+
+function regrasDeixadas(base: Documento, preparada: Documento, inclusoes: Inclusoes): boolean {
+  return partesDescartadasDiferentes(
+    base.documentosExigidos?.regrasDeComprovacao ?? [],
+    preparada.documentosExigidos?.regrasDeComprovacao ?? [],
+    inclusoes.regras,
+  );
+}
+
+function motivosERegrasDeixados(
+  base: Documento,
+  preparada: Documento,
+  inclusoes: Inclusoes,
+): string[] {
+  const motivos = partesDescartadasDiferentes(
+    base.motivosDeDecisao ?? [],
+    preparada.motivosDeDecisao ?? [],
+    inclusoes.motivos,
+  );
+  return [
+    ...(motivos ? ['Motivos de decisão'] : []),
+    ...(regrasDeixadas(base, preparada, inclusoes) ? ['Regras de comprovação'] : []),
+  ];
+}
+
+export function partesDeixadasDeFora(
+  base: Documento,
+  preparada: Documento,
+  inclusoes: Inclusoes,
+): string[] {
+  const motivosERegras = motivosERegrasDeixados(base, preparada, inclusoes);
   base = semCamposSomenteDeLeitura(base);
   preparada = semCamposSomenteDeLeitura(preparada);
-  const partes = PARTES.flatMap(([campo, nome]) =>
+  return [
+    ...camposAlterados(base, preparada),
+    ...locaisAlterados(base, preparada),
+    ...documentosAlterados(base, preparada),
+    ...motivosERegras,
+  ];
+}
+
+function camposAlterados(base: Documento, preparada: Documento): string[] {
+  return PARTES.flatMap(([campo, nome]) =>
     preparada[campo] !== undefined && diferente(base[campo], preparada[campo]) ? [nome] : [],
   );
-  return [...partes, ...locaisAlterados(base, preparada), ...documentosAlterados(base, preparada)];
 }

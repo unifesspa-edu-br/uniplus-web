@@ -1,7 +1,14 @@
 import { expect, it } from 'vitest';
 import { FormaDeComprovacaoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
-import { incorporarConfiguracaoPreparada } from './incorporar-configuracao-preparada';
+import { incorporarConfiguracaoPreparada as incorporar } from './incorporar-configuracao-preparada';
+
+function incorporarConfiguracaoPreparada(
+  base: DocumentoDaConfiguracao,
+  preparada: DocumentoDaConfiguracao,
+) {
+  return incorporar(base, base, preparada);
+}
 
 function documento(partes: Partial<DocumentoDaConfiguracao> = {}): DocumentoDaConfiguracao {
   return { formato: 'uniplus.selecao.configuracao', versaoFormato: 1, ...partes };
@@ -113,4 +120,75 @@ it('recusa exigência que aponta para formulário não incorporado', () => {
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
     recusas: ['O documento contém referência não encontrada.'],
   });
+});
+
+it('incorpora formulário citado pela regra de recurso da fase nova', () => {
+  const preparada = documento({
+    cronograma: {
+      fases: [
+        {
+          chave: 'nova',
+          tipoFaseCodigo: 'ANALISE',
+          noMesmoMomentoDaAnterior: false,
+          regraRecurso: { formularioCodigo: 'RECURSO' },
+        },
+      ],
+    },
+    formularios: [{ codigo: 'RECURSO' }],
+  });
+  const resultado = incorporarConfiguracaoPreparada(documento(), preparada);
+  expect('documento' in resultado && resultado.documento.formularios).toEqual([
+    { codigo: 'RECURSO' },
+  ]);
+});
+
+it('recusa ato de referência ausente na fase incorporada', () => {
+  const preparada = documento({
+    cronograma: {
+      fases: [
+        {
+          chave: 'nova',
+          tipoFaseCodigo: 'ANALISE',
+          noMesmoMomentoDaAnterior: false,
+          regraRecurso: { publicacaoDeReferenciaAtoCodigo: 'AUSENTE' },
+        },
+      ],
+    },
+  });
+  expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+    recusas: ['O documento contém referência não encontrada.'],
+  });
+});
+
+it('não recusa referência ausente em regra deixada de fora', () => {
+  const preparada = documento({
+    documentosExigidos: {
+      regrasDeComprovacao: [
+        { forma: FormaDeComprovacaoDaConfiguracao.DOCUMENTO, exigenciaChave: 'ausente' },
+      ],
+    },
+  });
+  const resultado = incorporarConfiguracaoPreparada(documento(), preparada);
+  expect('documento' in resultado).toBe(true);
+});
+
+it('avisa sobre regra de comprovação publicada alterada', () => {
+  const base = documento({
+    documentosExigidos: {
+      regrasDeComprovacao: [
+        { forma: FormaDeComprovacaoDaConfiguracao.DOCUMENTO, exigenciaChave: 'antiga' },
+      ],
+    },
+  });
+  const preparada = documento({
+    documentosExigidos: {
+      regrasDeComprovacao: [
+        { forma: FormaDeComprovacaoDaConfiguracao.DOCUMENTO, exigenciaChave: 'outra' },
+      ],
+    },
+  });
+  const resultado = incorporarConfiguracaoPreparada(base, preparada);
+  expect('deixadoDeFora' in resultado && resultado.deixadoDeFora).toContain(
+    'Regras de comprovação',
+  );
 });
