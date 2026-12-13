@@ -1,10 +1,13 @@
 import { indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
-import { Injectable, computed, inject, linkedSignal } from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
 import { recusasDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
+import { nenhumaFaseColetaInscricao } from './fases-da-inscricao';
 import { dadosDoCampo } from './campos-da-retificacao';
 import type { FaltaDoCampo } from './falta-do-campo';
 import { EnvioDaRetificacao } from './envio-da-retificacao.service';
@@ -40,6 +43,35 @@ import {
 export class PublicacaoDaRetificacao {
   readonly edicao = inject(RetificacaoEmEdicao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
+  private readonly catalogoDeFases = inject(CatalogoDeFases);
+  private readonly leitura = inject(LeituraDaVersaoVigente);
+  readonly situacaoDoPeriodo = computed(() => {
+    const documento = this.edicao.documento();
+    const estado = this.leitura.estado();
+    return documento
+      ? nenhumaFaseColetaInscricao(
+          documento,
+          estado.estado === 'aberta' ? estado.processo : null,
+          this.catalogoDeFases.fases(),
+        )
+      : { mostrar: false, obrigatorio: false };
+  });
+  readonly mostrarPeriodo = computed(() => this.situacaoDoPeriodo().mostrar);
+  readonly exigirPeriodo = computed(
+    () =>
+      this.mostrarPeriodo() &&
+      (this.situacaoDoPeriodo().obrigatorio || this.ato.periodoPreenchido()),
+  );
+  constructor() {
+    effect(() => {
+      const atuais = this.edicao.documento()?.cronograma?.fases ?? [];
+      const estado = this.leitura.estado();
+      if (estado.estado !== 'aberta') return;
+      const codigos = new Set(estado.processo.cronogramaFases?.map((fase) => fase.codigo) ?? []);
+      if (atuais.some((fase) => !codigos.has(fase.tipoFaseCodigo)))
+        untracked(() => this.catalogoDeFases.carregar());
+    });
+  }
   readonly conversao = inject(ConversaoDasExigenciasNovas);
   readonly ato = inject(AtoDaRetificacaoEmEdicao);
   readonly arquivos = inject(ArquivosDaRetificacao);
@@ -50,6 +82,7 @@ export class PublicacaoDaRetificacao {
     ...this.edicao.faltasDasDatas(),
     ...this.conversao.faltas(),
     ...this.ato.faltas(),
+    ...(this.exigirPeriodo() ? this.ato.faltasDoPeriodo() : []),
     ...this.arquivos.faltas(),
   ]);
   readonly recusas = linkedSignal(() => {
@@ -124,6 +157,7 @@ export class PublicacaoDaRetificacao {
     return {
       configuracao,
       ...this.ato.declaracao(),
+      ...(this.mostrarPeriodo() ? this.ato.periodo() : {}),
       documentoEditalId,
       ...(anexos === undefined ? {} : { anexos }),
       ...(ciclosNovos.length ? { ciclosNovos } : {}),

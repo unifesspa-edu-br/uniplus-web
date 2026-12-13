@@ -40,6 +40,50 @@
       <ui-recusa-do-campo id="retificacao-numero-recusas" [recusas]="recusasDoCampo('numero')" />
     </div>
   </div>
+  @if (mostrarPeriodo()) {
+    <fieldset class="form-section">
+      <legend><h2 class="form-section__title">Período de inscrição</h2></legend>
+      <p id="retificacao-periodo-ajuda">
+        Informe o período de inscrição, porque nenhuma fase do processo coleta inscrição.
+      </p>
+      <p>Data e hora no horário de Belém.</p>
+      <div class="form-grid">
+        @for (campo of camposDoPeriodo; track campo) {
+          <div class="field">
+            <label class="field__label" [for]="identificador(campo)">{{
+              nomeDoCampoDaRetificacao(campo)
+            }}</label>
+            <input
+              class="input"
+              type="datetime-local"
+              step="1"
+              selDataDigitada
+              [id]="identificador(campo)"
+              [formControl]="
+                campo === 'periodoInscricaoInicio'
+                  ? edicao.formulario.controls.periodoInscricaoInicio
+                  : edicao.formulario.controls.periodoInscricaoFim
+              "
+              [attr.aria-invalid]="temErro(campo) ? 'true' : null"
+              [attr.aria-describedby]="
+                'retificacao-periodo-ajuda ' + (descricaoDoCampo(campo) ?? '')
+              "
+              [attr.data-ordem-da-recusa]="recusasDoCampo(campo)[0]?.ordem ?? null"
+            />
+            <div class="field__live" [id]="'retificacao-' + campo + '-erros'">
+              @for (falta of faltasDoCampo(campo); track $index) {
+                <p class="field__error">{{ falta }}</p>
+              }
+            </div>
+            <ui-recusa-do-campo
+              [id]="'retificacao-' + campo + '-recusas'"
+              [recusas]="recusasDoCampo(campo)"
+            />
+          </div>
+        }
+      </div>
+    </fieldset>
+  }
   <fieldset class="form-section min-w-0" aria-describedby="retificacao-ato-recusas">
     <legend><h2 class="form-section__title">Dados do ato</h2></legend>
     <ui-recusa-do-campo id="retificacao-ato-recusas" [recusas]="recusasDoAto()" />

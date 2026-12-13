@@ -2,7 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
+import {
+  CONFIGURACAO_BASE_PATH,
+  TiposDeFaseApi,
+  PrecedenciasFaseApi,
+} from '@uniplus/shared-data/configuracao';
 import { PUBLICACOES_BASE_PATH, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
@@ -10,6 +14,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
+import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { EnvironmentProviders, Provider } from '@angular/core';
@@ -85,6 +90,8 @@ export function provedoresDaPagina(): (Provider | EnvironmentProviders)[] {
     { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
     { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
     { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
+    { provide: TiposDeFaseApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
+    { provide: PrecedenciasFaseApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
     ...provedoresDePublicacao(headers),
   ];
 }
@@ -121,9 +128,14 @@ export function montarPagina(provedores: (Provider | EnvironmentProviders)[] = [
   });
 }
 
-export function iniciarPagina() {
+export function iniciarPagina(preencherPeriodo = true) {
   const pagina = TestBed.createComponent(RetificacaoDoProcessoPage);
   pagina.detectChanges();
+  if (preencherPeriodo)
+    pagina.debugElement.injector.get(AtoDaRetificacaoEmEdicao).formulario.patchValue({
+      periodoInscricaoInicio: { texto: '2027-01-15T10:00', incompleta: false },
+      periodoInscricaoFim: { texto: '2027-01-20T10:00', incompleta: false },
+    });
   return pagina;
 }
 

@@ -60,6 +60,8 @@ function preencher(): void {
   const { ato, arquivos } = fixture.debugElement.injector.get(PublicacaoDaRetificacao);
   ato.formulario.patchValue({
     motivo: 'Correção das datas',
+    periodoInscricaoInicio: { texto: '2027-01-15T10:00', incompleta: false },
+    periodoInscricaoFim: { texto: '2027-01-20T10:00', incompleta: false },
     ato: {
       tipoAtoCodigo: 'PORTARIA',
       orgao: 'Reitoria',
