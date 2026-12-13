@@ -21,7 +21,9 @@ function prefixoDaPublicacao(campo: string | undefined): string {
 export function textoDaRecusaNoResumo(recusa: RecusaNoResumo): string {
   const mensagem =
     recusa.mensagem || 'Não foi possível aceitar esta alteração. Confira os dados e tente de novo.';
-  return `${prefixoDaPublicacao(recusa.campo)}${mensagem}`;
+  const pagina = recusa.pagina === null ? '' : `; entenda a recusa em ${recusa.pagina}`;
+  const codigo = recusa.codigo ? ` (código ${recusa.codigo}${pagina})` : '';
+  return `${prefixoDaPublicacao(recusa.campo)}${mensagem}${codigo}`;
 }
 
 /** O mesmo campo com o mesmo código é uma recusa só; a primeira da lista vale. */

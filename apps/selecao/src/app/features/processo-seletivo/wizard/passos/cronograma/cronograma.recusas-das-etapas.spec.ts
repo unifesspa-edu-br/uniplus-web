@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { RECUSA_MOSTRADA_NOS_CAMPOS } from '../../shared/recusas/texto-da-recusa-no-resumo';
+import { PAGINAS_DE_ERRO } from './cronograma-recusas-das-fases.testing';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
@@ -191,9 +192,11 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
   it('leva ao resumo a recusa do campo que a etapa não conhece, com mensagem, código e página', async () => {
     etapaFechadaComRecurso();
 
-    const resultado = await recusarEtapas([recusaDaEtapa('etapas[0].id')]);
+    const resultado = await recusarEtapas([recusaDaEtapa('etapas[0].id', 'Etapa recusada.')]);
 
-    expect(resultado.messages).toEqual(['Recusa de etapas[0].id.']);
+    expect(resultado.messages).toEqual([
+      `Etapa recusada. (código uniplus.selecao.etapa_processo.carater_obrigatorio; entenda a recusa em ${PAGINAS_DE_ERRO}uniplus.selecao.etapa_processo.carater_obrigatorio)`,
+    ]);
     expect(nativo.querySelector('#cr-etapa-recusas-0')).toBeNull();
   });
 
@@ -228,9 +231,13 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
   it('leva ao resumo a recusa do recurso que a etapa não tem, com mensagem e código', async () => {
     etapaFechadaComRecurso();
 
-    const resultado = await recusarEtapas([recusaDaEtapa('etapas[0].recursos[5].prazoValor')]);
+    const resultado = await recusarEtapas([
+      recusaDaEtapa('etapas[0].recursos[5].prazoValor', 'Prazo recusado.'),
+    ]);
 
-    expect(resultado.messages).toEqual(['Recusa de etapas[0].recursos[5].prazoValor.']);
+    expect(resultado.messages).toEqual([
+      `Prazo recusado. (código uniplus.selecao.etapa_processo.carater_obrigatorio; entenda a recusa em ${PAGINAS_DE_ERRO}uniplus.selecao.etapa_processo.carater_obrigatorio)`,
+    ]);
   });
 
   it('leva ao resumo a recusa da etapa que não existe mais no formulário', async () => {
@@ -239,7 +246,7 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     const resultado = await recusarEtapas([recusaDaEtapa('etapas[3].notaMaxima')]);
 
     expect(resultado.messages).toHaveLength(1);
-    expect(resultado.messages?.[0]).toContain('Recusa de etapas[3].notaMaxima.');
+    expect(resultado.messages?.[0]).toContain('etapa_processo.carater_obrigatorio');
   });
 
   it('leva ao resumo a recusa do campo que a etapa não mostra mais', async () => {
