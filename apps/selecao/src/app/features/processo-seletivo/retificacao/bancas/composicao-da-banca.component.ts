@@ -1,3 +1,4 @@
+import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
 import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import {
@@ -47,6 +48,7 @@ export class ComposicaoDaBancaComponent {
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly alterada = output<Edicao>();
   private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
+  private readonly entradas = entradasInvalidasDoComponente(this.edicao?.entradasInvalidas);
   protected readonly erroExato = signal('');
   protected readonly erroLimite = signal('');
   protected readonly errosDaFaixa = signal({ minimo: '', maximo: '' });
@@ -115,13 +117,12 @@ export class ComposicaoDaBancaComponent {
   }
 
   private registrar(campo: string, mensagem: string): void {
-    const entradas = this.edicao?.entradasInvalidas;
     const id =
       campo === 'exato'
         ? (this.idIntegrantes() ?? `${this.idBase()}-exato`)
         : `${this.idBase()}-${campo}`;
-    if (mensagem) entradas?.marcar(id, mensagem);
-    else entradas?.limpar(id);
+    if (mensagem) this.entradas.marcar(id, mensagem);
+    else this.entradas.limpar(id);
   }
 
   private limparExato(): void {
