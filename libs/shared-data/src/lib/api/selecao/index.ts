@@ -249,6 +249,7 @@ export {
   type DocumentoDaConfiguracaoClassificacao,
   type DocumentoDaConfiguracaoColeta,
   type DocumentoDaConfiguracaoFormulario,
+  type DocumentoDaConfiguracaoItemDeConferencia,
   type DocumentoDaConfiguracaoCalculoDoDado,
   type DocumentoDaConfiguracaoBanca,
   type DocumentoDaConfiguracaoBaseLegal,
