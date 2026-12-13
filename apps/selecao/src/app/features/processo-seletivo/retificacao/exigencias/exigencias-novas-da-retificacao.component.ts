@@ -69,7 +69,7 @@ export class ExigenciasNovasDaRetificacaoComponent {
       tipoFaseId:
         this.fase.fasesNoSeletor().find((fase) => fase.codigo === item.tipoFaseCodigo)
           ?.tipoFaseId ?? item.chave,
-      nome: item.tipoFaseNome ?? item.tipoFaseCodigo ?? item.chave,
+      nome: item.tipoFaseNome?.trim() || 'Fase sem nome informado',
     }));
   });
   protected readonly chaveDaFase = computed(() => {

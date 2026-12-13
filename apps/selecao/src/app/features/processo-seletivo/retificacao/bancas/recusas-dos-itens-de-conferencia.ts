@@ -6,7 +6,7 @@ import {
   segmentosDoPonteiro,
 } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
-import { recusaSegura } from '../recusa-segura';
+import { prepararRecusaDaPublicacao } from './preparar-recusa-da-publicacao';
 import type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
@@ -21,7 +21,7 @@ export function recusasDosItensDeConferencia(
   for (const recusa of recusas) {
     const chave = chaveDoItemDaRecusa(documento, recusa);
     if (!chave) continue;
-    const ordenada = ordenarRecusa(recusa, titulo);
+    const ordenada = prepararRecusaDaPublicacao(recusa, titulo);
     resultado.set(chave, [...(resultado.get(chave) ?? []), ordenada]);
   }
   return resultado;
@@ -30,10 +30,6 @@ export function recusasDosItensDeConferencia(
 function chaveDoItemDaRecusa(documento: unknown, recusa: RecusaDoProblema): string | null {
   const destino = destinoDaRecusaDaBanca(recusa.codigo);
   return destino && destino !== 'item' ? null : chaveDoItem(documento, recusa.campo);
-}
-
-function ordenarRecusa(recusa: RecusaDoProblema, titulo: string): RecusaOrdenada {
-  return { ...recusaSegura(recusa, titulo), resposta: 0, origem: 'publicacao', aConferir: false };
 }
 
 function chaveDoItem(documento: unknown, campo: string): string | null {

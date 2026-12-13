@@ -58,6 +58,21 @@ beforeEach(() => {
 });
 
 describe('consulta e releitura dos arquivos', () => {
+  it.each(['renomear', 'retirar'])(
+    'preserva ao %s quando a lista publicada não mudou',
+    async (acao) => {
+      const arquivos = TestBed.inject(ArquivosDaRetificacao);
+      await arquivos.lerAnexosDaVersaoVigente('processo');
+      arquivos.formulario.controls.escolha.setValue('alterar');
+      if (acao === 'renomear')
+        arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('Editado');
+      else arquivos.retirarHerdado('primeiro');
+      expect(await arquivos.relerAnexosDaVersaoVigente('processo')).toBe(false);
+      expect(arquivos.anexos()).toEqual(
+        acao === 'renomear' ? [{ documentoId: 'primeiro', nome: 'Editado' }] : [],
+      );
+    },
+  );
   it('apresenta somente a versão vigente e restaura a edição quando a permissão volta', async () => {
     const fixture = TestBed.createComponent(ArquivosDaRetificacaoComponent);
     fixture.componentRef.setInput('processoSeletivoId', 'processo');

@@ -164,11 +164,19 @@ describe('Editor de exigências novas da retificação', () => {
     const fases = fasesDaRetificacao(base, edicao.documento());
     const opcoes = [...tela.nativeElement.querySelectorAll('select option')].slice(1);
     expect(opcoes.map((item) => (item as HTMLOptionElement).textContent?.trim())).toEqual(
-      fases.map((fase) => fase.tipoFaseNome ?? fase.tipoFaseCodigo ?? fase.chave),
+      fases.map((fase) => fase.tipoFaseNome?.trim() || 'Fase sem nome informado'),
     );
     conferirConsultaDasFases(edicao);
     expect(edicao.contextoDoNomeDasExigencias().fases).toEqual(fases);
   });
+  it('apresenta uma descrição quando a fase importada não tem nome', () => {
+    const { tela } = montar();
+    const opcoes = tela.nativeElement.querySelectorAll(
+      'select option',
+    ) as NodeListOf<HTMLOptionElement>;
+    expect(opcoes[1].textContent?.trim()).toBe('Fase sem nome informado');
+  });
+
   it('oferece a fase nova junto da publicada na ordem do documento', () => {
     const { tela, edicao } = montar();
     acrescentarFaseNova(edicao);
@@ -176,7 +184,7 @@ describe('Editor de exigências novas da retificação', () => {
     const opcoes = [...tela.nativeElement.querySelectorAll('select option')].map((opcao) =>
       (opcao as HTMLOptionElement).textContent?.trim(),
     );
-    expect(opcoes).toEqual(['Selecione uma fase', 'HOMOLOGACAO_INSCRICOES', 'Habilitação']);
+    expect(opcoes).toEqual(['Selecione uma fase', 'Fase sem nome informado', 'Habilitação']);
   });
 
   it('permite incluir exigência em fase nova sem andamento', () => {

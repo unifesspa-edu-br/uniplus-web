@@ -4,6 +4,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 import { comCampo } from '../../wizard/documento/edicoes/secao-do-documento';
+import { conflitoDaBanca } from './conflito-da-banca';
 import type { InclusaoEmConflito } from './conflitos-com-edicao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
@@ -35,10 +36,13 @@ function escolherItem(
   conflitos: InclusaoEmConflito[],
 ): Item | undefined {
   const [antigo, novo, editado] = listas.map((lista) => unico(lista, chave));
-  if (!diferem(antigo, editado)) return novo;
-  if (!diferem(novo, editado)) return novo;
+  if (!diferem(antigo, editado) || !diferem(novo, editado)) return novo;
   if (!diferem(antigo, novo)) return sobreporItem(novo, editado);
-  conflitos.push({ parte: 'banca', chave, nome: editado?.texto || antigo?.texto || chave });
+  conflitos.push({
+    parte: 'banca',
+    chave,
+    nome: editado?.texto || antigo?.texto || 'Item de conferência sem nome informado',
+  });
   return novo;
 }
 
@@ -49,7 +53,7 @@ function sobreporItem(novo: Item | undefined, editado: Item | undefined): Item |
   );
 }
 
-function ordemDasChaves(listas: Listas, conflitos: InclusaoEmConflito[]): string[] {
+function ordemDasChaves(listas: Listas, conflitos: InclusaoEmConflito[], banca: Banca): string[] {
   const [antiga, nova, editada] = listas.map((lista) => lista.map((item) => item.chave));
   const comuns = antiga.filter((chave) => nova.includes(chave) && editada.includes(chave));
   const ordemNova = nova.filter((chave) => comuns.includes(chave));
@@ -57,13 +61,13 @@ function ordemDasChaves(listas: Listas, conflitos: InclusaoEmConflito[]): string
   const mudouNova = versoesDiferentes(comuns, ordemNova);
   const mudouEditada = versoesDiferentes(comuns, ordemEditada);
   if (mudouNova && mudouEditada && versoesDiferentes(ordemNova, ordemEditada))
-    conflitosDeOrdem(ordemEditada, conflitos);
+    conflitosDeOrdem(banca, conflitos);
   const ordem = mudouEditada && !mudouNova ? editada : nova;
   return [...new Set([...ordem, ...nova, ...editada, ...antiga])];
 }
 
-function conflitosDeOrdem(chaves: string[], conflitos: InclusaoEmConflito[]): void {
-  for (const chave of chaves) conflitos.push({ parte: 'banca', chave, nome: chave });
+function conflitosDeOrdem(banca: Banca, conflitos: InclusaoEmConflito[]): void {
+  conflitos.push(conflitoDaBanca(banca));
 }
 
 export function reaplicarItensDeConferencia(
@@ -73,7 +77,7 @@ export function reaplicarItensDeConferencia(
 ): Banca {
   const listas = bancas.map((banca) => banca.itensDeConferencia ?? []) as Listas;
   if (!versoesDiferentes(listas[0], listas[2])) return resultado;
-  const itens = ordemDasChaves(listas, conflitos).flatMap((chave) => {
+  const itens = ordemDasChaves(listas, conflitos, bancas[2]).flatMap((chave) => {
     const item = escolherItem(listas, chave, conflitos);
     return item ? [item] : [];
   });

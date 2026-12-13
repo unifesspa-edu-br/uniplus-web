@@ -27,7 +27,14 @@ function preparar(): ReleituraDaRetificacao {
     providers: [
       ReleituraDaRetificacao,
       { provide: LeituraDaVersaoVigente, useValue: { relerVersaoAtual: reler } },
-      { provide: PublicacaoDaRetificacao, useValue: { arquivos, envio: { reiniciar: vi.fn() } } },
+      {
+        provide: PublicacaoDaRetificacao,
+        useValue: {
+          arquivos,
+          envio: { reiniciar: vi.fn() },
+          edicao: { confirmarVersaoAtual: vi.fn() },
+        },
+      },
     ],
   });
   const releitura = TestBed.inject(ReleituraDaRetificacao);

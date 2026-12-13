@@ -7,7 +7,14 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
 const documento = {
   cronograma: {
-    fases: [{ chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false }],
+    fases: [
+      {
+        chave: 'fase',
+        tipoFaseCodigo: 'INSCRICAO',
+        tipoFaseNome: 'Inscrição',
+        noMesmoMomentoDaAnterior: false,
+      },
+    ],
   },
   formularios: [{ codigo: 'formulario', titulo: 'Documentos', faseChave: 'fase' }],
   etapas: [{ chave: 'conferencia', nome: 'Conferência', carater: 'CONFERENCIA' }],
@@ -32,6 +39,21 @@ function montar(concluida: boolean) {
 }
 
 describe('Pré-análise dos formulários', () => {
+  it('permite retirar formulário de fase elegível', () => {
+    const { edicao, tela } = montar(false);
+    const botao = (tela.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[aria-label*="Documentos"]',
+    );
+    expect(botao?.getAttribute('aria-label')).toBe(
+      'Retirar formulário Documentos da fase Inscrição',
+    );
+    botao?.click();
+    expect(edicao.documento()?.formularios).toEqual([]);
+  });
+  it('não oferece retirada em fase concluída', () => {
+    const { tela } = montar(true);
+    expect((tela.nativeElement as HTMLElement).querySelector('button')).toBeNull();
+  });
   it('altera somente a etapa produtora', () => {
     const { edicao, tela } = montar(false);
     const selecao = (tela.nativeElement as HTMLElement).querySelector('select');

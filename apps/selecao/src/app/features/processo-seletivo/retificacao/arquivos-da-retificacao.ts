@@ -141,6 +141,7 @@ export class ArquivosDaRetificacao {
       if (this.leitura() === 'falha') this.formulario.controls.escolha.setValue('manter');
       return false;
     }
+    if (anexosIguais(lidosAntes, this.anexosLidos()) && this.alterando()) return false;
     const substituiuEdicao = this.herdadosForamEditados(lidosAntes);
     this.restaurarHerdados(this.anexosLidos());
     return substituiuEdicao;
@@ -233,6 +234,22 @@ export class ArquivosDaRetificacao {
       .arquivos()
       .flatMap((item, indice) => faltasDoNovo(item, this.herdados().length + indice));
   }
+}
+
+function anexosIguais(anteriores: readonly AnexoEmConsulta[], atuais: readonly AnexoEmConsulta[]) {
+  return (
+    anteriores.length === atuais.length &&
+    anteriores.every((anexo, indice) => {
+      const atual = atuais[indice];
+      return (
+        anexo.chave === atual.chave &&
+        anexo.documentoAPublicarId === atual.documentoAPublicarId &&
+        anexo.nome === atual.nome &&
+        anexo.arquivo === atual.arquivo &&
+        anexo.formato === atual.formato
+      );
+    })
+  );
 }
 
 function faltaDoNome(nome: string, arquivo: string, indice: number): FaltaDoCampo[] {

@@ -55,3 +55,17 @@ it('conserva a ordem editada quando a nova base acrescenta um item', () => {
   expect(resultado.itensDeConferencia).toEqual([segundo, primeiro, terceiro]);
   expect(conflitos).toEqual([]);
 });
+
+it('identifica a banca na disputa pela ordem dos itens', () => {
+  const itens = [
+    { chave: 'item-um', texto: 'Um' },
+    { chave: 'item-dois', texto: 'Dois' },
+    { chave: 'item-tres', texto: 'Três' },
+  ];
+  const original = { ...banca, tipoBancaNome: 'Documental', itensDeConferencia: itens };
+  const nova = { ...original, itensDeConferencia: [itens[1], itens[0], itens[2]] };
+  const editada = { ...original, itensDeConferencia: [itens[0], itens[2], itens[1]] };
+  const conflitos: import('./conflitos-com-edicao').InclusaoEmConflito[] = [];
+  reaplicarItensDeConferencia([original, nova, editada], nova, conflitos);
+  expect(conflitos.map((conflito) => conflito.nome)).toEqual(['Documental']);
+});

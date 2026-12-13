@@ -1,32 +1,49 @@
-@if (formularios().length) {
-  <section aria-labelledby="pre-analise-formularios-titulo">
-    <h2 id="pre-analise-formularios-titulo">Pré-análise</h2>
-    @for (formulario of formularios(); track formulario.codigo; let posicao = $index) {
-      <div class="field">
-        <label [for]="'formulario-pre-analise-' + posicao"
-          >{{ formulario.titulo ?? 'Formulário sem título' }} — Etapa que produz os dados</label
-        >
-        <select
-          #etapa
-          class="select"
-          [id]="'formulario-pre-analise-' + posicao"
-          [attr.data-ordem-da-recusa]="recusasDoFormulario(posicao)[0]?.ordem ?? null"
-          [disabled]="consulta(formulario.faseChave)"
-          [value]="formulario.etapaProdutoraChave ?? ''"
-          [attr.aria-describedby]="'formulario-pre-analise-recusa-' + posicao"
-          (change)="alterar(posicao, etapa.value)"
-        >
-          <option value="">Nenhuma</option>
-          @for (candidata of etapas(); track candidata.chave) {
-            <option [value]="candidata.chave">
-              {{ candidata.nome ?? candidata.tipoEtapaNome ?? 'Etapa sem nome' }}
-            </option>
+<div id="retificacao-formularios" tabindex="-1">
+  @if (formularios().length) {
+    <section aria-labelledby="pre-analise-formularios-titulo">
+      <h2 id="pre-analise-formularios-titulo">Pré-análise</h2>
+      @for (formulario of formularios(); track formulario.codigo; let posicao = $index) {
+        <div class="field">
+          @if (!consulta(formulario.faseChave)) {
+            <button
+              type="button"
+              class="btn btn--tertiary"
+              [attr.aria-label]="
+                'Retirar formulário ' +
+                (formulario.titulo ?? 'sem título') +
+                ' da fase ' +
+                nomeDaFase(formulario.faseChave)
+              "
+              (click)="retirar(posicao)"
+            >
+              Retirar formulário
+            </button>
           }
-        </select>
-        <div [id]="'formulario-pre-analise-recusa-' + posicao">
-          <ui-recusa-do-campo [recusas]="recusasDoFormulario(posicao)" />
+          <label [for]="'formulario-pre-analise-' + posicao"
+            >{{ formulario.titulo ?? 'Formulário sem título' }} — Etapa que produz os dados</label
+          >
+          <select
+            #etapa
+            class="select"
+            [id]="'formulario-pre-analise-' + posicao"
+            [attr.data-ordem-da-recusa]="recusasDoFormulario(posicao)[0]?.ordem ?? null"
+            [disabled]="consulta(formulario.faseChave)"
+            [value]="formulario.etapaProdutoraChave ?? ''"
+            [attr.aria-describedby]="'formulario-pre-analise-recusa-' + posicao"
+            (change)="alterar(posicao, etapa.value)"
+          >
+            <option value="">Nenhuma</option>
+            @for (candidata of etapas(); track candidata.chave) {
+              <option [value]="candidata.chave">
+                {{ candidata.nome ?? candidata.tipoEtapaNome ?? 'Etapa sem nome' }}
+              </option>
+            }
+          </select>
+          <div [id]="'formulario-pre-analise-recusa-' + posicao">
+            <ui-recusa-do-campo [recusas]="recusasDoFormulario(posicao)" />
+          </div>
         </div>
-      </div>
-    }
-  </section>
-}
+      }
+    </section>
+  }
+</div>

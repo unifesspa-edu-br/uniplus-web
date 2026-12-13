@@ -102,7 +102,12 @@ describe('Reaplicacao de bancas e recursos', () => {
       (r) => ({ ...r, prazoValor: 4 }),
     );
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([
-      { parte: 'banca', chave: 'banca', nome: 'EDITADA' },
+      {
+        parte: 'banca',
+        chave: 'banca',
+        nome: 'Banca sem nome informado',
+        tipoBancaCodigo: 'EDITADA',
+      },
       { parte: 'recurso', chave: 'fase', nome: 'FASE' },
     ]);
     expect(edicao.documento()?.cronograma).toEqual(nova.cronograma);
@@ -116,7 +121,12 @@ describe('Reaplicacao de bancas e recursos', () => {
       tipoBancaCodigo: 'NOVA',
     }));
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([
-      { parte: 'banca', chave: 'outra', nome: 'ORIGINAL' },
+      {
+        parte: 'banca',
+        chave: 'outra',
+        nome: 'Banca sem nome informado',
+        tipoBancaCodigo: 'ORIGINAL',
+      },
     ]);
     expect(edicao.documento()?.etapas).toEqual(nova.etapas);
   });
@@ -145,7 +155,12 @@ describe('Reaplicacao de bancas e recursos', () => {
     );
     const nova = { ...original.documento, cronograma: { fases: [] } };
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([
-      { parte: 'banca', chave: 'banca', nome: 'EDITADA' },
+      {
+        parte: 'banca',
+        chave: 'banca',
+        nome: 'Banca sem nome informado',
+        tipoBancaCodigo: 'EDITADA',
+      },
     ]);
     expect(edicao.documento()?.cronograma?.fases).toEqual([]);
   });

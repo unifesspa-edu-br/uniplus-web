@@ -6,6 +6,7 @@ import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-
 import { comCampo, comLista } from '../../wizard/documento/edicoes/secao-do-documento';
 import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
 import type { InclusaoEmConflito } from './conflitos-com-edicao';
+import { conflitoDaBanca } from './conflito-da-banca';
 import { escolherBancaComItens } from './reaplicacao-dos-itens-de-conferencia';
 
 type Documento = DocumentoDaConfiguracao;
@@ -154,7 +155,7 @@ function escolherBancaInteira(
 }
 
 function registrarBanca(contexto: Contexto, banca: Banca | undefined): void {
-  if (banca) registrar(contexto, 'banca', banca.chave, banca.tipoBancaCodigo || banca.chave);
+  if (banca) contexto.conflitos.push(conflitoDaBanca(banca));
 }
 
 function reaplicarBancas(
@@ -283,7 +284,7 @@ function conflitoDaBancaAusente(
   const depois = unico(editado.limpo?.bancas ?? [], chave);
   if (!versoesDiferentes(antes, depois)) return;
   const banca = unico(editado.bancas, chave) ?? unico(antigo.bancas, chave);
-  registrar(contexto, 'banca', chave, banca?.tipoBancaCodigo || chave);
+  registrarBanca(contexto, banca);
 }
 
 function atualizarFase(fase: Fase, atualizado: Lugar): Fase {

@@ -89,6 +89,12 @@ async function recusarConferencia(resposta: object = respostaIndisponivel): Prom
   await atualizar();
 }
 
+const parteDoRecurso = {
+  codigo: 'recurso',
+  nome: 'Recurso',
+  ponteiro: '/cronograma/fases/0/regraRecurso',
+};
+
 describe('resultado da análise', () => {
   it.each([
     [412, 'precondicao_falhou'],
@@ -149,6 +155,33 @@ describe('resultado da análise', () => {
       tela().querySelector<HTMLDialogElement>('sel-confirmacao-da-retificacao dialog')?.open,
     ).toBe(false);
     http.expectNone(rota());
+  });
+  it('oferece navegação para cada parte alterada', async () => {
+    await analisar({
+      partesAlteradas: [{ codigo: 'datas', nome: 'Cronograma', ponteiro: '/cronograma' }],
+      errors: [],
+    });
+    const botoes = tela().querySelectorAll<HTMLButtonElement>(
+      'sel-confirmacao-da-retificacao dialog button',
+    );
+    const botao = [...botoes].find((item) => item.textContent?.includes('Cronograma'));
+    expect(botao).toBeDefined();
+    botao?.click();
+    pagina.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver));
+    expect(document.activeElement?.id).toBe('retificacao-datas-titulo');
+  });
+  it('leva a alteração de recurso à seção de bancas', async () => {
+    await analisar({ partesAlteradas: [parteDoRecurso], errors: [] });
+    const botoes = tela().querySelectorAll<HTMLButtonElement>(
+      'sel-confirmacao-da-retificacao dialog button',
+    );
+    const botao = [...botoes].find((item) => item.textContent?.trim() === 'Recurso');
+    expect(botao).toBeDefined();
+    botao?.click();
+    pagina.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver));
+    expect(document.activeElement?.id).toBe('retificacao-bancas-titulo');
   });
   it('mostra as duas dimensões da mesma parte', async () => {
     await analisar({

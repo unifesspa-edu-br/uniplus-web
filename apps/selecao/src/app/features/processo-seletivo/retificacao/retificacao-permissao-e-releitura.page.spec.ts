@@ -388,6 +388,7 @@ describe('Permissão para retificar na página', () => {
         formato: 'PDF',
       }),
     );
+    arquivos.anexosLidos.set([{ ...arquivos.herdados()[0], nome: 'Anterior' }]);
     await enviar();
     recusar();
     await atualizar();

@@ -41,6 +41,7 @@ export class ReleituraDaRetificacao {
   }
 
   ciente(): void {
+    this.publicacao.edicao.confirmarVersaoAtual();
     this.inclusoesEmConflito.set([]);
   }
 

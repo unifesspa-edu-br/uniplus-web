@@ -1,3 +1,5 @@
+import { DOCUMENT } from '@angular/common';
+import { passoDoPonteiro } from '../wizard/documento/ponteiro/passo-do-ponteiro';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { ChangeDetectionStrategy, Component, computed, inject, model, output } from '@angular/core';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
@@ -39,7 +41,13 @@ import { ponteiroDaParte } from './datas-da-retificacao';
       <ul class="u-list">
         @for (parte of partesAlteradas(); track $index) {
           <li>
-            {{ parte.nome }}
+            <button
+              type="button"
+              class="btn btn--tertiary btn--quebrar-linha"
+              (click)="selecionarParte(parte.ponteiro)"
+            >
+              {{ parte.nome }}
+            </button>
             @for (alteracao of parte.datas; track $index) {
               <span>
                 — {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
@@ -104,11 +112,40 @@ export class ConfirmacaoDaRetificacaoComponent {
     this.visivel.set(false);
     this.bancaSelecionada.emit(diferenca);
   }
+  private readonly documento = inject(DOCUMENT);
+  protected selecionarParte(ponteiro: string): void {
+    const dados = this.publicacao.dadosDoCampo(ponteiro);
+    const secao = this.secaoDaParte(ponteiro);
+    const destino =
+      this.documento.getElementById(dados?.id ?? secao) ?? this.documento.getElementById(secao);
+    this.visivel.set(false);
+    setTimeout(() => this.focarParte(destino));
+  }
+  private secaoDaParte(ponteiro: string): string {
+    const passo = passoDoPonteiro(ponteiro);
+    if (
+      /\/(bancas|bancasRequeridas|regraRecurso|recursos|publicacoesPrevistas|regraDeDivisaoDeVotos)(\/|$)/.test(
+        ponteiro,
+      )
+    )
+      return 'retificacao-bancas-titulo';
+    if (passo.passo === 'Formulários') return 'retificacao-formularios';
+    if (passo.passo === 'Cronograma' && passo.detalhe === 'documentos')
+      return 'alterar-documentos-exigidos';
+    return 'retificacao-datas-titulo';
+  }
+  private focarParte(destino: HTMLElement | null): void {
+    if (!destino) return;
+    destino.tabIndex = -1;
+    destino.focus();
+    destino.scrollIntoView?.({ block: 'nearest' });
+  }
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   protected readonly partesAlteradas = computed(() => {
     const partes = this.partesDaAnalise();
     return partes.map((parte) => ({
       nome: parte.nome,
+      ponteiro: parte.ponteiro,
       datas: this.publicacao.alteracoes().filter((data) => pertenceAParte(parte.ponteiro, data)),
     }));
   });

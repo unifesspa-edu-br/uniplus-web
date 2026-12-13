@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoEtapa,
@@ -30,7 +31,7 @@ type Alteracao = (publicacao: Publicacao) => Publicacao;
 
 @Component({
   selector: 'sel-autoridade-e-recurso',
-  imports: [RecusasDoCampoComponent],
+  imports: [NgTemplateOutlet, RecusasDoCampoComponent],
   templateUrl: './autoridade-e-recurso.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

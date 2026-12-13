@@ -6,6 +6,7 @@ import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { alterarBanca } from '../wizard/documento/edicoes/bancas.edicao';
+import { RotulosDoCatalogo } from './bancas/rotulos-do-catalogo';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
@@ -36,19 +37,15 @@ async function atualizar(): Promise<void> {
   fixture.detectChanges();
 }
 
-function responderVersao(nova: boolean, comBanca = false): void {
+const itensDaBanca = [
+  { chave: 'chave-item-um', texto: 'Um' },
+  { chave: 'chave-item-dois', texto: 'Dois' },
+  { chave: 'chave-item-tres', texto: 'Três' },
+];
+
+function responderVersao(nova: boolean, comBanca = false, comOrdem = false): void {
   const documento = documentoDaVersao('Processo', nova ? 4 : 3);
-  const etapas = comBanca
-    ? [
-        {
-          chave: 'existente',
-          nome: 'Etapa',
-          bancas: [{ chave: 'banca', tipoBancaCodigo: nova ? 'ATUAL' : 'ANTERIOR' }],
-        },
-      ]
-    : nova
-      ? [{ chave: 'nova', nome: 'Publicada' }]
-      : [];
+  const etapas = etapasDaVersao(nova, comBanca, comOrdem);
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
@@ -56,6 +53,22 @@ function responderVersao(nova: boolean, comBanca = false): void {
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush({ ...documento, etapas }, comEtag(nova ? '"v4"' : '"v3"'));
+}
+
+function etapasDaVersao(nova: boolean, comBanca: boolean, comOrdem: boolean) {
+  if (comBanca)
+    return [{ chave: 'existente', nome: 'Etapa', bancas: [bancaDaVersao(nova, comOrdem)] }];
+  return nova ? [{ chave: 'nova', nome: 'Publicada' }] : [];
+}
+
+function bancaDaVersao(nova: boolean, comOrdem: boolean) {
+  return {
+    chave: 'banca',
+    tipoBancaCodigo: nova ? 'ATUAL' : 'ANTERIOR',
+    ...(comOrdem
+      ? { itensDeConferencia: [itensDaBanca[1], itensDaBanca[0], itensDaBanca[2]] }
+      : {}),
+  };
 }
 
 const atoPreenchido = {
@@ -142,7 +155,7 @@ function prepararBancaEditada(): void {
   fixture.detectChanges();
 }
 
-async function publicarERelerBanca(): Promise<void> {
+async function publicarERelerBanca(comOrdem = false): Promise<void> {
   botao('Enviar retificação')?.click();
   fixture.detectChanges();
   await responderAnalise(http);
@@ -152,8 +165,28 @@ async function publicarERelerBanca(): Promise<void> {
   responder412();
   await atualizar();
   botao('Carregar a versão atual')?.click();
-  responderVersao(true, true);
+  responderVersao(true, true, comOrdem);
   await atualizar();
+}
+
+function prepararConflitosDaBanca(): void {
+  abrirBancaComItens();
+  prepararBancaEditada();
+  publicacao().edicao.aplicar((documento) =>
+    alterarBanca(documento, { tipo: 'etapa', chave: 'existente' }, 'banca', (item) => ({
+      ...item,
+      itensDeConferencia: [itensDaBanca[0], itensDaBanca[2], itensDaBanca[1]],
+    })),
+  );
+}
+
+function abrirBancaComItens(): void {
+  const edicao = publicacao().edicao;
+  const atual = edicao.base();
+  if (!atual) throw new Error('Base ausente');
+  const banca = { ...bancaDaVersao(false, false), itensDeConferencia: itensDaBanca };
+  const etapas = [{ chave: 'existente', nome: 'Etapa', bancas: [banca] }];
+  edicao.abrir({ ...atual, documento: { ...atual.documento, etapas } });
 }
 
 describe('Inclusões em conflito na página', () => {
@@ -167,6 +200,17 @@ describe('Inclusões em conflito na página', () => {
     await atualizar();
   });
   afterEach(() => http.verify());
+
+  it('conserva a inclusão em conflito até a escolha após 412', async () => {
+    await relerComConflito();
+    expect(tela().querySelector('#inclusoes-descartadas')?.textContent).toContain('Minha etapa');
+    expect(publicacao().edicao.inclusoesPendentes()?.etapas).toEqual([
+      { chave: 'nova', nome: 'Minha etapa' },
+    ]);
+    botao('Entendi, manter a versão atual')?.click();
+    await atualizar();
+    expect(publicacao().edicao.inclusoesPendentes()).toBeNull();
+  });
 
   it('avisa, recebe foco, bloqueia a publicação e permite dar ciência', async () => {
     await relerComConflito();
@@ -205,11 +249,23 @@ describe('Inclusões em conflito na página', () => {
     prepararBancaEditada();
     await publicarERelerBanca();
     const aviso = tela().querySelector<HTMLElement>('#inclusoes-descartadas');
-    expect(aviso?.textContent).toContain('Banca: EDITADA');
+    expect(aviso?.textContent).toContain('Banca: Banca sem nome informado');
     expect(document.activeElement).toBe(aviso);
     expect(botao('Enviar retificação')?.disabled).toBe(true);
     botao('Entendi, manter a versão atual')?.click();
     await atualizar();
     expect(botao('Enviar retificação')?.disabled).toBe(false);
+  });
+
+  it('mostra o nome da banca em conflitos da banca e da ordem após 412', async () => {
+    TestBed.inject(RotulosDoCatalogo).adicionar([
+      { codigo: 'EDITADA', rotulo: 'Banca documental' },
+    ]);
+    prepararConflitosDaBanca();
+    await publicarERelerBanca(true);
+    const aviso = tela().querySelector<HTMLElement>('#inclusoes-descartadas');
+    const linhas = [...(aviso?.querySelectorAll('li') ?? [])].map((item) => item.textContent);
+    expect(linhas).toEqual(['Banca: Banca documental', 'Banca: Banca documental']);
+    expect(aviso?.textContent).not.toMatch(/EDITADA|ATUAL|ANTERIOR|chave-item/);
   });
 });
