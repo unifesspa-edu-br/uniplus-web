@@ -49,7 +49,7 @@ export function partesLegiveis(documento: Documento): Documento {
     Object.entries(documento).filter(([nome, valor]) =>
       propriedades[nome] ? corresponde(valor, propriedades[nome]) : true,
     ),
-  );
+  ) as Documento;
 }
 
 type Documento = import('@uniplus/shared-data/selecao').DocumentoDaConfiguracao;

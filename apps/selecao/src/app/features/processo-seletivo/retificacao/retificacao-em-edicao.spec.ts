@@ -17,6 +17,34 @@ describe('RetificacaoEmEdicao', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('aplica a carga e reserva suas chaves sem duplicar exigências editadas', () => {
+    edicao.abrir(baseDaRetificacao());
+    edicao.alterarExigencias((atual) => ({
+      ...atual,
+      novas: { ...atual.novas, exigencias: [{ chave: 'editada', obrigatorio: true }] },
+    }));
+    const atual = edicao.documento();
+    if (!atual) throw new Error('Edição ausente');
+    edicao.aplicarCarga({
+      ...atual,
+      etapas: [{ chave: 'nova' }],
+      documentosExigidos: {
+        ...atual.documentosExigidos,
+        exigencias: [
+          ...(atual.documentosExigidos?.exigencias ?? []),
+          { chave: 'carregada', obrigatorio: true },
+        ],
+      },
+    });
+    expect(edicao.documento()?.documentosExigidos?.exigencias).toHaveLength(2);
+    expect(edicao.reservas()?.criadas).toContain('nova');
+    expect(edicao.alterada()).toBe(true);
+    edicao.alterarExigencias((atual) => ({ ...atual, novas: { ...atual.novas, exigencias: [] } }));
+    expect(edicao.documento()?.documentosExigidos?.exigencias).toEqual([
+      { chave: 'carregada', obrigatorio: true },
+    ]);
+  });
+
   it('abre sobre a base, com o documento da base e sem alteração', () => {
     const base = baseDaRetificacao();
 

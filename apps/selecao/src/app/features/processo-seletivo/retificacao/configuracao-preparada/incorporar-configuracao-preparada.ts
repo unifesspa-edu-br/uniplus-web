@@ -38,14 +38,20 @@ function recusarEstruturaInvalida(
   preparada: DocumentoDaConfiguracao,
   formatoInvalido: boolean,
 ): ResultadoDaIncorporacao {
-  const partes = preparada && typeof preparada === 'object' ? partesLegiveis(preparada) : {};
+  const partes = obterPartesLegiveis(preparada);
   const recusas = formatoInvalido ? ['Formato ou versão incompatível.'] : [];
-  const identidadeInvalida = identidadeDiferente(base ?? {}, preparada ?? {});
+  const identidadeInvalida = identidadeDiferente(base, preparada);
   if (identidadeInvalida) recusas.push('O documento pertence a outro processo.');
   recusas.push('O documento possui estrutura inválida.');
   recusas.push(...chavesRepetidas(partes).map(() => 'O documento contém chave repetida.'));
   recusas.push(...recusasDasPartesLegiveis(base, edicao, preparada, partes));
   return { recusas };
+}
+
+function obterPartesLegiveis(preparada: DocumentoDaConfiguracao): DocumentoDaConfiguracao {
+  return preparada && typeof preparada === 'object'
+    ? partesLegiveis(preparada)
+    : { formato: 'uniplus.selecao.configuracao', versaoFormato: 1 };
 }
 
 const partesComVinculos = [
@@ -64,16 +70,20 @@ function recusasDasPartesLegiveis(
 ): string[] {
   if (!formaLegivel(base) || !formaLegivel(edicao) || typeof preparada !== 'object') return [];
   if (!preparada) return [];
-  const vinculosLegiveis = !partesComVinculos.some(
-    (nome) => nome in preparada && !(nome in partes),
-  );
-  const incorporacao = incorporarPartes(edicao, partes);
   return [
-    ...(vinculosLegiveis
-      ? recusasDeReferencia(incorporacao.inclusoes, incorporacao.documento)
-      : []),
+    ...recusasDosVinculos(preparada, partes, edicao),
     ...conflitosComEdicao(base, edicao, incorporarPartes(base, partes).inclusoes),
   ];
+}
+
+function recusasDosVinculos(
+  preparada: DocumentoDaConfiguracao,
+  partes: DocumentoDaConfiguracao,
+  edicao: DocumentoDaConfiguracao,
+): string[] {
+  if (partesComVinculos.some((nome) => nome in preparada && !(nome in partes))) return [];
+  const incorporacao = incorporarPartes(edicao, partes);
+  return recusasDeReferencia(incorporacao.inclusoes, incorporacao.documento);
 }
 
 function incorporarDocumentoLegivel(
@@ -104,8 +114,8 @@ function identidadeDiferente(
   base: DocumentoDaConfiguracao,
   preparada: DocumentoDaConfiguracao,
 ): boolean {
-  const anterior = base.identificacao?.identificadorLegivel;
-  const recebida = preparada.identificacao?.identificadorLegivel;
+  const anterior = base?.identificacao?.identificadorLegivel;
+  const recebida = preparada?.identificacao?.identificadorLegivel;
   return typeof anterior === 'string' && typeof recebida === 'string' && anterior !== recebida;
 }
 

@@ -3,7 +3,7 @@ import type { Inclusoes } from './partes-incorporadas';
 
 type Documento = DocumentoDaConfiguracao;
 
-function chaves(documento: Documento): string[][] {
+function chaves(documento: Partial<Documento>): string[][] {
   return [
     (documento.cronograma?.fases ?? []).map((item) => item.chave),
     (documento.etapas ?? []).map((item) => item.chave),

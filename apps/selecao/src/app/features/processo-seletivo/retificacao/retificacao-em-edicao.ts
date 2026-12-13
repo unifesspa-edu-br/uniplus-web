@@ -28,6 +28,7 @@ import {
 } from './exigencias/alteracoes-das-exigencias';
 import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
 import { acrescentarExigenciasAoContexto } from './exigencias/nome-da-exigencia';
+import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -151,6 +152,12 @@ export class RetificacaoEmEdicao {
     this.aplicarSemSincronizar(edicao);
     const documento = this.documento();
     if (documento) this.datas.acompanhar(listarDatas(documento));
+  }
+
+  aplicarCarga(documento: DocumentoDaConfiguracao): void {
+    const atual = this.documento();
+    if (!atual || !this.base()) return;
+    this.aplicar((interno) => documentoComCarga(interno, atual, documento));
   }
 
   private editarData(parte: DatasDaParte, campo: DataAlterada['campo'], texto: string): void {
