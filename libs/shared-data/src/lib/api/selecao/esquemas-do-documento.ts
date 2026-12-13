@@ -1,3 +1,5 @@
+import esquemasDoDocumento from './documento-da-configuracao.esquemas.json';
+
 export interface EsquemaDoDocumento {
   readonly title?: string;
   readonly type?: string | readonly string[];
@@ -13,6 +15,8 @@ export interface EsquemaDoDocumento {
 }
 
 export type EsquemasDoDocumento = Readonly<Record<string, EsquemaDoDocumento>>;
+
+export const esquemasDoDocumentoJaCarregados: EsquemasDoDocumento = esquemasDoDocumento;
 
 export async function carregarEsquemasDoDocumento(): Promise<EsquemasDoDocumento> {
   const esquemas = await import('./documento-da-configuracao.esquemas.json');
