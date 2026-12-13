@@ -1,0 +1,83 @@
+<section [attr.aria-labelledby]="id() + '-titulo'">
+  <h3 [id]="id() + '-titulo'">{{ lugar().tipo === 'fase' ? 'Fase' : 'Etapa' }}: {{ nome() }}</h3>
+  <ng-template #detalhe let-banca>
+    <div class="form-field">
+      <label class="label" [for]="id() + '-tipo-' + banca.identificadorLocal">Tipo da banca</label>
+      <select
+        class="select"
+        [id]="id() + '-tipo-' + banca.identificadorLocal"
+        [value]="banca.tipoBancaId"
+        [disabled]="somenteConsulta()"
+        (change)="mudarTipo(banca, $event)"
+      >
+        @if (!tipoDisponivel(banca.tipoBancaId)) {
+          <option [value]="banca.tipoBancaId">{{ banca.tipoBancaId }}</option>
+        }
+        @for (tipo of tipos(); track tipo.id) {
+          <option [value]="tipo.id">{{ tipo.rotulo }}</option>
+        }
+      </select>
+    </div>
+    <sel-consequencia-da-ausencia
+      [id]="id() + '-ausencia-' + banca.identificadorLocal"
+      [valor]="banca.consequenciaDaAusencia"
+      [desabilitada]="somenteConsulta()"
+      (valorChange)="alterar(banca, { ...banca, consequenciaDaAusencia: $event })"
+    />
+    <sel-regra-de-deliberacao
+      [idBase]="id() + '-regra-' + banca.identificadorLocal"
+      [regra]="banca.regraDeDeliberacao"
+      [desabilitada]="somenteConsulta()"
+      (regraChange)="alterar(banca, { ...banca, regraDeDeliberacao: $event })"
+    />
+  </ng-template>
+  <sel-lista-de-bancas
+    [idBase]="id() + '-bancas'"
+    [bancas]="bancas()"
+    [tipos]="tipos()"
+    [chavesReservadas]="tomadas()"
+    [edicaoLiberada]="!somenteConsulta()"
+    [permiteReordenar]="false"
+    [detalhe]="detalhe"
+    (bancasChange)="atualizarLista($event)"
+  />
+  <sel-motivos-da-fase-ou-etapa
+    [faseOuEtapa]="lugarDoMotivo()"
+    [nomeDaFaseOuEtapa]="nome()"
+    [escolhidos]="escolhidos()"
+    [catalogo]="catalogo()"
+    [catalogoCarregado]="catalogoCarregado()"
+    [tiposDeclarados]="fase()?.tiposDeDecisao ?? etapa()?.tiposDeDecisao ?? []"
+    [rotuloDoTipoLido]="rotuloDoTipo()"
+    [idBase]="id() + '-motivos'"
+    [modo]="somenteConsulta() ? 'consulta' : 'edicao'"
+    (escolher)="escolher($event)"
+    (retirar)="retirar($event)"
+  />
+  @if (fase()?.regraRecurso; as recurso) {
+    <h4>Parâmetros do recurso</h4>
+    <sel-parametros-do-recurso
+      [avisarValorNaoAceito]="true"
+      [parametros]="parametros(recurso)"
+      [leitura]="leitura(recurso)"
+      [formularios]="formularios()"
+      [prefixoDoId]="id() + '-recurso'"
+      [desabilitado]="somenteConsulta()"
+      (alterado)="mudarRecurso(0, $event)"
+      (retirarPrazoDaSegundaInstancia)="retirarPrazo(0)"
+    />
+  }
+  @for (recurso of etapa()?.recursos ?? []; track $index) {
+    <h4>Parâmetros do recurso {{ $index + 1 }}</h4>
+    <sel-parametros-do-recurso
+      [avisarValorNaoAceito]="true"
+      [parametros]="parametros(recurso)"
+      [leitura]="leitura(recurso)"
+      [formularios]="formularios()"
+      [prefixoDoId]="id() + '-recurso-' + $index"
+      [desabilitado]="somenteConsulta()"
+      (alterado)="mudarRecurso($index, $event)"
+      (retirarPrazoDaSegundaInstancia)="retirarPrazo($index)"
+    />
+  }
+</section>

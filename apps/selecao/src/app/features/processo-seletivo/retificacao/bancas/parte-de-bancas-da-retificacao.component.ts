@@ -1,0 +1,227 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+} from '@angular/core';
+import type {
+  DocumentoDaConfiguracaoEtapa,
+  DocumentoDaConfiguracaoPropriedadesDoRecurso,
+  MotivoDeDecisaoDto,
+} from '@uniplus/shared-data/selecao';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
+import { ListaDeBancasComponent } from '../../wizard/shared/bancas/lista-de-bancas.component';
+import { ConsequenciaDaAusenciaComponent } from '../../wizard/shared/bancas/consequencia-da-ausencia.component';
+import { RegraDeDeliberacaoComponent } from '../../wizard/shared/deliberacao/regra-de-deliberacao.component';
+import { ParametrosDoRecursoComponent } from '../../wizard/shared/configuracao-do-recurso/parametros-do-recurso.component';
+import { MotivosDaFaseOuEtapaComponent } from '../../wizard/shared/motivos/motivos-da-fase-ou-etapa.component';
+import type { BancaDeclarada } from '../../wizard/modelos/banca.models';
+import type {
+  IdentidadeDoMotivo,
+  MotivoNoDocumento,
+} from '../../wizard/shared/motivos/motivo-no-documento';
+import type { AlteracaoDosParametros } from '../../wizard/shared/configuracao-do-recurso/parametros-do-recurso';
+import {
+  bancaParaDocumento,
+  bancaParaModelo,
+} from '../../wizard/documento/adaptadores/banca.adaptador';
+import { chavesDoDocumento, chavesTomadas } from '../../wizard/documento/chaves-tomadas';
+import {
+  alterarBanca,
+  incluirBanca,
+  removerBanca,
+  alterarParametrosDoRecursoDaFase,
+  alterarParametrosDoRecursoDaEtapa,
+} from '../../wizard/documento/edicoes/bancas.edicao';
+import {
+  escolherMotivo,
+  motivoDoDocumento,
+  motivosDoLugar,
+  retirarMotivo,
+} from '../../wizard/documento/edicoes/motivos.edicao';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import {
+  alterarRecurso,
+  entradaNumericaInvalida,
+  leitura,
+  parametros,
+  retirarPrazo,
+} from './recurso-da-retificacao';
+
+type Fase = NonNullable<NonNullable<DocumentoDaConfiguracao['cronograma']>['fases']>[number];
+type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
+
+@Component({
+  selector: 'sel-parte-de-bancas-da-retificacao',
+  imports: [
+    ListaDeBancasComponent,
+    ConsequenciaDaAusenciaComponent,
+    RegraDeDeliberacaoComponent,
+    ParametrosDoRecursoComponent,
+    MotivosDaFaseOuEtapaComponent,
+  ],
+  templateUrl: './parte-de-bancas-da-retificacao.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ParteDeBancasDaRetificacaoComponent {
+  readonly fase = input<Fase>();
+  readonly etapa = input<DocumentoDaConfiguracaoEtapa>();
+  readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();
+  readonly catalogoCarregado = input.required<boolean>();
+  private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly injetor = inject(Injector);
+  private readonly catalogoDeBancas = inject(CatalogoDeBancas);
+  protected readonly documento = this.edicao.documento;
+  protected readonly lugar = computed<Lugar>(() => {
+    const fase = this.fase();
+    return fase
+      ? { tipo: 'fase', chave: fase.chave }
+      : { tipo: 'etapa', chave: this.etapa()?.chave ?? '' };
+  });
+  protected readonly lugarDoMotivo = computed(() => {
+    const fase = this.fase();
+    return fase ? { faseChave: fase.chave } : { etapaChave: this.etapa()?.chave ?? '' };
+  });
+  protected readonly nome = computed(
+    () => this.fase()?.tipoFaseNome ?? this.etapa()?.nome ?? this.lugar().chave,
+  );
+  protected readonly id = computed(() => `retificacao-${this.lugar().tipo}-${this.lugar().chave}`);
+  protected readonly bancas = computed(() =>
+    (this.fase()?.bancasRequeridas ?? this.etapa()?.bancas ?? []).map(bancaParaModelo),
+  );
+  protected readonly tipos = computed(() =>
+    this.catalogoDeBancas.bancas().map((tipo) => ({
+      ...tipo,
+      id: tipo.codigo.codigo,
+      rotulo: tipo.codigo.rotulo,
+    })),
+  );
+  protected readonly tomadas = computed(() => {
+    const documento = this.documento();
+    return documento
+      ? chavesTomadas(documento, chavesDoDocumento(documento), this.edicao.reservas() ?? undefined)
+      : new Set<string>();
+  });
+  protected readonly escolhidos = computed(() => {
+    const documento = this.documento();
+    return documento
+      ? motivosDoLugar(documento, this.lugarDoMotivo()).flatMap<MotivoNoDocumento>((motivo) => {
+          if (motivo.faseChave)
+            return [{ ...motivo, faseChave: motivo.faseChave, etapaChave: undefined }];
+          if (motivo.etapaChave)
+            return [{ ...motivo, etapaChave: motivo.etapaChave, faseChave: undefined }];
+          return [];
+        })
+      : [];
+  });
+  protected readonly rotuloDoTipo = computed(
+    () => (codigo: string) =>
+      this.documento()?.motivosDeDecisao?.find((motivo) => motivo.tipoDeDecisaoCodigo === codigo)
+        ?.tipoDeDecisaoCodigoRotulo ?? '',
+  );
+  protected readonly formularios = computed(() =>
+    (this.documento()?.formularios ?? []).map((formulario) => ({
+      codigo: formulario.codigo,
+      rotulo: formulario.titulo ?? formulario.codigo,
+    })),
+  );
+  protected readonly parametros = parametros;
+  protected readonly leitura = leitura;
+  protected tipoDisponivel(codigo: string): boolean {
+    return this.tipos().some((tipo) => tipo.id === codigo);
+  }
+
+  protected somenteConsulta(): boolean {
+    return false;
+  }
+
+  protected atualizarLista(novas: readonly BancaDeclarada[]): void {
+    const anteriores = this.bancas();
+    const retirada = anteriores.find(
+      (banca) => !novas.some((nova) => nova.identificadorLocal === banca.identificadorLocal),
+    );
+    const incluida = novas.find(
+      (banca) =>
+        !anteriores.some((anterior) => anterior.identificadorLocal === banca.identificadorLocal),
+    );
+    if (retirada)
+      this.edicao.aplicar((documento) =>
+        removerBanca(documento, this.lugar(), retirada.identificadorLocal),
+      );
+    if (incluida) this.incluir(incluida);
+  }
+
+  private incluir(banca: BancaDeclarada): void {
+    const reservas = this.edicao.reservas();
+    if (reservas)
+      this.edicao.aplicar((documento) =>
+        incluirBanca(documento, this.lugar(), banca.tipoBancaId, {
+          ...reservas,
+          chaveSolicitada: banca.identificadorLocal,
+        }),
+      );
+  }
+
+  protected alterar(banca: BancaDeclarada, valor: BancaDeclarada): void {
+    this.edicao.aplicar((documento) =>
+      alterarBanca(documento, this.lugar(), banca.identificadorLocal, (atual) =>
+        this.bancaAtualizada(atual, valor),
+      ),
+    );
+  }
+
+  private bancaAtualizada(atual: Parameters<typeof bancaParaDocumento>[0], valor: BancaDeclarada) {
+    const resultado = bancaParaDocumento(atual, valor);
+    if (atual.consequenciaDaAusencia === resultado.consequenciaDaAusencia) return resultado;
+    const { consequenciaDaAusenciaRotulo: anterior, ...restante } = resultado;
+    void anterior;
+    return valor.consequenciaDaAusencia
+      ? { ...restante, consequenciaDaAusenciaRotulo: valor.consequenciaDaAusencia.rotulo }
+      : restante;
+  }
+
+  protected mudarTipo(banca: BancaDeclarada, evento: Event): void {
+    this.alterar(banca, { ...banca, tipoBancaId: (evento.target as HTMLSelectElement).value });
+    focarAposRenderizar(this.injetor, `${this.id()}-tipo-${banca.identificadorLocal}`);
+  }
+
+  protected escolher(motivo: MotivoNoDocumento): void {
+    const novo = motivoDoDocumento(motivo);
+    if (novo)
+      this.edicao.aplicar((documento) => {
+        const resultado = escolherMotivo(documento, novo);
+        return resultado.escolhido ? resultado.documento : documento;
+      });
+  }
+
+  protected retirar(motivo: IdentidadeDoMotivo): void {
+    this.edicao.aplicar((documento) => retirarMotivo(documento, motivo));
+  }
+
+  protected mudarRecurso(posicao: number, alteracao: AlteracaoDosParametros): void {
+    if (entradaNumericaInvalida(alteracao)) return;
+    this.editarRecurso(posicao, (recurso) => alterarRecurso(recurso, alteracao));
+  }
+
+  protected retirarPrazo(posicao: number): void {
+    this.editarRecurso(posicao, retirarPrazo);
+  }
+
+  private editarRecurso(
+    posicao: number,
+    alterar: (
+      recurso: DocumentoDaConfiguracaoPropriedadesDoRecurso,
+    ) => DocumentoDaConfiguracaoPropriedadesDoRecurso,
+  ): void {
+    const lugar = this.lugar();
+    this.edicao.aplicar((documento) =>
+      lugar.tipo === 'fase'
+        ? alterarParametrosDoRecursoDaFase(documento, lugar.chave, alterar)
+        : alterarParametrosDoRecursoDaEtapa(documento, lugar.chave, posicao, alterar),
+    );
+  }
+}

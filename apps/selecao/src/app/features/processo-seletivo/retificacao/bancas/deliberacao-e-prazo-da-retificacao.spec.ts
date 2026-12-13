@@ -1,0 +1,259 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NEVER } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  ConsequenciaDoDescumprimentoCodigo,
+  MotivosDeDecisaoApi,
+  type DocumentoDaConfiguracao,
+} from '@uniplus/shared-data/selecao';
+import { provideTiposDeDecisaoDaApi } from '../../wizard/shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
+import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
+import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import { BancasDaRetificacaoComponent } from './bancas-da-retificacao.component';
+import { comRegra, comRecurso } from './controles-da-retificacao.testing';
+import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
+
+const documento = {
+  formato: 'uniplus.selecao.configuracao',
+  versaoFormato: 1,
+  cronograma: {
+    fases: [
+      {
+        chave: 'fase',
+        tipoFaseCodigo: 'INSCRICAO',
+        tipoFaseNome: 'Inscrição',
+        noMesmoMomentoDaAnterior: false,
+        bancasRequeridas: [{ chave: 'banca', tipoBancaCodigo: 'TIPO', desconhecido: 'guardado' }],
+        regraRecurso: { prazoValor: 2, desconhecido: 'guardado' },
+      },
+    ],
+  },
+} as unknown as DocumentoDaConfiguracao;
+
+function catalogoDeBancas() {
+  return {
+    provide: CatalogoDeBancas,
+    useValue: {
+      bancas: signal([
+        { id: 'id', codigo: { codigo: 'TIPO', rotulo: 'Tipo' } },
+        { id: 'outro', codigo: { codigo: 'OUTRO', rotulo: 'Outro' } },
+      ]),
+      carregar: vi.fn(),
+      erro: signal(null),
+    },
+  };
+}
+
+function catalogoDeConsequencias() {
+  const consequencias = signal([
+    { codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO, rotulo: 'Indeferimento' },
+  ]);
+  return {
+    provide: CatalogoDasConsequenciasDeIndeferimento,
+    useValue: {
+      opcoes: signal([{ valor: 'ELIMINA_DO_PROCESSO', rotulo: 'Indeferimento' }]),
+      consequencias,
+      situacao: signal('pronto'),
+      carregar: vi.fn(),
+      erro: signal(null),
+    },
+  };
+}
+
+function opcoesDoRecurso() {
+  return signal([
+    { codigo: 'SEM_EFEITO_SUSPENSIVO', rotulo: 'Sem efeito' },
+    { codigo: 'TODOS_OS_PARTICIPANTES_DO_ATO', rotulo: 'Todos' },
+    { codigo: 'ATE_O_RESULTADO_DEFINITIVO', rotulo: 'Até o resultado' },
+  ]);
+}
+
+function unidadesDoRecurso() {
+  return signal([
+    { codigo: 'HORAS', rotulo: 'Horas' },
+    { codigo: 'DIAS', rotulo: 'Dias' },
+  ]);
+}
+
+function catalogoDeRecurso() {
+  const opcoes = opcoesDoRecurso();
+  return {
+    provide: CatalogoDasOpcoesDoRecurso,
+    useValue: {
+      ...situacoesDoRecurso(),
+      unidadesDePrazo: unidadesDoRecurso(),
+      efeitosSuspensivos: opcoes,
+      quemPodeRecorrer: opcoes,
+      guardasDaVaga: opcoes,
+    },
+  };
+}
+
+function situacoesDoRecurso() {
+  return {
+    situacaoDasUnidades: signal('pronta'),
+    situacaoDosEfeitos: signal('pronta'),
+    situacaoDeQuemPodeRecorrer: signal('pronta'),
+    situacaoDasGuardas: signal('pronta'),
+    carregando: signal(false),
+    erro: signal(null),
+    carregar: vi.fn(),
+  };
+}
+
+function prepararProvedores() {
+  TestBed.configureTestingModule({
+    providers: [
+      RetificacaoEmEdicao,
+      provideTiposDeDecisaoDaApi(),
+      { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
+      catalogoDeBancas(),
+      catalogoDeConsequencias(),
+      catalogoDeRecurso(),
+      fornecerVocabulariosDaRegra(),
+    ],
+  });
+  TestBed.overrideComponent(BancasDaRetificacaoComponent, { set: { providers: [] } });
+}
+
+function montar(base: DocumentoDaConfiguracao = documento) {
+  prepararProvedores();
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'um', documento: base });
+  const tela = TestBed.createComponent(BancasDaRetificacaoComponent);
+  tela.detectChanges();
+  (tela.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button')?.click();
+  tela.detectChanges();
+  return { tela, edicao };
+}
+
+function banca(edicao: RetificacaoEmEdicao) {
+  return edicao.documento()?.cronograma?.fases?.[0].bancasRequeridas?.[0];
+}
+
+function controle<T extends HTMLElement>(raiz: HTMLElement, sufixo: string): T {
+  const encontrado = raiz.querySelector<T>(`#retificacao-fase-fase-${sufixo}`);
+  if (!encontrado) throw new Error(`Controle ausente: ${sufixo}`);
+  return encontrado;
+}
+
+function mudar(controle: HTMLInputElement | HTMLSelectElement, valor: string, evento: string) {
+  controle.value = valor;
+  controle.dispatchEvent(new Event(evento));
+}
+
+function baseDoPrazo() {
+  return comRecurso(documento, {
+    prazoValor: 5,
+    prazoUnidade: 'DIAS',
+    admiteInstanciaSuperior: true,
+    prazoSegundaInstanciaValor: 5,
+    prazoSegundaInstanciaUnidade: 'DIAS',
+    desconhecido: { valor: 'guardado' },
+  });
+}
+
+function conferirAviso(raiz: HTMLElement, campo: HTMLInputElement) {
+  const aviso = raiz.querySelector(`#${campo.id}-nao-aceito`);
+  expect(aviso?.textContent).toContain('O prazo de 5 dias continua valendo.');
+  expect(aviso?.getAttribute('role')).toBe('alert');
+  expect(campo.getAttribute('aria-describedby')).toContain(aviso?.id);
+}
+
+describe('Prazo durante a edição', () => {
+  it.each(['prazo-interposicao-valor', 'prazo-segunda-valor'])(
+    'avisa junto ao campo %s e restaura ao perder foco',
+    (sufixo) => {
+      const base = baseDoPrazo();
+      const { tela, edicao } = montar(base);
+      const campo = controle<HTMLInputElement>(tela.nativeElement, `recurso-${sufixo}`);
+      mudar(campo, '-', 'input');
+      tela.detectChanges();
+      conferirAviso(tela.nativeElement, campo);
+      expect(edicao.documento()).toEqual(base);
+      campo.dispatchEvent(new Event('blur'));
+      tela.detectChanges();
+      expect(campo.value).toBe('5');
+      expect(tela.nativeElement.querySelector(`#${campo.id}-nao-aceito`)).toBeNull();
+    },
+  );
+  it('retira o aviso quando o valor volta a ser válido', () => {
+    const { tela, edicao } = montar();
+    const campo = controle<HTMLInputElement>(
+      tela.nativeElement,
+      'recurso-prazo-interposicao-valor',
+    );
+    mudar(campo, '', 'input');
+    tela.detectChanges();
+    mudar(campo, '3', 'input');
+    tela.detectChanges();
+    expect(tela.nativeElement.querySelector(`#${campo.id}-nao-aceito`)).toBeNull();
+    expect(edicao.documento()?.cronograma?.fases?.[0].regraRecurso?.prazoValor).toBe(3);
+  });
+});
+
+const escolhas = [
+  ['modo', 'ATO_INDIVIDUAL'],
+  ['criterio', 'UNANIMIDADE'],
+  ['encerramento', 'PRESIDENCIA_NO_QUORUM'],
+  ['desempate', 'NOVA_VOTACAO'],
+  ['semUnanimidade', 'DESFAVORAVEL'],
+] as const;
+
+function baseDaEscolha(campo: string) {
+  const base = comRegra(documento);
+  const regra = base.cronograma?.fases?.[0].bancasRequeridas?.[0].regraDeDeliberacao;
+  if (!regra) throw new Error('Regra ausente');
+  Object.assign(regra, {
+    criterio: campo === 'semUnanimidade' ? 'UNANIMIDADE' : 'MAIORIA_SIMPLES',
+    encerramento: 'TODOS_OS_TITULARES',
+    quorum: 4,
+    desempate: campo === 'semUnanimidade' ? undefined : 'VOTO_DA_PRESIDENCIA',
+    semUnanimidade: campo === 'semUnanimidade' ? 'FAVORAVEL' : undefined,
+    [campo + 'Rotulo']: 'Rótulo antigo',
+  });
+  return base;
+}
+
+function documentoEsperado(base: DocumentoDaConfiguracao, campo: string, valor: string) {
+  const esperado = structuredClone(base);
+  const regra = esperado.cronograma?.fases?.[0].bancasRequeridas?.[0].regraDeDeliberacao;
+  if (!regra) throw new Error('Regra ausente');
+  Object.assign(regra, { [campo]: valor });
+  Reflect.deleteProperty(regra, `${campo}Rotulo`);
+  if (campo === 'criterio') Reflect.deleteProperty(regra, 'desempate');
+  return esperado;
+}
+
+describe('Deliberação pela tela', () => {
+  it.each(escolhas)('muda %s e retira o rótulo antigo', (campo, valor) => {
+    const base = baseDaEscolha(campo);
+    const { tela, edicao } = montar(base);
+    const seletor = controle<HTMLSelectElement>(tela.nativeElement, `regra-banca-${campo}`);
+    mudar(seletor, valor, 'change');
+    tela.detectChanges();
+    const regra = banca(edicao)?.regraDeDeliberacao;
+    expect(regra).toMatchObject({ [campo]: valor, desconhecido: { valor: 'guardado' } });
+    expect(regra?.[`${campo}Rotulo`]).toBeUndefined();
+    expect(seletor.selectedOptions[0]?.textContent).not.toContain('Rótulo antigo');
+    expect(edicao.documento()).toEqual(documentoEsperado(base, campo, valor));
+  });
+  it('muda titulares e preserva o restante', () => {
+    const base = comRegra(documento);
+    const { tela, edicao } = montar(base);
+    mudar(controle<HTMLInputElement>(tela.nativeElement, 'regra-banca-integrantes'), '6', 'input');
+    tela.detectChanges();
+    expect(banca(edicao)?.regraDeDeliberacao).toEqual({
+      ...base.cronograma?.fases?.[0].bancasRequeridas?.[0].regraDeDeliberacao,
+      integrantes: 6,
+    });
+    const esperado = structuredClone(base);
+    const regra = esperado.cronograma?.fases?.[0].bancasRequeridas?.[0].regraDeDeliberacao;
+    if (!regra) throw new Error('Regra ausente');
+    regra.integrantes = 6;
+    expect(edicao.documento()).toEqual(esperado);
+  });
+});
