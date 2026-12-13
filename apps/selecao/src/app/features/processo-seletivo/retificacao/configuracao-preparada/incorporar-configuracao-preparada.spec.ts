@@ -106,7 +106,9 @@ it('informa a parte publicada diferente sem reproduzir o valor', () => {
 });
 
 it('recusa formato incompatível', () => {
-  expect(incorporarConfiguracaoPreparada(documento(), documento({ versaoFormato: 2 }))).toEqual({
+  expect(
+    incorporarConfiguracaoPreparada(documento(), documento({ versaoFormato: 2 as unknown as 1 })),
+  ).toEqual({
     recusas: ['Formato ou versão incompatível.'],
   });
 });
@@ -131,7 +133,7 @@ it('recusa chave repetida', () => {
 it('reúne as recusas independentes na sequência', () => {
   const base = documento({ identificacao: { identificadorLegivel: 'primeiro' } });
   const preparada = documento({
-    versaoFormato: 2,
+    versaoFormato: 2 as unknown as 1,
     identificacao: { identificadorLegivel: 'segundo' },
     etapas: [{ chave: 'a' }, { chave: 'a' }],
   });
@@ -176,7 +178,18 @@ it('preserva inclusões editadas ao incorporar novas partes', () => {
 it('recusa lista com forma inválida', () => {
   const preparada = { ...documento(), etapas: {} } as unknown as DocumentoDaConfiguracao;
   expect(incorporar(documento(), documento(), preparada)).toEqual({
-    recusas: ['Formato ou versão incompatível.'],
+    recusas: ['O documento possui estrutura inválida.'],
+  });
+});
+
+it('soma formato incompatível e estrutura inválida', () => {
+  const preparada = {
+    ...documento(),
+    formato: 'outro',
+    etapas: {},
+  } as unknown as DocumentoDaConfiguracao;
+  expect(incorporar(documento(), documento(), preparada)).toEqual({
+    recusas: ['Formato ou versão incompatível.', 'O documento possui estrutura inválida.'],
   });
 });
 

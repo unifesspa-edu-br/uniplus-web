@@ -106,15 +106,30 @@ export function partesDeixadasDeFora(
   preparada: Documento,
   inclusoes: Inclusoes,
 ): string[] {
-  const motivosERegras = motivosERegrasDeixados(base, preparada, inclusoes);
+  const descartada = semCamposSomenteDeLeitura(semPartesIncluidas(preparada, inclusoes));
   base = semCamposSomenteDeLeitura(base);
   preparada = semCamposSomenteDeLeitura(preparada);
   return [
     ...camposAlterados(base, preparada),
     ...locaisAlterados(base, preparada),
     ...documentosAlterados(base, preparada),
-    ...motivosERegras,
+    ...motivosERegrasDeixados(base, descartada, { ...inclusoes, motivos: [], regras: [] }),
   ];
+}
+
+function semPartesIncluidas(preparada: Documento, inclusoes: Inclusoes): Documento {
+  return {
+    ...preparada,
+    motivosDeDecisao: preparada.motivosDeDecisao?.filter(
+      (item) => !inclusoes.motivos.includes(item),
+    ),
+    documentosExigidos: {
+      ...preparada.documentosExigidos,
+      regrasDeComprovacao: preparada.documentosExigidos?.regrasDeComprovacao?.filter(
+        (item) => !inclusoes.regras.includes(item),
+      ),
+    },
+  };
 }
 
 function camposAlterados(base: Documento, preparada: Documento): string[] {
