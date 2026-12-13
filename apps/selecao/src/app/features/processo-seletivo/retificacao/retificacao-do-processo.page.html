@@ -63,7 +63,11 @@
   <legend class="sr-only">Dados da retificação</legend>
   <sel-carregar-configuracao-preparada />
   <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
-  <sel-datas-da-retificacao [recusas]="publicacao.recusas()" [mostrarFaltas]="mostrarFaltas()" />
+  <sel-datas-da-retificacao
+    [recusas]="publicacao.recusas()"
+    [documentoEnviado]="publicacao.documentoDasRecusas()"
+    [mostrarFaltas]="mostrarFaltas()"
+  />
   <sel-bancas-da-retificacao #bancas [recusasPorBanca]="publicacao.recusasDasBancas()" />
   <ui-falha-de-leitura
     titulo="Não foi possível conferir os resultados com recurso aberto"

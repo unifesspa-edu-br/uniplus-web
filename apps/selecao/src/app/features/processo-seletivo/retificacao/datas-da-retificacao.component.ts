@@ -14,6 +14,7 @@ import { identificadorDaData, rotuloDaData, nomeDaParte } from './campos-da-reti
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
 import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { OrigemDaConferenciaComponent } from './origem-da-conferencia.component';
 import { PreAnaliseDosFormulariosComponent } from './pre-analise-dos-formularios.component';
 import { VinculoDePreAnaliseComponent } from './vinculo-de-pre-analise.component';
@@ -34,6 +35,7 @@ import { VinculoDePreAnaliseComponent } from './vinculo-de-pre-analise.component
 })
 export class DatasDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
+  readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   readonly mostrarFaltas = input(false);
   protected readonly edicao = inject(RetificacaoEmEdicao);
   protected readonly partes = computed(() => {
