@@ -146,6 +146,28 @@ it('incorpora formulário citado pela regra de recurso da fase nova', () => {
   ]);
 });
 
+it('incorpora formulário citado por exigência de fase nova', () => {
+  const formulario = { codigo: 'FORMULARIO' };
+  const preparada = documento({
+    cronograma: {
+      fases: [{ chave: 'nova', tipoFaseCodigo: 'ANALISE', noMesmoMomentoDaAnterior: false }],
+    },
+    documentosExigidos: {
+      exigencias: [
+        {
+          chave: 'exigencia',
+          faseChave: 'nova',
+          formularioCodigo: 'FORMULARIO',
+          obrigatorio: true,
+        },
+      ],
+    },
+    formularios: [formulario],
+  });
+  const resultado = incorporarConfiguracaoPreparada(documento(), preparada);
+  expect('documento' in resultado && resultado.documento.formularios).toEqual([formulario]);
+});
+
 it('recusa ato de referência ausente na fase incorporada', () => {
   const preparada = documento({
     cronograma: {

@@ -21,7 +21,7 @@ function referenciasAusentes(valor: unknown, referencias: Referencias): number {
   if (valor === null || typeof valor !== 'object') return 0;
   return Object.entries(valor).reduce((total, [nome, filho]) => {
     const disponiveis = referencias[nome];
-    if (disponiveis && typeof filho === 'string') return total + Number(!disponiveis.has(filho));
+    if (disponiveis) return total + Number(typeof filho !== 'string' || !disponiveis.has(filho));
     return total + referenciasAusentes(filho, referencias);
   }, 0);
 }
