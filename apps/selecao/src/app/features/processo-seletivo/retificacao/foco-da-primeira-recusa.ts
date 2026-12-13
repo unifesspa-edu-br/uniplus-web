@@ -9,15 +9,19 @@ export function focarPrimeiraRecusa(raiz: HTMLElement): boolean {
   primeiro.scrollIntoView?.({ block: 'nearest' });
   return true;
 }
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { CODIGO_FORMULARIO_OBRIGATORIO } from './recusas-de-formulario-obrigatorio';
 
 export function focarRecusaDeFormulario(
-  problema: ProblemDetails | null,
+  problema: FalhaDaPublicacao | null,
   chave: string | undefined,
 ): boolean {
   if (problema?.errors?.[0]?.code !== CODIGO_FORMULARIO_OBRIGATORIO || !chave) return false;
   const campo = document.getElementById(`retificacao-parte-${chave}`);
   campo?.focus();
   return !!campo;
+}
+
+export function eRecusaLocalDaConferencia(problema: FalhaDaPublicacao | null): boolean {
+  return problema !== null && 'origem' in problema && problema.tipo === 'recusas_da_conferencia';
 }

@@ -38,7 +38,10 @@ export function identificadoresDoErro(
  * página que explica o código e a posição que tinha em `errors[]`, e as gerais. O problema sem
  * `errors[]` devolve as duas listas vazias.
  */
-export function recusasDoProblema(problema: ProblemDetails): RecusasDoProblema {
+type ProblemaComCodigoOpcional = Omit<ProblemDetails, 'code'> &
+  Partial<Pick<ProblemDetails, 'code'>>;
+
+export function recusasDoProblema(problema: ProblemaComCodigoOpcional): RecusasDoProblema {
   const erros = problema.errors ?? [];
   const { deCampo, gerais } = separarCausas(erros);
   return {

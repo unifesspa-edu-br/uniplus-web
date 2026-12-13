@@ -1,5 +1,6 @@
-import type { ProblemDetails, ProblemValidationError } from '@uniplus/shared-core/http';
+import type { ProblemValidationError } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { enderecoNaTela } from '../wizard/documento/ponteiro/endereco-na-tela';
 
 export const CODIGO_FORMULARIO_OBRIGATORIO =
@@ -7,7 +8,7 @@ export const CODIGO_FORMULARIO_OBRIGATORIO =
 const MENSAGEM = 'Grave o formulário obrigatório desta fase nesta retificação.';
 
 export function recusasDeFormularioObrigatorio(
-  problema: ProblemDetails,
+  problema: FalhaDaPublicacao,
   documento: DocumentoDaConfiguracao | null,
 ) {
   if (!documento) return [];

@@ -145,7 +145,7 @@ export class BancasDaRetificacaoComponent {
     ),
   );
 
-  private iniciou = false;
+  protected iniciou = false;
 
   focarEntrada(id: string): void {
     if (!this.aberta()) this.alternar();

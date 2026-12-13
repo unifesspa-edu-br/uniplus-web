@@ -8,6 +8,8 @@ import {
 } from '@uniplus/shared-core/http';
 import { RetificacaoDoProcessoApi, type PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
 
+import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
+
 export type EstadoDoEnvioDaRetificacao =
   | { readonly estado: 'parado' }
   | { readonly estado: 'enviando' }
@@ -22,7 +24,7 @@ export type EstadoDoEnvioDaRetificacao =
     }
   | {
       readonly estado: 'recusado';
-      readonly problema: ProblemDetails;
+      readonly problema: FalhaDaPublicacao;
       readonly pedido: PedidoDeRetificacao;
     }
   | { readonly estado: 'concluido'; readonly etag: string | null };
@@ -64,10 +66,10 @@ export class EnvioDaRetificacao {
     await this.executar(this.envioGuardado);
   }
 
-  recusarConferencia(problema: ProblemDetails, pedido: PedidoDeRetificacao): void {
+  recusarConferencia(problema: FalhaDaPublicacao, pedido: PedidoDeRetificacao): void {
     this.documentoEnviado.set(pedido.configuracao);
     this.estadoInterno.set(
-      problema.status === 412
+      !('origem' in problema) && problema.status === 412
         ? { estado: 'versaoMudou', problema, pedido }
         : { estado: 'recusado', problema, pedido },
     );

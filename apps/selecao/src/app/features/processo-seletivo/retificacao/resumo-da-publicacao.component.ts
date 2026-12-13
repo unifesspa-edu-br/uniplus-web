@@ -2,7 +2,7 @@ import { eCampoDeCiclo, indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
 import type { FaltaDoCampo } from './falta-do-campo';
@@ -145,7 +145,7 @@ export class ResumoDaPublicacaoComponent {
     readonly import('@uniplus/shared-core/http').RecusaDoProblema[]
   >([]);
   readonly faltas = input<readonly FaltaDoCampo[]>([]);
-  readonly problema = input<ProblemDetails | null>(null);
+  readonly problema = input<FalhaDaPublicacao | null>(null);
   readonly titulo = input('Não foi possível publicar a retificação');
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   private readonly documento = inject(DOCUMENT);
@@ -170,7 +170,9 @@ export class ResumoDaPublicacaoComponent {
   });
   protected readonly checklist = computed(() => {
     const problema = this.problema();
-    return problema ? checklistDaResposta(problema).obrigatoriedadesReprovadas : [];
+    return problema && !('origem' in problema)
+      ? checklistDaResposta(problema).obrigatoriedadesReprovadas
+      : [];
   });
   protected readonly camposDosCiclos = computed(() => {
     const problema = this.problema();
@@ -201,13 +203,13 @@ export class ResumoDaPublicacaoComponent {
   protected nome(campo: string): string {
     return this.publicacao.nomeDoCampo(campo) ?? 'Parte da configuração';
   }
-  protected falhaComOsTextosDasExigencias(falha: ProblemDetails): ProblemDetails {
+  protected falhaComOsTextosDasExigencias(falha: FalhaDaPublicacao): FalhaDaPublicacao {
     return {
       ...falha,
       errors: this.recusasMistas()
         ? []
-        : falha.errors
-            ?.filter((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
+        : (falha.errors ?? [])
+            .filter((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
             .map((erro) => {
               const recusa = this.publicacao
                 .recusasDasExigencias()

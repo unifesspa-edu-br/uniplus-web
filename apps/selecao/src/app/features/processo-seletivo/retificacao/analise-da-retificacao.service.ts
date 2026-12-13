@@ -6,6 +6,7 @@ import {
   type AnaliseDaRetificacaoResponse,
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
+import type { RecusasLocaisDaConferencia } from './falha-local-da-retificacao';
 
 @Injectable({ providedIn: 'root' })
 export class AnaliseDaRetificacao {
@@ -81,17 +82,25 @@ function problemaDaConferenciaGeografica(problema: ProblemDetails): ProblemDetai
   };
 }
 
-export function problemaDasRecusas(resultado: AnaliseDaRetificacaoResponse): ProblemDetails {
+export function problemaDasRecusas(
+  resultado: AnaliseDaRetificacaoResponse,
+): RecusasLocaisDaConferencia {
   return {
     type: 'about:blank',
     title: 'Confira os dados da retificação',
     status: 422,
-    code: 'uniplus.selecao.recusas_da_conferencia',
+    origem: 'web',
+    tipo: 'recusas_da_conferencia',
     traceId: '',
-    errors: resultado.errors.map(({ field, identificadores, ...erro }) => ({
-      ...erro,
-      ...(field == null ? {} : { field }),
-      ...(identificadores == null ? {} : { identificadores }),
-    })),
+    errors: resultado.errors.map(normalizarRecusa),
+  };
+}
+
+function normalizarRecusa(erro: AnaliseDaRetificacaoResponse['errors'][number]) {
+  const { field, identificadores, ...demais } = erro;
+  return {
+    ...demais,
+    ...(field == null ? {} : { field }),
+    ...(identificadores == null ? {} : { identificadores }),
   };
 }

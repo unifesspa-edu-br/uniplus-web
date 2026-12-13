@@ -1,7 +1,8 @@
 import { indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { Injectable, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
-import { recusasDoProblema, type ProblemDetails } from '@uniplus/shared-core/http';
+import { recusasDoProblema } from '@uniplus/shared-core/http';
 import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
+import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
@@ -226,12 +227,12 @@ const CODIGOS_COM_DETALHE = [
 ];
 function detalheDaRecusa(
   recusa: import('@uniplus/shared-core/http').RecusaDoProblema,
-  problema: ProblemDetails,
+  problema: FalhaDaPublicacao,
 ) {
   const banca = /^\/(?:cronograma\/fases\/\d+\/bancasRequeridas|etapas\/\d+\/bancas)\/\d+$/.test(
     recusa.campo,
   );
-  const mesmoCodigo = recusa.codigo === problema.code;
+  const mesmoCodigo = 'code' in problema && recusa.codigo === problema.code;
   if ((!CODIGOS_COM_DETALHE.includes(recusa.codigo) && !(banca && mesmoCodigo)) || !problema.detail)
     return recusa;
   const textos = [recusa.mensagem, problema.title, problema.detail].filter(Boolean);
@@ -260,6 +261,6 @@ function temProblemaDaPublicacao(
 
 function temProblema(
   estado: ReturnType<EnvioDaRetificacao['estado']>,
-): estado is Extract<ReturnType<EnvioDaRetificacao['estado']>, { problema: ProblemDetails }> {
+): estado is Extract<ReturnType<EnvioDaRetificacao['estado']>, { problema: FalhaDaPublicacao }> {
   return temProblemaDaPublicacao(estado) || estado.estado === 'naoConfirmado';
 }

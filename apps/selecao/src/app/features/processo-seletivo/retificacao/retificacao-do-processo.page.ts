@@ -54,7 +54,11 @@ import { CiclosNovosDaRetificacao } from './ciclos-novos-da-retificacao';
 import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao.component';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
-import { focarPrimeiraRecusa, focarRecusaDeFormulario } from './foco-da-primeira-recusa';
+import {
+  eRecusaLocalDaConferencia,
+  focarPrimeiraRecusa,
+  focarRecusaDeFormulario,
+} from './foco-da-primeira-recusa';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
@@ -310,11 +314,7 @@ export class RetificacaoDoProcessoPage {
     const problema = 'problema' in estado ? estado.problema : null;
     if (focarRecusaDeFormulario(problema, this.publicacao.recusasDeFormulario()[0]?.chave)) return;
     const primeira = this.host.nativeElement.querySelector('[data-ordem-da-recusa="0"]');
-    if (
-      !primeira &&
-      problema?.code === 'uniplus.selecao.recusas_da_conferencia' &&
-      this.focarCampoDaPrimeiraRecusa()
-    )
+    if (!primeira && eRecusaLocalDaConferencia(problema) && this.focarCampoDaPrimeiraRecusa())
       return;
     if (!primeira || !focarPrimeiraRecusa(this.host.nativeElement))
       this.focarRecusa(recusaSoDaLista);
