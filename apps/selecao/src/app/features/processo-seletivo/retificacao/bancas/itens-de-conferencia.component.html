@@ -28,8 +28,8 @@
         <sel-recusas-do-campo
           [id]="idBase() + '-recusas-' + item.chave"
           tabindex="-1"
-          [attr.data-ordem-da-recusa]="recusasPorItem().get(item.chave)?.[0]?.ordem ?? null"
-          [recusas]="recusasPorItem().get(item.chave) ?? []"
+          [attr.data-ordem-da-recusa]="recusasDoItem(item.chave)[0]?.ordem ?? null"
+          [recusas]="recusasDoItem(item.chave)"
         />
         <button
           type="button"

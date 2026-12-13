@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recusasDoProblema } from '@uniplus/shared-core/http';
-import { recusasDosItensDeConferencia } from './recusas-dos-itens-de-conferencia';
+import { identidadeDoItem, recusasDosItensDeConferencia } from './recusas-dos-itens-de-conferencia';
 
 const documento = {
   etapas: [
@@ -40,7 +40,10 @@ describe('recusas dos itens de conferência', () => {
     'banca.modalidade_da_convocacao_desconhecida',
     'banca.modalidade_da_convocacao_repetida',
   ])('associa três recusas de %s ao item enviado na ordem da resposta', (codigo) => {
-    const resultado = recusasDosItensDeConferencia(recusas(codigo), documento, 'Falha');
+    const porIdentidade = recusasDosItensDeConferencia(recusas(codigo), documento, 'Falha');
+    const resultado = new Map([
+      ['primeiro', porIdentidade.get(identidadeDoItem('banca', 'primeiro'))],
+    ]);
     expect(resultado.get('primeiro')?.map((recusa) => recusa.mensagem)).toEqual([
       'Primeira',
       'Segunda',
