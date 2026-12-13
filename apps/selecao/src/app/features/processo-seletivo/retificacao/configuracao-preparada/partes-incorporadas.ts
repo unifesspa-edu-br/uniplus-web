@@ -6,7 +6,11 @@ import type {
 type Documento = DocumentoDaConfiguracao;
 type Vinculo = { readonly faseChave?: string; readonly etapaChave?: string };
 
-function novos<T>(base: readonly T[], preparados: readonly T[], chave: (item: T) => string): T[] {
+function partesComChaveNaoPublicada<T>(
+  base: readonly T[],
+  preparados: readonly T[],
+  chave: (item: T) => string,
+): T[] {
   const existentes = new Set(base.map(chave));
   return preparados.filter((item) => !existentes.has(chave(item)));
 }
@@ -35,32 +39,53 @@ function regrasNovas(preparada: Documento, chaves: ReadonlySet<string>) {
   );
 }
 
-function locaisNovos(base: Documento, preparada: Documento) {
-  const fases = novos(
+function fasesNaoPublicadas(base: Documento, preparada: Documento) {
+  return partesComChaveNaoPublicada(
     base.cronograma?.fases ?? [],
     preparada.cronograma?.fases ?? [],
     (fase) => fase.chave,
   );
-  const etapas = novos(base.etapas ?? [], preparada.etapas ?? [], (etapa) => etapa.chave);
-  const pertence = (item: Vinculo) =>
-    vinculado(
-      item,
-      new Set(fases.map((fase) => fase.chave)),
-      new Set(etapas.map((etapa) => etapa.chave)),
-    );
-  return { fases, etapas, pertence };
+}
+
+function locaisNovos(base: Documento, preparada: Documento) {
+  const fases = fasesNaoPublicadas(base, preparada);
+  const etapas = partesComChaveNaoPublicada(
+    base.etapas ?? [],
+    preparada.etapas ?? [],
+    (etapa) => etapa.chave,
+  );
+  const chavesDeFase = new Set(fases.map((fase) => fase.chave));
+  const chavesDeEtapa = new Set(etapas.map((etapa) => etapa.chave));
+  return {
+    fases,
+    etapas,
+    pertence: (item: Vinculo) => vinculado(item, chavesDeFase, chavesDeEtapa),
+  };
 }
 
 function formulariosNovos(
   base: Documento,
   preparada: Documento,
   pertence: (item: Vinculo) => boolean,
+  codigosReferenciados: ReadonlySet<string>,
 ) {
-  return novos(
+  return partesComChaveNaoPublicada(
     base.formularios ?? [],
     preparada.formularios ?? [],
     (formulario) => formulario.codigo,
-  ).filter(pertence);
+  ).filter((item) => pertence(item) || codigosReferenciados.has(item.codigo));
+}
+
+function codigosDeFormulario(valor: unknown): Set<string> {
+  if (Array.isArray(valor)) return new Set(valor.flatMap((item) => [...codigosDeFormulario(item)]));
+  if (valor === null || typeof valor !== 'object') return new Set();
+  return new Set(
+    Object.entries(valor).flatMap(([nome, filho]) =>
+      nome === 'formularioCodigo' && typeof filho === 'string'
+        ? [filho]
+        : [...codigosDeFormulario(filho)],
+    ),
+  );
 }
 
 function documentosNovos(
@@ -68,7 +93,7 @@ function documentosNovos(
   preparada: Documento,
   pertence: (item: Vinculo) => boolean,
 ) {
-  const exigencias = novos(
+  const exigencias = partesComChaveNaoPublicada(
     base.documentosExigidos?.exigencias ?? [],
     preparada.documentosExigidos?.exigencias ?? [],
     (exigencia) => exigencia.chave,
@@ -80,16 +105,25 @@ function documentosNovos(
 export function incorporarPartes(
   base: Documento,
   preparada: Documento,
-): { documento: Documento; incorporado: string[] } {
+): { documento: Documento; incorporado: string[]; inclusoes: Inclusoes } {
   const { fases, etapas, pertence } = locaisNovos(base, preparada);
-  const formularios = formulariosNovos(base, preparada, pertence);
+  const codigos = codigosDeFormulario([...fases, ...etapas]);
+  const formularios = formulariosNovos(base, preparada, pertence, codigos);
   const { exigencias, regras } = documentosNovos(base, preparada, pertence);
   const motivos = (preparada.motivosDeDecisao ?? []).filter(pertence);
   const inclusoes = { fases, etapas, formularios, exigencias, regras, motivos };
-  return { documento: montarDocumento(base, inclusoes), incorporado: nomesDasInclusoes(inclusoes) };
+  return composicaoDasInclusoes(base, inclusoes);
 }
 
-interface Inclusoes {
+function composicaoDasInclusoes(base: Documento, inclusoes: Inclusoes) {
+  return {
+    documento: montarDocumento(base, inclusoes),
+    incorporado: nomesDasInclusoes(inclusoes),
+    inclusoes,
+  };
+}
+
+export interface Inclusoes {
   fases: NonNullable<NonNullable<Documento['cronograma']>['fases']>;
   etapas: NonNullable<Documento['etapas']>;
   formularios: NonNullable<Documento['formularios']>;

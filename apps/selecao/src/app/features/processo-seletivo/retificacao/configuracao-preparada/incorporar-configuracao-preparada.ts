@@ -2,7 +2,10 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { chavesRepetidas } from './chaves-repetidas';
 import { referenciasNaoResolvidas } from './referencias-nao-resolvidas';
 import { formatoCompativel } from './formato-compativel';
+import { formaLegivel } from './forma-legivel';
+import { conflitosComEdicao } from './conflitos-com-edicao';
 import { incorporarPartes } from './partes-incorporadas';
+import type { Inclusoes } from './partes-incorporadas';
 import { partesDeixadasDeFora } from './partes-deixadas-de-fora';
 
 export type ResultadoDaIncorporacao =
@@ -15,14 +18,38 @@ export type ResultadoDaIncorporacao =
 
 export function incorporarConfiguracaoPreparada(
   base: DocumentoDaConfiguracao,
+  edicao: DocumentoDaConfiguracao,
   preparada: DocumentoDaConfiguracao,
 ): ResultadoDaIncorporacao {
-  const incorporacao = incorporarPartes(base, preparada);
-  const recusas = reunirRecusas(base, preparada, incorporacao.documento);
+  if (!formaLegivel(preparada)) return { recusas: ['Formato ou versão incompatível.'] };
+  try {
+    return incorporarDocumentoLegivel(base, edicao, preparada);
+  } catch {
+    return { recusas: ['Formato ou versão incompatível.'] };
+  }
+}
+
+function incorporarDocumentoLegivel(
+  base: DocumentoDaConfiguracao,
+  edicao: DocumentoDaConfiguracao,
+  preparada: DocumentoDaConfiguracao,
+): ResultadoDaIncorporacao {
+  const incorporacao = incorporarPartes(edicao, preparada);
+  const recusas = reunirRecusas(base, preparada, incorporacao.documento, incorporacao.inclusoes);
+  recusas.push(...conflitosComEdicao(base, edicao, preparada));
   if (recusas.length) return { recusas };
+  return resultadoAceito(base, preparada, incorporacao);
+}
+
+function resultadoAceito(
+  base: DocumentoDaConfiguracao,
+  preparada: DocumentoDaConfiguracao,
+  incorporacao: ReturnType<typeof incorporarPartes>,
+): ResultadoDaIncorporacao {
   return {
-    ...incorporacao,
-    deixadoDeFora: partesDeixadasDeFora(base, preparada),
+    incorporado: incorporacao.incorporado,
+    documento: structuredClone(incorporacao.documento),
+    deixadoDeFora: partesDeixadasDeFora(base, preparada, incorporacao.inclusoes),
   };
 }
 
@@ -39,14 +66,19 @@ function reunirRecusas(
   base: DocumentoDaConfiguracao,
   preparada: DocumentoDaConfiguracao,
   aceita: DocumentoDaConfiguracao,
+  inclusoes: Inclusoes,
 ): string[] {
   return [
     ...(!formatoCompativel(preparada) ? ['Formato ou versão incompatível.'] : []),
     ...(identidadeDiferente(base, preparada) ? ['O documento pertence a outro processo.'] : []),
     ...chavesRepetidas(preparada).map(() => 'O documento contém chave repetida.'),
-    ...Array.from(
-      { length: referenciasNaoResolvidas(base, preparada, aceita) },
-      () => 'O documento contém referência não encontrada.',
-    ),
+    ...recusasDeReferencia(inclusoes, aceita),
   ];
+}
+
+function recusasDeReferencia(inclusoes: Inclusoes, aceita: DocumentoDaConfiguracao): string[] {
+  return Array.from(
+    { length: referenciasNaoResolvidas(inclusoes, aceita) },
+    () => 'O documento contém referência não encontrada.',
+  );
 }
