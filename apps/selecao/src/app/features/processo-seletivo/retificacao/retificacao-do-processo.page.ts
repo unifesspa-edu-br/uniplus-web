@@ -1,4 +1,5 @@
 import { destinoDaRecusaDaBanca } from './bancas/destino-da-recusa-da-banca';
+import { IdentificadorDaRetificacaoComponent } from './identificador-da-retificacao.component';
 import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { cicloNovoNaoDeclarado, recusaSoDaListaDeCiclosNovos } from './recusa-de-ciclo-novo';
@@ -81,11 +82,6 @@ const TITULO_DA_FALHA: Record<string, string> = {
   naoEncontrado: 'Processo seletivo não encontrado',
   semPermissao: 'Sem permissão para retificar este processo',
 };
-/**
- * Retificação do processo publicado: lê a versão vigente e guarda o documento em memória para
- * edição. Só orquestra; quem lê é `LeituraDaVersaoVigente` e quem guarda é `RetificacaoEmEdicao`,
- * ambos desta página, e por isso a edição some quando ela fecha.
- */
 @Component({
   selector: 'sel-retificacao-do-processo',
   standalone: true,
@@ -99,6 +95,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     SpinnerComponent,
     CarregarConfiguracaoPreparadaComponent,
     DatasDaRetificacaoComponent,
+    IdentificadorDaRetificacaoComponent,
     BancasDaRetificacaoComponent,
     CiclosNovosDaRetificacaoComponent,
     ExigenciasDaRetificacaoComponent,
@@ -149,7 +146,7 @@ export class RetificacaoDoProcessoPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injetor = inject(Injector);
   protected readonly focoDeBancaTradicional = computed(() => {
-    const primeira = this.publicacao.recusas()[0];
+    const primeira = this.publicacao.recusas().find((item) => item.ordem === 0);
     if (!primeira || destinoDaRecusaDaBanca(primeira.codigo) === 'tipo') return false;
     if (primeira.campo.includes('/itensDeConferencia/')) return false;
     return (
@@ -318,7 +315,7 @@ export class RetificacaoDoProcessoPage {
   private focarAposARecusa(recusaSoDaLista: boolean): void {
     const estado = this.publicacao.envio.estado();
     const problema = 'problema' in estado ? estado.problema : null;
-    if (focarRecusaDeFormulario(problema, this.publicacao.recusasDeFormulario()[0]?.chave)) return;
+    if (focarRecusaDeFormulario(problema, this.publicacao.recusasDeFormulario())) return;
     const primeira = this.host.nativeElement.querySelector('[data-ordem-da-recusa="0"]');
     if (!primeira && eRecusaLocalDaConferencia(problema) && this.focarCampoDaPrimeiraRecusa())
       return;

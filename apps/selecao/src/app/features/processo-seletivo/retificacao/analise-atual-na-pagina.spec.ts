@@ -308,15 +308,19 @@ it('esconde o aviso de análise sem alterações ao editar o documento', async (
   alterarDocumento();
   expect(tela().textContent).not.toContain('Não há alteração para enviar');
 });
-it('esconde o aviso de versão antiga após carregar a versão atual', async () => {
-  botao()?.click();
-  fixture.detectChanges();
+function responderVersaoAlterada(): void {
   http
     .expectOne(`${rota()}/analise`)
     .flush(
       { title: 'Versão alterada', status: 412 },
       { status: 412, statusText: 'Precondition Failed' },
     );
+}
+
+it('esconde o aviso de versão antiga após carregar a versão atual', async () => {
+  botao()?.click();
+  fixture.detectChanges();
+  responderVersaoAlterada();
   await atualizar();
   expect(tela().textContent).toContain('A versão mudou. Carregue a versão atual para continuar.');
   await mudarBase();

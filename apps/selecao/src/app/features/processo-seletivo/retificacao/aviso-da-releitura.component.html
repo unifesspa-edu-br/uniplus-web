@@ -1,3 +1,9 @@
+@if (releitura.identificadorDescartado(); as identificador) {
+  <ui-alert variant="warning" heading="O identificador do processo mudou">
+    A versão atual já tem um identificador. O valor que você informou ({{ identificador }}) não foi
+    mantido.
+  </ui-alert>
+}
 @if (releitura.inclusoesEmConflito().length) {
   <section
     id="inclusoes-descartadas"
@@ -21,8 +27,7 @@
           </button>
           @if (releitura.falhaDaInclusao() === inclusao) {
             <p>
-              Não foi possível incluir esta parte. Confira se ela já existe ou se depende de outra
-              parte.
+              {{ releitura.motivoDaInclusao(inclusao) }}
             </p>
           }
         </li>

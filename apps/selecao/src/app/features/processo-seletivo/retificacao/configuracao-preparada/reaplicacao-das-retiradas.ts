@@ -1,4 +1,5 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { nomeDoFormulario } from '../nome-do-formulario';
 
 type Documento = DocumentoDaConfiguracao;
 type Formulario = NonNullable<Documento['formularios']>[number];
@@ -43,6 +44,6 @@ function descrever(item: Formulario) {
   return {
     parte: 'formulario' as const,
     chave: item.codigo,
-    nome: item.titulo || 'Formulário sem título',
+    nome: nomeDoFormulario(item.titulo),
   };
 }

@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
 import {
   DocumentosEAtosDoProcessoApi,
   PublicacaoDoProcessoApi,
@@ -120,7 +121,11 @@ afterEach(() => {
     .forEach((pedido) => pedido.flush(null, { status: 503, statusText: 'Falha' }));
   http.verify();
 });
-async function recusar(origem: string, campo: string, resposta = problema(campo)): Promise<void> {
+async function recusar(
+  origem: string,
+  campo: string,
+  resposta: ProblemDetails = problema(campo),
+): Promise<void> {
   [...tela().querySelectorAll('button')]
     .find((botao) => botao.textContent?.trim() === 'Enviar retificação')
     ?.click();
@@ -175,4 +180,36 @@ it.each(['análise', 'envio'])('mostra três recusas simultâneas na %s', async 
     'Grave o formulário',
   );
   expect(document.activeElement).toBe(banca);
+});
+
+it('preserva código e endereço das demais recusas no resumo misto', async () => {
+  const errors = [recusas[2], recusas[0], { code: 'sem.campo', message: 'Sem campo' }];
+  const type = `https://exemplo.org/erros/${codigo}`;
+  await recusar('análise', recusas[2].field, { ...problema(recusas[2].field), type, errors });
+  const resumo = tela().querySelector('#resumo-da-falha');
+  expect(resumo?.textContent).toContain('sem.campo');
+  expect(resumo?.querySelector('a[href="https://exemplo.org/erros/sem.campo"]')).not.toBeNull();
+});
+
+it.each(['análise', 'envio'])(
+  'foca o formulário obrigatório quando é a primeira recusa na %s',
+  async (origem) => {
+    const errors = [recusas[2], recusas[0]];
+    await recusar(origem, recusas[2].field, { ...problema(recusas[2].field), errors });
+    expect(document.activeElement?.closest('#retificacao-parte-fase')).not.toBeNull();
+  },
+);
+
+it('mostra mensagem e código de causa sem campo na análise concluída', async () => {
+  const errors = [recusas[2], { code: 'sem.campo', message: 'Sem campo' }];
+  [...tela().querySelectorAll('button')]
+    .find((botao) => botao.textContent?.trim() === 'Enviar retificação')
+    ?.click();
+  pagina.detectChanges();
+  http.expectOne(`${rota()}/analise`).flush({ partesAlteradas: [], errors });
+  await atualizar();
+  const resumo = tela().querySelector('#resumo-da-falha');
+  expect(resumo?.textContent).toContain('Sem campo');
+  expect(resumo?.textContent).toContain('sem.campo');
+  expect(resumo?.querySelector('a[href*="sem.campo"]')).toBeNull();
 });

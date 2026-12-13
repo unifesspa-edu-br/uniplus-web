@@ -1,4 +1,5 @@
 import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
+import { nomeDoFormulario } from '../nome-do-formulario';
 import { EntradasInvalidasDaRetificacao } from '../entradas-invalidas-da-retificacao';
 import { idsDosParametros } from '../../wizard/shared/configuracao-do-recurso/ids-dos-parametros';
 import {
@@ -159,7 +160,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   protected readonly formularios = computed(() =>
     (this.documento()?.formularios ?? []).map((formulario) => ({
       codigo: formulario.codigo,
-      rotulo: formulario.titulo ?? formulario.codigo,
+      rotulo: nomeDoFormulario(formulario.titulo),
     })),
   );
   protected readonly parametros = parametros;

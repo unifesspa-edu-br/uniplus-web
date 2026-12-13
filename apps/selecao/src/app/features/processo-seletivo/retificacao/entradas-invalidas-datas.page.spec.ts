@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import {
   PROCESSO_ID,
@@ -98,6 +100,9 @@ const arquivo = {
   documentoAPublicarId: 'documento',
 };
 function preencherParaAnalise(): void {
+  tela.debugElement.injector
+    .get(CatalogoDeFases)
+    .fases.set([{ codigo: 'HABILITACAO', coletaInscricao: false } as TipoFaseDto]);
   publicacao().ato.formulario.patchValue({
     motivo: 'Correção',
     ato,

@@ -21,6 +21,15 @@ const documento = {
 } as unknown as DocumentoDaConfiguracao;
 
 function montar(concluida: boolean) {
+  configurarProvedores(concluida);
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'versao', documento });
+  const tela = TestBed.createComponent(DatasDaRetificacaoComponent);
+  tela.detectChanges();
+  return { edicao, tela };
+}
+
+function configurarProvedores(concluida: boolean): void {
   TestBed.configureTestingModule({
     imports: [DatasDaRetificacaoComponent],
     providers: [
@@ -31,11 +40,13 @@ function montar(concluida: boolean) {
       },
     ],
   });
-  const edicao = TestBed.inject(RetificacaoEmEdicao);
-  edicao.abrir({ id: 'processo', versao: 1, etag: 'versao', documento });
-  const tela = TestBed.createComponent(DatasDaRetificacaoComponent);
-  tela.detectChanges();
-  return { edicao, tela };
+}
+
+function selecionarEtapaProdutora(elemento: HTMLElement): void {
+  const selecao = elemento.querySelector<HTMLSelectElement>('#origem-conferencia-1-selecao');
+  if (!selecao) throw new Error('Seleção ausente');
+  selecao.value = 'origem';
+  selecao.dispatchEvent(new Event('change'));
 }
 
 describe('Origem da conferência', () => {
@@ -59,10 +70,7 @@ describe('Origem da conferência', () => {
     expect(elemento.textContent).toContain('O prazo vem dos formulários');
     elemento.querySelector<HTMLInputElement>('#origem-conferencia-1-etapa')?.click();
     tela.detectChanges();
-    const selecao = elemento.querySelector<HTMLSelectElement>('#origem-conferencia-1-selecao');
-    if (!selecao) throw new Error('Seleção ausente');
-    selecao.value = 'origem';
-    selecao.dispatchEvent(new Event('change'));
+    selecionarEtapaProdutora(elemento);
     expect(edicao.documento()?.etapas?.[1]).toMatchObject({
       etapaProdutoraChave: 'origem',
       outro: 'preservado',

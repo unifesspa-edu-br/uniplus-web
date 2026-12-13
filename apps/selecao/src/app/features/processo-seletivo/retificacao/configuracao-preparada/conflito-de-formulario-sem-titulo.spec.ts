@@ -18,5 +18,5 @@ it('descreve o formulário sem expor seu código quando falta o título', () => 
     formularios: [{ codigo: 'CODIGO_INTERNO', etapaProdutoraChave: 'terceira' }],
   };
   const resultado = reaplicarEdicoesDaConferencia(base, nova, editada);
-  expect(resultado.conflitos[0]?.nome).toBe('Formulário sem título');
+  expect(resultado.conflitos[0]?.nome).toBe('Formulário sem título informado');
 });

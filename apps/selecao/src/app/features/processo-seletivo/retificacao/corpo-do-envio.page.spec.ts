@@ -132,6 +132,18 @@ it('saneia o documento enviado e o documento analisado', async () => {
   expect(configuracaoEnviada.cronograma.fases[0]).not.toHaveProperty('id');
 });
 
+it('inclui o identificador declarado na análise e no envio', async () => {
+  prepararEdital();
+  publicacao.edicao.aplicar((atual) => ({
+    ...atual,
+    identificacao: { ...atual.identificacao, identificadorLegivel: 'medicina-2027' },
+  }));
+  const analisado = await analisar();
+  const enviado = await enviar();
+  expect(analisado.identificacao.identificadorLegivel).toBe('medicina-2027');
+  expect(enviado.configuracao.identificacao.identificadorLegivel).toBe('medicina-2027');
+});
+
 async function enviar() {
   const pedido = publicacao.pedido();
   if (!pedido) throw new Error('Pedido ausente');

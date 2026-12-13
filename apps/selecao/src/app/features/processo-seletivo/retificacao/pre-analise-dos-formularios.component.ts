@@ -9,6 +9,7 @@ import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { FASE_SEM_NOME } from './nome-da-fase';
 import { etapasCandidatasAPreAnalise } from './etapas-candidatas-a-pre-analise';
+import { nomeDoFormulario } from './nome-do-formulario';
 
 @Component({
   selector: 'sel-pre-analise-dos-formularios',
@@ -17,6 +18,7 @@ import { etapasCandidatasAPreAnalise } from './etapas-candidatas-a-pre-analise';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PreAnaliseDosFormulariosComponent {
+  protected readonly nomeDoFormulario = nomeDoFormulario;
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   private readonly edicao = inject(RetificacaoEmEdicao);

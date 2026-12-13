@@ -8,7 +8,7 @@ import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
 import type { InclusaoEmConflito } from './conflitos-com-edicao';
 import { conflitoDaBanca } from './conflito-da-banca';
 import { escolherBancaComItens } from './reaplicacao-dos-itens-de-conferencia';
-
+import { identidadeDaParte } from '../identidade-da-parte';
 type Documento = DocumentoDaConfiguracao;
 type Banca = DocumentoDaConfiguracaoBanca;
 type Fase = NonNullable<NonNullable<Documento['cronograma']>['fases']>[number];
@@ -32,8 +32,7 @@ type Contexto = {
 
 function fases(documento: Documento): Lugar[] {
   return (documento.cronograma?.fases ?? []).map((fase) => ({
-    chave: fase.chave,
-    nome: fase.tipoFaseNome || fase.tipoFaseCodigo || fase.chave,
+    ...identidadeDaParte('fase', fase),
     bancas: fase.bancasRequeridas ?? [],
     recurso: fase.regraRecurso,
     publicacoes: fase.publicacoesPrevistas,
@@ -43,8 +42,7 @@ function fases(documento: Documento): Lugar[] {
 
 function etapas(documento: Documento): Lugar[] {
   return (documento.etapas ?? []).map((etapa) => ({
-    chave: etapa.chave,
-    nome: etapa.nome || etapa.chave,
+    ...identidadeDaParte('etapa', etapa),
     bancas: etapa.bancas ?? [],
     recurso: etapa.recursos,
     publicacoes: etapa.publicacoesPrevistas,

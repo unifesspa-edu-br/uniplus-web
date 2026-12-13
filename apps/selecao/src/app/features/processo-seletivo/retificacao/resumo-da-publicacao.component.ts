@@ -169,7 +169,7 @@ export class ResumoDaPublicacaoComponent {
     if (!problema) return [];
     return erros.map((erro, ordem) => ({
       mensagem: erro.message,
-      recusa: recusaDoFormulario(erro, problema),
+      recusa: dadosDaRecusa(erro, problema),
       fase:
         erro.code === CODIGO_FORMULARIO_OBRIGATORIO
           ? this.recusasDeFormulario().find((item) => item.recusa.ordem === ordem)
@@ -270,11 +270,9 @@ export class ResumoDaPublicacaoComponent {
   }
 }
 
-function recusaDoFormulario(
+function dadosDaRecusa(
   erro: import('@uniplus/shared-core/http').ProblemValidationError,
   problema: FalhaDaPublicacao,
 ) {
-  return erro.code === CODIGO_FORMULARIO_OBRIGATORIO
-    ? { mensagem: erro.message, codigo: erro.code, pagina: paginaDoErro(problema, erro.code) }
-    : null;
+  return { mensagem: erro.message, codigo: erro.code, pagina: paginaDoErro(problema, erro.code) };
 }

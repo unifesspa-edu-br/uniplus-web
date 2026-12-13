@@ -8,6 +8,7 @@ import {
 import { LeiturasEmOrdem } from '../leitura';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
+import { motivoDaInclusao } from './configuracao-preparada/recuperacao-de-inclusao';
 import type { DataQueMudouNaBase } from './retificacao-em-edicao';
 
 @Injectable()
@@ -22,6 +23,7 @@ export class ReleituraDaRetificacao {
   readonly falhaDaInclusao = signal<InclusaoEmConflito | null>(null);
   readonly datasQueMudaram = signal<readonly DataQueMudouNaBase[]>([]);
   readonly anexosSubstituidos = signal(false);
+  readonly identificadorDescartado = signal<string | null>(null);
   readonly anexosNaoLidosAposEdicao = signal(false);
   readonly naoSeRetificaMais = signal(false);
 
@@ -38,6 +40,7 @@ export class ReleituraDaRetificacao {
     this.ciente();
     this.datasQueMudaram.set([]);
     this.anexosSubstituidos.set(false);
+    this.identificadorDescartado.set(null);
     this.anexosNaoLidosAposEdicao.set(false);
     this.falha.set(null);
   }
@@ -48,13 +51,36 @@ export class ReleituraDaRetificacao {
   }
 
   incluirDeNovo(inclusao: InclusaoEmConflito): void {
-    if (!this.publicacao.edicao.incluirDeNovo(inclusao)) {
+    if (this.faseEmConflito(inclusao) || !this.publicacao.edicao.incluirDeNovo(inclusao)) {
       this.falhaDaInclusao.set(inclusao);
       return;
     }
     this.falhaDaInclusao.set(null);
     this.inclusoesEmConflito.update((itens) => itens.filter((item) => item !== inclusao));
     if (!this.inclusoesEmConflito().length) this.publicacao.edicao.confirmarVersaoAtual();
+  }
+
+  motivoDaInclusao(inclusao: InclusaoEmConflito): string {
+    const atual = this.publicacao.edicao.documento();
+    const pendente = this.publicacao.edicao.inclusoesPendentes();
+    const fase = this.faseEmConflito(inclusao);
+    if (fase) return `A fase de destino mudou: ${fase.nome}.`;
+    return (
+      (atual && pendente && motivoDaInclusao(atual, pendente, inclusao)) ||
+      'Não foi possível incluir esta parte. Confira suas alterações.'
+    );
+  }
+
+  private faseEmConflito(inclusao: InclusaoEmConflito): InclusaoEmConflito | undefined {
+    if (inclusao.parte !== 'etapa') return undefined;
+    const edicao = this.publicacao.edicao;
+    const etapa = edicao
+      .inclusoesPendentes()
+      ?.etapas?.find((item) => item.chave === inclusao.chave);
+    const chave = etapa?.faseChave;
+    if (!edicao.documento()?.cronograma?.fases?.some((fase) => fase.chave === chave))
+      return undefined;
+    return this.inclusoesEmConflito().find((item) => item.parte === 'fase' && item.chave === chave);
   }
 
   async carregar(): Promise<void> {
@@ -80,6 +106,7 @@ export class ReleituraDaRetificacao {
     if (resultado.resultado === 'naoSeRetificaMais') this.naoSeRetificaMais.set(true);
     if (resultado.resultado === 'versaoTrocada') {
       this.datasQueMudaram.set(resultado.datas);
+      this.identificadorDescartado.set(resultado.identificadorDescartado ?? null);
       this.acumularInclusoes(resultado.inclusoesEmConflito);
       await this.relerAnexos(id, atual);
     }
