@@ -55,7 +55,10 @@ function isProblemShape(body: unknown): body is ProblemDetails {
   const candidate = body as Record<string, unknown>;
   return (
     typeof candidate['code'] === 'string' &&
-    typeof candidate['title'] === 'string' &&
+    (typeof candidate['title'] === 'string' ||
+      (candidate['title'] === undefined &&
+        candidate['status'] === 503 &&
+        candidate['code'].endsWith('.geo_indisponivel'))) &&
     typeof candidate['status'] === 'number'
   );
 }
@@ -105,7 +108,7 @@ type ProblemaDoWire = ProblemDetails & {
 function camposNormalizados(body: ProblemaDoWire, fallbackStatus: number): ProblemDetails {
   return {
     type: body.type ?? 'about:blank',
-    title: body.title,
+    title: body.title ?? '',
     detail: body.detail,
     status: typeof body.status === 'number' ? body.status : fallbackStatus,
     instance: body.instance,

@@ -127,7 +127,8 @@
   @if (publicacao.analise.conferindo()) { Conferindo a retificação… } @if
   (publicacao.analise.semAlteracoes()) { Não há alteração para enviar } @if
   (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… } @if
-  (problemaDaAnalise(); as problema) { {{ problema.detail }} }
+  (problemaDaAnalise(); as problema) { @if (!problema.code.endsWith('.geo_indisponivel')) { {{
+  problema.detail }} } }
 </div>
 @if (problemaDaAnalise()?.code?.endsWith('.geo_indisponivel')) {
 <button type="button" class="btn btn--secondary" (click)="tentarPublicar()">
