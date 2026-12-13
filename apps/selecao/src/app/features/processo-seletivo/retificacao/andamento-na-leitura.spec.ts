@@ -101,7 +101,7 @@ describe('Andamento na leitura da retificação', () => {
     const promessa = leitura.relerVersaoAtual();
     responderBase();
     responderAndamento('EM_ANDAMENTO', 4);
-    expect(await promessa).toMatchObject({ resultado: 'falha', problema: { title: mensagem } });
+    expect(await promessa).toMatchObject({ resultado: 'falha', problema: { mensagem } });
     expect(leitura.faseConcluida('inscricao')).toBe(true);
   });
 });
