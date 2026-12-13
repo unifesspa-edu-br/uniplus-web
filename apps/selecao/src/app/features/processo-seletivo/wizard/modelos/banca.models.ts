@@ -1,6 +1,7 @@
 import type {
   ConsequenciaDoDescumprimentoCodigo,
   FormaDeAtribuicaoAosAvaliadores,
+  DocumentoDaConfiguracaoBanca,
 } from '@uniplus/shared-data/selecao';
 import type { RegraDeDeliberacaoDaBanca } from './deliberacao.models';
 
@@ -16,6 +17,8 @@ export interface BancaDeclarada {
   readonly modalidadesDaConvocacao?: readonly string[];
   readonly limiteDeCadastrosPorAvaliador?: number;
   readonly formaDeAtribuicaoAosAvaliadores?: FormaDeAtribuicaoAosAvaliadores;
+  readonly formaDaSessao?: DocumentoDaConfiguracaoBanca['formaDaSessao'];
+  readonly declaracaoDeParticipacao?: DocumentoDaConfiguracaoBanca['declaracaoDeParticipacao'];
   readonly posicaoNoTipo?: number;
   readonly copiaDoTipo: {
     readonly rotulo: string;
