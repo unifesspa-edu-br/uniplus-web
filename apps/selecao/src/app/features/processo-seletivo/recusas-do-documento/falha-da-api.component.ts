@@ -3,9 +3,9 @@ import {
   paginaDoProblema,
   textoDoServidorPodeSerExibido,
   tituloDaFalhaParaExibir,
-  type ProblemDetails,
 } from '@uniplus/shared-core/http';
 import { LinkDetalhesDoErroComponent } from '@uniplus/shared-ui/components';
+import type { FalhaDaPublicacao } from '../retificacao/falha-local-da-retificacao';
 import { CausasNoDocumentoComponent } from './causas-no-documento.component';
 
 @Component({
@@ -19,8 +19,8 @@ import { CausasNoDocumentoComponent } from './causas-no-documento.component';
       @if (problema().detail; as detalhe) {
         <p class="quebra-palavra-longa">{{ detalhe }}</p>
       }
-      @if (problema().code) {
-        <p class="quebra-palavra-longa">Código: {{ problema().code }}</p>
+      @if (codigo(); as codigo) {
+        <p class="quebra-palavra-longa">Código: {{ codigo }}</p>
       }
       @if (paginaDoProblema(problema()); as pagina) {
         <ui-link-detalhes-do-erro [pagina]="pagina" />
@@ -38,11 +38,17 @@ import { CausasNoDocumentoComponent } from './causas-no-documento.component';
   `,
 })
 export class FalhaDaApiComponent {
-  readonly problema = input.required<ProblemDetails>();
+  readonly problema = input.required<FalhaDaPublicacao>();
   readonly nomeDoCampo = input<(campo: string) => string | null | undefined>(() => null);
-  protected readonly podeExibirTextoDoServidor = computed(() =>
-    textoDoServidorPodeSerExibido(this.problema()),
-  );
-  protected readonly tituloDaFalhaParaExibir = tituloDaFalhaParaExibir;
+  protected readonly podeExibirTextoDoServidor = computed(() => {
+    const falha = this.problema();
+    return 'origem' in falha || textoDoServidorPodeSerExibido(falha);
+  });
+  protected readonly tituloDaFalhaParaExibir = (falha: FalhaDaPublicacao) =>
+    'origem' in falha ? falha.title : tituloDaFalhaParaExibir(falha);
+  protected readonly codigo = computed(() => {
+    const falha = this.problema();
+    return 'code' in falha ? falha.code : null;
+  });
   protected readonly paginaDoProblema = paginaDoProblema;
 }

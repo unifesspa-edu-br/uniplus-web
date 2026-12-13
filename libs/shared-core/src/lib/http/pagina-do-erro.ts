@@ -1,6 +1,6 @@
 import type { ProblemDetails } from './problem-details';
 
-type IdentidadeDoProblema = Pick<ProblemDetails, 'type' | 'code'>;
+type IdentidadeDoProblema = Pick<ProblemDetails, 'type'> & Partial<Pick<ProblemDetails, 'code'>>;
 
 function lerUrl(texto: string, base?: string | URL): URL | null {
   try {
@@ -58,7 +58,7 @@ function ficaNoDiretorioDoTipo(pagina: URL, tipo: URL): boolean {
  */
 export function paginaDoErro(problema: IdentidadeDoProblema, codigo: string): string | null {
   const tipo = lerUrl(problema.type);
-  if (!ehTypeMontadoComOCodigo(tipo, problema.code) || !ehSegmentoSimples(codigo)) {
+  if (!ehTypeMontadoComOCodigo(tipo, problema.code ?? '') || !ehSegmentoSimples(codigo)) {
     return null;
   }
   const pagina = lerUrl(codigo, tipo);
@@ -67,5 +67,5 @@ export function paginaDoErro(problema: IdentidadeDoProblema, codigo: string): st
 
 /** Endereço da página do próprio problema, para o erro que não traz `errors[]`. */
 export function paginaDoProblema(problema: IdentidadeDoProblema): string | null {
-  return paginaDoErro(problema, problema.code);
+  return paginaDoErro(problema, problema.code ?? '');
 }
