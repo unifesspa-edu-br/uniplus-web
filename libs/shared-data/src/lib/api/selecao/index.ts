@@ -216,6 +216,7 @@ export {
   type TipoProcessoSnapshotDto,
 } from './processos-seletivos.contrato';
 export {
+  FormaDeAtribuicaoAosAvaliadores,
   AbrangenciaDaBaseLegal,
   TipoDaReferenciaTemporal,
   OperadorDaCondicao,

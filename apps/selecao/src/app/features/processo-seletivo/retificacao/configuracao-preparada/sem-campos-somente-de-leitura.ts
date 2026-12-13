@@ -23,11 +23,19 @@ function aplicarEsquema(valor: unknown, esquema: EsquemaDoDocumento | undefined)
 function aplicarCampos(valor: unknown, esquema: EsquemaDoDocumento): unknown {
   return Object.fromEntries(
     Object.entries(valor as Record<string, unknown>)
-      .filter(([nome]) => !esquema.properties?.[nome]?.readOnly)
+      .filter(([nome]) => campoEditavel(nome, esquema))
       .map(([nome, filho]) => [
         nome,
         aplicarEsquema(filho, esquema.properties?.[nome] ?? esquema.additionalProperties),
       ]),
+  );
+}
+
+function campoEditavel(nome: string, esquema: EsquemaDoDocumento): boolean {
+  if (esquema.properties?.[nome]?.readOnly) return false;
+  return (
+    esquema !== esquemas['DocumentoDaConfiguracaoBancasRegraDeDeliberacao'] ||
+    nome !== 'minimoDeIntegrantesExigido'
   );
 }
 

@@ -19,6 +19,9 @@ export interface RegraDeDeliberacaoDaBanca {
   >;
   readonly modo: ModoDeDeliberacao;
   readonly integrantes: string;
+  readonly faixaDeIntegrantes?: { readonly minimo: number; readonly maximo: number };
+  readonly temVicePresidente?: boolean;
+  readonly minimoDeIntegrantesExigido?: number;
   readonly suplentes: string;
   readonly quorum: string;
   readonly criterio: CriterioDaVotacao | '';
