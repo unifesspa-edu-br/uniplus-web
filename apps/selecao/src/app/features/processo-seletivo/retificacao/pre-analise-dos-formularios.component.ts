@@ -32,6 +32,22 @@ export class PreAnaliseDosFormulariosComponent {
     return faseEmConsulta(this.andamento, fase ?? '', this.edicao.base()?.documento);
   }
 
+  protected nomeDaFase(chave: string | undefined): string {
+    const fase = this.edicao.documento()?.cronograma?.fases?.find((item) => item.chave === chave);
+    return fase?.tipoFaseNome ?? 'Fase sem nome';
+  }
+
+  protected retirar(posicao: number): void {
+    if (this.consulta(this.formularios()[posicao]?.faseChave)) return;
+    this.edicao.aplicar((documento) =>
+      comLista(
+        documento,
+        'formularios',
+        (documento.formularios ?? []).filter((_, indice) => indice !== posicao),
+      ),
+    );
+  }
+
   protected recusasDoFormulario(posicao: number): readonly RecusaDoProblema[] {
     const codigo = this.formularios()[posicao]?.codigo;
     const enviados = this.documentoEnviado()?.formularios ?? this.formularios();

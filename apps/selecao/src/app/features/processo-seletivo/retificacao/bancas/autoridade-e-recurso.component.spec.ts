@@ -6,6 +6,8 @@ import { AutoridadeERecursoComponent } from './autoridade-e-recurso.component';
 import { recusasDoProblema } from '@uniplus/shared-core/http';
 import { recusasDaAutoridade } from './recusas-da-autoridade';
 import { diferencasDasBancas } from './diferencas-das-bancas';
+import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
+import { focarPrimeiraRecusa } from '../foco-da-primeira-recusa';
 
 const documento: DocumentoDaConfiguracao = {
   formato: 'uniplus.selecao.configuracao',
@@ -168,4 +170,57 @@ it('grava a divisão de votos somente na etapa', () => {
     'RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA',
   );
   expect(edicao.documento()?.cronograma).toEqual(documento.cronograma);
+});
+
+it('permite focar o grupo de quem publica quando recebe uma recusa', () => {
+  const { tela } = montar();
+  const grupo = tela.nativeElement.querySelector('fieldset') as HTMLFieldSetElement;
+  document.body.append(tela.nativeElement);
+  grupo.focus();
+  expect(document.activeElement).toBe(grupo);
+  tela.nativeElement.remove();
+});
+
+const recusaDaPublicacao = recusasDoProblema({
+  type: 'about:blank',
+  title: 'Falha',
+  status: 422,
+  code: 'uniplus.validacao',
+  traceId: '',
+  errors: [
+    {
+      field: '/cronograma/fases/0/publicacoesPrevistas/0/bancaResponsavelChave',
+      code: 'uniplus.recusa',
+      message: 'Confira a banca.',
+    },
+  ],
+}).deCampo;
+
+function configurarPublicacaoComRecusa(): void {
+  TestBed.configureTestingModule({
+    providers: [
+      RetificacaoEmEdicao,
+      {
+        provide: PublicacaoDaRetificacao,
+        useValue: { recusas: () => recusaDaPublicacao, documentoDasRecusas: () => documento },
+      },
+    ],
+  });
+}
+
+function montarGrupoComRecusa() {
+  configurarPublicacaoComRecusa();
+  const tela = TestBed.createComponent(AutoridadeERecursoComponent);
+  tela.componentRef.setInput('fase', documento.cronograma?.fases?.[0]);
+  tela.componentRef.setInput('idBase', 'teste');
+  tela.detectChanges();
+  return tela;
+}
+
+it('leva a primeira recusa ao grupo de quem publica', () => {
+  const tela = montarGrupoComRecusa();
+  document.body.append(tela.nativeElement);
+  expect(focarPrimeiraRecusa(tela.nativeElement)).toBe(true);
+  expect(document.activeElement).toBe(tela.nativeElement.querySelector('fieldset'));
+  tela.nativeElement.remove();
 });

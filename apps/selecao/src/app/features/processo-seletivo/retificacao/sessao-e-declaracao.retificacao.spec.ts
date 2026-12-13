@@ -56,7 +56,7 @@ it('desfaz e reaplica no 412 ou registra conflito', () => {
   });
   const nova = { ...original, documento: mudar('Outra sala')(original.documento) };
   expect(edicao.trocarBase(nova).inclusoesEmConflito).toEqual([
-    { parte: 'banca', chave: 'banca', nome: 'TIPO' },
+    { parte: 'banca', chave: 'banca', nome: 'Banca sem nome informado', tipoBancaCodigo: 'TIPO' },
   ]);
 });
 it('reaplica os campos tambem na banca da etapa', () => {
@@ -83,6 +83,6 @@ it('reaplica os campos tambem na banca da etapa', () => {
     ],
   };
   expect(reaplicarEdicoesDeBancasERecursos(original, nova, documento).conflitos).toEqual([
-    { parte: 'banca', chave: 'banca', nome: 'TIPO' },
+    { parte: 'banca', chave: 'banca', nome: 'Banca sem nome informado', tipoBancaCodigo: 'TIPO' },
   ]);
 });

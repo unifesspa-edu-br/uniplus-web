@@ -5,11 +5,11 @@
     role="alert"
     aria-labelledby="titulo-inclusoes-descartadas"
   >
-    <h2 id="titulo-inclusoes-descartadas">Confira as alterações descartadas</h2>
-    <p>A versão atual mudou estas partes. Suas alterações foram descartadas:</p>
+    <h2 id="titulo-inclusoes-descartadas">Confira suas alterações</h2>
+    <p>A versão atual mudou estas partes. Confira antes de manter a versão atual:</p>
     <ul class="u-list">
       @for (inclusao of releitura.inclusoesEmConflito(); track $index) {
-        <li>{{ nomesDasPartes[inclusao.parte] }}: {{ inclusao.nome }}</li>
+        <li>{{ nomesDasPartes[inclusao.parte] }}: {{ nomeDoConflito(inclusao) }}</li>
       }
     </ul>
     <button type="button" class="btn btn--primary" (click)="releitura.ciente()">

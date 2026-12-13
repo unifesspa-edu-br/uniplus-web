@@ -6,6 +6,7 @@ export interface InclusaoEmConflito {
   readonly parte: 'fase' | 'etapa' | 'formulario' | 'exigencia' | 'banca' | 'recurso';
   readonly chave: string;
   readonly nome: string;
+  readonly tipoBancaCodigo?: string;
 }
 
 function partes(inclusoes: Inclusoes): InclusaoEmConflito[] {

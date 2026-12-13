@@ -67,6 +67,8 @@ export class RetificacaoEmEdicao {
   readonly faseDasExigenciasNovas = signal('');
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
   private readonly documentoInterno = signal<DocumentoDaConfiguracao | null>(null);
+  private readonly edicaoPendente = signal<DocumentoDaConfiguracao | null>(null);
+  readonly inclusoesPendentes = this.edicaoPendente.asReadonly();
   private readonly exigenciasInternas = signal<AlteracoesDasExigencias>(
     ALTERACOES_DAS_EXIGENCIAS_VAZIAS,
   );
@@ -119,6 +121,7 @@ export class RetificacaoEmEdicao {
 
   /** Começa a edição sobre uma versão lida, descartando o que havia. */
   abrir(base: VersaoBaseDaRetificacao): void {
+    this.edicaoPendente.set(null);
     this.entradasInvalidas.limparTudo();
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
@@ -138,6 +141,7 @@ export class RetificacaoEmEdicao {
     const datas = compararDatas(this.base(), alteracoes, incompletas, partes);
     const edicoes = this.prepararEdicoes(novaBase);
     const inclusoesEmConflito = [...this.reaplicarInclusoes(novaBase), ...edicoes.conflitos];
+    if (inclusoesEmConflito.length) this.edicaoPendente.set(documento);
     this.documentoInterno.update((documento) => documento && edicoes.aplicar(documento));
     this.reaplicarDatas(alteracoes);
     this.sincronizarTela();
@@ -228,6 +232,7 @@ export class RetificacaoEmEdicao {
 
   /** Volta o documento à base; a base e o ETag continuam os mesmos. */
   descartar(): void {
+    this.edicaoPendente.set(null);
     this.entradasInvalidas.limparTudo();
     const base = this.base();
     if (base === null) return;
@@ -241,6 +246,7 @@ export class RetificacaoEmEdicao {
 
   /** Esquece base e documento, quando a página passa a outro processo. */
   fechar(): void {
+    this.edicaoPendente.set(null);
     this.entradasInvalidas.limparTudo();
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
@@ -250,6 +256,10 @@ export class RetificacaoEmEdicao {
     this.faseDasExigenciasNovas.set('');
     this.reservas.set(null);
     this.datas.redefinir([]);
+  }
+
+  confirmarVersaoAtual(): void {
+    this.edicaoPendente.set(null);
   }
 }
 

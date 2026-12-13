@@ -12,6 +12,8 @@ import { AlertComponent } from '@uniplus/shared-ui/components';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
+import { RotulosDoCatalogo } from './bancas/rotulos-do-catalogo';
+import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 
 @Component({
@@ -26,6 +28,7 @@ export class AvisoDaReleituraComponent {
   readonly descartar = output<void>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly releitura = inject(ReleituraDaRetificacao);
+  private readonly rotulos = inject(RotulosDoCatalogo);
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;
@@ -37,6 +40,13 @@ export class AvisoDaReleituraComponent {
     banca: 'Banca',
     recurso: 'Recurso',
   };
+
+  protected nomeDoConflito(conflito: InclusaoEmConflito): string {
+    return (
+      (conflito.tipoBancaCodigo && this.rotulos.mapa().get(conflito.tipoBancaCodigo)) ||
+      conflito.nome
+    );
+  }
 
   constructor() {
     effect(() => {

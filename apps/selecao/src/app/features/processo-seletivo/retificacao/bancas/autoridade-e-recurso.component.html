@@ -1,5 +1,7 @@
 @for (publicacao of publicacoes(); track $index; let posicao = $index) {
   <fieldset
+    tabindex="-1"
+    [attr.data-ordem-da-recusa]="recusas('publicacoesPrevistas', posicao)[0]?.ordem ?? null"
     [disabled]="desabilitado()"
     [attr.aria-describedby]="idBase() + '-erros-publicacao-' + posicao"
   >
@@ -76,9 +78,7 @@
     [value]="recurso.formaDeAberturaDoRecurso ?? ''"
     (change)="abertura(0, valor($event))"
   >
-    <option value="">Não definida</option>
-    <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>
-    <option value="RESULTADO_POR_BANCA">Resultado por banca</option>
+    <ng-container [ngTemplateOutlet]="opcoesDeAbertura" />
   </select>
   <sel-recusas-do-campo [id]="idBase() + '-erros-abertura'" [recusas]="recusas('regraRecurso')" />
   <p>Para resultado por banca, indique as bancas que publicam acima.</p>
@@ -92,9 +92,7 @@
     [value]="recurso.formaDeAberturaDoRecurso ?? ''"
     (change)="abertura($index, valor($event))"
   >
-    <option value="">Não definida</option>
-    <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>
-    <option value="RESULTADO_POR_BANCA">Resultado por banca</option>
+    <ng-container [ngTemplateOutlet]="opcoesDeAbertura" />
   </select>
   <sel-recusas-do-campo
     [id]="idBase() + '-erros-abertura-' + $index"
@@ -102,6 +100,11 @@
   />
   <p>Para resultado por banca, indique as bancas que publicam acima.</p>
 }
+<ng-template #opcoesDeAbertura>
+  <option value="">Não definida</option>
+  <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>
+  <option value="RESULTADO_POR_BANCA">Resultado por banca</option>
+</ng-template>
 @if (etapa(); as etapaAtual) {
   @if ((etapaAtual.tiposDeDecisao?.length ?? 0) > 0 || etapaAtual.regraDeDivisaoDeVotos) {
     <label [for]="idBase() + '-divisao'">Quando os votos se dividem</label>

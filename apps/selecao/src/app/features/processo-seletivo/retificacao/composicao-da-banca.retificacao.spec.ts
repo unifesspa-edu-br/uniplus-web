@@ -73,7 +73,7 @@ describe('composicao na retificacao', () => {
     ).toBe(5);
     const nova = { ...original, documento: mudar(7)(original.documento) };
     expect(edicao.trocarBase(nova).inclusoesEmConflito).toEqual([
-      { parte: 'banca', chave: 'banca', nome: 'TIPO' },
+      { parte: 'banca', chave: 'banca', nome: 'Banca sem nome informado', tipoBancaCodigo: 'TIPO' },
     ]);
   });
 });

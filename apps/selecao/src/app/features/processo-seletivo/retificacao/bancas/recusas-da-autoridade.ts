@@ -5,7 +5,7 @@ import {
   segmentosDoPonteiro,
 } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
-import { recusaSegura } from '../recusa-segura';
+import { prepararRecusaDaPublicacao } from './preparar-recusa-da-publicacao';
 
 type Destino = { tipo: 'fase' | 'etapa'; chave: string; campo: string; posicao: number };
 
@@ -16,12 +16,7 @@ export function recusasDaAutoridade(
 ): RecusaOrdenada[] {
   return recusas
     .filter((recusa) => pertence(recusa.campo, documento, destino))
-    .map((recusa) => ({
-      ...recusaSegura(recusa, ''),
-      resposta: 0,
-      origem: 'publicacao',
-      aConferir: false,
-    }));
+    .map((recusa) => prepararRecusaDaPublicacao(recusa, ''));
 }
 
 function pertence(ponteiro: string, documento: unknown, destino: Destino): boolean {

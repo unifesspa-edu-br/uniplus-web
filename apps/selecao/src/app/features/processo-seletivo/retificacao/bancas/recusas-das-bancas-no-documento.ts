@@ -9,7 +9,7 @@ import {
   segmentosDoPonteiro,
 } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
-import { recusaSegura } from '../recusa-segura';
+import { prepararRecusaDaPublicacao } from './preparar-recusa-da-publicacao';
 
 export function recusasDasBancasNoDocumento(
   recusas: readonly RecusaDoProblema[],
@@ -21,7 +21,8 @@ export function recusasDasBancasNoDocumento(
     const endereco = enderecoDaBanca(documento, recusa.campo);
     const chave = endereco.resolvido ? chaveDaBanca(endereco.endereco.caminho) : null;
     if (!chave) continue;
-    porBanca.set(chave, [...(porBanca.get(chave) ?? []), ordenarRecusa(recusa, titulo)]);
+    const preparada = prepararRecusaDaPublicacao(recusa, titulo);
+    porBanca.set(chave, [...(porBanca.get(chave) ?? []), preparada]);
   }
   return porBanca;
 }
@@ -59,10 +60,6 @@ function chaveDaBanca(caminho: readonly PassoDoEndereco[]): string | null {
     caminho[0] === 'etapas' && typeof caminho[1] === 'object' && caminho[2] === 'bancas';
   const banca = caminho[fase ? 4 : etapa ? 3 : -1];
   return typeof banca === 'object' ? banca.chave : null;
-}
-
-function ordenarRecusa(recusa: RecusaDoProblema, titulo: string): RecusaOrdenada {
-  return { ...recusaSegura(recusa, titulo), resposta: 0, origem: 'publicacao', aConferir: false };
 }
 
 export function recusasDasBancasRetiradas(
