@@ -61,7 +61,7 @@ export function problemaDaAnalise(problema: ProblemDetails): ProblemDetails {
   const codigo = problema.code;
   let mensagem = 'Não foi possível conferir a retificação. Tente de novo.';
   if (codigo.endsWith('.transicao_invalida'))
-    mensagem = 'A situação do processo não permite enviar retificação';
+    mensagem = 'A situação do processo não permite enviar retificação.';
   else if (codigo.endsWith('.geo_indisponivel'))
     mensagem = 'Não foi possível conferir o endereço agora. Tente de novo em instantes.';
   else if (problema.status === 403)
@@ -77,7 +77,7 @@ export function problemaDasRecusas(resultado: AnaliseDaRetificacaoResponse): Pro
     type: 'about:blank',
     title: 'Confira os dados da retificação',
     status: 422,
-    code: 'uniplus.client.recusas_da_conferencia',
+    code: 'uniplus.selecao.recusas_da_conferencia',
     traceId: '',
     errors: resultado.errors.map(({ field, identificadores, ...erro }) => ({
       ...erro,

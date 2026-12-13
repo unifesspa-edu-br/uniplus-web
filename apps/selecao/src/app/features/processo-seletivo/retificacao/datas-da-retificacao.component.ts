@@ -15,6 +15,7 @@ import {
 } from './datas-da-retificacao';
 import { identificadorDaData, rotuloDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import type { recusasDeFormularioObrigatorio } from './recusas-de-formulario-obrigatorio';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
 import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
@@ -45,6 +46,7 @@ export class DatasDaRetificacaoComponent {
   readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   readonly mostrarFaltas = input(false);
   protected readonly edicao = inject(RetificacaoEmEdicao);
+  readonly recusasDeFormulario = input<ReturnType<typeof recusasDeFormularioObrigatorio>>([]);
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly partes = computed(() => {
     this.edicao.revisaoDaEdicao();
