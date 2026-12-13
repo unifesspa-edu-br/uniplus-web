@@ -81,7 +81,22 @@ function regraParaDocumento(atual: Regra, valor: RegraDeDeliberacaoDaBanca): Reg
     regra = comCampo(regra, 'modo', membroDoEnum(ModoDaDeliberacao, valor.modo));
   for (const campo of ['integrantes', 'suplentes', 'quorum'] as const)
     if (anterior?.[campo] !== valor[campo]) regra = comCampo(regra, campo, numero(valor[campo]));
-  return escolhasDaRegra(regra, valor, anterior);
+  return retirarRotulosAlterados(atual, escolhasDaRegra(regra, valor, anterior));
+}
+
+function retirarRotulosAlterados(anterior: Regra, atual: Regra): Regra {
+  let resultado = atual;
+  for (const campo of [
+    'modo',
+    'criterio',
+    'desempate',
+    'encerramento',
+    'semUnanimidade',
+  ] as const) {
+    if (anterior[campo] !== atual[campo])
+      resultado = comCampo(resultado, `${campo}Rotulo`, undefined);
+  }
+  return resultado;
 }
 
 function escolhasDaRegra(

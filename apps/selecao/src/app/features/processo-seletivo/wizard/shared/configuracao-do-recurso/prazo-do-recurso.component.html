@@ -14,7 +14,13 @@
         [attr.aria-invalid]="valorInvalido()"
         [attr.aria-describedby]="descritoPeloValor()"
         (input)="digitado($event)"
+        (blur)="encerrarEdicao($event)"
       />
+      @if (valorNaoAceito()) {
+        <span class="field__erro" role="alert" [attr.id]="ids().valor + '-nao-aceito'">
+          O valor não foi aceito. Informe um número válido. {{ prazoMantido() }}
+        </span>
+      }
       @if (faltaDoValor(); as falta) {
         <span class="field__erro" role="alert" [attr.id]="idDaFaltaDoValor()">{{ falta }}</span>
       }

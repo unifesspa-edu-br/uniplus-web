@@ -34,15 +34,24 @@ function chaveNova(documento: DocumentoDaConfiguracao, reservas: ReservasDeChave
   return novaChave({ tipo: 'banca', nome: '', tomadas });
 }
 
+function chaveParaInclusao(
+  documento: DocumentoDaConfiguracao,
+  reservas: ReservasDeChaves & { readonly chaveSolicitada?: string },
+): string {
+  const tomadas = chavesTomadas(documento, chavesDoDocumento(documento), reservas);
+  const solicitada = reservas.chaveSolicitada;
+  return solicitada && !tomadas.has(solicitada) ? solicitada : chaveNova(documento, reservas);
+}
+
 export function incluirBanca(
   documento: DocumentoDaConfiguracao,
   lugar: Lugar,
   tipoBancaCodigo: string,
-  reservas: ReservasDeChaves,
+  reservas: ReservasDeChaves & { readonly chaveSolicitada?: string },
 ): DocumentoDaConfiguracao {
   return naLista(documento, lugar, (bancas) => [
     ...bancas,
-    { chave: chaveNova(documento, reservas), tipoBancaCodigo },
+    { chave: chaveParaInclusao(documento, reservas), tipoBancaCodigo },
   ]);
 }
 

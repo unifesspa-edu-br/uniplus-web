@@ -7,6 +7,7 @@ import {
   inject,
   input,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import { textoDaSituacaoDasOpcoes, type SituacaoDasOpcoes } from '@uniplus/shared-ui/components';
@@ -14,6 +15,7 @@ import { textoDaSituacaoDasOpcoes, type SituacaoDasOpcoes } from '@uniplus/share
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
+import { numeroDoPrazo } from './numero-do-prazo';
 import { opcoesParaEscolha, type OpcaoDoVocabulario } from './parametros-do-recurso';
 
 /**
@@ -88,6 +90,9 @@ export class PrazoDoRecursoComponent {
   /** O que a conferência da tela diz da unidade em branco. */
   readonly faltaDaUnidade = input<string | null>(null);
 
+  readonly avisarValorNaoAceito = input(false);
+  protected readonly valorNaoAceito = signal(false);
+
   readonly valorAlterado = output<string>();
   readonly unidadeAlterada = output<string>();
   readonly retirar = output<void>();
@@ -112,17 +117,20 @@ export class PrazoDoRecursoComponent {
   protected readonly idDaFaltaDoValor = computed(() => `${this.ids().valor}-falta`);
   protected readonly idDaFaltaDaUnidade = computed(() => `${this.ids().unidade}-falta`);
   protected readonly valorInvalido = computed(() =>
-    this.invalido(this.recusasDoValor(), this.faltaDoValor()),
+    this.valorNaoAceito() ? 'true' : this.invalido(this.recusasDoValor(), this.faltaDoValor()),
   );
   protected readonly unidadeInvalida = computed(() =>
     this.invalido(this.recusasDaUnidade(), this.faltaDaUnidade()),
   );
   protected readonly descritoPeloValor = computed(() =>
-    this.descritoPor(
-      this.recusasDoValor(),
-      this.ids().recusasDoValor,
-      this.faltaDoValor() === null ? undefined : this.idDaFaltaDoValor(),
-    ),
+    idsPresentes([
+      this.valorNaoAceito() ? `${this.ids().valor}-nao-aceito` : undefined,
+      this.descritoPor(
+        this.recusasDoValor(),
+        this.ids().recusasDoValor,
+        this.faltaDoValor() === null ? undefined : this.idDaFaltaDoValor(),
+      ) ?? undefined,
+    ]),
   );
   protected readonly descritaPelaUnidade = computed(() =>
     this.descritoPor(
@@ -143,7 +151,22 @@ export class PrazoDoRecursoComponent {
   }
 
   protected digitado(evento: Event): void {
-    this.valorAlterado.emit((evento.target as HTMLInputElement).value);
+    const texto = (evento.target as HTMLInputElement).value;
+    this.valorNaoAceito.set(this.avisarValorNaoAceito() && numeroDoPrazo(texto) === undefined);
+    this.valorAlterado.emit(texto);
+  }
+
+  protected encerrarEdicao(evento: Event): void {
+    if (!this.valorNaoAceito()) return;
+    (evento.target as HTMLInputElement).value = this.valor();
+    this.valorNaoAceito.set(false);
+  }
+
+  protected prazoMantido(): string {
+    const valor = this.valor();
+    if (!valor) return 'Nenhum prazo está informado.';
+    const unidade = this.opcoes().find((opcao) => opcao.codigo === this.unidade())?.rotulo;
+    return `O prazo de ${valor}${unidade ? ' ' + unidade.toLowerCase() : ''} continua valendo.`;
   }
 
   protected escolhida(evento: Event): void {

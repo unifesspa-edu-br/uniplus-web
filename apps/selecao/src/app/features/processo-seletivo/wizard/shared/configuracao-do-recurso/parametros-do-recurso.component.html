@@ -6,6 +6,7 @@
     class="form-grid__full"
     legenda="Prazo de interposição"
     textoDeObrigatoriedade="(obrigatório)"
+    [avisarValorNaoAceito]="avisarValorNaoAceito()"
     [valor]="parametrosAtuais.prazoValor"
     [unidade]="parametrosAtuais.prazoUnidade"
     [rotuloLido]="rotulos().prazoUnidade"
@@ -184,6 +185,7 @@
       [textoDeObrigatoriedade]="
         parametrosAtuais.admiteInstanciaSuperior === true ? '(obrigatório)' : null
       "
+      [avisarValorNaoAceito]="avisarValorNaoAceito()"
       [valor]="parametrosAtuais.prazoSegundaInstanciaValor"
       [unidade]="parametrosAtuais.prazoSegundaInstanciaUnidade"
       [rotuloLido]="rotulos().prazoSegundaInstanciaUnidade"
