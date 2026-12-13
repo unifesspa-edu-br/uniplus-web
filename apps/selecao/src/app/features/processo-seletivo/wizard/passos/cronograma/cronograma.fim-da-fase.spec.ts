@@ -138,7 +138,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
       ]);
 
       expect(bloco('cr-fim-erro-0')).toContain('O fim é inválido.');
-      expect(bloco('cr-fim-erro-0')).not.toContain('uniplus.x');
+      expect(bloco('cr-fim-erro-0')).toContain('uniplus.x');
       expect(fim()?.getAttribute('aria-invalid')).toBe('true');
       expect(fim()?.getAttribute('aria-describedby')).toBe(
         'cr-fuso-0 cr-datas-na-execucao-0 cr-fim-erro-0',
@@ -231,7 +231,7 @@ describe('CronogramaPassoComponent: Fim da fase', () => {
     ]);
 
     expect(bloco('cr-fim-erro-0')).toContain('Declare a data final.');
-    expect(bloco('cr-fim-erro-0')).not.toContain(FIM_SEM_DEFINITIVO);
+    expect(bloco('cr-fim-erro-0')).toContain(FIM_SEM_DEFINITIVO);
     expect(rotuloDoFim()).toBe('Fim (obrigatório para publicar)');
   });
 });

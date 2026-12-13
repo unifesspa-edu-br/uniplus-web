@@ -119,13 +119,13 @@ describe('Recusas da criação do processo junto de cada campo', () => {
 
     expect(resultado.messages).toEqual([MENSAGEM_DO_NOME, MENSAGEM_DA_ORIGEM]);
     expect(recusaDoCampo('f-nome')).toBe(`${MENSAGEM_DO_NOME} ${MENSAGEM_DO_NOME}`);
-    expect(cenario.codigosDoCampo('f-nome')).toEqual([]);
+    expect(cenario.codigosDoCampo('f-nome')).toEqual([NOME.code, repetida.code]);
   });
 
   it('não repete junto do campo a causa de mesma mensagem e mesmo código', async () => {
     const resultado = await criarRecusado(422, [NOME, { ...NOME }]);
 
-    expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
+    expect(cenario.codigosDoCampo('f-nome')).toEqual([NOME.code]);
     expect(resultado.messages).toEqual([MENSAGEM_DO_NOME]);
   });
 

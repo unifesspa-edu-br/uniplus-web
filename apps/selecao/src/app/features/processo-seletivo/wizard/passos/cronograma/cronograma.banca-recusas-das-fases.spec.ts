@@ -91,9 +91,9 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da fase', () 
 
     await recusar('fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum');
 
-    expect(doControle(2, 'quorum')).not.toContain(QUORUM);
+    expect(doControle(2, 'quorum')).toContain(QUORUM);
     expect(vezes('Detalhe de fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum.')).toBe(1);
-    expect(vezes(QUORUM)).toBe(0);
+    expect(vezes(QUORUM)).toBe(1);
     expect(daBanca(2)).toBeNull();
   });
 

@@ -181,7 +181,7 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
     detectar();
 
     expect(topoDaEtapa()).toContain('detalhe do servidor');
-    expect(topoDaEtapa()).not.toContain(CODIGO_TIPO_INVALIDO);
+    expect(topoDaEtapa()).toContain(CODIGO_TIPO_INVALIDO);
     expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
   });
 

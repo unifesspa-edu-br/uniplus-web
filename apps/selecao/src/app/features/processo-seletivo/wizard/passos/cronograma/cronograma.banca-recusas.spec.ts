@@ -71,9 +71,9 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     expect(doControle(2, 'quorum')).toContain(
       'Detalhe de etapas[0].bancas[1].regraDeDeliberacao.quorum.',
     );
-    expect(doControle(2, 'quorum')).not.toContain(QUORUM);
+    expect(doControle(2, 'quorum')).toContain(QUORUM);
     expect(vezes('Detalhe de etapas[0].bancas[1].regraDeDeliberacao.quorum.')).toBe(1);
-    expect(vezes(QUORUM)).toBe(0);
+    expect(vezes(QUORUM)).toBe(1);
     expect(daBanca(2)).toBeNull();
     expect(doControle(1, 'quorum')).toBeNull();
     expect(ajudantes.bloco(SECAO)).toBeNull();
@@ -188,7 +188,7 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     const enviada = requisicoes.mock.results.find((r) => r.value?.request.url === ROTA_ETAPAS);
     expect(JSON.stringify(enviada?.value.request.body)).toContain(valor);
     expect(doControle(2, 'modo')).toContain(mensagem);
-    expect(doControle(2, 'modo')).not.toContain(codigo);
+    expect(doControle(2, 'modo')).toContain(codigo);
     expect(vezes(mensagem)).toBe(1);
     expect(doControle(2, 'modo')).not.toContain(valor);
     expect(vezes(valor)).toBe(0);

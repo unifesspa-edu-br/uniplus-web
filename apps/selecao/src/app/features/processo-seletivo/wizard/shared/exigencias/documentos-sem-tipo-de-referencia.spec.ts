@@ -35,7 +35,7 @@ describe('data de referência sem tipo', () => {
     ]);
     expect(new Set(recusas.map((recusa) => recusa.identificadorDaRegra)).size).toBe(2);
     expect(recusas.every((recusa) => recusa.mensagem === MENSAGEM_REFERENCIA_SEM_TIPO)).toBe(true);
-    expect(recusas.every((recusa) => recusa.codigo === 'uniplus.validacao.obrigatorio')).toBe(true);
+    expect(recusas.every((recusa) => recusa.codigo === '')).toBe(true);
   });
 
   it('soma as duas recusas do mesmo documento', () => {

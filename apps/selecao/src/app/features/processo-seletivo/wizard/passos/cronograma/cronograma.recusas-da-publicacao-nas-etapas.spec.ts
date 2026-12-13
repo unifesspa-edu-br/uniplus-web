@@ -103,7 +103,7 @@ describe('CronogramaPassoComponent: recusas da publicação nas etapas', () => {
 
       expect(campo(PRAZO)?.getAttribute('aria-invalid')).toBe('true');
       expect(tela.nativo.textContent).toContain('O prazo precisa ser maior que zero.');
-      expect(tela.nativo.textContent).not.toContain(CODIGO);
+      expect(tela.nativo.textContent).toContain(CODIGO);
     });
 
     it('com o recurso gravado de novo, deixa a recusa no topo da etapa e não aponta outro recurso', () => {

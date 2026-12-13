@@ -296,7 +296,7 @@ describe('Concorrência na retificação', () => {
     expect(Boolean(botao('Carregar a versão atual'))).toBe(mudou);
     expect(tela().textContent).toContain('Falha completa');
     expect(tela().textContent).toContain('Detalhe da falha');
-    expect(tela().textContent).not.toContain(codigo);
+    expect(tela().textContent).toContain(codigo);
     expect(tela().querySelector(`a[href="https://exemplo.org/${codigo}"]`)).not.toBeNull();
   });
   it('mostra a recusa de campo no conflito e a remove após carregar a versão atual', async () => {

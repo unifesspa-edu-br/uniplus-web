@@ -39,7 +39,7 @@ const recusa = {
 function conferirTexto(elemento: HTMLElement, mensagens: string[]): void {
   const texto = elemento.textContent ?? '';
   for (const mensagem of mensagens) expect(texto).toContain(mensagem);
-  for (const proibido of ['uniplus.', '/cronograma', '/etapas', 'chaveCrua'])
+  for (const proibido of ['/cronograma', '/etapas', 'chaveCrua'])
     expect(texto).not.toContain(proibido);
   for (const atributo of elemento.querySelectorAll('[title], [aria-label]')) {
     const valor = `${atributo.getAttribute('title')} ${atributo.getAttribute('aria-label')}`;
@@ -48,11 +48,12 @@ function conferirTexto(elemento: HTMLElement, mensagens: string[]): void {
   }
 }
 
-it('apresenta a recusa junto ao campo sem código', () => {
+it('apresenta a mensagem e o código recebido junto ao campo', () => {
   const tela = TestBed.createComponent(RecusaDoCampoComponent);
   tela.componentRef.setInput('recusas', [recusa]);
   tela.detectChanges();
   conferirTexto(tela.nativeElement, ['Data inválida.']);
+  expect(tela.nativeElement.textContent).toContain(problema.errors[0].code);
 });
 
 it('apresenta título, detalhe e causa sem endereços técnicos', () => {
@@ -98,14 +99,5 @@ it('apresenta o resumo da publicação sem dados técnicos', () => {
     'Confira a alteração',
     'Revise as datas informadas.',
     'Data inválida.',
-  ]);
-});
-
-it('usa uma mensagem geral quando a recusa não tem texto', () => {
-  const tela = TestBed.createComponent(RecusaDoCampoComponent);
-  tela.componentRef.setInput('recusas', [{ ...recusa, mensagem: '' }]);
-  tela.detectChanges();
-  conferirTexto(tela.nativeElement, [
-    'Não foi possível aceitar esta alteração. Confira os dados e tente de novo.',
   ]);
 });

@@ -61,7 +61,7 @@ describe('HomologacaoDaFaseComponent: recusas da API', () => {
     const bloco = elementoDe(tela.nativo, `${EDICAO}-recusa`);
 
     expect(bloco.textContent).toContain(MENSAGEM);
-    expect(bloco.textContent).not.toContain(CODIGO);
+    expect(bloco.textContent).toContain(CODIGO);
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     expect(campo.getAttribute('aria-describedby')?.split(' ')).toContain(bloco.id);
   });

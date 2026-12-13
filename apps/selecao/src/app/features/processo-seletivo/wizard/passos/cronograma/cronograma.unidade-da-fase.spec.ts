@@ -259,7 +259,7 @@ describe('CronogramaPassoComponent: unidade responsável da fase', () => {
       expect(expansao.faseExpandida(1)).toBe(true);
       const erro = nativo.querySelector('#cr-unidade-erro-1');
       expect(erro?.textContent).toContain(MENSAGEM_DA_UNIDADE_INEXISTENTE);
-      expect(erro?.textContent).not.toContain(CODIGO_DA_UNIDADE_INEXISTENTE);
+      expect(erro?.textContent).toContain(CODIGO_DA_UNIDADE_INEXISTENTE);
       expect(nativo.querySelector('#cr-unidade-erro-0')).toBeNull();
       expect(unidadeDoSelect(1).getAttribute('aria-describedby')).toContain('cr-unidade-erro-1');
       expect(unidadeDoSelect(1).getAttribute('aria-invalid')).toBe('true');
