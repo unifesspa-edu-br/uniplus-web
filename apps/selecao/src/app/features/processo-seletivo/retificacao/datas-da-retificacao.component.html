@@ -17,7 +17,7 @@
         <p>O prazo vem dos formulários cujos dados ela confere.</p>
         <sel-origem-da-conferencia [parte]="parte" [recusas]="recusas()" />
       } @else {
-        <sel-vinculo-de-pre-analise [parte]="parte" />
+        <sel-vinculo-de-pre-analise [parte]="parte" [recusas]="recusas()" />
         <div class="form-grid">
           @for (campo of campos; track campo) {
             <div class="field">

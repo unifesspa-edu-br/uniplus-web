@@ -6,6 +6,7 @@
     [id]="identificador()"
     [disabled]="consulta()"
     [value]="atual()?.etapaDePreAnaliseChave ?? ''"
+    [attr.aria-describedby]="identificador() + '-recusas'"
     (change)="alterar(selecao.value)"
   >
     <option value="">Sem pré-análise</option>
@@ -15,4 +16,7 @@
       </option>
     }
   </select>
+  <div [id]="identificador() + '-recusas'">
+    <ui-recusa-do-campo [recusas]="recusasDoVinculo()" />
+  </div>
 </div>
