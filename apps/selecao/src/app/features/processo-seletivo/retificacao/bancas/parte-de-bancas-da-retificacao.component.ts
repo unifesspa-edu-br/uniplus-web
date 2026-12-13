@@ -199,6 +199,8 @@ export class ParteDeBancasDaRetificacaoComponent {
     const base = `${this.id()}-composicao-${chave}`;
     for (const campo of ['limite', 'minimo', 'maximo'])
       this.edicao.entradasInvalidas.limpar(`${base}-${campo}`);
+    this.edicao.entradasInvalidas.limpar(`${this.id()}-sessao-${chave}-liberacao`);
+    this.edicao.entradasInvalidas.limpar(`${this.id()}-itens-${chave}-novo`);
   }
 
   private incluir(banca: BancaDeclarada): void {

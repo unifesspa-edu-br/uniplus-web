@@ -354,6 +354,13 @@ export class RetificacaoDoProcessoPage {
     if (!entrada) return false;
     const campo = this.host.nativeElement.ownerDocument.getElementById(entrada.id);
     if (campo && !campo.closest('[hidden]')) campo.focus();
+    else if (/^retificacao-(fase|etapa)-\d+-(inicio|fim)$/.test(entrada.id))
+      afterNextRender(
+        () => this.host.nativeElement.ownerDocument.getElementById(entrada.id)?.focus(),
+        {
+          injector: this.injetor,
+        },
+      );
     else this.bancas()?.focarEntrada(entrada.id);
     return true;
   }

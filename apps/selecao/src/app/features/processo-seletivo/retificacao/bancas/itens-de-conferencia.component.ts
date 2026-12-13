@@ -23,6 +23,7 @@ import { ModalidadesDaConvocacaoComponent } from './modalidades-da-convocacao.co
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { identidadeDoItem } from './recusas-dos-itens-de-conferencia';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Edicao = (banca: Banca) => Banca;
@@ -44,6 +45,7 @@ export class ItensDeConferenciaComponent {
   protected readonly novoTexto = signal('');
   protected readonly mensagem = signal('');
   private readonly injetor = inject(Injector);
+  private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
 
   protected recusasDoItem(chave: string): readonly RecusaOrdenada[] {
     return this.recusasPorItem().get(identidadeDoItem(this.banca().chave, chave)) ?? [];
@@ -54,6 +56,7 @@ export class ItensDeConferenciaComponent {
     const texto = this.novoTexto().trim();
     if (!texto) {
       this.mensagem.set('Informe o texto do item.');
+      this.edicao?.entradasInvalidas.marcar(`${this.idBase()}-novo`, this.mensagem());
       return;
     }
     const documento = this.documento();
@@ -61,6 +64,7 @@ export class ItensDeConferenciaComponent {
     this.alterada.emit((banca) => incluirItemDeConferencia(documento, banca, texto, reservas));
     this.novoTexto.set('');
     this.mensagem.set('');
+    this.edicao?.entradasInvalidas.limpar(`${this.idBase()}-novo`);
   }
 
   protected texto(chave: string, texto: string): void {
@@ -86,7 +90,12 @@ export class ItensDeConferenciaComponent {
   }
 
   protected definirNovoTexto(texto: string): void {
-    if (!this.desabilitada()) this.novoTexto.set(texto);
+    if (this.desabilitada()) return;
+    this.novoTexto.set(texto);
+    if (texto.trim()) {
+      this.mensagem.set('');
+      this.edicao?.entradasInvalidas.limpar(`${this.idBase()}-novo`);
+    }
   }
 
   private editar(edicao: Edicao): void {

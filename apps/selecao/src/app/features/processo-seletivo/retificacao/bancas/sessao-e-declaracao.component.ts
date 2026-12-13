@@ -1,8 +1,18 @@
-import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { DocumentoDaConfiguracaoBanca } from '@uniplus/shared-data/selecao';
 import { DataDigitadaDirective, type DataDigitada } from '../data-digitada.directive';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import { instanteEmUtc } from '../../wizard/documento/instante-em-utc';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import {
@@ -27,6 +37,8 @@ export class SessaoEDeclaracaoComponent {
   readonly desabilitada = input(false);
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly alterada = output<Edicao>();
+  private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
+  protected readonly erroData = signal('');
   protected readonly data = new FormControl<DataDigitada>(
     { texto: '', incompleta: false },
     { nonNullable: true },
@@ -35,13 +47,24 @@ export class SessaoEDeclaracaoComponent {
   constructor() {
     effect(() => {
       const texto = dataDeLiberacaoParaEdicao(this.banca());
-      this.data.setValue({ texto, incompleta: false }, { emitEvent: false });
+      if (!this.erroData()) this.data.setValue({ texto, incompleta: false }, { emitEvent: false });
       if (this.desabilitada()) this.data.disable({ emitEvent: false });
       else this.data.enable({ emitEvent: false });
     });
     this.data.valueChanges.pipe(takeUntilDestroyed()).subscribe((valor) => {
-      if (!valor.incompleta) this.editar((banca) => definirDataDeLiberacao(banca, valor.texto));
+      this.atualizarData(valor);
     });
+  }
+
+  private atualizarData(valor: DataDigitada): void {
+    if (this.desabilitada()) return;
+    const invalida = valor.incompleta || (!!valor.texto && !instanteEmUtc(valor.texto));
+    const mensagem = invalida ? 'Complete a data e a hora.' : '';
+    const id = `${this.identificadorBase()}-liberacao`;
+    this.erroData.set(mensagem);
+    if (mensagem) this.edicao?.entradasInvalidas.marcar(id, mensagem);
+    else this.edicao?.entradasInvalidas.limpar(id);
+    if (!invalida) this.editar((banca) => definirDataDeLiberacao(banca, valor.texto));
   }
 
   protected editar(edicao: Edicao): void {
@@ -60,6 +83,7 @@ export class SessaoEDeclaracaoComponent {
   }
 
   protected retirar(): void {
+    this.data.setValue({ texto: '', incompleta: false });
     this.editar((banca) => definirDataDeLiberacao(banca, ''));
   }
 

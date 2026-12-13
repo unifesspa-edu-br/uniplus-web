@@ -84,8 +84,9 @@ export class RetificacaoEmEdicao {
   registrarExigenciasRetiradasAntes(exigencias: readonly DocumentoDaConfiguracaoExigencia[]): void {
     this.exigenciasRetiradasAntes.set(exigencias);
   }
-  readonly datas = new FormularioDasDatas((parte, campo, texto) =>
-    this.editarData(parte, campo, texto),
+  readonly datas = new FormularioDasDatas(
+    (parte, campo, texto) => this.editarData(parte, campo, texto),
+    this.entradasInvalidas,
   );
   private readonly valorDasDatas = toSignal(
     this.datas.formulario.valueChanges.pipe(map(() => this.datas.formulario.getRawValue())),
