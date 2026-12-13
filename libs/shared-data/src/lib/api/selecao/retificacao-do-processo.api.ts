@@ -2,6 +2,10 @@ import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/commo
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import type {
+  AnaliseDaRetificacaoRequest,
+  AnaliseDaRetificacaoResponse,
+} from './analise-da-retificacao.contrato';
 import type { DocumentoDaConfiguracao } from './documento-da-configuracao.contrato';
 import type { components } from './schema';
 import { rotasDoProcesso } from './rotas-do-processo';
@@ -31,6 +35,18 @@ export class RetificacaoDoProcessoApi {
     return this.http.get<ApiResult<DocumentoDaConfiguracao>>(
       this.rotas.doProcesso(processoSeletivoId, 'configuracao'),
       { params, context: withVendorMime('configuracao-de-processo-seletivo', 1) },
+    );
+  }
+
+  analisar(
+    processoSeletivoId: string,
+    corpo: AnaliseDaRetificacaoRequest,
+    etag: string,
+  ): Observable<ApiResult<AnaliseDaRetificacaoResponse>> {
+    return this.http.post<ApiResult<AnaliseDaRetificacaoResponse>>(
+      this.rotas.doProcesso(processoSeletivoId, 'retificacoes', 'analise'),
+      corpo,
+      { headers: new HttpHeaders({ Accept: 'application/json', 'If-Match': etag }) },
     );
   }
 
