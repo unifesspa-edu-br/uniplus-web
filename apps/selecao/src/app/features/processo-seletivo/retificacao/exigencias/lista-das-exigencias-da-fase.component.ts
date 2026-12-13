@@ -79,7 +79,7 @@ export class ListaDasExigenciasDaFaseComponent {
   protected readonly permissao = inject(PermissaoDeEnviarARetificacao);
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly somenteConsulta = computed(() =>
-    faseEmConsulta(this.andamento, this.fase().chave),
+    faseEmConsulta(this.andamento, this.fase().chave, this.edicao.base()?.documento),
   );
   protected readonly mensagemDaConsulta = computed(() =>
     mensagemDaFaseEmConsulta(this.andamento, this.fase().chave),
@@ -182,7 +182,9 @@ export class ListaDasExigenciasDaFaseComponent {
       .base()
       ?.documento.etapas?.find((item) => item.chave === exigencia.etapaChave);
     const chave = etapa?.faseChave ?? exigencia.faseChave ?? this.fase().chave;
-    return this.somenteConsulta() || faseEmConsulta(this.andamento, chave);
+    return (
+      this.somenteConsulta() || faseEmConsulta(this.andamento, chave, this.edicao.base()?.documento)
+    );
   }
 
   protected restauracaoEmConsulta(item: ExigenciaRestauravel): boolean {

@@ -17,12 +17,12 @@ function locais(inclusoes: Inclusoes): InclusaoEmConflito[] {
     ...inclusoes.fases.map((item) => ({
       parte: 'fase' as const,
       chave: item.chave,
-      nome: item.tipoFaseNome || item.tipoFaseCodigo || item.chave,
+      nome: item.tipoFaseNome || 'Fase sem nome',
     })),
     ...inclusoes.etapas.map((item) => ({
       parte: 'etapa' as const,
       chave: item.chave,
-      nome: item.nome || item.chave,
+      nome: item.nome || item.tipoEtapaNome || 'Etapa sem nome',
     })),
   ];
 }
@@ -32,12 +32,12 @@ function documentos(inclusoes: Inclusoes): InclusaoEmConflito[] {
     ...inclusoes.formularios.map((item) => ({
       parte: 'formulario' as const,
       chave: item.codigo,
-      nome: item.titulo || item.codigo,
+      nome: item.titulo || 'Formulário sem título',
     })),
     ...inclusoes.exigencias.map((item) => ({
       parte: 'exigencia' as const,
       chave: item.chave,
-      nome: item.tipoDocumentoNome || item.chave,
+      nome: item.tipoDocumentoNome || 'Exigência sem nome',
     })),
   ];
 }

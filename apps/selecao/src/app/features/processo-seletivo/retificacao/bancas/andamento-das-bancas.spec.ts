@@ -189,6 +189,17 @@ const documentoComEtapa: DocumentoDaConfiguracao = {
 };
 
 describe('Consulta das bancas por andamento da fase', () => {
+  it('permite editar bancas de fase nova sem andamento', () => {
+    andamento.set(new Map());
+    const { tela, edicao } = montar({ ...documento, cronograma: { fases: [] } });
+    edicao.aplicar(() => documentoComEtapa);
+    tela.detectChanges();
+    const tipos = (tela.nativeElement as HTMLElement).querySelectorAll<HTMLSelectElement>(
+      'select[id*="-tipo-"]',
+    );
+    expect(tipos.length).toBe(2);
+    for (const tipo of tipos) expect(tipo.disabled).toBe(false);
+  });
   it.each(['CONCLUIDA', 'ausente'])('bloqueia fase e etapa com andamento %s', (situacao) => {
     andamento.set(situacao === 'ausente' ? new Map() : new Map([['fase', situacao]]));
     const { tela, edicao } = montar(documentoComEtapa);

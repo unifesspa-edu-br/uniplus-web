@@ -40,7 +40,7 @@ export class VinculoDePreAnaliseComponent {
       parte.parte === 'fase'
         ? parte.chave
         : this.edicao.documento()?.etapas?.[parte.posicao]?.faseChave;
-    return faseEmConsulta(this.andamento, fase ?? '');
+    return faseEmConsulta(this.andamento, fase ?? '', this.edicao.base()?.documento);
   });
   protected readonly identificador = computed(
     () => `pre-analise-${this.parte().parte}-${this.parte().posicao}`,

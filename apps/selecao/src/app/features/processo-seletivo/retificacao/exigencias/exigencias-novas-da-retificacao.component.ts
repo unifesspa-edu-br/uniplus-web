@@ -62,13 +62,12 @@ export class ExigenciasNovasDaRetificacaoComponent {
   protected readonly chaveDaFase = computed(() => {
     const codigo = this.fase.faseDoRascunho()?.codigo;
     return (
-      this.edicao
-        .base()
-        ?.documento.cronograma?.fases?.find((fase) => fase.tipoFaseCodigo === codigo)?.chave ?? ''
+      this.edicao.documento()?.cronograma?.fases?.find((fase) => fase.tipoFaseCodigo === codigo)
+        ?.chave ?? ''
     );
   });
   protected readonly somenteConsulta = computed(() =>
-    faseEmConsulta(this.leitura, this.chaveDaFase()),
+    faseEmConsulta(this.leitura, this.chaveDaFase(), this.edicao.base()?.documento),
   );
   protected readonly mensagemDaConsulta = computed(() =>
     mensagemDaFaseEmConsulta(this.leitura, this.chaveDaFase()),

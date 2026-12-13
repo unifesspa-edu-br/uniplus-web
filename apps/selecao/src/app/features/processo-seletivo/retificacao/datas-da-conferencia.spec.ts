@@ -8,6 +8,9 @@ import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 const documento = {
   formato: 'uniplus.selecao.configuracao',
   versaoFormato: 1,
+  cronograma: {
+    fases: [{ chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false }],
+  },
   etapas: [
     {
       chave: 'etapa',

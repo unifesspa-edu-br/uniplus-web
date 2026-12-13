@@ -44,7 +44,7 @@ export class OrigemDaConferenciaComponent {
     () => this.escolha() ?? (this.etapa()?.etapaProdutoraChave ? 'etapa' : 'fase'),
   );
   protected readonly consulta = computed(() =>
-    faseEmConsulta(this.andamento, this.etapa()?.faseChave ?? ''),
+    faseEmConsulta(this.andamento, this.etapa()?.faseChave ?? '', this.edicao.base()?.documento),
   );
   protected readonly identificador = computed(() => `origem-conferencia-${this.parte().posicao}`);
   protected readonly recusasDaOrigem = computed(() => {

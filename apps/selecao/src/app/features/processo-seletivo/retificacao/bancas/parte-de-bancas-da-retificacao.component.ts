@@ -160,7 +160,7 @@ export class ParteDeBancasDaRetificacaoComponent {
 
   protected somenteConsulta(): boolean {
     const chave = this.fase()?.chave ?? this.etapa()?.faseChave ?? '';
-    return faseEmConsulta(this.andamento, chave);
+    return faseEmConsulta(this.andamento, chave, this.edicao.base()?.documento);
   }
 
   protected mensagemDaConsulta(): string {
