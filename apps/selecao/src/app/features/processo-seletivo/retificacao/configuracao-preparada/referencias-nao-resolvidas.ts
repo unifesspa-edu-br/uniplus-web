@@ -26,9 +26,34 @@ function referenciasAusentes(valor: unknown, referencias: Referencias): number {
   }, 0);
 }
 
-function referenciasDaEtapa(etapa: Inclusoes['etapas'][number], referencias: Referencias): number {
+function referenciasDaEtapa(
+  etapa: Inclusoes['etapas'][number],
+  referencias: Referencias,
+  aceita: Documento,
+): number {
   const itens = new Set((etapa.itensDeAvaliacao ?? []).map((item) => item.chave));
-  return referenciasAusentes(etapa, { ...referencias, itemDeAvaliacaoChave: itens });
+  return referenciasAusentes(etapa, {
+    ...referencias,
+    itemDeAvaliacaoChave: itens,
+    publicacaoDeReferenciaAtoCodigo: atosPreliminaresDaFase(etapa.faseChave, aceita),
+  });
+}
+
+function atosPreliminaresDaFase(chave: string | undefined, aceita: Documento): Set<string> {
+  const fase = aceita.cronograma?.fases?.find((item) => item.chave === chave);
+  return new Set(
+    (fase?.publicacoesPrevistas ?? [])
+      .filter((item) => item.papel === 'PRELIMINAR')
+      .map((item) => item.atoCodigo),
+  );
+}
+
+function referenciasDoFormulario(
+  formulario: Inclusoes['formularios'][number],
+  referencias: Referencias,
+): number {
+  const paginas = new Set((formulario.paginas ?? []).map((pagina) => pagina.codigo));
+  return referenciasAusentes(formulario, { ...referencias, paginaCodigo: paginas });
 }
 
 function referenciasDosAtos(fase: Inclusoes['fases'][number]): number {
@@ -44,16 +69,21 @@ function referenciasDosAtos(fase: Inclusoes['fases'][number]): number {
 
 export function referenciasNaoResolvidas(inclusoes: Inclusoes, aceita: Documento): number {
   const referencias = chavesDisponiveis(aceita);
-  const partes = [
-    inclusoes.fases,
-    inclusoes.formularios,
-    inclusoes.exigencias,
-    inclusoes.regras,
-    inclusoes.motivos,
-  ];
+  const partes = [inclusoes.fases, inclusoes.exigencias, inclusoes.regras, inclusoes.motivos];
   return (
     referenciasAusentes(partes, referencias) +
-    inclusoes.etapas.reduce((total, etapa) => total + referenciasDaEtapa(etapa, referencias), 0) +
+    referenciasDosFormularios(inclusoes, referencias) +
+    inclusoes.etapas.reduce(
+      (total, etapa) => total + referenciasDaEtapa(etapa, referencias, aceita),
+      0,
+    ) +
     inclusoes.fases.reduce((total, fase) => total + referenciasDosAtos(fase), 0)
+  );
+}
+
+function referenciasDosFormularios(inclusoes: Inclusoes, referencias: Referencias): number {
+  return inclusoes.formularios.reduce(
+    (total, formulario) => total + referenciasDoFormulario(formulario, referencias),
+    0,
   );
 }

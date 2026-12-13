@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { FormaDeComprovacaoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import {
+  FormaDeComprovacaoDaConfiguracao,
+  PapelDaPublicacaoPrevista,
+  TipoDeDecisaoDoDocumento,
+} from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { incorporarConfiguracaoPreparada as incorporar } from './incorporar-configuracao-preparada';
 
@@ -17,11 +21,11 @@ function documento(partes: Partial<DocumentoDaConfiguracao> = {}): DocumentoDaCo
 it('ignora somente os campos de leitura do contrato em seu contexto', () => {
   const base = documento({
     identificacao: { nome: 'Edital', tipoProcessoNome: 'Anterior' },
-    fada: { descricao: 'Anterior' },
+    fada: { aplica: false, descricao: 'Anterior' },
   });
   const preparada = documento({
     identificacao: { nome: 'Edital', tipoProcessoNome: 'Novo' },
-    fada: { descricao: 'Nova' },
+    fada: { aplica: false, descricao: 'Nova' },
   });
   const resultado = incorporarConfiguracaoPreparada(base, preparada);
   expect('deixadoDeFora' in resultado && resultado.deixadoDeFora).toEqual([]);
@@ -69,7 +73,7 @@ it('recusa referência ausente no conjunto aceito', () => {
 it('reúne todas as recusas independentes na sequência completa', () => {
   const base = documento({ identificacao: { identificadorLegivel: 'um' } });
   const preparada = documento({
-    versaoFormato: 2,
+    versaoFormato: 2 as unknown as 1,
     identificacao: { identificadorLegivel: 'outro' },
     etapas: [{ chave: 'nova', faseChave: 'ausente' }, { chave: 'nova' }],
   });
@@ -191,4 +195,137 @@ it('avisa sobre regra de comprovação publicada alterada', () => {
   expect('deixadoDeFora' in resultado && resultado.deixadoDeFora).toContain(
     'Regras de comprovação',
   );
+});
+
+it('avisa sobre motivo publicado alterado', () => {
+  const fase = { chave: 'antiga', tipoFaseCodigo: 'ANALISE', noMesmoMomentoDaAnterior: false };
+  const motivo = {
+    faseChave: 'antiga',
+    tipoDeDecisaoCodigo: TipoDeDecisaoDoDocumento.HOMOLOGACAO_DAS_INSCRICOES,
+    codigo: 'MOTIVO',
+  };
+  const base = documento({ cronograma: { fases: [fase] }, motivosDeDecisao: [motivo] });
+  const preparada = documento({
+    cronograma: { fases: [fase] },
+    motivosDeDecisao: [{ ...motivo, justificativaDaInclusao: 'Outra' }],
+  });
+  const resultado = incorporarConfiguracaoPreparada(base, preparada);
+  expect('deixadoDeFora' in resultado && resultado.deixadoDeFora).toContain('Motivos de decisão');
+});
+
+it('ignora descritivos somente de leitura de motivo publicado', () => {
+  const fase = { chave: 'antiga', tipoFaseCodigo: 'ANALISE', noMesmoMomentoDaAnterior: false };
+  const motivo = {
+    faseChave: 'antiga',
+    tipoDeDecisaoCodigo: TipoDeDecisaoDoDocumento.HOMOLOGACAO_DAS_INSCRICOES,
+    codigo: 'MOTIVO',
+  };
+  const base = documento({
+    cronograma: { fases: [fase] },
+    motivosDeDecisao: [{ ...motivo, descricao: 'Anterior' }],
+  });
+  const preparada = documento({
+    cronograma: { fases: [fase] },
+    motivosDeDecisao: [{ ...motivo, descricao: 'Atual' }],
+  });
+  const resultado = incorporarConfiguracaoPreparada(base, preparada);
+  expect('deixadoDeFora' in resultado && resultado.deixadoDeFora).not.toContain(
+    'Motivos de decisão',
+  );
+});
+
+it.each(['itens', 'grupos'] as const)(
+  'recusa página ausente nos %s do formulário incorporado',
+  (campo) => {
+    const formulario = {
+      codigo: 'NOVO',
+      faseChave: 'nova',
+      [campo]: [{ paginaCodigo: 'ausente' }],
+    };
+    const preparada = documento({
+      cronograma: {
+        fases: [{ chave: 'nova', tipoFaseCodigo: 'ANALISE', noMesmoMomentoDaAnterior: false }],
+      },
+      formularios: [formulario],
+    });
+    expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+      recusas: ['O documento contém referência não encontrada.'],
+    });
+  },
+);
+
+it('recusa ato ausente na regra de recurso de etapa incorporada', () => {
+  const preparada = documento({
+    etapas: [{ chave: 'nova', recursos: [{ publicacaoDeReferenciaAtoCodigo: 'ausente' }] }],
+  });
+  expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+    recusas: ['O documento contém referência não encontrada.'],
+  });
+});
+
+it('recusa item de avaliação ausente no procedimento da etapa', () => {
+  const preparada = documento({
+    etapas: [
+      {
+        chave: 'nova',
+        recursos: [
+          {
+            procedimentosDeRecurso: [
+              {
+                tipoDeDecisao: TipoDeDecisaoDoDocumento.NOTA_DA_ETAPA,
+                regra: {},
+                alvo: { itemDeAvaliacaoChave: 'ausente' },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+    recusas: ['O documento contém referência não encontrada.'],
+  });
+});
+
+it('recusa ato ausente no resultado de homologação da fase', () => {
+  const preparada = documento({
+    cronograma: {
+      fases: [
+        {
+          chave: 'nova',
+          tipoFaseCodigo: 'ANALISE',
+          noMesmoMomentoDaAnterior: false,
+          regraDeHomologacao: { resultadoAtoCodigo: 'ausente' },
+        },
+      ],
+    },
+  });
+  expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
+    recusas: ['O documento contém referência não encontrada.'],
+  });
+});
+
+it('aceita ato preliminar da fase na regra de recurso da etapa', () => {
+  const fase = {
+    chave: 'fase',
+    tipoFaseCodigo: 'ANALISE',
+    noMesmoMomentoDaAnterior: false,
+    publicacoesPrevistas: [{ atoCodigo: 'ATO', papel: PapelDaPublicacaoPrevista.PRELIMINAR }],
+  };
+  const preparada = documento({
+    cronograma: { fases: [fase] },
+    etapas: [
+      { chave: 'nova', faseChave: 'fase', recursos: [{ publicacaoDeReferenciaAtoCodigo: 'ATO' }] },
+    ],
+  });
+  expect('documento' in incorporarConfiguracaoPreparada(documento(), preparada)).toBe(true);
+});
+
+it('avisa sem recusar referência ausente em formulário publicado deixado de fora', () => {
+  const base = documento({ formularios: [{ codigo: 'ANTIGO' }] });
+  const preparada = documento({
+    formularios: [{ codigo: 'ANTIGO', itens: [{ codigoDoDado: 'DADO', paginaCodigo: 'ausente' }] }],
+  });
+  const resultado = incorporarConfiguracaoPreparada(base, preparada);
+  expect('deixadoDeFora' in resultado && resultado.deixadoDeFora).toContain('Formulários');
 });

@@ -21,12 +21,24 @@ export function incorporarConfiguracaoPreparada(
   edicao: DocumentoDaConfiguracao,
   preparada: DocumentoDaConfiguracao,
 ): ResultadoDaIncorporacao {
-  if (!formaLegivel(preparada)) return { recusas: ['Formato ou versão incompatível.'] };
   try {
+    const formatoInvalido = !preparada || !formatoCompativel(preparada);
+    if (!formaLegivel(preparada) || !formaLegivel(base) || !formaLegivel(edicao)) {
+      return recusarEstruturaInvalida(formatoInvalido);
+    }
     return incorporarDocumentoLegivel(base, edicao, preparada);
   } catch {
     return { recusas: ['Formato ou versão incompatível.'] };
   }
+}
+
+function recusarEstruturaInvalida(formatoInvalido: boolean): ResultadoDaIncorporacao {
+  return {
+    recusas: [
+      ...(formatoInvalido ? ['Formato ou versão incompatível.'] : []),
+      'O documento possui estrutura inválida.',
+    ],
+  };
 }
 
 function incorporarDocumentoLegivel(
