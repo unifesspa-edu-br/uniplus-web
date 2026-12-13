@@ -69,7 +69,7 @@ export class ExigenciasNovasDaRetificacaoComponent {
       tipoFaseId:
         this.fase.fasesNoSeletor().find((fase) => fase.codigo === item.tipoFaseCodigo)
           ?.tipoFaseId ?? item.chave,
-      nome: item.tipoFaseNome?.trim() || 'Fase sem nome informado',
+      nome: item.tipoFaseNome?.trim() || FASE_SEM_NOME_INFORMADO,
     }));
   });
   protected readonly chaveDaFase = computed(() => {
@@ -189,3 +189,4 @@ function faseVazia(chave: string, codigo: string, indice: number): FaseDoCronogr
     unidadeResponsavelId: null,
   });
 }
+import { FASE_SEM_NOME_INFORMADO } from '../nome-da-fase';

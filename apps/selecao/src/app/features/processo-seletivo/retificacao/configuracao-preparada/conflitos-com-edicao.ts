@@ -28,12 +28,16 @@ function locais(inclusoes: Inclusoes): InclusaoEmConflito[] {
   ];
 }
 
+export function nomeDoFormulario(titulo: string | undefined): string {
+  return titulo?.trim() || 'Formulário sem título';
+}
+
 function documentos(inclusoes: Inclusoes): InclusaoEmConflito[] {
   return [
     ...inclusoes.formularios.map((item) => ({
       parte: 'formulario' as const,
       chave: item.codigo,
-      nome: item.titulo || 'Formulário sem título',
+      nome: nomeDoFormulario(item.titulo),
     })),
     ...inclusoes.exigencias.map((item) => ({
       parte: 'exigencia' as const,

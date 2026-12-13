@@ -41,10 +41,17 @@ import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.compon
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
 import { EnvioDaRetificacao } from './envio-da-retificacao.service';
-import { AnaliseDaRetificacao, problemaDaAnalise } from './analise-da-retificacao.service';
+import {
+  AnaliseDaRetificacao,
+  falhaGeografica,
+  problemaDaAnalise,
+} from './analise-da-retificacao.service';
 import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
-import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
+import {
+  ResumoDaPublicacaoComponent,
+  TITULO_DA_FALHA_DE_PUBLICACAO,
+} from './resumo-da-publicacao.component';
 import { ConsultaDaVersaoPublicadaComponent } from './consulta-da-versao-publicada.component';
 import { ConfirmacaoDaRetificacaoComponent } from './confirmacao-da-retificacao.component';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
@@ -167,11 +174,10 @@ export class RetificacaoDoProcessoPage {
     const problema = this.publicacao.analiseAtual() ? this.publicacao.analise.problema() : null;
     return problema ? problemaDaAnalise(problema) : null;
   });
+  protected readonly falhaGeografica = computed(() => falhaGeografica(this.problemaDaAnalise()));
+  protected readonly tituloDaFalhaDePublicacao = TITULO_DA_FALHA_DE_PUBLICACAO;
   protected readonly descarteVisivel = signal(false);
-  protected readonly problemaDoEnvio = computed(() => {
-    const estado = this.publicacao.envio.estado();
-    return 'problema' in estado ? estado.problema : null;
-  });
+  protected readonly problemaDoEnvio = this.publicacao.problemaDoEnvio;
   protected readonly enderecoDaConsulta = computed(() => {
     const id = this.id();
     return id === null ? ['/processo-seletivo'] : ['/processo-seletivo', id];

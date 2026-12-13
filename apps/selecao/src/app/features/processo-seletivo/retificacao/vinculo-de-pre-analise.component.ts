@@ -1,16 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
-import {
-  etapasDeConferenciaCandidatas,
-  definirEtapaDePreAnalise,
-} from '../wizard/documento/edicoes/conferencia.edicao';
+import { definirEtapaDePreAnalise } from '../wizard/documento/edicoes/conferencia.edicao';
 import { naFase } from '../wizard/documento/edicoes/fases-do-cronograma.edicao';
 import { naEtapa } from '../wizard/documento/edicoes/na-etapa';
 import { faseEmConsulta } from './consulta-da-fase';
 import type { DatasDaParte } from './datas-da-retificacao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { etapasCandidatasAPreAnalise } from './etapas-candidatas-a-pre-analise';
 
 @Component({
   selector: 'sel-vinculo-de-pre-analise',
@@ -30,10 +28,7 @@ export class VinculoDePreAnaliseComponent {
       ? documento?.cronograma?.fases?.[parte.posicao]
       : documento?.etapas?.[parte.posicao];
   });
-  protected readonly etapas = computed(() => {
-    const documento = this.edicao.documento();
-    return documento ? etapasDeConferenciaCandidatas(documento) : [];
-  });
+  protected readonly etapas = computed(() => etapasCandidatasAPreAnalise(this.edicao.documento()));
   protected readonly consulta = computed(() => {
     const parte = this.parte();
     const fase =

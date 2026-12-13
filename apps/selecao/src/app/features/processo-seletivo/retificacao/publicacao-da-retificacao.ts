@@ -1,5 +1,17 @@
-import { indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
-import { Injectable, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
+import {
+  CICLO_NOVO_NAO_DECLARADO,
+  indiceDoCiclo,
+  problemaComCampoDeCiclo,
+} from './recusa-de-ciclo-novo';
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { recusasDoProblema } from '@uniplus/shared-core/http';
 import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
 import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
@@ -92,19 +104,38 @@ export class PublicacaoDaRetificacao {
     ...(this.exigirPeriodo() ? this.ato.faltasDoPeriodo() : []),
     ...this.arquivos.faltas(),
   ]);
+  private readonly recusaDaAnalise = signal<{
+    estado: ReturnType<EnvioDaRetificacao['estado']>;
+    resultado: ReturnType<AnaliseDaRetificacao['resultado']>;
+    problema: ReturnType<AnaliseDaRetificacao['problema']>;
+  } | null>(null);
+  readonly problemaDoEnvio = computed(() => {
+    const estado = this.envio.estado();
+    const anterior = this.recusaDaAnalise();
+    if (
+      estado === anterior?.estado &&
+      (!this.analiseAtual() ||
+        anterior.resultado !== this.analise.resultado() ||
+        anterior.problema !== this.analise.problema())
+    )
+      return null;
+    return temProblema(estado) ? estado.problema : null;
+  });
   readonly recusas = linkedSignal(() => {
     const estado = this.envio.estado();
-    return temProblema(estado)
-      ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema))
-          .deCampo.filter((recusa) => recusa.codigo !== CODIGO_FORMULARIO_OBRIGATORIO)
-          .map((recusa) => detalheDaRecusa(recusa, estado.problema))
-      : [];
+    const especiais = this.recusasDeFormulario();
+    if (!temProblema(estado) || !this.problemaDoEnvio()) return [];
+    return recusasDoProblema(problemaComCampoDeCiclo(estado.problema))
+      .deCampo.filter((recusa) => !especiais.some((item) => item.recusa.ordem === recusa.ordem))
+      .map((recusa) => detalheDaRecusa(recusaNaLista(recusa), estado.problema));
   });
   readonly alteracoes = this.edicao.alteracoes;
   readonly recusasDeFormulario = computed(() => {
     const estado = this.envio.estado();
-    return temProblema(estado)
-      ? recusasDeFormularioObrigatorio(estado.problema, this.documentoDasRecusas())
+    return temProblema(estado) && this.problemaDoEnvio()
+      ? recusasDeFormularioObrigatorio(estado.problema, this.documentoDasRecusas()).filter((item) =>
+          this.edicao.documento()?.cronograma?.fases?.some((fase) => fase.chave === item.chave),
+        )
       : [];
   });
   readonly recusasDasExigencias = computed(() =>
@@ -193,7 +224,14 @@ export class PublicacaoDaRetificacao {
     if (problema) this.envio.recusarConferencia(problemaDaAnalise(problema), pedido);
     else if (resultado?.errors.length)
       this.envio.recusarConferencia(problemaDasRecusas(resultado), pedido);
+    if (problema || resultado?.errors.length) this.guardarRecusaDaAnalise(resultado, problema);
     return this.analise.valida(id, corpo, etag);
+  }
+  private guardarRecusaDaAnalise(
+    resultado: ReturnType<AnaliseDaRetificacao['resultado']>,
+    problema: ReturnType<AnaliseDaRetificacao['problema']>,
+  ): void {
+    this.recusaDaAnalise.set({ estado: this.envio.estado(), resultado, problema });
   }
   cicloDaRecusa(campo: string): string | null {
     const indice = indiceDoCiclo(campo);
@@ -219,8 +257,14 @@ export class PublicacaoDaRetificacao {
   }
 }
 
+function recusaNaLista(recusa: import('@uniplus/shared-core/http').RecusaDoProblema) {
+  return recusa.codigo === CODIGO_FORMULARIO_OBRIGATORIO
+    ? { ...recusa, campo: '/cronograma/fases' }
+    : recusa;
+}
+
 const CODIGOS_COM_DETALHE = [
-  'uniplus.selecao.retificacao.ciclo_novo_nao_declarado',
+  CICLO_NOVO_NAO_DECLARADO,
   'uniplus.selecao.retificacao.ciclo_novo_de_item_sem_preliminar_aberto',
   'uniplus.selecao.retificacao.fase_nova_ja_iniciada',
   'uniplus.publicacoes.ato_normativo.ato_ja_retificado',

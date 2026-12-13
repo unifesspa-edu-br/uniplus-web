@@ -2,6 +2,7 @@ import { eCampoDeCiclo, indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import { paginaDoErro } from '@uniplus/shared-core/http';
 import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
@@ -12,6 +13,8 @@ import {
   CODIGO_FORMULARIO_OBRIGATORIO,
   type recusasDeFormularioObrigatorio,
 } from './recusas-de-formulario-obrigatorio';
+
+export const TITULO_DA_FALHA_DE_PUBLICACAO = 'Não foi possível publicar a retificação';
 
 @Component({
   selector: 'sel-resumo-da-publicacao',
@@ -54,6 +57,7 @@ import {
                 <a [href]="'#retificacao-parte-' + recusa.chave"
                   >{{ recusa.nome }}: {{ recusa.mensagem }}</a
                 >
+                <ui-recusa-do-campo [recusas]="[recusa.recusa]" />
               </li>
             }
           </ul>
@@ -66,6 +70,9 @@ import {
                   <a [href]="'#retificacao-parte-' + fase.chave"
                     >{{ fase.nome }}: {{ fase.mensagem }}</a
                   >
+                  <ui-recusa-do-campo [recusas]="[fase.recusa]" />
+                } @else if (item.recusa; as recusa) {
+                  <ui-recusa-do-campo [recusas]="[recusa]" />
                 } @else {
                   {{ item.mensagem }}
                 }
@@ -146,7 +153,7 @@ export class ResumoDaPublicacaoComponent {
   >([]);
   readonly faltas = input<readonly FaltaDoCampo[]>([]);
   readonly problema = input<FalhaDaPublicacao | null>(null);
-  readonly titulo = input('Não foi possível publicar a retificação');
+  readonly titulo = input(TITULO_DA_FALHA_DE_PUBLICACAO);
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   private readonly documento = inject(DOCUMENT);
   protected readonly recusasMistas = computed(() => {
@@ -157,14 +164,15 @@ export class ResumoDaPublicacaoComponent {
     );
   });
   protected readonly itensDasRecusas = computed(() => {
-    const erros = this.problema()?.errors ?? [];
-    return erros.map((erro) => ({
+    const problema = this.problema();
+    const erros = problema?.errors ?? [];
+    if (!problema) return [];
+    return erros.map((erro, ordem) => ({
       mensagem: erro.message,
+      recusa: recusaDoFormulario(erro, problema),
       fase:
         erro.code === CODIGO_FORMULARIO_OBRIGATORIO
-          ? this.recusasDeFormulario().find(
-              (item) => erro.field === `/cronograma/fases/${item.posicao}`,
-            )
+          ? this.recusasDeFormulario().find((item) => item.recusa.ordem === ordem)
           : undefined,
     }));
   });
@@ -204,20 +212,25 @@ export class ResumoDaPublicacaoComponent {
     return this.publicacao.nomeDoCampo(campo) ?? 'Parte da configuração';
   }
   protected falhaComOsTextosDasExigencias(falha: FalhaDaPublicacao): FalhaDaPublicacao {
-    return {
-      ...falha,
-      errors: this.recusasMistas()
-        ? []
-        : (falha.errors ?? [])
-            .filter((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
-            .map((erro) => {
-              const recusa = this.publicacao
-                .recusasDasExigencias()
-                .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
-              return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
-            }),
-    };
+    const erros = this.recusasMistas() ? [] : this.errosParaResumo(falha);
+    return { ...falha, errors: erros };
   }
+  private errosParaResumo(falha: FalhaDaPublicacao) {
+    return (falha.errors ?? [])
+      .filter(
+        (erro) =>
+          !this.recusasDeFormulario().some(
+            (item) => item.recusa.ordem === falha.errors?.indexOf(erro),
+          ),
+      )
+      .map((erro) => {
+        const recusa = this.publicacao
+          .recusasDasExigencias()
+          .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
+        return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
+      });
+  }
+
   protected focar(campo: string): void {
     const campoEncontrado = this.encontrarCampo(campo);
     const elemento = this.destinoDoFoco(campoEncontrado);
@@ -255,4 +268,13 @@ export class ResumoDaPublicacaoComponent {
       null
     );
   }
+}
+
+function recusaDoFormulario(
+  erro: import('@uniplus/shared-core/http').ProblemValidationError,
+  problema: FalhaDaPublicacao,
+) {
+  return erro.code === CODIGO_FORMULARIO_OBRIGATORIO
+    ? { mensagem: erro.message, codigo: erro.code, pagina: paginaDoErro(problema, erro.code) }
+    : null;
 }

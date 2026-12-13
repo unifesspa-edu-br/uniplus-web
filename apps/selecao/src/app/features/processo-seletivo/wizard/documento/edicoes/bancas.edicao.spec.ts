@@ -45,10 +45,10 @@ function documento(): DocumentoDaConfiguracao {
   };
 }
 
-function bancasDoLugar(doc: DocumentoDaConfiguracao, lugar: typeof FASE | typeof ETAPA) {
+function bancasDoLugar(documento: DocumentoDaConfiguracao, lugar: typeof FASE | typeof ETAPA) {
   return lugar.tipo === 'fase'
-    ? doc.cronograma?.fases?.[0].bancasRequeridas
-    : doc.etapas?.[0].bancas;
+    ? documento.cronograma?.fases?.[0].bancasRequeridas
+    : documento.etapas?.[0].bancas;
 }
 
 describe('bancas no documento', () => {

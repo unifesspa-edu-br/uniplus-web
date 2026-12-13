@@ -9,7 +9,23 @@
     <p>A versão atual mudou estas partes. Confira antes de manter a versão atual:</p>
     <ul class="u-list">
       @for (inclusao of releitura.inclusoesEmConflito(); track $index) {
-        <li>{{ nomesDasPartes[inclusao.parte] }}: {{ nomeDoConflito(inclusao) }}</li>
+        <li>
+          <span>{{ nomesDasPartes[inclusao.parte] }}: {{ nomeDoConflito(inclusao) }}</span>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [attr.aria-label]="'Incluir de novo ' + nomeDoConflito(inclusao).split(' — banca ')[0]"
+            (click)="releitura.incluirDeNovo(inclusao)"
+          >
+            Incluir de novo
+          </button>
+          @if (releitura.falhaDaInclusao() === inclusao) {
+            <p>
+              Não foi possível incluir esta parte. Confira se ela já existe ou se depende de outra
+              parte.
+            </p>
+          }
+        </li>
       }
     </ul>
     <button type="button" class="btn btn--primary" (click)="releitura.ciente()">
@@ -48,7 +64,9 @@
       }
     </ul>
     @if (releitura.anexosSubstituidos()) {
-      <p>A lista de anexos que você editou foi substituída pela lista da versão atual.</p>
+      <p>
+        A lista de anexos mudou. Suas alterações foram mantidas; confira a lista antes de publicar.
+      </p>
     }
   </ui-alert>
 }

@@ -264,7 +264,9 @@ describe('Inclusões em conflito na página', () => {
     prepararConflitosDaBanca();
     await publicarERelerBanca(true);
     const aviso = tela().querySelector<HTMLElement>('#inclusoes-descartadas');
-    const linhas = [...(aviso?.querySelectorAll('li') ?? [])].map((item) => item.textContent);
+    const linhas = [...(aviso?.querySelectorAll('li') ?? [])].map(
+      (item) => item.querySelector('span')?.textContent,
+    );
     expect(linhas).toEqual(['Banca: Banca documental', 'Banca: Banca documental']);
     expect(aviso?.textContent).not.toMatch(/EDITADA|ATUAL|ANTERIOR|chave-item/);
   });

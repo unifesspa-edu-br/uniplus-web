@@ -35,6 +35,7 @@ import { reaplicarEdicoesDeBancasERecursos } from './configuracao-preparada/reap
 import { reaplicarEdicoesDaConferencia } from './configuracao-preparada/reaplicacao-da-conferencia';
 import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
+import { recuperarInclusao } from './configuracao-preparada/recuperacao-de-inclusao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -133,19 +134,38 @@ export class RetificacaoEmEdicao {
     this.datas.redefinir(listarDatas(base.documento));
   }
 
-  trocarBase(novaBase: VersaoBaseDaRetificacao): ResultadoDaTrocaDeBase {
+  trocarBase(
+    novaBase: VersaoBaseDaRetificacao,
+    faseAberta?: (chave: string) => boolean,
+  ): ResultadoDaTrocaDeBase {
     const documento = this.documento();
-    const incompletas = documento ? this.datas.incompletas(listarDatas(documento)) : [];
     const alteracoes = this.alteracoes();
-    const partes = listarDatas(novaBase.documento);
-    const datas = compararDatas(this.base(), alteracoes, incompletas, partes);
+    const datas = this.compararDatasDaNovaBase(novaBase, alteracoes);
     const edicoes = this.prepararEdicoes(novaBase);
-    const inclusoesEmConflito = [...this.reaplicarInclusoes(novaBase), ...edicoes.conflitos];
+    const inclusoesEmConflito = this.reaplicarInclusoes(novaBase, faseAberta).concat(
+      edicoes.conflitos,
+    );
     if (inclusoesEmConflito.length) this.edicaoPendente.set(documento);
-    this.documentoInterno.update((documento) => documento && edicoes.aplicar(documento));
+    this.concluirTrocaDeBase(edicoes.aplicar, alteracoes);
+    return { datas, inclusoesEmConflito };
+  }
+
+  private concluirTrocaDeBase(
+    aplicar: (documento: DocumentoDaConfiguracao) => DocumentoDaConfiguracao,
+    alteracoes: readonly DataAlterada[],
+  ): void {
+    this.documentoInterno.update((documento) => documento && aplicar(documento));
     this.reaplicarDatas(alteracoes);
     this.sincronizarTela();
-    return { datas, inclusoesEmConflito };
+  }
+
+  private compararDatasDaNovaBase(
+    base: VersaoBaseDaRetificacao,
+    alteracoes: readonly DataAlterada[],
+  ) {
+    const documento = this.documento();
+    const incompletas = documento ? this.datas.incompletas(listarDatas(documento)) : [];
+    return compararDatas(this.base(), alteracoes, incompletas, listarDatas(base.documento));
   }
 
   private prepararEdicoes(novaBase: VersaoBaseDaRetificacao) {
@@ -160,17 +180,26 @@ export class RetificacaoEmEdicao {
     };
   }
 
-  private reaplicarInclusoes(novaBase: VersaoBaseDaRetificacao): readonly InclusaoEmConflito[] {
+  private reaplicarInclusoes(
+    novaBase: VersaoBaseDaRetificacao,
+    faseAberta?: (chave: string) => boolean,
+  ): readonly InclusaoEmConflito[] {
     const base = this.base();
     const interno = this.documentoInterno();
     const resultado =
-      base && interno ? reaplicarInclusoes(base.documento, novaBase.documento, interno) : null;
+      base && interno
+        ? reaplicarInclusoes(base.documento, novaBase.documento, interno, faseAberta)
+        : null;
+    this.adotarBase(novaBase, resultado?.documento ?? novaBase.documento);
+    return resultado?.conflitos ?? [];
+  }
+
+  private adotarBase(base: VersaoBaseDaRetificacao, documento: DocumentoDaConfiguracao): void {
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
-    this.base.set(novaBase);
-    this.documentoInterno.set(resultado?.documento ?? novaBase.documento);
-    this.atualizarBaseDasReservas(novaBase);
-    return resultado?.conflitos ?? [];
+    this.base.set(base);
+    this.documentoInterno.set(documento);
+    this.atualizarBaseDasReservas(base);
   }
 
   private reaplicarDatas(alteracoes: readonly DataAlterada[]): void {
@@ -256,6 +285,16 @@ export class RetificacaoEmEdicao {
     this.faseDasExigenciasNovas.set('');
     this.reservas.set(null);
     this.datas.redefinir([]);
+  }
+
+  incluirDeNovo(inclusao: InclusaoEmConflito): boolean {
+    const pendente = this.edicaoPendente();
+    const atual = this.documentoInterno();
+    if (!pendente || !atual) return false;
+    const recuperado = recuperarInclusao(atual, pendente, inclusao);
+    if (!recuperado) return false;
+    this.aplicar(() => recuperado);
+    return true;
   }
 
   confirmarVersaoAtual(): void {

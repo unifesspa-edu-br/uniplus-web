@@ -81,7 +81,7 @@
     <ng-container [ngTemplateOutlet]="opcoesDeAbertura" />
   </select>
   <sel-recusas-do-campo [id]="idBase() + '-erros-abertura'" [recusas]="recusas('regraRecurso')" />
-  <p>Para resultado por banca, indique as bancas que publicam acima.</p>
+  <ng-container [ngTemplateOutlet]="orientacaoDoResultado" />
 }
 @for (recurso of etapa()?.recursos ?? []; track $index) {
   <label [for]="idBase() + '-abertura-' + $index">Abertura do recurso {{ $index + 1 }}</label>
@@ -98,8 +98,11 @@
     [id]="idBase() + '-erros-abertura-' + $index"
     [recusas]="recusas('recursos', $index)"
   />
-  <p>Para resultado por banca, indique as bancas que publicam acima.</p>
+  <ng-container [ngTemplateOutlet]="orientacaoDoResultado" />
 }
+<ng-template #orientacaoDoResultado>
+  <p>Para resultado por banca, indique as bancas que publicam acima.</p>
+</ng-template>
 <ng-template #opcoesDeAbertura>
   <option value="">Não definida</option>
   <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>

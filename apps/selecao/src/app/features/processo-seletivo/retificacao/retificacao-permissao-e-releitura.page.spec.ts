@@ -374,7 +374,7 @@ describe('Permissão para retificar na página', () => {
       await atualizar();
     },
   );
-  it('avisa quando a lista editada é substituída na releitura', async () => {
+  it('avisa quando a lista editada muda na releitura', async () => {
     await abrir();
     preencher();
     const arquivos = fixture.debugElement.injector.get(PublicacaoDaRetificacao).arquivos;
@@ -395,6 +395,6 @@ describe('Permissão para retificar na página', () => {
     botao('Carregar a versão atual')?.click();
     responderAtual();
     await atualizar();
-    expect(tela().textContent).toContain('A lista de anexos que você editou foi substituída');
+    expect(tela().textContent).toContain('A lista de anexos mudou. Suas alterações foram mantidas');
   });
 });

@@ -63,7 +63,7 @@ export class AnaliseDaRetificacao {
 export function problemaDaAnalise(problema: ProblemDetails): ProblemDetails {
   const codigo = problema.code;
   if (problema.status === 422 && problema.errors?.length) return problema;
-  if (codigo.endsWith('.geo_indisponivel')) return problemaDaConferenciaGeografica(problema);
+  if (falhaGeografica(problema)) return problemaDaConferenciaGeografica(problema);
   let mensagem = 'Não foi possível conferir a retificação. Tente de novo.';
   if (codigo.endsWith('.transicao_invalida'))
     mensagem = 'A situação do processo não permite enviar retificação.';
@@ -73,6 +73,10 @@ export function problemaDaAnalise(problema: ProblemDetails): ProblemDetails {
   else if (problema.status === 412)
     mensagem = 'A versão mudou. Carregue a versão atual para continuar.';
   return { ...problema, title: mensagem, detail: mensagem };
+}
+
+export function falhaGeografica(problema: ProblemDetails | null): boolean {
+  return problema?.code.endsWith('.geo_indisponivel') ?? false;
 }
 
 function problemaDaConferenciaGeografica(problema: ProblemDetails): ProblemDetails {

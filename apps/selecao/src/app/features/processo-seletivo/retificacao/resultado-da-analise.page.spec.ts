@@ -95,6 +95,59 @@ const parteDoRecurso = {
   ponteiro: '/cronograma/fases/0/regraRecurso',
 };
 
+const fasesDaRecusa = [
+  {
+    chave: 'primeira',
+    tipoFaseNome: 'Inscrição',
+    tipoFaseCodigo: 'INSCRICAO',
+    noMesmoMomentoDaAnterior: false,
+  },
+  {
+    chave: 'segunda',
+    tipoFaseNome: 'Habilitação',
+    tipoFaseCodigo: 'HABILITACAO',
+    noMesmoMomentoDaAnterior: false,
+  },
+];
+
+function prepararFasesDaRecusa(): void {
+  const publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
+  publicacao.edicao.aplicar((documento) => ({
+    ...documento,
+    cronograma: { ...documento.cronograma, fases: fasesDaRecusa },
+  }));
+  pagina.detectChanges();
+}
+
+function recusasDosFormularios() {
+  const codigo = 'uniplus.selecao.formulario_processo.chamadas_sem_formulario_obrigatorio';
+  return {
+    partesAlteradas: [],
+    errors: [
+      { field: '/cronograma/fases/1', code: codigo, message: 'Texto fictício' },
+      { field: '/cronograma/fases/0', code: codigo, message: 'Texto fictício' },
+    ],
+  };
+}
+
+function conferirResumoDosFormularios(): void {
+  const resumo = tela().querySelector('#resumo-da-falha');
+  const links = [...(resumo?.querySelectorAll('a[href^="#retificacao-parte-"]') ?? [])];
+  expect(links.map((link) => link.textContent?.trim())).toEqual([
+    'Inscrição: Grave o formulário obrigatório desta fase nesta retificação.',
+    'Habilitação: Grave o formulário obrigatório desta fase nesta retificação.',
+  ]);
+}
+
+function conferirOrientacaoNasFases(): void {
+  expect(tela().querySelector('#retificacao-parte-primeira')?.textContent).toContain(
+    'Grave o formulário obrigatório desta fase nesta retificação.',
+  );
+  expect(tela().querySelector('#retificacao-parte-segunda')?.textContent).toContain(
+    'Grave o formulário obrigatório desta fase nesta retificação.',
+  );
+}
+
 describe('resultado da análise', () => {
   it.each([
     [412, 'precondicao_falhou'],
@@ -196,48 +249,10 @@ describe('resultado da análise', () => {
     expect(dialogo?.textContent).toContain('Contagem de prazos da fase');
   });
   it('mostra a orientação em cada fase e no resumo na ordem do cronograma', async () => {
-    const publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
-    publicacao.edicao.aplicar((documento) => ({
-      ...documento,
-      cronograma: {
-        ...documento.cronograma,
-        fases: [
-          {
-            chave: 'primeira',
-            tipoFaseNome: 'Inscrição',
-            tipoFaseCodigo: 'INSCRICAO',
-            noMesmoMomentoDaAnterior: false,
-          },
-          {
-            chave: 'segunda',
-            tipoFaseNome: 'Habilitação',
-            tipoFaseCodigo: 'HABILITACAO',
-            noMesmoMomentoDaAnterior: false,
-          },
-        ],
-      },
-    }));
-    pagina.detectChanges();
-    const codigo = 'uniplus.selecao.formulario_processo.chamadas_sem_formulario_obrigatorio';
-    await analisar({
-      partesAlteradas: [],
-      errors: [
-        { field: '/cronograma/fases/1', code: codigo, message: 'Texto fictício' },
-        { field: '/cronograma/fases/0', code: codigo, message: 'Texto fictício' },
-      ],
-    });
-    const resumo = tela().querySelector('#resumo-da-falha');
-    const links = [...(resumo?.querySelectorAll('a[href^="#retificacao-parte-"]') ?? [])];
-    expect(links.map((link) => link.textContent?.trim())).toEqual([
-      'Inscrição: Grave o formulário obrigatório desta fase nesta retificação.',
-      'Habilitação: Grave o formulário obrigatório desta fase nesta retificação.',
-    ]);
-    expect(tela().querySelector('#retificacao-parte-primeira')?.textContent).toContain(
-      'Grave o formulário obrigatório desta fase nesta retificação.',
-    );
-    expect(tela().querySelector('#retificacao-parte-segunda')?.textContent).toContain(
-      'Grave o formulário obrigatório desta fase nesta retificação.',
-    );
+    prepararFasesDaRecusa();
+    await analisar(recusasDosFormularios());
+    conferirResumoDosFormularios();
+    conferirOrientacaoNasFases();
   });
   it('permite conferir novamente após falha de endereço sem enviar', async () => {
     [...tela().querySelectorAll('button')]

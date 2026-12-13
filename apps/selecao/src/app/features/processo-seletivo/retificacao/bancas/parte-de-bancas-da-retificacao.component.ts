@@ -114,7 +114,11 @@ export class ParteDeBancasDaRetificacaoComponent {
     return fase ? { faseChave: fase.chave } : { etapaChave: this.etapa()?.chave ?? '' };
   });
   protected readonly nome = computed(
-    () => this.fase()?.tipoFaseNome ?? this.etapa()?.nome ?? this.lugar().chave,
+    () =>
+      this.fase()?.tipoFaseNome?.trim() ||
+      this.etapa()?.nome?.trim() ||
+      this.etapa()?.tipoEtapaNome?.trim() ||
+      FASE_SEM_NOME_INFORMADO,
   );
   protected readonly id = computed(() => `retificacao-${this.lugar().tipo}-${this.lugar().chave}`);
   protected readonly bancas = computed(() =>
@@ -323,3 +327,4 @@ export class ParteDeBancasDaRetificacaoComponent {
     );
   }
 }
+import { FASE_SEM_NOME_INFORMADO } from '../nome-da-fase';

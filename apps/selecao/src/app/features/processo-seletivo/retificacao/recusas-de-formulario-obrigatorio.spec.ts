@@ -47,3 +47,21 @@ describe('formulário obrigatório por fase', () => {
     ]);
   });
 });
+
+function problemaIdentificado(identificador: string): ProblemDetails {
+  return {
+    ...problema,
+    errors: [
+      {
+        field: '/cronograma/fases/0',
+        code: codigo,
+        message: 'Mensagem fictícia',
+        identificadores: [{ lista: 'fases', identificador }],
+      },
+    ],
+  };
+}
+it('associa a fase pelo código emitido pela API, mesmo com posição diferente', () => {
+  const resultado = recusasDeFormularioObrigatorio(problemaIdentificado('HABILITACAO'), documento);
+  expect(resultado.map((item) => item.chave)).toEqual(['segunda']);
+});
