@@ -1,3 +1,4 @@
+import { nomePosicionalDaFase } from './nome-da-fase';
 import { recusasDoProblema, type ProblemValidationError } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
@@ -37,7 +38,7 @@ function dadosComRecusa(
 function dadosDaFase(fase: { chave: string; tipoFaseNome?: string | null }, posicao: number) {
   return {
     chave: fase.chave,
-    nome: fase.tipoFaseNome ?? `Fase ${posicao + 1}`,
+    nome: nomePosicionalDaFase(fase, posicao),
     mensagem: MENSAGEM,
     posicao,
   };
