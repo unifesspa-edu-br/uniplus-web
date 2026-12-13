@@ -118,10 +118,12 @@ describe('Diferenças de bancas e recurso', () => {
     });
   });
 
-  it('ignora a ordem das modalidades e campos desconhecidos', () => {
+  it('identifica a ordem das modalidades', () => {
     const anterior = { ...banca, modalidadesDaConvocacao: ['A', 'B'], desconhecido: 'antes' };
     const atual = { ...banca, modalidadesDaConvocacao: ['B', 'A'], desconhecido: 'depois' };
-    expect(diferencasDasBancas(documento([anterior]), documento([atual]))).toEqual([]);
+    expect(diferencasDasBancas(documento([anterior]), documento([atual]))[0].campos[0].campo).toBe(
+      'modalidadesDaConvocacao',
+    );
   });
 
   it('não confunde uma banca com a mesma chave em outra fase', () => {
@@ -153,4 +155,50 @@ describe('Diferenças de bancas e recurso', () => {
       ),
     ).toEqual(['retirada', 'alterada']);
   });
+});
+
+it('equipara modalidades vazias e ausentes', () => {
+  expect(
+    diferencasDasBancas(documento([{ ...banca, modalidadesDaConvocacao: [] }]), documento([banca])),
+  ).toEqual([]);
+});
+
+it('mostra escolha e retirada de motivos no lugar correspondente', () => {
+  const base = documento([banca]);
+  const motivo = {
+    faseChave: 'fase',
+    tipoDeDecisaoCodigo: 'HOMOLOGACAO_DAS_INSCRICOES',
+    codigo: 'MOTIVO',
+    descricao: 'Documento inválido',
+  };
+  const atual = { ...base, motivosDeDecisao: [motivo] } as DocumentoDaConfiguracao;
+  expect(diferencasDasBancas(base, atual)[0].descricao).toContain('Documento inválido');
+  expect(diferencasDasBancas(atual, base)[0].descricao).toContain('retirado');
+});
+
+it('distingue motivos pela etapa, tipo de decisão e código, ignorando rótulos', () => {
+  const base = {
+    ...documento([]),
+    etapas: [{ chave: 'etapa', nome: 'Avaliação', faseChave: 'fase' }],
+  } as DocumentoDaConfiguracao;
+  const motivo = {
+    faseChave: 'fase',
+    tipoDeDecisaoCodigo: 'HOMOLOGACAO_DAS_INSCRICOES',
+    codigo: 'MOTIVO',
+    descricao: 'Motivo original',
+  };
+  const anterior = { ...base, motivosDeDecisao: [motivo] } as DocumentoDaConfiguracao;
+  const apenasRotulo = {
+    ...base,
+    motivosDeDecisao: [{ ...motivo, descricao: 'Outro nome' }],
+  } as DocumentoDaConfiguracao;
+  expect(diferencasDasBancas(anterior, apenasRotulo)).toEqual([]);
+  const movido = {
+    ...base,
+    motivosDeDecisao: [{ ...motivo, faseChave: undefined, etapaChave: 'etapa' }],
+  } as DocumentoDaConfiguracao;
+  expect(diferencasDasBancas(anterior, movido)).toMatchObject([
+    { estado: 'motivo', parte: { tipo: 'fase' }, descricao: expect.stringContaining('retirado') },
+    { estado: 'motivo', parte: { tipo: 'etapa' }, descricao: expect.stringContaining('incluído') },
+  ]);
 });
