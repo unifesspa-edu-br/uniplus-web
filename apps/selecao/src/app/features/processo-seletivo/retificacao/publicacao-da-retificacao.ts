@@ -30,6 +30,7 @@ import {
 import { recusasPorExigencia } from './exigencias/recusas-por-exigencia';
 import { recusasDaEtapaRetirada } from './recusas-da-etapa-de-conferencia';
 import { recusaSegura } from './recusa-segura';
+import { configuracaoDoEnvio } from './configuracao-do-envio';
 import {
   CODIGO_FORMULARIO_OBRIGATORIO,
   recusasDeFormularioObrigatorio,
@@ -155,7 +156,7 @@ export class PublicacaoDaRetificacao {
     const anexos = this.arquivos.anexos();
     const ciclosNovos = this.ciclos.marcados().map(({ rotulo: _rotulo, ...ciclo }) => ciclo);
     return {
-      configuracao,
+      configuracao: configuracaoDoEnvio(configuracao),
       ...this.ato.declaracao(),
       ...(this.mostrarPeriodo() ? this.ato.periodo() : {}),
       documentoEditalId,
