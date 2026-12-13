@@ -224,6 +224,7 @@ function conferirConflitoAposDescarte(): void {
   for (const texto of [
     'Falha completa',
     'Detalhe da falha',
+    'uniplus.concorrencia.conflito',
     ...recusasDosCampos.map((item) => item.message),
   ])
     expect(resumo?.textContent).toContain(texto);

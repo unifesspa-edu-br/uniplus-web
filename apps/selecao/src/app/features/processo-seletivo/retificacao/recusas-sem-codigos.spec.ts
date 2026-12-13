@@ -64,10 +64,12 @@ it('apresenta título, detalhe e causa sem endereços técnicos', () => {
     'Confira a alteração',
     'Revise as datas informadas.',
     'Data inválida.',
+    problema.code,
+    problema.errors[0].code,
   ]);
 });
 
-it('apresenta a lista de recusas sem endereço ou código', () => {
+it('apresenta a lista de recusas com código e sem endereço técnico', () => {
   TestBed.configureTestingModule({
     providers: [
       ProcessoSeletivoStore,
@@ -80,7 +82,7 @@ it('apresenta a lista de recusas sem endereço ou código', () => {
   const tela = TestBed.createComponent(RecusasDaPublicacaoComponent);
   tela.componentRef.setInput('comAtalhoParaOPasso', false);
   tela.detectChanges();
-  conferirTexto(tela.nativeElement, ['Data inválida.']);
+  conferirTexto(tela.nativeElement, ['Data inválida.', problema.errors[0].code]);
 });
 
 it('apresenta o resumo da publicação sem dados técnicos', () => {
@@ -99,5 +101,7 @@ it('apresenta o resumo da publicação sem dados técnicos', () => {
     'Confira a alteração',
     'Revise as datas informadas.',
     'Data inválida.',
+    problema.code,
+    problema.errors[0].code,
   ]);
 });
