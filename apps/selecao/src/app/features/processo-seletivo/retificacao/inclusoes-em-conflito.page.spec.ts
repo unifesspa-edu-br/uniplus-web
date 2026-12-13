@@ -5,6 +5,7 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { alterarBanca } from '../wizard/documento/edicoes/bancas.edicao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
@@ -33,9 +34,19 @@ async function atualizar(): Promise<void> {
   fixture.detectChanges();
 }
 
-function responderVersao(nova: boolean): void {
+function responderVersao(nova: boolean, comBanca = false): void {
   const documento = documentoDaVersao('Processo', nova ? 4 : 3);
-  const etapas = nova ? [{ chave: 'nova', nome: 'Publicada' }] : [];
+  const etapas = comBanca
+    ? [
+        {
+          chave: 'existente',
+          nome: 'Etapa',
+          bancas: [{ chave: 'banca', tipoBancaCodigo: nova ? 'ATUAL' : 'ANTERIOR' }],
+        },
+      ]
+    : nova
+      ? [{ chave: 'nova', nome: 'Publicada' }]
+      : [];
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
@@ -113,6 +124,31 @@ async function conferirAviso(): Promise<void> {
   ).toEqual([]);
 }
 
+function prepararBancaEditada(): void {
+  const { edicao, ato, arquivos } = publicacao();
+  edicao.aplicar((documento) =>
+    alterarBanca(documento, { tipo: 'etapa', chave: 'existente' }, 'banca', (item) => ({
+      ...item,
+      tipoBancaCodigo: 'EDITADA',
+    })),
+  );
+  ato.formulario.patchValue(atoPreenchido);
+  arquivos.edital.arquivos.set([edital]);
+  fixture.detectChanges();
+}
+
+async function publicarERelerBanca(): Promise<void> {
+  botao('Publicar retificação')?.click();
+  fixture.detectChanges();
+  tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+  fixture.detectChanges();
+  responder412();
+  await atualizar();
+  botao('Carregar a versão atual')?.click();
+  responderVersao(true, true);
+  await atualizar();
+}
+
 describe('Inclusões em conflito na página', () => {
   beforeEach(async () => {
     montarPagina([
@@ -141,5 +177,32 @@ describe('Inclusões em conflito na página', () => {
     expect(tela().querySelector('#inclusoes-descartadas')).toBeNull();
     expect(publicacao().edicao.documento()?.etapas).toEqual([{ chave: 'nova', nome: 'Publicada' }]);
     expect(publicacao().ato.formulario.controls.motivo.value).toBe('');
+  });
+  it('bloqueia e avisa quando uma banca editada mudou na versão atual', async () => {
+    const edicao = publicacao().edicao;
+    const atual = edicao.base();
+    if (!atual) throw new Error('Base ausente');
+    edicao.abrir({
+      ...atual,
+      documento: {
+        ...atual.documento,
+        etapas: [
+          {
+            chave: 'existente',
+            nome: 'Etapa',
+            bancas: [{ chave: 'banca', tipoBancaCodigo: 'ANTERIOR' }],
+          },
+        ],
+      },
+    });
+    prepararBancaEditada();
+    await publicarERelerBanca();
+    const aviso = tela().querySelector<HTMLElement>('#inclusoes-descartadas');
+    expect(aviso?.textContent).toContain('Banca: EDITADA');
+    expect(document.activeElement).toBe(aviso);
+    expect(botao('Publicar retificação')?.disabled).toBe(true);
+    botao('Entendi, manter a versão atual')?.click();
+    await atualizar();
+    expect(botao('Publicar retificação')?.disabled).toBe(false);
   });
 });

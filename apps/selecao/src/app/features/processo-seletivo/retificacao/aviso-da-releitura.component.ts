@@ -34,6 +34,8 @@ export class AvisoDaReleituraComponent {
     etapa: 'Etapa',
     formulario: 'Formulário',
     exigencia: 'Exigência',
+    banca: 'Banca',
+    recurso: 'Recurso',
   };
 
   constructor() {
