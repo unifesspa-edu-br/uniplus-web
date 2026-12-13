@@ -69,7 +69,7 @@ async function analisar(resposta: object): Promise<void> {
 }
 
 const respostaIndisponivel = {
-  code: 'uniplus.selecao.geo_indisponivel',
+  code: 'uniplus.selecao.conferencia_endereco_geo.geo_indisponivel',
   title: 'Conferência fictícia indisponível',
   detail: 'Detalhe fictício',
   status: 503,
@@ -213,8 +213,9 @@ describe('resultado da análise', () => {
     pagina.detectChanges();
     http.expectOne(`${rota()}/analise`).flush(
       {
-        code: 'uniplus.selecao.geo_indisponivel',
-        title: 'Não foi possível conferir o endereço agora. Tente de novo em instantes.',
+        code: 'uniplus.selecao.conferencia_endereco_geo.geo_indisponivel',
+        title: 'Não foi possível conferir os municípios e endereços agora',
+        detail: 'Tente de novo em alguns minutos.',
         status: 503,
       },
       {
@@ -225,7 +226,7 @@ describe('resultado da análise', () => {
     );
     await atualizar();
     expect(tela().textContent).toContain(
-      'Não foi possível conferir o endereço agora. Tente de novo em instantes.',
+      'Não foi possível conferir os municípios e endereços agora',
     );
     const repetir = [...tela().querySelectorAll('button')].find(
       (botao) => botao.textContent?.trim() === 'Conferir de novo',

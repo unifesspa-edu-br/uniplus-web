@@ -33,11 +33,51 @@ export interface paths {
         };
         /**
          * Retorna o perfil do usuário autenticado
-         * @description Retorna identificador, nome, e-mail e papéis do usuário, extraídos do access token. Requer autenticação.
+         * @description Retorna atributos de identidade e institucionais (CPF, NomeSocial) extraídos do access token. Requer autenticação.
          */
         readonly get: operations["GetAuthenticatedUserProfile"];
         readonly put?: never;
         readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/_smoke/cache/{key}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Smoke E2E — Cache probe
+         * @description Faz SET/GET de uma chave temporária no Redis com TTL 5min para validar conectividade. Restrito a usuários com role admin.
+         */
+        readonly get: operations["smokeCacheProbe"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/_smoke/messaging/publish": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Smoke E2E — Messaging publish
+         * @description Publica um SmokePingMessage via Wolverine outbox para validar persistência + transport (PG queue durável). O handler em Infrastructure.Core registra log do round-trip. Restrito a usuários com role admin.
+         */
+        readonly post: operations["smokeMessagingPublish"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -131,7 +171,7 @@ export interface paths {
                 readonly query?: {
                     /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                     readonly cursor?: string;
-                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.cursor.limit_invalido (ADR-0026). */
+                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
                     readonly limit?: number;
                     /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
                     readonly direction?: PathsApiCidadesCodigoIbgeDistritosGetParametersQueryDirection;
@@ -236,7 +276,7 @@ export interface paths {
                     readonly q?: string;
                     /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                     readonly cursor?: string;
-                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.cursor.limit_invalido (ADR-0026). */
+                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
                     readonly limit?: number;
                     /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
                     readonly direction?: PathsApiCidadesCodigoIbgeBairrosGetParametersQueryDirection;
@@ -341,7 +381,7 @@ export interface paths {
                     readonly q?: string;
                     /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                     readonly cursor?: string;
-                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.cursor.limit_invalido (ADR-0026). */
+                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
                     readonly limit?: number;
                     /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
                     readonly direction?: PathsApiCidadesCodigoIbgeLogradourosGetParametersQueryDirection;
@@ -447,7 +487,7 @@ export interface paths {
                     readonly q?: string;
                     /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                     readonly cursor?: string;
-                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.cursor.limit_invalido (ADR-0026). */
+                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
                     readonly limit?: number;
                     /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
                     readonly direction?: PathsApiCidadesGetParametersQueryDirection;
@@ -615,7 +655,7 @@ export interface paths {
                 readonly query?: {
                     /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                     readonly cursor?: string;
-                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.cursor.limit_invalido (ADR-0026). */
+                    /** @description Tamanho máximo da janela de resultados. Limites configurados em CursorPaginationOptions; valores fora do range retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
                     readonly limit?: number;
                     /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
                     readonly direction?: PathsApiEstadosGetParametersQueryDirection;
@@ -787,24 +827,14 @@ export interface paths {
                 readonly path?: never;
                 readonly cookie?: never;
             };
-            /** @description Pacote dos Correios em formato zip, enviado como o corpo da requisição. */
             readonly requestBody: {
                 readonly content: {
-                    readonly "application/zip": string;
+                    readonly "application/json": components["schemas"]["DispararImportacaoRequest"];
+                    readonly "text/json": components["schemas"]["DispararImportacaoRequest"];
+                    readonly "application/*+json": components["schemas"]["DispararImportacaoRequest"];
                 };
             };
             readonly responses: {
-                /** @description OK */
-                readonly 200: {
-                    headers: {
-                        readonly [name: string]: unknown;
-                    };
-                    content: {
-                        readonly "text/plain": components["schemas"]["ImportacaoGeoDto"];
-                        readonly "application/json": components["schemas"]["ImportacaoGeoDto"];
-                        readonly "text/json": components["schemas"]["ImportacaoGeoDto"];
-                    };
-                };
                 /** @description Accepted */
                 readonly 202: {
                     headers: {
@@ -814,6 +844,15 @@ export interface paths {
                         readonly "text/plain": components["schemas"]["ImportacaoGeoDto"];
                         readonly "application/json": components["schemas"]["ImportacaoGeoDto"];
                         readonly "text/json": components["schemas"]["ImportacaoGeoDto"];
+                    };
+                };
+                /** @description Bad Request */
+                readonly 400: {
+                    headers: {
+                        readonly [name: string]: unknown;
+                    };
+                    content: {
+                        readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                     };
                 };
                 /** @description Unauthorized */
@@ -836,24 +875,6 @@ export interface paths {
                 };
                 /** @description Conflict */
                 readonly 409: {
-                    headers: {
-                        readonly [name: string]: unknown;
-                    };
-                    content: {
-                        readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Payload Too Large */
-                readonly 413: {
-                    headers: {
-                        readonly [name: string]: unknown;
-                    };
-                    content: {
-                        readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Unsupported Media Type */
-                readonly 415: {
                     headers: {
                         readonly [name: string]: unknown;
                     };
@@ -945,15 +966,6 @@ export interface paths {
                 };
                 /** @description Not Found */
                 readonly 404: {
-                    headers: {
-                        readonly [name: string]: unknown;
-                    };
-                    content: {
-                        readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Internal Server Error */
-                readonly 500: {
                     headers: {
                         readonly [name: string]: unknown;
                     };
@@ -1215,6 +1227,9 @@ export interface components {
                 readonly [key: string]: string;
             };
         };
+        readonly DispararImportacaoRequest: {
+            readonly versao: string;
+        };
         readonly DistritoDto: {
             /** Format: uuid */
             readonly id: string;
@@ -1256,7 +1271,6 @@ export interface components {
             readonly concluidoEm: null | string;
             readonly disparadoPor: string;
             readonly mensagem: null | string;
-            readonly pacote: null | components["schemas"]["PacoteDaImportacaoDto"];
             readonly relatorio: null | components["schemas"]["RelatorioImportacaoDto"];
             readonly _links?: null | {
                 readonly [key: string]: string;
@@ -1305,11 +1319,6 @@ export interface components {
                 readonly [key: string]: string;
             };
         };
-        readonly PacoteDaImportacaoDto: {
-            readonly sha256: string;
-            /** Format: int64 */
-            readonly tamanhoEmBytes: number | string;
-        };
         readonly ProblemDetails: {
             readonly type?: null | string;
             readonly title?: null | string;
@@ -1317,10 +1326,6 @@ export interface components {
             readonly status?: null | number | string;
             readonly detail?: null | string;
             readonly instance?: null | string;
-            /** @description Identificador estável do erro. A página do portal que o explica é o campo `type`. */
-            readonly code: string;
-            /** @description Identificador da requisição, para localizar o erro nos registros do serviço. */
-            readonly traceId?: string;
         };
         readonly RelatorioImportacaoDto: {
             readonly versaoDataset: string;
@@ -1358,6 +1363,9 @@ export interface components {
             readonly userId: null | string;
             readonly name: null | string;
             readonly email: null | string;
+            /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
+            readonly cpf: null | string;
+            readonly nomeSocial: null | string;
             readonly roles: readonly string[];
             /** Format: date-time */
             readonly timestamp: string;
@@ -1420,6 +1428,80 @@ export interface operations {
             };
             /** @description Unauthorized */
             readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly smokeCacheProbe: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly key: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly smokeMessagingPublish: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
                 headers: {
                     readonly [name: string]: unknown;
                 };

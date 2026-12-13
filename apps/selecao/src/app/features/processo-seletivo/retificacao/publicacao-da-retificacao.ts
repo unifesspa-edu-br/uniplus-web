@@ -214,8 +214,6 @@ export class PublicacaoDaRetificacao {
 }
 
 const CODIGOS_COM_DETALHE = [
-  'uniplus.selecao.retificacao.banca_nova_em_fase_concluida',
-  'Retificacao.BancaNovaEmFaseConcluida',
   'uniplus.selecao.retificacao.ciclo_novo_nao_declarado',
   'uniplus.selecao.retificacao.ciclo_novo_de_item_sem_preliminar_aberto',
   'uniplus.selecao.retificacao.fase_nova_ja_iniciada',

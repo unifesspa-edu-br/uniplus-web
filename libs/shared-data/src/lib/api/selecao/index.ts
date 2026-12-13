@@ -376,5 +376,4 @@ export { PapelDaPublicacaoPrevistaCodigo } from './schema';
 export type {
   AnaliseDaRetificacaoRequest,
   AnaliseDaRetificacaoResponse,
-  ParteAlteradaDaRetificacao,
-} from './analise-da-retificacao.contrato';
+} from './retificacao-do-processo.api';

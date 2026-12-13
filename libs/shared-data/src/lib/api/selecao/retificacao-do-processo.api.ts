@@ -2,14 +2,16 @@ import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/commo
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
-import type {
-  AnaliseDaRetificacaoRequest,
-  AnaliseDaRetificacaoResponse,
-} from './analise-da-retificacao.contrato';
 import type { DocumentoDaConfiguracao } from './documento-da-configuracao.contrato';
-import type { components } from './schema';
+import type { components, operations } from './schema';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
+
+type OperacaoDaAnalise = operations['AnalisarRetificacao'];
+export type AnaliseDaRetificacaoRequest =
+  OperacaoDaAnalise['requestBody']['content']['application/json'];
+export type AnaliseDaRetificacaoResponse =
+  OperacaoDaAnalise['responses'][200]['content']['application/vnd.uniplus.analise-da-retificacao.v1+json'];
 
 export type PedidoDeRetificacao = Omit<
   components['schemas']['RetificarProcessoSeletivoRequest'],
@@ -46,7 +48,10 @@ export class RetificacaoDoProcessoApi {
     return this.http.post<ApiResult<AnaliseDaRetificacaoResponse>>(
       this.rotas.doProcesso(processoSeletivoId, 'retificacoes', 'analise'),
       corpo,
-      { headers: new HttpHeaders({ Accept: 'application/json', 'If-Match': etag }) },
+      {
+        context: withVendorMime('analise-da-retificacao', 1),
+        headers: new HttpHeaders({ 'If-Match': etag }),
+      },
     );
   }
 
