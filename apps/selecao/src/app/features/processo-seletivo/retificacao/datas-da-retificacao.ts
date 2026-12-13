@@ -1,3 +1,4 @@
+import { nomePosicionalDaFase } from './nome-da-fase';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { naFase } from '../wizard/documento/edicoes/fases-do-cronograma.edicao';
 import { naEtapa } from '../wizard/documento/edicoes/na-etapa';
@@ -43,7 +44,7 @@ function datasDaFase(fase: Fase, posicao: number): DatasDaParte {
     parte: 'fase',
     chave: fase.chave,
     posicao,
-    nome: fase.tipoFaseNome ?? `Fase ${posicao + 1}`,
+    nome: nomePosicionalDaFase(fase, posicao),
     inicio: fase.inicio,
     fim: fase.fim,
   };
