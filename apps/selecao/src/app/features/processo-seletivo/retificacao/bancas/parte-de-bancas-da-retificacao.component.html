@@ -23,7 +23,9 @@
         (change)="mudarTipo(banca, $event)"
       >
         @if (!tipoDisponivel(banca.tipoBancaId)) {
-          <option [value]="banca.tipoBancaId">{{ banca.tipoBancaId }}</option>
+          <option [value]="banca.tipoBancaId">
+            {{ nomeDoCatalogo(nomesDosTipos(), banca.tipoBancaId) }}
+          </option>
         }
         @for (tipo of tipos(); track tipo.id) {
           <option [value]="tipo.id">{{ tipo.rotulo }}</option>

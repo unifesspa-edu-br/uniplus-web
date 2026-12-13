@@ -86,13 +86,19 @@ describe('itens de conferência', () => {
     const montagem = montar();
     incluir(montagem, 'Documento');
     incluir(montagem, 'Comprovante');
-    clicar(montagem.elemento, 'ol li:nth-child(2) button[aria-label="Subir Comprovante"]');
+    clicar(
+      montagem.elemento,
+      'ol li:nth-child(2) button[aria-label="Subir o item 2: Comprovante"]',
+    );
     montagem.tela.detectChanges();
     expect(montagem.atual().itensDeConferencia?.map((item) => item.texto)).toEqual([
       'Comprovante',
       'Documento',
     ]);
-    clicar(montagem.elemento, 'ol li:first-child button[aria-label="Retirar Comprovante"]');
+    clicar(
+      montagem.elemento,
+      'ol li:first-child button[aria-label="Retirar o item 1: Comprovante"]',
+    );
     montagem.tela.detectChanges();
     expect(montagem.atual().itensDeConferencia?.map((item) => item.texto)).toEqual(['Documento']);
   });

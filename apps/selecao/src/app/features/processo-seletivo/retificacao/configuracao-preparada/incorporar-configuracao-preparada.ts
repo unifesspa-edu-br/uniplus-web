@@ -8,6 +8,17 @@ import { incorporarPartes } from './partes-incorporadas';
 import type { Inclusoes } from './partes-incorporadas';
 import { partesDeixadasDeFora } from './partes-deixadas-de-fora';
 
+const FORMATO_INCOMPATIVEL =
+  'Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.';
+const ESTRUTURA_INVALIDA =
+  'Não foi possível ler todas as informações do arquivo. Confira o arquivo ou escolha outro.';
+const ITEM_REPETIDO =
+  'Dois itens usam o mesmo identificador interno. Corrija o arquivo e envie novamente.';
+const INFORMACAO_AUSENTE =
+  'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.';
+const CONFLITO_COM_EDICAO =
+  'Uma informação do arquivo entra em conflito com a edição atual. Confira o arquivo e a edição antes de continuar.';
+
 export type ResultadoDaIncorporacao =
   | { readonly recusas: readonly string[] }
   | {
@@ -23,12 +34,11 @@ export function incorporarConfiguracaoPreparada(
 ): ResultadoDaIncorporacao {
   try {
     const formatoInvalido = !preparada || !formatoCompativel(preparada);
-    if (!formaLegivel(preparada) || !formaLegivel(base) || !formaLegivel(edicao)) {
+    if (!formaLegivel(preparada) || !formaLegivel(base) || !formaLegivel(edicao))
       return recusarEstruturaInvalida(base, edicao, preparada, formatoInvalido);
-    }
     return incorporarDocumentoLegivel(base, edicao, preparada);
   } catch {
-    return { recusas: ['Formato ou versão incompatível.'] };
+    return { recusas: [FORMATO_INCOMPATIVEL] };
   }
 }
 
@@ -39,11 +49,11 @@ function recusarEstruturaInvalida(
   formatoInvalido: boolean,
 ): ResultadoDaIncorporacao {
   const partes = obterPartesLegiveis(preparada);
-  const recusas = formatoInvalido ? ['Formato ou versão incompatível.'] : [];
+  const recusas = formatoInvalido ? [FORMATO_INCOMPATIVEL] : [];
   const identidadeInvalida = identidadeDiferente(base, preparada);
   if (identidadeInvalida) recusas.push('O documento pertence a outro processo.');
-  recusas.push('O documento possui estrutura inválida.');
-  recusas.push(...chavesRepetidas(partes).map(() => 'O documento contém chave repetida.'));
+  recusas.push(ESTRUTURA_INVALIDA);
+  recusas.push(...chavesRepetidas(partes).map(() => ITEM_REPETIDO));
   recusas.push(...recusasDasPartesLegiveis(base, edicao, preparada, partes));
   return { recusas };
 }
@@ -132,9 +142,9 @@ function reunirRecusas(
   inclusoes: Inclusoes,
 ): string[] {
   return [
-    ...(!formatoCompativel(preparada) ? ['Formato ou versão incompatível.'] : []),
+    ...(!formatoCompativel(preparada) ? [FORMATO_INCOMPATIVEL] : []),
     ...(identidadeDiferente(base, preparada) ? ['O documento pertence a outro processo.'] : []),
-    ...chavesRepetidas(preparada).map(() => 'O documento contém chave repetida.'),
+    ...chavesRepetidas(preparada).map(() => ITEM_REPETIDO),
     ...recusasDeReferencia(inclusoes, aceita),
   ];
 }
@@ -142,10 +152,10 @@ function reunirRecusas(
 function recusasDeReferencia(inclusoes: Inclusoes, aceita: DocumentoDaConfiguracao): string[] {
   return Array.from(
     { length: referenciasNaoResolvidas(inclusoes, aceita) },
-    () => 'O documento contém referência não encontrada.',
+    () => INFORMACAO_AUSENTE,
   );
 }
 
 function textoDoConflito(): string {
-  return 'O documento contém chave em conflito com a edição.';
+  return CONFLITO_COM_EDICAO;
 }

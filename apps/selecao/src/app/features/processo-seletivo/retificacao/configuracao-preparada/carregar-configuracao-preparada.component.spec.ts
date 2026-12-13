@@ -57,8 +57,10 @@ describe('CarregarConfiguracaoPreparadaComponent', () => {
     fixture.detectChanges();
     const elemento = fixture.nativeElement as HTMLElement;
     expect(edicao.documento()).toBe(anterior);
-    expect(elemento.textContent).toContain('Formato ou versão incompatível.');
-    expect(elemento.textContent).toContain('chave repetida');
+    expect(elemento.textContent).toContain(
+      'Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.',
+    );
+    expect(elemento.textContent).toContain('mesmo identificador interno');
     expect(elemento.querySelector('[aria-live="polite"]')?.contains(document.activeElement)).toBe(
       true,
     );

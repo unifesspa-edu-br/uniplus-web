@@ -7,7 +7,7 @@
     [checked]="tipo() === 'fase'"
     (change)="escolher('fase')"
   />
-  <label [for]="identificador() + '-fase'">Fase produtora</label>
+  <label [for]="identificador() + '-fase'">Fase que fornece os dados para a conferência</label>
   <input
     type="radio"
     [id]="identificador() + '-etapa'"
@@ -15,9 +15,9 @@
     [checked]="tipo() === 'etapa'"
     (change)="escolher('etapa')"
   />
-  <label [for]="identificador() + '-etapa'">Etapa produtora</label>
+  <label [for]="identificador() + '-etapa'">Etapa que fornece os dados para a conferência</label>
   @if (tipo() === 'fase') {
-    <label [for]="identificador() + '-selecao'">Fase produtora</label>
+    <label [for]="identificador() + '-selecao'">Fase que fornece os dados para a conferência</label>
     <select
       #fase
       [id]="identificador() + '-selecao'"
@@ -32,7 +32,9 @@
       }
     </select>
   } @else {
-    <label [for]="identificador() + '-selecao'">Etapa produtora</label>
+    <label [for]="identificador() + '-selecao'"
+      >Etapa que fornece os dados para a conferência</label
+    >
     <select
       #produtora
       [id]="identificador() + '-selecao'"

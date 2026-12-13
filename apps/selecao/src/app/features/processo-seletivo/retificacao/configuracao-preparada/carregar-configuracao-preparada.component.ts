@@ -55,7 +55,7 @@ export class CarregarConfiguracaoPreparadaComponent {
     try {
       preparada = JSON.parse(texto) as DocumentoDaConfiguracao;
     } catch {
-      this.recusar('O arquivo não é um documento JSON válido.');
+      this.recusar('Não foi possível ler o arquivo JSON. Confira o arquivo e envie novamente.');
       return;
     }
     const resultado = incorporarConfiguracaoPreparada(base.documento, atual, preparada);

@@ -18,7 +18,7 @@
       />
       @if (valorNaoAceito()) {
         <span class="field__erro" role="alert" [attr.id]="ids().valor + '-nao-aceito'">
-          O valor não foi aceito. Informe um número válido. {{ prazoMantido() }}
+          Informe um número com até quatro casas decimais. {{ prazoMantido() }}
         </span>
       }
       @if (faltaDoValor(); as falta) {

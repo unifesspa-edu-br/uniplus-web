@@ -66,7 +66,9 @@ it('incorpora regra com referências compartilhadas entre base e inclusão', () 
 it('recusa referência ausente no conjunto aceito', () => {
   const preparada = documento({ etapas: [{ chave: 'nova', faseChave: 'ausente' }] });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
@@ -79,10 +81,10 @@ it('reúne todas as recusas independentes na sequência completa', () => {
   });
   expect(incorporarConfiguracaoPreparada(base, preparada)).toEqual({
     recusas: [
-      'Formato ou versão incompatível.',
+      'Não foi possível usar este arquivo. Escolha um arquivo de configuração compatível.',
       'O documento pertence a outro processo.',
-      'O documento contém chave repetida.',
-      'O documento contém referência não encontrada.',
+      'Dois itens usam o mesmo identificador interno. Corrija o arquivo e envie novamente.',
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
     ],
   });
 });
@@ -106,7 +108,9 @@ it('recusa regra que combina exigência incorporada e referência ausente', () =
     },
   });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
@@ -122,7 +126,9 @@ it('recusa exigência que aponta para formulário não incorporado', () => {
     },
   });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
@@ -182,7 +188,9 @@ it('recusa ato de referência ausente na fase incorporada', () => {
     },
   });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
@@ -271,7 +279,9 @@ it.each(['itens', 'grupos'] as const)(
       formularios: [formulario],
     });
     expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-      recusas: ['O documento contém referência não encontrada.'],
+      recusas: [
+        'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+      ],
     });
   },
 );
@@ -281,7 +291,9 @@ it('recusa ato ausente na regra de recurso de etapa incorporada', () => {
     etapas: [{ chave: 'nova', recursos: [{ publicacaoDeReferenciaAtoCodigo: 'ausente' }] }],
   });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
@@ -305,7 +317,9 @@ it('recusa item de avaliação ausente no procedimento da etapa', () => {
     ],
   });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
@@ -323,7 +337,9 @@ it('recusa ato ausente no resultado de homologação da fase', () => {
     },
   });
   expect(incorporarConfiguracaoPreparada(documento(), preparada)).toEqual({
-    recusas: ['O documento contém referência não encontrada.'],
+    recusas: [
+      'O arquivo menciona uma informação que não foi encontrada. Confira as informações relacionadas ou escolha outro arquivo.',
+    ],
   });
 });
 
