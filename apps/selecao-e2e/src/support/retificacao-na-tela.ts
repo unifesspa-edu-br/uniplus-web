@@ -46,7 +46,7 @@ export async function preencherAto(pagina: Page): Promise<void> {
   await pagina.getByLabel('Motivo da retificação').fill(MOTIVO);
   await pagina.getByLabel('Número do edital (opcional)').fill(NUMERO_DO_EDITAL);
   await pagina.getByLabel('Tipo de ato').selectOption(ato.tipoAtoCodigo);
-  await pagina.getByLabel('Órgão').fill(ato.orgao);
+  await pagina.getByLabel('Órgão', { exact: true }).fill(ato.orgao);
   await pagina.getByLabel('Série').fill(ato.serie);
   await pagina.getByLabel('Ano', { exact: true }).fill(String(ato.ano));
   await pagina.getByLabel('Data do ato').fill(ato.dataDoAto);
@@ -69,7 +69,7 @@ export async function conferirAtoPreservado(pagina: Page): Promise<void> {
   await expect(pagina.getByLabel('Motivo da retificação')).toHaveValue(MOTIVO);
   await expect(pagina.getByLabel('Número do edital (opcional)')).toHaveValue(NUMERO_DO_EDITAL);
   await expect(pagina.getByLabel('Tipo de ato')).toHaveValue(ato.tipoAtoCodigo);
-  await expect(pagina.getByLabel('Órgão')).toHaveValue(ato.orgao);
+  await expect(pagina.getByLabel('Órgão', { exact: true })).toHaveValue(ato.orgao);
   await expect(pagina.getByLabel('Série')).toHaveValue(ato.serie);
   await expect(pagina.getByLabel('Ano', { exact: true })).toHaveValue(String(ato.ano));
   await expect(pagina.getByLabel('Data do ato')).toHaveValue(ato.dataDoAto);
@@ -77,11 +77,11 @@ export async function conferirAtoPreservado(pagina: Page): Promise<void> {
   await expect(editalEnviado(pagina)).toBeVisible();
 }
 export async function publicar(pagina: Page): Promise<void> {
-  await pagina.getByRole('button', { name: 'Publicar retificação', exact: true }).click();
-  await pagina.getByRole('dialog').getByRole('button', { name: 'Publicar retificação' }).click();
+  await pagina.getByRole('button', { name: 'Enviar retificação', exact: true }).click();
+  await pagina.getByRole('dialog').getByRole('button', { name: 'Enviar retificação' }).click();
 }
 export async function conferirFocoNoEdital(pagina: Page): Promise<void> {
-  await pagina.getByRole('button', { name: 'Publicar retificação', exact: true }).click();
+  await pagina.getByRole('button', { name: 'Enviar retificação', exact: true }).click();
   await pagina
     .locator('#resumo-das-faltas')
     .getByRole('button', { name: /Edital de retificação/ })
