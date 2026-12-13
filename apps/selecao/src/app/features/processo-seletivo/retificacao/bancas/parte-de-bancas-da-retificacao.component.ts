@@ -1,3 +1,5 @@
+import { EntradasInvalidasDaRetificacao } from '../entradas-invalidas-da-retificacao';
+import { idsDosParametros } from '../../wizard/shared/configuracao-do-recurso/ids-dos-parametros';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -90,6 +92,9 @@ export class ParteDeBancasDaRetificacaoComponent {
   readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();
   readonly catalogoCarregado = input.required<boolean>();
   private readonly edicao = inject(RetificacaoEmEdicao);
+  protected readonly manterValorInvalido = !!inject(EntradasInvalidasDaRetificacao, {
+    optional: true,
+  });
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   private readonly injetor = inject(Injector);
   private readonly catalogoDeBancas = inject(CatalogoDeBancas);
@@ -182,11 +187,18 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   private atualizarBancas(retirada?: BancaDeclarada, incluida?: BancaDeclarada): void {
+    if (retirada) this.limparBanca(retirada.identificadorLocal);
     if (retirada)
       this.edicao.aplicar((documento) =>
         removerBanca(documento, this.lugar(), retirada.identificadorLocal),
       );
     if (incluida) this.incluir(incluida);
+  }
+
+  private limparBanca(chave: string): void {
+    const base = `${this.id()}-composicao-${chave}`;
+    for (const campo of ['limite', 'minimo', 'maximo'])
+      this.edicao.entradasInvalidas.limpar(`${base}-${campo}`);
   }
 
   private incluir(banca: BancaDeclarada): void {
@@ -246,12 +258,36 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   protected mudarRecurso(posicao: number, alteracao: AlteracaoDosParametros): void {
-    if (entradaNumericaInvalida(alteracao)) return;
+    if (this.somenteConsulta()) return;
+    if (this.registrarPrazoInvalido(posicao, alteracao)) return;
+    if (alteracao.campo === 'admiteInstanciaSuperior' && !alteracao.valor)
+      this.edicao.entradasInvalidas.limpar(this.idDoPrazo(posicao, 'prazoSegundaInstanciaValor'));
     this.editarRecurso(posicao, (recurso) => alterarRecurso(recurso, alteracao));
   }
 
+  private registrarPrazoInvalido(posicao: number, alteracao: AlteracaoDosParametros): boolean {
+    if (alteracao.campo !== 'prazoValor' && alteracao.campo !== 'prazoSegundaInstanciaValor')
+      return false;
+    const id = this.idDoPrazo(posicao, alteracao.campo);
+    if (!entradaNumericaInvalida(alteracao)) {
+      this.edicao.entradasInvalidas.limpar(id);
+      return false;
+    }
+    this.edicao.entradasInvalidas.marcar(id, 'O valor não foi aceito. Informe um número válido.');
+    return true;
+  }
+
   protected retirarPrazo(posicao: number): void {
+    this.edicao.entradasInvalidas.limpar(this.idDoPrazo(posicao, 'prazoSegundaInstanciaValor'));
     this.editarRecurso(posicao, retirarPrazo);
+  }
+
+  private idDoPrazo(posicao: number, campo: 'prazoValor' | 'prazoSegundaInstanciaValor'): string {
+    const prefixo = `${this.id()}-recurso${this.fase() ? '' : `-${posicao}`}`;
+    const ids = idsDosParametros(prefixo);
+    return campo === 'prazoValor'
+      ? ids.prazoDeInterposicao.valor
+      : ids.prazoDaSegundaInstancia.valor;
   }
 
   private editarRecurso(

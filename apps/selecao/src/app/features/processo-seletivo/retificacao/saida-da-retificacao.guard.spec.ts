@@ -34,7 +34,11 @@ describe('Saída da retificação', () => {
           provide: PublicacaoDaRetificacao,
           useValue: {
             envio: { estado: () => ({ estado: envio() }) },
-            edicao: { alterada, faltasDasDatas: faltas },
+            edicao: {
+              alterada,
+              faltasDasDatas: faltas,
+              entradasInvalidas: { temAlguma: () => false },
+            },
             ato: { preenchido: ato },
             arquivos: { preenchido: arquivos },
             ciclos: { marcados: ciclos },

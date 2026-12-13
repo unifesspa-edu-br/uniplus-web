@@ -110,6 +110,11 @@
 <sel-resumo-das-exigencias-alteradas />
 <sel-resumo-das-bancas-alteradas (selecionado)="bancas.focarDiferenca($event)" />
 <sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" (descartar)="descartar()" />
+@if (mostrarFaltas() && edicao.entradasInvalidas.temAlguma()) {
+<section id="resumo-das-entradas-invalidas" role="alert">
+  Corrija os campos destacados antes de enviar.
+</section>
+}
 <sel-resumo-da-publicacao
   [recusasDeFormulario]="publicacao.recusasDeFormulario()"
   [recusasDasBancasRetiradas]="publicacao.recusasDasBancasRetiradas()"

@@ -7,6 +7,7 @@
     legenda="Prazo de interposição"
     textoDeObrigatoriedade="(obrigatório)"
     [avisarValorNaoAceito]="avisarValorNaoAceito()"
+    [manterValorInvalido]="manterValorInvalido()"
     [valor]="parametrosAtuais.prazoValor"
     [unidade]="parametrosAtuais.prazoUnidade"
     [rotuloLido]="rotulos().prazoUnidade"
@@ -186,6 +187,7 @@
         parametrosAtuais.admiteInstanciaSuperior === true ? '(obrigatório)' : null
       "
       [avisarValorNaoAceito]="avisarValorNaoAceito()"
+      [manterValorInvalido]="manterValorInvalido()"
       [valor]="parametrosAtuais.prazoSegundaInstanciaValor"
       [unidade]="parametrosAtuais.prazoSegundaInstanciaUnidade"
       [rotuloLido]="rotulos().prazoSegundaInstanciaUnidade"

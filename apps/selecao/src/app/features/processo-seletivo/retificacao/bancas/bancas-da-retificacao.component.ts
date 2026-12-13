@@ -56,15 +56,15 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
       >
         {{ aberta() ? 'Fechar bancas e recurso' : 'Editar bancas e recurso' }}
       </button>
-      <div id="retificacao-bancas-conteudo">
-        @if (aberta()) {
+      <div id="retificacao-bancas-conteudo" [hidden]="!aberta()">
+        @if (aberta() || (iniciou && edicao.entradasInvalidas.temAlguma())) {
           @if (falhaDosCatalogos()) {
             <p>Não foi possível carregar todas as opções de bancas e recurso.</p>
             <button type="button" class="btn btn--secondary" (click)="recarregarCatalogos()">
               Tentar de novo
             </button>
           }
-          @for (fase of fases(); track $index) {
+          @for (fase of fases(); track $index + '-' + edicao.revisaoDaEdicao()) {
             <sel-parte-de-bancas-da-retificacao
               [recusasPorBanca]="recusasPorBanca()"
               [recusasPorItem]="recusasPorItem()"
@@ -73,7 +73,7 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
               [catalogoCarregado]="motivosCarregados()"
             />
           }
-          @for (etapa of etapas(); track $index) {
+          @for (etapa of etapas(); track $index + '-' + edicao.revisaoDaEdicao()) {
             <sel-parte-de-bancas-da-retificacao
               [recusasPorBanca]="recusasPorBanca()"
               [recusasPorItem]="recusasPorItem()"
@@ -97,7 +97,7 @@ export class BancasDaRetificacaoComponent {
   readonly recusasPorBanca = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   readonly recusasPorItem = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   readonly focoAutomatico = input(true);
-  private readonly edicao = inject(RetificacaoEmEdicao);
+  protected readonly edicao = inject(RetificacaoEmEdicao);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly bancas = inject(CatalogoDeBancas);
@@ -145,6 +145,13 @@ export class BancasDaRetificacaoComponent {
   );
 
   private iniciou = false;
+
+  focarEntrada(id: string): void {
+    if (!this.aberta()) this.alternar();
+    afterNextRender(() => this.elemento.nativeElement.ownerDocument.getElementById(id)?.focus(), {
+      injector: this.injector,
+    });
+  }
 
   focarDiferenca(diferenca: DiferencaDasBancas): void {
     if (this.focarCampoDaConferencia(diferenca)) return;
