@@ -77,3 +77,62 @@ it('mostra uma lista acessível e permite ir à banca alterada', () => {
   tela.detectChanges();
   expect(tela.nativeElement.querySelector('section')).toBeNull();
 });
+
+it('mostra a escolha e a retirada de motivo na confirmação', () => {
+  TestBed.configureTestingModule({ providers: [RetificacaoEmEdicao] });
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  const base = baseDaRetificacao();
+  const documento = {
+    ...base.documento,
+    cronograma: {
+      fases: [
+        {
+          chave: 'fase',
+          tipoFaseCodigo: 'HABILITACAO',
+          tipoFaseNome: 'Habilitação',
+          noMesmoMomentoDaAnterior: false,
+        },
+      ],
+    },
+  } as DocumentoDaConfiguracao;
+  edicao.abrir({ ...base, documento });
+  const tela = TestBed.createComponent(ResumoDasBancasAlteradasComponent);
+  edicao.aplicar(
+    (atual) =>
+      ({
+        ...atual,
+        motivosDeDecisao: [
+          {
+            faseChave: 'fase',
+            tipoDeDecisaoCodigo: 'HOMOLOGACAO_DAS_INSCRICOES',
+            codigo: 'MOTIVO',
+            descricao: 'Documento inválido',
+          },
+        ],
+      }) as DocumentoDaConfiguracao,
+  );
+  tela.detectChanges();
+  expect(tela.nativeElement.textContent).toContain(
+    'Motivo de decisão “Documento inválido”, fase Habilitação: incluído',
+  );
+  edicao.descartar();
+  edicao.abrir({
+    ...base,
+    documento: {
+      ...documento,
+      motivosDeDecisao: [
+        {
+          faseChave: 'fase',
+          tipoDeDecisaoCodigo: 'HOMOLOGACAO_DAS_INSCRICOES',
+          codigo: 'MOTIVO',
+          descricao: 'Documento inválido',
+        },
+      ],
+    } as DocumentoDaConfiguracao,
+  });
+  edicao.aplicar((atual) => ({ ...atual, motivosDeDecisao: [] }));
+  tela.detectChanges();
+  expect(tela.nativeElement.textContent).toContain(
+    'Motivo de decisão “Documento inválido”, fase Habilitação: retirado',
+  );
+});

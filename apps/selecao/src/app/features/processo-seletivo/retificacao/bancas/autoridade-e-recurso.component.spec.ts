@@ -7,6 +7,11 @@ import { recusasDoProblema } from '@uniplus/shared-core/http';
 import { recusasDaAutoridade } from './recusas-da-autoridade';
 import { diferencasDasBancas } from './diferencas-das-bancas';
 import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
+import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import {
+  bancaParaDocumento,
+  bancaParaModelo,
+} from '../../wizard/documento/adaptadores/banca.adaptador';
 import { focarPrimeiraRecusa } from '../foco-da-primeira-recusa';
 
 const documento: DocumentoDaConfiguracao = {
@@ -223,4 +228,31 @@ it('leva a primeira recusa ao grupo de quem publica', () => {
   expect(focarPrimeiraRecusa(tela.nativeElement)).toBe(true);
   expect(document.activeElement).toBe(tela.nativeElement.querySelector('fieldset'));
   tela.nativeElement.remove();
+});
+
+it('mostra o novo tipo no seletor e nas caixas de publicação após a troca', () => {
+  TestBed.configureTestingModule({
+    providers: [
+      RetificacaoEmEdicao,
+      {
+        provide: CatalogoDeBancas,
+        useValue: { bancas: () => [{ codigo: { codigo: 'NOVO', rotulo: 'Banca nova' } }] },
+      },
+    ],
+  });
+  const fase = documento.cronograma?.fases?.[0];
+  const anterior = fase?.bancasRequeridas?.[0];
+  if (!fase || !anterior) throw new Error('Banca ausente');
+  const nova = bancaParaDocumento(anterior, { ...bancaParaModelo(anterior), tipoBancaId: 'NOVO' });
+  const tela = TestBed.createComponent(AutoridadeERecursoComponent);
+  tela.componentRef.setInput('idBase', 'teste');
+  tela.componentRef.setInput('fase', {
+    ...fase,
+    bancasRequeridas: [nova],
+    publicacoesPrevistas: [{ atoCodigo: 'ATO', bancasQuePublicamChaves: ['a'] }],
+  });
+  tela.detectChanges();
+  expect(tela.nativeElement.querySelector('option[value="a"]').textContent).toContain('Banca nova');
+  const caixa = tela.nativeElement.querySelector('input[type="checkbox"]') as HTMLInputElement;
+  expect(caixa.closest('label')?.textContent).toContain('Banca nova');
 });

@@ -6,6 +6,8 @@ import type {
   DocumentoDaConfiguracaoPublicacaoPrevista,
   RegraDeDivisaoDeVotos,
 } from '@uniplus/shared-data/selecao';
+import { mudou } from '../../wizard/documento/mudou';
+import { diferencasDosMotivos } from './diferencas-dos-motivos';
 import { identidadeDaParte } from '../identidade-da-parte';
 import { diferencasDaConferencia } from './diferencas-da-conferencia';
 import { parametros } from './recurso-da-retificacao';
@@ -39,6 +41,7 @@ export interface DiferencaDasBancas {
     | 'recurso'
     | 'publicacao'
     | 'divisao'
+    | 'motivo'
     | 'origem'
     | 'vinculo'
     | 'formulario'
@@ -85,6 +88,7 @@ export function diferencasDasBancas(
       compararParte(parte, anteriores, atuais),
     ),
     ...diferencasDaConferencia(base, editado, atuais),
+    ...diferencasDosMotivos(base, editado, ordenarPartes(anteriores, atuais)),
   ];
 }
 
@@ -213,12 +217,23 @@ function compararCampos<T extends object>(
   campos: readonly (keyof T)[],
 ): CampoAlterado[] {
   return campos
-    .filter((campo) => !iguais(antes[campo], depois[campo]))
+    .filter((campo) => campoMudou(String(campo), antes[campo], depois[campo]))
     .map((campo) => ({
       campo: String(campo),
       antes: antes[campo],
       depois: depois[campo],
     }));
+}
+
+function campoMudou(campo: string, antes: unknown, depois: unknown): boolean {
+  return campo === 'modalidadesDaConvocacao'
+    ? modalidadesMudaram(antes, depois)
+    : !iguais(antes, depois);
+}
+
+function modalidadesMudaram(antes: unknown, depois: unknown): boolean {
+  if (!mudou(antes, depois)) return false;
+  return JSON.stringify(antes ?? []) !== JSON.stringify(depois ?? []);
 }
 
 function iguais(antes: unknown, depois: unknown): boolean {

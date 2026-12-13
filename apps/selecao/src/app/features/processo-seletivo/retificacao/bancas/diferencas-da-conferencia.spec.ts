@@ -59,3 +59,27 @@ it('identifica origens, vínculo, formulário e mudanças nos itens', () => {
     ]),
   );
 });
+
+it('identifica a reordenação das modalidades de um item', () => {
+  const doc = (modalidades: string[]) =>
+    ({
+      cronograma: {
+        fases: [
+          {
+            chave: 'fase',
+            bancasRequeridas: [
+              {
+                chave: 'banca',
+                itensDeConferencia: [
+                  { chave: 'item', texto: 'Documento', modalidadesDaConvocacao: modalidades },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    }) as unknown as DocumentoDaConfiguracao;
+  expect(diferencasDasBancas(doc(['A', 'B']), doc(['B', 'A']))[0].descricao).toContain(
+    'modalidades alteradas',
+  );
+});

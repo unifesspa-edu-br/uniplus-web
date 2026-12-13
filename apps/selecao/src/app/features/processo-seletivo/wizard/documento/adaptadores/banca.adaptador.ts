@@ -11,18 +11,13 @@ import {
 } from '@uniplus/shared-data/selecao';
 import type { BancaDeclarada, BancaRequeridaDaFase } from '../../modelos/banca.models';
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
+import { mudou } from '../mudou';
 import { membroDoEnum } from '../membro-do-enum';
 import { comCampo } from '../edicoes/secao-do-documento';
 import { retirarComposicaoOposta } from '../edicoes/composicao-da-banca.edicao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
-
-function mudou(anterior: unknown, novo: unknown): boolean {
-  const vazio = (valor: unknown) =>
-    valor == null || valor === '' || (Array.isArray(valor) && valor.length === 0);
-  return !(vazio(anterior) && vazio(novo)) && anterior !== novo;
-}
 
 function regraParaModelo(regra: Regra | undefined): RegraDeDeliberacaoDaBanca | null {
   const modo = membroDoEnum(ModoDeDeliberacao, regra?.modo ?? '');
@@ -210,6 +205,17 @@ function comCategorias(banca: Banca, valor: BancaDeclarada): Banca {
     : comCampo(banca, 'categoriasDocumentoCodigos', categorias);
 }
 
+function retirarNomesDesatualizados(anterior: Banca, atual: Banca): Banca {
+  let resultado = atual;
+  const pares = [
+    ['tipoBancaCodigo', 'tipoBancaNome'],
+    ['categoriasDocumentoCodigos', 'categoriasDocumentoNomes'],
+  ] as const;
+  for (const [codigo, nome] of pares)
+    if (anterior[codigo] !== atual[codigo]) resultado = comCampo(resultado, nome, undefined);
+  return resultado;
+}
+
 export function bancaParaDocumento(atual: Banca, valor: BancaDeclarada): Banca {
   const anterior = bancaParaModelo(atual);
   let banca = atual;
@@ -222,7 +228,7 @@ export function bancaParaDocumento(atual: Banca, valor: BancaDeclarada): Banca {
       valor.consequenciaDaAusencia?.codigo as Banca['consequenciaDaAusencia'],
     );
   banca = comCamposNovos(banca, valor);
-  return comCategorias(comRegra(banca, valor), valor);
+  return retirarNomesDesatualizados(atual, comCategorias(comRegra(banca, valor), valor));
 }
 
 function comCamposNovos(banca: Banca, valor: BancaDeclarada): Banca {

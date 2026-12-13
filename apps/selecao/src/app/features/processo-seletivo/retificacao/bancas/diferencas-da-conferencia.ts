@@ -170,8 +170,8 @@ function descricaoDaMudanca(antes: Item, depois: Item): string {
   if (antes.texto !== depois.texto)
     mudancas.push(`texto de “${antes.texto}” para “${depois.texto}”`);
   if (
-    JSON.stringify([...(antes.modalidadesDaConvocacao ?? [])].sort()) !==
-    JSON.stringify([...(depois.modalidadesDaConvocacao ?? [])].sort())
+    JSON.stringify(antes.modalidadesDaConvocacao ?? []) !==
+    JSON.stringify(depois.modalidadesDaConvocacao ?? [])
   )
     mudancas.push('modalidades alteradas');
   return mudancas.join('; ');

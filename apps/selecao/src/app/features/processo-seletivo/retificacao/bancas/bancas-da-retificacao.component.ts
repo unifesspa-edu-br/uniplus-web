@@ -305,6 +305,7 @@ function sufixoDosCamposNovos(diferenca: DiferencaDasBancas): string {
   if (sessao) return sessao;
   if (diferenca.estado === 'publicacao') return `responsavel-${diferenca.posicaoDoRecurso ?? 0}`;
   if (diferenca.estado === 'divisao') return 'divisao';
+  if (diferenca.estado === 'motivo') return 'motivos-titulo';
   if (
     diferenca.estado !== 'recurso' ||
     !diferenca.campos.some((campo) => campo.campo === 'formaDeAberturaDoRecurso')

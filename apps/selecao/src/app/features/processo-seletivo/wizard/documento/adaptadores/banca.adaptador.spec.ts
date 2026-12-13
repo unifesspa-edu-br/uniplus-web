@@ -65,3 +65,27 @@ describe('adaptador da banca sem modo anterior', () => {
     expect(apagada.regraDeDeliberacao).not.toHaveProperty('quorum');
   });
 });
+
+describe('nomes copiados da banca', () => {
+  it('remove o nome antigo ao trocar o tipo e preserva quando não muda', () => {
+    const original = { ...banca, tipoBancaNome: 'Tipo antigo' };
+    expect(bancaParaDocumento(original, bancaParaModelo(original)).tipoBancaNome).toBe(
+      'Tipo antigo',
+    );
+    expect(
+      bancaParaDocumento(original, { ...bancaParaModelo(original), tipoBancaId: 'NOVO' }),
+    ).not.toHaveProperty('tipoBancaNome');
+  });
+  it('remove nomes das categorias apenas quando os códigos mudam', () => {
+    const original = {
+      ...banca,
+      categoriasDocumentoCodigos: ['A'],
+      categoriasDocumentoNomes: ['Antiga'],
+    };
+    expect(
+      bancaParaDocumento(original, bancaParaModelo(original)).categoriasDocumentoNomes,
+    ).toEqual(['Antiga']);
+    const alterada = { ...bancaParaModelo(original), categoriasDocumentoIds: ['B'] };
+    expect(bancaParaDocumento(original, alterada)).not.toHaveProperty('categoriasDocumentoNomes');
+  });
+});
