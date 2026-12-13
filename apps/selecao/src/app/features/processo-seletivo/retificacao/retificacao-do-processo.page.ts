@@ -53,6 +53,7 @@ import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 import { focarPrimeiraRecusa, focarRecusaDeFormulario } from './foco-da-primeira-recusa';
+import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
@@ -109,6 +110,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     VersoesAnteriores,
     ConversaoDasExigenciasNovas,
     CatalogoDeDocumentos,
+    CatalogoDeFases,
     CatalogoDeBancas,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,

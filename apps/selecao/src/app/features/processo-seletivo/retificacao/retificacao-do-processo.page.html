@@ -95,6 +95,8 @@
   }
   <sel-ciclos-novos-da-retificacao />
   <sel-motivo-e-ato-da-retificacao
+    [mostrarPeriodo]="publicacao.mostrarPeriodo()"
+    [periodoObrigatorio]="publicacao.exigirPeriodo()"
     [recusas]="publicacao.recusas()"
     [mostrarFaltas]="mostrarFaltas()"
   />

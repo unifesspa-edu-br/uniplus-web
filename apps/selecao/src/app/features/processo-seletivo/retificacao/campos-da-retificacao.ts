@@ -20,6 +20,11 @@ const CAMPOS: Record<string, { nome: string; id: string }> = {
   documentosIncluidos: { nome: 'Documentos incluídos', id: 'alterar-documentos-exigidos' },
   motivo: { nome: 'Motivo da retificação', id: 'retificacao-motivo' },
   numero: { nome: 'Número do edital (opcional)', id: 'retificacao-numero' },
+  periodoInscricaoInicio: {
+    nome: 'Início das inscrições',
+    id: 'retificacao-periodoInscricaoInicio',
+  },
+  periodoInscricaoFim: { nome: 'Fim das inscrições', id: 'retificacao-periodoInscricaoFim' },
   'ato.tipoAtoCodigo': { nome: 'Tipo de ato', id: 'retificacao-tipoAtoCodigo' },
   'ato.orgao': { nome: 'Órgão', id: 'retificacao-orgao' },
   'ato.serie': { nome: 'Série', id: 'retificacao-serie' },
@@ -29,6 +34,8 @@ const CAMPOS: Record<string, { nome: string; id: string }> = {
   documentoEditalId: { nome: 'Edital de retificação', id: 'retificacao-edital' },
   anexos: { nome: 'Anexos', id: 'retificacao-anexos' },
 };
+CAMPOS['/periodoInscricaoInicio'] = CAMPOS['periodoInscricaoInicio'];
+CAMPOS['/periodoInscricaoFim'] = CAMPOS['periodoInscricaoFim'];
 
 export function identificadorDaData(parte: DatasDaParte, campo: CampoDaData): string {
   return `retificacao-${parte.parte}-${parte.posicao}-${campo}`;

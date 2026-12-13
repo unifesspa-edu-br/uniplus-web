@@ -25,6 +25,8 @@ import { faltasDoCampo } from './falta-do-campo';
 type Campo =
   | 'motivo'
   | 'numero'
+  | 'periodoInscricaoInicio'
+  | 'periodoInscricaoFim'
   | 'tipoAtoCodigo'
   | 'orgao'
   | 'serie'
@@ -47,6 +49,9 @@ type Campo =
 export class MotivoEAtoDaRetificacaoComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
+  readonly mostrarPeriodo = input(false);
+  readonly periodoObrigatorio = input(false);
+  protected readonly camposDoPeriodo = ['periodoInscricaoInicio', 'periodoInscricaoFim'] as const;
   protected readonly identificador = identificadorDoCampo;
   protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
@@ -97,11 +102,15 @@ export class MotivoEAtoDaRetificacaoComponent {
   }
 
   protected nomeDoCampo(campo: Campo): string {
-    return campo === 'motivo' || campo === 'numero' ? campo : `ato.${campo}`;
+    return campo === 'motivo' || campo === 'numero' || campo.startsWith('periodoInscricao')
+      ? campo
+      : `ato.${campo}`;
   }
 
   protected recusasDoCampo(campo: string): readonly RecusaDoProblema[] {
-    return this.recusas().filter((recusa) => recusa.campo === campo);
+    return this.recusas().filter(
+      (recusa) => recusa.campo === campo || recusa.campo === `/${campo}`,
+    );
   }
 
   protected recusasDoAto(): readonly RecusaDoProblema[] {
@@ -117,9 +126,14 @@ export class MotivoEAtoDaRetificacaoComponent {
   }
 
   protected faltasDoCampo(campo: Campo): readonly string[] {
-    return faltasDoCampo(this.edicao.faltas(), this.nomeDoCampo(campo), this.mostrarFaltas()).map(
-      (falta) => falta.mensagem,
-    );
+    return faltasDoCampo(
+      [
+        ...this.edicao.faltas(),
+        ...(this.periodoObrigatorio() ? this.edicao.faltasDoPeriodo() : []),
+      ],
+      this.nomeDoCampo(campo),
+      this.mostrarFaltas(),
+    ).map((falta) => falta.mensagem);
   }
 
   protected temErro(campo: Campo): boolean {

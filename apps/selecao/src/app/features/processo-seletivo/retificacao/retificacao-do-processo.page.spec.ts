@@ -48,7 +48,7 @@ describe('RetificacaoDoProcessoPage', () => {
     ]);
     controller = TestBed.inject(HttpTestingController);
     navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    fixture = iniciarPagina();
+    fixture = iniciarPagina(false);
   });
 
   afterEach(() => controller.verify());

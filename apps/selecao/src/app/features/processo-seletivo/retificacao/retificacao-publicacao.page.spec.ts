@@ -207,6 +207,8 @@ describe('publicação da retificação', () => {
     expect(requisicao.request.body).toEqual({
       configuracao: documentoDaVersao('Processo', 3),
       motivo: 'Correção das datas',
+      periodoInscricaoInicio: '2027-01-15T13:00:00Z',
+      periodoInscricaoFim: '2027-01-20T13:00:00Z',
       documentoEditalId: 'documento',
       ato: {
         tipoAtoCodigo: 'PORTARIA',

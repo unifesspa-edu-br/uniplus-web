@@ -6,6 +6,7 @@ import type { DataDigitada } from './data-digitada.directive';
 import type { FaltaDoCampo } from './falta-do-campo';
 import type { DadosDoAtoRequest } from '@uniplus/shared-data/selecao';
 import type { WizardDraft } from '../wizard/processo-seletivo.models';
+import { instanteEmUtc } from '../wizard/documento/instante-em-utc';
 import {
   CAMPOS_DO_ATO,
   comoDadosDoAto,
@@ -23,6 +24,14 @@ export class AtoDaRetificacaoEmEdicao {
   readonly formulario = new FormGroup({
     motivo: new FormControl('', { nonNullable: true }),
     numero: new FormControl('', { nonNullable: true }),
+    periodoInscricaoInicio: new FormControl<DataDigitada>(
+      { texto: '', incompleta: false },
+      { nonNullable: true },
+    ),
+    periodoInscricaoFim: new FormControl<DataDigitada>(
+      { texto: '', incompleta: false },
+      { nonNullable: true },
+    ),
     ato: new FormGroup({
       tipoAtoCodigo: new FormControl('', { nonNullable: true }),
       orgao: new FormControl('', { nonNullable: true }),
@@ -45,9 +54,18 @@ export class AtoDaRetificacaoEmEdicao {
   }));
   readonly motivoNormalizado = computed(() => normalizarMotivo(this.valor().motivo));
   readonly comprimentoDoMotivo = computed(() => this.motivoNormalizado().length);
+  readonly periodoPreenchido = computed(() =>
+    [this.valor().periodoInscricaoInicio, this.valor().periodoInscricaoFim].some(
+      (valor) => valor.incompleta || valor.texto !== '',
+    ),
+  );
   readonly preenchido = computed(
     () =>
       this.valor().ato.dataDoAto.incompleta ||
+      this.valor().periodoInscricaoInicio.incompleta ||
+      this.valor().periodoInscricaoFim.incompleta ||
+      !!this.valor().periodoInscricaoInicio.texto ||
+      !!this.valor().periodoInscricaoFim.texto ||
       [this.valor().motivo, this.valor().numero, ...Object.values(this.ato())].some(
         (valor) => valor.length > 0,
       ),
@@ -74,6 +92,24 @@ export class AtoDaRetificacaoEmEdicao {
       ato: comoDadosDoAto(this.ato()),
       ...numeroDoPedido(this.valor().numero),
     };
+  }
+
+  periodo() {
+    const inicio = instanteEmUtc(this.valor().periodoInscricaoInicio.texto);
+    const fim = instanteEmUtc(this.valor().periodoInscricaoFim.texto);
+    return {
+      ...(inicio ? { periodoInscricaoInicio: inicio } : {}),
+      ...(fim ? { periodoInscricaoFim: fim } : {}),
+    };
+  }
+
+  faltasDoPeriodo(): FaltaDoCampo[] {
+    return (['periodoInscricaoInicio', 'periodoInscricaoFim'] as const).flatMap((campo) => {
+      const valor = this.valor()[campo];
+      return valor.incompleta || !instanteEmUtc(valor.texto)
+        ? [{ campo, mensagem: 'Informe a data e a hora.', mostraAntesDoEnvio: false }]
+        : [];
+    });
   }
 
   voltarADataDoAtoCompleta(): void {
